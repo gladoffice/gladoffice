@@ -77,6 +77,22 @@ describe('figures as the library draws them', () => {
     expect(figureProblems(page(joined), library)).toEqual([])
   })
 
+  it("a side view's near and far limbs, which share a box, are matched bone by bone", () => {
+    // the university student carries a notebook: both arms hang in one box, so only their
+    // bones tell the near arm (painted over the chest) from the far one (under it)
+    const id = 'people-university-student-mono-line'
+    const svg = readFileSync(
+      new URL(`../../../tools/svg-assets/tests/fixtures/${id}.svg`, import.meta.url),
+      'utf8',
+    )
+    const student = new Map([[id, svg]])
+    const fig = { ...assetElements(svg, { width: 260 }).group, id: 's' } as unknown as El
+    for (const bone of fig.children ?? [])
+      if (bone.children) bone.children = mergeAllByStyle(bone.children)
+    expect(figureProblems(page(fig), student)).toEqual([])
+    expect(fixFigureOrder(page(fig), student)).toEqual([])
+  })
+
   it('a figure that does not match the asset is not checked, and nothing is without the library', () => {
     const { fig } = hairUnderFace()
     fig.children[0] = { ...fig.children[0]!, x: fig.children[0]!.x + 200 }

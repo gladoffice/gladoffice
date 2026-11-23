@@ -1174,9 +1174,12 @@ not a shape` (`packages/templates/tools/lib/merge-by-style.test.mjs`).
   at rest (opacity 0: a sprite's other frames, shown in turn by its motion) is left out:
   - **Matching.** Each piece (subpath) of the figure is matched to an asset piece by its box
     in the figure's units, the asset placed by a least-squares fit of the rig's pivots (a
-    cropped or resized figure), within 2 % of the figure's height; among pieces of nearly
-    the same box, the one whose asset paint the figure mostly paints like this piece wins
-    (a recoloured figure). A figure with a piece that matches nothing (another version of
+    cropped or resized figure), within 2 % of the figure's height; a piece in a bone group
+    looks first among the asset's pieces of the same bone (a side view's near and far arms
+    hang in one box: the Larkmoor student's near arm was matched to the far one, so the
+    check refused her and `--write` put her near arm and hand behind her body); among
+    pieces of nearly the same box, the one whose asset paint the figure mostly paints like
+    this piece wins (a recoloured figure). A figure with a piece that matches nothing (another version of
     the asset, a redrawn or recut figure) is reported with the number of such pieces and
     not compared further.
   - **Layer order** (refused). The figure is drawn twice into a grid of 200 pixels on its
@@ -1213,7 +1216,8 @@ assets:fetch`), so the per-template test and `node scripts/validate.mjs` run it 
   - Acceptance: `the validator rejects a figure painted out of its asset order, naming the
 shape under and the shape over it`, `a figure in the asset's order passes, flat or in
 its bone groups`, `a figure that does not match the asset is not checked, and nothing
-is without the library`, `the fix puts the figure back in its asset's order and keeps
+is without the library`, `a side view's near and far limbs, which share a box, are
+matched bone by bone`, `the fix puts the figure back in its asset's order and keeps
 every piece where it was`, `a part left out on purpose is reported as missing, not as a
 shape difference` (`packages/templates/src/figure-check.test.ts`).
 - **Limbs in motion** (figure round, owner, 2026-11-22; the original animations bent arms

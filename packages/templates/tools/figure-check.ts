@@ -192,8 +192,15 @@ function matchFigure(
   )
   const like = (assetPaint: string) =>
     [...(votes.get(assetPaint) ?? [])].sort((x, y) => y[1] - x[1])[0]?.[0]
+  // a side view's near and far limbs share a box and, recoloured, a paint: a piece in a bone
+  // group is matched within the asset's same bone first
   const keys = cands.map((ps, li) =>
-    ps.map((c) => (c.find((x) => like(mine[x.key[0]]!.paint) === leaves[li]!.paint) ?? c[0]!).key),
+    ps.map((c) => {
+      const bone = leaves[li]!.bone
+      const own = bone ? c.filter((x) => mine[x.key[0]]!.bone === bone) : []
+      const pool = own.length ? own : c
+      return (pool.find((x) => like(mine[x.key[0]]!.paint) === leaves[li]!.paint) ?? pool[0]!).key
+    }),
   )
   return { m: { g, leaves, keys, W, H }, asset: mine, fit }
 }
