@@ -1318,6 +1318,24 @@ also ships without Node as a standalone installer and inside the desktop app, an
     output_exists`, `packages/cli/tests/design.test.ts`; a script that ignores the exit
     code goes on with the older file).
     `read` includes canonical `paragraphs` when a text element has run overrides.
+  - **The file** (owner decisions, 2026-11-23): every command and MCP tool that reads a
+    `.glad` (`design *`, `info`, `render`, `convert`, the `design_*` tools) reads the ZIP
+    package with `readGlad`, and every one that writes one (`design create|apply|
+    apply-template|write`, `convert … --to glad`) writes it with `writeGlad`
+    ([editors/design.md](editors/design.md) › The .glad file). A plain JSON file, a schema 3
+    one or any other malformed file is `invalid_file`, "`<file>` is not a valid .glad
+    design: `<reason>`"; a file made by a newer GladOffice is `invalid_file` with the
+    reader's own sentence ("This design was made with a newer GladOffice …"), and nothing is
+    written over a file that could not be read. No tool takes a design as JSON text: an
+    agent changes a design through ops (`design apply`, `design write`), never by editing
+    `document.json`. A template given with `--template <file.json>` stays template JSON. A
+    `.glad` under an Office name is named for what it is ("is a GladOffice design (.glad)")
+    and `info` describes a renamed one as a design. Tests
+    (`packages/cli/tests/design-glad.test.ts`): `design create writes a package whose
+    first entry is the stored mimetype`, `design apply saves pictures under media and reads
+    them back as data URLs`, `design read, info and render refuse a plain JSON .glad as not a
+    valid design`, `a design from a newer GladOffice is refused with its sentence and never
+    rewritten`, `info names a .glad saved under an Office name as the design it is`.
     `setText` replaces content in the base style and removes those overrides;
     `setRichText` takes paragraphs of styled runs and updates both the runs and the
     plain-text mirror through the artboard text helpers. Its typed schema is shared

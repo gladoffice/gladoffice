@@ -1207,7 +1207,8 @@ bundle).
 `.potx` → `glad` writes what Slides' Export › Project file (`exportAs('glad')` of a deck
 opened from PowerPoint) writes, in Node with no browser: the deck through the same Slides
 import (`importPptx`, named after the file), the same decoration inference the editor runs
-on opening (`fillDeco`), and the same writer (`serializeDoc`). Two steps of the app's import
+on opening (`fillDeco`), and the same writer (`writeGlad`: the .glad package,
+[editors/design.md](editors/design.md) › The .glad file). Two steps of the app's import
 need a browser and are not run: a WMF, EMF or TIFF picture is not turned into a PNG, so it
 stays an empty picture (as in the app when that step fails), and the deck's embedded fonts
 are not decoded (they are never part of the .glad). Such pictures warn

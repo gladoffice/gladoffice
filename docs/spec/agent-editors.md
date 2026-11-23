@@ -925,7 +925,9 @@ fonts lists the families`).
   editor's own undo while it is the latest entry; otherwise `not-latest`.
 
 - **`info`** on a `.glad` gives its kind, name, size and page count, as for the other
-  formats (2026-10-28, MCP test pass).
+  formats (2026-10-28, MCP test pass). The CLI and the MCP tools read and write the `.glad`
+  package (2026-11-23; [ai.md](ai.md) › Outside agents: CLI and MCP › The file,
+  [editors/design.md](editors/design.md) › The .glad file).
 
 ### Slides charts and tables for outside agents (deck spec and slides ops)
 
