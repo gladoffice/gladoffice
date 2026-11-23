@@ -205,4 +205,6 @@ export default {
   acpUnderstand: 'Ich habe den Hinweis verstanden',
   acpAllowed: 'Agenten, die GladOffice starten darf',
   acpSaveFailed: 'Die Einstellung konnte nicht gespeichert werden.',
+  acpSaved: 'Gespeichert.',
+  acpSaveCancelled: 'Speichern abgebrochen. Es wurde nichts geändert.',
 } satisfies AiPanelStrings

@@ -33,7 +33,7 @@
     {
       "glyph": "message-square-text",
       "title": "Kommentieren, vergleichen und messen",
-      "text": "Unter **Überprüfen** finden Sie Markierungen, Unterstreichungen, Durchstreichungen, Wellenlinien, angeheftete Kommentare mit Antworten, Textfelder, Beschriftungsfelder, Formen, Stift und Radierer. Nutzen Sie Stempel wie „Genehmigt“ oder „Vertraulich“ oder erstellen Sie eigene aus Bildern. **Dokumente vergleichen** zeigt, welche Seiten zweier PDFs voneinander abweichen. **Messen** ermittelt Abstände, Umfänge und Flächen anhand eines von Ihnen kalibrierten Maßstabs."
+      "text": "Auf der Registerkarte **Überprüfen** können Sie Text hervorheben, unterstreichen, durchstreichen oder mit einer Wellenlinie markieren. Dort finden Sie auch angeheftete Kommentare mit Antworten, Text- und Beschriftungsfelder, Formen, Stift, Radierer und Stempel wie „Genehmigt“ oder „Vertraulich“. Eigene Stempel lassen sich aus Bildern erstellen. **Dokumente vergleichen** zeigt, welche Seiten zweier PDFs voneinander abweichen. Über Datei › Versionsverlauf… › **Mit aktueller Version vergleichen** vergleichen Sie das PDF mit einem früheren Speicherstand. **Messen** ermittelt Abstände, Umfänge und Flächen anhand eines von Ihnen kalibrierten Maßstabs."
     },
     {
       "glyph": "signature",

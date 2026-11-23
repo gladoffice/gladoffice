@@ -33,7 +33,7 @@
     {
       "glyph": "message-square-text",
       "title": "Komentari, bandingkan, dan ukur",
-      "text": "Tab **Tinjau** menyediakan penyorot, garis bawah, coretan, garis bergelombang, komentar tersemat dengan balasan, kotak teks, balon keterangan, bentuk, pena, penghapus, serta stempel seperti Disetujui atau Rahasia atau stempel buatan dari gambar sendiri. **Bandingkan dokumen** menunjukkan halaman yang berbeda antara dua PDF. **Ukur** menghitung jarak, keliling, dan luas pada skala yang Anda kalibrasi."
+      "text": "Tab **Tinjau** menyediakan penyorot, garis bawah, coretan, garis bergelombang, komentar tersemat dengan balasan, kotak teks, balon keterangan, bentuk, pena, dan penghapus. Anda juga bisa memakai stempel seperti Disetujui atau Rahasia, atau membuat stempel sendiri dari gambar. **Bandingkan dokumen** menunjukkan halaman mana yang berbeda di antara dua PDF. Untuk membandingkan dengan versi terdahulu dari PDF yang sama, pilih File › Riwayat versi… › **Bandingkan dengan versi saat ini**. **Ukur** menampilkan jarak, keliling, dan luas dengan skala yang Anda kalibrasi."
     },
     {
       "glyph": "signature",

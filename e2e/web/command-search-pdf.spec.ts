@@ -4,6 +4,7 @@
 // runs a command and Undo takes it back, and a colour picker offers no Run.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
+import { expectPulse, recordPulses } from './helpers/command-search'
 
 test.setTimeout(120_000)
 
@@ -40,13 +41,14 @@ test('pdf: search, Enter and the target is highlighted', async ({ page }) => {
   await root.locator('[data-testid="page-0"]').click()
   await page.keyboard.press(searchKey)
   await expect(field(root)).toBeFocused()
+  await recordPulses(field(root))
   await field(root).fill('rotate right 90')
   await expect(row(root, 'Rotate right 90°')).toBeVisible()
   await page.keyboard.press('Enter')
   const target = root.locator('[role="menu"] [data-command="ribbon-menu.rotateRight"]')
   await expect(target).toBeVisible()
   await expect(target).toBeFocused()
-  await expect(target).toHaveClass(/gladoffice-command-search-pulse/)
+  await expectPulse(target)
   // nothing ran: the page is as it was
   expect(await pageBox(root)).toBe(before)
 })
@@ -72,12 +74,11 @@ test('pdf: a colour picker has no Run and a click on its row shows it', async ({
   const stroke = row(root, 'Stroke')
   await expect(stroke).toBeVisible()
   await expect(stroke.locator('.gladoffice-command-search-run')).toHaveCount(0)
+  await recordPulses(stroke)
   // a click anywhere on the row outside Run shows the control
   await stroke.locator('.gladoffice-command-search-name').click()
   const picker = root.locator('[data-command="ribbon.review.stroke"]')
   await expect(picker).toBeFocused()
   // the colour well is drawn by its button: the pulse shows there
-  await expect(picker.locator('xpath=ancestor::*[self::button or self::label][1]')).toHaveClass(
-    /gladoffice-command-search-pulse/,
-  )
+  await expectPulse(picker.locator('xpath=ancestor::*[self::button or self::label][1]'))
 })

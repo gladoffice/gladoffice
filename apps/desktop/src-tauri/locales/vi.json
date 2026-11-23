@@ -1,0 +1,8 @@
+{
+  "title": "Cho phép dùng tác nhân AI cục bộ?",
+  "lead": "GladOffice sẽ có thể khởi chạy các chương trình sau trên máy tính này:",
+  "warning": "Các chương trình này chạy bằng tài khoản của bạn và có thể sửa đổi tài liệu của bạn. Chỉ cho phép các chương trình mà bạn tin cậy.",
+  "allow": "Cho phép",
+  "cancel": "Hủy",
+  "customAgent": "Tác nhân tùy chỉnh"
+}

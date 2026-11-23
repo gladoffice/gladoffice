@@ -39,7 +39,7 @@
     {
       "glyph": "message-square-text",
       "title": "Commentaires, suivi des modifications et comparaison",
-      "text": "Commentez et répondez, consignez les changements avec Suivi des modifications, puis acceptez-les ou refusez-les un à un ou tous ensemble. Comparer affiche les différences avec un autre document, paragraphe par paragraphe."
+      "text": "Ajoutez des commentaires et répondez-y. Activez le suivi des modifications, puis acceptez ou refusez les modifications une à une ou toutes à la fois. Comparer affiche les différences avec un autre document, paragraphe par paragraphe. Pour comparer ce document à une version antérieure, choisissez-la dans Fichier › Historique des versions… et appuyez sur **Comparer à la version actuelle**."
     },
     {
       "glyph": "book-open",

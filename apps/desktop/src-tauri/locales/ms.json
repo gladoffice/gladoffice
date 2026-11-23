@@ -1,0 +1,8 @@
+{
+  "title": "Benarkan penggunaan ejen AI setempat?",
+  "lead": "GladOffice akan dapat menjalankan program berikut pada komputer ini:",
+  "warning": "Program ini dijalankan menggunakan akaun anda dan boleh mengubah dokumen anda. Benarkan program yang anda percayai sahaja.",
+  "allow": "Benarkan",
+  "cancel": "Batal",
+  "customAgent": "Ejen tersuai"
+}

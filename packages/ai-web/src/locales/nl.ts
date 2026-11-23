@@ -201,4 +201,6 @@ export default {
   acpUnderstand: 'Ik begrijp het',
   acpAllowed: 'Agenten die GladOffice mag starten',
   acpSaveFailed: 'De instelling kon niet worden opgeslagen.',
+  acpSaved: 'Opgeslagen.',
+  acpSaveCancelled: 'Opslaan geannuleerd. Er is niets gewijzigd.',
 } satisfies AiPanelStrings

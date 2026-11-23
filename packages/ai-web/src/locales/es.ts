@@ -204,4 +204,6 @@ export default {
   acpUnderstand: 'Entendido',
   acpAllowed: 'Agentes que GladOffice puede iniciar',
   acpSaveFailed: 'No se pudo guardar el ajuste.',
+  acpSaved: 'Guardado.',
+  acpSaveCancelled: 'Se canceló el guardado. No se hicieron cambios.',
 } satisfies AiPanelStrings

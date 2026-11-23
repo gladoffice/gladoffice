@@ -495,7 +495,7 @@ mod host {
             assert_eq!(agents.start("custom", collector().0).unwrap_err(), "refused");
 
             let custom = format!("\"{}\" \"{}\"", node(), fake_agent());
-            agents.settings.set(&json!({ "enabled": true, "agents": ["custom", "kimi"], "custom": custom })).unwrap();
+            agents.settings.set(&json!({ "enabled": true, "agents": ["custom", "kimi"], "custom": custom }), |_| true).unwrap();
             let found = agents.probe();
             assert!(found.enabled);
             assert_eq!(found.found[0], FoundAgent { entry: "custom".into(), path: Some(node()) });
@@ -512,7 +512,7 @@ mod host {
             agents.stop(&started.agent);
             assert_eq!(next(&rx).await["reason"], "stopped");
             // turned off: refused again
-            agents.settings.set(&json!({ "enabled": false, "agents": ["custom"], "custom": custom })).unwrap();
+            agents.settings.set(&json!({ "enabled": false, "agents": ["custom"], "custom": custom }), |_| true).unwrap();
             assert_eq!(agents.start("custom", collector().0).unwrap_err(), "refused");
         }
 
@@ -585,16 +585,30 @@ pub fn agent_settings_get(agents: tauri::State<'_, std::sync::Arc<Agents>>) -> c
 }
 
 /// Saves the user's change from the AI settings (the switch with "I understand", a tick, the
-/// custom command line), normalized; every running agent stops.
+/// custom command line), normalized; every running agent stops. A change that widens what
+/// can be started is saved only after the user allows it in the native dialog
+/// (agent_confirm.rs), shown in `language` (the page's interface language, used for nothing
+/// else); a cancel answers `cancelled` and changes nothing.
 #[cfg(desktop)]
 #[tauri::command]
-pub fn agent_settings_set(
+pub async fn agent_settings_set(
+    app: tauri::AppHandle,
+    window: tauri::Window,
     agents: tauri::State<'_, std::sync::Arc<Agents>>,
     settings: serde_json::Value,
+    language: Option<String>,
 ) -> Result<crate::local_agents::Settings, String> {
-    let saved = agents.settings.set(&settings)?;
-    agents.stop_all();
-    Ok(saved)
+    let agents = agents.inner().clone();
+    // the dialog blocks: off the main thread and the async workers
+    tauri::async_runtime::spawn_blocking(move || {
+        let saved = agents
+            .settings
+            .set(&settings, |allowed| crate::agent_confirm::ask(&app, &window, language.as_deref(), allowed))?;
+        agents.stop_all();
+        Ok(saved)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[cfg(desktop)]

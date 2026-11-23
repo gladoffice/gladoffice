@@ -15,6 +15,9 @@
             "text": "Ctrl+K (⌘K) membuka **Arahan** untuk mencipta dokumen baharu daripada setiap jenis, menukar format secara kelompok, membuka dan menyimpan fail, serta menukar tab, tema dan bahasa. Dalam aplikasi Dokumen dan Hamparan, Ctrl+K menyisipkan pautan; dalam Reka bentuk, ia membuka arahan reka bentuk."
           },
           {
+            "text": "Menu Fail dalam setiap editor mempunyai pilihan **Sejarah versi…**. Setiap kali anda menyimpan dokumen, satu salinan disimpan dalam pelayar ini atau dalam aplikasi desktop. Sebanyak 20 versi terkini disimpan bagi setiap dokumen, dengan had keseluruhan 200 MiB untuk semua dokumen. Pilih satu versi dan tekan **Pratonton** untuk membukanya dalam tab baharu di sebelah dokumen. Anda juga boleh menekan **Pulihkan** untuk membuka semula tab semasa dengan versi itu. Versi yang dipulihkan belum disimpan, jadi dokumen tidak berubah sehingga anda menyimpannya. Dalam aplikasi [Dokumen](apps/doc) dan [PDF](apps/pdf), **Bandingkan dengan versi semasa** menunjukkan perubahan sejak versi itu disimpan."
+          },
+          {
             "text": "Editor dengan senarai pintasan (Dokumen, Hamparan, Persembahan, PDF, Reka bentuk, Laman Web & Apl, Video, Imej, SVG Vektor dan Muzik & Skor) mempunyai butang **Pintasan papan kekunci** pada bar bawah, betul-betul sebelum kawalan zum. Jika ada kekunci untuk membuka senarai, petua alat menunjukkan kekunci itu: `?` atau Ctrl+/ (⌘/) dalam aplikasi Dokumen."
           },
           {
@@ -43,6 +46,52 @@
           },
           {
             "text": "Pada skrin selebar 650 px atau kurang, butang pada bar atas digabungkan dalam satu butang **Menu**."
+          }
+        ]
+      },
+      {
+        "h2": "Menggunakan papan kekunci",
+        "list": [
+          {
+            "text": "Apabila anda mula-mula menekan Tab pada sesuatu halaman, fokus beralih ke pautan **Terus ke editor** (di Laman Utama, **Terus ke kandungan**). Pautan ini hanya kelihatan apabila mendapat fokus. Apabila diaktifkan, pautan ini melangkau bar atas dan mengalihkan fokus ke butang **Fail** dalam editor yang terbuka."
+          },
+          {
+            "text": "F6 mengalihkan fokus dari mana-mana bahagian editor yang terbuka ke tabnya pada bar atas, dan dari bar atas kembali ke butang **Fail** dalam editor. Jika pelayar menggunakan F6 untuk fungsinya sendiri, tekan Ctrl+F6. Gunakan pintasan ini apabila Tab mempunyai fungsi lain: memasukkan aksara tab pada halaman dokumen, beralih ke sel seterusnya dalam hamparan atau menginden dalam editor kod."
+          },
+          {
+            "text": "Tab dan Shift+Tab membawa anda ke setiap kawalan mengikut urutan bacaan: bar atas, baris Fail dan bar alat atau reben editor, panel, dokumen dan bar status. Tekan Shift+Tab pada butang **Fail** untuk kembali ke bar atas. Butang yang muncul apabila anda menghalakan penuding pada sesuatu, seperti butang untuk menduplikasi, menyembunyikan atau memadamkan slaid pada imej kecilnya, turut muncul apabila salah satu daripadanya mendapat fokus. Pada bar atas, Delete menutup tab yang mendapat fokus."
+          },
+          {
+            "text": "Escape menutup menu, panel timbul atau dialog yang terbuka, bermula dengan yang paling dalam, kemudian mengembalikan fokus ke kawalan yang membukanya."
+          },
+          {
+            "text": "Kumpulan tab pada reben dalam aplikasi [Dokumen](apps/doc) dan [PDF](apps/pdf), tab pemeriksa dalam [Vektor SVG](apps/svg) dan tab panel dalam [Muzik dan Skor](apps/music) masing-masing menjadi satu hentian Tab. Gunakan kekunci anak panah kiri (Left) dan kanan (Right) untuk beralih antara tab (arahnya diterbalikkan bagi bahasa yang ditulis dari kanan ke kiri), Home dan End untuk ke tab pertama dan terakhir, serta Enter atau Space untuk membuka tab."
+          },
+          {
+            "text": "Baris yang biasanya anda klik juga boleh dikendalikan dengan papan kekunci, misalnya nama lapisan dalam Vektor SVG serta tajuk penanda buku atau komen dalam aplikasi PDF. Tekan Enter atau Space untuk memilihnya (penanda buku membawa anda ke halamannya). Tekan F2 untuk menamakan semula atau menyuntingnya, sama seperti mengklik dua kali."
+          }
+        ]
+      },
+      {
+        "h2": "Menggunakan AI dengan ejen pengekodan sendiri",
+        "paragraphs": [
+          "Dalam **Tetapan AI**, penyedia **Ejen setempat (ACP)** membolehkan panel AI menggunakan ejen pengekodan yang anda pasang pada komputer anda. Anda perlu log masuk ke ejen itu. Penggunaan ini diliputi oleh langganan ejen tersebut tanpa memerlukan kunci API. GladOffice hanya memulakan ejen apabila anda menekan Hantar. Ejen menyunting dokumen yang terbuka melalui pelayan MCP GladOffice. Anda boleh membatalkan setiap suntingan dan semua permintaan kebenaran dipaparkan dalam panel."
+        ],
+        "list": [
+          {
+            "text": "Ejen setempat dimatikan sehingga anda menghidupkannya dalam tetapan yang tidak boleh diubah oleh halaman web. Pada web, buka tetapan sambungan pelayar GladOffice (Tetapan AI mempunyai butang **Buka tetapan sambungan**), kemudian hidupkan **Benarkan GladOffice menggunakan ejen AI setempat**. Dalam aplikasi desktop, suis yang sama berada dalam Tetapan AI, di bawah **Ejen setempat pada komputer ini**. Kemudian tandakan ejen yang boleh dimulakan oleh GladOffice."
+          },
+          {
+            "text": "Apabila anda menghidupkan ejen, notis dipaparkan untuk anda sahkan dengan menekan **Saya faham**. Anda perlu mempercayai gladoffice.com kerana kod pada laman itu boleh memulakan ejen yang anda tandakan dan menjawab permintaan kebenarannya. Syarat penyedia ejen mesti membenarkan aplikasi pihak ketiga menggunakan langganan anda. Sesetengah penyedia tidak membenarkannya dan langganan Claude tidak boleh digunakan di sini."
+          },
+          {
+            "text": "Senarai ini merangkumi Codex (melalui penyesuai ACP-nya, `codex-acp`), GitHub Copilot CLI, Cursor CLI, OpenCode dan Kimi Code. Untuk menggunakan ejen lain yang menyokong ACP, masukkan baris perintahnya dalam **Ejen tersuai**. Jika ejen tidak ditemui, Tetapan AI memaparkan perintah untuk memasangnya dan perintah untuk log masuk, masing-masing dengan butang **Salin**."
+          },
+          {
+            "text": "Pada web, ejen setempat memerlukan sambungan pelayar GladOffice dan penyambung. Aplikasi desktop memerlukan penyambung. Tetapan AI memaparkan perintah persediaan, iaitu `npx gladoffice setup`. Aplikasi mudah alih tidak mempunyai ejen setempat."
+          },
+          {
+            "text": "Semak ejaan dan Terjemahkan slaid pada bar alat slaid menghantar permintaan terus kepada penyedia. Oleh itu, kedua-dua perintah disembunyikan semasa ejen setempat digunakan sebagai penyedia."
           }
         ]
       },

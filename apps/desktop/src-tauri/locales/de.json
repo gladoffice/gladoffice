@@ -1,0 +1,8 @@
+{
+  "title": "Lokale KI-Agenten zulassen?",
+  "lead": "GladOffice kann dann auf diesem Computer folgende Programme starten:",
+  "warning": "Diese Programme werden unter Ihrem Konto ausgeführt und können Ihre Dokumente ändern. Lassen Sie nur Programme zu, denen Sie vertrauen.",
+  "allow": "Zulassen",
+  "cancel": "Abbrechen",
+  "customAgent": "Benutzerdefinierter Agent"
+}

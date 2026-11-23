@@ -195,4 +195,6 @@ export default {
   acpUnderstand: 'הבנתי',
   acpAllowed: 'סוכנים ש-GladOffice רשאי להפעיל',
   acpSaveFailed: 'לא ניתן היה לשמור את ההגדרה.',
+  acpSaved: 'נשמר.',
+  acpSaveCancelled: 'השמירה בוטלה. לא בוצעו שינויים.',
 } satisfies AiPanelStrings

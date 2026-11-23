@@ -181,4 +181,6 @@ export default {
   acpUnderstand: '我已了解',
   acpAllowed: '允许GladOffice启动的智能体',
   acpSaveFailed: '无法保存设置。',
+  acpSaved: '已保存。',
+  acpSaveCancelled: '已取消保存，未进行任何更改。',
 } satisfies AiPanelStrings

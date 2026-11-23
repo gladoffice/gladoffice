@@ -39,7 +39,7 @@
     {
       "glyph": "message-square-text",
       "title": "Comentarios, control de cambios y comparación",
-      "text": "Comenta y responde, registra las ediciones con Control de cambios y acéptalas o recházalas una a una o todas juntas. Comparar muestra las diferencias con otro documento, párrafo a párrafo."
+      "text": "Añade comentarios y respóndelos. Registra las modificaciones con el control de cambios y acéptalas o recházalas una por una o todas a la vez. Comparar muestra las diferencias con otro documento, párrafo por párrafo. Para comparar con una versión anterior del mismo documento, selecciónala en Archivo › Historial de versiones… y pulsa **Comparar con la versión actual**."
     },
     {
       "glyph": "book-open",

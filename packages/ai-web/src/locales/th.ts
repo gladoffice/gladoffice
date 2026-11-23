@@ -194,4 +194,6 @@ export default {
   acpUnderstand: 'ฉันเข้าใจ',
   acpAllowed: 'เอเจนต์ที่ GladOffice ได้รับอนุญาตให้เรียกใช้',
   acpSaveFailed: 'ไม่สามารถบันทึกการตั้งค่าได้',
+  acpSaved: 'บันทึกแล้ว',
+  acpSaveCancelled: 'ยกเลิกการบันทึกแล้ว ไม่มีการเปลี่ยนแปลง',
 } satisfies AiPanelStrings

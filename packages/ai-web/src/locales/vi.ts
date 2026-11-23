@@ -203,4 +203,6 @@ export default {
   acpUnderstand: 'Tôi hiểu',
   acpAllowed: 'Tác nhân mà GladOffice được phép khởi chạy',
   acpSaveFailed: 'Không lưu được cài đặt.',
+  acpSaved: 'Đã lưu.',
+  acpSaveCancelled: 'Đã hủy thao tác lưu. Không có thay đổi nào.',
 } satisfies AiPanelStrings

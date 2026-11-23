@@ -1467,6 +1467,19 @@
       "changes": "Rigged the original floor-sitting plate at its true shoulder, elbow, wrist, waist, folded knee and ankle joints. Preserved the original raised-knee posture, expression, sole and lace ink, and the thick naturally angled folded trouser edge. Cut the native knitted cap into a separate head child with continuous dark scalp backing; it is removable and rotates ±30°. Restored source-solid ink below the joined sleeves and original pants material where the palm uncovers the trousers. One uniform scale and no replacement silhouette. Native outline and black tee use Mono/01-Ink #000000; original white soles use Mono/02-Background #FFFFFF; applied Skin/05 #694D3D, Chromatic/02-Mac_N_Cheese #FFCF77 and Chromatic/05-teal #9DDADB to the monochrome supplied positives as appropriate.",
       "delivered": "people-peep-sitting-05-open-peeps"
     },
+    "people-smiling-person-sitting-with-folded-legs-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Sitting/peep-sitting-11.svg"
+      ],
+      "batch": "RG2-D03e",
+      "changes": "RG2-D03e restores the official palette in the original white areas of the D03d rig; shapes, black ink, bone binding, paint order and the pose overrides are unchanged. Paints: skin = Skin/05 #694D3D (face, neck, bare arms and hands, exposed ankles); primary = Chromatic/06-sky #9FD8E5 (T-shirt body and sleeves); outline = Mono/01-Ink #000000 (original ink and original black surfaces); light = Mono/02-Background #FFFFFF (original white paint that is not skin or colored fabric).",
+      "delivered": "people-peep-sitting-11-open-peeps"
+    },
     "people-smiling-seated-person-with-crossed-legs-open-peeps": {
       "style": "open-peeps",
       "set": "Open Peeps",
@@ -1492,6 +1505,19 @@
       "batch": "RG2-D01",
       "changes": "Removed the source wrapper's horizontal mirror to face right. Kept the native Caesar head, Trench-Coat top, shoes and the original ball. Made individual rigid hand, forearm, upper arm, thigh, shin and foot cuts, with one pair of measured, same-material, concentric caps per flexing joint where two segments meet; kept the source shoulder seams and fed the shoulder root under the torso. The waist has a separate lean, while both hip chains and their recovered hidden overlap stay on the stationary seat. The setup retains the authored limb angles (0° relative re-pose apart from the whole-scene mirror and uniform fit). Elbow ranges account for source pre-bend, allowing real extension without hyperflexing; the contact sheet uses individualized wave/point poses. The native shoe vamps paint over the skin joint, matching source layer order; the rear knee uses the measured 20.97 source-unit transverse section. The far torso tuck is trimmed under the authentic shirt; a continuous matched-color extension of the collar-to-underarm line flows over the real proximal shoulder cap without moving the pivot or reducing its range. The exact source lapel shadow and button silhouettes were retained and their original overprints composited as opaque colors.",
       "delivered": "people-sitting-06-humaaans"
+    },
+    "people-waving-person-in-manual-wheelchair-open-peeps": {
+      "style": "open-peeps",
+      "set": "Open Peeps",
+      "author": "Pablo Stanley",
+      "licence": "CC0-1.0",
+      "url": "https://www.openpeeps.com/",
+      "files": [
+        "Templates/Sitting/peep-sitting-15.svg"
+      ],
+      "batch": "RG2-D03e",
+      "changes": "RG2-D03e restores the official palette in the original white areas of the D03d rig; shapes, black ink, bone binding, paint order and the pose overrides are unchanged. Paints: skin = Skin/02 #EDB98A (face, neck and hands); primary = Chromatic/08-purple #BA98DE (cardigan body and sleeves); secondary = Chromatic/07-lavender #8FA7DF (trousers); outline = Mono/01-Ink #000000 (original ink and original black surfaces); light = Mono/02-Background #FFFFFF (original white paint that is not skin or colored fabric). The wheelchair is kept from the source: its wheels are fixed (not rigged) and its outline is kept (owner-approved exception).",
+      "delivered": "people-peep-sitting-15-open-peeps"
     },
     "people-wheelchair-user-humaaans": {
       "style": "humaaans",

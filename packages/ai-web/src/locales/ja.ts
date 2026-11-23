@@ -203,4 +203,6 @@ export default {
   acpUnderstand: '内容を理解しました',
   acpAllowed: 'GladOfficeに起動を許可するエージェント',
   acpSaveFailed: '設定を保存できませんでした。',
+  acpSaved: '保存しました。',
+  acpSaveCancelled: '保存をキャンセルしました。変更はありません。',
 } satisfies AiPanelStrings

@@ -1,0 +1,8 @@
+{
+  "title": "Permitir o uso de agentes locais de IA?",
+  "lead": "O GladOffice poderá iniciar os seguintes programas neste computador:",
+  "warning": "Esses programas são executados com sua conta e podem modificar seus documentos. Permita apenas programas em que você confia.",
+  "allow": "Permitir",
+  "cancel": "Cancelar",
+  "customAgent": "Agente personalizado"
+}

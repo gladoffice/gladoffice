@@ -197,4 +197,6 @@ export default {
   acpUnderstand: 'فهمت',
   acpAllowed: 'الوكلاء الذين يُسمح لـ GladOffice بتشغيلهم',
   acpSaveFailed: 'تعذّر حفظ الإعداد.',
+  acpSaved: 'تم الحفظ.',
+  acpSaveCancelled: 'أُلغي الحفظ. لم يُجرَ أي تغيير.',
 } satisfies AiPanelStrings
