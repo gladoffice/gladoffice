@@ -122,4 +122,13 @@ export default {
   clearStyle: 'Stijl {name} wissen',
   reviewToggle: 'Controleren vóór afronden',
   stepReview: 'Controle',
+  copyPromptTitle: 'Prompt kopiëren',
+  copyPromptCopied:
+    'Prompt gekopieerd. Plak de prompt in je AI-tool die met de MCP-server van GladOffice is verbonden en voer hem daar uit.',
+  copyPromptFailed:
+    'De prompt kon niet worden gekopieerd. Selecteer en kopieer de prompt hieronder. Plak hem vervolgens in je AI-tool die met de MCP-server van GladOffice is verbonden.',
+  copyPromptCountdown: 'Dit venster sluit over {seconds} sec',
+  copyPromptText: 'Prompt',
+  copyPromptAgain: 'Opnieuw kopiëren',
+  copyPromptClose: 'Sluiten',
 } satisfies AgentPanelStrings

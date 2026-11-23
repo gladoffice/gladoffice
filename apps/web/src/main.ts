@@ -212,14 +212,15 @@ window.addEventListener(STALE_BUILD_EVENT, onStaleChunk)
 
 // Loaded after first paint: the shell bundle never carries the AI client.
 void import('@gladoffice/ai-web/settings')
-  .then(({ getConfiguration, modelReadsPictures, onConfigurationChange }) => {
+  .then(({ getConfiguration, modelReadsPictures, noEndpoint, onConfigurationChange }) => {
     const refresh = () =>
       void getConfiguration()
         .then((configuration) => {
           ai.available = configuration !== null
           ai.pictures = !configuration || modelReadsPictures(configuration) !== false
-          // a local agent runs the panel only (docs/spec/ai-acp.md)
-          ai.direct = configuration?.provider !== 'acp'
+          // a local agent and copy prompt run the panel only (docs/spec/ai-acp.md,
+          // docs/spec/ai-copy-prompt.md)
+          ai.direct = !noEndpoint(configuration?.provider)
         })
         .catch(() => (ai.available = false))
     onConfigurationChange(refresh)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The dock's session on the user's local agent (docs/spec/ai-acp.md): the mount creates
 // the local agent's session when the provider is one, without attachments, and the other
-// kind when the provider changes.
+// kind when the provider changes; copy prompt (docs/spec/ai-copy-prompt.md) the same way.
 import { afterEach, expect, it, vi } from 'vitest'
 import type { AgentHost } from '@gladoffice/platform'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
@@ -65,5 +65,31 @@ it('the dock runs on the local agent when it is the provider, without attachment
   expect(sessions).toContain(undefined)
   expect(local.snapshot.status).toBe('disposed')
   expect(mount.attachments).toBeDefined()
+  await mount.dispose()
+}, 60_000)
+
+it('the dock copies prompts when copy prompt is the provider', async () => {
+  await settings.setConfiguration({ provider: 'prompt', apiKey: '', model: '', remember: false })
+  const mount = createWorkspaceAgentMount({
+    sessionId: 'tab-session',
+    send: () => {},
+    alive: () => true,
+    changed: () => {},
+    launch: () => {},
+    kind: 'docs',
+    tab: () => ({ id: 'tab-1', title: 'Notes', kind: 'docs' }),
+  })
+  mount.receive({ type: 'agent-ready', sessionId: 'tab-session', available: true } as EditorToShell)
+  await vi.waitFor(() => expect(mount.session).toBeDefined(), { timeout: 20_000 })
+  const session = mount.session!
+  expect(session.copiesPrompt).toBe(true)
+  expect(mount.attachments).toBeUndefined()
+  expect(f.host.start).not.toHaveBeenCalled()
+  // another kind of provider: the other kind of session
+  await settings.setConfiguration({ provider: 'openai', apiKey: 'k', model: 'm', remember: false })
+  await vi.waitFor(() => expect(mount.session && mount.session !== session).toBe(true), {
+    timeout: 20_000,
+  })
+  expect(session.snapshot.status).toBe('disposed')
   await mount.dispose()
 }, 60_000)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { platform } from '@gladoffice/platform'
 import type { AgentDomain } from '@gladoffice/platform'
-import type { AiConfiguration } from './types'
+import type { AiConfiguration, Provider } from './types'
 import { PROVIDERS } from './types'
 import { en } from './locales/en'
 import { acpAgent } from './acp-agents'
@@ -223,6 +223,9 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
       remember: value.remember === true,
     }
   }
+  // copy prompt: nothing is sent, so nothing to configure (docs/spec/ai-copy-prompt.md)
+  if (value.provider === 'prompt')
+    return { provider: 'prompt', apiKey: '', model: '', remember: value.remember === true }
   if (!value.apiKey.trim()) throw new AiConfigurationError('key')
   if (!value.model.trim()) throw new AiConfigurationError('model')
   if (/\s/.test(value.model.trim())) throw new AiConfigurationError('modelSpaces')
@@ -262,6 +265,12 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
     remember: value.remember === true,
   }
 }
+/**
+ * A provider without an endpoint: a local agent or copy prompt. The panel runs on it, and
+ * the controls that call a provider directly hide (docs/spec/ai-copy-prompt.md, Hidden).
+ */
+export const noEndpoint = (provider: Provider | undefined): boolean =>
+  provider === 'acp' || provider === 'prompt'
 export async function getConfiguration(): Promise<AiConfiguration | null> {
   const host = vault()
   if (host[VAULT_KEY] !== undefined) return copyVault(host)

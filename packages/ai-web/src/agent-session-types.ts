@@ -137,6 +137,11 @@ export interface AgentSessionSnapshot {
    * Confirming destructive actions); answered with `confirm(id, allow)`.
    */
   confirm?: AgentConfirmRequest | null
+  /**
+   * Copy prompt: the last prompt a Send built, and whether it reached the clipboard; the
+   * panel shows it in its dialog, a new `id` for each Send (docs/spec/ai-copy-prompt.md).
+   */
+  prompt?: { id: number; text: string; copied: boolean } | null
 }
 export interface AgentConfirmRequest {
   id: string
@@ -152,6 +157,8 @@ export interface AgentSession {
    * run does not hold the tab against them.
    */
   readonly local?: true
+  /** A copy-prompt session (docs/spec/ai-copy-prompt.md): Send copies a prompt, nothing is sent. */
+  readonly copiesPrompt?: true
   subscribe(listener: (snapshot: AgentSessionSnapshot) => void): () => void
   inspect(options?: { selectionId?: string }): Promise<Reply<AgentContext>>
   send(input: AgentSessionSendInput): Promise<AgentSessionRunResult>

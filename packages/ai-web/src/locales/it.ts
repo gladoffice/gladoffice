@@ -206,4 +206,8 @@ export default {
   acpSaveFailed: 'Impossibile salvare l’impostazione.',
   acpSaved: 'Impostazione salvata.',
   acpSaveCancelled: 'Salvataggio annullato. Nessuna modifica apportata.',
+  copyPromptProvider:
+    'Copia il prompt per il mio strumento AI (collegato a GladOffice tramite MCP)',
+  help_prompt:
+    'Da qui non viene inviato nulla. Ogni azione AI copia un prompt. Incollalo nel tuo strumento AI collegato al server MCP di GladOffice. Lo strumento modificherà il documento aperto. Per configurare la connessione, esegui il comando «npx gladoffice setup».',
 } satisfies AiPanelStrings

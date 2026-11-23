@@ -77,6 +77,7 @@ const CHOICES: readonly Choice[] = [
   'openrouter',
   'custom',
   'acp',
+  'prompt',
 ]
 /** Brand names, shown as written (never translated). */
 const NAMES: Partial<Record<Choice, string>> = {
@@ -256,12 +257,15 @@ export async function mountAiPanel(
     }
   })
   const stopListening = onConfigurationChange(showInstructionsSection)
-  // the mobile app has no agent host (docs/spec/ai-acp.md, Settings)
+  // the mobile app has no agent host and no live tools (docs/spec/ai-acp.md, Settings;
+  // docs/spec/ai-copy-prompt.md)
   for (const id of CHOICES) {
-    if (id === 'acp' && isMobileAi()) continue
+    if ((id === 'acp' || id === 'prompt') && isMobileAi()) continue
     const option = document.createElement('option')
     option.value = id
-    option.textContent = NAMES[id] ?? t(id === 'acp' ? 'localAgent' : 'customProvider')
+    option.textContent =
+      NAMES[id] ??
+      t(id === 'acp' ? 'localAgent' : id === 'prompt' ? 'copyPromptProvider' : 'customProvider')
     provider.append(option)
   }
   /**
@@ -340,11 +344,14 @@ export async function mountAiPanel(
   const updateHelp = () => {
     const choice = provider.value as Choice
     get('provider-help').textContent = t(`help_${choice}`)
-    // a local agent has no model, key, Thinking or pictures
+    // a local agent and copy prompt have no model, key, Thinking or pictures; copy prompt
+    // has nothing to test either
     const local = choice === 'acp'
-    get('model-label').hidden = local
-    get('key-label').hidden = local
-    model.required = key.required = !local
+    const keyless = local || choice === 'prompt'
+    get('model-label').hidden = keyless
+    get('key-label').hidden = keyless
+    get('test').hidden = choice === 'prompt'
+    model.required = key.required = !keyless
     // the menu once the host listed ticked agents; the desktop's own switch and list
     get('acp-agent-label').hidden = !local || !acpProbe.found.length || !!acpProbe.problem
     get('acp-terms').hidden = get('acp-agent-label').hidden || acpAgentSelect.value !== 'custom'
@@ -353,7 +360,7 @@ export async function mountAiPanel(
     get('endpoint-label').hidden = choice !== 'custom'
     get('pictures-label').hidden = providerOf(choice) !== 'custom'
     get('thinking-label').hidden =
-      local || !isDeepSeekEndpoint(PRESETS[choice]?.baseUrl ?? endpoint.value)
+      keyless || !isDeepSeekEndpoint(PRESETS[choice]?.baseUrl ?? endpoint.value)
   }
   try {
     const saved = await getConfiguration()
@@ -403,31 +410,33 @@ export async function mountAiPanel(
   // settings finished loading left it empty)
   const baseUrl = () => PRESETS[provider.value as Choice]?.baseUrl ?? endpoint.value
   const formConfiguration = (): AiConfiguration =>
-    provider.value === 'acp'
-      ? {
-          provider: 'acp',
-          apiKey: '',
-          model: '',
-          agent: acpAgentSelect.value,
-          remember: remember.checked,
-        }
-      : {
-          provider: providerOf(provider.value as Choice),
-          apiKey: key.value,
-          model: model.value,
-          remember: remember.checked,
-          ...(provider.value === 'anthropic' ||
-          provider.value === 'openai' ||
-          provider.value === 'gemini'
-            ? {}
-            : { baseUrl: baseUrl() }),
-          ...(thinking.value !== 'auto' && isDeepSeekEndpoint(baseUrl())
-            ? { thinking: thinking.value === 'on' }
-            : {}),
-          ...(providerOf(provider.value as Choice) === 'custom'
-            ? { pictures: pictures.checked }
-            : {}),
-        }
+    provider.value === 'prompt'
+      ? { provider: 'prompt', apiKey: '', model: '', remember: remember.checked }
+      : provider.value === 'acp'
+        ? {
+            provider: 'acp',
+            apiKey: '',
+            model: '',
+            agent: acpAgentSelect.value,
+            remember: remember.checked,
+          }
+        : {
+            provider: providerOf(provider.value as Choice),
+            apiKey: key.value,
+            model: model.value,
+            remember: remember.checked,
+            ...(provider.value === 'anthropic' ||
+            provider.value === 'openai' ||
+            provider.value === 'gemini'
+              ? {}
+              : { baseUrl: baseUrl() }),
+            ...(thinking.value !== 'auto' && isDeepSeekEndpoint(baseUrl())
+              ? { thinking: thinking.value === 'on' }
+              : {}),
+            ...(providerOf(provider.value as Choice) === 'custom'
+              ? { pictures: pictures.checked }
+              : {}),
+          }
   let settingsRevision = 0
   get<HTMLFormElement>('settings').addEventListener('submit', async (event) => {
     event.preventDefault()

@@ -122,4 +122,13 @@ export default {
   clearStyle: 'Hapus gaya {name}',
   reviewToggle: 'Periksa sebelum selesai',
   stepReview: 'Pemeriksaan',
+  copyPromptTitle: 'Salin prompt',
+  copyPromptCopied:
+    'Prompt tersalin. Tempel prompt ke alat AI Anda yang terhubung ke server MCP GladOffice, lalu jalankan.',
+  copyPromptFailed:
+    'Prompt tidak dapat disalin. Pilih dan salin prompt di bawah ini, lalu tempel ke alat AI Anda yang terhubung ke server MCP GladOffice.',
+  copyPromptCountdown: 'Jendela ini akan tertutup dalam {seconds} dtk',
+  copyPromptText: 'Prompt',
+  copyPromptAgain: 'Salin lagi',
+  copyPromptClose: 'Tutup',
 } satisfies AgentPanelStrings

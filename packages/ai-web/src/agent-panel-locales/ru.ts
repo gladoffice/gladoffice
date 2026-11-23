@@ -120,4 +120,13 @@ export default {
   clearStyle: 'Убрать стиль {name}',
   reviewToggle: 'Проверить перед завершением',
   stepReview: 'Проверка',
+  copyPromptTitle: 'Копировать запрос',
+  copyPromptCopied:
+    'Запрос скопирован. Вставьте его в свой ИИ-инструмент, подключённый к MCP-серверу GladOffice, и выполните запрос.',
+  copyPromptFailed:
+    'Не удалось скопировать запрос. Выделите его ниже и скопируйте, затем вставьте в свой ИИ-инструмент, подключённый к MCP-серверу GladOffice.',
+  copyPromptCountdown: 'Это окно закроется через {seconds} с',
+  copyPromptText: 'Запрос',
+  copyPromptAgain: 'Копировать ещё раз',
+  copyPromptClose: 'Закрыть',
 } satisfies AgentPanelStrings

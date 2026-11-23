@@ -121,4 +121,13 @@ export default {
   clearStyle: 'Alih keluar gaya {name}',
   reviewToggle: 'Semak sebelum selesai',
   stepReview: 'Semakan',
+  copyPromptTitle: 'Salin prom',
+  copyPromptCopied:
+    'Prom disalin. Tampalkannya ke dalam alat AI anda yang disambungkan ke pelayan MCP GladOffice, kemudian jalankannya.',
+  copyPromptFailed:
+    'Prom tidak dapat disalin. Pilih dan salin prom di bawah, kemudian tampalkannya ke dalam alat AI anda yang disambungkan ke pelayan MCP GladOffice.',
+  copyPromptCountdown: 'Tetingkap ini akan ditutup dalam {seconds} saat',
+  copyPromptText: 'Prom',
+  copyPromptAgain: 'Salin semula',
+  copyPromptClose: 'Tutup',
 } satisfies AgentPanelStrings

@@ -495,8 +495,10 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/agent-core": "*",
+        "@gladoffice/bridge-protocol": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/ui": "*",
         "@gladoffice/xlsx-wasm": "*",
         "pdfjs-dist": "^6.2.108",
         "svelte": "^5.57.2",

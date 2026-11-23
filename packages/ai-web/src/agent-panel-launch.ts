@@ -166,8 +166,14 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
         if (!reply.ok) return fail(reply.code, 'The captured editor context is unavailable.')
         const context = reply.value
         // Trusted prompt first, then the editor-inspected selection as a value.
+        // a copied prompt quotes no document text: the AI tool reads the selection itself
         if (preset?.selectionText)
-          preset.prompt = preset.prompt.replaceAll('{text}', context.selection?.summary ?? '')
+          preset.prompt = preset.prompt.replaceAll(
+            '{text}',
+            options.session.copiesPrompt
+              ? '[the selected text]'
+              : (context.selection?.summary ?? ''),
+          )
         // an annotated page names its own elements: the live selection plays no part
         const ignoresSelection = !!request.annotation && request.selectionId === undefined
         if (!ignoresSelection && context.selection?.id !== request.selectionId)

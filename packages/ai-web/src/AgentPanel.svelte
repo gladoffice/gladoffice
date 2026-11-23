@@ -16,6 +16,7 @@
   import AgentActivity from './AgentActivity.svelte'
   import AgentComposer from './AgentComposer.svelte'
   import AgentMarkdown from './AgentMarkdown.svelte'
+  import CopyPromptDialog from './CopyPromptDialog.svelte'
   import type { AgentPanelKey } from './agent-panel-strings'
   import type { AgentPanelQueueKey } from './agent-panel-queue-strings'
   import { agentAttachmentEnglish } from './agent-attachments-strings'
@@ -44,6 +45,8 @@
     onChooseStyle,
   }: AgentPanelProps = $props()
   let snapshot = $state.raw<AgentPanelSnapshot>(untrack(() => model.snapshot))
+  /** A copied prompt shows once: not again when the panel mounts later (ai-copy-prompt.md). */
+  const shownPrompt = untrack(() => model.snapshot.session.prompt?.id ?? 0)
   let panel: HTMLElement | undefined = $state()
   let composer: HTMLTextAreaElement | undefined = $state()
   let transcript: HTMLElement | undefined = $state()
@@ -445,6 +448,12 @@
     {/if}
     {#if snapshot.attachments.length}
       <p class="muted file-hint" role="note">{t('attachmentHint')}</p>
+    {/if}
+    {#if snapshot.session.prompt && snapshot.session.prompt.id > shownPrompt}
+      {#key snapshot.session.prompt.id}<CopyPromptDialog
+          prompt={snapshot.session.prompt}
+          {strings}
+        />{/key}
     {/if}
     {#if snapshot.session.confirm}
       <section class="confirm" aria-label={t('confirmTitle')} tabindex="-1" bind:this={confirmBox}>

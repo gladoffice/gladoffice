@@ -107,14 +107,14 @@ export type Decider = (
   signal?: AbortSignal,
 ) => Promise<Record<string, unknown> | null>
 
-/** `decide()` with the user's provider; null without one or with a local agent (ACP: no endpoint). */
+/** `decide()` with the user's provider; null without one or without an endpoint (ACP, copy prompt). */
 const userDecider: Decider = async (state, questions, signal) => {
-  const [{ getConfiguration }, { decide }] = await Promise.all([
+  const [{ getConfiguration, noEndpoint }, { decide }] = await Promise.all([
     import('@gladoffice/ai-web/settings'),
     import('@gladoffice/ai-web/decide'),
   ])
   const configuration = await getConfiguration()
-  if (!configuration || configuration.provider === 'acp') return null
+  if (!configuration || noEndpoint(configuration.provider)) return null
   const result = await decide(state, questions, { configuration, ...(signal ? { signal } : {}) })
   return result.answers as Record<string, unknown>
 }

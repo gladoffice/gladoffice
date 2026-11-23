@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// docs/spec/ai-acp.md (Features that call a provider directly): with a local agent as the
-// provider, the controls that call a provider themselves hide, as every AI control hides
-// without a provider.
+// docs/spec/ai-acp.md (Features that call a provider directly) and docs/spec/ai-copy-prompt.md
+// (Hidden): with a local agent or copy prompt as the provider, the controls that call a
+// provider themselves hide, as every AI control hides without a provider.
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -26,7 +26,9 @@ describe('AI gate', () => {
       ":root[data-gladoffice-ai-direct='off'] .gladoffice-ai-direct { display: none !important; }",
     )
     // the shell tells every frame, at mount and on each change
-    expect(read('apps/web/src/main.ts')).toContain("ai.direct = configuration?.provider !== 'acp'")
+    expect(read('apps/web/src/main.ts')).toContain(
+      'ai.direct = !noEndpoint(configuration?.provider)',
+    )
     expect(read('apps/web/src/lib/workspace/editor.ts')).toContain('aiDirect: ai.direct')
     expect(read('apps/web/src/App.svelte')).toContain('direct: ai.direct')
     // every control that calls the provider itself (the artboard's `askAi`) is marked

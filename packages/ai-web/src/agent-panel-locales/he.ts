@@ -117,4 +117,13 @@ export default {
   clearStyle: 'הסרת הסגנון {name}',
   reviewToggle: 'בדיקה לפני הסיום',
   stepReview: 'בדיקה',
+  copyPromptTitle: 'העתקת ההנחיה',
+  copyPromptCopied:
+    'ההנחיה הועתקה. יש להדביק אותה בכלי ה-AI שלך שמחובר לשרת ה-MCP של GladOffice ולהריץ אותה שם.',
+  copyPromptFailed:
+    'לא ניתן היה להעתיק את ההנחיה. יש לסמן אותה למטה ולהעתיק אותה, ואז להדביק אותה בכלי ה-AI שלך שמחובר לשרת ה-MCP של GladOffice.',
+  copyPromptCountdown: 'החלון הזה ייסגר בעוד {seconds} שנ׳',
+  copyPromptText: 'הנחיה',
+  copyPromptAgain: 'העתקה מחדש',
+  copyPromptClose: 'סגירה',
 } satisfies AgentPanelStrings
