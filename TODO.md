@@ -22,6 +22,13 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
     45 floor lines in 52 templates (`tools/ground-contact.ts`), 16 held totes and cups kept upright.
     Left: the owner's review (`../tmp/figure-round/index.html`, arm hits to judge there); the nine SW2
     templates in `tools/lib/figure-pending.mjs` are re-run after their re-import (then remove them there).
+  - Progress (2026-11-23, branch `tmpl/figure-fix2`, not merged): the owner accepted the round except
+    club-awards. Its soccer player's shin was drawn in two groups and only the sock was keyed (arm-scan
+    `split`, `--write` joins it); its limbs leaving their joints are re-keyed (`--rejoin`); the
+    thanksgiving child's elbows, Maya's backward walk (welcome-to-day-one my60, mirrored) and the sam-turns-50
+    head order fixed (sam off the pending list). Scenery stays level at every moment (owner, 2026-11-23):
+    331 camera and room motions in 165 templates; `FIGURE_PENDING` is empty. Left: the owner's review
+    (`../tmp/figure-fix2/index.html`).
 - [ ] Batch E2E, Chromium: `e2e/web/version-history.spec.ts` and the File menu's Version history row in `e2e/web/file-menu-actions.spec.ts`, written and not run yet (2026-11-22) — spec: docs/spec/version-history.md — branch: feat/version-history. Also `e2e/web/tts-download.spec.ts`, Firefox first, then Chromium: the service worker now cancels its own request when the page cancels one, so Cancel during the first speech download stores nothing (2026-11-23; docs/spec/tts.md, 6; branch fix/tts-cancel; it failed in Firefox in the batch36 triage, and its build and run waited behind the shared locks)
 - [ ] Batch E2E, Chromium and WebKit: verify the shared command search highlight recorder in `e2e/web/command-search-artboard.spec.ts`, `e2e/web/command-search-code-audio.spec.ts`, `e2e/web/command-search-docs.spec.ts`, `e2e/web/command-search-image.spec.ts`, `e2e/web/command-search-music.spec.ts`, `e2e/web/command-search-pdf.spec.ts`, `e2e/web/command-search-sheets.spec.ts`, and `e2e/web/command-search-svg.spec.ts` (2026-11-23) — spec: docs/spec/command-search.md — branch: test/command-search-highlight
 - [ ] Regenerate the video templates that use SVG library assets replaced by a redraw (owner, 2026-11-18): after every library redraw import (R1 done, R2 at Dot), list the affected videos with `node tools/svg-assets/usage.mjs` / the import's video-regen list (R1: ../tmp/svg-assets-lib/r1-import/video-regen.tsv, 79 assets, 15 templates, 20 generators), rerun their generators against the new pack, re-export, review, re-index — spec: docs/spec/svg-asset-library.md

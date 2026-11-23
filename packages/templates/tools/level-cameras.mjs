@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
-// Every camera starts level (docs/spec/motion/checker.md, Cameras start level): sets the opening
-// turn of every camera's keyframes to 0 (tools/lib/level-cameras.mjs); every other byte of a
-// template stays.
+// Scenery stays level (docs/spec/motion/checker.md, Scenery stays level): sets every small turn
+// of the cameras' and scenery groups' keyframes to 0, spins and shakes kept
+// (tools/lib/level-cameras.mjs); every other byte of a template stays.
 // usage: node tools/level-cameras.mjs [--write] [ids...]   (without --write: a preview)
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

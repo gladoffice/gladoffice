@@ -4,16 +4,25 @@
 // the figure's own units (a side view faces +x there, whatever mirrors it outside): a joint
 // bent backwards (an elbow or knee past straight the wrong way), a joint pulled apart (the
 // child's pivot away from where its parent carries it: a stretched limb, a hand off its held
-// prop), a held prop (an `x-` bone on a hand) turned far from its rest, a hand scaled down or
+// prop), a bone split (a bone the asset draws in several groups, such as a shin and its sock,
+// whose groups move apart: the sock kicks while the bare shin stays), a held prop (an `x-` bone on a hand) turned far from its rest, a hand scaled down or
 // hidden behind the body where the asset shows it, and neighbouring keyframes of one bone
 // that turn it by more than JUMP degrees. A report, ranked; nothing is refused.
 // `--write` keeps held props that hang or hold something (a tote, a cup) upright as the hand
-// turns (`uprightProps`); every other hit is for the owner to judge.
-// usage: bun tools/arm-scan.ts [--report <file.json>] [--write] [ids...]
+// turns (`uprightProps`) and gives a split bone's still groups the motion of its moving one
+// (`joinSplitBones`). `--rejoin` (with template ids) re-joins the pulled-apart limbs of those
+// templates' figures: a child bone's moves recomputed so its pivot rides where its parent carries
+// it, with keyframes in between where either turns far (`rejoinLimbs`); every other hit is for
+// the owner to judge.
+// usage: bun tools/arm-scan.ts [--report <file.json>] [--write] [--rejoin] [ids...]
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { keyframesAt, parseKeyframes } from '@gladoffice/artboard/animation/effects/keyframes'
+import {
+  keyframesAt,
+  MAX_KEYFRAMES,
+  parseKeyframes,
+} from '@gladoffice/artboard/animation/effects/keyframes'
 import { libraryAssets } from './figure-check'
 import { FIGURE_PENDING } from './lib/figure-pending.mjs'
 import { setAt, valueAt } from './lib/json-text-edit.mjs'
@@ -38,7 +47,7 @@ export interface LimbHit {
   template: string
   group: string
   asset: string
-  kind: 'backwards' | 'gap' | 'prop-tilt' | 'shrunk' | 'hidden' | 'jump'
+  kind: 'backwards' | 'gap' | 'split' | 'prop-tilt' | 'shrunk' | 'hidden' | 'jump'
   bone: string
   /** ms on the figure's run where it is worst */
   at: number
@@ -167,9 +176,35 @@ export function figureLimbs(g: FigureNode, view: string | undefined): Omit<LimbH
   const watched = hands
     .filter((b) => view !== 'side' || b === 'hand-r')
     .filter((b) => rest(b) >= 0.6)
+  // the bones the asset draws in several groups
+  const split = new Map<string, number[]>()
+  for (const [i, c] of kids.entries())
+    if (c.type === 'group' && typeof c.name === 'string')
+      split.set(c.name, [...(split.get(c.name) ?? []), i])
+  for (const [b, is] of split) if (is.length < 2) split.delete(b)
   for (const t of moments) {
     const ms = kids.map((c, i) => moved(c, motions[i] ?? null, t) ?? ([1, 0, 0, 1, 0, 0] as Affine))
     const of = (b: string) => (at(b) >= 0 ? ms[at(b)]! : null)
+    for (const [b, is] of split) {
+      // the bone's pivot and end (or the first group's box) carried by each of its groups
+      const c0 = kids[is[0]!]!
+      const ends = [pt(bones[b]?.pivot), pt(bones[b]?.end)].filter((p) => p !== null)
+      const ps = ends.length
+        ? ends
+        : ([
+            [n(c0.x), n(c0.y)],
+            [n(c0.x) + n(c0.width), n(c0.y) + n(c0.height)],
+          ] as [number, number][])
+      let d = 0
+      for (const p of ps) {
+        const [ax, ay] = apply(ms[is[0]!]!, ...p)
+        for (const i of is.slice(1)) {
+          const [bx, by] = apply(ms[i]!, ...p)
+          d = Math.max(d, Math.hypot(ax - bx, ay - by) / H)
+        }
+      }
+      if (d > GAP) note('split', b, d, t)
+    }
     for (const [b, bone] of Object.entries(bones)) {
       const parent = bone.parent ? of(bone.parent) : null
       const mine = of(b)
@@ -247,11 +282,145 @@ export function figureLimbs(g: FigureNode, view: string | undefined): Omit<LimbH
   return out
 }
 
+/** a re-joined child's pieces: the most a bone may turn in one (degrees) and the least pieces
+ * a segment is cut into, tried in turn */
+const LEVELS: [number, number][] = [
+  [30, 1],
+  [15, 4],
+  [10, 6],
+  [7.5, 8],
+  // a parent already keyed densely: its keyframes alone
+  [360, 1],
+]
+const r1 = (v: number) => Math.round(v * 10) / 10
+
+/**
+ * every pulled-apart limb of a figure joined again: each child bone (parents first) whose pivot
+ * leaves the point its parent carries by more than GAP gets new moves, its turns and scale as
+ * they were and its x and y set so that its pivot sits where the parent carries it, at its own
+ * keyframes and its parent's and at in-betweens wherever either turns by more than LEVELS allow (those
+ * pieces play linear); the bones changed
+ */
+export function rejoinLimbs(g: FigureNode): string[] {
+  const bones = g.assetRig?.bones ?? {}
+  const kids = g.children ?? []
+  const W = n(g.width) || 1
+  const H = n(g.height) || 1
+  const depth = (b: string, seen = 0): number => {
+    const p = bones[b]?.parent
+    return p && bones[p] && seen < 20 ? 1 + depth(p, seen + 1) : 0
+  }
+  const names = Object.keys(bones)
+    .filter((b) => bones[b]!.parent && bones[b]!.pivot?.length === 2)
+    .sort((a, b) => depth(a) - depth(b))
+  const changed: string[] = []
+  for (const b of names) {
+    const p = kids.find((c) => c.name === bones[b]!.parent)
+    if (!p) continue
+    const [jx, jy] = [(bones[b]!.pivot![0]! / 100) * W, (bones[b]!.pivot![1]! / 100) * H]
+    let any = false
+    for (const c of kids.filter((k) => k.name === b)) {
+      const cm = motionOf(c)
+      if (!cm) continue
+      const pm = motionOf(p)
+      const at = (o: number) => cm.delay + o * cm.duration
+      const gapAt = (o: number) => {
+        const [ax, ay] = apply(moved(c, motionOf(c), at(o)) ?? [1, 0, 0, 1, 0, 0], jx, jy)
+        const [bx, by] = apply(moved(p, pm, at(o)) ?? [1, 0, 0, 1, 0, 0], jx, jy)
+        return Math.hypot(ax - bx, ay - by) / H
+      }
+      let worst = 0
+      for (let i = 0; i <= SAMPLES; i++) worst = Math.max(worst, gapAt(i / SAMPLES))
+      if (worst <= GAP) continue
+      // the offsets: the child's keyframes, the parent's on the child's run, and in-betweens
+      const own = new Map(cm.kf.map((k) => [k.offset, k]))
+      const marks = new Set(cm.kf.map((k) => k.offset))
+      if (pm)
+        for (const k of pm.kf) {
+          const o = (pm.delay + k.offset * pm.duration - cm.delay) / cm.duration
+          if (o > 0 && o < 1) marks.add(Math.round(o * 1e5) / 1e5)
+        }
+      const base = [...marks].sort((x, y) => x - y)
+      const turn = (m: Motion | null, o: number) =>
+        m ? n((keyframesAt(m.kf, (at(o) - m.delay) / m.duration) as { rotate?: number }).rotate) : 0
+      const plan = (step: number, least: number) => {
+        const out: { o: number; split: boolean }[] = []
+        for (const [i, o] of base.entries()) {
+          const next = base[i + 1]
+          if (next === undefined) {
+            out.push({ o, split: false })
+            break
+          }
+          const d = Math.max(
+            Math.abs(turn(pm, next) - turn(pm, o)),
+            Math.abs(turn(cm, next) - turn(cm, o)),
+          )
+          const pieces = Math.max(least, Math.ceil(d / step))
+          for (let s = 0; s < pieces; s++)
+            out.push({
+              o: Math.round((o + ((next - o) * s) / pieces) * 1e5) / 1e5,
+              split: pieces > 1,
+            })
+        }
+        return out
+      }
+      const a = c.animation as { params: { kf: unknown } }
+      const was = a.params.kf
+      const keyed = (marks2: { o: number; split: boolean }[]) =>
+        marks2.map(({ o, split }) => {
+          const f = keyframesAt(cm.kf, o) as Record<string, unknown>
+          const rot = n(f.rotate)
+          const k = n(f.scale, 1)
+          const ox = n(c.x) + (cm.origin[0] / 100) * n(c.width)
+          const oy = n(c.y) + (cm.origin[1] / 100) * n(c.height)
+          const [px, py] = apply(moved(p, pm, at(o)) ?? [1, 0, 0, 1, 0, 0], jx, jy)
+          const r = (rot * Math.PI) / 180
+          const [cs, sn] = [Math.cos(r) * k, Math.sin(r) * k]
+          // the move that puts the turned pivot on the parent's point
+          const x = px - ox - (cs * (jx - ox) - sn * (jy - oy))
+          const y = py - oy - (sn * (jx - ox) + cs * (jy - oy))
+          const src = own.get(o)
+          const out: Record<string, unknown> = { ...(src ?? {}), offset: o }
+          for (const key of Object.keys(f))
+            if (key !== 'x' && key !== 'y' && typeof f[key] === 'number')
+              out[key] = key === 'rotate' || key === 'scale' ? r1(f[key] as number) : f[key]
+          out.x = r1(x)
+          out.y = r1(y)
+          delete out.ease
+          if (!split && src?.ease) out.ease = src.ease
+          return out
+        })
+      // finer pieces until the joint holds between them too: a linear piece only follows an
+      // eased parent closely when it is short
+      let best: { kf: Record<string, unknown>[]; gap: number } | null = null
+      for (const [step, least] of LEVELS) {
+        const marks2 = plan(step, least)
+        if (marks2.length > MAX_KEYFRAMES) continue
+        const kf = keyed(marks2)
+        a.params.kf = typeof was === 'string' ? JSON.stringify(kf) : kf
+        let gap = 0
+        for (let i = 0; i <= SAMPLES * 4; i++) gap = Math.max(gap, gapAt(i / (SAMPLES * 4)))
+        if (!best || gap < best.gap) best = { kf, gap }
+        if (gap <= GAP / 2) break
+      }
+      if (!best) {
+        a.params.kf = was
+        continue
+      }
+      a.params.kf = typeof was === 'string' ? JSON.stringify(best.kf) : best.kf
+      any = true
+    }
+    if (any) changed.push(b)
+  }
+  return changed
+}
+
 /** severity for ranking: each kind scaled so its threshold is 1 */
 export const severity = (h: Pick<LimbHit, 'kind' | 'value' | 'share'>) =>
   ({
     backwards: Math.abs(h.value) / BACKWARDS,
     gap: h.value / GAP,
+    split: h.value / GAP,
     'prop-tilt': Math.abs(h.value) / PROP_TILT,
     shrunk: SHRUNK / Math.max(0.01, h.value),
     hidden: h.share * 10,
@@ -315,6 +484,78 @@ export function uprightProps(t: unknown): (string | number)[][] {
   return out
 }
 
+/**
+ * every split bone of a template's figures joined: where some of a bone's groups move with one
+ * motion and the rest stand still, the still ones are given that motion, turning about the same
+ * point (its origin set in their own box when their pivot is elsewhere); the paths of the
+ * animations added
+ */
+export function joinSplitBones(t: unknown): (string | number)[][] {
+  const out: (string | number)[][] = []
+  const visit = (v: unknown, path: (string | number)[]) => {
+    if (Array.isArray(v)) return v.forEach((x, i) => visit(x, [...path, i]))
+    if (!v || typeof v !== 'object') return
+    const o = v as FigureNode
+    if (o.type === 'group' && typeof o.assetId === 'string' && o.assetRig?.bones?.['upper-arm-r']) {
+      const kids = o.children ?? []
+      const byName = new Map<string, number[]>()
+      for (const [i, c] of kids.entries())
+        if (c.type === 'group' && typeof c.name === 'string')
+          byName.set(c.name, [...(byName.get(c.name) ?? []), i])
+      for (const is of byName.values()) {
+        if (is.length < 2) continue
+        const moving = is.filter((i) => motionOf(kids[i]!))
+        const still = is.filter((i) => !kids[i]!.animation)
+        if (!moving.length || !still.length) continue
+        const a = kids[moving[0]!]!.animation as Record<string, unknown>
+        const same = moving.every((i) => JSON.stringify(kids[i]!.animation) === JSON.stringify(a))
+        if (!same) continue
+        const src = kids[moving[0]!]!
+        const m = motionOf(src)!
+        // only a motion that carries the bone's pivot or end off its place splits it (a sway of
+        // a degree or two in a pompom does not)
+        const W = n(o.width) || 1
+        const H = n(o.height) || 1
+        const bone = o.assetRig.bones[String(src.name)]
+        const ends = [bone?.pivot, bone?.end]
+          .filter((p): p is number[] => p?.length === 2)
+          .map((p) => [(p[0]! / 100) * W, (p[1]! / 100) * H] as [number, number])
+        let far = 0
+        for (let k = 0; k <= SAMPLES; k++) {
+          const mv = moved(src, m, m.delay + (m.duration * k) / SAMPLES)!
+          for (const [x, y] of ends) {
+            const [ax, ay] = apply(mv, x, y)
+            far = Math.max(far, Math.hypot(ax - x, ay - y) / H)
+          }
+        }
+        if (far <= GAP) continue
+        // the turning point in the figure's units
+        const ox = n(src.x) + (m.origin[0] / 100) * n(src.width)
+        const oy = n(src.y) + (m.origin[1] / 100) * n(src.height)
+        for (const i of still) {
+          const c = kids[i]!
+          const anim = structuredClone(a) as { params: Record<string, unknown> }
+          const own = Array.isArray(c.pivot) ? (c.pivot as number[]) : [50, 50]
+          const px = ((ox - n(c.x)) / (n(c.width) || 1)) * 100
+          const py = ((oy - n(c.y)) / (n(c.height) || 1)) * 100
+          const r = (v: number) => Math.round(v * 10) / 10
+          // the renderer turns a group with no origin about its pivot
+          const ex = n(c.x) + (own[0]! / 100) * n(c.width)
+          const ey = n(c.y) + (own[1]! / 100) * n(c.height)
+          if (Math.hypot(ex - ox, ey - oy) > 0.5) anim.params.origin = `${r(px)} ${r(py)}`
+          else delete anim.params.origin
+          c.animation = anim
+          out.push([...path, 'children', i, 'animation'])
+        }
+      }
+      return
+    }
+    for (const [k, x] of Object.entries(o)) if (x && typeof x === 'object') visit(x, [...path, k])
+  }
+  visit(t, [])
+  return out
+}
+
 if (import.meta.main) {
   const args = process.argv.slice(2)
   const at = args.indexOf('--report')
@@ -325,6 +566,7 @@ if (import.meta.main) {
     ? ids.map((id) => `${id}.json`)
     : readdirSync(TEMPLATES_DIR).filter((f) => f.endsWith('.json'))
   const write = args.includes('--write')
+  const rejoin = args.includes('--rejoin') && ids.length > 0
   const all: LimbHit[] = []
   for (const f of files) {
     const text = readFileSync(join(TEMPLATES_DIR, f), 'utf8')
@@ -332,12 +574,45 @@ if (import.meta.main) {
     const t = JSON.parse(text)
     if (write && !FIGURE_PENDING.has(t.id)) {
       const fixed = uprightProps(t)
-      if (fixed.length) {
+      const joined = joinSplitBones(t)
+      if (fixed.length || joined.length) {
         writeFileSync(
           join(TEMPLATES_DIR, f),
-          fixed.reduce((s, p) => setAt(s, p, valueAt(t, p)), text),
+          [...fixed, ...joined].reduce((s, p) => setAt(s, p, valueAt(t, p)), text),
         )
-        console.log(`${f}: ${fixed.length} held prop(s) kept upright`)
+        if (fixed.length) console.log(`${f}: ${fixed.length} held prop(s) kept upright`)
+        if (joined.length) console.log(`${f}: ${joined.length} split bone group(s) joined`)
+      }
+    }
+    if (rejoin) {
+      const paths: (string | number)[][] = []
+      const visit = (v: unknown, path: (string | number)[]) => {
+        if (Array.isArray(v)) return v.forEach((x, i) => visit(x, [...path, i]))
+        if (!v || typeof v !== 'object') return
+        const o = v as FigureNode
+        if (
+          o.type === 'group' &&
+          typeof o.assetId === 'string' &&
+          o.assetRig?.bones?.['upper-arm-r']
+        ) {
+          const before = (o.children ?? []).map((c) => JSON.stringify(c.animation ?? null))
+          const fixed = rejoinLimbs(o)
+          if (fixed.length) console.log(`${f}: ${String(o.id)} re-joined ${fixed.join(' ')}`)
+          for (const [i, c] of (o.children ?? []).entries())
+            if (JSON.stringify(c.animation ?? null) !== before[i])
+              paths.push([...path, 'children', i, 'animation', 'params', 'kf'])
+          return
+        }
+        for (const [k, x] of Object.entries(o))
+          if (x && typeof x === 'object') visit(x, [...path, k])
+      }
+      visit(t, [])
+      if (paths.length) {
+        const now = readFileSync(join(TEMPLATES_DIR, f), 'utf8')
+        writeFileSync(
+          join(TEMPLATES_DIR, f),
+          paths.reduce((s, p) => setAt(s, p, valueAt(t, p)), now),
+        )
       }
     }
     all.push(...limbHits(t, views))

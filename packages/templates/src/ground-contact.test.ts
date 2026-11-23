@@ -75,7 +75,7 @@ describe('standing on the ground', () => {
     const motion = { effect: 'keyframes', duration: 1000, params: { kf: JSON.stringify(kf) } }
     const { t, cam } = scene({ motion })
     addContacts(t as never, meta as never)
-    const shadow = cam.children![1]! as { animation: { params: { kf: string } } }
+    const shadow = cam.children![1]! as unknown as { animation: { params: { kf: string } } }
     expect(JSON.parse(shadow.animation.params.kf)).toEqual([
       { offset: 0, x: 0 },
       { offset: 1, x: 300 },

@@ -1,19 +1,39 @@
 // SPDX-License-Identifier: MIT
-// Every camera starts level (docs/spec/motion/checker.md, Cameras start level; owner,
-// 2026-11-22): the old video generators opened many scenes with the camera group turned
-// about 1.5 degrees and easing to level, so counters and buildings looked slanted at the
-// start. A camera is a group whose id ends in `cam` with an optional number (`cam1`,
-// `a-cam`, `p2-cam`); its keyframes' opening turn (every keyframe before the first level
-// one, all of them when none is level) is set to 0, and nothing else moves. A turn of SPIN
-// degrees or more is a spin, a deliberate move, and is kept. Plain JavaScript without
+// Scenery stays level (docs/spec/motion/checker.md, Scenery stays level; owner, 2026-11-22
+// and 2026-11-23): the old video generators turned many cameras and rooms a degree or two,
+// at the start of a scene or later in it, so counters, maps and buildings looked slanted. A
+// camera is a group whose id is `cam` after nothing, one letter or a `-`, `_` or digit, with
+// an optional number (and a letter after it) or a capital letter (`cam1`, `ecam`, `a-cam`,
+// `s4cam`, `camE`, `cam5a`); a scenery group is a group, no library figure, that holds a
+// scene layer of the asset library or is one. Every turn in their keyframes is set to 0 and
+// nothing else moves. A turn of SPIN degrees or more is a spin and a turn that changes
+// direction SHAKE times or more is a shake: deliberate moves, kept. Plain JavaScript without
 // imports, so the generators outside the repository can use it as it is.
 
 /** a turn at least this large (degrees) is a spin, not a tilt */
 export const SPIN = 20
-const CAM = /(^|[-_])cam\d*$/
+/** a turn that changes direction this many times is a shake, not a tilt */
+export const SHAKE = 3
+const CAM = /^(?:[a-z]?|.*[-_\d])cam(?:\d+[a-z]?|[A-Z])?$/
+/** a scene layer of the asset library: a room, a street, a landscape */
+const LAYER = /-layer-(back|mid|front)-/
 
 /** whether an element is a scene's camera */
 export const isCamera = (el) => el?.type === 'group' && typeof el.id === 'string' && CAM.test(el.id)
+
+/** whether an element holds a scene layer of the asset library, or is one */
+function holdsLayer(el) {
+  if (!el || typeof el !== 'object') return false
+  if (typeof el.assetId === 'string' && LAYER.test(el.assetId)) return true
+  return Array.isArray(el.children) && el.children.some(holdsLayer)
+}
+
+/** whether an element is scenery that stays level: a camera, or a group with a scene layer */
+export const isScenery = (el) =>
+  isCamera(el) ||
+  (el?.type === 'group' &&
+    (typeof el.assetId !== 'string' || LAYER.test(el.assetId)) &&
+    holdsLayer(el))
 
 /** the element's keyframes motions: [motion, its keyframes list] */
 function keyframed(el) {
@@ -35,24 +55,28 @@ function keyframed(el) {
 
 const turn = (k) => (typeof k.rotate === 'number' ? k.rotate : 0)
 
-/** the keyframes with the opening tilt removed, or null when they open level or with a spin */
+/** the keyframes with every turn removed, or null when they are level, a spin or a shake */
 export function levelled(kf) {
-  const first = kf.findIndex((k) => typeof k.rotate === 'number')
-  if (first < 0 || kf[first].offset > 0.001 || !turn(kf[first])) return null
-  let end = kf.findIndex((k, i) => i > first && typeof k.rotate === 'number' && !turn(k))
-  if (end < 0) end = kf.length
-  const opening = kf.slice(0, end)
-  if (opening.some((k) => Math.abs(turn(k)) >= SPIN)) return null
-  return kf.map((k, i) => (i < end && typeof k.rotate === 'number' ? { ...k, rotate: 0 } : k))
+  const turns = kf.filter((k) => typeof k.rotate === 'number').map(turn)
+  if (!turns.some(Boolean) || turns.some((r) => Math.abs(r) >= SPIN)) return null
+  let flips = 0
+  let dir = 0
+  for (let i = 1; i < turns.length; i++) {
+    const d = Math.sign(turns[i] - turns[i - 1])
+    if (d && dir && d !== dir) flips++
+    if (d) dir = d
+  }
+  if (flips >= SHAKE) return null
+  return kf.map((k) => (typeof k.rotate === 'number' ? { ...k, rotate: 0 } : k))
 }
 
-/** each camera whose motion opens tilted: [camera, motion, levelled keyframes] */
+/** each camera or scenery group whose motion turns a little: [group, motion, levelled keyframes] */
 export function tiltedCameras(t) {
   const out = []
   const visit = (v) => {
     if (Array.isArray(v)) return v.forEach(visit)
     if (!v || typeof v !== 'object') return
-    if (isCamera(v))
+    if (isScenery(v))
       for (const [a, kf] of keyframed(v)) {
         const fixed = levelled(kf)
         if (fixed) out.push([v, a, fixed])
@@ -63,14 +87,14 @@ export function tiltedCameras(t) {
   return out
 }
 
-/** the validator's message for each camera that opens tilted */
+/** the validator's message for each camera or scenery group that turns a little */
 export const cameraProblems = (t) =>
   tiltedCameras(t).map(
-    ([cam]) =>
-      `camera ${cam.id}: its motion opens turned (a tilt under ${SPIN} degrees); every camera starts level (node tools/level-cameras.mjs --write ${t.id})`,
+    ([el]) =>
+      `${isCamera(el) ? 'camera' : 'scenery'} ${el.id}: its motion turns it a little (under ${SPIN} degrees, no shake); scenery stays level (node tools/level-cameras.mjs --write ${t.id})`,
   )
 
-/** every camera of a template (parsed) levelled in place; how many motions changed */
+/** every camera and scenery group of a template (parsed) levelled in place; how many motions changed */
 export function levelCameras(t) {
   const hits = tiltedCameras(t)
   for (const [, a, fixed] of hits)

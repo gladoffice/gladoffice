@@ -25,7 +25,9 @@ export interface FigureNode {
   opacity?: unknown
   pivot?: unknown
   assetId?: unknown
-  assetRig?: { bones?: Record<string, { pivot?: number[]; end?: number[] }> }
+  assetRig?: {
+    bones?: Record<string, { parent?: string | null; pivot?: number[]; end?: number[] }>
+  }
   children?: FigureNode[]
   [k: string]: unknown
 }
