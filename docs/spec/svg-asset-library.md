@@ -1239,6 +1239,12 @@ shape difference` (`packages/templates/src/figure-check.test.ts`).
     2026-11-23: in `video-club-awards-night-g35324` the soccer player's sock and boot kicked
     while the bare shin and the sock's white band under it stayed, so the leg looked
     misplaced and the two socks different; the generator keyed only one group per bone);
+  - `clipped`: a hand more than 3 % of the figure's height past the sides or top of its
+    layer's `inset` clip (owner, 2026-11-23: in `video-happy-thanksgiving-dinner-g35360`
+    the near-arm layers, cut at the table top by an inset, also ended at the figure's narrow
+    box, so the child's arm reaching for the bowl vanished and the darker far arm showed in
+    its place, an elbow that looked colour-inverted; such a cut is a `polygon` open to the
+    sides and top, -100 % to 200 %, its bottom on the table top);
   - `jump`: neighbouring keyframes of one bone turning it by more than 60 degrees.
     The scan refuses nothing: a cane swings, a box tilts as it is lifted, and the owner
     judges the hits on the review page. One fix is mechanical: `--write` keeps a held prop
@@ -1257,7 +1263,8 @@ forearm moved off its elbow is a joint pulled apart`, `neighbouring keyframes th
 bone by more than 60 degrees are a jump`, `a natural motion is left alone`, `a held tote
 or cup is kept upright as the hand turns, and a phone turns with it`, `a bone drawn in
 two groups that move apart is split, and joining them mends it`, `a forearm pulled off a
-swinging upper arm is joined again along the swing`
+swinging upper arm is joined again along the swing`, `a hand reaching past the sides of
+its layer's inset clip is clipped; a polygon clip open to the sides is not`
     (`packages/templates/src/arm-scan.test.ts`).
 - **Standing on the ground** (figure round, owner, 2026-11-22: people and furniture looked
   as if they floated, as in `video-what-one-home-throws-away-g35347` scene 1). Every
