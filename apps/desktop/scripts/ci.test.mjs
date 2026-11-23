@@ -51,6 +51,18 @@ test('desktop CI runs script regressions and full locked native tests before bun
   for (const gate of [scripts, native]) assert.doesNotMatch(gate, /continue-on-error:|if:/)
 })
 
+test('desktop CI rejects native Clippy warnings on all targets before bundling', () => {
+  const clippy = step('Lint native desktop code')
+  assert.match(clippy, /^\s*rustup component add clippy\s*$/m)
+  assert.match(
+    clippy,
+    /^\s*cargo clippy --locked --manifest-path apps\/desktop\/src-tauri\/Cargo.toml --all-targets -- -D warnings\s*$/m,
+  )
+  assert.ok(position('./.github/actions/wasm') < position('cargo clippy'))
+  assert.ok(position('cargo clippy') < position('bunx tauri build'))
+  assert.doesNotMatch(clippy, /continue-on-error:|if:/)
+})
+
 test('desktop CI limits native preflight to Linux and runs it before heavy builds', () => {
   const preflight = step('Linux desktop preflight')
   assert.match(preflight, /if: runner\.os == 'Linux'/)
