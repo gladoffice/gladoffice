@@ -137,8 +137,34 @@ switch and the list of programs live outside the page.
   - The desktop page runs only the app's own bundled code (no remote scripts; the
     commands answer the main window's own content only, docs/spec/desktop.md), so the
     risk the web switch guards against (a script injected into a site) needs a flaw in
-    the app itself here. Such a flaw could call `agent_settings_set` too; the app does
-    not ask a second time in a native dialog (owner decision pending, TODO.md).
+    the app itself here. Such a flaw could call `agent_settings_set` too, so the app asks
+    once more in a native dialog before a change that widens what can be started (Native
+    confirmation, below; owner decision, 2026-11-23).
+- **Native confirmation (desktop).** Inside `agent_settings_set`, in Rust (page code
+  cannot skip it), the app compares the new settings with the saved ones. What can be
+  started is the set of agents that `run` resolves (on, ticked, and for the custom one a
+  command line that splits into a program), each with its command line. When the new set
+  holds an agent or a command line the saved set does not (the switch turned on with
+  agents ticked, a newly ticked agent, a set or changed custom command while it is
+  ticked), the app shows a blocking dialog drawn by the operating system, not by the page:
+  - Title "Allow local AI agents?"; the text "GladOffice will be able to start these
+    programs on this computer:", one line per agent that will be allowed, its name, a
+    colon and its full command line (the built-in program and its arguments; the custom
+    command exactly as typed, with every control or bidirectional formatting character
+    shown as `\u{…}` so it cannot draw extra lines), then "They run with your account and
+    can change your documents. Allow only programs you trust."
+  - Buttons Cancel (first, the default) and Allow. Only Allow saves; Cancel, Escape or
+    closing the dialog leave the file and the running agents as they were and the command
+    answers the error `cancelled`.
+  - Turning the switch off, unticking, clearing or changing a command that is not ticked,
+    and a change that adds nothing save at once, without a dialog.
+  - The text is in the app's interface language: the page passes its language code
+    (`language`), trusted only to choose the language; the strings live in the app
+    (`apps/desktop/src-tauri/locales/<lang>.json`, keys `title`, `lead`, `warning`,
+    `allow`, `cancel`, `customAgent`; translated like the interface strings, zh-TW
+    generated), English for an unknown language or a missing key.
+  - The AI settings show "Saved." after a save and "Cancelled; nothing was changed." after
+    a cancel, and put the switch, the ticks and the command line back to the saved settings.
 - **Mobile:** no agent host, no switch.
 
 ### The program's PATH
@@ -234,7 +260,8 @@ back by it.
   `refused`, `not-found` or `failed` as the error; its `agent_line` and `agent_exit` come
   back on the Tauri channel as the same JSON), `agent_send { agent, line }`,
   `agent_stop { agent }`, `agent_settings_get` → `LocalAgentSettings` and
-  `agent_settings_set { settings }` → the settings as saved (`local_agents.rs`), allowed
+  `agent_settings_set { settings, language }` → the settings as saved (`local_agents.rs`;
+  the error `cancelled` when the user cancels the native confirmation), allowed
   for the main window only like every app command; the mobile app's commands answer
   that it has none. One page, so at most four agents.
 - **The page side.** The `AgentHost` port (`@gladoffice/platform` types), chosen by
@@ -361,8 +388,9 @@ dialog shows, instead of model, key, Thinking and pictures:
   none ticked, with the same button.
 - **Desktop: Local agents on this computer.** The switch, the notice with "I understand",
   the ticked agents and the custom command line (Turning local agents on) show in this
-  dialog under the status, saved through `agent_settings_set` as the user clicks; the
-  agent menu and status follow at once.
+  dialog under the status, saved through `agent_settings_set` as the user clicks (after
+  the app's native confirmation when the change widens what can be started); the agent
+  menu and status follow at once.
 - Remember and Forget work as for other providers; the configuration is
   `{ provider: 'acp', agent, apiKey: '', model: '', remember }` (a `command` saved by an
   earlier build is dropped).
@@ -412,6 +440,10 @@ Desktop (`cargo test` in `apps/desktop/src-tauri`):
 - `local_agent_settings_are_off_by_default_and_saved_normalized`
 - `an_agent_starts_only_when_on_and_ticked_with_its_program_from_the_settings`
 - `a_command_line_splits_like_the_pages`
+- `only_a_change_that_widens_what_can_be_started_needs_confirmation`
+- `a_cancelled_confirmation_leaves_the_settings_file_unchanged`
+- `the_confirmation_lists_names_and_full_command_lines_with_control_characters_escaped`
+- `every_confirmation_locale_has_the_english_keys`
 - `the_login_shell_path_is_read_between_markers_and_falls_back`
 - `every_app_command_is_allowed_only_for_the_main_windows_own_content` (extended)
 
@@ -427,6 +459,7 @@ Client and session (`packages/ai-web/tests/acp-*.test.ts`):
 - `acp session starts the agent only on Send and stops it on dispose`
 - `acp session never shows the agent's stderr or error text`
 - `the agent list has the default agents and no listing of excluded ones`
+- `local agent settings show saved and put the controls back when the app's confirmation is cancelled`
 
 Settings (`packages/ai-web/tests/acp-settings.test.ts`):
 

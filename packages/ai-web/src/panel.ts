@@ -299,12 +299,13 @@ export async function mountAiPanel(
     const saved = await settings.read().catch(() => undefined)
     if (!saved) return
     renderLocalAgentSettings(get('acp-local'), saved, t, (next) =>
-      settings.save(next).then(
+      settings.save(next, options.lang).then(
         () => {
           void probe()
-          return true
+          return 'saved' as const
         },
-        () => false,
+        (error: unknown) =>
+          error instanceof Error && error.message === 'cancelled' ? 'cancelled' : 'failed',
       ),
     )
     updateHelp()

@@ -46,7 +46,12 @@ export const tauriAgentHost: AgentHost = {
   probe: () => invoke<AgentHostFound>('agent_probe', {}),
   settings: {
     read: () => invoke<AgentHostSettings>('agent_settings_get', {}),
-    save: (settings) => invoke<AgentHostSettings>('agent_settings_set', { settings }),
+    save: (settings, language) =>
+      invoke<AgentHostSettings>('agent_settings_set', { settings, language }).catch(
+        (error: unknown) => {
+          throw new Error(error === 'cancelled' ? 'cancelled' : 'failed', { cause: error })
+        },
+      ),
   },
   async start(entry, onEvent) {
     // events wait until start has answered, so the caller holds the agent first

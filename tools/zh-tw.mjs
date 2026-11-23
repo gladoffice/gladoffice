@@ -73,6 +73,7 @@ export const SOURCES = [
   'packages/docs-core/src/i18n/ribbon/zh.ts',
   'packages/docs-core/src/i18n/table/zh.ts',
   'packages/stylepick/src/prompt/strings-zh.ts',
+  'apps/desktop/src-tauri/locales/zh.json',
 ]
 
 /**

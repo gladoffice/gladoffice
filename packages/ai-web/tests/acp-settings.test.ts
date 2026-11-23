@@ -201,14 +201,18 @@ describe('local agent settings', () => {
     expect(save).not.toHaveBeenCalled()
     get<HTMLInputElement>('acp-understood').click()
     await vi.waitFor(() =>
-      expect(save).toHaveBeenLastCalledWith({ enabled: true, agents: [], custom: '' }),
+      // the panel's language (none here) words the app's native confirmation
+      expect(save).toHaveBeenLastCalledWith({ enabled: true, agents: [], custom: '' }, undefined),
     )
     // ticking an agent saves it, and the agent menu follows
     const tick = (id: string) =>
       root.querySelector<HTMLInputElement>(`#acp-allowed input[value="${id}"]`)!.click()
     tick('opencode')
     await vi.waitFor(() =>
-      expect(save).toHaveBeenLastCalledWith({ enabled: true, agents: ['opencode'], custom: '' }),
+      expect(save).toHaveBeenLastCalledWith(
+        { enabled: true, agents: ['opencode'], custom: '' },
+        undefined,
+      ),
     )
     await vi.waitFor(() => expect(optionNames(get('acp-agent'))).toEqual(['OpenCode']))
     // the custom agent's command line is typed here, with the vendor terms note
@@ -220,15 +224,20 @@ describe('local agent settings', () => {
     line.value = ' qodercli --acp '
     line.dispatchEvent(new Event('change'))
     await vi.waitFor(() =>
-      expect(save).toHaveBeenLastCalledWith({
-        enabled: true,
-        agents: ['opencode', 'custom'],
-        custom: 'qodercli --acp',
-      }),
+      expect(save).toHaveBeenLastCalledWith(
+        {
+          enabled: true,
+          agents: ['opencode', 'custom'],
+          custom: 'qodercli --acp',
+        },
+        undefined,
+      ),
     )
     // turning it off saves at once and hides the notice
     on.click()
-    await vi.waitFor(() => expect(save).toHaveBeenLastCalledWith({ ...stored, enabled: false }))
+    await vi.waitFor(() =>
+      expect(save).toHaveBeenLastCalledWith({ ...stored, enabled: false }, undefined),
+    )
     expect(get('acp-notice').hidden).toBe(true)
     expect(get<HTMLInputElement>('acp-understood').checked).toBe(false)
   })
