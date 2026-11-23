@@ -1158,13 +1158,18 @@ is checked in well under a second` (`packages/artboard/src/utils/winding.test.ts
   (`video-flu-jabs-are-in-g35250`, `d-gm0`). Joins keep the asset's paint order
   (figure round, owner, 2026-11-22): a shape joins the latest earlier shape of its paint
   only when nothing painted after that shape overlaps it (their boxes, strokes included),
-  else it starts a new shape where it is; every element that is not a joinable shape keeps
+  else it starts a new shape where it is. A paint whose overlaps show is layered: below
+  full opacity, a fill or stroke with alpha (`#rrggbbaa`, `rgba`, `hsla`, `transparent`), a
+  blend mode, the even-odd rule, or a stroke of another colour than its fill; a shape of a
+  layered paint joins only when its box overlaps no piece it would join, so two half-opaque
+  shapes keep their darker overlap. Every element that is not a joinable shape keeps
   its place (`mergeAllByStyle`, `packages/templates/tools/lib/merge-by-style.mjs`, plain
   JavaScript without imports, which the video generators outside the repository use as it
   is). Acceptance: `a style is never joined across a shape painted between its pieces that
 covers one of them`, `pieces of one style join when nothing painted between them covers
 the later one`, `a shape that cannot join keeps its place, as does every element that is
-not a shape` (`packages/templates/tools/lib/merge-by-style.test.mjs`).
+not a shape`, `overlapping pieces of a layered paint never join, apart ones do`
+(`packages/templates/tools/lib/merge-by-style.test.mjs`).
 - **Figures as the library draws them** (figure round, owner, 2026-11-22; it replaces the
   hair-over-the-face check of the same day, which tested hair against skin only). Every
   library asset group of a template is drawn at rest (motion left out) and compared, pixel

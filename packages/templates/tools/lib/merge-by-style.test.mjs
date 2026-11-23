@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Joins keep the paint order (docs/spec/svg-asset-library.md, 13).
 import { describe, expect, it } from 'vitest'
-import { mergeAllByStyle } from './merge-by-style.mjs'
+import { mergeAllByStyle, mergeChildren } from './merge-by-style.mjs'
 
 const box = (id, fill, x, y, w = 10, h = 10) => ({
   id,
@@ -39,5 +39,28 @@ describe('joining a figure by style', () => {
     const group = { id: 'g', type: 'group', x: 0, y: 0, width: 10, height: 10, children: [] }
     const kids = [box('a', '#ccc', 0, 0), group, box('b', '#ccc', 0, 0)]
     expect(mergeAllByStyle(kids).map((s) => s.id)).toEqual(['a', 'g', 'b'])
+  })
+
+  it('overlapping pieces of a layered paint never join, apart ones do', () => {
+    const half = (id, x, extra = {}) => ({ ...box(id, '#000', x, 0), opacity: 0.5, ...extra })
+    // their overlap is 0.75 opaque; one joined path would paint it 0.5
+    for (const join of [mergeAllByStyle, mergeChildren]) {
+      expect(join([half('a', 0), half('b', 5)]).map((s) => s.id)).toEqual(['a', 'b'])
+      expect(join([half('a', 0), half('b', 50)]).map((s) => s.id)).toEqual(['a'])
+    }
+    const layered = [
+      { fill: '#00000080' },
+      { fill: 'rgba(0, 0, 0, 0.5)' },
+      { blend: 'multiply' },
+      { fillRule: 'evenodd' },
+      { stroke: '#fff', strokeWidth: 2 },
+    ]
+    for (const extra of layered) {
+      const pair = [0, 5].map((x, i) => ({ ...box(`p${i}`, '#000', x, 0), ...extra }))
+      expect(mergeAllByStyle(pair).map((s) => s.id), JSON.stringify(extra)).toEqual(['p0', 'p1'])
+    }
+    // opaque pieces of one paint still join where they overlap
+    for (const fill of ['#000', '#000000', '#000000ff'])
+      expect(mergeAllByStyle([box('a', fill, 0, 0), box('b', fill, 5, 0)]), fill).toHaveLength(1)
   })
 })
