@@ -634,11 +634,12 @@
       "surface": "file",
       "defined": "apps/audio/src/formats.ts",
       "tests": [
-        "e2e/web/audio-formats.nightly.spec.ts › writes a sound the browser decodes to its length and pitch",
+        "apps/audio/tests/muxers.test.ts › Save As M4A keeps the AAC packets and plays only the requested frames",
+        "e2e/web/audio-formats.nightly.spec.ts › Save As m4a writes a sound the browser decodes to its length and stereo pitches",
         "apps/audio/tests/m4a-empty.test.ts › an empty document saves as an M4A file even when the encoder gives no packet"
       ],
-      "status": "partial",
-      "note": "e2e/web/audio-formats.nightly.spec.ts decodes the M4A of a real sound back (length, pitch) where the browser encodes AAC; Playwright's Chromium has no AAC encoder, so the nightly run skips it: it needs a Chrome-branded or WebKit run"
+      "status": "covered",
+      "note": "The browser round trip requires an AAC encoder, available in a Chrome-branded or supported WebKit run."
     },
     {
       "id": "save-as.ogg",

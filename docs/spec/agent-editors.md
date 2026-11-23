@@ -401,8 +401,9 @@ with its index`).
 - **Slide footers.** `slides_apply` with `applyHeaderFooter` reports “nothing changed”
   and leaves the file untouched when every slide already has the requested footer,
   slide-number visibility and date, including whether the date is fixed or automatic
-  (`applyHeaderFooter refuses settings that are already in place` and
-  `applyHeaderFooter changes the date mode even when its text stays the same`,
+  (`applyHeaderFooter refuses settings that are already in place`,
+  `applyHeaderFooter changes the date mode even when its text stays the same` and
+  `applyHeaderFooter refuses to clear placeholders a second time`,
   `packages/cli/tests/slides-ops-core.test.ts`).
 - **Created ids** (capability audit, 2026-11-18): a `slides_apply` (and `create_pptx`)
   record's `created` is the new element's durable id, computed from its bytes as
