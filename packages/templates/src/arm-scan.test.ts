@@ -16,7 +16,7 @@ const SVG = readFileSync(
 type Bone = { name?: string; animation?: unknown; [k: string]: unknown }
 
 /** the walker as the converter inserts it, with keyframes on the named bones */
-function walker(moves: Record<string, Record<string, number>[]>) {
+function walker(moves: Record<string, Record<string, number | string>[]>) {
   const g = { ...assetElements(SVG, { width: 300 }).group, id: 'w' } as unknown as {
     children: Bone[]
     assetRig: unknown
@@ -118,7 +118,7 @@ describe('limbs in motion', () => {
   it('a forearm pulled off a swinging upper arm is joined again along the swing', () => {
     // a stroke: the upper arm swings 190 degrees, the forearm's moves are right only at the
     // keyframes, so between them it leaves the elbow (the swimmer, video-club-awards-night-g35324)
-    const swing = (r: number) => [
+    const swing = (r: number): Record<string, number | string>[] => [
       { offset: 0, rotate: 0, x: 0, y: 0, ease: 'glide' },
       { offset: 0.5, rotate: -160 + r, x: 0, y: 0, ease: 'glide' },
       { offset: 1, rotate: 30 + r, x: 0, y: 0 },
