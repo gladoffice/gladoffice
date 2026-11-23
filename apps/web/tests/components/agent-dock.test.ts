@@ -156,7 +156,8 @@ describe('AgentDock', () => {
   it('the attach button registers picked files with the tab session registry', async () => {
     const fake = fakeSession('s-a')
     const tab = new FakeTab('a', 'docs', 's-a')
-    tab.agentMount = { attachments: createAgentAttachmentRegistry('s-a') }
+    const attachments = createAgentAttachmentRegistry('s-a')
+    tab.agentMount = { attachments }
     tab.agentSession = fake.session
     workspace.tabs.push(tab)
     workspace.active = 'a'
@@ -184,6 +185,20 @@ describe('AgentDock', () => {
     )
     expect(within(dock()).queryByText('archive.zip')).toBeNull()
     expect(fake.session.send).not.toHaveBeenCalled()
+    fireEvent.input(composer(), { target: { value: 'Summarize the notes' } })
+    fireEvent.keyDown(composer(), { key: 'Enter' })
+    await vi.waitFor(() => expect(fake.session.send).toHaveBeenCalledTimes(1))
+    const [request] = fake.session.send.mock.calls[0]!
+    expect(request.attachments).toEqual([expect.objectContaining({ name: 'notes.txt' })])
+    const id = request.attachments![0]!.id
+    const capture = attachments.capture('s-a', [id])
+    try {
+      const attached = await capture.file(id, ['txt'])
+      if (!attached.ok) throw new Error(attached.error)
+      expect(new TextDecoder().decode(attached.bytes)).toBe('hello')
+    } finally {
+      capture.dispose()
+    }
   })
 
   it('without a provider the dock closes unless the tab has a conversation', () => {
@@ -337,7 +352,7 @@ it('the panel close button and the note close button close the dock', () => {
 })
 
 it('the dock Style button opens the style picker for the tab, and a pick becomes the run style', async () => {
-  addTab('a', 'design')
+  const { fake } = addTab('a', 'design')
   workspace.active = 'a'
   agentDock.open = true
   render()
@@ -350,4 +365,14 @@ it('the dock Style button opens the style picker for the tab, and a pick becomes
   expect(document.querySelector('[data-fake-picker]')).toBeNull()
   expect(within(dock()).getByRole('button', { name: 'Style: Risograph' })).toBeTruthy()
   expect(within(dock()).getByRole('button', { name: 'Clear the style Risograph' })).toBeTruthy()
+  fireEvent.input(composer(), { target: { value: 'Design a poster' } })
+  fireEvent.keyDown(composer(), { key: 'Enter' })
+  await vi.waitFor(() =>
+    expect(fake.session.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: 'Design a poster',
+        style: { id: 'risograph', name: 'Risograph' },
+      }),
+    ),
+  )
 })
