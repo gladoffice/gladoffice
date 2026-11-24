@@ -2,9 +2,13 @@
 // Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
-/// Cell text the way the grid shows a stored value: the number format applied through
-/// `numfmt` (the library under the grid), for the CLI's sheet read and CSV export and for
-/// the corpus fidelity harness (tools/sheets-fidelity). Pure: no Univer, no DOM.
+import { formatCellValue } from './number-format'
+
+/// Cell text the way the grid shows a stored value: the number format applied by
+/// `formatCellValue` (numfmt, the library under the grid, with the grid's Excel corrections),
+/// for the CLI's sheet read and CSV export and for the corpus fidelity harness
+/// (tools/sheets-fidelity). Pure: no Univer, no DOM. The grid's width rules (General shrunk
+/// to the column, `*x` fill, ####) need a column and are not applied.
 
 type CellScalar = string | number | boolean | null
 
@@ -14,23 +18,11 @@ export function displayText(
   format: string | undefined,
   date1904: boolean,
 ): string {
-  if (typeof value === 'string') return value
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE'
   if (value === null) return ''
-  const pattern = format || 'General'
-  // 1904-system workbooks store calendar dates 1462 days lower; time-only and
-  // elapsed patterns ([h]:mm) show the serial's magnitude and must not shift
-  const serial = date1904 && isCalendarDatePattern(pattern) ? value + 1462 : value
-  return numfmt.format(pattern, serial, { throws: false })
-}
-
-function isCalendarDatePattern(pattern: string): boolean {
-  try {
-    const type = (numfmt.getFormatInfo(pattern) as { type?: string }).type
-    return type === 'date' || type === 'datetime'
-  } catch {
-    return false
-  }
+  // text takes only a pattern's text section (`"Total: "@`), as in the grid
+  if (typeof value === 'string' && !format?.includes('@')) return value
+  return formatCellValue(format || 'General', value, { date1904 })
 }
 
 /** The kind of a number-format pattern (`date`, `percent`, `currency`, `number`, `general`, `text`…), `error` when `numfmt` cannot parse it. */

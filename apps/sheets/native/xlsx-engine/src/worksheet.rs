@@ -5,6 +5,10 @@
 //! setup and header/footer text into the session's `SheetIndex`.
 
 use super::*;
+use crate::convert_formula::iso_serial;
+
+/// Days from the 1900 date system's serial 0 to the 1904 system's (1904-01-01).
+const DATE_1904_OFFSET_DAYS: f64 = 1462.0;
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn index_worksheet(
@@ -15,6 +19,7 @@ pub(crate) fn index_worksheet(
     styled_xfs: &[bool],
     colors: &ColorContext,
     rich_image_cells: &HashSet<(usize, usize)>,
+    date_1904: bool,
     index: &mut SheetIndex,
 ) -> Result<(), SidecarError> {
     let link_targets = visuals::hyperlink_targets(&mut archive, worksheet_path)?;
@@ -152,6 +157,7 @@ pub(crate) fn index_worksheet(
                         shared_strings,
                         styled_xfs,
                         rich_image_cells,
+                        date_1904,
                         &mut value_buffer,
                     )? {
                         chunk.cells.push(cell);
@@ -327,6 +333,7 @@ pub(crate) fn index_worksheet(
                         shared_strings,
                         styled_xfs,
                         rich_image_cells,
+                        date_1904,
                         &mut value_buffer,
                     )? {
                         if cell.formula.is_some() {
@@ -1244,6 +1251,7 @@ impl CellBuilder {
                         "str" => Some("str"),
                         "e" => Some("e"),
                         "b" => Some("b"),
+                        "d" => Some("d"),
                         _ => None,
                     }
                 }
@@ -1269,6 +1277,7 @@ impl CellBuilder {
         shared_strings: &[SharedString],
         styled_xfs: &[bool],
         rich_image_cells: &HashSet<(usize, usize)>,
+        date_1904: bool,
         value_buffer: &mut String,
     ) -> Result<Option<CellRecord>, SidecarError> {
         let picture = rich_image_cells.contains(&(self.row, self.column));
@@ -1313,6 +1322,20 @@ impl CellBuilder {
             }
             Some("b") => Some(CellValue::Boolean(self.raw_value == "1")),
             _ if self.raw_value.trim().is_empty() => None,
+            // An ISO 8601 date cell (t="d", ECMA-376 18.18.11): Excel reads it as the date's
+            // serial in the workbook's date system and shows it under the cell's format.
+            Some("d") => match iso_serial(self.raw_value.trim()) {
+                Some((serial, _)) => Some(CellValue::Number(if date_1904 {
+                    serial - DATE_1904_OFFSET_DAYS
+                } else {
+                    serial
+                })),
+                None => {
+                    let mut raw_value = std::mem::take(&mut self.raw_value);
+                    normalize_cell_text(&mut raw_value);
+                    Some(CellValue::String(raw_value))
+                }
+            },
             // Real-world exporters write stray non-numeric values without a
             // type attribute (or pad them with whitespace — Excel still
             // reads those as numbers); degrade to text instead of failing

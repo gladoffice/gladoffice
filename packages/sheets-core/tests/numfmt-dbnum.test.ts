@@ -3,8 +3,8 @@
 // Chinese numerals), as Excel 2024 shows fixtures/sheets/27.
 import { describe, expect, it } from 'vitest'
 
-import { chineseNumerals } from '../src/renderer/numfmt-dbnum'
-import { fixFormattedValue } from '../src/renderer/numfmt-fix'
+import { excelNumberText } from '../src/number-format'
+import { chineseNumerals } from '../src/numfmt-dbnum'
 
 const FINANCIAL = '[DBNum2][$-804]General'
 const ORDINARY = '[DBNum1][$-804]General'
@@ -15,7 +15,7 @@ describe('chineseNumerals', () => {
     expect(chineseNumerals('[DBNum2]General', '15')).toBe('壹拾伍')
     expect(chineseNumerals('[DBNum2][$-804]General"元"', '300元')).toBe('叁佰元')
     // the cell display goes through the same rule
-    expect(fixFormattedValue(FINANCIAL, 12345, '12345')).toBe('壹万贰仟叁佰肆拾伍')
+    expect(excelNumberText(FINANCIAL, 12345)).toBe('壹万贰仟叁佰肆拾伍')
   })
 
   it('[DBNum1] General reads a number out in ordinary numerals', () => {

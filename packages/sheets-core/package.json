@@ -10,6 +10,7 @@
     "./outline-subtotal": "./src/outline-subtotal.ts",
     "./chart-axes": "./src/chart-axes.ts",
     "./display-text": "./src/display-text.ts",
+    "./number-format": "./src/number-format.ts",
     "./formula-functions": "./src/formula-functions.ts"
   },
   "scripts": {

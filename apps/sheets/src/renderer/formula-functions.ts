@@ -10,7 +10,7 @@ import {
   type BaseFunction,
   type FUNCTION_NAMES_DATE,
 } from '@univerjs/engine-formula'
-import { isCalendarDatePattern } from './numfmt-fix'
+import { isCalendarDatePattern } from '@gladoffice/sheets-core/number-format'
 import type { UniverRuntime } from './univer-state'
 
 const [BuiltinText] = (functionText as [new (name: string) => BaseFunction, string][]).find(
@@ -24,9 +24,7 @@ function textExecutor(is1904: () => boolean): BaseFunction {
   return new (class extends BuiltinText {
     override calculate(value: BaseValueObject, format: BaseValueObject): BaseValueObject {
       const pattern = `${format.getValue()}`
-      // numfmt types elapsed seconds ([s].000) as a date; they keep the magnitude too.
-      const shift =
-        is1904() && !format.isArray() && isCalendarDatePattern(pattern) && !/\[s+\]/i.test(pattern)
+      const shift = is1904() && !format.isArray() && isCalendarDatePattern(pattern)
       const convert = (v: BaseValueObject) =>
         v.isBoolean()
           ? StringValueObject.create(v.getValue() ? 'TRUE' : 'FALSE')
