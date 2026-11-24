@@ -46,6 +46,7 @@ mod bridge_server;
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod documents;
 mod fetch;
+mod folders;
 mod keychain;
 mod storage;
 mod usercontent;
@@ -619,6 +620,12 @@ pub fn run() {
             pick_save_file,
             read_file,
             write_file,
+            folders::pick_folder,
+            folders::folder_child,
+            folders::folder_list,
+            folders::folder_read,
+            folders::folder_write,
+            folders::folder_remove,
             pick_save_document,
             write_document,
             bridge_receive,
