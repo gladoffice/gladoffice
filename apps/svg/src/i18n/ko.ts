@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': '디자인 모드',
   'menu.view.animateMode': '애니메이션 모드',
   'menu.view.snap': '스냅',
+  'menu.view.runScriptPreview': '스크립트 미리 보기 실행',
+  'preview.close': '미리 보기 닫기',
   'menu.assets': '에셋',
   'menu.assetsTip': 'SVG 에셋에서 삽입',
 
@@ -521,6 +523,9 @@ export default {
   'io.svg.scriptStripped': '가져온 마크업에서 스크립트와 이벤트 핸들러를 제거했습니다.',
   'io.svg.scriptPreserved':
     '루트 수준 <script> 요소를 문서 헤더에 유지했습니다. 편집기에서는 실행되지 않습니다.',
+  'io.svg.scriptSaved': '파일 자체의 스크립트가 함께 저장됩니다.',
+  'io.lottie.imported': 'Lottie 애니메이션을 가져왔습니다.',
+  'io.lottie.previewOriginal': '원본 애니메이션 미리 보기',
   'io.svg.changedOutside':
     '이 파일이 다른 애플리케이션에서 변경되어 그림을 기준으로 열렸으며, 타임라인 애니메이션은 삭제되었습니다.',
 

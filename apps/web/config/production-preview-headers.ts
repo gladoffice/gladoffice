@@ -5,6 +5,7 @@ import type { Plugin } from 'vite'
 import { headersForPath, missingFile, staticHeadersFile } from './static-headers'
 import { ttReportCollector } from './tt-report'
 import { outDir } from './build-env'
+import { localContentOrigins } from './usercontent-site'
 
 export function productionPreviewHeaders(): Plugin {
   return {
@@ -14,11 +15,18 @@ export function productionPreviewHeaders(): Plugin {
       if (!existsSync(path))
         throw new Error('Build the static distribution before previewing its security headers.')
       const rules = staticHeadersFile(path)
+      const contentFrames = localContentOrigins(server.config.preview.port ?? 4173).join(' ')
       const served = resolve(server.config.root, server.config.build.outDir)
       server.middlewares.use((request, response, next) => {
         const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
         for (const [name, value] of Object.entries(headersForPath(rules(), pathname)))
-          response.setHeader(name, value)
+          response.setHeader(
+            name,
+            // the app frames the local content server, as it frames the content site
+            name === 'Content-Security-Policy'
+              ? value.replace(/frame-src ([^;]*)/, `frame-src $1 ${contentFrames}`)
+              : value,
+          )
         if (missingFile(served, pathname)) {
           response.statusCode = 404
           response.end()

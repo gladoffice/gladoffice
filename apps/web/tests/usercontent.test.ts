@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: Apache-2.0
+// The content origin (docs/spec/architecture.md, Outside content; config/usercontent.ts).
+import { createHash } from 'node:crypto'
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { runInNewContext } from 'node:vm'
+import { describe, expect, it } from 'vitest'
+import { headersForPath, parseStaticHeaders } from '../config/static-headers'
+import {
+  DESKTOP_APP_ORIGINS,
+  contentSite,
+  writeContentSite,
+  type ContentPage,
+} from '../config/usercontent'
+
+const APP = 'https://gladoffice.com'
+const site = contentSite([APP, ...DESKTOP_APP_ORIGINS])
+const policyOf = (page: ContentPage) =>
+  new Map(
+    site
+      .headers(site.pages[page], [APP])
+      ['Content-Security-Policy']!.split(';')
+      .map((part) => {
+        const [name, ...values] = part.trim().split(/\s+/)
+        return [name!, values.join(' ')] as const
+      }),
+  )
+const scriptsOf = (page: ContentPage) =>
+  [...site.files[site.pages[page]]!.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!)
+
+describe('the content site', () => {
+  it('every page keeps an opaque origin, is framed by the app only and runs only its own scripts', () => {
+    for (const page of Object.keys(site.pages) as ContentPage[]) {
+      const policy = policyOf(page)
+      expect(policy.get('sandbox'), page).toMatch(/^allow-scripts\b/)
+      expect(policy.get('sandbox'), page).not.toMatch(/allow-same-origin|allow-top-navigation/)
+      expect(policy.get('frame-ancestors'), page).toBe(APP)
+      expect(policy.get('base-uri'), page).toBe("'none'")
+      expect(policy.get('default-src'), page).toBe("'none'")
+      // its scripts by hash; a page that runs inline scripts of its content lists none,
+      // as a hash would turn 'unsafe-inline' off
+      for (const script of scriptsOf(page)) {
+        const hash = createHash('sha256').update(script).digest('base64')
+        if (policy.get('script-src')!.includes("'unsafe-inline'"))
+          expect(policy.get('script-src'), page).not.toContain("'sha256-")
+        else expect(policy.get('script-src'), page).toContain(`'sha256-${hash}'`)
+      }
+      const headers = site.headers(site.pages[page], [APP])
+      expect(headers['Cross-Origin-Resource-Policy'], page).toBe('cross-origin')
+      expect(headers['Cache-Control'], page).toBe('public, max-age=31536000, immutable')
+      // content-named, so a changed page is a new address
+      expect(site.pages[page]).toMatch(new RegExp(`^${page}\\.[a-z0-9]{12}\\.html$`, 'i'))
+    }
+  })
+
+  it('previews run no script of their own and load nothing; only an embed reaches other sites', () => {
+    const show = policyOf('show')
+    expect(show.get('script-src')).not.toMatch(/unsafe|https:|blob:/)
+    for (const page of ['show', 'present', 'svg-run', 'lottie'] as const) {
+      const policy = policyOf(page)
+      policy.delete('frame-ancestors')
+      expect([...policy.values()].join(' '), page).not.toMatch(/https?:/)
+      expect(policy.get('connect-src') ?? "'none'", page).toBe("'none'")
+      expect(site.headers(site.pages[page], [APP])['Cross-Origin-Embedder-Policy'], page).toBe(
+        'require-corp',
+      )
+    }
+    // an SVG's scripts run inline; lottie-web's expressions need eval, there alone
+    expect(policyOf('svg-run').get('script-src')).toContain("'unsafe-inline'")
+    expect(policyOf('lottie').get('script-src')).toContain("'unsafe-eval'")
+    for (const page of ['show', 'embed', 'present', 'svg-run'] as const)
+      expect(policyOf(page).get('script-src'), page).not.toContain("'unsafe-eval'")
+    // an embed loads its https scripts; Chromium frames it credentialless, so it is not isolated
+    expect(policyOf('embed').get('script-src')).toContain('https:')
+    expect(site.headers(site.pages.embed, [APP])['Cross-Origin-Embedder-Policy']).toBeUndefined()
+  })
+
+  it('a page takes content only from the app that framed it', () => {
+    const receiver = scriptsOf('show')[0]!
+    /** runs the page's script with a parent and the given origin's message; what it showed */
+    const run = (origin: string, port = '', parentIsSelf = false) => {
+      const shown: unknown[] = []
+      const listeners: ((event: unknown) => void)[] = []
+      const parent = { postMessage: () => undefined }
+      const context = {
+        location: { hostname: port ? 'localhost' : 'usercontent.gladoffice.com', port },
+        parent,
+        self: parentIsSelf ? parent : {},
+        addEventListener: (_: string, listener: (event: unknown) => void) =>
+          listeners.push(listener),
+        removeEventListener: () => undefined,
+        document: {
+          open: () => undefined,
+          write: (html: string) => shown.push(html),
+          close: () => undefined,
+        },
+      }
+      runInNewContext(receiver, context)
+      for (const listener of listeners)
+        listener({ source: parent, origin, data: { type: 'gladoffice-content', html: '<p>x</p>' } })
+      return shown
+    }
+    expect(run(APP)).toEqual(['<p>x</p>'])
+    expect(run('tauri://localhost')).toEqual(['<p>x</p>'])
+    expect(run('https://attacker.example')).toEqual([])
+    expect(run('null')).toEqual([])
+    // a local app ten ports down, on the same host, and no other port
+    expect(run('http://localhost:4174', '4184')).toEqual(['<p>x</p>'])
+    expect(run('http://localhost:4175', '4184')).toEqual([])
+    expect(run('http://127.0.0.1:4174', '4184')).toEqual([])
+    // opened at the top of a tab: nothing
+    expect(run(APP, '', true)).toEqual([])
+  })
+
+  it('the build writes the pages and host headers that say the same', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-usercontent-'))
+    try {
+      const written = writeContentSite(dir, `${APP}/`)
+      expect(readdirSync(dir).sort()).toEqual(
+        [...Object.values(written.pages), '_headers', 'desktop-headers.json'].sort(),
+      )
+      const rules = parseStaticHeaders(readFileSync(join(dir, '_headers'), 'utf8'))
+      for (const file of Object.values(written.pages))
+        expect(headersForPath(rules, `/${file}`)).toEqual(written.headers(file, [APP]))
+      // anything else there is framed by no one and runs nothing
+      expect(headersForPath(rules, '/other.html')['Content-Security-Policy']).toBe(
+        "default-src 'none'; frame-ancestors 'none'",
+      )
+      // the desktop app's scheme serves the same pages without frame-ancestors
+      const desktop = JSON.parse(readFileSync(join(dir, 'desktop-headers.json'), 'utf8'))
+      expect(desktop[written.pages.show]['Content-Security-Policy']).not.toContain(
+        'frame-ancestors',
+      )
+      expect(desktop[written.pages.show]['Content-Security-Policy']).toContain('sandbox')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+})

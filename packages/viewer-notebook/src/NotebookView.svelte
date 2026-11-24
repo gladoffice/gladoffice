@@ -1,17 +1,33 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import { contentFrame } from '@gladoffice/ui/content-frame'
   import type { Strings } from './i18n'
 
   /**
    * A notebook's cells (docs/spec/viewers.md, Notebook). The HTML is our own rendering:
    * text escaped, Markdown sanitized without styles, pictures as data URLs, HTML outputs in
-   * sandboxed frames that run no script.
+   * sandboxed frames on the content origin that run no script but its own.
    */
   let { html, empty, strings }: { html: string; empty: boolean; strings: Strings } = $props()
+
+  /** each HTML output's frame shows its page from the content origin (architecture.md, Outside content) */
+  function outputFrames(root: HTMLElement) {
+    void html
+    const stops = Array.from(root.querySelectorAll<HTMLIFrameElement>('iframe[data-nb-page]')).map(
+      (frame) => contentFrame('show', { html: frame.dataset.nbPage ?? '' })(frame),
+    )
+    return () => stops.forEach((stop) => stop())
+  }
 </script>
 
-<div class="vn-notebook" role="document" aria-label={strings.notebook} data-notebook>
+<div
+  class="vn-notebook"
+  role="document"
+  aria-label={strings.notebook}
+  data-notebook
+  {@attach outputFrames}
+>
   {#if empty}<p class="vn-empty">{strings.emptyNotebook}</p>{/if}
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- sanitized in render.ts -->
   {@html trustedHtml(html)}

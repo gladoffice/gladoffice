@@ -23,6 +23,7 @@
     "@gladoffice/i18n": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/platform": "*",
+    "@gladoffice/ui": "*",
     "@gladoffice/viewer-kit": "*",
     "cfb": "^1.2.2",
     "dompurify": "^3.4.17",

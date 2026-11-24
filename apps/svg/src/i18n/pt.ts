@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'Modo Design',
   'menu.view.animateMode': 'Modo Animação',
   'menu.view.snap': 'Ajuste',
+  'menu.view.runScriptPreview': 'Executar pré-visualização do script',
+  'preview.close': 'Fechar pré-visualização',
   'menu.assets': 'Recursos',
   'menu.assetsTip': 'Inserir a partir de recursos SVG',
 
@@ -528,6 +530,9 @@ export default {
     'Scripts e manipuladores de eventos foram removidos da marcação importada.',
   'io.svg.scriptPreserved':
     'Um elemento <script> no nível raiz foi mantido no cabeçalho do documento; ele não é executado no editor.',
+  'io.svg.scriptSaved': 'O script do próprio arquivo é salvo com ele.',
+  'io.lottie.imported': 'Animação do Lottie importada.',
+  'io.lottie.previewOriginal': 'Pré-visualização da animação original',
   'io.svg.changedOutside':
     'Este arquivo foi alterado em outro aplicativo, por isso foi aberto a partir do desenho e a animação da linha do tempo foi descartada.',
 

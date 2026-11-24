@@ -53,6 +53,21 @@ function context(overrides: Partial<EditorContext> = {}): EditorContext {
   }
 }
 
+/** what the app sends a content frame once its page says it is ready (content-frame.ts) */
+function shownIn(frame: HTMLIFrameElement): string {
+  const sent: unknown[] = []
+  frame.contentWindow!.postMessage = ((message: unknown) =>
+    sent.push(message)) as Window['postMessage']
+  dispatchEvent(
+    new MessageEvent('message', {
+      source: frame.contentWindow,
+      origin: 'null',
+      data: { type: 'gladoffice-content-ready' },
+    }),
+  )
+  return String((sent[0] as { html?: unknown } | undefined)?.html ?? '')
+}
+
 test('an eml opens with its headers, a sandboxed body and its attachments', async () => {
   container = document.createElement('div')
   document.body.append(container)
@@ -63,10 +78,13 @@ test('an eml opens with its headers, a sandboxed body and its attachments', asyn
     'Ann <ann@example.com>',
   )
   const frame = container.querySelector<HTMLIFrameElement>('iframe[data-email-body]')!
-  expect(frame.getAttribute('sandbox')).not.toContain('allow-scripts')
+  // on the content origin, never with the app's: its page runs only its own script
   expect(frame.getAttribute('sandbox')).not.toContain('allow-same-origin')
-  expect(frame.getAttribute('srcdoc')).toContain('the café')
-  expect(frame.getAttribute('srcdoc')).not.toContain('<script')
+  expect(frame.getAttribute('src')).toMatch(/^http:\/\/localhost:\d+\/show\.html$/)
+  expect(frame.hasAttribute('srcdoc')).toBe(false)
+  const body = shownIn(frame)
+  expect(body).toContain('the café')
+  expect(body).not.toContain('<script')
   const open = container.querySelector<HTMLButtonElement>('[aria-label="Open menu.txt"]')!
   open.click()
   expect(ctx.openNew).toHaveBeenCalledWith(expect.objectContaining({ name: 'menu.txt' }))

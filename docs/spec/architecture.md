@@ -4,36 +4,36 @@
 
 ## Repository layout (target)
 
-| Path                       | What                                                                                                                                                                                                                                           | License          |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| `apps/web`                 | Svelte 5 shell, static build, service worker, PWA manifest; the document kinds and Home cards are one data registry (`src/shell-registry.ts`, Shell registry); the build is composed from `config/*.ts`                                        | Apache-2.0              |
-| `apps/docs`                | Word editor UI. React island now, Svelte UI in phase 6b. Its core is `packages/docs-core`                                                                                                                                                      | Apache-2.0 + MIT |
-| `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                                                                                      | Apache-2.0 + MIT |
-| `apps/pdf`                 | The owner's PDF editor, Svelte 5 UI in an editor frame                                                                                                                                                                                         | Apache-2.0              |
-| `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                                                                              | Apache-2.0              |
-| `apps/svg`                 | SVG editor (Svelte 5), behind `FEATURE_SVG` ([svg-editor.md](svg-editor.md))                                                                                                                                                                   | Apache-2.0              |
-| `packages/music-core`      | DOM-free score model, `.gladmusic` format, op catalog, arranger, synthesizer, WAV ([music.md](music.md))                                                                                                                                       | Apache-2.0              |
-| `packages/sheets-core`     | Grid-free Sheets rules the editor and the CLI share (conditional-format scales and icon sets; outline, subtotal and text to columns; chart axes)                                                                                               | Apache-2.0              |
-| `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                                                                               | Apache-2.0              |
-| `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                                                                               | Apache-2.0 + MIT |
+| Path                       | What                                                                                                                                                                                                                                         | License          |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `apps/web`                 | Svelte 5 shell, static build, service worker, PWA manifest; the document kinds and Home cards are one data registry (`src/shell-registry.ts`, Shell registry); the build is composed from `config/*.ts`                                      | Apache-2.0              |
+| `apps/docs`                | Word editor UI. React island now, Svelte UI in phase 6b. Its core is `packages/docs-core`                                                                                                                                                    | Apache-2.0 + MIT |
+| `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                                                                                    | Apache-2.0 + MIT |
+| `apps/pdf`                 | The owner's PDF editor, Svelte 5 UI in an editor frame                                                                                                                                                                                       | Apache-2.0              |
+| `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                                                                            | Apache-2.0              |
+| `apps/svg`                 | SVG editor (Svelte 5), behind `FEATURE_SVG` ([svg-editor.md](svg-editor.md))                                                                                                                                                                 | Apache-2.0              |
+| `packages/music-core`      | DOM-free score model, `.gladmusic` format, op catalog, arranger, synthesizer, WAV ([music.md](music.md))                                                                                                                                     | Apache-2.0              |
+| `packages/sheets-core`     | Grid-free Sheets rules the editor and the CLI share (conditional-format scales and icon sets; outline, subtotal and text to columns; chart axes)                                                                                             | Apache-2.0              |
+| `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                                                                             | Apache-2.0              |
+| `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                                                                             | Apache-2.0 + MIT |
 | `packages/artboard`        | The owner's design editor (Svelte 5): Design, Website & App and Slides canvas; one package in three layers (model, runtime, UI; Artboard layers) that reaches templates, PowerPoint, SVG and the image editor only through host capabilities | MIT              |
-| `packages/templates`       | The design editor's template library, validator (its rules live in the artboard model, `src/template-rules/`), search index, JSON Schema (`schema/template.json`)                                                                              | MIT              |
-| `packages/stylepick`       | Visual styles: catalogue, item libraries, prompts and DESIGN.md, tokens and style bundles (data subpaths, no artboard), and the engine that applies a style to an artboard document ([stylepick.md](stylepick.md))                             | Apache-2.0              |
-| `packages/platform`        | Files, recent list, recovery, settings, dialogs; the only browser boundary; `./mobile` holds share, persistent storage and background work for a phone shell ([mobile.md](mobile.md))                                                          | Apache-2.0              |
-| `packages/ui`              | Tokens, shared Svelte components, the File menu used by the React islands                                                                                                                                                                      | Apache-2.0 + MIT |
-| `packages/i18n`            | Language list, formatting, shortcut notation                                                                                                                                                                                                   | Apache-2.0       |
-| `packages/office-convert`  | doc/rtf/odt, ppt/odp, xls/ods to and from OOXML through LibreOffice (WebAssembly, one module per family, loaded on use); `ConverterUnavailableError` until deployed                                                                            | Apache-2.0              |
-| `packages/pdf-text`        | Real text in PDFs made from laid-out pages: words read from the DOM, drawn over a page picture in hb-subset fonts (Sheets and Docs Export PDF)                                                                                                 | Apache-2.0              |
-| `packages/ocr`             | Text recognition shared by the PDF editor's OCR and the image editor's Recognize text: the tesseract.js driver and its own-origin files, loaded on use                                                                                         | Apache-2.0              |
-| `packages/fonts`           | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                                                                                       | Apache-2.0              |
-| `packages/ai-web`          | BYOK provider settings and transport                                                                                                                                                                                                           | Apache-2.0              |
-| `packages/agent-core`      | ReAct agent loop                                                                                                                                                                                                                               | Apache-2.0       |
-| `packages/cli`             | `gladoffice` npm package and the agent connector: Node CLI, MCP server and browser relay for outside agents ([agent-connector.md](agent-connector.md))                                                                                         | Apache-2.0 + MIT |
-| `packages/bridge-protocol` | Browser bridge protocol v1 shared by the page, the extension and the CLI: messages, framing, chunking, endpoint discovery ([browser-bridge.md](browser-bridge.md))                                                                             | Apache-2.0              |
-| `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                                                                                       | Apache-2.0       |
-| Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is                                                             | Apache-2.0       |
-| `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                                                                                       | Apache-2.0              |
-| `apps/desktop`             | Tauri 2 shell around the static build (phase 10)                                                                                                                                                                                               | Apache-2.0              |
+| `packages/templates`       | The design editor's template library, validator (its rules live in the artboard model, `src/template-rules/`), search index, JSON Schema (`schema/template.json`)                                                                            | MIT              |
+| `packages/stylepick`       | Visual styles: catalogue, item libraries, prompts and DESIGN.md, tokens and style bundles (data subpaths, no artboard), and the engine that applies a style to an artboard document ([stylepick.md](stylepick.md))                           | Apache-2.0              |
+| `packages/platform`        | Files, recent list, recovery, settings, dialogs; the only browser boundary; `./mobile` holds share, persistent storage and background work for a phone shell ([mobile.md](mobile.md))                                                        | Apache-2.0              |
+| `packages/ui`              | Tokens, shared Svelte components, the File menu used by the React islands                                                                                                                                                                    | Apache-2.0 + MIT |
+| `packages/i18n`            | Language list, formatting, shortcut notation                                                                                                                                                                                                 | Apache-2.0       |
+| `packages/office-convert`  | doc/rtf/odt, ppt/odp, xls/ods to and from OOXML through LibreOffice (WebAssembly, one module per family, loaded on use); `ConverterUnavailableError` until deployed                                                                          | Apache-2.0              |
+| `packages/pdf-text`        | Real text in PDFs made from laid-out pages: words read from the DOM, drawn over a page picture in hb-subset fonts (Sheets and Docs Export PDF)                                                                                               | Apache-2.0              |
+| `packages/ocr`             | Text recognition shared by the PDF editor's OCR and the image editor's Recognize text: the tesseract.js driver and its own-origin files, loaded on use                                                                                       | Apache-2.0              |
+| `packages/fonts`           | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                                                                                     | Apache-2.0              |
+| `packages/ai-web`          | BYOK provider settings and transport                                                                                                                                                                                                         | Apache-2.0              |
+| `packages/agent-core`      | ReAct agent loop                                                                                                                                                                                                                             | Apache-2.0       |
+| `packages/cli`             | `gladoffice` npm package and the agent connector: Node CLI, MCP server and browser relay for outside agents ([agent-connector.md](agent-connector.md))                                                                                       | Apache-2.0 + MIT |
+| `packages/bridge-protocol` | Browser bridge protocol v1 shared by the page, the extension and the CLI: messages, framing, chunking, endpoint discovery ([browser-bridge.md](browser-bridge.md))                                                                           | Apache-2.0              |
+| `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                                                                                     | Apache-2.0       |
+| Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is                                                           | Apache-2.0       |
+| `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                                                                                     | Apache-2.0              |
+| `apps/desktop`             | Tauri 2 shell around the static build (phase 10)                                                                                                                                                                                             | Apache-2.0              |
 
 Removed:
 
@@ -916,37 +916,74 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     `../tmp/sec-open-files/`). Rule: never insert outside HTML or SVG markup into an app
     page: either parse it into our own model and render from data, or sanitise it with an
     allowlist and show it in a sandboxed frame without same-origin. Where it applies:
-    - `embed-frame.html` and `web-present.html` run content we did not write. Each one's
-      policy in `_headers` carries a `sandbox` directive (`sandbox allow-scripts
-      allow-popups allow-popups-to-escape-sandbox` and `sandbox allow-scripts`), so the
-      page has an opaque origin however it is opened: a link to
-      `/embed-frame.html#<script>…` at the top of a tab, or a frame of it without the
-      editor's sandbox, never reads the app's storage. The embed frame also writes its
-      fragment only when its origin is opaque and it is inside a frame. Hosts that skip
-      `_headers` must send the same directive (`apps/web/STATIC-HOSTING.md`); the desktop
-      app's single CSP has no `'unsafe-inline'`, so the fragment's script does not run
-      there either, and the frame's own check stops it at the top of a window. Acceptance:
-      `the embed and present frames keep an opaque origin however they are opened`
-      (`apps/web/tests/static-headers.test.ts`), Chromium and Firefox `a link to the embed
-frame runs nothing on the app origin`, `the embed frame framed without a sandbox reaches
-neither storage nor the page` (`e2e/web/outside-content.spec.ts`), the deploy smoke's
-      `web-present-headers`.
+    - **The content origin** (owner decision, 2026-11-24). Every frame that shows content
+      the app did not write loads its page from a static site of its own, never from the
+      app's origin: production `https://usercontent.gladoffice.com` (Cloudflare Pages,
+      static only; a self-hosted build sets `GLADOFFICE_USERCONTENT_URL`, else
+      `usercontent.<its host>`), a local app's own port + 10 (the dev server 4173 → 4183,
+      `vite preview` 4174 → 4184 and 4179 → 4189, started with it), and in the desktop and
+      mobile app the `gladoffice-content` scheme (`gladoffice-content://localhost`, or
+      `http://gladoffice-content.localhost` on Windows and Android). One place names its
+      origins, pages and policies: `apps/web/config/usercontent.ts`; the app asks through
+      `@gladoffice/ui/content-frame` (`contentUrl`, `contentFrame`, `sendWhenReady`).
+      - Pages: `show` (e-mail bodies, HTML and Markdown previews of Code & Text, notebook
+        HTML outputs: no script but the page's own), `embed` (a snippet the user added,
+        after Preview), `present` (Present for websites and apps), `svg-run` (Run script
+        preview) and `lottie` (Preview original animation, lottie-web inlined). Each page is
+        content-named (`show.<hash>.html`, cached for a year: offline it comes from the
+        browser's cache, in the desktop app from the binary), and is written into
+        `dist-usercontent/` beside `dist/` by the build.
+      - Each page's policy: `default-src 'none'`, its scripts by hash (plus `'unsafe-inline'`
+        for `svg-run` and `embed`, `https:` for `embed`, `'unsafe-eval'` for `lottie` only),
+        nothing loaded but `data:`/`blob:` (an embed: `https:`), `connect-src 'none'` but
+        for an embed, `base-uri 'none'`, `frame-ancestors` the app's origin, and `sandbox
+allow-scripts` (with popups for `show` and `embed`): an opaque origin however it is
+        opened. All but `embed` are isolated (COEP `require-corp`, CORP `cross-origin`); an
+        embed loads other sites' scripts and is framed `credentialless` (Chromium). The
+        site's `/*` rule refuses everything else (`default-src 'none'; frame-ancestors
+'none'`).
+      - Messages, checked both ways: the page sends `gladoffice-content-ready` to its
+        parent; the app answers that frame only (its `source`, origin `null`) with
+        `{ type: 'gladoffice-content', … }`; the page takes it only from its parent, only from
+        the app's origins (production, the desktop app's, or a local app on its own host ten
+        ports down), and only once. Present keeps its own messages with the same checks.
+      - The app's CSP frames it: `frame-src … https:` on the web (the preview server adds
+        the local content port), `gladoffice-content: http://gladoffice-content.localhost`
+        in the desktop app.
+      - Left on the app's origin, same-origin and with no script: the frames our own code
+        draws into for printing and converting (Code & Text, Sheets and PDF printing, the
+        HTML-to-PDF and e-book converters, video layers). They hold sanitised documents
+        and run nothing. The AI's picture of the Code & Text preview draws its page again,
+        sanitised and with no script, in such a hidden frame, from the top (agent-editors.md,
+        Render). E-book pages stay where foliate-js reads them (same-origin `blob:` pages
+        without scripts; frames refused, below): moving the reader is a later step.
+      - The old pages are gone from the app: `apps/web/public/web-present.html` moved to
+        `apps/web/usercontent/present.html`; `embed-frame.html` is the `embed` page.
+        Acceptance (`apps/web/tests/usercontent.test.ts`): `every page keeps an opaque origin,
+is framed by the app only and runs only its own scripts`, `previews run no script of their
+own and load nothing; only an embed reaches other sites`, `a page takes content only from the
+app that framed it`, `the build writes the pages and host headers that say the same`;
+        `the app serves no frame of outside content: those are on the content origin`
+        (`apps/web/tests/static-headers.test.ts`); the desktop scheme's `only the pages are
+served and nothing outside them` (`apps/desktop/src-tauri/src/usercontent.rs`, run by the
+        release suite's `cargo test`) and `the apps frame no data: page, set no base address and
+submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
+        `e2e/web/outside-content.spec.ts`.
     - An embed's iframe of the app's own pages is refused (editors/design-objects.md,
       Embeds). An SVG opened in the SVG Vector editor passes an allowlist and loads
       nothing from another site (svg-editor.md, Import safety). An e-book page's frames,
       objects and embeds are renamed and the page carries `frame-src 'none'; child-src
-      'none'; object-src 'none'` (viewers.md, E-book; `packages/ebook/tests/frames.test.ts`).
+'none'; object-src 'none'` (viewers.md, E-book; `packages/ebook/tests/frames.test.ts`).
     - The AI key lives only in the shell's module state, never on a window global; editor
       frames send their requests through the shell (ai.md, Keys stay in the shell).
     - Trusted Types do not stop this class: our `svelte-html` policy funnels the sinks and
       passes its input through (the XML and whole-document parses also go through it, so
-      it cannot sanitise them all); enforcement stays the Beta line (TODO › Beta, Trusted
-      Types enforcement). The full fix, serving every frame of outside content from a
-      separate origin (`usercontent.gladoffice.com`), is the next Alpha step (owner, 2026-11-24; TODO › Alpha).
+      it cannot sanitise them all); enforcement stays the Beta line (owner decision, 2026-11-24:
+      Report-Only in Alpha; TODO › Beta, Trusted Types enforcement).
   - **Connections narrowed at startup** (owner decision, 2026-11-13; security review).
     `_headers` keeps a broad `connect-src` (`'self' blob: https:` and local http): a static
     file cannot know the hosts a user adds. Every page of the app on the web (the shell,
-    each editor frame and the HTML-to-Word frame; not the present and embed frames, which
+    each editor frame and the HTML-to-Word frame; not the content origin's pages, which
     have their own policy) inserts, right after the Trusted Types default policy and before
     any request,
     `<meta http-equiv="Content-Security-Policy" content="connect-src …">`
@@ -1395,7 +1432,7 @@ posters in the template cache` (`apps/web/tests/service-worker-cache.test.ts`).
     bring them to about 196 KiB with the same data). Each file is one JSON object, field
     name → column: either an array with one value per row (`null` where the row has none),
     or, for a field whose values repeat, `{ "v": [distinct values], "i": [one index into v
-    per row] }`. The summary's rows are the catalogue's templates in its order (newest
+per row] }`. The summary's rows are the catalogue's templates in its order (newest
     first); `category`, `tr` and `occasions` are tables, `id` and `importance` arrays. The
     shelf's rows are Home's cards in summary order; instead of a card's id, category and
     translations, which the summary holds, its `at` column gives its summary position as the
@@ -1406,9 +1443,9 @@ posters in the template cache` (`apps/web/tests/service-worker-cache.test.ts`).
     gives the same objects as before, a `null` left out, the shelf's cards by id; every
     reader goes through it (the shell, the CLI, the style site, `tools/check-web-build.mjs`,
     tests and E2E specs). Acceptance (`packages/templates/src/summary-core.test.ts`): `the
-    summary decodes to the catalogue's entries in its order`, `repeated summary values are
-    stored once`, `the shelf decodes to its cards by id, with id, category and translations
-    from the summary`, `a shelf card outside the summary is an error`.
+summary decodes to the catalogue's entries in its order`, `repeated summary values are
+stored once`, `the shelf decodes to its cards by id, with id, category and translations
+from the summary`, `a shelf card outside the summary is an error`.
     A category gallery or editor panel loads only its scope; choosing All explicitly
     loads all categories in that scope. Search resources load only for a nonempty query,
     never on focus. Cross-category search reads each category to preserve tag, body and
@@ -1809,8 +1846,8 @@ content="noindex">` and have no canonical or social tags and are in no sitemap: 
     (`vite.config.ts` `rollupOptions.input`) but the app page, every page in `public/`, and
     the converter frame (`tools/lo-wasm/runtime/runner.html`, copied to
     `convert/<module>.<hash>/runner.html`): today the editor frame (`editor.html`), the
-    HTML-to-Word host (`html2docx.html`), the present frame (`web-present.html`), the embed
-    frame (`embed-frame.html`) and the converter frame (2026-11-16). A new helper page is
+    HTML-to-Word host (`html2docx.html`) and the converter frame (2026-11-16); the content
+    origin's pages carry `noindex` too (Outside content). A new helper page is
     covered by the test as soon as it is an entry. The connector page is a public guide and is
     indexed.
     Acceptance (`apps/web/tests/site-meta.test.ts`): `the app page has description,

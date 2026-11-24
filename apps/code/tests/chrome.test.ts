@@ -234,10 +234,14 @@ describe('Code & Text chrome', () => {
     expect(document.querySelector('iframe.code-print')).toBeNull()
   })
 
-  it('the preview frame never runs script', async () => {
+  it("the preview frame is on the content origin, never the app's", async () => {
+    // docs/spec/architecture.md, Outside content: its page runs only its own script (its
+    // policy), and the document's own CSP says script-src 'none'
     const { host, handle } = await open(file('a.md', '# A'))
-    const sandbox = host.querySelector('.code-preview iframe')!.getAttribute('sandbox')!
-    expect(sandbox.split(/\s+/)).not.toContain('allow-scripts')
+    const frame = host.querySelector<HTMLIFrameElement>('.code-preview iframe')!
+    expect(frame.getAttribute('sandbox')!.split(/\s+/)).not.toContain('allow-same-origin')
+    expect(frame.getAttribute('src')).toMatch(/^http:\/\/localhost:\d+\/show\.html$/)
+    expect(frame.hasAttribute('srcdoc')).toBe(false)
     handle.dispose()
   })
 

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import { contentFrame } from '@gladoffice/ui/content-frame'
   import { text, uiLang, type Strings } from './i18n'
   import type { Attachment, Message } from './message'
 
@@ -95,12 +95,12 @@
     {/if}
   </header>
   {#if html !== undefined}
+    <!-- on the content origin, never the app's (docs/spec/architecture.md, Outside content) -->
     <iframe
       class="ve-body"
       title={t('body')}
-      sandbox="allow-popups allow-popups-to-escape-sandbox"
       referrerpolicy="no-referrer"
-      srcdoc={trustedHtml(html)}
+      {@attach contentFrame('show', { html })}
       data-email-body
     ></iframe>
   {:else}

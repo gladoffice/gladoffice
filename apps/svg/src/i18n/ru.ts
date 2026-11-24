@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'Режим дизайна',
   'menu.view.animateMode': 'Режим анимации',
   'menu.view.snap': 'Привязка',
+  'menu.view.runScriptPreview': 'Запустить просмотр со скриптом',
+  'preview.close': 'Закрыть просмотр',
   'menu.assets': 'Ресурсы',
   'menu.assetsTip': 'Вставить из ресурсов SVG',
 
@@ -528,6 +530,9 @@ export default {
   'io.svg.scriptStripped': 'Скрипты и обработчики событий удалены из импортированной разметки.',
   'io.svg.scriptPreserved':
     'Элемент <script> корневого уровня сохранён в заголовке документа; в редакторе он не выполняется.',
+  'io.svg.scriptSaved': 'Собственный скрипт файла сохраняется вместе с ним.',
+  'io.lottie.imported': 'Анимация Lottie импортирована.',
+  'io.lottie.previewOriginal': 'Просмотр исходной анимации',
   'io.svg.changedOutside':
     'Этот файл был изменён в другом приложении, поэтому он открыт по рисунку, а анимация на временной шкале удалена.',
 

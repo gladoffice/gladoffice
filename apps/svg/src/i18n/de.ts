@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'Gestaltungsmodus',
   'menu.view.animateMode': 'Animationsmodus',
   'menu.view.snap': 'Einrasten',
+  'menu.view.runScriptPreview': 'Skriptvorschau ausführen',
+  'preview.close': 'Vorschau schließen',
   'menu.assets': 'Grafikelemente',
   'menu.assetsTip': 'Aus SVG-Assets einfügen',
 
@@ -533,6 +535,9 @@ export default {
     'Skripte und Ereignis-Handler wurden aus dem importierten Markup entfernt.',
   'io.svg.scriptPreserved':
     'Ein <script>-Element auf Stammebene wurde im Dokumentkopf beibehalten; es wird im Editor nicht ausgeführt.',
+  'io.svg.scriptSaved': 'Das eigene Skript der Datei wird mit ihr gespeichert.',
+  'io.lottie.imported': 'Lottie-Animation importiert.',
+  'io.lottie.previewOriginal': 'Vorschau der Originalanimation',
   'io.svg.changedOutside':
     'Diese Datei wurde in einer anderen App geändert, daher wurde sie anhand ihrer Zeichnung geöffnet und die Animation auf der Zeitleiste wurde verworfen.',
 

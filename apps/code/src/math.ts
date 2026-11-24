@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Formulas in the Markdown preview: $…$ inline and $$…$$ display, rendered by
 // KaTeX in this page (the preview frame runs no script). KaTeX, its stylesheet
-// and its fonts load only when a document has a formula, from our own origin.
+// and its fonts load only when a document has a formula, from our own origin, and reach the
+// preview frame as data URLs.
 import type { MarkedExtension, Tokens } from 'marked'
 import { containsMathSyntax } from '@gladoffice/markdown-docx/math-syntax'
 import { mathTokenizers } from '@gladoffice/markdown-docx/math-tokens'
+import { toBase64 } from '@gladoffice/platform/base64'
 
 export interface MathSupport {
   extension: MarkedExtension
-  /** KaTeX's stylesheet, its woff2 fonts at absolute same-origin URLs */
+  /** KaTeX's stylesheet, its woff2 fonts as data URLs */
   css: string
 }
 
@@ -37,12 +39,22 @@ export function loadMath(): Promise<MathSupport> {
         ),
       ),
     ])
-    const byName = new Map(urls)
-    // Keep only the woff2 source of each face, at an absolute URL the preview frame can load.
+    // Keep only the woff2 source of each face, as a data URL: the preview frame is on the
+    // content origin and loads nothing from the app's (docs/spec/architecture.md, Outside content)
+    const byName = new Map(
+      await Promise.all(
+        urls.map(async ([name, url]) => {
+          const bytes = new Uint8Array(
+            await (await fetch(new URL(url, document.baseURI))).arrayBuffer(),
+          )
+          return [name, `data:font/woff2;base64,${toBase64(bytes)}`] as const
+        }),
+      ),
+    )
     const fontCss = css.replace(/src:[^;}]*/g, (source) => {
       const name = /url\(fonts\/([^)]+\.woff2)\)/.exec(source)?.[1]
       const url = name && byName.get(name)
-      return url ? `src:url(${new URL(url, document.baseURI).href}) format("woff2")` : source
+      return url ? `src:url(${url}) format("woff2")` : source
     })
     const render = (latex: string, displayMode: boolean) =>
       katex.renderToString(latex, {

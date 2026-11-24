@@ -66,6 +66,7 @@ clone), from a clean checkout of `main`:
 
 ```bash
 GLADOFFICE_SITE_URL=https://gladoffice.com/ \
+GLADOFFICE_USERCONTENT_URL=https://usercontent.gladoffice.com/ \
 GLADOFFICE_TEMPLATES_URL=https://tmpl0.gladoffice.com/ \
 GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/ \
 GLADOFFICE_FONTS_URL=https://font0.gladoffice.com/,https://font1.gladoffice.com/ \
@@ -95,6 +96,7 @@ site:
 | `dist-font1/`          | font1.gladoffice.com (new font families since 2026-11-19)              | Pages                                                                   |
 | `dist-styles-thumb/`   | thumb0.gladoffice.com                                                  | Pages                                                                   |
 | `dist-styles-preview/` | preview0.gladoffice.com                                                | Pages                                                                   |
+| `dist-usercontent/`    | usercontent.gladoffice.com (frames that show outside content)          | Pages                                                                   |
 
 `check-web-build` must pass. It warns at 90 % of a site's file limit (open the next site
 then) and fails a Pages folder over 20,000 files, and each Worker's
@@ -106,7 +108,8 @@ route answers.
 ## 6. The asset sites (Pages, free)
 
 Deploy them in this order, because each site the main site points at must exist first:
-`font0` → `font1` → `img0` → `img1` → `img2` → `tmpl0` → `thumb0` → `preview0`. For each one:
+`font0` → `font1` → `img0` → `img1` → `img2` → `tmpl0` → `thumb0` → `preview0` →
+`usercontent`. For each one:
 
 Always upload the `dist-tmpl/` of the build in step 5, from the commit you deploy; never an
 older `dist-tmpl/` left on the machine. A stale one carries template text that the sources
@@ -120,6 +123,15 @@ have since fixed (the release audit of 2026-11-17 found internal names in a buil
 3. Add the custom domain (for example `font0.gladoffice.com`).
 4. Open one file in the browser and check the response headers for
    `Access-Control-Allow-Origin` and `Cross-Origin-Resource-Policy`.
+
+`usercontent.gladoffice.com` (docs/spec/architecture.md, Outside content) holds only the
+pages of `dist-usercontent/` (`show.<hash>.html` and the others) and its `_headers`; never
+upload anything else there, and never put these pages on gladoffice.com. Check one page's
+headers: `Content-Security-Policy` ends with `frame-ancestors https://gladoffice.com; sandbox
+allow-scripts …`, and `Cross-Origin-Resource-Policy: cross-origin`. The pages are
+content-named and cached for a year: upload the folder of the build you deploy before (or
+with) `dist/`, and keep the old pages there, so a window open on the previous release keeps
+working.
 
 ## 7. Large media (not in Alpha)
 

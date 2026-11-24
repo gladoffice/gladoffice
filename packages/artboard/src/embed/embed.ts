@@ -88,12 +88,14 @@ const OWN_SITE = /(^|\.)gladoffice\.com$/i
 function isOwnPage(url: URL): boolean {
   if (OWN_SITE.test(url.hostname)) return true
   const origins = new Set<string>()
-  try {
-    origins.add(globalThis.location.origin)
-    origins.add(globalThis.top!.location.origin)
-  } catch {
-    /* no page, or a top of another origin */
-  }
+  // in a page: its origin and its top's (the file reader and the CLI have none)
+  if (typeof location !== 'undefined')
+    try {
+      origins.add(location.origin)
+      origins.add(globalThis.top!.location.origin)
+    } catch {
+      /* a top of another origin */
+    }
   return origins.has(url.origin)
 }
 
@@ -268,7 +270,7 @@ const embedUrl = (el: EmbedElement): string | undefined => embedOf(el)?.url
 export const EMBED_REFERRER = 'strict-origin-when-cross-origin'
 
 /** the page a snippet runs in: the snippet, links opening in a new tab */
-const snippetDocument = (code: string) =>
+export const snippetDocument = (code: string) =>
   '<!doctype html><html><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width,initial-scale=1">' +
   '<base target="_blank"><style>html,body{margin:0;padding:0}</style></head>' +

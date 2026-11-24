@@ -43,16 +43,17 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   checked) for files whose name does not tell. Both menus are the shared menu bar's
   (`@gladoffice/ui/svelte/MenuBar.svelte`); a long one scrolls inside its panel, and the
   syntax menu opens towards the row's start. Tests: `the toolbar buttons are the shared
-  icon buttons`, `the syntax menu picks the syntax` (`apps/code/tests/chrome.test.ts`). Saving under a new name (Untitled.txt →
+icon buttons`, `the syntax menu picks the syntax` (`apps/code/tests/chrome.test.ts`). Saving under a new name (Untitled.txt →
   notes.md) switches the syntax and preview to the new type. The status bar shows line and column, syntax,
   encoding with its byte-order mark, and LF or CRLF.
 - **Preview:** Markdown, HTML, SVG, CSV and TSV get a split preview, which can be turned off.
   CSV and TSV show a table (the first 2,000 rows; the first row as the header; quoted
   fields, semicolon CSV).
-  Previews run in a sandboxed iframe with scripts disabled and request nothing from
-  another origin (Remote content, below). SVG is sanitised before display. Markdown front matter is
+  Previews run in a sandboxed iframe on the content origin, whose page runs no script but
+  its own and requests nothing from another origin (Remote content, below;
+  [architecture.md](../architecture.md), Outside content). SVG is sanitised before display. Markdown front matter is
   not rendered. `$…$` and `$$…$$` formulas render with KaTeX (loaded on first use,
-  fonts self-hosted); prices such as `$5 and 10$` stay text. ` ```mermaid ` blocks render
+  fonts self-hosted and handed to the preview as data URLs); prices such as `$5 and 10$` stay text. ` ```mermaid ` blocks render
   as diagrams (Mermaid loaded on the first one, strict security, shown as an image; a
   block that does not parse shows its error above its source). ` ```wavedrom ` blocks
   render as timing diagrams the same way (WaveDrom loaded on the first one; its JSON5

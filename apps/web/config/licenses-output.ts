@@ -66,6 +66,7 @@ export async function writeLicenses(moduleGraph: Record<string, string[]>): Prom
       fonts?: string
       cutout?: boolean
       speech?: boolean
+      contentSite?: boolean
     }): unknown
   }
   const noticeGraphPath = resolve(outDir, '.gladoffice-notice-graph.json')
@@ -84,6 +85,8 @@ export async function writeLicenses(moduleGraph: Record<string, string[]>): Prom
     cutout: true,
     // speech's model, voices and data, when the build ships them
     speech: true,
+    // lottie-web, in the content origin's Lottie page (config/usercontent.ts)
+    contentSite: true,
   })
   rmSync(noticeGraphPath)
 }

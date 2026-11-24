@@ -15,6 +15,7 @@
   import type { PdfExportResult } from '../../io/pdf-export'
   import { exportPng, frameSize, frameSvg } from '../../io/png-export'
   import { exportStaticSvg } from '../../io/svg-export'
+  import { hasOwnScript } from '../../io/svg-script'
   import {
     prepareSvgText,
     readTextMode,
@@ -354,6 +355,9 @@
       })
       status = written ? t('export.saved', { name }) : ''
       if (written && notice) editor.showToast(msg(notice))
+      // an SVG export keeps the opened file's script (svg-editor.md, Import safety)
+      if (written && file.extension === 'svg' && hasOwnScript(project))
+        editor.showToast(msg('io.svg.scriptSaved'))
     } catch (error) {
       status = isAbort(error) ? '' : t('export.saveFailed')
     } finally {

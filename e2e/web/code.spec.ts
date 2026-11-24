@@ -7,6 +7,13 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { strFromU8, unzipSync } from 'fflate'
 import { dropFile, editor, fallbackFileApis, openFile, saveDownload } from './helpers'
 
+/** the app's origin or its content origin, the port + 10, where the previews' pages are
+ * (docs/spec/architecture.md, Outside content) */
+function ownSite(app: string, url: string): boolean {
+  const { origin, protocol, hostname, port } = new URL(app)
+  return url.startsWith(origin) || url.startsWith(`${protocol}//${hostname}:${Number(port) + 10}/`)
+}
+
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
@@ -67,7 +74,7 @@ test('Ctrl+P prints the rendered Markdown, not the app', async ({ page }) => {
 test('markdown formulas render with self-hosted fonts', async ({ page }) => {
   const foreign: string[] = []
   page.on('request', (request) => {
-    if (/^https?:/.test(request.url()) && !request.url().startsWith(new URL(page.url()).origin))
+    if (/^https?:/.test(request.url()) && !ownSite(page.url(), request.url()))
       foreign.push(request.url())
   })
   await dropFile(
@@ -80,13 +87,16 @@ test('markdown formulas render with self-hosted fonts', async ({ page }) => {
   const preview = page.frameLocator('.editor-panel:not([hidden]) .code-preview iframe')
   // the preview is drawn again once the formula renderer has loaded: wait for the frame to
   // settle, as Playwright's WebKit can lose a sandboxed frame replaced while it looks inside
-  const srcdoc = () =>
-    page.locator('.editor-panel:not([hidden]) .code-preview iframe').getAttribute('srcdoc')
+  const drawn = () =>
+    preview
+      .locator('body')
+      .innerHTML()
+      .catch(() => '')
   await expect
     .poll(async () => {
-      const before = await srcdoc()
+      const before = await drawn()
       await page.waitForTimeout(1_000)
-      return before !== null && before.includes('katex') && before === (await srcdoc())
+      return before.includes('katex') && before === (await drawn())
     })
     .toBe(true)
   await expect(preview.locator('.katex').first()).toBeVisible()
@@ -106,7 +116,7 @@ test('markdown formulas render with self-hosted fonts', async ({ page }) => {
 test('mermaid diagrams render as images; a broken one shows its error', async ({ page }) => {
   const foreign: string[] = []
   page.on('request', (request) => {
-    if (/^https?:/.test(request.url()) && !request.url().startsWith(new URL(page.url()).origin))
+    if (/^https?:/.test(request.url()) && !ownSite(page.url(), request.url()))
       foreign.push(request.url())
   })
   await dropFile(
@@ -346,7 +356,12 @@ for (const theme of ['light', 'dark'] as const) {
         text: token('var(--text)'),
         border: token('var(--border)'),
         field: [field.backgroundColor, field.color, field.borderTopColor],
-        button: [button.backgroundColor, button.color, button.borderTopColor, button.backgroundImage],
+        button: [
+          button.backgroundColor,
+          button.color,
+          button.borderTopColor,
+          button.backgroundImage,
+        ],
       }
     })
     expect(looks.field).toEqual([looks.surface, looks.text, looks.border])

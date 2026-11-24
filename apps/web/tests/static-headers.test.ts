@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import {
@@ -62,9 +69,6 @@ describe('shipped static headers', () => {
       expect(report).not.toMatch(/report-(uri|to)/)
       expect(headers['Content-Security-Policy'], path).not.toContain('trusted-types')
     }
-    // the frames with their own policy take no part
-    for (const path of ['/web-present.html', '/web-present', '/embed-frame.html'])
-      expect(headersForPath(rules, path)['Content-Security-Policy-Report-Only']).toBeUndefined()
   })
   it('each page entry installs the default Trusted Types policy before anything else runs', () => {
     // a worker started by an earlier import would meet no default policy (architecture.md,
@@ -145,71 +149,11 @@ describe('shipped static headers', () => {
       'text/plain; charset=utf-8',
     )
   })
-  it('the present frame runs only its own bootstrap and blob scripts and loads nothing', () => {
-    // docs/spec/editors.md, Website & App design › Present
-    const page = readFileSync(resolve('public/web-present.html'), 'utf8')
-    const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!)
-    expect(scripts).toHaveLength(1)
-    const hash = createHash('sha256').update(scripts[0]!).digest('base64')
-    for (const path of ['/web-present.html', '/web-present']) {
-      const headers = headersForPath(rules, path)
-      // the frame is sandboxed, so its own origin is opaque: Firefox needs this to load it
-      // under the site's Cross-Origin-Embedder-Policy
-      expect(headers['Cross-Origin-Resource-Policy']).toBe('cross-origin')
-      const policy = headers['Content-Security-Policy']!
-      const directives = new Map(
-        policy.split(';').map((d) => {
-          const [name, ...values] = d.trim().split(/\s+/)
-          return [name!, values.join(' ')]
-        }),
-      )
-      expect(directives.get('default-src')).toBe("'none'")
-      expect(directives.get('script-src')).toBe(`'sha256-${hash}' blob:`)
-      for (const name of ['img-src', 'media-src', 'font-src'])
-        expect(directives.get(name)).toBe('data: blob:')
-      expect(directives.get('style-src')).toBe("'unsafe-inline'")
-      expect(directives.get('form-action')).toBe("'none'")
-      expect(directives.get('frame-ancestors')).toBe("'self'")
-      expect(policy).not.toMatch(/'self'.*src|connect-src|https?:/)
-      // an opaque origin even when the page is opened at the top of a tab
-      expect(directives.get('sandbox')).toBe('allow-scripts')
-      // still isolated like every page, so the editor can frame it
-      expect(headers['Cross-Origin-Embedder-Policy']).toBe('require-corp')
-    }
-    // the rest of the site keeps its own policy
-    expect(headersForPath(rules, '/editor.html')['Content-Security-Policy']).toContain(
-      "script-src 'self' 'wasm-unsafe-eval'",
-    )
-  })
-  it('the embed frame runs a previewed snippet with https scripts and no isolation', () => {
-    // docs/spec/editors.md, Embeds
-    for (const path of ['/embed-frame.html', '/embed-frame']) {
-      const headers = headersForPath(rules, path)
-      expect(headers['Cross-Origin-Embedder-Policy']).toBeUndefined()
-      expect(headers['Cross-Origin-Resource-Policy']).toBe('cross-origin')
-      const policy = headers['Content-Security-Policy']!
-      expect(policy).toContain("default-src 'none'")
-      expect(policy).toContain("script-src https: 'unsafe-inline'")
-      expect(policy).toContain("frame-ancestors 'self'")
-      expect(policy).not.toMatch(/'self'.*src|http:/)
-    }
-  })
-  it('the embed and present frames keep an opaque origin however they are opened', () => {
-    // docs/spec/architecture.md, Outside content: a link to /embed-frame.html#<script> at the
-    // top of a tab, or a frame of it without the editor's sandbox, never runs on the site's origin
-    for (const path of ['/embed-frame.html', '/embed-frame', '/web-present.html', '/web-present']) {
-      const policy = headersForPath(rules, path)['Content-Security-Policy']!
-      const sandbox = policy
-        .split(';')
-        .map((d) => d.trim())
-        .find((d) => d.startsWith('sandbox'))
-      expect(sandbox, path).toMatch(/^sandbox allow-scripts\b/)
-      expect(sandbox, path).not.toContain('allow-same-origin')
-      expect(sandbox, path).not.toContain('allow-top-navigation')
-    }
-    // and the page writes the snippet only inside a frame with an opaque origin
-    const page = readFileSync(resolve('public/embed-frame.html'), 'utf8')
-    expect(page).toMatch(/if \(self\.origin !== 'null' \|\| self === top\) return/)
+  it('the app serves no frame of outside content: those are on the content origin', () => {
+    // docs/spec/architecture.md, Outside content (config/usercontent.ts)
+    for (const page of ['web-present.html', 'embed-frame.html'])
+      expect(existsSync(resolve('public', page)), page).toBe(false)
+    expect(readFileSync(resolve('public/_headers'), 'utf8')).not.toMatch(/web-present|embed-frame/)
     // the editor frames embeds the user previews, and nothing else of other sites
     const policy = headersForPath(rules, '/editor.html')['Content-Security-Policy']!
     expect(policy).toContain("frame-src 'self' blob: https:;")

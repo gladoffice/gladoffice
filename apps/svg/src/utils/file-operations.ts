@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { openContentPreview } from '@gladoffice/ui/content-preview'
 import { msg } from '../i18n'
 import { readSvgFile, serializeSvgFile } from '../io/svg-file'
 import type { Project } from '../model/types'
@@ -56,6 +57,21 @@ export async function importLottieDocument(editor: Editor): Promise<void> {
       ? await (await import('../agent/boolean')).loadClipper()
       : undefined
     const result = importLottie(json, { clipper })
+    // the original as lottie-web plays it, expressions included, on the content origin
+    // (docs/spec/svg-editor.md, Import safety)
+    const previewOriginal = {
+      label: editor.t('io.lottie.previewOriginal'),
+      onClick: () =>
+        void openContentPreview({
+          page: 'lottie',
+          title: editor.t('io.lottie.previewOriginal'),
+          closeLabel: editor.t('preview.close'),
+          message: { animation: json },
+        }),
+    }
+    const notices = result.warningMessages.length
+      ? result.warningMessages.map(editor.translateMessage).join('\n')
+      : editor.t('io.lottie.imported')
     const stem = picked.name.replace(/\.(json|lottie)$/i, '') || editor.t('io.importedLottieName')
     const project =
       result.project.name === 'Imported Lottie' ? { ...result.project, name: stem } : result.project
@@ -65,12 +81,12 @@ export async function importLottieDocument(editor: Editor): Promise<void> {
         bytes: new TextEncoder().encode(serializeSvgFile(project)),
         mimeType: 'image/svg+xml',
       })
-      editor.showToasts(result.warningMessages)
+      editor.showToast(notices, 'info', previewOriginal)
       return
     }
     editor.document.execute(ReplaceProjectCommand(project))
     resetView(editor, 'animate')
-    editor.showToasts(result.warningMessages)
+    editor.showToast(notices, 'info', previewOriginal)
   } catch {
     editor.showToast(msg('toast.importLottieFailed'), 'error')
   }

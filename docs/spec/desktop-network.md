@@ -28,6 +28,10 @@ https://img2.gladoffice.com https://font0.gladoffice.com https://font1.gladoffic
 fonts to its page as object URLs ([viewers.md](viewers.md)); without it a book shows unstyled
 (test: e-book stylesheets and fonts load from object URLs, as on the web).
 
+`frame-src` has no `data:` (nothing frames a `data:` page), and the policy sets
+`base-uri 'none'` and `form-action 'none'` as the web's does (owner decision, 2026-11-24;
+test: the apps frame no data: page, set no base address and submit no form).
+
 Removed: `https:`. It was there for the in-app AI and the PDF timestamp authority,
 which now go through the app. What else was checked (2026-10-17): the service worker is the web build's and does not
 run under the app's own scheme; Docs fetches image URLs only from its own origin

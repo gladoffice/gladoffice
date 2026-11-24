@@ -2,6 +2,7 @@ node_modules
 out/
 dist/
 dist-tmpl/
+dist-usercontent/
 dist-font/
 dist-img/
 dist-img[0-9]*/

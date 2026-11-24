@@ -143,6 +143,14 @@ Both licences are in packages/cutout/assets. It runs with onnxruntime-web 1.31.1
 served unmodified from our own origin on first use. All three are listed with their full
 licences in licenses/THIRD-PARTY-NOTICES.txt.
 
+Lottie preview
+
+The SVG Vector editor's Preview original animation plays an imported Lottie file with
+lottie-web 5.13.0 (https://github.com/airbnb/lottie-web, MIT, Copyright (c) 2015
+Bodymovin), its full build, unmodified, inlined into one page of the content origin
+(usercontent.gladoffice.com, or the desktop app's gladoffice-content scheme) and loaded
+only there, on that button. Its licence is in licenses/THIRD-PARTY-NOTICES.txt.
+
 Offline speech model and data
 
 Offline text to speech (packages/tts) runs Kokoro-82M v1.1-zh by hexgrad
