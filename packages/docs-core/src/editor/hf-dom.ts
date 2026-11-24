@@ -44,6 +44,7 @@ export {
   hfWashoutFilter,
   hfFloatTransform,
   wordArtSvgMarkup,
+  wordArtSvgParts,
   makeHfFloatImgEl,
   hfStripGeom,
   hfTextBoxStyle,

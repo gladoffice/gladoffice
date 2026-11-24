@@ -1,7 +1,8 @@
+// Modified by GladOffice.
 // Legacy VML (v:shape / v:group) geometry and color readers.
 import { attrsOf, findChild, type XNode } from './xml-utils'
 import { EMU_PER_PX } from './parse-xml-text'
-import type { HfImage, Run, TextboxDisplay } from './types'
+import type { HfImage, Run, TextboxDisplay, WordArtPaint } from './types'
 
 /** VML length ("46pt", "16in", "2cm", "12px"; unitless = pt) → CSS px */
 export function vmlLengthPx(value: string | undefined): number | undefined {
@@ -155,6 +156,47 @@ export function vmlColorHex(value: string | undefined): string | undefined {
       .join('')
   }
   return VML_NAMED_COLORS[v.split(/[\s[]/, 1)[0]!.toLowerCase()]
+}
+
+/** VML boolean attribute switched off ("f", "false", "0") */
+function vmlOff(v: string | undefined): boolean {
+  return v === 'f' || v === 'false' || v === '0'
+}
+
+/**
+ * Paint of a WordArt string from its shape's attributes, with VML's defaults
+ * (fill white, stroke on, black, 0.75pt). A picture fill (v:fill r:id or a
+ * tile/frame/pattern type) cannot be shown: the letters keep the fill colour,
+ * or a light silver when no outline carries them (spec docs-word-fidelity 3).
+ */
+export function vmlWordArtPaint(
+  text: string,
+  shape: Record<string, string>,
+  fill: Record<string, string>,
+  stroke: Record<string, string>,
+  tpStyle: string,
+): WordArtPaint {
+  const family = vmlStyleProp(tpStyle, 'font-family')?.replace(/^["']|["']$/g, '')
+  const filled = !vmlOff(shape['filled']) && !vmlOff(fill['on'])
+  const stroked = !vmlOff(shape['stroked']) && !vmlOff(stroke['on'])
+  const pictureFill = !!fill['r:id'] || /^(tile|frame|pattern)$/.test(fill['type'] ?? '')
+  let colorHex = vmlColorHex(shape['fillcolor']) ?? vmlColorHex(fill['color']) ?? 'FFFFFF'
+  if (pictureFill && !stroked && !shape['fillcolor']) colorHex = 'C0C0C0'
+  const opacity = vmlFraction(fill['opacity']) ?? vmlFraction(fill['o:opacity']) ?? 1
+  const paint: WordArtPaint = {
+    text,
+    colorHex,
+    opacity: filled ? Math.max(0, Math.min(1, opacity)) : 0,
+    ...(family ? { fontFamily: family } : {}),
+    ...(/font-weight:\s*bold/.test(tpStyle) ? { bold: true } : {}),
+    ...(/font-style:\s*italic/.test(tpStyle) ? { italic: true } : {}),
+  }
+  if (stroked) {
+    paint.strokeHex = vmlColorHex(shape['strokecolor']) ?? vmlColorHex(stroke['color']) ?? '000000'
+    const weight = vmlLengthPx(shape['strokeweight'] ?? stroke['weight'] ?? '0.75pt')
+    paint.strokeWidthPx = weight && weight > 0 ? Math.round(weight * 100) / 100 : 1
+  }
+  return paint
 }
 
 /** VML WordArt: a shape carrying its text in a v:textpath string attribute */
@@ -377,6 +419,21 @@ export function vmlWordArtBox(shape: XNode): TextboxDisplay | null {
   if (/font-weight:\s*bold/.test(tpStyle)) run.bold = true
   if (/font-style:\s*italic/.test(tpStyle)) run.italic = true
   box.paras.push({ runs: [run], align: 'center' })
+  // a floating plain-text WordArt (shapetype 136 / fitshape, Word's watermark)
+  // stretches its glyphs to the box: the renderer draws that instead of the run
+  const fit = /_x0000_t136$/.test(shapeAttrs['type'] ?? '') || attrsOf(tp)['fitshape'] === 't'
+  if (box.floating && fit && w && h) {
+    box.wordArt = vmlWordArtPaint(
+      text,
+      shapeAttrs,
+      fillAttrs,
+      attrsOf(findChild(shape, 'v:stroke') ?? {}),
+      tpStyle,
+    )
+    if (/z-index:\s*-/.test(style)) box.behind = true
+    const rot = vmlRotationDeg(style)
+    if (rot != null) box.rotDeg = rot
+  }
   return box
 }
 

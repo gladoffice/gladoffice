@@ -23,7 +23,7 @@ import {
 import { custGeomBackgroundCss, shapeBackgroundCss, shapeTextInsetsPx } from '../shape-svg'
 import { pictureTransformFns, quarterTurnInsetPx, quarterTurnMarginCss } from '../image-rotation'
 import { dkBackground, dkBorder, dkColor, type DkBorderSide } from '../dark-page'
-import { hfCellGeometry, hfCellParaStyle, hfRowStyle } from '../hf-dom'
+import { hfCellGeometry, hfCellParaStyle, hfRowStyle, wordArtSvgParts } from '../hf-dom'
 import { INLINE_RULE_CLASS, inlineRuleDecls } from '../inline-rule'
 import { safeLinkHref } from '../link-actions'
 import { textColorDecls } from '../text-color'
@@ -390,6 +390,23 @@ export function renderTextboxSpec(box: TextboxDisplay, opts?: { inCell?: boolean
   // anchor's page edge (a letterhead's page-tall art box must not add a page)
   if (box.floating && !box.bandTopPx && !box.bandBottomPx && !box.wrapSide) {
     boxAttrs['data-no-spill'] = '1'
+  }
+
+  // floating WordArt (a body watermark): the string stretched to the box, as
+  // the header watermark draws it; the paragraphs stay for search and save
+  const wa = box.wordArt
+  const waParts = wa ? wordArtSvgParts(wa, box.widthPx ?? 0, box.heightPx ?? 0) : null
+  if (wa && waParts) {
+    const SVG_NS = 'http://www.w3.org/2000/svg'
+    return [
+      'div',
+      boxAttrs,
+      [
+        `${SVG_NS} svg`,
+        { ...waParts.svg, 'aria-hidden': 'true' },
+        [`${SVG_NS} text`, waParts.text, wa.text],
+      ],
+    ]
   }
 
   const paras: DomSpec[] = box.paras.map((para) => {

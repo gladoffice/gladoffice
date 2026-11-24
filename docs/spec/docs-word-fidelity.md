@@ -34,3 +34,38 @@ Tests (`packages/docx-engine/tests/fields-set-symbol.test.ts`):
 - `SYMBOL field renders its character in its font`
 
 <!-- Sections 3 onwards are filled in by the fix that lands them. -->
+
+## 3. Watermarks
+
+Word's text watermark is a VML WordArt shape (`v:shape` with a `v:textpath string`, shapetype
+136 "plain text", `fitshape`): the string's glyphs are stretched to fill the shape box.
+
+- **Paint.** The shape's paint follows VML's defaults, in any header and in the body:
+  - fill: `filled="f"` paints no fill; otherwise `fillcolor`, else the `v:fill color`, else VML's
+    default white. `v:fill opacity` (or `o:opacity`) is the fill opacity.
+  - a picture fill (`v:fill r:id`, or `type` tile/frame/pattern) cannot be shown: the letters keep
+    the shape's `fillcolor` (default white) and, when the shape has no outline, fall back to a light
+    silver fill. A picture fill never paints the letters solid black.
+  - outline: VML strokes default on (`stroked` absent): `strokecolor` (or `v:stroke color`), else
+    black, `strokeweight` (or `v:stroke weight`), else 0.75 pt. `stroked="f"` or
+    `v:stroke on="f"` draws none. A picture stroke (`v:stroke r:id`) draws the plain outline.
+  - the textpath style gives the font family, bold and italic; `rotation` turns the box about its
+    centre.
+- **In the body.** A floating (`position:absolute`) shapetype-136 / `fitshape` WordArt shape in the
+  body, also inside a run-level or block-level `w:sdt` of the Watermarks gallery, is drawn as the
+  same stretched WordArt at its own position: `mso-position-horizontal` and
+  `mso-position-vertical` keywords (`left`/`center`/`right`, `top`/`center`/`bottom`) resolve
+  against the margin box or the page (`-relative`), the `rotation` applies, and a negative
+  `z-index` puts it behind the text. It is display-only and takes no room in the flow. Inline
+  WordArt keeps the plain-text approximation.
+
+Tests:
+
+- `packages/docx-engine/tests/watermark-paint.test.ts`:
+  - `a header watermark without fillcolor paints VML's default white with a black outline`
+  - `a picture-filled header watermark never paints solid black`
+  - `stroked="f" and v:stroke on="f" draw no outline`
+  - `a body watermark in a Watermarks sdt floats centred on the margin box, rotated and behind the text`
+- `packages/docs-core/tests/textbox-wordart.test.ts`:
+  - `a WordArt textbox renders the stretched SVG string instead of its paragraphs`
+  - `the WordArt SVG carries the outline and fill opacity`

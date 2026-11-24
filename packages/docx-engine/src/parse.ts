@@ -2395,7 +2395,22 @@ function applyVmlMsoPosition(box: TextboxDisplay, style: string, sect: SectionSe
   }
   const posV = /mso-position-vertical:(\w+)/.exec(style)?.[1]
   const numericV = posV === undefined || posV === 'absolute'
-  if ((relV === 'page' || relV === 'margin') && numericV) {
+  const hEmu = box.heightPx !== undefined ? box.heightPx * EMU_PER_PX : undefined
+  if (
+    (relV === 'page' || relV === 'margin') &&
+    (posV === 'top' || posV === 'center' || posV === 'bottom') &&
+    hEmu !== undefined
+  ) {
+    // keyword alignment within the margin box or the page, measured from the margin top
+    const originY = relV === 'page' ? -sect.marginTop * EMU_PER_TWIP : 0
+    const spanH =
+      (relV === 'page' ? sect.pageHeight : sect.pageHeight - sect.marginTop - sect.marginBottom) *
+      EMU_PER_TWIP
+    const at = posV === 'top' ? 0 : posV === 'bottom' ? spanH - hEmu : (spanH - hEmu) / 2
+    box.offsetYEmu = Math.round(originY + at)
+    box.pageRelV = true
+    box.pageRelVFrom = relV
+  } else if ((relV === 'page' || relV === 'margin') && numericV) {
     if (relV === 'page') {
       box.offsetYEmu = Math.round((box.offsetYEmu ?? 0) - sect.marginTop * EMU_PER_TWIP)
     }
@@ -3190,6 +3205,8 @@ function extractTextboxes(
       if (contents.length === 0) {
         const wordArt = vmlWordArtBox(shape)
         if (wordArt) {
+          // a stretched (watermark) WordArt resolves its mso-position keywords
+          if (wordArt.wordArt && !scale) placeVmlBox(wordArt, style, scale, origin)
           out.push(wordArt)
           return
         }

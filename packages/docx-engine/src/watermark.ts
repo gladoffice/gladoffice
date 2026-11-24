@@ -1,11 +1,5 @@
-import {
-  vmlColorHex,
-  vmlFloatAnchor,
-  vmlFraction,
-  vmlRotationDeg,
-  vmlStyleDimPx,
-  vmlStyleProp,
-} from './parse-vml'
+// Modified by GladOffice.
+import { vmlFloatAnchor, vmlRotationDeg, vmlStyleDimPx, vmlWordArtPaint } from './parse-vml'
 import type { HfImage, PictureWatermarkInfo } from './types'
 import { escapeXmlAttr } from './xml-utils'
 
@@ -52,29 +46,26 @@ export function readWatermarkShape(pictXml: string): HfImage | null {
   const widthPx = vmlStyleDimPx(style, 'width')
   const heightPx = vmlStyleDimPx(style, 'height')
   if (!widthPx || !heightPx) return null
-  const fillTag = /<v:fill\b[^>]*>/.exec(body)?.[0]
+  const tagAttrs = (name: string): Record<string, string> => {
+    const tag = new RegExp(`<${name}\\b[^>]*>`).exec(body)?.[0] ?? ''
+    const out: Record<string, string> = {}
+    for (const a of tag.matchAll(/\s([\w:.-]+)="([^"]*)"/g)) out[a[1]!] = a[2]!
+    return out
+  }
   const tpTag = /<v:textpath\b[^>]*\bstring="[^>]*>/.exec(body)?.[0] ?? ''
   const tpStyle = (attr(tpTag, 'style') ?? '').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
-  const family = vmlStyleProp(tpStyle, 'font-family')?.replace(/^"|"$/g, '')
   const img: HfImage = {
     dataUrl: '',
     widthPx,
     heightPx,
     floating: true,
-    wordArt: {
+    wordArt: vmlWordArtPaint(
       text,
-      colorHex:
-        attr(shapeTag, 'filled') === 'f'
-          ? 'FFFFFF'
-          : (vmlColorHex(attr(shapeTag, 'fillcolor')) ?? '000000'),
-      opacity: Math.max(
-        0,
-        Math.min(1, (fillTag ? vmlFraction(attr(fillTag, 'opacity')) : undefined) ?? 1),
-      ),
-      ...(family ? { fontFamily: family } : {}),
-      ...(/font-weight:\s*bold/.test(tpStyle) ? { bold: true } : {}),
-      ...(/font-style:\s*italic/.test(tpStyle) ? { italic: true } : {}),
-    },
+      tagAttrs('v:shape'),
+      tagAttrs('v:fill'),
+      tagAttrs('v:stroke'),
+      tpStyle,
+    ),
   }
   if (/z-index:\s*-/.test(style)) img.behind = true
   const rot = vmlRotationDeg(style)
