@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { ParaFormat, StyleDisplay } from '@gladoffice/docx-engine'
+import type { ParaFormat, StyleDisplay, TableModel } from '@gladoffice/docx-engine'
 import type { BlockMeta } from '../pagination-types'
 
 export interface DirectParaFlags {
@@ -81,4 +81,17 @@ export function effectiveParaFlags(
     if (typeof v === 'boolean') out[key] = v
   }
   return out
+}
+
+/** Word breaks the page before a whole table when the first paragraph of its first
+ *  cell has pageBreakBefore (direct, else from its style); other cells' flags are
+ *  ignored (docs-word-fidelity.md section 4). */
+export function tableBreakBefore(
+  table: TableModel | undefined,
+  styleOf: (styleId: string | undefined) => StyleDisplay | undefined,
+): boolean {
+  const cell = table?.rows[0]?.find((c) => !c.gridGap && c.vMerge !== 'continue')
+  const para = cell?.richParas?.[0]
+  if (!para) return false
+  return (para.pageBreakBefore ?? styleOf(para.styleId)?.pageBreakBefore) === true
 }

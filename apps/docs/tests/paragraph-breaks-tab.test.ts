@@ -22,6 +22,7 @@ import {
   directParaFlags,
   effectiveParaFlags,
   paraPaginationMeta,
+  tableBreakBefore,
 } from '@gladoffice/docs-core/editor/para-flags'
 import { applyBlockMeta } from '@gladoffice/docs-core/pagination-measure'
 import type { BlockBox } from '@gladoffice/docs-core/pagination-types'
@@ -342,5 +343,38 @@ describe('contextualSpacing round-trips like the other flags', () => {
       parsed.blocks[0].format,
     )
     expect(merged).toContain('<w:contextualSpacing/>')
+  })
+})
+
+describe('page break before in a table cell (docs-word-fidelity 4)', () => {
+  const cellTable = (pPr: string, text: string) =>
+    `<w:tbl><w:tblGrid><w:gridCol w:w="4000"/><w:gridCol w:w="4000"/></w:tblGrid><w:tr>` +
+    `<w:tc>${p(pPr, text)}</w:tc><w:tc>${p('', 'right')}</w:tc></w:tr></w:tbl>`
+
+  it('a table breaks before itself when its first cell paragraph has pageBreakBefore, direct or from its style', async () => {
+    const extraStylesXml =
+      '<w:style w:type="paragraph" w:styleId="NewPageBreak"><w:name w:val="NewPageBreak"/>' +
+      '<w:pPr><w:pageBreakBefore/></w:pPr></w:style>'
+    const parsed = await parseDocx(
+      await buildDocx({
+        extraStylesXml,
+        bodyXml:
+          p('', 'intro') +
+          cellTable('<w:pStyle w:val="NewPageBreak"/>', 'styled') +
+          p('', 'gap') +
+          cellTable('<w:pageBreakBefore/>', 'direct') +
+          cellTable('', 'plain') +
+          `<w:tbl><w:tblGrid><w:gridCol w:w="4000"/><w:gridCol w:w="4000"/></w:tblGrid><w:tr>` +
+          `<w:tc>${p('', 'first')}</w:tc><w:tc>${p('<w:pageBreakBefore/>', 'later cell')}</w:tc></w:tr></w:tbl>`,
+      }),
+    )
+    const styleOf = (id: string | undefined) => (id ? parsed.styles.get(id) : undefined)?.display
+    const tables = parsed.blocks.filter((b) => b.type === 'table')
+    expect(tables.map((t) => tableBreakBefore(t.table, styleOf))).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ])
   })
 })

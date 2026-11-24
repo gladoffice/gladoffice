@@ -34,3 +34,15 @@ Tests (`packages/docx-engine/tests/fields-set-symbol.test.ts`):
 - `SYMBOL field renders its character in its font`
 
 <!-- Sections 3 onwards are filled in by the fix that lands them. -->
+
+## 4. Page, column and section breaks
+
+- **Page break before, in a table.** `w:pageBreakBefore` on the first paragraph of a table's
+  first cell (set directly or through the paragraph's style) breaks the page before the whole
+  table, as Word does (`tdf89377`). A page break before set on any other cell paragraph is
+  ignored, like a `w:br w:type="page"` inside a cell.
+
+Tests:
+
+- `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a table breaks before itself when its first
+cell paragraph has pageBreakBefore, direct or from its style`
