@@ -15,7 +15,7 @@ imports it from here and never keeps its own.
 - ZIP: `readZip(bytes, fail)` (capped with `@gladoffice/zip-gate`'s limits, for untrusted
   input), `writeZip(entries, stored)` (entries dated 1980-01-01, in the given order),
   `packForm(files, mimetype)` (the ZIP form: a stored `mimetype` first, the rest sorted, media
-  in compressed formats stored), `STORED_EXTENSIONS`.
+  in compressed formats stored).
 - OPC: `relsPathOf`, `ownerOfRels`, `resolveTarget`, `relativeTarget`, `parseRels`,
   `buildRels`, `shortOf`.
 - Text: `enc`, `dec`, `sha256`, `stableJson`, `safePath`, `isObj`, `CONFLICT_LINE`,

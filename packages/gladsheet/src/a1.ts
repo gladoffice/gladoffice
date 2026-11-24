@@ -27,8 +27,6 @@ export function splitAddr(a: string): [number, number] | undefined {
   return m ? [colNumber(m[1]!), Number(m[2])] : undefined
 }
 
-export const addr = (col: number, row: number): string => colLetters(col) + row
-
 /** Rows as A1 row ranges: [7, 8, 10] -> `7:8`, `10:10` */
 export function rowRanges(rows: number[]): string[] {
   const s = [...new Set(rows)].sort((a, b) => a - b)

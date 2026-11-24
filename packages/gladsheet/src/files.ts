@@ -38,7 +38,7 @@ const defaultContentTypes = (wbPart: string) =>
  * written `%2E…` or `%25…` (folder writers keep away from dot-files: `_rels/.rels` is
  * `parts/_rels/%2Erels`).
  */
-export const partEntry = (part: string): string =>
+const partEntry = (part: string): string =>
   'parts/' +
   part
     .split('/')
@@ -46,7 +46,7 @@ export const partEntry = (part: string): string =>
       s.startsWith('.') ? '%2E' + s.slice(1) : s.startsWith('%') ? '%25' + s.slice(1) : s,
     )
     .join('/')
-export const partOfEntry = (entry: string): string =>
+const partOfEntry = (entry: string): string =>
   entry
     .slice(6)
     .split('/')
@@ -59,7 +59,7 @@ export const partOfEntry = (entry: string): string =>
 const NAME_LINE =
   /^(\*|[a-km-z2-9]{6}) ("(?:[^"\\]|\\.)*")(?: \{((?:[^}"]|"(?:[^"\\]|\\.)*")*)\})? = ("(?:[^"\\]|\\.)*")$/
 
-export function namesText(names: DefinedName[]): string {
+function namesText(names: DefinedName[]): string {
   const lines = sortStr(
     names.map((n) => ({
       key: `${n.scope ?? ''}\u0000${n.name.toLowerCase()}\u0000${n.name}`,
@@ -73,7 +73,7 @@ export function namesText(names: DefinedName[]): string {
   return lines.length ? lines.join('\n') + '\n' : ''
 }
 
-export function readNames(text: string, sheetIds: Set<string>): DefinedName[] {
+function readNames(text: string, sheetIds: Set<string>): DefinedName[] {
   const path = 'names.txt'
   const out: DefinedName[] = []
   text.split('\n').forEach((line, i) => {
@@ -142,7 +142,7 @@ export function workbookToFiles(wb: Workbook, withCache: boolean): GladsheetFile
   return files
 }
 
-export interface ReadFiles {
+interface ReadFiles {
   wb: Workbook
   warnings: GladsheetIssue[]
 }

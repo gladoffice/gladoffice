@@ -6,7 +6,7 @@
 import { colLetters, colNumber } from './a1'
 
 /** a reference within this many rows of the formula's own row is written relative */
-export const NEAR = 8
+const NEAR = 8
 
 const STR = `"(?:[^"]|"")*"`
 const SHEET_NAME = `(?:'(?:[^']|'')+'|[A-Za-z0-9_.\\u0080-\\uffff]+)`
@@ -47,7 +47,7 @@ export function shiftFormula(text: string, dRow: number, dCol: number): string {
       const [a, b] = m.split(':') as [string, string]
       return shiftRow(a, dRow) + ':' + shiftRow(b, dRow)
     }
-    const { cd, cl, rd, rw } = g as Record<string, string>
+    const { cd = '', cl = '', rd = '', rw = '' } = g
     const col = cd ? cd + cl : shiftCol(cl, dCol)
     return col + (rd ? rd + rw : String(Number(rw) + dRow))
   })
@@ -69,7 +69,7 @@ const DEC = new RegExp(
  * A1 text. Inserting a row next to a formula, or inside the range it sums, then leaves the
  * stored text unchanged.
  */
-export function toRelative(text: string, row: number): string {
+function toRelative(text: string, row: number): string {
   const one = (tok: string) => {
     if (tok.startsWith('$')) return tok
     const d = Number(tok) - row
@@ -82,7 +82,7 @@ export function toRelative(text: string, row: number): string {
       return one(a) + ':' + one(b)
     }
     if (g.cell === undefined) return m
-    const { cd, cl, rd, rw } = g as Record<string, string>
+    const { cd = '', cl = '', rd = '', rw = '' } = g
     return rd ? m : cd + cl + one(rw)
   })
 }

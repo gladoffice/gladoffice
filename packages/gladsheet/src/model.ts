@@ -3,7 +3,7 @@
 // cell lines, style records by name, defined names, and the package parts it does not model.
 import type { Rel } from '@gladoffice/gladformat'
 
-export type CellKind = 'n' | 's' | 'b' | 'e' | 'f' | 'x'
+type CellKind = 'n' | 's' | 'b' | 'e' | 'f' | 'x'
 export interface Cell {
   /** 1-based column */
   col: number

@@ -1,9 +1,11 @@
 {
-  "$comment": "SPDX-License-Identifier: Apache-2.0",
+  "$comment": "SPDX-License-Identifier: Apache-2.0. The strict flags of the apps that compile this source (apps/sheets) are on here too, so this package's own typecheck catches what theirs would.",
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2022", "DOM"],
-    "types": ["node"]
+    "types": ["node"],
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true
   },
-  "include": ["src", "tests", "vitest.config.ts"]
+  "include": ["src", "tests", "tools", "vitest.config.ts"]
 }

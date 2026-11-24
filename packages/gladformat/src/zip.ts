@@ -40,7 +40,7 @@ export function writeZip(
 }
 
 /** media formats that are compressed already: stored, not deflated, in the ZIP form */
-export const STORED_EXTENSIONS: ReadonlySet<string> = new Set([
+const STORED_EXTENSIONS: ReadonlySet<string> = new Set([
   'png',
   'jpg',
   'jpeg',
