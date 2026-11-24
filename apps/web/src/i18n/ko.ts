@@ -436,6 +436,7 @@ export default {
   errorUnsupported: '이 브라우저는 이 작업을 지원하지 않습니다.',
   errorWrongExtension:
     '파일 이름을 .{extension}(으)로 끝나게 지정하세요. 확장명을 바꿔도 파일이 변환되지는 않습니다.',
+  errorNotAPackage: '{name} is not a GladOffice document folder.',
   starFile: '“{name}”에 별표 표시',
   unstarFile: '“{name}”의 별표 해제',
   removeRecent: '목록에서 “{name}” 제거',
@@ -614,6 +615,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC 악보 표기법 (.abc)',
   saveFormat_glad: 'GladOffice 디자인 (.glad)',
+  saveFormat_gladdoc: 'GladOffice Document (.gladdoc)',
+  saveFormat_gladdoc_folder: 'GladOffice Document Folder (.gladdoc)',
   saveFormat_lottie: 'Lottie 애니메이션 (.json)',
   saveFormat_dotlottie: 'dotLottie 애니메이션 (.lottie)',
   saveFormat_apng: '애니메이션 PNG (.apng)',

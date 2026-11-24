@@ -1241,6 +1241,8 @@ it('Docs browser entry saves in a chosen format and ignores a relabeled acknowle
     'docm',
     'dotx',
     'dotm',
+    'gladdoc',
+    'gladdoc_folder',
     'txt',
     'md',
     'html',

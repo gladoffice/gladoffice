@@ -435,6 +435,7 @@ export default {
   errorUnsupported: 'यह ब्राउज़र इस कार्रवाई का समर्थन नहीं करता।',
   errorWrongExtension:
     'ऐसा फ़ाइल नाम चुनें जो .{extension} पर समाप्त हो। एक्सटेंशन बदलने से फ़ाइल परिवर्तित नहीं होती।',
+  errorNotAPackage: '{name} is not a GladOffice document folder.',
   starFile: '“{name}” पर स्टार लगाएँ',
   unstarFile: '“{name}” से स्टार हटाएँ',
   removeRecent: '“{name}” को सूची से हटाएँ',
@@ -618,6 +619,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC नोटेशन (.abc)',
   saveFormat_glad: 'GladOffice डिज़ाइन (.glad)',
+  saveFormat_gladdoc: 'GladOffice Document (.gladdoc)',
+  saveFormat_gladdoc_folder: 'GladOffice Document Folder (.gladdoc)',
   saveFormat_lottie: 'Lottie एनिमेशन (.json)',
   saveFormat_dotlottie: 'dotLottie एनिमेशन (.lottie)',
   saveFormat_apng: 'एनिमेटेड PNG (.apng)',

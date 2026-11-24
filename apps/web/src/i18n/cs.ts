@@ -441,6 +441,7 @@ export default {
   errorUnsupported: 'Tento prohlížeč tuto akci nepodporuje.',
   errorWrongExtension:
     'Zvolte název souboru končící na .{extension}. Změna přípony soubor nepřevede.',
+  errorNotAPackage: '{name} is not a GladOffice document folder.',
   starFile: 'Označit „{name}“ hvězdičkou',
   unstarFile: 'Odebrat hvězdičku u „{name}“',
   removeRecent: 'Odebrat „{name}“ ze seznamu',
@@ -627,6 +628,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notace ABC (.abc)',
   saveFormat_glad: 'Design GladOffice (.glad)',
+  saveFormat_gladdoc: 'GladOffice Document (.gladdoc)',
+  saveFormat_gladdoc_folder: 'GladOffice Document Folder (.gladdoc)',
   saveFormat_lottie: 'Animace Lottie (.json)',
   saveFormat_dotlottie: 'Animace dotLottie (.lottie)',
   saveFormat_apng: 'Animovaný PNG (.apng)',

@@ -351,6 +351,7 @@ export const en = {
   errorUnsupported: 'This browser does not support this action.',
   errorWrongExtension:
     'Choose a file name ending in .{extension}. Changing the extension does not convert the file.',
+  errorNotAPackage: '{name} is not a GladOffice document folder.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',
@@ -618,6 +619,8 @@ export const en = {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC Notation (.abc)',
   saveFormat_glad: 'GladOffice Design (.glad)',
+  saveFormat_gladdoc: 'GladOffice Document (.gladdoc)',
+  saveFormat_gladdoc_folder: 'GladOffice Document Folder (.gladdoc)',
   saveFormat_lottie: 'Lottie Animation (.json)',
   saveFormat_dotlottie: 'dotLottie Animation (.lottie)',
   saveFormat_apng: 'Animated PNG (.apng)',

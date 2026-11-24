@@ -437,6 +437,7 @@ export default {
   errorUnsupported: 'Trình duyệt này không hỗ trợ thao tác này.',
   errorWrongExtension:
     'Hãy chọn tên tệp kết thúc bằng .{extension}. Việc đổi phần mở rộng không chuyển đổi tệp.',
+  errorNotAPackage: '{name} is not a GladOffice document folder.',
   starFile: 'Gắn dấu sao cho “{name}”',
   unstarFile: 'Bỏ dấu sao khỏi “{name}”',
   removeRecent: 'Xóa “{name}” khỏi danh sách',
@@ -621,6 +622,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Ký hiệu ABC (.abc)',
   saveFormat_glad: 'Thiết kế GladOffice (.glad)',
+  saveFormat_gladdoc: 'GladOffice Document (.gladdoc)',
+  saveFormat_gladdoc_folder: 'GladOffice Document Folder (.gladdoc)',
   saveFormat_lottie: 'Hoạt ảnh Lottie (.json)',
   saveFormat_dotlottie: 'Hoạt ảnh dotLottie (.lottie)',
   saveFormat_apng: 'PNG động (.apng)',

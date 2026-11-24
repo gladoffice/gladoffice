@@ -440,6 +440,7 @@ export default {
   errorUnsupported: 'Этот браузер не поддерживает это действие.',
   errorWrongExtension:
     'Выберите имя файла с расширением .{extension}. Смена расширения не преобразует файл.',
+  errorNotAPackage: '{name} is not a GladOffice document folder.',
   starFile: 'Отметить «{name}» звёздочкой',
   unstarFile: 'Убрать звёздочку у «{name}»',
   removeRecent: 'Убрать «{name}» из списка',
@@ -632,6 +633,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Нотация ABC (.abc)',
   saveFormat_glad: 'Дизайн GladOffice (.glad)',
+  saveFormat_gladdoc: 'GladOffice Document (.gladdoc)',
+  saveFormat_gladdoc_folder: 'GladOffice Document Folder (.gladdoc)',
   saveFormat_lottie: 'Анимация Lottie (.json)',
   saveFormat_dotlottie: 'Анимация dotLottie (.lottie)',
   saveFormat_apng: 'Анимированный PNG (.apng)',

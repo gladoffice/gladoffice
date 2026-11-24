@@ -155,7 +155,7 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'compare-formats') {
     tab.compareExtensions = data.extensions.map((extension) => extension.toLowerCase())
   } else if (data.type === 'save-formats') {
-    tab.saveFormats = saveFormatList(data.formats)
+    tab.saveFormats = saveFormatList(data.formats, platform.files.canSaveFolders?.() ?? false)
   } else if (data.type === 'composition-notes') {
     const id = tab.file?.id ?? ''
     notifyComposition(compositionNames.get(id) ?? tab.title, data.notes)
