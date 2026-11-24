@@ -171,6 +171,8 @@ describe('shipped static headers', () => {
       expect(directives.get('form-action')).toBe("'none'")
       expect(directives.get('frame-ancestors')).toBe("'self'")
       expect(policy).not.toMatch(/'self'.*src|connect-src|https?:/)
+      // an opaque origin even when the page is opened at the top of a tab
+      expect(directives.get('sandbox')).toBe('allow-scripts')
       // still isolated like every page, so the editor can frame it
       expect(headers['Cross-Origin-Embedder-Policy']).toBe('require-corp')
     }
@@ -191,6 +193,23 @@ describe('shipped static headers', () => {
       expect(policy).toContain("frame-ancestors 'self'")
       expect(policy).not.toMatch(/'self'.*src|http:/)
     }
+  })
+  it('the embed and present frames keep an opaque origin however they are opened', () => {
+    // docs/spec/architecture.md, Outside content: a link to /embed-frame.html#<script> at the
+    // top of a tab, or a frame of it without the editor's sandbox, never runs on the site's origin
+    for (const path of ['/embed-frame.html', '/embed-frame', '/web-present.html', '/web-present']) {
+      const policy = headersForPath(rules, path)['Content-Security-Policy']!
+      const sandbox = policy
+        .split(';')
+        .map((d) => d.trim())
+        .find((d) => d.startsWith('sandbox'))
+      expect(sandbox, path).toMatch(/^sandbox allow-scripts\b/)
+      expect(sandbox, path).not.toContain('allow-same-origin')
+      expect(sandbox, path).not.toContain('allow-top-navigation')
+    }
+    // and the page writes the snippet only inside a frame with an opaque origin
+    const page = readFileSync(resolve('public/embed-frame.html'), 'utf8')
+    expect(page).toMatch(/if \(self\.origin !== 'null' \|\| self === top\) return/)
     // the editor frames embeds the user previews, and nothing else of other sites
     const policy = headersForPath(rules, '/editor.html')['Content-Security-Policy']!
     expect(policy).toContain("frame-src 'self' blob: https:;")

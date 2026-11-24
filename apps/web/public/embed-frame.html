@@ -5,7 +5,9 @@
   when they press Preview in the design editor. The editor opens it sandboxed without
   allow-same-origin, so it never shares the editor's origin or storage; its own CSP
   (_headers) lets the snippet load its https scripts. The snippet comes in the address's
-  fragment, which is never sent to a server.
+  fragment, which is never sent to a server. It writes the snippet only inside a frame
+  whose origin is opaque: never at the top of a tab, never with the site's origin
+  (docs/spec/architecture.md, Outside content).
 -->
 <html lang="en">
   <head>
@@ -18,6 +20,8 @@
     <script>
       ;(function () {
         var code = ''
+        // a link or a frame without the editor's sandbox: show nothing
+        if (self.origin !== 'null' || self === top) return
         try {
           code = decodeURIComponent(location.hash.slice(1))
         } catch (e) {}
