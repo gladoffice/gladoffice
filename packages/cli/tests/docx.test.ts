@@ -1167,7 +1167,7 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     // the break paragraph carries the copy (still 2 columns, now a 3cm top margin) ...
     expect(sectPrs[0]).toMatch(/<w:cols w:num="2"/)
     expect(sectPrs[0]).toMatch(/<w:pgMar w:top="1701"/)
-    expect(xml.indexOf('<w:p><w:pPr><w:sectPr')).toBeGreaterThan(0)
+    expect(xml.search(/<w:p(?=[\s>])[^>]*><w:pPr><w:sectPr/)).toBeGreaterThan(0)
     // ... and the trailing sectPr starts continuous with the new settings
     expect(sectPrs[1]).toContain('<w:type w:val="continuous"/>')
     expect(sectPrs[1]).toContain('<w:pgSz w:w="11906" w:h="16838"/>')
@@ -1228,7 +1228,7 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     expect(sectPrs).toHaveLength(2)
     expect(sectPrs[0]).toContain('<w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/>')
     expect(sectPrs[1]).not.toContain('landscape')
-    const breakPara = /<w:p>(?:(?!<\/w:p>)[\s\S])*?landscape[\s\S]*?<\/w:p>/.exec(xml)![0]
+    const breakPara = /<w:p(?=[\s>])[^>]*>(?:(?!<\/w:p>)[\s\S])*?landscape[\s\S]*?<\/w:p>/.exec(xml)![0]
     expect(breakPara).toContain('Part one ends here')
   })
 
@@ -1269,7 +1269,7 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     expect(sectPrs[0]).not.toContain('landscape')
     expect(sectPrs[1]).toContain('<w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/>')
     expect(sectPrs[2]).not.toContain('landscape')
-    const breakPara = /<w:p>(?:(?!<\/w:p>)[\s\S])*?landscape[\s\S]*?<\/w:p>/.exec(xml)![0]
+    const breakPara = /<w:p(?=[\s>])[^>]*>(?:(?!<\/w:p>)[\s\S])*?landscape[\s\S]*?<\/w:p>/.exec(xml)![0]
     expect(breakPara).toContain('Last line of part two, retyped')
     const read = await run(['docs', 'read', path, '--sections', '--json'])
     expect(read.json().detail.sections.map((s: { orientation: string }) => s.orientation)).toEqual([
