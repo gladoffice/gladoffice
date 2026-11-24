@@ -35,6 +35,20 @@ Concurrent lifecycle acceptance:
 - `Docs progressive cancellation only stops the owning editor`
 - `Docs scoped replacement generations stay with their editor`
 
+Progressive open (`packages/docs-core/src/phased-content.ts`): a document of more than
+192 top-level blocks mounts its first 64 blocks at once, then appends the rest one chunk
+per painted frame. Blocks become ProseMirror nodes only when their chunk is appended
+(`pmDocSource`), not all before the first paint. A chunk is sized by time, not by
+count: from the measured cost per block of the previous mount (conversion and append),
+as many blocks as fit about 12 ms (`SLICE_BUDGET_MS`, shared with find's time-sliced
+scan), never fewer than 8 and never more than 512 (the browser's layout of the appended
+blocks runs after the measured task).
+
+- `streams a large document in chunks and lands the full content`
+- `sizes each streamed chunk to the time budget`
+- `appends at least a few blocks per chunk however slow a block is`
+- `converts the tail chunk by chunk, not before the first paint`
+
 The first production Svelte mount remains in its existing isolated frame. Embedded
 font adoption, font metrics, lazy-media lookup, sub-editor routing, note-number formats
 and document CSS currently retain

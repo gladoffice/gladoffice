@@ -10,6 +10,7 @@ import {
   loadModel3dCode,
   mayHoldModel3d,
 } from '@gladoffice/docs-core/model3d/picture'
+import type { PmDocSource } from '@gladoffice/docs-core/editor/convert'
 
 type Json = { content?: { type?: string; attrs?: Record<string, unknown> }[] }
 
@@ -45,10 +46,23 @@ export async function openPass(
   }
 }
 
-/** the document's JSON with the 3D models of its opening put on their pictures */
-export function withModel3d<T>(parsed: object, json: T): T {
-  attachers.get(parsed)?.(json as Json)
-  return json
+/** the document's JSON with the 3D models of its opening put on their pictures, slice by slice */
+export function withModel3d(parsed: object, source: PmDocSource): PmDocSource {
+  const attach = attachers.get(parsed)
+  if (!attach) return source
+  return {
+    size: source.size,
+    nodes: (from, to) => {
+      const content = source.nodes(from, to)
+      attach({ content } as Json)
+      return content
+    },
+    doc: () => {
+      const doc = source.doc()
+      attach(doc as Json)
+      return doc
+    },
+  }
 }
 
 /** the saved bytes with every 3D picture written as Word's am3d:model3d */

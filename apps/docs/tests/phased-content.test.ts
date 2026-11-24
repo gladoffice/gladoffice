@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
-import type { PmNode } from '@gladoffice/docs-core/editor/convert'
+import type { PmDocSource, PmNode } from '@gladoffice/docs-core/editor/convert'
 import {
   PHASED_CONTENT_SETTLED_EVENT,
   PHASE1_BLOCKS,
-  PHASE_CHUNK_BLOCKS,
+  PHASE_CHUNK_MAX_BLOCKS,
+  PHASE_CHUNK_MIN_BLOCKS,
   PHASED_MIN_BLOCKS,
   cancelPhasedContent,
   isPhasedContentPending,
@@ -74,7 +75,7 @@ describe('setContentPhased', () => {
   })
 
   it('streams a large document in chunks and lands the full content', async () => {
-    const blocks = PHASE1_BLOCKS + PHASE_CHUNK_BLOCKS * 2 + 7
+    const blocks = PHASE1_BLOCKS + PHASE_CHUNK_MAX_BLOCKS * 2 + 7
     const { host, state } = makeHost()
     const s = makeScheduler()
     setContentPhased(host, docOf(blocks), s.schedule)
@@ -100,7 +101,7 @@ describe('setContentPhased', () => {
   })
 
   it('cancelPhasedContent drops the pending tail and releases the save gate', async () => {
-    const blocks = PHASE1_BLOCKS + PHASE_CHUNK_BLOCKS * 3
+    const blocks = PHASE1_BLOCKS + PHASE_CHUNK_MAX_BLOCKS * 3
     const { host, state } = makeHost()
     const s = makeScheduler()
     setContentPhased(host, docOf(blocks), s.schedule)
@@ -114,7 +115,7 @@ describe('setContentPhased', () => {
   })
 
   it('a second phased mount cancels the first tail', () => {
-    const blocks = PHASE1_BLOCKS + PHASE_CHUNK_BLOCKS * 3
+    const blocks = PHASE1_BLOCKS + PHASE_CHUNK_MAX_BLOCKS * 3
     const first = makeHost()
     const s1 = makeScheduler()
     setContentPhased(first.host, docOf(blocks), s1.schedule)
@@ -131,7 +132,7 @@ describe('setContentPhased', () => {
   })
 
   it('a rejected chunk falls back to the one-pass mount and releases the save gate', async () => {
-    const blocks = PHASE1_BLOCKS + PHASE_CHUNK_BLOCKS * 2
+    const blocks = PHASE1_BLOCKS + PHASE_CHUNK_MAX_BLOCKS * 2
     const { host, state } = makeHost()
     const { appendNodes, setContent } = host
     let appends = 0
@@ -144,7 +145,7 @@ describe('setContentPhased', () => {
       state.dirty = true
     }
     const s = makeScheduler()
-    setContentPhased(host, docOf(blocks), s.schedule)
+    setContentPhased(host, docOf(blocks), s.schedule, () => 0)
     state.dirty = false
     while (s.pending() > 0) s.drain()
     expect(state.mounted.length).toBe(blocks)
@@ -176,7 +177,8 @@ describe('setContentPhased', () => {
     const onSettled = () => announced++
     document.addEventListener(PHASED_CONTENT_SETTLED_EVENT, onSettled)
     try {
-      setContentPhased(host, docOf(PHASE1_BLOCKS + PHASE_CHUNK_BLOCKS * 2), schedule)
+      // a free block (no measured cost) fills the largest chunk: exactly two
+      setContentPhased(host, docOf(PHASE1_BLOCKS + PHASE_CHUNK_MAX_BLOCKS * 2), schedule, () => 0)
       expect(announced).toBe(0)
       drain()
       expect(announced).toBe(0)
@@ -189,5 +191,78 @@ describe('setContentPhased', () => {
     } finally {
       document.removeEventListener(PHASED_CONTENT_SETTLED_EVENT, onSettled)
     }
+  })
+
+  it('sizes each streamed chunk to the time budget', () => {
+    const { host, state } = makeHost()
+    let clock = 0
+    let msPerBlock = 0.5
+    const { setContent, appendNodes } = host
+    host.setContent = (d) => {
+      clock += (d.content?.length ?? 0) * msPerBlock
+      setContent(d)
+    }
+    host.appendNodes = (nodes) => {
+      clock += nodes.length * msPerBlock
+      appendNodes(nodes)
+      // the document gets cheaper after the first chunk
+      msPerBlock = 0.1
+    }
+    const s = makeScheduler()
+    setContentPhased(host, docOf(PHASED_MIN_BLOCKS + 400), s.schedule, () => clock)
+    s.drain()
+    s.drain()
+    // 12 ms at the phase-1 cost of 0.5 ms a block, then at the first chunk's 0.5 ms,
+    // then at 0.1 ms a block
+    expect(state.events.filter((e) => e.startsWith('append'))).toEqual(['append:24', 'append:24'])
+    s.drain()
+    expect(state.events.at(-1)).toBe('append:120')
+  })
+
+  it('appends at least a few blocks per chunk however slow a block is', () => {
+    const { host, state } = makeHost()
+    let clock = 0
+    const { setContent, appendNodes } = host
+    host.setContent = (d) => {
+      clock += (d.content?.length ?? 0) * 50
+      setContent(d)
+    }
+    host.appendNodes = (nodes) => {
+      clock += nodes.length * 50
+      appendNodes(nodes)
+    }
+    const s = makeScheduler()
+    const blocks = PHASED_MIN_BLOCKS + 1
+    setContentPhased(host, docOf(blocks), s.schedule, () => clock)
+    s.drain()
+    expect(state.events.at(-1)).toBe(`append:${PHASE_CHUNK_MIN_BLOCKS}`)
+    while (s.pending() > 0) s.drain()
+    expect(state.mounted.length).toBe(blocks)
+  })
+
+  it('converts the tail chunk by chunk, not before the first paint', () => {
+    const { host, state } = makeHost()
+    const full = docOf(PHASE1_BLOCKS + PHASE_CHUNK_MAX_BLOCKS * 2)
+    const converted: Array<[number, number]> = []
+    const source: PmDocSource = {
+      size: full.content!.length,
+      nodes: (from, to) => {
+        converted.push([from, to])
+        return full.content!.slice(from, to)
+      },
+      doc: () => {
+        throw new Error('the whole document was converted')
+      },
+    }
+    const s = makeScheduler()
+    setContentPhased(host, source, s.schedule, () => 0)
+    expect(converted).toEqual([[0, PHASE1_BLOCKS]])
+    s.drain()
+    expect(converted.at(-1)).toEqual([PHASE1_BLOCKS, PHASE1_BLOCKS + PHASE_CHUNK_MAX_BLOCKS])
+    s.drain()
+    expect(converted).toHaveLength(3)
+    expect(state.mounted.map((n) => n.attrs?.docxIndex)).toEqual(
+      full.content!.map((n) => n.attrs?.docxIndex),
+    )
   })
 })
