@@ -20,7 +20,7 @@ import {
   readHashRoute,
   viewerKinds,
 } from '../src/file-kind'
-import { homeCardRegistry, openWithChoices } from '../src/shell-registry'
+import { homeCardRegistry, openWithChoices, type HomeCardEntry } from '../src/shell-registry'
 import { conversions } from '@gladoffice/platform/conversions'
 import type { EditorKind } from '@gladoffice/platform'
 import { gladFile, page } from './glad-file'
@@ -404,7 +404,7 @@ describe('Home categories', () => {
 
   it('saves and exports never share a format, but for a card\'s alsoSaved', () => {
     for (const { id, saves, exports } of homeCategories) {
-      const card = homeCardRegistry.find((entry) => entry.id === id)!
+      const card = (homeCardRegistry as readonly HomeCardEntry[]).find((entry) => entry.id === id)!
       for (const format of exports)
         if (!card.alsoSaved?.includes(format))
           expect(saves, `${id} ${format}`).not.toContain(format)
