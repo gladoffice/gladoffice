@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The block lines of a `.gdt` file (docs/format/gladdoc.md, The text format): parse with line
 // numbers and strict attribute keys, and write.
+import { CONFLICT_LINE } from '@gladoffice/gladformat'
 import { GladdocError } from './errors'
 import { quote } from './inline'
 
@@ -54,7 +55,6 @@ const TEXTUAL = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8', 'h
 export const CONTAINERS = new Set(['comment', 'footnote', 'endnote'])
 
 /** a line a git conflict leaves */
-export const CONFLICT_LINE = /^(<{7}|={7}|>{7}|\|{7})( |$)/
 
 export function blkToLines(b: Blk, depth: number, out: string[]): void {
   const ind = '  '.repeat(depth)

@@ -14,11 +14,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@gladoffice/platform": "*",
-    "@gladoffice/zip-gate": "*",
-    "fflate": "^0.8.3"
+    "@gladoffice/gladformat": "*",
+    "@gladoffice/platform": "*"
   },
   "devDependencies": {
+    "fflate": "^0.8.3",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
   }

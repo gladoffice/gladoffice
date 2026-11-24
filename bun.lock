@@ -822,14 +822,27 @@
       "name": "@gladoffice/gladdoc",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/ooxml-repair": "*",
+        "@gladoffice/platform": "*",
+      },
+      "devDependencies": {
+        "@gladoffice/docs-core": "*",
+        "@gladoffice/docx-engine": "*",
+        "fflate": "^0.8.3",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/gladformat": {
+      "name": "@gladoffice/gladformat",
+      "version": "0.1.0",
+      "dependencies": {
         "@gladoffice/platform": "*",
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },
       "devDependencies": {
-        "@gladoffice/docs-core": "*",
-        "@gladoffice/docx-engine": "*",
         "typescript": "^5.9.3",
         "vitest": "^4.1.12",
       },
@@ -838,11 +851,11 @@
       "name": "@gladoffice/gladsheet",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/platform": "*",
-        "@gladoffice/zip-gate": "*",
-        "fflate": "^0.8.3",
       },
       "devDependencies": {
+        "fflate": "^0.8.3",
         "typescript": "^5.9.3",
         "vitest": "^4.1.12",
       },
@@ -1932,6 +1945,8 @@
     "@gladoffice/fonts": ["@gladoffice/fonts@workspace:packages/fonts"],
 
     "@gladoffice/gladdoc": ["@gladoffice/gladdoc@workspace:packages/gladdoc"],
+
+    "@gladoffice/gladformat": ["@gladoffice/gladformat@workspace:packages/gladformat"],
 
     "@gladoffice/gladsheet": ["@gladoffice/gladsheet@workspace:packages/gladsheet"],
 

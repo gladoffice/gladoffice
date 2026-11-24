@@ -2,6 +2,7 @@
 // document.json: the envelope of a .gladdoc (docs/format/gladdoc.md, document.json). Strict:
 // an unknown field is refused with its path, a newer schema is refused; `extensions` is kept
 // verbatim.
+import { isObj, safePath } from '@gladoffice/gladformat'
 import { GladdocError } from './errors'
 
 export const GLADDOC_SCHEMA = 1
@@ -70,14 +71,6 @@ const PATH = 'document.json'
 const fail = (code: 'field' | 'schema', msg: string): never => {
   throw new GladdocError(code, msg, PATH)
 }
-const isObj = (v: unknown): v is Record<string, unknown> =>
-  !!v && typeof v === 'object' && !Array.isArray(v)
-/** an entry path: relative, no `..`, no empty segment */
-export const safePath = (p: string): boolean =>
-  !!p &&
-  !p.startsWith('/') &&
-  !p.includes('\\') &&
-  p.split('/').every((s) => s && s !== '.' && s !== '..')
 
 /** Parse and check document.json. */
 export function readDocumentJson(text: string): GladdocDocument {
@@ -142,30 +135,4 @@ function checkPart(p: unknown, at: string): void {
       )
     if (!ok) fail('field', `${at}.root is not {name, attrs: [[name, value], …]}`)
   }
-}
-
-/**
- * Pretty JSON for git: two-space indent, one array element per line (an array of scalars or
- * of small scalar arrays stays one element per line), keys in the given order.
- */
-export function stableJson(v: unknown, ind = ''): string {
-  const next = ind + '  '
-  if (Array.isArray(v)) {
-    if (!v.length) return '[]'
-    if (v.every((x) => !x || typeof x !== 'object'))
-      return '[' + v.map((x) => JSON.stringify(x)).join(', ') + ']'
-    return '[\n' + v.map((x) => next + stableJson(x, next)).join(',\n') + '\n' + ind + ']'
-  }
-  if (isObj(v)) {
-    const ks = Object.keys(v).filter((k) => v[k] !== undefined)
-    if (!ks.length) return '{}'
-    return (
-      '{\n' +
-      ks.map((k) => `${next}${JSON.stringify(k)}: ${stableJson(v[k], next)}`).join(',\n') +
-      '\n' +
-      ind +
-      '}'
-    )
-  }
-  return JSON.stringify(v)
 }
