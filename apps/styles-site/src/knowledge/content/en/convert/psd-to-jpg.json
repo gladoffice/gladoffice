@@ -67,8 +67,12 @@
       ]
     },
     {
-      "text": "Layer effects (drop shadows, strokes, glows) are not kept.",
-      "src": ["packages/image-editor/src/formats/psd.ts (effects are not kept)"]
+      "text": "Drop shadow, stroke, outer glow and colour overlay are drawn into the JPG; other layer effects, such as bevel or satin, are not.",
+      "src": [
+        "docs/spec/image-editor.md › Full image editor › Layer styles (Files)",
+        "packages/image-editor/src/formats/psd-effects.ts styleFromPsd",
+        "packages/image-editor/tests/layer-style.test.ts PSD keeps drop shadow, stroke, outer glow and colour overlay"
+      ]
     },
     {
       "text": "16-bit and 32-bit PSDs are reduced to 8 bits per channel.",

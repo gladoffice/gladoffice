@@ -78,14 +78,30 @@
     {
       "glyph": "brush",
       "title": "Brushes and paint tools",
-      "text": "Brush, eraser, smudge, paint bucket, gradient, shapes, blur, sharpen, dodge and burn. A pen's pressure changes the brush size. With the brush tools the pointer is the brush's outline, at its size and the current zoom. **Smoothing** pulls the stroke behind the pointer on a string, so a shaky hand draws a calm line; 0 % paints at the pointer.",
+      "text": "Brush, eraser, smudge, paint bucket, gradient, blur, sharpen, dodge and burn. A pen's pressure changes the brush size. With the brush tools the pointer is the brush's outline, at its size and the current zoom. **Smoothing** pulls the stroke behind the pointer on a string, so a shaky hand draws a calm line. It starts at 10 %, and 0 % paints at the pointer. A stroke always starts where you press and ends where you let go.",
       "src": [
         "docs/spec/image-editor.md › Tools",
         "docs/spec/image-editor.md › Paint tools",
         "packages/image-editor/src/packs/paint.ts",
         "docs/spec/image-editor.md › Tools (Brush cursor, Smoothing)",
         "packages/image-editor/tests/brush-cursor.test.ts the ring is a dark circle inside a light one",
-        "packages/image-editor/tests/smoothing.test.ts with no smoothing the pen is at the pointer"
+        "packages/image-editor/tests/smoothing.test.ts with no smoothing the pen is at the pointer",
+        "docs/spec/image-editor.md › Tools (Smoothing: 10 % by default; the stroke starts at the press point)",
+        "packages/image-editor/tests/smoothing.test.ts the smoothing is 10 % by default",
+        "packages/image-editor/tests/brush-drag.test.ts a brush drag paints from the press point, follows the pointer from the first move and ends at the release"
+      ]
+    },
+    {
+      "glyph": "shapes",
+      "title": "Shape layers",
+      "text": "Rectangle, rounded rectangle, ellipse, polygon, star, line and arrow each make a new shape layer, with a fill and a stroke of the width you set. Choose a shape layer and the options bar changes its fill, stroke, corner radius, sides or points at any time. Moved, scaled or turned, it is drawn again from its outline and stays sharp. The Pen's **Make shape** turns a path into a shape layer. A tool that would paint on a shape or text layer asks first, because a rasterized layer can no longer be edited as a shape or text; **Layer › Rasterize layer** does it at once.",
+      "src": [
+        "docs/spec/image-editor.md › Paint tools (Shapes)",
+        "docs/spec/image-editor.md › Full image editor › Shape layers",
+        "packages/image-editor/src/locales/en.ts shapeRect shapeRounded shapeEllipse shapePolygon shapeStar shapeLine shapeArrow rasterizeLayer makeShape",
+        "packages/image-editor/src/late/locales/en.ts rasterizeQuestion rasterizeTextQuestion",
+        "packages/image-editor/tests/shape-layers.test.ts",
+        "packages/image-editor/tests/text-edit.test.ts a pixel tool on a text layer asks to rasterize it"
       ]
     },
     {
@@ -136,22 +152,35 @@
     },
     {
       "glyph": "move",
-      "title": "Move, paste and zoom",
-      "text": "With the Move tool, a press on the canvas picks the topmost layer with a visible pixel under the pointer and the same drag moves it. Hold Ctrl (⌘ on a Mac) to move the active layer instead. With a selection, the drag moves the selected pixels. A pasted image becomes the active layer, and the view moves to show it when it is out of view. A copy from this editor pastes back where it was copied from. **Edit › Paste in place** (Ctrl+Shift+V) keeps those coordinates in any image. Hand and Zoom are in the bottom bar beside the zoom controls; H and Z still choose them. Hold the Zoom button for Zoom in or Zoom out.",
+      "title": "Move and align layers",
+      "text": "With the Move tool, a press picks the topmost layer with a visible pixel under the pointer and the same drag moves it. Hold Ctrl (⌘ on a Mac) to move the active layer instead, and with a selection the drag moves the selected pixels. A faint outline shows the layer a click would pick. The active layer's content has an outline with handles: drag a side or a corner to scale it, or just outside a corner to turn it. Shift keeps a drag level, upright or at 45°, Alt-drag (Option on a Mac) moves a copy, and a double-click on a text opens it for editing. Six **Align** buttons line the layer up with the selection, or with the canvas when nothing is selected.",
       "src": [
-        "docs/spec/image-editor.md › Tools Move (Auto-select)",
+        "docs/spec/image-editor.md › Tools Move (Auto-select, Layer bounds, Transform handles, Hover outline, Align, Double-click on a text, Shift, Alt/Option-drag copies)",
         "packages/image-editor/tests/move-autoselect.test.ts the topmost layer with a visible pixel wins",
+        "packages/image-editor/tests/move-handles.test.ts",
+        "packages/image-editor/tests/move-align.test.ts",
+        "packages/image-editor/tests/move-parity.test.ts",
+        "packages/image-editor/src/late/locales/en.ts alignLeft alignHCenter alignRight alignTop alignVCenter alignBottom",
+        "e2e/web/image-editor-move.spec.ts"
+      ]
+    },
+    {
+      "glyph": "clipboard-paste",
+      "title": "Paste, pan and scroll",
+      "text": "A pasted image becomes the active layer, and the view moves to show it when it is out of view. A copy from this editor pastes back where it was copied from, and **Edit › Paste in place** (Ctrl+Shift+V) keeps those coordinates in any image. Hand and Zoom are in the bottom bar beside the zoom controls, and H and Z still choose them. While the image is not wholly in view, scrollbars over the canvas show where you are and pan it.",
+      "src": [
         "docs/spec/image-editor.md › Cut, copy and paste",
         "packages/image-editor/tests/clipboard.test.ts Paste in place keeps the copy's coordinates in another picture too",
         "packages/image-editor/tests/clipboard.test.ts the pasted layer is the active one",
-        "docs/spec/image-editor.md › Document (Status bar)",
-        "docs/spec/image-editor.md › Tool rail (Hand and Zoom are not on the rail)"
+        "docs/spec/image-editor.md › Document (Status bar, Scrollbars)",
+        "docs/spec/image-editor.md › Tool rail (Hand and Zoom are not on the rail)",
+        "docs/spec/editors.md › Canvas scrollbars"
       ]
     },
     {
       "glyph": "crop",
       "title": "Crop, rotate, resize and warp",
-      "text": "Crop to a free or fixed aspect ratio and straighten by up to 45°. **Image › Rotate by angle…** turns the image by any angle and grows the canvas to fit, and Image size…, Canvas size… and Fit canvas to content set its size. With the Move tool, **Transform** (Ctrl+Alt+Shift+T) scales a layer or drags its corners for perspective, **Warp** bends it with a grid, and Filter › Liquify pushes, twirls, puckers and bloats it.",
+      "text": "Crop to a free or fixed aspect ratio and straighten by up to 45°. **Image › Rotate by angle…** turns the image by any angle and grows the canvas to fit, and Image size…, Canvas size… and Fit canvas to content set its size. With the Move tool, **Transform** (Ctrl+Alt+Shift+T) scales and turns a layer about its own content, Shift keeps its proportions and a Ctrl-drag (⌘ on a Mac) of a corner distorts it. **Warp** bends it with a grid, and Filter › Liquify pushes, twirls, puckers and bloats it.",
       "src": [
         "docs/spec/image-editor.md › Selection tools Crop",
         "docs/spec/image-editor.md › Tools Transform",
@@ -159,13 +188,15 @@
         "docs/spec/image-editor.md › Start card and canvas size (Canvas size…)",
         "docs/spec/image-editor.md › Warps",
         "packages/image-editor/src/keys.ts freeTransform",
-        "packages/image-editor/src/late/locales/en.ts rotateAngle transform"
+        "packages/image-editor/src/late/locales/en.ts rotateAngle transform",
+        "docs/spec/image-editor.md › Tools Transform (As in Photoshop, 2026-11-24: sides, corners, Shift, Alt, Ctrl/⌘ distort, rotate)",
+        "docs/spec/image-editor.md › Tools Move (Layer bounds)"
       ]
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Colour adjustments and filters",
-      "text": "The Image menu has Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Photo filter, Channel mixer, Selective color, Temperature and tint, HSL by color, Threshold, Gradient map, Invert colors and Desaturate, with a live preview. Most also work as adjustment layers you can change later. The Filter menu adds blurs, Unsharp mask, High pass, noise, Median, Pixelate, Emboss and Find edges. Every slider with a number, in the options bar and in the adjustment, filter and Layer Style dialogs, is a number field: type a value, or press its arrow to open the slider.",
+      "text": "The Image menu has Brightness/Contrast, Hue/Saturation, Curves, Levels, Color balance, Black and white, Photo filter, Channel mixer, Selective color, Temperature and tint, HSL by color, Threshold, Gradient map, Invert colors and Desaturate, with a live preview. Most also work as adjustment layers you can change later. The Filter menu adds blurs, Unsharp mask, High pass, noise, Median, Pixelate, Emboss and Find edges. Every slider with a number, in the options bar and in the adjustment, filter and Layer Style dialogs, is a number field with its unit inside: type a value, or use the slider that shows under the field while it has the focus.",
       "src": [
         "packages/image-editor/src/packs/adjust.ts commands",
         "packages/image-editor/src/adjust/registry.ts",
@@ -174,17 +205,23 @@
         "packages/image-editor/src/packs/filters.ts commands",
         "packages/image-editor/src/locales/en.ts",
         "docs/spec/image-editor.md › Look (Brush size, Slider fields everywhere)",
-        "packages/image-editor/tests/slider-fields.test.ts every slider of the options bar is a slider field"
+        "packages/image-editor/tests/slider-fields.test.ts every slider of the options bar is a slider field",
+        "docs/spec/shell.md › Slider field",
+        "docs/spec/image-editor.md › Tools (Options bar: slider field, unit inside, slider while focused)"
       ]
     },
     {
       "glyph": "type",
       "title": "Text",
-      "text": "Click to type in any size and colour, bold or not, across or top to bottom, with a stroke and a shadow. **Font** is the same font picker as in SVG Vector: every GladOffice font and your device's own, with search. The text box stays open while you change its options, and the text becomes a layer of its own.",
+      "text": "Click to type, across or top to bottom, with a stroke and a shadow. Select some characters to give them their own font, size, bold, italic, underline or colour. **Font** is the same font picker as in SVG Vector: every GladOffice font and your device's own, with search. The text box stays open while you change its options. The text becomes a text layer that the Text tool opens again for editing, even after you scale, turn or flip it.",
       "src": [
-        "docs/spec/image-editor.md › Tools Text (Font, The box stays open while its options change)",
+        "docs/spec/image-editor.md › Tools Text (Styles on selected characters, Font, The box stays open while its options change)",
+        "docs/spec/image-editor.md › Tools (Text stays editable, A text keeps a transform)",
         "packages/image-editor/src/packs/text2.ts",
-        "packages/image-editor/tests/text-box.test.ts a font or size change applies to the open box"
+        "packages/image-editor/tests/text-box.test.ts a font or size change applies to the open box",
+        "packages/image-editor/tests/text-runs.test.ts a style applied to a range changes only that range",
+        "packages/image-editor/tests/text-edit.test.ts a scaled, turned or flipped text stays a text layer with its transform",
+        "e2e/web/image-editor-text.spec.ts selected words take their own colour and size and undo brings the text back"
       ]
     },
     {
@@ -211,6 +248,42 @@
     }
   ],
   "sections": [
+    {
+      "h2": "Opening Photoshop files",
+      "list": [
+        {
+          "text": "A [PSD](formats/psd) opens with its layers, groups, masks, blend modes and adjustment layers, and the layer that was selected when it was saved is the active one.",
+          "src": [
+            "docs/spec/image-editor.md › Formats (PSD)",
+            "docs/spec/image-editor.md › Full image editor › Layer model (PSD)",
+            "docs/spec/image-editor.md › AI (Active layer in the file)",
+            "packages/image-editor/tests/formats.test.ts PSD keeps the active layer, inside a group too"
+          ]
+        },
+        {
+          "text": "Photoshop text layers open as text you can edit, each part with its font, size, bold, italic, underline and colour. A scaled, turned or flipped text opens where it was and stays editable.",
+          "src": [
+            "docs/spec/image-editor.md › Tools Text (Saving, Opening a PSD type layer)",
+            "packages/image-editor/tests/text-psd.test.ts a Photoshop type layer's turn becomes its text's transform",
+            "packages/image-editor/tests/text-psd.test.ts a Photoshop font name gives its family and style"
+          ]
+        },
+        {
+          "text": "Shape layers with a solid fill or stroke open as shape layers. Rectangles, rounded rectangles and ellipses stay those shapes; other shapes come in as outlines that draw the same.",
+          "src": [
+            "docs/spec/image-editor.md › Full image editor › Shape layers (PSD)",
+            "packages/image-editor/tests/shape-psd.test.ts"
+          ]
+        },
+        {
+          "text": "Drop shadow, stroke, outer glow and colour overlay open as layer styles. Other effects, such as inner shadow, bevel or a gradient overlay, are not drawn and are lost when you save.",
+          "src": [
+            "docs/spec/image-editor.md › Full image editor › Layer styles (Files)",
+            "packages/image-editor/tests/layer-style.test.ts PSD keeps drop shadow, stroke, outer glow and colour overlay"
+          ]
+        }
+      ]
+    },
     {
       "h2": "Saving and exporting",
       "list": [
@@ -247,12 +320,16 @@
           ]
         },
         {
-          "text": "[PSD](formats/psd) keeps the layers, groups, masks and blend modes, with a flattened copy for other programs, and a PSD you open comes in with them. Every other format but GIF saves the image as you see it, flattened.",
+          "text": "[PSD](formats/psd) writes all of these back, text as Photoshop text layers and shapes as vector shape layers, with a flattened copy for other programs. A text's shadow is saved in its pixels only, so a reopened text no longer has it as a setting. Every other format but GIF saves the image as you see it, flattened.",
           "src": [
             "packages/image-editor/src/formats/psd.ts decodePsd encodePsd",
             "packages/image-editor/src/codec.ts encodeLayers",
             "packages/image-editor/src/locales/en.ts savedFlat",
-            "e2e/web/image-editor-layers.spec.ts"
+            "e2e/web/image-editor-layers.spec.ts",
+            "docs/spec/image-editor.md › Tools Text (Saving: type layer; the shadow is saved in the pixels only)",
+            "docs/spec/image-editor.md › Full image editor › Shape layers (PSD)",
+            "packages/image-editor/src/formats/psd-text.ts",
+            "packages/image-editor/src/formats/psd-shape.ts"
           ]
         },
         {

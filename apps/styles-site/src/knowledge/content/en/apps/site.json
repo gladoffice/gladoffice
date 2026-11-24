@@ -28,16 +28,28 @@
         "packages/artboard (one editor for design, site and app documents)",
         "docs/spec/editors/website-app.md (intro)"
       ]
+    },
+    {
+      "label": "Fit",
+      "text": "**Fit viewport** (Ctrl+Alt+2, ⌘⌥2 on a Mac) shows one screen of the preview; **Fit width & height** (Ctrl+0) shows the whole page, however long",
+      "src": [
+        "docs/spec/editors/design-editing.md › Status bar zoom (Fit viewport, Fit width & height always fits the whole long page)",
+        "packages/artboard/src/i18n/en.ts 'Fit viewport'",
+        "packages/artboard/src/components/actions.test.ts fit viewport fits the preview's width and viewport height",
+        "e2e/web/responsive-editor.spec.ts fit viewport fits the screen and fit width & height the whole page"
+      ]
     }
   ],
   "features": [
     {
       "glyph": "monitor-smartphone",
       "title": "Preview at every width",
-      "text": "The top bar switches between Fit to screen, Desktop, Laptop, Tablet and Phone, and a handle on the page's edge drags the width from 320 to 1920 px.",
+      "text": "The top bar switches between Fit to screen, Desktop, Laptop, Tablet and Phone and keeps your zoom, and you can type a width and a height into its fields. A handle on the page's right edge drags the width from 320 to 1920 px, and a short handle left of the frame, at the bottom of the screen, sets its height from 320 to 2400 px. Below one screen the page is dimmed.",
       "src": [
-        "docs/spec/editors.md › Auto layout and breakpoints › Width preview",
-        "packages/artboard/src/i18n/en.ts 'Fit to screen' Laptop"
+        "docs/spec/editors/website-app.md › Width preview (owner request, 2026-11-24: the zoom stays, size fields, height handle)",
+        "packages/artboard/src/i18n/en.ts 'Fit to screen' Laptop 'Preview width' 'Preview height'",
+        "packages/artboard/src/components/responsive/WidthSwitch.test.ts the size fields apply a typed width and height, clamped",
+        "e2e/web/responsive-editor.spec.ts the width switch keeps the zoom and its size fields set the preview"
       ]
     },
     {
