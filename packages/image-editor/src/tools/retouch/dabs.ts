@@ -53,9 +53,15 @@ export class Dabs {
   /** continues the stroke through the pointer's positions */
   follow(p: Pick<ToolPointer, 'points'>): void {
     for (const q of p.points) {
-      const [x, y] = this.smoother.push(q.x, q.y)
+      const [x, y] = this.smoother.push(q.x, q.y, q.pressure)
       this.to(x, y, q.pressure)
     }
+  }
+
+  /** ends the stroke: the pen catches up with the pointer (Smoothing) */
+  end(): void {
+    const end = this.smoother.end()
+    if (end) this.to(...end)
   }
 
   private to(x: number, y: number, pressure: number): void {

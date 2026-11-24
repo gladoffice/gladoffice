@@ -133,7 +133,8 @@ describe('paint', () => {
   it('a smoothed stroke trails the pointer and pressure scales the dab', () => {
     const s = new Smoother(0.5)
     expect(s.push(0, 0)).toEqual([0, 0])
-    expect(s.push(40, 0)).toEqual([10, 0])
+    // a 30 px string, at its full length after 60 px of the pointer's way
+    expect(s.push(100, 0)).toEqual([70, 0])
     expect(new Smoother(0).push(3, 4)).toEqual([3, 4])
     expect(dabRadius(20, 1)).toBe(10)
     expect(dabRadius(20, 0.5)).toBeCloseTo(6)
