@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { deviceScale, rasterSize, renderPage, renderThumbnail } from '@/engine/pdfium/render';
+import { deviceScale, rasterSize, renderPage } from '@/engine/pdfium/render';
 import { makeFixture } from './helpers/fixtures';
 
 function pixel(bmp: { width: number; data: Uint8ClampedArray }, x: number, y: number) {
@@ -33,12 +33,12 @@ describe('renderPage', () => {
     doc.dispose();
   });
 
-  it('honours rotation and thumbnail width', async () => {
+  it('honours rotation and scale', async () => {
     const doc = await PdfDocument.open(await makeFixture('blank'));
     expect(rasterSize(doc.pageInfo(0), 1, 1)).toEqual({ width: 842, height: 595 });
     const rotated = renderPage(doc, 0, { scale: 0.1, rotation: 1 });
     expect(rotated.width).toBe(84);
-    const thumb = renderThumbnail(doc, 0, 100);
+    const thumb = renderPage(doc, 0, { scale: 100 / 595 });
     expect(thumb.width).toBe(100);
     expect(deviceScale(doc.pageInfo(0), 1, 2)).toBe(2);
     expect(deviceScale({ width: 20000, height: 20000 }, 1, 2)).toBeLessThan(1);

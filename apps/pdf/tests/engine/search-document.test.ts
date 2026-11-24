@@ -4,7 +4,7 @@ import './helpers/pdfium';
 import { getPdfium } from '@/engine/pdfium/module';
 import { withUtf16 } from '@/engine/pdfium/memory';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { searchDocument, type SearchHit } from '@/engine/pdfium/textsel';
+import { searchDocument, searchPage, type SearchHit } from '@/engine/pdfium/textsel';
 import { saveDocumentBytes } from './helpers/fixtures';
 
 const yields = vi.hoisted(() => ({ count: 0 }));
@@ -77,5 +77,14 @@ describe('searchDocument', () => {
     );
     expect(hits).toBeNull();
     expect(searched).toEqual([0, 1]);
+  });
+
+  it("searchPage reads a page's text once for all its hits", async () => {
+    open = await textPages(1);
+    const load = vi.spyOn(open.m, 'FPDFText_LoadPage');
+    const hits = searchPage(open, 0, 'o');
+    expect(hits).toHaveLength(3);
+    expect(hits.every((hit) => hit.rects.length > 0)).toBe(true);
+    expect(load).toHaveBeenCalledTimes(1);
   });
 });

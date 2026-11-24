@@ -2,6 +2,7 @@
 <script lang="ts">
   import { ChevronDown, ChevronUp, X } from 'lucide';
   import { searchDocument, type SearchHit } from '@/engine/pdfium/textsel';
+  import { searchPageHits } from '@/app/render/pageMirror';
   import { documentStore } from '@/app/stores/documentStore';
   import { annotationStore } from '@/app/stores/annotationStore';
   import { viewStore } from '@/app/stores/viewStore';
@@ -46,6 +47,7 @@
     const timer = setTimeout(() => {
       void searchDocument(doc, text, options, {
         signal: controller.signal,
+        page: (index) => searchPageHits(doc, index, text, options),
         onHits: (found) => {
           if (!shown || performance.now() - lastShown >= 100) show(found);
         },

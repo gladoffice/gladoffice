@@ -16,8 +16,12 @@ vi.mock('@/app/render/renderQueue', () => ({
   ...queue,
   RenderCancelled: class RenderCancelled extends Error {},
 }));
-vi.mock('@/engine/pdfium/render', () => ({
-  renderThumbnail: () => ({ width: 120, height: 170, data: new Uint8ClampedArray(120 * 170 * 4) }),
+vi.mock('@/app/render/pageMirror', () => ({
+  renderPageBitmap: async () => ({
+    width: 120,
+    height: 170,
+    data: new Uint8ClampedArray(120 * 170 * 4),
+  }),
 }));
 
 /** One observer per thumbnail; `report` plays the browser telling it where its node is. */
