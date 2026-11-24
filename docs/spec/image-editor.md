@@ -192,8 +192,9 @@ fits the width and Ctrl+Alt+1 shows 100 %`, `the Zoom button's menu sets the Zoo
 - **Smoothing** (owner, 2026-11-23; Photoshop's Smoothing in its pulled-string form): the
   stroke's pen trails the pointer on a string. Within a radius of the pen the pointer moves
   freely and the pen stays; past it the pen is pulled along behind the pointer, so a shaky
-  hand draws a calm curve. The radius is in screen pixels, smoothing 0–90 % × 0.6, so 40 %
-  (the default) is 24 px on screen at any zoom and 0 % paints at the pointer. The string starts
+  hand draws a calm curve. The radius is in screen pixels, smoothing 0–90 % × 0.6, so 10 %
+  (the default, as Photoshop's; 40 % before 2026-11-24, owner) is 6 px on screen at any zoom
+  and 0 % paints at the pointer. The string starts
   slack and grows (owner bug report, 2026-11-24: "the stroke only starts after the pointer has
   moved a long way, so it is much shorter than the drag"): the stroke starts at the press point,
   the radius is at most half the way the pointer has travelled since the press, so the pen
@@ -204,7 +205,7 @@ fits the width and Ctrl+Alt+1 shows 100 %`, `the Zoom button's menu sets the Zoo
   effect (owner: "smoothing does nothing"). One filter (`Smoother`, `src/paint.ts`) serves
   every tool that shows the option: Brush, Eraser, Smudge and the brush-like tools (blur,
   sharpen, dodge, burn, clone stamp, healing brushes). Acceptance (`tests/smoothing.test.ts`):
-  `with no smoothing the pen is at the pointer`, `the pen moves with the pointer's first move:
+  `the smoothing is 10 % by default`, `with no smoothing the pen is at the pointer`, `the pen moves with the pointer's first move:
 the string grows to half the way travelled`, `the pen stays while the pointer moves inside
 the string's radius`, `past the radius the pen follows at the radius, along the pointer's
 path`, `the radius is in screen pixels: zoomed in it is smaller in picture pixels`,

@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // A painting tool's drag (docs/spec/image-editor.md, Tools › Smoothing): the stroke starts at
 // the press point, follows the pointer from its first move, and ends at the release point,
-// with the default smoothing (40 %: a 24 px string at 100 %). Brush, Eraser and Smudge are
+// with the default smoothing (10 %, as Photoshop's: a 6 px string at 100 %). Brush, Eraser and Smudge are
 // dragged on the editor's canvas; the brush-like and retouch tools through their handlers.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -14,7 +14,7 @@ import { heal } from '../src/tools/heal'
 import { spotHeal } from '../src/tools/spot-heal'
 import { stamp } from '../src/tools/stamp'
 import { burn, dodge } from '../src/tools/tone.svelte'
-import { at, mountEditor, solid, stubBrowser } from './harness'
+import { at, found, mountEditor, solid, stubBrowser } from './harness'
 
 /** an 80 × 30 picture fits the 400 × 300 viewport at 100 %, its top-left corner at (160, 135) */
 const W = 80
@@ -61,6 +61,11 @@ describe('painting drag', () => {
     await fireEvent.pointerUp(canvas, event(B, 0))
     return { pressed, first, end: seen.right }
   }
+
+  it('the smoothing is 10 % by default', async () => {
+    const { $ } = mountEditor()
+    expect((await found<HTMLInputElement>($, '[data-pe-smoothing]', 5000)).value).toBe('10')
+  })
 
   it('a brush drag paints from the press point, follows the pointer from the first move and ends at the release', async () => {
     const { doc, $ } = mountEditor({ doc: new PictureDoc(W, H, solid(W, H, [255, 255, 255, 255])) })

@@ -83,7 +83,7 @@ export class EditorState {
   readonly handlers = new Map<ToolId, ToolHandler>()
 
   colors = $state({ foreground: '#000000', background: '#ffffff' })
-  brush = $state({ size: 16, opacity: 100, hardness: 70, smoothing: 40, strength: 60 })
+  brush = $state({ size: 16, opacity: 100, hardness: 70, smoothing: 10, strength: 60 })
   tolerance = $state(15)
   contiguous = $state(true)
   featherRadius = $state(4)
