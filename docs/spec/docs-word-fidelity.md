@@ -50,8 +50,6 @@ Tests:
 
 <!-- Sections 3 onwards are filled in by the fix that lands them. -->
 
-<!-- Sections are numbered as in the review; each fix adds its own. -->
-
 ## 4. Page, column and section breaks
 
 - **Page break before, in a table.** `w:pageBreakBefore` on the first paragraph of a table's
