@@ -4,6 +4,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import JSZip from 'jszip'
+import { strFromU8, unzipSync } from 'fflate'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import {
@@ -143,13 +144,17 @@ test('docx saves as dotx with the template content type and reopens', async ({ p
 test('docx saves as .gladdoc and the tab reopens on it; a .gladdoc opens and saves with its ids', async ({
   page,
 }, info) => {
-  const { gladdocToDocx, isGladdocZip, unpackGladdoc } = await import('@gladoffice/gladdoc')
+  // the package read with a plain ZIP reader: `mimetype` first, the body as text lines
+  const body = (bytes: Uint8Array) => {
+    const entries = unzipSync(bytes)
+    expect(Object.keys(entries)[0]).toBe('mimetype')
+    expect(strFromU8(entries.mimetype!)).toBe('application/vnd.gladoffice.document+zip')
+    return strFromU8(entries['text/document.gdt']!)
+  }
   await typedDocument(page)
   const saved = await saveDownload(page, info, 'Formats.gladdoc', 'gladdoc')
   expect(saved.download.suggestedFilename()).toBe('Formats.gladdoc')
-  expect(isGladdocZip(saved.bytes)).toBe(true)
-  const zip = await JSZip.loadAsync(gladdocToDocx(unpackGladdoc(saved.bytes)))
-  expect(await zip.file('word/document.xml')!.async('string')).toContain(PROBE)
+  expect(body(saved.bytes)).toContain(PROBE)
   // a full-fidelity format: the tab now edits the saved file
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Formats.gladdoc')
   const reopened = await editor(page, 'docs')
@@ -157,8 +162,7 @@ test('docx saves as .gladdoc and the tab reopens on it; a .gladdoc opens and sav
   await expect(content).toContainText(PROBE)
   // an edit saves as .gladdoc again, keeping the paragraph's id
   const ids = (bytes: Uint8Array) =>
-    new TextDecoder()
-      .decode(unpackGladdoc(bytes).get('text/document.gdt'))
+    body(bytes)
       .split('\n')
       .flatMap((line) => /^([0-9a-z]{8}) /.exec(line)?.[1] ?? [])
   await content.press('End')
@@ -171,7 +175,7 @@ test('docx saves as .gladdoc and the tab reopens on it; a .gladdoc opens and sav
   await again.saveAs(path)
   const bytes = new Uint8Array(await readFile(path))
   expect(ids(bytes)).toEqual(ids(saved.bytes))
-  expect(new TextDecoder().decode(unpackGladdoc(bytes).get('text/document.gdt'))).toContain('more')
+  expect(body(bytes)).toContain('more')
 })
 
 test('the Save as type chooser cancels cleanly and names what a format loses', async ({ page }) => {
