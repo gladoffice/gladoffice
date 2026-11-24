@@ -2,7 +2,7 @@
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
-  import CanvasScrollbars from '@gladoffice/ui/svelte/CanvasScrollbars.svelte'
+  import CanvasScrollbars from '@gladoffice/ui/svelte/CanvasScrollbarsLazy.svelte'
   import type { PictureDoc } from './doc'
   import { stringsFor } from './i18n'
   import { PACKS } from './packs'

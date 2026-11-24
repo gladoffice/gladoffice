@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import CanvasScrollbars from '@gladoffice/ui/svelte/CanvasScrollbars.svelte'
+  import CanvasScrollbars from '@gladoffice/ui/svelte/CanvasScrollbarsLazy.svelte'
   import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   import { setContext, untrack } from 'svelte'
   import { createRenderIdScope } from '../../io/render-ids'

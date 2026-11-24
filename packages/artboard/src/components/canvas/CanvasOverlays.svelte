@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import CanvasScrollbars from '@gladoffice/ui/svelte/CanvasScrollbars.svelte'
+  import CanvasScrollbars from '@gladoffice/ui/svelte/CanvasScrollbarsLazy.svelte'
   import { editor, FIT_MARGIN, VIDEO_FIT_MARGIN } from '../../store/editorStore.svelte'
   import { isVideo } from '../../video/model'
   import LazyPart from '../LazyPart.svelte'

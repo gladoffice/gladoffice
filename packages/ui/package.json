@@ -56,7 +56,7 @@
     "./shape-library": "./src/shape-library.ts",
     "./strings-image-viewer": "./src/strings-image-viewer.ts",
     "./style-favourites": "./src/style-favourites.ts",
-    "./svelte/CanvasScrollbars.svelte": "./src/svelte/CanvasScrollbars.svelte",
+    "./svelte/CanvasScrollbarsLazy.svelte": "./src/svelte/CanvasScrollbarsLazy.svelte",
     "./svelte/ColorDropdown.svelte": "./src/svelte/ColorDropdown.svelte",
     "./svelte/ColorPicker.svelte": "./src/svelte/ColorPicker.svelte",
     "./svelte/Dropdown.svelte": "./src/svelte/Dropdown.svelte",
