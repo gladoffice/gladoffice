@@ -9,6 +9,7 @@ import { GLADOFFICE_MIME } from './formats'
 import { createDocument, createImage, createShape, createText } from '../utils/factory'
 import { createMedia } from '../media/media'
 import type { ArtboardDocument } from '../types'
+import { checkDesign } from '../agent/validate'
 
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
@@ -161,6 +162,14 @@ describe('.glad package', () => {
       expect(() => parseGladOfficeFile(JSON.stringify(bad))).toThrow(
         `Not a valid .glad design file: unknown field ${path}; another tool's data belongs in "extensions"`,
       )
+  })
+
+  it('the design check names an unknown field, as the reader refuses it', () => {
+    const doc = createDocument({ name: 'x', width: 10, height: 10 })
+    doc.pages[0]!.elements.push({ ...createShape(), note: 'x' } as never)
+    expect(checkDesign(doc).errors).toContain(
+      'unknown field pages[0].elements[0].note; another tool\'s data belongs in "extensions"',
+    )
   })
 
   it('extensions round-trip verbatim at document, page and element level', async () => {

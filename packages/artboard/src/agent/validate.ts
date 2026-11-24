@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import manifest from '@gladoffice/fonts/hosted/manifest.json'
+import { strayField } from '../export/glad-strict'
 import { SHAPES } from '../data/shapes'
 import type { ArtboardDocument } from '../types'
 import {
@@ -87,5 +88,8 @@ export interface DesignVerdict {
 /** The validator's verdict, split as `gladoffice design check` splits it. */
 export function checkDesign(doc: ArtboardDocument): DesignVerdict {
   const { errors, warnings } = validateDocument(doc, designCatalog())
+  // a field a .glad may not have: the file would not open (design.md, Strict fields)
+  const field = strayField(doc as unknown as Record<string, unknown>)
+  if (field) errors.push(`unknown field ${field}; another tool's data belongs in "extensions"`)
   return { errors, warnings: warnings.map(({ message }) => message) }
 }

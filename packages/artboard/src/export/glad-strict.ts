@@ -43,7 +43,7 @@ const inPage = (page: unknown, path: string) =>
     : undefined
 
 /** The path of the first field a schema 4 document may not have, else undefined. */
-function strayField(doc: Json): string | undefined {
+export function strayField(doc: Json): string | undefined {
   const masters = Array.isArray(doc.masters) ? doc.masters : []
   return (
     stray(doc, DOC, '') ??

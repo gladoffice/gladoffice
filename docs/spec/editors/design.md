@@ -456,7 +456,9 @@ Video).
   `bun run gen:glad-fields` writes from `packages/artboard/src/types.ts` (a test keeps it
   current). Any other field is refused with its path, as the newer schema is: "Not a valid
   .glad design file: unknown field pages[0].elements[3].note; another tool's data belongs in
-  "extensions"" (`glad-strict.ts`, the reader, the CLI and the MCP tools alike). A new field
+  "extensions"" (`glad-strict.ts`, the reader, the CLI and the MCP tools alike); the design
+  check (`checkDesign`: `gladoffice design check`, the MCP `design_check` and every design
+  write) names such a field as an error, so a tool never writes a file the reader refuses. A new field
   always comes with a new schema. The exception is `extensions`, allowed at document, page
   and element level: a JSON object (anything else is refused) whose contents are kept
   verbatim, written back on save, and never read or checked. The published JSON Schema
@@ -512,6 +514,7 @@ Video).
   - `a file made with a newer GladOffice is refused, never opened with fields dropped`
   - `an unknown field is refused with its path, at document, page and element level`
   - `extensions round-trip verbatim at document, page and element level`
+  - `the design check names an unknown field, as the reader refuses it`
   - `glad-fields.ts is generated from the model's types`
   - `sniffMagic names a .glad and reads its kind without unzipping`
   - `a media file whose bytes do not match its name is refused`
