@@ -35,8 +35,9 @@ describe('gladoffice and .gladdoc', () => {
     const c = await run(['convert', DOCX, zip, '--json'])
     expect(c.code, c.stderr).toBe(0)
     expect(isGladdocZip(new Uint8Array(readFileSync(zip)))).toBe(true)
-    // --to and --out say the same
-    const zip2 = join(dir, 'lists2.gladdoc')
+    // --to and --out say the same (the name, in document.json, from the file name)
+    mkdirSync(join(dir, 'b'))
+    const zip2 = join(dir, 'b', 'lists.gladdoc')
     expect((await run(['convert', DOCX, '--to', 'gladdoc', '--out', zip2])).code).toBe(0)
     expect(readFileSync(zip2)).toEqual(readFileSync(zip))
 
@@ -57,12 +58,14 @@ describe('gladoffice and .gladdoc', () => {
     expect(c.code, c.stderr).toBe(0)
     expect(statSync(folder).isDirectory()).toBe(true)
     // the folder holds exactly the ZIP's entries
-    const zip = join(dir, 'zip.gladdoc')
+    mkdirSync(join(dir, 'zip'))
+    const zip = join(dir, 'zip', 'lists.gladdoc')
     expect((await run(['convert', DOCX, zip])).code).toBe(0)
     const fromZip = unpackGladdoc(new Uint8Array(readFileSync(zip)))
     expect(readPackageFolder(folder)).toEqual(fromZip)
     // --folder says the same
-    const flagged = join(dir, 'flagged.gladdoc')
+    mkdirSync(join(dir, 'flagged'))
+    const flagged = join(dir, 'flagged', 'lists.gladdoc')
     expect((await run(['convert', DOCX, '--to', 'gladdoc', '--out', flagged, '--folder'])).code).toBe(0)
     expect(readPackageFolder(flagged)).toEqual(fromZip)
     // and the folder converts back
@@ -90,7 +93,7 @@ describe('gladoffice and .gladdoc', () => {
     writeFileSync(
       ops,
       JSON.stringify([
-        { op: 'findReplace', find: 'Fire extinguishers in date', replace: 'Fire extinguishers checked' },
+        { op: 'findReplace', find: 'Fire extinguishers in date', replace: 'Fire extinguishers in-date' },
       ]),
     )
     const index = texts.indexOf('Fire extinguishers in date')
@@ -99,16 +102,22 @@ describe('gladoffice and .gladdoc', () => {
       const r = await run(['docs', 'apply', path, '--ops', ops, '--json'])
       expect(r.code, r.stderr).toBe(0)
       written = r.json().detail.gladdoc.written ?? []
-      expect((await blockTexts(path))[index]).toBe('Fire extinguishers checked')
+      expect((await blockTexts(path))[index]).toBe('Fire extinguishers in-date')
     }
     expect(isGladdocZip(new Uint8Array(readFileSync(zip)))).toBe(true)
     expect(existsSync(join(folder, '.git', 'HEAD'))).toBe(true)
-    // only the changed text file was written, and its blocks keep their ids
+    // only the changed text file was written, and the blocks the edit left keep their ids
+    // (the edited one too once the engine keeps an edited paragraph's w14:paraId)
     const after = gdtFiles(folder)
     const changed = [...after.keys()].filter((name) => before.get(name) !== after.get(name))
     expect(changed).toHaveLength(1)
     expect(written).toEqual(changed)
-    expect(ids(after.get(changed[0]!)!)).toEqual(ids(before.get(changed[0]!)!))
+    const [oldIds, newIds] = [before, after].map((m) => ids(m.get(changed[0]!)!))
+    const edited = after.get(changed[0]!)!.split('\n').findIndex((l) => l.includes('in-date'))
+    const editedId = ids(after.get(changed[0]!)!.split('\n')[edited]!)[0]
+    expect(newIds.filter((id) => id !== editedId)).toEqual(
+      oldIds.filter((_, i) => newIds[i] !== editedId),
+    )
   })
 
   it('gladdoc check names a conflict marker', async () => {
