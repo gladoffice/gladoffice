@@ -380,6 +380,8 @@ export function validateBarEvents(events: NoteEvent[], at: string): void {
         'one dot is allowed on whole to 32nd notes, two dots on whole to 16th',
         `${at}[${e}].dur`,
       )
+    if (event.tie && event.pitch === null)
+      throw new MusicFileError('a rest is not tied', `${at}[${e}].tie`)
     if (Array.isArray(event.tie) && event.tie.some((p) => !eventPitches(event).includes(p)))
       throw new MusicFileError('a tie lists only pitches of its event', `${at}[${e}].tie`)
     if (event.chord && event.pitch === null)

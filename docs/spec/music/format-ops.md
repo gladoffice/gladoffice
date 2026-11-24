@@ -33,7 +33,7 @@ repository's scores were converted by `packages/music-library/scripts/compact-fo
   unknown keys, wrong types, an unknown `format`, a `schema` other than 1, unknown track
   ids in `notes` or `patterns`,
   notes for an auto track, duplicate ids, `form` naming an unknown section, a duration
-  outside the allowed set, a tuplet group that does not close, a grace note that is a
+  outside the allowed set, a tuplet group that does not close, a tie on a rest, a grace note that is a
   rest, tied or starts a tuplet, an ornament without the auxiliary its type needs,
   `hairpinText` without a starting hairpin, a two-note tremolo with no following
   event in its voice, `tempoAt` positions that are not increasing inside the bar, a
@@ -48,15 +48,18 @@ repository's scores were converted by `packages/music-library/scripts/compact-fo
   well-formed but questionable (a bar that is not full, a note out of an instrument's
   range, an unknown chord symbol, a parameter out of range) open, and `check` reports
   them.
-- A score has at most 512 bars per section, 64 sections and 256 form entries;
+- A score has at most 4096 bars per section (the library's longest is 943), 64 sections and 256 form entries;
   structural ops reject growth past these shared file limits atomically, including
   the form entry appended when a section is added or duplicated.
 
 ### The envelope
 
-Keys in this order; objects that fit in 96 characters are on one line, every element
-of an array of objects (a track, a deviation) is on one line, and every bar string is on
-its own line, so a change to one bar is a one-line diff.
+Keys in this order, two spaces of indent. An object or array that fits in 96 characters
+with its indent and key is on one line; an array that does not has one element per line,
+each on one line however long (a track, a deviation). Every entry of a per-bar list
+(`bars`, `notes`, `barPatterns`: a string or `null`) is on its own line, and an object
+holding one opens up, so a change to one bar is a one-line diff. The example is byte for
+byte what the writer writes.
 
 ```json
 {
@@ -70,7 +73,12 @@ its own line, so a change to one bar is a one-line diff.
     {"id": "melody", "name": "Violin", "kind": "notes", "instrument": {"preset": "violin", "params": {}}, "mix": {"gainDb": 0, "pan": 0, "reverbSend": 0.2, "mute": false, "solo": false}},
     {"id": "kick", "name": "Kick", "kind": "auto", "role": "drums", "pattern": "drums steps=0.9,0,0,0,0.7,0,0,0,0.9,0,0,0,0.7,0,0,0", "instrument": {"preset": "kick", "params": {}}, "mix": {"gainDb": -3, "pan": 0, "reverbSend": 0, "mute": false, "solo": false}}
   ],
-  "master": {"reverb": {"decay": 1.8, "preDelayMs": 20, "damping": 0.5, "wet": 0.18}, "driveDb": 1.6, "gainDb": 0, "limiter": true},
+  "master": {
+    "reverb": {"decay": 1.8, "preDelayMs": 20, "damping": 0.5, "wet": 0.18},
+    "driveDb": 1.6,
+    "gainDb": 0,
+    "limiter": true
+  },
   "sections": [
     {
       "id": "a",
@@ -85,7 +93,12 @@ its own line, so a change to one bar is a one-line diff.
           "A4/4 G4/4 F#4/4 E4/4;1) v2: D4/2 C#4/2"
         ]
       },
-      "barPatterns": {"kick": [null, "silent"]}
+      "barPatterns": {
+        "kick": [
+          null,
+          "silent"
+        ]
+      }
     }
   ]
 }
@@ -144,7 +157,10 @@ vel     = number                          ; 0 to 1; none: 1
 
 Pitches are spelled as the bar's key spells them (`pitchName`, the names `music_read`
 shows); any spelling of a pitch reads. A number is written as JSON writes it, rounded to
-six decimals.
+six decimals, and read only in JSON's number syntax (`-?(0|[1-9][0-9]*)(.[0-9]+)?`, then
+an optional exponent): `0x10`, `.5`, `+1`, `01` or `Infinity` is a grammar error. A
+whole number (a voice, a duration, a tuplet, a slur, a verse, a beat, a tremolo, an
+ending) is the same syntax without fraction or exponent, so it has no leading zero.
 
 | Mark                                                          | Model                                          |
 | ------------------------------------------------------------- | ---------------------------------------------- |
@@ -168,7 +184,8 @@ six decimals.
 | `lyric=Twin-`, `lyric2=-kle_`, one per verse, in order        | `lyric` (below)                                |
 | `blend`                                                       | `blend`                                        |
 
-A lyric is `lyric` (verse 1) or `lyricN=` (verse N), then the syllable: a leading `-`
+A lyric is `lyric=` (verse 1) or `lyricN=` (verse N, 2 or more), then the syllable;
+verse 1 has the one spelling, so `lyric1=` (or `lyric02=`) is not a mark: a leading `-`
 for `middle` and `end`, a trailing `-` for `begin` and `middle`, then `_` for `extend`
 (`Twin-` begin, `-kle-` middle, `-kle` end, `star` a whole word, `star_` a held word).
 
@@ -208,8 +225,11 @@ string`, `bar strings round-trip every bar mark and braced chord symbols`, `patt
 strings round-trip every role and silent`, `text with spaces, braces and backslashes is
 braced and escaped`, `a grammar error names the bar string and the token`, `pitches are
 spelled in the bar's key and any spelling reads`, `a JSON score of the old layout is
-refused`; (`packages/music-library/tests/compact-format.test.ts`): `every library piece
-and fixture reads back deep-equal from its own text`.
+refused`, `the spec's envelope example is exactly what the writer writes`, `numbers are
+JSON numbers and other number text is refused`, `a lyric of verse 1 is lyric=, and lyric1=
+is refused`, `a tie on a rest is refused`;
+(`packages/music-library/tests/compact-format.test.ts`): `every library piece and fixture
+reads back deep-equal from its own text`.
 
 ## Op catalog
 
