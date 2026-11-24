@@ -143,7 +143,11 @@ describe('PPTX import', () => {
     } finally {
       ;(globalThis as { scheduler?: unknown }).scheduler = scheduler
     }
-    expect(events).toEqual(['1/3', 'yield', '2/3', 'yield', '3/3', 'yield'])
+    // the engine's parse gives it back after each slide too, before the conversion starts
+    expect(events).toEqual([
+      ...['yield', 'yield', 'yield'],
+      ...['1/3', 'yield', '2/3', 'yield', '3/3', 'yield'],
+    ])
   })
 
   it('exported deck re-imports to the same document', async () => {

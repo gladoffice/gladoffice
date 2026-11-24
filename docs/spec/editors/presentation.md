@@ -236,8 +236,9 @@ an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
     objects, clips the browser cannot play, bevelled or vertical table cells) shows as
     its stored picture or a placeholder, and saving keeps it byte for byte while it is
     left alone. Layout and master placeholders are flattened on import.
-  - The import gives the page back between slides (`yieldToMain`), so a large deck never
-    holds the window in one long task, and reports each slide done (`importPptx`'s
+  - The import gives the page back between slides (`yieldToMain`), both while the engine
+    parses them (`openPptx`'s `betweenSlides`) and while they become pages, so a large deck
+    never holds the window in one long task, and reports each slide done (`importPptx`'s
     `progress(n, count)`). Once it has run 250 ms, the editor shows "Opening slide {n} of
     {count}…" in the conversion progress box (without Cancel: the import cannot stop
     halfway) and tells the shell (`onOpeningProgress`) so its loading screen does not cover

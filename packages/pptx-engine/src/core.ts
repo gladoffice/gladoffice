@@ -660,7 +660,11 @@ function buildDecorations(
   return out
 }
 
-export async function openPptx(bytes: Uint8Array): Promise<OpenedPptx> {
+export async function openPptx(
+  bytes: Uint8Array,
+  /** awaited after each slide's parse, so a page can give its main thread back */
+  betweenSlides?: () => Promise<void>,
+): Promise<OpenedPptx> {
   const archive = await PackageArchive.open(bytes)
   const { size, slidePaths } = archive.readPresentation()
 
@@ -668,6 +672,7 @@ export async function openPptx(bytes: Uint8Array): Promise<OpenedPptx> {
   for (const slidePath of slidePaths) {
     const slide = parseSlideFromArchive(archive, slidePath)
     if (slide) slides.push(slide)
+    await betweenSlides?.()
   }
 
   const deck: SlideDeck = { slides, size, originalHash: archive.originalHash }

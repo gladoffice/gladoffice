@@ -213,7 +213,8 @@ export async function importPptx(
 }> {
   // an XML part no parser here could hold (docs/spec/quality.md, Malformed files)
   assertXmlPartsWithinLimit(bytes)
-  const opened = await openPptx(bytes)
+  // the parse, too, gives the page back after each slide (presentation.md, Opening PowerPoint files)
+  const opened = await openPptx(bytes, yieldToMain)
   const source: PptxSource = { pages: {} }
   const { deck, archive } = opened
   // PowerPoint 365 3D models: their reader loads only for a deck with a GLB part, so the
