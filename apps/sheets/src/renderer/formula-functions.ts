@@ -2,15 +2,44 @@
 // Modified by GladOffice.
 import {
   functionDate,
+  functionText,
   IFunctionService,
   NumberValueObject,
+  StringValueObject,
   type BaseValueObject,
   type BaseFunction,
   type FUNCTION_NAMES_DATE,
 } from '@univerjs/engine-formula'
+import { isCalendarDatePattern } from './numfmt-fix'
 import type { UniverRuntime } from './univer-state'
 
-// Convert at the date-function boundary; arithmetic and stored serials keep their epoch.
+const [BuiltinText] = (functionText as [new (name: string) => BaseFunction, string][]).find(
+  ([, name]) => name === 'TEXT',
+)!
+
+/// TEXT formats a calendar date in the workbook's epoch, as the grid shows it, and a
+/// logical value as the text TRUE/FALSE so a text section applies (Univer returned the
+/// logical value itself).
+function textExecutor(is1904: () => boolean): BaseFunction {
+  return new (class extends BuiltinText {
+    override calculate(value: BaseValueObject, format: BaseValueObject): BaseValueObject {
+      const pattern = `${format.getValue()}`
+      // numfmt types elapsed seconds ([s].000) as a date; they keep the magnitude too.
+      const shift =
+        is1904() && !format.isArray() && isCalendarDatePattern(pattern) && !/\[s+\]/i.test(pattern)
+      const convert = (v: BaseValueObject) =>
+        v.isBoolean()
+          ? StringValueObject.create(v.getValue() ? 'TRUE' : 'FALSE')
+          : shift && v.isNumber()
+            ? NumberValueObject.create(+v.getValue() + 1462)
+            : v
+      const input = value.isArray() ? value.map(convert) : convert(value)
+      return super.calculate(input, format) as BaseValueObject
+    }
+  })('TEXT')
+}
+
+// Convert at the date-function boundary (and TEXT); arithmetic and stored serials keep their epoch.
 export function installDateFunctions(
   runtime: UniverRuntime,
   is1904: () => boolean,
@@ -20,8 +49,10 @@ export function installDateFunctions(
     new (name: FUNCTION_NAMES_DATE) => BaseFunction,
     FUNCTION_NAMES_DATE,
   ][]
-  const originals = dates.map(([, name]) => service.getExecutor(name)).filter((x) => x != null)
-  const executors = dates.map(
+  const originals = [...dates.map(([, name]) => name), 'TEXT']
+    .map((name) => service.getExecutor(name))
+    .filter((x) => x != null)
+  const executors: BaseFunction[] = dates.map(
     ([Builtin, name]) =>
       new (class extends Builtin {
         override calculate(...args: BaseValueObject[]): BaseValueObject {
@@ -67,6 +98,7 @@ export function installDateFunctions(
         }
       })(name),
   )
+  executors.push(textExecutor(is1904))
   service.registerExecutors(...executors)
   const timer = setTimeout(() => service.registerExecutors(...executors), 0)
   return {

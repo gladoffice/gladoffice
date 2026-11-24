@@ -120,6 +120,7 @@ import { installIfsEmptySetFix } from '../ifs-empty-set'
 import { installCriteriaCompareCacheFix } from '../criteria-compare-cache'
 import { installRateFallback } from '../rate-function'
 import { installDateFunctions } from '../formula-functions'
+import { installSheetRangeReferences } from '../formula-3d-reference'
 import { cellEditRefusal } from '../sheet-edit-guard'
 import { flushPendingChartDataSync } from '../visual-edit-sync'
 import { hyperlinkEditAt } from '../edit-journal'
@@ -411,6 +412,8 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     runtime,
     () => lazyWorkbookRef.current?.file.date1904 === true,
   )
+  // 3D references (Sheet1:Sheet4!C1) read every sheet in the span.
+  const sheetRangeReferencesDisposable = installSheetRangeReferences(runtime)
   // MINIFS/MAXIFS over zero matching cells return 0, not blank.
   const ifsEmptySetDisposable = installIfsEmptySetFix(runtime)
   // Repeated *IF(S) '=' compares on text columns survive the inverted-
@@ -879,6 +882,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     cellFilenameDisposable.dispose()
     rateFallbackDisposable.dispose()
     dateFunctionsDisposable.dispose()
+    sheetRangeReferencesDisposable.dispose()
     ifsEmptySetDisposable.dispose()
     criteriaCompareCacheDisposable.dispose()
     formulaLexerFixDisposable.dispose()
