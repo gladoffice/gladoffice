@@ -152,7 +152,7 @@ describe('layers', () => {
     await fireEvent.change(field)
     expect(field.value).toBe('300')
     // the arrow opens the slider under the field
-    await fireEvent.click(field.parentElement!.querySelector('.gladoffice-slider-arrow')!)
+    await fireEvent.click(field.closest('.gladoffice-slider-field')!.querySelector('.gladoffice-slider-arrow')!)
     const slider = root.querySelector<HTMLInputElement>('[data-pe-size-slider]')!
     expect(slider.value).toBe('300')
     await fireEvent.input(slider, { target: { value: '40' } })

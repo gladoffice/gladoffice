@@ -627,8 +627,8 @@ the status bar's zoom group, not on the rail (above).
   magnetic lasso, Straighten, Liquify's size and strength, the text's size and its shadow's
   opacity) is the shared **slider field**
   (`@gladoffice/ui/svelte/SliderField.svelte`, shell.md, Slider field; owner decision,
-  2026-11-23): a number field with a small arrow that opens the slider under it, as in
-  Photoshop's Opacity. Acceptance (`tests/slider-fields.test.ts`): `every slider of the
+  2026-11-23 and 2026-11-24): a number field, its unit inside the box, with a small arrow;
+  the slider shows under it while the field has the focus, as in Photoshop's Opacity. Acceptance (`tests/slider-fields.test.ts`): `every slider of the
   options bar is a slider field`.
 - **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
   **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Content-aware
@@ -2325,7 +2325,7 @@ press closes it (the button is pressed while the sheet is open). Everything in i
 in the column. **Brush size** (#24, I-N8; owner decision, 2026-11-23): the Size of the Brush, Eraser,
 Smudge, the brush-like tools (blur, sharpen, dodge, burn, clone stamp, healing brushes) and
 Quick selection is a slider field (shell.md, Slider field): a number field (1–300 px) shows
-the size and takes a typed one, and its arrow opens the slider; an empty or half-typed
+the size and takes a typed one, and the slider shows while it has the focus; an empty or half-typed
 field changes nothing. **Slider fields everywhere** (owner decision, 2026-11-23): every
 slider with a number in the editor is a slider field: the options bar's (Options bar,
 above), the adjustment dialogs' (Brightness/Contrast, Hue/Saturation and every adjustment
