@@ -9,6 +9,7 @@ import type {
   NavigateTarget,
 } from './agent'
 import type { ExportSettings } from './export-settings'
+import type { FontEmbedSetting, FontEmbedState } from './font-embed'
 import type { DirectoryHandleLike } from './directory-handle'
 export type EditorKind =
   | 'docs'
@@ -234,6 +235,11 @@ export interface EditorSaveOptions {
    */
   settings?: { quality?: number; bitrate?: number }
   /**
+   * The font embedding the user chose in Save As (docs/spec/font-embedding.md, 2): the
+   * editor stores it in the document before it encodes. Omitted: the stored setting.
+   */
+  fonts?: FontEmbedSetting
+  /**
    * A slow step (a format conversion downloading, starting or running) is still moving;
    * each call restarts the shell's capture timeout, so only a stalled save times out.
    */
@@ -269,6 +275,8 @@ export interface SaveFormat {
    * only where `files.canSaveFolders()` and saves with `SaveOptions.folder`
    */
   folder?: true
+  /** the format embeds fonts: Save As shows the Embed fonts row (docs/spec/font-embedding.md, 2) */
+  fonts?: true
 }
 
 /** The shell's libraries (docs/spec/libraries.md, 1). */
@@ -306,6 +314,11 @@ export interface EditorHandle {
   save(options?: EditorSaveOptions): Promise<EditorCapture>
   /** The formats Save As offers, the current one included; omitted = only the current one. */
   saveFormats?(): SaveFormat[]
+  /**
+   * The fonts the document uses with their embedding status, and its stored setting, for
+   * the Save As row (docs/spec/font-embedding.md, 2). Only editors whose formats embed fonts.
+   */
+  fontEmbedding?(): Promise<FontEmbedState>
   /** The shell wrote the file, perhaps under a new name (Save As). */
   saved?(file: OfficeFile): void
   /**

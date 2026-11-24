@@ -14,6 +14,7 @@
     "./width": "./src/width.ts",
     "./picture": "./src/picture.ts",
     "./woff2": "./src/woff2.ts",
+    "./embed": "./src/embed/index.ts",
     "./FontPicker.svelte": "./src/FontPicker.svelte",
     "./hosted/manifest.json": "./hosted/manifest.json",
     "./face-rule": "./src/face-rule.ts",
