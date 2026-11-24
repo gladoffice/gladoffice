@@ -3,9 +3,9 @@
   /**
    * The preview frame's handles (editors.md, Auto layout and breakpoints): the right edge
    * drags the width (320–1920 px; the page stays centred, so the edge follows the pointer
-   * when the width changes by twice its travel), the bottom edge the viewport's height
-   * (320–2400 px). Keys step them; a double-click goes back to the design width or the
-   * whole page.
+   * when the width changes by twice its travel); a short bar left of the frame, at the
+   * viewport's bottom edge, the viewport's height (320–2400 px). Keys step them; a
+   * double-click or Enter goes back to the design width or height.
    */
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -74,7 +74,9 @@
   const left = $derived(editor.pan.x)
   const top = $derived(Math.max(editor.pan.y, 8) + 16)
   const span = $derived(Math.max(32, Math.min(96, frameHeight * editor.zoom - 32)))
-  const across = $derived(Math.max(32, Math.min(96, preview.width * editor.zoom - 32)))
+  /** the handles' thickness, and the height handle's length */
+  const THICK = 8
+  const SHORT = 32
 </script>
 
 <div
@@ -93,7 +95,7 @@
   data-command="responsive.preview.Preview width"
   style:left="{right + 6}px"
   style:top="{top}px"
-  style:width="8px"
+  style:width="{THICK}px"
   style:height="{span}px"
   style:cursor="ew-resize"
   onpointerdown={drag('width')}
@@ -114,21 +116,21 @@
   aria-valuemax={MAX_PREVIEW_HEIGHT}
   aria-valuenow={Math.round(frameHeight)}
   aria-valuetext={t('{width} px', { width: Math.round(frameHeight) })}
-  title={t('Drag to change the preview height; double-click for the whole page')}
+  title={t('Drag to change the preview height; double-click for the design height')}
   class="artboard-preview-handle"
   class:dragging={dragging === 'height'}
   data-preview-height-handle
   data-command="responsive.preview.Preview height"
-  style:left="{left + (preview.width * editor.zoom - across) / 2}px"
-  style:top="{bottom + 6}px"
-  style:width="{across}px"
-  style:height="8px"
+  style:left="{left - 6 - SHORT}px"
+  style:top="{bottom - THICK / 2}px"
+  style:width="{SHORT}px"
+  style:height="{THICK}px"
   style:cursor="ns-resize"
   onpointerdown={drag('height')}
-  ondblclick={() => preview.setHeight(null)}
+  ondblclick={() => preview.setHeight(preview.designHeight)}
   onkeydown={keys(
     () => frameHeight,
-    (v) => preview.setHeight(v),
+    (v) => preview.setHeight(v ?? preview.designHeight),
     MIN_PREVIEW_HEIGHT,
     MAX_PREVIEW_HEIGHT,
   )}
