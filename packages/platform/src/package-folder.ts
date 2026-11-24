@@ -16,6 +16,8 @@ export type PackageFiles = Map<string, Uint8Array>
 /** A folder, as small as reading and writing a package needs. */
 export interface PackageDirectory {
   readonly name: string
+  /** the File System Access (or desktop) handle behind it, kept for the next save */
+  readonly handle?: DirectoryHandleLike
   list(): Promise<{ name: string; kind: 'file' | 'directory' }[]>
   read(name: string): Promise<Uint8Array>
   write(name: string, bytes: Uint8Array): Promise<void>
@@ -55,6 +57,7 @@ export const isDirectoryHandle = (handle: unknown): handle is DirectoryHandleLik
 export function fsaDirectory(handle: DirectoryHandleLike): PackageDirectory {
   return {
     name: handle.name,
+    handle,
     async list() {
       const entries: { name: string; kind: 'file' | 'directory' }[] = []
       for await (const entry of handle.values())
@@ -229,23 +232,29 @@ const notAPackage = (name: string) =>
 
 /**
  * Where a folder save writes (docs/spec/gladdoc.md, Folder form): the picked folder when it
- * is empty or holds a package of this media type; else a subfolder `name` in it, refused
- * when that exists and is neither. A save never removes a file it did not write.
+ * holds a package of this media type, or is empty and named like the file (`*.gladdoc`);
+ * else a subfolder `name` in it, refused when that exists and is neither empty nor such a
+ * package. A save never removes a file it did not write.
  */
 export async function prepareSaveFolder(
   picked: PackageDirectory,
   name: string,
   mimetype: string,
-): Promise<{ dir: PackageDirectory; name: string }> {
-  const usable = async (dir: PackageDirectory) =>
-    !(await dir.list()).some((entry) => !isDotName(entry.name)) ||
-    (await folderMimetype(dir)) === mimetype
-  if (await usable(picked)) return { dir: picked, name: picked.name }
+): Promise<PackageDirectory> {
+  const extension = /\.[^.]+$/.exec(name)?.[0].toLowerCase() ?? ''
+  const empty = async (dir: PackageDirectory) =>
+    !(await dir.list()).some((entry) => !isDotName(entry.name))
+  const ours = async (dir: PackageDirectory) => (await folderMimetype(dir)) === mimetype
+  if (
+    (await ours(picked)) ||
+    (picked.name.toLowerCase().endsWith(extension) && (await empty(picked)))
+  )
+    return picked
   const existing = (await picked.list()).find((entry) => entry.name === name)
   if (existing?.kind === 'file') throw notAPackage(name)
   const dir = await picked.directory(name, true)
-  if (existing && !(await usable(dir))) throw notAPackage(name)
-  return { dir, name }
+  if (existing && !(await empty(dir)) && !(await ours(dir))) throw notAPackage(name)
+  return dir
 }
 
 /**

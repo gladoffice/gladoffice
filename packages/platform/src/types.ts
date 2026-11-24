@@ -9,6 +9,7 @@ import type {
   NavigateTarget,
 } from './agent'
 import type { ExportSettings } from './export-settings'
+import type { DirectoryHandleLike } from './package-folder'
 export type EditorKind =
   | 'docs'
   | 'sheets'
@@ -358,6 +359,11 @@ export interface OpenOptions {
 export interface SaveOptions {
   saveAs?: boolean
   /**
+   * Save As writes the package (a ZIP with a stored `mimetype`) as a folder the user picks
+   * (docs/spec/gladdoc.md, Folder form); later saves follow the tab's handle.
+   */
+  folder?: boolean
+  /**
    * The chosen format's extensions: the picker offers only these, and a picked name
    * with another extension is rejected before anything is written.
    */
@@ -387,7 +393,10 @@ export interface Platform {
     open(options?: OpenOptions): Promise<OfficeFile[]>
     fromFile(file: File): Promise<OfficeFile>
     /** Files the operating system handed over (PWA file handler, desktop file association). */
-    openHandles(handles: BrowserFileHandle[]): Promise<OfficeFile[]>
+    /** a package folder's handle opens as the package's ZIP bytes (gladdoc.md, Folder form) */
+    openHandles(handles: (BrowserFileHandle | DirectoryHandleLike)[]): Promise<OfficeFile[]>
+    /** whether Save As can write a package folder (`SaveOptions.folder`) */
+    canSaveFolders?(): boolean
     save(file: OfficeFile, options?: SaveOptions): Promise<OfficeFile>
     /**
      * Write an export (a PNG, a zip…) where the user picks, or download it; never a recent
@@ -546,6 +555,8 @@ export interface BrowserPickers {
     suggestedName: string
     types?: PickerType[]
   }): Promise<BrowserFileHandle>
+  /** Chromium and the desktop app: a folder for a package's folder form (gladdoc.md) */
+  showDirectoryPicker?(options: { mode: 'readwrite' }): Promise<DirectoryHandleLike>
 }
 
 export interface StoredFile {
@@ -555,7 +566,8 @@ export interface StoredFile {
 }
 export interface StoredHandle {
   id: string
-  handle: BrowserFileHandle
+  /** a file's, or a package folder's (docs/spec/gladdoc.md, Folder form) */
+  handle: BrowserFileHandle | DirectoryHandleLike
 }
 export type StoreName = 'files' | 'handles' | 'autosaves' | 'settings'
 export interface StorageMutation {

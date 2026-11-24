@@ -11,9 +11,9 @@ import {
   readPackageFolder,
   unpackPackage,
   writePackageFolder,
-  type DirectoryHandleLike,
   type PackageDirectory,
 } from '../src/package-folder'
+import { fsaHandle } from './fsa-memory'
 
 const DOC = 'application/vnd.gladoffice.document+zip'
 
@@ -121,22 +121,22 @@ describe('package folders', () => {
   })
 
   it('a folder save never writes into a folder that is not a package', async () => {
-    const empty = new MemoryDirectory('Empty')
-    expect(await prepareSaveFolder(empty, 'Report.gladdoc', DOC)).toEqual({
-      dir: empty,
-      name: 'Empty',
-    })
+    const empty = new MemoryDirectory('Report.gladdoc')
+    expect(await prepareSaveFolder(empty, 'Report.gladdoc', DOC)).toBe(empty)
+    // an empty folder of another name gets the document's own folder
+    const elsewhere = new MemoryDirectory('Empty')
+    expect((await prepareSaveFolder(elsewhere, 'Report.gladdoc', DOC)).name).toBe('Report.gladdoc')
 
     const package_ = new MemoryDirectory('Old.gladdoc')
     await package_.write('mimetype', strToU8(DOC))
-    expect((await prepareSaveFolder(package_, 'Report.gladdoc', DOC)).dir).toBe(package_)
+    expect(await prepareSaveFolder(package_, 'Report.gladdoc', DOC)).toBe(package_)
 
     const projects = new MemoryDirectory('Projects')
     await projects.write('notes.txt', strToU8('mine'))
     const made = await prepareSaveFolder(projects, 'Report.gladdoc', DOC)
     expect(made.name).toBe('Report.gladdoc')
-    expect(projects.entries.get('Report.gladdoc')).toBe(made.dir)
-    await writePackageFolder(made.dir, files({ mimetype: DOC }))
+    expect(projects.entries.get('Report.gladdoc')).toBe(made)
+    await writePackageFolder(made, files({ mimetype: DOC }))
     expect(projects.entries.has('notes.txt')).toBe(true)
 
     // a design package or a folder of other files under that name is refused
@@ -159,54 +159,3 @@ describe('package folders', () => {
     expect([...(await readPackageFolder(dir)).keys()]).toEqual(['mimetype'])
   })
 })
-
-/** A minimal File System Access directory handle over a map. */
-function fsaHandle(name: string): DirectoryHandleLike {
-  const children = new Map<string, Uint8Array | DirectoryHandleLike>()
-  const handle: DirectoryHandleLike = {
-    kind: 'directory',
-    name,
-    async *values() {
-      for (const [child, value] of children)
-        yield value instanceof Uint8Array
-          ? { kind: 'file' as const, name: child }
-          : { kind: 'directory' as const, name: child }
-    },
-    async getFileHandle(child, options) {
-      if (!children.has(child)) {
-        if (!options?.create) throw new DOMException('missing', 'NotFoundError')
-        children.set(child, new Uint8Array())
-      }
-      return {
-        kind: 'file' as const,
-        name: child,
-        async getFile() {
-          return new File([(children.get(child) as Uint8Array).slice()], child)
-        },
-        async createWritable() {
-          let pending = new Uint8Array()
-          return {
-            async write(bytes: Uint8Array<ArrayBuffer>) {
-              pending = bytes.slice()
-            },
-            async close() {
-              children.set(child, pending)
-            },
-          }
-        },
-      }
-    },
-    async getDirectoryHandle(child, options) {
-      const value = children.get(child)
-      if (value && !(value instanceof Uint8Array)) return value
-      if (!options?.create || value) throw new DOMException('missing', 'NotFoundError')
-      const made = fsaHandle(child)
-      children.set(child, made)
-      return made
-    },
-    async removeEntry(child) {
-      children.delete(child)
-    },
-  }
-  return handle
-}

@@ -98,9 +98,9 @@ word them.
   `platform.files.canSaveFolders()` is false (Firefox, Safari, the mobile app). The shell
   passes `SaveOptions.folder`; the platform picks a folder with the directory picker
   (`showDirectoryPicker`, or the desktop app's `pick_folder`) and writes the package
-  there only when that folder is empty or already holds a package of the same media type;
-  any other folder gets a subfolder `<name>.gladdoc` (refused when that exists and is not
-  such a package), so a save never removes a file it did not write. The tab's handle is
+  there only when that folder already holds a package of the same media type, or is empty
+  and named `*.gladdoc`; any other folder gets a subfolder `<name>.gladdoc` (refused when
+  that exists and is neither empty nor such a package), so a save never removes a file it did not write. The tab's handle is
   then the folder's: a later Save writes only the entries whose bytes changed and removes
   the entries the document no longer has, never a dot-file or dot-folder (`.git`). The
   editor never sees a folder: the platform packs the folder's entries into the ZIP form

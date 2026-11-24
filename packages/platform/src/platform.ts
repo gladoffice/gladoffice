@@ -3,6 +3,18 @@ import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browse
 import { IndexedDbStorage } from './storage'
 import { isTextFile } from './text'
 import {
+  fsaDirectory,
+  isDirectoryHandle,
+  openPackageFolder,
+  packageMimetype,
+  packPackage,
+  prepareSaveFolder,
+  unpackPackage,
+  writePackageFolder,
+  type DirectoryHandleLike,
+} from './package-folder'
+import { GLAD_MIMETYPE, GLADDOC_MIMETYPE } from './zip-head'
+import {
   isPlatformCancellation,
   PlatformError,
   PlatformCancelledError,
@@ -148,6 +160,24 @@ function browserId(): string {
   ).join('')
 }
 
+/** The packages whose folder form opens (docs/spec/gladdoc.md, Folder form). */
+const FOLDER_PACKAGES = [GLADDOC_MIMETYPE, GLAD_MIMETYPE]
+
+/** Write permission on a file's or a folder's handle, asked for when not yet granted. */
+async function ensureWritable(handle: BrowserFileHandle | DirectoryHandleLike): Promise<void> {
+  if (
+    !handle.queryPermission ||
+    (await handle.queryPermission({ mode: 'readwrite' })) === 'granted'
+  )
+    return
+  if ((await handle.requestPermission?.({ mode: 'readwrite' })) !== 'granted')
+    throw new PlatformError(
+      'Write permission was denied. Your document remains open. Use Save As to choose another destination.',
+      'permission-denied',
+      'Save file',
+    )
+}
+
 /** No database, permissions or network request is made until a capability is invoked. */
 export function createPlatform(options: PlatformOptions = {}): Platform {
   const storage = options.storage ?? new IndexedDbStorage()
@@ -156,7 +186,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   const pickers =
     options.pickers ??
     (() => (typeof window === 'undefined' ? {} : (window as unknown as BrowserPickers)))
-  const handles = new Map<string, BrowserFileHandle | null>()
+  const handles = new Map<string, BrowserFileHandle | DirectoryHandleLike | null>()
   const imported = new WeakMap<File, string>()
   const saveResults = new Map<string, SaveResult>()
   const saves = new Map<string, Promise<OfficeFile>>()
@@ -235,7 +265,25 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   }
 
   /** Read picked or launched handles, reusing the local ID of a file seen before. */
-  async function importHandles(selected: BrowserFileHandle[]): Promise<OfficeFile[]> {
+  /** A file's handle read as it is; a package folder's packed into its ZIP form. */
+  async function readHandle(
+    handle: BrowserFileHandle | DirectoryHandleLike,
+    id: string,
+  ): Promise<OfficeFile> {
+    if (!isDirectoryHandle(handle)) return readInput(await handle.getFile(), id)
+    const files = await openPackageFolder(fsaDirectory(handle), FOLDER_PACKAGES)
+    return {
+      id,
+      name: handle.name,
+      bytes: packPackage(files),
+      mimeType: packageMimetype(files)!,
+      lastModified: now(),
+    }
+  }
+
+  async function importHandles(
+    selected: (BrowserFileHandle | DirectoryHandleLike)[],
+  ): Promise<OfficeFile[]> {
     if (!selected.length) return []
     const known = await storage.all<StoredHandle>('handles')
     const selectedHandles: StoredHandle[] = []
@@ -252,7 +300,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         }
       }
       id ??= createId()
-      const file = await readInput(await handle.getFile(), id)
+      const file = await readHandle(handle, id)
       records.push(file)
       selectedHandles.push({ id, handle })
       mutations.push(
@@ -295,18 +343,15 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     }
   }
 
-  async function writeTarget(handle: BrowserFileHandle, bytes: Uint8Array): Promise<void> {
-    if (
-      handle.queryPermission &&
-      (await handle.queryPermission({ mode: 'readwrite' })) !== 'granted'
-    ) {
-      const permission = await handle.requestPermission?.({ mode: 'readwrite' })
-      if (permission !== 'granted')
-        throw new PlatformError(
-          'Write permission was denied. Your document remains open. Use Save As to choose another destination.',
-          'permission-denied',
-          'Save file',
-        )
+  async function writeTarget(
+    handle: BrowserFileHandle | DirectoryHandleLike,
+    bytes: Uint8Array,
+  ): Promise<void> {
+    await ensureWritable(handle)
+    // a package folder: only the entries that changed are written
+    if (isDirectoryHandle(handle)) {
+      await writePackageFolder(fsaDirectory(handle), unpackPackage(bytes))
+      return
     }
     const writer = await handle.createWritable()
     try {
@@ -341,8 +386,22 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return pickerFailed ? 'picker-failed' : 'download'
   }
 
+  /** Save As to a folder: the package goes in the picked folder or a folder of its own. */
+  async function chooseFolder(input: OfficeFile): Promise<DirectoryHandleLike> {
+    let picked: DirectoryHandleLike
+    try {
+      picked = await pickers().showDirectoryPicker!.call(pickers(), { mode: 'readwrite' })
+    } catch (error) {
+      if (isPlatformCancellation(error)) throw new PlatformCancelledError('Save file', error)
+      throw error
+    }
+    await ensureWritable(picked)
+    const mimetype = packageMimetype(unpackPackage(input.bytes)) ?? ''
+    return (await prepareSaveFolder(fsaDirectory(picked), input.name, mimetype)).handle!
+  }
+
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
-    let handle: BrowserFileHandle | undefined
+    let handle: BrowserFileHandle | DirectoryHandleLike | undefined
     const picker = pickers().showSaveFilePicker
     const selectTarget = () => {
       saveOptions.onPick?.()
@@ -355,7 +414,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       return picked
     }
     // A new file or Save As must open the picker before any asynchronous storage access.
-    if (saveOptions.saveAs && picker) {
+    if (saveOptions.saveAs && saveOptions.folder) {
+      saveOptions.onPick?.()
+      handle = await chooseFolder(input)
+    } else if (saveOptions.saveAs && picker) {
       handle = await pick()
     } else if (!saveOptions.saveAs) {
       handle = handles.get(input.id) ?? undefined
@@ -363,8 +425,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         handle = (await storage.get<StoredHandle>('handles', input.id))?.handle
       if (!handle && picker) handle = await pick()
     }
-    // the target must carry the format's extension, in every editor
-    if (handle)
+    // the target must carry the format's extension, in every editor (a folder is named by
+    // the user or after the file)
+    if (handle && !isDirectoryHandle(handle))
       checkExtension(handle.name, requiredExtensions(input, saveOptions.extensions), 'Save file')
     const file: OfficeFile = { ...input, name: handle?.name ?? input.name, lastModified: now() }
     let method: SaveResult['method']
@@ -416,7 +479,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       ? (handles.get(id) ?? undefined)
       : (await storage.get<StoredHandle>('handles', id))?.handle
     let outcome: RenameOutcome = handle ? 'save-as' : 'none'
-    if (handle?.move) {
+    // a package folder is not renamed: its next save asks where
+    if (handle && !isDirectoryHandle(handle) && handle.move) {
       try {
         if (
           handle.queryPermission &&
@@ -454,6 +518,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       open: (openOptions) => visible('Open files', () => openFiles(openOptions)),
       fromFile: (file) => visible('Import file', () => importFile(file)),
       openHandles: (selected) => visible('Open files', () => importHandles(selected)),
+      canSaveFolders: () => !!pickers().showDirectoryPicker,
       path(id) {
         // desktop handles hold the path their native picker or launch file gave
         const path = (handles.get(id) as { path?: unknown } | null | undefined)?.path
