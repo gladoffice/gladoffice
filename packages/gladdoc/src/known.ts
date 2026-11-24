@@ -66,26 +66,3 @@ export const MEDIA_TYPES: Readonly<Record<string, string>> = {
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   odttf: 'application/vnd.openxmlformats-officedocument.obfuscatedFont',
 }
-
-/** media formats that are compressed already: stored, not deflated, in the ZIP form */
-export const STORED_EXTENSIONS: ReadonlySet<string> = new Set([
-  'png',
-  'jpg',
-  'jpeg',
-  'gif',
-  'webp',
-  'avif',
-  'mp3',
-  'm4a',
-  'mp4',
-  'webm',
-  'mov',
-  'ogg',
-  'opus',
-  'flac',
-  'docx',
-  'xlsx',
-  'pptx',
-  'zip',
-  'glb',
-])

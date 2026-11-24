@@ -16,8 +16,9 @@
 | `packages/sheets-core`     | Grid-free Sheets rules the editor and the CLI share (conditional-format scales and icon sets; outline, subtotal and text to columns; chart axes)                                                                                             | Apache-2.0              |
 | `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                                                                             | Apache-2.0              |
 | `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                                                                             | Apache-2.0 + MIT |
+| `packages/gladformat`      | Package plumbing the git-friendly formats share (`.gladdoc`, `.gladsheet`): XML reader and canonical writer, deterministic ZIP, OPC relationships, stable JSON, conflict lines                                                               | Apache-2.0              |
 | `packages/gladdoc`         | The `.gladdoc` codec: a Word package as git-friendly text and back ([gladdoc.md](gladdoc.md))                                                                                                                                                | Apache-2.0              |
-| `packages/gladsheet`       | The `.gladsheet` codec and check: an Excel package as git-friendly text and back ([gladsheet.md](gladsheet.md))                                                                                                                                                | Apache-2.0              |
+| `packages/gladsheet`       | The `.gladsheet` codec and check: an Excel package as git-friendly text and back ([gladsheet.md](gladsheet.md))                                                                                                                              | Apache-2.0              |
 | `packages/artboard`        | The owner's design editor (Svelte 5): Design, Website & App and Slides canvas; one package in three layers (model, runtime, UI; Artboard layers) that reaches templates, PowerPoint, SVG and the image editor only through host capabilities | MIT              |
 | `packages/templates`       | The design editor's template library, validator (its rules live in the artboard model, `src/template-rules/`), search index, JSON Schema (`schema/template.json`)                                                                            | MIT              |
 | `packages/stylepick`       | Visual styles: catalogue, item libraries, prompts and DESIGN.md, tokens and style bundles (data subpaths, no artboard), and the engine that applies a style to an artboard document ([stylepick.md](stylepick.md))                           | Apache-2.0              |
@@ -983,7 +984,7 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
     - A HyperFrames composition (video.md, 5, Import) is cleaned of everything active and
       every outside address, then laid out and measured on the content origin's
       `measure-hyperframes` page, in a script-less frame of that page under `default-src
-      'none'`; the page sends back plain measurements and the editor builds its own
+'none'`; the page sends back plain measurements and the editor builds its own
       elements from them. No frame of it is on the app's origin.
     - The AI key lives only in the shell's module state, never on a window global; editor
       frames send their requests through the shell (ai.md, Keys stay in the shell).

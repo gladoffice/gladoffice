@@ -2,12 +2,13 @@
 // checkGladdoc: every reason a .gladdoc is refused (or repaired on read), with the entry and
 // line: the mimetype, document.json's fields and schema, git conflict markers, the `.gdt`
 // grammar, duplicate block ids, missing raw/ and media/ entries, media hashes.
-import { readDocumentJson, safePath, type GladdocDocument } from './document'
+import { badMedia, conflictLines, safePath } from '@gladoffice/gladformat'
+import { readDocumentJson, type GladdocDocument } from './document'
 import { GladdocError, type GladdocIssue } from './errors'
-import { CONFLICT_LINE, parseBlocks, type Blk } from './gdt'
+import { parseBlocks, type Blk } from './gdt'
 import { linesToItems } from './inline'
 import { MIMETYPE } from './known'
-import { dec, sha256 } from './opc'
+import { dec } from './opc'
 import type { GladdocFiles } from './index'
 
 const TEXT_ENTRY = /\.(gdt|json|xml|txt|rels)$|^mimetype$/
@@ -31,20 +32,8 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
   for (const name of files.keys())
     if (!safePath(name)) error('zip', name, 'an entry name that leaves the document')
   // conflict markers first: they explain every other error in a merged file
-  for (const [name, data] of files) {
-    if (!TEXT_ENTRY.test(name)) continue
-    dec(data)
-      .split('\n')
-      .forEach((l, i) => {
-        if (CONFLICT_LINE.test(l))
-          error(
-            'conflict',
-            name,
-            'a git conflict marker: resolve the conflict, then check again',
-            i + 1,
-          )
-      })
-  }
+  for (const [name, line] of conflictLines(files, (n) => TEXT_ENTRY.test(n)))
+    error('conflict', name, 'a git conflict marker: resolve the conflict, then check again', line)
   if (issues.some((i) => i.code === 'conflict')) return issues
   let doc: GladdocDocument | undefined
   try {
@@ -111,10 +100,6 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
     for (const m of dec(data).matchAll(MEDIA_REF))
       if (!files.has(m[0])) error('missing', name, `no entry ${m[0]}`)
   }
-  for (const [name, data] of files) {
-    const m = /^media\/([0-9a-f]{16})\.[a-z0-9]{1,10}$/.exec(name)
-    if (name.startsWith('media/') && (!m || sha256(data).slice(0, 16) !== m[1]))
-      error('media', name, `${name} does not match its contents`)
-  }
+  for (const name of badMedia(files)) error('media', name, `${name} does not match its contents`)
   return issues
 }

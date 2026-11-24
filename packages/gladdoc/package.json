@@ -14,14 +14,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/gladformat": "*",
     "@gladoffice/ooxml-repair": "*",
-    "@gladoffice/platform": "*",
-    "@gladoffice/zip-gate": "*",
-    "fflate": "^0.8.3"
+    "@gladoffice/platform": "*"
   },
   "devDependencies": {
     "@gladoffice/docs-core": "*",
     "@gladoffice/docx-engine": "*",
+    "fflate": "^0.8.3",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
   }

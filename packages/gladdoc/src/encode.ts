@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // docx -> .gladdoc entries (docs/format/gladdoc.md).
 import { newStats, encodeBlock, type Cx, type Headings, type Stats } from './blocks'
-import { readDocumentJson, stableJson, type GladdocDocument, type PartMeta } from './document'
+import { stableJson } from '@gladoffice/gladformat'
+import { readDocumentJson, type GladdocDocument, type PartMeta } from './document'
 import { GladdocError } from './errors'
 import { blkToLines, parseBlocks, type AttrV, type Blk } from './gdt'
 import { RawStore } from './inline'

@@ -1,0 +1,27 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# @gladoffice/gladformat
+
+The package plumbing the git-friendly formats share: [`.gladdoc`](../gladdoc/README.md) and
+[`.gladsheet`](../gladsheet/README.md) ([docs/spec/gladsheet.md](../../docs/spec/gladsheet.md),
+Package). MIT, a core package (no browser globals, no UI). One copy of each helper: a format
+imports it from here and never keeps its own.
+
+## API (`@gladoffice/gladformat`)
+
+- XML: `parseXml(src, where?, onError?)`, `parseFragment`, `serializeXml`, `prettyXml`,
+  `XML_DECL` and the node helpers (`el`, `tx`, `attr`, `setAttr`, `delAttr`, `kidsEl`, `textOf`,
+  `onlyAttrs`, `walk`). `onError` throws the format's own error (`XmlFail`).
+- ZIP: `readZip(bytes, fail)` (capped with `@gladoffice/zip-gate`'s limits, for untrusted
+  input), `writeZip(entries, stored)` (entries dated 1980-01-01, in the given order),
+  `packForm(files, mimetype)` (the ZIP form: a stored `mimetype` first, the rest sorted, media
+  in compressed formats stored), `STORED_EXTENSIONS`.
+- OPC: `relsPathOf`, `ownerOfRels`, `resolveTarget`, `relativeTarget`, `parseRels`,
+  `buildRels`, `shortOf`.
+- Text: `enc`, `dec`, `sha256`, `stableJson`, `safePath`, `isObj`, `CONFLICT_LINE`,
+  `conflictLines(files, isText)`, `MEDIA_ENTRY`, `mediaName(data, ext)`, `badMedia(files)`.
+
+## Tests
+
+`bunx vitest run` in this folder (`tests/gladformat.test.ts`); the formats' own suites
+exercise it end to end.
