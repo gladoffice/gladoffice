@@ -18,6 +18,7 @@ import { closeOverlays, missingPictures, toast } from './components/overlays.sve
 import { ui } from './components/uiState.svelte'
 import { annotate } from './annotate/state.svelte'
 import { safeFileName } from './export/gladoffice-file'
+import { isGladPackage } from '@gladoffice/platform/zip-head'
 import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
 import { locale, setLang, t } from './i18n'
@@ -310,8 +311,9 @@ async function openDrawing(
 
 const ZIP_MIME = 'application/zip'
 /** the shell gives a composition a `.glad` name and its own type: HTML or a zip */
+/** a composition named `.glad` by the shell; a real `.glad` package typed as a ZIP is not one */
 const isCompositionFile = (file: OfficeFile) =>
-  file.mimeType === 'text/html' || file.mimeType === ZIP_MIME
+  file.mimeType === 'text/html' || (file.mimeType === ZIP_MIME && !isGladPackage(file.bytes))
 
 /** The converted formats the converter can write here, asked once, at most PROBE_MS. */
 async function writableFormats(context: ArtboardEditorContext): Promise<ConvertedFormat[]> {

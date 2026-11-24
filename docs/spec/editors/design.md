@@ -420,7 +420,8 @@ Video).
      need: the shell routes a file to Slides, Design, Website & App or Video and draws its
      Recent tile synchronously from the bytes, before any editor or unzip code loads, and
      a stored entry at a known place is read without decompression (`gladPackageKind`,
-     `@gladoffice/platform/magic`). The reader ignores it; `document.json` is the truth.
+     `@gladoffice/platform/zip-head`, small enough for the shell's first load). The reader
+     ignores it; `document.json` is the truth.
   3. `document.json`, deflated: the document, minified, `schema: 4`, defaults left out
      (below), every embedded file a `media/…` path.
   4. `media/<first 16 hex of the SHA-256 of the bytes>.<ext>`, one per distinct embedded
@@ -428,7 +429,9 @@ Video).
      order of first use. A format that is already compressed (WebP, JPEG, PNG, GIF, AVIF,
      MP3, M4A, AAC, Ogg, Opus, FLAC, MP4, WebM, QuickTime, WOFF, WOFF2) is stored; the
      others (SVG, WAV, GLB, TTF, OTF, `.gladmusic`) are deflated.
-  Nothing else (no thumbnail: Recent files draws its own). Every entry has the same fixed
+  Nothing else (no thumbnail: Recent files draws its own). A HyperFrames composition the
+  shell routes to Video under a `.glad` name (typed `text/html` or `application/zip`) is
+  told apart by these bytes: a package with this `mimetype` is never imported as one. Every entry has the same fixed
   date (1980-01-01), so an unchanged document saves to the same bytes.
 - **Media.** In memory the model keeps `data:` URLs as before; the change is at the file
   boundary. The writer moves every string of the document that is a
@@ -436,8 +439,8 @@ Video).
   `glad-package.ts` (one extension per type, so the URL comes back exactly) and the base64
   is canonical; any other `data:` URL stays inline in `document.json`, which the reader
   also accepts. The reader turns every string that is exactly the path of an entry under
-  `media/` back into that `data:` URL before the document is checked, so the checks of
-  schema 3 (a video plays only from inside the file, a picture's source, a GLB) apply
+  `media/` back into that `data:` URL before the document is checked, so the document's
+  checks (a video plays only from inside the file, a picture's source, a GLB) apply
   unchanged. A `media/` path with no entry stays a plain string, and the checks then
   clear or refuse it as any other foreign source.
 - **Defaults left out.** One table (`GLAD_DEFAULTS`,
@@ -467,7 +470,7 @@ Video).
   template library (`packages/templates/templates/*.json`, its shards and catalog) is not
   `.glad` and keeps its JSON format, its pictures named by `asset:` and served from the
   release packs. Test fixtures are JSON sources in git; tests build the package from them
-  with a small helper (`gladFile` for unit tests, `e2e/web/glad-file.ts` for E2E). Only a
+  (`writeGlad` in unit tests, the helper `e2e/web/glad-file.ts` in E2E). Only a
   test of a malformed package keeps a tiny hand-made one. Only files people save and open,
   and the files tools write for them (`gladoffice design create|write`, the MCP `design_*`
   tools, exports and conversions), are packages.
