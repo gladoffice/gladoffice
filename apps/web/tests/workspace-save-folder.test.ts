@@ -27,7 +27,7 @@ const f = vi.hoisted(() => ({
     list: vi.fn(async () => []),
   },
   files: {
-    save: vi.fn(async (file: unknown) => file),
+    save: vi.fn(async (file: unknown, _options?: unknown) => file),
     export: vi.fn(),
     recent: vi.fn(async () => []),
     lastSaveResult: vi.fn(),
