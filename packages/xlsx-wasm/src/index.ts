@@ -3,6 +3,7 @@
 import type {
   ArchiveChanges,
   ArchiveEntry,
+  ArchiveRef,
   BytesEntry,
   CellRange,
   Command,
@@ -23,17 +24,35 @@ export type {
   RecalcEdit,
   RecalcRead,
 } from './protocol'
+export type { EngineTaskContext } from './host'
+/** Bytes from any realm (a cloned array is not an `instanceof` of this one in every host). */
+const isBytes = (value: unknown): value is Uint8Array => ArrayBuffer.isView(value)
 
 interface Pending {
   resolve(value: unknown): void
   reject(error: Error): void
   timer: ReturnType<typeof setTimeout>
+  onProgress?: (() => void) | undefined
 }
 export interface XlsxWorkerOptions {
   workerFactory?: () => Worker
   timeoutMs?: number
   onFatalError?: (error: Error) => void
 }
+/** How a request runs: the archive it writes stays held, a finished step is reported. */
+export interface RunOptions {
+  /** the worker keeps the archive the request returns (itself or its `bytes`) */
+  keep?: boolean
+  onProgress?: () => void
+  /** buffers the caller hands over */
+  transfer?: Transferable[]
+}
+
+/** Bytes a request names as a held archive (`XlsxWorkerClient.hold`). */
+class Held {
+  constructor(readonly bytes: Uint8Array) {}
+}
+export type HeldArchive = Held
 
 /** Merely importing/constructing this client does not fetch or compile WASM.
  * Call prewarm after first paint/idle, or the first operation will load it. */
@@ -43,6 +62,22 @@ export class XlsxWorkerClient {
   private readonly pending = new Map<number, Pending>()
   private disposed = false
   private readonly options: XlsxWorkerOptions
+  /**
+   * The archives the worker holds, by the caller's byte arrays (treated as immutable).
+   * A new worker starts with none; an array the caller lets go of is released there.
+   */
+  private held = new WeakMap<Uint8Array, number>()
+  private generation = 0
+  private nextArchive = 0
+  private readonly releases =
+    typeof FinalizationRegistry === 'function'
+      ? new FinalizationRegistry<{ generation: number; handle: number }>(
+          ({ generation, handle }) => {
+            if (generation === this.generation && this.worker)
+              this.worker.postMessage({ id: 0, command: 'release', args: [handle] })
+          },
+        )
+      : undefined
   constructor(options: XlsxWorkerOptions = {}) {
     this.options = options
   }
@@ -56,7 +91,7 @@ export class XlsxWorkerClient {
     locale = 'en',
     shortDateFormat?: string,
   ): Promise<T> {
-    return this.request('open', [bytes, name, locale, shortDateFormat])
+    return this.request('open', [this.hold(bytes), name, locale, shortDateFormat])
   }
   /**
    * CSV text (UTF-8) opened as a one-sheet workbook on `skeleton`, the blank package
@@ -73,14 +108,11 @@ export class XlsxWorkerClient {
       shortDateFormat?: string | undefined
     } = {},
   ): Promise<CsvOpenResult<T>> {
-    return this.request('openCsv', [
-      csv,
-      skeleton,
-      name,
-      options.locale ?? 'en',
-      options.delimiter,
-      options.shortDateFormat,
-    ])
+    return this.request(
+      'openCsv',
+      [csv, skeleton, name, options.locale ?? 'en', options.delimiter, options.shortDateFormat],
+      { keep: true },
+    )
   }
   readRange<T = unknown>(input: {
     sessionId: string
@@ -106,26 +138,37 @@ export class XlsxWorkerClient {
     return this.request('close', [sessionId])
   }
   archiveManifest(bytes: Uint8Array): Promise<ArchiveEntry[]> {
-    return this.request('archiveManifest', [bytes])
+    return this.request('archiveManifest', [this.hold(bytes)])
   }
   readSheetRows(
     bytes: Uint8Array,
     name: string,
     rows: readonly number[],
   ): Promise<import('./protocol').SheetRows> {
-    return this.request('readSheetRows', [bytes, name, rows])
+    return this.request('readSheetRows', [this.hold(bytes), name, rows])
   }
   readEntries(bytes: Uint8Array, names: readonly string[]): Promise<BytesEntry[]> {
-    return this.request('readEntries', [bytes, names])
+    return this.request('readEntries', [this.hold(bytes), names])
   }
   scanEntries(bytes: Uint8Array, names: readonly string[], needle: string): Promise<string[]> {
-    return this.request('scanEntries', [bytes, names, needle])
+    return this.request('scanEntries', [this.hold(bytes), names, needle])
   }
   saveArchive(bytes: Uint8Array, changes: ArchiveChanges): Promise<Uint8Array> {
-    return this.request('saveArchive', [bytes, changes])
+    return this.request('saveArchive', [this.hold(bytes), changes], { keep: true })
   }
   convertWorkbook(bytes: Uint8Array): Promise<Uint8Array> {
-    return this.request('convertWorkbook', [bytes])
+    return this.request('convertWorkbook', [bytes], { keep: true })
+  }
+  /**
+   * `bytes` as an archive the worker holds: sent (a copy, its buffer transferred) with
+   * the first request that names it, by its handle after that.
+   */
+  hold(bytes: Uint8Array): HeldArchive {
+    return new Held(bytes)
+  }
+  /** A task the worker's host added (`serveEngine`); held archives arrive as bytes. */
+  run<T = unknown>(task: string, args: unknown[], options: RunOptions = {}): Promise<T> {
+    return this.request(task, args, options)
   }
 
   dispose(): void {
@@ -145,8 +188,13 @@ export class XlsxWorkerClient {
     worker.addEventListener('message', (event: MessageEvent<WorkerResponse>) => {
       if (worker !== this.worker) return
       const response = event.data
-      if (!response || typeof response.id !== 'number' || typeof response.ok !== 'boolean') return
+      if (!response || typeof response.id !== 'number') return
       const pending = this.pending.get(response.id)
+      if ('progress' in response) {
+        pending?.onProgress?.()
+        return
+      }
+      if (typeof response.ok !== 'boolean') return
       if (!response.ok && response.fatal) {
         this.fail(new Error(response.message), true)
         return
@@ -168,7 +216,25 @@ export class XlsxWorkerClient {
     this.worker = worker
     return worker
   }
-  private request<T>(command: Command, args: unknown[]): Promise<T> {
+  /** A held archive as the worker names it; its first naming carries a copy of the bytes. */
+  private ref(bytes: Uint8Array, transfer: Transferable[], added: Uint8Array[]): ArchiveRef {
+    const handle = this.held.get(bytes)
+    if (handle !== undefined) return { held: handle }
+    const ref = { held: ++this.nextArchive, bytes: bytes.slice() }
+    this.adopt(bytes, ref.held)
+    added.push(bytes)
+    transfer.push(ref.bytes.buffer)
+    return ref
+  }
+  private adopt(bytes: Uint8Array, handle: number): void {
+    this.held.set(bytes, handle)
+    this.releases?.register(bytes, { generation: this.generation, handle })
+  }
+  private request<T>(
+    command: Command | (string & {}),
+    args: unknown[],
+    options: RunOptions = {},
+  ): Promise<T> {
     let worker: Worker
     try {
       worker = this.ensureWorker()
@@ -176,19 +242,34 @@ export class XlsxWorkerClient {
       return Promise.reject(error)
     }
     const id = ++this.nextId
+    const transfer = [...(options.transfer ?? [])]
+    const added: Uint8Array[] = []
+    const values = args.map((value) =>
+      value instanceof Held ? this.ref(value.bytes, transfer, added) : value,
+    )
+    const keep = options.keep ? ++this.nextArchive : undefined
+    const generation = this.generation
     return new Promise<T>((resolve, reject) => {
       const timer = setTimeout(() => {
         // WASM cannot cooperate with a cancel while running; kill the worker
         // and invalidate every session rather than leave an abandoned mutation.
         this.fail(new Error('Spreadsheet worker timed out; reopen the workbook to recover'), true)
       }, this.options.timeoutMs ?? 180_000)
-      this.pending.set(id, { resolve: (value) => resolve(value as T), reject, timer })
+      const done = (value: unknown) => {
+        // the worker holds what it wrote under `keep`: the caller's result names it
+        const written = isBytes(value) ? value : (value as { bytes?: unknown })?.bytes
+        if (keep !== undefined && isBytes(written) && generation === this.generation)
+          this.adopt(written, keep)
+        resolve(value as T)
+      }
+      this.pending.set(id, { resolve: done, reject, timer, onProgress: options.onProgress })
       try {
-        // Structured clone preserves callers' originals for exact clean export.
-        worker.postMessage({ id, command, args })
+        // Archives cross as copies, so callers keep their originals for exact clean export.
+        worker.postMessage({ id, command, args: values, ...(keep ? { keep } : {}) }, transfer)
       } catch (error) {
         clearTimeout(timer)
         this.pending.delete(id)
+        for (const bytes of added) this.held.delete(bytes)
         reject(error)
       }
     })
@@ -196,6 +277,9 @@ export class XlsxWorkerClient {
   private fail(error: Error, fatal: boolean): void {
     this.worker?.terminate()
     this.worker = undefined
+    // a new worker holds no archive: each is sent again when next named
+    this.held = new WeakMap()
+    this.generation += 1
     for (const pending of this.pending.values()) {
       clearTimeout(pending.timer)
       pending.reject(error)

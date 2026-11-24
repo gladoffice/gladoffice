@@ -394,8 +394,8 @@ Word, Excel and PowerPoint after one save in GladOffice, without their repair pr
   and `repairPptx(parts)` take a package's parts (name → bytes) and return only the
   parts they changed; `repairPackage(bytes, kind)` unzips, repairs and rezips, and
   returns the same bytes when nothing needed a fix. Wired, lazy-loaded (never in an
-  initial bundle), into Docs `buildDocBytes`, the Sheets save (`apps/sheets/src/web/bridge.ts`,
-  after the capture), the PowerPoint export and the save onto the original deck
+  initial bundle), into Docs `buildDocBytes`, the Sheets save (after the capture, in the
+  engine worker: `apps/sheets/src/web/engine-tasks.ts`), the PowerPoint export and the save onto the original deck
   (`packages/artboard/src/island.ts`), and the CLI's document writer (`writeChecked`,
   `packages/cli/src/fs.ts`), which every CLI and MCP save goes through.
 - **Deterministic:** a rebuilt package keeps each entry's modification time from the

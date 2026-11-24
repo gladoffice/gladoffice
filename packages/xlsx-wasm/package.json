@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./worker": "./src/worker.ts",
+    "./host": "./src/host.ts",
     "./engine": "./generated/gladoffice_xlsx_wasm.js"
   },
   "scripts": {

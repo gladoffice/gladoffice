@@ -171,6 +171,22 @@ export function editorPreload(
           files.push(worker)
     }
   }
+  // A worker's own lazy chunks are emitted assets as well, named only in the worker's code
+  // (Sheets' engine worker loads its CSV import, save plan and repair on first use);
+  // a first offline use still needs them, so the prefetch list takes them in.
+  const workerCode = (file: string) => {
+    const entry = bundle[file]
+    if (entry?.type !== 'asset' || !workerScripts.includes(file)) return ''
+    return typeof entry.source === 'string' ? entry.source : new TextDecoder().decode(entry.source)
+  }
+  for (const files of Object.values(editorAssets))
+    for (let index = 0; index < files.length; index++) {
+      const code = workerCode(files[index]!)
+      if (!code) continue
+      for (const worker of workerScripts)
+        if (!files.includes(worker) && code.includes(`"./${worker.split('/').pop()}"`))
+          files.push(worker)
+    }
   return {
     editorAssets,
     firstOpenAssets,

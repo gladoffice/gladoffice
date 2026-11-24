@@ -21,10 +21,50 @@ const worker = vi.hoisted(() => ({
   planned: new Uint8Array([9, 9]) as Uint8Array,
   /** archives the save plans wrote */
   writes: 0,
+  /** a worker task is running (`run`): what it calls runs in the engine worker */
+  inTask: false,
+  /** heavy work that ran on the page instead */
+  onPage: [] as string[],
+  tasks: [] as string[],
+  /** Records `name` as page work unless a worker task is running. */
+  offPage(name: string) {
+    if (!this.inTask) this.onPage.push(name)
+  },
 }))
 
 vi.mock('@gladoffice/xlsx-wasm', () => ({
   XlsxWorkerClient: class {
+    hold(bytes: Uint8Array) {
+      return bytes
+    }
+    /** Sheets' worker tasks, run here over a fake engine */
+    async run(task: string, args: unknown[], options: { onProgress?: () => void } = {}) {
+      const { sheetsTasks } = await import('../src/web/engine-tasks')
+      const context = {
+        call: (command: string, ...values: unknown[]) => {
+          if (command !== 'openCsv') throw new Error(`no fake for ${command}`)
+          const [text, skeleton, name, , delimiter] = values as [
+            Uint8Array,
+            Uint8Array,
+            string,
+            string,
+            string | undefined,
+          ]
+          return this.openCsvNow(text, skeleton, name, { delimiter })
+        },
+        progress: () => options.onProgress?.(),
+      }
+      worker.tasks.push(task)
+      worker.inTask = true
+      try {
+        return await (sheetsTasks as Record<string, (...values: unknown[]) => unknown>)[task]!(
+          context,
+          ...args,
+        )
+      } finally {
+        worker.inTask = false
+      }
+    }
     async open(bytes: Uint8Array, name: string) {
       if (worker.failOpen.has(name)) throw new Error(`cannot open ${name}`)
       worker.files.push({ name, bytes })
@@ -32,7 +72,7 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       worker.opened.push(sessionId)
       return { sessionId, name, sheets: [] }
     }
-    async openCsv(
+    openCsvNow(
       text: Uint8Array,
       skeleton: Uint8Array,
       name: string,
@@ -58,24 +98,41 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
     dispose() {}
   },
 }))
-vi.mock('@gladoffice/xlsx-gateway/gateway/csv-import', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')>()),
-  blankXlsxBuffer: async () => new Uint8Array([1]).buffer,
-  csvToXlsxBufferForOpen: vi.fn(),
-}))
+vi.mock('@gladoffice/xlsx-gateway/gateway/csv-import', async (importOriginal) => {
+  const csv = await importOriginal<typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')>()
+  return {
+    ...csv,
+    decodeCsvBuffer: (...args: Parameters<typeof csv.decodeCsvBuffer>) => {
+      worker.offPage('decode')
+      return csv.decodeCsvBuffer(...args)
+    },
+    blankXlsxBuffer: async () => new Uint8Array([1]).buffer,
+    csvToXlsxBufferForOpen: vi.fn(),
+  }
+})
 vi.mock('../src/web/archive-source', () => ({
   browserEntrySource: async () => ({ has: async () => false }),
   applyBrowserPlan: async () => {
+    worker.offPage('write')
     worker.writes += 1
     return worker.planned
   },
 }))
 vi.mock('@gladoffice/ooxml-repair', async (importOriginal) => {
   const repair = await importOriginal<typeof import('@gladoffice/ooxml-repair')>()
-  return { ...repair, repairPackage: vi.fn(repair.repairPackage) }
+  return {
+    ...repair,
+    repairPackage: vi.fn((...args: Parameters<typeof repair.repairPackage>) => {
+      worker.offPage('repair')
+      return repair.repairPackage(...args)
+    }),
+  }
 })
 vi.mock('../src/web/save-plan', () => ({
-  planWorkbookChanges: async () => ({ touchedEntries: [] }),
+  planWorkbookChanges: async () => {
+    worker.offPage('plan')
+    return { touchedEntries: [] }
+  },
 }))
 // the formula-result pass has its own tests (formula-cache-save.test.ts, bridge-engine.test.ts)
 vi.mock('../src/web/formula-cache', () => ({
@@ -198,6 +255,8 @@ beforeEach(() => {
   worker.failOpen.clear()
   worker.planned = new Uint8Array([9, 9])
   worker.writes = 0
+  worker.onPage.length = 0
+  worker.tasks.length = 0
   vi.mocked(repairPackage).mockClear()
 })
 
@@ -249,6 +308,17 @@ describe('saving through the shell', () => {
     await bridge.save()
     await bridge.save({ background: true })
     expect(requests).toEqual([{ background: false }, { background: true }])
+  })
+
+  it('the save plan and the repair run in the engine worker', async () => {
+    const { bridge } = await mount()
+    await bridge.save()
+    await bridge.save({ background: true })
+    expect(worker.tasks.filter((task) => task !== 'digest')).toEqual(['planSave', 'repair'])
+    expect(worker.writes).toBe(1)
+    expect(repairPackage).toHaveBeenCalledTimes(1)
+    expect(worker.onPage).toEqual([])
+    bridge.dispose()
   })
 
   it('each finished save step restarts the shell capture timeout', async () => {
@@ -451,6 +521,18 @@ describe('the office converter', () => {
     expect(await second.api.reopenWorkbook(id)).not.toBeNull()
     expect(worker.csv.length).toBe(opens + 1)
     expect(worker.files).toEqual([])
+  })
+
+  it('a CSV reaches the engine worker as its raw bytes and the page decodes nothing', async () => {
+    const bytes = new Uint8Array(Buffer.from('b3c7cad02cc8cbbfda0ab1b1bea92c33370a', 'hex'))
+    setModuleLang('zh')
+    const { bridge, metadata } = await mount({ file: { ...book('Places.csv'), bytes } })
+    expect(worker.tasks).toEqual(['openText'])
+    expect(worker.csv.at(-1)?.text).toBe('城市,人口\n北京,37\n')
+    expect(worker.onPage).toEqual([])
+    // the package's hash comes from the worker
+    expect(metadata.sha256).toMatch(/^[0-9a-f]{64}$/)
+    bridge.dispose()
   })
 
   it('CSV opening uses the current UI language to break charset ties', async () => {
