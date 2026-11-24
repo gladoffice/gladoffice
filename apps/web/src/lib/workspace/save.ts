@@ -18,6 +18,7 @@ import { Tab, linkedTabs, requests, scheduleSession, workspace } from './state.s
 import { askGesture, askSaveFormat, askSaveGesture } from '../dialogs.svelte'
 import { currentSaveFormat, needsFreshSaveGesture, needsSaveFormatChoice } from '../../save-intent'
 import { fileNameFor } from '../../doc-name'
+import { scheduleIdle, whenInputRests } from '../../idle'
 import { isViewer } from '../../file-kind'
 import { messageForError } from '../error-message'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
@@ -78,6 +79,33 @@ export function autosave(tab: Tab): Promise<void> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning || isViewer(tab.kind))
     return Promise.resolve()
   return tab.recovery.run(() => persistRecovery(tab))
+}
+
+/** The tab has an edit its last recovery copy does not hold. */
+export const unsavedEdit = (tab: Tab): boolean =>
+  tab.dirty && tab.generation !== tab.copiedGeneration
+
+/** A recovery copy waits for input to rest at most this long (docs/spec/quality.md). */
+const RECOVERY_MAX_WAIT_MS = 15_000
+/** tabs whose recovery copy waits for input to rest, with what must still hold when it may run */
+const resting = new Map<Tab, () => boolean>()
+
+/**
+ * A recovery copy once input rests, in idle time (docs/spec/quality.md, Recovery copies):
+ * a capture of a large document is a long task, so it never runs into typing or a drag,
+ * and never waits more than 15 s. It runs only if `wanted` (or a later request's) still holds.
+ */
+export function autosaveWhenIdle(tab: Tab, wanted: () => boolean): void {
+  const earlier = resting.get(tab)
+  resting.set(tab, earlier ? () => earlier() || wanted() : wanted)
+  if (earlier) return
+  void whenInputRests(RECOVERY_MAX_WAIT_MS).then(() =>
+    scheduleIdle(() => {
+      const still = resting.get(tab)
+      resting.delete(tab)
+      if (still?.()) void autosave(tab)
+    }, 1000),
+  )
 }
 
 async function persistRecovery(tab: Tab): Promise<void> {

@@ -1604,12 +1604,22 @@ What survives when the browser crashes, the tab is discarded or the connection d
 & Text, Music) uses the shell's one recovery path (shell.md › Recovery); no editor keeps
 drafts of its own.
 
-- **Recovery copies.** An edit reports `dirty`; 1.2 s later the shell asks the editor for
-  a background capture and writes it to IndexedDB (`gladoffice-browser-v1`, store
-  `autosaves`), as the editor would save it. Dirty tabs are captured again every 15 s and
-  whenever the page is hidden (`visibilitychange`), so a tab the browser discards or a
+- **Recovery copies.** An edit reports `dirty`; once input has rested the shell asks the
+  editor for a background capture, in idle time, and writes it to IndexedDB
+  (`gladoffice-browser-v1`, store `autosaves`), as the editor would save it. Input rests
+  after 3 s with no key pressed and no pointer held down, in the shell page and in every
+  editor frame (the shell listens on each same-origin frame's window; an edit report counts
+  as input too, so an editor whose events the shell cannot see still delays it). The
+  capture then runs in an idle callback (`requestIdleCallback` with a 1 s timeout, else a
+  short timer). A capture never waits for rest more than 15 s: under continuous typing or a
+  long drag it runs anyway 15 s after it was first wanted, so at most 15 s of edits are
+  only in memory, as before (audit 2026-11-24: a capture right after typing in a 19.8 MB
+  .docx was a 1.1 s long task, so it no longer runs 1.2 s into a pause). Dirty tabs are
+  captured again every 15 s, through the same wait, and whenever the page is hidden
+  (`visibilitychange`, at once, without the wait), so a tab the browser discards or a
   phone kills in the background has a copy of everything typed before it was hidden. A
-  new document gets its first copy 1.8 s after it mounts. After the first copy the shell
+  new document gets its first copy once input rests, 1.8 s after it mounts at the earliest.
+  After the first copy the shell
   asks once for persistent storage. Every editor reports each edit (Docs also each change
   of a setting outside the text: page colour, sections, header and footer, styles…), so
   the 15 s capture skips a tab with no edit since its last copy: a large PDF or workbook
@@ -1621,7 +1631,7 @@ drafts of its own.
 - **Crash or kill.** No `beforeunload` work is needed: the tab list (`shell.session`)
   and the copies are already stored. On the next start each tab comes back, unsaved
   when its copy differs from its saved file; copies no tab claims are offered in one
-  notice. At most the last 1.2 s of edits (15 s in the cases below) are lost.
+  notice. At most the last 15 s of edits are lost (more in the cases below).
 - **Deferred captures.** A background capture waits while it would interrupt the user:
   Sheets while a cell is being edited or a pointer is down, Slides only while a pointer is
   down (a drag), Docs while a header, footer or text box is edited in place, Image while a
@@ -1660,8 +1670,11 @@ drafts of its own.
   Home's install hint add one line: "Safari keeps unsaved copies for 7 days; install the
   app to keep them" (the hint's line goes when the hint is hidden).
 - Acceptance (unit, `apps/web/tests/workspace-recovery.test.ts`): `an edit gets a
-recovery copy within two seconds`, `a hidden page writes the recovery copy at once`,
-  `edits after the first are still copied every 15 seconds`, `a tab with no edit since
+recovery copy once input rests 3 seconds`, `typing keeps the recovery copy waiting`, `a
+held pointer keeps the recovery copy waiting`, `the 15 second capture waits for input to
+rest too`, `a hidden page writes the recovery copy at once`,
+  `edits after the first are still copied every 15 seconds` (continuous typing, the upper
+  bound), `a tab with no edit since
 its last copy is not captured again`, `a hidden page captures an unsaved tab even
 without a new edit`, `an unsaved new document comes back after a crash`, `a recovery
 copy that cannot be written is reported once and the tab stays unsaved`, `in Safari the
@@ -1670,7 +1683,10 @@ restore notices say copies last 7 days unless installed`; with the existing Reco
 stays open` (`packages/artboard/src/mount.test.ts`), `Slides waits only for a pointer
 gesture, not for a focused text box` (`apps/web/tests/capture-state.test.ts`), `every
 Docs setting change is reported as an edit` (`apps/docs/tests/settings-edits.test.ts`),
-  `only Safari outside the installed app keeps copies for 7 days` (`apps/web/tests/install.test.ts`).
+  `only Safari outside the installed app keeps copies for 7 days` (`apps/web/tests/install.test.ts`),
+  `input in an editor frame counts, and a release outside the window ends a held pointer`,
+  `a wait for input to rest ends at its limit under continuous input`
+  (`apps/web/tests/idle.test.ts`).
 - Acceptance (E2E, Chromium, `e2e/web/data-safety.spec.ts`): `<kind>: an unsaved edit
 survives a browser crash` for Sheets, Slides, Design, PDF, Code & Text and Music (the
   page closes without `beforeunload`; a new page in the same profile restores the tab

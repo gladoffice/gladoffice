@@ -58,8 +58,41 @@ async function mediaName(bytes: Uint8Array, ext: string): Promise<string> {
   return `media/${hex}.${ext}`
 }
 
-/** The document as a `.glad` package. */
-export async function writeGlad(doc: ArtboardDocument): Promise<Uint8Array> {
+/** A `data:` URL's medium as the package holds it. */
+interface PackedMedia {
+  type: string
+  /** the URL's base64, a string of its own (a match would keep the whole JSON alive) */
+  base64: string
+  name: string
+  bytes: Uint8Array
+  level: 0 | 6
+}
+
+/**
+ * The media of one document's last write, by their base64: a recovery copy or save of a
+ * document whose media did not change decodes, re-encodes and hashes none of them again
+ * (docs/spec/editors/design.md, Media). Each write replaces its contents with the media of
+ * the document it wrote, so it holds no bytes of a medium the document lost.
+ */
+export type GladMediaCache = Map<string, PackedMedia>
+
+/** The medium of a data URL, or undefined when the URL stays inline. */
+async function pack(type: string, base64: string): Promise<PackedMedia | undefined> {
+  const ext = EXT_OF.get(type)
+  if (!ext) return undefined
+  const bytes = fromBase64(base64)
+  const encoded = toBase64(bytes)
+  // only a URL that comes back exactly leaves the JSON
+  if (encoded !== base64) return undefined
+  const level = STORED.has(ext) ? 0 : 6
+  return { type, base64: encoded, name: await mediaName(bytes, ext), bytes, level }
+}
+
+/** The document as a `.glad` package; `cache` (one per document) spares unchanged media. */
+export async function writeGlad(
+  doc: ArtboardDocument,
+  cache?: GladMediaCache,
+): Promise<Uint8Array> {
   const json = serializeDoc(doc)
   const files: Zippable = {
     mimetype: [new TextEncoder().encode(GLADOFFICE_MIME), { level: 0 }],
@@ -68,20 +101,24 @@ export async function writeGlad(doc: ArtboardDocument): Promise<Uint8Array> {
     files.kind = [new TextEncoder().encode(doc.kind), { level: 0 }]
   // each data URL once: its path, or itself when it stays inline
   const paths = new Map<string, string>()
+  const kept: GladMediaCache = new Map()
   const media: Zippable = {}
   for (const match of json.matchAll(DATA_URL_STRING)) {
     const [whole, type, base64] = match
     if (paths.has(whole)) continue
-    const ext = EXT_OF.get(type!)
-    const bytes = ext ? fromBase64(base64!) : undefined
-    // only a URL that comes back exactly leaves the JSON
-    if (!ext || !bytes || toBase64(bytes) !== base64) {
+    const known = cache?.get(base64!)
+    const packed = known?.type === type ? known : await pack(type!, base64!)
+    if (!packed) {
       paths.set(whole, whole)
       continue
     }
-    const name = await mediaName(bytes, ext)
-    paths.set(whole, `"${name}"`)
-    media[name] ??= [bytes, { level: STORED.has(ext) ? 0 : 6 }]
+    paths.set(whole, `"${packed.name}"`)
+    kept.set(packed.base64, packed)
+    media[packed.name] ??= [packed.bytes, { level: packed.level }]
+  }
+  if (cache) {
+    cache.clear()
+    for (const [base64, packed] of kept) cache.set(base64, packed)
   }
   const text = paths.size ? json.replace(DATA_URL_STRING, (whole) => paths.get(whole)!) : json
   files['document.json'] = [new TextEncoder().encode(text), { level: 6 }]
