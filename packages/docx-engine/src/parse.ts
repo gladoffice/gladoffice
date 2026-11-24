@@ -29,6 +29,7 @@ import { DEFAULT_THEME_COLORS, THEME_PART_PATH, readThemeColors, readThemeFonts 
 import { PAGE_MARK, TOTAL_PAGES_MARK } from './types'
 import { assertZipWithinLimits, loadDocxZip } from './zip-load'
 import { altChunkToDocx, hasAltChunkHtmlConverter } from './alt-chunk'
+import { isHiddenDrawing, stripHiddenDrawings } from './hidden-drawings'
 import type {
   Block,
   ChartDisplay,
@@ -938,10 +939,13 @@ async function buildBlock(
   // aidocs-ink runs are parsed separately into ParsedDoc.inks and re-emitted
   // from the save options; hide them from detection so an annotated text
   // paragraph stays an editable paragraph instead of a protected drawing.
-  const detect = stripInkRuns(
-    xml.includes('<mc:Fallback')
-      ? xml.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
-      : xml,
+  // Drawings Word hides (wp:docPr hidden) are not drawn either.
+  const detect = stripHiddenDrawings(
+    stripInkRuns(
+      xml.includes('<mc:Fallback')
+        ? xml.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
+        : xml,
+    ),
   )
 
   // Paragraph: certain constructs are protected as whole passthrough blocks.
@@ -1570,7 +1574,9 @@ async function buildBlock(
     }
   }
 
-  return buildTextParagraph(base, xml, ctx, false, el.start, zoteroField)
+  // hidden drawings ride along unseen in the runs, so an edit saves them back
+  const hiddenDrawings = /<w:drawing[\s>]/.test(xml) && !/<w:drawing[\s>]/.test(detect)
+  return buildTextParagraph(base, xml, ctx, hiddenDrawings, el.start, zoteroField)
 }
 
 type ZoteroFieldPart = NonNullable<Run['zoteroFieldPart']>
@@ -4416,8 +4422,9 @@ function buildRun(
     // Word wraps modern drawings in mc:AlternateContent (Choice + VML twin)
     const choice = findChild(findChild(rNode, 'mc:AlternateContent') ?? {}, 'mc:Choice')
     const drawing = findChild(rNode, 'w:drawing') ?? (choice && findChild(choice, 'w:drawing'))
-    if (drawing) {
-      const drawingXml = serializeXNode(drawing)
+    const drawingXml = drawing ? serializeXNode(drawing) : ''
+    // a hidden drawing rides along unseen (kept for save, not drawn)
+    if (drawing && !isHiddenDrawing(drawingXml)) {
       const rId = /<a:blip[^>]*r:(?:embed|link)\s*=\s*["']([^"']+)["']/.exec(drawingXml)?.[1]
       const dataUrl = rId ? mediaByRid.get(rId) : undefined
       if (dataUrl) {
@@ -5661,7 +5668,7 @@ async function hfImages(zip: JSZip, partPath: string, partXml: string): Promise<
   }
   for (const m of partXml.matchAll(/<w:drawing[\s>][\s\S]*?<\/w:drawing>/g)) {
     const frag = m[0]
-    if (fallbackDup(m.index!)) continue
+    if (fallbackDup(m.index!) || isHiddenDrawing(frag)) continue
     if (!/<wp:anchor[\s>]/.test(frag) && onCellRun(m.index!)) continue
     if (/<wp:anchor[\s>]/.test(frag) && frag.includes('<wpg:wgp')) {
       const children = await hfGroupPictures(zip, rels, frag, partPath)

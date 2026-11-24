@@ -69,3 +69,16 @@ Tests:
 - `packages/docs-core/tests/textbox-wordart.test.ts`:
   - `a WordArt textbox renders the stretched SVG string instead of its paragraphs`
   - `the WordArt SVG carries the outline and fill opacity`
+
+## 7. Drawing shapes
+
+DrawingML shapes, groups and canvases (`wp:anchor` / `wp:inline` with `wps`, `wpg`, `wpc`) and
+their VML twins, as Word draws them.
+
+- **Hidden drawings.** A drawing whose `wp:docPr` has `hidden="1"` (or `true`) is not drawn, in the
+  body or a header/footer, inline or anchored; its XML is kept and saved back unchanged.
+
+Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
+
+- `a hidden anchored shape is not drawn`
+- `a hidden inline picture is not drawn but is kept for save`
