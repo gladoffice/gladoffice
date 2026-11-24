@@ -36,6 +36,7 @@ import {
   paragraphFormatsOf,
   unwrapBlockRevisionXml,
   pmTableToModel,
+  unchangedTableRows,
 } from './pm-table-model'
 import {
   tableHasNewImages,
@@ -463,9 +464,14 @@ function planSave(inputDoc: PmNode, originalBlocks: Block[]): SavePlan {
           pushBlock({ kind: 'original', docxIndex: idx! })
         } else {
           changedCount++
+          // rows the edit left keep their bytes (docs-source-roundtrip.md, Writer hygiene)
+          const keepRows = original.originalXml ? unchangedTableRows(node) : null
           pushBlock({
             kind: 'xml',
-            xml: generateTableModelXml(model, original.originalXml ?? undefined),
+            xml: generateTableModelXml(
+              keepRows ? { ...model, keepRows } : model,
+              original.originalXml ?? undefined,
+            ),
           })
         }
       } else {
