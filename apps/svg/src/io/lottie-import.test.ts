@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   createEllipse,
   createGroup,
@@ -821,5 +821,54 @@ describe('importLottie', () => {
     }
     expect(imported.nodes.a.fill).toEqual({ kind: 'solid', color: '#ff0000' })
     expect(imported.nodes.a.stroke).toMatchObject({ width: 2, paint: stroke.paint })
+  })
+})
+
+describe('Lottie import safety', () => {
+  // docs/spec/svg-editor.md, Import safety: expressions are After Effects JavaScript that
+  // a full player runs with eval; the import keeps the static value and never runs them,
+  // and loads no picture from an address
+  it('never runs an expression and never loads a remote picture', () => {
+    const fetchSpy = vi.fn()
+    vi.stubGlobal('fetch', fetchSpy)
+    const host = globalThis as { __lottiePwned?: number }
+    try {
+      const result = importLottie({
+        v: '5.7.4',
+        fr: 30,
+        ip: 0,
+        op: 30,
+        w: 100,
+        h: 100,
+        assets: [
+          { id: 'remote', w: 10, h: 10, u: 'https://tracker.example/', p: 'pixel.png', e: 0 },
+        ],
+        layers: [
+          { ty: 2, nm: 'Remote picture', refId: 'remote', ks: {} },
+          {
+            ty: 4,
+            nm: 'Shape',
+            ks: {
+              p: { a: 0, k: [5, 5, 0], x: 'globalThis.__lottiePwned = 1; [0, 0]' },
+              o: { a: 0, k: 100, x: "fetch('https://tracker.example/x')" },
+            },
+            shapes: [
+              { ty: 'rc', p: { a: 0, k: [0, 0] }, s: { a: 0, k: [10, 10] }, r: { a: 0, k: 0 } },
+            ],
+          },
+        ],
+      })
+      expect(host.__lottiePwned).toBeUndefined()
+      expect(fetchSpy).not.toHaveBeenCalled()
+      const saved = JSON.stringify(result.project)
+      expect(saved).not.toContain('tracker.example')
+      expect(saved).not.toContain('__lottiePwned')
+      // the static value stays, and the user is told
+      expect(result.warnings.some((w) => w.includes('Expression'))).toBe(true)
+      expect(result.warnings.some((w) => w.includes('remote'))).toBe(true)
+    } finally {
+      vi.unstubAllGlobals()
+      delete host.__lottiePwned
+    }
   })
 })

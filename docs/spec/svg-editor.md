@@ -116,6 +116,46 @@ Alpha ships it on, with no Preview label. With it off:
   to the inch: `in`, `cm`, `mm`, `pt`, `pc`), so a drawing of `width="100mm"` keeps its
   look. Acceptance (`io/svg-import.test.ts`): `width and height in physical units become
 CSS px when there is no viewBox` (test depth, 2026-11-19).
+- **Import safety** (2026-11-23 audit of opened files; owner decisions 2026-11-23 and
+  2026-11-24). Everything an opened, pasted or library SVG brings that reaches the canvas
+  (markup the editor keeps as it is, `<defs>`, kept attributes, the metadata model's
+  markup, the off-screen copy measured on import) passes one allowlist
+  (`apps/svg/src/io/svg-preserve.ts`):
+  - elements: known SVG elements (shapes, structure, paint servers, filters, text, SMIL,
+    `<style>`, `<foreignObject>`); inside a `<foreignObject>` only inert HTML (text, lists,
+    tables, `<img>` with an embedded picture; draw.io and similar tools write labels this
+    way) with a short attribute list; prefixed metadata elements (`sodipodi:namedview`,
+    `rdf:RDF`). Dropped: `<script>`, `<iframe>`, `<frame>`, `<embed>`, `<object>`, `<link>`,
+    `<meta>`, `<base>`, `<form>`, `<textarea>`, MathML, any unknown SVG element (an
+    `<img>` given the SVG namespace would become a real HTML element when parsed into the
+    page), and unprefixed elements of other namespaces;
+  - attributes: no event handler (`on*`, any namespace), no `xml:base`, `srcdoc`,
+    `srcset`, nothing with `javascript:`; an address (`href`, `xlink:href`, `src`) only a
+    fragment (`#id`), on `<image>`/`<feImage>`/`<img>` also an embedded picture
+    (`data:image/…`, `blob:`) or a path next to the file, on `<a>` also an `http(s):` or
+    `mailto:` link (it loads nothing until clicked); a `url(…)` in any value only a
+    fragment or an embedded picture. A modelled `<image>` from another site loses its
+    address;
+  - SMIL stays (`<animate>`, `<animateTransform>`, `<animateMotion>`, `<mpath>`,
+    `<set>`), except an animation of `href`, `xlink:href`, `src`, `style` or an event
+    attribute, or one whose `values`/`to`/`from`/`by` hold `javascript:` or a remote
+    `url(…)`;
+  - CSS (`<style>`, `style=""`, the kept stylesheet): `@keyframes`, `animation` and
+    every other rule stay; `@import`, `url(…)` to anything but a fragment or an embedded
+    picture, `image-set()`, `expression()`, `behavior` and `-moz-binding` go, CSS escapes
+    read first;
+  - the import says "Scripts and event handlers were removed" when anything went.
+    `<script>` at the top level stays in the file's kept head, never run (owner, option A;
+    a preview that runs it in a sandbox waits for the separate content origin, TODO › Beta).
+    Lottie import keeps an expression's static value and never runs it, and loads no image
+    asset (all are skipped with a notice). Acceptance: `apps/svg/src/io/svg-import-safety.test.ts`
+    (`an imported SVG keeps no frame`, `drops every element that loads or runs, in any
+namespace`, `drops SMIL that rewrites a link, an event handler or a style, or writes a
+remote value`, `a stylesheet keeps @keyframes and its rules but loads nothing`, and every
+    animated sample, library asset and fixture `opens with nothing stripped and saves with
+its animation`), `never runs an expression and never loads a remote picture`
+    (`io/lottie-import.test.ts`), Chromium and Firefox `frames nothing, runs nothing and loads
+nothing from another site` (`e2e/web/outside-content.spec.ts`).
 - **Library assets:** an SVG with `<gladoffice:asset>` metadata and no editor metadata
   opens rigged (bones, IK, swatches; svg-asset-library.md, 11); the model keeps the
   optional `swatches` and `asset` fields, and the Bones panel offers the rig's motions.
