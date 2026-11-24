@@ -168,7 +168,7 @@ export async function optimizedFile(project: Project, svgo: string | undefined, 
   if (unknown.length)
     throw new CliError(EXIT.usage, `--svgo: unknown option ${unknown.join(', ')}`, { unknown }, {
       reason: 'invalid_argument',
-      suggestion: 'use floatPrecision, transformPrecision, multipass, pretty, indent and plugins (gladoffice guide svg)',
+      suggestion: 'use floatPrecision, transformPrecision, multipass, pretty, indent and plugins, as the Export dialog names them',
     })
   const { optimizedSvg } = await import('@gladoffice/svg/io/svg-optimize')
   return new TextEncoder().encode(await optimizedSvg(project, options))
