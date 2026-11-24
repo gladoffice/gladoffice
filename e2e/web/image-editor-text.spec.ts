@@ -176,3 +176,38 @@ test('selected words take their own colour and size and undo brings the text bac
   expect((await drawn(canvas)).height).toBe(before.height)
   await expect(root.locator('[data-pe-layer="1"]')).toContainText('one two three')
 })
+
+// The Move tool's double-click on a text (docs/spec/image-editor.md, Tools › Move; owner, 2026-11-24)
+test('a double-click with the Move tool edits a text', async ({ page }) => {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  await root.locator('[data-pe-group="text"]').click()
+  const box = (await canvas.boundingBox())!
+  const at = { x: box.x + box.width / 2 - 60, y: box.y + box.height / 2 - 40 }
+  await page.mouse.click(at.x, at.y)
+  const text = root.locator('[data-pe-text]')
+  await expect(text).toBeFocused()
+  await page.keyboard.type('Hi')
+  await page.keyboard.press('Control+Enter')
+  await expect(text).toHaveCount(0)
+  const layer = root.locator('[data-pe-layer="1"]')
+  await expect(layer).toContainText('Hi')
+
+  // the Move tool: a double-click on the lettering opens its box with the Text tool
+  await page.keyboard.press('v')
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'move')
+  await page.mouse.dblclick(at.x + 8, at.y + 12)
+  await expect(text).toBeFocused()
+  await expect.poll(() => text.evaluate((node) => node.textContent!.replaceAll('​', ''))).toBe('Hi')
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'text')
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.type('Ho')
+  await page.keyboard.press('Control+Enter')
+  await expect(text).toHaveCount(0)
+  await expect(layer).toContainText('Ho')
+  await expect(root.locator('[data-pe-layer]')).toHaveCount(2)
+  // the Move tool is back
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'move')
+})

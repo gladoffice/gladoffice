@@ -45,4 +45,5 @@ export default {
   rasterize: 'Rasterkan',
   rasterizeQuestion:
     'Lapisan bentuk ini mesti dirasterkan untuk meneruskan. Selepas itu, bentuknya tidak lagi boleh disunting.',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

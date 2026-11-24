@@ -45,4 +45,5 @@ export default {
   rasterize: 'Rastrovat',
   rasterizeQuestion:
     'Před pokračováním je nutné tuto vrstvu tvaru rastrovat. Její tvar pak už nebude možné upravit.',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

@@ -43,4 +43,5 @@ export default {
   rasterize: 'แปลงเป็นพิกเซล',
   rasterizeQuestion:
     'ต้องแปลงเลเยอร์รูปร่างนี้เป็นพิกเซลก่อนจึงจะทำต่อได้ หลังจากแปลงแล้วจะแก้ไขรูปร่างไม่ได้',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

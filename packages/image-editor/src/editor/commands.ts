@@ -58,6 +58,8 @@ export function selectLayer(ed: EditorState, index: number, target: 'pixels' | '
   ed.doc.active = index
   ed.doc.target = target
   ed.version++
+  // the Move tool's outline follows the active layer
+  draw(ed)
 }
 export async function newAdjustmentLayer(ed: EditorState, id: string) {
   await layersModel(ed)

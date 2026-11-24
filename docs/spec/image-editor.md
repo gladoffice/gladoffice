@@ -302,10 +302,21 @@ colour and size and undo brings the text back`.
   back the old pixels, runs and name; a layer whose name was its text's first line takes
   the new first line. Escape, or an empty text, leaves the layer as it was. Where the
   layer's content was moved since (Move, a nudge), the box opens where the lettering is
-  now and the redrawn text stays there. A text layer is otherwise a pixel layer: every
-  tool, filter and transform works on its pixels; re-editing redraws it from its text,
-  unscaled and unturned, replacing what was painted, merged or transformed on it (undo
-  brings that back). A duplicate of a text layer is a text layer too. Texts the AI's
+  now and the redrawn text stays there. **A text layer holds only its text** (owner,
+  2026-11-24; Photoshop's and Photopea's type layers): as a shape layer (Layer model ›
+  Shape layers, Rasterizing), a press of a tool that would change its pixels asks first
+  "This text layer must be rasterized before proceeding. Its text will no longer be
+  editable." with Cancel and Rasterize, and every other pixel edit (the Pen's Fill path
+  and Stroke path, filters, adjustments, warps, Delete, Fill, Cut, Remove background,
+  Merge down into it, the AI's pixel ops) rasterizes it in its own undo step, in the same
+  one place (`PictureDoc.begin`). The shape tools and the Pen's Make shape make their own
+  layer, and a path stays a work path, so neither draws into a text. Moving a text layer
+  without a selection (a drag, nudges, a free transform whose frame only moved, the AI's
+  `move`) keeps it a text layer; a free transform that scales, turns, flips or warps it rasterizes it in that
+  step (our text source has no transform, so the text could not be edited where it
+  stands). Layer styles (a stroke among them) and the Text options' stroke and shadow are
+  not pixel edits and keep it a text layer. Changing the picture's size keeps the text's
+  source as before. A duplicate of a text layer is a text layer too. Texts the AI's
   `text` op draws and Recognize text's lines are text layers too (one run each).
   **Saving** (owner, 2026-11-23): PSD is the editor's only layered format, and a text
   layer saves there as a Photoshop **type layer** (`src/formats/psd-text.ts`) together with
@@ -330,7 +341,9 @@ colour and size and undo brings the text back`.
 layer`, `a click with the Text tool on a text layer reopens its text and settings`,
 `editing a text redraws its layer in one undo step that brings back the old text`, `Escape
 or an empty text leaves the text layer as it was`, `a moved text reopens where it is now`,
-`a duplicate of a text layer is a text layer`; (`tests/text-psd.test.ts`): `PSD round trip
+`a duplicate of a text layer is a text layer`, `a pixel tool on a text layer asks to rasterize
+it`, `a filter or the Pen's Fill path on a text layer rasterizes it in the same step`, `a
+move keeps a text layer and a scale rasterizes it`; (`tests/text-psd.test.ts`): `PSD round trip
 of runs keeps the runs and the pixels`, `a Photoshop font name gives its family and style`.
 E2E (`e2e/web/image-editor-text.spec.ts`): `a committed text is edited again with the Text
 tool and undo brings back the old text`.
@@ -369,6 +382,35 @@ active layer`, `with a selection the active layer's pixels move`, `auto-select p
 layer by its lettering's box`, `auto-select picks a shape layer by its drawn pixels`; E2E
   (`e2e/web/image-editor-owner-1123.spec.ts`): `the Move tool picks the layer under the
 pointer and drags it in one press`.
+  **Layer bounds** (owner, 2026-11-24; Photoshop's and Photopea's layer bounds): without a
+  selection the Move tool works on the box round the active layer's content (its pixels
+  that are not wholly transparent, `contentBox`: a text's lettering, a shape's drawn fill and
+  stroke, a picture's visible pixels), never on the whole picture. A drag's frame, the free
+  transform's frame and handles (Ctrl/⌘+T, the Transform button), the flips, the rotations
+  and Rotate by angle use that box, so a small layer flips and turns about its own centre
+  and its handles sit on its content. With the Move tool chosen, nothing pending and no
+  selection, the active pixel layer's bounds show as a thin outline in the frame's colour
+  (no handles; Photoshop's layer bounds), following every change of the layer; none for an
+  empty or hidden layer, a group or an adjustment layer. An empty layer neither moves nor
+  transforms (no step).
+  **Double-click on a text** (owner, 2026-11-24; Photoshop's and Photopea's double-click with
+  the Move tool): a double-click with the Move tool on a visible text layer's lettering (as
+  Auto-select finds it, the topmost) opens its text box as the Text tool's click does; the
+  Text tool is chosen while the box is open and the Move tool again when the box closes
+  (committed, Escape, or a press outside it). A double-click elsewhere does what two clicks do.
+  **Shift** while dragging keeps the move horizontal, vertical or at 45° (the nearest of
+  the eight directions), as in Photoshop. **Alt/Option-drag copies** (Photoshop's and
+  Photopea's): without a selection the drag moves a duplicate of the active layer (made
+  above it and active once the pointer moves; one undo step "Duplicate layer" with the
+  move), the original stays; with a selection it moves a copy of the selected pixels and
+  leaves them in place too. An Alt-click without a drag changes nothing.
+  Acceptance (`tests/move-parity.test.ts`): `without a selection the free transform's frame
+is the layer's content box`, `a flip turns a small layer about its own centre`, `the
+active layer's bounds show with the Move tool and follow the layer`, `an empty layer does
+not move`, `a double-click on a text with the Move tool opens its text box and Move comes
+back when it closes`, `Shift keeps a drag horizontal, vertical or at 45°`, `Alt-drag moves a
+duplicate of the layer in one undo step`, `Alt-drag with a selection copies its pixels`;
+  E2E (`e2e/web/image-editor-text.spec.ts`): `a double-click with the Move tool edits a text`.
 - **Transform** (selection or, without one, the whole layer): Flip horizontally, Flip
   vertically, Rotate 90° left and right (the Move tool's options), the options' **Transform**
   button (right after Warp; owner decision, 2026-11-20; its tooltip names the keys), or
@@ -1275,7 +1317,7 @@ thumbnails, the history's tiles, export and the AI see its pixels unchanged.
   shape back); the press itself paints nothing (as in Photoshop), the next press paints. Every
   other pixel edit of a shape layer without a press (filters, adjustments, warps, Delete,
   Fill, Cut, Apply mask, Merge down into it, the Pen's Fill path and Stroke path, the AI's
-  ops) rasterizes it in its own undo step: `PictureDoc.begin` drops the layer's shape when
+  ops) rasterizes it in its own undo step: `PictureDoc.begin` drops the layer's shape (or a text layer's source) when
   the edit's step is made and the step brings it back on undo (one place, as the lock).
   Changing the picture's size (crop, image and canvas size, rotate the image) rasterizes
   the shape layers in that step too. Painting the layer's mask is not a pixel edit of the

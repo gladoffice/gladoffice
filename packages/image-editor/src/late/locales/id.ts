@@ -44,4 +44,5 @@ export default {
   rasterize: 'Rasterisasi',
   rasterizeQuestion:
     'Untuk melanjutkan, lapisan bentuk ini harus dirasterisasi. Setelah itu, bentuknya tidak dapat diedit lagi.',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

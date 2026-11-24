@@ -45,4 +45,5 @@ export default {
   rasterize: 'रास्टराइज़ करें',
   rasterizeQuestion:
     'आगे बढ़ने के लिए इस आकृति लेयर को रास्टराइज़ करना होगा। इसके बाद आकृति को संपादित नहीं किया जा सकेगा।',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

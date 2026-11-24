@@ -45,4 +45,5 @@ export default {
   rasterize: 'Chuyển thành điểm ảnh',
   rasterizeQuestion:
     'Hãy chuyển lớp hình dạng này thành điểm ảnh để tiếp tục. Sau đó, hình dạng sẽ không còn chỉnh sửa được.',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

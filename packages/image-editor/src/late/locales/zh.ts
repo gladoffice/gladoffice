@@ -42,4 +42,5 @@ export default {
   fillColor: '填充颜色',
   rasterize: '栅格化',
   rasterizeQuestion: '请先栅格化此形状图层，再继续操作。栅格化后将无法编辑该形状。',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

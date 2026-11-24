@@ -45,4 +45,5 @@ export default {
   rasterize: 'Rastern',
   rasterizeQuestion:
     'Zum Fortfahren muss diese Formebene gerastert werden. Danach lässt sich ihre Form nicht mehr bearbeiten.',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

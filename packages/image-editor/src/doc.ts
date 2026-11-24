@@ -50,17 +50,23 @@ export const shapeMoves: { map?: (doc: PictureDoc, edit: TileEdit, box: Box4, qu
 export class LockedLayerError extends Error {}
 
 /**
- * `edit`'s step also sets `layer.shape` to `after` (none when undefined) and back on undo
- * (docs/spec/image-editor.md, Layer model › Shape layers: a pixel edit rasterizes, a move maps).
+ * `edit`'s step also sets `layer.shape` to `after` (none when undefined) and drops a text
+ * layer's source, both back on undo (docs/spec/image-editor.md, Layer model › Shape layers: a
+ * pixel edit rasterizes, a move maps; Tools › Text stays editable: a text layer holds only its text).
  */
 export function withShape(edit: TileEdit, layer: Layer, after?: ShapeSource): void {
   const finish = edit.finish.bind(edit)
-  const set = (shape?: ShapeSource) => (shape ? (layer.shape = shape) : delete layer.shape)
+  const set = (shape?: ShapeSource, text?: Layer['text']) => {
+    if (shape) layer.shape = shape
+    else delete layer.shape
+    if (text) layer.text = text
+    else delete layer.text
+  }
   edit.finish = () => {
-    const before = layer.shape
+    const before = [layer.shape, layer.text] as const
     const step = finish()
     if (step) set(after)
-    return step && { ...step, undo: () => (step.undo(), set(before)), redo: () => (step.redo(), set(after)) }
+    return step && { ...step, undo: () => (step.undo(), set(...before)), redo: () => (step.redo(), set(after)) }
   }
 }
 
@@ -279,13 +285,14 @@ export class PictureDoc {
 
   /**
    * starts a pixel edit named `label` on a layer (the active one by default); its step drops
-   * a shape layer's shape (rasterizes it) unless `keep` (the shape's own redraws)
+   * a shape layer's shape or a text layer's source (rasterizes it) unless `keep` (the shape's
+   * and the text's own redraws, a move)
    */
   begin(label: Key, layer: Layer = this.layer, keep = false): TileEdit {
     if (this.lockedLayer(layer)) throw new LockedLayerError(`layer "${layer.name}" is locked`)
     this.settle()
     const edit = new TileEdit(() => layer.pixels, label, this.changed)
-    if (layer.shape && !keep) withShape(edit, layer)
+    if ((layer.shape || layer.text) && !keep) withShape(edit, layer)
     return edit
   }
   /** the edit as one undo step, named as `begin` named it */
