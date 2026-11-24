@@ -6,6 +6,7 @@ import { fireEvent } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { layerAt } from '../src/editor/transform'
+import { addShapeLayer } from '../src/shape/layer'
 import { at, boxMask, mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
@@ -80,5 +81,31 @@ describe('Move auto-select', () => {
     await press('v')
     await drag($('[data-pe-canvas]')!, [25, 15], [30, 15])
     expect(doc.active).toBe(0)
+  })
+
+  it("auto-select picks a text layer by its lettering's box", () => {
+    const doc = picture()
+    // a text layer whose lettering is two thin strokes, at 2–12 × 20–28, moved 3 px right since it was drawn
+    const letters = solid(40, 30, [0, 0, 0, 0])
+    for (let y = 20; y < 28; y++) for (const x of [5, 14]) letters.data.set([0, 0, 0, 255], (y * 40 + x) * 4)
+    doc.addLayer(letters, 'Hi')
+    doc.layer.text = {
+      spec: { x: 2, y: 20, value: 'Hi', font: 'sans-serif', size: 8, bold: false, color: '#000000', box: { extra: {}, css: '' } },
+      box: [2, 20, 12, 28],
+    }
+    // between the letters: the text, not the background under it
+    expect(layerAt(doc, 9, 24)).toBe(3)
+    // outside its box: the layer below
+    expect(layerAt(doc, 20, 24)).toBe(0)
+    doc.layers[3]!.visible = false
+    expect(layerAt(doc, 9, 24)).toBe(0)
+  })
+
+  it('auto-select picks a shape layer by its drawn pixels', () => {
+    const doc = picture()
+    addShapeLayer(doc, { geometry: { kind: 'ellipse', box: [0, 0, 40, 30] }, fill: null, stroke: { color: '#000000', width: 2 } }, 'Ellipse 1', 'shapeEllipse')
+    // its stroke, not the hole inside it
+    expect(layerAt(doc, 1, 15)).toBe(3)
+    expect(layerAt(doc, 25, 15)).toBe(1)
   })
 })

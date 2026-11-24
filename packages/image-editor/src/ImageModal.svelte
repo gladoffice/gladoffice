@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { Redo2, Undo2 } from './vendor/lucide/icons'
-  import DiscardQuestion from './DiscardQuestion.svelte'
+  import Question from './Question.svelte'
   import Icon from './Icon.svelte'
   import { decode, encode } from './codec'
   import { docFrom, type PictureDoc } from './doc'
@@ -14,7 +14,7 @@
   /**
    * Edit picture (docs/spec/image-editor.md): the editor full screen over the host;
    * Apply hands back the flattened picture, Cancel, Escape or the host's abort nothing.
-   * Escape with unapplied edits asks first (DiscardQuestion); Cancel and ✕ do not.
+   * Escape with unapplied edits asks first (Question); Cancel and ✕ do not.
    */
   let {
     src,
@@ -96,8 +96,12 @@
   /** Escape with unapplied edits: "Discard your changes?"; Keep editing leaves all as it was */
   function askDiscard(on: NonNullable<typeof editor>) {
     on.openDialog(
-      DiscardQuestion,
+      Question,
       {
+        kind: 'discard',
+        title: t('discardTitle'),
+        yes: t('discardChanges'),
+        no: t('keepEditing'),
         done: (discard: boolean) => {
           if (discard) cancel()
           else panel?.focus({ preventScroll: true })

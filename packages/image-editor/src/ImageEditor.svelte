@@ -35,7 +35,6 @@
   import { closePopups } from './editor/popups'
   import { EditorState } from './editor/state.svelte'
   import StatusBar from './editor/StatusBar.svelte'
-  import { commitText, dropText } from './editor/text.svelte'
   import ToolRail from './editor/ToolRail.svelte'
 
   /**
@@ -369,22 +368,10 @@
           {/await}
         {/if}
         {#if ed.text}
-          <textarea
-            bind:this={ed.textArea}
-            bind:value={ed.text.value}
-            class="pe-text"
-            style={ed.textStyle}
-            data-pe-text
-            onkeydown={(e) => {
-              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                e.preventDefault()
-                void commitText(ed)
-              } else if (e.key === 'Escape') {
-                e.stopPropagation()
-                dropText(ed)
-              }
-            }}
-            onblur={(e) => void import('./editor/text-box').then((box) => box.textBlur(ed, e))}></textarea>
+          <!-- the text box, its runs and its editing load when a box first opens (Budgets) -->
+          {#await import('./text/TextBox.svelte') then box}
+            <box.default {ed} />
+          {/await}
         {/if}
         {#if ed.dialog}
           {@const Dialog = ed.dialog.component}
@@ -612,18 +599,6 @@
     touch-action: none;
     /* focusable (tabindex -1) so a linked tab takes the keys at once; the focus shows no ring */
     outline: none;
-  }
-  .pe-text {
-    position: absolute;
-    min-width: 4em;
-    min-height: 1.4em;
-    padding: 0;
-    /* the frame is an outline, so the text starts where the drawn text will (Tools › Text) */
-    border: 0;
-    outline: 1px dashed var(--border-strong);
-    background: transparent;
-    line-height: 1.25;
-    resize: both;
   }
   /* the card dialogs float at the canvas's top right (or centred); the frame is the shared
      one (packages/ui/src/dialog-frame.css), so this rule states the position only */

@@ -390,6 +390,7 @@ export default {
   transparent: 'Transparan',
   editMask: 'Edit masker',
   editText: 'Edit teks',
+  textStyle: 'Gaya teks',
   // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
   frames: 'Bingkai',
   animation: 'Animasi',
@@ -444,4 +445,8 @@ export default {
   yellow: 'Kuning',
   black: 'Hitam',
   absolute: 'Absolut',
+  layerMenu: 'Lapisan',
+  rasterizeLayer: 'Rasterisasi lapisan',
+  editShape: 'Edit bentuk',
+  makeShape: 'Buat bentuk',
 } satisfies Record<keyof typeof en, string>

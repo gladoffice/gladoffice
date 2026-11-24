@@ -220,53 +220,120 @@ light one`, `a circle larger than the cursor limit leaves the cursor to the outl
 - **Smudge:** drags colour along the stroke (each dab mixes the colour it carries with the
   pixels under it, by strength); runs on the main thread, limited to each dab's square, so
   it follows the pointer at once (owner brief: the light version's smudge is basic).
-- **Text:** a click opens a text box; font, size, colour and bold; Enter starts a new
-  line, Ctrl/⌘+Enter, a click outside or the tool switch commits it as a new layer named
-  after its text; Escape drops it. The options bar shows no hint line (owner, 2026-11-23).
-  **Font** is the suite's shared font picker (`@gladoffice/fonts`, `FontField.svelte`, as
-  SVG Vector's Text › Font; docs/spec/fonts.md): every GladOffice font and the device's own,
-  with search; a GladOffice font is loaded (`ensureFont`) before the text is drawn. **The
-  box stays open while its options change** (owner, 2026-11-23): a press on a control of the
-  options bar (font, size, bold, colour, the Text options) does not commit the text; the
-  text's selection is kept, and the box takes the focus back with its selection when the
-  control is done. A text box holds one style (a text layer's source is one font, size,
-  weight and colour), so a change applies to the whole text of the box. The text is
-  committed when the focus leaves both the box and the options bar (a click on the canvas,
-  another control of the editor). **The box and the drawn text line up** (owner,
-  2026-11-23): the box has no border of its own in the layout (its dashed frame is an
-  outline) and the drawn lines sit where CSS sets them: each line's baseline at its line
-  box's top plus half the leading plus the font's ascent (`fontBoundingBoxAscent`), with
-  the line height 1.25 em, so clicking into a text and committing it moves no letter.
+- **Text:** a click opens a text box; Enter starts a new line, Ctrl/⌘+Enter, a click
+  outside or the tool switch commits it as a new layer named after its text; Escape drops
+  it. The options bar shows no hint line (owner, 2026-11-23).
+  **Styles on selected characters** (owner, 2026-11-23, Photoshop-like): a text holds
+  **runs**, each a piece of the text with its own style: font, size, bold, italic,
+  underline and colour (`src/text/runs.ts`; offsets are UTF-16 indices of the plain text,
+  "\n" separates lines). A text source keeps its base style (`TextSpec`'s font, size,
+  bold, colour, italic, underline: the style of an empty box) and its `runs` (absent: one
+  run of the whole text in the base style, which is what the AI's `text` op and Recognize
+  text make). Runs are kept normalized: no empty run, no two neighbours of the same style.
+  **Options bar:** Font (the suite's shared font picker, `@gladoffice/fonts`,
+  `FontField.svelte`, as SVG Vector's Text › Font; docs/spec/fonts.md: every GladOffice
+  font and the device's own, with search; a GladOffice font is loaded, `ensureFont`, for
+  every run's family, weight and style before the text is drawn), Size (slider field),
+  **Bold**, **Italic** and **Underline** toggles (`aria-pressed`, `mixed` when the
+  characters differ) and a **Colour** swatch (new text starts with the foreground colour).
+  The bar shows, in this order: the open box's selected characters (a field they differ in
+  is blank: no family on the font button, an empty size field, a mixed toggle, a striped
+  swatch), else the style the box types next at its caret, else (Text tool, no box open,
+  the active layer a text layer) the style common to all its characters, else the defaults
+  of the next text. A change applies to the selected characters only; with a caret only,
+  to what is typed next (the pending typing style, dropped when the caret moves) and to
+  the defaults; with the text layer selected and no box open, to all its characters,
+  redrawn at once, one undo step (Text style) a change, a slider drag or a run of changes
+  less than a second apart joining one step (as nudges do); otherwise to the defaults.
+  **Typing** takes the style of the character before the caret (at the start, the first
+  character's), or the pending typing style; text typed over a selection takes its first
+  character's style. Ctrl/⌘+B, I and U toggle bold, italic and underline as the toggles do.
+  **The box** (`src/text/TextBox.svelte`, loaded when a box first opens) is a
+  `contenteditable` element whose spans show the runs; the runs are authoritative: an
+  input is read back as plain text and compared with the old text (common start and end)
+  to find what was replaced, then the spans are drawn again and the selection is put back
+  by its offsets. Nothing is redrawn while an input method composes (Chinese, Japanese):
+  the composed text is taken when the composition ends. Enter inserts a line break in the
+  runs; a paste inserts plain text only; a drop does nothing. The box does not wrap
+  (`white-space: pre`, as the drawing), and an empty box or an empty last line keeps the
+  caret's height (a zero-width character that is never part of the text, in the style
+  typed next). **The box stays open while its options change** (owner, 2026-11-23): a
+  press on a control of the options bar (font, size, the toggles, colour, the Text options)
+  does not commit the text; the box's selection is kept, and the box takes the focus back
+  with its selection when the control is done. The text is committed when the focus
+  leaves both the box and the options bar (a click on the canvas, another control of the
+  editor). **Undo inside the box:** while it is open, Ctrl/⌘+Z, Ctrl/⌘+Shift+Z and Ctrl+Y
+  (and Edit › Undo and Redo) step through the box's own changes, as a pending operation
+  (Pending operations): each style change is one step, a burst of typing (inputs less
+  than a second apart) one step; with none left, Undo closes the box as Escape does.
+  **The box and the drawn text line up** (owner, 2026-11-23): the box has no border of its
+  own in the layout (its dashed frame is an outline), and the text is laid out as CSS lays
+  out the box, whose spans each carry their font and the unitless line height 1.25 inside
+  a container of font size 0 (no strut taller than the text): each piece of a run on a
+  line has half its leading plus its font's ascent (`fontBoundingBoxAscent` of that font
+  and size) above the baseline and the rest of its 1.25 em below; a line's baseline is its
+  top plus the largest "above" of its pieces, the next line starts at that baseline plus
+  the largest "below"; an empty line takes the style of its newline. Pieces advance by
+  their measured width. Italic is the font's italic; underline is a bar a tenth of the
+  size thick, its top a twentieth of the size under the baseline, in the run's colour (as Chromium
+  draws the box's underline, measured; a canvas cannot read a font's own underline metrics),
+  and the box's underline skips no descenders (`text-decoration-skip-ink: none`), as drawn.
+  Clicking into a text and committing it moves no letter.
   Acceptance (`tests/text-box.test.ts`): `a press on an options-bar control keeps the text
 box open with its selection`, `the text is committed when the focus leaves the box and the
 options bar`, `a font or size change applies to the open box`, `the drawn baseline is the CSS
-baseline: half the leading plus the ascent`, `the text options show no hint`; E2E
+baseline: half the leading plus the ascent`, `the text options show no hint`, `undo inside
+the box steps back a style change, then the typing`; (`tests/text-runs.test.ts`): `runs
+model split and merge`, `a style applied to a range changes only that range`, `typing
+inherits the caret style and a pending typing style`, `the range style shows mixed fields
+as blank`, `two sizes on one line share one baseline`, `an empty line takes its newline's
+style`, `a layer-level restyle is one undo step`; E2E
   (`e2e/web/image-editor-owner-1123.spec.ts`): `a font picked while a text box is open
-applies to its text`.
+applies to its text`; (`e2e/web/image-editor-text.spec.ts`): `selected words take their own
+colour and size and undo brings the text back`.
 - **Text stays editable** (owner decision, 2026-11-14, #32; usability review I-N5): the
-  layer a text makes is a **text layer**: it keeps its text's source (the text, its place,
-  font, size, bold, colour and the Text options' orientation, stroke and shadow) beside its
-  pixels, which are the text drawn as before. With the Text tool a click on a visible text
-  layer's lettering (its content's box, the topmost such layer) reopens the box on it with
-  its text and settings (the options bar and the foreground colour take them), and the old
-  lettering hides while the box is open. Committing redraws the same layer from the edited
-  text, in one undo step (Edit text) that brings back the old pixels and the old text; a
-  layer whose name was its text's first line takes the new first line. Escape, or an empty
-  text, leaves the layer as it was. Where the layer's content was moved since (Move, a
-  nudge), the box opens where the lettering is now and the redrawn text stays there. A
-  text layer is otherwise a pixel layer: every tool, filter and transform works on its
-  pixels; re-editing redraws it from its text, unscaled and unturned, replacing what was
-  painted, merged or transformed on it (undo brings that back). A duplicate of a text
-  layer is a text layer too. The text source lives only while the picture is open: every
-  format, PSD included, saves a text layer's pixels as before (PSD's own type layers are
-  not written), so saving and reopening, Apply in the Edit image modal and the AI see
-  pixels. Texts the AI's `text` op draws are text layers too. Acceptance
-  (`tests/text-edit.test.ts`): `a committed text keeps its source on its layer`, `a click
-with the Text tool on a text layer reopens its text and settings`, `editing a text
-redraws its layer in one undo step that brings back the old text`, `Escape or an empty
-text leaves the text layer as it was`, `a moved text reopens where it is now`, `a
-duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec.ts`):
-  `a committed text is edited again with the Text tool and undo brings back the old text`.
+  layer a text makes is a **text layer**: it keeps its text's source (the text and its
+  runs, its place, its base style and the Text options' orientation, stroke and shadow)
+  beside its pixels, which are the text drawn as before. With the Text tool a click on a
+  visible text layer's lettering (its content's box, the topmost such layer) reopens the
+  box on it with its runs and settings (the defaults and the foreground colour take its
+  first character's style), and the old lettering hides while the box is open. Committing
+  redraws the same layer from the edited text, in one undo step (Edit text) that brings
+  back the old pixels, runs and name; a layer whose name was its text's first line takes
+  the new first line. Escape, or an empty text, leaves the layer as it was. Where the
+  layer's content was moved since (Move, a nudge), the box opens where the lettering is
+  now and the redrawn text stays there. A text layer is otherwise a pixel layer: every
+  tool, filter and transform works on its pixels; re-editing redraws it from its text,
+  unscaled and unturned, replacing what was painted, merged or transformed on it (undo
+  brings that back). A duplicate of a text layer is a text layer too. Texts the AI's
+  `text` op draws and Recognize text's lines are text layers too (one run each).
+  **Saving** (owner, 2026-11-23): PSD is the editor's only layered format, and a text
+  layer saves there as a Photoshop **type layer** (`src/formats/psd-text.ts`) together with
+  its drawn pixels, so every reader shows it as drawn: its text (lines joined by "\r", as
+  Photoshop stores them), the transform `[1, 0, 0, 1, x, y]` of its anchor (the first
+  line's baseline at the left; for vertical text the first column's middle at the top;
+  the anchor is the box's corner plus 0.925 of the first line's largest size down, or half
+  of 1.25 of it left, the same rule both ways, so our own files reopen to the pixel), the
+  base style and one style run a run (font `{ name: family }`, fontSize, fauxBold,
+  fauxItalic, underline, fillColor), the stroke of the Text options as each run's
+  strokeFlag, strokeColor and outlineWidth, and `orientation: 'vertical'` for vertical
+  text. The shadow of the Text options is not a type-layer setting: it is saved in the
+  pixels only, and a reopened text has none. Every other format saves a text layer's
+  pixels. **Opening** a PSD type layer (ours or Photoshop's) gives a text layer: its pixels
+  from the file, its source from the type data: one run a style run, the family from the
+  font name (a PostScript name loses its style suffix such as `-Bold` or `-Italic`, which
+  sets bold or italic, and an `MT`, `PS` or `PSMT` ending; words written together are
+  split, so `TimesNewRomanPSMT` is Times New Roman), size, bold (fauxBold or a Bold
+  suffix), italic, underline and colour, the place from the transform, so the Text tool
+  reopens it with its runs. A picture scaled down on opening scales its texts' sources
+  with it. Acceptance (`tests/text-edit.test.ts`): `a committed text keeps its source on its
+layer`, `a click with the Text tool on a text layer reopens its text and settings`,
+`editing a text redraws its layer in one undo step that brings back the old text`, `Escape
+or an empty text leaves the text layer as it was`, `a moved text reopens where it is now`,
+`a duplicate of a text layer is a text layer`; (`tests/text-psd.test.ts`): `PSD round trip
+of runs keeps the runs and the pixels`, `a Photoshop font name gives its family and style`.
+E2E (`e2e/web/image-editor-text.spec.ts`): `a committed text is edited again with the Text
+tool and undo brings back the old text`.
 - **Rectangle select** (owner, 2026-11-11): dragging draws a rectangle selection; Shift
   while dragging keeps it square; a click without a drag deselects. Shift at the start of
   the drag adds to the selection, Alt subtracts. Feather (the toolbar's radius) softens it
@@ -287,7 +354,10 @@ duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec
   on, no option): without a selection, a press on the canvas first makes the topmost visible
   layer with a visible pixel under the pointer (alpha of at least 8 of 255, through the
   layer's opacity and mask; a text, a shape, a path or painted pixels alike) the active
-  layer, and the same drag moves it at once, without a release in between. A press where no
+  layer, and the same drag moves it at once, without a release in between. A shape layer is
+  picked by its drawn fill and stroke (its pixels); a **text layer by its lettering's box**
+  (its text source's box, moved with its content, as the Text tool finds it), so a press
+  between the letters or inside an O picks the text (owner, 2026-11-23). A press where no
   layer has a visible pixel keeps the active layer. Ctrl/⌘ while pressing moves the active
   layer instead (Photoshop's toggle). Groups and adjustment layers are not picked (their
   pixel layers are); a hidden layer never is. With a selection the drag moves the selection's
@@ -295,7 +365,8 @@ duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec
   outside its frame applies it). Acceptance (`tests/move-autoselect.test.ts`): `a press on a
 layer's pixels makes it active and the drag moves it`, `the topmost layer with a visible
 pixel wins`, `a press on transparent pixels keeps the active layer`, `Ctrl/⌘ moves the
-active layer`, `with a selection the active layer's pixels move`; E2E
+active layer`, `with a selection the active layer's pixels move`, `auto-select picks a text
+layer by its lettering's box`, `auto-select picks a shape layer by its drawn pixels`; E2E
   (`e2e/web/image-editor-owner-1123.spec.ts`): `the Move tool picks the layer under the
 pointer and drags it in one press`.
 - **Transform** (selection or, without one, the whole layer): Flip horizontally, Flip
@@ -562,7 +633,8 @@ the status bar's zoom group, not on the rail (above).
 - **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
   **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Content-aware
   fill, Feather with its radius), **Image** (the adjustments below, the size and turn rows,
-  Remove background, Recognize text) and **Filter** menu buttons sit in the head row, in menu-bar order: in
+  Remove background, Recognize text), **Layer** (Rasterize layer; Layer model › Shape layers)
+  and **Filter** menu buttons sit in the head row, in menu-bar order: in
   the Image tab after File and Quick access (Quick access right after File, as in every
   editor; owner, 2026-11-17); in the Edit image modal after its title. The menu buttons,
   their menus and the toolbar buttons are the SVG family's (shell.md, Editor families):
@@ -574,7 +646,8 @@ the status bar's zoom group, not on the rail (above).
   They are the shared `MenuBar` (packages/ui/src/svelte/MenuBar.svelte), Feather its
   `extra` row. Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste),
   Select (the selection rows | the fills and Select subject | Feather), Image (see below),
-  Filter (each pack's filters).
+  Layer (Rasterize layer only, owner 2026-11-23; the Layers panel's other commands could join
+  it later), Filter (each pack's filters).
   **The Image menu has submenus** (owner decision, 2026-11-21; Photoshop's Image menu):
   **Adjustments ▸** | Image size…, Canvas size…, Fit canvas to content | **Image rotation ▸**
   | Remove background…, Recognize text (OCR)… | Insert from picture library… (what other
@@ -689,11 +762,16 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
   layer (or the selection); a line shows the drag; Shift keeps it to multiples of 45°.
   Options: **Type** (Linear, Radial, Angle, Diamond), **Colours** (Foreground to background,
   Foreground to transparent), Reverse, Opacity.
-- **Shapes:** a drag draws the shape in the dragged box as pixels on the active layer,
-  antialiased, in the foreground colour; Shift keeps the box square (a line or arrow: to
-  multiples of 45°). Options: **Fill** or **Outline** with a width (1–100 px); Rounded
-  rectangle: Radius; Polygon: Sides (3–12); Star: Points (3–12), its inner corners at half
-  the radius; Line and Arrow: Width, the arrow with a head at the end three widths long.
+- **Shapes** (shape layers since 2026-11-23; Layer model › Shape layers): each drag makes a
+  new **shape layer** above the active one with the shape in the dragged box, antialiased;
+  Shift keeps the box square (a line or arrow: to multiples of 45°). The selection is not
+  used (as in Photoshop). Options: **Fill** (a checkbox and its colour, on, the foreground
+  colour until a colour is picked here), **Stroke** (a checkbox and its colour, off; there
+  is no dash) with **Width** (1–100 px); Rounded rectangle: Radius; Polygon: Sides (3–12);
+  Star: Points (3–12), its inner corners at half the radius; Line and Arrow: Fill (the
+  line's colour) and Width (the line's width, no Stroke), the arrow with a head at the end
+  three widths long. The shape tools are no longer exceptions of the paint tools' rules
+  above: they keep to no selection and change no layer's pixels.
 - **Blur** and **Sharpen:** Size, Hardness, Strength (1–100 %). Each dab blurs the pixels
   under it (a 3 × 3 mean, mixed in by strength and the dab's falloff) or sharpens them
   (the difference from that mean added back, clamped).
@@ -834,7 +912,8 @@ a crop frame that was changed, Mesh warp and Liquify, and an outline being drawn
 each (a Move drag, a run of nudges, a stroke, a fill, a content-aware fill).
 
 - **Ctrl/⌘+Z** first steps back the latest adjustment inside the operation (a drag of the
-  frame, a flip, an aspect, a warp point, a liquify stroke, an outline's last corner); when
+  frame, a flip, an aspect, a warp point, a liquify stroke, an outline's last corner, an
+  open text box's last style change or burst of typing, Tools › Text); when
   none is left, it cancels the operation and the picture is as it was before it.
 - **Ctrl/⌘+Shift+Z** or **Ctrl+Y** redoes those adjustments; a new adjustment drops the
   ones stepped back.
@@ -1120,8 +1199,9 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   row shows the closed lock at all times, an unlocked row shows the open lock only on hover
   or focus (always on a touch screen). Locking and unlocking is one undo step (Layer lock,
   through `setLayer`, like visibility). A locked layer, its mask and every layer of a locked
-  group refuse every pixel and position edit: the paint, retouch, fill, shape and Move tools
-  on the canvas, Free transform, the adjustments, filters and warps, Delete, Fill, Cut,
+  group refuse every pixel and position edit: the paint, retouch, fill and Move tools
+  on the canvas (not the shape tools: each drag makes a new shape layer, so a locked active
+  layer does not stop it; Shape layers below), Free transform, the adjustments, filters and warps, Delete, Fill, Cut,
   Apply mask, Merge down into or out of it, its opacity and blend mode, and Delete layer.
   Each refusal changes nothing, records no step and says "The layer is locked." in the
   notice line. Selecting, hiding, renaming and moving it in the stack still work, as does
@@ -1135,6 +1215,110 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   edit, delete, merge and opacity and says so`, `lock is one undo step and a duplicate is
   unlocked`, `a layer in a locked group is locked`, `a locked layer refuses a brush stroke
   on the canvas`, `PSD keeps the layer lock`.
+
+### Shape layers (owner, 2026-11-23; Photoshop's and Photopea's shape layers)
+
+A shape layer is a pixel layer whose pixels are always drawn from a vector source, as a text
+layer's are from its text: compositing, blend modes, opacity, masks, lock, layer styles,
+thumbnails, the history's tiles, export and the AI see its pixels unchanged.
+
+- **Model** (`src/shape/model.ts`, pure, loaded with the shape tools): `Layer.shape` holds the
+  geometry in picture pixels (a rectangle, a rounded rectangle with its corner radius or an
+  ellipse by its box; a polygon by its box and sides, a star by its box and points; a line
+  or an arrow by its two ends and its width; or a general `path`: subpaths of Bézier anchors,
+  the Pen's `Anchor`, each open or closed), its `fill` (`#rrggbb` or none) and its `stroke`
+  (`{color, width}` or none; no dash). It is drawn onto a picture-sized buffer by the lasso's
+  polygon rasteriser (`lassoMask`, non-zero, antialiased; the subpaths of a path are filled
+  together as a union, so a hole in a compound path from another program fills): the fill
+  inside, then the stroke over it, the stroke of a closed shape lying inside its edge (as the
+  former Outline did) and the stroke of an open path centred on it. Line and arrow are their
+  outline filled. The source is plain data (structured-clone safe) and never changed in
+  place: every change sets a new one, so steps and duplicates share them safely.
+- **Tools** (Paint tools › Shapes): each drag of a shape tool makes its own new shape layer
+  above the active one, named after the shape and a number (Rectangle 1, Rectangle 2…; the
+  late string `shapeLayerName`), as one undo step named after the shape, and makes it
+  active. The selection is not used and a locked active layer does not stop it (Lock).
+  The Pen's options get **Make shape** (`data-pe-pen-shape`, one step "Make shape"): the
+  work path becomes a new shape layer named Shape 1…, a closed path filled with the
+  foreground colour, an open path stroked (centred) with the brush's size in the foreground
+  colour and no fill; the work path is then done. The Pen does not edit a shape layer's
+  points (Ctrl/⌘-drag keeps to the work path): a shape layer's geometry changes by Move and
+  free transform, which suffice for Alpha (decided by cost, 2026-11-23).
+- **The options bar edits the active shape layer:** with a shape tool chosen and a shape
+  layer active (its pixels the target), Fill, Stroke, their colours, Width, Radius, Sides and
+  Points show that layer's values (from the moment it becomes active) and a change redraws
+  it, one undo step "Edit shape" for each change, a run of changes less than a second
+  apart (a held spin button, colours dragged in the picker) joining one step, as nudges
+  do. The tool takes the values for its next shapes too. Which fields show follows the
+  layer's kind (Radius for a rounded rectangle, Sides for a polygon, Points for a star,
+  Width without Stroke for a line); for a path none of these three. A locked layer refuses.
+- **Move and transform keep the geometry:** the Move tool on a shape layer without a
+  selection (a drag or arrow-key nudges) moves the pixels as before while dragging and on
+  release redraws the layer from its moved geometry, crisp, in the same one undo step
+  (Move), which brings back the old geometry and pixels. A free transform (Ctrl/⌘+T, the
+  Transform button, the flips, the rotations, Rotate by angle) on a shape layer without a
+  selection maps the geometry through the frame's quad on Apply and redraws it: a pure
+  scale and move of a rectangle, rounded rectangle or ellipse keeps its kind (a rounded
+  rectangle its radius), as does an unflipped one of a polygon or star and a uniform one of a
+  line or arrow (its width scaled); anything else turns the shape into a `path` whose anchors
+  and handles are mapped (through the homography). The stroke's width stays. With a
+  selection, Move and the transform move the selected pixels and the layer is rasterized in
+  that step (as any edit without a question below).
+- **Rasterizing:** a press of a tool that changes pixels (the tools of the Lock check:
+  brush, eraser, smudge, the brush-like tools, bucket, gradient, the healing tools, patch,
+  content-aware fill, and Move with a selection) on a shape layer asks first, in the
+  editor's centred question (`Question.svelte`, the Edit image modal's Discard question
+  generalised): "This shape layer must be rasterized before proceeding. Its shape will no
+  longer be editable." with **Cancel** and **Rasterize** (the primary, focused; Enter
+  rasterizes, Escape cancels). Rasterize is one undo step "Rasterize layer" (undo brings the
+  shape back); the press itself paints nothing (as in Photoshop), the next press paints. Every
+  other pixel edit of a shape layer without a press (filters, adjustments, warps, Delete,
+  Fill, Cut, Apply mask, Merge down into it, the Pen's Fill path and Stroke path, the AI's
+  ops) rasterizes it in its own undo step: `PictureDoc.begin` drops the layer's shape when
+  the edit's step is made and the step brings it back on undo (one place, as the lock).
+  Changing the picture's size (crop, image and canvas size, rotate the image) rasterizes
+  the shape layers in that step too. Painting the layer's mask is not a pixel edit of the
+  shape.
+- **Layer › Rasterize layer** (`data-command="image.layer.rasterize"`, the menu bar's
+  Layer menu, after Image): enabled when the active layer is a shape or a text layer; it
+  drops the shape (or the text's source) and keeps the pixels, one undo step "Rasterize
+  layer". A rasterized text layer is no longer reopened by the Text tool.
+- **Layers panel:** a document with a shape layer uses the layer model's panel (as one
+  with a blend mode does); a shape layer's row has a small shape badge (lucide Shapes,
+  `data-pe-shape-badge`, title "Shape layer") after its name; the thumbnail is its pixels.
+  Blend mode, opacity, lock and Layer style work on it as on any pixel layer. A duplicate
+  of a shape layer is a shape layer.
+- **PSD:** a shape layer is written as a Photoshop vector shape layer: `vectorFill` (its
+  fill's solid colour, or the stroke's when it has no fill), `vectorStroke` (`fillEnabled`,
+  `strokeEnabled`, `lineWidth` in pixels, the stroke colour, `lineAlignment` inside for a
+  shape whose subpaths are all closed, centre otherwise), `vectorMask` (its Bézier
+  subpaths in pixels, non-zero) and, for a rectangle, rounded rectangle and ellipse,
+  `vectorOrigination` (Photoshop's live shape: its type, box and corner radii), with its
+  drawn pixels as the layer's image so every reader shows it. Reading a PSD layer with a
+  vector mask and a solid vector fill or stroke (ours or Photoshop's) gives a shape layer:
+  a live rectangle, rounded rectangle (equal radii) or ellipse origination untransformed
+  gives that kind, anything else a `path` (a polygon, star, line or arrow comes back as a
+  path that draws the same); its pixels come from the file, or are drawn when the file has
+  none. Gradient or pattern fills, an inverted vector mask or one that starts with all
+  pixels are read as pixels only, as before. A PSD larger than 4096 px, scaled down as it
+  opens, opens its shape layers as pixels. Other formats save the visible result.
+- **Budgets:** the model, the shape layer operations and the PSD mapping load with the
+  shape tools, the Pen's Make shape, a document that has a shape layer, or the PSD worker;
+  the first open gains only the hooks: `begin`'s drop, the Move tool's call into the shape
+  module once it is loaded, the press check beside the lock's and the Layer menu's button.
+
+Acceptance (`packages/image-editor/tests/shape-layers.test.ts`): `the shape model draws the
+fill inside and the stroke inside a closed edge, centred on an open path`, `a shape drag
+makes a new shape layer each time`, `changing the fill redraws the layer in one undo step`,
+`moving a shape layer moves its geometry`, `a free transform maps the geometry`, `a pixel
+tool asks to rasterize and Rasterize is one undo step`, `a filter on a shape layer
+rasterizes it in the same step`, `Layer › Rasterize layer turns a shape or text layer into
+pixels`, `Make shape turns the work path into a shape layer`, `a shape layer row has the
+shape badge and its blend mode and opacity work`, `export renders shape layers`;
+(`tests/shape-psd.test.ts`) `PSD keeps shape layers as vector shape layers`, `a vector
+layer without pixels opens drawn from its path`; E2E (`e2e/web/image-editor-shapes.spec.ts`,
+Chromium): `two rectangles make two shape layers; one's fill changes, it moves and is
+rasterized`.
 
 ### Layer styles (audit P8)
 
@@ -1220,7 +1404,8 @@ Acceptance (`packages/image-editor/tests/layer-style.test.ts`):
   points with handles; Alt-drag breaks a handle; a click on the first point closes the
   path; Ctrl/⌘-drag moves a point or handle; Backspace or Ctrl/⌘+Z removes the last point (Ctrl/⌘+Shift+Z puts it back); Escape
   ends the path open. Options: **Make selection** (Enter), **Fill path** (foreground),
-  **Stroke path** (the brush's size and the foreground). One work path at a time; it is
+  **Stroke path** (the brush's size and the foreground), **Make shape** (a new shape layer
+  from the path; Layer model › Shape layers). One work path at a time; it is
   not saved with the file.
 
 ### Warps
@@ -1247,6 +1432,9 @@ Acceptance (`packages/image-editor/tests/layer-style.test.ts`):
   `text-orientation: mixed`) as the browser sets them.
 - **Effects:** Stroke (width 0–50 px, colour) and Shadow (offset x and y, blur, colour,
   opacity), set in the Text options and drawn when the text is committed.
+- **Runs in vertical text** (2026-11-23): each piece is drawn in its run's font, size and
+  colour; a column is as wide as 1.25 times the largest size in it, the columns placed
+  from the right one after the other, and an underline runs down the left of its piece.
 
 ### More adjustments and filters
 
@@ -1699,6 +1887,10 @@ with a permissive licence); load everything on use.
   (a PSD that brings them, or the first use of the blend select, Add mask, Ctrl/⌘+G or New
   adjustment layer); from then on that one function composites for the canvas, Apply,
   export and the thumbnails.
+- **Shape layers load on use** (2026-11-23): the shape model, its layer operations, the
+  rasterize question and the PSD mapping (`src/shape/`, `src/formats/psd-shape.ts`) load with
+  the shape tools, the Pen's Make shape, Layer › Rasterize layer, or a document that has a
+  shape layer; the first open keeps only the hooks (Layer model › Shape layers, Budgets).
 - **The animation loads on use** (2026-11-18): the frame strip, playback, onion skin and the
   APNG and WebP frame readers and writers (`src/animation/`, and
   `@gladoffice/platform/animated-image`) load only when the picture is an animation (an
@@ -2223,7 +2415,10 @@ rail's long press (`@gladoffice/ui/press-menu`), the brush cursor's code
 thumbnails (`src/thumb.ts`) are fetched right after the first open, and so is the History
 panel's list (`src/HistoryPanelLazy.svelte`); a press on the rail before the long press
 arrives is a plain click. What the open text box asks of the options bar
-(`src/editor/text-box.ts`) is fetched when a text box first opens.
+(`src/editor/text-box.ts`) is fetched when a text box first opens. The text box itself, its runs
+and its editing (`src/text/TextBox.svelte`, `src/text/runs.ts`, `src/text/editing.svelte.ts`)
+and the Text tool's options (`src/text/TextToolOptions.svelte`) load with the Text tool:
+the options when it is first chosen, the box when a box first opens (2026-11-23).
 
 ## Acceptance (test names)
 

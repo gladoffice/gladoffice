@@ -29,7 +29,7 @@ export type SaveType =
  * `active` marks the active layer (a PSD keeps it as its selected layer).
  */
 export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'> &
-  Partial<Pick<Layer, 'id' | 'blend' | 'kind' | 'parent' | 'folded' | 'adjustment' | 'delay' | 'anim' | 'style' | 'locked'>> & {
+  Partial<Pick<Layer, 'id' | 'blend' | 'kind' | 'parent' | 'folded' | 'adjustment' | 'delay' | 'anim' | 'style' | 'locked' | 'text' | 'shape'>> & {
     mask?: Pick<Layer, 'visible' | 'pixels'>
     psd?: { type: string }
     active?: true
@@ -118,6 +118,11 @@ async function layered(width: number, height: number, layers: LayerData[], type:
   const fitted = (await import('./size/fit-editor')).fitLayersToEditor(width, height, layers)
   const [w, h] = [fitted.width, fitted.height]
   let sized = fitted.layers
+  // the texts of type layers scale with the picture (src/formats/psd-text.ts)
+  if (w !== width && sized.some((l) => l.text)) {
+    const { scaleSource } = await import('./formats/psd-text')
+    sized = sized.map((l) => (l.text ? { ...l, text: scaleSource(l.text, w / width) } : l))
+  }
   // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
   if (sized.some((l) => l.psd)) sized = (await import('./layers/psd')).fromPsd(sized)
   return { pixels: await flatLayers(sized, w, h), type, layers: sized, ...scaledFrom(width, height) }

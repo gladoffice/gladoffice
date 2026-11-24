@@ -390,6 +390,7 @@ export default {
   transparent: 'Lut sinar',
   editMask: 'Sunting topeng',
   editText: 'Sunting teks',
+  textStyle: 'Gaya teks',
   // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
   frames: 'Bingkai',
   animation: 'Animasi',
@@ -444,4 +445,8 @@ export default {
   yellow: 'Kuning',
   black: 'Hitam',
   absolute: 'Mutlak',
+  layerMenu: 'Lapisan',
+  rasterizeLayer: 'Rasterkan lapisan',
+  editShape: 'Sunting bentuk',
+  makeShape: 'Cipta bentuk',
 } satisfies Record<keyof typeof en, string>

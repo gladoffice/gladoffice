@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Text tool's box opening and committing (docs/spec/image-editor.md, Tools › Text and Text
+// stays editable): a new box, a text layer's box opened again with its runs, and the commit.
+// Loaded on the Text tool's first click (Budgets).
+import { recomposite } from '../editor/canvas'
+import type { EditorState } from '../editor/state.svelte'
+import type { Layer } from '../pixels'
+
+/** a new, empty box in the defaults of the next text (the options bar, the foreground colour) */
+function startText(ed: EditorState, px: number, py: number) {
+  const base = { font: ed.font, size: ed.fontSize, bold: ed.bold, italic: ed.italic, underline: ed.underline, color: ed.colors.foreground }
+  ed.text = { x: px, y: py, value: '', runs: [], base }
+  // what the box's blur and the options bar ask while it is open
+  void import('../editor/text-box')
+  // the commit's module is ready by the time the text is committed
+  void import('./commit')
+  requestAnimationFrame(() => ed.textArea?.focus())
+}
+
+/** a click with the Text tool: the text layer under it opens again, else a new box */
+export async function textClick(ed: EditorState, px: number, py: number) {
+  if (!(await reopenText(ed, px, py))) startText(ed, px, py)
+}
+
+/** the box's text (snapshots taken as it closed) into a new layer, or into the layer it was opened on */
+export async function commitBox(ed: EditorState, current: NonNullable<EditorState['text']>, box: EditorState['textBox'], layer: Layer | null) {
+  const commit = await import('./commit')
+  const spec = { x: current.x, y: current.y, ...commit.fromRuns(current.runs, current.base), box }
+  if (layer) await commit.editText(ed.ctx, layer, spec)
+  else await commit.commitText(ed.ctx, spec)
+}
+
+/** opens the topmost visible text layer whose lettering is under the click again; false when there is none */
+async function reopenText(ed: EditorState, px: number, py: number): Promise<boolean> {
+  const texts = ed.doc.layers.filter((l) => l.text && l.visible && !l.kind)
+  if (!texts.length) return false
+  const { textAt, textBoxOf, runsOf, baseStyle } = await import('./commit')
+  const reach = 4 / ed.view.zoom
+  // the topmost text layer whose lettering is under the click
+  const hit = [...texts].reverse().find((l) => {
+    const [x0, y0, x1, y1] = textBoxOf(l)
+    return px >= x0 - reach && px <= x1 + reach && py >= y0 - reach && py <= y1 + reach
+  })
+  if (!hit) return false
+  const at = textAt(hit)
+  const runs = runsOf(at)
+  // the defaults and the foreground colour take its first character's style
+  const first = runs[0]?.style ?? baseStyle(at)
+  ed.font = first.font
+  ed.fontSize = first.size
+  ed.bold = first.bold
+  ed.italic = first.italic
+  ed.underline = first.underline
+  ed.colors.foreground = first.color
+  ed.textBox.extra = at.box.extra
+  ed.textBox.css = at.box.css
+  // the old lettering hides while its box is open
+  hit.visible = false
+  recomposite(ed)
+  ed.textLayer = hit
+  ed.text = { x: at.x, y: at.y, value: at.value, runs, base: baseStyle(at) }
+  requestAnimationFrame(() => ed.textArea?.focus())
+  return true
+}

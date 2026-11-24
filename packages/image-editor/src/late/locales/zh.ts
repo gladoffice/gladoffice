@@ -33,4 +33,13 @@ export default {
   fontUnavailable: '此设备上不可用',
   fontSearch: '搜索{count}种字体…',
   fontNoMatch: '没有匹配的字体',
+  textItalic: '斜体',
+  textUnderline: '下划线',
+  textColor: '文字颜色',
+  shapeLayerName: '{shape}{n}',
+  shapeName: '形状',
+  shapeLayer: '形状图层',
+  fillColor: '填充颜色',
+  rasterize: '栅格化',
+  rasterizeQuestion: '请先栅格化此形状图层，再继续操作。栅格化后将无法编辑该形状。',
 } satisfies Record<keyof typeof en, string>

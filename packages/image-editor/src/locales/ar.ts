@@ -389,6 +389,7 @@ export default {
   transparent: 'شفاف',
   editMask: 'تعديل القناع',
   editText: 'تعديل النص',
+  textStyle: 'نمط النص',
   // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
   frames: 'الإطارات',
   animation: 'الرسوم المتحركة',
@@ -443,4 +444,8 @@ export default {
   yellow: 'أصفر',
   black: 'أسود',
   absolute: 'مطلق',
+  layerMenu: 'الطبقة',
+  rasterizeLayer: 'تحويل الطبقة إلى بكسلات',
+  editShape: 'تحرير الشكل',
+  makeShape: 'إنشاء شكل',
 } satisfies Record<keyof typeof en, string>

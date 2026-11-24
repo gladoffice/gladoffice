@@ -34,4 +34,14 @@ export default {
   fontUnavailable: 'Non disponibile su questo dispositivo',
   fontSearch: 'Cerca tra {count} font…',
   fontNoMatch: 'Nessun font corrispondente',
+  textItalic: 'Corsivo',
+  textUnderline: 'Sottolineato',
+  textColor: 'Colore del testo',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'Forma',
+  shapeLayer: 'Livello forma',
+  fillColor: 'Colore di riempimento',
+  rasterize: 'Rasterizza',
+  rasterizeQuestion:
+    'Per continuare occorre rasterizzare questo livello forma. La forma non sarà più modificabile.',
 } satisfies Record<keyof typeof en, string>

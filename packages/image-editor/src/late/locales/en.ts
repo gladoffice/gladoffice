@@ -37,4 +37,16 @@ export const en = {
   fontUnavailable: 'Not available on this device',
   fontSearch: 'Search {count} fonts…',
   fontNoMatch: 'No fonts match',
+  // the Text tool's options (Tools › Text: styles on selected characters): toggles and the text colour swatch
+  textItalic: 'Italic',
+  textUnderline: 'Underline',
+  textColor: 'Text color',
+  // shape layers (Layer model › Shape layers): a new layer's name, e.g. "Rectangle 1"
+  shapeLayerName: '{shape} {n}',
+  // the name of a shape layer made from the Pen's path ("Shape 1")
+  shapeName: 'Shape',
+  shapeLayer: 'Shape layer',
+  fillColor: 'Fill color',
+  rasterize: 'Rasterize',
+  rasterizeQuestion: 'This shape layer must be rasterized before proceeding. Its shape will no longer be editable.',
 }

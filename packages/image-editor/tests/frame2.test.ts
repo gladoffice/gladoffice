@@ -128,8 +128,8 @@ describe('frame additions', () => {
     await fireEvent.click($('[data-fake-text-options]')!)
     const canvas = $('[data-pe-canvas]')!
     await fireEvent.pointerDown(canvas, { clientX: 190, clientY: 140, button: 0, buttons: 1, pointerId: 1 })
-    await waitFor(() => expect($<HTMLTextAreaElement>('[data-pe-text]')).not.toBeNull())
-    const box = $<HTMLTextAreaElement>('[data-pe-text]')!
+    await waitFor(() => expect($<HTMLElement>('[data-pe-text]')).not.toBeNull())
+    const box = $<HTMLElement>('[data-pe-text]')!
     expect(box.getAttribute('style')).toContain('writing-mode: vertical-rl')
   })
 

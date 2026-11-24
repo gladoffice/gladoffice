@@ -2,6 +2,7 @@
 // RGBA buffers and compositing (docs/spec/image-editor.md, Document). Plain data, so
 // every tool is tested without a browser.
 import type { Pixels } from '@gladoffice/cutout/colour'
+import type { ShapeSource } from './shape/model'
 import type { TextSource } from './text/commit'
 
 export type { Pixels }
@@ -62,6 +63,8 @@ export interface Layer {
   adjustment?: { id: string; values: Record<string, unknown> }
   /** a text layer's source, kept while the picture is open (Text stays editable) */
   text?: TextSource
+  /** a shape layer's source: its pixels are drawn from it (Layer model › Shape layers) */
+  shape?: ShapeSource
   /** a frame's delay in ms (an animation's frame, or a GIF opened with its frames), written back by GIF out */
   delay?: number
   /**
@@ -87,9 +90,9 @@ export interface LayerStyle {
 export const styled = (layer: Pick<Layer, 'kind' | 'style'>): boolean =>
   !layer.kind && !!layer.style && Object.values(layer.style).some(Boolean)
 
-/** whether the layers use the layer model (a blend mode, a mask, a group or an adjustment layer) */
+/** whether the layers use the layer model (a blend mode, a mask, a group, an adjustment layer or a shape layer) */
 export function isAdvanced(layers: readonly Layer[]): boolean {
-  return layers.some((l) => l.kind || l.mask || (l.blend && l.blend !== 'normal') || styled(l))
+  return layers.some((l) => l.kind || l.mask || (l.blend && l.blend !== 'normal') || styled(l) || l.shape)
 }
 
 /**

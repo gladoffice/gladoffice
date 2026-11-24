@@ -389,6 +389,7 @@ export default {
   transparent: 'שקוף',
   editMask: 'עריכת מסכה',
   editText: 'עריכת טקסט',
+  textStyle: 'סגנון טקסט',
   // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
   frames: 'פריימים',
   animation: 'אנימציה',
@@ -443,4 +444,8 @@ export default {
   yellow: 'צהוב',
   black: 'שחור',
   absolute: 'מוחלט',
+  layerMenu: 'שכבה',
+  rasterizeLayer: 'המרת שכבה לפיקסלים',
+  editShape: 'עריכת צורה',
+  makeShape: 'יצירת צורה',
 } satisfies Record<keyof typeof en, string>

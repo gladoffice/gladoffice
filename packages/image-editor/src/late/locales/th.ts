@@ -33,4 +33,14 @@ export default {
   fontUnavailable: 'ไม่พร้อมใช้งานบนอุปกรณ์นี้',
   fontSearch: 'ค้นหาจาก {count} ฟอนต์…',
   fontNoMatch: 'ไม่พบฟอนต์ที่ตรงกัน',
+  textItalic: 'ตัวเอียง',
+  textUnderline: 'ขีดเส้นใต้',
+  textColor: 'สีข้อความ',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'รูปร่าง',
+  shapeLayer: 'เลเยอร์รูปร่าง',
+  fillColor: 'สีเติม',
+  rasterize: 'แปลงเป็นพิกเซล',
+  rasterizeQuestion:
+    'ต้องแปลงเลเยอร์รูปร่างนี้เป็นพิกเซลก่อนจึงจะทำต่อได้ หลังจากแปลงแล้วจะแก้ไขรูปร่างไม่ได้',
 } satisfies Record<keyof typeof en, string>

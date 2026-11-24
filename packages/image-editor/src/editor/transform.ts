@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picture editor's Move tool: a drag, the free transform and the arrow keys
 // (docs/spec/image-editor.md, Code layout).
-import type { PictureDoc } from '../doc'
+import { shapeMoves, type PictureDoc } from '../doc'
+import type { TileEdit } from '../history'
 import type { Key } from '../i18n'
 import { Adjustments, type Pending } from '../pending'
 import { bounds, shiftMask } from '../selection'
-import { boxQuad, transformPixels, type Box, type Quad } from '../transform'
+import { boxQuad, contentBox, transformPixels, type Box, type Quad } from '../transform'
 import { rebuildAnts, recomposite } from './canvas'
 import { setSelection } from './select'
 import type { EditorState } from './state.svelte'
+
 
 /**
  * The Move tool's Auto-select (docs/spec/image-editor.md, Tools › Move): the index of the
@@ -24,7 +26,11 @@ export function layerAt(doc: PictureDoc, x: number, y: number): number {
   for (let i = doc.layers.length - 1; i >= 0; i--) {
     const layer = doc.layers[i]!
     if (layer.kind || !layer.visible || layer.pixels.width !== doc.width) continue
-    let alpha = (layer.pixels.data[p * 4 + 3]! / 255) * layer.opacity
+    // a text layer by its lettering's box: its source's box moved with its content
+    const b = layer.text?.box
+    const at = b && (contentBox(layer.pixels) ?? b)
+    const lettering = at && x >= at[0] && y >= at[1] && x < at[0] + b[2] - b[0] && y < at[1] + b[3] - b[1]
+    let alpha = (lettering ? 1 : layer.pixels.data[p * 4 + 3]! / 255) * layer.opacity
     if (layer.mask && layer.mask.visible) alpha *= layer.mask.pixels.data[p * 4]! / 255
     for (let up = layer.parent === undefined ? undefined : byId.get(layer.parent); up && alpha > 0; up = up.parent === undefined ? undefined : byId.get(up.parent))
       alpha = up.visible ? alpha * up.opacity : 0
@@ -39,7 +45,8 @@ export function startTransform(ed: EditorState, label: Key = 'freeTransform', fr
   const box = doc.selection ? bounds(doc.selection, doc.width, doc.height) : ([0, 0, doc.width, doc.height] as Box)
   // a locked layer refuses (and says so; Layer model › Lock)
   if (!box || doc.lockedLayer()) return null
-  const edit = doc.begin(label)
+  // a shape layer keeps its shape when the step maps it (shapeMoves)
+  const edit = doc.begin(label, undefined, !doc.selection && !!shapeMoves.map)
   edit.touchAll()
   const quad = boxQuad(box)
   return (ed.moving = {
@@ -80,7 +87,12 @@ export function commitTransform(ed: EditorState) {
   if (quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1])) return cancelTransform(ed)
   ed.moving = null
   ed.grab = null
+  mapShape(ed, edit, box, quad)
   ed.doc.commit(edit)
+}
+/** a shape layer moved or transformed without a selection keeps its geometry, mapped */
+function mapShape(ed: EditorState, edit: TileEdit, box: Box, quad: Quad) {
+  if (!ed.doc.selection && ed.doc.layer.shape) shapeMoves.map?.(ed.doc, edit, box, quad)
 }
 export function cancelTransform(ed: EditorState) {
   const { doc, moving } = ed
@@ -133,12 +145,14 @@ export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
     if (ed.moving) return true
     const started = startTransform(ed, 'move', false)
     if (!started) return true
-    ed.moving = { ...started, quad: shift(started.quad) }
+    const quad = shift(started.quad)
+    ed.moving = { ...started, quad }
     renderTransform(ed)
     // applied at once; nudges less than a second apart are one undo step, the second
     // counted from the end of the last nudge (a slow one still joins the next)
     const { edit } = started
     ed.moving = null
+    mapShape(ed, edit, started.box, quad)
     const step = doc.commitInto(edit, now - ed.nudged.time < 1000 ? ed.nudged.step : null)
     ed.nudged = { time: performance.now(), step }
     return true

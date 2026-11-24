@@ -35,4 +35,14 @@ export default {
   fontUnavailable: 'Tidak tersedia pada peranti ini',
   fontSearch: 'Cari {count} fon…',
   fontNoMatch: 'Tiada fon yang sepadan',
+  textItalic: 'Condong',
+  textUnderline: 'Garis bawah',
+  textColor: 'Warna teks',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'Bentuk',
+  shapeLayer: 'Lapisan bentuk',
+  fillColor: 'Warna isian',
+  rasterize: 'Rasterkan',
+  rasterizeQuestion:
+    'Lapisan bentuk ini mesti dirasterkan untuk meneruskan. Selepas itu, bentuknya tidak lagi boleh disunting.',
 } satisfies Record<keyof typeof en, string>

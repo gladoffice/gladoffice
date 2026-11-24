@@ -235,6 +235,9 @@ test('crop: Escape cancels, Enter commits, and a tool switch commits without a q
 
 test('content-aware fill: Ctrl+Z and Escape drop the outline being drawn, and the fill is one step', async ({ page }) => {
   const { at, colour, done, keys, choose } = await setup(page)
+  // the rectangle is a shape layer: merged into the picture, so the fill works on its pixels
+  await keys('Control+e')
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
   await choose('healing', 'contentAwareFill')
   /** an outline round the rectangle, drawn with the button held; `key` pressed before the release */
   const outline = async (key?: string) => {
@@ -256,23 +259,25 @@ test('content-aware fill: Ctrl+Z and Escape drop the outline being drawn, and th
   await outline('Escape')
   // Ctrl+Z while drawing drops it too, and never undoes the rectangle
   await outline('Control+z')
-  await expect.poll(done).toEqual(['Open', 'Rectangle'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
   await expect.poll(() => colour(-160, -70)).toEqual(BLACK)
 
   // released, the outline's inside is filled from round it: one step
   await outline()
-  await expect.poll(done, { timeout: 60_000 }).toEqual(['Open', 'Rectangle', 'Content-aware fill'])
+  await expect.poll(done, { timeout: 60_000 }).toEqual(['Open', 'Rectangle', 'Merge down', 'Content-aware fill'])
   await expect.poll(async () => (await colour(-160, -70))[0]!).toBeGreaterThan(200)
   await keys('Control+z')
   await expect.poll(() => colour(-160, -70)).toEqual(BLACK)
-  await expect.poll(done).toEqual(['Open', 'Rectangle'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
 })
 
 test('image content-aware fill shows a percentage and Cancel leaves the picture and its undo history unchanged', async ({
   page,
 }) => {
   test.skip(test.info().project.name !== 'chromium', 'CPU throttling is a Chromium CDP call')
-  const { root, at, colour, done, choose } = await setup(page)
+  const { root, at, colour, done, keys, choose } = await setup(page)
+  // the rectangle is a shape layer: merged into the picture, so the fill works on its pixels
+  await keys('Control+e')
   await choose('healing', 'contentAwareFill')
   // a large outline round the rectangle, so the fill takes a while
   const corners: [number, number][] = [
@@ -299,10 +304,10 @@ test('image content-aware fill shows a percentage and Cancel leaves the picture 
     await cdp.detach().catch(() => {})
   }
   // nothing filled, no step: the next Undo undoes the rectangle
-  await expect.poll(done).toEqual(['Open', 'Rectangle'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
   await expect.poll(() => colour(-160, -70)).toEqual(BLACK)
   await page.waitForTimeout(500)
-  await expect.poll(done).toEqual(['Open', 'Rectangle'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
 })
 
 test('move: a drag and a run of nudges are one undo step each', async ({ page }) => {

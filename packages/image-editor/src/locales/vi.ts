@@ -388,6 +388,7 @@ export default {
   transparent: 'Trong suốt',
   editMask: 'Chỉnh sửa mặt nạ',
   editText: 'Chỉnh sửa văn bản',
+  textStyle: 'Kiểu văn bản',
   // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
   frames: 'Khung hình',
   animation: 'Hoạt ảnh',
@@ -442,4 +443,8 @@ export default {
   yellow: 'Vàng',
   black: 'Đen',
   absolute: 'Tuyệt đối',
+  layerMenu: 'Lớp',
+  rasterizeLayer: 'Chuyển lớp thành điểm ảnh',
+  editShape: 'Chỉnh sửa hình dạng',
+  makeShape: 'Tạo hình dạng',
 } satisfies Record<keyof typeof en, string>

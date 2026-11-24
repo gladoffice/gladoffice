@@ -3,40 +3,10 @@
 import { recomposite } from './canvas'
 import type { EditorState } from './state.svelte'
 
-const textCommit = () => import('../text/commit')
-function startText(ed: EditorState, px: number, py: number) {
-  ed.text = { x: px, y: py, value: '' }
-  // what the box's blur and the options bar ask while it is open (./text-box.ts)
-  void import('./text-box')
-  // the commit's module is ready by the time the text is committed
-  void textCommit()
-  requestAnimationFrame(() => ed.textArea?.focus())
-}
-/** a click with the Text tool: the text layer under it opens again, else a new box */
+const open = () => import('../text/open')
+/** a click with the Text tool: the text layer under it opens again, else a new box (src/text/open.ts) */
 export async function textClick(ed: EditorState, px: number, py: number) {
-  const texts = ed.doc.layers.filter((l) => l.text && l.visible && !l.kind)
-  if (!texts.length) return startText(ed, px, py)
-  const { textAt, textBoxOf } = await textCommit()
-  const reach = 4 / ed.view.zoom
-  // the topmost text layer whose lettering is under the click
-  const hit = [...texts].reverse().find((l) => {
-    const [x0, y0, x1, y1] = textBoxOf(l)
-    return px >= x0 - reach && px <= x1 + reach && py >= y0 - reach && py <= y1 + reach
-  })
-  if (!hit) return startText(ed, px, py)
-  const at = textAt(hit)
-  ed.font = at.font
-  ed.fontSize = at.size
-  ed.bold = at.bold
-  ed.colors.foreground = at.color
-  ed.textBox.extra = at.box.extra
-  ed.textBox.css = at.box.css
-  // the old lettering hides while its box is open
-  hit.visible = false
-  recomposite(ed)
-  ed.textLayer = hit
-  ed.text = { x: at.x, y: at.y, value: at.value }
-  requestAnimationFrame(() => ed.textArea?.focus())
+  await (await open()).textClick(ed, px, py)
 }
 /** closes the text box without a change; a text layer being edited shows again */
 export function dropText(ed: EditorState) {
@@ -52,9 +22,5 @@ export async function commitText(ed: EditorState) {
   const layer = ed.textLayer
   dropText(ed)
   if (!current || !current.value.trim()) return
-  const spec = { x: current.x, y: current.y, value: current.value, font: ed.font, size: ed.fontSize, bold: ed.bold, color: ed.colors.foreground, box: $state.snapshot(ed.textBox) }
-  const commit = await textCommit()
-  if (layer) await commit.editText(ed.ctx, layer, spec)
-  else await commit.commitText(ed.ctx, spec)
+  await (await open()).commitBox(ed, $state.snapshot(current), $state.snapshot(ed.textBox), layer)
 }
-

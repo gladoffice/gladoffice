@@ -34,4 +34,14 @@ export default {
   fontUnavailable: 'Tidak tersedia di perangkat ini',
   fontSearch: 'Cari {count} font…',
   fontNoMatch: 'Tidak ada font yang cocok',
+  textItalic: 'Miring',
+  textUnderline: 'Garis bawah',
+  textColor: 'Warna teks',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'Bentuk',
+  shapeLayer: 'Lapisan bentuk',
+  fillColor: 'Warna isian',
+  rasterize: 'Rasterisasi',
+  rasterizeQuestion:
+    'Untuk melanjutkan, lapisan bentuk ini harus dirasterisasi. Setelah itu, bentuknya tidak dapat diedit lagi.',
 } satisfies Record<keyof typeof en, string>

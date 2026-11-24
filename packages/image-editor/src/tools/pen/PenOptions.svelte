@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- The Pen's options: Make selection (Shift adds, Alt subtracts), Fill path and Stroke path. -->
+<!-- The Pen's options: Make selection (Shift adds, Alt subtracts), Fill path, Stroke path and Make shape. -->
 <script lang="ts">
   import { selectMode } from '../../selection'
   import type { ToolOptionsProps } from '../context'
@@ -20,4 +20,5 @@
 >
 <button type="button" class="pe-text-button" disabled={!ready} onclick={() => tool.fill()} data-pe-pen-fill>{ctx.t('fillPath')}</button>
 <button type="button" class="pe-text-button" disabled={!ready} onclick={() => tool.stroke()} data-pe-pen-stroke>{ctx.t('strokePath')}</button>
+<button type="button" class="pe-text-button" disabled={!ready} onclick={() => void tool.makeShape()} data-pe-pen-shape>{ctx.t('makeShape')}</button>
 <span class="pe-hint">{ctx.t('penHint')}</span>

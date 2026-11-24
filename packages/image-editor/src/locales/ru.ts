@@ -392,6 +392,7 @@ export default {
   transparent: 'Прозрачный',
   editMask: 'Редактировать маску',
   editText: 'Редактировать текст',
+  textStyle: 'Стиль текста',
   // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
   frames: 'Кадры',
   animation: 'Анимация',
@@ -446,4 +447,8 @@ export default {
   yellow: 'Жёлтый',
   black: 'Чёрный',
   absolute: 'Абсолютный',
+  layerMenu: 'Слой',
+  rasterizeLayer: 'Растрировать слой',
+  editShape: 'Редактировать фигуру',
+  makeShape: 'Создать фигуру',
 } satisfies Record<keyof typeof en, string>

@@ -35,4 +35,14 @@ export default {
   fontUnavailable: 'Auf diesem Gerät nicht verfügbar',
   fontSearch: '{count} Schriften durchsuchen…',
   fontNoMatch: 'Keine passenden Schriften',
+  textItalic: 'Kursiv',
+  textUnderline: 'Unterstrichen',
+  textColor: 'Textfarbe',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'Form',
+  shapeLayer: 'Formebene',
+  fillColor: 'Füllfarbe',
+  rasterize: 'Rastern',
+  rasterizeQuestion:
+    'Zum Fortfahren muss diese Formebene gerastert werden. Danach lässt sich ihre Form nicht mehr bearbeiten.',
 } satisfies Record<keyof typeof en, string>

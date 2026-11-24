@@ -34,4 +34,14 @@ export default {
   fontUnavailable: 'غير متاح على هذا الجهاز',
   fontSearch: 'البحث في الخطوط ({count})…',
   fontNoMatch: 'لا توجد خطوط مطابقة',
+  textItalic: 'مائل',
+  textUnderline: 'تسطير',
+  textColor: 'لون النص',
+  shapeLayerName: '{shape} {n}',
+  shapeName: 'شكل',
+  shapeLayer: 'طبقة شكل',
+  fillColor: 'لون التعبئة',
+  rasterize: 'تحويل إلى بكسلات',
+  rasterizeQuestion:
+    'يجب تحويل طبقة الشكل هذه إلى بكسلات للمتابعة. لن يكون تعديل الشكل ممكنًا بعد التحويل.',
 } satisfies Record<keyof typeof en, string>

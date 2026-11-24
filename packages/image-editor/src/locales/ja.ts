@@ -389,6 +389,7 @@ export default {
   transparent: '透明',
   editMask: 'マスクを編集',
   editText: 'テキストを編集',
+  textStyle: 'テキストスタイル',
   // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
   frames: 'フレーム',
   animation: 'アニメーション',
@@ -443,4 +444,8 @@ export default {
   yellow: 'イエロー',
   black: 'ブラック',
   absolute: '絶対値',
+  layerMenu: 'レイヤー',
+  rasterizeLayer: 'レイヤーをラスタライズ',
+  editShape: 'シェイプを編集',
+  makeShape: 'シェイプを作成',
 } satisfies Record<keyof typeof en, string>

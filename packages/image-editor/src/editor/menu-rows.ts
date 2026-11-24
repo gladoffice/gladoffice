@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The rows of the Edit, Select, Image and Filter menus beside File (docs/spec/image-editor.md,
+ * The rows of the Edit, Select, Image, Layer and Filter menus beside File (docs/spec/image-editor.md,
  * Menus beside File), as the shared menu bar's entries. The bar's buttons draw at once; this
  * module loads when the bar is first pointed at or focused, or a menu opens (Budgets).
  */
@@ -28,6 +28,22 @@ import type { EditorState } from './state.svelte'
 /** Select › Feather, the row with its radius field */
 export { default as FeatherRow } from './FeatherRow.svelte'
 
+/**
+ * Layer › Rasterize layer (docs/spec/image-editor.md, Layer model › Shape layers): the active
+ * shape or text layer's source dropped. Only this row (owner, 2026-11-23); the 'layer'
+ * commands of the packs keep to their keys.
+ */
+function rasterizeRow(ed: EditorState): Row {
+  const layer = ed.doc.layers[ed.doc.active]
+  return {
+    id: 'rasterize',
+    label: ed.t('rasterizeLayer'),
+    run: () => void import('../shape/rasterize').then((m) => m.rasterizeLayer(ed.doc)),
+    disabled: ed.busy || !(layer?.shape || layer?.text),
+    mark: 'data-pe-rasterize-layer',
+  }
+}
+
 /** Recognize text's dialog beside the canvas (src/ocr/), loaded when the row is chosen */
 async function recogniseText(ed: EditorState) {
   settle(ed)
@@ -35,7 +51,7 @@ async function recogniseText(ed: EditorState) {
   ed.ctx.dialog(dialog, { style: { font: ed.font, bold: ed.bold, color: ed.colors.foreground } })
 }
 
-type BarMenu = 'edit' | 'select' | 'image' | 'filter'
+type BarMenu = 'edit' | 'select' | 'image' | 'layer' | 'filter'
 
 type Row = {
   id: string
@@ -250,7 +266,9 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                 },
               ],
             )
-          : packSections(ed, id)
+          : id === 'layer'
+            ? [[rasterizeRow(ed)]]
+            : packSections(ed, id)
   return all.filter((section) => section.length)
 }
 

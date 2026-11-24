@@ -46,6 +46,8 @@ const spec = (value: string, x = 2, y = 2): TextSpec => ({
   color: '#ff0000',
   box: { extra: { strokeWidth: 0 }, css: '' },
 })
+/** the open box's text, without its zero-width end */
+const textOf = (box: Element) => (box.textContent ?? '').replaceAll('\u200b', '')
 const context = (doc: PictureDoc) => ({ doc, t: (k: string) => k }) as unknown as ToolContext
 const alpha = (doc: PictureDoc, i: number, x: number, y: number) => doc.layers[i]!.pixels.data[(y * doc.width + x) * 4 + 3]
 
@@ -147,12 +149,12 @@ describe('the Text tool on a text layer', () => {
     await press('t')
     await click($('[data-pe-canvas]')!, 15, 15)
     const box = await waitFor(() => {
-      const found = $<HTMLTextAreaElement>('[data-pe-text]')
+      const found = $<HTMLElement>('[data-pe-text]')
       expect(found).not.toBeNull()
       return found!
     })
-    expect(box.value).toBe('Hello')
-    expect(box.getAttribute('style')).toContain('Georgia')
+    expect(textOf(box)).toBe('Hello')
+    expect(box.innerHTML).toContain('Georgia')
     expect($<HTMLInputElement>('[data-pe-foreground]')!.value).toBe('#00ff00')
     // the old lettering hides while the box is open
     expect(layer.visible).toBe(false)
@@ -164,7 +166,7 @@ describe('the Text tool on a text layer', () => {
     await press('t')
     await click($('[data-pe-canvas]')!, 15, 15)
     const box = await waitFor(() => {
-      const found = $<HTMLTextAreaElement>('[data-pe-text]')
+      const found = $<HTMLElement>('[data-pe-text]')
       expect(found).not.toBeNull()
       return found!
     })
@@ -176,11 +178,11 @@ describe('the Text tool on a text layer', () => {
     // a click away from the lettering opens a new, empty box
     await click($('[data-pe-canvas]')!, 2, 25)
     const fresh = await waitFor(() => {
-      const found = $<HTMLTextAreaElement>('[data-pe-text]')
+      const found = $<HTMLElement>('[data-pe-text]')
       expect(found).not.toBeNull()
       return found!
     })
-    expect(fresh.value).toBe('')
+    expect(textOf(fresh)).toBe('')
     expect(layer.visible).toBe(true)
   })
 })

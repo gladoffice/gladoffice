@@ -389,6 +389,7 @@ export default {
   transparent: '투명',
   editMask: '마스크 편집',
   editText: '텍스트 편집',
+  textStyle: '텍스트 스타일',
   // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
   frames: '프레임',
   animation: '애니메이션',
@@ -443,4 +444,8 @@ export default {
   yellow: '노란색',
   black: '검은색',
   absolute: '절대값',
+  layerMenu: '레이어',
+  rasterizeLayer: '레이어 래스터화',
+  editShape: '도형 편집',
+  makeShape: '도형 만들기',
 } satisfies Record<keyof typeof en, string>
