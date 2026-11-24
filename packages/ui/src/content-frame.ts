@@ -59,19 +59,26 @@ export function contentUrl(page: ContentPage): string {
   return `${contentOrigin()}/${pages[page] ?? `${page}.html`}`
 }
 
+/** the content frames whose page has said it is ready, and has not navigated since */
+const readyFrames = new WeakSet<HTMLIFrameElement>()
+
 /**
  * Sends `message` to `frame` once its content page says it is ready, and again whenever it
- * reloads. Only that frame's ready counts; the frame is sandboxed, so its origin is opaque
- * ("null") and the message goes to it alone. Returns a function that stops listening.
+ * reloads; at once when the page is ready already (the content changed, the page did not).
+ * Only that frame's ready counts; the frame is sandboxed, so its origin is opaque ("null")
+ * and the message goes to it alone. Returns a function that stops listening.
  */
 export function sendWhenReady(
   frame: HTMLIFrameElement,
   message: Record<string, unknown>,
 ): () => void {
+  const send = () =>
+    frame.contentWindow?.postMessage({ ...message, type: 'gladoffice-content' }, '*')
   const ready = (event: MessageEvent) => {
     if (event.source !== frame.contentWindow || event.origin !== 'null') return
     if ((event.data as { type?: unknown } | null)?.type !== 'gladoffice-content-ready') return
-    frame.contentWindow?.postMessage({ ...message, type: 'gladoffice-content' }, '*')
+    readyFrames.add(frame)
+    send()
   }
   addEventListener('message', ready)
   return () => removeEventListener('message', ready)
@@ -87,14 +94,22 @@ export function contentOf(frame: HTMLIFrameElement): Record<string, unknown> | u
 
 /**
  * A Svelte attachment that frames `page` and shows `message` in it: the frame element gets
- * its address, its sandbox and the listener; removing it stops listening.
+ * its address, its sandbox and the listener; removing it stops listening. New content for a
+ * frame whose page is loaded replaces what it shows: a page takes one message, so the
+ * frame loads its page again for it.
  */
 export function contentFrame(page: ContentPage, message: Record<string, unknown>) {
   return (frame: HTMLIFrameElement) => {
     shown.set(frame, message)
     frame.setAttribute('sandbox', CONTENT_SANDBOX[page])
     const stop = sendWhenReady(frame, message)
-    frame.src = contentUrl(page)
+    const url = contentUrl(page)
+    if (readyFrames.has(frame) && frame.src === url) {
+      // the same page with new content: load it again (setting the same address does not
+      // reload it in every browser)
+      readyFrames.delete(frame)
+      frame.contentWindow?.location.replace(url)
+    } else frame.src = url
     return stop
   }
 }
