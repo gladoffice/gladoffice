@@ -2,7 +2,7 @@
 // The canonical form of an OOXML subtree: its infoset after the normalisations .gladdoc
 // declares (docs/format/gladdoc.md). The writer verifies every block against it; two trees
 // with equal canonical forms are the same document as far as .gladdoc is concerned.
-import ORDER from '@gladoffice/ooxml-repair/order.json'
+import ORDER from '@gladoffice/ooxml-repair/order.json' with { type: 'json' }
 import { serializeXml, type XEl, type XNode } from './xml'
 
 const order = new Map<string, Map<string, number>>()
