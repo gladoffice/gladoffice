@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 // A video template's sound and captions (docs/spec/template-semantics.md, Sound and
 // captions).
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import { loadCatalog, soundProblems, validateTemplate } from '../scripts/validate-core.mjs'
 
 const dir = join(import.meta.dirname, '..', 'templates')
@@ -115,6 +115,7 @@ describe('sound and captions in templates', () => {
   /** the catalogue with `files` as its pictures folder */
   const withFiles = (files: Record<string, Uint8Array>) => {
     const dir = mkdtempSync(join(tmpdir(), 'sound-file-'))
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
     const map = new Map()
     for (const [name, bytes] of Object.entries(files)) {
       writeFileSync(join(dir, name), bytes)
