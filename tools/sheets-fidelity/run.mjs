@@ -236,7 +236,8 @@ async function processFile(row, worker, signal) {
         )
       }
       if (ended) result.errors.push({ stage: 'engine', message: ended })
-      if (lo.status === 'fulfilled' && lo.value && grid) {
+      // a grid the engine did not finish (killed, crashed) is part of a sheet, not its text
+      if (lo.status === 'fulfilled' && lo.value && grid && !ended) {
         const t = Date.now()
         try {
           result.text = compareTexts(grid.sheets, lo.value, formatKind)

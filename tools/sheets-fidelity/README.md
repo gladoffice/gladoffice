@@ -140,11 +140,17 @@ soffice), `--keep-work`, `--nice N` (default 10: the run and every child it star
   (`tools/corpus/corpus.mjs`, `CORPUS_PROGRESS`).
 - **Per-file time bound.** A file that takes longer than `--timeout` is recorded as a `timeout`
   error; its engine child and its soffice are killed (the process group, by pid) and the run goes on.
-- **Time.** Measured on this box with other jobs running (load 13 to 40), two workers: the 500
-  sample took 9.5 minutes (median 1.2 s a file, 90th percentile 1.9 s; the engine child 0.7 s and
-  soffice 1.2 s, run at the same time). A file that hits the bound costs `--timeout` (3 of 500 at 120 s:
-  a structured-reference workbook full of lookups, in the engine, two in soffice). So the 2,853 files of
-  the full run take about an hour with two workers, two hours with one.
+  The engine child (`host.mjs`) serves up to 40 workbooks and is replaced after a kill, a crash or 2.5 GB.
+- **Time.** Measured on this box with other jobs running (load 13 to 66), two workers, niced.
+  `--engine ironcalc`: the 500 sample took 9.5 minutes (median 1.2 s a file, 90th percentile 1.9 s),
+  and a workbook that IronCalc evaluates slowly costs `--timeout` (one at 120 s). `--engine univer`:
+  median 2.5 s a file, 90th percentile 5.9 s, of which the engine child takes 70 ms (one long-lived
+  child per worker keeps the 19 MB bundle loaded) and soffice 2.4 s; the 2,853 files of the full run
+  took about 75 minutes, 500 files about 18. A file that hits the bound costs `--timeout` (soffice
+  six times, the engine twice in 2,853).
+- **Memory.** The run process keeps the text comparison of one sheet at a time, and a 2-million-cell
+  sheet needs a few GB: a full run needs `node --max-old-space-size=12288 tools/sheets-fidelity/run.mjs …`
+  (the default heap ran out once, and the same command resumes).
 - **Load.** Each file is one niced node process and one niced soffice. With `--workers 2` that is up to
   four busy processes; mind the box. soffice runs without network, in its own profile under the run
   folder.

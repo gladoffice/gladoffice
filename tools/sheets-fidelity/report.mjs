@@ -197,7 +197,11 @@ export function formatGaps(results, limit = 40) {
 }
 
 /** The whole summary. */
-export function summarize(results, worst = 30, univer = null) {
+export function summarize(allResults, worst = 30, univer = null) {
+  // a run before run.mjs left out the text of a file whose engine was killed: the grid is part of a sheet
+  const results = allResults.map((r) =>
+    r.text && r.errors?.some((e) => e.stage === 'engine') ? { ...r, text: undefined } : r,
+  )
   const errors = results.flatMap((r) => (r.errors ?? []).map((e) => ({ ...e, path: r.path })))
   const ms = present(results.map((r) => r.ms?.total))
   const fileMs = (key) => present(results.map((r) => r.ms?.[key]))
