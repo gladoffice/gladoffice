@@ -13,8 +13,8 @@ them.
 | GladOffice music score       | `.gladmusic` | `application/vnd.gladoffice.music+json`  | Music & Scores                                  | [gladmusic.md](gladmusic.md) |
 
 - A **`.glad`** file is a ZIP package: a stored `mimetype` entry first, the document as
-  JSON in `document.json`, and its pictures, sound, video, 3D models and fonts once each
-  under `media/`. One file holds a whole design, deck, website, set of app screens or
+  JSON in `document.json`, and its pictures, sound, video, 3D models and music scores once
+  each under `media/`. One file holds a whole design, deck, website, set of app screens or
   video.
 - A **`.gladmusic`** file is UTF-8 JSON: a small envelope for the song's structure, with
   the notes, chord symbols and accompaniment patterns written as one compact text string
@@ -26,10 +26,22 @@ These are **preview** descriptions. The formats may change before GladOffice 1.0
 backward compatibility is promised until 1.0: a file written today may need converting,
 or may not open, in a later preview.
 
-## Versions
+## Versions and extensions
 
 Each format carries one version number: `schema` in `.glad`'s `document.json`, and
 `schema` in a `.gladmusic` file.
+
+Both formats are **strict**:
+
+- A field the format does not define is refused, and the error names its path, so a
+  misspelt or invented field never goes unnoticed and is never lost on the next save.
+- The one place for data of your own is an **`extensions`** object: in `.glad` on the
+  document, on a page and on an element; in `.gladmusic` on the envelope, on a track and
+  on a section. GladOffice keeps what is inside it verbatim, writes it back when it saves,
+  and never interprets it. Name your keys so they will not clash with another program's
+  (a reverse domain name, such as `"com.example.planner"`, is a good choice).
+- A new field of the format always comes with a new `schema` number; it never appears in
+  a file of the current one.
 
 - A reader **refuses a file whose version is newer** than the one it reads, so a file is
   never opened by an older program and saved back with what that program does not know

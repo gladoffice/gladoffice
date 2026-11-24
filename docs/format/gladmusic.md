@@ -66,7 +66,8 @@ as quarter notes.
 
 ## The envelope
 
-Every key below is required unless it says "optional". Unknown keys anywhere are refused.
+Every key below is required unless it says "optional". A key the format does not define is
+refused anywhere, except inside an `extensions` object (Versions and extensions, below).
 
 | Key        | Value |
 | ---------- | ----- |
@@ -79,6 +80,7 @@ Every key below is required unless it says "optional". Unknown keys anywhere are
 | `tracks`   | 1 to 64 tracks (below) |
 | `master`   | `reverb` (`decay` seconds, `preDelayMs`, `damping` 0 to 1, `wet`), `driveDb`, `gainDb`, `limiter` (boolean), optional `compression` (0 off to 2; 1 when absent) |
 | `sections` | 1 to 64 sections (below), in the order the score shows them |
+| `extensions` | optional; data of other programs, kept verbatim and never interpreted |
 
 ### Tracks
 
@@ -92,6 +94,7 @@ Every key below is required unless it says "optional". Unknown keys anywhere are
 | `instrument` | `preset` (an instrument name such as `piano`, `violin`, `flute`, `fingerBass`, `kick`; the list is `PRESET_NAMES` in `packages/music-core/src/model.ts`) and `params` (an object of that preset's parameter names to numbers; `{}` keeps the preset's defaults) |
 | `mix`        | `gainDb`, `pan`, `reverbSend` (numbers), `mute`, `solo` (booleans); all five are written |
 | `clef`       | notes tracks only, optional: `treble`, `bass`, `alto` or `tenor`; absent, the app chooses |
+| `extensions` | optional; data of other programs, kept verbatim and never interpreted |
 
 ### Sections
 
@@ -104,6 +107,7 @@ Every key below is required unless it says "optional". Unknown keys anywhere are
 | `patterns`    | optional; per auto track id, the section's own pattern string (`"silent"` silences the track in the section) |
 | `mix`         | optional; per track id, `gainDb` (−24 to +12, added to the track's level), `mute: true`, `cutTails: true` |
 | `cutTails`    | optional `true`: sound still ringing from earlier bars stops at the section's start |
+| `extensions`  | optional; data of other programs, kept verbatim and never interpreted |
 
 Each list in `notes` and `barPatterns` has exactly as many entries as `bars`. A pattern
 override of a bar wins over the section's, which wins over the track's.
@@ -340,7 +344,8 @@ A pattern must fit its track's role.
         ]
       }
     }
-  ]
+  ],
+  "extensions": {"com.example.rehearsal": {"lastPractised": "2026-11-20"}}
 }
 ```
 
@@ -354,6 +359,8 @@ A pattern must fit its track's role.
   quieter in the verse (`mix`).
 - In the chorus, `D5/2~` ties into the next D5, `@0.8` plays a note at 80 % velocity,
   and `G/B` is a slash chord.
+- `extensions` carries another program's data (here a practice log's date): GladOffice
+  keeps it and writes it back unchanged.
 
 ## Layout
 
@@ -370,11 +377,18 @@ file saved twice is the same bytes and a change to one bar is a one-line diff:
 
 Reading a file that GladOffice wrote and writing it again gives the same bytes.
 
-## Versions
+## Versions and extensions
 
 There is one version, `"schema": 1`. A reader refuses a file whose `schema` is anything
 else ("unsupported schema version … (this app reads 1)"), so a newer file is never opened
-and saved back with what this version does not know dropped. Unknown keys are refused too.
+and saved back with what this version does not know dropped. A new field always comes with
+a new `schema`.
+
+A key the format does not define is refused, and the error names its path. The one
+exception is an `extensions` object on the envelope, a track or a section: GladOffice
+keeps its contents verbatim, writes them back when it saves and never interprets them.
+Name the keys inside it so they will not clash with another program's (the worked example
+uses `"com.example.rehearsal"`).
 
 ## Validation
 
@@ -383,7 +397,7 @@ place of the error in the score model (`sections[0].bars[3].notes.melody[2].dur`
 a grammar error, the bar's string in the file (`sections[0].notes.melody[3]`) and the
 token. It refuses:
 
-- text that does not follow the grammar, unknown keys, wrong types, an unknown `format`,
+- text that does not follow the grammar, unknown keys outside `extensions`, wrong types, an unknown `format`,
   a `schema` other than 1;
 - duplicate track or section ids, `form` naming an unknown section, track ids in `notes`
   that are not notes tracks, ids in `barPatterns`, `patterns` that are not auto tracks,

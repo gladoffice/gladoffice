@@ -4,8 +4,8 @@
 
 A `.glad` file is a document of the GladOffice canvas apps: a design, a presentation, a
 website, a set of app screens or a video. It is a ZIP package around one JSON document,
-with every picture, sound, video, 3D model and font the document uses stored once beside
-it.
+with every picture, sound, video, 3D model and music score the document uses stored once
+beside it. Fonts are named by their family and never embedded.
 
 **Status: preview.** The format may change before GladOffice 1.0, and no backward
 compatibility is promised until then ([README.md](README.md)).
@@ -39,12 +39,15 @@ A `.glad` file is a ZIP archive with these entries, in this order:
 2. **`kind`**, stored, only when the document has a `kind` (below): the same word as
    `document.json`'s `kind`. GladOffice reads it without unzipping, to choose the editor
    and draw the file's tile before any other code loads. The reader of the document
-   ignores it; `document.json` is the truth. Write it whenever `document.json` has a
-   `kind`.
+   ignores it; `document.json` is the truth: for a package without the entry, GladOffice
+   reads `document.json`'s `kind` before it chooses the editor. Write it whenever
+   `document.json` has a `kind`, so the file opens without that extra read.
 3. **`document.json`**, deflated: the document as UTF-8 JSON (below).
 4. **`media/<name>.<ext>`**, one entry per distinct embedded file (below).
 
-Nothing else is written. A file that is not a ZIP, whose first entry is not that stored
+Every entry has its sizes in its local header (no data descriptors); the reader needs it
+of `mimetype` and `kind`, which it reads by their local headers. Nothing else is written.
+A file that is not a ZIP, whose first entry is not that stored
 `mimetype`, or that has no `document.json` is refused. GladOffice reads at most 20 000
 entries, 1 GiB an entry and 2 GiB in all.
 
@@ -59,9 +62,10 @@ entry of the package stands for that file: the reader replaces it with the file 
 with no entry stays a plain string (and a picture with such a source opens as an empty
 frame). A `data:` URL may also stay inline in `document.json`; the reader accepts both.
 
-GladOffice names each file by the first 16 hex digits of the SHA-256 of its bytes, so a
-picture used twice is stored once, and writes the files in the order the document first
-uses them. Files in a format that is already compressed are stored; the others are
+A file is named by the first 16 hex digits of the SHA-256 of its bytes, so a picture used
+twice is stored once. The reader checks every name it uses against its bytes and refuses a
+file whose media do not match their names ("media/… does not match its contents").
+GladOffice writes the files in the order the document first uses them. Files in a format that is already compressed are stored; the others are
 deflated.
 
 | Extension   | Media type                               | Stored or deflated |
@@ -84,10 +88,6 @@ deflated.
 | `webm`      | `video/webm`                             | stored   |
 | `mov`       | `video/quicktime`                        | stored   |
 | `glb`       | `model/gltf-binary`                      | deflated |
-| `woff2`     | `font/woff2`                             | stored   |
-| `woff`      | `font/woff`                              | stored   |
-| `ttf`       | `font/ttf`                               | deflated |
-| `otf`       | `font/otf`                               | deflated |
 | `gladmusic` | `application/vnd.gladoffice.music+json`  | deflated |
 
 The writer moves a `data:<type>;base64,<data>` URL into `media/` only when its type is in
@@ -129,6 +129,7 @@ left out (Defaults, below).
 | `ramps`       | no | colour shades: `{base, colors}`, at most 8 |
 | `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
 | `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form` |
+| `extensions`  | no | data of other programs, kept verbatim and never interpreted (Versions and extensions, below) |
 
 ### Pages
 
@@ -152,6 +153,7 @@ left out (Defaults, below).
 | `comments`     | no | review comments |
 | `autoLayout`, `responsive` | no | a website page's layout and its tablet and phone changes ([docs/spec/auto-layout.md](../spec/auto-layout.md)) |
 | `custom`       | no | what the user set by hand, which a visual style leaves |
+| `extensions`   | no | data of other programs, kept verbatim and never interpreted |
 
 ### Elements
 
@@ -173,6 +175,7 @@ Every element has these fields:
 | `depth`    | no | −1 (far) to 1 (near), or `null` (fixed), for camera moves |
 | `layout`, `responsive` | no | auto layout and breakpoints (websites) |
 | `clipShape`, `blend` | no | a mask shape and a blend mode |
+| `extensions` | no | data of other programs, kept verbatim and never interpreted |
 
 Each type adds its own fields. The required ones decide whether the file opens:
 
@@ -196,8 +199,9 @@ refused with the page and the element named ("Not a valid .glad design file: pag
 element "logo" (image) has no position or size"). Every optional field is checked when the
 file opens: a malformed value is reset to its default, or dropped, and the file still
 opens. The TypeScript types in `packages/artboard/src/types.ts` (`ArtboardDocument`,
-`Page`, `ElementBase` and each element type) list every field with its meaning. Write
-only fields this page or those types name: a reader is not bound to keep any other.
+`Page`, `ElementBase` and each element type) list every field with its meaning. A field
+they do not name is refused, with its path in the error; put data of your own in
+`extensions`.
 
 ### Defaults
 
@@ -376,7 +380,8 @@ bytes, with the final newline):
       ]
     }
   ],
-  "captions": {"cues": [{"id": "c1", "start": 0, "end": 3500, "text": "Bread from the harbour"}, {"id": "c2", "start": 4000, "end": 6800, "text": "Order before nine"}]}
+  "captions": {"cues": [{"id": "c1", "start": 0, "end": 3500, "text": "Bread from the harbour"}, {"id": "c2", "start": 4000, "end": 6800, "text": "Order before nine"}]},
+  "extensions": {"com.example.planner": {"campaign": "spring", "approved": true}}
 }
 ```
 
@@ -389,15 +394,23 @@ bytes, with the final newline):
 - `rotation`, `opacity`, the shape's `strokeWidth` and the text fields not written take
   their defaults (Defaults, above): the tagline and the button's label are in Inter.
 - The captions run on the video's clock across both scenes.
+- `extensions` carries another program's data (here a planning tool's campaign name):
+  GladOffice keeps it and writes it back unchanged.
 
-## Versions
+## Versions and extensions
 
 `schema` is 4. A reader refuses a file with a newer schema as a whole, so a file is never
 opened with fields it does not know dropped and then saved back without them: GladOffice
 says "This design was made with a newer GladOffice (file schema N; this version reads 4).
 Update GladOffice to open it." An older schema is refused too ("Not a valid .glad design
-file: schema is not 4"); nothing was released before schema 4. A later format that adds
-meaning raises `schema`.
+file: schema is not 4"); nothing was released before schema 4. A new field always comes
+with a new `schema`.
+
+A field schema 4 does not define is refused, and the error names its path. The one
+exception is an `extensions` object on the document, a page or an element: GladOffice
+keeps its contents verbatim, writes them back when it saves and never interprets them.
+Name the keys inside it so they will not clash with another program's (the worked example
+uses `"com.example.planner"`).
 
 ## Validation
 
@@ -406,10 +419,9 @@ meaning raises `schema`.
   (`packages/artboard/src/export/glad-schema.ts`) from the tables the reader checks a
   document against. It constrains exactly what decides whether a file opens (the required
   fields above); every other field is optional, because the reader resets or drops a
-  malformed optional value instead of refusing the file. It describes the document with
-  its media resolved: a video, audio or 3D model `src` must be a `data:` URL there, so
-  check a `document.json` that uses `media/` paths for those after putting the files'
-  data URLs in their place.
+  malformed optional value instead of refusing the file. It describes `document.json` as
+  it is in the package: a video, audio or 3D model `src` is a `media/<16 hex>.<ext>` path
+  or a `data:` URL.
 - **GladOffice itself.** Opening the file in GladOffice runs the real reader. The
   command line ([packages/cli/README.md](../../packages/cli/README.md)) reads a file with
   the same code: `gladoffice design read file.glad --json` refuses a file the app would
