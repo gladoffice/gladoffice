@@ -1,0 +1,147 @@
+/* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
+/* Embedded charts in the Docs canvas, split out of styles.css (loaded right after it). */
+
+/* embedded charts: SVG preview + editable data sheet.
+   No chip padding: the drawing must occupy exactly its wp:extent box or
+   pagination gains ~20px per chart over Word and drifts across pages */
+.doc-protected-chart {
+  background: var(--docs-paper);
+  padding: 0;
+  /* Word draws no box around a chart: the dashed chip border is hover chrome only */
+  border-color: transparent;
+}
+
+.doc-protected-chart:hover {
+  border-color: var(--border);
+}
+
+/* no flex gap: title + plot must fill exactly the wp:extent box (the plot
+   height already budgets a 22px title row); the editing-only data grid
+   carries its own top margin instead */
+.doc-chart {
+  display: flex;
+  flex-direction: column;
+}
+
+.doc-chart-title {
+  font-size: 13pt;
+  font-weight: 600;
+  text-align: center;
+  color: var(--docs-paper-ink-dim);
+  /* pinned to CHART_TITLE_ROW_PX: the plot SVG budgets exactly this row so
+     title + plot fill the wp:extent box; inherited (CJK) line-height must not
+     re-inflate it */
+  height: 22px;
+  line-height: 22px;
+  overflow: hidden;
+}
+
+.doc-chart-svg {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.doc-chart-grid {
+  stroke: var(--docs-paper-chart-grid);
+  stroke-width: 1;
+}
+
+.doc-chart-axis-label {
+  font:
+    10px 'Segoe UI',
+    var(--ui-cjk),
+    sans-serif;
+  fill: var(--docs-paper-ink-faint);
+}
+
+.doc-chart-axis-title {
+  font:
+    600 10px 'Segoe UI',
+    var(--ui-cjk),
+    sans-serif;
+  fill: var(--docs-paper-ink-dim);
+}
+
+.doc-chart-label-in {
+  fill: var(--docs-paper-ink-dim);
+}
+
+/* an inline chart sits where its paragraph's alignment puts it, left by default (Word) */
+.doc-chart-frame {
+  max-width: 100%;
+  margin: 0;
+}
+
+.doc-chart-align-center .doc-chart-frame {
+  margin: 0 auto;
+}
+
+.doc-chart-align-right .doc-chart-frame {
+  margin-left: auto;
+}
+
+/* data grid is an editing affordance: visible while the chart block is
+   selected or in text-edit mode; the printed/preview chart shows only the plot
+   (Word/LO behavior) */
+.doc-protected .doc-chart-data {
+  display: none;
+  margin-top: 8px;
+}
+
+.ProseMirror-focused .doc-protected.ProseMirror-selectednode .doc-chart-data,
+.doc-protected.doc-content-editing .doc-chart-data {
+  display: table;
+}
+
+.doc-chart-data {
+  border-collapse: collapse;
+  align-self: center;
+  font-size: 10pt;
+  line-height: 1.4;
+}
+
+.doc-chart-data th,
+.doc-chart-data td {
+  border: 1px solid var(--docs-paper-chart-border);
+  padding: 2px 10px;
+  min-width: 52px;
+  text-align: right;
+  font-weight: 400;
+}
+
+.doc-chart-data th.doc-chart-corner {
+  border: none;
+}
+
+.doc-chart-data th.doc-chart-cat {
+  font-weight: 600;
+  text-align: center;
+  background: color-mix(in srgb, var(--docs-paper-accent) 6%, transparent);
+}
+
+.doc-chart-data th.doc-chart-name {
+  font-weight: 600;
+  text-align: left;
+  border-left-width: 4px;
+  border-left-style: solid;
+}
+
+.doc-chart-data td.doc-chart-gap {
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 4px,
+    var(--docs-paper-stripe) 4px,
+    var(--docs-paper-stripe) 8px
+  );
+}
+
+.doc-content-editing .doc-chart-title,
+.doc-content-editing .doc-chart-cell {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+  outline: 1px solid color-mix(in srgb, var(--word-blue) 45%, transparent);
+  border-radius: 2px;
+}
