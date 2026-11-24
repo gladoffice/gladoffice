@@ -10,7 +10,7 @@
  */
 
 /** the widest line that a small object or list is written on, indent included */
-const WIDTH = 100
+const WIDTH = 120
 const INDENT = '  '
 
 /** keys written first, in this order: what an object is */

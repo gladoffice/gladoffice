@@ -451,7 +451,7 @@ Video).
     order, then `extensions`, `masters`, `page`, `pages`, `elements`, `children` (the long
     lists last); the contents of `extensions` keep their own order. An object or a list is
     written on one line (`{"width": 333, "height": 333}`, `", "` and `": "` between its
-    parts) when that line, indent included, is at most 100 characters and holds no list of
+    parts) when that line, indent included, is at most 120 characters and holds no list of
     pages or elements; otherwise a field (an item) per line. The document, every page
     (master pages too) and the lists `pages`, `masters`, `elements` and `children` are
     always a field or an item per line, so adding an element adds lines and changing a
