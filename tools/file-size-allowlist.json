@@ -3,7 +3,7 @@
   "apps/docs/src/renderer/fonts/fonts.css": 1742,
   "apps/docs/src/renderer/styles.css": 10502,
   "apps/docs/tests/pagination.test.ts": 5841,
-  "apps/music/src/MusicEditor.svelte": 1638,
+  "apps/music/src/MusicEditor.svelte": 1623,
   "apps/music/src/ScoreView.svelte": 1356,
   "apps/music/src/music.css": 1207,
   "apps/pdf/src/engine/text/commands/EditTextCommand.ts": 1674,

@@ -52,6 +52,29 @@ test.beforeEach(async ({ page, context }) => {
   await page.goto('/')
 })
 
+// docs/spec/music/editor.md, New song: each banner ends with a × that closes it
+test('the empty-melody banner closes with its × button and the staff stays put', async ({
+  page,
+}, testInfo) => {
+  const path = testInfo.outputPath('banner.gladmusic')
+  await emptySong(path)
+  await openFile(page, path)
+  const music = await editor(page, 'music')
+  await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
+  const banner = music.locator('.music-banner')
+  await expect(banner).toHaveCount(1)
+  const before = await staff(music)
+  const close = banner.getByRole('button', { name: 'Close', exact: true })
+  // a real button: reached with the keyboard and pressed with Enter
+  await close.focus()
+  await expect(close).toBeFocused()
+  await expect(close).toHaveCSS('cursor', 'pointer')
+  await page.keyboard.press('Enter')
+  await expect(banner).toHaveCount(0)
+  // the banner lay over the score, so the staff did not move when it went
+  expect((await staff(music)).top).toBeCloseTo(before.top, 0)
+})
+
 test('writes a melody by clicking, drags a note, adds a chord note, deletes and undoes', async ({
   page,
 }, testInfo) => {
