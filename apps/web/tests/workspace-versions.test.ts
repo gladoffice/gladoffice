@@ -304,10 +304,11 @@ it('Inspect document is offered for Word, Excel and PowerPoint files in their ed
   expect(await offer('slides', 'Old.ppt')).toBeUndefined()
   expect(await offer('code', 'Data.xlsx')).toBeUndefined()
   const tab = workspace.workspace.tabs[0]!
-  contexts[0]!.request!('inspect-document')
+  // an editor frame's runtime sends the command (the page editors' request type lacks it)
+  contexts[0]!.request!('inspect-document' as never)
   expect(f.ui.inspectDocument).toBe(tab.id)
   delete f.ui.inspectDocument
-  contexts[4]!.request!('inspect-document')
+  contexts[4]!.request!('inspect-document' as never)
   expect(f.ui.inspectDocument).toBeUndefined()
 })
 
