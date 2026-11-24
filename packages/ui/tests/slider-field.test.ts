@@ -77,38 +77,105 @@ it('the slider field clamps on Enter and steps with the arrow keys', () => {
   expect(stepped.max).toBe('100')
 })
 
-it('the arrow opens the slider, Escape closes it and refocuses the field', () => {
-  const outer = vi.fn()
+it('the slider shows while the focus is in the field and Escape hides it', () => {
+  const escapes = vi.fn()
+  const outer = (event: KeyboardEvent) => event.key === 'Escape' && escapes()
   document.addEventListener('keydown', outer)
+  const before = document.body.appendChild(document.createElement('button'))
   try {
     const { field, arrow, slider } = render({ sliderAttrs: { 'data-pe-slider': 'opacity' } })
     expect(slider()).toBeNull()
     expect(arrow.getAttribute('aria-expanded')).toBe('false')
-    arrow.click()
+    // the focus entering the number shows the slider and stays in the number
+    field.focus()
     flushSync()
-    expect(arrow.getAttribute('aria-expanded')).toBe('true')
     expect(slider()).not.toBeNull()
     expect(slider()!.hasAttribute('data-pe-slider')).toBe(true)
+    expect(arrow.getAttribute('aria-expanded')).toBe('true')
+    expect(document.activeElement).toBe(field)
+    // the field is one Tab stop: neither the slider nor the arrow is in the Tab order
+    expect(slider()!.tabIndex).toBe(-1)
+    expect(arrow.tabIndex).toBe(-1)
+    // Escape hides it, keeps the focus in the number and goes no further
+    key(field, 'Escape')
+    expect(slider()).toBeNull()
+    expect(document.activeElement).toBe(field)
+    expect(escapes).not.toHaveBeenCalled()
+    // Alt+ArrowDown shows it again and moves the focus into it; its Escape refocuses the number
+    key(field, 'ArrowDown', { altKey: true })
     expect(document.activeElement).toBe(slider())
     key(slider()!, 'Escape')
     expect(slider()).toBeNull()
     expect(document.activeElement).toBe(field)
-    // Escape stays inside: a dialog around the field stays open
-    expect(outer).not.toHaveBeenCalled()
-    // Alt+ArrowDown in the field opens it too, and a press outside closes it
+    expect(escapes).not.toHaveBeenCalled()
+    // Enter in the slider gives the number the focus back, the slider still shown
     key(field, 'ArrowDown', { altKey: true })
+    key(slider()!, 'Enter')
+    expect(document.activeElement).toBe(field)
+    expect(slider()).not.toBeNull()
+    // the focus leaving the component hides it
+    before.focus()
+    flushSync()
+    expect(slider()).toBeNull()
+    // a press on the arrow shows it and focuses the number; a second press hides it
+    arrow.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))
+    arrow.click()
+    flushSync()
+    expect(slider()).not.toBeNull()
+    expect(document.activeElement).toBe(field)
+    arrow.click()
+    flushSync()
+    expect(slider()).toBeNull()
+    expect(document.activeElement).toBe(field)
+    // a press in the number shows it again, and a press outside hides it
+    field.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    flushSync()
     expect(slider()).not.toBeNull()
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
     flushSync()
     expect(slider()).toBeNull()
+    // a finger on the arrow shows it without focusing the number (no on-screen keyboard)
+    before.focus()
+    arrow.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' }))
+    arrow.click()
+    flushSync()
+    expect(slider()).not.toBeNull()
+    expect(document.activeElement).toBe(before)
   } finally {
     document.removeEventListener('keydown', outer)
   }
 })
 
-it('a slider drag sets the value live and changes once at the end', () => {
-  const { field, arrow, slider, oninput, onchange } = render()
+it('a disabled slider field never shows its slider', () => {
+  const { arrow, slider } = render({ disabled: true })
   arrow.click()
+  flushSync()
+  expect(slider()).toBeNull()
+})
+
+it('the unit sits inside the field and only the number is text', () => {
+  const { field, target } = render({ unit: '%' })
+  const unit = target.querySelector<HTMLElement>('.gladoffice-slider-unit')!
+  // inside the field's box, after the number, and not text of the field
+  expect(unit.textContent).toBe('%')
+  expect(unit.parentElement).toBe(field.parentElement)
+  expect(field.compareDocumentPosition(unit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(field.value).toBe('50')
+  expect(unit.getAttribute('aria-hidden')).toBe('true')
+  // the arrow is outside the box
+  expect(field.parentElement!.querySelector('.gladoffice-slider-arrow')).toBeNull()
+  // the unit lies over the field and takes no pointer, so a press lands in the number
+  const css = Object.values(import.meta.glob<string>('../src/svelte/SliderField.svelte', { query: '?raw', import: 'default', eager: true }))[0]!
+  expect(css).toMatch(/\.gladoffice-slider-unit\s*\{[^}]*pointer-events:\s*none/)
+  expect(css).toMatch(/\.gladoffice-slider-unit\s*\{[^}]*position:\s*absolute/)
+  // without a unit there is no unit element
+  const plain = render().target
+  expect(plain.querySelector('.gladoffice-slider-unit')).toBeNull()
+})
+
+it('a slider drag sets the value live and changes once at the end', () => {
+  const { field, slider, oninput, onchange } = render()
+  field.focus()
   flushSync()
   const range = slider()!
   for (const v of ['51', '60', '75']) {

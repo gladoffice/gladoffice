@@ -3689,23 +3689,38 @@ it on hover, click or the arrow key, and Escape closes only the submenu`
 short label and tooltip` (`packages/ui/tests/library-button.test.ts`) and `<editor>: the
 library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
   SVG, Audio and Music).
-- **Slider field** (owner decision, 2026-11-23; `packages/ui/src/svelte/SliderField.svelte`):
-  a value with a slider is a number field with a small dropdown arrow, exactly Photoshop's
-  Opacity control. The field takes a typed value (an empty or half-typed field, or one out
-  of range while typing, changes nothing; Enter or leaving the field clamps it to the range
-  and sets it) and ArrowUp/ArrowDown step it; an optional unit (%, px, °) follows the
-  number. The arrow (or Alt+ArrowDown in the field) opens a horizontal slider in a popover
-  under the field, kept in the window (`dropdownOf`, Menus stay in the window); the slider
-  has the focus, the arrow keys move it, and Escape closes it and gives the field the focus
-  back (it never closes a dialog around it), as does a press outside. The value follows
-  the slider live (`oninput`), and `onchange` comes once when a drag ends, so an undoable
-  value is one step a drag. Props: value (bindable), min, max, step, unit, label (shown, or
-  only the accessible name with `hideLabel`), oninput, onchange, disabled and data
-  attributes for the field and the slider. The image editor uses it for every slider it
-  has (image-editor.md, Look). Acceptance (`packages/ui/tests/slider-field.test.ts`): `the
-slider field takes a typed value and ignores a half-typed one`, `the slider field clamps
-on Enter and steps with the arrow keys`, `the arrow opens the slider, Escape closes it and
-refocuses the field`, `a slider drag sets the value live and changes once at the end`.
+- **Slider field** (owner decisions, 2026-11-23 and 2026-11-24;
+  `packages/ui/src/svelte/SliderField.svelte`): a value with a slider is a number field with a
+  small dropdown arrow, exactly Photoshop's Opacity control. The field takes a typed value (an
+  empty or half-typed field, or one out of range while typing, changes nothing; Enter or
+  leaving the field clamps it to the range and sets it) and ArrowUp/ArrowDown step it. An
+  optional unit (%, px, °) sits inside the field's box, right after the number, which then
+  ends at the box's end; the arrow sits outside the box. Only the number is text: the unit
+  lies over the field and takes no pointer, so a press, a double click or Select all reaches
+  the number alone, the caret never enters the unit and typing never changes it (a press on
+  the unit lands in the field's end, the caret after the number).
+  The slider shows, in a popover under the field kept in the window (`dropdownOf`, Menus
+  stay in the window), whenever the focus is in the component (the number, the slider, the
+  arrow) and hides when the focus leaves it or on a press outside. Showing it never moves the
+  focus: it stays in the number, so typing works at once. Escape hides it and keeps (or
+  gives back) the focus in the number, and goes no further (it never closes a dialog around
+  it); a press in the number, the arrow or Alt+ArrowDown shows it again. The slider is out of
+  the Tab order, so the field is one Tab stop; as in the ARIA combobox pattern with a dialog
+  popup, Alt+ArrowDown in the number moves the focus into the slider, the arrow keys move it,
+  and Enter or Escape gives the number the focus back. The arrow is a visual affordance out
+  of the Tab order: a press on it shows the slider and focuses the number (on touch it takes
+  no focus, so no on-screen keyboard rises; a press outside hides it), and a press while the
+  slider shows hides it. The value follows the slider live (`oninput`), and `onchange` comes
+  once when a drag ends, so an undoable value is one step a drag. Props: value (bindable),
+  min, max, step, unit, label (shown, or only the accessible name with `hideLabel`),
+  oninput, onchange, disabled and data attributes for the field and the slider. The image
+  editor uses it for every slider it has (image-editor.md, Look). Acceptance
+  (`packages/ui/tests/slider-field.test.ts`): `the slider field takes a typed value and
+ignores a half-typed one`, `the slider field clamps on Enter and steps with the arrow
+keys`, `the slider shows while the focus is in the field and Escape hides it`, `a slider
+drag sets the value live and changes once at the end`, `the unit sits inside the field and
+only the number is text`; (`e2e/web/image-editor-layer-lock.spec.ts`, Chromium) `the layers
+header row sets the opacity in one undo step`.
 - **Loading** (2026-11-18, quality.md, Budgets): the pieces' code rides the File menu's chunk,
   so no first open gains a request, but their stylesheet (`menu-bar.css`) is not in that
   chunk's CSS: the first family piece drawn in a document puts it in that document's head,
