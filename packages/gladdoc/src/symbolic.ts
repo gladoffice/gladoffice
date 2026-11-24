@@ -86,14 +86,54 @@ const localEls = (root: XEl, name: string) => {
  * importing the same docx get the same symbols). Comments are named by author and time,
  * notes by their text.
  */
-export function buildCtx(parts: Map<string, XEl>, pool?: NumPool): SymCtx {
+/**
+ * Which blocks use which list instance: in the previous version by symbol, in this docx by
+ * numId (keys: `id:` a block id, `t:` a paragraph's text). An editor may renumber instances on save; two
+ * instances of one definition are told apart by the paragraphs that use them.
+ */
+export interface NumUsage {
+  previous: Map<string, Set<string>>
+  current: Map<string, Set<string>>
+}
+
+/** a paragraph's text with spaces collapsed: how a list item is recognised across saves */
+export const plainKey = (s: string): string => s.replace(/\s+/g, ' ').trim()
+
+/** numId -> its paragraphs (`id:` their w14:paraId, `t:` their text) */
+export function numUsageOf(root: XEl | undefined): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>()
+  if (root)
+    walk(root, (e) => {
+      if (e.name !== 'w:p') return
+      const pid = attr(e, 'w14:paraId')?.toLowerCase()
+      const ppr = kidsEl(e).find((k) => k.name === 'w:pPr')
+      const np = ppr && kidsEl(ppr).find((k) => k.name === 'w:numPr')
+      const nid = np && kidsEl(np).find((k) => k.name === 'w:numId')
+      const v = nid && attr(nid, 'w:val')
+      if (!v) return
+      const keys = out.get(v) ?? new Set()
+      if (pid) keys.add('id:' + pid)
+      keys.add('t:' + plainKey(textOf(e)))
+      out.set(v, keys)
+    })
+  return out
+}
+
+export function buildCtx(parts: Map<string, XEl>, pool?: NumPool, usage?: NumUsage): SymCtx {
   const ctx: SymCtx = { num: new Map(), abs: new Map(), cm: new Map(), fn: new Map(), en: new Map() }
   const numbering = parts.get('word/numbering.xml')
   if (numbering) {
     const seen = new Map<string, number>()
     const taken = new Set<string>()
-    const sym = (prefix: string, key: string) => {
-      const hit = pool?.get(key)?.find((x) => !taken.has(x))
+    const sym = (prefix: string, key: string, numId?: string) => {
+      const free = pool?.get(key)?.filter((x) => !taken.has(x)) ?? []
+      const mine = numId === undefined ? undefined : usage?.current.get(numId)
+      const overlap = (x: string) => {
+        let n = 0
+        for (const id of usage?.previous.get(x) ?? []) if (mine?.has(id)) n++
+        return n
+      }
+      const hit = free.length > 1 && mine ? free.reduce((a, b) => (overlap(b) > overlap(a) ? b : a)) : free[0]
       if (hit) {
         taken.add(hit)
         return hit
@@ -119,7 +159,7 @@ export function buildCtx(parts: Map<string, XEl>, pool?: NumPool): SymCtx {
     }
     for (const n of localEls(numbering, 'w:num')) {
       const absId = absIdOf(n)
-      ctx.num.set(attr(n, 'w:numId') ?? '', sym('n', numKey(absDef.get(absId) ?? absId, n)))
+      ctx.num.set(attr(n, 'w:numId') ?? '', sym('n', numKey(absDef.get(absId) ?? absId, n), attr(n, 'w:numId')))
     }
   }
   const notes = (part: string, tag: string, map: Map<string, string>) => {
@@ -168,6 +208,7 @@ export function normalize(
   sink: RelSink,
 ): void {
   const rp = relPrefix(root)
+  const scoped = inMainTree(owner)
   const byId = new Map(rels.map((r) => [r.id, r]))
   const bmNames = new Map<string, string>()
   walk(root, (e) => {
@@ -186,13 +227,7 @@ export function normalize(
           a[1] = `@${sink.short(r.type)}:${media.get(abs) ?? abs}`
         }
       }
-    mapNumbering(e, ctx)
-    for (const [names, key] of ID_MAPS)
-      if (names.includes(e.name)) {
-        const v = attr(e, 'w:id')
-        const s = v === undefined ? undefined : ctx[key].get(v)
-        if (s !== undefined) setAttr(e, 'w:id', s)
-      }
+    if (scoped) mapIds(e, ctx, root.name)
     if (e.name === 'w:bookmarkStart') delAttr(e, 'w:id')
     if (e.name === 'w:bookmarkEnd') {
       const nm = bmNames.get(attr(e, 'w:id') ?? '')
@@ -204,6 +239,23 @@ export function normalize(
     if (e.name === 'wp:docPr') delAttr(e, 'id')
     if (REV_TAGS.has(e.name)) delAttr(e, 'w:id')
   })
+}
+
+/** the containers of comments and notes are named only in their own parts (settings refer to separators) */
+const CONTAINER_ROOTS = new Set(['w:comments', 'w:footnotes', 'w:endnotes'])
+/** the glossary document has numbering and notes of its own: its numbers are left as they are */
+const inMainTree = (owner: string) => !owner.startsWith('word/glossary/')
+
+function mapIds(e: XEl, ctx: SymCtx, rootName: string) {
+  mapNumbering(e, ctx)
+  for (const [names, key] of ID_MAPS) {
+    if (!names.includes(e.name)) continue
+    const container = e.name === 'w:comment' || e.name === 'w:footnote' || e.name === 'w:endnote'
+    if (container && !CONTAINER_ROOTS.has(rootName)) continue
+    const v = attr(e, 'w:id')
+    const s = v === undefined ? undefined : ctx[key].get(v)
+    if (s !== undefined) setAttr(e, 'w:id', s)
+  }
 }
 
 function mapNumbering(e: XEl, ctx: { num: Map<string, string>; abs: Map<string, string> }) {
@@ -243,7 +295,9 @@ export function buildOutCtx(parts: Map<string, XEl>, main: string): OutCtx {
   const alloc = (part: string, tag: string, refTag: string, map: Map<string, string>, start: number) => {
     const r = parts.get(part)
     if (!r) return
+    // after the separators, which keep their integer ids
     let i = start
+    for (const f of localEls(r, tag)) if (attr(f, 'w:type')) i = Math.max(i, Number(attr(f, 'w:id')) + 1 || i)
     if (doc)
       walk(doc, (e) => {
         const id = e.name === refTag ? attr(e, 'w:id') : undefined
@@ -265,8 +319,9 @@ export interface RelOut {
 }
 
 /** symbolic tree -> docx tree (in place). */
-export function denormalize(root: XEl, ctx: OutCtx, rel: RelOut): void {
+export function denormalize(root: XEl, owner: string, ctx: OutCtx, rel: RelOut): void {
   const rp = relPrefix(root)
+  const scoped = inMainTree(owner)
   const bm = new Map<string, string>()
   walk(root, (e) => {
     if (rp)
@@ -275,13 +330,7 @@ export function denormalize(root: XEl, ctx: OutCtx, rel: RelOut): void {
         const m = /^@([^:!]+)([:!])([\s\S]*)$/.exec(a[1])
         if (m) a[1] = rel.add(m[1]!, m[3]!, m[2] === '!')
       }
-    mapNumbering(e, ctx)
-    for (const [names, key] of ID_MAPS)
-      if (names.includes(e.name)) {
-        const v = attr(e, 'w:id')
-        const s = v === undefined ? undefined : ctx[key].get(v)
-        if (s !== undefined) setAttr(e, 'w:id', s)
-      }
+    if (scoped) mapIds(e, ctx, root.name)
     if (e.name === 'w:bookmarkStart') {
       const name = attr(e, 'w:name') ?? ''
       if (!bm.has(name)) bm.set(name, String(bm.size))

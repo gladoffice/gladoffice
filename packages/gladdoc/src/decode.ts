@@ -175,7 +175,7 @@ function assemble(files: GladdocFiles, relTypes: Record<string, string>, parts: 
     : el('Types', [['xmlns', 'http://schemas.openxmlformats.org/package/2006/content-types']])
   const outParts = new Map<string, Uint8Array>()
   for (const [n, root] of parts) {
-    denormalize(root, out, { add: (short, target, external) => addRel(n, short, target, external) })
+    denormalize(root, n, out, { add: (short, target, external) => addRel(n, short, target, external) })
     if (root.name === 'w:comments' || root.name === 'w:footnotes' || root.name === 'w:endnotes')
       root.kids.sort((a, b) => (a.t === 'el' && b.t === 'el' ? Number(attr(a, 'w:id')) - Number(attr(b, 'w:id')) : 0))
     outParts.set(n, enc(XML_DECL + serializeXml(root)))

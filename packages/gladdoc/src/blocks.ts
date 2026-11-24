@@ -2,7 +2,7 @@
 // Blocks of the .gdt text: paragraphs, tables and opaque (raw) blocks <-> OOXML. A block is
 // written as text only when its text decodes back to the same canonical XML (verify or fall
 // back to raw).
-import { canon, sortChildren } from './canon'
+import { canon, sortChildren, trimXmlSpace } from './canon'
 import { GladdocError } from './errors'
 import { hexId } from './opc'
 import {
@@ -195,9 +195,10 @@ function runItems(r: XEl, cx: Cx, link?: Link): Item[] {
   }
   let s = ''
   for (const c of content) {
-    const textOnly = c.kids.every((k) => k.t === 'tx' && !TEXT_BAD.test(k.s))
-    if (c.name === 'w:t' && onlyAttrs(c, ['xml:space']) && textOnly)
-      s += c.kids.map((k) => (k.t === 'tx' ? k.s : '')).join('')
+    const textOnly = c.kids.every((k) => k.t === 'tx')
+    const raw = textOnly ? c.kids.map((k) => (k.t === 'tx' ? k.s : '')).join('') : ''
+    const t = attr(c, 'xml:space') === 'preserve' ? raw : trimXmlSpace(raw)
+    if (c.name === 'w:t' && onlyAttrs(c, ['xml:space']) && textOnly && !TEXT_BAD.test(t)) s += t
     else if (c.name === 'w:tab' && !c.attrs.length && !c.kids.length) s += '\t'
     else if (c.name === 'w:br' && !c.attrs.length && !c.kids.length) s += '\n'
     else return [rawAtom(r, cx, link)]
