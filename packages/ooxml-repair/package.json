@@ -12,7 +12,8 @@
   "scripts": {
     "generate": "node tools/gen-order.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate:hidden": "bun tools/gen-hidden-fixtures.ts"
   },
   "dependencies": {
     "@gladoffice/zip-gate": "*",

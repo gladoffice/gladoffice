@@ -247,7 +247,7 @@ export async function repairPackage(
  * keeps them instead of taking the clock (two saves of the same content give the same
  * bytes).
  */
-function entryTimes(bytes: Uint8Array): Map<string, Date> {
+export function entryTimes(bytes: Uint8Array): Map<string, Date> {
   return new Map([...zipDirectory(bytes)].map(([name, entry]) => [name, entry.time]))
 }
 
