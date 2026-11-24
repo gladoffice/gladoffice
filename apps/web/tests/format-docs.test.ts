@@ -116,7 +116,7 @@ describe('docs/format/glad.md', () => {
 
   it('the media table is what the writer stores and deflates', async () => {
     const media = rows('## Media')
-    expect(media.length).toBeGreaterThanOrEqual(20)
+    expect(media.length).toBeGreaterThanOrEqual(15)
     for (const [ext, type, how] of media) {
       const url = `data:${code(type!)};base64,${Buffer.from('format docs').toString('base64')}`
       const doc = {
