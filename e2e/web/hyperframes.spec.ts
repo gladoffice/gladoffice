@@ -199,6 +199,7 @@ test('a composition zip is measured on the content origin and its elements land 
   page,
 }, testInfo) => {
   // a composition whose boxes are known: a band, a title and a picture of the zip's own
+  // (the title on one line in any sans-serif face: a wrapped title's box grows with its lines)
   const PNG =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
   const html = `<!doctype html><html><head><style>
@@ -206,7 +207,7 @@ test('a composition zip is measured on the content origin and its elements land 
     #root { position: relative; width: 1280px; height: 720px; background: #0b1d2a }
     #band { position: absolute; left: 0; top: 520px; width: 1280px; height: 80px; background: #f2b134 }
     #title { position: absolute; left: 120px; top: 240px; width: 1040px; height: 120px; margin: 0;
-      font: 700 96px/1.25 sans-serif; color: #ffffff }
+      font: 700 48px/120px sans-serif; color: #ffffff }
     #logo { position: absolute; left: 200px; top: 100px; width: 64px; height: 48px }
   </style></head><body>
   <div id="root" data-composition-id="placed" data-start="0" data-duration="4" data-width="1280" data-height="720">
