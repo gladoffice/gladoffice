@@ -161,7 +161,9 @@ function renumber(parts: Map<string, XEl>, main: string) {
     const seen = new Set<string>()
     cex.kids = kidsEl(cex).filter((e) => {
       const id = attr(e, 'w15:paraId') ?? ''
-      if (seen.has(id) || !id.startsWith('P')) return false
+      // an entry that says nothing (not resolved, not a reply) is the same as none
+      const says = e.attrs.some(([k]) => k === 'w15:done' || k === 'w15:paraIdParent')
+      if (seen.has(id) || !id.startsWith('P') || !says) return false
       seen.add(id)
       return true
     })
