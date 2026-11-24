@@ -27,7 +27,21 @@ export class RawStore {
 // ---- run state ----
 export type State = Map<string, string>
 /** the run-state keys, in the order a writer emits them */
-export const RUN_KEYS = ['rs', 'font', 'fea', 'fcs', 'b', 'i', 'u', 's', 'va', 'color', 'sz', 'hl', 'x'] as const
+export const RUN_KEYS = [
+  'rs',
+  'font',
+  'fea',
+  'fcs',
+  'b',
+  'i',
+  'u',
+  's',
+  'va',
+  'color',
+  'sz',
+  'hl',
+  'x',
+] as const
 const RUN_KEY_SET = new Set<string>(RUN_KEYS)
 /** keys whose bare form (`{b}`) means this value */
 const BARE: Record<string, string> = { b: '1', i: '1', u: 'single', s: '1' }
@@ -53,7 +67,11 @@ export function rprToState(rpr: XEl | undefined, raw: RawStore): State {
     onlyAttrs(rf, ['w:ascii', 'w:hAnsi', 'w:eastAsia', 'w:cs']) &&
     attr(rf, 'w:ascii') === attr(rf, 'w:hAnsi')
   ) {
-    for (const [a, k] of [['w:ascii', 'font'], ['w:eastAsia', 'fea'], ['w:cs', 'fcs']] as const) {
+    for (const [a, k] of [
+      ['w:ascii', 'font'],
+      ['w:eastAsia', 'fea'],
+      ['w:cs', 'fcs'],
+    ] as const) {
       const v = attr(rf, a)
       if (v !== undefined) st.set(k, v)
     }
@@ -90,7 +108,14 @@ export function rprToState(rpr: XEl | undefined, raw: RawStore): State {
   one('w:highlight', 'hl')
   const sz = find('w:sz')
   const szc = find('w:szCs')
-  if (sz && szc && onlyAttrs(sz, ['w:val']) && onlyAttrs(szc, ['w:val']) && attr(sz, 'w:val') && attr(sz, 'w:val') === attr(szc, 'w:val')) {
+  if (
+    sz &&
+    szc &&
+    onlyAttrs(sz, ['w:val']) &&
+    onlyAttrs(szc, ['w:val']) &&
+    attr(sz, 'w:val') &&
+    attr(sz, 'w:val') === attr(szc, 'w:val')
+  ) {
     st.set('sz', attr(sz, 'w:val')!)
     use(sz, szc)
   }
@@ -120,9 +145,15 @@ export function stateToRpr(st: State, raw: RawStore): XEl | null {
   tg('b', 'w:b', 'w:bCs')
   tg('i', 'w:i', 'w:iCs')
   tg('s', 'w:strike', null)
-  for (const [k, n] of [['u', 'w:u'], ['va', 'w:vertAlign'], ['color', 'w:color'], ['hl', 'w:highlight']] as const)
+  for (const [k, n] of [
+    ['u', 'w:u'],
+    ['va', 'w:vertAlign'],
+    ['color', 'w:color'],
+    ['hl', 'w:highlight'],
+  ] as const)
     if (v(k) !== undefined) kids.push(el(n, [['w:val', v(k)!]]))
-  if (v('sz') !== undefined) kids.push(el('w:sz', [['w:val', v('sz')!]]), el('w:szCs', [['w:val', v('sz')!]]))
+  if (v('sz') !== undefined)
+    kids.push(el('w:sz', [['w:val', v('sz')!]]), el('w:szCs', [['w:val', v('sz')!]]))
   if (v('x')) kids.push(...raw.kids(v('x')!))
   if (!kids.length) return null
   const rpr = el('w:rPr', [], kids)
@@ -158,7 +189,8 @@ const atomKind = (s: string) => (s.includes(':') ? s.slice(0, s.indexOf(':')) : 
 /** atoms that are not runs: they carry no run state */
 export const NOSTATE = /^(x:|bm:|\/bm:|cm:|\/cm:)/
 const impliedOf = (it: Item): string | null =>
-  (it.k === 'a' ? (IMPLIED_BY_ATOM[atomKind(it.s)] ?? null) : null) ?? (it.link ? 'Hyperlink' : null)
+  (it.k === 'a' ? (IMPLIED_BY_ATOM[atomKind(it.s)] ?? null) : null) ??
+  (it.link ? 'Hyperlink' : null)
 
 /** the state as written: an implied character style is left out, its absence is `rs=` */
 function declared(it: Item): State {
@@ -188,7 +220,8 @@ function escText(s: string): string {
 const escAtom = (s: string) => s.replace(/[\\⟧]/g, (c) => '\\' + c)
 const escQuoted = (s: string) => s.replace(/[\\"]/g, (c) => '\\' + c)
 /** a value: bare, or double-quoted with `\"` and `\\` */
-export const quote = (v: string): string => (/^[^\s"{}|\\]+$/.test(v) ? v : '"' + escQuoted(v) + '"')
+export const quote = (v: string): string =>
+  /^[^\s"{}|\\]+$/.test(v) ? v : '"' + escQuoted(v) + '"'
 const token = (k: string, v: string) => (BARE[k] === v ? k : `${k}=${quote(v)}`)
 
 function transition(cur: State, to: State): string {
@@ -198,7 +231,10 @@ function transition(cur: State, to: State): string {
     const a = cur.get(k)
     const b = to.get(k)
     if (a === b) continue
-    if ((k === 'b' || k === 'i') && ((a === undefined && b === '1') || (a === '1' && b === undefined))) {
+    if (
+      (k === 'b' || k === 'i') &&
+      ((a === undefined && b === '1') || (a === '1' && b === undefined))
+    ) {
       out += k === 'b' ? '**' : '*'
       continue
     }
@@ -253,7 +289,8 @@ export function linesToItems(lines: string[], where: { path: string; line: numbe
     if (idx > 0 && prev && prev.k === 't' && /[.!?…]["')\]”’»]*$/.test(prev.s)) prev.s += ' '
     for (const it of items) {
       const p = out[out.length - 1]
-      if (p && p.k === 't' && it.k === 't' && stateEq(p.st, it.st) && linkEq(p.link, it.link)) p.s += it.s
+      if (p && p.k === 't' && it.k === 't' && stateEq(p.st, it.st) && linkEq(p.link, it.link))
+        p.s += it.s
       else out.push(it)
     }
   })
@@ -334,7 +371,8 @@ function parseLine(src: string, where: { path: string; line: number }): Item[] {
       const body = readEscaped((ch) => ch === '⟧')
       i++
       const kind = atomKind(body)
-      if (!ATOM_SET.has(kind) || ATOM_ARG.has(kind) !== body.includes(':')) fail(`unknown atom ⟦${body}⟧`)
+      if (!ATOM_SET.has(kind) || ATOM_ARG.has(kind) !== body.includes(':'))
+        fail(`unknown atom ⟦${body}⟧`)
       const it: Item = { k: 'a', s: body, st: new Map(), link: link && { ...link } }
       it.st = NOSTATE.test(body) ? new Map() : effective(cur, impliedOf(it))
       items.push(it)
@@ -374,7 +412,8 @@ function parseLine(src: string, where: { path: string; line: number }): Item[] {
 export function wrapSentences(items: Item[]): Item[] {
   const out: Item[] = []
   const re = /[.!?…]+["')\]”’»]*(?= \S)|[。！？]+[」』）”’)]*(?=\S)/g
-  const ABBR = /^(\d+|[A-Za-z]|Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|No|Nos|Fig|Figs|e\.g|i\.e|cf|approx|Inc|Ltd|Co)$/i
+  const ABBR =
+    /^(\d+|[A-Za-z]|Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|No|Nos|Fig|Figs|e\.g|i\.e|cf|approx|Inc|Ltd|Co)$/i
   for (const it of items) {
     if (it.k !== 't' || it.link) {
       out.push(it)
@@ -387,7 +426,12 @@ export function wrapSentences(items: Item[]): Item[] {
       const word = /(\S*)$/.exec(s.slice(0, m.index))![1]! + m[0].replace(/[.!?…"')\]”’»]+$/, '')
       if (ABBR.test(word) && !/[。！？]/.test(m[0])) continue
       const end = m.index + m[0].length
-      out.push({ ...it, s: s.slice(start, end), st: new Map(it.st), brk: start > 0 ? true : it.brk })
+      out.push({
+        ...it,
+        s: s.slice(start, end),
+        st: new Map(it.st),
+        brk: start > 0 ? true : it.brk,
+      })
       start = s[end] === ' ' ? end + 1 : end
     }
     out.push({ ...it, s: s.slice(start), st: new Map(it.st), brk: start > 0 ? true : it.brk })

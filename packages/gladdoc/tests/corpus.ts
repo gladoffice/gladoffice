@@ -20,14 +20,24 @@ export function firstDiff(a: unknown, b: unknown, path = ''): string | null {
   if (typeof a !== 'object' || typeof b !== 'object' || !a || !b)
     return `${path}: ${JSON.stringify(a)?.slice(0, 200)} != ${JSON.stringify(b)?.slice(0, 200)}`
   for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
-    const d = firstDiff((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], path + '/' + k)
+    const d = firstDiff(
+      (a as Record<string, unknown>)[k],
+      (b as Record<string, unknown>)[k],
+      path + '/' + k,
+    )
     if (d) return d
   }
   return null
 }
 
 export async function roundTrip(path: string, flags: string[] = []): Promise<CorpusResult> {
-  const r = (ok: boolean, stage: string, detail = ''): CorpusResult => ({ path, flags, ok, stage, detail })
+  const r = (ok: boolean, stage: string, detail = ''): CorpusResult => ({
+    path,
+    flags,
+    ok,
+    stage,
+    detail,
+  })
   const bytes = new Uint8Array(readFileSync(path))
   let back: Uint8Array
   try {
@@ -40,10 +50,19 @@ export async function roundTrip(path: string, flags: string[] = []): Promise<Cor
   } catch (e) {
     const code = (e as { code?: string }).code
     // a file the codec refuses as a whole (not a docx, encrypted, malformed XML) is a refusal, not a loss
-    return r(code === 'docx' || code === 'xml', code === 'docx' || code === 'xml' ? 'refused' : 'encode', String((e as Error).message))
+    return r(
+      code === 'docx' || code === 'xml',
+      code === 'docx' || code === 'xml' ? 'refused' : 'encode',
+      String((e as Error).message),
+    )
   }
   const cmp = compareDocx(bytes, back)
-  if (cmp.diffs.length) return r(false, 'parts', cmp.diffs.map((d) => `${d.kind} ${d.part} ${d.detail ?? ''}`).join('\n'))
+  if (cmp.diffs.length)
+    return r(
+      false,
+      'parts',
+      cmp.diffs.map((d) => `${d.kind} ${d.part} ${d.detail ?? ''}`).join('\n'),
+    )
   let before: unknown
   try {
     before = await engineModel(bytes)

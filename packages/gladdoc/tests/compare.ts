@@ -13,7 +13,11 @@ export interface PartDiff {
 }
 
 function renumber(parts: Map<string, XEl>, main: string) {
-  const order = [main, ...[...parts.keys()].filter((n) => n !== main && n !== 'word/numbering.xml'), 'word/numbering.xml']
+  const order = [
+    main,
+    ...[...parts.keys()].filter((n) => n !== main && n !== 'word/numbering.xml'),
+    'word/numbering.xml',
+  ]
   const walkAll = (f: (e: XEl) => void) => {
     for (const n of order) {
       const r = parts.get(n)
@@ -29,23 +33,52 @@ function renumber(parts: Map<string, XEl>, main: string) {
   const numbering = parts.get('word/numbering.xml')
   if (numbering) {
     // unreferenced instances and definitions by content: their file order is not content
-    const absXml = new Map(kidsEl(numbering).filter((e) => e.name === 'w:abstractNum').map((a) => [attr(a, 'w:abstractNumId')!, canon({ ...a, attrs: [] })]))
-    const numXml = (n: XEl) => absXml.get(attr(kidsEl(n).find((k) => k.name === 'w:abstractNumId')!, 'w:val')!) + canon({ ...n, attrs: [], kids: kidsEl(n).filter((k) => k.name !== 'w:abstractNumId') })
-    const rest = kidsEl(numbering).filter((e) => e.name === 'w:num' && !num.has(attr(e, 'w:numId')!))
-    for (const e of rest.sort((a, b) => (numXml(a) < numXml(b) ? -1 : 1))) num.set(attr(e, 'w:numId')!, 'N' + num.size)
+    const absXml = new Map(
+      kidsEl(numbering)
+        .filter((e) => e.name === 'w:abstractNum')
+        .map((a) => [attr(a, 'w:abstractNumId')!, canon({ ...a, attrs: [] })]),
+    )
+    const numXml = (n: XEl) =>
+      absXml.get(
+        attr(
+          kidsEl(n).find((k) => k.name === 'w:abstractNumId')!,
+          'w:val',
+        )!,
+      ) + canon({ ...n, attrs: [], kids: kidsEl(n).filter((k) => k.name !== 'w:abstractNumId') })
+    const rest = kidsEl(numbering).filter(
+      (e) => e.name === 'w:num' && !num.has(attr(e, 'w:numId')!),
+    )
+    for (const e of rest.sort((a, b) => (numXml(a) < numXml(b) ? -1 : 1)))
+      num.set(attr(e, 'w:numId')!, 'N' + num.size)
     const ord = (m: Map<string, string>, v: string) => +m.get(v)!.slice(1)
-    const nums = kidsEl(numbering).filter((e) => e.name === 'w:num').sort((a, b) => ord(num, attr(a, 'w:numId')!) - ord(num, attr(b, 'w:numId')!))
+    const nums = kidsEl(numbering)
+      .filter((e) => e.name === 'w:num')
+      .sort((a, b) => ord(num, attr(a, 'w:numId')!) - ord(num, attr(b, 'w:numId')!))
     for (const n of nums) {
-      const a = attr(kidsEl(n).find((k) => k.name === 'w:abstractNumId')!, 'w:val')!
+      const a = attr(
+        kidsEl(n).find((k) => k.name === 'w:abstractNumId')!,
+        'w:val',
+      )!
       if (!abs.has(a)) abs.set(a, 'A' + abs.size)
     }
-    const absRest = kidsEl(numbering).filter((a) => a.name === 'w:abstractNum' && !abs.has(attr(a, 'w:abstractNumId')!))
-    for (const a of absRest.sort((x, y) => (absXml.get(attr(x, 'w:abstractNumId')!)! < absXml.get(attr(y, 'w:abstractNumId')!)! ? -1 : 1))) abs.set(attr(a, 'w:abstractNumId')!, 'A' + abs.size)
+    const absRest = kidsEl(numbering).filter(
+      (a) => a.name === 'w:abstractNum' && !abs.has(attr(a, 'w:abstractNumId')!),
+    )
+    for (const a of absRest.sort((x, y) =>
+      absXml.get(attr(x, 'w:abstractNumId')!)! < absXml.get(attr(y, 'w:abstractNumId')!)! ? -1 : 1,
+    ))
+      abs.set(attr(a, 'w:abstractNumId')!, 'A' + abs.size)
     const keep = kidsEl(numbering).filter((e) => e.name !== 'w:num' && e.name !== 'w:abstractNum')
-    const as = kidsEl(numbering).filter((e) => e.name === 'w:abstractNum').sort((a, b) => ord(abs, attr(a, 'w:abstractNumId')!) - ord(abs, attr(b, 'w:abstractNumId')!))
+    const as = kidsEl(numbering)
+      .filter((e) => e.name === 'w:abstractNum')
+      .sort((a, b) => ord(abs, attr(a, 'w:abstractNumId')!) - ord(abs, attr(b, 'w:abstractNumId')!))
     numbering.kids = [...keep, ...as, ...nums]
   }
-  const ids = { cm: new Map<string, string>(), fn: new Map<string, string>(), en: new Map<string, string>() }
+  const ids = {
+    cm: new Map<string, string>(),
+    fn: new Map<string, string>(),
+    en: new Map<string, string>(),
+  }
   const refOf: Record<string, keyof typeof ids> = {
     'w:commentReference': 'cm',
     'w:footnoteReference': 'fn',
@@ -64,7 +97,8 @@ function renumber(parts: Map<string, XEl>, main: string) {
   walkAll((e) => {
     const k = refOf[e.name]
     const v = attr(e, 'w:id')
-    if (k && !e.name.endsWith('Reference') && !attr(e, 'w:type') && v && !ids[k].has(v)) ids[k].set(v, k + ids[k].size)
+    if (k && !e.name.endsWith('Reference') && !attr(e, 'w:type') && v && !ids[k].has(v))
+      ids[k].set(v, k + ids[k].size)
   })
   walkAll((e) => {
     const k = refOf[e.name]
@@ -75,8 +109,14 @@ function renumber(parts: Map<string, XEl>, main: string) {
       const x = attr(e, 'w:val')
       if (x && m.has(x)) setAttr(e, 'w:val', m.get(x)!)
     }
-    if (e.name === 'w:num') setAttr(e, 'w:numId', num.get(attr(e, 'w:numId')!) ?? attr(e, 'w:numId')!)
-    if (e.name === 'w:abstractNum') setAttr(e, 'w:abstractNumId', abs.get(attr(e, 'w:abstractNumId')!) ?? attr(e, 'w:abstractNumId')!)
+    if (e.name === 'w:num')
+      setAttr(e, 'w:numId', num.get(attr(e, 'w:numId')!) ?? attr(e, 'w:numId')!)
+    if (e.name === 'w:abstractNum')
+      setAttr(
+        e,
+        'w:abstractNumId',
+        abs.get(attr(e, 'w:abstractNumId')!) ?? attr(e, 'w:abstractNumId')!,
+      )
   })
   // the paraIds that link replies to comments are opaque: compare the threads, not the labels
   const cm = parts.get('word/comments.xml')
@@ -90,27 +130,44 @@ function renumber(parts: Map<string, XEl>, main: string) {
       return id
     }
     const labels = new Map<string, string>()
-    for (const c of kidsEl(cm)) if (!labels.has(last(c))) labels.set(last(c), 'P' + (attr(c, 'w:author') ?? '') + '|' + (attr(c, 'w:date') ?? '') + '|' + textOf(c))
+    for (const c of kidsEl(cm))
+      if (!labels.has(last(c)))
+        labels.set(
+          last(c),
+          'P' + (attr(c, 'w:author') ?? '') + '|' + (attr(c, 'w:date') ?? '') + '|' + textOf(c),
+        )
     for (const e of kidsEl(cex)) {
       e.attrs = e.attrs.filter(([k, v]) => !(k === 'w15:done' && v === '0'))
-      for (const a of e.attrs) if (a[0] === 'w15:paraId' || a[0] === 'w15:paraIdParent') a[1] = labels.get(a[1].toLowerCase()) ?? a[1]
+      for (const a of e.attrs)
+        if (a[0] === 'w15:paraId' || a[0] === 'w15:paraIdParent')
+          a[1] = labels.get(a[1].toLowerCase()) ?? a[1]
     }
     // a paraId two comments share in the source is made unique on read: compare each once
     const seen = new Set<string>()
-    cex.kids = kidsEl(cex).filter((e) => !seen.has(attr(e, 'w15:paraId') ?? '') && !!seen.add(attr(e, 'w15:paraId') ?? ''))
+    cex.kids = kidsEl(cex).filter(
+      (e) => !seen.has(attr(e, 'w15:paraId') ?? '') && !!seen.add(attr(e, 'w15:paraId') ?? ''),
+    )
   }
   const idOf = (x: XEl, k: string) => attr(x, k) ?? ''
   walkAll((e) => {
-    const key = (x: XEl) => (x.name === 'w:comment' ? canon({ ...x, attrs: x.attrs.filter(([k]) => k !== 'w:id') }) : idOf(x, 'w:id'))
+    const key = (x: XEl) =>
+      x.name === 'w:comment'
+        ? canon({ ...x, attrs: x.attrs.filter(([k]) => k !== 'w:id') })
+        : idOf(x, 'w:id')
     if (e.name === 'w:comments' || e.name === 'w:footnotes' || e.name === 'w:endnotes')
       e.kids.sort((a, b) => (a.t === 'el' && b.t === 'el' ? (key(a) < key(b) ? -1 : 1) : 0))
     if (e.name === 'w15:commentsEx')
-      e.kids.sort((a, b) => (a.t === 'el' && b.t === 'el' ? (idOf(a, 'w15:paraId') < idOf(b, 'w15:paraId') ? -1 : 1) : 0))
+      e.kids.sort((a, b) =>
+        a.t === 'el' && b.t === 'el' ? (idOf(a, 'w15:paraId') < idOf(b, 'w15:paraId') ? -1 : 1) : 0,
+      )
   })
 }
 
 /** Normalised part equality of two docx files. */
-export function compareDocx(a: Uint8Array, b: Uint8Array): { parts: number; equal: number; diffs: PartDiff[] } {
+export function compareDocx(
+  a: Uint8Array,
+  b: Uint8Array,
+): { parts: number; equal: number; diffs: PartDiff[] } {
   const A = loadNormalized(a)
   const B = loadNormalized(b)
   renumber(A.parts, A.main)
@@ -130,7 +187,11 @@ export function compareDocx(a: Uint8Array, b: Uint8Array): { parts: number; equa
       else {
         let i = 0
         while (i < cx.length && cx[i] === cy[i]) i++
-        diffs.push({ part: n, kind: 'differs', detail: `@${i}\n  orig: ${cx.slice(Math.max(0, i - 120), i + 200)}\n  back: ${cy.slice(Math.max(0, i - 120), i + 200)}` })
+        diffs.push({
+          part: n,
+          kind: 'differs',
+          detail: `@${i}\n  orig: ${cx.slice(Math.max(0, i - 120), i + 200)}\n  back: ${cy.slice(Math.max(0, i - 120), i + 200)}`,
+        })
       }
     }
   }

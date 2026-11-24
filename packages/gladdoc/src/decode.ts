@@ -9,7 +9,17 @@ import { CONTAINERS, parseBlocks, type Blk } from './gdt'
 import { RawStore } from './inline'
 import { KNOWN_PART_TYPES, KNOWN_REL_TYPES, MEDIA_TYPES } from './known'
 import { BODY_ROOTS, SET_PARTS, headingsOf, lastParaId, sortPart } from './load'
-import { dec, enc, hexId, relativeTarget, relsPathOf, buildRels, shortOf, writeZip, type Rel } from './opc'
+import {
+  dec,
+  enc,
+  hexId,
+  relativeTarget,
+  relsPathOf,
+  buildRels,
+  shortOf,
+  writeZip,
+  type Rel,
+} from './opc'
 import { buildOutCtx, denormalize } from './symbolic'
 import { XML_DECL, attr, el, kidsEl, parseXml, serializeXml, setAttr, walk, type XEl } from './xml'
 import type { GladdocFiles } from './index'
@@ -31,13 +41,16 @@ export function gladdocToDocx(files: GladdocFiles): Uint8Array {
   }
   const raw = new RawStore()
   for (const [f, v] of files)
-    if (/^raw\/[0-9a-f]{16}\.xml$/.test(f)) raw.map.set(f.slice(4, -4), dec(v).replace(/\r?\n$/, ''))
+    if (/^raw\/[0-9a-f]{16}\.xml$/.test(f))
+      raw.map.set(f.slice(4, -4), dec(v).replace(/\r?\n$/, ''))
   const parts = new Map<string, XEl>()
   for (const m of doc.parts) {
     if (m.kind !== 'xml') continue
     const root = parseXml(text(m.file!), m.file!)
     if (m.entities) {
-      const names = [...files.keys()].filter((f) => f.startsWith(m.entities + '/') && f.endsWith('.xml')).sort()
+      const names = [...files.keys()]
+        .filter((f) => f.startsWith(m.entities + '/') && f.endsWith('.xml'))
+        .sort()
       root.kids.push(...names.map((f) => parseXml(text(f), f)))
       sortPart(m.part, root)
     }
@@ -60,11 +73,21 @@ export function gladdocToDocx(files: GladdocFiles): Uint8Array {
     const xid = a.get('xid')
     const attrs: [string, string][] = [['w:id', typeof xid === 'string' ? xid : b.id]]
     for (const [k, v] of b.attrs)
-      if (k !== 'xid' && k !== 'done' && k !== 'parent') attrs.push([k.includes(':') ? k : 'w:' + k, String(v)])
-    return el('w:' + b.kind, attrs, b.kids.map((k) => decodeAny(k, cx, path)))
+      if (k !== 'xid' && k !== 'done' && k !== 'parent')
+        attrs.push([k.includes(':') ? k : 'w:' + k, String(v)])
+    return el(
+      'w:' + b.kind,
+      attrs,
+      b.kids.map((k) => decodeAny(k, cx, path)),
+    )
   }
   const commentMeta = new Map<XEl, { id: string; done: boolean; parent?: string }>()
-  const newRoot = (m: PartMeta) => el(m.root!.name, m.root!.attrs.map(([k, v]) => [k, v]), [])
+  const newRoot = (m: PartMeta) =>
+    el(
+      m.root!.name,
+      m.root!.attrs.map(([k, v]) => [k, v]),
+      [],
+    )
   for (const m of doc.parts) {
     if (m.kind === 'text') {
       const lines = text(m.file!).split(/\r?\n/)
@@ -75,12 +98,15 @@ export function gladdocToDocx(files: GladdocFiles): Uint8Array {
       const root = newRoot(m)
       const wrapper = BODY_ROOTS[root.name]
       const kids = body.map((b) => decodeAny(b, cx, m.file!))
-      if (wrapper) root.kids.push(...pre.map((b) => decodeAny(b, cx, m.file!)), el(wrapper, [], kids))
+      if (wrapper)
+        root.kids.push(...pre.map((b) => decodeAny(b, cx, m.file!)), el(wrapper, [], kids))
       else root.kids.push(...pre.map((b) => decodeAny(b, cx, m.file!)), ...kids)
       parts.set(m.part, root)
     } else if (m.kind === 'set') {
       const cx = mkCx(m)
-      const entries = [...files.keys()].filter((f) => f.startsWith(m.dir + '/') && f.endsWith('.gdt'))
+      const entries = [...files.keys()].filter(
+        (f) => f.startsWith(m.dir + '/') && f.endsWith('.gdt'),
+      )
       // separators (they keep their old integer id as xid) first, then by file name
       const xidOf = (f: string) => /^[0-9a-f]{8} \w+ xid=(-?\d+)/m.exec(text(f))?.[1]
       entries.sort((a, b) => {
@@ -99,7 +125,11 @@ export function gladdocToDocx(files: GladdocFiles): Uint8Array {
           if (b.kind === 'comment') {
             const a = new Map(b.attrs)
             const parent = a.get('parent')
-            commentMeta.set(e, { id: b.id, done: a.has('done'), ...(typeof parent === 'string' ? { parent } : {}) })
+            commentMeta.set(e, {
+              id: b.id,
+              done: a.has('done'),
+              ...(typeof parent === 'string' ? { parent } : {}),
+            })
           }
         }
       parts.set(m.part, root)
@@ -120,7 +150,9 @@ export function gladdocToDocx(files: GladdocFiles): Uint8Array {
   const cexRoot = cexMeta ? parts.get(cexMeta.part) : undefined
   if (cexRoot) {
     const comments = kidsEl(parts.get('word/comments.xml') ?? el('x'))
-    const info = comments.filter((c) => commentMeta.has(c)).map((c) => ({ ...commentMeta.get(c)!, lastPara: lastParaId(c) }))
+    const info = comments
+      .filter((c) => commentMeta.has(c))
+      .map((c) => ({ ...commentMeta.get(c)!, lastPara: lastParaId(c) }))
     const byId = new Map(info.map((c) => [c.id, c]))
     for (const c of info) {
       if (!c.lastPara) continue
@@ -135,9 +167,17 @@ export function gladdocToDocx(files: GladdocFiles): Uint8Array {
 }
 
 /** Relationships, content types and the ZIP. */
-function assemble(files: GladdocFiles, relTypes: Record<string, string>, parts: Map<string, XEl>): Uint8Array {
-  const rootLines = (files.has('rels.txt') ? dec(files.get('rels.txt')!) : '').split('\n').filter(Boolean)
-  const mainLine = rootLines.map((l) => l.split('\t')).find((l) => l[0] === '' && l[1] === 'officeDocument')
+function assemble(
+  files: GladdocFiles,
+  relTypes: Record<string, string>,
+  parts: Map<string, XEl>,
+): Uint8Array {
+  const rootLines = (files.has('rels.txt') ? dec(files.get('rels.txt')!) : '')
+    .split('\n')
+    .filter(Boolean)
+  const mainLine = rootLines
+    .map((l) => l.split('\t'))
+    .find((l) => l[0] === '' && l[1] === 'officeDocument')
   const main = mainLine?.[2] ?? 'word/document.xml'
   const out = buildOutCtx(parts, main)
   const outRels = new Map<string, { list: Rel[]; byKey: Map<string, Rel> }>()
@@ -145,7 +185,12 @@ function assemble(files: GladdocFiles, relTypes: Record<string, string>, parts: 
   const mediaPaths = new Set([...files.keys()].filter((k) => k.startsWith('media/')))
   const typeOf = (short: string) => {
     const t = relTypes[short] ?? KNOWN_REL_TYPES[short]
-    if (!t) throw new GladdocError('missing', `relationship type "${short}" is not in relTypes`, 'document.json')
+    if (!t)
+      throw new GladdocError(
+        'missing',
+        `relationship type "${short}" is not in relTypes`,
+        'document.json',
+      )
     return t
   }
   const addRel = (owner: string, short: string, target: string, external: boolean) => {
@@ -154,7 +199,9 @@ function assemble(files: GladdocFiles, relTypes: Record<string, string>, parts: 
     const key = `${short}|${external ? '!' : ':'}|${target}`
     let rel = r.byKey.get(key)
     if (!rel) {
-      const t = external ? target : relativeTarget(owner, mediaPaths.has(target) ? 'word/' + target : target)
+      const t = external
+        ? target
+        : relativeTarget(owner, mediaPaths.has(target) ? 'word/' + target : target)
       rel = { id: 'rId' + rn++, type: typeOf(short), target: t, external }
       r.list.push(rel)
       r.byKey.set(key, rel)
@@ -168,16 +215,23 @@ function assemble(files: GladdocFiles, relTypes: Record<string, string>, parts: 
   if (!mainLine) addRel('', 'officeDocument', main, false)
   // a comments, footnotes or endnotes part that exists now needs its relationship
   for (const d of Object.values(SET_PARTS))
-    if (parts.has(d.part) && ![...(outRels.get(main)?.byKey.keys() ?? [])].some((k) => k.endsWith('|' + d.part)))
+    if (
+      parts.has(d.part) &&
+      ![...(outRels.get(main)?.byKey.keys() ?? [])].some((k) => k.endsWith('|' + d.part))
+    )
       addRel(main, shortOf(d.rel), d.part, false)
   const ct = files.has('parts/[Content_Types].xml')
     ? parseXml(dec(files.get('parts/[Content_Types].xml')!), 'parts/[Content_Types].xml')
     : el('Types', [['xmlns', 'http://schemas.openxmlformats.org/package/2006/content-types']])
   const outParts = new Map<string, Uint8Array>()
   for (const [n, root] of parts) {
-    denormalize(root, n, out, { add: (short, target, external) => addRel(n, short, target, external) })
+    denormalize(root, n, out, {
+      add: (short, target, external) => addRel(n, short, target, external),
+    })
     if (root.name === 'w:comments' || root.name === 'w:footnotes' || root.name === 'w:endnotes')
-      root.kids.sort((a, b) => (a.t === 'el' && b.t === 'el' ? Number(attr(a, 'w:id')) - Number(attr(b, 'w:id')) : 0))
+      root.kids.sort((a, b) =>
+        a.t === 'el' && b.t === 'el' ? Number(attr(a, 'w:id')) - Number(attr(b, 'w:id')) : 0,
+      )
     outParts.set(n, enc(XML_DECL + serializeXml(root)))
   }
   for (const [f, v] of files) {
@@ -187,12 +241,27 @@ function assemble(files: GladdocFiles, relTypes: Record<string, string>, parts: 
     }
     if (f.startsWith('media/')) outParts.set('word/' + f, v)
   }
-  for (const [owner, r] of outRels) if (r.list.length) outParts.set(owner === '' ? '_rels/.rels' : relsPathOf(owner), enc(buildRels(r.list)))
-  const defaults = new Set(kidsEl(ct).filter((k) => k.name === 'Default').map((k) => (attr(k, 'Extension') ?? '').toLowerCase()))
-  const overrides = new Set(kidsEl(ct).filter((k) => k.name === 'Override').map((k) => attr(k, 'PartName') ?? ''))
+  for (const [owner, r] of outRels)
+    if (r.list.length)
+      outParts.set(owner === '' ? '_rels/.rels' : relsPathOf(owner), enc(buildRels(r.list)))
+  const defaults = new Set(
+    kidsEl(ct)
+      .filter((k) => k.name === 'Default')
+      .map((k) => (attr(k, 'Extension') ?? '').toLowerCase()),
+  )
+  const overrides = new Set(
+    kidsEl(ct)
+      .filter((k) => k.name === 'Override')
+      .map((k) => attr(k, 'PartName') ?? ''),
+  )
   const addDefault = (e: string, type: string) => {
     if (defaults.has(e)) return
-    ct.kids.push(el('Default', [['Extension', e], ['ContentType', type]]))
+    ct.kids.push(
+      el('Default', [
+        ['Extension', e],
+        ['ContentType', type],
+      ]),
+    )
     defaults.add(e)
   }
   for (const [e, type] of CT_DEFAULTS) addDefault(e, type)
@@ -201,10 +270,20 @@ function assemble(files: GladdocFiles, relTypes: Record<string, string>, parts: 
     if (MEDIA_TYPES[e] && !overrides.has('/word/' + k)) addDefault(e, MEDIA_TYPES[e])
   }
   for (const n of parts.keys()) {
-    const type = (n === main ? KNOWN_PART_TYPES[0] : KNOWN_PART_TYPES.find(([re]) => re.test(n)))?.[1]
-    if (type && !overrides.has('/' + n)) ct.kids.push(el('Override', [['PartName', '/' + n], ['ContentType', type]]))
+    const type = (
+      n === main ? KNOWN_PART_TYPES[0] : KNOWN_PART_TYPES.find(([re]) => re.test(n))
+    )?.[1]
+    if (type && !overrides.has('/' + n))
+      ct.kids.push(
+        el('Override', [
+          ['PartName', '/' + n],
+          ['ContentType', type],
+        ]),
+      )
   }
-  const entries: [string, Uint8Array][] = [['[Content_Types].xml', enc(XML_DECL + serializeXml(ct))]]
+  const entries: [string, Uint8Array][] = [
+    ['[Content_Types].xml', enc(XML_DECL + serializeXml(ct))],
+  ]
   const rootRels = outParts.get('_rels/.rels')
   if (rootRels) entries.push(['_rels/.rels', rootRels])
   outParts.delete('_rels/.rels')

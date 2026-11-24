@@ -13,7 +13,11 @@ const flat = (bs: Blk[], out: Blk[] = []): Blk[] => {
   return out
 }
 const sig = (b: Blk) =>
-  b.kind + '\u0001' + b.attrs.map(([k, v]) => k + '=' + v).join('\u0002') + '\u0001' + b.content.join('\u0003')
+  b.kind +
+  '\u0001' +
+  b.attrs.map(([k, v]) => k + '=' + v).join('\u0002') +
+  '\u0001' +
+  b.content.join('\u0003')
 const words = (b: Blk) => new Set(b.content.join(' ').split(/\s+/).filter(Boolean))
 /** how alike two blocks are, 0 to 1: shared words, or shared head and tail of the text */
 function similarity(a: Blk, b: Blk): number {
@@ -28,7 +32,12 @@ function similarity(a: Blk, b: Blk): number {
   let pre = 0
   while (pre < s.length && pre < t.length && s[pre] === t[pre]) pre++
   let suf = 0
-  while (suf < s.length - pre && suf < t.length - pre && s[s.length - 1 - suf] === t[t.length - 1 - suf]) suf++
+  while (
+    suf < s.length - pre &&
+    suf < t.length - pre &&
+    s[s.length - 1 - suf] === t[t.length - 1 - suf]
+  )
+    suf++
   return Math.max(inter / (x.size + y.size - inter), (pre + suf) / Math.max(s.length, t.length, 1))
 }
 
@@ -58,7 +67,9 @@ export function reconcile(next: Blk[], prev: Blk[]): void {
     const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1))
     for (let i = n - 1; i >= 0; i--)
       for (let j = m - 1; j >= 0; j--)
-        dp[i]![j] = eq(lo + i, lo + j) ? dp[i + 1]![j + 1]! + 1 : Math.max(dp[i + 1]![j]!, dp[i]![j + 1]!)
+        dp[i]![j] = eq(lo + i, lo + j)
+          ? dp[i + 1]![j + 1]! + 1
+          : Math.max(dp[i + 1]![j]!, dp[i]![j + 1]!)
     let i = 0
     let j = 0
     while (i < n && j < m) {
@@ -81,7 +92,13 @@ export function reconcile(next: Blk[], prev: Blk[]): void {
     const [n0, p0] = anchors[a]!
     const [n1, p1] = anchors[a + 1]!
     const free = (i: number) => !matchedN.has(i) && !N[i]!.explicit
-    if (n1 - n0 === 2 && p1 - p0 === 2 && free(n0 + 1) && !matchedP.has(p0 + 1) && N[n0 + 1]!.kind === P[p0 + 1]!.kind) {
+    if (
+      n1 - n0 === 2 &&
+      p1 - p0 === 2 &&
+      free(n0 + 1) &&
+      !matchedP.has(p0 + 1) &&
+      N[n0 + 1]!.kind === P[p0 + 1]!.kind
+    ) {
       pairs.push([n0 + 1, p0 + 1])
       matchedN.add(n0 + 1)
       matchedP.add(p0 + 1)
@@ -130,7 +147,9 @@ export function reconcile(next: Blk[], prev: Blk[]): void {
     let id = b.id
     let k = 0
     while (used.has(id) || prevIds.has(id))
-      id = ((Math.imul(parseInt(id, 16), 0x9e3779b1) + ++k) & 0x7fffffff).toString(16).padStart(8, '0')
+      id = ((Math.imul(parseInt(id, 16), 0x9e3779b1) + ++k) & 0x7fffffff)
+        .toString(16)
+        .padStart(8, '0')
     b.id = id
     used.add(id)
   })

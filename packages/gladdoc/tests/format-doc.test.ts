@@ -9,10 +9,18 @@ import { DOCUMENT_FIELDS, PART_FIELDS } from '../src/document'
 import { BLOCK_ATTRS } from '../src/gdt'
 import { ATOMS, RUN_KEYS } from '../src/inline'
 import { KNOWN_REL_TYPES, MIMETYPE } from '../src/known'
-import { checkGladdoc, docxToGladdoc, gladdocToDocx, packGladdoc, unpackGladdoc, type GladdocFiles } from '../src/index'
+import {
+  checkGladdoc,
+  docxToGladdoc,
+  gladdocToDocx,
+  packGladdoc,
+  unpackGladdoc,
+  type GladdocFiles,
+} from '../src/index'
 
 const page = readFileSync(new URL('../../../docs/format/gladdoc.md', import.meta.url), 'utf8')
-const fenced = (lang: string) => [...page.matchAll(new RegExp('```' + lang + '\\n([\\s\\S]*?)```', 'g'))].map((m) => m[1]!)
+const fenced = (lang: string) =>
+  [...page.matchAll(new RegExp('```' + lang + '\\n([\\s\\S]*?)```', 'g'))].map((m) => m[1]!)
 /** the rows (cells) of the first table after `marker` */
 function table(marker: string): string[][] {
   const at = page.indexOf(marker)
@@ -22,17 +30,28 @@ function table(marker: string): string[][] {
   const rows: string[][] = []
   for (const l of lines.slice(start + 2)) {
     if (!l.startsWith('|')) break
-    rows.push(l.slice(1, -1).split(' | ').map((c) => c.trim()))
+    rows.push(
+      l
+        .slice(1, -1)
+        .split(' | ')
+        .map((c) => c.trim()),
+    )
   }
   return rows
 }
 const code = (cell: string) => [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1]!)
 
 const [minimalJson, workedJson] = fenced('json') as [string, string]
-const [minimalGdt, workedDoc, workedNote, workedComment] = fenced('gdt') as [string, string, string, string]
+const [minimalGdt, workedDoc, workedNote, workedComment] = fenced('gdt') as [
+  string,
+  string,
+  string,
+  string,
+]
 const files = (entries: Record<string, string>): GladdocFiles =>
   new Map(Object.entries({ mimetype: MIMETYPE, ...entries }).map(([k, v]) => [k, strToU8(v)]))
-const textOf = async (docx: Uint8Array) => (await parseDocx(docx)).blocks.map((b) => JSON.stringify(b))
+const textOf = async (docx: Uint8Array) =>
+  (await parseDocx(docx)).blocks.map((b) => JSON.stringify(b))
 
 describe('docs/format/gladdoc.md', () => {
   it('the minimal example opens with the real reader', async () => {
@@ -57,14 +76,26 @@ describe('docs/format/gladdoc.md', () => {
     expect(parsed.footnotes.map((n) => JSON.stringify(n)).join()).toContain('Unaudited figures.')
     expect(parsed.comments.map((c) => c.author)).toEqual(['Maria Lopez'])
     const all = parsed.blocks.map((b) => JSON.stringify(b)).join()
-    for (const s of ['Quarterly report', 'helped by', 'ISO/IEC 29500', 'Questions go to', 'Leeds', '41.5']) expect(all).toContain(s)
+    for (const s of [
+      'Quarterly report',
+      'helped by',
+      'ISO/IEC 29500',
+      'Questions go to',
+      'Leeds',
+      '41.5',
+    ])
+      expect(all).toContain(s)
     const xml = strFromU8(unzipSync(docx)['word/document.xml']!)
     expect(xml).toContain('the third quarter')
-    expect(xml).toMatch(/quarter<\/w:t><\/w:r><w:r><w:rPr><w:rStyle w:val="FootnoteReference"\/><\/w:rPr><w:footnoteReference w:id="1"\/>/)
+    expect(xml).toMatch(
+      /quarter<\/w:t><\/w:r><w:r><w:rPr><w:rStyle w:val="FootnoteReference"\/><\/w:rPr><w:footnoteReference w:id="1"\/>/,
+    )
     // and encoding the decoded document again keeps the extensions and the text
     const again = docxToGladdoc(docx, { previous: f })
     expect(strFromU8(again.get('document.json')!)).toContain('com.example.review')
-    expect(strFromU8(again.get('text/document.gdt')!)).toContain('helped by {color=C00000}the new plant{-color}.')
+    expect(strFromU8(again.get('text/document.gdt')!)).toContain(
+      'helped by {color=C00000}the new plant{-color}.',
+    )
   })
 
   it('the tables match the code', () => {
@@ -74,7 +105,8 @@ describe('docs/format/gladdoc.md', () => {
     const kinds = table('| Kind | Attributes')
     const expected = Object.entries(BLOCK_ATTRS)
     const listed = kinds.flatMap((r) => {
-      const names = r[0] === '`h1` … `h9`' ? Array.from({ length: 9 }, (_, i) => `h${i + 1}`) : code(r[0]!)
+      const names =
+        r[0] === '`h1` … `h9`' ? Array.from({ length: 9 }, (_, i) => `h${i + 1}`) : code(r[0]!)
       const attrs = r[1] === 'the same' ? undefined : code(r[1]!)[0]!.split(' ')
       return names.map((n) => [n, attrs] as const)
     })
@@ -84,7 +116,9 @@ describe('docs/format/gladdoc.md', () => {
       return [n, last]
     })
     expect(resolved).toEqual(expected.map(([k, v]) => [k, [...v]]))
-    const documented = new Set(table('| Attribute | Meaning').flatMap((r) => code(r[0]!)[0]!.split(' ')))
+    const documented = new Set(
+      table('| Attribute | Meaning').flatMap((r) => code(r[0]!)[0]!.split(' ')),
+    )
     for (const [, keys] of expected) for (const k of keys) expect(documented).toContain(k)
     expect(table('| Run key | Meaning').map((r) => code(r[0]!)[0])).toEqual([...RUN_KEYS])
     expect(table('| Atom | Meaning').map((r) => code(r[0]!)[0])).toEqual([...ATOMS])

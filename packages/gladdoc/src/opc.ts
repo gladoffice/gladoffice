@@ -48,7 +48,10 @@ export function readZip(bytes: Uint8Array, code: GladdocErrorCode): Entries {
 const MTIME = new Date(1980, 0, 1)
 
 /** A ZIP of `entries` in the given order; `stored` names are not compressed. */
-export function writeZip(entries: [string, Uint8Array][], stored: (name: string) => boolean): Uint8Array {
+export function writeZip(
+  entries: [string, Uint8Array][],
+  stored: (name: string) => boolean,
+): Uint8Array {
   const files: Zippable = {}
   for (const [name, data] of entries) files[name] = [data, { level: stored(name) ? 0 : 6 }]
   return zipSync(files, { mtime: MTIME })

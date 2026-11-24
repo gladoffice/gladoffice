@@ -59,7 +59,8 @@ export function parseXml(src: string, where = 'xml'): XEl {
   while (i < n) {
     const lt = src.indexOf('<', i)
     if (lt < 0) break
-    if (lt > i && stack.length) stack[stack.length - 1]!.kids.push({ t: 'tx', s: decode(src.slice(i, lt)) })
+    if (lt > i && stack.length)
+      stack[stack.length - 1]!.kids.push({ t: 'tx', s: decode(src.slice(i, lt)) })
     i = lt
     if (src.startsWith('<?', i)) i = until(i, '?>') + 2
     else if (src.startsWith('<!--', i)) i = until(i, '-->') + 3

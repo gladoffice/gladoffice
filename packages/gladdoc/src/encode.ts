@@ -6,7 +6,16 @@ import { GladdocError } from './errors'
 import { blkToLines, parseBlocks, type AttrV, type Blk } from './gdt'
 import { RawStore } from './inline'
 import { MIMETYPE } from './known'
-import { loadNormalized, BODY_ROOTS, SET_ROOTS, SET_PARTS, ENTITY_PARTS, entityName, headingsOf, lastParaId } from './load'
+import {
+  loadNormalized,
+  BODY_ROOTS,
+  SET_ROOTS,
+  SET_PARTS,
+  ENTITY_PARTS,
+  entityName,
+  headingsOf,
+  lastParaId,
+} from './load'
 import { dec, enc, sha256, shortOf } from './opc'
 import { reconcile } from './reconcile'
 import { plainKey } from './symbolic'
@@ -22,8 +31,13 @@ export interface EncodeOptions {
   name?: string
 }
 
-const CONTAINER_KIND: Record<string, string> = { 'w:comment': 'comment', 'w:footnote': 'footnote', 'w:endnote': 'endnote' }
-const nsOnly = (root: XEl): [string, string][] => root.attrs.filter(([k]) => k.startsWith('xmlns:') || k === 'mc:Ignorable')
+const CONTAINER_KIND: Record<string, string> = {
+  'w:comment': 'comment',
+  'w:footnote': 'footnote',
+  'w:endnote': 'endnote',
+}
+const nsOnly = (root: XEl): [string, string][] =>
+  root.attrs.filter(([k]) => k.startsWith('xmlns:') || k === 'mc:Ignorable')
 
 /** the text of content lines without their markup (close enough to recognise a list item) */
 const plainText = (lines: string[]) =>
@@ -86,7 +100,10 @@ export function docxToGladdoc(docx: Uint8Array, options: EncodeOptions = {}): Gl
   return encodeWithStats(docx, options).files
 }
 
-export function encodeWithStats(docx: Uint8Array, options: EncodeOptions = {}): { files: GladdocFiles; stats: Stats } {
+export function encodeWithStats(
+  docx: Uint8Array,
+  options: EncodeOptions = {},
+): { files: GladdocFiles; stats: Stats } {
   const prev = previousOf(options.previous)
   const loaded = loadNormalized(docx, prev.numbering, prev.numUse)
   const { parts, persisted, relTypes, names } = loaded
@@ -106,7 +123,10 @@ export function encodeWithStats(docx: Uint8Array, options: EncodeOptions = {}): 
     for (const e of kidsEl(cex))
       if (e.name === 'w15:commentEx' && attr(e, 'w15:paraId')) {
         const parent = attr(e, 'w15:paraIdParent')?.toLowerCase()
-        exInfo.set(attr(e, 'w15:paraId')!.toLowerCase(), { done: attr(e, 'w15:done') === '1', ...(parent ? { parent } : {}) })
+        exInfo.set(attr(e, 'w15:paraId')!.toLowerCase(), {
+          done: attr(e, 'w15:done') === '1',
+          ...(parent ? { parent } : {}),
+        })
       }
   const commentOfPara = new Map<string, string>()
   const cm = parts.get('word/comments.xml')
@@ -130,7 +150,12 @@ export function encodeWithStats(docx: Uint8Array, options: EncodeOptions = {}): 
       log: [],
     })
     if (n === 'word/commentsExtended.xml' && cex) {
-      metas.push({ part: n, kind: 'derived', rule: 'commentsExtended', root: { name: root.name, attrs: root.attrs } })
+      metas.push({
+        part: n,
+        kind: 'derived',
+        rule: 'commentsExtended',
+        root: { name: root.name, attrs: root.attrs },
+      })
       continue
     }
     const ent = ENTITY_PARTS[n]
@@ -149,22 +174,39 @@ export function encodeWithStats(docx: Uint8Array, options: EncodeOptions = {}): 
     }
     const setDir = SET_ROOTS[root.name]
     if (setDir) {
-      metas.push({ part: n, kind: 'set', dir: setDir, root: { name: root.name, attrs: root.attrs } })
+      metas.push({
+        part: n,
+        kind: 'set',
+        dir: setDir,
+        root: { name: root.name, attrs: root.attrs },
+      })
       for (const [index, e] of kidsEl(root).entries()) {
         const kind = CONTAINER_KIND[e.name]
         const idv = attr(e, 'w:id') ?? ''
         const hex = /^[0-7][0-9a-f]{7}$/.test(idv)
         const cx = mk(n)
         if (!kind) {
-          textFiles.push({ file: `${setDir}/${sha256(`${n}|${index}`).slice(0, 8)}.gdt`, part: n, blks: [encodeBlock(e, cx, String(index))] })
+          textFiles.push({
+            file: `${setDir}/${sha256(`${n}|${index}`).slice(0, 8)}.gdt`,
+            part: n,
+            blks: [encodeBlock(e, cx, String(index))],
+          })
           continue
         }
-        const id = hex ? idv : (parseInt(sha256(`${n}|${idv}|${attr(e, 'w:type') ?? ''}`).slice(0, 8), 16) & 0x7fffffff).toString(16).padStart(8, '0')
+        const id = hex
+          ? idv
+          : (
+              parseInt(sha256(`${n}|${idv}|${attr(e, 'w:type') ?? ''}`).slice(0, 8), 16) &
+              0x7fffffff
+            )
+              .toString(16)
+              .padStart(8, '0')
         cx.used.add(id)
         cx.part = n + '|' + id
         const attrs: [string, AttrV][] = []
         if (!hex) attrs.push(['xid', idv])
-        for (const [k, v] of e.attrs) if (k !== 'w:id') attrs.push([k.startsWith('w:') ? k.slice(2) : k, v])
+        for (const [k, v] of e.attrs)
+          if (k !== 'w:id') attrs.push([k.startsWith('w:') ? k.slice(2) : k, v])
         if (kind === 'comment') {
           const info = exInfo.get(lastParaId(e) ?? '')
           if (info?.done) attrs.push(['done', true])
@@ -190,7 +232,10 @@ export function encodeWithStats(docx: Uint8Array, options: EncodeOptions = {}): 
       else if (wrapper) pre.push(k)
       else body.push(k)
     }
-    const blks = [...pre.map((e, i) => encodeBlock(e, cx, 'pre' + i)), ...body.map((e, i) => encodeBlock(e, cx, String(i)))]
+    const blks = [
+      ...pre.map((e, i) => encodeBlock(e, cx, 'pre' + i)),
+      ...body.map((e, i) => encodeBlock(e, cx, String(i))),
+    ]
     metas.push({ part: n, kind: 'text', file, root: { name: root.name, attrs: root.attrs } })
     const pb = prev.blocks(file)
     if (pb) reconcile(blks, pb)
@@ -202,7 +247,13 @@ export function encodeWithStats(docx: Uint8Array, options: EncodeOptions = {}): 
   const mainRoot = parts.get(main)
   for (const [dir, d] of Object.entries(SET_PARTS)) {
     if (metas.some((m) => m.part === d.part) || !mainRoot) continue
-    metas.push({ part: d.part, kind: 'set', dir, absent: true, root: { name: 'w:' + dir, attrs: nsOnly(mainRoot) } })
+    metas.push({
+      part: d.part,
+      kind: 'set',
+      dir,
+      absent: true,
+      root: { name: 'w:' + dir, attrs: nsOnly(mainRoot) },
+    })
   }
   for (const { file, part, blks, pre } of textFiles) {
     const lines = ['#gdt 1', '#part ' + part]
@@ -234,7 +285,9 @@ export function encodeWithStats(docx: Uint8Array, options: EncodeOptions = {}): 
     wrap,
     parts: metas,
     relTypes: Object.fromEntries(Object.entries(allRel).sort(([a], [b]) => (a < b ? -1 : 1))),
-    ...(prev.doc?.extensions && Object.keys(prev.doc.extensions).length ? { extensions: prev.doc.extensions } : {}),
+    ...(prev.doc?.extensions && Object.keys(prev.doc.extensions).length
+      ? { extensions: prev.doc.extensions }
+      : {}),
   }
   putText('document.json', stableJson(doc) + '\n')
   if (!files.has('text/document.gdt') && !metas.some((m) => m.part === main))

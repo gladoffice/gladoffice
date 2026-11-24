@@ -34,7 +34,9 @@ const NOISE_ATTR = /^(w:rsid\w*|w14:textId)$/
 const NOISE_EL = new Set(['w:proofErr', 'w:lastRenderedPageBreak', 'w:rsids'])
 
 export function stripNoise(n: XEl): void {
-  n.attrs = n.attrs.filter(([k]) => !NOISE_ATTR.test(k) && !(k === 'w14:paraId' && n.name !== 'w:p'))
+  n.attrs = n.attrs.filter(
+    ([k]) => !NOISE_ATTR.test(k) && !(k === 'w14:paraId' && n.name !== 'w:p'),
+  )
   n.kids = n.kids.filter((k) => !(k.t === 'el' && NOISE_EL.has(k.name)))
   for (const k of n.kids) if (k.t === 'el') stripNoise(k)
 }
@@ -120,7 +122,13 @@ export function numUsageOf(root: XEl | undefined): Map<string, Set<string>> {
 }
 
 export function buildCtx(parts: Map<string, XEl>, pool?: NumPool, usage?: NumUsage): SymCtx {
-  const ctx: SymCtx = { num: new Map(), abs: new Map(), cm: new Map(), fn: new Map(), en: new Map() }
+  const ctx: SymCtx = {
+    num: new Map(),
+    abs: new Map(),
+    cm: new Map(),
+    fn: new Map(),
+    en: new Map(),
+  }
   const numbering = parts.get('word/numbering.xml')
   if (numbering) {
     const seen = new Map<string, number>()
@@ -133,7 +141,8 @@ export function buildCtx(parts: Map<string, XEl>, pool?: NumPool, usage?: NumUsa
         for (const id of usage?.previous.get(x) ?? []) if (mine?.has(id)) n++
         return n
       }
-      const hit = free.length > 1 && mine ? free.reduce((a, b) => (overlap(b) > overlap(a) ? b : a)) : free[0]
+      const hit =
+        free.length > 1 && mine ? free.reduce((a, b) => (overlap(b) > overlap(a) ? b : a)) : free[0]
       if (hit) {
         taken.add(hit)
         return hit
@@ -159,7 +168,10 @@ export function buildCtx(parts: Map<string, XEl>, pool?: NumPool, usage?: NumUsa
     }
     for (const n of localEls(numbering, 'w:num')) {
       const absId = absIdOf(n)
-      ctx.num.set(attr(n, 'w:numId') ?? '', sym('n', numKey(absDef.get(absId) ?? absId, n), attr(n, 'w:numId')))
+      ctx.num.set(
+        attr(n, 'w:numId') ?? '',
+        sym('n', numKey(absDef.get(absId) ?? absId, n), attr(n, 'w:numId')),
+      )
     }
   }
   const notes = (part: string, tag: string, map: Map<string, string>) => {
@@ -283,21 +295,36 @@ export interface OutCtx extends SymCtx {
  * document first refers to them (Word's own order), unreferenced ones last.
  */
 export function buildOutCtx(parts: Map<string, XEl>, main: string): OutCtx {
-  const out: OutCtx = { num: new Map(), abs: new Map(), cm: new Map(), fn: new Map(), en: new Map(), counter: { n: 100 } }
+  const out: OutCtx = {
+    num: new Map(),
+    abs: new Map(),
+    cm: new Map(),
+    fn: new Map(),
+    en: new Map(),
+    counter: { n: 100 },
+  }
   const numbering = parts.get('word/numbering.xml')
   if (numbering) {
     let i = 0
-    for (const a of localEls(numbering, 'w:abstractNum')) out.abs.set(attr(a, 'w:abstractNumId') ?? '', String(i++))
+    for (const a of localEls(numbering, 'w:abstractNum'))
+      out.abs.set(attr(a, 'w:abstractNumId') ?? '', String(i++))
     i = 1
     for (const n of localEls(numbering, 'w:num')) out.num.set(attr(n, 'w:numId') ?? '', String(i++))
   }
   const doc = parts.get(main)
-  const alloc = (part: string, tag: string, refTag: string, map: Map<string, string>, start: number) => {
+  const alloc = (
+    part: string,
+    tag: string,
+    refTag: string,
+    map: Map<string, string>,
+    start: number,
+  ) => {
     const r = parts.get(part)
     if (!r) return
     // after the separators, which keep their integer ids
     let i = start
-    for (const f of localEls(r, tag)) if (attr(f, 'w:type')) i = Math.max(i, Number(attr(f, 'w:id')) + 1 || i)
+    for (const f of localEls(r, tag))
+      if (attr(f, 'w:type')) i = Math.max(i, Number(attr(f, 'w:id')) + 1 || i)
     if (doc)
       walk(doc, (e) => {
         const id = e.name === refTag ? attr(e, 'w:id') : undefined

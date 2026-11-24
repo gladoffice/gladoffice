@@ -12,16 +12,23 @@ import type { GladdocFiles } from './index'
 export const isGladdocZip = (bytes: Uint8Array): boolean => storedMimetype(bytes) === MIMETYPE
 
 const stored = (name: string) =>
-  name === 'mimetype' || (name.startsWith('media/') && STORED_EXTENSIONS.has(name.slice(name.lastIndexOf('.') + 1)))
+  name === 'mimetype' ||
+  (name.startsWith('media/') && STORED_EXTENSIONS.has(name.slice(name.lastIndexOf('.') + 1)))
 
 /** The ZIP form of the entries. */
 export function packGladdoc(files: GladdocFiles): Uint8Array {
-  const rest = [...files].filter(([n]) => n !== 'mimetype').sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+  const rest = [...files]
+    .filter(([n]) => n !== 'mimetype')
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
   return writeZip([['mimetype', enc(MIMETYPE)], ...rest], stored)
 }
 
 /** The entries of a ZIP form; refuses a ZIP that is not a .gladdoc. Sizes are capped. */
 export function unpackGladdoc(zip: Uint8Array): GladdocFiles {
-  if (!isGladdocZip(zip)) throw new GladdocError('not-gladdoc', 'not a .gladdoc: the first entry is not its stored mimetype')
+  if (!isGladdocZip(zip))
+    throw new GladdocError(
+      'not-gladdoc',
+      'not a .gladdoc: the first entry is not its stored mimetype',
+    )
   return readZip(zip, 'zip')
 }

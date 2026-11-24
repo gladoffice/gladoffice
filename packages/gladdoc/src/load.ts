@@ -58,7 +58,10 @@ export const entityName = (e: XEl): string =>
 export const isXmlName = (n: string): boolean => /\.(xml|rels|vml)$/i.test(n)
 /** the Word XML parts the codec reads and rewrites (others are kept verbatim) */
 export const isProcessed = (n: string): boolean =>
-  (n.startsWith('word/') && n.endsWith('.xml') && !n.includes('/_rels/') && !n.startsWith('word/customXml')) ||
+  (n.startsWith('word/') &&
+    n.endsWith('.xml') &&
+    !n.includes('/_rels/') &&
+    !n.startsWith('word/customXml')) ||
   (n.startsWith('docProps/') && n.endsWith('.xml'))
 
 export function headingsOf(styles: XEl | undefined): Headings {
@@ -87,12 +90,22 @@ export function lastParaId(e: XEl): string | undefined {
 /** schema order of the children of styles and numbering parts */
 export function sortPart(name: string, root: XEl): void {
   const els = kidsEl(root)
-  const idOf = (e: XEl) => attr(e, 'w:styleId') ?? attr(e, 'w:numId') ?? attr(e, 'w:abstractNumId') ?? ''
-  const by = (n: string) => els.filter((e) => e.name === n).sort((a, b) => (idOf(a) < idOf(b) ? -1 : idOf(a) > idOf(b) ? 1 : 0))
-  if (name === 'word/styles.xml') root.kids = [...els.filter((e) => e.name !== 'w:style'), ...by('w:style')]
+  const idOf = (e: XEl) =>
+    attr(e, 'w:styleId') ?? attr(e, 'w:numId') ?? attr(e, 'w:abstractNumId') ?? ''
+  const by = (n: string) =>
+    els
+      .filter((e) => e.name === n)
+      .sort((a, b) => (idOf(a) < idOf(b) ? -1 : idOf(a) > idOf(b) ? 1 : 0))
+  if (name === 'word/styles.xml')
+    root.kids = [...els.filter((e) => e.name !== 'w:style'), ...by('w:style')]
   if (name === 'word/numbering.xml') {
     const known = ['w:abstractNum', 'w:num', 'w:numIdMacAtCleanup']
-    root.kids = [...els.filter((e) => !known.includes(e.name)), ...by('w:abstractNum'), ...by('w:num'), ...els.filter((e) => e.name === 'w:numIdMacAtCleanup')]
+    root.kids = [
+      ...els.filter((e) => !known.includes(e.name)),
+      ...by('w:abstractNum'),
+      ...by('w:num'),
+      ...els.filter((e) => e.name === 'w:numIdMacAtCleanup'),
+    ]
   }
 }
 
@@ -102,7 +115,15 @@ function scrubDocProps(name: string, root: XEl) {
     name === 'docProps/core.xml'
       ? ['dcterms:modified', 'cp:lastModifiedBy', 'cp:revision']
       : name === 'docProps/app.xml'
-        ? ['Pages', 'Words', 'Characters', 'CharactersWithSpaces', 'Lines', 'Paragraphs', 'TotalTime']
+        ? [
+            'Pages',
+            'Words',
+            'Characters',
+            'CharactersWithSpaces',
+            'Lines',
+            'Paragraphs',
+            'TotalTime',
+          ]
         : []
   root.kids = root.kids.filter((k) => !(k.t === 'el' && drop.includes(k.name)))
 }
@@ -133,7 +154,8 @@ export function loadNormalized(
   const ctBytes = pkg.get('[Content_Types].xml')
   if (!ctBytes) throw new GladdocError('docx', 'not a Word document: no [Content_Types].xml')
   const relsByOwner = new Map<string, Rel[]>()
-  for (const [n, d] of pkg) if (n.endsWith('.rels')) relsByOwner.set(ownerOfRels(n), parseRels(dec(d), n))
+  for (const [n, d] of pkg)
+    if (n.endsWith('.rels')) relsByOwner.set(ownerOfRels(n), parseRels(dec(d), n))
   const rootRel = relsByOwner.get('')?.find((r) => shortOf(r.type) === 'officeDocument')
   const main = rootRel ? resolveTarget('', rootRel.target) : 'word/document.xml'
   if (!pkg.has(main)) throw new GladdocError('docx', `not a Word document: no ${main}`)
@@ -161,7 +183,11 @@ export function loadNormalized(
   for (const [n, d] of pkg) if (isProcessed(n)) parts.set(n, parseXml(dec(d), n))
   for (const r of parts.values()) stripNoise(r)
   const usage = previousNumUse && { previous: previousNumUse, current: numUsageOf(parts.get(main)) }
-  const ctx = buildCtx(parts, previousNumbering.length ? numPoolOf(previousNumbering) : undefined, usage)
+  const ctx = buildCtx(
+    parts,
+    previousNumbering.length ? numPoolOf(previousNumbering) : undefined,
+    usage,
+  )
   const relTypes: Record<string, string> = {}
   const shortFor = (type: string) => {
     let s = shortOf(type)
@@ -208,7 +234,8 @@ export function loadNormalized(
     if (at) seen.add(at[1])
     return true
   })
-  const key = (e: XEl) => e.name + '|' + (attr(e, 'Extension') ?? attr(e, 'PartName') ?? '').toLowerCase()
+  const key = (e: XEl) =>
+    e.name + '|' + (attr(e, 'Extension') ?? attr(e, 'PartName') ?? '').toLowerCase()
   ct.kids = kidsEl(ct).sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0))
   return { main, parts, names, mediaBytes, verbatim, persisted, relTypes, contentTypes: ct }
 }

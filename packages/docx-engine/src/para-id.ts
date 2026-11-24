@@ -30,7 +30,8 @@ export function paraIdKeeper(
   const used = new Set<string>()
   for (const fb of finalBlocks)
     if (fb.kind === 'original' && fb.docxIndex !== undefined)
-      for (const m of slice(fb.docxIndex).matchAll(/\sw14:paraId="([0-9A-Fa-f]{8})"/g)) used.add(m[1]!.toUpperCase())
+      for (const m of slice(fb.docxIndex).matchAll(/\sw14:paraId="([0-9A-Fa-f]{8})"/g))
+        used.add(m[1]!.toUpperCase())
   return (xml, docxIndex) => {
     if (docxIndex === undefined || !/^<w:p[\s>]/.test(xml) || PARA_ID.test(xml)) return xml
     const id = paraIdOf(slice(docxIndex))?.toUpperCase()
