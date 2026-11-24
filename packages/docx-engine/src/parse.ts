@@ -105,7 +105,7 @@ import {
 } from './parse-block-passes'
 import { eqFieldToOmml } from './eq-field'
 import { inlineComputedFieldResults } from './computed-fields'
-import { placeAnchoredDrawing } from './drawing-side-wrap'
+import { placeAnchoredDrawing, sideWrapOf } from './drawing-side-wrap'
 import {
   applyTocEntryNumbers,
   fieldDisplayOf,
@@ -135,7 +135,6 @@ import {
   IDENTITY_CTM,
   LINE_PRSTS,
   LINE_PRSTS_RE,
-  DEFAULT_WRAP_DIST_EMU,
   MIN_WRAP_SLIVER_EMU,
   colorNodeHex,
   composeGroupCtm,
@@ -2847,38 +2846,9 @@ function extractTextboxes(
     // in-column wrapSquare box: Word flows the body text beside it (from the
     // anchor paragraph on) instead of stacking it into the flow — a CSS float
     // on the side with less room, when the other side keeps a usable column
-    if (
-      box.wrapSides &&
-      !box.floating &&
-      !grouped &&
-      sect &&
-      sect.columns <= 1 &&
-      meta.relV !== 'page' &&
-      meta.relV !== 'margin'
-    ) {
-      const colWEmu = (sect.pageWidth - sect.marginLeft - sect.marginRight) * EMU_PER_TWIP
+    if (box.wrapSides && !box.floating && !grouped) {
       const wEmu = box.widthPx !== undefined ? box.widthPx * EMU_PER_PX : meta.extentXEmu
-      if (wEmu !== undefined && wEmu > 0) {
-        // a centred box floats on the side Word fills first, at its centred place
-        const xEmu =
-          meta.alignH === 'right' || meta.alignH === 'outside'
-            ? colWEmu - wEmu
-            : meta.alignH === 'left' || meta.alignH === 'inside'
-              ? 0
-              : meta.alignH === 'center'
-                ? (colWEmu - wEmu) / 2
-                : (box.offsetXEmu ?? 0)
-        const distL = meta.distLEmu ?? DEFAULT_WRAP_DIST_EMU
-        const distR = meta.distREmu ?? DEFAULT_WRAP_DIST_EMU
-        const leftGap = xEmu - distL
-        const rightGap = colWEmu - xEmu - wEmu - distR
-        const side = leftGap >= rightGap ? 'right' : 'left'
-        if ((side === 'right' ? leftGap : rightGap) >= MIN_WRAP_SLIVER_EMU) {
-          box.wrapSide = side
-          box.wrapEdgePx = (side === 'right' ? colWEmu - xEmu - wEmu : xEmu) / EMU_PER_PX
-          box.wrapGapPx = (side === 'right' ? distL : distR) / EMU_PER_PX
-        }
-      }
+      Object.assign(box, sideWrapOf({ ...meta, offsetXEmu: box.offsetXEmu }, wEmu, sect))
     }
   }
 

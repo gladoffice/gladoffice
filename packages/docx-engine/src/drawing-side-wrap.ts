@@ -20,23 +20,27 @@ export interface SideWrap {
 
 /**
  * The side with less room, when the other side keeps a usable column; undefined for
- * a drawing that is not square-wrapped in a single-column section, or leaves no room.
+ * a drawing that is not side-wrapped in a single-column section, or leaves no room.
+ * Shared by text boxes and by SmartArt and charts beside their paragraph's text.
  */
 export function sideWrapOf(
   meta: DrawingAnchorMeta,
   widthEmu: number | undefined,
   sect: SectionSettings | undefined,
 ): SideWrap | undefined {
-  if (!meta.anchored || meta.noWrap || meta.topBottom) return undefined
+  if (meta.noWrap || meta.topBottom) return undefined
   if (!sect || sect.columns > 1 || meta.relV === 'page' || meta.relV === 'margin') return undefined
-  if (meta.alignH === 'center' || widthEmu === undefined || widthEmu <= 0) return undefined
+  if (widthEmu === undefined || widthEmu <= 0) return undefined
   const colWEmu = (sect.pageWidth - sect.marginLeft - sect.marginRight) * EMU_PER_TWIP
+  // a centred drawing floats on the side Word fills first, at its centred place
   const xEmu =
-    meta.alignH === 'right'
+    meta.alignH === 'right' || meta.alignH === 'outside'
       ? colWEmu - widthEmu
-      : meta.alignH === 'left'
+      : meta.alignH === 'left' || meta.alignH === 'inside'
         ? 0
-        : (meta.offsetXEmu ?? 0)
+        : meta.alignH === 'center'
+          ? (colWEmu - widthEmu) / 2
+          : (meta.offsetXEmu ?? 0)
   const distL = meta.distLEmu ?? DEFAULT_WRAP_DIST_EMU
   const distR = meta.distREmu ?? DEFAULT_WRAP_DIST_EMU
   const leftGap = xEmu - distL
