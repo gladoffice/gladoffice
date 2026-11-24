@@ -113,6 +113,7 @@
         "application/pdf": [".pdf"],
         "application/vnd.gladoffice.design+zip": [".glad"],
         "application/vnd.gladoffice.document+zip": [".gladdoc"],
+        "application/vnd.gladoffice.spreadsheet+zip": [".gladsheet"],
         "text/markdown": [".md", ".markdown"],
         "text/plain": [".txt"],
         "application/vnd.ms-word.document.macroEnabled.12": [".docm"],

@@ -303,6 +303,7 @@
         "@gladoffice/cutout": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladsheet": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/image-editor": "*",
         "@gladoffice/office-convert": "*",

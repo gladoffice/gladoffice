@@ -606,6 +606,8 @@ export default {
   saveFormat_glad: 'עיצוב של GladOffice (.glad)',
   saveFormat_gladdoc: 'מסמך GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'תיקיית מסמך GladOffice (.gladdoc)',
+  saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
+  saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
   saveFormat_lottie: 'אנימציית Lottie (.json)',
   saveFormat_dotlottie: 'אנימציית dotLottie (.lottie)',
   saveFormat_apng: 'PNG מונפש (.apng)',

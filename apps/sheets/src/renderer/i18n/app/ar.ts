@@ -473,6 +473,10 @@ export const ar = {
   appOpened: 'فُتح {name} — تُحفظ تعديلات الخلايا في الملف بـ ⌘S.',
   appOpenFailed: 'يتعذر فتح المصنف.',
   appCsvCut: 'تم فتح جزء من هذا الملف فقط: تتسع الورقة لما يصل إلى 1,048,576 صفًا و16,384 عمودًا.',
+  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetReview:
+    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
+  appGladsheetReviewMore: '{cells} and {n} more',
   appPageSetupNeedsFile: 'افتح ملف XLSX أولاً — تُحفظ إعدادات الصفحة في الملف.',
   appPageSetupRecorded: '{note} — احفظ بـ ⌘S.',
   appOrientationPortrait: 'الاتجاه: عمودي',

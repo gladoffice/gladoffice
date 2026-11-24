@@ -621,6 +621,8 @@ export const en = {
   saveFormat_glad: 'GladOffice Design (.glad)',
   saveFormat_gladdoc: 'GladOffice Document (.gladdoc)',
   saveFormat_gladdoc_folder: 'GladOffice Document Folder (.gladdoc)',
+  saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
+  saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
   saveFormat_lottie: 'Lottie Animation (.json)',
   saveFormat_dotlottie: 'dotLottie Animation (.lottie)',
   saveFormat_apng: 'Animated PNG (.apng)',

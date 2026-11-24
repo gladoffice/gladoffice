@@ -617,6 +617,8 @@ export default {
   saveFormat_glad: 'GladOffice 디자인 (.glad)',
   saveFormat_gladdoc: 'GladOffice 문서 (.gladdoc)',
   saveFormat_gladdoc_folder: 'GladOffice 문서 폴더 (.gladdoc)',
+  saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
+  saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
   saveFormat_lottie: 'Lottie 애니메이션 (.json)',
   saveFormat_dotlottie: 'dotLottie 애니메이션 (.lottie)',
   saveFormat_apng: '애니메이션 PNG (.apng)',

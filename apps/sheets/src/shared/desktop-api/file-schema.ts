@@ -733,5 +733,8 @@ export const workbookFileSchema = z
     truncatedRows: z.number().int().positive().optional(),
     /// A CSV with data past Excel's last column, which was not opened.
     truncatedColumns: z.literal(true).optional(),
+    /// A merged .gladsheet: the cells, rows and names its check asks a person to review
+    /// (docs/spec/gladsheet.md, The check on open).
+    reviewCells: z.array(z.string()).optional(),
   })
   .strict()

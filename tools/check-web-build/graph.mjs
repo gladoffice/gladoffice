@@ -105,13 +105,20 @@ export function checkModuleGraph(report) {
         `Docs first open is ${docs} bytes Brotli, over ${DOCS_FIRST_OPEN_BROTLI / 1024} KiB.`,
       )
   }
-  // the .gladdoc codec loads only when a .gladdoc is opened or saved (docs/spec/gladdoc.md)
+  // the .gladdoc and .gladsheet codecs load only when such a file is opened or saved
+  // (docs/spec/gladdoc.md, docs/spec/gladsheet.md); the light `sniff` subpaths may stay
   for (const [kind, files] of Object.entries(report.firstOpen ?? {}))
     for (const file of files)
       for (const id of report.modules[file] ?? []) {
         const path = id.replaceAll('\\', '/').split('?')[0]
         if (/(?:^|\/)packages\/gladdoc\/|apps\/docs\/src\/web\/gladdoc-format\.ts$/.test(path))
           errors.push(`The .gladdoc codec entered ${kind} first open: ${id}`)
+        if (
+          /(?:^|\/)packages\/gladsheet\/(?!src\/sniff\.ts$)|apps\/sheets\/src\/web\/gladsheet-format\.ts$/.test(
+            path,
+          )
+        )
+          errors.push(`The .gladsheet codec entered ${kind} first open: ${id}`)
       }
   for (const file of report.firstOpen?.docs ?? []) {
     if (/(?:^|\/)harfbuzz-subset[^/]*\.wasm$/.test(file))

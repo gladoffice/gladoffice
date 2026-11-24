@@ -152,20 +152,29 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
 
 - **Open.** A `.gladsheet` file opens in Sheets through `kindRegistry` (extension, media
   type, sniffed by its stored `mimetype`); the editor decodes it to xlsx bytes and opens those;
-  the tab's format is `gladsheet`. The codec is a lazy module; no first-open budget changes
-  (`node tools/check-web-build.mjs`).
+  the tab's format is `gladsheet`. The codec is a lazy module
+  (`apps/sheets/src/web/gladsheet-format.ts`); no first-open budget changes, and the build
+  check refuses the codec in any first-open chunk (`node tools/check-web-build.mjs`; the
+  shell sniffs with `@gladoffice/platform/zip-head`'s `isGladsheetPackage`).
 - **The check on open.** The editor runs `checkGladsheet` on the opened files. Errors refuse
-  the file as a decoding error does (worded with file and line). When there are `review`
+  the file as a decoding error does (worded with file and line: "This GladOffice
+  spreadsheet cannot be read: sheets/k3f9qa.gst:12: …"). When there are `review`
   issues, a notice says "This workbook was merged in git. Check these rows and formulas:" with
-  the cells and rows named (at most 8, then "and N more"); saving the workbook marks them as
-  reviewed (the editor's save passes `reviewed: true`). UI strings English first, translated
-  later.
+  the cells and rows named (each once, in the issues' order; an issue without cells names
+  its sheet; at most 8, then "and N more"), and that saving marks them as reviewed. The
+  notice is Sheets' existing one for what an opening found (an info toast shown for 20 s,
+  and the status line until the next message, as the cut CSV's notice); no extra
+  controls. Saving the workbook marks them as reviewed (the editor's save passes
+  `reviewed: true`; a recovery copy passes `false`, so a restored copy still shows the
+  notice). UI strings English first, translated later.
 - **Save.** A tab whose format is `gladsheet` saves `.gladsheet`, encoded with the files it
   opened (or last saved) as `previous`: a one-cell edit changes one line and no ids.
 - **Save As.** Save as type lists "GladOffice Spreadsheet (.gladsheet)" always (full
   fidelity: the tab reopens on the saved file) and, where folders can be written,
   "GladOffice Spreadsheet Folder (.gladsheet)", exactly as `.gladdoc`'s folder form
-  ([gladdoc.md](gladdoc.md), Folder form, in detail; the shared platform package folders).
+  ([gladdoc.md](gladdoc.md), Folder form, in detail; the shared platform package folders,
+  which open the folder of every package media type in `FOLDER_PACKAGES`,
+  `packages/platform/src/platform.ts`). Its Save as type id is `gladsheet_folder`.
 - **Home and Knowledge.** The Sheets card's lists and the format bubbles come from the
   registry and show `.gladsheet`; Knowledge has `formats/gladsheet` (structure of
   `formats/gladdoc.json`), linked from XLSX and GLADDOC.
@@ -217,7 +226,12 @@ match the code.
 
 Sheets and shell: `a .gladsheet opens in Sheets`, `Save As .gladsheet reopens the tab on the
 saved file`, `saving a .gladsheet carries the row ids of the opened file`, `opening a merged
-.gladsheet shows the review notice`, `the .gladsheet codec is not in any first-open chunk`.
+.gladsheet shows the review notice` (`apps/sheets/tests/gladsheet-bridge.test.ts`, with
+`a .gladsheet the check refuses does not open, named with its file and line` and `names at
+most eight cells, then how many more`; E2E `e2e/web/sheets-gladsheet.spec.ts`),
+`the .gladsheet codec is not in any first-open chunk` (`tools/tests/check-web-build.test.mjs`),
+`a .gladsheet opens in Sheets (docs/spec/gladsheet.md)` (`apps/web/tests/file-kind.test.ts`),
+`a dropped .gladsheet folder opens as its ZIP form` (`packages/platform/tests/platform-folders.test.ts`).
 
 CLI: `convert xlsx to gladsheet and back`, `convert to a gladsheet folder`, `sheet read and
 apply accept a gladsheet file and folder`, `gladsheet check names a conflict marker`,

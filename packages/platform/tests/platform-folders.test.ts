@@ -73,6 +73,22 @@ describe('package folders in the platform', () => {
     ])
   })
 
+  it('a dropped .gladsheet folder opens as its ZIP form (docs/spec/gladsheet.md)', async () => {
+    const SHEET = 'application/vnd.gladoffice.spreadsheet+zip'
+    const handle = fsaHandle('Budget.gladsheet')
+    await writePackageFolder(
+      fsaDirectory(handle),
+      unpackPackage(zip({ mimetype: SHEET, 'workbook.json': '{}', 'sheets/k3f9qa.gst': '' })),
+    )
+    const platform = createPlatform({ storage: new MemoryStorage() })
+    const [opened] = await platform.files.openHandles([handle])
+    expect(opened!.name).toBe('Budget.gladsheet')
+    expect(opened!.mimeType).toBe(SHEET)
+    const entries = [...unpackPackage(opened!.bytes).keys()]
+    expect(entries[0]).toBe('mimetype')
+    expect(entries.sort()).toEqual(['mimetype', 'sheets/k3f9qa.gst', 'workbook.json'])
+  })
+
   it('a folder that is not a package does not open, and folders are not offered without a directory picker', async () => {
     const handle = fsaHandle('Holiday')
     await fsaDirectory(handle).write('photo.jpg', strToU8('x'))
