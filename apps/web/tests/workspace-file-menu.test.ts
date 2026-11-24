@@ -309,7 +309,9 @@ it('the File menu offers Open folder… only in the desktop app', async () => {
     expect(workspace.workspace.tabs.map((open) => open.file?.name)).toContain('Report.gladdoc'),
   )
   // a folder that is not a package: the platform's error, worded as a notice
-  f.files.openFolder.mockRejectedValueOnce(new Error('Holiday is not a GladOffice document folder.'))
+  f.files.openFolder.mockRejectedValueOnce(
+    new Error('Holiday is not a GladOffice document folder.'),
+  )
   context.request!('open-folder')
   await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
 })

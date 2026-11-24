@@ -223,6 +223,24 @@ export async function acceptDroppedFiles(files: File[]): Promise<void> {
 }
 
 /**
+ * File › Open folder… in the desktop app (docs/spec/shell.md, New and Open with): the picked
+ * package folder opens in a tab; another folder says it is not one.
+ */
+export async function openFolder(): Promise<void> {
+  if (opening) return
+  opening = true
+  try {
+    for (const file of (await platform.files.openFolder?.()) ?? []) await openFile(file)
+    await refreshRecent()
+  } catch (error) {
+    if (!isPlatformCancellation(error))
+      notify(() => t('openFailed', { error: messageForError(error) }), true)
+  } finally {
+    opening = false
+  }
+}
+
+/**
  * Dropped folders (docs/spec/gladdoc.md, Folder form): a package folder opens as its
  * package; any other folder says it is not one.
  */

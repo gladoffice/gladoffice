@@ -17,7 +17,13 @@ import {
 import { STALE_BUILD_EVENT, isStaleChunkError } from '../../stale-build'
 import { Tab, ai, linkedTabs, requests, workspace } from './state.svelte'
 import { type WorkspaceAgentMount, createWorkspaceAgentMount } from '../../workspace-agent'
-import { acceptDroppedFiles, compositionNames, notifyComposition, openFiles } from './open'
+import {
+  acceptDroppedFiles,
+  compositionNames,
+  notifyComposition,
+  openFiles,
+  openFolder,
+} from './open'
 import { armCaptureTimeout, autosave, exportForTab, exportFromEditor, saveTab } from './save'
 import {
   beginRename,
@@ -175,6 +181,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     else if (data.command === 'save' || data.command === 'save-as')
       void saveTab(tab, data.command === 'save-as')
     else if (data.command === 'open') void openFiles()
+    else if (data.command === 'open-folder') void openFolder()
     else if (data.command === 'palette') ui.paletteOpen = true
     // the music editor's File › Music library (docs/spec/music-library.md, Shell)
     else if (data.command === 'music-library') openMusicLibrary({ from: tab.id })

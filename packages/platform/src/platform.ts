@@ -499,6 +499,17 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       fromFile: (file) => visible('Import file', () => importFile(file)),
       openHandles: (selected) => visible('Open files', () => importHandles(selected)),
       canSaveFolders: () => !!pickers().showDirectoryPicker,
+      openFolder: () =>
+        visible('Open files', async () => {
+          let picked: DirectoryHandleLike
+          try {
+            picked = await pickers().showDirectoryPicker!.call(pickers(), { mode: 'readwrite' })
+          } catch (error) {
+            if (isPlatformCancellation(error)) return []
+            throw error
+          }
+          return importHandles([picked])
+        }),
       path(id) {
         // desktop handles hold the path their native picker or launch file gave
         const path = (handles.get(id) as { path?: unknown } | null | undefined)?.path

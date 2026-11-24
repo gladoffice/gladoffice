@@ -212,6 +212,8 @@ export function fileMenuState(
       : [],
     // a viewer never saves its file: no versions (docs/spec/version-history.md)
     ...(isViewer(tab.kind) ? {} : { versionHistory: t('versionHistoryMenu') }),
+    // a package folder: the desktop app only, never a browser (shell.md, New and Open with)
+    ...(platform.app === 'desktop' ? { openFolder: t('openFolderMenu') } : {}),
   }
 }
 

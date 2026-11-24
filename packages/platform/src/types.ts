@@ -402,6 +402,12 @@ export interface Platform {
     openHandles(handles: (BrowserFileHandle | DirectoryHandleLike)[]): Promise<OfficeFile[]>
     /** whether Save As can write a package folder (`SaveOptions.folder`) */
     canSaveFolders?(): boolean
+    /**
+     * File › Open folder… (the desktop app; docs/spec/shell.md, New and Open with): the picked
+     * package folder as its ZIP bytes, recorded like an opened file; none when the dialog
+     * closes; `not-a-package` for any other folder.
+     */
+    openFolder?(): Promise<OfficeFile[]>
     save(file: OfficeFile, options?: SaveOptions): Promise<OfficeFile>
     /**
      * Write an export (a PNG, a zip…) where the user picks, or download it; never a recent

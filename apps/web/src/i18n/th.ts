@@ -684,6 +684,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'ประวัติเวอร์ชัน',
   versionHistoryMenu: 'ประวัติเวอร์ชัน…',
+  openFolderMenu: 'Open folder…',
   versionsNone:
     'ยังไม่มีเวอร์ชัน ทุกครั้งที่บันทึกเอกสารนี้ ระบบจะเก็บเวอร์ชันหนึ่งไว้ในอุปกรณ์นี้',
   versionPreview: 'แสดงตัวอย่าง',

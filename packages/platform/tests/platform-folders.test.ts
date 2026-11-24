@@ -82,4 +82,33 @@ describe('package folders in the platform', () => {
     expect((failure as PlatformError).code).toBe('not-a-package')
     expect(platform.files.canSaveFolders?.()).toBe(false)
   })
+
+  it('Open folder opens a package folder and says when a folder is not one', async () => {
+    const report = fsaHandle('Report.gladdoc')
+    await writePackageFolder(
+      fsaDirectory(report),
+      unpackPackage(zip({ mimetype: DOC, 'body.gdt': 'one\n' })),
+    )
+    const holiday = fsaHandle('Holiday')
+    await fsaDirectory(holiday).write('photo.jpg', strToU8('x'))
+    let picked: unknown = report
+    const platform = createPlatform({
+      storage: new MemoryStorage(),
+      pickers: () => ({
+        showDirectoryPicker: async () => {
+          if (!picked) throw new DOMException('closed', 'AbortError')
+          return picked as typeof report
+        },
+      }),
+    })
+    const [opened] = await platform.files.openFolder!()
+    expect(opened!.name).toBe('Report.gladdoc')
+    expect((await platform.files.recent()).map((file) => file.id)).toEqual([opened!.id])
+    picked = holiday
+    const failure = await platform.files.openFolder!().catch((error: unknown) => error)
+    expect((failure as PlatformError).code).toBe('not-a-package')
+    // a closed dialog opens nothing
+    picked = undefined
+    expect(await platform.files.openFolder!()).toEqual([])
+  })
 })

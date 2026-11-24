@@ -687,6 +687,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: '버전 기록',
   versionHistoryMenu: '버전 기록…',
+  openFolderMenu: 'Open folder…',
   versionsNone: '아직 버전이 없습니다. 이 문서를 저장할 때마다 이 기기에 버전 하나가 보관됩니다.',
   versionPreview: '미리보기',
   versionCompare: '현재 버전과 비교',

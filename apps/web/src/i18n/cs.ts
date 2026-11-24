@@ -701,6 +701,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Historie verzí',
   versionHistoryMenu: 'Historie verzí…',
+  openFolderMenu: 'Open folder…',
   versionsNone:
     'Zatím žádné verze. Při každém uložení tohoto dokumentu se na tomto zařízení uchová jedna verze.',
   versionPreview: 'Náhled',

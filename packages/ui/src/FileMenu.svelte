@@ -132,6 +132,16 @@
       separatorBefore: !viewer,
       onSelect: onOpen,
     },
+    // a package folder (.gladdoc), in the desktop app only: the shell's offer names it
+    ...(offer.openFolder
+      ? [
+          {
+            label: offer.openFolder,
+            command: 'file-menu.openFolder',
+            onSelect: shellRequest('gladoffice-open-folder-request'),
+          },
+        ]
+      : []),
     ...(offer.openWith.length > 1
       ? [
           {
