@@ -1,4 +1,17 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts" module>
+  import { blank } from './pixels'
+  import type { EditorState } from './editor/state.svelte'
+
+  /** Start drawing: the blank picture at the chosen size and background, not an undo step */
+  export function startDrawing(ed: EditorState, width: number, height: number, transparent: boolean) {
+    ed.starting = false
+    const first = blank(width, height)
+    if (!transparent) first.data.fill(255)
+    if (width !== ed.doc.width || height !== ed.doc.height || transparent) ed.doc.restart(first)
+  }
+</script>
+
 <script lang="ts">
   import { MAX_SIDE } from './doc'
   import type { Key } from './i18n'

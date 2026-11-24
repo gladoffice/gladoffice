@@ -17,7 +17,6 @@
     layersModel,
     redo as redoNow,
     settle,
-    startDrawing,
     undo as undoNow,
   } from './editor/commands'
   import { makeContext, runCommand } from './editor/context'
@@ -383,7 +382,7 @@
                 ed.starting = false
                 void pasteFromMenu(ed)
               }}
-              onDraw={(width, height, transparent) => startDrawing(ed, width, height, transparent)}
+              onDraw={(width, height, transparent) => card.startDrawing(ed, width, height, transparent)}
             />
           {/await}
         {/if}

@@ -148,6 +148,13 @@ export async function pastePicture(ed: EditorState, blob: Blob, inPlace = false)
   if (view) ed.view = view
   else ed.notice = ed.t('cannotOpen')
 }
+/** Edit › Paste's clipboard read (src/editor/actions.ts); when refused, Ctrl/⌘+V (whose paste event needs no permission) */
+export async function pasteFound(ed: EditorState, read: Promise<Blob | 'none' | 'refused'>, inPlace: boolean) {
+  const found = await read
+  if (found === 'refused') ed.notice = ed.t('pastePressKeys', { keys: ed.keyHint(inPlace ? 'pasteInPlace' : 'paste') })
+  else if (found === 'none') ed.notice = ed.t('pasteNoPicture')
+  else await pastePicture(ed, found, inPlace)
+}
 /** a dropped picture as Add picture as layer: centred, scaled down to fit, one undo step */
 export async function dropPicture(ed: EditorState, file: File) {
   const { doc } = ed

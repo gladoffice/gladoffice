@@ -48,12 +48,13 @@ export function onDrop(ed: EditorState, e: DragEvent) {
   e.preventDefault()
   return import('./long-actions').then((m) => m.dropPicture(ed, file))
 }
-/** Edit › Paste: the async Clipboard API; when refused, Ctrl/⌘+V (whose paste event needs no permission) */
-export async function pasteFromMenu(ed: EditorState, inPlace = false) {
-  const found = await readClipboardPicture()
-  if (found === 'refused') ed.notice = ed.t('pastePressKeys', { keys: ed.keyHint(inPlace ? 'pasteInPlace' : 'paste') })
-  else if (found === 'none') ed.notice = ed.t('pasteNoPicture')
-  else await pastePicture(ed, found, inPlace)
+/**
+ * Edit › Paste: the async Clipboard API, its read started inside the user's gesture; what it
+ * found is placed, or the notice says why not, with the long actions (long-actions.ts)
+ */
+export function pasteFromMenu(ed: EditorState, inPlace = false) {
+  const found = readClipboardPicture()
+  return import('./long-actions').then((m) => m.pasteFound(ed, found, inPlace))
 }
 /** whether a clipboard event is the editor's: visible, no dialog, not in a text field */
 function ours(ed: EditorState, e: ClipboardEvent) {
