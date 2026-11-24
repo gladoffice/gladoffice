@@ -72,7 +72,8 @@ with its indent and key is on one line; an array that does not has one element p
 each on one line however long (a track, a deviation). Every entry of a per-bar list
 (`bars`, `notes`, `barPatterns`: a string or `null`) is on its own line, and an object
 holding one opens up, so a change to one bar is a one-line diff. The example is byte for
-byte what the writer writes.
+byte what the writer writes for a tiny song built in the test (`envelopeSong` in
+`packages/music-core/tests/file-text.test.ts`), `extensions` included at all three levels.
 
 ```json
 {
@@ -83,7 +84,7 @@ byte what the writer writes.
   "seed": 7,
   "form": ["a", "a"],
   "tracks": [
-    {"id": "melody", "name": "Violin", "kind": "notes", "instrument": {"preset": "violin", "params": {}}, "mix": {"gainDb": 0, "pan": 0, "reverbSend": 0.2, "mute": false, "solo": false}},
+    {"id": "melody", "name": "Violin", "kind": "notes", "instrument": {"preset": "violin", "params": {}}, "mix": {"gainDb": 0, "pan": 0, "reverbSend": 0.2, "mute": false, "solo": false}, "extensions": {"com.example.notes": {"colour": "#c04040"}}},
     {"id": "kick", "name": "Kick", "kind": "auto", "role": "drums", "pattern": "drums steps=0.9,0,0,0,0.7,0,0,0,0.9,0,0,0,0.7,0,0,0", "instrument": {"preset": "kick", "params": {}}, "mix": {"gainDb": -3, "pan": 0, "reverbSend": 0, "mute": false, "solo": false}}
   ],
   "master": {
@@ -111,9 +112,11 @@ byte what the writer writes.
           null,
           "silent"
         ]
-      }
+      },
+      "extensions": {"com.example.notes": {"rehearsed": true}}
     }
-  ]
+  ],
+  "extensions": {"com.example.notes": {"revision": 3}}
 }
 ```
 
