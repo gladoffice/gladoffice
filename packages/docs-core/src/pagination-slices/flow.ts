@@ -60,11 +60,14 @@ export function computeSectionedSlicesF2(
       !sectionHasBlocks.has(s - 1)
     )
   }
-  const initSection = resume
-    ? resume.section
-    : firstSection > 0 && emptySectionClaimsPage(1)
-      ? 0
-      : firstSection
+  // block-less leading sections hold page 1 when any true page start follows
+  // them before the first content (a continuous section in between keeps
+  // flowing on that page; fdo81380)
+  const leadingPageStart = () => {
+    for (let s = 1; s <= firstSection; s++) if (emptySectionClaimsPage(s)) return true
+    return false
+  }
+  const initSection = resume ? resume.section : leadingPageStart() ? 0 : firstSection
 
   const pages: Array<{ section: number; regions: Region[]; continued?: true }> = []
   // flow Y where a section began below the top of a page it does not own: its

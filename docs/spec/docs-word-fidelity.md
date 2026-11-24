@@ -51,6 +51,9 @@ Tests (`packages/docx-engine/tests/fields-set-symbol.test.ts`):
   (`tdf166553`, `tdf153964_numberingAfterBreak14`). Only a column break with no text after it
   moves the next paragraph; one with no text before it moves the whole paragraph
   (`docs-columns.md`).
+- **A section without `w:type` starts a new page** (next page is the default), also when the
+  sections before it hold no content and a continuous section sits between them: the
+  block-less leading sections keep page 1 and the section opens page 2 (`fdo81380`).
 
 Tests:
 
@@ -62,3 +65,6 @@ text breaks the page before the picture`
 the text after it to the next column`, `from the last column the column break turns the page`,
   `in a single-column section the column break turns the page`, `measureBlocks reports a column
 break with text on both sides as an inner cut, not a break after the paragraph`
+- `apps/docs/tests/pagination-section-starts.test.ts`: `a final section without a type after a
+continuous section starts a new page`, `continuous sections all the way keep the first content
+on page 1`
