@@ -922,7 +922,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
 
         | Card | Opens | Saves | Exports |
         | --- | --- | --- | --- |
-        | Document | `.docx .docm .dotx .dotm .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .doc .odt .rtf` | `.pdf .html .png .md .txt .epub` |
+        | Document | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf` | `.pdf .html .png .md .txt .epub` |
         | Spreadsheet | `.xlsx .xlsm .csv .tsv .xls .ods .xltx .xltm .xlsb .numbers .json` | `.xlsx .xlsm .xls .ods` | `.pdf .csv .tsv .html .json` |
         | Presentation | `.pptx .glad .pptm .ppsx .ppt .potx .odp .key` | `.pptx .glad .pptm .ppsx .ppt .odp` | `.pdf .html .mp4 .png .jpg .svg .webm .gif .apng .webp .docx` |
         | Design | `.glad .vsdx .vsd .pub` | `.glad` | `.png .jpg .pdf .svg .html .pptx .docx .mp4 .webm .gif .apng .webp` |
@@ -940,8 +940,10 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         `.gladmusic` song, and those formats are written by Export (`apps/music/src/formats.ts`).
     - **Start bubble, Opens**: the card's Opens list.
     - **End bubble, Saves and exports**: the card's Exports, then its Saves (owner
-      correction, 2026-11-24: the visible start does not repeat the Opens bubble). A card
-      with neither shows only the start bubble.
+      correction, 2026-11-24: the visible start does not repeat the Opens bubble), each
+      format once: a format in both (an `alsoSaved` export, the SVG card's `.svg`) shows at
+      its first place, while the tooltip names it on both lines. A card with neither shows
+      only the start bubble.
     - **Actions** (owner decision, 2026-10-29: both bubbles create, replacing
       2026-10-27's start bubble that opened the system file picker): clicking, pressing
       Enter or Space, or a short touch/pen tap on either bubble creates a new document
@@ -3463,6 +3465,20 @@ it starts with Open and Open with.
    unsaved changes first), as the editor-choice strip does (`reopenIn`), and remembers the
    choice for the format in the same `localStorage['gladoffice-<format>-editor']` key.
    A document of a format with one editor, and a new document, shows no Open with.
+4. **Open folder…**, directly under Open… (owner decision, 2026-11-24), **in the desktop app
+   only** (`Platform.app === 'desktop'`): the app's folder dialog (`pick_folder`), and the
+   picked folder opens as a package through `@gladoffice/platform/package-folder`
+   ([gladdoc.md](gladdoc.md), Folder form): a `.gladdoc` folder now, any package whose
+   `mimetype` the package-folder code accepts. A folder that is not a package shows the
+   notice `errorNotAPackage`; a closed dialog does nothing. A browser never lists it, even
+   where `showDirectoryPicker` exists: there a folder opens by dropping it on the window and
+   from Recent files. The row is the shell's offer (`FileMenuOffer.openFolder`, the label in
+   the interface language, as Version history), so the File menu holds no string of it and an
+   editor on its own shows no row. Acceptance: `File lists Open folder… under Open only when
+   the shell offers it` (`packages/ui/tests/file-menu.test.ts`), `the File menu offers Open
+   folder… only in the desktop app` (`apps/web/tests/workspace-file-menu.test.ts`), `Open folder
+   opens a package folder and says when a folder is not one`
+   (`packages/platform/tests/platform-folders.test.ts`).
 
 The editors per format, the first being the default, are one list,
 `editorChoices` in `apps/web/src/file-kind.ts` (editors/code-text.md, Code & Text › Editor choice):

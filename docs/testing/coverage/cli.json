@@ -419,6 +419,15 @@
       "note": "the verbs are mapped as cli.docs.<verb>"
     },
     {
+      "id": "cli.gladdoc",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/gladdoc.ts",
+      "tests": [
+        "packages/cli/tests/gladdoc.test.ts › gladdoc check names a conflict marker"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "cli.docs.apply",
       "surface": "command",
       "defined": "packages/cli/src/commands/docs-run.ts",

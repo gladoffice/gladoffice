@@ -509,8 +509,9 @@ field's description names); `errors`, each code with its exit code; `warning_cod
   required and an op that comes to need the app are **breaking**, and need `api` above the
   release's (`--released`, by default the base) and a new "Breaking" line in the
   CHANGELOG's Unreleased section; anything new that nothing has to send is **additive** and
-  needs an "Added" line; a name moved to `aliases` or `field_aliases`, annotations and the
-  derived sections need nothing. It exits 1 with the reasons. `test:affected` runs it when
+  needs an "Added" line; a name moved to `aliases` or `field_aliases`, annotations, the
+  derived sections and a changed `usage` or `description` text (help that names a new option;
+  coordinator decision, 2026-11-25) need nothing. It exits 1 with the reasons. `test:affected` runs it when
   the CLI, the op catalogues, the alias layer, the bridge protocol or the app control's
   catalogue change (`CONTRACT_SOURCES` in `tools/test-affected.mjs`).
 

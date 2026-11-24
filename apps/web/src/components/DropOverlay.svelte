@@ -3,7 +3,8 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
-  import { acceptDroppedFiles } from '../lib/workspace.svelte'
+  import { acceptDroppedFiles, acceptDroppedFolders } from '../lib/workspace.svelte'
+  import { splitDrop } from '../dropped-folders'
 
   // A full-screen overlay during a drag keeps drops over editor frames in the
   // shell. In-frame drops are additionally forwarded by the island runtime.
@@ -119,7 +120,11 @@
     const handled = event.defaultPrevented
     event.preventDefault()
     reset()
-    if (!handled) void acceptDroppedFiles([...event.dataTransfer!.files])
+    if (handled) return
+    // a package folder's handle is read now, while the drop lasts (docs/spec/gladdoc.md)
+    const { files, folders } = splitDrop(event.dataTransfer!)
+    if (folders.length) void acceptDroppedFolders(folders)
+    if (files.length || !folders.length) void acceptDroppedFiles(files)
   }}
   onblur={() => {
     // the drag moved into an editor frame the overlay watches: not the end of the drag

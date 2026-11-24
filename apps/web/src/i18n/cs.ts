@@ -441,6 +441,7 @@ export default {
   errorUnsupported: 'Tento prohlížeč tuto akci nepodporuje.',
   errorWrongExtension:
     'Zvolte název souboru končící na .{extension}. Změna přípony soubor nepřevede.',
+  errorNotAPackage: '„{name}“ není složka dokumentu GladOffice.',
   starFile: 'Označit „{name}“ hvězdičkou',
   unstarFile: 'Odebrat hvězdičku u „{name}“',
   removeRecent: 'Odebrat „{name}“ ze seznamu',
@@ -627,6 +628,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notace ABC (.abc)',
   saveFormat_glad: 'Design GladOffice (.glad)',
+  saveFormat_gladdoc: 'Dokument GladOffice (.gladdoc)',
+  saveFormat_gladdoc_folder: 'Složka dokumentu GladOffice (.gladdoc)',
   saveFormat_lottie: 'Animace Lottie (.json)',
   saveFormat_dotlottie: 'Animace dotLottie (.lottie)',
   saveFormat_svg_optimized: 'Optimalizované SVG (.svg)',
@@ -699,6 +702,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Historie verzí',
   versionHistoryMenu: 'Historie verzí…',
+  openFolderMenu: 'Otevřít složku…',
   versionsNone:
     'Zatím žádné verze. Při každém uložení tohoto dokumentu se na tomto zařízení uchová jedna verze.',
   versionPreview: 'Náhled',

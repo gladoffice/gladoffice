@@ -4,6 +4,7 @@ import JSZip from 'jszip'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex } from '@noble/hashes/utils.js'
 import { paragraphRevisionXml, readParagraphRevision } from './block-revision-xml'
+import { paraIdKeeper } from './para-id'
 import {
   applyImageWrap,
   generateParagraphXml,
@@ -1520,6 +1521,7 @@ export async function saveDocx(
   }
 
   const parts: string[] = [...detachedOpaque]
+  const keepParaId = paraIdKeeper(documentXml, elements, finalBlocks)
   for (let i = 0; i < finalBlocks.length; i++) {
     const fb = finalBlocks[i]
     let xml: string
@@ -1532,6 +1534,7 @@ export async function saveDocx(
     } else if (fb.kind === 'generated') {
       if (fb.docxIndex !== undefined) fbDocxIndex = fb.docxIndex
       xml = generateParagraphXml({ ...fb.block, runs: embedInlinePictures(fb.block.runs) }, genCtx)
+      xml = keepParaId(xml, fb.docxIndex)
       // If the original paragraph was inside a w:sdt shell, re-wrap it
       if (fb.block.sdtShell) {
         xml = fb.block.sdtShell.openXml + xml + fb.block.sdtShell.closeXml

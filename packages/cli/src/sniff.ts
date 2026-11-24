@@ -3,8 +3,9 @@
 // truncated file, a text file renamed .docx, a legacy or encrypted file and a workbook given
 // to a Word command each get one sentence saying so (docs/spec/ai.md, Outside agents),
 // instead of the parser's "end of central directory not found".
-import { closeSync, openSync, readSync, statSync } from 'node:fs'
-import { basename } from 'node:path'
+import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs'
+import { basename, join } from 'node:path'
+import { GLADDOC_MIMETYPE, isGladdocZip } from '@gladoffice/gladdoc/sniff'
 import { isGladPackage } from '@gladoffice/platform/zip-head'
 import { FAMILY, readZipDirectory, readZipEntryText } from './limits'
 import { CliError, EXIT } from './result'
@@ -87,6 +88,11 @@ function sniffOffice(path: string): { family: OfficeFamily } | { problem: string
       problem:
         'is a GladOffice design (.glad), not an Office document; read it with `gladoffice design read`',
     }
+  if (isGladdocZip(start))
+    return {
+      problem:
+        'is a GladOffice document (.gladdoc), not an Office package; read it with `gladoffice docs read` or make a .docx with `gladoffice convert <file> --to docx`',
+    }
   if (start[0] === 0x50 && start[1] === 0x4b) {
     const dir = readZipDirectory(path)
     if (!dir)
@@ -120,6 +126,27 @@ function sniffOffice(path: string): { family: OfficeFamily } | { problem: string
   }
 }
 
+/** The forms of a `.gladdoc` (docs/spec/gladdoc.md): a ZIP file or a folder. */
+export type GladdocForm = 'zip' | 'folder'
+
+/**
+ * Whether `path` is a `.gladdoc`, whatever its name: a folder by its `mimetype` file, a
+ * file by its stored `mimetype` entry.
+ */
+export function gladdocForm(path: string): GladdocForm | undefined {
+  if (!existsSync(path)) return undefined
+  const stat = statSync(path)
+  if (stat.isDirectory()) {
+    const mimetype = join(path, 'mimetype')
+    return existsSync(mimetype) &&
+      statSync(mimetype).isFile() &&
+      readFileSync(mimetype, 'latin1').trim() === GLADDOC_MIMETYPE
+      ? 'folder'
+      : undefined
+  }
+  return stat.isFile() && stat.size > 0 && isGladdocZip(head(path, 512)) ? 'zip' : undefined
+}
+
 /**
  * The kind a file's bytes say when they are an Office package, a PDF or a `.glad` package,
  * else undefined (text, or anything else). `info` describes a .docx saved as .txt as the
@@ -143,6 +170,8 @@ export function assertOfficeInput(path: string, ext: string, expected?: OfficeFa
   const named = FAMILY[ext]
   const want = expected ?? named
   if (!want) return
+  // a .gladdoc under any name is a Word document to the docs commands (formats/gladdoc.ts)
+  if (want === 'docx' && gladdocForm(path)) return
   const found = sniffOffice(path)
   const name = basename(path)
   if ('problem' in found) {

@@ -275,6 +275,21 @@ test('Docs first open holds none of the parts it loads on use', () => {
     assert.deepEqual(checkModuleGraph(build(module)), [])
 })
 
+test('the .gladdoc codec is not in any first-open chunk', () => {
+  const build = (kind, module) => ({
+    ...report([]),
+    firstOpen: { [kind]: [`assets/${kind}.js`] },
+    modules: { [`assets/${kind}.js`]: ['apps/docs/src/web/mount.ts', module] },
+  })
+  for (const kind of ['docs', 'design', 'pdf'])
+    for (const module of ['packages/gladdoc/src/encode.ts', 'apps/docs/src/web/gladdoc-format.ts'])
+      assert.match(
+        checkModuleGraph(build(kind, module)).join(),
+        new RegExp(`The .gladdoc codec entered ${kind} first open`),
+      )
+  assert.deepEqual(checkModuleGraph(build('docs', 'apps/docs/src/web/save-as.ts')), [])
+})
+
 test('Docs first open excludes the font subsetter and its WASM', () => {
   const build = {
     ...report([]),

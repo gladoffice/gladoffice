@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: Apache-2.0
+// Package folders: a ZIP package's entries as the files of a folder (docs/spec/gladdoc.md,
+// Package folders).
+import { describe, expect, it } from 'vitest'
+import { strFromU8, strToU8, unzipSync } from 'fflate'
+import {
+  fsaDirectory,
+  packageMimetype,
+  packPackage,
+  prepareSaveFolder,
+  readPackageFolder,
+  unpackPackage,
+  writePackageFolder,
+  type PackageDirectory,
+} from '../src/package-folder'
+import { fsaHandle } from './fsa-memory'
+
+const DOC = 'application/vnd.gladoffice.document+zip'
+
+/** A folder in memory that counts what is written and removed. */
+class MemoryDirectory implements PackageDirectory {
+  readonly entries = new Map<string, Uint8Array | MemoryDirectory>()
+  writes: string[] = []
+  removes: string[] = []
+  constructor(readonly name = 'root') {}
+  async list() {
+    return [...this.entries].map(([name, value]) => ({
+      name,
+      kind: value instanceof MemoryDirectory ? ('directory' as const) : ('file' as const),
+    }))
+  }
+  async read(name: string) {
+    const value = this.entries.get(name)
+    if (!(value instanceof Uint8Array)) throw new Error(`no file ${name}`)
+    return value.slice()
+  }
+  async write(name: string, bytes: Uint8Array) {
+    this.writes.push(name)
+    this.entries.set(name, bytes.slice())
+  }
+  async remove(name: string) {
+    this.removes.push(name)
+    this.entries.delete(name)
+  }
+  async directory(name: string, create = false) {
+    const value = this.entries.get(name)
+    if (value instanceof MemoryDirectory) return value
+    if (!create || value) throw new Error(`no folder ${name}`)
+    const made = new MemoryDirectory(name)
+    this.entries.set(name, made)
+    return made
+  }
+  /** every write and remove below this folder, by path */
+  log(prefix = ''): { writes: string[]; removes: string[] } {
+    const writes = this.writes.map((name) => prefix + name)
+    const removes = this.removes.map((name) => prefix + name)
+    for (const [name, value] of this.entries)
+      if (value instanceof MemoryDirectory) {
+        const inner = value.log(`${prefix}${name}/`)
+        writes.push(...inner.writes)
+        removes.push(...inner.removes)
+      }
+    return { writes, removes }
+  }
+  reset() {
+    this.writes = []
+    this.removes = []
+    for (const value of this.entries.values()) if (value instanceof MemoryDirectory) value.reset()
+  }
+}
+
+const files = (entries: Record<string, string>) =>
+  new Map(Object.entries(entries).map(([name, text]) => [name, strToU8(text)]))
+
+describe('package folders', () => {
+  it('a .gladdoc folder opens and saves only changed files', async () => {
+    const dir = new MemoryDirectory()
+    const first = files({
+      mimetype: DOC,
+      'document.json': '{"format":"gladdoc","schema":1}',
+      'body.gdt': 'a1b2c3d4 Hello\n',
+      'comments/0001.json': '{}',
+      'media/0123456789abcdef.png': 'png',
+    })
+    await writePackageFolder(dir, first)
+    const git = await dir.directory('.git', true)
+    await git.write('HEAD', strToU8('ref'))
+    await dir.write('.gitignore', strToU8('x'))
+    dir.reset()
+
+    const opened = await readPackageFolder(dir)
+    expect([...opened.keys()].sort()).toEqual([...first.keys()].sort())
+    expect(packageMimetype(opened)).toBe(DOC)
+
+    const second = new Map(opened)
+    second.set('body.gdt', strToU8('a1b2c3d4 Hello there\n'))
+    second.delete('comments/0001.json')
+    second.set('styles/Heading1.json', strToU8('{}'))
+    const result = await writePackageFolder(dir, second)
+    expect(result).toEqual({
+      written: ['body.gdt', 'styles/Heading1.json'],
+      removed: ['comments/0001.json', 'comments'],
+    })
+    // the dot-files and the dot-folder are never touched or read
+    expect(dir.entries.has('.git')).toBe(true)
+    expect(dir.entries.has('.gitignore')).toBe(true)
+    expect([...(await readPackageFolder(dir)).keys()].sort()).toEqual([...second.keys()].sort())
+  })
+
+  it('the ZIP form puts mimetype first and stored, and unpacks to the same entries', () => {
+    const entries = files({ 'b.txt': 'b', mimetype: DOC, 'a/c.json': '{}' })
+    const zip = packPackage(entries)
+    // a stored mimetype first: name at 30, its bytes right after
+    expect(strFromU8(zip.subarray(30, 38))).toBe('mimetype')
+    expect(zip[8]).toBe(0)
+    expect(Object.keys(unzipSync(zip))).toEqual(['mimetype', 'a/c.json', 'b.txt'])
+    const back = unpackPackage(zip)
+    expect([...back.keys()]).toEqual(['mimetype', 'a/c.json', 'b.txt'])
+    expect(strFromU8(back.get('b.txt')!)).toBe('b')
+    expect(packPackage(back)).toEqual(zip)
+  })
+
+  it('a folder save never writes into a folder that is not a package', async () => {
+    const empty = new MemoryDirectory('Report.gladdoc')
+    expect(await prepareSaveFolder(empty, 'Report.gladdoc', DOC)).toBe(empty)
+    // an empty folder of another name gets the document's own folder
+    const elsewhere = new MemoryDirectory('Empty')
+    expect((await prepareSaveFolder(elsewhere, 'Report.gladdoc', DOC)).name).toBe('Report.gladdoc')
+
+    const package_ = new MemoryDirectory('Old.gladdoc')
+    await package_.write('mimetype', strToU8(DOC))
+    expect(await prepareSaveFolder(package_, 'Report.gladdoc', DOC)).toBe(package_)
+
+    const projects = new MemoryDirectory('Projects')
+    await projects.write('notes.txt', strToU8('mine'))
+    const made = await prepareSaveFolder(projects, 'Report.gladdoc', DOC)
+    expect(made.name).toBe('Report.gladdoc')
+    expect(projects.entries.get('Report.gladdoc')).toBe(made)
+    await writePackageFolder(made, files({ mimetype: DOC }))
+    expect(projects.entries.has('notes.txt')).toBe(true)
+
+    // a design package or a folder of other files under that name is refused
+    const design = new MemoryDirectory('Design')
+    await design.write('mimetype', strToU8('application/vnd.gladoffice.design+zip'))
+    await design.write('notes.txt', strToU8('mine'))
+    const taken = await design.directory('Report.gladdoc', true)
+    await taken.write('notes.txt', strToU8('mine'))
+    await expect(prepareSaveFolder(design, 'Report.gladdoc', DOC)).rejects.toThrow(
+      /not a GladOffice document folder/,
+    )
+  })
+
+  it('reads and writes through a File System Access directory handle', async () => {
+    const root = fsaHandle('Report.gladdoc')
+    const dir = fsaDirectory(root)
+    await writePackageFolder(dir, files({ mimetype: DOC, 'raw/0001.xml': '<x/>' }))
+    expect([...(await readPackageFolder(dir)).keys()].sort()).toEqual(['mimetype', 'raw/0001.xml'])
+    await writePackageFolder(dir, files({ mimetype: DOC }))
+    expect([...(await readPackageFolder(dir)).keys()]).toEqual(['mimetype'])
+  })
+})

@@ -79,6 +79,8 @@ it('Docs save formats list OOXML, text and converter formats with their notices'
     'docm',
     'dotx',
     'dotm',
+    'gladdoc',
+    'gladdoc_folder',
     'txt',
     'md',
     'html',
@@ -129,6 +131,8 @@ it('Docs names a saved file after its format', () => {
   expect(savedName('notes.MARKDOWN', 'html')).toBe('notes.html')
   expect(savedName('Plan.v2.dotm', 'docx')).toBe('Plan.v2.docx')
   expect(savedName('Untitled', 'txt')).toBe('Untitled.txt')
+  expect(savedName('Report.gladdoc', 'docx')).toBe('Report.docx')
+  expect(savedName('Report.docx', 'gladdoc')).toBe('Report.gladdoc')
 })
 
 it.each([

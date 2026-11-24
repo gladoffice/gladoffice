@@ -445,6 +445,7 @@ export default {
   errorUnsupported: 'Deze browser ondersteunt deze actie niet.',
   errorWrongExtension:
     'Kies een bestandsnaam die eindigt op .{extension}. Als je de extensie wijzigt, wordt het bestand niet geconverteerd.',
+  errorNotAPackage: '‘{name}’ is geen GladOffice-documentmap.',
   starFile: '‘{name}’ een ster geven',
   unstarFile: 'De ster van ‘{name}’ verwijderen',
   removeRecent: '‘{name}’ uit de lijst verwijderen',
@@ -637,6 +638,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC-notatie (.abc)',
   saveFormat_glad: 'GladOffice-ontwerp (.glad)',
+  saveFormat_gladdoc: 'GladOffice-document (.gladdoc)',
+  saveFormat_gladdoc_folder: 'GladOffice-documentmap (.gladdoc)',
   saveFormat_lottie: 'Lottie-animatie (.json)',
   saveFormat_dotlottie: 'dotLottie-animatie (.lottie)',
   saveFormat_svg_optimized: 'Geoptimaliseerde SVG (.svg)',
@@ -708,6 +711,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Versiegeschiedenis',
   versionHistoryMenu: 'Versiegeschiedenis…',
+  openFolderMenu: 'Map openen…',
   versionsNone:
     'Er zijn nog geen versies. Telkens wanneer je dit document opslaat, wordt er een versie op dit apparaat bewaard.',
   versionPreview: 'Voorbeeld',

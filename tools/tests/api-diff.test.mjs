@@ -103,6 +103,27 @@ test('annotations and the derived sections need no line', () => {
   )
 })
 
+test('a changed usage or description text needs no line; a removed option stays breaking', () => {
+  const cli = (usage, options) => contract({ cli: { svg: { usage, description: usage, options } } })
+  const before = cli('svg export <file> --format png', { format: 'value', out: 'value' })
+  const wider = cli('svg export <file> --format png|optimized [--svgo <json>]', {
+    format: 'value',
+    out: 'value',
+    svgo: 'value',
+  })
+  assert.deepEqual(classes(before, wider), [
+    'neutral changed cli.svg.usage',
+    'neutral changed cli.svg.description',
+    'additive added cli.svg.options.svgo',
+  ])
+  const narrower = cli('svg export <file>', { format: 'value' })
+  assert.deepEqual(classes(before, narrower), [
+    'neutral changed cli.svg.usage',
+    'neutral changed cli.svg.description',
+    'breaking removed cli.svg.options.out',
+  ])
+})
+
 test('reads the Unreleased section only', () => {
   assert.deepEqual(changelogLines(log(['a'], ['b', 'c']), 'Added'), ['- b', '- c'])
   assert.deepEqual(changelogLines(log([], []), 'Added'), [])

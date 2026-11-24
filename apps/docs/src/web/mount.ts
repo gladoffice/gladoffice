@@ -45,6 +45,7 @@ import { createTextFormatAdapter } from './text-format-adapter'
 import { installEditState } from './edit-state'
 import {
   docsFormatForName,
+  docsFormatOf,
   docsMimeType,
   isDocsFamily,
   isDocsLegacy,
@@ -68,7 +69,13 @@ import { setDocsAltChunkHtmlConverter } from '../renderer/parse-off-thread'
 import { htmlToDocxBytes } from '../renderer/html-import'
 import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
-import { DOCS_EXPORT_FORMATS, docsSaveFormats, encodeDocsAs, savedName } from './save-as'
+import {
+  DOCS_EXPORT_FORMATS,
+  GLADDOC_FOLDER,
+  docsSaveFormats,
+  encodeDocsAs,
+  savedName,
+} from './save-as'
 import type { DecryptedDocx } from './docx-crypto'
 
 /** An OLE compound file: for a Word name, an encrypted package (or a misnamed .doc). */
@@ -104,11 +111,7 @@ export async function mountEditor(
   const languageReady = loadDocsStrings(currentLanguage)
   // Apple Pages opens as a new Word copy, converted below (docs/spec/viewers.md, More formats)
   const pages = context.file && isPagesFile(context.file.name) ? context.file : undefined
-  const detectedFormat = pages
-    ? 'docx'
-    : context.file
-      ? docsFormatForName(context.file.name)
-      : 'docx'
+  const detectedFormat = pages ? 'docx' : context.file ? docsFormatOf(context.file) : 'docx'
   if (!detectedFormat) {
     await languageReady
     throw new Error(translate(currentLanguage, 'appDocsSourceUnsupported'))
@@ -324,10 +327,19 @@ export async function mountEditor(
       editingBytes = result.bytes
       importedDiagnostics = result.diagnostics
     }
+    // a .gladdoc opens as the Word package it holds; the codec loads only now (gladdoc.md)
+    if (context.file && sourceFormat === 'gladdoc') {
+      const { gladdocToDocxBytes } = await import('./gladdoc-format')
+      try {
+        editingBytes = gladdocToDocxBytes(context.file.bytes)
+      } catch (error) {
+        throw localized(error)
+      }
+    }
     // Word families keep macros only as data; Save As says when a format drops them.
     const macros =
       !!editingBytes?.length &&
-      (isDocsFamily(sourceFormat) || isDocsLegacy(sourceFormat)) &&
+      (isDocsFamily(sourceFormat) || isDocsLegacy(sourceFormat) || sourceFormat === 'gladdoc') &&
       !!(await readDocxPartBase64(editingBytes, 'word/vbaProject.bin'))
     const previousWeb = document.documentElement.dataset.gladofficeWeb
     document.documentElement.dataset.gladofficeWeb = 'true'
@@ -594,7 +606,7 @@ export async function mountEditor(
           disposed ||
           file.id !== session.id ||
           !isByteBuffer(file.bytes) ||
-          docsFormatForName(file.name) !== sourceFormat
+          docsFormatOf(file) !== sourceFormat
         )
           return
         const key = await digest(file.bytes)
@@ -715,7 +727,11 @@ export async function mountEditor(
       const notReady = nothingToSave()
       if (notReady) throw notReady
       if (disposed) throw closedError()
-      const target = format === undefined ? sourceFormat : docsFormatForName(`.${format}`)
+      // the folder form of .gladdoc is encoded as .gladdoc; the shell writes the folder
+      const target =
+        format === undefined
+          ? sourceFormat
+          : docsFormatForName(`.${format === GLADDOC_FOLDER ? 'gladdoc' : format}`)
       if (!target)
         throw new Error(
           translate(currentLanguage, 'appDocsSaveAsUnsupported', { format: String(format) }),
@@ -766,6 +782,15 @@ export async function mountEditor(
         )
         bytes = converted.bytes
         reportFormat(converted.diagnostics)
+      }
+      // ids carry from the file as it was opened or last saved (docs/spec/gladdoc.md)
+      if (sourceFormat === 'gladdoc') {
+        const codec = await import('./gladdoc-format')
+        try {
+          bytes = codec.docxToGladdocBytes(bytes, session.file?.bytes)
+        } catch (error) {
+          throw localized(error)
+        }
       }
       if (encryption) bytes = await encryption.encrypt(bytes)
       if (disposed) throw closedError()
