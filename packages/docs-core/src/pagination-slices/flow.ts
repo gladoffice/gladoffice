@@ -60,11 +60,14 @@ export function computeSectionedSlicesF2(
       !sectionHasBlocks.has(s - 1)
     )
   }
-  const initSection = resume
-    ? resume.section
-    : firstSection > 0 && emptySectionClaimsPage(1)
-      ? 0
-      : firstSection
+  // block-less leading sections hold page 1 when any true page start follows
+  // them before the first content (a continuous section in between keeps
+  // flowing on that page; fdo81380)
+  const leadingPageStart = () => {
+    for (let s = 1; s <= firstSection; s++) if (emptySectionClaimsPage(s)) return true
+    return false
+  }
+  const initSection = resume ? resume.section : leadingPageStart() ? 0 : firstSection
 
   const pages: Array<{ section: number; regions: Region[]; continued?: true }> = []
   // flow Y where a section began below the top of a page it does not own: its
@@ -414,6 +417,11 @@ export function computeSectionedSlicesF2(
       newColumn(block.top, curSection)
     }
     pendingColBreak = false
+    // an explicit column break inside the paragraph (innerColBreaks)
+    const colTurn = (y: number, section: number) => {
+      regionBroke = true
+      newColumn(y, section)
+    }
 
     // overflow advancement for this block: a non-reflowable block (table/textbox)
     // never advances into a column narrower than itself — Word turns the page
@@ -701,7 +709,8 @@ export function computeSectionedSlicesF2(
     // checked before keepLines: Word heading styles carry both, and the chain decides the page push
     // a forced break inside the paragraph overrides keepNext/keepLines (Word
     // turns the page there regardless), so such blocks take plain placement
-    const innerBroken = (b: BlockBox) => (b.innerBreaks?.length ?? 0) > 0
+    const innerBroken = (b: BlockBox) =>
+      (b.innerBreaks?.length ?? 0) > 0 || (b.innerColBreaks?.length ?? 0) > 0
     if (block.keepNext && !innerBroken(block) && chainStart[bi] === bi && bi < blocks.length - 1) {
       // chain tail: the last keepNext=true block (excluding the anchor block)
       const chainEnd = (() => {
@@ -843,6 +852,7 @@ export function computeSectionedSlicesF2(
           colCount > 1,
           (y, section) => startPage(breakY(y), section),
           () => colView(block),
+          colTurn,
         )
         queueBreakAfter(block)
         if (block.colBreakAfter) pendingColBreak = true
@@ -910,6 +920,7 @@ export function computeSectionedSlicesF2(
       colCount > 1,
       (y, section) => startPage(breakY(y), section),
       () => colView(block),
+      colTurn,
     )
     queueBreakAfter(block)
     if (block.colBreakAfter) pendingColBreak = true

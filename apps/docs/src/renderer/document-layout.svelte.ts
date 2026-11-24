@@ -47,7 +47,7 @@ import { hfPhantomSpec, hfLayoutResolved } from './hf-phantom'
 import { hfReservedHeightPx } from '@gladoffice/docs-core/editor/hf-dom'
 import { type HfSectionState, resolveHf } from './hf-sections'
 import type { HfView } from './doc-state'
-import { paraPaginationMeta } from '@gladoffice/docs-core/editor/para-flags'
+import { paraPaginationMeta, tableBreakBefore } from '@gladoffice/docs-core/editor/para-flags'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
 import type { PaginationContext } from './pagination-controller'
 import { sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
@@ -521,8 +521,12 @@ export function createDocumentLayout(
           /tblHeader|cantSplit|keepNext|<w:trHeight\b/.test(xml) ||
           [...xml.matchAll(/<w:pStyle w:val="([^"]+)"/g)].some((m) => styleKeepNext(m[1]))
         const modern = (st.doc?.parsed.compatibilityMode ?? 0) >= 15
-        if (!flagged && fnExtra === 0 && !modern) return undefined
+        const breakBefore = tableBreakBefore(b.table, (id) =>
+          id ? st.doc?.parsed.styles.get(id)?.display : defaultParaStyle?.display,
+        )
+        if (!flagged && fnExtra === 0 && !modern && !breakBefore) return undefined
         return {
+          ...(breakBefore ? { breakBefore: true } : {}),
           ...(flagged ? { tableRowFlags: tableRowFlags(xml, styleKeepNext) } : {}),
           ...(modern ? { modernTableHeaders: true } : {}),
           ...(fnExtra > 0 ? { footnoteExtraPx: fnExtra, footnoteBands: fnBands } : {}),
@@ -530,7 +534,7 @@ export function createDocumentLayout(
       }
       const styleDisplay = (b.styleId ? st.doc?.parsed.styles.get(b.styleId) : defaultParaStyle)
         ?.display
-      const flags = paraPaginationMeta(b.format, styleDisplay)
+      const flags = paraPaginationMeta(b.format, styleDisplay, b.type !== 'paragraph')
       const fnBands = footnoteBandsOf(b)
       const fnExtra = fnBands.reduce((s, band) => s + band.heightPx, 0)
       if (!flags && fnExtra === 0) return undefined

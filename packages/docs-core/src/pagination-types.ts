@@ -30,6 +30,10 @@ export interface BlockBox {
    *  lineBoxes offsets); the engine turns the page there and the text before
    *  stays on the current page like Word */
   innerBreaks?: number[]
+  /** mid-paragraph column breaks (w:br type=column with text on both sides): Y of
+   *  the line after each break, like innerBreaks; the engine moves to the next
+   *  column there (the next page from the last column) and the text before stays */
+  innerColBreaks?: number[]
   /** zero-height break carrier (floating-textbox anchor): the break survives a blank page */
   breakForce?: boolean
   /** block contains a column break (w:br type=column): force a column change after it (new page on last column) */
