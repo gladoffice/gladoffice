@@ -48,6 +48,40 @@ Tests:
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `a paragraph holding only a SET
   field is an empty line, not a chip`
 
+## 4. Page, column and section breaks
+
+- **Page break before, in a table.** `w:pageBreakBefore` on the first paragraph of a table's
+  first cell (set directly or through the paragraph's style) breaks the page before the whole
+  table, as Word does (`tdf89377`). A page break before set on any other cell paragraph is
+  ignored, like a `w:br w:type="page"` inside a cell.
+- **Page break before a picture.** A paragraph that holds only a page break and then an inline
+  picture (`[w:br w:type="page"][w:drawing]`, no text) starts the picture on the next page
+  (`tdf112342`). The engine models it as the picture block's `pageBreakBefore`; pagination reads
+  that flag from the parsed block, since the picture's element has no paragraph attributes.
+- **Column break inside a paragraph.** A `w:br w:type="column"` with text before and after it
+  splits the paragraph: the text before stays in its column, the text after opens the next
+  column (the next page from the last column, or in a one-column section), as Word does
+  (`tdf166553`, `tdf153964_numberingAfterBreak14`). Only a column break with no text after it
+  moves the next paragraph; one with no text before it moves the whole paragraph
+  (`docs-columns.md`).
+- **A section without `w:type` starts a new page** (next page is the default), also when the
+  sections before it hold no content and a continuous section sits between them: the
+  block-less leading sections keep page 1 and the section opens page 2 (`fdo81380`).
+
+Tests:
+
+- `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a table breaks before itself when its first
+cell paragraph has pageBreakBefore, direct or from its style`
+- `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a page break before an inline picture with no
+text breaks the page before the picture`
+- `apps/docs/tests/pagination-column-breaks.test.ts`: `a column break inside a paragraph moves
+the text after it to the next column`, `from the last column the column break turns the page`,
+  `in a single-column section the column break turns the page`, `measureBlocks reports a column
+break with text on both sides as an inner cut, not a break after the paragraph`
+- `apps/docs/tests/pagination-section-starts.test.ts`: `a final section without a type after a
+continuous section starts a new page`, `continuous sections all the way keep the first content
+on page 1`
+
 ## 5. Footnotes
 
 - **Style.** A note entry is laid out with its paragraph's style (`w:pStyle`, usually
@@ -100,42 +134,6 @@ Tests:
 - `apps/docs/tests/math-display-align.test.ts`:
   `a display equation is drawn at its m:jc alignment`,
   `a display equation inside a table cell is drawn as math`
-
-<!-- Sections 3 onwards are filled in by the fix that lands them. -->
-
-## 4. Page, column and section breaks
-
-- **Page break before, in a table.** `w:pageBreakBefore` on the first paragraph of a table's
-  first cell (set directly or through the paragraph's style) breaks the page before the whole
-  table, as Word does (`tdf89377`). A page break before set on any other cell paragraph is
-  ignored, like a `w:br w:type="page"` inside a cell.
-- **Page break before a picture.** A paragraph that holds only a page break and then an inline
-  picture (`[w:br w:type="page"][w:drawing]`, no text) starts the picture on the next page
-  (`tdf112342`). The engine models it as the picture block's `pageBreakBefore`; pagination reads
-  that flag from the parsed block, since the picture's element has no paragraph attributes.
-- **Column break inside a paragraph.** A `w:br w:type="column"` with text before and after it
-  splits the paragraph: the text before stays in its column, the text after opens the next
-  column (the next page from the last column, or in a one-column section), as Word does
-  (`tdf166553`, `tdf153964_numberingAfterBreak14`). Only a column break with no text after it
-  moves the next paragraph; one with no text before it moves the whole paragraph
-  (`docs-columns.md`).
-- **A section without `w:type` starts a new page** (next page is the default), also when the
-  sections before it hold no content and a continuous section sits between them: the
-  block-less leading sections keep page 1 and the section opens page 2 (`fdo81380`).
-
-Tests:
-
-- `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a table breaks before itself when its first
-cell paragraph has pageBreakBefore, direct or from its style`
-- `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a page break before an inline picture with no
-text breaks the page before the picture`
-- `apps/docs/tests/pagination-column-breaks.test.ts`: `a column break inside a paragraph moves
-the text after it to the next column`, `from the last column the column break turns the page`,
-  `in a single-column section the column break turns the page`, `measureBlocks reports a column
-break with text on both sides as an inner cut, not a break after the paragraph`
-- `apps/docs/tests/pagination-section-starts.test.ts`: `a final section without a type after a
-continuous section starts a new page`, `continuous sections all the way keep the first content
-on page 1`
 
 ## 8. Charts
 
