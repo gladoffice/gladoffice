@@ -508,6 +508,17 @@ merge into a broken file`
     - `a folder save writes only changed files and removes media no longer used`
     - `a folder save leaves files that are not part of the package`
     - `a document reads the same from its folder and from its ZIP`
+  - **In the app** (owner decision, 2026-11-24, Alpha; shell.md, Files › Folders). The
+    editor works with `.glad` ZIP bytes only; the platform layer translates. Opening a
+    folder reads its entries (`readGladFolder`) and hands the editor a file named after the
+    folder whose bytes are `zipGlad(entries)` (`application/vnd.gladoffice.design+zip`);
+    saving a document whose target is a folder unzips the capture (`unzipGlad`) and writes
+    it with `writeGladFolder`. Chromium browsers (File System Access: `showDirectoryPicker`,
+    directory handles) and the desktop app (its own folder commands, scoped to the folder
+    the user picked) open and save folders; where the browser has no `showDirectoryPicker`
+    (Firefox, Safari) no folder option is shown: Save writes the ZIP and Open takes the ZIP.
+    The choice is feature-detected, never by the browser's name. Nothing but package entries
+    is ever written into the folder (no lock, history or recovery files).
 - **Media.** In memory the model keeps `data:` URLs as before; the change is at the file
   boundary. The writer moves every string of the document that is a
   `data:<type>;base64,<data>` URL into `media/` when `<type>` is in the table of

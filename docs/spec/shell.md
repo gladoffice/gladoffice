@@ -2281,6 +2281,57 @@ never shows a download bar`.
     - `lets plain text take another extension`
 
     Exports follow the same rule without the plain-text exception (below).
+- **Folders** (owner decision, 2026-11-24, Alpha; the `.glad` folder form,
+  [editors/design.md](editors/design.md), The .glad file › The folder form). A design can be
+  saved as, and opened from, a folder that holds the package's entries as files, for git.
+  - **Where.** Only where folders can be written: a Chromium browser
+    (`showDirectoryPicker`, `FileSystemDirectoryHandle`) and the desktop app (Rust commands
+    `pick_folder`, `folder_list`, `folder_read`, `folder_write`, `folder_remove`; they touch
+    only the package's entries, `mimetype`, `kind`, `document.json` and `media/<hash>.<ext>`,
+    inside a folder the user picked in the app's dialog, and refuse any other name, `..`,
+    separators and absolute paths). `Platform.files.folders()` says so, by feature
+    detection, never by the browser's name; elsewhere (Firefox, Safari, the mobile app) no
+    folder option is shown, Save writes the `.glad` ZIP and Open takes the ZIP.
+  - **Save As.** For a design (`.glad`) tab, Save As shows the Save as type list with two
+    types: "GladOffice Design (.glad)" (`saveFormat_glad`) and "GladOffice Folder, for Git"
+    (`saveFormat_glad-folder`), preselected on the tab's current form. The shell adds them
+    (the editor's capture is the same ZIP for both); a design that came from PowerPoint keeps
+    its own type list. Choosing the folder type opens the folder picker
+    (`SaveOptions.folder`): the folder must be empty or already a `.glad` folder (its
+    `mimetype` file names the package); any other folder is refused before anything is
+    written, with "{name} is not a GladOffice design folder…" (`not-glad-folder`,
+    `errorNotGladFolder`). The tab then takes the folder's name.
+  - **Save** of a tab whose file is a folder writes the folder again (`writeGladFolder`:
+    only changed files), asking for write permission first as for a file handle; the same
+    refusal applies if the folder's `mimetype` file has gone or names something else.
+  - **Open.** The shared File menu of a design tab has **Open folder…** after Open
+    (`FileMenuOffer.openFolder`, the shell's `openFolderMenu` label; command
+    `open-folder`), only where folders can be opened. A folder without a `mimetype` file
+    naming the package is refused with the same message and opens nothing.
+  - **Recent files** keep a folder document as an entry like a file's: its stored copy is
+    the ZIP bytes, its tile and kind come from the `kind` entry as for a ZIP, and the handle
+    store keeps its directory handle (browser; write permission is asked again with
+    `requestPermission` at the next save, as for a file handle) or its path (desktop).
+  - **Recovery and versions** stay in the app's own storage as ZIP bytes, exactly as for a
+    file: a recovery copy is never written into the folder, and Version history keeps a
+    snapshot per save in app storage ([version-history.md](version-history.md)).
+  - **Rename** of a folder document returns `save-as` (the next Save asks where), since a
+    browser cannot move a directory it holds a handle to.
+  - Acceptance (`packages/platform/tests/glad-folder.test.ts`,
+    `apps/web/tests/workspace-save-folder.test.ts`, `e2e/web/glad-folder.spec.ts`):
+    - `folders are offered only where a directory picker exists`
+    - `a folder Save As writes the package entries into the picked folder`
+    - `a folder Save As into a folder that is not empty and not a .glad folder is refused before writing`
+    - `Save of a folder document writes only the changed files`
+    - `Save of a folder whose mimetype file is gone is refused`
+    - `opening a folder hands the editor the package as ZIP bytes and records it in Recent files`
+    - `opening a folder that is not a .glad folder is refused`
+    - `a recent folder document asks for write permission again at its next save`
+    - `renaming a folder document asks where at the next save`
+    - `the desktop folder commands name only package entries inside the picked folder`
+    - `a design tab's Save As offers the folder type only where folders can be written`
+    - `the File menu offers Open folder only to a design tab where folders can be opened`
+    - `a design saved as a folder in Chromium holds mimetype, kind, document.json and media and reopens from Recent`
 - **Version history.** Every save of a tab's own file keeps a local version of it, and
   File › Version history… lists, previews, restores and, in Docs and PDF, compares them
   ([version-history.md](version-history.md)).
