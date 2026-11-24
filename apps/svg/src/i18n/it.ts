@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'Modalità Design',
   'menu.view.animateMode': 'Modalità Animazione',
   'menu.view.snap': 'Aggancio',
+  'menu.view.runScriptPreview': 'Esegui anteprima dello script',
+  'preview.close': 'Chiudi l’anteprima',
   'menu.assets': 'Risorse',
   'menu.assetsTip': 'Inserisci dalle risorse SVG',
 
@@ -530,6 +532,9 @@ export default {
   'io.svg.scriptStripped': 'Script e gestori di eventi sono stati rimossi dal markup importato.',
   'io.svg.scriptPreserved':
     'Un elemento <script> a livello radice è stato conservato nell’intestazione del documento; non viene eseguito nell’editor.',
+  'io.svg.scriptSaved': 'Lo script del file viene salvato insieme a esso.',
+  'io.lottie.imported': 'Animazione Lottie importata.',
+  'io.lottie.previewOriginal': 'Anteprima dell’animazione originale',
   'io.svg.changedOutside':
     'Questo file è stato modificato in un’altra app, quindi è stato aperto dal suo disegno e l’animazione della timeline è stata scartata.',
 

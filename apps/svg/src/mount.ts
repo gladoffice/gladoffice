@@ -12,6 +12,8 @@ import App from './App.svelte'
 import { createLazySvgAgentSurface } from './agent/lazy'
 import { SVG_EXPORT_FORMATS } from './io/export-formats'
 import { serializeSvgFile } from './io/svg-file'
+import { hasOwnScript } from './io/svg-script'
+import { msg } from './i18n'
 import { createBlankProject } from './model/factories'
 import { Editor as SvgEditor } from './store/editor.svelte'
 import { enterMode } from './store/mode'
@@ -130,7 +132,11 @@ export async function mountEditor(
       if (original && !editor.document.isDirty()) return original
       const bytes = new TextEncoder().encode(serializeSvgFile(editor.document.project))
       // A recovery capture is no save: it must not replace the receipt of a pending one.
-      if (!options?.background) captured = { bytes, revision: editor.document.historyRevision }
+      if (!options?.background) {
+        captured = { bytes, revision: editor.document.historyRevision }
+        // the opened file's script goes with it, unrun here (svg-editor.md, Import safety)
+        if (hasOwnScript(editor.document.project)) editor.showToast(msg('io.svg.scriptSaved'))
+      }
       return {
         id: original?.id ?? untitledId,
         name,

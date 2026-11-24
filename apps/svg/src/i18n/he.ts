@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'מצב עיצוב',
   'menu.view.animateMode': 'מצב אנימציה',
   'menu.view.snap': 'הצמדה',
+  'menu.view.runScriptPreview': 'הפעלת תצוגה מקדימה של הסקריפט',
+  'preview.close': 'סגור את התצוגה המקדימה',
   'menu.assets': 'משאבים',
   'menu.assetsTip': 'הוספה ממשאבי SVG',
 
@@ -511,6 +513,9 @@ export default {
   'io.svg.cssUnsupported': 'כללי CSS שאינם נתמכים נשמרו כגיליון סגנונות: {selectors}.',
   'io.svg.scriptStripped': 'סקריפטים ומטפלי אירועים הוסרו מהסימון המיובא.',
   'io.svg.scriptPreserved': 'רכיב <script> ברמת השורש נשמר בכותרת המסמך; הוא אינו מופעל בעורך.',
+  'io.svg.scriptSaved': 'הסקריפט של הקובץ נשמר יחד איתו.',
+  'io.lottie.imported': 'אנימציית Lottie יובאה.',
+  'io.lottie.previewOriginal': 'תצוגה מקדימה של האנימציה המקורית',
   'io.svg.changedOutside':
     'הקובץ שונה באפליקציה אחרת, ולכן נפתח מהציור שלו, והאנימציה בציר הזמן הוסרה.',
 

@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'Mod Reka Bentuk',
   'menu.view.animateMode': 'Mod Animasi',
   'menu.view.snap': 'Lekap',
+  'menu.view.runScriptPreview': 'Jalankan pratonton skrip',
+  'preview.close': 'Tutup pratonton',
   'menu.assets': 'Aset',
   'menu.assetsTip': 'Sisipkan daripada aset SVG',
 
@@ -527,6 +529,9 @@ export default {
     'Skrip dan pengendali peristiwa telah dialih keluar daripada markup yang diimport.',
   'io.svg.scriptPreserved':
     'Elemen <script> peringkat akar dikekalkan dalam pengepala dokumen; ia tidak dijalankan dalam editor.',
+  'io.svg.scriptSaved': 'Skrip milik fail ini turut disimpan bersamanya.',
+  'io.lottie.imported': 'Animasi Lottie telah diimport.',
+  'io.lottie.previewOriginal': 'Pratonton animasi asal',
   'io.svg.changedOutside':
     'Fail ini diubah dalam aplikasi lain, jadi ia dibuka daripada lukisannya dan animasi garis masanya telah digugurkan.',
 

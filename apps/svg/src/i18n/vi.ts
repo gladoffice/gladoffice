@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'Chế độ thiết kế',
   'menu.view.animateMode': 'Chế độ hoạt ảnh',
   'menu.view.snap': 'Căn khớp',
+  'menu.view.runScriptPreview': 'Chạy bản xem trước với script',
+  'preview.close': 'Đóng bản xem trước',
   'menu.assets': 'Tài nguyên',
   'menu.assetsTip': 'Chèn từ tài nguyên SVG',
 
@@ -526,6 +528,9 @@ export default {
   'io.svg.scriptStripped': 'Đã gỡ script và trình xử lý sự kiện khỏi markup được nhập.',
   'io.svg.scriptPreserved':
     'Một phần tử <script> ở cấp gốc đã được giữ trong phần đầu tài liệu; nó không chạy trong trình chỉnh sửa.',
+  'io.svg.scriptSaved': 'Script riêng của tệp được lưu cùng với tệp.',
+  'io.lottie.imported': 'Đã nhập hoạt ảnh Lottie.',
+  'io.lottie.previewOriginal': 'Xem trước hoạt ảnh gốc',
   'io.svg.changedOutside':
     'Tệp này đã được thay đổi trong ứng dụng khác nên được mở từ bản vẽ và hoạt ảnh trên dòng thời gian đã bị bỏ.',
 

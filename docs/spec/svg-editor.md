@@ -145,17 +145,30 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
     picture, `image-set()`, `expression()`, `behavior` and `-moz-binding` go, CSS escapes
     read first;
   - the import says "Scripts and event handlers were removed" when anything went.
-    `<script>` at the top level stays in the file's kept head, never run (owner, option A;
-    a "Run script preview" on the separate content origin follows, TODO › Alpha).
+    `<script>` at the top level stays in the file's kept head, never run in the editor
+    (owner, option A, 2026-11-24). **View › Run script preview** (enabled when the drawing
+    has such a script) plays the saved drawing with its scripts in a dialog whose frame is
+    the content origin's `svg-run` page: `sandbox allow-scripts`, no same origin, its own
+    policy `connect-src 'none'`, pictures and fonts only `data:` and `blob:`
+    ([architecture.md](architecture.md), Outside content). Saving or exporting an SVG
+    with such a script says in one line "The file's own script is saved with it."
     Lottie import keeps an expression's static value and never runs it, and loads no image
-    asset (all are skipped with a notice). Acceptance: `apps/svg/src/io/svg-import-safety.test.ts`
+    asset (all are skipped with a notice). Its notice ("Lottie animation imported.", or
+    what was skipped) offers **Preview original animation**: a dialog whose frame is the
+    content origin's `lottie` page, which plays the imported file with lottie-web's full
+    build (MIT, inlined into that page only, loaded only there; NOTICE), expressions
+    included: that page's policy alone allows `'unsafe-eval'`, with `connect-src 'none'`
+    and pictures only `data:` and `blob:`. The dialog is the shared
+    `@gladoffice/ui/content-preview` (`openContentPreview`), drawn at the end of the page. Acceptance: `apps/svg/src/io/svg-import-safety.test.ts`
     (`an imported SVG keeps no frame`, `drops every element that loads or runs, in any
 namespace`, `drops SMIL that rewrites a link, an event handler or a style, or writes a
 remote value`, `a stylesheet keeps @keyframes and its rules but loads nothing`, and every
     animated sample, library asset and fixture `opens with nothing stripped and saves with
 its animation`), `never runs an expression and never loads a remote picture`
     (`io/lottie-import.test.ts`), Chromium and Firefox `frames nothing, runs nothing and loads
-nothing from another site` (`e2e/web/outside-content.spec.ts`).
+nothing from another site`, `Run script preview plays the drawing's script on the content
+origin only`, `Preview original animation plays the Lottie on the content origin`
+    (`e2e/web/outside-content.spec.ts`).
 - **Library assets:** an SVG with `<gladoffice:asset>` metadata and no editor metadata
   opens rigged (bones, IK, swatches; svg-asset-library.md, 11); the model keeps the
   optional `swatches` and `asset` fields, and the Bones panel offers the rig's motions.

@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'Mode Design',
   'menu.view.animateMode': 'Mode Animation',
   'menu.view.snap': 'Alignement magnétique',
+  'menu.view.runScriptPreview': 'Exécuter l’aperçu du script',
+  'preview.close': 'Fermer l’aperçu',
   'menu.assets': 'Ressources',
   'menu.assetsTip': 'Insérer depuis les ressources SVG',
 
@@ -536,6 +538,9 @@ export default {
     'Les scripts et les gestionnaires d’événements ont été supprimés du balisage importé.',
   'io.svg.scriptPreserved':
     'Un élément <script> à la racine a été conservé dans l’en-tête du document ; il n’est pas exécuté dans l’éditeur.',
+  'io.svg.scriptSaved': 'Le script propre au fichier est enregistré avec lui.',
+  'io.lottie.imported': 'Animation Lottie importée.',
+  'io.lottie.previewOriginal': 'Aperçu de l’animation originale',
   'io.svg.changedOutside':
     'Ce fichier a été modifié dans une autre application ; il a donc été ouvert à partir de son dessin et son animation de la chronologie a été abandonnée.',
 

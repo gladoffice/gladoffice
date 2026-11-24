@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'โหมดออกแบบ',
   'menu.view.animateMode': 'โหมดแอนิเมชัน',
   'menu.view.snap': 'ยึดติด',
+  'menu.view.runScriptPreview': 'เรียกใช้ตัวอย่างพร้อมสคริปต์',
+  'preview.close': 'ปิดตัวอย่าง',
   'menu.assets': 'แอสเซ็ต',
   'menu.assetsTip': 'แทรกจากแอสเซ็ต SVG',
 
@@ -513,6 +515,9 @@ export default {
   'io.svg.scriptStripped': 'ลบสคริปต์และตัวจัดการเหตุการณ์ออกจากมาร์กอัปที่นำเข้าแล้ว',
   'io.svg.scriptPreserved':
     'เก็บองค์ประกอบ <script> ระดับราก (root) ไว้ในส่วนหัวของเอกสาร และจะไม่ถูกเรียกใช้ในตัวแก้ไข',
+  'io.svg.scriptSaved': 'สคริปต์ของไฟล์จะถูกบันทึกไปพร้อมกับไฟล์',
+  'io.lottie.imported': 'นำเข้าแอนิเมชัน Lottie แล้ว',
+  'io.lottie.previewOriginal': 'ตัวอย่างแอนิเมชันต้นฉบับ',
   'io.svg.changedOutside':
     'ไฟล์นี้ถูกแก้ไขในแอปพลิเคชันอื่น จึงเปิดจากภาพวาดของไฟล์ และแอนิเมชันบนไทม์ไลน์ถูกละทิ้ง',
 

@@ -594,8 +594,20 @@ export class Editor {
     if (lines.length > 0) showToast(lines.join('\n'), kind)
   }
 
-  showToast(message: string | TranslationMessage, kind: 'info' | 'error' = 'info'): void {
-    this.showToasts([message], kind)
+  showToast(
+    message: string | TranslationMessage,
+    kind: 'info' | 'error' = 'info',
+    action?: { label: string; onClick: () => void },
+  ): void {
+    if (!action) return this.showToasts([message], kind)
+    showToast(
+      typeof message === 'string' ? message : this.translateMessage(message),
+      kind,
+      undefined,
+      {
+        action,
+      },
+    )
   }
 }
 

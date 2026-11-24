@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'Ontwerpmodus',
   'menu.view.animateMode': 'Animatiemodus',
   'menu.view.snap': 'Magnetisch uitlijnen',
+  'menu.view.runScriptPreview': 'Voorbeeld met script uitvoeren',
+  'preview.close': 'Voorbeeld sluiten',
   'menu.assets': 'Grafische elementen',
   'menu.assetsTip': 'Invoegen vanuit SVG-assets',
 
@@ -530,6 +532,9 @@ export default {
     'Scripts en gebeurtenis-handlers zijn verwijderd uit de geïmporteerde markup.',
   'io.svg.scriptPreserved':
     'Een <script>-element op rootniveau is behouden in de documentkop; het wordt niet uitgevoerd in de editor.',
+  'io.svg.scriptSaved': 'Het eigen script van het bestand wordt mee opgeslagen.',
+  'io.lottie.imported': 'Lottie-animatie geïmporteerd.',
+  'io.lottie.previewOriginal': 'Voorbeeld van originele animatie',
   'io.svg.changedOutside':
     'Dit bestand is in een andere app gewijzigd, dus het is geopend vanuit de tekening en de tijdlijnanimatie is verwijderd.',
 

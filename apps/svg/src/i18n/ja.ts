@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'デザインモード',
   'menu.view.animateMode': 'アニメーションモード',
   'menu.view.snap': 'スナップ',
+  'menu.view.runScriptPreview': 'スクリプトのプレビューを実行',
+  'preview.close': 'プレビューを閉じる',
   'menu.assets': '素材',
   'menu.assetsTip': 'SVG素材から挿入',
 
@@ -522,6 +524,9 @@ export default {
     'インポートしたマークアップからスクリプトとイベントハンドラーを削除しました。',
   'io.svg.scriptPreserved':
     'ルートレベルの<script>要素をドキュメントのヘッダーに保持しました。エディターでは実行されません。',
+  'io.svg.scriptSaved': 'ファイル自身のスクリプトは一緒に保存されます。',
+  'io.lottie.imported': 'Lottieアニメーションをインポートしました。',
+  'io.lottie.previewOriginal': '元のアニメーションをプレビュー',
   'io.svg.changedOutside':
     'このファイルは別のアプリで変更されたため、描画内容から開かれ、タイムラインのアニメーションは破棄されました。',
 

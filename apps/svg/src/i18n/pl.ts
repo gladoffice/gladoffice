@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'Tryb projektowania',
   'menu.view.animateMode': 'Tryb animacji',
   'menu.view.snap': 'Przyciąganie',
+  'menu.view.runScriptPreview': 'Uruchom podgląd ze skryptem',
+  'preview.close': 'Zamknij podgląd',
   'menu.assets': 'Zasoby',
   'menu.assetsTip': 'Wstaw z zasobów SVG',
 
@@ -531,6 +533,9 @@ export default {
     'Z zaimportowanych znaczników usunięto skrypty i procedury obsługi zdarzeń.',
   'io.svg.scriptPreserved':
     'Element <script> na poziomie głównym zachowano w nagłówku dokumentu; nie jest uruchamiany w edytorze.',
+  'io.svg.scriptSaved': 'Własny skrypt pliku jest zapisywany razem z nim.',
+  'io.lottie.imported': 'Zaimportowano animację Lottie.',
+  'io.lottie.previewOriginal': 'Podgląd oryginalnej animacji',
   'io.svg.changedOutside':
     'Ten plik został zmieniony w innej aplikacji, więc otwarto go na podstawie rysunku, a animację na osi czasu pominięto.',
 

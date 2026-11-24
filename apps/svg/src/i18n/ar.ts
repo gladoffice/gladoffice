@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'وضع التصميم',
   'menu.view.animateMode': 'وضع التحريك',
   'menu.view.snap': 'الالتصاق',
+  'menu.view.runScriptPreview': 'تشغيل معاينة النص البرمجي',
+  'preview.close': 'إغلاق المعاينة',
   'menu.assets': 'موارد',
   'menu.assetsTip': 'إدراج من موارد SVG',
 
@@ -516,6 +518,9 @@ export default {
   'io.svg.scriptStripped': 'تمت إزالة النصوص البرمجية ومعالجات الأحداث من الترميز المستورد.',
   'io.svg.scriptPreserved':
     'تم الاحتفاظ بعنصر <script> في المستوى الجذري داخل ترويسة المستند؛ ولا يُنفَّذ في المحرر.',
+  'io.svg.scriptSaved': 'يُحفظ النص البرمجي الخاص بالملف معه.',
+  'io.lottie.imported': 'تم استيراد رسوم Lottie المتحركة.',
+  'io.lottie.previewOriginal': 'معاينة الرسوم المتحركة الأصلية',
   'io.svg.changedOutside':
     'تم تغيير هذا الملف في تطبيق آخر، لذا فُتح انطلاقًا من رسمه وأُسقطت الرسوم المتحركة على الخط الزمني.',
 
