@@ -593,8 +593,6 @@ export default {
     'Mehrere Flächen bei {path} wurden auf die erste unterstützte Fläche reduziert.',
   'io.lottie.multipleStrokes':
     'Mehrere Konturen bei {path} wurden auf die erste unterstützte Kontur reduziert.',
-  'io.lottie.animatedGeometry':
-    'Eine animierte Geometrie vom Typ {shape} bei {path} wird nicht unterstützt; ihre ersten Werte wurden verwendet.',
   'io.lottie.unsupportedShape':
     'Der nicht unterstützte Formtyp „{type}“ bei {path} wurde übersprungen.',
   'io.lottie.unsupportedLayer':

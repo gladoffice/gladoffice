@@ -2,6 +2,7 @@
 // Lottie import, part 1 (lottie-import.ts): the import context types, JSON access, animated
 // properties and tracks, the layer transform and skew, colours, shape paths and style.
 import { sampleTrack } from '../engine/sample'
+import type { Clipper } from '../agent/boolean'
 import { applyMatrix, clamp, matrixForTransform } from '../model/geometry'
 import type { TranslationMessage, TranslationVars } from '../i18n'
 import { bakedTrack, valueAt } from './lottie-import-sample'
@@ -35,6 +36,8 @@ export interface ImportContext {
   nodes: Record<string, SceneNode>
   tracks: AnimTrack[]
   usedIds: Set<string>
+  /** the boolean ops, for merge paths; without them merged shapes stay separate */
+  clipper?: Clipper
 }
 
 export interface ParsedKeyframe<T> {
@@ -450,7 +453,8 @@ function zeroTangent(value: Vec2): boolean {
   return Math.abs(value.x) < 1e-9 && Math.abs(value.y) < 1e-9
 }
 
-export function shapeToPath(shape: BezierShape): string {
+/** Path data for a Lottie shape; with `curves`, every segment is a cubic (one structure for all keys). */
+export function shapeToPath(shape: BezierShape, curves = false): string {
   if (shape.sourcePath !== undefined) return shape.sourcePath
   if (shape.vertices.length === 0) return ''
   const commands = [`M${formatNumber(shape.vertices[0].x)} ${formatNumber(shape.vertices[0].y)}`]
@@ -459,7 +463,7 @@ export function shapeToPath(shape: BezierShape): string {
     const current = shape.vertices[index]
     const outgoing = shape.outTangents[index - 1]
     const incoming = shape.inTangents[index]
-    if (zeroTangent(outgoing) && zeroTangent(incoming)) {
+    if (!curves && zeroTangent(outgoing) && zeroTangent(incoming)) {
       commands.push(`L${formatNumber(current.x)} ${formatNumber(current.y)}`)
     } else {
       commands.push(
@@ -472,7 +476,7 @@ export function shapeToPath(shape: BezierShape): string {
     const first = shape.vertices[0]
     const outgoing = shape.outTangents.at(-1)!
     const incoming = shape.inTangents[0]
-    if (!zeroTangent(outgoing) || !zeroTangent(incoming)) {
+    if (curves || !zeroTangent(outgoing) || !zeroTangent(incoming)) {
       commands.push(
         `C${formatNumber(last.x + outgoing.x)} ${formatNumber(last.y + outgoing.y)} ${formatNumber(first.x + incoming.x)} ${formatNumber(first.y + incoming.y)} ${formatNumber(first.x)} ${formatNumber(first.y)}`,
       )

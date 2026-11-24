@@ -565,8 +565,6 @@ export default {
   'io.lottie.unsupportedGradient': 'شكل التدرج اللوني في {path} غير مدعوم وتم تخطيه.',
   'io.lottie.multipleFills': 'تم تقليص التعبئات المتعددة في {path} إلى أول تعبئة مدعومة.',
   'io.lottie.multipleStrokes': 'تم تقليص الحدود المتعددة في {path} إلى أول حد مدعوم.',
-  'io.lottie.animatedGeometry':
-    'هندسة {shape} المتحركة في {path} غير مدعومة؛ تم استخدام قيمها الأولى.',
   'io.lottie.unsupportedShape': 'تم تخطي نوع الشكل غير المدعوم “{type}” في {path}.',
   'io.lottie.unsupportedLayer': 'تم تخطي طبقة {type} غير المدعومة “{name}”.',
   'io.lottie.matteIgnored': 'الماتّ على الطبقة “{name}” غير مدعوم وتم تجاهله.',

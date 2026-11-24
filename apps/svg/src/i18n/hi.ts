@@ -576,8 +576,6 @@ export default {
   'io.lottie.multipleFills': '{path} पर एकाधिक फ़िल घटाकर पहले समर्थित फ़िल तक सीमित किए गए।',
   'io.lottie.multipleStrokes':
     '{path} पर एकाधिक स्ट्रोक घटाकर पहले समर्थित स्ट्रोक तक सीमित किए गए।',
-  'io.lottie.animatedGeometry':
-    '{path} पर ऐनिमेटेड {shape} ज्यामिति असमर्थित है; उसके पहले मानों का उपयोग किया गया।',
   'io.lottie.unsupportedShape': '{path} पर असमर्थित आकृति प्रकार “{type}” छोड़ दिया गया।',
   'io.lottie.unsupportedLayer': 'असमर्थित {type} लेयर “{name}” छोड़ दी गई।',
   'io.lottie.matteIgnored': 'लेयर “{name}” पर मैट असमर्थित है और उसे अनदेखा किया गया।',

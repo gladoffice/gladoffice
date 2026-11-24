@@ -557,8 +557,6 @@ export default {
   'io.lottie.unsupportedGradient': 'צורת מעבר צבעים ב-{path} אינה נתמכת ולכן דולגה.',
   'io.lottie.multipleFills': 'כמה מילויים ב-{path} צומצמו למילוי הנתמך הראשון.',
   'io.lottie.multipleStrokes': 'כמה קווי מתאר ב-{path} צומצמו לקו המתאר הנתמך הראשון.',
-  'io.lottie.animatedGeometry':
-    'גאומטריה מונפשת של {shape} ב-{path} אינה נתמכת; נעשה שימוש בערכים הראשונים שלה.',
   'io.lottie.unsupportedShape': 'סוג הצורה הלא נתמך “{type}” ב-{path} דולג.',
   'io.lottie.unsupportedLayer': 'שכבת {type} לא נתמכת “{name}” דולגה.',
   'io.lottie.matteIgnored': 'מט בשכבה “{name}” אינו נתמך והוזנח.',

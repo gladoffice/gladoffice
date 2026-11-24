@@ -544,7 +544,6 @@ export default {
   'io.lottie.unsupportedGradient': '{path}处的渐变形状不受支持，已跳过。',
   'io.lottie.multipleFills': '{path}处的多个填充已精简为第一个受支持的填充。',
   'io.lottie.multipleStrokes': '{path}处的多个描边已精简为第一个受支持的描边。',
-  'io.lottie.animatedGeometry': '{path}处的{shape}几何动画不受支持，已改用其第一组值。',
   'io.lottie.unsupportedShape': '已跳过{path}处不支持的形状类型“{type}”。',
   'io.lottie.unsupportedLayer': '已跳过不支持的{type}图层“{name}”。',
   'io.lottie.matteIgnored': '图层“{name}”上的轨道遮罩不受支持，已忽略。',

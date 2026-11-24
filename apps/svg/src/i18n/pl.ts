@@ -590,8 +590,6 @@ export default {
     'Wiele wypełnień w {path} ograniczono do pierwszego obsługiwanego wypełnienia.',
   'io.lottie.multipleStrokes':
     'Wiele obrysów w {path} ograniczono do pierwszego obsługiwanego obrysu.',
-  'io.lottie.animatedGeometry':
-    'Animowana geometria kształtu {shape} w {path} nie jest obsługiwana; użyto jej pierwszych wartości.',
   'io.lottie.unsupportedShape': 'Nieobsługiwany typ kształtu „{type}” w {path} został pominięty.',
   'io.lottie.unsupportedLayer': 'Nieobsługiwana warstwa {type} „{name}” została pominięta.',
   'io.lottie.matteIgnored':

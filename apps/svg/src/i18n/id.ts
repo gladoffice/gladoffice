@@ -579,8 +579,6 @@ export default {
     'Beberapa isi pada {path} dikurangi menjadi isi pertama yang didukung.',
   'io.lottie.multipleStrokes':
     'Beberapa goresan pada {path} dikurangi menjadi goresan pertama yang didukung.',
-  'io.lottie.animatedGeometry':
-    'Geometri {shape} beranimasi pada {path} tidak didukung; nilai pertamanya digunakan.',
   'io.lottie.unsupportedShape': 'Tipe bentuk “{type}” pada {path} tidak didukung dan dilewati.',
   'io.lottie.unsupportedLayer': 'Layer {type} “{name}” tidak didukung dan dilewati.',
   'io.lottie.matteIgnored': 'Matte pada layer “{name}” tidak didukung dan diabaikan.',

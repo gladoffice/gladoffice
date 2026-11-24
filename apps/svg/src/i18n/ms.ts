@@ -587,8 +587,6 @@ export default {
     'Berbilang isian pada {path} telah dikurangkan kepada isian pertama yang disokong.',
   'io.lottie.multipleStrokes':
     'Berbilang strok pada {path} telah dikurangkan kepada strok pertama yang disokong.',
-  'io.lottie.animatedGeometry':
-    'Geometri {shape} teranimasi pada {path} tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.unsupportedShape':
     'Jenis bentuk “{type}” yang tidak disokong pada {path} telah dilangkau.',
   'io.lottie.unsupportedLayer': 'Lapisan {type} “{name}” yang tidak disokong telah dilangkau.',

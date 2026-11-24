@@ -581,8 +581,6 @@ export default {
   'io.lottie.unsupportedGradient': 'Фигура с градиентом в {path} не поддерживается и пропущена.',
   'io.lottie.multipleFills': 'Несколько заливок в {path} сокращены до первой поддерживаемой.',
   'io.lottie.multipleStrokes': 'Несколько обводок в {path} сокращены до первой поддерживаемой.',
-  'io.lottie.animatedGeometry':
-    'Анимированная геометрия ({shape}) в {path} не поддерживается; использованы её первые значения.',
   'io.lottie.unsupportedShape': 'Неподдерживаемый тип фигуры «{type}» в {path} пропущен.',
   'io.lottie.unsupportedLayer': 'Неподдерживаемый слой «{name}» типа {type} пропущен.',
   'io.lottie.matteIgnored': 'Матовый слой у слоя «{name}» не поддерживается и проигнорирован.',

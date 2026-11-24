@@ -582,8 +582,6 @@ export default {
     'Nhiều màu tô tại {path} đã được rút gọn còn màu tô đầu tiên được hỗ trợ.',
   'io.lottie.multipleStrokes':
     'Nhiều nét viền tại {path} đã được rút gọn còn nét viền đầu tiên được hỗ trợ.',
-  'io.lottie.animatedGeometry':
-    'Hình học {shape} hoạt ảnh tại {path} không được hỗ trợ; đã dùng các giá trị đầu tiên của nó.',
   'io.lottie.unsupportedShape': 'Kiểu hình “{type}” không được hỗ trợ tại {path} đã bị bỏ qua.',
   'io.lottie.unsupportedLayer': 'Lớp {type} “{name}” không được hỗ trợ nên đã bị bỏ qua.',
   'io.lottie.matteIgnored': 'Matte trên lớp “{name}” không được hỗ trợ và đã bị bỏ qua.',

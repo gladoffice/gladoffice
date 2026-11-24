@@ -618,8 +618,14 @@ export const en = {
   'io.lottie.multipleFills': 'Multiple fills at {path} were reduced to the first supported fill.',
   'io.lottie.multipleStrokes':
     'Multiple strokes at {path} were reduced to the first supported stroke.',
-  'io.lottie.animatedGeometry':
-    'Animated {shape} geometry at {path} is unsupported; its first values were used.',
+  'io.lottie.animatedRoundCorners':
+    'Animated rounded corners at {path} are unsupported; their first radius was used.',
+  'io.lottie.trimIndividually':
+    'Trim paths at {path} trim shapes one after another; each shape was trimmed on its own.',
+  'io.lottie.mergeSeparate':
+    'Merge paths at {path} could not combine the shapes before them; they were kept separate.',
+  'io.lottie.animatedRepeater':
+    'Animated repeater at {path} is unsupported; its first values were used.',
   'io.lottie.unsupportedShape': 'Unsupported shape type “{type}” at {path} was skipped.',
   'io.lottie.unsupportedLayer': 'Unsupported {type} layer “{name}” was skipped.',
   'io.lottie.matteIgnored': 'Matte on layer “{name}” is unsupported and was ignored.',

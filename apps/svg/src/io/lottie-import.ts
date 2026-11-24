@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Lottie import: the entry (docs/spec/svg-editor.md, Lottie import). The layers are in
 // lottie-import-layers.ts, a shape list in lottie-import-shapes.ts.
+import type { Clipper } from '../agent/boolean'
 import type { TranslationMessage } from '../i18n'
 import type { Project, SceneNode } from '../model/types'
 import {
@@ -43,8 +44,14 @@ function fontsByName(root: JsonObject): Map<string, JsonObject> {
   return fonts
 }
 
-/** Import a Lottie (bodymovin 5.x) animation as an editor document. */
-export function importLottie(json: Record<string, unknown>): {
+/**
+ * Import a Lottie (bodymovin 5.x) animation as an editor document. Merge paths combine
+ * shapes with the boolean ops only when `options.clipper` is given (loaded by the caller).
+ */
+export function importLottie(
+  json: Record<string, unknown>,
+  options: { clipper?: Clipper } = {},
+): {
   project: Project
   warnings: string[]
   warningMessages: TranslationMessage[]
@@ -72,6 +79,7 @@ export function importLottie(json: Record<string, unknown>): {
     nodes: Object.create(null) as Record<string, SceneNode>,
     tracks: [],
     usedIds: new Set(),
+    clipper: options.clipper,
   }
   if (!/^5\./.test(version)) {
     warn(
