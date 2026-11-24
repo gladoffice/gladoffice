@@ -109,5 +109,9 @@ describe('shared pattern helpers', () => {
   it('tells calendar dates from times', () => {
     expect(isCalendarDatePattern('[$]dd/mm/yyyy')).toBe(true)
     expect(isCalendarDatePattern('[h]:mm')).toBe(false)
+    // ElapsedFormatTests.xlsx: numfmt types elapsed seconds as a date
+    expect(isCalendarDatePattern('[s]')).toBe(false)
+    expect(isCalendarDatePattern('[ss].000')).toBe(false)
+    expect(formatCellValue('[s].000', 1.5, { date1904: true })).toBe('129600.000')
   })
 })

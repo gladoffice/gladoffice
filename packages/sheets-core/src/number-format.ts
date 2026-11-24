@@ -34,6 +34,9 @@ export function patternType(pattern: string): string {
     } catch {
       type = 'unknown'
     }
+    // numfmt types elapsed seconds ([s], [ss].000) as a date; like [h] and [m] they are a
+    // duration, whose magnitude the 1904 shift must not touch
+    if (type === 'date' && /\[s+\]/i.test(pattern.replace(/"[^"]*"/g, ''))) type = 'time'
     if (patternTypeCache.size > 5_000) patternTypeCache.clear()
     patternTypeCache.set(pattern, type)
   }
