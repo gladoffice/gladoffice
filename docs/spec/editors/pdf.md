@@ -50,6 +50,13 @@ language download in a browser, never in the desktop app`
 else the UI language, and remembers a choice` (`tests/app/svelte-dialogs.test.ts`),
   `the PDF agent's OCR codes are the shared OCR language codes`
   (`tests/engine/ocr-languages.test.ts`).
+- **Search keeps the window responsive.** Search (the search bar) searches one page at a
+  time and gives the thread back between pages (`yieldToMain`), so typing and scrolling go
+  on during a search of a long document. Its hits show as they are found, page by page, and
+  the first one is shown as soon as it is found. The next keystroke, an option change or a
+  new document stops the search in progress; its later pages are never searched.
+  Acceptance: `searchDocument gives the thread back between pages and streams the hits`,
+  `searchDocument stops at the next page once aborted` (`tests/engine/search-document.test.ts`).
 - **Languages:** the UI is translated from 4 languages to 21. The last requested
   language wins: a slower locale load that a later switch superseded (including a
   switch back to the current language) is discarded.

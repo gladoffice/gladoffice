@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { ChevronDown, ChevronUp, X } from 'lucide';
-  import { searchDocument } from '@/engine/pdfium/textsel';
+  import { searchDocument, type SearchHit } from '@/engine/pdfium/textsel';
   import { documentStore } from '@/app/stores/documentStore';
   import { annotationStore } from '@/app/stores/annotationStore';
   import { viewStore } from '@/app/stores/viewStore';
@@ -30,12 +30,39 @@
       st.setFindHits([], -1);
       return;
     }
+    // the next keystroke, option or document stops this search (pdf.md, Search keeps the
+    // window responsive); hits show page by page, at most every 100 ms
+    const controller = new AbortController();
+    let shown = 0;
+    let lastShown = 0;
+    const show = (found: readonly SearchHit[]) => {
+      if (!shown && found[0]) viewStore.getState().goToPage(found[0].pageIndex);
+      // the first hits start at the first; later pages keep the one the user moved to
+      const current = shown ? annotationStore.getState().findCurrent : 0;
+      st.setFindHits(found.slice(), found.length ? Math.max(0, current) : -1);
+      shown = found.length;
+      lastShown = performance.now();
+    };
     const timer = setTimeout(() => {
-      const found = searchDocument(doc, text, options);
-      st.setFindHits(found, found.length ? 0 : -1);
-      if (found[0]) viewStore.getState().goToPage(found[0].pageIndex);
+      void searchDocument(doc, text, options, {
+        signal: controller.signal,
+        onHits: (found) => {
+          if (!shown || performance.now() - lastShown >= 100) show(found);
+        },
+      })
+        .then((found) => {
+          if (found && !controller.signal.aborted && (found.length !== shown || !found.length))
+            show(found);
+        })
+        .catch((error: unknown) => {
+          // the document was replaced or closed under the search: the next one starts over
+          if (!doc.isDisposed) console.error('search failed', error);
+        });
     }, 150);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   });
 
   function step(dir: 1 | -1) {

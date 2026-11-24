@@ -4,6 +4,7 @@ import type { PdfDocument } from './document';
 import type { Rect } from './links';
 import { readF64, withAlloc, withUtf16 } from './memory';
 import { withTextPage } from './text';
+import { yieldToMain } from '@gladoffice/platform/yield-to-main';
 
 const FIND_MATCH_CASE = 1;
 const FIND_WHOLE_WORD = 2;
@@ -139,12 +140,34 @@ export function searchPage(
   }));
 }
 
-export function searchDocument(
+export interface DocumentSearch {
+  /** Stops the search before its next page; the result is then null. */
+  signal?: AbortSignal;
+  /** All hits found so far, after each page that had some. */
+  onHits?: (hits: SearchHit[]) => void;
+  /** Searches one page; default `searchPage` on this thread. */
+  page?: (index: number) => SearchHit[] | Promise<SearchHit[]>;
+}
+
+/**
+ * Every hit in the document, one page at a time, giving the thread back between pages
+ * (docs/spec/editors/pdf.md, Search keeps the window responsive). Null once aborted.
+ */
+export async function searchDocument(
   doc: PdfDocument,
   query: string,
   opts: { matchCase?: boolean; wholeWord?: boolean } = {},
-): SearchHit[] {
+  run: DocumentSearch = {},
+): Promise<SearchHit[] | null> {
   const out: SearchHit[] = [];
-  for (let i = 0; i < doc.pageCount; i++) out.push(...searchPage(doc, i, query, opts));
+  const pages = doc.pageCount;
+  for (let i = 0; i < pages; i++) {
+    if (run.signal?.aborted) return null;
+    const hits = run.page ? await run.page(i) : searchPage(doc, i, query, opts);
+    if (run.signal?.aborted) return null;
+    for (const hit of hits) out.push(hit);
+    if (hits.length) run.onHits?.(out);
+    await yieldToMain();
+  }
   return out;
 }
