@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import CanvasScrollbars from '@gladoffice/ui/svelte/CanvasScrollbars.svelte'
   import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   import { setContext, untrack } from 'svelte'
   import { createRenderIdScope } from '../../io/render-ids'
@@ -133,6 +134,25 @@
   const textFontKey = $derived(JSON.stringify(textFaces(project)))
   $effect(() => {
     if (textFontKey !== '[]') untrack(() => void loadTextFonts(project))
+  })
+
+  // The canvas's size and the artboard on it, for the scrollbars (docs/spec/svg-editor.md,
+  // Zoom): the artboard is centred on the canvas, moved by the pan.
+  let viewSize = $state({ width: 0, height: 0 })
+  $effect(() => {
+    const el = workspace
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const measure = () => (viewSize = { width: el.clientWidth, height: el.clientHeight })
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  })
+  const artboardBox = $derived({
+    x: viewSize.width / 2 + panX - (artboardWidth * zoom) / 2,
+    y: viewSize.height / 2 + panY - (artboardHeight * zoom) / 2,
+    width: artboardWidth * zoom,
+    height: artboardHeight * zoom,
   })
 
   // A new artboard size fits the view once, as soon as the workspace has a size.
@@ -437,6 +457,13 @@
       />
     {/if}
 
+    <CanvasScrollbars
+      view={viewSize}
+      content={artboardBox}
+      margin={56}
+      onPan={(dx, dy) => editor.viewport.setViewport(zoom, panX + dx, panY + dy)}
+    />
+
     <!-- the shared zoom group, loaded after the editor's first open (svg-editor.md, Zoom) -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
@@ -451,7 +478,7 @@
         keys={t('shortcuts.keys.open')}
         onclick={() => (editor.view.shortcutsOpen = true)}
       />
-      {#await Promise.all([zoomGroup, viewTools]) then [{ default: ZoomGroup }, { default: ViewTools }]}
+      {#await Promise.all( [zoomGroup, viewTools] ) then [{ default: ZoomGroup }, { default: ViewTools }]}
         <ZoomGroup
           {zoom}
           min={ZOOM_MIN}
@@ -504,7 +531,11 @@
               onHand={() => editor.tool.setTool('hand')}
               onZoom={() => editor.tool.setTool('zoom')}
               onZoomMode={(out) => (editor.tool.zoomOut = out)}
-              commands={{ hand: 'svg.tool.hand', zoomIn: 'svg.zoomTool.in', zoomOut: 'svg.zoomTool.out' }}
+              commands={{
+                hand: 'svg.tool.hand',
+                zoomIn: 'svg.zoomTool.in',
+                zoomOut: 'svg.zoomTool.out',
+              }}
               buttonClass="zoom-button view-tool"
             />
           {/snippet}
