@@ -145,10 +145,8 @@ async function loadEditor() {
  * shows the file's cached values, so its formulas are not compared. The grid's text is the editor's
  * (`editorText`) of what the editor shows.
  */
-async function editorStage({ book, sheets, date1904, formulaCells, models }) {
+async function editorStage({ editor, book, sheets, date1904, formulaCells, models }) {
   let t = Date.now()
-  const editor = await loadEditor()
-  lap('editor-load', t)
   const key = (sheet, row, column) => `${sheet}\u0000${row}\u0000${column}`
   const capped = formulaCells.length > options.maxFormulas
   const toCompare = capped ? formulaCells.slice(0, options.maxFormulas) : formulaCells
@@ -277,6 +275,12 @@ async function main() {
   }
   flush()
 
+  // the editor's engine, loaded from its bundle: it decides how much of the workbook is read
+  t = Date.now()
+  const editor = options.engine === 'univer' ? await loadEditor() : null
+  lap('editor-load', t)
+  const wholeBook = editor !== null && result.load.cells <= editor.FORMULA_MODE_MAX_CELLS
+
   // values: every cell the grid would show, and the formula cells (cached value, formula)
   t = Date.now()
   const formulaCells = []
@@ -315,8 +319,9 @@ async function main() {
         if (span.styleIndex !== undefined)
           for (let c = span.startColumn; c <= span.endColumn && c < sheet.columnCount; c++)
             columnStyles.set(c, span.styleIndex)
-      const rows = Math.min(sheet.rowCount, options.maxRows)
-      const columns = Math.min(sheet.columnCount, MAX_COLUMNS)
+      // the editor recalculates a small workbook whole: its formulas need every cell they name
+      const rows = wholeBook ? sheet.rowCount : Math.min(sheet.rowCount, options.maxRows)
+      const columns = wholeBook ? sheet.columnCount : Math.min(sheet.columnCount, MAX_COLUMNS)
       if (rows < sheet.rowCount) entry.truncatedRows = sheet.rowCount - rows
       const height = Math.max(1, Math.floor(READ_CELLS / Math.max(1, columns)))
       for (let startRow = 0; startRow < rows && columns > 0; startRow += height) {
@@ -372,7 +377,7 @@ async function main() {
   flushGrid()
 
   if (options.engine === 'univer') {
-    await editorStage({ book, sheets, date1904, formulaCells, models })
+    await editorStage({ editor, book, sheets, date1904, formulaCells, models })
     flush()
     flushGrid()
     return
