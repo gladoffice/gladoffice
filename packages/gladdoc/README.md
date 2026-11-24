@@ -1,0 +1,64 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# @gladoffice/gladdoc
+
+The `.gladdoc` codec: a Word package as git-friendly text and back. One block per line (a
+long paragraph one sentence per line), an 8-hex id at the left of each block, one file per
+comment, note, style, list definition, picture and verbatim XML fragment, and no counters
+or save times. A codec at the package boundary: docx bytes in, entries out, and back. It
+reads and writes OOXML itself and calls no engine function. A core package (no browser
+globals, no UI).
+
+## API
+
+One export, `.` (`src/index.ts`). Everything is synchronous.
+
+- `docxToGladdoc(docx, { previous?, wrap?, name? })`: the entries of a `.gladdoc`.
+  `previous` is the document the file held before this save; the blocks that survive keep
+  their ids and the list instances their symbols, so an edit changes only its lines.
+- `gladdocToDocx(files)`: a valid docx; throws `GladdocError` on the first error
+  `checkGladdoc` reports.
+- `packGladdoc(files)` / `unpackGladdoc(zip)`: the ZIP form (stored `mimetype` first,
+  sorted entries, dated 1980-01-01). `unpackGladdoc` caps entry count and sizes
+  (`@gladoffice/zip-gate`'s limits).
+- `isGladdocZip(bytes)`: the stored `mimetype`, read from the local header.
+- `checkGladdoc(files)`: `GladdocIssue[]` (code, path, line, message, severity).
+- `GladdocError` (`code`, `path`, `line`, `detail`), `GladdocFiles` (`Map<string,
+  Uint8Array>` by entry path, the same for both forms), `GLADDOC_MIMETYPE`, `GLADDOC_SCHEMA`.
+
+## Layout
+
+- `src/encode.ts`, `decode.ts`: the two directions; `load.ts` opens and normalises a docx.
+- `src/symbolic.ts`: document-global integers to symbols and back; `reconcile.ts`: ids
+  carried from the previous version.
+- `src/blocks.ts` (paragraphs, tables, raw), `inline.ts` (runs, links, atoms, sentences),
+  `gdt.ts` (block lines), `canon.ts` (the canonical form every block is verified against).
+- `src/document.ts` (document.json, strict), `check.ts`, `container.ts`, `opc.ts`
+  (ZIP, hashes, relationships), `xml.ts`, `known.ts`, `errors.ts`.
+- `tests/compare.ts`, `engine-model.ts`, `corpus.ts`: test helpers (part comparison after
+  the declared normalisations, the Docs engine's model).
+- `tools/word-corpus.ts`: the Word corpus sweep,
+  `bun packages/gladdoc/tools/word-corpus.ts [corpus dir] [--all] [--limit N] [--out file]`
+  (default `../tmp/office-corpus`; per feature flag of its `MANIFEST.tsv`).
+
+## Test
+
+`bun run --filter @gladoffice/gladdoc test` and `bun run --filter @gladoffice/gladdoc
+typecheck`: every repo sample docx round-trips (parts and the Docs engine's model),
+determinism, refusals, the two forms, a fuzz of the inline codec, the format page's
+examples and tables. The git merge scenarios and the one-word edit through the real Docs
+engine save are in `packages/cli/tests/gladdoc-merge.test.ts`.
+
+## Rules
+
+- The writer writes a block as text only when its text decodes back to the same canonical
+  XML; anything else is verbatim (`raw/`). Never drop content.
+- The same docx gives the same bytes: no clock, no random symbol without a previous
+  version, fixed order.
+- Untrusted input: every ZIP is read through the capped reader, and XML parsing fails
+  with a `GladdocError`, never a hang.
+
+## Spec
+
+[docs/spec/gladdoc.md](../../docs/spec/gladdoc.md); the public reference is
+[docs/format/gladdoc.md](../../docs/format/gladdoc.md).

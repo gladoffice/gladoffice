@@ -130,8 +130,9 @@ Unit (`packages/gladdoc/tests`):
 `the Word corpus round-trips` (external corpus at `tmp/office-corpus/docx/`, skipped when
 absent; per feature flag).
 
-Format page (`apps/web/tests/format-docs.test.ts`): `docs/format/gladdoc.md`'s examples open
-with the real reader and its tables match the code.
+Format page (`packages/gladdoc/tests/format-doc.test.ts`, as `.gladmusic`'s page is tested
+in its package): `docs/format/gladdoc.md`'s examples open with the real reader and its tables
+match the code.
 
 Docs and shell: `a .gladdoc opens in Docs`, `Save As .gladdoc reopens the tab on the saved
 file`, `saving a .gladdoc carries the ids of the opened file`, `the .gladdoc codec is not in
