@@ -35,6 +35,33 @@ parts along`, `whole-part reads above the engine's allocation limit are refused`
   Acceptance: `yearfrac_matches_excel_cached_whole_days`, `live date formulas use the
 workbook epoch`, `YEARFRAC truncates times and uses actual/actual`, `1904 formula
 durations display negatives and rounded zero`.
+- **Formula results the corpus checks (2026-11-24, found by the value-fidelity harness,
+  `tools/sheets-fidelity`):** in live recalculation (Univer)
+  - `TEXT` in a 1904 workbook formats a calendar-date pattern in the workbook's epoch
+    (17816.6 under `d-m-y` is `11-10-52`, not 1900's `10-10-48`); time-only and elapsed
+    patterns keep the serial's magnitude, as the grid does. A logical value is formatted
+    as the text `TRUE` or `FALSE`, so a text section applies (`TEXT(TRUE, ";;;-@-")` is
+    `-TRUE-`), and the result is text.
+  - a 3D reference used as a function argument, `SUM(Sheet1:Sheet4!C1)` or
+    `SUM('Jan:Mar'!A1:B2)`, reads that cell or range on every sheet from the first named
+    to the last in tab order (Univer read only the first sheet). The formula text, the
+    formula bar and the file keep the 3D form; only the engine reads the expansion. A 3D
+    reference anywhere else (`=Sheet1:Sheet3!A1`, `SUM(Sheet1:Sheet3!A1*2)`) is left to
+    the engine, as Excel answers `#VALUE!` there.
+
+  Acceptance (unit, `apps/sheets/tests/text-function.test.ts`):
+  `TEXT formats calendar dates in the workbook epoch`,
+  `TEXT formats logical values as TRUE and FALSE text`;
+  (`apps/sheets/tests/formula-3d-reference.test.ts`):
+  `a 3D reference argument expands to one argument per sheet in tab order`,
+  `references that are not 3D arguments are left alone`,
+  `SUM over a 3D reference adds the cell on every sheet`.
+  Not fixed here: IronCalc (the CLI and the recalculation overlay) still answers
+  `#VALUE!` for 3D references and for `OFFSET` with a negative height or width, `#REF!`
+  for `INDIRECT` of a defined name, and formats `TEXT` in 1900 dates; each is in
+  `ironcalc_base`, which is not vendored (TODO.md). `TEXT`'s `a/p` marker and negative
+  elapsed times (`[h]:mm` of -3.14) follow the grid's formatter (`numfmt`), so they are
+  fixed with the grid's display.
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline
   shifts, double and cell-wide accounting underlines render in the grid and print.
