@@ -524,11 +524,13 @@ the mode switch open what they name`.
     unknown name is refused, naming it), and the MCP `convert` tool's `.svg` → `svg`
     route with `options.svgo`. Same code, same defaults.
   - Acceptance (`io/svg-optimize.test.ts`, `ExportDialog.optimize.test.ts`,
-    `packages/cli/tests/svg.test.ts`): `the optimized SVG has no editor model or editor
+    `packages/cli/tests/svg-export.test.ts`, `e2e/web/svg-export.spec.ts`: `the Optimized SVG
+keeps the bone animation playing and drops the editor model`): `the optimized SVG has no editor model or editor
 attributes and keeps keyframes, SMIL, title and desc`, `a shape that fades in from opacity 0
 is kept`, `a bone character keeps its wrapper groups`, `an animated rect keeps its
 geometry attributes`, `the options are SVGO's defaults but for the documented ones`,
-`unknown options are refused`, `the tab loads SVGO only when chosen`, `the choices are
+`unknown options are refused, numbers are clamped`, `the tab loads SVGO only when chosen and
+downloads the optimized file`, `the choices are
 remembered and Reset to defaults restores them`, `svg export --format optimized writes the
 same bytes as the dialog`.
 - **PDF** (agent Alpha pack, 2026-11-18; audit V10): the drawing at the playhead (the

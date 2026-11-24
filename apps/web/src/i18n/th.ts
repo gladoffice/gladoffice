@@ -613,6 +613,7 @@ export default {
   saveFormat_glad: 'ดีไซน์ GladOffice (.glad)',
   saveFormat_lottie: 'ภาพเคลื่อนไหว Lottie (.json)',
   saveFormat_dotlottie: 'ภาพเคลื่อนไหว dotLottie (.lottie)',
+  saveFormat_svg_optimized: 'SVG แบบลดขนาดไฟล์ (.svg)',
   saveFormat_apng: 'PNG แบบเคลื่อนไหว (.apng)',
   saveFormat_slides_webp: 'WebP แบบเคลื่อนไหว (.webp)',
   saveFormat_design_webp: 'WebP แบบเคลื่อนไหว (.webp)',

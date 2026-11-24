@@ -623,6 +623,7 @@ export default {
   saveFormat_glad: 'Thiết kế GladOffice (.glad)',
   saveFormat_lottie: 'Hoạt ảnh Lottie (.json)',
   saveFormat_dotlottie: 'Hoạt ảnh dotLottie (.lottie)',
+  saveFormat_svg_optimized: 'SVG tối ưu hóa (.svg)',
   saveFormat_apng: 'PNG động (.apng)',
   saveFormat_slides_webp: 'WebP động (.webp)',
   saveFormat_design_webp: 'WebP động (.webp)',

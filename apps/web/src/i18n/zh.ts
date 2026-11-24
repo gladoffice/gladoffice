@@ -588,6 +588,7 @@ export default {
   saveFormat_glad: 'GladOffice设计(.glad)',
   saveFormat_lottie: 'Lottie动画(.json)',
   saveFormat_dotlottie: 'dotLottie动画(.lottie)',
+  saveFormat_svg_optimized: '优化版SVG(.svg)',
   saveFormat_apng: 'PNG动图(.apng)',
   saveFormat_slides_webp: 'WebP动图(.webp)',
   saveFormat_design_webp: 'WebP动图(.webp)',

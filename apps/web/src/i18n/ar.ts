@@ -615,6 +615,7 @@ export default {
   saveFormat_glad: 'تصميم GladOffice (.glad)',
   saveFormat_lottie: 'رسوم Lottie المتحركة (.json)',
   saveFormat_dotlottie: 'رسوم dotLottie المتحركة (.lottie)',
+  saveFormat_svg_optimized: 'SVG محسّن (.svg)',
   saveFormat_apng: 'صورة PNG متحركة (.apng)',
   saveFormat_slides_webp: 'صورة WebP متحركة (.webp)',
   saveFormat_design_webp: 'صورة WebP متحركة (.webp)',
