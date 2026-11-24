@@ -125,13 +125,13 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
   // come alone, as its docx cannot be read until they are fixed
   const gladdoc = readGladdoc(path)
   const issues = gladdoc ? checkGladdoc(gladdoc.files) : []
-  if (issues.length)
+  if (issues.some((i) => i.severity === 'error'))
     return checkResult(
       path,
       issues.map((i) => ({
         code: `gladdoc_${i.code}`,
-        level: 'error' as const,
-        path: `${i.path ?? ''}${i.line ? `:${i.line}` : ''}`,
+        level: i.severity,
+        path: `${i.path}${i.line ? `:${i.line}` : ''}`,
         message: i.message,
       })),
       DOCS_CHECKS,

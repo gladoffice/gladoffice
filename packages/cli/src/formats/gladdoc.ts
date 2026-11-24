@@ -9,6 +9,7 @@ import { basename, extname } from 'node:path'
 import {
   docxToGladdoc,
   gladdocToDocx,
+  GladdocError,
   packGladdoc,
   unpackGladdoc,
   type GladdocFiles,
@@ -28,13 +29,12 @@ export interface GladdocSource {
 
 /** The codec's typed error, worded with its file and line. */
 function codecError(err: unknown, path: string): never {
-  if (err instanceof CliError) throw err
-  const e = err as { code?: string; path?: string; line?: number; message?: string }
-  const where = e.path ? ` (${e.path}${e.line ? `:${e.line}` : ''})` : ''
+  if (!(err instanceof GladdocError)) throw err
+  const where = err.path ? ` (${err.path}${err.line ? `:${err.line}` : ''})` : ''
   throw new CliError(
     EXIT.conversion,
-    `${basename(path)} is not a valid .gladdoc${where}: ${e.message ?? String(err)}`,
-    { gladdoc_error: e.code, file: e.path, line: e.line },
+    `${basename(path)} is not a valid .gladdoc${where}: ${err.detail}`,
+    { gladdoc_error: err.code, file: err.path, line: err.line },
     {
       reason: 'invalid_file',
       suggestion: `list every problem with \`gladoffice gladdoc check ${basename(path)}\``,

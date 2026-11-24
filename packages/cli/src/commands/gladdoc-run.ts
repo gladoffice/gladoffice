@@ -21,16 +21,23 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       suggestion: 'give a .gladdoc file or folder (it holds a mimetype entry)',
     })
   const issues = checkGladdoc(source.files)
-  if (!issues.length)
+  const errors = issues.filter((i) => i.severity === 'error')
+  const lines = issues.map(
+    (i) => `${i.path}${i.line ? `:${i.line}` : ''}: ${i.severity}: ${i.message}`,
+  )
+  const detail = { form: source.form, entries: source.files.size, issues }
+  if (!errors.length)
     return {
-      summary: `${basename(path)}: no issues (${source.form}, ${source.files.size} entries)`,
-      detail: { form: source.form, entries: source.files.size, issues: [] },
+      summary: [
+        `${basename(path)}: ${issues.length ? `${issues.length} warning(s), repaired on read` : 'no issues'}`,
+        ...lines,
+      ].join('\n'),
+      detail,
     }
-  const lines = issues.map((i) => `${i.path ?? ''}${i.line ? `:${i.line}` : ''}: ${i.message}`)
   throw new CliError(
     EXIT.file,
-    `${basename(path)}: ${issues.length} issue(s)\n${lines.join('\n')}`,
-    { form: source.form, issues },
+    `${basename(path)}: ${errors.length} error(s)\n${lines.join('\n')}`,
+    detail,
     {
       reason: 'invalid_file',
       suggestion:
