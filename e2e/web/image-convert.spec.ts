@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Picture tab's own writers and Image size (docs/spec/image-editor.md, Full picture
+// The Image tab's own writers and Image size (docs/spec/image-editor.md, Full image
 // editor → Formats): a picture saves as ICO and as BMP, and Image size halves it.
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis, saveDownload } from './helpers'

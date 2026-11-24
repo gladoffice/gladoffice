@@ -153,7 +153,7 @@ function act(
 export function keyHandlers(ed: EditorState) {
   const actions = keyActions(ed)
   function onKey(e: KeyboardEvent) {
-    // a Picture tab in the background stays mounted, hidden: the keys are the visible one's
+    // an Image tab in the background stays mounted, hidden: the keys are the visible one's
     if (!ed.root || ed.root.closest('[hidden]')) return
     const target = e.target instanceof Element ? e.target : null
     if (isEditableTarget(e.target)) return

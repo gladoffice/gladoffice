@@ -66,7 +66,7 @@ export async function imageOpCatalog(pictures = pictureLibrary() !== null): Prom
 }
 
 const INTRO = [
-  'Picture ops (`gladoffice image apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the valid ops and reports the rest; in the app it is one undo step.',
+  'Image ops (`gladoffice image apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the valid ops and reports the rest; in the app it is one undo step.',
   'Layers are numbered from the bottom (#0, as `gladoffice image read <file>` lists them); an op changes the active layer, or the one given as "layer". Adjustments, filters, fills and gradients keep to the selection when there is one. Coordinates are picture pixels from the top-left corner; colours are #rrggbb (foreground and background where allowed).',
   FIELD_NOTATION,
 ]

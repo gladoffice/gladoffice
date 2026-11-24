@@ -41,7 +41,7 @@
   /**
    * The image editor (docs/spec/image-editor.md): a grouped tool rail with the colours,
    * the tool's options in one row ending in the Select and Image menus, the canvas with
-   * zoom and pan, the layers and panels and a status bar. The modal and the Picture tab
+   * zoom and pan, the layers and panels and a status bar. The modal and the Image tab
    * mount it; `head` is what the host puts at the top (the modal's title and buttons, or the
    * tab's File row). Tools, menu commands and panels come from the packs (`src/packs/`).
    * Its state and logic live in `src/editor/` (Code layout).
@@ -165,9 +165,9 @@
 
   // ---- the context tools, commands and panels get ----
   ed.ctx = makeContext(ed)
-  /** what the tools get, for the Picture tab's AI (src/agent/): the colours and the selection's outline */
+  /** what the tools get, for the Image tab's AI (src/agent/): the colours and the selection's outline */
   export const context = (): ToolContext => ed.ctx
-  /** opens a dialog beside the canvas from outside the editor (the Picture tab's File menu) */
+  /** opens a dialog beside the canvas from outside the editor (the Image tab's File menu) */
   export const openDialog: OpenDialog = (component, props, options) => {
     ed.ctx.dialog(component, props, options)
     ed.dialogCentred = options?.centred ?? false

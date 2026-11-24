@@ -12,7 +12,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-it('Picture comes before DESIGN.md and hides page controls while composing, copying and restoring an image prompt', async () => {
+it('Image comes before DESIGN.md and hides page controls while composing, copying and restoring an image prompt', async () => {
   const data = promptData('memphis', 'en')
   vi.stubGlobal(
     'fetch',

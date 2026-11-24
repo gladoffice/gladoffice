@@ -887,7 +887,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
       Knowledge site's app pages (knowledge-site.md, App pages) both show them.
       - **Opens**: every format the editor opens: its own extensions (the first `typical`,
         then the format a new file saves as, then the rest), then the formats File › Open
-        with gives it (`openWithChoices`: Docs `.md .html .txt`, Picture `.svg`, Audio a
+        with gives it (`openWithChoices`: Docs `.md .html .txt`, Image `.svg`, Audio a
         video's sound…), then what only its own File › Import reads (`imports`: the SVG
         editor's Lottie `.lottie` and `.json`, which the shell never routes to it). Open-only
         formats (templates, `.pages`, `.xlsb`, `.mxl`, HEIC and camera RAW…) are listed too.
@@ -900,7 +900,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
       - **Exports**: every other format the editor writes (`exports` on the card's
         `homeCardRegistry` entry): lossy copies, formats that reopen elsewhere, and its
         Export menus. A Save As format the editor's list marks `export: true` or `lossy`
-        (Sheets' `.csv`, Docs' `.md`, Picture's `.ico`, the 3D editor's `.obj`) is an export.
+        (Sheets' `.csv`, Docs' `.md`, Image's `.ico`, the 3D editor's `.obj`) is an export.
         Bundles written as a `.zip` (picture sets, HyperFrames and Remotion projects, a
         frame sequence) are left out: a list names file formats, and `.zip` is the Archive
         viewer's. Dedicated converters (Batch convert's picture batch, the PDF editor's Make
@@ -922,7 +922,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         | Website & App | `.glad` | `.glad` | `.html .png .pdf .jpg .svg` |
         | Video | `.glad` | `.glad` | `.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg` |
         | PDF | `.pdf` | `.pdf` | `.docx .pptx .xlsx .png .jpg .txt` |
-        | Picture | the picture formats, HEIC, JPEG XL, camera RAW, `.svg` | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga` | `.ico` |
+        | Image | the image formats, HEIC, JPEG XL, camera RAW, `.svg` | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga` | `.ico` |
         | SVG Vector | `.svg .lottie .json` | `.svg` | `.png .pdf .json .lottie .mp4 .webm .gif` |
         | Code & Text | its text formats, `.csv .tsv` | its text formats | `.docx .epub .csv .tsv` |
         | Music | `.musicxml .gladmusic .mid .mxl .abc` | `.gladmusic` | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png` |
@@ -2070,7 +2070,7 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
 ## Batch convert page (owner, 2026-11-16, Alpha)
 
 - **Home card.** The last create card, after Other viewers: **Batch convert** (`label_convert`,
-  `description_convert` "Convert many files at once: documents, sheets, pictures, sound and
+  `description_convert` "Convert many files at once: documents, sheets, images, sound and
   more"), a link to `#/convert`. Its colour is the **logo's red and blue, split
   diagonally**, and its icon two arcs that convert back and forth (owner, 2026-11-17; Kind
   colours below). No format

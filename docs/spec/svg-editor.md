@@ -1324,7 +1324,7 @@ undo step` (`Timeline.ux.test.ts`), `setTiming sets the loop` (`agent/svg-ops.te
 - `a drawn circle saves as a circle and a drawn ellipse as an ellipse`
 - `an svg edited outside the editor opens from its markup, not stale metadata`
 - `SVG editor follows language and theme live` (E2E)
-- `an svg opens in the SVG editor by default and File › Open with offers Code & Text and Picture`
+- `an svg opens in the SVG editor by default and File › Open with offers Code & Text and Image`
   (`apps/web/tests/file-kind.test.ts`; E2E
   `an SVG opens in the SVG editor and Open with offers Code & Text and Image`)
 - `Home shows the SVG card and it creates a blank drawing` (E2E)

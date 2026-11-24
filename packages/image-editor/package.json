@@ -4,7 +4,7 @@
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "description": "The light image editor: layers, brush, text, selection, transforms, smudge, patch and cut-out, as a full-screen modal for every editor's pictures and as the Picture tab (docs/spec/image-editor.md)",
+  "description": "The light image editor: layers, brush, text, selection, transforms, smudge, patch and cut-out, as a full-screen modal for every editor's pictures and as the Image tab (docs/spec/image-editor.md)",
   "exports": {
     ".": "./src/index.ts",
     "./shell": "./src/shell.svelte.ts",

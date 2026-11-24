@@ -79,8 +79,8 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'A picture as text: size, layers (index from the bottom), selection, history, preview PNG path (part preview attaches it).',
-    positionals: [{ key: 'file', description: 'path of the picture' }],
+      'An image as text: size, layers (index from the bottom), selection, history, preview PNG path (part preview attaches it).',
+    positionals: [{ key: 'file', description: 'path of the image' }],
     options: [
       {
         key: 'part',
@@ -93,8 +93,8 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'image',
     verb: 'apply',
     description:
-      'Edit a picture with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. Browser and model ops are refused. ops [] with out converts.',
-    positionals: [{ key: 'file', description: 'path of the picture' }],
+      'Edit an image with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. Browser and model ops are refused. ops [] with out converts.',
+    positionals: [{ key: 'file', description: 'path of the image' }],
     options: [
       {
         key: 'ops',

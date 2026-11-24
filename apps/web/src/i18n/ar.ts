@@ -112,7 +112,7 @@ export default {
   convertWidth: 'العرض',
   convertHeight: 'الارتفاع',
   convertPageSize: 'حجم الصفحة',
-  convertPageFit: 'ملاءمة الصورة',
+  convertPageFit: 'بحجم الصورة',
   convertPageA4: 'A4',
   convertPageLetter: 'Letter',
   convertMargin: 'الهامش (مم)',

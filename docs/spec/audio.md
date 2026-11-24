@@ -3,7 +3,7 @@
 # Audio editor
 
 Owner decisions, 2026-11-11 (Alpha). A waveform editor for sound files, with its own Home
-card **Audio** after Picture. JavaScript only; small encoders loaded on use. The rules for
+card **Audio** after Image. JavaScript only; small encoders loaded on use. The rules for
 every viewer (viewers.md: keep it simple and light, everything loads on use, licences, no
 third-party requests) hold here too.
 

@@ -138,7 +138,7 @@ test('Docs context Save Image As saves the picture bytes', async ({ page }, test
   expect((await readFile(path)).equals(Buffer.from(base64, 'base64'))).toBe(true)
 })
 
-test('Docs context Edit image in a new tab opens the picture in a linked Picture tab', async ({
+test('Docs context Edit image in a new tab opens the picture in a linked Image tab', async ({
   page,
 }) => {
   const { frame, picture } = await openPicture(page)

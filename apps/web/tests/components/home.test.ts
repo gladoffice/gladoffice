@@ -1087,7 +1087,7 @@ it('Home ends with Other viewers and Batch convert, both page cards from the reg
   expect(card.getAttribute('href')).toBe('#/convert')
   expect(card.querySelector('.card-title')?.textContent).toBe('Batch convert')
   expect(card.textContent).toContain(
-    'Convert many files at once: documents, sheets, pictures, sound and more',
+    'Convert many files at once: documents, sheets, images, sound and more',
   )
   expect(card.querySelector('.file-icon svg.convert')).not.toBeNull()
   const slot = card.closest('.create-slot') as HTMLElement

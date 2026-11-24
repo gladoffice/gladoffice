@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The Picture tab's agent surface (docs/spec/image-editor.md, AI → In the app): `image_read`,
+ * The Image tab's agent surface (docs/spec/image-editor.md, AI → In the app): `image_read`,
  * `image_apply`, `picture_search` and `guide`. Each `image_apply` is one step of the editor's
  * history ("AI: Levels"); a run is undone while its steps are still the latest ones. Loaded
  * by `lazy.ts` when the assistant first talks to the tab.
@@ -26,7 +26,7 @@ import { applyImageOps, type ApplyEnv } from './apply'
 import { imageOpCatalogBody } from './catalog'
 import { previewOf, readImage, READ_SECTIONS, type ReadSection } from './read'
 
-/** what the surface needs from the open Picture tab */
+/** what the surface needs from the open Image tab */
 export interface PictureAgentHost {
   doc(): PictureDoc
   /** the foreground and background colours */

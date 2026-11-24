@@ -235,9 +235,9 @@ Acceptance (`packages/viewer-hex/tests/hex.test.ts`):
 
 E2E (`e2e/web/unknown-file.spec.ts`): `a binary file with an unknown extension opens as
 hex with the notice`, `a text file with a binary extension opens in Code & Text`,
-`a PNG named .dat opens in Picture with a notice`.
+`a PNG named .dat opens in Image with a notice`.
 
-## 3. Picture: size, quality and more formats
+## 3. Image: size, quality and more formats
 
 Moved to [image-editor.md](image-editor.md) (Full image editor › Formats: Image size,
 Quality, ICO and BMP out, GIF frames, Export frames), 2026-11-11: they are built with the
@@ -693,7 +693,7 @@ Docs`, `allTargetExtensions lists each extension once`.
 
 - **Add files…** (several at once; the picker accepts every extension the table opens, or
   only the `from` extensions of the route) and a drop on the page add files. Each file is
-  listed with its name, its category's name (`label_<kind>`, "Pictures" for `images`), the
+  listed with its name, its category's name (`label_<kind>`, "Images" for `images`), the
   target it will be written as, and a Remove button. A file no kind opens is listed as
   "Cannot be converted" and skipped.
 - **Convert to**, two ways (radio group):
@@ -716,7 +716,7 @@ Docs`, `allTargetExtensions lists each extension once`.
   - pictures (picture batch): Quality for JPEG, WebP and AVIF (the Image editor's Save As
     start values) and Resize (None; Percent; Fit within width × height, never enlarges),
     as section 4;
-  - pictures → PDF: Page size (Fit to picture, A4, Letter) and Margin (mm, A4 and Letter
+  - pictures → PDF: Page size (Fit to image, A4, Letter) and Margin (mm, A4 and Letter
     only), the PDF editor's add-files defaults;
   - sound → MP3 or Ogg: Bitrate (Audio's `BITRATES` choices and default);
   - a former dialog export (video, GIF, page images, EPUB): the **Settings** expander (10.7);

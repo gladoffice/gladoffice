@@ -2202,7 +2202,7 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
   E2E (`e2e/web/image-editor-agent.spec.ts`): `the assistant clones and dodges a picture
   as undoable steps`
 - `the agent surface stays out of the image editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
-- `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
+- `the assistant offers the image tools only for an Image tab and only with a provider` (`apps/web/tests`)
 - `move and transform shift, scale and rotate the pixels of a layer through the agent`
 - `canvas size extends about an anchor and fills the new area of the bottom layer`
 - CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,
@@ -2578,7 +2578,7 @@ Hosts (`apps/docs`, `apps/sheets`, `packages/artboard`, `apps/pdf`):
 
 Standalone (`apps/web`, E2E Chromium `e2e/web/image-editor.spec.ts`):
 
-- `Home opens a new Picture tab and a picture file opens in it`
+- `Home opens a new Image tab and an image file opens in it`
 - `the image editor draws, undoes and saves a PNG`
 - `a PSD opens with its layers and saves as TIFF`
 - `a HEIC opens where the browser decodes HEVC, and says why where it does not`

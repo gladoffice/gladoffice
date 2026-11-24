@@ -10,7 +10,7 @@
   import type { ToolContext } from './tools/context'
   import type { CommandSearchSource } from '@gladoffice/ui/command-search'
 
-  /** The Picture tab (docs/spec/image-editor.md): the File row above the editor. */
+  /** The Image tab (docs/spec/image-editor.md): the File row above the editor. */
   let {
     doc,
     lang,

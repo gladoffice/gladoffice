@@ -408,7 +408,7 @@ describe('Home categories', () => {
       own.flatMap((e) =>
         e.targets
           // dedicated converters (Make PDF; the picture batch on drawings) are not the
-          // editor's own; the picture batch is Picture's own Save As codecs
+          // editor's own; the picture batch is Image's own Save As codecs
           .filter(
             (t) =>
               t.via === 'save' ||
@@ -602,7 +602,7 @@ describe('Open with', () => {
   })
 })
 
-it('an svg opens in the SVG editor by default and File › Open with offers Code & Text and Picture', async () => {
+it('an svg opens in the SVG editor by default and File › Open with offers Code & Text and Image', async () => {
   const { rememberEditor } = await import('../src/file-kind')
   const markup = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>')
   const logo = { name: 'Logo.SVG', mimeType: 'image/svg+xml', bytes: markup }
