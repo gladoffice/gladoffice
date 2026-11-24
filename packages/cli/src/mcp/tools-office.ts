@@ -32,7 +32,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       'out',
       'force',
-      { key: 'folder', kind: 'boolean', description: 'gladdoc: the folder form' },
+      { key: 'folder', kind: 'boolean', description: 'gladdoc, gladsheet: the folder form' },
       'password',
       'sheet',
       // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
@@ -288,7 +288,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Cells of one worksheet as raw values (0.25, date serials) with formulas by A1 address, plus sheet features (panes, filter, charts, tables). Defaults to the active sheet and up to 500x100 cells (the result says when truncated). stats: counts and the sheet list; formats: styling, column widths, row heights; where: only cells of one kind.',
+      'Cells of one worksheet of an .xlsx (or .gladsheet) as raw values (0.25, date serials) with formulas by A1 address, plus sheet features (panes, filter, charts, tables). Defaults to the active sheet and up to 500x100 cells (the result says when truncated). stats: counts and the sheet list; formats: styling, column widths, row heights; where: only cells of one kind.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
     options: ['sheet', 'range', 'cols', 'max-rows', 'where', 'stats', 'formats'],
   },
@@ -297,7 +297,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'sheet',
     verb: 'apply',
     description:
-      'Edit an .xlsx: cells sets values, formulas and styles by address; ops runs the workbook DSL (formatting, charts, images, tables, filters, validation, page setup, protection, names, sheets), listed in guide("sheets"): read guide("sheets", <group>) for their fields first. Give exactly one of cells or ops. ' +
+      'Edit an .xlsx (or .gladsheet, written back in its form): cells sets values, formulas and styles by address; ops runs the workbook DSL (formatting, charts, images, tables, filters, validation, page setup, protection, names, sheets), listed in guide("sheets"): read guide("sheets", <group>) for their fields first. Give exactly one of cells or ops. ' +
       READ_THEN_APPLY +
       'Ops run in order, each seeing the previous result; structural ops (rows, columns, sheets) need their own batch.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
@@ -327,7 +327,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Consistency checks on an .xlsx: formula errors, formulas not evaluated, missing sheet references, broken defined names, chart references, number overflow; one finding per issue.',
+      'Consistency checks on an .xlsx: formula errors, formulas not evaluated, missing sheet references, broken defined names, chart references, number overflow; on a .gladsheet first its files (a merge conflict marker with file and line, rows and formulas to review after a git merge); one finding per issue.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
   },
   {

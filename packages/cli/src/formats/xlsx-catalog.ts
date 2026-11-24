@@ -171,6 +171,16 @@ const HEADER = [
   FIELD_NOTATION,
 ]
 
+/** `.gladsheet`, a workbook kept in git (docs/spec/gladsheet.md, CLI and MCP). */
+const GLADSHEET_NOTE = [
+  'A workbook kept in git is a .gladsheet: the same workbook as text files a diff shows and git merges (one cell per line under a row id, one file per style). ' +
+    'Make one with `gladoffice convert book.xlsx --to gladsheet` (a ZIP; `--out book.gladsheet/` or `--folder` for the folder a repository holds) and go back with `gladoffice convert book.gladsheet --to xlsx` (formulas calculated as apply writes them). ' +
+    'sheet read, apply and check take a .gladsheet file or folder as they take an .xlsx; apply writes it back in its form, rows keep their ids and a one-cell edit changes one line.',
+  'Merges are plain git (no driver, no settings): resolve a conflict in the .gst lines, then run <!-- cli -->`gladoffice gladsheet check book.gladsheet`<!-- /cli --><!-- mcp -->sheet_check on it<!-- /mcp -->. ' +
+    'A text merge cannot see rows moved on both branches, or a formula written against rows the other branch moved; the save records them, and the check reports them as review issues naming the rows and cells to look at (exit non-zero). ' +
+    'Check those, fix them with sheet apply if needed, then <!-- cli -->`gladoffice gladsheet check book.gladsheet --reviewed`<!-- /cli --><!-- mcp -->`gladoffice gladsheet check book.gladsheet --reviewed` in a shell<!-- /mcp --> clears them.',
+]
+
 const FOOTER = [
   'Ops run in order: after insert/delete rows or columns, the ops that follow address the shifted grid, and a',
   'sheet added or renamed earlier in the batch is addressed by its new name. Rules, links, notes, filters and',
@@ -179,6 +189,8 @@ const FOOTER = [
   'with their results; functions the engine lacks are left for Excel to compute on open (warning formulas_not_cached),',
   'and a formula the engine cannot parse is reported separately (warning formula_error) so a bad reference is not',
   'mistaken for a missing function.',
+  '',
+  ...GLADSHEET_NOTE,
 ]
 
 function opSchemas(): Map<string, JsonSchema> {
