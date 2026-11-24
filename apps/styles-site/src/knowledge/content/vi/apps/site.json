@@ -22,13 +22,17 @@
     {
       "label": "Dùng chung với Thiết kế",
       "text": "Các công cụ văn bản, ảnh, hiệu ứng, bộ lọc và thư viện giống như ứng dụng [Thiết kế](apps/design), gồm Xóa nền và Chỉnh sửa ảnh"
+    },
+    {
+      "label": "Thu phóng vừa khung",
+      "text": "**Vừa khung nhìn** (Ctrl+Alt+2, ⌘⌥2 trên máy Mac) hiển thị phần xem trước vừa một màn hình; **Vừa chiều rộng và chiều cao** (Ctrl+0) hiển thị toàn bộ trang, dù trang dài đến đâu"
     }
   ],
   "features": [
     {
       "glyph": "monitor-smartphone",
       "title": "Xem trước ở mọi chiều rộng",
-      "text": "Thanh trên chuyển giữa Vừa màn hình, Máy tính để bàn, Máy tính xách tay, Máy tính bảng và Điện thoại; tay nắm ở mép trang kéo chiều rộng từ 320 đến 1920 px."
+      "text": "Trên thanh trên cùng, bạn có thể chuyển giữa Vừa màn hình, Máy tính để bàn, Máy tính xách tay, Máy tính bảng và Điện thoại mà vẫn giữ mức thu phóng. Bạn cũng có thể nhập chiều rộng và chiều cao vào các ô trên thanh. Kéo tay nắm ở mép phải trang để đổi chiều rộng từ 320 đến 1920 px. Tay nắm ngắn bên trái khung, ở cuối màn hình, cho phép đặt chiều cao từ 320 đến 2400 px. Phần trang nằm ngoài chiều cao một màn hình hiển thị mờ hơn."
     },
     {
       "glyph": "layout-grid",

@@ -27,7 +27,7 @@
     },
     {
       "label": "विनिर्देश",
-      "value": "[gladoffice.com/schema/glad.json](/schema/glad.json) पर JSON Schema"
+      "value": "[gladoffice.com/schema/glad.json](/schema/glad.json) पर JSON Schema। फ़ॉर्मैट के सार्वजनिक विवरण का पूर्वावलोकन: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

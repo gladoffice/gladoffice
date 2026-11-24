@@ -22,13 +22,17 @@
     {
       "label": "En común con Diseño",
       "text": "Las mismas herramientas de texto, imagen, efectos, filtros y bibliotecas que en la aplicación [Diseño](apps/design), incluidas Quitar fondo y Editar imagen"
+    },
+    {
+      "label": "Ajuste",
+      "text": "**Ajustar al área visible** (Ctrl+Alt+2, ⌘⌥2 en Mac) muestra una pantalla de la vista previa; **Ajustar al ancho y al alto** (Ctrl+0) muestra toda la página, por larga que sea"
     }
   ],
   "features": [
     {
       "glyph": "monitor-smartphone",
       "title": "Vista previa a cualquier anchura",
-      "text": "La barra superior alterna entre Ajustar a la pantalla, Escritorio, Portátil, Tableta y Teléfono; un tirador en el borde de la página ajusta la anchura de 320 a 1920 px."
+      "text": "En la barra superior puedes alternar entre Ajustar a la pantalla, Escritorio, Portátil, Tableta y Teléfono sin perder el nivel de zoom. También puedes introducir el ancho y el alto en sus campos. Arrastra el tirador del borde derecho de la página para ajustar el ancho de 320 a 1920 px. Con el tirador corto situado a la izquierda del marco, al pie de la pantalla, ajustas el alto de 320 a 2400 px. La parte de la página que queda por debajo de la primera pantalla se ve atenuada."
     },
     {
       "glyph": "layout-grid",

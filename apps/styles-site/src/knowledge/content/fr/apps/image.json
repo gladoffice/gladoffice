@@ -46,7 +46,12 @@
     {
       "glyph": "brush",
       "title": "Pinceaux et outils de peinture",
-      "text": "Pinceau, gomme, doigt, pot de peinture, dégradé, formes, flou, netteté, Densité - et Densité +. La pression du stylet modifie la taille du pinceau. Avec les outils de peinture, le pointeur montre le contour du pinceau à sa taille réelle pour le zoom actuel. Avec **Lissage**, le trait suit le pointeur à distance, comme au bout d’un fil : la ligne reste régulière même si votre main tremble. À 0 %, le trait suit exactement le pointeur."
+      "text": "Pinceau, gomme, doigt, pot de peinture, dégradé, flou, netteté, Densité - et Densité +. La pression du stylet modifie la taille du pinceau. Avec les outils de peinture, le pointeur montre le contour du pinceau à sa taille au zoom actuel. Avec **Lissage**, le trait suit le pointeur comme au bout d’un fil et reste régulier même si votre main tremble. La valeur initiale est de 10 % ; à 0 %, vous peignez directement sous le pointeur. Le trait commence toujours là où vous appuyez et se termine là où vous relâchez."
+    },
+    {
+      "glyph": "shapes",
+      "title": "Calques de forme",
+      "text": "Rectangle, rectangle arrondi, ellipse, polygone, étoile, ligne ou flèche : chaque forme crée un nouveau calque de forme avec un fond et un contour de l’épaisseur choisie. Sélectionnez un calque de forme pour modifier à tout moment son fond, son contour, le rayon de ses angles ou le nombre de côtés ou de pointes dans la barre d’options. La forme est redessinée à partir de son tracé quand vous la déplacez, la redimensionnez ou la faites pivoter : elle reste nette. Avec la plume, **Créer une forme** transforme un tracé en calque de forme. Avant de peindre sur un calque de forme ou de texte, l’outil demande confirmation : une fois le calque pixellisé, vous ne pouvez plus modifier la forme ou le texte en tant que tel. **Calque › Pixelliser le calque** pixellise immédiatement le calque."
     },
     {
       "glyph": "bandage",
@@ -70,23 +75,28 @@
     },
     {
       "glyph": "move",
-      "title": "Déplacer, coller et zoomer",
-      "text": "Avec l’outil Déplacement, cliquez sur la zone de travail pour sélectionner le calque le plus haut dont un pixel est visible sous le pointeur. Faites glisser sans relâcher pour le déplacer. Maintenez Ctrl (⌘ sur Mac) pour déplacer plutôt le calque actif. Si une sélection existe, ce sont les pixels sélectionnés qui se déplacent. Une image collée devient le calque actif ; si elle est hors champ, la vue se décale pour l’afficher. Un élément copié dans cet éditeur se recolle à sa position d’origine. **Édition › Coller sur place** (Ctrl+Shift+V) conserve ces coordonnées dans n’importe quelle image. Les outils Main et Zoom figurent dans la barre du bas, à côté des commandes de zoom. H et Z permettent toujours de les sélectionner. Maintenez le bouton Zoom enfoncé pour choisir entre zoom avant et zoom arrière."
+      "title": "Déplacer et aligner les calques",
+      "text": "Avec l’outil Déplacement, appuyez pour sélectionner le calque le plus haut dont un pixel est visible sous le pointeur, puis faites glisser sans relâcher pour le déplacer. Maintenez Ctrl (⌘ sur Mac) pour déplacer plutôt le calque actif. Si une sélection existe, le glissement déplace les pixels sélectionnés. Un contour discret indique quel calque serait sélectionné d’un clic. Le contenu du calque actif est entouré d’un cadre à poignées : faites glisser un côté ou un coin pour le redimensionner, ou faites glisser juste à l’extérieur d’un coin pour le faire pivoter. Shift limite le déplacement à l’horizontale, à la verticale ou à 45°. Maintenez Alt (Option sur Mac) en faisant glisser pour déplacer une copie. Double-cliquez sur un texte pour le modifier. Les six boutons **Aligner** alignent le calque sur la sélection ou, à défaut, sur la zone de travail."
+    },
+    {
+      "glyph": "clipboard-paste",
+      "title": "Coller, déplacer la vue et la faire défiler",
+      "text": "Une image collée devient le calque actif ; si elle est hors champ, la vue se décale pour l’afficher. Un élément copié dans cet éditeur se recolle à sa position d’origine. **Édition › Coller sur place** (Ctrl+Shift+V) conserve ces coordonnées dans n’importe quelle image. Les outils Main et Zoom se trouvent dans la barre du bas, à côté des commandes de zoom. H et Z permettent toujours de les sélectionner. Si l’image n’est pas entièrement visible, des barres de défilement sur la zone de travail indiquent où vous êtes et permettent de déplacer la vue."
     },
     {
       "glyph": "crop",
       "title": "Recadrer, faire pivoter, redimensionner et déformer",
-      "text": "Recadrez librement ou selon un rapport largeur/hauteur fixe, et redressez l’image jusqu’à 45°. **Image › Pivoter selon un angle…** fait pivoter l’image de l’angle voulu et agrandit la zone de travail pour l’y faire tenir. Taille de l’image…, Taille de la zone de travail… et Ajuster la zone de travail au contenu permettent de régler leurs dimensions. Avec l’outil Déplacement, **Transformation** (Ctrl+Alt+Shift+T) redimensionne un calque ou permet d’en déplacer les coins pour modifier la perspective. **Déformation** le déforme à l’aide d’une grille, tandis que Filtre › Fluidité permet de repousser, de faire tourbillonner, de contracter ou de dilater des zones."
+      "text": "Recadrez librement ou selon un rapport largeur/hauteur fixe et redressez l’image jusqu’à 45°. **Image › Pivoter selon un angle…** fait pivoter l’image de l’angle voulu et agrandit la zone de travail en conséquence. Taille de l’image…, Taille de la zone de travail… et Ajuster la zone de travail au contenu permettent de régler les dimensions. Avec l’outil Déplacement, **Transformation** (Ctrl+Alt+Shift+T) redimensionne un calque ou le fait pivoter en prenant son propre contenu comme référence. Shift conserve les proportions ; faites glisser un coin avec Ctrl (⌘ sur Mac) pour le déformer. **Déformation** le déforme à l’aide d’une grille. Filtre › Fluidité permet de repousser, de faire tourbillonner, de contracter ou de dilater des zones."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Réglages de couleur et filtres",
-      "text": "Le menu Image propose, avec aperçu en direct : Luminosité/Contraste, Teinte/Saturation, Courbes, Niveaux, Balance des couleurs, Noir et blanc, Filtre photo, Mélangeur de couches, Correction sélective, Température et teinte, TSL par couleur, Seuil, Courbe de transfert de dégradé, Inverser les couleurs et Désaturer. La plupart de ces réglages s’appliquent aussi comme calques de réglage modifiables par la suite. Le menu Filtre propose des flous, le masque flou, le passe-haut, le bruit, la médiane, la pixellisation, le gaufrage et la détection des contours. Dans la barre d’options et les fenêtres de réglage, de filtre et de style de calque, chaque curseur chiffré est aussi un champ numérique : saisissez une valeur ou cliquez sur sa flèche pour ouvrir le curseur."
+      "text": "Le menu Image propose Luminosité/Contraste, Teinte/Saturation, Courbes, Niveaux, Balance des couleurs, Noir et blanc, Filtre photo, Mélangeur de couches, Correction sélective, Température et teinte, TSL par couleur, Seuil, Courbe de transfert de dégradé, Inverser les couleurs et Désaturer, avec un aperçu en direct. La plupart de ces réglages peuvent aussi s’appliquer comme calques de réglage modifiables par la suite. Le menu Filtre propose des flous, l’accentuation, le passe-haut, le bruit, la médiane, la pixellisation, le gaufrage et la détection des contours. Dans la barre d’options et les fenêtres de réglage, de filtre et de style de calque, chaque curseur chiffré est aussi un champ numérique qui affiche son unité. Saisissez une valeur ou utilisez le curseur qui apparaît sous le champ tant qu’il est actif."
     },
     {
       "glyph": "type",
       "title": "Texte",
-      "text": "Cliquez pour écrire dans la taille et la couleur voulues, en gras ou non, à l’horizontale ou de haut en bas, avec un contour et une ombre. **Police** ouvre le même sélecteur que dans l’éditeur SVG vectoriel : vous pouvez y rechercher toutes les polices de GladOffice et de votre appareil. La zone de texte reste ouverte pendant que vous modifiez ses options. Le texte forme un calque à part entière."
+      "text": "Cliquez pour écrire à l’horizontale ou de haut en bas, avec un contour et une ombre. Sélectionnez des caractères pour modifier leur police, leur taille ou leur couleur, ou leur appliquer du gras, de l’italique ou un soulignement. **Police** ouvre le même sélecteur que dans l’éditeur SVG vectoriel : vous pouvez y rechercher toutes les polices de GladOffice et de votre appareil. La zone de texte reste ouverte pendant que vous modifiez ses options. Le texte devient un calque de texte que l’outil Texte permet de rouvrir et de modifier, même après un redimensionnement, une rotation ou un retournement."
     },
     {
       "glyph": "film",
@@ -100,6 +110,23 @@
     }
   ],
   "sections": [
+    {
+      "h2": "Ouvrir des fichiers Photoshop",
+      "list": [
+        {
+          "text": "Un [PSD](formats/psd) s’ouvre avec ses calques, ses groupes, ses masques, ses modes de fusion et ses calques de réglage. Le calque sélectionné lors de l’enregistrement est le calque actif."
+        },
+        {
+          "text": "Les calques de texte Photoshop s’ouvrent sous forme de texte modifiable. Chaque portion conserve sa police, sa taille, son style (gras, italique ou souligné) et sa couleur. Même redimensionné, pivoté ou retourné, le texte s’ouvre à sa position d’origine et reste modifiable."
+        },
+        {
+          "text": "Les calques de forme dont le fond ou le contour est de couleur unie s’ouvrent comme des calques de forme. Les rectangles, rectangles arrondis et ellipses conservent leur type. Les autres formes sont importées sous forme de tracés à l’aspect identique."
+        },
+        {
+          "text": "Les effets Ombre portée, Contour, Lueur externe et Incrustation couleur s’ouvrent comme styles de calque. Les autres effets, tels qu’Ombre interne, Biseautage ou Incrustation en dégradé, ne s’affichent pas et sont perdus à l’enregistrement."
+        }
+      ]
+    },
     {
       "h2": "Enregistrement et exportation",
       "list": [
@@ -116,7 +143,7 @@
           "text": "GladOffice utilise ses propres encodeurs pour l’AVIF et le WebP sans perte, quel que soit le navigateur. Pour le WebP avec perte, il utilise celui du navigateur."
         },
         {
-          "text": "Le [PSD](formats/psd) conserve les calques, les groupes, les masques et les modes de fusion, et inclut une copie aplatie pour les autres logiciels. Ces éléments sont aussi conservés à l’ouverture d’un PSD. Tous les autres formats, à l’exception du GIF, enregistrent l’image telle qu’elle s’affiche, en aplatissant les calques."
+          "text": "Le format [PSD](formats/psd) réenregistre tous ces éléments : le texte sous forme de calques de texte Photoshop et les formes sous forme de calques de forme vectoriels. Il inclut une copie aplatie pour les autres logiciels. L’ombre d’un texte n’est enregistrée que dans ses pixels : à la réouverture, elle n’est plus réglable. Tous les autres formats, sauf GIF, enregistrent l’image telle qu’elle s’affiche, avec les calques aplatis."
         },
         {
           "text": "Le [GIF](formats/gif) conserve la durée de chaque image et le nombre de répétitions d’une animation, avec 16 à 256 couleurs par image et un tramage facultatif. Une image composée de calques simples devient un GIF en boucle, à raison d’une image par calque visible. Fichier › Exporter les calques en images… enregistre chaque calque en PNG dans un même ZIP."

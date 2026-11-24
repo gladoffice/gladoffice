@@ -21,7 +21,7 @@
     },
     {
       "label": "Thu phóng",
-      "text": "Từ 10% đến 800%, bằng cụm nút ở góc dưới bên phải vùng vẽ, Ctrl và con lăn hoặc thao tác chụm hai ngón. Ctrl+0 làm vừa bảng vẽ, Ctrl+Alt+0 làm vừa chiều rộng, Ctrl+1 hoặc Ctrl+Alt+1 hiển thị ở 100%."
+      "text": "Thu phóng từ 10 % đến 800 % bằng cụm nút ở góc dưới bên phải khung vẽ, giữ Ctrl và lăn chuột hoặc dùng hai ngón tay để thu phóng. Ctrl+0 hiển thị vừa bảng vẽ, Ctrl+Alt+0 hiển thị vừa chiều rộng, Ctrl+1 hoặc Ctrl+Alt+1 hiển thị ở mức 100 %. Thanh cuộn xuất hiện khi bảng vẽ chưa nằm trọn trong khung nhìn."
     }
   ],
   "features": [
@@ -68,7 +68,12 @@
     {
       "glyph": "file-json",
       "title": "Nhập và xuất Lottie",
-      "text": "Xuất Lottie JSON hoặc tệp `.lottie` (dotLottie) cho ứng dụng và website, nhập hoạt ảnh Lottie qua Tệp › Nhập Lottie…."
+      "text": "Xuất Lottie JSON hoặc tệp `.lottie` (dotLottie) cho ứng dụng và trang web. Tệp › Nhập Lottie… chuyển hoạt ảnh Lottie thành hình dạng và khung hình chính mà bạn có thể chỉnh sửa, gồm các lớp và bố cục lồng nhau, mặt nạ, mặt nạ theo lớp, thao tác cắt đường dẫn, bộ lặp, góc bo tròn, thao tác gộp đường dẫn, chuyển sắc và văn bản. Thông báo khi nhập sẽ liệt kê những gì không giữ được. Tại đó, **Xem trước hoạt ảnh gốc** phát tệp đúng như trình phát Lottie hiển thị, kể cả các biểu thức, để bạn so sánh."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Trình chỉnh sửa không chạy script",
+      "text": "Script ở đầu tệp SVG được giữ lại cùng bản vẽ nhưng không bao giờ chạy trong trình chỉnh sửa. Bạn sẽ thấy thông báo về việc này khi lưu hoặc xuất. **Xem › Chạy bản xem trước với script** phát bản vẽ cùng script trong một cửa sổ riêng. Cũng như Xem trước hoạt ảnh gốc, cửa sổ này đến từ một trang GladOffice riêng: nó không thể truy cập trang của trình chỉnh sửa hay truy cập mạng, và chỉ tải hình ảnh và phông chữ có sẵn trong tệp. Khi mở bản vẽ, trình chỉnh sửa loại bỏ các trình xử lý sự kiện và các script nằm ở vị trí khác rồi thông báo cho bạn."
     },
     {
       "glyph": "film",

@@ -46,7 +46,12 @@
     {
       "glyph": "brush",
       "title": "Penselen en schildergereedschap",
-      "text": "Penseel, gum, uitsmeren, verfemmer, verloop, vormen, vervagen, verscherpen, tegenhouden en doordrukken. De pendruk bepaalt de penseelgrootte. Bij de penseelgereedschappen toont de aanwijzer de omtrek van het penseel op de ingestelde grootte en het huidige zoomniveau. Met **Afvlakken** volgt de streek de aanwijzer als aan een touwtje. Zo krijg je ook met een trillende hand een vloeiende lijn. Bij 0 % schilder je precies waar de aanwijzer staat."
+      "text": "Penseel, gum, uitsmeren, verfemmer, verloop, vervagen, verscherpen, tegenhouden en doordrukken. De pendruk bepaalt de penseelgrootte. Bij de penseelgereedschappen toont de aanwijzer de omtrek van het penseel op de ingestelde grootte en het huidige zoomniveau. Met **Afvlakken** volgt de streek de aanwijzer als aan een touwtje. Zo krijg je ook met een trillende hand een vloeiende lijn. De beginwaarde is 10 %; bij 0 % schilder je precies waar de aanwijzer staat. De streek begint altijd waar je drukt en eindigt waar je loslaat."
+    },
+    {
+      "glyph": "shapes",
+      "title": "Vormlagen",
+      "text": "Met een rechthoek, afgeronde rechthoek, ellips, veelhoek, ster, lijn of pijl maak je telkens een nieuwe vormlaag, met een vulling en een lijn waarvan je de dikte bepaalt. Selecteer een vormlaag om in de optiebalk de vulling, lijn, hoekstraal of het aantal zijden of punten te wijzigen. Dat kan op elk moment. Bij verplaatsen, schalen of draaien tekent de editor de vorm opnieuw op basis van de omtrek. Zo blijft de vorm scherp. Met **Vorm maken** zet de pen een pad om in een vormlaag. Voordat een gereedschap op een vorm- of tekstlaag schildert, vraagt het om bevestiging: na het rasteren kun je de vorm of tekst niet meer als zodanig bewerken. Met **Laag › Laag rasteren** raster je de laag meteen."
     },
     {
       "glyph": "bandage",
@@ -70,23 +75,28 @@
     },
     {
       "glyph": "move",
-      "title": "Verplaatsen, plakken en zoomen",
-      "text": "Druk met het gereedschap Verplaatsen op het canvas. Je selecteert zo de bovenste laag met een zichtbare pixel onder de aanwijzer. Sleep meteen door om die laag te verplaatsen. Houd Ctrl (⌘ op een Mac) ingedrukt om in plaats daarvan de actieve laag te verplaatsen. Is er een selectie, dan versleep je de geselecteerde pixels. Een geplakte afbeelding wordt de actieve laag. Ligt die buiten beeld, dan schuift de weergave ernaartoe. Iets wat je in deze editor hebt gekopieerd, plak je terug op de oorspronkelijke plek. **Bewerken › Op dezelfde plek plakken** (Ctrl+Shift+V) behoudt die coördinaten in elke afbeelding. Handje en Zoomen staan in de onderste balk naast de zoomregelaars. Met H en Z kies je ze ook nog steeds. Houd de zoomknop ingedrukt om te kiezen tussen inzoomen en uitzoomen."
+      "title": "Lagen verplaatsen en uitlijnen",
+      "text": "Druk met het gereedschap Verplaatsen op het canvas om de bovenste laag met een zichtbare pixel onder de aanwijzer te selecteren. Sleep meteen door om die laag te verplaatsen. Houd Ctrl (⌘ op een Mac) ingedrukt om in plaats daarvan de actieve laag te verplaatsen. Is er een selectie, dan versleep je de geselecteerde pixels. Een lichte omtrek geeft aan welke laag je met een klik zou selecteren. Rond de inhoud van de actieve laag staat een kader met grepen: versleep een zijde of hoek om te schalen, of sleep net buiten een hoek om te draaien. Met Shift sleep je horizontaal, verticaal of onder 45°. Houd Alt ingedrukt tijdens het slepen (Option op een Mac) om een kopie te verplaatsen. Dubbelklik op tekst om deze te bewerken. Met de zes knoppen onder **Uitlijnen** lijn je de laag uit op de selectie, of op het canvas als er niets is geselecteerd."
+    },
+    {
+      "glyph": "clipboard-paste",
+      "title": "Plakken, de weergave verschuiven en scrollen",
+      "text": "Een geplakte afbeelding wordt de actieve laag. Ligt die buiten beeld, dan schuift de weergave ernaartoe. Wat je in deze editor kopieert, plak je terug op de oorspronkelijke plek. **Bewerken › Op dezelfde plek plakken** (Ctrl+Shift+V) behoudt die coördinaten in elke afbeelding. Handje en Zoomen staan in de onderste balk naast de zoomregelaars. Je kunt ze ook nog steeds kiezen met H en Z. Zolang de afbeelding niet helemaal in beeld is, zie je aan de schuifbalken op het canvas waar je bent en kun je er de weergave mee verschuiven."
     },
     {
       "glyph": "crop",
       "title": "Bijsnijden, draaien, vergroten of verkleinen en vervormen",
-      "text": "Snijd bij met een vrije of vaste beeldverhouding en zet de afbeelding tot 45° recht. **Afbeelding › Draaien onder een hoek…** draait de afbeelding onder een willekeurige hoek en vergroot het canvas zodat alles past. Met Afbeeldingsgrootte…, Canvasgrootte… en Canvas passend maken aan inhoud stel je de afmetingen in. Kies bij het gereedschap Verplaatsen voor **Transformeren** (Ctrl+Alt+Shift+T) om een laag te schalen of sleep de hoeken om het perspectief te wijzigen. Met **Vervormen** buig je de laag via een raster. Filter › Vloeibaar maken kan delen verschuiven, verdraaien, samentrekken of opblazen."
+      "text": "Snijd bij met een vrije of vaste beeldverhouding en zet de afbeelding tot 45° recht. **Afbeelding › Draaien onder een hoek…** draait de afbeelding onder elke gewenste hoek en vergroot het canvas zodat alles past. Met Afbeeldingsgrootte…, Canvasgrootte… en Canvas passend maken aan inhoud stel je de afmetingen in. Met het gereedschap Verplaatsen kun je via **Transformeren** (Ctrl+Alt+Shift+T) een laag schalen en draaien met de eigen laaginhoud als uitgangspunt. Shift behoudt de verhoudingen; versleep een hoek met Ctrl (⌘ op een Mac) om de laag te vervormen. Met **Vervormen** buig je de laag via een raster. Met Filter › Vloeibaar maken kun je delen verschuiven, verdraaien, samentrekken of opblazen."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Kleuraanpassingen en filters",
-      "text": "In het menu Afbeelding vind je Helderheid/contrast, Kleurtoon/verzadiging, Curven, Niveaus, Kleurbalans, Zwart-wit, Fotofilter, Kanaalmixer, Selectieve kleur, Temperatuur en tint, HSL per kleur, Drempelwaarde, Verloop toewijzen, Kleuren omkeren en Verzadiging verminderen. Je ziet meteen het resultaat. De meeste aanpassingen kun je ook als aanpassingslaag gebruiken en later wijzigen. In het menu Filter vind je vervagingsfilters, Onscherp masker, Hoogdoorlaat, Ruis, Mediaan, Pixeleren, Reliëf en Randen zoeken. Elke schuifregelaar met een getal in de optiebalk of in de vensters voor aanpassingen, filters en laagstijlen is ook een getalveld. Typ een waarde of druk op het pijltje om de schuifregelaar te openen."
+      "text": "In het menu Afbeelding vind je Helderheid/contrast, Kleurtoon/verzadiging, Curven, Niveaus, Kleurbalans, Zwart-wit, Fotofilter, Kanaalmixer, Selectieve kleur, Temperatuur en tint, HSL per kleur, Drempelwaarde, Verloop toewijzen, Kleuren omkeren en Verzadiging verminderen. Je ziet meteen het resultaat. De meeste aanpassingen kun je ook als aanpassingslaag gebruiken en later wijzigen. In het menu Filter vind je vervagingsfilters, Onscherp masker, Hoogdoorlaat, Ruis, Mediaan, Pixeleren, Reliëf en Randen zoeken. Elke schuifregelaar met een getal in de optiebalk of in de vensters voor aanpassingen, filters en laagstijlen heeft een getalveld waarin ook de eenheid staat. Typ een waarde of gebruik de schuifregelaar die onder het veld verschijnt zolang het veld actief is."
     },
     {
       "glyph": "type",
       "title": "Tekst",
-      "text": "Klik om tekst te typen in elke grootte en kleur, vet of gewoon, horizontaal of van boven naar beneden, met een omlijning en een schaduw. **Lettertype** opent dezelfde lettertypekiezer als in SVG-vector. Je kunt alle lettertypen van GladOffice en die op je apparaat doorzoeken. Het tekstvak blijft open terwijl je de opties wijzigt. De tekst krijgt een eigen laag."
+      "text": "Klik om horizontaal of van boven naar beneden te typen, met een lijn en een schaduw. Selecteer een paar tekens om ze een eigen lettertype, grootte of kleur te geven of ze vet, cursief of onderstreept te maken. **Lettertype** opent dezelfde lettertypekiezer als in SVG-vector. Je kunt alle lettertypen van GladOffice en die op je apparaat doorzoeken. Het tekstvak blijft open terwijl je de opties wijzigt. De tekst krijgt een tekstlaag die je met het tekstgereedschap opnieuw kunt bewerken, ook nadat je de laag hebt geschaald, gedraaid of gespiegeld."
     },
     {
       "glyph": "film",
@@ -100,6 +110,23 @@
     }
   ],
   "sections": [
+    {
+      "h2": "Photoshop-bestanden openen",
+      "list": [
+        {
+          "text": "Een [PSD](formats/psd) opent met alle lagen, groepen, maskers, overvloeimodi en aanpassingslagen. De laag die bij het opslaan was geselecteerd, is de actieve laag."
+        },
+        {
+          "text": "Tekstlagen uit Photoshop worden geopend als bewerkbare tekst. Elk tekstdeel behoudt het lettertype, de grootte, de kleur en opmaak zoals vet, cursief of onderstreept. Ook geschaalde, gedraaide of gespiegelde tekst opent op de oorspronkelijke plek en blijft bewerkbaar."
+        },
+        {
+          "text": "Vormlagen met een effen vulling of lijn openen als vormlagen. Rechthoeken, afgeronde rechthoeken en ellipsen behouden hun vormtype. Andere vormen worden geïmporteerd als contouren die er hetzelfde uitzien."
+        },
+        {
+          "text": "Slagschaduw, Lijn, Gloed buiten en Kleurbedekking worden als laagstijlen geopend. Andere effecten, zoals Schaduw binnen, Schuine kant of Verloopbedekking, worden niet weergegeven en gaan bij het opslaan verloren."
+        }
+      ]
+    },
     {
       "h2": "Opslaan en exporteren",
       "list": [
@@ -116,7 +143,7 @@
           "text": "GladOffice gebruikt in elke browser eigen encoders voor AVIF en verliesloos WebP. Voor WebP met verlies gebruikt het de encoder van de browser."
         },
         {
-          "text": "[PSD](formats/psd) bewaart lagen, groepen, maskers en overvloeimodi, met een samengevoegde kopie voor andere programma's. Bij het openen van een PSD blijven die onderdelen behouden. Alle andere indelingen behalve GIF slaan de afbeelding op zoals je die ziet, met samengevoegde lagen."
+          "text": "In [PSD](formats/psd) worden al deze onderdelen weer opgeslagen: tekst als Photoshop-tekstlagen en vormen als vectorvormlagen, met een samengevoegde kopie voor andere programma’s. De schaduw van tekst wordt alleen in de pixels bewaard en is na heropenen niet meer als instelling beschikbaar. Alle andere indelingen behalve GIF slaan de afbeelding op zoals je die ziet, met samengevoegde lagen."
         },
         {
           "text": "[GIF](formats/gif) bewaart de duur van elk frame en het aantal herhalingen van een animatie, met 16 tot 256 kleuren per frame en optionele dithering. Van een gewone afbeelding met lagen wordt een herhalende GIF gemaakt, met één frame per zichtbare laag. Bestand › Lagen exporteren als afbeeldingen… slaat alle lagen als afzonderlijke PNG's in één ZIP op."

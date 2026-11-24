@@ -24,6 +24,9 @@
             "text": "Skróty zmiany powiększenia są takie same w aplikacji PDF i w edytorach z obszarem roboczym (Prezentacja, Projekt, Witryna i aplikacja, Wideo, Obraz, Grafika wektorowa SVG oraz Muzyka i nuty): Ctrl+= powiększa, Ctrl+− pomniejsza, Ctrl+0 dopasowuje całą stronę lub obszar roboczy do okna, Ctrl+Alt+0 dopasowuje je do szerokości okna, a Ctrl+Alt+1 ustawia 100%. Powiększenie można zmienić także za pomocą Ctrl i kółka myszy lub zsuwania lub rozsuwania palców na gładziku. Na Macu użyj ⌘ zamiast Ctrl."
           },
           {
+            "text": "W edytorach projektów graficznych, witryn i aplikacji, prezentacji, wideo, obrazów i grafiki wektorowej SVG na obszarze roboczym pojawiają się paski przewijania, gdy nie widać całej strony. Przeciągnij suwak, aby przesunąć widok, lub kliknij obok niego, aby przewinąć mniej więcej o jeden ekran."
+          },
+          {
             "text": "**Konwertuj wsadowo**, ostatnia karta na stronie głównej, konwertuje wiele plików naraz do jednego formatu lub do różnych formatów zależnie od typu pliku."
           },
           {

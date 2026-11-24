@@ -24,6 +24,10 @@
     {
       "label": "संस्करण",
       "value": "एक संस्करण, स्कीमा 1"
+    },
+    {
+      "label": "विनिर्देश",
+      "value": "फ़ॉर्मैट के सार्वजनिक विवरण का पूर्वावलोकन: [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [

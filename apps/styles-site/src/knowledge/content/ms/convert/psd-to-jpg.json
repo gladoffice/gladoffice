@@ -34,7 +34,7 @@
       "text": "Semua lapisan diratakan menjadi satu imej JPEG dengan kehilangan data, pada kualiti pilihan anda."
     },
     {
-      "text": "Kesan lapisan (bayang jatuh, strok, cahaya) tidak dikekalkan."
+      "text": "Bayang jatuh, strok, cahaya luar dan tindanan warna dipaparkan dalam JPG. Kesan lapisan lain seperti serong atau satin tidak dipaparkan."
     },
     {
       "text": "PSD 16 bit dan 32 bit dikurangkan kepada 8 bit setiap saluran."

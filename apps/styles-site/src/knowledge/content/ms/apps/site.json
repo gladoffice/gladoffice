@@ -22,13 +22,17 @@
     {
       "label": "Turut tersedia dalam Reka bentuk",
       "text": "Alat teks, imej, kesan, penapis dan pustaka yang sama seperti apl [Reka bentuk](apps/design), termasuk Alih keluar latar belakang dan Sunting imej"
+    },
+    {
+      "label": "Muatkan paparan",
+      "text": "**Muat pada ruang paparan** (Ctrl+Alt+2, ⌘⌥2 pada Mac) menunjukkan pratonton seluas satu skrin; **Suaikan mengikut lebar dan tinggi** (Ctrl+0) menunjukkan seluruh halaman, tidak kira panjangnya"
     }
   ],
   "features": [
     {
       "glyph": "monitor-smartphone",
       "title": "Pratonton pada setiap lebar",
-      "text": "Bar atas bertukar antara Muat pada skrin, Desktop, Komputer riba, Tablet dan Telefon, dan pemegang pada tepi halaman melaraskan lebar dari 320 hingga 1920 px."
+      "text": "Pada bar atas, anda boleh beralih antara Muat pada skrin, Desktop, Komputer riba, Tablet dan Telefon tanpa mengubah aras zum. Anda juga boleh menaip lebar dan tinggi ke dalam medannya. Seret pemegang di tepi kanan halaman untuk menetapkan lebar dari 320 hingga 1920 px. Pemegang pendek di sebelah kiri bingkai, di bahagian bawah skrin, menetapkan tinggi dari 320 hingga 2400 px. Bahagian halaman di bawah paras satu skrin dimalapkan."
     },
     {
       "glyph": "layout-grid",

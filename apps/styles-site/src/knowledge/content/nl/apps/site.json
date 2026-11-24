@@ -22,13 +22,17 @@
     {
       "label": "Ook in Ontwerp",
       "text": "Dezelfde gereedschappen voor tekst, afbeeldingen, effecten, filters en bibliotheken als in de app [Ontwerp](apps/design), waaronder Achtergrond verwijderen en Afbeelding bewerken"
+    },
+    {
+      "label": "Passend maken",
+      "text": "**Aanpassen aan weergavegebied** (Ctrl+Alt+2, ⌘⌥2 op een Mac) toont één scherm van het voorbeeld; **Aanpassen aan breedte en hoogte** (Ctrl+0) toont de hele pagina, hoe lang die ook is"
     }
   ],
   "features": [
     {
       "glyph": "monitor-smartphone",
       "title": "Voorbeeld op elke breedte",
-      "text": "De bovenbalk schakelt tussen Aanpassen aan scherm, Desktop, Laptop, Tablet en Telefoon; met een handgreep aan de paginarand sleep je de breedte van 320 tot 1920 px."
+      "text": "In de bovenbalk schakel je tussen Aanpassen aan scherm, Desktop, Laptop, Tablet en Telefoon zonder je zoominstelling te verliezen. Je kunt de breedte en hoogte er ook intypen. Met de greep aan de rechterrand van de pagina stel je de breedte in van 320 tot 1920 px. Met de korte greep links van het kader, onderaan het scherm, stel je de hoogte in van 320 tot 2400 px. Het deel van de pagina onder het eerste scherm wordt gedimd."
     },
     {
       "glyph": "layout-grid",

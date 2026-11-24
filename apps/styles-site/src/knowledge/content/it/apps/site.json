@@ -22,13 +22,17 @@
     {
       "label": "Strumenti in comune con Design",
       "text": "Gli stessi strumenti per testo, immagini, effetti, filtri e librerie dell’app [Design](apps/design), tra cui Rimuovi sfondo e Modifica immagine"
+    },
+    {
+      "label": "Adatta",
+      "text": "**Adatta all’area visibile** (Ctrl+Alt+2, ⌘⌥2 su Mac) mostra una schermata dell’anteprima; **Adatta alla larghezza e all’altezza** (Ctrl+0) mostra l’intera pagina, per quanto sia lunga"
     }
   ],
   "features": [
     {
       "glyph": "monitor-smartphone",
       "title": "Anteprima a ogni larghezza",
-      "text": "La barra superiore passa tra Adatta allo schermo, Desktop, Portatile, Tablet e Telefono; una maniglia sul bordo della pagina ne regola la larghezza da 320 a 1920 px."
+      "text": "La barra superiore permette di scegliere tra Adatta allo schermo, Desktop, Portatile, Tablet e Telefono senza cambiare lo zoom. Nei suoi campi puoi inserire larghezza e altezza. Trascina la maniglia sul bordo destro della pagina per regolare la larghezza da 320 a 1920 px. Una maniglia corta a sinistra della cornice, in fondo allo schermo, regola l’altezza da 320 a 2400 px. La parte della pagina oltre la prima schermata appare attenuata."
     },
     {
       "glyph": "layout-grid",

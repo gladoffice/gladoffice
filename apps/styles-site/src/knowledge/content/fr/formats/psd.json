@@ -51,7 +51,19 @@
           "text": "Les masques de calque, activés ou désactivés, et les 16 modes de fusion plus Transpercer."
         },
         {
-          "text": "Les calques de réglage Luminosité/Contraste, Teinte/Saturation, Courbes, Niveaux, Balance des couleurs, Noir et blanc, Seuil, Courbe de dégradé et Inverser les couleurs, toujours modifiables."
+          "text": "Les calques de réglage Luminosité/Contraste, Teinte/Saturation, Courbes, Niveaux, Balance des couleurs, Noir et blanc, Filtre photo, Mélangeur de couches, Correction sélective, Seuil, Courbe de transfert de dégradé et Négatif restent modifiables."
+        },
+        {
+          "text": "Les calques de texte restent modifiables. Chaque portion conserve sa police, sa taille, sa couleur et sa mise en forme (gras, italique, soulignement) ; le texte conserve sa mise à l’échelle, sa rotation ou son retournement."
+        },
+        {
+          "text": "Les calques de forme vectoriels dont le fond ou le contour est de couleur unie restent des formes dont vous pouvez modifier le style. Les rectangles, rectangles arrondis et ellipses dynamiques conservent leur type."
+        },
+        {
+          "text": "Quatre effets de calque : Ombre portée, Contour, Lueur externe et Incrustation couleur."
+        },
+        {
+          "text": "Le verrouillage de chaque calque et l’indication du calque qui était sélectionné."
         },
         {
           "text": "L’image aplatie, écrite dans chaque PSD enregistré par l’application Image, pour les programmes qui ne lisent qu’elle."
@@ -62,13 +74,13 @@
       "h2": "Ce qui change",
       "list": [
         {
-          "text": "Les calques de texte et de formes s’ouvrent comme pixels. Leur aspect reste identique, mais le texte n’est plus modifiable comme texte."
+          "text": "Les calques de forme remplis d’un dégradé ou d’un motif et les objets dynamiques s’ouvrent sous forme de pixels."
         },
         {
-          "text": "Les effets de calque comme ombre portée et contour ne sont pas gardés."
+          "text": "Les autres effets de calque, tels qu’Ombre interne, Biseautage, Satin ou Incrustation en dégradé, ne s’affichent pas et sont perdus à l’enregistrement."
         },
         {
-          "text": "Les autres calques de réglage, comme Vibrance ou Filtre photo, sont omis à l’ouverture."
+          "text": "Les autres calques de réglage, comme Vibrance ou Exposition, sont ignorés à l’ouverture."
         },
         {
           "text": "Les fichiers de 16 et 32 bits s’ouvrent à 8 bits par canal, et une image de plus de 4096 px sur le côté le plus long est réduite."
@@ -82,7 +94,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Ouvre un PSD avec calques, groupes, masques et modes de fusion dans tout navigateur et les enregistre en PSD. Enregistre un PSD en PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP ou ICO."
+      "text": "Ouvre un PSD dans n’importe quel navigateur avec ses calques, groupes, masques et modes de fusion. Le texte et les formes restent modifiables, y compris à l’enregistrement en PSD. Enregistre aussi le PSD en PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP ou ICO."
     }
   ],
   "compare": {

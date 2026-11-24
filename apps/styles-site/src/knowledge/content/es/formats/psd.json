@@ -51,7 +51,19 @@
           "text": "Máscaras activadas o desactivadas, los 16 modos de fusión y Traspasar."
         },
         {
-          "text": "Capas de ajuste de Brillo/Contraste, Tono/Saturación, Curvas, Niveles, Equilibrio de color, Blanco y negro, Umbral, Mapa de degradado e Invertir, que sigues pudiendo cambiar."
+          "text": "Las capas de ajuste de brillo/contraste, tono/saturación, curvas, niveles, equilibrio de color, blanco y negro, filtro de fotografía, mezclador de canales, corrección selectiva, umbral, mapa de degradado e invertir siguen siendo editables."
+        },
+        {
+          "text": "Las capas de texto siguen siendo editables. Cada fragmento conserva la fuente, el tamaño, la negrita, la cursiva, el subrayado y el color. También se mantienen la escala, el giro o el volteo del texto."
+        },
+        {
+          "text": "Las capas de forma vectoriales con relleno o trazo de color uniforme se conservan como formas cuyo estilo puedes cambiar. Los rectángulos, los rectángulos redondeados y las elipses dinámicos conservan su tipo."
+        },
+        {
+          "text": "Cuatro efectos de capa: sombra paralela, trazo, resplandor exterior y superposición de colores."
+        },
+        {
+          "text": "El bloqueo de cada capa y la indicación de qué capa estaba seleccionada."
         },
         {
           "text": "La imagen acoplada, escrita en cada PSD guardado, para programas que solo leen esa parte."
@@ -62,13 +74,13 @@
       "h2": "Qué cambia",
       "list": [
         {
-          "text": "Las capas de texto y formas se abren como píxeles. Se ven igual, pero el texto no es editable como texto."
+          "text": "Las capas de forma con relleno de degradado o de motivo y los objetos inteligentes se abren como píxeles."
         },
         {
-          "text": "No se conservan efectos de capa como sombra paralela y trazo."
+          "text": "Otros efectos de capa, como la sombra interior, el bisel, el satinado o la superposición de degradado, no se muestran y se pierden al guardar el archivo."
         },
         {
-          "text": "Otras capas de ajuste, como Intensidad o Filtro de fotografía, se omiten al abrir."
+          "text": "Otras capas de ajuste, como intensidad o exposición, se omiten al abrir el archivo."
         },
         {
           "text": "Los archivos de 16 bits y 32 bits se abren a 8 bits por canal; una imagen de más de 4096 px en el lado mayor se reduce."
@@ -82,7 +94,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Abre PSD con capas, grupos, máscaras y modos de fusión en cualquier navegador y los conserva al guardar PSD. Guarda como PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP o ICO."
+      "text": "Abre un PSD en cualquier navegador con sus capas, grupos, máscaras y modos de fusión. El texto y las formas siguen siendo editables. Al guardar en PSD, se conservan todos estos elementos. También guarda un PSD como PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP o ICO."
     }
   ],
   "compare": {

@@ -46,7 +46,12 @@
     {
       "glyph": "brush",
       "title": "Pincéis e ferramentas de pintura",
-      "text": "Pincel, borracha, borrar, balde de tinta, degradê, formas, desfoque, nitidez, subexposição e superexposição. A pressão da caneta altera o tamanho do pincel. Nas ferramentas de pincel, o ponteiro mostra o contorno do pincel no tamanho correspondente ao zoom atual. Com **Suavização**, o traço segue o ponteiro à distância, como se estivesse preso a ele por um fio. Assim a linha sai firme mesmo quando a mão treme. Com 0%, o traço acompanha exatamente o ponteiro."
+      "text": "Pincel, borracha, borrar, lata de tinta, degradê, desfoque, nitidez, subexposição e superexposição. A pressão da caneta muda o tamanho do pincel. Nas ferramentas de pincel, o ponteiro mostra o contorno da ponta de acordo com o tamanho e o zoom atuais. Com **Suavização**, o traço segue o ponteiro como se estivesse preso por um fio e fica firme mesmo quando a mão treme. O valor inicial é 10%; com 0%, você pinta exatamente no ponteiro. O traço sempre começa onde você pressiona e termina onde solta."
+    },
+    {
+      "glyph": "shapes",
+      "title": "Camadas de forma",
+      "text": "Retângulo, retângulo arredondado, elipse, polígono, estrela, linha e seta criam, cada um, uma nova camada de forma com preenchimento e um traçado da espessura que você escolher. Selecione a camada para alterar a qualquer momento o preenchimento, o traçado, o raio dos cantos ou o número de lados ou pontas na barra de opções. Ao mover, redimensionar ou girar a forma, o editor a redesenha a partir do contorno, sem perder a nitidez. Na ferramenta Caneta, **Criar forma** converte um demarcador em camada de forma. Antes de pintar em uma camada de forma ou de texto, a ferramenta pede confirmação: depois de rasterizada, a camada não pode mais ser editada como forma ou texto. **Camada › Rasterizar camada** faz a conversão na hora."
     },
     {
       "glyph": "bandage",
@@ -70,23 +75,28 @@
     },
     {
       "glyph": "move",
-      "title": "Mover, colar e ajustar o zoom",
-      "text": "Com a ferramenta Mover, ao pressionar o botão do mouse na tela de desenho, você seleciona a camada mais alta que tem um pixel visível sob o ponteiro. Arraste sem soltar para movê-la. Para mover a camada ativa em vez dela, mantenha Ctrl pressionada (⌘ no Mac). Se houver uma seleção, o arraste move os pixels selecionados. A imagem colada passa a ser a camada ativa; se estiver fora da área visível, a visualização se desloca para mostrá-la. O conteúdo copiado neste editor é colado na posição de origem. **Editar › Colar no mesmo local** (Ctrl+Shift+V) mantém essas coordenadas em qualquer imagem. Mão e Zoom ficam na barra inferior, ao lado dos controles de zoom. Você ainda pode usar H e Z para selecioná-los. Mantenha o botão Zoom pressionado para escolher entre aumentar e diminuir o zoom."
+      "title": "Mover e alinhar camadas",
+      "text": "Com a ferramenta Mover, pressione para selecionar a camada mais acima que tenha um pixel visível sob o ponteiro. Arraste sem soltar para movê-la. Mantenha Ctrl (⌘ no Mac) pressionada para mover a camada ativa em vez dela. Se houver uma seleção, arrastar move os pixels selecionados. Um contorno discreto indica qual camada seria selecionada com um clique. O conteúdo da camada ativa tem um contorno com alças: arraste uma lateral ou um canto para redimensioná-lo, ou arraste logo do lado de fora de um canto para girá-lo. Com Shift, o movimento fica na horizontal, na vertical ou a 45°. Com Alt (Option no Mac), você arrasta uma cópia. Clique duas vezes em um texto para editá-lo. Os seis botões de **Alinhar** alinham a camada à seleção ou, se não houver seleção, à tela de pintura."
+    },
+    {
+      "glyph": "clipboard-paste",
+      "title": "Colar, deslocar a visualização e rolar",
+      "text": "A imagem colada se torna a camada ativa. Se ela estiver fora da área visível, a visualização se desloca para mostrá-la. O que você copia neste editor é colado na posição de origem. **Editar › Colar no mesmo local** (Ctrl+Shift+V) mantém essas coordenadas em qualquer imagem. As ferramentas Mão e Zoom ficam na barra inferior, ao lado dos controles de zoom. Você ainda pode selecioná-las com H e Z. Se a imagem não estiver totalmente visível, as barras de rolagem sobre a tela de pintura indicam onde você está e permitem deslocar a visualização."
     },
     {
       "glyph": "crop",
       "title": "Recortar, girar, redimensionar e deformar",
-      "text": "Faça recortes com proporção livre ou fixa e endireite a imagem em até 45°. **Imagem › Girar por ângulo…** gira a imagem em qualquer ângulo e amplia a tela para acomodá-la. Tamanho da imagem…, Tamanho da tela… e Ajustar tela ao conteúdo permitem alterar as dimensões. Na ferramenta Mover, **Transformar** (Ctrl+Alt+Shift+T) redimensiona uma camada ou permite arrastar seus cantos para mudar a perspectiva. **Deformar** curva a camada com uma grade. Filtro › Liquidificar empurra, faz girar em espiral, contrai e expande."
+      "text": "Faça recortes com proporção livre ou fixa e endireite a imagem em até 45°. **Imagem › Girar por ângulo…** gira a imagem no ângulo desejado e amplia a tela para acomodá-la. Tamanho da imagem…, Tamanho da tela… e Ajustar tela ao conteúdo permitem definir as dimensões. Na ferramenta Mover, **Transformar** (Ctrl+Alt+Shift+T) permite redimensionar e girar uma camada tomando como referência o próprio conteúdo dela. Shift mantém as proporções. Para distorcer a camada, arraste um canto com Ctrl (⌘ no Mac) pressionada. **Distorcer** curva a camada com uma grade. Filtro › Liquidificar permite empurrar, girar em espiral, contrair ou expandir partes da imagem."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Ajustes de cor e filtros",
-      "text": "O menu Imagem oferece brilho/contraste, matiz/saturação, curvas, níveis, equilíbrio de cores, preto e branco, filtro de fotos, misturador de canais, cor seletiva, temperatura e matiz, HSL por cor, limiar, mapa de degradê, inversão de cores e dessaturação, com prévia em tempo real. A maioria desses ajustes também funciona como camada de ajuste que você pode modificar depois. O menu Filtro inclui desfoques, máscara de nitidez, passa-altas, ruído, mediana, pixelização, relevo e detecção de bordas. Na barra de opções e nas caixas de diálogo de ajuste, filtro e estilo de camada, cada controle deslizante com número também é um campo numérico: digite um valor ou clique na seta para abrir o controle deslizante."
+      "text": "O menu Imagem oferece brilho/contraste, matiz/saturação, curvas, níveis, equilíbrio de cores, preto e branco, filtro de fotos, misturador de canais, cor seletiva, temperatura e matiz, HSL por cor, limiar, mapa de degradê, inversão de cores e dessaturação, com prévia em tempo real. A maioria desses ajustes também funciona como camada de ajuste que você pode modificar depois. O menu Filtro inclui desfoques, máscara de nitidez, passa-altas, ruído, mediana, pixelização, relevo e detecção de bordas. Na barra de opções e nas caixas de diálogo de ajustes, filtros e estilo de camada, cada controle deslizante com um número é também um campo numérico que exibe a unidade. Digite um valor ou use o controle que aparece logo abaixo enquanto o campo está em foco."
     },
     {
       "glyph": "type",
       "title": "Texto",
-      "text": "Clique para escrever no tamanho e na cor que quiser, com ou sem negrito, na horizontal ou de cima para baixo, com contorno e sombra. **Fonte** abre o mesmo seletor do editor vetorial SVG: você pode pesquisar entre todas as fontes do GladOffice e as do seu dispositivo. A caixa de texto continua aberta enquanto você altera as opções. O texto ganha sua própria camada."
+      "text": "Clique para escrever na horizontal ou de cima para baixo, com traçado e sombra. Selecione alguns caracteres para mudar a fonte, o tamanho ou a cor, ou aplicar negrito, itálico ou sublinhado só a eles. **Fonte** abre o mesmo seletor do editor vetorial SVG: você pode pesquisar entre todas as fontes do GladOffice e as do seu dispositivo. A caixa de texto fica aberta enquanto você altera as opções. O texto se torna uma camada de texto que você pode voltar a editar com a ferramenta Texto, mesmo depois de redimensioná-la, girá-la ou espelhá-la."
     },
     {
       "glyph": "film",
@@ -100,6 +110,23 @@
     }
   ],
   "sections": [
+    {
+      "h2": "Abrir arquivos do Photoshop",
+      "list": [
+        {
+          "text": "Um arquivo [PSD](formats/psd) é aberto com camadas, grupos, máscaras, modos de mesclagem e camadas de ajuste. A camada ativa é a que estava selecionada ao salvar o arquivo."
+        },
+        {
+          "text": "As camadas de texto do Photoshop são abertas como texto editável. Cada trecho mantém fonte, tamanho, negrito, itálico, sublinhado e cor. Mesmo que o texto tenha sido redimensionado, girado ou espelhado, ele aparece na mesma posição e continua editável."
+        },
+        {
+          "text": "As camadas de forma com preenchimento ou traçado de cor sólida são abertas como camadas de forma. Retângulos, retângulos arredondados e elipses mantêm seu tipo. As outras formas são importadas como demarcadores com a mesma aparência."
+        },
+        {
+          "text": "Sombra projetada, traçado, brilho externo e sobreposição de cor são abertos como estilos de camada. Outros efeitos, como sombra interna, chanfro ou sobreposição de degradê, não são exibidos e se perdem quando você salva o arquivo."
+        }
+      ]
+    },
     {
       "h2": "Salvar e exportar",
       "list": [
@@ -116,7 +143,7 @@
           "text": "AVIF e WebP sem perdas são gravados com os codificadores do próprio GladOffice em todos os navegadores. WebP com perdas usa o codificador do navegador."
         },
         {
-          "text": "[PSD](formats/psd) preserva camadas, grupos, máscaras e modos de mesclagem, com uma cópia achatada para outros programas. Ao abrir um PSD, esses elementos também são mantidos. Nos demais formatos, exceto GIF, a imagem é salva como você a vê, com as camadas achatadas."
+          "text": "O formato [PSD](formats/psd) salva novamente todos esses elementos: o texto como camadas de texto do Photoshop e as formas como camadas de forma vetoriais. Inclui também uma cópia achatada para outros programas. A sombra do texto é salva apenas nos pixels: ao reabrir o arquivo, ela não está mais disponível como ajuste. Nos demais formatos, exceto GIF, a imagem é salva como você a vê, com as camadas achatadas."
         },
         {
           "text": "[GIF](formats/gif) mantém a duração de cada quadro e o número de repetições de uma animação. Cada quadro tem de 16 a 256 cores, com pontilhamento opcional. Uma imagem com camadas comuns vira um GIF em loop, com um quadro por camada visível. Arquivo › Exportar camadas como imagens… salva cada camada como PNG em um único ZIP."

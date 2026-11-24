@@ -24,6 +24,10 @@
     {
       "label": "Версии",
       "value": "Одна версия, схема 1"
+    },
+    {
+      "label": "Спецификация",
+      "value": "Предварительная версия открытого описания формата: [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [

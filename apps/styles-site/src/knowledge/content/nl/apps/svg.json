@@ -21,7 +21,7 @@
     },
     {
       "label": "Zoom",
-      "text": "10% tot 800%, via de zoomknoppen rechtsonder op het canvas, Ctrl en het muiswiel of een knijpgebaar. Ctrl+0 maakt het tekengebied passend, Ctrl+Alt+0 past de breedte aan en Ctrl+1 of Ctrl+Alt+1 toont 100%."
+      "text": "Van 10 % tot 800 % via de zoomknoppen rechtsonder op het canvas, Ctrl en het muiswiel of een knijpgebaar. Ctrl+0 maakt het tekengebied passend, Ctrl+Alt+0 past de breedte aan en Ctrl+1 of Ctrl+Alt+1 toont 100 %. Zolang het tekengebied niet helemaal in beeld is, zie je schuifbalken."
     }
   ],
   "features": [
@@ -68,7 +68,12 @@
     {
       "glyph": "file-json",
       "title": "Lottie importeren en exporteren",
-      "text": "Exporteer Lottie-JSON of een `.lottie`-bestand (dotLottie) voor apps en websites en importeer Lottie-animaties via Bestand › Lottie importeren…."
+      "text": "Exporteer Lottie-JSON of een `.lottie`-bestand (dotLottie) voor apps en websites. Bestand › Lottie importeren… zet een Lottie-animatie om in bewerkbare vormen en keyframes: lagen en precomposities, maskers, track mattes, bijgesneden paden, herhalers, afgeronde hoeken, samengevoegde paden, verlopen en tekst. In de importmelding staat wat niet behouden kon blijven. Met **Voorbeeld van originele animatie** in die melding speel je ter vergelijking het bestand af zoals een Lottie-speler het weergeeft, inclusief expressies."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Scripts blijven uitgeschakeld",
+      "text": "Een script op het hoogste niveau van een SVG-bestand wordt bij de tekening bewaard, maar nooit in de editor uitgevoerd. Bij het opslaan of exporteren krijg je daar een melding van. **Weergave › Voorbeeld met script uitvoeren** speelt de tekening met het script af in een eigen venster. Net als het voorbeeld van de originele animatie komt dit venster van een aparte GladOffice-site. Het heeft geen toegang tot de editorpagina of het netwerk en laadt afbeeldingen en lettertypen alleen uit het bestand zelf. Bij het openen verwijdert de editor gebeurtenishandlers en scripts die elders in de tekening staan en krijg je daarvan een melding."
     },
     {
       "glyph": "film",

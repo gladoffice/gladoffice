@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Không giữ hiệu ứng lớp (kiểu lớp như đổ bóng, đường viền và phát sáng), nên PNG có thể khác ảnh trong Photoshop."
+      "text": "Trong các hiệu ứng lớp, chỉ bóng đổ, nét viền, phát sáng bên ngoài và phủ màu được hiển thị. Các hiệu ứng khác như bóng trong hay vát cạnh bị bỏ qua, nên ảnh PNG có thể trông khác ảnh trong Photoshop."
     },
     {
       "text": "PSD 16-bit và 32-bit được giảm xuống 8 bit mỗi kênh."

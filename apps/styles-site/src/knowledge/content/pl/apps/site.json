@@ -22,13 +22,17 @@
     {
       "label": "Wspólne funkcje z aplikacją Projekt",
       "text": "Te same narzędzia do tekstu, obrazów, efektów, filtrów i bibliotek co w aplikacji [Projekt](apps/design), w tym Usuń tło i Edytuj obraz"
+    },
+    {
+      "label": "Dopasowanie",
+      "text": "**Dopasuj do widocznego obszaru** (Ctrl+Alt+2, ⌘⌥2 na Macu) pokazuje jeden ekran podglądu; **Dopasuj do szerokości i wysokości** (Ctrl+0) pokazuje całą stronę niezależnie od jej długości"
     }
   ],
   "features": [
     {
       "glyph": "monitor-smartphone",
       "title": "Podgląd przy każdej szerokości",
-      "text": "Górny pasek przełącza Dopasuj do ekranu, Komputer, Laptop, Tablet i Telefon, a uchwyt krawędzi strony zmienia szerokość od 320 do 1920 px."
+      "text": "Na górnym pasku możesz przełączać się między opcjami Dopasuj do ekranu, Komputer, Laptop, Tablet i Telefon bez zmiany powiększenia. W polach na pasku możesz też wpisać szerokość i wysokość. Uchwyt na prawej krawędzi strony pozwala ustawić szerokość od 320 do 1920 px. Krótki uchwyt po lewej stronie ramki, u dołu ekranu, pozwala ustawić wysokość od 320 do 2400 px. Część strony poniżej pierwszego ekranu jest przyciemniona."
     },
     {
       "glyph": "layout-grid",

@@ -34,7 +34,7 @@
       "text": "Tutti i livelli vengono uniti in un JPEG con perdita, alla qualità scelta."
     },
     {
-      "text": "Gli effetti di livello (ombre esterne, tracce, bagliori) non vengono conservati."
+      "text": "Nel JPG vengono riprodotti Ombra esterna, Traccia, Bagliore esterno e Sovrapposizione colore, ma non altri effetti di livello come Smusso o Finitura lucida."
     },
     {
       "text": "I PSD a 16 e 32 bit vengono ridotti a 8 bit per canale."

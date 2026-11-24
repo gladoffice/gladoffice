@@ -46,7 +46,12 @@
     {
       "glyph": "brush",
       "title": "Pinsel und Malwerkzeuge",
-      "text": "Pinsel, Radierer, Wischfinger, Fülleimer, Verlauf, Formen, Weichzeichnen, Scharfzeichnen, Abwedler und Nachbelichter. Der Stiftdruck steuert die Pinselgröße. Bei den Pinselwerkzeugen zeigt der Zeiger den Umriss des Pinsels in der Größe, die er bei der aktuellen Zoomstufe hat. Mit **Glättung** folgt der Strich dem Zeiger wie an einer Schnur. So entsteht auch bei unruhiger Hand eine gleichmäßige Linie. Bei 0 % malen Sie direkt an der Zeigerposition."
+      "text": "Pinsel, Radiergummi, Wischfinger, Füllwerkzeug, Verlauf, Weichzeichner, Scharfzeichner, Abwedler und Nachbelichter. Der Stiftdruck bestimmt die Pinselgröße. Bei den Pinselwerkzeugen zeigt der Zeiger den Umriss des Pinsels in der eingestellten Größe und Zoomstufe. Mit **Glättung** folgt der Strich dem Zeiger wie an einer Schnur und bleibt auch bei unruhiger Hand gleichmäßig. Voreingestellt sind 10 %. Bei 0 % malen Sie direkt am Zeiger. Der Strich beginnt immer dort, wo Sie ansetzen, und endet dort, wo Sie loslassen."
+    },
+    {
+      "glyph": "shapes",
+      "title": "Formebenen",
+      "text": "Rechteck, abgerundetes Rechteck, Ellipse, Polygon, Stern, Linie und Pfeil erzeugen jeweils eine neue Formebene mit Füllung und einer Kontur in der eingestellten Breite. Wählen Sie eine Formebene aus, um Füllung, Kontur, Eckenradius oder die Anzahl der Seiten oder Spitzen jederzeit in der Optionsleiste zu ändern. Beim Verschieben, Skalieren oder Drehen wird die Form aus ihrem Pfad neu gezeichnet und bleibt scharf. Mit **Form erstellen** wandeln Sie einen Pfad des Zeichenstifts in eine Formebene um. Bevor ein Werkzeug auf einer Form- oder Textebene malt, fragt es nach: Nach dem Rastern lässt sich die Ebene nicht mehr als Form oder Text bearbeiten. **Ebene › Ebene rastern** rastert die Ebene sofort."
     },
     {
       "glyph": "bandage",
@@ -70,23 +75,28 @@
     },
     {
       "glyph": "move",
-      "title": "Verschieben, Einfügen und Zoomen",
-      "text": "Mit dem Verschieben-Werkzeug wählen Sie beim Drücken auf die Zeichenfläche die oberste Ebene aus, die unter dem Zeiger einen sichtbaren Pixel hat. Wenn Sie gleich weiterziehen, verschieben Sie diese Ebene. Halten Sie Ctrl (⌘ auf dem Mac) gedrückt, um stattdessen die aktive Ebene zu verschieben. Bei einer Auswahl verschieben Sie die ausgewählten Pixel. Ein eingefügtes Bild wird zur aktiven Ebene. Liegt es außerhalb des sichtbaren Bereichs, springt die Ansicht dorthin. Was Sie in diesem Editor kopieren, wird an der ursprünglichen Stelle wieder eingefügt. **Bearbeiten › An Originalposition einfügen** (Ctrl+Shift+V) behält diese Koordinaten in jedem Bild bei. Hand und Zoom finden Sie in der unteren Leiste neben den Zoomreglern; mit H und Z wählen Sie die Werkzeuge weiterhin aus. Halten Sie die Zoom-Schaltfläche gedrückt, um zwischen Vergrößern und Verkleinern zu wählen."
+      "title": "Ebenen verschieben und ausrichten",
+      "text": "Wenn Sie mit dem Verschieben-Werkzeug klicken, wählen Sie die oberste Ebene mit einem sichtbaren Pixel unter dem Zeiger. Ziehen Sie, ohne loszulassen, um sie zu verschieben. Halten Sie Ctrl (⌘ auf dem Mac) gedrückt, um stattdessen die aktive Ebene zu verschieben. Besteht eine Auswahl, verschieben Sie beim Ziehen die ausgewählten Pixel. Eine dezente Kontur zeigt, welche Ebene ein Klick auswählen würde. Der Inhalt der aktiven Ebene ist von einem Rahmen mit Griffen umgeben. Ziehen Sie zum Skalieren an einer Seite oder Ecke, zum Drehen knapp außerhalb einer Ecke. Mit Shift ziehen Sie waagerecht, senkrecht oder im Winkel von 45°. Mit Alt (Option auf dem Mac) verschieben Sie beim Ziehen eine Kopie. Ein Doppelklick auf Text öffnet ihn zur Bearbeitung. Die sechs Schaltflächen unter **Ausrichten** richten die Ebene an der Auswahl aus, ohne Auswahl an der Arbeitsfläche."
+    },
+    {
+      "glyph": "clipboard-paste",
+      "title": "Einfügen, Ansicht verschieben und scrollen",
+      "text": "Ein eingefügtes Bild wird zur aktiven Ebene. Liegt es außerhalb des sichtbaren Bereichs, verschiebt sich die Ansicht, bis das Bild zu sehen ist. Was Sie in diesem Editor kopieren, wird wieder an derselben Position eingefügt. **Bearbeiten › An Originalposition einfügen** (Ctrl+Shift+V) behält diese Koordinaten in jedem Bild bei. Hand und Zoom finden Sie in der unteren Leiste neben der Zoomsteuerung; mit H und Z wählen Sie die Werkzeuge weiterhin aus. Ist das Bild nicht vollständig zu sehen, zeigen Bildlaufleisten auf der Arbeitsfläche Ihre Position an. Damit können Sie den Ausschnitt verschieben."
     },
     {
       "glyph": "crop",
       "title": "Zuschneiden, drehen, Größe ändern und verformen",
-      "text": "Schneiden Sie mit freiem oder festem Seitenverhältnis zu und richten Sie ein schiefes Bild um bis zu 45° gerade. **Bild › Um Winkel drehen…** dreht das Bild um einen beliebigen Winkel und vergrößert die Arbeitsfläche passend. Bildgröße…, Arbeitsflächengröße… und Arbeitsfläche an Inhalt anpassen ändern die Größe. Beim Verschieben-Werkzeug können Sie mit **Transformieren** (Strg+Alt+Umschalt+T) eine Ebene skalieren oder für die Perspektive an den Ecken ziehen. **Verformen** biegt die Ebene mit einem Gitter. Filter › Verflüssigen verschiebt, verdreht, zieht zusammen und bläht auf."
+      "text": "Schneiden Sie mit freiem oder festem Seitenverhältnis zu und richten Sie das Bild um bis zu 45° gerade. **Bild › Um Winkel drehen…** dreht das Bild um einen beliebigen Winkel und vergrößert die Arbeitsfläche passend. Mit Bildgröße…, Arbeitsflächengröße… und Arbeitsfläche an Inhalt anpassen legen Sie die Abmessungen fest. Beim Verschieben-Werkzeug skaliert und dreht **Transformieren** (Ctrl+Alt+Shift+T) die Ebene bezogen auf ihren eigenen Inhalt. Shift erhält die Proportionen. Ziehen Sie mit Ctrl (⌘ auf dem Mac) an einer Ecke, um die Ebene zu verzerren. Mit **Verformen** biegen Sie sie anhand eines Gitters. Filter › Verflüssigen kann Bereiche verschieben, verwirbeln, zusammenziehen und aufblähen."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Farbkorrekturen und Filter",
-      "text": "Im Menü Bild finden Sie Helligkeit/Kontrast, Farbton/Sättigung, Gradationskurven, Tonwertkorrektur, Farbbalance, Schwarzweiß, Fotofilter, Kanalmixer, selektive Farbkorrektur, Temperatur und Tönung, HSL nach Farbe, Schwellenwert, Verlaufsumsetzung, Farben umkehren und Sättigung verringern, jeweils mit Live-Vorschau. Die meisten Korrekturen können Sie auch als Einstellungsebenen anwenden und später ändern. Das Menü Filter enthält Weichzeichner, Unscharf maskieren, Hochpass, Rauschen, Median, Verpixeln, Relief und Kanten finden. Jeder Regler mit Zahlenwert ist zugleich ein Zahlenfeld, sowohl in der Optionsleiste als auch in den Dialogen für Korrekturen, Filter und Ebenenstile. Geben Sie einen Wert ein oder klicken Sie auf den Pfeil, um den Regler zu öffnen."
+      "text": "Das Menü Bild bietet Helligkeit/Kontrast, Farbton/Sättigung, Gradationskurven, Tonwertkorrektur, Farbbalance, Schwarzweiß, Fotofilter, Kanalmixer, selektive Farbkorrektur, Temperatur und Tönung, HSL nach Farbe, Schwellenwert, Verlaufsumsetzung, Farben umkehren und Sättigung verringern, jeweils mit Live-Vorschau. Die meisten Korrekturen lassen sich auch als Einstellungsebenen anwenden und später ändern. Im Menü Filter finden Sie Weichzeichner, Unscharf maskieren, Hochpass, Rauschen, Median, Verpixeln, Relief und Kanten finden. In der Optionsleiste und in den Dialogen für Korrekturen, Filter und Ebenenstile ist jeder Regler mit Zahlenwert zugleich ein Eingabefeld, in dem auch die Einheit steht. Geben Sie einen Wert ein oder nutzen Sie den Regler unter dem Feld. Er ist sichtbar, solange das Feld den Fokus hat."
     },
     {
       "glyph": "type",
       "title": "Text",
-      "text": "Klicken Sie, um Text in beliebiger Größe und Farbe zu schreiben, normal oder fett, waagerecht oder von oben nach unten, mit Kontur und Schatten. **Schriftart** öffnet dieselbe durchsuchbare Schriftauswahl wie im SVG-Vektoreditor: Sie finden dort alle Schriften von GladOffice und Ihrem Gerät. Während Sie die Optionen ändern, bleibt das Textfeld offen. Der Text erhält eine eigene Ebene."
+      "text": "Klicken Sie, um waagerecht oder von oben nach unten zu schreiben, mit Kontur und Schatten. Markieren Sie einzelne Zeichen, um Schriftart, Größe, Fettdruck, Kursivschrift, Unterstreichung oder Farbe nur für diese Zeichen zu ändern. **Schriftart** öffnet dieselbe Schriftauswahl wie im SVG-Vektoreditor: Sie können alle Schriften von GladOffice und Ihrem Gerät durchsuchen. Das Textfeld bleibt offen, während Sie die Optionen ändern. Der Text wird zu einer Textebene, die Sie mit dem Textwerkzeug erneut bearbeiten können, auch nach dem Skalieren, Drehen oder Spiegeln."
     },
     {
       "glyph": "film",
@@ -100,6 +110,23 @@
     }
   ],
   "sections": [
+    {
+      "h2": "Photoshop-Dateien öffnen",
+      "list": [
+        {
+          "text": "Eine [PSD](formats/psd)-Datei öffnet sich mit ihren Ebenen, Gruppen, Masken, Füllmethoden und Einstellungsebenen. Die beim Speichern ausgewählte Ebene ist aktiv."
+        },
+        {
+          "text": "Photoshop-Textebenen öffnen sich als bearbeitbarer Text. Jeder Abschnitt behält seine Schriftart, Größe, Fett- und Kursivformatierung, Unterstreichung und Farbe. Auch skalierter, gedrehter oder gespiegelter Text erscheint an seiner bisherigen Position und bleibt bearbeitbar."
+        },
+        {
+          "text": "Formebenen mit einfarbiger Füllung oder Kontur öffnen sich als Formebenen. Rechtecke, abgerundete Rechtecke und Ellipsen behalten ihren Formtyp. Andere Formen werden als Pfade mit demselben Erscheinungsbild importiert."
+        },
+        {
+          "text": "Schlagschatten, Kontur, Schein nach außen und Farbüberlagerung werden als Ebenenstile geöffnet. Andere Effekte wie Schatten nach innen, abgeflachte Kanten oder Verlaufsüberlagerung werden nicht dargestellt und gehen beim Speichern verloren."
+        }
+      ]
+    },
     {
       "h2": "Speichern und exportieren",
       "list": [
@@ -116,7 +143,7 @@
           "text": "Für AVIF und verlustfreies WebP verwendet GladOffice in jedem Browser eigene Encoder. Verlustbehaftetes WebP verwendet den Encoder des Browsers."
         },
         {
-          "text": "[PSD](formats/psd) behält Ebenen, Gruppen, Masken und Mischmodi bei und enthält eine zusammengeführte Kopie für andere Programme. Beim Öffnen einer PSD bleiben diese Eigenschaften erhalten. Alle anderen Formate außer GIF speichern das Bild so, wie Sie es sehen, mit zusammengeführten Ebenen."
+          "text": "Beim Speichern als [PSD](formats/psd) bleiben all diese Elemente erhalten: Text als Photoshop-Textebenen, Formen als Vektorformebenen. Für andere Programme wird eine auf eine Ebene reduzierte Kopie mitgespeichert. Der Schatten eines Texts wird nur in den Pixeln gespeichert und lässt sich nach dem erneuten Öffnen nicht mehr einstellen. Alle anderen Formate außer GIF speichern das Bild so, wie Sie es sehen, mit zusammengeführten Ebenen."
         },
         {
           "text": "[GIF](formats/gif) behält Anzeigedauer und Wiederholungsanzahl einer Animation bei. Jedes Einzelbild hat 16 bis 256 Farben, auf Wunsch mit Dithering. Aus einem Bild mit normalen Ebenen wird ein GIF mit Wiederholung und je einem Einzelbild pro sichtbarer Ebene. Datei › Ebenen als Bilder exportieren… speichert jede Ebene als PNG in einer ZIP-Datei."

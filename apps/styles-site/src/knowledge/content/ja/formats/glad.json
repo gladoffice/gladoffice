@@ -27,7 +27,7 @@
     },
     {
       "label": "仕様",
-      "value": "[gladoffice.com/schema/glad.json](/schema/glad.json)のJSON Schema"
+      "value": "JSON Schema：[gladoffice.com/schema/glad.json](/schema/glad.json)、公開形式仕様のプレビュー版：[docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

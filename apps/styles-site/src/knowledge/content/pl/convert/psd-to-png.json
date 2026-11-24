@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Efekty warstw (style takie jak cienie, obrysy i poświaty) nie są zachowywane, więc PNG może wyglądać inaczej niż w Photoshopie."
+      "text": "Z efektów warstwy wyświetlane są tylko Cień, Obrys, Blask zewnętrzny i Nałożenie koloru. Inne, na przykład Cień wewnętrzny i Faza, są pomijane, więc plik PNG może wyglądać inaczej niż w programie Photoshop."
     },
     {
       "text": "16- i 32-bitowe pliki PSD są redukowane do 8 bitów na kanał."

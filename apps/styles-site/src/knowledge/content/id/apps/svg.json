@@ -21,7 +21,7 @@
     },
     {
       "label": "Perbesaran",
-      "text": "10 % hingga 800 %, melalui kontrol perbesaran di kanan bawah kanvas, Ctrl+roda mouse, atau gerakan mencubit. Ctrl+0 menyesuaikan tampilan dengan papan gambar, Ctrl+Alt+0 menyesuaikan lebar, dan Ctrl+1 atau Ctrl+Alt+1 menampilkan 100 %."
+      "text": "Atur zoom dari 10 % hingga 800 % melalui kontrol zoom di kanan bawah kanvas, dengan Ctrl dan roda mouse, atau dengan gerakan mencubit. Ctrl+0 menyesuaikan tampilan dengan seluruh papan gambar, Ctrl+Alt+0 dengan lebarnya, sedangkan Ctrl+1 atau Ctrl+Alt+1 menampilkan 100 %. Bilah gulir muncul jika papan gambar tidak terlihat seluruhnya."
     }
   ],
   "features": [
@@ -68,7 +68,12 @@
     {
       "glyph": "file-json",
       "title": "Impor dan ekspor Lottie",
-      "text": "Ekspor Lottie JSON atau berkas `.lottie` (dotLottie) untuk aplikasi dan situs web, serta impor animasi Lottie melalui File › Impor Lottie…."
+      "text": "Ekspor Lottie JSON atau berkas `.lottie` (dotLottie) untuk aplikasi dan situs web. File › Impor Lottie… mengubah animasi Lottie menjadi bentuk dan bingkai kunci yang dapat Anda edit, termasuk lapisan dan prakomposisi, masker, track matte, pemangkasan jalur, pengulang, sudut membulat, penggabungan jalur, gradasi, dan teks. Pemberitahuan impor merinci elemen yang tidak dapat dipertahankan. Di sana, **Pratinjau animasi asli** memutar berkas sebagaimana ditampilkan oleh pemutar Lottie, termasuk ekspresinya, agar Anda bisa membandingkan hasilnya."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Skrip tetap dinonaktifkan",
+      "text": "Skrip di bagian atas berkas SVG disimpan bersama gambar, tetapi tidak pernah dijalankan di editor. Saat Anda menyimpan atau mengekspor, akan muncul pemberitahuan tentang hal ini. **Tampilan › Jalankan pratinjau skrip** memutar gambar beserta skripnya di jendela tersendiri. Seperti Pratinjau animasi asli, jendela ini berasal dari situs GladOffice yang terpisah. Jendela ini tidak dapat mengakses halaman editor atau jaringan dan hanya memuat gambar serta font dari dalam berkas. Saat gambar dibuka, editor menghapus penangan kejadian dan skrip di bagian lain gambar, lalu memberi tahu Anda."
     },
     {
       "glyph": "film",

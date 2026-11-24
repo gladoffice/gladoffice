@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Gli effetti di livello (stili come ombre esterne, tracce e bagliori) non vengono conservati, quindi il PNG può differire da quello di Photoshop."
+      "text": "Degli effetti di livello vengono riprodotti solo Ombra esterna, Traccia, Bagliore esterno e Sovrapposizione colore. Gli altri, come Ombra interna o Smusso, sono omessi, quindi il PNG potrebbe avere un aspetto diverso da quello di Photoshop."
     },
     {
       "text": "I PSD a 16 e 32 bit vengono ridotti a 8 bit per canale."

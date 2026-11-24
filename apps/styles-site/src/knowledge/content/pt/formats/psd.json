@@ -51,7 +51,19 @@
           "text": "Máscaras de camada, ativadas ou desativadas, e os 16 modos de mesclagem mais Passagem."
         },
         {
-          "text": "Camadas de ajuste Brilho/Contraste, Matiz/Saturação, Curvas, Níveis, Equilíbrio de cores, Preto e branco, Limiar, Mapa de gradiente e Inverter, ainda editáveis."
+          "text": "As camadas de ajuste de brilho/contraste, matiz/saturação, curvas, níveis, equilíbrio de cores, preto e branco, filtro de fotos, misturador de canais, cor seletiva, limiar, mapa de degradê e inversão continuam editáveis."
+        },
+        {
+          "text": "As camadas de texto continuam editáveis. Cada trecho mantém fonte, tamanho, negrito, itálico, sublinhado e cor. A escala, a rotação ou o espelhamento do texto também são preservadas."
+        },
+        {
+          "text": "As camadas de forma vetoriais com preenchimento ou traçado de cor sólida continuam sendo formas cujo estilo você pode alterar. Retângulos, retângulos arredondados e elipses dinâmicos mantêm seu tipo."
+        },
+        {
+          "text": "Quatro efeitos de camada: sombra projetada, traçado, brilho externo e sobreposição de cor."
+        },
+        {
+          "text": "O bloqueio de cada camada e a indicação de qual camada estava selecionada."
         },
         {
           "text": "A imagem achatada, gravada em cada PSD salvo pelo app Imagem, para programas que só leem essa parte."
@@ -62,13 +74,13 @@
       "h2": "O que muda",
       "list": [
         {
-          "text": "Camadas de texto e forma abrem como pixels. A aparência é igual, mas o texto não pode ser editado como texto."
+          "text": "As camadas de forma preenchidas com um degradê ou um padrão e os objetos inteligentes são abertos como pixels."
         },
         {
-          "text": "Efeitos de camada como sombra projetada e contorno não são mantidos."
+          "text": "Outros efeitos de camada, como sombra interna, chanfro, acetinado ou sobreposição de degradê, não são exibidos e se perdem ao salvar o arquivo."
         },
         {
-          "text": "Outras camadas de ajuste, como Vibratilidade ou Filtro de foto, são omitidas ao abrir."
+          "text": "Outras camadas de ajuste, como vibratilidade e exposição, ficam de fora quando o arquivo é aberto."
         },
         {
           "text": "Arquivos de 16 e 32 bits abrem em 8 bits por canal, e imagens com mais de 4096 px no lado maior são reduzidas."
@@ -82,7 +94,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Abre PSD com camadas, grupos, máscaras e modos de mesclagem em todos os navegadores e salva PSD com esses elementos. Salva como PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP ou ICO."
+      "text": "Abre um PSD em qualquer navegador com camadas, grupos, máscaras e modos de mesclagem. O texto e as formas continuam editáveis. Ao salvar em PSD, todos esses elementos são mantidos. Também salva um PSD como PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP ou ICO."
     }
   ],
   "compare": {

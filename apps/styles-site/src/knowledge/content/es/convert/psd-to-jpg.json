@@ -34,7 +34,7 @@
       "text": "Todas las capas se aplanan en una imagen JPEG con pérdidas, con la calidad elegida."
     },
     {
-      "text": "No se conservan efectos de capa (sombras paralelas, trazos, resplandores)."
+      "text": "La sombra paralela, el trazo, el resplandor exterior y la superposición de colores se muestran en el JPG. Otros efectos de capa, como el bisel o el satinado, no se muestran."
     },
     {
       "text": "Los PSD de 16 y 32 bits se reducen a 8 bits por canal."

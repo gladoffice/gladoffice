@@ -51,7 +51,19 @@
           "text": "Maschere di livello attivate o disattivate e 16 metodi di fusione più Attraversa."
         },
         {
-          "text": "Livelli di regolazione Luminosità/Contrasto, Tonalità/Saturazione, Curve, Livelli, Bilanciamento colore, Bianco e nero, Soglia, Mappa gradiente e Inverti, ancora modificabili."
+          "text": "Livelli di regolazione ancora modificabili: Luminosità/Contrasto, Tonalità/Saturazione, Curve, Valori tonali, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Correzione colore selettiva, Soglia, Mappa sfumatura e Inverti."
+        },
+        {
+          "text": "Livelli di testo modificabili: ogni parte mantiene font, dimensioni, grassetto, corsivo, sottolineatura e colore. Vengono mantenuti anche ridimensionamento, rotazione e ribaltamento."
+        },
+        {
+          "text": "Livelli forma vettoriali con riempimento o traccia a tinta unita, importati come forme di cui puoi ancora modificare lo stile. Le forme dinamiche mantengono il loro tipo: rettangolo, rettangolo arrotondato o ellisse."
+        },
+        {
+          "text": "Quattro effetti di livello: Ombra esterna, Traccia, Bagliore esterno e Sovrapposizione colore."
+        },
+        {
+          "text": "Il blocco di ciascun livello e l’indicazione del livello selezionato."
         },
         {
           "text": "L'immagine appiattita, scritta in ogni PSD salvato dall'app, per programmi che leggono solo quella."
@@ -62,13 +74,13 @@
       "h2": "Cosa cambia",
       "list": [
         {
-          "text": "I livelli di testo e forme si aprono come pixel. L'aspetto resta uguale ma il testo non si modifica più come testo."
+          "text": "I livelli forma con riempimento sfumato o a pattern e gli oggetti avanzati si aprono come pixel."
         },
         {
-          "text": "Effetti di livello come ombra esterna e traccia non vengono mantenuti."
+          "text": "Altri effetti di livello, come Ombra interna, Smusso, Finitura lucida o Sovrapposizione sfumatura, non vengono visualizzati e vanno persi al salvataggio del file."
         },
         {
-          "text": "Altri livelli di regolazione, come Vividezza o Filtro fotografico, vengono omessi all'apertura."
+          "text": "Altri livelli di regolazione, come Vividezza o Esposizione, vengono omessi all’apertura del file."
         },
         {
           "text": "I file a 16 e 32 bit si aprono a 8 bit per canale e un'immagine oltre 4096 px sul lato più lungo viene ridotta."
@@ -82,7 +94,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Apre PSD con livelli, gruppi, maschere e metodi di fusione in ogni browser e li mantiene al salvataggio. Salva PSD in PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP o ICO."
+      "text": "Apre un PSD in qualsiasi browser con livelli, gruppi, maschere e metodi di fusione, lasciando testo e forme modificabili, e li conserva quando salvi in PSD. Salva un PSD come PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP o ICO."
     }
   ],
   "compare": {

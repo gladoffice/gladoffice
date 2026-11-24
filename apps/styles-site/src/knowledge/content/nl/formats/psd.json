@@ -51,7 +51,19 @@
           "text": "Laagmaskers, in- of uitgeschakeld, en de 16 overvloeimodi plus Doorlopen."
         },
         {
-          "text": "Aanpassingslagen Helderheid/Contrast, Tint/Verzadiging, Curven, Niveaus, Kleurbalans, Zwart-wit, Drempel, Verloopkaart en Omkeren, die je nog kunt wijzigen."
+          "text": "Aanpassingslagen die je nog kunt wijzigen: Helderheid/contrast, Kleurtoon/verzadiging, Curven, Niveaus, Kleurbalans, Zwart-wit, Fotofilter, Kanaalmixer, Selectieve kleur, Drempelwaarde, Verloop toewijzen en Omkeren."
+        },
+        {
+          "text": "Tekstlagen als bewerkbare tekst: elk tekstdeel behoudt het lettertype, de grootte, vet, cursief, onderstreping en kleur. Ook schaling, rotatie en spiegeling blijven behouden."
+        },
+        {
+          "text": "Vectorvormlagen met een effen vulling of lijn blijven vormen waarvan je de stijl kunt wijzigen. Een dynamische rechthoek, afgeronde rechthoek of ellips behoudt zijn vormtype."
+        },
+        {
+          "text": "Vier laageffecten: Slagschaduw, Lijn, Gloed buiten en Kleurbedekking."
+        },
+        {
+          "text": "De vergrendelingsstatus van elke laag en de keuze van de actieve laag."
         },
         {
           "text": "De samengevoegde afbeelding, geschreven in elke PSD die de app Afbeelding opslaat, voor programma's die alleen die lezen."
@@ -62,13 +74,13 @@
       "h2": "Wat verandert",
       "list": [
         {
-          "text": "Tekst- en vormlagen openen als pixels. Ze zien er hetzelfde uit, maar je kunt de tekst niet als tekst bewerken."
+          "text": "Vormlagen met een verloop- of patroonvulling en slimme objecten worden als pixels geopend."
         },
         {
-          "text": "Laageffecten zoals slagschaduw en lijn worden niet behouden."
+          "text": "Andere laageffecten, zoals Schaduw binnen, Schuine kant, Satijn of Verloopbedekking, worden niet weergegeven en gaan verloren wanneer je het bestand opslaat."
         },
         {
-          "text": "Andere aanpassingslagen, zoals Levendigheid of Fotofilter, worden weggelaten bij het openen."
+          "text": "Andere aanpassingslagen, zoals Levendigheid of Belichting, worden bij het openen van het bestand weggelaten."
         },
         {
           "text": "16-bits en 32-bits bestanden openen met 8 bits per kanaal; een afbeelding met een lange zijde groter dan 4096 px wordt verkleind."
@@ -82,7 +94,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Opent een PSD met lagen, groepen, maskers en overvloeimodi in elke browser en bewaart die bij het opslaan als PSD. Slaat een PSD op als PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP of ICO."
+      "text": "Opent een PSD in elke browser met lagen, groepen, maskers en overvloeimodi. Tekst en vormen blijven bewerkbaar, ook als je het bestand weer als PSD opslaat. Je kunt een PSD opslaan als PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP of ICO."
     }
   ],
   "compare": {

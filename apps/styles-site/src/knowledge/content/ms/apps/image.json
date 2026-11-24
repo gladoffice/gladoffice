@@ -46,7 +46,12 @@
     {
       "glyph": "brush",
       "title": "Berus dan alat cat",
-      "text": "Alat yang tersedia termasuk berus, pemadam, calit, baldi cat, kecerunan, bentuk serta alat untuk mengaburkan, menajamkan, mencerahkan dan menggelapkan imej. Tekanan pen mengubah saiz berus. Apabila anda menggunakan alat berus, penuding memaparkan garis luar berus mengikut saiz berus dan aras zum semasa. Dengan **Perlicinan**, strok mengekori penuding seolah-olah ditarik dengan tali, supaya garis tetap licin walaupun tangan terketar. Pada 0 %, berus melukis tepat di kedudukan penuding."
+      "text": "Alat yang tersedia termasuk berus, pemadam, calit, baldi cat, kecerunan serta alat untuk mengaburkan, menajamkan, mencerahkan dan menggelapkan imej. Tekanan pen mengubah saiz berus. Apabila anda menggunakan alat berus, penuding memaparkan garis luar berus mengikut saiz berus dan aras zum semasa. Dengan **Perlicinan**, strok mengekori penuding seolah-olah ditarik dengan tali, supaya garis tetap licin walaupun tangan terketar. Nilai awalnya 10 %; pada 0 %, berus melukis tepat di kedudukan penuding. Strok sentiasa bermula di tempat anda menekan dan berakhir di tempat anda melepaskannya."
+    },
+    {
+      "glyph": "shapes",
+      "title": "Lapisan bentuk",
+      "text": "Setiap kali anda melukis segi empat tepat, segi empat tepat berbucu bulat, elips, poligon, bintang, garisan atau anak panah, satu lapisan bentuk baharu dicipta dengan isian serta strok yang ketebalannya boleh anda tetapkan. Pilih lapisan bentuk untuk mengubah isian, strok, jejari bucu, bilangan sisi atau bilangan bucu bintang pada bila-bila masa menerusi bar pilihan. Apabila dialihkan, diskalakan atau diputar, bentuk dilukis semula mengikut garis luarnya supaya kekal tajam. **Cipta bentuk** pada alat Pen menukar laluan kepada lapisan bentuk. Alat yang hendak melukis pada lapisan bentuk atau teks akan meminta pengesahan, kerana lapisan yang sudah dirasterkan tidak boleh lagi disunting sebagai bentuk atau teks. **Lapisan › Rasterkan lapisan** merasterkannya serta-merta."
     },
     {
       "glyph": "bandage",
@@ -70,23 +75,28 @@
     },
     {
       "glyph": "move",
-      "title": "Mengalih, menampal dan mengezum",
-      "text": "Dengan alat Alih, tekan kanvas untuk memilih lapisan paling atas yang mempunyai piksel yang kelihatan di bawah penuding. Terus seret untuk mengalihkannya. Jika anda mahu mengalihkan lapisan aktif, tahan Ctrl (⌘ pada Mac). Jika ada pilihan, tindakan menyeret mengalihkan piksel yang dipilih. Imej yang ditampal menjadi lapisan aktif. Jika imej itu di luar pandangan, paparan beralih untuk menunjukkannya. Kandungan yang disalin daripada penyunting ini ditampal semula di tempat asalnya. **Edit › Tampal di kedudukan asal** (Ctrl+Shift+V) mengekalkan koordinat tersebut dalam mana-mana imej. Alat Tangan dan Zum berada di bar bawah di sebelah kawalan zum; H dan Z masih boleh digunakan untuk memilihnya. Tekan dan tahan butang Zum untuk memilih Zum masuk atau Zum keluar."
+      "title": "Mengalih dan menjajarkan lapisan",
+      "text": "Dengan alat Alih, tekan untuk memilih lapisan paling atas yang mempunyai piksel yang kelihatan di bawah penuding. Terus seret untuk mengalihkannya. Sebaliknya, jika anda mahu mengalihkan lapisan aktif, tahan Ctrl (⌘ pada Mac). Jika ada kawasan pilihan, piksel yang dipilih akan beralih apabila anda menyeret. Garis luar yang samar menunjukkan lapisan yang akan dipilih jika anda mengklik. Kandungan lapisan aktif mempunyai garis luar dengan pemegang: seret sisi atau bucu untuk mengubah skala, atau seret betul-betul di luar bucu untuk memutar. Tahan Shift untuk menyeret secara mendatar, menegak atau pada sudut 45°. Tahan Alt sambil menyeret (Option pada Mac) untuk mengalihkan salinan. Klik dua kali pada teks untuk menyuntingnya. Enam butang **Jajarkan** menjajarkan lapisan dengan kawasan pilihan, atau dengan kanvas jika tiada kawasan dipilih."
+    },
+    {
+      "glyph": "clipboard-paste",
+      "title": "Menampal, mengalih paparan dan menatal",
+      "text": "Imej yang ditampal menjadi lapisan aktif. Jika imej itu di luar pandangan, paparan beralih untuk menunjukkannya. Kandungan yang disalin daripada penyunting ini ditampal semula di tempat asalnya. **Edit › Tampal di kedudukan asal** (Ctrl+Shift+V) mengekalkan koordinat tersebut dalam mana-mana imej. Alat Tangan dan Zum berada pada bar bawah di sebelah kawalan zum; anda masih boleh memilihnya dengan H dan Z. Apabila imej tidak kelihatan sepenuhnya, bar tatal pada kanvas menunjukkan bahagian yang sedang anda lihat dan boleh digunakan untuk mengalih paparan."
     },
     {
       "glyph": "crop",
       "title": "Pangkas, putar, ubah saiz dan herotkan",
-      "text": "Pangkas mengikut nisbah aspek bebas atau tetap dan luruskan sehingga 45°. **Imej › Putar mengikut sudut…** memutar imej pada sebarang sudut dan membesarkan kanvas supaya imej muat. Ubah saiznya melalui Saiz imej…, Saiz kanvas… atau Muatkan kanvas pada kandungan. Dengan alat Alih, **Transformasi** (Ctrl+Alt+Shift+T) mengubah skala lapisan atau membolehkan anda menyeret sudutnya untuk mengubah perspektif. **Herotkan** melenturkan lapisan dengan grid, manakala Penapis › Cecairkan menolak, memulas, mengecutkan dan mengembungkan imej."
+      "text": "Pangkas mengikut nisbah aspek bebas atau tetap dan luruskan sehingga 45°. **Imej › Putar mengikut sudut…** memutar imej pada sebarang sudut dan membesarkan kanvas supaya imej muat. Ubah saiznya melalui Saiz imej…, Saiz kanvas… atau Muatkan kanvas pada kandungan. Dengan alat Alih, **Ubah rupa** (Ctrl+Alt+Shift+T) menskalakan dan memutar lapisan berpusat pada kandungan lapisan itu sendiri. Tahan Shift untuk mengekalkan nisbah lebar kepada tinggi, atau tahan Ctrl (⌘ pada Mac) sambil menyeret bucu untuk mengherotkan lapisan. **Herot** melenturkannya dengan grid, manakala Penapis › Cecairkan menolak, memulas, mengecutkan dan mengembungkan bahagian imej."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Pelarasan warna dan penapis",
-      "text": "Menu Imej menawarkan Kecerahan/Kontras, Rona/Ketepuan, Lengkung, Aras, Imbangan warna, Hitam putih, Penapis foto, Pengadun saluran, Warna terpilih, Suhu dan seri warna, HSL mengikut warna, Ambang, Peta kecerunan, Songsangkan warna dan Nyahtepu, semuanya dengan pratonton langsung. Kebanyakannya juga boleh digunakan sebagai lapisan pelarasan yang boleh anda ubah kemudian. Menu Penapis turut menyediakan pelbagai kesan kabur, Topeng penajaman, Penapis laluan tinggi, Hingar, Median, Pikselkan, Timbul dan Cari tepi. Setiap peluncur bernombor pada bar pilihan dan dalam kotak dialog pelarasan, penapis dan Gaya lapisan juga merupakan medan angka. Taip nilai atau tekan anak panahnya untuk membuka peluncur."
+      "text": "Menu Imej menawarkan Kecerahan/Kontras, Rona/Ketepuan, Lengkung, Aras, Imbangan warna, Hitam putih, Penapis foto, Pengadun saluran, Warna terpilih, Suhu dan seri warna, HSL mengikut warna, Ambang, Peta kecerunan, Songsangkan warna dan Nyahtepu, semuanya dengan pratonton langsung. Kebanyakannya juga boleh digunakan sebagai lapisan pelarasan yang boleh anda ubah kemudian. Menu Penapis turut menyediakan pelbagai kesan kabur, Topeng penajaman, Penapis laluan tinggi, Hingar, Median, Pikselkan, Timbul dan Cari tepi. Pada bar pilihan dan dalam kotak dialog pelarasan, penapis dan Gaya lapisan, setiap peluncur bernombor dipaparkan sebagai medan angka yang turut memaparkan unitnya. Taipkan nilai atau gunakan peluncur yang muncul di bawah medan apabila medan itu mendapat fokus."
     },
     {
       "glyph": "type",
       "title": "Teks",
-      "text": "Klik untuk menaip dengan sebarang saiz dan warna, sama ada tebal atau biasa, secara mendatar atau dari atas ke bawah. Anda boleh menambah strok dan bayang. **Fon** menggunakan pemilih fon yang sama seperti penyunting Vektor SVG. Anda boleh mencari semua fon GladOffice dan fon pada peranti anda. Kotak teks kekal terbuka semasa anda mengubah pilihannya. Teks menjadi lapisan tersendiri."
+      "text": "Klik untuk menaip secara mendatar atau dari atas ke bawah, dengan strok dan bayang. Pilih beberapa aksara untuk menetapkan fon, saiz, gaya tebal, condong, garis bawah atau warna khusus untuk aksara tersebut. **Fon** menggunakan pemilih fon yang sama seperti dalam Vektor SVG. Anda boleh mencari semua fon GladOffice dan fon pada peranti anda. Kotak teks kekal terbuka semasa anda mengubah pilihannya. Teks menjadi lapisan teks yang boleh dibuka semula dengan alat Teks untuk disunting, walaupun selepas anda mengubah skala, memutar atau membalikkannya."
     },
     {
       "glyph": "film",
@@ -100,6 +110,23 @@
     }
   ],
   "sections": [
+    {
+      "h2": "Membuka fail Photoshop",
+      "list": [
+        {
+          "text": "Fail [PSD](formats/psd) dibuka bersama lapisan, kumpulan, topeng, mod adunan dan lapisan pelarasannya. Lapisan yang dipilih ketika fail disimpan menjadi lapisan aktif."
+        },
+        {
+          "text": "Lapisan teks Photoshop dibuka sebagai teks yang boleh disunting. Setiap bahagian mengekalkan fon, saiz, gaya tebal, condong, garis bawah dan warnanya. Teks yang telah diskalakan, diputar atau dibalikkan dibuka pada kedudukan asalnya dan masih boleh disunting."
+        },
+        {
+          "text": "Lapisan bentuk dengan isian atau strok berwarna padu dibuka sebagai lapisan bentuk. Segi empat tepat, segi empat tepat berbucu bulat dan elips kekal sebagai bentuk asalnya. Bentuk lain diimport sebagai garis luar yang menghasilkan rupa yang sama."
+        },
+        {
+          "text": "Bayang jatuh, strok, cahaya luar dan tindanan warna dibuka sebagai gaya lapisan. Kesan lain seperti bayang dalam, serong atau tindanan kecerunan tidak dipaparkan dan akan hilang apabila anda menyimpan fail."
+        }
+      ]
+    },
     {
       "h2": "Menyimpan dan mengeksport",
       "list": [
@@ -116,7 +143,7 @@
           "text": "AVIF dan WebP tanpa kehilangan menggunakan pengekod GladOffice dalam setiap pelayar. WebP yang dimampatkan dengan kehilangan data menggunakan pengekod pelayar."
         },
         {
-          "text": "[PSD](formats/psd) menyimpan lapisan, kumpulan, topeng dan mod adunan, serta salinan yang diratakan untuk program lain. Ciri-ciri itu dikekalkan apabila anda membuka PSD. Format selain PSD dan GIF menyimpan imej seperti yang anda lihat, dengan lapisan diratakan."
+          "text": "Apabila anda menyimpan dalam format [PSD](formats/psd), semua unsur ini ditulis semula: teks sebagai lapisan teks Photoshop dan bentuk sebagai lapisan bentuk vektor, berserta salinan dengan semua lapisan digabungkan untuk program lain. Bayang teks hanya disimpan dalam pikselnya. Apabila teks dibuka semula, bayang itu tidak lagi tersedia sebagai tetapan. Selain PSD dan GIF, semua format menyimpan imej seperti yang anda lihat dengan menggabungkan semua lapisan menjadi satu."
         },
         {
           "text": "[GIF](formats/gif) mengekalkan tempoh paparan bingkai dan bilangan ulangan animasi, dengan 16 hingga 256 warna setiap bingkai dan pilihan resap warna. Imej berlapisan biasa menjadi GIF berulang, dengan satu bingkai bagi setiap lapisan yang kelihatan. Fail › Eksport lapisan sebagai imej… menyimpan setiap lapisan sebagai PNG dalam satu ZIP."

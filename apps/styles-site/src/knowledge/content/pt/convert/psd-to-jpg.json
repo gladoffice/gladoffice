@@ -34,7 +34,7 @@
       "text": "Todas as camadas são achatadas em uma imagem JPEG com perdas, na qualidade escolhida."
     },
     {
-      "text": "Efeitos de camada (sombras projetadas, traçados, brilhos) não são mantidos."
+      "text": "Sombra projetada, traçado, brilho externo e sobreposição de cor aparecem no JPG. Outros efeitos de camada, como chanfro e acetinado, não aparecem."
     },
     {
       "text": "PSDs de 16 e 32 bits são reduzidos a 8 bits por canal."

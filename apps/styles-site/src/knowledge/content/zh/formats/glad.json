@@ -27,7 +27,7 @@
     },
     {
       "label": "规范",
-      "value": "位于[gladoffice.com/schema/glad.json](/schema/glad.json)的JSON Schema"
+      "value": "JSON Schema：[gladoffice.com/schema/glad.json](/schema/glad.json)；公开格式说明（预览版）：[docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [
