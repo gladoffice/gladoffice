@@ -356,11 +356,19 @@ async function generateConversions(): Promise<ConversionTable> {
   }
 }
 
-export const conversionsJson = async () =>
-  `${JSON.stringify(await generateConversions(), null, 2)}\n`
+const TABLE = fileURLToPath(new URL('../packages/platform/src/conversions.json', import.meta.url))
+
+/** formatted as `bun run format` would, so the formatter and the sync test agree */
+export const conversionsJson = async () => {
+  const prettier = await import('prettier')
+  const options = (await prettier.resolveConfig(TABLE)) ?? {}
+  return prettier.format(JSON.stringify(await generateConversions(), null, 2), {
+    ...options,
+    filepath: TABLE,
+  })
+}
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const path = fileURLToPath(new URL('../packages/platform/src/conversions.json', import.meta.url))
-  writeFileSync(path, await conversionsJson())
-  console.log(`wrote ${path}`)
+  writeFileSync(TABLE, await conversionsJson())
+  console.log(`wrote ${TABLE}`)
 }
