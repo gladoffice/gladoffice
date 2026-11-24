@@ -290,6 +290,20 @@ test('Docs first open excludes the font subsetter and its WASM', () => {
   assert.deepEqual(checkModuleGraph(build), [])
 })
 
+test('Docs first open excludes the SHA-256 code of a save', () => {
+  const build = {
+    ...report([]),
+    firstOpen: { docs: ['assets/docs.js', 'assets/sha2.js'] },
+    modules: {
+      'assets/docs.js': ['apps/docs/src/web/mount.ts'],
+      'assets/sha2.js': ['node_modules/@noble/hashes/utils.js', 'node_modules/@noble/hashes/sha2.js'],
+    },
+  }
+  assert.match(checkModuleGraph(build).join(), /SHA-256 code of a save entered Docs first open/)
+  build.firstOpen.docs = ['assets/docs.js']
+  assert.deepEqual(checkModuleGraph(build), [])
+})
+
 test("a site over the host's file limits fails the build check", () => {
   const files = (count, size = 10) =>
     Array.from({ length: count }, (_, i) => ({ path: `f${i}`, size }))

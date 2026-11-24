@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
-import { sha256 } from '@noble/hashes/sha2.js'
-import { bytesToHex } from '@noble/hashes/utils.js'
 import { paragraphRevisionXml, readParagraphRevision } from './block-revision-xml'
 import {
   applyImageWrap,
@@ -794,6 +792,7 @@ export async function saveDocx(
   const mediaPathByContent = new Map<string, string>()
   // new drawings take ids from their bytes, clear of every id the story parts hold
   const docPrId = docPrIdAllocator(await usedDocPrIds(zip, docPath, documentXml))
+  await loadHash()
   /**
    * Land image bytes as a media part (no relationship), named by their hash so that two
    * edits adding different pictures never take the same name; identical bytes share one
@@ -2627,9 +2626,21 @@ function maxRelId(relsXml: string | null): number {
   return max
 }
 
-/** SHA-256 of bytes as hex */
+/** SHA-256 as hex, loaded by the first save that writes new parts (not at Docs' opening) */
+let sha256Hex: ((bytes: Uint8Array) => string) | undefined
+
+async function loadHash(): Promise<void> {
+  if (sha256Hex) return
+  const [{ sha256 }, { bytesToHex }] = await Promise.all([
+    import('@noble/hashes/sha2.js'),
+    import('@noble/hashes/utils.js'),
+  ])
+  sha256Hex = (bytes) => bytesToHex(sha256(bytes))
+}
+
+/** SHA-256 of bytes as hex (after loadHash) */
 function bytesHash(bytes: Uint8Array): string {
-  return bytesToHex(sha256(bytes))
+  return sha256Hex!(bytes)
 }
 
 /** SHA-256 of base64-encoded bytes as hex */

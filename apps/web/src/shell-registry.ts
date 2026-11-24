@@ -683,6 +683,10 @@ export const kindBuild = {
         module: /\/packages\/pdf-text\/src\/subset\.ts$/,
         why: 'the font subsetter and its WASM, for Export as PDF',
       },
+      {
+        module: /\/node_modules\/@noble\/hashes\/sha2\.js$/,
+        why: 'SHA-256 for every Save that changes the file (new picture names and drawing ids)',
+      },
     ],
     onUseAfterOpen: [
       {

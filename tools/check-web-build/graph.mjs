@@ -116,6 +116,8 @@ export function checkModuleGraph(report) {
         errors.push(`A part Docs loads on use entered Docs first open: ${id}`)
       if (path.endsWith('packages/pdf-text/src/subset.ts'))
         errors.push(`The font subsetter entered Docs first open: ${id}`)
+      if (path.endsWith('node_modules/@noble/hashes/sha2.js'))
+        errors.push(`The SHA-256 code of a save entered Docs first open: ${id}`)
     }
   }
   for (const [chunk, modules] of Object.entries(report.modules)) {
