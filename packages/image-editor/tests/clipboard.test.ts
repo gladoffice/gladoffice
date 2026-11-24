@@ -128,6 +128,29 @@ describe('paste', () => {
     expect(opaque(doc.layers[1]!.pixels)).toEqual([17, 12, 23, 18])
   })
 
+  it('Ctrl+Shift+V and Edit › Paste in place put a copy at its coordinates in another picture', async () => {
+    // a 4 × 4 copy from a larger picture that does not fit at its place here: Paste centres it
+    noteCopy({ width: 100, height: 80 }, [38, 26, 42, 30])
+    const { doc, root, $ } = mountEditor()
+    await fireEvent.keyDown(root, { key: 'V', code: 'KeyV', ctrlKey: true, shiftKey: true })
+    paste(root, [png(4, 4)])
+    await waitFor(() => expect(doc.layers).toHaveLength(2))
+    expect(opaque(doc.layers[1]!.pixels)).toEqual([38, 26, 40, 30])
+    // the next Ctrl+V is a plain paste again
+    paste(root, [png(4, 4)])
+    await waitFor(() => expect(doc.layers).toHaveLength(3))
+    expect(opaque(doc.layers[2]!.pixels)).toEqual([18, 13, 22, 17])
+    const blob = new Blob(['4x4'], { type: 'image/png' })
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      clipboard: { read: async () => [{ types: ['image/png'], getType: async () => blob }] },
+    })
+    await clickMenu($, 'edit')
+    await fireEvent.click(root.querySelector('[data-pe-menu="edit"] [data-pe-paste-in-place]')!)
+    await waitFor(() => expect(doc.layers).toHaveLength(4))
+    expect(opaque(doc.layers[3]!.pixels)).toEqual([38, 26, 40, 30])
+  })
+
   it('Edit › Paste says to press Ctrl+V when the clipboard cannot be read', async () => {
     const read = vi.fn(async () => {
       throw new DOMException('denied', 'NotAllowedError')

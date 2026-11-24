@@ -1056,6 +1056,7 @@ Acceptance (`packages/image-editor/tests/clipboard.test.ts`):
 - `a copy pasted into another picture keeps its coordinates when it fits there`
 - `a copy that does not fit at its coordinates in another picture is centred on the canvas`
 - `Paste in place keeps the copy's coordinates in another picture too`
+- `Ctrl+Shift+V and Edit › Paste in place put a copy at its coordinates in another picture`
 - `a picture larger than the canvas is scaled down to fit`
 - `a paste without a picture changes nothing`
 - `a paste into a text field stays in the field`

@@ -36,7 +36,16 @@
       ],
       "pattern": "name: '(\\w+)'",
       "prefix": "tool.",
-      "min": 10
+      "min": 9
+    },
+    {
+      "id": "view-tools",
+      "files": [
+        "apps/svg/src/components/CanvasStage/CanvasStage.svelte"
+      ],
+      "pattern": "setTool\\('(\\w+)'\\)",
+      "prefix": "tool.",
+      "min": 2
     },
     {
       "id": "shortcuts",
@@ -590,9 +599,23 @@
       "id": "tool.hand",
       "label": "Hand tool",
       "surface": "toolbar",
-      "defined": "apps/svg/src/components/Toolbar/Toolbar.svelte",
+      "defined": "apps/svg/src/components/CanvasStage/CanvasStage.svelte",
       "tests": [
-        "apps/svg/src/hooks/tools-and-keys.test.ts › the Hand tool, Space-drag and a middle-button drag pan the canvas"
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Hand tool, Space-drag and a middle-button drag pan the canvas",
+        "apps/svg/src/hooks/edit-commands.test.ts › the zoom bar has Hand and Zoom before Zoom out and the rail has no Hand",
+        "e2e/web/svg-view-tools.spec.ts › the SVG zoom bar's Hand and Zoom choose the tools, and H and Z still do"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.zoom",
+      "label": "Zoom tool",
+      "surface": "toolbar",
+      "defined": "apps/svg/src/components/CanvasStage/CanvasStage.svelte",
+      "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › the zoom bar has Hand and Zoom before Zoom out and the rail has no Hand",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the Zoom tool zooms in about the pointer, Alt-click and the Zoom out mode zoom out",
+        "e2e/web/svg-view-tools.spec.ts › the SVG zoom bar's Hand and Zoom choose the tools, and H and Z still do"
       ],
       "status": "covered"
     },
@@ -700,6 +723,17 @@
       "tests": [
         "apps/svg/src/hooks/tools-and-keys.test.ts › the tool letters pick their tools, the toolbar too",
         "apps/svg/src/hooks/tools-and-keys.test.ts › the Hand tool, Space-drag and a middle-button drag pan the canvas"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.zoomTool",
+      "label": "Z: Zoom tool",
+      "surface": "shortcut",
+      "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
+      "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › H chooses Hand and Z the Zoom tool",
+        "e2e/web/svg-view-tools.spec.ts › the SVG zoom bar's Hand and Zoom choose the tools, and H and Z still do"
       ],
       "status": "covered"
     },

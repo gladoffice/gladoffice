@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { platformShortcuts } from '@gladoffice/i18n'
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import { ArrowLeftRight, RotateCcw } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
@@ -13,11 +14,11 @@
 
   /** Hand and Zoom are in the status bar's zoom group (Tool rail) */
   const groups = $derived(ed.rail.filter((g) => !VIEW_GROUPS.includes(g.group.id)))
-  /** "Lasso (L, Shift+L)": the letter, and Shift+letter where the group has more tools */
+  /** "Lasso (L, ⇧L)": the letter, and ⇧ with the letter where the group has more tools */
   const tip = (group: RailGroup, name: string) => {
     const { letter } = group.group
     return group.tools.length > 1
-      ? `${name} (${letter}, ${ed.combo(`Shift+${letter}`)})`
+      ? `${name} (${letter}, ${platformShortcuts(`⇧${letter}`, ed.code)})`
       : `${name} (${letter})`
   }
 </script>

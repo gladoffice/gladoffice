@@ -1212,6 +1212,16 @@
       "status": "covered"
     },
     {
+      "id": "key.pasteInPlace",
+      "label": "pasteInPlace",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/clipboard.test.ts › Ctrl+Shift+V and Edit › Paste in place put a copy at its coordinates in another picture"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "key.repeatFilter",
       "label": "repeatFilter",
       "surface": "shortcut",
@@ -1436,6 +1446,17 @@
       "status": "covered"
     },
     {
+      "id": "menu.pasteInPlace",
+      "label": "pasteInPlace",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
+      "tests": [
+        "packages/image-editor/tests/clipboard.test.ts › Ctrl+Shift+V and Edit › Paste in place put a copy at its coordinates in another picture",
+        "packages/image-editor/tests/clipboard.test.ts › the Edit menu lists Undo, Redo, Cut, Copy, Paste and Paste in place with their keys and disables what cannot run"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "menu.selectAll",
       "label": "selectAll",
       "surface": "menu",
@@ -1573,6 +1594,16 @@
       ],
       "status": "covered",
       "manual": true
+    },
+    {
+      "id": "menu.rasterizeLayer",
+      "label": "rasterizeLayer",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
+      "tests": [
+        "packages/image-editor/tests/shape-layers.test.ts › Layer › Rasterize layer turns a shape or text layer into pixels"
+      ],
+      "status": "covered"
     },
     {
       "id": "adjustmentLayer.levels",
@@ -1898,7 +1929,7 @@
       "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
       "tests": [
         "packages/image-editor/tests/core.test.ts › layers composite with their opacity and visibility",
-        "packages/image-editor/tests/layer-actions.test.ts › the opacity slider sets the active layer"
+        "packages/image-editor/tests/layer-actions.test.ts › the opacity field sets the active layer's opacity in one undo step"
       ],
       "status": "covered",
       "manual": true
@@ -1955,7 +1986,7 @@
       "surface": "status-bar",
       "defined": "packages/image-editor/src/editor/ZoomBar.svelte",
       "tests": [
-        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height",
+        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, Hand, Zoom, −, slider, +, percentage, Fit width and Fit width & height",
         "packages/image-editor/tests/view-tools.test.ts › the status bar's −, + and the two fits zoom out, in and to the window"
       ],
       "status": "covered"
@@ -1966,7 +1997,7 @@
       "surface": "status-bar",
       "defined": "packages/image-editor/src/editor/ZoomBar.svelte",
       "tests": [
-        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height"
+        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, Hand, Zoom, −, slider, +, percentage, Fit width and Fit width & height"
       ],
       "status": "covered"
     },
@@ -1976,7 +2007,7 @@
       "surface": "status-bar",
       "defined": "packages/image-editor/src/editor/ZoomBar.svelte",
       "tests": [
-        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height",
+        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, Hand, Zoom, −, slider, +, percentage, Fit width and Fit width & height",
         "packages/image-editor/tests/view-tools.test.ts › the status bar's −, + and the two fits zoom out, in and to the window"
       ],
       "status": "covered"
@@ -1987,7 +2018,7 @@
       "surface": "status-bar",
       "defined": "packages/image-editor/src/editor/ZoomBar.svelte",
       "tests": [
-        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height",
+        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, Hand, Zoom, −, slider, +, percentage, Fit width and Fit width & height",
         "packages/image-editor/tests/status-bar.test.ts › the percentage takes a typed zoom within 10–3200 %"
       ],
       "status": "covered"
@@ -1998,7 +2029,7 @@
       "surface": "status-bar",
       "defined": "packages/image-editor/src/editor/ZoomBar.svelte",
       "tests": [
-        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height",
+        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, Hand, Zoom, −, slider, +, percentage, Fit width and Fit width & height",
         "packages/image-editor/tests/view-tools.test.ts › the status bar's −, + and the two fits zoom out, in and to the window",
         "packages/image-editor/tests/status-bar.test.ts › fit width fills the width and starts a tall picture at its top"
       ],
@@ -2010,7 +2041,7 @@
       "surface": "status-bar",
       "defined": "packages/image-editor/src/editor/ZoomBar.svelte",
       "tests": [
-        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, −, slider, +, percentage, Fit width and Fit width & height",
+        "packages/image-editor/tests/status-bar.test.ts › the status bar's zoom group reads keyboard shortcuts, Hand, Zoom, −, slider, +, percentage, Fit width and Fit width & height",
         "packages/image-editor/tests/view-tools.test.ts › the status bar's −, + and the two fits zoom out, in and to the window"
       ],
       "status": "covered"
