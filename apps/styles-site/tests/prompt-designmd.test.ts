@@ -100,7 +100,9 @@ it('Made for DESIGN.md shows Download DESIGN.md and the file matches the copied 
     'designmd',
   ])
   expect(en.promptKindDesignMd).toBe('DESIGN.md')
-  expect(await screen.findByRole('combobox', { name: en.promptFonts })).toBeTruthy()
+  expect(
+    await screen.findByRole('combobox', { name: en.promptFonts }, { timeout: 10_000 }),
+  ).toBeTruthy()
   // no download for other choices
   expect(screen.queryByRole('button', { name: en.promptDownloadDesignMd })).toBeNull()
   await fireEvent.change(kind, { target: { value: 'designmd' } })

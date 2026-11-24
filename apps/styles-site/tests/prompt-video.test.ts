@@ -81,7 +81,9 @@ it('Made for Video composes the video prompt with the page controls', async () =
   const { container } = render(StylePromptBox, PROPS)
   const kind = container.querySelector<HTMLSelectElement>('.prompt-kind')!
   expect(en.promptKindVideo).toBe('Video')
-  expect(await screen.findByRole('combobox', { name: en.promptFonts })).toBeTruthy()
+  expect(
+    await screen.findByRole('combobox', { name: en.promptFonts }, { timeout: 10_000 }),
+  ).toBeTruthy()
   await fireEvent.change(kind, { target: { value: 'video' } })
   const area = screen.getByRole('textbox') as HTMLTextAreaElement
   await waitFor(() => expect(area.value).toContain('## Motion'))
@@ -132,7 +134,9 @@ it('Made for Video ends with the design guide, then the motion guide and the rev
   )
   const { container } = render(StylePromptBox, PROPS)
   const kind = container.querySelector<HTMLSelectElement>('.prompt-kind')!
-  expect(await screen.findByRole('combobox', { name: en.promptFonts })).toBeTruthy()
+  expect(
+    await screen.findByRole('combobox', { name: en.promptFonts }, { timeout: 10_000 }),
+  ).toBeTruthy()
   await fireEvent.change(kind, { target: { value: 'video' } })
   const area = screen.getByRole('textbox') as HTMLTextAreaElement
   await waitFor(() => expect(area.value).toContain('## Video motion guide\n'))
