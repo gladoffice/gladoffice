@@ -27,17 +27,17 @@ function decode(s: string): string {
     return cp <= 0x10ffff ? String.fromCodePoint(cp) : m
   })
 }
-export const escText = (s: string): string =>
+const escText = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r/g, '&#13;')
-export const escAttr = (s: string): string =>
+const escAttr = (s: string): string =>
   s
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-    .replace(/\n/g, '&#10;')
-    .replace(/\r/g, '&#13;')
-    .replace(/\t/g, '&#9;')
+    .replace(/\n/g, '&#xA;')
+    .replace(/\r/g, '&#xD;')
+    .replace(/\t/g, '&#x9;')
 
 const WS = /^[ \t\r\n]*$/
 const isSpace = (c: string | undefined) => c === ' ' || c === '\t' || c === '\n' || c === '\r'
@@ -59,7 +59,8 @@ export function parseXml(src: string, where = 'xml'): XEl {
   while (i < n) {
     const lt = src.indexOf('<', i)
     if (lt < 0) break
-    if (lt > i && stack.length) stack[stack.length - 1]!.kids.push({ t: 'tx', s: decode(src.slice(i, lt)) })
+    if (lt > i && stack.length)
+      stack[stack.length - 1]!.kids.push({ t: 'tx', s: decode(src.slice(i, lt)) })
     i = lt
     if (src.startsWith('<?', i)) i = until(i, '?>') + 2
     else if (src.startsWith('<!--', i)) i = until(i, '-->') + 3
@@ -186,10 +187,6 @@ export const textOf = (e: XEl): string =>
   e.kids.map((k) => (k.t === 'tx' ? k.s : textOf(k))).join('')
 export const onlyAttrs = (e: XEl, names: readonly string[]): boolean =>
   e.attrs.every(([k]) => names.includes(k))
-export function clone<T extends XNode>(n: T): T {
-  if (n.t === 'tx') return { ...n }
-  return { ...n, attrs: n.attrs.map(([k, v]) => [k, v]), kids: n.kids.map(clone) } as T
-}
 /** Every element, depth first, parents before children. */
 export function walk(e: XEl, f: (e: XEl) => void): void {
   f(e)

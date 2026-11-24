@@ -45,6 +45,7 @@
         "dither": "switch",
         "end": "value",
         "exact": "switch",
+        "folder": "switch",
         "force": "switch",
         "fps": "value",
         "html-format": "value",
@@ -156,6 +157,7 @@
         "dither": "switch",
         "end": "value",
         "exact": "switch",
+        "folder": "switch",
         "force": "switch",
         "fps": "value",
         "grid": "switch",
@@ -191,6 +193,10 @@
         "part": "value"
       },
       "usage": "font read <file> [--part <part>] [--offset n] [--limit n]"
+    },
+    "gladdoc": {
+      "options": {},
+      "usage": "gladdoc check <file.gladdoc|folder>"
     },
     "guide": {
       "options": {
@@ -22692,6 +22698,9 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "folder": {
+          "type": "boolean"
         },
         "force": {
           "type": "boolean"

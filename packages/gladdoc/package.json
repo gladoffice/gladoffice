@@ -6,7 +6,8 @@
   "type": "module",
   "description": "The .gladdoc codec: a Word package as git-friendly text (one block per line, ids, one file per entity) and back",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./sniff": "./src/sniff.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

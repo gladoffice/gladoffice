@@ -26,15 +26,23 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
   const error = (code: GladdocIssue['code'], path: string, message: string, line?: number) =>
     issues.push({ code, path, message, severity: 'error', ...(line ? { line } : {}) })
   const mt = files.get('mimetype')
-  if (!mt || dec(mt).trim() !== MIMETYPE) error('not-gladdoc', 'mimetype', `the mimetype entry is not ${MIMETYPE}`)
-  for (const name of files.keys()) if (!safePath(name)) error('zip', name, 'an entry name that leaves the document')
+  if (!mt || dec(mt).trim() !== MIMETYPE)
+    error('not-gladdoc', 'mimetype', `the mimetype entry is not ${MIMETYPE}`)
+  for (const name of files.keys())
+    if (!safePath(name)) error('zip', name, 'an entry name that leaves the document')
   // conflict markers first: they explain every other error in a merged file
   for (const [name, data] of files) {
     if (!TEXT_ENTRY.test(name)) continue
     dec(data)
       .split('\n')
       .forEach((l, i) => {
-        if (CONFLICT_LINE.test(l)) error('conflict', name, 'a git conflict marker: resolve the conflict, then check again', i + 1)
+        if (CONFLICT_LINE.test(l))
+          error(
+            'conflict',
+            name,
+            'a git conflict marker: resolve the conflict, then check again',
+            i + 1,
+          )
       })
   }
   if (issues.some((i) => i.code === 'conflict')) return issues
@@ -48,9 +56,11 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
   if (!doc) return issues
   const gdt: string[] = []
   for (const m of doc.parts) {
-    if (m.file && !files.has(m.file)) error('missing', 'document.json', `${m.part}: no entry ${m.file}`)
+    if (m.file && !files.has(m.file))
+      error('missing', 'document.json', `${m.part}: no entry ${m.file}`)
     if (m.kind === 'text' && m.file) gdt.push(m.file)
-    if (m.kind === 'set' && m.dir) gdt.push(...[...files.keys()].filter((f) => f.startsWith(m.dir + '/') && f.endsWith('.gdt')))
+    if (m.kind === 'set' && m.dir)
+      gdt.push(...[...files.keys()].filter((f) => f.startsWith(m.dir + '/') && f.endsWith('.gdt')))
   }
   // the grammar, and block ids unique across the document
   const seen = new Map<string, string>()
@@ -58,7 +68,13 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
     for (const b of bs) {
       const at = seen.get(b.id)
       if (at && b.kind !== 'comment' && b.kind !== 'footnote' && b.kind !== 'endnote')
-        issues.push({ code: 'duplicate-id', path: f, line: b.line, severity: 'warning', message: `block id ${b.id} is also used in ${at} (given a new id on read)` })
+        issues.push({
+          code: 'duplicate-id',
+          path: f,
+          line: b.line,
+          severity: 'warning',
+          message: `block id ${b.id} is also used in ${at} (given a new id on read)`,
+        })
       else seen.set(b.id, f)
       if (b.content.length) linesToItems(b.content, { path: f, line: b.line })
       walk(b.kids, f)
@@ -83,7 +99,12 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
   }
   for (const f of gdt) {
     const v = files.get(f)
-    if (v) dec(v).split('\n').forEach((l, i) => { for (const m of l.matchAll(RAW_REF)) needRaw(m[1]!, f, i + 1) })
+    if (v)
+      dec(v)
+        .split('\n')
+        .forEach((l, i) => {
+          for (const m of l.matchAll(RAW_REF)) needRaw(m[1]!, f, i + 1)
+        })
   }
   for (const [name, data] of files) {
     if (!/\.(xml|txt)$/.test(name)) continue

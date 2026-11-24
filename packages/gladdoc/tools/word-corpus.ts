@@ -14,19 +14,28 @@ const flag = (name: string) => {
   const i = args.indexOf(name)
   return i >= 0 ? args[i + 1] : undefined
 }
-const dir = args.find((a) => !a.startsWith('--') && existsSync(a)) ?? join(import.meta.dirname, '../../../../tmp/office-corpus')
+const dir =
+  args.find((a) => !a.startsWith('--') && existsSync(a)) ??
+  join(import.meta.dirname, '../../../../tmp/office-corpus')
 const manifest = join(dir, 'MANIFEST.tsv')
 if (!existsSync(manifest)) {
   console.log(`no corpus at ${dir}`)
   process.exit(0)
 }
-const rows = readFileSync(manifest, 'utf8').split('\n').slice(1).filter(Boolean).map((l) => l.split('\t'))
+const rows = readFileSync(manifest, 'utf8')
+  .split('\n')
+  .slice(1)
+  .filter(Boolean)
+  .map((l) => l.split('\t'))
 const files = rows
   .filter((r) => r[8] === 'docx' && (args.includes('--all') || r[10] === 'high'))
   .map((r) => ({ path: join(dir, r[1]!), flags: (r[7] ?? '').split(',').filter(Boolean) }))
   .slice(0, Number(flag('--limit') ?? Infinity))
 const results: CorpusResult[] = await runCorpus(files, (r, i) => {
-  if (!r.ok) console.log(`FAIL ${i + 1}/${files.length} ${r.path.split('/').pop()}: ${r.stage} ${r.detail.slice(0, 300)}`)
+  if (!r.ok)
+    console.log(
+      `FAIL ${i + 1}/${files.length} ${r.path.split('/').pop()}: ${r.stage} ${r.detail.slice(0, 300)}`,
+    )
   else if ((i + 1) % 100 === 0) console.log(`${i + 1}/${files.length}`)
 })
 const byFlag = new Map<string, { pass: number; fail: number }>()

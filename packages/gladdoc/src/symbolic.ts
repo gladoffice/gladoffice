@@ -7,7 +7,7 @@
 import { hexId, randomHexId, resolveTarget, type Rel } from './opc'
 import { attr, delAttr, kidsEl, setAttr, textOf, walk, type XEl } from './xml'
 
-export const RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 
 const REV_TAGS = new Set([
   'w:ins',
@@ -34,13 +34,15 @@ const NOISE_ATTR = /^(w:rsid\w*|w14:textId)$/
 const NOISE_EL = new Set(['w:proofErr', 'w:lastRenderedPageBreak', 'w:rsids'])
 
 export function stripNoise(n: XEl): void {
-  n.attrs = n.attrs.filter(([k]) => !NOISE_ATTR.test(k) && !(k === 'w14:paraId' && n.name !== 'w:p'))
+  n.attrs = n.attrs.filter(
+    ([k]) => !NOISE_ATTR.test(k) && !(k === 'w14:paraId' && n.name !== 'w:p'),
+  )
   n.kids = n.kids.filter((k) => !(k.t === 'el' && NOISE_EL.has(k.name)))
   for (const k of n.kids) if (k.t === 'el') stripNoise(k)
 }
 
 /** Symbols of the previous version's numbering, by definition, so a save keeps them. */
-export type NumPool = Map<string, string[]>
+type NumPool = Map<string, string[]>
 const absKey = (a: XEl) => 'a|' + JSON.stringify(a.kids)
 const numKey = (absDef: string, n: XEl) =>
   'n|' + absDef + JSON.stringify(kidsEl(n).filter((k) => k.name !== 'w:abstractNumId'))
@@ -63,7 +65,7 @@ export function numPoolOf(defs: XEl[]): NumPool {
   return pool
 }
 
-export interface SymCtx {
+interface SymCtx {
   num: Map<string, string>
   abs: Map<string, string>
   cm: Map<string, string>
@@ -91,7 +93,7 @@ const localEls = (root: XEl, name: string) => {
  * numId (keys: `id:` a block id, `t:` a paragraph's text). An editor may renumber instances on save; two
  * instances of one definition are told apart by the paragraphs that use them.
  */
-export interface NumUsage {
+interface NumUsage {
   previous: Map<string, Set<string>>
   current: Map<string, Set<string>>
 }
@@ -120,7 +122,13 @@ export function numUsageOf(root: XEl | undefined): Map<string, Set<string>> {
 }
 
 export function buildCtx(parts: Map<string, XEl>, pool?: NumPool, usage?: NumUsage): SymCtx {
-  const ctx: SymCtx = { num: new Map(), abs: new Map(), cm: new Map(), fn: new Map(), en: new Map() }
+  const ctx: SymCtx = {
+    num: new Map(),
+    abs: new Map(),
+    cm: new Map(),
+    fn: new Map(),
+    en: new Map(),
+  }
   const numbering = parts.get('word/numbering.xml')
   if (numbering) {
     const seen = new Map<string, number>()
@@ -133,7 +141,8 @@ export function buildCtx(parts: Map<string, XEl>, pool?: NumPool, usage?: NumUsa
         for (const id of usage?.previous.get(x) ?? []) if (mine?.has(id)) n++
         return n
       }
-      const hit = free.length > 1 && mine ? free.reduce((a, b) => (overlap(b) > overlap(a) ? b : a)) : free[0]
+      const hit =
+        free.length > 1 && mine ? free.reduce((a, b) => (overlap(b) > overlap(a) ? b : a)) : free[0]
       if (hit) {
         taken.add(hit)
         return hit
@@ -159,7 +168,10 @@ export function buildCtx(parts: Map<string, XEl>, pool?: NumPool, usage?: NumUsa
     }
     for (const n of localEls(numbering, 'w:num')) {
       const absId = absIdOf(n)
-      ctx.num.set(attr(n, 'w:numId') ?? '', sym('n', numKey(absDef.get(absId) ?? absId, n), attr(n, 'w:numId')))
+      ctx.num.set(
+        attr(n, 'w:numId') ?? '',
+        sym('n', numKey(absDef.get(absId) ?? absId, n), attr(n, 'w:numId')),
+      )
     }
   }
   const notes = (part: string, tag: string, map: Map<string, string>) => {
@@ -189,8 +201,20 @@ export interface RelSink {
   short: (type: string) => string
 }
 
-const relPrefix = (root: XEl) =>
-  root.attrs.find(([k, v]) => k.startsWith('xmlns:') && v === RNS)?.[0].slice(6)
+/** the relationships namespace, transitional and strict */
+const RNS_ALL = new Set([RNS, 'http://purl.oclc.org/ooxml/officeDocument/relationships'])
+/** a test for attributes in the relationships namespace, wherever in the tree it is declared */
+function relAttr(root: XEl): (name: string) => boolean {
+  const prefixes = new Set<string>()
+  walk(root, (e) => {
+    for (const [k, v] of e.attrs)
+      if (k.startsWith('xmlns:') && RNS_ALL.has(v)) prefixes.add(k.slice(6))
+  })
+  return (name) => {
+    const i = name.indexOf(':')
+    return i > 0 && prefixes.has(name.slice(0, i))
+  }
+}
 
 const ID_MAPS: [names: string[], key: keyof SymCtx][] = [
   [['w:commentRangeStart', 'w:commentRangeEnd', 'w:commentReference', 'w:comment'], 'cm'],
@@ -207,7 +231,7 @@ export function normalize(
   media: Map<string, string>,
   sink: RelSink,
 ): void {
-  const rp = relPrefix(root)
+  const isRel = relAttr(root)
   const scoped = inMainTree(owner)
   const byId = new Map(rels.map((r) => [r.id, r]))
   const bmNames = new Map<string, string>()
@@ -215,18 +239,17 @@ export function normalize(
     if (e.name === 'w:bookmarkStart') bmNames.set(attr(e, 'w:id') ?? '', attr(e, 'w:name') ?? '')
   })
   walk(root, (e) => {
-    if (rp)
-      for (const a of e.attrs) {
-        if (!a[0].startsWith(rp + ':')) continue
-        const r = byId.get(a[1])
-        if (!r) continue
-        sink.refs.add(r.id)
-        if (r.external) a[1] = `@${sink.short(r.type)}!${r.target}`
-        else {
-          const abs = resolveTarget(owner, r.target)
-          a[1] = `@${sink.short(r.type)}:${media.get(abs) ?? abs}`
-        }
+    for (const a of e.attrs) {
+      if (!isRel(a[0])) continue
+      const r = byId.get(a[1])
+      if (!r) continue
+      sink.refs.add(r.id)
+      if (r.external) a[1] = `@${sink.short(r.type)}!${r.target}`
+      else {
+        const abs = resolveTarget(owner, r.target)
+        a[1] = `@${sink.short(r.type)}:${media.get(abs) ?? abs}`
       }
+    }
     if (scoped) mapIds(e, ctx, root.name)
     if (e.name === 'w:bookmarkStart') delAttr(e, 'w:id')
     if (e.name === 'w:bookmarkEnd') {
@@ -274,7 +297,7 @@ function mapNumbering(e: XEl, ctx: { num: Map<string, string>; abs: Map<string, 
   }
 }
 
-export interface OutCtx extends SymCtx {
+interface OutCtx extends SymCtx {
   counter: { n: number }
 }
 
@@ -283,21 +306,36 @@ export interface OutCtx extends SymCtx {
  * document first refers to them (Word's own order), unreferenced ones last.
  */
 export function buildOutCtx(parts: Map<string, XEl>, main: string): OutCtx {
-  const out: OutCtx = { num: new Map(), abs: new Map(), cm: new Map(), fn: new Map(), en: new Map(), counter: { n: 100 } }
+  const out: OutCtx = {
+    num: new Map(),
+    abs: new Map(),
+    cm: new Map(),
+    fn: new Map(),
+    en: new Map(),
+    counter: { n: 100 },
+  }
   const numbering = parts.get('word/numbering.xml')
   if (numbering) {
     let i = 0
-    for (const a of localEls(numbering, 'w:abstractNum')) out.abs.set(attr(a, 'w:abstractNumId') ?? '', String(i++))
+    for (const a of localEls(numbering, 'w:abstractNum'))
+      out.abs.set(attr(a, 'w:abstractNumId') ?? '', String(i++))
     i = 1
     for (const n of localEls(numbering, 'w:num')) out.num.set(attr(n, 'w:numId') ?? '', String(i++))
   }
   const doc = parts.get(main)
-  const alloc = (part: string, tag: string, refTag: string, map: Map<string, string>, start: number) => {
+  const alloc = (
+    part: string,
+    tag: string,
+    refTag: string,
+    map: Map<string, string>,
+    start: number,
+  ) => {
     const r = parts.get(part)
     if (!r) return
     // after the separators, which keep their integer ids
     let i = start
-    for (const f of localEls(r, tag)) if (attr(f, 'w:type')) i = Math.max(i, Number(attr(f, 'w:id')) + 1 || i)
+    for (const f of localEls(r, tag))
+      if (attr(f, 'w:type')) i = Math.max(i, Number(attr(f, 'w:id')) + 1 || i)
     if (doc)
       walk(doc, (e) => {
         const id = e.name === refTag ? attr(e, 'w:id') : undefined
@@ -314,22 +352,21 @@ export function buildOutCtx(parts: Map<string, XEl>, main: string): OutCtx {
   return out
 }
 
-export interface RelOut {
+interface RelOut {
   add: (short: string, target: string, external: boolean) => string
 }
 
 /** symbolic tree -> docx tree (in place). */
 export function denormalize(root: XEl, owner: string, ctx: OutCtx, rel: RelOut): void {
-  const rp = relPrefix(root)
+  const isRel = relAttr(root)
   const scoped = inMainTree(owner)
   const bm = new Map<string, string>()
   walk(root, (e) => {
-    if (rp)
-      for (const a of e.attrs) {
-        if (!a[0].startsWith(rp + ':')) continue
-        const m = /^@([^:!]+)([:!])([\s\S]*)$/.exec(a[1])
-        if (m) a[1] = rel.add(m[1]!, m[3]!, m[2] === '!')
-      }
+    for (const a of e.attrs) {
+      if (!isRel(a[0])) continue
+      const m = /^@([^:!]+)([:!])([\s\S]*)$/.exec(a[1])
+      if (m) a[1] = rel.add(m[1]!, m[3]!, m[2] === '!')
+    }
     if (scoped) mapIds(e, ctx, root.name)
     if (e.name === 'w:bookmarkStart') {
       const name = attr(e, 'w:name') ?? ''

@@ -18,7 +18,24 @@ export interface Blk {
   explicit?: boolean
 }
 
-const PARA = ['s', 'jc', 'il', 'ir', 'fl', 'hg', 'sb', 'sa', 'ls', 'lr', 'kn', 'kl', 'pb', 'num', 'lvl', 'x']
+const PARA = [
+  's',
+  'jc',
+  'il',
+  'ir',
+  'fl',
+  'hg',
+  'sb',
+  'sa',
+  'ls',
+  'lr',
+  'kn',
+  'kl',
+  'pb',
+  'num',
+  'lvl',
+  'x',
+]
 const CONTAINER = ['xid', 'author', 'date', 'initials', 'type', 'done', 'parent']
 /** the attribute keys of each block kind; containers also keep prefixed XML attributes */
 export const BLOCK_ATTRS: Readonly<Record<string, readonly string[]>> = {
@@ -58,7 +75,8 @@ export function parseBlocks(lines: string[], path: string, first = 1): Blk[] {
     const fail = (msg: string): never => {
       throw new GladdocError('syntax', msg, path, line)
     }
-    if (CONFLICT_LINE.test(raw)) throw new GladdocError('conflict', 'a git conflict marker', path, line)
+    if (CONFLICT_LINE.test(raw))
+      throw new GladdocError('conflict', 'a git conflict marker', path, line)
     if (!raw.trim() || raw.startsWith('#')) return
     const m = /^((?: {2})*)(.*)$/.exec(raw)!
     const depth = m[1]!.length / 2
@@ -89,7 +107,8 @@ export function parseBlocks(lines: string[], path: string, first = 1): Blk[] {
       let k = ''
       while (i < rest.length && /[A-Za-z0-9_:.-]/.test(rest[i]!)) k += rest[i++]
       if (!k) fail('an attribute name')
-      if (!keys!.includes(k) && !(CONTAINERS.has(kind) && k.includes(':'))) fail(`unknown attribute "${k}" of ${kind}`)
+      if (!keys!.includes(k) && !(CONTAINERS.has(kind) && k.includes(':')))
+        fail(`unknown attribute "${k}" of ${kind}`)
       if (b.attrs.some(([a]) => a === k)) fail(`attribute "${k}" twice`)
       if (rest[i] !== '=') {
         b.attrs.push([k, true])

@@ -64,13 +64,17 @@ function. ZIP through `fflate` with the limits of `@gladoffice/zip-gate` for unt
 - `gladdocToDocx(files: GladdocFiles): Uint8Array` — a valid docx; counters allocated here.
 - `packGladdoc(files): Uint8Array` / `unpackGladdoc(zip): GladdocFiles` — the ZIP form
   (`mimetype` first and stored, other entries sorted, media in compressed formats stored).
-- `isGladdocZip(bytes)` — the stored `mimetype` entry, read from the local header.
+- `isGladdocZip(bytes)` — the stored `mimetype` entry, read from the local header. With
+  `GLADDOC_MIMETYPE` it is also the light subpath `@gladoffice/gladdoc/sniff`, which does not
+  load the codec (for the shell's and the CLI's file sniffing).
 - `checkGladdoc(files): GladdocIssue[]` — strict fields, schema, conflict markers (with file
   and line), duplicate ids, missing `raw/` and `media/` entries, media hashes.
 - `GladdocFiles` is a `Map<string, Uint8Array>` keyed by the entry path.
 
-Errors are typed (`GladdocError` with a `code` and the path and line); the shell and the CLI
-word them.
+Errors are typed (`GladdocError` with a `code`, the path and line, and the bare `detail`);
+the shell and the CLI word them. Every function is synchronous (SHA-256 through
+`@gladoffice/platform/sha256`). The package also exports `GLADDOC_MIMETYPE` and
+`GLADDOC_SCHEMA`.
 
 ## Docs editor
 
@@ -146,7 +150,14 @@ alignment stays as the second safety.
 - `docs read` / `docs apply` and the MCP tools `docs_read`, `docs_apply`, `docs_check` and
   `convert` accept a `.gladdoc` file or folder; `docs apply` writes back in the same form,
   carrying ids.
-- `gladoffice gladdoc check <path>` runs `checkGladdoc` and names each issue.
+- `gladoffice gladdoc check <path>` runs `checkGladdoc` and names each issue with its file and
+  line; any issue exits non-zero. `docs check` (the MCP `docs_check`) on a `.gladdoc` reports
+  those issues first, as errors, and the docx checks once there are none.
+- `convert <in> <out>` (two paths, no `--to`) takes the target from the output's extension;
+  `--to gladdoc --out <path>` says the same. A `.gladdoc` input converts to every target of a
+  docx, through its decoded docx. An existing `.gladdoc` output (with `--force`) gives its ids to
+  the blocks that survive. Folders are written with only the changed files (the CLI's
+  `package-folder.ts`, until the shared platform folder IO exists).
 - The docs guide says what `.gladdoc` is for (a document kept in git) and how to merge
   (plain git; a conflict is resolved in the `.gdt` lines, then `gladdoc check`).
 
@@ -161,13 +172,20 @@ Unit (`packages/gladdoc/tests`):
 `an unknown field in document.json is refused with its path`,
 `a newer schema is refused`,
 `a file with conflict markers is refused with the file and line`,
+`the inline codec under 4,000 random paragraphs is exact or raw, never wrong`, and the
+corpus regressions (`tests/regressions.test.ts`). In `packages/cli/tests/gladdoc-merge.test.ts`, because
+the edits go through the CLI's real Docs engine save path:
 `git merge of two branches merges cleanly in at least the scenarios the proof of concept merged, and every clean merge reopens valid`
-(13 scenarios in a temporary repository, the real codec, skipped without `git`),
-`the Word corpus round-trips` (external corpus at `tmp/office-corpus/docx/`, skipped when
-absent; per feature flag).
+(13 scenarios and 2 genuine conflicts in a temporary repository, the real codec, skipped
+without `git`), `a one-word edit through the Docs engine changes one line and no ids`.
+The Word corpus sweep is a tool, `packages/gladdoc/tools/word-corpus.ts`: `the Word corpus
+round-trips` (the external corpus at `tmp/office-corpus/`, its `MANIFEST.tsv`; nothing when it
+is absent; a table per feature flag; too slow for the unit run, so a fix it leads to gets a
+small synthetic test in `tests/regressions.test.ts`).
 
-Format page (`apps/web/tests/format-docs.test.ts`): `docs/format/gladdoc.md`'s examples open
-with the real reader and its tables match the code.
+Format page (`packages/gladdoc/tests/format-doc.test.ts`, as `.gladmusic`'s page is tested
+in its package): `docs/format/gladdoc.md`'s examples open with the real reader and its tables
+match the code.
 
 Docs and shell: `a .gladdoc opens in Docs`, `Save As .gladdoc reopens the tab on the saved
 file`, `saving a .gladdoc carries the ids of the opened file`, `the .gladdoc codec is not in

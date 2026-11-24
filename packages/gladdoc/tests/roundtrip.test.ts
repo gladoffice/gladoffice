@@ -27,7 +27,10 @@ describe('round trip', () => {
     for (const f of SAMPLES) {
       const bytes = read(f)
       const cmp = compareDocx(bytes, gladdocToDocx(docxToGladdoc(bytes)))
-      if (cmp.diffs.length) failures.push(`${f}: ${cmp.diffs.map((d) => `${d.kind} ${d.part} ${d.detail ?? ''}`).join('; ')}`)
+      if (cmp.diffs.length)
+        failures.push(
+          `${f}: ${cmp.diffs.map((d) => `${d.kind} ${d.part} ${d.detail ?? ''}`).join('; ')}`,
+        )
     }
     expect(failures).toEqual([])
   })
@@ -36,14 +39,21 @@ describe('round trip', () => {
     const failures: string[] = []
     for (const f of SAMPLES) {
       const bytes = read(f)
-      const d = firstDiff(await engineModel(bytes), await engineModel(gladdocToDocx(docxToGladdoc(bytes))))
+      const d = firstDiff(
+        await engineModel(bytes),
+        await engineModel(gladdocToDocx(docxToGladdoc(bytes))),
+      )
       if (d) failures.push(`${f}: ${d}`)
     }
     expect(failures).toEqual([])
   })
 
   it('encoding is deterministic: the same docx gives the same bytes', () => {
-    for (const f of ['fixtures/docs/27-long-document.docx', 'fixtures/docs/13-comments.docx', 'fixtures/docs/06-images-inline.docx']) {
+    for (const f of [
+      'fixtures/docs/27-long-document.docx',
+      'fixtures/docs/13-comments.docx',
+      'fixtures/docs/06-images-inline.docx',
+    ]) {
       const bytes = read(f)
       const a = packGladdoc(docxToGladdoc(bytes))
       const b = packGladdoc(docxToGladdoc(bytes))
@@ -55,10 +65,15 @@ describe('round trip', () => {
   })
 
   it('a decoded .gladdoc encodes to the same entries (a stable fixed point)', () => {
-    for (const f of ['fixtures/docs/27-long-document.docx', 'fixtures/docs/02-lists.docx', 'fixtures/docs/13-comments.docx']) {
+    for (const f of [
+      'fixtures/docs/27-long-document.docx',
+      'fixtures/docs/02-lists.docx',
+      'fixtures/docs/13-comments.docx',
+    ]) {
       const first = docxToGladdoc(read(f))
       const second = docxToGladdoc(gladdocToDocx(first), { previous: first })
-      const text = (m: Map<string, Uint8Array>) => [...m].map(([k, v]) => k + '\n' + Buffer.from(v).toString('base64')).sort()
+      const text = (m: Map<string, Uint8Array>) =>
+        [...m].map(([k, v]) => k + '\n' + Buffer.from(v).toString('base64')).sort()
       expect(text(second)).toEqual(text(first))
     }
   })
