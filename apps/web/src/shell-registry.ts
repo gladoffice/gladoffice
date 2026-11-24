@@ -37,6 +37,11 @@ export interface KindEntry {
   imports?: string[]
   /** a viewer (docs/spec/viewers.md): no new document, no Save, Save As converts */
   viewer?: true
+  /**
+   * formats a viewer writes outside its Save As, through its own control, listed with its
+   * exports (the Video viewer's Save frame as PNG; docs/spec/shell.md, Format bubbles)
+   */
+  alsoExports?: string[]
   /** the declared types that name it when the file name does not (`fileKind`) */
   mimeTypes: string[]
   /** the switch that leaves it out of a build */
@@ -172,6 +177,9 @@ export const kindRegistry = {
       'bat',
       'ps1',
     ],
+    // .yml is YAML under another name: listed once, as .yaml, an export (shell.md, Format
+    // bubbles: a format a conversion can lose data in is an export)
+    aliases: ['yml'],
     mimeTypes: [],
   },
   // scores with notation and a synthesizer (docs/spec/music.md)
@@ -182,6 +190,9 @@ export const kindRegistry = {
     aliases: ['midi'],
     // a compressed MusicXML opens as a new score; Export writes plain .musicxml, never .mxl
     openOnly: ['mxl'],
+    // File › Import reads MusicXML saved as .xml (owner decision, 2026-11-25); the shell
+    // opens .xml in Code & Text
+    imports: ['xml'],
     mimeTypes: [
       'application/vnd.gladoffice.music+json',
       'application/vnd.recordare.musicxml+xml',
@@ -339,6 +350,8 @@ export const kindRegistry = {
     typical: 1,
     viewer: true,
     mimeTypes: ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-m4v'],
+    // Save frame as PNG (viewers.md, Video; owner decision, 2026-11-25)
+    alsoExports: ['png'],
     newTypes: ['player'],
   },
   model: {
@@ -549,8 +562,11 @@ export const homeCardRegistry = [
   {
     id: 'code',
     kind: 'code',
-    // Markdown and HTML as a document or a book; data converted to a table (Save As)
-    exports: ['.docx', '.epub', '.csv', '.tsv'],
+    // Markdown and HTML as a document or a book; Save As's data and subtitle conversions,
+    // copies that can lose comments, value types or cue numbers (shell.md, Format bubbles:
+    // a format that can lose data is an export). Nothing converts to TSV: an opened .tsv
+    // only saves in place
+    exports: ['.docx', '.epub', '.json', '.yaml', '.toml', '.xml', '.csv', '.srt', '.vtt'],
     newTypes: [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']],
   },
   // every format Music's Export menu writes: Ogg and M4A where the browser has the encoder
@@ -579,8 +595,9 @@ export const homeCardRegistry = [
   {
     id: 'scene3d',
     kind: 'scene3d',
-    // OBJ and STL lose the scene (scene3d.md, Save As and Export); Render image's pictures
-    exports: ['.obj', '.stl', '.png', '.jpg', '.webp'],
+    // OBJ and STL lose the scene (scene3d.md, Save As and Export); Render image's pictures;
+    // Export video's films (scene3d.md, Export video)
+    exports: ['.obj', '.stl', '.png', '.jpg', '.webp', '.mp4', '.webm', '.gif'],
     newTypes: [['3d'], ['scene'], ['glb']],
     feature: '3d',
   },

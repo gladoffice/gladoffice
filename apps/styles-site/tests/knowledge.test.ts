@@ -16,6 +16,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { homeCardRegistry } from '@gladoffice/web/src/shell-registry'
 import { readAppData, shellDictionaries } from '../src/knowledge/lib/app-data'
 import {
   APP_LINKS,
@@ -166,9 +167,18 @@ describe('knowledge site', () => {
         expect(new Set(lists.opens), slug).toEqual(new Set(exts.map(canonical)))
         expect(lists.saves, slug).toEqual([])
       }
-      // a format is a save or an export, never both
-      for (const ext of lists.exports) expect(lists.saves, `${slug} ${ext}`).not.toContain(ext)
+      // a format is a save or an export, never both, but for a card's alsoSaved: a different
+      // writer of the same extension, which Home's tooltip names on both lines too (the SVG
+      // editor's Optimized SVG beside its .svg Save; shell.md, Format bubbles)
+      const entry = homeCardRegistry.find((c) => c.id === card?.id)
+      const alsoSaved = (entry && 'alsoSaved' in entry ? entry.alsoSaved : []).map(canonical)
+      for (const ext of lists.exports)
+        if (!alsoSaved.includes(ext)) expect(lists.saves, `${slug} ${ext}`).not.toContain(ext)
     }
+    expect(APPS.formatsOf('svg').saves).toEqual(['svg'])
+    expect(APPS.formatsOf('svg').exports).toContain('svg')
+    // the Video viewer's Save frame as PNG, outside its Save As
+    expect(new Set(APPS.formatsOf('video').exports)).toEqual(new Set(['webm', 'mp4', 'gif', 'png']))
     // the SVG editor opens Lottie through File › Import Lottie…
     expect(APPS.formatsOf('svg').opens).toEqual(['svg', 'lottie', 'json'])
     expect(APPS.formatsOf('music').saves).toEqual(['gladmusic'])
