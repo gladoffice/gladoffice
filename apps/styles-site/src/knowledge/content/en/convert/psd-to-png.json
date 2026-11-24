@@ -68,8 +68,12 @@
   ],
   "changes": [
     {
-      "text": "Layer effects (layer styles such as drop shadows, strokes and glows) are not kept, so the PNG may look different from Photoshop's.",
-      "src": ["packages/image-editor/src/formats/psd.ts (effects are not kept)"]
+      "text": "Of the layer effects, only drop shadow, stroke, outer glow and colour overlay are drawn. Others, such as inner shadow or bevel, are left out, so the PNG may look different from Photoshop's.",
+      "src": [
+        "docs/spec/image-editor.md › Full image editor › Layer styles (Files)",
+        "packages/image-editor/src/formats/psd-effects.ts styleFromPsd",
+        "packages/image-editor/tests/layer-style.test.ts PSD keeps drop shadow, stroke, outer glow and colour overlay"
+      ]
     },
     {
       "text": "16-bit and 32-bit PSDs are reduced to 8 bits per channel.",

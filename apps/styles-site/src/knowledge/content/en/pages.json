@@ -52,6 +52,14 @@
             ]
           },
           {
+            "text": "In Design, Website & App, Presentation, Video, Image and SVG Vector, scrollbars over the canvas show while the page is not wholly in view. Drag one to pan, or click beside its thumb to move about one view.",
+            "src": [
+              "docs/spec/editors.md › Canvas scrollbars",
+              "packages/ui/src/svelte/CanvasScrollbars.svelte",
+              "packages/ui/src/canvas-scroll.ts"
+            ]
+          },
+          {
             "text": "**Batch convert**, the last card on Home, converts many files at once, to one format for all or to a format per type.",
             "src": [
               "docs/spec/shell.md › Batch convert page",

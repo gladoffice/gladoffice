@@ -23,13 +23,14 @@
     },
     {
       "label": "Zoom",
-      "text": "10 % to 800 %, from the zoom group at the canvas's lower right, Ctrl+wheel or a pinch. Ctrl+0 fits the artboard, Ctrl+Alt+0 its width, Ctrl+1 or Ctrl+Alt+1 shows 100 %.",
+      "text": "10 % to 800 %, from the zoom group at the canvas's lower right, Ctrl+wheel or a pinch. Ctrl+0 fits the artboard, Ctrl+Alt+0 its width, Ctrl+1 or Ctrl+Alt+1 shows 100 %. Scrollbars show while the artboard is not wholly in view.",
       "src": [
         "docs/spec/svg-editor.md › Zoom",
         "apps/svg/src/store/editor.svelte.ts zoom range",
         "apps/svg/src/components/Canvas/CanvasStage.svelte ZoomGroup",
         "packages/ui/src/zoom-keys.ts",
-        "apps/svg/src/hooks/useKeyboardShortcuts.svelte.ts Ctrl+1"
+        "apps/svg/src/hooks/useKeyboardShortcuts.svelte.ts Ctrl+1",
+        "docs/spec/editors.md › Canvas scrollbars (56 px margin in SVG Vector)"
       ]
     }
   ],
@@ -104,10 +105,25 @@
     {
       "glyph": "file-json",
       "title": "Lottie in and out",
-      "text": "Export Lottie JSON or a `.lottie` (dotLottie) file for apps and websites, and bring Lottie animations in with File › Import Lottie….",
+      "text": "Export Lottie JSON or a `.lottie` (dotLottie) file for apps and websites. File › Import Lottie… turns a Lottie animation into shapes and keyframes you can edit: layers and precompositions, masks, track mattes, trim paths, repeaters, rounded corners, merge paths, gradients and text. What could not be kept is listed in the import's notice, and **Preview original animation** there plays the file as a Lottie player draws it, expressions included, so you can compare.",
       "src": [
         "docs/spec/svg-editor.md › Editing and animation (dotLottie)",
-        "apps/svg/src/i18n/en.ts menu.file.importLottie"
+        "docs/spec/svg-editor.md › Lottie import",
+        "apps/svg/src/i18n/en.ts menu.file.importLottie io.lottie.previewOriginal",
+        "apps/svg/src/io/lottie-import-corpus.test.ts every corpus file imports, draws as a player draws it and round-trips",
+        "e2e/web/outside-content.spec.ts Preview original animation plays the Lottie on the content origin"
+      ]
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Scripts stay switched off",
+      "text": "A script at the top of an SVG file is kept with the drawing but never runs in the editor, and saving or exporting says so. **View › Run script preview** plays the drawing with its script in a window of its own. That window, like Preview original animation, comes from a separate GladOffice site: it cannot reach the editor's page or the network, and loads pictures and fonts only from inside the file. Event handlers and scripts elsewhere in a drawing are removed when it opens, and the editor says so.",
+      "src": [
+        "docs/spec/svg-editor.md › Shell (import allowlist, <script> at the top level, Run script preview)",
+        "docs/spec/architecture.md › Outside content (The content origin: svg-run and lottie pages, connect-src 'none', data: and blob: only)",
+        "apps/svg/src/i18n/en.ts menu.view.runScriptPreview io.svg.scriptSaved",
+        "apps/svg/src/io/svg-import-safety.test.ts",
+        "e2e/web/outside-content.spec.ts Run script preview plays the drawing's script on the content origin only"
       ]
     },
     {
