@@ -444,7 +444,8 @@ Video).
   `.gladdoc` proof of concept: stable random ids, no global counters, one item per line).
   A `.glad` kept in git diffs by lines and merges with plain `git merge` when two people
   change different things. The same document always saves to the same bytes.
-  - **Layout** (`formatGladJson`, `packages/artboard/src/export/glad-json.ts`):
+  - **Layout** (`formatGladJson`, `packages/artboard/src/export/glad-json.ts`, through the shared
+    `formatJsonLines` of `@gladoffice/platform/json-lines`):
     `document.json` is UTF-8 with LF line ends, two spaces of indent, no trailing
     whitespace and a final newline. Keys come in one fixed order at every level: `schema`,
     `id`, `type`, `kind`, `name`, `x`, `y`, `width`, `height` first, the rest in code-point
