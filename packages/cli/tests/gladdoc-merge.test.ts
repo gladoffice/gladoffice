@@ -382,7 +382,9 @@ describe.skipIf(!hasGit)('.gladdoc in git', () => {
       if (s.expect === 'conflict' && r.merge !== 'conflict')
         wrong.push(`${s.id}: merged a genuine conflict`)
     }
-    console.log(table.join('\n'))
+    // the scenario table, for a report: GLADDOC_MERGE_TABLE=<file>
+    if (process.env.GLADDOC_MERGE_TABLE)
+      writeFileSync(process.env.GLADDOC_MERGE_TABLE, table.join('\n') + '\n')
     expect(wrong).toEqual([])
   }, 600_000)
 
