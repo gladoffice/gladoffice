@@ -35,6 +35,13 @@ import { parseXml } from './xml'
 
 const SML = 'application/vnd.openxmlformats-officedocument.spreadsheetml.'
 const NS_MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+const BASE_XF =
+  '<font><sz val="11"/><name val="Calibri"/></font><fill><patternFill patternType="none"/></fill><border><left/><right/><top/><bottom/><diagonal/></border>'
+/** the styles part of a workbook whose files have none: one named style, Normal */
+const DEFAULT_STYLES_SHELL = `<styleSheet xmlns="${NS_MAIN}"><cellStyleXfs><xf gs-numfmt-id="0">${BASE_XF}</xf></cellStyleXfs><cellStyles><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`
+/** the default cell format of a workbook whose files name none */
+const DEFAULT_RECORD =
+  'numfmt: 0\nfont: <font><sz val="11"/><name val="Calibri"/></font>\nfill: <fill><patternFill patternType="none"/></fill>\nborder: <border><left/><right/><top/><bottom/><diagonal/></border>\nxf: xfId=0\n'
 /** CT_Workbook's children after which `definedNames` and `calcPr` go */
 const BEFORE_NAMES = [
   'fileVersion',
@@ -66,11 +73,20 @@ export function buildXlsx(wb: Workbook): Uint8Array {
       })
     : []
   const stylesRel = wbRels.find((r) => r.type === REL_BASE + 'styles')
-  const stylesPart = stylesRel ? resolveTarget(wbPart, stylesRel.target) : undefined
+  let stylesPart = stylesRel ? resolveTarget(wbPart, stylesRel.target) : undefined
   // styles in use: the default first, the others sorted by name
   const used = stylesUsed(wb.sheets)
-  const def = wb.defaultStyle
+  const styles = new Map(wb.styles)
+  let def = wb.defaultStyle
+  if (!def && used.size) styles.set((def = '(default)'), DEFAULT_RECORD)
   if (def) used.delete(def)
+  // a file written by hand may have style files and no styles part: the reader makes one
+  let stylesShell = stylesPart ? wb.parts.get(stylesPart) : undefined
+  const newStylesPart = !stylesShell && !!def
+  if (newStylesPart) {
+    stylesPart = inWb('styles.xml')
+    stylesShell = DEFAULT_STYLES_SHELL
+  }
   const order = [...(def ? [def] : []), ...[...used].sort()]
   const styleIndex = new Map(order.map((n, i) => [n, i]))
   const sIndex = (n: string): string => {
@@ -120,20 +136,15 @@ export function buildXlsx(wb: Workbook): Uint8Array {
     )
     cts.set(sp, SML + 'sharedStrings+xml')
   }
-  if (stylesPart && wb.parts.has(stylesPart))
+  if (stylesPart && stylesShell !== undefined)
     out.set(
       stylesPart,
       enc(
         XML_DECL +
-          serializeXml(
-            buildStyles(
-              parseXml(wb.parts.get(stylesPart)!, 'parts/' + stylesPart),
-              order,
-              wb.styles,
-            ),
-          ),
+          serializeXml(buildStyles(parseXml(stylesShell, 'parts/' + stylesPart), order, styles)),
       ),
     )
+  if (newStylesPart) cts.set(stylesPart!, SML + 'styles+xml')
   // the workbook: sheets, names, the active tab, recalculation on load
   const wroot = parseXml(wb.parts.get(wbPart)!, 'parts/' + wbPart)
   const ids = new Set(wbRels.map((r) => r.id))
@@ -165,6 +176,13 @@ export function buildXlsx(wb: Workbook): Uint8Array {
       id: newRid(),
       type: REL_BASE + 'sharedStrings',
       target: relTarget(inWb('sharedStrings.xml')),
+      external: false,
+    })
+  if (newStylesPart)
+    rels.push({
+      id: newRid(),
+      type: REL_BASE + 'styles',
+      target: relTarget(stylesPart!),
       external: false,
     })
   const pos = new Map(wb.sheets.map((s, i) => [s.id, i]))

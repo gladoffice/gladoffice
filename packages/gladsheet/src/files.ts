@@ -5,7 +5,8 @@
 import { CONFLICT_LINE, MEDIA_ENTRY, dec, enc, safePath } from '@gladoffice/gladformat'
 import { splitAddr } from './a1'
 import { GladsheetError, type GladsheetIssue } from './errors'
-import { kvEmit, kvParse, readSheetText, sheetText } from './gst'
+import { REL_BASE, kvEmit, kvParse, readSheetText, sheetText } from './gst'
+import { relsXml } from './read-xlsx'
 import type { DefinedName, Sheet, Workbook } from './model'
 import { GLADSHEET_MIMETYPE } from './sniff'
 import { recordOfFile, styleFileText } from './styles'
@@ -23,6 +24,14 @@ const unescTsv = (s: string) =>
   )
 const sortStr = <T>(xs: T[], key: (x: T) => string) =>
   xs.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0))
+
+const DEFAULT_WORKBOOK =
+  '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets/></workbook>'
+const defaultContentTypes = (wbPart: string) =>
+  '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+  '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+  '<Default Extension="xml" ContentType="application/xml"/>' +
+  `<Override PartName="/${wbPart}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/></Types>`
 
 // ---- names.txt ----
 const NAME_LINE =
@@ -215,14 +224,23 @@ export function filesToWorkbook(files: GladsheetFiles): ReadFiles {
     : []
   const parts = new Map<string, string>()
   for (const [n, d] of files) if (n.startsWith('parts/')) parts.set(n.slice(6), dec(d))
-  if (!parts.has(meta.workbookPart))
-    throw new GladsheetError('missing', `no entry parts/${meta.workbookPart}`, 'workbook.json')
-  if (!parts.has('[Content_Types].xml'))
-    throw new GladsheetError(
-      'missing',
-      'no entry parts/[Content_Types].xml',
-      'parts/[Content_Types].xml',
+  // a file written by hand may leave out the workbook shell, the package relationships and the
+  // content types: the reader knows them
+  if (!parts.has(meta.workbookPart)) parts.set(meta.workbookPart, DEFAULT_WORKBOOK)
+  if (!parts.has('_rels/.rels'))
+    parts.set(
+      '_rels/.rels',
+      relsXml([
+        {
+          id: 'rId1',
+          type: REL_BASE + 'officeDocument',
+          target: meta.workbookPart,
+          external: false,
+        },
+      ]),
     )
+  if (!parts.has('[Content_Types].xml'))
+    parts.set('[Content_Types].xml', defaultContentTypes(meta.workbookPart))
   const binary = new Map<string, string>()
   const media = new Map<string, Uint8Array>()
   if (files.has('media.txt'))

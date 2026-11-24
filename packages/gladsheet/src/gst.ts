@@ -171,7 +171,8 @@ export function sheetText(sh: Sheet): string {
   return out.join('\n') + '\n'
 }
 
-const SHEET_KEYS = new Set(['name', 'order', 'state', 'part', 'type', 'ct'])
+/** the keys of a `#sheet` line, in the order the writer emits them */
+export const SHEET_KEYS = ['name', 'order', 'state', 'part', 'type', 'ct']
 const REL_KEYS = new Set(['id', 'type', 'target', 'mode'])
 const COLS_LINE = /^([A-Z]{1,3})(?::([A-Z]{1,3}))?(?: (.*))?$/
 const MERGE_LINE = /^[A-Z]{1,3}\d+(?::[A-Z]{1,3}\d+)?$/
@@ -226,7 +227,8 @@ export function readSheetText(text: string, path: string): ReadSheet {
     if (directive('#sheet ')) {
       const a = kvParse(line.slice(7))
       if (!a) fail('a #sheet line that is not key=value pairs', ln)
-      for (const k of Object.keys(a!)) if (!SHEET_KEYS.has(k)) fail(`unknown #sheet key "${k}"`, ln)
+      for (const k of Object.keys(a!))
+        if (!SHEET_KEYS.includes(k)) fail(`unknown #sheet key "${k}"`, ln)
       if (!a!.name) fail('a #sheet line without a name', ln)
       if (!/^\d+$/.test(a!.order ?? '')) fail('a #sheet line without an integer order', ln)
       sh.name = a!.name!
