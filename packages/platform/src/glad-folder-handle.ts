@@ -14,7 +14,8 @@ import {
 } from './glad-container'
 import { PlatformError } from './errors'
 import { GLAD_MIMETYPE } from './zip-head'
-import type { BrowserDirectoryHandle } from './types'
+import { invoke } from './tauri'
+import type { BrowserDirectoryHandle, OfficeFile, PlatformStorage, StoredHandle } from './types'
 
 const notFound = (error: unknown) => error instanceof DOMException && error.name === 'NotFoundError'
 
@@ -22,7 +23,7 @@ const notFound = (error: unknown) => error instanceof DOMException && error.name
 function fsaFolder(root: BrowserDirectoryHandle): GladFolder {
   const media = async (create = false) => {
     try {
-      return await root.getDirectoryHandle('media', { create })
+      return await root.getDirectoryHandle!('media', { create })
     } catch (error) {
       if (notFound(error)) return undefined
       throw error
@@ -63,8 +64,31 @@ function fsaFolder(root: BrowserDirectoryHandle): GladFolder {
   }
 }
 
+/**
+ * The desktop app's folder by its path: the app's folder commands read and write only the
+ * package's entries inside it (apps/desktop/src-tauri/src/folders.rs).
+ */
+function desktopFolder(root: string): GladFolder {
+  return {
+    list: (dir) => invoke<string[]>('folder_list', { root, dir }),
+    read: async (path) => new Uint8Array(await invoke<ArrayBuffer>('folder_read', { root, path })),
+    write: (path, bytes) =>
+      invoke<void>('folder_write', bytes, {
+        root: encodeURIComponent(root),
+        path: encodeURIComponent(path),
+      }),
+    remove: (path) => invoke<void>('folder_remove', { root, path }),
+  }
+}
+
 const folderOf = (handle: BrowserDirectoryHandle): GladFolder =>
-  handle.gladFolder?.() ?? fsaFolder(handle)
+  handle.path !== undefined ? desktopFolder(handle.path) : fsaFolder(handle)
+
+/** Two handles of one folder: the same path in the desktop app, else the browser's answer. */
+async function sameFolder(a: BrowserDirectoryHandle, b: BrowserDirectoryHandle) {
+  if (a.path !== undefined || b.path !== undefined) return a.path === b.path
+  return !!(await a.isSameEntry?.(b))
+}
 
 const refuse = (name: string, operation: string) =>
   new PlatformError(
@@ -99,11 +123,36 @@ async function writable(handle: BrowserDirectoryHandle): Promise<void> {
     )
 }
 
-/** The package a `.glad` folder holds, as the ZIP GladOffice writes of it. */
-export async function readFolderPackage(handle: BrowserDirectoryHandle): Promise<Uint8Array> {
-  const folder = folderOf(handle)
-  if (!(await isGladFolder(folder, await folder.list('')))) throw refuse(handle.name, 'Open folder')
-  return zipGlad(await readGladFolder(folder))
+/**
+ * A picked `.glad` folder as a recent file whose bytes are its package's ZIP: the id of the
+ * same folder seen before, else a new one; its handle is kept for the next save.
+ */
+export async function openFolderFile(
+  picked: BrowserDirectoryHandle,
+  storage: PlatformStorage,
+  createId: () => string,
+  now: number,
+): Promise<OfficeFile> {
+  const folder = folderOf(picked)
+  if (!(await isGladFolder(folder, await folder.list('')))) throw refuse(picked.name, 'Open folder')
+  const bytes = zipGlad(await readGladFolder(folder))
+  let id: string | undefined
+  for (const entry of await storage.all<StoredHandle>('handles'))
+    if ((entry.handle as { kind?: string }).kind === 'directory')
+      if (await sameFolder(picked, entry.handle as BrowserDirectoryHandle)) id = entry.id
+  id ??= createId()
+  const file: OfficeFile = {
+    id,
+    name: picked.name,
+    bytes,
+    mimeType: GLAD_MIMETYPE,
+    lastModified: now,
+  }
+  await storage.write([
+    { store: 'files', key: id, value: { id, file, accessedAt: now } },
+    { store: 'handles', key: id, value: { id, handle: picked } satisfies StoredHandle },
+  ])
+  return file
 }
 
 /**
@@ -118,7 +167,10 @@ export async function saveTargetIn(
   const folder = folderOf(picked)
   if (await isGladFolder(folder, await folder.list(''))) return picked
   const safe = name.replace(/[\\/:*?"<>|]/g, '_').replace(/^\.+/, '') || 'Untitled.glad'
-  return picked.getDirectoryHandle(/\.glad$/i.test(safe) ? safe : `${safe}.glad`, { create: true })
+  const child = /\.glad$/i.test(safe) ? safe : `${safe}.glad`
+  if (picked.path === undefined) return picked.getDirectoryHandle!(child, { create: true })
+  const path = await invoke<string>('folder_child', { root: picked.path, name: child })
+  return { kind: 'directory', name: child, path }
 }
 
 /**

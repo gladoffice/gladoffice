@@ -9,7 +9,6 @@ import type {
   NavigateTarget,
 } from './agent'
 import type { ExportSettings } from './export-settings'
-import type { GladFolder } from './glad-container'
 export type EditorKind =
   | 'docs'
   | 'sheets'
@@ -550,24 +549,20 @@ export interface BrowserFileHandle {
 
 /**
  * Structural subset of a File System Access directory handle (Chromium), or the desktop
- * app's folder by its path, which gives its own `gladFolder` (docs/spec/shell.md, Files ›
- * Folders).
+ * app's folder as a plain value with its `path` (docs/spec/shell.md, Files › Folders).
  */
 export interface BrowserDirectoryHandle {
   readonly kind: 'directory'
   readonly name: string
+  /** the desktop app's folder: its files go through the app's folder commands */
+  readonly path?: string
   isSameEntry?(other: unknown): Promise<boolean>
   queryPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
   requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
-  getDirectoryHandle(name: string, options?: { create?: boolean }): Promise<BrowserDirectoryHandle>
-  getFileHandle?(
-    name: string,
-    options?: { create?: boolean },
-  ): Promise<BrowserFileHandle & { kind?: string }>
+  getDirectoryHandle?(name: string, options?: { create?: boolean }): Promise<BrowserDirectoryHandle>
+  getFileHandle?(name: string, options?: { create?: boolean }): Promise<BrowserFileHandle>
   removeEntry?(name: string): Promise<void>
   keys?(): AsyncIterable<string>
-  /** the desktop app's folder: its files through the app's folder commands */
-  gladFolder?(): GladFolder
 }
 
 export interface PickerType {

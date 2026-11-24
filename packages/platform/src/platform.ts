@@ -279,34 +279,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
 
   /** Pick a `.glad` folder and open it as its package's ZIP bytes (shell.md, Files › Folders). */
   async function openFolder(): Promise<OfficeFile[]> {
-    let picked: BrowserDirectoryHandle
-    try {
-      picked = await pickers().showDirectoryPicker!.call(pickers(), { mode: 'readwrite' })
-    } catch (error) {
-      if (isPlatformCancellation(error)) return []
-      throw error
-    }
-    const bytes = await (await folderCode()).readFolderPackage(picked)
-    const known = await storage.all<StoredHandle>('handles')
-    let id: string | undefined
-    for (const entry of known)
-      if (isDirectory(entry.handle) && (await picked.isSameEntry?.(entry.handle))) {
-        id = entry.id
-        break
-      }
-    id ??= createId()
-    const file: OfficeFile = {
-      id,
-      name: picked.name,
-      bytes,
-      mimeType: 'application/vnd.gladoffice.design+zip',
-      lastModified: now(),
-    }
-    await storage.write([
-      { store: 'files', key: id, value: { id, file, accessedAt: now() } satisfies StoredFile },
-      { store: 'handles', key: id, value: { id, handle: picked } satisfies StoredHandle },
-    ])
-    handles.set(id, picked)
+    // a closed picker's AbortError is a cancel to the shell
+    const picked = await pickers().showDirectoryPicker!.call(pickers(), { mode: 'readwrite' })
+    const file = await (await folderCode()).openFolderFile(picked, storage, createId, now())
+    handles.set(file.id, picked)
     return [copyOfficeFile(file)]
   }
 
@@ -405,16 +381,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     }
     // A new file or Save As must open the picker before any asynchronous storage access.
     if (saveOptions.saveAs && saveOptions.folder) {
-      const folderPicker = pickers().showDirectoryPicker
-      if (!folderPicker) throw new UnsupportedCapabilityError('Saving a folder')
+      // a closed picker's AbortError is a cancel to the shell
       saveOptions.onPick?.()
-      let picked: BrowserDirectoryHandle
-      try {
-        picked = await folderPicker.call(pickers(), { mode: 'readwrite' })
-      } catch (error) {
-        if (isPlatformCancellation(error)) throw new PlatformCancelledError('Save file', error)
-        throw error
-      }
+      const picked = await pickers().showDirectoryPicker!.call(pickers(), { mode: 'readwrite' })
       handle = await (await folderCode()).saveTargetIn(picked, input.name)
     } else if (saveOptions.saveAs && picker) {
       handle = await pick()
