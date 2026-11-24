@@ -1145,8 +1145,10 @@ new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back a
   styles shared by the whole editor. Its state is one `EditorState` (`src/editor/state.svelte.ts`)
   made once per editor; the modules beside it act on that state (`canvas.ts` drawing,
   `pointer.ts` input, `transform.ts` the Move tool, `select.ts`, `text.svelte.ts`,
-  `commands.ts` pending operations, Undo, modes and tool choice, `actions.ts` long actions and
-  the clipboard, `keys.ts`, `popups.ts`, `context.ts` the tools' context), and the options bar,
+  `commands.ts` pending operations, Undo, modes and tool choice, `actions.ts` the clipboard,
+  the drop and the calls of the long actions, which `long-actions.ts` holds and which load on
+  first use (Patch, Content-aware fill, the turns, Fit canvas, Remove background, a pasted
+  or dropped picture's layer, the Move tool's double-click on a text; Budgets), `keys.ts`, `popups.ts`, `context.ts` the tools' context), and the options bar,
   the tool rail, the Layers column, the status bar and the popup menus are child components
   there, each with the styles of its own elements (architecture refactor, 2026-11-15). No file
   of the editor is over about 800 lines.

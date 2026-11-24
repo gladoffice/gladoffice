@@ -89,6 +89,10 @@ async function moveTool(root: Locator) {
 test('free transform: Ctrl+Z steps back, Ctrl+Shift+Z redoes, Escape cancels, a click outside commits', async ({ page }) => {
   const { root, canvas, colour, done, keys } = await setup(page)
   const { flipH, flipV, apply } = await moveTool(root)
+  // the rectangle is a shape layer, whose flips turn about its own centre (Layer bounds):
+  // merged into the white picture, the transform's box is the whole picture
+  await keys('Control+e')
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
 
   // two adjustments: the rectangle goes to the right, then down
   await flipH.click()
@@ -112,7 +116,7 @@ test('free transform: Ctrl+Z steps back, Ctrl+Shift+Z redoes, Escape cancels, a 
   await keys('Control+z')
   await expect(apply).toBeHidden()
   await expect.poll(() => colour(-160, -70)).toEqual(BLACK)
-  await expect.poll(done).toEqual(['Open', 'Rectangle'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
 
   // Escape cancels the whole transform
   await flipH.click()
@@ -121,7 +125,7 @@ test('free transform: Ctrl+Z steps back, Ctrl+Shift+Z redoes, Escape cancels, a 
   await keys('Escape')
   await expect(apply).toBeHidden()
   await expect.poll(() => colour(-160, -70)).toEqual(BLACK)
-  await expect.poll(done).toEqual(['Open', 'Rectangle'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
 
   // a click outside the frame (the margin round the picture) applies it as one step
   await flipH.click()
@@ -129,29 +133,33 @@ test('free transform: Ctrl+Z steps back, Ctrl+Shift+Z redoes, Escape cancels, a 
   const box = (await canvas.boundingBox())!
   await page.mouse.click(box.x + 4, box.y + 4)
   await expect(apply).toBeHidden()
-  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Free transform'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down', 'Free transform'])
   await expect.poll(() => colour(160, -70)).toEqual(BLACK)
   // Ctrl+Z now undoes the transform as a whole
   await keys('Control+z')
   await expect.poll(() => colour(-160, -70)).toEqual(BLACK)
   await expect.poll(() => colour(160, -70)).toEqual(WHITE)
-  await expect.poll(done).toEqual(['Open', 'Rectangle'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
 })
 
 test('free transform: Enter commits, a tool switch commits without a question, and Ctrl+Z never undoes the step before', async ({ page }) => {
   const { root, colour, done, keys } = await setup(page)
   const { flipH, flipV, apply } = await moveTool(root)
+  // the rectangle is a shape layer, whose flips turn about its own centre (Layer bounds):
+  // merged into the white picture, the transform's box is the whole picture
+  await keys('Control+e')
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
 
   await flipH.click()
   await flipV.click()
   await expect.poll(() => colour(160, 70)).toEqual(BLACK)
   await keys('Enter')
   await expect(apply).toBeHidden()
-  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Free transform'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down', 'Free transform'])
   // one Ctrl+Z takes back both flips, the next one the rectangle
   await keys('Control+z')
   await expect.poll(() => colour(-160, -70)).toEqual(BLACK)
-  await expect.poll(done).toEqual(['Open', 'Rectangle'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
   await keys('Control+y')
   await expect.poll(() => colour(160, 70)).toEqual(BLACK)
 
@@ -161,7 +169,7 @@ test('free transform: Enter commits, a tool switch commits without a question, a
   await root.locator('[data-pe-group="brush"]').click()
   await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'brush')
   await expect(root.locator('[data-pe-dialog]')).toHaveCount(0)
-  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Free transform', 'Free transform'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down', 'Free transform', 'Free transform'])
   await expect.poll(() => colour(-160, 70)).toEqual(BLACK)
 })
 

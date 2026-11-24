@@ -43,6 +43,9 @@ test('a Gaussian blur previews, applies and undoes', async ({ page }) => {
   const radius = root.locator('[data-pe-dialog] [data-pe-filter-field="radius"]')
   await expect(radius).toBeVisible()
   await radius.fill('20')
+  // the field's slider shows under it while it has the focus (shell.md, Slider field) and
+  // would cover OK: Escape hides it and leaves the dialog open
+  await radius.press('Escape')
   await expect.poll(() => centre(canvas)).toBeGreaterThan(40)
   await expect(history.getByRole('button')).toHaveText(['Open', 'Brush'])
 
@@ -111,6 +114,7 @@ test('motion blur previews, applies and undoes', async ({ page }) => {
   const dialog = root.locator('[data-pe-dialog]')
   await expect(dialog.locator('[data-pe-filter-field="blurDistance"]')).toBeVisible()
   await dialog.locator('[data-pe-filter-field="blurDistance"]').fill('150')
+  await dialog.locator('[data-pe-filter-field="blurDistance"]').press('Escape')
   await expect.poll(() => centre(canvas)).toBeGreaterThan(60)
   await expect(history.getByRole('button')).toHaveText(['Open', 'Brush'])
   await dialog.locator('[data-pe-adjust-ok]').click()

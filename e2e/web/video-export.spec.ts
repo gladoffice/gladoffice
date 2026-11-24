@@ -591,7 +591,13 @@ test('a mobile-video template exports to video', async ({ page }, testInfo) => {
     /"asset:[^"]*"/g,
     JSON.stringify(solidPng([200, 40, 160])),
   )
-  const doc: ArtboardDocument = { ...JSON.parse(json), schema: 4, id: 'video-template-test' }
+  // the document's own fields only: the catalog's (created, tags, palette…) are no .glad fields
+  const { name, width, height, pages, audio, motion, film } = JSON.parse(json)
+  const doc: ArtboardDocument = {
+    ...createDocument({ name, width, height }),
+    ...{ pages, audio, motion, film },
+    id: 'video-template-test',
+  }
   const dialog = await openExport(page, doc)
   await dialog.getByTitle('Export as Video').click()
   await choose(dialog, ['WebM', '720p', '30 fps'])

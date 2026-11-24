@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import CanvasScrollbars from '@gladoffice/ui/svelte/CanvasScrollbars.svelte'
   import { editor, FIT_MARGIN, VIDEO_FIT_MARGIN } from '../../store/editorStore.svelte'
   import { isVideo } from '../../video/model'
   import LazyPart from '../LazyPart.svelte'
@@ -8,6 +7,9 @@
   import CropOverlay from './CropOverlay.svelte'
   import PlaceholderUpload from './PlaceholderUpload.svelte'
   import PointsOverlay from './PointsOverlay.svelte'
+  // the canvas scrollbars load right after the canvas first shows, in no first open
+  // (docs/spec/editors.md, Canvas scrollbars)
+  const scrollbars = import('@gladoffice/ui/svelte/CanvasScrollbars.svelte')
 
   /**
    * The canvas's editing marks over the page (crop, Edit Points, Living Photo, upload) and its
@@ -24,14 +26,16 @@
   <LazyPart part={lazyParts.livingOverlay} />
 {/if}
 <PlaceholderUpload />
-<CanvasScrollbars
-  view={editor.viewportSize}
-  content={{
-    x: editor.pan.x,
-    y: editor.pan.y,
-    width: width * editor.zoom,
-    height: height * editor.zoom,
-  }}
-  margin={isVideo(editor.doc) ? VIDEO_FIT_MARGIN : FIT_MARGIN}
-  onPan={(dx, dy) => (editor.pan = { x: editor.pan.x + dx, y: editor.pan.y + dy })}
-/>
+{#await scrollbars then { default: CanvasScrollbars }}
+  <CanvasScrollbars
+    view={editor.viewportSize}
+    content={{
+      x: editor.pan.x,
+      y: editor.pan.y,
+      width: width * editor.zoom,
+      height: height * editor.zoom,
+    }}
+    margin={isVideo(editor.doc) ? VIDEO_FIT_MARGIN : FIT_MARGIN}
+    onPan={(dx, dy) => (editor.pan = { x: editor.pan.x + dx, y: editor.pan.y + dy })}
+  />
+{/await}

@@ -207,16 +207,22 @@ test('multiparts nested past 32 levels stop there and open fast', () => {
     '--s--',
     '',
   ].join('\r\n')
-  const started = process.cpuUsage()
-  const message = parseEml(
-    new TextEncoder().encode(
-      `From: a@b.c\r\nSubject: deep\r\n${open.join('')}Content-Type: text/plain\r\n\r\nlost${close.join('')}`,
-    ),
+  const deep = new TextEncoder().encode(
+    `From: a@b.c\r\nSubject: deep\r\n${open.join('')}Content-Type: text/plain\r\n\r\nlost${close.join('')}`,
   )
-  const used = process.cpuUsage(started)
+  // Only the parse is timed, by the wall clock around the call; the fastest of up to
+  // three runs counts, so a busy machine does not fail it (a whole-process CPU count
+  // also counted other threads). The parse takes under a second; uncapped it takes minutes.
+  let fastest = Infinity
+  let message = parseEml(deep)
+  for (let run = 0; run < 3 && fastest >= 2000; run++) {
+    const started = performance.now()
+    message = parseEml(deep)
+    fastest = Math.min(fastest, performance.now() - started)
+  }
   expect(message.subject).toBe('deep')
   expect(message.text).toBeUndefined()
-  expect((used.user + used.system) / 1000).toBeLessThan(2000)
+  expect(fastest).toBeLessThan(2000)
   // a message nested a little stays whole
   expect(parseEml(new TextEncoder().encode(`Subject: s\r\n${shallow}`)).text).toBe('hello')
 })

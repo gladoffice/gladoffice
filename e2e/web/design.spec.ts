@@ -471,9 +471,12 @@ test('the Website & App Templates panel switches between websites and app screen
   const templates = JSON.parse(
     await readFile(resolve(repoRoot, 'packages/templates/src/catalog/mobile-app.json'), 'utf8'),
   ) as { name: string; description?: string }[]
-  await expect(
-    frame.getByTitle(templates[0].description ?? templates[0].name, { exact: true }),
-  ).toBeVisible()
+  // the first tile is an app screen (the panel's order ranks by importance and coming
+  // occasions, so not the catalog's first)
+  const titles = new Set(templates.map((t) => t.description ?? t.name))
+  const first = frame.locator('.template-tile').first()
+  await expect(first).toBeVisible()
+  await expect.poll(async () => titles.has((await first.getAttribute('title')) ?? '')).toBe(true)
 })
 
 test('web design exports a zip with index.html and assets', async ({ page }, testInfo) => {

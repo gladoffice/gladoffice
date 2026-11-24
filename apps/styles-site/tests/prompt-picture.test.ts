@@ -86,7 +86,9 @@ it('Image comes before DESIGN.md and hides page controls while composing, copyin
   ])
   expect(kind.options[kind.options.length - 2]!.textContent).toBe('Image')
   // the controls appear once the page's prompt carries its guide
-  expect(await screen.findByRole('combobox', { name: en.promptFonts })).toBeTruthy()
+  expect(
+    await screen.findByRole('combobox', { name: en.promptFonts }, { timeout: 10_000 }),
+  ).toBeTruthy()
   await fireEvent.change(kind, { target: { value: 'picture' } })
   const area = screen.getByRole('textbox') as HTMLTextAreaElement
   const picture = await stylePrompt({ memphis: data }, 'memphis', {

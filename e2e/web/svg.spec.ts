@@ -54,9 +54,7 @@ test('Home shows the SVG Vector card and it creates a blank drawing', async ({ p
   await expect(card.locator('.card-title')).toHaveText('SVG Vector')
   await expect(card).toContainText('Vector drawings, icons and animations')
   await expect(card).toHaveAttribute('href', '#/new/svg')
-  await expect(page.locator('.card-formats.svg[data-formats="opens"]')).toContainText(
-    '.svg',
-  )
+  await expect(page.locator('.card-formats.svg[data-formats="opens"]')).toContainText('.svg')
   // right after Image (the card order, shell.md)
   const ids = await page
     .locator('.create-card')
@@ -121,10 +119,10 @@ test('SVG zoom: the zoom group at the bottom right, Ctrl+wheel and the keys, nev
   // the device's own scale (Desktop Safari's is 2); a page zoom would change it
   const dpr = await page.evaluate(() => window.devicePixelRatio)
   const group = svg.locator('.zoom-controls [data-zoom-group]')
-  await expect(group.locator('button, [role="slider"]')).toHaveCount(6)
-  const labels = await group
-    .locator('button, [role="slider"]')
-    .evaluateAll((all) => all.map((c) => c.getAttribute('aria-label')))
+  // the zoom controls after the view tools (Hand and Zoom, svg-view-tools.spec.ts)
+  const controls = group.locator('button:not(.view-tool), [role="slider"]')
+  await expect(controls).toHaveCount(6)
+  const labels = await controls.evaluateAll((all) => all.map((c) => c.getAttribute('aria-label')))
   expect(labels).toEqual([
     'Zoom out',
     'Zoom',

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's pending operations, Undo and Redo, modes, layers and tool choice
 // (docs/spec/image-editor.md, Code layout).
-import { blank } from '../pixels'
 import type { Pending } from '../pending'
 import type { ModeDef, ToolHandler } from '../tools/context'
 import type { ToolId } from '../tools/registry'
@@ -208,11 +207,3 @@ export function setAmount(ed: EditorState, percent: number) {
 export const sizeStep = (size: number) => (size < 10 ? 1 : size < 50 ? 5 : size < 100 ? 10 : 25)
 export const zoomBy = (ed: EditorState, dir: 1 | -1) => (ed.view = zoomAbout(ed.view, step(ed.view.zoom, dir), ed.vw / 2, ed.vh / 2))
 
-// ---- the start card of a new image (Start card and canvas size) ----
-/** Start drawing: the blank picture at the chosen size and background, not an undo step */
-export function startDrawing(ed: EditorState, width: number, height: number, transparent: boolean) {
-  ed.starting = false
-  const first = blank(width, height)
-  if (!transparent) first.data.fill(255)
-  if (width !== ed.doc.width || height !== ed.doc.height || transparent) ed.doc.restart(first)
-}
