@@ -51,7 +51,19 @@
           "text": "Masker lapisan, aktif atau nonaktif, serta 16 mode campuran ditambah Teruskan."
         },
         {
-          "text": "Lapisan penyesuaian Kecerahan/Kontras, Rona/Saturasi, Kurva, Level, Keseimbangan warna, Hitam putih, Ambang batas, Peta gradasi, dan Balikkan, yang masih dapat Anda ubah."
+          "text": "Lapisan penyesuaian Kecerahan/Kontras, Rona/Saturasi, Kurva, Level, Keseimbangan warna, Hitam putih, Filter foto, Pencampur kanal, Warna selektif, Ambang batas, Peta gradasi, dan Balikkan warna tetap dapat Anda ubah."
+        },
+        {
+          "text": "Lapisan teks tetap dapat diedit. Setiap bagian teks mempertahankan font, ukuran, gaya tebal, miring, garis bawah, dan warnanya; skala, rotasi, atau pembalikan teks juga dipertahankan."
+        },
+        {
+          "text": "Lapisan bentuk vektor dengan isian atau garis tepi berwarna solid tetap berupa bentuk yang gayanya dapat Anda ubah. Persegi panjang, persegi panjang bersudut bulat, atau elips yang masih bisa disesuaikan tetap mempertahankan jenis bentuknya."
+        },
+        {
+          "text": "Empat efek lapisan: bayangan jatuh, garis tepi, cahaya luar, dan hamparan warna."
+        },
+        {
+          "text": "Status kunci setiap lapisan dan lapisan yang dipilih saat berkas disimpan."
         },
         {
           "text": "Gambar rata, ditulis dalam setiap PSD yang disimpan aplikasi Gambar untuk program yang hanya membacanya."
@@ -62,13 +74,13 @@
       "h2": "Yang berubah",
       "list": [
         {
-          "text": "Lapisan teks dan bentuk dibuka sebagai piksel. Tampilannya sama, tetapi teks tidak dapat diedit sebagai teks."
+          "text": "Lapisan bentuk dengan isian gradasi atau pola serta objek cerdas terbuka sebagai piksel."
         },
         {
-          "text": "Efek lapisan seperti bayangan jatuh dan garis luar tidak dipertahankan."
+          "text": "Efek lapisan lain seperti bayangan dalam, bevel, satin, atau hamparan gradasi tidak ditampilkan dan hilang saat berkas disimpan."
         },
         {
-          "text": "Lapisan penyesuaian lain, seperti Vibrance atau Filter Foto, dihilangkan saat berkas dibuka."
+          "text": "Lapisan penyesuaian lain seperti Vibrance atau Exposure tidak disertakan saat berkas dibuka."
         },
         {
           "text": "Berkas 16-bit dan 32-bit dibuka pada 8 bit per kanal, dan gambar dengan sisi terpanjang melebihi 4096 px diperkecil."
@@ -82,7 +94,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Membuka PSD beserta lapisan, grup, masker, dan mode campuran di semua browser, lalu menyimpan PSD dengan semuanya. Menyimpan PSD sebagai PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP, atau ICO."
+      "text": "Membuka PSD beserta lapisan, grup, masker, dan mode pencampurannya di semua browser. Teks dan bentuk tetap dapat diedit, dan semuanya dapat disimpan kembali dalam PSD. PSD juga dapat disimpan sebagai PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP, atau ICO."
     }
   ],
   "compare": {

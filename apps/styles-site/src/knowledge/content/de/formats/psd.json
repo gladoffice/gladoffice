@@ -51,7 +51,19 @@
           "text": "Ein- oder ausgeschaltete Ebenenmasken und die 16 Mischmodi plus Durchschlagen."
         },
         {
-          "text": "Einstellungsebenen für Helligkeit/Kontrast, Farbton/Sättigung, Gradationskurven, Tonwertkorrektur, Farbbalance, Schwarzweiß, Schwellenwert, Verlaufsumsetzung und Umkehren, die weiterhin bearbeitbar sind."
+          "text": "Die Einstellungsebenen Helligkeit/Kontrast, Farbton/Sättigung, Gradationskurven, Tonwertkorrektur, Farbbalance, Schwarzweiß, Fotofilter, Kanalmixer, Selektive Farbkorrektur, Schwellenwert, Verlaufsumsetzung und Umkehren bleiben bearbeitbar."
+        },
+        {
+          "text": "Textebenen bleiben bearbeitbar. Jeder Textabschnitt behält Schriftart, Größe, Fettdruck, Kursivschrift, Unterstreichung und Farbe. Skalierung, Drehung und Spiegelung bleiben ebenfalls erhalten."
+        },
+        {
+          "text": "Vektorformebenen mit einfarbiger Füllung oder Kontur bleiben Formen, deren Aussehen Sie weiterhin ändern können. Interaktive Rechtecke, abgerundete Rechtecke und Ellipsen behalten ihren Formtyp."
+        },
+        {
+          "text": "Vier Ebeneneffekte: Schlagschatten, Kontur, Schein nach außen und Farbüberlagerung."
+        },
+        {
+          "text": "Der Sperrstatus jeder Ebene und die Information, welche Ebene ausgewählt war."
         },
         {
           "text": "Das zusammengefügte Bild, das in jede von der App Bild gespeicherte PSD geschrieben wird, für Programme, die nur dieses lesen."
@@ -62,13 +74,13 @@
       "h2": "Was sich ändert",
       "list": [
         {
-          "text": "Text- und Formebenen öffnen sich als Pixel. Sie sehen gleich aus, doch der Text lässt sich nicht mehr als Text bearbeiten."
+          "text": "Formebenen mit Verlaufs- oder Musterfüllung sowie Smartobjekte öffnen sich als Pixel."
         },
         {
-          "text": "Ebeneneffekte wie Schlagschatten und Kontur bleiben nicht erhalten."
+          "text": "Andere Ebeneneffekte wie Schatten nach innen, abgeflachte Kanten, Glanz oder Verlaufsüberlagerung werden nicht dargestellt und gehen beim Speichern verloren."
         },
         {
-          "text": "Andere Einstellungsebenen wie Dynamik oder Fotofilter entfallen beim Öffnen."
+          "text": "Andere Einstellungsebenen wie Dynamik oder Belichtung werden beim Öffnen weggelassen."
         },
         {
           "text": "16- und 32-Bit-Dateien öffnen sich mit 8 Bit pro Kanal. Bilder mit mehr als 4096 px an der längeren Seite werden verkleinert."
@@ -82,7 +94,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Öffnet PSD mit Ebenen, Gruppen, Masken und Mischmodi in jedem Browser und speichert PSD mit diesen Inhalten. Speichert PSD als PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP oder ICO."
+      "text": "Öffnet eine PSD-Datei in jedem Browser mit Ebenen, Gruppen, Masken und Füllmethoden. Text und Formen bleiben bearbeitbar. Beim Speichern als PSD bleiben diese Elemente erhalten. Speichert PSD-Dateien auch als PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP oder ICO."
     }
   ],
   "compare": {

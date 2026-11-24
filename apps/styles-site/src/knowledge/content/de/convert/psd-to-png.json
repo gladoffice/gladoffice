@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Ebeneneffekte (Ebenenstile wie Schlagschatten, Konturen und Schein) bleiben nicht erhalten. Die PNG kann deshalb anders aussehen als in Photoshop."
+      "text": "Von den Ebeneneffekten werden nur Schlagschatten, Kontur, Schein nach außen und Farbüberlagerung dargestellt. Andere wie Schatten nach innen oder abgeflachte Kanten entfallen. Die PNG-Datei kann daher anders aussehen als das Bild in Photoshop."
     },
     {
       "text": "16- und 32-Bit-PSDs werden auf 8 Bit pro Kanal reduziert."

@@ -51,7 +51,19 @@
           "text": "Maski warstw, włączone lub wyłączone, oraz 16 trybów mieszania i Przepuszczanie."
         },
         {
-          "text": "Warstwy dopasowania Jasność/Kontrast, Odcień/Nasycenie, Krzywe, Poziomy, Balans kolorów, Czarno-białe, Próg, Mapa gradientu i Odwróć, które nadal możesz zmieniać."
+          "text": "Warstwy dopasowania, które nadal możesz zmieniać: Jasność/kontrast, Barwa/nasycenie, Krzywe, Poziomy, Balans kolorów, Czarno-biały, Filtr fotograficzny, Mikser kanałów, Kolor selektywny, Próg, Mapa gradientu i Odwróć."
+        },
+        {
+          "text": "Warstwy tekstowe jako edytowalny tekst. Każdy fragment zachowuje czcionkę, rozmiar, pogrubienie, kursywę, podkreślenie i kolor. Zachowane są również skala, obrót i odbicie tekstu."
+        },
+        {
+          "text": "Wektorowe warstwy kształtów z jednolitym wypełnieniem lub obrysem jako kształty, których styl nadal możesz zmieniać. Prostokąty, prostokąty zaokrąglone i elipsy zachowują swój typ i nadal można zmieniać ich parametry."
+        },
+        {
+          "text": "Cztery efekty warstwy: Cień, Obrys, Blask zewnętrzny i Nałożenie koloru."
+        },
+        {
+          "text": "Blokada każdej warstwy i informacja o tym, która warstwa była zaznaczona."
         },
         {
           "text": "Spłaszczony obraz, zapisywany w każdym PSD przez aplikację Obraz dla programów odczytujących tylko tę wersję."
@@ -62,13 +74,13 @@
       "h2": "Co się zmienia",
       "list": [
         {
-          "text": "Warstwy tekstu i kształtów otwierają się jako piksele. Wyglądają tak samo, ale tekstu nie można edytować jako tekstu."
+          "text": "Warstwy kształtów wypełnione gradientem lub wzorkiem oraz obiekty inteligentne otwierają się jako piksele."
         },
         {
-          "text": "Efekty warstw, takie jak cień i obrys, nie są zachowywane."
+          "text": "Inne efekty warstwy, takie jak Cień wewnętrzny, Faza, Satyna czy Nałożenie gradientu, nie są wyświetlane i przepadają przy zapisie pliku."
         },
         {
-          "text": "Inne warstwy dopasowania, takie jak Jaskrawość lub Filtr fotograficzny, są pomijane przy otwarciu."
+          "text": "Inne warstwy dopasowania, takie jak Jaskrawość lub Ekspozycja, są pomijane przy otwieraniu pliku."
         },
         {
           "text": "Pliki 16- i 32-bitowe otwierają się z 8 bitami na kanał, a obraz większy niż 4096 px na dłuższym boku jest zmniejszany."
@@ -82,7 +94,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Otwiera PSD z warstwami, grupami, maskami i trybami mieszania w każdej przeglądarce i zapisuje je w PSD. Zapisuje PSD jako PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP lub ICO."
+      "text": "Otwiera pliki PSD w każdej przeglądarce, zachowując warstwy, grupy, maski, tryby mieszania oraz edytowalny tekst i kształty. Zachowuje te elementy także przy zapisie do PSD. Zapisuje plik PSD również jako PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP lub ICO."
     }
   ],
   "compare": {

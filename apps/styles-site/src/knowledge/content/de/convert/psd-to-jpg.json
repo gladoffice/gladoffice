@@ -34,7 +34,7 @@
       "text": "Alle Ebenen werden bei der gewählten Qualität zu einem verlustbehafteten JPEG-Bild zusammengefügt."
     },
     {
-      "text": "Ebeneneffekte (Schlagschatten, Konturen, Schein) bleiben nicht erhalten."
+      "text": "Schlagschatten, Kontur, Schein nach außen und Farbüberlagerung werden im JPG dargestellt. Andere Ebeneneffekte wie abgeflachte Kanten oder Glanz fehlen."
     },
     {
       "text": "16- und 32-Bit-PSDs werden auf 8 Bit pro Kanal reduziert."

@@ -46,7 +46,12 @@
     {
       "glyph": "brush",
       "title": "Pennelli e strumenti di pittura",
-      "text": "Pennello, gomma, sfumino, secchiello, gradiente, forme, sfoca, nitidezza, scherma e brucia. La pressione della penna cambia le dimensioni del pennello. Con gli strumenti pennello, il puntatore mostra il contorno del pennello nelle sue dimensioni effettive al livello di zoom corrente. Con **Smussatura** il tratto segue il puntatore come se fosse legato a un filo: la linea resta regolare anche se la mano trema. A 0 % dipingi esattamente sotto il puntatore."
+      "text": "Pennello, gomma, sfumino, secchiello, sfumatura, sfoca, contrasta, scherma e brucia. La pressione della penna cambia la dimensione del pennello. Con gli strumenti pennello il puntatore mostra il contorno del pennello, tenendo conto delle sue dimensioni e dello zoom corrente. Con **Smussatura** il tratto segue il puntatore come se fosse legato a un filo: la linea resta regolare anche se la mano trema. Il valore iniziale è 10 %; a 0 % dipingi direttamente sotto il puntatore. Il tratto inizia sempre dove premi e finisce dove rilasci."
+    },
+    {
+      "glyph": "shapes",
+      "title": "Livelli forma",
+      "text": "Rettangolo, rettangolo arrotondato, ellisse, poligono, stella, linea e freccia creano ciascuno un livello forma, con un riempimento e una traccia dello spessore che scegli. Seleziona un livello forma: dalla barra delle opzioni puoi cambiare in qualsiasi momento il riempimento, la traccia, il raggio degli angoli o il numero di lati o punte. Se sposti, ridimensioni o ruoti la forma, viene ridisegnata a partire dal contorno e resta nitida. Con **Crea forma**, lo strumento Penna trasforma un tracciato in un livello forma. Prima di dipingere su un livello forma o di testo, lo strumento chiede conferma: una volta rasterizzato, il livello non è più modificabile come forma o testo. **Livello › Rasterizza livello** lo rasterizza subito."
     },
     {
       "glyph": "bandage",
@@ -70,23 +75,28 @@
     },
     {
       "glyph": "move",
-      "title": "Spostare, incollare e usare lo zoom",
-      "text": "Con lo strumento Sposta, premi sulla tela per selezionare il livello più in alto con un pixel visibile sotto il puntatore. Trascina senza rilasciare per spostarlo. Tieni premuto Ctrl (⌘ su Mac) per spostare invece il livello attivo. Se c’è una selezione, trascini i pixel selezionati. L’immagine incollata diventa il livello attivo; se non è visibile, la vista si sposta per mostrarla. Un elemento copiato in questo editor viene reincollato nella posizione originale. **Modifica › Incolla nella stessa posizione** (Ctrl+Shift+V) mantiene quelle coordinate in qualsiasi immagine. Mano e Zoom si trovano nella barra inferiore accanto ai controlli dello zoom; puoi sempre selezionarli con H e Z. Tieni premuto il pulsante Zoom per scegliere se ingrandire o ridurre."
+      "title": "Spostare e allineare i livelli",
+      "text": "Con lo strumento Sposta, premi per selezionare il livello più in alto che abbia un pixel visibile sotto il puntatore. Trascina senza rilasciare per spostarlo. Tieni premuto Ctrl (⌘ su Mac) per spostare invece il livello attivo. Se c’è una selezione, trascini i pixel selezionati. Un contorno tenue indica il livello che selezioneresti con un clic. Il contenuto del livello attivo ha un contorno con maniglie: trascina un lato o un angolo per ridimensionarlo, oppure trascina appena fuori da un angolo per ruotarlo. Shift vincola il movimento in orizzontale, in verticale o a 45°. Trascina tenendo premuto Alt (Option su Mac) per spostare una copia. Fai doppio clic su un testo per modificarlo. I sei pulsanti **Allinea** allineano il livello alla selezione o, se non hai selezionato nulla, all’area di lavoro."
+    },
+    {
+      "glyph": "clipboard-paste",
+      "title": "Incollare, spostare la vista e scorrere",
+      "text": "L’immagine incollata diventa il livello attivo; se non è visibile, la vista si sposta per mostrarla. Un elemento copiato in questo editor viene incollato nella posizione originale. **Modifica › Incolla nella stessa posizione** (Ctrl+Shift+V) mantiene quelle coordinate in qualsiasi immagine. Mano e Zoom si trovano nella barra inferiore accanto ai controlli dello zoom; puoi sempre selezionarli con H e Z. Se l’immagine non è interamente visibile, le barre di scorrimento sovrapposte all’area di lavoro indicano dove ti trovi e ti permettono di spostare la vista."
     },
     {
       "glyph": "crop",
       "title": "Ritaglia, ruota, ridimensiona e deforma",
-      "text": "Ritaglia con proporzioni libere o fisse e raddrizza fino a 45°. **Immagine › Ruota di un angolo…** ruota l’immagine dell’angolo che vuoi e allarga l’area di lavoro quanto basta. Dimensioni immagine…, Dimensioni area di lavoro… e Adatta area di lavoro al contenuto permettono di regolarne le dimensioni. Con lo strumento Sposta, **Trasforma** (Ctrl+Alt+Shift+T) ridimensiona un livello o ne modifica la prospettiva trascinando gli angoli; **Deforma** lo piega con una griglia. Filtro › Fluidifica permette di spingere, torcere, contrarre o gonfiare l’immagine."
+      "text": "Ritaglia con proporzioni libere o fisse e raddrizza fino a 45°. **Immagine › Ruota di un angolo…** ruota l’immagine dell’angolo che vuoi e amplia l’area di lavoro quanto basta. Dimensioni immagine…, Dimensioni area di lavoro… e Adatta area di lavoro al contenuto permettono di regolarne le dimensioni. Con lo strumento Sposta, **Trasformazione** (Ctrl+Alt+Shift+T) ridimensiona e ruota un livello rispetto al suo contenuto. Shift ne mantiene le proporzioni; trascina un angolo tenendo premuto Ctrl (⌘ su Mac) per distorcerlo. **Deforma** lo piega con una griglia, mentre Filtro › Fluidifica permette di spingerlo, torcerlo, contrarlo o gonfiarlo."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Regolazioni del colore e filtri",
-      "text": "Nel menu Immagine trovi Luminosità/Contrasto, Tonalità/Saturazione, Curve, Livelli, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canali, Colore selettivo, Temperatura e tinta, HSL per colore, Soglia, Mappa sfumatura, Inverti colori e Desatura, con anteprima in tempo reale. Quasi tutte queste regolazioni funzionano anche come livelli di regolazione che puoi modificare in seguito. Il menu Filtro offre sfocature, Maschera di contrasto, Accentua passaggio, Disturbo, Mediana, Effetto pixel, Rilievo e Trova bordi. Nella barra delle opzioni e nelle finestre di regolazione, dei filtri e dello stile di livello, ogni cursore con un numero è anche un campo numerico: digita il valore oppure premi la freccia per aprire il cursore."
+      "text": "Nel menu Immagine trovi Luminosità/Contrasto, Tonalità/Saturazione, Curve, Valori tonali, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Correzione colore selettiva, Temperatura e tinta, HSL per colore, Soglia, Mappa sfumatura, Inverti colori e Desatura, con anteprima in tempo reale. Quasi tutte queste regolazioni funzionano anche come livelli di regolazione modificabili in seguito. Il menu Filtro offre sfocature, Maschera di contrasto, Accentua passaggio, Disturbo, Intermedio, Effetto pixel, Effetto rilievo e Trova bordi. Nella barra delle opzioni e nelle finestre di regolazione, dei filtri e dello stile livello, ogni cursore numerico ha un campo che mostra anche l’unità di misura: digita un valore o usa il cursore che compare sotto il campo quando è attivo."
     },
     {
       "glyph": "type",
       "title": "Testo",
-      "text": "Fai clic per scrivere in qualsiasi dimensione e colore, in grassetto o meno, in orizzontale o in verticale dall’alto verso il basso. Puoi aggiungere una traccia e un’ombra. **Carattere** apre lo stesso selettore di SVG vettoriale: puoi cercare tra tutti i caratteri di GladOffice e quelli del dispositivo. La casella di testo resta aperta mentre modifichi le opzioni e il testo diventa un livello a sé."
+      "text": "Fai clic per scrivere in orizzontale o dall’alto verso il basso, con una traccia e un’ombra. Seleziona alcuni caratteri per cambiarne il font, le dimensioni o il colore, oppure per applicare grassetto, corsivo o sottolineatura. **Carattere** apre lo stesso selettore di SVG vettoriale: puoi cercare tra tutti i font di GladOffice e quelli del dispositivo. La casella di testo resta aperta mentre modifichi le opzioni. Il testo diventa un livello di testo che puoi riaprire e modificare con lo strumento Testo anche dopo averlo ridimensionato, ruotato o ribaltato."
     },
     {
       "glyph": "film",
@@ -100,6 +110,23 @@
     }
   ],
   "sections": [
+    {
+      "h2": "Aprire i file di Photoshop",
+      "list": [
+        {
+          "text": "Un [PSD](formats/psd) si apre con i suoi livelli, gruppi, maschere, metodi di fusione e livelli di regolazione. Il livello attivo è quello selezionato al momento del salvataggio."
+        },
+        {
+          "text": "I livelli di testo di Photoshop si aprono come testo modificabile. Ogni parte mantiene font, dimensioni, grassetto, corsivo, sottolineatura e colore. Anche un testo ridimensionato, ruotato o ribaltato si apre nella sua posizione e resta modificabile."
+        },
+        {
+          "text": "I livelli forma con riempimento o traccia a tinta unita si aprono come livelli forma. Rettangoli, rettangoli arrotondati ed ellissi restano tali; le altre forme vengono importate come contorni che ne riproducono l’aspetto."
+        },
+        {
+          "text": "Ombra esterna, Traccia, Bagliore esterno e Sovrapposizione colore si aprono come stili livello. Altri effetti, come Ombra interna, Smusso o Sovrapposizione sfumatura, non vengono visualizzati e vanno persi al salvataggio."
+        }
+      ]
+    },
     {
       "h2": "Salvataggio ed esportazione",
       "list": [
@@ -116,7 +143,7 @@
           "text": "AVIF e WebP senza perdita si salvano con i codificatori di GladOffice in tutti i browser. Per WebP con perdita si usa il codificatore del browser."
         },
         {
-          "text": "[PSD](formats/psd) mantiene livelli, gruppi, maschere e metodi di fusione e include una copia appiattita per gli altri programmi. Quando apri un PSD, ritrovi tutti questi elementi. Gli altri formati, a eccezione di GIF, salvano l’immagine come la vedi, con i livelli appiattiti."
+          "text": "Il formato [PSD](formats/psd) salva di nuovo tutti questi elementi, il testo come livelli di testo di Photoshop e le forme come livelli forma vettoriali. Include una copia a livelli uniti per gli altri programmi. L’ombra del testo viene salvata solo nei pixel, quindi quando riapri il testo non puoi più regolarla come impostazione. Tutti gli altri formati, tranne GIF, salvano l’immagine come la vedi, a livelli uniti."
         },
         {
           "text": "[GIF](formats/gif) mantiene la durata dei fotogrammi e il numero di ripetizioni, con 16–256 colori per fotogramma e dithering facoltativo. Un’immagine con livelli normali diventa una GIF in ripetizione, con un fotogramma per ogni livello visibile. File › Esporta livelli come immagini… salva ogni livello come PNG in un unico ZIP."

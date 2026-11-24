@@ -46,7 +46,12 @@
     {
       "glyph": "brush",
       "title": "Cọ và công cụ tô vẽ",
-      "text": "Các công cụ gồm cọ, tẩy, làm nhòe, thùng sơn, chuyển sắc, hình dạng, làm mờ, làm nét, làm sáng và làm tối. Lực nhấn bút làm thay đổi cỡ cọ. Khi dùng các công cụ cọ, con trỏ hiển thị đường viền cọ theo đúng cỡ cọ và mức thu phóng hiện tại. **Độ mượt** khiến nét vẽ đi sau con trỏ như được kéo bằng sợi dây, nên dù tay run, nét vẫn mượt. Ở mức 0 %, nét vẽ đi ngay theo con trỏ."
+      "text": "Các công cụ gồm cọ, tẩy, làm nhòe, thùng sơn, chuyển sắc, làm mờ, làm nét, làm sáng và làm tối. Lực nhấn bút làm thay đổi cỡ cọ. Khi dùng các công cụ cọ, con trỏ hiển thị đường viền cọ theo đúng cỡ cọ và mức thu phóng hiện tại. **Độ mượt** khiến nét vẽ đi sau con trỏ như được kéo bằng một sợi dây, nên dù tay run, nét vẫn mượt. Mức ban đầu là 10 %; ở mức 0 %, nét vẽ đi ngay theo con trỏ. Nét luôn bắt đầu ở chỗ bạn nhấn và kết thúc ở chỗ bạn thả."
+    },
+    {
+      "glyph": "shapes",
+      "title": "Lớp hình dạng",
+      "text": "Mỗi lần vẽ hình chữ nhật, hình chữ nhật bo góc, hình elip, đa giác, ngôi sao, đường thẳng hay mũi tên, bạn tạo một lớp hình dạng mới với màu tô và nét viền có độ rộng do bạn đặt. Khi chọn lớp hình dạng, bạn có thể dùng thanh tùy chọn để đổi màu tô, nét viền, bán kính góc, số cạnh hoặc số đỉnh bất cứ lúc nào. Khi bạn di chuyển, đổi tỷ lệ hay xoay hình, hình được vẽ lại từ đường bao nên vẫn sắc nét. Lệnh **Tạo hình dạng** của công cụ Bút chuyển đường dẫn thành lớp hình dạng. Công cụ vẽ sẽ hỏi trước khi vẽ lên lớp hình dạng hoặc văn bản vì sau khi chuyển thành điểm ảnh, bạn không thể chỉnh sửa lớp đó dưới dạng hình hoặc văn bản nữa. Lệnh **Lớp › Chuyển lớp thành điểm ảnh** thực hiện việc chuyển đổi ngay."
     },
     {
       "glyph": "bandage",
@@ -70,23 +75,28 @@
     },
     {
       "glyph": "move",
-      "title": "Di chuyển, dán và thu phóng",
-      "text": "Với công cụ Di chuyển, nhấn vào khung vẽ để chọn lớp trên cùng có điểm ảnh nhìn thấy được dưới con trỏ, rồi kéo ngay để di chuyển lớp đó. Giữ Ctrl (⌘ trên Mac) nếu muốn di chuyển lớp đang hoạt động. Nếu có vùng chọn, thao tác kéo di chuyển các điểm ảnh đã chọn. Ảnh vừa dán trở thành lớp đang hoạt động; nếu ảnh nằm ngoài vùng nhìn thấy, khung nhìn tự dịch chuyển đến ảnh. Nội dung sao chép từ trình chỉnh sửa này được dán lại đúng chỗ đã sao chép. **Chỉnh sửa › Dán tại vị trí ban đầu** (Ctrl+Shift+V) giữ nguyên tọa độ đó khi dán vào bất kỳ ảnh nào. Công cụ Bàn tay và Thu phóng nằm ở thanh dưới cùng, cạnh các nút thu phóng; bạn vẫn có thể nhấn H và Z để chọn chúng. Nhấn giữ nút Thu phóng để chọn Phóng to hoặc Thu nhỏ."
+      "title": "Di chuyển và căn chỉnh lớp",
+      "text": "Với công cụ Di chuyển, nhấn để chọn lớp trên cùng có điểm ảnh nhìn thấy được dưới con trỏ, rồi kéo ngay để di chuyển lớp đó. Giữ Ctrl (⌘ trên máy Mac) để di chuyển lớp đang hoạt động thay vì chọn lớp khác. Nếu có vùng chọn, thao tác kéo sẽ di chuyển các điểm ảnh đã chọn. Đường viền mờ cho biết lớp nào sẽ được chọn nếu bạn nhấp. Nội dung lớp đang hoạt động có đường viền kèm tay nắm: kéo cạnh hoặc góc để đổi tỷ lệ, kéo ngay bên ngoài góc để xoay. Giữ Shift để kéo theo chiều ngang, chiều dọc hoặc góc 45°. Giữ Alt khi kéo (Option trên máy Mac) để di chuyển một bản sao; nhấp đúp vào chữ để chỉnh sửa. Sáu nút **Căn chỉnh** căn lớp theo vùng chọn, hoặc theo khung vẽ nếu không có vùng chọn."
+    },
+    {
+      "glyph": "clipboard-paste",
+      "title": "Dán, di chuyển khung nhìn và cuộn",
+      "text": "Ảnh vừa dán trở thành lớp đang hoạt động. Nếu ảnh nằm ngoài khung nhìn, khung nhìn sẽ dịch chuyển đến ảnh. Nội dung sao chép trong trình chỉnh sửa này được dán lại đúng chỗ cũ. **Chỉnh sửa › Dán tại vị trí ban đầu** (Ctrl+Shift+V) giữ nguyên tọa độ đó khi dán vào bất kỳ ảnh nào. Công cụ Bàn tay và Thu phóng nằm ở thanh dưới cùng, bên cạnh các nút thu phóng. Bạn vẫn có thể dùng H và Z để chọn hai công cụ này. Khi ảnh chưa nằm trọn trong khung nhìn, các thanh cuộn trên khung vẽ cho biết bạn đang xem phần nào và cho phép bạn dịch chuyển khung nhìn."
     },
     {
       "glyph": "crop",
       "title": "Cắt, xoay, đổi kích thước và biến dạng",
-      "text": "Cắt ảnh theo tỷ lệ tự do hoặc cố định và chỉnh thẳng tối đa 45°. **Ảnh › Xoay theo góc…** xoay ảnh một góc bất kỳ và mở rộng khung vẽ cho vừa ảnh. Các lệnh Kích thước ảnh…, Kích thước khung vẽ… và Chỉnh khung vẽ vừa nội dung dùng để đổi kích thước. Với công cụ Di chuyển, **Biến đổi** (Ctrl+Alt+Shift+T) đổi tỷ lệ lớp hoặc cho phép kéo các góc để đổi phối cảnh. **Biến dạng** uốn lớp theo lưới. Bộ lọc › Hóa lỏng dùng để đẩy, xoáy, làm co lại và làm phồng."
+      "text": "Cắt ảnh theo tỷ lệ khung hình tự do hoặc cố định và chỉnh thẳng tối đa 45°. **Ảnh › Xoay theo góc…** xoay ảnh một góc bất kỳ và mở rộng khung vẽ cho vừa ảnh. Dùng Kích thước ảnh…, Kích thước khung vẽ… hoặc Chỉnh khung vẽ vừa nội dung để đổi kích thước. Với công cụ Di chuyển, **Biến đổi** (Ctrl+Alt+Shift+T) đổi tỷ lệ và xoay lớp quanh tâm phần nội dung của chính lớp đó. Giữ Shift để giữ nguyên tỷ lệ giữa chiều rộng và chiều cao, hoặc giữ Ctrl (⌘ trên máy Mac) rồi kéo một góc để làm méo lớp. **Biến dạng** uốn lớp theo lưới; Bộ lọc › Hóa lỏng dùng để đẩy, xoáy, làm co và làm phồng."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Điều chỉnh màu và bộ lọc",
-      "text": "Trong trình đơn Ảnh, bạn có thể xem trước trực tiếp các điều chỉnh: Độ sáng/Tương phản, Sắc độ/Độ bão hòa, Đường cong, Mức, Cân bằng màu, Đen trắng, Bộ lọc ảnh, Bộ trộn kênh, Màu chọn lọc, Nhiệt độ và sắc thái, HSL theo màu, Ngưỡng, Bản đồ chuyển sắc, Đảo màu và Khử bão hòa. Hầu hết cũng dùng được dưới dạng lớp điều chỉnh để bạn sửa lại sau. Trình đơn Bộ lọc có các bộ lọc làm mờ, Mặt nạ làm nét, Thông cao, Nhiễu, Trung vị, Điểm ảnh hóa, Dập nổi và Tìm cạnh. Trên thanh tùy chọn cũng như trong các hộp thoại điều chỉnh, bộ lọc và Kiểu lớp, mỗi thanh trượt có số cũng là một ô nhập số: gõ giá trị hoặc nhấn mũi tên để mở thanh trượt."
+      "text": "Trong trình đơn Ảnh, bạn có thể xem trước trực tiếp các điều chỉnh: Độ sáng/Tương phản, Sắc độ/Độ bão hòa, Đường cong, Mức, Cân bằng màu, Đen trắng, Bộ lọc ảnh, Bộ trộn kênh, Màu chọn lọc, Nhiệt độ và sắc thái, HSL theo màu, Ngưỡng, Bản đồ chuyển sắc, Đảo màu và Khử bão hòa. Hầu hết cũng dùng được dưới dạng lớp điều chỉnh để bạn sửa lại sau. Trình đơn Bộ lọc có các bộ lọc làm mờ, Mặt nạ làm nét, Thông cao, Nhiễu, Trung vị, Điểm ảnh hóa, Dập nổi và Tìm cạnh. Trên thanh tùy chọn và trong các hộp thoại điều chỉnh, bộ lọc và Kiểu lớp, mỗi thanh trượt có số được thể hiện bằng một ô nhập số có ghi đơn vị. Bạn có thể nhập giá trị hoặc dùng thanh trượt xuất hiện bên dưới khi ô được chọn."
     },
     {
       "glyph": "type",
       "title": "Văn bản",
-      "text": "Nhấp để nhập chữ với cỡ và màu tùy ý, chữ đậm hay thường, theo chiều ngang hoặc từ trên xuống, có thể thêm nét viền và bóng đổ. **Phông chữ** dùng cùng bộ chọn phông như trình chỉnh sửa Vectơ SVG: bạn có thể tìm tất cả phông của GladOffice và các phông trên thiết bị. Hộp văn bản vẫn mở khi bạn thay đổi tùy chọn, và văn bản trở thành một lớp riêng."
+      "text": "Nhấp để nhập chữ theo chiều ngang hoặc từ trên xuống, có thể thêm nét viền và bóng đổ. Chọn một số ký tự để đặt riêng phông chữ, cỡ chữ, kiểu đậm, nghiêng, gạch chân hoặc màu sắc. **Phông chữ** dùng cùng bộ chọn phông như trong Vectơ SVG: bạn có thể tìm trong tất cả phông của GladOffice và các phông trên thiết bị. Hộp văn bản vẫn mở khi bạn thay đổi các tùy chọn. Văn bản trở thành một lớp văn bản mà bạn có thể mở lại bằng công cụ Văn bản để chỉnh sửa, kể cả sau khi đổi tỷ lệ, xoay hoặc lật."
     },
     {
       "glyph": "film",
@@ -100,6 +110,23 @@
     }
   ],
   "sections": [
+    {
+      "h2": "Mở tệp Photoshop",
+      "list": [
+        {
+          "text": "Khi mở tệp [PSD](formats/psd), bạn vẫn có các lớp, nhóm, mặt nạ, chế độ hòa trộn và lớp điều chỉnh. Lớp được chọn lúc lưu là lớp đang hoạt động."
+        },
+        {
+          "text": "Các lớp văn bản Photoshop mở ra dưới dạng văn bản có thể chỉnh sửa; từng đoạn giữ nguyên phông, cỡ chữ, kiểu đậm, nghiêng, gạch chân và màu sắc. Văn bản đã đổi tỷ lệ, xoay hoặc lật vẫn mở ở đúng vị trí và chỉnh sửa được."
+        },
+        {
+          "text": "Lớp hình dạng có phần tô đơn sắc hoặc nét viền đơn sắc vẫn mở dưới dạng lớp hình dạng. Hình chữ nhật, hình chữ nhật bo góc và hình elip giữ nguyên loại hình; các hình khác được nhập dưới dạng đường bao và hiển thị như cũ."
+        },
+        {
+          "text": "Bóng đổ, nét viền, phát sáng bên ngoài và phủ màu mở ra dưới dạng kiểu lớp. Các hiệu ứng khác như bóng trong, vát cạnh hoặc phủ chuyển sắc không hiển thị và sẽ mất khi bạn lưu."
+        }
+      ]
+    },
     {
       "h2": "Lưu và xuất",
       "list": [
@@ -116,7 +143,7 @@
           "text": "Trên mọi trình duyệt, GladOffice dùng bộ mã hóa riêng để ghi AVIF và để ghi WebP ở chế độ không mất dữ liệu. WebP có mất dữ liệu dùng bộ mã hóa của trình duyệt."
         },
         {
-          "text": "[PSD](formats/psd) giữ các lớp, nhóm, mặt nạ và chế độ hòa trộn, đồng thời chứa một bản gộp lớp cho các phần mềm khác. Khi mở tệp PSD, các thành phần này cũng được giữ nguyên. Mọi định dạng khác, trừ GIF, đều lưu ảnh như đang hiển thị, với các lớp được gộp."
+          "text": "[PSD](formats/psd) lưu lại tất cả các thành phần này: văn bản dưới dạng lớp văn bản Photoshop, hình dạng dưới dạng lớp hình dạng vectơ, kèm một bản gộp lớp cho các chương trình khác. Bóng đổ của văn bản chỉ được lưu trong các điểm ảnh của văn bản, nên khi mở lại, bạn không còn tùy chọn chỉnh bóng đổ. Ngoài PSD và GIF, các định dạng đều gộp các lớp và lưu ảnh đúng như bạn thấy."
         },
         {
           "text": "[GIF](formats/gif) giữ thời lượng từng khung và số lần lặp của ảnh động. Mỗi khung dùng từ 16 đến 256 màu, có thể bật phối màu (dithering). Ảnh có các lớp thông thường trở thành GIF lặp, mỗi lớp đang hiện là một khung. Tệp › Xuất các lớp thành hình ảnh… lưu mỗi lớp thành một PNG trong cùng một tệp ZIP."

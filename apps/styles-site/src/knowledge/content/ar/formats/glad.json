@@ -27,7 +27,7 @@
     },
     {
       "label": "المواصفات",
-      "value": "مخطط JSON منشور على [gladoffice.com/schema/glad.json](/schema/glad.json)"
+      "value": "مخطط JSON على [gladoffice.com/schema/glad.json](/schema/glad.json)، ونسخة أولية من الوصف المنشور للتنسيق: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

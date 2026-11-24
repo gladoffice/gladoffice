@@ -34,7 +34,7 @@
       "text": "Alle lagen worden samengevoegd tot één JPEG-afbeelding met verlies op de gekozen kwaliteit."
     },
     {
-      "text": "Laageffecten (slagschaduwen, omlijningen, gloed) blijven niet behouden."
+      "text": "Slagschaduw, Lijn, Gloed buiten en Kleurbedekking worden in de JPG weergegeven. Andere laageffecten, zoals Schuine kant of Satijn, niet."
     },
     {
       "text": "16-bits en 32-bits PSD's worden teruggebracht tot 8 bits per kanaal."

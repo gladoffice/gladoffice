@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Laageffecten (laagstijlen zoals slagschaduwen, omlijningen en gloed) blijven niet behouden, dus de PNG kan er anders uitzien dan in Photoshop."
+      "text": "Van de laageffecten worden alleen Slagschaduw, Lijn, Gloed buiten en Kleurbedekking weergegeven. Andere effecten, zoals Schaduw binnen of Schuine kant, worden weggelaten. Daardoor kan de PNG er anders uitzien dan in Photoshop."
     },
     {
       "text": "16-bits en 32-bits PSD's worden teruggebracht tot 8 bits per kanaal."

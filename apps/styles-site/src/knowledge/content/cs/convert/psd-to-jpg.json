@@ -34,7 +34,7 @@
       "text": "Všechny vrstvy se sloučí do jediného ztrátového obrázku JPEG při zvolené kvalitě."
     },
     {
-      "text": "Efekty vrstev (vržené stíny, tahy, záře) se nezachovají."
+      "text": "Do JPG se vykreslí efekty Vržený stín, Vytažení, Vnější záře a Překrytí barvou. Ostatní efekty vrstev, například Úkos nebo Lesk, se nevykreslí."
     },
     {
       "text": "16bitová a 32bitová PSD se omezí na 8 bitů na kanál."

@@ -34,7 +34,7 @@
       "text": "Wszystkie warstwy są spłaszczane do jednego stratnego obrazu JPEG z wybraną jakością."
     },
     {
-      "text": "Efekty warstw (cienie, obrysy, poświaty) nie są zachowywane."
+      "text": "W pliku JPG widać efekty Cień, Obrys, Blask zewnętrzny i Nałożenie koloru. Inne efekty warstw, takie jak Faza czy Satyna, są pomijane."
     },
     {
       "text": "16- i 32-bitowe pliki PSD są redukowane do 8 bitów na kanał."

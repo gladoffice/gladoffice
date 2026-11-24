@@ -27,7 +27,7 @@
     },
     {
       "label": "Specifikace",
-      "value": "Schéma JSON na adrese [gladoffice.com/schema/glad.json](/schema/glad.json)"
+      "value": "Schéma JSON na adrese [gladoffice.com/schema/glad.json](/schema/glad.json) a předběžná verze veřejného popisu formátu: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

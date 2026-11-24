@@ -21,7 +21,7 @@
     },
     {
       "label": "Zoom",
-      "text": "De 10 % à 800 %, avec les commandes de zoom en bas à droite de la zone de travail, Ctrl+molette ou un pincement. Ctrl+0 ajuste le plan de travail, Ctrl+Alt+0 l’ajuste en largeur, Ctrl+1 ou Ctrl+Alt+1 affiche la taille à 100 %."
+      "text": "De 10 % à 800 %, avec les commandes de zoom en bas à droite de la zone de travail, Ctrl+molette ou un pincement des doigts. Ctrl+0 ajuste le plan de travail à la vue, Ctrl+Alt+0 l’ajuste en largeur et Ctrl+1 ou Ctrl+Alt+1 affiche la taille à 100 %. Des barres de défilement apparaissent si le plan de travail n’est pas entièrement visible."
     }
   ],
   "features": [
@@ -68,7 +68,12 @@
     {
       "glyph": "file-json",
       "title": "Importation et exportation Lottie",
-      "text": "Exportez en JSON Lottie ou en `.lottie` (dotLottie) pour applications et sites web ; importez des animations avec Fichier › Importer un Lottie…."
+      "text": "Exportez au format JSON Lottie ou dans un fichier `.lottie` (dotLottie) pour les applications et les sites web. Fichier › Importer un Lottie… transforme une animation Lottie en formes et images clés modifiables : calques et précompositions, masques, caches par approche, réduction des tracés, répétitions, angles arrondis, fusion des tracés, dégradés et texte. Le message affiché à l’importation indique ce qui n’a pas pu être conservé. Pour comparer les deux versions, choisissez **Aperçu de l’animation originale** dans ce message : le fichier est lu comme dans un lecteur Lottie, expressions comprises."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Les scripts restent désactivés",
+      "text": "Un script à la racine d’un fichier SVG est conservé avec le dessin, mais ne s’exécute jamais dans l’éditeur. Un message le signale à l’enregistrement ou à l’exportation. **Affichage › Exécuter l’aperçu du script** lance le dessin avec son script dans une fenêtre distincte. Comme celle de l’aperçu de l’animation originale, cette fenêtre provient d’un site GladOffice séparé : elle n’a accès ni à la page de l’éditeur ni au réseau et ne charge que les images et les polices intégrées au fichier. Les gestionnaires d’événements et les scripts situés ailleurs dans le dessin sont supprimés à l’ouverture, et l’éditeur vous en avertit."
     },
     {
       "glyph": "film",

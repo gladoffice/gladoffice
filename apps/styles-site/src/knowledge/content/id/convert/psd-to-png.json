@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Efek lapisan (gaya lapisan seperti bayangan jatuh, garis tepi, dan cahaya) tidak dipertahankan, sehingga PNG mungkin terlihat berbeda dari hasil Photoshop."
+      "text": "Dari semua efek lapisan, hanya bayangan jatuh, garis tepi, cahaya luar, dan hamparan warna yang ditampilkan. Efek lain seperti bayangan dalam atau bevel tidak disertakan, sehingga PNG mungkin terlihat berbeda dari hasil Photoshop."
     },
     {
       "text": "PSD 16-bit dan 32-bit diturunkan ke 8 bit per kanal."

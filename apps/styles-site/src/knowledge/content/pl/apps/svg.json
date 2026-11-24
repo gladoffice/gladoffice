@@ -21,7 +21,7 @@
     },
     {
       "label": "Powiększenie",
-      "text": "Od 10% do 800%. Użyj przycisków w prawym dolnym rogu obszaru roboczego, kółka myszy z Ctrl lub gestu zsunięcia palców. Ctrl+0 dopasowuje obszar rysunku, Ctrl+Alt+0 dopasowuje jego szerokość, a Ctrl+1 lub Ctrl+Alt+1 ustawia 100%."
+      "text": "Od 10 % do 800 %. Użyj przycisków powiększenia w prawym dolnym rogu obszaru roboczego, kółka myszy z wciśniętym Ctrl lub gestu zsuwania lub rozsuwania dwóch palców. Ctrl+0 dopasowuje cały obszar rysunku do okna, Ctrl+Alt+0 dopasowuje jego szerokość, a Ctrl+1 lub Ctrl+Alt+1 ustawia 100 %. Gdy nie widać całego obszaru rysunku, pojawiają się paski przewijania."
     }
   ],
   "features": [
@@ -68,7 +68,12 @@
     {
       "glyph": "file-json",
       "title": "Import i eksport Lottie",
-      "text": "Eksportuj Lottie JSON lub plik `.lottie` (dotLottie) do aplikacji i witryn, importuj animacje Lottie przez Plik › Importuj Lottie…"
+      "text": "Eksportuj animacje do aplikacji i witryn w formacie Lottie JSON lub jako plik `.lottie` (dotLottie). Plik › Importuj Lottie… zamienia animację Lottie w edytowalne kształty i klatki kluczowe. Import obejmuje warstwy i prekompozycje, maski, maski oparte na innych warstwach, przycinanie ścieżek, powielacze, zaokrąglone narożniki, scalanie ścieżek, gradienty i tekst. Komunikat importu wymienia elementy, których nie udało się zachować. Opcja **Podgląd oryginalnej animacji** w tym komunikacie pozwala porównać wynik z tym, jak odtwarzacz Lottie wyświetla plik, łącznie z wyrażeniami."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Skrypty pozostają wyłączone",
+      "text": "Skrypt na najwyższym poziomie pliku SVG jest zachowywany razem z rysunkiem, ale nigdy nie jest wykonywany w edytorze. Przy zapisie lub eksporcie pojawia się o tym informacja. **Widok › Uruchom podgląd ze skryptem** odtwarza rysunek wraz ze skryptem w osobnym oknie. Podobnie jak podgląd oryginalnej animacji, okno to jest wczytywane z osobnej witryny GladOffice. Nie ma dostępu do strony edytora ani do sieci, a obrazy i czcionki wczytuje tylko z samego pliku. Przy otwieraniu rysunku edytor usuwa procedury obsługi zdarzeń i skrypty umieszczone w innych miejscach rysunku oraz informuje cię o tym."
     },
     {
       "glyph": "film",

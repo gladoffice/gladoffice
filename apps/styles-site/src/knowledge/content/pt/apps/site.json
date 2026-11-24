@@ -22,13 +22,17 @@
     {
       "label": "Recursos compartilhados com o Design",
       "text": "As mesmas ferramentas de texto, imagem, efeitos, filtros e bibliotecas do aplicativo [Design](apps/design), incluindo Remover fundo e Editar imagem"
+    },
+    {
+      "label": "Ajuste",
+      "text": "**Ajustar à área visível** (Ctrl+Alt+2, ⌘⌥2 no Mac) mostra uma tela da prévia; **Ajustar à largura e à altura** (Ctrl+0) mostra a página inteira, por mais longa que seja"
     }
   ],
   "features": [
     {
       "glyph": "monitor-smartphone",
       "title": "Prévia em todas as larguras",
-      "text": "A barra superior alterna entre Ajustar à tela, Computador, Notebook, Tablet e Celular, e uma alça na borda da página permite arrastar a largura de 320 a 1920 px."
+      "text": "Na barra superior, alterne entre Ajustar à tela, Computador, Notebook, Tablet e Celular sem perder o nível de zoom. Também é possível digitar a largura e a altura nos campos. Arraste a alça da borda direita da página para ajustar a largura de 320 a 1920 px. Uma alça curta à esquerda da moldura, na parte inferior da tela, define a altura de 320 a 2400 px. A parte da página abaixo da primeira tela fica escurecida."
     },
     {
       "glyph": "layout-grid",

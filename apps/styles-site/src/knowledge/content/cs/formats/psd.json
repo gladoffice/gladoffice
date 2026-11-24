@@ -51,7 +51,19 @@
           "text": "Masky vrstev, zapnuté či vypnuté, a 16 režimů prolnutí plus Procházet."
         },
         {
-          "text": "Vrstvy úprav Jas/kontrast, Odstín/sytost, Křivky, Úrovně, Vyvážení barev, Černobílý, Práh, Mapa přechodu a Invertovat, které můžete dál měnit."
+          "text": "Vrstvy úprav, které můžete dál měnit: Jas a kontrast, Odstín a sytost, Křivky, Úrovně, Vyvážení barev, Černobílý, Fotografický filtr, Míchání kanálů, Selektivní barva, Práh, Mapovat na přechod a Invertovat."
+        },
+        {
+          "text": "Textové vrstvy jako upravitelný text. Každá část si zachová písmo, velikost, tučné písmo, kurzívu, podtržení a barvu. Zachová se i změna měřítka, otočení nebo převrácení."
+        },
+        {
+          "text": "Vektorové vrstvy tvarů s jednobarevnou výplní nebo tahem zůstanou tvary, jejichž styl můžete měnit. Živé obdélníky, zaoblené obdélníky a elipsy si zachovají svůj typ."
+        },
+        {
+          "text": "Čtyři efekty vrstev: Vržený stín, Vytažení, Vnější záře a Překrytí barvou."
+        },
+        {
+          "text": "Zámek každé vrstvy a údaj o tom, která vrstva byla vybraná."
         },
         {
           "text": "Sloučený obrázek zapsaný do každého PSD uloženého aplikací Obrázek pro programy, které čtou jen ten."
@@ -62,13 +74,13 @@
       "h2": "Co se změní",
       "list": [
         {
-          "text": "Textové a tvarové vrstvy se otevírají jako pixely. Vypadají stejně, ale text nelze upravovat jako text."
+          "text": "Vrstvy tvarů vyplněné přechodem nebo vzorkem a inteligentní objekty se otevřou jako pixely."
         },
         {
-          "text": "Efekty vrstev jako vržený stín a tah se nezachovávají."
+          "text": "Jiné efekty vrstev, například Vnitřní stín, Úkos, Lesk nebo Překrytí přechodem, se nevykreslí a při uložení souboru se ztratí."
         },
         {
-          "text": "Ostatní vrstvy úprav, například Živost či Fotografický filtr, se při otevření souboru vynechají."
+          "text": "Ostatní vrstvy úprav, například Živost nebo Expozice, se při otevření souboru vynechají."
         },
         {
           "text": "16bitové a 32bitové soubory se otevírají s 8 bity na kanál a obrázek větší než 4096 px na delší straně se zmenší."
@@ -82,7 +94,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Otevírá PSD s vrstvami, skupinami, maskami a režimy prolnutí v každém prohlížeči a ukládá PSD s nimi. Ukládá PSD jako PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP nebo ICO."
+      "text": "V každém prohlížeči otevře PSD s vrstvami, skupinami, maskami a režimy prolnutí. Text a tvary zůstanou upravitelné a při uložení do PSD se všechny tyto prvky zachovají. PSD lze uložit také jako PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP nebo ICO."
     }
   ],
   "compare": {

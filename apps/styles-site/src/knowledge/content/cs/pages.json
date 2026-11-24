@@ -24,6 +24,9 @@
             "text": "Zkratky pro změnu měřítka jsou v PDF a editorech s plátnem stejné (Prezentace, Návrh, Web a aplikace, Video, Obrázek, Vektorový editor SVG a Hudba a noty): Ctrl+= přiblíží, Ctrl+− oddálí, Ctrl+0 přizpůsobí celou stránku či plátno oknu, Ctrl+Alt+0 je přizpůsobí šířce okna a Ctrl+Alt+1 zobrazí 100 %. Měřítko změní i Ctrl+kolečko nebo sevření či roztažení prstů na touchpadu. Na Macu použijte místo Ctrl klávesu ⌘."
           },
           {
+            "text": "V editorech pro návrhy, weby a aplikace, prezentace, video, obrázky a vektorovou grafiku SVG se nad plátnem objeví posuvníky, když stránku nevidíte celou. Přetažením jezdce posunete pohled. Kliknutím vedle něj se posunete zhruba o jednu obrazovku."
+          },
+          {
             "text": "Poslední karta na domovské stránce, **Dávkový převod**, převede najednou více souborů do jednoho společného formátu nebo do různých formátů podle typu."
           },
           {

@@ -24,6 +24,10 @@
     {
       "label": "Versi",
       "value": "Satu versi, skema 1"
+    },
+    {
+      "label": "Spesifikasi",
+      "value": "Deskripsi format yang tersedia untuk umum dalam versi pratinjau: [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [

@@ -51,7 +51,19 @@
           "text": "Mặt nạ lớp, trạng thái bật hoặc tắt, và 16 chế độ hòa trộn cùng chế độ Xuyên qua."
         },
         {
-          "text": "Các lớp điều chỉnh Độ sáng/Tương phản, Sắc độ/Độ bão hòa, Đường cong, Mức, Cân bằng màu, Đen trắng, Ngưỡng, Ánh xạ chuyển sắc và Đảo màu vẫn có thể chỉnh sửa."
+          "text": "Bạn vẫn chỉnh sửa được các lớp điều chỉnh Độ sáng/Tương phản, Sắc độ/Độ bão hòa, Đường cong, Mức, Cân bằng màu, Đen trắng, Bộ lọc ảnh, Bộ trộn kênh, Màu chọn lọc, Ngưỡng, Bản đồ chuyển sắc và Đảo màu."
+        },
+        {
+          "text": "Các lớp văn bản vẫn chỉnh sửa được, giữ nguyên phông, cỡ chữ, kiểu đậm, nghiêng, gạch chân và màu sắc của từng đoạn, cũng như tỷ lệ, góc xoay hay hướng lật của văn bản."
+        },
+        {
+          "text": "Các lớp hình dạng vectơ có phần tô đơn sắc hoặc nét viền đơn sắc vẫn là những hình mà bạn có thể đổi kiểu. Hình chữ nhật, hình chữ nhật bo góc và hình elip còn chỉnh sửa được vẫn giữ nguyên loại hình."
+        },
+        {
+          "text": "Bốn hiệu ứng lớp: bóng đổ, nét viền, phát sáng bên ngoài và phủ màu."
+        },
+        {
+          "text": "Trạng thái khóa của từng lớp và lớp nào được chọn lúc lưu."
         },
         {
           "text": "Ảnh gộp lớp được ghi vào mọi tệp PSD mà ứng dụng Hình ảnh lưu, dành cho chương trình chỉ đọc phần này."
@@ -62,13 +74,13 @@
       "h2": "Những gì thay đổi",
       "list": [
         {
-          "text": "Lớp văn bản và hình dạng mở thành pixel. Chúng trông như cũ nhưng không thể sửa văn bản dưới dạng văn bản."
+          "text": "Các lớp hình dạng tô chuyển sắc hoặc họa tiết, cũng như các đối tượng thông minh, đều mở dưới dạng điểm ảnh."
         },
         {
-          "text": "Hiệu ứng lớp như bóng đổ và đường viền không được giữ lại."
+          "text": "Các hiệu ứng lớp khác như bóng trong, vát cạnh, sa tanh hoặc phủ chuyển sắc không hiển thị và sẽ mất khi lưu tệp."
         },
         {
-          "text": "Các lớp điều chỉnh khác, như Độ rực màu hoặc Bộ lọc ảnh, bị bỏ qua khi mở tệp."
+          "text": "Các lớp điều chỉnh khác như Độ rực màu hoặc Độ phơi sáng bị bỏ qua khi mở tệp."
         },
         {
           "text": "Tệp 16-bit và 32-bit mở ở mức 8 bit mỗi kênh; ảnh có cạnh dài hơn 4096 px sẽ bị thu nhỏ."
@@ -82,7 +94,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Mở PSD cùng các lớp, nhóm, mặt nạ và chế độ hòa trộn trong mọi trình duyệt, rồi lưu chúng vào PSD. Lưu PSD thành PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP hoặc ICO."
+      "text": "Mở PSD trong mọi trình duyệt, giữ nguyên các lớp, nhóm, mặt nạ và chế độ hòa trộn; văn bản và hình dạng vẫn chỉnh sửa được. Bạn có thể lưu lại các thành phần này trong tệp PSD hoặc lưu ảnh PSD thành PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP hay ICO."
     }
   ],
   "compare": {

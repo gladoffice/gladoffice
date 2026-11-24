@@ -22,13 +22,17 @@
     {
       "label": "Alat yang sama dengan Desain",
       "text": "Alat teks, gambar, efek, filter, dan pustaka yang sama seperti di aplikasi [Desain](apps/design), termasuk Hapus latar belakang dan Edit gambar"
+    },
+    {
+      "label": "Sesuaikan tampilan",
+      "text": "**Sesuaikan dengan area pandang** (Ctrl+Alt+2, ⌘⌥2 di Mac) menampilkan pratinjau seluas satu layar; **Sesuaikan dengan lebar dan tinggi** (Ctrl+0) menampilkan seluruh halaman, berapa pun panjangnya"
     }
   ],
   "features": [
     {
       "glyph": "monitor-smartphone",
       "title": "Pratinjau pada setiap lebar",
-      "text": "Bilah atas beralih antara Sesuaikan dengan layar, Desktop, Laptop, Tablet, dan Ponsel; pegangan di tepi halaman dapat diseret untuk mengatur lebar dari 320 hingga 1920 px."
+      "text": "Gunakan bilah atas untuk beralih antara Sesuaikan dengan layar, Desktop, Laptop, Tablet, dan Ponsel tanpa mengubah tingkat zoom. Anda juga dapat mengetik lebar dan tinggi ke dalam kolomnya. Seret pegangan di tepi kanan halaman untuk mengatur lebar dari 320 hingga 1920 px. Pegangan pendek di sebelah kiri bingkai, di bagian bawah layar, mengatur tinggi dari 320 hingga 2400 px. Bagian halaman di bawah batas satu layar diredupkan."
     },
     {
       "glyph": "layout-grid",

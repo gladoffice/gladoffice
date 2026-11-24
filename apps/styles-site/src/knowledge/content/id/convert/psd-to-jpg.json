@@ -34,7 +34,7 @@
       "text": "Semua lapisan diratakan menjadi satu gambar JPEG lossy, pada kualitas pilihan Anda."
     },
     {
-      "text": "Efek lapisan (bayangan jatuh, garis tepi, cahaya) tidak dipertahankan."
+      "text": "Bayangan jatuh, garis tepi, cahaya luar, dan hamparan warna ditampilkan dalam JPG. Efek lapisan lain seperti bevel atau satin tidak ditampilkan."
     },
     {
       "text": "PSD 16-bit dan 32-bit diturunkan ke 8 bit per kanal."

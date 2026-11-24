@@ -21,7 +21,7 @@
     },
     {
       "label": "Zoom",
-      "text": "De 10% a 800%, pelos controles no canto inferior direito da tela, com Ctrl + roda do mouse ou com o gesto de pinça. Ctrl+0 ajusta a prancheta inteira; Ctrl+Alt+0 ajusta a largura; Ctrl+1 ou Ctrl+Alt+1 exibe a 100%."
+      "text": "De 10% a 800%, pelos controles de zoom no canto inferior direito da tela de pintura, com Ctrl e a roda do mouse ou com o gesto de pinça. Ctrl+0 ajusta a prancheta inteira; Ctrl+Alt+0 ajusta a largura; Ctrl+1 ou Ctrl+Alt+1 exibe a imagem a 100%. As barras de rolagem aparecem quando a prancheta não está totalmente visível."
     }
   ],
   "features": [
@@ -68,7 +68,12 @@
     {
       "glyph": "file-json",
       "title": "Importe e exporte Lottie",
-      "text": "Exporte Lottie JSON ou um arquivo `.lottie` (dotLottie) para apps e sites e importe animações Lottie por Arquivo › Importar Lottie…."
+      "text": "Exporte em Lottie JSON ou como arquivo `.lottie` (dotLottie) para apps e sites. Arquivo › Importar Lottie… transforma uma animação Lottie em formas e quadros-chave editáveis: camadas e pré-composições, máscaras, foscos de controle, corte de caminhos, repetidores, cantos arredondados, mesclagem de caminhos, degradês e texto. O aviso de importação lista o que não foi possível manter. Nele, **Pré-visualização da animação original** reproduz o arquivo como em um player Lottie, inclusive com as expressões, para você comparar os resultados."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Os scripts continuam desativados",
+      "text": "Um script na raiz de um arquivo SVG é mantido com o desenho, mas nunca é executado no editor. Um aviso informa isso ao salvar ou exportar. **Exibição › Executar pré-visualização do script** reproduz o desenho com o script em uma janela própria. Assim como a pré-visualização da animação original, a janela é aberta a partir de outro site do GladOffice. Ela não tem acesso à página do editor nem à rede e só carrega imagens e fontes incluídas no arquivo. Ao abrir o desenho, o editor remove os manipuladores de eventos e os scripts que estejam em outras partes dele e avisa você."
     },
     {
       "glyph": "film",

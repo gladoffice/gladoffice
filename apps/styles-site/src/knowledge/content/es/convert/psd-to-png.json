@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "No se conservan efectos de capa (estilos como sombras paralelas, trazos y resplandores), así que el PNG puede verse distinto del de Photoshop."
+      "text": "De los efectos de capa solo se muestran la sombra paralela, el trazo, el resplandor exterior y la superposición de colores. Otros, como la sombra interior o el bisel, se omiten, por lo que el PNG puede verse distinto que en Photoshop."
     },
     {
       "text": "Los PSD de 16 y 32 bits se reducen a 8 bits por canal."

@@ -24,6 +24,10 @@
     {
       "label": "Versies",
       "value": "Eén versie, schema 1"
+    },
+    {
+      "label": "Specificatie",
+      "value": "Een openbare, voorlopige beschrijving van het bestandsformaat: [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [

@@ -27,7 +27,7 @@
     },
     {
       "label": "Spesifikasi",
-      "value": "JSON Schema di [gladoffice.com/schema/glad.json](/schema/glad.json)"
+      "value": "JSON Schema di [gladoffice.com/schema/glad.json](/schema/glad.json) dan keterangan format yang tersedia untuk umum dalam versi pratonton: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

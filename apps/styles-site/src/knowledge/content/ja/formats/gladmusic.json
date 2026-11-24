@@ -24,6 +24,10 @@
     {
       "label": "バージョン",
       "value": "バージョンはひとつ、スキーマ1"
+    },
+    {
+      "label": "仕様",
+      "value": "公開形式仕様のプレビュー版：[docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [

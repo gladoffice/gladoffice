@@ -21,7 +21,7 @@
     },
     {
       "label": "Zoom",
-      "text": "Dal 10 % all’800 % con i comandi di zoom in basso a destra nell’area di lavoro, Ctrl con la rotellina o un gesto a due dita. Ctrl+0 adatta la tavola da disegno, Ctrl+Alt+0 la adatta in larghezza e Ctrl+1 o Ctrl+Alt+1 la mostra al 100 %."
+      "text": "Dal 10 % all’800 % con i controlli dello zoom in basso a destra nell’area di lavoro, con Ctrl e la rotellina o con un gesto di pizzico con due dita. Ctrl+0 adatta la tavola da disegno alla finestra, Ctrl+Alt+0 la adatta in larghezza, Ctrl+1 o Ctrl+Alt+1 la mostra al 100 %. Le barre di scorrimento compaiono quando la tavola non è interamente visibile."
     }
   ],
   "features": [
@@ -68,7 +68,12 @@
     {
       "glyph": "file-json",
       "title": "Importazione ed esportazione Lottie",
-      "text": "Esporta Lottie JSON o un file `.lottie` (dotLottie) per app e siti web e importa animazioni Lottie con File › Importa Lottie…."
+      "text": "Esporta in Lottie JSON o in un file `.lottie` (dotLottie) per app e siti web. File › Importa Lottie… converte un’animazione Lottie in forme e fotogrammi chiave modificabili: livelli e precomposizioni, maschere, mascherini traccia, ritagli di tracciati, ripetitori, angoli arrotondati, unioni di tracciati, sfumature e testo. L’avviso di importazione elenca ciò che non è stato possibile conservare. Per un confronto, scegli **Anteprima dell’animazione originale** nell’avviso: il file viene riprodotto come lo mostrerebbe un lettore Lottie, espressioni incluse."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Gli script restano disattivati",
+      "text": "Uno script al livello principale di un file SVG viene conservato insieme al disegno, ma non viene mai eseguito nell’editor. Un avviso te lo ricorda al salvataggio o all’esportazione. **Vista › Esegui anteprima dello script** riproduce il disegno con il suo script in una finestra separata. Come l’anteprima dell’animazione originale, questa finestra proviene da un sito separato di GladOffice: non può accedere né alla pagina dell’editor né alla rete e carica immagini e font solo dall’interno del file. All’apertura del disegno l’editor rimuove i gestori di eventi e gli script presenti altrove nel disegno e te lo segnala."
     },
     {
       "glyph": "film",
