@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest'
 import type { LayerData } from '../src/codec'
 import { decodePsd, encodePsd } from '../src/formats/psd'
-import { familyOf } from '../src/formats/psd-text'
+import { familyOf, textFromPsd } from '../src/formats/psd-text'
+import type { Affine } from '../src/text/affine'
 import type { TextSource } from '../src/text/commit'
 import { runsOf, type RunStyle } from '../src/text/runs'
 import { solid } from './harness'
@@ -39,6 +40,47 @@ describe('PSD type layers', () => {
     // the pixels as drawn
     expect([...back.layers[1]!.pixels.data.subarray((10 * 40 + 10) * 4, (10 * 40 + 10) * 4 + 4)]).toEqual([17, 34, 51, 255])
     expect(back.layers[1]!.pixels.data[3]).toBe(0)
+  })
+
+  /** the picture point of the text's anchor (its first baseline's start: 0.925 of the size below its place) through its transform */
+  const anchorOf = (text: TextSource) => {
+    const [a, b, c, d, e, f] = text.transform ?? [1, 0, 0, 1, 0, 0]
+    const [x, y] = [text.spec.x, text.spec.y + 0.925 * text.spec.size]
+    return [a * x + c * y + e, b * x + d * y + f].map((v) => Math.round(v * 1000) / 1000)
+  }
+
+  it("PSD round trip keeps a text's transform", () => {
+    const pixels = solid(40, 30, [0, 0, 0, 0])
+    for (let y = 6; y < 20; y++) for (let x = 4; x < 30; x++) pixels.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
+    // turned a quarter clockwise and flipped, about a point of its own
+    const transform: Affine = [0, 1, 1, 0, 3, -2]
+    const source: TextSource = {
+      spec: { x: 4, y: 5, value: 'Hi', ...A, box: { extra: { vertical: false }, css: '' } },
+      box: [4, 6, 30, 20],
+      transform,
+    }
+    const layers: LayerData[] = [
+      { name: 'Background', visible: true, opacity: 1, pixels: solid(40, 30, [255, 255, 255, 255]) },
+      { name: 'Hi', visible: true, opacity: 1, pixels, text: source },
+    ]
+    const back = decodePsd(encodePsd(layers, 40, 30, solid(40, 30, [255, 255, 255, 255]))).layers[1]!.text!
+    expect(back.spec).toMatchObject({ value: 'Hi', size: 20 })
+    expect(back.transform!.slice(0, 4)).toEqual([0, 1, 1, 0])
+    // drawn where it was: its anchor lands on the same picture point
+    expect(anchorOf(back)).toEqual(anchorOf(source))
+    // a text without a transform keeps none
+    const plain = decodePsd(encodePsd([layers[0]!, { ...layers[1]!, text: { ...source, transform: undefined } }], 40, 30, solid(40, 30, [255, 255, 255, 255])))
+    expect(plain.layers[1]!.text!.transform).toBeUndefined()
+  })
+
+  it("a Photoshop type layer's turn becomes its text's transform", () => {
+    // 10 pt scaled twice and turned a quarter clockwise, its anchor at (50, 60)
+    const text = textFromPsd({ text: 'Hi', transform: [0, 2, -2, 0, 50, 60], style: { fontSize: 10 } }, solid(80, 80, [0, 0, 0, 0]))!
+    expect(text.spec.size).toBe(20)
+    expect(text.transform!.map((v) => Math.round(v * 1000) / 1000 + 0)).toEqual([0, 1, -1, 0, 110, 10])
+    expect(anchorOf(text)).toEqual([50, 60])
+    // a plain scale stays in the sizes, without a transform
+    expect(textFromPsd({ text: 'Hi', transform: [2, 0, 0, 2, 50, 60], style: { fontSize: 10 } }, solid(80, 80, [0, 0, 0, 0]))!.transform).toBeUndefined()
   })
 
   it('a Photoshop font name gives its family and style', () => {

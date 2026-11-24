@@ -10,6 +10,7 @@ import { textExtra, VERTICAL_CSS } from '../text/extra'
 import { LINE, splitLines } from '../text/layout'
 import { baseStyle, fromRuns, normalize, runsOf, type Run, type RunStyle } from '../text/runs'
 import { contentBox } from '../transform'
+import type { Affine } from '../text/affine'
 
 /** the anchor's distance below the box's top, in the first line's largest size: the CSS baseline of a font with ascent 0.8 and descent 0.2 */
 const ANCHOR = (LINE - 1) / 2 + 0.8
@@ -48,9 +49,12 @@ export function textToPsd(source: TextSource): LayerTextData {
     fillColor: rgb(s.color),
     ...stroke,
   })
+  const anchor: [number, number] = extra.vertical ? [spec.x - (size * LINE) / 2, spec.y] : [spec.x, spec.y + ANCHOR * size]
+  // a transformed text: its whole transform, the anchor mapped through it
+  const [a, b, c, d, e, f] = source.transform ?? [1, 0, 0, 1, 0, 0]
   return {
     text: spec.value.replace(/\n/g, '\r'),
-    transform: extra.vertical ? [1, 0, 0, 1, spec.x - (size * LINE) / 2, spec.y] : [1, 0, 0, 1, spec.x, spec.y + ANCHOR * size],
+    transform: [a, b, c, d, a * anchor[0] + c * anchor[1] + e, b * anchor[0] + d * anchor[1] + f],
     orientation: extra.vertical ? 'vertical' : 'horizontal',
     style: styleOf(base),
     styleRuns: runs.map((r) => ({ length: r.text.length, style: styleOf(r.style) })),
@@ -83,8 +87,11 @@ export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | u
   const value = data.text.replace(/\r\n?|\u0003/g, '\n').replace(/\n$/, '')
   if (!value.trim()) return undefined
   const t = data.transform ?? [1, 0, 0, 1, 0, 0]
-  // Photoshop scales a type layer's points by its transform
+  // Photoshop scales a type layer's points by its transform; the rest of it (a turn, a flip,
+  // an uneven scale) is the text's transform about its anchor
   const scale = Math.hypot(t[2] ?? 0, t[3] ?? 1) || 1
+  const rest: Affine = [t[0]! / scale, t[1]! / scale, t[2]! / scale, t[3]! / scale, 0, 0]
+  const turned = rest.some((v, i) => Math.abs(v - (i === 0 || i === 3 ? 1 : 0)) > 1e-6)
   const fallback: RunStyle = { font: 'Arial', size: 12, bold: false, italic: false, underline: false, color: '#000000' }
   const styleFrom = (s: TextStyle | undefined, over: RunStyle): RunStyle => {
     const face = s?.font?.name ? familyOf(s.font.name) : null
@@ -119,14 +126,21 @@ export function textFromPsd(data: LayerTextData, pixels: Pixels): TextSource | u
     extra.strokeColor = hex(strokeRun.strokeColor) ?? '#ffffff'
   }
   const spec = { x, y, ...fromRuns(list, base), box: { extra, css: vertical ? VERTICAL_CSS : '' } }
-  return { spec, box: contentBox(pixels) ?? [Math.round(x), Math.round(y), Math.round(x) + 1, Math.round(y) + 1] }
+  const box: [number, number, number, number] = contentBox(pixels) ?? [Math.round(x), Math.round(y), Math.round(x) + 1, Math.round(y) + 1]
+  if (!turned) return { spec, box }
+  const [px, py] = [t[4]!, t[5]!]
+  rest[4] = px - rest[0] * px - rest[2] * py
+  rest[5] = py - rest[1] * px - rest[3] * py
+  return { spec, box, transform: rest }
 }
 
 /** a text source scaled with its picture (a PSD scaled down as it opens) */
 export function scaleSource(source: TextSource, k: number): TextSource {
-  const { spec, box } = source
+  const { spec, box, transform: t } = source
   const size = (n: number) => Math.round(n * k * 100) / 100
   return {
+    // the same turn or flip about the scaled place
+    ...(t ? { transform: [t[0], t[1], t[2], t[3], t[4] * k, t[5] * k] as Affine } : {}),
     spec: {
       ...spec,
       x: spec.x * k,

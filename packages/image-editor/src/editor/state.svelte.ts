@@ -11,6 +11,7 @@ import type { Adjustments } from '../pending'
 import type { Smoother, Stroke } from '../paint'
 import type { Layer, Pixels } from '../pixels'
 import { bounds, type SelectMode } from '../selection'
+import type { Affine } from '../text/affine'
 import type { TextBox } from '../text/commit'
 import type { TextEditing } from '../text/editing.svelte'
 import type { Run, RunStyle } from '../text/runs'
@@ -185,7 +186,7 @@ export class EditorState {
 
   // ---- text ----
   /** the open text box: its place, plain text, runs and the style of an empty box (Tools › Text) */
-  text = $state<{ x: number; y: number; value: string; runs: Run[]; base: RunStyle } | null>(null)
+  text = $state<{ x: number; y: number; value: string; runs: Run[]; base: RunStyle; transform?: Affine } | null>(null)
   /** the open box's model (src/text/editing.svelte.ts), set by the box while it is open */
   textEdit = $state.raw<TextEditing | null>(null)
   /** the text layer the open box edits again (Text stays editable); plain, not a state proxy */

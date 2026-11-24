@@ -45,7 +45,11 @@ export interface FullModel {
  * Shape layers): `src/shape/layer.ts` sets it when it loads (here, so that module needs nothing of the editor's); it maps the active shape layer's
  * geometry from `box` onto `quad`, redraws it into the edit and puts the shape into its step.
  */
-export const shapeMoves: { map?: (doc: PictureDoc, edit: TileEdit, box: Box4, quad: Quad) => void } = {}
+export const shapeMoves: {
+  map?: (doc: PictureDoc, edit: TileEdit, box: Box4, quad: Quad) => void
+  /** the text layers' side (src/text/commit.ts): false when the step must rasterize the text */
+  text?: (doc: PictureDoc, edit: TileEdit, box: Box4, quad: Quad) => boolean
+} = {}
 
 export class LockedLayerError extends Error {}
 
@@ -54,7 +58,7 @@ export class LockedLayerError extends Error {}
  * layer's source, both back on undo (docs/spec/image-editor.md, Layer model › Shape layers: a
  * pixel edit rasterizes, a move maps; Tools › Text stays editable: a text layer holds only its text).
  */
-export function withShape(edit: TileEdit, layer: Layer, after?: ShapeSource): void {
+export function withShape(edit: TileEdit, layer: Layer, after?: ShapeSource, text?: Layer['text']): void {
   const finish = edit.finish.bind(edit)
   const set = (shape?: ShapeSource, text?: Layer['text']) => {
     if (shape) layer.shape = shape
@@ -65,8 +69,8 @@ export function withShape(edit: TileEdit, layer: Layer, after?: ShapeSource): vo
   edit.finish = () => {
     const before = [layer.shape, layer.text] as const
     const step = finish()
-    if (step) set(after)
-    return step && { ...step, undo: () => (step.undo(), set(...before)), redo: () => (step.redo(), set(after)) }
+    if (step) set(after, text)
+    return step && { ...step, undo: () => (step.undo(), set(...before)), redo: () => (step.redo(), set(after, text)) }
   }
 }
 

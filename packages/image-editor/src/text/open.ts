@@ -34,7 +34,7 @@ export async function commitBox(ed: EditorState, current: NonNullable<EditorStat
 async function reopenText(ed: EditorState, px: number, py: number): Promise<boolean> {
   const texts = ed.doc.layers.filter((l) => l.text && l.visible && !l.kind)
   if (!texts.length) return false
-  const { textAt, textBoxOf, runsOf, baseStyle } = await import('./commit')
+  const { textAt, textBoxOf, transformOf, runsOf, baseStyle } = await import('./commit')
   const reach = 4 / ed.view.zoom
   // the topmost text layer whose lettering is under the click
   const hit = [...texts].reverse().find((l) => {
@@ -58,7 +58,9 @@ async function reopenText(ed: EditorState, px: number, py: number): Promise<bool
   hit.visible = false
   recomposite(ed)
   ed.textLayer = hit
-  ed.text = { x: at.x, y: at.y, value: at.value, runs, base: baseStyle(at) }
+  // a transformed text's box opens transformed, where its lettering is
+  const transform = transformOf(hit)
+  ed.text = { x: at.x, y: at.y, value: at.value, runs, base: baseStyle(at), ...(transform ? { transform } : {}) }
   requestAnimationFrame(() => ed.textArea?.focus())
   return true
 }

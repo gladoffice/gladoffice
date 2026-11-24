@@ -211,3 +211,43 @@ test('a double-click with the Move tool edits a text', async ({ page }) => {
   // the Move tool is back
   await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'move')
 })
+
+test('a transformed text stays editable', async ({ page }) => {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  await root.locator('[data-pe-group="text"]').click()
+  const box = (await canvas.boundingBox())!
+  const at = { x: box.x + box.width / 2 - 60, y: box.y + box.height / 2 - 40 }
+  await page.mouse.click(at.x, at.y)
+  const text = root.locator('[data-pe-text]')
+  await expect(text).toBeFocused()
+  await page.keyboard.type('Hi')
+  await page.keyboard.press('Control+Enter')
+  await expect(text).toHaveCount(0)
+  const layer = root.locator('[data-pe-layer="1"]')
+  await expect(layer).toContainText('Hi')
+
+  // flipped with the Move tool's free transform (about the lettering's own centre) and applied
+  await page.keyboard.press('v')
+  await root.locator('[data-pe-flip-h]').click()
+  await root.locator('[data-pe-transform-apply]').click()
+  await expect(root.locator('[data-pe-transform-apply]')).toHaveCount(0)
+
+  // still a text layer: a double-click opens its box, flipped where the lettering is
+  await page.mouse.dblclick(at.x + 8, at.y + 12)
+  await expect(text).toBeFocused()
+  await expect.poll(() => text.evaluate((node) => node.textContent!.replaceAll('​', ''))).toBe('Hi')
+  await expect.poll(() => text.evaluate((node) => (node as HTMLElement).style.transform)).toContain('matrix(-1')
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.type('Ho')
+  await page.keyboard.press('Control+Enter')
+  await expect(text).toHaveCount(0)
+  await expect(layer).toContainText('Ho')
+  await expect(root.locator('[data-pe-layer]')).toHaveCount(2)
+  // and it opens again
+  await page.mouse.dblclick(at.x + 8, at.y + 12)
+  await expect(text).toBeFocused()
+  await expect.poll(() => text.evaluate((node) => node.textContent!.replaceAll('​', ''))).toBe('Ho')
+})
