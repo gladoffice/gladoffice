@@ -17,9 +17,9 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock                                                 |
 | [version-history.md](version-history.md)       | Local version history: a version per save, retention, the dialog, Preview, Restore, Compare                     |
 | [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance (index; parts in `editors/`)                                   |
-| [gladdoc.md](gladdoc.md)                       | `.gladdoc`: the git-friendly Docs format, its codec package, Docs Save As, folder form, CLI and MCP              |
+| [gladdoc.md](gladdoc.md)                       | `.gladdoc`: the git-friendly Docs format, its codec package, Docs Save As, folder form, CLI and MCP             |
 | [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor (index; parts in `music/`)                |
-| [image-editor.md](image-editor.md)             | The image editor: layers, tools, patch, Edit image, the Image kind                                            |
+| [image-editor.md](image-editor.md)             | The image editor: layers, tools, patch, Edit image, the Image kind                                              |
 | [viewers.md](viewers.md)                       | Viewers (e-book, archive, font, email, calendar, notebook, video, 3D), the Other viewers page, more formats     |
 | [conversions.md](conversions.md)               | Conversion gaps: text encodings, unknown files and hex, data and subtitle formats, picture, Sheets, Slides, PDF |
 | [knowledge-site.md](knowledge-site.md)         | Knowledge site: pages for every app, format and common conversion, inside the styles site's Astro project       |
@@ -48,6 +48,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [stylepick.md](stylepick.md)                   | Visual styles: catalogue, picker, restyling documents and templates                                             |
 | [i18n.md](i18n.md)                             | Languages, live switching, glossary, translation process                                                        |
 | [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding                                                |
+| [font-embedding.md](font-embedding.md)         | Fonts embedded on save: docx, pptx, .gladdoc, .glad, SVG list                                                   |
 | [ai.md](ai.md)                                 | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts                                               |
 | [browser-bridge.md](browser-bridge.md)         | Outside AI harnesses driving the live app: protocol, CLI, extension                                             |
 | [ai-acp.md](ai-acp.md)                         | Local agent (ACP): the AI panel on the user's own logged-in coding agent, agent hosts, client, settings         |

@@ -574,7 +574,7 @@ script fallbacks).
     parity (the `* GO` aliases, `lineHeightFactor` in `packages/docs-core/src/line-metrics.ts`)
     keep that mapping, so existing documents paginate as before.
   - docx stores the name in `w:rFonts` (unchanged). Word without that font substitutes
-    one; embedding fonts in docx is not part of this spec.
+    one, unless the document embeds it ([font-embedding.md](font-embedding.md)).
   - The font fields of the Font, Style and list dialogs are the shared picker, so they
     list the Office families with metric-compatible faces always (under On this device
     when installed, else under GladOffice fonts; Two groups). The ribbon's font box
@@ -615,7 +615,12 @@ script fallbacks).
   - A saved design that uses a device font validates with a warning (others may see a
     substitute), as a deck already does. Templates stay GladOffice-fonts only: a template
     using any other family is still an error.
-  - pptx stores the name (unchanged).
+  - pptx and `.glad` store the name, and embed the fonts the user chose
+    ([font-embedding.md](font-embedding.md)).
+- **Embedding on save** (owner decision, 2026-11-24, Alpha): docx, pptx, .gladdoc and .glad
+  can carry the fonts they use, off by default, chosen per font; device font bytes come
+  from Local Font Access or, in the desktop app, its native font reader
+  ([font-embedding.md](font-embedding.md)).
 - **PDF editor.**
   - Inserted and edited text embeds a subset of the chosen face (GladOffice or device) via
     `sfntBytes`. It never embeds a whole font file. An Office family with a

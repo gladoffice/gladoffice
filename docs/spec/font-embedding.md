@@ -1,0 +1,306 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Font embedding on save
+
+Owner decision, 2026-11-24 (**Alpha**, all of it): a document can carry the fonts it uses,
+so it looks the same on a machine without them. Embedding is **off by default**; the user
+turns it on and chooses which fonts, from a list of every font the document uses. Formats:
+**docx** (and docm, dotx, dotm), **pptx**, **.gladdoc** (through docx) and **.glad**. The SVG
+editor's Embed fonts export choice gets the same per-font list. Background: [fonts.md](fonts.md)
+(Two groups, Rendering and saving, Exports); reading deck fonts:
+[pptx-embedded-fonts.md](pptx-embedded-fonts.md).
+
+## 1. The setting belongs to the document
+
+As in Word (`w:embedTrueTypeFonts`, `w:saveSubsetFonts` in `word/settings.xml`) and
+PowerPoint (`embedTrueTypeFonts`, `saveSubsetFonts` on `p:presentation`), the choice is stored
+in the file, so it travels with it:
+
+```ts
+interface FontEmbedSetting {
+  /** embed fonts when saving */
+  embed: boolean
+  /** only the characters the document uses ("Only the characters used"); default true */
+  subset: boolean
+  /** the families chosen; null = the default choice (section 3) */
+  families: string[] | null
+}
+```
+
+- **docx**: `embed` is `w:embedTrueTypeFonts`, `subset` is `w:saveSubsetFonts`, and the chosen
+  families are the ones `word/fontTable.xml` carries `w:embed*` faces for.
+- **pptx**: `embed` is `embedTrueTypeFonts="1"`, `subset` is `saveSubsetFonts="1"` on
+  `p:presentation`, the families are those of `p:embeddedFontLst`.
+- **.glad**: `document.json`'s `fonts` (section 5; [docs/format/glad.md](../format/glad.md)).
+- **.gladdoc**: the docx above, carried by the codec (section 5).
+
+**Plain Save follows the stored setting silently.** No save ever reminds, warns or asks about
+fonts (owner decision, 2026-11-24): the Save As row and File › Document properties are the
+only places the setting shows. An AI's save (agent-rpc.md, No editor dialog on an AI save)
+also follows the stored setting.
+
+A document opened without a setting (every file Word or PowerPoint wrote without embedding,
+every new document) has `{ embed: false, subset: true, families: null }`. Changing the
+setting is a change to the document: it marks the document unsaved, like a page-size change,
+and is not an undo step.
+
+## 2. Where the choice appears
+
+- **Save As.** For a format that embeds fonts (`SaveFormat.fonts`), the shell's Save As dialog
+  shows a row **Embed fonts** (a switch, off by default, else the document's stored setting).
+  When it is on, the font list (section 3) opens under it. The editor gives the list
+  (`EditorHandle.fontEmbedding()`); the choice travels with the capture
+  (`EditorSaveOptions.fonts`), and the editor stores it in the document before it encodes.
+  The dialog shows for such a format even when it is the only one (a design's `.glad`), since
+  the row is part of Save As. A cancelled dialog changes nothing.
+- **File › Document properties…** in Docs, and in Design, Slides, Website & App and Video:
+  a dialog with a **Fonts** section holding the same row and list, so the setting can be
+  changed without Save As. OK stores it; Cancel changes nothing.
+- **SVG editor, Export › Static SVG or Animated SVG, Text: Embed fonts**: the same list under
+  the choice (section 7).
+
+One shared Svelte component draws the row and the list everywhere:
+`FontEmbedList.svelte` in `@gladoffice/fonts` (beside `FontPicker.svelte`). Like the picker it
+carries no translations: its English strings (`FONT_EMBED_STRINGS`) go through the host's
+translate function. It, the status logic, the subsetter and the writers load on use, never in
+the first open (Budgets, section 9).
+
+## 3. The list
+
+Each font family the saved file names, once, with its status. Generic CSS families, the
+system emoji font and the math font are never listed. Rows, in this order of status:
+
+| Status              | Which families                                                                                                                                                           | Selectable                         | Checked by default |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- | ------------------ |
+| `hosted`            | GladOffice fonts (all open licences)                                                                                                                                     | yes                                | **yes**            |
+| `stored`            | a family the opened file already embeds (its own bytes)                                                                                                                  | yes                                | **yes**            |
+| `device`            | installed on this device and readable (Local Font Access granted, or the desktop app)                                                                                    | yes, whatever its licence bits say | **no**, marked `*` |
+| `no-access`         | installed, but this Chromium browser has no font access yet                                                                                                              | after the user grants access       | no                 |
+| `no-browser-access` | installed, but this browser cannot read installed fonts (Firefox, Safari)                                                                                                | no                                 | no                 |
+| `metric-only`       | an Office family drawn with a metric-compatible face (Calibri, Cambria, Arial, Times New Roman, Courier New and their aliases, also Aptos, Verdana… drawn by a stand-in) | no                                 | no                 |
+| `missing`           | none of the above                                                                                                                                                        | no                                 | no                 |
+
+- **Device fonts are always selectable** and never checked by default (owner decision,
+  2026-11-24): a `*` follows the name, and one footnote under the list explains every starred
+  row: "* Probably not an open font. You are responsible for having the right to embed it."
+  The OS/2 `fsType` bits do not block it. A font whose `fsType` says Restricted License may be
+  refused by Word or PowerPoint, which then draw a substitute; one marked Preview & Print makes
+  Office open the document read-only. These are consequences, not blockers: the footnote's
+  details say so ("Some fonts allow embedding only for viewing, or not at all; Word and
+  PowerPoint may then open the file read-only or not use the font.").
+- **Office families we only have metric substitutes for stay names.** We have no Calibri
+  bytes, and Carlito is never embedded under Calibri's name (nor any substitute under another
+  family's name). The row is greyed with the reason "Drawn with a compatible font; not
+  embedded". An Office family the device has installed is a `device` row instead.
+- A greyed row says why ("Allow access to this device's fonts" as a button in Chromium,
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app", "Not
+  installed on this device"). Rows that cannot be embedded stay font names in the file.
+- **Only the characters used** (subsetting), a checkbox under the list, is on by default.
+- The default choice (`families: null`) is every `hosted` and `stored` family. Changing any
+  checkbox stores the explicit list.
+- Common Office and system fonts are not embedded by default: they are `metric-only`, or
+  `device` (unchecked), so Word's "Do not embed common system fonts" holds without its own
+  option.
+
+The status logic is one module, `@gladoffice/fonts/embed` (section 4); the open-time
+substitution notice (feat/font-substitution-notice) can reuse its `familyStatus`.
+
+## 4. Faces and bytes (`@gladoffice/fonts/embed`)
+
+```ts
+type FaceStyle = 'regular' | 'bold' | 'italic' | 'boldItalic'
+/** a family the file names and the characters it draws per style */
+interface FontUse { family: string; text: Partial<Record<FaceStyle, string>> }
+/** a face the opened file embeds: one single-face sfnt */
+interface StoredFace { family: string; style: FaceStyle; bytes: Uint8Array }
+type EmbedStatus = 'hosted' | 'stored' | 'device' | 'no-access' | 'no-browser-access' | 'metric-only' | 'missing'
+interface EmbedFontRow { family: string; status: EmbedStatus; selectable: boolean; checked: boolean; star: boolean; styles: FaceStyle[] }
+/** a face to write: one static, single-face TrueType or OpenType file */
+interface EmbedFace { family: string; style: FaceStyle; bytes: Uint8Array; stored: boolean }
+
+familyStatus(family, stored?): Promise<EmbedStatus>
+fontEmbedRows(uses, stored): Promise<EmbedFontRow[]>
+chosenFamilies(rows, setting): string[]
+embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family: string; reason: EmbedStatus | 'unreadable' }[] }>
+```
+
+- A style is a static face: regular 400, bold 700, upright or italic. A variable face is pinned
+  to that instance (all axes; HarfBuzz instancing, as the PDF exports do). A family without an
+  italic face writes no italic face (Word and PowerPoint slant the upright one); a family
+  without a 700 face uses its nearest heavier weight for bold.
+- **Subsetting** cuts each face to the characters the document draws in that style (plus the
+  space), with the existing HarfBuzz subsetter (`@gladoffice/pdf-text/subset`, loaded on use).
+  Without subsetting the face keeps every character it has.
+- **GladOffice fonts** are hosted in unicode-range slices. When the characters span several
+  slices (European text in latin and latin-ext; any Chinese text), the slices' pinned subsets
+  are **merged into one face** (`mergeSlices`: glyf-outline faces cut from the same font; the
+  first slice's tables, the others' glyphs appended with composite references renumbered, one
+  cmap, hmtx and maxp; GSUB, GPOS and GDEF are those of the first slice, so kerning across
+  slices is lost). Without subsetting every slice of the face is merged.
+- **Device fonts** come from `sfntBytes`'s sources: Local Font Access in Chromium, the desktop
+  app's native reader elsewhere (section 8). A face in a collection (`.ttc`) is cut out. Bit 8
+  of `fsType` (no subsetting) makes the whole face embedded even with subsetting on.
+- **Stored faces** are written back with their own bytes, unchanged, so open → save → open
+  keeps them byte for byte. They are cut again only when the text now uses a character the
+  stored face lacks and a source (`hosted` or readable `device`) can give it; with no source
+  the stored face stays as it is.
+- A face that cannot be read (a network error, a file the subsetter refuses) is left out and
+  reported in `kept` with `unreadable`; the save still succeeds and its status line names
+  the families kept as names.
+
+## 5. Writers and readers
+
+- **docx** (`embedDocxFonts(docx, faces, setting)`, GladOffice code beside the Docs save; the
+  upstream `docx-engine` stays unchanged except where marked):
+  - each face is an obfuscated `word/fonts/font<N>.odttf` part (ECMA-376 Part 1, 17.8.1: a
+    fresh GUID as `w:fontKey`, the first 32 bytes XORed with the key's 16 bytes in reverse
+    order), with `w:embedRegular`, `w:embedBold`, `w:embedItalic` or `w:embedBoldItalic`
+    (`r:id`, `w:fontKey`) in its `w:font` of `word/fontTable.xml` (a `w:font` is added for a
+    family the table lacks), a relationship of type `…/relationships/font` in
+    `word/_rels/fontTable.xml.rels`, and the `odttf` Default
+    (`application/vnd.openxmlformats-officedocument.obfuscatedFont`) in `[Content_Types].xml`;
+  - `w:embedTrueTypeFonts` and `w:saveSubsetFonts` in `word/settings.xml` in schema order;
+  - turning embedding off, or unchecking a family, removes its slots, relationships and parts;
+  - a save whose setting and faces equal what the file holds leaves every part byte-identical
+    (the stored faces are written back as they were, under their own keys).
+- **Docs reading.** Docs already draws a docx's embedded faces (`readEmbeddedFonts`,
+  `adoptEmbeddedFonts`). They become the document's `stored` faces, and the setting is read
+  from `settings.xml` and the font table.
+- **.gladdoc** carries `word/fonts/*.odttf` as `media/` files and `fontTable.xml`,
+  `settings.xml` and their relationships as parts, unchanged: a `.gladdoc` saved from a docx
+  with embedded fonts exports a docx whose font parts and settings match.
+- **pptx** (`embedPptxFonts(pptx, faces, setting)`): `p:embeddedFontLst` after
+  `p:notesSz` (schema order) with one `p:embeddedFont` per family (`p:font typeface` and
+  `r:id`s of `p:regular`, `p:bold`, `p:italic`, `p:boldItalic`), each face an uncompressed EOT
+  container (version 0x00020001, no MTX, no XOR) in `ppt/fonts/font<N>.fntdata` with a
+  relationship of type `…/relationships/font` from `ppt/presentation.xml` and the `fntdata`
+  Default (`application/x-fontdata`); `embedTrueTypeFonts` and `saveSubsetFonts` on
+  `p:presentation`. Slides reads them already (pptx-embedded-fonts.md); a deck opened from a
+  pptx keeps its faces as `stored`.
+- **.glad**: each face is a `media/<16 hex>.ttf` (or `.otf`) file, named and checked like any
+  media, listed in `document.json` as
+  `"fonts": {"embed": true, "subset": true, "files": [{"family": "Lora", "style": "bold", "src": "media/….ttf"}]}`
+  (schema 5; a writer writes 5 only when `fonts` is present, a reader reads 4 and 5). On open
+  each file is registered with `FontFace` under its family and style before the first paint of
+  text in it (the deck-fonts path, `packages/artboard/src/fonts/deck-fonts.ts`); an embedded
+  family wins over the app's own faces as a deck's does.
+- **Read-only fonts.** None of these formats has a read-only mode GladOffice honours, and the
+  owner's decision lets the user embed any device font; the footnote says what Office may do.
+
+## 6. CLI and MCP
+
+- `gladoffice convert … --embed-fonts [all|<family>,<family>…]` and the save paths of
+  `docs apply`, `slides apply` and `design write` where they write docx, pptx, .gladdoc or
+  .glad: `all` is the default choice (hosted and stored), a list names families. Without the
+  flag the file's stored setting holds. The CLI has GladOffice fonts from the package's own
+  files and no device fonts.
+- `docs read`, `slides read` and `design read` (and their MCP tools) give a `fonts` field: each
+  family with its `status` and whether it is embedded now, and the stored setting.
+
+## 7. SVG export
+
+The Text choice **Embed fonts** (svg-editor.md, Text in exported SVGs) lists the drawing's
+families with the same rows, rules and defaults (section 3): `hosted` checked, `device`
+unchecked and starred, the rest greyed. An unchecked family stays a font name and is named
+under the choice as today ("Kept as font names, …"). Convert to outlines and the raster
+exports keep carrying every family they can. The choice of families is remembered per
+drawing for the session, not in the file.
+
+## 8. Device font bytes
+
+- **Chromium and Edge**: Local Font Access (`queryLocalFonts`, `FontData.blob()`), only after
+  the user granted it from a click (fonts.md, Two groups).
+- **The desktop app** (WebKitGTK on Linux has no Local Font Access; WebView2 on Windows has it):
+  a Tauri command `font_file { family, bold, italic, postscript? }` returns the bytes of an
+  installed face, or nothing. It scans only the system and user font folders (Linux:
+  `/usr/share/fonts`, `/usr/local/share/fonts`, `~/.local/share/fonts`, `~/.fonts`; Windows:
+  `%WINDIR%\Fonts`, `%LOCALAPPDATA%\Microsoft\Windows\Fonts`; macOS: `/System/Library/Fonts`,
+  `/Library/Fonts`, `~/Library/Fonts`), reads each `.ttf`, `.otf`, `.ttc` and `.otc` file's
+  `name` table (family 1/16, subfamily 2/17, PostScript 6) and `OS/2` weight and selection,
+  returns the best match's bytes, and never writes anything. No new crate. The platform
+  registers it as the fonts package's native reader (`setNativeFontReader`), which
+  `sfntBytes` and `embedFaces` use when Local Font Access is missing.
+- **Firefox and Safari**: device fonts stay names (`no-browser-access`).
+
+## 9. Budgets
+
+The list, the status logic, the subsetter, the slice merger and the writers load on use
+(`onUseAfterOpen` chunks); none is in a first open. `node tools/check-web-build.mjs` passes
+with the existing budgets.
+
+## Acceptance
+
+Core (`packages/fonts/tests/embed.test.ts`):
+
+- `a GladOffice font is listed embeddable and checked by default`
+- `a device font is selectable, unchecked and starred, whatever its fsType`
+- `an Office family drawn by a metric-compatible face is listed but not embeddable`
+- `Carlito is never embedded under the name Calibri`
+- `a device font without access is greyed, with a grant action only where access can be asked`
+- `Firefox and Safari list device fonts as unreadable`
+- `generic families and the math font are not listed`
+- `the default choice is the hosted and stored families`
+- `faces are static instances at 400 and 700, upright and italic`
+- `a subset face holds the document's characters and the space`
+- `characters across several slices are merged into one face`
+- `a face without subsetting keeps every character of its slices`
+- `a stored face is written back unchanged unless the text needs a character it lacks`
+- `an unreadable face is kept as a name and reported`
+
+docx (`embedDocxFonts`; Docs tests):
+
+- `embedded docx fonts are obfuscated odttf parts with font keys`
+- `the font table, its relationships, content types and settings name each embedded face`
+- `an embedded docx font de-obfuscates back to the face that was written`
+- `turning embedding off removes the font parts, relationships and settings`
+- `a docx saved with an unchanged setting keeps every part byte-identical`
+- `Docs reads a docx's embedding setting and its embedded faces as stored`
+- `the written docx validates against the WordprocessingML schema` (xmllint, `tools/ooxml-validate`)
+
+.gladdoc (`packages/gladdoc/tests`):
+
+- `a docx with embedded fonts round-trips through gladdoc with its font parts and settings`
+
+pptx (`embedPptxFonts`):
+
+- `embedded pptx fonts are EOT fntdata parts in the embedded font list`
+- `an embedded pptx font decodes back to the face that was written`
+- `the presentation names embedTrueTypeFonts and saveSubsetFonts`
+- `a pptx saved with an unchanged setting keeps every part byte-identical`
+- `the written pptx validates against the PresentationML schema`
+
+.glad (`packages/artboard`):
+
+- `a .glad with embedded fonts stores them as hashed media and lists them in fonts`
+- `a .glad without fonts is written as schema 4`
+- `a .glad with embedded fonts opens and registers each face before drawing`
+- `schema 5 is read and a newer schema is refused`
+
+UI and shell:
+
+- `Save As shows the Embed fonts row only for formats that embed fonts` (`apps/web/tests`)
+- `the Save As font choice reaches the editor and is stored in the document`
+- `an AI save follows the stored setting without a dialog`
+- `Document properties changes the setting and marks the document unsaved` (Docs, artboard)
+- `the font list draws statuses, the star footnote and the subset option` (`FontEmbedList`)
+- `the SVG Embed fonts list leaves an unchecked family as a name`
+- `a docx saved with embedded fonts reopens and draws with them` (E2E, Chromium)
+
+Desktop (`apps/desktop/src-tauri`, Rust):
+
+- `font_file finds a face by family, weight and style in the font folders`
+- `font_file reads only from the font folders and returns nothing for an unknown family`
+- `the name table is read from TrueType, OpenType and collection files`
+
+CLI (`packages/cli/tests`):
+
+- `convert --embed-fonts all writes the hosted fonts into the docx`
+- `docs read lists the fonts with their embedding status`
+
+## Verification in Office
+
+Word and PowerPoint cannot run here. Structure is checked with `tools/ooxml-validate`
+(xmllint) and our own reopen. A small fixture set for the owner to open in Word and
+PowerPoint lives in `tmp/font-embed/office-check/` (outside the repository): a docx and a
+pptx with a hosted font subset and whole, and one with a device font (TODO, Waiting on the
+owner).
