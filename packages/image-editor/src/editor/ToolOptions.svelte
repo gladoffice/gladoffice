@@ -5,7 +5,7 @@
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import AiFillOption from '../tools/ai-fill/AiFillOption.svelte'
   import { flipH, flipV, rotate } from '../transform'
-  import { contentAwareFill, removeBackground } from './actions'
+  import { contentAwareFill, removeBackground } from './long-actions'
   import type { EditorState } from './state.svelte'
   import { cancelTransform, commitTransform, startTransform, transformBy } from './transform'
   // the Move tool's Rotate by angle… and Transform buttons

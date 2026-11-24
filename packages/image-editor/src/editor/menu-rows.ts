@@ -12,14 +12,8 @@ import { lateText } from '../late/strings.svelte'
 import { rotateAngleRow } from '../rotate/row'
 import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
-import {
-  contentAwareFill,
-  copyFromMenu,
-  fitCanvas,
-  pasteFromMenu,
-  removeBackground,
-  turnImage,
-} from './actions'
+import { copyFromMenu, pasteFromMenu } from './actions'
+import { contentAwareFill, fitCanvas, removeBackground, turnImage } from './long-actions'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
 import { deselect, invert, reselect, selectAll } from './select'

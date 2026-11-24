@@ -1,146 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
-// The image editor's longer actions: Patch and Content-aware fill, the Image menu, new
-// layers, cut, copy and paste, and a dropped picture (docs/spec/image-editor.md, Code layout).
-import { nextPaint } from '@gladoffice/platform/yield-to-main'
+// The image editor's actions: the calls of the long ones (src/editor/long-actions.ts, loaded on
+// first use), new layers, cut, copy and paste, and a dropped picture (docs/spec/image-editor.md, Code layout).
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
-import { untilAborted } from '@gladoffice/platform/worker-task'
-import { isPlatformCancellation } from '@gladoffice/platform'
 import { noteCopy, pictureIn, readClipboardPicture, selectedPixels, writePicture } from '../clipboard'
 import { blank, fitInto, type Pixels } from '../pixels'
 import { bounds, clearSelected } from '../selection'
-import type { Turn } from '../size/turn'
-import { draw } from './canvas'
 import { finishPending } from './commands'
 import type { EditorState } from './state.svelte'
 import { commitText } from './text.svelte'
 
-/** Patch: the selection takes the texture under the dragged outline, blended at its edge */
-export async function finishPatch(ed: EditorState) {
-  const { doc } = ed
+/** Patch, at the drag's release: the drag is taken at once, the work loads on first use (long-actions.ts) */
+export function finishPatch(ed: EditorState) {
   const drag = ed.patchDrag
-  const mask = doc.selection
   ed.patchDrag = null
-  if (ed.busy || !drag || !mask || Math.hypot(drag.d[0], drag.d[1]) < 1) return draw(ed)
-  const box = bounds(mask, doc.width, doc.height)
-  if (!box || doc.lockedLayer()) return draw(ed)
-  ed.busy = true
-  ed.notice = ed.t('patching')
-  const signal = ed.cancellable()
-  try {
-    // the notice paints before the blend's module loads and the work starts
-    const [{ patchSelection }] = await Promise.all([import('../patch'), nextPaint()])
-    signal.throwIfAborted()
-    const edit = doc.begin('patch')
-    edit.touch(...box)
-    await patchSelection(doc.layer.pixels, mask, drag.d[0], drag.d[1], undefined, (share) => {
-      ed.notice = ed.t('patchingShare', { percent: ed.percent(share) })
-    }, signal)
-    // a cancelled patch records no step and leaves the layer as it was
-    doc.commit(edit)
-    ed.notice = ''
-  } catch (error) {
-    ed.notice = isPlatformCancellation(error) ? '' : ed.t('patchFailed')
-  } finally {
-    ed.busy = false
-    ed.longJob = null
-    draw(ed)
-  }
+  return import('./long-actions').then((m) => m.finishPatch(ed, drag))
 }
-
-/** Content-aware fill: the selection (or `mask`) filled from the rest of the picture (PatchMatch) */
-export async function contentAwareFill(ed: EditorState, mask = ed.doc.selection) {
-  const { doc } = ed
-  // one long action at a time: the keys that would start another do nothing
-  if (ed.busy) return
-  const box = mask && bounds(mask, doc.width, doc.height)
-  if (!mask || !box || doc.lockedLayer()) return
-  ed.busy = true
-  ed.notice = ed.t('patching')
-  const signal = ed.cancellable()
-  try {
-    // the notice paints before the fill's module loads and the work starts
-    const [{ fillSelection }] = await Promise.all([import('../patch'), nextPaint()])
-    signal.throwIfAborted()
-    const edit = doc.begin('contentAwareFill')
-    edit.touch(...box)
-    await fillSelection(doc.layer.pixels, mask, undefined, undefined, (share) => {
-      ed.notice = ed.t('patchingShare', { percent: ed.percent(share) })
-    }, signal)
-    // a cancelled fill records no step and leaves the layer as it was
-    doc.commit(edit)
-    ed.notice = ''
-  } catch (error) {
-    ed.notice = isPlatformCancellation(error) ? '' : ed.t('patchFailed')
-  } finally {
-    ed.busy = false
-    if (ed.longJob?.signal === signal) ed.longJob = null
-    draw(ed)
-  }
-}
-
-/** Rotate and flip the image (Image menu): what is under way is applied first, as Enter would */
-export async function turnImage(ed: EditorState, turn: Turn) {
-  if (ed.text) await commitText(ed)
-  finishPending(ed)
-  ed.busy = true
-  try {
-    await nextPaint()
-    ;(await import('../size/turn')).turnImage(ed.doc, turn)
-  } finally {
-    ed.busy = false
-  }
-}
-
-/** Fit canvas to content (Image menu), after what is under way is applied */
-export async function fitCanvas(ed: EditorState) {
-  if (ed.text) await commitText(ed)
-  finishPending(ed)
-  ed.busy = true
-  try {
-    await nextPaint()
-    ;(await import('../size/fit')).fitCanvas(ed.doc)
-  } finally {
-    ed.busy = false
-  }
-}
-
-/** the cut-out dialog on the active layer; the notice shows (painted) while the layer is
- * prepared and while the result is applied, the dialog its own progress in between */
-export async function removeBackground(ed: EditorState) {
-  const { doc } = ed
-  ed.busy = true
-  ed.notice = ed.t('removingBackground')
-  // the notice's Cancel and Escape: nothing opens or changes after it
-  let signal = ed.cancellable()
-  try {
-    await nextPaint()
-    signal.throwIfAborted()
-    const layer = doc.layer
-    const c = document.createElement('canvas')
-    c.width = doc.width
-    c.height = doc.height
-    c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(layer.pixels.data), doc.width, doc.height), 0, 0)
-    // the encoding cannot be stopped: its answer is dropped
-    const blob = await untilAborted(new Promise<Blob | null>((resolve) => c.toBlob(resolve, 'image/png')), signal)
-    if (!blob) return
-    const { openRemoveBackground } = await untilAborted(import('@gladoffice/cutout'), signal)
-    // the dialog has its own Cancel
-    ed.notice = ''
-    ed.longJob = null
-    const result = await openRemoveBackground({ src: blob, lang: ed.host.lang, target: ed.root })
-    if (!result) return
-    ed.notice = ed.t('removingBackground')
-    signal = ed.cancellable()
-    const [{ applyAlpha }] = await untilAborted(Promise.all([import('../cutout'), nextPaint()]), signal)
-    doc.edit('removeBackground', (p) => applyAlpha(p, result.pixels), layer)
-  } catch (error) {
-    if (!isPlatformCancellation(error)) throw error
-  } finally {
-    ed.notice = ''
-    ed.busy = false
-    ed.longJob = null
-  }
-}
+/** Content-aware fill of the selection (or `mask`), loaded on first use (long-actions.ts) */
+export const contentAwareFill = (ed: EditorState, mask = ed.doc.selection) =>
+  import('./long-actions').then((m) => m.contentAwareFill(ed, mask))
 
 export async function addPicture(ed: EditorState) {
   const picture = await ed.host.openPicture?.()
