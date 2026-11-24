@@ -16,8 +16,6 @@ import { baseStyle, largest, runsOf, type Run } from './runs'
 // the editor's Text tool reads a text layer's runs through the commit's module
 export { baseStyle, fromRuns, runsOf } from './runs'
 
-export { LINE } from './layout'
-
 type Box = [number, number, number, number]
 
 /** what a text layer keeps beside its pixels (docs/spec/image-editor.md, Text stays editable) */
