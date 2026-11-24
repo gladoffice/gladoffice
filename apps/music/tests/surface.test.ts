@@ -92,6 +92,8 @@ describe('music agent surface', () => {
       ])
       expect(again!.summary).not.toBe('Wrote 4 bar(s) in Melody')
     })
+    // taken down, as every other test here: a live editor keeps drawing after the file ends
+    handle.dispose()
   })
 
   it('reads the score and lists its tools', async () => {
