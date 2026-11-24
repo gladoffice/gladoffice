@@ -63,6 +63,8 @@ export interface ImportOptions {
    * worker: a large compressed font takes seconds. Without it they decode here.
    */
   decodeFonts?: (files: EmbeddedFont[]) => Promise<EmbeddedFont[]>
+  /** hears each slide imported, `n` of `count`; the page is given back after each one */
+  progress?: (n: number, count: number) => void
 }
 
 export const MIME: Record<string, string> = {

@@ -3,7 +3,7 @@
  * An effect's op on a copy of a part (docs/spec/audio.md, Long actions): Preview runs it
  * on the page, Apply in a Worker that Cancel terminates.
  */
-import { AudioDoc, type Channels } from '@gladoffice/audio-core'
+import { AudioDoc, channelBuffers, type Channels } from '@gladoffice/audio-core'
 import { applyAudioOps } from '@gladoffice/audio-core/ops'
 import { runWorkerTask } from '@gladoffice/platform/worker-task'
 
@@ -30,11 +30,6 @@ export async function effectOnPart(
   return scratch.renderTrack(track, 0, scratch.length)
 }
 
-/** each buffer once, for a transfer list */
-export const buffers = (channels: Channels): ArrayBuffer[] => [
-  ...new Set(channels.map((c) => c.buffer as ArrayBuffer)),
-]
-
 /** in a Worker where there is one; aborting `signal` terminates it */
 export async function runEffect(
   job: EffectJob,
@@ -44,7 +39,7 @@ export async function runEffect(
   const worker = new Worker(new URL('./effect.worker.ts', import.meta.url), { type: 'module' })
   const { channels } = await runWorkerTask<{ channels: Channels }>(worker, job, {
     ...options,
-    transfer: buffers(job.part),
+    transfer: channelBuffers(job.part),
   })
   return channels
 }

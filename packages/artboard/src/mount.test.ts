@@ -637,6 +637,46 @@ describe('saving and the unsaved state', () => {
     handle.dispose()
   })
 
+  it('a long PowerPoint import shows the slide it is on over the loading screen', async () => {
+    const box = container()
+    const onOpeningProgress = vi.fn()
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    const seen: (string | null)[] = []
+    const status = () => box.querySelector('[role="status"]')
+    const ctx = context({
+      onOpeningProgress,
+      file: {
+        id: 'deck',
+        name: 'Deck.pptx',
+        bytes: new Uint8Array([80, 75]),
+        mimeType: 'application/pptx',
+        lastModified: 1,
+      } as OfficeFile,
+      fromPptx: async (_bytes, _name, progress) => {
+        // a quick first slide shows nothing: a small deck keeps the loading screen alone
+        progress?.(1, 3)
+        seen.push(status()?.textContent ?? null)
+        now += 300
+        progress?.(2, 3)
+        seen.push(status()?.textContent ?? null)
+        expect(status()?.querySelector('button')).toBeNull()
+        progress?.(3, 3)
+        seen.push(status()?.textContent ?? null)
+        return {
+          doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
+          report: { compat: [], items: [] },
+          loaded() {},
+          save: async () => ({ bytes: new Uint8Array([1]), skipped: 0 }),
+        }
+      },
+    })
+    await mountEditor(box, ctx)
+    expect(seen).toEqual([null, 'Opening slide 2 of 3…', 'Opening slide 3 of 3…'])
+    expect(onOpeningProgress.mock.calls).toEqual([[true], [false]])
+    expect(status()).toBeNull()
+  })
+
   it('an edit made while a pptx save is written stays unsaved and reaches the host', async () => {
     let release!: () => void
     const written: string[][] = []
@@ -930,7 +970,11 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
     const handle = await mountEditor(box, ctx)
     expect(seen).toEqual([{ from: 'ppt', progress: expect.stringContaining('50'), cancel: true }])
     expect(onOpeningProgress.mock.calls).toEqual([[true], [false]])
-    expect(fake.fromPptx).toHaveBeenCalledWith(new TextEncoder().encode('["title"]'), 'Old')
+    expect(fake.fromPptx).toHaveBeenCalledWith(
+      new TextEncoder().encode('["title"]'),
+      'Old',
+      expect.any(Function),
+    )
     expect(box.querySelector('[role="status"]')).toBeNull()
     // the tab names the file itself, and Save as type starts on its format
     expect(ctx.onTitle).toHaveBeenLastCalledWith('Old.ppt')

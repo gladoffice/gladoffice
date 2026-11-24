@@ -335,7 +335,7 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   piano (2026-11-19: a two-staff "Piano" part without a MIDI program came in as an electric
   piano). A grand staff stays the model's form: one track per staff, both with the part's
   preset. Acceptance: `musicxml plays a piano grand staff without a MIDI program as one
-  piano, on two staves`. One section `score`, form
+piano, on two staves`. One section `score`, form
   `["score"]`; title comes from work-title, movement-title, supplied title or `Score`.
 - Written type, dots and time-modification determine duration; duration is checked.
   Missing types use duration. Chords share a stem when timing agrees. Ties are kept
@@ -1002,7 +1002,14 @@ score and score images`, checks each of the four downloads is non-empty and of i
   (`apps/music/tests/import-export.test.ts`): `a music import shows its step and Cancel
 leaves the score and its history unchanged`; (E2E, `e2e/web/music-long-actions.spec.ts`)
   `a music import shows its step and Cancel leaves the score unchanged`.
-  Direct MusicXML/MXL/MIDI/ABC opens also convert on mount (an ABC file's first tune). Conversions use a fresh
+  Direct MusicXML/MXL/MIDI/ABC opens also convert on mount (an ABC file's first tune), in
+  the same short-lived import Worker (on the main thread where there is no Worker), so a
+  large orchestral score does not freeze the window while it opens; the Worker's answer is
+  the converters' own validated document, not parsed again on the page, and a refused part
+  still names the XML part limit in the UI language. Acceptance
+  (`apps/music/tests/import-export.test.ts`): `opening a notation file converts it in the
+import Worker`, `a notation file opened through the Worker names the XML part limit`.
+  Conversions use a fresh
   file id and the source basename with `.gladmusic`, so saving cannot overwrite
   the source's platform handle. Generic `.xml` stays Code & Text in the shell.
 - Nonempty import or notation-export reports open a dismissible platform dialog:
