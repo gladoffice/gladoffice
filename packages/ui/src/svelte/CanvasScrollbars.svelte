@@ -107,19 +107,19 @@
   const listen =
     (axis: Axis): Attachment<HTMLElement> =>
     (el) => {
-      const handlers: [string, (e: never) => void][] = [
-        ['pointerdown', (e: PointerEvent) => press(axis, e)],
-        ['pointermove', (e: PointerEvent) => move(axis, e)],
-        ['pointerup', release],
-        ['pointercancel', release],
+      const handlers: [string, (e: Event) => void][] = [
+        ['pointerdown', (e) => press(axis, e as PointerEvent)],
+        ['pointermove', (e) => move(axis, e as PointerEvent)],
+        ['pointerup', (e) => release(e as PointerEvent)],
+        ['pointercancel', (e) => release(e as PointerEvent)],
         ['click', stop],
         ['dblclick', stop],
-        ['contextmenu', (e: Event) => (stop(e), e.preventDefault())],
-        ['wheel', (e: WheelEvent) => onWheel?.(e)],
+        ['contextmenu', (e) => (stop(e), e.preventDefault())],
+        ['wheel', (e) => onWheel?.(e as WheelEvent)],
       ]
-      for (const [type, fn] of handlers) el.addEventListener(type, fn as EventListener)
+      for (const [type, fn] of handlers) el.addEventListener(type, fn)
       return () => {
-        for (const [type, fn] of handlers) el.removeEventListener(type, fn as EventListener)
+        for (const [type, fn] of handlers) el.removeEventListener(type, fn)
       }
     }
 </script>
