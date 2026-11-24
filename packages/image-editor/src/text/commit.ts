@@ -213,7 +213,7 @@ function redraw(ctx: ToolContext, layer: Layer, spec: TextSpec, pixels: Pixels, 
   const before = { text: layer.text!, name: layer.name }
   // a layer named after its text takes the new first line
   const after = { text: sourceOf(pixels, spec), name: layer.name === nameOf(before.text.spec.value) ? nameOf(spec.value) : layer.name }
-  const edit = doc.begin(label, layer)
+  const edit = doc.begin(label, layer, true)
   edit.touchAll()
   layer.pixels.data.set(pixels.data)
   Object.assign(layer, after)

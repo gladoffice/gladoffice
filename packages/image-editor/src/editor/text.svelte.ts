@@ -16,6 +16,11 @@ export function dropText(ed: EditorState) {
   }
   ed.textLayer = null
   ed.text = null
+  // a text opened by the Move tool's double-click: the Move tool comes back (Tools › Move)
+  if (ed.backToMove) {
+    ed.backToMove = false
+    ed.tool = 'move'
+  }
 }
 export async function commitText(ed: EditorState) {
   const current = ed.text

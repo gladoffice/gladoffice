@@ -136,13 +136,15 @@ export function moveEdge(q: Quad, edge: number, dx: number, dy: number): Quad {
 
 /**
  * Moves the selected pixels of `p` (all of them without a mask) from `box` onto `quad`,
- * in place; returns the moved mask (the selection follows its pixels).
+ * in place (`copy`: a copy of them, the pixels staying where they were); returns the moved
+ * mask (the selection follows its pixels).
  */
 export function transformPixels(
   p: Pixels,
   mask: Uint8Array | null,
   box: Box,
   quad: Quad,
+  copy = false,
 ): Uint8Array {
   const { width, height, data } = p
   const [bx0, by0, bx1, by1] = box
@@ -158,7 +160,7 @@ export function transformPixels(
       const i = (y * bw + x) * 4
       for (let c = 0; c < 3; c++) lifted.data[i + c] = data[q * 4 + c]!
       lifted.data[i + 3] = (data[q * 4 + 3]! * m) / 255
-      data[q * 4 + 3] = (data[q * 4 + 3]! * (255 - m)) / 255
+      if (!copy) data[q * 4 + 3] = (data[q * 4 + 3]! * (255 - m)) / 255
       liftedMask.data[i] = 255
       liftedMask.data[i + 3] = m
     }

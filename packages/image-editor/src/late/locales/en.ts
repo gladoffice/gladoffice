@@ -49,4 +49,5 @@ export const en = {
   fillColor: 'Fill color',
   rasterize: 'Rasterize',
   rasterizeQuestion: 'This shape layer must be rasterized before proceeding. Its shape will no longer be editable.',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 }

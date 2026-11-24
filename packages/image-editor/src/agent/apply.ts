@@ -605,7 +605,13 @@ async function other(
         quad = turnQuad(scaleQuad(quad, sx, sy, about), angle, about)
       }
       let moved: Uint8Array | null = null
-      doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
+      if (def.op === 'move' && !doc.selection && layer.text && !doc.lockedLayer(layer)) {
+        // a text layer moved keeps its text, as the Move tool's (Tools › Text stays editable)
+        const e = doc.begin(def.name, layer, true)
+        e.touchAll()
+        transformPixels(layer.pixels, null, box, quad)
+        doc.commit(e)
+      } else doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
       const selected = !!doc.selection
       if (selected) doc.selection = moved && bounds(moved, doc.width, doc.height) ? moved : null
       const where = selected ? 'the selection' : `layer #${doc.active}`

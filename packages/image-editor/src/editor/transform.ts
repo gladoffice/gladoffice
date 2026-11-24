@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's Move tool: a drag, the free transform and the arrow keys
 // (docs/spec/image-editor.md, Code layout).
-import { shapeMoves, type PictureDoc } from '../doc'
+import { shapeMoves, withShape, type PictureDoc } from '../doc'
 import type { TileEdit } from '../history'
 import type { Key } from '../i18n'
 import { Adjustments, type Pending } from '../pending'
@@ -39,14 +39,18 @@ export function layerAt(doc: PictureDoc, x: number, y: number): number {
   return -1
 }
 
-/** starts moving the selection's pixels (or the layer's); returns what `moving` became */
-export function startTransform(ed: EditorState, label: Key = 'freeTransform', framed = true) {
+/**
+ * starts moving the selection's pixels (or, without one, the layer's content box); `copy`
+ * leaves the selected pixels in place (Alt-drag); returns what `moving` became
+ */
+export function startTransform(ed: EditorState, label: Key = 'freeTransform', framed = true, copy = false) {
   const { doc } = ed
-  const box = doc.selection ? bounds(doc.selection, doc.width, doc.height) : ([0, 0, doc.width, doc.height] as Box)
+  const box = doc.selection ? bounds(doc.selection, doc.width, doc.height) : contentBox(doc.layer.pixels)
   // a locked layer refuses (and says so; Layer model › Lock)
   if (!box || doc.lockedLayer()) return null
-  // a shape layer keeps its shape when the step maps it (shapeMoves)
-  const edit = doc.begin(label, undefined, !doc.selection && !!shapeMoves.map)
+  // a shape layer keeps its shape when the step maps it (shapeMoves); a text layer its text
+  // when the step only moves it (mapShape)
+  const edit = doc.begin(label, undefined, !doc.selection && (!!doc.layer.text || !!shapeMoves.map))
   edit.touchAll()
   const quad = boxQuad(box)
   return (ed.moving = {
@@ -57,6 +61,8 @@ export function startTransform(ed: EditorState, label: Key = 'freeTransform', fr
     edit,
     framed,
     steps: new Adjustments(quad),
+    copy: copy && !!doc.selection,
+    join: null,
   })
 }
 export function renderTransform(ed: EditorState) {
@@ -64,7 +70,7 @@ export function renderTransform(ed: EditorState) {
   if (!moving) return
   const p = doc.layer.pixels
   p.data.set(moving.base)
-  const moved = transformPixels(p, moving.mask, moving.box, moving.quad)
+  const moved = transformPixels(p, moving.mask, moving.box, moving.quad, moving.copy)
   if (moving.mask) {
     doc.selection = moved
     rebuildAnts(ed)
@@ -82,17 +88,31 @@ export function transformBy(ed: EditorState, change: (q: Quad) => Quad) {
 }
 export function commitTransform(ed: EditorState) {
   if (!ed.moving) return
-  const { edit, quad, box } = ed.moving
+  const { edit, quad, box, join } = ed.moving
   // every adjustment stepped back: nothing to apply
   if (quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1])) return cancelTransform(ed)
   ed.moving = null
   ed.grab = null
   mapShape(ed, edit, box, quad)
-  ed.doc.commit(edit)
+  // an Alt-drag's move joins the duplicate's step
+  if (join) ed.doc.commitInto(edit, join)
+  else ed.doc.commit(edit)
 }
-/** a shape layer moved or transformed without a selection keeps its geometry, mapped */
+/**
+ * a shape layer moved or transformed without a selection keeps its geometry, mapped; a text
+ * layer keeps its text when it was only moved, else the step rasterizes it (Text stays editable)
+ */
 function mapShape(ed: EditorState, edit: TileEdit, box: Box, quad: Quad) {
-  if (!ed.doc.selection && ed.doc.layer.shape) shapeMoves.map?.(ed.doc, edit, box, quad)
+  const { doc } = ed
+  if (doc.selection) return
+  if (doc.layer.shape) shapeMoves.map?.(doc, edit, box, quad)
+  else if (doc.layer.text && !isMove(box, quad)) withShape(edit, doc.layer)
+}
+/** true when `quad` is `box` moved, neither scaled, turned, flipped nor warped */
+function isMove(box: Box, quad: Quad): boolean {
+  const from = boxQuad(box)
+  const [dx, dy] = [quad[0][0] - from[0][0], quad[0][1] - from[0][1]]
+  return quad.every(([x, y], i) => Math.abs(x - from[i]![0] - dx) < 1e-6 && Math.abs(y - from[i]![1] - dy) < 1e-6)
 }
 export function cancelTransform(ed: EditorState) {
   const { doc, moving } = ed
