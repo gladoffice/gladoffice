@@ -39,7 +39,7 @@ export type MirrorRequest =
 
 export type MirrorResult = null | RenderedBitmap | SearchHit[] | OcrRaster;
 
-export interface MirrorReply {
+interface MirrorReply {
   value: MirrorResult;
   transfer: Transferable[];
 }

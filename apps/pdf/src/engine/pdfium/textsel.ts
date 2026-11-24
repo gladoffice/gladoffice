@@ -143,7 +143,7 @@ export function searchPage(
   );
 }
 
-export interface DocumentSearch {
+interface DocumentSearch {
   /** Stops the search before its next page; the result is then null. */
   signal?: AbortSignal;
   /** All hits found so far, after each page that had some. */
