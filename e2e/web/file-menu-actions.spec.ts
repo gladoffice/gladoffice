@@ -360,7 +360,7 @@ const targets: Record<string, Target> = {
   image: {
     open: { link: /: New Image$/ },
     entries: {
-      New: { newTab: /^Untitled (picture|image)/ },
+      New: { newTab: /^Untitled image/ },
       // it opens the shared image library at #/pictures, not a new tab (docs/spec/libraries.md, 2)
       'New from image library…': { dialog: /^Image library/ },
       'Open…': { chooser: true },
