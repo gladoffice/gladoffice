@@ -19,16 +19,16 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
 `node scripts/app-web.mjs --desktop` (`apps/desktop/scripts/app-web.mjs`, the
 `beforeBuildCommand`), the same script the mobile app builds with:
 
-| Part                                                                                 | Where it comes from                                                           |
-| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| The shell, every editor and viewer, their WASM engines and PDF data                  | in the app                                                                    |
-| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
-| OCR language data, all 21 languages (`pdf/tessdata/`)                                | in the app                                                                    |
+| Part                                                                               | Where it comes from                                                           |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| The shell, every editor and viewer, their WASM engines and PDF data                | in the app                                                                    |
+| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)              | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
+| OCR language data, all 21 languages (`pdf/tessdata/`)                              | in the app                                                                    |
 | Remove Background's model and the image editor's AI fill model, MI-GAN (`cutout/`) | in the app (AI fill only when the `inpaint` pack was there at build)          |
-| Speech's model, its twelve voices and the G2P data (`tts/`)                          | in the app (when the `tts` pack was there at build)                           |
-| The onnxruntime-web runtime shared by those models and speech (`ort/`)               | in the app                                                                    |
-| Templates, their pictures, the image library                                         | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
-| GladOffice fonts                                                                     | on use, from `font0` and `font1.gladoffice.com`, as on the web                |
+| Speech's model, its twelve voices and the G2P data (`tts/`)                        | in the app (when the `tts` pack was there at build)                           |
+| The onnxruntime-web runtime shared by those models and speech (`ort/`)             | in the app                                                                    |
+| Templates, their pictures, the image library                                       | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
+| GladOffice fonts                                                                   | on use, from `font0` and `font1.gladoffice.com`, as on the web                |
 
 - **Bundled, not downloaded on first launch** (decided 2026-11-10 by size; speech and
   the AI fill model, added to the web build's heavy files on 2026-11-18 and 2026-11-20,
@@ -44,6 +44,17 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
   `fonts/` folder. The build's `dist-tmpl`, `dist-img*` and `dist-font*` folders are not
   part of the app. The CSP in `tauri.conf.json` is `BASE_CSP` with those sites added
   (`siteCsp`), and the mobile configurations inherit it.
+- **The content origin** ([architecture.md](architecture.md), Outside content; owner
+  decision, 2026-11-24). The frames that show content the app did not write (e-mail
+  bodies, previews, notebook outputs, embeds, Present, Run script preview, Preview
+  original animation) load their page from a second custom scheme, `gladoffice-content`
+  (`gladoffice-content://localhost`; `http://gladoffice-content.localhost` on Windows and
+  Android), an origin of its own. The pages and their headers come from the web build's
+  `dist-usercontent/` (`desktop-headers.json`: each page's policy with its `sandbox`,
+  isolation and CORP, without `frame-ancestors`); `build.rs` builds them into the binary
+  and `src-tauri/src/usercontent.rs` serves them, and nothing else (`only the pages are
+served and nothing outside them`, run by the release suite's `cargo test` and `cargo
+clippy`). The app's CSP frames that scheme (`frame-src` in `BASE_CSP`).
 - **No service worker.** The desktop page registers none (`registerServiceWorker` returns
   for `app === 'desktop'`): Linux's webview serves the app under a custom scheme, where
   workers do not run. A template, picture or font is then kept only in the webview's HTTP

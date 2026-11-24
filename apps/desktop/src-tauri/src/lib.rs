@@ -48,6 +48,7 @@ mod documents;
 mod fetch;
 mod keychain;
 mod storage;
+mod usercontent;
 pub mod updates;
 #[cfg(mobile)]
 mod mobile;
@@ -589,6 +590,10 @@ pub fn run() {
     #[cfg(mobile)]
     let builder = builder.plugin(mobile::init());
     builder
+        // the content origin's pages (src/usercontent.rs)
+        .register_uri_scheme_protocol("gladoffice-content", |_context, request| {
+            usercontent::respond(&request)
+        })
         .on_page_load(|webview, payload| {
             // A reloaded page drains the queue again; it must not replay delivered files.
             if payload.event() == PageLoadEvent::Started {

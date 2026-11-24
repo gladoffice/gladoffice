@@ -34,7 +34,47 @@ pub const COMMANDS: &[&str] = &[
     "agent_settings_set",
 ];
 
+/// The content origin's pages (docs/spec/architecture.md, Outside content), built by the web
+/// build into dist-usercontent/, become part of the binary: `src/usercontent.rs` serves them
+/// on the app's `gladoffice-content` scheme. Without that folder (a check without a web
+/// build) the table is empty.
+fn embed_usercontent() {
+    use std::{env, fs, path::PathBuf};
+    let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
+    let dir = manifest.join("../../../dist-usercontent");
+    println!("cargo:rerun-if-changed={}", dir.display());
+    let mut files = Vec::new();
+    if let Ok(entries) = fs::read_dir(&dir) {
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if name.ends_with(".html") {
+                files.push(name);
+            }
+        }
+    }
+    files.sort();
+    let mut code = String::from("pub static FILES: &[(&str, &[u8])] = &[\n");
+    for name in &files {
+        let path = fs::canonicalize(dir.join(name)).unwrap();
+        code.push_str(&format!("    ({:?}, include_bytes!({:?})),\n", name, path));
+    }
+    code.push_str("];\n");
+    let headers = dir.join("desktop-headers.json");
+    if headers.exists() {
+        let path = fs::canonicalize(headers).unwrap();
+        code.push_str(&format!(
+            "pub static HEADERS: &str = include_str!({:?});\n",
+            path
+        ));
+    } else {
+        code.push_str("pub static HEADERS: &str = \"{}\";\n");
+    }
+    let out = PathBuf::from(env::var("OUT_DIR").unwrap()).join("usercontent.rs");
+    fs::write(out, code).unwrap();
+}
+
 fn main() {
+    embed_usercontent();
     tauri_build::try_build(
         tauri_build::Attributes::new()
             .app_manifest(tauri_build::AppManifest::new().commands(COMMANDS)),

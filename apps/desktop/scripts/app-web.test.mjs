@@ -80,6 +80,9 @@ test('the apps frame no data: page, set no base address and submit no form', () 
   for (const csp of [BASE_CSP, tauri('tauri.conf.json').app.security.csp]) {
     const parts = directives(csp)
     assert.ok(!parts['frame-src'].includes('data:'), csp)
+    // the content origin's scheme (docs/spec/architecture.md, Outside content)
+    assert.ok(parts['frame-src'].includes('gladoffice-content:'), csp)
+    assert.ok(parts['frame-src'].includes('http://gladoffice-content.localhost'), csp)
     assert.deepEqual(parts['base-uri'], ["'none'"], csp)
     assert.deepEqual(parts['form-action'], ["'none'"], csp)
   }
