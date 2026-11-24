@@ -1368,6 +1368,12 @@ export interface TableModel {
   description?: string
   /** per-row raw <w:trPr>…</w:trPr> bytes (passed through verbatim), aligned with rows */
   rawTrPrs?: Array<string | null>
+  /**
+   * per row, the index of the original table's row (top-level w:tr of the original table
+   * XML) that an edit left as it was: regeneration writes that row's bytes instead of
+   * generating it, aligned with rows (docs-source-roundtrip.md, Writer hygiene)
+   */
+  keepRows?: Array<number | null>
   /** row-level revisions (trPr w:ins/w:del = inserted/deleted row), aligned with rows */
   rowRevisions?: Array<({ kind: 'ins' | 'del' } & RevisionInfo) | null>
   /** table style reference (w:tblStyle w:val); '' = explicitly no style, undefined = leave as-is */

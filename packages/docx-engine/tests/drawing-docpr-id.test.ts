@@ -86,3 +86,51 @@ describe('wp:docPr ids of newly embedded pictures', () => {
     expect(new Set(ids).size).toBe(3)
   })
 })
+
+describe('new pictures named and numbered by their bytes (docs-source-roundtrip.md, Writer hygiene)', () => {
+  const RED_PNG =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg=='
+  const saveWith = async (base64: string, bodyXml = TEXT_PARA, extraParts = []) => {
+    const parsed = await parseDocx(await buildDocx({ bodyXml, extraParts }))
+    return saveDocx(parsed, [
+      { kind: 'original', docxIndex: 0 },
+      { kind: 'image', image: { base64, mime: 'image/png', widthPx: 20, heightPx: 20 } },
+    ])
+  }
+
+  it('ids are taken from the bytes, in range, and differ for different pictures', async () => {
+    const a = docPrIds(await documentXmlOf(await saveWith(TINY_PNG_BASE64)))
+    const again = docPrIds(await documentXmlOf(await saveWith(TINY_PNG_BASE64)))
+    const b = docPrIds(await documentXmlOf(await saveWith(RED_PNG)))
+    expect(a).toEqual(again)
+    expect(a).not.toEqual(b)
+    for (const id of [...a, ...b].map(Number)) {
+      expect(id).toBeGreaterThanOrEqual(10000)
+      expect(id).toBeLessThanOrEqual(0x7fffffff)
+    }
+  })
+
+  it('an id a header already uses is skipped', async () => {
+    const id = docPrIds(await documentXmlOf(await saveWith(TINY_PNG_BASE64)))[0]
+    const header =
+      '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+      'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">' +
+      drawingParagraph(`"${id}"`) +
+      '</w:hdr>'
+    const saved = await saveWith(TINY_PNG_BASE64, TEXT_PARA, [
+      {
+        path: 'word/header1.xml',
+        xml: header,
+        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
+      },
+    ] as never)
+    expect(docPrIds(await documentXmlOf(saved))).toEqual([String(Number(id) + 1)])
+  })
+
+  it('the media part is named by the hash of its bytes', async () => {
+    const zip = await JSZip.loadAsync(await saveWith(TINY_PNG_BASE64))
+    const media = Object.keys(zip.files).filter((n) => /^word\/media\/./.test(n))
+    expect(media).toHaveLength(1)
+    expect(media[0]).toMatch(/^word\/media\/image-[0-9a-f]{12}\.png$/)
+  })
+})

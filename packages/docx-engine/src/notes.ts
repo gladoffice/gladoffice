@@ -309,11 +309,14 @@ function noteEntryXml(kind: NoteKind, note: NoteInfo): string {
  * formatting, images, and hyperlinks are preserved); entries with changed text first try
  * an in-paragraph w:t-level patch (formatting still preserved), and only fall back to a
  * plain-text rebuild when patching fails (paragraph count changed, etc.).
+ * `newIds` (old id to new id, from noteIdsInReferenceOrder) renumbers the entries, which
+ * are then written in their new order; the original XML declaration is kept.
  */
 export function buildNotesXml(
   kind: NoteKind,
   notes: NoteInfo[],
   originalXml: string | null,
+  newIds?: ReadonlyMap<string, string> | null,
 ): string {
   const entry = ENTRY[kind]
   let structural = ''
@@ -327,20 +330,96 @@ export function buildNotesXml(
     for (const e of noteEntriesOf(originalXml, kind)) originals.set(e.id, e)
   }
   if (!structural) structural = separatorEntries(kind)
-  const body = notes
-    .map((n) => {
-      const orig = originals.get(n.id)
-      if (!orig) return noteEntryXml(kind, n)
-      if (orig.text === n.text) return orig.xml
-      const patched = patchParagraphTexts(orig.xml, n.text, {
-        stripFirstParaLeadingSpace: true,
-      })
-      return patched ?? noteEntryXml(kind, n)
-    })
-    .join('')
+  const entries = notes.map((n) => {
+    const id = newIds?.get(n.id) ?? n.id
+    const orig = originals.get(n.id)
+    const xml = !orig
+      ? noteEntryXml(kind, { ...n, id })
+      : orig.text === n.text
+        ? orig.xml
+        : (patchParagraphTexts(orig.xml, n.text, { stripFirstParaLeadingSpace: true }) ??
+          noteEntryXml(kind, { ...n, id }))
+    return { id, xml: id === n.id ? xml : withEntryId(xml, entry, id) }
+  })
+  if (newIds) entries.sort((a, b) => Number(a.id) - Number(b.id))
+  const declaration =
+    /^<\?xml[^>]*\?>\s*/.exec(originalXml ?? '')?.[0] ??
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
   return (
-    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
-    `<${ROOT[kind]} ${rootAttributes(originalXml, ROOT[kind], NOTE_NS)}>${structural}${body}</${ROOT[kind]}>`
+    declaration +
+    `<${ROOT[kind]} ${rootAttributes(originalXml, ROOT[kind], NOTE_NS)}>${structural}${entries.map((e) => e.xml).join('')}</${ROOT[kind]}>`
+  )
+}
+
+/** the entry's opening tag with its w:id set to `id` */
+function withEntryId(xml: string, entry: string, id: string): string {
+  return xml.replace(
+    new RegExp(`^(<${entry}\\b[^>]*?\\bw:id=)(?:"[^"]*"|'[^']*')`),
+    (_m, head: string) => `${head}"${escapeXmlAttr(id)}"`,
+  )
+}
+
+/**
+ * LibreOffice pairs each footnote or endnote reference with the note of the same rank by
+ * id, not with the note of that id: a note inserted before older ones (and given the next
+ * free id) showed an older note's text. This returns new ids that follow the references in
+ * `documentXml` (unreferenced notes last), numbered after the structural entries (Word's
+ * separators are -1 and 0, so notes start at 1), or null when the ids already follow them
+ * (docs/spec/docs-source-roundtrip.md, Writer hygiene).
+ */
+export function noteIdsInReferenceOrder(
+  kind: NoteKind,
+  notes: NoteInfo[],
+  documentXml: string,
+  originalXml: string | null,
+): Map<string, string> | null {
+  const ids = notes.map((n) => n.id)
+  if (ids.some((id) => !/^-?\d+$/.test(id)) || new Set(ids).size !== ids.length) return null
+  const known = new Set(ids)
+  const referenced: string[] = []
+  const seen = new Set<string>()
+  const refRe = new RegExp(`<w:${kind}Reference\\b[^>]*?\\bw:id=(?:"([^"]*)"|'([^']*)')`, 'g')
+  for (const m of documentXml.matchAll(refRe)) {
+    const id = m[1] ?? m[2]
+    if (known.has(id) && !seen.has(id)) {
+      seen.add(id)
+      referenced.push(id)
+    }
+  }
+  const byNumber = (a: string, b: string) => Number(a) - Number(b)
+  const wanted = [...referenced, ...ids.filter((id) => !seen.has(id)).sort(byNumber)]
+  const ranked = [...ids].sort(byNumber)
+  if (wanted.every((id, i) => id === ranked[i])) return null
+  let base = 0
+  const structuralRe = new RegExp(`<${ENTRY[kind]}\\s[^>]*w:type=[^>]*>`, 'g')
+  for (const tag of originalXml?.match(structuralRe) ?? []) {
+    const id = /w:id=(?:"(-?\d+)"|'(-?\d+)')/.exec(tag)
+    if (id) base = Math.max(base, Number(id[1] ?? id[2]))
+  }
+  return new Map(wanted.map((id, i) => [id, String(base + 1 + i)]))
+}
+
+/** the notes are the part's own entries, in order and with the same text: nothing to write */
+export function notesUnchanged(kind: NoteKind, notes: NoteInfo[], originalXml: string): boolean {
+  const entries = noteEntriesOf(originalXml, kind)
+  return (
+    entries.length === notes.length &&
+    entries.every((e, i) => e.id === notes[i].id && e.text === notes[i].text)
+  )
+}
+
+/** Rewrite the ids of the `kind` references in `xml` (old id to new id). */
+export function renumberNoteReferences(
+  xml: string,
+  kind: NoteKind,
+  newIds: ReadonlyMap<string, string>,
+): string {
+  return xml.replace(
+    new RegExp(`(<w:${kind}Reference\\b[^>]*?\\bw:id=)(?:"([^"]*)"|'([^']*)')`, 'g'),
+    (whole, head: string, dq?: string, sq?: string) => {
+      const id = newIds.get(dq ?? sq ?? '')
+      return id === undefined ? whole : `${head}"${id}"`
+    },
   )
 }
 

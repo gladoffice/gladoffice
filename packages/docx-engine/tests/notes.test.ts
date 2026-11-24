@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import {
@@ -221,6 +223,77 @@ describe('footnotes / endnotes', () => {
       { text: '正文' },
       { text: '1', noteRef: { kind: 'endnote', id: '2' } },
     ])
+  })
+})
+
+describe('note ids on save (docs-source-roundtrip.md, Writer hygiene)', () => {
+  const NOTES_XML =
+    XML_DECL +
+    '<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+    '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>' +
+    '<w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>' +
+    '<w:footnote w:id="1"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t>first written</w:t></w:r></w:p></w:footnote>' +
+    '<w:footnote w:id="2"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t>second written</w:t></w:r></w:p></w:footnote>' +
+    '</w:footnotes>'
+  const ref = (id: string) =>
+    `<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteReference w:id="${id}"/></w:r>`
+  const build = (body: string) =>
+    buildDocx({
+      bodyXml: body,
+      extraRels: FOOTNOTES_REL,
+      extraParts: [
+        {
+          path: 'word/footnotes.xml',
+          xml: NOTES_XML,
+          contentType:
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml',
+        },
+      ],
+    })
+  const refIds = (xml: string) =>
+    [...xml.matchAll(/<w:footnoteReference w:id="(-?\d+)"/g)].map((m) => m[1])
+
+  it('notes are numbered in reference order on save', async () => {
+    // the note with id 2 is referenced first, as after inserting a note before an older one
+    const doc = await parseDocx(
+      await build(
+        `<w:p><w:r><w:t>a</w:t></w:r>${ref('2')}</w:p><w:p><w:r><w:t>b</w:t></w:r>${ref('1')}</w:p>`,
+      ),
+    )
+    const out = await saveDocx(doc, originalOrder(doc), { footnotes: [...doc.footnotes] })
+    const zip = await JSZip.loadAsync(out)
+    const body = await zip.file('word/document.xml')!.async('string')
+    expect(refIds(body)).toEqual(['1', '2'])
+    const reparsed = await parseDocx(out)
+    expect(reparsed.footnotes.map((n) => [n.id, n.text])).toEqual([
+      ['1', 'second written'],
+      ['2', 'first written'],
+    ])
+    const part = await zip.file('word/footnotes.xml')!.async('string')
+    expect(part).toContain('<w:footnote w:type="separator" w:id="-1">')
+    expect(part).toContain('<w:footnote w:type="continuationSeparator" w:id="0">')
+    // the entries keep their own markup, only the id changes
+    expect(part).toContain(
+      '<w:footnote w:id="1"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t>second written</w:t></w:r></w:p></w:footnote>',
+    )
+  })
+
+  it('notes already in reference order keep their ids and the part its bytes', async () => {
+    const bytes = await build(
+      `<w:p><w:r><w:t>a</w:t></w:r>${ref('1')}</w:p><w:p><w:r><w:t>b</w:t></w:r>${ref('2')}</w:p>`,
+    )
+    const doc = await parseDocx(bytes)
+    const out = await saveDocx(
+      doc,
+      [
+        ...originalOrder(doc),
+        { kind: 'generated', block: { type: 'paragraph', runs: [{ text: 'new' }] } },
+      ],
+      { footnotes: [...doc.footnotes] },
+    )
+    const zip = await JSZip.loadAsync(out)
+    expect(await zip.file('word/footnotes.xml')!.async('string')).toBe(NOTES_XML)
+    expect(refIds(await zip.file('word/document.xml')!.async('string'))).toEqual(['1', '2'])
   })
 })
 
