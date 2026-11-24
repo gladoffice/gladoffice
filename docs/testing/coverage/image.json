@@ -1324,7 +1324,7 @@
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
       "tests": [
-        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in the Picture tab",
+        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in the Image tab",
         "packages/image-editor/tests/pending.test.ts › Ctrl+Z inside a free transform"
       ],
       "status": "covered"
@@ -1335,7 +1335,7 @@
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
       "tests": [
-        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in the Picture tab",
+        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in the Image tab",
         "packages/image-editor/tests/pending.test.ts › Ctrl+Shift+Z and Ctrl+Y redo"
       ],
       "status": "covered"
@@ -2622,7 +2622,7 @@
       "defined": "packages/image-editor/src/formats/PdfPage.svelte",
       "tests": [
         "packages/image-editor/tests/formats.test.ts › a PDF page opens as a picture at the chosen page",
-        "e2e/web/image-editor-formats.spec.ts › a page of a PDF open in the Picture tab"
+        "e2e/web/image-editor-formats.spec.ts › a page of a PDF open in the Image tab"
       ],
       "status": "covered",
       "manual": true

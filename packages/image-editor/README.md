@@ -5,14 +5,14 @@
 The light image editor (Svelte 5): layers, brush and pen, text, selections, transforms
 and warps, adjustments and filters, smudge, patch (content-aware fill) and cut-out, history,
 the image library, and many picture formats. It opens two ways: Edit picture, a full-screen
-modal over any editor, and the Picture tab of the shell. The pixel work is plain TypeScript
+modal over any editor, and the Image tab of the shell. The pixel work is plain TypeScript
 on RGBA buffers, tested without a browser. Remove Background's dialog is `@gladoffice/cutout`.
 
 ## Public API
 
 - `.`: `openImageEditor({ src, lang, signal?, target?, openInTab? })` resolves with
   `{ blob, width, height }` on Apply, `null` on Cancel, Escape or abort.
-- `./shell`: the Picture kind's `mountEditor` (the editor contract of `@gladoffice/platform`).
+- `./shell`: the Image kind's `mountEditor` (the editor contract of `@gladoffice/platform`).
 - `./codec`: the codecs without the editor (`decode`, `encodeAs`, `resizePixels`, `PICTURE_FORMATS`).
 - `./batch`: `openBatch`, batch convert opened from the Other viewers page.
 - `./library`: `PictureBrowser.svelte`, the image library's view for the shell's library dialog

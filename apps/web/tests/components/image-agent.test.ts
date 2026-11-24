@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Picture tab and the assistant (docs/spec/image-editor.md, AI → In the app): the tab's
+// The Image tab and the assistant (docs/spec/image-editor.md, AI → In the app): the tab's
 // handle carries the picture agent surface, which the dock reaches through the editor's agent
 // endpoint like every other editor's; availability follows the configured provider.
 // In the components project: the surface's late strings are a rune module.
@@ -22,7 +22,7 @@ function pictureHandle(): EditorHandle {
   return { agent, setAi: vi.fn(), dispose: () => agent.dispose(), save: vi.fn() }
 }
 
-it('the assistant offers the picture tools only for a Picture tab and only with a provider', async () => {
+it('the assistant offers the image tools only for an Image tab and only with a provider', async () => {
   const send = vi.fn()
   const gate = vi.fn()
   const picture = pictureHandle()

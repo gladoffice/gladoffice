@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
 
-test('Home opens a new Picture tab and a picture file opens in it', async ({ page }) => {
+test('Home opens a new Image tab and an image file opens in it', async ({ page }) => {
   await page.goto('/')
   await page.locator('.create-card.image').click()
   const pictureTab = await editor(page, 'image')
@@ -95,7 +95,7 @@ async function undoRedoKeys(page: Page, root: Locator) {
   await expect.poll(() => pixel(canvas)).toEqual(drawn)
 }
 
-test('Ctrl+Z undoes and Ctrl+Y redoes in the Picture tab, with another picture open', async ({
+test('Ctrl+Z undoes and Ctrl+Y redoes in the Image tab, with another picture open', async ({
   page,
 }) => {
   // the first tab's editor stays mounted, hidden: the keys belong to the one in view

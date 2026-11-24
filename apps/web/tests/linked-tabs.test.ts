@@ -96,7 +96,7 @@ async function mount(tab: Tab, content: () => OfficeFile) {
   return { context, undo }
 }
 
-/** the host (Docs) and its picture in a linked Picture tab */
+/** the host (Docs) and its picture in a linked Image tab */
 async function linked(save: (file: OfficeFile) => Promise<'saved' | 'gone'>) {
   const host = workspace.createTab('docs', docx)
   const { context, undo } = await mount(host, () => docx)
@@ -139,7 +139,7 @@ afterEach(async () => {
 it("a linked tab's Save calls back into its host and leaves the tab clean", async () => {
   const save = vi.fn(async () => 'saved' as const)
   const { host, tab, undo, edit, editor } = await linked(save)
-  // a Picture tab, active, titled with the document's name and the picture's
+  // an Image tab, active, titled with the document's name and the picture's
   expect(tab.kind).toBe('image')
   expect(workspace.workspace.active).toBe(tab.id)
   expect(tab.link).toMatchObject({ hostId: host.id, label: 'photo.png' })

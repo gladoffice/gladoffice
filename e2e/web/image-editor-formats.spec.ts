@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The full editor's formats in the Picture tab (docs/spec/image-editor.md, Full picture
+// The full editor's formats in the Image tab (docs/spec/image-editor.md, Full image
 // editor → Formats): a TGA opens and saves as TGA, and a page of a PDF opens after its
 // page is chosen.
 import { writeFile } from 'node:fs/promises'
@@ -21,7 +21,7 @@ function tga(): Buffer {
   return Buffer.from([...header, ...pixels, ...footer])
 }
 
-test('a TGA and a page of a PDF open in the Picture tab and the picture saves as TGA', async ({ page }, testInfo) => {
+test('a TGA and a page of a PDF open in the Image tab and the picture saves as TGA', async ({ page }, testInfo) => {
   await page.goto('/#/new/image')
   await editor(page, 'image')
   const tgaPath = testInfo.outputPath('small.tga')

@@ -53,7 +53,7 @@ test('Edit picture opens in a new tab, Save updates the picture in the design, a
   await element.click({ button: 'right' })
   await frame.getByRole('menuitem', { name: 'Edit image in a new tab' }).click()
 
-  // a Picture tab named after the design and the picture, with the chip back to the design
+  // an Image tab named after the design and the picture, with the chip back to the design
   const root = await editor(page, 'image')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Holiday')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Harbour.png')

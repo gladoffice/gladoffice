@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Retouch tools in the Picture tab (docs/spec/image-editor.md, Retouch tools): the clone
+// Retouch tools in the Image tab (docs/spec/image-editor.md, Retouch tools): the clone
 // stamp's Alt-click source and stroke, as one undo step.
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'

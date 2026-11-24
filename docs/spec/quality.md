@@ -676,7 +676,7 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
   `FIRST_OPEN_MS`) are each editor's value on the batch36 build plus 3 %, rounded down to
   10 ms (2026-11-21; the owner build `b36-owner2`, PDF from candidate `dda59f0f7f`, which
   holds the PDF editor's own dictionaries merged after it): Docs 5,570, Sheets 15,420,
-  Slides and Design 8,440, PDF 11,270, Code 1,650, Music 2,390, Picture 860, SVG 1,270,
+  Slides and Design 8,440, PDF 11,270, Code 1,650, Music 2,390, Image 860, SVG 1,270,
   Audio 860, Hex 650, Calendar 680, Font 670, Archive and Notebook 660, Email 650, and
   E-book, Video, 3D model, DjVu & XPS and CAD drawing 630. The 3D editor has none yet (it is
   off in every Alpha build): the first build with it on fails until its measured value plus
@@ -1608,7 +1608,7 @@ drafts of its own.
   notice. At most the last 1.2 s of edits (15 s in the cases below) are lost.
 - **Deferred captures.** A background capture waits while it would interrupt the user:
   Sheets while a cell is being edited or a pointer is down, Slides only while a pointer is
-  down (a drag), Docs while a header, footer or text box is edited in place, Picture while a
+  down (a drag), Docs while a header, footer or text box is edited in place, Image while a
   Mesh warp, Liquify, a Move frame or a text box is open (a capture would apply it; acceptance:
   `a background capture waits while a picture warp is open`). Design never
   waits. A text box being typed in on a slide or a design is captured as typed and stays

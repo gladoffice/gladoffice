@@ -2402,7 +2402,7 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/color-palette`                               | The Word palette rows, `swatchGridMove` (its arrow keys), `normalizeSwatchHex`        |
 | `@gladoffice/ui/shape-library`                               | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
 | `@gladoffice/ui/shape-clip`                                  | `shapeClipCss`, `resolveDrawRect` (Docs and Sheets shape draw)                        |
-| `@gladoffice/ui/linked-picture`                              | `openLinkedPicture`: a Docs or Sheets picture in a linked Picture tab                 |
+| `@gladoffice/ui/linked-picture`                              | `openLinkedPicture`: a Docs or Sheets picture in a linked Image tab                   |
 | `@gladoffice/ui/symbol-fonts`                                | `isSymbolFontFamily`                                                                  |
 | `@gladoffice/ui/wheel-zoom`                                  | Wheel zoom and paging classifiers                                                     |
 | `@gladoffice/ui/font-list`, `@gladoffice/ui/wordart-presets` | Font lists, WordArt presets                                                           |

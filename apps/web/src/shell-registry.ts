@@ -240,7 +240,7 @@ export const kindRegistry = {
       'image/x-adobe-dng',
     ],
   },
-  // vector drawings and animations (docs/spec/svg-editor.md); Code & Text and Picture open
+  // vector drawings and animations (docs/spec/svg-editor.md); Code & Text and Image open
   // .svg too, the SVG editor by default (editorChoices); with SVG off its type is Code &
   // Text's (fileKind)
   svg: {

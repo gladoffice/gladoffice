@@ -184,7 +184,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
  * - CSV and TSV: Sheets edits them as a spreadsheet, Code & Text as text with a table
  *   preview.
  * - HTML: Code & Text edits the source, Docs converts the page into a document.
- * - SVG: the SVG editor edits it as a drawing, Code & Text edits the source, Picture
+ * - SVG: the SVG editor edits it as a drawing, Code & Text edits the source, Image
  *   rasterises it (docs/spec/svg-editor.md, Shell).
  * - Video (mp4, webm, mov, m4v): the Video viewer plays it, the Audio editor opens its sound.
  * - 3D models (glb, gltf, obj, stl): the 3D model viewer shows it, the 3D editor edits it.

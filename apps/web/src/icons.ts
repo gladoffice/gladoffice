@@ -127,7 +127,7 @@ function stroked(node: IconNode): string {
 }
 
 // White glyphs centred on a rounded square in each editor's colour. Docs,
-// Sheets, Slides, Design, Code & Text, Music, Picture, SVG, Video, Audio, the viewers and
+// Sheets, Slides, Design, Code & Text, Music, Image, SVG, Video, Audio, the viewers and
 // Other viewers use vendored Lucide glyphs (ISC, see vendor/lucide/LICENSE); Batch convert's
 // is our own (convertArcs). PDF is lettered from Poppins Bold (OFL) outlines,
 // the font bundled with Docs.

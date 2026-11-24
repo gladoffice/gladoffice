@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Crop in the Picture tab (docs/spec/image-editor.md, Selection tools › Crop): an aspect
+// Crop in the Image tab (docs/spec/image-editor.md, Selection tools › Crop): an aspect
 // preset fits the frame, Apply cuts the picture to it as one undo step.
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'

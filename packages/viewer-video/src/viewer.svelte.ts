@@ -96,7 +96,7 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
     },
   }))
 
-  /** the frame on screen as a PNG, saved through the shell or opened in a Picture tab */
+  /** the frame on screen as a PNG, saved through the shell or opened in an Image tab */
   async function grab(to: 'save' | 'edit') {
     const { grabFrame } = await import('./encode')
     const stamp = video.currentTime.toFixed(2).replace('.', '_')
