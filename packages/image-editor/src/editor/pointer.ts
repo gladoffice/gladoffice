@@ -269,7 +269,7 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
     const events = e.getCoalescedEvents?.() ?? [e]
     for (const ev of events.length ? events : [e]) {
       const [ex, ey] = toPicture(ed.view, ...local(ed, ev))
-      const [x, y] = stroke.smoother.push(ex, ey)
+      const [x, y] = stroke.smoother.push(ex, ey, pressureOf(ev))
       stroke.stroke.to(x, y, pressureOf(ev))
     }
     recomposite(ed, stroke.stroke.box)
@@ -341,6 +341,13 @@ async function release(ed: EditorState, e: PointerEvent) {
     return draw(ed)
   }
   if (ed.stroke) {
+    // the pen catches up with the pointer: the stroke ends at the release point (Smoothing)
+    const { stroke, smoother } = ed.stroke
+    const end = smoother.end()
+    if (end) {
+      stroke.to(...end)
+      recomposite(ed, stroke.box)
+    }
     doc.commit(ed.stroke.edit)
     ed.stroke = null
   }

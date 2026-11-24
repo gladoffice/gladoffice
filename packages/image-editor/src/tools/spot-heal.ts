@@ -29,6 +29,7 @@ export function spotHeal(ctx: ToolContext, fill?: Fill): RetouchHandler {
     async up() {
       const area = marks
       marks = null
+      area?.end()
       const { doc } = ctx
       const box = area && bounds(area.coverage, doc.width, doc.height)
       if (!area || !box) return ctx.draw()

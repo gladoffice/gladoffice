@@ -14,28 +14,46 @@ export const STRING_PX = 60
  * Smoothing (docs/spec/image-editor.md, Tools › Smoothing): the pen hangs on a string behind
  * the pointer. Inside the string's radius the pointer moves alone; past it the pen is pulled
  * along at the radius. `amount` 0–0.9 sets the radius, `amount` × STRING_PX screen pixels,
- * which is `zoom` times fewer picture pixels.
+ * which is `zoom` times fewer picture pixels. The string starts slack: its radius is at most
+ * half the way the pointer has travelled, so the pen moves from the first move; `end` gives
+ * the pointer's last point for the pen to catch up with on release.
  */
 export class Smoother {
   private x = NaN
   private y = NaN
+  /** the pointer's last point */
+  private px = NaN
+  private py = NaN
+  /** the pen's pressure at the pointer's last point */
+  private pressure = 1
+  /** the way the pointer has travelled since the press */
+  private travelled = 0
   private readonly radius: number
   constructor(amount: number, zoom = 1) {
     this.radius = (Math.min(0.9, Math.max(0, amount)) * STRING_PX) / Math.max(1e-6, zoom)
   }
-  push(x: number, y: number): [number, number] {
+  push(x: number, y: number, pressure = 1): [number, number] {
+    this.pressure = pressure
     if (Number.isNaN(this.x)) {
-      this.x = x
-      this.y = y
+      this.x = this.px = x
+      this.y = this.py = y
       return [x, y]
     }
+    this.travelled += Math.hypot(x - this.px, y - this.py)
+    this.px = x
+    this.py = y
+    const radius = Math.min(this.radius, this.travelled / 2)
     const d = Math.hypot(x - this.x, y - this.y)
-    if (d > this.radius) {
-      const k = (d - this.radius) / d
+    if (d > radius) {
+      const k = (d - radius) / d
       this.x += (x - this.x) * k
       this.y += (y - this.y) * k
     }
     return [this.x, this.y]
+  }
+  /** the pointer's last point and pressure when the pen trails it (the stroke's catch-up on release), else null */
+  end(): [number, number, number] | null {
+    return Number.isNaN(this.px) || (this.x === this.px && this.y === this.py) ? null : [this.px, this.py, this.pressure]
   }
 }
 

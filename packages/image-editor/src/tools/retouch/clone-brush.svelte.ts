@@ -84,6 +84,7 @@ export function cloneBrush(ctx: ToolContext, kind: 'stamp' | 'heal'): CloneHandl
       const r = run
       run = null
       if (!r) return
+      r.dabs.end()
       // the painted area keeps the source's texture, blended at its edge as Patch does
       if (kind === 'heal') healStroke(r.dabs, r.edit, r.layer, r.src, r.dx, r.dy)
       ctx.doc.commit(r.edit)
