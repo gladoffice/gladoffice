@@ -1,30 +1,53 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { parseDocx } from '@gladoffice/docx-engine'
+import { parseDocx, setAltChunkHtmlConverter } from '@gladoffice/docx-engine'
 import type { ParseWorkerRequest, ParseWorkerResponse } from './parse-off-thread'
 
 /** Worker entry: parse a .docx off the UI thread and hand the model back. */
 
-const post = (msg: ParseWorkerResponse, transfer: Transferable[] = []) =>
-  (self as unknown as Worker).postMessage(msg, transfer)
+type Post = (msg: ParseWorkerResponse, transfer?: Transferable[]) => void
 
-self.onmessage = async (e: MessageEvent<ParseWorkerRequest>) => {
-  const { id, bytes } = e.data
-  try {
-    const parsed = await parseDocx(new Uint8Array(bytes))
-    // HTML altChunks convert through the host's hidden window, reachable only
-    // from the UI thread: hand the bytes back for the inline parse
-    if (parsed.extras.altChunksNeedConverter) {
-      post({ id, ok: false, error: 'altChunk needs the UI thread', bytes }, [bytes])
+/**
+ * The worker's message handler. HTML altChunks convert through the page's HTML
+ * import (it needs the DOM): the installed converter sends the chunk's HTML to
+ * the page and waits for the docx it returns, so the parse goes on here.
+ */
+export function createParseWorkerHandler(post: Post): (request: ParseWorkerRequest) => void {
+  let nextChunk = 0
+  const conversions = new Map<number, (docx: Uint8Array | null) => void>()
+  setAltChunkHtmlConverter(
+    (html) =>
+      new Promise((resolve) => {
+        const altChunk = ++nextChunk
+        conversions.set(altChunk, resolve)
+        post({ altChunk, html })
+      }),
+  )
+  const parse = async (id: number, bytes: ArrayBuffer) => {
+    try {
+      const parsed = await parseDocx(new Uint8Array(bytes))
+      // the model keeps the source bytes for save patching and the embedded font
+      // faces: move those buffers back instead of copying them
+      const buffers = new Set<ArrayBuffer>([parsed.internal.originalBytes.buffer as ArrayBuffer])
+      for (const f of parsed.embeddedFonts ?? []) buffers.add(f.data.buffer as ArrayBuffer)
+      post({ id, ok: true, parsed }, [...buffers])
+    } catch (err) {
+      // the caller retries on the UI thread with the same bytes
+      post({ id, ok: false, error: String(err), bytes }, [bytes])
+    }
+  }
+  return (request) => {
+    if ('altChunk' in request) {
+      conversions.get(request.altChunk)?.(request.docx ? new Uint8Array(request.docx) : null)
+      conversions.delete(request.altChunk)
       return
     }
-    // the model keeps the source bytes for save patching and the embedded font
-    // faces: move those buffers back instead of copying them
-    const buffers = new Set<ArrayBuffer>([parsed.internal.originalBytes.buffer as ArrayBuffer])
-    for (const f of parsed.embeddedFonts ?? []) buffers.add(f.data.buffer as ArrayBuffer)
-    post({ id, ok: true, parsed }, [...buffers])
-  } catch (err) {
-    // the caller retries on the UI thread with the same bytes
-    post({ id, ok: false, error: String(err), bytes }, [bytes])
+    void parse(request.id, request.bytes)
   }
+}
+
+if (typeof window === 'undefined') {
+  const scope = self as unknown as Worker
+  const handle = createParseWorkerHandler((msg, transfer = []) => scope.postMessage(msg, transfer))
+  scope.onmessage = (e: MessageEvent<ParseWorkerRequest>) => handle(e.data)
 }
