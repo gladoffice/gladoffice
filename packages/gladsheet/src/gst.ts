@@ -74,6 +74,7 @@ function valueText(c: Cell): string {
     case 'x':
       return 'x' + JSON.stringify(c.val)
   }
+  return ''
 }
 
 function parseValue(tok: string): Pick<Cell, 'kind' | 'val'> | undefined {

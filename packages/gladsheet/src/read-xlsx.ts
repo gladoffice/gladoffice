@@ -349,9 +349,9 @@ function readRows(
     let lastCol = 0
     for (const c of kidsEl(r)) {
       const ref = attr(c, 'r')
-      const at = ref ? splitAddr(ref) : [lastCol + 1, num]
+      const at: [number, number] | undefined = ref ? splitAddr(ref) : [lastCol + 1, num]
       if (!at || at[1] !== num || at[0] <= lastCol) throw new Error(`cell ${ref} out of place`)
-      const [col] = at
+      const col = at[0]
       lastCol = col
       const a1 = colLetters(col) + num
       const t = attr(c, 't')
