@@ -46,7 +46,7 @@ export async function pack(
       EXIT.file,
       `${path} is not a .glad folder: it has no mimetype file naming the package`,
       undefined,
-      { reason: 'invalid_file', suggestion: 'unpack a .glad with `gladoffice design unpack`' },
+      { reason: 'invalid_file', suggestion: 'pack the folder that holds the mimetype file' },
     )
   resolveInput(path, ctx)
   const entries = await readFolderEntries(path)

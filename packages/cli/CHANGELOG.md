@@ -67,6 +67,7 @@
 - The design animation effect `chart-focus` (charts; `chart-grow` is now listed among `addAnimation` and `setAnimation` effects too): a pointer tour that keeps the pointed category full and dims the rest, with an optional series focus, one sliding band and a line re-targeted to another series (guide animation).
 - Keyframes (`keyframes` effect, `params.kf`): colour fields `fillColor`, `strokeColor` and `stopColors`, and `params.link` (a value read from another element's step with a ratio and an offset; guide design keyframes).
 - Design picture `mode` `fill` (`setBackground`, `setImageFill`, `setSiteSettings` pictures): scaled from the centre to cover the page or shape, the overflow cropped.
+- `design pack <folder> <file.glad>` and `design unpack <file.glad> <folder>`: a `.glad` as a folder of its entries to keep in git, and back (the same bytes GladOffice writes). Every `design` verb, `info`, `render`, `convert`, `export` and the `design_*` MCP tools take a `.glad` folder wherever they take a `.glad` file, and write a folder back as a folder (only its changed files).
 
 ### Changed
 
@@ -74,5 +75,6 @@
 - `music render` without `--end` stops at the score's end with a 20 ms fade; `--tail` (MCP `tail`) keeps the release and reverb tail as before. `silence` keeps the length also at the end of a track; a `from`, `to` or `at` up to 1 ms past a track's end means its end. `music apply` folds the ops that fail only because an earlier op failed into that root failure.
 - The `audio`, `music` and `render` usage lines gain their new optional flags (`--labels`; `--tag`; `--every`, `--around`, `--step`, `--span`); no flag was removed or changed.
 - The design `sound` fields (`addAnimation`, `setAnimation`, `setTransition`) list the 101 sounds; their choice list only grew, no sound was removed.
+- The `design` usage line gains `pack` and `unpack`; no verb or flag was removed or changed. A `.glad` the CLI writes no longer carries `createdAt` or `updatedAt` (the file's `document.json` is laid out for git; docs/format/glad.md).
 - `merge`'s usage line gains `--split`, and MCP `merge.data` is an object or an array of records (was an object only); an object still works as before.
 - `group_rows`, `group_cols`, `subtotal` and `text_to_columns` list their fields now that they run without the app (they needed the app before, so no CLI call changes); the `add_conditional_format` rule and `setEffects` `glow` schemas only gained choices and an optional field.

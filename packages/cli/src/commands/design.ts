@@ -11,9 +11,9 @@ export const KINDS: readonly string[] = designKinds()
 export const designCommand: CommandDef = {
   name: 'design',
   summary:
-    'Read, edit, check or create a GladOffice design (.glad: the Design, Website & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator; search and apply templates; search the picture library; write a deck, design, website or app as content by role.',
+    'Read, edit, check or create a GladOffice design (.glad: the Design, Website & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator; search and apply templates; search the picture library; write a deck, design, website or app as content by role; pack a .glad folder into a file and unpack a file into a folder (every verb takes a .glad folder where it takes a .glad file, and writes it back as a folder).',
   usage:
-    'design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--dry-run] [--out <path>] [--force]',
+    'design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>',
   options: [
     { name: 'page', value: 'n', description: 'read/check: only this 0-based page' },
     {
@@ -41,7 +41,7 @@ export const designCommand: CommandDef = {
       description:
         'apply/apply-template/write: write here instead of in place; create: the new .glad (required)',
     },
-    { name: 'force', description: 'overwrite the --out file' },
+    { name: 'force', description: 'overwrite the --out file (pack: the .glad file)' },
     {
       name: 'template',
       value: 'id|file',

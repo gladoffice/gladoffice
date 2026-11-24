@@ -100,7 +100,10 @@ export async function readFolderEntries(path: string, file = path): Promise<Glad
       EXIT.file,
       `${file} is not a valid .glad design: ${err instanceof Error ? err.message : String(err)}`,
       undefined,
-      { reason: 'invalid_file', suggestion: 'a .glad folder holds a mimetype file naming the package' },
+      {
+        reason: 'invalid_file',
+        suggestion: 'a .glad folder holds a mimetype file naming the package',
+      },
     )
   }
 }

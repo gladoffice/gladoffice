@@ -270,8 +270,7 @@ export function isGladFolder(abs: string): boolean {
     if (!statSync(abs).isDirectory()) return false
     const mimetype = join(abs, 'mimetype')
     return (
-      existsSync(mimetype) &&
-      readFileSync(mimetype, 'utf8').replace(/\r?\n$/, '') === GLAD_MIMETYPE
+      existsSync(mimetype) && readFileSync(mimetype, 'utf8').replace(/\r?\n$/, '') === GLAD_MIMETYPE
     )
   } catch {
     return false

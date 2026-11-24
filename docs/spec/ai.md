@@ -1381,7 +1381,8 @@ also ships without Node as a standalone installer and inside the desktop app, an
     info take a .glad folder`, `a folder whose name does not end in .glad is a design by its
     mimetype`, `design apply on a folder writes the folder back as a folder`,
     `design apply --out to a new path writes a folder from a folder and a file from a file`,
-    `render opens a .glad folder as its design`.
+    `render opens a .glad folder as its design`, `the MCP design tools take a .glad folder and
+    keep it a folder`.
     `setText` replaces content in the base style and removes those overrides;
     `setRichText` takes paragraphs of styled runs and updates both the runs and the
     plain-text mirror through the artboard text helpers. Its typed schema is shared

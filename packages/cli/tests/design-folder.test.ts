@@ -2,17 +2,15 @@
 // The .glad folder form from the CLI (docs/spec/ai.md, The folder form;
 // docs/spec/editors/design.md, The folder form): pack, unpack, and every design command
 // taking a folder where it takes a .glad, writing back in the form it read.
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { isGladPackage } from '@gladoffice/platform/zip-head'
+import { defaultRegistry } from '../src/cli'
+import { createContext, disposeContext } from '../src/mcp/run'
+import { createMcpServer } from '../src/mcp/server'
 import { openDesign } from '../src/formats/design-render'
 import { readGladFile, run, tempDir } from './helpers'
 
@@ -24,7 +22,12 @@ async function made(dir: string, name = 'made.glad'): Promise<string> {
   const r = await run(['design', 'create', '--blank', '800x600', '--kind', 'design', '--out', out])
   expect(r.code, r.stdout).toBe(0)
   const ops = join(dir, 'ops.json')
-  writeFileSync(ops, JSON.stringify([{ op: 'addElement', page: 0, element: { type: 'image', id: 'pic', src: PNG } }]))
+  writeFileSync(
+    ops,
+    JSON.stringify([
+      { op: 'addElement', page: 0, element: { type: 'image', id: 'pic', src: PNG } },
+    ]),
+  )
   const a = await run(['design', 'apply', out, '--ops', ops, '--json'])
   expect(a.code, a.stdout).toBe(0)
   return out
@@ -129,7 +132,9 @@ describe('the design commands take a .glad folder', () => {
     expect(read.code, read.stdout).toBe(0)
     expect(JSON.stringify(read.json().detail)).toContain('"pic"')
     const check = await run(['design', 'check', folder, '--json'])
-    expect(check.json().detail.issues.filter((i: { code: string }) => i.code === 'parse')).toEqual([])
+    expect(check.json().detail.issues.filter((i: { code: string }) => i.code === 'parse')).toEqual(
+      [],
+    )
     const info = await run(['info', folder, '--json'])
     expect(info.code, info.stdout).toBe(0)
     expect(info.json().detail).toMatchObject({ format: 'glad' })
@@ -178,5 +183,40 @@ describe('the design commands take a .glad folder', () => {
     const { file, folder } = await unpacked(dir)
     const [a, b] = await Promise.all([openDesign(folder), openDesign(file)])
     expect(a).toEqual(b)
+  })
+
+  it('the MCP design tools take a .glad folder and keep it a folder', async () => {
+    const dir = tempDir()
+    const { folder } = await unpacked(dir)
+    const ctx = createContext({
+      cwd: dir,
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+      log: () => {},
+    })
+    const server = await createMcpServer(ctx, { registry: defaultRegistry() })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    const client = new Client({ name: 'folder', version: '0' })
+    await client.connect(b)
+    try {
+      const call = async (name: string, args: Record<string, unknown>) => {
+        const r = await client.callTool({ name, arguments: args })
+        const text =
+          (r.content as { type: string; text?: string }[]).find((c) => c.type === 'text')?.text ??
+          ''
+        expect(r.isError, `${name}: ${text.slice(0, 600)}`).not.toBe(true)
+        return JSON.parse(text)
+      }
+      expect(JSON.stringify((await call('design_read', { file: folder })).detail)).toContain(
+        '"pic"',
+      )
+      await call('design_apply', { file: folder, ops: [{ op: 'addPage' }] })
+      await call('design_check', { file: folder })
+      expect(statSync(folder).isDirectory()).toBe(true)
+      expect(JSON.parse(readFileSync(join(folder, 'document.json'), 'utf8')).pages).toHaveLength(2)
+    } finally {
+      await client.close()
+      disposeContext(ctx)
+    }
   })
 })
