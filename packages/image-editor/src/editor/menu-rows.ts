@@ -100,7 +100,7 @@ const packSections = (ed: EditorState, id: BarMenu): Section[] =>
 /**
  * The Image menu (docs/spec/image-editor.md, Menus beside File; owner decision, 2026-11-21):
  * Adjustments ▸ | Image size…, Canvas size…, Fit canvas to content | Image rotation ▸ |
- * Remove background…, Recognize text… | what other packs add (Insert from picture library…)
+ * Remove background…, Recognize text… | what other packs add (Insert from image library…)
  */
 function imageSections(ed: EditorState, rotation: Section[], tools: Section): Section[] {
   const packs = packSections(ed, 'image')

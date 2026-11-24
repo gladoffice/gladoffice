@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The picture editor's late strings (docs/spec/image-editor.md, Budgets): a dictionary of its
+ * The image editor's late strings (docs/spec/image-editor.md, Budgets): a dictionary of its
  * own for parts that load on use (Image › Rotate by angle…, the Move tool's Transform button,
  * Recognize text and its menu row, the AI option of Content-aware fill), loaded with them,
  * so the editor's first open does not carry their words. Every language but English is

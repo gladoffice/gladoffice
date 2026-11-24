@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// docs/spec/image-editor.md, Full picture editor → Formats: TGA, camera RAW previews, ICO
+// docs/spec/image-editor.md, Full image editor → Formats: TGA, camera RAW previews, ICO
 // and BMP out, and the first bytes of the new formats (pure code, synthetic files)
 import { describe, expect, it } from 'vitest'
 import { encodeBmp } from '../src/formats/bmp'

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture library pack: Insert from picture library in the Image menu
-// (docs/spec/image-editor.md, Picture library). The browser and the library module load on
+// The image library pack: Insert from image library in the Image menu
+// (docs/spec/image-editor.md, Image library). The browser and the library module load on
 // first use.
 import type { Pack } from '../tools/context'
 

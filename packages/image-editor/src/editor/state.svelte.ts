@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's state (docs/spec/image-editor.md, Code layout): what `ImageEditor.svelte`
+// The image editor's state (docs/spec/image-editor.md, Code layout): what `ImageEditor.svelte`
 // keeps for its life, created once by the component. The modules beside it act on it.
 import { untrack, type Component } from 'svelte'
 import { IS_MAC } from '@gladoffice/i18n'

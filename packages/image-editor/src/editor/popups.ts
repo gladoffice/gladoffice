@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's rail flyouts and options-bar menus (docs/spec/image-editor.md, Code layout).
+// The image editor's rail flyouts and options-bar menus (docs/spec/image-editor.md, Code layout).
 import type { RailGroup, ToolId } from '../tools/registry'
 import { choose } from './commands'
 import type { EditorState } from './state.svelte'

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The picture library in the picture editor (docs/spec/image-editor.md, Picture library): the
+// The image library in the image editor (docs/spec/image-editor.md, Image library): the
 // library browser over a stand-in for the templates package's library module, Insert from
-// picture library (Image menu) and New from image library (the shell's File menu offer).
+// image library (Image menu) and New from image library (the shell's File menu offer).
 import { fireEvent, render } from '@testing-library/svelte'
 import type {} from '@gladoffice/ui/file-menu-host'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -128,7 +128,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-/** Image menu › Insert from picture library, until the browser shows its first page */
+/** Image menu › Insert from image library, until the browser shows its first page */
 async function openBrowser($: (selector: string) => HTMLElement | null) {
   await clickMenu($, 'image')
   await fireEvent.click($('[data-pe-command-libraryInsert]')!)
@@ -377,7 +377,7 @@ describe('the library browser', () => {
 })
 
 describe('insert and open', () => {
-  it('insert from the picture library adds a fitted layer as one undo step and chooses Move', async () => {
+  it('insert from the image library adds a fitted layer as one undo step and chooses Move', async () => {
     const { $, doc } = mountEditor({ packs: [library] })
     await openBrowser($)
     const steps = doc.history.steps.length

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The picture editor's own dictionaries, so every editor and the Picture tab show it in the UI
+ * The image editor's own dictionaries, so every editor and the Picture tab show it in the UI
  * language (docs/spec/i18n.md): English ships with the editor, every other language is
  * fetched when first needed.
  */

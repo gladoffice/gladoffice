@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Quick selection and Select subject (docs/spec/image-editor.md, Full picture editor → More
+// Quick selection and Select subject (docs/spec/image-editor.md, Full image editor → More
 // selection tools), driven through the handler and the command with a small context; the
 // cut-out model is a stub.
 import { beforeEach, describe, expect, it, vi } from 'vitest'

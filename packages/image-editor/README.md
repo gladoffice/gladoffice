@@ -2,7 +2,7 @@
 
 # @gladoffice/image-editor
 
-The light picture editor (Svelte 5): layers, brush and pen, text, selections, transforms
+The light image editor (Svelte 5): layers, brush and pen, text, selections, transforms
 and warps, adjustments and filters, smudge, patch (content-aware fill) and cut-out, history,
 the image library, and many picture formats. It opens two ways: Edit picture, a full-screen
 modal over any editor, and the Picture tab of the shell. The pixel work is plain TypeScript

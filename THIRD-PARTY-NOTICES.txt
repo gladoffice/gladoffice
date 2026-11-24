@@ -54563,7 +54563,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-Model: MI-GAN 512 (Places2), fp16 (picture editor AI fill)
+Model: MI-GAN 512 (Places2), fp16 (image editor AI fill)
 License: MIT (code and weights)
 Source: https://github.com/Picsart-AI-Research/MI-GAN
 MI-GAN by Picsart AI Research, its ONNX pipeline converted to fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained on Places2, offered for academic research and education purposes.

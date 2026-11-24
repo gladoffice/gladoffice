@@ -38,7 +38,7 @@
   import ToolRail from './editor/ToolRail.svelte'
 
   /**
-   * The picture editor (docs/spec/image-editor.md): a grouped tool rail with the colours,
+   * The image editor (docs/spec/image-editor.md): a grouped tool rail with the colours,
    * the tool's options in one row ending in the Select and Image menus, the canvas with
    * zoom and pan, the layers and panels and a status bar. The modal and the Picture tab
    * mount it; `head` is what the host puts at the top (the modal's title and buttons, or the

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's pointer, touch and wheel input on the canvas (docs/spec/image-editor.md,
+// The image editor's pointer, touch and wheel input on the canvas (docs/spec/image-editor.md,
 // Code layout).
 import { Smoother, Stroke } from '../paint'
 import { lassoMask, rectMask, selectByColor, selectMode } from '../selection'

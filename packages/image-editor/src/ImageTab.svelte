@@ -40,7 +40,7 @@
     /** whether Undo and Redo can run (they follow a pending operation) */
     onHistory: (can: { undo: boolean; redo: boolean }) => void
     openPicture: () => Promise<Pixels | null>
-    /** the File menu's own rows (Open from picture library) */
+    /** the File menu's own rows (Open from image library) */
     fileItems?: FileMenuItem[]
     /** the library button's label and tooltip (Insert from image library) */
     library?: { label: string; tooltip: string }

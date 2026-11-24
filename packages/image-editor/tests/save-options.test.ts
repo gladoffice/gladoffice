@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The save options of a Save As (docs/spec/image-editor.md, Full picture editor → Formats,
+// The save options of a Save As (docs/spec/image-editor.md, Full image editor → Formats,
 // Save options): a PNG with a palette, GIF colors, dithering and frame timing, compressed
 // TIFF, lossless WebP and the card that shows them.
 import { install } from '../src/layers/model'

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture library for the library browser (docs/spec/image-editor.md, Picture library):
+// The image library for the library browser (docs/spec/image-editor.md, Image library):
 // the templates package's library module, loaded on first use as a chunk of its own (never a
 // static import: it stays out of the editor's first open and its budget), and the filters the
 // browser offers.
@@ -11,7 +11,7 @@ export type BrowseOptions = Parameters<NonNullable<Library['browse']>>[0]
 export type BrowseHit = Awaited<ReturnType<NonNullable<Library['browse']>>>['pictures'][number]
 export type PictureKind = BrowseHit['kind']
 
-/** the templates package's picture library module */
+/** the templates package's image library module */
 export const loadLibrary = (): Promise<LibraryModule> =>
   import('@gladoffice/templates/picture-library')
 

@@ -181,7 +181,7 @@ async function main() {
   const pictureOpen = pictureFirstOpen(previewPreload, report)
   errors.push(...pictureOpen.errors)
   console.log(
-    `Picture editor: first open ${(pictureOpen.bytes / 1024).toFixed(1)} KiB Brotli (cap ${PICTURE_FIRST_OPEN_BROTLI / 1024} KiB), whole editor ${(picture.sizes.editor / 1024).toFixed(1)} KiB Brotli (budget ${IMAGE_EDITOR_BROTLI / 1024} KiB), patch worker ${(picture.sizes.patch / 1024).toFixed(1)} KiB (loaded on use).`,
+    `Image editor: first open ${(pictureOpen.bytes / 1024).toFixed(1)} KiB Brotli (cap ${PICTURE_FIRST_OPEN_BROTLI / 1024} KiB), whole editor ${(picture.sizes.editor / 1024).toFixed(1)} KiB Brotli (budget ${IMAGE_EDITOR_BROTLI / 1024} KiB), patch worker ${(picture.sizes.patch / 1024).toFixed(1)} KiB (loaded on use).`,
   )
   const formats = pictureFormatChecks(report)
   errors.push(...formats.errors)

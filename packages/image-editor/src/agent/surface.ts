@@ -49,7 +49,7 @@ export interface PictureAgentHost {
 const MODEL_SIDE = 2048
 
 const PICTURE_SYSTEM_PROMPT = [
-  'You edit one picture open in the GladOffice picture editor: layers (pixels, groups, adjustment layers) with masks and blend modes, a selection, and an undo history.',
+  'You edit one picture open in the GladOffice image editor: layers (pixels, groups, adjustment layers) with masks and blend modes, a selection, and an undo history.',
   'Read with image_read before editing, then edit with image_apply. Before the first op of a group, read its fields with guide {topic}.',
   'Layers are numbered from the bottom (#0); ops change the active layer, or the layer given as "layer". Adjustments and filters keep to the selection when there is one. Coordinates are picture pixels from the top-left corner.',
   'For a picture from the GladOffice library, find it with picture_search and add it with the insertPicture op. Pictures are never generated.',
@@ -92,7 +92,7 @@ function pictureTools(): AgentToolCapability[] {
       tool: {
         name: 'picture_search',
         description:
-          'Find pictures in the GladOffice picture library (pictures are never generated): query words match subjects and styles; kinds widen the search to textures, patterns, graphics, decorations or logos. Each hit: name, subject, styles, aspect. Then the insertPicture op.',
+          'Find pictures in the GladOffice image library (pictures are never generated): query words match subjects and styles; kinds widen the search to textures, patterns, graphics, decorations or logos. Each hit: name, subject, styles, aspect. Then the insertPicture op.',
         inputSchema: {
           type: 'object',
           properties: {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The save options of a Save As (docs/spec/image-editor.md, Full picture editor → Formats,
+// The save options of a Save As (docs/spec/image-editor.md, Full image editor → Formats,
 // Save options): what each format offers and where its card starts. Loaded with the first
 // Save As or save that needs them, never in the first open.
 import type { SaveType } from '../codec'

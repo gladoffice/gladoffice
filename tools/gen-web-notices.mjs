@@ -321,7 +321,7 @@ export function generateWebNotices({
       'U-2-Net weights by Xuebin Qin et al. (Apache-2.0), in the ONNX export published with rembg (MIT); converted to fp16 weights by GladOffice (ASSET-MODIFICATIONS.md).',
     )
     add(
-      'Model: MI-GAN 512 (Places2), fp16 (picture editor AI fill)',
+      'Model: MI-GAN 512 (Places2), fp16 (image editor AI fill)',
       'MIT (code and weights)',
       'https://github.com/Picsart-AI-Research/MI-GAN',
       textsAt(join(assets, 'inpaint')),

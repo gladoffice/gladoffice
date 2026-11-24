@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Pen's work path (docs/spec/image-editor.md, Full picture editor › More selection
+// The Pen's work path (docs/spec/image-editor.md, Full image editor › More selection
 // tools): anchors joined by cubic Bézier segments, flattened into a polyline for the
 // selection, the fill and the stroke.
 import type { Point } from '../../transform'

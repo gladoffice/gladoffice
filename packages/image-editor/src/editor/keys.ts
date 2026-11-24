@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's keys: what each row of the key table does, Enter and Escape
+// The image editor's keys: what each row of the key table does, Enter and Escape
 // (docs/spec/image-editor.md, Code layout).
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { eventKey, findRow, type KeyRow } from '../keys'

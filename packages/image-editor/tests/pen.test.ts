@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The Pen (docs/spec/image-editor.md, Full picture editor › More selection tools), driven
+// The Pen (docs/spec/image-editor.md, Full image editor › More selection tools), driven
 // through its handler with a small context.
 import { describe, expect, it } from 'vitest'
 import { PictureDoc } from '../src/doc'

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Pen (docs/spec/image-editor.md, Full picture editor › More selection tools): clicks
+// The Pen (docs/spec/image-editor.md, Full image editor › More selection tools): clicks
 // add corner points, click-drag adds smooth points with handles (Alt while dragging breaks
 // them); a click on the first point closes the path; Ctrl/⌘-drag moves a point or handle and
 // Alt-drag a handle alone; Backspace or Ctrl/⌘+Z removes the last point while the path is

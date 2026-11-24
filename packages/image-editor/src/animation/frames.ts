@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The animation model (docs/spec/image-editor.md, Full picture editor → Animation): one
+// The animation model (docs/spec/image-editor.md, Full image editor → Animation): one
 // layer group marked `anim` holds the frames, its direct children, bottom first in play
 // order; the layers outside it are shared by every frame. Each frame keeps its delay in
 // `Layer.delay`. Every change here is one undo step of the layer model (`restructure`

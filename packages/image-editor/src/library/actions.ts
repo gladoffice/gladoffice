@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Insert from picture library (docs/spec/image-editor.md, Picture library): the library
+// Insert from image library (docs/spec/image-editor.md, Image library): the library
 // browser, then the chosen picture as a new layer. Loaded on first use with the browser.
 import { decode } from '../codec'
 import { fitInto } from '../pixels'
@@ -13,7 +13,7 @@ import type { LibraryPick } from './source'
 const browser = async () => (await import('./LibraryBrowser.svelte')).default
 
 /**
- * Insert from picture library: the chosen picture as a new layer named after it, centred and
+ * Insert from image library: the chosen picture as a new layer named after it, centred and
  * scaled down to fit as Add picture as layer does, active, with the Move tool chosen. One
  * undo step.
  */

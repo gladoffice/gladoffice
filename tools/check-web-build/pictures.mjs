@@ -63,7 +63,7 @@ export function imageEditorChecks(report) {
   editor += locale
   if (editor > IMAGE_EDITOR_BROTLI)
     errors.push(
-      `The picture editor is ${(editor / 1024).toFixed(1)} KiB Brotli, over its budget of ${IMAGE_EDITOR_BROTLI / 1024} KiB.`,
+      `The image editor is ${(editor / 1024).toFixed(1)} KiB Brotli, over its budget of ${IMAGE_EDITOR_BROTLI / 1024} KiB.`,
     )
   if (patch > PICTURE_PATCH_BROTLI)
     errors.push(
@@ -82,7 +82,7 @@ export function pictureFirstOpen(preload, report, cap = PICTURE_FIRST_OPEN_BROTL
   const errors =
     bytes > cap
       ? [
-          `The picture editor's first open is ${(bytes / 1024).toFixed(1)} KiB Brotli, over its cap of ${cap / 1024} KiB.`,
+          `The image editor's first open is ${(bytes / 1024).toFixed(1)} KiB Brotli, over its cap of ${cap / 1024} KiB.`,
         ]
       : []
   return { errors, bytes }
@@ -112,7 +112,7 @@ export function pictureFormatChecks(report) {
     if (!found) continue
     const file = chunk.replace(/^worker:/, '')
     if (firstOpen.has(file))
-      errors.push(`A picture format entered the picture editor's first open: ${found}`)
+      errors.push(`A picture format entered the image editor's first open: ${found}`)
     if (initial.has(file)) errors.push(`A picture format entered the initial shell: ${found}`)
     const own = ids
       .map((id) => /packages\/image-editor\/src\/formats\/([\w-]+)/.exec(id)?.[1])
@@ -129,7 +129,7 @@ export function pictureFormatChecks(report) {
   }
   for (const file of firstOpen)
     if (/avif_enc.*\.wasm$/.test(file))
-      errors.push(`The AVIF encoder entered the picture editor's first open: ${file}`)
+      errors.push(`The AVIF encoder entered the image editor's first open: ${file}`)
   const wasm = (report.sizes ?? []).find((entry) => /avif_enc[^/]*\.wasm$/.test(entry.file))
   if (wasm) sizes['avif wasm'] = wasm.brotli ?? 0
   return { errors, sizes }
@@ -157,7 +157,7 @@ export function pictureLazyErrors(report) {
     if (!firstOpen.has(chunk.replace(/^worker:/, ''))) continue
     for (const id of modules.map((m) => m.replaceAll('\\', '/')))
       if (pictureLazyModule.test(id))
-        errors.push(`A part loaded on use entered the picture editor's first open: ${id}`)
+        errors.push(`A part loaded on use entered the image editor's first open: ${id}`)
   }
   return errors
 }

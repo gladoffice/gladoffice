@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // PSD in and out with its layers, with ag-psd (MIT), loaded the first time a PSD opens or
-// saves (docs/spec/image-editor.md, Formats and Full picture editor → Layer model). Blend
+// saves (docs/spec/image-editor.md, Formats and Full image editor → Layer model). Blend
 // modes, masks, groups and adjustment layers are kept both ways; an adjustment layer goes
 // as ag-psd has it (`LayerData.psd`), turned into ours on the page; of the layer effects, the
 // four of our layer styles are kept (psd-effects.ts); a text layer is a type layer (psd-text.ts);

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's Move tool: a drag, the free transform and the arrow keys
+// The image editor's Move tool: a drag, the free transform and the arrow keys
 // (docs/spec/image-editor.md, Code layout).
 import { shapeMoves, type PictureDoc } from '../doc'
 import type { TileEdit } from '../history'

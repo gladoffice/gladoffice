@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's command search (docs/spec/command-search.md, The index and the
+// The image editor's command search (docs/spec/command-search.md, The index and the
 // adapters): the shared generic adapter over what the editor draws and its menus' models;
 // here only what it does not draw now (the rail groups' and Zoom's menu rows, the tools' modes, New adjustment
 // layer's rows, the keys with no control) and how to show those. Loaded on use.

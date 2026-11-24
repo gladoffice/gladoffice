@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Image size… (docs/spec/image-editor.md, Full picture editor → Formats).
+// Image size… (docs/spec/image-editor.md, Full image editor → Formats).
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'

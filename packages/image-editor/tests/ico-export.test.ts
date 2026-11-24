@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Save As ICO is an export (docs/spec/image-editor.md, Full picture editor → Formats, ICO
+// Save As ICO is an export (docs/spec/image-editor.md, Full image editor → Formats, ICO
 // out): the icon is written and the picture and its tab stay as they were.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'

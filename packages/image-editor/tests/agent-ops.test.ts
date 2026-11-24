@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's AI ops one by one (docs/spec/image-editor.md, AI): every adjustment
+// The image editor's AI ops one by one (docs/spec/image-editor.md, AI): every adjustment
 // and filter run through image_apply with values, and the select, layer and paint ops that
 // agent.test.ts does not run, each checked on the pixels, the selection or the layers.
 import { describe, expect, it, vi } from 'vitest'
@@ -28,7 +28,7 @@ import type { TextSpec } from '../src/text/commit'
 import { blank } from '../src/pixels'
 import { at, solid } from './harness'
 
-// the app's picture library, as picture_search sees it
+// the app's image library, as picture_search sees it
 const searches: { query: string; options: Record<string, unknown> }[] = []
 vi.mock('@gladoffice/templates/picture-library', () => ({
   pictureLibrary: {
@@ -514,7 +514,7 @@ describe('layer and paint ops', () => {
 })
 
 describe('picture_search', () => {
-  it('searches the picture library with the query, limit and kinds, and rejects an empty query', async () => {
+  it('searches the image library with the query, limit and kinds, and rejects an empty query', async () => {
     const doc = picture()
     const surface = createPictureAgentSurface({
       doc: () => doc,

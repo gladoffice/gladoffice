@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// A page of a PDF as a picture (docs/spec/image-editor.md, Full picture editor → Formats):
+// A page of a PDF as a picture (docs/spec/image-editor.md, Full image editor → Formats):
 // drawn by PDFium (@embedpdf/pdfium), the renderer the PDF editor loads, from the same
 // package and WebAssembly file, so the browser fetches it once for both. Loaded when a PDF
 // first opens here.

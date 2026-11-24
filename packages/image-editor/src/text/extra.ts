@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Text options the text pack adds (docs/spec/image-editor.md, Full picture editor →
+// The Text options the text pack adds (docs/spec/image-editor.md, Full image editor →
 // Text): orientation, stroke and shadow, kept in the editor's `TextBox.extra`.
 
 export interface TextExtra {

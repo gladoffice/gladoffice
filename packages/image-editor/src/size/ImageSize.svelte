@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Image size… (docs/spec/image-editor.md, Full picture editor → Formats): width and
+<!-- Image size… (docs/spec/image-editor.md, Full image editor → Formats): width and
      height in pixels, or a percent, with Keep proportions on; OK resizes every layer as one
      undo step. Loaded when the command is first chosen. -->
 <script lang="ts">

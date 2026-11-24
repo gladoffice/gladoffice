@@ -17,7 +17,7 @@ import {
 import type { Key } from '../i18n'
 
 /**
- * what the file picker accepts: what the Picture editor opens (its `ACCEPT` in
+ * what the file picker accepts: what the Image editor opens (its `ACCEPT` in
  * shell.svelte.ts, which this module must not load; a test keeps the two equal)
  */
 export const BATCH_ACCEPT =
@@ -216,7 +216,7 @@ export async function batchOutput(
   }
 }
 
-/** the picture editor's own codecs: decode, Image size's resize and the format writers */
+/** the image editor's own codecs: decode, Image size's resize and the format writers */
 export const pictureCodec: BatchCodec = {
   decode: (file) => decode(file),
   resize: resizePixels,

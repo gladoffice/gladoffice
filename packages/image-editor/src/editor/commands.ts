@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's pending operations, Undo and Redo, modes, layers and tool choice
+// The image editor's pending operations, Undo and Redo, modes, layers and tool choice
 // (docs/spec/image-editor.md, Code layout).
 import { blank } from '../pixels'
 import type { Pending } from '../pending'

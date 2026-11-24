@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's strings (docs/spec/image-editor.md); English is the source and
+// The image editor's strings (docs/spec/image-editor.md); English is the source and
 // defines the key set.
 export const en = {
   title: 'Edit image',
@@ -204,7 +204,7 @@ export const en = {
   reset: 'Reset',
   ok: 'OK',
   history: 'History',
-  // picture library
+  // image library
   libraryOpen: 'New from image library',
   libraryInsert: 'Insert from image library',
   // the library button after Quick access (shell.md, Editor families › Library button)
@@ -415,7 +415,7 @@ export const en = {
   editText: 'Edit text',
   // History step name: a text layer's characters restyled from the options bar, no box open
   textStyle: 'Text style',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation): the Frames group's
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation): the Frames group's
   // name, the frame strip under the canvas and its history step names
   frames: 'Frames',
   animation: 'Animation',

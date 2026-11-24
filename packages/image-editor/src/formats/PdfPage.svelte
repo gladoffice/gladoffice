@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- The page of a PDF to open (docs/spec/image-editor.md, Full picture editor → Formats):
+<!-- The page of a PDF to open (docs/spec/image-editor.md, Full image editor → Formats):
      its number and its thumbnail, asked when the PDF has more than one page. -->
 <script lang="ts">
   import DialogHeader from '../DialogHeader.svelte'

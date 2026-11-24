@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Vertical text, stroke and shadow (docs/spec/image-editor.md, Full picture editor → Text),
+// Vertical text, stroke and shadow (docs/spec/image-editor.md, Full image editor → Text),
 // drawn when a text with them is committed; loaded by src/text/commit.ts only then.
 // Vertical text follows `writing-mode: vertical-rl` with `text-orientation: mixed`: the lines
 // are columns from the right, the characters of East Asian scripts stand upright one under

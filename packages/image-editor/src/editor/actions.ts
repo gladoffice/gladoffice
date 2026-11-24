@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's longer actions: Patch and Content-aware fill, the Image menu, new
+// The image editor's longer actions: Patch and Content-aware fill, the Image menu, new
 // layers, cut, copy and paste, and a dropped picture (docs/spec/image-editor.md, Code layout).
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'

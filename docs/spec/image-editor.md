@@ -31,7 +31,7 @@ still works: shell.md, Stored data from older versions.
    Shared editor File menu) like every other editor.
 
 Our own code, no editor packages (no Fabric, tui, Filerobot or miniPaint). The full
-picture editor and editing in a linked tab are Alpha since 2026-11-11 (Full picture editor
+image editor and editing in a linked tab are Alpha since 2026-11-11 (Full image editor
 and Linked tab, below); the patch at content-aware quality on large areas stays a Beta item
 in `TODO.md`.
 
@@ -650,7 +650,7 @@ the status bar's zoom group, not on the rail (above).
   it later), Filter (each pack's filters).
   **The Image menu has submenus** (owner decision, 2026-11-21; Photoshop's Image menu):
   **Adjustments ▸** | Image size…, Canvas size…, Fit canvas to content | **Image rotation ▸**
-  | Remove background…, Recognize text (OCR)… | Insert from picture library… (what other
+  | Remove background…, Recognize text (OCR)… | Insert from image library… (what other
   packs add to the Image menu, after the owner's list). Adjustments holds every adjustment
   in Photoshop's order and groups: Brightness/Contrast…, Levels…, Curves… | Hue/Saturation…,
   HSL…, Temperature/Tint…, Color balance…, Black & white…, Photo filter…, Channel mixer… |
@@ -982,7 +982,7 @@ step: the second counts from the end of the last`.
   Safari) and no default desktop (Windows, macOS, GNOME, KDE) takes Ctrl/⌘+Alt+Shift+T
   (Chrome's Ctrl+Shift+T and Shift+Alt+T need those modifiers exactly), and the editor's
   only other T key is Shift+T, the text group's next tool. Ctrl+G does nothing until layer groups exist
-  (Full picture editor, Layer model).
+  (Full image editor, Layer model).
 - **Keyboard shortcuts list:** a dialog with every shortcut by section (Tools, Colours,
   Selection, Layers, Image, View, History, File), in the shared list
   (`@gladoffice/ui/svelte/ShortcutsDialog.svelte`, editors.md, Keyboard shortcuts button); it opens with `?` and from a keyboard button in the status bar, and
@@ -1154,7 +1154,7 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
 - The entries register through the frame (`src/packs/library.ts`); the editor component
   does not change.
 
-## Full picture editor (owner, 2026-11-11; Alpha, after the tools series)
+## Full image editor (owner, 2026-11-11; Alpha, after the tools series)
 
 The same editor, the same two entries; the light version's name stays for what it was.
 Everything here is JavaScript only (no new WASM), our own code, and loads on use unless it
@@ -1545,7 +1545,7 @@ such a file is first opened or saved; the first bytes decide, not the name.
 - **A page of a PDF** in: the repository's existing PDF renderer draws the chosen page as
   the picture (150 dpi, at most 4096 px on the longer side). A PDF with more than one page
   asks for the page first (a small dialog with the page number and its thumbnail). The
-  renderer is the one the PDF editor loads, in its own chunks, never in the picture editor's.
+  renderer is the one the PDF editor loads, in its own chunks, never in the image editor's.
 - **Camera RAW** (DNG, CR2, CR3, NEF, ARW, ORF, RW2, RAF) in, by the embedded JPEG preview
   only: our reader finds the largest JPEG the file carries (TIFF IFDs and their sub-IFDs and
   maker notes; CR3's ISO box file; RAF's header offset) and opens it with its orientation.
@@ -1672,7 +1672,7 @@ the image after applying a pending transform`; E2E (`e2e/web/image-editor-rotate
   Cancel or Escape changes nothing. There is no live preview: the result shows on OK.
   Budgets: the row's label and the dialog's strings are in the late dictionary
   (`src/late/`: the strings of parts that load on use, loaded with them), and the dialog and its maths load when
-  the row is chosen, so the picture editor's first open does not grow. The history step
+  the row is chosen, so the image editor's first open does not grow. The history step
   keeps the row's name in the language it was made in (the label is not a key of the main
   dictionary, whose lookup shows it as given). The AI's `rotate` op takes the same angle
   (`angle`, AI › Apply) and runs this code.
@@ -1712,7 +1712,7 @@ so`, `JPEG XL opens where the browser decodes it and says why where it does not`
 page opens as a picture at the chosen page`; E2E `image-editor-formats.spec.ts`: `a TGA
 and a page of a PDF open in the Image tab and the picture saves as TGA`;
 `tools/tests/check-web-build-lazy.test.mjs`: the existing `the picture formats stay out of the
-picture editor's first open` covers the new modules.
+image editor's first open` covers the new modules.
 
 More acceptance, moved from conversions.md (`packages/image-editor/tests/`): `image size
 resizes every layer and keeps proportions` (`image-size.test.ts`), `the quality slider
@@ -1876,7 +1876,7 @@ Owner rule, 2026-11-11, for the full editor, the library browser and linked tabs
 simple; keep JavaScript and WASM light (our own small code first, else the smallest library
 with a permissive licence); load everything on use.
 
-- **Nothing new in the first open.** The picture editor's first open does not grow beyond
+- **Nothing new in the first open.** The image editor's first open does not grow beyond
   its size at the end of the tools series (the final build of that series records it; the
   check's cap is that size rounded up to the next KiB). Each tool, filter, adjustment and
   dialog of the full editor is a module of its own, loaded when first used; so are the
@@ -1947,7 +1947,7 @@ E2E Chromium (one spec a package, `e2e/web/image-editor-<part>.spec.ts`):
 
 ## AI (owner-delegated decision, 2026-11-12)
 
-The picture editor works with the AI as Docs, Sheets, Slides, PDF and Music do
+The image editor works with the AI as Docs, Sheets, Slides, PDF and Music do
 (agent-editors.md: shared catalogs, guides, the `*_read` / `*_apply` conventions; ai.md).
 Every AI control is hidden until a provider is configured; AI edits go through the same
 undoable operations as the user's own. Nothing of this is in the editor's first open: the
@@ -2006,7 +2006,7 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     afterwards; when the cut-out model leaves every pixel as it was, the op is rejected with
     that reason instead of reporting a change;
   - **frames:** make an animation, a frame's delay, the frames' order, add and delete a
-    frame, the loop, flatten frames to layers (Full picture editor → Animation); in the app
+    frame, the loop, flatten frames to layers (Full image editor → Animation); in the app
     only, since the CLI opens and saves no animation;
   - **retouch**: spot healing, healing brush, clone stamp, dodge or burn, blur or
     sharpen brush as strokes along a list of points (Retouch ops, below).
@@ -2155,7 +2155,7 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
   guide with their fields`; CLI: `image apply heals a spot and clones in a PNG on disk`;
   E2E (`e2e/web/image-editor-agent.spec.ts`): `the assistant clones and dodges a picture
   as undoable steps`
-- `the agent surface stays out of the picture editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
+- `the agent surface stays out of the image editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
 - `move and transform shift, scale and rotate the pixels of a layer through the agent`
 - `canvas size extends about an anchor and fills the new area of the bottom layer`
@@ -2258,7 +2258,7 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
 mirrored as its irot and imir say, once`.
 - **PSD** (ag-psd, MIT) opens as its layers with their names, visibility and opacity, each
   placed at its offset on a layer the size of the picture; a group's layers open in its
-  place. Since the full picture editor (2026-11-12; Full picture editor, Layer model)
+  place. Since the full image editor (2026-11-12; Full image editor, Layer model)
   blend modes, layer masks, groups (nested, with their opacity and blend mode) and the
   adjustment layers PSD has (brightness/contrast, hue/saturation, curves, levels, colour
   balance, black and white, threshold, gradient map, invert) are kept both ways; layer
@@ -2268,9 +2268,9 @@ mirrored as its irot and imir say, once`.
   animation, a frame for each visible layer from the bottom, each drawn over the frames
   before it, looping, each frame shown for its layer's own delay (a GIF opened with its
   frames) or 100 ms; 256 colours a frame unless the save options say fewer, 1-bit
-  transparency (Full picture editor → Formats, Save options). A picture with a Frames group
+  transparency (Full image editor → Formats, Save options). A picture with a Frames group
   writes its frames (each whole), delays and loop instead, with the same colours and
-  dithering (Full picture editor → Animation), and so do APNG and animated WebP.
+  dithering (Full image editor → Animation), and so do APNG and animated WebP.
 - **TIFF** with UTIF.js (utif2, MIT, already used by Docs for embedded TIFFs). UTIF.js
   trusts a file's directories (it loops on a directory chain that points back, reads as
   many values as a tag claims, follows sub-IFDs without end), so a file reaches it only
@@ -2517,8 +2517,8 @@ Image library (`tests/library.test.ts`):
 - `a subject chip searches that subject`
 - `a picture's title is its subject and style in the interface language`
 - `the library browser shows 60 pictures and more as it scrolls`
-- `insert from the picture library adds a fitted layer as one undo step and chooses Move`
-- `open from the picture library opens the picture as a new document`
+- `insert from the image library adds a fitted layer as one undo step and chooses Move`
+- `open from the image library opens the picture as a new document`
 - `a new image with the library template opens the browser and the choice becomes its image`
 - `the library new link makes an Image tab with the library template` (`apps/web/tests/new-links.test.ts`)
 
@@ -2533,7 +2533,7 @@ Hosts (`apps/docs`, `apps/sheets`, `packages/artboard`, `apps/pdf`):
 Standalone (`apps/web`, E2E Chromium `e2e/web/image-editor.spec.ts`):
 
 - `Home opens a new Picture tab and a picture file opens in it`
-- `the picture editor draws, undoes and saves a PNG`
+- `the image editor draws, undoes and saves a PNG`
 - `a PSD opens with its layers and saves as TIFF`
 - `a HEIC opens where the browser decodes HEVC, and says why where it does not`
 - `the tool rail's flyout chooses the ellipse and keys switch tools, colours and zoom`
@@ -2599,5 +2599,5 @@ E2E (`e2e/web/image-editor-pending.spec.ts`, Chromium):
 
 `tools/tests/check-web-build-lazy.test.mjs`: `the picture formats stay out of the picture
 editor's first open`; `the adjustments, the magnetic lasso and the shortcuts list stay out
-of the picture editor's first open`; `the library browser stays out of the picture editor's
+of the image editor's first open`; `the library browser stays out of the image editor's
 first open`.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's text box (docs/spec/image-editor.md, Code layout).
+// The image editor's text box (docs/spec/image-editor.md, Code layout).
 import { recomposite } from './canvas'
 import type { EditorState } from './state.svelte'
 

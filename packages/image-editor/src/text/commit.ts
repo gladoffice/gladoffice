@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Text tool's commit (docs/spec/image-editor.md, Tools → Text; Full picture editor →
+// The Text tool's commit (docs/spec/image-editor.md, Tools → Text; Full image editor →
 // Text): the text box drawn into a new layer named after its text. Loaded when a text is first
 // committed. The editor's Text tool gives the box's place, text, font, size, bold and colour;
 // `box` carries what a pack's Text options add (vertical text, stroke, shadow) and the CSS the

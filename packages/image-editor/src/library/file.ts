@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A library picture as a file (docs/spec/libraries.md, 3 and 7): its bytes fetched from the
-// picture library, for a new Image tab, an applied document or a design editor's insert.
+// image library, for a new Image tab, an applied document or a design editor's insert.
 import type { OfficeFile } from '@gladoffice/platform'
 import type { LibraryPick } from './source'
 

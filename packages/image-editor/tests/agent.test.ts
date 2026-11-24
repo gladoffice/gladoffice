@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's AI (docs/spec/image-editor.md, AI): image_read, image_apply and the
+// The image editor's AI (docs/spec/image-editor.md, AI): image_read, image_apply and the
 // guide, from the same op catalogue, without a browser; and the Picture tab's agent surface.
 import { describe, expect, it } from 'vitest'
 import { ADJUSTMENTS } from '../src/adjust/registry'
@@ -346,7 +346,7 @@ describe('picture agent ops', () => {
     })
     // without the app's library (the command line) the op says why
     expect(await applyImageOps(doc, [{ op: 'insertPicture', name: 'cat-001.webp' }])).toMatchObject({
-      failure: { error: /picture library/ },
+      failure: { error: /image library/ },
     })
   })
 })

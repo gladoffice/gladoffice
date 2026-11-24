@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Saving in the Image tab (docs/spec/image-editor.md, Full picture editor → Formats;
+// Saving in the Image tab (docs/spec/image-editor.md, Full image editor → Formats;
 // usability review, 2026-11-13): the Quality card of a Save As sits in the middle of the
 // canvas, and a layered image saved to a flat format says once that the layers are not in it.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

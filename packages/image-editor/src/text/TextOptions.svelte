@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- The text pack's Text options (docs/spec/image-editor.md, Full picture editor → Text):
+<!-- The text pack's Text options (docs/spec/image-editor.md, Full image editor → Text):
      orientation, stroke and shadow; loaded when the Text tool is first chosen. -->
 <script lang="ts">
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'

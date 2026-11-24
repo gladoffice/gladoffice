@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Shortcut display (docs/spec/quality.md): on a Mac the picture editor shows ⌘ ⌥ ⇧ in Apple's
+// Shortcut display (docs/spec/quality.md): on a Mac the image editor shows ⌘ ⌥ ⇧ in Apple's
 // order, in its tooltips and in its Keyboard shortcuts list.
 import { waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -23,7 +23,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it('the picture editor shows Mac keys on a Mac', async () => {
+it('the image editor shows Mac keys on a Mac', async () => {
   const { $ } = mountEditor({ packs: [] })
   expect($('[data-pe-new-layer]')!.title).toBe('New layer (⇧⌘N)')
   await press('?', { shiftKey: true })

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's selection commands (docs/spec/image-editor.md, Code layout).
+// The image editor's selection commands (docs/spec/image-editor.md, Code layout).
 import {
   bounds,
   clearSelected,

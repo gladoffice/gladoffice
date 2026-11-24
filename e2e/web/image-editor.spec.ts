@@ -25,7 +25,7 @@ test('Home opens a new Picture tab and a picture file opens in it', async ({ pag
   await expect(opened.locator('[data-pe-layer]')).toHaveCount(1)
 })
 
-test('the picture editor draws, undoes and saves a PNG', async ({ page }, testInfo) => {
+test('the image editor draws, undoes and saves a PNG', async ({ page }, testInfo) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')

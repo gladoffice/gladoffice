@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's canvas (docs/spec/image-editor.md, Code layout): the flattened picture,
+// The image editor's canvas (docs/spec/image-editor.md, Code layout): the flattened picture,
 // the marching ants and what is drawn over the picture.
 import { bounds, outlinePaths } from '../selection'
 import { edgeHandles, type Box, type Point } from '../transform'
