@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
 import { LANGS } from '@gladoffice/i18n'
 import { describe, expect, it } from 'vitest'
 import { loadOptimizeStrings, optimizeEnglish } from '.'
@@ -8,6 +9,13 @@ const placeholders = (value: string) => [...value.matchAll(PLACEHOLDER)].map((m)
 const keys = Object.keys(optimizeEnglish).sort()
 
 describe('the Optimized SVG panel strings', () => {
+  it('every language loads through a static import the build can bundle', () => {
+    // Vite leaves a template-literal import from the module's own folder untouched, so the
+    // built app asked for a .ts file that is not there.
+    const source = readFileSync(new URL('./index.ts', import.meta.url), 'utf8')
+    expect(source).not.toMatch(/import\(`/)
+  })
+
   it.each(LANGS.filter((lang) => lang !== 'en'))(
     '%s has every key with the same placeholders, in its own words',
     async (lang) => {
