@@ -18,7 +18,7 @@ function worded(error: unknown): unknown {
 }
 
 /** What a `.gladsheet` opens as: its Excel package and the cells a person should review. */
-export interface OpenedGladsheet {
+interface OpenedGladsheet {
   xlsx: Uint8Array
   /** the cells, rows and names of the check's review issues (`Summary!B2`), each once */
   review: string[]
