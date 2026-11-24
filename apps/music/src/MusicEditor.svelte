@@ -59,6 +59,7 @@
   import Transpose from './Transpose.svelte'
   import NotePalette from './NotePalette.svelte'
   import MusicToolbar from './MusicToolbar.svelte'
+  import MusicBanners from './MusicBanners.svelte'
   import { readMetronome, writeMetronome, type MetronomeSettings } from './metronome'
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
   import { isSilent, melodyIsEmpty } from './starter'
@@ -1341,32 +1342,16 @@
   <div class="music-body">
     <!-- the banners lie over the score's top edge: the staff never moves (Editor, New song) -->
     <div class="music-score-area">
-      <div class="music-banners">
-        {#if notesTracks(controller.doc).length && melodyIsEmpty(controller.doc)}
-          <div class="music-banner" role="status">
-            <span>{t('emptyMelody')}</span>
-            <button type="button" class="music-tool" onclick={() => void onOpenExample()}
-              >{t('openExample')}</button
-            >
-            {#if musicLibrary}
-              <a class="music-tool" href={musicLibrary.href} onclick={openMusicLibrary}
-                >{t('musicLibrary')}</a
-              >
-            {/if}
-          </div>
-        {/if}
-        {#if suggestion}
-          <div class="music-banner music-suggestion" role="status">
-            <span>{t('suggestPreview')}</span>
-            <button type="button" class="music-primary" onclick={acceptSuggestion}
-              >{t('accept')}</button
-            >
-            <button type="button" class="music-tool" onclick={() => (suggestion = null)}
-              >{t('cancel')}</button
-            >
-          </div>
-        {/if}
-      </div>
+      <MusicBanners
+        {strings}
+        emptyMelody={notesTracks(controller.doc).length > 0 && melodyIsEmpty(controller.doc)}
+        {musicLibrary}
+        {onOpenExample}
+        onMusicLibrary={openMusicLibrary}
+        suggesting={!!suggestion}
+        onAccept={acceptSuggestion}
+        onCancel={() => (suggestion = null)}
+      />
       <ScoreView
         {controller}
         {player}
