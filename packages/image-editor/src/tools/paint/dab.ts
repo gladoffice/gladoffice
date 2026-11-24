@@ -63,12 +63,9 @@ export function dabTool<S extends DabState>(
     },
     up() {
       if (!stroke) return
-      // the pen catches up with the pointer (Smoothing)
+      // the pen catches up with the pointer (Smoothing); the commit recomposites the picture
       const end = stroke.smoother.end()
-      if (end) {
-        stroke.s.to(...end)
-        ctx.recomposite(stroke.s.box)
-      }
+      if (end) stroke.s.to(...end)
       ctx.doc.commit(stroke.edit)
       stroke = null
     },

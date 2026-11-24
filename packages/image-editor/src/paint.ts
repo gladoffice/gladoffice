@@ -21,11 +21,8 @@ export const STRING_PX = 60
 export class Smoother {
   private x = NaN
   private y = NaN
-  /** the pointer's last point */
-  private px = NaN
-  private py = NaN
-  /** the pen's pressure at the pointer's last point */
-  private pressure = 1
+  /** the pointer's last point and pressure */
+  private last: [number, number, number] = [NaN, NaN, 1]
   /** the way the pointer has travelled since the press */
   private travelled = 0
   private readonly radius: number
@@ -33,15 +30,14 @@ export class Smoother {
     this.radius = (Math.min(0.9, Math.max(0, amount)) * STRING_PX) / Math.max(1e-6, zoom)
   }
   push(x: number, y: number, pressure = 1): [number, number] {
-    this.pressure = pressure
+    const [lx, ly] = this.last
+    this.last = [x, y, pressure]
     if (Number.isNaN(this.x)) {
-      this.x = this.px = x
-      this.y = this.py = y
+      this.x = x
+      this.y = y
       return [x, y]
     }
-    this.travelled += Math.hypot(x - this.px, y - this.py)
-    this.px = x
-    this.py = y
+    this.travelled += Math.hypot(x - lx, y - ly)
     const radius = Math.min(this.radius, this.travelled / 2)
     const d = Math.hypot(x - this.x, y - this.y)
     if (d > radius) {
@@ -53,7 +49,9 @@ export class Smoother {
   }
   /** the pointer's last point and pressure when the pen trails it (the stroke's catch-up on release), else null */
   end(): [number, number, number] | null {
-    return Number.isNaN(this.px) || (this.x === this.px && this.y === this.py) ? null : [this.px, this.py, this.pressure]
+    const [x, y] = this.last
+    // NaN before the first point: no catch-up
+    return this.x - x || this.y - y ? this.last : null
   }
 }
 
