@@ -120,11 +120,12 @@ test('image Patch shows a percentage and Cancel leaves the picture and its undo 
     await expect(root.locator('.pe-notice')).toBeHidden()
     await expect(root.locator('[data-pe-long-cancel]')).toHaveCount(0)
   })
-  // nothing patched, no step: the rectangle stays and the next Undo undoes it
-  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
+  // nothing patched, no step: the rectangle stays (Select all is a step of its own: the
+  // selection is part of the history)
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down', 'Select all'])
   await expect.poll(() => colour(-160, -70)).toEqual(BLACK)
   await page.waitForTimeout(500)
-  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
+  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down', 'Select all'])
   await expect.poll(() => colour(-160, -70)).toEqual(BLACK)
   await expect(root.locator('.pe-notice')).toBeHidden()
 })
