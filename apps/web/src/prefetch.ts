@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { platform, type EditorKind } from '@gladoffice/platform'
 import { editorsUsedBefore, usedEditors } from './editor-use'
+import { scheduleIdle } from './idle'
+
+export { scheduleIdle }
 
 /**
  * The desktop app carries every editor's files on disk (docs/spec/desktop.md, Web-only
@@ -69,13 +72,6 @@ let pumping = false
 /** the installed app's unmetered prefetch stops when the connection turns metered */
 let stopWhenMetered = false
 const AT_ONCE = 4
-
-export function scheduleIdle(callback: () => void, timeout = 6000): void {
-  if ('requestIdleCallback' in window) window.requestIdleCallback(callback, { timeout })
-  // Safari: a short yield (an idle period's length), not seconds before every file; a
-  // timer, not a frame, so a hidden tab keeps downloading
-  else globalThis.setTimeout(callback, 50)
-}
 
 interface ConnectionHint {
   saveData?: boolean

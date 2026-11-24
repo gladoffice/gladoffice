@@ -17,7 +17,8 @@ import type { RecentSort } from '../../recent-order'
 import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
-import { autosave, restoredFrom } from './save'
+import { autosave, autosaveWhenIdle, restoredFrom, unsavedEdit } from './save'
+import { watchInput } from '../../idle'
 import {
   beginRename,
   createTab,
@@ -389,9 +390,11 @@ export function startWorkspace(): void {
   })
   // Editors report each edit, so a tab with none since its last copy is not serialized
   // again (docs/spec/quality.md, Data safety); a hidden page still captures every one.
+  // Each capture waits for input to rest, as an edit's does.
+  watchInput(window)
   window.setInterval(() => {
     for (const tab of workspace.tabs)
-      if (tab.dirty && tab.generation !== tab.copiedGeneration) void autosave(tab)
+      if (unsavedEdit(tab)) autosaveWhenIdle(tab, () => unsavedEdit(tab))
   }, 15_000)
   // File › Rename… in an editor in this page (an editor in a frame sends the command)
   window.addEventListener('gladoffice-rename-request', () => {
