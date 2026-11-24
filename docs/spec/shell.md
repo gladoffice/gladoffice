@@ -3471,7 +3471,7 @@ it starts with Open and Open with.
    the interface language, as Version history), so the File menu holds no string of it and an
    editor on its own shows no row. Acceptance: `File lists Open folder… under Open only when
    the shell offers it` (`packages/ui/tests/file-menu.test.ts`), `the File menu offers Open
-   folder… only in the desktop app` (`apps/web/tests/file-menu-offer.test.ts`), `Open folder
+   folder… only in the desktop app` (`apps/web/tests/workspace-file-menu.test.ts`), `Open folder
    opens a package folder and says when a folder is not one`
    (`packages/platform/tests/platform-folders.test.ts`).
 
