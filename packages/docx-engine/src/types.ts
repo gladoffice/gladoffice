@@ -1057,6 +1057,8 @@ export interface FormulaDisplay {
   omml?: string
   /** LaTeX source recovered by ommlToLatex; enables full re-editing (absent = token edits only) */
   latex?: string
+  /** m:oMathParaPr/m:jc left or right (absent = centred, Word's centerGroup default) */
+  align?: 'left' | 'right'
 }
 
 /** One axis of an embedded chart (c:catAx / c:valAx / c:dateAx) */

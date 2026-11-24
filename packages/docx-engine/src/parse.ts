@@ -8,7 +8,7 @@ import { parseCustGeom } from '@gladoffice/pptx-engine/custgeom'
 import { parseChartPartXml } from './chart'
 import { findInkRuns, stripInkRuns } from './ink'
 import { isMetafileMime, isTiffMime, metafileToDataUrl, tiffToDataUrlAsync } from './image-decoders'
-import { ommlFragmentsOf, ommlToLatex, ommlToMathML } from './math'
+import { displayMathAlign, ommlFragmentsOf, ommlToLatex, ommlToMathML } from './math'
 import { splitXmlChildren } from './generate'
 import { NOTE_PART_PATH, parseNotesXml, type NoteCharStyles } from './notes'
 import { scanBody, type BodyElement } from './scan'
@@ -1066,9 +1066,10 @@ async function buildBlock(
   // display equations (oMathPara / math-only paragraphs) stay protected as a
   // whole; paragraphs mixing math with plain text fall through to
   // buildTextParagraph, where each m:oMath becomes an atomic inline math run
+  // Word: a bare m:oMath next to text (even a space) is inline, not a display block
   if (
     detect.includes('<m:oMath') &&
-    (detect.includes('<m:oMathPara') || plainText(detect).trim() === '')
+    (detect.includes('<m:oMathPara') || plainText(detect) === '')
   ) {
     const tokens = mathTokens(detect)
     const omml = ommlFragmentsOf(detect).join('')
@@ -1076,6 +1077,7 @@ async function buildBlock(
     // plain runs keeps the flat token strip so the surrounding text stays visible
     const mathml = plainText(detect).trim() === '' ? ommlToMathML(omml) : ''
     const latex = omml ? ommlToLatex(omml) : null
+    const align = displayMathAlign(detect)
     return {
       ...base,
       type: 'passthrough',
@@ -1086,6 +1088,7 @@ async function buildBlock(
         ...(mathml ? { mathml } : {}),
         ...(omml ? { omml } : {}),
         ...(latex ? { latex } : {}),
+        ...(align && align !== 'center' ? { align } : {}),
       },
     }
   }
@@ -4239,9 +4242,13 @@ function extractRuns(
         walk(childrenOf(node), link, next)
       } else if (name === 'w:r') {
         handleRun(node, link, rev)
+      } else if (name === 'm:oMathPara') {
+        // a display equation in a cell, textbox or mixed paragraph: its m:oMath zones
+        walk(childrenOf(node), link, rev)
       } else if (name === 'm:oMath') {
         // atomic inline formula; the raw fragment saves verbatim on regeneration
-        const omml = mathFragments[mathIndex++]
+        // (callers without the paragraph's source text get the parsed fragment)
+        const omml = mathFragments[mathIndex++] ?? serializeXNode(node)
         if (omml) pushRun({ text: mathTokens(omml).join(''), math: { omml } }, rev)
       } else if (name === 'w:hyperlink') {
         const attrs = attrsOf(node)
@@ -5503,6 +5510,11 @@ function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: nu
         }
       : undefined
     const runs = extractRuns(p, ctx, [], [], true)
+    const mathPara = findChild(p, 'm:oMathPara')
+    const mathAlign =
+      mathPara && runs.every((r) => r.math || !r.text.trim())
+        ? (displayMathAlign(serializeXNode(mathPara)) ?? 'center')
+        : undefined
     const format = inheritStyleBreakFlags(
       withCharIndents(
         extractParaFormat(pPr ?? {}, ctx.themeColors),
@@ -5525,6 +5537,8 @@ function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: nu
     const markSz = cellRef ? emptyParaSizeHalfPoints(p, pPr, true) : undefined
     richParas.push({
       ...format,
+      // Word aligns a display equation by its m:jc, never by the paragraph's w:jc
+      ...(mathAlign ? { align: mathAlign } : {}),
       ...(cellStyleId ? { styleId: cellStyleId } : {}),
       ...(emptySz ? { emptyRunSizeHalfPoints: emptySz } : {}),
       ...(emptyFont ? { emptyRunFontFamily: emptyFont } : {}),

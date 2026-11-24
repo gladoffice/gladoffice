@@ -694,6 +694,10 @@ export function protectedDomSpec(node: PmNode): DomSpec {
   if ((formulaDisplay as FormulaDisplay | null)?.tokens?.length) {
     attrs.class += ' doc-protected-formula'
     if ((formulaDisplay as FormulaDisplay).mathml) attrs.class += ' doc-protected-formula-display'
+    // m:oMathParaPr/m:jc: Word draws a left- or right-justified display equation there
+    const align = (formulaDisplay as FormulaDisplay).align
+    if (align === 'left' || align === 'right')
+      attrs.style = `${attrs.style ? `${attrs.style};` : ''}text-align:${align}`
     return [
       'div',
       attrs,

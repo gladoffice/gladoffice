@@ -61,4 +61,25 @@ Tests:
   `the last page's footnote area ends at the bottom margin line`,
   `the anchored footnote area draws each entry in its own style`
 
+## 6. OMML equations
+
+- **Display or inline.** An `m:oMathPara` is a display equation, and so is a paragraph
+  whose only content is a bare `m:oMath`. A bare `m:oMath` next to any text of its
+  paragraph, even a space, is inline: it flows with that text.
+- **Alignment.** A display equation is placed by `m:oMathParaPr/m:jc`: `left` and
+  `right` as given, `center` and `centerGroup` (the default) centred; the paragraph's own
+  `w:jc` does not move it.
+- **Everywhere.** A display equation inside a table cell (or another nested paragraph) is
+  kept and drawn as math, aligned by its `m:jc`.
+
+Tests:
+
+- `packages/docx-engine/tests/math-display.test.ts`:
+  `oMathPara jc sets the display equation's alignment`,
+  `a bare oMath next to text in its paragraph is an inline run`,
+  `a display equation inside a table cell is kept`
+- `apps/docs/tests/math-display-align.test.ts`:
+  `a display equation is drawn at its m:jc alignment`,
+  `a display equation inside a table cell is drawn as math`
+
 <!-- Sections 3 onwards are filled in by the fix that lands them. -->
