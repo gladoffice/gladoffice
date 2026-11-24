@@ -466,7 +466,7 @@ the mode switch open what they name`.
   frames; the dialog shows "Frame n of total" with Cancel, which saves nothing. Video
   frames have even pixel sizes and a white ground when no background is chosen; the frame
   sequence keeps the exact size and transparency. Lottie JSON opens as a new SVG document.
-  The tabs run Static SVG, PNG, PDF, then the animated ones (Animated SVG, Lottie, dotLottie,
+  The tabs run Static SVG, PNG, PDF, then the animated ones (Animated SVG, Optimized SVG, Lottie, dotLottie,
   Video, GIF, Frame sequence); the strip wraps to a second row where they do not fit in one,
   so every tab stays visible. Without animation the Video, GIF and Frame sequence tabs are disabled
   and say why ("Add animation to export video or GIF."). Options that do not apply to a
@@ -475,6 +475,62 @@ the mode switch open what they name`.
   the animated SVG adds "-animated", so it never replaces the static one. A frame export
   says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
   nothing of the editor runs in it.
+- **Optimized SVG** (owner decisions, 2026-11-24, Alpha; like Inkscape's "Optimized SVG"):
+  a tab after Animated SVG that writes the drawing as the saved file's artwork (animated
+  when it has tracks or attached parts, else static; the Text choice applies) run through
+  **SVGO** 4.1.0 (MIT; `io/svg-optimize.ts`, its browser build `svgo/browser` loaded with
+  `import()` only when the tab is chosen; its options panel `OptimizeOptions.svelte` loads
+  the same way). The editor's model and editor-only attributes (`data-name`,
+  `data-gladoffice-*`) are always left out; CSS `@keyframes`, SMIL, `<title>` and `<desc>`
+  stay. It is an export, lossy for editing: reopening it gives a plain SVG without the
+  timeline, bones or layer names, and the tab says so in one line ("A smaller plain SVG for
+  the web: reopening it loses the timeline, bones and layer names."). Copy is offered;
+  the file name adds "-optimized". Listed under Exports as `.svg (optimized)`.
+  - **Options** (`io/svg-optimize-options.ts`, data only, shared with the CLI): Precision
+    (SVGO `floatPrecision`, 0-8, default 3), Multipass (off) and Pretty print with Indent
+    (off, 2) on the tab; under a collapsed **Advanced** section the plugins, grouped
+    Document, Ids, Numbers and paths, Colours, Styles, Structure and Attributes, each a
+    checkbox with a short label and an info tip saying what it does, plus Transform
+    precision (`transformPrecision`, default 5). **Reset to defaults** sets them all back.
+    The last choices are remembered per browser (`localStorage['gladoffice-svg-optimize']`
+    through `@gladoffice/platform/local-pref`); a stored option that no longer exists is
+    ignored.
+  - **Defaults** are SVGO's own `preset-default`, except where it breaks the editor's files
+    (checked by drawing every sample before and after at three moments in Chromium):
+    `collapseGroups` off (it merges a bone's wrapper group into its part, so characters
+    lose their pose); `removeHiddenElems` off (it removes a shape that starts at opacity 0
+    and fades in by CSS or SMIL); `convertShapeToPath` off (a rect or circle whose `x`,
+    `width` or `r` SMIL animates stops moving once it is a path); `inlineStyles` off (it
+    changed the look of an Inkscape stylesheet in that check). `convertPathData` is
+    skipped by itself for a drawing with a SMIL `d` animation written with `to` or `by`
+    only (its start would no longer match). `cleanupIds` keeps every id a stylesheet,
+    script, `url(#…)`, `href` or SMIL `begin` refers to (SVGO's own rule: it renames none
+    when a `<style>` or `<script>` is present).
+  - **Exposed, off by default** (SVGO's non-default plugins a user may want): Remove title
+    (`removeTitle`), Remove width and height (`removeDimensions`), Remove viewBox
+    (`removeViewBox`), Use href instead of xlink:href (`removeXlink`), Styles to attributes
+    (`convertStyleToAttrs`), Round lists of values (`cleanupListOfValues`), One-stop
+    gradients to colours (`convertOneStopGradients`).
+  - **Fixed, not offered**: `removeScripts` off (a file's own script goes with every SVG
+    export, Import safety), `removeStyleElement` off (the animations live there),
+    `removeXMLNS` off (a standalone SVG needs it), `removeOffCanvasPaths` off (animations
+    move shapes in from outside), `removeRasterImages`, `reusePaths`, `prefixIds`,
+    `removeAttrs`, `removeElementsByAttr`, `removeAttributesBySelector`,
+    `addAttributesToSVGElement` and `addClassesToSVGElement` off (they need values only a
+    build tool knows).
+  - **CLI/MCP**: `gladoffice svg export <file.svg> --format optimized --out <file.svg>
+    [--svgo <json|file>]`, where the JSON holds the same option names as the dialog
+    (`{"floatPrecision": 2, "multipass": true, "plugins": {"removeTitle": true}}`; an
+    unknown name is refused, naming it), and the MCP `convert` tool's `.svg` → `svg`
+    route with `options.svgo`. Same code, same defaults.
+  - Acceptance (`io/svg-optimize.test.ts`, `ExportDialog.optimize.test.ts`,
+    `packages/cli/tests/svg.test.ts`): `the optimized SVG has no editor model or editor
+attributes and keeps keyframes, SMIL, title and desc`, `a shape that fades in from opacity 0
+is kept`, `a bone character keeps its wrapper groups`, `an animated rect keeps its
+geometry attributes`, `the options are SVGO's defaults but for the documented ones`,
+`unknown options are refused`, `the tab loads SVGO only when chosen`, `the choices are
+remembered and Reset to defaults restores them`, `svg export --format optimized writes the
+same bytes as the dialog`.
 - **PDF** (agent Alpha pack, 2026-11-18; audit V10): the drawing at the playhead (the
   static SVG's pose, Design mode in the setup pose) as **one vector PDF page the
   artboard's size in points** (1 px = 0.75 pt, 96 px to the inch, as the other editors'
