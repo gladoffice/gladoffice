@@ -100,7 +100,7 @@ export function docxToGladdoc(docx: Uint8Array, options: EncodeOptions = {}): Gl
   return encodeWithStats(docx, options).files
 }
 
-export function encodeWithStats(
+function encodeWithStats(
   docx: Uint8Array,
   options: EncodeOptions = {},
 ): { files: GladdocFiles; stats: Stats } {

@@ -6,7 +6,7 @@ import { canon } from '../src/canon'
 import { loadNormalized } from '../src/load'
 import { attr, kidsEl, setAttr, textOf, walk, type XEl } from '../src/xml'
 
-export interface PartDiff {
+interface PartDiff {
   part: string
   kind: 'missing' | 'extra' | 'differs'
   detail?: string

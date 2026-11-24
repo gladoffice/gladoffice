@@ -187,7 +187,7 @@ const IMPLIED_BY_ATOM: Record<string, string> = {
 }
 const atomKind = (s: string) => (s.includes(':') ? s.slice(0, s.indexOf(':')) : s)
 /** atoms that are not runs: they carry no run state */
-export const NOSTATE = /^(x:|bm:|\/bm:|cm:|\/cm:)/
+const NOSTATE = /^(x:|bm:|\/bm:|cm:|\/cm:)/
 const impliedOf = (it: Item): string | null =>
   (it.k === 'a' ? (IMPLIED_BY_ATOM[atomKind(it.s)] ?? null) : null) ??
   (it.link ? 'Hyperlink' : null)

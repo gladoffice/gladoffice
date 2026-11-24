@@ -58,8 +58,8 @@ export function writeZip(
 }
 
 // ---- part paths ----
-export const dirOf = (p: string): string => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '')
-export const baseOf = (p: string): string => p.slice(p.lastIndexOf('/') + 1)
+const dirOf = (p: string): string => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '')
+const baseOf = (p: string): string => p.slice(p.lastIndexOf('/') + 1)
 export const relsPathOf = (part: string): string =>
   (dirOf(part) ? dirOf(part) + '/' : '') + '_rels/' + baseOf(part) + '.rels'
 /** `word/_rels/document.xml.rels` -> `word/document.xml`; `_rels/.rels` -> `` */
@@ -92,7 +92,7 @@ export interface Rel {
   target: string
   external: boolean
 }
-export const RELS_NS = 'http://schemas.openxmlformats.org/package/2006/relationships'
+const RELS_NS = 'http://schemas.openxmlformats.org/package/2006/relationships'
 export function parseRels(xml: string, where: string): Rel[] {
   return kidsEl(parseXml(xml, where))
     .filter((e) => e.name === 'Relationship')

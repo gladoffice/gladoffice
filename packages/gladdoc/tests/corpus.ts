@@ -30,7 +30,7 @@ export function firstDiff(a: unknown, b: unknown, path = ''): string | null {
   return null
 }
 
-export async function roundTrip(path: string, flags: string[] = []): Promise<CorpusResult> {
+async function roundTrip(path: string, flags: string[] = []): Promise<CorpusResult> {
   const r = (ok: boolean, stage: string, detail = ''): CorpusResult => ({
     path,
     flags,

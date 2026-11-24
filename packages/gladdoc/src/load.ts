@@ -55,9 +55,9 @@ export const entityName = (e: XEl): string =>
     (c) => '_' + c.codePointAt(0)!.toString(16).padStart(2, '0'),
   ) || '_'
 
-export const isXmlName = (n: string): boolean => /\.(xml|rels|vml)$/i.test(n)
+const isXmlName = (n: string): boolean => /\.(xml|rels|vml)$/i.test(n)
 /** the Word XML parts the codec reads and rewrites (others are kept verbatim) */
-export const isProcessed = (n: string): boolean =>
+const isProcessed = (n: string): boolean =>
   (n.startsWith('word/') &&
     n.endsWith('.xml') &&
     !n.includes('/_rels/') &&
@@ -128,7 +128,7 @@ function scrubDocProps(name: string, root: XEl) {
   root.kids = root.kids.filter((k) => !(k.t === 'el' && drop.includes(k.name)))
 }
 
-export interface Loaded {
+interface Loaded {
   /** the main document part (the officeDocument relationship's target) */
   main: string
   parts: Map<string, XEl>

@@ -56,7 +56,7 @@ function take(cx: Cx, id: string) {
 function rollback(cx: Cx, n: number) {
   while (cx.log.length > n) cx.used.delete(cx.log.pop()!)
 }
-export function mkId(cx: Cx, seed: string): string {
+function mkId(cx: Cx, seed: string): string {
   let id = hexId(cx.part + '|' + seed)
   while (cx.used.has(id)) id = hexId(id + '+')
   take(cx, id)

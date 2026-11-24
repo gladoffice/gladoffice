@@ -11,7 +11,9 @@ globals, no UI).
 
 ## API
 
-One export, `.` (`src/index.ts`). Everything is synchronous.
+Two exports: `.` (`src/index.ts`), and `./sniff` (`src/sniff.ts`: `isGladdocZip` and
+`GLADDOC_MIMETYPE` only, without the codec, for recognising a file). Everything is
+synchronous.
 
 - `docxToGladdoc(docx, { previous?, wrap?, name? })`: the entries of a `.gladdoc`.
   `previous` is the document the file held before this save; the blocks that survive keep

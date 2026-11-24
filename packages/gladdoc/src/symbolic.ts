@@ -7,7 +7,7 @@
 import { hexId, randomHexId, resolveTarget, type Rel } from './opc'
 import { attr, delAttr, kidsEl, setAttr, textOf, walk, type XEl } from './xml'
 
-export const RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 
 const REV_TAGS = new Set([
   'w:ins',
@@ -42,7 +42,7 @@ export function stripNoise(n: XEl): void {
 }
 
 /** Symbols of the previous version's numbering, by definition, so a save keeps them. */
-export type NumPool = Map<string, string[]>
+type NumPool = Map<string, string[]>
 const absKey = (a: XEl) => 'a|' + JSON.stringify(a.kids)
 const numKey = (absDef: string, n: XEl) =>
   'n|' + absDef + JSON.stringify(kidsEl(n).filter((k) => k.name !== 'w:abstractNumId'))
@@ -65,7 +65,7 @@ export function numPoolOf(defs: XEl[]): NumPool {
   return pool
 }
 
-export interface SymCtx {
+interface SymCtx {
   num: Map<string, string>
   abs: Map<string, string>
   cm: Map<string, string>
@@ -93,7 +93,7 @@ const localEls = (root: XEl, name: string) => {
  * numId (keys: `id:` a block id, `t:` a paragraph's text). An editor may renumber instances on save; two
  * instances of one definition are told apart by the paragraphs that use them.
  */
-export interface NumUsage {
+interface NumUsage {
   previous: Map<string, Set<string>>
   current: Map<string, Set<string>>
 }
@@ -297,7 +297,7 @@ function mapNumbering(e: XEl, ctx: { num: Map<string, string>; abs: Map<string, 
   }
 }
 
-export interface OutCtx extends SymCtx {
+interface OutCtx extends SymCtx {
   counter: { n: number }
 }
 
@@ -352,7 +352,7 @@ export function buildOutCtx(parts: Map<string, XEl>, main: string): OutCtx {
   return out
 }
 
-export interface RelOut {
+interface RelOut {
   add: (short: string, target: string, external: boolean) => string
 }
 

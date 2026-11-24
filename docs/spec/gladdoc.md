@@ -64,7 +64,9 @@ function. ZIP through `fflate` with the limits of `@gladoffice/zip-gate` for unt
 - `gladdocToDocx(files: GladdocFiles): Uint8Array` — a valid docx; counters allocated here.
 - `packGladdoc(files): Uint8Array` / `unpackGladdoc(zip): GladdocFiles` — the ZIP form
   (`mimetype` first and stored, other entries sorted, media in compressed formats stored).
-- `isGladdocZip(bytes)` — the stored `mimetype` entry, read from the local header.
+- `isGladdocZip(bytes)` — the stored `mimetype` entry, read from the local header. With
+  `GLADDOC_MIMETYPE` it is also the light subpath `@gladoffice/gladdoc/sniff`, which does not
+  load the codec (for the shell's and the CLI's file sniffing).
 - `checkGladdoc(files): GladdocIssue[]` — strict fields, schema, conflict markers (with file
   and line), duplicate ids, missing `raw/` and `media/` entries, media hashes.
 - `GladdocFiles` is a `Map<string, Uint8Array>` keyed by the entry path.

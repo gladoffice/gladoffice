@@ -27,9 +27,9 @@ function decode(s: string): string {
     return cp <= 0x10ffff ? String.fromCodePoint(cp) : m
   })
 }
-export const escText = (s: string): string =>
+const escText = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r/g, '&#13;')
-export const escAttr = (s: string): string =>
+const escAttr = (s: string): string =>
   s
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -187,10 +187,6 @@ export const textOf = (e: XEl): string =>
   e.kids.map((k) => (k.t === 'tx' ? k.s : textOf(k))).join('')
 export const onlyAttrs = (e: XEl, names: readonly string[]): boolean =>
   e.attrs.every(([k]) => names.includes(k))
-export function clone<T extends XNode>(n: T): T {
-  if (n.t === 'tx') return { ...n }
-  return { ...n, attrs: n.attrs.map(([k, v]) => [k, v]), kids: n.kids.map(clone) } as T
-}
 /** Every element, depth first, parents before children. */
 export function walk(e: XEl, f: (e: XEl) => void): void {
   f(e)

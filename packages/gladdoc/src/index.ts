@@ -7,8 +7,8 @@ export type GladdocFiles = Map<string, Uint8Array>
 
 export { docxToGladdoc, type EncodeOptions } from './encode'
 export { gladdocToDocx } from './decode'
-export { packGladdoc, unpackGladdoc, isGladdocZip } from './container'
+export { packGladdoc, unpackGladdoc } from './container'
+export { isGladdocZip, GLADDOC_MIMETYPE } from './sniff'
 export { checkGladdoc } from './check'
 export { GladdocError, type GladdocErrorCode, type GladdocIssue } from './errors'
-export { MIMETYPE as GLADDOC_MIMETYPE } from './known'
 export { GLADDOC_SCHEMA } from './document'
