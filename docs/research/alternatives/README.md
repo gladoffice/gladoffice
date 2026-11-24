@@ -32,7 +32,30 @@ the method.
   required; works offline; where files live; privacy (telemetry, ads, AI training);
   security (do a stranger's file's scripts or macros run, and in what sandbox); main
   formats; the category rows; AI features and bring-your-own-key; templates and assets;
-  languages; collaboration; notable limits.
+  languages; the "Changes and versions" group (next bullet); collaboration; notable limits.
+- **Changes and versions.** A small sub-heading row of that name, in bold, sits just above
+  Collaboration and groups the rows below it with the same names in every table:
+  - **Review: tracked changes & comments (stored in the file).** Suggestions, tracked
+    changes and comments kept inside the document, so they travel with the file. The row
+    appears only where it applies (office suite, documents, spreadsheets, presentations,
+    PDF). Comments that exist only in a vendor's cloud (Canva, Figma, Adobe Express) are
+    cloud review and are described under Collaboration.
+  - **Version history: restore earlier saves (in the app).** The app's or the cloud's own
+    list of earlier versions of a file, which the user can open and restore. GladOffice
+    keeps the last 20 saves of each file on the device (200 MiB for all files together), in
+    every editor; preview and restore work everywhere, and compare with the current
+    version only in Document and PDF (`docs/spec/version-history.md`).
+  - **Version control: git-friendly diff & merge (file format).** Whether the product's
+    own native format is text that git can diff and merge cleanly. It is about the file
+    format, not about git features inside the app. "Yes" means plain text made for it;
+    "Partly" means text that git can read but that rewrites itself on save or is not made
+    for merging; "No" means a ZIP package, a binary file or a cloud-only document. The
+    GladOffice cells of this row say "Under evaluation (POC)" and state today's facts; they
+    will be updated after the decision on a git-friendly format (an unpacked-folder form of
+    `.glad` is planned).
+- **Collaboration.** Only real-time co-editing, sharing and cloud review. Comments and
+  tracked changes stored in the files are in the Review row, and "through git" is in the
+  Version control row.
 - **GladOffice column.** Always first, describing the Alpha as it is on the
   `motion/batch37` branch, from the specs (`docs/spec/`), `README.md`, the shell registry
   (`apps/web/src/shell-registry.ts`) and the generated conversion lists
