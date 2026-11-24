@@ -69,6 +69,7 @@ import {
 import { sanitizeChart } from './glad-chart'
 import { checkSchemaAndFields } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
+import { formatGladJson } from './glad-json'
 
 const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
 const DECO_SET = new Set<unknown>(DECO_KINDS)
@@ -84,10 +85,18 @@ const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
  * The package around it is glad-package.ts.
  */
 
-/** Serialize a document for saving: an unchanged document gives the same text (edits stamp
- * `updatedAt`, saving does not). */
+/** The document as `document.json` holds it: schema 4, without its defaults and without
+ * the in-memory times (`createdAt`, `updatedAt`), which would make every save of two branches
+ * differ. */
+export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
+  const { createdAt: _created, updatedAt: _updated, ...rest } = doc
+  return omitDefaults({ ...rest, schema: GLAD_SCHEMA_VERSION })
+}
+
+/** Serialize a document for saving, laid out for git (glad-json.ts): an unchanged document
+ * gives the same text. */
 export function serializeDoc(doc: ArtboardDocument): string {
-  return JSON.stringify(omitDefaults({ ...doc, schema: GLAD_SCHEMA_VERSION }))
+  return formatGladJson(documentObject(doc))
 }
 
 // the reader's gate, which the published JSON Schema is made from (glad-schema.ts)
@@ -1234,14 +1243,14 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
     }
   })
 
-  const now = Date.now()
   const doc = raw as ArtboardDocument
   sanitizeExtras(doc)
+  // not written (documentObject): kept when another tool wrote them, else 0
   return {
     ...doc,
     schema: GLAD_SCHEMA_VERSION,
-    createdAt: isFiniteNumber(d.createdAt) ? d.createdAt : now,
-    updatedAt: isFiniteNumber(d.updatedAt) ? d.updatedAt : now,
+    createdAt: isFiniteNumber(d.createdAt) ? d.createdAt : 0,
+    updatedAt: isFiniteNumber(d.updatedAt) ? d.updatedAt : 0,
   }
 }
 
