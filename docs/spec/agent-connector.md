@@ -409,7 +409,9 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
   its failure too. `unsupported` is kept for what is never possible here: a wrong file
   type, a route that does not exist, AVIF output.
 - **Checkers** (`docs/sheet/design/music/audio check`, `slides audit`, `slides check`)
-  exit 0 with their findings and `detail.counts`; a script gates on `counts.error`.
+  exit 0 with their findings and `detail.counts`; a script gates on `counts.error`, or
+  passes `--fail-on error|warning|info` and the checker exits 5 when a finding reaches
+  that level, the output unchanged ([ai.md](ai.md#checks-for-scripts-and-ci-owner-decision-2026-11-24)).
 
 Every error code has exactly one exit code (`EXIT_CODES`, `packages/cli/src/result.ts`;
 a `CliError` takes its exit code from it, so a code never sits under two):
@@ -421,7 +423,9 @@ a `CliError` takes its exit code from it, so a code never sits under two):
 | 3 failed      | `conversion_failed`, `restart_required`                                                                                                                                                                                                                                                                                             |
 | 4 unavailable | `unavailable`, `live_unavailable`                                                                                                                                                                                                                                                                                                   |
 
-0 is success, `partial` included (the human output starts with `partial:`).
+0 is success, `partial` included (the human output starts with `partial:`). 5 is a
+checker run with `--fail-on` that found an issue at that level: the output is the success
+envelope with its findings, not an error.
 
 ### API version and features
 

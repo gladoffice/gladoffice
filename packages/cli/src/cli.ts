@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { flagBool, parseArgs, type ParsedArgs } from './args'
 import { appendAudit } from './audit'
+import { failOnExit, failOnLevel } from './check'
 import { convertCommand } from './commands/convert'
 import { docsCommand } from './commands/docs'
 import { gladdocCommand } from './commands/gladdoc'
@@ -227,16 +228,18 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
       cwd: ctx.cwd,
     })
   try {
+    const failOn = failOnLevel(args, tool)
     const run = await withOpenScope(ctx.env, ctx.warn, () => def.run(args, ctx))
     const result = warnings.length
       ? { ...run, warnings: [...(run.warnings ?? []), ...warnings] }
       : run
-    audit('ok', EXIT.ok, result.outputPath)
+    const code = failOn ? failOnExit(result, failOn) : EXIT.ok
+    audit('ok', code, result.outputPath)
     const quiet = typeof def.quiet === 'function' ? def.quiet(args) : def.quiet
     if (!quiet) {
       io.stdout(json ? JSON.stringify(toJsonOk(tool, result)) : formatHuman(result))
     }
-    return EXIT.ok
+    return code
   } catch (err) {
     const error =
       err instanceof CliError

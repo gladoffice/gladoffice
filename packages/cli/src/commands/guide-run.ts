@@ -301,7 +301,7 @@ const GLADDOC_NOTE =
 function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): string {
   const lines = [
     'Word ops (`gladoffice docs apply --ops`): a JSON array; every entry has "op".',
-    'Targets: { "blockIndexes": [..] } or { "nodeType": "heading"|"paragraph"|"listItem"|"image"|"table", "headingLevel"? } (the editor\'s docHeading, docParagraph, docListItem are accepted too); get indexes from `gladoffice docs read`.',
+    'Targets: { "id": "1A2B3C4D" } (or a list of ids), { "blockIndexes": [..] } or { "nodeType": "heading"|"paragraph"|"listItem"|"image"|"table", "headingLevel"? } (the editor\'s docHeading, docParagraph, docListItem are accepted too); get ids and indexes from `gladoffice docs read`. An id is the block\'s own (Word\'s paragraph id) and does not move when blocks are added or removed: prefer it to an index across reads and edits. A block without an id gets one when the file is saved, so read again after an apply.',
     'Op names: camelCase; another casing (the same words joined by underscores) is read as the same op, and the answer names the op as listed here.',
     'Indexes in a batch are sequential: each op sees the document as the ops before it left it. An op that adds or removes blocks says how the later indexes moved (insertToc adds one block per heading); an insert between the lines of a table of contents (inside a field that spans blocks) is refused.',
     FIELD_NOTATION,

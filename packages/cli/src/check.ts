@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { basename } from 'node:path'
-import type { CommandResult } from './result'
+import { flagString, type ParsedArgs } from './args'
+import type { OptionDef } from './registry'
+import { CliError, EXIT, type CommandResult, type ExitCode } from './result'
 
 type IssueLevel = 'error' | 'warning' | 'info'
 
@@ -17,6 +19,8 @@ export interface CheckIssue {
   cell?: string
   range?: string
   blockIndex?: number
+  /** docs: the block's stable id (docs read's `id`), a target that survives index shifts */
+  blockId?: string
   part?: string
   /** an op for `apply` that fixes the finding */
   suggest?: Record<string, unknown>
@@ -40,6 +44,53 @@ export const PLACEHOLDER = /\{\{[^}]*\}\}|\bXX+%?\b|\blorem ipsum\b|\bTBD\b|\bTO
 const MAX_ISSUES = 200
 
 const LEVEL_ORDER: Record<IssueLevel, number> = { error: 0, warning: 1, info: 2 }
+
+/** every checker's `--fail-on` (docs/spec/ai.md, Checks for scripts and CI) */
+export const FAIL_ON_OPTION: OptionDef = {
+  name: 'fail-on',
+  value: 'level',
+  description:
+    'check: exit 5 when a finding is at this level or above (error, warning or info), for CI; the findings print as always',
+}
+
+/**
+ * The level `--fail-on` names, checked before the command runs: a known level, on a checker verb
+ * (`check`, `slides audit`). Absent: undefined.
+ */
+export function failOnLevel(args: ParsedArgs, tool: string): IssueLevel | undefined {
+  const level = flagString(args, 'fail-on')
+  if (level === undefined) return undefined
+  if (!(level in LEVEL_ORDER))
+    throw new CliError(
+      EXIT.usage,
+      `--fail-on takes error, warning or info, not "${level}"`,
+      undefined,
+      {
+        reason: 'invalid_argument',
+      },
+    )
+  if (!/ (check|audit)$/.test(tool))
+    throw new CliError(
+      EXIT.usage,
+      `--fail-on works with check (and slides audit), not ${tool}`,
+      undefined,
+      {
+        reason: 'invalid_argument',
+      },
+    )
+  return level as IssueLevel
+}
+
+/** exit 5 when the result's counts reach `level`; the detail says which level and whether it tripped */
+export function failOnExit(result: CommandResult, level: IssueLevel): ExitCode {
+  const counts = (result.detail?.counts ?? {}) as Partial<Record<IssueLevel, number>>
+  const failed = (Object.keys(LEVEL_ORDER) as IssueLevel[]).some(
+    (l) => LEVEL_ORDER[l] <= LEVEL_ORDER[level] && (counts[l] ?? 0) > 0,
+  )
+  result.detail = { ...result.detail, fail_on: level, failed }
+  if (failed) result.summary += ` (fails at --fail-on ${level})`
+  return failed ? EXIT.issues : EXIT.ok
+}
 
 export function checkResult(
   file: string,

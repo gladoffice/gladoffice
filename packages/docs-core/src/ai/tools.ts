@@ -13,6 +13,7 @@ import type { AiPageSetupAccess } from './page-setup'
 import type { AiWatermarkAccess } from './floating-ops'
 import type { AiStyleAccess } from './style-ops'
 import type { AiNotesAccess } from './note-ops'
+import type { ParaIdLookup } from './block-ids'
 import {
   DraftLanding,
   type AiDocWriter,
@@ -65,6 +66,8 @@ export interface AiDocExtras {
   watermark?: AiWatermarkAccess
   trackChanges?: AiTrackChangesAccess
   design?: AiDesignAccess
+  /** the opened file's paragraph ids, for apply_ops { id } targets (docs/spec/agent-editors.md, Docs block ids) */
+  paraIdOf?: ParaIdLookup
 }
 
 export interface AiCommentsAccess {

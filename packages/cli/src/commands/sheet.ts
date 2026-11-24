@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { CommandDef } from '../registry'
+import { FAIL_ON_OPTION } from '../check'
 import { BATCH_OPTIONS } from '../batch'
 
 export type ReadWhere = 'formula' | 'error' | 'empty' | 'number' | 'text'
@@ -11,6 +12,7 @@ export const sheetCommand: CommandDef = {
   summary: 'Read or edit an .xlsx with the same write path the app uses.',
   usage: 'sheet <read|apply|check> <file.xlsx> (--cells <file|-> | --ops <file|->) [options]',
   options: [
+    FAIL_ON_OPTION,
     { name: 'sheet', value: 'name', description: 'worksheet (default: the active one)' },
     { name: 'range', value: 'A1:D20', description: 'read: cell range (default: up to 500×100)' },
     { name: 'cols', value: 'A,C,E:G', description: 'read: only these columns of the range' },
