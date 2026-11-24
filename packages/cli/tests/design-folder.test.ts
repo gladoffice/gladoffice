@@ -95,16 +95,16 @@ describe('design pack and unpack', () => {
     expect(files(folder)).toEqual(['notes.txt'])
   })
 
-  it('unpack updates a .glad folder in place and keeps its other files', async () => {
+  it('unpack updates a .glad folder in place and keeps its dot-files', async () => {
     const dir = tempDir()
     const { file, folder } = await unpacked(dir)
-    writeFileSync(join(folder, 'README.md'), 'kept')
+    writeFileSync(join(folder, '.gitattributes'), 'kept')
     const ops = join(dir, 'rm.json')
     writeFileSync(ops, JSON.stringify([{ op: 'removeElement', id: 'pic' }]))
     expect((await run(['design', 'apply', file, '--ops', ops, '--json'])).code).toBe(0)
     const r = await run(['design', 'unpack', file, folder, '--json'])
     expect(r.code, r.stdout).toBe(0)
-    expect(files(folder)).toEqual(['README.md', 'document.json', 'kind', 'mimetype'])
+    expect(files(folder)).toEqual(['.gitattributes', 'document.json', 'kind', 'mimetype'])
   })
 
   it('pack and unpack refuse a broken document and write nothing', async () => {

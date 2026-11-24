@@ -5,7 +5,7 @@ import type { ArtboardDocument, CanvasElement, DocKind, Template } from '@gladof
 import {
   gladEntries,
   readGlad,
-  readPackageFiles,
+  readGladEntries,
   writeGlad,
 } from '@gladoffice/artboard/export/glad-package'
 import type { PackageFiles } from '@gladoffice/platform/package-folder'
@@ -68,7 +68,7 @@ export async function parseDesign(
   file: string,
 ): Promise<ArtboardDocument> {
   try {
-    return await (source instanceof Uint8Array ? readGlad(source) : readPackageFiles(source))
+    return await (source instanceof Uint8Array ? readGlad(source) : readGladEntries(source))
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     const invalid = /^Not a valid \.glad design file: /

@@ -1370,12 +1370,12 @@ also ships without Node as a standalone installer and inside the desktop app, an
     with the real reader first and write nothing when it is broken. `pack` refuses a folder
     without the `mimetype` file and an existing output without `--force`; `unpack` writes
     into a new or empty folder, or updates a `.glad` folder in place (only the changed
-    files, the folder's other files such as `.git` left), and refuses any other folder or a
+    files, its dot-files such as `.git` left, any other file not in the package removed), and refuses any other folder or a
     file. They are command-line verbs only (a git workflow), not MCP tools. Tests
     (`packages/cli/tests/design-folder.test.ts`): `pack and unpack round-trip to the same
     bytes`, `pack refuses a folder without the mimetype file`, `pack refuses an existing
     output without --force`, `unpack refuses a folder that
-    holds other files`, `unpack updates a .glad folder in place and keeps its other files`,
+    holds other files`, `unpack updates a .glad folder in place and keeps its dot-files`,
     `pack and unpack refuse a broken document and write nothing`, `design read, check and
     info take a .glad folder`, `a folder whose name does not end in .glad is a design by its
     mimetype`, `design apply on a folder writes the folder back as a folder`,
