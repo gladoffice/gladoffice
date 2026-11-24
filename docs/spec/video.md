@@ -980,9 +980,58 @@ export is described (no licence text needed for a format).
     Play to their Pause or Stop; a video element is muted unless it has a Play step. A loop
     on an audio clip is written as the `loop` attribute, which the documentation does not
     name. Decks and designs use 5 s for a page without its own time.
+  - **Contract** (checked 2026-11-24 against HyperFrames v0.9.88, repository HEAD
+    `4354b177`: `docs/reference/html-schema.mdx` and `docs/reference/lint-rules.mdx`, read
+    only; we copy none of its code). A composition without script is valid, and the export
+    keeps to what its lint checks (`export/hyperframes/contract.ts` for the markup pass):
+    - the page is a whole document (`<!doctype html>`, `<html>`, `<body>`), with
+      `<meta name="viewport" content="width=W, height=H">` at the document's size, `body`
+      margin 0 and no CSS `zoom` on the page, the root or a scene;
+    - the root carries `data-composition-id`, `data-start="0"`, `data-width`, `data-height`,
+      an explicit `data-duration` that no clip runs past, and `data-no-timeline` (without
+      it their lint reports `missing_timeline_registry`, an error that also turns off its
+      layout and contrast audits, and `missing_data_no_timeline`);
+    - every timed clip has a unique `id`, `data-start`, `data-duration` and `class="clip"`
+      (a `<video>` and an `<audio>` an `id` and `data-start`; the runtime times media
+      without `.clip`); stacking is CSS `z-index`;
+    - every clip that holds markup at the top level is an inline composition with
+      `data-no-timeline` (a scene, a caption cue with `data-track-kind="captions"`): their
+      lint asks a top-level clip holding nested structure to be a sub-composition, and a
+      `data-composition-id` without a timeline would otherwise wait out its 45 s timeout;
+    - a `<video>` is never inside a timed element that is not a composition (lint
+      `video_nested_in_timed_element`: the frame extractor and the visibility then
+      disagree). An element's clip that holds a video is therefore an inline composition
+      too (`data-composition-id` its `id`, `data-no-timeline`, the document's size), and
+      the times inside it (the video's, a nested element clip's) are local to it, as times
+      in a nested composition are (lint `nested_media_start_basis_ambiguous`); a video that
+      starts playing before its element's clip starts its source later by as much;
+    - a timed `<video>` has `muted` or `data-has-audio="true"`, never both;
+    - media files are relative paths inside the zip (`media/…`, no `../`, no leading `/`);
+      no media as a `data:` URL (their lint refuses base64 audio and video). Every `data:`
+      URL the HTML renderer leaves in the markup (an SVG picture, which the website export
+      keeps inline, a poster, a CSS `url()`) becomes a file under `media/` too;
+    - fonts are `@font-face` rules pointing at files under `fonts/` (our hosted fonts are
+      WOFF2; a font carried from the device keeps its own TTF or OTF file), never data URLs;
+    - nothing active and nothing outside: no `<script>` (one exception, the 3D viewer
+      `js/model-viewer.js` of a video with a moving 3D model, section 12), no `on…`
+      attribute, no `javascript:` or `data:` address, no `<iframe>`, `<object>`, `<embed>`,
+      `<base>`, `<link>` and no absolute or protocol-relative address in an attribute or a
+      CSS `url()`. An embed is drawn as its placeholder card (the editor's, without its
+      address), a link keeps its text and loses its address, and any other address that
+      is not a file of the zip is removed.
+    Not yet checked by rendering: a video inside an element's clip (the fidelity samples
+    hold none; section 5, Fidelity). Their `hyperframes lint` is not run here (no
+    third-party tool in the repository or CI); a manual check before a release is proposed
+    in TODO.md. Acceptance (`export/hyperframes/write.test.ts`): `the page has the viewport
+of the document's size and no zoom`, `the root carries the composition contract`, `every
+timed clip has an id, a start, a duration and the clip class`, `a caption cue is an inline
+composition on the captions track`, `a video inside an element's clip is timed inside an
+inline composition`, `every timed video is muted or declares its audio`, `an SVG picture
+and every data URL become files of the zip`, `the export holds nothing active and no
+outside address`.
 - **Import** (File › Open and drop of `.html`/`.zip` that holds a
   `[data-composition-id]` root; `export/hyperframes/read.ts`): the composition is laid
-  out in a sandboxed, script-less frame (`sandbox=""`, CSP `default-src 'none'` plus
+  out in a sandboxed, script-less frame (no `allow-scripts`, CSP `default-src 'none'` plus
   inline style and the file's own media as blobs; remote URLs are never loaded), and read
   into one scene:
   - the root's size and duration; each clip's box, time and track order;
@@ -1011,6 +1060,35 @@ export is described (no licence text needed for a format).
     chained in time order so each starts where its clip and delay start it. An inline SVG
     becomes a picture. A container's animation plays on what it holds when that has none of
     its own. Audio clips go on the Music lane.
+  - **An untrusted file** (AGENTS.md: outside content never runs on the app's origin). A
+    composition from anyone is data. Its markup is parsed with `DOMParser` (which runs
+    nothing) and cleaned before anything lays it out, with the lists of
+    `export/hyperframes/contract.ts`: `script`, `noscript`, `template` (a declarative
+    shadow root would come back to life when the frame parses the page), `iframe`, `frame`,
+    `frameset`, `object`, `embed`, `portal`, `fencedframe`, `base`, `meta[http-equiv]`, an
+    SVG `set` or `animate` that changes an address, every `on…` attribute, `srcset`,
+    `action`, `formaction` and `ping` are removed; a link's `href` is removed; an
+    `@import` rule is removed and counted; any address that is not a file of the zip
+    (`http:`, `//`, `javascript:`, `blob:`, a `data:` URL other than a picture, sound,
+    video or font) is removed and counted. The cleaned page is laid out in an off-screen
+    frame that is `sandbox="allow-same-origin"` without `allow-scripts` (nothing in it can
+    run: no script, no handler, no `javascript:` address), with the CSP `default-src
+    'none'` as the first element of its head, so whatever the cleaning missed (a CSS
+    escape inside `url()`, `image-set()`) loads nothing either. Same origin is what lets
+    the editor read the computed styles and boxes; it is the one frame of outside content
+    kept on the app's origin, only for the measuring, and removed as soon as it is read
+    (architecture.md, Outside content). Nothing of the file's markup reaches the app page:
+    the editor builds its own elements from the measured values (text as text, pictures
+    and inline SVG as picture sources, which an `<img>` never runs).
+  - **Scripts and GSAP timelines** are never run. The scene keeps the composition as its
+    markup and CSS lay it out without the script: the authored static state, which for a
+    GSAP timeline is usually its rest or end layout, not its frame at 0 s (that frame
+    exists only once the script has run its `from` tweens). The notice says so: "Scripted
+    motion (GSAP and other scripts)" when a script names GSAP, anime.js, Lottie, three.js
+    or `__timelines`, else "Scripts". Acceptance (`export/hyperframes/read.test.ts`): `a
+malicious composition is cleaned of everything that could run or load`, `the measuring
+frame runs no script and is removed after the import`, `a scripted composition keeps its
+static layout and notes the script`.
   - In the editor: a video document's Uploads panel has **Import HyperFrames
     composition** (at its end, under "For developers": section 4), and a composition dropped on it imports too; the scene is added after
     the last scene, fitted to the document's size, its sounds moved to the scene's start.

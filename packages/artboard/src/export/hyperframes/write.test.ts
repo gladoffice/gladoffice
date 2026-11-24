@@ -4,7 +4,14 @@
 import { describe, expect, it } from 'vitest'
 import { unzipSync, strFromU8 } from 'fflate'
 import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../../types'
-import { createDocument, createPage, createShape, createText } from '../../utils/factory'
+import {
+  createDocument,
+  createImage,
+  createPage,
+  createShape,
+  createText,
+} from '../../utils/factory'
+import { createMedia } from '../../media/media'
 import { renderPageMarkup } from '../html/render'
 import { keyframesParam } from '../../animation/effects/keyframes'
 import { writeComposition, zipComposition } from './write'
@@ -320,5 +327,223 @@ describe('the HyperFrames export', () => {
     const plain = write({ ...doc, captions: undefined })
     expect(plain.vtt).toBeUndefined()
     expect(Object.keys(unzipSync(zipComposition(plain)))).not.toContain('captions.vtt')
+  })
+})
+
+describe('the HyperFrames contract (docs/spec/video.md, 5, Contract)', () => {
+  const PNG = `data:image/png;base64,${btoa('\x89PNG\r\n\x1a\n')}`
+  const SVG = `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8"/></svg>')}`
+  const MP4 = 'data:video/mp4;base64,AAAAIGZ0eXBpc29t'
+  const clipVideo = (id: string, time?: { start: number; end: number }) => ({
+    ...createMedia({ kind: 'video', src: MP4, mimeType: 'video/mp4', poster: PNG }),
+    id,
+    ...(time ? { time } : {}),
+  })
+  /** two scenes with every kind of clip: element times, videos, a sound, captions, an embed and a link */
+  const rich = (): ArtboardDocument =>
+    video(
+      [
+        page(
+          [
+            {
+              ...createText({ text: 'Read more' }),
+              id: 'linked',
+              link: { url: 'https://example.com/x' },
+            } as never,
+            { ...createImage({ src: PNG }), id: 'photo' },
+            { ...createImage({ src: SVG }), id: 'logo', time: { start: 500, end: 2500 } },
+            clipVideo('inside', { start: 1000, end: 3000 }),
+            clipVideo('free'),
+            {
+              id: 'frame',
+              type: 'embed',
+              kind: 'iframe',
+              code: '<iframe src="https://www.youtube.com/embed/abc"></iframe>',
+              src: 'https://www.youtube.com/embed/abc',
+              host: 'youtube.com',
+              x: 0,
+              y: 0,
+              width: 320,
+              height: 180,
+              rotation: 0,
+            } as never,
+            {
+              id: 'snippet',
+              type: 'embed',
+              kind: 'snippet',
+              code: '<script>alert(1)</script><img src=x onerror=alert(2)>',
+              host: '',
+              x: 0,
+              y: 0,
+              width: 320,
+              height: 180,
+              rotation: 0,
+            } as never,
+          ],
+          { advanceAfter: 4000 },
+        ),
+        page([{ ...createShape(), id: 'late', time: { start: 1000 } }], { advanceAfter: 3000 }),
+      ],
+      {
+        audio: [{ id: 'm', track: 'music', src: WAV, name: 'Theme', start: 0, duration: 9000 }],
+        captions: { cues: [{ id: 'c', start: 500, end: 1500, text: 'Hello' }] },
+      },
+    )
+  const writeRich = () => {
+    const doc = rich()
+    return writeComposition(doc, {
+      scene: (i, fileFor) => renderPageMarkup(doc, i, () => null, fileFor),
+      caption: { markup: (p) => renderPageMarkup({ ...doc, pages: [p] }, 0, () => null) },
+    })
+  }
+  const timed = (d: Document) =>
+    [...d.querySelectorAll('[data-start]')].filter((n) => !n.matches('#root'))
+
+  it("the page has the viewport of the document's size and no zoom", () => {
+    const { html } = writeRich()
+    expect(html.startsWith('<!doctype html>')).toBe(true)
+    expect(html).toMatch(/<html[\s>]/)
+    expect(html).toMatch(/<body>/)
+    const d = parse(html)
+    expect(d.querySelector('meta[name="viewport"]')!.getAttribute('content')).toBe(
+      'width=1920, height=1080',
+    )
+    expect(html).toMatch(/html,body\{margin:0;/)
+    expect(html).not.toMatch(/(^|[;{\s"])zoom\s*:/)
+  })
+
+  it('the root carries the composition contract', () => {
+    const c = writeRich()
+    const d = parse(c.html)
+    const root = d.querySelector('#root')!
+    expect(d.querySelector('[data-composition-id]')).toBe(root)
+    expect(root.getAttribute('data-composition-id')).toBe('gladoffice')
+    expect(root.getAttribute('data-start')).toBe('0')
+    expect(root.getAttribute('data-width')).toBe('1920')
+    expect(root.getAttribute('data-height')).toBe('1080')
+    expect(root.hasAttribute('data-no-timeline')).toBe(true)
+    const duration = Number(root.getAttribute('data-duration'))
+    expect(duration).toBe(c.plan.duration / 1000)
+    // no clip of the root runs past it (times inside a composition are its own)
+    for (const clip of [...root.children].filter((n) => n.hasAttribute('data-start'))) {
+      const end =
+        Number(clip.getAttribute('data-start')) + Number(clip.getAttribute('data-duration') ?? 0)
+      expect(end, clip.id).toBeLessThanOrEqual(duration + 1e-9)
+    }
+    // every composition id once, every composition without a timeline
+    const ids = [...d.querySelectorAll('[data-composition-id]')].map((n) =>
+      n.getAttribute('data-composition-id'),
+    )
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const n of d.querySelectorAll('[data-composition-id]'))
+      expect(n.hasAttribute('data-no-timeline'), n.id).toBe(true)
+  })
+
+  it('every timed clip has an id, a start, a duration and the clip class', () => {
+    const d = parse(writeRich().html)
+    const clips = timed(d)
+    const ids = clips.map((n) => n.id)
+    expect(ids.every(Boolean)).toBe(true)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const n of clips) {
+      if (n.localName === 'video' || n.localName === 'audio') continue
+      expect(n.classList.contains('clip'), n.id).toBe(true)
+      expect(n.hasAttribute('data-duration'), n.id).toBe(true)
+    }
+    // a top-level clip holding markup is an inline composition
+    for (const n of d.querySelector('#root')!.children)
+      if (n.localName === 'div') expect(n.hasAttribute('data-composition-id'), n.id).toBe(true)
+  })
+
+  it('a caption cue is an inline composition on the captions track', () => {
+    const d = parse(writeRich().html)
+    const cue = d.querySelector('#root > .caption')!
+    expect(cue.getAttribute('data-composition-id')).toBe(cue.id)
+    expect(cue.hasAttribute('data-no-timeline')).toBe(true)
+    expect(cue.getAttribute('data-track-kind')).toBe('captions')
+    expect([cue.getAttribute('data-width'), cue.getAttribute('data-height')]).toEqual([
+      '1920',
+      '1080',
+    ])
+  })
+
+  it("a video inside an element's clip is timed inside an inline composition", () => {
+    const c = writeRich()
+    const d = parse(c.html)
+    const node = [...d.querySelectorAll('[data-el-id]')].find(
+      (n) => n.getAttribute('data-el-id') === 'inside',
+    )!
+    const host = node.parentElement!
+    expect(host.classList.contains('clip')).toBe(true)
+    expect(host.getAttribute('data-composition-id')).toBe(host.id)
+    expect(host.hasAttribute('data-no-timeline')).toBe(true)
+    expect([host.getAttribute('data-start'), host.getAttribute('data-duration')]).toEqual([
+      '1',
+      '2',
+    ])
+    // the video's times are the host's own
+    const player = node.querySelector('video')!
+    expect([player.getAttribute('data-start'), player.getAttribute('data-duration')]).toEqual([
+      '0',
+      '2',
+    ])
+    // a timed element without a video stays a plain clip
+    const logo = [...d.querySelectorAll('[data-el-id]')].find(
+      (n) => n.getAttribute('data-el-id') === 'logo',
+    )!
+    expect(logo.parentElement!.hasAttribute('data-composition-id')).toBe(false)
+    // no video sits inside a timed element that is not a composition
+    for (const v of d.querySelectorAll('video')) {
+      for (let p = v.parentElement; p; p = p.parentElement)
+        if (p.hasAttribute('data-start'))
+          expect(p.hasAttribute('data-composition-id'), v.id).toBe(true)
+    }
+  })
+
+  it('every timed video is muted or declares its audio', () => {
+    const d = parse(writeRich().html)
+    const players = [...d.querySelectorAll('video')]
+    expect(players).toHaveLength(2)
+    for (const v of players) {
+      expect(v.id).toBeTruthy()
+      expect(v.hasAttribute('data-start')).toBe(true)
+      expect(v.hasAttribute('muted') !== (v.getAttribute('data-has-audio') === 'true')).toBe(true)
+    }
+  })
+
+  it('an SVG picture and every data URL become files of the zip', () => {
+    const c = writeRich()
+    expect(c.html).not.toMatch(/data:/i)
+    const d = parse(c.html)
+    const logo = [...d.querySelectorAll('[data-el-id]')].find(
+      (n) => n.getAttribute('data-el-id') === 'logo',
+    )!
+    const src = logo.querySelector('img')!.getAttribute('src')!
+    expect(src).toMatch(/^media\/[\w.-]+\.svg$/)
+    expect(new TextDecoder().decode(c.media.get(src))).toContain('<svg')
+    // every address in the page is a file of the zip (or a fragment)
+    const files = new Set([...c.media.keys()])
+    for (const n of d.querySelectorAll('[src],[poster]'))
+      for (const a of ['src', 'poster'])
+        if (n.hasAttribute(a)) expect(files.has(n.getAttribute(a)!), n.getAttribute(a)!).toBe(true)
+    for (const m of c.html.matchAll(/url\(\s*["']?([^"')]+)/g))
+      expect(m[1]!.startsWith('#') || files.has(m[1]!), m[1]).toBe(true)
+  })
+
+  it('the export holds nothing active and no outside address', () => {
+    const { html } = writeRich()
+    expect(html).not.toMatch(/<(script|iframe|object|embed|base|link|frame|portal)\b/i)
+    expect(html).not.toMatch(/\son[a-z]+\s*=/i)
+    expect(html).not.toMatch(/javascript:/i)
+    expect(html).not.toMatch(/\s(src|href|poster|xlink:href|action|data-[a-z-]+)="(https?:)?\/\//i)
+    expect(html).not.toMatch(/url\(\s*["']?(https?:)?\/\//i)
+    // the embed is its placeholder card, the link its text
+    const d = parse(html)
+    const el = (id: string) =>
+      [...d.querySelectorAll('[data-el-id]')].find((n) => n.getAttribute('data-el-id') === id)!
+    expect(el('frame').querySelector('svg')).not.toBeNull()
+    expect(el('linked').textContent).toContain('Read more')
+    expect(el('linked').hasAttribute('href')).toBe(false)
+    expect(d.querySelectorAll('[href]:not([href^="#"])')).toHaveLength(0)
   })
 })

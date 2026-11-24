@@ -3,7 +3,7 @@
 // Reading a HyperFrames composition (docs/spec/video.md, 5, Import).
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { strToU8, zipSync } from 'fflate'
 import type { ArtboardDocument, CanvasElement, MediaElement, Page } from '../../types'
 import { createMedia } from '../../media/media'
@@ -12,7 +12,7 @@ import { parseKeyframes } from '../../animation/effects/keyframes'
 import { sampleTimeline } from '../../animation/sample'
 import { buildTimeline, pageContext } from '../../animation/timeline'
 import { renderPageMarkup } from '../html/render'
-import { cleanComposition, hexColour, IMPORT_CSP } from './import'
+import { cleanComposition, hexColour, importHyperFrames, IMPORT_CSP } from './import'
 import {
   clipsOf,
   compositionDocument,
@@ -32,6 +32,30 @@ const FIXTURE = readFileSync(
   'utf8',
 )
 const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html')
+/** a composition from someone who means harm: everything here must neither run nor load */
+const MALICIOUS = `<!doctype html><html><head>
+<base href="https://evil.example/">
+<meta http-equiv="refresh" content="0;url=https://evil.example/">
+<link rel="stylesheet" href="https://evil.example/a.css">
+<style>@import url("https://evil.example/b.css"); @import 'https://evil.example/c.css';
+.t{background:url(https://evil.example/bg.png)} .u{background:url(//evil.example/p.png)}</style>
+<script>window.parent.__ran = 1</script>
+<script src="https://cdn.example.com/gsap.min.js"></script>
+</head><body>
+<div id="root" data-composition-id="x" data-start="0" data-duration="2" data-width="640" data-height="360">
+<h1 class="t" onclick="window.parent.__ran = 2" style="background-image:url('https://evil.example/s.png')">Title</h1>
+<img src="missing.png" onerror="window.parent.__ran = 3">
+<img src="https://evil.example/i.png" srcset="https://evil.example/i2.png 2x">
+<a href="javascript:window.parent.__ran = 4">link</a>
+<svg><a xlink:href="javascript:alert(1)"><text>x</text></a><image href="https://evil.example/s.svg"/><a><set attributeName="href" to="javascript:alert(1)"/></a></svg>
+<iframe src="https://evil.example/"></iframe>
+<object data="https://evil.example/x.swf"></object>
+<embed src="https://evil.example/x">
+<form action="https://evil.example/"><button formaction="https://evil.example/">go</button></form>
+<template shadowrootmode="open"><img src="https://evil.example/shadow.png" onerror="window.parent.__ran = 5"></template>
+<video src="data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==" data-start="0"></video>
+<a ping="https://evil.example/ping" href="https://evil.example/">away</a>
+</div></body></html>`
 /** the clips of a page's composition and their times */
 function timesOf(html: string) {
   const root = parse(html).querySelector('[data-composition-id]')!
@@ -259,6 +283,73 @@ describe('reading a HyperFrames composition', () => {
     expect(own.html).toContain('src="data:image/png;base64,AQID"')
   })
 
+  it('a malicious composition is cleaned of everything that could run or load', () => {
+    const { html, notes } = cleanComposition(MALICIOUS, new Map())
+    const d = parse(html)
+    expect(
+      d.querySelectorAll(
+        'script,iframe,object,embed,base,template,link,noscript,frame,portal,fencedframe,set',
+      ),
+    ).toHaveLength(0)
+    // the policy is the head's first element, the only http-equiv left
+    const metas = d.querySelectorAll('meta[http-equiv]')
+    expect(metas).toHaveLength(1)
+    expect(d.head.firstElementChild).toBe(metas[0])
+    expect(metas[0]!.getAttribute('content')).toBe(IMPORT_CSP)
+    for (const el of d.querySelectorAll('*'))
+      for (const a of el.attributes)
+        expect(a.name, el.localName).not.toMatch(/^on|^(srcset|action|formaction|ping)$/i)
+    expect(html).not.toMatch(/javascript:|evil\.example|@import|data:text\/html/i)
+    // what the file meant is still there to read
+    expect(d.querySelector('h1')!.textContent).toBe('Title')
+    expect(d.querySelector('a')!.textContent).toBe('link')
+    expect(notes).toContainEqual({ kind: 'script', gsap: true })
+    const remote = notes.find((n) => n.kind === 'remote') as { count: number }
+    expect(remote.count).toBeGreaterThanOrEqual(8)
+  })
+
+  it('the measuring frame runs no script and is removed after the import', async () => {
+    const before = document.body.innerHTML
+    const frames: HTMLIFrameElement[] = []
+    const append = document.body.append.bind(document.body)
+    const spy = vi.spyOn(document.body, 'append').mockImplementation((...nodes) => {
+      for (const n of nodes) if (n instanceof HTMLIFrameElement) frames.push(n)
+      append(...nodes)
+    })
+    try {
+      const file = Object.assign(new Blob([MALICIOUS], { type: 'text/html' }), {
+        name: 'evil.html',
+      })
+      await importHyperFrames(file).catch(() => undefined)
+    } finally {
+      spy.mockRestore()
+    }
+    expect(frames).toHaveLength(1)
+    const frame = frames[0]!
+    expect(frame.getAttribute('sandbox')!.split(/\s+/)).toEqual(['allow-same-origin'])
+    expect(frame.srcdoc).not.toMatch(/<script|\son[a-z]+=|javascript:|evil\.example/i)
+    expect(frame.isConnected).toBe(false)
+    expect(document.body.innerHTML).toBe(before)
+    expect((window as { __ran?: number }).__ran).toBeUndefined()
+  })
+
+  it('a scripted composition keeps its static layout and notes the script', () => {
+    const gsap = cleanComposition(
+      '<div data-composition-id="x" data-start="0" data-duration="3" data-width="640" data-height="360">' +
+        '<h1 id="title" style="opacity:1">Harbour</h1></div>' +
+        '<script>window.__timelines={x:gsap.timeline().from("#title",{opacity:0})}</script>',
+      new Map(),
+    )
+    const title = parse(gsap.html).getElementById('title')!
+    expect([title.textContent, title.getAttribute('style')]).toEqual(['Harbour', 'opacity:1'])
+    expect(gsap.notes).toEqual([{ kind: 'script', gsap: true }])
+    const plain = cleanComposition(
+      '<div data-composition-id="x" data-start="0"><p>Hi</p></div><script>console.log(1)</script>',
+      new Map(),
+    )
+    expect(plain.notes).toEqual([{ kind: 'script', gsap: false }])
+  })
+
   it('reads computed colours', () => {
     expect(hexColour('rgb(242, 177, 52)')).toBe('#f2b134')
     expect(hexColour('rgba(0, 0, 0, 0)')).toBeNull()
@@ -383,7 +474,8 @@ describe('reading a HyperFrames composition', () => {
         'data-has-audio',
       ]),
     ).toEqual({
-      'data-start': '1',
+      // on the clock of the element's clip that holds it, an inline composition (5, Contract)
+      'data-start': '0',
       'data-duration': '2',
       'data-media-start': '1.5',
       'data-playback-rate': '2',
@@ -397,6 +489,9 @@ describe('reading a HyperFrames composition', () => {
       'data-media-start': '0.5',
       'data-playback-rate': '0.5',
     })
+    // on the root's clock: the clip holding it starts at 1 s
+    const times = timesOf(html)
+    expect(times.get(player.id)).toEqual({ start: 1000, duration: 2000 })
     // read back as import.ts reads the attributes
     const secs = (el: Element, a: string) => Math.round(Number(el.getAttribute(a)) * 1000)
     const measured: MeasuredComposition = {
@@ -410,7 +505,10 @@ describe('reading a HyperFrames composition', () => {
         kind: el.tagName === 'VIDEO' ? ('video' as const) : ('audio' as const),
         name: el.id,
         box: { x: 0, y: 0, width: 960, height: 540, rotation: 0 },
-        time: { start: secs(el, 'data-start'), duration: 2000 },
+        time:
+          el.tagName === 'VIDEO'
+            ? times.get(el.id)
+            : { start: secs(el, 'data-start'), duration: 2000 },
         src: el.tagName === 'VIDEO' ? video.src : talk.src,
         media: {
           ...(el.hasAttribute('data-volume')

@@ -936,6 +936,12 @@ neither storage nor the page` (`e2e/web/outside-content.spec.ts`), the deploy sm
       nothing from another site (svg-editor.md, Import safety). An e-book page's frames,
       objects and embeds are renamed and the page carries `frame-src 'none'; child-src
       'none'; object-src 'none'` (viewers.md, E-book; `packages/ebook/tests/frames.test.ts`).
+    - A HyperFrames composition (video.md, 5, Import) is cleaned of everything active and
+      every outside address, then laid out in a frame with `sandbox="allow-same-origin"`
+      and no `allow-scripts`, under `default-src 'none'`, only to measure it; the editor
+      builds its own elements from the measurements. The frame keeps the app's origin
+      because the measuring reads its DOM; nothing in it can run. It moves to the separate
+      origin with the other frames of outside content (below).
     - The AI key lives only in the shell's module state, never on a window global; editor
       frames send their requests through the shell (ai.md, Keys stay in the shell).
     - Trusted Types do not stop this class: our `svelte-html` policy funnels the sinks and
