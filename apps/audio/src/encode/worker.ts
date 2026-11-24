@@ -1,22 +1,39 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { Channels } from '@gladoffice/audio-core'
+/**
+ * The encode Worker (docs/spec/audio.md, Formats): WAV, FLAC and MP3 encoded here, and
+ * M4A's and Ogg Opus's mix-down and resample (`prepare`) before WebCodecs on the page.
+ * Channel buffers come and go in transfer lists.
+ */
+import { channelBuffers, remap, resample, type Channels } from '@gladoffice/audio-core'
 import type { FormatId } from '../formats'
 import { wholePercents } from '@gladoffice/platform/worker-task'
 import { encodePcm } from './pcm'
 
-addEventListener(
-  'message',
-  async (
-    event: MessageEvent<{ id: FormatId; channels: Channels; rate: number; kbps?: number }>,
-  ) => {
-    try {
-      const { id, channels, rate, kbps } = event.data
-      // the share encoded, as whole percents
-      const progress = wholePercents((share) => postMessage({ progress: share }))
-      const bytes = await encodePcm(id, channels, rate, progress, kbps)
-      postMessage({ bytes }, { transfer: [bytes.buffer] })
-    } catch (error) {
-      postMessage({ error: error instanceof Error ? error.message : String(error) })
-    }
-  },
-)
+export type EncodeJob =
+  | { id: FormatId; channels: Channels; rate: number; kbps?: number }
+  | { prepare: { count: number; to: number }; channels: Channels; rate: number }
+
+/** a job's answer and the buffers it hands back */
+export async function handle(
+  job: EncodeJob,
+): Promise<{ answer: unknown; transfer: Transferable[] }> {
+  if ('prepare' in job) {
+    const { count, to } = job.prepare
+    const channels = resample(remap(job.channels, count), job.rate, to)
+    return { answer: { channels }, transfer: channelBuffers(channels) }
+  }
+  const { id, channels, rate, kbps } = job
+  // the share encoded, as whole percents
+  const progress = wholePercents((share) => postMessage({ progress: share }))
+  const bytes = await encodePcm(id, channels, rate, progress, kbps)
+  return { answer: { bytes }, transfer: [bytes.buffer] }
+}
+
+addEventListener('message', async (event: MessageEvent<EncodeJob>) => {
+  try {
+    const { answer, transfer } = await handle(event.data)
+    postMessage(answer, { transfer })
+  } catch (error) {
+    postMessage({ error: error instanceof Error ? error.message : String(error) })
+  }
+})

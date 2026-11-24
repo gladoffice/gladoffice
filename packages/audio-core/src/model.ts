@@ -9,6 +9,11 @@
 /** one Float32Array per channel, all the same length */
 export type Channels = Float32Array[]
 
+/** each buffer under the channels once, for a Worker's transfer list */
+export const channelBuffers = (channels: Channels): ArrayBuffer[] => [
+  ...new Set(channels.map((c) => c.buffer as ArrayBuffer)),
+]
+
 export interface Clip {
   /** the decoded samples, shared by reference */
   readonly source: Channels
