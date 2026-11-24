@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { OfficeFile } from '@gladoffice/platform'
+import type { FontSubstitution, OfficeFile } from '@gladoffice/platform'
 import type { DocsHost as EditorCapabilities } from '@gladoffice/docs-core/host'
 import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
 
@@ -32,6 +32,8 @@ export interface DocsHost extends EditorCapabilities {
   initialOpened?(failure: string | null): void
   onDirty(dirty: boolean): void
   onTitle(title: string): void
+  /** The opened file's fonts drawn in another face, for the shell's font notice (fonts.md). */
+  onFontReport?(fonts: FontSubstitution[]): void
   /** Ask the shell to Save or Save As; the shell then captures the document itself. */
   requestSave(saveAs: boolean): void
   requestOpen(): void

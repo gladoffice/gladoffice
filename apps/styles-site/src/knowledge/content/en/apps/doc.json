@@ -154,7 +154,8 @@
       "src": [
         "docs/spec/docs-pdf-export.md › Pages",
         "docs/spec/docs-pdf-export.md › Speed",
-        "packages/docs-core/src/i18n/app/en.ts appFontsMissing, appPvExportTip",
+        "docs/spec/fonts.md › Font substitution notice",
+        "packages/docs-core/src/i18n/app/en.ts appPvExportTip",
         "docs/spec/fonts.md › Two groups",
         "docs/spec/fonts.md › Bundled metric-compatible faces",
         "docs/spec/docs-pdf-export.md › Faces"
@@ -171,7 +172,8 @@
       "src": [
         "docs/spec/docs-pdf-export.md › Pages",
         "docs/spec/docs-pdf-export.md › Speed",
-        "packages/docs-core/src/i18n/app/en.ts appFontsMissing, appPvExportTip",
+        "docs/spec/fonts.md › Font substitution notice",
+        "packages/docs-core/src/i18n/app/en.ts appPvExportTip",
         "docs/spec/docs-pdf-export.md › Bookmarks",
         "apps/web/src/i18n/en.ts convertBookmarks",
         "docs/spec/conversions.md 10.7",

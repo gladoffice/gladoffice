@@ -9,6 +9,7 @@ import type {
   LibraryId,
   LibraryInsertItem,
   CompositionImportNote,
+  FontSubstitution,
   ImportSummary,
   OfficeFile,
   SaveFormat,
@@ -205,6 +206,8 @@ export type EditorToShell =
   | { type: 'open-with'; kind: EditorKind }
   /** what opening a .pptx found, and which Slides editor shows it */
   | { type: 'import-report'; summary: ImportSummary }
+  /** the fonts the opened file draws in another face (fonts.md, Font substitution notice) */
+  | { type: 'font-report'; fonts: FontSubstitution[] }
   /** what a HyperFrames composition's import left out (video.md, 5) */
   | { type: 'composition-notes'; notes: CompositionImportNote[] }
   /** the formats Save As offers (`EditorHandle.saveFormats`), sent once mounted */

@@ -327,15 +327,17 @@ export async function loadFile(
       ctx.setStatus(t('appDocLargeReadOnly', { blocks: parsed.blocks.length }))
     } else if (tier === 'lite') {
       ctx.setStatus(t('appDocLargeSpellOff', { blocks: parsed.blocks.length }))
-    } else if (missing.length > 0) {
-      const names = missing
-        .slice(0, 3)
-        .map((m) => (m.substitute ? `${m.name} → ${m.substitute}` : m.name))
-        .join(', ')
-      ctx.setStatus(t('appFontsMissing', { names: missing.length > 3 ? `${names}…` : names }))
     } else {
       ctx.setStatus(t('appOpenedFile', { name: result.name }))
     }
+    // fonts drawn in another face: the shell's notice (docs/spec/fonts.md), resolved after open
+    if (missing.length && ctx.host.onFontReport)
+      void import('./font-report')
+        .then(({ docFontReport }) => {
+          const fonts = docFontReport(missing)
+          if (fonts.length && isCurrent()) ctx.host.onFontReport?.(fonts)
+        })
+        .catch(() => {})
     // pictures linked from outside show a placeholder (docs/spec/editors.md, Linked pictures)
     if (parsed.extras.linkedPictures) showToast(t('appLinkedPicturesNotLoaded'), 'info')
     return 'ok'

@@ -471,6 +471,9 @@ export async function mountEditor(
         }
       },
       onDirty: reportDirty,
+      onFontReport(fonts) {
+        if (!disposed) context.onFontReport?.(fonts)
+      },
       onTitle(title) {
         if (disposed || title === lastTitle) return
         lastTitle = title
