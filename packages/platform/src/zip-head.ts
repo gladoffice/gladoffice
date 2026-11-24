@@ -8,6 +8,9 @@
 /** the `mimetype` of a `.glad` package */
 export const GLAD_MIMETYPE = 'application/vnd.gladoffice.design+zip'
 
+/** the `mimetype` of a `.gladdoc` package (docs/spec/gladdoc.md) */
+export const GLADDOC_MIMETYPE = 'application/vnd.gladoffice.document+zip'
+
 const u16 = (b: Uint8Array, at: number) => (b[at] ?? 0) | ((b[at + 1] ?? 0) << 8)
 const u32 = (b: Uint8Array, at: number) => (u16(b, at) | (u16(b, at + 2) << 16)) >>> 0
 
@@ -23,6 +26,10 @@ function stored(b: Uint8Array, at: number, name: string): string | undefined {
 /** A `.glad` package: a ZIP whose first entry is the stored `mimetype` of a design. */
 export const isGladPackage = (bytes: Uint8Array): boolean =>
   stored(bytes, 0, 'mimetype') === GLAD_MIMETYPE
+
+/** A `.gladdoc` package: a ZIP whose first entry is the stored `mimetype` of a document. */
+export const isGladdocPackage = (bytes: Uint8Array): boolean =>
+  stored(bytes, 0, 'mimetype') === GLADDOC_MIMETYPE
 
 /** The kind a `.glad` package names in its stored `kind` entry, right after `mimetype`. */
 export function gladPackageKind(bytes: Uint8Array): string | undefined {
