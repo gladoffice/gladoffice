@@ -110,7 +110,14 @@ alignment stays as the second safety.
 - `docs read` / `docs apply` and the MCP tools `docs_read`, `docs_apply`, `docs_check` and
   `convert` accept a `.gladdoc` file or folder; `docs apply` writes back in the same form,
   carrying ids.
-- `gladoffice gladdoc check <path>` runs `checkGladdoc` and names each issue.
+- `gladoffice gladdoc check <path>` runs `checkGladdoc` and names each issue with its file and
+  line; any issue exits non-zero. `docs check` (the MCP `docs_check`) on a `.gladdoc` reports
+  those issues first, as errors, and the docx checks once there are none.
+- `convert <in> <out>` (two paths, no `--to`) takes the target from the output's extension;
+  `--to gladdoc --out <path>` says the same. A `.gladdoc` input converts to every target of a
+  docx, through its decoded docx. An existing `.gladdoc` output (with `--force`) gives its ids to
+  the blocks that survive. Folders are written with only the changed files (the CLI's
+  `package-folder.ts`, until the shared platform folder IO exists).
 - The docs guide says what `.gladdoc` is for (a document kept in git) and how to merge
   (plain git; a conflict is resolved in the `.gdt` lines, then `gladdoc check`).
 
