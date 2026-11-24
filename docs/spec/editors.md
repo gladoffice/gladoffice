@@ -283,9 +283,9 @@ scroll a real box and keep the browser's own scrollbars.)
   right-click on a bar never reaches the canvas (no marquee, no deselection, no context menu);
   a middle-button drag and the wheel over a bar still pan the canvas.
 - Nothing of them prints, exports or is stored: they are chrome, not the document.
-- The component (about 1.5 KB Brotli with its style) is in no first open: the editors place
-  `@gladoffice/ui/svelte/CanvasScrollbarsLazy.svelte`, which loads it right after the canvas
-  first shows (`lazyPart`), so every first open stays within its budget (quality.md, Budgets).
+- The component (about 1.5 KB Brotli with its style) is in no first open: each editor imports
+  it dynamically where it places it (`{#await}`), so it loads right after the canvas first
+  shows and every first open stays within its budget (quality.md, Budgets).
 
 Acceptance (`packages/ui/tests/canvas-scroll.test.ts`): `canvas scroll: no bar on an axis
 where the page is wholly in view`, `canvas scroll: the area is the page and its margin

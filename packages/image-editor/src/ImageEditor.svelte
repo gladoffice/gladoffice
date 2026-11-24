@@ -2,7 +2,6 @@
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
-  import CanvasScrollbars from '@gladoffice/ui/svelte/CanvasScrollbarsLazy.svelte'
   import type { PictureDoc } from './doc'
   import { stringsFor } from './i18n'
   import { PACKS } from './packs'
@@ -37,6 +36,9 @@
   import { EditorState } from './editor/state.svelte'
   import StatusBar from './editor/StatusBar.svelte'
   import ToolRail from './editor/ToolRail.svelte'
+  // the canvas scrollbars load right after the canvas first shows, in no first open
+  // (docs/spec/editors.md, Canvas scrollbars)
+  const scrollbars = import('@gladoffice/ui/svelte/CanvasScrollbars.svelte')
 
   /**
    * The image editor (docs/spec/image-editor.md): a grouped tool rail with the colours,
@@ -360,13 +362,15 @@
             data-pe-brush-ring
           ></div>
         {/if}
-        <CanvasScrollbars
-          view={{ width: ed.vw, height: ed.vh }}
-          content={pictureBox}
-          margin={24}
-          onPan={(dx, dy) => (ed.view = { ...ed.view, x: ed.view.x + dx, y: ed.view.y + dy })}
-          onWheel={(e) => onWheel(ed, e)}
-        />
+        {#await scrollbars then { default: CanvasScrollbars }}
+          <CanvasScrollbars
+            view={{ width: ed.vw, height: ed.vh }}
+            content={pictureBox}
+            margin={24}
+            onPan={(dx, dy) => (ed.view = { ...ed.view, x: ed.view.x + dx, y: ed.view.y + dy })}
+            onWheel={(e) => onWheel(ed, e)}
+          />
+        {/await}
         {#if ed.starting && start}
           {#await import('./StartCard.svelte') then card}
             <card.default

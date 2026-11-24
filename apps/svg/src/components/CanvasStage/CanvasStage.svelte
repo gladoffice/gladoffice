@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import CanvasScrollbars from '@gladoffice/ui/svelte/CanvasScrollbarsLazy.svelte'
   import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   import { setContext, untrack } from 'svelte'
   import { createRenderIdScope } from '../../io/render-ids'
@@ -28,6 +27,9 @@
   import { RENDER_ID_PREFIX } from './scene'
   import SelectionOverlay from './SelectionOverlay.svelte'
   import SnapGuides from './SnapGuides.svelte'
+  // the canvas scrollbars load right after the canvas first shows, in no first open
+  // (docs/spec/editors.md, Canvas scrollbars)
+  const scrollbars = import('@gladoffice/ui/svelte/CanvasScrollbars.svelte')
 
   const editor = getEditor()
   const { t } = editor
@@ -457,12 +459,14 @@
       />
     {/if}
 
-    <CanvasScrollbars
-      view={viewSize}
-      content={artboardBox}
-      margin={56}
-      onPan={(dx, dy) => editor.viewport.setViewport(zoom, panX + dx, panY + dy)}
-    />
+    {#await scrollbars then { default: CanvasScrollbars }}
+      <CanvasScrollbars
+        view={viewSize}
+        content={artboardBox}
+        margin={56}
+        onPan={(dx, dy) => editor.viewport.setViewport(zoom, panX + dx, panY + dy)}
+      />
+    {/await}
 
     <!-- the shared zoom group, loaded after the editor's first open (svg-editor.md, Zoom) -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
