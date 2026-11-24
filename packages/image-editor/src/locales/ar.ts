@@ -203,7 +203,7 @@ export default {
   reset: 'إعادة ضبط',
   ok: 'موافق',
   history: 'السجل',
-  // picture library
+  // image library
   libraryOpen: 'جديد من مكتبة الصور',
   libraryInsert: 'إدراج من مكتبة الصور',
   libraryButton: 'مكتبة الصور',
@@ -390,7 +390,7 @@ export default {
   editMask: 'تعديل القناع',
   editText: 'تعديل النص',
   textStyle: 'نمط النص',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation)
   frames: 'الإطارات',
   animation: 'الرسوم المتحركة',
   makeAnimation: 'إنشاء رسوم متحركة',

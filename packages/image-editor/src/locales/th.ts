@@ -202,7 +202,7 @@ export default {
   reset: 'รีเซ็ต',
   ok: 'ตกลง',
   history: 'ประวัติ',
-  // picture library
+  // image library
   libraryOpen: 'สร้างใหม่จากคลังรูปภาพ',
   libraryInsert: 'แทรกจากคลังรูปภาพ',
   libraryButton: 'คลังรูปภาพ',
@@ -389,7 +389,7 @@ export default {
   editMask: 'แก้ไขมาสก์',
   editText: 'แก้ไขข้อความ',
   textStyle: 'สไตล์ข้อความ',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation)
   frames: 'เฟรม',
   animation: 'แอนิเมชัน',
   makeAnimation: 'สร้างแอนิเมชัน',

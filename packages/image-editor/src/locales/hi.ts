@@ -205,7 +205,7 @@ export default {
   reset: 'रीसेट',
   ok: 'ठीक है',
   history: 'इतिहास',
-  // picture library
+  // image library
   libraryOpen: 'इमेज लाइब्रेरी से नया',
   libraryInsert: 'इमेज लाइब्रेरी से डालें',
   libraryButton: 'इमेज लाइब्रेरी',
@@ -393,7 +393,7 @@ export default {
   editMask: 'मास्क संपादित करें',
   editText: 'टेक्स्ट संपादित करें',
   textStyle: 'टेक्स्ट की शैली',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation)
   frames: 'फ़्रेम',
   animation: 'एनिमेशन',
   makeAnimation: 'एनिमेशन बनाएँ',

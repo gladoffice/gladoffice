@@ -202,7 +202,7 @@ export default {
   reset: 'リセット',
   ok: 'OK',
   history: 'ヒストリー',
-  // picture library
+  // image library
   libraryOpen: '画像ライブラリから新規作成',
   libraryInsert: '画像ライブラリから挿入',
   libraryButton: '画像ライブラリ',
@@ -390,7 +390,7 @@ export default {
   editMask: 'マスクを編集',
   editText: 'テキストを編集',
   textStyle: 'テキストスタイル',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation)
   frames: 'フレーム',
   animation: 'アニメーション',
   makeAnimation: 'アニメーションを作成',

@@ -202,7 +202,7 @@ export default {
   reset: 'Đặt lại',
   ok: 'OK',
   history: 'Lịch sử',
-  // picture library
+  // image library
   libraryOpen: 'Mới từ thư viện ảnh',
   libraryInsert: 'Chèn từ thư viện ảnh',
   libraryButton: 'Thư viện ảnh',
@@ -389,7 +389,7 @@ export default {
   editMask: 'Chỉnh sửa mặt nạ',
   editText: 'Chỉnh sửa văn bản',
   textStyle: 'Kiểu văn bản',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation)
   frames: 'Khung hình',
   animation: 'Hoạt ảnh',
   makeAnimation: 'Tạo hoạt ảnh',

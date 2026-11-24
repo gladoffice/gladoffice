@@ -202,7 +202,7 @@ export default {
   reset: '재설정',
   ok: '확인',
   history: '작업 내역',
-  // picture library
+  // image library
   libraryOpen: '이미지 라이브러리에서 새로 만들기',
   libraryInsert: '이미지 라이브러리에서 삽입',
   libraryButton: '이미지 라이브러리',
@@ -390,7 +390,7 @@ export default {
   editMask: '마스크 편집',
   editText: '텍스트 편집',
   textStyle: '텍스트 스타일',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation)
   frames: '프레임',
   animation: '애니메이션',
   makeAnimation: '애니메이션 만들기',

@@ -205,7 +205,7 @@ export default {
   reset: 'Herstellen',
   ok: 'OK',
   history: 'Geschiedenis',
-  // picture library
+  // image library
   libraryOpen: 'Nieuw uit de afbeeldingenbibliotheek',
   libraryInsert: 'Invoegen uit de afbeeldingenbibliotheek',
   libraryButton: 'Afbeeldingenbibliotheek',
@@ -394,7 +394,7 @@ export default {
   editMask: 'Masker bewerken',
   editText: 'Tekst bewerken',
   textStyle: 'Tekststijl',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation)
   frames: 'Frames',
   animation: 'Animatie',
   makeAnimation: 'Animatie maken',
