@@ -447,6 +447,7 @@ export default {
   'Fit width & height': 'Dopasuj do szerokości i wysokości',
   'Zoom level': 'Poziom powiększenia',
   'Fit width': 'Dopasuj do szerokości',
+  'Fit viewport': 'Dopasuj do widocznego obszaru',
   'Could not load template': 'Nie można wczytać szablonu',
   Retry: 'Spróbuj ponownie',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2563,8 +2564,8 @@ export default {
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Laptop',
   'Preview height': 'Wysokość podglądu',
-  'Drag to change the preview height; double-click for the whole page':
-    'Przeciągnij, aby zmienić wysokość podglądu; kliknij dwukrotnie, aby zobaczyć całą stronę',
+  'Drag to change the preview height; double-click for the design height':
+    'Przeciągnij, aby zmienić wysokość podglądu; kliknij dwukrotnie, aby przywrócić wysokość projektu',
   'Fixed when scrolling': 'Stała pozycja przy przewijaniu',
   'In place': 'W tym miejscu',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':

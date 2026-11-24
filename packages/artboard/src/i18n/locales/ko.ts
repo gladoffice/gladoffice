@@ -444,6 +444,7 @@ export default {
   'Fit width & height': '너비와 높이에 맞추기',
   'Zoom level': '확대/축소 수준',
   'Fit width': '너비에 맞추기',
+  'Fit viewport': '표시 영역에 맞추기',
   'Could not load template': '템플릿을 불러올 수 없습니다',
   Retry: '다시 시도',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2522,8 +2523,8 @@ export default {
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: '노트북',
   'Preview height': '미리 보기 높이',
-  'Drag to change the preview height; double-click for the whole page':
-    '드래그하여 미리 보기 높이 변경, 두 번 클릭하여 전체 페이지 표시',
+  'Drag to change the preview height; double-click for the design height':
+    '드래그하여 미리 보기 높이 변경, 두 번 클릭하여 디자인 높이로 복원',
   'Fixed when scrolling': '스크롤 시 고정',
   'In place': '현재 위치',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':

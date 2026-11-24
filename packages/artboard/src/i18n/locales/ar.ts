@@ -444,6 +444,7 @@ export default {
   'Fit width & height': 'ملاءمة العرض والارتفاع',
   'Zoom level': 'مستوى التكبير/التصغير',
   'Fit width': 'ملاءمة العرض',
+  'Fit viewport': 'ملاءمة إطار العرض',
   'Could not load template': 'تعذّر تحميل القالب',
   Retry: 'إعادة المحاولة',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2485,8 +2486,8 @@ export default {
   '{name}: {width} × {height} px': '{name}: {width} × {height} بكسل',
   Laptop: 'كمبيوتر محمول',
   'Preview height': 'ارتفاع المعاينة',
-  'Drag to change the preview height; double-click for the whole page':
-    'اسحب لتغيير ارتفاع المعاينة؛ انقر نقرًا مزدوجًا لعرض الصفحة كاملة',
+  'Drag to change the preview height; double-click for the design height':
+    'اسحب لتغيير ارتفاع المعاينة؛ انقر نقرًا مزدوجًا لاستعادة ارتفاع التصميم',
   'Fixed when scrolling': 'ثابت عند التمرير',
   'In place': 'في مكانه',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':
