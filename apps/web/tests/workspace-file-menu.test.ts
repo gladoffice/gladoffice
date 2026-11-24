@@ -295,7 +295,7 @@ it('the File menu offers Open folder… only in the desktop app', async () => {
   expect(workspace.fileMenuState(tab)).not.toHaveProperty('openFolder')
   f.app = 'desktop'
   expect(workspace.fileMenuState(tab)).toMatchObject({ openFolder: 'openFolderMenu' })
-  // the row asks the shell, which opens the picked package folder in a new tab
+  // the row (an in-page editor's File menu) asks the shell, which opens the picked folder
   const folder: OfficeFile = {
     id: 'report',
     name: 'Report.gladdoc',

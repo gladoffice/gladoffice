@@ -117,7 +117,8 @@ export interface EditorContext {
       | 'rename'
       | 'new'
       | 'new-from-template'
-      | 'version-history',
+      | 'version-history'
+      | 'open-folder',
   ): void
   /**
    * Open a new, unsaved document the editor derived from this one (e.g. a resized copy).
