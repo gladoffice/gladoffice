@@ -15,17 +15,8 @@ import { fileURLToPath } from 'node:url'
 const SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), '../usercontent')
 const require = createRequire(import.meta.url)
 
-/** the production content site; a self-hosted build names its own */
-export const DEFAULT_USERCONTENT_URL = 'https://usercontent.gladoffice.com/'
 /** a local content server listens this many ports above the app's */
 export const LOCAL_PORT_OFFSET = 10
-/** the desktop and mobile app's scheme for the content site, and the origins it has */
-export const DESKTOP_SCHEME = 'gladoffice-content'
-export const DESKTOP_CONTENT_ORIGINS = [
-  `${DESKTOP_SCHEME}://localhost`,
-  `http://${DESKTOP_SCHEME}.localhost`,
-  `https://${DESKTOP_SCHEME}.localhost`,
-]
 /** the desktop and mobile app's own origins (Tauri) */
 export const DESKTOP_APP_ORIGINS = [
   'tauri://localhost',
@@ -126,7 +117,7 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
 
 const hash = (text: string) => createHash('sha256').update(text).digest('base64')
 
-export interface ContentSite {
+interface ContentSite {
   /** file name → contents */
   files: Record<string, string>
   /** the page each name asks for → its file (content-named, cached for a year) */

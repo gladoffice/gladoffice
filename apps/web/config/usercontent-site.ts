@@ -13,10 +13,7 @@ import { headersForPath, staticHeadersFile } from './static-headers'
 import { LOCAL_PORT_OFFSET, contentSite, writeContentSite, type ContentPage } from './usercontent'
 
 /** the app's origins a local content server lets frame its pages */
-export const localAppOrigins = (port: number) => [
-  `http://localhost:${port}`,
-  `http://127.0.0.1:${port}`,
-]
+const localAppOrigins = (port: number) => [`http://localhost:${port}`, `http://127.0.0.1:${port}`]
 /** the local content origins an app on `port` frames */
 export const localContentOrigins = (port: number) => localAppOrigins(port + LOCAL_PORT_OFFSET)
 
