@@ -14,7 +14,6 @@ import {
   DESIGN_ITEMS,
   FORM_CONTROLS,
   SCHEME_ROLES,
-  STYLE_ITEMS,
   TEXTURE_KINDS,
   type ArtboardDocument,
   type CanvasElement,
@@ -68,6 +67,7 @@ import {
   GLAD_SCHEMA_VERSION,
 } from './glad-schema'
 import { sanitizeChart } from './glad-chart'
+import { checkSchemaAndFields } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
 
 const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
@@ -1078,28 +1078,6 @@ function sanitizeExtras(doc: ArtboardDocument) {
       )
     if (!ok) delete (raw.design as Record<string, unknown>).imported
   }
-  // an older file's whole style becomes its design items (texture, ornaments and layout
-  // are no longer items); a malformed one is only dropped
-  if (raw.style !== undefined) {
-    const st = raw.style as Record<string, unknown> | null
-    const items = st?.items as Record<string, unknown> | undefined
-    const ok =
-      !!st &&
-      typeof st.id === 'string' &&
-      !!items &&
-      typeof items === 'object' &&
-      STYLE_ITEMS.every((k) => typeof items[k] === 'string') &&
-      isFiniteNumber(st.version)
-    if (ok && raw.design === undefined)
-      raw.design = {
-        items: Object.fromEntries(DESIGN_ITEMS.map((k) => [k, items[k]])),
-        version: st.version,
-        ...(st.photoColour === true ? { photoColour: true } : {}),
-      }
-    delete raw.style
-  }
-  // pictures no longer follow a style (docs/spec/editors.md, Library pictures)
-  delete raw.stylePictures
   // the deck's theme: every colour slot and both fonts, or none
   if (raw.theme !== undefined) {
     const th = raw.theme as Record<string, unknown> | null
@@ -1228,12 +1206,8 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail('not a JSON object')
   const d = raw as Record<string, unknown>
 
-  // a newer file is refused whole, never opened with its new fields dropped (forward safety)
-  if (typeof d.schema === 'number' && d.schema > GLAD_SCHEMA_VERSION)
-    throw new Error(
-      `This design was made with a newer GladOffice (file schema ${d.schema}; this version reads ${GLAD_SCHEMA_VERSION}). Update GladOffice to open it.`,
-    )
-  if (d.schema !== GLAD_SCHEMA_VERSION) fail(`schema is not ${GLAD_SCHEMA_VERSION}`)
+  // a newer schema is refused whole; schema 4 holds only known fields (glad-strict.ts)
+  checkSchemaAndFields(d, fail)
   // the fields the writer left out as defaults come back first (glad-defaults.ts)
   fillDefaults(d)
   if (typeof d.name !== 'string') fail('no name')

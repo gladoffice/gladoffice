@@ -10,6 +10,7 @@
 import { CHART_TYPES } from '../chart/data'
 import { FORM_CONTROLS } from '../types'
 import { GLB_DATA_URL } from '../model3d/glb-url'
+import { DOC_FIELDS, ELEMENT_FIELDS, PAGE_FIELDS } from './glad-fields'
 
 /** the `schema` a `.glad` file carries */
 export const GLAD_SCHEMA_VERSION = 4
@@ -74,6 +75,9 @@ export function flaglessPattern(re: RegExp): string {
 const finite = { type: 'number', minimum: -Number.MAX_VALUE, maximum: Number.MAX_VALUE }
 const positive = { type: 'number', exclusiveMinimum: 0, maximum: Number.MAX_VALUE }
 const element = { $ref: '#/$defs/element' }
+/** the fields a level may have (glad-fields.ts), `extensions` a JSON object kept verbatim */
+const known = (fields: readonly string[]) =>
+  Object.fromEntries(fields.map((f) => [f, f === 'extensions' ? { type: 'object' } : true]))
 const when = (type: string, then: Record<string, unknown>) => ({
   if: { properties: { type: { const: type } } },
   then,
@@ -86,10 +90,12 @@ export function gladSchema(id?: string): Record<string, unknown> {
     ...(id ? { $id: id } : {}),
     title: `GladOffice document (.glad, schema ${GLAD_SCHEMA_VERSION})`,
     description:
-      'The document.json of a .glad package (a ZIP: a stored mimetype entry first, then document.json and media/ files; https://gladoffice.com/agents.md): a design, presentation, website, app or video made in GladOffice. This schema checks what decides whether GladOffice opens the file; every other field is optional, and a malformed optional value is reset to its default or dropped when the file opens.',
+      "The document.json of a .glad package (a ZIP: a stored mimetype entry first, then document.json and media/ files; https://gladoffice.com/agents.md): a design, presentation, website, app or video made in GladOffice. This schema checks what decides whether GladOffice opens the file. A document, page or element has only the fields this schema names (another tool's data goes in an extensions object, kept verbatim); a malformed optional value is reset to its default or dropped when the file opens.",
     type: 'object',
     required: ['schema', 'name', 'width', 'height', 'pages'],
+    unevaluatedProperties: false,
     properties: {
+      ...known(DOC_FIELDS),
       schema: { const: GLAD_SCHEMA_VERSION },
       name: { type: 'string' },
       width: positive,
@@ -104,7 +110,9 @@ export function gladSchema(id?: string): Record<string, unknown> {
       page: {
         type: 'object',
         required: ['id', 'elements'],
+        unevaluatedProperties: false,
         properties: {
+          ...known(PAGE_FIELDS),
           id: { type: 'string' },
           background: {
             description:
@@ -117,6 +125,7 @@ export function gladSchema(id?: string): Record<string, unknown> {
       element: {
         type: 'object',
         required: ['type', 'x', 'y', 'width', 'height'],
+        unevaluatedProperties: false,
         properties: {
           type: { enum: [...GLAD_ELEMENT_TYPES] },
           x: finite,
@@ -125,6 +134,9 @@ export function gladSchema(id?: string): Record<string, unknown> {
           height: finite,
         },
         allOf: [
+          ...Object.entries(ELEMENT_FIELDS).map(([type, fields]) =>
+            when(type, { properties: known(fields) }),
+          ),
           when('image', {
             description:
               'a picture; living, optional, makes it a Living Photo (docs/spec/living-photo.md, 2): {v: 1, seed, layers, masks?, horizon?, sun?}; a malformed one is cleaned or dropped, and it is kept as it is where Living Photo is off',

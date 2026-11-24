@@ -450,6 +450,20 @@ Video).
   checks (a video plays only from inside the file, a picture's source, a GLB) apply
   unchanged. A `media/` path with no entry stays a plain string, and the checks then
   clear or refuse it as any other foreign source.
+- **Strict fields** (owner decision, 2026-11-24). A schema 4 document, page or element has
+  only the fields this version knows: those of the model's types (`ArtboardDocument`,
+  `Page`, each element type), listed in `packages/artboard/src/export/glad-fields.ts`, which
+  `bun run gen:glad-fields` writes from `packages/artboard/src/types.ts` (a test keeps it
+  current). Any other field is refused with its path, as the newer schema is: "Not a valid
+  .glad design file: unknown field pages[0].elements[3].note; another tool's data belongs in
+  "extensions"" (`glad-strict.ts`, the reader, the CLI and the MCP tools alike). A new field
+  always comes with a new schema. The exception is `extensions`, allowed at document, page
+  and element level: a JSON object (anything else is refused) whose contents are kept
+  verbatim, written back on save, and never read or checked. The published JSON Schema
+  says the same (`unevaluatedProperties: false` at each level, `extensions` an object).
+  Nested objects (an animation, a chart, a cell) keep their own rule: their malformed or
+  unknown values are reset or dropped. The repository's own data follows it: every template
+  of the library opens (`glad-package.integration.test.ts`) and every fixture is clean.
 - **Defaults left out.** One table (`GLAD_DEFAULTS`,
   `packages/artboard/src/export/glad-defaults.ts`) gives the default of each field every
   element has (`rotation` 0, `opacity` 1), of each element type's required fields (text
@@ -467,8 +481,8 @@ Video).
   Update GladOffice to open it." (the open error, the CLI's and the MCP tools' error).
   It is not opened read-only: a refusal is simpler and loses nothing. An older schema
   is "Not a valid .glad design file: schema is not 4". A field this version does not
-  know in a schema 4 file is dropped, as before: a new field always comes with a new
-  schema.
+  know in a schema 4 file is refused (Strict fields, above): a new field always comes with a
+  new schema.
 - **The published JSON Schema** (`gladSchema()`, `/schema/glad.json`, `/schema/glad-4.json`,
   architecture.md, Site metadata) describes `document.json`: a video, audio or 3D model's
   `src` is a `media/<16 hex>.<ext>` path or a `data:` URL.
@@ -496,6 +510,9 @@ Video).
   - `read(write(doc)) equals doc for templates of every kind`
   - `refuses a plain JSON file, a zip without the mimetype and schema 3`
   - `a file made with a newer GladOffice is refused, never opened with fields dropped`
+  - `an unknown field is refused with its path, at document, page and element level`
+  - `extensions round-trip verbatim at document, page and element level`
+  - `glad-fields.ts is generated from the model's types`
   - `sniffMagic names a .glad and reads its kind without unzipping`
   - `a media file whose bytes do not match its name is refused`
   - `a deck without a kind entry opens in Slides once its document.json is read`

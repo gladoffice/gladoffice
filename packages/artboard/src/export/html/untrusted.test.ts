@@ -26,7 +26,7 @@ function hostile(): ArtboardDocument {
       text: `Hello ${EVIL}`,
       name: `name ${EVIL}`,
       link: { url: JS },
-      runs: [{ start: 0, end: 5, href: JS }],
+      paragraphs: [{ runs: [{ text: 'Hello', href: JS }, { text: ` ${EVIL}` }] }],
     } as never),
     createText({ text: 'data', link: { url: 'data:text/html,<script>alert(4)</script>' } }),
     createText({ text: 'vb', link: { url: ' JaVaScRiPt:alert(5)' } }),

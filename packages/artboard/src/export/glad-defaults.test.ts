@@ -19,14 +19,20 @@ import type { ArtboardDocument, CanvasElement, ChartElement, GroupElement } from
 /** a document as the editor holds it after opening: once through the reader */
 const opened = (doc: ArtboardDocument) => parseGladOfficeFile(serializeDoc(doc))
 
+/** an element's own fields, for a type with no factory */
+const box = () => {
+  const { shapeId: _s, fill: _f, strokeWidth: _w, ...base } = createShape()
+  return base
+}
+
 function everyType(): CanvasElement[] {
   const chart = {
-    ...createShape(),
+    ...box(),
     type: 'chart',
     chart: { type: 'bar', categories: ['a'], series: [{ name: 's', values: [1] }] },
   } as unknown as ChartElement
   const group: GroupElement = {
-    ...createShape(),
+    ...box(),
     type: 'group',
     children: [createText({ text: 'in a group' }), createShape({ rotation: 15 })],
   } as unknown as GroupElement
@@ -39,7 +45,7 @@ function everyType(): CanvasElement[] {
     createTable({ rows: 2, cols: 2 }),
     chart,
     createMedia({ kind: 'video', src: 'data:video/mp4;base64,AAAA', mimeType: 'video/mp4' }),
-    { ...createShape(), type: 'embed', kind: 'iframe', code: '', host: '' } as never,
+    { ...box(), type: 'embed', kind: 'iframe', code: '', host: '' } as never,
     createFormControl('text'),
     group,
   ]

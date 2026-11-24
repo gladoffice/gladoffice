@@ -145,6 +145,37 @@ describe('.glad package', () => {
     await expect(readGlad(swapped)).rejects.toThrow(`${png} does not match its contents`)
   })
 
+  it('an unknown field is refused with its path, at document, page and element level', async () => {
+    const doc = createDocument({ name: 'x', width: 10, height: 10 })
+    doc.pages[0]!.elements.push(createShape())
+    const stray = [
+      [{ ...doc, slideTimeline: [] }, 'slideTimeline'],
+      [{ ...doc, pages: [{ ...doc.pages[0]!, pauses: [] }] }, 'pages[0].pauses'],
+      [
+        { ...doc, pages: [{ ...doc.pages[0]!, elements: [{ ...createShape(), note: 'x' }] }] },
+        'pages[0].elements[0].note',
+      ],
+      [{ ...doc, extensions: [1] }, 'extensions (not a JSON object)'],
+    ] as const
+    for (const [bad, path] of stray)
+      expect(() => parseGladOfficeFile(JSON.stringify(bad))).toThrow(
+        `Not a valid .glad design file: unknown field ${path}; another tool's data belongs in "extensions"`,
+      )
+  })
+
+  it('extensions round-trip verbatim at document, page and element level', async () => {
+    const doc = createDocument({ name: 'x', width: 10, height: 10 })
+    const mine = { 'com.example': { rotation: 0, nested: [1, { a: null }], src: PNG } }
+    doc.extensions = mine
+    doc.pages[0]!.extensions = { pauses: [1200, 3400] }
+    doc.pages[0]!.elements.push({ ...createShape(), extensions: { segment: 'intro' } })
+    const read = await readGlad(await writeGlad(doc))
+    expect(read.extensions).toEqual(mine)
+    expect(read.pages[0]!.extensions).toEqual({ pauses: [1200, 3400] })
+    expect(read.pages[0]!.elements[0]!.extensions).toEqual({ segment: 'intro' })
+    expect(read).toEqual(parseGladOfficeFile(serializeDoc(doc)))
+  })
+
   it('a media path with no entry stays a plain string, and the checks clear it', async () => {
     const doc = createDocument({ name: 'x', width: 10, height: 10 })
     const text = createText({ text: 'media/0123456789abcdef.png' })

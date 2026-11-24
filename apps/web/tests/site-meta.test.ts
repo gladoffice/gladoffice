@@ -222,7 +222,7 @@ describe('.glad JSON Schema', () => {
     const { strFromU8, unzipSync } = await import('fflate')
     const video = 'data:video/mp4;base64,AAAAIGZ0eXA='
     const glb = `data:model/gltf-binary;base64,${btoa('glTF')}`
-    const media = { id: 'v', type: 'media', x: 0, y: 0, width: 9, height: 9, kind: 'video' }
+    const box = { id: 'v', x: 0, y: 0, width: 9, height: 9 }
     const doc = {
       schema: 4,
       id: 'd',
@@ -235,8 +235,8 @@ describe('.glad JSON Schema', () => {
         {
           id: 'p',
           elements: [
-            { ...media, src: video, mimeType: 'video/mp4' },
-            { ...media, id: 'm', type: 'model3d', src: glb, camera: CAMERA },
+            { ...box, type: 'media', kind: 'video', src: video, mimeType: 'video/mp4' },
+            { ...box, id: 'm', type: 'model3d', src: glb, camera: CAMERA },
           ],
         },
       ],

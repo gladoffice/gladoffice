@@ -10,6 +10,7 @@
  */
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { readGlad } from '../../packages/artboard/src/export/glad-package'
+import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
 
 export const GLAD_MIME = 'application/vnd.gladoffice.design+zip'
@@ -20,7 +21,10 @@ export function gladBytes(doc: object): Buffer {
   const kind = (doc as { kind?: unknown }).kind
   const files: Zippable = { mimetype: [strToU8(GLAD_MIME), { level: 0 }] }
   if (typeof kind === 'string' && KINDS.has(kind)) files.kind = [strToU8(kind), { level: 0 }]
-  files['document.json'] = [strToU8(JSON.stringify({ ...doc, schema: 4 })), { level: 6 }]
+  const json = JSON.stringify({ ...doc, schema: 4 })
+  // a field the reader refuses fails the spec here, naming its path (Strict fields)
+  parseGladOfficeFile(json)
+  files['document.json'] = [strToU8(json), { level: 6 }]
   return Buffer.from(zipSync(files, { mtime: new Date(1980, 0, 1) }))
 }
 
@@ -35,3 +39,9 @@ export function gladText(bytes: Uint8Array): string {
 
 /** a package as the editor reads it: every default filled back, media as `data:` URLs */
 export const gladDocument = (bytes: Uint8Array): Promise<ArtboardDocument> => readGlad(bytes)
+
+/** a shape's box without its shape fields: the start of a group or another type in a spec */
+export function groupBox<T extends object>(shape: T): Omit<T, 'shapeId' | 'fill' | 'strokeWidth'> {
+  const { shapeId: _s, fill: _f, strokeWidth: _w, ...box } = shape as T & Record<string, unknown>
+  return box as Omit<T, 'shapeId' | 'fill' | 'strokeWidth'>
+}

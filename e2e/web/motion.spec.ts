@@ -20,7 +20,7 @@ import type {
   ElementAnimation,
 } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis } from './helpers'
-import { GLAD_MIME, gladBytes } from './glad-file'
+import { GLAD_MIME, gladBytes, groupBox } from './glad-file'
 
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
@@ -185,7 +185,7 @@ for (const flow of [false, true])
       }
       const section = flow
         ? ({
-            ...createShape({ x: 0, y: 1000, width: 1440, height: 800 }),
+            ...groupBox(createShape({ x: 0, y: 1000, width: 1440, height: 800 })),
             type: 'group',
             role: 'section',
             children: [{ ...ground, layout: { absolute: true } }],

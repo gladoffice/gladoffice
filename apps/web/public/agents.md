@@ -343,6 +343,10 @@ GladOffice fills the defaults in the tables above when it opens a file, so this
 - Validate `document.json` against https://gladoffice.com/schema/glad.json. The schema checks what
   decides whether the file opens; GladOffice resets a malformed optional value (an
   unknown colour, font or effect) to its default or drops it, without an error.
+- Write only the fields this guide and the schema name. The document, every page and every
+  element refuse any other field (the error names its path); put data of your own in an
+  `extensions` object on the document, a page or an element, which GladOffice keeps as it
+  is and writes back on save.
 - Keep every id unique, every `link.page` an existing page id, every colour `#rgb` or
   `#rrggbb`, every box's `width` and `height` above 0, and text inside its box.
 - The `gladoffice` command line (coming to npm) will check a file with
