@@ -3,7 +3,7 @@
 import type { OfficeFile, Platform } from '@gladoffice/platform'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { parseGladOfficeFile } from './export/gladoffice-file'
+import { readGlad } from './export/glad-package'
 import {
   ConverterUnavailable,
   mountEditor,
@@ -113,7 +113,7 @@ describe('mountEditor', () => {
     expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
     expect(file.name).toBe('Flyer.glad')
     expect(file.mimeType).toBe(GLADOFFICE_MIME)
-    const doc = parseGladOfficeFile(new TextDecoder().decode(file.bytes))
+    const doc = await readGlad(file.bytes)
     expect(doc.width).toBe(800)
     expect(doc.pages[0].elements.map((e) => e.id)).toEqual(['hello'])
     handle.dispose()
@@ -164,7 +164,7 @@ describe('mountEditor', () => {
     const file = openNew.mock.calls[0]![0] as OfficeFile
     expect(file.name).toMatch(/^Post — .+\.glad$/)
     expect(file.mimeType).toBe(GLADOFFICE_MIME)
-    const copy = parseGladOfficeFile(new TextDecoder().decode(file.bytes))
+    const copy = await readGlad(file.bytes)
     expect([copy.width, copy.height]).toEqual([1080, 1920])
     // the open design is untouched
     expect([editor.doc.width, editor.doc.height]).toEqual([1080, 1080])
@@ -628,15 +628,9 @@ describe('saving and the unsaved state', () => {
     flushSync()
     expect(editor.dirty).toBe(true)
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
-    expect(
-      parseGladOfficeFile(new TextDecoder().decode(captured.bytes)).pages[0]!.elements.map(
-        (e) => e.id,
-      ),
-    ).toEqual(['one'])
+    expect((await readGlad(captured.bytes)).pages[0]!.elements.map((e) => e.id)).toEqual(['one'])
     const next = await handle.save()
-    expect(
-      parseGladOfficeFile(new TextDecoder().decode(next.bytes)).pages[0]!.elements.map((e) => e.id),
-    ).toEqual(['one', 'two'])
+    expect((await readGlad(next.bytes)).pages[0]!.elements.map((e) => e.id)).toEqual(['one', 'two'])
     handle.saved?.(next)
     flushSync()
     expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
@@ -816,7 +810,7 @@ describe('saving and the unsaved state', () => {
     flushSync()
     const file = await handle.save({ background: true })
     flushSync()
-    const saved = parseGladOfficeFile(new TextDecoder().decode(file.bytes))
+    const saved = await readGlad(file.bytes)
     expect(saved.pages[0]!.elements.find((e) => e.id === 'note')).toMatchObject({
       text: 'A long paragraph typed so far',
     })
@@ -839,9 +833,7 @@ describe('saving and the unsaved state', () => {
     flushSync()
     const file = await handle.save({ background: true })
     flushSync()
-    expect(
-      parseGladOfficeFile(new TextDecoder().decode(file.bytes)).pages[0]!.elements,
-    ).toHaveLength(1)
+    expect((await readGlad(file.bytes)).pages[0]!.elements).toHaveLength(1)
     expect(editor.dirty).toBe(true)
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.dispose()
@@ -1015,7 +1007,7 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
       const base = name.replace(/\.\w+$/, '')
       expect(saved.name).toBe(`${base}.glad`)
       expect(saved.id).not.toBe('drawing')
-      const doc = parseGladOfficeFile(new TextDecoder().decode(saved.bytes))
+      const doc = await readGlad(saved.bytes)
       expect(doc).toMatchObject({ kind: 'design', width: 1123, height: 794 })
       expect(doc.pages).toHaveLength(2)
       handle.dispose()

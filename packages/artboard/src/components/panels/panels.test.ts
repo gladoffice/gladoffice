@@ -5,6 +5,7 @@
 import type { Platform } from '@gladoffice/platform'
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { readGlad } from '../../export/glad-package'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createImage, createShape, createText } from '../../utils/factory'
@@ -505,7 +506,7 @@ describe('design panels', () => {
       { name: string; mimeType: string; bytes: Uint8Array },
     ]
     expect(file.name).toMatch(/\.glad$/)
-    expect(new TextDecoder().decode(file.bytes)).toContain('"pages"')
+    expect((await readGlad(file.bytes)).pages.length).toBeGreaterThan(0)
     // the user closed the save dialog: nothing was exported, the dialog stays
     await tick()
     expect(ui.dialog).toBe('export')
