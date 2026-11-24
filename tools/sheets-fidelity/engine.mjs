@@ -15,16 +15,19 @@
  *   grid.json    the text the grid shows for every value cell (sheets-core's `displayText`,
  *                the call the CLI's CSV export makes), for run.mjs to set against LibreOffice's
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import init, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import { displayText } from '@gladoffice/sheets-core/display-text'
 import { compareFormula, functionsOf, summarizeFormulas } from './score.mjs'
+import { buildEditorBundle } from './univer.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const [file, outDir, optionsJson = '{}'] = process.argv.slice(2)
 const options = {
+  engine: 'univer',
+  univerTimeoutMs: 45_000,
   maxRows: 20_000,
   maxFormulas: 300_000,
   tolerance: 1e-9,
@@ -129,6 +132,127 @@ function runsOf(cells) {
   return runs
 }
 
+/** The editor's engine, loaded from its bundle (built beside the output when the run did not give one). */
+async function loadEditor() {
+  const bundle = options.bundle ?? join(outDir, 'univer-editor.mjs')
+  if (!existsSync(bundle)) await buildEditorBundle(bundle)
+  return import(pathToFileURL(bundle).href)
+}
+
+/**
+ * `--engine univer`: the formulas as the editor shows them. A workbook of up to FORMULA_MODE_MAX_CELLS
+ * cells is recalculated by Univer in one forced pass, as the editor does once it has loaded; a larger one
+ * shows the file's cached values, so its formulas are not compared. The grid's text is the editor's
+ * (`editorText`) of what the editor shows.
+ */
+async function editorStage({ book, sheets, date1904, formulaCells, models }) {
+  let t = Date.now()
+  const editor = await loadEditor()
+  lap('editor-load', t)
+  const key = (sheet, row, column) => `${sheet}\u0000${row}\u0000${column}`
+  const capped = formulaCells.length > options.maxFormulas
+  const toCompare = capped ? formulaCells.slice(0, options.maxFormulas) : formulaCells
+  result.formulas = {
+    engine: 'univer',
+    total: formulaCells.length,
+    ...(capped ? { capped: options.maxFormulas } : {}),
+  }
+  const calculate = result.load.cells <= editor.FORMULA_MODE_MAX_CELLS && toCompare.length > 0
+  result.formulas.mode = calculate ? 'recalculated' : toCompare.length ? 'cached' : 'none'
+  const answers = new Map()
+  let unsupported = []
+  t = Date.now()
+  if (calculate) {
+    try {
+      const names = new Map(
+        toCompare.map((c) => [key(c.sheet, c.row, c.column), functionsOf(c.formula)]),
+      )
+      const input = sheets.map((sheet, index) => {
+        const entry = grid.sheets[index]
+        return {
+          name: sheet.name,
+          cells: models.get(entry).map((cell) => ({
+            ...cell,
+            names: cell.formula ? names.get(key(sheet.name, cell.row, cell.column)) : undefined,
+          })),
+        }
+      })
+      const calculated = await editor.recalculate({
+        sheets: input,
+        definedNames: book.definedNames ?? [],
+        date1904,
+        path: file,
+        timeoutMs: options.univerTimeoutMs,
+      })
+      for (const [id, answer] of calculated.results) answers.set(id, answer)
+      unsupported = calculated.unsupported
+    } catch (error) {
+      fail('recalc', error)
+      result.formulas.mode = 'failed'
+    }
+  }
+  lap('recalc', t)
+  flush()
+
+  t = Date.now()
+  try {
+    const shown = new Map()
+    let skip = null
+    if (result.formulas.mode === 'recalculated') {
+      const compared = toCompare.map((cell) => {
+        const id = key(cell.sheet, cell.row, cell.column)
+        const answer = answers.get(id)
+        if (!answer) return { ...cell, kind: 'not-returned' }
+        // the editor shows the file's value for a formula it keeps and for an error it falls back from
+        if (answer.kind === 'kept') {
+          shown.set(id, cell.expected)
+          return { ...cell, kind: 'kept', ours: cell.expected }
+        }
+        if (answer.kind === 'fallback') {
+          shown.set(id, cell.expected)
+          return { ...cell, kind: 'fallback', ours: answer.raw.formatted }
+        }
+        const raw = answer.raw
+        shown.set(id, raw.isError ? raw.formatted : (raw.boolean ?? raw.number ?? raw.formatted))
+        return {
+          ...cell,
+          kind: compareFormula(cell.expected, raw, options.tolerance).kind,
+          ours: raw.formatted,
+        }
+      })
+      const { summary, derived } = summarizeFormulas(compared, new Set(unsupported))
+      Object.assign(result.formulas, summary)
+      // volatile cells and what inherits their wrong values: LibreOffice recalculates them too
+      skip = new Set(derived.map((c) => key(c.sheet, c.row, c.column)))
+    }
+    // the grid's text: the editor's, of the value the editor shows
+    for (const [index, sheet] of sheets.entries()) {
+      const entry = grid.sheets[index]
+      for (const cell of models.get(entry)) {
+        const id = key(sheet.name, cell.row, cell.column)
+        let value = cell.value
+        let origin = 0
+        if (cell.formula && shown.has(id)) value = shown.get(id)
+        if (cell.formula && (cell.value === null || cell.value === undefined) && shown.has(id))
+          origin = 1
+        if (value === null || value === undefined || (value === '' && origin === 1)) continue
+        if (skip?.has(id)) origin = 2
+        entry.cells.push([
+          cell.row,
+          cell.column,
+          editor.editorText(value, cell.code, date1904),
+          formatIndex(entry, cell.code),
+          typeof value === 'string' ? null : typeof value === 'boolean' ? null : value,
+          origin,
+        ])
+      }
+    }
+  } catch (error) {
+    fail('compare', error)
+  }
+  lap('compare', t)
+}
+
 async function main() {
   const bytes = readFileSync(file)
   let t = Date.now()
@@ -157,6 +281,8 @@ async function main() {
   t = Date.now()
   const formulaCells = []
   const pending = []
+  /** with the editor's engine, the cells as read: their text waits for the formulas' values */
+  const models = new Map()
   try {
     for (const sheet of sheets) {
       const entry = {
@@ -168,6 +294,7 @@ async function main() {
         columns: sheet.columnCount,
       }
       grid.sheets.push(entry)
+      models.set(entry, [])
       const listed = await indexed(
         () => engine.read_formula_cells(book.sessionId, sheet.id),
         (r) => r.indexingComplete,
@@ -211,6 +338,17 @@ async function main() {
         for (const cell of read.cells) {
           const style = cell.styleIndex ?? rowStyles.get(cell.row) ?? columnStyles.get(cell.column)
           const code = style === undefined ? undefined : book.styles?.[style]?.numberFormat
+          if (options.engine === 'univer') {
+            models.get(entry).push({
+              row: cell.row,
+              column: cell.column,
+              value: cell.value ?? null,
+              code,
+              formula: cell.formula,
+              arrayRef: cell.arrayRef,
+            })
+            continue
+          }
           if (cell.value === undefined || cell.value === null) {
             if (cell.formula) pending.push({ entry, row: cell.row, column: cell.column, code })
             continue
@@ -233,11 +371,19 @@ async function main() {
   lap('read', t)
   flushGrid()
 
+  if (options.engine === 'univer') {
+    await editorStage({ book, sheets, date1904, formulaCells, models })
+    flush()
+    flushGrid()
+    return
+  }
+
   // formulas: recomputed by IronCalc over the whole workbook, one request per 20,000 cells
   t = Date.now()
   const capped = formulaCells.length > options.maxFormulas
   const toCompare = capped ? formulaCells.slice(0, options.maxFormulas) : formulaCells
   result.formulas = {
+    engine: 'ironcalc',
     total: formulaCells.length,
     ...(capped ? { capped: options.maxFormulas } : {}),
   }

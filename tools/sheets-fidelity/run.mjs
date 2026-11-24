@@ -27,6 +27,7 @@ import { runFolder, TMP } from '../docs-fidelity/paths.mjs'
 import { readResults } from '../docs-fidelity/report.mjs'
 import { loSheets } from './lo.mjs'
 import { writeReport } from './report.mjs'
+import { buildEditorBundle } from './univer.mjs'
 import { compareTexts } from './score.mjs'
 import { parseManifest, sampleRows, xlsxRows } from './select.mjs'
 
@@ -57,6 +58,9 @@ run
   --workers N         files at a time (default 1); each is an engine process and a soffice
   --timeout S         seconds per file (default 180)
   --max-rows N        rows per sheet whose text is compared (default 20000; formulas are all compared)
+  --engine E          univer (default) or ironcalc: what recomputes the formulas. univer is the editor's
+                      engine with the editor's own patches and number-format fixes (what the grid shows),
+                      ironcalc the engine the CLI uses (sheet read, sheet apply)
   --tolerance X       relative tolerance of a number (default 1e-9)
   --no-lo             skip LibreOffice: formulas and load only
   --nice N            niceness for the run and its children (default 10)
@@ -82,6 +86,7 @@ const { values: args, positionals } = parseArgs({
     timeout: { type: 'string', default: '180' },
     'max-rows': { type: 'string', default: '20000' },
     tolerance: { type: 'string', default: '1e-9' },
+    engine: { type: 'string', default: 'univer' },
     'no-lo': { type: 'boolean', default: false },
     nice: { type: 'string', default: '10' },
     help: { type: 'boolean', default: false },
@@ -94,7 +99,16 @@ if (args.help) {
 
 const OUT = runFolder(args.out, TOOL)
 const TIMEOUT_MS = Number(args.timeout) * 1000
+if (!['univer', 'ironcalc'].includes(args.engine)) {
+  console.error(`--engine is univer or ironcalc (got ${args.engine})`)
+  process.exit(2)
+}
+/** the editor's engine and display rules, bundled once per run (univer.mjs) */
+const EDITOR_BUNDLE = join(OUT, 'univer-editor.mjs')
 const ENGINE_OPTIONS = JSON.stringify({
+  engine: args.engine,
+  bundle: EDITOR_BUNDLE,
+  univerTimeoutMs: Math.min(45_000, Math.max(10_000, TIMEOUT_MS - 20_000)),
   maxRows: Number(args['max-rows']),
   tolerance: Number(args.tolerance),
 })
@@ -157,7 +171,12 @@ async function runEngine(row, dir, signal) {
   const r = await run(
     process.execPath,
     ['--max-old-space-size=6144', ENGINE, row.abs, dir, ENGINE_OPTIONS],
-    { timeout: TIMEOUT_MS, signal },
+    // the editor's bundle is 19 MB of JavaScript: Node keeps its compiled code between the children
+    {
+      timeout: TIMEOUT_MS,
+      signal,
+      env: { ...process.env, NODE_COMPILE_CACHE: join(OUT, 'compile-cache') },
+    },
   )
   let engine = null
   let grid = null
@@ -305,6 +324,7 @@ async function runWorker(index, queue, controllers, progress) {
 }
 
 async function main() {
+  if (args.engine === 'univer') await buildEditorBundle(EDITOR_BUNDLE)
   const all = selectFiles()
   writeFileSync(
     join(OUT, 'selection.json'),

@@ -183,6 +183,40 @@ test('summarizeFormulas blames a missing function, not the formula around it, an
   assert.deepEqual(s.unreadable, { other: 1, 'external-reference': 1, 'structured-reference': 1 })
 })
 
+test('summarizeFormulas: the editor keeps a value or falls back from an error, and both show the right one', () => {
+  const cell = (row, formula, kind) => ({
+    sheet: 'S',
+    row,
+    column: 0,
+    formula,
+    kind,
+    expected: 1,
+    ours: '#NAME?',
+  })
+  const { summary: s, derived } = summarizeFormulas(
+    [
+      cell(0, 'FOO(1)', 'kept'),
+      cell(1, 'BAR(MyName)', 'fallback'),
+      cell(2, 'IF(A2,1,0)', 'fallback'),
+      cell(3, 'ROUND(1.5,0)', 'number'),
+      cell(4, 'SUM(1,2)', 'ok'),
+    ],
+    new Set(['FOO']),
+  )
+  assert.equal(s.kept, 1)
+  assert.equal(s.fallback, 2)
+  assert.equal(s.masked, 1)
+  assert.equal(s.root, 1)
+  assert.equal(s.mismatch, 1)
+  assert.equal(s.inherited, 0)
+  assert.deepEqual(s.maskedFunctions, { BAR: 1 })
+  assert.deepEqual(s.rootByKind, { fallback: 1, number: 1 })
+  assert.deepEqual(
+    derived.map((c) => c.row),
+    [2],
+  )
+})
+
 test('textClass tells cosmetic differences from real ones', () => {
   assert.equal(textClass('1,234', '1,234'), 'exact')
   assert.equal(textClass('$ 1,234', '$\u00a01,234'), 'space')
