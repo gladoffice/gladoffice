@@ -15,7 +15,10 @@ export interface PartDiff {
 function renumber(parts: Map<string, XEl>, main: string) {
   const order = [
     main,
-    ...[...parts.keys()].filter((n) => n !== main && n !== 'word/numbering.xml'),
+    // the glossary document numbers its own lists: the codec leaves it alone
+    ...[...parts.keys()]
+      .filter((n) => n !== main && n !== 'word/numbering.xml' && !n.startsWith('word/glossary/'))
+      .sort(),
     'word/numbering.xml',
   ]
   const walkAll = (f: (e: XEl) => void) => {
@@ -36,7 +39,10 @@ function renumber(parts: Map<string, XEl>, main: string) {
     const absXml = new Map(
       kidsEl(numbering)
         .filter((e) => e.name === 'w:abstractNum')
-        .map((a) => [attr(a, 'w:abstractNumId')!, canon({ ...a, attrs: [] })]),
+        .map((a) => [
+          attr(a, 'w:abstractNumId')!,
+          canon({ ...a, attrs: a.attrs.filter(([k]) => k !== 'w:abstractNumId') }),
+        ]),
     )
     const numXml = (n: XEl) =>
       absXml.get(
@@ -44,7 +50,12 @@ function renumber(parts: Map<string, XEl>, main: string) {
           kidsEl(n).find((k) => k.name === 'w:abstractNumId')!,
           'w:val',
         )!,
-      ) + canon({ ...n, attrs: [], kids: kidsEl(n).filter((k) => k.name !== 'w:abstractNumId') })
+      ) +
+      canon({
+        ...n,
+        attrs: n.attrs.filter(([k]) => k !== 'w:numId'),
+        kids: kidsEl(n).filter((k) => k.name !== 'w:abstractNumId'),
+      })
     const rest = kidsEl(numbering).filter(
       (e) => e.name === 'w:num' && !num.has(attr(e, 'w:numId')!),
     )
@@ -134,7 +145,10 @@ function renumber(parts: Map<string, XEl>, main: string) {
       if (!labels.has(last(c)))
         labels.set(
           last(c),
-          'P' + (attr(c, 'w:author') ?? '') + '|' + (attr(c, 'w:date') ?? '') + '|' + textOf(c),
+          // the comment's id is already its ordinal of first reference; an unreferenced one is named by content
+          /^cm\d+$/.test(attr(c, 'w:id') ?? '')
+            ? 'P' + attr(c, 'w:id')
+            : 'P' + (attr(c, 'w:author') ?? '') + '|' + (attr(c, 'w:date') ?? '') + '|' + textOf(c),
         )
     for (const e of kidsEl(cex)) {
       e.attrs = e.attrs.filter(([k, v]) => !(k === 'w15:done' && v === '0'))
@@ -151,9 +165,9 @@ function renumber(parts: Map<string, XEl>, main: string) {
   const idOf = (x: XEl, k: string) => attr(x, k) ?? ''
   walkAll((e) => {
     const key = (x: XEl) =>
-      x.name === 'w:comment'
+      x.name === 'w:comment' && !/^cm\d+$/.test(idOf(x, 'w:id'))
         ? canon({ ...x, attrs: x.attrs.filter(([k]) => k !== 'w:id') })
-        : idOf(x, 'w:id')
+        : idOf(x, 'w:id').replace(/\d+/, (d) => d.padStart(6, '0'))
     if (e.name === 'w:comments' || e.name === 'w:footnotes' || e.name === 'w:endnotes')
       e.kids.sort((a, b) => (a.t === 'el' && b.t === 'el' ? (key(a) < key(b) ? -1 : 1) : 0))
     if (e.name === 'w15:commentsEx')
