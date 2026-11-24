@@ -22,10 +22,11 @@ import {
 import { previewChars } from '../preview'
 import { checkDocument, DOCS_CHECKS } from '../formats/docx-check'
 import { listSections } from '../formats/docx-sections'
-import { resolveInput, resolveOutput, writeChecked } from '../fs'
+import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { checkGladdoc } from '@gladoffice/gladdoc'
 import {
   docsInput,
+  gladdocDocx,
   isGladdocPath,
   outputForm,
   readGladdoc,
@@ -135,7 +136,7 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
       })),
       DOCS_CHECKS,
     )
-  const doc = await openDocument(docsInput(path).docx)
+  const doc = await openDocument(gladdoc ? gladdocDocx(gladdoc, path) : readInput(path))
   try {
     return checkResult(path, checkDocument(doc), DOCS_CHECKS)
   } finally {
