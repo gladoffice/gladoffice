@@ -432,6 +432,8 @@ export default {
     'แท็บ GladOffice อื่นกำลังบล็อกการอัปเดตพื้นที่จัดเก็บ ปิดแท็บนั้นแล้วลองอีกครั้ง',
   errorUnsupported: 'เบราว์เซอร์นี้ไม่รองรับการดำเนินการนี้',
   errorWrongExtension: 'เลือกชื่อไฟล์ที่ลงท้ายด้วย .{extension} การเปลี่ยนนามสกุลไม่ได้แปลงไฟล์',
+  errorNotGladFolder:
+    '“{name}” ไม่ใช่โฟลเดอร์ดีไซน์ของ GladOffice เลือกโฟลเดอร์ว่างหรือโฟลเดอร์ที่ GladOffice บันทึกดีไซน์ไว้',
   starFile: 'ติดดาว “{name}”',
   unstarFile: 'นำดาวออกจาก “{name}”',
   removeRecent: 'นำ “{name}” ออกจากรายการ',
@@ -681,6 +683,8 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'ประวัติเวอร์ชัน',
   versionHistoryMenu: 'ประวัติเวอร์ชัน…',
+  openFolderMenu: 'เปิดโฟลเดอร์…',
+  'saveFormat_glad-folder': 'โฟลเดอร์ GladOffice (สำหรับ Git)',
   versionsNone:
     'ยังไม่มีเวอร์ชัน ทุกครั้งที่บันทึกเอกสารนี้ ระบบจะเก็บเวอร์ชันหนึ่งไว้ในอุปกรณ์นี้',
   versionPreview: 'แสดงตัวอย่าง',

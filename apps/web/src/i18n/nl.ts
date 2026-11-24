@@ -445,6 +445,8 @@ export default {
   errorUnsupported: 'Deze browser ondersteunt deze actie niet.',
   errorWrongExtension:
     'Kies een bestandsnaam die eindigt op .{extension}. Als je de extensie wijzigt, wordt het bestand niet geconverteerd.',
+  errorNotGladFolder:
+    '‘{name}’ is geen GladOffice-ontwerpmap. Kies een lege map of een map waarin GladOffice een ontwerp heeft opgeslagen.',
   starFile: '‘{name}’ een ster geven',
   unstarFile: 'De ster van ‘{name}’ verwijderen',
   removeRecent: '‘{name}’ uit de lijst verwijderen',
@@ -707,6 +709,8 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Versiegeschiedenis',
   versionHistoryMenu: 'Versiegeschiedenis…',
+  openFolderMenu: 'Map openen…',
+  'saveFormat_glad-folder': 'GladOffice-map (voor Git)',
   versionsNone:
     'Er zijn nog geen versies. Telkens wanneer je dit document opslaat, wordt er een versie op dit apparaat bewaard.',
   versionPreview: 'Voorbeeld',

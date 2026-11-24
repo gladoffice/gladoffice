@@ -440,6 +440,8 @@ export default {
   errorUnsupported: 'Этот браузер не поддерживает это действие.',
   errorWrongExtension:
     'Выберите имя файла с расширением .{extension}. Смена расширения не преобразует файл.',
+  errorNotGladFolder:
+    '«{name}» — не папка с дизайном GladOffice. Выберите пустую папку или папку, в которую GladOffice сохранил дизайн.',
   starFile: 'Отметить «{name}» звёздочкой',
   unstarFile: 'Убрать звёздочку у «{name}»',
   removeRecent: 'Убрать «{name}» из списка',
@@ -703,6 +705,8 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'История версий',
   versionHistoryMenu: 'История версий…',
+  openFolderMenu: 'Открыть папку…',
+  'saveFormat_glad-folder': 'Папка GladOffice (для Git)',
   versionsNone:
     'Версий пока нет. При каждом сохранении документа в историю на этом устройстве добавляется его версия.',
   versionPreview: 'Предварительный просмотр',

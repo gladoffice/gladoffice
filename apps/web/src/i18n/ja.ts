@@ -441,6 +441,8 @@ export default {
   errorUnsupported: 'このブラウザーはこの操作に対応していません。',
   errorWrongExtension:
     'ファイル名は.{extension}で終わるようにしてください。拡張子を変更してもファイルは変換されません。',
+  errorNotGladFolder:
+    '「{name}」はGladOfficeのデザインフォルダーではありません。空のフォルダーか、GladOfficeでデザインを保存したフォルダーを選択してください。',
   starFile: '「{name}」にスターを付ける',
   unstarFile: '「{name}」のスターを外す',
   removeRecent: '「{name}」をリストから削除',
@@ -697,6 +699,8 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'バージョン履歴',
   versionHistoryMenu: 'バージョン履歴…',
+  openFolderMenu: 'フォルダーを開く…',
+  'saveFormat_glad-folder': 'GladOfficeフォルダー（Git用）',
   versionsNone:
     'バージョンはまだありません。この文書を保存するたびに、このデバイスにバージョンが1つ保存されます。',
   versionPreview: 'プレビュー',

@@ -436,6 +436,8 @@ export default {
   errorUnsupported: '이 브라우저는 이 작업을 지원하지 않습니다.',
   errorWrongExtension:
     '파일 이름을 .{extension}(으)로 끝나게 지정하세요. 확장명을 바꿔도 파일이 변환되지는 않습니다.',
+  errorNotGladFolder:
+    '“{name}” 폴더는 GladOffice 디자인 폴더가 아닙니다. 빈 폴더나 GladOffice에서 디자인을 저장한 폴더를 선택하세요.',
   starFile: '“{name}”에 별표 표시',
   unstarFile: '“{name}”의 별표 해제',
   removeRecent: '목록에서 “{name}” 제거',
@@ -684,6 +686,8 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: '버전 기록',
   versionHistoryMenu: '버전 기록…',
+  openFolderMenu: '폴더 열기…',
+  'saveFormat_glad-folder': 'GladOffice 폴더 (Git용)',
   versionsNone: '아직 버전이 없습니다. 이 문서를 저장할 때마다 이 기기에 버전 하나가 보관됩니다.',
   versionPreview: '미리보기',
   versionCompare: '현재 버전과 비교',

@@ -441,6 +441,8 @@ export default {
   errorUnsupported: 'Questo browser non supporta questa azione.',
   errorWrongExtension:
     'Scegli un nome file che termini con .{extension}. Cambiare l’estensione non converte il file.',
+  errorNotGladFolder:
+    '«{name}» non è una cartella di design GladOffice. Scegli una cartella vuota o una in cui GladOffice abbia salvato un design.',
   starFile: 'Contrassegna «{name}» con una stella',
   unstarFile: 'Rimuovi la stella da «{name}»',
   removeRecent: 'Rimuovi «{name}» dall’elenco',
@@ -702,6 +704,8 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Cronologia versioni',
   versionHistoryMenu: 'Cronologia versioni…',
+  openFolderMenu: 'Apri cartella…',
+  'saveFormat_glad-folder': 'Cartella GladOffice (per Git)',
   versionsNone:
     'Non ci sono ancora versioni. Ogni volta che salvi questo documento, una versione viene conservata su questo dispositivo.',
   versionPreview: 'Anteprima',

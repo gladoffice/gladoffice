@@ -418,6 +418,8 @@ export default {
   errorStorageBlocked: '另一个GladOffice标签页正在阻止存储更新。请关闭该标签页后重试。',
   errorUnsupported: '此浏览器不支持该操作。',
   errorWrongExtension: '请选择以.{extension}结尾的文件名。更改扩展名不会转换文件。',
+  errorNotGladFolder:
+    '“{name}”不是GladOffice设计文件夹。请选择空文件夹，或选择GladOffice保存过设计的文件夹。',
   starFile: '为“{name}”加星标',
   unstarFile: '移除“{name}”的星标',
   removeRecent: '从列表中移除“{name}”',
@@ -656,6 +658,8 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: '版本历史记录',
   versionHistoryMenu: '版本历史记录…',
+  openFolderMenu: '打开文件夹…',
+  'saveFormat_glad-folder': 'GladOffice文件夹（适用于Git）',
   versionsNone: '尚无版本。每次保存此文档时，都会在此设备上保留一个版本。',
   versionPreview: '预览',
   versionCompare: '与当前版本比较',
