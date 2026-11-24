@@ -439,7 +439,8 @@ pointer and drags it in one press`.
   on, no option): the outline carries the free transform's eight handles (four corners, four
   side middles), and a drag of one starts the same pending free transform as Ctrl/⌘+T
   (Transform below: Apply or Enter, Cancel or Escape, one undo step "Free transform"), that
-  drag being its first adjustment; a drag just outside a corner (up to 12 screen pixels past
+  drag being its first adjustment (a click on a handle without a drag starts nothing, so a
+  double-click on a text's handle still edits it); a drag just outside a corner (up to 12 screen pixels past
   its handle's reach, outside the frame) starts it turning. A press elsewhere inside the
   bounds moves the layer as before, and a press on a handle never picks another layer
   (Auto-select). A layer whose bounds are under 24 screen pixels across shows the outline
@@ -450,7 +451,7 @@ pointer and drags it in one press`.
   (Auto-select's topmost hit) shows a faint outline of its bounds; none where no layer has a
   visible pixel, and never for a touch pointer. Acceptance (`tests/move-handles.test.ts`): `a
 drag of a handle of the layer's bounds starts the free transform, applied in one undo step`,
-`a side scales one way, Shift keeps the proportions, Alt scales about the centre`, `just
+`a click on a handle without a drag leaves nothing pending`, `a side scales one way, Shift keeps the proportions, Alt scales about the centre`, `just
 outside a corner a drag turns the frame about its centre, Shift in 15° steps`, `a press inside
 the bounds away from the handles still moves the layer`, `hovering outlines the layer a click
 would pick; none over empty canvas, while pressed or on touch`; E2E

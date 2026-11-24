@@ -147,7 +147,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const h = ed.tool === 'move' ? mover.code?.hit(ed, px, py) : null
   // Move: a double-click on a text's lettering opens its box with the Text tool, and the
   // Move tool comes back when it closes (Tools › Move, Double-click on a text)
-  if (ed.tool === 'move' && !h && !ed.moving && !ed.handler && !ed.mode && clicks === 2) {
+  if (ed.tool === 'move' && !ed.moving && !ed.handler && !ed.mode && clicks === 2) {
     const hit = layerAt(doc, px, py)
     if (hit >= 0 && doc.layers[hit]!.text) {
       e.preventDefault()
@@ -218,11 +218,14 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
         commitTransform(ed)
         return draw(ed)
       }
-      // a handle of the layer's bounds starts the free transform
-    } else if (!ed.moving) startTransform(ed, h ? undefined : 'move', !!h, e.altKey)
+    }
+    // a handle of the layer's bounds starts the free transform (`fresh`: dropped again without a drag)
+    const fresh = !ed.moving && !!h
+    if (!ed.moving) startTransform(ed, h ? undefined : 'move', !!h, e.altKey)
     if (!ed.moving) return
     ed.grab = {
       ...(h ?? { corner: -1, edge: -1 }),
+      fresh,
       from: [px, py],
       quad: ed.moving.quad.map((c) => [...c]) as Quad,
       shift: e.shiftKey,
@@ -355,11 +358,11 @@ async function release(ed: EditorState, e: PointerEvent) {
     ed.stroke = null
   }
   if (ed.grab) {
-    const from = ed.grab.quad
+    const { quad: from, fresh } = ed.grab
     ed.grab = null
     const m = ed.moving
     const changed = m?.quad.some(([x, y], i) => x !== from[i]![0] || y !== from[i]![1])
-    if (m?.framed) {
+    if (m?.framed && (changed || !fresh)) {
       // one adjustment of the free transform
       if (changed) {
         m.steps.push(m.quad)

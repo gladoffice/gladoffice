@@ -79,6 +79,15 @@ describe('Move: transform handles', () => {
     expect(at(doc.layer.pixels, 25, 20)).toEqual(RED)
   })
 
+  it('a click on a handle without a drag leaves nothing pending', async () => {
+    const doc = picture()
+    const { $ } = mountEditor({ doc })
+    await moveTool()
+    await drag($('[data-pe-canvas]')!, [34, 28], [34, 28])
+    expect($('[data-pe-transform-apply]')).toBeNull()
+    expect(labels(doc)).toEqual([])
+  })
+
   it('a side scales one way, Shift keeps the proportions, Alt scales about the centre', () => {
     const grab = (corner: number, edge: number, from: [number, number]) => ({ corner, edge, rotate: false, from, quad: SQUARE })
     // the right side out by 10: twice as wide

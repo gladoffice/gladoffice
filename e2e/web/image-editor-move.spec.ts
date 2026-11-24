@@ -66,9 +66,9 @@ test('the hover outline follows the pointer', async ({ page }) => {
   await root.locator('[data-pe-layer="0"] .pe-layer-name').click()
   await expect(root.locator('[data-pe-layer="0"]')).toHaveClass(/pe-active/)
   await page.keyboard.press('v')
-  // a strip across the box's top edge, in the middle: an outline is bluer than red and white
+  // a strip across the box's top edge, in the middle: only white and red, unless an outline crosses it
   const strip: [number, number][] = Array.from({ length: 13 }, (_, i) => [0.45, 0.4 + (i - 6) / 400])
-  const outlined = async () => (await colours(canvas, strip)).some(([r, g, b]) => b! > r! + 20 && b! > g!)
+  const outlined = async () => (await colours(canvas, strip)).some(([r, g, b]) => r! < 250 || (g! > 5 && g! < 250) || b! !== g!)
   expect(await outlined()).toBe(false)
   const box = (await canvas.boundingBox())!
   await page.mouse.move(box.x + box.width * 0.45, box.y + box.height * 0.45, { steps: 4 })
