@@ -521,8 +521,6 @@ export default {
   'io.svg.scriptSaved': 'يُحفظ النص البرمجي الخاص بالملف معه.',
   'io.lottie.imported': 'تم استيراد رسوم Lottie المتحركة.',
   'io.lottie.previewOriginal': 'معاينة الرسوم المتحركة الأصلية',
-  'io.svg.changedOutside':
-    'تم تغيير هذا الملف في تطبيق آخر، لذا فُتح انطلاقًا من رسمه وأُسقطت الرسوم المتحركة على الخط الزمني.',
 
   'io.lottie.nonNumericAnimation':
     'تحتوي الحركة “{property}” في العقدة “{node}” على قيمة غير رقمية وتم تخطيها.',

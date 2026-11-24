@@ -518,8 +518,6 @@ export default {
   'io.svg.scriptSaved': 'สคริปต์ของไฟล์จะถูกบันทึกไปพร้อมกับไฟล์',
   'io.lottie.imported': 'นำเข้าแอนิเมชัน Lottie แล้ว',
   'io.lottie.previewOriginal': 'ตัวอย่างแอนิเมชันต้นฉบับ',
-  'io.svg.changedOutside':
-    'ไฟล์นี้ถูกแก้ไขในแอปพลิเคชันอื่น จึงเปิดจากภาพวาดของไฟล์ และแอนิเมชันบนไทม์ไลน์ถูกละทิ้ง',
 
   'io.lottie.nonNumericAnimation':
     'แอนิเมชัน “{property}” บนโหนด “{node}” มีค่าที่ไม่ใช่ตัวเลข จึงถูกข้าม',

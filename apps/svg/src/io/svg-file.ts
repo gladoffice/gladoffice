@@ -1,33 +1,43 @@
 // SPDX-License-Identifier: Apache-2.0
+import { formatJsonLines, type JsonLinesLayout } from '@gladoffice/platform/json-lines'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { msg, type TranslationMessage } from '../i18n'
+import type { TranslationMessage } from '../i18n'
 import { readAssetMetadata, rigAsset } from '../library/asset-import'
 import { ASSET_NAMESPACE } from '../library/index'
 import type { Project } from '../model/types'
 import { measureMarkupBBox, releaseMarkupMeasurements } from '../utils/svg-measure'
 import { exportAnimatedSvg } from './animated-svg-export'
-import { deserializeProject, serializeProject } from './project-file'
+import { deserializeProject } from './project-file'
 import { exportStaticSvg } from './svg-export'
 import { importSvg } from './svg-import'
+import { prettySvg } from './svg-pretty'
 
 /**
  * The SVG editor's file format: an ordinary SVG that every browser shows (and
  * plays through CSS animations when it has tracks), carrying the editor's
- * project model in `<metadata>`:
+ * project model in `<metadata>`, laid out for git (docs/spec/svg-editor.md, Git-friendly
+ * layout): the artwork one element per line, the model's JSON a field or an item per line,
+ * the same bytes for the same project.
  *
- *   <metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1"
- *     version="1">{project JSON}</gladoffice:svg></metadata>
+ *   <svg …>
+ *     <metadata>
+ *       <gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">
+ *   {project JSON}
+ *       </gladoffice:svg>
+ *     </metadata>
+ *     …the artwork
  *
  * The JSON is plain XML text, without CDATA: `<`, `>` and `&` can only occur
- * inside JSON strings, where they are written as `<`, `>` and
- * `&` (the same strings to a JSON parser), so the text needs no XML
+ * inside JSON strings, where they are written as `\u003c`, `\u003e` and
+ * `\u0026` (the same strings to a JSON parser), so the text needs no XML
  * escaping and can never contain `]]>` or close the element early. U+FFFE and
  * U+FFFF, which XML forbids, are escaped the same way. The namespace URI is an
  * identifier; nothing is ever fetched from it.
  *
- * `hash` is a hash of the artwork: the file without this `<metadata>` element,
- * with CRLF line ends read as LF. When another app has changed the drawing, the
- * hash no longer matches, and the file opens from its markup, not the stale model.
+ * Whether the markup still matches the model is checked by writing the model's artwork
+ * again (no stored digest: every git merge would conflict on it). Files of earlier versions
+ * carry `hash`, an FNV-1a hash of the file without the metadata, and are checked by it.
+ * When the two disagree, the model wins and the markup is offered (`importMarkup`).
  */
 
 export const GLADOFFICE_SVG_NAMESPACE = 'https://gladoffice.com/ns/svg/1'
@@ -40,8 +50,17 @@ function jsonAsXmlText(json: string): string {
   )
 }
 
-/** The metadata element exactly as this editor writes it, first inside the root. */
-const METADATA_MARKUP = /<metadata><gladoffice:svg [^>]*>[^<]*<\/gladoffice:svg><\/metadata>/
+/** The metadata element as this editor writes it, first inside the root, with its line. */
+const METADATA_MARKUP =
+  /(?:\r?\n[ \t]*)?<metadata>\s*<gladoffice:svg [^>]*>[^<]*<\/gladoffice:svg>\s*<\/metadata>/
+
+/** The model's JSON layout: what a node is first, its long lists last, an item per line. */
+const JSON_LAYOUT: JsonLinesLayout = {
+  head: ['version', 'id', 'type', 'name'],
+  tail: ['nodes', 'rootIds', 'tracks', 'children', 'keyframes'],
+  spread: ['rootIds', 'children', 'keyframes', 'boneOrder', 'ik'],
+  items: ['nodes', 'tracks', 'bones'],
+}
 
 /** FNV-1a (32 bits) of the artwork, as 8 hex digits. */
 function artworkHash(artwork: string): string {
@@ -54,9 +73,10 @@ function artworkHash(artwork: string): string {
   return (hash >>> 0).toString(16).padStart(8, '0')
 }
 
-function metadataMarkup(project: Project, hash: string): string {
-  const json = jsonAsXmlText(serializeProject(project))
-  return `<metadata><gladoffice:svg xmlns:gladoffice="${GLADOFFICE_SVG_NAMESPACE}" version="${FORMAT_VERSION}" hash="${hash}">${json}</gladoffice:svg></metadata>`
+/** The metadata element, laid out as it goes after the root's start tag. */
+function metadataMarkup(project: Project): string {
+  const json = jsonAsXmlText(formatJsonLines(project, JSON_LAYOUT))
+  return `<metadata>\n    <gladoffice:svg xmlns:gladoffice="${GLADOFFICE_SVG_NAMESPACE}" version="${FORMAT_VERSION}">\n${json}\n    </gladoffice:svg>\n  </metadata>`
 }
 
 /** True when a part is attached to a bone: its file carries the bone wrapper groups. */
@@ -65,27 +85,30 @@ function hasAttachedParts(project: Project): boolean {
   return !!bones && Object.values(project.nodes).some((node) => node.boneId && bones[node.boneId])
 }
 
-/**
- * The saved file: animated SVG when the project has tracks or attached parts (bones are
- * written as wrapper groups), static otherwise, plus the model.
- */
-export function serializeSvgFile(project: Project): string {
-  const artwork =
-    project.tracks.length > 0 || hasAttachedParts(project)
-      ? exportAnimatedSvg(project, { loop: project.loop !== false })
-      : exportStaticSvg(project)
-  // The root start tag ends at the first `>`: attribute values escape theirs.
-  const rootEnd = artwork.indexOf('>') + 1
-  return `${artwork.slice(0, rootEnd)}${metadataMarkup(project, artworkHash(artwork))}${artwork.slice(rootEnd)}`
+/** The model's artwork: animated SVG when it has tracks or attached parts (bones are
+ * written as wrapper groups), static otherwise. */
+function artworkOf(project: Project): string {
+  return project.tracks.length > 0 || hasAttachedParts(project)
+    ? exportAnimatedSvg(project, { loop: project.loop !== false })
+    : exportStaticSvg(project)
 }
 
-/** False when the drawing was changed after this editor wrote the metadata. */
-function artworkUnchanged(text: string, element: Element): boolean {
-  const hash = element.getAttribute('hash')
-  // Files written before the hash existed trust their metadata.
-  if (hash === null) return true
+/** The saved file: the model's artwork, one element per line, with the model. */
+export function serializeSvgFile(project: Project): string {
+  const artwork = artworkOf(project)
+  // The root start tag ends at the first `>`: attribute values escape theirs.
+  const rootEnd = artwork.indexOf('>') + 1
+  return prettySvg(`${artwork.slice(0, rootEnd)}${metadataMarkup(project)}${artwork.slice(rootEnd)}`)
+}
+
+/** False when the markup is not the model's own (changed elsewhere, merged, older writer). */
+function artworkMatches(text: string, element: Element, project: Project): boolean {
   const metadata = METADATA_MARKUP.exec(text)
-  return metadata !== null && artworkHash(text.replace(metadata[0], () => '')) === hash
+  if (!metadata) return false
+  const rest = text.replace(metadata[0], () => '')
+  const hash = element.getAttribute('hash')
+  if (hash !== null) return artworkHash(rest) === hash
+  return prettySvg(rest.replaceAll('\r\n', '\n')) === prettySvg(artworkOf(project))
 }
 
 interface OpenedSvg {
@@ -93,6 +116,10 @@ interface OpenedSvg {
   warnings: Array<string | TranslationMessage>
   /** True when the project came from GladOffice metadata, false when the SVG was imported. */
   fromMetadata: boolean
+  /** True when the model opened although the markup differs from its own (say so). */
+  markupDiffers: boolean
+  /** The file's markup imported as any SVG, the model left out (the notice's action). */
+  importMarkup: () => OpenedSvg
 }
 
 function parse(text: string): Document | null {
@@ -128,7 +155,14 @@ function importedProject(text: string, fileName: string, boneGroups = false): Op
     result.project.name === 'Imported SVG' && stem
       ? { ...result.project, name: stem }
       : result.project
-  return { project, warnings: result.warningMessages, fromMetadata: false }
+  const opened: OpenedSvg = {
+    project,
+    warnings: result.warningMessages,
+    fromMetadata: false,
+    markupDiffers: false,
+    importMarkup: () => opened,
+  }
+  return opened
 }
 
 /**
@@ -147,9 +181,18 @@ function openedAsset(document: Document, element: Element, text: string, fileNam
   return { ...opened, project: rigAsset(opened.project, meta, origin) }
 }
 
+/** The file's markup without the editor's metadata, imported as any SVG. */
+function markupOnly(text: string, fileName: string): OpenedSvg {
+  const document = parse(text)
+  const element = document?.getElementsByTagNameNS(GLADOFFICE_SVG_NAMESPACE, 'svg')[0]
+  if (!document || !element) return importedProject(text, fileName)
+  return importedProject(withoutMetadata(document, element), fileName)
+}
+
 /**
- * Opens an `.svg`: the project model from its GladOffice metadata when that is
- * present and valid, otherwise an import of the SVG itself.
+ * Opens an `.svg`: the project model from its GladOffice metadata when that is present and
+ * valid (also when the markup differs from it: `markupDiffers`), otherwise an import of the
+ * SVG itself.
  */
 export function readSvgFile(text: string, fileName: string): OpenedSvg {
   const document = parse(text)
@@ -157,20 +200,23 @@ export function readSvgFile(text: string, fileName: string): OpenedSvg {
   const asset = document?.getElementsByTagNameNS(ASSET_NAMESPACE, 'asset')[0]
   if (document && !element && asset) return openedAsset(document, asset, text, fileName)
   if (!document || !element) return importedProject(text, fileName)
-  let stale: Project | null = null
   if (element.getAttribute('version') === FORMAT_VERSION) {
+    let result: ReturnType<typeof deserializeProject> | null = null
     try {
-      const result = deserializeProject(element.textContent ?? '')
-      if (artworkUnchanged(text, element)) {
-        return { project: result.project, warnings: result.warningMessages, fromMetadata: true }
-      }
-      stale = result.project
+      result = deserializeProject(element.textContent ?? '')
     } catch {
       // Unreadable metadata: the drawing itself is still there to import.
     }
+    if (result) {
+      let markup: OpenedSvg | undefined
+      return {
+        project: result.project,
+        warnings: result.warningMessages,
+        fromMetadata: true,
+        markupDiffers: !artworkMatches(text, element, result.project),
+        importMarkup: () => (markup ??= markupOnly(text, fileName)),
+      }
+    }
   }
-  const imported = importedProject(withoutMetadata(document, element), fileName)
-  // The CSS animation stays in the markup, but the timeline cannot be rebuilt from it.
-  if (stale && stale.tracks.length > 0) imported.warnings.push(msg('io.svg.changedOutside'))
-  return imported
+  return importedProject(withoutMetadata(document, element), fileName)
 }

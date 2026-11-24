@@ -535,8 +535,6 @@ export default {
   'io.svg.scriptSaved': 'Lo script del file viene salvato insieme a esso.',
   'io.lottie.imported': 'Animazione Lottie importata.',
   'io.lottie.previewOriginal': 'Anteprima dell’animazione originale',
-  'io.svg.changedOutside':
-    'Questo file è stato modificato in un’altra app, quindi è stato aperto dal suo disegno e l’animazione della timeline è stata scartata.',
 
   'io.lottie.nonNumericAnimation':
     'L’animazione “{property}” sul nodo “{node}” contiene un valore non numerico ed è stata saltata.',

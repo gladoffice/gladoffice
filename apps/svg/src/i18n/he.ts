@@ -516,8 +516,6 @@ export default {
   'io.svg.scriptSaved': 'הסקריפט של הקובץ נשמר יחד איתו.',
   'io.lottie.imported': 'אנימציית Lottie יובאה.',
   'io.lottie.previewOriginal': 'תצוגה מקדימה של האנימציה המקורית',
-  'io.svg.changedOutside':
-    'הקובץ שונה באפליקציה אחרת, ולכן נפתח מהציור שלו, והאנימציה בציר הזמן הוסרה.',
 
   'io.lottie.nonNumericAnimation':
     'האנימציה “{property}” בצומת “{node}” מכילה ערך לא מספרי ולכן דולגה.',

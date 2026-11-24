@@ -16,18 +16,33 @@ function resetView(editor: Editor, mode: EditorMode): void {
   enterMode(editor, mode)
 }
 
-/** Loads the tab's file: saved by this editor, it opens as it was; any other SVG is imported. */
+/**
+ * Loads the tab's file: saved by this editor, it opens as it was; any other SVG is imported.
+ * When its markup differs from the editor's model, the model opens and a notice offers the
+ * markup instead, as one undoable step (docs/spec/svg-editor.md, When the markup and the
+ * model disagree).
+ */
 export function openSvgText(editor: Editor, text: string, fileName: string): void {
   const opened = readSvgFile(text, fileName)
   editor.document.replaceProject(opened.project, true)
   resetView(editor, opened.fromMetadata ? defaultModeForProject(opened.project) : 'design')
   editor.showToasts(opened.warnings)
+  if (!opened.markupDiffers) return
+  editor.showToast(msg('io.svg.markupDiffers'), 'info', {
+    label: editor.t('io.svg.openMarkup'),
+    onClick: () => {
+      const markup = opened.importMarkup()
+      editor.document.execute(ReplaceProjectCommand(markup.project, 'Open the markup'))
+      resetView(editor, 'design')
+      editor.showToasts(markup.warnings)
+    },
+  })
 }
 
 /** A whole new project as one undoable edit, so the tab stays dirty until it is saved. */
-function ReplaceProjectCommand(project: Project): Command {
+function ReplaceProjectCommand(project: Project, label = 'Import Lottie'): Command {
   return {
-    label: 'Import Lottie',
+    label,
     apply: () => project,
     invert: (preApplyProject) => preApplyProject,
   }

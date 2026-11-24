@@ -538,8 +538,6 @@ export default {
   'io.svg.scriptSaved': 'Das eigene Skript der Datei wird mit ihr gespeichert.',
   'io.lottie.imported': 'Lottie-Animation importiert.',
   'io.lottie.previewOriginal': 'Vorschau der Originalanimation',
-  'io.svg.changedOutside':
-    'Diese Datei wurde in einer anderen App geändert, daher wurde sie anhand ihrer Zeichnung geöffnet und die Animation auf der Zeitleiste wurde verworfen.',
 
   'io.lottie.nonNumericAnimation':
     'Animation „{property}“ am Knoten „{node}“ enthält einen nicht numerischen Wert und wurde übersprungen.',

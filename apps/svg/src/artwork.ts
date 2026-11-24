@@ -27,7 +27,8 @@ export function artworkProject(svgText: string): Project | null {
   // A string test first: other apps' SVGs are never parsed.
   if (!svgText.includes(GLADOFFICE_SVG_NAMESPACE)) return null
   const opened = readSvgFile(svgText, 'artwork.svg')
-  return opened.fromMetadata ? opened.project : null
+  // the sampler draws only a model whose markup is its own: else the markup shows still
+  return opened.fromMetadata && !opened.markupDiffers ? opened.project : null
 }
 
 /**

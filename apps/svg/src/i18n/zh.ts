@@ -515,7 +515,6 @@ export default {
   'io.svg.scriptSaved': '文件自带的脚本会随文件一并保存。',
   'io.lottie.imported': 'Lottie动画已导入。',
   'io.lottie.previewOriginal': '预览原始动画',
-  'io.svg.changedOutside': '此文件已在其他应用中更改，因此从其绘图打开，时间轴动画已被丢弃。',
 
   'io.lottie.nonNumericAnimation': '节点“{node}”的动画“{property}”包含非数值，已跳过。',
   'io.lottie.resampledTracks':

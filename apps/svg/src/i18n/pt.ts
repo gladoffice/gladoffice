@@ -533,8 +533,6 @@ export default {
   'io.svg.scriptSaved': 'O script do próprio arquivo é salvo com ele.',
   'io.lottie.imported': 'Animação do Lottie importada.',
   'io.lottie.previewOriginal': 'Pré-visualização da animação original',
-  'io.svg.changedOutside':
-    'Este arquivo foi alterado em outro aplicativo, por isso foi aberto a partir do desenho e a animação da linha do tempo foi descartada.',
 
   'io.lottie.nonNumericAnimation':
     'A animação “{property}” no nó “{node}” contém um valor não numérico e foi ignorada.',

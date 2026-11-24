@@ -531,8 +531,6 @@ export default {
   'io.svg.scriptSaved': 'Script riêng của tệp được lưu cùng với tệp.',
   'io.lottie.imported': 'Đã nhập hoạt ảnh Lottie.',
   'io.lottie.previewOriginal': 'Xem trước hoạt ảnh gốc',
-  'io.svg.changedOutside':
-    'Tệp này đã được thay đổi trong ứng dụng khác nên được mở từ bản vẽ và hoạt ảnh trên dòng thời gian đã bị bỏ.',
 
   'io.lottie.nonNumericAnimation':
     'Hoạt ảnh “{property}” trên node “{node}” chứa giá trị không phải số nên đã bị bỏ qua.',

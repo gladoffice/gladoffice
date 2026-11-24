@@ -527,8 +527,6 @@ export default {
   'io.svg.scriptSaved': 'ファイル自身のスクリプトは一緒に保存されます。',
   'io.lottie.imported': 'Lottieアニメーションをインポートしました。',
   'io.lottie.previewOriginal': '元のアニメーションをプレビュー',
-  'io.svg.changedOutside':
-    'このファイルは別のアプリで変更されたため、描画内容から開かれ、タイムラインのアニメーションは破棄されました。',
 
   'io.lottie.nonNumericAnimation':
     'ノード「{node}」のアニメーション「{property}」に数値以外の値が含まれているため、スキップしました。',

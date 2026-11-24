@@ -530,8 +530,6 @@ export default {
   'io.svg.scriptSaved': 'Skrip milik file ikut disimpan di dalamnya.',
   'io.lottie.imported': 'Animasi Lottie diimpor.',
   'io.lottie.previewOriginal': 'Pratinjau animasi asli',
-  'io.svg.changedOutside':
-    'File ini diubah di aplikasi lain, jadi dibuka dari gambarnya dan animasi timeline-nya dibuang.',
 
   'io.lottie.nonNumericAnimation':
     'Animasi “{property}” pada node “{node}” berisi nilai non-numerik dan dilewati.',

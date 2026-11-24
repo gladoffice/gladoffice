@@ -5,6 +5,9 @@ import { createDefaultProject, createRect } from '../model/factories'
 import type { Project } from '../model/types'
 import { GLADOFFICE_SVG_NAMESPACE, readSvgFile, serializeSvgFile } from './svg-file'
 
+/** the saved metadata block, so the rest is the artwork */
+const ARTWORK_METADATA = /\n *<metadata>.*<\/metadata>/s
+
 function animated(project: Project): Project {
   return {
     ...project,
@@ -26,12 +29,12 @@ describe('SVG file format', () => {
   it('writes the model as metadata text that needs no XML escaping', () => {
     const project = { ...createDefaultProject(), name: 'A <b> & ]]> </gladoffice:svg>' }
     const text = serializeSvgFile(project)
-    const metadata = /<metadata><gladoffice:svg [^>]*>([^<]*)<\/gladoffice:svg><\/metadata>/.exec(
+    const metadata = /<metadata>\s*<gladoffice:svg [^>]*>([^<]*)<\/gladoffice:svg>\s*<\/metadata>/.exec(
       text,
     )
     expect(metadata).not.toBeNull()
     expect(metadata![1]).not.toMatch(/[<>&]/)
-    expect(text.indexOf('<metadata>')).toBe(text.indexOf('>') + 1)
+    expect(text.indexOf('<metadata>')).toBe(text.indexOf('>') + 4)
     const element = new DOMParser()
       .parseFromString(text, 'image/svg+xml')
       .getElementsByTagNameNS(GLADOFFICE_SVG_NAMESPACE, 'svg')[0]
@@ -88,7 +91,7 @@ describe('SVG file format', () => {
       '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">' +
       '<circle cx="60" cy="60" r="40" fill="#ff0000"/></svg>'
     const saved = serializeSvgFile(readSvgFile(source, 'dot.svg').project)
-    const artwork = saved.replace(/<metadata>.*<\/metadata>/, '')
+    const artwork = saved.replace(ARTWORK_METADATA, '')
     expect(artwork).toContain('<circle fill="#ff0000" cx="60" cy="60" r="40"/>')
     expect(artwork).not.toMatch(/transform=|opacity=|stroke=|<ellipse|rotate\(0|scale\(1 1\)/)
 
@@ -98,7 +101,7 @@ describe('SVG file format', () => {
     const [circle] = Object.values(reopened.project.nodes)
     expect(circle).toMatchObject({ type: 'ellipse', rx: 40, ry: 40, opacity: 1, stroke: null })
     expect(circle!.transform).toMatchObject({ x: 60, y: 60, rotation: 0, scaleX: 1, scaleY: 1 })
-    expect(serializeSvgFile(reopened.project).replace(/<metadata>.*<\/metadata>/, '')).toBe(artwork)
+    expect(serializeSvgFile(reopened.project).replace(ARTWORK_METADATA, '')).toBe(artwork)
   })
 
   it('writes the shortest transform and reads its anchor back', () => {
@@ -115,7 +118,7 @@ describe('SVG file format', () => {
       rootIds: ['r'],
       tracks: [],
     }
-    const artwork = serializeSvgFile(project).replace(/<metadata>.*<\/metadata>/, '')
+    const artwork = serializeSvgFile(project).replace(ARTWORK_METADATA, '')
     expect(artwork).toContain(
       'transform="translate(15 11) rotate(30) scale(2 2) translate(-10 -5)"',
     )
@@ -146,14 +149,14 @@ describe('SVG file format', () => {
       '<g stroke="#00ff00"><rect id="inner" width="5" height="5" stroke="none"/></g>' +
       '<rect id="outer" width="5" height="5"/></svg>'
     const artwork = serializeSvgFile(readSvgFile(source, 'strokes.svg').project).replace(
-      /<metadata>.*<\/metadata>/,
+      ARTWORK_METADATA,
       '',
     )
     expect(artwork).toMatch(/<rect fill="#000000" stroke="none"[^>]* id="inner"\/>/)
     expect(artwork).toMatch(/<rect fill="#000000" width="5" height="5" id="outer"\/>/)
   })
 
-  it('an svg edited outside the editor opens from its markup, not stale metadata', () => {
+  it('a file whose markup differs opens from its model with a notice offering the markup', () => {
     const rect = createRect({ id: 'r', name: 'Box', width: 20, height: 10 })
     const project = animated({
       ...createDefaultProject(),
@@ -162,29 +165,76 @@ describe('SVG file format', () => {
       tracks: [],
     })
     const saved = serializeSvgFile(project)
-    expect(saved).toMatch(/<gladoffice:svg [^>]*hash="[0-9a-f]+"/)
+    // no digest line that every edit changes (and every git merge would conflict on)
+    expect(saved).not.toMatch(/hash=/)
 
-    // Unchanged artwork, even with other line endings, still opens from the metadata.
-    expect(saved).toContain('\n')
-    expect(readSvgFile(saved.replaceAll('\n', '\r\n'), 'box.svg').fromMetadata).toBe(true)
+    // Unchanged artwork, even with other line endings or indentation, opens silently.
+    const crlf = readSvgFile(saved.replaceAll('\n', '\r\n'), 'box.svg')
+    expect(crlf).toMatchObject({ fromMetadata: true, markupDiffers: false })
+    expect(readSvgFile(saved.replaceAll('\n  <', '\n<'), 'box.svg').markupDiffers).toBe(false)
 
     const edited = saved.replace('width="20"', 'width="35"')
     expect(edited).not.toBe(saved)
     const opened = readSvgFile(edited, 'box.svg')
-    expect(opened.fromMetadata).toBe(false)
-    expect(Object.values(opened.project.nodes).find((node) => node.type === 'rect')).toMatchObject({
+    // the model wins: its animation is never lost
+    expect(opened).toMatchObject({ fromMetadata: true, markupDiffers: true, project })
+    expect(opened.project.tracks).toHaveLength(1)
+    // the markup is one action away
+    const markup = opened.importMarkup()
+    expect(markup.fromMetadata).toBe(false)
+    expect(Object.values(markup.project.nodes).find((node) => node.type === 'rect')).toMatchObject({
       width: 35,
     })
-    expect(opened.project.tracks).toEqual([])
-    expect(opened.warnings).toContainEqual({ key: 'io.svg.changedOutside' })
-    // The stale model is gone: saving again does not bring it back.
-    expect(serializeSvgFile(opened.project)).not.toContain('"fade"')
+    // saving the model writes its own markup back
+    expect(readSvgFile(serializeSvgFile(opened.project), 'box.svg').markupDiffers).toBe(false)
   })
 
-  it('a file saved before the artwork hash existed still opens from its metadata', () => {
+  it('an old file with a matching hash opens from its model, one changed after it with a notice', () => {
     const project = createDefaultProject()
-    const legacy = serializeSvgFile(project).replace(/ hash="[^"]*"/, '')
-    expect(readSvgFile(legacy, 'old.svg')).toMatchObject({ fromMetadata: true, project })
+    const artwork = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="4" height="4"/></svg>'
+    const json = JSON.stringify(project)
+    const hashOf = (text: string) => {
+      let hash = 0x811c9dc5
+      for (let i = 0; i < text.length; i += 1) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193)
+      return (hash >>> 0).toString(16).padStart(8, '0')
+    }
+    const old = (hash: string) =>
+      artwork.replace(
+        '>',
+        `><metadata><gladoffice:svg xmlns:gladoffice="${GLADOFFICE_SVG_NAMESPACE}" version="1" hash="${hash}">${json}</gladoffice:svg></metadata>`,
+      )
+    expect(readSvgFile(old(hashOf(artwork)), 'old.svg')).toMatchObject({
+      fromMetadata: true,
+      markupDiffers: false,
+      project,
+    })
+    expect(readSvgFile(old('00000000'), 'old.svg')).toMatchObject({
+      fromMetadata: true,
+      markupDiffers: true,
+      project,
+    })
+  })
+
+  it('the same project saves to the same bytes whatever its key order', () => {
+    const project = animated(createDefaultProject())
+    const reordered = JSON.parse(
+      JSON.stringify(project, (_key, value: unknown) =>
+        value && typeof value === 'object' && !Array.isArray(value)
+          ? Object.fromEntries(Object.entries(value).reverse())
+          : value,
+      ),
+    ) as Project
+    const saved = serializeSvgFile(project)
+    expect(serializeSvgFile(reordered)).toBe(saved)
+    expect(saved.endsWith('</svg>\n')).toBe(true)
+    expect(saved).not.toMatch(/[ \t]$|\r/m)
+    // the model a field per line, after the root's start tag
+    const lines = saved.split('\n')
+    expect(lines[1]).toBe('  <metadata>')
+    expect(lines[2]).toMatch(/^ {4}<gladoffice:svg xmlns:gladoffice="[^"]+" version="1">$/)
+    expect(lines[3]).toBe('{')
+    expect(lines[4]).toBe('  "version": 1,')
+    expect(saved).toContain('\n  "nodes": {\n')
   })
 
   it('a document with attached parts and no tracks saves its bone wrappers and reopens with its bones', () => {

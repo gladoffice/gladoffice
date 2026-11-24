@@ -527,8 +527,6 @@ export default {
   'io.svg.scriptSaved': 'फ़ाइल की अपनी स्क्रिप्ट उसके साथ सहेजी जाती है।',
   'io.lottie.imported': 'Lottie ऐनिमेशन आयात किया गया।',
   'io.lottie.previewOriginal': 'मूल ऐनिमेशन का पूर्वावलोकन',
-  'io.svg.changedOutside':
-    'यह फ़ाइल किसी दूसरे एप्लिकेशन में बदली गई थी, इसलिए यह अपनी ड्रॉइंग से खोली गई और टाइमलाइन का ऐनिमेशन हटा दिया गया।',
 
   'io.lottie.nonNumericAnimation':
     'नोड “{node}” पर ऐनिमेशन “{property}” में गैर-संख्यात्मक मान है और उसे छोड़ दिया गया।',

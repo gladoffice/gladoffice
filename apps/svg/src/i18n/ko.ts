@@ -526,8 +526,6 @@ export default {
   'io.svg.scriptSaved': '파일 자체의 스크립트가 함께 저장됩니다.',
   'io.lottie.imported': 'Lottie 애니메이션을 가져왔습니다.',
   'io.lottie.previewOriginal': '원본 애니메이션 미리 보기',
-  'io.svg.changedOutside':
-    '이 파일이 다른 애플리케이션에서 변경되어 그림을 기준으로 열렸으며, 타임라인 애니메이션은 삭제되었습니다.',
 
   'io.lottie.nonNumericAnimation':
     '노드 “{node}”의 애니메이션 “{property}”에 숫자가 아닌 값이 있어 건너뛰었습니다.',

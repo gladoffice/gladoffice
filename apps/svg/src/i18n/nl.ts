@@ -535,8 +535,6 @@ export default {
   'io.svg.scriptSaved': 'Het eigen script van het bestand wordt mee opgeslagen.',
   'io.lottie.imported': 'Lottie-animatie geïmporteerd.',
   'io.lottie.previewOriginal': 'Voorbeeld van originele animatie',
-  'io.svg.changedOutside':
-    'Dit bestand is in een andere app gewijzigd, dus het is geopend vanuit de tekening en de tijdlijnanimatie is verwijderd.',
 
   'io.lottie.nonNumericAnimation':
     'Animatie “{property}” op knooppunt “{node}” bevat een niet-numerieke waarde en is overgeslagen.',

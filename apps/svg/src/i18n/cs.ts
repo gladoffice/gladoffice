@@ -535,8 +535,6 @@ export default {
   'io.svg.scriptSaved': 'Vlastní skript souboru se uloží spolu s ním.',
   'io.lottie.imported': 'Animace Lottie byla importována.',
   'io.lottie.previewOriginal': 'Náhled původní animace',
-  'io.svg.changedOutside':
-    'Tento soubor byl změněn v jiné aplikaci, a proto se otevřel z kresby a animace na časové ose byla zahozena.',
 
   'io.lottie.nonNumericAnimation':
     'Animace „{property}“ u uzlu „{node}“ obsahuje nečíselnou hodnotu a byla přeskočena.',

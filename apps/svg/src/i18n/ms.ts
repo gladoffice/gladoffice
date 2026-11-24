@@ -532,8 +532,6 @@ export default {
   'io.svg.scriptSaved': 'Skrip milik fail ini turut disimpan bersamanya.',
   'io.lottie.imported': 'Animasi Lottie telah diimport.',
   'io.lottie.previewOriginal': 'Pratonton animasi asal',
-  'io.svg.changedOutside':
-    'Fail ini diubah dalam aplikasi lain, jadi ia dibuka daripada lukisannya dan animasi garis masanya telah digugurkan.',
 
   'io.lottie.nonNumericAnimation':
     'Animasi “{property}” pada nod “{node}” mengandungi nilai bukan angka dan telah dilangkau.',

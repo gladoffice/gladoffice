@@ -533,8 +533,6 @@ export default {
   'io.svg.scriptSaved': 'Собственный скрипт файла сохраняется вместе с ним.',
   'io.lottie.imported': 'Анимация Lottie импортирована.',
   'io.lottie.previewOriginal': 'Просмотр исходной анимации',
-  'io.svg.changedOutside':
-    'Этот файл был изменён в другом приложении, поэтому он открыт по рисунку, а анимация на временной шкале удалена.',
 
   'io.lottie.nonNumericAnimation':
     'Анимация «{property}» у объекта «{node}» содержит нечисловое значение и пропущена.',
