@@ -8663,6 +8663,51 @@ ruby.doc-ruby rt {
   color: var(--word-blue);
 }
 
+.page-note-tools {
+  display: flex;
+  flex: none;
+}
+
+/* Footnotes on the last page (docs-word-fidelity.md, section 5): like the page-gap
+   areas, the block ends at the bottom margin line (top, left and width set inline)
+   and each entry is drawn in its own resolved style (appendNoteRuns); the separator
+   row consumes FOOTNOTE_SEPARATOR_H and the edit buttons hang in the right margin */
+.page-notes.page-footnotes-anchored {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  background: none;
+  font-size: 10pt;
+  font-family: Calibri, Carlito, 'Carlito GO', sans-serif;
+  text-align: left;
+}
+
+.page-notes.page-footnotes-anchored::before {
+  margin-bottom: 4px;
+}
+
+.page-footnotes-anchored .page-note {
+  display: block;
+  position: relative;
+  padding: 0;
+}
+
+.page-footnotes-anchored .page-note-text {
+  display: block;
+  white-space: normal;
+}
+
+.page-footnotes-anchored .page-note sup {
+  position: static;
+  margin-right: 4px;
+}
+
+.page-footnotes-anchored .page-note-tools {
+  position: absolute;
+  top: 0;
+  left: 100%;
+}
+
 /* ---- References → Index: XE marks (hidden field codes: Word shows nothing
    unless formatting marks are on, so the chip only appears with .show-marks) ---- */
 

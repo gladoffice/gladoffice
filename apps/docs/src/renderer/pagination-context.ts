@@ -9,6 +9,7 @@ import type {
   pictureWatermarkPreviewImage,
 } from '@gladoffice/docx-engine'
 import type { resolveHf } from './hf-sections'
+import type { FootnoteArea } from './last-page-footnotes'
 import type {
   BlockBox,
   BlockMeta,
@@ -68,6 +69,8 @@ export interface PaginationContext {
   comments: CommentInfo[]
   marginHandlersRef: Ref<MarginHandlers>
   setEndnotesAreaTop: StateSetter<number | null>
+  /** the last page's footnote area (print view), null elsewhere */
+  setFootnotesArea?: (area: FootnoteArea | null) => void
   setGapNoteIds: StateSetter<Set<string>>
   setHfMeasureEpoch: StateSetter<number>
   /** this pass's layout-time fields, for the edge header/footer areas */

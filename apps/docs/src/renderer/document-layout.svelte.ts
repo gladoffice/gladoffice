@@ -91,7 +91,14 @@ export function createDocumentLayout(
   actions: DocumentActions,
   late: DocumentLayoutLate,
 ) {
-  const { dirtyRef, setEndnotesAreaTop, setGapNoteIds, setHfMeasureEpoch, setLayoutFields } = panels
+  const {
+    dirtyRef,
+    setEndnotesAreaTop,
+    setFootnotesArea,
+    setGapNoteIds,
+    setHfMeasureEpoch,
+    setLayoutFields,
+  } = panels
   const {
     setZoom,
     scrollContainerRef,
@@ -840,6 +847,7 @@ export function createDocumentLayout(
         comments: panels.comments,
         marginHandlersRef: late.marginHandlersRef,
         setEndnotesAreaTop,
+        setFootnotesArea,
         setGapNoteIds,
         setHfMeasureEpoch,
         setLayoutFields,
