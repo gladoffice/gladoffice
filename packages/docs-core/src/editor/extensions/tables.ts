@@ -109,6 +109,8 @@ export const DocTable = Node.create({
       tblAltEdited: { default: false },
       originalStructure: { default: null as string | null },
       originalFormatting: { default: null as string | null },
+      /** per-row signatures as read (tableRowSignatures): rows an edit left keep their bytes */
+      originalRows: { default: null as string[] | null },
       blockRevision: { default: null as Record<string, string> | null },
     }
   },
