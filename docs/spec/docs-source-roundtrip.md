@@ -113,3 +113,53 @@ Acceptance:
 - `removing a refused hyperlink stays removed after saving and reopening`
 - `turning off widow control survives saving and reopening`
 - `clearing an explicit false paragraph flag survives saving and reopening`
+
+## Writer hygiene
+
+What a save writes beside the edit itself, so that a `.docx` kept in version control
+diffs and merges by what changed, and every reader shows it the same way (found by
+the docx-in-git proof of concept, 2026-11-24). It holds for the Docs editor and for
+`gladoffice docs apply` (the CLI and MCP `docs_apply`), which save through the same
+engine.
+
+- **Every list is defined.** A `w:numId` the body uses has its `w:num` and
+  `w:abstractNum` in `word/numbering.xml`. A list of a kind the document does not have
+  yet (`setList`, an `<ol>` or `<ul>` in `insertContent`, the ribbon) gets a new
+  definition, and a document without a numbering part gets the part, its content type
+  and its relationship. Acceptance (`packages/cli/tests/docx-writer-hygiene.test.ts`):
+  - `setList on a document without a numbering part creates the part and defines the list`
+  - `a numbered list in a document with only bullet lists gets its own definition`
+  - `an inserted ordered or bullet list defines the numIds it writes`
+- **Note ids follow the references.** LibreOffice pairs footnotes and endnotes with
+  their references by the rank of their ids, not by the id itself, so a note inserted
+  before older ones showed an older note's text there. A save that changes a notes
+  part numbers its notes in the order of their references in the body (the first
+  reference gets the lowest id), after the separator and continuation notes, which
+  keep their ids (-1 and 0 in Word's files). Notes already in order keep their ids and
+  their bytes. Comments are paired by id in Word and LibreOffice alike and keep theirs.
+  - `a footnote inserted before older ones takes the first id and the older ones move up`
+  - `a footnote added after the others keeps every existing reference`
+  - engine (`packages/docx-engine/tests/notes.test.ts`): `notes are numbered in reference order on save`
+- **Untouched parts keep their bytes.** A save rewrites only the parts whose content
+  changed: adding a footnote leaves `word/endnotes.xml` as it was, and the reverse.
+  - `inserting a footnote leaves the endnotes part byte-identical`
+- **Untouched table rows keep their bytes.** A table rewritten because its rows
+  changed (a row inserted, deleted or moved) writes the rows the edit did not touch
+  exactly as they were read; only the new or changed rows are generated.
+  - `insertTableRow leaves the existing rows as written`
+- **Document properties.** A save that changes nothing returns the file's own bytes,
+  so `docProps/core.xml` stays as it was. A save that changes the document updates
+  `dcterms:modified` to the save time and adds one to `cp:revision`, as Word does;
+  `dcterms:created` and the other properties stay. (A merge of two edits can conflict
+  in these two lines; the version-control layer treats them as volatile, the file
+  keeps Word's meaning.)
+  - `a batch that changes nothing writes the original bytes, docProps/core.xml included`
+  - `a real edit updates dcterms:modified and cp:revision`
+- **New pictures are named by their bytes.** A picture added by a save is stored as
+  `word/media/image-<first 12 hex digits of its SHA-256>.<ext>`; the same bytes are
+  stored once. Its `wp:docPr` id is derived from the same hash (a number from 10000
+  to 2^31-1, the next free one when taken by any drawing in the document's parts), so
+  two edits that add different pictures do not take the same name or id. Media and
+  ids already in the file keep theirs; the ink layer keeps its own names.
+  - `a new picture is stored under a name made from its bytes, and the same bytes once`
+  - `two separate edits that add different pictures take different names and docPr ids`
