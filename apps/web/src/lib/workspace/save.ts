@@ -234,7 +234,7 @@ const GLAD_FORMS: SaveFormat[] = [
 ]
 
 /** The formats a tab's Save As offers: its editor's, or a design's two forms. */
-export function tabSaveFormats(tab: Tab): SaveFormat[] | undefined {
+function tabSaveFormats(tab: Tab): SaveFormat[] | undefined {
   // a deck is a design too; a PowerPoint file in Slides keeps its own types
   if (isGladTab(tab) && !tab.saveFormats?.length && platform.files.folders?.())
     return GLAD_FORMS
