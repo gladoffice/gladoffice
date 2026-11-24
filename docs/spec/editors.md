@@ -255,9 +255,9 @@ scroll a real box and keep the browser's own scrollbars.)
   long page; 24 px for Video and the image editor; 56 px in SVG Vector), joined with the part
   of the canvas in view, so a page panned far away can always be scrolled back.
 - **When a bar shows:** an axis has its bar only while the page is not wholly in view along
-  it (zoomed in, or panned partly away); a fitted page shows none. The bars are always drawn
-  while they apply, not faded in on scrolling, the same in all six editors and on every
-  system.
+  it (zoomed in, or panned partly away); a page fitted whole shows none (a long web page
+  fitted by its width only the vertical one). The bars are always drawn while they apply,
+  not faded in on scrolling, the same in all six editors and on every system.
 - **The thumb** is the view's share of the area (never shorter than 24 px) at the view's
   place in it, and follows every zoom and pan (the wheel, a pinch, the Hand tool, Space-drag,
   a fit, the zoom group). **Dragging it** pans the canvas the area's length for the track's
