@@ -385,8 +385,9 @@ const git = (cwd: string, args: string[]) =>
 
 /**
  * What a merge must get right, compared with the two edits made in sequence: every sheet's
- * text with the row ids left out (new rows get new ids) and the sheet order key (two sheets
- * added on two branches may tie), and the defined names. Layout marks are not content.
+ * text with the row ids left out (new rows get new ids), and the sheet's order key and xlsx
+ * part name (two sheets added on two branches may tie; the decoder allocates the part names),
+ * and the defined names. Layout marks are not content.
  */
 function content(files: GladsheetFiles): Map<string, string> {
   const out = new Map<string, string>()
@@ -396,6 +397,7 @@ function content(files: GladsheetFiles): Map<string, string> {
     const text = strFromU8(bytes)
       .replace(/^row \S+/gm, 'row')
       .replace(/^(#sheet .*?) order=\S+/m, '$1')
+      .replace(/^(#sheet .*?) part=\S+/m, '$1')
     out.set(/^#sheet name=("(?:[^"\\]|\\.)*"|\S+)/m.exec(text)?.[1] ?? path, text)
   }
   return out
