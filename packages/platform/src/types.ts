@@ -263,6 +263,11 @@ export interface SaveFormat {
   notice?: 'macros' | 'lossy' | 'converter'
   /** written as a copy: the tab keeps its file, name, format and saved state (an icon too small for the picture) */
   export?: true
+  /**
+   * the package written as a folder (docs/spec/gladdoc.md, Folder form): the shell lists it
+   * only where `files.canSaveFolders()` and saves with `SaveOptions.folder`
+   */
+  folder?: true
 }
 
 /** The shell's libraries (docs/spec/libraries.md, 1). */

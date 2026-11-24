@@ -550,6 +550,7 @@ export const it = {
   appDocsConversionFailed: 'Impossibile convertire il documento. Dettagli: {details}',
   appDocsConverterBadOutput:
     'Il convertitore di documenti non ha restituito un file {format} utilizzabile.',
+  appDocsGladdocInvalid: 'This GladOffice document cannot be read: {details}',
   appCopyErrorDetails: 'Segnala su GitHub',
   appExportNoPages: 'L’anteprima delle pagine non contiene pagine da esportare.',
   appDocsFileTooLarge: 'Il file è troppo grande per essere aperto qui (limite: {limit} MB).',
