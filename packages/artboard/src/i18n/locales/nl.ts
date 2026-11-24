@@ -448,6 +448,7 @@ export default {
   'Fit width & height': 'Aanpassen aan breedte en hoogte',
   'Zoom level': 'Zoomniveau',
   'Fit width': 'Aanpassen aan breedte',
+  'Fit viewport': 'Aanpassen aan weergavegebied',
   'Could not load template': 'Het sjabloon kon niet worden geladen',
   Retry: 'Opnieuw proberen',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2560,8 +2561,8 @@ export default {
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Laptop',
   'Preview height': 'Voorbeeldhoogte',
-  'Drag to change the preview height; double-click for the whole page':
-    'Sleep om de voorbeeldhoogte te wijzigen; dubbelklik voor de hele pagina',
+  'Drag to change the preview height; double-click for the design height':
+    'Sleep om de voorbeeldhoogte te wijzigen; dubbelklik voor de ontwerphoogte',
   'Fixed when scrolling': 'Vast bij scrollen',
   'In place': 'Op dezelfde plek',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':

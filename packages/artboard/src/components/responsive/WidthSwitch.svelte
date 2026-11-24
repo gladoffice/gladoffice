@@ -29,6 +29,31 @@
   }
   /** a button is pressed while the preview is its width */
   const pressed = (p: Preset) => preview.width === p.width
+
+  const AXES = ['width', 'height'] as const
+  /** what is typed in a size field; null shows the preview's size */
+  let typed = $state<{ axis: 'width' | 'height'; text: string } | null>(null)
+  const shown = (axis: 'width' | 'height') =>
+    typed?.axis === axis ? typed.text : String(preview[axis] ?? '')
+  /** a typed size applies, clamped (preview.set, setHeight); no number restores */
+  function apply(axis: 'width' | 'height') {
+    if (typed?.axis !== axis) return
+    const n = Number.parseFloat(typed.text)
+    typed = null
+    if (!Number.isFinite(n)) return
+    if (axis === 'width') preview.set(n)
+    else preview.setHeight(n)
+  }
+  const keys = (axis: 'width' | 'height') => (e: KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      apply(axis)
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      typed = null
+    }
+  }
 </script>
 
 <div class="width-switch" role="group" aria-label={t('Preview width')} data-width-switch>
@@ -48,11 +73,27 @@
       <Icon icon={ICONS[o.icon]} size={SIZE[o.icon]} />
     </button>
   {/each}
-  <span class="size"
-    ><span data-preview-width>{preview.width}</span>{#if preview.height}&nbsp;×&nbsp;<span
-        data-preview-height>{preview.height}</span
-      >{/if}</span
-  >
+  <span class="size">
+    {#each AXES as axis (axis)}
+      {#if axis === 'height'}<span aria-hidden="true">×</span>{/if}
+      <input
+        type="text"
+        inputmode="numeric"
+        class="size-field"
+        aria-label={t(axis === 'width' ? 'Preview width' : 'Preview height')}
+        title={t(axis === 'width' ? 'Preview width' : 'Preview height')}
+        data-command="responsive.size.{axis}"
+        data-preview-width={axis === 'width' ? '' : undefined}
+        data-preview-height={axis === 'height' ? '' : undefined}
+        placeholder="–"
+        size="4"
+        value={shown(axis)}
+        oninput={(e) => (typed = { axis, text: e.currentTarget.value })}
+        onkeydown={keys(axis)}
+        onblur={() => apply(axis)}
+      />
+    {/each}
+  </span>
 </div>
 
 <style>
@@ -105,10 +146,37 @@
   }
 
   .size {
-    padding-inline: 0.375rem;
+    display: flex;
+    align-items: center;
+    padding-inline: 0.25rem;
     font-size: 11px;
     color: var(--color-ink-500);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* the numbers alone until hovered or focused (website-app.md, Width preview) */
+  .size-field {
+    width: 4.5ch;
+    height: 1.375rem;
+    padding-inline: 0.125rem;
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    cursor: text;
+  }
+
+  .size-field:hover {
+    border-color: var(--color-ink-200);
+  }
+
+  .size-field:focus {
+    border-color: var(--color-brand-400);
+    background-color: var(--color-surface);
+    color: var(--color-ink-900);
+    outline: none;
   }
 
   .width-btn.pressed:focus-visible {

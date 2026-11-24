@@ -119,20 +119,10 @@ test('Website: the fits use the preview width', async ({ page }) => {
   await expect(frame.locator('.artboard-page-shell [data-el-id]').first()).toBeVisible()
   await fitsWidth(frame)
   await frame.locator('[data-width-switch] [data-width="tablet"]').click()
-  await expect(frame.locator('[data-preview-width]')).toHaveText('768')
+  await expect(frame.locator('[data-preview-width]')).toHaveValue('768')
   await group(frame).getByRole('button', { name: 'Zoom in', exact: true }).click()
   await fitsWidth(frame)
-  // Fit width & height fits the tablet's 768 × 1024 frame (the page scrolls inside it)
+  // Fit width & height fits the whole laid-out page, never the tablet's 768 × 1024 frame
   await group(frame).getByRole('button', { name: 'Zoom in', exact: true }).click()
-  await group(frame).getByRole('button', { name: 'Fit width & height', exact: true }).click()
-  await expect
-    .poll(async () => {
-      const { view, sheet } = await boxes(frame)
-      // the tight margin along the axis that limits the fit, the full one across it
-      const fit = (across: number, down: number) =>
-        Math.min((view.width - across * 2) / 768, (view.height - down * 2) / 1024)
-      const z = Math.max(fit(MARGIN, TIGHT), fit(TIGHT, MARGIN))
-      return Math.round(Math.abs(sheet.width - 768 * z))
-    })
-    .toBeLessThanOrEqual(2)
+  await fitsPage(frame)
 })

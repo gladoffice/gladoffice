@@ -445,6 +445,7 @@ export default {
   'Fit width & height': '幅と高さに合わせる',
   'Zoom level': 'ズームレベル',
   'Fit width': '幅に合わせる',
+  'Fit viewport': '表示領域に合わせる',
   'Could not load template': 'テンプレートを読み込めませんでした',
   Retry: '再試行',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2524,8 +2525,8 @@ export default {
   '{name}: {width} × {height} px': '{name}：{width}×{height}px',
   Laptop: 'ノートパソコン',
   'Preview height': 'プレビューの高さ',
-  'Drag to change the preview height; double-click for the whole page':
-    'ドラッグでプレビューの高さを変更、ダブルクリックでページ全体を表示',
+  'Drag to change the preview height; double-click for the design height':
+    'ドラッグでプレビューの高さを変更、ダブルクリックでデザイン時の高さに戻す',
   'Fixed when scrolling': 'スクロール時に固定',
   'In place': '現在位置',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':

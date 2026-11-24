@@ -237,6 +237,7 @@ const RUN: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
     'toolbar.page.Add page',
     'toolbar.page.Duplicate page',
     'toolbar.top.Present',
+    'zoom.fit-viewport',
   ],
   video: [
     'panel.status.Play full screen',

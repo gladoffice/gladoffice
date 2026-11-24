@@ -447,6 +447,7 @@ export default {
   'Fit width & height': 'Ajustar à largura e à altura',
   'Zoom level': 'Nível de zoom',
   'Fit width': 'Ajustar à largura',
+  'Fit viewport': 'Ajustar à área visível',
   'Could not load template': 'Não foi possível carregar o modelo',
   Retry: 'Tentar novamente',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2566,8 +2567,8 @@ export default {
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Notebook',
   'Preview height': 'Altura da visualização',
-  'Drag to change the preview height; double-click for the whole page':
-    'Arraste para alterar a altura da visualização; clique duas vezes para ver a página inteira',
+  'Drag to change the preview height; double-click for the design height':
+    'Arraste para alterar a altura da visualização; clique duas vezes para usar a altura do design',
   'Fixed when scrolling': 'Fixo ao rolar',
   'In place': 'Na posição atual',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':

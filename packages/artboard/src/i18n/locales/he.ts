@@ -443,6 +443,7 @@ export default {
   'Fit width & height': 'התאמה לרוחב ולגובה',
   'Zoom level': 'רמת זום',
   'Fit width': 'התאמה לרוחב',
+  'Fit viewport': 'התאמה לאזור התצוגה',
   'Could not load template': 'לא ניתן לטעון את התבנית',
   Retry: 'ניסיון חוזר',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2469,8 +2470,8 @@ export default {
   '{name}: {width} × {height} px': '{name}: {width} × {height} פיקסלים',
   Laptop: 'מחשב נייד',
   'Preview height': 'גובה התצוגה המקדימה',
-  'Drag to change the preview height; double-click for the whole page':
-    'גרירה לשינוי גובה התצוגה המקדימה; לחיצה כפולה להצגת הדף כולו',
+  'Drag to change the preview height; double-click for the design height':
+    'גרירה לשינוי גובה התצוגה המקדימה; לחיצה כפולה לגובה העיצוב',
   'Fixed when scrolling': 'קבוע בזמן גלילה',
   'In place': 'במקום',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':

@@ -150,13 +150,18 @@ export function bindShortcuts(
       ui.presenting = true
       return
     }
-    // Ctrl/⌘+Alt+0 Fit width, Ctrl/⌘+Alt+1 100 %: by code, as Alt+digit types a character
-    // on some layouts
+    // Ctrl/⌘+Alt+0 Fit width, Ctrl/⌘+Alt+1 100 %, Ctrl/⌘+Alt+2 Fit viewport (a website or
+    // an app): by code, as Alt+digit types a character on some layouts
     // (AltGr+0 is "}" in German: matched before the bracket keys below)
     if (mod && e.altKey && !e.shiftKey && (e.code === 'Digit0' || e.code === 'Digit1')) {
       e.preventDefault()
       if (e.code === 'Digit0') fitCanvas('width')
       else editor.zoomTo(1)
+      return
+    }
+    if (mod && e.altKey && !e.shiftKey && e.code === 'Digit2' && preview.offered) {
+      e.preventDefault()
+      fitCanvas('viewport')
       return
     }
 

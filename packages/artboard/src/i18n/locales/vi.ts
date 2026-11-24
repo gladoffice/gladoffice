@@ -444,6 +444,7 @@ export default {
   'Fit width & height': 'Vừa chiều rộng và chiều cao',
   'Zoom level': 'Mức thu phóng',
   'Fit width': 'Vừa chiều rộng',
+  'Fit viewport': 'Vừa khung nhìn',
   'Could not load template': 'Không thể tải mẫu',
   Retry: 'Thử lại',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2527,8 +2528,8 @@ export default {
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Máy tính xách tay',
   'Preview height': 'Chiều cao xem trước',
-  'Drag to change the preview height; double-click for the whole page':
-    'Kéo để đổi chiều cao xem trước; nhấp đúp để xem toàn trang',
+  'Drag to change the preview height; double-click for the design height':
+    'Kéo để đổi chiều cao xem trước; nhấp đúp để dùng chiều cao thiết kế',
   'Fixed when scrolling': 'Cố định khi cuộn',
   'In place': 'Giữ nguyên vị trí',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':

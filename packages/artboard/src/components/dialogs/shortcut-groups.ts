@@ -88,12 +88,28 @@ const AUTO_LAYOUT: ShortcutGroupRows = {
     ['← ↑ → ↓', 'Move earlier or later in auto layout'],
   ],
 }
-/** the rows of the list for a document of `kind` (`resolveKind`): a deck and a website add theirs */
+/** a website's or an app's View group adds Fit viewport after Fit width
+ *  (design-editing.md, Status bar zoom group) */
+const withFitViewport = (groups: ShortcutGroupRows[]): ShortcutGroupRows[] =>
+  groups.map((g) =>
+    g.title === 'View'
+      ? {
+          ...g,
+          rows: g.rows.flatMap((r): [string, string][] =>
+            r[1] === 'Fit width' ? [r, ['⌥⌘2', 'Fit viewport']] : [r],
+          ),
+        }
+      : g,
+  )
+/** the rows of the list for a document of `kind` (`resolveKind`): a deck, a website and an
+ *  app add theirs */
 export function shortcutGroups(kind: string): ShortcutGroupRows[] {
   return kind !== 'deck'
     ? kind === 'site'
-      ? [...SHORTCUT_GROUPS, AUTO_LAYOUT]
-      : SHORTCUT_GROUPS
+      ? [...withFitViewport(SHORTCUT_GROUPS), AUTO_LAYOUT]
+      : kind === 'app'
+        ? withFitViewport(SHORTCUT_GROUPS)
+        : SHORTCUT_GROUPS
     : [
         ...SHORTCUT_GROUPS.map((g) =>
           g.title === 'Edit' && !IS_MAC

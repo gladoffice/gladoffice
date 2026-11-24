@@ -444,6 +444,7 @@ export default {
   'Fit width & height': 'Muat pada lebar dan ketinggian',
   'Zoom level': 'Tahap zum',
   'Fit width': 'Muat pada lebar',
+  'Fit viewport': 'Muat pada ruang paparan',
   'Could not load template': 'Tidak dapat memuatkan templat',
   Retry: 'Cuba lagi',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2566,8 +2567,8 @@ export default {
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Komputer riba',
   'Preview height': 'Ketinggian pratonton',
-  'Drag to change the preview height; double-click for the whole page':
-    'Seret untuk mengubah ketinggian pratonton; dwiklik untuk seluruh halaman',
+  'Drag to change the preview height; double-click for the design height':
+    'Seret untuk mengubah ketinggian pratonton; dwiklik untuk ketinggian reka bentuk',
   'Fixed when scrolling': 'Tetap semasa skrol',
   'In place': 'Di tempatnya',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':

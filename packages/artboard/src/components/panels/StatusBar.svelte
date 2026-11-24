@@ -12,6 +12,7 @@
   import { ui } from '../uiState.svelte'
   import { isVideo } from '../../video/model'
   import { fitCanvas } from '../actions'
+  import { preview } from '../responsive/preview.svelte'
   import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte'
   import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
 
@@ -117,6 +118,7 @@
       zoomIn: t('Zoom in'),
       zoomLevel: t('Zoom level'),
       fitWidth: t('Fit width'),
+      fitViewport: t('Fit viewport'),
       fitPage: t('Fit width & height'),
     }}
     {tip}
@@ -124,6 +126,7 @@
     onZoomOut={() => editor.zoomBy(1 / 1.2)}
     onZoomIn={() => editor.zoomBy(1.2)}
     onFitWidth={() => fitCanvas('width')}
+    onFitViewport={preview.offered ? () => fitCanvas('viewport') : undefined}
     onFitPage={() => fitCanvas('page')}
     class="zoom"
     buttonClass="zoom-btn"

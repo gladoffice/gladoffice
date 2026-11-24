@@ -357,16 +357,24 @@ in documents of kind `site` and `app`. Code: `packages/artboard/src/components/r
   preview's 320–1920 × 320–2400, so the page is laid out as it would be on the user's screen
   (owner decision, 2026-11-09; `a website's switch starts with the window's own size`); the
   document's width × 900, 1024 × 768, 768 × 1024, 390 × 844) and shows the
-  preview's width (and height) in px; a button is pressed while the preview is its width. At the
+  preview's width (and height) in px; a button is pressed while the preview is its width. A
+  switch button changes only the preview's size: the zoom stays as it is and the page stays
+  centred (owner request, 2026-11-24). The width and the height are small text fields ("Preview
+  width", "Preview height", the numbers alone until hovered or focused): Enter or leaving
+  the field applies the typed number, clamped to 320–1920 and 320–2400 px; Escape, or no
+  number, restores the shown value. At the
   document's width the canvas draws the stored geometry, as before. At any other width it
   draws `resolveLayout(page, width)` (PageRenderer `boxes`): the page is that wide and as
   tall as the layout. A handle on the page's right edge (`role="slider"`, "Preview width")
   drags the width between 320 and 1920 px; Left and Right step 10 px (Shift: 100), Home
   and End go to 320 and 1920, a double-click or Enter returns to the document's width. A
-  second handle on the frame's bottom edge (`role="slider"`, "Preview height") sets the
-  viewport's height (320–2400 px; a double-click or Enter: no frame, the whole page). With
-  a height, the frame outlines one screen and dims the page below it; a preset sets both
-  and fits the frame in the canvas. The
+  second handle (`role="slider"`, "Preview height"), as thick and coloured as the width
+  handle but short (32 px) and horizontal, sits outside the frame on its left, centred on
+  the viewport's bottom edge (owner request, 2026-11-24), and sets the viewport's height
+  (320–2400 px); Down and Up step 10 px (Shift: 100), Home and End go to the ends, a
+  double-click or Enter returns to the design height (the height of the switch's preset at
+  the document's width: 900 for a website, the app's phone height for an app). With a
+  height, the frame outlines one screen and dims the page below it; a preset sets both. The
   preview width is the editor's view, not the document's: it is not saved, not undone and
   goes back to the document's width when another document opens. The switch shows the
   breakpoint the width falls in (≥ 1024 desktop, ≥ 640 tablet, else phone). In a window
@@ -516,10 +524,16 @@ as they were`, `overridden fields are listed per breakpoint`, `a page's own auto
 written like an element's`, `pinning is a layout field, overridable per breakpoint`, `a sticky call to action is the
 page's phone override`, `swipe, accordion and line height are written at a breakpoint
 only`, `a click on a picture sets its focal point`; (`preview.test.ts`)
-  `the preview width clamps to 320–1920 and names its breakpoint`, `an app offers its phone
+  `the preview width clamps to 320–1920 and names its breakpoint`, `the design height is the
+preset's at the document's width`, `a switch button keeps the zoom`, `an app offers its phone
 sizes and a tablet, whose override starts at 600 px`, `is offered for websites and apps
-only`; E2E (`e2e/web/responsive-editor.spec.ts`, one browser): `the width switch previews
-a website at tablet and phone` (with the burger opening its menu), `an app offers its
+only`; (`WidthSwitch.test.ts`) `the size fields apply a typed width and height, clamped`,
+`Escape restores the size fields`; (`page-actions.test.ts`) `the height handle drags, steps,
+clamps and goes back to the design height`, `the height handle sits left of the frame at the
+viewport's bottom edge`; E2E (`e2e/web/responsive-editor.spec.ts`, one browser): `the width switch previews
+a website at tablet and phone` (with the burger opening its menu), `the width switch keeps the
+zoom and its size fields set the preview`, `the height handle sets and restores the viewport
+height`, `fit viewport fits the screen and fit width & height the whole page`, `an app offers its
 phone sizes and a tablet`; (`components/canvas/flowDrag.test.ts`) `a column's insertion
 line sits in the gap between the children the pointer falls between`, `a row's insertion
 line spans the row's height`, `a wrapping row picks the line under the pointer`, `a

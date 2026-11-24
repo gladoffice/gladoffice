@@ -445,6 +445,7 @@ export default {
   'Fit width & height': 'चौड़ाई और ऊँचाई में फ़िट करें',
   'Zoom level': 'ज़ूम स्तर',
   'Fit width': 'चौड़ाई में फ़िट करें',
+  'Fit viewport': 'व्यूपोर्ट में फ़िट करें',
   'Could not load template': 'टेम्पलेट लोड नहीं हो सका',
   Retry: 'फिर से कोशिश करें',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2532,8 +2533,8 @@ export default {
   '{name}: {width} × {height} px': '{name}: {width} × {height} पिक्सेल',
   Laptop: 'लैपटॉप',
   'Preview height': 'पूर्वावलोकन की ऊँचाई',
-  'Drag to change the preview height; double-click for the whole page':
-    'पूर्वावलोकन की ऊँचाई बदलने के लिए खींचें; पूरे पेज के लिए डबल-क्लिक करें',
+  'Drag to change the preview height; double-click for the design height':
+    'पूर्वावलोकन की ऊँचाई बदलने के लिए खींचें; डिज़ाइन की ऊँचाई के लिए डबल-क्लिक करें',
   'Fixed when scrolling': 'स्क्रॉल करते समय स्थिर',
   'In place': 'उसी जगह',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':
