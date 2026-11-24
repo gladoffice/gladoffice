@@ -10,7 +10,7 @@ import { attr, children, parse, serialize, touch, walk, type El } from '../xml'
 const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const R_STRICT = 'http://purl.oclc.org/ooxml/officeDocument/relationships'
 
-export interface Rel {
+interface Rel {
   id: string
   /** the relationship type's last segment: `comments`, `vbaProject`, `slide`… */
   type: string
@@ -52,7 +52,7 @@ const CARRIERS = new Set([
 const EMPTY_GOES = new Set(['externalReferences', 'extLst', 'controls', 'oleObjects'])
 
 export const localName = (el: El) => el.name.slice(el.name.indexOf(':') + 1)
-export const relType = (type: string) => type.slice(type.lastIndexOf('/') + 1)
+const relType = (type: string) => type.slice(type.lastIndexOf('/') + 1)
 
 export function removeEl(el: El): void {
   const parent = el.parent
@@ -70,15 +70,6 @@ export function unwrap(el: El): void {
   for (const k of el.kids) if (typeof k !== 'string') k.parent = parent
   parent.kids.splice(i, 1, ...el.kids)
   touch(parent)
-}
-
-export function setText(el: El, value: string): void {
-  el.kids = [value]
-  if (el.open.endsWith('/>')) {
-    el.open = el.open.slice(0, -2).trimEnd() + '>'
-    el.close = `</${el.open.slice(1).split(/[\s>/]/)[0]}>`
-  }
-  touch(el)
 }
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
@@ -102,13 +93,6 @@ export function textOf(el: El): string {
   }
   visit(el)
   return decode(out)
-}
-
-/** Remove one attribute (by its local name, any prefix) from an element's open tag. */
-export function removeAttr(el: El, name: string): void {
-  const before = el.open
-  el.open = el.open.replace(new RegExp(`\\s+(?:[\\w.-]+:)?${name}\\s*=\\s*("[^"]*"|'[^']*')`), '')
-  if (el.open !== before) touch(el)
 }
 
 /** At most 20 items, each at most 60 characters. */
@@ -306,7 +290,7 @@ export class Pkg {
 }
 
 /** The relationships part of `source` ('' for the package's own). */
-export function relsName(source: string): string {
+function relsName(source: string): string {
   if (!source) return '_rels/.rels'
   const i = source.lastIndexOf('/')
   return `${source.slice(0, i + 1)}_rels/${source.slice(i + 1)}.rels`
