@@ -120,6 +120,6 @@ describe('Optimized SVG', () => {
     const one = readOptimizeOptions({ floatPrecision: 1 }).options
     expect(await optimizeMarkup(svg, one)).toContain('d="m.1.1 5.4 5.4"')
     const pretty = readOptimizeOptions({ pretty: true, indent: 4 }).options
-    expect(await optimizeMarkup(svg, pretty)).toMatch(/\n {4}<path/)
+    expect(await optimizeMarkup(svg, pretty)).toMatch(/\n {4}<g>\n {8}<path/)
   })
 })
