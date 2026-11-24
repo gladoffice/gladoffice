@@ -940,7 +940,7 @@ neither storage nor the page` (`e2e/web/outside-content.spec.ts`), the deploy sm
       passes its input through (the XML and whole-document parses also go through it, so
       it cannot sanitise them all); enforcement stays the Beta line (TODO › Beta, Trusted
       Types enforcement). The full fix, serving every frame of outside content from a
-      separate origin, is a Beta line to evaluate (TODO › Beta).
+      separate origin (`usercontent.gladoffice.com`), is the next Alpha step (owner, 2026-11-24; TODO › Alpha).
   - **Connections narrowed at startup** (owner decision, 2026-11-13; security review).
     `_headers` keeps a broad `connect-src` (`'self' blob: https:` and local http): a static
     file cannot know the hosts a user adds. Every page of the app on the web (the shell,

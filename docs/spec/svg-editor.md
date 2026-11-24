@@ -146,7 +146,7 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
     read first;
   - the import says "Scripts and event handlers were removed" when anything went.
     `<script>` at the top level stays in the file's kept head, never run (owner, option A;
-    a preview that runs it in a sandbox waits for the separate content origin, TODO › Beta).
+    a "Run script preview" on the separate content origin follows, TODO › Alpha).
     Lottie import keeps an expression's static value and never runs it, and loads no image
     asset (all are skipped with a notice). Acceptance: `apps/svg/src/io/svg-import-safety.test.ts`
     (`an imported SVG keeps no frame`, `drops every element that loads or runs, in any
