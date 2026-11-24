@@ -3,7 +3,7 @@ import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browse
 import { IndexedDbStorage } from './storage'
 import { isTextFile } from './text'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
-import { GLAD_MIMETYPE, GLADDOC_MIMETYPE } from './zip-head'
+import { GLAD_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from './zip-head'
 import {
   isPlatformCancellation,
   PlatformError,
@@ -150,8 +150,11 @@ function browserId(): string {
   ).join('')
 }
 
-/** The packages whose folder form opens (docs/spec/gladdoc.md, Folder form). */
-const FOLDER_PACKAGES = [GLADDOC_MIMETYPE, GLAD_MIMETYPE]
+/**
+ * The packages whose folder form opens (docs/spec/gladdoc.md, Folder form;
+ * docs/spec/gladsheet.md): a new package format adds its media type here.
+ */
+const FOLDER_PACKAGES = [GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE, GLAD_MIMETYPE]
 
 /** Write permission on a file's or a folder's handle, asked for when not yet granted. */
 async function ensureWritable(handle: BrowserFileHandle | DirectoryHandleLike): Promise<void> {
