@@ -15,6 +15,9 @@ import {
   NOTE_PART_PATH,
   NOTE_REL_TYPE,
   buildNotesXml,
+  noteIdsInReferenceOrder,
+  notesUnchanged,
+  renumberNoteReferences,
   rootAttributes,
   type NoteKind,
 } from './notes'
@@ -1361,14 +1364,16 @@ export async function saveDocx(
     }
   }
 
-  // ---- footnotes / endnotes: regenerate the part from the full desired list ----
+  // ---- footnotes / endnotes: regenerate the part from the full desired list (built
+  // once the body is final: the ids follow the references there) ----
   const notesParts: Array<{ path: string; xml: string; isNew: boolean; kind: NoteKind }> = []
+  const notePlans: Array<{ kind: NoteKind; notes: NoteInfo[]; originalXml: string | null }> = []
   const planNotes = async (kind: NoteKind, notes: NoteInfo[] | undefined) => {
     if (!notes) return
     const path = NOTE_PART_PATH[kind]
     const file = zip.file(path)
     const originalXml = file ? await file.async('string') : null
-    notesParts.push({ path, xml: buildNotesXml(kind, notes, originalXml), isNew: !file, kind })
+    notePlans.push({ kind, notes, originalXml })
     if (!file) {
       newRels.push({
         rId: `rId${nextRelNum++}`,
@@ -1654,6 +1659,20 @@ export async function saveDocx(
 
   if (options.pageColor !== undefined) {
     newDocumentXml = applyPageColor(newDocumentXml, options.pageColor)
+  }
+
+  // note ids follow the references (LibreOffice pairs by id rank), and a part whose notes
+  // did not change keeps its bytes (docs/spec/docs-source-roundtrip.md, Writer hygiene)
+  for (const { kind, notes, originalXml } of notePlans) {
+    const newIds = noteIdsInReferenceOrder(kind, notes, newDocumentXml, originalXml)
+    if (newIds) newDocumentXml = renumberNoteReferences(newDocumentXml, kind, newIds)
+    else if (originalXml !== null && notesUnchanged(kind, notes, originalXml)) continue
+    notesParts.push({
+      path: NOTE_PART_PATH[kind],
+      xml: buildNotesXml(kind, notes, originalXml, newIds),
+      isNew: originalXml === null,
+      kind,
+    })
   }
 
   const settingsPath = 'word/settings.xml'
