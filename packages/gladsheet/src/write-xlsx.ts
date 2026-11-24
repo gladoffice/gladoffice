@@ -11,6 +11,7 @@ import {
   relsPathOf,
   resolveTarget,
   serializeXml,
+  shortOf,
   writeZip,
   enc,
   type Rel,
@@ -21,6 +22,7 @@ import { GladsheetError } from './errors'
 import { fromRelative } from './formula'
 import { REL_BASE } from './gst'
 import {
+  SHEET_DIRS,
   isRow,
   stylesUsed,
   type Cell,
@@ -72,7 +74,12 @@ export function buildXlsx(wb: Workbook): Uint8Array {
         throw new GladsheetError('xml', m, 'parts/' + w)
       })
     : []
-  const stylesRel = wbRels.find((r) => r.type === REL_BASE + 'styles')
+  // a Strict workbook's relationship types are in another namespace: new ones follow its own
+  const known = wbRels.find((r) => /^(styles|theme)$/.test(shortOf(r.type)))?.type
+  const relBase = known ? known.slice(0, known.lastIndexOf('/') + 1) : REL_BASE
+  const wroot = parseXml(wb.parts.get(wbPart)!, 'parts/' + wbPart)
+  const mainNs = attr(wroot, 'xmlns') ?? NS_MAIN
+  const stylesRel = wbRels.find((r) => shortOf(r.type) === 'styles')
   let stylesPart = stylesRel ? resolveTarget(wbPart, stylesRel.target) : undefined
   // styles in use: the default first, the others sorted by name
   const used = stylesUsed(wb.sheets)
@@ -105,25 +112,29 @@ export function buildXlsx(wb: Workbook): Uint8Array {
     if (i === undefined) sstIdx.set(xml, (i = sst.push(xml) - 1))
     return i
   }
-  // sheet part names: their own, unless taken
+  // sheet part names: allocated here in sheet order (`worksheets/sheet1.xml` …), but a part
+  // name of another pattern that a sheet file keeps
   const taken = new Set<string>([...wb.parts.keys(), ...wb.binary.keys()])
-  const sheetParts: string[] = []
-  let free = 1
-  for (const sh of wb.sheets) {
-    let pn = sh.part
-    if (!pn || taken.has(pn) || !/\.xml$/.test(pn)) {
-      const dir = sh.relType?.endsWith('/chartsheet') ? 'chartsheets/sheet' : 'worksheets/sheet'
-      while (taken.has(inWb(`${dir}${free}.xml`))) free++
-      pn = inWb(`${dir}${free}.xml`)
-    }
-    taken.add(pn)
-    sheetParts.push(pn)
-  }
+  const own = wb.sheets.map((sh) =>
+    sh.part && /\.xml$/.test(sh.part) && !taken.has(sh.part) ? sh.part : undefined,
+  )
+  for (const p of own) if (p) taken.add(p)
+  const free = new Map<string, number>()
+  const sheetParts = wb.sheets.map((sh, i) => {
+    if (own[i] && own.indexOf(own[i]) === i) return own[i]!
+    const dir = `${SHEET_DIRS[shortOf(sh.relType ?? 'worksheet')] ?? 'worksheets'}/sheet`
+    let n = free.get(dir) ?? 1
+    while (taken.has(inWb(`${dir}${n}.xml`))) n++
+    free.set(dir, n + 1)
+    taken.add(inWb(`${dir}${n}.xml`))
+    return inWb(`${dir}${n}.xml`)
+  })
   wb.sheets.forEach((sh, i) => {
     const pn = sheetParts[i]!
     if (sh.raw !== undefined) out.set(pn, enc(sh.raw))
     else out.set(pn, enc(sheetXml(sh, sIndex, sstFor)))
-    if (!sh.relType || sh.contentType) cts.set(pn, sh.contentType ?? SML + 'worksheet+xml')
+    if (sh.contentType || !sh.relType || shortOf(sh.relType) === 'worksheet')
+      cts.set(pn, sh.contentType ?? SML + 'worksheet+xml')
     if (sh.rels.length) out.set(relsPathOf(pn), enc(compact(relsXml(sh.rels), relsPathOf(pn))))
   })
   if (sst.length) {
@@ -131,7 +142,7 @@ export function buildXlsx(wb: Workbook): Uint8Array {
     out.set(
       sp,
       enc(
-        `${XML_DECL}<sst xmlns="${NS_MAIN}" count="${sst.length}" uniqueCount="${sst.length}">${sst.join('')}</sst>`,
+        `${XML_DECL}<sst xmlns="${mainNs}" count="${sst.length}" uniqueCount="${sst.length}">${sst.join('')}</sst>`,
       ),
     )
     cts.set(sp, SML + 'sharedStrings+xml')
@@ -146,7 +157,6 @@ export function buildXlsx(wb: Workbook): Uint8Array {
     )
   if (newStylesPart) cts.set(stylesPart!, SML + 'styles+xml')
   // the workbook: sheets, names, the active tab, recalculation on load
-  const wroot = parseXml(wb.parts.get(wbPart)!, 'parts/' + wbPart)
   const ids = new Set(wbRels.map((r) => r.id))
   let next = 1
   const newRid = () => {
@@ -159,7 +169,7 @@ export function buildXlsx(wb: Workbook): Uint8Array {
     const rid = newRid()
     rels.push({
       id: rid,
-      type: sh.relType ?? REL_BASE + 'worksheet',
+      type: sh.relType ?? relBase + 'worksheet',
       target: relTarget(sheetParts[i]!),
       external: false,
     })
@@ -174,14 +184,14 @@ export function buildXlsx(wb: Workbook): Uint8Array {
   if (sst.length)
     rels.push({
       id: newRid(),
-      type: REL_BASE + 'sharedStrings',
+      type: relBase + 'sharedStrings',
       target: relTarget(inWb('sharedStrings.xml')),
       external: false,
     })
   if (newStylesPart)
     rels.push({
       id: newRid(),
-      type: REL_BASE + 'styles',
+      type: relBase + 'styles',
       target: relTarget(stylesPart!),
       external: false,
     })
@@ -194,28 +204,24 @@ export function buildXlsx(wb: Workbook): Uint8Array {
   })
   const active = wb.activeSheet ? (pos.get(wb.activeSheet) ?? 0) : 0
   const kids: XEl[] = []
-  let placedNames = false
   for (const ch of kidsEl(wroot)) {
+    if (ch.name === 'definedNames') continue
     if (ch.name === 'sheets') kids.push(el('sheets', [], sheetEls))
-    else if (ch.name === 'definedNames') {
-      if (nameEls.length) kids.push(el('definedNames', [], nameEls))
-      placedNames = true
-    } else {
+    else {
       if (ch.name === 'bookViews' && active)
         for (const v of kidsEl(ch)) v.attrs.push(['activeTab', String(active)])
-      if (!placedNames && nameEls.length && !BEFORE_NAMES.includes(ch.name)) {
-        kids.push(el('definedNames', [], nameEls))
-        placedNames = true
-      }
       if (ch.name === 'calcPr') ch.attrs.push(['fullCalcOnLoad', '1'])
       kids.push(ch)
     }
   }
-  if (!placedNames && nameEls.length) kids.push(el('definedNames', [], nameEls))
-  if (!kids.some((k) => k.name === 'calcPr')) {
-    const at = kids.findIndex((k) => !BEFORE_NAMES.includes(k.name) && k.name !== 'definedNames')
-    kids.splice(at < 0 ? kids.length : at, 0, el('calcPr', [['fullCalcOnLoad', '1']]))
-  }
+  // the names, then calcPr, after the last of the children the schema puts before them
+  let at = 0
+  kids.forEach((k, i) => {
+    if (BEFORE_NAMES.includes(k.name)) at = i + 1
+  })
+  if (nameEls.length) kids.splice(at++, 0, el('definedNames', [], nameEls))
+  if (!kids.some((k) => k.name === 'calcPr'))
+    kids.splice(at, 0, el('calcPr', [['fullCalcOnLoad', '1']]))
   out.set(wbPart, enc(XML_DECL + serializeXml({ ...wroot, kids })))
   out.set(relsPathOf(wbPart), enc(compact(relsXml(rels), relsPathOf(wbPart))))
   // the other parts

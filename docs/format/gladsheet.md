@@ -38,14 +38,20 @@ needs the workbook decodes it to an `.xlsx`.
 | `media.txt`                  | the binary parts: one line per part, its package name, a tab and its `media/` entry |
 | `cache/<sid>.tsv`            | optional, derived: a sheet's cached formula results (never needed to open the file) |
 | `marks/<sid>/<id>.txt`       | layout marks: what a save did to the rows of a sheet (below) |
-| `parts/<part>`               | every other package part as pretty XML: the workbook part without its sheets and names (`parts/xl/workbook.xml`), the styles part without its cell formats (`parts/xl/styles.xml`), the workbook's relationships without its sheets, the theme, drawings, charts, tables, pivot tables, comments, `docProps/core.xml`, `_rels/.rels`, `[Content_Types].xml`, … |
+| `parts/<part>`               | every other package part as pretty XML: the workbook part without its sheets and names (`parts/xl/workbook.xml`), the styles part without its cell formats (`parts/xl/styles.xml`), the workbook's relationships without its sheets, the theme, drawings, charts, tables, pivot tables, comments, `docProps/core.xml`, the package relationships `_rels/.rels` (as `parts/_rels/%2Erels`), `[Content_Types].xml`, … |
 | `media/<16 hex>.<ext>`       | a picture, a printer setting, a VBA project, anything not XML: named by the first 16 hex digits of the SHA-256 of its bytes, stored once |
 
 `<sid>` is a sheet id: 6 characters of `abcdefghijkmnpqrstuvwxyz23456789` (no `l`, `o`, `0`
 or `1`). Row ids and mark ids are the same shape. On the first import an id is derived from
 the sheet's name (and a row's from the sheet's name and the row's number), so two people who
 import the same xlsx get the same files; after that a save carries ids over from the files it
-replaces, and new rows get random ids.
+replaces (a renamed sheet keeps its id), new rows get random ids, and a new sheet's id is
+derived from its name, so two branches that add a sheet of one name write one file (git merges
+it, or conflicts in it) and never two sheets of one name.
+
+No entry name has a segment that starts with `.` (folder writers keep away from dot-files): in
+`parts/`, a segment that starts with `.` is written `%2E` and the rest, and one that starts
+with `%` is written `%25` and the rest.
 
 There is no `kind` entry: a `.gladsheet` has one kind, and `mimetype` names it. A file written
 by hand may leave out `parts/` entirely: the reader supplies the workbook part, the package
@@ -105,7 +111,7 @@ The keys of `#sheet`:
 | `name`  | the sheet's name |
 | `order` | an integer: the sheets are in order of it (a tie is broken by id, with a warning) |
 | `state` | `hidden` or `veryHidden` (absent: visible) |
-| `part`  | the part name the sheet had in the xlsx (kept when free) |
+| `part`  | the part name the sheet had in the xlsx, when it is not the usual `xl/worksheets/sheet<n>.xml` (or `chartsheets/`, …): those names are counters, allocated in sheet order on export |
 | `type`  | a sheet that is not a worksheet: its relationship type (`chartsheet`, …) |
 | `ct`    | such a sheet's content type |
 
@@ -231,7 +237,7 @@ An order book after a save that inserted a row, and a summary sheet. `workbook.j
 
 ```gst
 #gst 1
-#sheet name=Orders order=1000 part=xl/worksheets/sheet1.xml
+#sheet name=Orders order=1000
 #root <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
 #x <sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
 [cols]
@@ -271,7 +277,7 @@ A1:D1
 
 ```gst
 #gst 1
-#sheet name=Summary order=2000 part=xl/worksheets/sheet2.xml
+#sheet name=Summary order=2000
 #root <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 [rows id-cell]
 row s97ik9
@@ -393,7 +399,8 @@ name, rule and part, except:
    `definedNames`, `docProps/app.xml`, and `docProps/core.xml`'s modified time,
    last-modified-by and revision are not stored; `dimension` is recomputed.
 4. The integers are allocated anew: `sheetId`, the sheets' and shared strings' relationship
-   ids, `localSheetId`, the cell-format, font, fill, border and number-format indices. Cell
+   ids, `localSheetId`, the cell-format, font, fill, border and number-format indices, and
+   the numbers in sheet part names of the usual pattern (`xl/worksheets/sheet3.xml`). Cell
    formats no cell, row or column uses are left out.
 5. A cell whose format has exactly the content of the default format loses its `s`; an empty
    row at the end (one that held only spilled results) is dropped.

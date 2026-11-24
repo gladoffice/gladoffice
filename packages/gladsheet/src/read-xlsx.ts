@@ -24,6 +24,7 @@ import { GladsheetError } from './errors'
 import { encodeFormula, shiftFormula } from './formula'
 import { ERROR, NUMBER, SMALL_GAP } from './gst'
 import {
+  standardSheetPart,
   stylesUsed,
   type Cell,
   type DefinedName,
@@ -125,7 +126,8 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
     const sh: Omit<Sheet, 'id'> = {
       name: attr(s, 'name') ?? `Sheet${i + 1}`,
       order: (i + 1) * 1000,
-      part,
+      // a part name of the usual pattern is a counter, allocated anew on export; another is kept
+      ...(standardSheetPart(wbPart, part) ? {} : { part }),
       rootTag: '',
       rels: relsOf(part),
       sections: [],
@@ -136,12 +138,12 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
     handled.add(part)
     handled.add(relsPathOf(part))
     const body = pkg.get(part)
-    if (rel.type !== WORKSHEET || !body) {
-      sh.relType = rel.type
-      const c = overrides.get(part)
-      if (c && c !== WORKSHEET_CT) sh.contentType = c
-      sh.raw = body ? dec(body) : ''
-    } else {
+    // a Strict workbook's types are in another namespace: kept, so the package stays Strict
+    if (rel.type !== WORKSHEET) sh.relType = rel.type
+    const ct0 = overrides.get(part)
+    if (ct0 && ct0 !== WORKSHEET_CT) sh.contentType = ct0
+    if (shortOf(rel.type) !== 'worksheet' || !body) sh.raw = body ? dec(body) : ''
+    else {
       try {
         readSheet(parseXml(dec(body), part), sh, sst, byIndex, defaultStyle, cache)
       } catch {
@@ -174,8 +176,8 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
   let activeIndex = 0
   wroot.kids = kidsEl(wroot).flatMap((ch): XEl[] => {
     if (ch.name === 'sheets') return [{ ...ch, attrs: [], kids: [] }]
-    // where the names go (kept only when there are names: an empty list says nothing)
-    if (ch.name === 'definedNames') return names.length ? [{ ...ch, attrs: [], kids: [] }] : []
+    // the names are in names.txt; the decoder puts them in their schema place
+    if (ch.name === 'definedNames') return []
     if (ch.name === 'bookViews')
       for (const v of kidsEl(ch)) {
         activeIndex = Number(attr(v, 'activeTab') ?? '0') || 0
@@ -422,7 +424,11 @@ function readRows(
         Object.assign(cell, { kind: 'e', val: vText(v) })
       else if ((t === undefined || t === 'n') && (!v || NUMBER.test(vText(v)!))) {
         if (v) Object.assign(cell, { kind: 'n', val: vText(v) })
-      } else Object.assign(cell, { kind: 'x', val: flat(c), attrs: {} })
+      } else {
+        // the whole cell verbatim, but its address and style index (the line says them)
+        const own = { ...c, attrs: c.attrs.filter(([k]) => k !== 'r' && k !== 's') }
+        Object.assign(cell, { kind: 'x', val: flat(own), attrs: {} })
+      }
       if (cell.kind === undefined && !cell.style && !Object.keys(cell.attrs).length) continue
       cells.push(cell)
     }

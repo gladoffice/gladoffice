@@ -82,6 +82,25 @@ export interface Workbook {
   media: Map<string, Uint8Array>
 }
 
+/** the folder of a sheet part, by its relationship type */
+export const SHEET_DIRS: Readonly<Record<string, string>> = {
+  worksheet: 'worksheets',
+  chartsheet: 'chartsheets',
+  dialogsheet: 'dialogsheets',
+  xlMacrosheet: 'macrosheets',
+}
+
+/** `xl/worksheets/sheet3.xml` beside `xl/workbook.xml`: a name the export allocates itself */
+export function standardSheetPart(wbPart: string, part: string): boolean {
+  const dir = wbPart.includes('/') ? wbPart.slice(0, wbPart.lastIndexOf('/') + 1) : ''
+  return (
+    part.startsWith(dir) &&
+    new RegExp(`^(${Object.values(SHEET_DIRS).join('|')})/sheet[1-9]\\d*\\.xml$`).test(
+      part.slice(dir.length),
+    )
+  )
+}
+
 export const rowsOf = (sh: Sheet): RowItem[] => {
   for (const s of sh.sections) if (s.t === 'rows') return s.items
   return []
