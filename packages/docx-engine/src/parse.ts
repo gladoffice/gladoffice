@@ -30,7 +30,7 @@ import { PAGE_MARK, TOTAL_PAGES_MARK } from './types'
 import { assertZipWithinLimits, loadDocxZip } from './zip-load'
 import { altChunkToDocx, hasAltChunkHtmlConverter } from './alt-chunk'
 import { isHiddenDrawing, stripHiddenDrawings } from './hidden-drawings'
-import { canvasBackgroundBox, turnVerticalLine } from './drawing-canvas'
+import { canvasBackgroundBox, cellAnchoredRuns, turnVerticalLine } from './drawing-canvas'
 import type {
   Block,
   ChartDisplay,
@@ -5542,7 +5542,7 @@ function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: nu
           ilvl: cellRef.ilvl,
         }
       : undefined
-    const runs = extractRuns(p, ctx, [], [], true)
+    const runs = cellAnchoredRuns(extractRuns(p, ctx, [], [], true))
     const format = inheritStyleBreakFlags(
       withCharIndents(
         extractParaFormat(pPr ?? {}, ctx.themeColors),

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Drawing canvases (wpc:wpc) and vertical lines, as Word draws them
+// Drawing canvases (wpc:wpc), vertical lines and cell-anchored pictures, as Word draws them
 // (spec docs-word-fidelity 7).
 import { colorNodeHex, type DrawingAnchorMeta } from './parse-drawing-geometry'
 import { EMU_PER_PX } from './parse-xml-text'
-import type { TextboxDisplay, ThemeColors } from './types'
+import type { Run, TextboxDisplay, ThemeColors } from './types'
 import { findChild, type XNode } from './xml-utils'
 
 const emuToPx = (emu: number): number => Math.round((emu / EMU_PER_PX) * 100) / 100
@@ -67,4 +67,20 @@ export function turnVerticalLine(box: TextboxDisplay): void {
   box.offsetXEmu = (box.offsetXEmu ?? 0) + Math.round(((w0 - len) / 2) * EMU_PER_PX)
   box.offsetYEmu = (box.offsetYEmu ?? 0) + Math.round(((len - band) / 2) * EMU_PER_PX)
   box.rotDeg = ((box.rotDeg ?? 0) + (up ? 270 : 90)) % 360
+}
+
+/**
+ * Pictures anchored in a table cell with layoutInCell="1": Word lays them out
+ * in the cell, so page- and margin-relative offsets measure from the cell
+ * (its paragraph and column) instead of the page.
+ */
+export function cellAnchoredRuns(runs: Run[]): Run[] {
+  for (const run of runs) {
+    const image = run.image
+    if (!image || (!image.relV && !image.relH)) continue
+    if (!/<wp:anchor\b[^>]*\slayoutInCell="(?:1|true)"/.test(image.xml)) continue
+    delete image.relV
+    delete image.relH
+  }
+  return runs
 }

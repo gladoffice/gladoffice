@@ -93,6 +93,9 @@ their VML twins, as Word draws them.
   over the canvas background (`wpc:bg` fill, `wpc:whole` outline); an inline canvas keeps its own
   height in the flow. A straight line with no width (a vertical connector) is drawn as a level line
   turned a quarter, centred on the line.
+- **Drawings in table cells.** A picture anchored in a table cell with `layoutInCell="1"` is laid
+  out in the cell: its page- and margin-relative offsets measure from the cell's paragraph and
+  column, not from the page. With `layoutInCell="0"` it keeps the page frame.
 
 Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 
@@ -104,3 +107,4 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 - `a vertical line in a group is drawn as a level line turned a quarter at its place`
 - `canvas children sit at their own offsets over the canvas background`
 - `an inline canvas draws its picture at the picture own size and offset`
+- `a layoutInCell picture measures its margin-relative offset from the cell`

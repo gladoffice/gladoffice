@@ -212,3 +212,32 @@ describe('groups and canvases', () => {
     expect(photos[0].inlineExtentPx).toBe(336)
   })
 })
+
+describe('drawings anchored in table cells', () => {
+  it('a layoutInCell picture measures its margin-relative offset from the cell', async () => {
+    // tdf160077_layoutInCell: the picture was placed from the page margin, above the table
+    const pic = (layoutInCell: string) =>
+      '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="114300" distR="114300" simplePos="0" ' +
+      `relativeHeight="2" behindDoc="1" locked="0" layoutInCell="${layoutInCell}" allowOverlap="1">` +
+      '<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="margin"><wp:posOffset>95250</wp:posOffset></wp:positionH>' +
+      '<wp:positionV relativeFrom="margin"><wp:posOffset>-360045</wp:posOffset></wp:positionV>' +
+      '<wp:extent cx="608400" cy="608400"/><wp:wrapNone/><wp:docPr id="1" name="Picture 1"/>' +
+      '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+      '<pic:pic><pic:blipFill><a:blip r:embed="rId10"/></pic:blipFill></pic:pic>' +
+      '</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>'
+    const table = (layoutInCell: string) =>
+      '<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/></w:tblPr><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid>' +
+      `<w:tr><w:tc><w:p><w:r><w:t>Some text</w:t></w:r>${pic(layoutInCell)}</w:p></w:tc></w:tr></w:tbl>`
+    const doc = await parseDocx(
+      await buildDocx({ bodyXml: table('1') + '<w:p/>' + table('0'), withImage: true }),
+    )
+    const imageOf = (b: number) =>
+      doc.blocks[b].table?.rows[0]?.[0]?.richParas?.[0]?.runs.find((r) => r.image)?.image
+    const inCell = imageOf(0)
+    expect(inCell?.offsetYEmu).toBe(-360045)
+    expect(inCell?.relV).toBeUndefined()
+    expect(inCell?.relH).toBeUndefined()
+    // layoutInCell="0" keeps the page frame
+    expect(imageOf(2)?.relV).toBe('margin')
+  })
+})
