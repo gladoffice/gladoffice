@@ -85,12 +85,45 @@ describe('status bar fits (docs/spec/editors.md, Status bar zoom group)', () => 
     // 832 - 2 × 56 = 720 for a 360 px preview
     expect(editor.zoom).toBeCloseTo(2)
     expect(editor.pan).toEqual({ x: 56, y: 56 })
-    // with a phone frame the page fit fits the frame's height, with the tight margin above
-    // and below: (1100 - 38) / 640
-    preview.setHeight(640)
+    preview.reset()
+  })
+
+  it('fit width & height fits the whole laid-out page, never the viewport frame', () => {
+    editor.loadDoc({ ...createDocument({ width: 1440, height: 3000 }), kind: 'site' as const })
+    editor.viewportSize = { width: 832, height: 1100 }
+    // at the design width with a frame: the whole stored page, (1100 - 38) / 3000
+    preview.setHeight(900)
     fitCanvas('page')
+    expect(editor.zoom).toBeCloseTo(1062 / 3000)
+    // at a preview width with a phone frame: the whole laid-out page too
+    preview.set(360)
+    preview.setHeight(640)
+    const laidOut = preview.layout!.height
+    fitCanvas('page')
+    expect(editor.zoom).toBeCloseTo(Math.min(1062 / laidOut, (832 - 112) / 360))
+    expect(editor.zoom).not.toBeCloseTo(1062 / 640)
+    preview.reset()
+  })
+
+  it("fit viewport fits the preview's width and viewport height", () => {
+    editor.loadDoc({ ...createDocument({ width: 1440, height: 3000 }), kind: 'site' as const })
+    editor.viewportSize = { width: 832, height: 1100 }
+    // with a phone frame: the frame's height, with the tight margin above and below
+    preview.set(360)
+    preview.setHeight(640)
+    fitCanvas('viewport')
     expect(editor.zoom).toBeCloseTo(1062 / 640)
     expect(editor.pan.x).toBeCloseTo((832 - 360 * editor.zoom) / 2)
+    expect(editor.fitMode).toBe('viewport')
+    // at the design width with no frame: the design height (the Desktop preset's 900)
+    preview.reset()
+    fitCanvas('viewport')
+    expect(editor.zoom).toBeCloseTo(
+      Math.max(
+        Math.min((832 - 112) / 1440, (1100 - 38) / 900),
+        Math.min((832 - 38) / 1440, (1100 - 112) / 900),
+      ),
+    )
     preview.reset()
   })
 })

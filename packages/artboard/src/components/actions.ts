@@ -192,13 +192,19 @@ export function nextPlaceholder(
 }
 
 /**
- * Fit width or Fit page (the status bar, Ctrl/⌘+0, the command palette). At a Website &
- * App preview width the canvas shows the preview: its width, and its frame's height or the
- * laid-out page's.
+ * Fit width, Fit viewport or Fit page (the status bar, Ctrl/⌘+0, the command palette). At a
+ * Website & App preview width the canvas shows the preview: its width and its laid-out
+ * page. Fit viewport fits the width switch's screen: the preview's width × its frame's
+ * height (the design height without a frame); a design without one fits its page.
  */
 export function fitCanvas(mode: FitMode): void {
+  if (mode === 'viewport' && preview.offered)
+    return editor.fit(mode, {
+      width: preview.width,
+      height: preview.height ?? preview.designHeight,
+    })
   if (!preview.active) return editor.fit(mode)
-  const height = preview.height ?? preview.layout?.height ?? pageHeight(editor.doc, editor.page)
+  const height = preview.layout?.height ?? pageHeight(editor.doc, editor.page)
   editor.fit(mode, { width: preview.width, height })
 }
 

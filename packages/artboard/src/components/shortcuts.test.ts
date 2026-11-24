@@ -8,6 +8,7 @@ import { createDocument, createText } from '../utils/factory'
 import { bindShortcuts } from './shortcuts'
 import { ui } from './uiState.svelte'
 import { annotate } from '../annotate/state.svelte'
+import { preview } from './responsive/preview.svelte'
 
 let unbind: (() => void) | undefined
 afterEach(() => {
@@ -280,4 +281,35 @@ describe('zoom shortcuts (docs/spec/editors.md, Status bar zoom group)', () => {
     keyOn(input, '1', { ctrlKey: true, altKey: true, code: 'Digit1' })
     expect(editor.zoom).toBe(2)
   })
+
+  it('Ctrl+Alt+2 fits the viewport of a website, matched by key code', () => {
+    design()
+    // a design has no viewport: the key does nothing
+    expect(keyOn(document.body, '2', { ctrlKey: true, altKey: true, code: 'Digit2' })).toBe(false)
+    expect(editor.zoom).toBe(2)
+    editor.loadDoc({ ...createDocument({ width: 1000, height: 3000 }), kind: 'site' as const })
+    editor.setViewport(2, { x: 0, y: 0 })
+    // AltGr+2 types "²" or "@" on some layouts: the code still says Digit2
+    expect(keyOn(document.body, '@', { metaKey: true, altKey: true, code: 'Digit2' })).toBe(true)
+    expect(editor.fitMode).toBe('viewport')
+    // the design width × the design height (900): (912 - 2 × 19) / 900 or the wider way
+    expect(editor.zoom).toBeCloseTo(
+      Math.max(
+        Math.min((1112 - 112) / 1000, (912 - 38) / 900),
+        Math.min((1112 - 38) / 1000, (912 - 112) / 900),
+      ),
+    )
+    preview.reset()
+  })
+})
+
+it("a website's and an app's shortcuts list Fit viewport after Fit width", async () => {
+  const { shortcutGroups } = await import('./dialogs/shortcut-groups')
+  const view = (kind: string) => shortcutGroups(kind).find((g) => g.title === 'View')!.rows
+  for (const kind of ['site', 'app']) {
+    const rows = view(kind)
+    const at = rows.findIndex((r) => r[1] === 'Fit width')
+    expect(rows[at + 1]).toEqual(['⌥⌘2', 'Fit viewport'])
+  }
+  expect(view('design').some((r) => r[1] === 'Fit viewport')).toBe(false)
 })
