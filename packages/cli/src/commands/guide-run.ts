@@ -296,7 +296,7 @@ const GLADDOC_NOTE =
   'A document kept in git is a .gladdoc: the same document as text files a diff shows and git merges (one block per line, an id at the left). ' +
   'Make one with `gladoffice convert report.docx --to gladdoc` (a ZIP; `--out report.gladdoc/` or `--folder` for the folder a repository holds) and go back with `gladoffice convert report.gladdoc --to docx`. ' +
   'docs read, apply and check take a .gladdoc file or folder as they take a .docx; apply writes it back in its form, and unchanged blocks keep their ids. ' +
-  'Merges are plain git: resolve a conflict in the .gdt lines, then run <!-- cli -->`gladoffice gladdoc check report.gladdoc`<!-- /cli --><!-- mcp -->`gladoffice docs check report.gladdoc`<!-- /mcp -->.'
+  'Merges are plain git: resolve a conflict in the .gdt lines, then run <!-- cli -->`gladdoc check report.gladdoc` (or `docs check`)<!-- /cli --><!-- mcp -->`gladoffice docs check report.gladdoc`<!-- /mcp -->.'
 
 function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): string {
   const lines = [
