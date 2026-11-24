@@ -716,7 +716,12 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   that it is in no first open (`middleClickOpeningErrors`). Command search is one lazy chunk too
   (`command-search`, `commandSearch` in `shared-helpers.ts`; owner, 2026-11-20): the popover,
   matcher, index, generic adapter and Run, for every editor, on the first click or key; only the
-  button and its key handler are in a first open (docs/spec/command-search.md). `static-output.ts` runs after the bundle:
+  button and its key handler are in a first open (docs/spec/command-search.md). The `.gladdoc`
+  codec (`packages/gladdoc` with the Docs adapter) and the package-folder code
+  (`@gladoffice/platform/package-folder`) are lazy chunks of their own, loaded only when a
+  `.gladdoc` or a package folder is opened or saved (coordinator, owner-delegated, 2026-11-24,
+  like version history); `tools/check-web-build.mjs` checks that the codec is in no first open
+  (docs/spec/gladdoc.md). `static-output.ts` runs after the bundle:
   `editor-preload.json` (`editor-preload.ts`), the asset sites and the files written last
   (`asset-sites.ts`), the licences and notices (`licenses-output.ts`), the service worker
   with the build version and `gladoffice-build.json`. Per-kind data (entries, budgets,
