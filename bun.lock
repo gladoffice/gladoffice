@@ -814,6 +814,22 @@
         "woff2-encoder": "2.0.0",
       },
     },
+    "packages/gladdoc": {
+      "name": "@gladoffice/gladdoc",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/ooxml-repair": "*",
+        "@gladoffice/platform": "*",
+        "@gladoffice/zip-gate": "*",
+        "fflate": "^0.8.3",
+      },
+      "devDependencies": {
+        "@gladoffice/docs-core": "*",
+        "@gladoffice/docx-engine": "*",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/heavy-files": {
       "name": "@gladoffice/heavy-files",
       "version": "0.1.0",
@@ -1897,6 +1913,8 @@
     "@gladoffice/font-metrics": ["@gladoffice/font-metrics@workspace:packages/font-metrics"],
 
     "@gladoffice/fonts": ["@gladoffice/fonts@workspace:packages/fonts"],
+
+    "@gladoffice/gladdoc": ["@gladoffice/gladdoc@workspace:packages/gladdoc"],
 
     "@gladoffice/heavy-files": ["@gladoffice/heavy-files@workspace:packages/heavy-files"],
 

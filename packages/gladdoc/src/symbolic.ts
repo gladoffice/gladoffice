@@ -1,0 +1,301 @@
+// SPDX-License-Identifier: Apache-2.0
+// docx <-> "symbolic" docx: every document-global sequential number (numId, abstractNumId,
+// comment, footnote and endnote ids, relationship ids, bookmark, drawing and revision ids) is
+// replaced by a stable symbol on the way in and allocated again on the way out, so two
+// branches that both add "number 7" never collide. Noise (rsid*, w14:textId, proofErr, ...)
+// is dropped.
+import { hexId, randomHexId, resolveTarget, type Rel } from './opc'
+import { attr, delAttr, kidsEl, setAttr, textOf, walk, type XEl } from './xml'
+
+export const RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+
+const REV_TAGS = new Set([
+  'w:ins',
+  'w:del',
+  'w:moveFrom',
+  'w:moveTo',
+  'w:moveFromRangeStart',
+  'w:moveFromRangeEnd',
+  'w:moveToRangeStart',
+  'w:moveToRangeEnd',
+  'w:rPrChange',
+  'w:pPrChange',
+  'w:sectPrChange',
+  'w:tblPrChange',
+  'w:tblGridChange',
+  'w:trPrChange',
+  'w:tcPrChange',
+  'w:numberingChange',
+  'w:cellIns',
+  'w:cellDel',
+  'w:cellMerge',
+])
+const NOISE_ATTR = /^(w:rsid\w*|w14:textId)$/
+const NOISE_EL = new Set(['w:proofErr', 'w:lastRenderedPageBreak', 'w:rsids'])
+
+export function stripNoise(n: XEl): void {
+  n.attrs = n.attrs.filter(([k]) => !NOISE_ATTR.test(k) && !(k === 'w14:paraId' && n.name !== 'w:p'))
+  n.kids = n.kids.filter((k) => !(k.t === 'el' && NOISE_EL.has(k.name)))
+  for (const k of n.kids) if (k.t === 'el') stripNoise(k)
+}
+
+/** Symbols of the previous version's numbering, by definition, so a save keeps them. */
+export type NumPool = Map<string, string[]>
+const absKey = (a: XEl) => 'a|' + JSON.stringify(a.kids)
+const numKey = (absDef: string, n: XEl) =>
+  'n|' + absDef + JSON.stringify(kidsEl(n).filter((k) => k.name !== 'w:abstractNumId'))
+const absIdOf = (n: XEl) => {
+  const a = kidsEl(n).find((k) => k.name === 'w:abstractNumId')
+  return a ? (attr(a, 'w:val') ?? '') : ''
+}
+
+export function numPoolOf(defs: XEl[]): NumPool {
+  const pool: NumPool = new Map()
+  const abs = new Map<string, string>()
+  const add = (key: string, id: string) => pool.set(key, [...(pool.get(key) ?? []), id])
+  for (const a of defs.filter((d) => d.name === 'w:abstractNum')) {
+    const id = attr(a, 'w:abstractNumId') ?? ''
+    abs.set(id, absKey(a))
+    add(absKey(a), id)
+  }
+  for (const n of defs.filter((d) => d.name === 'w:num'))
+    add(numKey(abs.get(absIdOf(n)) ?? '', n), attr(n, 'w:numId') ?? '')
+  return pool
+}
+
+export interface SymCtx {
+  num: Map<string, string>
+  abs: Map<string, string>
+  cm: Map<string, string>
+  fn: Map<string, string>
+  en: Map<string, string>
+}
+
+const localEls = (root: XEl, name: string) => {
+  const out: XEl[] = []
+  walk(root, (e) => {
+    if (e.name === name) out.push(e)
+  })
+  return out
+}
+
+/**
+ * Symbols for one docx. A numbering definition the previous version had keeps its symbol; a
+ * new one gets a fresh random symbol when there is a previous version (so two branches that
+ * each create a list never share one), else one derived from its content (two people
+ * importing the same docx get the same symbols). Comments are named by author and time,
+ * notes by their text.
+ */
+export function buildCtx(parts: Map<string, XEl>, pool?: NumPool): SymCtx {
+  const ctx: SymCtx = { num: new Map(), abs: new Map(), cm: new Map(), fn: new Map(), en: new Map() }
+  const numbering = parts.get('word/numbering.xml')
+  if (numbering) {
+    const seen = new Map<string, number>()
+    const taken = new Set<string>()
+    const sym = (prefix: string, key: string) => {
+      const hit = pool?.get(key)?.find((x) => !taken.has(x))
+      if (hit) {
+        taken.add(hit)
+        return hit
+      }
+      let id: string
+      if (pool && pool.size) {
+        do id = prefix + randomHexId().slice(1)
+        while (taken.has(id))
+      } else {
+        const c = seen.get(key) ?? 0
+        seen.set(key, c + 1)
+        id = prefix + hexId(key + '#' + c).slice(1)
+        while (taken.has(id)) id = prefix + hexId(id + '+').slice(1)
+      }
+      taken.add(id)
+      return id
+    }
+    const absDef = new Map<string, string>()
+    for (const a of localEls(numbering, 'w:abstractNum')) {
+      const id = attr(a, 'w:abstractNumId') ?? ''
+      ctx.abs.set(id, sym('a', absKey(a)))
+      absDef.set(id, absKey(a))
+    }
+    for (const n of localEls(numbering, 'w:num')) {
+      const absId = absIdOf(n)
+      ctx.num.set(attr(n, 'w:numId') ?? '', sym('n', numKey(absDef.get(absId) ?? absId, n)))
+    }
+  }
+  const notes = (part: string, tag: string, map: Map<string, string>) => {
+    const r = parts.get(part)
+    if (!r) return
+    const dup = new Map<string, number>()
+    for (const f of localEls(r, tag)) {
+      // separators keep their integer ids
+      if (attr(f, 'w:type')) continue
+      const key =
+        tag === 'w:comment'
+          ? `${tag}|${attr(f, 'w:author') ?? ''}|${attr(f, 'w:date') ?? ''}`
+          : `${tag}|${textOf(f).slice(0, 200)}`
+      const n = dup.get(key) ?? 0
+      dup.set(key, n + 1)
+      map.set(attr(f, 'w:id') ?? '', hexId(key + '#' + n))
+    }
+  }
+  notes('word/comments.xml', 'w:comment', ctx.cm)
+  notes('word/footnotes.xml', 'w:footnote', ctx.fn)
+  notes('word/endnotes.xml', 'w:endnote', ctx.en)
+  return ctx
+}
+
+export interface RelSink {
+  refs: Set<string>
+  short: (type: string) => string
+}
+
+const relPrefix = (root: XEl) =>
+  root.attrs.find(([k, v]) => k.startsWith('xmlns:') && v === RNS)?.[0].slice(6)
+
+const ID_MAPS: [names: string[], key: keyof SymCtx][] = [
+  [['w:commentRangeStart', 'w:commentRangeEnd', 'w:commentReference', 'w:comment'], 'cm'],
+  [['w:footnoteReference', 'w:footnote'], 'fn'],
+  [['w:endnoteReference', 'w:endnote'], 'en'],
+]
+
+/** docx tree -> symbolic tree (in place). */
+export function normalize(
+  root: XEl,
+  owner: string,
+  ctx: SymCtx,
+  rels: Rel[],
+  media: Map<string, string>,
+  sink: RelSink,
+): void {
+  const rp = relPrefix(root)
+  const byId = new Map(rels.map((r) => [r.id, r]))
+  const bmNames = new Map<string, string>()
+  walk(root, (e) => {
+    if (e.name === 'w:bookmarkStart') bmNames.set(attr(e, 'w:id') ?? '', attr(e, 'w:name') ?? '')
+  })
+  walk(root, (e) => {
+    if (rp)
+      for (const a of e.attrs) {
+        if (!a[0].startsWith(rp + ':')) continue
+        const r = byId.get(a[1])
+        if (!r) continue
+        sink.refs.add(r.id)
+        if (r.external) a[1] = `@${sink.short(r.type)}!${r.target}`
+        else {
+          const abs = resolveTarget(owner, r.target)
+          a[1] = `@${sink.short(r.type)}:${media.get(abs) ?? abs}`
+        }
+      }
+    mapNumbering(e, ctx)
+    for (const [names, key] of ID_MAPS)
+      if (names.includes(e.name)) {
+        const v = attr(e, 'w:id')
+        const s = v === undefined ? undefined : ctx[key].get(v)
+        if (s !== undefined) setAttr(e, 'w:id', s)
+      }
+    if (e.name === 'w:bookmarkStart') delAttr(e, 'w:id')
+    if (e.name === 'w:bookmarkEnd') {
+      const nm = bmNames.get(attr(e, 'w:id') ?? '')
+      if (nm !== undefined) {
+        delAttr(e, 'w:id')
+        e.attrs.push(['w:name', nm])
+      }
+    }
+    if (e.name === 'wp:docPr') delAttr(e, 'id')
+    if (REV_TAGS.has(e.name)) delAttr(e, 'w:id')
+  })
+}
+
+function mapNumbering(e: XEl, ctx: { num: Map<string, string>; abs: Map<string, string> }) {
+  if (e.name === 'w:num') {
+    const v = attr(e, 'w:numId')
+    if (v !== undefined && ctx.num.has(v)) setAttr(e, 'w:numId', ctx.num.get(v)!)
+  }
+  if (e.name === 'w:abstractNum') {
+    const v = attr(e, 'w:abstractNumId')
+    if (v !== undefined && ctx.abs.has(v)) setAttr(e, 'w:abstractNumId', ctx.abs.get(v)!)
+  }
+  if (e.name === 'w:numId' || e.name === 'w:abstractNumId') {
+    const m = e.name === 'w:numId' ? ctx.num : ctx.abs
+    const v = attr(e, 'w:val')
+    if (v !== undefined && m.has(v)) setAttr(e, 'w:val', m.get(v)!)
+  }
+}
+
+export interface OutCtx extends SymCtx {
+  counter: { n: number }
+}
+
+/**
+ * Integers for the symbols: numbering in file order, comments and notes in the order the
+ * document first refers to them (Word's own order), unreferenced ones last.
+ */
+export function buildOutCtx(parts: Map<string, XEl>, main: string): OutCtx {
+  const out: OutCtx = { num: new Map(), abs: new Map(), cm: new Map(), fn: new Map(), en: new Map(), counter: { n: 100 } }
+  const numbering = parts.get('word/numbering.xml')
+  if (numbering) {
+    let i = 0
+    for (const a of localEls(numbering, 'w:abstractNum')) out.abs.set(attr(a, 'w:abstractNumId') ?? '', String(i++))
+    i = 1
+    for (const n of localEls(numbering, 'w:num')) out.num.set(attr(n, 'w:numId') ?? '', String(i++))
+  }
+  const doc = parts.get(main)
+  const alloc = (part: string, tag: string, refTag: string, map: Map<string, string>, start: number) => {
+    const r = parts.get(part)
+    if (!r) return
+    let i = start
+    if (doc)
+      walk(doc, (e) => {
+        const id = e.name === refTag ? attr(e, 'w:id') : undefined
+        if (id !== undefined && !map.has(id)) map.set(id, String(i++))
+      })
+    for (const f of localEls(r, tag)) {
+      const id = attr(f, 'w:id') ?? ''
+      if (!attr(f, 'w:type') && !map.has(id)) map.set(id, String(i++))
+    }
+  }
+  alloc('word/comments.xml', 'w:comment', 'w:commentRangeStart', out.cm, 0)
+  alloc('word/footnotes.xml', 'w:footnote', 'w:footnoteReference', out.fn, 1)
+  alloc('word/endnotes.xml', 'w:endnote', 'w:endnoteReference', out.en, 1)
+  return out
+}
+
+export interface RelOut {
+  add: (short: string, target: string, external: boolean) => string
+}
+
+/** symbolic tree -> docx tree (in place). */
+export function denormalize(root: XEl, ctx: OutCtx, rel: RelOut): void {
+  const rp = relPrefix(root)
+  const bm = new Map<string, string>()
+  walk(root, (e) => {
+    if (rp)
+      for (const a of e.attrs) {
+        if (!a[0].startsWith(rp + ':')) continue
+        const m = /^@([^:!]+)([:!])([\s\S]*)$/.exec(a[1])
+        if (m) a[1] = rel.add(m[1]!, m[3]!, m[2] === '!')
+      }
+    mapNumbering(e, ctx)
+    for (const [names, key] of ID_MAPS)
+      if (names.includes(e.name)) {
+        const v = attr(e, 'w:id')
+        const s = v === undefined ? undefined : ctx[key].get(v)
+        if (s !== undefined) setAttr(e, 'w:id', s)
+      }
+    if (e.name === 'w:bookmarkStart') {
+      const name = attr(e, 'w:name') ?? ''
+      if (!bm.has(name)) bm.set(name, String(bm.size))
+      e.attrs.unshift(['w:id', bm.get(name)!])
+    }
+    if (e.name === 'wp:docPr') e.attrs.unshift(['id', String(ctx.counter.n++)])
+    if (REV_TAGS.has(e.name)) e.attrs.unshift(['w:id', String(ctx.counter.n++)])
+  })
+  walk(root, (e) => {
+    if (e.name !== 'w:bookmarkEnd') return
+    const nm = attr(e, 'w:name')
+    if (nm !== undefined && bm.has(nm)) {
+      delAttr(e, 'w:name')
+      e.attrs.unshift(['w:id', bm.get(nm)!])
+    }
+  })
+}
