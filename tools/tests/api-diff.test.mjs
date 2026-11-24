@@ -66,6 +66,14 @@ test('a new optional parameter or code is additive; a new required one is breaki
   ])
 })
 
+test('a usage line that only gains forms at its end is additive; any other change breaking', () => {
+  const before = { api: 1, cli: { design: { usage: 'design read <f>' } } }
+  const grown = { api: 1, cli: { design: { usage: 'design read <f> | design pack <d> <f>' } } }
+  const changed = { api: 1, cli: { design: { usage: 'design read <file>' } } }
+  assert.deepEqual(classes(before, grown), ['additive changed cli.design.usage'])
+  assert.deepEqual(classes(before, changed), ['breaking changed cli.design.usage'])
+})
+
 test('optional to required is breaking, required to optional additive', () => {
   const loose = contract()
   delete loose.tools.docs_read.params.file.required

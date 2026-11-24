@@ -12,7 +12,7 @@
  * parameter, op, field, alias, enum value, error, warning or issue code, command or option
  * removed; a type, unit or exit code changed; a bound tightened; an input that becomes
  * required; an op that now needs the app. Additive (an "Added" line): anything new that
- * nothing has to send. A name moved to aliases (an op whose new name lists the old one, a
+ * nothing has to send, and a command's usage line that only gains forms at its end. A name moved to aliases (an op whose new name lists the old one, a
  * field the field aliases map) is neither. Exits 1 with the reasons when the CHANGELOG or
  * `api` does not say what the change needs.
  */
@@ -112,6 +112,9 @@ export function classify(prev, next) {
     else if (leaf === 'maximum' || leaf === 'maxItems')
       kind = change.to > change.from ? 'additive' : 'breaking'
     else if (leaf === 'group') kind = 'neutral'
+    // a usage line that only gains forms at its end (a new verb) takes nothing away
+    else if (leaf === 'usage' && typeof change.from === 'string' && `${change.to}`.startsWith(change.from))
+      kind = 'additive'
     else kind = 'breaking'
     return { ...change, class: kind }
   })
