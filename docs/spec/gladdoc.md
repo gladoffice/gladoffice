@@ -92,9 +92,45 @@ word them.
   offer folders. The folder IO is shared with the `.glad` folder form
   (`@gladoffice/platform`, package folders: `readPackageFolder`, `writePackageFolder` over a
   small directory interface implemented for the File System Access API, Tauri and Node).
+- **Folder form, in detail** (2026-11-24). Docs lists `gladdoc_folder` ("GladOffice
+  document folder (.gladdoc)", `SaveFormat.folder`) beside `gladdoc`; the editor encodes
+  both the same way and the shell leaves a `folder` format out of Save as type where
+  `platform.files.canSaveFolders()` is false (Firefox, Safari, the mobile app). The shell
+  passes `SaveOptions.folder`; the platform picks a folder with the directory picker
+  (`showDirectoryPicker`, or the desktop app's `pick_folder`) and writes the package
+  there only when that folder is empty or already holds a package of the same media type;
+  any other folder gets a subfolder `<name>.gladdoc` (refused when that exists and is not
+  such a package), so a save never removes a file it did not write. The tab's handle is
+  then the folder's: a later Save writes only the entries whose bytes changed and removes
+  the entries the document no longer has, never a dot-file or dot-folder (`.git`). The
+  editor never sees a folder: the platform packs the folder's entries into the ZIP form
+  when it opens one (`mimetype` first and stored, the rest sorted) and unpacks the bytes it
+  is given when it saves one. A dropped folder (`DataTransferItem.getAsFileSystemHandle`)
+  opens when its stored `mimetype` names a package GladOffice opens; any other folder is
+  "not a GladOffice document folder". Recent files keep the folder's handle like a file's.
+  The desktop app's Open dialog picks files only: opening a folder there needs a control
+  of its own, which waits for the owner.
 - **Home and Knowledge.** The Docs card's opens and saves lists and the format bubbles come
   from the registry and show `.gladdoc`; Knowledge has `formats/gladdoc` (structure of
   `formats/glad.json`).
+
+## Package folders (`@gladoffice/platform/package-folder`)
+
+Shared by `.gladdoc` and `.glad` (any ZIP whose first entry is a stored `mimetype`):
+
+- `PackageDirectory`: `list()` (names and whether each is a file or a folder), `read(name)`,
+  `write(name, bytes)`, `remove(name)` (a file, or a folder with what it holds) and
+  `directory(name, create?)`. Implementations: `fsaDirectory(handle)` (File System Access
+  API), the desktop app's path directory (`tauri.ts`, native commands confined to granted
+  folders), and Node's in the CLI.
+- `readPackageFolder(dir): Promise<Map<string, Uint8Array>>`: every file below the folder by
+  its `/` path, dot-files and dot-folders skipped.
+- `writePackageFolder(dir, files): Promise<{ written: string[]; removed: string[] }>`:
+  writes the entries whose bytes differ from what is there, then removes files (and
+  folders left empty) that are not entries, never a dot-file or dot-folder.
+- `packPackage(files)` / `unpackPackage(bytes)`: the ZIP form of the entries
+  (`mimetype` first and stored) and back, within the platform's ZIP limits.
+- `packageMimetype(files)`: the media type the `mimetype` entry names.
 
 ## Engine
 
@@ -136,7 +172,8 @@ with the real reader and its tables match the code.
 Docs and shell: `a .gladdoc opens in Docs`, `Save As .gladdoc reopens the tab on the saved
 file`, `saving a .gladdoc carries the ids of the opened file`, `the .gladdoc codec is not in
 any first-open chunk`, `a .gladdoc folder opens and saves only changed files` (platform
-package-folder tests with an in-memory directory).
+package-folder tests with an in-memory directory), `a folder save never writes into a
+folder that is not a package`, `a misnamed .gladdoc opens in Docs by its mimetype`.
 
 CLI: `convert docx to gladdoc and back`, `convert to a gladdoc folder`, `docs read and apply
 accept a gladdoc file and folder`, `gladdoc check names a conflict marker`.
