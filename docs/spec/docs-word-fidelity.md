@@ -20,12 +20,11 @@ and style. The diagram sits at its anchor (`wp:positionH`/`wp:positionV` offsets
   beside it, as in Word.
 - otherwise (`wrapTopAndBottom`, multi-column): the text comes first, the diagram below it.
 
-A paragraph whose only content is the SmartArt renders as before. A chart sharing its
-paragraph with text already shows the text as its caption.
+A paragraph whose only content is the SmartArt renders as before. Charts: section 8.
 
 Tests:
 
-- `packages/docx-engine/tests/smartart-anchor-text.test.ts`: `an anchored SmartArt keeps the
+- `packages/docx-engine/tests/anchored-drawing-text.test.ts`: `an anchored SmartArt keeps the
   paragraph text as stray runs`, `an anchored SmartArt alone in its paragraph floats at its
   anchor offset`, `a SmartArt without text beside it renders as before`
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `a square-wrapped SmartArt floats
@@ -50,3 +49,26 @@ Tests:
   field is an empty line, not a chip`
 
 <!-- Sections 3 onwards are filled in by the fix that lands them. -->
+
+## 8. Charts
+
+- An anchored chart (`wp:anchor`) that shares its paragraph with plain text (no field) keeps
+  the text as the paragraph's own lines, like a SmartArt (section 1): it floats to its column
+  side beside the text (square or tight wrap), over it (`wrapNone`), or below it. The text is
+  no longer drawn as a caption under the plot; a caption field (SEQ) still is.
+- An inline chart sits where its paragraph's alignment puts it: left by default, centred or
+  right for `w:jc` (direct, else the paragraph style's). The chip border is hover chrome only.
+- The chart-space fill (`c:chartSpace/c:spPr` solid fill, theme colours and `lumMod`/`lumOff`
+  applied) fills the chart area, and the title takes its text colour.
+
+Not yet: 3-D charts (`c:bar3DChart`, `c:view3D`) draw as 2-D; a lone anchored chart without
+text keeps its flow place; series and axis text colours inside the plot.
+
+Tests:
+
+- `packages/docx-engine/tests/anchored-drawing-text.test.ts`: `an anchored chart keeps the
+  paragraph text and floats at its anchor offset`, `a chart-space fill and title colour are
+  read`, `an inline chart follows its paragraph alignment`
+- `packages/docs-core/tests/word-fidelity-render.test.ts`: `an anchored chart beside its
+  paragraph text floats to its column side`, `an inline chart is left-aligned unless its
+  paragraph is centred or right-aligned`, `a chart draws its chart-space fill and title colour`

@@ -8,7 +8,7 @@ import {
   type DrawingAnchorMeta,
 } from './parse-drawing-geometry'
 import { EMU_PER_PX } from './parse-xml-text'
-import type { SectionSettings } from './types'
+import type { AnchorPlacement, SectionSettings } from './types'
 
 export interface SideWrap {
   wrapSide: 'left' | 'right'
@@ -48,4 +48,21 @@ export function sideWrapOf(
     wrapEdgePx: (side === 'right' ? colWEmu - xEmu - widthEmu : xEmu) / EMU_PER_PX,
     wrapGapPx: (side === 'right' ? distL : distR) / EMU_PER_PX,
   }
+}
+
+/**
+ * Places an anchored drawing that shares its paragraph with text: at its anchor offsets,
+ * over the text (wrapNone, behind text) or floated to a column side (square wrap).
+ * Top-and-bottom and multi-column anchors keep the flow: text first, drawing below.
+ */
+export function placeAnchoredDrawing(
+  target: AnchorPlacement,
+  meta: DrawingAnchorMeta,
+  sect: SectionSettings | undefined,
+): void {
+  if (!meta.anchored) return
+  target.offsetXEmu = meta.offsetXEmu
+  target.offsetYEmu = meta.offsetYEmu
+  if (meta.noWrap) target.floating = true
+  else Object.assign(target, sideWrapOf(meta, meta.extentXEmu, sect))
 }

@@ -103,7 +103,7 @@ import {
 } from './parse-block-passes'
 import { eqFieldToOmml } from './eq-field'
 import { inlineComputedFieldResults } from './computed-fields'
-import { sideWrapOf } from './drawing-side-wrap'
+import { placeAnchoredDrawing } from './drawing-side-wrap'
 import {
   applyTocEntryNumbers,
   fieldDisplayOf,
@@ -1294,8 +1294,18 @@ async function buildBlock(
       // no drawable chart model (missing part, cache-less series): the caption
       // field paragraph renders as it did before charts took this branch
       if (isChart && !chartDisplay && hasFields) return fieldPassthrough()
+      const frags = topLevelDrawings(detect)
+      const strayText = plainText(stripTextboxes(detect)).trim()
+      // an anchored chart beside plain paragraph text (tdf170215): the text keeps
+      // its lines next to the chart instead of becoming a caption under it
+      const chartStray =
+        !!chartDisplay &&
+        !hasFields &&
+        strayText !== '' &&
+        frags.length === 1 &&
+        !!drawingAnchorMeta(frags[0]).anchored
       const caption =
-        chartDisplay && plainText(stripTextboxes(detect)).trim() !== ''
+        chartDisplay && strayText !== '' && !chartStray
           ? fieldDisplayOf(xml, ctx.styles)
           : undefined
       if (caption?.kind === 'text') {
@@ -1307,7 +1317,6 @@ async function buildBlock(
       // the diagram may share its paragraph with other anchored drawings
       // (photos, gallery shapes): extract those too, each at its own anchor,
       // instead of silently dropping everything but the diagram
-      const frags = topLevelDrawings(detect)
       let siblingBoxes: TextboxDisplay[] = []
       if (!isChart && frags.length > 1) {
         if (diagramDisplay) {
@@ -1327,36 +1336,39 @@ async function buildBlock(
           docOffset: el.start,
         })
       }
-      // the paragraph's own text beside the diagram (DB007-Abstract, tdf143455):
-      // Word lays it out as the paragraph's lines while the diagram sits at its
-      // anchor; it rides along as display-only stray runs instead of vanishing
-      const strayText = isChart ? '' : plainText(stripTextboxes(detect)).trim()
-      const stray = strayText !== '' ? strayParaRuns(detect, ctx) : null
+      // the paragraph's own text beside the diagram (DB007-Abstract, tdf143455) or
+      // chart: Word lays it out as the paragraph's lines while the drawing sits at
+      // its anchor; it rides along as display-only stray runs instead of vanishing
+      const placed = chartStray ? chartDisplay : diagramDisplay
+      const stray = placed && strayText !== '' ? strayParaRuns(detect, ctx) : null
       const anchorLine = stray?.runs.length ? strayAnchorLine(xml, ctx) : undefined
-      if (stray?.runs.length && diagramDisplay && frags.length === 1) {
-        const meta = drawingAnchorMeta(frags[0])
-        if (meta.anchored) {
-          diagramDisplay.offsetXEmu = meta.offsetXEmu
-          diagramDisplay.offsetYEmu = meta.offsetYEmu
-          if (meta.noWrap) diagramDisplay.floating = true
-          else {
-            const side = sideWrapOf(meta, meta.extentXEmu, ctx.sectionAt?.(el.start))
-            if (side) Object.assign(diagramDisplay, side)
-          }
-        }
+      if (placed && stray?.runs.length && frags.length === 1) {
+        placeAnchoredDrawing(placed, drawingAnchorMeta(frags[0]), ctx.sectionAt?.(el.start))
       }
+      // an inline or wrapped chart follows its paragraph's alignment (left by default)
+      const jc =
+        tagAttr(xml, 'w:jc', 'w:val') ??
+        ctx.styles.get(tagAttr(xml, 'w:pStyle', 'w:val') ?? '')?.display?.align
+      const chartAlign = !chartDisplay
+        ? undefined
+        : jc === 'center'
+          ? 'center'
+          : jc === 'right' || jc === 'end'
+            ? 'right'
+            : undefined
       return {
         ...base,
         type: 'passthrough',
         label: isChart ? 'Chart' : 'SmartArt',
         ...(chartDisplay ? { chartDisplay, previewText: chartDisplay.title ?? '' } : {}),
         ...(caption?.kind === 'text' ? { fieldDisplay: caption } : {}),
-        ...(diagramText || strayText
-          ? { previewText: [strayText, diagramText].filter(Boolean).join('\n') }
+        ...(diagramText || stray?.runs.length
+          ? { previewText: [stray ? strayText : '', diagramText].filter(Boolean).join('\n') }
           : {}),
         ...(diagramDisplay ? { diagramDisplay } : {}),
         ...(siblingBoxes.length > 0 ? { textboxes: siblingBoxes } : {}),
-        ...(stray?.runs.length && diagramDisplay
+        ...(chartAlign ? { imageAlign: chartAlign } : {}),
+        ...(stray?.runs.length
           ? {
               strayRuns: stray.runs,
               ...(stray.styleId ? { strayStyleId: stray.styleId } : {}),

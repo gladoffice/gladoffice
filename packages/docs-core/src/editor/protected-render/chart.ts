@@ -62,14 +62,14 @@ export function minNum(values: ArrayLike<number>, seed: number): number {
 export function renderChartSpec(chart: ChartDisplay): DomSpec {
   const frame: DomSpec[] = []
   if (chart.title !== undefined) {
-    const titleStyle: Record<string, string> =
+    const titleCss = [
       chart.titleFontPt !== undefined
-        ? {
-            style:
-              `font-size:${chart.titleFontPt}pt;height:${chartTitleRowPx(chart)}px;` +
-              `line-height:${Math.round(chart.titleFontPt * PT_TO_PX * 1.2)}px`,
-          }
-        : {}
+        ? `font-size:${chart.titleFontPt}pt;height:${chartTitleRowPx(chart)}px;` +
+          `line-height:${Math.round(chart.titleFontPt * PT_TO_PX * 1.2)}px`
+        : '',
+      chart.titleColor ? `color:#${chart.titleColor}` : '',
+    ].filter(Boolean)
+    const titleStyle: Record<string, string> = titleCss.length ? { style: titleCss.join(';') } : {}
     frame.push([
       'div',
       { class: 'doc-chart-title', contenteditable: 'false', ...titleStyle },
@@ -87,7 +87,8 @@ export function renderChartSpec(chart: ChartDisplay): DomSpec {
         class: 'doc-chart-frame',
         style:
           `width:${chartPlotWidth(chart)}px` +
-          (chart.frameLine ? `;box-shadow:inset 0 0 0 1px #${chart.frameLine}` : ''),
+          (chart.frameLine ? `;box-shadow:inset 0 0 0 1px #${chart.frameLine}` : '') +
+          (chart.frameFill ? `;background:#${chart.frameFill}` : ''),
       },
       ...frame,
     ],

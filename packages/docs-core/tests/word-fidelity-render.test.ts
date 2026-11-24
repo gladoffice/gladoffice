@@ -3,7 +3,7 @@
 // builds for Word constructs the fidelity review found wrong.
 import { afterEach, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import type { Block, DiagramDisplay } from '@gladoffice/docx-engine'
+import type { Block, ChartDisplay, DiagramDisplay } from '@gladoffice/docx-engine'
 import { editorExtensions } from '../src/editor/extensions'
 import { blocksToPmDoc } from '../src/editor/convert'
 
@@ -80,4 +80,56 @@ it('a paragraph holding only a SET field is an empty line, not a chip', () => {
   expect(field).not.toBeNull()
   expect(field.textContent).toBe('')
   expect(field.querySelector('br')).not.toBeNull()
+})
+
+function chart(extra: Partial<Block>, display: Partial<ChartDisplay> = {}): Block {
+  return {
+    type: 'passthrough',
+    label: 'Chart',
+    docxIndex: 0,
+    previewText: '',
+    chartDisplay: {
+      partPath: 'word/charts/chart1.xml',
+      kind: 'bar',
+      categories: ['a', 'b'],
+      series: [{ name: 's', values: [1, 2] }],
+      widthPx: 320,
+      heightPx: 240,
+      ...display,
+    },
+    ...extra,
+  } as Block
+}
+
+it('an anchored chart beside its paragraph text floats to its column side', () => {
+  const dom = render([
+    chart(
+      { strayRuns: [{ text: TEXT }] },
+      { offsetXEmu: 2415540, offsetYEmu: 1487170, wrapSide: 'right', wrapEdgePx: -74 },
+    ),
+  ])
+  const block = dom.querySelector('.doc-protected-textboxes.doc-protected-wrapside')!
+  expect(block).not.toBeNull()
+  const side = block.querySelector<HTMLElement>(':scope > .doc-textbox-side')!
+  expect(side.style.float).toBe('right')
+  expect(side.querySelector('.doc-chart-canvas')).not.toBeNull()
+  expect(block.querySelector(':scope > .doc-textbox-stray')?.textContent).toBe(TEXT)
+})
+
+it('an inline chart is left-aligned unless its paragraph is centred or right-aligned', () => {
+  const left = render([chart({})]).querySelector('.doc-protected-chart')!
+  expect(left.className).not.toMatch(/doc-chart-align-/)
+  const centred = render([chart({ imageAlign: 'center' })]).querySelector('.doc-protected-chart')!
+  expect(centred.classList.contains('doc-chart-align-center')).toBe(true)
+})
+
+it('a chart draws its chart-space fill and title colour', () => {
+  const dom = render([
+    chart({}, { title: 'Chart Title', frameFill: '404040', titleColor: 'FFFFFF' }),
+  ])
+  const frame = dom.querySelector<HTMLElement>('.doc-chart-frame')!
+  expect(frame.style.background).toMatch(/rgb\(64, 64, 64\)|#404040/)
+  expect(dom.querySelector<HTMLElement>('.doc-chart-title')!.style.color).toMatch(
+    /rgb\(255, 255, 255\)|#ffffff/i,
+  )
 })

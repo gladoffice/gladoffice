@@ -6163,6 +6163,12 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 .doc-protected-chart {
   background: var(--docs-paper);
   padding: 0;
+  /* Word draws no box around a chart: the dashed chip border is hover chrome only */
+  border-color: transparent;
+}
+
+.doc-protected-chart:hover {
+  border-color: var(--border);
 }
 
 /* no flex gap: title + plot must fill exactly the wp:extent box (the plot
@@ -6217,9 +6223,18 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   fill: var(--docs-paper-ink-dim);
 }
 
+/* an inline chart sits where its paragraph's alignment puts it, left by default (Word) */
 .doc-chart-frame {
   max-width: 100%;
+  margin: 0;
+}
+
+.doc-chart-align-center .doc-chart-frame {
   margin: 0 auto;
+}
+
+.doc-chart-align-right .doc-chart-frame {
+  margin-left: auto;
 }
 
 /* data grid is an editing affordance: visible while the chart block is

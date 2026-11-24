@@ -1096,7 +1096,7 @@ export interface ChartSeries {
  * part; the chart structure stays untouched. The embedded workbook is NOT
  * updated, so Word's "Edit Data" sheet will still show the pre-edit numbers.
  */
-export interface ChartDisplay {
+export interface ChartDisplay extends AnchorPlacement {
   /** zip path of the chart part this model was read from */
   partPath: string
   kind: 'bar' | 'line' | 'pie' | 'area' | 'scatter' | 'bubble' | 'radar' | 'other'
@@ -1125,6 +1125,8 @@ export interface ChartDisplay {
   }
   /** title text size in pt (c:title rich text sz); absent = renderer default */
   titleFontPt?: number
+  /** title text color (c:title rich text solid fill), hex without '#'; absent = renderer default */
+  titleColor?: string
   /** legend text size in pt (c:legend/c:txPr sz); absent = renderer default */
   legendFontPt?: number
   /** legend position (c:legend/c:legendPos); absent = no c:legend element */
@@ -1133,6 +1135,8 @@ export interface ChartDisplay {
   noLegend?: boolean
   /** chart-area border color (c:chartSpace/c:spPr/a:ln), hex without '#'; absent = no border */
   frameLine?: string
+  /** chart-area fill (c:chartSpace/c:spPr solid fill), hex without '#'; absent = the paper */
+  frameFill?: string
   /** bottom (x) and left (y) axes as classified by c:axPos; absent = not in the part */
   xAxis?: ChartAxis
   yAxis?: ChartAxis
@@ -1176,23 +1180,27 @@ export interface DiagramShape {
 }
 
 /** SmartArt display-only degrade from diagrams/drawingN.xml (Word's resolved layout) */
-export interface DiagramDisplay {
-  widthPx: number
-  heightPx: number
-  shapes: DiagramShape[]
-  /** anchored-drawing offset of the diagram's own wp:anchor (EMU) */
+/** Where an anchored SmartArt or chart sits relative to its anchor paragraph */
+export interface AnchorPlacement {
+  /** anchored-drawing offset of the drawing's own wp:anchor (EMU) */
   offsetXEmu?: number
   offsetYEmu?: number
   /** wrapNone/behind/front anchor (or sharing a paragraph with other drawings): leaves the flow like Word */
   floating?: boolean
-  /** drawing-canvas display (lockedCanvas): text renders at its raw font size
-   *  and overflows the scaled child geometry instead of clipping (LO behavior) */
-  canvas?: boolean
   /** square-wrapped anchor beside the anchor paragraph's text: floats to this
    *  column side (edge distance and text clearance as on TextboxDisplay) */
   wrapSide?: 'left' | 'right'
   wrapEdgePx?: number
   wrapGapPx?: number
+}
+
+export interface DiagramDisplay extends AnchorPlacement {
+  widthPx: number
+  heightPx: number
+  shapes: DiagramShape[]
+  /** drawing-canvas display (lockedCanvas): text renders at its raw font size
+   *  and overflows the scaled child geometry instead of clipping (LO behavior) */
+  canvas?: boolean
 }
 
 /** A new chart to embed at save time (becomes word/charts/chartN.xml + relationship). */

@@ -4,6 +4,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import { cssFontFamily, cssGridSpacingPt, isCjkFontName } from '../../line-metrics'
 import { t } from '../../i18n/locale'
 import type {
+  AnchorPlacement,
   ChartDisplay,
   DiagramDisplay,
   FieldDisplay,
@@ -33,8 +34,9 @@ import type { DomSpec } from './block-attrs'
 import { strayLineCss, strayTabCss, anchorLineSpec } from './list-numbering'
 import { pictureFilterCss, imageMetaJson, EMU_PER_PX } from './pictures'
 import {
+  anchoredChartSpec,
   diagramSpecOf,
-  sideWrappedDiagramSpec,
+  sideWrappedDrawingSpec,
   sideWrappedBoxSpec,
   pageBandBoxSpec,
   textboxBandBottom,
@@ -85,12 +87,16 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     if (style) lineAttrs.style = style
     return ['div', attrs, ['span', lineAttrs]]
   }
-  // a diagram beside its anchor paragraph's own text takes the box path too, so
-  // the text keeps its line next to the diagram (docs-word-fidelity.md, 1)
+  // a SmartArt or chart beside its anchor paragraph's own text takes the box path
+  // too, so the text keeps its lines next to the drawing (docs-word-fidelity.md, 1)
+  const withStray = !!(node.attrs.strayRuns as Run[] | null)?.length
   const strayDiagram =
-    !!(node.attrs.diagramDisplay as DiagramDisplay | null)?.shapes?.length &&
-    !!(node.attrs.strayRuns as Run[] | null)?.length
-  if ((Array.isArray(textboxes) && textboxes.length > 0) || strayDiagram) {
+    withStray && !!(node.attrs.diagramDisplay as DiagramDisplay | null)?.shapes?.length
+  const strayChart =
+    withStray && (chartDisplay as ChartDisplay | null)?.series?.length
+      ? (chartDisplay as ChartDisplay)
+      : null
+  if ((Array.isArray(textboxes) && textboxes.length > 0) || strayDiagram || strayChart) {
     attrs.class += ' doc-protected-textboxes'
     // paragraph justification centers inline shapes (WordArt) like Word
     const boxAlign = node.attrs.imageAlign
@@ -99,6 +105,10 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     }
     const boxes = (textboxes ?? []) as TextboxDisplay[]
     const diagram = node.attrs.diagramDisplay as DiagramDisplay | null
+    // the anchored drawing sharing the paragraph besides the boxes
+    const drawing: AnchorPlacement | null = diagram?.shapes?.length ? diagram : strayChart
+    const drawingSpec = (): DomSpec =>
+      diagram?.shapes?.length ? diagramSpecOf(diagram) : anchoredChartSpec(strayChart!)
     // every box floats at its own anchor offset (wrapNone / multi-drawing
     // paragraphs): the wrapper leaves the flow like Word instead of stacking.
     // An inline drawing sharing the paragraph keeps its flow line while the
@@ -106,18 +116,18 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     // flow buried the whole page under it (prod cover sheets).
     const floatingBoxes = boxes.filter((b) => b.floating)
     const anyFloating =
-      (floatingBoxes.length > 0 || (boxes.length === 0 && !!diagram?.floating)) &&
-      (!diagram || diagram.floating)
-    // a square-wrapped diagram alone with the text floats to its column side
-    const sideDiagram = boxes.length === 0 && diagram?.wrapSide ? diagram : null
+      (floatingBoxes.length > 0 || (boxes.length === 0 && !!drawing?.floating)) &&
+      (!drawing || drawing.floating)
+    // a square-wrapped drawing alone with the text floats to its column side
+    const sideDrawing = boxes.length === 0 && drawing?.wrapSide ? drawing : null
     const allFloating = anyFloating && floatingBoxes.length === boxes.length
     const strayRuns = node.attrs.strayRuns as Run[] | null
     let strayStyle = ''
-    const sideBox = boxes.length === 1 && !diagram && boxes[0].wrapSide ? boxes[0] : null
+    const sideBox = boxes.length === 1 && !drawing && boxes[0].wrapSide ? boxes[0] : null
     const bandBox =
       !anyFloating &&
       boxes.length === 1 &&
-      !diagram &&
+      !drawing &&
       !strayRuns?.length &&
       boxes[0].pageBandYPx !== undefined
         ? boxes[0]
@@ -169,7 +179,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       // docs anchor paragraph-relative labels below runs of pinned shapes;
       // collapsed pinned lines pulled every later anchor up)
       else attrs.class += ' doc-protected-floating-stray'
-    } else if (sideBox || sideDiagram) {
+    } else if (sideBox || sideDrawing) {
       // body text (the anchor paragraph's own runs and the blocks after it)
       // flows beside the floated box like Word's square wrap
       attrs.class += ' doc-protected-wrapside'
@@ -191,8 +201,8 @@ export function protectedDomSpec(node: PmNode): DomSpec {
         strayStyle = `transform:translate(${-dx}px,${-dy}px)`
       }
     }
-    const children: DomSpec[] = sideDiagram
-      ? [sideWrappedDiagramSpec(sideDiagram)]
+    const children: DomSpec[] = sideDrawing
+      ? [sideWrappedDrawingSpec(sideDrawing, drawingSpec())]
       : sideBox
         ? [sideWrappedBoxSpec(sideBox)]
         : bandBox
@@ -233,7 +243,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       if (node.attrs.strayStyleId) strayAttrs['data-style'] = String(node.attrs.strayStyleId)
       const stray: DomSpec = ['div', strayAttrs, ...strayRuns.flatMap((run) => runSpanSpecs(run))]
       // a float shortens only the lines laid out after it
-      if (sideBox || sideDiagram) children.push(stray)
+      if (sideBox || sideDrawing) children.push(stray)
       else children.unshift(stray)
     } else if (
       ((attrs.class.includes('doc-protected-floating-stray') && allFloating) || bandBox) &&
@@ -255,9 +265,9 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       if (bandBox) children.push(strut)
       else children.unshift(strut)
     }
-    if (diagram?.shapes?.length && !sideDiagram) children.push(diagramSpecOf(diagram))
+    if (drawing && !sideDrawing) children.push(drawingSpec())
     // corner resize handle; multi-box nodes keep per-box autogrow semantics only
-    if (boxes.length === 1 && !diagram) {
+    if (boxes.length === 1 && !drawing) {
       children.push(['span', { class: 'box-resize-handle', contenteditable: 'false' }])
     }
     // page-type w:br the anchor paragraph carries next to the boxes: Word keeps
@@ -669,6 +679,9 @@ export function protectedDomSpec(node: PmNode): DomSpec {
   }
   if ((chartDisplay as ChartDisplay | null)?.series?.length) {
     attrs.class += ' doc-protected-chart'
+    const chartAlign = node.attrs.imageAlign
+    if (chartAlign === 'center' || chartAlign === 'right')
+      attrs.class += ` doc-chart-align-${chartAlign}`
     // caption text sharing the chart's paragraph (SEQ figure numbers) sits under the plot
     const caption = fieldDisplay ? renderFieldSpec(fieldDisplay as FieldDisplay) : null
     const chartH = (chartDisplay as ChartDisplay).heightPx
