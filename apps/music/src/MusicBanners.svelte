@@ -45,6 +45,7 @@
       <button
         type="button"
         class="gladoffice-dialog-close"
+        data-close
         aria-label={t('close')}
         onclick={() => (melodyClosed = true)}
       ></button>
@@ -58,6 +59,7 @@
       <button
         type="button"
         class="gladoffice-dialog-close"
+        data-close
         aria-label={t('close')}
         onclick={onCancel}
       ></button>
