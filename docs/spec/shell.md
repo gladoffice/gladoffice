@@ -920,7 +920,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         | Card | Opens | Saves | Exports |
         | --- | --- | --- | --- |
         | Document | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf` | `.pdf .html .png .md .txt .epub` |
-        | Spreadsheet | `.xlsx .xlsm .csv .tsv .xls .ods .xltx .xltm .xlsb .numbers .json` | `.xlsx .xlsm .xls .ods` | `.pdf .csv .tsv .html .json` |
+        | Spreadsheet | `.xlsx .xlsm .csv .tsv .gladsheet .xls .ods .xltx .xltm .xlsb .numbers .json` | `.xlsx .xlsm .gladsheet .xls .ods` | `.pdf .csv .tsv .html .json` |
         | Presentation | `.pptx .glad .pptm .ppsx .ppt .potx .odp .key` | `.pptx .glad .pptm .ppsx .ppt .odp` | `.pdf .html .mp4 .png .jpg .svg .webm .gif .apng .webp .docx` |
         | Design | `.glad .vsdx .vsd .pub` | `.glad` | `.png .jpg .pdf .svg .html .pptx .docx .mp4 .webm .gif .apng .webp` |
         | Website & App | `.glad` | `.glad` | `.html .png .pdf .jpg .svg` |
