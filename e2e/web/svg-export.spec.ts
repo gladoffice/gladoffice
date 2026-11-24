@@ -274,10 +274,31 @@ test('the Optimized SVG keeps the bone animation playing and drops the editor mo
     }, ms)
     return viewer.locator('svg').first().screenshot()
   }
+  /** the share of pixels that differ clearly between two screenshots */
+  const differing = (a: Buffer, b: Buffer) =>
+    viewer.evaluate(
+      async ([one, two]) => {
+        const pixels = async (base64: string) => {
+          const bitmap = await createImageBitmap(
+            await (await fetch(`data:image/png;base64,${base64}`)).blob(),
+          )
+          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+          const context = canvas.getContext('2d')!
+          context.drawImage(bitmap, 0, 0)
+          return context.getImageData(0, 0, bitmap.width, bitmap.height).data
+        }
+        const [x, y] = [await pixels(one!), await pixels(two!)]
+        if (x.length !== y.length) return 1
+        let off = 0
+        for (let i = 0; i < x.length; i += 4)
+          if (Math.max(...[0, 1, 2, 3].map((k) => Math.abs(x[i + k]! - y[i + k]!))) > 40) off += 1
+        return off / (x.length / 4)
+      },
+      [a.toString('base64'), b.toString('base64')],
+    )
   for (const ms of [250, 750]) {
     const [a, b] = [await shot(animated, ms), await shot(markup, ms)]
-    expect(b.length, `${ms} ms`).toBeGreaterThan(0)
-    expect(Math.abs(a.length - b.length) / a.length, `${ms} ms`).toBeLessThan(0.05)
+    expect(await differing(a, b), `${ms} ms`).toBeLessThan(0.005)
   }
   await viewer.close()
 })
