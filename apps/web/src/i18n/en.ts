@@ -694,7 +694,6 @@ export const en = {
   versionHistoryMenu: 'Version history…',
   // a design's .glad folder (docs/spec/shell.md, Files › Folders)
   openFolderMenu: 'Open folder…',
-  saveFormat_glad: 'GladOffice Design (.glad)',
   'saveFormat_glad-folder': 'GladOffice Folder, for Git',
   versionsNone: 'No versions yet. Each save of this document keeps one here, on this device.',
   versionPreview: 'Preview',
