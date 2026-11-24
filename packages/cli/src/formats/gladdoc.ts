@@ -37,7 +37,7 @@ function codecError(err: unknown, path: string): never {
     { gladdoc_error: err.code, file: err.path, line: err.line },
     {
       reason: 'invalid_file',
-      suggestion: `list every problem with \`gladoffice gladdoc check ${basename(path)}\``,
+      suggestion: `list every problem with \`gladoffice docs check ${basename(path)}\``,
     },
   )
 }

@@ -106,18 +106,14 @@ describe('gladoffice and .gladdoc', () => {
     }
     expect(isGladdocZip(new Uint8Array(readFileSync(zip)))).toBe(true)
     expect(existsSync(join(folder, '.git', 'HEAD'))).toBe(true)
-    // only the changed text file was written, and the blocks the edit left keep their ids
-    // (the edited one too once the engine keeps an edited paragraph's w14:paraId)
+    // only the changed text file was written, and a one-word edit changes one line and no ids
     const after = gdtFiles(folder)
     const changed = [...after.keys()].filter((name) => before.get(name) !== after.get(name))
     expect(changed).toHaveLength(1)
     expect(written).toEqual(changed)
-    const [oldIds, newIds] = [before, after].map((m) => ids(m.get(changed[0]!)!))
-    const edited = after.get(changed[0]!)!.split('\n').findIndex((l) => l.includes('in-date'))
-    const editedId = ids(after.get(changed[0]!)!.split('\n')[edited]!)[0]
-    expect(newIds.filter((id) => id !== editedId)).toEqual(
-      oldIds.filter((_, i) => newIds[i] !== editedId),
-    )
+    const [oldLines, newLines] = [before, after].map((m) => m.get(changed[0]!)!.split('\n'))
+    expect(newLines!.filter((line, i) => line !== oldLines![i])).toHaveLength(1)
+    expect(ids(newLines!.join('\n'))).toEqual(ids(oldLines!.join('\n')))
   })
 
   it('gladdoc check names a conflict marker', async () => {

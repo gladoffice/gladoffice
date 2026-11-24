@@ -85,7 +85,7 @@ export const convertCommand: CommandDef = {
   summary:
     "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, alias zip, is a HyperFrames video composition, not a website). Every route, with the command for formats convert does not make: `gladoffice guide export`; one file's: `gladoffice export <file>`.",
   usage:
-    'convert <file> <output> | convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--folder] [--force] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
   options: [
     {
       name: 'to',
@@ -95,7 +95,8 @@ export const convertCommand: CommandDef = {
     {
       name: 'out',
       value: 'path',
-      description: 'output file or folder (default: beside it)',
+      description:
+        'output file or folder (default: beside it); `convert <file> <output>` without --to takes the format from the output',
     },
     { name: 'force', description: 'overwrite the output file' },
     {
