@@ -2,7 +2,7 @@
 // What a reader knows without being told: the relationship types and content types of the
 // usual Word parts, so a .gladdoc written by hand (or by another program) may leave them out.
 
-export const MIMETYPE = 'application/vnd.gladoffice.document+zip'
+export { GLADDOC_MIMETYPE as MIMETYPE } from './sniff'
 
 const OD = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
 const PK = 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/'

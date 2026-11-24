@@ -13,15 +13,64 @@ const rnd = () => {
   seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff
   return seed / 0x7fffffff
 }
-const pick = <T,>(a: T[]): T => a[Math.floor(rnd() * a.length)]!
-const PIECES = ['Hello', ' ', '  ', '. ', '.', '! ', '? ', '。', '！', '你好', '世界', '*', '**', '{', '}', '[', ']', '(', ')', '\\', '⟦', '⟧', '|', '"', "'", '…', '+', '~', ' x=12345678 ', '-', '=', 'URL https://a.b/c?d=e', 'tab\there', 'a\nb', '“Q.” ', '(see 3.) ', 'e.g. ', '1.5', '#', ':', '<&>', 'Dr. No', ' ']
+const pick = <T>(a: T[]): T => a[Math.floor(rnd() * a.length)]!
+const PIECES = [
+  'Hello',
+  ' ',
+  '  ',
+  '. ',
+  '.',
+  '! ',
+  '? ',
+  '。',
+  '！',
+  '你好',
+  '世界',
+  '*',
+  '**',
+  '{',
+  '}',
+  '[',
+  ']',
+  '(',
+  ')',
+  '\\',
+  '⟦',
+  '⟧',
+  '|',
+  '"',
+  "'",
+  '…',
+  '+',
+  '~',
+  ' x=12345678 ',
+  '-',
+  '=',
+  'URL https://a.b/c?d=e',
+  'tab\there',
+  'a\nb',
+  '“Q.” ',
+  '(see 3.) ',
+  'e.g. ',
+  '1.5',
+  '#',
+  ':',
+  '<&>',
+  'Dr. No',
+  ' ',
+]
 const PROPS: (() => XEl[])[] = [
   () => [el('w:b'), el('w:bCs')],
   () => [el('w:i'), el('w:iCs')],
   () => [el('w:u', [['w:val', 'single']])],
   () => [el('w:color', [['w:val', 'FF0000']])],
   () => [el('w:strike')],
-  () => [el('w:rFonts', [['w:ascii', 'Times New Roman'], ['w:hAnsi', 'Times New Roman']])],
+  () => [
+    el('w:rFonts', [
+      ['w:ascii', 'Times New Roman'],
+      ['w:hAnsi', 'Times New Roman'],
+    ]),
+  ],
   () => [el('w:sz', [['w:val', '28']]), el('w:szCs', [['w:val', '28']])],
   () => [el('w:highlight', [['w:val', 'yellow']])],
   () => [el('w:vertAlign', [['w:val', 'superscript']])],
@@ -31,7 +80,14 @@ const PROPS: (() => XEl[])[] = [
 ]
 function run(): XEl {
   const kids: XEl[] = []
-  if (rnd() < 0.6) kids.push(el('w:rPr', [], Array.from({ length: 1 + Math.floor(rnd() * 3) }, () => pick(PROPS)()).flat()))
+  if (rnd() < 0.6)
+    kids.push(
+      el(
+        'w:rPr',
+        [],
+        Array.from({ length: 1 + Math.floor(rnd() * 3) }, () => pick(PROPS)()).flat(),
+      ),
+    )
   let s = ''
   for (let i = 1 + Math.floor(rnd() * 5); i > 0; i--) s += pick(PIECES)
   for (const part of s.split(/(\t|\n)/)) {
@@ -46,8 +102,23 @@ function para(): XEl {
   if (rnd() < 0.3) kids.push(el('w:pPr', [], [el('w:jc', [['w:val', 'center']])]))
   for (let i = 1 + Math.floor(rnd() * 6); i > 0; i--) {
     const r = rnd()
-    if (r < 0.15) kids.push(el('w:hyperlink', [['r:id', '@hyperlink!https://example.org/a(b) c?x=1'], ['w:history', '1']], [run(), run()]))
-    else if (r < 0.2) kids.push(el('w:bookmarkStart', [['w:name', 'bm' + i]]), run(), el('w:bookmarkEnd', [['w:name', 'bm' + i]]))
+    if (r < 0.15)
+      kids.push(
+        el(
+          'w:hyperlink',
+          [
+            ['r:id', '@hyperlink!https://example.org/a(b) c?x=1'],
+            ['w:history', '1'],
+          ],
+          [run(), run()],
+        ),
+      )
+    else if (r < 0.2)
+      kids.push(
+        el('w:bookmarkStart', [['w:name', 'bm' + i]]),
+        run(),
+        el('w:bookmarkEnd', [['w:name', 'bm' + i]]),
+      )
     else if (r < 0.23) kids.push(el('w:r', [], [el('w:footnoteReference', [['w:id', '0abc1234']])]))
     else kids.push(run())
   }

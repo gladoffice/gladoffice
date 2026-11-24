@@ -9,9 +9,11 @@ const order = new Map<string, Map<string, number>>()
 for (const [name, spec] of Object.entries(ORDER as Record<string, string>)) {
   const m = new Map<string, number>()
   const prefix = name.slice(0, name.indexOf(':') + 1)
-  spec.split(' ').forEach((tok, i) =>
-    tok.split('|').forEach((t, j) => m.set(t.includes(':') ? t : prefix + t, i * 1000 + j)),
-  )
+  spec
+    .split(' ')
+    .forEach((tok, i) =>
+      tok.split('|').forEach((t, j) => m.set(t.includes(':') ? t : prefix + t, i * 1000 + j)),
+    )
   order.set(name, m)
 }
 
@@ -27,6 +29,7 @@ export function sortChildren(e: XEl): void {
 }
 
 const TEXTY = new Set(['w:t', 'w:tab', 'w:br'])
+const SYMBOL_FONT_CHAR = /[\uF000-\uF0FF]/
 const DROPPED = /^(w14:paraId|w14:textId)$/
 const textOfT = (e: XEl) => e.kids.map((x) => (x.t === 'tx' ? x.s : '')).join('')
 
@@ -47,7 +50,13 @@ function mergeRuns(kids: XNode[]): XNode[] {
       if (!content.length || empty) continue
       const rpr = k.kids.find((c): c is XEl => c.t === 'el' && c.name === 'w:rPr')
       const key = rpr && rpr.kids.length ? serializeXml(rpr) : ''
-      const textOnly = content.every((c) => c.t === 'el' && TEXTY.has(c.name))
+      // a symbol-font character (U+F000-U+F0FF) is drawn run by run: its run boundary is content
+      const textOnly = content.every(
+        (c) =>
+          c.t === 'el' &&
+          TEXTY.has(c.name) &&
+          !(c.name === 'w:t' && SYMBOL_FONT_CHAR.test(textOfT(c))),
+      )
       const p = prev?.t === 'el' ? info.get(prev) : undefined
       if (textOnly && p && p.textOnly && p.key === key) {
         ;(prev as XEl).kids.push(...content)
@@ -58,7 +67,12 @@ function mergeRuns(kids: XNode[]): XNode[] {
       out.push(run)
       continue
     }
-    if (k.t === 'el' && k.name === 'w:hyperlink' && prev?.t === 'el' && prev.name === 'w:hyperlink') {
+    if (
+      k.t === 'el' &&
+      k.name === 'w:hyperlink' &&
+      prev?.t === 'el' &&
+      prev.name === 'w:hyperlink'
+    ) {
       if (JSON.stringify(prev.attrs) === JSON.stringify(k.attrs)) {
         const merged = mergeRuns([...prev.kids, ...k.kids])
         prev.kids = merged
@@ -98,18 +112,24 @@ function canonEl(e: XEl): XEl {
   }
   if (out.name === 'w:rPr' || out.name === 'w:pPr' || out.name === 'w:tcPr') sortChildren(out)
   const ns = out.attrs.filter(([k]) => k.startsWith('xmlns'))
-  const rest = out.attrs.filter(([k]) => !k.startsWith('xmlns')).sort((a, b) => (a[0] < b[0] ? -1 : 1))
+  const rest = out.attrs
+    .filter(([k]) => !k.startsWith('xmlns'))
+    .sort((a, b) => (a[0] < b[0] ? -1 : 1))
   out.attrs = [...ns, ...rest]
   if (out.name === 'w:p' || out.name === 'w:hyperlink') {
     out.kids = mergeRuns(out.kids)
     for (const k of out.kids) if (k.t === 'el' && k.name === 'w:r') k.kids = mergeTexts(k.kids)
   }
   if (out.name === 'w:r') {
-    out.kids = mergeTexts(out.kids).filter((k) => !(k.t === 'el' && k.name === 'w:rPr' && !k.kids.length))
+    out.kids = mergeTexts(out.kids).filter(
+      (k) => !(k.t === 'el' && k.name === 'w:rPr' && !k.kids.length),
+    )
   }
   if (out.name === 'w:t') {
     // without xml:space="preserve" the spaces at either end are not content (Word drops them)
-    const s = e.attrs.some(([k, v]) => k === 'xml:space' && v === 'preserve') ? textOfT(out) : trimXmlSpace(textOfT(out))
+    const s = e.attrs.some(([k, v]) => k === 'xml:space' && v === 'preserve')
+      ? textOfT(out)
+      : trimXmlSpace(textOfT(out))
     out.kids = s ? [{ t: 'tx', s }] : []
   }
   return out
