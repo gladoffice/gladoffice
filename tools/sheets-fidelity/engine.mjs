@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The engine side of the Sheets fidelity harness (tools/sheets-fidelity/README.md), run as a
- * child process of run.mjs, one per workbook, so a WebAssembly trap or a runaway recalculation
- * costs one file and a kill by pid ends it:
+ * The engine side of the Sheets fidelity harness (tools/sheets-fidelity/README.md), a child
+ * process of run.mjs, so that a WebAssembly trap or a runaway recalculation costs one file and a
+ * kill by pid ends it. `--serve` keeps it alive for many workbooks (loading the editor's 19 MB
+ * bundle costs more than most workbooks), one job at a time over the IPC channel; run.mjs
+ * replaces it after a timeout, a crash or a number of jobs. Without it, one workbook:
  *
  *   node tools/sheets-fidelity/engine.mjs <file.xlsx> <out dir> '<options json>'
  *
@@ -15,21 +17,27 @@
  *   grid.json    the text the grid shows for every value cell (sheets-core's `displayText`,
  *                the call the CLI's CSV export makes), for run.mjs to set against LibreOffice's
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import init, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import { displayText } from '@gladoffice/sheets-core/display-text'
 import { compareFormula, functionsOf, summarizeFormulas } from './score.mjs'
+import { buildEditorBundle } from './univer.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
-const [file, outDir, optionsJson = '{}'] = process.argv.slice(2)
-const options = {
+const SERVE = process.argv[2] === '--serve'
+const DEFAULTS = {
+  engine: 'univer',
+  univerTimeoutMs: 45_000,
   maxRows: 20_000,
   maxFormulas: 300_000,
   tolerance: 1e-9,
-  ...JSON.parse(optionsJson),
 }
+// the job in hand: set by `startJob` before the stages run
+let file
+let outDir
+let options
 
 /** The engine's own limits: cells a `read_range` and a `recalc_cells` may answer in one call. */
 const READ_CELLS = 50_000
@@ -37,9 +45,8 @@ const RECALC_CELLS = 20_000
 const MAX_COLUMNS = 2_000
 const INDEX_DEADLINE_MS = 120_000
 
-const result = { load: null, formulas: null, errors: [], ms: {} }
-const grid = { sheets: [] }
-mkdirSync(outDir, { recursive: true })
+let result
+let grid
 const flush = () => writeFileSync(join(outDir, 'engine.json'), JSON.stringify(result))
 const flushGrid = () => writeFileSync(join(outDir, 'grid.json'), JSON.stringify(grid))
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -129,7 +136,141 @@ function runsOf(cells) {
   return runs
 }
 
+/** The editor's engine, loaded from its bundle (built beside the output when the run did not give one). */
+async function loadEditor() {
+  const bundle = options.bundle ?? join(outDir, 'univer-editor.mjs')
+  if (!existsSync(bundle)) await buildEditorBundle(bundle)
+  return import(pathToFileURL(bundle).href)
+}
+
+/**
+ * `--engine univer`: the formulas as the editor shows them. A workbook of up to FORMULA_MODE_MAX_CELLS
+ * cells is recalculated by Univer in one forced pass, as the editor does once it has loaded; a larger one
+ * shows the file's cached values, so its formulas are not compared. The grid's text is the editor's
+ * (`editorText`) of what the editor shows.
+ */
+async function editorStage({ editor, book, sheets, date1904, formulaCells, models }) {
+  const key = (sheet, row, column) => `${sheet}\u0000${row}\u0000${column}`
+  const capped = formulaCells.length > options.maxFormulas
+  const toCompare = capped ? formulaCells.slice(0, options.maxFormulas) : formulaCells
+  result.formulas = {
+    engine: 'univer',
+    total: formulaCells.length,
+    ...(capped ? { capped: options.maxFormulas } : {}),
+  }
+  const calculate = result.load.cells <= editor.FORMULA_MODE_MAX_CELLS && toCompare.length > 0
+  result.formulas.mode = calculate ? 'recalculated' : toCompare.length ? 'cached' : 'none'
+  const answers = new Map()
+  let unsupported = []
+  let t = Date.now()
+  if (calculate) {
+    try {
+      const names = new Map(
+        toCompare.map((c) => [key(c.sheet, c.row, c.column), functionsOf(c.formula)]),
+      )
+      const input = sheets.map((sheet, index) => {
+        const entry = grid.sheets[index]
+        return {
+          name: sheet.name,
+          cells: models.get(entry).map((cell) => ({
+            ...cell,
+            names: cell.formula ? names.get(key(sheet.name, cell.row, cell.column)) : undefined,
+          })),
+        }
+      })
+      const calculated = await editor.recalculate({
+        sheets: input,
+        definedNames: book.definedNames ?? [],
+        date1904,
+        path: file,
+        timeoutMs: options.univerTimeoutMs,
+      })
+      for (const [id, answer] of calculated.results) answers.set(id, answer)
+      unsupported = calculated.unsupported
+    } catch (error) {
+      fail('recalc', error)
+      result.formulas.mode = 'failed'
+    }
+  }
+  lap('recalc', t)
+  flush()
+
+  t = Date.now()
+  try {
+    const shown = new Map()
+    let skip = null
+    if (result.formulas.mode === 'recalculated') {
+      const compared = toCompare.map((cell) => {
+        const id = key(cell.sheet, cell.row, cell.column)
+        const answer = answers.get(id)
+        if (!answer) return { ...cell, kind: 'not-returned' }
+        // the editor shows the file's value for a formula it keeps and for an error it falls back from
+        if (answer.kind === 'kept') {
+          shown.set(id, cell.expected)
+          return { ...cell, kind: 'kept', ours: cell.expected }
+        }
+        if (answer.kind === 'fallback') {
+          shown.set(id, cell.expected)
+          return { ...cell, kind: 'fallback', ours: answer.raw.formatted }
+        }
+        const raw = answer.raw
+        shown.set(id, raw.isError ? raw.formatted : (raw.boolean ?? raw.number ?? raw.formatted))
+        return {
+          ...cell,
+          kind: compareFormula(cell.expected, raw, options.tolerance).kind,
+          ours: raw.formatted,
+        }
+      })
+      const { summary, derived } = summarizeFormulas(compared, new Set(unsupported))
+      Object.assign(result.formulas, summary)
+      // volatile cells and what inherits their wrong values: LibreOffice recalculates them too
+      skip = new Set(derived.map((c) => key(c.sheet, c.row, c.column)))
+    }
+    // the grid's text: the editor's, of the value the editor shows
+    for (const [index, sheet] of sheets.entries()) {
+      const entry = grid.sheets[index]
+      for (const cell of models.get(entry)) {
+        const id = key(sheet.name, cell.row, cell.column)
+        let value = cell.value
+        let origin = 0
+        if (cell.formula && shown.has(id)) value = shown.get(id)
+        if (cell.formula && (cell.value === null || cell.value === undefined) && shown.has(id))
+          origin = 1
+        if (value === null || value === undefined || (value === '' && origin === 1)) continue
+        if (skip?.has(id)) origin = 2
+        entry.cells.push([
+          cell.row,
+          cell.column,
+          editor.editorText(value, cell.code, date1904),
+          formatIndex(entry, cell.code),
+          typeof value === 'string' ? null : typeof value === 'boolean' ? null : value,
+          origin,
+        ])
+      }
+    }
+  } catch (error) {
+    fail('compare', error)
+  }
+  lap('compare', t)
+}
+
+/** closes the open workbook's session once the job is done; a long-lived process keeps none */
+let closeSession = () => {}
+
 async function main() {
+  closeSession = () => {}
+  try {
+    await stages()
+  } finally {
+    try {
+      closeSession()
+    } catch {
+      // the session may be gone with a trap
+    }
+  }
+}
+
+async function stages() {
   const bytes = readFileSync(file)
   let t = Date.now()
   let book
@@ -142,6 +283,7 @@ async function main() {
   }
   const sheets = book.sheets.filter((s) => !s.chartSheet)
   const date1904 = book.date1904 === true
+  closeSession = () => engine.close(book.sessionId)
   result.load = {
     ok: true,
     ms: Date.now() - t,
@@ -153,10 +295,18 @@ async function main() {
   }
   flush()
 
+  // the editor's engine, loaded from its bundle: it decides how much of the workbook is read
+  t = Date.now()
+  const editor = options.engine === 'univer' ? await loadEditor() : null
+  lap('editor-load', t)
+  const wholeBook = editor !== null && result.load.cells <= editor.FORMULA_MODE_MAX_CELLS
+
   // values: every cell the grid would show, and the formula cells (cached value, formula)
   t = Date.now()
   const formulaCells = []
   const pending = []
+  /** with the editor's engine, the cells as read: their text waits for the formulas' values */
+  const models = new Map()
   try {
     for (const sheet of sheets) {
       const entry = {
@@ -168,6 +318,7 @@ async function main() {
         columns: sheet.columnCount,
       }
       grid.sheets.push(entry)
+      models.set(entry, [])
       const listed = await indexed(
         () => engine.read_formula_cells(book.sessionId, sheet.id),
         (r) => r.indexingComplete,
@@ -188,8 +339,9 @@ async function main() {
         if (span.styleIndex !== undefined)
           for (let c = span.startColumn; c <= span.endColumn && c < sheet.columnCount; c++)
             columnStyles.set(c, span.styleIndex)
-      const rows = Math.min(sheet.rowCount, options.maxRows)
-      const columns = Math.min(sheet.columnCount, MAX_COLUMNS)
+      // the editor recalculates a small workbook whole: its formulas need every cell they name
+      const rows = wholeBook ? sheet.rowCount : Math.min(sheet.rowCount, options.maxRows)
+      const columns = wholeBook ? sheet.columnCount : Math.min(sheet.columnCount, MAX_COLUMNS)
       if (rows < sheet.rowCount) entry.truncatedRows = sheet.rowCount - rows
       const height = Math.max(1, Math.floor(READ_CELLS / Math.max(1, columns)))
       for (let startRow = 0; startRow < rows && columns > 0; startRow += height) {
@@ -211,6 +363,17 @@ async function main() {
         for (const cell of read.cells) {
           const style = cell.styleIndex ?? rowStyles.get(cell.row) ?? columnStyles.get(cell.column)
           const code = style === undefined ? undefined : book.styles?.[style]?.numberFormat
+          if (options.engine === 'univer') {
+            models.get(entry).push({
+              row: cell.row,
+              column: cell.column,
+              value: cell.value ?? null,
+              code,
+              formula: cell.formula,
+              arrayRef: cell.arrayRef,
+            })
+            continue
+          }
           if (cell.value === undefined || cell.value === null) {
             if (cell.formula) pending.push({ entry, row: cell.row, column: cell.column, code })
             continue
@@ -233,11 +396,19 @@ async function main() {
   lap('read', t)
   flushGrid()
 
+  if (options.engine === 'univer') {
+    await editorStage({ editor, book, sheets, date1904, formulaCells, models })
+    flush()
+    flushGrid()
+    return
+  }
+
   // formulas: recomputed by IronCalc over the whole workbook, one request per 20,000 cells
   t = Date.now()
   const capped = formulaCells.length > options.maxFormulas
   const toCompare = capped ? formulaCells.slice(0, options.maxFormulas) : formulaCells
   result.formulas = {
+    engine: 'ironcalc',
     total: formulaCells.length,
     ...(capped ? { capped: options.maxFormulas } : {}),
   }
@@ -324,14 +495,38 @@ async function main() {
   flushGrid()
 }
 
-const started = Date.now()
-try {
-  await main()
-} catch (error) {
-  fail('engine', error)
-} finally {
-  result.ms.total = Date.now() - started
-  flush()
+function startJob(job) {
+  file = job.file
+  outDir = job.outDir
+  options = { ...DEFAULTS, ...JSON.parse(job.options ?? '{}') }
+  result = { load: null, formulas: null, errors: [], ms: {} }
+  grid = { sheets: [] }
+  mkdirSync(outDir, { recursive: true })
+}
+
+/** One workbook: the stages of `main`, a crash kept as an error, the output files written. */
+async function runJob(job) {
+  startJob(job)
+  const started = Date.now()
+  try {
+    await main()
+  } catch (error) {
+    fail('engine', error)
+  } finally {
+    result.ms.total = Date.now() - started
+    flush()
+  }
+}
+
+if (SERVE) {
+  process.on('message', async (job) => {
+    await runJob(job)
+    process.send({ id: job.id, rss: process.memoryUsage().rss })
+  })
+  process.send({ ready: true })
+} else {
+  const [workbook, out, optionsJson = '{}'] = process.argv.slice(2)
+  await runJob({ file: workbook, outDir: out, options: optionsJson })
   try {
     engine.free()
   } catch {

@@ -49,6 +49,9 @@ export const MISMATCH_KINDS = [
 
 const isMismatch = (kind) => MISMATCH_KINDS.includes(kind)
 
+/** a mismatch, or an error the editor hides by showing the file's value (`fallback`): a wrong engine answer either way */
+const isCause = (kind) => isMismatch(kind) || kind === 'fallback'
+
 /**
  * The functions a formula calls. A cell address before a parenthesis (`F26 (A1:B2)`, the
  * intersection of two references) is not a call; `LOG10` is the one function that reads like one.
@@ -196,7 +199,7 @@ export function rootCauses(cells, own = () => false) {
     }
     return false
   }
-  return cells.filter((cell) => isMismatch(cell.kind) && (own(cell) || !inherits(cell)))
+  return cells.filter((cell) => isCause(cell.kind) && (own(cell) || !inherits(cell)))
 }
 
 const EXAMPLES_PER_FILE = 12
@@ -212,7 +215,10 @@ const clip = (value) => {
  * engine lacks. Counts by kind, the root causes (`root`) and the mismatches that only inherit
  * a wrong precedent (`inherited`), per function `[cells, mismatching, root causes]`, and the
  * root causes no function explains by what the formula holds (`unreadable`). A
- * formula that calls a volatile function is `volatile`, never compared. The cells that tell
+ * formula that calls a volatile function is `volatile`, never compared. With the editor's engine
+ * two more kinds: `kept` (the editor shows the file's value for a formula it does not recompute)
+ * and `fallback` (the engine errs and the editor shows the file's value): both show the right
+ * value, the second is a wrong engine answer (`masked` roots, `maskedFunctions`). The cells that tell
  * how well the engine computes are `ok` and `root`: an inherited mismatch says nothing new.
  * Returns `{ summary, derived }`; `derived` lists the volatile and inherited cells (`{ sheet,
  * row, column }`), whose value another program that recalculates may also not reproduce.
@@ -229,8 +235,7 @@ export function summarizeFormulas(cells, unsupported = new Set()) {
   for (const cell of named) {
     byKind[cell.kind] = (byKind[cell.kind] ?? 0) + 1
     for (const name of cell.names) (functions[name] ??= [0, 0, 0])[0]++
-    if (cell.kind !== 'ok' && cell.kind !== 'no-cache' && cell.kind !== 'not-returned')
-      tainted.push(cell)
+    if (!['ok', 'no-cache', 'not-returned', 'kept'].includes(cell.kind)) tainted.push(cell)
   }
   const roots = rootCauses(
     tainted,
@@ -242,7 +247,11 @@ export function summarizeFormulas(cells, unsupported = new Set()) {
   // and a `#NAME?` without one (a defined name, another workbook) no function, anything else every
   // function it calls; the formulas no function explains are counted by what they contain
   const unreadable = {}
-  for (const cell of roots) {
+  const masked = {}
+  const visible = roots.filter((cell) => isMismatch(cell.kind))
+  for (const cell of roots.filter((c) => c.kind === 'fallback'))
+    for (const name of cell.names) masked[name] = (masked[name] ?? 0) + 1
+  for (const cell of visible) {
     const lacking = cell.names.filter((name) => unsupported.has(name))
     const blamed = cell.kind === 'unparsed' ? [] : cell.kind === 'name' ? lacking : cell.names
     for (const name of blamed) functions[name][2]++
@@ -275,18 +284,26 @@ export function summarizeFormulas(cells, unsupported = new Set()) {
   const mismatch = named.filter((c) => isMismatch(c.kind)).length
   const rootSet = new Set(roots)
   const derived = tainted
-    .filter((c) => c.kind === 'volatile' || (isMismatch(c.kind) && !rootSet.has(c)))
+    .filter((c) => c.kind === 'volatile' || (isCause(c.kind) && !rootSet.has(c)))
     .map(({ sheet, row, column }) => ({ sheet, row, column }))
   const summary = {
     total: named.length,
     compared: named.length - skipped,
     ok: byKind.ok ?? 0,
     mismatch,
-    root: roots.length,
-    inherited: mismatch - roots.length,
+    root: visible.length,
+    inherited: mismatch - visible.length,
+    ...(byKind.kept || byKind.fallback
+      ? {
+          kept: byKind.kept ?? 0,
+          fallback: byKind.fallback ?? 0,
+          masked: roots.length - visible.length,
+        }
+      : {}),
     byKind,
     rootByKind: tally(roots.map((c) => c.kind)),
     unreadable,
+    ...(Object.keys(masked).length ? { maskedFunctions: masked } : {}),
     functions,
     unsupported: [...unsupported].sort(),
     examples,

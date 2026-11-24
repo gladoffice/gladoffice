@@ -24,6 +24,8 @@ const share = (part, whole) => (whole ? round(part / whole, 4) : null)
 const present = (values) => values.filter((v) => typeof v === 'number')
 const mean = (values) => (values.length ? sum(values) / values.length : null)
 
+const shownRight = (f) => f.ok + (f.kept ?? 0) + (f.fallback ?? 0)
+
 /** Statistics of one group of results. */
 export function groupStats(results) {
   const withFormulas = results.filter((r) => r.formulas?.compared > 0)
@@ -40,10 +42,20 @@ export function groupStats(results) {
     engineRefused: results.filter((r) => r.errors?.some((e) => e.stage === 'recalc')).length,
     formulaFiles: withFormulas.length,
     formulaCells: compared,
+    // what the grid shows right: the engine's own values, and the file's where it keeps or falls back to them
     formulaOkShare: share(
-      sum(withFormulas.map((r) => r.formulas.ok)),
-      sum(withFormulas.map((r) => r.formulas.ok + r.formulas.root)),
+      sum(withFormulas.map((r) => shownRight(r.formulas))),
+      sum(withFormulas.map((r) => shownRight(r.formulas) + r.formulas.root)),
     ),
+    // what the engine computes right itself
+    formulaEngineOkShare: share(
+      sum(withFormulas.map((r) => r.formulas.ok)),
+      sum(withFormulas.map((r) => shownRight(r.formulas) + r.formulas.root)),
+    ),
+    formulaKept: sum(withFormulas.map((r) => r.formulas.kept)),
+    formulaFallback: sum(withFormulas.map((r) => r.formulas.fallback)),
+    formulaMasked: sum(withFormulas.map((r) => r.formulas.masked)),
+    formulaCachedFiles: results.filter((r) => r.formulas?.mode === 'cached').length,
     formulaInherited: sum(withFormulas.map((r) => r.formulas.inherited)),
     formulaRootCells: sum(withFormulas.map((r) => r.formulas.root)),
     formulaCleanFiles: withFormulas.filter((r) => r.formulas.root === 0).length,
@@ -91,6 +103,8 @@ export function functionGaps(results, limit = 40, univer = null) {
         mismatchCells: 0,
         rootCells: 0,
         rootFiles: 0,
+        maskedFiles: 0,
+        maskedCells: 0,
         unsupported: false,
       }
       table.set(name, entry)
@@ -107,6 +121,18 @@ export function functionGaps(results, limit = 40, univer = null) {
       }
       if (lacking.has(name)) entry.unsupported = true
     }
+    for (const [name, cells] of Object.entries(r.formulas.maskedFunctions ?? {})) {
+      const entry = table.get(name)
+      if (!entry) continue
+      entry.maskedFiles++
+      entry.maskedCells += cells
+      if (!entry.maskedExample) {
+        const example = (r.formulas.examples ?? []).find(
+          (e) => e.kind === 'fallback' && mentions(e.formula, name),
+        )
+        if (example) entry.maskedExample = { path: r.path, ...example }
+      }
+    }
   }
   const all = [...table.values()]
   const byFiles = (a, b) => b.files - a.files || b.cells - a.cells || a.name.localeCompare(b.name)
@@ -120,6 +146,10 @@ export function functionGaps(results, limit = 40, univer = null) {
     mismatching: all
       .filter((e) => !e.unsupported && e.rootCells > 0)
       .sort(byRoot)
+      .slice(0, limit),
+    masked: all
+      .filter((e) => e.maskedFiles > 0)
+      .sort((a, b) => b.maskedFiles - a.maskedFiles || b.maskedCells - a.maskedCells)
       .slice(0, limit),
     functions: all.length,
   }
@@ -167,7 +197,11 @@ export function formatGaps(results, limit = 40) {
 }
 
 /** The whole summary. */
-export function summarize(results, worst = 30, univer = null) {
+export function summarize(allResults, worst = 30, univer = null) {
+  // a run before run.mjs left out the text of a file whose engine was killed: the grid is part of a sheet
+  const results = allResults.map((r) =>
+    r.text && r.errors?.some((e) => e.stage === 'engine') ? { ...r, text: undefined } : r,
+  )
   const errors = results.flatMap((r) => (r.errors ?? []).map((e) => ({ ...e, path: r.path })))
   const ms = present(results.map((r) => r.ms?.total))
   const fileMs = (key) => present(results.map((r) => r.ms?.[key]))
@@ -184,9 +218,12 @@ export function summarize(results, worst = 30, univer = null) {
       .sort((a, b) => b[1][2] - a[1][2])
       .slice(0, 4)
       .map(([name]) => name)
+  const engine = results.find((r) => r.formulas?.engine)?.formulas.engine ?? 'ironcalc'
   return {
+    engine,
     overall: {
       ...groupStats(results),
+      formulaModes: tally(results.filter((r) => r.formulas?.mode).map((r) => r.formulas.mode)),
       loadErrors: tally(
         errors
           .filter((e) => ['open', 'engine', 'timeout', 'run'].includes(e.stage))
@@ -283,48 +320,10 @@ const counts = (object) =>
         .join('; ')
     : 'none'
 
-/** The summary as Markdown. */
-export function summaryMarkdown(s) {
+/** The formulas section for a run of the CLI's engine (IronCalc). */
+function ironcalcFormulaLines(s) {
   const o = s.overall
-  const groupRows = (groups, limit = 60) =>
-    Object.entries(groups)
-      .slice(0, limit)
-      .map(([key, g]) => [
-        key,
-        g.files,
-        g.loadFailed,
-        g.engineRefused,
-        `${g.formulaFiles} (${g.formulaCleanFiles} clean)`,
-        g.formulaCells,
-        pct(g.formulaOkShare),
-        g.formulaRootCells,
-        g.textCells,
-        pct(g.textExactShare),
-        pct(g.textCosmeticShare),
-        pct(g.textLoShare),
-        pct(g.textDifferentShare),
-      ])
-  const groupHead = [
-    'group',
-    'files',
-    'load failed',
-    'engine refused',
-    'files with formulas',
-    'formula cells',
-    'formulas ok',
-    'root mismatches',
-    'text cells',
-    'text exact',
-    'cosmetic',
-    'LibreOffice',
-    'different',
-  ]
-  const lines = [
-    '# Sheets fidelity',
-    '',
-    `${o.files} files. Load failed: ${o.loadFailed}. The formula engine refused the whole workbook: ${o.engineRefused}.`,
-    `Time per file: median ${o.msMedian} ms, 90th percentile ${o.msP90} ms.`,
-    '',
+  return [
     '## Formulas (IronCalc against the value Excel cached in the file)',
     '',
     `${o.formulaFiles} files hold formulas (${o.formulaCleanFiles} with no root-cause mismatch); ${o.formulaCells} formula cells compared (volatile ones, cells without a cached value and the engine's skipped ones left out); ${pct(o.formulaOkShare)} of those that are not a consequence equal Excel's value; ${o.formulaRootCells} root-cause mismatches and ${o.formulaInherited} mismatches that only inherit one.`,
@@ -388,6 +387,112 @@ export function summaryMarkdown(s) {
     '',
     `A formula that calls several functions counts for each of them; a mismatch whose formula names another mismatching cell is a consequence and is left out. ${s.gaps.functions} distinct functions were seen.`,
     '',
+  ]
+}
+
+/** The formulas section for a run of the editor's engine (Univer, with the editor's patches and fallbacks). */
+function editorFormulaLines(s) {
+  const o = s.overall
+  const missing = s.gaps.missing.map((e) => [code(e.name), e.files, e.cells])
+  return [
+    '## Formulas (the editor: Univer recalculates on open; what the grid shows against the value Excel cached in the file)',
+    '',
+    `${o.formulaFiles} files hold formulas the editor recalculates (${o.formulaCleanFiles} with no root-cause mismatch); workbooks above ${50_000} grid cells are not recalculated on open, so their cached values show (${o.formulaCachedFiles} files, not compared). ${o.formulaCells} formula cells compared (volatile ones and cells without a cached value left out): the grid shows the right value in ${pct(o.formulaOkShare)} of those that are not a consequence of another mismatch, and Univer itself computes it in ${pct(o.formulaEngineOkShare)}.`,
+    `The editor keeps the file's value for ${o.formulaKept} cells (a function Univer lacks, an array master with a cached value, a defined name) and falls back to it for ${o.formulaFallback} cells where Univer answers an error (${o.formulaMasked} of them root causes); ${o.formulaRootCells} root-cause mismatches show a wrong value; ${o.formulaInherited} more inherit one.`,
+    `Run modes: ${counts(o.formulaModes)}`,
+    `By kind (all cells): ${counts(o.formulaKinds)}`,
+    `By kind (root causes only): ${counts(o.formulaRootKinds)}`,
+    `Root causes no function explains: ${counts(o.formulaUnreadable)}`,
+    '',
+    "### Functions Univer lacks (the editor keeps the file's value, so the grid is right until an input changes), by files that call them",
+    '',
+    table(['function', 'files', 'cells'], missing),
+    '',
+    '### Functions whose results the editor shows wrongly, by files with a root-cause mismatch',
+    '',
+    table(
+      [
+        'function',
+        'files with a mismatch',
+        'files using it',
+        'root cells',
+        'cells using it',
+        'example (expected / ours)',
+      ],
+      s.gaps.mismatching.map((e) => [
+        code(e.name),
+        e.rootFiles,
+        e.files,
+        e.rootCells,
+        e.cells,
+        e.example
+          ? `${code(e.example.formula)}: ${e.example.expected} / ${e.example.ours} (${e.example.kind}, ${e.example.path})`
+          : '',
+      ]),
+    ),
+    '',
+    "### Functions where Univer answers an error and the editor shows the file's value instead (a gap, masked), by files",
+    '',
+    table(
+      ['function', 'files', 'cells', 'example (expected / Univer)'],
+      s.gaps.masked.map((e) => [
+        code(e.name),
+        e.maskedFiles,
+        e.maskedCells,
+        e.maskedExample
+          ? `${code(e.maskedExample.formula)}: ${e.maskedExample.expected} / ${e.maskedExample.ours} (${e.maskedExample.path})`
+          : '',
+      ]),
+    ),
+    '',
+    `A formula that calls several functions counts for each of them; a mismatch whose formula names another mismatching cell is a consequence and is left out. ${s.gaps.functions} distinct functions were seen.`,
+    '',
+  ]
+}
+
+/** The summary as Markdown. */
+export function summaryMarkdown(s) {
+  const o = s.overall
+  const groupRows = (groups, limit = 60) =>
+    Object.entries(groups)
+      .slice(0, limit)
+      .map(([key, g]) => [
+        key,
+        g.files,
+        g.loadFailed,
+        g.engineRefused,
+        `${g.formulaFiles} (${g.formulaCleanFiles} clean)`,
+        g.formulaCells,
+        pct(g.formulaOkShare),
+        g.formulaRootCells,
+        g.textCells,
+        pct(g.textExactShare),
+        pct(g.textCosmeticShare),
+        pct(g.textLoShare),
+        pct(g.textDifferentShare),
+      ])
+  const groupHead = [
+    'group',
+    'files',
+    'load failed',
+    'engine refused',
+    'files with formulas',
+    'formula cells',
+    'formulas ok',
+    'root mismatches',
+    'text cells',
+    'text exact',
+    'cosmetic',
+    'LibreOffice',
+    'different',
+  ]
+  const lines = [
+    '# Sheets fidelity',
+    '',
+    `${o.files} files. Load failed: ${o.loadFailed}. The formula engine refused the whole workbook: ${o.engineRefused}.`,
+    `Time per file: median ${o.msMedian} ms, 90th percentile ${o.msP90} ms.`,
+    '',
+    ...(s.engine === 'univer' ? editorFormulaLines(s) : ironcalcFormulaLines(s)),
     "## Displayed text (the grid's text against LibreOffice's CSV export; LibreOffice is not Excel)",
     '',
     `${o.textFiles} files, ${o.textCells} cells: exact ${pct(o.textExactShare)}, cosmetic (whitespace, punctuation, leading zeros or General precision only) ${pct(o.textCosmeticShare)}, LibreOffice's own (an error it shows, a date before 1900-03-01) ${pct(o.textLoShare)}, different ${pct(o.textDifferentShare)}. Classes: ${counts(o.textClasses)}. Sheets LibreOffice did not export: ${o.sheetsWithoutLo}.`,
