@@ -4,12 +4,15 @@
  * converts the .docx to a PDF, poppler turns its pages into PNGs and lists its words.
  * Every child runs in its own process group, so a timeout or an abort kills soffice.bin
  * with it, and soffice runs without network (`unshare -rn`) when the box allows it:
- * the corpus files are untrusted and may link pictures on other servers.
+ * the corpus files are untrusted and may link pictures on other servers. It also runs with the
+ * harness's fontconfig file (fonts.mjs), so that Calibri, Aptos and Cambria are drawn in the
+ * faces the editor draws them in.
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { mkdirSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { fontEnv, pdfFontNames } from './fonts.mjs'
 import { parseBbox } from './score.mjs'
 
 /**
@@ -73,9 +76,10 @@ export async function pdfPages(pdf, signal) {
 
 /**
  * docx → PDF with LibreOffice into `outDir`, using the profile folder `profile` (kept between
- * files of one worker: a cold profile costs a few seconds). Resolves with the PDF's path.
+ * files of one worker: a cold profile costs a few seconds) and, for `fontconfig`, the fontconfig
+ * file that gives soffice the editor's fonts (fonts.mjs). Resolves with the PDF's path.
  */
-export async function convertToPdf(docx, outDir, { profile, timeout, signal }) {
+export async function convertToPdf(docx, outDir, { profile, timeout, signal, fontconfig }) {
   mkdirSync(outDir, { recursive: true })
   const prefix = networkLessPrefix()
   const args = [
@@ -92,7 +96,11 @@ export async function convertToPdf(docx, outDir, { profile, timeout, signal }) {
     outDir,
     docx,
   ]
-  const r = await run(prefix[0] ?? 'soffice', args, { timeout, signal })
+  const r = await run(prefix[0] ?? 'soffice', args, {
+    timeout,
+    signal,
+    env: fontconfig ? fontEnv(fontconfig) : undefined,
+  })
   const pdf = readdirSync(outDir).find((name) => name.toLowerCase().endsWith('.pdf'))
   if (r.killed) throw new Error(`soffice killed after ${timeout} ms`)
   if (!pdf)
@@ -100,6 +108,13 @@ export async function convertToPdf(docx, outDir, { profile, timeout, signal }) {
       `soffice made no PDF (exit ${r.code}): ${r.stderr.trim().split('\n').pop() ?? ''}`,
     )
   return join(outDir, pdf)
+}
+
+/** The fonts a PDF embeds (`pdffonts`), each once: what the reference was really drawn in. */
+export async function pdfFonts(pdf, signal) {
+  const r = await run('pdffonts', [pdf], { timeout: 30_000, signal })
+  if (r.code !== 0) throw new Error(`pdffonts failed: ${r.stderr.trim().split('\n')[0]}`)
+  return pdfFontNames(r.stdout)
 }
 
 /** PNGs of the first `last` pages at `dpi`, in page order. */
