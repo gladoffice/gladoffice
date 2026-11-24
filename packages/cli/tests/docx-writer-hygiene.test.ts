@@ -44,7 +44,9 @@ async function undefinedNumIds(path: string): Promise<string[]> {
 
 describe('docs apply: lists are defined', () => {
   it('setList on a document without a numbering part creates the part and defines the list', async () => {
-    const out = await apply(PLAIN, [{ op: 'setList', target: { blockIndexes: [1] }, kind: 'number' }])
+    const out = await apply(PLAIN, [
+      { op: 'setList', target: { blockIndexes: [1] }, kind: 'number' },
+    ])
     expect(await undefinedNumIds(out)).toEqual([])
     const numbering = (await part(out, 'word/numbering.xml'))!
     expect(numbering).toMatch(/<w:abstractNum\b/)
@@ -53,7 +55,9 @@ describe('docs apply: lists are defined', () => {
   })
 
   it('a numbered list in a document with only bullet lists gets its own definition', async () => {
-    const out = await apply(LONG, [{ op: 'setList', target: { blockIndexes: [72] }, kind: 'number' }])
+    const out = await apply(LONG, [
+      { op: 'setList', target: { blockIndexes: [72] }, kind: 'number' },
+    ])
     expect(await undefinedNumIds(out)).toEqual([])
     const numbering = (await part(out, 'word/numbering.xml'))!
     const doc = (await part(out, 'word/document.xml'))!

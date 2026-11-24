@@ -330,6 +330,7 @@ export function splitTableAtSelection(): Command {
       blockRevision: null,
       originalStructure: null,
       originalFormatting: null,
+      originalRows: null,
       tblCaption: null,
       tblDescription: null,
       tblAltEdited: false,

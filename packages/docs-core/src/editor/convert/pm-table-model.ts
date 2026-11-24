@@ -33,38 +33,43 @@ export function tableStructureSignature(table: PmNode): string {
     tblCaption: table.attrs?.tblCaption ?? null,
     tblDescription: table.attrs?.tblDescription ?? null,
     tblAltEdited: table.attrs?.tblAltEdited ?? false,
-    rows: (table.content ?? []).map((row) => [
-      row.attrs?.heightTwips ?? null,
-      row.attrs?.heightRule ?? null,
-      row.attrs?.repeatHeader ?? false,
-      row.attrs?.repeatHeaderEdited ?? false,
-      row.attrs?.cantSplit ?? false,
-      row.attrs?.cantSplitEdited ?? false,
-      // accepting/rejecting revisions strips records from trPr/tcPr: include them in the signature to trigger regeneration (works for empty rows too)
-      row.attrs?.rawTrPr ?? null,
-      row.attrs?.rowRevision ?? null,
-      ...(row.content ?? []).map((cell) => [
-        cell.type,
-        cell.attrs?.colspan ?? 1,
-        cell.attrs?.rowspan ?? 1,
-        cell.attrs?.colwidth ?? null,
-        cell.attrs?.fill ?? null,
-        cell.attrs?.color ?? null,
-        cell.attrs?.bold ?? false,
-        cell.attrs?.align ?? null,
-        cell.attrs?.vAlign ?? null,
-        cell.attrs?.borders ?? null,
-        cell.attrs?.rawTcPr ?? null,
-        cell.attrs?.cellRevision ?? null,
-        cell.attrs?.textDirection ?? null,
-        cell.attrs?.cellMar ?? null,
-        cell.attrs?.noWrap ?? null,
-        cell.attrs?.tcPrEdited ?? false,
-        // a cell turned into grid space (w:gridBefore/w:gridAfter) is a structural change
-        cell.attrs?.gridGap ?? false,
-      ]),
-    ]),
+    rows: (table.content ?? []).map(rowStructure),
   })
+}
+
+/** the structure part of a row's signature (heights, flags, raw trPr, cell attrs) */
+function rowStructure(row: PmNode): unknown[] {
+  return [
+    row.attrs?.heightTwips ?? null,
+    row.attrs?.heightRule ?? null,
+    row.attrs?.repeatHeader ?? false,
+    row.attrs?.repeatHeaderEdited ?? false,
+    row.attrs?.cantSplit ?? false,
+    row.attrs?.cantSplitEdited ?? false,
+    // accepting/rejecting revisions strips records from trPr/tcPr: include them in the signature to trigger regeneration (works for empty rows too)
+    row.attrs?.rawTrPr ?? null,
+    row.attrs?.rowRevision ?? null,
+    ...(row.content ?? []).map((cell) => [
+      cell.type,
+      cell.attrs?.colspan ?? 1,
+      cell.attrs?.rowspan ?? 1,
+      cell.attrs?.colwidth ?? null,
+      cell.attrs?.fill ?? null,
+      cell.attrs?.color ?? null,
+      cell.attrs?.bold ?? false,
+      cell.attrs?.align ?? null,
+      cell.attrs?.vAlign ?? null,
+      cell.attrs?.borders ?? null,
+      cell.attrs?.rawTcPr ?? null,
+      cell.attrs?.cellRevision ?? null,
+      cell.attrs?.textDirection ?? null,
+      cell.attrs?.cellMar ?? null,
+      cell.attrs?.noWrap ?? null,
+      cell.attrs?.tcPrEdited ?? false,
+      // a cell turned into grid space (w:gridBefore/w:gridAfter) is a structural change
+      cell.attrs?.gridGap ?? false,
+    ]),
+  ]
 }
 
 /** marks the cell text patch writes itself: they never force a table rewrite */
@@ -89,20 +94,71 @@ function inlineFormattingSignature(content: PmNode[] | undefined): string[] {
 }
 
 export function tableFormattingSignature(table: PmNode): string {
-  return JSON.stringify(
-    (table.content ?? []).map((row) =>
-      (row.content ?? []).map((cell) =>
-        (cell.content ?? []).map((paragraph) => [
-          normalizedFormat(nodeFormat(paragraph)),
-          // list toggles must force regeneration (the text patch keeps old pPr)
-          paragraph.type === 'docListItem'
-            ? [paragraph.attrs?.kind, paragraph.attrs?.numId, paragraph.attrs?.ilvl]
-            : null,
-          inlineFormattingSignature(paragraph.content),
-        ]),
-      ),
-    ),
+  return JSON.stringify((table.content ?? []).map(rowFormatting))
+}
+
+function rowFormatting(row: PmNode): unknown[] {
+  return (row.content ?? []).map((cell) =>
+    (cell.content ?? []).map((paragraph) => [
+      normalizedFormat(nodeFormat(paragraph)),
+      // list toggles must force regeneration (the text patch keeps old pPr)
+      paragraph.type === 'docListItem'
+        ? [paragraph.attrs?.kind, paragraph.attrs?.numId, paragraph.attrs?.ilvl]
+        : null,
+      inlineFormattingSignature(paragraph.content),
+    ]),
   )
+}
+
+/**
+ * One signature per row, from the same parts as the table's structure and formatting
+ * signatures plus the cells' text and the attributes of what they hold besides text. A
+ * table rewritten because its rows changed writes a row whose signature is the one it was
+ * read with as the original bytes (docs-source-roundtrip.md, Writer hygiene); anything
+ * the signature misses only makes a row look changed, which regenerates it as before.
+ */
+export function tableRowSignatures(table: PmNode): string[] {
+  return (table.content ?? []).map((row) =>
+    JSON.stringify([
+      rowStructure(row),
+      rowFormatting(row),
+      (row.content ?? []).map((cell) =>
+        (cell.content ?? []).map((block) =>
+          block.type === 'docParagraph' ||
+          block.type === 'docListItem' ||
+          block.type === 'docHeading'
+            ? [
+                paragraphText(block),
+                (block.content ?? [])
+                  .filter((inline) => inline.type !== 'text')
+                  .map((inline) => [inline.type, inline.attrs ?? null]),
+              ]
+            : [block.type, block.attrs ?? null],
+        ),
+      ),
+    ]),
+  )
+}
+
+/**
+ * Per row of `table`, the index of the original row it still is (its signature is the
+ * one recorded when the table was read), each original row taken once and in order.
+ */
+export function unchangedTableRows(table: PmNode): Array<number | null> | null {
+  const original = table.attrs?.originalRows as string[] | null | undefined
+  if (!original?.length) return null
+  const current = tableRowSignatures(table)
+  const keep: Array<number | null> = []
+  let next = 0
+  for (const sig of current) {
+    const at = original.indexOf(sig, next)
+    if (at === -1) keep.push(null)
+    else {
+      keep.push(at)
+      next = at + 1
+    }
+  }
+  return keep.some((k) => k !== null) ? keep : null
 }
 
 /** a table formatting signature without the cells' character formatting: whether only
