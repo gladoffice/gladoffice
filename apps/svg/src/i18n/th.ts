@@ -528,7 +528,7 @@ export default {
   'io.lottie.incompatibleTopology':
     'แอนิเมชันพาธบนโหนด “{node}” มีโทโพโลยีจุดยอดที่เข้ากันไม่ได้ จึงถูกส่งออกเป็นคีย์เฟรมแบบคงค่า',
   'io.lottie.invalidGradientStop':
-    'จุดหยุดแรกของการไล่สีของ{target}บนโหนด “{node}” มีสีที่ไม่ถูกต้อง จึงถูกข้าม',
+    'ข้ามจุดหยุดไล่สีหนึ่งจุดของ{target}บนโหนด “{node}” เนื่องจากสีไม่ถูกต้อง',
   'io.lottie.invalidPaint': 'สี “{color}” ของ{target}บนโหนด “{node}” ไม่ถูกต้อง จึงถูกข้าม',
   'io.lottie.nonColorAnimation':
     'แอนิเมชัน “{property}” บนโหนด “{node}” มีค่าที่ไม่ใช่สี จึงถูกข้าม',
@@ -549,13 +549,35 @@ export default {
   'io.lottie.unknownLineJoin': 'แทนที่รอยต่อเส้นที่ไม่รู้จักที่ {path}.lj ด้วย miter แล้ว',
   'io.lottie.animatedDashLengths': 'ไม่รองรับความยาวเส้นประที่เคลื่อนไหวที่ {path}.d จึงใช้ค่าแรก',
   'io.lottie.unknownDashEntry': 'ละเว้นรายการเส้นประที่ไม่รู้จัก “{name}” ที่ {path}.d',
+  'io.lottie.animatedGradient': 'ไม่รองรับแอนิเมชันของการไล่สีที่ {path} จึงใช้ค่าแรก',
   'io.lottie.multipleFills': 'สีเติมหลายรายการที่ {path} ถูกลดเหลือสีเติมแรกที่รองรับ',
   'io.lottie.multipleStrokes': 'เส้นขอบหลายรายการที่ {path} ถูกลดเหลือเส้นขอบแรกที่รองรับ',
+  'io.lottie.animatedRoundCorners': 'ไม่รองรับแอนิเมชันของมุมมนที่ {path} จึงใช้ค่ารัศมีแรก',
+  'io.lottie.trimIndividually':
+    'การตัดแต่งพาธที่ {path} ตัดแต่งรูปทรงทีละรูปตามลำดับ เมื่อนำเข้าจึงตัดแต่งแต่ละรูปทรงแยกกัน',
+  'io.lottie.mergeSeparate':
+    'การรวมพาธที่ {path} ไม่สามารถรวมรูปทรงที่อยู่ก่อนหน้าได้ จึงเก็บแต่ละรูปทรงไว้แยกกัน',
+  'io.lottie.animatedRepeater':
+    'ไม่รองรับแอนิเมชันของตัวทำซ้ำที่ {path} จึงใช้ค่าแรกของแต่ละคุณสมบัติ',
   'io.lottie.unsupportedShape': 'ข้ามรูปทรงประเภท “{type}” ที่ไม่รองรับที่ {path}',
   'io.lottie.unsupportedLayer': 'ข้ามเลเยอร์ {type} “{name}” ที่ไม่รองรับ',
   'io.lottie.matteIgnored': 'ไม่รองรับแมตต์บนเลเยอร์ “{name}” จึงถูกละเว้น',
   'io.lottie.threeDLayer': 'นำเข้าการแปลง 3 มิติบนเลเยอร์ “{name}” เป็น 2 มิติ',
   'io.lottie.expressionsIgnored': 'ไม่รองรับนิพจน์บนเลเยอร์ “{name}” จึงถูกละเว้น',
+  'io.lottie.version':
+    'Lottie เวอร์ชัน “{version}” อยู่นอกขอบเขตรูปแบบ 5.x ที่กำหนดไว้ จึงนำเข้าเนื้อหาที่รองรับเท่าที่ทำได้',
+  'io.lottie.externalImage': 'รูปภาพ “{id}” ของเลเยอร์ “{name}” ไม่ได้อยู่ในไฟล์ จึงถูกละเว้น',
+  'io.lottie.missingPrecomposition': 'ไม่พบคอมโพซิชันย่อย “{id}” ของเลเยอร์ “{name}” จึงถูกละเว้น',
+  'io.lottie.precompositionDepth':
+    'ละเว้นคอมโพซิชันย่อย “{id}” เพราะซ้อนอยู่ในตัวเองหรือซ้อนลึกเกินไป',
+  'io.lottie.timeRemapIgnored':
+    'ไม่รองรับการแมปเวลาใหม่บนเลเยอร์ “{name}” คอมโพซิชันย่อยจึงเล่นตามไทม์ไลน์ของตัวเอง',
+  'io.lottie.textSimplified':
+    'นำเข้าเฉพาะข้อความแรกของเลเยอร์ข้อความ “{name}” เพราะไม่รองรับข้อความที่มีแอนิเมชัน ตัวสร้างแอนิเมชันข้อความ ข้อความตามพาธ และการตัดบรรทัดอัตโนมัติในย่อหน้า',
+  'io.lottie.maskLeftOut': 'รองรับเฉพาะมาสก์โหมดเพิ่มบนเลเยอร์ “{name}” จึงละเว้นมาสก์โหมดอื่น',
+  'io.lottie.lumaMatte': 'ใช้แมตต์อัลฟาแทนแมตต์ความสว่างบนเลเยอร์ “{name}” เพื่อให้ได้ผลใกล้เคียง',
+  'io.lottie.glyphsLeftOut':
+    'ละเว้นรูปทรงอักขระของข้อความ Lottie โดยเลเยอร์ข้อความใช้ฟอนต์ของตัวเอง',
   'io.lottie.document3d':
     'เอกสาร Lottie ใช้เลเยอร์ 3 มิติ จึงนำเข้าเนื้อหารูปทรงที่รองรับเป็น 2 มิติ',
   // Bones (docs/spec/svg-bones.md)

@@ -547,7 +547,7 @@ export default {
   'io.lottie.incompatibleTopology':
     'La animación de trazado del nodo «{node}» tiene una topología de vértices incompatible y se exportó como fotogramas clave de retención.',
   'io.lottie.invalidGradientStop':
-    'La primera parada del degradado de {target} del nodo «{node}» tiene un color no válido y se omitió.',
+    'Una parada del degradado de {target} del nodo «{node}» tiene un color no válido y se omitió.',
   'io.lottie.invalidPaint':
     'El color de {target} «{color}» del nodo «{node}» no es válido y se omitió.',
   'io.lottie.nonColorAnimation':
@@ -575,16 +575,43 @@ export default {
   'io.lottie.animatedDashLengths':
     'Las longitudes de guion animadas de {path}.d no son compatibles; se usaron sus primeros valores.',
   'io.lottie.unknownDashEntry': 'Se ignoró la entrada de guion desconocida «{name}» de {path}.d.',
+  'io.lottie.animatedGradient':
+    'El degradado animado en {path} no es compatible. Se usó su primer valor.',
   'io.lottie.multipleFills':
     'Los varios rellenos de {path} se redujeron al primer relleno compatible.',
   'io.lottie.multipleStrokes':
     'Los varios trazos de {path} se redujeron al primer trazo compatible.',
+  'io.lottie.animatedRoundCorners':
+    'El redondeo animado de esquinas en {path} no es compatible. Se usó su primer radio.',
+  'io.lottie.trimIndividually':
+    'El recorte de trazados en {path} recorta las formas una tras otra. Cada forma se recortó por separado.',
+  'io.lottie.mergeSeparate':
+    'La combinación de trazados en {path} no pudo unir las formas anteriores. Se mantuvieron separadas.',
+  'io.lottie.animatedRepeater':
+    'El repetidor animado en {path} no es compatible. Se usaron sus primeros valores.',
   'io.lottie.unsupportedShape': 'Se omitió el tipo de forma no compatible «{type}» de {path}.',
   'io.lottie.unsupportedLayer': 'Se omitió la capa {type} no compatible «{name}».',
   'io.lottie.matteIgnored': 'El mate de la capa «{name}» no es compatible y se ignoró.',
   'io.lottie.threeDLayer': 'La transformación 3D de la capa «{name}» se importó como 2D.',
   'io.lottie.expressionsIgnored':
     'Las expresiones de la capa «{name}» no son compatibles y se ignoraron.',
+  'io.lottie.version':
+    'La versión «{version}» de Lottie queda fuera del formato 5.x previsto. Se importó el contenido compatible en la medida de lo posible.',
+  'io.lottie.externalImage':
+    'La imagen «{id}» de la capa «{name}» no está en el archivo y se omitió.',
+  'io.lottie.missingPrecomposition':
+    'No se encontró la precomposición «{id}» de la capa «{name}» y se omitió.',
+  'io.lottie.precompositionDepth':
+    'La precomposición «{id}» se omitió porque está anidada en sí misma o a demasiados niveles.',
+  'io.lottie.timeRemapIgnored':
+    'El remapeo de tiempo de la capa «{name}» no es compatible. La precomposición se reproduce según su propia temporización.',
+  'io.lottie.textSimplified':
+    'En la capa de texto «{name}», no se admiten el texto animado, los animadores de texto, el texto sobre un trazado ni el ajuste de línea en párrafos. Se importó el primer texto de la capa.',
+  'io.lottie.maskLeftOut':
+    'Las máscaras de la capa «{name}» que usan un modo distinto de Añadir no son compatibles y se omitieron.',
+  'io.lottie.lumaMatte': 'El mate de luminancia de la capa «{name}» se aproximó con un mate alfa.',
+  'io.lottie.glyphsLeftOut':
+    'Se omitieron las formas de los glifos de texto de Lottie. Las capas de texto usan sus propias fuentes.',
   'io.lottie.document3d':
     'El documento de Lottie usa capas 3D; el contenido de formas compatible se importó como 2D.',
   // Bones (docs/spec/svg-bones.md)

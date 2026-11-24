@@ -543,7 +543,7 @@ export default {
   'io.lottie.incompatibleTopology':
     'Animasi path pada node “{node}” memiliki topologi vertex yang tidak kompatibel dan diekspor sebagai keyframe hold.',
   'io.lottie.invalidGradientStop':
-    'Stop gradien {target} pertama pada node “{node}” memiliki warna tidak valid dan dilewati.',
+    'Satu stop gradien {target} pada node “{node}” memiliki warna yang tidak valid dan dilewati.',
   'io.lottie.invalidPaint': 'Warna {target} “{color}” pada node “{node}” tidak valid dan dilewati.',
   'io.lottie.nonColorAnimation':
     'Animasi “{property}” pada node “{node}” berisi nilai non-warna dan dilewati.',
@@ -568,15 +568,43 @@ export default {
   'io.lottie.animatedDashLengths':
     'Panjang putus-putus beranimasi pada {path}.d tidak didukung; nilai pertamanya digunakan.',
   'io.lottie.unknownDashEntry': 'Entri putus-putus tidak dikenal “{name}” pada {path}.d diabaikan.',
+  'io.lottie.animatedGradient':
+    'Gradien beranimasi pada {path} tidak didukung. Nilai pertamanya digunakan.',
   'io.lottie.multipleFills':
     'Beberapa isi pada {path} dikurangi menjadi isi pertama yang didukung.',
   'io.lottie.multipleStrokes':
     'Beberapa goresan pada {path} dikurangi menjadi goresan pertama yang didukung.',
+  'io.lottie.animatedRoundCorners':
+    'Pembulatan sudut beranimasi pada {path} tidak didukung. Radius pertamanya digunakan.',
+  'io.lottie.trimIndividually':
+    'Pemangkasan path pada {path} memangkas bentuk secara berurutan. Setiap bentuk dipangkas secara terpisah.',
+  'io.lottie.mergeSeparate':
+    'Penggabungan path pada {path} tidak dapat menyatukan bentuk-bentuk yang mendahuluinya. Bentuk-bentuk itu tetap terpisah.',
+  'io.lottie.animatedRepeater':
+    'Pengulang beranimasi pada {path} tidak didukung. Nilai-nilai pertamanya digunakan.',
   'io.lottie.unsupportedShape': 'Tipe bentuk “{type}” pada {path} tidak didukung dan dilewati.',
   'io.lottie.unsupportedLayer': 'Layer {type} “{name}” tidak didukung dan dilewati.',
   'io.lottie.matteIgnored': 'Matte pada layer “{name}” tidak didukung dan diabaikan.',
   'io.lottie.threeDLayer': 'Transformasi 3D pada layer “{name}” diimpor sebagai 2D.',
   'io.lottie.expressionsIgnored': 'Expression pada layer “{name}” tidak didukung dan diabaikan.',
+  'io.lottie.version':
+    'Versi Lottie “{version}” berada di luar format 5.x yang ditargetkan. Konten yang didukung diimpor sebisa mungkin.',
+  'io.lottie.externalImage':
+    'Gambar “{id}” milik layer “{name}” tidak ada di dalam file dan tidak disertakan.',
+  'io.lottie.missingPrecomposition':
+    'Prakomposisi “{id}” milik layer “{name}” tidak ditemukan dan tidak disertakan.',
+  'io.lottie.precompositionDepth':
+    'Prakomposisi “{id}” tidak disertakan karena bersarang di dalam dirinya sendiri atau terlalu dalam.',
+  'io.lottie.timeRemapIgnored':
+    'Pemetaan ulang waktu pada layer “{name}” tidak didukung. Prakomposisi diputar mengikuti waktunya sendiri.',
+  'io.lottie.textSimplified':
+    'Pada layer teks “{name}”, teks beranimasi, animator teks, teks pada path, dan pembungkusan teks paragraf tidak didukung. Teks pertama pada layer ini diimpor.',
+  'io.lottie.maskLeftOut':
+    'Mask pada layer “{name}” selain yang bermode Tambah tidak didukung dan tidak disertakan.',
+  'io.lottie.lumaMatte':
+    'Matte alfa digunakan sebagai pendekatan untuk matte luminans pada layer “{name}”.',
+  'io.lottie.glyphsLeftOut':
+    'Bentuk glif teks Lottie tidak disertakan. Layer teks menggunakan font masing-masing.',
   'io.lottie.document3d':
     'Dokumen Lottie menggunakan layer 3D; konten bentuk yang didukung diimpor sebagai 2D.',
   // Bones (docs/spec/svg-bones.md)

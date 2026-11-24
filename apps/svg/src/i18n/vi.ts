@@ -544,7 +544,7 @@ export default {
   'io.lottie.incompatibleTopology':
     'Hoạt ảnh đường dẫn trên node “{node}” có cấu trúc đỉnh không tương thích và đã được xuất dưới dạng keyframe giữ.',
   'io.lottie.invalidGradientStop':
-    'Điểm dừng gradient {target} đầu tiên trên node “{node}” có màu không hợp lệ nên đã bị bỏ qua.',
+    'Một điểm dừng gradient {target} trên node “{node}” có màu không hợp lệ nên đã bị bỏ qua.',
   'io.lottie.invalidPaint':
     'Màu {target} “{color}” trên node “{node}” không hợp lệ nên đã bị bỏ qua.',
   'io.lottie.nonColorAnimation':
@@ -571,16 +571,42 @@ export default {
   'io.lottie.animatedDashLengths':
     'Độ dài nét đứt hoạt ảnh tại {path}.d không được hỗ trợ; đã dùng các giá trị đầu tiên của chúng.',
   'io.lottie.unknownDashEntry': 'Mục nét đứt không xác định “{name}” tại {path}.d đã bị bỏ qua.',
+  'io.lottie.animatedGradient':
+    'Gradient có hoạt ảnh tại {path} không được hỗ trợ nên đã dùng giá trị đầu tiên.',
   'io.lottie.multipleFills':
     'Nhiều màu tô tại {path} đã được rút gọn còn màu tô đầu tiên được hỗ trợ.',
   'io.lottie.multipleStrokes':
     'Nhiều nét viền tại {path} đã được rút gọn còn nét viền đầu tiên được hỗ trợ.',
+  'io.lottie.animatedRoundCorners':
+    'Hoạt ảnh bo góc tại {path} không được hỗ trợ nên đã dùng giá trị bán kính đầu tiên.',
+  'io.lottie.trimIndividually':
+    'Thao tác cắt tỉa đường dẫn tại {path} cắt tỉa lần lượt các hình. Khi nhập, từng hình được cắt tỉa riêng.',
+  'io.lottie.mergeSeparate':
+    'Thao tác gộp đường dẫn tại {path} không gộp được các hình đứng trước nên các hình được giữ riêng.',
+  'io.lottie.animatedRepeater':
+    'Bộ lặp có hoạt ảnh tại {path} không được hỗ trợ nên đã dùng giá trị đầu tiên của từng thuộc tính.',
   'io.lottie.unsupportedShape': 'Kiểu hình “{type}” không được hỗ trợ tại {path} đã bị bỏ qua.',
   'io.lottie.unsupportedLayer': 'Lớp {type} “{name}” không được hỗ trợ nên đã bị bỏ qua.',
   'io.lottie.matteIgnored': 'Matte trên lớp “{name}” không được hỗ trợ và đã bị bỏ qua.',
   'io.lottie.threeDLayer': 'Biến đổi 3D trên lớp “{name}” đã được nhập dưới dạng 2D.',
   'io.lottie.expressionsIgnored':
     'Các biểu thức trên lớp “{name}” không được hỗ trợ và đã bị bỏ qua.',
+  'io.lottie.version':
+    'Phiên bản Lottie “{version}” nằm ngoài phạm vi định dạng 5.x. Nội dung được hỗ trợ đã được nhập ở mức có thể.',
+  'io.lottie.externalImage': 'Ảnh “{id}” của lớp “{name}” không nằm trong tệp nên đã bị bỏ qua.',
+  'io.lottie.missingPrecomposition':
+    'Không tìm thấy composition con “{id}” của lớp “{name}” nên đã bỏ qua.',
+  'io.lottie.precompositionDepth':
+    'Đã bỏ qua composition con “{id}” vì nó tự lồng vào chính nó hoặc được lồng quá sâu.',
+  'io.lottie.timeRemapIgnored':
+    'Không hỗ trợ ánh xạ lại thời gian trên lớp “{name}” nên composition con phát theo dòng thời gian riêng.',
+  'io.lottie.textSimplified':
+    'Chỉ nhập nội dung đầu tiên của lớp văn bản “{name}” vì không hỗ trợ văn bản có hoạt ảnh, bộ tạo hoạt ảnh văn bản, văn bản theo đường dẫn và tự động ngắt dòng trong đoạn.',
+  'io.lottie.maskLeftOut':
+    'Lớp “{name}” chỉ hỗ trợ mặt nạ ở chế độ Cộng nên mặt nạ ở các chế độ khác đã bị bỏ qua.',
+  'io.lottie.lumaMatte': 'Đã dùng matte alpha để mô phỏng matte độ sáng trên lớp “{name}”.',
+  'io.lottie.glyphsLeftOut':
+    'Đã bỏ qua hình dạng ký tự của văn bản Lottie. Các lớp văn bản dùng phông chữ riêng.',
   'io.lottie.document3d':
     'Tài liệu Lottie dùng các lớp 3D; nội dung hình được hỗ trợ đã được nhập dưới dạng 2D.',
   // Bones (docs/spec/svg-bones.md)

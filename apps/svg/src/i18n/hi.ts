@@ -540,7 +540,7 @@ export default {
   'io.lottie.incompatibleTopology':
     'नोड “{node}” के पाथ ऐनिमेशन की वर्टेक्स टोपोलॉजी असंगत है और उसे होल्ड कीफ़्रेम के रूप में निर्यात किया गया।',
   'io.lottie.invalidGradientStop':
-    'नोड “{node}” के {target} ग्रेडिएंट के पहले स्टॉप का रंग अमान्य है और उसे छोड़ दिया गया।',
+    'नोड “{node}” के {target} ग्रेडिएंट का एक स्टॉप अमान्य रंग की वजह से छोड़ दिया गया।',
   'io.lottie.invalidPaint':
     'नोड “{node}” का {target} रंग “{color}” अमान्य है और उसे छोड़ दिया गया।',
   'io.lottie.nonColorAnimation':
@@ -566,15 +566,43 @@ export default {
   'io.lottie.animatedDashLengths':
     '{path}.d पर ऐनिमेटेड डैश लंबाइयाँ असमर्थित हैं; उनके पहले मानों का उपयोग किया गया।',
   'io.lottie.unknownDashEntry': '{path}.d पर अज्ञात डैश प्रविष्टि “{name}” अनदेखी की गई।',
+  'io.lottie.animatedGradient':
+    '{path} पर ऐनिमेटेड ग्रेडिएंट समर्थित नहीं है। उसके पहले मान का उपयोग किया गया।',
   'io.lottie.multipleFills': '{path} पर एकाधिक फ़िल घटाकर पहले समर्थित फ़िल तक सीमित किए गए।',
   'io.lottie.multipleStrokes':
     '{path} पर एकाधिक स्ट्रोक घटाकर पहले समर्थित स्ट्रोक तक सीमित किए गए।',
+  'io.lottie.animatedRoundCorners':
+    '{path} पर ऐनिमेटेड गोल कोने समर्थित नहीं हैं। उनकी पहली त्रिज्या का उपयोग किया गया।',
+  'io.lottie.trimIndividually':
+    '{path} पर ट्रिम पाथ आकृतियों को एक के बाद एक ट्रिम करता है। हर आकृति को अलग से ट्रिम किया गया।',
+  'io.lottie.mergeSeparate':
+    '{path} पर मर्ज पाथ उससे पहले की आकृतियों को मिला नहीं सका। वे अलग ही रहीं।',
+  'io.lottie.animatedRepeater':
+    '{path} पर ऐनिमेटेड रिपीटर समर्थित नहीं है। उसके शुरुआती मानों का उपयोग किया गया।',
   'io.lottie.unsupportedShape': '{path} पर असमर्थित आकृति प्रकार “{type}” छोड़ दिया गया।',
   'io.lottie.unsupportedLayer': 'असमर्थित {type} लेयर “{name}” छोड़ दी गई।',
   'io.lottie.matteIgnored': 'लेयर “{name}” पर मैट असमर्थित है और उसे अनदेखा किया गया।',
   'io.lottie.threeDLayer': 'लेयर “{name}” पर 3D रूपांतरण को 2D के रूप में आयात किया गया।',
   'io.lottie.expressionsIgnored':
     'लेयर “{name}” पर एक्सप्रेशन असमर्थित हैं और उन्हें अनदेखा किया गया।',
+  'io.lottie.version':
+    'Lottie का संस्करण “{version}” लक्षित 5.x फ़ॉर्मैट की सीमा से बाहर है। जहाँ संभव था, समर्थित सामग्री आयात की गई।',
+  'io.lottie.externalImage':
+    'लेयर “{name}” की इमेज “{id}” फ़ाइल में शामिल नहीं है, इसलिए उसे छोड़ दिया गया।',
+  'io.lottie.missingPrecomposition':
+    'लेयर “{name}” की प्रीकंपोज़िशन “{id}” मौजूद नहीं है, इसलिए उसे छोड़ दिया गया।',
+  'io.lottie.precompositionDepth':
+    'प्रीकंपोज़िशन “{id}” अपने ही अंदर नेस्ट है या उसकी नेस्टिंग बहुत गहरी है, इसलिए उसे छोड़ दिया गया।',
+  'io.lottie.timeRemapIgnored':
+    'लेयर “{name}” पर टाइम रीमैपिंग समर्थित नहीं है। प्रीकंपोज़िशन अपनी टाइमिंग के अनुसार चलती है।',
+  'io.lottie.textSimplified':
+    'टेक्स्ट लेयर “{name}” में ऐनिमेटेड टेक्स्ट, टेक्स्ट ऐनिमेटर, पाथ पर टेक्स्ट और पैराग्राफ़ में टेक्स्ट रैपिंग समर्थित नहीं हैं। उसका पहला टेक्स्ट आयात किया गया।',
+  'io.lottie.maskLeftOut':
+    'लेयर “{name}” पर सिर्फ़ ऐड मोड वाले मास्क समर्थित हैं। बाकी मास्क छोड़ दिए गए।',
+  'io.lottie.lumaMatte':
+    'लेयर “{name}” पर लूमा मैट की जगह उससे मिलता-जुलता अल्फ़ा मैट इस्तेमाल किया गया।',
+  'io.lottie.glyphsLeftOut':
+    'Lottie टेक्स्ट के ग्लिफ़ आकार छोड़ दिए गए। टेक्स्ट लेयर अपने फ़ॉन्ट इस्तेमाल करती हैं।',
   'io.lottie.document3d':
     'Lottie दस्तावेज़ में 3D लेयर हैं; समर्थित आकृति सामग्री को 2D के रूप में आयात किया गया।',
   // Bones (docs/spec/svg-bones.md)

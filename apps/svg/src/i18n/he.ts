@@ -526,7 +526,7 @@ export default {
   'io.lottie.incompatibleTopology':
     'לאנימציית הנתיב בצומת “{node}” יש טופולוגיית קודקודים לא תואמת והיא יוצאה כפריימי מפתח מסוג החזקה.',
   'io.lottie.invalidGradientStop':
-    'העצירה הראשונה במעבר הצבעים של {target} בצומת “{node}” היא בצבע לא תקין ולכן דולגה.',
+    'עצירה במעבר הצבעים של {target} בצומת “{node}” הושמטה כי הצבע שלה אינו תקין.',
   'io.lottie.invalidPaint': '{target} בצבע “{color}” בצומת “{node}” אינו תקין ולכן דולג.',
   'io.lottie.nonColorAnimation':
     'האנימציה “{property}” בצומת “{node}” מכילה ערך שאינו צבע ולכן דולגה.',
@@ -548,13 +548,37 @@ export default {
   'io.lottie.animatedDashLengths':
     'אורכי קווקו מונפשים ב-{path}.d אינם נתמכים; נעשה שימוש בערכים הראשונים שלהם.',
   'io.lottie.unknownDashEntry': 'ערך קווקו לא מוכר “{name}” ב-{path}.d הוזנח.',
+  'io.lottie.animatedGradient':
+    'מעבר הצבעים המונפש ב-{path} אינו נתמך. נעשה שימוש בערך הראשון שלו.',
   'io.lottie.multipleFills': 'כמה מילויים ב-{path} צומצמו למילוי הנתמך הראשון.',
   'io.lottie.multipleStrokes': 'כמה קווי מתאר ב-{path} צומצמו לקו המתאר הנתמך הראשון.',
+  'io.lottie.animatedRoundCorners':
+    'הנפשת עיגול פינות ב-{path} אינה נתמכת. נעשה שימוש ברדיוס הראשון.',
+  'io.lottie.trimIndividually':
+    'פעולת חיתוך הנתיבים ב-{path} חלה על הצורות בזו אחר זו. כל צורה נחתכה בנפרד.',
+  'io.lottie.mergeSeparate':
+    'לא ניתן היה לאחד את הצורות שמופיעות לפני פעולת מיזוג הנתיבים ב-{path}. הצורות נשארו נפרדות.',
+  'io.lottie.animatedRepeater': 'המשכפל המונפש ב-{path} אינו נתמך. נעשה שימוש בערכים הראשונים שלו.',
   'io.lottie.unsupportedShape': 'סוג הצורה הלא נתמך “{type}” ב-{path} דולג.',
   'io.lottie.unsupportedLayer': 'שכבת {type} לא נתמכת “{name}” דולגה.',
   'io.lottie.matteIgnored': 'מט בשכבה “{name}” אינו נתמך והוזנח.',
   'io.lottie.threeDLayer': 'טרנספורם תלת-ממדי בשכבה “{name}” יובא כדו-ממדי.',
   'io.lottie.expressionsIgnored': 'ביטויים בשכבה “{name}” אינם נתמכים והוזנחו.',
+  'io.lottie.version':
+    'גרסת Lottie “{version}” חורגת מטווח 5.x שאליו מיועד הייבוא. תוכן נתמך יובא ככל האפשר.',
+  'io.lottie.externalImage': 'התמונה “{id}” של השכבה “{name}” אינה כלולה בקובץ ולכן הושמטה.',
+  'io.lottie.missingPrecomposition':
+    'הקומפוזיציה המקדימה “{id}” של השכבה “{name}” חסרה ולכן הושמטה.',
+  'io.lottie.precompositionDepth':
+    'הקומפוזיציה המקדימה “{id}” מקוננת בתוך עצמה או בעומק רב מדי ולכן הושמטה.',
+  'io.lottie.timeRemapIgnored':
+    'מיפוי מחדש של הזמן בשכבה “{name}” אינו נתמך. הקומפוזיציה המקדימה מתנגנת לפי התזמון שלה.',
+  'io.lottie.textSimplified':
+    'בשכבת הטקסט “{name}” אין תמיכה בטקסט מונפש, באנימטורים של טקסט, בטקסט על נתיב או בגלישת שורות בפסקאות. הטקסט הראשון שלה יובא.',
+  'io.lottie.maskLeftOut': 'מסכות בשכבה “{name}” שאינן במצב “הוספה” אינן נתמכות ולכן הושמטו.',
+  'io.lottie.lumaMatte': 'מט הבהירות בשכבה “{name}” הומר בקירוב למט אלפא.',
+  'io.lottie.glyphsLeftOut':
+    'צורות הגליפים של הטקסט ב-Lottie הושמטו. שכבות הטקסט משתמשות בגופנים שלהן.',
   'io.lottie.document3d': 'מסמך ה-Lottie משתמש בשכבות תלת-ממדיות; תוכן צורות נתמך יובא כדו-ממדי.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'עצם',

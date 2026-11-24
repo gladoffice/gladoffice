@@ -533,7 +533,7 @@ export default {
   'io.lottie.incompatibleTopology':
     'حركة المسار في العقدة “{node}” لها طوبولوجيا رؤوس غير متوافقة وتم تصديرها كإطارات رئيسية بوضع التثبيت.',
   'io.lottie.invalidGradientStop':
-    'لنقطة التوقف الأولى في التدرج اللوني لـ{target} في العقدة “{node}” لون غير صالح وتم تخطيها.',
+    'استُبعدت نقطة توقف في التدرج اللوني لـ{target} في العقدة “{node}” لأن لونها غير صالح.',
   'io.lottie.invalidPaint': 'لون {target} “{color}” في العقدة “{node}” غير صالح وتم تخطيه.',
   'io.lottie.nonColorAnimation':
     'تحتوي الحركة “{property}” في العقدة “{node}” على قيمة ليست لونًا وتم تخطيها.',
@@ -556,13 +556,36 @@ export default {
   'io.lottie.animatedDashLengths':
     'أطوال الشرطات المتحركة في {path}.d غير مدعومة؛ تم استخدام قيمها الأولى.',
   'io.lottie.unknownDashEntry': 'تم تجاهل إدخال الشرطات غير المعروف “{name}” في {path}.d.',
+  'io.lottie.animatedGradient': 'التدرج اللوني المتحرك في {path} غير مدعوم. استُخدمت قيمته الأولى.',
   'io.lottie.multipleFills': 'تم تقليص التعبئات المتعددة في {path} إلى أول تعبئة مدعومة.',
   'io.lottie.multipleStrokes': 'تم تقليص الحدود المتعددة في {path} إلى أول حد مدعوم.',
+  'io.lottie.animatedRoundCorners':
+    'الزوايا المستديرة المتحركة في {path} غير مدعومة. استُخدم نصف قطرها الأول.',
+  'io.lottie.trimIndividually':
+    'تعمل عملية قص المسارات في {path} على الأشكال بالتتابع. قُصّ كل شكل على حدة.',
+  'io.lottie.mergeSeparate':
+    'تعذّر دمج الأشكال التي تسبق عملية دمج المسارات في {path}. بقيت الأشكال منفصلة.',
+  'io.lottie.animatedRepeater': 'المكرّر المتحرك في {path} غير مدعوم. استُخدمت قيمه الأولى.',
   'io.lottie.unsupportedShape': 'تم تخطي نوع الشكل غير المدعوم “{type}” في {path}.',
   'io.lottie.unsupportedLayer': 'تم تخطي طبقة {type} غير المدعومة “{name}”.',
   'io.lottie.matteIgnored': 'الماتّ على الطبقة “{name}” غير مدعوم وتم تجاهله.',
   'io.lottie.threeDLayer': 'تم استيراد التحويل ثلاثي الأبعاد على الطبقة “{name}” كثنائي الأبعاد.',
   'io.lottie.expressionsIgnored': 'التعبيرات على الطبقة “{name}” غير مدعومة وتم تجاهلها.',
+  'io.lottie.version':
+    'إصدار Lottie “{version}” خارج نطاق التنسيق المستهدف 5.x. استُورد المحتوى المدعوم قدر الإمكان.',
+  'io.lottie.externalImage':
+    'الصورة “{id}” التابعة للطبقة “{name}” غير مضمّنة في الملف، لذا استُبعدت.',
+  'io.lottie.missingPrecomposition': 'التكوين المسبق “{id}” للطبقة “{name}” مفقود، لذا استُبعد.',
+  'io.lottie.precompositionDepth':
+    'التكوين المسبق “{id}” متداخل داخل نفسه أو على مستويات أكثر مما ينبغي، لذا استُبعد.',
+  'io.lottie.timeRemapIgnored':
+    'إعادة تعيين الزمن على الطبقة “{name}” غير مدعومة. يُشغّل التكوين المسبق وفق توقيته الخاص.',
+  'io.lottie.textSimplified':
+    'لا يدعم الاستيراد النص المتحرك أو محرّكات النص أو النص على مسار أو التفاف نص الفقرات في طبقة النص “{name}”. استُورد نصها الأول.',
+  'io.lottie.maskLeftOut':
+    'استُبعدت أقنعة الطبقة “{name}” التي لا تستخدم وضع «إضافة» لأنها غير مدعومة.',
+  'io.lottie.lumaMatte': 'قُرّب الماتّ القائم على السطوع في الطبقة “{name}” بماتّ ألفا.',
+  'io.lottie.glyphsLeftOut': 'استُبعدت أشكال المحارف النصية في Lottie. تستخدم طبقات النص خطوطها.',
   'io.lottie.document3d':
     'يستخدم مستند Lottie طبقات ثلاثية الأبعاد؛ تم استيراد محتوى الأشكال المدعوم كثنائي الأبعاد.',
   // Bones (docs/spec/svg-bones.md)

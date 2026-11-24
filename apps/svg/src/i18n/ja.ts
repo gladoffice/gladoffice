@@ -540,7 +540,7 @@ export default {
   'io.lottie.incompatibleTopology':
     'ノード「{node}」のパスアニメーションは頂点のトポロジーに互換性がないため、ホールドキーフレームとしてエクスポートしました。',
   'io.lottie.invalidGradientStop':
-    'ノード「{node}」の{target}のグラデーションの最初の分岐点のカラーが無効なため、スキップしました。',
+    'ノード「{node}」の{target}のグラデーションで、カラーが無効な分岐点をスキップしました。',
   'io.lottie.invalidPaint':
     'ノード「{node}」の{target}のカラー「{color}」が無効なため、スキップしました。',
   'io.lottie.nonColorAnimation':
@@ -566,14 +566,41 @@ export default {
   'io.lottie.animatedDashLengths':
     '{path}.dのアニメーションする破線の長さは未対応のため、最初の値を使用しました。',
   'io.lottie.unknownDashEntry': '{path}.dの不明な破線エントリー「{name}」を無視しました。',
+  'io.lottie.animatedGradient':
+    '{path}のグラデーションアニメーションは未対応のため、最初の値を使用しました。',
   'io.lottie.multipleFills': '{path}の複数の塗りを、最初の対応する塗りのみに絞りました。',
   'io.lottie.multipleStrokes': '{path}の複数の線を、最初の対応する線のみに絞りました。',
+  'io.lottie.animatedRoundCorners':
+    '{path}の角丸のアニメーションは未対応のため、最初の半径を使用しました。',
+  'io.lottie.trimIndividually':
+    '{path}のパスのトリミングはシェイプを順番にトリミングする設定ですが、インポート時は各シェイプを個別にトリミングしました。',
+  'io.lottie.mergeSeparate':
+    '{path}のパスの結合でそれより前のシェイプを結合できなかったため、各シェイプを個別に保持しました。',
+  'io.lottie.animatedRepeater':
+    '{path}のリピーターのアニメーションは未対応のため、各項目の最初の値を使用しました。',
   'io.lottie.unsupportedShape': '{path}の未対応のシェイプタイプ「{type}」をスキップしました。',
   'io.lottie.unsupportedLayer': '未対応の{type}レイヤー「{name}」をスキップしました。',
   'io.lottie.matteIgnored': 'レイヤー「{name}」のトラックマットは未対応のため、無視しました。',
   'io.lottie.threeDLayer': 'レイヤー「{name}」の3D変形を2Dとしてインポートしました。',
   'io.lottie.expressionsIgnored':
     'レイヤー「{name}」のエクスプレッションは未対応のため、無視しました。',
+  'io.lottie.version':
+    'Lottieのバージョン「{version}」は対象の5.x形式の範囲外のため、対応している内容を可能な限りインポートしました。',
+  'io.lottie.externalImage':
+    'レイヤー「{name}」の画像「{id}」はファイルに含まれていないため、省略しました。',
+  'io.lottie.missingPrecomposition':
+    'レイヤー「{name}」のプリコンポジション「{id}」が見つからないため、省略しました。',
+  'io.lottie.precompositionDepth':
+    'プリコンポジション「{id}」は自己参照しているか、ネストが深すぎるため、省略しました。',
+  'io.lottie.timeRemapIgnored':
+    'レイヤー「{name}」のタイムリマップは未対応のため、プリコンポジションは独自の時間軸で再生されます。',
+  'io.lottie.textSimplified':
+    'テキストレイヤー「{name}」では、アニメーション付きテキスト、テキストアニメーター、パス上のテキスト、段落の自動折り返しが未対応のため、最初のテキストをインポートしました。',
+  'io.lottie.maskLeftOut':
+    'レイヤー「{name}」のマスクは「加算」モードのみ対応しているため、他のモードのマスクを省略しました。',
+  'io.lottie.lumaMatte': 'レイヤー「{name}」のルミナンスマットをアルファマットで近似しました。',
+  'io.lottie.glyphsLeftOut':
+    'Lottieのテキストに含まれるグリフの形状は省略しました。テキストレイヤーには指定のフォントを使用します。',
   'io.lottie.document3d':
     'このLottieドキュメントは3Dレイヤーを使用しています。対応するシェイプの内容は2Dとしてインポートしました。',
   // Bones (docs/spec/svg-bones.md)
