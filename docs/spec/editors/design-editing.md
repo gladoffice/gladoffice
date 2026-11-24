@@ -807,6 +807,16 @@ website, matched by key code`; E2E
 the slider zooms`, `Slides: the fits work with the rail collapsed and in Slide Master view`,
 `Website: the fits use the preview width`.
 
+### Canvas scrollbars (Design, Website & App, Slides, Video)
+
+Owner request, 2026-11-24: while the page (a slide, a video's frame, a website's preview
+width) is not wholly in view, a horizontal and a vertical scrollbar over the canvas show
+where the view is and pan it; the scrollable area is the page with the fit margin around it
+(56 px, where the wheel stops a long page; 24 px for a video's frame). They are the shared
+`CanvasScrollbars` (`../editors.md`, Canvas scrollbars), drawn by the canvas's overlays
+(`components/canvas/CanvasOverlays.svelte`), and a drag on them is a pan like any other: a
+fitted canvas no longer counts as fitted (The canvas stays where it is).
+
 ### Canvas navigation: a middle-button drag pans and never pastes (Design, Website & App, Slides, Whiteboard)
 
 Owner report, 2026-11-02 (Linux): a middle-button drag pans the canvas (as do Space+drag

@@ -1126,7 +1126,7 @@
       <PreviewHandle height={shownHeight} />
     {/await}
   {/if}
-  <CanvasOverlays />
+  <CanvasOverlays width={shownWidth} height={shownHeight} />
   <AnnotateLayer {toPagePoint} />
 
   {#if inking}
