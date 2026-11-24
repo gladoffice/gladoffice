@@ -3,11 +3,12 @@
 // folder type writes the package's entries as files, and the folder document comes back from
 // Recent files. The directory picker is stubbed with a real FileSystemDirectoryHandle of the
 // origin private file system.
-import { fileURLToPath } from 'node:url'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { closeActive, editor, openFile, pickMenu } from './helpers'
+import { closeActive, dropFile, editor, pickMenu, repoRoot } from './helpers'
 
-const fixture = fileURLToPath(new URL('fixtures/glad/photo.glad', import.meta.url))
+const fixture = resolve(repoRoot, 'e2e/web/fixtures/glad/photo.glad')
 
 /** showDirectoryPicker answers with the OPFS folder `repo` */
 async function stubDirectoryPicker(page: Page): Promise<void> {
@@ -47,7 +48,7 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
   test.setTimeout(180_000)
   await stubDirectoryPicker(page)
   await page.goto('/')
-  await openFile(page, fixture)
+  await dropFile(page, 'photo.glad', readFileSync(fixture), 'application/vnd.gladoffice.design+zip')
   const design = await editor(page, 'design')
   await design.locator('.gladoffice-file-menu-trigger').click()
   await design.getByRole('menuitem', { name: /^Save As…/ }).click()
@@ -55,11 +56,13 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
   await expect(chooser).toBeVisible()
   await pickMenu(chooser, 'glad-folder')
   await chooser.getByRole('button', { name: 'Save', exact: true }).click()
-  await expect.poll(() => folderContents(page), { timeout: 30_000 }).toEqual({
-    top: ['document.json', 'kind', 'media', 'mimetype'],
-    media: ['c414cd0e204de974.png'],
-    mimetype: 'application/vnd.gladoffice.design+zip',
-  })
+  await expect
+    .poll(() => folderContents(page), { timeout: 30_000 })
+    .toEqual({
+      top: ['document.json', 'kind', 'media', 'mimetype'],
+      media: ['c414cd0e204de974.png'],
+      mimetype: 'application/vnd.gladoffice.design+zip',
+    })
   // File › Open folder… is offered here
   await design.locator('.gladoffice-file-menu-trigger').click()
   await expect(design.getByRole('menuitem', { name: 'Open folder…' })).toBeVisible()
@@ -69,7 +72,7 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   await page.locator('.recent-file', { hasText: 'photo.glad' }).click()
   const again = await editor(page, 'design')
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('photo')
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText(/photo/i)
   // Save As preselects the folder form it came from
   await again.locator('.gladoffice-file-menu-trigger').click()
   await again.getByRole('menuitem', { name: /^Save As…/ }).click()
