@@ -51,17 +51,42 @@ their code.
 
 ## Editors
 
-- **Where:** the File menu of Docs, Sheets and Slides (a deck opened from or saved as
-  PowerPoint) has **Inspect document…** (`data-command="file.inspect-document"`). It opens
-  the dialog on the bytes the next save would write.
-- **Dialog:** a list of the categories found, each with its count and items and a checkbox
-  (ticked by `HIDDEN_DATA_DEFAULTS`); a short warning under the categories that delete
-  content; **Remove** and **Cancel**. With nothing found it says so and has only Close.
-- **Result:** the editor takes the cleaned bytes. Where its model can, as one undoable step;
-  otherwise it reloads the document from them with a notice that undo history was reset.
-  The tab is then unsaved (the user saves as usual).
-- **Lazy:** the core and the dialog load on use only (`onUseAfterOpen`); no editor's
-  first-open budget grows (`node tools/check-web-build.mjs`).
+- **Where:** the shared File menu of Docs, Sheets and Slides has **Inspect document…**
+  (`data-command="file.inspect-document"`, after Version history…) for a tab whose file is a
+  Word, Excel or PowerPoint package the editor saves as itself: Docs `.docx .docm .dotx
+  .dotm`, Sheets `.xlsx .xlsm .xltx .xltm`, Slides `.pptx .pptm .ppsx` (a deck opened from
+  or saved as PowerPoint). Not before a new document's first save, nor for a file the editor
+  writes in another format (`.odt`, `.csv`, `.ppt`, a `.glad` deck). The shell names the row
+  in its offer to the File menu (`inspectDocument`, as Version history; shell.md, New and
+  Open with), so no editor holds a string or code of it; the row asks the shell
+  (`gladoffice-inspect-document-request`, command `inspect-document`).
+- **Dialog:** the shell's (`apps/web/src/components/HiddenDataDialog.svelte`, the shared
+  dialog frame in the tab's colour). It reads the bytes the next save would write: the tab's
+  capture (`captureTab`, as for a conversion; nothing is written and the tab's saved state
+  stays). It lists the categories found, each with its count, its items and a checkbox
+  (ticked by `HIDDEN_DATA_DEFAULTS`), and under each category of
+  `HIDDEN_DATA_DELETES_CONTENT` a short warning that removing it deletes content; then
+  **Cancel** and **Remove** (disabled with nothing ticked). With nothing found it says so and
+  has only **Close**. While it reads the document it says so.
+- **Result:** the same in all three editors, because none of their models can take a changed
+  package as one undoable step cheaply (Docs patches the archive it opened, Sheets the
+  workbook session its journal targets, Slides the deck it last saved onto): Remove captures
+  the tab again (an edit may have landed meanwhile), removes the ticked categories, and the
+  tab reopens in its place on the cleaned bytes (`reopenUnsaved`, as Version history's
+  Restore): same file, name, place and pending Save As, **unsaved**, without asking about
+  the changes the bytes already carry. A notice says the hidden data was removed and that
+  Undo starts again from there. The user saves as usual; that save writes onto the cleaned
+  package.
+- **Lazy:** the dialog and the core are one chunk, `hidden-data` (apps/web/config
+  `shared-helpers.ts`), loaded by the first Inspect document…; they are in no editor's first
+  open and not in the shell's initial JavaScript, and no editor fetches them while idle (not
+  in `onUseAfterOpen`: a rare command, like OCR). The File menu row is the shell's offer
+  only.
+- **Tests:** `File lists Inspect document after Version history when the shell offers it`
+  (`packages/ui/tests/file-menu.test.ts`); `Inspect document is offered for Word, Excel and
+  PowerPoint files in their editors`, `a file that carries the unsaved changes reopens the tab
+  in its place without asking` (`apps/web/tests/workspace-versions.test.ts`); the dialog's
+  (`apps/web/tests/components/hidden-data-dialog.test.ts`).
 
 ## CLI and MCP
 

@@ -27,6 +27,11 @@ export interface FileMenuOffer {
    * (docs/spec/version-history.md); the shell's word, so the File menu holds no string of it
    */
   versionHistory?: string
+  /**
+   * File › Inspect document… in the interface language, for a tab whose file is a Word, Excel
+   * or PowerPoint package (docs/spec/office-hidden-data.md, Editors); the shell's dialog
+   */
+  inspectDocument?: string
 }
 
 declare global {

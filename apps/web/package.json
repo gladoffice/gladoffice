@@ -30,6 +30,7 @@
     "@gladoffice/music-core": "*",
     "@gladoffice/music-library": "*",
     "@gladoffice/office-convert": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/image-editor": "*",
     "@gladoffice/pdf": "*",
     "@gladoffice/platform": "*",

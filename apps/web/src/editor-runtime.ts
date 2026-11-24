@@ -309,6 +309,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         ...(data.newFrom ? { newFrom: data.newFrom } : {}),
         openWith: data.openWith,
         ...(data.versionHistory ? { versionHistory: data.versionHistory } : {}),
+        ...(data.inspectDocument ? { inspectDocument: data.inspectDocument } : {}),
       }
     } else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {
@@ -521,6 +522,10 @@ window.addEventListener('gladoffice-rename-request', () =>
 // File › Version history…: the shell's dialog (docs/spec/version-history.md)
 window.addEventListener('gladoffice-version-history-request', () =>
   send({ type: 'command', command: 'version-history' }),
+)
+// File › Inspect document…: the shell's dialog (docs/spec/office-hidden-data.md, Editors)
+window.addEventListener('gladoffice-inspect-document-request', () =>
+  send({ type: 'command', command: 'inspect-document' }),
 )
 // File › New without a kind: a new document like this one (docs/spec/shell.md)
 window.addEventListener('gladoffice-new-request', (event) => {

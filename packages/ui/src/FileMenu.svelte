@@ -185,6 +185,16 @@
                 },
               ]
             : []),
+          // the shell lists and removes hidden data (docs/spec/office-hidden-data.md, Editors)
+          ...(offer.inspectDocument
+            ? [
+                {
+                  label: offer.inspectDocument,
+                  command: 'file.inspect-document',
+                  onSelect: shellRequest('gladoffice-inspect-document-request'),
+                },
+              ]
+            : []),
         ]),
     ...extraItems,
   ]

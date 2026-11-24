@@ -31,7 +31,7 @@ const f = vi.hoisted(() => ({
   },
   askSaveFormat: vi.fn(),
   notify: vi.fn(),
-  ui: {} as { versionHistory?: string },
+  ui: {} as { versionHistory?: string; inspectDocument?: string },
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
@@ -109,6 +109,7 @@ beforeEach(async () => {
   handle = {}
   contexts = []
   delete f.ui.versionHistory
+  delete f.ui.inspectDocument
   vi.stubGlobal(
     '$state',
     Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
@@ -287,4 +288,39 @@ it('Restore is disabled for a version in another format', async () => {
   expect(await versions.restoreVersion(tab, entry('Report.md'))).toBeUndefined()
   expect(workspace.workspace.tabs.includes(tab)).toBe(true)
   expect(f.store.read).not.toHaveBeenCalled()
+})
+
+it('Inspect document is offered for Word, Excel and PowerPoint files in their editors', async () => {
+  // docs/spec/office-hidden-data.md, Editors: the shell names the row and opens its dialog
+  const offer = async (kind: EditorKind, name: string) =>
+    workspace.fileMenuState(await mounted(kind, { ...source, id: name, name })).inspectDocument
+  expect(await offer('docs', 'Report.docx')).toBe('inspectDocumentMenu')
+  expect(await offer('docs', 'Macros.docm')).toBe('inspectDocumentMenu')
+  expect(await offer('sheets', 'Budget.xlsm')).toBe('inspectDocumentMenu')
+  expect(await offer('slides', 'Deck.pptx')).toBe('inspectDocumentMenu')
+  // a file the editor saves in another format, or another editor of the format: none
+  expect(await offer('docs', 'Notes.odt')).toBeUndefined()
+  expect(await offer('sheets', 'Sales.csv')).toBeUndefined()
+  expect(await offer('slides', 'Old.ppt')).toBeUndefined()
+  expect(await offer('code', 'Data.xlsx')).toBeUndefined()
+  const tab = workspace.workspace.tabs[0]!
+  contexts[0]!.request!('inspect-document')
+  expect(f.ui.inspectDocument).toBe(tab.id)
+  delete f.ui.inspectDocument
+  contexts[4]!.request!('inspect-document')
+  expect(f.ui.inspectDocument).toBeUndefined()
+})
+
+it('a file that carries the unsaved changes reopens the tab in its place without asking', async () => {
+  const { askClose } = await import('../src/lib/dialogs.svelte')
+  const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
+  const tab = await mounted()
+  tab.dirty = true
+  const next = await reopenUnsaved(tab, { ...saved, bytes: new Uint8Array([8]) }, true)
+  expect(askClose).not.toHaveBeenCalled()
+  expect(workspace.workspace.tabs).toEqual([next])
+  expect(next!.file).toMatchObject({ id: 'report', name: 'Report.docx' })
+  expect([...next!.file!.bytes]).toEqual([8])
+  expect(next!.dirty).toBe(true)
+  expect(f.files.save).not.toHaveBeenCalled()
 })

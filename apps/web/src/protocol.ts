@@ -104,6 +104,7 @@ export type ShellToEditor =
       newFrom?: 'asset' | 'imageLibrary'
       openWith: FileMenuChoice[]
       versionHistory?: string
+      inspectDocument?: string
     }
   | { type: 'dispose' }
   /** an item a library in insert mode chose for this tab (docs/spec/libraries.md, 5) */
@@ -186,6 +187,8 @@ export type EditorToShell =
         /** F6 in the editor: the focus goes to the top bar (accessibility.md, No trap) */
         | 'leave-editor'
         | 'version-history'
+        /** File › Inspect document… (docs/spec/office-hidden-data.md, Editors) */
+        | 'inspect-document'
     }
   /** open a library over this tab, plainly or to insert (docs/spec/libraries.md, 2 and 5) */
   | { type: 'open-library'; library: LibraryId; insert?: boolean; into?: 'background' }

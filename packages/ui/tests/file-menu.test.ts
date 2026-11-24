@@ -298,6 +298,44 @@ it('File lists Version history after Rename, except in a viewer', () => {
   expect(rows(false).list).not.toContain('file-menu.versions')
 })
 
+it('File lists Inspect document after Version history when the shell offers it', () => {
+  // docs/spec/office-hidden-data.md, Editors
+  Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
+  const rows = (inspectDocument?: string) => {
+    globalThis.gladofficeFileMenu = {
+      app: false,
+      fromTemplate: false,
+      openWith: [],
+      versionHistory: 'Version history…',
+      ...(inspectDocument ? { inspectDocument } : {}),
+    }
+    const target = document.body.appendChild(document.createElement('div'))
+    const menu = mount(FileMenu, {
+      target,
+      props: { lang: 'en', onOpen() {}, onSave() {}, onSaveAs() {} },
+    })
+    flushSync()
+    const found = [...target.querySelectorAll<HTMLElement>('[data-command]')]
+    const list = found.map((row) => row.dataset.command)
+    const row = found.find((item) => item.dataset.command === 'file.inspect-document')
+    let asked = 0
+    const count = () => asked++
+    window.addEventListener('gladoffice-inspect-document-request', count)
+    row?.click()
+    window.removeEventListener('gladoffice-inspect-document-request', count)
+    const label = row?.textContent?.trim()
+    unmount(menu)
+    target.remove()
+    globalThis.gladofficeFileMenu = undefined
+    return { list, asked, label }
+  }
+  const offered = rows('Inspecter le document…')
+  expect(offered.list.slice(-2)).toEqual(['file-menu.versions', 'file.inspect-document'])
+  expect(offered.label).toBe('Inspecter le document…')
+  expect(offered.asked).toBe(1)
+  expect(rows().list).not.toContain('file.inspect-document')
+})
+
 it('a File row without its own colour draws its line in the border token', () => {
   // docs/spec/shell.md, The File row: currentColor drew a near-black line (Audio, light)
   const css = read('../src/file-menu.css')
