@@ -624,6 +624,8 @@ export default {
   saveFormat_glad: 'Thiết kế GladOffice (.glad)',
   saveFormat_gladdoc: 'Tài liệu GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Thư mục tài liệu GladOffice (.gladdoc)',
+  saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
+  saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
   saveFormat_lottie: 'Hoạt ảnh Lottie (.json)',
   saveFormat_dotlottie: 'Hoạt ảnh dotLottie (.lottie)',
   saveFormat_apng: 'PNG động (.apng)',

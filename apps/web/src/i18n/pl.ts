@@ -633,6 +633,8 @@ export default {
   saveFormat_glad: 'Projekt GladOffice (.glad)',
   saveFormat_gladdoc: 'Dokument GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'Folder dokumentu GladOffice (.gladdoc)',
+  saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
+  saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
   saveFormat_lottie: 'Animacja Lottie (.json)',
   saveFormat_dotlottie: 'Animacja dotLottie (.lottie)',
   saveFormat_apng: 'Animowany PNG (.apng)',

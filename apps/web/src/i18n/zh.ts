@@ -589,6 +589,8 @@ export default {
   saveFormat_glad: 'GladOffice设计(.glad)',
   saveFormat_gladdoc: 'GladOffice文档(.gladdoc)',
   saveFormat_gladdoc_folder: 'GladOffice文档文件夹(.gladdoc)',
+  saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
+  saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
   saveFormat_lottie: 'Lottie动画(.json)',
   saveFormat_dotlottie: 'dotLottie动画(.lottie)',
   saveFormat_apng: 'PNG动图(.apng)',
