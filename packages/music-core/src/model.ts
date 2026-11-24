@@ -8,10 +8,6 @@ import { CLASSIC_KEYS } from './synth/instruments'
 import { VOICES } from './synth/instruments/index'
 import type { Voice } from './synth/instruments/voice'
 
-/** The newest schema this app writes and reads; schema 1 is still read and written. */
-export const SCHEMA_VERSION = 4
-export const SCHEMA_VERSIONS = [1, 2, 3, 4] as const
-export type SchemaVersion = (typeof SCHEMA_VERSIONS)[number]
 export const MUSIC_MIME = 'application/vnd.gladoffice.music+json'
 export const MUSIC_EXTENSION = 'gladmusic'
 
@@ -20,7 +16,7 @@ export interface Duration {
   base: DurationBase
   dots?: 1 | 2
 }
-/** Schema 2's articulations; staccatissimo and marcato are schema 4. */
+/** The articulations (Schema 2; staccatissimo and marcato: Schema 4). */
 export const ARTICULATIONS = [
   'staccato',
   'accent',
@@ -29,7 +25,6 @@ export const ARTICULATIONS = [
   'staccatissimo',
   'marcato',
 ] as const
-export const SCHEMA4_ARTICULATIONS: readonly Articulation[] = ['staccatissimo', 'marcato']
 export type Articulation = (typeof ARTICULATIONS)[number]
 /** Schema 2's dynamics; the schema 3 ones follow. */
 export const BASIC_DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const
@@ -363,7 +358,8 @@ export interface ScoreSource {
 }
 export interface MusicDoc {
   format: 'gladmusic'
-  schema: SchemaVersion
+  /** the file format's version (docs/spec/music/format-ops.md, File format) */
+  schema: 1
   meta: { title: string; composer?: string; source?: ScoreSource }
   global: Global
   seed: number

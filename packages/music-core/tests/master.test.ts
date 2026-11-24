@@ -2,7 +2,6 @@
 // Schema 4: the master's gentle bus compressor (docs/spec/music.md, Schema 4: master compression).
 import { describe, expect, it } from 'vitest'
 import {
-  MusicFileError,
   MusicRenderer,
   applyMusicOps,
   checkScore,
@@ -181,23 +180,17 @@ describe('music master compression', () => {
     expect(maxDiff(renderScore(canonLike()).left, off.left)).toBeGreaterThan(1e-3)
   }, 60_000)
 
-  it('music file writes schema 4 only for a stored compression and refuses it in schema 3', () => {
+  it('music file writes compression only when it is stored', () => {
     const plain = newScore('Plain')
     const text = serializeText(plain)
     expect(text).not.toContain('compression')
-    expect(JSON.parse(text).schema).toBe(1)
     const off = ok(plain, [{ op: 'set_master', compression: 0 }])
     const written = serializeText(off)
-    expect(JSON.parse(written).schema).toBe(4)
     expect(written).toContain('"compression": 0')
     const back = parseMusicFile(written)
     expect(back.master.compression).toBe(0)
     expect(serializeText(back)).toBe(written)
-    const claimed = JSON.parse(written)
-    claimed.schema = 3
-    expect(() => parseMusicFile(JSON.stringify(claimed))).toThrow(MusicFileError)
-    expect(() => parseMusicFile(JSON.stringify(claimed))).toThrow(/master\.compression.*schema 4/)
-    // turning it back on stores nothing, and the file is schema 1 again
+    // turning it back on stores nothing, and the file is as before
     const on = ok(off, [{ op: 'set_master', compression: 1 }])
     expect(serializeText(on)).toBe(text)
   })

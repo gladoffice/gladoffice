@@ -51,85 +51,48 @@ function everything(): MusicDoc {
 }
 
 describe('music schema 4 file', () => {
-  it('music file writes schema 4 only for a schema 4 field and round-trips every one', () => {
-    const plain = score([[n(60, 4, { art: ['accent'] }), n(62, 4), n(64, 2)]])
-    expect(serializeText(plain)).toContain('"schema": 2')
-    for (const event of [
-      n(60, 4, { art: ['staccatissimo'] }),
-      n(60, 4, { art: ['marcato'] }),
-      n(60, 4, { chord: [64], arp: 'down' }),
-      n(60, 4, { chord: [64], chordVel: [0.5] }),
-      n(60, 4, { pedalAt: [{ at: 12, pedal: 'up' }] }),
-    ])
-      expect(serializeText(score([[event, n(62, 4), n(64, 2)]]))).toContain('"schema": 4')
-    expect(serializeText(score([[n(60, 1), n(48, 1, { voice: 5 })]])), 'a fifth voice').toContain(
-      '"schema": 4',
-    )
-    const run = (count: number) => [
-      n(72, 32, { tuplet: { n: count, m: 12, unit: 32 } }),
-      ...Array.from({ length: count - 1 }, () => n(74, 32)),
-      n(60, 4),
-      n(null, 4),
-      n(null, 8),
-    ]
-    expect(serializeText(score([run(15)]))).toContain('"schema": 2')
-    expect(serializeText(score([run(17)]))).toContain('"schema": 4')
-    const steps = Array.from({ length: 17 }, (_, i) => ({ at: 6 + 6 * i, bpm: 100 - i }))
-    expect(serializeText(score([[n(60, 1)]], [{ tempoAt: steps.slice(0, 16) }]))).toContain(
-      '"schema": 3',
-    )
-    expect(serializeText(score([[n(60, 1)]], [{ tempoAt: steps }]))).toContain('"schema": 4')
-    expect(serializeText(score([[n(60, 1)], [n(60, 1)]], [{}, { partial: 96 }]))).toContain(
-      '"schema": 2',
-    )
+  it('music file round-trips every schema 4 field', () => {
     const doc = everything()
     const text = serializeText(doc)
-    expect(text).toContain('"schema": 4')
     const parsed = parseMusicFile(text)
+    expect(parsed).toEqual(doc)
     expect(serializeText(parsed)).toBe(text)
     expect(parsed.sections[0]!.bars[0]!.notes.melody![0]).toEqual(
       n(60, 4, { chord: [64, 67], arp: 'up', chordVel: [0.5, 0.25], vel: 0.8 }),
     )
     expect(parsed.sections[0]!.bars[1]!.partial).toBe(240)
+    // a 17-tuplet and 17 tempo steps in a bar
+    const run = [
+      n(72, 32, { tuplet: { n: 17, m: 12, unit: 32 } }),
+      ...Array.from({ length: 16 }, () => n(74, 32)),
+      n(60, 4),
+      n(null, 4),
+      n(null, 8),
+    ]
+    const steps = Array.from({ length: 17 }, (_, i) => ({ at: 6 + 6 * i, bpm: 100 - i }))
+    const long = score([run], [{ tempoAt: steps }])
+    expect(parseMusicFile(serializeText(long))).toEqual(long)
   })
 
-  it('music parse refuses a schema 4 field in a schema 3 file and a chordVel of the wrong length', () => {
-    const base = () =>
-      JSON.parse(serializeText(score([[n(60, 4, { dyn: 'fff' }), n(62, 4), n(64, 2)]])))
-    const refuse = (
-      change: (doc: { sections: { bars: Bar[] }[]; schema: number }) => void,
-      message: RegExp,
-    ) => {
-      const doc = base()
-      expect(doc.schema).toBe(3)
-      change(doc)
-      expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(MusicFileError)
-      expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(message)
-      doc.schema = 4
-      return doc
+  it('music parse refuses a chordVel of the wrong length and pedalAt out of order', () => {
+    const refuse = (change: (events: NoteEvent[]) => void, message: RegExp) => {
+      const doc = score([[n(60, 4, { dyn: 'fff' }), n(62, 4), n(64, 2)]])
+      change(doc.sections[0]!.bars[0]!.notes.melody!)
+      expect(() => parseMusicFile(serializeText(doc))).toThrow(MusicFileError)
+      expect(() => parseMusicFile(serializeText(doc))).toThrow(message)
     }
-    const melody = (doc: { sections: { bars: Bar[] }[] }) => doc.sections[0]!.bars[0]!.notes.melody!
-    let doc = refuse((d) => (melody(d)[1]!.art = ['marcato']), /melody\[1\]\.art: needs schema 4/)
-    expect(() => parseMusicFile(JSON.stringify(doc))).not.toThrow()
-    doc = refuse((d) => (melody(d)[1]!.arp = 'up'), /melody\[1\]\.arp/)
-    doc = refuse((d) => melody(d).push(n(48, 1, { voice: 6 })), /melody\[3\]\.voice/)
-    expect(() => parseMusicFile(JSON.stringify(doc))).not.toThrow()
-    doc = refuse((d) => (d.sections[0]!.bars[0]!.partial = 240), /bars\[0\]\.partial/)
-    expect(() => parseMusicFile(JSON.stringify(doc))).not.toThrow()
-    doc = refuse(
-      (d) => Object.assign(melody(d)[0]!, { chord: [64, 67], chordVel: [0.5] }),
-      /chordVel/,
+    refuse(
+      (events) => Object.assign(events[0]!, { chord: [64, 67], chordVel: [0.5] }),
+      /one velocity per chord pitch/,
     )
-    expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(/one velocity per chord pitch/)
-    doc = refuse(
-      (d) =>
-        (melody(d)[2]!.pedalAt = [
+    refuse(
+      (events) =>
+        (events[2]!.pedalAt = [
           { at: 24, pedal: 'down' },
           { at: 12, pedal: 'up' },
         ]),
-      /pedalAt/,
+      /pedalAt positions increase/,
     )
-    expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(/pedalAt positions increase/)
   })
 })
 

@@ -1,15 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import {
-  MusicFileError,
-  gladmusicJsonSchema,
-  newScore,
-  parseMusicFile,
-  serialize,
-  serializeText,
-} from '../src'
+import { MusicFileError, newScore, parseMusicFile, serialize, serializeText } from '../src'
 import { sample, sampleBytes } from './helpers'
 
 describe('gladmusic file', () => {
@@ -23,26 +14,32 @@ describe('gladmusic file', () => {
   })
 
   it('music parse rejects unknown schema versions and malformed bars', () => {
-    const base = JSON.parse(new TextDecoder().decode(sampleBytes()))
     const reject = (mutate: (doc: any) => void, message: RegExp) => {
-      const doc = structuredClone(base)
+      const doc = sample() as any
       mutate(doc)
-      expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(MusicFileError)
-      expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(message)
+      const text = serializeText(doc)
+      expect(() => parseMusicFile(text)).toThrow(MusicFileError)
+      expect(() => parseMusicFile(text)).toThrow(message)
     }
-    reject((d) => (d.schema = 5), /unsupported schema version 5/)
-    reject((d) => (d.format = 'other'), /not a \.gladmusic file/)
+    const rejectText = (mutate: (file: any) => void, message: RegExp) => {
+      const file = JSON.parse(serializeText(sample()))
+      mutate(file)
+      expect(() => parseMusicFile(JSON.stringify(file))).toThrow(MusicFileError)
+      expect(() => parseMusicFile(JSON.stringify(file))).toThrow(message)
+    }
+    rejectText((f) => (f.schema = 5), /unsupported schema version 5/)
+    rejectText((f) => (f.format = 'other'), /not a \.gladmusic file/)
     reject(
       (d) => (d.sections[1].bars[0].notes.melody[0].dur = { base: 3 }),
-      /sections\[1\]\.bars\[0\]\.notes\.melody\[0\]\.dur\.base/,
+      /sections\[1\]\.notes\.melody\[0\]: "3" is not a duration/,
     )
-    reject((d) => {
-      d.schema = 2
-      d.sections[1].bars[0].notes.melody[0].dur = { base: 32, dots: 2 }
-    }, /two dots on whole to 16th/)
+    reject(
+      (d) => (d.sections[1].bars[0].notes.melody[0].dur = { base: 32, dots: 2 }),
+      /two dots on whole to 16th/,
+    )
     reject((d) => (d.sections[1].bars[0].notes.melody[0].pitch = 128), /pitch/)
     reject((d) => (d.sections[1].bars[0].notes.pad = []), /"pad" is not a notes track/)
-    reject((d) => (d.sections[1].bars[0].extra = 1), /extra|Unrecognized/i)
+    rejectText((f) => (f.sections[1].extra = 1), /extra|Unrecognized/i)
     reject((d) => (d.sections[1].bars[0].chords[0].beat = 5), /past the bar/)
     reject((d) => (d.form = ['nope']), /unknown section "nope"/)
     reject(
@@ -54,17 +51,11 @@ describe('gladmusic file', () => {
     expect(() => parseMusicFile('{')).toThrow(/not JSON/)
   })
 
-  it('music schema file matches the zod schema', () => {
-    const path = fileURLToPath(new URL('../schema/gladmusic-4.json', import.meta.url))
-    expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual(gladmusicJsonSchema())
-  })
-
-  it('a section mix is schema 4 and names known tracks', () => {
+  it('a section mix names known tracks', () => {
     const doc = newScore()
     const track = doc.tracks[0]!.id
     doc.sections[0]!.mix = { [track]: { gainDb: -6, mute: true } }
     const text = serializeText(doc)
-    expect(JSON.parse(text).schema).toBe(4)
     expect(parseMusicFile(text).sections[0]!.mix).toEqual({ [track]: { gainDb: -6, mute: true } })
     doc.sections[0]!.mix = { ghost: { mute: true } }
     expect(() => parseMusicFile(serialize(doc))).toThrow('sections[0].mix.ghost')

@@ -3,6 +3,7 @@
 // Space, hyphen and Tab are drawn and saved, one undo step each; the Marks tab's Lyrics
 // button opens the field on a phone-sized window too.
 import { expect, test, type Page } from '@playwright/test'
+import { parseMusicFile, type NoteEvent } from '@gladoffice/music-core'
 import { editor, fallbackFileApis, openFile, saveDownload } from './helpers'
 
 const sample = 'fixtures/music/morning-light.gladmusic'
@@ -12,16 +13,11 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-interface Event {
-  pitch: number | null
-  lyric?: { text: string; syllabic?: string }[]
-}
-const barsOfA = (bytes: Buffer): Event[][] => {
-  const doc = JSON.parse(bytes.toString('utf8')) as {
-    sections: { id: string; bars: { notes: Record<string, Event[]> }[] }[]
-  }
-  return doc.sections.find((s) => s.id === 'a')!.bars.map((bar) => bar.notes.melody ?? [])
-}
+/** section a's melody, bar by bar, in a saved file */
+const barsOfA = (bytes: Buffer): NoteEvent[][] =>
+  parseMusicFile(bytes)
+    .sections.find((s) => s.id === 'a')!
+    .bars.map((bar) => bar.notes.melody ?? [])
 
 async function openSample(page: Page) {
   await openFile(page, sample)

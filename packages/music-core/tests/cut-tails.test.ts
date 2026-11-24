@@ -167,19 +167,16 @@ describe('music cut tails', () => {
     expect(peak(uncut.left, GAP + SR, AFTER)).toBeGreaterThan(1e-3)
   }, 60_000)
 
-  it('a file with cutTails round-trips and an older file reads unchanged', () => {
+  it('a file with cutTails round-trips and a file without it reads unchanged', () => {
     const doc = ok(gapPiece(), [
       { op: 'set_section_mix', section: 'gap', cutTails: true },
       { op: 'set_section_mix', section: 'b', track: 'keys', cutTails: true },
     ])
     const text = serializeText(doc)
-    expect(text).toContain('"schema": 4')
     const back = parseMusicFile(text)
     expect(back.sections[1]!.cutTails).toBe(true)
     expect(back.sections[2]!.mix).toEqual({ keys: { cutTails: true } })
     expect(serializeText(back)).toBe(text)
-    // a schema 3 file cannot say it
-    expect(() => parseMusicFile(text.replace('"schema": 4', '"schema": 3'))).toThrow(/cutTails|mix/)
     const sample = parseMusicFile(sampleBytes())
     expect(serializeText(parseMusicFile(serializeText(sample)))).toBe(serializeText(sample))
     expect(serializeText(sample)).not.toContain('cutTails')

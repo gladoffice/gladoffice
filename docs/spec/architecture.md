@@ -2069,7 +2069,7 @@ Nothing is published to npm yet. When the `gladoffice` package is published, a
 prerelease goes out under the `alpha` or `beta` dist-tag (`npm publish --tag alpha`),
 never under `latest`.
 
-Format and schema versions (`.glad` schema 3, music schema 4), protocol versions
+Format and schema versions (`.glad` schema 3, music schema 1), protocol versions
 (bridge protocol v1) and feature generations ("responsive v2", "motion v3") are not
 release versions and keep their own numbers.
 

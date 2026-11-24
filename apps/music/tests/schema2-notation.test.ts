@@ -42,7 +42,6 @@ const bar = (events: NoteEvent[], extra: Partial<Bar> = {}): Bar => ({
 })
 function score(bars: Bar[]) {
   const doc = newScore()
-  doc.schema = 2
   doc.global.bpm = 120
   doc.sections = [{ id: 'a', name: 'A', bars }]
   return doc

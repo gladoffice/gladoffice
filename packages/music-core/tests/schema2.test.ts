@@ -2,7 +2,6 @@
 // Schema 2: classical notation (docs/spec/music.md, Schema 2).
 import { describe, expect, it } from 'vitest'
 import {
-  MusicFileError,
   applyMusicOps,
   arrange,
   beatAt,
@@ -135,32 +134,9 @@ function everything(): MusicDoc {
 }
 
 describe('music schema 2 file', () => {
-  it('music file writes schema 1 unless a schema 2 feature is used', () => {
-    const plain = score([four()])
-    expect(serializeText(plain)).toContain('"schema": 1')
-    const tuplet = ok(plain, [{ op: 'add_tuplet', section: 'a', bar: 1, note: 1 }])
-    const text = serializeText(tuplet)
-    expect(text).toContain('"schema": 2')
-    expect(parseMusicFile(text).schema).toBe(2)
-  })
-
-  it('music parse refuses a schema 2 field in a schema 1 file', () => {
-    const doc = JSON.parse(serializeText(score([four()])))
-    doc.sections[0].bars[0].tempo = 90
-    expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(MusicFileError)
-    expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(/sections\[0\]\.bars\[0\]\.tempo/)
-    delete doc.sections[0].bars[0].tempo
-    doc.sections[0].bars[0].notes.melody[0].dur = { base: 32 }
-    expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(/needs schema 2/)
-    doc.schema = 2
-    expect(() => parseMusicFile(JSON.stringify(doc))).not.toThrow()
-  })
-
   it('music parse rejects a tuplet group that does not close', () => {
     const bad = (events: NoteEvent[], message: RegExp) => {
-      const doc = JSON.parse(serializeText(score([events])))
-      doc.schema = 2
-      expect(() => parseMusicFile(JSON.stringify(doc))).toThrow(message)
+      expect(() => parseMusicFile(serializeText(score([events])))).toThrow(message)
     }
     const t = { n: 3, m: 2, unit: 8 } as const
     // runs past n × unit
@@ -514,7 +490,7 @@ describe('music schema 2 arrange', () => {
       [64, 0, 2],
       [64, 2, 2],
     ])
-    expect(serializeText(partial)).toContain('"tie": [60]')
+    expect(serializeText(partial)).toContain('"C4+E4/2~C4 C4+E4/2"')
     expect(
       parseMusicFile(serializeText(partial)).sections[0]!.bars[0]!.notes.melody![0]!.tie,
     ).toEqual([60])

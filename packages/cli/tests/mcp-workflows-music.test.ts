@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { parseMusicFile } from '@gladoffice/music-core'
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
@@ -166,7 +167,7 @@ describe('mcp music workflow', () => {
     expect(moonlight.key).toMatch(/C# minor|C♯ minor/)
     const out = join(dir, 'moonlight.gladmusic')
     await ok('music_library_open', { id: 'classical-beethoven-moonlight-1', out })
-    const doc = JSON.parse(readFileSync(out, 'utf8'))
+    const doc = parseMusicFile(readFileSync(out))
     expect(JSON.stringify(doc.meta)).not.toMatch(/GPT|Astra|xhigh|Claude|Opus|Sonnet/i)
     const read = await ok('music_read', { file: out })
     expect(read.detail.key).toBe('C# minor')

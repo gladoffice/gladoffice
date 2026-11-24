@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * `.gladmusic` files (docs/spec/music.md, File format): the strict parse gate, the
- * stable serializer and the zod schema the published JSON Schema is generated from.
+ * `.gladmusic` files (docs/spec/music/format-ops.md, File format): the strict gate over
+ * the score `readMusicText` reads, and `serialize`, which writes with `writeMusicText`.
  */
 import { z } from 'zod'
-import { sectionMixFields, writeSectionMix } from './section-mix'
+import { FILE_SCHEMA, MusicFileError, readMusicText, writeMusicText } from './file-text'
+import { sectionMixFields } from './section-mix'
 import {
   ARTICULATIONS,
-  BASIC_DYNAMICS,
   DURATION_BASES,
   DYNAMICS,
   LYRIC_VERSES,
@@ -15,9 +15,6 @@ import {
   OTTAVAS,
   ornamentNeeds,
   PRESET_NAMES,
-  SCHEMA_VERSION,
-  SCHEMA_VERSIONS,
-  SCHEMA4_ARTICULATIONS,
   TRACK_CLEFS,
   VOICE_NUMBERS,
   barTicks,
@@ -28,14 +25,8 @@ import {
   tupletWritten,
   validDuration,
   voiceEvents,
-  type AutoPattern,
-  type Bar,
-  type Duration,
   type MusicDoc,
   type NoteEvent,
-  type PatternOverrides,
-  type SchemaVersion,
-  type Track,
   type Tuplet,
 } from './model'
 
@@ -267,7 +258,7 @@ const trackSchema = z.strictObject({
 
 const musicDocSchema = z.strictObject({
   format: z.literal('gladmusic'),
-  schema: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+  schema: z.literal(FILE_SCHEMA),
   meta: z.strictObject({
     title: z.string().max(200),
     composer: z.string().max(200).optional(),
@@ -319,23 +310,7 @@ const musicDocSchema = z.strictObject({
   }),
 })
 
-/** The published JSON Schema of `.gladmusic` (packages/music-core/schema/gladmusic-4.json). */
-export function gladmusicJsonSchema(): Record<string, unknown> {
-  return {
-    $id: `https://gladoffice.com/schema/gladmusic-${SCHEMA_VERSION}.json`,
-    title: `GladOffice music score (.gladmusic), schemas 1 to ${SCHEMA_VERSION}`,
-    ...(z.toJSONSchema(musicDocSchema, { io: 'input' }) as Record<string, unknown>),
-  }
-}
-
-export class MusicFileError extends Error {
-  constructor(
-    message: string,
-    readonly path: string,
-  ) {
-    super(path ? `${path}: ${message}` : message)
-  }
-}
+export { MusicFileError }
 
 const pathText = (path: readonly PropertyKey[]) =>
   path.reduce<string>(
@@ -344,163 +319,19 @@ const pathText = (path: readonly PropertyKey[]) =>
     '',
   )
 
-/** The strict gate: a valid score, or `MusicFileError` with the JSON path. */
+/** The strict gate: a valid score, or `MusicFileError` with the path in the score model. */
 export function parseMusicFile(input: Uint8Array | string): MusicDoc {
   const text =
     typeof input === 'string' ? input : new TextDecoder('utf-8', { fatal: true }).decode(input)
-  let raw: unknown
-  try {
-    raw = JSON.parse(text.replace(/^\uFEFF/, ''))
-  } catch (error) {
-    throw new MusicFileError(`not JSON (${(error as Error).message})`, '')
-  }
-  const head = raw as { format?: unknown; schema?: unknown } | null
-  if (!head || typeof head !== 'object' || head.format !== 'gladmusic')
-    throw new MusicFileError('not a .gladmusic file ("format" must be "gladmusic")', 'format')
-  if (!SCHEMA_VERSIONS.includes(head.schema as SchemaVersion))
-    throw new MusicFileError(
-      `unsupported schema version ${JSON.stringify(head.schema)} (this app reads ${SCHEMA_VERSIONS.join(' and ')})`,
-      'schema',
-    )
-  const parsed = musicDocSchema.safeParse(raw)
+  const parsed = musicDocSchema.safeParse(readMusicText(text))
   if (!parsed.success) {
     const issue = parsed.error.issues[0]!
     throw new MusicFileError(issue.message, pathText(issue.path))
   }
   const doc = parsed.data as MusicDoc
-  if (doc.schema < 4) {
-    const path = schema4Path(doc)
-    if (path)
-      throw new MusicFileError(`needs schema 4 (the file says "schema": ${doc.schema})`, path)
-  }
-  if (doc.schema < 3) {
-    const path = schema3Path(doc)
-    if (path)
-      throw new MusicFileError(`needs schema 3 (the file says "schema": ${doc.schema})`, path)
-  }
-  if (doc.schema === 1) {
-    const path = schema2Path(doc)
-    if (path) throw new MusicFileError('needs schema 2 (the file says "schema": 1)', path)
-  }
   validateReferences(doc)
   return doc
 }
-
-const EVENT_V2: (keyof NoteEvent)[] = [
-  'chord',
-  'voice',
-  'tuplet',
-  'grace',
-  'art',
-  'dyn',
-  'hairpin',
-  'pedal',
-]
-const BAR_V2: (keyof Bar)[] = [
-  'key',
-  'timeSig',
-  'partial',
-  'tempo',
-  'ramp',
-  'repeatStart',
-  'repeatEnd',
-  'ending',
-  'segno',
-  'jump',
-  'fine',
-  'toCoda',
-  'coda',
-]
-
-/** The JSON path of the first schema 2 feature the score uses, or undefined. */
-export function schema2Path(doc: MusicDoc): string | undefined {
-  if (doc.meta.source) return 'meta.source'
-  for (const [s, section] of doc.sections.entries())
-    for (const [b, bar] of section.bars.entries()) {
-      const at = `sections[${s}].bars[${b}]`
-      const field = BAR_V2.find((k) => bar[k] !== undefined)
-      if (field) return `${at}.${field}`
-      for (const [trackId, events] of Object.entries(bar.notes))
-        for (const [e, event] of events.entries()) {
-          const here = `${at}.notes.${trackId}[${e}]`
-          const key = EVENT_V2.find((k) => event[k] !== undefined)
-          if (key) return `${here}.${key}`
-          if (event.dur.base > 16 || event.dur.dots === 2) return `${here}.dur`
-          if (Array.isArray(event.tie)) return `${here}.tie`
-        }
-    }
-  return undefined
-}
-
-const EVENT_V3: (keyof NoteEvent)[] = [
-  'slur',
-  'hairpinText',
-  'trem',
-  'orn',
-  'tech',
-  'ottava',
-  'words',
-  'rehearsal',
-]
-
-/** The JSON path of the first schema 3 feature the score uses, or undefined. */
-export function schema3Path(doc: MusicDoc): string | undefined {
-  const source = doc.meta.source
-  if (source?.others) return 'meta.source.others'
-  if (source?.record !== undefined) return 'meta.source.record'
-  const kind = source?.deviations.findIndex(
-    (d) => d.kind === 'repaired' || d.kind === 'differs' || d.kind === 'corrected',
-  )
-  if (kind !== undefined && kind >= 0) return `meta.source.deviations[${kind}].kind`
-  for (const [s, section] of doc.sections.entries())
-    for (const [b, bar] of section.bars.entries()) {
-      const at = `sections[${s}].bars[${b}]`
-      if (bar.tempoAt !== undefined) return `${at}.tempoAt`
-      for (const [trackId, events] of Object.entries(bar.notes))
-        for (const [e, event] of events.entries()) {
-          const here = `${at}.notes.${trackId}[${e}]`
-          const key = EVENT_V3.find((k) => event[k] !== undefined)
-          if (key) return `${here}.${key}`
-          if (event.dyn && !(BASIC_DYNAMICS as readonly string[]).includes(event.dyn))
-            return `${here}.dyn`
-        }
-    }
-  return undefined
-}
-
-const EVENT_V4: (keyof NoteEvent)[] = ['arp', 'chordVel', 'pedalAt', 'lyric', 'blend']
-
-/** The JSON path of the first schema 4 field or value the score uses, or undefined. */
-export function schema4Path(doc: MusicDoc): string | undefined {
-  if (doc.master.compression !== undefined) return 'master.compression'
-  const clef = doc.tracks.findIndex((t) => t.clef !== undefined)
-  if (clef >= 0) return `tracks[${clef}].clef`
-  for (const [s, section] of doc.sections.entries()) {
-    if (section.mix) return `sections[${s}].mix`
-    if (section.cutTails) return `sections[${s}].cutTails`
-    const contexts = sectionContexts(doc, section)
-    for (const [b, bar] of section.bars.entries()) {
-      const at = `sections[${s}].bars[${b}]`
-      if (bar.partial !== undefined && bar.partial > barTicks(contexts[b]!.timeSig))
-        return `${at}.partial`
-      if ((bar.tempoAt?.length ?? 0) > 16) return `${at}.tempoAt`
-      for (const [trackId, events] of Object.entries(bar.notes))
-        for (const [e, event] of events.entries()) {
-          const here = `${at}.notes.${trackId}[${e}]`
-          const key = EVENT_V4.find((k) => event[k] !== undefined)
-          if (key) return `${here}.${key}`
-          if ((event.voice ?? 1) > 4) return `${here}.voice`
-          if (event.tuplet && (event.tuplet.n > 16 || event.tuplet.m > 16)) return `${here}.tuplet`
-          if (event.art?.some((a) => SCHEMA4_ARTICULATIONS.includes(a))) return `${here}.art`
-        }
-    }
-  }
-  return undefined
-}
-
-/** The lowest schema that holds the score (docs/spec/music.md, File format). */
-export const requiredSchema = (doc: MusicDoc): SchemaVersion =>
-  schema4Path(doc) ? 4 : schema3Path(doc) ? 3 : schema2Path(doc) ? 2 : 1
 
 /** Tuplet groups close exactly; grace notes are notes, untied and outside a group's count. */
 function validateVoice(events: NoteEvent[], at: (index: number) => string): void {
@@ -705,275 +536,9 @@ export function validateReferences(doc: MusicDoc): void {
 
 // ── serializing ───────────────────────────────────────────────────────
 
-/** A copy with every object's keys in the file's order; records follow the track order. */
-function canonical(doc: MusicDoc): MusicDoc {
-  const trackOrder = doc.tracks.map((t) => t.id)
-  const byTracks = <T>(record: Record<string, T>): Record<string, T> => {
-    const keys = Object.keys(record)
-    const sorted = [
-      ...trackOrder.filter((id) => keys.includes(id)),
-      ...keys.filter((k) => !trackOrder.includes(k)),
-    ]
-    return Object.fromEntries(sorted.map((k) => [k, record[k] as T]))
-  }
-  const dur = (d: Duration): Duration =>
-    d.dots ? { base: d.base, dots: d.dots } : { base: d.base }
-  const event = (e: NoteEvent): NoteEvent => ({
-    pitch: e.pitch,
-    ...(e.chord ? { chord: [...e.chord] } : {}),
-    dur: dur(e.dur),
-    ...(e.tie ? { tie: e.tie === true ? e.tie : [...e.tie] } : {}),
-    ...(e.vel !== undefined ? { vel: e.vel } : {}),
-    ...(e.voice ? { voice: e.voice } : {}),
-    ...(e.tuplet ? { tuplet: { n: e.tuplet.n, m: e.tuplet.m, unit: e.tuplet.unit } } : {}),
-    ...(e.grace ? { grace: e.grace } : {}),
-    ...(e.art ? { art: [...e.art] } : {}),
-    ...(e.dyn ? { dyn: e.dyn } : {}),
-    ...(e.hairpin ? { hairpin: e.hairpin } : {}),
-    ...(e.pedal ? { pedal: e.pedal } : {}),
-    ...(e.slur
-      ? {
-          slur: {
-            ...(e.slur.start ? { start: [...e.slur.start] } : {}),
-            ...(e.slur.end ? { end: [...e.slur.end] } : {}),
-          },
-        }
-      : {}),
-    ...(e.hairpinText
-      ? {
-          hairpinText: {
-            text: e.hairpinText.text,
-            ...(e.hairpinText.dashes ? { dashes: true as const } : {}),
-          },
-        }
-      : {}),
-    ...(e.trem
-      ? {
-          trem: {
-            marks: e.trem.marks,
-            ...(e.trem.pair ? { pair: true as const } : {}),
-            ...(e.trem.unmeasured ? { unmeasured: true as const } : {}),
-          },
-        }
-      : {}),
-    ...(e.orn
-      ? {
-          orn: {
-            type: e.orn.type,
-            ...(e.orn.upper !== undefined ? { upper: e.orn.upper } : {}),
-            ...(e.orn.lower !== undefined ? { lower: e.orn.lower } : {}),
-            ...(e.orn.accUpper !== undefined ? { accUpper: e.orn.accUpper } : {}),
-            ...(e.orn.accLower !== undefined ? { accLower: e.orn.accLower } : {}),
-            ...(e.orn.line ? { line: true as const } : {}),
-          },
-        }
-      : {}),
-    ...(e.tech ? { tech: e.tech } : {}),
-    ...(e.ottava ? { ottava: e.ottava } : {}),
-    ...(e.words ? { words: [...e.words] } : {}),
-    ...(e.rehearsal !== undefined ? { rehearsal: e.rehearsal } : {}),
-    ...(e.arp ? { arp: e.arp } : {}),
-    ...(e.chordVel ? { chordVel: [...e.chordVel] } : {}),
-    ...(e.pedalAt ? { pedalAt: e.pedalAt.map((p) => ({ at: p.at, pedal: p.pedal })) } : {}),
-    ...(e.lyric
-      ? {
-          lyric: e.lyric.map((l) => ({
-            text: l.text,
-            ...(l.verse !== undefined && l.verse !== 1 ? { verse: l.verse } : {}),
-            ...(l.syllabic ? { syllabic: l.syllabic } : {}),
-            ...(l.extend ? { extend: true as const } : {}),
-          })),
-        }
-      : {}),
-    ...(e.blend ? { blend: true as const } : {}),
-  })
-  // voice by voice, each in its order
-  const voiced = (events: NoteEvent[]) =>
-    VOICE_NUMBERS.flatMap((v) => voiceEvents(events, v).map(event))
-  const pattern = (p: AutoPattern | null): AutoPattern | null => {
-    if (!p) return null
-    switch (p.role) {
-      case 'pad':
-        return { role: p.role, low: p.low }
-      case 'arp':
-        return {
-          role: p.role,
-          low: p.low,
-          rootLow: p.rootLow,
-          order: [...p.order],
-          rate: p.rate,
-          velocities: [...p.velocities],
-        }
-      case 'bass':
-        return {
-          role: p.role,
-          low: p.low,
-          hits: p.hits.map((h) => ({ beat: h.beat, dur: h.dur, interval: h.interval })),
-        }
-      case 'drums':
-        return {
-          role: p.role,
-          steps: [...p.steps],
-          ...(p.pitch !== undefined ? { pitch: p.pitch } : {}),
-        }
-    }
-  }
-  const overrides = (o: PatternOverrides | undefined) =>
-    o
-      ? {
-          patterns: Object.fromEntries(
-            Object.entries(byTracks(o)).map(([k, v]) => [k, pattern(v)]),
-          ),
-        }
-      : {}
-  const bar = (b: Bar): Bar => ({
-    ...(b.key !== undefined ? { key: b.key } : {}),
-    ...(b.timeSig ? { timeSig: [b.timeSig[0], b.timeSig[1]] } : {}),
-    ...(b.partial !== undefined ? { partial: b.partial } : {}),
-    ...(b.tempo !== undefined ? { tempo: b.tempo } : {}),
-    ...(b.ramp ? { ramp: { bpm: b.ramp.bpm, bars: b.ramp.bars } } : {}),
-    ...(b.tempoAt ? { tempoAt: b.tempoAt.map((t) => ({ at: t.at, bpm: t.bpm })) } : {}),
-    ...(b.segno ? { segno: b.segno } : {}),
-    ...(b.coda ? { coda: b.coda } : {}),
-    ...(b.repeatStart ? { repeatStart: b.repeatStart } : {}),
-    ...(b.ending ? { ending: [...b.ending] } : {}),
-    ...(b.chords ? { chords: b.chords.map((c) => ({ beat: c.beat, symbol: c.symbol })) } : {}),
-    notes: Object.fromEntries(Object.entries(byTracks(b.notes)).map(([k, v]) => [k, voiced(v)])),
-    ...overrides(b.patterns),
-    ...(b.repeatEnd !== undefined ? { repeatEnd: b.repeatEnd } : {}),
-    ...(b.fine ? { fine: b.fine } : {}),
-    ...(b.toCoda ? { toCoda: b.toCoda } : {}),
-    ...(b.jump ? { jump: b.jump } : {}),
-  })
-  const params = (t: Track) => {
-    const specs = Object.keys(paramSpecs(t.instrument.preset))
-    const keys = Object.keys(t.instrument.params)
-    return Object.fromEntries(
-      [...specs.filter((k) => keys.includes(k)), ...keys.filter((k) => !specs.includes(k))].map(
-        (k) => [k, t.instrument.params[k]!],
-      ),
-    )
-  }
-  const { reverb } = doc.master
-  return {
-    format: doc.format,
-    schema: requiredSchema(doc),
-    meta: {
-      title: doc.meta.title,
-      ...(doc.meta.composer !== undefined ? { composer: doc.meta.composer } : {}),
-      ...(doc.meta.source
-        ? {
-            source: {
-              url: doc.meta.source.url,
-              ...(doc.meta.source.edition !== undefined
-                ? { edition: doc.meta.source.edition }
-                : {}),
-              license: doc.meta.source.license,
-              deviations: doc.meta.source.deviations.map((d) => ({
-                kind: d.kind,
-                ...(d.part !== undefined ? { part: d.part } : {}),
-                ...(d.measure !== undefined ? { measure: d.measure } : {}),
-                what: d.what,
-                ...(d.explained !== undefined ? { explained: d.explained } : {}),
-              })),
-              ...(doc.meta.source.others
-                ? {
-                    others: doc.meta.source.others.map((o) => ({
-                      url: o.url,
-                      ...(o.edition !== undefined ? { edition: o.edition } : {}),
-                      license: o.license,
-                    })),
-                  }
-                : {}),
-              ...(doc.meta.source.record !== undefined ? { record: doc.meta.source.record } : {}),
-            },
-          }
-        : {}),
-    },
-    global: {
-      bpm: doc.global.bpm,
-      key: doc.global.key,
-      timeSig: [doc.global.timeSig[0], doc.global.timeSig[1]],
-    },
-    seed: doc.seed,
-    sections: doc.sections.map((s) => ({
-      id: s.id,
-      name: s.name,
-      bars: s.bars.map(bar),
-      ...overrides(s.patterns),
-      ...writeSectionMix(s, byTracks),
-    })),
-    form: [...doc.form],
-    tracks: doc.tracks.map((t) => ({
-      id: t.id,
-      name: t.name,
-      kind: t.kind,
-      ...(t.role ? { role: t.role } : {}),
-      ...(t.pattern ? { pattern: pattern(t.pattern)! } : {}),
-      instrument: { preset: t.instrument.preset, params: params(t) },
-      mix: {
-        gainDb: t.mix.gainDb,
-        pan: t.mix.pan,
-        reverbSend: t.mix.reverbSend,
-        mute: t.mix.mute,
-        solo: t.mix.solo,
-      },
-      ...(t.clef ? { clef: t.clef } : {}),
-    })),
-    master: {
-      reverb: {
-        decay: reverb.decay,
-        preDelayMs: reverb.preDelayMs,
-        damping: reverb.damping,
-        wet: reverb.wet,
-      },
-      driveDb: doc.master.driveDb,
-      gainDb: doc.master.gainDb,
-      limiter: doc.master.limiter,
-      ...(doc.master.compression !== undefined ? { compression: doc.master.compression } : {}),
-    },
-  }
-}
-
-const entries = (value: Record<string, unknown>) =>
-  Object.entries(value).filter(([, v]) => v !== undefined)
-
-/** A number as JSON writes it, with float noise rounded off. */
-function num(value: number): string {
-  return JSON.stringify(Math.round(value * 1e6) / 1e6)
-}
-
-function inline(value: unknown): string {
-  if (typeof value === 'number') return num(value)
-  if (Array.isArray(value)) return `[${value.map(inline).join(', ')}]`
-  if (value && typeof value === 'object')
-    return `{${entries(value as Record<string, unknown>)
-      .map(([k, v]) => `${JSON.stringify(k)}: ${inline(v)}`)
-      .join(', ')}}`
-  return JSON.stringify(value)
-}
-
-const WIDTH = 96
-
-function pretty(value: unknown, indent: string, prefix: number): string {
-  const flat = inline(value)
-  if (flat.length + indent.length + prefix <= WIDTH || !value || typeof value !== 'object')
-    return flat
-  const inner = `${indent}  `
-  if (Array.isArray(value))
-    return `[\n${value.map((v) => inner + pretty(v, inner, 0)).join(',\n')}\n${indent}]`
-  const rows = entries(value as Record<string, unknown>).map(([k, v]) => {
-    const key = `${JSON.stringify(k)}: `
-    return inner + key + pretty(v, inner, key.length)
-  })
-  return `{\n${rows.join(',\n')}\n${indent}}`
-}
-
-/** The file's text: stable key order, short objects on one line, a final newline. */
-export function serializeText(doc: MusicDoc): string {
-  return `${pretty(canonical(doc), '', 0)}\n`
-}
+/** The file's text (`writeMusicText`). */
+export const serializeText = writeMusicText
 
 export function serialize(doc: MusicDoc): Uint8Array {
-  return new TextEncoder().encode(serializeText(doc))
+  return new TextEncoder().encode(writeMusicText(doc))
 }

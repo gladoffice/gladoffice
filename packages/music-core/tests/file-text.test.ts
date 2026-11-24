@@ -1,0 +1,202 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import {
+  MusicFileError,
+  newScore,
+  parseMusicFile,
+  readMusicText,
+  writeMusicText,
+  type MusicDoc,
+  type NoteEvent,
+} from '../src'
+import { readEvents, readPattern, writeEvents, writePattern } from '../src/file-text'
+import { sample } from './helpers'
+
+/** A score of one notes track and one drum track, its first bar holding `events`. */
+function score(events: NoteEvent[] = [], bar: Partial<MusicDoc['sections'][0]['bars'][0]> = {}) {
+  const doc = newScore('Text')
+  const melody = doc.tracks.find((t) => t.kind === 'notes')!.id
+  doc.sections[0]!.bars[0] = { ...doc.sections[0]!.bars[0]!, ...bar }
+  if (events.length) doc.sections[0]!.bars[0]!.notes[melody] = events
+  return { doc, melody }
+}
+
+const roundTrip = (doc: MusicDoc) => {
+  const text = writeMusicText(doc)
+  expect(parseMusicFile(text)).toEqual(doc)
+  expect(writeMusicText(parseMusicFile(text))).toBe(text)
+  return text
+}
+
+describe('gladmusic compact text', () => {
+  it("the compact format writes the spec's example and reads it back", () => {
+    const { doc, melody } = score([
+      { pitch: 66, dur: { base: 4 }, dyn: 'mf', slur: { start: [1] } },
+      { pitch: 66, dur: { base: 4 } },
+      { pitch: 67, dur: { base: 4 } },
+      { pitch: 69, dur: { base: 4 } },
+    ])
+    doc.global.key = 'D major'
+    doc.sections[0]!.bars[0]!.chords = [
+      { beat: 1, symbol: 'D' },
+      { beat: 3, symbol: 'A' },
+    ]
+    const text = roundTrip(doc)
+    expect(text).toContain('"bars": [\n        "D A@3",')
+    expect(text).toContain(`"${melody}": [\n          "F#4/4;mf;(1 F#4/4 G4/4 A4/4",`)
+    expect(text.endsWith('}\n')).toBe(true)
+    // the sample score too
+    roundTrip(sample())
+  })
+
+  it('every event field round-trips through an event string', () => {
+    const events: NoteEvent[] = [
+      {
+        pitch: 60,
+        chord: [64, 67],
+        dur: { base: 2, dots: 1 },
+        tie: [64],
+        vel: 0.787402,
+        tuplet: { n: 3, m: 2, unit: 8 },
+        art: ['staccato', 'accent', 'tenuto', 'fermata', 'staccatissimo', 'marcato'],
+        dyn: 'sfpp',
+        hairpin: 'cresc',
+        pedal: 'change',
+        slur: { start: [2, 3], end: [1] },
+        hairpinText: { text: 'molto cresc.', dashes: true },
+        trem: { marks: 3, pair: true, unmeasured: true },
+        orn: { type: 'invertedTurn', upper: 62, lower: 59, accUpper: -1, accLower: 0 },
+        tech: 'pizz',
+        ottava: '15mb',
+        words: ['dolce', 'Allegro, ma non troppo'],
+        rehearsal: 'A 1',
+        arp: 'down',
+        chordVel: [0.5, 0.25],
+        pedalAt: [
+          { at: 48, pedal: 'up' },
+          { at: 96, pedal: 'down' },
+        ],
+        lyric: [
+          { text: 'Twin', syllabic: 'begin' },
+          { text: 'kle', verse: 2, syllabic: 'middle', extend: true },
+          { text: '-odd_', verse: 3, syllabic: 'end' },
+          { text: 'star', verse: 4 },
+        ],
+      },
+      { pitch: 62, dur: { base: 16, dots: 2 }, tie: true, voice: 2, grace: 'appoggiatura' },
+      { pitch: null, dur: { base: 64 }, voice: 8 },
+      {
+        pitch: 64,
+        chord: [67],
+        dur: { base: 1 },
+        blend: true,
+        orn: { type: 'trill', upper: 65, line: true },
+      },
+    ]
+    const line = writeEvents(events, 'C major')
+    expect(readEvents(line)).toEqual([events[0], events[3], events[1], events[2]])
+    expect(line).toMatch(/^C4\+E4\+G4\/2\.~E4@0\.787402;3:2\/8;staccato;accent;/)
+    expect(line).toContain(';1);(2;(3;')
+    expect(line).toContain(';lyric=Twin-;lyric2=-kle-_;lyric3=-{-odd_};lyric4=star')
+    expect(line).toContain(' v2: D4/16..~;appoggiatura v8: r/64')
+    expect(readEvents('')).toEqual([])
+  })
+
+  it('bar strings round-trip every bar mark and braced chord symbols', () => {
+    const { doc } = score([], {
+      key: 'B minor',
+      timeSig: [3, 4],
+      partial: 96,
+      tempo: 72.5,
+      ramp: { bpm: 60, bars: 2 },
+      tempoAt: [
+        { at: 24, bpm: 70 },
+        { at: 48, bpm: 68 },
+      ],
+      segno: true,
+      coda: true,
+      repeatStart: true,
+      ending: [1, 2],
+      chords: [
+        { beat: 1, symbol: 'Bm' },
+        { beat: 2, symbol: 'coda' },
+        { beat: 3, symbol: 'N.C. x' },
+        { beat: 3, symbol: 'A@b' },
+      ],
+      repeatEnd: 3,
+      fine: true,
+      toCoda: true,
+      jump: 'ds',
+    })
+    const text = writeMusicText(doc)
+    expect(text).toContain(
+      '"key={B minor} timeSig=3/4 partial=96 tempo=72.5 ramp=60:2 tempoAt=24:70,48:68 segno coda repeatStart ending=1,2 Bm {coda}@2 {N.C. x}@3 {A@b}@3 repeatEnd=3 fine toCoda jump=ds"',
+    )
+    expect(readMusicText(text)).toEqual(doc)
+  })
+
+  it('pattern strings round-trip every role and silent', () => {
+    const patterns = [
+      null,
+      { role: 'pad', low: 48 },
+      { role: 'arp', low: 55, rootLow: 43, order: [0, 1, 2, 1], rate: 8, velocities: [0.8, 0.6] },
+      { role: 'bass', low: 36, hits: [{ beat: 0, dur: 1.5, interval: -5 }] },
+      { role: 'bass', low: 36, hits: [] },
+      { role: 'drums', steps: [0.9, 0, 0.4, 0] },
+      { role: 'drums', steps: [1], pitch: 42 },
+    ] as const
+    for (const p of patterns) expect(readPattern(writePattern(p as never))).toEqual(p)
+    expect(writePattern(patterns[2] as never)).toBe(
+      'arp low=55 rootLow=43 order=0,1,2,1 rate=8 velocities=0.8,0.6',
+    )
+    const doc = sample()
+    const drum = doc.tracks.find((t) => t.role === 'drums')!.id
+    doc.sections[1]!.bars[1]!.patterns = { [drum]: null }
+    doc.sections[1]!.patterns = { [drum]: { role: 'drums', steps: [1, 0, 0, 0] } }
+    const text = roundTrip(doc)
+    expect(text).toContain(
+      `"barPatterns": {\n        "${drum}": [\n          null,\n          "silent",`,
+    )
+  })
+
+  it('text with spaces, braces and backslashes is braced and escaped', () => {
+    const words = ['a b', 'x}y', 'back\\slash', 'semi;colon', 'eq=1', 'at@', '{open']
+    const line = writeEvents([{ pitch: 60, dur: { base: 4 }, words }], 'C major')
+    expect(line).toBe(
+      'C4/4;words={a b};words={x\\}y};words={back\\\\slash};words={semi;colon};words={eq=1};words={at@};words={{open}',
+    )
+    expect(readEvents(line)[0]!.words).toEqual(words)
+  })
+
+  it('a grammar error names the bar string and the token', () => {
+    const text = writeMusicText(sample())
+    const broken = text.replace('"D5/4', '"D5/3')
+    expect(() => parseMusicFile(broken)).toThrow(MusicFileError)
+    expect(() => parseMusicFile(broken)).toThrow(
+      /sections\[\d+\]\.notes\.\w+\[\d+\]: "3" is not a duration/,
+    )
+    expect(() => parseMusicFile(text.replace('"D5/4', '"H5/4'))).toThrow(/"H5" is not a pitch/)
+    expect(() => parseMusicFile(text.replace('"D5/4', '"D5/4;wobble'))).toThrow(
+      /"wobble" is not a mark/,
+    )
+  })
+
+  it("pitches are spelled in the bar's key and any spelling reads", () => {
+    expect(writeEvents([{ pitch: 70, dur: { base: 4 } }], 'F major')).toBe('Bb4/4')
+    expect(writeEvents([{ pitch: 70, dur: { base: 4 } }], 'E major')).toBe('A#4/4')
+    expect(writeEvents([{ pitch: 0, dur: { base: 4 } }], 'C major')).toBe('C-1/4')
+    for (const name of ['B#3', 'C4', 'Dbb4']) expect(readEvents(`${name}/4`)[0]!.pitch).toBe(60)
+    expect(readEvents('Cb5/4')[0]!.pitch).toBe(71)
+    // a key change inside a section respells the bars after it
+    const { doc, melody } = score([{ pitch: 70, dur: { base: 1 } }], { key: 'F major' })
+    expect(writeMusicText(doc)).toContain(`"${melody}": [\n          "Bb4/1"`)
+  })
+
+  it('a JSON score of the old layout is refused', () => {
+    const old = { ...newScore(), schema: 4 }
+    expect(() => parseMusicFile(JSON.stringify(old))).toThrow(/unsupported schema version 4/)
+    expect(() => parseMusicFile(JSON.stringify({ ...newScore() }))).toThrow(
+      /sections\[0\]\.bars\[0\]: expected a string/,
+    )
+  })
+})

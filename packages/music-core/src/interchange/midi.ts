@@ -218,7 +218,7 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
   const initialMeter = meters.filter((m) => m.at === 0).at(-1)
   const doc: MusicDoc = {
     format: 'gladmusic',
-    schema: 2,
+    schema: 1,
     meta: { title: options.title ?? file.names.find(Boolean) ?? 'Untitled' },
     global: { bpm: tempos[0]?.bpm ?? 120, timeSig: initialMeter?.sig ?? [4, 4], key: 'C major' },
     seed: 1,

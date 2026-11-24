@@ -2,7 +2,7 @@
 // The staff as VexFlow draws it (docs/spec/music.md, Editor). jsdom has no canvas, so
 // text metrics come from a stub; line positions do not depend on them.
 import { beforeAll, describe, expect, it } from 'vitest'
-import { newScore, parseKey, parseMusicFile, type NoteEvent } from '@gladoffice/music-core'
+import { newScore, parseKey, parseMusicFile, serializeText, type NoteEvent } from '@gladoffice/music-core'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { MARGIN } from '../src/layout'
 import { layoutScore } from '../src/full-score'
@@ -69,7 +69,7 @@ describe('music layout', () => {
   it('auto-only scores show their accompaniment staves', () => {
     const score = newScore()
     score.tracks = score.tracks.filter((track) => track.kind === 'auto')
-    const systems = layoutScore(parseMusicFile(JSON.stringify(score)), 800)
+    const systems = layoutScore(parseMusicFile(serializeText(score)), 800)
     for (const system of systems) {
       expect(Number.isFinite(system.spec.width)).toBe(true)
       for (const bar of system.spec.bars) {
@@ -79,7 +79,7 @@ describe('music layout', () => {
     }
     expect(systems.length).toBeGreaterThan(0)
     expect(systems[0]!.spec.staves.every((st) => st.light)).toBe(true)
-    expect(layoutScore(parseMusicFile(JSON.stringify(score)), 800, false)).toEqual([])
+    expect(layoutScore(parseMusicFile(serializeText(score)), 800, false)).toEqual([])
   })
 
   it('lays every system out within the page and gives every notes track a staff', () => {

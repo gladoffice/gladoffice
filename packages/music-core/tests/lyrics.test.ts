@@ -90,7 +90,6 @@ describe('music lyrics', () => {
     expect(lyric(2, 4)).toEqual([{ text: 'you', extend: true }])
     expect(lyric(3, 1)).toBeUndefined()
     expect(lyric(3, 2)).toEqual([{ text: 'dear' }])
-    expect(serializeText(doc)).toContain('"schema": 4')
     doc = undoable(doc, [
       { op: 'set_lyric', section: 'a', bar: 1, note: 1, text: null },
       { op: 'set_lyric', section: 'a', bar: 1, note: 1, verse: 2, text: null },
@@ -106,23 +105,16 @@ describe('music lyrics', () => {
     ).toMatch(/1 syllable/)
   })
 
-  it('music file writes schema 4 for lyrics and blended chords and refuses them in schema 3', () => {
+  it('music file round-trips lyrics and blended chords', () => {
     const doc = undoable(tune(), [
       { op: 'set_lyric', section: 'a', bar: 1, note: 1, text: 'la' },
       { op: 'set_note', section: 'a', bar: 3, note: 1, chord: ['D5', 'F#5'], blend: true },
     ])
     const text = serializeText(doc)
-    expect(text).toContain('"schema": 4')
-    expect(text).toContain('"lyric": [{"text": "la"}]')
-    expect(text).toContain('"blend": true')
+    expect(text).toContain('"C4/4;lyric=la ')
+    expect(text).toContain(';blend')
+    expect(parseMusicFile(text)).toEqual(doc)
     expect(serializeText(parseMusicFile(text))).toBe(text)
-    expect(() => parseMusicFile(text.replace('"schema": 4', '"schema": 3'))).toThrow(/lyric/)
-    const blendOnly = serializeText(
-      undoable(tune(), [
-        { op: 'set_note', section: 'a', bar: 3, note: 1, chord: ['D5'], blend: true },
-      ]),
-    )
-    expect(() => parseMusicFile(blendOnly.replace('"schema": 4', '"schema": 3'))).toThrow(/blend/)
   })
 
   it('music parse refuses a lyric on a rest, a repeated verse and a blend without a chord', () => {
@@ -130,16 +122,9 @@ describe('music lyrics', () => {
       undoable(tune(), [{ op: 'set_lyric', section: 'a', bar: 1, note: 1, text: 'la' }]),
     )
     const edit = (from: string, to: string) => () => parseMusicFile(text.replace(from, to))
-    expect(
-      edit(
-        '{"pitch": 60, "dur": {"base": 4}, "lyric"',
-        '{"pitch": null, "dur": {"base": 4}, "lyric"',
-      ),
-    ).toThrow(/rest/)
-    expect(edit('"lyric": [{"text": "la"}]', '"lyric": [{"text": "la"}, {"text": "lo"}]')).toThrow(
-      /verse/,
-    )
-    expect(edit('"lyric": [{"text": "la"}]', '"blend": true')).toThrow(/blend/)
+    expect(edit('"C4/4;lyric=la', '"r/4;lyric=la')).toThrow(/rest/)
+    expect(edit(';lyric=la', ';lyric=la;lyric=lo')).toThrow(/verse/)
+    expect(edit(';lyric=la', ';blend')).toThrow(/blend/)
     expect(
       rejected(tune(), [{ op: 'set_note', section: 'a', bar: 1, note: 1, blend: true }]).error,
     ).toMatch(/chord/)

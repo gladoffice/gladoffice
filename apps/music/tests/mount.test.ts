@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { AgentLaunchRequest, EditorContext, OfficeFile } from '@gladoffice/platform'
-import { parseMusicFile } from '@gladoffice/music-core'
+import { parseMusicFile, serializeText } from '@gladoffice/music-core'
 import { mountEditor } from '../src/index'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { en } from '../src/strings'
@@ -191,7 +191,7 @@ describe('music editor', () => {
     const host = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(
       host,
-      context(musicFile(new TextEncoder().encode(JSON.stringify(doc)))),
+      context(musicFile(new TextEncoder().encode(serializeText(doc)))),
     )
     try {
       const exported = vi.fn()

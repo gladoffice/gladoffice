@@ -6,26 +6,32 @@ Part of [music.md](../music.md).
 
 ## File format
 
-`.gladmusic`, MIME `application/vnd.gladoffice.music+json`. UTF-8 JSON with
-`"format": "gladmusic"` and `"schema": 1`, `2`, `3` or `4`. It is not a `.glad` kind: `.glad` belongs to
-the artboard. It is in `textFormats` (`packages/platform/src/platform.ts`), so it is never
-offered as plain text to rename.
+`.gladmusic`, MIME `application/vnd.gladoffice.music+json`. A UTF-8 JSON document with
+`"format": "gladmusic"` and `"schema": 1`: a small JSON envelope for the structure (meta,
+global settings, form, tracks, master, sections) in which the notes, chords, bar marks
+and auto patterns are compact text, **one string per bar** (owner decision, 2026-11-23,
+before the first public release: the JSON of one object per note event made a large
+classical piece 1.77 MB). It stays plain text, so a person, an AI and git read it, and
+every JSON tool still opens it. It is not a `.glad` kind: `.glad` belongs to the
+artboard. It is in `textFormats` (`packages/platform/src/platform.ts`), so it is never
+offered as plain text to rename. A score holds no binary media (samples are synthesized
+from the instrument tables), so there is no container.
 
-- `serialize(doc)` writes keys in a fixed order, two-space indented, with every object or
-  array that fits in 96 characters on one line (each note event on one line), and a final
-  newline. `parseMusicFile` then `serialize` gives the same bytes.
-- **Versions.** `serialize` writes the lowest schema that holds the score: 1 when it
-  uses nothing of schema 2, so a phase 1 app still opens it; 2 otherwise, which a phase
-  1 app refuses with its "unsupported schema version" message instead of a confusing
-  unknown key; 3 when it uses a schema 3 mark, which an app that reads only 1 and 2
-  refuses the same way; 4 when it uses a schema 4 field or value: `master.compression`,
-  a track's `clef`, a voice above 4, staccatissimo, marcato, `arp`, `chordVel`, `pedalAt`, `lyric`, `blend`, a `partial`
-  longer than the bar, more than 16 `tempoAt` changes in a bar or a tuplet above 16,
-  which an app that reads up to 3 refuses the same way. The parser reads all four; a
-  file that says a lower schema than a field or value it uses needs is refused with
-  that field's path.
-- `parseMusicFile(bytes | text)` is the strict gate: unknown keys, wrong types, an
-  unknown `format`, a `schema` other than 1 to 4, unknown track ids in `notes` or `patterns`,
+There is one version. Nothing was released before it, so the JSON of one object per
+event that development used (its "schemas" 1 to 4) is not read; the feature groups of
+the score model keep the names Schema 2, 3 and 4 (score-model.md) only as names. The
+repository's scores were converted by `packages/music-library/scripts/compact-format.ts`.
+
+- `readMusicText(text)` (`packages/music-core/src/file-text.ts`) turns the text into the
+  score model, `writeMusicText(doc)` writes it; `parseMusicFile(bytes | text)` reads and
+  then runs the strict gate below, and `serialize(doc)` / `serializeText(doc)` write.
+  `readMusicText(writeMusicText(doc))` deep-equals `doc` for every score the gate accepts,
+  and `parseMusicFile` then `serializeText` gives the same bytes. Empty containers that
+  mean the same as none (a bar's `chords: []`, an empty `patterns` or section `mix`, an
+  empty `slur`) and a lyric's `verse: 1` are written as absent.
+- `parseMusicFile` is the strict gate: text that does not follow the grammar below,
+  unknown keys, wrong types, an unknown `format`, a `schema` other than 1, unknown track
+  ids in `notes` or `patterns`,
   notes for an auto track, duplicate ids, `form` naming an unknown section, a duration
   outside the allowed set, a tuplet group that does not close, a grace note that is a
   rest, tied or starts a tuplet, an ornament without the auxiliary its type needs,
@@ -35,17 +41,175 @@ offered as plain text to rename.
   increasing inside their event, a lyric on a rest or two lyrics of one verse on a note,
   a `blend` on a rest, a grace note, a single pitch or with `chordVel`, a chord beat
   past its bar's time signature, a pattern
-  that does not fit its role, or a parameter name the preset does not have, all throw `MusicFileError` with the JSON path. Values that are
+  that does not fit its role, or a parameter name the preset does not have, all throw
+  `MusicFileError` with the path in the score model (`sections[0].bars[3].notes.melody[2].dur`);
+  a grammar error names the bar's string in the file (`sections[0].notes.melody[3]`) and
+  the token. Values that are
   well-formed but questionable (a bar that is not full, a note out of an instrument's
   range, an unknown chord symbol, a parameter out of range) open, and `check` reports
   them.
 - A score has at most 512 bars per section, 64 sections and 256 form entries;
   structural ops reject growth past these shared file limits atomically, including
   the form entry appended when a section is added or duplicated.
-- The JSON Schema is generated from the same zod schema into
-  `packages/music-core/schema/gladmusic-4.json` (`bun run --filter @gladoffice/music-core
-schema`); a test fails when the committed file differs. `gladmusic-1.json` to
-  `gladmusic-3.json` stay as published for schemas 1 to 3 and are no longer generated.
+
+### The envelope
+
+Keys in this order; objects that fit in 96 characters are on one line, every element
+of an array of objects (a track, a deviation) is on one line, and every bar string is on
+its own line, so a change to one bar is a one-line diff.
+
+```json
+{
+  "format": "gladmusic",
+  "schema": 1,
+  "meta": {"title": "Ode", "composer": "L. van Beethoven"},
+  "global": {"bpm": 112, "key": "D major", "timeSig": [4, 4]},
+  "seed": 7,
+  "form": ["a", "a"],
+  "tracks": [
+    {"id": "melody", "name": "Violin", "kind": "notes", "instrument": {"preset": "violin", "params": {}}, "mix": {"gainDb": 0, "pan": 0, "reverbSend": 0.2, "mute": false, "solo": false}},
+    {"id": "kick", "name": "Kick", "kind": "auto", "role": "drums", "pattern": "drums steps=0.9,0,0,0,0.7,0,0,0,0.9,0,0,0,0.7,0,0,0", "instrument": {"preset": "kick", "params": {}}, "mix": {"gainDb": -3, "pan": 0, "reverbSend": 0, "mute": false, "solo": false}}
+  ],
+  "master": {"reverb": {"decay": 1.8, "preDelayMs": 20, "damping": 0.5, "wet": 0.18}, "driveDb": 1.6, "gainDb": 0, "limiter": true},
+  "sections": [
+    {
+      "id": "a",
+      "name": "Theme",
+      "bars": [
+        "D A@3",
+        "D A@3 repeatEnd=2"
+      ],
+      "notes": {
+        "melody": [
+          "F#4/4;mf;(1 F#4/4 G4/4 A4/4",
+          "A4/4 G4/4 F#4/4 E4/4;1) v2: D4/2 C#4/2"
+        ]
+      },
+      "barPatterns": {"kick": [null, "silent"]}
+    }
+  ]
+}
+```
+
+- `meta`, `global`, `seed`, `form` and `master` are the score model's (score-model.md).
+- A track is the model's track, except that an auto track's `pattern` is a pattern
+  string (below).
+- A section is `id`, `name`, then:
+  - `bars`: one bar string per bar (below); their number is the section's bar count.
+  - `notes` (notes tracks): per track, one event string per bar, or `null` where the bar
+    does not hold the track (a full-bar rest; `""` is a bar that holds it with no
+    events). A track no bar of the section holds is left out.
+  - `barPatterns` (auto tracks; written only when a bar overrides one): per track, one
+    pattern string per bar, or `null` where the bar does not override it.
+  - `patterns` (the section's own overrides), `mix` and `cutTails`, as in the model, a
+    pattern written as a pattern string.
+
+### Bar strings
+
+Tokens separated by one space, in this order: the changes at the bar's start, the chord
+symbols, the marks at its end. An empty string is a bar with none.
+
+| Token                           | Model                                  |
+| ------------------------------- | -------------------------------------- |
+| `key=TEXT`                      | `key` (`key={B minor}`)                |
+| `timeSig=3/4`                   | `timeSig`                              |
+| `partial=96`                    | `partial` (ticks, 192 a whole)         |
+| `tempo=96`                      | `tempo` (BPM)                          |
+| `ramp=80:4`                     | `ramp` (BPM : bars)                    |
+| `tempoAt=96:100,144:90`         | `tempoAt` (tick : BPM, …)              |
+| `segno` `coda` `repeatStart`    | the flags                              |
+| `ending=1,2`                    | `ending`                               |
+| `SYMBOL` or `SYMBOL@BEAT`       | a chord at beat 1, or at `BEAT`; in their stored order |
+| `repeatEnd=2`                   | `repeatEnd`                            |
+| `fine` `toCoda`                 | the flags                              |
+| `jump=dc` `jump=ds`             | `jump`                                 |
+
+A token that is none of the marks is a chord symbol; a symbol that would read as a mark
+or holds a character outside bare text is braced (`{coda}`, `{N.C. 2}@3`).
+
+### Event strings
+
+The events of one notes track in one bar, separated by one space: voice 1's first, then
+each other voice's after `v2:` … `v8:`, each voice in its order (grace notes where they
+stand). An event is one token with no space outside braced text:
+
+```
+event   = pitches "/" dur [tie] ["@" vel] *(";" mark)
+pitches = "r" | pitch *("+" pitch)        ; r: a rest; pitch first, then chord, in order
+pitch   = letter [accidental] octave      ; C4 = 60, B#3 = 60, C-1 = 0; # ## b bb
+dur     = base *2"."                      ; 1 2 4 8 16 32 64, one or two dots
+tie     = "~" [pitch *("+" pitch)]        ; ~ ties every pitch, ~E4+G4 only those
+vel     = number                          ; 0 to 1; none: 1
+```
+
+Pitches are spelled as the bar's key spells them (`pitchName`, the names `music_read`
+shows); any spelling of a pitch reads. A number is written as JSON writes it, rounded to
+six decimals.
+
+| Mark                                                          | Model                                          |
+| ------------------------------------------------------------- | ---------------------------------------------- |
+| `3:2/8`                                                       | `tuplet` (n : m / unit) on a group's first event |
+| `acciaccatura` `appoggiatura`                                 | `grace`                                        |
+| `staccato` `accent` `tenuto` `fermata` `staccatissimo` `marcato` | `art`, one mark each, in order              |
+| `pppp` … `ffff`, `sf` `sfz` `sffz` `fz` `rf` `rfz` `fp` `sfp` `sfpp` `fzp` | `dyn`                    |
+| `hairpin=cresc` `hairpin=dim` `hairpin=end`                    | `hairpin`                                      |
+| `pedal=down` `pedal=up` `pedal=change`                        | `pedal`                                        |
+| `1)` … and then `(1` …                                        | `slur.end`, then `slur.start`, each in order   |
+| `hairpinText=TEXT`, then `dashes`                             | `hairpinText`                                  |
+| `trem=3`, `trem=1,pair`, `trem=2,unmeasured`                  | `trem`                                         |
+| `orn=trill,upper=E5,line`; `lower=`, `accUpper=-1`, `accLower=` | `orn` (auxiliaries as pitches)               |
+| `pizz` `arco`                                                 | `tech`                                         |
+| `ottava=8va` (`8vb` `15ma` `15mb` `end`)                       | `ottava`                                       |
+| `words=TEXT`, one mark per word entry, in order               | `words`                                        |
+| `rehearsal=TEXT`                                              | `rehearsal`                                    |
+| `arp=up` `arp=down`                                           | `arp`                                          |
+| `chordVel=0.5,0.62`                                           | `chordVel`                                     |
+| `pedalAt=48:up,96:down`                                       | `pedalAt` (ticks into the event : pedal, …)    |
+| `lyric=Twin-`, `lyric2=-kle_`, one per verse, in order        | `lyric` (below)                                |
+| `blend`                                                       | `blend`                                        |
+
+A lyric is `lyric` (verse 1) or `lyricN=` (verse N), then the syllable: a leading `-`
+for `middle` and `end`, a trailing `-` for `begin` and `middle`, then `_` for `extend`
+(`Twin-` begin, `-kle-` middle, `-kle` end, `star` a whole word, `star_` a held word).
+
+**Text.** `TEXT` (a key, a chord symbol, words, a rehearsal mark, a hairpin's words, a
+lyric's syllable) is written bare when it has no space and none of `{ } \ ; , = @`
+(and, for a syllable, does not start with `-` or end with `-` or `_`); otherwise it is
+braced, `{Allegro, ma non troppo}`, with `\}` and `\\` inside.
+
+### Pattern strings
+
+An auto track's pattern (`Track.pattern`, a section's or a bar's override) is its role,
+then its fields as `name=value` in the model's order; `silent` is `null` (the track is
+silent there). Pitches here are MIDI numbers, lists are comma-separated.
+
+```
+silent
+pad low=48
+arp low=55 rootLow=43 order=0,1,2,1 rate=8 velocities=0.8,0.6,0.7,0.6
+bass low=36 hits=0:1:0,2:1:7          ; beat : dur : interval, beats in quarters
+drums steps=0.9,0,0.4,0 pitch=42      ; pitch only when stored
+```
+
+### Examples
+
+```
+"C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1)"        a slurred phrase from mf
+"C4+E4+G4/2;arp=up r/4 G3/4~"                a rolled chord, a rest, a tied G
+"D5/16;acciaccatura C5/4 r/2."               a grace note before C5
+"E5/8;3:2/8 D5/8 C5/8 B4/4 r/4 v2: G4/2. r/4"  a triplet; voice 2 under it
+"A4/2;lyric=Hal-;lyric2=Glo- A4/2;lyric=-le-;lyric2=-ry"   two verses
+"r/1;words={Allegro, ma non troppo}"         a tempo word on a whole rest
+```
+
+Tests (`packages/music-core/tests/file-text.test.ts`): `the compact format writes the
+spec's example and reads it back`, `every event field round-trips through an event
+string`, `bar strings round-trip every bar mark and braced chord symbols`, `pattern
+strings round-trip every role and silent`, `text with spaces, braces and backslashes is
+braced and escaped`, `a grammar error names the bar string and the token`, `pitches are
+spelled in the bar's key and any spelling reads`, `a JSON score of the old layout is
+refused`; (`packages/music-library/tests/compact-format.test.ts`): `every library piece
+and fixture reads back deep-equal from its own text`.
 
 ## Op catalog
 
@@ -164,21 +328,20 @@ trem?, orn?, tech?, ottava?, words?, rehearsal?}`: `null` removes a mark; `art` 
   renders (`renderScore`), the CLI and the editor's playback (`MusicRenderer`, both its
   full and its progressive render) share the cut points (`tailCuts`,
   `packages/music-core/src/synth/cuts.ts`), so they agree. The file stores
-  `sections[].cutTails: true` and `sections[].mix.<track>.cutTails: true` (schema 4, like the
-  section mix). Tests (`packages/music-core/tests/cut-tails.test.ts`): `set_section_mix
+  `sections[].cutTails: true` and `sections[].mix.<track>.cutTails: true`, like the
+  section mix. Tests (`packages/music-core/tests/cut-tails.test.ts`): `set_section_mix
 cutTails sets and clears the cut for one track or the whole section`, `a gap section with
 cutTails after a ringing pad renders at digital silence after the fade`, `without cutTails
 the pad's release and the reverb tail ring into the gap`, `cutTails on one track cuts only
 that track's notes`, `the reverb takes the section's own sound after a cut`, `the editor's
 renderer and its progressive render match renderScore with cut tails`, `a file with
-cutTails round-trips and an older file reads unchanged`. Deleting
+cutTails round-trips and a file without it reads unchanged`. Deleting
   a track removes its section mix, duplicating copies it, freezing keeps it; duplicating a
   section copies its mix. Tests (`packages/music-core/tests/ops.test.ts`): `set_section_mix
 sets and clears a track's level and mute in one section`, `a section mix follows its track
 when it is deleted, duplicated or frozen`; (`packages/music-core/tests/synth.test.ts`):
   `a section mix mutes or lowers a track in that section only`;
-  (`packages/music-core/tests/file.test.ts`): `a section mix is schema 4 and names known
-tracks`.
+  (`packages/music-core/tests/file.test.ts`): `a section mix names known tracks`.
 - `set_note`'s `blend` (`true` or `false`) makes a chord sound as one voice (Lyrics and
   blended chords); a note without a chord cannot blend.
 - `move_notes {section, notes: [{bar, note, voice?}], track?, steps? | semitones?,
