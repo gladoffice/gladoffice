@@ -5,12 +5,14 @@
   import { noteMarkText } from '@gladoffice/docs-core/note-format'
   import { translate } from '@gladoffice/docs-core/i18n/locale'
   import type { PageNotesProps } from '../renderer/header-footer-ui'
+  import { appendNoteRuns } from '../renderer/note-dom'
   let {
     lang,
     kind,
     notes,
     skipIds,
     top = null,
+    area = null,
     numberOf,
     onEdit,
     onDelete,
@@ -18,6 +20,9 @@
   }: PageNotesProps = $props()
   let root = $state<HTMLDivElement>()
   const shown = $derived(notes.filter((note) => kind !== 'footnote' || !skipIds?.has(note.id)))
+  // the last page's footnotes at its bottom margin line, each entry in its resolved style
+  const anchored = $derived(kind === 'footnote' && area ? area : null)
+  const itemOf = $derived(new Map(anchored?.items.map((item) => [item.id, item]) ?? []))
   const editTip = $derived(
     translate(lang, kind === 'footnote' ? 'appEditFootnote' : 'appEditEndnote'),
   )
@@ -50,30 +55,52 @@
     class="page-notes"
     class:page-endnotes={kind === 'endnote'}
     class:page-endnotes-anchored={kind === 'endnote' && top != null}
-    style:top={kind === 'endnote' && top != null ? `${top}px` : undefined}
+    class:page-footnotes-anchored={!!anchored}
+    style:top={kind === 'endnote' && top != null
+      ? `${top}px`
+      : anchored
+        ? `${anchored.top}px`
+        : undefined}
+    style:left={anchored ? `${anchored.left}px` : undefined}
+    style:width={anchored ? `${anchored.width}px` : undefined}
   >
     {#each shown as note (note.id)}
-      <div class="page-note">
-        {#if !note.noRefMark}<sup
-            >{noteMarkText(
-              kind,
-              numberOf?.(note, notes.indexOf(note)) ?? notes.indexOf(note) + 1,
-            )}</sup
-          >{/if}
-        <span class="page-note-text">{note.text}</span>
-        <button
-          class="page-note-btn"
-          data-tip={editTip}
-          aria-label={editTip}
-          disabled={!canEdit}
-          onclick={() => act(note.id, false)}>✎</button
-        >
-        <button
-          class="page-note-btn"
-          data-tip={deleteTip}
-          aria-label={deleteTip}
-          disabled={!canEdit}
-          onclick={() => act(note.id, true)}>×</button
+      {@const item = itemOf.get(note.id)}
+      <div
+        class="page-note"
+        style:min-height={item ? `${item.height}px` : undefined}
+        style:font-size={item?.fontSizePt ? `${item.fontSizePt}pt` : undefined}
+        style:line-height={item?.lineHeightPx ? `${item.lineHeightPx}px` : undefined}
+        style:font-family={item?.fontFamily}
+      >
+        {#if item}<span
+            class="page-note-text"
+            {@attach (el) => {
+              appendNoteRuns(el, item, 'footnote')
+              return () => el.replaceChildren()
+            }}
+          ></span>{:else}{#if !note.noRefMark}<sup
+              >{noteMarkText(
+                kind,
+                numberOf?.(note, notes.indexOf(note)) ?? notes.indexOf(note) + 1,
+              )}</sup
+            >{/if}
+          <span class="page-note-text">{note.text}</span>{/if}
+        <span class="page-note-tools"
+          ><button
+            class="page-note-btn"
+            data-tip={editTip}
+            aria-label={editTip}
+            disabled={!canEdit}
+            onclick={() => act(note.id, false)}>✎</button
+          >
+          <button
+            class="page-note-btn"
+            data-tip={deleteTip}
+            aria-label={deleteTip}
+            disabled={!canEdit}
+            onclick={() => act(note.id, true)}>×</button
+          ></span
         >
       </div>
     {/each}

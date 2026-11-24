@@ -91,7 +91,14 @@ export function createDocumentLayout(
   actions: DocumentActions,
   late: DocumentLayoutLate,
 ) {
-  const { dirtyRef, setEndnotesAreaTop, setGapNoteIds, setHfMeasureEpoch, setLayoutFields } = panels
+  const {
+    dirtyRef,
+    setEndnotesAreaTop,
+    setFootnotesArea,
+    setGapNoteIds,
+    setHfMeasureEpoch,
+    setLayoutFields,
+  } = panels
   const {
     setZoom,
     scrollContainerRef,
@@ -230,13 +237,16 @@ export function createDocumentLayout(
     void [st.doc]
     return (() => {
       const cache = new Map<string, ReturnType<typeof resolveNoteStyle>>()
-      return (note?: Pick<NoteInfo, 'styleId' | 'spacing' | 'richParas'>) => {
+      return (note?: Pick<NoteInfo, 'styleId' | 'spacing' | 'indent' | 'richParas'>) => {
         const runStyle = noteRunStyle(note?.richParas)
-        const key = `${note?.styleId ?? ''}|${JSON.stringify(note?.spacing ?? null)}|${runStyle.fontFamily ?? ''}|${runStyle.sizeHalfPoints ?? ''}`
+        const key = `${note?.styleId ?? ''}|${JSON.stringify(note?.spacing ?? null)}|${JSON.stringify(note?.indent ?? null)}|${runStyle.fontFamily ?? ''}|${runStyle.sizeHalfPoints ?? ''}`
         let v = cache.get(key)
         if (!v) {
           v = st.doc
-            ? { ...resolveNoteStyle(st.doc.parsed, note?.styleId, note?.spacing), ...runStyle }
+            ? {
+                ...resolveNoteStyle(st.doc.parsed, note?.styleId, note?.spacing, note?.indent),
+                ...runStyle,
+              }
             : {}
           cache.set(key, v)
         }
@@ -257,6 +267,8 @@ export function createDocumentLayout(
           fontFamily?: string
           spaceBeforePx: number
           spaceAfterPx: number
+          indentLeftPx?: number
+          indentFirstLinePx?: number
         }
       >()
       return (fn: NoteInfo | undefined, no: number, sec: SectionSettings, kind: NoteKind) => {
@@ -272,6 +284,12 @@ export function createDocumentLayout(
           const lineHeightPx = noteLineHeightPx(sec.docGrid, style, eaFactor)
           const fontSizePt = style.sizeHalfPoints ? style.sizeHalfPoints / 2 : 10
           const fontFamily = style.fontFamily ? cssFontFamily(style.fontFamily) : undefined
+          const indent = {
+            ...(style.indentLeftTwips ? { indentLeftPx: twipsToPx(style.indentLeftTwips) } : {}),
+            ...(style.indentFirstLineTwips
+              ? { indentFirstLinePx: twipsToPx(style.indentFirstLineTwips) }
+              : {}),
+          }
           const height =
             measureNoteHeightDom(
               {
@@ -279,6 +297,7 @@ export function createDocumentLayout(
                 text: fn?.text ?? '',
                 spaceBeforePx,
                 spaceAfterPx,
+                ...indent,
                 ...(fn?.richParas ? { richParas: fn.richParas } : {}),
                 ...(fn?.noRefMark ? { noRefMark: true as const } : {}),
               },
@@ -302,6 +321,7 @@ export function createDocumentLayout(
             fontSizePt,
             spaceBeforePx,
             spaceAfterPx,
+            ...indent,
             ...(fontFamily ? { fontFamily } : {}),
           }
           cache.set(key, v)
@@ -594,6 +614,8 @@ export function createDocumentLayout(
             lineHeightPx: info.lineHeightPx,
             fontSizePt: info.fontSizePt,
             ...(info.fontFamily ? { fontFamily: info.fontFamily } : {}),
+            ...(info.indentLeftPx ? { indentLeftPx: info.indentLeftPx } : {}),
+            ...(info.indentFirstLinePx ? { indentFirstLinePx: info.indentFirstLinePx } : {}),
           })
         }
       }
@@ -621,6 +643,8 @@ export function createDocumentLayout(
           lineHeightPx: info.lineHeightPx,
           fontSizePt: info.fontSizePt,
           ...(info.fontFamily ? { fontFamily: info.fontFamily } : {}),
+          ...(info.indentLeftPx ? { indentLeftPx: info.indentLeftPx } : {}),
+          ...(info.indentFirstLinePx ? { indentFirstLinePx: info.indentFirstLinePx } : {}),
         }
       })
     })()
@@ -827,6 +851,7 @@ export function createDocumentLayout(
         comments: panels.comments,
         marginHandlersRef: late.marginHandlersRef,
         setEndnotesAreaTop,
+        setFootnotesArea,
         setGapNoteIds,
         setHfMeasureEpoch,
         setLayoutFields,

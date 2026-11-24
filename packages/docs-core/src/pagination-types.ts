@@ -545,6 +545,9 @@ export interface PageNoteItem {
   fontSizePt?: number
   /** resolved note font as a CSS family stack (run font over the style chain) */
   fontFamily?: string
+  /** resolved paragraph indents (px): left, and the first line relative to it (hanging < 0) */
+  indentLeftPx?: number
+  indentFirstLinePx?: number
   /** rich display runs (one group per paragraph); omitted for unformatted footnotes, rendering falls back to plain text */
   richParas?: Array<
     Array<{

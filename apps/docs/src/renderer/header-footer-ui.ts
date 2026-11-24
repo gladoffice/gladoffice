@@ -6,6 +6,7 @@ import type { HfEditorHandle } from '@gladoffice/docs-core/editor/hf-editor'
 import type { HfStripGeom } from '@gladoffice/docs-core/editor/hf-dom'
 import type { Properties } from 'csstype'
 import type { HfView } from './doc-state'
+import type { FootnoteArea } from './last-page-footnotes'
 
 export type HfValue = HeaderFooter
 export interface HfEditingInfo {
@@ -68,6 +69,8 @@ export interface PageNotesProps {
   notes: NoteInfo[]
   skipIds?: ReadonlySet<string>
   top?: number | null
+  /** footnotes: the last page's area at its bottom margin line, entries in their own style */
+  area?: FootnoteArea | null
   numberOf?: (note: NoteInfo, index: number) => number
   onEdit: (id: string) => void
   onDelete: (id: string) => void

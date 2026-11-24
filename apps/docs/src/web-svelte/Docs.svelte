@@ -436,6 +436,7 @@
                   canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
                   notes={vm.footnotes}
                   skipIds={vm.gapNoteIds}
+                  area={vm.footnotesArea}
                   numberOf={(n, i) => vm.noteNo('footnote', n.id, i)}
                   onEdit={(id) => vm.editNote('footnote', id)}
                   onDelete={(id) => vm.deleteNote('footnote', id)}

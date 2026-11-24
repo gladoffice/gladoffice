@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: Apache-2.0
+/** Note entries draw their paragraph indents (docs/spec/docs-word-fidelity.md, section 5). */
+import { expect, it } from 'vitest'
+import { makeGapNotesEl } from '../src/renderer/note-dom'
+
+it('a note entry draws its hanging indent', () => {
+  const entry = {
+    id: '1',
+    no: 1,
+    text: 'Footnote for lorem ipsum',
+    height: 32,
+    indentLeftPx: 48,
+    indentFirstLinePx: -48,
+  }
+  const area = makeGapNotesEl([entry], 0, 600, 48, 16, () => {})
+  const row = area.querySelector<HTMLElement>('.page-gap-note')!
+  expect(row.style.paddingLeft).toBe('48px')
+  expect(row.style.textIndent).toBe('-48px')
+  // the number stays the first thing on the first line
+  expect(row.querySelector('sup')?.textContent).toBe('1')
+})

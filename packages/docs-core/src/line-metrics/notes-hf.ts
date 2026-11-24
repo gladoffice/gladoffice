@@ -171,6 +171,9 @@ export interface NoteStyleOpts {
   lineRawTwips?: number
   spaceBeforeTwips?: number
   spaceAfterTwips?: number
+  /** paragraph indents (twips; hanging = negative first line) */
+  indentLeftTwips?: number
+  indentFirstLineTwips?: number
 }
 
 interface NoteStyleSource {
@@ -185,11 +188,14 @@ interface NoteStyleSource {
         lineRawTwips?: number
         spaceBeforeTwips?: number
         spaceAfterTwips?: number
+        indentLeftTwips?: number
+        indentFirstLineTwips?: number
       }
     }
   >
   docDefaults?: {
     sizeHalfPoints?: number
+    asciiFont?: string
     lineRule?: 'auto' | 'atLeast' | 'exact'
     lineRawTwips?: number
     spaceBeforeTwips?: number
@@ -203,6 +209,8 @@ interface NoteStyleSource {
  * applies a footnote style to note paragraphs that reference it — prod docs
  * exist where the FootnoteText style (10pt) is defined but 216/217 note
  * paragraphs carry no pStyle and render with Normal metrics (12pt, line 276).
+ * A style chain without a font takes the document default font, and a direct
+ * w:ind wins per attribute over the style's (docs-word-fidelity.md, section 5).
  */
 export function resolveNoteStyle(
   parsed: NoteStyleSource,
@@ -213,6 +221,7 @@ export function resolveNoteStyle(
     lineRule?: 'auto' | 'atLeast' | 'exact'
     lineRawTwips?: number
   },
+  directIndent?: { leftTwips?: number; firstLineTwips?: number },
 ): NoteStyleOpts {
   const style = (styleId ? parsed.styles?.get(styleId) : undefined) ?? parsed.styles?.get('Normal')
   const d = style?.display
@@ -220,13 +229,18 @@ export function resolveNoteStyle(
   // the line rule travels as a pair: a direct w:spacing w:line wins whole
   const lineRule = direct?.lineRawTwips ? direct.lineRule : (d?.lineRule ?? dd?.lineRule)
   const lineRawTwips = direct?.lineRawTwips ?? d?.lineRawTwips ?? dd?.lineRawTwips
+  const font = d?.font ?? dd?.asciiFont
+  const indentLeftTwips = directIndent?.leftTwips ?? d?.indentLeftTwips
+  const indentFirstLineTwips = directIndent?.firstLineTwips ?? d?.indentFirstLineTwips
   return {
     sizeHalfPoints: d?.sizeHalfPoints ?? dd?.sizeHalfPoints ?? 20,
-    ...(d?.font ? { fontFamily: d.font } : {}),
+    ...(font ? { fontFamily: font } : {}),
     ...(lineRule ? { lineRule } : {}),
     ...(lineRawTwips ? { lineRawTwips } : {}),
     spaceBeforeTwips: direct?.beforeTwips ?? d?.spaceBeforeTwips ?? dd?.spaceBeforeTwips ?? 0,
     spaceAfterTwips: direct?.afterTwips ?? d?.spaceAfterTwips ?? dd?.spaceAfterTwips ?? 0,
+    ...(indentLeftTwips ? { indentLeftTwips } : {}),
+    ...(indentFirstLineTwips ? { indentFirstLineTwips } : {}),
   }
 }
 
@@ -278,7 +292,7 @@ export function estimateFootnoteHeight(
       .map(({ fontAscii, ...r }) => (fontAscii ? { ...r, fontFamily: fontAscii } : r))
     total += computeLineMetrics({
       runs: nonEmpty,
-      availWidthPx: contentWidthPx - 40,
+      availWidthPx: contentWidthPx - 40 - Math.max(0, (style?.indentLeftTwips ?? 0) / 15),
       docGrid,
       defaultFontSizePt: style?.sizeHalfPoints ? style.sizeHalfPoints / 2 : 10,
       ...(style?.fontFamily ? { defaultFontFamily: style.fontFamily } : {}),

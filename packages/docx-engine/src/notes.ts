@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { decodeEntities, onOffTagIn } from './parse-xml-text'
 import { patchParagraphTexts } from './text-patch'
-import type { NoteInfo, NoteRun, TextOutline } from './types'
+import type { NoteInfo, NoteRun, StyleDisplay, TextOutline } from './types'
 import { escapeXmlAttr, escapeXmlText } from './xml-utils'
 
 /**
@@ -71,10 +71,13 @@ export function rootAttributes(
  */
 const NOTE_REF_MARK_RE = /<w:(?:footnote|endnote)Ref\b\s*\/?>/
 
+/** character styles by id (StyleInfo subset): a note run's w:rStyle formats it */
+export type NoteCharStyles = ReadonlyMap<string, { display?: StyleDisplay }>
+
 /** real notes (separator entries excluded), in file order */
-export function parseNotesXml(xml: string, kind: NoteKind): NoteInfo[] {
+export function parseNotesXml(xml: string, kind: NoteKind, styles?: NoteCharStyles): NoteInfo[] {
   return noteEntriesOf(xml, kind).map(({ id, text, xml: entryXml }) => {
-    const richParas = noteRichParas(entryXml)
+    const richParas = noteRichParas(entryXml, styles)
     const hasFormat = richParas.some((paras) =>
       paras.some(
         (r) =>
@@ -92,6 +95,7 @@ export function parseNotesXml(xml: string, kind: NoteKind): NoteInfo[] {
     )
     const styleId = /<w:pStyle w:val="([^"]+)"/.exec(entryXml)?.[1]
     const spacing = noteDirectSpacing(entryXml)
+    const indent = noteDirectIndent(entryXml)
     // Word draws the entry number only where a self-reference mark run exists
     // (empty-body notes keep their line but show no numeral — Word probe 2026-09-01)
     const noRefMark = !NOTE_REF_MARK_RE.test(entryXml)
@@ -102,6 +106,7 @@ export function parseNotesXml(xml: string, kind: NoteKind): NoteInfo[] {
       ...(styleId ? { styleId } : {}),
       ...(/ADDIN\s+(?:ZOTERO_|CSL_)/.test(entryXml) ? { zoteroField: true as const } : {}),
       ...(spacing ? { spacing } : {}),
+      ...(indent ? { indent } : {}),
       ...(noRefMark ? { noRefMark: true as const } : {}),
     }
   })
@@ -129,8 +134,27 @@ function noteDirectSpacing(entryXml: string): NoteInfo['spacing'] {
   }
 }
 
+/** direct w:ind of the first note paragraph (hanging kept as a negative first line) */
+function noteDirectIndent(entryXml: string): NoteInfo['indent'] {
+  const pPr = /<w:pPr>[\s\S]*?<\/w:pPr>/.exec(entryXml)?.[0]
+  const ind = pPr && /<w:ind\s[^>]*\/?>/.exec(pPr)?.[0]
+  if (!ind) return undefined
+  const num = (attr: string): number | undefined => {
+    const v = new RegExp(`\\bw:${attr}="(-?\\d+)"`).exec(ind)?.[1]
+    return v === undefined ? undefined : parseInt(v, 10)
+  }
+  const left = num('left') ?? num('start')
+  const hanging = num('hanging')
+  const firstLine = hanging !== undefined ? -hanging : num('firstLine')
+  if (left === undefined && firstLine === undefined) return undefined
+  return {
+    ...(left !== undefined ? { leftTwips: left } : {}),
+    ...(firstLine !== undefined ? { firstLineTwips: firstLine } : {}),
+  }
+}
+
 /** Display runs per paragraph (bold/italic/underline/strike, color, size); the footnote self-reference mark run is skipped */
-function noteRichParas(entryXml: string): NoteRun[][] {
+function noteRichParas(entryXml: string, styles?: NoteCharStyles): NoteRun[][] {
   const out: NoteRun[][] = []
   // the self-closing form first: the open-to-close alternative would swallow it
   const pRe = /<w:p(?:\s[^>]*)?\/>|<w:p[\s>][\s\S]*?<\/w:p>/g
@@ -143,10 +167,14 @@ function noteRichParas(entryXml: string): NoteRun[][] {
     while ((r = rRe.exec(p[0])) !== null) {
       const inner = r[1]
       if (NOTE_REF_MARK_RE.test(inner)) continue
-      const text = notePlainText(inner)
+      // tracked-deleted text (w:delText) is shown struck through, like Word's markup view;
+      // it stays out of the note's editable text
+      const deleted = notePlainText(inner, 'w:delText')
+      const text = notePlainText(inner) || deleted
       if (!text) continue
       const rPr = /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(inner)?.[0] ?? ''
       const run: NoteRun = { text }
+      if (text === deleted) run.strike = true
       const vertAlign = /<w:vertAlign\b[^>]*w:val="(superscript|subscript)"/.exec(rPr)?.[1]
       if (vertAlign) run.vertAlign = vertAlign as NoteRun['vertAlign']
       if (flag(rPr, 'b')) run.bold = true
@@ -167,6 +195,9 @@ function noteRichParas(entryXml: string): NoteRun[][] {
       else if (flag(rPr, 'smallCaps')) run.caps = 'small'
       const outline = noteTextOutline(rPr)
       if (outline) run.textOutline = outline
+      const rStyle = /<w:rStyle\s[^>]*w:val="([^"]+)"/.exec(rPr)?.[1]
+      const charStyle = rStyle ? styles?.get(rStyle)?.display : undefined
+      if (charStyle) withCharStyle(run, rPr, charStyle)
       runs.push(run)
     }
     out.push(runs)
@@ -178,6 +209,19 @@ function noteRichParas(entryXml: string): NoteRun[][] {
     if (out[0][0].text === '') out[0].shift()
   }
   return out
+}
+
+/** the run's character style fills what its own rPr leaves unset (Word: direct formatting wins) */
+function withCharStyle(run: NoteRun, rPr: string, style: StyleDisplay): void {
+  const own = (tag: string) => new RegExp(`<w:${tag}\\b`).test(rPr)
+  if (!own('b') && style.bold) run.bold = true
+  if (!own('i') && style.italic) run.italic = true
+  if (!own('u') && style.underline) run.underline = true
+  if (!own('strike') && style.strike) run.strike = true
+  if (!own('color') && style.color && style.color !== 'auto') run.color = style.color.toUpperCase()
+  if (!own('sz') && style.sizeHalfPoints) run.sizeHalfPoints = style.sizeHalfPoints
+  if (!own('rFonts') && style.fontAscii) run.fontAscii = style.fontAscii
+  if (!own('caps') && !own('smallCaps') && style.caps && style.caps !== 'none') run.caps = style.caps
 }
 
 /** w14:textOutline with a solid srgb fill (theme colours need the full parser) */
@@ -224,9 +268,9 @@ function noteEntriesOf(
   return out
 }
 
-function notePlainText(xml: string): string {
+function notePlainText(xml: string, tag = 'w:t'): string {
   const texts: string[] = []
-  const re = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g
+  const re = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'g')
   let m: RegExpExecArray | null
   while ((m = re.exec(xml)) !== null) texts.push(m[1])
   return decodeEntities(texts.join(''))
