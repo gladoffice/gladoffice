@@ -51,9 +51,10 @@ export interface KindEntry {
 /** Every kind, in the order of `listEditorKinds`. */
 export const kindRegistry = {
   // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md);
-  // Apple Pages opens through it as a new .docx copy (Alpha; docs/spec/viewers.md, More formats)
+  // Apple Pages opens through it as a new .docx copy (Alpha; docs/spec/viewers.md, More formats);
+  // .gladdoc is the git-friendly native format, a file or a folder (docs/spec/gladdoc.md)
   docs: {
-    extensions: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf', 'pages'],
+    extensions: ['docx', 'docm', 'dotx', 'dotm', 'gladdoc', 'doc', 'odt', 'rtf', 'pages'],
     typical: 4,
     openOnly: ['pages'],
     mimeTypes: [
@@ -66,6 +67,7 @@ export const kindRegistry = {
       'application/rtf',
       'text/rtf',
       'application/vnd.apple.pages',
+      'application/vnd.gladoffice.document+zip',
     ],
   },
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
