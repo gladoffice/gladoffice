@@ -362,10 +362,8 @@ export class EditorState {
   /** a row's first key as this platform writes it, for tooltips and menus */
   keyHint = (id: string) => {
     const row = this.keyRows.find((r) => r.id === id)
-    return row ? this.combo(row.keys[0]!) : ''
+    return row ? formatCombo(row.keys[0]!, IS_MAC, this.code) : ''
   }
-  /** a combo ('Shift+M') as this platform writes it */
-  combo = (keys: string) => formatCombo(keys, IS_MAC, this.code)
   shownTool = (g: RailGroup): ToolDef =>
     g.tools.find((def) => def.id === this.lastUsed[g.group.id]) ?? g.tools[0]!
   /** loads the animation's module (src/animation/) once; `opened`: the picture opened as an animation (autoplay) */

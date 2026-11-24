@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { platformShortcuts } from '@gladoffice/i18n'
   import { menuAt } from '@gladoffice/ui/menu-position'
   import Icon from '../Icon.svelte'
   import { choose, newAdjustmentLayer } from './commands'
@@ -43,7 +44,7 @@
     <!-- the group's keys once, not on every row (Tool rail) -->
     <div class="pe-flyout-keys" role="none" data-pe-flyout-keys>
       <kbd>{ed.flyout.group.group.letter}</kbd> · <kbd
-        >{ed.combo(`Shift+${ed.flyout.group.group.letter}`)}</kbd
+        >{platformShortcuts(`⇧${ed.flyout.group.group.letter}`, ed.code)}</kbd
       >
       {ed.t('toolNext')}
     </div>
