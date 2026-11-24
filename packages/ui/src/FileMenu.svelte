@@ -132,7 +132,7 @@
       separatorBefore: !viewer,
       onSelect: onOpen,
     },
-    // a design's .glad folder, where the shell offers it (docs/spec/shell.md, Files › Folders)
+    // a package folder (.gladdoc), in the desktop app only: the shell's offer names it
     ...(offer.openFolder
       ? [
           {

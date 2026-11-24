@@ -7,7 +7,8 @@
  */
 import { existsSync, statSync } from 'node:fs'
 import { basename } from 'node:path'
-import { unzipGlad, writeGladFolder, zipGlad } from '@gladoffice/platform/glad-container'
+import { packPackage, unpackPackage } from '@gladoffice/platform/package-folder'
+import { isGladPackage } from '@gladoffice/platform/zip-head'
 import { flagBool, type ParsedArgs } from '../args'
 import { parseDesign, readFolderEntries } from '../formats/design'
 import {
@@ -21,7 +22,7 @@ import {
   resolveOutput,
   writeChecked,
 } from '../fs'
-import { nodeFolder } from '../node-folder'
+import { writePackageFolder } from '../package-folder'
 import { assertNotOpen } from '../open-files'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
@@ -52,7 +53,7 @@ export async function pack(
   const entries = await readFolderEntries(path)
   const doc = await parseDesign(entries, path)
   const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
-  await writeChecked(output, zipGlad(entries))
+  await writeChecked(output, packPackage(entries))
   return {
     summary: `packed ${basename(path)} into ${basename(output)} (${doc.pages.length} page(s))`,
     outputPath: output,
@@ -70,7 +71,9 @@ export async function unpack(
   const path = resolveInput(file, ctx)
   let entries
   try {
-    entries = unzipGlad(readInput(path))
+    const bytes = readInput(path)
+    if (!isGladPackage(bytes)) throw new Error('not a GladOffice package')
+    entries = unpackPackage(bytes)
   } catch (err) {
     throw new CliError(
       EXIT.file,
@@ -89,8 +92,7 @@ export async function unpack(
       undefined,
       { reason: 'output_exists', suggestion: 'choose a new folder' },
     )
-  await assertNotOpen(realizedPath(output))
-  await writeGladFolder(nodeFolder(output), entries)
+  await writePackageFolder(output, entries)
   return {
     summary: `${update ? 'updated' : 'unpacked into'} ${basename(output)} (${doc.pages.length} page(s))`,
     outputPath: output,

@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Efekty vrstev (styly vrstev jako vržené stíny, tahy a záře) se nezachovají, takže PNG může vypadat jinak než ve Photoshopu."
+      "text": "Z efektů vrstev se vykreslí jen Vržený stín, Vytažení, Vnější záře a Překrytí barvou. Ostatní, například Vnitřní stín nebo Úkos, se vynechají, takže PNG může vypadat jinak než ve Photoshopu."
     },
     {
       "text": "16bitová a 32bitová PSD se omezí na 8 bitů na kanál."

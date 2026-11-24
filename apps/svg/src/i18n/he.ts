@@ -298,6 +298,10 @@ export default {
   'export.close': 'סגור את חלון הייצוא',
   'export.format': 'פורמט ייצוא',
   'export.animatedSvg': 'SVG מונפש',
+  'export.optimizedSvg': 'SVG ממוטב',
+  'io.svg.markupDiffers':
+    'קוד הסימון של הציור שונה מהעותק הפנימי של העורך (בעקבות שינוי באפליקציה אחרת או מיזוג ב-git). הציור נפתח מהעותק הפנימי, ולכן האנימציה נשמרה. שמירה תכתוב מחדש את קוד הסימון.',
+  'io.svg.openMarkup': 'פתח את קוד הסימון במקום זאת',
   'export.staticSvg': 'SVG סטטי',
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
@@ -516,8 +520,6 @@ export default {
   'io.svg.scriptSaved': 'הסקריפט של הקובץ נשמר יחד איתו.',
   'io.lottie.imported': 'אנימציית Lottie יובאה.',
   'io.lottie.previewOriginal': 'תצוגה מקדימה של האנימציה המקורית',
-  'io.svg.changedOutside':
-    'הקובץ שונה באפליקציה אחרת, ולכן נפתח מהציור שלו, והאנימציה בציר הזמן הוסרה.',
 
   'io.lottie.nonNumericAnimation':
     'האנימציה “{property}” בצומת “{node}” מכילה ערך לא מספרי ולכן דולגה.',

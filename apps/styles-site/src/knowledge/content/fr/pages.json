@@ -24,6 +24,9 @@
             "text": "Les raccourcis de zoom sont les mêmes dans PDF et les éditeurs à zone de travail (Présentation, Design, Site web et application, Vidéo, Image, SVG vectoriel, Musique et partitions) : Ctrl+= agrandit, Ctrl+− réduit, Ctrl+0 ajuste la page ou la zone de travail entière, Ctrl+Alt+0 l’ajuste à la largeur et Ctrl+Alt+1 l’affiche à 100 %. Ctrl+molette ou un pincement sur le pavé tactile permettent aussi de zoomer. Sur Mac, utilisez ⌘ à la place de Ctrl."
           },
           {
+            "text": "Dans Design, Site web et application, Présentation, Vidéo, Image et SVG vectoriel, des barres de défilement apparaissent sur la zone de travail si la page n’est pas entièrement visible. Faites glisser le curseur d’une barre pour déplacer la vue ou cliquez à côté pour avancer ou reculer d’environ un écran."
+          },
+          {
             "text": "**Convertir par lot**, la dernière carte de l’accueil, convertit plusieurs fichiers à la fois dans un format commun ou dans un format différent selon le type."
           },
           {

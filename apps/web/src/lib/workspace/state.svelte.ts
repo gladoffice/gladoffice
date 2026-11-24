@@ -399,7 +399,7 @@ export function startWorkspace(): void {
     const tab = activeTab()
     if (tab) beginRename(tab)
   })
-  // File › Open folder… in an editor in this page (docs/spec/shell.md, Files › Folders)
+  // File › Open folder… in an editor in this page (the desktop app; shell.md)
   window.addEventListener('gladoffice-open-folder-request', () => void openFolder())
   // File › Version history… in an editor in this page (docs/spec/version-history.md)
   window.addEventListener('gladoffice-version-history-request', () => {

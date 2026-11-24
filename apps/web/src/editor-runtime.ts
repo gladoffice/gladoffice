@@ -303,9 +303,14 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       outsideAi = outsideNames(data.names)
       handle?.setOutsideAi?.(outsideAi)
     } else if (data.type === 'file-menu') {
-      // the shell's offer as it sent it (fileMenuState), with the app flag
-      const { type: _type, ...offer } = data
-      globalThis.gladofficeFileMenu = { app: !!platform.app, ...offer }
+      globalThis.gladofficeFileMenu = {
+        app: !!platform.app,
+        fromTemplate: data.fromTemplate,
+        ...(data.newFrom ? { newFrom: data.newFrom } : {}),
+        openWith: data.openWith,
+        ...(data.versionHistory ? { versionHistory: data.versionHistory } : {}),
+        ...(data.openFolder ? { openFolder: data.openFolder } : {}),
+      }
     } else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {
       // asked while the editor loads, it takes the focus as it mounts: a hand-over after
@@ -514,13 +519,13 @@ window.addEventListener('gladoffice-open-request', () => send({ type: 'command',
 window.addEventListener('gladoffice-rename-request', () =>
   send({ type: 'command', command: 'rename' }),
 )
-// File › Open folder…: the shell opens a .glad folder (docs/spec/shell.md, Files › Folders)
-window.addEventListener('gladoffice-open-folder-request', () =>
-  send({ type: 'command', command: 'open-folder' }),
-)
 // File › Version history…: the shell's dialog (docs/spec/version-history.md)
 window.addEventListener('gladoffice-version-history-request', () =>
   send({ type: 'command', command: 'version-history' }),
+)
+// File › Open folder…, in the desktop app: the shell picks and opens it (shell.md)
+window.addEventListener('gladoffice-open-folder-request', () =>
+  send({ type: 'command', command: 'open-folder' }),
 )
 // File › New without a kind: a new document like this one (docs/spec/shell.md)
 window.addEventListener('gladoffice-new-request', (event) => {

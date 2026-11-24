@@ -20,6 +20,7 @@ import type {
   StoredHandle,
 } from './types'
 import type { PlatformOptions } from './platform'
+import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
 
 interface TauriInternals {
   invoke<T>(
@@ -150,6 +151,45 @@ function pathHandle(path: string): PathHandle {
   }
 }
 
+/** A path below a folder, with the folder's own separator. */
+const joinPath = (folder: string, name: string) =>
+  `${folder}${folder.includes('\\') && !folder.includes('/') ? '\\' : '/'}${name}`
+
+interface PathDirectoryHandle extends DirectoryHandleLike {
+  readonly path: string
+}
+
+/**
+ * A package folder the folder dialog granted (docs/spec/gladdoc.md, Folder form), shaped
+ * like a File System Access directory handle so the same package code reads and writes it;
+ * the native commands stay inside the granted folder.
+ */
+function pathDirectoryHandle(path: string): PathDirectoryHandle {
+  return {
+    kind: 'directory',
+    name: path.split(/[\\/]/).pop() || path,
+    path,
+    async *values() {
+      yield* await invoke<{ name: string; kind: 'file' | 'directory' }[]>('list_dir', { path })
+    },
+    async getFileHandle(name) {
+      return pathHandle(joinPath(path, name))
+    },
+    async getDirectoryHandle(name, options) {
+      const inner = joinPath(path, name)
+      if (options?.create) await invoke<void>('make_dir', { path: inner })
+      return pathDirectoryHandle(inner)
+    },
+    removeEntry: (name) => invoke<void>('remove_path', { path: joinPath(path, name) }),
+    async isSameEntry(other) {
+      return (other as Partial<PathDirectoryHandle> | undefined)?.path === path
+    },
+    async queryPermission() {
+      return 'granted'
+    },
+  }
+}
+
 /**
  * A document the user picked in Android's document picker: its `content://` address and
  * the name its provider gave it. It is only written, never read back: files open through
@@ -216,8 +256,7 @@ export const tauriPickers: BrowserPickers = {
   async showDirectoryPicker() {
     const path = await invoke<string | null>('pick_folder')
     if (!path) throw cancelled()
-    // a plain value: its files go through the folder commands (glad-folder-handle.ts)
-    return { kind: 'directory', name: path.split(/[\\/]/).pop() || path, path }
+    return pathDirectoryHandle(path)
   },
 }
 
@@ -241,15 +280,20 @@ export const documentPickers: BrowserPickers = {
  */
 export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
   const restore = <T>(store: StoreName, value: T): T => {
-    // a folder's handle is stored as it is (a plain value)
-    if (store !== 'handles' || !value || 'handle' in (value as object)) return value
-    const { id, path, uri, name } = value as unknown as {
+    if (store !== 'handles' || !value) return value
+    const { id, path, uri, name, folder } = value as unknown as {
       id: string
       path?: string
       uri?: string
       name?: string
+      folder?: true
     }
-    const handle = uri !== undefined ? documentHandle(uri, name ?? '') : pathHandle(path!)
+    const handle =
+      uri !== undefined
+        ? documentHandle(uri, name ?? '')
+        : folder
+          ? pathDirectoryHandle(path!)
+          : pathHandle(path!)
     return { id, handle } satisfies StoredHandle as unknown as T
   }
   return {
@@ -265,11 +309,15 @@ export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
         mutations.map((mutation) => {
           if (mutation.store !== 'handles' || !mutation.value) return mutation
           const { id, handle } = mutation.value as StoredHandle
-          if ('kind' in handle && handle.kind === 'directory') return mutation
           if ('uri' in handle) {
             const { uri, name } = handle as DocumentHandle
             return { ...mutation, value: { id, uri, name } }
           }
+          if (isDirectoryHandle(handle))
+            return {
+              ...mutation,
+              value: { id, path: (handle as PathDirectoryHandle).path, folder: true },
+            }
           return { ...mutation, value: { id, path: (handle as PathHandle).path } }
         }),
       )

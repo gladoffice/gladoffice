@@ -440,8 +440,7 @@ export default {
   errorUnsupported: 'Этот браузер не поддерживает это действие.',
   errorWrongExtension:
     'Выберите имя файла с расширением .{extension}. Смена расширения не преобразует файл.',
-  errorNotGladFolder:
-    '«{name}» — не папка с дизайном GladOffice. Выберите пустую папку или папку, в которую GladOffice сохранил дизайн.',
+  errorNotAPackage: '«{name}» не является папкой документа GladOffice.',
   starFile: 'Отметить «{name}» звёздочкой',
   unstarFile: 'Убрать звёздочку у «{name}»',
   removeRecent: 'Убрать «{name}» из списка',
@@ -634,8 +633,12 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Нотация ABC (.abc)',
   saveFormat_glad: 'Дизайн GladOffice (.glad)',
+  saveFormat_gladdoc: 'Документ GladOffice (.gladdoc)',
+  saveFormat_gladdoc_folder: 'Папка документа GladOffice (.gladdoc)',
+  saveFormat_glad_folder: 'Папка GladOffice (для Git)',
   saveFormat_lottie: 'Анимация Lottie (.json)',
   saveFormat_dotlottie: 'Анимация dotLottie (.lottie)',
+  saveFormat_svg_optimized: 'Оптимизированный SVG (.svg)',
   saveFormat_apng: 'Анимированный PNG (.apng)',
   saveFormat_slides_webp: 'Анимированный WebP (.webp)',
   saveFormat_design_webp: 'Анимированный WebP (.webp)',
@@ -706,7 +709,6 @@ export default {
   versionHistory: 'История версий',
   versionHistoryMenu: 'История версий…',
   openFolderMenu: 'Открыть папку…',
-  'saveFormat_glad-folder': 'Папка GladOffice (для Git)',
   versionsNone:
     'Версий пока нет. При каждом сохранении документа в историю на этом устройстве добавляется его версия.',
   versionPreview: 'Предварительный просмотр',

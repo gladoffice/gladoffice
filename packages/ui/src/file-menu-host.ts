@@ -28,8 +28,8 @@ export interface FileMenuOffer {
    */
   versionHistory?: string
   /**
-   * File › Open folder… in the interface language, for a design tab where `.glad` folders
-   * can be opened (docs/spec/shell.md, Files › Folders); the shell's word, as above
+   * File › Open folder… in the interface language, directly under Open…: the desktop app only
+   * (docs/spec/shell.md, New and Open with; gladdoc.md, Folder form)
    */
   openFolder?: string
 }

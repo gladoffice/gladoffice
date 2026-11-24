@@ -27,7 +27,7 @@
     },
     {
       "label": "Especificación",
-      "value": "Un esquema JSON en [gladoffice.com/schema/glad.json](/schema/glad.json)"
+      "value": "Un esquema JSON en [gladoffice.com/schema/glad.json](/schema/glad.json) y una descripción pública del formato, en versión preliminar: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

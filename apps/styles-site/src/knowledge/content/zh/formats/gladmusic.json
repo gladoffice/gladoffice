@@ -24,6 +24,10 @@
     {
       "label": "版本",
       "value": "一个版本，结构版本1"
+    },
+    {
+      "label": "规范",
+      "value": "公开格式说明（预览版）：[docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [

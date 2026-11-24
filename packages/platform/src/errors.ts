@@ -9,8 +9,7 @@ export type PlatformErrorCode =
   | 'unsupported'
   | 'wrong-extension'
   | 'io-error'
-  /** a folder that is neither empty nor a `.glad` folder (`name`; shell.md, Files › Folders) */
-  | 'not-glad-folder'
+  | 'not-a-package'
 
 export class PlatformError extends Error {
   /** What the code's text needs: `extension` (wrong-extension), `detail` (io-error). */

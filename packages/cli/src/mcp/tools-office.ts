@@ -32,6 +32,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       'out',
       'force',
+      { key: 'folder', kind: 'boolean', description: 'gladdoc: the folder form' },
       'password',
       'sheet',
       // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
@@ -42,6 +43,8 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         choices: ['folder', 'single'],
         description: 'html',
       },
+      // svg→svg: the Optimized SVG's options (docs/spec/svg-editor.md, Optimized SVG)
+      { key: 'svgo', description: 'svg→svg: options JSON' },
       // glad→mp4 (docs/spec/video.md, 6)
       { key: 'fps', kind: 'number', description: 'mp4 (default 30)' },
       { key: 'resolution', description: 'mp4: short side or page' },
@@ -176,7 +179,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Structure and text of a .docx as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows.',
+      'Structure and text of a .docx (or .gladdoc) as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       'range',
@@ -197,7 +200,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'docs',
     verb: 'apply',
     description:
-      'Edit a .docx with a batch of ops, listed in guide("docs"): read guide("docs", <group>) for their fields first. ' +
+      'Edit a .docx (or .gladdoc, written back in its form) with a batch of ops, listed in guide("docs"): read guide("docs", <group>) for their fields first. ' +
       READ_THEN_APPLY +
       'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
@@ -223,7 +226,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, empty headings; one finding per issue.',
+      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, empty headings; on a .gladdoc first its files (a merge conflict marker, with file and line); one finding per issue.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
   },
   {

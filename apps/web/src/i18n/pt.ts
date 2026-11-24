@@ -444,8 +444,7 @@ export default {
   errorUnsupported: 'Este navegador não oferece suporte a esta ação.',
   errorWrongExtension:
     'Escolha um nome de arquivo terminado em .{extension}. Alterar a extensão não converte o arquivo.',
-  errorNotGladFolder:
-    '“{name}” não é uma pasta de design do GladOffice. Escolha uma pasta vazia ou uma em que o GladOffice tenha salvado um design.',
+  errorNotAPackage: '“{name}” não é uma pasta de documento do GladOffice.',
   starFile: 'Marcar “{name}” com estrela',
   unstarFile: 'Remover a estrela de “{name}”',
   removeRecent: 'Remover “{name}” da lista',
@@ -635,8 +634,12 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notação ABC (.abc)',
   saveFormat_glad: 'Design do GladOffice (.glad)',
+  saveFormat_gladdoc: 'Documento do GladOffice (.gladdoc)',
+  saveFormat_gladdoc_folder: 'Pasta de documento do GladOffice (.gladdoc)',
+  saveFormat_glad_folder: 'Pasta do GladOffice (para Git)',
   saveFormat_lottie: 'Animação Lottie (.json)',
   saveFormat_dotlottie: 'Animação dotLottie (.lottie)',
+  saveFormat_svg_optimized: 'SVG otimizado (.svg)',
   saveFormat_apng: 'PNG animado (.apng)',
   saveFormat_slides_webp: 'WebP animado (.webp)',
   saveFormat_design_webp: 'WebP animado (.webp)',
@@ -706,7 +709,6 @@ export default {
   versionHistory: 'Histórico de versões',
   versionHistoryMenu: 'Histórico de versões…',
   openFolderMenu: 'Abrir pasta…',
-  'saveFormat_glad-folder': 'Pasta do GladOffice (para Git)',
   versionsNone:
     'Ainda não há versões. Sempre que este documento é salvo, uma versão fica armazenada neste dispositivo.',
   versionPreview: 'Visualizar',

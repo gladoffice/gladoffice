@@ -299,6 +299,10 @@ export default {
   'export.close': 'إغلاق مربع حوار التصدير',
   'export.format': 'تنسيق التصدير',
   'export.animatedSvg': 'SVG متحرك',
+  'export.optimizedSvg': 'SVG محسّن',
+  'io.svg.markupDiffers':
+    'يختلف ترميز هذا الرسم عن النسخة التي يحتفظ بها المحرّر (بسبب تعديل في تطبيق آخر أو دمج باستخدام git). فُتح الرسم من نسخة المحرّر، لذا احتُفظ بحركته. عند الحفظ، يُكتب الترميز من جديد.',
+  'io.svg.openMarkup': 'فتح الرسم من الترميز بدلًا من ذلك',
   'export.staticSvg': 'SVG ثابت',
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
@@ -521,8 +525,6 @@ export default {
   'io.svg.scriptSaved': 'يُحفظ النص البرمجي الخاص بالملف معه.',
   'io.lottie.imported': 'تم استيراد رسوم Lottie المتحركة.',
   'io.lottie.previewOriginal': 'معاينة الرسوم المتحركة الأصلية',
-  'io.svg.changedOutside':
-    'تم تغيير هذا الملف في تطبيق آخر، لذا فُتح انطلاقًا من رسمه وأُسقطت الرسوم المتحركة على الخط الزمني.',
 
   'io.lottie.nonNumericAnimation':
     'تحتوي الحركة “{property}” في العقدة “{node}” على قيمة غير رقمية وتم تخطيها.',

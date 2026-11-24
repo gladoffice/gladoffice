@@ -53,6 +53,7 @@ export default defineConfig({
         '@gladoffice/i18n/lazy-strings': local('../../packages/i18n/src/lazy-strings.ts'),
         '@gladoffice/i18n/numbering': local('../../packages/i18n/src/numbering.ts'),
         '@gladoffice/i18n': local('../../packages/i18n/src/index.ts'),
+        '@gladoffice/ooxml-repair/order.json': local('../../packages/ooxml-repair/src/order.json'),
         '@gladoffice/ooxml-repair': local('../../packages/ooxml-repair/src/index.ts'),
         '@gladoffice/pdf-text/subset': local('../../packages/pdf-text/src/subset.ts'),
         '@gladoffice/pdf-text': local('../../packages/pdf-text/src/index.ts'),

@@ -909,7 +909,10 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         frame sequence) are left out: a list names file formats, and `.zip` is the Archive
         viewer's. Dedicated converters (Batch convert's picture batch, the PDF editor's Make
         PDF) are not an editor's own.
-      - Saves and Exports never share a format; Opens may overlap both. Every format listed
+      - Saves and Exports never share a format, except an export a card names in `alsoSaved`
+        (a different writer of the same extension, listed in both: the SVG editor's Optimized
+        SVG `.svg`, which drops the model its Save keeps; owner, 2026-11-24); Opens may
+        overlap both. Every format listed
         has a real reader or writer: the conversion table (`@gladoffice/platform/conversions`,
         generated from each editor's Save As and Export lists) for writers, `kindRegistry`,
         `openWithChoices` and `imports` for readers; the few writers the table cannot hold
@@ -919,7 +922,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
 
         | Card | Opens | Saves | Exports |
         | --- | --- | --- | --- |
-        | Document | `.docx .docm .dotx .dotm .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .doc .odt .rtf` | `.pdf .html .png .md .txt .epub` |
+        | Document | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf` | `.pdf .html .png .md .txt .epub` |
         | Spreadsheet | `.xlsx .xlsm .csv .tsv .xls .ods .xltx .xltm .xlsb .numbers .json` | `.xlsx .xlsm .xls .ods` | `.pdf .csv .tsv .html .json` |
         | Presentation | `.pptx .glad .pptm .ppsx .ppt .potx .odp .key` | `.pptx .glad .pptm .ppsx .ppt .odp` | `.pdf .html .mp4 .png .jpg .svg .webm .gif .apng .webp .docx` |
         | Design | `.glad .vsdx .vsd .pub` | `.glad` | `.png .jpg .pdf .svg .html .pptx .docx .mp4 .webm .gif .apng .webp` |
@@ -927,7 +930,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         | Video | `.glad` | `.glad` | `.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg` |
         | PDF | `.pdf` | `.pdf` | `.docx .pptx .xlsx .png .jpg .txt` |
         | Image | the image formats, HEIC, JPEG XL, camera RAW, `.svg` | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga` | `.ico` |
-        | SVG Vector | `.svg .lottie .json` | `.svg` | `.png .pdf .json .lottie .mp4 .webm .gif` |
+        | SVG Vector | `.svg .lottie .json` | `.svg` | `.png .pdf .svg .json .lottie .mp4 .webm .gif` (`.svg`: Optimized SVG) |
         | Code & Text | its text formats, `.csv .tsv` | its text formats | `.docx .epub .csv .tsv` |
         | Music | `.musicxml .gladmusic .mid .mxl .abc` | `.gladmusic` | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png` |
         | Audio | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v` | `.mp3 .wav .m4a .flac .ogg .opus` | none |
@@ -937,8 +940,10 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         `.gladmusic` song, and those formats are written by Export (`apps/music/src/formats.ts`).
     - **Start bubble, Opens**: the card's Opens list.
     - **End bubble, Saves and exports**: the card's Exports, then its Saves (owner
-      correction, 2026-11-24: the visible start does not repeat the Opens bubble). A card
-      with neither shows only the start bubble.
+      correction, 2026-11-24: the visible start does not repeat the Opens bubble), each
+      format once: a format in both (an `alsoSaved` export, the SVG card's `.svg`) shows at
+      its first place, while the tooltip names it on both lines. A card with neither shows
+      only the start bubble.
     - **Actions** (owner decision, 2026-10-29: both bubbles create, replacing
       2026-10-27's start bubble that opened the system file picker): clicking, pressing
       Enter or Space, or a short touch/pen tap on either bubble creates a new document
@@ -2281,67 +2286,6 @@ never shows a download bar`.
     - `lets plain text take another extension`
 
     Exports follow the same rule without the plain-text exception (below).
-- **Folders** (owner decision, 2026-11-24, Alpha; the `.glad` folder form,
-  [editors/design.md](editors/design.md), The .glad file › The folder form). A design can be
-  saved as, and opened from, a folder that holds the package's entries as files, for git.
-  - **Where.** Only where folders can be written: a Chromium browser
-    (`showDirectoryPicker`, `FileSystemDirectoryHandle`) and the desktop app (Rust commands
-    `pick_folder`, `folder_child`, `folder_list`, `folder_read`, `folder_write`,
-    `folder_remove`; they touch only the package's entries, `mimetype`, `kind`,
-    `document.json` and `media/<hash>.<ext>`, inside a folder the user picked in the app's
-    dialog or a `<name>.glad` folder made in it, and refuse any other name, `..`,
-    separators and absolute paths). `Platform.files.folders()` says so, by feature
-    detection, never by the browser's name; elsewhere (Firefox, Safari, the mobile app) no
-    folder option is shown, Save writes the `.glad` ZIP and Open takes the ZIP.
-  - **Save As.** For a design (`.glad`) tab (the design editor's tabs: `design` and a deck's
-    `slides`, unless the editor lists its own types), Save As shows the Save as type list with two
-    types: "GladOffice Design (.glad)" (`saveFormat_glad`) and "GladOffice Folder, for Git"
-    (`saveFormat_glad-folder`), preselected on the tab's current form. The shell adds them
-    (the editor's capture is the same ZIP for both); a design that came from PowerPoint keeps
-    its own type list. Choosing the folder type opens the folder picker
-    (`SaveOptions.folder`; a browser's directory picker cannot suggest a name). When the
-    picked folder is itself a `.glad` folder (its `mimetype` file names the package), the
-    design is saved into it; otherwise GladOffice saves into `<name>.glad` inside the picked
-    folder (a repository's folder, say), creating it when it is missing. A target folder that
-    is neither empty (dot files such as `.git` aside) nor a `.glad` folder is refused before
-    anything is written, with "{name} is not a GladOffice design folder…"
-    (`not-glad-folder`, `errorNotGladFolder`): GladOffice never writes into an arbitrary
-    folder. The tab then takes the folder's name.
-  - **Save** of a tab whose file is a folder writes the folder again (`writeGladFolder`:
-    only changed files), asking for write permission first as for a file handle; the same
-    refusal applies when the folder's `mimetype` file has gone or names something else and
-    the folder is not empty.
-  - **Open.** The shared File menu of a design or deck tab has **Open folder…** after Open
-    (`FileMenuOffer.openFolder`, the shell's `openFolderMenu` label; command
-    `open-folder`), only where folders can be opened. The picked folder must be the
-    `.glad` folder itself; one without a `mimetype` file naming the package is refused with
-    the same message and opens nothing. Opening the same folder again reuses its Recent
-    entry (the handle's `isSameEntry`, the desktop's path).
-  - **Recent files** keep a folder document as an entry like a file's: its stored copy is
-    the ZIP bytes, its tile and kind come from the `kind` entry as for a ZIP, and the handle
-    store keeps its directory handle (browser; write permission is asked again with
-    `requestPermission` at the next save, as for a file handle) or its path (desktop).
-  - **Recovery and versions** stay in the app's own storage as ZIP bytes, exactly as for a
-    file: a recovery copy is never written into the folder, and Version history keeps a
-    snapshot per save in app storage ([version-history.md](version-history.md)).
-  - **Rename** of a folder document returns `save-as` (the next Save asks where), since a
-    browser cannot move a directory it holds a handle to.
-  - Acceptance (`packages/platform/tests/glad-folder.test.ts`,
-    `apps/web/tests/workspace-save-folder.test.ts`, `e2e/web/glad-folder.spec.ts`):
-    - `folders are offered only where a directory picker exists`
-    - `a folder Save As writes the package entries into <name>.glad inside the picked folder`
-    - `a folder Save As into a picked .glad folder writes into it`
-    - `a folder Save As into a folder that is not empty and not a .glad folder is refused before writing`
-    - `Save of a folder document writes only the changed files`
-    - `Save of a folder whose mimetype file is gone is refused`
-    - `opening a folder hands the editor the package as ZIP bytes and records it in Recent files`
-    - `opening a folder that is not a .glad folder is refused`
-    - `a recent folder document asks for write permission again at its next save`
-    - `renaming a folder document asks where at the next save`
-    - `the desktop folder commands name only package entries inside the picked folder`
-    - `a design tab's Save As offers the folder type only where folders can be written`
-    - `the File menu offers Open folder only to a design tab where folders can be opened`
-    - `a design saved as a folder in Chromium holds mimetype, kind, document.json and media and reopens from Recent`
 - **Version history.** Every save of a tab's own file keeps a local version of it, and
   File › Version history… lists, previews, restores and, in Docs and PDF, compares them
   ([version-history.md](version-history.md)).
@@ -3521,6 +3465,20 @@ it starts with Open and Open with.
    unsaved changes first), as the editor-choice strip does (`reopenIn`), and remembers the
    choice for the format in the same `localStorage['gladoffice-<format>-editor']` key.
    A document of a format with one editor, and a new document, shows no Open with.
+4. **Open folder…**, directly under Open… (owner decision, 2026-11-24), **in the desktop app
+   only** (`Platform.app === 'desktop'`): the app's folder dialog (`pick_folder`), and the
+   picked folder opens as a package through `@gladoffice/platform/package-folder`
+   ([gladdoc.md](gladdoc.md), Folder form): a `.gladdoc` folder now, any package whose
+   `mimetype` the package-folder code accepts. A folder that is not a package shows the
+   notice `errorNotAPackage`; a closed dialog does nothing. A browser never lists it, even
+   where `showDirectoryPicker` exists: there a folder opens by dropping it on the window and
+   from Recent files. The row is the shell's offer (`FileMenuOffer.openFolder`, the label in
+   the interface language, as Version history), so the File menu holds no string of it and an
+   editor on its own shows no row. Acceptance: `File lists Open folder… under Open only when
+   the shell offers it` (`packages/ui/tests/file-menu.test.ts`), `the File menu offers Open
+   folder… only in the desktop app` (`apps/web/tests/workspace-file-menu.test.ts`), `Open folder
+   opens a package folder and says when a folder is not one`
+   (`packages/platform/tests/platform-folders.test.ts`).
 
 The editors per format, the first being the default, are one list,
 `editorChoices` in `apps/web/src/file-kind.ts` (editors/code-text.md, Code & Text › Editor choice):

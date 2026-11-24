@@ -11,7 +11,7 @@ const keys: Partial<Record<PlatformErrorCode, ShellKey>> = {
   'storage-blocked': 'errorStorageBlocked',
   unsupported: 'errorUnsupported',
   'wrong-extension': 'errorWrongExtension',
-  'not-glad-folder': 'errorNotGladFolder',
+  'not-a-package': 'errorNotAPackage',
 }
 
 /**

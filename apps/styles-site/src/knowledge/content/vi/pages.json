@@ -24,6 +24,9 @@
             "text": "Ứng dụng PDF và các trình chỉnh sửa có khung vẽ (Bản trình bày, Thiết kế, Trang web và ứng dụng, Video, Ảnh, Đồ họa vectơ SVG, Nhạc và bản nhạc) dùng chung các phím thu phóng. Ctrl+= phóng to, Ctrl+− thu nhỏ, Ctrl+0 cho vừa cả trang hoặc khung vẽ, Ctrl+Alt+0 cho vừa chiều rộng, còn Ctrl+Alt+1 hiển thị ở mức 100%. Bạn cũng có thể dùng Ctrl cùng con lăn hoặc chụm ngón tay trên bàn di chuột. Trên Mac, dùng ⌘ thay cho Ctrl."
           },
           {
+            "text": "Trong Thiết kế, Trang web và ứng dụng, Bản trình bày, Video, Ảnh và Vectơ SVG, thanh cuộn xuất hiện trên khung vẽ khi trang chưa nằm trọn trong khung nhìn. Kéo nút trượt để di chuyển khung nhìn, hoặc nhấp vào khoảng trống bên cạnh nút để di chuyển khoảng một màn hình."
+          },
+          {
             "text": "**Chuyển đổi hàng loạt**, thẻ cuối cùng trên trang chủ, chuyển đổi nhiều tệp cùng lúc sang cùng một định dạng hoặc định dạng riêng cho từng loại tệp."
           },
           {

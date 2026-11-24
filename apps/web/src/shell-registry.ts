@@ -51,9 +51,10 @@ export interface KindEntry {
 /** Every kind, in the order of `listEditorKinds`. */
 export const kindRegistry = {
   // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md);
-  // Apple Pages opens through it as a new .docx copy (Alpha; docs/spec/viewers.md, More formats)
+  // Apple Pages opens through it as a new .docx copy (Alpha; docs/spec/viewers.md, More formats);
+  // .gladdoc is the git-friendly native format, a file or a folder (docs/spec/gladdoc.md)
   docs: {
-    extensions: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf', 'pages'],
+    extensions: ['docx', 'docm', 'dotx', 'dotm', 'gladdoc', 'doc', 'odt', 'rtf', 'pages'],
     typical: 4,
     openOnly: ['pages'],
     mimeTypes: [
@@ -66,6 +67,7 @@ export const kindRegistry = {
       'application/rtf',
       'text/rtf',
       'application/vnd.apple.pages',
+      'application/vnd.gladoffice.document+zip',
     ],
   },
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
@@ -430,6 +432,9 @@ export interface HomeCardEntry {
   readonly kind: EditorKind
   readonly blank?: DesignBlank
   readonly exports: readonly string[]
+  /** exports that share their extension with a save, listed in both (a different writer:
+   * the SVG editor's Optimized SVG `.svg` drops the model its Save keeps) */
+  readonly alsoSaved?: readonly string[]
   readonly opens?: readonly string[]
   readonly newTypes: readonly (readonly [string, NewFormat?])[]
   readonly feature?: FeatureSwitch
@@ -534,9 +539,10 @@ export const homeCardRegistry = [
   {
     id: 'svg',
     kind: 'svg',
-    // File › Export: PNG, PDF, Lottie JSON, dotLottie, video, animated GIF (svg-editor.md); the
-    // frame sequence's .zip is a viewer's format, which no card shows
-    exports: ['.png', '.pdf', '.json', '.lottie', '.mp4', '.webm', '.gif'],
+    // File › Export: PNG, PDF, Optimized SVG, Lottie JSON, dotLottie, video, animated GIF
+    // (svg-editor.md); the frame sequence's .zip is a viewer's format, which no card shows
+    exports: ['.png', '.pdf', '.svg', '.json', '.lottie', '.mp4', '.webm', '.gif'],
+    alsoSaved: ['.svg'],
     newTypes: [['svg'], ['vector'], ['drawing']],
     feature: 'svg',
   },

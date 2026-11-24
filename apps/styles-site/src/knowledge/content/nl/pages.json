@@ -24,6 +24,9 @@
             "text": "De zoomtoetsen zijn gelijk in de PDF-app en de canvaseditors (Presentatie, Ontwerp, Website en app, Video, Afbeelding, SVG-vector en Muziek en partituren). Ctrl+= zoomt in, Ctrl+− zoomt uit, Ctrl+0 laat de hele pagina of het hele canvas passen, Ctrl+Alt+0 past de breedte aan het venster aan en Ctrl+Alt+1 toont 100%. Je kunt ook zoomen met Ctrl+muiswiel of door op een trackpad te knijpen. Gebruik op een Mac ⌘ in plaats van Ctrl."
           },
           {
+            "text": "In Ontwerp, Website en app, Presentatie, Video, Afbeelding en SVG-vector verschijnen schuifbalken op het canvas zolang de pagina niet helemaal in beeld is. Versleep de schuifknop om de weergave te verschuiven of klik ernaast om ongeveer één scherm verder te gaan."
+          },
+          {
             "text": "Met **Batchconversie**, de laatste kaart op Start, zet je meerdere bestanden tegelijk om naar één indeling voor alle bestanden of naar een indeling per bestandstype."
           },
           {

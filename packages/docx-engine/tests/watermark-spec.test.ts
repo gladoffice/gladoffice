@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import {
@@ -100,10 +102,12 @@ describe('watermark spec', () => {
       expect(/<w:hdr[^>]*xmlns:r=/.test(xml)).toBe(true)
       const rels = await headerRels(saved)
       expect(rels).toMatch(
-        /<Relationship Id="rId1" Type="[^"]*\/image" Target="media\/aidocs\d+\.png"\/>/,
+        /<Relationship Id="rId1" Type="[^"]*\/image" Target="media\/image-[0-9a-f]{12}\.png"\/>/,
       )
       const zip = await JSZip.loadAsync(saved)
-      expect(Object.keys(zip.files).some((n) => /^word\/media\/aidocs\d+\.png$/.test(n))).toBe(true)
+      expect(
+        Object.keys(zip.files).some((n) => /^word\/media\/image-[0-9a-f]{12}\.png$/.test(n)),
+      ).toBe(true)
       expect(await zip.file('[Content_Types].xml')!.async('string')).toContain('Extension="png"')
 
       const reparsed = await parseDocx(saved)

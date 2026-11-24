@@ -274,7 +274,7 @@ interface AppPage extends Meta {
   fan: string[]
   /** rows of the "At a glance" box after the generated "Opens", "Saves" and "Exports" rows */
   glance: { label: string; text: T; src: string[] }[]
-  /** 6–12 things the app does; `glyph` is a Lucide name from the icon data */
+  /** 6–12 things the app does (the Image page keeps 15, owner decision 2026-11-24); `glyph` is a Lucide name from the icon data */
   features: { glyph: string; title: string; text: T; src: string[]; coming?: boolean }[]
   /** free sections after the features, only the kinds of the app page structure, in its
    *  order (Page templates › App page structure) */
@@ -790,7 +790,7 @@ their specs (`svg`, `movie`, `paged`, `cad`), waiting for the owner's review bef
 translated; the 3D editor (off in Alpha) has none. No app carries a "Preview" label (owner
 decision, 2026-11-14: SVG Vector and Video ship in Alpha).
 
-Formats (one page each): `docx doc docm dotx odt rtf` · `xlsx xls xlsm xlsb xltx csv tsv ods` ·
+Formats (one page each): `docx doc docm dotx odt rtf gladdoc` · `xlsx xls xlsm xlsb xltx csv tsv ods` ·
 `pptx ppt pptm ppsx potx odp key` · `pdf` · `png jpg webp gif avif tiff psd bmp ico heic` ·
 `svg glad` · `mp3 wav m4a flac ogg aac opus` · `musicxml mxl mid abc gladmusic` ·
 `mp4 webm mov m4v` · `epub mobi azw3 fb2 cbz` · `zip 7z tar gz` · `ttf otf woff woff2` ·

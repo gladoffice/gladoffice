@@ -36,6 +36,7 @@ mod launch_files;
 pub use launch_files::{openable_files, openable_paths, LaunchQueue};
 
 mod granted_paths;
+mod package_folders;
 pub use granted_paths::GrantedPaths;
 
 #[cfg(desktop)]
@@ -46,7 +47,6 @@ mod bridge_server;
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod documents;
 mod fetch;
-mod folders;
 mod keychain;
 mod storage;
 mod usercontent;
@@ -104,6 +104,20 @@ impl Grants {
         for path in paths.iter().filter(|path| !self.private(path)) {
             changed |= granted.grant(path);
         }
+        self.persist(changed, &granted);
+    }
+
+    /// A package folder the user picked (package_folders.rs): what is inside it is granted.
+    fn grant_folder(&self, path: &str) {
+        if self.private(path) {
+            return;
+        }
+        let mut granted = self.paths.lock().unwrap();
+        let changed = granted.grant_folder(path);
+        self.persist(changed, &granted);
+    }
+
+    fn persist(&self, changed: bool, granted: &GrantedPaths) {
         if let (true, Some(file)) = (changed, &*self.file.lock().unwrap()) {
             // A lost list only means asking through a dialog again after a restart.
             if let Ok(bytes) = serde_json::to_vec(granted.entries()) {
@@ -119,6 +133,19 @@ impl Grants {
         if let Some(file) = &*self.file.lock().unwrap() {
             let _ = std::fs::remove_file(file);
         }
+    }
+
+    /// A path inside a granted package folder, for the folder commands.
+    fn check_folder(&self, path: &str) -> Result<(), String> {
+        if !self.private(path) && self.paths.lock().unwrap().allows_in_folder(path) {
+            Ok(())
+        } else {
+            Err("GladOffice can only use folders you opened or saved with it. Open the folder again.".into())
+        }
+    }
+
+    fn is_granted_folder(&self, path: &str) -> bool {
+        self.paths.lock().unwrap().is_folder(path)
     }
 
     fn check(&self, path: &str) -> Result<(), String> {
@@ -172,7 +199,7 @@ fn file_dialog(
 }
 
 #[cfg(desktop)]
-fn chosen(path: FilePath) -> Option<String> {
+pub(crate) fn chosen(path: FilePath) -> Option<String> {
     path.into_path().ok()?.into_os_string().into_string().ok()
 }
 
@@ -618,14 +645,12 @@ pub fn run() {
             get_launch_files,
             pick_open_files,
             pick_save_file,
+            package_folders::pick_folder,
+            package_folders::list_dir,
+            package_folders::make_dir,
+            package_folders::remove_path,
             read_file,
             write_file,
-            folders::pick_folder,
-            folders::folder_child,
-            folders::folder_list,
-            folders::folder_read,
-            folders::folder_write,
-            folders::folder_remove,
             pick_save_document,
             write_document,
             bridge_receive,

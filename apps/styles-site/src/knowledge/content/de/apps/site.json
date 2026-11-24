@@ -22,13 +22,17 @@
     {
       "label": "Gemeinsam mit Design",
       "text": "Dieselben Werkzeuge für Text, Bilder, Effekte, Filter und Bibliotheken wie in der [Design-App](apps/design), einschließlich „Hintergrund entfernen“ und „Bild bearbeiten“"
+    },
+    {
+      "label": "Ansicht einpassen",
+      "text": "**An sichtbaren Bereich anpassen** (Ctrl+Alt+2, ⌘⌥2 auf dem Mac) zeigt einen bildschirmgroßen Ausschnitt der Vorschau; **An Breite und Höhe anpassen** (Ctrl+0) zeigt die gesamte Seite, egal wie lang sie ist"
     }
   ],
   "features": [
     {
       "glyph": "monitor-smartphone",
       "title": "Vorschau in jeder Breite",
-      "text": "Die obere Leiste wechselt zwischen An Bildschirm anpassen, Desktop, Laptop, Tablet und Smartphone. Mit einem Griff am Seitenrand ziehen Sie die Breite von 320 bis 1920 px."
+      "text": "In der oberen Leiste wechseln Sie zwischen An Bildschirm anpassen, Desktop, Laptop, Tablet und Smartphone. Die Zoomstufe bleibt erhalten. Breite und Höhe können Sie auch direkt in die Felder eingeben. Mit dem Griff am rechten Seitenrand stellen Sie die Breite von 320 bis 1920 px ein. Ein kurzer Griff links neben dem Rahmen am unteren Bildschirmrand regelt die Höhe von 320 bis 2400 px. Der Teil der Seite unterhalb der ersten Bildschirmhöhe ist abgedunkelt."
     },
     {
       "glyph": "layout-grid",

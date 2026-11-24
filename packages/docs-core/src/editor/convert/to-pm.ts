@@ -14,7 +14,11 @@ import {
   legacyIndentTable,
   displayTable,
 } from './to-pm-tables'
-import { tableStructureSignature, tableFormattingSignature } from './pm-table-model'
+import {
+  tableStructureSignature,
+  tableFormattingSignature,
+  tableRowSignatures,
+} from './pm-table-model'
 import { runsToInline } from './to-pm-inline'
 
 export function blockToPmNode(
@@ -365,6 +369,7 @@ export function tableModelToPmNode(
       tblAltEdited: false,
       originalStructure: null,
       originalFormatting: null,
+      originalRows: null,
     },
     content: model.rows.map((row, rowIndex) => ({
       type: 'docTableRow',
@@ -414,6 +419,7 @@ export function tableModelToPmNode(
   }
   table.attrs!.originalStructure = tableStructureSignature(table)
   table.attrs!.originalFormatting = tableFormattingSignature(table)
+  table.attrs!.originalRows = tableRowSignatures(table)
   return table
 }
 

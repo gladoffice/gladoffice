@@ -2,6 +2,7 @@
 import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browser'
 import { IndexedDbStorage } from './storage'
 import { isTextFile } from './text'
+import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
 import {
   isPlatformCancellation,
   PlatformError,
@@ -10,7 +11,6 @@ import {
   UnsupportedCapabilityError,
 } from './errors'
 import type {
-  BrowserDirectoryHandle,
   BrowserFileHandle,
   BrowserPickers,
   OfficeFile,
@@ -140,15 +140,6 @@ function checkExtension(name: string, required: string[] | undefined, operation:
   )
 }
 
-type Handle = BrowserFileHandle | BrowserDirectoryHandle
-
-/** A `.glad` folder's handle (docs/spec/shell.md, Files › Folders), not a file's. */
-const isDirectory = (handle: Handle | null | undefined): handle is BrowserDirectoryHandle =>
-  (handle as { kind?: unknown } | null | undefined)?.kind === 'directory'
-
-/** the folder form's code, loaded only when a folder is opened or saved */
-const folderCode = () => import('./glad-folder-handle')
-
 function browserId(): string {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID()
   if (!globalThis.crypto?.getRandomValues)
@@ -156,6 +147,21 @@ function browserId(): string {
   return Array.from(globalThis.crypto.getRandomValues(new Uint8Array(24)), (byte) =>
     byte.toString(16).padStart(2, '0'),
   ).join('')
+}
+
+/** Write permission on a file's or a folder's handle, asked for when not yet granted. */
+async function ensureWritable(handle: BrowserFileHandle | DirectoryHandleLike): Promise<void> {
+  if (
+    !handle.queryPermission ||
+    (await handle.queryPermission({ mode: 'readwrite' })) === 'granted'
+  )
+    return
+  if ((await handle.requestPermission?.({ mode: 'readwrite' })) !== 'granted')
+    throw new PlatformError(
+      'Write permission was denied. Your document remains open. Use Save As to choose another destination.',
+      'permission-denied',
+      'Save file',
+    )
 }
 
 /** No database, permissions or network request is made until a capability is invoked. */
@@ -166,7 +172,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   const pickers =
     options.pickers ??
     (() => (typeof window === 'undefined' ? {} : (window as unknown as BrowserPickers)))
-  const handles = new Map<string, Handle | null>()
+  const handles = new Map<string, BrowserFileHandle | DirectoryHandleLike | null>()
   const imported = new WeakMap<File, string>()
   const saveResults = new Map<string, SaveResult>()
   const saves = new Map<string, Promise<OfficeFile>>()
@@ -245,7 +251,20 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   }
 
   /** Read picked or launched handles, reusing the local ID of a file seen before. */
-  async function importHandles(selected: BrowserFileHandle[]): Promise<OfficeFile[]> {
+  /** A file's handle read as it is; a package folder's packed into its ZIP form. */
+  async function readHandle(
+    handle: BrowserFileHandle | DirectoryHandleLike,
+    id: string,
+  ): Promise<OfficeFile> {
+    if (!isDirectoryHandle(handle)) return readInput(await handle.getFile(), id)
+    // the folder code and its ZIP library load only for a folder
+    const read = await (await import('./package-folder')).readFolderHandle(handle)
+    return { id, name: handle.name, ...read, lastModified: now() }
+  }
+
+  async function importHandles(
+    selected: (BrowserFileHandle | DirectoryHandleLike)[],
+  ): Promise<OfficeFile[]> {
     if (!selected.length) return []
     const known = await storage.all<StoredHandle>('handles')
     const selectedHandles: StoredHandle[] = []
@@ -262,7 +281,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         }
       }
       id ??= createId()
-      const file = await readInput(await handle.getFile(), id)
+      const file = await readHandle(handle, id)
       records.push(file)
       selectedHandles.push({ id, handle })
       mutations.push(
@@ -275,21 +294,6 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     await storage.write(mutations)
     selectedHandles.forEach(({ id, handle }) => handles.set(id, handle))
     return records.map(copyOfficeFile)
-  }
-
-  /** Pick a `.glad` folder and open it as its package's ZIP bytes (shell.md, Files › Folders). */
-  async function openFolder(): Promise<OfficeFile[]> {
-    // a closed picker's AbortError is a cancel to the shell
-    const picked = await pickers().showDirectoryPicker!.call(pickers(), { mode: 'readwrite' })
-    const file = await (await folderCode()).openFolderFile(picked, storage, createId, now())
-    handles.set(file.id, picked)
-    return [copyOfficeFile(file)]
-  }
-
-  /** The stored handle of a file: in memory once used, else from storage. */
-  async function storedHandle(id: string): Promise<Handle | undefined> {
-    if (handles.has(id)) return handles.get(id) ?? undefined
-    return (await storage.get<StoredHandle>('handles', id))?.handle
   }
 
   /**
@@ -320,18 +324,15 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     }
   }
 
-  async function writeTarget(handle: BrowserFileHandle, bytes: Uint8Array): Promise<void> {
-    if (
-      handle.queryPermission &&
-      (await handle.queryPermission({ mode: 'readwrite' })) !== 'granted'
-    ) {
-      const permission = await handle.requestPermission?.({ mode: 'readwrite' })
-      if (permission !== 'granted')
-        throw new PlatformError(
-          'Write permission was denied. Your document remains open. Use Save As to choose another destination.',
-          'permission-denied',
-          'Save file',
-        )
+  async function writeTarget(
+    handle: BrowserFileHandle | DirectoryHandleLike,
+    bytes: Uint8Array,
+  ): Promise<void> {
+    await ensureWritable(handle)
+    // a package folder: only the entries that changed are written
+    if (isDirectoryHandle(handle)) {
+      await (await import('./package-folder')).writeFolderHandle(handle, bytes)
+      return
     }
     const writer = await handle.createWritable()
     try {
@@ -366,8 +367,21 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return pickerFailed ? 'picker-failed' : 'download'
   }
 
+  /** Save As to a folder: the package goes in the picked folder or a folder of its own. */
+  async function chooseFolder(input: OfficeFile): Promise<DirectoryHandleLike> {
+    let picked: DirectoryHandleLike
+    try {
+      picked = await pickers().showDirectoryPicker!.call(pickers(), { mode: 'readwrite' })
+    } catch (error) {
+      if (isPlatformCancellation(error)) throw new PlatformCancelledError('Save file', error)
+      throw error
+    }
+    await ensureWritable(picked)
+    return (await import('./package-folder')).saveFolderHandle(picked, input.name, input.bytes)
+  }
+
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
-    let handle: Handle | undefined
+    let handle: BrowserFileHandle | DirectoryHandleLike | undefined
     const picker = pickers().showSaveFilePicker
     const selectTarget = () => {
       saveOptions.onPick?.()
@@ -381,27 +395,24 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     }
     // A new file or Save As must open the picker before any asynchronous storage access.
     if (saveOptions.saveAs && saveOptions.folder) {
-      // a closed picker's AbortError is a cancel to the shell
       saveOptions.onPick?.()
-      const picked = await pickers().showDirectoryPicker!.call(pickers(), { mode: 'readwrite' })
-      handle = await (await folderCode()).saveTargetIn(picked, input.name)
+      handle = await chooseFolder(input)
     } else if (saveOptions.saveAs && picker) {
       handle = await pick()
     } else if (!saveOptions.saveAs) {
-      handle = await storedHandle(input.id)
+      handle = handles.get(input.id) ?? undefined
+      if (!handles.has(input.id))
+        handle = (await storage.get<StoredHandle>('handles', input.id))?.handle
       if (!handle && picker) handle = await pick()
     }
-    // the target must carry the format's extension, in every editor; a folder is named freely
-    if (handle && !isDirectory(handle))
+    // the target must carry the format's extension, in every editor (a folder is named by
+    // the user or after the file)
+    if (handle && !isDirectoryHandle(handle))
       checkExtension(handle.name, requiredExtensions(input, saveOptions.extensions), 'Save file')
     const file: OfficeFile = { ...input, name: handle?.name ?? input.name, lastModified: now() }
     let method: SaveResult['method']
     saveOptions.onWrite?.()
-    if (isDirectory(handle)) {
-      await (await folderCode()).writeFolderPackage(handle, file.bytes)
-      handles.set(file.id, handle)
-      method = 'file-system'
-    } else if (handle) {
+    if (handle) {
       await writeTarget(handle, file.bytes)
       handles.set(file.id, handle)
       method = 'file-system'
@@ -444,10 +455,12 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
 
   /** The file's handle and stored copy take the new name (docs/spec/shell.md, Tabs › Names). */
   async function renameFile(id: string, name: string): Promise<RenameOutcome> {
-    const handle = await storedHandle(id)
+    const handle = handles.has(id)
+      ? (handles.get(id) ?? undefined)
+      : (await storage.get<StoredHandle>('handles', id))?.handle
     let outcome: RenameOutcome = handle ? 'save-as' : 'none'
-    // a folder is not moved: the next save asks where (shell.md, Files › Folders)
-    if (handle && !isDirectory(handle) && handle.move) {
+    // a package folder is not renamed: its next save asks where
+    if (handle && !isDirectoryHandle(handle) && handle.move) {
       try {
         if (
           handle.queryPermission &&
@@ -485,12 +498,20 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       open: (openOptions) => visible('Open files', () => openFiles(openOptions)),
       fromFile: (file) => visible('Import file', () => importFile(file)),
       openHandles: (selected) => visible('Open files', () => importHandles(selected)),
-      folders: () => !!pickers().showDirectoryPicker,
-      openFolder: () => visible('Open folder', openFolder),
-      isFolder: (id) => visible('Read file', async () => isDirectory(await storedHandle(id))),
+      canSaveFolders: () => !!pickers().showDirectoryPicker,
+      openFolder: () =>
+        visible('Open files', async () => {
+          let picked: DirectoryHandleLike
+          try {
+            picked = await pickers().showDirectoryPicker!.call(pickers(), { mode: 'readwrite' })
+          } catch (error) {
+            if (isPlatformCancellation(error)) return []
+            throw error
+          }
+          return importHandles([picked])
+        }),
       path(id) {
-        // desktop handles hold the path their native picker or launch file gave (a .glad
-        // folder's too, which the command line reads as well)
+        // desktop handles hold the path their native picker or launch file gave
         const path = (handles.get(id) as { path?: unknown } | null | undefined)?.path
         return typeof path === 'string' ? path : undefined
       },

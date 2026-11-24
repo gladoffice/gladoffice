@@ -104,7 +104,6 @@ export type ShellToEditor =
       newFrom?: 'asset' | 'imageLibrary'
       openWith: FileMenuChoice[]
       versionHistory?: string
-      /** File › Open folder… in the interface language (docs/spec/shell.md, Files › Folders) */
       openFolder?: string
     }
   | { type: 'dispose' }
@@ -188,7 +187,7 @@ export type EditorToShell =
         /** F6 in the editor: the focus goes to the top bar (accessibility.md, No trap) */
         | 'leave-editor'
         | 'version-history'
-        /** File › Open folder…: a `.glad` folder (docs/spec/shell.md, Files › Folders) */
+        /** File › Open folder… (the desktop app; shell.md, New and Open with) */
         | 'open-folder'
     }
   /** open a library over this tab, plainly or to insert (docs/spec/libraries.md, 2 and 5) */

@@ -7,18 +7,37 @@
  * is saved or opened, never with the editor.
  */
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
-import {
-  GLAD_MEDIA,
-  unzipGlad,
-  zipGlad,
-  type GladEntries,
-} from '@gladoffice/platform/glad-container'
+import { isGladPackage } from '@gladoffice/platform/zip-head'
+import { packPackage, unpackPackage, type PackageFiles } from '@gladoffice/platform/package-folder'
 import type { ArtboardDocument } from '../types'
 import { GLADOFFICE_MIME } from './formats'
 import { documentObject, parseGladOfficeFile } from './gladoffice-file'
 import { formatGladJson } from './glad-json'
 import { GLAD_DOC_KINDS } from './glad-schema'
 
+/** A media type and its extension, one each way, so a `data:` URL comes back exactly
+ * (`packPackage` stores the compressed ones and deflates the rest). */
+const GLAD_MEDIA: readonly (readonly [type: string, ext: string])[] = [
+  ['image/webp', 'webp'],
+  ['image/jpeg', 'jpg'],
+  ['image/png', 'png'],
+  ['image/gif', 'gif'],
+  ['image/avif', 'avif'],
+  ['image/svg+xml', 'svg'],
+  ['audio/mpeg', 'mp3'],
+  ['audio/mp4', 'm4a'],
+  ['audio/aac', 'aac'],
+  ['audio/ogg', 'ogg'],
+  ['audio/opus', 'opus'],
+  ['audio/flac', 'flac'],
+  ['audio/webm', 'weba'],
+  ['audio/wav', 'wav'],
+  ['video/mp4', 'mp4'],
+  ['video/webm', 'webm'],
+  ['video/quicktime', 'mov'],
+  ['model/gltf-binary', 'glb'],
+  ['application/vnd.gladoffice.music+json', 'gladmusic'],
+]
 const EXT_OF = new Map(GLAD_MEDIA.map(([type, ext]) => [type, ext]))
 const TYPE_OF = new Map(GLAD_MEDIA.map(([type, ext]) => [ext, type]))
 
@@ -45,11 +64,11 @@ function mapStrings(value: unknown, map: (text: string) => string): unknown {
 
 /** The entries of the document's package: `mimetype`, `kind` when it has one, its
  * `document.json` and every embedded file once under `media/`. */
-export async function gladEntries(doc: ArtboardDocument): Promise<GladEntries> {
+export async function gladEntries(doc: ArtboardDocument): Promise<PackageFiles> {
   const encode = (text: string) => new TextEncoder().encode(text)
-  const entries: GladEntries = { mimetype: encode(GLADOFFICE_MIME) }
+  const entries: PackageFiles = new Map([['mimetype', encode(GLADOFFICE_MIME)]])
   if (typeof doc.kind === 'string' && (GLAD_DOC_KINDS as readonly string[]).includes(doc.kind))
-    entries.kind = encode(doc.kind)
+    entries.set('kind', encode(doc.kind))
   const object = documentObject(doc)
   const urls = new Set<string>()
   mapStrings(object, (text) => (text.startsWith('data:') && urls.add(text), text))
@@ -62,35 +81,35 @@ export async function gladEntries(doc: ArtboardDocument): Promise<GladEntries> {
     if (!ext || !bytes || toBase64(bytes) !== match![2]) continue
     const name = await mediaName(bytes, ext)
     paths.set(url, name)
-    entries[name] ??= bytes
+    if (!entries.has(name)) entries.set(name, bytes)
   }
   const json = paths.size ? mapStrings(object, (text) => paths.get(text) ?? text) : object
-  entries['document.json'] = encode(formatGladJson(json))
+  entries.set('document.json', encode(formatGladJson(json)))
   return entries
 }
 
 /** The document as a `.glad` package. */
 export async function writeGlad(doc: ArtboardDocument): Promise<Uint8Array> {
-  return zipGlad(await gladEntries(doc))
+  return packPackage(await gladEntries(doc))
 }
 
 /** Read a document from a package's entries (a ZIP's or a folder's); throws "Not a valid
  * .glad design file: …" on anything malformed. */
-export async function readGladEntries(entries: GladEntries): Promise<ArtboardDocument> {
+export async function readGladEntries(entries: PackageFiles): Promise<ArtboardDocument> {
   const fail = (reason: string): never => {
     throw new Error(`Not a valid .glad design file: ${reason}`)
   }
-  const document = entries['document.json']
+  const document = entries.get('document.json')
   if (!document) fail('no document.json')
   const json = new TextDecoder().decode(document)
   // a file is named by its hash: one whose bytes do not match was changed or swapped
   for (const path of new Set(Array.from(json.matchAll(MEDIA_STRING), (m) => m[1]!))) {
-    const file = entries[path]
+    const file = entries.get(path)
     if (file && (await mediaName(file, path.slice(path.lastIndexOf('.') + 1))) !== path)
       fail(`${path} does not match its contents`)
   }
   const text = json.replace(MEDIA_STRING, (whole, path: string, ext: string) => {
-    const file = entries[path]
+    const file = entries.get(path)
     const type = TYPE_OF.get(ext)
     return file && type ? `"data:${type};base64,${toBase64(file)}"` : whole
   })
@@ -99,11 +118,15 @@ export async function readGladEntries(entries: GladEntries): Promise<ArtboardDoc
 
 /** Read a `.glad` package; throws "Not a valid .glad design file: …" on anything malformed. */
 export async function readGlad(bytes: Uint8Array): Promise<ArtboardDocument> {
-  let entries: GladEntries
+  const fail = (reason: string): never => {
+    throw new Error(`Not a valid .glad design file: ${reason}`)
+  }
+  if (!isGladPackage(bytes)) fail('not a GladOffice package')
+  let entries: PackageFiles = new Map()
   try {
-    entries = unzipGlad(bytes)
+    entries = unpackPackage(bytes)
   } catch (error) {
-    throw new Error(`Not a valid .glad design file: ${(error as Error).message}`)
+    fail(error instanceof Error ? error.message : 'not a readable zip')
   }
   return readGladEntries(entries)
 }

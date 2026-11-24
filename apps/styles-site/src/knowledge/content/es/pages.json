@@ -24,6 +24,9 @@
             "text": "Los atajos de zoom son los mismos en PDF y en los editores con lienzo (Presentación, Diseño, Sitio web y aplicación, Video, Imagen, SVG vectorial y Música y partituras): Ctrl+= acerca, Ctrl+− aleja, Ctrl+0 ajusta toda la página o el lienzo, Ctrl+Alt+0 ajusta el ancho y Ctrl+Alt+1 muestra el 100 %. También puedes usar Ctrl+rueda o pellizcar el panel táctil. En Mac, usa ⌘ en lugar de Ctrl."
           },
           {
+            "text": "En Diseño, Sitio web y aplicación, Presentación, Vídeo, Imagen y el editor de gráficos vectoriales SVG, aparecen barras de desplazamiento sobre el lienzo si no se ve toda la página. Arrastra el control de una barra para desplazar la vista o haz clic a su lado para avanzar o retroceder aproximadamente una pantalla."
+          },
+          {
             "text": "**Convertir por lotes**, la última tarjeta de Inicio, convierte varios archivos a la vez, a un solo formato o a un formato por tipo."
           },
           {

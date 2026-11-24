@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Efeitos de camada (estilos como sombras projetadas, traçados e brilhos) não são mantidos, então o PNG pode ficar diferente do Photoshop."
+      "text": "Dos efeitos de camada, apenas sombra projetada, traçado, brilho externo e sobreposição de cor são renderizados. Outros efeitos, como sombra interna ou chanfro, ficam de fora. Por isso, o PNG pode ter uma aparência diferente da que você vê no Photoshop."
     },
     {
       "text": "PSDs de 16 e 32 bits são reduzidos a 8 bits por canal."

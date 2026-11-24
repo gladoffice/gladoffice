@@ -51,7 +51,19 @@
           "text": "Topeng lapisan, dihidupkan atau dimatikan, serta 16 mod adunan dan Lalu terus."
         },
         {
-          "text": "Lapisan pelarasan Kecerahan/Kontras, Rona/Ketepuan, Lengkung, Aras, Imbangan warna, Hitam putih, Ambang, Peta kecerunan dan Songsangkan warna, yang masih boleh anda ubah."
+          "text": "Anda masih boleh mengubah lapisan pelarasan Kecerahan/Kontras, Rona/Ketepuan, Lengkung, Aras, Imbangan warna, Hitam putih, Penapis foto, Pengadun saluran, Warna terpilih, Ambang, Peta kecerunan dan Songsangkan warna."
+        },
+        {
+          "text": "Lapisan teks dibuka sebagai teks yang boleh disunting. Setiap bahagian mengekalkan fon, saiz, gaya tebal, condong, garis bawah dan warnanya. Skala, putaran atau pembalikan teks turut dikekalkan."
+        },
+        {
+          "text": "Lapisan bentuk vektor dengan isian atau strok berwarna padu kekal sebagai bentuk yang boleh anda ubah gayanya. Segi empat tepat, segi empat tepat berbucu bulat atau elips yang masih boleh dilaras mengekalkan jenis bentuknya."
+        },
+        {
+          "text": "Empat kesan lapisan: bayang jatuh, strok, cahaya luar dan tindanan warna."
+        },
+        {
+          "text": "Status kunci setiap lapisan dan lapisan yang dipilih semasa fail disimpan."
         },
         {
           "text": "Imej rata, ditulis dalam setiap PSD yang disimpan oleh aplikasi Imej, untuk program yang hanya membaca bahagian itu."
@@ -62,13 +74,13 @@
       "h2": "Perkara yang berubah",
       "list": [
         {
-          "text": "Lapisan teks dan bentuk dibuka sebagai piksel. Rupanya sama tetapi teks tidak boleh disunting sebagai teks."
+          "text": "Lapisan bentuk berisi kecerunan atau corak serta objek pintar dibuka sebagai piksel."
         },
         {
-          "text": "Kesan lapisan seperti bayang jatuh dan strok tidak dikekalkan."
+          "text": "Kesan lapisan lain seperti bayang dalam, serong, satin atau tindanan kecerunan tidak dipaparkan dan akan hilang apabila fail disimpan."
         },
         {
-          "text": "Lapisan pelarasan lain, seperti Keceriaan warna atau Penapis Foto, ditinggalkan apabila fail dibuka."
+          "text": "Lapisan pelarasan lain seperti Keceriaan warna atau Dedahan tidak disertakan apabila fail dibuka."
         },
         {
           "text": "Fail 16 bit dan 32 bit dibuka pada 8 bit setiap saluran, dan imej dengan sisi panjang melebihi 4096 px dikecilkan."
@@ -82,7 +94,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Membuka PSD bersama lapisan, kumpulan, topeng dan mod adunannya dalam semua pelayar, serta menyimpan semuanya dalam PSD. Menyimpan PSD sebagai PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP atau ICO."
+      "text": "Membuka PSD bersama lapisan, kumpulan, topeng dan mod adunannya dalam semua pelayar. Teks dan bentuk masih boleh disunting, dan semuanya boleh disimpan semula dalam PSD. PSD juga boleh disimpan sebagai PNG, JPEG, WebP, AVIF, TIFF, GIF, TGA, BMP atau ICO."
     }
   ],
   "compare": {

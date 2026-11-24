@@ -27,7 +27,7 @@ import {
 } from 'node:path'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertPackageWithinLimits } from './limits'
-import { assertOfficeInput, type OfficeFamily } from './sniff'
+import { assertOfficeInput, gladdocForm, type OfficeFamily } from './sniff'
 import { assertNotOpen, noteInput, type OwnTab } from './open-files'
 import { CliError, EXIT, type ErrorHints } from './result'
 
@@ -116,7 +116,7 @@ export function absolutePath(path: string, ctx: PathContext): string {
  * An input file, checked: inside the allowed roots, present, and within the package
  * limits. A command that reads an Office file passes `office`: its kind (`docx`, `xlsx`,
  * `pptx`), or `any` for the kind the extension says; the file must then be a package of
- * that kind (sniff.ts).
+ * that kind (sniff.ts). A `.gladdoc` (a ZIP or its folder) is a Word document's input.
  */
 export function resolveInput(
   path: string | undefined,
@@ -127,8 +127,9 @@ export function resolveInput(
   const abs = absolutePath(path, ctx)
   assertAllowed(abs, ctx.env, 'read')
   if (!existsSync(abs)) throw new CliError(EXIT.file, `file not found: ${abs}`)
-  // a `.glad` folder is a design wherever a `.glad` file is (docs/spec/ai.md, The folder form)
-  if (isGladFolder(abs)) {
+  // the folder form of a .gladdoc is a Word document's input (docs/spec/gladdoc.md); a
+  // `.glad` folder is a design wherever a `.glad` file is (docs/spec/ai.md, The folder form)
+  if (((office === 'docx' || office === 'any') && gladdocForm(abs) === 'folder') || isGladFolder(abs)) {
     noteInput(realizedPath(abs))
     return abs
   }

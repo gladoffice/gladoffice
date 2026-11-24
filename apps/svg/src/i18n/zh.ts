@@ -298,6 +298,10 @@ export default {
   'export.close': '关闭导出对话框',
   'export.format': '导出格式',
   'export.animatedSvg': '动画SVG',
+  'export.optimizedSvg': '优化版SVG',
+  'io.svg.markupDiffers':
+    '此绘图的标记与编辑器的副本不同（可能在其他应用中修改过，或经git合并）。已从编辑器的副本打开，动画仍然保留。保存时会重写标记。',
+  'io.svg.openMarkup': '改为打开标记',
   'export.staticSvg': '静态SVG',
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
@@ -515,7 +519,6 @@ export default {
   'io.svg.scriptSaved': '文件自带的脚本会随文件一并保存。',
   'io.lottie.imported': 'Lottie动画已导入。',
   'io.lottie.previewOriginal': '预览原始动画',
-  'io.svg.changedOutside': '此文件已在其他应用中更改，因此从其绘图打开，时间轴动画已被丢弃。',
 
   'io.lottie.nonNumericAnimation': '节点“{node}”的动画“{property}”包含非数值，已跳过。',
   'io.lottie.resampledTracks':

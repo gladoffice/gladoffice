@@ -13,7 +13,7 @@ import {
   getCachedFontProgramSha256,
   _clearCmapCacheForTests,
 } from '@/engine/text/charcode/CmapResolver';
-import { sha256Hex } from '@/engine/text/util/sha256';
+import { sha256Hex } from '@gladoffice/platform/sha256';
 import type { ResolverContext } from '@/engine/text/charcode/CharcodeStrategy';
 
 // Build a minimal TrueType sfnt carrying a single format-4 cmap subtable that

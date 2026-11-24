@@ -440,8 +440,7 @@ export default {
   errorUnsupported: 'Pelayar ini tidak menyokong tindakan ini.',
   errorWrongExtension:
     'Pilih nama fail yang berakhir dengan .{extension}. Menukar sambungan tidak menukar format fail.',
-  errorNotGladFolder:
-    '“{name}” bukan folder reka bentuk GladOffice. Pilih folder kosong atau folder yang telah digunakan oleh GladOffice untuk menyimpan reka bentuk.',
+  errorNotAPackage: '“{name}” bukan folder dokumen GladOffice.',
   starFile: 'Tandakan “{name}” dengan bintang',
   unstarFile: 'Alih keluar bintang daripada “{name}”',
   removeRecent: 'Alih keluar “{name}” daripada senarai',
@@ -629,8 +628,12 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notasi ABC (.abc)',
   saveFormat_glad: 'Reka bentuk GladOffice (.glad)',
+  saveFormat_gladdoc: 'Dokumen GladOffice (.gladdoc)',
+  saveFormat_gladdoc_folder: 'Folder dokumen GladOffice (.gladdoc)',
+  saveFormat_glad_folder: 'Folder GladOffice (untuk Git)',
   saveFormat_lottie: 'Animasi Lottie (.json)',
   saveFormat_dotlottie: 'Animasi dotLottie (.lottie)',
+  saveFormat_svg_optimized: 'SVG dioptimumkan (.svg)',
   saveFormat_apng: 'PNG Animasi (.apng)',
   saveFormat_slides_webp: 'WebP Animasi (.webp)',
   saveFormat_design_webp: 'WebP Animasi (.webp)',
@@ -700,7 +703,6 @@ export default {
   versionHistory: 'Sejarah versi',
   versionHistoryMenu: 'Sejarah versi…',
   openFolderMenu: 'Buka folder…',
-  'saveFormat_glad-folder': 'Folder GladOffice (untuk Git)',
   versionsNone:
     'Belum ada versi. Setiap kali dokumen ini disimpan, satu versi direkodkan pada peranti ini.',
   versionPreview: 'Pratonton',

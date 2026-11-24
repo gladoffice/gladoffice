@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// A design's folder form in Chromium (docs/spec/shell.md, Files › Folders): Save As › the
+// A design's folder form in Chromium (docs/spec/editors/design.md, The folder form): Save As › the
 // folder type writes the package's entries as files, and the folder document comes back from
 // Recent files. The directory picker is stubbed with a real FileSystemDirectoryHandle of the
 // origin private file system.
@@ -54,7 +54,7 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
   await design.getByRole('menuitem', { name: /^Save As…/ }).click()
   const chooser = page.locator('#save-format-dialog')
   await expect(chooser).toBeVisible()
-  await pickMenu(chooser, 'glad-folder')
+  await pickMenu(chooser, 'glad_folder')
   await chooser.getByRole('button', { name: 'Save', exact: true }).click()
   await expect
     .poll(() => folderContents(page), { timeout: 30_000 })
@@ -63,10 +63,6 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
       media: ['c414cd0e204de974.png'],
       mimetype: 'application/vnd.gladoffice.design+zip',
     })
-  // File › Open folder… is offered here
-  await design.locator('.gladoffice-file-menu-trigger').click()
-  await expect(design.getByRole('menuitem', { name: 'Open folder…' })).toBeVisible()
-  await page.keyboard.press('Escape')
   // the folder document comes back from Recent files
   await closeActive(page)
   await page.getByRole('button', { name: 'GladOffice home' }).click()

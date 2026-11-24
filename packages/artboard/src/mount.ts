@@ -35,6 +35,7 @@ import { resolveKind } from './export/html/kind'
 import {
   CONVERTED_TYPES,
   GLADOFFICE_MIME,
+  GLAD_SAVE_FORMATS,
   PPTX_MIME,
   exportFormats,
   exportsToSlides,
@@ -629,7 +630,7 @@ export async function mountEditor(
       }
     },
     saveFormats() {
-      return source ? pptxSaveFormats(fileName!, convertible) : []
+      return source ? pptxSaveFormats(fileName!, convertible) : GLAD_SAVE_FORMATS
     },
     saved(file) {
       fileId = file.id

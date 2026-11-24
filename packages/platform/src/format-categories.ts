@@ -13,7 +13,7 @@
  */
 export const CATEGORY_FORMATS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
   Object.entries({
-    document: 'docx odt rtf doc docm dotx pages wps dotm',
+    document: 'docx odt rtf doc docm dotx pages wps dotm gladdoc',
     spreadsheet: 'xlsx csv ods xls xlsm tsv numbers xlsb xltx xltm xlam',
     presentation: 'pptx odp ppt pptm ppsx key potx potm ppsm',
     pdf: 'pdf xps djvu oxps djv',

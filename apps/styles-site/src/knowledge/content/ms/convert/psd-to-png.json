@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Kesan lapisan (gaya lapisan seperti bayang jatuh, strok dan cahaya) tidak dikekalkan, jadi PNG mungkin berbeza daripada Photoshop."
+      "text": "Antara semua kesan lapisan, hanya bayang jatuh, strok, cahaya luar dan tindanan warna dipaparkan. Kesan lain seperti bayang dalam atau serong tidak disertakan, jadi PNG mungkin kelihatan berbeza daripada hasil Photoshop."
     },
     {
       "text": "PSD 16 bit dan 32 bit dikurangkan kepada 8 bit setiap saluran."

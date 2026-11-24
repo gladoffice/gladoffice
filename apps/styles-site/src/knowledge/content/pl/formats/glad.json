@@ -27,7 +27,7 @@
     },
     {
       "label": "Specyfikacja",
-      "value": "Schemat JSON dostępny pod adresem [gladoffice.com/schema/glad.json](/schema/glad.json)"
+      "value": "Schemat JSON pod adresem [gladoffice.com/schema/glad.json](/schema/glad.json) oraz publiczny opis formatu w wersji wstępnej: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

@@ -46,7 +46,12 @@
     {
       "glyph": "brush",
       "title": "Štětce a malovací nástroje",
-      "text": "Štětec, guma, rozmazání prstem, kbelík s barvou, přechod, tvary, rozostření, doostření, zesvětlení a ztmavení. Přítlak pera mění velikost štětce. U štětcových nástrojů má ukazatel tvar obrysu štětce v nastavené velikosti a při aktuálním přiblížení. S volbou **Vyhlazení** se tah táhne za ukazatelem jako na provázku. I s roztřesenou rukou tak nakreslíte plynulou čáru. Při 0 % malujete přímo pod ukazatelem."
+      "text": "Štětec, guma, rozmazání prstem, plechovka barvy, přechod, rozostření, doostření, zesvětlení a ztmavení. Přítlak pera mění velikost štětce. U štětcových nástrojů má ukazatel tvar obrysu štětce v nastavené velikosti a při aktuálním přiblížení. S volbou **Vyhlazení** tah následuje ukazatel jako na provázku. I s roztřesenou rukou tak nakreslíte plynulou čáru. Výchozí hodnota je 10 %; při 0 % malujete přímo pod ukazatelem. Tah vždy začíná v místě stisku a končí v místě uvolnění."
+    },
+    {
+      "glyph": "shapes",
+      "title": "Vrstvy tvarů",
+      "text": "Obdélník, zaoblený obdélník, elipsa, mnohoúhelník, hvězda, čára i šipka vytvoří vždy novou vrstvu tvaru s výplní a tahem o zadané šířce. Vyberte vrstvu tvaru a na liště voleb můžete kdykoli změnit výplň, tah, poloměr zaoblení rohů nebo počet stran či cípů. Po přesunutí, změně velikosti nebo otočení se tvar znovu vykreslí podle obrysu a zůstane ostrý. Příkaz **Vytvořit tvar** nástroje Pero převede cestu na vrstvu tvaru. Před malováním na vrstvu tvaru nebo textu si nástroj vyžádá potvrzení: po rastrování už vrstvu jako tvar ani text neupravíte. Příkaz **Vrstva › Rastrovat vrstvu** ji rastruje hned."
     },
     {
       "glyph": "bandage",
@@ -70,23 +75,28 @@
     },
     {
       "glyph": "move",
-      "title": "Přesouvání, vkládání a změna přiblížení",
-      "text": "S nástrojem Přesun klikněte na plátno. Vybere se nejvýše položená vrstva s viditelným pixelem pod ukazatelem a bez uvolnění tlačítka ji můžete rovnou přetáhnout. Chcete-li místo ní přesunout aktivní vrstvu, podržte Ctrl (na Macu ⌘). Máte-li výběr, tažením přesouváte vybrané pixely. Vložený obrázek se stane aktivní vrstvou. Pokud není vidět, zobrazení se na něj posune. Co v tomto editoru zkopírujete, vloží se zpět na původní místo. Příkaz **Úpravy › Vložit na původní místo** (Ctrl+Shift+V) zachová stejné souřadnice v libovolném obrázku. Ruku a Lupu najdete ve spodní liště vedle ovládání přiblížení. Nadále je můžete vybrat klávesami H a Z. Podržením tlačítka lupy zvolíte přiblížení nebo oddálení."
+      "title": "Přesouvání a zarovnávání vrstev",
+      "text": "S nástrojem Přesun vyberete stisknutím tu vrstvu, která má pod ukazatelem viditelný pixel a je ze všech takových vrstev nejvýš. Bez uvolnění tlačítka ji rovnou přetáhnete. Chcete-li místo ní přesunout aktivní vrstvu, podržte Ctrl (na Macu ⌘). Máte-li výběr, tažením přesouváte vybrané pixely. Jemný obrys naznačuje, kterou vrstvu byste kliknutím vybrali. Obsah aktivní vrstvy ohraničuje rámeček s úchyty: tažením za stranu nebo roh změníte velikost, tažením těsně vně rohu obsah otočíte. S klávesou Shift táhnete vodorovně, svisle nebo pod úhlem 45°. Při tažení s klávesou Alt (na Macu Option) přesouváte kopii. Dvojím kliknutím na text jej otevřete k úpravám. Šest tlačítek **Zarovnat** zarovná vrstvu k výběru, nebo k plátnu, pokud není nic vybráno."
+    },
+    {
+      "glyph": "clipboard-paste",
+      "title": "Vkládání, posouvání pohledu a rolování",
+      "text": "Vložený obrázek se stane aktivní vrstvou. Pokud není vidět, zobrazení se na něj posune. Co v tomto editoru zkopírujete, vloží se zpět na původní místo. Příkaz **Úpravy › Vložit na původní místo** (Ctrl+Shift+V) zachová stejné souřadnice v libovolném obrázku. Ruku a Lupu najdete na spodní liště vedle ovládání přiblížení. Nadále je můžete vybrat klávesami H a Z. Pokud obrázek nevidíte celý, posuvníky nad plátnem ukazují, kde se nacházíte, a umožňují pohled posunout."
     },
     {
       "glyph": "crop",
       "title": "Oříznutí, otočení, změna velikosti a deformace",
-      "text": "Ořízněte obrázek s volným nebo pevným poměrem stran a vyrovnejte jej až o 45°. Příkaz **Obrázek › Otočit o zadaný úhel…** otočí obrázek o libovolný úhel a zvětší plátno tak, aby se na něj vešel. Rozměry upravíte příkazy Velikost obrázku…, Velikost plátna… a Přizpůsobit plátno obsahu. S nástrojem Přesun můžete pomocí volby **Transformovat** (Ctrl+Alt+Shift+T) změnit měřítko vrstvy nebo tažením za rohy upravit perspektivu. **Deformovat** ji ohýbá pomocí mřížky; Filtr › Zkapalnit umožňuje části posunout, zkroutit, stáhnout či roztáhnout."
+      "text": "Ořízněte obrázek s volným nebo pevným poměrem stran a vyrovnejte jej až o 45°. Příkaz **Obrázek › Otočit o zadaný úhel…** otočí obrázek o libovolný úhel a zvětší plátno tak, aby se na něj vešel. Rozměry upravíte příkazy Velikost obrázku…, Velikost plátna… a Přizpůsobit plátno obsahu. V nástroji Přesun umožňuje **Transformace** (Ctrl+Alt+Shift+T) měnit velikost vrstvy a otáčet ji vzhledem k jejímu vlastnímu obsahu. Shift zachová poměr stran, tažením za roh s klávesou Ctrl (na Macu ⌘) vrstvu zkreslíte. **Deformace** ji ohýbá pomocí mřížky; Filtr › Zkapalnit umožňuje její části posunout, zkroutit, stáhnout či vyboulit."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Úpravy barev a filtry",
-      "text": "Nabídka Obraz obsahuje volby Jas a kontrast, Odstín a sytost, Křivky, Úrovně, Vyvážení barev, Černobílý obraz, Fotografický filtr, Míchání kanálů, Selektivní barva, Teplota a odstín, HSL podle barvy, Práh, Mapovat na přechod, Invertovat barvy a Odbarvit. Výsledek vidíte hned v náhledu. Většinu úprav lze také použít jako vrstvy úprav a později je změnit. V nabídce Filtr najdete rozostření, doostření neostrou maskou, horní propust, šum, medián, pixelizaci, reliéf a hledání hran. Každý posuvník s číslem na liště voleb i v dialogových oknech úprav, filtrů a stylu vrstvy je zároveň číselným polem: zadejte hodnotu nebo stisknutím šipky posuvník otevřete."
+      "text": "Nabídka Obrázek obsahuje volby Jas a kontrast, Odstín a sytost, Křivky, Úrovně, Vyvážení barev, Černobílý, Fotografický filtr, Míchání kanálů, Selektivní barva, Teplota a odstín, HSL podle barvy, Práh, Mapovat na přechod, Invertovat barvy a Odbarvit. Výsledek vidíte hned v náhledu. Většinu těchto úprav můžete také použít jako vrstvy úprav a později je změnit. V nabídce Filtr najdete rozostření, doostření neostrou maskou, horní propust, šum, medián, pixelizaci, reliéf a hledání hran. Každý číselný posuvník na liště voleb i v oknech úprav, filtrů a stylu vrstvy má číselné pole, ve kterém je vidět i jednotka. Zadejte hodnotu nebo použijte posuvník, který se pod polem zobrazuje, když je pole aktivní."
     },
     {
       "glyph": "type",
       "title": "Text",
-      "text": "Klikněte a pište v libovolné velikosti a barvě, tučně nebo obyčejně, vodorovně nebo shora dolů. Textu můžete přidat obrys a stín. Volba **Písmo** nabízí stejný výběr písem jako editor vektorové grafiky SVG: prohledávat můžete všechna písma GladOffice i písma ve svém zařízení. Textové pole zůstane při změně voleb otevřené a text se stane samostatnou vrstvou."
+      "text": "Klikněte a pište vodorovně nebo shora dolů. Text může mít tah a stín. Vyberte několik znaků a nastavte jim vlastní písmo, velikost, tučné písmo, kurzívu, podtržení nebo barvu. Volba **Písmo** otevře stejný výběr písem jako v editoru vektorové grafiky SVG: prohledávat můžete všechna písma GladOffice i písma ve svém zařízení. Textové pole zůstává při změně voleb otevřené. Text se stane textovou vrstvou, kterou můžete nástrojem Text znovu otevřít k úpravám i po změně velikosti, otočení nebo převrácení."
     },
     {
       "glyph": "film",
@@ -100,6 +110,23 @@
     }
   ],
   "sections": [
+    {
+      "h2": "Otevírání souborů aplikace Photoshop",
+      "list": [
+        {
+          "text": "Soubor [PSD](formats/psd) se otevře s vrstvami, skupinami, maskami, režimy prolnutí a vrstvami úprav. Aktivní je vrstva, která byla vybraná při uložení souboru."
+        },
+        {
+          "text": "Textové vrstvy aplikace Photoshop se otevřou jako upravitelný text. Každá část si zachová písmo, velikost, tučné písmo, kurzívu, podtržení a barvu. I po změně velikosti, otočení nebo převrácení se text otevře na původním místě a můžete jej dál upravovat."
+        },
+        {
+          "text": "Vrstvy tvarů s jednobarevnou výplní nebo tahem se otevřou jako vrstvy tvarů. Obdélníky, zaoblené obdélníky a elipsy si zachovají svůj typ. Ostatní tvary se načtou jako obrysy, které se vykreslí stejně jako původní tvar."
+        },
+        {
+          "text": "Vržený stín, Vytažení, Vnější záře a Překrytí barvou se otevřou jako styly vrstev. Jiné efekty, například Vnitřní stín, Úkos nebo Překrytí přechodem, se nevykreslí a při uložení se ztratí."
+        }
+      ]
+    },
     {
       "h2": "Ukládání a export",
       "list": [
@@ -116,7 +143,7 @@
           "text": "AVIF a bezeztrátový WebP zapisuje GladOffice ve všech prohlížečích vlastními kodéry. Ztrátový WebP používá kodér prohlížeče."
         },
         {
-          "text": "[PSD](formats/psd) zachovává vrstvy, skupiny, masky a režimy prolnutí a přidává sloučenou kopii pro jiné programy. Při otevření PSD zůstávají tyto prvky zachovány. Všechny ostatní formáty kromě GIF uloží obrázek tak, jak ho vidíte, se sloučenými vrstvami."
+          "text": "Formát [PSD](formats/psd) zapíše všechny tyto prvky zpět, text jako textové vrstvy aplikace Photoshop a tvary jako vektorové vrstvy tvarů. Pro ostatní programy přidá sloučenou kopii. Stín textu se uloží pouze do jeho pixelů, takže po opětovném otevření už v nastavení textu není. Všechny ostatní formáty kromě GIF uloží obrázek tak, jak ho vidíte, se sloučenými vrstvami."
         },
         {
           "text": "[GIF](formats/gif) zachová prodlevy snímků a počet opakování animace. Každý snímek má 16 až 256 barev, případně s rozkladem barev. Z obrázku s běžnými vrstvami vznikne GIF přehrávaný ve smyčce, s jedním snímkem na viditelnou vrstvu. Soubor › Exportovat vrstvy jako obrázky… uloží každou vrstvu jako PNG do jednoho ZIPu."

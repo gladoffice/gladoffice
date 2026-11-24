@@ -444,8 +444,7 @@ export default {
   errorUnsupported: 'Este navegador no admite esta acción.',
   errorWrongExtension:
     'Elige un nombre de archivo que termine en .{extension}. Cambiar la extensión no convierte el archivo.',
-  errorNotGladFolder:
-    '«{name}» no es una carpeta de diseño de GladOffice. Elige una carpeta vacía o una en la que GladOffice haya guardado un diseño.',
+  errorNotAPackage: '«{name}» no es una carpeta de documento de GladOffice.',
   starFile: 'Marcar «{name}» con una estrella',
   unstarFile: 'Quitar la estrella de «{name}»',
   removeRecent: 'Quitar «{name}» de la lista',
@@ -637,8 +636,12 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notación ABC (.abc)',
   saveFormat_glad: 'Diseño de GladOffice (.glad)',
+  saveFormat_gladdoc: 'Documento de GladOffice (.gladdoc)',
+  saveFormat_gladdoc_folder: 'Carpeta de documento de GladOffice (.gladdoc)',
+  saveFormat_glad_folder: 'Carpeta de GladOffice (para Git)',
   saveFormat_lottie: 'Animación Lottie (.json)',
   saveFormat_dotlottie: 'Animación dotLottie (.lottie)',
+  saveFormat_svg_optimized: 'SVG optimizado (.svg)',
   saveFormat_apng: 'PNG animado (.apng)',
   saveFormat_slides_webp: 'WebP animado (.webp)',
   saveFormat_design_webp: 'WebP animado (.webp)',
@@ -708,7 +711,6 @@ export default {
   versionHistory: 'Historial de versiones',
   versionHistoryMenu: 'Historial de versiones…',
   openFolderMenu: 'Abrir carpeta…',
-  'saveFormat_glad-folder': 'Carpeta de GladOffice (para Git)',
   versionsNone:
     'Aún no hay versiones. Cada vez que se guarda este documento, se conserva una versión en este dispositivo.',
   versionPreview: 'Vista previa',

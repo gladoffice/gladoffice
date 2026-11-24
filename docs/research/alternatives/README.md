@@ -50,9 +50,12 @@ the method.
     format, not about git features inside the app. "Yes" means plain text made for it;
     "Partly" means text that git can read but that rewrites itself on save or is not made
     for merging; "No" means a ZIP package, a binary file or a cloud-only document. The
-    GladOffice cells of this row say "Under evaluation (POC)" and state today's facts; they
-    will be updated after the decision on a git-friendly format (an unpacked-folder form of
-    `.glad` is planned).
+    GladOffice cells of this row state the owner's format decisions of 2026-11-24, not all
+    of them in the code yet: `.gladdoc` for Document (Alpha), the folder form of `.glad` for
+    Design, Presentation, Website & App and Video, `.gladmusic` for Music, a git-friendly SVG
+    save with an "Optimized SVG" export for SVG Vector (Alpha). `.gladsheet` for Spreadsheet
+    is still a prototype and reads "planned (prototype)"; the Image layered folder is planned
+    for Beta.
 - **Collaboration.** Only real-time co-editing, sharing and cloud review. Comments and
   tracked changes stored in the files are in the Review row, and "through git" is in the
   Version control row.

@@ -27,7 +27,7 @@
     },
     {
       "label": "Đặc tả",
-      "value": "JSON Schema tại [gladoffice.com/schema/glad.json](/schema/glad.json)"
+      "value": "JSON Schema tại [gladoffice.com/schema/glad.json](/schema/glad.json) và bản xem trước của tài liệu công khai mô tả định dạng: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

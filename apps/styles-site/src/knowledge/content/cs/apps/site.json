@@ -22,13 +22,17 @@
     {
       "label": "Společné s aplikací Design",
       "text": "Stejné nástroje pro text, obrázky, efekty, filtry a knihovny jako v aplikaci [Design](apps/design), včetně Odstranit pozadí a Upravit obrázek"
+    },
+    {
+      "label": "Přizpůsobení",
+      "text": "**Přizpůsobit oblasti zobrazení** (Ctrl+Alt+2, na Macu ⌘⌥2) zobrazí jednu obrazovku náhledu; **Přizpůsobit šířce a výšce** (Ctrl+0) zobrazí celou stránku bez ohledu na její délku"
     }
   ],
   "features": [
     {
       "glyph": "monitor-smartphone",
       "title": "Náhled při každé šířce",
-      "text": "Horní panel přepíná mezi Přizpůsobit obrazovce, Počítač, Notebook, Tablet a Telefon; úchyt na okraji stránky mění šířku od 320 do 1920 px."
+      "text": "Na horní liště můžete přepínat mezi volbami Přizpůsobit obrazovce, Počítač, Notebook, Tablet a Telefon. Přiblížení přitom zůstane stejné. Do polí můžete také zadat šířku a výšku. Tažením za úchyt na pravém okraji stránky nastavíte šířku od 320 do 1920 px. Krátkým úchytem vlevo od rámečku u spodního okraje obrazovky nastavíte výšku od 320 do 2400 px. Část stránky pod první obrazovkou je ztmavená."
     },
     {
       "glyph": "layout-grid",

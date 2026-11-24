@@ -21,7 +21,7 @@
     },
     {
       "label": "Zoom",
-      "text": "10 % bis 800 % über die Zoomsteuerung unten rechts an der Arbeitsfläche, Strg+Mausrad oder eine Zwei-Finger-Geste. Strg+0 passt die Zeichenfläche ein, Strg+Alt+0 ihre Breite. Strg+1 oder Strg+Alt+1 zeigt 100 %."
+      "text": "10 % bis 800 % über die Zoomsteuerung unten rechts an der Arbeitsfläche, mit Ctrl und dem Mausrad oder per Zwei-Finger-Geste. Ctrl+0 passt die Zeichenfläche in die Ansicht ein, Ctrl+Alt+0 ihre Breite. Ctrl+1 oder Ctrl+Alt+1 zeigt 100 %. Bildlaufleisten erscheinen, wenn die Zeichenfläche nicht vollständig zu sehen ist."
     }
   ],
   "features": [
@@ -68,7 +68,12 @@
     {
       "glyph": "file-json",
       "title": "Lottie importieren und exportieren",
-      "text": "Exportieren Sie Lottie-JSON oder eine `.lottie`-Datei (dotLottie) für Apps und Websites und importieren Sie Lottie-Animationen mit Datei › Lottie importieren…."
+      "text": "Exportieren Sie Lottie-JSON oder eine `.lottie`-Datei (dotLottie) für Apps und Websites. Datei › Lottie importieren… wandelt eine Lottie-Animation in bearbeitbare Formen und Keyframes um: Ebenen und Unterkompositionen, Masken, Spurmasken, Pfade trimmen, Verstärker, abgerundete Ecken, Pfade zusammenführen, Verläufe und Text. Der Importhinweis listet auf, was nicht übernommen werden konnte. Dort spielt **Vorschau der Originalanimation** die Datei zum Vergleich so ab, wie ein Lottie-Player sie darstellt, einschließlich der Expressions."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Skripte bleiben deaktiviert",
+      "text": "Ein Skript auf der obersten Ebene einer SVG-Datei bleibt mit der Zeichnung erhalten, wird im Editor aber nie ausgeführt. Darauf weist der Editor beim Speichern und Exportieren hin. **Ansicht › Skriptvorschau ausführen** spielt die Zeichnung samt Skript in einem eigenen Fenster ab. Wie bei der Vorschau der Originalanimation stammt dieses Fenster von einer separaten GladOffice-Website. Es hat weder Zugriff auf die Editorseite noch auf das Netzwerk und lädt Bilder und Schriften nur aus der Datei selbst. Ereignishandler und Skripte an anderen Stellen in der Zeichnung werden beim Öffnen entfernt. Der Editor weist darauf hin."
     },
     {
       "glyph": "film",

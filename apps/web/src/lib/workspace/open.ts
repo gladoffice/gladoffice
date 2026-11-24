@@ -175,24 +175,6 @@ export async function openFiles(accept = supportedExtensions): Promise<void> {
 }
 
 /**
- * File › Open folder…: a design's `.glad` folder, handed to the editor as its package's ZIP
- * bytes (docs/spec/shell.md, Files › Folders).
- */
-export async function openFolder(): Promise<void> {
-  if (opening || !platform.files.openFolder) return
-  opening = true
-  try {
-    for (const file of await platform.files.openFolder()) await openFile(file)
-    await refreshRecent()
-  } catch (error) {
-    if (!isPlatformCancellation(error))
-      notify(() => t('openFailed', { error: messageForError(error) }), true)
-  } finally {
-    opening = false
-  }
-}
-
-/**
  * A viewer chosen on the Other viewers page or by its new link (docs/spec/viewers.md,
  * Shell): the picker asks for that viewer's formats and the files open in it. Cancelling
  * leaves everything as it was.
@@ -235,6 +217,42 @@ export async function acceptDroppedFiles(files: File[]): Promise<void> {
       await openFile(await platform.files.fromFile(file))
     } catch (error) {
       notify(() => t('readFailed', { name: file.name, error: messageForError(error) }), true)
+    }
+  }
+  await refreshRecent()
+}
+
+/**
+ * File › Open folder… in the desktop app (docs/spec/shell.md, New and Open with): the picked
+ * package folder opens in a tab; another folder says it is not one.
+ */
+export async function openFolder(): Promise<void> {
+  if (opening) return
+  opening = true
+  try {
+    for (const file of (await platform.files.openFolder?.()) ?? []) await openFile(file)
+    await refreshRecent()
+  } catch (error) {
+    if (!isPlatformCancellation(error))
+      notify(() => t('openFailed', { error: messageForError(error) }), true)
+  } finally {
+    opening = false
+  }
+}
+
+/**
+ * Dropped folders (docs/spec/gladdoc.md, Folder form): a package folder opens as its
+ * package; any other folder says it is not one.
+ */
+export async function acceptDroppedFolders(handles: Promise<unknown>[]): Promise<void> {
+  for (const pending of handles) {
+    try {
+      const handle = (await pending) as
+        Parameters<typeof platform.files.openHandles>[0][number] | null
+      if (!handle) continue
+      for (const file of await platform.files.openHandles([handle])) await openFile(file)
+    } catch (error) {
+      notify(() => t('openFailed', { error: messageForError(error) }), true)
     }
   }
   await refreshRecent()

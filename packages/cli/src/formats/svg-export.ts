@@ -2,11 +2,14 @@
 /**
  * `gladoffice svg export` (docs/spec/svg-editor.md, Samples, (f)): one frame of a drawing as
  * PNG or WebP, drawn in a local Chrome, Chromium or Edge, or its animation as Lottie JSON
- * or a dotLottie file through the SVG editor's own exporters; PDF, video, GIF and frames
- * are in svg-media.ts.
+ * or a dotLottie file through the SVG editor's own exporters, or the Optimized SVG (SVGO);
+ * PDF, video, GIF and frames are in svg-media.ts.
  */
 import { NO_BACKGROUND, hasBackground } from '@gladoffice/svg/model/background'
 import type { Project } from '@gladoffice/svg/model/types'
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { CliError, EXIT } from '../result'
 import { DiagramBrowser, findBrowser } from './diagrams'
 
 export const SVG_EXPORT_FORMATS = [
@@ -15,6 +18,7 @@ export const SVG_EXPORT_FORMATS = [
   'pdf',
   'lottie',
   'dotlottie',
+  'optimized',
   'gif',
   'mp4',
   'webm',
@@ -29,6 +33,7 @@ export const SVG_EXPORT_EXTENSIONS: Record<SvgExportFormat, string> = {
   pdf: 'pdf',
   lottie: 'json',
   dotlottie: 'lottie',
+  optimized: 'svg',
   gif: 'gif',
   mp4: 'mp4',
   webm: 'webm',
@@ -138,4 +143,33 @@ export function browserFrameRasterizer(
       await browser.close()
     }
   }
+}
+
+/**
+ * The Optimized SVG (docs/spec/svg-editor.md, Optimized SVG) with the Export dialog's option
+ * names, given as JSON or as a JSON file (`--svgo`); an unknown name is refused.
+ */
+export async function optimizedFile(project: Project, svgo: string | undefined, cwd: string) {
+  const { readOptimizeOptions } = await import('@gladoffice/svg/io/svg-optimize-options')
+  let given: unknown = null
+  if (svgo !== undefined) {
+    const path = resolve(cwd, svgo)
+    const text = svgo.trim().startsWith('{') || !existsSync(path) ? svgo : readFileSync(path, 'utf8')
+    try {
+      given = JSON.parse(text)
+    } catch {
+      throw new CliError(EXIT.usage, '--svgo must be a JSON object or a JSON file', undefined, {
+        reason: 'invalid_argument',
+        suggestion: 'such as --svgo \'{"floatPrecision": 2, "plugins": {"removeTitle": true}}\'',
+      })
+    }
+  }
+  const { options, unknown } = readOptimizeOptions(given)
+  if (unknown.length)
+    throw new CliError(EXIT.usage, `--svgo: unknown option ${unknown.join(', ')}`, { unknown }, {
+      reason: 'invalid_argument',
+      suggestion: 'use floatPrecision, transformPrecision, multipass, pretty, indent and plugins, as the Export dialog names them',
+    })
+  const { optimizedSvg } = await import('@gladoffice/svg/io/svg-optimize')
+  return new TextEncoder().encode(await optimizedSvg(project, options))
 }

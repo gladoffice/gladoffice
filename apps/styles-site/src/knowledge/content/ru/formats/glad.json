@@ -27,7 +27,7 @@
     },
     {
       "label": "Спецификация",
-      "value": "Схема JSON по адресу [gladoffice.com/schema/glad.json](/schema/glad.json)"
+      "value": "Схема JSON по адресу [gladoffice.com/schema/glad.json](/schema/glad.json) и предварительная версия открытого описания формата: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

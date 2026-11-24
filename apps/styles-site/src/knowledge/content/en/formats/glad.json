@@ -171,5 +171,5 @@
       ]
     }
   ],
-  "related": ["formats/svg", "formats/pptx", "formats/pdf"]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }

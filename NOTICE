@@ -123,6 +123,14 @@ MIT, Copyright (c) 2019 Alexander Milevski) and robust-predicates 3.0.3
 unmodified and loaded only when a boolean operation runs. All are listed with their full
 licences in licenses/THIRD-PARTY-NOTICES.txt.
 
+SVG editor Optimized SVG
+
+The SVG editor's Optimized SVG export (apps/svg, and the CLI's svg export --format
+optimized) runs SVGO 4.1.0 (https://github.com/svg/svgo, MIT, Copyright (c) Kir Belevich),
+its browser build with css-tree, csso (MIT), css-select, css-what (BSD-2-Clause) and sax
+(BlueOak-1.0.0) inside, used unmodified and loaded only when that export runs. All are
+listed with their full licences in licenses/THIRD-PARTY-NOTICES.txt.
+
 MicroType Express decoder
 
 packages/pptx-engine/src/vendor/mtx is a TypeScript port of the decompression half of

@@ -46,7 +46,12 @@
     {
       "glyph": "brush",
       "title": "Pinceles y herramientas de pintura",
-      "text": "Pincel, borrador, dedo, bote de pintura, degradado, formas, desenfoque, enfoque, sobreexposición y subexposición. La presión del lápiz cambia el tamaño del pincel. Con las herramientas de pincel, el puntero muestra el contorno del pincel a su tamaño y con el zoom actual. Si activas **Suavizado**, el trazo sigue al puntero como si estuviera unido a él por un hilo: la línea queda uniforme aunque te tiemble la mano. Al 0 %, pintas justo donde está el puntero."
+      "text": "Pincel, borrador, dedo, bote de pintura, degradado, desenfocar, enfocar, sobreexponer y subexponer. La presión del lápiz cambia el tamaño del pincel. Al usar las herramientas de pincel, el puntero muestra su contorno al tamaño y al nivel de zoom actuales. Con **Suavizado**, el trazo sigue al puntero como si los uniera un hilo: la línea queda firme aunque te tiemble la mano. El valor inicial es del 10 %; al 0 %, pintas justo donde está el puntero. El trazo siempre empieza donde presionas y termina donde sueltas."
+    },
+    {
+      "glyph": "shapes",
+      "title": "Capas de forma",
+      "text": "El rectángulo, el rectángulo redondeado, la elipse, el polígono, la estrella, la línea y la flecha crean cada uno una nueva capa de forma con relleno y un trazo del grosor que elijas. Selecciona la capa para cambiar en cualquier momento el relleno, el trazo, el radio de las esquinas o el número de lados o puntas en la barra de opciones. Al mover, escalar o girar la forma, se vuelve a dibujar a partir de su contorno y no pierde nitidez. Con la pluma, **Crear forma** convierte un trazado en una capa de forma. Si una herramienta necesita pintar en una capa de forma o de texto, pide confirmación: una vez rasterizada la capa, ya no podrás editarla como forma o texto. **Capa › Rasterizar capa** la rasteriza de inmediato."
     },
     {
       "glyph": "bandage",
@@ -70,23 +75,28 @@
     },
     {
       "glyph": "move",
-      "title": "Mover, pegar y ajustar el zoom",
-      "text": "Con la herramienta Mover, al pulsar sobre el lienzo seleccionas la primera capa, contando desde arriba, que tiene un píxel visible bajo el puntero. Arrastra sin soltar para moverla. Mantén pulsada Ctrl (⌘ en Mac) para mover en su lugar la capa activa. Si hay una selección, al arrastrar mueves los píxeles seleccionados. Al pegar una imagen, esta se convierte en la capa activa; si queda fuera de la vista, la vista se desplaza para mostrarla. Lo que copies en este editor se vuelve a pegar en su posición original. **Edición › Pegar en la posición original** (Ctrl+Shift+V) conserva esas coordenadas en cualquier imagen. Mano y Zoom están en la barra inferior junto a los controles de zoom. También puedes seleccionarlos con H y Z. Mantén pulsado el botón Zoom para elegir entre acercar y alejar."
+      "title": "Mover y alinear capas",
+      "text": "Con la herramienta Mover, al presionar seleccionas la capa más alta que tenga un píxel visible bajo el puntero. Arrastra sin soltar para moverla. Mantén pulsada Ctrl (⌘ en Mac) para mover la capa activa en su lugar. Si hay una selección, al arrastrar mueves los píxeles seleccionados. Un contorno tenue señala la capa que seleccionarías con un clic. El contenido de la capa activa tiene un marco con tiradores: arrastra un lado o una esquina para cambiar su escala, o arrastra justo por fuera de una esquina para girarlo. Con Shift, el movimiento es horizontal, vertical o en un ángulo de 45°. Con Alt (Option en Mac), arrastras una copia. Haz doble clic en un texto para editarlo. Los seis botones de **Alinear** alinean la capa con la selección o, si no hay ninguna, con el lienzo."
+    },
+    {
+      "glyph": "clipboard-paste",
+      "title": "Pegar, desplazar la vista y usar las barras de desplazamiento",
+      "text": "La imagen que pegas se convierte en la capa activa. Si queda fuera de la vista, esta se desplaza para mostrarla. Lo que copias en este editor se pega en su posición original; **Edición › Pegar en la posición original** (Ctrl+Shift+V) conserva esas coordenadas en cualquier imagen. Las herramientas Mano y Zoom están en la barra inferior, junto a los controles de zoom. Puedes seguir seleccionándolas con H y Z. Si no se ve toda la imagen, aparecen barras de desplazamiento sobre el lienzo que indican dónde estás y te permiten mover la vista."
     },
     {
       "glyph": "crop",
       "title": "Recortar, girar, cambiar de tamaño y deformar",
-      "text": "Recorta con una proporción libre o fija y endereza hasta 45°. **Imagen › Girar según ángulo…** gira la imagen en cualquier ángulo y amplía el lienzo para que quepa la imagen. Tamaño de imagen…, Tamaño de lienzo… y Ajustar lienzo al contenido cambian sus dimensiones. Con la herramienta Mover, **Transformar** (Ctrl+Alt+Shift+T) cambia la escala de una capa o permite arrastrar sus esquinas para cambiar la perspectiva. **Deformar** la dobla mediante una cuadrícula y Filtro › Licuar desplaza, gira, contrae o expande partes de la imagen."
+      "text": "Recorta con una proporción libre o fija y endereza la imagen hasta 45°. **Imagen › Girar según ángulo…** gira la imagen el ángulo que elijas y amplía el lienzo para que quepa. Tamaño de imagen…, Tamaño de lienzo… y Ajustar lienzo al contenido permiten definir las dimensiones. Con la herramienta Mover, **Transformar** (Ctrl+Alt+Shift+T) cambia la escala de una capa y la gira tomando como referencia su propio contenido. Shift conserva las proporciones. Mantén pulsada Ctrl (⌘ en Mac) y arrastra una esquina para distorsionarla. Con **Deformar** puedes doblar la capa mediante una cuadrícula. Filtro › Licuar permite empujar, formar remolinos, contraer e inflar partes de la imagen."
     },
     {
       "glyph": "sliders-horizontal",
       "title": "Ajustes de color y filtros",
-      "text": "El menú Imagen incluye brillo/contraste, tono/saturación, curvas, niveles, equilibrio de color, blanco y negro, filtro de fotografía, mezclador de canales, corrección selectiva de color, temperatura y matiz, HSL por color, umbral, mapa de degradado, invertir colores y desaturar, con vista previa en tiempo real. La mayoría funcionan también como capas de ajuste que puedes modificar después. El menú Filtro añade desenfoques, máscara de enfoque, paso alto, ruido, mediana, pixelado, relieve y detección de bordes. En la barra de opciones y en los cuadros de ajustes, filtros y estilo de capa, cada control deslizante con un número es también un campo numérico: escribe un valor o pulsa su flecha para abrir el control deslizante."
+      "text": "El menú Imagen ofrece brillo/contraste, tono/saturación, curvas, niveles, equilibrio de color, blanco y negro, filtro de fotografía, mezclador de canales, corrección selectiva, temperatura y matiz, HSL por color, umbral, mapa de degradado, invertir colores y desaturar, con vista previa en tiempo real. La mayoría también funcionan como capas de ajuste que puedes modificar después. El menú Filtro incluye desenfoques, máscara de enfoque, paso alto, ruido, mediana, pixelado, relieve y detección de bordes. En la barra de opciones y en los cuadros de diálogo de ajustes, filtros y estilo de capa, cada control deslizante con un número es un campo numérico que incluye la unidad. Escribe un valor o usa el control que aparece debajo mientras el campo está activo."
     },
     {
       "glyph": "type",
       "title": "Texto",
-      "text": "Haz clic para escribir en el tamaño y color que quieras, en negrita o no, en horizontal o de arriba abajo, con trazo y sombra. **Fuente** abre el mismo selector que el editor de gráficos vectoriales SVG: puedes buscar entre todas las fuentes de GladOffice y las de tu dispositivo. El cuadro de texto sigue abierto mientras cambias sus opciones. El texto forma su propia capa."
+      "text": "Haz clic para escribir en horizontal o de arriba abajo, con trazo y sombra. Selecciona algunos caracteres para cambiarles la fuente, el tamaño o el color, o aplicarles negrita, cursiva o subrayado. **Fuente** abre el mismo selector que el editor de gráficos vectoriales SVG: puedes buscar entre todas las fuentes de GladOffice y las de tu dispositivo. El cuadro de texto sigue abierto mientras cambias las opciones. El texto se convierte en una capa de texto que puedes volver a editar con la herramienta Texto, incluso después de cambiar su escala, girarla o voltearla."
     },
     {
       "glyph": "film",
@@ -100,6 +110,23 @@
     }
   ],
   "sections": [
+    {
+      "h2": "Abrir archivos de Photoshop",
+      "list": [
+        {
+          "text": "Un archivo [PSD](formats/psd) se abre con sus capas, grupos, máscaras, modos de fusión y capas de ajuste. La capa activa es la que estaba seleccionada al guardar el archivo."
+        },
+        {
+          "text": "Las capas de texto de Photoshop se abren como texto editable. Cada fragmento conserva la fuente, el tamaño, la negrita, la cursiva, el subrayado y el color. Aunque hayas cambiado la escala del texto, lo hayas girado o volteado, se abre en su posición y sigue siendo editable."
+        },
+        {
+          "text": "Las capas de forma con relleno o trazo de color uniforme se abren como capas de forma. Los rectángulos, los rectángulos redondeados y las elipses conservan su tipo. Las demás formas se importan como trazados con el mismo aspecto."
+        },
+        {
+          "text": "Los efectos de sombra paralela, trazo, resplandor exterior y superposición de colores se abren como estilos de capa. Otros efectos, como la sombra interior, el bisel o la superposición de degradado, no se muestran y se pierden al guardar."
+        }
+      ]
+    },
     {
       "h2": "Guardar y exportar",
       "list": [
@@ -116,7 +143,7 @@
           "text": "AVIF y WebP sin pérdida se guardan con los codificadores de GladOffice en todos los navegadores. WebP con pérdida usa el codificador del navegador."
         },
         {
-          "text": "[PSD](formats/psd) conserva las capas, los grupos, las máscaras y los modos de fusión, con una copia acoplada para otros programas. Al abrir un PSD, se mantienen esos elementos. Todos los formatos salvo PSD y GIF guardan la imagen tal como la ves, con las capas acopladas."
+          "text": "El formato [PSD](formats/psd) vuelve a guardar todos estos elementos: el texto como capas de texto de Photoshop y las formas como capas de forma vectoriales. Incluye una copia acoplada para otros programas. La sombra de un texto se guarda solo en sus píxeles, por lo que al volver a abrirlo ya no puedes ajustarla. Los demás formatos, salvo GIF, guardan la imagen tal como la ves, con las capas acopladas."
         },
         {
           "text": "[GIF](formats/gif) conserva la duración de los fotogramas y el número de repeticiones de una animación, con entre 16 y 256 colores por fotograma y tramado opcional. Una imagen con capas normales se convierte en un GIF en bucle, con un fotograma por capa visible. Archivo › Exportar capas como imágenes… guarda todas las capas en PNG dentro de un ZIP."

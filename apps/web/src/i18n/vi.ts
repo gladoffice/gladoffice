@@ -437,8 +437,7 @@ export default {
   errorUnsupported: 'Trình duyệt này không hỗ trợ thao tác này.',
   errorWrongExtension:
     'Hãy chọn tên tệp kết thúc bằng .{extension}. Việc đổi phần mở rộng không chuyển đổi tệp.',
-  errorNotGladFolder:
-    '“{name}” không phải là thư mục thiết kế của GladOffice. Hãy chọn thư mục trống hoặc thư mục mà GladOffice đã lưu thiết kế vào.',
+  errorNotAPackage: '“{name}” không phải là thư mục tài liệu GladOffice.',
   starFile: 'Gắn dấu sao cho “{name}”',
   unstarFile: 'Bỏ dấu sao khỏi “{name}”',
   removeRecent: 'Xóa “{name}” khỏi danh sách',
@@ -623,8 +622,12 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Ký hiệu ABC (.abc)',
   saveFormat_glad: 'Thiết kế GladOffice (.glad)',
+  saveFormat_gladdoc: 'Tài liệu GladOffice (.gladdoc)',
+  saveFormat_gladdoc_folder: 'Thư mục tài liệu GladOffice (.gladdoc)',
+  saveFormat_glad_folder: 'Thư mục GladOffice (dùng với Git)',
   saveFormat_lottie: 'Hoạt ảnh Lottie (.json)',
   saveFormat_dotlottie: 'Hoạt ảnh dotLottie (.lottie)',
+  saveFormat_svg_optimized: 'SVG tối ưu hóa (.svg)',
   saveFormat_apng: 'PNG động (.apng)',
   saveFormat_slides_webp: 'WebP động (.webp)',
   saveFormat_design_webp: 'WebP động (.webp)',
@@ -694,7 +697,6 @@ export default {
   versionHistory: 'Lịch sử phiên bản',
   versionHistoryMenu: 'Lịch sử phiên bản…',
   openFolderMenu: 'Mở thư mục…',
-  'saveFormat_glad-folder': 'Thư mục GladOffice (dùng với Git)',
   versionsNone:
     'Chưa có phiên bản nào. Mỗi lần lưu tài liệu này, một phiên bản sẽ được giữ lại trên thiết bị này.',
   versionPreview: 'Xem trước',

@@ -24,6 +24,10 @@
     {
       "label": "Versionen",
       "value": "Eine Version, Schema 1"
+    },
+    {
+      "label": "Spezifikation",
+      "value": "Eine öffentliche Vorabfassung der Formatbeschreibung: [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [

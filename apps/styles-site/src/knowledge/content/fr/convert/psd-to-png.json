@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Les effets de calque (styles comme les ombres portées, contours et lueurs) ne sont pas conservés : le PNG peut donc différer du rendu de Photoshop."
+      "text": "Parmi les effets de calque, seuls Ombre portée, Contour, Lueur externe et Incrustation couleur sont rendus. Les autres, comme Ombre interne ou Biseautage, sont omis : le PNG peut donc différer du rendu de Photoshop."
     },
     {
       "text": "Les PSD de 16 et 32 bits sont réduits à 8 bits par canal."

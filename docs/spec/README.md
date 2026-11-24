@@ -17,6 +17,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock                                                 |
 | [version-history.md](version-history.md)       | Local version history: a version per save, retention, the dialog, Preview, Restore, Compare                     |
 | [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance (index; parts in `editors/`)                                   |
+| [gladdoc.md](gladdoc.md)                       | `.gladdoc`: the git-friendly Docs format, its codec package, Docs Save As, folder form, CLI and MCP              |
 | [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor (index; parts in `music/`)                |
 | [image-editor.md](image-editor.md)             | The image editor: layers, tools, patch, Edit image, the Image kind                                            |
 | [viewers.md](viewers.md)                       | Viewers (e-book, archive, font, email, calendar, notebook, video, 3D), the Other viewers page, more formats     |

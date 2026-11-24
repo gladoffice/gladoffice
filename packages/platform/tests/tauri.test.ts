@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { createPlatform } from '../src/platform'
 import { pathHandleStorage, tauriPickers } from '../src/tauri'
-import type { PlatformStorage, StorageMutation, StoreName } from '../src/types'
+import type { PlatformStorage, StorageMutation, StoreName, StoredHandle } from '../src/types'
 
 class MemoryStorage implements PlatformStorage {
   stores = new Map<StoreName, Map<string, unknown>>()
@@ -32,7 +32,7 @@ class MemoryStorage implements PlatformStorage {
 /** A fake desktop: a dictionary of files and the dialog answers to give. */
 function fakeDesktop(
   files: Record<string, string>,
-  dialog: { open?: string[]; save?: string | null },
+  dialog: { open?: string[]; save?: string | null; folder?: string | null },
   calls: { command: string; args: unknown }[] = [],
 ) {
   ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = {
@@ -41,6 +41,24 @@ function fakeDesktop(
       // Only the app's native commands record the user's choice; the plugin is not allowed.
       if (command === 'pick_open_files') return dialog.open ?? []
       if (command === 'pick_save_file') return dialog.save ?? null
+      if (command === 'pick_folder') return dialog.folder ?? null
+      // folders: a path is one when a file lies below it (or `make_dir` made it)
+      const path = (args as { path?: string } | undefined)?.path ?? ''
+      if (command === 'make_dir') return void (files[`${path}/.keep`] = '')
+      if (command === 'remove_path') {
+        for (const name of Object.keys(files))
+          if (name === path || name.startsWith(`${path}/`)) delete files[name]
+        return undefined
+      }
+      if (command === 'list_dir') {
+        const entries = new Map<string, string>()
+        for (const name of Object.keys(files)) {
+          if (!name.startsWith(`${path}/`)) continue
+          const [first, ...rest] = name.slice(path.length + 1).split('/')
+          entries.set(first!, rest.length ? 'directory' : 'file')
+        }
+        return [...entries].map(([name, kind]) => ({ name, kind }))
+      }
       if (command === 'read_file') {
         const text = files[(args as { path: string }).path]
         if (text === undefined) throw new Error('missing')
@@ -131,5 +149,50 @@ describe('desktop files', () => {
     ])
     expect(calls[0]!.args).toMatchObject({ multiple: true, filters: [{ extensions: ['md'] }] })
     expect(calls[1]!.args).toMatchObject({ suggestedName: 'new.md' })
+  })
+})
+
+describe('desktop package folders (docs/spec/gladdoc.md, Folder form)', () => {
+  it('a .gladdoc folder saves through the folder dialog and opens again from its stored path', async () => {
+    const { packPackage, unpackPackage } = await import('../src/package-folder')
+    const files: Record<string, string> = { '/home/me/Docs/notes.txt': 'mine' }
+    const calls = fakeDesktop(files, { folder: '/home/me/Docs' })
+    const storage = new MemoryStorage()
+    const platform = createPlatform({
+      pickers: () => tauriPickers,
+      storage: pathHandleStorage(storage),
+    })
+    expect(platform.files.canSaveFolders?.()).toBe(true)
+    const entries = (body: string) =>
+      packPackage(
+        new Map([
+          ['mimetype', new TextEncoder().encode('application/vnd.gladoffice.document+zip')],
+          ['body.gdt', new TextEncoder().encode(body)],
+        ]),
+      )
+    const saved = await platform.files.save(
+      {
+        id: 'd',
+        name: 'Report.gladdoc',
+        bytes: entries('one'),
+        mimeType: 'application/vnd.gladoffice.document+zip',
+        lastModified: 0,
+      },
+      { saveAs: true, folder: true },
+    )
+    expect(calls.some((call) => call.command === 'pick_folder')).toBe(true)
+    expect(files['/home/me/Docs/Report.gladdoc/body.gdt']).toBe('one')
+    expect(files['/home/me/Docs/notes.txt']).toBe('mine')
+    // after a restart, the stored path is a folder's: Save writes into it
+    const restarted = createPlatform({
+      pickers: () => tauriPickers,
+      storage: pathHandleStorage(storage),
+    })
+    await restarted.files.save({ ...saved, bytes: entries('two') })
+    expect(files['/home/me/Docs/Report.gladdoc/body.gdt']).toBe('two')
+    const reopened = await restarted.files.openHandles([
+      (await pathHandleStorage(storage).get<StoredHandle>('handles', 'd'))!.handle,
+    ])
+    expect([...unpackPackage(reopened[0]!.bytes).keys()]).toEqual(['mimetype', 'body.gdt'])
   })
 })

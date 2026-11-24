@@ -21,7 +21,7 @@
     },
     {
       "label": "Zoom",
-      "text": "Del 10 % al 800 % con los controles de zoom de la esquina inferior derecha del lienzo, Ctrl y la rueda o un gesto de pellizco. Ctrl+0 ajusta la mesa de trabajo a la vista; Ctrl+Alt+0 ajusta su anchura; Ctrl+1 o Ctrl+Alt+1 muestra el 100 %."
+      "text": "Del 10 % al 800 % con los controles de zoom de la esquina inferior derecha del lienzo, con Ctrl y la rueda del ratón o con un gesto de pellizco. Ctrl+0 ajusta la mesa de trabajo a la vista y Ctrl+Alt+0 ajusta el ancho. Ctrl+1 o Ctrl+Alt+1 muestra la imagen al 100 %. Si no se ve toda la mesa de trabajo, aparecen barras de desplazamiento."
     }
   ],
   "features": [
@@ -68,7 +68,12 @@
     {
       "glyph": "file-json",
       "title": "Importa y exporta Lottie",
-      "text": "Exporta Lottie JSON o un `.lottie` (dotLottie) para aplicaciones y sitios web, e importa animaciones Lottie con Archivo › Importar Lottie…."
+      "text": "Exporta en Lottie JSON o como archivo `.lottie` (dotLottie) para aplicaciones y sitios web. Archivo › Importar Lottie… convierte una animación Lottie en formas y fotogramas clave editables: capas y precomposiciones, máscaras, mates de seguimiento, recorte de trazados, repetidores, esquinas redondeadas, combinación de trazados, degradados y texto. El aviso de importación indica qué elementos no se han podido conservar. En ese aviso, **Vista previa de la animación original** reproduce el archivo tal como lo mostraría un reproductor Lottie, con las expresiones incluidas, para que puedas comparar ambas versiones."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Los scripts permanecen desactivados",
+      "text": "Un script situado en la raíz de un archivo SVG se conserva con el dibujo, pero nunca se ejecuta en el editor. Un aviso te lo recuerda al guardar o exportar. **Vista › Ejecutar vista previa del script** reproduce el dibujo con su script en una ventana propia. Al igual que la vista previa de la animación original, esa ventana se abre desde otro sitio de GladOffice: no tiene acceso a la página del editor ni a la red y solo carga imágenes y fuentes incluidas en el propio archivo. Los controladores de eventos y los scripts situados en otras partes del dibujo se eliminan al abrirlo, y el editor te avisa."
     },
     {
       "glyph": "film",

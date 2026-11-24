@@ -21,7 +21,7 @@
     },
     {
       "label": "Přiblížení",
-      "text": "10 % až 800 % pomocí ovládání vpravo dole u plátna, Ctrl s kolečkem nebo gestem dvěma prsty. Ctrl+0 přizpůsobí kreslicí plochu, Ctrl+Alt+0 její šířku a Ctrl+1 nebo Ctrl+Alt+1 zobrazí 100 %."
+      "text": "Od 10 % do 800 % pomocí ovládání přiblížení vpravo dole na plátně, kolečka myši s klávesou Ctrl nebo sevření či rozevření dvou prstů. Ctrl+0 přizpůsobí zobrazení celé kreslicí ploše, Ctrl+Alt+0 její šířce a Ctrl+1 nebo Ctrl+Alt+1 nastaví 100 %. Pokud kreslicí plocha není vidět celá, objeví se posuvníky."
     }
   ],
   "features": [
@@ -68,7 +68,12 @@
     {
       "glyph": "file-json",
       "title": "Import a export Lottie",
-      "text": "Exportujte Lottie JSON nebo soubor `.lottie` (dotLottie) pro aplikace a weby a načítejte animace Lottie přes Soubor › Importovat Lottie…."
+      "text": "Pro aplikace a weby můžete exportovat animaci ve formátu Lottie JSON nebo jako soubor `.lottie` (dotLottie). Soubor › Importovat Lottie… převede animaci Lottie na upravitelné tvary a klíčové snímky. Import zahrnuje vrstvy a předkompozice, masky, maskování pomocí jiné vrstvy, ořezávání cest, opakovače, zaoblené rohy, slučování cest, přechody a text. Zpráva při importu uvádí, co se nepodařilo zachovat. Volba **Náhled původní animace** v této zprávě pro srovnání přehraje soubor tak, jak ho vykresluje přehrávač Lottie, včetně výrazů."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Skripty zůstávají vypnuté",
+      "text": "Skript na nejvyšší úrovni souboru SVG se uchová s kresbou, ale v editoru se nikdy nespustí. Při ukládání nebo exportu vás na to editor upozorní. **Zobrazení › Spustit náhled se skriptem** přehraje kresbu i se skriptem v samostatném okně. Stejně jako náhled původní animace se toto okno načítá z odděleného webu GladOffice. Nemá přístup ke stránce editoru ani k síti a obrázky a písma načítá jen přímo ze souboru. Při otevření kresby editor odstraní obslužné rutiny událostí i skripty na jiných místech kresby a upozorní vás na to."
     },
     {
       "glyph": "film",

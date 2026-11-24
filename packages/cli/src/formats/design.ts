@@ -5,14 +5,11 @@ import type { ArtboardDocument, CanvasElement, DocKind, Template } from '@gladof
 import {
   gladEntries,
   readGlad,
-  readGladEntries,
+  readPackageFiles,
   writeGlad,
 } from '@gladoffice/artboard/export/glad-package'
-import {
-  readGladFolder,
-  writeGladFolder,
-  type GladEntries,
-} from '@gladoffice/platform/glad-container'
+import type { PackageFiles } from '@gladoffice/platform/package-folder'
+import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { createDocument, docFromTemplate } from '@gladoffice/artboard/utils/factory'
 import {
   applyDesignOps,
@@ -40,7 +37,7 @@ import { pictureLibrary, templatesDir } from '../resources'
 import { CliError, EXIT, unavailable } from '../result'
 import { didYouMean } from '../suggest'
 import { isEmptyFolder, isGladFolder, readInput, realizedPath, writeChecked } from '../fs'
-import { nodeFolder } from '../node-folder'
+import { readPackageFolder, writePackageFolder } from '../package-folder'
 import { assertNotOpen } from '../open-files'
 
 /**
@@ -67,11 +64,11 @@ export type { ElementSummary, PageSummary }
  * (design.md, Forward safety)
  */
 export async function parseDesign(
-  source: Uint8Array | GladEntries,
+  source: Uint8Array | PackageFiles,
   file: string,
 ): Promise<ArtboardDocument> {
   try {
-    return await (source instanceof Uint8Array ? readGlad(source) : readGladEntries(source))
+    return await (source instanceof Uint8Array ? readGlad(source) : readPackageFiles(source))
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     const invalid = /^Not a valid \.glad design file: /
@@ -92,20 +89,21 @@ export async function parseDesign(
 }
 
 /** a `.glad` folder's package entries; a folder that is not one is `invalid_file` */
-export async function readFolderEntries(path: string, file = path): Promise<GladEntries> {
-  try {
-    return await readGladFolder(nodeFolder(path))
-  } catch (err) {
+export async function readFolderEntries(path: string, file = path): Promise<PackageFiles> {
+  if (!isGladFolder(path))
     throw new CliError(
       EXIT.file,
-      `${file} is not a valid .glad design: ${err instanceof Error ? err.message : String(err)}`,
+      `${file} is not a valid .glad design: not a GladOffice package folder`,
       undefined,
       {
         reason: 'invalid_file',
         suggestion: 'a .glad folder holds a mimetype file naming the package',
       },
     )
-  }
+  const entries = readPackageFolder(path)
+  // the entry without the final newline a checkout may have added (isGladFolder allows it)
+  entries.set('mimetype', new TextEncoder().encode(GLAD_MIMETYPE))
+  return entries
 }
 
 /** The design at a checked input path: a `.glad` file or a `.glad` folder (ai.md, The folder form). */
@@ -143,8 +141,7 @@ export async function saveDesign(
   folder: boolean,
 ): Promise<void> {
   if (!folder) return writeChecked(output, await serializeDesign(doc))
-  await assertNotOpen(realizedPath(output))
-  await writeGladFolder(nodeFolder(output), await gladEntries(doc))
+  await writePackageFolder(output, await gladEntries(doc))
 }
 
 // ── validation ─────────────────────────────────────────────────────────

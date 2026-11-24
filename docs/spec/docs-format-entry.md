@@ -43,6 +43,8 @@ extension. Choosing the current format is the same-format Save As above.
   standalone semantic page; txt is the text of each block (table cells separated by
   tabs), UTF-8, without tracked deletions.
 - doc, odt and rtf go through the converter from the current DOCX.
+- gladdoc (always listed, full fidelity) is encoded from the current DOCX by the
+  `@gladoffice/gladdoc` codec, loaded on demand ([gladdoc.md](gladdoc.md)).
 
 Capture requests without a format, and every background capture, use the current
 source format. A save acknowledgement whose extension is not the session's format is

@@ -440,8 +440,7 @@ export default {
   errorUnsupported: 'Ta przeglądarka nie obsługuje tej akcji.',
   errorWrongExtension:
     'Wybierz nazwę pliku kończącą się na .{extension}. Zmiana rozszerzenia nie konwertuje pliku.',
-  errorNotGladFolder:
-    '„{name}” nie jest folderem projektu GladOffice. Wybierz pusty folder lub folder, w którym GladOffice zapisał projekt.',
+  errorNotAPackage: '„{name}” nie jest folderem dokumentu GladOffice.',
   starFile: 'Oznacz „{name}” gwiazdką',
   unstarFile: 'Usuń gwiazdkę z „{name}”',
   removeRecent: 'Usuń „{name}” z listy',
@@ -632,8 +631,12 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Zapis ABC (.abc)',
   saveFormat_glad: 'Projekt GladOffice (.glad)',
+  saveFormat_gladdoc: 'Dokument GladOffice (.gladdoc)',
+  saveFormat_gladdoc_folder: 'Folder dokumentu GladOffice (.gladdoc)',
+  saveFormat_glad_folder: 'Folder GladOffice (do repozytorium Git)',
   saveFormat_lottie: 'Animacja Lottie (.json)',
   saveFormat_dotlottie: 'Animacja dotLottie (.lottie)',
+  saveFormat_svg_optimized: 'Zoptymalizowany obraz SVG (.svg)',
   saveFormat_apng: 'Animowany PNG (.apng)',
   saveFormat_slides_webp: 'Animowany WebP (.webp)',
   saveFormat_design_webp: 'Animowany WebP (.webp)',
@@ -703,7 +706,6 @@ export default {
   versionHistory: 'Historia wersji',
   versionHistoryMenu: 'Historia wersji…',
   openFolderMenu: 'Otwórz folder…',
-  'saveFormat_glad-folder': 'Folder GladOffice (do repozytorium Git)',
   versionsNone:
     'Nie ma jeszcze żadnych wersji. Przy każdym zapisie tego dokumentu jego wersja zostaje zachowana na tym urządzeniu.',
   versionPreview: 'Podgląd',

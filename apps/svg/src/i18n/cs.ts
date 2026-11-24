@@ -302,6 +302,10 @@ export default {
   'export.close': 'Zavřít dialog exportu',
   'export.format': 'Formát exportu',
   'export.animatedSvg': 'Animované SVG',
+  'export.optimizedSvg': 'Optimalizované SVG',
+  'io.svg.markupDiffers':
+    'Kód kresby se liší od kopie uložené editorem. Kód se mohl změnit v jiné aplikaci nebo při sloučení pomocí Gitu. Editor otevřel svou kopii se zachovanou animací. Při uložení se kód přepíše.',
+  'io.svg.openMarkup': 'Otevřít kresbu z kódu',
   'export.staticSvg': 'Statické SVG',
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
@@ -535,8 +539,6 @@ export default {
   'io.svg.scriptSaved': 'Vlastní skript souboru se uloží spolu s ním.',
   'io.lottie.imported': 'Animace Lottie byla importována.',
   'io.lottie.previewOriginal': 'Náhled původní animace',
-  'io.svg.changedOutside':
-    'Tento soubor byl změněn v jiné aplikaci, a proto se otevřel z kresby a animace na časové ose byla zahozena.',
 
   'io.lottie.nonNumericAnimation':
     'Animace „{property}“ u uzlu „{node}“ obsahuje nečíselnou hodnotu a byla přeskočena.',

@@ -9,6 +9,7 @@ import type {
   NavigateTarget,
 } from './agent'
 import type { ExportSettings } from './export-settings'
+import type { DirectoryHandleLike } from './directory-handle'
 export type EditorKind =
   | 'docs'
   | 'sheets'
@@ -116,7 +117,8 @@ export interface EditorContext {
       | 'rename'
       | 'new'
       | 'new-from-template'
-      | 'version-history',
+      | 'version-history'
+      | 'open-folder',
   ): void
   /**
    * Open a new, unsaved document the editor derived from this one (e.g. a resized copy).
@@ -262,6 +264,11 @@ export interface SaveFormat {
   notice?: 'macros' | 'lossy' | 'converter'
   /** written as a copy: the tab keeps its file, name, format and saved state (an icon too small for the picture) */
   export?: true
+  /**
+   * the package written as a folder (docs/spec/gladdoc.md, Folder form): the shell lists it
+   * only where `files.canSaveFolders()` and saves with `SaveOptions.folder`
+   */
+  folder?: true
 }
 
 /** The shell's libraries (docs/spec/libraries.md, 1). */
@@ -358,6 +365,11 @@ export interface OpenOptions {
 export interface SaveOptions {
   saveAs?: boolean
   /**
+   * Save As writes the package (a ZIP with a stored `mimetype`) as a folder the user picks
+   * (docs/spec/gladdoc.md, Folder form); later saves follow the tab's handle.
+   */
+  folder?: boolean
+  /**
    * The chosen format's extensions: the picker offers only these, and a picked name
    * with another extension is rejected before anything is written.
    */
@@ -369,11 +381,6 @@ export interface SaveOptions {
   onPick?(): void
   /** The target is known and the bytes are about to be written (or downloaded). */
   onWrite?(): void
-  /**
-   * Save As into a folder: a `.glad` design's folder form (docs/spec/shell.md, Files ›
-   * Folders), where `files.folders()` says folders can be written.
-   */
-  folder?: boolean
 }
 export type RenameOutcome = 'moved' | 'save-as' | 'none'
 export interface SaveResult {
@@ -392,7 +399,16 @@ export interface Platform {
     open(options?: OpenOptions): Promise<OfficeFile[]>
     fromFile(file: File): Promise<OfficeFile>
     /** Files the operating system handed over (PWA file handler, desktop file association). */
-    openHandles(handles: BrowserFileHandle[]): Promise<OfficeFile[]>
+    /** a package folder's handle opens as the package's ZIP bytes (gladdoc.md, Folder form) */
+    openHandles(handles: (BrowserFileHandle | DirectoryHandleLike)[]): Promise<OfficeFile[]>
+    /** whether Save As can write a package folder (`SaveOptions.folder`) */
+    canSaveFolders?(): boolean
+    /**
+     * File › Open folder… (the desktop app; docs/spec/shell.md, New and Open with): the picked
+     * package folder as its ZIP bytes, recorded like an opened file; none when the dialog
+     * closes; `not-a-package` for any other folder.
+     */
+    openFolder?(): Promise<OfficeFile[]>
     save(file: OfficeFile, options?: SaveOptions): Promise<OfficeFile>
     /**
      * Write an export (a PNG, a zip…) where the user picks, or download it; never a recent
@@ -416,15 +432,6 @@ export interface Platform {
      * files give real paths; undefined in a browser (docs/spec/agent-connector.md, Open files).
      */
     path?(id: string): string | undefined
-    /**
-     * Whether `.glad` folders can be opened and saved here (docs/spec/shell.md, Files ›
-     * Folders): a directory picker exists (Chromium, the desktop app).
-     */
-    folders?(): boolean
-    /** Pick a `.glad` folder and open it as the package's ZIP bytes; [] when cancelled. */
-    openFolder?(): Promise<OfficeFile[]>
-    /** Whether a stored file's place on disk is a folder (the `.glad` folder form). */
-    isFolder?(id: string): Promise<boolean>
   }
   settings: {
     get<T>(key: string, fallback: T): Promise<T>
@@ -547,24 +554,6 @@ export interface BrowserFileHandle {
   }>
 }
 
-/**
- * Structural subset of a File System Access directory handle (Chromium), or the desktop
- * app's folder as a plain value with its `path` (docs/spec/shell.md, Files › Folders).
- */
-export interface BrowserDirectoryHandle {
-  readonly kind: 'directory'
-  readonly name: string
-  /** the desktop app's folder: its files go through the app's folder commands */
-  readonly path?: string
-  isSameEntry?(other: unknown): Promise<boolean>
-  queryPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
-  requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
-  getDirectoryHandle?(name: string, options?: { create?: boolean }): Promise<BrowserDirectoryHandle>
-  getFileHandle?(name: string, options?: { create?: boolean }): Promise<BrowserFileHandle>
-  removeEntry?(name: string): Promise<void>
-  keys?(): AsyncIterable<string>
-}
-
 export interface PickerType {
   description?: string
   accept: Record<string, string[]>
@@ -578,7 +567,8 @@ export interface BrowserPickers {
     suggestedName: string
     types?: PickerType[]
   }): Promise<BrowserFileHandle>
-  showDirectoryPicker?(options: { mode: 'readwrite' }): Promise<BrowserDirectoryHandle>
+  /** Chromium and the desktop app: a folder for a package's folder form (gladdoc.md) */
+  showDirectoryPicker?(options: { mode: 'readwrite' }): Promise<DirectoryHandleLike>
 }
 
 export interface StoredFile {
@@ -588,8 +578,8 @@ export interface StoredFile {
 }
 export interface StoredHandle {
   id: string
-  /** a directory handle for a `.glad` folder (docs/spec/shell.md, Files › Folders) */
-  handle: BrowserFileHandle | BrowserDirectoryHandle
+  /** a file's, or a package folder's (docs/spec/gladdoc.md, Folder form) */
+  handle: BrowserFileHandle | DirectoryHandleLike
 }
 export type StoreName = 'files' | 'handles' | 'autosaves' | 'settings'
 export interface StorageMutation {

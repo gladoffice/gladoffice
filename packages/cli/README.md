@@ -80,6 +80,8 @@ gladoffice create --type docx --from report.md --out report.docx   # or --from f
 gladoffice docs read report.docx [--range 0-9] [--html] [--full] [--comments] [--revisions] [--header-footer] --json
 gladoffice docs apply report.docx --ops ops.json [--dry-run]
 gladoffice docs check report.docx --json
+gladoffice convert report.docx --to gladdoc --out report.gladdoc [--folder]   # a document kept in git (also: convert report.docx report.gladdoc/)
+gladoffice gladdoc check report.gladdoc   # after a git merge: conflict markers, unknown fields, ids, with file and line
 
 gladoffice design create --blank 1080x1080 --name Launch --kind design --out launch.glad
 gladoffice design create --kind video --blank 9:16 --out clip.glad   # a video (default 16:9); guide design video
@@ -313,6 +315,19 @@ library, which the npm package does not carry (about 80 MB): there, pass a templ
 the box's base style; `setRichText` synchronizes styled runs and the plain-text
 mirror. `fillFields` preserves styles when each placeholder fits inside a run.
 A placeholder spanning runs uses the artboard's plain-text fallback.
+
+### Word documents in git (`.gladdoc`)
+
+A `.gladdoc` is a Word document as text files that a diff shows and git merges: one block
+per line with an id at the left, comments, notes, styles and pictures as files of their
+own. It is a ZIP file, or the same entries as a folder (`--folder`, or an output ending in
+`/`), which is the form to commit. `convert` makes one from a .docx and goes back
+(`--to docx`, or any target of a .docx). `docs read`, `docs apply` and `docs check` take a
+`.gladdoc` file or folder as they take a .docx; `apply` writes it back in its form, keeps
+the ids of unchanged blocks and, in a folder, writes only the files that changed (a `.git`
+inside stays). Merges are plain git: resolve a conflict in the `.gdt` lines, then run
+`gladoffice gladdoc check`, which names each issue with its file and line and exits
+non-zero while one is left.
 
 ### Decisions
 

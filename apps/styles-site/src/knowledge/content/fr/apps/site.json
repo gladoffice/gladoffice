@@ -22,13 +22,17 @@
     {
       "label": "Outils communs avec Design",
       "text": "Les mêmes outils de texte, d’image, d’effets, de filtres et de bibliothèque que dans [Design](apps/design), dont Supprimer l’arrière-plan et Modifier l’image"
+    },
+    {
+      "label": "Ajustement",
+      "text": "**Ajuster à la zone d’affichage** (Ctrl+Alt+2, ⌘⌥2 sur Mac) affiche l’équivalent d’un écran dans l’aperçu ; **Ajuster à la page** (Ctrl+0) affiche la page entière, quelle que soit sa longueur"
     }
   ],
   "features": [
     {
       "glyph": "monitor-smartphone",
       "title": "Aperçu à chaque largeur",
-      "text": "La barre supérieure propose Ajuster à l’écran, Ordinateur de bureau, Ordinateur portable, Tablette et Téléphone ; une poignée au bord de la page règle sa largeur de 320 à 1920 px."
+      "text": "Dans la barre supérieure, passez de la vue Ajuster à l’écran aux vues Ordinateur de bureau, Ordinateur portable, Tablette ou Téléphone sans perdre votre niveau de zoom. Vous pouvez aussi y saisir une largeur et une hauteur. Faites glisser la poignée du bord droit de la page pour régler sa largeur de 320 à 1920 px. Une petite poignée à gauche du cadre, en bas de l’écran, règle sa hauteur de 320 à 2400 px. La partie de la page qui dépasse le premier écran est assombrie."
     },
     {
       "glyph": "layout-grid",

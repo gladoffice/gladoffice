@@ -486,39 +486,46 @@ merge into a broken file`
   `mimetype`, `kind` (when the document has one), `document.json` and `media/<hash>.<ext>`,
   with the same bytes. It is the form to keep in git: each picture is a file of its own and
   `document.json` diffs by lines.
+  - **One folder IO for every package** (owner direction, 2026-11-24): the `.glad` folder
+    uses `@gladoffice/platform/package-folder` ([gladdoc.md](../gladdoc.md), Package
+    folders), the module `.gladdoc` folders use, and the command line its Node counterpart
+    (`packages/cli/src/package-folder.ts`).
   - **Telling it apart:** a folder is a `.glad` folder when it has a `mimetype` file whose
     text is `application/vnd.gladoffice.design+zip` (a final newline, LF or CR LF, is
-    allowed, as is one after `kind`); the name is a convention, as with EPUB's and
-    OpenDocument's unpacked forms. Other files in it (`.git`, `.gitattributes`, a README)
-    are ignored when read and left alone when saved.
-  - **Reading** (`readGladFolder`, `@gladoffice/platform/glad-container`) gives the
-    package's entries; the document is read from them by the same reader as a ZIP's
-    (`readGladEntries`), with the same checks (a media file must match its hash: check a
-    folder out with media as binary, `docs/format/glad.md`, Keeping a design in git).
-  - **Writing** (`writeGladFolder`) writes only the files whose bytes change, new media
-    first, then `document.json`, `kind` and `mimetype`, and last removes the `media/` files
-    and the `kind` the document no longer has; so an interrupted save never leaves
-    `document.json` naming a missing file, and an unchanged document changes no file.
-  - **ZIP and folder are one package:** `zipGlad` writes the entries in their fixed order
+    allowed and is not part of the entry); the name is a convention, as with EPUB's and
+    OpenDocument's unpacked forms.
+  - **Reading** (`readPackageFolder`) gives every file below the folder by its `/` path,
+    dot-files and dot-folders (`.git`, `.gitattributes`) left out; the document is read
+    from them by the same reader as a ZIP's (`readGladEntries`), with the same checks (a
+    media file must match its hash: check a folder out with media as binary,
+    `docs/format/glad.md`, Keeping a design in git). Other files are ignored by the reader.
+  - **Writing** (`writePackageFolder`) writes only the files whose bytes change and removes
+    the files the package no longer has (a `media/` file no longer used, a `kind` the
+    document lost), never a dot-file or dot-folder; an unchanged document changes no file.
+  - **ZIP and folder are one package:** `packPackage` writes `mimetype` and then `kind`
+    first and stored (the shell reads `kind` without unzipping), the other entries by name,
     with fixed dates and levels, so zipping a folder GladOffice wrote gives the very bytes
-    of the `.glad` GladOffice writes for that document, and unzipping gives the folder.
-  - Acceptance (`packages/platform/tests/glad-container.test.ts`, `glad-package.test.ts`):
+    of the `.glad` GladOffice writes for that document (`writeGlad` is `packPackage` of
+    `gladEntries`), and unzipping gives the folder.
+  - Acceptance (`packages/platform/tests/package-folder.test.ts`, `glad-git.test.ts`):
+    - `a .glad keeps kind second and stored, so the shell reads it without unzipping`
     - `a folder written from a package zips back to the same bytes`
-    - `a folder is a .glad only with a mimetype file naming the package`
-    - `a folder save writes only changed files and removes media no longer used`
-    - `a folder save leaves files that are not part of the package`
-    - `a document reads the same from its folder and from its ZIP`
-  - **In the app** (owner decision, 2026-11-24, Alpha; shell.md, Files › Folders). The
-    editor works with `.glad` ZIP bytes only; the platform layer translates. Opening a
-    folder reads its entries (`readGladFolder`) and hands the editor a file named after the
-    folder whose bytes are `zipGlad(entries)` (`application/vnd.gladoffice.design+zip`);
-    saving a document whose target is a folder unzips the capture (`unzipGlad`) and writes
-    it with `writeGladFolder`. Chromium browsers (File System Access: `showDirectoryPicker`,
-    directory handles) and the desktop app (its own folder commands, scoped to the folder
-    the user picked) open and save folders; where the browser has no `showDirectoryPicker`
-    (Firefox, Safari) no folder option is shown: Save writes the ZIP and Open takes the ZIP.
-    The choice is feature-detected, never by the browser's name. Nothing but package entries
-    is ever written into the folder (no lock, history or recovery files).
+    - `a final newline in a folder mimetype file is not part of the entry`
+    - and those of gladdoc.md, Package folders (changed files only, dot-files kept).
+  - **In the app** (owner decision, 2026-11-24, Alpha). As for `.gladdoc` (gladdoc.md,
+    Folder form): the editor works with `.glad` ZIP bytes only and the platform packs and
+    unpacks the folder. Save as type of a `.glad` document lists "GladOffice Design (.glad)"
+    and "GladOffice Folder, for Git" (`glad_folder`, `SaveFormat.folder`,
+    `GLAD_SAVE_FORMATS` in `packages/artboard/src/export/formats.ts`); the shell leaves the
+    folder type out where `platform.files.canSaveFolders()` is false (Firefox, Safari, the
+    mobile app), so there Save writes the ZIP and Open takes the ZIP. A `.glad` folder opens
+    by dropping it on the window, from the desktop app's File › Open folder… and from Recent
+    files, like a `.gladdoc` folder. Recovery copies and versions stay in the app's own
+    storage as ZIP bytes; nothing but package entries is ever written into the folder.
+    Acceptance: `a .glad document's Save as type lists the ZIP and the folder`
+    (`packages/artboard/src/export/formats.test.ts`; the shell's filtering is gladdoc.md's), `a design saved as a folder in
+    Chromium holds mimetype, kind, document.json and media and reopens from Recent` (E2E,
+    `e2e/web/glad-folder.spec.ts`).
 - **Media.** In memory the model keeps `data:` URLs as before; the change is at the file
   boundary. The writer moves every string of the document that is a
   `data:<type>;base64,<data>` URL into `media/` when `<type>` is in the table of

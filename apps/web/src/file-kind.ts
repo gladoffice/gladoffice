@@ -85,7 +85,7 @@ const allHomeCategories = homeCardRegistry.map(
         kind,
         ...(card.blank ? { blank: card.blank } : {}),
         opens: card.opens ? [...card.opens] : opensOf(kind),
-        saves: savesOf(kind, exports),
+        saves: savesOf(kind, exports, card.alsoSaved ?? []),
         exports,
       },
     ]
@@ -128,12 +128,12 @@ function opensOf(kind: DocumentKind): string[] {
 }
 
 /** what an editor writes back as its own file: its own formats but the open-only ones and the exports */
-function savesOf(kind: DocumentKind, exports: string[]): string[] {
+function savesOf(kind: DocumentKind, exports: string[], alsoSaved: readonly string[]): string[] {
   const openOnly = editors[kind].openOnly ?? []
   return dotted(
     kind,
     ownFormats(kind).filter((ext) => !openOnly.includes(ext)),
-  ).filter((ext) => !exports.includes(ext))
+  ).filter((ext) => !exports.includes(ext) || alsoSaved.includes(ext))
 }
 
 // Formats that are binary by definition, even when a short sample looks like text.

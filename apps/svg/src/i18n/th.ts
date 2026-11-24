@@ -298,6 +298,10 @@ export default {
   'export.close': 'ปิดกล่องโต้ตอบการส่งออก',
   'export.format': 'รูปแบบการส่งออก',
   'export.animatedSvg': 'SVG แบบเคลื่อนไหว',
+  'export.optimizedSvg': 'SVG แบบลดขนาดไฟล์',
+  'io.svg.markupDiffers':
+    'มาร์กอัปของภาพวาดนี้ต่างจากสำเนาที่ตัวแก้ไขเก็บไว้ (มีการแก้ไขในแอปอื่นหรือผสานด้วย git) เปิดภาพวาดจากสำเนาของตัวแก้ไขแล้ว จึงยังมีแอนิเมชันเดิม เมื่อบันทึก มาร์กอัปจะถูกเขียนทับ',
+  'io.svg.openMarkup': 'เปิดจากมาร์กอัปแทน',
   'export.staticSvg': 'SVG แบบคงที่',
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
@@ -518,8 +522,6 @@ export default {
   'io.svg.scriptSaved': 'สคริปต์ของไฟล์จะถูกบันทึกไปพร้อมกับไฟล์',
   'io.lottie.imported': 'นำเข้าแอนิเมชัน Lottie แล้ว',
   'io.lottie.previewOriginal': 'ตัวอย่างแอนิเมชันต้นฉบับ',
-  'io.svg.changedOutside':
-    'ไฟล์นี้ถูกแก้ไขในแอปพลิเคชันอื่น จึงเปิดจากภาพวาดของไฟล์ และแอนิเมชันบนไทม์ไลน์ถูกละทิ้ง',
 
   'io.lottie.nonNumericAnimation':
     'แอนิเมชัน “{property}” บนโหนด “{node}” มีค่าที่ไม่ใช่ตัวเลข จึงถูกข้าม',

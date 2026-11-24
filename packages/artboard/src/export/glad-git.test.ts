@@ -4,11 +4,15 @@
 // with the real reader.
 // @vitest-environment node
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
-import { readGladFolder, writeGladFolder, type GladFolder } from '@gladoffice/platform/glad-container'
+import {
+  readPackageFolder,
+  writePackageFolder,
+  type PackageDirectory,
+} from '@gladoffice/platform/package-folder'
 import { gladEntries, readGladEntries } from './glad-package'
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import type { ArtboardDocument } from '../types'
@@ -17,24 +21,28 @@ const hasGit = spawnSync('git', ['--version']).status === 0
 const root = mkdtempSync(join(tmpdir(), 'glad-git-'))
 afterAll(() => rmSync(root, { recursive: true, force: true }))
 
-function fsFolder(path: string): GladFolder {
+/** a folder on disk as the package folder IO uses it */
+function fsFolder(path: string): PackageDirectory {
   return {
-    async list(dir) {
-      try {
-        return readdirSync(join(path, dir))
-      } catch {
-        return []
-      }
+    name: path,
+    async list() {
+      return readdirSync(path, { withFileTypes: true }).map((entry) => ({
+        name: entry.name,
+        kind: entry.isDirectory() ? ('directory' as const) : ('file' as const),
+      }))
     },
-    async read(file) {
-      return new Uint8Array(readFileSync(join(path, file)))
+    async read(name) {
+      return new Uint8Array(readFileSync(join(path, name)))
     },
-    async write(file, bytes) {
-      mkdirSync(dirname(join(path, file)), { recursive: true })
-      writeFileSync(join(path, file), bytes)
+    async write(name, bytes) {
+      writeFileSync(join(path, name), bytes)
     },
-    async remove(file) {
-      unlinkSync(join(path, file))
+    async remove(name) {
+      rmSync(join(path, name), { recursive: true, force: true })
+    },
+    async directory(name, create = false) {
+      if (create) mkdirSync(join(path, name), { recursive: true })
+      return fsFolder(join(path, name))
     },
   }
 }
@@ -70,18 +78,19 @@ async function merge(
       stdio: 'pipe',
     })
   git('init', '-q', '-b', 'main')
+  mkdirSync(join(repo, 'deck.glad'))
   const folder = fsFolder(join(repo, 'deck.glad'))
   const doc = base()
   const commit = async (edit: (d: ArtboardDocument) => void, branch: string) => {
     git('checkout', '-q', '-b', branch, 'main')
     // each branch edits the document as read back from the folder, as the app would
-    const current = await readGladEntries(await readGladFolder(folder))
+    const current = await readGladEntries(await readPackageFolder(folder))
     edit(current)
-    await writeGladFolder(folder, await gladEntries(current))
+    await writePackageFolder(folder, await gladEntries(current))
     git('add', '-A')
     git('commit', '-q', '-m', branch)
   }
-  await writeGladFolder(folder, await gladEntries(doc))
+  await writePackageFolder(folder, await gladEntries(doc))
   git('add', '-A')
   git('commit', '-q', '-m', 'base')
   await commit(a, 'a')
@@ -91,7 +100,7 @@ async function merge(
     cwd: repo,
   })
   if (merged.status !== 0) return null
-  return readGladEntries(await readGladFolder(folder))
+  return readGladEntries(await readPackageFolder(folder))
 }
 
 const texts = (doc: ArtboardDocument, page: number) =>

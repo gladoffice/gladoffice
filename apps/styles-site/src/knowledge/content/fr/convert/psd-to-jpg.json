@@ -34,7 +34,7 @@
       "text": "Tous les calques sont aplatis en une image JPEG avec perte, à la qualité choisie."
     },
     {
-      "text": "Les effets de calque (ombres portées, contours, lueurs) ne sont pas conservés."
+      "text": "Les effets Ombre portée, Contour, Lueur externe et Incrustation couleur sont intégrés au rendu du JPG. Les autres effets de calque, tels que Biseautage ou Satin, ne le sont pas."
     },
     {
       "text": "Les PSD de 16 et 32 bits sont réduits à 8 bits par canal."

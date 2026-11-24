@@ -24,6 +24,10 @@
     {
       "label": "גרסאות",
       "value": "גרסה אחת, סכמה 1"
+    },
+    {
+      "label": "מפרט",
+      "value": "גרסה מקדימה של התיאור הפומבי של הפורמט: [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [

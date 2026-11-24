@@ -441,8 +441,7 @@ export default {
   errorUnsupported: 'Tento prohlížeč tuto akci nepodporuje.',
   errorWrongExtension:
     'Zvolte název souboru končící na .{extension}. Změna přípony soubor nepřevede.',
-  errorNotGladFolder:
-    '„{name}“ není složka s designem GladOffice. Zvolte prázdnou složku nebo složku, do které GladOffice uložil design.',
+  errorNotAPackage: '„{name}“ není složka dokumentu GladOffice.',
   starFile: 'Označit „{name}“ hvězdičkou',
   unstarFile: 'Odebrat hvězdičku u „{name}“',
   removeRecent: 'Odebrat „{name}“ ze seznamu',
@@ -629,8 +628,12 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notace ABC (.abc)',
   saveFormat_glad: 'Design GladOffice (.glad)',
+  saveFormat_gladdoc: 'Dokument GladOffice (.gladdoc)',
+  saveFormat_gladdoc_folder: 'Složka dokumentu GladOffice (.gladdoc)',
+  saveFormat_glad_folder: 'Složka GladOffice (pro Git)',
   saveFormat_lottie: 'Animace Lottie (.json)',
   saveFormat_dotlottie: 'Animace dotLottie (.lottie)',
+  saveFormat_svg_optimized: 'Optimalizované SVG (.svg)',
   saveFormat_apng: 'Animovaný PNG (.apng)',
   saveFormat_slides_webp: 'Animovaný WebP (.webp)',
   saveFormat_design_webp: 'Animovaný WebP (.webp)',
@@ -701,7 +704,6 @@ export default {
   versionHistory: 'Historie verzí',
   versionHistoryMenu: 'Historie verzí…',
   openFolderMenu: 'Otevřít složku…',
-  'saveFormat_glad-folder': 'Složka GladOffice (pro Git)',
   versionsNone:
     'Zatím žádné verze. Při každém uložení tohoto dokumentu se na tomto zařízení uchová jedna verze.',
   versionPreview: 'Náhled',

@@ -351,8 +351,7 @@ export const en = {
   errorUnsupported: 'This browser does not support this action.',
   errorWrongExtension:
     'Choose a file name ending in .{extension}. Changing the extension does not convert the file.',
-  errorNotGladFolder:
-    '{name} is not a GladOffice design folder. Choose an empty folder or one GladOffice saved.',
+  errorNotAPackage: '{name} is not a GladOffice document folder.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',
@@ -620,8 +619,12 @@ export const en = {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC Notation (.abc)',
   saveFormat_glad: 'GladOffice Design (.glad)',
+  saveFormat_gladdoc: 'GladOffice Document (.gladdoc)',
+  saveFormat_gladdoc_folder: 'GladOffice Document Folder (.gladdoc)',
+  saveFormat_glad_folder: 'GladOffice Folder, for Git',
   saveFormat_lottie: 'Lottie Animation (.json)',
   saveFormat_dotlottie: 'dotLottie Animation (.lottie)',
+  saveFormat_svg_optimized: 'Optimized SVG (.svg)',
   saveFormat_apng: 'Animated PNG (.apng)',
   saveFormat_slides_webp: 'Animated WebP (.webp)',
   saveFormat_design_webp: 'Animated WebP (.webp)',
@@ -692,9 +695,7 @@ export const en = {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Version history',
   versionHistoryMenu: 'Version history…',
-  // a design's .glad folder (docs/spec/shell.md, Files › Folders)
   openFolderMenu: 'Open folder…',
-  'saveFormat_glad-folder': 'GladOffice Folder, for Git',
   versionsNone: 'No versions yet. Each save of this document keeps one here, on this device.',
   versionPreview: 'Preview',
   versionCompare: 'Compare with current',

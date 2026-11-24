@@ -18,7 +18,7 @@ compatibility is promised until then ([README.md](README.md)).
 | Version field   | `"schema": 4` in `document.json`         |
 | JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-4.json](https://gladoffice.com/schema/glad-4.json)) |
 | Reader, writer  | `readGlad`, `writeGlad` (`packages/artboard/src/export/glad-package.ts`) |
-| Folder form     | `readGladFolder`, `writeGladFolder`, `zipGlad` (`packages/platform/src/glad-container.ts`) |
+| Folder form     | `readPackageFolder`, `writePackageFolder`, `packPackage` (`packages/platform/src/package-folder.ts`) |
 | The document    | `parseGladOfficeFile`, `serializeDoc` (`packages/artboard/src/export/gladoffice-file.ts`) |
 
 The specification the code follows is
@@ -72,18 +72,17 @@ launch.glad/
 It is the form to keep in git (Keeping a design in git, below): each picture is a file of
 its own and `document.json` changes by lines. A folder is a `.glad` folder when it has a
 `mimetype` file whose text is `application/vnd.gladoffice.design+zip`; a final newline (LF
-or CR LF) after it, or after `kind`, is allowed. GladOffice names the folder
-`<name>.glad`, but the name is a convention, as with the unpacked forms of EPUB and
-OpenDocument. Other files in the folder (`.git`, `.gitattributes`, a README) are ignored
-when it is read and left alone when it is saved.
+or CR LF) after it is allowed. GladOffice names the folder `<name>.glad`, but the name is a
+convention, as with the unpacked forms of EPUB and OpenDocument. Dot-files and dot-folders
+(`.git`, `.gitattributes`) are never read or touched; keep other notes outside the folder,
+since a save removes any other file that is not part of the package.
 
 A folder is read by the same reader as a ZIP, with the same checks: a media file whose
 bytes do not match its name is refused. GladOffice saves a folder by writing only the
-files whose bytes change: new media first, then `document.json`, `kind` and `mimetype`,
-and last it removes the media files and the `kind` the document no longer has, so an
-interrupted save never leaves `document.json` naming a file that is not there.
+files whose bytes change and removing the files the document no longer has (a media file
+no longer used), so an unchanged document changes no file.
 
-Zipping a folder GladOffice wrote, with the entries in the order above (`zipGlad`), gives
+Zipping a folder GladOffice wrote, with the entries in the order above (`packPackage`), gives
 the very bytes of the `.glad` file GladOffice writes for that document; unzipping that
 file gives the folder. On the command line:
 

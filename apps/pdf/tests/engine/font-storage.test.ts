@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import { loadFontProgram } from '@/engine/fonts/fallback';
-import { sha256Hex } from '@/engine/text/util/sha256';
+import { sha256Hex } from '@gladoffice/platform/sha256';
 
 const bytes = new Uint8Array(readFileSync('tests/fixtures/fonts/NotoSansSC-Test.ttf'));
 const url = 'https://gladoffice.test/fonts/cjk.ttf';

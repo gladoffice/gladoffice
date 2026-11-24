@@ -34,7 +34,7 @@
       "text": "Mọi lớp được gộp thành một ảnh JPEG mất dữ liệu, ở chất lượng bạn chọn."
     },
     {
-      "text": "Không giữ hiệu ứng lớp (đổ bóng, đường viền, phát sáng)."
+      "text": "Bóng đổ, nét viền, phát sáng bên ngoài và phủ màu được thể hiện trong ảnh JPG; các hiệu ứng lớp khác như vát cạnh hay sa tanh thì không."
     },
     {
       "text": "PSD 16-bit và 32-bit được giảm xuống 8 bit mỗi kênh."

@@ -21,7 +21,7 @@
     },
     {
       "label": "Zum",
-      "text": "10% hingga 800% melalui kawalan zum di bahagian bawah kanan kanvas, Ctrl dengan roda tetikus atau gerak isyarat cubit. Ctrl+0 memuatkan papan seni, Ctrl+Alt+0 memuatkan lebarnya dan Ctrl+1 atau Ctrl+Alt+1 menunjukkan 100%."
+      "text": "Zum dari 10 % hingga 800 % melalui kawalan zum di penjuru kanan bawah kanvas, dengan Ctrl dan roda tetikus atau dengan gerak isyarat cubit. Ctrl+0 memuatkan seluruh papan seni dalam paparan, Ctrl+Alt+0 memuatkan lebarnya, dan Ctrl+1 atau Ctrl+Alt+1 memaparkan 100 %. Bar tatal muncul apabila papan seni tidak kelihatan sepenuhnya."
     }
   ],
   "features": [
@@ -68,7 +68,12 @@
     {
       "glyph": "file-json",
       "title": "Import dan eksport Lottie",
-      "text": "Eksport Lottie JSON atau fail `.lottie` (dotLottie) untuk aplikasi dan laman web, dan import animasi Lottie melalui Fail › Import Lottie…."
+      "text": "Eksport Lottie JSON atau fail `.lottie` (dotLottie) untuk aplikasi dan laman web. Fail › Import Lottie… menukar animasi Lottie kepada bentuk dan bingkai utama yang boleh disunting, termasuk lapisan dan prakomposisi, topeng, topeng trek, pemangkasan laluan, pengulang, bucu bulat, penggabungan laluan, kecerunan dan teks. Notis import menyenaraikan unsur yang tidak dapat dikekalkan. Dalam notis itu, **Pratonton animasi asal** memainkan fail seperti yang dipaparkan oleh pemain Lottie, termasuk ungkapannya, supaya anda boleh membandingkan hasilnya."
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Skrip kekal dinyahaktifkan",
+      "text": "Skrip di bahagian atas fail SVG disimpan bersama lukisan tetapi tidak pernah dijalankan dalam penyunting. Notis tentang perkara ini dipaparkan semasa anda menyimpan atau mengeksport. **Paparan › Jalankan pratonton skrip** memainkan lukisan bersama skripnya dalam tetingkap tersendiri. Seperti Pratonton animasi asal, tetingkap ini datang daripada laman GladOffice yang berasingan. Tetingkap ini tidak dapat mencapai halaman penyunting atau rangkaian dan hanya memuatkan gambar serta fon daripada fail itu sendiri. Apabila lukisan dibuka, penyunting membuang pengendali peristiwa serta skrip di bahagian lain lukisan dan memaklumkan perkara itu kepada anda."
     },
     {
       "glyph": "film",

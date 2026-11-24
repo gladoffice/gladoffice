@@ -435,8 +435,7 @@ export default {
   errorUnsupported: 'यह ब्राउज़र इस कार्रवाई का समर्थन नहीं करता।',
   errorWrongExtension:
     'ऐसा फ़ाइल नाम चुनें जो .{extension} पर समाप्त हो। एक्सटेंशन बदलने से फ़ाइल परिवर्तित नहीं होती।',
-  errorNotGladFolder:
-    '“{name}” GladOffice का डिज़ाइन फ़ोल्डर नहीं है। कोई खाली फ़ोल्डर या ऐसा फ़ोल्डर चुनें जिसमें GladOffice ने डिज़ाइन सहेजा हो।',
+  errorNotAPackage: '“{name}” GladOffice दस्तावेज़ फ़ोल्डर नहीं है।',
   starFile: '“{name}” पर स्टार लगाएँ',
   unstarFile: '“{name}” से स्टार हटाएँ',
   removeRecent: '“{name}” को सूची से हटाएँ',
@@ -620,8 +619,12 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC नोटेशन (.abc)',
   saveFormat_glad: 'GladOffice डिज़ाइन (.glad)',
+  saveFormat_gladdoc: 'GladOffice दस्तावेज़ (.gladdoc)',
+  saveFormat_gladdoc_folder: 'GladOffice दस्तावेज़ फ़ोल्डर (.gladdoc)',
+  saveFormat_glad_folder: 'GladOffice फ़ोल्डर (Git के लिए)',
   saveFormat_lottie: 'Lottie एनिमेशन (.json)',
   saveFormat_dotlottie: 'dotLottie एनिमेशन (.lottie)',
+  saveFormat_svg_optimized: 'अनुकूलित SVG (.svg)',
   saveFormat_apng: 'एनिमेटेड PNG (.apng)',
   saveFormat_slides_webp: 'एनिमेटेड WebP (.webp)',
   saveFormat_design_webp: 'एनिमेटेड WebP (.webp)',
@@ -691,7 +694,6 @@ export default {
   versionHistory: 'वर्शन इतिहास',
   versionHistoryMenu: 'वर्शन इतिहास…',
   openFolderMenu: 'फ़ोल्डर खोलें…',
-  'saveFormat_glad-folder': 'GladOffice फ़ोल्डर (Git के लिए)',
   versionsNone:
     'अभी कोई वर्शन नहीं है। इस दस्तावेज़ को हर बार सहेजने पर इसका एक वर्शन इस डिवाइस पर रखा जाता है।',
   versionPreview: 'झलक देखें',
