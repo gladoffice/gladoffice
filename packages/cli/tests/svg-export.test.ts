@@ -98,6 +98,43 @@ describe('svg export', () => {
     ])
   })
 
+  it('svg export --format optimized writes the same bytes as the dialog', async () => {
+    const dir = tempDir()
+    const path = await drawing(dir)
+    const done = await cli(['svg', 'export', path, '--format', 'optimized', '--out', 'small.svg'], dir)
+    expect(done.code, done.stderr).toBe(0)
+    const text = readFileSync(join(dir, 'small.svg'), 'utf8')
+    expect(text).toContain('@keyframes')
+    expect(text).not.toMatch(/gladoffice|data-name/)
+    expect(text.length).toBeLessThan(readFileSync(path, 'utf8').length)
+    // the Export dialog's optimizer and defaults
+    const { optimizedSvg } = await import('@gladoffice/svg/io/svg-optimize')
+    const { DEFAULT_OPTIMIZE_OPTIONS } = await import('@gladoffice/svg/io/svg-optimize-options')
+    const { openDrawing } = await import('../src/formats/svg')
+    const { project } = await openDrawing(new Uint8Array(readFileSync(path)), path)
+    expect(text).toBe(await optimizedSvg(project, DEFAULT_OPTIMIZE_OPTIONS))
+
+    // the dialog's option names, as JSON or a JSON file
+    const pretty = await cli(
+      ['svg', 'export', path, '--format', 'optimized', '--out', 'pretty.svg', '--svgo', '{"pretty": true}'],
+      dir,
+    )
+    expect(pretty.code, pretty.stderr).toBe(0)
+    expect(readFileSync(join(dir, 'pretty.svg'), 'utf8')).toMatch(/\n {2}</)
+    writeFileSync(join(dir, 'svgo.json'), '{"plugins": {"makeItSmall": true}}')
+    const refused = await cli(
+      ['svg', 'export', path, '--format', 'optimized', '--out', 'x.svg', '--svgo', 'svgo.json'],
+      dir,
+    )
+    expect(refused.code).not.toBe(0)
+    expect(refused.stderr + refused.stdout).toContain('plugins.makeItSmall')
+
+    // convert's svg route is the same export
+    const routed = await cli(['convert', path, '--to', 'svg', '--out', 'routed.svg'], dir)
+    expect(routed.code, routed.stderr).toBe(0)
+    expect(readFileSync(join(dir, 'routed.svg'), 'utf8')).toBe(text)
+  })
+
   it('svg export refuses a format its output name does not have', async () => {
     const dir = tempDir()
     const path = await drawing(dir)
