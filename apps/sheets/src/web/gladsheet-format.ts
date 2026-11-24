@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: Apache-2.0
+// Sheets' side of the .gladsheet codec (docs/spec/gladsheet.md, Sheets editor): a lazy module,
+// loaded only when a .gladsheet is opened or saved, so no first-open chunk carries the codec.
+import {
+  checkGladsheet,
+  GladsheetError,
+  gladsheetToXlsx,
+  packGladsheet,
+  unpackGladsheet,
+  xlsxToGladsheet,
+} from '@gladoffice/gladsheet'
+import { t } from '../renderer/i18n/locale'
+
+/** A codec error in the words the workbook's opening shows (`appGladsheetInvalid`). */
+function worded(error: unknown): unknown {
+  if (!(error instanceof GladsheetError)) return error
+  return new Error(t('appGladsheetInvalid', { details: error.message }), { cause: error })
+}
+
+/** What a `.gladsheet` opens as: its Excel package and the cells a person should review. */
+export interface OpenedGladsheet {
+  xlsx: Uint8Array
+  /** the cells, rows and names of the check's review issues (`Summary!B2`), each once */
+  review: string[]
+}
+
+/**
+ * The Excel package a `.gladsheet` (its ZIP form) holds, after the check: an error refuses
+ * the file with its entry and line, review issues name their cells.
+ */
+export function openGladsheet(bytes: Uint8Array): OpenedGladsheet {
+  try {
+    const files = unpackGladsheet(bytes)
+    const issues = checkGladsheet(files)
+    const error = issues.find((issue) => issue.severity === 'error')
+    if (error) throw new GladsheetError(error.code, error.message, error.path, error.line)
+    const review = issues
+      .filter((issue) => issue.severity === 'review')
+      .flatMap((issue) => (issue.cells?.length ? issue.cells : issue.sheet ? [issue.sheet] : []))
+    return { xlsx: gladsheetToXlsx(files), review: [...new Set(review)] }
+  } catch (error) {
+    throw worded(error)
+  }
+}
+
+/**
+ * The current Excel package as a `.gladsheet`. `previous` is the `.gladsheet` the file held
+ * (opened or last saved): sheets and rows that survive keep their ids. A save by the person
+ * marks the check's review issues as reviewed; a recovery copy does not (`reviewed`).
+ */
+export function encodeGladsheet(
+  xlsx: Uint8Array,
+  previous: Uint8Array | undefined,
+  reviewed: boolean,
+): Uint8Array {
+  try {
+    return packGladsheet(
+      xlsxToGladsheet(xlsx, { ...(previous ? { previous: unpackGladsheet(previous) } : {}), reviewed }),
+    )
+  } catch (error) {
+    throw worded(error)
+  }
+}

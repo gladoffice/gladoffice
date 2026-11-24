@@ -517,6 +517,10 @@ export const pl = {
   appOpenFailed: 'Nie można otworzyć skoroszytu.',
   appCsvCut:
     'Otwarto tylko część tego pliku: arkusz może zawierać najwyżej 1 048 576 wierszy i 16 384 kolumny.',
+  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetReview:
+    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
+  appGladsheetReviewMore: '{cells} and {n} more',
   appPageSetupNeedsFile: 'Najpierw otwórz plik XLSX — ustawienia strony są zapisywane w pliku.',
   appPageSetupRecorded: '{note} — zapisz za pomocą ⌘S.',
   appOrientationPortrait: 'Orientacja: pionowa',

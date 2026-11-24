@@ -496,6 +496,10 @@ export const hi = {
   appOpenFailed: 'कार्यपुस्तिका खोली नहीं जा सकी।',
   appCsvCut:
     'इस फ़ाइल का केवल एक हिस्सा खोला गया: एक शीट में अधिकतम 10,48,576 पंक्तियाँ और 16,384 स्तंभ हो सकते हैं।',
+  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetReview:
+    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
+  appGladsheetReviewMore: '{cells} and {n} more',
   appPageSetupNeedsFile: 'पहले एक XLSX फ़ाइल खोलें — पृष्ठ सेटअप फ़ाइल में सहेजा जाता है।',
   appPageSetupRecorded: '{note} — ⌘S से सहेजें।',
   appOrientationPortrait: 'अभिविन्यास: पोर्ट्रेट',

@@ -530,6 +530,10 @@ export const pt = {
   appOpenFailed: 'Não foi possível abrir a pasta de trabalho.',
   appCsvCut:
     'Apenas parte deste arquivo foi aberta: uma planilha comporta no máximo 1.048.576 linhas e 16.384 colunas.',
+  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetReview:
+    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
+  appGladsheetReviewMore: '{cells} and {n} more',
   appPageSetupNeedsFile:
     'Abra primeiro um arquivo XLSX — a configuração de página é salva no arquivo.',
   appPageSetupRecorded: '{note} — salve com ⌘S.',

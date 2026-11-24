@@ -488,6 +488,10 @@ export const vi = {
   appOpenFailed: 'Không thể mở sổ làm việc.',
   appCsvCut:
     'Chỉ mở được một phần tệp này: mỗi trang tính chứa tối đa 1.048.576 hàng và 16.384 cột.',
+  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetReview:
+    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
+  appGladsheetReviewMore: '{cells} and {n} more',
   appPageSetupNeedsFile: 'Trước tiên hãy mở tệp XLSX — thiết lập trang sẽ lưu vào tệp.',
   appPageSetupRecorded: '{note} — lưu bằng ⌘S.',
   appOrientationPortrait: 'Hướng giấy: dọc',
