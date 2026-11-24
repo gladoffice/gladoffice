@@ -16,7 +16,7 @@ import {
 } from '@gladoffice/bridge-protocol'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { execFile, execFileSync } from 'node:child_process'
-import { mkdtempSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { createServer, type Server, type Socket } from 'node:net'
 import { join, resolve } from 'node:path'
 import { useExtension } from './extension-helpers'
@@ -270,8 +270,10 @@ test('the real CLI works in the page through the real relay and the extension', 
   const cli = resolve(repoRoot, 'packages/cli/bin/gladoffice')
   // the launcher builds the bundle from the checkout when it is missing or stale
   execFileSync(process.execPath, [cli, '--version'], { stdio: 'pipe' })
-  // the relay's endpoint directory, apart from the user's own
-  const xdg = mkdtempSync(join(profiles.root(), 'xdg-'))
+  // the relay's endpoint directory, apart from the user's own (in the profiles' folder,
+  // which useExtension removes after the file)
+  const xdg = join(profiles.root(), 'cli-xdg')
+  mkdirSync(xdg, { mode: 0o700 })
   const env = { ...process.env, XDG_RUNTIME_DIR: xdg }
   const live = (...args: string[]) =>
     new Promise<Record<string, unknown>>((done, fail) =>

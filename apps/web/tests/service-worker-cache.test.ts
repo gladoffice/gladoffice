@@ -754,14 +754,17 @@ describe('service worker across a release', () => {
       // each answer below waits for the worker's work after it (its cache write) too
       const first = next.respond(`${tts}model.onnx.0.gz`, true, cancel.signal)
       await vi.waitFor(() => expect(next.network).toHaveBeenCalledOnce())
-      const second = next.respond(`${tts}model.onnx.1.gz`, true, cancel.signal)
+      // the cancelled piece fails: handled at once, before the waits below
+      const second = next
+        .respond(`${tts}model.onnx.1.gz`, true, cancel.signal)
+        .catch(() => undefined)
       await vi.waitFor(() => expect(next.network).toHaveBeenCalledTimes(2))
       cancel.abort(new DOMException('Cancelled', 'AbortError'))
       // the page forgets what is stored of the folder (nothing yet), then the first write lands
       await new Promise((resolve) => setTimeout(resolve, 0))
       commit()
       expect(await (await first)?.text()).toBe(`network ${SCOPE}${tts}model.onnx.0.gz`)
-      await second.catch(() => undefined)
+      await second
       expect(cache.entries.size).toBe(0)
       // Retry is a download of its own: what it stores stays
       await next.get(`${tts}model.onnx.0.gz`)

@@ -8,7 +8,10 @@ export default defineConfig({
   // Svelte's browser runtime: component tests mount in jsdom
   resolve: { conditions: ['browser'] },
   test: {
-    setupFiles: ['../../packages/ui/tests/setup-popover.ts'],
+    setupFiles: [
+      '../../packages/ui/tests/setup-popover.ts',
+      '../../packages/ui/tests/setup-zoom-group.ts',
+    ],
     include: ['src/**/*.test.ts'],
     environment: 'jsdom',
     // the samples contract reads every sample (about 3 s alone): 5 s (the default) fails on a

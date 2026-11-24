@@ -25,6 +25,7 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs'
@@ -70,6 +71,7 @@ const folders = readdirSync(delivery)
   .sort()
 const catalog = loadCatalog()
 const work = mkdtempSync(join(tmpdir(), 'import-sound-'))
+process.on('exit', () => rmSync(work, { recursive: true, force: true }))
 let failed = 0
 for (const folder of folders) {
   const dir = join(delivery, folder)

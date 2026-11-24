@@ -222,6 +222,8 @@ Before changing anything, read:
 - [docs/spec/README.md](docs/spec/README.md): the specifications, and
   [docs/spec/map.md](docs/spec/map.md) for where common changes go
 - [TODO.md](TODO.md): open work for Alpha, Beta and Stable
+- [docs/format/README.md](docs/format/README.md): the `.glad` and `.gladmusic` file formats
+  (preview), for programs and agents that read or write them
 
 ## Licence and credits
 

@@ -41,6 +41,14 @@
       "src": [
         "docs/spec/music/format-ops.md › File format"
       ]
+    },
+    {
+      "label": "Specification",
+      "value": "A public format description, in preview: [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)",
+      "src": [
+        "docs/format/gladmusic.md",
+        "packages/music-core/tests/format-doc.test.ts"
+      ]
     }
   ],
   "sections": [
