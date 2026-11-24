@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { LANGS } from '@gladoffice/i18n'
 import { describe, expect, it } from 'vitest'
 import { loadOptimizeStrings, optimizeEnglish } from '.'
@@ -12,7 +13,11 @@ describe('the Optimized SVG panel strings', () => {
   it('every language loads through a static import the build can bundle', () => {
     // Vite leaves a template-literal import from the module's own folder untouched, so the
     // built app asked for a .ts file that is not there.
-    const source = readFileSync(new URL('./index.ts', import.meta.url), 'utf8')
+    const source = readFileSync(
+      // vitest runs in apps/svg
+      resolve(process.cwd(), 'src/i18n/optimize/index.ts'),
+      'utf8',
+    )
     expect(source).not.toMatch(/import\(`/)
   })
 
