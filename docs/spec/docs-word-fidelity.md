@@ -82,9 +82,16 @@ their VML twins, as Word draws them.
   picture: against the margin box, the page, or (single-column section) the column. An in-column
   square-wrapped box aligned this way floats at that place, the body text flowing on its wider
   side.
+- **Line width and dash.** A line or connector shape draws its own `a:ln w` and `a:prstDash`
+  (Word's patterns in line widths: `dash` 4-3, `lgDash` 8-3, `sysDash` 3-1, `dot` 1-3, `sysDot`
+  1-1 and the dash-dot mixes), in the `a:ln` colour (scheme colours included) before the style's
+  `a:lnRef`. A box thinner than its stroke grows about the line's centre so the stroke is not cut,
+  and a line no taller than its stroke is drawn level.
 
 Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 
 - `a hidden anchored shape is not drawn`
 - `a hidden inline picture is not drawn but is kept for save`
 - `a centred square-wrapped text box floats at the column centre`
+- `a thick long-dashed connector keeps its width, dash and own colour`
+- `packages/docs-core/tests/textbox-wordart.test.ts`: `a line shape draws its own width and Word dash pattern`

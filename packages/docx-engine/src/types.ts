@@ -1881,6 +1881,10 @@ export interface TextboxDisplay {
   fillImageDataUrl?: string
   /** tile the picture fill (a:tile) instead of stretching it */
   fillTile?: boolean
+  /** line/connector shape: its a:ln w in CSS px (absent = the default stroke) */
+  lineWidthPx?: number
+  /** line/connector shape: its a:prstDash val (lgDash, sysDot…), display-only */
+  lineDash?: string
   /** straight connector with a real vertical extent: drawn corner-to-corner
    *  instead of as a level rule (flips pick the diagonal) */
   lineDiag?: boolean

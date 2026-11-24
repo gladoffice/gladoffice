@@ -77,3 +77,19 @@ it('the WordArt SVG carries the outline and fill opacity', () => {
   expect(hostile.querySelector('svg text')?.getAttribute('fill')).toBe('#c0c0c0')
   expect(hostile.querySelector('svg text')?.getAttribute('stroke')).toBe('#000000')
 })
+
+it('a line shape draws its own width and Word dash pattern', async () => {
+  const { textboxBoxStyle } = await import('../src/editor/protected-render')
+  const style = textboxBoxStyle({
+    paras: [],
+    prst: 'line',
+    borderColor: '000000',
+    widthPx: 200,
+    heightPx: 16,
+    lineWidthPx: 10,
+    lineDash: 'lgDash',
+  })
+  const svg = decodeURIComponent(/data:image\/svg\+xml,([^")]+)/.exec(style)![1]!)
+  expect(svg).toContain('stroke-width="10"')
+  expect(svg).toContain('stroke-dasharray="80 30"')
+})

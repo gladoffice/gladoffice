@@ -103,3 +103,33 @@ describe('wp:align on anchored text boxes', () => {
     expect(box!.wrapEdgePx).toBeCloseTo((colPx - 240) / 2, 1)
   })
 })
+
+describe('line width and dash', () => {
+  it('a thick long-dashed connector keeps its width, dash and own colour', async () => {
+    // fdo79256: a:ln w=127000 (10pt) + prstDash lgDash, schemeClr tx1 over lnRef accent1
+    const shape = anchoredShape({
+      cx: 4791075,
+      cy: 9525,
+      ln:
+        '<a:ln w="127000"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill>' +
+        '<a:prstDash val="lgDash"/></a:ln>',
+    })
+      .replace('<a:prstGeom prst="rect">', '<a:prstGeom prst="line">')
+      .replace('<a:solidFill><a:srgbClr val="FFCC00"/></a:solidFill>', '')
+      .replace('<a:xfrm>', '<a:xfrm flipV="1">')
+      .replace(
+        '<wps:bodyPr/>',
+        '<wps:style><a:lnRef idx="1"><a:schemeClr val="accent1"/></a:lnRef></wps:style><wps:bodyPr/>',
+      )
+    const doc = await parseDocx(await buildDocx({ bodyXml: `<w:p>${shape}</w:p>` }))
+    const box = doc.blocks[0].textboxes?.[0]
+    expect(box?.prst).toBe('line')
+    expect(box?.borderColor).toBe('000000')
+    expect(box?.lineWidthPx).toBe(13.33)
+    expect(box?.lineDash).toBe('lgDash')
+    // the 1px box grows to hold the stroke, centred on the line, drawn level
+    expect(box?.heightPx).toBe(16)
+    expect(box?.lineDiag).toBeUndefined()
+    expect(box?.offsetYEmu).toBe(-Math.round(7.5 * 9525))
+  })
+})

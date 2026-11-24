@@ -97,6 +97,8 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
             diag: box.lineDiag,
             flipH: box.flipH,
             flipV: box.flipV,
+            ...(box.lineWidthPx ? { widthPx: box.lineWidthPx } : {}),
+            ...(box.lineDash ? { dash: box.lineDash } : {}),
           },
           box.adjust,
         )
