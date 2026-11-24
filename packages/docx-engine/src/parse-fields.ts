@@ -1,4 +1,6 @@
+// Modified by GladOffice.
 // Field-code display (PAGE, TOC, REF, ...) and TOC entry numbering.
+import { inlineComputedFieldResults } from './computed-fields'
 import { inlineEqFieldResults } from './eq-field'
 import { computeListMarkers, type ListItemRef } from './list-markers'
 import { decodeEntities, lineTwipsOf, onOffTagIn, plainText } from './parse-xml-text'
@@ -204,11 +206,15 @@ export function fieldDisplayOf(
       ...geometry,
     }
   }
-  xml = inlineEqFieldResults(xml)
+  const computed = inlineComputedFieldResults(xml)
+  // a paragraph whose only result is a SET field shows an empty line, not a chip
+  const emptyResult = computed !== xml && plainText(computed).trim() === ''
+  xml = inlineEqFieldResults(computed)
   const visible = plainText(xml).trim()
   if (visible === '' && /<w:br\s[^>]*w:type="page"/.test(xml)) {
     return { kind: 'pageBreak' }
   }
+  if (emptyResult) return { kind: 'text', left: '', ...geometry }
   if (visible !== '') {
     // face/size of the visible result runs (same rule as tocLine): without
     // them the passthrough div inherits the document default and a SimSun

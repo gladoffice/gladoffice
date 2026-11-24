@@ -102,6 +102,8 @@ import {
   normalizeImageZOrders,
 } from './parse-block-passes'
 import { eqFieldToOmml } from './eq-field'
+import { inlineComputedFieldResults } from './computed-fields'
+import { sideWrapOf } from './drawing-side-wrap'
 import {
   applyTocEntryNumbers,
   fieldDisplayOf,
@@ -1325,15 +1327,45 @@ async function buildBlock(
           docOffset: el.start,
         })
       }
+      // the paragraph's own text beside the diagram (DB007-Abstract, tdf143455):
+      // Word lays it out as the paragraph's lines while the diagram sits at its
+      // anchor; it rides along as display-only stray runs instead of vanishing
+      const strayText = isChart ? '' : plainText(stripTextboxes(detect)).trim()
+      const stray = strayText !== '' ? strayParaRuns(detect, ctx) : null
+      const anchorLine = stray?.runs.length ? strayAnchorLine(xml, ctx) : undefined
+      if (stray?.runs.length && diagramDisplay && frags.length === 1) {
+        const meta = drawingAnchorMeta(frags[0])
+        if (meta.anchored) {
+          diagramDisplay.offsetXEmu = meta.offsetXEmu
+          diagramDisplay.offsetYEmu = meta.offsetYEmu
+          if (meta.noWrap) diagramDisplay.floating = true
+          else {
+            const side = sideWrapOf(meta, meta.extentXEmu, ctx.sectionAt?.(el.start))
+            if (side) Object.assign(diagramDisplay, side)
+          }
+        }
+      }
       return {
         ...base,
         type: 'passthrough',
         label: isChart ? 'Chart' : 'SmartArt',
         ...(chartDisplay ? { chartDisplay, previewText: chartDisplay.title ?? '' } : {}),
         ...(caption?.kind === 'text' ? { fieldDisplay: caption } : {}),
-        ...(diagramText ? { previewText: diagramText } : {}),
+        ...(diagramText || strayText
+          ? { previewText: [strayText, diagramText].filter(Boolean).join('\n') }
+          : {}),
         ...(diagramDisplay ? { diagramDisplay } : {}),
         ...(siblingBoxes.length > 0 ? { textboxes: siblingBoxes } : {}),
+        ...(stray?.runs.length && diagramDisplay
+          ? {
+              strayRuns: stray.runs,
+              ...(stray.styleId ? { strayStyleId: stray.styleId } : {}),
+              ...(stray.indent ? { strayIndent: stray.indent } : {}),
+              ...(stray.align ? { strayAlign: stray.align } : {}),
+              ...(stray.list ? { strayList: stray.list } : {}),
+              ...(anchorLine ? { anchorLine } : {}),
+            }
+          : {}),
       }
     }
     // drawing canvas (lockedCanvas): scaled child geometry + raw-size text
@@ -3765,7 +3797,7 @@ const RESULT_FORMAT_SKIP = new Set([
 function fieldResultRuns(xml: string, ctx: BuildContext, visible: string): FieldRun[] | null {
   let parsed: XNode[]
   try {
-    parsed = xmlParser.parse(stripTextboxes(xml)) as XNode[]
+    parsed = xmlParser.parse(stripTextboxes(inlineComputedFieldResults(xml))) as XNode[]
   } catch {
     return null
   }

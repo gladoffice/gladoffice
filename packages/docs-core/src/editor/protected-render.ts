@@ -111,7 +111,8 @@ export function renderFieldSpec(field: FieldDisplay): DomSpec | null {
   if (field.kind === 'pageBreak') {
     return ['div', { class: 'doc-field-pagebreak' }, ['span', {}, t('editorPageBreak')]]
   }
-  if (field.kind === 'text' && field.left) {
+  // an empty result (a paragraph holding only a SET field) is an empty line
+  if (field.kind === 'text' && field.left !== undefined) {
     // carry the result runs' face/size: the passthrough div otherwise inherits
     // the document default and mis-snaps on a typed line grid. Spaces must
     // survive inline: prosemirror-view injects a higher-specificity
@@ -158,7 +159,7 @@ export function renderFieldSpec(field: FieldDisplay): DomSpec | null {
           return [['span', attrs, r.text] as DomSpec]
         }),
       ]
-    return ['div', attrs, field.left]
+    return ['div', attrs, field.left || ['br']]
   }
   return null
 }

@@ -104,6 +104,18 @@ export function diagramSpecOf(diagram: DiagramDisplay): DomSpec {
  *  the float (and its exclusion) there — above it Word would clamp the box
  *  onto the page, which the flow cannot express */
 export function sideWrappedBoxSpec(box: TextboxDisplay): DomSpec {
+  return sideFloatSpec(box, renderTextboxSpec(box))
+}
+
+/** a square-wrapped SmartArt beside its anchor paragraph's text, floated like a box */
+export function sideWrappedDiagramSpec(diagram: DiagramDisplay): DomSpec {
+  return sideFloatSpec(diagram, diagramSpecOf(diagram))
+}
+
+function sideFloatSpec(
+  box: Pick<TextboxDisplay, 'offsetYEmu' | 'wrapSide' | 'wrapEdgePx' | 'wrapGapPx'>,
+  content: DomSpec,
+): DomSpec {
   const px = (v: number) => `${v.toFixed(1)}px`
   const top = px(Math.max(0, (box.offsetYEmu ?? 0) / EMU_PER_PX))
   const edge = px(box.wrapEdgePx ?? 0)
@@ -114,7 +126,7 @@ export function sideWrappedBoxSpec(box: TextboxDisplay): DomSpec {
   return [
     'div',
     { class: 'doc-textbox-side', style: `float:${box.wrapSide};margin:${margin}${shape}` },
-    renderTextboxSpec(box),
+    content,
   ]
 }
 

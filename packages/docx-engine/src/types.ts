@@ -1188,6 +1188,11 @@ export interface DiagramDisplay {
   /** drawing-canvas display (lockedCanvas): text renders at its raw font size
    *  and overflows the scaled child geometry instead of clipping (LO behavior) */
   canvas?: boolean
+  /** square-wrapped anchor beside the anchor paragraph's text: floats to this
+   *  column side (edge distance and text clearance as on TextboxDisplay) */
+  wrapSide?: 'left' | 'right'
+  wrapEdgePx?: number
+  wrapGapPx?: number
 }
 
 /** A new chart to embed at save time (becomes word/charts/chartN.xml + relationship). */

@@ -34,6 +34,7 @@ import { strayLineCss, strayTabCss, anchorLineSpec } from './list-numbering'
 import { pictureFilterCss, imageMetaJson, EMU_PER_PX } from './pictures'
 import {
   diagramSpecOf,
+  sideWrappedDiagramSpec,
   sideWrappedBoxSpec,
   pageBandBoxSpec,
   textboxBandBottom,
@@ -84,14 +85,19 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     if (style) lineAttrs.style = style
     return ['div', attrs, ['span', lineAttrs]]
   }
-  if (Array.isArray(textboxes) && textboxes.length > 0) {
+  // a diagram beside its anchor paragraph's own text takes the box path too, so
+  // the text keeps its line next to the diagram (docs-word-fidelity.md, 1)
+  const strayDiagram =
+    !!(node.attrs.diagramDisplay as DiagramDisplay | null)?.shapes?.length &&
+    !!(node.attrs.strayRuns as Run[] | null)?.length
+  if ((Array.isArray(textboxes) && textboxes.length > 0) || strayDiagram) {
     attrs.class += ' doc-protected-textboxes'
     // paragraph justification centers inline shapes (WordArt) like Word
     const boxAlign = node.attrs.imageAlign
     if (boxAlign === 'center' || boxAlign === 'right') {
       attrs.class += ` doc-protected-boxes-${boxAlign}`
     }
-    const boxes = textboxes as TextboxDisplay[]
+    const boxes = (textboxes ?? []) as TextboxDisplay[]
     const diagram = node.attrs.diagramDisplay as DiagramDisplay | null
     // every box floats at its own anchor offset (wrapNone / multi-drawing
     // paragraphs): the wrapper leaves the flow like Word instead of stacking.
@@ -99,7 +105,11 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     // floats still leave it — stacking a page-sized floating shape into the
     // flow buried the whole page under it (prod cover sheets).
     const floatingBoxes = boxes.filter((b) => b.floating)
-    const anyFloating = floatingBoxes.length > 0 && (!diagram || diagram.floating)
+    const anyFloating =
+      (floatingBoxes.length > 0 || (boxes.length === 0 && !!diagram?.floating)) &&
+      (!diagram || diagram.floating)
+    // a square-wrapped diagram alone with the text floats to its column side
+    const sideDiagram = boxes.length === 0 && diagram?.wrapSide ? diagram : null
     const allFloating = anyFloating && floatingBoxes.length === boxes.length
     const strayRuns = node.attrs.strayRuns as Run[] | null
     let strayStyle = ''
@@ -159,7 +169,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       // docs anchor paragraph-relative labels below runs of pinned shapes;
       // collapsed pinned lines pulled every later anchor up)
       else attrs.class += ' doc-protected-floating-stray'
-    } else if (sideBox) {
+    } else if (sideBox || sideDiagram) {
       // body text (the anchor paragraph's own runs and the blocks after it)
       // flows beside the floated box like Word's square wrap
       attrs.class += ' doc-protected-wrapside'
@@ -181,11 +191,13 @@ export function protectedDomSpec(node: PmNode): DomSpec {
         strayStyle = `transform:translate(${-dx}px,${-dy}px)`
       }
     }
-    const children: DomSpec[] = sideBox
-      ? [sideWrappedBoxSpec(sideBox)]
-      : bandBox
-        ? [pageBandBoxSpec(bandBox)]
-        : boxes.map((b) => renderTextboxSpec(b))
+    const children: DomSpec[] = sideDiagram
+      ? [sideWrappedDiagramSpec(sideDiagram)]
+      : sideBox
+        ? [sideWrappedBoxSpec(sideBox)]
+        : bandBox
+          ? [pageBandBoxSpec(bandBox)]
+          : boxes.map((b) => renderTextboxSpec(b))
     // the anchor paragraph's own text (e.g. a heading sharing its paragraph
     // with a sidebar box) renders as a display-only line before the boxes
     if (strayRuns?.length) {
@@ -221,7 +233,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       if (node.attrs.strayStyleId) strayAttrs['data-style'] = String(node.attrs.strayStyleId)
       const stray: DomSpec = ['div', strayAttrs, ...strayRuns.flatMap((run) => runSpanSpecs(run))]
       // a float shortens only the lines laid out after it
-      if (sideBox) children.push(stray)
+      if (sideBox || sideDiagram) children.push(stray)
       else children.unshift(stray)
     } else if (
       ((attrs.class.includes('doc-protected-floating-stray') && allFloating) || bandBox) &&
@@ -243,7 +255,7 @@ export function protectedDomSpec(node: PmNode): DomSpec {
       if (bandBox) children.push(strut)
       else children.unshift(strut)
     }
-    if (diagram?.shapes?.length) children.push(diagramSpecOf(diagram))
+    if (diagram?.shapes?.length && !sideDiagram) children.push(diagramSpecOf(diagram))
     // corner resize handle; multi-box nodes keep per-box autogrow semantics only
     if (boxes.length === 1 && !diagram) {
       children.push(['span', { class: 'box-resize-handle', contenteditable: 'false' }])
