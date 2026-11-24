@@ -2070,7 +2070,7 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
 ## Batch convert page (owner, 2026-11-16, Alpha)
 
 - **Home card.** The last create card, after Other viewers: **Batch convert** (`label_convert`,
-  `description_convert` "Convert many files at once: documents, sheets, pictures, sound and
+  `description_convert` "Convert many files at once: documents, sheets, images, sound and
   more"), a link to `#/convert`. Its colour is the **logo's red and blue, split
   diagonally**, and its icon two arcs that convert back and forth (owner, 2026-11-17; Kind
   colours below). No format
