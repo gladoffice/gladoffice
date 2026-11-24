@@ -4,25 +4,28 @@ import {
   WorkerTimeoutError,
   createTimedWorker,
   serveTimedWorker,
+  type ServeHandle,
   type WorkerLike,
   type WorkerScope,
 } from '../src/timed-worker'
 
 /** A worker in this thread: messages cross through a task, as structured clones. */
-class FakeWorker implements WorkerLike {
+class FakeWorker<Request = number, Response = number> implements WorkerLike {
   onmessage: ((event: MessageEvent) => void) | null = null
   onerror: ((event: ErrorEvent) => void) | null = null
   terminated = false
   private readonly scope: WorkerScope = {
     onmessage: null,
-    postMessage: (data) =>
-      setTimeout(() => !this.terminated && this.onmessage?.({ data } as MessageEvent)),
+    postMessage: (data, transfer) => {
+      const copy = structuredClone(data, { transfer: transfer ?? [] })
+      setTimeout(() => !this.terminated && this.onmessage?.({ data: copy } as MessageEvent))
+    },
   }
-  constructor(handle: (n: number) => number | Promise<number>, load = true) {
+  constructor(handle: ServeHandle<Request, Response>, load = true) {
     if (load) serveTimedWorker(handle, this.scope)
   }
-  postMessage(data: unknown) {
-    const copy = structuredClone(data)
+  postMessage(data: unknown, transfer?: Transferable[]) {
+    const copy = structuredClone(data, { transfer: transfer ?? [] })
     setTimeout(() => !this.terminated && this.scope.onmessage?.({ data: copy } as MessageEvent))
   }
   terminate() {
@@ -33,8 +36,11 @@ class FakeWorker implements WorkerLike {
   }
 }
 
-function workers(handle: (n: number) => number | Promise<number>, load = true) {
-  const created: FakeWorker[] = []
+function workers<Request = number, Response = number>(
+  handle: ServeHandle<Request, Response>,
+  load = true,
+) {
+  const created: FakeWorker<Request, Response>[] = []
   return {
     created,
     create: () => {
@@ -142,5 +148,86 @@ describe('timed worker', () => {
     loaded.created[0]!.crash()
     await expect(lost).rejects.toThrow(/stopped/)
     expect(inline).toHaveBeenCalledTimes(2)
+  })
+
+  it('a timed worker transfers buffers both ways', async () => {
+    let received: Uint8Array | null = null
+    const fake = workers<Uint8Array, Uint8Array>((bytes, call) => {
+      received = bytes
+      const answer = bytes.map((byte) => byte + 1)
+      call.transfer([answer.buffer])
+      return answer
+    })
+    const worker = createTimedWorker<Uint8Array, Uint8Array>({
+      create: fake.create,
+      inline: (bytes) => bytes,
+    })
+    const sent = new Uint8Array([1, 2, 3])
+    const answer = await worker.run(sent, { timeoutMs: 1000, transfer: [sent.buffer] })
+    // moved, not copied: the page's buffer is detached
+    expect(sent.byteLength).toBe(0)
+    expect([...received!]).toEqual([1, 2, 3])
+    expect([...answer]).toEqual([2, 3, 4])
+  })
+
+  it('a timed worker reports progress', async () => {
+    const fake = workers<number, number>(async (n, call) => {
+      for (let i = 1; i <= n; i++) call.progress(i / n)
+      return n
+    })
+    const inline = vi.fn((n: number, call: { progress(value: unknown): void }) => {
+      call.progress(1)
+      return -n
+    })
+    const worker = createTimedWorker<number, number>({ create: fake.create, inline })
+    const heard: unknown[] = []
+    await expect(
+      worker.run(4, { timeoutMs: 1000, progress: (share) => heard.push(share) }),
+    ).resolves.toBe(4)
+    expect(heard).toEqual([0.25, 0.5, 0.75, 1])
+
+    // inline, the same callback hears it
+    const none = createTimedWorker<number, number>({ create: () => null, inline })
+    const inlineHeard: unknown[] = []
+    await expect(none.run(2, { progress: (share) => inlineHeard.push(share) })).resolves.toBe(-2)
+    expect(inlineHeard).toEqual([1])
+  })
+
+  it('an aborted call stops the worker and the other calls go on', async () => {
+    const fake = workers<number, number>((n) => (n < 0 ? never() : n * 2))
+    const worker = createTimedWorker<number, number>({ create: fake.create, inline: () => 0 })
+    const controller = new AbortController()
+    const stuck = worker.run(-1, { signal: controller.signal })
+    const other = worker.run(7, 1000)
+    // aborted before the worker took either call
+    controller.abort()
+    await expect(stuck).rejects.toMatchObject({ name: 'AbortError' })
+    expect(fake.created[0]!.terminated).toBe(true)
+    // the call queued behind it is posted again to a fresh worker
+    await expect(other).resolves.toBe(14)
+    expect(fake.created).toHaveLength(2)
+
+    // already aborted: refused without starting anything
+    await expect(worker.run(1, { signal: controller.signal })).rejects.toMatchObject({
+      name: 'AbortError',
+    })
+    expect(fake.created).toHaveLength(2)
+  })
+
+  it('a call with no time limit is never stopped', async () => {
+    vi.useFakeTimers()
+    try {
+      let finish: (n: number) => void = () => {}
+      const fake = workers<number, number>(() => new Promise<number>((done) => (finish = done)))
+      const worker = createTimedWorker<number, number>({ create: fake.create, inline: () => 0 })
+      const slow = worker.run(1, {})
+      await vi.advanceTimersByTimeAsync(10 * 60_000)
+      expect(fake.created[0]!.terminated).toBe(false)
+      finish(9)
+      await vi.advanceTimersByTimeAsync(10)
+      await expect(slow).resolves.toBe(9)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

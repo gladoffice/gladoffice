@@ -330,7 +330,14 @@ refused`, `an HTML page nested too deeply is refused before parsing`, `normal Ma
 parses to the same document off the page`
 (`packages/markdown-docx/tests/off-thread.test.ts`, `apps/docs/tests/markup-limits.test.ts`);
 `a timed worker answers, times out, restarts and falls back inline`, `the time limit
-starts when the worker has loaded` (`packages/platform/tests/timed-worker.test.ts`); `a paste over the limits stays literal
+starts when the worker has loaded` (`packages/platform/tests/timed-worker.test.ts`). The
+same timed worker carries long work too (2026-11-24): a call may move buffers instead of
+copying them (a transfer list on the request and on the answer), report progress, be
+cancelled by an `AbortSignal` (the worker is terminated and the calls queued behind it go
+to a fresh one, unless they moved buffers into the old one) and run with no time limit
+(only the 60 s load allowance applies). Acceptance: `a timed worker transfers buffers both
+ways`, `a timed worker reports progress`, `an aborted call stops the worker and the other
+calls go on`, `a call with no time limit is never stopped` (same file); `a paste over the limits stays literal
 text`, `the preview of normal Markdown is the same from worker tokens`
 (`apps/code/tests/preview.test.ts`, `apps/docs/tests/markdown-paste.test.ts`); `a Markdown
 preview past the time limit says so and the window keeps responding`, `a Markdown file
