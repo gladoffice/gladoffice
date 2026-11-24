@@ -546,8 +546,6 @@ export default {
     'La animación «pathD» del nodo «{node}» contiene un valor que no es un trazado y se omitió.',
   'io.lottie.incompatibleTopology':
     'La animación de trazado del nodo «{node}» tiene una topología de vértices incompatible y se exportó como fotogramas clave de retención.',
-  'io.lottie.gradientApproximation':
-    'El degradado de {target} del nodo «{node}» se aproximó con su primera parada.',
   'io.lottie.invalidGradientStop':
     'La primera parada del degradado de {target} del nodo «{node}» tiene un color no válido y se omitió.',
   'io.lottie.invalidPaint':
@@ -571,17 +569,12 @@ export default {
     'La inclinación animada en {path} no es compatible; se usó su primer valor.',
   'io.lottie.skewIgnored': 'La transformación de sesgo de {path} no es compatible y se ignoró.',
   'io.lottie.duplicateId': 'Se reemplazó el id de nodo de Lottie duplicado «{id}».',
-  'io.lottie.animatedFillOpacity':
-    'La opacidad de relleno animada de {path}.o no es compatible; se usó su primer valor.',
-  'io.lottie.animatedStrokeOpacity':
-    'La opacidad de trazo animada de {path}.o no es compatible; se usó su primer valor.',
   'io.lottie.unknownLineCap': 'El remate de línea desconocido de {path}.lc se reemplazó por plano.',
   'io.lottie.unknownLineJoin':
     'La esquina de línea desconocida de {path}.lj se reemplazó por inglete.',
   'io.lottie.animatedDashLengths':
     'Las longitudes de guion animadas de {path}.d no son compatibles; se usaron sus primeros valores.',
   'io.lottie.unknownDashEntry': 'Se ignoró la entrada de guion desconocida «{name}» de {path}.d.',
-  'io.lottie.unsupportedGradient': 'La forma de degradado de {path} no es compatible y se omitió.',
   'io.lottie.multipleFills':
     'Los varios rellenos de {path} se redujeron al primer relleno compatible.',
   'io.lottie.multipleStrokes':

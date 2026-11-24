@@ -48,7 +48,7 @@ import {
   outlineData,
 } from './lottie-import-outline'
 import { bakedTrack } from './lottie-import-sample'
-import { readStyle } from './lottie-import-style'
+import { readStyle, shiftStyle } from './lottie-import-style'
 
 function identityTransform(): Transform {
   return { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, anchorX: 0, anchorY: 0 }
@@ -417,7 +417,8 @@ function shapeNode(
   const result = geometryNode(entry.item, entry.path, style, name, preferredId, context)
   if (result && entry.rectRadius !== null && result.node.type === 'rect')
     result.node = { ...result.node, rx: entry.rectRadius }
-  return result
+  // gradient points are in the list's space; the node's own origin is at `offset`
+  return result && shiftStyle(result)
 }
 
 /** A geometry node registered in the list's coordinates, with its tracks. */

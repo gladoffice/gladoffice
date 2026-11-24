@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Lottie import: the entry (docs/spec/svg-editor.md, Lottie import). The layers are in
 // lottie-import-layers.ts, a shape list in lottie-import-shapes.ts.
-import type { Clipper } from '../agent/boolean'
+import type { Clipper } from '../engine/region'
 import type { TranslationMessage } from '../i18n'
 import type { Project, SceneNode } from '../model/types'
 import {

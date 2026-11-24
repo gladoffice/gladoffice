@@ -5,7 +5,7 @@ import { drawnMarkers } from '../model/markers'
 import { boneAnimation, unbindMatrix } from '../bones/bake'
 import { orderedBoneIds } from '../bones/pose'
 import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
-import { clamp, type Matrix } from '../model/geometry'
+import type { Matrix } from '../model/geometry'
 import type { TranslationMessage } from '../i18n'
 import {
   isGradient,
@@ -35,6 +35,7 @@ import {
   animatedProperty,
   scalarProperty,
   scalarFromTrack,
+  gradientProperties,
   vectorFromTracks,
   opacityProperty,
   transformProperty,
@@ -211,26 +212,7 @@ function solidPaint(
   node: SceneNode,
   context: ExportContext,
 ): Rgba | null {
-  if (paint.kind === 'none') return null
-  if (isGradient(paint)) {
-    warn(
-      context,
-      `The ${target} gradient on node “${node.name}” was approximated with its first stop.`,
-      'io.lottie.gradientApproximation',
-      { target, node: node.name },
-    )
-    const first = paint.stops[0]
-    if (!first) return null
-    const color = parseColor(first.color)
-    if (!color)
-      warn(
-        context,
-        `The first ${target} gradient stop on node “${node.name}” has an invalid color and was skipped.`,
-        'io.lottie.invalidGradientStop',
-        { target, node: node.name },
-      )
-    return color ? { ...color, a: color.a * clamp(first.opacity) } : null
-  }
+  if (paint.kind !== 'solid') return null
   const color = parseColor(paint.color)
   if (!color)
     warn(
@@ -285,7 +267,28 @@ function colorProperty(
   return animatedProperty(points, context, lottieColor)
 }
 
+/** A gradient fill's or stroke's Lottie properties, its opacity in its stops. */
+function gradientItem(
+  paint: Paint,
+  target: 'fill' | 'stroke',
+  node: SceneNode,
+  context: ExportContext,
+): JsonObject | null {
+  if (!isGradient(paint)) return null
+  const properties = gradientProperties(paint, () =>
+    warn(
+      context,
+      `A ${target} gradient stop on node “${node.name}” has an invalid color and was left out.`,
+      'io.lottie.invalidGradientStop',
+      { target, node: node.name },
+    ),
+  )
+  return properties && { o: { a: 0, k: 100 }, ...properties }
+}
+
 function fillItem(node: SceneNode, context: ExportContext): JsonObject | null {
+  const gradient = gradientItem(node.fill, 'fill', node, context)
+  if (gradient) return { ty: 'gf', nm: `${node.name} Fill`, r: 1, ...gradient }
   const color = solidPaint(node.fill, 'fill', node, context)
   if (!color) return null
   return {
@@ -324,16 +327,22 @@ function dashItems(
 
 function strokeItem(node: SceneNode, context: ExportContext): JsonObject | null {
   if (!node.stroke) return null
-  const color = solidPaint(node.stroke.paint, 'stroke', node, context)
-  if (!color) return null
+  const gradient = gradientItem(node.stroke.paint, 'stroke', node, context)
+  const color = gradient ? null : solidPaint(node.stroke.paint, 'stroke', node, context)
+  const paint = gradient
+    ? { ty: 'gs', ...gradient }
+    : color && {
+        ty: 'st',
+        c: colorProperty(node, 'strokeColor', color, context),
+        o: { a: 0, k: color.a * 100 },
+      }
+  if (!paint) return null
   const lineCaps: Record<Stroke['cap'], number> = { butt: 1, round: 2, square: 3 }
   const lineJoins: Record<Stroke['join'], number> = { miter: 1, round: 2, bevel: 3 }
   const dashes = dashItems(node, node.stroke, context)
   return {
-    ty: 'st',
+    ...paint,
     nm: `${node.name} Stroke`,
-    c: colorProperty(node, 'strokeColor', color, context),
-    o: { a: 0, k: color.a * 100 },
     w: scalarProperty(node, 'strokeWidth', node.stroke.width, context),
     lc: lineCaps[node.stroke.cap],
     lj: lineJoins[node.stroke.join],

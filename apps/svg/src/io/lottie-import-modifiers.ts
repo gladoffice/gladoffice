@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Lottie import: the shape modifiers (rounded corners, trim paths, merge paths, repeater)
 // read and applied to outlines (lottie-import-outline.ts).
-import { pathRegion, regionPathData, type Clipper, type MultiPolygon } from '../agent/boolean'
+import { pathRegion, regionPathData, type Clipper, type MultiPolygon } from '../engine/region'
 import { pathDataToCubicPaths } from '../engine/path'
 import { decomposeMatrix, multiplyMatrices, type Matrix } from '../model/geometry'
 import type { Stroke, Transform } from '../model/types'

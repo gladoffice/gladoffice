@@ -205,7 +205,7 @@ describe('samples contract checks', () => {
     )
   })
 
-  it('a still may approximate a gradient in Lottie, an animation may not', () => {
+  it('a gradient exports to Lottie without a warning, still or animated', () => {
     const gradient = () =>
       createRect({
         id: 'card',
@@ -225,7 +225,7 @@ describe('samples contract checks', () => {
     const still = serializeSvgFile(project([gradient()], false))
     expect(fileProblems(sample({ thumbTime: 0, animated: false }), still, 1).problems).toEqual([])
     const moving = serializeSvgFile(project([gradient()]))
-    expect(fileProblems(sample(), moving, 1).problems.join()).toMatch(/Lottie export: .*gradient/)
+    expect(fileProblems(sample(), moving, 1).problems).toEqual([])
   })
 
   it('clips, masks, filters, patterns and foreign markup are refused in the file itself', () => {

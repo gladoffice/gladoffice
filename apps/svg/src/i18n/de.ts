@@ -550,8 +550,6 @@ export default {
     'Animation „pathD“ am Knoten „{node}“ enthält einen Wert, der kein Pfad ist, und wurde übersprungen.',
   'io.lottie.incompatibleTopology':
     'Die Pfadanimation am Knoten „{node}“ hat eine inkompatible Eckpunkt-Topologie und wurde als Halten-Keyframes exportiert.',
-  'io.lottie.gradientApproximation':
-    'Der Verlauf von {target} am Knoten „{node}“ wurde mit seinem ersten Farbstopp angenähert.',
   'io.lottie.invalidGradientStop':
     'Der erste Farbstopp des Verlaufs von {target} am Knoten „{node}“ hat eine ungültige Farbe und wurde übersprungen.',
   'io.lottie.invalidPaint':
@@ -577,18 +575,12 @@ export default {
   'io.lottie.skewIgnored':
     'Die Neigungstransformation bei {path} wird nicht unterstützt und wurde ignoriert.',
   'io.lottie.duplicateId': 'Doppelte Lottie-Knoten-ID „{id}“ wurde ersetzt.',
-  'io.lottie.animatedFillOpacity':
-    'Eine animierte Flächendeckkraft bei {path}.o wird nicht unterstützt; ihr erster Wert wurde verwendet.',
-  'io.lottie.animatedStrokeOpacity':
-    'Eine animierte Konturdeckkraft bei {path}.o wird nicht unterstützt; ihr erster Wert wurde verwendet.',
   'io.lottie.unknownLineCap': 'Unbekanntes Linienende bei {path}.lc wurde durch „butt“ ersetzt.',
   'io.lottie.unknownLineJoin': 'Unbekannte Eckenform bei {path}.lj wurde durch „miter“ ersetzt.',
   'io.lottie.animatedDashLengths':
     'Animierte Strichlängen bei {path}.d werden nicht unterstützt; ihre ersten Werte wurden verwendet.',
   'io.lottie.unknownDashEntry':
     'Unbekannter Strichelungseintrag „{name}“ bei {path}.d wurde ignoriert.',
-  'io.lottie.unsupportedGradient':
-    'Die Verlaufsform bei {path} wird nicht unterstützt und wurde übersprungen.',
   'io.lottie.multipleFills':
     'Mehrere Flächen bei {path} wurden auf die erste unterstützte Fläche reduziert.',
   'io.lottie.multipleStrokes':

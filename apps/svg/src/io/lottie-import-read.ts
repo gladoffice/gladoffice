@@ -2,7 +2,7 @@
 // Lottie import, part 1 (lottie-import.ts): the import context types, JSON access, animated
 // properties and tracks, the layer transform and skew, colours, shape paths and style.
 import { sampleTrack } from '../engine/sample'
-import type { Clipper } from '../agent/boolean'
+import type { Clipper } from '../engine/region'
 import { applyMatrix, clamp, matrixForTransform } from '../model/geometry'
 import type { TranslationMessage, TranslationVars } from '../i18n'
 import { bakedTrack, valueAt } from './lottie-import-sample'

@@ -553,8 +553,6 @@ export default {
     'L’animation « pathD » du nœud « {node} » contient une valeur qui n’est pas un tracé et a été ignorée.',
   'io.lottie.incompatibleTopology':
     'L’animation de tracé du nœud « {node} » a une topologie de sommets incompatible et a été exportée en images clés de maintien.',
-  'io.lottie.gradientApproximation':
-    'Le dégradé {target} du nœud « {node} » a été approximé avec son premier point.',
   'io.lottie.invalidGradientStop':
     'Le premier point du dégradé {target} du nœud « {node} » a une couleur non valide et a été ignoré.',
   'io.lottie.invalidPaint':
@@ -579,17 +577,11 @@ export default {
     'L’inclinaison animée à l’emplacement {path} n’est pas prise en charge ; sa première valeur a été utilisée.',
   'io.lottie.skewIgnored': 'La déformation de {path} n’est pas prise en charge et a été ignorée.',
   'io.lottie.duplicateId': 'L’id de nœud Lottie en double « {id} » a été remplacé.',
-  'io.lottie.animatedFillOpacity':
-    'L’opacité de remplissage animée de {path}.o n’est pas prise en charge ; sa première valeur a été utilisée.',
-  'io.lottie.animatedStrokeOpacity':
-    'L’opacité de contour animée de {path}.o n’est pas prise en charge ; sa première valeur a été utilisée.',
   'io.lottie.unknownLineCap': 'L’extrémité inconnue de {path}.lc a été remplacée par butt.',
   'io.lottie.unknownLineJoin': 'La jointure inconnue de {path}.lj a été remplacée par miter.',
   'io.lottie.animatedDashLengths':
     'Les longueurs de tirets animées de {path}.d ne sont pas prises en charge ; leurs premières valeurs ont été utilisées.',
   'io.lottie.unknownDashEntry': 'Entrée de tirets inconnue « {name} » ignorée dans {path}.d.',
-  'io.lottie.unsupportedGradient':
-    'La forme de dégradé de {path} n’est pas prise en charge et a été ignorée.',
   'io.lottie.multipleFills':
     'Les remplissages multiples de {path} ont été réduits au premier remplissage pris en charge.',
   'io.lottie.multipleStrokes':

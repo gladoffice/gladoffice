@@ -324,8 +324,8 @@ opening`).
   `href`, `gradientTransform`, `spreadMethod`, `fr` or another attribute stays in the
   preserved definitions and the shape keeps its original `fill`, as before. A boolean
   result moves the centre and focal point like `from` and `to` and scales the radius. The
-  Lottie export draws a radial gradient in its first stop with the linear gradient's
-  warning (`io.lottie.gradientApproximation`). The paint picker has a **Radial** button
+  Lottie export writes linear and radial gradients as Lottie gradients (`gf`, `gs`; the
+  focal point as the highlight `h` and `a`), without a warning. The paint picker has a **Radial** button
   beside Gradient; Radial shows the stop ramp and stop controls of the linear gradient and
   **Center X**, **Center Y** and **Radius** (px, the shape's own coordinates) in place of
   Angle; switching to Radial centres it in the shape's box with half the box's longer side
@@ -1065,9 +1065,8 @@ template files like the music and model libraries'.
     500–30,000 ms; static samples (no track) are allowed, as many as wanted (the owner's
     scope, 2026-11-12: about 25 stills, 10 animations and 5 with bones);
   - bones as svg-bones.md makes them; every sample exports to dotLottie, and to Lottie
-    with **no export warning** when animated; a still may carry the one warning that a
-    linear gradient is drawn in its first stop (`io.lottie.gradientApproximation`), so
-    stills can use linear gradients, and no other;
+    with **no export warning**, still or animated (the export writes linear and radial
+    gradients as Lottie gradients, so samples can use both);
   - **vector only: no text node and no image node.** The Lottie export skips both with a
     warning (2026-11-12, found while building the check), so the rule above leaves them
     out: a word, a number or a monogram is drawn as paths (the artwork is never

@@ -539,8 +539,6 @@ export default {
     'नोड “{node}” पर ऐनिमेशन “pathD” में गैर-पाथ मान है और उसे छोड़ दिया गया।',
   'io.lottie.incompatibleTopology':
     'नोड “{node}” के पाथ ऐनिमेशन की वर्टेक्स टोपोलॉजी असंगत है और उसे होल्ड कीफ़्रेम के रूप में निर्यात किया गया।',
-  'io.lottie.gradientApproximation':
-    'नोड “{node}” के {target} ग्रेडिएंट को उसके पहले स्टॉप से अनुमानित किया गया।',
   'io.lottie.invalidGradientStop':
     'नोड “{node}” के {target} ग्रेडिएंट के पहले स्टॉप का रंग अमान्य है और उसे छोड़ दिया गया।',
   'io.lottie.invalidPaint':
@@ -563,16 +561,11 @@ export default {
     '{path} पर ऐनिमेटेड स्क्यू समर्थित नहीं है; उसके पहले मान का उपयोग किया गया।',
   'io.lottie.skewIgnored': '{path} पर स्क्यू रूपांतरण असमर्थित है और उसे अनदेखा किया गया।',
   'io.lottie.duplicateId': 'डुप्लिकेट Lottie नोड id “{id}” बदल दी गई।',
-  'io.lottie.animatedFillOpacity':
-    '{path}.o पर ऐनिमेटेड फ़िल अपारदर्शिता असमर्थित है; उसके पहले मान का उपयोग किया गया।',
-  'io.lottie.animatedStrokeOpacity':
-    '{path}.o पर ऐनिमेटेड स्ट्रोक अपारदर्शिता असमर्थित है; उसके पहले मान का उपयोग किया गया।',
   'io.lottie.unknownLineCap': '{path}.lc पर अज्ञात लाइन कैप को बट से बदल दिया गया।',
   'io.lottie.unknownLineJoin': '{path}.lj पर अज्ञात लाइन जॉइन को मिटर से बदल दिया गया।',
   'io.lottie.animatedDashLengths':
     '{path}.d पर ऐनिमेटेड डैश लंबाइयाँ असमर्थित हैं; उनके पहले मानों का उपयोग किया गया।',
   'io.lottie.unknownDashEntry': '{path}.d पर अज्ञात डैश प्रविष्टि “{name}” अनदेखी की गई।',
-  'io.lottie.unsupportedGradient': '{path} पर ग्रेडिएंट आकृति असमर्थित है और उसे छोड़ दिया गया।',
   'io.lottie.multipleFills': '{path} पर एकाधिक फ़िल घटाकर पहले समर्थित फ़िल तक सीमित किए गए।',
   'io.lottie.multipleStrokes':
     '{path} पर एकाधिक स्ट्रोक घटाकर पहले समर्थित स्ट्रोक तक सीमित किए गए।',

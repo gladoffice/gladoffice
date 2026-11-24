@@ -548,8 +548,6 @@ export default {
     'Animacja „pathD” w węźle „{node}” zawiera wartość niebędącą ścieżką i została pominięta.',
   'io.lottie.incompatibleTopology':
     'Animacja ścieżki w węźle „{node}” ma niezgodną topologię wierzchołków i została wyeksportowana jako klatki kluczowe typu przytrzymanie.',
-  'io.lottie.gradientApproximation':
-    'Gradient {target} w węźle „{node}” został przybliżony jego pierwszym punktem.',
   'io.lottie.invalidGradientStop':
     'Pierwszy punkt gradientu {target} w węźle „{node}” ma nieprawidłowy kolor i został pominięty.',
   'io.lottie.invalidPaint':
@@ -573,10 +571,6 @@ export default {
     'Animowane pochylenie w {path} nie jest obsługiwane; użyto jego pierwszej wartości.',
   'io.lottie.skewIgnored': 'Pochylenie w {path} nie jest obsługiwane i zostało pominięte.',
   'io.lottie.duplicateId': 'Zduplikowany identyfikator węzła Lottie „{id}” został zastąpiony.',
-  'io.lottie.animatedFillOpacity':
-    'Animowane krycie wypełnienia w {path}.o nie jest obsługiwane; użyto jego pierwszej wartości.',
-  'io.lottie.animatedStrokeOpacity':
-    'Animowane krycie obrysu w {path}.o nie jest obsługiwane; użyto jego pierwszej wartości.',
   'io.lottie.unknownLineCap':
     'Nieznane zakończenie linii w {path}.lc zostało zastąpione zakończeniem płaskim.',
   'io.lottie.unknownLineJoin':
@@ -584,8 +578,6 @@ export default {
   'io.lottie.animatedDashLengths':
     'Animowane długości kresek w {path}.d nie są obsługiwane; użyto ich pierwszych wartości.',
   'io.lottie.unknownDashEntry': 'Nieznany wpis kreski „{name}” w {path}.d został pominięty.',
-  'io.lottie.unsupportedGradient':
-    'Kształt gradientu w {path} nie jest obsługiwany i został pominięty.',
   'io.lottie.multipleFills':
     'Wiele wypełnień w {path} ograniczono do pierwszego obsługiwanego wypełnienia.',
   'io.lottie.multipleStrokes':

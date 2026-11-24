@@ -542,8 +542,6 @@ export default {
     'Animasi “pathD” pada node “{node}” berisi nilai non-path dan dilewati.',
   'io.lottie.incompatibleTopology':
     'Animasi path pada node “{node}” memiliki topologi vertex yang tidak kompatibel dan diekspor sebagai keyframe hold.',
-  'io.lottie.gradientApproximation':
-    'Gradien {target} pada node “{node}” diperkirakan dengan stop pertamanya.',
   'io.lottie.invalidGradientStop':
     'Stop gradien {target} pertama pada node “{node}” memiliki warna tidak valid dan dilewati.',
   'io.lottie.invalidPaint': 'Warna {target} “{color}” pada node “{node}” tidak valid dan dilewati.',
@@ -565,16 +563,11 @@ export default {
     'Skew beranimasi pada {path} tidak didukung; nilai pertamanya digunakan.',
   'io.lottie.skewIgnored': 'Transformasi skew pada {path} tidak didukung dan diabaikan.',
   'io.lottie.duplicateId': 'ID node Lottie ganda “{id}” telah diganti.',
-  'io.lottie.animatedFillOpacity':
-    'Opasitas isi beranimasi pada {path}.o tidak didukung; nilai pertamanya digunakan.',
-  'io.lottie.animatedStrokeOpacity':
-    'Opasitas goresan beranimasi pada {path}.o tidak didukung; nilai pertamanya digunakan.',
   'io.lottie.unknownLineCap': 'Ujung garis tidak dikenal pada {path}.lc diganti dengan butt.',
   'io.lottie.unknownLineJoin': 'Sambungan garis tidak dikenal pada {path}.lj diganti dengan miter.',
   'io.lottie.animatedDashLengths':
     'Panjang putus-putus beranimasi pada {path}.d tidak didukung; nilai pertamanya digunakan.',
   'io.lottie.unknownDashEntry': 'Entri putus-putus tidak dikenal “{name}” pada {path}.d diabaikan.',
-  'io.lottie.unsupportedGradient': 'Bentuk gradien pada {path} tidak didukung dan dilewati.',
   'io.lottie.multipleFills':
     'Beberapa isi pada {path} dikurangi menjadi isi pertama yang didukung.',
   'io.lottie.multipleStrokes':

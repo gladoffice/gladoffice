@@ -547,8 +547,6 @@ export default {
     'L’animazione “pathD” sul nodo “{node}” contiene un valore che non è un tracciato ed è stata saltata.',
   'io.lottie.incompatibleTopology':
     'L’animazione del tracciato sul nodo “{node}” ha una topologia dei vertici incompatibile ed è stata esportata come fotogrammi chiave di tipo hold.',
-  'io.lottie.gradientApproximation':
-    'La sfumatura di {target} sul nodo “{node}” è stata approssimata con il suo primo punto colore.',
   'io.lottie.invalidGradientStop':
     'Il primo punto colore della sfumatura di {target} sul nodo “{node}” ha un colore non valido ed è stato saltato.',
   'io.lottie.invalidPaint':
@@ -573,10 +571,6 @@ export default {
   'io.lottie.skewIgnored':
     'La trasformazione di inclinazione in {path} non è supportata ed è stata ignorata.',
   'io.lottie.duplicateId': 'L’id nodo Lottie duplicato “{id}” è stato sostituito.',
-  'io.lottie.animatedFillOpacity':
-    'L’opacità animata del riempimento in {path}.o non è supportata; è stato usato il suo primo valore.',
-  'io.lottie.animatedStrokeOpacity':
-    'L’opacità animata del contorno in {path}.o non è supportata; è stato usato il suo primo valore.',
   'io.lottie.unknownLineCap':
     'L’estremità di linea sconosciuta in {path}.lc è stata sostituita con piatta (butt).',
   'io.lottie.unknownLineJoin':
@@ -585,8 +579,6 @@ export default {
     'Le lunghezze animate del tratteggio in {path}.d non sono supportate; sono stati usati i loro primi valori.',
   'io.lottie.unknownDashEntry':
     'La voce di tratteggio sconosciuta “{name}” in {path}.d è stata ignorata.',
-  'io.lottie.unsupportedGradient':
-    'La forma sfumatura in {path} non è supportata ed è stata saltata.',
   'io.lottie.multipleFills':
     'I riempimenti multipli in {path} sono stati ridotti al primo riempimento supportato.',
   'io.lottie.multipleStrokes':

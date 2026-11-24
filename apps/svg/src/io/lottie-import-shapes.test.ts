@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { loadClipper } from '../agent/boolean'
+import { loadClipper } from '../engine/region'
 import { arePathDataCompatible } from '../engine/interpolate'
 import { pathDataToCubicPaths } from '../engine/path'
 import type { GroupNode, PathNode, Project, SceneNode, Vec2 } from '../model/types'

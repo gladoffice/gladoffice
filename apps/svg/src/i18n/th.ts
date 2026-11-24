@@ -527,7 +527,6 @@ export default {
   'io.lottie.nonPathAnimation': 'แอนิเมชัน “pathD” บนโหนด “{node}” มีค่าที่ไม่ใช่พาธ จึงถูกข้าม',
   'io.lottie.incompatibleTopology':
     'แอนิเมชันพาธบนโหนด “{node}” มีโทโพโลยีจุดยอดที่เข้ากันไม่ได้ จึงถูกส่งออกเป็นคีย์เฟรมแบบคงค่า',
-  'io.lottie.gradientApproximation': 'การไล่สีของ{target}บนโหนด “{node}” ถูกประมาณด้วยจุดหยุดแรก',
   'io.lottie.invalidGradientStop':
     'จุดหยุดแรกของการไล่สีของ{target}บนโหนด “{node}” มีสีที่ไม่ถูกต้อง จึงถูกข้าม',
   'io.lottie.invalidPaint': 'สี “{color}” ของ{target}บนโหนด “{node}” ไม่ถูกต้อง จึงถูกข้าม',
@@ -546,15 +545,10 @@ export default {
   'io.lottie.animatedSkew': 'ไม่รองรับการเอียงที่เคลื่อนไหวที่ {path} จึงใช้ค่าแรก',
   'io.lottie.skewIgnored': 'ไม่รองรับการเอียงที่ {path} จึงถูกละเว้น',
   'io.lottie.duplicateId': 'แทนที่ id ของโหนด Lottie “{id}” ที่ซ้ำกันแล้ว',
-  'io.lottie.animatedFillOpacity':
-    'ไม่รองรับความทึบของสีเติมที่เคลื่อนไหวที่ {path}.o จึงใช้ค่าแรก',
-  'io.lottie.animatedStrokeOpacity':
-    'ไม่รองรับความทึบของเส้นขอบที่เคลื่อนไหวที่ {path}.o จึงใช้ค่าแรก',
   'io.lottie.unknownLineCap': 'แทนที่ปลายเส้นที่ไม่รู้จักที่ {path}.lc ด้วย butt แล้ว',
   'io.lottie.unknownLineJoin': 'แทนที่รอยต่อเส้นที่ไม่รู้จักที่ {path}.lj ด้วย miter แล้ว',
   'io.lottie.animatedDashLengths': 'ไม่รองรับความยาวเส้นประที่เคลื่อนไหวที่ {path}.d จึงใช้ค่าแรก',
   'io.lottie.unknownDashEntry': 'ละเว้นรายการเส้นประที่ไม่รู้จัก “{name}” ที่ {path}.d',
-  'io.lottie.unsupportedGradient': 'ไม่รองรับรูปทรงไล่สีที่ {path} จึงถูกข้าม',
   'io.lottie.multipleFills': 'สีเติมหลายรายการที่ {path} ถูกลดเหลือสีเติมแรกที่รองรับ',
   'io.lottie.multipleStrokes': 'เส้นขอบหลายรายการที่ {path} ถูกลดเหลือเส้นขอบแรกที่รองรับ',
   'io.lottie.unsupportedShape': 'ข้ามรูปทรงประเภท “{type}” ที่ไม่รองรับที่ {path}',

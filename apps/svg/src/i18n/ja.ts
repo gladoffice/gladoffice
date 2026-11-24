@@ -539,8 +539,6 @@ export default {
     'ノード「{node}」のアニメーション「pathD」にパス以外の値が含まれているため、スキップしました。',
   'io.lottie.incompatibleTopology':
     'ノード「{node}」のパスアニメーションは頂点のトポロジーに互換性がないため、ホールドキーフレームとしてエクスポートしました。',
-  'io.lottie.gradientApproximation':
-    'ノード「{node}」の{target}のグラデーションを、最初の分岐点で近似しました。',
   'io.lottie.invalidGradientStop':
     'ノード「{node}」の{target}のグラデーションの最初の分岐点のカラーが無効なため、スキップしました。',
   'io.lottie.invalidPaint':
@@ -563,17 +561,11 @@ export default {
     '{path}のアニメーションするスキューは未対応のため、最初の値を使用しました。',
   'io.lottie.skewIgnored': '{path}のスキュー変形は未対応のため、無視しました。',
   'io.lottie.duplicateId': '重複していたLottieノードid「{id}」を置き換えました。',
-  'io.lottie.animatedFillOpacity':
-    '{path}.oのアニメーションする塗りの不透明度は未対応のため、最初の値を使用しました。',
-  'io.lottie.animatedStrokeOpacity':
-    '{path}.oのアニメーションする線の不透明度は未対応のため、最初の値を使用しました。',
   'io.lottie.unknownLineCap': '{path}.lcの不明な線端をbuttに置き換えました。',
   'io.lottie.unknownLineJoin': '{path}.ljの不明な角の形状をmiterに置き換えました。',
   'io.lottie.animatedDashLengths':
     '{path}.dのアニメーションする破線の長さは未対応のため、最初の値を使用しました。',
   'io.lottie.unknownDashEntry': '{path}.dの不明な破線エントリー「{name}」を無視しました。',
-  'io.lottie.unsupportedGradient':
-    '{path}のグラデーションシェイプは未対応のため、スキップしました。',
   'io.lottie.multipleFills': '{path}の複数の塗りを、最初の対応する塗りのみに絞りました。',
   'io.lottie.multipleStrokes': '{path}の複数の線を、最初の対応する線のみに絞りました。',
   'io.lottie.unsupportedShape': '{path}の未対応のシェイプタイプ「{type}」をスキップしました。',

@@ -545,8 +545,6 @@ export default {
     'Анимация «pathD» у объекта «{node}» содержит значение, не являющееся контуром, и пропущена.',
   'io.lottie.incompatibleTopology':
     'Анимация контура у объекта «{node}» имеет несовместимую топологию вершин и экспортирована как ключевые кадры удержания.',
-  'io.lottie.gradientApproximation':
-    'Градиент ({target}) у объекта «{node}» приближён его первой точкой.',
   'io.lottie.invalidGradientStop':
     'У первой точки градиента ({target}) у объекта «{node}» недопустимый цвет; она пропущена.',
   'io.lottie.invalidPaint': 'Цвет «{color}» ({target}) у объекта «{node}» недопустим и пропущен.',
@@ -568,17 +566,12 @@ export default {
     'Анимированный наклон в {path} не поддерживается; использовано его первое значение.',
   'io.lottie.skewIgnored': 'Наклон в {path} не поддерживается и проигнорирован.',
   'io.lottie.duplicateId': 'Повторяющийся id объекта Lottie «{id}» заменён.',
-  'io.lottie.animatedFillOpacity':
-    'Анимированная непрозрачность заливки в {path}.o не поддерживается; использовано её первое значение.',
-  'io.lottie.animatedStrokeOpacity':
-    'Анимированная непрозрачность обводки в {path}.o не поддерживается; использовано её первое значение.',
   'io.lottie.unknownLineCap': 'Неизвестное окончание линии в {path}.lc заменено на плоское (butt).',
   'io.lottie.unknownLineJoin':
     'Неизвестное соединение линий в {path}.lj заменено на острое (miter).',
   'io.lottie.animatedDashLengths':
     'Анимированные длины штрихов в {path}.d не поддерживаются; использованы их первые значения.',
   'io.lottie.unknownDashEntry': 'Неизвестный элемент штриха «{name}» в {path}.d проигнорирован.',
-  'io.lottie.unsupportedGradient': 'Фигура с градиентом в {path} не поддерживается и пропущена.',
   'io.lottie.multipleFills': 'Несколько заливок в {path} сокращены до первой поддерживаемой.',
   'io.lottie.multipleStrokes': 'Несколько обводок в {path} сокращены до первой поддерживаемой.',
   'io.lottie.unsupportedShape': 'Неподдерживаемый тип фигуры «{type}» в {path} пропущен.',

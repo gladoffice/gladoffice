@@ -544,8 +544,6 @@ export default {
     'Animasi “pathD” pada nod “{node}” mengandungi nilai bukan laluan dan telah dilangkau.',
   'io.lottie.incompatibleTopology':
     'Animasi laluan pada nod “{node}” mempunyai topologi verteks yang tidak serasi dan telah dieksport sebagai bingkai kunci tahan.',
-  'io.lottie.gradientApproximation':
-    'Kecerunan {target} pada nod “{node}” telah dianggarkan dengan perhentian pertamanya.',
   'io.lottie.invalidGradientStop':
     'Perhentian kecerunan {target} pertama pada nod “{node}” mempunyai warna tidak sah dan telah dilangkau.',
   'io.lottie.invalidPaint':
@@ -569,10 +567,6 @@ export default {
     'Condong teranimasi pada {path} tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.skewIgnored': 'Transformasi condong pada {path} tidak disokong dan telah diabaikan.',
   'io.lottie.duplicateId': 'ID nod Lottie pendua “{id}” telah diganti.',
-  'io.lottie.animatedFillOpacity':
-    'Kelegapan isian teranimasi pada {path}.o tidak disokong; nilai pertamanya digunakan.',
-  'io.lottie.animatedStrokeOpacity':
-    'Kelegapan strok teranimasi pada {path}.o tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.unknownLineCap':
     'Hujung garisan tidak dikenali pada {path}.lc telah diganti dengan tumpul.',
   'io.lottie.unknownLineJoin':
@@ -581,8 +575,6 @@ export default {
     'Panjang sengkang teranimasi pada {path}.d tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.unknownDashEntry':
     'Entri sengkang tidak dikenali “{name}” pada {path}.d telah diabaikan.',
-  'io.lottie.unsupportedGradient':
-    'Bentuk kecerunan pada {path} tidak disokong dan telah dilangkau.',
   'io.lottie.multipleFills':
     'Berbilang isian pada {path} telah dikurangkan kepada isian pertama yang disokong.',
   'io.lottie.multipleStrokes':
