@@ -12,7 +12,9 @@ import { parseKeyframes } from '../../animation/effects/keyframes'
 import { sampleTimeline } from '../../animation/sample'
 import { buildTimeline, pageContext } from '../../animation/timeline'
 import { renderPageMarkup } from '../html/render'
-import { cleanComposition, hexColour, importHyperFrames, IMPORT_CSP } from './import'
+import { contentOrigin } from '@gladoffice/ui/content-frame'
+import { cleanComposition, importHyperFrames, IMPORT_CSP } from './import'
+import { MEASURED } from './measure-protocol'
 import {
   clipsOf,
   compositionDocument,
@@ -67,6 +69,34 @@ function timesOf(html: string) {
   }
   return resolveClipTimes(clipsOf(root, idOf))
 }
+
+/**
+ * An import started with `html`, its measuring frame once it is framed, and what the app
+ * sends it (the content page is not loaded in jsdom: it is played by `ready` and `answer`)
+ */
+async function importing(html: string, name = 'evil.html') {
+  const frames: HTMLIFrameElement[] = []
+  const append = document.body.append.bind(document.body)
+  const spy = vi.spyOn(document.body, 'append').mockImplementation((...nodes) => {
+    for (const n of nodes) if (n instanceof HTMLIFrameElement) frames.push(n)
+    append(...nodes)
+  })
+  const file = Object.assign(new Blob([html], { type: 'text/html' }), { name })
+  const done = importHyperFrames(file)
+  done.catch(() => undefined)
+  await vi.waitFor(() => expect(frames).toHaveLength(1))
+  spy.mockRestore()
+  const frame = frames[0]!
+  const sent: unknown[] = []
+  vi.spyOn(frame.contentWindow!, 'postMessage').mockImplementation((message: unknown) => {
+    sent.push(message)
+  })
+  return { frame, sent, done }
+}
+/** a message to the app from `frame`'s page (sandboxed: origin "null") */
+const answer = (frame: HTMLIFrameElement, data: unknown, origin = 'null') =>
+  window.dispatchEvent(new MessageEvent('message', { source: frame.contentWindow, origin, data }))
+const ready = (frame: HTMLIFrameElement) => answer(frame, { type: 'gladoffice-content-ready' })
 
 describe('reading a HyperFrames composition', () => {
   it('finds a composition in an HTML file or a zip, and nothing in other files', () => {
@@ -308,29 +338,81 @@ describe('reading a HyperFrames composition', () => {
     expect(remote.count).toBeGreaterThanOrEqual(8)
   })
 
-  it('the measuring frame runs no script and is removed after the import', async () => {
+  it('the measuring frame is on the content origin and is removed after the import', async () => {
     const before = document.body.innerHTML
-    const frames: HTMLIFrameElement[] = []
-    const append = document.body.append.bind(document.body)
-    const spy = vi.spyOn(document.body, 'append').mockImplementation((...nodes) => {
-      for (const n of nodes) if (n instanceof HTMLIFrameElement) frames.push(n)
-      append(...nodes)
-    })
-    try {
-      const file = Object.assign(new Blob([MALICIOUS], { type: 'text/html' }), {
-        name: 'evil.html',
-      })
-      await importHyperFrames(file).catch(() => undefined)
-    } finally {
-      spy.mockRestore()
-    }
-    expect(frames).toHaveLength(1)
-    const frame = frames[0]!
-    expect(frame.getAttribute('sandbox')!.split(/\s+/)).toEqual(['allow-same-origin'])
-    expect(frame.srcdoc).not.toMatch(/<script|\son[a-z]+=|javascript:|evil\.example/i)
+    const { frame, sent, done } = await importing(MALICIOUS)
+    // the content origin's page, sandboxed to an opaque origin; nothing of the file on ours
+    expect(frame.src).toMatch(new RegExp(`^${contentOrigin()}/measure-hyperframes\\.`))
+    expect(frame.getAttribute('sandbox')!.split(/\s+/)).toEqual(['allow-scripts'])
+    expect(frame.hasAttribute('srcdoc')).toBe(false)
+    expect([frame.style.width, frame.style.height]).toEqual(['640px', '360px'])
+    // it is sent the cleaned page once it says it is ready, and only then
+    expect(sent).toHaveLength(0)
+    ready(frame)
+    expect(sent).toHaveLength(1)
+    const message = sent[0] as { type: string; html: string; name: string; notes: unknown[] }
+    expect([message.type, message.name]).toEqual(['gladoffice-content', 'evil'])
+    expect(message.html).not.toMatch(/<script|\son[a-z]+=|javascript:|evil\.example/i)
+    expect(message.notes).toContainEqual({ kind: 'script', gsap: true })
+    // what went wrong there is the import's error; the frame is gone
+    answer(frame, { type: MEASURED, error: 'The file holds no composition.' })
+    await expect(done).rejects.toThrow('The file holds no composition.')
     expect(frame.isConnected).toBe(false)
     expect(document.body.innerHTML).toBe(before)
     expect((window as { __ran?: number }).__ran).toBeUndefined()
+  })
+
+  it("only the measuring frame's answer is taken", async () => {
+    const { frame, done } = await importing(FIXTURE, 'harbour.html')
+    ready(frame)
+    const measured = {
+      width: 1280,
+      height: 720,
+      name: 'harbour',
+      nodes: [
+        {
+          kind: 'text',
+          box: { x: 120, y: 240, width: 1040, height: 120, rotation: 0 },
+          text: 'Morning at the harbour',
+          font: {
+            family: 'sans-serif',
+            size: 96,
+            weight: 700,
+            italic: false,
+            color: '#ffffff',
+            align: 'center',
+            lineHeight: 1.25,
+            letterSpacing: 0,
+          },
+          animations: [],
+        },
+        // a picture from an address, not its bytes: dropped
+        {
+          kind: 'image',
+          box: { x: 0, y: 0, width: 10, height: 10, rotation: 0 },
+          src: 'https://evil.example/i.png',
+          animations: [],
+        },
+      ],
+      keyframes: {},
+      notes: [],
+    }
+    const forged = { ...measured, nodes: [] }
+    // from the app's own window, or with an origin, it is not the content page's answer
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        source: window,
+        origin: 'null',
+        data: { type: MEASURED, measured: forged },
+      }),
+    )
+    answer(frame, { type: MEASURED, measured: forged }, 'https://evil.example')
+    answer(frame, { type: MEASURED, measured })
+    const { doc } = await done
+    const elements = doc.pages[0]!.elements
+    expect(elements).toHaveLength(1)
+    expect(elements[0]).toMatchObject({ type: 'text', x: 120, y: 240, width: 1040 })
+    expect(frame.isConnected).toBe(false)
   })
 
   it('a scripted composition keeps its static layout and notes the script', () => {
@@ -348,12 +430,6 @@ describe('reading a HyperFrames composition', () => {
       new Map(),
     )
     expect(plain.notes).toEqual([{ kind: 'script', gsap: false }])
-  })
-
-  it('reads computed colours', () => {
-    expect(hexColour('rgb(242, 177, 52)')).toBe('#f2b134')
-    expect(hexColour('rgba(0, 0, 0, 0)')).toBeNull()
-    expect(hexColour('rgba(255, 255, 255, 0.5)')).toBe('#ffffff80')
   })
 
   it('an exported composition imports back with the same times', () => {

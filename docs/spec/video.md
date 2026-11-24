@@ -1044,12 +1044,13 @@ outside address`.
     playback arrive with the SVG line's Lottie code);
   - scripts are not run: GSAP timelines, anime.js, three.js and frame adapters are not
     imported, and the report (a notice after the import) names what was left out.
-  - As built (`export/hyperframes/read.ts` pure, `import.ts` the DOM): the page is
-    cleaned before it is mounted (scripts, frames, `<base>`, `http-equiv` metas and `on…`
-    attributes removed; the zip's own files as data URLs, a style sheet of its own
-    inlined; any other address removed and counted). The frame is `sandbox="allow-same-origin"`
-    (no `allow-scripts`, so nothing runs; same origin so the editor can measure it — a
-    `sandbox=""` frame could not be read at all) with the CSP above as a meta. Clip times:
+  - As built (`export/hyperframes/read.ts` and `clips.ts` pure, `import.ts` the cleaning
+    and the app's half of the measuring, `measure.ts` the measuring on the content origin,
+    `measure-protocol.ts` the messages): the page is cleaned before it leaves the app
+    (scripts, frames, `<base>`, `http-equiv` metas and `on…` attributes removed; the zip's
+    own files as data URLs, a style sheet of its own inlined; any other address removed and
+    counted), then measured on the content origin (below, An untrusted file) with the CSP
+    above as a meta. Clip times:
     a numeric start, or `clip-id ± s` resolved to the end of that clip in the same
     composition (an unknown clip, one without a duration or a cycle: 0), local to the
     composition holding the clip; a DOM clip without a duration lasts to the end of the
@@ -1070,16 +1071,29 @@ outside address`.
     `action`, `formaction` and `ping` are removed; a link's `href` is removed; an
     `@import` rule is removed and counted; any address that is not a file of the zip
     (`http:`, `//`, `javascript:`, `blob:`, a `data:` URL other than a picture, sound,
-    video or font) is removed and counted. The cleaned page is laid out in an off-screen
-    frame that is `sandbox="allow-same-origin"` without `allow-scripts` (nothing in it can
-    run: no script, no handler, no `javascript:` address), with the CSP `default-src
-    'none'` as the first element of its head, so whatever the cleaning missed (a CSS
-    escape inside `url()`, `image-set()`) loads nothing either. Same origin is what lets
-    the editor read the computed styles and boxes; it is the one frame of outside content
-    kept on the app's origin, only for the measuring, and removed as soon as it is read
-    (architecture.md, Outside content). Nothing of the file's markup reaches the app page:
-    the editor builds its own elements from the measured values (text as text, pictures
-    and inline SVG as picture sources, which an `<img>` never runs).
+    video or font) is removed and counted. The cleaned page never lays out on the app's
+    origin: the editor frames the content origin's `measure-hyperframes` page off screen
+    (architecture.md, Outside content: sandboxed `allow-scripts` only, so an opaque origin;
+    its policy runs nothing but our measuring script, by hash, and loads only `data:` and
+    `blob:`), and sends it `{ html, name, notes }` once the page says it is ready. The page
+    takes it only from its parent and only from the app's origins, lays the page out in a
+    frame of its own that is `sandbox="allow-same-origin"` without `allow-scripts` (nothing
+    of the file can run: no script, no handler, no `javascript:` address; the same opaque
+    origin as the page, so our script there can read the computed styles and boxes), with
+    the CSP `default-src 'none'` as the first element of its head, so whatever the cleaning
+    missed (a CSS escape inside `url()`, `image-set()`) loads nothing either. It measures
+    every element (the same values as before: boxes, computed text style, colours, CSS
+    animations and `@keyframes`, clip times, media lengths) and answers its parent with
+    `{ type: 'gladoffice-measured', measured }` or `{ type: 'gladoffice-measured', error }`:
+    plain data, never markup but the pictures' data URLs. The editor takes the answer only
+    from that frame (its `source`, origin `null`), checks every field
+    (`measure-protocol.ts`: numbers finite, kinds known, a picture or clip source a `data:`
+    URL of a picture, sound or video; anything else dropped), and removes the frame when it
+    has the answer, an error or after 30 s. Nothing of the file's markup reaches the app
+    page: the editor builds its own elements from the measured values (text as text,
+    pictures and inline SVG as picture sources, which an `<img>` never runs). Headless
+    (the CLI and the MCP server) nothing imports a composition: they only write one
+    (section 6), in the local Chrome.
   - **Scripts and GSAP timelines** are never run. The scene keeps the composition as its
     markup and CSS lay it out without the script: the authored static state, which for a
     GSAP timeline is usually its rest or end layout, not its frame at 0 s (that frame
@@ -1087,8 +1101,15 @@ outside address`.
     motion (GSAP and other scripts)" when a script names GSAP, anime.js, Lottie, three.js
     or `__timelines`, else "Scripts". Acceptance (`export/hyperframes/read.test.ts`): `a
 malicious composition is cleaned of everything that could run or load`, `the measuring
-frame runs no script and is removed after the import`, `a scripted composition keeps its
-static layout and notes the script`.
+frame is on the content origin and is removed after the import`, `only the measuring
+frame's answer is taken`, `a scripted composition keeps its static layout and notes the
+script`; `export/hyperframes/measure-protocol.test.ts`: `a measured composition from the
+content origin is checked field by field`, `a request the measuring page takes is a
+cleaned page, a name and notes`; `export/hyperframes/measure.test.ts`: `the measuring page
+lays the composition out in a script-less frame of its own and removes it`;
+`apps/web/tests/usercontent.test.ts`: `the measuring page runs only its measuring script
+and answers only its parent`; Chromium `e2e/web/hyperframes.spec.ts`: `a composition zip
+is measured on the content origin and its elements land where it placed them`.
   - In the editor: a video document's Uploads panel has **Import HyperFrames
     composition** (at its end, under "For developers": section 4), and a composition dropped on it imports too; the scene is added after
     the last scene, fitted to the document's size, its sounds moved to the scene's start.

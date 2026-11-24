@@ -929,7 +929,9 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
       - Pages: `show` (e-mail bodies, HTML and Markdown previews of Code & Text, notebook
         HTML outputs: no script but the page's own), `embed` (a snippet the user added,
         after Preview), `present` (Present for websites and apps), `svg-run` (Run script
-        preview) and `lottie` (Preview original animation, lottie-web inlined). Each page is
+        preview), `lottie` (Preview original animation, lottie-web inlined) and
+        `measure-hyperframes` (the HyperFrames import's layout and measuring, our measuring
+        script bundled in by the build; video.md, 5, An untrusted file). Each page is
         content-named (`show.<hash>.html`, cached for a year: offline it comes from the
         browser's cache, in the desktop app from the binary), and is written into
         `dist-usercontent/` beside `dist/` by the build.
@@ -947,6 +949,8 @@ allow-scripts` (with popups for `show` and `embed`): an opaque origin however it
         `{ type: 'gladoffice-content', … }`; the page takes it only from its parent, only from
         the app's origins (production, the desktop app's, or a local app on its own host ten
         ports down), and only once. Present keeps its own messages with the same checks.
+        `measure-hyperframes` answers its parent alone with `gladoffice-measured` (plain
+        data), which the app takes only from that frame and checks field by field.
       - The app's CSP frames it: `frame-src … https:` on the web (the preview server adds
         the local content port), `gladoffice-content: http://gladoffice-content.localhost`
         in the desktop app.
@@ -975,11 +979,10 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
       objects and embeds are renamed and the page carries `frame-src 'none'; child-src
 'none'; object-src 'none'` (viewers.md, E-book; `packages/ebook/tests/frames.test.ts`).
     - A HyperFrames composition (video.md, 5, Import) is cleaned of everything active and
-      every outside address, then laid out in a frame with `sandbox="allow-same-origin"`
-      and no `allow-scripts`, under `default-src 'none'`, only to measure it; the editor
-      builds its own elements from the measurements. The frame keeps the app's origin
-      because the measuring reads its DOM; nothing in it can run. It moves to the separate
-      origin with the other frames of outside content (below).
+      every outside address, then laid out and measured on the content origin's
+      `measure-hyperframes` page, in a script-less frame of that page under `default-src
+      'none'`; the page sends back plain measurements and the editor builds its own
+      elements from them. No frame of it is on the app's origin.
     - The AI key lives only in the shell's module state, never on a window global; editor
       frames send their requests through the shell (ai.md, Keys stay in the shell).
     - Trusted Types do not stop this class: our `svelte-html` policy funnels the sinks and
