@@ -3,11 +3,9 @@
 // first use), new layers, cut, copy and paste, and a dropped picture (docs/spec/image-editor.md, Code layout).
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { noteCopy, pictureIn, readClipboardPicture, selectedPixels, writePicture } from '../clipboard'
-import { blank, fitInto, type Pixels } from '../pixels'
+import { blank, fitInto } from '../pixels'
 import { bounds, clearSelected } from '../selection'
-import { finishPending } from './commands'
 import type { EditorState } from './state.svelte'
-import { commitText } from './text.svelte'
 
 /** Patch, at the drag's release: the drag is taken at once, the work loads on first use (long-actions.ts) */
 export function finishPatch(ed: EditorState) {
@@ -27,13 +25,9 @@ export async function addPicture(ed: EditorState) {
 export const newLayer = (ed: EditorState) => ed.doc.addLayer(blank(ed.doc.width, ed.doc.height), ed.t('layerName', { n: ed.doc.layers.length + 1 }))
 
 // ---- Cut, copy and paste (docs/spec/image-editor.md) ----
-/** the picture as a new layer where it lands, the view then showing it (src/paste.ts, loaded on the first paste) */
-async function pastePicture(ed: EditorState, blob: Blob, inPlace = false) {
-  const { pastePicture: paste } = await import('../paste')
-  const view = await paste(ed.doc, blob, ed.t('layerName', { n: ed.doc.layers.length + 1 }), ed.view, ed.vw, ed.vh, inPlace)
-  if (view) ed.view = view
-  else ed.notice = ed.t('cannotOpen')
-}
+/** the picture as a new layer where it lands, the view then showing it (long-actions.ts, loaded on first use) */
+const pastePicture = (ed: EditorState, blob: Blob, inPlace = false) =>
+  import('./long-actions').then((m) => m.pastePicture(ed, blob, inPlace))
 // ---- a picture dropped on the canvas (docs/spec/image-editor.md, Menus beside File) ----
 /** the one picture file of a drop; null when it holds anything else, which the shell opens */
 function droppedPicture(ed: EditorState, e: DragEvent): File | null {
@@ -47,23 +41,12 @@ export function onDragOver(e: DragEvent) {
   e.preventDefault()
   e.dataTransfer.dropEffect = 'copy'
 }
-/** as Add picture as layer: centred, scaled down to fit, one undo step */
-export async function onDrop(ed: EditorState, e: DragEvent) {
-  const { doc } = ed
+/** as Add picture as layer: centred, scaled down to fit, one undo step (long-actions.ts) */
+export function onDrop(ed: EditorState, e: DragEvent) {
   const file = droppedPicture(ed, e)
   if (!file) return
   e.preventDefault()
-  if (ed.text) await commitText(ed)
-  finishPending(ed)
-  const { decode } = await import('../codec')
-  let picture: Pixels
-  try {
-    picture = (await decode(file)).pixels
-  } catch {
-    ed.notice = ed.t('cannotOpen')
-    return
-  }
-  doc.addLayer(fitInto(picture, doc.width, doc.height), ed.t('layerName', { n: doc.layers.length + 1 }), 'addPicture')
+  return import('./long-actions').then((m) => m.dropPicture(ed, file))
 }
 /** Edit › Paste: the async Clipboard API; when refused, Ctrl/⌘+V (whose paste event needs no permission) */
 export async function pasteFromMenu(ed: EditorState, inPlace = false) {

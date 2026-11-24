@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's long actions, loaded on their first use (docs/spec/image-editor.md,
 // Budgets): Patch and Content-aware fill, the Image menu's turns and Fit canvas, and Remove
-// background. The first open keeps only the calls in src/editor/actions.ts.
+// background, a pasted or dropped picture's new layer and the Move tool's double-click on a
+// text. The first open keeps only the calls (src/editor/actions.ts, src/editor/pointer.ts).
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import type { Point } from '../transform'
+import { fitInto, type Pixels } from '../pixels'
 import { bounds } from '../selection'
 import type { Turn } from '../size/turn'
 import { draw } from './canvas'
-import { finishPending } from './commands'
+import { choose, finishPending, selectLayer } from './commands'
 import type { EditorState } from './state.svelte'
-import { commitText } from './text.svelte'
+import { commitText, textClick } from './text.svelte'
 
 /** Patch: the selection takes the texture under the dragged outline, blended at its edge */
 export async function finishPatch(ed: EditorState, drag: { from: Point; d: Point } | null) {
@@ -137,4 +139,36 @@ export async function removeBackground(ed: EditorState) {
     ed.busy = false
     ed.longJob = null
   }
+}
+
+/** the picture as a new layer where it lands, the view then showing it (src/paste.ts) */
+export async function pastePicture(ed: EditorState, blob: Blob, inPlace = false) {
+  const { pastePicture: paste } = await import('../paste')
+  const view = await paste(ed.doc, blob, ed.t('layerName', { n: ed.doc.layers.length + 1 }), ed.view, ed.vw, ed.vh, inPlace)
+  if (view) ed.view = view
+  else ed.notice = ed.t('cannotOpen')
+}
+/** a dropped picture as Add picture as layer: centred, scaled down to fit, one undo step */
+export async function dropPicture(ed: EditorState, file: File) {
+  const { doc } = ed
+  if (ed.text) await commitText(ed)
+  finishPending(ed)
+  const { decode } = await import('../codec')
+  let picture: Pixels
+  try {
+    picture = (await decode(file)).pixels
+  } catch {
+    ed.notice = ed.t('cannotOpen')
+    return
+  }
+  doc.addLayer(fitInto(picture, doc.width, doc.height), ed.t('layerName', { n: doc.layers.length + 1 }), 'addPicture')
+}
+
+/** the Move tool's double-click on text layer `i`: the Text tool opens its box (Tools › Move, Double-click on a text) */
+export async function editTextFromMove(ed: EditorState, i: number, px: number, py: number) {
+  if (i !== ed.doc.active || ed.doc.target !== 'pixels') selectLayer(ed, i)
+  await choose(ed, 'text')
+  if (ed.tool !== 'text') return
+  ed.backToMove = true
+  await textClick(ed, px, py)
 }

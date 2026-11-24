@@ -13,7 +13,7 @@ import { closePopups } from './popups'
 import { deselect, endPress, insideSelection, select } from './select'
 import type { EditorState } from './state.svelte'
 import { commitText, textClick } from './text.svelte'
-import { choose, selectLayer } from './commands'
+import { selectLayer } from './commands'
 import { cancelTransform, commitTransform, layerAt, renderTransform, startTransform } from './transform'
 
 function fingers(ed: EditorState): Fingers {
@@ -162,7 +162,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     const hit = layerAt(doc, px, py)
     if (hit >= 0 && doc.layers[hit]!.text) {
       e.preventDefault()
-      return void editTextFromMove(ed, hit, px, py)
+      return void import('./long-actions').then((m) => m.editTextFromMove(ed, hit, px, py))
     }
   }
   // Move without a selection: the layer under the pointer becomes the active one and the
@@ -243,15 +243,6 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
       duplicate: e.altKey && !ed.moving.framed && !doc.selection,
     }
   }
-}
-
-/** the Move tool's double-click on text layer `i`: the Text tool opens its box */
-async function editTextFromMove(ed: EditorState, i: number, px: number, py: number) {
-  if (i !== ed.doc.active || ed.doc.target !== 'pixels') selectLayer(ed, i)
-  await choose(ed, 'text')
-  if (ed.tool !== 'text') return
-  ed.backToMove = true
-  await textClick(ed, px, py)
 }
 
 /** the drag's offset; Shift keeps it horizontal, vertical or at 45° (the nearest of the eight directions) */
