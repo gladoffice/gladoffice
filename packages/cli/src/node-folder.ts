@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The `.glad` folder form on disk (docs/spec/editors/design.md, The folder form; docs/spec/ai.md,
- * The folder form): the Node `GladFolder` the shared container reads and writes (fs.ts tells
- * a `.glad` folder from any other folder).
+ * A folder on disk as the package folder forms use it (the `.glad` folder: docs/spec/editors/
+ * design.md, The folder form; docs/spec/ai.md, The folder form): list, read, write and remove
+ * files by their `/` path inside it. Nothing here is particular to one format; the shared
+ * container (`@gladoffice/platform/glad-container`) decides what is written, and fs.ts tells a
+ * `.glad` folder from any other folder.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
@@ -10,7 +12,7 @@ import type { GladFolder } from '@gladoffice/platform/glad-container'
 import { writeOutput } from './fs'
 
 /** The folder at `root` (made on the first write); each file is written whole or not at all. */
-export function nodeGladFolder(root: string): GladFolder {
+export function nodeFolder(root: string): GladFolder {
   const at = (path: string) => join(root, ...path.split('/'))
   return {
     async list(dir) {

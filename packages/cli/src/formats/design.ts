@@ -40,7 +40,7 @@ import { pictureLibrary, templatesDir } from '../resources'
 import { CliError, EXIT, unavailable } from '../result'
 import { didYouMean } from '../suggest'
 import { isEmptyFolder, isGladFolder, readInput, realizedPath, writeChecked } from '../fs'
-import { nodeGladFolder } from '../glad-folder'
+import { nodeFolder } from '../node-folder'
 import { assertNotOpen } from '../open-files'
 
 /**
@@ -94,7 +94,7 @@ export async function parseDesign(
 /** a `.glad` folder's package entries; a folder that is not one is `invalid_file` */
 export async function readFolderEntries(path: string, file = path): Promise<GladEntries> {
   try {
-    return await readGladFolder(nodeGladFolder(path))
+    return await readGladFolder(nodeFolder(path))
   } catch (err) {
     throw new CliError(
       EXIT.file,
@@ -144,7 +144,7 @@ export async function saveDesign(
 ): Promise<void> {
   if (!folder) return writeChecked(output, await serializeDesign(doc))
   await assertNotOpen(realizedPath(output))
-  await writeGladFolder(nodeGladFolder(output), await gladEntries(doc))
+  await writeGladFolder(nodeFolder(output), await gladEntries(doc))
 }
 
 // ── validation ─────────────────────────────────────────────────────────

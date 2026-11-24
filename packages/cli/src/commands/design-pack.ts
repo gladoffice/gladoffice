@@ -21,7 +21,7 @@ import {
   resolveOutput,
   writeChecked,
 } from '../fs'
-import { nodeGladFolder } from '../glad-folder'
+import { nodeFolder } from '../node-folder'
 import { assertNotOpen } from '../open-files'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
@@ -90,7 +90,7 @@ export async function unpack(
       { reason: 'output_exists', suggestion: 'choose a new folder' },
     )
   await assertNotOpen(realizedPath(output))
-  await writeGladFolder(nodeGladFolder(output), entries)
+  await writeGladFolder(nodeFolder(output), entries)
   return {
     summary: `${update ? 'updated' : 'unpacked into'} ${basename(output)} (${doc.pages.length} page(s))`,
     outputPath: output,

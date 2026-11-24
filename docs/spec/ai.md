@@ -1372,7 +1372,7 @@ also ships without Node as a standalone installer and inside the desktop app, an
     into a new or empty folder, or updates a `.glad` folder in place (only the changed
     files, the folder's other files such as `.git` left), and refuses any other folder or a
     file. They are command-line verbs only (a git workflow), not MCP tools. The Node
-    `GladFolder` is `packages/cli/src/glad-folder.ts`. Tests
+    `GladFolder` is `packages/cli/src/node-folder.ts` (generic: any package folder form). Tests
     (`packages/cli/tests/design-folder.test.ts`): `pack and unpack round-trip to the same
     bytes`, `pack refuses a folder without the mimetype file`, `pack refuses an existing
     output without --force`, `unpack refuses a folder that
