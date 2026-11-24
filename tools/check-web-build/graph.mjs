@@ -105,6 +105,14 @@ export function checkModuleGraph(report) {
         `Docs first open is ${docs} bytes Brotli, over ${DOCS_FIRST_OPEN_BROTLI / 1024} KiB.`,
       )
   }
+  // the .gladdoc codec loads only when a .gladdoc is opened or saved (docs/spec/gladdoc.md)
+  for (const [kind, files] of Object.entries(report.firstOpen ?? {}))
+    for (const file of files)
+      for (const id of report.modules[file] ?? []) {
+        const path = id.replaceAll('\\', '/').split('?')[0]
+        if (/(?:^|\/)packages\/gladdoc\/|apps\/docs\/src\/web\/gladdoc-format\.ts$/.test(path))
+          errors.push(`The .gladdoc codec entered ${kind} first open: ${id}`)
+      }
   for (const file of report.firstOpen?.docs ?? []) {
     if (/(?:^|\/)harfbuzz-subset[^/]*\.wasm$/.test(file))
       errors.push(`The font subsetter's WASM entered Docs first open: ${file}`)
@@ -192,8 +200,7 @@ export function feature3dOffErrors(report) {
  * picker and file fetch, which the shell's library dialog holds) stay (architecture.md,
  * Feature switches; svg-editor.md, SVG assets; libraries.md)
  */
-const featureSvgOnly =
-  /apps\/svg\/src\/(?:index\.ts|mount\.ts|App\.svelte|components\/)/
+const featureSvgOnly = /apps\/svg\/src\/(?:index\.ts|mount\.ts|App\.svelte|components\/)/
 
 /** A build with SVG off (`featureSvg: false`) emits no chunk holding the SVG editor. */
 export function featureSvgOffErrors(report) {
