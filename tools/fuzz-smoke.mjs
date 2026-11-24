@@ -821,7 +821,12 @@ function jsonMutations(kind, bytes) {
       text(JSON.stringify({ ...doc, tracks: Array.from({ length: 5000 }, () => tracks[0]) })),
     ])
   }
-  return pkg ? out.map(([n, p]) => [n, zipSync({ ...pkg, 'document.json': p }, { level: 0 })]) : out
+  return pkg
+    ? out.map(([n, p]) => [
+        n,
+        zipSync({ ...pkg, 'document.json': /** @type {Uint8Array} */ (p) }, { level: 0 }),
+      ])
+    : out
 }
 
 function xmlTextMutations() {
