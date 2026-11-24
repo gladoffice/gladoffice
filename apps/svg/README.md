@@ -21,6 +21,10 @@ rasterising it is Image. The internal name stays `svg` everywhere (kind, package
 - `src/model/`, `src/engine/`: document model, interpolation, easing and path edits.
 - `src/bones/`: skeletal animation (IK, poses, baking); `src/io/`: SVG, Lottie and
   picture/video import and export; `src/agent/`: the agent surface and ops.
+- `src/io/svg-file.ts` and `svg-pretty.ts`: the saved `.svg`, laid out for git (one element
+  per line, the model's JSON through `@gladoffice/platform/json-lines`); `svg-optimize.ts`:
+  the Optimized SVG export through SVGO (MIT, loaded on that export only), its options in
+  `svg-optimize-options.ts` (shared with the CLI).
 - `src/i18n/` (`en.ts` the source), `src/styles/` (scoped CSS), `src/vendor/lucide/`
   (the icons used, ISC).
 - `samples/`: the SVG assets (`samples.json`, `files/`, `files/thumbs/`, `translations/`).
