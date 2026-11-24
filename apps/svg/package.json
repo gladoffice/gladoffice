@@ -44,7 +44,8 @@
     "fflate": "^0.8.3",
     "pdf-lib": "^1.17.1",
     "polygon-clipping": "^0.15.7",
-    "svelte": "^5.57.2"
+    "svelte": "^5.57.2",
+    "svgo": "4.1.0"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0",
   "devDependencies": {

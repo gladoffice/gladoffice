@@ -408,6 +408,7 @@
         "pdf-lib": "^1.17.1",
         "polygon-clipping": "^0.15.7",
         "svelte": "^5.57.2",
+        "svgo": "4.1.0",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",

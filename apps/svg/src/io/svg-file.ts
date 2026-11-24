@@ -10,6 +10,7 @@ import { exportAnimatedSvg } from './animated-svg-export'
 import { deserializeProject } from './project-file'
 import { exportStaticSvg } from './svg-export'
 import { importSvg } from './svg-import'
+import type { SvgText } from './svg-serialization'
 import { prettySvg } from './svg-pretty'
 
 /**
@@ -94,11 +95,11 @@ function byId<T>(record: Record<string, T>): Record<string, T> {
 }
 
 /** The model's artwork: animated SVG when it has tracks or attached parts (bones are
- * written as wrapper groups), static otherwise. */
-function artworkOf(project: Project): string {
+ * written as wrapper groups), static otherwise; `text` embeds fonts or outlines (exports). */
+export function savedArtwork(project: Project, text?: SvgText): string {
   return project.tracks.length > 0 || hasAttachedParts(project)
-    ? exportAnimatedSvg(project, { loop: project.loop !== false })
-    : exportStaticSvg(project)
+    ? exportAnimatedSvg(project, { loop: project.loop !== false, ...(text ? { text } : {}) })
+    : exportStaticSvg(project, undefined, text ? { text } : {})
 }
 
 /** The saved file: the model's artwork, one element per line, with the model. */
@@ -110,7 +111,7 @@ export function serializeSvgFile(unsorted: Project): string {
     nodes: byId(unsorted.nodes),
     ...(unsorted.bones ? { bones: byId(unsorted.bones) } : {}),
   }
-  const artwork = artworkOf(project)
+  const artwork = savedArtwork(project)
   // The root start tag ends at the first `>`: attribute values escape theirs.
   const rootEnd = artwork.indexOf('>') + 1
   return prettySvg(`${artwork.slice(0, rootEnd)}${metadataMarkup(project)}${artwork.slice(rootEnd)}`)
@@ -123,7 +124,7 @@ function artworkMatches(text: string, element: Element, project: Project): boole
   const rest = text.replace(metadata[0], () => '')
   const hash = element.getAttribute('hash')
   if (hash !== null) return artworkHash(rest) === hash
-  return prettySvg(rest.replaceAll('\r\n', '\n')) === prettySvg(artworkOf(project))
+  return prettySvg(rest.replaceAll('\r\n', '\n')) === prettySvg(savedArtwork(project))
 }
 
 interface OpenedSvg {
