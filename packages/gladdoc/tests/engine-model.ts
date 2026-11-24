@@ -8,7 +8,7 @@ import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/conver
 import { canon } from '../src/canon'
 import { parseXml } from '../src/xml'
 
-const MASKED = new Set(['rId', 'numId', 'abstractNumId', 'fieldId', 'commentStarts', 'commentEnds', 'ids', 'docxIndex', 'paraId', 'parentId', 'relId', 'embedId', 'imageRelId'])
+const MASKED = new Set(['rId', 'numId', 'abstractNumId', 'fieldId', 'commentStarts', 'commentEnds', 'commentIds', 'commentId', 'ids', 'docxIndex', 'paraId', 'parentId', 'relId', 'embedId', 'imageRelId'])
 const NS = 'xmlns:w="w" xmlns:wp="wp" xmlns:a="a" xmlns:r="r" xmlns:pic="pic" xmlns:m="m" xmlns:w14="w14" xmlns:mc="mc" xmlns:wps="wps" xmlns:v="v" xmlns:o="o" xmlns:w15="w15"'
 const ID_ATTR = /^(id|w:id|w14:paraId|w14:textId|w14:anchorId|r:\w+|w:rsid\w*|wp14:\w+|o:spid)$/
 
@@ -70,7 +70,7 @@ export async function engineModel(bytes: Uint8Array): Promise<unknown> {
     doc: normVal(doc),
     comments: p.comments
       .map((c) => ({ author: c.author, date: c.date, text: normVal(c.text), done: !!c.done, reply: !!c.parentId }))
-      .sort((a, b) => ((a.date ?? '') + a.author < (b.date ?? '') + b.author ? -1 : 1)),
+      .sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)),
     footnotes: p.footnotes.map(noteText),
     endnotes: p.endnotes.map(noteText),
     styles: [...p.styles.keys()].sort(),

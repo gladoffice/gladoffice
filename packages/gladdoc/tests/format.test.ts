@@ -27,9 +27,9 @@ function editDocx(docx: Uint8Array, from: string, to: string): Uint8Array {
   const entries = unzipSync(docx)
   const xml = strFromU8(entries['word/document.xml']!)
   // the word as the start of a text element
-  const at = xml.search(new RegExp(`<w:t(?: [^>]*)?>${from}`)) 
+  const at = xml.search(new RegExp(`<w:t(?: [^>]*)?>${from}`))
   expect(at).toBeGreaterThan(0)
-  const p = xml.lastIndexOf('<w:p ', at)
+  const p = Math.max(xml.lastIndexOf('<w:p ', at), xml.lastIndexOf('<w:p>', at))
   const head = xml.slice(p, xml.indexOf('>', p)).replace(/ w14:paraId="[^"]*"/, '')
   const t = xml.indexOf('>', at) + 1
   const edited = xml.slice(0, p) + head + xml.slice(xml.indexOf('>', p), t) + to + xml.slice(t + from.length)
@@ -168,7 +168,7 @@ describe('refusals', () => {
   })
 
   it('a missing raw entry and a changed picture are refused', () => {
-    const raw = 'raw/' + /⟦x:([0-9a-f]{16})⟧/.exec(text(files, 'text/document.gdt'))![1] + '.xml'
+    const raw = 'raw/' + /(?:⟦x:| x=)([0-9a-f]{16})/.exec(text(files, 'text/document.gdt'))![1] + '.xml'
     const noRaw = new Map(files)
     noRaw.delete(raw)
     expect(expectRefused(noRaw, 'missing', 'text/document.gdt').message).toContain(raw)
