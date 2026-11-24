@@ -39,6 +39,8 @@ async function undefinedNumIds(path: string): Promise<string[]> {
   const numbering = (await part(path, 'word/numbering.xml')) ?? ''
   const defined = new Set([...numbering.matchAll(/<w:num w:numId="(\d+)"/g)].map((m) => m[1]))
   const used = new Set([...doc.matchAll(/<w:numId w:val="(\d+)"/g)].map((m) => m[1]))
+  const nums = [...numbering.matchAll(/<w:num w:numId="(\d+)"/g)].map((m) => m[1])
+  expect(new Set(nums).size, 'each w:num once').toBe(nums.length)
   return [...used].filter((id) => id !== '0' && !defined.has(id))
 }
 

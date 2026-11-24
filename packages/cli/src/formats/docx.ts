@@ -154,7 +154,8 @@ function listNumIds(
   findNumId: (blocks: Parsed['blocks'], kind: ListKind) => string | null,
 ): Pick<OpenDocument, 'numIds' | 'newNumIds'> {
   const defs = [...parsed.numbering.values()]
-  let next = defs.reduce((max, d) => Math.max(max, parseInt(d.numId, 10) || 0), 0) + 1
+  // a numbering part the save creates starts from the blank template, which holds 1 and 2
+  let next = defs.reduce((max, d) => Math.max(max, parseInt(d.numId, 10) || 0), 2) + 1
   const newNumIds = new Map<string, ListKind>()
   const pick = (kind: ListKind): string => {
     const found =
