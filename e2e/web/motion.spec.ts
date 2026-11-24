@@ -539,7 +539,7 @@ test('the gallery effects play in the browser as the sampler says', async ({
     id: `card${i}`,
   }))
   const hand = {
-    ...createShape({ x: 60, y: 60, width: 400, height: 160 }),
+    ...groupBox(createShape({ x: 60, y: 60, width: 400, height: 160 })),
     id: 'hand',
     type: 'group' as const,
     children: cards,
