@@ -834,6 +834,11 @@
           "via": "pictures-to-pdf"
         },
         {
+          "id": "optimized",
+          "ext": "svg",
+          "via": "export"
+        },
+        {
           "id": "lottie",
           "ext": "json",
           "via": "export"

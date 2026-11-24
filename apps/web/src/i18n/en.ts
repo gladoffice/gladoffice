@@ -620,6 +620,7 @@ export const en = {
   saveFormat_glad: 'GladOffice Design (.glad)',
   saveFormat_lottie: 'Lottie Animation (.json)',
   saveFormat_dotlottie: 'dotLottie Animation (.lottie)',
+  saveFormat_svg_optimized: 'Optimized SVG (.svg)',
   saveFormat_apng: 'Animated PNG (.apng)',
   saveFormat_slides_webp: 'Animated WebP (.webp)',
   saveFormat_design_webp: 'Animated WebP (.webp)',
