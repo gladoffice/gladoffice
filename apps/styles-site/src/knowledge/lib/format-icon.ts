@@ -46,7 +46,7 @@ for (const list of Object.values(CATEGORY_FORMATS))
     SHADE[e] = [0, 1, -1, 2, -2, 3, -3][i % 7]!
   })
 /** Labels that differ from the upper-cased extension (too long for a page). */
-const LABELS: Record<string, string> = { gladmusic: 'GLAD', gladdoc: 'GLAD', musicxml: 'MXL', markdown: 'MD', sqlite: 'SQL' }
+const LABELS: Record<string, string> = { gladmusic: 'GLAD', gladdoc: 'GLAD', gladsheet: 'GLAD', musicxml: 'MXL', markdown: 'MD', sqlite: 'SQL' }
 
 // --- colour helpers -------------------------------------------------------------------
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))

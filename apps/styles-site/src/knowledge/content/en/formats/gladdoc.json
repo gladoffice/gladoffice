@@ -114,5 +114,5 @@
       "src": ["docs/spec/gladdoc.md (Plain git, no merge driver)"]
     }
   ],
-  "related": ["formats/docx", "formats/glad", "formats/md"]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }
