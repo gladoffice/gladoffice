@@ -43,8 +43,9 @@ ribbon density, navigation pane, auto-save and the rest) under keys that start w
 `gladoffice-docs.`; the unit-change event is `gladoffice-docs:measurement-unit` and the
 automation hook is `window.__gladofficeDocs`. The GenOffice-era `aidocs.*` names are not
 read or migrated: GladOffice was never released, so no stored value needs them. The
-`aidocs` media and ink names inside saved `.docx` files belong to the docx engine's
-file format and are unchanged. Blocked or missing storage (a private window, a
+`aidocs` ink names inside saved `.docx` files belong to the docx engine's file format
+and are unchanged; new pictures are named by their bytes (docs-source-roundtrip.md,
+Writer hygiene), and `aidocs<N>` pictures already in a file keep their names. Blocked or missing storage (a private window, a
 sandboxed frame) never stops Docs from opening: preferences then read as unset and
 last for the session.
 

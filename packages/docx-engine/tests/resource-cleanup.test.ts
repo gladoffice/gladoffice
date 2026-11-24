@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { parseDocx, saveDocx, type SaveBlock } from '../src/index'
@@ -54,7 +56,9 @@ describe('DOCX-owned resource cleanup', () => {
       ).toHaveLength(1)
     }
     const finalZip = await JSZip.loadAsync(bytes)
-    expect(mediaPaths(finalZip)).toEqual(['word/media/aidocs3.png'])
+    expect(mediaPaths(finalZip)).toEqual([
+      expect.stringMatching(/^word\/media\/image-[0-9a-f]{12}\.png$/),
+    ])
   })
 
   it('retains a shared image target while another surviving block still references it', async () => {

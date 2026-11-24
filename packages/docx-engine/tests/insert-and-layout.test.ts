@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import {
@@ -85,7 +87,7 @@ describe('inserting new images', () => {
       },
     ])
     const zip = await JSZip.loadAsync(saved)
-    const media = Object.keys(zip.files).filter((n) => n.startsWith('word/media/aidocs'))
+    const media = Object.keys(zip.files).filter((n) => /^word\/media\/image-[0-9a-f]{12}\./.test(n))
     expect(media).toHaveLength(1)
     const rels = await zip.file('word/_rels/document.xml.rels')!.async('string')
     expect(rels).toContain(`Target="${media[0].replace('word/', '')}"`)
