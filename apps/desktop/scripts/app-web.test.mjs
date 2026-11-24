@@ -75,6 +75,16 @@ test('e-book stylesheets and fonts load from object URLs, as on the web', () => 
   }
 })
 
+test('the apps frame no data: page, set no base address and submit no form', () => {
+  // docs/spec/architecture.md, Outside content (owner decision, 2026-11-24)
+  for (const csp of [BASE_CSP, tauri('tauri.conf.json').app.security.csp]) {
+    const parts = directives(csp)
+    assert.ok(!parts['frame-src'].includes('data:'), csp)
+    assert.deepEqual(parts['base-uri'], ["'none'"], csp)
+    assert.deepEqual(parts['form-action'], ["'none'"], csp)
+  }
+})
+
 test('the desktop build needs the converter package unless told to build without it', () => {
   assert.throws(() => appBuildEnv({}, { desktop: true }), /GLADOFFICE_CONVERT_DIR/)
   // the mobile app never carries it
