@@ -192,17 +192,27 @@ fits the width and Ctrl+Alt+1 shows 100 %`, `the Zoom button's menu sets the Zoo
 - **Smoothing** (owner, 2026-11-23; Photoshop's Smoothing in its pulled-string form): the
   stroke's pen trails the pointer on a string. Within a radius of the pen the pointer moves
   freely and the pen stays; past it the pen is pulled along behind the pointer, so a shaky
-  hand draws a calm curve, and on release the stroke ends where the pen is. The radius is in
-  screen pixels, smoothing 0–90 % × 0.6, so 40 % (the default) is 24 px on screen at any zoom
-  and 0 % paints at the pointer. Before 2026-11-23 the option was an average of each pointer
+  hand draws a calm curve. The radius is in screen pixels, smoothing 0–90 % × 0.6, so 40 %
+  (the default) is 24 px on screen at any zoom and 0 % paints at the pointer. The string starts
+  slack and grows (owner bug report, 2026-11-24: "the stroke only starts after the pointer has
+  moved a long way, so it is much shorter than the drag"): the stroke starts at the press point,
+  the radius is at most half the way the pointer has travelled since the press, so the pen
+  moves with the pointer's first move and the full radius holds after twice its length; on
+  release the pen catches up, the stroke ending at the release point (Photoshop's Catch-up on
+  stroke end). Before 2026-11-23 the option was an average of each pointer
   event with the last pen position: with the many events a browser sends it had no visible
   effect (owner: "smoothing does nothing"). One filter (`Smoother`, `src/paint.ts`) serves
   every tool that shows the option: Brush, Eraser, Smudge and the brush-like tools (blur,
   sharpen, dodge, burn, clone stamp, healing brushes). Acceptance (`tests/smoothing.test.ts`):
-  `with no smoothing the pen is at the pointer`, `the pen stays while the pointer moves inside
+  `with no smoothing the pen is at the pointer`, `the pen moves with the pointer's first move:
+the string grows to half the way travelled`, `the pen stays while the pointer moves inside
 the string's radius`, `past the radius the pen follows at the radius, along the pointer's
 path`, `the radius is in screen pixels: zoomed in it is smaller in picture pixels`,
-  `a shaky line is drawn straighter with smoothing than without`.
+  `a shaky line is drawn straighter with smoothing than without`, `on release the pen catches
+up with the pointer`; every painting tool's stroke (`tests/brush-drag.test.ts`, `a brush drag
+paints from the press point, follows the pointer from the first move and ends at the
+release`, and one case per tool) and in a browser (`e2e/web/image-editor-paint.spec.ts`, `a
+mouse drag paints from the press point to the release point`).
 - **Brush cursor** (owner, 2026-11-23): with a tool that paints with the brush's dabs (Brush,
   Eraser, Smudge, the brush-like tools, Spot healing, Quick selection) the pointer itself is
   the brush outline: a CSS cursor made from an SVG of a circle the brush's size at the
