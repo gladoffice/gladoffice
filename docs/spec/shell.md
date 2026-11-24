@@ -2286,9 +2286,10 @@ never shows a download bar`.
   saved as, and opened from, a folder that holds the package's entries as files, for git.
   - **Where.** Only where folders can be written: a Chromium browser
     (`showDirectoryPicker`, `FileSystemDirectoryHandle`) and the desktop app (Rust commands
-    `pick_folder`, `folder_list`, `folder_read`, `folder_write`, `folder_remove`; they touch
-    only the package's entries, `mimetype`, `kind`, `document.json` and `media/<hash>.<ext>`,
-    inside a folder the user picked in the app's dialog, and refuse any other name, `..`,
+    `pick_folder`, `folder_child`, `folder_list`, `folder_read`, `folder_write`,
+    `folder_remove`; they touch only the package's entries, `mimetype`, `kind`,
+    `document.json` and `media/<hash>.<ext>`, inside a folder the user picked in the app's
+    dialog or a `<name>.glad` folder made in it, and refuse any other name, `..`,
     separators and absolute paths). `Platform.files.folders()` says so, by feature
     detection, never by the browser's name; elsewhere (Firefox, Safari, the mobile app) no
     folder option is shown, Save writes the `.glad` ZIP and Open takes the ZIP.
@@ -2297,17 +2298,24 @@ never shows a download bar`.
     (`saveFormat_glad-folder`), preselected on the tab's current form. The shell adds them
     (the editor's capture is the same ZIP for both); a design that came from PowerPoint keeps
     its own type list. Choosing the folder type opens the folder picker
-    (`SaveOptions.folder`): the folder must be empty or already a `.glad` folder (its
-    `mimetype` file names the package); any other folder is refused before anything is
-    written, with "{name} is not a GladOffice design folder…" (`not-glad-folder`,
-    `errorNotGladFolder`). The tab then takes the folder's name.
+    (`SaveOptions.folder`; a browser's directory picker cannot suggest a name). When the
+    picked folder is itself a `.glad` folder (its `mimetype` file names the package), the
+    design is saved into it; otherwise GladOffice saves into `<name>.glad` inside the picked
+    folder (a repository's folder, say), creating it when it is missing. A target folder that
+    is neither empty (dot files such as `.git` aside) nor a `.glad` folder is refused before
+    anything is written, with "{name} is not a GladOffice design folder…"
+    (`not-glad-folder`, `errorNotGladFolder`): GladOffice never writes into an arbitrary
+    folder. The tab then takes the folder's name.
   - **Save** of a tab whose file is a folder writes the folder again (`writeGladFolder`:
     only changed files), asking for write permission first as for a file handle; the same
-    refusal applies if the folder's `mimetype` file has gone or names something else.
+    refusal applies when the folder's `mimetype` file has gone or names something else and
+    the folder is not empty.
   - **Open.** The shared File menu of a design tab has **Open folder…** after Open
     (`FileMenuOffer.openFolder`, the shell's `openFolderMenu` label; command
-    `open-folder`), only where folders can be opened. A folder without a `mimetype` file
-    naming the package is refused with the same message and opens nothing.
+    `open-folder`), only where folders can be opened. The picked folder must be the
+    `.glad` folder itself; one without a `mimetype` file naming the package is refused with
+    the same message and opens nothing. Opening the same folder again reuses its Recent
+    entry (the handle's `isSameEntry`, the desktop's path).
   - **Recent files** keep a folder document as an entry like a file's: its stored copy is
     the ZIP bytes, its tile and kind come from the `kind` entry as for a ZIP, and the handle
     store keeps its directory handle (browser; write permission is asked again with
@@ -2320,7 +2328,8 @@ never shows a download bar`.
   - Acceptance (`packages/platform/tests/glad-folder.test.ts`,
     `apps/web/tests/workspace-save-folder.test.ts`, `e2e/web/glad-folder.spec.ts`):
     - `folders are offered only where a directory picker exists`
-    - `a folder Save As writes the package entries into the picked folder`
+    - `a folder Save As writes the package entries into <name>.glad inside the picked folder`
+    - `a folder Save As into a picked .glad folder writes into it`
     - `a folder Save As into a folder that is not empty and not a .glad folder is refused before writing`
     - `Save of a folder document writes only the changed files`
     - `Save of a folder whose mimetype file is gone is refused`
