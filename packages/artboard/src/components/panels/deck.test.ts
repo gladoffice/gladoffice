@@ -3,7 +3,7 @@
 // Slides layout (8b step 1): a deck gets a vertical slide rail and speaker notes.
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { parseGladOfficeFile } from '../../export/gladoffice-file'
+import { readGlad } from '../../export/glad-package'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
 import { loadLazyParts } from '../lazy-parts'
@@ -303,7 +303,7 @@ describe('slides layout', () => {
     flushSync()
     await tick()
     expect(notes().value).toBe('Welcome everyone')
-    const saved = parseGladOfficeFile(new TextDecoder().decode((await handle.save()).bytes))
+    const saved = await readGlad((await handle.save()).bytes)
     expect(saved.pages[0]!.notes).toBe('Welcome everyone')
     editor.undo()
     editor.undo()

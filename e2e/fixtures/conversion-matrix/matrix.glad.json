@@ -1,0 +1,46 @@
+{
+  "schema": 4,
+  "id": "JqX3RbSnJO",
+  "name": "Matrix Design",
+  "width": 800,
+  "height": 600,
+  "pages": [
+    {
+      "id": "PF8kBahaKy",
+      "background": "#f4efe6",
+      "elements": [
+        {
+          "id": "box",
+          "type": "shape",
+          "x": 60,
+          "y": 300,
+          "width": 300,
+          "height": 200,
+          "fill": "#c8341f",
+          "custom": [
+            "fill"
+          ]
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "x": 60,
+          "y": 80,
+          "width": 680,
+          "height": 120,
+          "text": "Conversion Matrix",
+          "fontSize": 72,
+          "autoHeight": true,
+          "custom": [
+            "fontSize"
+          ]
+        }
+      ],
+      "custom": [
+        "background"
+      ]
+    }
+  ],
+  "createdAt": 1794498145809,
+  "updatedAt": 1794498180764
+}

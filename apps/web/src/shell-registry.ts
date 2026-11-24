@@ -114,7 +114,7 @@ export const kindRegistry = {
     typical: 1,
     openOnly: ['vsdx', 'vsd', 'pub'],
     mimeTypes: [
-      'application/vnd.gladoffice+json',
+      'application/vnd.gladoffice.design+zip',
       'application/vnd.ms-visio.drawing',
       'application/vnd.visio',
     ],

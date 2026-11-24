@@ -1,9 +1,9 @@
 {
   "title": "GLAD文件：GladOffice设计格式介绍 | GladOffice",
-  "description": ".glad文件是GladOffice设计、演示文稿、网站或应用。了解内部结构，在浏览器中免费打开，并导出PNG、PDF、PPTX或HTML。",
+  "description": ".glad文件可以是GladOffice设计、演示文稿、网站或应用。了解文件里有哪些内容，如何在浏览器中免费打开，以及如何导出为PNG、PDF、PPTX或HTML。",
   "h1": "GLAD",
   "name": "GladOffice设计文档",
-  "lead": "GLAD是GladOffice设计、演示文稿、网站与应用和视频应用的文件格式。一个`.glad`文件保存完整的设计、演示文稿、网站、一组应用界面或视频。",
+  "lead": "GLAD是GladOffice中“设计”“演示文稿”“网站与应用”和“视频”这几款应用的文件格式。一个`.glad`文件保存完整的设计、演示文稿、网站、一组应用界面或视频。",
   "facts": [
     {
       "label": "扩展名",
@@ -11,7 +11,7 @@
     },
     {
       "label": "媒体类型",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "开发者",
@@ -19,11 +19,11 @@
     },
     {
       "label": "文件类型",
-      "value": "JSON文本，保存文档快照"
+      "value": "ZIP压缩包，内含JSON格式的文档及其图片、音频和视频"
     },
     {
       "label": "版本",
-      "value": "结构版本3"
+      "value": "结构版本4"
     },
     {
       "label": "规范",
@@ -34,7 +34,7 @@
     {
       "h2": "什么是GLAD文件",
       "paragraphs": [
-        "`.glad`是GladOffice画布应用的无损格式，保留编辑器的所有功能：每个页面、元素、文本样式、动画、转场、演讲者备注和设置。PowerPoint、PNG或HTML是从它导出的格式，继续编辑时应使用`.glad`文件。",
+        "`.glad`是GladOffice画布类应用的无损文件格式。编辑器支持的所有内容都会保留，包括每个页面、元素、文本样式、动画、转场、演讲者备注和设置。PowerPoint、PNG和HTML是导出格式；要继续编辑，请保留`.glad`文件。",
         "`kind`说明文档类型，并决定在哪个应用中打开：`deck`在[演示文稿应用](apps/slides)中打开，`design`、`site`和`app`在[设计应用](apps/design)中打开，其中网站和应用界面属于[网站与应用](apps/site)。"
       ]
     },
@@ -42,20 +42,20 @@
       "h2": "文件内部有什么",
       "list": [
         {
-          "text": "`schema`（始终为3）、`name`、`width`、`height`和`kind`。"
+          "text": "`document.json`包含`schema`（始终为4）、`name`、`width`、`height`和`kind`。"
         },
         {
-          "text": "`pages`，每页包含背景、尺寸和元素：文字、图片、形状、线条、组、表格、图表、视频和音频、嵌入内容及表单控件。"
+          "text": "`pages`记录各个页面。每页都有自己的背景、尺寸和元素；元素包括文本、图片、形状、线条、组、表格、图表、视频、音频、嵌入内容和表单控件。"
         },
         {
-          "text": "图片、视频和音频作为数据存储在文件内部，不使用指向其他网站的链接。字体以家族名称引用，不嵌入文件。"
+          "text": "图片、视频和音频保存在文件内的`media`文件夹中，每项只存一份，不会存成指向其他网站的链接。字体按字体族名称指定，不嵌入文件。"
         }
       ]
     },
     {
       "h2": "安全打开",
       "paragraphs": [
-        "GladOffice将每个`.glad`文件视为不可信内容。读取时会检查颜色、数字、字体名称和图像来源，因此特制文件无法注入标记或加载其他网站的内容。未通过检查的值会采用默认值。"
+        "GladOffice不会默认信任任何`.glad`文件。读取时会检查颜色、数值、字体名称和图片来源，防止特制文件插入标记或从其他网站加载内容。未通过检查的值会换成默认值。"
       ]
     }
   ],
@@ -81,8 +81,8 @@
     "columns": [
       "格式",
       "是否保留全部内容",
-      "可打开的程序",
-      "适合用途"
+      "用什么打开",
+      "最适合的用途"
     ],
     "rows": [
       {
@@ -125,8 +125,8 @@
       "a": "可以。GladOffice发布了JSON Schema，并在[gladoffice.com/agents.md](/agents.md)提供面向AI工具的指南。通过该结构验证的文件即可打开。"
     },
     {
-      "q": "可以将.glad文件改名为.json吗？",
-      "a": "可以将其作为JSON阅读，但GladOffice不会将设计保存为其他扩展名，因为重命名不等于转换。"
+      "q": "可以把.glad文件当作ZIP压缩包打开吗？",
+      "a": "可以。任何ZIP工具都能查看其中的`document.json`和`media`文件夹，但GladOffice不会用其他扩展名保存设计，因为重命名不等于转换。"
     }
   ],
   "related": [

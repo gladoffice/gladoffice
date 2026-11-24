@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { auditLogPath } from '../src/audit'
 import { redactArgv } from '../src/cli'
 import { allowedRoots, realizedPath } from '../src/fs'
-import { run, tempDir } from './helpers'
+import { readGladFile, run, tempDir } from './helpers'
 
 const env = (over: Record<string, string>) => ({
   ...process.env,
@@ -121,7 +121,9 @@ describe('GLADOFFICE_ALLOWED_ROOTS', () => {
     expect(existsSync(join(inside, 'a.glad'))).toBe(false)
     const ok = await create(env({ GLADOFFICE_ALLOWED_ROOTS: root }), join(inside, 'b.glad'))
     expect(ok.code, ok.stdout).toBe(0)
-    expect(readFileSync(join(inside, 'b.glad'), 'utf8')).toContain('data:image/svg+xml')
+    expect(JSON.stringify(await readGladFile(join(inside, 'b.glad')))).toContain(
+      'data:image/svg+xml',
+    )
   })
 
   it('applies to image files referenced from slide ops', async () => {

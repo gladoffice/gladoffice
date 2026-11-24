@@ -14,6 +14,7 @@ import {
 import { createDocument, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis, featureVideo, featureVideoOff } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureVideo, featureVideoOff)
 
@@ -110,12 +111,7 @@ async function open(page: Page) {
   await fallbackFileApis(page)
   await page.goto('/')
   const doc = video()
-  await dropFile(
-    page,
-    'Keys.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Keys.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'design')
   await expect(frame.locator('[data-video-timeline]')).toBeVisible()
   return frame

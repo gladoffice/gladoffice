@@ -16,6 +16,7 @@ import {
   featureVideoOff,
   repoRoot,
 } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureVideo, featureVideoOff)
 
@@ -85,12 +86,7 @@ test("a light field plays in a video and the exported MP4's frames change", asyn
 
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    'Silk.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Silk.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'design')
   const timeline = frame.locator('[data-video-timeline]')
   await expect(timeline.locator('[data-clock]')).toHaveText('0:00.0 / 0:04.0')

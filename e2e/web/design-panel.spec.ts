@@ -18,7 +18,7 @@ import type {
   DesignItem,
   TextElement,
 } from '../../packages/artboard/src/types'
-import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
+import { gladDocument } from './glad-file'
 import { fallbackFileApis, useTemplate } from './helpers'
 
 const DECK = 'Abuja Three Day Bird Sketch Itinerary'
@@ -71,7 +71,7 @@ async function saved(page: Page, frame: FrameLocator, testInfo: TestInfo) {
   const path = testInfo.outputPath(`${++saves}-${download.suggestedFilename()}`)
   await download.saveAs(path)
   expect(download.suggestedFilename()).toMatch(/\.glad$/)
-  return parseGladOfficeFile(await readFile(path, 'utf8'))
+  return await gladDocument(await readFile(path))
 }
 
 /** everything but the save's timestamps */

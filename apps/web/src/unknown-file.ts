@@ -40,3 +40,22 @@ export async function routeUnknown(file: Pick<OfficeFile, 'bytes'>): Promise<Rou
   const legacy = await import('@gladoffice/platform/text-legacy')
   return { kind: legacy.isTextFile(file.bytes) ? 'code' : 'hex' }
 }
+
+/**
+ * The kind a `.glad` package without a `kind` entry names in its `document.json`
+ * (docs/spec/editors/design.md, The .glad file; `learnGladKind` in file-kind.ts).
+ */
+export async function documentKind(bytes: Uint8Array): Promise<string | undefined> {
+  try {
+    const { unzipSync } = await import('fflate')
+    const files = unzipSync(bytes, {
+      filter: (file) => file.name === 'document.json' && file.originalSize < 2 ** 28,
+    })
+    const kind = (
+      JSON.parse(new TextDecoder().decode(files['document.json'])) as { kind?: unknown }
+    ).kind
+    return typeof kind === 'string' ? kind : undefined
+  } catch {
+    return undefined // not readable: the editor says why when it opens the file
+  }
+}

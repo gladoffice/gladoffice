@@ -341,12 +341,12 @@ async function mutations(kind, bytes, ext) {
   }
   out.push(['garbage-tail', concat(bytes, randomBytes(random, 64 * 1024))])
 
+  if (kind === 'glad' || kind === 'music') out.push(...jsonMutations(kind, bytes))
   if (isZip(bytes)) out.push(...(await zipMutations(kind, bytes, random)))
   else if (kind === 'pdf') out.push(...(await pdfMutations()))
   else if (kind === 'md') out.push(...markdownMutations())
   else if (kind === 'html') out.push(...htmlMutations())
   else if (kind === 'csv') out.push(...csvMutations())
-  else if (kind === 'glad' || kind === 'music') out.push(...jsonMutations(kind, bytes))
   else if (kind === 'musicxml' && ext !== '.mxl') out.push(...xmlTextMutations())
   else if (kind === 'midi') out.push(...midiMutations(bytes))
   else if (kind === 'abc') out.push(...abcMutations())
@@ -777,9 +777,10 @@ function csvMutations() {
 }
 
 function jsonMutations(kind, bytes) {
-  const out = []
-  out.push([`${kind}-deep-arrays`, text(`${'['.repeat(1000000)}${']'.repeat(1000000)}`)])
-  const doc = JSON.parse(new TextDecoder().decode(bytes))
+  const pkg = kind === 'glad' && unzipSync(bytes) // a .glad: its document.json is mutated
+  const arrays = text(`${'['.repeat(1000000)}${']'.repeat(1000000)}`)
+  /** @type {[string, Uint8Array][]} */ const out = [[`${kind}-deep-arrays`, arrays]]
+  const doc = JSON.parse(new TextDecoder().decode(pkg ? pkg['document.json'] : bytes))
   if (kind === 'glad') {
     // groups nested 100,000 deep (written by hand: JSON.stringify cannot recurse that far)
     const leaf = { ...doc.pages[0].elements[0], id: 'leaf' }
@@ -789,9 +790,8 @@ function jsonMutations(kind, bytes) {
       heads.push(
         `${JSON.stringify({ ...leaf, id: `g${i}`, type: 'group' }).slice(0, -1)},"children":[`,
       )
-    const marker = '"__DEEP__"'
     const shell = JSON.stringify({ ...doc, pages: [{ ...doc.pages[0], elements: ['__DEEP__'] }] })
-    const [before, after] = shell.split(marker)
+    const [before, after] = shell.split('"__DEEP__"')
     const deep = [before, ...heads, JSON.stringify(leaf), ']}'.repeat(depth), after].join('')
     out.push(['glad-deep-groups', text(deep)])
     out.push([
@@ -821,7 +821,7 @@ function jsonMutations(kind, bytes) {
       text(JSON.stringify({ ...doc, tracks: Array.from({ length: 5000 }, () => tracks[0]) })),
     ])
   }
-  return out
+  return pkg ? out.map(([n, p]) => [n, zipSync({ ...pkg, 'document.json': p })]) : out
 }
 
 function xmlTextMutations() {

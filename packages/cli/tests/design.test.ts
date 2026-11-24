@@ -6,7 +6,7 @@ import { TOOLS } from '../src/mcp/tools'
 import { loadTypedSchemas } from '../src/mcp/op-schemas'
 import { createShape, createText } from '@gladoffice/artboard/utils/factory'
 import { createMedia } from '@gladoffice/artboard/media/media'
-import { run, tempDir } from './helpers'
+import { readGladFile, run, tempDir, writeGladFile } from './helpers'
 
 async function blank(dir: string, size = '1080x1080'): Promise<string> {
   const file = join(dir, 'poster.glad')
@@ -72,7 +72,7 @@ describe('design rich text', () => {
     const { file } = await styledDesign()
     const result = await apply(file, [{ op: 'setText', id: 'title', text: 'Plain replacement' }])
     expect(result.code, result.stdout).toBe(0)
-    const element = JSON.parse(readFileSync(file, 'utf8')).pages[0].elements[0]
+    const element = (await readGladFile(file)).pages[0].elements[0]
     expect(element.text).toBe('Plain replacement')
     expect(element.paragraphs).toBeUndefined()
     expect(result.json().detail.check.errors).toBe(0)
@@ -101,14 +101,14 @@ describe('design rich text', () => {
 
   it('design fillFields uses the plain-text fallback for placeholders spanning runs', async () => {
     const { file } = await styledDesign()
-    const doc = JSON.parse(readFileSync(file, 'utf8'))
+    const doc = await readGladFile(file)
     doc.pages[0].elements[0].paragraphs = [
       { runs: [{ text: 'Hello {{Na' }, { text: 'me}}!', italic: true }] },
     ]
-    writeFileSync(file, JSON.stringify(doc))
+    await writeGladFile(file, doc)
     const result = await apply(file, [{ op: 'fillFields', values: { NAME: 'Ada' } }])
     expect(result.code, result.stdout).toBe(0)
-    const saved = JSON.parse(readFileSync(file, 'utf8')).pages[0].elements[0]
+    const saved = (await readGladFile(file)).pages[0].elements[0]
     expect(saved.text).toBe('Hello Ada!')
     expect(saved.paragraphs).toBeUndefined()
   })
@@ -251,10 +251,10 @@ describe('gladoffice design', () => {
     expect(again.json()).toMatchObject({ code: 'output_exists' })
     expect(again.json().message).toContain('--force')
     // the file is untouched; --force writes the new one
-    expect(readFileSync(out, 'utf8')).toContain('"width":800')
+    expect((await readGladFile(out)).width).toBe(800)
     const forced = await run(['design', 'create', '--blank', '640x480', '--out', out, '--force'])
     expect(forced.code).toBe(0)
-    expect(readFileSync(out, 'utf8')).toContain('"width":640')
+    expect((await readGladFile(out)).width).toBe(640)
   })
 
   it("design apply grows a website's page to hold what it places below its end", async () => {
@@ -278,7 +278,7 @@ describe('gladoffice design', () => {
     }))
     const r = await apply(file, ops)
     expect(r.code, r.stdout).toBe(0)
-    const saved = JSON.parse(readFileSync(file, 'utf8')) as { pages: { height?: number }[] }
+    const saved = await readGladFile(file)
     expect(saved.pages[0]!.height).toBe(9000)
     const check = await run(['design', 'check', file, '--json'])
     const issues = check.json().detail.issues as { code: string }[]
@@ -288,10 +288,7 @@ describe('gladoffice design', () => {
     expect(
       (await apply(poster, [{ ...ops[24]!, element: { ...ops[24]!.element, y: 2000 } }])).code,
     ).toBe(0)
-    expect(
-      (JSON.parse(readFileSync(poster, 'utf8')) as { pages: { height?: number }[] }).pages[0]!
-        .height,
-    ).toBeUndefined()
+    expect((await readGladFile(poster)).pages[0]!.height).toBeUndefined()
   })
 
   it('rejects a batch atomically with the failing index, reason and suggestion', async () => {
@@ -399,7 +396,7 @@ describe('gladoffice design', () => {
 
   it('design setFill writes the requested solid fill over saved picture and pattern fills', async () => {
     const file = await blank(tempDir())
-    const raw = JSON.parse(readFileSync(file, 'utf8'))
+    const raw = await readGladFile(file)
     raw.pages[0].elements = [
       createShape({
         id: 'picture',
@@ -410,13 +407,13 @@ describe('gladoffice design', () => {
         fillPattern: { preset: 'pct50', fg: '#000000', bg: '#ffffff' },
       }),
     ]
-    writeFileSync(file, JSON.stringify(raw))
+    await writeGladFile(file, raw)
     const result = await apply(
       file,
       ['picture', 'pattern'].map((id) => ({ op: 'setFill', id, fill: '#ff2222' })),
     )
     expect(result.code, result.stdout).toBe(0)
-    const saved = JSON.parse(readFileSync(file, 'utf8'))
+    const saved = await readGladFile(file)
     for (const shape of saved.pages[0].elements) {
       expect(shape.fill).toBe('#ff2222')
       expect(shape.fillImage).toBeUndefined()
@@ -429,7 +426,7 @@ describe('gladoffice design', () => {
 
   it('design apply keeps background music with its edited score and trim', async () => {
     const file = await blank(tempDir())
-    const raw = JSON.parse(readFileSync(file, 'utf8'))
+    const raw = await readGladFile(file)
     const music = {
       piece: 'canon',
       name: 'Canon in D',
@@ -449,10 +446,10 @@ describe('gladoffice design', () => {
         music,
       },
     ]
-    writeFileSync(file, JSON.stringify(raw))
+    await writeGladFile(file, raw)
     const result = await apply(file, [{ op: 'setFill', id: 'box', fill: '#ff2222' }])
     expect(result.code, result.stdout).toBe(0)
-    const saved = JSON.parse(readFileSync(file, 'utf8'))
+    const saved = await readGladFile(file)
     expect(saved.pages[0].elements[1]).toMatchObject({ id: 'music', music })
   })
 
@@ -560,11 +557,11 @@ describe('gladoffice design', () => {
     expect(clean.code).toBe(0)
     expect(clean.json().detail.counts).toEqual({ error: 0, warning: 0, info: 0 })
 
-    const raw = JSON.parse(readFileSync(file, 'utf8'))
+    const raw = await readGladFile(file)
     raw.pages[0].elements.push(
       createText({ id: 'bad', text: 'Hi', fontFamily: 'Comic Nope', color: 'reddish' }),
     )
-    writeFileSync(file, JSON.stringify(raw))
+    await writeGladFile(file, raw)
     const issues = (await run(['design', 'check', file, '--json'])).json().detail
     expect(issues.counts.error).toBe(1)
     const messages = issues.issues.map((i: { message: string }) => i.message).join('\n')
@@ -614,7 +611,7 @@ describe('gladoffice design', () => {
       kind: 'app',
     })
     expect(r.json().detail.missingAssets).toBeUndefined()
-    const text = readFileSync(out, 'utf8')
+    const text = JSON.stringify(await readGladFile(out))
     expect(text).not.toContain('"asset:')
     expect(text).toContain('data:image/')
     const check = (await run(['design', 'check', out, '--json'])).json().detail
@@ -669,9 +666,8 @@ describe('gladoffice design', () => {
     const r = await run(['design', 'create', '--template', id, '--out', out, '--json'])
     expect(r.code, r.stdout).toBe(0)
     expect(r.json().detail.missingAssets).toBeUndefined()
-    const text = readFileSync(out, 'utf8')
-    expect(text).not.toContain('"asset:')
-    const doc = JSON.parse(text)
+    const doc = await readGladFile(out)
+    expect(JSON.stringify(doc)).not.toContain('"asset:')
     expect(
       doc.pages.some((p: { backgroundImage?: { src: string } }) =>
         p.backgroundImage?.src.startsWith('data:image/webp;base64,'),

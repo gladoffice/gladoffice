@@ -8,7 +8,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from './mount'
 import { overlays } from './components/overlays.svelte'
 import { createDocument, createPage } from './utils/factory'
-import { parseGladOfficeFile } from './export/gladoffice-file'
+import { readGlad, writeGlad } from './export/glad-package'
 import { exportFormats } from './export/formats'
 
 const calls = vi.hoisted(() => ({
@@ -175,7 +175,7 @@ async function deck(pptx = false) {
             file: {
               id: 'g',
               name: 'Talk.glad',
-              bytes: new TextEncoder().encode(JSON.stringify(doc)),
+              bytes: await writeGlad(doc),
               mimeType: '',
               lastModified: 1,
             },
@@ -267,7 +267,7 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     // the Project file: the deck as a .glad
     const glad = await handle.exportAs!('glad')
     expect(glad.name).toBe('Talk.glad')
-    expect(parseGladOfficeFile(new TextDecoder().decode(glad.bytes)).pages).toHaveLength(3)
+    expect((await readGlad(glad.bytes)).pages).toHaveLength(3)
     handle.dispose()
   })
 
@@ -325,7 +325,7 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
         file: {
           id: 'v',
           name: 'Clip.glad',
-          bytes: new TextEncoder().encode(JSON.stringify(doc)),
+          bytes: await writeGlad(doc),
           mimeType: '',
           lastModified: 1,
         },

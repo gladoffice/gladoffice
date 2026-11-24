@@ -7,6 +7,7 @@ import fontkit from '@pdf-lib/fontkit'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
+import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
 
 async function exportFile(page: Page, kind: 'design' | 'slides', format: string, info: TestInfo) {
   const frame = await editor(page, kind)
@@ -50,12 +51,7 @@ test('Simplified Chinese fonts apply from the picker and export subset PDF text 
   doc.pages[0]!.elements = samples.map((text, i) =>
     createText({ text, fontFamily: 'Inter', fontSize: 42, x: 70, y: 90 + i * 180, width: 940 }),
   )
-  await dropFile(
-    page,
-    'Chinese fonts.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Chinese fonts.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'design')
   for (const [i, family] of families.entries()) {
     const text = frame.locator(`[data-el-id="${doc.pages[0]!.elements[i]!.id}"]`).last()
@@ -83,7 +79,7 @@ test('Simplified Chinese fonts apply from the picker and export subset PDF text 
   }
   await page.screenshot({ path: info.outputPath('chinese-fonts-design.png'), fullPage: true })
   const saved = await saveDownload(page, info, 'chinese-fonts.glad')
-  const stored = JSON.parse(saved.bytes.toString('utf8'))
+  const stored: any = await gladDocument(saved.bytes)
   expect(stored.pages[0].elements.map((el: { fontFamily: string }) => el.fontFamily)).toEqual(
     families,
   )
@@ -121,12 +117,7 @@ test('Simplified Chinese fonts apply from the picker and export subset PDF text 
 
   // PPTX export is available for decks: reopen the saved sample as a deck.
   stored.kind = 'deck'
-  await dropFile(
-    page,
-    'Chinese fonts deck.glad',
-    Buffer.from(JSON.stringify(stored)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Chinese fonts deck.glad', gladBytes(stored), GLAD_MIME)
   const pptx = unzipSync(await exportFile(page, 'slides', 'PowerPoint', info))
   const slide = strFromU8(pptx['ppt/slides/slide1.xml']!)
   for (const family of families) expect(slide).toContain(`typeface="${family}"`)

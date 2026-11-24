@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-// A deck as Slides' Project file in Node (docs/spec/conversions.md, Headless exports, Designs
-// and decks): the Slides import, the decorations the editor infers, the app's .glad writer.
-import { readFileSync, writeFileSync } from 'node:fs'
+// The .glad package from the CLI (docs/spec/editors/design.md, The .glad file;
+// docs/spec/agent-editors.md, Designs): what the design commands read and write, and a deck as
+// Slides' Project file in Node (docs/spec/conversions.md, Headless exports, Designs and decks).
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { parseGladOfficeFile } from '@gladoffice/artboard/export/gladoffice-file'
+import { GLAD_MIMETYPE, gladPackageKind, isGladPackage } from '@gladoffice/platform/zip-head'
+import { serializeDoc } from '@gladoffice/artboard/export/gladoffice-file'
+import { createDocument } from '@gladoffice/artboard/utils/factory'
 import { fillDeco } from '@gladoffice/artboard/utils/deco'
 import type { ArtboardDocument, CanvasElement } from '@gladoffice/artboard/types'
 import { importPptx } from '@gladoffice/pptx-artboard/import'
-import { BUSINESS_DECK, deckAs, run, tempDir } from './helpers'
+import { BUSINESS_DECK, deckAs, readGladFile, run, tempDir } from './helpers'
 
 /** what a page holds, without the ids the import makes up afresh each time */
 const shape = (doc: ArtboardDocument) => ({
@@ -39,14 +42,15 @@ describe('convert a deck to a .glad project file', () => {
     expect(r.code, r.stdout).toBe(0)
     expect(r.json().detail).toMatchObject({ format: 'glad', kind: 'deck', pages: 5 })
     expect(r.json().warnings ?? []).toEqual([])
-    const written = parseGladOfficeFile(readFileSync(out, 'utf8'))
+    const written = await readGladFile(out)
     // the app's Project file: importPptx named after the file, then fillDeco (artboard island)
     const { doc } = await importPptx(new Uint8Array(readFileSync(BUSINESS_DECK)), {
       name: '01_standard_business',
     })
     fillDeco(doc)
     expect(shape(written)).toEqual(shape(doc))
-    expect(JSON.parse(readFileSync(out, 'utf8')).schema).toEqual(expect.any(Number))
+    const bytes = new Uint8Array(readFileSync(out))
+    expect([isGladPackage(bytes), gladPackageKind(bytes)]).toEqual([true, 'deck'])
   })
 
   it('convert pptm, ppsx and potx→glad open as a pptx', async () => {
@@ -54,7 +58,7 @@ describe('convert a deck to a .glad project file', () => {
     for (const ext of ['pptm', 'ppsx', 'potx'] as const) {
       const { r, out } = await toGlad(deckAs(ext, dir), dir)
       expect(r.code, `${ext}: ${r.stdout}`).toBe(0)
-      const doc = parseGladOfficeFile(readFileSync(out, 'utf8'))
+      const doc = await readGladFile(out)
       expect([doc.kind, doc.pages.length, doc.name]).toEqual(['deck', 5, 'deck'])
     }
   })
@@ -82,10 +86,112 @@ describe('convert a deck to a .glad project file', () => {
     writeFileSync(deck, zipSync(zip))
     const { r } = await toGlad(deck, dir)
     expect(r.code, r.stdout).toBe(0)
-    const warning = r.json().warnings.find(
-      (w: { code: string }) => w.code === 'pictures_not_converted',
-    )
+    const warning = r
+      .json()
+      .warnings.find((w: { code: string }) => w.code === 'pictures_not_converted')
     expect(warning.message).toMatch(/^\d+ WMF, EMF or TIFF picture/)
     expect(warning.suggestion).toContain('GladOffice app')
+  })
+})
+
+describe('the design commands read and write the .glad package', () => {
+  const blank = async (dir: string, kind = 'deck') => {
+    const out = join(dir, 'made.glad')
+    const r = await run(['design', 'create', '--blank', '1920x1080', '--kind', kind, '--out', out])
+    expect(r.code, r.stdout).toBe(0)
+    return out
+  }
+
+  it('design create writes a package whose first entry is the stored mimetype', async () => {
+    const out = await blank(tempDir())
+    const bytes = new Uint8Array(readFileSync(out))
+    expect(isGladPackage(bytes)).toBe(true)
+    expect(gladPackageKind(bytes)).toBe('deck')
+    expect(Object.keys(unzipSync(bytes))).toEqual(['mimetype', 'kind', 'document.json'])
+    expect(strFromU8(unzipSync(bytes).mimetype!)).toBe(GLAD_MIMETYPE)
+    expect((await readGladFile(out)).width).toBe(1920)
+  })
+
+  it('design apply saves pictures under media and reads them back as data URLs', async () => {
+    const dir = tempDir()
+    const out = await blank(dir, 'design')
+    const png = 'data:image/png;base64,iVBORw0KGgo='
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'addElement', page: 0, element: { type: 'image', id: 'a', src: png } },
+        { op: 'addElement', page: 0, element: { type: 'image', id: 'b', src: png } },
+      ]),
+    )
+    const r = await run(['design', 'apply', out, '--ops', ops, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const files = unzipSync(new Uint8Array(readFileSync(out)))
+    expect(Object.keys(files).filter((name) => name.startsWith('media/'))).toHaveLength(1)
+    expect(strFromU8(files['document.json']!)).not.toContain('data:image/png')
+    const doc = await readGladFile(out)
+    expect(doc.pages[0].elements.map((el: { src: string }) => el.src)).toEqual([png, png])
+  })
+
+  it('design read, info and render refuse a plain JSON .glad as not a valid design', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'old.glad')
+    writeFileSync(file, serializeDoc(createDocument({ name: 'Old', width: 100, height: 100 })))
+    for (const argv of [
+      ['design', 'read', file, '--json'],
+      ['info', file, '--json'],
+    ]) {
+      const r = await run(argv)
+      expect(r.code, argv.join(' ')).not.toBe(0)
+      expect(r.json()).toMatchObject({ code: 'invalid_file' })
+      expect(r.json().message).toContain(
+        'old.glad is not a valid .glad design: not a GladOffice package',
+      )
+    }
+    const check = await run(['design', 'check', file, '--json'])
+    expect(check.json().detail.issues[0]).toMatchObject({ code: 'parse', level: 'error' })
+  })
+
+  it('a design from a newer GladOffice is refused with its sentence and never rewritten', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'newer.glad')
+    const newer = { ...createDocument({ name: 'Newer', width: 100, height: 100 }), schema: 5 }
+    writeFileSync(
+      file,
+      zipSync({
+        mimetype: [strToU8(GLAD_MIMETYPE), { level: 0 }],
+        'document.json': strToU8(JSON.stringify(newer)),
+      }),
+    )
+    const before = readFileSync(file)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'addPage' }]))
+    const sentence =
+      'This design was made with a newer GladOffice (file schema 5; this version reads 4). Update GladOffice to open it.'
+    for (const argv of [
+      ['design', 'read', file, '--json'],
+      ['design', 'apply', file, '--ops', ops, '--json'],
+    ]) {
+      const r = await run(argv)
+      expect(r.json()).toMatchObject({ code: 'invalid_file', message: sentence })
+    }
+    expect(readFileSync(file)).toEqual(before)
+  })
+
+  it('info names a .glad saved under an Office name as the design it is', async () => {
+    const dir = tempDir()
+    const out = await blank(dir)
+    const misnamed = join(dir, 'deck.pptx')
+    copyFileSync(out, misnamed)
+    const r = await run(['slides', 'read', misnamed, '--json'])
+    expect(r.json().message).toContain('is a GladOffice design (.glad)')
+    const info = await run(['info', join(dir, 'made.glad'), '--json'])
+    expect(info.json().detail).toMatchObject({ format: 'glad', kind: 'deck', pages: 1 })
+    const renamed = join(dir, 'made.zip')
+    copyFileSync(out, renamed)
+    expect((await run(['info', renamed, '--json'])).json().detail).toMatchObject({
+      format: 'glad',
+      extension: 'zip',
+    })
   })
 })

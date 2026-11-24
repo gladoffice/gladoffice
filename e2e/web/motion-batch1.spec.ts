@@ -14,6 +14,7 @@ import {
 } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 const fx = (effect: ElementAnimation['effect'], extra: Partial<ElementAnimation> = {}) =>
   ({ effect, duration: 800, delay: 0, trigger: 'auto', order: 0, ...extra }) as ElementAnimation
@@ -22,12 +23,7 @@ const fx = (effect: ElementAnimation['effect'], extra: Partial<ElementAnimation>
 async function exportHtml(page: Page, testInfo: TestInfo, doc: ArtboardDocument) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    'Motion.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Motion.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, doc.kind === 'deck' ? 'slides' : 'design')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Export design/ }).click()

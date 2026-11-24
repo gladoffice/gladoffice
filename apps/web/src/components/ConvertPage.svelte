@@ -20,7 +20,7 @@
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
   import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
-  import { gladExportKind } from '../file-kind'
+  import { gladExportKind } from '../glad-export-kind'
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
   import { ui } from '../lib/ui.svelte'
@@ -192,7 +192,7 @@
         listFile(
           file,
           /\.glad$/i.test(file.name)
-            ? gladExportKind(new Uint8Array(await file.arrayBuffer()))
+            ? await gladExportKind(new Uint8Array(await file.arrayBuffer()))
             : undefined,
         ),
       ),

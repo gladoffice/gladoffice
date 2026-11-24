@@ -7,30 +7,46 @@ This guide is for an AI that makes a file for a user to open in GladOffice
 
 - **Word, Excel and PowerPoint:** write standard `.docx`, `.xlsx` or `.pptx` files with
   any library you like. GladOffice opens them as they are; nothing here applies to them.
-- **Designs, presentations, websites and app mockups:** write a `.glad` file, the JSON
-  project the GladOffice Design, Website & App and Slides editors save. The rest of this
-  guide is about it.
+- **Designs, presentations, websites, app mockups and videos:** write a `.glad` file,
+  the project the GladOffice Design, Website & App, Slides and Video editors save. The
+  rest of this guide is about it.
 
-The exact rules GladOffice applies when it opens a `.glad` file are published as a
-JSON Schema (2020-12), generated from the app's own file reader:
+## The package
+
+A `.glad` file is a ZIP archive (any zip library writes one):
+
+1. `mimetype`, the first entry, stored without compression: the text
+   `application/vnd.gladoffice.design+zip`, nothing else.
+2. `kind` (optional), stored: the document's `kind` word, as in `document.json`.
+3. `document.json`: the document, one JSON object (below).
+4. `media/…` (optional): pictures, audio and video the document uses, named
+   `media/<16 hex digits>.<ext>` (`webp`, `jpg`, `png`, `gif`, `svg`, `mp3`, `m4a`, `ogg`,
+   `wav`, `mp4`, `webm`, …). A string in `document.json` that is exactly such a path
+   stands for that file. A `data:` URL inline in `document.json` works too.
+
+The exact rules GladOffice applies to `document.json` are published as a JSON Schema
+(2020-12), generated from the app's own file reader:
 https://gladoffice.com/schema/glad.json (this version, pinned:
-https://gladoffice.com/schema/glad-3.json). A file the schema rejects does not open.
+https://gladoffice.com/schema/glad-4.json). A document the schema rejects does not open,
+and a newer `schema` than the app reads is refused with "made with a newer GladOffice".
 
 ## The document
 
-A `.glad` file is one JSON object:
+`document.json` is one JSON object:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `schema` | yes | always `3` |
+| `schema` | yes | always `4` |
 | `name` | yes | the document's name (a string) |
 | `width`, `height` | yes | the page size in px, both greater than 0 |
 | `pages` | yes | at least one page |
-| `kind` | no | `"design"` (the default), `"deck"` (a presentation), `"site"` (a website) or `"app"` (mobile app screens) |
+| `kind` | no | `"design"` (the default), `"deck"` (a presentation), `"site"` (a website), `"app"` (mobile app screens) or `"video"` (a video, scenes on a timeline) |
 | `id` | write it | a string that names this document |
 | `createdAt`, `updatedAt` | no | milliseconds since 1970; the time of opening when absent |
 
-The `kind` decides the editor: `"deck"` opens in Slides, every other kind in Design.
+The `kind` decides the editor: `"deck"` opens in Slides, `"video"` in Video, every other
+kind in Design (`"site"` and `"app"` as Website & App). Write the same word in the
+package's `kind` entry.
 Common sizes: a deck 1920 × 1080, a website 1440 wide (each page sets its own `height`
 when it scrolls), an app screen 390 × 844, a square post 1080 × 1080.
 
@@ -39,7 +55,7 @@ when it scrolls), an app screen 390 × 844, a square post 1080 × 1080.
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `id` | yes | a string, unique in the document; links point at it |
-| `background` | yes | a colour (`"#f7f3ea"`) or a gradient (below) |
+| `background` | no | a colour (`"#f7f3ea"`) or a gradient (below); white when left out |
 | `elements` | yes | the page's elements, back to front (may be empty) |
 | `name` | no | a website page's or app screen's name (navigation, export file names) |
 | `height` | no | this page's height when it differs from the document's (50 to 50000), for long web pages |
@@ -55,7 +71,7 @@ Every element has:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `type` | yes | `text`, `shape`, `image`, `line`, `group`, `table`, `chart`, `media` or `embed` |
+| `type` | yes | `text`, `shape`, `image`, `line`, `group`, `table`, `chart`, `media`, `embed`, `form`, `model3d` or `lightfield` |
 | `x`, `y`, `width`, `height` | yes | its box in px from the page's top left (numbers) |
 | `id` | write it | a string, unique in the document |
 | `rotation` | no | degrees clockwise, default 0 |
@@ -121,14 +137,19 @@ them. Use it for a button (a shape and its label) or a card.
 `column`, `bar`, `line`, `pie`, `doughnut`, `area`, `scatter` and others of the editor;
 `legend` is `none`, `bottom`, `top`, `right` or `left`.
 
-**Media** (`"type": "media"`): `kind` (`video` or `audio`), `src` (a base64 data URL of
-the file), `mimeType` (`"video/mp4"`). Data URLs make big files; prefer leaving media out.
+**Media** (`"type": "media"`): `kind` (`video` or `audio`), `src` (the file's `media/…`
+path in the package, or a base64 data URL), `mimeType` (`"video/mp4"`).
 
 **Embed** (`"type": "embed"`): content from another site. `kind` (`iframe` or `snippet`)
 and `code`, the embed code the site gives under Share › Embed: an `<iframe>` with an
 https `src`, or a `<script>` snippet. GladOffice keeps only the checked parts and fills
 the other fields from the code; a page address is not an embed code. The editor shows a
 placeholder until the user presses Preview; an exported site loads it.
+
+**Form, 3D model and light field** (`form`, `model3d`, `lightfield`): a website's form
+control (`control`: `text`, `email`, `checkbox`… and a `label`), a 3D model (`src`: a GLB
+as a `media/…` path or data URL, and an orbit `camera`) and a video's light field
+(`field`). Make these in the editor; the JSON Schema lists what decides whether they open.
 
 ### Animations
 
@@ -166,7 +187,7 @@ A design (a square post):
 
 ```json
 {
-  "schema": 3,
+  "schema": 4,
   "name": "Summer reading",
   "kind": "design",
   "width": 1080,
@@ -190,7 +211,7 @@ A presentation (opens in Slides):
 
 ```json
 {
-  "schema": 3,
+  "schema": 4,
   "name": "Quarterly review",
   "kind": "deck",
   "width": 1920,
@@ -222,7 +243,7 @@ A website (two pages, linked):
 
 ```json
 {
-  "schema": 3,
+  "schema": 4,
   "name": "Harbour Bakery",
   "kind": "site",
   "width": 1440,
@@ -261,7 +282,7 @@ An app (two screens; the button opens the second):
 
 ```json
 {
-  "schema": 3,
+  "schema": 4,
   "name": "Plant care",
   "kind": "app",
   "width": 390,
@@ -295,12 +316,12 @@ An app (two screens; the button opens the second):
 
 ### The shortest file that opens
 
-GladOffice fills the defaults in the tables above when it opens a file, so this opens
-too. Write the full form when you can: it says what you mean.
+GladOffice fills the defaults in the tables above when it opens a file, so this
+`document.json` opens too. Write the full form when you can: it says what you mean.
 
 ```json
 {
-  "schema": 3,
+  "schema": 4,
   "name": "Hello",
   "id": "hello",
   "width": 1080,
@@ -319,9 +340,13 @@ too. Write the full form when you can: it says what you mean.
 
 ## Checking a file
 
-- Validate it against https://gladoffice.com/schema/glad.json. The schema checks what
+- Validate `document.json` against https://gladoffice.com/schema/glad.json. The schema checks what
   decides whether the file opens; GladOffice resets a malformed optional value (an
   unknown colour, font or effect) to its default or drops it, without an error.
+- Write only the fields this guide and the schema name. The document, every page and every
+  element refuse any other field (the error names its path); put data of your own in an
+  `extensions` object on the document, a page or an element, which GladOffice keeps as it
+  is and writes back on save.
 - Keep every id unique, every `link.page` an existing page id, every colour `#rgb` or
   `#rrggbb`, every box's `width` and `height` above 0, and text inside its box.
 - The `gladoffice` command line (coming to npm) will check a file with

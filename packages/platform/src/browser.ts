@@ -15,7 +15,7 @@ const mimeTypes: Record<string, string> = {
   ppt: 'application/vnd.ms-powerpoint',
   odp: 'application/vnd.oasis.opendocument.presentation',
   pdf: 'application/pdf',
-  glad: 'application/vnd.gladoffice+json',
+  glad: 'application/vnd.gladoffice.design+zip',
   // the format's name before GladOffice (docs/spec/editors.md, Design)
   md: 'text/markdown',
   markdown: 'text/markdown',

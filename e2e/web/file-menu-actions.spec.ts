@@ -55,8 +55,9 @@ type Target = {
   entries: Record<string, Outcome & { optional?: boolean }>
 }
 
-const glad = '7b22'
 const zip = '504b0304'
+/** a .glad is a ZIP package (docs/spec/editors/design.md, The .glad file) */
+const glad = zip
 const pdf = '25504446'
 const png = '89504e47'
 /** an OLE compound file: .doc, .xls */

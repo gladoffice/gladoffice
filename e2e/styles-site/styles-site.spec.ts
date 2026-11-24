@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { LANGS } from '../../packages/i18n/src/index'
 import { allowClipboard, clipboardTestOptions } from '../web/helpers'
-import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
+import { gladDocument } from '../web/glad-file'
 import { resolveStyle } from '../../packages/stylepick/src/engine/resolve'
 import zhStyles from '../../apps/styles-site/src/i18n/zh'
 import zhSite from '../../apps/web/site/zh'
@@ -783,7 +783,7 @@ test("Start blank → poster opens a blank poster in the style's palette and fon
   await expect(tab.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0)
   const next = tab.waitForEvent('download')
   await frame.locator('.artboard-root').press('Control+s')
-  const doc = parseGladOfficeFile(await readFile((await (await next).path())!, 'utf8'))
+  const doc = await gladDocument(await readFile((await (await next).path())!))
   const style = resolveStyle('ukiyo-e')
   expect([doc.width, doc.height]).toEqual([1296, 1728])
   // the palette: the style's colour option, its ground on the page; the fonts: its pairing
@@ -822,7 +822,7 @@ test('Start blank → business card opens a blank business card in the style', a
   await expect(tab.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0)
   const next = tab.waitForEvent('download')
   await frame.locator('.artboard-root').press('Control+s')
-  const doc = parseGladOfficeFile(await readFile((await (await next).path())!, 'utf8'))
+  const doc = await gladDocument(await readFile((await (await next).path())!))
   const style = resolveStyle('bauhaus')
   expect([doc.width, doc.height]).toEqual([525, 300])
   expect(doc.design?.items.colour).toBe(style.items.colour)

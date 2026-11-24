@@ -1,8 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/vnd.gladoffice+json">
+  <mime-type type="application/vnd.gladoffice.design+zip">
     <comment>GladOffice document</comment>
-    <sub-class-of type="application/json"/>
+    <sub-class-of type="application/zip"/>
+    <magic priority="70">
+      <match type="string" offset="0" value="PK\003\004">
+        <match type="string" offset="30" value="mimetypeapplication/vnd.gladoffice.design+zip"/>
+      </match>
+    </magic>
     <glob pattern="*.glad"/>
   </mime-type>
 </mime-info>

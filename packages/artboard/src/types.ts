@@ -9,6 +9,7 @@
 import type { ElementRole, PageRole, SectionKind } from './roles'
 import type { EasingId } from './animation/easing'
 import type { ElementComposite } from './animation/clip-shape'
+import type { Extensible } from './types-extensions'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { DocMotion, FilmSettings } from './types-motion'
 export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy } from './types-motion'
@@ -628,7 +629,7 @@ export interface StrokeParams {
 /** PowerPoint's compound line types (`a:ln cmpd`); single when absent */
 export type StrokeCompound = 'dbl' | 'thickThin' | 'thinThick' | 'tri'
 
-export interface ElementBase extends ElementComposite {
+export interface ElementBase extends ElementComposite, Extensible {
   id: string
   x: number
   y: number
@@ -768,7 +769,6 @@ export interface LayoutOverride {
 }
 
 export type Responsive = Partial<Record<Breakpoint, LayoutOverride>>
-
 export type TextAlign = 'left' | 'center' | 'right' | 'justify'
 type TextTransform = 'none' | 'uppercase' | 'lowercase' | 'capitalize'
 type ListStyle = 'none' | 'bullet' | 'number'
@@ -1517,7 +1517,7 @@ export type CanvasElement =
 
 export type ElementType = CanvasElement['type']
 
-export interface Page extends Grainy {
+export interface Page extends Grainy, Extensible {
   id: string
   background: Fill
   elements: CanvasElement[]
@@ -1594,9 +1594,9 @@ export interface DocDesign {
   imported?: Partial<Record<'colour' | 'fonts' | 'shapes', { id: string; values: unknown }>>
 }
 
-export interface ArtboardDocument extends SiteDoc {
+export interface ArtboardDocument extends SiteDoc, Extensible {
   /** schema version of the .glad file */
-  schema: 3
+  schema: 4
   id: string
   name: string
   width: number

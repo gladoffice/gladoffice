@@ -38,7 +38,7 @@ const doc = (
   page: Record<string, unknown> = {},
   top: Record<string, unknown> = {},
 ) => ({
-  schema: 3,
+  schema: 4,
   name: 'Motion',
   width: 1440,
   height: 900,
@@ -489,7 +489,7 @@ describe('validator: batch 3, the scroll half (docs/spec/motion.md, 9.11)', () =
 
   it('a link to an element is on the linked page', () => {
     const two = (link: unknown) => ({
-      schema: 3,
+      schema: 4,
       name: 'Links',
       width: 1440,
       height: 900,

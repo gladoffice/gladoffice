@@ -13,7 +13,7 @@ import { defaultRegistry } from '../src/cli'
 import { findBrowser } from '../src/formats/diagrams'
 import { createContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
-import { run, tempDir } from './helpers'
+import { readGladFile, run, tempDir, writeGladFile } from './helpers'
 
 const browser = !!findBrowser()
 const PPTX = join(__dirname, '../../pptx-engine/tests/fixtures/01_standard_business.pptx')
@@ -48,9 +48,9 @@ async function design(
     expect(applied.code, applied.stdout).toBe(0)
   }
   if (edit) {
-    const doc = JSON.parse(readFileSync(file, 'utf8'))
+    const doc = await readGladFile(file)
     edit(doc)
-    writeFileSync(file, JSON.stringify(doc))
+    await writeGladFile(file, doc)
   }
   return file
 }

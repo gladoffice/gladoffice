@@ -19,7 +19,7 @@ import { findBrowser } from '../src/formats/diagrams'
 import { applyTemplateTo, writeContentTo } from '../src/formats/design-templates'
 import { frameAt } from '../src/formats/design-video'
 import { serializeDesign } from '../src/formats/design'
-import { run, tempDir } from './helpers'
+import { readGladFile, run, tempDir } from './helpers'
 
 async function apply(file: string, ops: unknown[]) {
   const opsFile = join(tempDir(), 'ops.json')
@@ -131,12 +131,12 @@ describe('gladoffice design: video', () => {
       Object.assign(createShape({ x: 0, y: 0 }), { id: 'late', time: { start: 13_000 } }),
     ]
     const file = join(tempDir(), 'v.glad')
-    writeFileSync(file, serializeDesign(doc))
+    writeFileSync(file, await serializeDesign(doc))
     const silent = (await run(['design', 'check', file, '--json'])).json().detail.issues
     expect(silent).toContainEqual(expect.objectContaining({ code: 'video_time', ids: ['late'] }))
     expect(silent).toContainEqual(expect.objectContaining({ code: 'video_silent', level: 'info' }))
     doc.audio = [{ id: 'a', track: 'sfx', src: 'pop', name: 'Pop', start: 11_000, duration: 2000 }]
-    writeFileSync(file, serializeDesign(doc))
+    writeFileSync(file, await serializeDesign(doc))
     const loud = (await run(['design', 'check', file, '--json'])).json().detail.issues
     expect(loud).toContainEqual(expect.objectContaining({ code: 'video_audio' }))
     expect(loud).not.toContainEqual(expect.objectContaining({ code: 'video_silent' }))
@@ -166,7 +166,7 @@ describe('gladoffice design: video', () => {
       },
     ]
     const file = join(tempDir(), 'motion.glad')
-    writeFileSync(file, serializeDesign(doc))
+    writeFileSync(file, await serializeDesign(doc))
     const detail = (await run(['design', 'check', file, '--json'])).json().detail
     expect(detail.issues).toContainEqual(
       expect.objectContaining({
@@ -196,7 +196,7 @@ describe('gladoffice design: video', () => {
       },
     ]
     const file = join(tempDir(), 'v.glad')
-    writeFileSync(file, serializeDesign(doc))
+    writeFileSync(file, await serializeDesign(doc))
     const before = (await run(['design', 'check', file, '--json'])).json().detail.issues
     expect(before).toContainEqual(expect.objectContaining({ code: 'video_clip', ids: ['v'] }))
     const r = await apply(file, [
@@ -337,7 +337,7 @@ describe('gladoffice design: video', () => {
     // a piece that cannot be rendered is left out and named
     expect(r.json().detail.musicLeftOut).toEqual(['no-such-piece'])
     expect(r.json().warnings.map((w: { code: string }) => w.code)).toContain('music_missing')
-    const doc = JSON.parse(readFileSync(out, 'utf8')) as ArtboardDocument
+    const doc = (await readGladFile(out)) as ArtboardDocument
     expect(doc.kind).toBe('video')
     const [sfx, jingle] = [...doc.audio!].sort((a, b) => a.track.localeCompare(b.track)).reverse()
     expect(sfx).toMatchObject({ src: 'whoosh', start: 500 })
@@ -357,7 +357,7 @@ describe('gladoffice design: video', () => {
     const { file: video } = await newVideo(dir, ['--blank', '9:16'])
     const applied = await run(['design', 'apply-template', video, '--template', file, '--json'])
     expect(applied.code, applied.stdout).toBe(0)
-    const taken = JSON.parse(readFileSync(video, 'utf8')) as ArtboardDocument
+    const taken = (await readGladFile(video)) as ArtboardDocument
     expect(taken.audio?.find((c) => c.piece === 'game-jingles-08')?.src).toMatch(
       /^data:audio\/mpeg/,
     )
@@ -398,14 +398,17 @@ describe('gladoffice design: video', () => {
     expect(applied.code, applied.stdout).toBe(0)
     // a file that is not there is left out and named
     expect(applied.json().detail.musicLeftOut).toEqual(['gone.mp3'])
-    const taken = JSON.parse(readFileSync(video, 'utf8')) as ArtboardDocument
+    const taken = (await readGladFile(video)) as ArtboardDocument
     expect(taken.audio).toHaveLength(1)
-    expect(taken.audio![0]).toMatchObject({ ...clip, src: `data:audio/mpeg;base64,${mp3.toString('base64')}` })
+    expect(taken.audio![0]).toMatchObject({
+      ...clip,
+      src: `data:audio/mpeg;base64,${mp3.toString('base64')}`,
+    })
     // design create --template takes it the same way
     const out = join(dir, 'new.glad')
     const made = await run(['design', 'create', '--template', file, '--out', out, '--json'])
     expect(made.code, made.stdout).toBe(0)
-    const doc = JSON.parse(readFileSync(out, 'utf8')) as ArtboardDocument
+    const doc = (await readGladFile(out)) as ArtboardDocument
     expect(doc.audio?.map((c) => c.src.slice(0, 15))).toEqual(['data:audio/mpeg'])
   })
 
@@ -481,7 +484,7 @@ describe('gladoffice design: video', () => {
         }),
       ]
       const file = join(dir, 'clip.glad')
-      writeFileSync(file, serializeDesign(doc))
+      writeFileSync(file, await serializeDesign(doc))
       const zip = join(dir, 'clip.zip')
       const converted = await run(['convert', file, '--to', 'zip', '--out', zip, '--json'])
       expect(converted.code, converted.stdout).toBe(0)
@@ -528,7 +531,7 @@ describe('gladoffice design: video', () => {
       doc.pages[0]!.background = '#ffffff'
       doc.pages.push({ ...doc.pages[0]!, id: 'b', advanceAfter: 2000 })
       const file = join(dir, 'captioned.glad')
-      writeFileSync(file, serializeDesign(doc))
+      writeFileSync(file, await serializeDesign(doc))
       const plate = async (time: number, page?: number) => {
         const r = await run([
           'render',
@@ -562,7 +565,7 @@ describe('gladoffice design: video', () => {
     }
     doc.pages[0]!.elements = [createImage({ id: 'slot', slot: 'video', name: 'Product clip' })]
     const file = join(dir, 'slot.glad')
-    writeFileSync(file, serializeDesign(doc))
+    writeFileSync(file, await serializeDesign(doc))
     const read = await run(['design', 'read', file])
     expect(read.stdout).toContain('(empty video slot)')
     writeFileSync(join(dir, 'clip.mp4'), new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]))
@@ -570,7 +573,7 @@ describe('gladoffice design: video', () => {
       { op: 'updateElement', id: 'slot', set: { src: join(dir, 'clip.mp4') } },
     ])
     expect(r.code, r.stdout).toBe(0)
-    const back = JSON.parse(readFileSync(file, 'utf8')).pages[0].elements[0]
+    const back = (await readGladFile(file)).pages[0].elements[0]
     expect(back).toMatchObject({ id: 'slot', type: 'media', kind: 'video', fit: 'cover' })
     expect(back.src).toMatch(/^data:video\/mp4;base64,/)
   })

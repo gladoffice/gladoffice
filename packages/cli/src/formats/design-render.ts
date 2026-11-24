@@ -29,8 +29,7 @@ export const DESIGN_RENDERABLE = ['glad', 'pptx', 'pptm', 'ppsx', 'potx']
 
 /** The document a design or presentation file opens as in the editor. */
 export async function openDesign(path: string) {
-  if (extname(path).toLowerCase() === '.glad')
-    return parseDesign(new TextDecoder().decode(readInput(path)), basename(path))
+  if (extname(path).toLowerCase() === '.glad') return parseDesign(readInput(path), basename(path))
   return (await openPresentation(path)).doc
 }
 

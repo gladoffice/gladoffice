@@ -176,6 +176,9 @@ function zipMimetype(bytes: Uint8Array): string | undefined {
 function zipFormat(bytes: Uint8Array): MagicFormat {
   const mimetype = zipMimetype(bytes)
   if (mimetype === 'application/epub+zip') return format('epub', 'EPUB')
+  // a .glad package (docs/spec/editors/design.md, The .glad file; zip-head.ts reads its kind)
+  if (mimetype === 'application/vnd.gladoffice.design+zip')
+    return format('glad', 'GladOffice design')
   const od = /^application\/vnd\.oasis\.opendocument\.(text|spreadsheet|presentation)$/.exec(
     mimetype ?? '',
   )

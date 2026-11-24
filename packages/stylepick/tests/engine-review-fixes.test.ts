@@ -114,7 +114,7 @@ describe('final review fixes', () => {
       paragraphs: [{ runs: [{ text: 'Harbour ' }, { text: 'lights', fontFamily: 'Old Accent' }] }],
     })
     const doc = {
-      schema: 3,
+      schema: 4,
       id: 'd',
       name: 'd',
       width: 1000,

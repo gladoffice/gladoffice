@@ -6,6 +6,7 @@
 import { expect, test } from '@playwright/test'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 import { dropFile, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 const FLYER = 'Birdspeed Sunday Ride'
 
@@ -21,12 +22,7 @@ test("Replace the whole design brings the template's text in the chosen language
   const doc = createDocument({ name: 'Ride', width: 794, height: 1123 })
   doc.kind = 'design'
   doc.pages[0]!.elements = [createText({ text: 'Bike day', x: 40, y: 40, width: 700, height: 120 })]
-  await dropFile(
-    page,
-    'Ride.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Ride.glad', gladBytes(doc), GLAD_MIME)
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 30_000,

@@ -15,7 +15,7 @@ import { serializeDesign } from '../src/formats/design'
 import { run, tempDir } from './helpers'
 
 /** a 600 × 500 white video scene with the elements and animations the ops add, played linearly */
-function scene(ops: unknown[]): string {
+async function scene(ops: unknown[]): Promise<string> {
   const base: ArtboardDocument = {
     ...createDocument({ width: 600, height: 500 }),
     kind: 'video',
@@ -28,7 +28,7 @@ function scene(ops: unknown[]): string {
   for (const el of out.doc.pages[0]!.elements)
     for (const a of el.animations ?? (el.animation ? [el.animation] : [])) a.easing = 'linear'
   const file = join(tempDir(), 'strokes.glad')
-  writeFileSync(file, serializeDesign(out.doc))
+  writeFileSync(file, await serializeDesign(out.doc))
   return file
 }
 
@@ -64,7 +64,7 @@ const RAY = { type: 'line', id: 'ray', x1: 100, y1: 100, x2: 500, y2: 400 }
 describe.skipIf(!findBrowser())('lines, ranges and arcs as render draws them', () => {
   it('a line from (100, 100) to (500, 400) is drawn along the diagonal only', async () => {
     const png = await frame(
-      scene([
+      await scene([
         { op: 'addElement', page: 0, element: { ...RAY, stroke: '#000000', strokeWidth: 6 } },
       ]),
     )
@@ -82,7 +82,7 @@ describe.skipIf(!findBrowser())('lines, ranges and arcs as render draws them', (
 
   it("draw-on at half its run draws half the line's length", async () => {
     // a horizontal line from x 100 to 500, drawn on linearly over 1 s with no fill wait
-    const file = scene([
+    const file = await scene([
       {
         op: 'addElement',
         page: 0,
@@ -113,7 +113,7 @@ describe.skipIf(!findBrowser())('lines, ranges and arcs as render draws them', (
   }, 180_000)
 
   it('draw-on from 0.2 to 0.8 draws only that stretch', async () => {
-    const file = scene([
+    const file = await scene([
       {
         op: 'addElement',
         page: 0,
@@ -149,7 +149,7 @@ describe.skipIf(!findBrowser())('lines, ranges and arcs as render draws them', (
 
   it("an arc's stroke fades out over its last part", async () => {
     // the upper half of a circle round (300, 300), radius 200, from 9 o'clock to 3 o'clock
-    const file = scene([
+    const file = await scene([
       {
         op: 'addElement',
         page: 0,
@@ -187,7 +187,7 @@ describe.skipIf(!findBrowser())('lines, ranges and arcs as render draws them', (
   }, 180_000)
 
   it('an arc draws on with a range', async () => {
-    const file = scene([
+    const file = await scene([
       {
         op: 'addElement',
         page: 0,
@@ -230,7 +230,7 @@ describe.skipIf(!findBrowser())('lines, ranges and arcs as render draws them', (
 
 describe('lines and arcs pass the CLI design check', () => {
   it('a level line between two points and a PowerPoint preset arc are valid', async () => {
-    const file = scene([
+    const file = await scene([
       { op: 'addElement', page: 0, element: { ...RAY, y2: 100 } },
       {
         op: 'addElement',
@@ -247,8 +247,8 @@ describe('lines and arcs pass the CLI design check', () => {
 const hasFfmpeg = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0
 
 /** a glowing red diagonal ray, drawn on over 1 s, on a 600 × 500 black scene of 2 s */
-function glowingRay(): string {
-  return scene([
+async function glowingRay(): Promise<string> {
+  return await scene([
     { op: 'setBackground', page: 0, fill: '#000000' },
     { op: 'setSceneLength', page: 0, length: 2000 },
     {
@@ -277,7 +277,7 @@ const beside = (d: number) => {
 describe.skipIf(!findBrowser())("a diagonal line's glow", () => {
   it("a diagonal line's glow shows beside it in render", async () => {
     // mid-draw: the line drawn natively by the compositor, as the player draws it
-    const png = await frame(glowingRay(), 700)
+    const png = await frame(await glowingRay(), 700)
     // 7 px off the line (outside its 4 px stroke): the glow's red, no green
     const [r, g] = rg(png.data, png.width, png.width / 600, ...beside(7))
     expect(r).toBeGreaterThan(40)
@@ -289,7 +289,7 @@ describe.skipIf(!findBrowser())("a diagonal line's glow", () => {
 
 describe.skipIf(!findBrowser() || !hasFfmpeg)("a diagonal line's glow in the MP4", () => {
   it("a diagonal line's glow shows beside it in the MP4 (the compositor's native stroke)", async () => {
-    const file = glowingRay()
+    const file = await glowingRay()
     const dir = tempDir()
     const out = join(dir, 'ray.mp4')
     const r = await run(['convert', file, '--to', 'mp4', '--out', out, '--no-sound', '--json'], {

@@ -106,7 +106,7 @@ describe('validator: roles', () => {
     )
     // a saved document keeps to the same values, by its kind
     const doc = (kind: string, pageRole: string) => ({
-      schema: 3,
+      schema: 4,
       name: 'Doc',
       width: 1920,
       height: 1080,
@@ -128,7 +128,7 @@ describe('validator: roles', () => {
     expect(check('website', {}, grouped)).toEqual([])
     // a saved document needs no roles
     const doc = {
-      schema: 3,
+      schema: 4,
       name: 'Doc',
       width: 1920,
       height: 1080,
@@ -320,7 +320,7 @@ describe('validator: visual style fields', () => {
       /s: custom marks a user's own edits and never appears in a template/,
     )
     const doc = (custom: unknown, design?: unknown) => ({
-      schema: 3,
+      schema: 4,
       name: 'Doc',
       width: 1920,
       height: 1080,
@@ -377,7 +377,7 @@ describe('validator: visual style fields', () => {
       /page 0: custom marks a user's own edits and never appears in a template/,
     )
     const doc = (custom: unknown) => ({
-      schema: 3,
+      schema: 4,
       name: 'Doc',
       width: 1920,
       height: 1080,
