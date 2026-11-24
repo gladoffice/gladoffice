@@ -126,15 +126,21 @@ afterEach(() => {
 })
 
 describe('SVG editor exportAs', () => {
-  it('the SVG editor exports Lottie, dotLottie, video and GIF without its dialog', async () => {
+  it('the SVG editor exports Optimized SVG, Lottie, dotLottie, video and GIF without its dialog', async () => {
     const handle = await open(animatedProject())
     expect(handle.exportFormats?.().map((entry) => entry.id)).toEqual([
+      'optimized',
       'lottie',
       'dotlottie',
       'mp4',
       'webm',
       'gif',
     ])
+
+    // the dialog's defaults, named apart from the drawing (svg-editor.md, Optimized SVG)
+    const optimized = await handle.exportAs!('optimized')
+    expect(optimized).toMatchObject({ name: 'wave-optimized.svg', mimeType: 'image/svg+xml' })
+    expect(new TextDecoder().decode(optimized.bytes)).toMatch(/^<svg[^>]*>.*@keyframes/s)
 
     const lottie = await handle.exportAs!('lottie')
     expect(lottie).toMatchObject({ name: 'wave.json', mimeType: 'application/json' })
