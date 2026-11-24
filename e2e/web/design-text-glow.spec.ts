@@ -3,6 +3,7 @@
 import { expect, test } from '@playwright/test'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 import { dropFile, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -14,12 +15,7 @@ test('the Effects popover puts a glow on text', async ({ page }) => {
   doc.pages[0]!.elements = [
     createText({ id: 'neon', text: 'Neon', fontSize: 120, x: 80, y: 200, width: 900 }),
   ]
-  await dropFile(
-    page,
-    'Neon.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Neon.glad', gladBytes(doc), GLAD_MIME)
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
   const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
   const text = frame.locator('[data-artboard-page]:not([data-page-thumb] *) [data-el-id="neon"]')

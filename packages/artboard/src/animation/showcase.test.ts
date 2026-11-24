@@ -3,7 +3,7 @@
 // and transition is in it, labelled, and every page plays.
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { parseGladOfficeFile } from '../export/gladoffice-file'
+import { readGlad } from '../export/glad-package'
 import type { ArtboardDocument, CanvasElement, TextElement } from '../types'
 import { samplePage } from './sample'
 import {
@@ -62,11 +62,11 @@ describe('motion showcase', () => {
     expect(docs.map((d) => d.key)).toEqual([...SHOWCASE_KEYS])
   })
 
-  it('the showcase documents survive saving and reopening', () => {
+  it('the showcase documents survive saving and reopening', async () => {
     for (const { doc } of docs) {
-      const file = showcaseFile(doc)
+      const file = await showcaseFile(doc)
       expect(file.name).toMatch(/^Motion showcase · .+\.glad$/)
-      const back = parseGladOfficeFile(file.text)
+      const back = await readGlad(file.bytes)
       expect(idsIn(back)).toEqual(idsIn(doc))
       expect(back.pages.map((p) => p.elements.length)).toEqual(
         doc.pages.map((p) => p.elements.length),
@@ -212,10 +212,9 @@ describe('motion showcase', () => {
     }
   })
 
-  it('the same registry gives the same files', () => {
+  it('the same registry gives the same files', async () => {
     const again = motionShowcase(NO_NAMES)
-    expect(again.map((d) => showcaseFile(d.doc).text)).toEqual(
-      docs.map((d) => showcaseFile(d.doc).text),
-    )
+    const files = (list: typeof docs) => Promise.all(list.map((d) => showcaseFile(d.doc)))
+    expect(await files(again)).toEqual(await files(docs))
   })
 })

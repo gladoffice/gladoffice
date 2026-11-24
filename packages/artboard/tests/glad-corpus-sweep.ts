@@ -13,6 +13,7 @@ import type { ArtboardDocument, CanvasElement } from '../src/types'
 import { createDocument, createImage } from '../src/utils/factory'
 import { forEachElement } from '../src/utils/pages'
 import { parseGladOfficeFile, serializeDoc } from '../src/export/gladoffice-file'
+import { readGlad } from '../src/export/glad-package'
 
 export const corpusDirs = (process.env.CORPUS_DIRS ?? '').split(delimiter).filter(Boolean)
 
@@ -86,7 +87,7 @@ export async function timed<T>(
 interface Opened {
   row: Row
   doc: ArtboardDocument
-  /** the .glad's own text, for the save checks */
+  /** a .glad's `document.json` as it saves, for the save checks */
   text?: string
 }
 
@@ -101,8 +102,9 @@ export async function* openCorpus(rows: Row[]): AsyncGenerator<Opened> {
     let doc: ArtboardDocument | null
     let text: string | undefined
     if (ext === '.glad') {
-      text = readFileSync(file, 'utf8')
-      doc = await timed(row, 'open', () => parseGladOfficeFile(text!))
+      const bytes = new Uint8Array(readFileSync(file))
+      doc = await timed(row, 'open', () => readGlad(bytes))
+      if (doc) text = serializeDoc(doc)
     } else if (ext === '.pptx') {
       doc = await timed(row, 'open', async () =>
         parseGladOfficeFile(

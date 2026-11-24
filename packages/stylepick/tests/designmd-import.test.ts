@@ -22,7 +22,7 @@ const FILE =
 const template = (): ArtboardDocument => {
   const t = JSON.parse(readFileSync(join(DIR, FILE), 'utf8'))
   return {
-    schema: 3,
+    schema: 4,
     id: FILE,
     name: t.name,
     width: t.width,

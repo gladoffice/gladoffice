@@ -7,6 +7,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 const fx = (trigger: 'auto' | 'click', extra: Partial<ElementAnimation> = {}) =>
   ({ effect: 'fade', duration: 600, delay: 0, trigger, order: 1, ...extra }) as ElementAnimation
@@ -77,12 +78,7 @@ async function open(page: Page) {
   })
   await page.goto('/')
   const doc = deck()
-  await dropFile(
-    page,
-    `${doc.name}.glad`,
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, `${doc.name}.glad`, gladBytes(doc), GLAD_MIME)
   return editor(page, 'slides')
 }
 

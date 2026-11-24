@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { kindBuild, kindRegistry } from '../../apps/web/src/shell-registry'
+import { gladBytes } from '../web/glad-file'
 import { dropFile, editor, feature3d, featureSvg, repoRoot, type Kind } from '../web/helpers'
 
 type Sample =
@@ -27,7 +28,12 @@ const samples: Record<Kind, Sample> = {
     mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   },
   pdf: { file: matrix('matrix.pdf'), mime: 'application/pdf' },
-  design: { file: matrix('matrix.glad'), mime: 'application/vnd.gladoffice+json' },
+  // the design's JSON source, zipped as a .glad (docs/spec/editors/design.md, The .glad file)
+  design: {
+    name: 'matrix.glad',
+    bytes: () =>
+      gladBytes(JSON.parse(readFileSync(join(repoRoot, matrix('matrix.glad.json')), 'utf8'))),
+  },
   code: { file: matrix('matrix.md'), mime: 'text/markdown' },
   music: {
     file: 'fixtures/music/morning-light.gladmusic',

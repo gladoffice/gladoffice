@@ -188,11 +188,11 @@ describe('browser platform', () => {
     const right = mockHandle('Poster.GLAD')
     const picker = vi.fn().mockResolvedValueOnce(wrong.handle).mockResolvedValueOnce(right.handle)
     const platform = createPlatform({ storage, pickers: () => ({ showSaveFilePicker: picker }) })
-    // a design is JSON text, yet a format of its own: the PDF editor cannot read it
+    // a design is a package of its own: the PDF editor cannot read it
     const input = {
       ...file(),
       name: 'poster.glad',
-      bytes: new TextEncoder().encode('{"version":1,"pages":[]}'),
+      bytes: new Uint8Array([80, 75, 3, 4, 0]),
       mimeType: mimeTypeForName('poster.glad'),
     }
     await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
@@ -409,8 +409,8 @@ describe('browser platform', () => {
   it.each([
     ['a PDF', 'report.pdf', 'application/pdf', [37, 80, 68, 70, 0], 'report.docx', 'pdf'],
     ['a picture', 'poster.png', 'image/png', [137, 80, 78, 71, 0], 'poster.pdf', 'png'],
-    // a design is JSON text, yet a format of its own: no other editor reads it
-    ['a design', 'poster.glad', mimeTypeForName('poster.glad'), [123, 125], 'poster.pdf', 'glad'],
+    // a design is a ZIP package of its own: no other editor reads it
+    ['a design', 'poster.glad', mimeTypeForName('poster.glad'), [80, 75, 3, 4, 0], 'poster.pdf', 'glad'],
   ])(
     'rejects %s exported under another extension before opening a writer',
     async (_, from, mimeType, data, to, extension) => {
@@ -858,7 +858,7 @@ describe('browser platform', () => {
 describe('boundary helpers', () => {
   it('maps known extensions without case sensitivity', () => {
     expect(mimeTypeForName('DECK.PPTX')).toContain('presentationml')
-    expect(mimeTypeForName('Poster.GLAD')).toBe('application/vnd.gladoffice+json')
+    expect(mimeTypeForName('Poster.GLAD')).toBe('application/vnd.gladoffice.design+zip')
     expect(mimeTypeForName('Macro.DOCM')).toBe('application/vnd.ms-word.document.macroEnabled.12')
     expect(mimeTypeForName('Template.DOTX')).toBe(
       'application/vnd.openxmlformats-officedocument.wordprocessingml.template',

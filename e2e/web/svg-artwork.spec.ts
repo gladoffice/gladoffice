@@ -29,6 +29,7 @@ import {
   repoRoot,
   saveDownload,
 } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureSvg, featureSvgOff)
 
@@ -154,12 +155,7 @@ function svgOf(src: string): string {
 
 /** opens `doc` from a dropped .glad file; the design's frame and its inner Frame */
 async function openDesign(page: Page, doc: ArtboardDocument, name: string) {
-  await dropFile(
-    page,
-    `${name}.glad`,
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, `${name}.glad`, gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'design')
   const iframe = page.locator('iframe[data-editor-kind="design"]').last()
   const inner = (await (await iframe.elementHandle())!.contentFrame())!

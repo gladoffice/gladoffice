@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
 import { TOOLS } from '../src/mcp/tools'
-import { run, tempDir } from './helpers'
+import { readGladFile, run, tempDir } from './helpers'
 
 const MD = [
   '# Acme — design system',
@@ -46,7 +46,7 @@ it('importDesignMd applies a theme to a design and a document', async () => {
     '--json',
   ])
   expect(applied.code, applied.stdout).toBe(0)
-  const design = JSON.parse(readFileSync(glad, 'utf8')).design
+  const design = (await readGladFile(glad)).design
   expect(design.items.colour).toMatch(/^designmd:/)
   expect(design.imported.colour.values.light.primary).toBe('#E4572E')
   expect(design.imported.fonts.values.heading.family).toBe('Sora')
@@ -107,7 +107,7 @@ it('create --design-md starts in the theme', async () => {
     '--json',
   ])
   expect(made.code, made.stdout).toBe(0)
-  expect(JSON.parse(readFileSync(glad, 'utf8')).design.items.colour).toMatch(/^designmd:/)
+  expect((await readGladFile(glad)).design.items.colour).toMatch(/^designmd:/)
 
   const deck = join(dir, 'deck.pptx')
   const slides = await run([

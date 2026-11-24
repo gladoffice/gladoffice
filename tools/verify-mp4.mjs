@@ -24,7 +24,15 @@ import '../packages/templates/tools/lib/ts-imports.mjs'
 import { createHash } from 'node:crypto'
 import { createReadStream, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { SYNC_RATE, clipSounds, listedEvents, notChecked, soundEvents, syncOffsets } from './av-sync.mjs'
+import {
+  SYNC_RATE,
+  clipSounds,
+  listedEvents,
+  notChecked,
+  readDocument,
+  soundEvents,
+  syncOffsets,
+} from './av-sync.mjs'
 import { decodeAudio, hasFfmpeg, run, signalChecks } from './mp4-signal.mjs'
 
 export { hasFfmpeg }
@@ -53,7 +61,8 @@ async function documentSound(doc) {
   const plan = planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: 5000 })
   const sounds = planAudio(doc, plan)
   if (sounds.some((s) => !s.quiet)) return true
-  for (const src of new Set(sounds.map((s) => s.src))) if ((await probeMedia(src))?.audio) return true
+  for (const src of new Set(sounds.map((s) => s.src)))
+    if ((await probeMedia(src))?.audio) return true
   return false
 }
 
@@ -64,7 +73,10 @@ async function documentSound(doc) {
  * @param {any} data
  * @param {{ fps?: number, size?: string, audio?: string, audioCodec?: string }} [options]
  */
-export async function expectedFromDocument(data, { fps = 30, size, audio = 'auto', audioCodec = 'auto' } = {}) {
+export async function expectedFromDocument(
+  data,
+  { fps = 30, size, audio = 'auto', audioCodec = 'auto' } = {},
+) {
   const doc = data.doc ?? data
   if (!Array.isArray(doc.pages)) throw new Error('the document has no pages')
   const [width, height] = size ? size.split('x').map(Number) : [doc.width, doc.height]
@@ -91,7 +103,21 @@ export function sha256(file) {
 
 /** whether a seek to `seconds` decodes a video frame */
 function decodesAt(file, seconds) {
-  const r = run('ffmpeg', ['-v', 'error', '-ss', seconds.toFixed(3), '-i', file, '-map', '0:v:0', '-frames:v', '1', '-f', 'framemd5', '-'])
+  const r = run('ffmpeg', [
+    '-v',
+    'error',
+    '-ss',
+    seconds.toFixed(3),
+    '-i',
+    file,
+    '-map',
+    '0:v:0',
+    '-frames:v',
+    '1',
+    '-f',
+    'framemd5',
+    '-',
+  ])
   return r.code === 0 && /^\d+,/m.test(r.out)
 }
 
@@ -105,11 +131,24 @@ function decodesAt(file, seconds) {
  * says it does not measure them ('not checked'), and passes nothing it did not measure.
  * @param {{ maxSilence?: number, maxFreeze?: number, events?: Parameters<typeof syncOffsets>[0], clips?: { time: number, name: string }[] }} [options]
  */
-export async function verifyMp4(file, expected, { maxSilence = 3, maxFreeze = 1.5, events, clips = [] } = {}) {
+export async function verifyMp4(
+  file,
+  expected,
+  { maxSilence = 3, maxFreeze = 1.5, events, clips = [] } = {},
+) {
   /** @type {{ name: string, status: 'passed' | 'warning' | 'failed' | 'not checked', detail: string }[]} */
   const checks = []
-  const check = (name, pass, detail) => checks.push({ name, status: pass ? 'passed' : 'failed', detail })
-  const probe = run('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file])
+  const check = (name, pass, detail) =>
+    checks.push({ name, status: pass ? 'passed' : 'failed', detail })
+  const probe = run('ffprobe', [
+    '-v',
+    'error',
+    '-show_streams',
+    '-show_format',
+    '-of',
+    'json',
+    file,
+  ])
   if (probe.code !== 0) {
     check('probe', false, probe.err || 'ffprobe failed')
     return { file, sha256: await sha256(file), expected, checks, ok: false }
@@ -118,24 +157,58 @@ export async function verifyMp4(file, expected, { maxSilence = 3, maxFreeze = 1.
   const videos = streams.filter((s) => s.codec_type === 'video')
   const audios = streams.filter((s) => s.codec_type === 'audio')
   const v = videos[0] ?? {}
-  check('one H.264 yuv420p video stream', videos.length === 1 && v.codec_name === 'h264' && v.pix_fmt === 'yuv420p', `${videos.length} video stream(s): ${videos.map((s) => `${s.codec_name} ${s.pix_fmt}`).join(', ') || 'none'}`)
-  check('size', v.width === expected.width && v.height === expected.height, `${v.width}x${v.height}, expected ${expected.width}x${expected.height}`)
+  check(
+    'one H.264 yuv420p video stream',
+    videos.length === 1 && v.codec_name === 'h264' && v.pix_fmt === 'yuv420p',
+    `${videos.length} video stream(s): ${videos.map((s) => `${s.codec_name} ${s.pix_fmt}`).join(', ') || 'none'}`,
+  )
+  check(
+    'size',
+    v.width === expected.width && v.height === expected.height,
+    `${v.width}x${v.height}, expected ${expected.width}x${expected.height}`,
+  )
   const fps = rate(v.avg_frame_rate) || rate(v.r_frame_rate)
-  check('frame rate', Math.abs(fps - expected.fps) < 0.01, `${fps.toFixed(3)} fps, expected ${expected.fps}`)
+  check(
+    'frame rate',
+    Math.abs(fps - expected.fps) < 0.01,
+    `${fps.toFixed(3)} fps, expected ${expected.fps}`,
+  )
   const seconds = Number(format.duration ?? v.duration ?? 0)
   const tolerance = Math.max(0.1, 1 / expected.fps)
   const want = expected.durationMs / 1000
-  check('duration', Math.abs(seconds - want) <= tolerance + 1e-6, `${seconds.toFixed(3)} s, expected ${want.toFixed(3)} s ± ${tolerance.toFixed(3)} s`)
+  check(
+    'duration',
+    Math.abs(seconds - want) <= tolerance + 1e-6,
+    `${seconds.toFixed(3)} s, expected ${want.toFixed(3)} s ± ${tolerance.toFixed(3)} s`,
+  )
   const decode = run('ffmpeg', ['-v', 'error', '-i', file, '-map', '0', '-f', 'null', '-'])
-  check('full decode', decode.code === 0 && !decode.err, decode.err.split('\n').slice(0, 3).join('; ') || 'no errors')
+  check(
+    'full decode',
+    decode.code === 0 && !decode.err,
+    decode.err.split('\n').slice(0, 3).join('; ') || 'no errors',
+  )
   const last = Math.max(0, seconds - 1.5 / (fps || expected.fps))
-  const seeks = [0, seconds / 2, last].map((t) => /** @type {[number, boolean]} */ ([t, decodesAt(file, t)]))
-  check('seek first, middle, last frame', seeks.every(([, ok]) => ok), seeks.map(([t, ok]) => `${t.toFixed(2)} s ${ok ? 'ok' : 'no frame'}`).join(', '))
+  const seeks = [0, seconds / 2, last].map(
+    (t) => /** @type {[number, boolean]} */ ([t, decodesAt(file, t)]),
+  )
+  check(
+    'seek first, middle, last frame',
+    seeks.every(([, ok]) => ok),
+    seeks.map(([t, ok]) => `${t.toFixed(2)} s ${ok ? 'ok' : 'no frame'}`).join(', '),
+  )
   const codecs = expected.audioCodec === 'auto' ? EXPORT_CODECS : [expected.audioCodec]
   const codec = audios.every((s) => codecs.includes(s.codec_name))
   const policy =
-    expected.audio === 'required' ? audios.length > 0 && codec : expected.audio === 'silent' ? audios.length === 0 : codec
-  check(`audio (${expected.audio}, ${codecs.join(' or ')})`, policy, audios.length ? audios.map((s) => s.codec_name).join(', ') : 'no audio stream')
+    expected.audio === 'required'
+      ? audios.length > 0 && codec
+      : expected.audio === 'silent'
+        ? audios.length === 0
+        : codec
+  check(
+    `audio (${expected.audio}, ${codecs.join(' or ')})`,
+    policy,
+    audios.length ? audios.map((s) => s.codec_name).join(', ') : 'no audio stream',
+  )
   const a = audios[0]
   checks.push(
     ...signalChecks(file, {
@@ -148,27 +221,68 @@ export async function verifyMp4(file, expected, { maxSilence = 3, maxFreeze = 1.
   )
   let sync
   if (events) {
-    sync = a ? syncOffsets(events, decodeAudio(file, { rate: SYNC_RATE, mono: true }), SYNC_RATE, expected.fps) : []
+    sync = a
+      ? syncOffsets(
+          events,
+          decodeAudio(file, { rate: SYNC_RATE, mono: true }),
+          SYNC_RATE,
+          expected.fps,
+        )
+      : []
     const late = sync.filter((e) => !e.ok)
     // nothing measured is no pass: a clip's own sound is not looked into (video.md 6, A/V sync)
     if (!events.length && clips.length)
-      checks.push({ name: 'A/V sync within one frame (0 event(s))', status: 'not checked', detail: notChecked(clips) })
-    else check(
-      `A/V sync within one frame (${events.length} event(s))`,
-      !late.length && (a || !events.length),
-      !events.length ? 'no sound events' : !a ? 'no audio stream' : late.length ? late.map((e) => `${(e.time / 1000).toFixed(3)} s ${e.name}: ${e.offset === undefined ? 'not found' : `${e.offset > 0 ? '+' : ''}${e.offset} ms`}`).join(', ') : `worst ${Math.max(...sync.map((e) => Math.abs(e.offset ?? 0)))} ms`,
-    )
+      checks.push({
+        name: 'A/V sync within one frame (0 event(s))',
+        status: 'not checked',
+        detail: notChecked(clips),
+      })
+    else
+      check(
+        `A/V sync within one frame (${events.length} event(s))`,
+        !late.length && (a || !events.length),
+        !events.length
+          ? 'no sound events'
+          : !a
+            ? 'no audio stream'
+            : late.length
+              ? late
+                  .map(
+                    (e) =>
+                      `${(e.time / 1000).toFixed(3)} s ${e.name}: ${e.offset === undefined ? 'not found' : `${e.offset > 0 ? '+' : ''}${e.offset} ms`}`,
+                  )
+                  .join(', ')
+              : `worst ${Math.max(...sync.map((e) => Math.abs(e.offset ?? 0)))} ms`,
+      )
   }
-  if (events?.length && clips.length) checks.push({ name: "A/V sync inside the clips", status: 'not checked', detail: notChecked(clips) })
-  return { file, sha256: await sha256(file), expected, checks, ...(sync ? { sync } : {}), ok: checks.every((c) => c.status !== 'failed') }
+  if (events?.length && clips.length)
+    checks.push({
+      name: 'A/V sync inside the clips',
+      status: 'not checked',
+      detail: notChecked(clips),
+    })
+  return {
+    file,
+    sha256: await sha256(file),
+    expected,
+    checks,
+    ...(sync ? { sync } : {}),
+    ok: checks.every((c) => c.status !== 'failed'),
+  }
 }
 
 /** a report as text */
 export function formatVerify(report) {
   return [
     report.file,
-    ...report.checks.map((c) => `  ${c.status === 'failed' ? 'FAILED ' : c.status === 'warning' ? 'warning' : c.status === 'not checked' ? 'NOT CHECKED' : 'passed '}  ${c.name}: ${c.detail}`),
-    ...(report.sync ?? []).map((e) => `    ${(e.time / 1000).toFixed(3)} s  ${e.name}: ${e.offset === undefined ? 'not found' : `${e.offset > 0 ? '+' : ''}${e.offset} ms`} (${e.method}${e.score === undefined ? '' : ` ${e.score}`})`),
+    ...report.checks.map(
+      (c) =>
+        `  ${c.status === 'failed' ? 'FAILED ' : c.status === 'warning' ? 'warning' : c.status === 'not checked' ? 'NOT CHECKED' : 'passed '}  ${c.name}: ${c.detail}`,
+    ),
+    ...(report.sync ?? []).map(
+      (e) =>
+        `    ${(e.time / 1000).toFixed(3)} s  ${e.name}: ${e.offset === undefined ? 'not found' : `${e.offset > 0 ? '+' : ''}${e.offset} ms`} (${e.method}${e.score === undefined ? '' : ` ${e.score}`})`,
+    ),
     `  sha256 ${report.sha256}`,
   ].join('\n')
 }
@@ -190,20 +304,36 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const listed = opt('--events')
   const sync = args.includes('--sync') || listed !== undefined
   const [file] = args.filter((a) => !a.startsWith('--'))
-  if (!file || !glad || !['auto', 'required', 'silent', 'any'].includes(audio) || (size && !/^\d+x\d+$/.test(size)) || !(maxSilence > 0) || !(maxFreeze > 0)) {
-    console.error('usage: node tools/verify-mp4.mjs <file.mp4> --glad <file.glad|template.json> [--fps 30] [--size <w>x<h>] [--audio auto|required|silent|any] [--audio-codec auto|aac|opus] [--max-silence 3] [--max-freeze 1.5] [--sync] [--events <list.json>] [--json]')
+  if (
+    !file ||
+    !glad ||
+    !['auto', 'required', 'silent', 'any'].includes(audio) ||
+    (size && !/^\d+x\d+$/.test(size)) ||
+    !(maxSilence > 0) ||
+    !(maxFreeze > 0)
+  ) {
+    console.error(
+      'usage: node tools/verify-mp4.mjs <file.mp4> --glad <file.glad|template.json> [--fps 30] [--size <w>x<h>] [--audio auto|required|silent|any] [--audio-codec auto|aac|opus] [--max-silence 3] [--max-freeze 1.5] [--sync] [--events <list.json>] [--json]',
+    )
     process.exit(2)
   }
   if (!hasFfmpeg()) {
     console.error('verify-mp4: ffprobe and ffmpeg are needed on PATH')
     process.exit(2)
   }
-  const data = JSON.parse(readFileSync(glad, 'utf8'))
+  const data = await readDocument(glad)
   const expected = await expectedFromDocument(data, { fps, size, audio, audioCodec })
   const report = await verifyMp4(file, expected, {
     maxSilence,
     maxFreeze,
-    ...(sync ? { events: listed ? listedEvents(JSON.parse(readFileSync(listed, 'utf8'))) : soundEvents(data), clips: listed ? [] : await clipSounds(data) } : {}),
+    ...(sync
+      ? {
+          events: listed
+            ? listedEvents(JSON.parse(readFileSync(listed, 'utf8')))
+            : soundEvents(data),
+          clips: listed ? [] : await clipSounds(data),
+        }
+      : {}),
   })
   console.log(json ? JSON.stringify(report, null, 2) : formatVerify(report))
   process.exit(report.ok ? 0 : 1)

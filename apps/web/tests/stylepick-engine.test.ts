@@ -25,7 +25,7 @@ function packageData(): ReadData & { paths: string[] } {
 
 const doc = (): ArtboardDocument =>
   ({
-    schema: 3,
+    schema: 4,
     id: 'd',
     kind: 'design',
     name: 'Doc',

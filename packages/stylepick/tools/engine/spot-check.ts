@@ -78,7 +78,7 @@ if (import.meta.main) {
   const sections = SAMPLES.map(([title, kind, id]) => {
     const t = JSON.parse(readFileSync(join(TEMPLATES, `${id}.json`), 'utf8'))
     const doc = {
-      schema: 3,
+      schema: 4,
       id,
       name: t.name,
       width: t.width,

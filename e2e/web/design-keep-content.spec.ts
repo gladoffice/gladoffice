@@ -9,6 +9,7 @@ import { resolve } from 'node:path'
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { createDocument, createImage, createText } from '../../packages/artboard/src/utils/factory'
 import { dropFile, fallbackFileApis, repoRoot, saveDownload } from './helpers'
+import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
 
 const FLYER = 'Aangan Diya Color Notebook'
 const SITE = 'Cusco Andean Weavers Cooperative Website'
@@ -19,8 +20,8 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-async function openDesign(page: Page, name: string, doc: unknown): Promise<FrameLocator> {
-  await dropFile(page, name, Buffer.from(JSON.stringify(doc)), 'application/vnd.gladoffice+json')
+async function openDesign(page: Page, name: string, doc: object): Promise<FrameLocator> {
+  await dropFile(page, name, gladBytes(doc), GLAD_MIME)
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 30_000,
@@ -118,9 +119,9 @@ test("applying a design template keeps a design's content", async ({ page }, tes
   await expect(pages.nth(0)).toContainText('Jazz night')
   await expect(pages.nth(0)).toContainText('Harbour Hall')
   await expect(pages.nth(0).locator(`img[src="${PNG}"]`)).toHaveCount(1)
-  const saved = JSON.parse(
-    (await saveDownload(page, testInfo, 'kept.glad')).bytes.toString('utf8'),
-  ) as Saved
+  const saved = (await gladDocument(
+    (await saveDownload(page, testInfo, 'kept.glad')).bytes,
+  )) as unknown as Saved
   expect(saved.pages).toHaveLength(2)
   const all = [...savedTexts(saved, 0), ...savedTexts(saved, 1)].join('\n')
   for (const text of [
@@ -191,9 +192,9 @@ test("applying a website template keeps a site's content", async ({ page }, test
   await expect(pages).toHaveCount(2)
   await expect(pages.nth(0)).toContainText('Bright Bakery')
   await expect(pages.nth(1)).toContainText('Visit us')
-  const saved = JSON.parse(
-    (await saveDownload(page, testInfo, 'site.glad')).bytes.toString('utf8'),
-  ) as Saved & { pages: { height?: number }[] }
+  const saved = (await gladDocument(
+    (await saveDownload(page, testInfo, 'site.glad')).bytes,
+  )) as unknown as Saved & { pages: { height?: number }[] }
   expect(saved.kind).toBe('site')
   expect(savedTexts(saved, 0)).toEqual(
     expect.arrayContaining([

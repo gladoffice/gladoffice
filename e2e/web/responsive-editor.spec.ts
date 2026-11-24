@@ -15,6 +15,7 @@ import type {
   Page as DocPage,
 } from '../../packages/artboard/src/types'
 import { dropFile, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 const SHOTS = process.env.GLADOFFICE_SHOTS
 
@@ -191,12 +192,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function openSite(page: Page): Promise<FrameLocator> {
-  await dropFile(
-    page,
-    'Bakery.glad',
-    Buffer.from(JSON.stringify(sampleSite())),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Bakery.glad', gladBytes(sampleSite()), GLAD_MIME)
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 30_000,
@@ -449,12 +445,7 @@ test('an app offers its phone sizes and a tablet', async ({ page }) => {
     ],
   }
   doc.pages[0] = relayoutPage(screen, 390, estimateTextHeight, { kind: 'app', viewportHeight: 844 })
-  await dropFile(
-    page,
-    'App.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'App.glad', gladBytes(doc), GLAD_MIME)
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 30_000,
   })

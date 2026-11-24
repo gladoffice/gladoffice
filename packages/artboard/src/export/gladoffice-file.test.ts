@@ -29,6 +29,11 @@ import type {
   TextElement,
 } from '../types'
 
+/** an element's own fields, for a group or another type built in a test */
+const box = () => {
+  const { shapeId: _s, fill: _f, strokeWidth: _w, ...base } = createShape()
+  return base
+}
 describe('.glad round trip', () => {
   it('serializes and parses back an equivalent document', () => {
     const doc = createDocument({ name: 'My Poster', width: 800, height: 600 })
@@ -44,7 +49,7 @@ describe('.glad round trip', () => {
     doc.kind = 'video'
     const timed = createShape({ time: { start: 1000, end: 2500 } })
     const child = createShape({ time: { end: 800 } })
-    const group = { ...createShape(), type: 'group', children: [child] }
+    const group = { ...box(), type: 'group', children: [child] }
     const bad = createShape({ time: { start: 900, end: 900 } })
     doc.pages[0].elements.push(timed, group as never, bad)
     doc.pages[0].advanceAfter = 4000
@@ -162,8 +167,17 @@ describe('.glad round trip', () => {
 
   it.each([
     ['garbage', 'not json at all'],
-    ['wrong schema', JSON.stringify({ schema: 3, name: 'x', width: 1, height: 1, pages: [] })],
-    ['no pages', JSON.stringify({ schema: 3, name: 'x', width: 100, height: 100, pages: [] })],
+    [
+      'schema 3',
+      JSON.stringify({
+        schema: 3,
+        name: 'x',
+        width: 1,
+        height: 1,
+        pages: [{ id: 'p', background: '#fff', elements: [] }],
+      }),
+    ],
+    ['no pages', JSON.stringify({ schema: 4, name: 'x', width: 100, height: 100, pages: [] })],
     [
       'an earlier schema',
       JSON.stringify({
@@ -177,7 +191,7 @@ describe('.glad round trip', () => {
     [
       'bad element type',
       JSON.stringify({
-        schema: 3,
+        schema: 4,
         name: 'x',
         width: 100,
         height: 100,
@@ -219,7 +233,7 @@ describe('.glad group nesting', () => {
 describe('.glad refusal reasons', () => {
   const file = (elements: unknown[]) =>
     JSON.stringify({
-      schema: 3,
+      schema: 4,
       name: 'x',
       width: 100,
       height: 100,
@@ -366,7 +380,7 @@ describe('pictures in .glad', () => {
 describe('.glad text runs', () => {
   const textDoc = (text: string, extra: Record<string, unknown> = {}) =>
     JSON.stringify({
-      schema: 3,
+      schema: 4,
       name: 'old',
       width: 100,
       height: 100,
@@ -381,11 +395,11 @@ describe('.glad text runs', () => {
 
   it('a text box without runs loads with the same text', () => {
     const doc = parseGladOfficeFile(textDoc('Hello\nworld'))
-    expect(doc.schema).toBe(3)
+    expect(doc.schema).toBe(4)
     const el = doc.pages[0].elements[0] as TextElement
     expect(el.text).toBe('Hello\nworld')
     expect(el.paragraphs).toBeUndefined()
-    expect(JSON.parse(serializeDoc(doc)).schema).toBe(3)
+    expect(JSON.parse(serializeDoc(doc)).schema).toBe(4)
   })
 
   it('a shape path survives save; anything but path commands is dropped', () => {
@@ -466,7 +480,7 @@ describe('untrusted .glad values that reach markup', () => {
   const evil = '400"/><script>alert(1)</script><x a="'
   const fileWith = (elements: unknown[], extra: Record<string, unknown> = {}) =>
     JSON.stringify({
-      schema: 3,
+      schema: 4,
       name: 'x',
       width: 400,
       height: 300,
@@ -666,7 +680,7 @@ describe('roles (template-semantics.md)', () => {
     const title = createText({ text: 'Hello', role: 'title' })
     const pic = createImage({ role: 'picture' })
     const band = {
-      ...createShape({}),
+      ...box(),
       type: 'group' as const,
       role: 'section' as const,
       section: 'hero' as const,
@@ -700,19 +714,6 @@ describe('roles (template-semantics.md)', () => {
 
 describe('visual style fields (template-semantics.md, Visual styles)', () => {
   const params = { wobble: 0.4, pressure: 0.6, grain: 0.2, taper: 0.5, segment: 0 }
-  const items = {
-    colour: 'ink-paper',
-    fonts: 'serif-classic',
-    lines: 'hand-drawn',
-    shapes: 'soft',
-    layout: 'airy',
-    motion: 'calm',
-    texture: 'paper',
-    ornaments: 'botanical',
-    icons: 'line',
-    charts: 'minimal',
-    photos: 'warm',
-  }
 
   it('deco, ornament kinds, custom properties, drawn lines and the design survive saving', () => {
     const doc = createDocument({ name: 'Styled', width: 1920, height: 1080 })
@@ -744,28 +745,6 @@ describe('visual style fields (template-semantics.md, Visual styles)', () => {
     const back = parseGladOfficeFile(serializeDoc(doc))
     expect(back.design).toEqual(doc.design)
     expect(back.pages).toEqual(doc.pages)
-  })
-
-  it('an old style record loads as design items', () => {
-    const doc = createDocument({ name: 'Old', width: 800, height: 600 })
-    const raw = JSON.parse(serializeDoc(doc))
-    raw.style = { id: 'ukiyo-e', items, version: 4, photoColour: true }
-    raw.stylePictures = { seed: 'poster-bold', styles: ['ukiyo-e'] }
-    const back = parseGladOfficeFile(JSON.stringify(raw))
-    const { texture: _t, ornaments: _o, layout: _l, ...kept } = items
-    expect(back.design).toEqual({ items: kept, version: 4, photoColour: true })
-    expect('style' in back).toBe(false)
-    expect('stylePictures' in back).toBe(false)
-    // without photo colour, and a malformed old record is only dropped
-    raw.style = { id: 'ukiyo-e', items, version: 4, photoColour: false }
-    expect(parseGladOfficeFile(JSON.stringify(raw)).design).toEqual({ items: kept, version: 4 })
-    raw.style = { id: 'ukiyo-e', items: { colour: 3 }, version: 4 }
-    const dropped = parseGladOfficeFile(JSON.stringify(raw))
-    expect([dropped.design, 'style' in dropped]).toEqual([undefined, false])
-    // a file with both keeps its design
-    raw.style = { id: 'ukiyo-e', items, version: 4 }
-    raw.design = { items: { fonts: 'serif-classic' }, version: 5 }
-    expect(parseGladOfficeFile(JSON.stringify(raw)).design).toEqual(raw.design)
   })
 
   it('a library picture name survives saving and a malformed one is dropped', () => {

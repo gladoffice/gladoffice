@@ -10,7 +10,7 @@
 import { basename, dirname, extname, join } from 'node:path'
 import { unzipSync } from 'fflate'
 import { exportsToSlides } from '@gladoffice/artboard/export/formats'
-import { serializeDoc } from '@gladoffice/artboard/export/gladoffice-file'
+import { writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { resolveOutput, writeChecked } from '../fs'
@@ -224,7 +224,7 @@ async function projectFile({ input, ctx }: ExportCall): Promise<Produced> {
       suggestion: 'open the deck in the GladOffice app and save it as a project file there',
     })
   return {
-    bytes: new TextEncoder().encode(serializeDoc(doc)),
+    bytes: await writeGlad(doc),
     detail: { format: 'glad', kind: doc.kind, pages: doc.pages.length },
   }
 }

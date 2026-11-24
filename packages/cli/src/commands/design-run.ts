@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult, type IssueDraft } from '../check'
@@ -40,7 +40,7 @@ import { templateMusic } from '@gladoffice/artboard/utils/template-sound'
 import type { AudioClip } from '@gladoffice/artboard/types'
 import { SubtitleSourceError, readSubtitleFiles } from '../formats/design-captions'
 import { motionHints, videoHints, videoOutline, videoSize } from '../formats/design-video'
-import { assertAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { assertAllowed, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { RESEND, opSuggestion, type OpFailure } from '../op-errors'
 import { runApplyBatch } from '../batch'
 import { pictureLibrary } from '../resources'
@@ -88,12 +88,12 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   }
 }
 
-function load(
+async function load(
   file: string | undefined,
   ctx: CommandContext,
-): { path: string; doc: ArtboardDocument } {
+): Promise<{ path: string; doc: ArtboardDocument }> {
   const path = resolveInput(file, ctx)
-  return { path, doc: parseDesign(readFileSync(path, 'utf8'), path) }
+  return { path, doc: await parseDesign(readInput(path), path) }
 }
 
 /** `--page`: a 0-based page of the document, or undefined */
@@ -112,8 +112,12 @@ function pageFlag(args: ParsedArgs, doc: ArtboardDocument): number | undefined {
   return only
 }
 
-function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
-  const { path, doc } = load(file, ctx)
+async function read(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const { path, doc } = await load(file, ctx)
   const only = pageFlag(args, doc)
   const summary = describeDesign(doc, only)
   const head = `${basename(path)}: "${summary.name}", ${summary.kind}, ${summary.width}x${summary.height}, ${summary.pageCount} page(s), ${summary.elementCount} element(s)${summary.fields.length ? `, fields: ${summary.fields.join(', ')}` : ''}`
@@ -153,7 +157,7 @@ async function apply(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc } = load(file, ctx)
+  const { path, doc } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'design')
   const {
@@ -194,7 +198,7 @@ async function apply(
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
-  await writeChecked(output, serializeDesign(result.doc))
+  await writeChecked(output, await serializeDesign(result.doc))
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${errors.length ? `; ${errors.length} validation error(s), see detail.check` : ''}`,
     outputPath: output,
@@ -257,7 +261,7 @@ async function check(
   const path = resolveInput(file, ctx)
   let doc: ArtboardDocument
   try {
-    doc = parseDesign(readFileSync(path, 'utf8'), path)
+    doc = await parseDesign(readInput(path), path)
   } catch (err) {
     return checkResult(
       path,
@@ -429,7 +433,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     }
     detail.designMd = doc.design?.items
   }
-  await writeChecked(output, serializeDesign(doc))
+  await writeChecked(output, await serializeDesign(doc))
   const s = describeDesign(doc)
   return {
     summary: `created ${basename(output)} (${s.width}x${s.height}, ${s.pageCount} page(s), ${s.elementCount} element(s))`,
@@ -470,7 +474,7 @@ async function save(path: string, doc: ArtboardDocument, args: ParsedArgs, ctx: 
   })
   const errors = checkDesign(doc).filter((i) => i.level === 'error')
   const dry = flagBool(args, 'dry-run')
-  if (!dry) await writeChecked(output, serializeDesign(doc))
+  if (!dry) await writeChecked(output, await serializeDesign(doc))
   return { output, dry, errors: errors.length, check: checkReport(errors) }
 }
 
@@ -649,7 +653,7 @@ async function applyTemplate(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc } = load(file, ctx)
+  const { path, doc } = await load(file, ctx)
   const template = templateFlag(args, ctx)
   if (!template)
     throw new CliError(EXIT.usage, 'missing --template <id|file.json>', undefined, {
@@ -675,7 +679,7 @@ async function write(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc } = load(file, ctx)
+  const { path, doc } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx, 'content')
   let input: unknown
   try {

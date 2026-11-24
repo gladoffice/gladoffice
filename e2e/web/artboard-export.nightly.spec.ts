@@ -12,6 +12,7 @@ import {
   createText,
 } from '../../packages/artboard/src/utils/factory'
 import { dropFile, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 async function designReady(page: Page) {
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
@@ -33,12 +34,7 @@ async function openDesign(page: Page) {
   const second = createPage('#00ff00')
   second.elements = [createText({ text: 'Second page', x: 20, y: 20, width: 360, fontSize: 32 })]
   doc.pages.push(second)
-  await dropFile(
-    page,
-    'Readback.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Readback.glad', gladBytes(doc), GLAD_MIME)
   const frame = await designReady(page)
   await expect(frame.getByText('Hello export').first()).toBeVisible()
   return frame

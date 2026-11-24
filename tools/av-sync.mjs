@@ -24,6 +24,18 @@ const { planAudio } = await import('@gladoffice/artboard/export/video/audio-plan
 const { isSfxId, renderSfx } = await import('@gladoffice/music-core/sfx')
 const { fft } = await import('@gladoffice/audio-core/fft')
 const { probeMedia } = await import('@gladoffice/artboard/media/probe')
+const { readGlad } = await import('@gladoffice/artboard/export/glad-package')
+const { isGladPackage } = await import('@gladoffice/platform/zip-head')
+
+/**
+ * A video document from a file: a .glad package (docs/spec/editors/design.md, The .glad file)
+ * or a template's JSON.
+ * @param {string} path
+ */
+export async function readDocument(path) {
+  const bytes = new Uint8Array(readFileSync(path))
+  return isGladPackage(bytes) ? readGlad(bytes) : JSON.parse(new TextDecoder().decode(bytes))
+}
 
 /** events closer than this, ms, are one */
 const MERGE_MS = 60
@@ -342,7 +354,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error('usage: node tools/av-sync.mjs <file.glad|template.json> [--json]')
     process.exit(2)
   }
-  const data = JSON.parse(readFileSync(file, 'utf8'))
+  const data = await readDocument(file)
   const events = soundEvents(data)
   const clips = await clipSounds(data)
   const short = (src) => (src.startsWith('data:') ? `${src.slice(0, src.indexOf(','))},…` : src)
@@ -350,7 +362,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     args.includes('--json')
       ? JSON.stringify(
           {
-            events: events.map((e) => ({ ...e, sounds: e.sounds.map((s) => ({ ...s, src: short(s.src) })) })),
+            events: events.map((e) => ({
+              ...e,
+              sounds: e.sounds.map((s) => ({ ...s, src: short(s.src) })),
+            })),
             notChecked: clips,
           },
           null,

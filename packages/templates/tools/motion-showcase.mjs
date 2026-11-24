@@ -49,8 +49,8 @@ if (missing.length) {
 if (!check) {
   mkdirSync(out, { recursive: true })
   for (const { doc } of docs) {
-    const file = showcase.showcaseFile(doc)
-    writeFileSync(join(out, file.name), file.text)
+    const file = await showcase.showcaseFile(doc)
+    writeFileSync(join(out, file.name), file.bytes)
   }
   console.log(`Wrote ${docs.length} files to ${out}`)
 }

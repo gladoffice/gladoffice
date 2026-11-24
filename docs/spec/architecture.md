@@ -1799,14 +1799,15 @@ the picture site`, `a picture's name gives its picture site`).
     command line and MCP server (coming: the npm package is not published yet), and the
     licences. Served as `text/plain; charset=utf-8`.
   - **`agents.md`** (`apps/web/public/agents.md`, `text/markdown; charset=utf-8`): a
-    guide for an AI that writes a `.glad` file for a user to open: the document, page and
+    guide for an AI that writes a `.glad` file for a user to open: the package (a ZIP with
+    a stored `mimetype` first and `document.json`, editors/design.md › The .glad file), the document, page and
     element fields the file reader takes, the defaults it fills, rich text, links,
     animations, GladOffice fonts (the families of the font site's `manifest.json`),
     pictures (data URLs, an SVG drawing where there is no picture; never an empty
     frame, ai.md No empty picture frames, nor a remote address), a complete example
     per kind (design, deck, site, app), the shortest file that opens, and how the user
     opens it. For Word, Excel and PowerPoint it says to write standard Office files.
-  - **The `.glad` JSON Schema** (`schema/glad.json`, and `schema/glad-3.json` pinned to
+  - **The `.glad` JSON Schema** of a package's `document.json` (`schema/glad.json`, and `schema/glad-4.json` pinned to
     the format's version; `application/schema+json`), JSON Schema 2020-12, generated at
     build time by `gladSchema()` (`packages/artboard/src/export/glad-schema.ts`) from the
     tables `parseGladOfficeFile` uses. It constrains exactly what decides whether a file
@@ -2117,7 +2118,7 @@ Nothing is published to npm yet. When the `gladoffice` package is published, a
 prerelease goes out under the `alpha` or `beta` dist-tag (`npm publish --tag alpha`),
 never under `latest`.
 
-Format and schema versions (`.glad` schema 3, music schema 1), protocol versions
+Format and schema versions (`.glad` schema 4, music schema 1), protocol versions
 (bridge protocol v1) and feature generations ("responsive v2", "motion v3") are not
 release versions and keep their own numbers.
 

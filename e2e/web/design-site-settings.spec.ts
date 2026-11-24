@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { strFromU8, unzipSync } from 'fflate'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 import { dropFile, fallbackFileApis, fileMenuItem, saveDownload } from './helpers'
+import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -16,12 +17,7 @@ test('Website settings are saved with the website and written into its export', 
 }, testInfo) => {
   const doc = { ...createDocument({ width: 1440, height: 900, name: 'Bakery' }), kind: 'site' }
   doc.pages[0]!.elements = [createText({ id: 'hello', text: 'Fresh bread', x: 80, y: 120 })]
-  await dropFile(
-    page,
-    'Bakery.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Bakery.glad', gladBytes(doc), GLAD_MIME)
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
   const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
   await expect(frame.locator('[data-el-id="hello"]').first()).toBeVisible({ timeout: 30_000 })
@@ -40,7 +36,7 @@ test('Website settings are saved with the website and written into its export', 
   await dialog.locator('[data-site-save]').click()
   await expect(dialog).toBeHidden()
   const saved = await saveDownload(page, testInfo, 'Bakery.glad')
-  const file = JSON.parse(await readFile(saved.path, 'utf8'))
+  const file = await gladDocument(await readFile(saved.path))
   expect(file.site).toEqual({
     title: 'Corner Bakery',
     description: 'Fresh bread every morning.',

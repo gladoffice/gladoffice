@@ -7,8 +7,8 @@ import type { SaveFormat } from '@gladoffice/platform'
 import type { DocKind } from '../types'
 
 export const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
-/** Media type of `.glad` files (a JSON snapshot of the design). */
-export const GLADOFFICE_MIME = 'application/vnd.gladoffice+json'
+/** Media type of `.glad` files: a ZIP package (docs/spec/editors/design.md, The .glad file). */
+export const GLADOFFICE_MIME = 'application/vnd.gladoffice.design+zip'
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const PPTX_TYPES: Record<string, string> = {
   pptm: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',

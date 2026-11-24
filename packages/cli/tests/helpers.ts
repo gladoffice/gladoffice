@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterAll } from 'vitest'
+import { readGlad, writeGlad } from '@gladoffice/artboard/export/glad-package'
+import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { runCli, type RunOptions } from '../src/cli'
 
 interface CapturedRun {
@@ -40,6 +42,19 @@ export function tempDir(): string {
   const dir = mkdtempSync(join(tmpdir(), 'gladoffice-test-'))
   tempDirs.push(dir)
   return dir
+}
+
+/**
+ * a `.glad` file as its document (docs/spec/editors/design.md, The .glad file), untyped as
+ * `JSON.parse` is, so a test can edit it freely
+ */
+export const readGladFile = (path: string): Promise<any> =>
+  readGlad(new Uint8Array(readFileSync(path)))
+
+/** a document (a JSON source in the test) written as a `.glad` package */
+export async function writeGladFile(path: string, doc: unknown): Promise<string> {
+  writeFileSync(path, await writeGlad(doc as ArtboardDocument))
+  return path
 }
 
 /** A valid PDF with real Helvetica text, one page per entry; enough for page counting, text reading and conversion. */
@@ -127,7 +142,10 @@ export function tinyGlb(): string {
 }
 
 /** the business deck of pptx-engine's fixtures (5 slides, a picture) */
-export const BUSINESS_DECK = join(__dirname, '../../pptx-engine/tests/fixtures/01_standard_business.pptx')
+export const BUSINESS_DECK = join(
+  __dirname,
+  '../../pptx-engine/tests/fixtures/01_standard_business.pptx',
+)
 
 /** the main part's content type of each PowerPoint form the Slides editor opens */
 const DECK_TYPES = {

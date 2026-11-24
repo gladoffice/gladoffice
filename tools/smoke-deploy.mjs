@@ -59,9 +59,8 @@ const FILES = [
   { name: 'smoke.md', text: '# Smoke\n\nGladOffice opens Markdown.\n', kind: 'code' },
   {
     name: 'smoke.glad',
-    // the shortest file that opens (apps/web/public/agents.md)
-    text: JSON.stringify({
-      schema: 3,
+    // the shortest document that opens (apps/web/public/agents.md), saved as a .glad package
+    doc: {
       name: 'Smoke',
       id: 'smoke',
       width: 1080,
@@ -75,10 +74,20 @@ const FILES = [
           ],
         },
       ],
-    }),
+    },
     kind: 'design',
   },
 ]
+/**
+ * A document as a .glad package (docs/spec/editors/design.md, The .glad file), by the app's own
+ * writer
+ * @param {object} doc
+ */
+async function gladBytes(doc) {
+  await import('../packages/templates/tools/lib/ts-imports.mjs')
+  const { writeGlad } = await import('../packages/artboard/src/export/glad-package.ts')
+  return writeGlad(/** @type {any} */ (doc))
+}
 const LEGACY_DOC = 'packages/file-parse/tests/fixtures/legacy-sample.doc'
 /** editors drawn in the page itself, not in a frame */
 const PAGE_KINDS = new Set(['code', 'music'])
@@ -471,9 +480,11 @@ const CHECKS = {
       await page.goto(sites.main)
       const opened = []
       for (const file of FILES) {
-        const bytes = file.text
-          ? Buffer.from(file.text)
-          : readFileSync(resolve(repoRoot, /** @type {string} */ (file.path)))
+        const bytes = file.doc
+          ? await gladBytes(file.doc)
+          : file.text
+            ? Buffer.from(file.text)
+            : readFileSync(resolve(repoRoot, /** @type {string} */ (file.path)))
         await dropFile(page, file.name, bytes)
         await editorShown(page, file.kind, 120_000)
         opened.push(`${file.name} → ${file.kind}`)

@@ -40,6 +40,8 @@ o slides audit deck.pptx --json > /dev/null
 
 echo "== gladoffice"
 o design create --blank 1080x1080 --name Smoke --out s.glad --json > /dev/null
+# a .glad is a ZIP package (docs/spec/editors/design.md, The .glad file)
+node -e 'if(require("fs").readFileSync("s.glad").subarray(0,4).toString("latin1")!=="PK\x03\x04")throw new Error("s.glad is not a package")'
 echo '[{"op":"addElement","page":0,"element":{"type":"text","id":"t","text":"Hello {{Name}}","x":80,"y":80,"width":900}},{"op":"fillFields","values":{"Name":"Ada"}},{"op":"setFill","page":0,"fill":"#202830"}]' > o-ops.json
 o design apply s.glad --ops o-ops.json --json > /dev/null
 o design read s.glad --json | node -e 'const r=JSON.parse(require("fs").readFileSync(0));const e=r.detail.pages[0].elements[0];if(e.text!=="Hello Ada")throw new Error(JSON.stringify(e));console.log("gladoffice ok:",e.text)'

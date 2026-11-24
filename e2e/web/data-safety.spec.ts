@@ -19,6 +19,7 @@ import {
 } from './helpers'
 import { cell, openSheet } from './sheets-helpers'
 import { independentlyReadPdfText, openPdf, subsetPdf } from './pdf-helpers'
+import { GLAD_MIME, gladBytes, gladText } from './glad-file'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -56,6 +57,8 @@ async function recoveryBytes(page: Page, name: string): Promise<Uint8Array | nul
 }
 
 const utf8 = (bytes: Uint8Array | null) => (bytes ? new TextDecoder().decode(bytes) : '')
+/** a recovered design's document.json (a .glad package; design.md, The .glad file) */
+const gladCopy = (bytes: Uint8Array | null) => (bytes ? gladText(bytes) : '')
 
 async function zipText(bytes: Uint8Array | null): Promise<string> {
   if (!bytes) return ''
@@ -153,19 +156,15 @@ const cases: Case[] = [
     async edit(page) {
       const doc = createDocument({ width: 1280, height: 720 })
       if (kind === 'slides') (doc as { kind?: string }).kind = 'deck'
-      await dropFile(
-        page,
-        `crash-${kind}.glad`,
-        Buffer.from(JSON.stringify(doc)),
-        'application/vnd.gladoffice+json',
-      )
+      await dropFile(page, `crash-${kind}.glad`, gladBytes(doc), GLAD_MIME)
       const frame = await editor(page, kind)
       await page.keyboard.press('Escape')
       await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
       await insertSlideShape(frame, 'rect')
       await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
     },
-    holds: async (bytes) => /"rect"/.test(utf8(bytes)),
+    // a rect is the default shape, left out of the file: the new shape is what shows
+    holds: async (bytes) => /"type":"shape"/.test(gladCopy(bytes)),
   })),
   {
     kind: 'pdf',
@@ -241,12 +240,7 @@ test('slides: a text box still being typed in survives a browser crash', async (
   const doc = createDocument({ width: 1280, height: 720 })
   ;(doc as { kind?: string }).kind = 'deck'
   doc.pages[0]!.elements.push(createText({ id: 'note', text: 'Draft', width: 600 }))
-  await dropFile(
-    page,
-    'crash-typing.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'crash-typing.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'slides')
   const box = frame.locator('[data-artboard-page]:not([data-page-thumb] *) [data-el-type="text"]')
   await box.first().dblclick()
@@ -255,7 +249,7 @@ test('slides: a text box still being typed in survives a browser crash', async (
   const editing = frame.locator('[contenteditable="true"][role="textbox"]')
   await expect(editing).toBeFocused()
   await expect
-    .poll(async () => utf8(await recoveryBytes(page, 'crash-typing.glad')).includes(marker), {
+    .poll(async () => gladCopy(await recoveryBytes(page, 'crash-typing.glad')).includes(marker), {
       timeout: 20_000,
     })
     .toBe(true)

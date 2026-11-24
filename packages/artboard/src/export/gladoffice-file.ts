@@ -4,8 +4,6 @@
 import { sanitizeLayout } from '../layout/sanitize'
 import { sanitizeForm, sanitizeResult } from '../form/glad'
 import {
-  CHART_MARKERS,
-  CHART_STYLE_RANGES,
   DECO_KINDS,
   ICON_LIBRARIES,
   ICON_WEIGHTS,
@@ -16,12 +14,10 @@ import {
   DESIGN_ITEMS,
   FORM_CONTROLS,
   SCHEME_ROLES,
-  STYLE_ITEMS,
   TEXTURE_KINDS,
   type ArtboardDocument,
   type CanvasElement,
   type CellBorder,
-  type ChartElement,
   type MediaElement,
   type MusicTrim,
   type EmbedElement,
@@ -47,7 +43,7 @@ import { keepSite } from '../site/settings'
 import { SHADOW_ALIGNS } from '../utils/shadow'
 import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
-import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
+import { CHART_TYPES } from '../chart/data'
 import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
@@ -70,6 +66,9 @@ import {
   GLAD_MUSIC_SCORE,
   GLAD_SCHEMA_VERSION,
 } from './glad-schema'
+import { sanitizeChart } from './glad-chart'
+import { checkSchemaAndFields } from './glad-strict'
+import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
 
 const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
 const DECO_SET = new Set<unknown>(DECO_KINDS)
@@ -79,12 +78,16 @@ const COMPOUNDS = new Set<unknown>(['dbl', 'thickThin', 'thinThick', 'tri'])
 const PAGE_ROLE_SET = new Set<unknown>(PAGE_ROLES)
 const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
 
-/** .glad project files — plain JSON snapshots of the document model, schema 3. */
+/**
+ * A `.glad` package's `document.json` (docs/spec/editors/design.md, The .glad file): the
+ * document model, schema 4, without the fields equal to their default (glad-defaults.ts).
+ * The package around it is glad-package.ts.
+ */
 
 /** Serialize a document for saving: an unchanged document gives the same text (edits stamp
  * `updatedAt`, saving does not). */
 export function serializeDoc(doc: ArtboardDocument): string {
-  return JSON.stringify({ ...doc, schema: GLAD_SCHEMA_VERSION }, null, 0)
+  return JSON.stringify(omitDefaults({ ...doc, schema: GLAD_SCHEMA_VERSION }))
 }
 
 // the reader's gate, which the published JSON Schema is made from (glad-schema.ts)
@@ -234,80 +237,8 @@ function sanitizeEmbed(el: EmbedElement) {
 }
 
 const CHART_TYPE_SET = new Set<string>(CHART_TYPES)
-const CHART_MARKER_SET = new Set<string>(CHART_MARKERS)
 const ICON_LIBRARY_SET = new Set<string>(ICON_LIBRARIES)
 const ICON_WEIGHT_SET = new Set<string>(ICON_WEIGHTS)
-const inRange = (v: unknown, min: number, max: number): v is number =>
-  isFiniteNumber(v) && v >= min && v <= max
-const LEGENDS = new Set(['none', 'bottom', 'top', 'right', 'left'])
-const GROUPINGS = new Set(['clustered', 'stacked', 'percent'])
-const PALETTE_NAMES = new Set(Object.keys(CHART_PALETTES))
-
-/** Keep a chart's data in shape: strings, finite numbers or null, colours, known options. */
-function sanitizeChart(el: ChartElement) {
-  const c = el.chart as unknown as Record<string, unknown>
-  const str = (v: unknown, max = 500) => (typeof v === 'string' ? v.slice(0, max) : '')
-  const color = (v: unknown) => (isPlainColor(v) ? v : undefined)
-  const categories = (c.categories as unknown[]).slice(0, 1000).map((v) => str(v))
-  const series = (c.series as unknown[]).slice(0, 255).flatMap((raw) => {
-    if (!raw || typeof raw !== 'object') return []
-    const s = raw as Record<string, unknown>
-    const values = categories.map((_, i) => {
-      const v = Array.isArray(s.values) ? s.values[i] : null
-      return isFiniteNumber(v) ? v : null
-    })
-    const out: ChartElement['chart']['series'][number] = { name: str(s.name), values }
-    const own = color(s.color)
-    if (own) out.color = own
-    if (Array.isArray(s.pointColors))
-      out.pointColors = categories.map((_, i) => color((s.pointColors as unknown[])[i]) ?? null)
-    // a combo chart's series layout (docs/spec/editors.md, Charts)
-    if (s.plot === 'column' || s.plot === 'line') out.plot = s.plot
-    if (typeof s.secondary === 'boolean') out.secondary = s.secondary
-    return [out]
-  })
-  const axis = c.axisTitles as Record<string, unknown> | undefined
-  el.chart = {
-    type: c.type as ChartElement['chart']['type'],
-    ...(GROUPINGS.has(c.grouping as string)
-      ? { grouping: c.grouping as ChartElement['chart']['grouping'] }
-      : {}),
-    categories,
-    series: series.length ? series : [{ name: '', values: categories.map(() => null) }],
-    ...(c.title ? { title: str(c.title) } : {}),
-    legend: LEGENDS.has(c.legend as string)
-      ? (c.legend as ChartElement['chart']['legend'])
-      : 'bottom',
-    ...(c.threeD === true ? { threeD: true } : {}),
-    ...(c.dataLabels === true ? { dataLabels: true } : {}),
-    ...(c.gridlines === true ? { gridlines: true } : {}),
-    ...(axis && typeof axis === 'object' && (axis.category || axis.value)
-      ? {
-          axisTitles: {
-            ...(axis.category ? { category: str(axis.category) } : {}),
-            ...(axis.value ? { value: str(axis.value) } : {}),
-          },
-        }
-      : {}),
-    ...(PALETTE_NAMES.has(c.palette as string)
-      ? { palette: c.palette as ChartElement['chart']['palette'] }
-      : {}),
-    ...(isFontFamilyName(c.fontFamily) ? { fontFamily: c.fontFamily } : {}),
-    ...(color(c.background) ? { background: color(c.background) } : {}),
-    ...(Number.isInteger(c.style) && (c.style as number) >= 1 && (c.style as number) <= 9
-      ? { style: c.style as number }
-      : {}),
-    ...(color(c.color) ? { color: color(c.color) } : {}),
-    // the style fields (docs/spec/editors.md, Charts › Style fields)
-    ...(inRange(c.lineWidth, ...CHART_STYLE_RANGES.lineWidth) ? { lineWidth: c.lineWidth } : {}),
-    ...(inRange(c.barRadius, ...CHART_STYLE_RANGES.barRadius) ? { barRadius: c.barRadius } : {}),
-    ...(color(c.gridColor) ? { gridColor: color(c.gridColor) } : {}),
-    ...(inRange(c.fontSize, ...CHART_STYLE_RANGES.fontSize) ? { fontSize: c.fontSize } : {}),
-    ...(CHART_MARKER_SET.has(c.marker as string)
-      ? { marker: c.marker as ChartElement['chart']['marker'] }
-      : {}),
-  }
-}
 
 const ROLES = new Set<string>(['title', 'subtitle', 'body', 'body2', 'heading', 'heading2'])
 const KINDS = new Set<string>(GLAD_DOC_KINDS)
@@ -627,15 +558,16 @@ function sanitizeBasics(el: CanvasElement) {
   const e = el as unknown as Record<string, unknown>
   // auto layout and breakpoints (docs/spec/auto-layout.md)
   sanitizeLayout(e, el.type === 'group' ? 'group' : 'element')
-  if (!isFiniteNumber(e.rotation)) e.rotation = 0
-  if (!(isFiniteNumber(e.opacity) && e.opacity >= 0 && e.opacity <= 1)) e.opacity = 1
+  const { element: base, line, shape, image, text } = GLAD_DEFAULTS
+  if (!isFiniteNumber(e.rotation)) e.rotation = base.rotation
+  if (!(isFiniteNumber(e.opacity) && e.opacity >= 0 && e.opacity <= 1)) e.opacity = base.opacity
   if (el.type === 'line') {
-    if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = 3
-    if (!isPlainColor(el.stroke)) el.stroke = '#1f232d'
+    if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = line.strokeWidth
+    if (!isPlainColor(el.stroke)) el.stroke = line.stroke
   } else if (el.type === 'shape') {
-    if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = 0
+    if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = shape.strokeWidth
     if (el.stroke !== undefined && !isPlainColor(el.stroke)) delete el.stroke
-    if (!validFill(el.fill)) el.fill = 'transparent'
+    if (!validFill(el.fill)) el.fill = shape.fill
   } else if (e.strokeWidth !== undefined && !(isFiniteNumber(e.strokeWidth) && e.strokeWidth >= 0))
     delete e.strokeWidth
   if (el.type === 'image') {
@@ -654,33 +586,34 @@ function sanitizeBasics(el: CanvasElement) {
       if (g.accent !== undefined && !isPlainColor(g.accent)) delete g.accent
       if (g.viewBox !== undefined && !isViewBox(g.viewBox)) delete g.viewBox
     }
-    if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0))) el.radius = 0
+    if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0)))
+      el.radius = image.radius
     // a mask is a shape of the library, or nothing (utils/mask.ts)
     if (e.mask !== undefined && !isShapeId(e.mask)) delete e.mask
     // a library picture's file name, or nothing (editors.md, Library pictures)
     for (const key of ['picture', 'pictureOrigin'])
       if (e[key] !== undefined && !(typeof e[key] === 'string' && PICTURE_NAME.test(e[key])))
         delete e[key]
-    for (const k of ['cropX', 'cropY'] as const) if (!isFiniteNumber(el[k])) el[k] = 0.5
+    for (const k of ['cropX', 'cropY'] as const) if (!isFiniteNumber(el[k])) el[k] = image[k]
     sanitizeLiving(e) // Living Photo: cleaned, or dropped (living-photo.md, 2)
-    if (!(isFiniteNumber(el.cropScale) && el.cropScale > 0)) el.cropScale = 1
+    if (!(isFiniteNumber(el.cropScale) && el.cropScale > 0)) el.cropScale = image.cropScale
   }
   sanitizeSlot(el) // a slot is an empty frame's, a fit a video's (docs/spec/video.md, 11, Slots)
   // text that reaches markup: a weight is a number, a family a plain name
   if (el.type === 'text' || el.type === 'table') {
-    if (!isFontWeight(el.fontWeight)) el.fontWeight = 400
-    if (!isFontFamilyName(el.fontFamily)) el.fontFamily = 'Inter'
-    if (!isPlainColor(el.color)) el.color = '#000000'
+    if (!isFontWeight(el.fontWeight)) el.fontWeight = text.fontWeight
+    if (!isFontFamilyName(el.fontFamily)) el.fontFamily = text.fontFamily
+    if (!isPlainColor(el.color)) el.color = text.color
   }
   for (const k of ['backgroundColor', 'strokeColor', 'borderColor'])
     if (e[k] !== undefined && !isPlainColor(e[k])) delete e[k]
   if (e.shadow !== undefined && !validShadow(e.shadow)) delete e.shadow
   // what the canvas writes into a style attribute: known words and finite numbers
   if (el.type === 'text' || el.type === 'table') {
-    if (!ALIGNS.has(el.align)) el.align = 'left'
-    if (!(isFiniteNumber(el.fontSize) && el.fontSize > 0)) el.fontSize = 24
-    if (!isFiniteNumber(el.lineHeight)) el.lineHeight = 1.25
-    if (!isFiniteNumber(el.letterSpacing)) el.letterSpacing = 0
+    if (!ALIGNS.has(el.align)) el.align = text.align
+    if (!(isFiniteNumber(el.fontSize) && el.fontSize > 0)) el.fontSize = text.fontSize
+    if (!isFiniteNumber(el.lineHeight)) el.lineHeight = text.lineHeight
+    if (!isFiniteNumber(el.letterSpacing)) el.letterSpacing = text.letterSpacing
   }
   if (el.type === 'text' && el.textTransform !== undefined && !TRANSFORMS.has(el.textTransform))
     delete el.textTransform
@@ -1145,28 +1078,6 @@ function sanitizeExtras(doc: ArtboardDocument) {
       )
     if (!ok) delete (raw.design as Record<string, unknown>).imported
   }
-  // an older file's whole style becomes its design items (texture, ornaments and layout
-  // are no longer items); a malformed one is only dropped
-  if (raw.style !== undefined) {
-    const st = raw.style as Record<string, unknown> | null
-    const items = st?.items as Record<string, unknown> | undefined
-    const ok =
-      !!st &&
-      typeof st.id === 'string' &&
-      !!items &&
-      typeof items === 'object' &&
-      STYLE_ITEMS.every((k) => typeof items[k] === 'string') &&
-      isFiniteNumber(st.version)
-    if (ok && raw.design === undefined)
-      raw.design = {
-        items: Object.fromEntries(DESIGN_ITEMS.map((k) => [k, items[k]])),
-        version: st.version,
-        ...(st.photoColour === true ? { photoColour: true } : {}),
-      }
-    delete raw.style
-  }
-  // pictures no longer follow a style (docs/spec/editors.md, Library pictures)
-  delete raw.stylePictures
   // the deck's theme: every colour slot and both fonts, or none
   if (raw.theme !== undefined) {
     const th = raw.theme as Record<string, unknown> | null
@@ -1278,7 +1189,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
   }
 }
 
-/** Parse + validate a .glad file. Throws on anything malformed. */
+/** Parse + validate a .glad package's `document.json`. Throws on anything malformed. */
 export function parseGladOfficeFile(text: string): ArtboardDocument {
   /** The refusal names what is wrong, so the person (or the AI) opening it knows why. */
   const fail = (reason: string): never => {
@@ -1295,7 +1206,10 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail('not a JSON object')
   const d = raw as Record<string, unknown>
 
-  if (d.schema !== GLAD_SCHEMA_VERSION) fail(`schema is not ${GLAD_SCHEMA_VERSION}`)
+  // a newer schema is refused whole; schema 4 holds only known fields (glad-strict.ts)
+  checkSchemaAndFields(d, fail)
+  // the fields the writer left out as defaults come back first (glad-defaults.ts)
+  fillDefaults(d)
   if (typeof d.name !== 'string') fail('no name')
   if (!isFiniteNumber(d.width) || d.width <= 0) fail('no width')
   if (!isFiniteNumber(d.height) || d.height <= 0) fail('no height')
@@ -1325,7 +1239,7 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
   sanitizeExtras(doc)
   return {
     ...doc,
-    schema: 3,
+    schema: GLAD_SCHEMA_VERSION,
     createdAt: isFiniteNumber(d.createdAt) ? d.createdAt : now,
     updatedAt: isFiniteNumber(d.updatedAt) ? d.updatedAt : now,
   }

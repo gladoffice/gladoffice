@@ -13,7 +13,7 @@ import {
 } from './agent-helpers'
 import { fallbackFileApis, useTemplate } from './helpers'
 import { readFile } from 'node:fs/promises'
-import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
+import { gladDocument } from './glad-file'
 
 // Provider requests must reach the route mock instead of the service worker.
 test.use({ serviceWorkers: 'block' })
@@ -70,7 +70,7 @@ async function designOf(page: Page, frame: FrameLocator) {
   const next = page.waitForEvent('download')
   await frame.locator('.artboard-root').press('Control+s')
   const download = await next
-  const doc = parseGladOfficeFile(await readFile((await download.path())!, 'utf8'))
+  const doc = await gladDocument(await readFile((await download.path())!))
   return doc.design?.items
 }
 

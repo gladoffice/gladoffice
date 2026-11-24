@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * A `.glad` package's first entries, read without decompression (docs/spec/editors/design.md,
+ * The .glad file): its stored `mimetype` and the `kind` stored next. Small and with no
+ * imports, so the shell reads a design's kind on its first load.
+ */
+
+/** the `mimetype` of a `.glad` package */
+export const GLAD_MIMETYPE = 'application/vnd.gladoffice.design+zip'
+
+const u16 = (b: Uint8Array, at: number) => (b[at] ?? 0) | ((b[at + 1] ?? 0) << 8)
+const u32 = (b: Uint8Array, at: number) => (u16(b, at) | (u16(b, at + 2) << 16)) >>> 0
+
+/** a stored entry at `at` named `name`, its sizes in its local header: its text, else undefined */
+function stored(b: Uint8Array, at: number, name: string): string | undefined {
+  const decode = (from: number, length: number) =>
+    new TextDecoder().decode(b.subarray(from, from + length))
+  if (u32(b, at) !== 0x04034b50 || u16(b, at + 6) & 8 || u16(b, at + 8) !== 0) return
+  if (u16(b, at + 28) !== 0 || decode(at + 30, u16(b, at + 26)) !== name) return
+  return decode(at + 30 + name.length, u32(b, at + 18))
+}
+
+/** A `.glad` package: a ZIP whose first entry is the stored `mimetype` of a design. */
+export const isGladPackage = (bytes: Uint8Array): boolean =>
+  stored(bytes, 0, 'mimetype') === GLAD_MIMETYPE
+
+/** The kind a `.glad` package names in its stored `kind` entry, right after `mimetype`. */
+export function gladPackageKind(bytes: Uint8Array): string | undefined {
+  if (!isGladPackage(bytes)) return undefined
+  const kind = stored(bytes, 38 + u32(bytes, 18), 'kind')
+  return kind && /^[a-z]{1,16}$/.test(kind) ? kind : undefined
+}

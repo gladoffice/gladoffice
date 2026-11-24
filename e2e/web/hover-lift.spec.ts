@@ -11,6 +11,7 @@ import type {
   GroupElement,
 } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 const hover = (distance: number) =>
   ({
@@ -64,12 +65,7 @@ function siteDoc(): ArtboardDocument {
 async function present(page: Page): Promise<FrameLocator> {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    'Hover.glad',
-    Buffer.from(JSON.stringify(siteDoc())),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Hover.glad', gladBytes(siteDoc()), GLAD_MIME)
   const frame = await editor(page, 'design')
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   await expect(frame.locator('[data-web-present="site"]')).toBeVisible()

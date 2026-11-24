@@ -7,6 +7,7 @@ import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { unzipSync } from 'fflate'
 import { fallbackFileApis, featureSvg, featureSvgOff, pickMenu, repoRoot } from './helpers'
+import { gladBytes, gladText } from './glad-file'
 
 test.setTimeout(300_000)
 
@@ -14,8 +15,8 @@ test.setTimeout(300_000)
 const SOURCES = {
   docx: 'e2e/fixtures/conversion-matrix/matrix.docx',
   pptx: 'fixtures/blank/blank.pptx',
-  // a GladOffice design (.glad of the design kind)
-  glad: 'e2e/fixtures/conversion-matrix/matrix.glad',
+  // a GladOffice design (.glad of the design kind), packaged from its JSON source
+  glad: 'e2e/fixtures/conversion-matrix/matrix.glad.json',
   pdf: 'e2e/fixtures/conversion-matrix/matrix.pdf',
   md: 'e2e/fixtures/conversion-matrix/matrix.md',
   html: 'e2e/fixtures/conversion-matrix/matrix.html',
@@ -24,6 +25,21 @@ const SOURCES = {
   svg: 'apps/svg/samples/files/svg-loader-ring.svg',
 } as const
 type Source = keyof typeof SOURCES
+
+/** a source as the file Add files picks: the design's JSON source zipped as a .glad */
+function sourceFile(source: Source) {
+  const path = resolve(repoRoot, SOURCES[source])
+  const name = SOURCES[source]
+    .split('/')
+    .pop()!
+    .replace(/\.glad\.json$/, '.glad')
+  const buffer = readFileSync(path)
+  return {
+    name,
+    mimeType: '',
+    buffer: source === 'glad' ? gladBytes(JSON.parse(buffer.toString('utf8'))) : buffer,
+  }
+}
 
 /** how a test title names each source */
 const LABELS: Record<Source, string> = {
@@ -72,12 +88,7 @@ async function convert(
   ext: string,
 ): Promise<{ name: string; bytes: Uint8Array }> {
   await page.goto('/#/convert')
-  const name = SOURCES[source].split('/').pop()!
-  await page
-    .locator('[data-convert-input]')
-    .setInputFiles([
-      { name, mimeType: '', buffer: readFileSync(resolve(repoRoot, SOURCES[source])) },
-    ])
+  await page.locator('[data-convert-input]').setInputFiles([sourceFile(source)])
   await expect(page.locator('[data-convert-files] li')).toHaveCount(1)
   await page.locator('[data-convert-mode="all"]').check()
   await pickMenu(page.locator('[data-convert-all-target]'), ext)
@@ -134,7 +145,8 @@ const CHECKS: Record<string, (bytes: Uint8Array) => void> = {
     expect(head(bytes, 4)).toBe('PK\x03\x04')
     expect(Object.keys(unzipSync(bytes))).toContain('manifest.json')
   },
-  glad: (bytes) => expect(['{', 'P']).toContain(head(bytes, 1)),
+  // a .glad package (docs/spec/editors/design.md, The .glad file)
+  glad: (bytes) => expect(JSON.parse(gladText(bytes)).schema).toBe(4),
 }
 
 /** every page as a picture, all in one zip (`deck-jpg.zip`) */
@@ -204,11 +216,7 @@ test("Batch convert's Settings shows the defaults of the chosen targets", async 
   await page.goto('/#/convert')
   const files = (
     ['docx', 'pptx', 'pdf', ...(featureSvg ? (['svg'] as const) : [])] as Source[]
-  ).map((source) => ({
-    name: SOURCES[source].split('/').pop()!,
-    mimeType: '',
-    buffer: readFileSync(resolve(repoRoot, SOURCES[source])),
-  }))
+  ).map(sourceFile)
   await page.locator('[data-convert-input]').setInputFiles(files)
   await expect(page.locator('[data-convert-files] li')).toHaveCount(files.length)
   await expect(page.locator('[data-convert-mode="per-type"]')).toBeChecked()

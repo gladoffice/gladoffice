@@ -11,7 +11,7 @@
     },
     {
       "label": "媒体类型",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "开发者",
@@ -19,11 +19,11 @@
     },
     {
       "label": "文件类型",
-      "value": "JSON文本，保存文档快照"
+      "value": "ZIP压缩包，内含JSON格式的文档及其图片、音频和视频"
     },
     {
       "label": "版本",
-      "value": "结构版本3"
+      "value": "结构版本4"
     },
     {
       "label": "规范",
@@ -42,13 +42,13 @@
       "h2": "文件内部有什么",
       "list": [
         {
-          "text": "`schema`（始终为3）、`name`、`width`、`height`和`kind`。"
+          "text": "`document.json`包含`schema`（始终为4）、`name`、`width`、`height`和`kind`。"
         },
         {
           "text": "`pages`，每页包含背景、尺寸和元素：文字、图片、形状、线条、组、表格、图表、视频和音频、嵌入内容及表单控件。"
         },
         {
-          "text": "图片、视频和音频作为数据存储在文件内部，不使用指向其他网站的链接。字体以家族名称引用，不嵌入文件。"
+          "text": "图片、视频和音频都存储在文件内的`media`文件夹中，每项只存一份，不使用指向其他网站的链接。字体以家族名称引用，不嵌入文件。"
         }
       ]
     },
@@ -125,8 +125,8 @@
       "a": "可以。GladOffice发布了JSON Schema，并在[gladoffice.com/agents.md](/agents.md)提供面向AI工具的指南。通过该结构验证的文件即可打开。"
     },
     {
-      "q": "可以将.glad文件改名为.json吗？",
-      "a": "可以将其作为JSON阅读，但GladOffice不会将设计保存为其他扩展名，因为重命名不等于转换。"
+      "q": "可以把.glad文件当作ZIP压缩包打开吗？",
+      "a": "可以。任何ZIP工具都能查看其中的`document.json`和`media`文件夹，但GladOffice不会用其他扩展名保存设计，因为重命名不等于转换。"
     }
   ],
   "related": [

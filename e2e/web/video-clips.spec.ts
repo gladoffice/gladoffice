@@ -19,6 +19,7 @@ import {
   featureVideoOff,
   repoRoot,
 } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureVideo, featureVideoOff)
 
@@ -36,12 +37,7 @@ test.use({ bypassCSP: true })
 async function open(page: Page, doc: ArtboardDocument) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    `${doc.name}.glad`,
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, `${doc.name}.glad`, gladBytes(doc), GLAD_MIME)
   return editor(page, 'design')
 }
 
@@ -185,12 +181,7 @@ test('a trimmed, sped-up clip exports with its sound', async ({
   scene.elements = [video({ time: { start: 0, end: 1000 } }), tone]
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    'Clip.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Clip.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'design')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Export video/ }).click()
