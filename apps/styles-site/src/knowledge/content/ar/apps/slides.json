@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "التصدير",
-      "text": "PowerPoint (`.pptx`) ونشرات للتوزيع بصيغة Word وPDF وPNG وJPG وفيديو (MP4 أو WebM) وGIF أو APNG أو WebP متحرك وHTML وتركيب HyperFrames وSVG و`.glad`، من ملف › تصدير التصميم"
-    },
-    {
       "label": "حفظ باسم",
       "text": "يحتفظ ملف PowerPoint بنوعه (`.pptx` أو `.pptm` أو `.ppsx`)؛ وتُتاح `.ppt` و`.odp` عبر محوّل المستندات المكتبية"
     },

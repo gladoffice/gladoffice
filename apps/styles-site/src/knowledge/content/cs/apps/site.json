@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exportuje",
-      "text": "HTML jako složka webu (`.zip`) nebo jeden soubor HTML; také PNG, JPG, PDF a SVG"
-    },
-    {
       "label": "Plátno",
       "text": "Nový web začíná na 1440 × 1024 px; obrazovky aplikací mají rozměry telefonů a tabletů"
     },

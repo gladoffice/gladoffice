@@ -33,7 +33,7 @@ export default {
   glanceOpens: 'Abre',
   moreFormats: '+{count} mais',
   glanceSaves: 'Salva',
-  glanceOpensAndSaves: 'Abre e salva',
+  glanceExports: 'Exporta',
   glanceFrom: 'De',
   glanceTo: 'Para',
   glanceApp: 'Aplicativo',

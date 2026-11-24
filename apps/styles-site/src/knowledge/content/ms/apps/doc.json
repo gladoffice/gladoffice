@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Turut menyimpan sebagai",
-      "text": "`txt`, `md` dan `html` melalui Fail › Simpan Sebagai…, yang hanya mengekalkan teks dan struktur asas"
-    },
-    {
       "label": "Format lama",
       "text": "`doc`, `odt` dan `rtf` melalui penukar dokumen, kira-kira 35 MB, dimuat turun kali pertama anda membuka atau menyimpan fail tersebut dan disimpan untuk penggunaan luar talian"
     }

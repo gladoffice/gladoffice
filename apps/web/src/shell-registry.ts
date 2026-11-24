@@ -22,10 +22,11 @@ export type NewFormat = 'pptx' | 'xlsx' | 'docx' | 'md'
  * What each editor opens. The first `typical` extensions are the ones people know it
  * by, and Home's card lists them first (docs/spec/shell.md, Format bubbles): put a
  * format first to show it there. `saves` is the format a new document saves as when it
- * is not one of those. `openOnly` are formats it opens but never writes back, which the
- * card's "opens and saves" bubble leaves out. `aliases` are other extensions of a format
- * the card already lists (.midi for .mid): opened and saved back, but not on the card. Display names and actions live in the
- * shell dictionaries under each kind.
+ * is not one of those. `openOnly` are formats it opens but never writes back, left out of
+ * its Saves. `aliases` are other extensions of a format the lists already name (.midi for
+ * .mid): opened and saved back, but never listed. `imports` are formats only the editor's
+ * own File › Import reads, which the shell does not route to it. Display names and actions
+ * live in the shell dictionaries under each kind.
  */
 export interface KindEntry {
   extensions: string[]
@@ -33,6 +34,7 @@ export interface KindEntry {
   saves?: string
   openOnly?: string[]
   aliases?: string[]
+  imports?: string[]
   /** a viewer (docs/spec/viewers.md): no new document, no Save, Save As converts */
   viewer?: true
   /** the declared types that name it when the file name does not (`fileKind`) */
@@ -244,6 +246,9 @@ export const kindRegistry = {
   svg: {
     extensions: ['svg'],
     typical: 1,
+    // File › Import Lottie… (and a drop) reads Lottie JSON and dotLottie as a new drawing
+    // (svg-editor.md, dotLottie); `.json` stays Code & Text's and Sheets' to route
+    imports: ['lottie', 'json'],
     mimeTypes: ['image/svg+xml'],
     feature: 'svg',
   },
@@ -411,8 +416,10 @@ export type PageKindOf<R = typeof kindBuild> = {
 
 /**
  * A Home create card (docs/spec/shell.md, Home): an editor, or an editor opened on a
- * particular blank. `exports` are the formats its editor writes but does not open (export
- * menus, Save As), on the card's end bubble. `newTypes` are its new links' types
+ * particular blank. `exports` are the formats its editor writes that are not its own
+ * editable file (export menus, lossy Save As copies; docs/spec/shell.md, Format bubbles),
+ * every other format it opens and writes being a save. `opens` names fewer formats than its
+ * editor opens, for a card on a particular blank. `newTypes` are its new links' types
  * (`#/new/<type>`), the first being the card's own link, each with the format it starts
  * in. Its label, action and description are `label_<id>`, `action_<id>` and
  * `description_<id>`; its tile `fileTile(<id>)`.
@@ -423,6 +430,7 @@ export interface HomeCardEntry {
   readonly kind: EditorKind
   readonly blank?: DesignBlank
   readonly exports: readonly string[]
+  readonly opens?: readonly string[]
   readonly newTypes: readonly (readonly [string, NewFormat?])[]
   readonly feature?: FeatureSwitch
 }
@@ -432,13 +440,14 @@ export const homeCardRegistry = [
   {
     id: 'docs',
     kind: 'docs',
-    exports: ['.pdf', '.html', '.png'],
+    exports: ['.pdf', '.html', '.png', '.md', '.txt', '.epub'],
     newTypes: [['doc'], ['docs'], ['docx', 'docx'], ['word', 'docx'], ['document']],
   },
   {
     id: 'sheets',
     kind: 'sheets',
-    exports: ['.pdf'],
+    // the text formats keep the active sheet's values, written as copies (Save As)
+    exports: ['.pdf', '.csv', '.tsv', '.html', '.json'],
     newTypes: [
       ['sheet'],
       ['sheets'],
@@ -452,7 +461,19 @@ export const homeCardRegistry = [
   {
     id: 'slides',
     kind: 'slides',
-    exports: ['.pdf', '.html', '.mp4', '.png'],
+    exports: [
+      '.pdf',
+      '.html',
+      '.mp4',
+      '.png',
+      '.jpg',
+      '.svg',
+      '.webm',
+      '.gif',
+      '.apng',
+      '.webp',
+      '.docx',
+    ],
     newTypes: [
       ['slides'],
       ['slide'],
@@ -467,14 +488,29 @@ export const homeCardRegistry = [
     kind: 'design',
     // a new design opens A4 portrait (docs/spec/editors/presentation.md, New-document sizes)
     blank: { kind: 'design', width: 794, height: 1123 },
-    exports: ['.png', '.jpg', '.pdf', '.svg'],
+    exports: [
+      '.png',
+      '.jpg',
+      '.pdf',
+      '.svg',
+      '.html',
+      '.pptx',
+      '.docx',
+      '.mp4',
+      '.webm',
+      '.gif',
+      '.apng',
+      '.webp',
+    ],
     newTypes: [['design']],
   },
   {
     id: 'web',
     kind: 'design',
     blank: { kind: 'site', width: 1440, height: 1024 },
-    exports: ['.html', '.png', '.pdf'],
+    // Visio and Publisher files open as a design
+    opens: ['.glad'],
+    exports: ['.html', '.png', '.pdf', '.jpg', '.svg'],
     newTypes: [['site'], ['app'], ['website'], ['web'], ['mobile']],
   },
   // videos with a timeline and sound (docs/spec/video.md, 2); the Video viewer's link is `player`
@@ -482,46 +518,63 @@ export const homeCardRegistry = [
     id: 'movie',
     kind: 'design',
     blank: { kind: 'video', width: 1920, height: 1080 },
-    exports: ['.mp4', '.webm', '.gif', '.html'],
+    opens: ['.glad'],
+    exports: ['.mp4', '.webm', '.gif', '.apng', '.webp', '.html', '.png', '.jpg', '.pdf', '.svg'],
     newTypes: [['video'], ['movie'], ['clip']],
     feature: 'video',
   },
   {
     id: 'pdf',
     kind: 'pdf',
-    exports: ['.docx', '.pptx', '.xlsx', '.png', '.txt'],
+    exports: ['.docx', '.pptx', '.xlsx', '.png', '.jpg', '.txt'],
     newTypes: [['pdf']],
   },
-  { id: 'image', kind: 'image', exports: [], newTypes: [['image'], ['picture'], ['photo']] },
+  // an icon holds at most 256 px: written as a copy (image-editor.md, ICO out)
+  { id: 'image', kind: 'image', exports: ['.ico'], newTypes: [['image'], ['picture'], ['photo']] },
   {
     id: 'svg',
     kind: 'svg',
-    // File › Export: PNG, Lottie JSON, video, animated GIF (svg-editor.md); the frame
-    // sequence's .zip is a viewer's format, which no card shows
-    exports: ['.png', '.json', '.lottie', '.mp4', '.webm', '.gif'],
+    // File › Export: PNG, PDF, Lottie JSON, dotLottie, video, animated GIF (svg-editor.md); the
+    // frame sequence's .zip is a viewer's format, which no card shows
+    exports: ['.png', '.pdf', '.json', '.lottie', '.mp4', '.webm', '.gif'],
     newTypes: [['svg'], ['vector'], ['drawing']],
     feature: 'svg',
   },
   {
     id: 'code',
     kind: 'code',
-    exports: ['.docx'],
+    // Markdown and HTML as a document or a book; data converted to a table (Save As)
+    exports: ['.docx', '.epub', '.csv', '.tsv'],
     newTypes: [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']],
   },
   // every format Music's Export menu writes: Ogg and M4A where the browser has the encoder
-  // (docs/spec/music.md, Audio); Music opens no audio file, Audio does
+  // (docs/spec/music.md, Audio); Music opens no audio file, Audio does. Save writes
+  // .gladmusic only: an opened MusicXML, MIDI or ABC file becomes a new song
   {
     id: 'music',
     kind: 'music',
-    exports: ['.mp3', '.wav', '.ogg', '.m4a', '.flac', '.pdf', '.svg', '.png'],
+    exports: [
+      '.musicxml',
+      '.mid',
+      '.abc',
+      '.mp3',
+      '.wav',
+      '.ogg',
+      '.m4a',
+      '.flac',
+      '.pdf',
+      '.svg',
+      '.png',
+    ],
     newTypes: [['music'], ['sound'], ['song'], ['score'], ['scores']],
   },
-  // every format Audio writes it also opens (docs/spec/audio.md, Formats)
+  // every format Audio writes it also opens and saves (docs/spec/audio.md, Formats)
   { id: 'audio', kind: 'audio', exports: [], newTypes: [['audio'], ['wav'], ['recording']] },
   {
     id: 'scene3d',
     kind: 'scene3d',
-    exports: ['.obj', '.stl', '.png'],
+    // OBJ and STL lose the scene (scene3d.md, Save As and Export); Render image's pictures
+    exports: ['.obj', '.stl', '.png', '.jpg', '.webp'],
     newTypes: [['3d'], ['scene'], ['glb']],
     feature: '3d',
   },

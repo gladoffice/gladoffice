@@ -46,10 +46,10 @@ export default {
   atAGlance: 'At a glance',
   facts: 'Facts',
   glanceOpens: 'Opens',
-  // the rest of a long Opens or Saves row, behind a disclosure
+  // the rest of a long Opens, Saves or Exports row, behind a disclosure
   moreFormats: '+{count} more',
   glanceSaves: 'Saves',
-  glanceOpensAndSaves: 'Opens and saves',
+  glanceExports: 'Exports',
   glanceFrom: 'From',
   glanceTo: 'To',
   glanceApp: 'App',

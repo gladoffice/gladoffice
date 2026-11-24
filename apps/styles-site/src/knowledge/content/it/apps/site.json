@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Esporta",
-      "text": "HTML come cartella sito web (`.zip`) o singolo file HTML; anche PNG, JPG, PDF e SVG"
-    },
-    {
       "label": "Tela",
       "text": "Un nuovo sito parte da 1440 × 1024 px; le schermate di app hanno dimensioni per telefoni e tablet"
     },

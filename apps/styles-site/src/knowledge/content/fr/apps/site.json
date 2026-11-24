@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exportations",
-      "text": "HTML en dossier de site web (`.zip`) ou fichier HTML unique ; aussi PNG, JPG, PDF et SVG"
-    },
-    {
       "label": "Canevas",
       "text": "Un nouveau site commence à 1440 × 1024 px ; les écrans d’application existent aux tailles téléphone et tablette"
     },

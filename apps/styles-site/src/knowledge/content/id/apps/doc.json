@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Juga menyimpan sebagai",
-      "text": "`txt`, `md`, dan `html` melalui File › Simpan Sebagai…, yang hanya mempertahankan teks dan struktur dasar"
-    },
-    {
       "label": "Format lama",
       "text": "`doc`, `odt`, dan `rtf` diproses oleh konverter dokumen, sekitar 35 MB, diunduh saat pertama membuka atau menyimpan berkas tersebut dan disimpan untuk penggunaan offline"
     }

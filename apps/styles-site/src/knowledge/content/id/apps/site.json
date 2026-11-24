@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Mengekspor",
-      "text": "HTML sebagai folder situs (`.zip`) atau satu berkas HTML; juga PNG, JPG, PDF, dan SVG"
-    },
-    {
       "label": "Kanvas",
       "text": "Situs baru dimulai pada 1440 × 1024 px; layar aplikasi tersedia dalam ukuran ponsel dan tablet"
     },

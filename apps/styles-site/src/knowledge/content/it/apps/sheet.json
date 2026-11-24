@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Esporta",
-      "text": "PDF, CSV e TSV del foglio attivo e una pagina web con tutti i fogli, dal menu File (Esporta PDF…, Esporta CSV…, Esporta TSV…, Esporta HTML…). Stampa… stampa le pagine del foglio."
-    },
-    {
       "label": "Vecchi formati",
       "text": "`.xls` e `.ods` si aprono e si salvano tramite il convertitore di documenti, circa 35 MB, scaricato al primo utilizzo o con l'installazione offline completa."
     },

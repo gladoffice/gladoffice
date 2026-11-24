@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Mengeksport",
-      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 atau WebM), GIF, APNG atau WebP beranimasi, PowerPoint (`.pptx`), Word (`.docx`) dan fail projek `.glad`, melalui Fail › Eksport reka bentuk atau butang **Eksport**"
-    },
-    {
       "label": "Saiz imej",
       "text": "1x, 2x atau 3x saiz halaman; PNG boleh mempunyai latar belakang lut sinar"
     },

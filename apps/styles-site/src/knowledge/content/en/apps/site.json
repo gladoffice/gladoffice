@@ -6,14 +6,6 @@
   "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
-      "label": "Exports",
-      "text": "HTML as a website folder (`.zip`) or a single HTML file; also PNG, JPG, PDF and SVG",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS, 'Website folder (.zip)', 'Single HTML file'",
-        "apps/web/src/shell-registry.ts homeCategories web exports"
-      ]
-    },
-    {
       "label": "Canvas",
       "text": "A new website starts at 1440 × 1024 px; app screens come in phone and tablet sizes",
       "src": [

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exportiert",
-      "text": "HTML als Website-Ordner (`.zip`) oder einzelne HTML-Datei; außerdem PNG, JPG, PDF und SVG"
-    },
-    {
       "label": "Leinwand",
       "text": "Eine neue Website beginnt mit 1440 × 1024 px; App-Bildschirme gibt es in Smartphone- und Tablet-Größen"
     },

@@ -30,12 +30,12 @@ test('Home has a Video card that opens a 16:9 video document', async ({ page }) 
     .locator('.create-card')
     .evaluateAll((cards) => cards.map((c) => (c as HTMLElement).dataset.kind))
   expect(ids[ids.indexOf('web') + 1]).toBe('movie')
-  await expect(page.locator('.card-formats.movie[data-formats="opensAndSaves"]')).toContainText(
+  await expect(page.locator('.card-formats.movie[data-formats="opens"]')).toContainText(
     '.glad',
   )
-  await expect(page.locator('.card-formats.movie[data-formats="exportsOnly"]')).toHaveAttribute(
+  await expect(page.locator('.card-formats.movie[data-formats="savesAndExports"]')).toHaveAttribute(
     'aria-label',
-    /\.mp4 \.webm \.gif \.html/,
+    /^\.mp4 \.webm \.gif .* \.glad /,
   )
   await page.locator('.create-card.movie').click()
   await expectNewVideo(page)

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exportations",
-      "text": "PDF, CSV et TSV de la feuille active, et page web avec toutes les feuilles, via le menu Fichier (Exporter en PDF…, Exporter en CSV…, Exporter en TSV…, Exporter en HTML…). Imprimer… imprime les pages de la feuille."
-    },
-    {
       "label": "Anciens formats",
       "text": "Les `.xls` et `.ods` s’ouvrent et s’enregistrent via le convertisseur de documents, d’environ 35 Mo, téléchargé à la première utilisation ou avec l’installation hors ligne complète."
     },

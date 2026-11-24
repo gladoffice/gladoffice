@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "导出",
-      "text": "HTML可导出为网站文件夹（`.zip`）或单个HTML文件，另支持PNG、JPG、PDF和SVG"
-    },
-    {
       "label": "画布",
       "text": "新网站从1440 × 1024 px开始，手机App界面提供手机和平板尺寸"
     },

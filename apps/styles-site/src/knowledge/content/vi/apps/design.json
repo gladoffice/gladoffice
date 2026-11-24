@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Xuất",
-      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 hoặc WebM), ảnh động GIF, APNG hoặc WebP, PowerPoint (`.pptx`), Word (`.docx`) và tệp dự án `.glad`, qua Tệp › Xuất thiết kế hoặc nút **Xuất**"
-    },
-    {
       "label": "Kích thước ảnh",
       "text": "Gấp 1x, 2x hoặc 3x kích thước trang; PNG có thể dùng nền trong suốt"
     },

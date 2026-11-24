@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exporteert",
-      "text": "PowerPoint (`.pptx`), hand-outs als Word-bestand, PDF, PNG, JPG, video (MP4 of WebM), geanimeerde GIF, APNG of WebP, HTML, een HyperFrames-compositie, SVG en `.glad`, via Bestand › Ontwerp exporteren"
-    },
-    {
       "label": "Opslaan als",
       "text": "Een PowerPoint-bestand behoudt zijn eigen type (`.pptx`, `.pptm` of `.ppsx`); `.ppt` en `.odp` zijn beschikbaar via de officeconverter"
     },

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "書き出し形式",
-      "text": "ファイル › デザインを書き出すから、PowerPoint（`.pptx`）、Word形式の配布資料、PDF、PNG、JPG、動画（MP4またはWebM）、アニメーションGIF・APNG・WebP、HTML、HyperFramesコンポジション、SVG、`.glad`に書き出せます。"
-    },
-    {
       "label": "名前を付けて保存",
       "text": "PowerPointファイルは元の形式（`.pptx`、`.pptm`、`.ppsx`）を維持。`.ppt`と`.odp`はOffice変換器を通じて選択できます"
     },

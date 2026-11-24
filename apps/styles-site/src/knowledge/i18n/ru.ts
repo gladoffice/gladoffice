@@ -29,7 +29,7 @@ export default {
   glanceOpens: 'Открывает',
   moreFormats: 'Ещё {count}',
   glanceSaves: 'Сохраняет',
-  glanceOpensAndSaves: 'Открывает и сохраняет',
+  glanceExports: 'Экспортирует',
   glanceFrom: 'Исходный формат',
   glanceTo: 'Конечный формат',
   glanceApp: 'Приложение',

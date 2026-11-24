@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exporta",
-      "text": "PowerPoint (`.pptx`), documentos para el público en un archivo de Word, PDF, PNG, JPG, vídeo (MP4 o WebM), GIF, APNG o WebP animado, HTML, una composición HyperFrames, SVG y `.glad`, desde Archivo › Exportar diseño"
-    },
-    {
       "label": "Guardar como",
       "text": "Un PowerPoint conserva su tipo (`.pptx`, `.pptm` o `.ppsx`); `.ppt` y `.odp` se ofrecen mediante el conversor ofimático"
     },

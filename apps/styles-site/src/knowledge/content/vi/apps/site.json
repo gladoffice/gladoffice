@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Xuất",
-      "text": "HTML thành thư mục website (`.zip`) hoặc một tệp HTML; cũng có PNG, JPG, PDF và SVG"
-    },
-    {
       "label": "Khung vẽ",
       "text": "Website mới bắt đầu ở 1440 × 1024 px; màn hình ứng dụng có cỡ điện thoại và máy tính bảng"
     },

@@ -29,7 +29,7 @@ export default {
   glanceOpens: '열 수 있는 형식',
   moreFormats: '+{count}개 더 보기',
   glanceSaves: '저장할 수 있는 형식',
-  glanceOpensAndSaves: '열고 저장할 수 있는 형식',
+  glanceExports: '내보낼 수 있는 형식',
   glanceFrom: '원본 형식',
   glanceTo: '변환 형식',
   glanceApp: '앱',

@@ -20,10 +20,6 @@
       "text": "Bảng vẽ trắng 800 × 600 hoặc một tài nguyên từ Tệp › Mới từ tài nguyên…"
     },
     {
-      "label": "Xuất",
-      "text": "SVG tĩnh và động, PNG, PDF, Lottie, dotLottie, video MP4 hoặc WebM, GIF động và chuỗi khung hình"
-    },
-    {
       "label": "Thu phóng",
       "text": "Từ 10% đến 800%, bằng cụm nút ở góc dưới bên phải vùng vẽ, Ctrl và con lăn hoặc thao tác chụm hai ngón. Ctrl+0 làm vừa bảng vẽ, Ctrl+Alt+0 làm vừa chiều rộng, Ctrl+1 hoặc Ctrl+Alt+1 hiển thị ở 100%."
     }

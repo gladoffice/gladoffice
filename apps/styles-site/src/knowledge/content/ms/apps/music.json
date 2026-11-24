@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Eksport melalui Fail",
-      "text": "MusicXML, MIDI, ABC, WAV (16 atau 24 bit), MP3, FLAC, skor PDF serta imej skor SVG atau PNG. Ogg (Opus) dan M4A (AAC) muncul apabila pelayar dapat mengekodnya."
-    },
-    {
       "label": "Fail anda sendiri",
       "text": "Lagu disimpan sebagai `.gladmusic`. Fail MusicXML, MIDI atau ABC yang dibuka menjadi lagu `.gladmusic` baharu dengan nama yang sama, jadi fail asal tidak pernah ditulis ganti."
     },

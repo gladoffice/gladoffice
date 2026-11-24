@@ -401,11 +401,13 @@ export const en = {
   scrollBack: 'Scroll back',
   scrollForward: 'Scroll forward',
   musicPieceNotFound: 'This music link leads nowhere. The piece may have been removed.',
-  formatsOpenSaveTooltip: 'Opens and saves: {formats}',
+  /** Home's format bubbles' tips (shell.md, Format bubbles); {formats} are extensions */
+  formatsOpensTooltip: 'Opens: {formats}',
   formatsExportTooltip: 'Exports: {formats}',
+  formatsSavesTooltip: 'Saves: {formats}',
   /** a format bubble's name, the extensions it shows first (WCAG 2.5.3, accessibility.md) */
-  formatsOpenSaveLabel: '{formats} (opens and saves): {action}',
-  formatsCreateLabel: '{formats} (exports): {action}',
+  formatsOpensLabel: '{formats} (opens): {action}',
+  formatsSavesExportsLabel: '{formats} (saves and exports): {action}',
   formatsCreateClickHint: 'Click to create a new file',
   formatsCreateTapHint: 'Tap to create',
   templateGallery: 'Template library',

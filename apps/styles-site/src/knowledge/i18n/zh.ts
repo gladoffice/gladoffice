@@ -29,7 +29,7 @@ export default {
   glanceOpens: '可打开',
   moreFormats: '+{count}种',
   glanceSaves: '可保存',
-  glanceOpensAndSaves: '可打开和保存',
+  glanceExports: '可导出',
   glanceFrom: '源格式',
   glanceTo: '目标格式',
   glanceApp: '应用',

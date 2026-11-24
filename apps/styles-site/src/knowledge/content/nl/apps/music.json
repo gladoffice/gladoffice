@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exporteert via Bestand",
-      "text": "MusicXML, MIDI, ABC, WAV (16- of 24-bits), MP3, FLAC, een PDF-partituur en SVG- of PNG-partituurafbeeldingen. Ogg (Opus) en M4A (AAC) verschijnen waar de browser ze kan encoderen."
-    },
-    {
       "label": "Je eigen bestanden",
       "text": "Stukken worden opgeslagen als `.gladmusic`. Een geopend MusicXML-, MIDI- of ABC-bestand wordt een nieuw `.gladmusic`-stuk met dezelfde naam, zodat het origineel nooit wordt overschreven."
     },

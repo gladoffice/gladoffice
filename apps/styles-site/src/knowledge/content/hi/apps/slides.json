@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "निर्यात",
-      "text": "फ़ाइल › डिज़ाइन एक्सपोर्ट करें से PowerPoint (`.pptx`), Word हैंडआउट, PDF, PNG, JPG, वीडियो (MP4 या WebM), ऐनिमेटेड GIF, APNG या WebP, HTML, HyperFrames कंपोज़िशन, SVG और `.glad`"
-    },
-    {
       "label": "इस रूप में सहेजें",
       "text": "PowerPoint फ़ाइल अपना प्रकार रखती है (`.pptx`, `.pptm` या `.ppsx`); ऑफ़िस परिवर्तक से `.ppt` और `.odp` मिलते हैं"
     },

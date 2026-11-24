@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Mengeksport",
-      "text": "PDF, CSV dan TSV bagi helaian aktif, serta halaman web dengan setiap helaian, daripada menu Fail (Eksport PDF…, Eksport CSV…, Eksport TSV…, Eksport HTML…). Cetak… mencetak halaman helaian."
-    },
-    {
       "label": "Format lama",
       "text": "`.xls` dan `.ods` dibuka dan disimpan melalui penukar dokumen, kira-kira 35 MB, dimuat turun pada penggunaan pertama atau bersama pemasangan luar talian penuh."
     },

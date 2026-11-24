@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Экспорт",
-      "text": "PowerPoint (`.pptx`), раздаточные материалы в Word, PDF, PNG, JPG, видео MP4 или WebM, анимированные GIF, APNG или WebP, HTML, композиция HyperFrames, SVG и `.glad` через «Файл › Экспортировать дизайн»"
-    },
-    {
       "label": "Сохранить как",
       "text": "Файл PowerPoint сохраняет свой тип (`.pptx`, `.pptm` или `.ppsx`); `.ppt` и `.odp` доступны через офисный преобразователь"
     },

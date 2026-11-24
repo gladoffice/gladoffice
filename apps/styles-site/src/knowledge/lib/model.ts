@@ -72,16 +72,6 @@ export function makeModel(content: Content, apps: Apps) {
     /** the conversions from a format and to it */
     conversionsFrom: (ext: string) => conversions.filter((p) => pair(p).from === ext),
     conversionsTo: (ext: string) => conversions.filter((p) => pair(p).to === ext),
-    /**
-     * The formats an app page's "Saves" row lists: an editor's Home card formats, then every
-     * format the capability table says it writes; a viewer's from the table alone.
-     */
-    savesOf: (slug: AppSlug): string[] => [
-      ...new Set([
-        ...(apps.isViewer(slug) ? [] : apps.saves(slug)),
-        ...caps.filter((c) => appDoes(slug, c)).map((c) => c.to),
-      ]),
-    ],
     /** every conversion an app does, from the capability table */
     capabilitiesOf: (slug: AppSlug) => caps.filter((c) => appDoes(slug, c)),
     isOpenOnly,

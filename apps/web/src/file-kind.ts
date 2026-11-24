@@ -58,36 +58,37 @@ export const NEW_DECK: DesignBlank = { width: 1920, height: 1080, kind: 'deck' }
 /**
  * Home's create cards, in the spec's order. A category is an editor, or an editor
  * opened on a particular blank: Website & App is the design editor on a website canvas.
- * The two bubbles on each card's bottom edge list `opensAndSaves` and `exports`
- * (docs/spec/shell.md, Format bubbles).
+ * Each has three lists, the one source of what an editor opens, saves and exports
+ * (docs/spec/shell.md, Format bubbles): Home's bubbles and the Knowledge site read them.
  */
 export interface HomeCategory {
   /** `movie` is Video, the design editor on a video: `video` is the Video viewer's kind */
   id: DocumentKind | 'web' | 'movie'
   kind: DocumentKind
   blank?: DesignBlank
-  /** the formats its editor opens and writes back (`opensAndSaves`), on the start bubble */
-  opensAndSaves: string[]
-  /** formats its editor writes but does not open (export menus, Save As), on the end bubble */
+  /** every format its editor opens, on the start bubble */
+  opens: string[]
+  /** what Save and Save As write back as the document's own editable file */
+  saves: string[]
+  /** every other format its editor writes (never one of `saves`) */
   exports: string[]
 }
 const allHomeCategories = homeCardRegistry.map(
-  ({
-    id,
-    kind,
-    blank,
-    exports,
-    feature,
-  }: HomeCardEntry): [FeatureSwitch | undefined, HomeCategory] => [
-    feature,
-    {
-      id: id as HomeCategory['id'],
-      kind: kind as DocumentKind,
-      ...(blank ? { blank } : {}),
-      opensAndSaves: opensAndSaves(kind as DocumentKind),
-      exports: [...exports],
-    },
-  ],
+  (card: HomeCardEntry): [FeatureSwitch | undefined, HomeCategory] => {
+    const kind = card.kind as DocumentKind
+    const exports = [...card.exports]
+    return [
+      card.feature,
+      {
+        id: card.id as HomeCategory['id'],
+        kind,
+        ...(card.blank ? { blank: card.blank } : {}),
+        opens: card.opens ? [...card.opens] : opensOf(kind),
+        saves: savesOf(kind, exports),
+        exports,
+      },
+    ]
+  },
 )
 /**
  * Home's create cards in this build: without 3D, SVG or Video when its switch is off
@@ -105,22 +106,33 @@ export const listHomeCategories = (
 }
 export const homeCategories: readonly HomeCategory[] = listHomeCategories()
 
-/**
- * The formats an editor opens and writes back: its typical ones, then the format its new
- * files save as, then the rest, each once and without those it only opens or that are
- * another name of a listed one.
- */
-function opensAndSaves(kind: DocumentKind): string[] {
-  const { extensions, typical, saves, openOnly = [], aliases = [] } = editors[kind]
-  return [
-    ...new Set([
-      ...extensions.slice(0, typical),
-      ...(saves ? [saves] : []),
-      ...extensions.slice(typical),
-    ]),
-  ]
-    .filter((ext) => !openOnly.includes(ext) && !aliases.includes(ext))
-    .map((ext) => `.${ext}`)
+/** an editor's own extensions: its typical ones, then the format its new files save as, then the rest */
+function ownFormats(kind: DocumentKind): string[] {
+  const { extensions, typical, saves } = editors[kind]
+  return [...extensions.slice(0, typical), ...(saves ? [saves] : []), ...extensions.slice(typical)]
+}
+/** each format once, dotted, without another name of a listed one */
+function dotted(kind: DocumentKind, list: string[]): string[] {
+  const aliases = editors[kind].aliases ?? []
+  return [...new Set(list)].filter((ext) => !aliases.includes(ext)).map((ext) => `.${ext}`)
+}
+
+/** every format an editor opens: its own, then File › Open with's, then its File › Import's */
+function opensOf(kind: DocumentKind): string[] {
+  return dotted(kind, [
+    ...ownFormats(kind),
+    ...openWithChoices.filter((c) => c.editors.includes(kind)).flatMap((c) => c.extensions),
+    ...(editors[kind].imports ?? []),
+  ])
+}
+
+/** what an editor writes back as its own file: its own formats but the open-only ones and the exports */
+function savesOf(kind: DocumentKind, exports: string[]): string[] {
+  const openOnly = editors[kind].openOnly ?? []
+  return dotted(
+    kind,
+    ownFormats(kind).filter((ext) => !openOnly.includes(ext)),
+  ).filter((ext) => !exports.includes(ext))
 }
 
 // Formats that are binary by definition, even when a short sample looks like text.

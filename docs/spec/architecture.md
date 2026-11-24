@@ -116,14 +116,16 @@ given switches has): no `import()`, no imports but types, so the shell's initial
 `tools/check-web-build.mjs` (plain Node, which strips the types) all read the same file.
 
 - **`kindRegistry`**, one entry per kind in the order of `listEditorKinds`: its extensions
-  (`typical`, `saves`, `openOnly`, `aliases`, as Home's format bubbles read them), its MIME
+  (`typical`, `saves`, `openOnly`, `aliases`, `imports`, as Home's format bubbles read them), its MIME
   types, whether it is a `viewer`, the feature switch that removes it (`3d`, `svg`;
   [Feature switches](#feature-switches)) and, for a viewer, its new-link types
   (`#/new/<type>`; the hex view has none). Only what the shell reads at run time: it is in
   the initial bundle.
 - **`homeCardRegistry`**, Home's create cards in their default order: the card id, the
   kind it opens, the blank it opens on (Website & App and Video are the design editor on a
-  site or video), its exports bubble, its new-link types with their formats, and its switch
+  site or video), its exports and, for a card on a blank, the fewer formats it opens (its
+  Opens, Saves and Exports lists are built from these and `kindRegistry`; shell.md, Format
+  bubbles), its new-link types with their formats, and its switch
   (`3d`, `svg`, `video`). A card's label, action and description are the dictionary keys
   `label_<id>`, `action_<id>` and `description_<id>`; its tile is `fileTile(<id>)` in
   `icons.ts`.

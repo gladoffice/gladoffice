@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exportiert",
-      "text": "PowerPoint (`.pptx`), Handzettel als Word-Datei, PDF, PNG, JPG, Video (MP4 oder WebM), animiertes GIF, APNG oder WebP, HTML, eine HyperFrames-Komposition, SVG und `.glad` über Datei › Design exportieren"
-    },
-    {
       "label": "Speichern unter…",
       "text": "Eine PowerPoint-Datei behält ihren Typ (`.pptx`, `.pptm` oder `.ppsx`); `.ppt` und `.odp` werden über den Office-Konverter angeboten"
     },

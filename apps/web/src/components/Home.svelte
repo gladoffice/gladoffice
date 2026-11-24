@@ -118,13 +118,31 @@
   let pieceCount = $state<number>()
   const number = $derived(new Intl.NumberFormat(htmlLang(currentLang())))
   /** a card's format bubbles (docs/spec/shell.md, Format bubbles); an empty one is left out */
-  const bubbles = ({ opensAndSaves, exports }: (typeof homeCategories)[number]) =>
+  // the end bubble shows the exports first, so its start does not repeat the start bubble
+  const bubbles = ({ opens, saves, exports }: (typeof homeCategories)[number]) =>
     (
       [
-        { id: 'opensAndSaves', label: 'formatsOpenSaveTooltip', formats: opensAndSaves },
-        { id: 'exportsOnly', label: 'formatsExportTooltip', formats: exports },
+        {
+          id: 'opens',
+          label: 'formatsOpensLabel',
+          lines: [{ key: 'formatsOpensTooltip', formats: opens }],
+        },
+        {
+          id: 'savesAndExports',
+          label: 'formatsSavesExportsLabel',
+          lines: [
+            { key: 'formatsExportTooltip', formats: exports },
+            { key: 'formatsSavesTooltip', formats: saves },
+          ],
+        },
       ] as const
-    ).filter((bubble) => bubble.formats.length)
+    )
+      .map((bubble) => ({
+        ...bubble,
+        lines: bubble.lines.filter((line) => line.formats.length),
+        formats: bubble.lines.flatMap((line) => line.formats),
+      }))
+      .filter((bubble) => bubble.formats.length)
   $effect(() => {
     if (workspace.active !== 'home' || shelf) return
     const load = () => {
@@ -535,11 +553,14 @@
                 category={id}
                 type={bubble.id}
                 formats={bubble.formats}
-                label={t(bubble.label, { formats: bubble.formats.join(' ') })}
-                actionLabel={t(
-                  bubble.id === 'opensAndSaves' ? 'formatsOpenSaveLabel' : 'formatsCreateLabel',
-                  { action: t(`action_${category!.id}`), formats: bubble.formats.join(' ') },
-                )}
+                lines={bubble.lines.map((line) => ({
+                  text: t(line.key, { formats: line.formats.join(' ') }),
+                  formats: line.formats.join(' '),
+                }))}
+                actionLabel={t(bubble.label, {
+                  action: t(`action_${category!.id}`),
+                  formats: bubble.formats.join(' '),
+                })}
                 onAction={() => createNew(category!)}
                 active={workspace.active === 'home'}
               />

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "파일 메뉴에서 내보내기",
-      "text": "MusicXML, MIDI, ABC, WAV(16 또는 24비트), MP3, FLAC, PDF 악보와 SVG 또는 PNG 악보 이미지를 지원합니다. Ogg(Opus)와 M4A(AAC)는 브라우저에서 인코딩할 수 있을 때 표시됩니다."
-    },
-    {
       "label": "자신의 파일",
       "text": "곡은 `.gladmusic`으로 저장됩니다. MusicXML, MIDI 또는 ABC 파일을 열면 같은 이름의 새 `.gladmusic` 곡으로 변환되므로 원본을 덮어쓰지 않습니다."
     },

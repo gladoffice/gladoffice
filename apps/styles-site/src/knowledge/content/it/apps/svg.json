@@ -20,10 +20,6 @@
       "text": "Una tavola bianca di 800 × 600 o una risorsa scelta da File › Nuovo da risorsa…"
     },
     {
-      "label": "Esporta",
-      "text": "SVG statici e animati, PNG, PDF, Lottie, dotLottie, video MP4 o WebM, GIF animate e sequenze di fotogrammi"
-    },
-    {
       "label": "Zoom",
       "text": "Dal 10 % all’800 % con i comandi di zoom in basso a destra nell’area di lavoro, Ctrl con la rotellina o un gesto a due dita. Ctrl+0 adatta la tavola da disegno, Ctrl+Alt+0 la adatta in larghezza e Ctrl+1 o Ctrl+Alt+1 la mostra al 100 %."
     }

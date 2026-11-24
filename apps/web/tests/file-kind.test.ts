@@ -18,6 +18,9 @@ import {
   readHashRoute,
   viewerKinds,
 } from '../src/file-kind'
+import { openWithChoices } from '../src/shell-registry'
+import { conversions } from '@gladoffice/platform/conversions'
+import type { EditorKind } from '@gladoffice/platform'
 
 // the cards and editors with 3D on: the tests below check every kind (scene3d.md, Feature switch)
 const homeCategories = listHomeCategories(true)
@@ -326,60 +329,141 @@ describe('Home categories', () => {
     expect(homeCategories.indexOf(video)).toBe(homeCategories.findIndex((c) => c.id === 'web') + 1)
     expect(video.kind).toBe('design')
     expect(video.blank).toEqual({ kind: 'video', width: 1920, height: 1080 })
-    expect(video.opensAndSaves).toEqual(['.glad'])
-    expect(video.exports).toEqual(['.mp4', '.webm', '.gif', '.html'])
+    expect(video.opens).toEqual(['.glad'])
+    expect(video.saves).toEqual(['.glad'])
   })
 
-  it("each card's start bubble lists the formats its editor opens and saves", () => {
-    const lists = Object.fromEntries(homeCategories.map((c) => [c.id, c.opensAndSaves.join(' ')]))
-    expect(lists).toMatchObject({
+  const lists = (field: 'opens' | 'saves' | 'exports') =>
+    Object.fromEntries(homeCategories.map((c) => [c.id, c[field].join(' ')]))
+
+  it("each card's start bubble lists every format its editor opens", () => {
+    expect(lists('opens')).toMatchObject({
+      docs: '.docx .docm .dotx .dotm .doc .odt .rtf .pages .md .markdown .html .htm .txt',
+      sheets: '.xlsx .xlsm .csv .tsv .xls .ods .xltx .xltm .xlsb .numbers .json',
+      slides: '.pptx .glad .pptm .ppsx .ppt .potx .odp .key',
+      pdf: '.pdf',
+      design: '.glad .vsdx .vsd .pub',
+      web: '.glad',
+      movie: '.glad',
+      music: '.musicxml .gladmusic .mid .mxl .abc',
+      svg: '.svg .lottie .json',
+      audio: '.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v',
+      scene3d: '.glb .gltf .obj .stl',
+    })
+    expect(lists('opens').image).toMatch(/^\.png \.jpg \.webp \.gif .* \.raf \.svg$/)
+    expect(lists('opens').code).toMatch(/^\.md \.txt \.html .* \.csv \.tsv$/)
+    // another name of a listed format is not repeated
+    for (const format of ['.midi', '.jpeg', '.tiff'])
+      for (const { opens } of homeCategories) expect(opens).not.toContain(format)
+  })
+
+  it("each card's end bubble lists its exports, then its saves", () => {
+    expect(lists('saves')).toMatchObject({
       docs: '.docx .docm .dotx .dotm .doc .odt .rtf',
-      sheets: '.xlsx .xlsm .csv .tsv .xls .ods',
+      sheets: '.xlsx .xlsm .xls .ods',
       slides: '.pptx .glad .pptm .ppsx .ppt .odp',
       pdf: '.pdf',
       design: '.glad',
       web: '.glad',
       movie: '.glad',
-      music: '.musicxml .gladmusic .mid .abc',
-      image: '.png .jpg .webp .gif .avif .tif .psd .bmp .ico .tga',
+      music: '.gladmusic',
+      image: '.png .jpg .webp .gif .avif .tif .psd .bmp .tga',
       svg: '.svg',
       audio: '.mp3 .wav .m4a .flac .ogg .opus',
       scene3d: '.glb',
     })
-    expect(lists.code).toMatch(/^\.md \.txt \.html /)
-    // a format on a card is one the app opens: from that card's editor (by default or
-    // through File › Open with), or a design
-    for (const { kind, opensAndSaves } of homeCategories)
-      for (const format of opensAndSaves) {
-        const opens = editorChoiceFor(`file${format}`, true)?.editors ?? [fileKind(`file${format}`)]
-        expect(opens.includes(kind) || opens.includes('design'), format).toBe(true)
-      }
-    // what an editor only opens stays off the card
-    // and so does another name of a format it lists
-    for (const format of ['.xltx', '.xltm', '.xlsb', '.potx', '.midi'])
-      for (const { opensAndSaves } of homeCategories) expect(opensAndSaves).not.toContain(format)
+    expect(lists('saves').code).toMatch(/^\.md \.txt \.html /)
+    expect(lists('exports')).toEqual({
+      docs: '.pdf .html .png .md .txt .epub',
+      sheets: '.pdf .csv .tsv .html .json',
+      slides: '.pdf .html .mp4 .png .jpg .svg .webm .gif .apng .webp .docx',
+      design: '.png .jpg .pdf .svg .html .pptx .docx .mp4 .webm .gif .apng .webp',
+      web: '.html .png .pdf .jpg .svg',
+      movie: '.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg',
+      pdf: '.docx .pptx .xlsx .png .jpg .txt',
+      code: '.docx .epub .csv .tsv',
+      music: '.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png',
+      image: '.ico',
+      svg: '.png .pdf .json .lottie .mp4 .webm .gif',
+      audio: '',
+      scene3d: '.obj .stl .png .jpg .webp',
+    })
   })
 
-  it("each card's end bubble lists formats its editor only exports", () => {
-    expect(Object.fromEntries(homeCategories.map((c) => [c.id, c.exports.join(' ')]))).toEqual({
-      docs: '.pdf .html .png',
-      sheets: '.pdf',
-      slides: '.pdf .html .mp4 .png',
-      design: '.png .jpg .pdf .svg',
-      web: '.html .png .pdf',
-      movie: '.mp4 .webm .gif .html',
-      pdf: '.docx .pptx .xlsx .png .txt',
-      code: '.docx',
-      music: '.mp3 .wav .ogg .m4a .flac .pdf .svg .png',
-      image: '',
-      svg: '.png .json .lottie .mp4 .webm .gif',
-      audio: '',
-      scene3d: '.obj .stl .png',
-    })
-    for (const { exports, opensAndSaves } of homeCategories) {
-      // never one the start bubble already names
-      for (const format of exports) expect(opensAndSaves).not.toContain(format)
+  it('saves and exports never share a format', () => {
+    for (const { id, saves, exports } of homeCategories) {
+      for (const format of exports) expect(saves, `${id} ${format}`).not.toContain(format)
+      // a save reopens in the same editor
+      for (const format of saves) expect(homeCategories.find((c) => c.id === id)!.opens, `${id} ${format}`).toContain(format)
     }
+  })
+
+  /** the `.glad` kind a card's documents are (conversions.md 10.1, `docKind`) */
+  const DOC_KIND: Record<string, string> = { slides: 'deck', design: 'design', web: 'site', movie: 'video' }
+  /** the formats a card's editor writes, by the conversion table: its own targets, a deck's design targets for Slides */
+  function written(id: string, kind: string): Set<string> {
+    const docKind = DOC_KIND[id]
+    const own = conversions.filter((e) => e.kind === kind || (id === 'slides' && e.kind === 'design'))
+    return new Set(
+      own.flatMap((e) =>
+        e.targets
+          // dedicated converters (Make PDF; the picture batch on drawings) are not the
+          // editor's own; the picture batch is Picture's own Save As codecs
+          .filter(
+            (t) =>
+              t.via === 'save' ||
+              t.via === 'export' ||
+              (kind === 'image' && t.via === 'picture-batch'),
+          )
+          .filter((t) => !t.docKind || !docKind || t.docKind.includes(docKind))
+          .flatMap((t) => (t.id === 'images' ? ['png'] : [t.file ?? t.ext]))
+          // a bundle is the Archive viewer's format; .midi is .mid under another name
+          .filter((ext) => ext !== 'zip' && !(editors[kind as EditorKind].aliases ?? []).includes(ext))
+          .map((ext) => `.${ext}`),
+      ),
+    )
+  }
+  /** writers only an editor's own dialog runs, which the conversion table cannot hold */
+  const DIALOG_ONLY: Record<string, string[]> = {
+    // the SVG editor's Export dialog: PNG and PDF (svg-editor.md, Export)
+    svg: ['.png', '.pdf'],
+    // the 3D editor's Render image (scene3d.md, Rendering a picture)
+    scene3d: ['.png', '.jpg', '.webp'],
+  }
+
+  it('every listed format has a reader or a writer', () => {
+    for (const { id, kind, opens, saves, exports } of homeCategories) {
+      const entry = editors[kind]
+      const readers = new Set(
+        [
+          ...entry.extensions,
+          ...(entry.saves ? [entry.saves] : []),
+          ...(entry.imports ?? []),
+          ...openWithChoices.filter((c) => c.editors.includes(kind)).flatMap((c) => c.extensions),
+        ].map((ext) => `.${ext}`),
+      )
+      for (const format of opens) expect(readers.has(format), `${id} opens ${format}`).toBe(true)
+      const writers = written(id, kind)
+      for (const format of exports)
+        expect(
+          writers.has(format) || DIALOG_ONLY[id]?.includes(format),
+          `${id} exports ${format}`,
+        ).toBe(true)
+      // a save is written in place by Save, or by Save As
+      for (const format of saves)
+        expect(writers.has(format) || readers.has(format), `${id} saves ${format}`).toBe(true)
+    }
+    // the SVG editor's File › Import Lottie… reads what it lists
+    expect(editors.svg.imports).toEqual(['lottie', 'json'])
+    expect(readFileSync(new URL('../../svg/src/utils/file-operations.ts', import.meta.url), 'utf8')).toContain(
+      "pickFile(['.json', '.lottie'])",
+    )
+  })
+
+  it('every format an editor writes is a save or an export', () => {
+    for (const { id, kind, saves, exports } of homeCategories)
+      for (const format of written(id, kind))
+        expect([...saves, ...exports], `${id} writes ${format}`).toContain(format)
   })
 })
 
@@ -648,13 +732,13 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
     expect(editors.audio.saves).toBe('wav')
     // Ogg Opus is written back (the `ogg` Save As type has the .opus extension); AAC is not
     expect(editors.audio.openOnly).toEqual(['aac'])
-    expect(homeCategories.find((card) => card.id === 'audio')?.opensAndSaves).toContain('.opus')
+    expect(homeCategories.find((card) => card.id === 'audio')?.saves).toContain('.opus')
     // never on a Home card's start bubble (an editor may still export one: Slides' .mp4),
     // but the 3D editor's: it writes GLB (docs/spec/scene3d.md)
     for (const extensions of Object.values(table))
       for (const extension of extensions)
-        for (const { id, opensAndSaves } of homeCategories)
-          if (id !== 'scene3d') expect(opensAndSaves).not.toContain(`.${extension}`)
+        for (const { id, saves } of homeCategories)
+          if (id !== 'scene3d') expect(saves).not.toContain(`.${extension}`)
     // still never opened
     for (const name of ['comic.cbr', 'files.rar', 'book.kfx'])
       expect(kindForFile({ name, mimeType: '', bytes: sample }), name).toBeUndefined()
@@ -681,7 +765,7 @@ describe('more formats (docs/spec/viewers.md, More formats)', () => {
     expect(fileKind('download', 'application/vnd.apple.keynote')).toBe('slides')
     expect(editors.slides.openOnly).toContain('key')
     expect(supportedExtensions).toContain('.key')
-    for (const { opensAndSaves } of homeCategories) expect(opensAndSaves).not.toContain('.key')
+    for (const { saves } of homeCategories) expect(saves).not.toContain('.key')
   })
 
   it('Pages files route to Docs and Numbers files to Sheets as open-only formats', () => {
@@ -696,8 +780,8 @@ describe('more formats (docs/spec/viewers.md, More formats)', () => {
       expect(kindForFile({ name, mimeType: '', bytes: zip }), name).toBe(kind)
       expect(editors[kind].openOnly).toContain(extension)
       expect(supportedExtensions).toContain(`.${extension}`)
-      for (const { opensAndSaves } of homeCategories)
-        expect(opensAndSaves).not.toContain(`.${extension}`)
+      for (const { saves } of homeCategories)
+        expect(saves).not.toContain(`.${extension}`)
     }
   })
 
@@ -712,8 +796,8 @@ describe('more formats (docs/spec/viewers.md, More formats)', () => {
     for (const extension of ['vsdx', 'vsd', 'pub']) {
       expect(editors.design.openOnly).toContain(extension)
       expect(supportedExtensions).toContain(`.${extension}`)
-      for (const { opensAndSaves } of homeCategories)
-        expect(opensAndSaves).not.toContain(`.${extension}`)
+      for (const { saves } of homeCategories)
+        expect(saves).not.toContain(`.${extension}`)
     }
   })
 

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "ส่งออกได้",
-      "text": "ส่งออกเป็น PowerPoint (`.pptx`), เอกสารประกอบในไฟล์ Word, PDF, PNG, JPG, วิดีโอ (MP4 หรือ WebM), GIF, APNG หรือ WebP แบบเคลื่อนไหว, HTML, คอมโพสิชัน HyperFrames, SVG หรือ `.glad` จาก ไฟล์ › ส่งออกงานออกแบบ"
-    },
-    {
       "label": "บันทึกเป็น",
       "text": "ไฟล์ PowerPoint คงชนิดเดิม (`.pptx`, `.pptm` หรือ `.ppsx`) ส่วน `.ppt` และ `.odp` ใช้ผ่านตัวแปลงเอกสารสำนักงาน"
     },

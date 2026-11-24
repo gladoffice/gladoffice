@@ -6,17 +6,6 @@
   "fan": ["key", "ppt", "pptx", "odp", "pdf"],
   "glance": [
     {
-      "label": "Exports",
-      "text": "PowerPoint (`.pptx`), handouts as a Word file, PDF, PNG, JPG, video (MP4 or WebM), animated GIF, APNG or WebP, HTML, a HyperFrames composition, SVG and `.glad`, from File › Export design",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte formats handouts",
-        "packages/artboard/src/components/dialogs/export-formats.ts FORMATS",
-        "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte imageFormat",
-        "packages/artboard/src/components/toolbar/TopBar.svelte 'Export design'",
-        "docs/spec/conversions.md › 7. Slides and Design"
-      ]
-    },
-    {
       "label": "Save As",
       "text": "A PowerPoint file keeps its own type (`.pptx`, `.pptm` or `.ppsx`); `.ppt` and `.odp` are offered through the office converter",
       "src": [

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "También guarda como",
-      "text": "`txt`, `md` y `html` mediante Archivo › Guardar como…, que solo conservan el texto y la estructura básica"
-    },
-    {
       "label": "Formatos antiguos",
       "text": "`doc`, `odt` y `rtf` usan el conversor de documentos, de unos 35 MB, que se descarga la primera vez que abres o guardas uno de estos archivos y se conserva para usarlo sin conexión"
     }

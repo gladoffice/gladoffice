@@ -6,14 +6,6 @@
   "fan": ["csv", "xls", "xlsx", "ods", "tsv"],
   "glance": [
     {
-      "label": "Exports",
-      "text": "PDF, CSV and TSV of the active sheet, and a web page with every sheet, from the File menu (Export PDF…, Export CSV…, Export TSV…, Export HTML…). Print… prints the sheet's pages.",
-      "src": [
-        "apps/sheets/src/chrome/Chrome.svelte extraItems",
-        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportPdf appMenuExportCsv appMenuExportTsv appMenuExportHtml appMenuPrint"
-      ]
-    },
-    {
       "label": "Old formats",
       "text": "`.xls` and `.ods` open and save through the document converter, about 35 MB, downloaded on first use or with the full offline install.",
       "src": [

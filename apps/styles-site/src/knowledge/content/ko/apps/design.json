@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "내보내기",
-      "text": "파일 › 디자인 내보내기 또는 **내보내기** 버튼: PNG, JPG, PDF, SVG, HTML, 동영상(MP4 또는 WebM), 애니메이션 GIF, APNG 또는 WebP, PowerPoint(`.pptx`), Word(`.docx`), `.glad` 프로젝트 파일"
-    },
-    {
       "label": "이미지 크기",
       "text": "페이지 크기의 1배, 2배, 3배. PNG는 투명 배경 지원"
     },

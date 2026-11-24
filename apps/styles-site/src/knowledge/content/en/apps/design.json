@@ -6,17 +6,6 @@
   "fan": ["svg", "png", "glad", "jpg", "pdf"],
   "glance": [
     {
-      "label": "Exports",
-      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 or WebM), an animated GIF, APNG or WebP, PowerPoint (`.pptx`), Word (`.docx`) and the `.glad` project file, from File › Export design or the **Export** button",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS formats (design: PowerPoint, Word)",
-        "packages/artboard/src/mount.ts exportFormats",
-        "docs/spec/conversions.md › 7. Slides and Design (As built)",
-        "packages/artboard/src/components/dialogs/export-formats.ts (Project file)",
-        "packages/artboard/src/components/dialogs/ExportMotionOptions.svelte Export as GIF, APNG, WebP"
-      ]
-    },
-    {
       "label": "Image size",
       "text": "1x, 2x or 3x the page size; PNG can have a transparent background",
       "src": [

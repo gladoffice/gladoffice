@@ -29,7 +29,7 @@ export default {
   glanceOpens: 'खोलता है',
   moreFormats: '+{count} और',
   glanceSaves: 'सहेजता है',
-  glanceOpensAndSaves: 'खोलता और सहेजता है',
+  glanceExports: 'निर्यात करता है',
   glanceFrom: 'से',
   glanceTo: 'में',
   glanceApp: 'ऐप',

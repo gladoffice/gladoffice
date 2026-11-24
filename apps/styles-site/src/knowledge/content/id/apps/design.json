@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Mengekspor",
-      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 atau WebM), GIF, APNG, atau WebP animasi, PowerPoint (`.pptx`), Word (`.docx`), dan berkas proyek `.glad`, melalui File › Ekspor desain atau tombol **Ekspor**"
-    },
-    {
       "label": "Ukuran gambar",
       "text": "1x, 2x, atau 3x ukuran halaman; PNG dapat memakai latar transparan"
     },

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Esporta dal menu File",
-      "text": "MusicXML, MIDI, ABC, WAV (16 o 24 bit), MP3, FLAC, spartiti PDF e immagini dello spartito SVG o PNG. Ogg (Opus) e M4A (AAC) compaiono dove il browser può codificarli."
-    },
-    {
       "label": "I tuoi file",
       "text": "I brani si salvano in `.gladmusic`. Un MusicXML, MIDI o ABC aperto diventa un nuovo brano `.gladmusic` con lo stesso nome, così l'originale non viene mai sovrascritto."
     },

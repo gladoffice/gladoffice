@@ -20,10 +20,6 @@
       "text": "Uma prancheta branca de 800 × 600 ou um recurso de Arquivo › Novo a partir de recurso…"
     },
     {
-      "label": "Exporta",
-      "text": "SVG estático e animado, PNG, PDF, Lottie, dotLottie, vídeo MP4 ou WebM, GIF animado e sequência de quadros"
-    },
-    {
       "label": "Zoom",
       "text": "De 10% a 800%, pelos controles no canto inferior direito da tela, com Ctrl + roda do mouse ou com o gesto de pinça. Ctrl+0 ajusta a prancheta inteira; Ctrl+Alt+0 ajusta a largura; Ctrl+1 ou Ctrl+Alt+1 exibe a 100%."
     }

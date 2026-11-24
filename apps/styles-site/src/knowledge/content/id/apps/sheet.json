@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Mengekspor",
-      "text": "PDF, CSV, dan TSV dari lembar aktif, serta halaman web berisi semua lembar, dari menu File (Ekspor PDF…, Ekspor CSV…, Ekspor TSV…, Ekspor HTML…). Cetak… mencetak halaman lembar."
-    },
-    {
       "label": "Format lama",
       "text": "`.xls` dan `.ods` dibuka dan disimpan melalui konverter dokumen, sekitar 35 MB, diunduh pada penggunaan pertama atau bersama instalasi offline lengkap."
     },

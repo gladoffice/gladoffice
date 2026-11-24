@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exporta",
-      "text": "PowerPoint (`.pptx`), folhetos em arquivo do Word, PDF, PNG, JPG, vídeo (MP4 ou WebM), GIF, APNG ou WebP animado, HTML, composição HyperFrames, SVG e `.glad`, em Arquivo › Exportar design"
-    },
-    {
       "label": "Salvar Como",
       "text": "Um arquivo PowerPoint mantém seu próprio tipo (`.pptx`, `.pptm` ou `.ppsx`); `.ppt` e `.odp` são oferecidos pelo conversor de documentos de escritório"
     },

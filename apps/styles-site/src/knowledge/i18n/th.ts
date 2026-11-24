@@ -29,7 +29,7 @@ export default {
   glanceOpens: 'เปิดได้',
   moreFormats: '+อีก {count} รูปแบบ',
   glanceSaves: 'บันทึกได้',
-  glanceOpensAndSaves: 'เปิดและบันทึกได้',
+  glanceExports: 'ส่งออกได้',
   glanceFrom: 'จาก',
   glanceTo: 'เป็น',
   glanceApp: 'แอป',

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Esporta",
-      "text": "PowerPoint (`.pptx`), stampati in un file Word, PDF, PNG, JPG, video (MP4 o WebM), animazioni GIF, APNG o WebP, HTML, composizione HyperFrames, SVG e `.glad`, da File › Esporta design"
-    },
-    {
       "label": "Salva con nome",
       "text": "Un file PowerPoint mantiene il proprio tipo (`.pptx`, `.pptm` o `.ppsx`); `.ppt` e `.odp` sono offerti tramite il convertitore Office"
     },

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "ファイルメニューの出力形式",
-      "text": "MusicXML、MIDI、ABC、WAV（16または24ビット）、MP3、FLAC、PDF楽譜、SVG・PNGの楽譜画像。ブラウザーがエンコードできる場合はOgg（Opus）とM4A（AAC）も表示します。"
-    },
-    {
       "label": "自分のファイル",
       "text": "曲は`.gladmusic`で保存します。開いたMusicXML、MIDI、ABCは同名の新しい`.gladmusic`曲になるため、元ファイルを上書きしません。"
     },

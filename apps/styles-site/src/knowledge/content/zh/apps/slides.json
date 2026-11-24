@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "导出",
-      "text": "通过“文件 › 导出设计”，可导出PowerPoint（`.pptx`）、Word讲义、PDF、PNG、JPG、视频（MP4或WebM）、GIF、APNG或WebP动画、HTML、HyperFrames合成、SVG和`.glad`"
-    },
-    {
       "label": "另存为",
       "text": "PowerPoint文件保留原类型（`.pptx`、`.pptm`或`.ppsx`）；通过办公文档转换器提供`.ppt`和`.odp`"
     },

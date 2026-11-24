@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Salva anche in",
-      "text": "`txt`, `md` e `html` tramite File › Salva con nome…, mantenendo solo testo e struttura di base"
-    },
-    {
       "label": "Vecchi formati",
       "text": "`doc`, `odt` e `rtf` passano dal convertitore di documenti, circa 35 MB, scaricato alla prima apertura o salvataggio di questi file e conservato per l'uso offline"
     }

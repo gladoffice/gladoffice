@@ -53,7 +53,7 @@ test('Home shows the SVG Vector card and it creates a blank drawing', async ({ p
   await expect(card.locator('.card-title')).toHaveText('SVG Vector')
   await expect(card).toContainText('Vector drawings, icons and animations')
   await expect(card).toHaveAttribute('href', '#/new/svg')
-  await expect(page.locator('.card-formats.svg[data-formats="opensAndSaves"]')).toContainText(
+  await expect(page.locator('.card-formats.svg[data-formats="opens"]')).toContainText(
     '.svg',
   )
   // right after Image (the card order, shell.md)

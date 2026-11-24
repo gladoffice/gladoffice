@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Xuất",
-      "text": "PowerPoint (`.pptx`), bản in phát tay dạng tệp Word, PDF, PNG, JPG, video (MP4 hoặc WebM), ảnh động GIF, APNG hoặc WebP, HTML, bản dựng HyperFrames, SVG và `.glad`, qua Tệp › Xuất thiết kế"
-    },
-    {
       "label": "Lưu dưới dạng",
       "text": "Tệp PowerPoint giữ loại riêng (`.pptx`, `.pptm` hoặc `.ppsx`); `.ppt` và `.odp` có qua bộ chuyển đổi văn phòng"
     },

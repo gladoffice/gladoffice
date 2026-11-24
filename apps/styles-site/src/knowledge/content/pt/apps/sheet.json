@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exporta",
-      "text": "PDF, CSV e TSV da planilha ativa e uma página da web com todas as planilhas, pelo menu Arquivo (Exportar PDF…, Exportar CSV…, Exportar TSV…, Exportar HTML…). Imprimir… imprime as páginas da planilha."
-    },
-    {
       "label": "Formatos antigos",
       "text": "`.xls` e `.ods` abrem e salvam pelo conversor de documentos, com cerca de 35 MB, baixado no primeiro uso ou com a instalação offline completa."
     },

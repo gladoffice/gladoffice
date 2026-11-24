@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Eksportuje",
-      "text": "HTML jako folder witryny (`.zip`) lub pojedynczy HTML; także PNG, JPG, PDF i SVG"
-    },
-    {
       "label": "Obszar roboczy",
       "text": "Nowa witryna zaczyna od 1440 × 1024 px; ekrany aplikacji mają rozmiary telefonów i tabletów"
     },

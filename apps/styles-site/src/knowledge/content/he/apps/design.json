@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "ייצוא",
-      "text": "PNG, JPG, PDF, SVG, HTML, וידאו (MP4 או WebM), ‏GIF, APNG או WebP מונפש, PowerPoint ‏(`.pptx`), Word ‏(`.docx`) וקובץ הפרויקט `.glad`, דרך קובץ › ייצוא העיצוב או הכפתור **ייצוא**"
-    },
-    {
       "label": "גודל התמונה",
       "text": "פי 1, 2 או 3 מגודל העמוד; ל-PNG יכול להיות רקע שקוף"
     },

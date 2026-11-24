@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "ייצוא",
-      "text": "PowerPoint ‏(`.pptx`), דפי מידע כקובץ Word, ‏PDF, ‏PNG, ‏JPG, וידאו (MP4 או WebM), ‏GIF, ‏APNG או WebP מונפש, HTML, קומפוזיציית HyperFrames, ‏SVG ו-`.glad`, דרך קובץ › ייצוא העיצוב"
-    },
-    {
       "label": "שמירה בשם",
       "text": "קובץ PowerPoint שומר על הסוג שלו (`.pptx`, `.pptm` או `.ppsx`); `.ppt` ו-`.odp` זמינים באמצעות ממיר מסמכי Office"
     },

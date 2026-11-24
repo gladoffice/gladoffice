@@ -29,7 +29,7 @@ export default {
   glanceOpens: 'Mở',
   moreFormats: '+{count} định dạng nữa',
   glanceSaves: 'Lưu',
-  glanceOpensAndSaves: 'Mở và lưu',
+  glanceExports: 'Xuất',
   glanceFrom: 'Từ',
   glanceTo: 'Sang',
   glanceApp: 'Ứng dụng',

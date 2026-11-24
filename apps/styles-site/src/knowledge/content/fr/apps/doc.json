@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Autres formats d’enregistrement",
-      "text": "`txt`, `md` et `html` via Fichier › Enregistrer sous…, qui ne conservent que le texte et la structure de base"
-    },
-    {
       "label": "Anciens formats",
       "text": "`doc`, `odt` et `rtf` passent par le convertisseur de documents, d’environ 35 Mo, téléchargé à la première ouverture ou au premier enregistrement dans ces formats et conservé hors ligne"
     }

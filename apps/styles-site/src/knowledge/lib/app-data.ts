@@ -22,11 +22,12 @@ export interface AppData {
     { extensions: string[]; typical: number; saves?: string; openOnly?: string[]; aliases?: string[]; viewer?: boolean }
   >
   viewerKinds: string[]
-  /** Home's cards: what each opens and saves and what it exports */
+  /** Home's cards: what each opens, saves and exports (shell.md, Format bubbles) */
   homeCategories: {
     id: string
     kind: string
-    opensAndSaves: string[]
+    opens: string[]
+    saves: string[]
     exports: string[]
   }[]
   /** the shell's English names, by kind and by Home card (`label_<id>`) */
@@ -160,7 +161,8 @@ export function readAppData(
     homeCategories: homeCategories.map((c) => ({
       id: c.id,
       kind: c.kind,
-      opensAndSaves: c.opensAndSaves.map((e) => e.replace(/^\./, '')),
+      opens: c.opens.map((e) => e.replace(/^\./, '')),
+      saves: c.saves.map((e) => e.replace(/^\./, '')),
       exports: c.exports.map((e) => e.replace(/^\./, '')),
     })),
     labels,

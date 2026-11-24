@@ -22,16 +22,6 @@
       ]
     },
     {
-      "label": "Exports",
-      "text": "Static and animated SVG, PNG, PDF, Lottie, dotLottie, MP4 or WebM video, animated GIF and a frame sequence",
-      "src": [
-        "docs/spec/svg-editor.md › Editing and animation (Export)",
-        "apps/svg/src/i18n/en.ts export.*",
-        "apps/svg/src/i18n/en.ts export.pdf",
-        "docs/spec/svg-editor.md › Export (PDF)"
-      ]
-    },
-    {
       "label": "Zoom",
       "text": "10 % to 800 %, from the zoom group at the canvas's lower right, Ctrl+wheel or a pinch. Ctrl+0 fits the artboard, Ctrl+Alt+0 its width, Ctrl+1 or Ctrl+Alt+1 shows 100 %.",
       "src": [
@@ -162,7 +152,6 @@
       ],
       "src": [
         "docs/spec/svg-editor.md › Artwork in Design and Video",
-
         "docs/spec/svg-asset-library.md › 13. Native insert (Recolour)",
         "packages/artboard/src/components/canvas/contextMenu.ts Edit in the SVG Vector editor",
         "packages/artboard/src/components/panels/ElementsPanel.svelte (Libraries: SVG vector asset library)",

@@ -413,18 +413,27 @@ it('format bubbles paint without measuring layout and still explain clipped form
   expect(
     within(document.body).getByRole('tooltip').querySelector('.card-format-tooltip-label')
       ?.textContent,
-  ).toBe('Opens and saves: .docx .docm .dotx .dotm .doc .odt .rtf')
+  ).toBe(`Opens: ${homeCategories.find(({ id }) => id === 'docs')!.opens.join(' ')}`)
 })
 
 it('format bubbles immediately explain every format on hover and update their language', async () => {
   const target = showHome()
+  const labels = () =>
+    [
+      ...within(document.body).getByRole('tooltip').querySelectorAll('.card-format-tooltip-label'),
+    ].map((line) => line.textContent)
   for (const category of homeCategories) {
-    for (const [type, formats, prefix] of [
-      ['opensAndSaves', category.opensAndSaves, 'Opens and saves:'],
-      ['exportsOnly', category.exports, 'Exports:'],
+    for (const [type, lines] of [
+      ['opens', [`Opens: ${category.opens.join(' ')}`]],
+      [
+        'savesAndExports',
+        [
+          // the exports first, then the saves; a line without formats is left out
+          ...(category.exports.length ? [`Exports: ${category.exports.join(' ')}`] : []),
+          `Saves: ${category.saves.join(' ')}`,
+        ],
+      ],
     ] as const) {
-      // a card without export-only formats has no end bubble (Picture)
-      if (!formats.length) continue
       const bubble = target.querySelector<HTMLButtonElement>(
         `.card-formats.${category.id}[data-formats="${type}"]`,
       )!
@@ -432,9 +441,7 @@ it('format bubbles immediately explain every format on hover and update their la
       fireEvent.pointerEnter(bubble)
       flushSync()
       const tip = within(document.body).getByRole('tooltip')
-      expect(tip.querySelector('.card-format-tooltip-label')?.textContent).toBe(
-        `${prefix} ${formats.join(' ')}`,
-      )
+      expect(labels()).toEqual(lines)
       expect(tip.querySelector('.card-format-tooltip-hint')?.textContent).toBe(
         'Click to create a new file',
       )
@@ -444,20 +451,28 @@ it('format bubbles immediately explain every format on hover and update their la
       expect(within(document.body).queryByRole('tooltip')).toBeNull()
     }
   }
-  const bubble = target.querySelector<HTMLButtonElement>('.card-formats.docs')!
+  const docs = homeCategories.find(({ id }) => id === 'docs')!
+  const bubble = target.querySelector<HTMLButtonElement>(
+    '.card-formats.docs[data-formats="savesAndExports"]',
+  )!
   bubble.focus()
   flushSync()
   await setLanguage('fr')
   flushSync()
-  expect(
-    within(document.body).getByRole('tooltip').querySelector('.card-format-tooltip-label')
-      ?.textContent,
-  ).toBe('Ouvre et enregistre : .docx .docm .dotx .dotm .doc .odt .rtf')
+  expect(labels()).toEqual([
+    t('formatsExportTooltip', { formats: docs.exports.join(' ') }),
+    t('formatsSavesTooltip', { formats: docs.saves.join(' ') }),
+  ])
+  expect(labels()[1]).not.toBe(`Saves: ${docs.saves.join(' ')}`)
   await setLanguage('ar')
   flushSync()
-  const formats = within(document.body).getByRole('tooltip').querySelector('bdi')!
-  expect(formats.dir).toBe('ltr')
-  expect(formats.textContent).toBe('.docx .docm .dotx .dotm .doc .odt .rtf')
+  const formats = [...within(document.body).getByRole('tooltip').querySelectorAll('bdi')]
+  expect(formats.map((list) => list.dir)).toEqual(['ltr', 'ltr'])
+  expect(formats.map((list) => list.textContent)).toEqual([
+    docs.exports.join(' '),
+    docs.saves.join(' '),
+  ])
+  await setLanguage('en')
 })
 
 it('format bubble action labels and pointer hints follow a live language switch', async () => {
@@ -465,18 +480,18 @@ it('format bubble action labels and pointer hints follow a live language switch'
   const category = homeCategories.find(({ id }) => id === 'docs')!
   for (const [type, labelKey, clickKey, tapKey, formats] of [
     [
-      'opensAndSaves',
-      'formatsOpenSaveLabel',
+      'opens',
+      'formatsOpensLabel',
       'formatsCreateClickHint',
       'formatsCreateTapHint',
-      category.opensAndSaves,
+      category.opens,
     ],
     [
-      'exportsOnly',
-      'formatsCreateLabel',
+      'savesAndExports',
+      'formatsSavesExportsLabel',
       'formatsCreateClickHint',
       'formatsCreateTapHint',
-      category.exports,
+      [...category.exports, ...category.saves],
     ],
   ] as const) {
     const bubble = target.querySelector<HTMLButtonElement>(
@@ -543,10 +558,10 @@ it('start bubbles create the same new document as their cards', () => {
     fireEvent.click(target.querySelector(`.create-card.${category.id}`)!)
     const cardCall = vi.mocked(createTab).mock.calls.at(-1)
     const bubble = target.querySelector<HTMLButtonElement>(
-      `.card-formats.${category.id}[data-formats="opensAndSaves"]`,
+      `.card-formats.${category.id}[data-formats="opens"]`,
     )!
     expect(bubble.getAttribute('aria-label')).toBe(
-      `${category.opensAndSaves.join(' ')} (opens and saves): ${en[`action_${category.id}`]}`,
+      `${category.opens.join(' ')} (opens): ${en[`action_${category.id}`]}`,
     )
     fireEvent.click(bubble)
     expect(createTab).toHaveBeenLastCalledWith(...cardCall!)
@@ -557,19 +572,20 @@ it('start bubbles create the same new document as their cards', () => {
 
 it('end bubbles create the same new document as their cards', () => {
   const target = showHome()
-  for (const category of homeCategories.filter(({ exports }) => exports.length)) {
+  for (const category of homeCategories) {
     fireEvent.click(target.querySelector(`.create-card.${category.id}`)!)
     const cardCall = vi.mocked(createTab).mock.calls.at(-1)
     const bubble = target.querySelector<HTMLButtonElement>(
-      `.card-formats.${category.id}[data-formats="exportsOnly"]`,
+      `.card-formats.${category.id}[data-formats="savesAndExports"]`,
     )!
+    // the exports first, then the saves (shell.md, Format bubbles)
     expect(bubble.getAttribute('aria-label')).toBe(
-      `${category.exports.join(' ')} (exports): ${en[`action_${category.id}`]}`,
+      `${[...category.exports, ...category.saves].join(' ')} (saves and exports): ${en[`action_${category.id}`]}`,
     )
     fireEvent.click(bubble)
     expect(createTab).toHaveBeenLastCalledWith(...cardCall!)
   }
-  expect(createTab).toHaveBeenCalledTimes(22)
+  expect(createTab).toHaveBeenCalledTimes(26)
   expect(openFiles).not.toHaveBeenCalled()
 })
 
@@ -592,7 +608,7 @@ it('short touch and pen taps perform the bubble action', () => {
   vi.useFakeTimers()
   const target = showHome()
   for (const pointerType of ['touch', 'pen']) {
-    for (const type of ['opensAndSaves', 'exportsOnly']) {
+    for (const type of ['opens', 'savesAndExports']) {
       const bubble = target.querySelector<HTMLButtonElement>(
         `.card-formats.docs[data-formats="${type}"]`,
       )!
@@ -618,7 +634,7 @@ it('long presses show the action hint without opening or creating a file', () =>
   vi.useFakeTimers()
   const target = showHome()
   for (const pointerType of ['touch', 'pen']) {
-    for (const type of ['opensAndSaves', 'exportsOnly']) {
+    for (const type of ['opens', 'savesAndExports']) {
       const bubble = target.querySelector<HTMLButtonElement>(
         `.card-formats.docs[data-formats="${type}"]`,
       )!
@@ -964,9 +980,9 @@ it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => 
   expect(svg.querySelector('.file-icon svg.svg')).not.toBeNull()
   expect(
     target
-      .querySelector('.card-formats.svg[data-formats="opensAndSaves"]')
+      .querySelector('.card-formats.svg[data-formats="opens"]')
       ?.getAttribute('aria-label'),
-  ).toContain('.svg')
+  ).toContain('.svg .lottie .json')
   fireEvent.click(svg)
   expect(createTab).toHaveBeenLastCalledWith('svg')
   const audio = target.querySelector<HTMLAnchorElement>('.create-card.audio')!
@@ -974,17 +990,18 @@ it('Home shows SVG Vector, Audio and one Other viewers card after Image', () => 
   expect(audio.querySelector('.file-icon svg.audio')).not.toBeNull()
   fireEvent.click(audio)
   expect(createTab).toHaveBeenLastCalledWith('audio')
-  // Audio's bubble: what it opens and writes back
+  // Audio's end bubble: what it writes back
   expect(
     target
-      .querySelector('.card-formats.audio[data-formats="opensAndSaves"]')
+      .querySelector('.card-formats.audio[data-formats="savesAndExports"]')
       ?.getAttribute('aria-label'),
   ).toContain('.mp3 .wav .m4a .flac .ogg')
-  // no card ever shows a viewer's format, but the 3D editor writes GLB (scene3d.md)
+  // no card ever shows a viewer's format, but the 3D editor writes GLB (scene3d.md) and an
+  // e-book is an export of Docs and Code & Text
   const bubbles = [...target.querySelectorAll('.card-formats:not(.scene3d)')].map((bubble) =>
     bubble.getAttribute('aria-label'),
   )
-  for (const format of ['.epub', '.zip', '.ttf', '.eml', '.ics', '.ipynb', '.glb'])
+  for (const format of ['.zip', '.ttf', '.eml', '.ics', '.ipynb', '.glb'])
     for (const label of bubbles) expect(label).not.toContain(format)
 })
 
@@ -1016,8 +1033,8 @@ it('Home has a Video card that opens a 16:9 video document', () => {
   expect(video.querySelector('.file-icon svg.movie')).not.toBeNull()
   expect(video.querySelector('.file-icon svg.video')).toBeNull()
   for (const [type, formats] of [
-    ['opensAndSaves', '.glad'],
-    ['exportsOnly', '.mp4 .webm .gif .html'],
+    ['opens', '.glad (opens)'],
+    ['savesAndExports', '.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg .glad'],
   ])
     expect(
       target

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Ukládá také jako",
-      "text": "`txt`, `md` a `html` přes Soubor › Uložit jako…, se zachováním jen textu a základní struktury"
-    },
-    {
       "label": "Starší formáty",
       "text": "`doc`, `odt` a `rtf` procházejí konvertorem dokumentů, přibližně 35 MB, který se stáhne při prvním otevření či uložení takového souboru a uchová pro práci offline"
     }

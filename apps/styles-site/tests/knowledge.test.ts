@@ -153,19 +153,35 @@ describe('knowledge site', () => {
     expect(JSON.stringify(CONTENT.byId.get('apps/movie'))).not.toMatch(/marked \*\*Preview/)
   })
 
-  it('an app page lists the extensions file-kind gives its editor', () => {
+  it("an app page lists what its Home card opens, saves and exports, a viewer what it opens and exports", () => {
     for (const slug of APP_SLUGS) {
-      const exts = DATA.editors[APP_TABLE[slug].kind]!.extensions
-      expect(new Set(APPS.opens(slug)), slug).toEqual(new Set(exts.map(canonical)))
+      const card = DATA.homeCategories.find((c) => c.id === APP_TABLE[slug].card)
+      const lists = APPS.formatsOf(slug)
+      if (card) {
+        expect(new Set(lists.opens), slug).toEqual(new Set(card.opens.map(canonical)))
+        expect(new Set(lists.saves), slug).toEqual(new Set(card.saves.map(canonical)))
+        expect(new Set(lists.exports), slug).toEqual(new Set(card.exports.map(canonical)))
+      } else {
+        const exts = DATA.editors[APP_TABLE[slug].kind]!.extensions
+        expect(new Set(lists.opens), slug).toEqual(new Set(exts.map(canonical)))
+        expect(lists.saves, slug).toEqual([])
+      }
+      // a format is a save or an export, never both
+      for (const ext of lists.exports) expect(lists.saves, `${slug} ${ext}`).not.toContain(ext)
     }
+    // the SVG editor opens Lottie through File › Import Lottie…
+    expect(APPS.formatsOf('svg').opens).toEqual(['svg', 'lottie', 'json'])
+    expect(APPS.formatsOf('music').saves).toEqual(['gladmusic'])
+    // a viewer exports what its Save As converts to: an e-book to AZW3
+    expect(APPS.formatsOf('ebook').exports).toContain('azw3')
     // spellings fold into one format: jpeg is jpg
-    expect(APPS.opens('image')).toContain('jpg')
-    expect(APPS.opens('image')).not.toContain('jpeg')
+    expect(APPS.formatsOf('image').opens).toContain('jpg')
+    expect(APPS.formatsOf('image').opens).not.toContain('jpeg')
   })
 
   it("an app's Opens row shows six common formats and the rest behind +N more", async () => {
     const { CHIPS_SHOWN, shortChips } = await import('../src/knowledge/lib/parts')
-    const opens = APPS.opens('text')
+    const opens = APPS.formatsOf('text').opens
     expect(opens.length).toBeGreaterThan(CHIPS_SHOWN + 1)
     const row = shortChips(opens, ['md', 'html'], 'en')
     const [shown, rest] = row.split('<li class="more-chips">')
