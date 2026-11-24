@@ -5,7 +5,7 @@
 // instead of the parser's "end of central directory not found".
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { GLADDOC_MIMETYPE, isGladdocZip } from '@gladoffice/gladdoc'
+import { GLADDOC_MIMETYPE, isGladdocZip } from '@gladoffice/gladdoc/sniff'
 import { isGladPackage } from '@gladoffice/platform/zip-head'
 import { FAMILY, readZipDirectory, readZipEntryText } from './limits'
 import { CliError, EXIT } from './result'
