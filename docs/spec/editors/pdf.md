@@ -86,6 +86,18 @@ once for all its hits` (`tests/engine/search-document.test.ts`).
     `kindBuild` entry, `apps/web/src/shell-registry.ts`). A worker that
     fails, a copy that does not open, or an engine without workers leaves drawing and
     searching on the page thread. Closing the document stops the worker.
+  - **Operations and recovery copies.** After an operation (and after undo or redo) the
+    worker reopens the result and draws every visible page and thumbnail again, so that
+    repaint no longer runs on the page thread. The recovery copy of a document with no
+    edit-mode change in place hands over the stored bytes and serializes nothing (as
+    before); one with such changes serializes through the text editor on the page thread.
+    The operation itself (its working copy, its change, its `FPDF_SaveAsCopy`) and the
+    store's reopen of the result stay on the page thread: an operation is code that runs
+    on the page's engine (about 50 call sites, from page tools to form scripts and AI
+    tools), and its bytes can come only from the instance it changed. Moving them needs
+    operations described as data the worker can apply; not done (measured in Node on a
+    41 MB scanned PDF: open 126 ms, save 532 ms, reopen 30 ms; on 160 text pages: save
+    62 ms, reading the page sizes 60 to 80 ms).
   - Acceptance: `the PDFium mirror renders, searches and rasterizes a copy opened from
 bytes` (`tests/engine/pdfium-mirror.test.ts`); `PDF pages are drawn on the page thread
 until the worker starts, then in the worker`, `a page changed in place is drawn on the
