@@ -27,6 +27,12 @@ describe('docs/format/gladmusic.md', () => {
     }
   })
 
+  it('a key the format does not define is refused with its path', () => {
+    const score = JSON.parse(fenced('json')[1]!)
+    score.sections[1].extra = 1
+    expect(() => parseMusicFile(JSON.stringify(score))).toThrow('sections[1].extra: unknown field')
+  })
+
   it('every event example reads and writes back the same string', () => {
     const rows = [...section('### Event examples').matchAll(/^\| `([^`]+)` \|/gm)].map((m) => m[1]!)
     expect(rows.length).toBeGreaterThanOrEqual(6)

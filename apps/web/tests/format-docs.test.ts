@@ -12,6 +12,7 @@ import { unzipSync, zipSync, type Zippable } from 'fflate'
 import { checkDesign } from '@gladoffice/artboard/agent/validate'
 import { GLADOFFICE_MIME } from '@gladoffice/artboard/export/formats'
 import { GLAD_DEFAULTS } from '@gladoffice/artboard/export/glad-defaults'
+import { DOC_FIELDS, ELEMENT_FIELDS, PAGE_FIELDS } from '@gladoffice/artboard/export/glad-fields'
 import { readGlad, writeGlad } from '@gladoffice/artboard/export/glad-package'
 import {
   GLAD_DOC_KINDS,
@@ -26,11 +27,12 @@ const fenced = (lang: string) =>
   [...page.matchAll(new RegExp('```' + lang + '\\n([\\s\\S]*?)```', 'g'))].map((m) => m[1]!)
 /** the body of the `##`/`###` section under `heading`, up to the next heading */
 const section = (heading: string) => page.split(`${heading}\n`)[1]!.split(/\n#{2,3} /)[0]!
-/** the cells of a section's table rows, header and rule left out */
+/** the cells of the rows of a section's first table, header and rule left out */
 const rows = (heading: string) =>
-  section(heading)
+  /(?:^|\n)(\|[^\n]*(?:\n\|[^\n]*)*)/
+    .exec(section(heading))![1]!
     .split('\n')
-    .filter((line) => line.startsWith('| ') && !line.startsWith('| --'))
+    .filter((line) => !line.startsWith('| --'))
     .slice(1)
     .map((line) =>
       line
@@ -138,6 +140,33 @@ describe('docs/format/glad.md', () => {
         ],
       ])
     }
+  })
+
+  it('a field the format does not define is refused with its path, extensions kept', async () => {
+    const doc = JSON.parse(minimal)
+    doc.pages[0].elements[0].note = 'x'
+    await expect(readGlad(packageOf(JSON.stringify(doc)))).rejects.toThrow(
+      'unknown field pages[0].elements[0].note; another tool\'s data belongs in "extensions"',
+    )
+    delete doc.pages[0].elements[0].note
+    doc.pages[0].elements[0].extensions = { 'com.example': { note: 'x' } }
+    const read = await readGlad(packageOf(JSON.stringify(doc)))
+    expect(read.pages[0]!.elements[0]).toMatchObject({
+      extensions: { 'com.example': { note: 'x' } },
+    })
+  })
+
+  it('the field tables are the generated field lists', () => {
+    /** the field names of a table's first column, sorted */
+    const fields = (heading: string) =>
+      rows(heading)
+        .flatMap(([cell]) => cell!.match(/`[A-Za-z0-9]+`/g)!.map(code))
+        .sort()
+    expect(fields('### The document')).toEqual([...DOC_FIELDS].sort())
+    expect(fields('### Pages')).toEqual([...PAGE_FIELDS].sort())
+    const lists = Object.values(ELEMENT_FIELDS)
+    const shared = lists[0]!.filter((field) => lists.every((list) => list.includes(field)))
+    expect(fields('### Elements')).toEqual([...shared].sort())
   })
 
   it('names the media type, schema, element types and kinds the code uses', () => {

@@ -162,12 +162,13 @@ octave      = [ "-" ] digit { digit } ;
 duration    = base [ "." [ "." ] ] ;
 base        = "1" | "2" | "4" | "8" | "16" | "32" | "64" ;
 tie         = "~" [ pitch { "+" pitch } ] ;    (* "~" ties every pitch; "~E4+G4" only those *)
-number      = ? a JSON number ? ;              (* the velocity, 0 to 1; absent: 1 *)
+number      = [ "-" ] whole-digits [ "." digit { digit } ] [ ( "e" | "E" ) [ "+" | "-" ] digit { digit } ] ;
+                                               (* JSON's number syntax; a velocity is 0 to 1, absent: 1 *)
 
 mark        = tuplet | slur | articulation | dynamic | grace | technique
             | "blend" | "dashes" | name-mark ;
-tuplet      = integer ":" integer "/" base ;    (* n : m / unit, on the group's first event *)
-slur        = "(" integer | integer ")" ;       (* (1 starts slur 1, 1) ends it *)
+tuplet      = positive ":" positive "/" base ;  (* n : m / unit, on the group's first event *)
+slur        = "(" positive | positive ")" ;     (* (1 starts slur 1, 1) ends it *)
 articulation = "staccato" | "accent" | "tenuto" | "fermata" | "staccatissimo" | "marcato" ;
 dynamic     = "pppp" | "ppp" | "pp" | "p" | "mp" | "mf" | "f" | "ff" | "fff" | "ffff"
             | "sf" | "sfz" | "sffz" | "fz" | "rf" | "rfz" | "fp" | "sfp" | "sfpp" | "fzp" ;
@@ -184,14 +185,18 @@ name-mark   = "hairpin=" ( "cresc" | "dim" | "end" )
             | "arp=" ( "up" | "down" )
             | "chordVel=" number { "," number }
             | "pedalAt=" number ":" pedal { "," number ":" pedal }
-            | "lyric" [ integer ] "=" syllable ;
+            | "lyric" [ verse ] "=" syllable ;  (* verse 1 is "lyric=" only *)
+verse       = "2" | "3" | "4" | "5" | "6" | "7" | "8" ;
 pedal       = "down" | "up" | "change" ;
 ornament    = "trill" | "turn" | "delayedTurn" | "invertedTurn" | "delayedInvertedTurn"
             | "mordent" | "invertedMordent" ;
 ornament-field = "upper=" pitch | "lower=" pitch
             | "accUpper=" integer | "accLower=" integer | "line" ;
 syllable    = [ "-" ] text [ "-" ] [ "_" ] ;
-integer     = [ "-" ] digit { digit } ;
+integer     = [ "-" ] whole-digits ;
+positive    = nonzero { digit } ;
+whole-digits = "0" | nonzero { digit } ;      (* no leading zero *)
+nonzero     = "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
 
 text        = bare | braced ;
 bare        = ? one or more characters, none of them white space or { } \ ; , = @ ? ;
@@ -199,7 +204,9 @@ braced      = "{" { ? any character but } and \ ? | "\" ? any character ? } "}" 
 ```
 
 Separators are exactly one space and one `;`, outside braced text. Empty text is
-written `{}`.
+written `{}`. Numbers follow JSON's syntax only: `0x10`, `.5`, `+1`, `01` and `Infinity`
+are grammar errors, and a whole number (a duration, a tuplet, a slur, a verse, a beat, a
+tremolo, an ending) has no fraction, exponent or leading zero.
 
 ### Marks
 
@@ -230,7 +237,7 @@ Ornament auxiliaries: a `trill` has `upper` and no `lower`; a `mordent` has `low
 trill has `line`. `accUpper` and `accLower` (−2 to 2, 0 a natural) are the accidentals
 written above or below the sign.
 
-A lyric syllable is `begin` with a trailing `-` (`Twin-`), `middle` with both (`-kle-`),
+Verse 1 is written `lyric=` and nothing else; `lyric1=` is not a mark. A lyric syllable is `begin` with a trailing `-` (`Twin-`), `middle` with both (`-kle-`),
 `end` with a leading `-` (`-kle`) and a whole word with none (`star`); a final `_` holds
 the syllable over the following notes (`star_`). A syllable that starts with `-` or ends
 with `-` or `_` is braced.
@@ -373,7 +380,10 @@ file saved twice is the same bytes and a change to one bar is a one-line diff:
   line;
 - two-space indentation and a final newline;
 - empty containers that mean the same as none (a bar's empty chord list, an empty
-  `patterns` or section `mix`, an empty slur) and a lyric's verse 1 (`lyric1=`) left out.
+  `patterns` or section `mix`, an empty slur) left out;
+- an `extensions` object as the last key of its envelope, track or section, laid out like
+  the rest but with its numbers exactly as JSON writes them (not rounded); an empty `{}`
+  is kept.
 
 Reading a file that GladOffice wrote and writing it again gives the same bytes.
 
@@ -382,13 +392,16 @@ Reading a file that GladOffice wrote and writing it again gives the same bytes.
 There is one version, `"schema": 1`. A reader refuses a file whose `schema` is anything
 else ("unsupported schema version … (this app reads 1)"), so a newer file is never opened
 and saved back with what this version does not know dropped. A new field always comes with
-a new `schema`.
+a new `schema`; it never goes into `extensions`.
 
-A key the format does not define is refused, and the error names its path. The one
+A key the format does not define is refused, and the error names its path
+(`sections[1].extra: unknown field`). The one
 exception is an `extensions` object on the envelope, a track or a section: GladOffice
 keeps its contents verbatim, writes them back when it saves and never interprets them.
-Name the keys inside it so they will not clash with another program's (the worked example
-uses `"com.example.rehearsal"`).
+It must be a JSON object ("extensions must be a JSON object"). No operation, render,
+check or export reads it; a duplicated track or section takes a copy of it, and MusicXML,
+MIDI, ABC and the clipboard do not carry it. Name the keys inside it so they will not
+clash with another program's (the worked example uses `"com.example.rehearsal"`).
 
 ## Validation
 
@@ -407,7 +420,7 @@ token. It refuses:
   have;
 - a duration outside the allowed set (one dot on whole to 32nd, two dots on whole to
   16th), a tuplet group that does not close or nests, a grace note that is a rest, tied or
-  starts a tuplet, an ornament without the auxiliary its type needs, `hairpinText`
+  starts a tuplet, a tie on a rest, an ornament without the auxiliary its type needs, `hairpinText`
   without a starting hairpin, a tremolo on a rest or a grace note, a two-note tremolo with
   no following note in its voice, a tie naming a pitch the event does not have, a chord on
   a rest, a `chordVel` whose length differs from the chord's, `pedalAt` positions that do
