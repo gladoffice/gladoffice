@@ -444,6 +444,7 @@ export default {
   errorUnsupported: 'Este navegador não oferece suporte a esta ação.',
   errorWrongExtension:
     'Escolha um nome de arquivo terminado em .{extension}. Alterar a extensão não converte o arquivo.',
+  errorNotAPackage: '“{name}” não é uma pasta de documento do GladOffice.',
   starFile: 'Marcar “{name}” com estrela',
   unstarFile: 'Remover a estrela de “{name}”',
   removeRecent: 'Remover “{name}” da lista',
@@ -633,6 +634,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notação ABC (.abc)',
   saveFormat_glad: 'Design do GladOffice (.glad)',
+  saveFormat_gladdoc: 'Documento do GladOffice (.gladdoc)',
+  saveFormat_gladdoc_folder: 'Pasta de documento do GladOffice (.gladdoc)',
   saveFormat_lottie: 'Animação Lottie (.json)',
   saveFormat_dotlottie: 'Animação dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG otimizado (.svg)',
@@ -704,6 +707,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Histórico de versões',
   versionHistoryMenu: 'Histórico de versões…',
+  openFolderMenu: 'Abrir pasta…',
   versionsNone:
     'Ainda não há versões. Sempre que este documento é salvo, uma versão fica armazenada neste dispositivo.',
   versionPreview: 'Visualizar',

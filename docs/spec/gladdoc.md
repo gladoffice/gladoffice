@@ -1,0 +1,200 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# `.gladdoc`: the git-friendly Docs format
+
+Owner decision, 2026-11-24 (Alpha): Docs gains `.gladdoc`, a native format that git can diff
+and merge, as a **Save as type**. The CLI and the MCP server read, write and convert it.
+Plain git, **no merge driver**. The design and the measurements come from the proof of
+concept (`tmp/gladdoc-poc/DESIGN.md`, `RESULTS.md`, outside the repository); the public
+reference for readers and writers is [docs/format/gladdoc.md](../format/gladdoc.md).
+
+## What it is
+
+- A **lossless projection of a Word package**, not a second document model. Docs stays
+  OOXML-native ([editors/document.md](editors/document.md)); `.gladdoc` is a **codec at the
+  package boundary**: open = `.gladdoc` → docx bytes in memory → the editor as today;
+  save = the editor's docx bytes → `.gladdoc`.
+- Text where the codec can say it (one block per line, a long paragraph one sentence per
+  line, an 8-hex block id at the left, inline markup), verbatim OOXML in `raw/` where it
+  cannot. Every paragraph is written as text only after the writer has read it back and found
+  the same paragraph; otherwise it is a `raw` block (verify or fall back).
+- Independent entities are files of their own: one per comment, footnote, endnote, style,
+  list definition, raw fragment and medium (`media/<sha256-16>.<ext>`, the `.glad` rule).
+- No document-global counters and no timestamps of the save are stored: `numId`,
+  `abstractNumId`, comment and note ids, relationship ids, `docPr` ids, revision and bookmark
+  ids and picture names are regenerated on export; `docProps` modified time, last modified by,
+  revision and statistics, `rsid*`, `w14:textId` and `proofErr` are dropped (the declared
+  normalisations, format page).
+
+## Conventions shared with `.glad`
+
+The `.gladdoc` container follows the conventions decided for `.glad` (2026-11-24):
+
+- **Pretty, deterministic text.** Same document, same bytes: fixed order, two-space JSON with
+  sorted keys where order is not content, LF, no BOM, ZIP entries dated 1980-01-01.
+- **Stable random ids, no global counters.** A new block, list instance or comment gets a
+  fresh id that does not depend on what else exists; an imported one is derived from content
+  and position, so two people importing the same docx get the same ids.
+- **Strict fields plus `extensions`.** `document.json` refuses an unknown field with its path
+  and a newer `schema`; `extensions` (reverse-domain keys) is kept verbatim.
+- **ZIP and an identical unpacked folder form.** The folder holds exactly the entries of the
+  ZIP, `mimetype` included. Reading either gives the same entries; writing a folder writes only
+  changed files and removes entries the new document no longer has (never dot-files such as
+  `.git`).
+
+| | |
+| --- | --- |
+| Extension | `.gladdoc` (a ZIP file, or a folder conventionally named `<name>.gladdoc`) |
+| Media type | `application/vnd.gladoffice.document+zip` (the `mimetype` entry) |
+| `kind` entry | none: a `.gladdoc` has one kind, and `mimetype` identifies it |
+| Version | `"schema": 1` in `document.json` (`"format": "gladdoc"`) |
+
+The media type follows `.glad`'s `application/vnd.gladoffice.design+zip`; the proof of
+concept's `…doc+zip` is not used.
+
+## Package `@gladoffice/gladdoc`
+
+`packages/gladdoc`, Apache-2.0, a core package (no browser globals, no UI; `check:core-env`),
+ported from the proof of concept. It reads and writes OOXML itself and calls no engine
+function. ZIP through `fflate` with the limits of `@gladoffice/zip-gate` for untrusted input.
+
+- `docxToGladdoc(docx: Uint8Array, options?: { previous?: GladdocFiles; wrap?: boolean; name?: string }): GladdocFiles`
+  — `previous` is the document the file held before this save; blocks that survive keep their
+  ids (alignment by exact lines, then similarity, in order).
+- `gladdocToDocx(files: GladdocFiles): Uint8Array` — a valid docx; counters allocated here.
+- `packGladdoc(files): Uint8Array` / `unpackGladdoc(zip): GladdocFiles` — the ZIP form
+  (`mimetype` first and stored, other entries sorted, media in compressed formats stored).
+- `isGladdocZip(bytes)` — the stored `mimetype` entry, read from the local header. With
+  `GLADDOC_MIMETYPE` it is also the light subpath `@gladoffice/gladdoc/sniff`, which does not
+  load the codec (for the shell's and the CLI's file sniffing).
+- `checkGladdoc(files): GladdocIssue[]` — strict fields, schema, conflict markers (with file
+  and line), duplicate ids, missing `raw/` and `media/` entries, media hashes.
+- `GladdocFiles` is a `Map<string, Uint8Array>` keyed by the entry path.
+
+Errors are typed (`GladdocError` with a `code`, the path and line, and the bare `detail`);
+the shell and the CLI word them. Every function is synchronous (SHA-256 through
+`@gladoffice/platform/sha256`). The package also exports `GLADDOC_MIMETYPE` and
+`GLADDOC_SCHEMA`.
+
+## Docs editor
+
+- **Open.** A `.gladdoc` file (ZIP) opens in Docs through `kindRegistry` (extension, media
+  type). The editor decodes it to docx bytes and opens those; the tab's format is `gladdoc`.
+  The codec is a lazy module: it loads only when a `.gladdoc` is opened or saved, and no
+  first-open budget changes (`node tools/check-web-build.mjs`).
+- **Save.** A tab whose format is `gladdoc` saves `.gladdoc`: the editor's docx bytes are
+  encoded with the bytes it opened (or last saved) as `previous`, so an edit changes only the
+  lines it touched and no ids.
+- **Save As.** Save as type lists "GladOffice document (.gladdoc)" always. It is a
+  full-fidelity format: after the Save As the tab reopens on the saved file
+  ([docs-format-entry.md](docs-format-entry.md)).
+- **Folder form.** Where the platform can write a folder (the desktop app, and Chromium with
+  the File System Access API), Save as type also lists "GladOffice document folder
+  (.gladdoc)"; the folder is picked with the directory picker, and a later Save writes only
+  changed files. A folder opens by dropping it on the window, from the desktop app's File ›
+  Open folder…, and from Recent files once opened. Other browsers list only the ZIP form and never
+  offer folders. The folder IO is shared with the `.glad` folder form
+  (`@gladoffice/platform`, package folders: `readPackageFolder`, `writePackageFolder` over a
+  small directory interface implemented for the File System Access API, Tauri and Node).
+- **Folder form, in detail** (2026-11-24). Docs lists `gladdoc_folder` ("GladOffice
+  document folder (.gladdoc)", `SaveFormat.folder`) beside `gladdoc`; the editor encodes
+  both the same way and the shell leaves a `folder` format out of Save as type where
+  `platform.files.canSaveFolders()` is false (Firefox, Safari, the mobile app). The shell
+  passes `SaveOptions.folder`; the platform picks a folder with the directory picker
+  (`showDirectoryPicker`, or the desktop app's `pick_folder`) and writes the package
+  there only when that folder already holds a package of the same media type, or is empty
+  and named `*.gladdoc`; any other folder gets a subfolder `<name>.gladdoc` (refused when
+  that exists and is neither empty nor such a package), so a save never removes a file it did not write. The tab's handle is
+  then the folder's: a later Save writes only the entries whose bytes changed and removes
+  the entries the document no longer has, never a dot-file or dot-folder (`.git`). The
+  editor never sees a folder: the platform packs the folder's entries into the ZIP form
+  when it opens one (`mimetype` first and stored, the rest sorted) and unpacks the bytes it
+  is given when it saves one. A dropped folder (`DataTransferItem.getAsFileSystemHandle`)
+  opens when its stored `mimetype` names a package GladOffice opens; any other folder is
+  "not a GladOffice document folder". Recent files keep the folder's handle like a file's.
+  The desktop app's Open dialog picks files only; the desktop app has File › **Open
+  folder…** for a folder (owner decision, 2026-11-24; [shell.md](shell.md), New and Open
+  with), which browsers never list.
+- **Home and Knowledge.** The Docs card's opens and saves lists and the format bubbles come
+  from the registry and show `.gladdoc`; Knowledge has `formats/gladdoc` (structure of
+  `formats/glad.json`).
+
+## Package folders (`@gladoffice/platform/package-folder`)
+
+Shared by `.gladdoc` and `.glad` (any ZIP whose first entry is a stored `mimetype`):
+
+- `PackageDirectory`: `list()` (names and whether each is a file or a folder), `read(name)`,
+  `write(name, bytes)`, `remove(name)` (a file, or a folder with what it holds) and
+  `directory(name, create?)`. Implementations: `fsaDirectory(handle)` (File System Access
+  API), the desktop app's path directory (`tauri.ts`, native commands confined to granted
+  folders), and Node's in the CLI.
+- `readPackageFolder(dir): Promise<Map<string, Uint8Array>>`: every file below the folder by
+  its `/` path, dot-files and dot-folders skipped.
+- `writePackageFolder(dir, files): Promise<{ written: string[]; removed: string[] }>`:
+  writes the entries whose bytes differ from what is there, then removes files (and
+  folders left empty) that are not entries, never a dot-file or dot-folder.
+- `packPackage(files)` / `unpackPackage(bytes)`: the ZIP form of the entries
+  (`mimetype` first and stored) and back, within the platform's ZIP limits.
+- `packageMimetype(files)`: the media type the `mimetype` entry names.
+
+## Engine
+
+`docx-engine` keeps a paragraph's `w14:paraId` when it regenerates the paragraph's XML
+(an edited paragraph), as long as the part declares the `w14` namespace and the id is unique.
+Minimal upstream edit with the `Modified by GladOffice.` header line. The codec's id
+alignment stays as the second safety.
+
+## CLI and MCP
+
+- `gladoffice convert in.docx out.gladdoc` (ZIP), `--folder` or an output path ending in `/`
+  for the folder form; `gladoffice convert in.gladdoc out.docx` (file or folder).
+- `docs read` / `docs apply` and the MCP tools `docs_read`, `docs_apply`, `docs_check` and
+  `convert` accept a `.gladdoc` file or folder; `docs apply` writes back in the same form,
+  carrying ids.
+- `gladoffice gladdoc check <path>` runs `checkGladdoc` and names each issue with its file and
+  line; any issue exits non-zero. `docs check` (the MCP `docs_check`) on a `.gladdoc` reports
+  those issues first, as errors, and the docx checks once there are none.
+- `convert <in> <out>` (two paths, no `--to`) takes the target from the output's extension;
+  `--to gladdoc --out <path>` says the same. A `.gladdoc` input converts to every target of a
+  docx, through its decoded docx. An existing `.gladdoc` output (with `--force`) gives its ids to
+  the blocks that survive. Folders are written with only the changed files (the CLI's
+  `package-folder.ts`, until the shared platform folder IO exists).
+- The docs guide says what `.gladdoc` is for (a document kept in git) and how to merge
+  (plain git; a conflict is resolved in the `.gdt` lines, then `gladdoc check`).
+
+## Acceptance
+
+Unit (`packages/gladdoc/tests`):
+`every repo sample docx round-trips with equal normalised parts`,
+`the Docs engine parses the round-tripped docx to the same model`,
+`encoding is deterministic: the same docx gives the same bytes`,
+`a one-word edit changes one line and no ids`,
+`the ZIP and the folder form hold the same entries`,
+`an unknown field in document.json is refused with its path`,
+`a newer schema is refused`,
+`a file with conflict markers is refused with the file and line`,
+`the inline codec under 4,000 random paragraphs is exact or raw, never wrong`, and the
+corpus regressions (`tests/regressions.test.ts`). In `packages/cli/tests/gladdoc-merge.test.ts`, because
+the edits go through the CLI's real Docs engine save path:
+`git merge of two branches merges cleanly in at least the scenarios the proof of concept merged, and every clean merge reopens valid`
+(13 scenarios and 2 genuine conflicts in a temporary repository, the real codec, skipped
+without `git`), `a one-word edit through the Docs engine changes one line and no ids`.
+The Word corpus sweep is a tool, `packages/gladdoc/tools/word-corpus.ts`: `the Word corpus
+round-trips` (the external corpus at `tmp/office-corpus/`, its `MANIFEST.tsv`; nothing when it
+is absent; a table per feature flag; too slow for the unit run, so a fix it leads to gets a
+small synthetic test in `tests/regressions.test.ts`).
+
+Format page (`packages/gladdoc/tests/format-doc.test.ts`, as `.gladmusic`'s page is tested
+in its package): `docs/format/gladdoc.md`'s examples open with the real reader and its tables
+match the code.
+
+Docs and shell: `a .gladdoc opens in Docs`, `Save As .gladdoc reopens the tab on the saved
+file`, `saving a .gladdoc carries the ids of the opened file`, `the .gladdoc codec is not in
+any first-open chunk`, `a .gladdoc folder opens and saves only changed files` (platform
+package-folder tests with an in-memory directory), `a folder save never writes into a
+folder that is not a package`, `a misnamed .gladdoc opens in Docs by its mimetype`.
+
+CLI: `convert docx to gladdoc and back`, `convert to a gladdoc folder`, `docs read and apply
+accept a gladdoc file and folder`, `gladdoc check names a conflict marker`.
+
+Engine: `an edited paragraph keeps its w14:paraId`.

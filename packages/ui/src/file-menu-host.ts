@@ -27,6 +27,11 @@ export interface FileMenuOffer {
    * (docs/spec/version-history.md); the shell's word, so the File menu holds no string of it
    */
   versionHistory?: string
+  /**
+   * File › Open folder… in the interface language, directly under Open…: the desktop app only
+   * (docs/spec/shell.md, New and Open with; gladdoc.md, Folder form)
+   */
+  openFolder?: string
 }
 
 declare global {

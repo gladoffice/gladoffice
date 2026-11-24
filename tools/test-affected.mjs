@@ -27,7 +27,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 /** File-name words of e2e/web specs → the workspace folders they exercise. */
 export const ALIASES = {
-  docs: ['apps/docs', 'packages/docs-core'],
+  docs: ['apps/docs', 'packages/docs-core', 'packages/gladdoc'],
   docx: ['apps/docs', 'packages/docs-core'],
   markdown: ['apps/code', 'packages/markdown-docx'],
   sheets: ['apps/sheets'],

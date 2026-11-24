@@ -7,42 +7,10 @@ import {
   UnsupportedCapabilityError,
 } from '../src/errors'
 import { equalFileContent } from '../src/storage'
+import { MemoryStorage } from './memory-storage'
 import { mimeTypeForName, pickerTypes, safeDownloadName } from '../src/browser'
-import type {
-  BrowserFileHandle,
-  OfficeFile,
-  PlatformStorage,
-  StorageMutation,
-  StoreName,
-} from '../src/types'
+import type { BrowserFileHandle, OfficeFile } from '../src/types'
 
-class MemoryStorage implements PlatformStorage {
-  stores = new Map<StoreName, Map<string, unknown>>()
-  fail?: unknown
-  private store(name: StoreName) {
-    if (!this.stores.has(name)) this.stores.set(name, new Map())
-    return this.stores.get(name)!
-  }
-  async get<T>(store: StoreName, key: string) {
-    return this.store(store).get(key) as T | undefined
-  }
-  async all<T>(store: StoreName) {
-    return [...this.store(store).values()] as T[]
-  }
-  async write(mutations: StorageMutation[]) {
-    if (this.fail) throw this.fail
-    for (const mutation of mutations) {
-      const store = this.store(mutation.store)
-      if (mutation.delete) {
-        if (
-          !mutation.ifFileEquals ||
-          equalFileContent(store.get(mutation.key) as OfficeFile | undefined, mutation.ifFileEquals)
-        )
-          store.delete(mutation.key)
-      } else store.set(mutation.key, mutation.value)
-    }
-  }
-}
 const bytes = [0, 255, 128, 80, 75, 3, 4]
 function file(overrides: Partial<OfficeFile> = {}): OfficeFile {
   return {
@@ -410,7 +378,14 @@ describe('browser platform', () => {
     ['a PDF', 'report.pdf', 'application/pdf', [37, 80, 68, 70, 0], 'report.docx', 'pdf'],
     ['a picture', 'poster.png', 'image/png', [137, 80, 78, 71, 0], 'poster.pdf', 'png'],
     // a design is a ZIP package of its own: no other editor reads it
-    ['a design', 'poster.glad', mimeTypeForName('poster.glad'), [80, 75, 3, 4, 0], 'poster.pdf', 'glad'],
+    [
+      'a design',
+      'poster.glad',
+      mimeTypeForName('poster.glad'),
+      [80, 75, 3, 4, 0],
+      'poster.pdf',
+      'glad',
+    ],
   ])(
     'rejects %s exported under another extension before opening a writer',
     async (_, from, mimeType, data, to, extension) => {

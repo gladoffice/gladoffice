@@ -38,6 +38,7 @@
 - `tts` (MCP `tts`): speech from text to a WAV, with `--voice`, `--speed`, `--lang` and `--captions` (SRT, VTT or ASS); the `tts` op in `audio_apply` and `design_apply`.
 - Design ops: the `draw-on` animation effect; `duck` and `rate` on audio clips; caption `words` (`addCaption`, `setCaption`, `setCaptions` cues) and `setCaptionStyle` `readColor` / `unreadColor`; `setFilm.loudness`; `setNotes`.
 - The guide resource `gladoffice://guide/design/video-explainer`.
+- `.gladdoc`, a Word document kept in git: `convert <file.docx> --to gladdoc` (`--folder` for the folder form, MCP `convert.folder`) and back; `convert <file> <output>` takes the format from the output; `docs read`, `docs apply` and `docs check` take a `.gladdoc` file or folder; `gladdoc check` names each issue after a git merge.
 - The guide topic `video-recipes` (`guide design video-recipes`, MCP `guide("design", "video-recipes")`, the resource `gladoffice://guide/design/video-recipes`): the video recipes with numbers and the light field section, split from `video-motion`, which keeps the core rules.
 - Design ops on a video: `addLightField`, `setLightField` and `keyLightField` (the light field element: glowing strands, dust and glows in 3D, keyframed); the `video-motion` guide's Light fields section.
 - The warning `opacity_scale` when image `setLayer.opacity` (a percent) is between 0 and 1.

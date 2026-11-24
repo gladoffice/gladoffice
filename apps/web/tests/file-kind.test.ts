@@ -350,7 +350,7 @@ describe('Home categories', () => {
 
   it("each card's start bubble lists every format its editor opens", () => {
     expect(lists('opens')).toMatchObject({
-      docs: '.docx .docm .dotx .dotm .doc .odt .rtf .pages .md .markdown .html .htm .txt',
+      docs: '.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt',
       sheets: '.xlsx .xlsm .csv .tsv .xls .ods .xltx .xltm .xlsb .numbers .json',
       slides: '.pptx .glad .pptm .ppsx .ppt .potx .odp .key',
       pdf: '.pdf',
@@ -371,7 +371,7 @@ describe('Home categories', () => {
 
   it("each card's end bubble lists its exports, then its saves", () => {
     expect(lists('saves')).toMatchObject({
-      docs: '.docx .docm .dotx .dotm .doc .odt .rtf',
+      docs: '.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf',
       sheets: '.xlsx .xlsm .xls .ods',
       slides: '.pptx .glad .pptm .ppsx .ppt .odp',
       pdf: '.pdf',
@@ -409,16 +409,24 @@ describe('Home categories', () => {
         if (!card.alsoSaved?.includes(format))
           expect(saves, `${id} ${format}`).not.toContain(format)
       // a save reopens in the same editor
-      for (const format of saves) expect(homeCategories.find((c) => c.id === id)!.opens, `${id} ${format}`).toContain(format)
+      for (const format of saves)
+        expect(homeCategories.find((c) => c.id === id)!.opens, `${id} ${format}`).toContain(format)
     }
   })
 
   /** the `.glad` kind a card's documents are (conversions.md 10.1, `docKind`) */
-  const DOC_KIND: Record<string, string> = { slides: 'deck', design: 'design', web: 'site', movie: 'video' }
+  const DOC_KIND: Record<string, string> = {
+    slides: 'deck',
+    design: 'design',
+    web: 'site',
+    movie: 'video',
+  }
   /** the formats a card's editor writes, by the conversion table: its own targets, a deck's design targets for Slides */
   function written(id: string, kind: string): Set<string> {
     const docKind = DOC_KIND[id]
-    const own = conversions.filter((e) => e.kind === kind || (id === 'slides' && e.kind === 'design'))
+    const own = conversions.filter(
+      (e) => e.kind === kind || (id === 'slides' && e.kind === 'design'),
+    )
     return new Set(
       own.flatMap((e) =>
         e.targets
@@ -433,7 +441,9 @@ describe('Home categories', () => {
           .filter((t) => !t.docKind || !docKind || t.docKind.includes(docKind))
           .flatMap((t) => (t.id === 'images' ? ['png'] : [t.file ?? t.ext]))
           // a bundle is the Archive viewer's format; .midi is .mid under another name
-          .filter((ext) => ext !== 'zip' && !(editors[kind as EditorKind].aliases ?? []).includes(ext))
+          .filter(
+            (ext) => ext !== 'zip' && !(editors[kind as EditorKind].aliases ?? []).includes(ext),
+          )
           .map((ext) => `.${ext}`),
       ),
     )
@@ -470,9 +480,9 @@ describe('Home categories', () => {
     }
     // the SVG editor's File › Import Lottie… reads what it lists
     expect(editors.svg.imports).toEqual(['lottie', 'json'])
-    expect(readFileSync(new URL('../../svg/src/utils/file-operations.ts', import.meta.url), 'utf8')).toContain(
-      "pickFile(['.json', '.lottie'])",
-    )
+    expect(
+      readFileSync(new URL('../../svg/src/utils/file-operations.ts', import.meta.url), 'utf8'),
+    ).toContain("pickFile(['.json', '.lottie'])")
   })
 
   it('every format an editor writes is a save or an export', () => {
@@ -795,8 +805,7 @@ describe('more formats (docs/spec/viewers.md, More formats)', () => {
       expect(kindForFile({ name, mimeType: '', bytes: zip }), name).toBe(kind)
       expect(editors[kind].openOnly).toContain(extension)
       expect(supportedExtensions).toContain(`.${extension}`)
-      for (const { saves } of homeCategories)
-        expect(saves).not.toContain(`.${extension}`)
+      for (const { saves } of homeCategories) expect(saves).not.toContain(`.${extension}`)
     }
   })
 
@@ -811,8 +820,7 @@ describe('more formats (docs/spec/viewers.md, More formats)', () => {
     for (const extension of ['vsdx', 'vsd', 'pub']) {
       expect(editors.design.openOnly).toContain(extension)
       expect(supportedExtensions).toContain(`.${extension}`)
-      for (const { saves } of homeCategories)
-        expect(saves).not.toContain(`.${extension}`)
+      for (const { saves } of homeCategories) expect(saves).not.toContain(`.${extension}`)
     }
   })
 
@@ -883,4 +891,23 @@ it('a remembered image editor choice opens in Image', () => {
   } finally {
     vi.unstubAllGlobals()
   }
+})
+
+it('a .gladdoc opens in Docs (docs/spec/gladdoc.md)', async () => {
+  const mime = 'application/vnd.gladoffice.document+zip'
+  expect(fileKind('Report.GLADDOC')).toBe('docs')
+  expect(fileKind('download', mime)).toBe('docs')
+  expect(supportedExtensions).toContain('.gladdoc')
+  const docs = homeCategories.find((category) => category.id === 'docs')!
+  expect(docs.opens).toContain('.gladdoc')
+  expect(docs.saves).toContain('.gladdoc')
+  // a misnamed one opens in Docs by its stored mimetype
+  const bytes = zipSync({ mimetype: [strToU8(mime), { level: 0 }], 'document.json': strToU8('{}') })
+  const { routeUnknown } = await import('../src/unknown-file')
+  expect((await routeUnknown({ bytes })).kind).toBe('docs')
+  const manifest = JSON.parse(
+    readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'),
+  )
+  const accept = manifest.file_handlers[0].accept as Record<string, string[]>
+  expect(accept[mime]).toEqual(['.gladdoc'])
 })
