@@ -712,11 +712,13 @@ export default {
   inspectDocumentMenu: 'Inspect document…',
   inspectDocument: 'Inspect document',
   hiddenDataInspecting: 'Looking for hidden data and personal information…',
-  hiddenDataFound: 'This document holds the hidden data and personal information below. Choose what to remove.',
+  hiddenDataFound:
+    'This document holds the hidden data and personal information below. Choose what to remove.',
   hiddenDataNone: 'No hidden data or personal information was found in this document.',
   hiddenDataDeletesContent: 'Removing this deletes content from the document.',
   hiddenDataRemove: 'Remove',
-  hiddenDataRemoved: 'Hidden data removed. The document was reopened, so Undo starts again from here.',
+  hiddenDataRemoved:
+    'Hidden data removed. The document was reopened, so Undo starts again from here.',
   hiddenDataFailed: 'Could not inspect the document: {error}',
   hiddenDataProperties: 'Document properties',
   hiddenDataPersonalInfo: 'Personal information',

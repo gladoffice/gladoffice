@@ -54,7 +54,7 @@ their code.
 - **Where:** the shared File menu of Docs, Sheets and Slides has **Inspect document…**
   (`data-command="file.inspect-document"`, after Version history…) for a tab whose file is a
   Word, Excel or PowerPoint package the editor saves as itself: Docs `.docx .docm .dotx
-  .dotm`, Sheets `.xlsx .xlsm .xltx .xltm`, Slides `.pptx .pptm .ppsx` (a deck opened from
+.dotm`, Sheets `.xlsx .xlsm .xltx .xltm`, Slides `.pptx .pptm .ppsx` (a deck opened from
   or saved as PowerPoint). Not before a new document's first save, nor for a file the editor
   writes in another format (`.odt`, `.csv`, `.ppt`, a `.glad` deck). The shell names the row
   in its offer to the File menu (`inspectDocument`, as Version history; shell.md, New and
@@ -84,8 +84,8 @@ their code.
   only.
 - **Tests:** `File lists Inspect document after Version history when the shell offers it`
   (`packages/ui/tests/file-menu.test.ts`); `Inspect document is offered for Word, Excel and
-  PowerPoint files in their editors`, `a file that carries the unsaved changes reopens the tab
-  in its place without asking` (`apps/web/tests/workspace-versions.test.ts`); the dialog's
+PowerPoint files in their editors`, `a file that carries the unsaved changes reopens the tab
+in its place without asking` (`apps/web/tests/workspace-versions.test.ts`); the dialog's
   (`apps/web/tests/components/hidden-data-dialog.test.ts`).
 
 ## CLI and MCP

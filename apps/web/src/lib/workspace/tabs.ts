@@ -198,7 +198,13 @@ export async function reopenUnsaved(
 ): Promise<Tab | undefined> {
   const own = tab.file
   if (!own) return
-  const next = await reopenTab(tab, tab.kind, { ...file, id: own.id, name: own.name }, false, carried)
+  const next = await reopenTab(
+    tab,
+    tab.kind,
+    { ...file, id: own.id, name: own.name },
+    false,
+    carried,
+  )
   if (next && next !== tab) {
     next.dirty = true
     next.title = tab.title
