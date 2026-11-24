@@ -274,7 +274,7 @@ interface AppPage extends Meta {
   fan: string[]
   /** rows of the "At a glance" box after the generated "Opens", "Saves" and "Exports" rows */
   glance: { label: string; text: T; src: string[] }[]
-  /** 6–12 things the app does; `glyph` is a Lucide name from the icon data */
+  /** 6–12 things the app does (the Image page keeps 15, owner decision 2026-11-24); `glyph` is a Lucide name from the icon data */
   features: { glyph: string; title: string; text: T; src: string[]; coming?: boolean }[]
   /** free sections after the features, only the kinds of the app page structure, in its
    *  order (Page templates › App page structure) */
