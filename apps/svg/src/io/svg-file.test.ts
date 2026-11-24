@@ -6,7 +6,7 @@ import type { Project } from '../model/types'
 import { GLADOFFICE_SVG_NAMESPACE, readSvgFile, serializeSvgFile } from './svg-file'
 
 /** the saved metadata block, so the rest is the artwork */
-const ARTWORK_METADATA = /\n *<metadata>.*<\/metadata>/s
+const ARTWORK_METADATA = /\n *<metadata>\s*<gladoffice:svg [\s\S]*?<\/gladoffice:svg>\s*<\/metadata>/
 
 function animated(project: Project): Project {
   return {

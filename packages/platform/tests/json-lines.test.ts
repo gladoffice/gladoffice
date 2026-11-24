@@ -47,4 +47,11 @@ describe('formatJsonLines', () => {
     expect(JSON.parse(text)).toEqual({ s: 'x'.repeat(120), n: [0.30000000000000004, 0, null] })
     expect(text).not.toMatch(/ $/m)
   })
+
+  it('keeps the own key order of a keep key, all the way down', () => {
+    const value = { b: 1, attrs: { z: '1', a: { y: 1, x: 2 } } }
+    expect(formatJsonLines(value, { keep: ['attrs'] })).toBe(
+      '{\n  "attrs": {"z": "1", "a": {"y": 1, "x": 2}},\n  "b": 1\n}',
+    )
+  })
 })

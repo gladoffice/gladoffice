@@ -19,6 +19,9 @@ export interface JsonLinesLayout {
   spread?: readonly string[]
   /** keys whose items (or whose fields' values) are each always written a field per line */
   items?: readonly string[]
+  /** keys whose object keeps its own key order (an order that means something, such as the
+   * attributes of an element), all the way down */
+  keep?: readonly string[]
   /** the widest line a small object or list is written on, indent included (100) */
   width?: number
 }
@@ -44,6 +47,7 @@ export function formatJsonLines(value: unknown, layout: JsonLinesLayout = {}): s
   const tail = layout.tail ?? []
   const spread = new Set(layout.spread ?? [])
   const items = new Set(layout.items ?? [])
+  const keep = new Set(layout.keep ?? [])
   const width = layout.width ?? 100
   const rank = (key: string): number => {
     const h = head.indexOf(key)
@@ -53,9 +57,10 @@ export function formatJsonLines(value: unknown, layout: JsonLinesLayout = {}): s
   }
   const order = (a: string, b: string): number => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0)
 
-  const fields = (object: { [key: string]: unknown }): [string, Json][] => {
+  const fields = (object: { [key: string]: unknown }, kept: boolean): [string, Json][] => {
     const out: [string, Json][] = []
-    for (const key of Object.keys(object).sort(order)) {
+    const keys = Object.keys(object)
+    for (const key of kept ? keys : keys.sort(order)) {
       const item = jsonValue(object[key], false)
       if (item !== undefined) out.push([key, item])
     }
@@ -63,20 +68,20 @@ export function formatJsonLines(value: unknown, layout: JsonLinesLayout = {}): s
   }
 
   /** one line, or undefined when the value holds a key that is always spread */
-  const inline = (item: Json): string | undefined => {
+  const inline = (item: Json, kept: boolean): string | undefined => {
     if (item === null || typeof item !== 'object') return JSON.stringify(item)
     const parts: string[] = []
     if (Array.isArray(item)) {
       for (const each of item) {
-        const line = inline(jsonValue(each, true)!)
+        const line = inline(jsonValue(each, true)!, kept)
         if (line === undefined) return undefined
         parts.push(line)
       }
       return `[${parts.join(', ')}]`
     }
-    for (const [key, each] of fields(item)) {
-      if (spread.has(key) || items.has(key)) return undefined
-      const line = inline(each)
+    for (const [key, each] of fields(item, kept)) {
+      if (!kept && (spread.has(key) || items.has(key))) return undefined
+      const line = inline(each, kept || keep.has(key))
       if (line === undefined) return undefined
       parts.push(`${JSON.stringify(key)}: ${line}`)
     }
@@ -85,33 +90,36 @@ export function formatJsonLines(value: unknown, layout: JsonLinesLayout = {}): s
 
   /** `item` after `prefix` (the indent and the key), on its line and the lines below; `open`
    * writes it a field (an item) per line, `each` writes each of its fields (items) so */
-  const write = (item: Json, indent: string, prefix: string, open: boolean, each: boolean): string => {
+  const write = (
+    item: Json,
+    indent: string,
+    prefix: string,
+    open: boolean,
+    each: boolean,
+    kept: boolean,
+  ): string => {
     if (!open) {
-      const line = inline(item)
+      const line = inline(item, kept)
       if (line !== undefined && prefix.length + line.length <= width) return prefix + line
     }
     if (item === null || typeof item !== 'object') return prefix + JSON.stringify(item)
     const inner = indent + INDENT
     if (Array.isArray(item)) {
       if (!item.length) return `${prefix}[]`
-      const lines = item.map((one) => write(jsonValue(one, true)!, inner, inner, each, false))
+      const lines = item.map((one) => write(jsonValue(one, true)!, inner, inner, each, false, kept))
       return `${prefix}[\n${lines.join(',\n')}\n${indent}]`
     }
-    const entries = fields(item)
+    const entries = fields(item, kept)
     if (!entries.length) return `${prefix}{}`
-    const lines = entries.map(([key, one]) =>
-      write(
-        one,
-        inner,
-        `${inner}${JSON.stringify(key)}: `,
-        each || spread.has(key) || items.has(key),
-        items.has(key),
-      ),
-    )
+    const lines = entries.map(([key, one]) => {
+      const laid = !kept && (spread.has(key) || items.has(key))
+      const prefixed = `${inner}${JSON.stringify(key)}: `
+      return write(one, inner, prefixed, each || laid, !kept && items.has(key), kept || keep.has(key))
+    })
     return `${prefix}{\n${lines.join(',\n')}\n${indent}}`
   }
 
   const root = jsonValue(value, false)
   if (root === undefined) throw new TypeError('the value is not JSON')
-  return write(root, '', '', true, false)
+  return write(root, '', '', true, false, false)
 }

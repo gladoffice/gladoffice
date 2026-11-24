@@ -60,6 +60,8 @@ const JSON_LAYOUT: JsonLinesLayout = {
   tail: ['nodes', 'rootIds', 'tracks', 'children', 'keyframes'],
   spread: ['rootIds', 'children', 'keyframes', 'boneOrder', 'ik'],
   items: ['nodes', 'tracks', 'bones'],
+  // an element's attributes keep the order they are written in
+  keep: ['attrs', 'rootAttributes', 'tones'],
 }
 
 /** FNV-1a (32 bits) of the artwork, as 8 hex digits. */
@@ -85,6 +87,12 @@ function hasAttachedParts(project: Project): boolean {
   return !!bones && Object.values(project.nodes).some((node) => node.boneId && bones[node.boneId])
 }
 
+function byId<T>(record: Record<string, T>): Record<string, T> {
+  const sorted = Object.create(null) as Record<string, T>
+  for (const id of Object.keys(record).sort()) sorted[id] = record[id]!
+  return sorted
+}
+
 /** The model's artwork: animated SVG when it has tracks or attached parts (bones are
  * written as wrapper groups), static otherwise. */
 function artworkOf(project: Project): string {
@@ -94,7 +102,14 @@ function artworkOf(project: Project): string {
 }
 
 /** The saved file: the model's artwork, one element per line, with the model. */
-export function serializeSvgFile(project: Project): string {
+export function serializeSvgFile(unsorted: Project): string {
+  // the nodes and bones in the order the file keeps them (by id), so the artwork of a model in memory
+  // and of the same model read back are the same
+  const project = {
+    ...unsorted,
+    nodes: byId(unsorted.nodes),
+    ...(unsorted.bones ? { bones: byId(unsorted.bones) } : {}),
+  }
   const artwork = artworkOf(project)
   // The root start tag ends at the first `>`: attribute values escape theirs.
   const rootEnd = artwork.indexOf('>') + 1

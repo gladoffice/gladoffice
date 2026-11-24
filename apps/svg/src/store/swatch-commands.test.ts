@@ -225,7 +225,11 @@ describe('swatch commands', () => {
     expect(reopened.fromMetadata).toBe(true)
     expect(reopened.project.swatches).toEqual(changed.swatches)
     const refs = (p: Project) =>
-      Object.values(p.nodes).map((node) => [
+      // by id: the saved file keeps its nodes in id order
+      Object.keys(p.nodes)
+        .sort()
+        .map((id) => p.nodes[id]!)
+        .map((node) => [
         node.attrs?.['data-gladoffice-swatch'],
         node.fill.kind === 'linear-gradient' ? node.fill.stops : node.fill,
       ])

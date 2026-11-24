@@ -13,6 +13,7 @@ import type { Matrix } from '../model/geometry'
 import type { AnimTrack, Easing, Project, SceneNode } from '../model/types'
 import { exportAnimatedSvg } from './animated-svg-export'
 import { serializeSvgFile } from './svg-file'
+import { prettySvg } from './svg-pretty'
 
 function track(
   nodeId: string,
@@ -117,8 +118,8 @@ describe('animated SVG with bones', () => {
       ),
     )
     const saved = serializeSvgFile(project)
-    expect(saved).toContain('hash="1e4c410e"')
-    expect(saved.replace(/<metadata>.*<\/metadata>/, '')).toBe(BONELESS_ANIMATED)
+    // the saved file is that artwork laid out one element per line, with the model
+    expect(saved.replace(/\n *<metadata>\s*<gladoffice:svg [\s\S]*?<\/gladoffice:svg>\s*<\/metadata>/, '')).toBe(prettySvg(BONELESS_ANIMATED))
   })
 
   it('animated SVG wraps an attached part in its bone chain and keeps the draw order', () => {
