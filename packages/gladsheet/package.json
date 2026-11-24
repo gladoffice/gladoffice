@@ -1,0 +1,25 @@
+{
+  "name": "@gladoffice/gladsheet",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "The .gladsheet codec: an Excel package as git-friendly text (one cell per line under stable row ids, one file per style) and back, with layout marks and the check",
+  "exports": {
+    ".": "./src/index.ts",
+    "./sniff": "./src/sniff.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/platform": "*",
+    "@gladoffice/zip-gate": "*",
+    "fflate": "^0.8.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

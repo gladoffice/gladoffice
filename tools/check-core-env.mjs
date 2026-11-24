@@ -46,6 +46,7 @@ const CORE = [
   'bridge-protocol',
   'docs-core',
   'gladdoc',
+  'gladsheet',
   'i18n',
   'markdown-docx',
   'model-library',
