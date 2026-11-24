@@ -489,12 +489,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       openFolder: () => visible('Open folder', openFolder),
       isFolder: (id) => visible('Read file', async () => isDirectory(await storedHandle(id))),
       path(id) {
-        // desktop handles hold the path their native picker or launch file gave; a folder's
-        // path is no file an outside tool could read
-        const handle = handles.get(id)
-        const path = isDirectory(handle)
-          ? undefined
-          : (handle as { path?: unknown } | null | undefined)?.path
+        // desktop handles hold the path their native picker or launch file gave (a .glad
+        // folder's too, which the command line reads as well)
+        const path = (handles.get(id) as { path?: unknown } | null | undefined)?.path
         return typeof path === 'string' ? path : undefined
       },
       save(file, saveOptions = {}) {

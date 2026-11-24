@@ -303,14 +303,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       outsideAi = outsideNames(data.names)
       handle?.setOutsideAi?.(outsideAi)
     } else if (data.type === 'file-menu') {
-      globalThis.gladofficeFileMenu = {
-        app: !!platform.app,
-        fromTemplate: data.fromTemplate,
-        ...(data.newFrom ? { newFrom: data.newFrom } : {}),
-        openWith: data.openWith,
-        ...(data.versionHistory ? { versionHistory: data.versionHistory } : {}),
-        ...(data.openFolder ? { openFolder: data.openFolder } : {}),
-      }
+      // the shell's offer as it sent it (fileMenuState), with the app flag
+      const { type: _type, ...offer } = data
+      globalThis.gladofficeFileMenu = { app: !!platform.app, ...offer }
     } else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {
       // asked while the editor loads, it takes the focus as it mounts: a hand-over after
