@@ -700,7 +700,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Sejarah versi',
   versionHistoryMenu: 'Sejarah versi…',
-  openFolderMenu: 'Open folder…',
+  openFolderMenu: 'Buka folder…',
   versionsNone:
     'Belum ada versi. Setiap kali dokumen ini disimpan, satu versi direkodkan pada peranti ini.',
   versionPreview: 'Pratonton',

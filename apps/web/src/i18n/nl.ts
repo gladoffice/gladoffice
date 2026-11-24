@@ -710,7 +710,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Versiegeschiedenis',
   versionHistoryMenu: 'Versiegeschiedenis…',
-  openFolderMenu: 'Open folder…',
+  openFolderMenu: 'Map openen…',
   versionsNone:
     'Er zijn nog geen versies. Telkens wanneer je dit document opslaat, wordt er een versie op dit apparaat bewaard.',
   versionPreview: 'Voorbeeld',

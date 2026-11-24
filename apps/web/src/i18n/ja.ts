@@ -700,7 +700,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'バージョン履歴',
   versionHistoryMenu: 'バージョン履歴…',
-  openFolderMenu: 'Open folder…',
+  openFolderMenu: 'フォルダーを開く…',
   versionsNone:
     'バージョンはまだありません。この文書を保存するたびに、このデバイスにバージョンが1つ保存されます。',
   versionPreview: 'プレビュー',

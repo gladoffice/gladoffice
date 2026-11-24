@@ -691,7 +691,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'वर्शन इतिहास',
   versionHistoryMenu: 'वर्शन इतिहास…',
-  openFolderMenu: 'Open folder…',
+  openFolderMenu: 'फ़ोल्डर खोलें…',
   versionsNone:
     'अभी कोई वर्शन नहीं है। इस दस्तावेज़ को हर बार सहेजने पर इसका एक वर्शन इस डिवाइस पर रखा जाता है।',
   versionPreview: 'झलक देखें',

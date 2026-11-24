@@ -698,7 +698,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Riwayat versi',
   versionHistoryMenu: 'Riwayat versi…',
-  openFolderMenu: 'Open folder…',
+  openFolderMenu: 'Buka folder…',
   versionsNone:
     'Belum ada versi. Setiap kali dokumen ini disimpan, satu versi dicatat di perangkat ini.',
   versionPreview: 'Pratinjau',

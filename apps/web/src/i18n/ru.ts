@@ -706,7 +706,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'История версий',
   versionHistoryMenu: 'История версий…',
-  openFolderMenu: 'Open folder…',
+  openFolderMenu: 'Открыть папку…',
   versionsNone:
     'Версий пока нет. При каждом сохранении документа в историю на этом устройстве добавляется его версия.',
   versionPreview: 'Предварительный просмотр',
