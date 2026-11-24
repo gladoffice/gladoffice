@@ -9,6 +9,7 @@ import { MIMETYPE } from './known'
 import { loadNormalized, BODY_ROOTS, SET_ROOTS, SET_PARTS, ENTITY_PARTS, entityName, headingsOf, lastParaId } from './load'
 import { dec, enc, sha256, shortOf } from './opc'
 import { reconcile } from './reconcile'
+import { plainKey } from './symbolic'
 import { attr, kidsEl, parseXml, prettyXml, type XEl } from './xml'
 import type { GladdocFiles } from './index'
 
@@ -23,6 +24,14 @@ export interface EncodeOptions {
 
 const CONTAINER_KIND: Record<string, string> = { 'w:comment': 'comment', 'w:footnote': 'footnote', 'w:endnote': 'endnote' }
 const nsOnly = (root: XEl): [string, string][] => root.attrs.filter(([k]) => k.startsWith('xmlns:') || k === 'mc:Ignorable')
+
+/** the text of content lines without their markup (close enough to recognise a list item) */
+const plainText = (lines: string[]) =>
+  lines
+    .join(' ')
+    .replace(/⟦(?:\\.|[^⟧])*⟧|\{[^}]*\}|\*/g, '')
+    .replace(/\]\((?:\\.|[^)])*\)|\[/g, '')
+    .replace(/\\(.)/g, '$1')
 
 /** The previous version, read leniently: what cannot be read is not carried over. */
 function previousOf(files: GladdocFiles | undefined) {
@@ -54,7 +63,22 @@ function previousOf(files: GladdocFiles | undefined) {
       return undefined
     }
   }
-  return { doc, numbering, blocks }
+  // list instance symbol -> the blocks of the body that use it
+  const numUse = new Map<string, Set<string>>()
+  const walk = (bs: Blk[]) => {
+    for (const b of bs) {
+      const num = b.attrs.find(([k]) => k === 'num')?.[1]
+      if (typeof num === 'string') {
+        const keys = numUse.get(num) ?? new Set()
+        keys.add('id:' + b.id)
+        keys.add('t:' + plainKey(plainText(b.content)))
+        numUse.set(num, keys)
+      }
+      walk(b.kids)
+    }
+  }
+  walk(blocks('text/document.gdt') ?? [])
+  return { doc, numbering, blocks, numUse }
 }
 
 /** Encode a docx as .gladdoc entries. Throws GladdocError('docx') when it is not a docx. */
@@ -64,7 +88,7 @@ export function docxToGladdoc(docx: Uint8Array, options: EncodeOptions = {}): Gl
 
 export function encodeWithStats(docx: Uint8Array, options: EncodeOptions = {}): { files: GladdocFiles; stats: Stats } {
   const prev = previousOf(options.previous)
-  const loaded = loadNormalized(docx, prev.numbering)
+  const loaded = loadNormalized(docx, prev.numbering, prev.numUse)
   const { parts, persisted, relTypes, names } = loaded
   const files = new Map<string, Uint8Array>()
   const putText = (n: string, s: string) => files.set(n, enc(s))

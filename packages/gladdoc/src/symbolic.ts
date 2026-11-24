@@ -86,14 +86,54 @@ const localEls = (root: XEl, name: string) => {
  * importing the same docx get the same symbols). Comments are named by author and time,
  * notes by their text.
  */
-export function buildCtx(parts: Map<string, XEl>, pool?: NumPool): SymCtx {
+/**
+ * Which blocks use which list instance: in the previous version by symbol, in this docx by
+ * numId (keys: `id:` a block id, `t:` a paragraph's text). An editor may renumber instances on save; two
+ * instances of one definition are told apart by the paragraphs that use them.
+ */
+export interface NumUsage {
+  previous: Map<string, Set<string>>
+  current: Map<string, Set<string>>
+}
+
+/** a paragraph's text with spaces collapsed: how a list item is recognised across saves */
+export const plainKey = (s: string): string => s.replace(/\s+/g, ' ').trim()
+
+/** numId -> its paragraphs (`id:` their w14:paraId, `t:` their text) */
+export function numUsageOf(root: XEl | undefined): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>()
+  if (root)
+    walk(root, (e) => {
+      if (e.name !== 'w:p') return
+      const pid = attr(e, 'w14:paraId')?.toLowerCase()
+      const ppr = kidsEl(e).find((k) => k.name === 'w:pPr')
+      const np = ppr && kidsEl(ppr).find((k) => k.name === 'w:numPr')
+      const nid = np && kidsEl(np).find((k) => k.name === 'w:numId')
+      const v = nid && attr(nid, 'w:val')
+      if (!v) return
+      const keys = out.get(v) ?? new Set()
+      if (pid) keys.add('id:' + pid)
+      keys.add('t:' + plainKey(textOf(e)))
+      out.set(v, keys)
+    })
+  return out
+}
+
+export function buildCtx(parts: Map<string, XEl>, pool?: NumPool, usage?: NumUsage): SymCtx {
   const ctx: SymCtx = { num: new Map(), abs: new Map(), cm: new Map(), fn: new Map(), en: new Map() }
   const numbering = parts.get('word/numbering.xml')
   if (numbering) {
     const seen = new Map<string, number>()
     const taken = new Set<string>()
-    const sym = (prefix: string, key: string) => {
-      const hit = pool?.get(key)?.find((x) => !taken.has(x))
+    const sym = (prefix: string, key: string, numId?: string) => {
+      const free = pool?.get(key)?.filter((x) => !taken.has(x)) ?? []
+      const mine = numId === undefined ? undefined : usage?.current.get(numId)
+      const overlap = (x: string) => {
+        let n = 0
+        for (const id of usage?.previous.get(x) ?? []) if (mine?.has(id)) n++
+        return n
+      }
+      const hit = free.length > 1 && mine ? free.reduce((a, b) => (overlap(b) > overlap(a) ? b : a)) : free[0]
       if (hit) {
         taken.add(hit)
         return hit
@@ -119,7 +159,7 @@ export function buildCtx(parts: Map<string, XEl>, pool?: NumPool): SymCtx {
     }
     for (const n of localEls(numbering, 'w:num')) {
       const absId = absIdOf(n)
-      ctx.num.set(attr(n, 'w:numId') ?? '', sym('n', numKey(absDef.get(absId) ?? absId, n)))
+      ctx.num.set(attr(n, 'w:numId') ?? '', sym('n', numKey(absDef.get(absId) ?? absId, n), attr(n, 'w:numId')))
     }
   }
   const notes = (part: string, tag: string, map: Map<string, string>) => {

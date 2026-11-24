@@ -74,6 +74,29 @@ describe('edits', () => {
     expect(ids(text(after, 'text/document.gdt'))).toEqual(ids(doc))
   })
 
+  it('an edited paragraph without its w14:paraId keeps its id, also when the edit is small', () => {
+    const base = fixture('02-lists.docx')
+    const before = docxToGladdoc(base)
+    const after = docxToGladdoc(editDocx(base, 'Fire extinguishers in date', 'Fire extinguishers in-date'), { previous: before })
+    const { removed, added } = changedLines(text(before, 'text/document.gdt'), text(after, 'text/document.gdt'))
+    expect([removed.length, added.length]).toEqual([1, 1])
+    expect(added[0]!.slice(0, 8)).toBe(removed[0]!.slice(0, 8))
+  })
+
+  it('two instances of one list keep their symbols when an editor renumbers them', () => {
+    const base = fixture('02-lists.docx')
+    const before = docxToGladdoc(base)
+    // numIds 3 and 4 share a definition: swap them everywhere, as a save that renumbers does
+    const entries = unzipSync(base)
+    const swap = (name: string, re: RegExp) => {
+      entries[name] = strToU8(strFromU8(entries[name]!).replace(re, (m, a: string, v: string) => a + (v === '3' ? '4' : '3')))
+    }
+    swap('word/numbering.xml', /(<w:num w:numId=")([34])(?=")/g)
+    swap('word/document.xml', /(<w:numId w:val=")([34])(?=")/g)
+    const after = docxToGladdoc(zipSync(entries), { previous: before })
+    for (const [name, data] of after) expect([name, strFromU8(data)]).toEqual([name, strFromU8(before.get(name)!)])
+  })
+
   it('a long paragraph is one sentence per line, and joins back to the same text', () => {
     const files = docxToGladdoc(fixture('27-long-document.docx'))
     const lines = text(files, 'text/document.gdt').split('\n')
