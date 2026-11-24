@@ -120,6 +120,32 @@ describe('PPTX import', () => {
     expect(report.items.some((i) => i.code === 'placeholder.flattened')).toBe(true)
   })
 
+  it('importPptx gives the main thread back after each slide and reports it', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Three' })
+    doc.kind = 'deck'
+    doc.pages.push(
+      { id: 'p2', background: '#ffffff', elements: [] },
+      { id: 'p3', background: '#ffffff', elements: [] },
+    )
+    const { bytes } = await exportPptx(doc)
+    const events: string[] = []
+    const scheduler = (globalThis as { scheduler?: unknown }).scheduler
+    ;(globalThis as { scheduler?: unknown }).scheduler = {
+      yield: async () => {
+        events.push('yield')
+      },
+    }
+    try {
+      const { doc: back } = await importPptx(bytes, {
+        progress: (n, count) => events.push(`${n}/${count}`),
+      })
+      expect(back.pages).toHaveLength(3)
+    } finally {
+      ;(globalThis as { scheduler?: unknown }).scheduler = scheduler
+    }
+    expect(events).toEqual(['1/3', 'yield', '2/3', 'yield', '3/3', 'yield'])
+  })
+
   it('exported deck re-imports to the same document', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Round trip' })
     doc.kind = 'deck'

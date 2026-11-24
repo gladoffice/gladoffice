@@ -101,6 +101,8 @@ const CONVERTER_UNAVAILABLE =
 const CONVERSION_CANCELLED = 'The presentation conversion was cancelled.'
 /** A part over the XML part limit (docs/spec/quality.md, Malformed files) */
 const PART_TOO_LARGE = 'This file cannot be opened: one of its parts is larger than {limit} MB.'
+/** How long a PowerPoint import runs before it shows the slide it is on. */
+const SLIDES_AFTER_MS = 250
 /** How long the mount waits for the converter's answers before listing the formats. */
 const PROBE_MS = 5_000
 
@@ -118,8 +120,15 @@ export interface ArtboardEditorContext extends EditorContext {
   request?: (command: HostCommand) => void
   /** PowerPoint export of a deck (the island provides it) */
   toPptx?: EditorConfig['toPptx']
-  /** PowerPoint import (the island provides it): a `.pptx` file opens as a deck */
-  fromPptx?: (bytes: Uint8Array, name: string) => Promise<PptxImport>
+  /**
+   * PowerPoint import (the island provides it): a `.pptx` file opens as a deck;
+   * `progress` hears each slide imported, `n` of `count`
+   */
+  fromPptx?: (
+    bytes: Uint8Array,
+    name: string,
+    progress?: (n: number, count: number) => void,
+  ) => Promise<PptxImport>
   /**
    * `.ppt`, `.odp` and `.key` as `.pptx` through the office converter (the island
    * provides it, loading it on use); throws `ConverterUnavailable` where it cannot run
@@ -245,10 +254,9 @@ async function openDocument(
         }
   }
   if (file && (isPptx(file) || legacyPresentation(file))) {
-    if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
     const name = file.name.replace(/\.\w+$/, '')
     const [pptx, convertible] = await Promise.all([
-      context.fromPptx(file.bytes, name).catch(partTooLarge),
+      importDeck(context, container, file.bytes, name),
       probing ?? Promise.resolve([]),
     ])
     context.onImportReport?.(
@@ -268,6 +276,39 @@ async function openDocument(
     return { doc, convertible: [] }
   }
   return { ...(await openDesign(context)), convertible: [] }
+}
+
+/**
+ * A .pptx through the island's import; once it has run `SLIDES_AFTER_MS`, the slide it
+ * is on shows over the editor, in front of the shell's loading screen (presentation.md,
+ * Opening PowerPoint files). The import cannot stop halfway: no Cancel.
+ */
+async function importDeck(
+  context: ArtboardEditorContext,
+  container: HTMLElement,
+  bytes: Uint8Array,
+  name: string,
+): Promise<PptxImport> {
+  if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
+  const start = performance.now()
+  let progress: ConversionProgress | undefined
+  try {
+    return await context
+      .fromPptx(bytes, name, (n, count) => {
+        if (!progress) {
+          if (performance.now() - start < SLIDES_AFTER_MS) return
+          progress = showConversionProgress(container)
+          context.onOpeningProgress?.(true)
+        }
+        progress.update('slides', undefined, { n, count })
+      })
+      .catch(partTooLarge)
+  } finally {
+    if (progress) {
+      progress.close()
+      context.onOpeningProgress?.(false)
+    }
+  }
 }
 
 /** a part over the limit, said in the interface language */
@@ -291,9 +332,8 @@ async function openDrawing(
 ): Promise<{ doc: ArtboardDocument; file: OfficeFile; convertible: ConvertedFormat[] }> {
   await language
   const bytes = await convertPresentation(context, container, file.bytes, format)
-  if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
   const name = file.name.replace(/\.\w+$/, '')
-  const { doc, report } = await context.fromPptx(bytes, name).catch(partTooLarge)
+  const { doc, report } = await importDeck(context, container, bytes, name)
   context.onImportReport?.({ ...report, source: SOURCE_PRODUCT[format] })
   doc.kind = 'design'
   return {

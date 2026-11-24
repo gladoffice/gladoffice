@@ -32,6 +32,7 @@ import {
 import { buildRenderSlide, type RenderNode } from '@gladoffice/pptx-render'
 import { assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { toBase64 } from '@gladoffice/platform/base64'
+import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { readMediaTiming } from './media-timing'
 import { readTransitionSound } from './sounds'
 import { compatReasons } from './compat'
@@ -241,7 +242,7 @@ export async function importPptx(
     return dataUrls.get(ref)
   }
 
-  doc.pages = deck.slides.map((slide, index) => {
+  const importSlide = (slide: (typeof deck.slides)[number], index: number): Page => {
     const byId = new Map<string, SlideElement>()
     indexElements(slide.elements, byId)
     indexElements(slide.decorations, byId)
@@ -353,7 +354,15 @@ export async function importPptx(
     // what the deck brings was set by hand in PowerPoint: a style leaves it
     markImported(page)
     return page
-  })
+  }
+  // one slide at a time, the page given back in between (presentation.md, Opening
+  // PowerPoint files): a large deck is no single long task
+  doc.pages = []
+  for (const [index, slide] of deck.slides.entries()) {
+    doc.pages.push(importSlide(slide, index))
+    opts.progress?.(index + 1, deck.slides.length)
+    await yieldToMain()
+  }
   if (!doc.pages.length) doc.pages = [{ id: uid(), background: '#ffffff', elements: [] }]
 
   // the first slide master and its layouts, for Slide Master view
