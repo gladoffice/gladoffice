@@ -19,6 +19,9 @@ const MASKED = new Set([
   'commentId',
   'ids',
   'docxIndex',
+  // a table's dirty-check signature: derived from the content compared beside it, run boundaries included
+  'originalFormatting',
+  'originalRows',
   'paraId',
   'parentId',
   'relId',
@@ -77,6 +80,9 @@ function mergeTexts(nodes: unknown[]): unknown[] {
 }
 function normVal(x: unknown): unknown {
   if (typeof x === 'string') return normStr(x)
+  // an [attribute, value] pair of a parsed property: an id is renumbered by design
+  if (Array.isArray(x) && x.length === 2 && typeof x[0] === 'string' && ID_ATTR.test(x[0]))
+    return [x[0], '#']
   if (Array.isArray(x)) return mergeTexts(x.map(normVal))
   if (x && typeof x === 'object') {
     const o: Record<string, unknown> = {}

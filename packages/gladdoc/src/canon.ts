@@ -29,6 +29,7 @@ export function sortChildren(e: XEl): void {
 }
 
 const TEXTY = new Set(['w:t', 'w:tab', 'w:br'])
+const SYMBOL_FONT_CHAR = /[\uF000-\uF0FF]/
 const DROPPED = /^(w14:paraId|w14:textId)$/
 const textOfT = (e: XEl) => e.kids.map((x) => (x.t === 'tx' ? x.s : '')).join('')
 
@@ -49,7 +50,13 @@ function mergeRuns(kids: XNode[]): XNode[] {
       if (!content.length || empty) continue
       const rpr = k.kids.find((c): c is XEl => c.t === 'el' && c.name === 'w:rPr')
       const key = rpr && rpr.kids.length ? serializeXml(rpr) : ''
-      const textOnly = content.every((c) => c.t === 'el' && TEXTY.has(c.name))
+      // a symbol-font character (U+F000-U+F0FF) is drawn run by run: its run boundary is content
+      const textOnly = content.every(
+        (c) =>
+          c.t === 'el' &&
+          TEXTY.has(c.name) &&
+          !(c.name === 'w:t' && SYMBOL_FONT_CHAR.test(textOfT(c))),
+      )
       const p = prev?.t === 'el' ? info.get(prev) : undefined
       if (textOnly && p && p.textOnly && p.key === key) {
         ;(prev as XEl).kids.push(...content)
