@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+/// <reference types="vite/client" />
 /**
  * Frames that show content the app did not write (docs/spec/architecture.md, Outside
  * content) load their page from the content origin, never the app's: production
@@ -22,7 +23,10 @@ export const CONTENT_SANDBOX: Readonly<Record<ContentPage, string>> = {
   'measure-hyperframes': 'allow-scripts',
 }
 
-const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {}
+// each read as `import.meta.env.<name>`, which the build replaces by its value: a read of the
+// whole `import.meta.env` would put every build variable into the chunk (about 1 KB Brotli)
+const contentSiteUrl = (): string | undefined => import.meta.env.GLADOFFICE_USERCONTENT_URL
+const contentPages = (): string | undefined => import.meta.env.GLADOFFICE_USERCONTENT_PAGES
 
 function inApp(): { tauri: boolean; plainHttp: boolean } {
   const tauri = (w: unknown) =>
@@ -46,7 +50,8 @@ export function contentOrigin(): string {
   const { protocol, hostname, port } = globalThis.location
   if (hostname === 'localhost' || hostname === '127.0.0.1')
     return `${protocol}//${hostname}:${Number(port || (protocol === 'https:' ? 443 : 80)) + 10}`
-  if (env.GLADOFFICE_USERCONTENT_URL) return new URL(env.GLADOFFICE_USERCONTENT_URL).origin
+  const site = contentSiteUrl()
+  if (site) return new URL(site).origin
   return `${protocol}//usercontent.${hostname.replace(/^www\./, '')}`
 }
 
@@ -54,7 +59,7 @@ export function contentOrigin(): string {
 export function contentUrl(page: ContentPage): string {
   let pages: Partial<Record<ContentPage, string>> = {}
   try {
-    pages = JSON.parse(env.GLADOFFICE_USERCONTENT_PAGES ?? '{}') as typeof pages
+    pages = JSON.parse(contentPages() ?? '{}') as typeof pages
   } catch {
     /* plain names */
   }
