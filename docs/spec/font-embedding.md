@@ -127,7 +127,9 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
 - A style is a static face: regular 400, bold 700, upright or italic. A variable face is pinned
   to that instance (all axes; HarfBuzz instancing, as the PDF exports do). A family without an
   italic face writes no italic face (Word and PowerPoint slant the upright one); a family
-  without a 700 face uses its nearest heavier weight for bold.
+  without a 700 face uses its nearest heavier weight for bold, and one without a heavier weight
+  writes no bold face (Office emboldens the regular one). The text of a style without a face
+  is cut into the face that draws it (bold italic into bold, then italic, then regular).
 - **Subsetting** cuts each face to the characters the document draws in that style (plus the
   space), with the existing HarfBuzz subsetter (`@gladoffice/pdf-text/subset`, loaded on use).
   Without subsetting the face keeps every character it has.
@@ -135,8 +137,10 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
   slices (European text in latin and latin-ext; any Chinese text), the slices' pinned subsets
   are **merged into one face** (`mergeSlices`: glyf-outline faces cut from the same font; the
   first slice's tables, the others' glyphs appended with composite references renumbered, one
-  cmap, hmtx and maxp; GSUB, GPOS and GDEF are those of the first slice, so kerning across
-  slices is lost). Without subsetting every slice of the face is merged.
+  cmap, hmtx and maxp; GSUB, GPOS and GDEF are those of the first slice, the one drawing the
+  space, so kerning across slices is lost). A character a slice's unicode-range claims but its
+  file lacks is taken from another slice that has it. Without subsetting every slice of the face
+  is merged.
 - **Device fonts** come from `sfntBytes`'s sources: Local Font Access in Chromium, the desktop
   app's native reader elsewhere (section 8). A face in a collection (`.ttc`) is cut out. Bit 8
   of `fsType` (no subsetting) makes the whole face embedded even with subsetting on.
