@@ -313,6 +313,7 @@ impl WorkbookSessions {
                 styled_xfs,
                 color_context: Arc::new(color_context),
                 visuals: visual_objects.clone(),
+                date_1904,
             },
         );
         Ok(WorkbookMetadata {
@@ -449,6 +450,7 @@ struct WorkbookSession {
     styled_xfs: Arc<Vec<bool>>,
     color_context: Arc<ColorContext>,
     visuals: Vec<VisualObject>,
+    date_1904: bool,
 }
 
 impl WorkbookSession {
@@ -494,6 +496,7 @@ impl WorkbookSession {
             &self.styled_xfs,
             &self.color_context,
             &rich_image_cells,
+            self.date_1904,
             &mut runtime.index,
         );
         match &result {

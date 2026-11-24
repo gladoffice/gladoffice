@@ -48,7 +48,7 @@ corpus tools of [`tools/corpus`](../corpus/README.md).
      one neither has is a gap of the editor.
 3. **Displayed text.** The text the grid shows for every value cell: the cell's own number format,
    else its row's, else its column's, applied by `displayText` of
-   `@gladoffice/sheets-core/display-text` (the `numfmt` call the CLI's CSV export makes, the 1904
+   `@gladoffice/sheets-core/display-text` (the grid's formatter, also the CLI's CSV export; the 1904
    date system shifted); a formula without a cached value shows IronCalc's text. Against it,
    LibreOffice's CSV export of each sheet with "save cell contents as shown" (`lo.mjs`: its own
    profile, `unshare -rn` when the box allows it, every sheet to its own file, the sheet names read from
@@ -134,10 +134,9 @@ soffice), `--keep-work`, `--nice N` (default 10: the run and every child it star
   LibreOffice rebuilds pivot tables, so a pivot's labels and totals differ whatever we do.
   LibreOffice also recalculates some files on load, so its text for a formula can differ from the
   cached value we show.
-- Our text is `numfmt`'s, which is the library under the grid. The grid also applies the
-  corrections of `apps/sheets/src/renderer/numfmt-fix.ts` (an empty section, the text section,
-  `_x` padding, `*x` fill, General shrunk to the column, Chinese numerals), which need Univer and
-  are not applied here: a mismatch the grid fixes shows here.
+- Our text is the grid's formatter, `@gladoffice/sheets-core/number-format` (numfmt with the
+  Excel corrections the grid applies). Only the grid's width rules (`*x` fill, General shrunk to
+  the column, `####`) need a column and are not applied here.
 - The editor keeps the file's cached value for a formula the engine cannot compute
   (`univer-sync/formula-cache.ts`), so a missing function shows up in the grid only when an input
   changes, in a CLI `sheet apply`, or in a file that has no cached value.
