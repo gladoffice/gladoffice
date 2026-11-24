@@ -327,19 +327,38 @@ colour and size and undo brings the text back`.
   one place (`PictureDoc.begin`). The shape tools and the Pen's Make shape make their own
   layer, and a path stays a work path, so neither draws into a text. Moving a text layer
   without a selection (a drag, nudges, a free transform whose frame only moved, the AI's
-  `move`) keeps it a text layer; a free transform that scales, turns, flips or warps it rasterizes it in that
-  step (our text source has no transform, so the text could not be edited where it
-  stands). Layer styles (a stroke among them) and the Text options' stroke and shadow are
+  `move`) keeps it a text layer. **A text keeps a transform** (owner decision, 2026-11-24, P5;
+  Photoshop's type-layer transform): its source holds an affine matrix `[a, b, c, d, e, f]`
+  (picture pixels, as a canvas's `setTransform`; absent: none) that maps the text as laid
+  out from its place onto the picture, so a free transform that scales it (evenly or not),
+  turns it (Rotate 90°, Rotate by angle, the frame's rotation) or flips it keeps it a text
+  layer: the box-to-frame map is composed into its transform in the same undo step, which
+  brings the old source back, and the text is then drawn again from its source with the new
+  transform (crisp, joined to that step while it is still the last one). Only a transform
+  that is not affine (a four-corner warp: Ctrl/⌘-drag of a corner, distort or perspective;
+  Warp, Liquify) rasterizes it in its step, as Photoshop asks to rasterize for them; the AI's
+  `transform` (scale, angle) follows the same rule. The text's side of a Move or transform
+  (`shapeMoves.text`, as `shapeMoves.map` for shapes) lives in `src/text/commit.ts`, loaded
+  with every text layer (its commit, or a PSD's type layers as they open), so the editor's
+  first open carries only the call. Every drawing of a text (a commit, Edit
+  text, a restyle, the Text options' stroke and shadow) applies its transform. Its source's
+  box is the box its lettering covered when it was last drawn (transformed), so the Text tool
+  and Auto-select find a transformed text by its drawn lettering's box. The text box of a
+  transformed text opens transformed (CSS `transform` on the live box, about its place), so
+  the typing shows scaled, turned or flipped where the lettering is; committing redraws it
+  with the same transform, so a moved, scaled and edited text stays where it was. Layer styles (a stroke among them) and the Text options' stroke and shadow are
   not pixel edits and keep it a text layer. Changing the picture's size keeps the text's
   source as before. A duplicate of a text layer is a text layer too. Texts the AI's
   `text` op draws and Recognize text's lines are text layers too (one run each).
   **Saving** (owner, 2026-11-23): PSD is the editor's only layered format, and a text
   layer saves there as a Photoshop **type layer** (`src/formats/psd-text.ts`) together with
   its drawn pixels, so every reader shows it as drawn: its text (lines joined by "\r", as
-  Photoshop stores them), the transform `[1, 0, 0, 1, x, y]` of its anchor (the first
-  line's baseline at the left; for vertical text the first column's middle at the top;
-  the anchor is the box's corner plus 0.925 of the first line's largest size down, or half
-  of 1.25 of it left, the same rule both ways, so our own files reopen to the pixel), the
+  Photoshop stores them), the transform of its anchor (the first line's baseline at the
+  left; for vertical text the first column's middle at the top; the anchor is the box's
+  corner plus 0.925 of the first line's largest size down, or half of 1.25 of it left, the
+  same rule both ways, so our own files reopen to the pixel): `[1, 0, 0, 1, x, y]` for a
+  text without a transform, else its whole transform with the anchor mapped through it
+  (`[a, b, c, d, …]` and the mapped anchor as `tx, ty`), the
   base style and one style run a run (font `{ name: family }`, fontSize, fauxBold,
   fauxItalic, underline, fillColor), the stroke of the Text options as each run's
   strokeFlag, strokeColor and outlineWidth, and `orientation: 'vertical'` for vertical
@@ -351,17 +370,26 @@ colour and size and undo brings the text back`.
   sets bold or italic, and an `MT`, `PS` or `PSMT` ending; words written together are
   split, so `TimesNewRomanPSMT` is Times New Roman), size, bold (fauxBold or a Bold
   suffix), italic, underline and colour, the place from the transform, so the Text tool
-  reopens it with its runs. A picture scaled down on opening scales its texts' sources
+  reopens it with its runs. The transform is read whole: its scale (the length of its y
+  axis) multiplies the sizes, as before, and what is left (a turn, a flip, an uneven scale,
+  a skew) becomes the text's transform about its anchor, so a Photoshop file with a scaled,
+  turned or flipped type layer opens as an editable text drawn where it was. A picture scaled down on opening scales its texts' sources
   with it. Acceptance (`tests/text-edit.test.ts`): `a committed text keeps its source on its
 layer`, `a click with the Text tool on a text layer reopens its text and settings`,
 `editing a text redraws its layer in one undo step that brings back the old text`, `Escape
 or an empty text leaves the text layer as it was`, `a moved text reopens where it is now`,
 `a duplicate of a text layer is a text layer`, `a pixel tool on a text layer asks to rasterize
 it`, `a filter or the Pen's Fill path on a text layer rasterizes it in the same step`, `a
-move keeps a text layer and a scale rasterizes it`; (`tests/text-psd.test.ts`): `PSD round trip
-of runs keeps the runs and the pixels`, `a Photoshop font name gives its family and style`.
-E2E (`e2e/web/image-editor-text.spec.ts`): `a committed text is edited again with the Text
-tool and undo brings back the old text`.
+move keeps a text layer`, `a scaled, turned or flipped text stays a text layer with its
+transform`, `undo of a text's transform brings back its old source`, `a distorted text is
+rasterized in its step`, `every drawing of a text applies its transform`, `editing a
+transformed text keeps its transform and place`, `a transformed text is picked by its
+lettering`, `the box of a transformed text opens transformed`; (`tests/text-psd.test.ts`):
+`PSD round trip of runs keeps the runs and the pixels`, `a Photoshop font name gives its
+family and style`, `PSD round trip keeps a text's transform`, `a Photoshop type layer's turn
+becomes its text's transform`. E2E (`e2e/web/image-editor-text.spec.ts`): `a committed text
+is edited again with the Text tool and undo brings back the old text`, `a transformed text
+stays editable`.
 - **Rectangle select** (owner, 2026-11-11): dragging draws a rectangle selection; Shift
   while dragging keeps it square; a click without a drag deselects. Shift at the start of
   the drag adds to the selection, Alt subtracts. Feather (the toolbar's radius) softens it
