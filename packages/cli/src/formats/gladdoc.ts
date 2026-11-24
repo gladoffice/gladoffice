@@ -4,8 +4,7 @@
  * docx bytes for the docx path, and docx bytes encoded back in the form asked, with the
  * files the document held before as `previous` so surviving blocks keep their ids.
  */
-import { existsSync, statSync } from 'node:fs'
-import { basename, extname } from 'node:path'
+import { basename } from 'node:path'
 import {
   docxToGladdoc,
   gladdocToDocx,
@@ -14,39 +13,28 @@ import {
   unpackGladdoc,
   type GladdocFiles,
 } from '@gladoffice/gladdoc'
-import { readInput, writeChecked } from '../fs'
-import { readPackageFolder, writePackageFolder } from '../package-folder'
-import { CliError, EXIT } from '../result'
-import { gladdocForm, type GladdocForm } from '../sniff'
-
+import { readInput } from '../fs'
+import { isPackagePath, packageError, readPackage, writePackage } from '../package-folder'
+import { packageForm, type PackageForm } from '../sniff'
 
 /** A `.gladdoc` read from disk: its form and its entries. */
 interface GladdocSource {
-  form: GladdocForm
+  form: PackageForm
   files: GladdocFiles
 }
 
 /** The codec's typed error, worded with its file and line. */
 function codecError(err: unknown, path: string): never {
   if (!(err instanceof GladdocError)) throw err
-  const where = err.path ? ` (${err.path}${err.line ? `:${err.line}` : ''})` : ''
-  throw new CliError(
-    EXIT.conversion,
-    `${basename(path)} is not a valid .gladdoc${where}: ${err.detail}`,
-    { gladdoc_error: err.code, file: err.path, line: err.line },
-    {
-      reason: 'invalid_file',
-      suggestion: `list every problem with \`gladoffice docs check ${basename(path)}\``,
-    },
-  )
+  throw packageError(err, path, '.gladdoc', 'docs check')
 }
 
 /** The entries of a `.gladdoc` at `abs`, or undefined when it is not one. */
 export function readGladdoc(abs: string): GladdocSource | undefined {
-  const form = gladdocForm(abs)
+  const form = packageForm(abs, 'gladdoc')
   if (!form) return undefined
   try {
-    return { form, files: form === 'folder' ? readPackageFolder(abs) : unpackGladdoc(readInput(abs)) }
+    return { form, files: readPackage(abs, form, unpackGladdoc) }
   } catch (err) {
     return codecError(err, abs)
   }
@@ -68,18 +56,7 @@ export function docsInput(abs: string): { docx: Uint8Array; gladdoc?: GladdocSou
 }
 
 /** Whether an output path names a `.gladdoc`. */
-export const isGladdocPath = (path: string) =>
-  extname(path.replace(/[\\/]+$/, '')).toLowerCase() === '.gladdoc'
-
-/**
- * The form a `.gladdoc` output takes: a folder when asked (`--folder`), when the path as
- * given (`spec`) ends in a separator or the resolved path `abs` already is a folder; else
- * the ZIP form.
- */
-export function outputForm(spec: string, abs: string, folder = false): GladdocForm {
-  if (folder || /[\\/]$/.test(spec)) return 'folder'
-  return existsSync(abs) && statSync(abs).isDirectory() ? 'folder' : 'zip'
-}
+export const isGladdocPath = (path: string) => isPackagePath(path, '.gladdoc')
 
 /**
  * Write `docx` as a `.gladdoc` at `abs` in `form`; `previous` is what the file held before,
@@ -88,7 +65,7 @@ export function outputForm(spec: string, abs: string, folder = false): GladdocFo
 export async function writeGladdoc(
   abs: string,
   docx: Uint8Array,
-  options: { form: GladdocForm; previous?: GladdocFiles },
+  options: { form: PackageForm; previous?: GladdocFiles },
 ): Promise<Record<string, unknown>> {
   const name = basename(abs.replace(/[\\/]+$/, ''), '.gladdoc')
   let files: GladdocFiles
@@ -97,10 +74,5 @@ export async function writeGladdoc(
   } catch (err) {
     return codecError(err, abs)
   }
-  if (options.form === 'zip') {
-    await writeChecked(abs, packGladdoc(files))
-    return { form: 'zip', entries: files.size }
-  }
-  const { written, removed } = await writePackageFolder(abs, files)
-  return { form: 'folder', entries: files.size, written, removed }
+  return writePackage(abs, files, options.form, packGladdoc)
 }

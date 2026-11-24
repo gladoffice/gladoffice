@@ -28,10 +28,10 @@ import {
   docsInput,
   gladdocDocx,
   isGladdocPath,
-  outputForm,
   readGladdoc,
   writeGladdoc,
 } from '../formats/gladdoc'
+import { outputForm } from '../package-folder'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { checkResult } from '../check'
