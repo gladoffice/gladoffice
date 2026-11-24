@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: Apache-2.0
+// checkGladdoc: every reason a .gladdoc is refused (or repaired on read), with the entry and
+// line: the mimetype, document.json's fields and schema, git conflict markers, the `.gdt`
+// grammar, duplicate block ids, missing raw/ and media/ entries, media hashes.
+import { readDocumentJson, safePath, type GladdocDocument } from './document'
+import { GladdocError, type GladdocIssue } from './errors'
+import { CONFLICT_LINE, parseBlocks, type Blk } from './gdt'
+import { MIMETYPE } from './known'
+import { dec, sha256 } from './opc'
+import type { GladdocFiles } from './index'
+
+const TEXT_ENTRY = /\.(gdt|json|xml|txt|rels)$|^mimetype$/
+const RAW_REF = /(?:[ {]x=|⟦x:)([0-9a-f]{16})/g
+const MEDIA_REF = /media\/[0-9a-f]{16}\.[a-z0-9]{1,10}/g
+
+/** document.json, checked; throws GladdocError */
+export function readChecked(files: GladdocFiles): GladdocDocument {
+  const j = files.get('document.json')
+  if (!j) throw new GladdocError('missing', 'no document.json', 'document.json')
+  return readDocumentJson(dec(j))
+}
+
+export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
+  const issues: GladdocIssue[] = []
+  const error = (code: GladdocIssue['code'], path: string, message: string, line?: number) =>
+    issues.push({ code, path, message, severity: 'error', ...(line ? { line } : {}) })
+  const mt = files.get('mimetype')
+  if (!mt || dec(mt).trim() !== MIMETYPE) error('not-gladdoc', 'mimetype', `the mimetype entry is not ${MIMETYPE}`)
+  for (const name of files.keys()) if (!safePath(name)) error('zip', name, 'an entry name that leaves the document')
+  // conflict markers first: they explain every other error in a merged file
+  for (const [name, data] of files) {
+    if (!TEXT_ENTRY.test(name)) continue
+    dec(data)
+      .split('\n')
+      .forEach((l, i) => {
+        if (CONFLICT_LINE.test(l)) error('conflict', name, 'a git conflict marker: resolve the conflict, then check again', i + 1)
+      })
+  }
+  if (issues.some((i) => i.code === 'conflict')) return issues
+  let doc: GladdocDocument | undefined
+  try {
+    doc = readChecked(files)
+  } catch (e) {
+    const g = e as GladdocError
+    error(g.code ?? 'field', g.path ?? 'document.json', g.detail ?? g.message)
+  }
+  if (!doc) return issues
+  const gdt: string[] = []
+  for (const m of doc.parts) {
+    if (m.file && !files.has(m.file)) error('missing', 'document.json', `${m.part}: no entry ${m.file}`)
+    if (m.kind === 'text' && m.file) gdt.push(m.file)
+    if (m.kind === 'set' && m.dir) gdt.push(...[...files.keys()].filter((f) => f.startsWith(m.dir + '/') && f.endsWith('.gdt')))
+  }
+  // the grammar, and block ids unique across the document
+  const seen = new Map<string, string>()
+  const walk = (bs: Blk[], f: string) => {
+    for (const b of bs) {
+      const at = seen.get(b.id)
+      if (at && b.kind !== 'comment' && b.kind !== 'footnote' && b.kind !== 'endnote')
+        issues.push({ code: 'duplicate-id', path: f, line: b.line, severity: 'warning', message: `block id ${b.id} is also used in ${at} (given a new id on read)` })
+      else seen.set(b.id, f)
+      walk(b.kids, f)
+    }
+  }
+  for (const f of gdt) {
+    const v = files.get(f)
+    if (!v) continue
+    try {
+      walk(parseBlocks(dec(v).split(/\r?\n/), f), f)
+    } catch (e) {
+      const g = e as GladdocError
+      error(g.code, g.path ?? f, g.detail ?? g.message, g.line)
+    }
+  }
+  // what the text refers to exists; raw fragments may refer to media
+  const rawSeen = new Set<string>()
+  const needRaw = (h: string, from: string, line?: number) => {
+    if (files.has(`raw/${h}.xml`) || rawSeen.has(from + h)) return
+    rawSeen.add(from + h)
+    error('missing', from, `no entry raw/${h}.xml`, line)
+  }
+  for (const f of gdt) {
+    const v = files.get(f)
+    if (v) dec(v).split('\n').forEach((l, i) => { for (const m of l.matchAll(RAW_REF)) needRaw(m[1]!, f, i + 1) })
+  }
+  for (const [name, data] of files) {
+    if (!/\.(xml|txt)$/.test(name)) continue
+    for (const m of dec(data).matchAll(MEDIA_REF))
+      if (!files.has(m[0])) error('missing', name, `no entry ${m[0]}`)
+  }
+  for (const [name, data] of files) {
+    const m = /^media\/([0-9a-f]{16})\.[a-z0-9]{1,10}$/.exec(name)
+    if (name.startsWith('media/') && (!m || sha256(data).slice(0, 16) !== m[1]))
+      error('media', name, `${name} does not match its contents`)
+  }
+  return issues
+}
