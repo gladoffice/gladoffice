@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Subsetter } from '@gladoffice/pdf-text/subset'
-import { deviceFontFile, grantedDeviceFonts, pickLocalFontFace } from './device'
-import { HOSTED, type HostedFace } from './hosted'
+import { deviceFaceFile } from './device'
+import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
 import { facesForWeight, familyFaces, inRange } from './loader'
-import { faceIndexOf, forbidsEmbedding } from './sfnt'
+import { forbidsEmbedding } from './sfnt'
 import { woff2ToSfnt } from './woff2'
 
 /**
@@ -38,7 +38,7 @@ let subsetting: Promise<Subsetter> | undefined
  * The subsetter and its WASM load on the first embedded face, not with the editor that
  * imports this package (docs/spec/quality.md, Budgets: request counts).
  */
-const subset: Subsetter = {
+export const subset: Subsetter = {
   async subset(font, text, options) {
     subsetting ??= import('@gladoffice/pdf-text/subset').then(
       ({ fetchSubsetWasm, subsetter }) => subsetter(fetchSubsetWasm),
@@ -51,8 +51,7 @@ const subset: Subsetter = {
   },
 }
 
-async function fetchBytes(url: string | undefined): Promise<Uint8Array | null> {
-  if (!url) return null
+async function fetchBytes(url: string): Promise<Uint8Array | null> {
   try {
     const res = await fetch(url)
     return res.ok ? new Uint8Array(await res.arrayBuffer()) : null
@@ -62,9 +61,42 @@ async function fetchBytes(url: string | undefined): Promise<Uint8Array | null> {
 }
 
 /**
+ * The characters of `text` by the hosted file that draws each: the last of `faces` whose
+ * unicode-range covers it, as the browser picks (characters no file covers are left out).
+ */
+export function sliceText(
+  list: HostedFaces,
+  faces: readonly HostedFace[],
+  text: string,
+): Map<HostedFace, string> {
+  const covers = faces.map((f) => (f.r === undefined ? () => true : inRange(list.ranges[f.r]!)))
+  const textOf = new Map<HostedFace, string>()
+  for (const char of text) {
+    let at = covers.length - 1
+    while (at >= 0 && !covers[at]!(char.codePointAt(0)!)) at--
+    if (at >= 0) textOf.set(faces[at]!, (textOf.get(faces[at]!) ?? '') + char)
+  }
+  return textOf
+}
+
+/** A hosted file as sfnt bytes (WOFF2 decoded), or null when it cannot be fetched. */
+export async function hostedFile(family: string, face: HostedFace): Promise<Uint8Array | null> {
+  const { fontFileUrl } = await import('./urls')
+  const woff2 = await fetchBytes(fontFileUrl(HOSTED[family]!.slug, face.file))
+  return woff2 && (await woff2ToSfnt(woff2))
+}
+
+/** The axes a hosted file is pinned to besides `wght`: CSS clamps font-stretch to its range. */
+export function pinnedAxes(face: HostedFace, style: SfntStyle = {}): Record<string, number> {
+  const axes: Record<string, number> = { ...style.variation }
+  if (face.stretch)
+    axes.wdth = Math.min(face.stretch[1], Math.max(face.stretch[0], style.stretch ?? 100))
+  return axes
+}
+
+/**
  * A GladOffice family: its files are cut by unicode-range, so each file the text touches
- * gives one subset (a font cannot be merged back from its shards). Each character goes
- * to the file the browser draws it from: the last declared one whose range covers it.
+ * gives one subset (the PDF writer embeds each; font embedding merges them, `mergeSlices`).
  */
 async function gladofficeFaces(
   family: string,
@@ -75,24 +107,12 @@ async function gladofficeFaces(
   const list = await familyFaces(family)
   if (!list) return { ok: false, reason: 'unavailable' }
   const faces = facesForWeight(list.faces, weight, !!style.italic)
-  const covers = faces.map((f) => (f.r === undefined ? () => true : inRange(list.ranges[f.r]!)))
-  const textOf = new Map<HostedFace, string>()
-  for (const char of text) {
-    let at = covers.length - 1
-    while (at >= 0 && !covers[at]!(char.codePointAt(0)!)) at--
-    if (at >= 0) textOf.set(faces[at]!, (textOf.get(faces[at]!) ?? '') + char)
-  }
-  const { fontFileUrl } = await import('./urls')
   const out: SfntFace[] = []
-  for (const [face, chars] of textOf) {
-    const woff2 = await fetchBytes(fontFileUrl(HOSTED[family]!.slug, face.file))
-    if (!woff2) return { ok: false, reason: 'unavailable' }
-    const sfnt = await woff2ToSfnt(woff2)
+  for (const [face, chars] of sliceText(list, faces, text)) {
+    const sfnt = await hostedFile(family, face)
+    if (!sfnt) return { ok: false, reason: 'unavailable' }
     if (forbidsEmbedding(sfnt)) return { ok: false, reason: 'restricted-license' }
-    const axes: Record<string, number> = { ...style.variation }
-    // CSS clamps font-stretch to the face's declared range
-    if (face.stretch)
-      axes.wdth = Math.min(face.stretch[1], Math.max(face.stretch[0], style.stretch ?? 100))
+    const axes = pinnedAxes(face, style)
     out.push({ bytes: await subset.subset(sfnt, chars + ' ', { weight, axes }), text: chars })
   }
   return { ok: true, faces: out }
@@ -100,19 +120,17 @@ async function gladofficeFaces(
 
 /**
  * A device font: its file through Local Font Access, only when the user has already
- * granted it (never a prompt here). A face inside a collection is found by its own
- * PostScript name.
+ * granted it (never a prompt here), else the desktop app's native reader. A face inside a
+ * collection is found by its own PostScript name.
  */
 async function deviceFaces(family: string, weight: number, text: string): Promise<SfntResult> {
-  const fonts = await grantedDeviceFonts()
-  const font = fonts && pickLocalFontFace(fonts, weight >= 600 ? `${family} Bold` : family)
-  const file = font && (await deviceFontFile(font))
-  if (!font || !file) return { ok: false, reason: 'unavailable' }
-  const faceIndex = faceIndexOf(file, font.postscriptName)
-  if (forbidsEmbedding(file, faceIndex)) return { ok: false, reason: 'restricted-license' }
+  const file = await deviceFaceFile(family, weight >= 600, false)
+  if (!file) return { ok: false, reason: 'unavailable' }
+  const { bytes, faceIndex } = file
+  if (forbidsEmbedding(bytes, faceIndex)) return { ok: false, reason: 'restricted-license' }
   return {
     ok: true,
-    faces: [{ bytes: await subset.subset(file, text + ' ', { weight, faceIndex }), text }],
+    faces: [{ bytes: await subset.subset(bytes, text + ' ', { weight, faceIndex }), text }],
   }
 }
 

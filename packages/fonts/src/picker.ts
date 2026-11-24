@@ -44,6 +44,9 @@ export const GROUP_LABELS: Record<FontGroup, string> = {
 /** CSS generic families: never listed as a document's font */
 const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui'])
 
+/** Whether `family` is a CSS generic family (serif, sans-serif, monospace…). */
+export const isGenericFamily = (family: string): boolean => GENERIC.has(family.toLowerCase())
+
 export interface PickerInput {
   /** search text; matches every group */
   query: string
@@ -106,7 +109,7 @@ export function pickerRows(input: PickerInput): PickerRow[] {
   for (const { name } of OFFICE_FAMILIES) seen.add(name.toLowerCase())
   group('gladoffice', [...input.gladoffice], office)
   const document = input.documentFamilies.filter(
-    (f) => f && !GENERIC.has(f.toLowerCase()) && take(f) && matches(f),
+    (f) => f && !isGenericFamily(f) && take(f) && matches(f),
   )
   group('document', document)
   return rows
