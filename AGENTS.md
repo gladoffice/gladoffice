@@ -33,6 +33,10 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   own AI provider, and only after they configure a key and press Send, and embedded content
   the user added themselves, only after they press Preview in the editor; an exported site
   loads its embeds as usual (owner decision, 2026-11-03).
+- **Outside content never runs on the app's origin.** Never insert outside HTML or SVG
+  markup into an app page: parse it into our own model and render from data, or sanitise it
+  with an allowlist and show it in a sandboxed frame without `allow-same-origin`
+  (docs/spec/architecture.md, Outside content).
 - **Licenses.** New GladOffice files are Apache-2.0 with an `SPDX-License-Identifier: Apache-2.0`
   first line. Files from GenOffice stay Apache-2.0 and, once changed, say `Modified by
 GladOffice.` after their SPDX line (one short sentence, the same everywhere). A file
