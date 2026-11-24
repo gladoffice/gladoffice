@@ -24,7 +24,7 @@ export const ROUTES: Record<string, readonly string[]> = {
   md: ['docx', 'html', 'epub'],
   markdown: ['docx', 'html', 'epub'],
   docx: ['md', 'html', 'epub', 'gladdoc'],
-  xlsx: ['csv'],
+  xlsx: ['csv', 'gladsheet'],
   xlsm: ['csv'],
   // music (docs/spec/music.md, Command line and MCP)
   gladmusic: ['musicxml', 'mid', 'abc'],
@@ -59,8 +59,10 @@ export function allRoutes(withBeta = FEATURE_BETA_FORMATS): Record<string, reado
   for (const table of [ROUTES, ...EXPORT_AREAS.map((a) => a.routes)])
     for (const [from, tos] of Object.entries(table))
       if (formatShown(from, withBeta)) all[from] = [...new Set([...(all[from] ?? []), ...tos])]
-  // a .gladdoc is decoded to its docx first: the docx targets, and the docx itself
+  // a .gladdoc is decoded to its docx first: the docx targets, and the docx itself; a
+  // .gladsheet to its xlsx
   all.gladdoc = ['docx', ...all.docx!.filter((to) => to !== 'gladdoc')]
+  all.gladsheet = ['xlsx', ...all.xlsx!.filter((to) => to !== 'gladsheet')]
   return all
 }
 
@@ -102,7 +104,7 @@ export const convertCommand: CommandDef = {
     {
       name: 'folder',
       description:
-        'gladdoc: write the folder form (also when the output ends in / or is a folder)',
+        'gladdoc, gladsheet: write the folder form (also when the output ends in / or is a folder)',
     },
     { name: 'password', value: 'pw', description: 'password for an encrypted PDF' },
     {
