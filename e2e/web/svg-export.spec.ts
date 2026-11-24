@@ -248,6 +248,40 @@ test('an SVG exports to dotLottie with its manifest', async ({ page }, testInfo)
   expect(lottie).toMatchObject({ fr: project.fps, w: project.width, h: project.height })
 })
 
+test('the Optimized SVG keeps the bone animation playing and drops the editor model', async ({
+  page,
+}, testInfo) => {
+  const dialog = await openExport(page)
+  const exported = await exportAs(page, dialog, 'Optimized SVG', testInfo)
+  expect(exported.name).toBe('rig-optimized.svg')
+  const markup = exported.bytes.toString('utf8')
+  expect(markup).toContain('@keyframes')
+  expect(markup).not.toMatch(/<metadata|gladoffice|data-name/)
+  // the options panel came with the tab; Advanced is collapsed until opened
+  await expect(dialog.getByText('Precision', { exact: true })).toBeVisible()
+  await expect(dialog.locator('[data-plugin="collapseGroups"] input')).toBeHidden()
+
+  // the same moments look the same as the Animated SVG's
+  const animated = (await exportAs(page, dialog, 'Animated SVG', testInfo)).bytes.toString('utf8')
+  const viewer = await page.context().newPage()
+  const shot = async (svg: string, ms: number) => {
+    await viewer.setContent(`<!doctype html><html><body style="margin:0">${svg}</body></html>`)
+    await viewer.evaluate((t) => {
+      for (const a of document.getAnimations()) {
+        a.pause()
+        a.currentTime = t
+      }
+    }, ms)
+    return viewer.locator('svg').first().screenshot()
+  }
+  for (const ms of [250, 750]) {
+    const [a, b] = [await shot(animated, ms), await shot(markup, ms)]
+    expect(b.length, `${ms} ms`).toBeGreaterThan(0)
+    expect(Math.abs(a.length - b.length) / a.length, `${ms} ms`).toBeLessThan(0.05)
+  }
+  await viewer.close()
+})
+
 test("the exported animated SVG's computed part matrices match the sampler at several times", async ({
   page,
 }, testInfo) => {

@@ -295,7 +295,7 @@ test('an animated SVG from the SVG editor plays in a design and moves in its vid
   const saved = await saveInSvgEditor(page, testInfo)
   const markup = saved.toString('utf8')
   expect(markup).toContain('@keyframes')
-  expect(markup).toMatch(/<metadata><gladoffice:svg [^>]*hash="/)
+  expect(markup).toMatch(/<metadata>\s*<gladoffice:svg [^>]*version="1">/)
 
   // dropped on a design's canvas: a picture of its own bytes, at its aspect
   const { frame, inner } = await blankDesign(page)
@@ -554,7 +554,7 @@ test('Edit in the SVG Vector editor saves the artwork back into the design and u
   const edited = svgOf((await shown())!)
   // still SVG editor artwork: its animation and its project, with the change
   expect(edited).toContain('@keyframes')
-  expect(edited).toMatch(/<metadata><gladoffice:svg [^>]*hash="/)
+  expect(edited).toMatch(/<metadata>\s*<gladoffice:svg [^>]*version="1">/)
   expect(edited).toContain('moving box')
 
   // back in the design, Undo restores the picture
