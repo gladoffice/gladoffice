@@ -7,6 +7,9 @@ use std::path::{Path, PathBuf};
 /// How many recently granted paths are kept; older ones need a dialog again.
 pub const LIMIT: usize = 1000;
 
+/// The mark of a granted folder's entry in the saved list.
+const FOLDER: &str = "folder:";
+
 #[derive(Default, Debug)]
 pub struct GrantedPaths {
     /// Oldest first. Each grant stores the path as given and its resolved form.
@@ -79,16 +82,55 @@ impl GrantedPaths {
         self.entries != before
     }
 
+    /// Record a package folder the user chose (docs/spec/gladdoc.md, Folder form): what is
+    /// inside it, resolved, may be read and written too. Returns whether the list changed.
+    pub fn grant_folder(&mut self, path: &str) -> bool {
+        let Some(resolved) = resolve(Path::new(path)).and_then(|p| p.into_os_string().into_string().ok()) else {
+            return false;
+        };
+        let entry = format!("{FOLDER}{resolved}");
+        let before = self.entries.clone();
+        self.entries.retain(|existing| existing != &entry);
+        self.entries.push(entry);
+        self.trim();
+        self.entries != before
+    }
+
     /// Whether the native commands may read or write this path.
     pub fn allows(&self, path: &str) -> bool {
         let given = Path::new(path);
         if !given.is_absolute() {
             return false;
         }
-        self.contains(path)
+        self.in_folder(given)
+            || self.contains(path)
             || resolve(given)
                 .and_then(|p| p.into_os_string().into_string().ok())
                 .is_some_and(|resolved| self.contains(&resolved))
+    }
+
+    /// Whether this path is inside a granted folder (or is one), compared resolved.
+    pub fn allows_in_folder(&self, path: &str) -> bool {
+        let given = Path::new(path);
+        given.is_absolute() && self.in_folder(given)
+    }
+
+    /// Whether this path is a granted folder itself.
+    pub fn is_folder(&self, path: &str) -> bool {
+        let Some(resolved) = resolve(Path::new(path)) else { return false };
+        self.entries
+            .iter()
+            .filter_map(|entry| entry.strip_prefix(FOLDER))
+            .any(|folder| resolved == Path::new(folder))
+    }
+
+    /// Inside a granted folder, compared resolved: a link inside it that leads out is not.
+    fn in_folder(&self, given: &Path) -> bool {
+        let Some(resolved) = resolve(given) else { return false };
+        self.entries
+            .iter()
+            .filter_map(|entry| entry.strip_prefix(FOLDER))
+            .any(|folder| starts_with(&resolved, Path::new(folder)))
     }
 
     fn contains(&self, path: &str) -> bool {
@@ -216,6 +258,37 @@ mod tests {
         if cfg!(any(windows, target_os = "macos")) {
             assert!(inside(&private.join("LOCAL-AGENTS.JSON").to_string_lossy().to_uppercase(), &dirs));
         }
+    }
+
+    #[test]
+    fn a_granted_folder_admits_what_is_inside_it_but_not_links_out_or_siblings() {
+        let scratch = Scratch::new();
+        let folder = scratch.0.join("Report.gladdoc");
+        std::fs::create_dir(&folder).unwrap();
+        std::fs::create_dir(folder.join("media")).unwrap();
+        let secret = scratch.file("secret.txt");
+        let mut granted = GrantedPaths::default();
+        assert!(granted.grant_folder(&folder.to_string_lossy()));
+        assert!(granted.allows(&folder.to_string_lossy()));
+        assert!(granted.allows(&folder.join("media/new.png").to_string_lossy()), "a file not written yet");
+        assert!(granted.allows(&folder.join("media/../body.gdt").to_string_lossy()));
+        assert!(!granted.allows(&secret));
+        assert!(!granted.allows(&folder.join("../secret.txt").to_string_lossy()));
+        assert!(!granted.allows(&scratch.path("Report.gladdoc-old")));
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(&secret, folder.join("trap.txt")).unwrap();
+            assert!(!granted.allows(&folder.join("trap.txt").to_string_lossy()));
+        }
+        let restored = GrantedPaths::new(granted.entries().to_vec());
+        assert!(restored.allows(&folder.join("body.gdt").to_string_lossy()));
+        assert!(restored.is_folder(&folder.to_string_lossy()));
+        assert!(!restored.is_folder(&folder.join("media").to_string_lossy()));
+        assert!(restored.allows_in_folder(&folder.join("media").to_string_lossy()));
+        // a file granted alone is not a folder's inside
+        let report = scratch.file("report.docx");
+        granted.grant(&report);
+        assert!(!granted.allows_in_folder(&report));
     }
 
     #[test]
