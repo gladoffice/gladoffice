@@ -218,7 +218,7 @@ describe('.glad group nesting', () => {
       `{"id":"g${i}","type":"group","x":0,"y":0,"width":10,"height":10,"rotation":0,"opacity":1,"children":[`
     const elements =
       Array.from({ length: depth }, (_, i) => group(i)).join('') + leaf + ']}'.repeat(depth)
-    return serializeDoc(doc).replace('"elements":[]', `"elements":[${elements}]`)
+    return serializeDoc(doc).replace('"elements": []', `"elements": [${elements}]`)
   }
 
   it('opens groups nested 64 deep, as PowerPoint import keeps them', () => {
