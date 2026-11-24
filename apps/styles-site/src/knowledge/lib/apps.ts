@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The apps of the Knowledge site (docs/spec/knowledge-site.md, URLs, Never disagrees with the
-// app): app slug ↔ EditorKind, names from the shell dictionary, opens and saves from
+// app): app slug ↔ EditorKind, names from the shell dictionary, opens, saves and exports from
 // apps/web/src/file-kind.ts (through AppData, lib/app-data.ts). Pure.
 import type { AppData, Capability } from './app-data'
 import { ALIASES, canonical } from './format-icon'
@@ -100,15 +100,20 @@ export function makeApps(data: AppData) {
     },
     /** the app's new link, on the site's own origin (URLs, Buttons) */
     newLink: (slug: AppSlug) => `/#/new/${linkOf(slug)}`,
-    /** every format the app opens, in file-kind's order, other spellings folded in */
-    opens: (slug: AppSlug): string[] => formats(data.editors[APP_TABLE[slug].kind]?.extensions ?? []),
     /**
-     * what the app writes: an editor's Home card formats (opens and saves, then exports); a
-     * viewer's come from the conversion pages (the caller adds them)
+     * what the app opens, saves and exports (shell.md, Format bubbles; other spellings folded
+     * in): an editor's Home card lists; a viewer opens its kind's extensions, saves nothing and
+     * exports what its Save As converts to (the capability table)
      */
-    saves: (slug: AppSlug): string[] => {
+    formatsOf: (slug: AppSlug): { opens: string[]; saves: string[]; exports: string[] } => {
       const c = card(slug)
-      return c ? formats([...c.opensAndSaves, ...c.exports]) : []
+      if (c) return { opens: formats(c.opens), saves: formats(c.saves), exports: formats(c.exports) }
+      const kind = APP_TABLE[slug].kind
+      return {
+        opens: formats(data.editors[kind]?.extensions ?? []),
+        saves: [],
+        exports: formats(data.conversions.filter((x) => x.kind === kind).map((x) => x.to)),
+      }
     },
     /** the app that does a conversion: its kind's page, a design target's `.glad` kind's app */
     appFor: (c: Capability): AppSlug | undefined =>
@@ -121,9 +126,9 @@ export function makeApps(data: AppData) {
       // the editors that open it (fileKind, then File › Open with: editorChoiceFor)
       const kinds = spellings.flatMap((e) => data.opensIn[e] ?? [])
       const slugs = kinds.map((k) => SLUG_OF_KIND[k])
-      // then every Home card that opens and saves it (`.glad`: Design, Presentation, Website & App)
+      // then every Home card that saves it (`.glad`: Design, Presentation, Website & App, Video)
       for (const c of data.homeCategories)
-        if (spellings.some((e) => c.opensAndSaves.includes(e))) slugs.push(SLUG_OF_CARD[c.id])
+        if (spellings.some((e) => c.saves.includes(e))) slugs.push(SLUG_OF_CARD[c.id])
       return [...new Set(slugs.filter((s): s is AppSlug => !!s))]
     },
   }

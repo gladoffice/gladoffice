@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exportuje",
-      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 nebo WebM), animovaný GIF, APNG či WebP, PowerPoint (`.pptx`), Word (`.docx`) a projekt `.glad` přes Soubor › Exportovat návrh nebo tlačítko **Exportovat**"
-    },
-    {
       "label": "Velikost obrázku",
       "text": "1×, 2× nebo 3× velikost stránky; PNG může mít průhledné pozadí"
     },

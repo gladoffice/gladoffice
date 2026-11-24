@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Mengeksport",
-      "text": "HTML sebagai folder laman web (`.zip`) atau satu fail HTML; juga PNG, JPG, PDF dan SVG"
-    },
-    {
       "label": "Kanvas",
       "text": "Laman web baharu bermula pada 1440 × 1024 px; skrin aplikasi dalam saiz telefon dan tablet"
     },

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exportations",
-      "text": "PowerPoint (`.pptx`), documents à distribuer au format Word, PDF, PNG, JPG, vidéo (MP4 ou WebM), GIF animé, APNG ou WebP animé, HTML, composition HyperFrames, SVG et `.glad`, via Fichier › Exporter le design"
-    },
-    {
       "label": "Enregistrer sous",
       "text": "Un fichier PowerPoint conserve son type (`.pptx`, `.pptm` ou `.ppsx`) ; `.ppt` et `.odp` sont proposés via le convertisseur bureautique"
     },

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exporteert",
-      "text": "HTML als websitemap (`.zip`) of één HTML-bestand; ook PNG, JPG, PDF en SVG"
-    },
-    {
       "label": "Canvas",
       "text": "Een nieuwe website begint op 1440 × 1024 px; appschermen hebben telefoon- en tabletformaten"
     },

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Speichert auch als",
-      "text": "`txt`, `md` und `html` über Datei › Speichern unter…; dabei bleiben nur Text und Grundstruktur erhalten"
-    },
-    {
       "label": "Alte Formate",
       "text": "`doc`, `odt` und `rtf` laufen über den etwa 35 MB großen Dokumentkonverter. Er wird beim ersten Öffnen oder Speichern einer solchen Datei heruntergeladen und für die Offline-Nutzung aufbewahrt"
     }

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exporta",
-      "text": "HTML como pasta de site (`.zip`) ou arquivo HTML único; também PNG, JPG, PDF e SVG"
-    },
-    {
       "label": "Tela de design",
       "text": "Um novo site começa com 1440 × 1024 px; telas de app vêm em tamanhos de celular e tablet"
     },

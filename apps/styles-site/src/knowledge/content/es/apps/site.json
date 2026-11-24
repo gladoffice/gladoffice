@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exporta",
-      "text": "HTML como carpeta de sitio web (`.zip`) o un único archivo HTML; también PNG, JPG, PDF y SVG"
-    },
-    {
       "label": "Lienzo",
       "text": "Un sitio web nuevo empieza en 1440 × 1024 px; las pantallas de aplicación tienen tamaños de móvil y tableta"
     },

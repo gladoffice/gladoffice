@@ -39,17 +39,19 @@ const from = page.id
 const url = (id: string) => absolute(pathOf(id, lang))
 const button = { href: APPS.newLink(slug), label: fill(s.openApp, { app: name }) }
 
-// At a glance: the generated Opens and Saves rows, then the page's own
-const opens = APPS.opens(slug)
-const saves = MODEL.savesOf(slug)
-const same = saves.length === opens.length && saves.every((e) => opens.includes(e))
+// At a glance: the generated Opens, Saves and Exports rows (a row without formats is left
+// out), then the page's own
+const lists = APPS.formatsOf(slug)
 const glance = [
-  ...(same
-    ? [{ label: s.glanceOpensAndSaves, html: shortChips(opens, data.fan, lang) }]
-    : [
-        { label: s.glanceOpens, html: shortChips(opens, data.fan, lang) },
-        ...(saves.length ? [{ label: s.glanceSaves, html: shortChips(saves, data.fan, lang) }] : []),
-      ]),
+  ...(
+    [
+      [s.glanceOpens, lists.opens],
+      [s.glanceSaves, lists.saves],
+      [s.glanceExports, lists.exports],
+    ] as const
+  )
+    .filter(([, list]) => list.length)
+    .map(([label, list]) => ({ label, html: shortChips(list, data.fan, lang) })),
   ...data.glance.map((row) => ({ label: row.label, html: glanceValue(row.text, lang, from) })),
 ]
 const mid = (data.fan.length - 1) / 2

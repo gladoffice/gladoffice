@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Cũng lưu thành",
-      "text": "`txt`, `md` và `html` qua Tệp › Lưu dưới dạng…, chỉ giữ văn bản và cấu trúc cơ bản"
-    },
-    {
       "label": "Định dạng cũ",
       "text": "`doc`, `odt` và `rtf` đi qua bộ chuyển đổi tài liệu, khoảng 35 MB, được tải khi bạn mở hoặc lưu loại tệp này lần đầu và giữ lại để dùng ngoại tuyến"
     }

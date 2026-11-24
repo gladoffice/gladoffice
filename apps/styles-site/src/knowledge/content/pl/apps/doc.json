@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Zapisuje także jako",
-      "text": "`txt`, `md` i `html` przez Plik › Zapisz jako…; zachowują tylko tekst i podstawową strukturę"
-    },
-    {
       "label": "Starsze formaty",
       "text": "`doc`, `odt` i `rtf` korzystają z konwertera dokumentów, około 35 MB, pobieranego przy pierwszym otwarciu lub zapisie takiego pliku i zachowywanego do pracy offline"
     }

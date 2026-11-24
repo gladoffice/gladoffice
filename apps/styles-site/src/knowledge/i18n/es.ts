@@ -29,7 +29,7 @@ export default {
   glanceOpens: 'Abre',
   moreFormats: '+{count} más',
   glanceSaves: 'Guarda',
-  glanceOpensAndSaves: 'Abre y guarda',
+  glanceExports: 'Exporta',
   glanceFrom: 'De',
   glanceTo: 'A',
   glanceApp: 'Aplicación',

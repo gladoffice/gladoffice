@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exporteert",
-      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 of WebM), geanimeerde GIF, APNG of WebP, PowerPoint (`.pptx`), Word (`.docx`) en het `.glad`-projectbestand, via Bestand › Ontwerp exporteren of de knop **Exporteren**"
-    },
-    {
       "label": "Afbeeldingsgrootte",
       "text": "1x, 2x of 3x de paginagrootte; PNG kan een transparante achtergrond hebben"
     },

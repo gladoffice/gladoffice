@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exportiert",
-      "text": "PDF, CSV und TSV des aktiven Blatts sowie eine Webseite mit allen Blättern über das Dateimenü (PDF exportieren…, CSV exportieren…, TSV exportieren…, HTML exportieren…). Drucken… druckt die Seiten des Blatts."
-    },
-    {
       "label": "Alte Formate",
       "text": "`.xls` und `.ods` werden über den etwa 35 MB großen Dokumentkonverter geöffnet und gespeichert. Er wird bei der ersten Nutzung oder mit der vollständigen Offline-Installation heruntergeladen."
     },

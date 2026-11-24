@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exporteert",
-      "text": "PDF, CSV en TSV van het actieve werkblad en een webpagina met alle werkbladen, via het menu Bestand (PDF exporteren…, CSV exporteren…, TSV exporteren…, HTML exporteren…). Afdrukken… drukt de werkbladpagina's af."
-    },
-    {
       "label": "Oude formaten",
       "text": "`.xls` en `.ods` openen en bewaren via de documentconverter, ongeveer 35 MB, gedownload bij het eerste gebruik of met de volledige offline-installatie."
     },

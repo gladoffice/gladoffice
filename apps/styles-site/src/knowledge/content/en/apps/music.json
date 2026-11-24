@@ -6,15 +6,6 @@
   "fan": ["musicxml", "abc", "mid", "mp3", "pdf"],
   "glance": [
     {
-      "label": "Exports through File",
-      "text": "MusicXML, MIDI, ABC, WAV (16 or 24-bit), MP3, FLAC, a PDF score and SVG or PNG score images. Ogg (Opus) and M4A (AAC) appear where the browser can encode them.",
-      "src": [
-        "apps/music/src/MusicEditor.svelte FileMenu extraItems",
-        "apps/music/src/audio-encode.ts audioExportFormats",
-        "apps/music/src/strings.ts exportGroup"
-      ]
-    },
-    {
       "label": "Your own files",
       "text": "Songs save as `.gladmusic`. An opened MusicXML, MIDI or ABC file becomes a new `.gladmusic` song with the same name, so the original is never overwritten.",
       "src": ["apps/music/src/mount.svelte.ts SAVE_FORMATS", "docs/spec/music.md › Editor wiring"]

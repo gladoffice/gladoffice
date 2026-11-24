@@ -20,10 +20,6 @@
       "text": "白色800 × 600画板，或通过“文件 › 从素材新建…”选择的素材"
     },
     {
-      "label": "导出",
-      "text": "静态和动态SVG、PNG、PDF、Lottie、dotLottie、MP4或WebM视频、GIF动画和帧序列"
-    },
-    {
       "label": "缩放",
       "text": "10%至800%。可用画布右下角的缩放控件、Ctrl加滚轮或双指捏合来缩放。Ctrl+0适应画板，Ctrl+Alt+0适应宽度，Ctrl+1或Ctrl+Alt+1以100%显示。"
     }

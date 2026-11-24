@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exportuje",
-      "text": "PDF, CSV a TSV aktivního listu a webová stránka se všemi listy z nabídky Soubor (Exportovat PDF…, Exportovat CSV…, Exportovat TSV…, Exportovat HTML…). Tisk… vytiskne stránky listu."
-    },
-    {
       "label": "Starší formáty",
       "text": "`.xls` a `.ods` se otevírají a ukládají přes konvertor dokumentů, přibližně 35 MB, stažený při prvním použití nebo s úplnou offline instalací."
     },

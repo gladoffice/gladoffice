@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Eksportuje",
-      "text": "PDF, CSV i TSV aktywnego arkusza oraz strona internetowa ze wszystkimi arkuszami z menu Plik (Eksportuj PDF…, Eksportuj CSV…, Eksportuj TSV…, Eksportuj do HTML…). Drukuj… drukuje strony arkusza."
-    },
-    {
       "label": "Starsze formaty",
       "text": "`.xls` i `.ods` otwierają się i zapisują przez konwerter dokumentów, około 35 MB, pobierany przy pierwszym użyciu lub pełnej instalacji offline."
     },

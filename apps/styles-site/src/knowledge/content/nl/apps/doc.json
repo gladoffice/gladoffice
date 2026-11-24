@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Slaat ook op als",
-      "text": "`txt`, `md` en `html` via Bestand › Opslaan als…; deze behouden alleen tekst en basisstructuur"
-    },
-    {
       "label": "Oude formaten",
       "text": "`doc`, `odt` en `rtf` gaan via de documentconverter, ongeveer 35 MB, die bij het eerste openen of opslaan van zo'n bestand wordt gedownload en offline bewaard"
     }

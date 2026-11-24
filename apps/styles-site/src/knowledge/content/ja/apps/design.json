@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "書き出し形式",
-      "text": "ファイル › デザインを書き出す、または**書き出し**ボタンから、PNG、JPG、PDF、SVG、HTML、動画（MP4またはWebM）、アニメーションGIF、APNG、アニメーションWebP、PowerPoint（`.pptx`）、Word（`.docx`）、プロジェクトファイル（`.glad`）として保存できます。"
-    },
-    {
       "label": "画像サイズ",
       "text": "ページサイズの1倍、2倍、3倍。PNGは背景を透明にできます"
     },

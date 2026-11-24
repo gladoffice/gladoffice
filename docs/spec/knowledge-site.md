@@ -46,9 +46,13 @@ visual reference; this spec is what the built site must do.
   (`scripts/build-knowledge.mjs`) gathers the chrome (as the styles build does), runs that
   `astro build`, and writes the sitemaps and `_headers`. It renders nothing with a browser and
   never needs the styles site's renders, so it builds in minutes.
-- **Never disagrees with the app.** Which app opens and saves which extension comes from
-  `apps/web/src/file-kind.ts` (`editors`, `homeCategories`, `viewerKinds`) at build time, not
-  from the page texts. Which conversions the app does comes from the conversion table,
+- **Never disagrees with the app.** Which app opens, saves and exports which extension comes
+  from `apps/web/src/file-kind.ts` (`editors`, `homeCategories`, `viewerKinds`) at build time,
+  not from the page texts: an editor's three lists are its Home card's (`opens`, `saves`,
+  `exports`; shell.md, Format bubbles), a viewer opens its kind's extensions, saves nothing and
+  exports what its Save As converts to (the conversion table). `APPS.formatsOf(slug)`
+  (`lib/apps.ts`) gives them; no page carries a hand-written list of its formats (owner
+  decision, 2026-11-24: the glance rows that listed exports were removed in every language). Which conversions the app does comes from the conversion table,
   `@gladoffice/platform/conversions` (conversions.md, 10.1), generated from the shell registry
   and every editor's and viewer's own lists: `scripts/knowledge-data.ts` reads it into
   `.cache/knowledge.json` as pairs (`readCapabilities`, `lib/app-data.ts`: each kind's sources,
@@ -268,7 +272,7 @@ interface Section {
 interface AppPage extends Meta {
   /** three to five format ids for the hero's fan of pages, the best known in the middle */
   fan: string[]
-  /** rows of the "At a glance" box after the generated "Opens" and "Saves" rows */
+  /** rows of the "At a glance" box after the generated "Opens", "Saves" and "Exports" rows */
   glance: { label: string; text: T; src: string[] }[]
   /** 6–12 things the app does; `glyph` is a Lucide name from the icon data */
   features: { glyph: string; title: string; text: T; src: string[]; coming?: boolean }[]
@@ -411,7 +415,8 @@ take the daily palette.
 
 - **App** (`apps-pdf.html`, `apps-ebook.html`): breadcrumb; hero (h1, lead, "Open <App>"
   button, and under them a fan of three to five format icons around the app tile; beside them
-  the "At a glance" box with the generated Opens and Saves rows and the page's own rows); the GladOffice intro;
+  the "At a glance" box with the generated Opens, Saves and Exports rows, a row without
+  formats left out, and the page's own rows); the GladOffice intro;
   features grid; free sections; conversions (generated: the app's conversion map, then the
   list of every conversion page whose `app` is this app, folded; then the coming ones as
   text; Conversion diagrams); questions (left out
@@ -478,8 +483,8 @@ take the daily palette.
 order, and each kind of fact has one place:
 
 - `lead`: what the app is for, in one or two sentences.
-- `glance` ("At a glance", after the generated Opens and Saves rows): short facts with a
-  value, one line each: the formats it writes besides those rows, which formats need the
+- `glance` ("At a glance", after the generated Opens, Saves and Exports rows): short facts with a
+  value, one line each, never a list of formats (those rows have them): which formats need the
   document converter, sizes and limits as numbers, what a new document is, whether it edits
   (a viewer says it does not), what it needs from the browser.
 - `features` ("What you can do"), one capability a card, the title naming what you do or the
@@ -505,7 +510,7 @@ page follows the app page structure`).
 **App hero** (owner, 2026-11-13). The two columns end at the same height on a desktop
 screen (1280–1440 px), the picture band under the text taking up the difference, and the
 whole hero fits a 1440 × 900 screen; on narrow screens they stack (text, picture, facts). The
-Opens and Saves rows show at most six formats as chips (`shortChips`, `lib/parts.ts`): the
+Opens, Saves and Exports rows show at most six formats as chips (`shortChips`, `lib/parts.ts`): the
 page's `fan` formats first, then the formats that have a page, each group in file-kind's
 order. The rest sit behind a last chip "+N more", a `<details>` that opens in place without
 script; a row of seven shows all seven. The "At a glance" rows share out the box's height
@@ -807,7 +812,7 @@ Unit (`apps/styles-site/tests/knowledge*.test.ts`):
 - `no question repeats the page's hero, glance or facts`
 - `every knowledge link names a page that exists`
 - `every app slug maps to an editor kind and a new link`
-- `an app page lists the extensions file-kind gives its editor`
+- `an app page lists what its Home card opens, saves and exports, a viewer what it opens and exports`
 - `a format page's apps are the editors that open its extension`
 - `a format page lists the conversions that have a page`
 - `an app's Opens row shows six common formats and the rest behind +N more`

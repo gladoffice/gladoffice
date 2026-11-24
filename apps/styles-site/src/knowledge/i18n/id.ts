@@ -29,7 +29,7 @@ export default {
   glanceOpens: 'Membuka',
   moreFormats: '+{count} lainnya',
   glanceSaves: 'Menyimpan',
-  glanceOpensAndSaves: 'Membuka dan menyimpan',
+  glanceExports: 'Mengekspor',
   glanceFrom: 'Dari',
   glanceTo: 'Ke',
   glanceApp: 'Aplikasi',

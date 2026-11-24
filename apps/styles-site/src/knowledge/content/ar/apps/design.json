@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "التصدير",
-      "text": "PNG وJPG وPDF وSVG وHTML، وفيديو (MP4 أو WebM)، وGIF أو APNG أو WebP متحرك، وPowerPoint (`.pptx`) وWord (`.docx`) وملف المشروع `.glad`، من ملف › تصدير التصميم أو زر **تصدير**"
-    },
-    {
       "label": "حجم الصورة",
       "text": "1x أو 2x أو 3x من حجم الصفحة؛ ويمكن أن تكون خلفية PNG شفافة"
     },

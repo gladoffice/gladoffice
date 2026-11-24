@@ -20,10 +20,6 @@
       "text": "Eine weiße Zeichenfläche mit 800 × 600 oder ein Asset aus Datei › Neu aus Asset…"
     },
     {
-      "label": "Exportiert",
-      "text": "Statisches und animiertes SVG, PNG, PDF, Lottie, dotLottie, MP4- oder WebM-Video, animiertes GIF und eine Einzelbildfolge"
-    },
-    {
       "label": "Zoom",
       "text": "10 % bis 800 % über die Zoomsteuerung unten rechts an der Arbeitsfläche, Strg+Mausrad oder eine Zwei-Finger-Geste. Strg+0 passt die Zeichenfläche ein, Strg+Alt+0 ihre Breite. Strg+1 oder Strg+Alt+1 zeigt 100 %."
     }

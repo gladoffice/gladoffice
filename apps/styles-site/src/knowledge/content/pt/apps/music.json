@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exporta pelo menu Arquivo",
-      "text": "MusicXML, MIDI, ABC, WAV (16 ou 24 bits), MP3, FLAC, partitura em PDF e imagens da partitura em SVG ou PNG. Ogg (Opus) e M4A (AAC) aparecem quando o navegador pode codificá-los."
-    },
-    {
       "label": "Seus próprios arquivos",
       "text": "As músicas são salvas como `.gladmusic`. Um arquivo MusicXML, MIDI ou ABC aberto vira uma nova música `.gladmusic` com o mesmo nome, para que o original nunca seja sobrescrito."
     },

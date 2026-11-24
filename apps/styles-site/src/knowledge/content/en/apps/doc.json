@@ -6,14 +6,6 @@
   "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
-      "label": "Also saves as",
-      "text": "`txt`, `md` and `html` through File › Save As…, which keep the text and basic structure only",
-      "src": [
-        "apps/docs/src/web/save-as.ts docsSaveFormats",
-        "apps/web/src/i18n/en.ts saveFormatNoticeLossy"
-      ]
-    },
-    {
       "label": "Old formats",
       "text": "`doc`, `odt` and `rtf` go through the document converter, about 35 MB, downloaded the first time you open or save such a file and kept for offline use",
       "src": [

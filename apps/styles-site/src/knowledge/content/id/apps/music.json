@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Ekspor melalui File",
-      "text": "MusicXML, MIDI, ABC, WAV (16 atau 24-bit), MP3, FLAC, partitur PDF, dan gambar partitur SVG atau PNG. Ogg (Opus) dan M4A (AAC) tersedia jika browser dapat mengenkodenya."
-    },
-    {
       "label": "Berkas Anda sendiri",
       "text": "Lagu disimpan sebagai `.gladmusic`. Berkas MusicXML, MIDI, atau ABC yang dibuka menjadi lagu `.gladmusic` baru dengan nama yang sama, sehingga berkas asli tidak pernah ditimpa."
     },

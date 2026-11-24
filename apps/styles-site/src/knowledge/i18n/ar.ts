@@ -29,7 +29,7 @@ export default {
   glanceOpens: 'يفتح',
   moreFormats: '+{count} أخرى',
   glanceSaves: 'يحفظ',
-  glanceOpensAndSaves: 'يفتح ويحفظ',
+  glanceExports: 'يصدّر',
   glanceFrom: 'من',
   glanceTo: 'إلى',
   glanceApp: 'التطبيق',

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exportuje",
-      "text": "PowerPoint (`.pptx`), podklady jako soubor Word, PDF, PNG, JPG, video (MP4 nebo WebM), animovaný GIF, APNG či WebP, HTML, kompozice HyperFrames, SVG a `.glad` přes Soubor › Exportovat návrh"
-    },
-    {
       "label": "Uložit jako",
       "text": "Soubor PowerPoint si zachová typ (`.pptx`, `.pptm` či `.ppsx`); `.ppt` a `.odp` nabízí kancelářský konvertor"
     },

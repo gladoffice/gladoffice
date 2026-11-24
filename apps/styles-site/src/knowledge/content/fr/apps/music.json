@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exportations via Fichier",
-      "text": "MusicXML, MIDI, ABC, WAV (16 ou 24 bits), MP3, FLAC, partition PDF et images de partition SVG ou PNG. Ogg (Opus) et M4A (AAC) apparaissent si le navigateur peut les encoder."
-    },
-    {
       "label": "Vos fichiers",
       "text": "Les morceaux s’enregistrent en `.gladmusic`. Un fichier MusicXML, MIDI ou ABC ouvert devient un nouveau morceau `.gladmusic` du même nom : l’original n’est jamais écrasé."
     },

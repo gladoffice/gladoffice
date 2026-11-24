@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exportations",
-      "text": "PNG, JPG, PDF, SVG, HTML, vidéo (MP4 ou WebM), GIF animé, APNG ou WebP animé, PowerPoint (`.pptx`), Word (`.docx`) et fichier de projet `.glad`, via Fichier › Exporter le design ou le bouton **Exporter**"
-    },
-    {
       "label": "Taille des images",
       "text": "1x, 2x ou 3x la taille de la page ; le PNG peut avoir un fond transparent"
     },

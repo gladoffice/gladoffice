@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Mengeksport",
-      "text": "PowerPoint (`.pptx`), edaran sebagai fail Word, PDF, PNG, JPG, video (MP4 atau WebM), GIF, APNG atau WebP beranimasi, HTML, komposisi HyperFrames, SVG dan `.glad`, daripada Fail › Eksport reka bentuk"
-    },
-    {
       "label": "Simpan Sebagai",
       "text": "Fail PowerPoint mengekalkan jenisnya (`.pptx`, `.pptm` atau `.ppsx`); `.ppt` dan `.odp` ditawarkan melalui penukar pejabat"
     },

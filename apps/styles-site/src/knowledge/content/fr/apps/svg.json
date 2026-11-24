@@ -20,10 +20,6 @@
       "text": "Un plan de travail blanc de 800 × 600 ou une ressource à ouvrir via Fichier › Nouveau à partir d’une ressource…"
     },
     {
-      "label": "Exportations",
-      "text": "SVG statique ou animé, PNG, PDF, Lottie, dotLottie, vidéo MP4 ou WebM, GIF animé et séquence d’images"
-    },
-    {
       "label": "Zoom",
       "text": "De 10 % à 800 %, avec les commandes de zoom en bas à droite de la zone de travail, Ctrl+molette ou un pincement. Ctrl+0 ajuste le plan de travail, Ctrl+Alt+0 l’ajuste en largeur, Ctrl+1 ou Ctrl+Alt+1 affiche la taille à 100 %."
     }

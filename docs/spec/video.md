@@ -329,8 +329,8 @@ video template's library music into the file` (`packages/cli/tests/design-video.
 ## 2. The shell
 
 - **Home card** "Video" after Website & App (`homeCategories`, id `movie`, kind `design`,
-  blank `{ kind: 'video', width: 1920, height: 1080 }`), start bubble `.glad`, end bubble
-  `.mp4`, `.webm`, `.gif`, `.html`. New link `/new/video` (aliases `video`, `movie`,
+  blank `{ kind: 'video', width: 1920, height: 1080 }`), opens `.glad`, saves `.glad`, exports
+  `.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg` (shell.md, Format bubbles). New link `/new/video` (aliases `video`, `movie`,
   `clip`). The viewers' Video tile (playing a file) is a different thing and stays: the
   shell's id `video` (its tile, CSS class, `label_video`, Open with) is the Video viewer's
   kind, so the card, its tile and its strings use `movie`, and the viewer's New link is

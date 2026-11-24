@@ -20,10 +20,6 @@
       "text": "Bílá pracovní plocha 800 × 600 nebo grafika vybraná příkazem Soubor › Nový z grafiky…"
     },
     {
-      "label": "Exportuje",
-      "text": "Statické i animované SVG, PNG, PDF, Lottie, dotLottie, video MP4 nebo WebM, animovaný GIF a sekvence snímků"
-    },
-    {
       "label": "Přiblížení",
       "text": "10 % až 800 % pomocí ovládání vpravo dole u plátna, Ctrl s kolečkem nebo gestem dvěma prsty. Ctrl+0 přizpůsobí kreslicí plochu, Ctrl+Alt+0 její šířku a Ctrl+1 nebo Ctrl+Alt+1 zobrazí 100 %."
     }

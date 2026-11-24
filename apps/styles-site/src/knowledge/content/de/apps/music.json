@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Export über Datei",
-      "text": "MusicXML, MIDI, ABC, WAV (16- oder 24-Bit), MP3, FLAC, eine PDF-Partitur sowie SVG- oder PNG-Partiturbilder. Ogg (Opus) und M4A (AAC) erscheinen, wenn der Browser sie encodieren kann."
-    },
-    {
       "label": "Ihre eigenen Dateien",
       "text": "Stücke werden als `.gladmusic` gespeichert. Eine geöffnete MusicXML-, MIDI- oder ABC-Datei wird zu einem neuen `.gladmusic`-Stück gleichen Namens. Das Original wird daher nie überschrieben."
     },

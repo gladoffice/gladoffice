@@ -57,9 +57,10 @@ Alpha ships it on, with no Preview label. With it off:
   action **New SVG Vector**, description "Vector drawings, icons and animations", untitled
   name "Untitled drawing";
   a new file is `Untitled.svg`, a blank 800 × 600 artboard.
-- **Home:** an SVG card with the `.svg` tag and the export bubble
-  `.png .json .lottie .mp4 .webm .gif` (shell.md, Format bubbles; owner decision,
-  2026-11-12), placed after Image (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
+- **Home:** an SVG card that opens `.svg .lottie .json` (Lottie through File › Import
+  Lottie…, `imports` in the shell registry, never routed by the shell), saves `.svg` and
+  exports `.png .pdf .json .lottie .mp4 .webm .gif` (shell.md, Format bubbles; owner
+  decisions, 2026-11-12 and 2026-11-24), placed after Image (before Audio) in the create cards and wherever the kinds are listed in that order (New menu, new-file links
   `/new/svg` with the aliases `svg`, `vector`, `drawing`). It follows whatever the Image
   card does on narrow screens.
 - **Editor choice:** `.svg` is a three-editor format (`editorChoices`, id `svg`). On

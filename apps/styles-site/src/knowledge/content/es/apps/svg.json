@@ -20,10 +20,6 @@
       "text": "Una mesa de trabajo blanca de 800 × 600 o un recurso de Archivo › Nuevo a partir de recurso…"
     },
     {
-      "label": "Exporta",
-      "text": "SVG estático y animado, PNG, PDF, Lottie, dotLottie, vídeo MP4 o WebM, GIF animado y secuencia de fotogramas"
-    },
-    {
       "label": "Zoom",
       "text": "Del 10 % al 800 % con los controles de zoom de la esquina inferior derecha del lienzo, Ctrl y la rueda o un gesto de pellizco. Ctrl+0 ajusta la mesa de trabajo a la vista; Ctrl+Alt+0 ajusta su anchura; Ctrl+1 o Ctrl+Alt+1 muestra el 100 %."
     }

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Eksportuje",
-      "text": "PowerPoint (`.pptx`), materiały dla uczestników jako plik Word, PDF, PNG, JPG, wideo (MP4 lub WebM), animowany GIF, APNG lub WebP, HTML, kompozycja HyperFrames, SVG i `.glad`, przez Plik › Eksportuj projekt"
-    },
-    {
       "label": "Zapisz jako",
       "text": "Plik PowerPoint zachowuje swój typ (`.pptx`, `.pptm` lub `.ppsx`); `.ppt` i `.odp` są dostępne przez konwerter biurowy"
     },

@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Export přes Soubor",
-      "text": "MusicXML, MIDI, ABC, WAV (16 nebo 24 bitů), MP3, FLAC, partitura PDF a obrázky partitury SVG či PNG. Ogg (Opus) a M4A (AAC) se objeví tam, kde je prohlížeč umí kódovat."
-    },
-    {
       "label": "Vlastní soubory",
       "text": "Skladby se ukládají jako `.gladmusic`. Otevřený MusicXML, MIDI nebo ABC se změní na novou skladbu `.gladmusic` stejného názvu, takže originál se nikdy nepřepíše."
     },

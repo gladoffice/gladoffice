@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Xuất qua menu Tệp",
-      "text": "MusicXML, MIDI, ABC, WAV (16 hoặc 24-bit), MP3, FLAC, bản nhạc PDF và ảnh bản nhạc SVG hoặc PNG. Ogg (Opus) và M4A (AAC) xuất hiện khi trình duyệt mã hóa được."
-    },
-    {
       "label": "Tệp của bạn",
       "text": "Bài nhạc lưu thành `.gladmusic`. MusicXML, MIDI hoặc ABC đã mở trở thành bài `.gladmusic` mới cùng tên, nên tệp gốc không bao giờ bị ghi đè."
     },

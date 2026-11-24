@@ -880,39 +880,72 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
     (`apps/web/src/format-fit.ts`) then reads where that first line ends, after layout,
     reading every bubble before writing any, and gives the clipped line that width.
     Mounting never forces a layout.
-    - **Start bubble, opens and saves**: the formats the
-      editor both opens and writes back (Save, Save As or Export), from the list each
-      editor opens (`editors` in `apps/web/src/file-kind.ts`): its first few, then the
-      format a new file saves as, then the rest, leaving out what it only opens
-      (`openOnly`: templates and `.xlsb`) and another name of a listed format
-      (`aliases`: `.midi`, which saves back as `.midi`, is `.mid`). Document
-      `.docx .docm .dotx .dotm .doc .odt .rtf`; Spreadsheet `.xlsx .xlsm .csv .tsv .xls .ods`;
-      Presentation `.pptx .glad .pptm .ppsx .ppt .odp` (a new deck saves as `.glad`);
-      Design, Website & App and Video `.glad`; PDF `.pdf`; Code & Text `.md .txt .html` and the
-      other text formats it lists; Music `.musicxml .gladmusic .mid .abc` (owner
-      decision, 2026-10-26; `.mxl` left out on 2026-11-16: Music opens it but its Export
-      writes plain `.musicxml`, so it is `openOnly`).
-    - **End bubble, exports only**: formats the editor writes but does not open, true to its export menus
-      and Save As (`exports` on `homeCategories`): Document `.pdf .html .png`; Spreadsheet
-      `.pdf`; Presentation `.pdf .html .mp4 .png`; Design `.png .jpg .pdf .svg`; Website &
-      App `.html .png .pdf`; Video `.mp4 .webm .gif .html` ([video.md](video.md), 2); PDF `.docx .pptx .xlsx .png .txt`; Code & Text `.docx`; Music
-      `.mp3 .wav .ogg .m4a .flac .pdf .svg .png`, every format its Export menu writes
-      ([music.md](music.md)); SVG `.png .json .lottie .mp4 .webm .gif`, in the order of its
-      File › Export (PNG, Lottie JSON, dotLottie, MP4 or WebM video, animated GIF; the frame
-      sequence's `.zip` is a viewer's format, which no card shows; [svg-editor.md](svg-editor.md),
-      Export; owner decision, 2026-11-12). Never one the start bubble names; the bubble shows those that
-      fit and the tooltip all of them. A category without such formats shows
-      only the start bubble.
+    - **Opens, Saves, Exports** (owner decision, 2026-11-24, replacing 2026-10-26's "opens
+      and saves" and "exports only"). Every editor has three lists, read from one place:
+      `homeCategories` in `apps/web/src/file-kind.ts`, built from `kindRegistry` and
+      `homeCardRegistry` (`apps/web/src/shell-registry.ts`). Home's bubbles and the
+      Knowledge site's app pages (knowledge-site.md, App pages) both show them.
+      - **Opens**: every format the editor opens: its own extensions (the first `typical`,
+        then the format a new file saves as, then the rest), then the formats File › Open
+        with gives it (`openWithChoices`: Docs `.md .html .txt`, Picture `.svg`, Audio a
+        video's sound…), then what only its own File › Import reads (`imports`: the SVG
+        editor's Lottie `.lottie` and `.json`, which the shell never routes to it). Open-only
+        formats (templates, `.pages`, `.xlsb`, `.mxl`, HEIC and camera RAW…) are listed too.
+        A card may name fewer (`opens` on its `homeCardRegistry` entry): Website & App and
+        Video open `.glad` only, since Visio and Publisher files open as a design.
+      - **Saves**: the formats Save and Save As write back as the document's own editable
+        file, which keeps the editor's data and reopens in the same editor: the opened
+        formats minus the open-only ones (`openOnly`), other names of a listed one
+        (`aliases`: `.midi`, `.jpeg`, `.tiff`) and the card's exports.
+      - **Exports**: every other format the editor writes (`exports` on the card's
+        `homeCardRegistry` entry): lossy copies, formats that reopen elsewhere, and its
+        Export menus. A Save As format the editor's list marks `export: true` or `lossy`
+        (Sheets' `.csv`, Docs' `.md`, Picture's `.ico`, the 3D editor's `.obj`) is an export.
+        Bundles written as a `.zip` (picture sets, HyperFrames and Remotion projects, a
+        frame sequence) are left out: a list names file formats, and `.zip` is the Archive
+        viewer's. Dedicated converters (Batch convert's picture batch, the PDF editor's Make
+        PDF) are not an editor's own.
+      - Saves and Exports never share a format; Opens may overlap both. Every format listed
+        has a real reader or writer: the conversion table (`@gladoffice/platform/conversions`,
+        generated from each editor's Save As and Export lists) for writers, `kindRegistry`,
+        `openWithChoices` and `imports` for readers; the few writers the table cannot hold
+        (dialog-only exports: the SVG editor's PNG and PDF, the 3D editor's Render image) are
+        named in the test with their reason.
+      - Per editor (Alpha):
+
+        | Card | Opens | Saves | Exports |
+        | --- | --- | --- | --- |
+        | Document | `.docx .docm .dotx .dotm .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .doc .odt .rtf` | `.pdf .html .png .md .txt .epub` |
+        | Spreadsheet | `.xlsx .xlsm .csv .tsv .xls .ods .xltx .xltm .xlsb .numbers .json` | `.xlsx .xlsm .xls .ods` | `.pdf .csv .tsv .html .json` |
+        | Presentation | `.pptx .glad .pptm .ppsx .ppt .potx .odp .key` | `.pptx .glad .pptm .ppsx .ppt .odp` | `.pdf .html .mp4 .png .jpg .svg .webm .gif .apng .webp .docx` |
+        | Design | `.glad .vsdx .vsd .pub` | `.glad` | `.png .jpg .pdf .svg .html .pptx .docx .mp4 .webm .gif .apng .webp` |
+        | Website & App | `.glad` | `.glad` | `.html .png .pdf .jpg .svg` |
+        | Video | `.glad` | `.glad` | `.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg` |
+        | PDF | `.pdf` | `.pdf` | `.docx .pptx .xlsx .png .jpg .txt` |
+        | Picture | the picture formats, HEIC, JPEG XL, camera RAW, `.svg` | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga` | `.ico` |
+        | SVG Vector | `.svg .lottie .json` | `.svg` | `.png .pdf .json .lottie .mp4 .webm .gif` |
+        | Code & Text | its text formats, `.csv .tsv` | its text formats | `.docx .epub .csv .tsv` |
+        | Music | `.musicxml .gladmusic .mid .mxl .abc` | `.gladmusic` | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png` |
+        | Audio | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v` | `.mp3 .wav .m4a .flac .ogg .opus` | none |
+        | 3D (off in Alpha) | `.glb .gltf .obj .stl` | `.glb` | `.obj .stl .png .jpg .webp` |
+
+        Music saves `.gladmusic` only: an opened MusicXML, MIDI or ABC file becomes a new
+        `.gladmusic` song, and those formats are written by Export (`apps/music/src/formats.ts`).
+    - **Start bubble, Opens**: the card's Opens list.
+    - **End bubble, Saves and exports**: the card's Exports, then its Saves (owner
+      correction, 2026-11-24: the visible start does not repeat the Opens bubble). A card
+      with neither shows only the start bubble.
     - **Actions** (owner decision, 2026-10-29: both bubbles create, replacing
       2026-10-27's start bubble that opened the system file picker): clicking, pressing
       Enter or Space, or a short touch/pen tap on either bubble creates a new document
       exactly like its card, including Website & App's website canvas. Opening a file
       stays with File > Open and Home's "Open or drop a file" button. Accessible names
-      start with the extensions shown, then the action: "{formats} (opens and saves):
-      {action}" or "{formats} (exports): {action}" (accessibility.md, Label in name).
+      start with the extensions shown, then the action: "{formats} (opens): {action}" or
+      "{formats} (saves and exports): {action}" (accessibility.md, Label in name).
     - Mouse hover or keyboard focus immediately shows a custom tooltip with
-      the full list from `homeCategories`: "Opens and saves: .docx .doc .odt …" or
-      "Exports: .pdf .html …" in the interface language. Extensions stay untranslated,
+      the full lists from `homeCategories`: "Opens: .docx .doc .odt …" on the start bubble;
+      on the end bubble one line "Exports: .pdf .html …" and one line "Saves: .docx …", in
+      the bubble's order (a line without formats is left out), in the interface language. Extensions stay untranslated,
       separated by spaces and read left to right. Language switching updates an open tip.
       There is no native `title` or hover delay. The tooltip has `role="tooltip"` and its
       trigger references it through `aria-describedby` while open. Mouse leave, blur,
@@ -932,9 +965,10 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
       and shift inside the viewport edges, including on phones and in RTL languages.
       The grid leaves room below the cards: bubbles never overlap another bubble,
       another card or the template strip, get clipped or cause horizontal page scroll.
-    - Acceptance (`apps/web/tests/file-kind.test.ts`): `each card's start bubble lists the
-formats its editor opens and saves`, `each card's end bubble lists formats its editor
-only exports`. Component acceptance (`apps/web/tests/components/home.test.ts`):
+    - Acceptance (`apps/web/tests/file-kind.test.ts`): `each card's start bubble lists every format its
+editor opens`, `each card's end bubble lists its exports, then its saves`, `saves and
+exports never share a format`, `every listed format has a reader or a writer`, `every format
+an editor writes is a save or an export`. Component acceptance (`apps/web/tests/components/home.test.ts`):
       `format bubbles paint without measuring layout and still explain clipped formats`,
       `format bubbles immediately explain every format on hover and update their language`,
       `format bubble action labels and pointer hints follow a live language switch`,

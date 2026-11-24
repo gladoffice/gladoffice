@@ -48,8 +48,8 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   saves as 24), read from the file's own header (FLAC STREAMINFO, the WAV `fmt `
   chunk), since the browser's decoder gives floats whatever the depth; WAV and FLAC are
   written at that depth. A `.opus` file saves back in place as `.opus` (Ogg Opus, its
-  name kept), so only AAC is open-only in `apps/web/src/file-kind.ts` and the Audio card's
-  bubble lists `.opus`.
+  name kept), so only AAC is open-only in `apps/web/src/shell-registry.ts` and the Audio card's
+  Saves list `.opus`.
 - A codec the editor cannot write inside a container it does write (Ogg Vorbis, FLAC
   or Speex in Ogg; ALAC, FLAC or Opus in M4A; told from the Ogg identification header or
   the MP4 sample entry) is never rewritten in place silently: **Save** on such a file is

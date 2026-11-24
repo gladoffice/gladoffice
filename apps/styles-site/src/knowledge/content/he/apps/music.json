@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "ייצוא דרך קובץ",
-      "text": "MusicXML, MIDI, ABC, WAV (‏16 או 24 סיביות), MP3, FLAC, תווים ב-PDF ותמונות תווים ב-SVG או PNG. ‏Ogg (Opus) ו-M4A (AAC) מופיעים כאשר הדפדפן יכול לקודד אותם."
-    },
-    {
       "label": "הקבצים שלך",
       "text": "יצירות נשמרות כ-`.gladmusic`. קובץ MusicXML, MIDI או ABC שנפתח הופך ליצירת `.gladmusic` חדשה באותו שם, כך שהמקור לעולם אינו נדרס."
     },

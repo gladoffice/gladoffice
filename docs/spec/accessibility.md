@@ -89,8 +89,8 @@ content` (`apps/web/tests/skip-link.test.ts`).
   longer name only adds to it. Home's create cards are "<name>, <description>: <action>"
   ("Document, Reports, letters, papers and more, Word-compatible: New Doc",
   `createCardName`), with localized punctuation in Chinese and Japanese. The format bubbles
-  start with the extensions they show (".pdf .html .png
-  (exports): New Doc", `formatsCreateLabel`, `formatsOpenSaveLabel`); the template counts
+  start with the extensions they show (".pdf .html .png … .docx … (saves and exports): New Doc",
+  `formatsSavesExportsLabel`, `formatsOpensLabel`); the template counts
   with the count ("1,234 templates: see the Design templates", `seeEditorTemplates`); the
   Home music strip's pieces with the title and the short composer name they show, the full
   name after it when it differs ("Für Elise, WoO 59, Beethoven (Ludwig van Beethoven)"); an

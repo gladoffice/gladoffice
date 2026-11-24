@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "Exporta",
-      "text": "PDF, CSV y TSV de la hoja activa y una página web con todas las hojas desde Archivo (Exportar PDF…, Exportar CSV…, Exportar TSV…, Exportar HTML…). Imprimir… imprime las páginas de la hoja."
-    },
-    {
       "label": "Formatos antiguos",
       "text": "`.xls` y `.ods` se abren y guardan mediante el conversor de documentos, de unos 35 MB, descargado en el primer uso o con la instalación completa sin conexión."
     },

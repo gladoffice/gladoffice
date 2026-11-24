@@ -29,35 +29,34 @@ test('each create card names its file types in two bubbles, and the template edi
   await page.goto('/')
   const slot = (id: string) =>
     page.locator('.create-slot').filter({ has: page.locator(`.create-card[data-kind="${id}"]`) })
-  const bubble = (id: string, which: 'opensAndSaves' | 'exportsOnly') =>
+  const bubble = (id: string, which: 'opens' | 'savesAndExports') =>
     slot(id).locator(`.card-formats[data-formats="${which}"]`)
-  // every editor card; Other viewers has no bubbles; no 3D card with 3D off (scene3d.md)
+  // every editor card has both; Other viewers has no bubbles; no 3D card with 3D off (scene3d.md)
   const cards3d = feature3d ? 1 : 0
-  await expect(page.locator('.card-formats[data-formats="opensAndSaves"]')).toHaveCount(
+  await expect(page.locator('.card-formats[data-formats="opens"]')).toHaveCount(12 + cards3d)
+  await expect(slot('viewers').locator('.card-formats')).toHaveCount(0)
+  await expect(page.locator('.card-formats[data-formats="savesAndExports"]')).toHaveCount(
     12 + cards3d,
   )
-  await expect(slot('viewers').locator('.card-formats')).toHaveCount(0)
-  // Image and Audio export nothing they do not open: only the start bubble
-  await expect(page.locator('.card-formats[data-formats="exportsOnly"]')).toHaveCount(10 + cards3d)
-  for (const id of ['image', 'audio']) await expect(bubble(id, 'exportsOnly')).toHaveCount(0)
-  await expect(bubble('svg', 'opensAndSaves')).toHaveAttribute('aria-label', /\.svg/)
-  await expect(bubble('svg', 'exportsOnly')).toHaveAttribute(
+  await expect(bubble('svg', 'opens')).toHaveAttribute('aria-label', /^\.svg \.lottie \.json /)
+  // the exports first, then the saves (shell.md, Format bubbles)
+  await expect(bubble('svg', 'savesAndExports')).toHaveAttribute(
     'aria-label',
-    /\.png \.json \.lottie \.mp4 \.webm \.gif/,
+    /^\.png \.pdf \.json \.lottie \.mp4 \.webm \.gif \.svg /,
   )
-  await expect(bubble('movie', 'opensAndSaves')).toHaveAttribute('aria-label', /\.glad/)
-  await expect(bubble('movie', 'exportsOnly')).toHaveAttribute(
+  await expect(bubble('movie', 'opens')).toHaveAttribute('aria-label', /^\.glad /)
+  await expect(bubble('movie', 'savesAndExports')).toHaveAttribute(
     'aria-label',
-    /\.mp4 \.webm \.gif \.html/,
+    /^\.mp4 \.webm \.gif .* \.glad /,
   )
   if (feature3d)
-    await expect(bubble('scene3d', 'exportsOnly')).toHaveAttribute(
+    await expect(bubble('scene3d', 'savesAndExports')).toHaveAttribute(
       'aria-label',
-      /\.obj \.stl \.png/,
+      /^\.obj \.stl \.png .* \.glb /,
     )
   else await expect(slot('scene3d')).toHaveCount(0)
   expect(
-    await bubble('slides', 'opensAndSaves').evaluate((el) => getComputedStyle(el).cursor),
+    await bubble('slides', 'opens').evaluate((el) => getComputedStyle(el).cursor),
   ).toBe('pointer')
   for (const id of ['slides', 'design', 'web', 'movie'])
     await expect(slot(id).getByRole('link', { name: /templates$/ })).toHaveText(
@@ -179,20 +178,23 @@ test('format bubble dots follow the last visible extension after resizing and in
 test('format bubbles show full lists on hover without leading icons', async ({ page }) => {
   await page.goto('/')
   for (const category of homeCategories) {
-    for (const [type, formats, prefix] of [
-      ['opensAndSaves', category.opensAndSaves, 'Opens and saves:'],
-      ['exportsOnly', category.exports, 'Exports:'],
+    for (const [type, lines] of [
+      ['opens', [`Opens: ${category.opens.join(' ')}`]],
+      [
+        'savesAndExports',
+        [
+          ...(category.exports.length ? [`Exports: ${category.exports.join(' ')}`] : []),
+          `Saves: ${category.saves.join(' ')}`,
+        ],
+      ],
     ] as const) {
-      if (!formats.length) continue
       const bubble = page.locator(`.card-formats.${category.id}[data-formats="${type}"]`)
       await expect(bubble).not.toHaveAttribute('title')
       await expect(bubble.locator('svg')).toHaveCount(1)
       await expect(bubble.locator('.card-format-more svg')).toBeVisible()
       await bubble.hover()
       const tip = page.getByRole('tooltip')
-      await expect(tip.locator('.card-format-tooltip-label')).toHaveText(
-        `${prefix} ${formats.join(' ')}`,
-      )
+      await expect(tip.locator('.card-format-tooltip-label')).toHaveText(lines)
       await expect(tip.locator('.card-format-tooltip-hint')).toHaveText(
         'Click to create a new file',
       )
@@ -206,7 +208,7 @@ test('format bubbles show full lists on hover without leading icons', async ({ p
 test('format tooltips flip and shift inside the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 380 })
   await page.goto('/')
-  const bubble = page.locator('.card-formats.code[data-formats="opensAndSaves"]')
+  const bubble = page.locator('.card-formats.code[data-formats="opens"]')
   await bubble.scrollIntoViewIfNeeded()
   await bubble.evaluate((el) => {
     const panel = document.querySelector('.home-panel')!
@@ -234,13 +236,10 @@ test('format tooltips flip and shift inside the viewport', async ({ page }) => {
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await bubble.focus()
-  await expect(tip.locator('.card-format-tooltip-label')).toHaveText(
-    `فتح وحفظ: ${homeCategories.find((category) => category.id === 'code')!.opensAndSaves.join(' ')}`,
-  )
+  const codeOpens = homeCategories.find((category) => category.id === 'code')!.opens.join(' ')
+  await expect(tip.locator('.card-format-tooltip-label')).toHaveText(`يفتح: ${codeOpens}`)
   await expect(tip.locator('bdi')).toHaveAttribute('dir', 'ltr')
-  await expect(tip.locator('bdi')).toHaveText(
-    homeCategories.find((category) => category.id === 'code')!.opensAndSaves.join(' '),
-  )
+  await expect(tip.locator('bdi')).toHaveText(codeOpens)
   const rtl = await tip.boundingBox()
   expect(rtl!.x).toBeGreaterThanOrEqual(8)
   expect(rtl!.x + rtl!.width).toBeLessThanOrEqual(312)
@@ -252,22 +251,23 @@ test('format tooltips open by keyboard and bubble actions work with Enter and Sp
   page,
 }) => {
   await page.goto('/')
-  const bubble = page.locator('.card-formats.docs[data-formats="opensAndSaves"]')
+  const bubble = page.locator('.card-formats.docs[data-formats="opens"]')
   await page.locator('.create-card.docs').focus()
   await page.keyboard.press('Tab')
   await expect(bubble).toBeFocused()
-  await expect(page.getByRole('tooltip')).toContainText('Opens and saves: .docx .docm .dotx')
+  await expect(page.getByRole('tooltip')).toContainText('Opens: .docx .docm .dotx')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('tooltip')).toHaveCount(0)
   await page.keyboard.press('Tab')
   await expect(page.getByRole('tooltip')).toContainText('Exports: .pdf .html .png')
+  await expect(page.getByRole('tooltip')).toContainText('Saves: .docx .docm .dotx')
   await page.keyboard.press('Tab')
   await expect(page.getByRole('tooltip')).toHaveCount(0)
 
   let pickers = 0
   page.on('filechooser', () => pickers++)
   for (const key of ['Enter', 'Space']) {
-    for (const type of ['opensAndSaves', 'exportsOnly']) {
+    for (const type of ['opens', 'savesAndExports']) {
       await page.locator(`.card-formats.code[data-formats="${type}"]`).focus()
       await page.keyboard.press(key)
       await expect((await editor(page, 'code')).locator('.cm-content').first()).toHaveText('')
@@ -292,7 +292,7 @@ test('touch bubble taps act and long presses explain without acting', async ({ p
     const client = await context.newCDPSession(phone)
     let pickers = 0
     phone.on('filechooser', () => pickers++)
-    for (const type of ['opensAndSaves', 'exportsOnly']) {
+    for (const type of ['opens', 'savesAndExports']) {
       const bubble = phone.locator(`.card-formats.docs[data-formats="${type}"]`)
       await bubble.scrollIntoViewIfNeeded()
       const box = (await bubble.boundingBox())!
@@ -311,11 +311,11 @@ test('touch bubble taps act and long presses explain without acting', async ({ p
       await phone.locator('.home-heading h1').tap()
       await expect(phone.getByRole('tooltip')).toHaveCount(0)
     }
-    await phone.locator('.card-formats.web[data-formats="opensAndSaves"]').tap()
+    await phone.locator('.card-formats.web[data-formats="opens"]').tap()
     await editor(phone, 'design')
     await expect(phone.locator('.tab[aria-selected="true"]')).toContainText('Untitled website')
     await phone.getByRole('button', { name: 'GladOffice home' }).tap()
-    await phone.locator('.card-formats.web[data-formats="exportsOnly"]').tap()
+    await phone.locator('.card-formats.web[data-formats="savesAndExports"]').tap()
     await editor(phone, 'design')
     await expect(phone.locator('.tab[aria-selected="true"]')).toContainText('Untitled website')
     await expect(phone.getByRole('tooltip')).toHaveCount(0)

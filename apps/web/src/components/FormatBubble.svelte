@@ -8,23 +8,29 @@
     category,
     type,
     formats,
-    label,
+    lines,
     actionLabel,
     onAction,
     active,
   }: {
     category: string
-    type: 'opensAndSaves' | 'exportsOnly'
+    type: 'opens' | 'savesAndExports'
     formats: string[]
-    label: string
+    /** the tooltip's lines, each a translated text and the extensions it names */
+    lines: { text: string; formats: string }[]
     actionLabel: string
     onAction: () => void
     active: boolean
   } = $props()
 
   const tooltipId = $props.id()
-  const formatText = $derived(formats.join(' '))
-  const formatStart = $derived(label.indexOf(formatText))
+  /** a line's text around its extensions, which read left to right in every language */
+  const parts = (line: { text: string; formats: string }) => {
+    const at = line.text.indexOf(line.formats)
+    return at < 0
+      ? [line.text, '', '']
+      : [line.text.slice(0, at), line.formats, line.text.slice(at + line.formats.length)]
+  }
   let button: HTMLButtonElement
   let open = $state(false)
   let touch = $state(false)
@@ -178,11 +184,10 @@
 </button>
 {#if open}
   <div use:tooltip id={tooltipId} class="card-format-tooltip" role="tooltip">
-    <span class="card-format-tooltip-label"
-      >{label.slice(0, formatStart)}<bdi dir="ltr">{formatText}</bdi>{label.slice(
-        formatStart + formatText.length,
-      )}</span
-    >
+    {#each lines as line (line.text)}
+      {@const [before, list, after] = parts(line)}
+      <span class="card-format-tooltip-label">{before}<bdi dir="ltr">{list}</bdi>{after}</span>
+    {/each}
     <span class="card-format-tooltip-hint">{hint}</span>
   </div>
 {/if}

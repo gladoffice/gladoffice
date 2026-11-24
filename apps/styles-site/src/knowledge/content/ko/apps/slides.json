@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "내보내기",
-      "text": "파일 › 디자인 내보내기: PowerPoint(`.pptx`), Word 파일 형식의 유인물, PDF, PNG, JPG, 동영상(MP4 또는 WebM), 애니메이션 GIF, APNG 또는 WebP, HTML, HyperFrames 컴포지션, SVG, `.glad`"
-    },
-    {
       "label": "다른 이름으로 저장",
       "text": "PowerPoint 파일은 자체 유형(`.pptx`, `.pptm` 또는 `.ppsx`)을 유지하며, `.ppt`와 `.odp`는 Office 변환기를 통해 제공됩니다."
     },

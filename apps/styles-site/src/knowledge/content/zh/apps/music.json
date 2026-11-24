@@ -12,10 +12,6 @@
   ],
   "glance": [
     {
-      "label": "通过文件菜单导出",
-      "text": "MusicXML、MIDI、ABC、WAV（16位或24位）、MP3、FLAC、PDF乐谱，以及SVG或PNG乐谱图像。浏览器支持编码时，也提供Ogg(Opus)和M4A(AAC)。"
-    },
-    {
       "label": "你的文件",
       "text": "歌曲保存为`.gladmusic`。打开的MusicXML、MIDI或ABC文件会成为同名的新`.gladmusic`歌曲，因此不会覆盖原文件。"
     },
