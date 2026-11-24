@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { AgentHost, AgentHostEvent } from '@gladoffice/platform'
 import { createAcpSession, type AcpSessionOptions } from '../src/acp-session'
 import type { AgentSession, AgentSessionSnapshot } from '../src/agent-session-types'
@@ -112,7 +112,9 @@ describe('acp session', () => {
     expect(await waiting).toMatchObject({ outcome: 'canceled' })
     expect(session.snapshot.stopped).toBe(true)
 
-    const log = join(mkdtempSync(join(tmpdir(), 'acp-session-')), 'log.jsonl')
+    const logDir = mkdtempSync(join(tmpdir(), 'acp-session-'))
+    onTestFinished(() => rmSync(logDir, { recursive: true, force: true }))
+    const log = join(logDir, 'log.jsonl')
     process.env.FAKE_ACP_LOG = log
     const logged = await open('fake')
     const asking = logged.session.send({ text: 'permission Delete everything' })

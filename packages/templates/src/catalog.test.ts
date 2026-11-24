@@ -24,7 +24,7 @@ const shelfCards = () => decodeShelf(json('./shelf.json'), summaryEntries())
 
 describe('category catalogue', () => {
   it('regional templates and Midsummer celebrations are grouped by what they are made for', () => {
-    const summary = json('./index.json') as { id: string; occasions?: string[] }[]
+    const summary = summaryEntries() as { id: string; occasions?: string[] }[]
     const idsFor = (occasion: string) =>
       summary.filter((entry) => entry.occasions?.includes(occasion)).map((entry) => entry.id)
 

@@ -78,6 +78,12 @@ function host(options: { desktop?: boolean } = {}) {
   return { host: value, local, stored, files, recovery, mode: () => mode }
 }
 
+/**
+ * key constants the scan finds that name no storage: the placeholder an editor frame's AI
+ * configuration carries instead of the API key (ai-web settings.ts, KEY_HELD_BY_SHELL)
+ */
+const NOT_STORAGE = new Set(['gladoffice-key-held-by-the-shell'])
+
 /** every key a storage call or a key constant names in the app's sources */
 function storedKeys(): string[] {
   const sources = globSync('{apps,packages}/*/src/**/*.{ts,tsx,svelte,js,mjs}', {
@@ -100,7 +106,7 @@ function storedKeys(): string[] {
     ))
       keys.add(match[2]!)
   }
-  return [...keys].sort()
+  return [...keys].filter((key) => !NOT_STORAGE.has(key)).sort()
 }
 
 describe('settings transfer', () => {

@@ -7,7 +7,7 @@
 import { CHROME_DEV_EXTENSION_ID } from '@gladoffice/bridge-protocol'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { openAiSettings } from './bar-menu-helpers'
 import { useExtension } from './extension-helpers'
@@ -26,8 +26,10 @@ const fakeAgent = resolve(repoRoot, 'e2e/fixtures/acp/fake-acp-agent.mjs')
 async function launchWithConnector(name: string) {
   // the launcher builds the CLI bundle from the checkout when it is missing or stale
   execFileSync(process.execPath, [cli, '--version'], { stdio: 'pipe' })
-  const xdg = mkdtempSync(join(profiles.root(), 'xdg-'))
-  const home = mkdtempSync(join(profiles.root(), 'home-'))
+  // inside the profiles' folder, which useExtension removes after the file
+  const xdg = join(profiles.root(), `${name}-xdg`)
+  const home = join(profiles.root(), `${name}-home`)
+  for (const dir of [xdg, home]) mkdirSync(dir, { mode: 0o700 })
   return profiles.launch(name, {
     exec: `XDG_RUNTIME_DIR="${xdg}" GLADOFFICE_HOME="${home}" exec "${process.execPath}" "${cli}" bridge-host "$@"`,
   })

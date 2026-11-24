@@ -720,7 +720,9 @@ describe('music example and library', () => {
       en.musicLibrary,
     ])
     const toolbar = links[1]!
-    expect(toolbar.getAttribute('aria-label')).toBe(en.libraryTooltip)
+    // the name starts with the label it shows (accessibility.md, Label in name)
+    expect(toolbar.getAttribute('aria-label')).toBe(`${en.libraryShort}: ${en.libraryTooltip}`)
+    expect(toolbar.getAttribute('title')).toBe(en.libraryTooltip)
     // a Ctrl, ⌘ or middle click is the browser's: a new tab on the library
     for (const init of [{ ctrlKey: true }, { metaKey: true }, { button: 1 }]) {
       const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init })

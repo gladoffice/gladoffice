@@ -86,7 +86,11 @@ describe('composer names', () => {
     const author = () => document.querySelector<HTMLElement>('.ml-rows > li .ml-col-author')!
     await fireEvent.input(search, { target: { value: 'Pachelbel' } })
     await waitFor(() => expect(document.querySelectorAll('.ml-rows > li')).toHaveLength(1))
-    await waitFor(() => expect(author().querySelector('[aria-hidden]')!.textContent).toBe(ja[1]))
+    // the names are a chunk of their own: under Vitest its import waits behind the view's
+    // other modules (about 1.2 s), past waitFor's 1 s default
+    await waitFor(() => expect(author().querySelector('[aria-hidden]')!.textContent).toBe(ja[1]), {
+      timeout: 5000,
+    })
     // the full name on hover and for screen readers
     expect(author().getAttribute('title')).toBe(ja[0])
     expect(author().querySelector('.ml-sr')!.textContent).toBe(ja[0])

@@ -347,7 +347,9 @@ describe('artboard agent template tools', () => {
     // the sound effect and the captions at once; the piece goes to the editor's renderer
     expect(editor.doc.audio?.map((c) => c.src)).toEqual(['whoosh'])
     expect(editor.doc.captions?.cues.map((c) => c.text)).toEqual(['Good morning'])
-    await vi.waitFor(() => expect(music.added).toHaveLength(1))
+    // the music path loads on use (template-taken.ts): a cold import of several seconds under
+    // Vitest, as in template-taken.test.ts
+    await vi.waitFor(() => expect(music.added).toHaveLength(1), { timeout: 20_000 })
     expect(music.added[0]).toMatchObject({ piece: 'game-jingles-08', src: '', start: 0 })
     // the template is one undoable step, as before
     await undo('reel')

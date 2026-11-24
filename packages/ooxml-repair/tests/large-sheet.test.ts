@@ -72,11 +72,15 @@ describe('repairPackage on a large worksheet', () => {
   const rows = Array.from({ length: 20_000 }, (_, i) => plainRow(i + 1)).join('')
   const small = sheet(plainRow(1))
   const fixable = sheet('<row r="1"><c r="A1"><v>3</v><f>1+2</f></c></row>' + rows)
+  // one fixed time: two packs taken across a 2-second boundary would differ in their headers
   const pack = (large: string) =>
-    zipSync({
-      'xl/worksheets/sheet1.xml': [strToU8(large), { level: 1 }],
-      'xl/worksheets/sheet2.xml': strToU8(small),
-    })
+    zipSync(
+      {
+        'xl/worksheets/sheet1.xml': [strToU8(large), { level: 1 }],
+        'xl/worksheets/sheet2.xml': strToU8(small),
+      },
+      { mtime: new Date(2026, 0, 1) },
+    )
 
   it('a large XML part is inflated by the browser inflater, small parts by fflate', async () => {
     const inflated: number[] = []
