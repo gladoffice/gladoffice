@@ -29,6 +29,7 @@
 
 ### Added
 
+- Optimized SVG: `svg export --format optimized` and `convert`/`export` of an .svg `--to svg` write a smaller plain SVG through SVGO, without the editor model; `--svgo` (MCP `svgo` on `convert` and `export`) takes the Export dialog's options as JSON or a JSON file, and an unknown option is refused.
 - MCP results carry the envelope as `structuredContent`; the envelope is always the first content block (a partial batch's summary follows it).
 - `capabilities.experimental.gladoffice = { api, features }` in MCP `initialize`; `api` and `features` in `gladoffice --version --json` and in `guide` without arguments.
 - `dry_run` (CLI `--dry-run`) on `slides_replace`, `design_apply_template` and `design_write`.
