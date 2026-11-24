@@ -93,7 +93,7 @@ export default {
   'image.tool.shapeLine': '直線, 区切り線, 罫線, 線分',
   'image.tool.shapeArrow': '矢印, 矢印線, 矢印を描く',
   'image.tool.hand': '手のひらツール, パン, 画面をドラッグ, スクロール',
-  'image.tool.zoomTool': 'ズームツール, 虫眼鏡, ズームイン, 拡大表示',
+  'image.zoomTool.in': 'ズームツール, 虫眼鏡, ズームイン, 拡大表示',
   'image.colors.foreground': '描画色, 前景色, ブラシの色',
   'image.colors.background': '背景色, 副色, 2番目の色',
   'image.colors.swap': '描画色と背景色を入れ替え, 前景色と背景色を交換, 2色を入れ替える',

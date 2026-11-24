@@ -89,7 +89,7 @@ export default {
   'image.tool.shapeLine': 'เส้นตรง, เส้นขีด, วาดเส้นตรง',
   'image.tool.shapeArrow': 'ลูกศร, ตัวชี้, วาดเส้นหัวลูกศร',
   'image.tool.hand': 'เครื่องมือมือ, ลากแคนวาส, แพน, เลื่อนมุมมอง',
-  'image.tool.zoomTool': 'แว่นขยาย, ซูมเข้า, ขยายมุมมอง, ดูใกล้ขึ้น',
+  'image.zoomTool.in': 'แว่นขยาย, ซูมเข้า, ขยายมุมมอง, ดูใกล้ขึ้น',
   'image.colors.foreground': 'สีด้านหน้า, สีหลัก, สีพู่กัน',
   'image.colors.background': 'สีพื้นหลัง, สีด้านหลัง, สีรอง',
   'image.colors.swap': 'สลับสี, สลับสีหน้าและหลัง, เปลี่ยนสีคู่',

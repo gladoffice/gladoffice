@@ -132,3 +132,38 @@ it('the generic adapter reveals a menu row, a drawn control, and nothing for an 
   expect(await source.reveal('para.left')).toBe(root.querySelector('[data-command="para.left"]'))
   expect(await source.reveal('nothing')).toBeNull()
 })
+
+it("a menu button's rows are the commands: reveal opens its menu with ArrowDown and returns the row", async () => {
+  const root = document.body.appendChild(document.createElement('div'))
+  // a tool group's button: no command of its own, its menu drawn only while open
+  root.innerHTML = `<div role="toolbar" aria-label="Tools"><button class="group" aria-haspopup="menu" aria-expanded="false" aria-label="Lasso"></button></div>`
+  const opener = root.querySelector<HTMLButtonElement>('.group')!
+  let opened = 0
+  opener.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown') return
+    opened++
+    opener.setAttribute('aria-expanded', 'true')
+    root.insertAdjacentHTML(
+      'beforeend',
+      `<div role="menu"><button role="menuitemradio" data-command="tool.lasso">Lasso</button><button role="menuitemradio" data-command="tool.polygon">Polygonal lasso</button></div>`,
+    )
+  })
+  const row = (id: string, name: string) => ({ id, name, path: ['Tools'], place: 'toolbar' as const, direct: true })
+  const source = domSource({
+    editor: 'test',
+    root: () => root,
+    menuRows: () => [{ opener: '.group', commands: [row('tool.lasso', 'Lasso'), row('tool.polygon', 'Polygonal lasso')] }],
+  })
+  const commands = await source.commands()
+  // the rows, Run included; the button is no command
+  expect(commands.map((c) => [c.id, c.direct])).toEqual([
+    ['tool.lasso', true],
+    ['tool.polygon', true],
+  ])
+  const found = await source.reveal('tool.polygon')
+  expect(found?.textContent).toBe('Polygonal lasso')
+  expect(found?.closest('[role="menu"]')).not.toBeNull()
+  // an open menu is not opened again
+  await source.reveal('tool.lasso')
+  expect(opened).toBe(1)
+})

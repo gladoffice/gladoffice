@@ -190,8 +190,21 @@ search's own code in every editor (the editors' toast hosts differ).
   panel tabs; Image's Transform): its opener is the command, made findable by what it holds
   through its aliases ("align left" finds Position), so its contents are not typed into the
   adapter.
+- **Menu buttons' rows** (owner, 2026-11-23): a menu button whose menu's rows are the
+  commands, not the button (a picture editor rail group with more than one tool, the zoom
+  group's Zoom in the picture editor and SVG Vector) carries `aria-haspopup="menu"` and no
+  `data-command`, so it is no command of its own; its rows carry the `data-command`s. The
+  adapter lists the rows in `menuRows` (each button's selector and its rows, drawn only while
+  the menu is open): every tool of the group (Rectangle select, Ellipse select, …) and Zoom in
+  and Zoom out, with Run. Reveal opens the button's menu as the keyboard does (ArrowDown on
+  the button, `revealOpenerRow`) unless it is open and returns the row; Run clicks it, which
+  chooses the tool (it becomes the group's shown tool, Zoom's mode is set) and closes the
+  menu. A group of one tool stays a command button of its own, with Run. E2E:
+  `image: a rail group's tools and Zoom's modes are the commands, and Run leaves no menu
+  open` (`command-search-image.spec.ts`), `svg: Zoom's modes are the commands, and Run on
+  Zoom out leaves its menu closed` (`command-search-svg.spec.ts`).
 - Lower-level helpers (`menuBarCommands`, `revealMenuBarRow`, `revealInToolbar`,
-  `revealFileMenuRow`) serve `domSource`; adapters use `domSource`, `drawnOffscreen`,
+  `revealFileMenuRow`, `revealOpenerRow`) serve `domSource`; adapters use `domSource`, `drawnOffscreen`,
   `commandSelector`, `isShown` and `waitForElement` (`@gladoffice/ui/command-search`).
 
 ### Per editor (adapter size, Run, reveal kinds)
@@ -268,8 +281,13 @@ Unit and component tests:
 - `Control-Command-U opens the search on macOS; Option-Q does not`
 - `the reveal pulses with an accent outline and respects reduced motion`
 - `the generic adapter lists drawn controls and menu rows with their names, places and Run` and
-  `the generic adapter reveals a menu row, a drawn control, and nothing for an unknown id`
-  (`packages/ui/tests/command-search-dom.test.ts`)
+  `the generic adapter reveals a menu row, a drawn control, and nothing for an unknown id`,
+  `a menu button's rows are the commands: reveal opens its menu with ArrowDown and returns
+  the row` (`packages/ui/tests/command-search-dom.test.ts`); `image: a menu button is no
+  command; its rows are, and Run chooses one and closes the menu`
+  (`packages/image-editor/tests/command-search.test.ts`); `Zoom is a menu button, no command;
+  Run on Zoom out chooses the Zoom tool zooming out and closes its menu`
+  (`apps/svg/src/command-search.test.ts`)
 - `every alias key is a command id and the alias files have no empty entries`
   (`packages/ui/tests/command-search-aliases.test.ts`)
 - `every alias key is a command id and the alias files have no empty entries`

@@ -101,7 +101,7 @@ export default {
   'image.tool.shapeLine': 'lukis garisan, tambah garis lurus, strok lurus',
   'image.tool.shapeArrow': 'lukis anak panah, garisan beranak panah, penuding',
   'image.tool.hand': 'alat tangan, seret kanvas, alih paparan, tatal',
-  'image.tool.zoomTool': 'alat zum, kanta pembesar, besarkan paparan, zum masuk',
+  'image.zoomTool.in': 'alat zum, kanta pembesar, besarkan paparan, zum masuk',
   'image.colors.foreground': 'warna latar depan, warna utama, warna cat, warna berus',
   'image.colors.background': 'warna latar belakang, warna kedua, warna sekunder',
   'image.colors.swap': 'tukar kedua warna, tukar warna depan dan latar, saling tukar warna',

@@ -209,7 +209,12 @@ and Zoom, in the bottom bar's zoom group instead of the left tool bar: one share
 
 - **Hand** and **Zoom** are icon buttons (`data-view-tool="hand"`, `data-view-tool="zoom"`),
   pressed (`aria-pressed`) while that tool is the current one; a click chooses the tool, as
-  its key (H, Z) does. Their tooltips name the tool and its key. Zoom's accessible name and
+  its key (H, Z) does. Zoom is also a menu button (`aria-haspopup="menu"`, `aria-expanded`
+  while its menu is open; owner decision, 2026-11-23): command search finds not Zoom but its
+  menu's **Zoom in** and **Zoom out** (`commands.zoomIn` and `commands.zoomOut`, the rows'
+  `data-command`; the image editor's `image.zoomTool.in`/`.out`, SVG's `svg.zoomTool.in`/`.out`),
+  whose Run chooses the Zoom tool in that mode and closes the menu (command-search.md, Menu
+  buttons' rows). Hand stays a command (`commands.hand`). Their tooltips name the tool and its key. Zoom's accessible name and
   tooltip are **Zoom tool** ("Zoom tool (Z)"), never "Zoom", which is the zoom slider's name
   beside it (accessibility fix, 2026-11-23; the image editor's `zoomToolButton`, SVG's
   `shortcuts.zoomTool`).

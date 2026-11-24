@@ -70,7 +70,7 @@
       onHand={() => void choose(ed, 'hand')}
       onZoom={() => void choose(ed, 'zoomTool')}
       onZoomMode={(out) => (ed.zoomOut = out)}
-      commands={{ hand: 'image.tool.hand', zoom: 'image.tool.zoomTool' }}
+      commands={{ hand: 'image.tool.hand', zoomIn: 'image.zoomTool.in', zoomOut: 'image.zoomTool.out' }}
       buttonClass="pe-view-tool"
     />
   {/snippet}

@@ -106,7 +106,7 @@ export default {
   'image.tool.shapeLine': 'ligne droite, trait, segment',
   'image.tool.shapeArrow': 'flèche, pointeur, trait fléché',
   'image.tool.hand': 'main, déplacer la vue, faire défiler, déplacer le canevas',
-  'image.tool.zoomTool': 'loupe, outil zoom, agrandir la vue',
+  'image.zoomTool.in': 'loupe, outil zoom, agrandir la vue',
   'image.colors.foreground': 'premier plan, couleur du pinceau, couleur principale',
   'image.colors.background': 'arrière-plan, couleur secondaire, couleur de fond',
   'image.colors.swap':

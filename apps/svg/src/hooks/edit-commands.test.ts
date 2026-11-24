@@ -362,10 +362,12 @@ describe('panel buttons and menus that open things', { timeout: 30_000 }, () => 
     })
     const zoom = view.container.querySelector<HTMLElement>('.zoom-controls [data-view-tool="zoom"]')!
     expect(hand.dataset.command).toBe('svg.tool.hand')
-    expect(zoom.dataset.command).toBe('svg.tool.zoom')
+    // Zoom is a menu button: its menu's Zoom in and Zoom out are the commands
+    expect(zoom.dataset.command).toBeUndefined()
+    expect(zoom.getAttribute('aria-haspopup')).toBe('menu')
     expect(hand.title).toBe('Pan (H)')
     expect(zoom.title).toBe('Zoom tool (Z)')
-    expect(view.container.querySelector('.toolbar [data-command="svg.tool.zoom"]')).toBeNull()
+    expect(view.container.querySelector('.toolbar [data-view-tool], .toolbar [data-command="svg.tool.hand"]')).toBeNull()
     hand.click()
     flushSync()
     expect(editor.tool.active).toBe('hand')

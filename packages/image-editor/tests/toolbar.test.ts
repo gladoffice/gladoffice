@@ -87,11 +87,14 @@ describe('tool rail', () => {
     for (const button of root.querySelectorAll<HTMLElement>('[data-pe-group]')) {
       expect(button.parentElement!.classList.contains('pe-rail'), button.dataset.peGroup).toBe(true)
       expect(button.querySelector('button, a, input, [tabindex]')).toBeNull()
-      expect(button.hasAttribute('aria-haspopup')).toBe(false)
+      // a group of one tool is a command; a group with more is a menu button, its tools the commands
+      const menu = button.getAttribute('aria-haspopup') === 'menu'
+      expect(button.hasAttribute('aria-expanded')).toBe(menu)
+      expect(button.hasAttribute('data-command')).toBe(!menu)
     }
-    // only groups with more than one tool carry aria-expanded (and draw the corner arrow)
+    // only groups with more than one tool are menu buttons (and draw the corner arrow)
     expect(
-      [...root.querySelectorAll<HTMLElement>('[data-pe-group][aria-expanded]')].map((b) => b.dataset.peGroup),
+      [...root.querySelectorAll<HTMLElement>('[data-pe-group][aria-haspopup="menu"]')].map((b) => b.dataset.peGroup),
     ).toEqual(groups.filter((g) => g.tools.length > 1).map((g) => g.group.id))
     // Enter on a group that is not the current one chooses its shown tool (a click)
     const healing = $('[data-pe-group="healing"]')!
@@ -239,7 +242,7 @@ describe('tool rail', () => {
       const { letter } = GROUPS.find((g) => g.id === id)!
       expect(button.title).toMatch(
         new RegExp(
-          button.hasAttribute('aria-expanded') ? ` \\(${letter}, Shift\\+${letter}\\)$` : ` \\(${letter}\\)$`,
+          button.hasAttribute('aria-haspopup') ? ` \\(${letter}, Shift\\+${letter}\\)$` : ` \\(${letter}\\)$`,
         ),
       )
     }

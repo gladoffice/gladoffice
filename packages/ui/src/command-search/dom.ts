@@ -9,6 +9,7 @@ import {
   menuBarCommands,
   revealInToolbar,
   revealMenuBarRow,
+  revealOpenerRow,
   type MenuModel,
 } from './reveal'
 import { revealFileMenuRow } from './file-menu'
@@ -53,6 +54,13 @@ export interface DomSourceOptions {
    * share one command and tell themselves apart by a `data-value` (Docs' Margins ▸ Normal)
    */
   idOf?: (control: HTMLElement) => string | undefined
+  /**
+   * Menu buttons whose menu's rows are the commands, not the button (a tool group's button,
+   * Zoom's): each button's selector in the root and its rows, which are drawn only while the
+   * menu is open. The button carries no `data-command`; reveal opens its menu (ArrowDown on
+   * it) and returns the row, whose click chooses it and closes the menu.
+   */
+  menuRows?: () => readonly { opener: string; commands: readonly SearchCommand[] }[]
   /**
    * Commands with no control drawn now: shortcut-only and right-click-only ones, and controls
    * of parts not drawn (another ribbon tab), with `reveal` for those that have a place
@@ -223,6 +231,9 @@ export function domSource(options: DomSourceOptions, offscreen?: boolean): Comma
           '',
         )
       }
+      // the rows of the menu buttons' menus, shown by opening their button's menu
+      for (const { opener, commands: rows } of options.menuRows?.() ?? [])
+        for (const row of rows) add(noRun.has(row.id) ? { ...row, direct: false } : row, `opener:${opener}`)
       // the File menu's submenu rows, shown by opening their row
       const file = root?.querySelector('.gladoffice-file-menu-trigger')?.textContent?.trim() ?? ''
       for (const parent of options.fileItems?.() ?? [])
@@ -259,6 +270,8 @@ export function domSource(options: DomSourceOptions, offscreen?: boolean): Comma
       if (place === undefined || !root) return null
       if (place === null) return options.reveal?.(id) ?? null
       if (place === '') return revealInToolbar(root, id)
+      if (place.startsWith('opener:'))
+        return revealOpenerRow(root, root.querySelector(place.slice('opener:'.length)), id)
       const group = root.querySelector('.gladoffice-quick-access')
       if (place.startsWith('file:'))
         return group ? revealFileMenuRow(group, id, place.slice('file:'.length)) : null

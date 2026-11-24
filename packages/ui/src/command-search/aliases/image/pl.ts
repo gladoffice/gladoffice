@@ -99,7 +99,7 @@ export default {
   'image.tool.shapeLine': 'wstaw linię, narysuj odcinek, linia prosta',
   'image.tool.shapeArrow': 'narysuj strzałkę, linia ze strzałką, grot',
   'image.tool.hand': 'rączka, przesuń widok, przesuń płótno, przewiń obraz',
-  'image.tool.zoomTool': 'lupa, narzędzie powiększenia, przybliż',
+  'image.zoomTool.in': 'lupa, narzędzie powiększenia, przybliż',
   'image.colors.foreground':
     'kolor narzędzia, kolor pierwszoplanowy, kolor pędzla, kolor podstawowy',
   'image.colors.background': 'kolor tła, kolor drugoplanowy, drugi kolor',

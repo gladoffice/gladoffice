@@ -142,11 +142,12 @@ describe('command search', () => {
       'svg.tool.rect',
       'svg.tool.select',
       'svg.tool.text',
-      'svg.tool.zoom',
       'svg.view.animateMode',
       'svg.view.designMode',
       'svg.view.showBones',
       'svg.view.snap',
+      'svg.zoomTool.in',
+      'svg.zoomTool.out',
       'zoom.fit-page',
       'zoom.fit-width',
       'zoom.in',
@@ -160,6 +161,36 @@ describe('command search', () => {
         true,
       )
     }
+  })
+
+  it('Zoom is a menu button, no command; Run on Zoom out chooses the Zoom tool zooming out and closes its menu', async () => {
+    const { search, editor, view } = await mount()
+    const zoom = await vi.waitFor(() => {
+      const found = view.container.querySelector('[data-view-tool="zoom"]')
+      if (!found) throw new Error('no Zoom')
+      return found
+    }, LOAD)
+    expect(zoom.getAttribute('aria-haspopup')).toBe('menu')
+    expect(zoom.hasAttribute('data-command')).toBe(false)
+    const commands = await search.commands()
+    expect(commands.find((command) => command.id === 'svg.tool.zoom')).toBeUndefined()
+    expect(commands.find((command) => command.id === 'svg.key.zoomTool')).toBeUndefined()
+    expect(commands.find((command) => command.id === 'svg.zoomTool.out')).toMatchObject({
+      name: 'Zoom out',
+      path: ['Zoom tool'],
+      direct: true,
+    })
+    // reveal opens the menu as ArrowDown on Zoom does, which moves no selected shape
+    const before = editor.document.project
+    const row = (await search.reveal('svg.zoomTool.out')) as HTMLElement
+    expect(row.closest('[role="menu"]')).not.toBeNull()
+    expect(editor.document.project).toBe(before)
+    row.click()
+    flushSync()
+    expect(editor.tool.active).toBe('zoom')
+    expect(editor.tool.zoomOut).toBe(true)
+    expect(zoom.getAttribute('aria-expanded')).toBe('false')
+    expect(view.container.querySelector('[role="menu"]')).toBeNull()
   })
 
   it('reveal opens the menu that holds a row, and runs nothing', async () => {

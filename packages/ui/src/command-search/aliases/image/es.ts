@@ -104,7 +104,7 @@ export default {
   'image.tool.shapeLine': 'línea recta, trazo, dibujar línea',
   'image.tool.shapeArrow': 'puntero, dibujar flecha, línea con punta',
   'image.tool.hand': 'mano, desplazar lienzo, arrastrar vista, mover vista',
-  'image.tool.zoomTool': 'lupa, acercar, ampliar vista, aumentar zoom',
+  'image.zoomTool.in': 'lupa, acercar, ampliar vista, aumentar zoom',
   'image.colors.foreground': 'color principal, color de pincel, color frontal',
   'image.colors.background': 'color secundario, color de fondo, color posterior',
   'image.colors.swap': 'intercambiar colores, invertir frente y fondo, cambiar color frontal',

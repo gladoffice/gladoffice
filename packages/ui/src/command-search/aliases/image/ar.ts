@@ -90,7 +90,7 @@ export default {
   'image.tool.shapeLine': 'إدراج خط, خط مستقيم, رسم خط',
   'image.tool.shapeArrow': 'رسم سهم, خط بسهم, رأس سهم',
   'image.tool.hand': 'أداة اليد, تحريك مساحة الرسم, سحب العرض',
-  'image.tool.zoomTool': 'عدسة مكبرة, أداة التكبير, تكبير العرض',
+  'image.zoomTool.in': 'عدسة مكبرة, أداة التكبير, تكبير العرض',
   'image.colors.foreground': 'لون المقدمة, اللون الأساسي, لون الفرشاة',
   'image.colors.background': 'لون الخلفية, اللون الثانوي, اللون الثاني',
   'image.colors.swap': 'تبديل الألوان, تبديل لون المقدمة والخلفية',

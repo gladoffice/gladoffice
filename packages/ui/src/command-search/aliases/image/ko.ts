@@ -88,7 +88,7 @@ export default {
   'image.tool.shapeLine': '선 도구, 선 긋기, 직선',
   'image.tool.shapeArrow': '화살표, 화살표 선, 방향 표시',
   'image.tool.hand': '손 도구, 캔버스 이동, 화면 끌기, 패닝',
-  'image.tool.zoomTool': '돋보기, 줌 도구, 클릭 확대',
+  'image.zoomTool.in': '돋보기, 줌 도구, 클릭 확대',
   'image.colors.foreground': '전경색, 앞쪽 색상, 브러시 색',
   'image.colors.background': '배경색, 뒤쪽 색상, 보조 색상',
   'image.colors.swap': '전경색과 배경색 바꾸기, 앞뒤 색 바꾸기, 색상 교환',

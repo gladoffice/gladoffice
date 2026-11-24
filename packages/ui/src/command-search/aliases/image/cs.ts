@@ -97,7 +97,7 @@ export default {
   'image.tool.shapeLine': 'rovná čára, úsečka, tah',
   'image.tool.shapeArrow': 'šipka, ukazatel, čára s hrotem',
   'image.tool.hand': 'ruka, posunout plátno, přetáhnout obraz, posunout náhled',
-  'image.tool.zoomTool': 'lupa, přiblížit, zvětšit zobrazení, zvětšit náhled',
+  'image.zoomTool.in': 'lupa, přiblížit, zvětšit zobrazení, zvětšit náhled',
   'image.colors.foreground': 'hlavní barva, barva popředí, barva štětce',
   'image.colors.background': 'druhá barva, barva pozadí, podkladová barva',
   'image.colors.swap': 'prohodit barvy, vyměnit popředí a pozadí, přepnout barvy',

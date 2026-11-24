@@ -95,7 +95,7 @@ export default {
   'image.tool.shapeLine': 'linie einfügen, gerade linie, strich',
   'image.tool.shapeArrow': 'pfeil zeichnen, pfeillinie, pfeilspitze',
   'image.tool.hand': 'handwerkzeug, arbeitsfläche verschieben, ansicht schwenken',
-  'image.tool.zoomTool': 'lupe, zoomwerkzeug, vergrößern',
+  'image.zoomTool.in': 'lupe, zoomwerkzeug, vergrößern',
   'image.colors.foreground': 'vordergrundfarbe, primärfarbe, pinselfarbe',
   'image.colors.background': 'hintergrundfarbe, sekundärfarbe, zweite farbe',
   'image.colors.swap': 'farben tauschen, vordergrund und hintergrund tauschen',

@@ -99,7 +99,7 @@ export default {
   'image.tool.shapeLine': 'inserir linha, desenhar reta, traço',
   'image.tool.shapeArrow': 'desenhar seta, linha com seta, ponta de seta',
   'image.tool.hand': 'ferramenta mão, mover tela, arrastar visualização',
-  'image.tool.zoomTool': 'lupa, ferramenta de zoom, ampliar visualização',
+  'image.zoomTool.in': 'lupa, ferramenta de zoom, ampliar visualização',
   'image.colors.foreground': 'cor do primeiro plano, cor principal, cor do pincel',
   'image.colors.background': 'cor do plano de fundo, cor secundária, segunda cor',
   'image.colors.swap': 'trocar cores, inverter primeiro plano e fundo, permutar cores',
