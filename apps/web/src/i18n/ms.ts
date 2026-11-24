@@ -113,7 +113,7 @@ export default {
   convertWidth: 'Lebar',
   convertHeight: 'Tinggi',
   convertPageSize: 'Saiz halaman',
-  convertPageFit: 'Muatkan pada imej',
+  convertPageFit: 'Ikut saiz imej',
   convertPageA4: 'A4',
   convertPageLetter: 'Letter',
   convertMargin: 'Jidar (mm)',
