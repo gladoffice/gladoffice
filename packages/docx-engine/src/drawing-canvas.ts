@@ -4,7 +4,7 @@
 import { colorNodeHex, type DrawingAnchorMeta } from './parse-drawing-geometry'
 import { EMU_PER_PX } from './parse-xml-text'
 import type { Run, TextboxDisplay, ThemeColors } from './types'
-import { findChild, type XNode } from './xml-utils'
+import { attrsOf, findChild, type XNode } from './xml-utils'
 
 const emuToPx = (emu: number): number => Math.round((emu / EMU_PER_PX) * 100) / 100
 
@@ -83,4 +83,37 @@ export function cellAnchoredRuns(runs: Run[]): Run[] {
     delete image.relH
   }
   return runs
+}
+
+/**
+ * Size of a group child in page px: its a:ext mapped through the group
+ * transform. Scaling the child's rounded px instead loses everything in
+ * groups with tiny child units (chExt 11015 for a 7in group: a 0.7px child
+ * rounds to 1px and scales to 635px, fdo69616). Sizes the box builder
+ * derived otherwise (stroke bands, autofit) scale as before.
+ */
+export function scaleGroupChildBox(
+  box: TextboxDisplay,
+  ext: XNode | undefined,
+  ctm: { sx: number; sy: number },
+): void {
+  const a = attrsOf(ext ?? {})
+  const cx = parseInt(a['cx'] ?? '', 10)
+  const cy = parseInt(a['cy'] ?? '', 10)
+  const fromExt = (px: number | undefined, emu: number) =>
+    px !== undefined && Number.isFinite(emu) && px === Math.round(emu / EMU_PER_PX)
+  if (ctm.sx !== 1 && box.widthPx !== undefined) {
+    box.widthPx = fromExt(box.widthPx, cx)
+      ? Math.round((cx * ctm.sx) / EMU_PER_PX)
+      : Math.round(box.widthPx * ctm.sx)
+  }
+  if (ctm.sy !== 1) {
+    const exact = Math.round((cy * ctm.sy) / EMU_PER_PX)
+    if (box.minHeightPx) {
+      box.minHeightPx = fromExt(box.minHeightPx, cy) ? exact : Math.round(box.minHeightPx * ctm.sy)
+    }
+    if (box.heightPx) {
+      box.heightPx = fromExt(box.heightPx, cy) ? exact : Math.round(box.heightPx * ctm.sy)
+    }
+  }
 }

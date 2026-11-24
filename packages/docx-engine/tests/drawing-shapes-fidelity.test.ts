@@ -241,3 +241,31 @@ describe('drawings anchored in table cells', () => {
     expect(imageOf(2)?.relV).toBe('margin')
   })
 })
+
+describe('group child sizes', () => {
+  it('children of a group with tiny child units keep their mapped size', async () => {
+    // fdo69616: a 7.3in group whose child space is 11015 x 6336 units
+    const rect = (x: number, cx: number, text: string) =>
+      `<wps:wsp><wps:cNvSpPr/><wps:spPr><a:xfrm><a:off x="${x}" y="8712"/><a:ext cx="${cx}" cy="6336"/></a:xfrm>` +
+      '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill></wps:spPr>' +
+      `<wps:txbx><w:txbxContent><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>`
+    const group =
+      '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="2" ' +
+      'behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/>' +
+      '<wp:positionH relativeFrom="column"><wp:posOffset>0</wp:posOffset></wp:positionH>' +
+      '<wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV>' +
+      '<wp:extent cx="6994525" cy="4023360"/><wp:wrapNone/><wp:docPr id="20" name="Group 7"/>' +
+      '<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup">' +
+      '<wpg:wgp><wpg:cNvGrpSpPr/><wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="6994525" cy="4023360"/>' +
+      '<a:chOff x="613" y="8712"/><a:chExt cx="11015" cy="6336"/></a:xfrm></wpg:grpSpPr>' +
+      rect(4897, 6731, 'right') +
+      rect(613, 4283, 'left') +
+      '</wpg:wgp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>'
+    const doc = await parseDocx(await buildDocx({ bodyXml: `<w:p>${group}</w:p>` }))
+    const boxes = doc.blocks[0].textboxes ?? []
+    const sx = 6994525 / 11015
+    expect(boxes[0]?.widthPx).toBe(Math.round((6731 * sx) / 9525)) // 449
+    expect(boxes[1]?.widthPx).toBe(Math.round((4283 * sx) / 9525)) // 286
+    expect(boxes[0]?.heightPx).toBe(422)
+  })
+})

@@ -30,7 +30,12 @@ import { PAGE_MARK, TOTAL_PAGES_MARK } from './types'
 import { assertZipWithinLimits, loadDocxZip } from './zip-load'
 import { altChunkToDocx, hasAltChunkHtmlConverter } from './alt-chunk'
 import { isHiddenDrawing, stripHiddenDrawings } from './hidden-drawings'
-import { canvasBackgroundBox, cellAnchoredRuns, turnVerticalLine } from './drawing-canvas'
+import {
+  canvasBackgroundBox,
+  cellAnchoredRuns,
+  scaleGroupChildBox,
+  turnVerticalLine,
+} from './drawing-canvas'
 import type {
   Block,
   ChartDisplay,
@@ -2931,11 +2936,7 @@ function extractTextboxes(
         const y = parseInt(off['y'] ?? '', 10)
         if (Number.isFinite(x)) box.offsetXEmu = Math.round(ctm.tx + x * ctm.sx)
         if (Number.isFinite(y)) box.offsetYEmu = Math.round(ctm.ty + y * ctm.sy)
-        if (ctm.sx !== 1 && box.widthPx) box.widthPx = Math.round(box.widthPx * ctm.sx)
-        if (ctm.sy !== 1) {
-          if (box.heightPx) box.heightPx = Math.round(box.heightPx * ctm.sy)
-          if (box.minHeightPx) box.minHeightPx = Math.round(box.minHeightPx * ctm.sy)
-        }
+        scaleGroupChildBox(box, findChild(xfrm ?? {}, 'a:ext'), ctm)
         // grouped shapes place absolutely at their mapped offset like Word
         box.floating = true
         if (inlineExtentPx > 0) box.inlineExtentPx = inlineExtentPx

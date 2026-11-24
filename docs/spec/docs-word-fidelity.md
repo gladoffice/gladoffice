@@ -88,7 +88,8 @@ their VML twins, as Word draws them.
   `a:lnRef`. A box thinner than its stroke grows about the line's centre so the stroke is not cut,
   and a line no taller than its stroke is drawn level.
 - **Groups and canvases.** Children of a group (`wpg:wgp`, nested `wpg:grpSp`) map through each
-  group's `chOff`/`chExt` onto its `off`/`ext`. A drawing canvas (`wpc:wpc`) places its shapes and
+  group's `chOff`/`chExt` onto its `off`/`ext`, sizes included (mapped from the child's own `a:ext`,
+  never from a rounded pixel size). A drawing canvas (`wpc:wpc`) places its shapes and
   pictures at their own offset and size inside the canvas (never stretched to the canvas extent),
   over the canvas background (`wpc:bg` fill, `wpc:whole` outline); an inline canvas keeps its own
   height in the flow. A straight line with no width (a vertical connector) is drawn as a level line
@@ -108,3 +109,4 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 - `canvas children sit at their own offsets over the canvas background`
 - `an inline canvas draws its picture at the picture own size and offset`
 - `a layoutInCell picture measures its margin-relative offset from the cell`
+- `children of a group with tiny child units keep their mapped size`
