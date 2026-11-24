@@ -89,7 +89,7 @@ function isOwnPage(url: URL): boolean {
   if (OWN_SITE.test(url.hostname)) return true
   const origins = new Set<string>()
   try {
-    origins.add(globalThis.location.origin)
+    if (typeof location !== 'undefined') origins.add(location.origin)
     origins.add(globalThis.top!.location.origin)
   } catch {
     /* no page, or a top of another origin */
