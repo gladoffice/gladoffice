@@ -157,10 +157,14 @@ function renumber(parts: Map<string, XEl>, main: string) {
           a[1] = labels.get(a[1].toLowerCase()) ?? a[1]
     }
     // a paraId two comments share in the source is made unique on read: compare each once
+    // an entry for no comment (left behind when comments were removed) is not rebuilt
     const seen = new Set<string>()
-    cex.kids = kidsEl(cex).filter(
-      (e) => !seen.has(attr(e, 'w15:paraId') ?? '') && !!seen.add(attr(e, 'w15:paraId') ?? ''),
-    )
+    cex.kids = kidsEl(cex).filter((e) => {
+      const id = attr(e, 'w15:paraId') ?? ''
+      if (seen.has(id) || !id.startsWith('P')) return false
+      seen.add(id)
+      return true
+    })
   }
   const idOf = (x: XEl, k: string) => attr(x, k) ?? ''
   walkAll((e) => {

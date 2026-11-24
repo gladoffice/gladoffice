@@ -54,24 +54,27 @@ function normStr(v: string): unknown {
       strip(r)
       return canon(r)
     } catch {
-      /* not XML */
+      /* not XML: an open tag of a shell, say */
     }
+    return v.replace(/\s(?:w:rsid\w*|w14:paraId|w14:textId|w:id|r:\w+)="[^"]*"/g, '')
   }
   return v
 }
 /** adjacent text nodes with equal marks are one text (run boundaries are not content) */
 function mergeTexts(nodes: unknown[]): unknown[] {
   const out: unknown[] = []
+  const rest = (o: Record<string, unknown>) => JSON.stringify({ ...o, text: undefined })
   for (const n of nodes) {
-    const prev = out[out.length - 1] as
-      { type?: string; text?: string; marks?: unknown } | undefined
-    const cur = n as { type?: string; text?: string; marks?: unknown }
+    const prev = out[out.length - 1] as Record<string, unknown> | undefined
+    const cur = n as Record<string, unknown> | undefined
+    // a text node (or a run of a text box) next to one with the same marks and properties
     if (
-      prev?.type === 'text' &&
-      cur?.type === 'text' &&
-      JSON.stringify(prev.marks) === JSON.stringify(cur.marks)
+      typeof prev?.text === 'string' &&
+      typeof cur?.text === 'string' &&
+      (prev.type === undefined || prev.type === 'text') &&
+      rest(prev) === rest(cur)
     ) {
-      out[out.length - 1] = { ...prev, text: (prev.text ?? '') + (cur.text ?? '') }
+      out[out.length - 1] = { ...prev, text: prev.text + cur.text }
       continue
     }
     out.push(n)
