@@ -18,7 +18,7 @@ import {
   type Link,
 } from './inline'
 import { blkToLines, parseBlocks, type AttrV, type Blk } from './gdt'
-import { attr, el, kidsEl, onlyAttrs, serializeXml, tx, type XEl, type XNode } from './xml'
+import { attr, el, kidsEl, onlyAttrs, serializeXml, tx, walk, type XEl, type XNode } from './xml'
 
 export interface Stats {
   semantic: number
@@ -347,11 +347,29 @@ function itemsToXml(items: Item[], cx: Cx): XNode[] {
 }
 
 // ---------- paragraph ----------
+/**
+ * A comment reference whose range does not end in this paragraph: the engine anchors such a
+ * comment on the run next to the reference, so the paragraph's run boundaries are content and
+ * it stays raw (the text merges equal runs).
+ */
+function rangelessCommentReference(p: XEl): boolean {
+  const refs = new Set<string>()
+  const ends = new Set<string>()
+  walk(p, (e) => {
+    const id = attr(e, 'w:id')
+    if (id === undefined) return
+    if (e.name === 'w:commentReference') refs.add(id)
+    else if (e.name === 'w:commentRangeEnd') ends.add(id)
+  })
+  return [...refs].some((id) => !ends.has(id))
+}
+
 function encodeParagraph(p: XEl, cx: Cx, path: string, wrap: boolean): Blk | null {
   if (p.attrs.some(([k]) => k !== 'w14:paraId')) return null
   const kids = kidsEl(p)
   const ppr = kids.find((k) => k.name === 'w:pPr')
   if (ppr && kids[0] !== ppr) return null
+  if (rangelessCommentReference(p)) return null
   const { attrs, style } = pprToAttrs(ppr, cx)
   const items = extractItems(
     kids.filter((k) => k !== ppr),

@@ -41,6 +41,16 @@ const documentXml = (d: Uint8Array) => strFromU8(unzipSync(d)['word/document.xml
 const relsXml = (d: Uint8Array) => strFromU8(unzipSync(d)['word/_rels/document.xml.rels']!)
 
 describe('found by the Word corpus', () => {
+  it('the runs after a comment reference without a range keep their boundaries', () => {
+    // the engine anchors such a comment on the run next to its reference (LibreOffice and
+    // Word review files): merging that run with the next would lengthen the comment's span
+    const d = docx(
+      '<w:p><w:r><w:commentReference w:id="1"/></w:r><w:r><w:t xml:space="preserve">Notice within </w:t></w:r><w:r><w:t>30 days</w:t></w:r></w:p>',
+    )
+    const runs = documentXml(roundTrip(d)).match(/<w:t[ >][^<]*<\/w:t>/g)
+    expect(runs).toEqual(['<w:t xml:space="preserve">Notice within </w:t>', '<w:t>30 days</w:t>'])
+  })
+
   it('a relationships namespace declared on an inner element still has its ids carried', () => {
     const pic = `<w:p><w:r><w:drawing><a:blip xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="${R}" r:embed="rId7"/></w:drawing></w:r></w:p>`
     const d = docx(pic, {
