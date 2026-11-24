@@ -5,7 +5,7 @@ import { createDefaultProject } from '../../model/factories'
 import type { Project } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { OPTIMIZE_OPTIONS_KEY, OPTIMIZE_PLUGINS } from '../../io/svg-optimize-options'
-import { en } from '../../i18n/en'
+import { optimizeEnglish } from '../../i18n/optimize/en'
 import ExportDialog from './ExportDialog.svelte'
 
 const loaded = vi.hoisted(() => ({ optimizer: 0 }))
@@ -62,8 +62,8 @@ beforeEach(() => localStorage.clear())
 describe('the Optimized SVG tab', () => {
   it('every plugin offered has a label and a tip', () => {
     for (const { id } of OPTIMIZE_PLUGINS) {
-      expect(en, id).toHaveProperty([`export.optimize.plugin.${id}`])
-      expect(en, id).toHaveProperty([`export.optimize.plugin.${id}Hint`])
+      expect(optimizeEnglish, id).toHaveProperty([`export.optimize.plugin.${id}`])
+      expect(optimizeEnglish, id).toHaveProperty([`export.optimize.plugin.${id}Hint`])
     }
   })
 

@@ -8,6 +8,12 @@
     OPTIMIZE_PLUGINS,
     type OptimizeOptions,
   } from '../../io/svg-optimize-options'
+  import { fillTemplate, type TranslationVars } from '../../i18n'
+  import {
+    loadOptimizeStrings,
+    optimizeEnglish,
+    type OptimizeStrings,
+  } from '../../i18n/optimize'
   import { getEditor } from '../../store/editor.svelte'
   import Icon from '../Icon.svelte'
 
@@ -21,7 +27,23 @@
     onChange(next: OptimizeOptions): void
   } = $props()
 
-  const { t } = getEditor()
+  const editor = getEditor()
+  /** the panel's own strings, in the editor's language once loaded (English until then) */
+  let strings = $state<OptimizeStrings>(optimizeEnglish)
+  $effect(() => {
+    let live = true
+    loadOptimizeStrings(editor.locale as Parameters<typeof loadOptimizeStrings>[0]).then(
+      (loaded) => {
+        if (live) strings = loaded
+      },
+      () => undefined,
+    )
+    return () => {
+      live = false
+    }
+  })
+  const t = (key: string, vars?: TranslationVars) =>
+    fillTemplate(strings[key as keyof OptimizeStrings] ?? key, vars)
 
   const set = <K extends keyof OptimizeOptions>(key: K, value: OptimizeOptions[K]) =>
     onChange({ ...options, [key]: value })

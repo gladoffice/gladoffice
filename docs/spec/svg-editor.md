@@ -480,7 +480,8 @@ the mode switch open what they name`.
   when it has tracks or attached parts, else static; the Text choice applies) run through
   **SVGO** 4.1.0 (MIT; `io/svg-optimize.ts`, its browser build `svgo/browser` loaded with
   `import()` only when the tab is chosen; its options panel `OptimizeOptions.svelte` loads
-  the same way). The editor's model and editor-only attributes (`data-name`,
+  the same way, with its strings as a set of their own, `src/i18n/optimize/`, so the
+  editor's first open carries only the tab's name). The editor's model and editor-only attributes (`data-name`,
   `data-gladoffice-*`) are always left out; CSS `@keyframes`, SMIL, `<title>` and `<desc>`
   stay. It is an export, lossy for editing: reopening it gives a plain SVG without the
   timeline, bones or layer names, and the tab says so in one line ("A smaller plain SVG for
