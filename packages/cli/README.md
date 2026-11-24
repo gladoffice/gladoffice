@@ -132,6 +132,8 @@ gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
 gladoffice svg apply walk.svg --ops ops.json --mode best-effort  # any apply: the valid ops apply, the rejected ones come back in detail.failures and detail.retry
 
+gladoffice inspect report.docx [--json]                     # hidden data by category: properties, comments, tracked changes, hidden sheets/slides/text, notes, picture metadata…
+gladoffice clean report.docx --remove comments,revisions,defaults [--out shared.docx]   # removes those categories (ids from inspect, defaults or all); tracked changes are accepted
 gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--on-missing error]
 gladoffice merge letter.docx --data records.json --out letters.docx [--split --out 'letter-{n}.docx']   # an array of records: one docx, a section each, or one file each; a table row naming {{items.x}} repeats (docs/spec/cli-merge.md)
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json

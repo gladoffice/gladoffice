@@ -282,7 +282,10 @@ export class Pkg {
   async save(kind: Kind): Promise<Uint8Array> {
     if (!this.changed()) return this.bytes
     this.tidy()
-    const times = entryTimes(this.bytes)
+    // a zip time outside 1980-2099 (a broken writer's) cannot be written back
+    const zipTime = (d: Date | undefined) =>
+      d && d.getFullYear() >= 1980 && d.getFullYear() <= 2099 ? d : undefined
+    const times = new Map([...entryTimes(this.bytes)].filter(([, d]) => zipTime(d)))
     const fallback = times.values().next().value ?? new Date(1980, 0, 1)
     const encoder = new TextEncoder()
     const entries: Record<string, [Uint8Array, { level: 0 | 6; mtime: Date }]> = {}

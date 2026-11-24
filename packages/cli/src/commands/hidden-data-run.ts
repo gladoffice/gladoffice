@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: Apache-2.0
+// `inspect` and `clean` (docs/spec/office-hidden-data.md, CLI and MCP).
+import { basename } from 'node:path'
+import { officeKind } from '@gladoffice/ooxml-repair'
+import {
+  HIDDEN_DATA_CATEGORIES,
+  HIDDEN_DATA_DEFAULTS,
+  inspectHiddenData,
+  isHiddenCategory,
+  removeHiddenData,
+  type HiddenCategory,
+} from '@gladoffice/ooxml-repair/hidden-data'
+import { flagBool, flagString } from '../args'
+import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import type { CommandDef } from '../registry'
+import { CliError, EXIT } from '../result'
+
+function opened(args: Parameters<CommandDef['run']>[0], ctx: Parameters<CommandDef['run']>[1]) {
+  const path = resolveInput(args.positionals[0], ctx, 'any')
+  const kind = officeKind(path)
+  if (!kind)
+    throw new CliError(
+      EXIT.usage,
+      `not a Word, Excel or PowerPoint file: ${basename(path)}`,
+      undefined,
+      {
+        reason: 'unsupported',
+        suggestion: 'pass a .docx, .xlsx or .pptx file (or a macro or template variant)',
+      },
+    )
+  return { path, kind, bytes: readInput(path) }
+}
+
+export const inspect: CommandDef['run'] = async (args, ctx) => {
+  const { path, kind } = opened(args, ctx)
+  const found = await inspectHiddenData(readInput(path), kind)
+  const categories = found.map((f) => ({
+    id: f.category,
+    count: f.count,
+    items: f.items,
+    default: HIDDEN_DATA_DEFAULTS.includes(f.category),
+  }))
+  return {
+    summary: found.length
+      ? `${basename(path)}: ${found.map((f) => `${f.category} (${f.count})`).join(', ')}`
+      : `${basename(path)}: no hidden data found`,
+    detail: {
+      path,
+      categories,
+      ...(found.length
+        ? { next: `gladoffice clean ${basename(path)} --remove <ids> [--out <path>]` }
+        : {}),
+    },
+  }
+}
+
+/** The ids `--remove` names; an unknown one is a usage error listing the valid ones. */
+function chosen(value: string | undefined): HiddenCategory[] {
+  if (!value)
+    throw new CliError(EXIT.usage, 'missing --remove <ids|defaults|all>', undefined, {
+      reason: 'missing_argument',
+      suggestion: 'run `gladoffice inspect <file>` and pass the ids to remove',
+    })
+  const ids = value
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  const out = new Set<HiddenCategory>()
+  for (const id of ids) {
+    if (id === 'all') HIDDEN_DATA_CATEGORIES.forEach((c) => out.add(c))
+    else if (id === 'defaults') HIDDEN_DATA_DEFAULTS.forEach((c) => out.add(c))
+    else if (isHiddenCategory(id)) out.add(id)
+    else
+      throw new CliError(
+        EXIT.usage,
+        `unknown category: ${id}`,
+        { valid: [...HIDDEN_DATA_CATEGORIES, 'defaults', 'all'] },
+        {
+          reason: 'invalid_argument',
+          suggestion: `use one of: ${HIDDEN_DATA_CATEGORIES.join(', ')}, defaults, all`,
+        },
+      )
+  }
+  return HIDDEN_DATA_CATEGORIES.filter((c) => out.has(c))
+}
+
+export const clean: CommandDef['run'] = async (args, ctx) => {
+  const categories = chosen(flagString(args, 'remove'))
+  const { path, kind, bytes } = opened(args, ctx)
+  const output = resolveOutput(flagString(args, 'out'), ctx, {
+    fallback: path,
+    force: flagBool(args, 'force'),
+    fresh: flagString(args, 'out') !== undefined,
+  })
+  const present = new Set((await inspectHiddenData(bytes, kind)).map((f) => f.category))
+  const removed = categories.filter((c) => present.has(c))
+  const notFound = categories.filter((c) => !present.has(c))
+  const cleaned = await removeHiddenData(bytes, kind, removed)
+  if (cleaned !== bytes || output !== path) await writeChecked(output, cleaned)
+  return {
+    summary: removed.length
+      ? `removed ${removed.join(', ')} from ${basename(output)}`
+      : `nothing to remove from ${basename(path)}`,
+    outputPath: output,
+    detail: { removed, not_found: notFound },
+  }
+}
