@@ -88,6 +88,28 @@ describe('dotLottie', () => {
     expect(() => dotLottieAnimation(strToU8('{"v":"5.7.0"}'))).toThrow()
   })
 
+  it("a dotLottie's image files are read into the animation", () => {
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47])
+    const animation = {
+      v: '5.7.4',
+      assets: [
+        { id: 'one', u: '/images/', p: 'one.png' },
+        { id: 'two', u: 'https://example.com/', p: 'two.jpg' },
+      ],
+    }
+    for (const folder of ['images/', 'i/']) {
+      const zip = zipSync({
+        'manifest.json': strToU8('{"animations":[{"id":"a"}]}'),
+        'animations/a.json': strToU8(JSON.stringify(animation)),
+        [`${folder}one.png`]: png,
+      })
+      const assets = dotLottieAnimation(zip).assets as Array<Record<string, unknown>>
+      expect(assets[0]).toEqual({ id: 'one', u: '', p: 'data:image/png;base64,iVBORw==', e: 1 })
+      // a picture the container does not hold stays as it is; the importer leaves it out
+      expect(assets[1]).toEqual(animation.assets[1])
+    }
+  })
+
   it('the dotLottie manifest says whether the animation loops', () => {
     const lottie = exportLottie(animated()).lottie
     const manifest = (bytes: Uint8Array | null) => json(unzipSync(bytes!)['manifest.json'])

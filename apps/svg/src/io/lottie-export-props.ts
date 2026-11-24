@@ -12,6 +12,7 @@ import type {
   AnimTrack,
   BoneId,
   Easing,
+  GradientPaint,
   Project,
   SceneNode,
   Vec2,
@@ -59,6 +60,47 @@ export function warn(
 
 export function cleanNumber(value: number): number {
   return Math.abs(value) < 1e-12 ? 0 : value
+}
+
+/**
+ * A gradient's Lottie properties (`t`, `s`, `e`, `h`, `a`, `g`) as lottie-web draws them, in
+ * the shape's own coordinates: the colour stops `[offset, r, g, b]`, then the opacity stops
+ * `[offset, alpha]` when a stop is not opaque; a radial gradient's focal point as the
+ * highlight `h` (percent of the radius) at `a` degrees. Null without a valid stop;
+ * `invalidStop` is called for each stop whose colour does not parse.
+ */
+export function gradientProperties(
+  paint: GradientPaint,
+  invalidStop: () => void,
+): JsonObject | null {
+  const stops = paint.stops.flatMap((stop) => {
+    const color = parseColor(stop.color)
+    if (!color) invalidStop()
+    return color
+      ? [{ offset: clamp(stop.offset), color, opacity: clamp(stop.opacity) * color.a }]
+      : []
+  })
+  if (stops.length === 0) return null
+  stops.sort((left, right) => left.offset - right.offset)
+  const colors = stops.flatMap(({ offset, color }) => [offset, color.r, color.g, color.b])
+  const alphas = stops.some((stop) => stop.opacity < 1)
+    ? stops.flatMap(({ offset, opacity }) => [offset, opacity])
+    : []
+  const g = { p: stops.length, k: { a: 0, k: [...colors, ...alphas] } }
+  const point = (value: Vec2) => ({ a: 0, k: [value.x, value.y] })
+  if (paint.kind === 'linear-gradient') return { t: 1, s: point(paint.from), e: point(paint.to), g }
+  const { center, radius } = paint
+  const focal = paint.focal ?? center
+  const distance = Math.hypot(focal.x - center.x, focal.y - center.y)
+  const angle = distance === 0 ? 0 : Math.atan2(focal.y - center.y, focal.x - center.x)
+  return {
+    t: 2,
+    s: point(center),
+    e: point({ x: center.x + radius, y: center.y }),
+    h: { a: 0, k: radius > 0 ? (distance / radius) * 100 : 0 },
+    a: { a: 0, k: (angle * 180) / Math.PI },
+    g,
+  }
 }
 
 /** A CSS colour with 0-1 channels (Lottie's), or null. */

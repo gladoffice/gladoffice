@@ -1,0 +1,55 @@
+{
+  "v": "5.7.4",
+  "fr": 30,
+  "ip": 0,
+  "op": 60,
+  "w": 200,
+  "h": 200,
+  "nm": "Image",
+  "ddd": 0,
+  "assets": [
+    {
+      "id": "image_0",
+      "w": 1,
+      "h": 1,
+      "u": "",
+      "p": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      "e": 1
+    }
+  ],
+  "layers": [
+    {
+      "ddd": 0,
+      "ind": 1,
+      "ty": 2,
+      "nm": "Dot",
+      "refId": "image_0",
+      "ks": {
+        "a": {
+          "a": 0,
+          "k": [0, 0, 0]
+        },
+        "p": {
+          "a": 0,
+          "k": [20, 30, 0]
+        },
+        "s": {
+          "a": 0,
+          "k": [1000, 1000, 100]
+        },
+        "r": {
+          "a": 0,
+          "k": 0
+        },
+        "o": {
+          "a": 0,
+          "k": 100
+        }
+      },
+      "ip": 0,
+      "op": 60,
+      "st": 0,
+      "sr": 1
+    }
+  ]
+}

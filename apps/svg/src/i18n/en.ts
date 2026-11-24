@@ -575,10 +575,8 @@ export const en = {
     'Animation “pathD” on node “{node}” contains a non-path value and was skipped.',
   'io.lottie.incompatibleTopology':
     'Path animation on node “{node}” has incompatible vertex topology and was exported as hold keyframes.',
-  'io.lottie.gradientApproximation':
-    'The {target} gradient on node “{node}” was approximated with its first stop.',
   'io.lottie.invalidGradientStop':
-    'The first {target} gradient stop on node “{node}” has an invalid color and was skipped.',
+    'A {target} gradient stop on node “{node}” has an invalid color and was left out.',
   'io.lottie.invalidPaint':
     'The {target} color “{color}” on node “{node}” is invalid and was skipped.',
   'io.lottie.nonColorAnimation':
@@ -602,39 +600,50 @@ export const en = {
     'Line end markers are not supported by the Lottie subset and were left out.',
   'io.lottie.expressionIgnored': 'Expression on {path} is unsupported and was ignored.',
   'io.lottie.splitPosition': 'Split-dimension position at {path}.p was combined into x/y tracks.',
-  'io.lottie.animatedAnchor':
-    'Animated anchor at {path}.a is unsupported; its first value was used.',
   'io.lottie.animatedSkew': 'Animated skew at {path} is unsupported; its first value was used.',
   'io.lottie.skewIgnored': 'Skew transform at {path} is unsupported and was ignored.',
   'io.lottie.duplicateId': 'Duplicate Lottie node id “{id}” was replaced.',
-  'io.lottie.animatedFillOpacity':
-    'Animated fill opacity at {path}.o is unsupported; its first value was used.',
-  'io.lottie.animatedStrokeOpacity':
-    'Animated stroke opacity at {path}.o is unsupported; its first value was used.',
   'io.lottie.unknownLineCap': 'Unknown line cap at {path}.lc was replaced with butt.',
   'io.lottie.unknownLineJoin': 'Unknown line join at {path}.lj was replaced with miter.',
   'io.lottie.animatedDashLengths':
     'Animated dash lengths at {path}.d are unsupported; their first values were used.',
   'io.lottie.unknownDashEntry': 'Unknown dash entry “{name}” at {path}.d was ignored.',
-  'io.lottie.unsupportedGradient': 'Gradient shape at {path} is unsupported and was skipped.',
+  'io.lottie.animatedGradient':
+    'Animated gradient at {path} is unsupported; its first value was used.',
   'io.lottie.multipleFills': 'Multiple fills at {path} were reduced to the first supported fill.',
   'io.lottie.multipleStrokes':
     'Multiple strokes at {path} were reduced to the first supported stroke.',
-  'io.lottie.animatedGeometry':
-    'Animated {shape} geometry at {path} is unsupported; its first values were used.',
+  'io.lottie.animatedRoundCorners':
+    'Animated rounded corners at {path} are unsupported; their first radius was used.',
+  'io.lottie.trimIndividually':
+    'Trim paths at {path} trim shapes one after another; each shape was trimmed on its own.',
+  'io.lottie.mergeSeparate':
+    'Merge paths at {path} could not combine the shapes before them; they were kept separate.',
+  'io.lottie.animatedRepeater':
+    'Animated repeater at {path} is unsupported; its first values were used.',
   'io.lottie.unsupportedShape': 'Unsupported shape type “{type}” at {path} was skipped.',
   'io.lottie.unsupportedLayer': 'Unsupported {type} layer “{name}” was skipped.',
-  'io.lottie.masksIgnored': 'Masks on layer “{name}” are unsupported and were ignored.',
   'io.lottie.matteIgnored': 'Matte on layer “{name}” is unsupported and was ignored.',
-  'io.lottie.matteSourceIgnored': 'Matte source on layer “{name}” is unsupported and was ignored.',
   'io.lottie.threeDLayer': '3D transform on layer “{name}” was imported as 2D.',
   'io.lottie.expressionsIgnored': 'Expressions on layer “{name}” are unsupported and were ignored.',
   'io.lottie.version':
-    'Lottie version “{version}” is outside the targeted 5.7.x subset; supported shapes were imported where possible.',
+    'Lottie version “{version}” is outside the targeted 5.x format; supported content was imported where possible.',
+  'io.lottie.externalImage':
+    'Image “{id}” of layer “{name}” is not inside the file and was left out.',
+  'io.lottie.missingPrecomposition':
+    'Precomposition “{id}” of layer “{name}” is missing and was left out.',
+  'io.lottie.precompositionDepth':
+    'Precomposition “{id}” nests in itself or too deep and was left out.',
+  'io.lottie.timeRemapIgnored':
+    'Time remapping on layer “{name}” is unsupported; the precomposition plays in its own time.',
+  'io.lottie.textSimplified':
+    'Text layer “{name}”: animated text, text animators, text on a path and paragraph wrapping are unsupported; its first text was imported.',
+  'io.lottie.maskLeftOut':
+    'Masks on layer “{name}” other than add masks are unsupported and were left out.',
+  'io.lottie.lumaMatte': 'The luma matte on layer “{name}” was approximated as an alpha matte.',
+  'io.lottie.glyphsLeftOut': 'Lottie text glyph shapes were left out; text layers use their fonts.',
   'io.lottie.document3d':
     'The Lottie document uses 3D layers; supported shape content was imported as 2D.',
-  'io.lottie.unsupportedAsset': 'Unsupported {type} “{id}” was skipped.',
-  'io.lottie.fontsSkipped': 'Lottie fonts and text glyphs are unsupported and were skipped.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Bone',
   'bones.toolKey': 'B',

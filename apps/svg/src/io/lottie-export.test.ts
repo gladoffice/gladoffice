@@ -1,9 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 import { NO_BACKGROUND } from '../model/background'
 import { describe, expect, it } from 'vitest'
-import { createForeign, createGroup, createPath, createRect, createText } from '../model/factories'
+import {
+  createEllipse,
+  createForeign,
+  createGroup,
+  createPath,
+  createRect,
+  createText,
+} from '../model/factories'
 import type { AnimTrack, Project, SceneNode } from '../model/types'
 import { exportLottie } from './lottie-export'
+import { importLottie } from './lottie-import'
 
 function project(nodes: SceneNode[], tracks: AnimTrack[] = []): Project {
   return {
@@ -205,7 +213,7 @@ describe('exportLottie', () => {
     expect((shape.ks as { a: number }).a).toBe(1)
   })
 
-  it('warns when unsupported nodes and gradients are skipped or approximated', () => {
+  it('warns when unsupported nodes are skipped and tracks resampled', () => {
     const gradient = createRect({
       id: 'gradient',
       name: 'Gradient',
@@ -243,7 +251,7 @@ describe('exportLottie', () => {
     const result = exportLottie(project([gradient, text], tracks))
 
     expect(result.lottie.layers).toHaveLength(1)
-    expect(result.warnings.some((warning) => warning.includes('gradient'))).toBe(true)
+    expect(result.warnings.some((warning) => warning.includes('gradient'))).toBe(false)
     expect(result.warnings.some((warning) => warning.includes('Text node'))).toBe(true)
     expect(result.warnings.some((warning) => warning.includes('resampled onto their union'))).toBe(
       true,
@@ -307,35 +315,113 @@ describe('exportLottie', () => {
     ])
   })
 
-  it('the Lottie export draws a radial gradient in its first stop with a warning', () => {
-    const ball = createRect({
+  it('a gradient exports as a Lottie gradient and imports back', () => {
+    const ball = createEllipse({
       id: 'ball',
       name: 'Ball',
+      rx: 50,
+      ry: 50,
       fill: {
         kind: 'radial-gradient',
-        center: { x: 50, y: 50 },
+        center: { x: 0, y: 0 },
         radius: 50,
+        focal: { x: 0, y: 25 },
         stops: [
           { offset: 0, color: '#336699', opacity: 0.5 },
           { offset: 1, color: '#ffffff', opacity: 1 },
         ],
       },
+      stroke: {
+        paint: {
+          kind: 'linear-gradient',
+          from: { x: -50, y: 0 },
+          to: { x: 50, y: 0 },
+          stops: [
+            { offset: 0, color: '#ff0000', opacity: 1 },
+            { offset: 0.4, color: 'rgba(0,255,0,0.5)', opacity: 1 },
+            { offset: 1, color: '#0000ff', opacity: 1 },
+          ],
+        },
+        width: 4,
+        cap: 'round',
+        join: 'bevel',
+        dash: [],
+        dashOffset: 0,
+      },
     })
     const result = exportLottie(project([ball]))
-    expect(result.warningMessages).toEqual([
-      {
-        key: 'io.lottie.gradientApproximation',
-        vars: { target: 'fill', node: 'Ball' },
+    expect(result.warningMessages).toEqual([])
+    const shapes = exportedLayers(project([ball]))[0].shapes as Array<Record<string, unknown>>
+    expect(shapes.map((shape) => shape.ty)).toEqual(['el', 'gs', 'gf'])
+    const [, stroke, fill] = shapes
+    expect(fill).toMatchObject({
+      t: 2,
+      s: { a: 0, k: [0, 0] },
+      e: { a: 0, k: [50, 0] },
+      h: { a: 0, k: 50 },
+      a: { a: 0, k: 90 },
+      o: { a: 0, k: 100 },
+      g: { p: 2 },
+    })
+    const fillStops = (fill.g as { k: { k: number[] } }).k.k
+    expect(fillStops.map((value) => Math.round(value * 1000) / 1000)).toEqual([
+      0, 0.2, 0.4, 0.6, 1, 1, 1, 1, 0, 0.5, 1, 1,
+    ])
+    expect(stroke).toMatchObject({
+      t: 1,
+      s: { a: 0, k: [-50, 0] },
+      e: { a: 0, k: [50, 0] },
+      w: { a: 0, k: 4 },
+      lc: 2,
+      lj: 3,
+      g: { p: 3 },
+    })
+
+    const imported = importLottie(result.lottie)
+    const node = Object.values(imported.project.nodes).find((each) => each.type === 'ellipse')!
+    const close = (value: unknown): unknown =>
+      typeof value === 'number'
+        ? Math.round(value * 1e6) / 1e6
+        : Array.isArray(value)
+          ? value.map(close)
+          : value && typeof value === 'object'
+            ? Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, close(entry)]))
+            : value
+    expect(close(node.fill)).toEqual(close(ball.fill))
+    expect(close(node.stroke!.paint)).toEqual(
+      close({
+        ...ball.stroke!.paint,
+        stops: [
+          { offset: 0, color: '#ff0000', opacity: 1 },
+          { offset: 0.4, color: '#00ff00', opacity: 0.5 },
+          { offset: 1, color: '#0000ff', opacity: 1 },
+        ],
+      }),
+    )
+  })
+
+  it('a gradient stop with an invalid colour is left out with a warning', () => {
+    const card = createRect({
+      id: 'card',
+      name: 'Card',
+      fill: {
+        kind: 'linear-gradient',
+        from: { x: 0, y: 0 },
+        to: { x: 10, y: 0 },
+        stops: [
+          { offset: 0, color: 'nonsense', opacity: 1 },
+          { offset: 1, color: '#ffffff', opacity: 1 },
+        ],
       },
+    })
+    const result = exportLottie(project([card]))
+    expect(result.warningMessages).toEqual([
+      { key: 'io.lottie.invalidGradientStop', vars: { target: 'fill', node: 'Card' } },
     ])
-    const fill = (exportedLayers(project([ball]))[0].shapes as Array<Record<string, unknown>>).find(
-      (shape) => shape.ty === 'fl',
+    const fill = (exportedLayers(project([card]))[0].shapes as Array<Record<string, unknown>>).find(
+      (shape) => shape.ty === 'gf',
     )!
-    const colour = (fill.c as { k: number[] }).k
-    expect(colour.slice(0, 3).map((value) => Math.round(value * 1000) / 1000)).toEqual([
-      0.2, 0.4, 0.6,
-    ])
-    expect(fill.o).toEqual({ a: 0, k: 50 })
+    expect(fill.g).toEqual({ p: 1, k: { a: 0, k: [1, 1, 1, 1] } })
   })
 
   it('a shape writes its stroke before its fill', () => {

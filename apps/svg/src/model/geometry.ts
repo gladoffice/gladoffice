@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { NodeId, Project, SceneNode, Transform, Vec2 } from './types'
+import type { NodeId, Paint, Project, SceneNode, Transform, Vec2 } from './types'
 
 export interface BBox {
   x: number
@@ -158,6 +158,21 @@ export function applyMatrix(matrix: Matrix, point: Vec2): Vec2 {
   return {
     x: matrix.a * point.x + matrix.c * point.y + matrix.e,
     y: matrix.b * point.x + matrix.d * point.y + matrix.f,
+  }
+}
+
+/** A gradient's points (and a radial one's radius) mapped by `matrix`, e.g. from a shape's own space into its parent's. */
+export function transformPaint(paint: Paint, matrix: Matrix): Paint {
+  if (paint.kind === 'linear-gradient')
+    return { ...paint, from: applyMatrix(matrix, paint.from), to: applyMatrix(matrix, paint.to) }
+  if (paint.kind !== 'radial-gradient') return paint
+  // the radius scales with the matrix's area (a non-uniform scale keeps a circle)
+  const scale = Math.sqrt(Math.abs(matrix.a * matrix.d - matrix.b * matrix.c))
+  return {
+    ...paint,
+    center: applyMatrix(matrix, paint.center),
+    radius: paint.radius * scale,
+    ...(paint.focal ? { focal: applyMatrix(matrix, paint.focal) } : {}),
   }
 }
 

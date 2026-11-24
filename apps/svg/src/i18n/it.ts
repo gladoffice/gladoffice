@@ -547,10 +547,8 @@ export default {
     'L’animazione “pathD” sul nodo “{node}” contiene un valore che non è un tracciato ed è stata saltata.',
   'io.lottie.incompatibleTopology':
     'L’animazione del tracciato sul nodo “{node}” ha una topologia dei vertici incompatibile ed è stata esportata come fotogrammi chiave di tipo hold.',
-  'io.lottie.gradientApproximation':
-    'La sfumatura di {target} sul nodo “{node}” è stata approssimata con il suo primo punto colore.',
   'io.lottie.invalidGradientStop':
-    'Il primo punto colore della sfumatura di {target} sul nodo “{node}” ha un colore non valido ed è stato saltato.',
+    'Un punto colore della sfumatura di {target} sul nodo “{node}” ha un colore non valido ed è stato saltato.',
   'io.lottie.invalidPaint':
     'Il colore di {target} “{color}” sul nodo “{node}” non è valido ed è stato saltato.',
   'io.lottie.nonColorAnimation':
@@ -568,17 +566,11 @@ export default {
   'io.lottie.expressionIgnored': 'L’espressione su {path} non è supportata ed è stata ignorata.',
   'io.lottie.splitPosition':
     'La posizione a dimensioni separate in {path}.p è stata combinata in tracce x/y.',
-  'io.lottie.animatedAnchor':
-    'Il punto di ancoraggio animato in {path}.a non è supportato; è stato usato il suo primo valore.',
   'io.lottie.animatedSkew':
     'L’inclinazione animata in {path} non è supportata; è stato usato il suo primo valore.',
   'io.lottie.skewIgnored':
     'La trasformazione di inclinazione in {path} non è supportata ed è stata ignorata.',
   'io.lottie.duplicateId': 'L’id nodo Lottie duplicato “{id}” è stato sostituito.',
-  'io.lottie.animatedFillOpacity':
-    'L’opacità animata del riempimento in {path}.o non è supportata; è stato usato il suo primo valore.',
-  'io.lottie.animatedStrokeOpacity':
-    'L’opacità animata del contorno in {path}.o non è supportata; è stato usato il suo primo valore.',
   'io.lottie.unknownLineCap':
     'L’estremità di linea sconosciuta in {path}.lc è stata sostituita con piatta (butt).',
   'io.lottie.unknownLineJoin':
@@ -587,32 +579,47 @@ export default {
     'Le lunghezze animate del tratteggio in {path}.d non sono supportate; sono stati usati i loro primi valori.',
   'io.lottie.unknownDashEntry':
     'La voce di tratteggio sconosciuta “{name}” in {path}.d è stata ignorata.',
-  'io.lottie.unsupportedGradient':
-    'La forma sfumatura in {path} non è supportata ed è stata saltata.',
+  'io.lottie.animatedGradient':
+    'La sfumatura animata in {path} non è supportata. È stato usato il suo primo valore.',
   'io.lottie.multipleFills':
     'I riempimenti multipli in {path} sono stati ridotti al primo riempimento supportato.',
   'io.lottie.multipleStrokes':
     'I contorni multipli in {path} sono stati ridotti al primo contorno supportato.',
-  'io.lottie.animatedGeometry':
-    'La geometria animata di {shape} in {path} non è supportata; sono stati usati i suoi primi valori.',
+  'io.lottie.animatedRoundCorners':
+    'L’arrotondamento animato degli angoli in {path} non è supportato. È stato usato il primo raggio.',
+  'io.lottie.trimIndividually':
+    'Il taglio dei tracciati in {path} accorcia le forme una dopo l’altra. Ogni forma è stata accorciata separatamente.',
+  'io.lottie.mergeSeparate':
+    'L’unione dei tracciati in {path} non ha potuto combinare le forme che la precedono. Le forme sono rimaste separate.',
+  'io.lottie.animatedRepeater':
+    'Il ripetitore animato in {path} non è supportato. Sono stati usati i suoi primi valori.',
   'io.lottie.unsupportedShape':
     'Il tipo di forma non supportato “{type}” in {path} è stato saltato.',
   'io.lottie.unsupportedLayer': 'Il livello {type} non supportato “{name}” è stato saltato.',
-  'io.lottie.masksIgnored':
-    'Le maschere sul livello “{name}” non sono supportate e sono state ignorate.',
   'io.lottie.matteIgnored': 'Il matte sul livello “{name}” non è supportato ed è stato ignorato.',
-  'io.lottie.matteSourceIgnored':
-    'La sorgente matte sul livello “{name}” non è supportata ed è stata ignorata.',
   'io.lottie.threeDLayer': 'La trasformazione 3D sul livello “{name}” è stata importata in 2D.',
   'io.lottie.expressionsIgnored':
     'Le espressioni sul livello “{name}” non sono supportate e sono state ignorate.',
   'io.lottie.version':
-    'La versione Lottie “{version}” è al di fuori del sottoinsieme 5.7.x previsto; le forme supportate sono state importate dove possibile.',
+    'La versione di Lottie “{version}” non rientra nella serie 5.x prevista. Il contenuto supportato è stato importato dove possibile.',
+  'io.lottie.externalImage':
+    'L’immagine “{id}” del livello “{name}” non è presente nel file ed è stata omessa.',
+  'io.lottie.missingPrecomposition':
+    'La precomposizione “{id}” del livello “{name}” manca ed è stata omessa.',
+  'io.lottie.precompositionDepth':
+    'La precomposizione “{id}” è annidata in sé stessa o a un livello troppo profondo ed è stata omessa.',
+  'io.lottie.timeRemapIgnored':
+    'La rimappatura del tempo sul livello “{name}” non è supportata. La precomposizione viene riprodotta secondo la propria timeline.',
+  'io.lottie.textSimplified':
+    'Nel livello di testo “{name}” non sono supportati il testo animato, gli animatori di testo, il testo su tracciato e il ritorno a capo automatico nei paragrafi. È stato importato il primo testo del livello.',
+  'io.lottie.maskLeftOut':
+    'Le maschere sul livello “{name}” con una modalità diversa da “Aggiungi” non sono supportate e sono state omesse.',
+  'io.lottie.lumaMatte':
+    'Il matte di luminanza sul livello “{name}” è stato approssimato con un matte alfa.',
+  'io.lottie.glyphsLeftOut':
+    'Le forme dei glifi di testo di Lottie sono state omesse. I livelli di testo usano i propri font.',
   'io.lottie.document3d':
     'Il documento Lottie usa livelli 3D; il contenuto delle forme supportate è stato importato in 2D.',
-  'io.lottie.unsupportedAsset': '{type} non supportato “{id}” saltato.',
-  'io.lottie.fontsSkipped':
-    'I font Lottie e i glifi di testo non sono supportati e sono stati saltati.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Osso',
   'bones.toolKey': 'B',

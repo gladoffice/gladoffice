@@ -537,10 +537,8 @@ export default {
     '노드 “{node}”의 애니메이션 “pathD”에 패스가 아닌 값이 있어 건너뛰었습니다.',
   'io.lottie.incompatibleTopology':
     '노드 “{node}”의 패스 애니메이션은 꼭짓점 토폴로지가 호환되지 않아 정지 키프레임으로 내보냈습니다.',
-  'io.lottie.gradientApproximation':
-    '노드 “{node}”의 {target} 그라디언트를 첫 번째 정지점으로 근사했습니다.',
   'io.lottie.invalidGradientStop':
-    '노드 “{node}”의 첫 번째 {target} 그라디언트 정지점 색상이 올바르지 않아 건너뛰었습니다.',
+    '노드 “{node}”의 {target} 그라디언트에서 색상이 올바르지 않은 정지점 하나를 건너뛰었습니다.',
   'io.lottie.invalidPaint':
     '노드 “{node}”: {target} 색상이 올바르지 않아 건너뛰었습니다(“{color}”).',
   'io.lottie.nonColorAnimation':
@@ -557,38 +555,50 @@ export default {
     '클리핑, 마스킹, 필터 속성은 Lottie 하위 집합에서 지원되지 않아 무시했습니다.',
   'io.lottie.expressionIgnored': '{path}: 표현식은 지원되지 않아 무시했습니다.',
   'io.lottie.splitPosition': '{path}.p: 차원이 분리된 위치를 x/y 트랙으로 결합했습니다.',
-  'io.lottie.animatedAnchor':
-    '{path}.a: 애니메이션된 앵커 포인트는 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.animatedSkew': '{path}의 애니메이션 기울임은 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.skewIgnored': '{path}: 기울이기 변형은 지원되지 않아 무시했습니다.',
   'io.lottie.duplicateId': '중복된 Lottie 노드 id를 대체했습니다: “{id}”.',
-  'io.lottie.animatedFillOpacity':
-    '{path}.o: 애니메이션된 칠 불투명도는 지원되지 않아 첫 번째 값을 사용했습니다.',
-  'io.lottie.animatedStrokeOpacity':
-    '{path}.o: 애니메이션된 획 불투명도는 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.unknownLineCap': '{path}.lc: 알 수 없는 선 끝 모양을 butt로 대체했습니다.',
   'io.lottie.unknownLineJoin': '{path}.lj: 알 수 없는 선 모서리를 miter로 대체했습니다.',
   'io.lottie.animatedDashLengths':
     '{path}.d: 애니메이션된 점선 길이는 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.unknownDashEntry': '{path}.d: 알 수 없는 점선 항목을 무시했습니다(“{name}”).',
-  'io.lottie.unsupportedGradient': '{path}: 그라디언트 도형은 지원되지 않아 건너뛰었습니다.',
+  'io.lottie.animatedGradient':
+    '{path}의 그라디언트 애니메이션은 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.multipleFills': '{path}: 칠이 여러 개여서 지원되는 첫 번째 칠만 남겼습니다.',
   'io.lottie.multipleStrokes': '{path}: 획이 여러 개여서 지원되는 첫 번째 획만 남겼습니다.',
-  'io.lottie.animatedGeometry':
-    '{path}: 애니메이션된 {shape} 지오메트리는 지원되지 않아 첫 번째 값을 사용했습니다.',
+  'io.lottie.animatedRoundCorners':
+    '{path}의 둥근 모서리 애니메이션은 지원되지 않아 첫 번째 반경을 사용했습니다.',
+  'io.lottie.trimIndividually':
+    '{path}의 패스 다듬기는 도형을 순서대로 다듬는 설정입니다. 가져올 때는 각 도형을 개별적으로 다듬었습니다.',
+  'io.lottie.mergeSeparate':
+    '{path}의 패스 병합으로 앞선 도형을 합칠 수 없어 각 도형을 개별적으로 유지했습니다.',
+  'io.lottie.animatedRepeater':
+    '{path}의 반복기 애니메이션은 지원되지 않아 각 속성의 첫 번째 값을 사용했습니다.',
   'io.lottie.unsupportedShape': '{path}: 지원되지 않는 도형 유형을 건너뛰었습니다(“{type}”).',
   'io.lottie.unsupportedLayer': '지원되지 않는 {type} 레이어를 건너뛰었습니다: “{name}”.',
-  'io.lottie.masksIgnored': '레이어 “{name}”의 마스크는 지원되지 않아 무시했습니다.',
   'io.lottie.matteIgnored': '레이어 “{name}”의 매트는 지원되지 않아 무시했습니다.',
-  'io.lottie.matteSourceIgnored': '레이어 “{name}”의 매트 소스는 지원되지 않아 무시했습니다.',
   'io.lottie.threeDLayer': '레이어 “{name}”의 3D 변형을 2D로 가져왔습니다.',
   'io.lottie.expressionsIgnored': '레이어 “{name}”의 표현식은 지원되지 않아 무시했습니다.',
   'io.lottie.version':
-    'Lottie 버전 “{version}”은 대상 5.7.x 하위 집합을 벗어납니다. 지원되는 도형은 가능한 범위에서 가져왔습니다.',
+    'Lottie 버전 “{version}”은 대상 형식인 5.x의 범위를 벗어나므로 지원되는 콘텐츠를 가능한 한 가져왔습니다.',
+  'io.lottie.externalImage':
+    '레이어 “{name}”의 이미지 “{id}”는 파일에 포함되어 있지 않아 제외했습니다.',
+  'io.lottie.missingPrecomposition':
+    '레이어 “{name}”의 사전 컴포지션 “{id}”을 찾을 수 없어 제외했습니다.',
+  'io.lottie.precompositionDepth':
+    '사전 컴포지션 “{id}”은 자기 자신을 포함하거나 중첩이 너무 깊어 제외했습니다.',
+  'io.lottie.timeRemapIgnored':
+    '레이어 “{name}”의 시간 다시 매핑은 지원되지 않아 사전 컴포지션이 자체 시간축에 따라 재생됩니다.',
+  'io.lottie.textSimplified':
+    '텍스트 레이어 “{name}”에서 텍스트 애니메이션, 텍스트 애니메이터, 패스를 따르는 텍스트, 단락 자동 줄바꿈은 지원되지 않아 첫 번째 텍스트를 가져왔습니다.',
+  'io.lottie.maskLeftOut':
+    '레이어 “{name}”의 마스크는 추가 모드만 지원하므로 다른 모드의 마스크는 제외했습니다.',
+  'io.lottie.lumaMatte': '레이어 “{name}”의 루마 매트를 알파 매트로 근사했습니다.',
+  'io.lottie.glyphsLeftOut':
+    'Lottie 텍스트의 글리프 윤곽은 제외했습니다. 텍스트 레이어에는 지정된 글꼴을 사용합니다.',
   'io.lottie.document3d':
     'Lottie 문서에 3D 레이어가 있습니다. 지원되는 도형 콘텐츠는 2D로 가져왔습니다.',
-  'io.lottie.unsupportedAsset': '지원되지 않아 건너뛴 {type}: “{id}”.',
-  'io.lottie.fontsSkipped': 'Lottie 글꼴과 텍스트 글리프는 지원되지 않아 건너뛰었습니다.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': '본',
   'bones.toolKey': 'B',

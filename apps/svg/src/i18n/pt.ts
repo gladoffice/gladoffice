@@ -545,10 +545,8 @@ export default {
     'A animação “pathD” no nó “{node}” contém um valor que não é um traçado e foi ignorada.',
   'io.lottie.incompatibleTopology':
     'A animação de traçado no nó “{node}” tem topologia de vértices incompatível e foi exportada como quadros-chave do tipo Manter.',
-  'io.lottie.gradientApproximation':
-    'O gradiente de {target} no nó “{node}” foi aproximado com o primeiro marcador.',
   'io.lottie.invalidGradientStop':
-    'O primeiro marcador do gradiente de {target} no nó “{node}” tem uma cor inválida e foi ignorado.',
+    'Um marcador do gradiente de {target} no nó “{node}” tem uma cor inválida e foi ignorado.',
   'io.lottie.invalidPaint': 'A cor de {target} “{color}” no nó “{node}” é inválida e foi ignorada.',
   'io.lottie.nonColorAnimation':
     'A animação “{property}” no nó “{node}” contém um valor que não é uma cor e foi ignorada.',
@@ -565,17 +563,11 @@ export default {
   'io.lottie.expressionIgnored': 'A expressão em {path} não é compatível e foi ignorada.',
   'io.lottie.splitPosition':
     'A posição com dimensões separadas em {path}.p foi combinada em faixas x/y.',
-  'io.lottie.animatedAnchor':
-    'O ponto de ancoragem animado em {path}.a não é compatível; foi usado o primeiro valor.',
   'io.lottie.animatedSkew':
     'A inclinação animada em {path} não é compatível; foi usado o primeiro valor.',
   'io.lottie.skewIgnored':
     'A transformação de inclinação em {path} não é compatível e foi ignorada.',
   'io.lottie.duplicateId': 'O id de nó do Lottie duplicado “{id}” foi substituído.',
-  'io.lottie.animatedFillOpacity':
-    'A opacidade animada do preenchimento em {path}.o não é compatível; foi usado o primeiro valor.',
-  'io.lottie.animatedStrokeOpacity':
-    'A opacidade animada do contorno em {path}.o não é compatível; foi usado o primeiro valor.',
   'io.lottie.unknownLineCap':
     'A ponta de linha desconhecida em {path}.lc foi substituída por reta.',
   'io.lottie.unknownLineJoin':
@@ -584,30 +576,46 @@ export default {
     'Os comprimentos de tracejado animados em {path}.d não são compatíveis; foram usados os primeiros valores.',
   'io.lottie.unknownDashEntry':
     'A entrada de tracejado desconhecida “{name}” em {path}.d foi ignorada.',
-  'io.lottie.unsupportedGradient':
-    'A forma de gradiente em {path} não é compatível e foi ignorada.',
+  'io.lottie.animatedGradient':
+    'O gradiente animado em {path} não é compatível. Foi usado o primeiro valor.',
   'io.lottie.multipleFills':
     'Vários preenchimentos em {path} foram reduzidos ao primeiro preenchimento compatível.',
   'io.lottie.multipleStrokes':
     'Vários contornos em {path} foram reduzidos ao primeiro contorno compatível.',
-  'io.lottie.animatedGeometry':
-    'A geometria animada de {shape} em {path} não é compatível; foram usados os primeiros valores.',
+  'io.lottie.animatedRoundCorners':
+    'O arredondamento animado de cantos em {path} não é compatível. Foi usado o primeiro raio.',
+  'io.lottie.trimIndividually':
+    'O recorte de traçados em {path} apara as formas em sequência. Cada forma foi aparada separadamente.',
+  'io.lottie.mergeSeparate':
+    'A mesclagem de traçados em {path} não conseguiu unir as formas anteriores. Elas foram mantidas separadas.',
+  'io.lottie.animatedRepeater':
+    'O repetidor animado em {path} não é compatível. Foram usados os primeiros valores.',
   'io.lottie.unsupportedShape': 'O tipo de forma não compatível “{type}” em {path} foi ignorado.',
   'io.lottie.unsupportedLayer': 'A camada {type} “{name}” não compatível foi ignorada.',
-  'io.lottie.masksIgnored': 'As máscaras na camada “{name}” não são compatíveis e foram ignoradas.',
   'io.lottie.matteIgnored': 'O fosco na camada “{name}” não é compatível e foi ignorado.',
-  'io.lottie.matteSourceIgnored':
-    'A origem do fosco na camada “{name}” não é compatível e foi ignorada.',
   'io.lottie.threeDLayer': 'A transformação 3D na camada “{name}” foi importada como 2D.',
   'io.lottie.expressionsIgnored':
     'As expressões na camada “{name}” não são compatíveis e foram ignoradas.',
   'io.lottie.version':
-    'A versão do Lottie “{version}” está fora do subconjunto 5.7.x visado; as formas compatíveis foram importadas sempre que possível.',
+    'A versão “{version}” do Lottie está fora do formato 5.x previsto. O conteúdo compatível foi importado quando possível.',
+  'io.lottie.externalImage':
+    'A imagem “{id}” da camada “{name}” não está no arquivo e ficou de fora.',
+  'io.lottie.missingPrecomposition':
+    'A pré-composição “{id}” da camada “{name}” não foi encontrada e ficou de fora.',
+  'io.lottie.precompositionDepth':
+    'A pré-composição “{id}” ficou de fora porque está aninhada em si mesma ou em um nível profundo demais.',
+  'io.lottie.timeRemapIgnored':
+    'O remapeamento de tempo na camada “{name}” não é compatível. A pré-composição é reproduzida no seu próprio tempo.',
+  'io.lottie.textSimplified':
+    'Na camada de texto “{name}”, texto animado, animadores de texto, texto em um traçado e quebra de linha em parágrafos não são compatíveis. O primeiro texto da camada foi importado.',
+  'io.lottie.maskLeftOut':
+    'As máscaras da camada “{name}” com modo diferente de Adicionar não são compatíveis e ficaram de fora.',
+  'io.lottie.lumaMatte':
+    'O fosco de luminância da camada “{name}” foi aproximado com um fosco alfa.',
+  'io.lottie.glyphsLeftOut':
+    'As formas dos glifos de texto do Lottie ficaram de fora. As camadas de texto usam suas próprias fontes.',
   'io.lottie.document3d':
     'O documento do Lottie usa camadas 3D; o conteúdo de formas compatível foi importado como 2D.',
-  'io.lottie.unsupportedAsset': '{type} “{id}” não compatível foi ignorado.',
-  'io.lottie.fontsSkipped':
-    'Fontes e glifos de texto do Lottie não são compatíveis e foram ignorados.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Osso',
   'bones.toolKey': 'B',

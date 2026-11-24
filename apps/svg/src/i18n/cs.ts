@@ -547,10 +547,8 @@ export default {
     'Animace „pathD“ u uzlu „{node}“ obsahuje hodnotu, která není cestou, a byla přeskočena.',
   'io.lottie.incompatibleTopology':
     'Animace cesty u uzlu „{node}“ má nekompatibilní topologii vrcholů a byla exportována jako klíčové snímky typu Přidržet.',
-  'io.lottie.gradientApproximation':
-    'Přechod ({target}) u uzlu „{node}“ byl aproximován jeho první zarážkou.',
   'io.lottie.invalidGradientStop':
-    'První zarážka přechodu ({target}) u uzlu „{node}“ má neplatnou barvu a byla přeskočena.',
+    'Zarážka přechodu ({target}) u uzlu „{node}“ má neplatnou barvu a byla přeskočena.',
   'io.lottie.invalidPaint':
     'Barva „{color}“ ({target}) u uzlu „{node}“ je neplatná a byla přeskočena.',
   'io.lottie.nonColorAnimation':
@@ -567,40 +565,50 @@ export default {
     'Atributy ořezu, masek a filtrů nejsou podmnožinou Lottie podporovány a byly ignorovány.',
   'io.lottie.expressionIgnored': 'Výraz u {path} není podporován a byl ignorován.',
   'io.lottie.splitPosition': 'Pozice s rozdělenými rozměry u {path}.p byla sloučena do stop x/y.',
-  'io.lottie.animatedAnchor':
-    'Animovaný kotevní bod u {path}.a není podporován; byla použita jeho první hodnota.',
   'io.lottie.animatedSkew':
     'Animované zkosení u {path} není podporováno; byla použita jeho první hodnota.',
   'io.lottie.skewIgnored': 'Transformace zkosení u {path} není podporována a byla ignorována.',
   'io.lottie.duplicateId': 'Duplicitní id uzlu Lottie „{id}“ bylo nahrazeno.',
-  'io.lottie.animatedFillOpacity':
-    'Animovaná neprůhlednost výplně u {path}.o není podporována; byla použita její první hodnota.',
-  'io.lottie.animatedStrokeOpacity':
-    'Animovaná neprůhlednost obrysu u {path}.o není podporována; byla použita její první hodnota.',
   'io.lottie.unknownLineCap':
     'Neznámé zakončení čáry u {path}.lc bylo nahrazeno zakončením na plocho (butt).',
   'io.lottie.unknownLineJoin': 'Neznámý spoj čar u {path}.lj byl nahrazen ostrým spojem (miter).',
   'io.lottie.animatedDashLengths':
     'Animované délky čárkování u {path}.d nejsou podporovány; byly použity jejich první hodnoty.',
   'io.lottie.unknownDashEntry': 'Neznámá položka čárkování „{name}“ u {path}.d byla ignorována.',
-  'io.lottie.unsupportedGradient': 'Tvar s přechodem u {path} není podporován a byl přeskočen.',
+  'io.lottie.animatedGradient':
+    'Animovaný přechod u {path} není podporován. Byla použita jeho první hodnota.',
   'io.lottie.multipleFills': 'Více výplní u {path} bylo zredukováno na první podporovanou výplň.',
   'io.lottie.multipleStrokes': 'Více obrysů u {path} bylo zredukováno na první podporovaný obrys.',
-  'io.lottie.animatedGeometry':
-    'Animovaná geometrie tvaru {shape} u {path} není podporována; byly použity její první hodnoty.',
+  'io.lottie.animatedRoundCorners':
+    'Animované zaoblení rohů u {path} není podporováno. Byl použit první poloměr.',
+  'io.lottie.trimIndividually':
+    'Zkracování cest u {path} postupuje od jednoho tvaru k dalšímu. Každý tvar byl zkrácen samostatně.',
+  'io.lottie.mergeSeparate':
+    'Při slučování cest u {path} se nepodařilo spojit předcházející tvary. Zůstaly oddělené.',
+  'io.lottie.animatedRepeater':
+    'Animovaný opakovač u {path} není podporován. Byly použity jeho první hodnoty.',
   'io.lottie.unsupportedShape': 'Nepodporovaný typ tvaru „{type}“ u {path} byl přeskočen.',
   'io.lottie.unsupportedLayer': 'Nepodporovaná vrstva {type} „{name}“ byla přeskočena.',
-  'io.lottie.masksIgnored': 'Masky u vrstvy „{name}“ nejsou podporovány a byly ignorovány.',
   'io.lottie.matteIgnored': 'Matte u vrstvy „{name}“ není podporováno a bylo ignorováno.',
-  'io.lottie.matteSourceIgnored': 'Zdroj matte u vrstvy „{name}“ není podporován a byl ignorován.',
   'io.lottie.threeDLayer': 'Transformace 3D u vrstvy „{name}“ byla importována jako 2D.',
   'io.lottie.expressionsIgnored': 'Výrazy u vrstvy „{name}“ nejsou podporovány a byly ignorovány.',
   'io.lottie.version':
-    'Verze Lottie „{version}“ je mimo cílovou podmnožinu 5.7.x; podporované tvary byly importovány, pokud to bylo možné.',
+    'Verze Lottie „{version}“ nespadá do cílové řady 5.x. Podporovaný obsah byl importován, kde to bylo možné.',
+  'io.lottie.externalImage': 'Obrázek „{id}“ vrstvy „{name}“ není v souboru a byl vynechán.',
+  'io.lottie.missingPrecomposition': 'Předkompozice „{id}“ vrstvy „{name}“ chybí a byla vynechána.',
+  'io.lottie.precompositionDepth':
+    'Předkompozice „{id}“ je vnořena sama do sebe nebo příliš hluboko a byla vynechána.',
+  'io.lottie.timeRemapIgnored':
+    'Přemapování času u vrstvy „{name}“ není podporováno. Předkompozice se přehrává podle vlastní časové osy.',
+  'io.lottie.textSimplified':
+    'U textové vrstvy „{name}“ nejsou podporovány animovaný text, animátory textu, text na cestě ani automatické zalamování řádků v odstavcích. Byl importován první text vrstvy.',
+  'io.lottie.maskLeftOut':
+    'Masky u vrstvy „{name}“ v jiném režimu než „Přidat“ nejsou podporovány a byly vynechány.',
+  'io.lottie.lumaMatte': 'Jasové matte u vrstvy „{name}“ bylo aproximováno pomocí alfa matte.',
+  'io.lottie.glyphsLeftOut':
+    'Tvary textových glyfů Lottie byly vynechány. Textové vrstvy používají vlastní písma.',
   'io.lottie.document3d':
     'Dokument Lottie používá vrstvy 3D; podporovaný obsah tvarů byl importován jako 2D.',
-  'io.lottie.unsupportedAsset': 'Nepodporovaný prvek {type} „{id}“ byl přeskočen.',
-  'io.lottie.fontsSkipped': 'Písma a glyfy textu v Lottie nejsou podporovány a byly přeskočeny.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Kost',
   'bones.toolKey': 'B',

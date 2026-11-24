@@ -2,8 +2,10 @@
 // Lottie import, part 1 (lottie-import.ts): the import context types, JSON access, animated
 // properties and tracks, the layer transform and skew, colours, shape paths and style.
 import { sampleTrack } from '../engine/sample'
-import { clamp } from '../model/geometry'
+import type { Clipper } from '../engine/region'
+import { applyMatrix, clamp, matrixForTransform } from '../model/geometry'
 import type { TranslationMessage, TranslationVars } from '../i18n'
+import { bakedTrack, valueAt } from './lottie-import-sample'
 import type {
   AnimatableProperty,
   AnimTrack,
@@ -21,21 +23,30 @@ export type JsonObject = Record<string, unknown>
 export interface ImportContext {
   fps: number
   inFrame: number
+  /**
+   * The current layer's time map: its keyframe frame `t` is the document's frame
+   * `timeOffset + timeScale · t` (a layer's start time `st`, a precomposition's own start
+   * and stretch).
+   */
+  timeOffset: number
+  timeScale: number
   warnings: string[]
   warningMessages: TranslationMessage[]
   warningSet: Set<string>
   nodes: Record<string, SceneNode>
   tracks: AnimTrack[]
   usedIds: Set<string>
+  /** the boolean ops, for merge paths; without them merged shapes stay separate */
+  clipper?: Clipper
 }
 
-interface ParsedKeyframe<T> {
+export interface ParsedKeyframe<T> {
   time: number
   value: T
   easing: Easing
 }
 
-interface ParsedProperty<T> {
+export interface ParsedProperty<T> {
   value: T
   keyframes: ParsedKeyframe<T>[] | null
 }
@@ -51,7 +62,7 @@ export interface TransformResult {
   tracks: TrackSpec[]
 }
 
-interface BezierShape {
+export interface BezierShape {
   vertices: Vec2[]
   inTangents: Vec2[]
   outTangents: Vec2[]
@@ -149,6 +160,11 @@ function easingAt(keyframe: JsonObject, path: string): Easing {
   }
 }
 
+/** The time (ms from the document's `ip`) of the current layer's frame `frame`. */
+export function frameTime(frame: number, context: ImportContext): number {
+  return ((context.timeOffset + context.timeScale * frame - context.inFrame) * 1000) / context.fps
+}
+
 export function readProperty<T>(
   value: unknown,
   path: string,
@@ -191,8 +207,7 @@ export function readProperty<T>(
     const source = keyframe.s ?? previousEnd
     if (source === undefined) fail(`${path}.k[${index}].s is missing`)
     keyframes.push({
-      time:
-        ((numberAt(keyframe.t, `${path}.k[${index}].t`) - context.inFrame) * 1000) / context.fps,
+      time: frameTime(numberAt(keyframe.t, `${path}.k[${index}].t`), context),
       value: decode(source, `${path}.k[${index}].s`),
       easing: easingAt(keyframe, `${path}.k[${index}]`),
     })
@@ -215,7 +230,7 @@ export function addTrackSpecs(nodeId: string, specs: TrackSpec[], context: Impor
   }
 }
 
-function propertyTrack<T extends number | string>(
+export function propertyTrack<T extends number | string>(
   property: AnimatableProperty,
   parsed: ParsedProperty<T>,
   convert: (value: T) => number | string = (value) => value,
@@ -245,16 +260,11 @@ export function parseTransform(
   const object = value === undefined ? {} : objectAt(value, path)
   const tracks: TrackSpec[] = []
   const anchor = readProperty(object.a, `${path}.a`, [0, 0, 0], decodeVector, context)
-  if (anchor.keyframes)
-    warn(
-      context,
-      `Animated anchor at ${path}.a is unsupported; its first value was used.`,
-      'io.lottie.animatedAnchor',
-      { path },
-    )
   const [anchorX, anchorY] = anchor.value
 
   let position: ParsedProperty<number[]>
+  let positionAt: (time: number) => number[]
+  let positionSources: ParsedProperty<unknown>[]
   const positionObject =
     typeof object.p === 'object' && object.p !== null && !Array.isArray(object.p)
       ? (object.p as JsonObject)
@@ -277,8 +287,13 @@ export function parseTransform(
     if (xTrack) tracks.push(xTrack)
     if (yTrack) tracks.push(yTrack)
     position = { value: [x.value, y.value, 0], keyframes: null }
+    positionAt = (time) => [valueAt(x, time), valueAt(y, time)]
+    positionSources = [x, y]
   } else {
     position = readProperty(object.p, `${path}.p`, [0, 0, 0], decodeVector, context)
+    const parsed = position
+    positionAt = (time) => valueAt(parsed, time)
+    positionSources = [parsed]
     if (position.keyframes) {
       tracks.push({
         property: 'x',
@@ -346,6 +361,34 @@ export function parseTransform(
     )
   }
   const firstSkew = skewX ?? skewAt(skew.value, scaleX, scaleY)
+  if (anchor.keyframes) {
+    // x(t) = p(t) − a₀ + L(t) · (a₀ − a(t)): the editor's anchor stays a₀
+    const sources = [anchor, ...positionSources, rotation, scale]
+    const axisAt = (axis: 0 | 1) => (time: number) => {
+      const linear = matrixForTransform({
+        x: 0,
+        y: 0,
+        rotation: valueAt(rotation, time),
+        scaleX: valueAt(scale, time)[0] / 100,
+        scaleY: valueAt(scale, time)[1] / 100,
+        anchorX: 0,
+        anchorY: 0,
+        skewX: firstSkew,
+      })
+      const [ax, ay] = valueAt(anchor, time)
+      const moved = applyMatrix(linear, { x: anchorX - ax, y: anchorY - ay })
+      return (
+        positionAt(time)[axis] - (axis === 0 ? anchorX : anchorY) + (axis === 0 ? moved.x : moved.y)
+      )
+    }
+    const kept = tracks.filter((track) => track.property !== 'x' && track.property !== 'y')
+    tracks.length = 0
+    tracks.push(
+      ...kept,
+      bakedTrack('x', sources, axisAt(0), context)!,
+      bakedTrack('y', sources, axisAt(1), context)!,
+    )
+  }
   return {
     transform: {
       x: position.value[0] - anchorX,
@@ -360,32 +403,6 @@ export function parseTransform(
     opacity: clamp(opacity.value / 100),
     tracks,
   }
-}
-
-function decodeColor(value: unknown, path: string): number[] {
-  const color = arrayAt(value, path)
-  if (color.length < 3) fail(`${path} must contain RGB values`)
-  return [
-    numberAt(color[0], `${path}[0]`),
-    numberAt(color[1], `${path}[1]`),
-    numberAt(color[2], `${path}[2]`),
-    color[3] === undefined ? 1 : numberAt(color[3], `${path}[3]`),
-  ]
-}
-
-function byte(value: number): string {
-  return Math.round(clamp(value) * 255)
-    .toString(16)
-    .padStart(2, '0')
-}
-
-function colorString(value: number[], opacity = 1): string {
-  const alpha = clamp((value[3] ?? 1) * opacity)
-  const red = Math.round(clamp(value[0]) * 255)
-  const green = Math.round(clamp(value[1]) * 255)
-  const blue = Math.round(clamp(value[2]) * 255)
-  if (alpha >= 1 - 1e-9) return `#${byte(value[0])}${byte(value[1])}${byte(value[2])}`
-  return `rgba(${red},${green},${blue},${Number(alpha.toFixed(6))})`
 }
 
 function shapePoint(value: unknown, path: string): Vec2 {
@@ -436,7 +453,8 @@ function zeroTangent(value: Vec2): boolean {
   return Math.abs(value.x) < 1e-9 && Math.abs(value.y) < 1e-9
 }
 
-export function shapeToPath(shape: BezierShape): string {
+/** Path data for a Lottie shape; with `curves`, every segment is a cubic (one structure for all keys). */
+export function shapeToPath(shape: BezierShape, curves = false): string {
   if (shape.sourcePath !== undefined) return shape.sourcePath
   if (shape.vertices.length === 0) return ''
   const commands = [`M${formatNumber(shape.vertices[0].x)} ${formatNumber(shape.vertices[0].y)}`]
@@ -445,7 +463,7 @@ export function shapeToPath(shape: BezierShape): string {
     const current = shape.vertices[index]
     const outgoing = shape.outTangents[index - 1]
     const incoming = shape.inTangents[index]
-    if (zeroTangent(outgoing) && zeroTangent(incoming)) {
+    if (!curves && zeroTangent(outgoing) && zeroTangent(incoming)) {
       commands.push(`L${formatNumber(current.x)} ${formatNumber(current.y)}`)
     } else {
       commands.push(
@@ -458,7 +476,7 @@ export function shapeToPath(shape: BezierShape): string {
     const first = shape.vertices[0]
     const outgoing = shape.outTangents.at(-1)!
     const incoming = shape.inTangents[0]
-    if (!zeroTangent(outgoing) || !zeroTangent(incoming)) {
+    if (curves || !zeroTangent(outgoing) || !zeroTangent(incoming)) {
       commands.push(
         `C${formatNumber(last.x + outgoing.x)} ${formatNumber(last.y + outgoing.y)} ${formatNumber(first.x + incoming.x)} ${formatNumber(first.y + incoming.y)} ${formatNumber(first.x)} ${formatNumber(first.y)}`,
       )
@@ -489,171 +507,6 @@ export function uniqueId(preferred: unknown, context: ImportContext): string {
     id: candidate,
   })
   return replacement
-}
-
-function readFill(
-  item: JsonObject,
-  path: string,
-  context: ImportContext,
-): { paint: Paint; tracks: TrackSpec[] } {
-  const color = readProperty(item.c, `${path}.c`, [0, 0, 0, 1], decodeColor, context)
-  const opacity = readProperty(item.o, `${path}.o`, 100, decodeScalar, context)
-  if (opacity.keyframes)
-    warn(
-      context,
-      `Animated fill opacity at ${path}.o is unsupported; its first value was used.`,
-      'io.lottie.animatedFillOpacity',
-      { path },
-    )
-  const alpha = clamp(opacity.value / 100)
-  const tracks: TrackSpec[] = []
-  if (color.keyframes) {
-    tracks.push({
-      property: 'fillColor',
-      keyframes: color.keyframes.map((keyframe) => ({
-        ...keyframe,
-        value: colorString(keyframe.value, alpha),
-      })),
-    })
-  }
-  return { paint: { kind: 'solid', color: colorString(color.value, alpha) }, tracks }
-}
-
-function readStroke(
-  item: JsonObject,
-  path: string,
-  context: ImportContext,
-): { stroke: Stroke; tracks: TrackSpec[] } {
-  const color = readProperty(item.c, `${path}.c`, [0, 0, 0, 1], decodeColor, context)
-  const opacity = readProperty(item.o, `${path}.o`, 100, decodeScalar, context)
-  if (opacity.keyframes)
-    warn(
-      context,
-      `Animated stroke opacity at ${path}.o is unsupported; its first value was used.`,
-      'io.lottie.animatedStrokeOpacity',
-      { path },
-    )
-  const width = readProperty(item.w, `${path}.w`, 1, decodeScalar, context)
-  const lineCaps: Record<number, Stroke['cap']> = { 1: 'butt', 2: 'round', 3: 'square' }
-  const lineJoins: Record<number, Stroke['join']> = { 1: 'miter', 2: 'round', 3: 'bevel' }
-  const capNumber = item.lc === undefined ? 1 : numberAt(item.lc, `${path}.lc`)
-  const joinNumber = item.lj === undefined ? 1 : numberAt(item.lj, `${path}.lj`)
-  if (!lineCaps[capNumber])
-    warn(
-      context,
-      `Unknown line cap at ${path}.lc was replaced with butt.`,
-      'io.lottie.unknownLineCap',
-      { path },
-    )
-  if (!lineJoins[joinNumber])
-    warn(
-      context,
-      `Unknown line join at ${path}.lj was replaced with miter.`,
-      'io.lottie.unknownLineJoin',
-      { path },
-    )
-  const dash: number[] = []
-  let dashOffset = 0
-  let dashOffsetTrack: TrackSpec | null = null
-  if (item.d !== undefined) {
-    arrayAt(item.d, `${path}.d`).forEach((entry, index) => {
-      const dashItem = objectAt(entry, `${path}.d[${index}]`)
-      const name = stringAt(dashItem.n, `${path}.d[${index}].n`)
-      const amount = readProperty(dashItem.v, `${path}.d[${index}].v`, 0, decodeScalar, context)
-      if (name === 'd' || name === 'g') {
-        dash.push(amount.value)
-        if (amount.keyframes)
-          warn(
-            context,
-            `Animated dash lengths at ${path}.d are unsupported; their first values were used.`,
-            'io.lottie.animatedDashLengths',
-            { path },
-          )
-      } else if (name === 'o') {
-        dashOffset = amount.value
-        dashOffsetTrack = propertyTrack('dashOffset', amount)
-      } else {
-        warn(
-          context,
-          `Unknown dash entry “${name}” at ${path}.d was ignored.`,
-          'io.lottie.unknownDashEntry',
-          { name, path },
-        )
-      }
-    })
-  }
-  const alpha = clamp(opacity.value / 100)
-  const tracks: TrackSpec[] = []
-  if (color.keyframes) {
-    tracks.push({
-      property: 'strokeColor',
-      keyframes: color.keyframes.map((keyframe) => ({
-        ...keyframe,
-        value: colorString(keyframe.value, alpha),
-      })),
-    })
-  }
-  const widthTrack = propertyTrack('strokeWidth', width)
-  if (widthTrack) tracks.push(widthTrack)
-  if (dashOffsetTrack) tracks.push(dashOffsetTrack)
-  return {
-    stroke: {
-      paint: { kind: 'solid', color: colorString(color.value, alpha) },
-      width: Math.max(0, width.value),
-      cap: lineCaps[capNumber] ?? 'butt',
-      join: lineJoins[joinNumber] ?? 'miter',
-      dash,
-      dashOffset,
-    },
-    tracks,
-  }
-}
-
-export function readStyle(items: JsonObject[], path: string, context: ImportContext): StyleResult {
-  let fill: Paint = { kind: 'none' }
-  let stroke: Stroke | null = null
-  const tracks: TrackSpec[] = []
-  let foundFill = false
-  let foundStroke = false
-  items.forEach((item, index) => {
-    if (item.ty === 'gf' || item.ty === 'gs') {
-      warn(
-        context,
-        `Gradient shape at ${path}[${index}] is unsupported and was skipped.`,
-        'io.lottie.unsupportedGradient',
-        { path: `${path}[${index}]` },
-      )
-    } else if (item.ty === 'fl' && item.hd !== true) {
-      if (foundFill)
-        warn(
-          context,
-          `Multiple fills at ${path} were reduced to the first supported fill.`,
-          'io.lottie.multipleFills',
-          { path },
-        )
-      if (!foundFill) {
-        const result = readFill(item, `${path}[${index}]`, context)
-        fill = result.paint
-        tracks.push(...result.tracks)
-        foundFill = true
-      }
-    } else if (item.ty === 'st' && item.hd !== true) {
-      if (foundStroke)
-        warn(
-          context,
-          `Multiple strokes at ${path} were reduced to the first supported stroke.`,
-          'io.lottie.multipleStrokes',
-          { path },
-        )
-      if (!foundStroke) {
-        const result = readStroke(item, `${path}[${index}]`, context)
-        stroke = result.stroke
-        tracks.push(...result.tracks)
-        foundStroke = true
-      }
-    }
-  })
-  return { fill, stroke, tracks }
 }
 
 /** The editor's `skewX` for Lottie's `sk` (with `sa` 0) at scale `sx`, `sy` (percent). */

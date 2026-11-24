@@ -12,6 +12,7 @@ import {
   fallbackFileApis,
   featureSvg,
   featureSvgOff,
+  fileMenuItem,
   openFile,
   saveDownload,
 } from './helpers'
@@ -85,6 +86,29 @@ test('svg opens, edits and saves', async ({ page }, testInfo) => {
   // the editor's project model rides along in a GladOffice namespace
   expect(saved).toMatch(/<metadata><gladoffice:svg /)
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+})
+
+test('File › Import Lottie… opens a Lottie with a null parent, a precomposition, a matte, a solid and text as a new drawing', async ({
+  page,
+}) => {
+  // docs/spec/svg-editor.md, Lottie import (the corpus file of the unit tests)
+  await page.goto('/')
+  await page.locator('.create-card.svg').click()
+  await editor(page, 'svg')
+  const chooser = page.waitForEvent('filechooser')
+  await fileMenuItem(page, /^Import Lottie…/)
+  await (
+    await chooser
+  ).setFiles(join(__dirname, '../../apps/svg/src/io/__fixtures__/lottie/composite.json'))
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('composite')
+  const svg = await editor(page, 'svg')
+  // it opens in Animate: the timeline lists the layers; the null layer's transform wraps
+  // each of its two children (a text layer and a precomposition holding a matte)
+  const names = svg.locator('.timeline-layer-name')
+  await expect(names.filter({ hasText: /^Controller$/ })).toHaveCount(2)
+  for (const name of ['Caption', 'Badge'])
+    await expect(names.filter({ hasText: new RegExp(`^${name}$`) })).toHaveCount(1)
+  await expect(svg.getByRole('img', { name: '200 by 200 artboard' })).toBeVisible()
 })
 
 test('SVG zoom: the zoom group at the bottom right, Ctrl+wheel and the keys, never the page', async ({

@@ -553,10 +553,8 @@ export default {
     'L’animation « pathD » du nœud « {node} » contient une valeur qui n’est pas un tracé et a été ignorée.',
   'io.lottie.incompatibleTopology':
     'L’animation de tracé du nœud « {node} » a une topologie de sommets incompatible et a été exportée en images clés de maintien.',
-  'io.lottie.gradientApproximation':
-    'Le dégradé {target} du nœud « {node} » a été approximé avec son premier point.',
   'io.lottie.invalidGradientStop':
-    'Le premier point du dégradé {target} du nœud « {node} » a une couleur non valide et a été ignoré.',
+    'Un point du dégradé {target} du nœud « {node} » a une couleur non valide et a été ignoré.',
   'io.lottie.invalidPaint':
     'La couleur {target} « {color} » du nœud « {node} » n’est pas valide et a été ignorée.',
   'io.lottie.nonColorAnimation':
@@ -575,47 +573,56 @@ export default {
     'L’expression sur {path} n’est pas prise en charge et a été ignorée.',
   'io.lottie.splitPosition':
     'La position à dimensions séparées de {path}.p a été combinée en pistes x/y.',
-  'io.lottie.animatedAnchor':
-    'Le point d’ancrage animé de {path}.a n’est pas pris en charge ; sa première valeur a été utilisée.',
   'io.lottie.animatedSkew':
     'L’inclinaison animée à l’emplacement {path} n’est pas prise en charge ; sa première valeur a été utilisée.',
   'io.lottie.skewIgnored': 'La déformation de {path} n’est pas prise en charge et a été ignorée.',
   'io.lottie.duplicateId': 'L’id de nœud Lottie en double « {id} » a été remplacé.',
-  'io.lottie.animatedFillOpacity':
-    'L’opacité de remplissage animée de {path}.o n’est pas prise en charge ; sa première valeur a été utilisée.',
-  'io.lottie.animatedStrokeOpacity':
-    'L’opacité de contour animée de {path}.o n’est pas prise en charge ; sa première valeur a été utilisée.',
   'io.lottie.unknownLineCap': 'L’extrémité inconnue de {path}.lc a été remplacée par butt.',
   'io.lottie.unknownLineJoin': 'La jointure inconnue de {path}.lj a été remplacée par miter.',
   'io.lottie.animatedDashLengths':
     'Les longueurs de tirets animées de {path}.d ne sont pas prises en charge ; leurs premières valeurs ont été utilisées.',
   'io.lottie.unknownDashEntry': 'Entrée de tirets inconnue « {name} » ignorée dans {path}.d.',
-  'io.lottie.unsupportedGradient':
-    'La forme de dégradé de {path} n’est pas prise en charge et a été ignorée.',
+  'io.lottie.animatedGradient':
+    'Le dégradé animé à l’emplacement {path} n’est pas pris en charge. Sa première valeur a été utilisée.',
   'io.lottie.multipleFills':
     'Les remplissages multiples de {path} ont été réduits au premier remplissage pris en charge.',
   'io.lottie.multipleStrokes':
     'Les contours multiples de {path} ont été réduits au premier contour pris en charge.',
-  'io.lottie.animatedGeometry':
-    'La géométrie animée {shape} de {path} n’est pas prise en charge ; ses premières valeurs ont été utilisées.',
+  'io.lottie.animatedRoundCorners':
+    'L’arrondi animé des angles à l’emplacement {path} n’est pas pris en charge. Le premier rayon a été utilisé.',
+  'io.lottie.trimIndividually':
+    'L’opération « Raccorder les tracés » à l’emplacement {path} raccourcit les formes l’une après l’autre. Chaque forme a été raccourcie séparément.',
+  'io.lottie.mergeSeparate':
+    'La fusion des tracés à l’emplacement {path} n’a pas pu combiner les formes qui la précèdent. Elles ont été conservées séparément.',
+  'io.lottie.animatedRepeater':
+    'La répétition animée à l’emplacement {path} n’est pas prise en charge. Ses premières valeurs ont été utilisées.',
   'io.lottie.unsupportedShape': 'Type de forme « {type} » non pris en charge ignoré dans {path}.',
   'io.lottie.unsupportedLayer': 'Calque {type} « {name} » non pris en charge ignoré.',
-  'io.lottie.masksIgnored':
-    'Les masques du calque « {name} » ne sont pas pris en charge et ont été ignorés.',
   'io.lottie.matteIgnored':
     'Le cache du calque « {name} » n’est pas pris en charge et a été ignoré.',
-  'io.lottie.matteSourceIgnored':
-    'La source du cache du calque « {name} » n’est pas prise en charge et a été ignorée.',
   'io.lottie.threeDLayer': 'La transformation 3D du calque « {name} » a été importée en 2D.',
   'io.lottie.expressionsIgnored':
     'Les expressions du calque « {name} » ne sont pas prises en charge et ont été ignorées.',
   'io.lottie.version':
-    'La version Lottie « {version} » est en dehors du sous-ensemble 5.7.x visé ; les formes prises en charge ont été importées dans la mesure du possible.',
+    'La version « {version} » de Lottie ne fait pas partie de la série 5.x visée. Le contenu pris en charge a été importé dans la mesure du possible.',
+  'io.lottie.externalImage':
+    'L’image « {id} » du calque « {name} » est absente du fichier et a été omise.',
+  'io.lottie.missingPrecomposition':
+    'La précomposition « {id} » du calque « {name} » est introuvable et a été omise.',
+  'io.lottie.precompositionDepth':
+    'La précomposition « {id} » est imbriquée dans elle-même ou trop profondément. Elle a été omise.',
+  'io.lottie.timeRemapIgnored':
+    'Le remappage temporel du calque « {name} » n’est pas pris en charge. La précomposition suit sa propre chronologie.',
+  'io.lottie.textSimplified':
+    'Dans le calque de texte « {name} », le texte animé, les animateurs de texte, le texte sur un tracé et le retour automatique à la ligne dans les paragraphes ne sont pas pris en charge. Le premier texte du calque a été importé.',
+  'io.lottie.maskLeftOut':
+    'Les masques du calque « {name} » dans un mode autre qu’« Addition » ne sont pas pris en charge et ont été omis.',
+  'io.lottie.lumaMatte':
+    'Le cache par luminance du calque « {name} » a été remplacé par un cache alpha pour en approcher le rendu.',
+  'io.lottie.glyphsLeftOut':
+    'Les formes des glyphes de texte de Lottie ont été omises. Les calques de texte utilisent leurs polices.',
   'io.lottie.document3d':
     'Le document Lottie utilise des calques 3D ; le contenu de forme pris en charge a été importé en 2D.',
-  'io.lottie.unsupportedAsset': '{type} « {id} » non pris en charge ignoré.',
-  'io.lottie.fontsSkipped':
-    'Les polices et les glyphes de texte Lottie ne sont pas pris en charge et ont été ignorés.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Os',
   'bones.toolKey': 'B',

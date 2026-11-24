@@ -6,7 +6,7 @@
  * every edge's band and every corner's disc are joined with the region, or taken from it,
  * by the same `polygon-clipping` the boolean ops load on first use.
  */
-import { pathRegion, regionPathData, type Clipper, type MultiPolygon } from './boolean'
+import { pathRegion, regionPathData, type Clipper, type MultiPolygon } from '../engine/region'
 
 const IDENTITY = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
 /** Points on a corner's disc; the polygon stays within 1 % of the distance. */

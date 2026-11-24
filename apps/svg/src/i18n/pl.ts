@@ -548,10 +548,8 @@ export default {
     'Animacja „pathD” w węźle „{node}” zawiera wartość niebędącą ścieżką i została pominięta.',
   'io.lottie.incompatibleTopology':
     'Animacja ścieżki w węźle „{node}” ma niezgodną topologię wierzchołków i została wyeksportowana jako klatki kluczowe typu przytrzymanie.',
-  'io.lottie.gradientApproximation':
-    'Gradient {target} w węźle „{node}” został przybliżony jego pierwszym punktem.',
   'io.lottie.invalidGradientStop':
-    'Pierwszy punkt gradientu {target} w węźle „{node}” ma nieprawidłowy kolor i został pominięty.',
+    'Punkt gradientu {target} w węźle „{node}” ma nieprawidłowy kolor i został pominięty.',
   'io.lottie.invalidPaint':
     'Kolor {target} „{color}” w węźle „{node}” jest nieprawidłowy i został pominięty.',
   'io.lottie.nonColorAnimation':
@@ -569,16 +567,10 @@ export default {
   'io.lottie.expressionIgnored': 'Wyrażenie w {path} nie jest obsługiwane i zostało pominięte.',
   'io.lottie.splitPosition':
     'Położenie z rozdzielonymi wymiarami w {path}.p zostało połączone w ścieżki x/y.',
-  'io.lottie.animatedAnchor':
-    'Animowany punkt zakotwiczenia w {path}.a nie jest obsługiwany; użyto jego pierwszej wartości.',
   'io.lottie.animatedSkew':
     'Animowane pochylenie w {path} nie jest obsługiwane; użyto jego pierwszej wartości.',
   'io.lottie.skewIgnored': 'Pochylenie w {path} nie jest obsługiwane i zostało pominięte.',
   'io.lottie.duplicateId': 'Zduplikowany identyfikator węzła Lottie „{id}” został zastąpiony.',
-  'io.lottie.animatedFillOpacity':
-    'Animowane krycie wypełnienia w {path}.o nie jest obsługiwane; użyto jego pierwszej wartości.',
-  'io.lottie.animatedStrokeOpacity':
-    'Animowane krycie obrysu w {path}.o nie jest obsługiwane; użyto jego pierwszej wartości.',
   'io.lottie.unknownLineCap':
     'Nieznane zakończenie linii w {path}.lc zostało zastąpione zakończeniem płaskim.',
   'io.lottie.unknownLineJoin':
@@ -586,31 +578,47 @@ export default {
   'io.lottie.animatedDashLengths':
     'Animowane długości kresek w {path}.d nie są obsługiwane; użyto ich pierwszych wartości.',
   'io.lottie.unknownDashEntry': 'Nieznany wpis kreski „{name}” w {path}.d został pominięty.',
-  'io.lottie.unsupportedGradient':
-    'Kształt gradientu w {path} nie jest obsługiwany i został pominięty.',
+  'io.lottie.animatedGradient':
+    'Animowany gradient w {path} nie jest obsługiwany. Użyto jego pierwszej wartości.',
   'io.lottie.multipleFills':
     'Wiele wypełnień w {path} ograniczono do pierwszego obsługiwanego wypełnienia.',
   'io.lottie.multipleStrokes':
     'Wiele obrysów w {path} ograniczono do pierwszego obsługiwanego obrysu.',
-  'io.lottie.animatedGeometry':
-    'Animowana geometria kształtu {shape} w {path} nie jest obsługiwana; użyto jej pierwszych wartości.',
+  'io.lottie.animatedRoundCorners':
+    'Animowane zaokrąglanie narożników w {path} nie jest obsługiwane. Użyto pierwszej wartości promienia.',
+  'io.lottie.trimIndividually':
+    'Przycinanie ścieżek w {path} odbywa się kolejno dla wszystkich kształtów. Każdy kształt przycięto osobno.',
+  'io.lottie.mergeSeparate':
+    'Operacja scalania ścieżek w {path} nie mogła połączyć poprzedzających ją kształtów. Pozostawiono je osobno.',
+  'io.lottie.animatedRepeater':
+    'Animowany powielacz w {path} nie jest obsługiwany. Użyto jego pierwszych wartości.',
   'io.lottie.unsupportedShape': 'Nieobsługiwany typ kształtu „{type}” w {path} został pominięty.',
   'io.lottie.unsupportedLayer': 'Nieobsługiwana warstwa {type} „{name}” została pominięta.',
-  'io.lottie.masksIgnored': 'Maski na warstwie „{name}” nie są obsługiwane i zostały pominięte.',
   'io.lottie.matteIgnored':
     'Maska przezroczystości (matte) na warstwie „{name}” nie jest obsługiwana i została pominięta.',
-  'io.lottie.matteSourceIgnored':
-    'Źródło maski przezroczystości (matte) na warstwie „{name}” nie jest obsługiwane i zostało pominięte.',
   'io.lottie.threeDLayer': 'Przekształcenie 3D na warstwie „{name}” zostało zaimportowane jako 2D.',
   'io.lottie.expressionsIgnored':
     'Wyrażenia na warstwie „{name}” nie są obsługiwane i zostały pominięte.',
   'io.lottie.version':
-    'Wersja Lottie „{version}” wykracza poza docelowy podzbiór 5.7.x; obsługiwane kształty zaimportowano, o ile było to możliwe.',
+    'Wersja Lottie „{version}” wykracza poza docelowy format 5.x. Obsługiwaną zawartość zaimportowano w miarę możliwości.',
+  'io.lottie.externalImage':
+    'Obraz „{id}” warstwy „{name}” nie jest osadzony w pliku, więc został pominięty.',
+  'io.lottie.missingPrecomposition':
+    'Brakuje prekompozycji „{id}” warstwy „{name}”, więc została pominięta.',
+  'io.lottie.precompositionDepth':
+    'Prekompozycja „{id}” jest zagnieżdżona sama w sobie lub zbyt głęboko, więc została pominięta.',
+  'io.lottie.timeRemapIgnored':
+    'Remapowanie czasu na warstwie „{name}” nie jest obsługiwane. Prekompozycja odtwarza się według własnej osi czasu.',
+  'io.lottie.textSimplified':
+    'W warstwie tekstowej „{name}” nie są obsługiwane animowany tekst, animatory tekstu, tekst na ścieżce ani zawijanie tekstu w akapitach. Zaimportowano jej pierwszy tekst.',
+  'io.lottie.maskLeftOut':
+    'Na warstwie „{name}” obsługiwane są tylko maski w trybie „Dodaj”. Pozostałe maski pominięto.',
+  'io.lottie.lumaMatte':
+    'Na warstwie „{name}” maskę przezroczystości opartą na luminancji przybliżono maską opartą na kanale alfa.',
+  'io.lottie.glyphsLeftOut':
+    'Pominięto kształty glifów tekstu Lottie. Warstwy tekstowe korzystają ze swoich czcionek.',
   'io.lottie.document3d':
     'Dokument Lottie używa warstw 3D; obsługiwaną zawartość kształtów zaimportowano jako 2D.',
-  'io.lottie.unsupportedAsset': 'Nieobsługiwany zasób {type} „{id}” został pominięty.',
-  'io.lottie.fontsSkipped':
-    'Czcionki i glify tekstu Lottie nie są obsługiwane i zostały pominięte.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Kość',
   'bones.toolKey': 'B',

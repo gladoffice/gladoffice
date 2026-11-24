@@ -547,10 +547,8 @@ export default {
     'Animatie “pathD” op knooppunt “{node}” bevat een waarde die geen pad is en is overgeslagen.',
   'io.lottie.incompatibleTopology':
     'De padanimatie op knooppunt “{node}” heeft een incompatibele hoekpunttopologie en is geëxporteerd als hold-keyframes.',
-  'io.lottie.gradientApproximation':
-    'Het verloop van {target} op knooppunt “{node}” is benaderd met de eerste stop.',
   'io.lottie.invalidGradientStop':
-    'De eerste verloopstop van {target} op knooppunt “{node}” heeft een ongeldige kleur en is overgeslagen.',
+    'Een verloopstop van {target} op knooppunt “{node}” heeft een ongeldige kleur en is overgeslagen.',
   'io.lottie.invalidPaint':
     'De kleur “{color}” van {target} op knooppunt “{node}” is ongeldig en is overgeslagen.',
   'io.lottie.nonColorAnimation':
@@ -568,45 +566,54 @@ export default {
   'io.lottie.expressionIgnored': 'De expressie op {path} wordt niet ondersteund en is genegeerd.',
   'io.lottie.splitPosition':
     'De positie met gesplitste dimensies op {path}.p is gecombineerd tot x/y-sporen.',
-  'io.lottie.animatedAnchor':
-    'Een geanimeerd ankerpunt op {path}.a wordt niet ondersteund; de eerste waarde is gebruikt.',
   'io.lottie.animatedSkew':
     'Geanimeerde scheeftrekking bij {path} wordt niet ondersteund; de eerste waarde is gebruikt.',
   'io.lottie.skewIgnored': 'De scheeftrekking op {path} wordt niet ondersteund en is genegeerd.',
   'io.lottie.duplicateId': 'Dubbele Lottie-knooppunt-id “{id}” is vervangen.',
-  'io.lottie.animatedFillOpacity':
-    'Geanimeerde vuldekking op {path}.o wordt niet ondersteund; de eerste waarde is gebruikt.',
-  'io.lottie.animatedStrokeOpacity':
-    'Geanimeerde lijndekking op {path}.o wordt niet ondersteund; de eerste waarde is gebruikt.',
   'io.lottie.unknownLineCap': 'Onbekend lijneinde op {path}.lc is vervangen door vlak (butt).',
   'io.lottie.unknownLineJoin': 'Onbekende hoekstijl op {path}.lj is vervangen door punt (miter).',
   'io.lottie.animatedDashLengths':
     'Geanimeerde streeplengtes op {path}.d worden niet ondersteund; de eerste waarden zijn gebruikt.',
   'io.lottie.unknownDashEntry': 'Onbekende streepinvoer “{name}” op {path}.d is genegeerd.',
-  'io.lottie.unsupportedGradient':
-    'De verloopvorm op {path} wordt niet ondersteund en is overgeslagen.',
+  'io.lottie.animatedGradient':
+    'Het geanimeerde verloop op {path} wordt niet ondersteund. De eerste waarde is gebruikt.',
   'io.lottie.multipleFills':
     'Meerdere vullingen op {path} zijn teruggebracht tot de eerste ondersteunde vulling.',
   'io.lottie.multipleStrokes':
     'Meerdere lijnen op {path} zijn teruggebracht tot de eerste ondersteunde lijn.',
-  'io.lottie.animatedGeometry':
-    'Geanimeerde geometrie van {shape} op {path} wordt niet ondersteund; de eerste waarden zijn gebruikt.',
+  'io.lottie.animatedRoundCorners':
+    'De geanimeerde hoekafronding op {path} wordt niet ondersteund. De eerste straal is gebruikt.',
+  'io.lottie.trimIndividually':
+    'De bewerking “Paden inkorten” op {path} kort de vormen na elkaar in. Elke vorm is afzonderlijk ingekort.',
+  'io.lottie.mergeSeparate':
+    'Bij het samenvoegen van paden op {path} konden de voorafgaande vormen niet worden gecombineerd. Ze zijn apart gebleven.',
+  'io.lottie.animatedRepeater':
+    'De geanimeerde herhaler op {path} wordt niet ondersteund. De eerste waarden zijn gebruikt.',
   'io.lottie.unsupportedShape': 'Niet-ondersteund vormtype “{type}” op {path} is overgeslagen.',
   'io.lottie.unsupportedLayer': 'Niet-ondersteunde laag van type {type} “{name}” is overgeslagen.',
-  'io.lottie.masksIgnored': 'Maskers op laag “{name}” worden niet ondersteund en zijn genegeerd.',
   'io.lottie.matteIgnored': 'De matte op laag “{name}” wordt niet ondersteund en is genegeerd.',
-  'io.lottie.matteSourceIgnored':
-    'De mattebron op laag “{name}” wordt niet ondersteund en is genegeerd.',
   'io.lottie.threeDLayer': 'De 3D-transformatie op laag “{name}” is als 2D geïmporteerd.',
   'io.lottie.expressionsIgnored':
     'Expressies op laag “{name}” worden niet ondersteund en zijn genegeerd.',
   'io.lottie.version':
-    'Lottie-versie “{version}” valt buiten de beoogde 5.7.x-subset; ondersteunde vormen zijn waar mogelijk geïmporteerd.',
+    'Lottie-versie “{version}” valt buiten de beoogde 5.x-reeks. Ondersteunde inhoud is waar mogelijk geïmporteerd.',
+  'io.lottie.externalImage':
+    'Afbeelding “{id}” van laag “{name}” staat niet in het bestand en is weggelaten.',
+  'io.lottie.missingPrecomposition':
+    'Precompositie “{id}” van laag “{name}” ontbreekt en is weggelaten.',
+  'io.lottie.precompositionDepth':
+    'Precompositie “{id}” is in zichzelf of te diep genest en is weggelaten.',
+  'io.lottie.timeRemapIgnored':
+    'Het opnieuw toewijzen van tijd op laag “{name}” wordt niet ondersteund. De precompositie wordt volgens haar eigen tijdlijn afgespeeld.',
+  'io.lottie.textSimplified':
+    'Op tekstlaag “{name}” worden geanimeerde tekst, tekstanimators, tekst op een pad en automatische regelafbreking in alinea’s niet ondersteund. De eerste tekst van de laag is geïmporteerd.',
+  'io.lottie.maskLeftOut':
+    'Maskers op laag “{name}” met een andere modus dan “Toevoegen” worden niet ondersteund en zijn weggelaten.',
+  'io.lottie.lumaMatte': 'De luma-matte op laag “{name}” is benaderd met een alfa-matte.',
+  'io.lottie.glyphsLeftOut':
+    'De glyphvormen van Lottie-tekst zijn weggelaten. Tekstlagen gebruiken hun eigen lettertypen.',
   'io.lottie.document3d':
     'Het Lottie-document gebruikt 3D-lagen; ondersteunde vormeninhoud is als 2D geïmporteerd.',
-  'io.lottie.unsupportedAsset': 'Niet-ondersteund {type} “{id}” is overgeslagen.',
-  'io.lottie.fontsSkipped':
-    'Lottie-lettertypen en tekstglyphs worden niet ondersteund en zijn overgeslagen.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Bot',
   'bones.toolKey': 'B',

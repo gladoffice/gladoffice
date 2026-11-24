@@ -6,7 +6,7 @@
  * polygons. The result is one path at the first shape's place with its style.
  */
 import { OpError } from '@gladoffice/platform/op-catalog'
-import { flattenPathData } from '../engine/flatten'
+import { pathRegion, regionPathData, type Clipper, type MultiPolygon } from '../engine/region'
 import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
 import { BOOLEAN_MODES, isCombinable, type BooleanMode } from '../model/boolean'
 import { createPath } from '../model/factories'
@@ -16,39 +16,14 @@ import {
   getNodeWorldMatrix,
   invertMatrix,
   matrixForTransform,
+  transformPaint,
 } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
-import type { NodeId, Paint, PathNode, Project, SceneNode, Vec2 } from '../model/types'
+import type { NodeId, PathNode, Project, SceneNode, Vec2 } from '../model/types'
 import { RemoveNodesCommand } from '../store/structure-commands'
 
 export { BOOLEAN_MODES, type BooleanMode }
-
-type Pair = [number, number]
-type Ring = Pair[]
-type Polygon = Ring[]
-export type MultiPolygon = Polygon[]
-type Geom = Polygon | MultiPolygon
-/** The functions of `polygon-clipping` the ops use. */
-export interface Clipper {
-  union(geom: Geom, ...geoms: Geom[]): MultiPolygon
-  intersection(geom: Geom, ...geoms: Geom[]): MultiPolygon
-  difference(subject: Geom, ...clips: Geom[]): MultiPolygon
-  xor(geom: Geom, ...geoms: Geom[]): MultiPolygon
-}
-
-let loading: Promise<Clipper> | undefined
-/** `polygon-clipping`, imported the first time a boolean op runs. */
-export function loadClipper(): Promise<Clipper> {
-  loading ??= import('polygon-clipping').then(
-    (module) => ((module as unknown as { default?: Clipper }).default ?? module) as Clipper,
-    (error: unknown) => {
-      // a failed load (offline, a new deploy) is tried again next time
-      loading = undefined
-      throw error
-    },
-  )
-  return loading
-}
+export { loadClipper, type Clipper, type MultiPolygon } from '../engine/region'
 
 /** Why a node cannot take part in a boolean op (`model/boolean.ts`), or null when it can. */
 export function booleanRefusal(node: SceneNode): string | null {
@@ -67,18 +42,6 @@ export function booleanRefusal(node: SceneNode): string | null {
   }
 }
 
-function signedArea(ring: Vec2[]): number {
-  let sum = 0
-  for (let i = 0; i < ring.length; i++) {
-    const a = ring[i]!
-    const b = ring[(i + 1) % ring.length]!
-    sum += a.x * b.y - b.x * a.y
-  }
-  return sum / 2
-}
-
-const asPolygon = (ring: Vec2[]): Polygon => [ring.map((p): Pair => [p.x, p.y])]
-
 /** The outline of a node in artboard px, as one region (its fill rule applied). */
 function nodeRegion(project: Project, node: SceneNode, clip: Clipper): MultiPolygon {
   const d = node.type === 'path' ? node.d : isConvertibleToPath(node) ? shapeToPathData(node) : ''
@@ -90,73 +53,6 @@ function nodeRegion(project: Project, node: SceneNode, clip: Clipper): MultiPoly
   )
   if (!region) throw new OpError(`the path data of "${node.id}" cannot be read`)
   return region
-}
-
-/** Path data in the space `matrix` maps from, as one region (its fill rule applied); null when unreadable. */
-export function pathRegion(
-  d: string,
-  matrix: Matrix,
-  fillRule: string | undefined,
-  clip: Clipper,
-): MultiPolygon | null {
-  const rings = flattenPathData(d, matrix)
-  if (!rings) return null
-  if (rings.length === 0) return []
-  if (fillRule === 'evenodd') {
-    const [first, ...rest] = rings.map(asPolygon)
-    return clip.xor(first!, ...rest)
-  }
-  // non-zero: rings wound like the largest one fill, rings wound against it cut holes
-  const largest = rings.reduce((a, b) =>
-    Math.abs(signedArea(b)) > Math.abs(signedArea(a)) ? b : a,
-  )
-  const sign = Math.sign(signedArea(largest))
-  const filled = rings.filter((ring) => Math.sign(signedArea(ring)) !== -sign).map(asPolygon)
-  const holes = rings.filter((ring) => Math.sign(signedArea(ring)) === -sign).map(asPolygon)
-  if (!filled.length) return []
-  const body = clip.union(filled[0]!, ...filled.slice(1))
-  return holes.length ? clip.difference(body, ...holes) : body
-}
-
-const round = (value: number) => {
-  const rounded = Math.round(value * 100) / 100
-  return Object.is(rounded, -0) ? 0 : rounded
-}
-
-/** Path data for a region: one subpath per ring, holes kept. */
-export function regionPathData(region: MultiPolygon, toLocal: Matrix): string {
-  const parts: string[] = []
-  for (const polygon of region)
-    for (const ring of polygon) {
-      const points = ring.slice(0, samePair(ring[0]!, ring.at(-1)!) ? -1 : undefined)
-      if (points.length < 3) continue
-      parts.push(
-        points
-          .map(([x, y], i) => {
-            const p = applyMatrix(toLocal, { x, y })
-            return `${i === 0 ? 'M' : 'L'}${round(p.x)} ${round(p.y)}`
-          })
-          .join(' ') + ' Z',
-      )
-    }
-  return parts.join(' ')
-}
-
-const samePair = (a: Pair, b: Pair) => a[0] === b[0] && a[1] === b[1]
-
-/** A gradient's points (and a radial one's radius) moved from the shape's own space into its parent's. */
-function paintInParent(paint: Paint, matrix: Matrix): Paint {
-  if (paint.kind === 'linear-gradient')
-    return { ...paint, from: applyMatrix(matrix, paint.from), to: applyMatrix(matrix, paint.to) }
-  if (paint.kind !== 'radial-gradient') return paint
-  // the radius scales with the matrix's area (a non-uniform scale keeps a circle)
-  const scale = Math.sqrt(Math.abs(matrix.a * matrix.d - matrix.b * matrix.c))
-  return {
-    ...paint,
-    center: applyMatrix(matrix, paint.center),
-    radius: paint.radius * scale,
-    ...(paint.focal ? { focal: applyMatrix(matrix, paint.focal) } : {}),
-  }
 }
 
 /**
@@ -199,8 +95,10 @@ export function booleanShapes(
       name: result.name ?? lead.name,
       d,
       opacity: lead.opacity,
-      fill: paintInParent(lead.fill, own),
-      stroke: lead.stroke ? { ...lead.stroke, paint: paintInParent(lead.stroke.paint, own) } : null,
+      fill: transformPaint(lead.fill, own),
+      stroke: lead.stroke
+        ? { ...lead.stroke, paint: transformPaint(lead.stroke.paint, own) }
+        : null,
       transform: { anchorX: box.x, anchorY: box.y },
       ...(holes ? { attrs: { 'fill-rule': 'evenodd' } } : {}),
     }),

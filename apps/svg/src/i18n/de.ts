@@ -550,10 +550,8 @@ export default {
     'Animation „pathD“ am Knoten „{node}“ enthält einen Wert, der kein Pfad ist, und wurde übersprungen.',
   'io.lottie.incompatibleTopology':
     'Die Pfadanimation am Knoten „{node}“ hat eine inkompatible Eckpunkt-Topologie und wurde als Halten-Keyframes exportiert.',
-  'io.lottie.gradientApproximation':
-    'Der Verlauf von {target} am Knoten „{node}“ wurde mit seinem ersten Farbstopp angenähert.',
   'io.lottie.invalidGradientStop':
-    'Der erste Farbstopp des Verlaufs von {target} am Knoten „{node}“ hat eine ungültige Farbe und wurde übersprungen.',
+    'Ein Farbstopp des Verlaufs von {target} am Knoten „{node}“ hat eine ungültige Farbe und wurde übersprungen.',
   'io.lottie.invalidPaint':
     'Die Farbe „{color}“ von {target} am Knoten „{node}“ ist ungültig und wurde übersprungen.',
   'io.lottie.nonColorAnimation':
@@ -572,51 +570,60 @@ export default {
     'Der Ausdruck bei {path} wird nicht unterstützt und wurde ignoriert.',
   'io.lottie.splitPosition':
     'Die Position mit getrennten Dimensionen bei {path}.p wurde in x/y-Spuren zusammengeführt.',
-  'io.lottie.animatedAnchor':
-    'Ein animierter Ankerpunkt bei {path}.a wird nicht unterstützt; sein erster Wert wurde verwendet.',
   'io.lottie.animatedSkew':
     'Animierte Neigung bei {path} wird nicht unterstützt; ihr erster Wert wurde verwendet.',
   'io.lottie.skewIgnored':
     'Die Neigungstransformation bei {path} wird nicht unterstützt und wurde ignoriert.',
   'io.lottie.duplicateId': 'Doppelte Lottie-Knoten-ID „{id}“ wurde ersetzt.',
-  'io.lottie.animatedFillOpacity':
-    'Eine animierte Flächendeckkraft bei {path}.o wird nicht unterstützt; ihr erster Wert wurde verwendet.',
-  'io.lottie.animatedStrokeOpacity':
-    'Eine animierte Konturdeckkraft bei {path}.o wird nicht unterstützt; ihr erster Wert wurde verwendet.',
   'io.lottie.unknownLineCap': 'Unbekanntes Linienende bei {path}.lc wurde durch „butt“ ersetzt.',
   'io.lottie.unknownLineJoin': 'Unbekannte Eckenform bei {path}.lj wurde durch „miter“ ersetzt.',
   'io.lottie.animatedDashLengths':
     'Animierte Strichlängen bei {path}.d werden nicht unterstützt; ihre ersten Werte wurden verwendet.',
   'io.lottie.unknownDashEntry':
     'Unbekannter Strichelungseintrag „{name}“ bei {path}.d wurde ignoriert.',
-  'io.lottie.unsupportedGradient':
-    'Die Verlaufsform bei {path} wird nicht unterstützt und wurde übersprungen.',
+  'io.lottie.animatedGradient':
+    'Der animierte Verlauf bei {path} wird nicht unterstützt. Sein erster Wert wurde verwendet.',
   'io.lottie.multipleFills':
     'Mehrere Flächen bei {path} wurden auf die erste unterstützte Fläche reduziert.',
   'io.lottie.multipleStrokes':
     'Mehrere Konturen bei {path} wurden auf die erste unterstützte Kontur reduziert.',
-  'io.lottie.animatedGeometry':
-    'Eine animierte Geometrie vom Typ {shape} bei {path} wird nicht unterstützt; ihre ersten Werte wurden verwendet.',
+  'io.lottie.animatedRoundCorners':
+    'Die animierte Eckenrundung bei {path} wird nicht unterstützt. Der erste Radius wurde verwendet.',
+  'io.lottie.trimIndividually':
+    'Die Funktion „Pfade trimmen“ bei {path} kürzt die Formen nacheinander. Jede Form wurde einzeln gekürzt.',
+  'io.lottie.mergeSeparate':
+    'Beim Zusammenführen der Pfade bei {path} konnten die vorangehenden Formen nicht verbunden werden. Sie blieben getrennt.',
+  'io.lottie.animatedRepeater':
+    'Der animierte Wiederholer bei {path} wird nicht unterstützt. Seine ersten Werte wurden verwendet.',
   'io.lottie.unsupportedShape':
     'Der nicht unterstützte Formtyp „{type}“ bei {path} wurde übersprungen.',
   'io.lottie.unsupportedLayer':
     'Die nicht unterstützte Ebene „{name}“ vom Typ {type} wurde übersprungen.',
-  'io.lottie.masksIgnored':
-    'Masken auf der Ebene „{name}“ werden nicht unterstützt und wurden ignoriert.',
   'io.lottie.matteIgnored':
     'Das Matte auf der Ebene „{name}“ wird nicht unterstützt und wurde ignoriert.',
-  'io.lottie.matteSourceIgnored':
-    'Die Matte-Quelle auf der Ebene „{name}“ wird nicht unterstützt und wurde ignoriert.',
   'io.lottie.threeDLayer': 'Die 3D-Transformation auf der Ebene „{name}“ wurde als 2D importiert.',
   'io.lottie.expressionsIgnored':
     'Ausdrücke auf der Ebene „{name}“ werden nicht unterstützt und wurden ignoriert.',
   'io.lottie.version':
-    'Die Lottie-Version „{version}“ liegt außerhalb der anvisierten 5.7.x-Teilmenge; unterstützte Formen wurden nach Möglichkeit importiert.',
+    'Die Lottie-Version „{version}“ liegt außerhalb der vorgesehenen Versionsreihe 5.x. Unterstützte Inhalte wurden soweit möglich importiert.',
+  'io.lottie.externalImage':
+    'Das Bild „{id}“ der Ebene „{name}“ ist nicht in der Datei enthalten und wurde ausgelassen.',
+  'io.lottie.missingPrecomposition':
+    'Die Unterkomposition „{id}“ der Ebene „{name}“ fehlt und wurde ausgelassen.',
+  'io.lottie.precompositionDepth':
+    'Die Unterkomposition „{id}“ ist in sich selbst oder zu tief verschachtelt und wurde ausgelassen.',
+  'io.lottie.timeRemapIgnored':
+    'Die Zeit-Neuzuordnung auf der Ebene „{name}“ wird nicht unterstützt. Die Unterkomposition folgt beim Abspielen ihrer eigenen Zeitleiste.',
+  'io.lottie.textSimplified':
+    'Auf der Textebene „{name}“ werden animierter Text, Textanimatoren, Text auf einem Pfad und automatische Zeilenumbrüche in Absätzen nicht unterstützt. Der erste Text der Ebene wurde importiert.',
+  'io.lottie.maskLeftOut':
+    'Masken auf der Ebene „{name}“ mit einem anderen Modus als „Addieren“ werden nicht unterstützt und wurden ausgelassen.',
+  'io.lottie.lumaMatte':
+    'Das Luma-Matte auf der Ebene „{name}“ wurde näherungsweise durch ein Alpha-Matte ersetzt.',
+  'io.lottie.glyphsLeftOut':
+    'Die Glyphenformen des Lottie-Texts wurden ausgelassen. Die Textebenen verwenden ihre eigenen Schriften.',
   'io.lottie.document3d':
     'Das Lottie-Dokument verwendet 3D-Ebenen; unterstützte Forminhalte wurden als 2D importiert.',
-  'io.lottie.unsupportedAsset': 'Das nicht unterstützte Element {type} „{id}“ wurde übersprungen.',
-  'io.lottie.fontsSkipped':
-    'Lottie-Schriften und Text-Glyphen werden nicht unterstützt und wurden übersprungen.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Knochen',
   'bones.toolKey': 'B',

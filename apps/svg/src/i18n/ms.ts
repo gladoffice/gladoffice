@@ -544,10 +544,8 @@ export default {
     'Animasi “pathD” pada nod “{node}” mengandungi nilai bukan laluan dan telah dilangkau.',
   'io.lottie.incompatibleTopology':
     'Animasi laluan pada nod “{node}” mempunyai topologi verteks yang tidak serasi dan telah dieksport sebagai bingkai kunci tahan.',
-  'io.lottie.gradientApproximation':
-    'Kecerunan {target} pada nod “{node}” telah dianggarkan dengan perhentian pertamanya.',
   'io.lottie.invalidGradientStop':
-    'Perhentian kecerunan {target} pertama pada nod “{node}” mempunyai warna tidak sah dan telah dilangkau.',
+    'Satu perhentian kecerunan {target} pada nod “{node}” mempunyai warna tidak sah dan telah dilangkau.',
   'io.lottie.invalidPaint':
     'Warna {target} “{color}” pada nod “{node}” tidak sah dan telah dilangkau.',
   'io.lottie.nonColorAnimation':
@@ -565,16 +563,10 @@ export default {
   'io.lottie.expressionIgnored': 'Ungkapan pada {path} tidak disokong dan telah diabaikan.',
   'io.lottie.splitPosition':
     'Kedudukan dimensi terpisah pada {path}.p telah digabungkan menjadi trek x/y.',
-  'io.lottie.animatedAnchor':
-    'Titik sauh teranimasi pada {path}.a tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.animatedSkew':
     'Condong teranimasi pada {path} tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.skewIgnored': 'Transformasi condong pada {path} tidak disokong dan telah diabaikan.',
   'io.lottie.duplicateId': 'ID nod Lottie pendua “{id}” telah diganti.',
-  'io.lottie.animatedFillOpacity':
-    'Kelegapan isian teranimasi pada {path}.o tidak disokong; nilai pertamanya digunakan.',
-  'io.lottie.animatedStrokeOpacity':
-    'Kelegapan strok teranimasi pada {path}.o tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.unknownLineCap':
     'Hujung garisan tidak dikenali pada {path}.lc telah diganti dengan tumpul.',
   'io.lottie.unknownLineJoin':
@@ -583,30 +575,47 @@ export default {
     'Panjang sengkang teranimasi pada {path}.d tidak disokong; nilai pertamanya digunakan.',
   'io.lottie.unknownDashEntry':
     'Entri sengkang tidak dikenali “{name}” pada {path}.d telah diabaikan.',
-  'io.lottie.unsupportedGradient':
-    'Bentuk kecerunan pada {path} tidak disokong dan telah dilangkau.',
+  'io.lottie.animatedGradient':
+    'Kecerunan teranimasi pada {path} tidak disokong. Nilai pertamanya digunakan.',
   'io.lottie.multipleFills':
     'Berbilang isian pada {path} telah dikurangkan kepada isian pertama yang disokong.',
   'io.lottie.multipleStrokes':
     'Berbilang strok pada {path} telah dikurangkan kepada strok pertama yang disokong.',
-  'io.lottie.animatedGeometry':
-    'Geometri {shape} teranimasi pada {path} tidak disokong; nilai pertamanya digunakan.',
+  'io.lottie.animatedRoundCorners':
+    'Pembulatan bucu teranimasi pada {path} tidak disokong. Jejari pertamanya digunakan.',
+  'io.lottie.trimIndividually':
+    'Pemangkasan laluan pada {path} memangkas bentuk satu demi satu. Setiap bentuk dipangkas secara berasingan.',
+  'io.lottie.mergeSeparate':
+    'Penggabungan laluan pada {path} tidak dapat menyatukan bentuk yang mendahuluinya. Bentuk tersebut dikekalkan secara berasingan.',
+  'io.lottie.animatedRepeater':
+    'Pengulang teranimasi pada {path} tidak disokong. Nilai-nilai pertamanya digunakan.',
   'io.lottie.unsupportedShape':
     'Jenis bentuk “{type}” yang tidak disokong pada {path} telah dilangkau.',
   'io.lottie.unsupportedLayer': 'Lapisan {type} “{name}” yang tidak disokong telah dilangkau.',
-  'io.lottie.masksIgnored': 'Topeng pada lapisan “{name}” tidak disokong dan telah diabaikan.',
   'io.lottie.matteIgnored': 'Matte pada lapisan “{name}” tidak disokong dan telah diabaikan.',
-  'io.lottie.matteSourceIgnored':
-    'Sumber matte pada lapisan “{name}” tidak disokong dan telah diabaikan.',
   'io.lottie.threeDLayer': 'Transformasi 3D pada lapisan “{name}” telah diimport sebagai 2D.',
   'io.lottie.expressionsIgnored':
     'Ungkapan pada lapisan “{name}” tidak disokong dan telah diabaikan.',
   'io.lottie.version':
-    'Versi Lottie “{version}” berada di luar subset 5.7.x yang disasarkan; bentuk yang disokong diimport jika boleh.',
+    'Versi Lottie “{version}” di luar format 5.x yang disasarkan. Kandungan yang disokong diimport setakat yang boleh.',
+  'io.lottie.externalImage':
+    'Imej “{id}” bagi lapisan “{name}” tiada dalam fail dan tidak disertakan.',
+  'io.lottie.missingPrecomposition':
+    'Prakomposisi “{id}” bagi lapisan “{name}” tidak ditemui dan tidak disertakan.',
+  'io.lottie.precompositionDepth':
+    'Prakomposisi “{id}” tidak disertakan kerana tersarang dalam dirinya sendiri atau terlalu dalam.',
+  'io.lottie.timeRemapIgnored':
+    'Pemetaan semula masa pada lapisan “{name}” tidak disokong. Prakomposisi dimainkan mengikut masanya sendiri.',
+  'io.lottie.textSimplified':
+    'Pada lapisan teks “{name}”, teks teranimasi, animator teks, teks pada laluan dan balutan teks perenggan tidak disokong. Teks pertama pada lapisan ini diimport.',
+  'io.lottie.maskLeftOut':
+    'Topeng pada lapisan “{name}” yang menggunakan mod selain Tambah tidak disokong dan tidak disertakan.',
+  'io.lottie.lumaMatte':
+    'Matte alfa digunakan sebagai anggaran bagi matte luminans pada lapisan “{name}”.',
+  'io.lottie.glyphsLeftOut':
+    'Bentuk glif teks Lottie tidak disertakan. Lapisan teks menggunakan fon masing-masing.',
   'io.lottie.document3d':
     'Dokumen Lottie menggunakan lapisan 3D; kandungan bentuk yang disokong telah diimport sebagai 2D.',
-  'io.lottie.unsupportedAsset': '{type} “{id}” yang tidak disokong telah dilangkau.',
-  'io.lottie.fontsSkipped': 'Fon dan glif teks Lottie tidak disokong dan telah dilangkau.',
   // Bones (docs/spec/svg-bones.md)
   'bones.tool': 'Tulang',
   'bones.toolKey': 'B',
