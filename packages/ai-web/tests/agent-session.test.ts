@@ -8,6 +8,7 @@ import { forgetConfiguration, setConfiguration } from '../src/settings'
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
 import { config, deferred, editor, response } from './agent-session-fixtures'
+import { session as aiSession } from '../src/settings-session'
 const sessions: AgentSession[] = []
 function session(surface: AgentSurface, fetch: typeof globalThis.fetch, sessionId = 'session') {
   const value = createAgentSession({ surface, sessionId, fetch })
@@ -217,7 +218,7 @@ describe('shared agent session with the real loop', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
   it('hydrates a remembered provider on open without a Send or request', async () => {
-    vi.stubGlobal('__gladofficeAiSessionVault', undefined)
+    aiSession.configuration = undefined
     store.get.mockResolvedValueOnce({ ...config, remember: true })
     const editorState = editor()
     const fetch = vi.fn()
@@ -312,7 +313,7 @@ describe('shared agent session with the real loop', () => {
     expect(agent.snapshot.messages[0]).toMatchObject({ images: [{ base64: 'AA==' }] })
   })
   it('the first explicit Send can await fresh remembered access without being canceled', async () => {
-    vi.stubGlobal('__gladofficeAiSessionVault', undefined)
+    aiSession.configuration = undefined
     const saved = deferred<typeof config>()
     store.get.mockReturnValueOnce(saved.promise)
     const editorState = editor()

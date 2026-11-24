@@ -25,8 +25,14 @@ probe. Tests: `tests/acp-*.test.ts`, with a test-only Node agent host
 
 ## Storage and security
 
-- Keys start in page memory, shared with same-origin editor frames through the
-  top-level page's in-memory vault. No key is sent with a shell `postMessage`.
+- Keys start in page memory, in the shell (the top page) only: a module-scoped
+  object (`src/settings-session.ts`), never a window global. Editor frames get a
+  key-free configuration (the key reads `KEY_HELD_BY_SHELL`) and send their provider
+  requests through the shell (`window.__gladofficeAiShell`, frozen and not replaceable),
+  which puts the key into the headers only for the configured provider's origin.
+  No key crosses into a frame or a `postMessage` (docs/spec/ai.md, Keys stay in the shell).
+- Only the shell reads or writes the remembered configuration (IndexedDB or the
+  desktop keychain).
 - Only an explicit “Remember my key” choice writes a key through
   `@gladoffice/platform.settings` to browser-local IndexedDB. Unchecking it removes
   a previously remembered copy. Forget removes the saved configuration.

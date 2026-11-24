@@ -108,13 +108,6 @@ beforeEach(async () => {
     Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
   )
   vi.stubGlobal('fetch', vi.fn())
-  for (const key of [
-    '__gladofficeAiSessionVault',
-    '__gladofficeAiSessionRevision',
-    '__gladofficeAiConfigurationListeners',
-    '__gladofficeAiAccessListeners',
-  ])
-    delete (window as unknown as Record<string, unknown>)[key]
   workspace = await import('../src/lib/workspace.svelte')
   settings = await import('@gladoffice/ai-web/settings')
 })

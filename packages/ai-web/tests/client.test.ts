@@ -8,6 +8,7 @@ import {
   validateConfiguration,
 } from '../src/settings'
 import type { AiConfiguration, CompletionRequest } from '../src/types'
+import { session } from '../src/settings-session'
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
 const config: AiConfiguration = {
@@ -271,7 +272,7 @@ describe('explicit local key storage', () => {
   })
   it('does not resurrect a forgotten key from a previously started storage read', async () => {
     storage()
-    vi.stubGlobal('__gladofficeAiSessionVault', undefined)
+    session.configuration = undefined
     let resolve!: (configuration: AiConfiguration) => void
     store.get.mockImplementation(
       () =>
