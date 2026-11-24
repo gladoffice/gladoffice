@@ -118,6 +118,8 @@ async function layered(width: number, height: number, layers: LayerData[], type:
   const fitted = (await import('./size/fit-editor')).fitLayersToEditor(width, height, layers)
   const [w, h] = [fitted.width, fitted.height]
   let sized = fitted.layers
+  // a text layer's side of Move and the free transform loads with it (src/text/commit.ts)
+  if (sized.some((l) => l.text)) await import('./text/commit')
   // the texts of type layers scale with the picture (src/formats/psd-text.ts)
   if (w !== width && sized.some((l) => l.text)) {
     const { scaleSource } = await import('./formats/psd-text')

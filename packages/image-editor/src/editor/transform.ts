@@ -100,19 +100,14 @@ export function commitTransform(ed: EditorState) {
 }
 /**
  * a shape layer moved or transformed without a selection keeps its geometry, mapped; a text
- * layer keeps its text when it was only moved, else the step rasterizes it (Text stays editable)
+ * layer its text, moved or in its transform (src/text/commit.ts, loaded with every text
+ * layer), else the step rasterizes it (Text stays editable)
  */
 function mapShape(ed: EditorState, edit: TileEdit, box: Box, quad: Quad) {
   const { doc } = ed
   if (doc.selection) return
   if (doc.layer.shape) shapeMoves.map?.(doc, edit, box, quad)
-  else if (doc.layer.text && !isMove(box, quad)) withShape(edit, doc.layer)
-}
-/** true when `quad` is `box` moved, neither scaled, turned, flipped nor warped */
-function isMove(box: Box, quad: Quad): boolean {
-  const from = boxQuad(box)
-  const [dx, dy] = [quad[0][0] - from[0][0], quad[0][1] - from[0][1]]
-  return quad.every(([x, y], i) => Math.abs(x - from[i]![0] - dx) < 1e-6 && Math.abs(y - from[i]![1] - dy) < 1e-6)
+  else if (doc.layer.text && !shapeMoves.text?.(doc, edit, box, quad)) withShape(edit, doc.layer)
 }
 export function cancelTransform(ed: EditorState) {
   const { doc, moving } = ed

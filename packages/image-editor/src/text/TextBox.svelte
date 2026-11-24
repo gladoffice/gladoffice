@@ -28,7 +28,13 @@
     void [editing.runs, editing.typing]
     const size = editing.endStyle().size * zoom
     const min = ed.textBox.css.includes('vertical') ? `min-height:${4 * size}px` : `min-width:${4 * size}px`
-    return `left:${x + t.x * zoom}px;top:${y + t.y * zoom}px;${min};${ed.textBox.css}`
+    const m = t.transform
+    if (!m) return `left:${x + t.x * zoom}px;top:${y + t.y * zoom}px;${min};${ed.textBox.css}`
+    // a transformed text (Text stays editable): the box at its place through the transform,
+    // turned, scaled or flipped about that corner, before the box's own transform (vertical text's)
+    const [px, py] = [m[0] * t.x + m[2] * t.y + m[4], m[1] * t.x + m[3] * t.y + m[5]]
+    const own = /transform:\s*([^;]+)/.exec(ed.textBox.css)?.[1] ?? ''
+    return `left:${x + px * zoom}px;top:${y + py * zoom}px;${min};${ed.textBox.css};transform-origin:0 0;transform:matrix(${m.slice(0, 4).join(',')},0,0) ${own}`
   })
 
   const spanStyle = (s: RunStyle, zoom: number) =>

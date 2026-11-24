@@ -18,7 +18,7 @@ import {
   setLoop,
 } from '../animation/frames'
 import { bounds, masked, type Render } from '../adjust/maths'
-import { MAX_SIDE, type PictureDoc } from '../doc'
+import { MAX_SIDE, shapeMoves, withShape, type PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
 import {
   addAdjustmentLayer,
@@ -605,11 +605,14 @@ async function other(
         quad = turnQuad(scaleQuad(quad, sx, sy, about), angle, about)
       }
       let moved: Uint8Array | null = null
-      if (def.op === 'move' && !doc.selection && layer.text && !doc.lockedLayer(layer)) {
-        // a text layer moved keeps its text, as the Move tool's (Tools › Text stays editable)
+      if (!doc.selection && layer.text && !doc.lockedLayer(layer)) {
+        // a text layer moved, scaled or turned keeps its text, as the Move tool's (Tools › Text
+        // stays editable: a text keeps a transform)
+        await import('../text/commit')
         const e = doc.begin(def.name, layer, true)
         e.touchAll()
         transformPixels(layer.pixels, null, box, quad)
+        if (def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad)) withShape(e, layer)
         doc.commit(e)
       } else doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
       const selected = !!doc.selection
