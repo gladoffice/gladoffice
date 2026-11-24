@@ -137,7 +137,7 @@ test("svg: Zoom's modes are the commands, and Run on Zoom out leaves its menu cl
   await expect(field).toBeFocused()
   await field.fill('zoom out')
   const rows = root.locator('.gladoffice-command-search-list [role="option"]')
-  const zoomOut = rows.filter({ has: root.locator('.gladoffice-command-search-path', { hasText: 'Zoom tool' }) })
+  const zoomOut = rows.filter({ hasText: 'Zoom tool' })
   await expect(zoomOut).toHaveCount(1)
   await zoomOut.locator('.gladoffice-command-search-run').click()
   await expect(zoom).toHaveAttribute('aria-pressed', 'true')

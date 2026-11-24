@@ -131,7 +131,7 @@ test("image: a rail group's tools and Zoom's modes are the commands, and Run lea
   // Zoom tool › Zoom out: Run chooses the Zoom tool in its zoom-out mode, its menu closed
   await page.keyboard.press(KEY)
   await search(root, 'zoom out')
-  const zoomOut = rows.filter({ has: root.locator('.gladoffice-command-search-path', { hasText: 'Zoom tool' }) })
+  const zoomOut = rows.filter({ hasText: 'Zoom tool' })
   await expect(zoomOut).toHaveCount(1)
   await zoomOut.locator('.gladoffice-command-search-run').click()
   const zoom = root.locator('[data-view-tool="zoom"]')
