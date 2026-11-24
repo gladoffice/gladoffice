@@ -1,6 +1,6 @@
 {
   "title": "Soubor GLAD: formát návrhů GladOffice | GladOffice",
-  "description": "Soubor .glad je návrh, prezentace, web nebo aplikace GladOffice. Zjistěte, co obsahuje, otevřete ho zdarma v prohlížeči a exportujte PNG, PDF, PPTX či HTML.",
+  "description": "Soubor .glad je návrh, prezentace, web nebo aplikace GladOffice. Prohlédněte si obsah, otevřete ho zdarma v prohlížeči a exportujte do PNG, PDF, PPTX či HTML.",
   "h1": "GLAD",
   "name": "Dokument návrhu GladOffice",
   "lead": "GLAD je formát souborů aplikací Design, Prezentace, Web a aplikace a Video v GladOffice. Jeden soubor `.glad` obsahuje celý návrh, prezentaci, web, sadu obrazovek aplikace nebo video.",
@@ -18,8 +18,8 @@
       "value": "GladOffice"
     },
     {
-      "label": "Druh souboru",
-      "value": "Archiv ZIP s dokumentem ve formátu JSON a jeho obrázky, zvukem a videem"
+      "label": "Typ souboru",
+      "value": "Balíček ZIP s dokumentem ve formátu JSON a s jeho obrázky, zvukem a videem"
     },
     {
       "label": "Verze",
@@ -27,62 +27,62 @@
     },
     {
       "label": "Specifikace",
-      "value": "Schéma JSON na [gladoffice.com/schema/glad.json](/schema/glad.json)"
+      "value": "Schéma JSON na adrese [gladoffice.com/schema/glad.json](/schema/glad.json)"
     }
   ],
   "sections": [
     {
       "h2": "Co je soubor GLAD",
       "paragraphs": [
-        "Soubor `.glad` je bezeztrátový formát aplikací GladOffice s plátnem. Zachovává vše, co editor umí: každou stránku, prvek, styl textu, animaci, přechod, poznámku lektora i nastavení. PowerPoint, PNG nebo HTML jsou jeho exporty; dál upravujete soubor `.glad`.",
-        "Jeho `kind` říká, o jaký dokument jde, a určuje, kde se otevře: `deck` se otevře v aplikaci [Prezentace](apps/slides), zatímco `design`, `site` a `app` v aplikaci [Design](apps/design), kde weby a obrazovky aplikací tvoří [Web a aplikace](apps/site)."
+        "Soubor `.glad` je bezeztrátový formát pro aplikace GladOffice s plátnem. Uchovává vše, co v editoru vytvoříte: každou stránku, prvek, styl textu, animaci, přechod, poznámku přednášejícího i nastavení. PowerPoint, PNG nebo HTML jsou formáty pro export. V úpravách pokračujete v souboru `.glad`.",
+        "Pole `kind` určuje druh dokumentu a tím i aplikaci, ve které se otevře. Typ `deck` se otevře v [aplikaci Prezentace](apps/slides). Typy `design`, `site` a `app` se otevřou v [aplikaci Design](apps/design), kde weby a obrazovky aplikací patří do kategorie [Web a aplikace](apps/site)."
       ]
     },
     {
-      "h2": "Co je uvnitř",
+      "h2": "Co najdete uvnitř",
       "list": [
         {
           "text": "`document.json`: `schema` (vždy 4), `name`, `width`, `height` a `kind`."
         },
         {
-          "text": "`pages`, každá s pozadím, rozměry a prvky: textem, obrázky, tvary, čarami, skupinami, tabulkami, grafy, videem a audiem, vloženým obsahem a ovládacími prvky formulářů."
+          "text": "`pages` obsahuje stránky. Každá má své pozadí, rozměry a prvky: text, obrázky, tvary, čáry, skupiny, tabulky, grafy, video a zvuk, vložený obsah a ovládací prvky formulářů."
         },
         {
-          "text": "Obrázky, video a audio se ukládají do složky `media` uvnitř souboru, každá položka jen jednou. Nikdy se neukládají jako odkazy na jiný web. Písma jsou uvedena názvem rodiny a do souboru se nevkládají."
+          "text": "Obrázky, video a zvuk jsou uloženy ve složce `media` uvnitř souboru, vždy pouze jednou a nikdy jako odkazy na jiný web. Písma nejsou vložena, uvádí se jen název rodiny."
         }
       ]
     },
     {
       "h2": "Bezpečné otevření",
       "paragraphs": [
-        "GladOffice považuje každý soubor `.glad` za nedůvěryhodný. Při čtení kontroluje barvy, čísla, názvy písem a zdroje obrázků, takže upravený škodlivý soubor nemůže vložit značkovací kód ani načíst cokoli z jiného webu. Hodnotu, která kontrolou neprojde, nahradí výchozí."
+        "GladOffice považuje každý soubor `.glad` za nedůvěryhodný. Při čtení kontroluje barvy, čísla, názvy písem a zdroje obrázků. Ani účelově upravený soubor tak nemůže podstrčit značkovací kód nebo načíst obsah z jiného webu. Hodnota, která kontrolou neprojde, se nahradí výchozí hodnotou."
       ]
     }
   ],
   "apps": [
     {
       "app": "design",
-      "text": "Otevírá návrhy a exportuje PNG, JPG, PDF, SVG, HTML, video a animovaný GIF, APNG nebo WebP."
+      "text": "Otevírá návrhy a exportuje je do PNG, JPG, PDF, SVG, HTML či videa nebo jako animovaný GIF, APNG či WebP."
     },
     {
       "app": "slides",
-      "text": "Otevírá prezentaci `.glad` a exportuje ji jako PowerPoint, PDF, obrázky, video nebo HTML."
+      "text": "Otevírá prezentaci `.glad` a umožňuje ji exportovat pro PowerPoint, do PDF či HTML nebo jako obrázky či video."
     },
     {
       "app": "site",
-      "text": "Otevírá weby a obrazovky aplikací a exportuje je jako složku webu nebo jeden soubor HTML."
+      "text": "Otevírá weby a obrazovky aplikací a exportuje je jako složku webu nebo jediný soubor HTML."
     },
     {
       "app": "movie",
-      "text": "Otevírá video `.glad` se scénami, časovou osou, zvukem a titulky a exportuje MP4, WebM, animovaný GIF nebo HTML."
+      "text": "Otevírá video `.glad` se scénami, časovou osou, zvukem a titulky. Můžete ho exportovat do formátů MP4, WebM a HTML nebo ho uložit jako animovaný GIF."
     }
   ],
   "compare": {
     "columns": [
       "Formát",
       "Zachová vše",
-      "Otevře se v",
-      "Vhodné pro"
+      "Kde ho otevřete",
+      "Nejlepší využití"
     ],
     "rows": [
       {
@@ -96,7 +96,7 @@
       {
         "label": "PPTX",
         "cells": [
-          "Většinu prezentace",
+          "Většina prezentace",
           "PowerPoint a většina prezentačních aplikací",
           "Sdílení prezentace k úpravám"
         ]
@@ -104,7 +104,7 @@
       {
         "label": "PDF",
         "cells": [
-          "Vzhled, ne možnosti úprav",
+          "Vzhled bez možnosti úprav",
           "Libovolná čtečka PDF",
           "Odesílání a tisk"
         ]
@@ -112,7 +112,7 @@
       {
         "label": "SVG",
         "cells": [
-          "Vzhled ve vektorech",
+          "Vzhled ve vektorové podobě",
           "Prohlížeče a vektorové editory",
           "Jedna stránka jako kresba"
         ]
@@ -121,12 +121,12 @@
   },
   "faq": [
     {
-      "q": "Může AI napsat soubor .glad?",
-      "a": "Ano. GladOffice zveřejňuje schéma JSON a průvodce pro nástroje AI na [gladoffice.com/agents.md](/agents.md). Soubor, který schéma přijme, se otevře."
+      "q": "Může AI vytvořit soubor .glad?",
+      "a": "Ano. GladOffice zveřejňuje schéma JSON a příručku pro nástroje AI na adrese [gladoffice.com/agents.md](/agents.md). Soubor, který vyhovuje schématu, lze otevřít."
     },
     {
-      "q": "Mohu soubor .glad otevřít jako archiv ZIP?",
-      "a": "Ano. Každý nástroj pro práci s archivy ZIP zobrazí uvnitř archivu soubor `document.json` i složku `media`, ale GladOffice návrh pod jinou příponou neuloží, protože přejmenování není převod."
+      "q": "Mohu soubor .glad otevřít jako ZIP?",
+      "a": "Ano. V libovolném nástroji pro práci se ZIP můžete uvnitř zobrazit soubor `document.json` a složku `media`. GladOffice však neuloží návrh s jinou příponou, protože přejmenování souboru není převod."
     }
   ],
   "related": [

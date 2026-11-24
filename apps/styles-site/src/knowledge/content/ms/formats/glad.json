@@ -1,9 +1,9 @@
 {
-  "title": "Fail GLAD: format reka bentuk GladOffice | GladOffice",
-  "description": "Fail .glad ialah reka bentuk, persembahan, laman web atau aplikasi GladOffice. Lihat kandungannya, buka percuma dalam pelayar, eksport PNG, PDF, PPTX atau HTML.",
+  "title": "Fail GLAD: mengenali format reka bentuk GladOffice | GladOffice",
+  "description": "Fail .glad memuatkan reka bentuk, persembahan, laman web atau apl GladOffice. Lihat isinya, buka percuma dalam pelayar dan eksport ke PNG, PDF, PPTX atau HTML.",
   "h1": "GLAD",
   "name": "Dokumen reka bentuk GladOffice",
-  "lead": "GLAD ialah format fail aplikasi Reka bentuk, Persembahan, Laman Web & Apl dan Video GladOffice. Satu fail `.glad` mengandungi seluruh reka bentuk, set slaid, laman web, set skrin aplikasi atau video.",
+  "lead": "GLAD ialah format fail bagi aplikasi Reka bentuk, Persembahan, Laman Web & Apl dan Video dalam GladOffice. Satu fail `.glad` memuatkan keseluruhan reka bentuk, set slaid, laman web, set skrin aplikasi atau video.",
   "facts": [
     {
       "label": "Sambungan",
@@ -14,12 +14,12 @@
       "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
-      "label": "Dicipta oleh",
+      "label": "Dihasilkan oleh",
       "value": "GladOffice"
     },
     {
       "label": "Jenis fail",
-      "value": "Pakej ZIP yang mengandungi dokumen dalam format JSON bersama imej, audio dan videonya"
+      "value": "Pakej ZIP yang mengandungi dokumen dalam bentuk JSON bersama imej, audio dan videonya"
     },
     {
       "label": "Versi",
@@ -32,37 +32,37 @@
   ],
   "sections": [
     {
-      "h2": "Apakah fail GLAD",
+      "h2": "Apakah fail GLAD?",
       "paragraphs": [
-        "Fail `.glad` ialah format tanpa kehilangan data bagi aplikasi kanvas GladOffice. Ia mengekalkan semua yang dapat dilakukan oleh penyunting: setiap halaman, elemen, gaya teks, animasi, peralihan, nota pembentang dan tetapan. PowerPoint, PNG atau HTML ialah eksport daripadanya; fail `.glad` ialah fail yang terus anda sunting.",
-        "`kind` menyatakan jenis dokumen dan menentukan tempat ia dibuka: `deck` dibuka dalam [aplikasi Persembahan](apps/slides), dan `design`, `site` serta `app` dibuka dalam [aplikasi Reka bentuk](apps/design), dengan laman web dan skrin aplikasi sebagai [Laman Web & Apl](apps/site)."
+        "Fail `.glad` ialah format tanpa kehilangan data bagi aplikasi kanvas GladOffice. Fail ini menyimpan segala yang boleh anda hasilkan dalam penyunting: setiap halaman, elemen, gaya teks, animasi, peralihan, nota pembentang dan tetapan. PowerPoint, PNG dan HTML ialah hasil eksport; fail `.glad` ialah fail yang anda terus sunting.",
+        "Nilai `kind` menyatakan jenis dokumen dan menentukan aplikasi yang membukanya. Dokumen `deck` dibuka dalam [aplikasi Persembahan](apps/slides), manakala `design`, `site` dan `app` dibuka dalam [aplikasi Reka bentuk](apps/design). Dalam aplikasi tersebut, laman web dan skrin aplikasi berada di bawah [Laman Web & Apl](apps/site)."
       ]
     },
     {
-      "h2": "Kandungannya",
+      "h2": "Kandungan fail",
       "list": [
         {
-          "text": "`document.json`: `schema` (sentiasa 4), `name`, `width`, `height` dan `kind`."
+          "text": "`document.json` mengandungi `schema` (sentiasa 4), `name`, `width`, `height` dan `kind`."
         },
         {
-          "text": "`pages`, setiap satunya dengan latar, saiz dan elemen: teks, imej, bentuk, garis, kumpulan, jadual, carta, video dan audio, benaman serta kawalan borang."
+          "text": "`pages` mengandungi halaman. Setiap halaman mempunyai latar, saiz dan elemen tersendiri: teks, imej, bentuk, garisan, kumpulan, jadual, carta, video, audio, kandungan terbenam dan kawalan borang."
         },
         {
-          "text": "Imej, video dan audio disimpan dalam folder `media` di dalam fail. Setiap item disimpan sekali sahaja dan tidak sekali-kali disimpan sebagai pautan ke laman lain. Fon dinamakan mengikut keluarga, bukan dibenamkan."
+          "text": "Imej, video dan audio disimpan dalam folder `media` di dalam fail. Setiap item disimpan sekali sahaja dan tidak pernah disimpan sebagai pautan ke laman lain. Fon dirujuk mengikut nama keluarga fon, tetapi tidak dibenamkan dalam fail."
         }
       ]
     },
     {
       "h2": "Selamat dibuka",
       "paragraphs": [
-        "GladOffice menganggap setiap fail `.glad` sebagai tidak dipercayai. Semasa membacanya, warna, nombor, nama fon dan sumber imej disemak supaya fail yang direka secara jahat tidak dapat menyuntik penanda atau memuatkan apa-apa dari laman lain. Nilai yang gagal semakan menggunakan nilai lalai."
+        "GladOffice tidak menganggap sebarang fail `.glad` boleh dipercayai begitu sahaja. Semasa membaca fail, aplikasi menyemak warna, nombor, nama fon dan sumber imej supaya fail yang direka untuk tujuan jahat tidak dapat menyisipkan kod penanda atau memuatkan apa-apa daripada laman lain. Nilai yang gagal semakan digantikan dengan nilai lalainya."
       ]
     }
   ],
   "apps": [
     {
       "app": "design",
-      "text": "Membuka reka bentuk dan mengeksport PNG, JPG, PDF, SVG, HTML, video serta GIF, APNG atau WebP beranimasi."
+      "text": "Membuka reka bentuk dan mengeksportnya ke PNG, JPG, PDF, SVG, HTML, video atau animasi dalam format GIF, APNG atau WebP."
     },
     {
       "app": "slides",
@@ -74,15 +74,15 @@
     },
     {
       "app": "movie",
-      "text": "Membuka video `.glad` dengan babak, garis masa, bunyi dan kapsyennya, serta mengeksport MP4, WebM, GIF animasi atau HTML."
+      "text": "Membuka video `.glad` berserta babak, garis masa, bunyi dan kapsyennya, kemudian mengeksportnya ke MP4, WebM, GIF beranimasi atau HTML."
     }
   ],
   "compare": {
     "columns": [
       "Format",
       "Mengekalkan semuanya",
-      "Boleh dibuka dalam",
-      "Sesuai untuk"
+      "Boleh dibuka dengan",
+      "Paling sesuai untuk"
     ],
     "rows": [
       {
@@ -96,7 +96,7 @@
       {
         "label": "PPTX",
         "cells": [
-          "Sebahagian besar set slaid",
+          "Sebahagian besar kandungan set slaid",
           "PowerPoint dan kebanyakan aplikasi slaid",
           "Berkongsi set slaid untuk disunting"
         ]
@@ -104,17 +104,17 @@
       {
         "label": "PDF",
         "cells": [
-          "Rupa, bukan kebolehsuntingan",
+          "Mengekalkan rupa, bukan keupayaan menyunting",
           "Mana-mana pembaca PDF",
-          "Penghantaran dan cetakan"
+          "Penghantaran dan percetakan"
         ]
       },
       {
         "label": "SVG",
         "cells": [
-          "Rupa, sebagai vektor",
+          "Rupa dalam bentuk vektor",
           "Pelayar dan penyunting vektor",
-          "Satu halaman sebagai lukisan"
+          "Menyimpan satu halaman sebagai lukisan"
         ]
       }
     ]
@@ -122,11 +122,11 @@
   "faq": [
     {
       "q": "Bolehkah AI menulis fail .glad?",
-      "a": "Ya. GladOffice menerbitkan JSON Schema dan panduan untuk alat AI di [gladoffice.com/agents.md](/agents.md). Fail yang diterima oleh skema boleh dibuka."
+      "a": "Ya. GladOffice menerbitkan JSON Schema dan panduan untuk alat AI di [gladoffice.com/agents.md](/agents.md). Fail yang memenuhi syarat skema boleh dibuka."
     },
     {
       "q": "Bolehkah saya membuka fail .glad sebagai ZIP?",
-      "a": "Ya. Mana-mana alat ZIP boleh memaparkan `document.json` dan folder `media` di dalamnya, tetapi GladOffice tidak menyimpan reka bentuk dengan sambungan lain kerana menamakan semula bukan penukaran."
+      "a": "Ya. Mana-mana alat ZIP boleh memaparkan `document.json` dan folder `media` di dalamnya. Namun, GladOffice tidak akan menyimpan reka bentuk dengan sambungan lain kerana menukar nama fail bukan bererti menukar formatnya."
     }
   ],
   "related": [
