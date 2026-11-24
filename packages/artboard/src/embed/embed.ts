@@ -77,6 +77,26 @@ function httpsUrl(raw: string | undefined): URL | null {
   }
 }
 
+/** GladOffice's own sites: the app, its helper pages and the asset sites */
+const OWN_SITE = /(^|\.)gladoffice\.com$/i
+
+/**
+ * Whether an address is one of the app's own pages: GladOffice's sites, or the origin the
+ * app runs on (a self-hosted copy). Framed with the embed sandbox, which keeps the same
+ * origin, such a page would share the editor's storage (docs/spec/architecture.md, Outside content).
+ */
+function isOwnPage(url: URL): boolean {
+  if (OWN_SITE.test(url.hostname)) return true
+  const origins = new Set<string>()
+  try {
+    origins.add(globalThis.location.origin)
+    origins.add(globalThis.top!.location.origin)
+  } catch {
+    /* no page, or a top of another origin */
+  }
+  return origins.has(url.origin)
+}
+
 /** the site an address is on, without `www.` */
 const hostOf = (url: string): string => {
   try {
@@ -110,7 +130,7 @@ const URL_IN_TEXT = /(?:https:)?\/\/[^\s"'<>`)]+/i
  * iframe, rebuilt from its https address, size, title, `allow` and `allowfullscreen`;
  * everything around it (scripts too) is dropped. A code with a `<script>` and no iframe is
  * a snippet, kept as it is to run isolated in a frame of its own. Anything else, a plain
- * address, or an http address, is refused.
+ * address, an http address, or an iframe of the app's own pages, is refused.
  */
 export function parseEmbedCode(input: string): ParsedEmbed | { error: EmbedError } {
   const text = input.trim()
@@ -125,6 +145,8 @@ export function parseEmbedCode(input: string): ParsedEmbed | { error: EmbedError
     const attrs = attributes(iframe[1]!)
     const src = httpsUrl(attrs.get('src'))
     if (!src) return { error: 'insecure' }
+    // the app's own pages are no embed: framed with the embed sandbox they share its origin
+    if (isOwnPage(src)) return { error: 'unknown' }
     const width = pixels(attrs.get('width'))
     const height = pixels(attrs.get('height'))
     const title = attrs.get('title')?.trim().slice(0, 300) || undefined

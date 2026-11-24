@@ -406,7 +406,14 @@ turns a page address into a player address.
   `credentialless` frame (Chromium); a browser without it shows "This browser cannot
   preview embedded content in the editor." and the address as a link that opens in a new
   tab. The site's CSP allows `frame-src https:` for this (`apps/web/public/_headers`; the
-  desktop app's policy too); nothing loads there before Preview.
+  desktop app's policy too); nothing loads there before Preview. An iframe of the app's
+  own pages is refused like a code that is no embed code (`gladoffice.com` and its
+  subdomains, and the origin the app runs on, a self-hosted copy included): with the
+  iframe sandbox above it would keep the app's origin and reach its storage (2026-11-23
+  audit; `refuses an iframe of the app's own pages`, `packages/artboard/src/embed/embed.test.ts`).
+  `embed-frame.html` keeps an opaque origin however it is opened (its policy's `sandbox`
+  directive) and writes the snippet only inside a frame
+  ([architecture.md](../architecture.md), Outside content).
 - **Present.** A deck's show draws the placeholder with its Preview button; clicking it
   loads the content on that slide (the click does not advance the show) until the slide
   changes. The presenter view's audience window shows the placeholder. Website & App
