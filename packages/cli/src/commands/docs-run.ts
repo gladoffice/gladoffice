@@ -23,7 +23,14 @@ import { previewChars } from '../preview'
 import { checkDocument, DOCS_CHECKS } from '../formats/docx-check'
 import { listSections } from '../formats/docx-sections'
 import { resolveInput, resolveOutput, writeChecked } from '../fs'
-import { docsInput, isGladdocPath, outputForm, writeGladdoc } from '../formats/gladdoc'
+import { checkGladdoc } from '@gladoffice/gladdoc'
+import {
+  docsInput,
+  isGladdocPath,
+  outputForm,
+  readGladdoc,
+  writeGladdoc,
+} from '../formats/gladdoc'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { checkResult } from '../check'
@@ -113,6 +120,21 @@ async function read(
 
 async function check(file: string | undefined, ctx: CommandContext): Promise<CommandResult> {
   const path = resolveInput(file, ctx, 'docx')
+  // a .gladdoc is checked as a package first (a merge left a conflict marker): those issues
+  // come alone, as its docx cannot be read until they are fixed
+  const gladdoc = readGladdoc(path)
+  const issues = gladdoc ? checkGladdoc(gladdoc.files) : []
+  if (issues.length)
+    return checkResult(
+      path,
+      issues.map((i) => ({
+        code: `gladdoc_${i.code}`,
+        level: 'error' as const,
+        path: `${i.path ?? ''}${i.line ? `:${i.line}` : ''}`,
+        message: i.message,
+      })),
+      DOCS_CHECKS,
+    )
   const doc = await openDocument(docsInput(path).docx)
   try {
     return checkResult(path, checkDocument(doc), DOCS_CHECKS)
