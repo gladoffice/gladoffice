@@ -9,7 +9,9 @@
 import { mimeTypeForName } from './browser'
 import { UnsupportedCapabilityError } from './errors'
 import { IndexedDbStorage } from './storage'
+import type { GladFolder } from './glad-container'
 import type {
+  BrowserDirectoryHandle,
   BrowserFileHandle,
   BrowserPickers,
   PickerType,
@@ -184,6 +186,45 @@ function documentHandle(uri: string, name: string): DocumentHandle {
   }
 }
 
+interface PathFolder extends BrowserDirectoryHandle {
+  readonly path: string
+}
+
+/**
+ * A folder the user picked in the app's dialog, or a `<name>.glad` folder made in it
+ * (docs/spec/shell.md, Files › Folders): the app's folder commands read and write only the
+ * package's entries inside it.
+ */
+function pathFolder(path: string): PathFolder {
+  const name = path.split(/[\\/]/).pop() || path
+  const folder: GladFolder = {
+    list: (dir) => invoke<string[]>('folder_list', { root: path, dir }),
+    read: async (entry) =>
+      new Uint8Array(await invoke<ArrayBuffer>('folder_read', { root: path, path: entry })),
+    write: (entry, bytes) =>
+      invoke<void>('folder_write', bytes, {
+        root: encodeURIComponent(path),
+        path: encodeURIComponent(entry),
+      }),
+    remove: (entry) => invoke<void>('folder_remove', { root: path, path: entry }),
+  }
+  return {
+    kind: 'directory',
+    name,
+    path,
+    async isSameEntry(other) {
+      return (other as Partial<PathFolder> | undefined)?.path === path
+    },
+    async queryPermission() {
+      return 'granted'
+    },
+    async getDirectoryHandle(child) {
+      return pathFolder(await invoke<string>('folder_child', { root: path, name: child }))
+    },
+    gladFolder: () => folder,
+  }
+}
+
 const cancelled = () => new DOMException('The user cancelled the dialog.', 'AbortError')
 
 function filters(types: PickerType[] | undefined) {
@@ -213,6 +254,11 @@ export const tauriPickers: BrowserPickers = {
     if (!path) throw cancelled()
     return pathHandle(path)
   },
+  async showDirectoryPicker() {
+    const path = await invoke<string | null>('pick_folder')
+    if (!path) throw cancelled()
+    return pathFolder(path)
+  },
 }
 
 /**
@@ -236,13 +282,19 @@ export const documentPickers: BrowserPickers = {
 export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
   const restore = <T>(store: StoreName, value: T): T => {
     if (store !== 'handles' || !value) return value
-    const { id, path, uri, name } = value as unknown as {
+    const { id, path, uri, name, folder } = value as unknown as {
       id: string
       path?: string
       uri?: string
       name?: string
+      folder?: boolean
     }
-    const handle = uri !== undefined ? documentHandle(uri, name ?? '') : pathHandle(path!)
+    const handle =
+      uri !== undefined
+        ? documentHandle(uri, name ?? '')
+        : folder
+          ? pathFolder(path!)
+          : pathHandle(path!)
     return { id, handle } satisfies StoredHandle as unknown as T
   }
   return {
@@ -258,6 +310,8 @@ export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
         mutations.map((mutation) => {
           if (mutation.store !== 'handles' || !mutation.value) return mutation
           const { id, handle } = mutation.value as StoredHandle
+          if ('kind' in handle && handle.kind === 'directory')
+            return { ...mutation, value: { id, path: (handle as PathFolder).path, folder: true } }
           if ('uri' in handle) {
             const { uri, name } = handle as DocumentHandle
             return { ...mutation, value: { id, uri, name } }

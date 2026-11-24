@@ -10,6 +10,7 @@ import {
   UnsupportedCapabilityError,
 } from './errors'
 import type {
+  BrowserDirectoryHandle,
   BrowserFileHandle,
   BrowserPickers,
   OfficeFile,
@@ -139,6 +140,15 @@ function checkExtension(name: string, required: string[] | undefined, operation:
   )
 }
 
+type Handle = BrowserFileHandle | BrowserDirectoryHandle
+
+/** A `.glad` folder's handle (docs/spec/shell.md, Files › Folders), not a file's. */
+const isDirectory = (handle: Handle | null | undefined): handle is BrowserDirectoryHandle =>
+  (handle as { kind?: unknown } | null | undefined)?.kind === 'directory'
+
+/** the folder form's code, loaded only when a folder is opened or saved */
+const folderCode = () => import('./glad-folder-handle')
+
 function browserId(): string {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID()
   if (!globalThis.crypto?.getRandomValues)
@@ -156,7 +166,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   const pickers =
     options.pickers ??
     (() => (typeof window === 'undefined' ? {} : (window as unknown as BrowserPickers)))
-  const handles = new Map<string, BrowserFileHandle | null>()
+  const handles = new Map<string, Handle | null>()
   const imported = new WeakMap<File, string>()
   const saveResults = new Map<string, SaveResult>()
   const saves = new Map<string, Promise<OfficeFile>>()
@@ -267,6 +277,45 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return records.map(copyOfficeFile)
   }
 
+  /** Pick a `.glad` folder and open it as its package's ZIP bytes (shell.md, Files › Folders). */
+  async function openFolder(): Promise<OfficeFile[]> {
+    let picked: BrowserDirectoryHandle
+    try {
+      picked = await pickers().showDirectoryPicker!.call(pickers(), { mode: 'readwrite' })
+    } catch (error) {
+      if (isPlatformCancellation(error)) return []
+      throw error
+    }
+    const bytes = await (await folderCode()).readFolderPackage(picked)
+    const known = await storage.all<StoredHandle>('handles')
+    let id: string | undefined
+    for (const entry of known)
+      if (isDirectory(entry.handle) && (await picked.isSameEntry?.(entry.handle))) {
+        id = entry.id
+        break
+      }
+    id ??= createId()
+    const file: OfficeFile = {
+      id,
+      name: picked.name,
+      bytes,
+      mimeType: 'application/vnd.gladoffice.design+zip',
+      lastModified: now(),
+    }
+    await storage.write([
+      { store: 'files', key: id, value: { id, file, accessedAt: now() } satisfies StoredFile },
+      { store: 'handles', key: id, value: { id, handle: picked } satisfies StoredHandle },
+    ])
+    handles.set(id, picked)
+    return [copyOfficeFile(file)]
+  }
+
+  /** The stored handle of a file: in memory once used, else from storage. */
+  async function storedHandle(id: string): Promise<Handle | undefined> {
+    if (handles.has(id)) return handles.get(id) ?? undefined
+    return (await storage.get<StoredHandle>('handles', id))?.handle
+  }
+
   /**
    * The picked target, or `undefined` when the picker failed to open: Chrome on Linux with a
    * broken file-chooser portal rejects with a closed dialog's AbortError at once, with no
@@ -342,7 +391,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   }
 
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
-    let handle: BrowserFileHandle | undefined
+    let handle: Handle | undefined
     const picker = pickers().showSaveFilePicker
     const selectTarget = () => {
       saveOptions.onPick?.()
@@ -355,21 +404,35 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       return picked
     }
     // A new file or Save As must open the picker before any asynchronous storage access.
-    if (saveOptions.saveAs && picker) {
+    if (saveOptions.saveAs && saveOptions.folder) {
+      const folderPicker = pickers().showDirectoryPicker
+      if (!folderPicker) throw new UnsupportedCapabilityError('Saving a folder')
+      saveOptions.onPick?.()
+      let picked: BrowserDirectoryHandle
+      try {
+        picked = await folderPicker.call(pickers(), { mode: 'readwrite' })
+      } catch (error) {
+        if (isPlatformCancellation(error)) throw new PlatformCancelledError('Save file', error)
+        throw error
+      }
+      handle = await (await folderCode()).saveTargetIn(picked, input.name)
+    } else if (saveOptions.saveAs && picker) {
       handle = await pick()
     } else if (!saveOptions.saveAs) {
-      handle = handles.get(input.id) ?? undefined
-      if (!handles.has(input.id))
-        handle = (await storage.get<StoredHandle>('handles', input.id))?.handle
+      handle = await storedHandle(input.id)
       if (!handle && picker) handle = await pick()
     }
-    // the target must carry the format's extension, in every editor
-    if (handle)
+    // the target must carry the format's extension, in every editor; a folder is named freely
+    if (handle && !isDirectory(handle))
       checkExtension(handle.name, requiredExtensions(input, saveOptions.extensions), 'Save file')
     const file: OfficeFile = { ...input, name: handle?.name ?? input.name, lastModified: now() }
     let method: SaveResult['method']
     saveOptions.onWrite?.()
-    if (handle) {
+    if (isDirectory(handle)) {
+      await (await folderCode()).writeFolderPackage(handle, file.bytes)
+      handles.set(file.id, handle)
+      method = 'file-system'
+    } else if (handle) {
       await writeTarget(handle, file.bytes)
       handles.set(file.id, handle)
       method = 'file-system'
@@ -412,11 +475,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
 
   /** The file's handle and stored copy take the new name (docs/spec/shell.md, Tabs › Names). */
   async function renameFile(id: string, name: string): Promise<RenameOutcome> {
-    const handle = handles.has(id)
-      ? (handles.get(id) ?? undefined)
-      : (await storage.get<StoredHandle>('handles', id))?.handle
+    const handle = await storedHandle(id)
     let outcome: RenameOutcome = handle ? 'save-as' : 'none'
-    if (handle?.move) {
+    // a folder is not moved: the next save asks where (shell.md, Files › Folders)
+    if (handle && !isDirectory(handle) && handle.move) {
       try {
         if (
           handle.queryPermission &&
@@ -454,9 +516,16 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       open: (openOptions) => visible('Open files', () => openFiles(openOptions)),
       fromFile: (file) => visible('Import file', () => importFile(file)),
       openHandles: (selected) => visible('Open files', () => importHandles(selected)),
+      folders: () => !!pickers().showDirectoryPicker,
+      openFolder: () => visible('Open folder', openFolder),
+      isFolder: (id) => visible('Read file', async () => isDirectory(await storedHandle(id))),
       path(id) {
-        // desktop handles hold the path their native picker or launch file gave
-        const path = (handles.get(id) as { path?: unknown } | null | undefined)?.path
+        // desktop handles hold the path their native picker or launch file gave; a folder's
+        // path is no file an outside tool could read
+        const handle = handles.get(id)
+        const path = isDirectory(handle)
+          ? undefined
+          : (handle as { path?: unknown } | null | undefined)?.path
         return typeof path === 'string' ? path : undefined
       },
       save(file, saveOptions = {}) {
