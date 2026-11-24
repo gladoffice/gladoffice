@@ -5,7 +5,7 @@ import { strToU8, zipSync } from 'fflate'
 import { colNumber } from '../src/a1'
 
 export type Value = string | number | { v: string | number; s: number }
-export interface Book {
+interface Book {
   sheets: { name: string; cells: Record<string, Value> }[]
   names?: { name: string; ref: string }[]
   merges?: Record<string, string[]>

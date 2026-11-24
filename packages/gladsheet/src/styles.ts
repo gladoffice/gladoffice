@@ -57,7 +57,7 @@ function record(xf: XEl, t: Tables): string {
 }
 
 /** A derived one-line summary for people (the comment line of a style file; never read). */
-export function describe(rec: string): string {
+function describe(rec: string): string {
   const bits: string[] = []
   for (const line of rec.split('\n')) {
     const at = line.indexOf(': ')

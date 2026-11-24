@@ -26,7 +26,7 @@ export interface CorpusResult {
 }
 
 /** the first place two values differ, as a path and both sides */
-export function firstDiff(a: unknown, b: unknown, path = ''): string | null {
+function firstDiff(a: unknown, b: unknown, path = ''): string | null {
   if (JSON.stringify(a) === JSON.stringify(b)) return null
   if (typeof a !== 'object' || typeof b !== 'object' || !a || !b)
     return `${path}: ${JSON.stringify(a)?.slice(0, 200)} != ${JSON.stringify(b)?.slice(0, 200)}`

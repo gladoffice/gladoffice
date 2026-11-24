@@ -3,7 +3,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const ROOT = join(__dirname, '../../..')
+const ROOT = join(__dirname, '../../..')
 
 const dirs = [
   'fixtures/sheets',

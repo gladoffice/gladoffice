@@ -33,7 +33,7 @@ const sorted = (e: XEl): XEl => ({
 const canon = (e: XEl): string => serializeXml(sorted(e))
 const xml = (s: string, where: string) => parseXml(s.replace(/\r\n?/g, '\n'), where)
 
-export interface Facts {
+interface Facts {
   sheets: Record<string, string[]>
   names: string[]
   workbook: string[]

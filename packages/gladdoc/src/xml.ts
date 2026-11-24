@@ -24,7 +24,6 @@ export {
   walk,
   type XEl,
   type XNode,
-  type XText,
 } from '@gladoffice/gladformat'
 
 export const xmlFail: XmlFail = (message, where) => {
