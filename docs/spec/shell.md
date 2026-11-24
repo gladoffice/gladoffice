@@ -940,8 +940,10 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         `.gladmusic` song, and those formats are written by Export (`apps/music/src/formats.ts`).
     - **Start bubble, Opens**: the card's Opens list.
     - **End bubble, Saves and exports**: the card's Exports, then its Saves (owner
-      correction, 2026-11-24: the visible start does not repeat the Opens bubble). A card
-      with neither shows only the start bubble.
+      correction, 2026-11-24: the visible start does not repeat the Opens bubble), each
+      format once: a format in both (an `alsoSaved` export, the SVG card's `.svg`) shows at
+      its first place, while the tooltip names it on both lines. A card with neither shows
+      only the start bubble.
     - **Actions** (owner decision, 2026-10-29: both bubbles create, replacing
       2026-10-27's start bubble that opened the system file picker): clicking, pressing
       Enter or Space, or a short touch/pen tap on either bubble creates a new document
