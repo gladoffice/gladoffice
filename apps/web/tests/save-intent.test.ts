@@ -52,4 +52,12 @@ describe('save as type', () => {
     expect(saveFormatList('docx')).toBeUndefined()
     expect(saveFormatList([])).toBeUndefined()
   })
+
+  it('a folder format is kept only where the platform can write folders (docs/spec/gladdoc.md)', () => {
+    const file = { id: 'gladdoc', extensions: ['gladdoc'], mimeType: 'application/zip' }
+    const folder = { ...file, id: 'gladdoc_folder', folder: true as const }
+    expect(saveFormatList([file, folder], true)).toEqual([file, folder])
+    expect(saveFormatList([file, folder])).toEqual([file])
+    expect(saveFormatList([file, { ...folder, folder: 'yes' }], true)).toBeUndefined()
+  })
 })

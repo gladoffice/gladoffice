@@ -117,6 +117,7 @@
     "@gladoffice/docs-core": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/ebook": "*",
+    "@gladoffice/gladdoc": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/music-core": "*",
     "@gladoffice/office-convert": "*",

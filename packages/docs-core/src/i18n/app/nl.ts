@@ -554,6 +554,7 @@ export const nl = {
   appDocsConversionFailed: 'Het document kon niet worden geconverteerd. Details: {details}',
   appDocsConverterBadOutput:
     'De documentconverter heeft geen bruikbaar {format}-bestand geretourneerd.',
+  appDocsGladdocInvalid: 'Dit GladOffice-document kan niet worden gelezen: {details}',
   appCopyErrorDetails: 'Melden op GitHub',
   appExportNoPages: 'Het paginavoorbeeld bevat geen pagina’s om te exporteren.',
   appDocsFileTooLarge: 'Dit bestand is te groot om hier te openen (maximaal {limit} MB).',

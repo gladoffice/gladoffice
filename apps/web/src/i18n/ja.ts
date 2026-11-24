@@ -441,6 +441,7 @@ export default {
   errorUnsupported: 'このブラウザーはこの操作に対応していません。',
   errorWrongExtension:
     'ファイル名は.{extension}で終わるようにしてください。拡張子を変更してもファイルは変換されません。',
+  errorNotAPackage: '「{name}」はGladOffice文書フォルダーではありません。',
   starFile: '「{name}」にスターを付ける',
   unstarFile: '「{name}」のスターを外す',
   removeRecent: '「{name}」をリストから削除',
@@ -627,6 +628,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC記譜法(.abc)',
   saveFormat_glad: 'GladOfficeデザイン(.glad)',
+  saveFormat_gladdoc: 'GladOffice文書(.gladdoc)',
+  saveFormat_gladdoc_folder: 'GladOffice文書フォルダー(.gladdoc)',
   saveFormat_lottie: 'Lottieアニメーション(.json)',
   saveFormat_dotlottie: 'dotLottieアニメーション(.lottie)',
   saveFormat_apng: 'アニメーションPNG(.apng)',

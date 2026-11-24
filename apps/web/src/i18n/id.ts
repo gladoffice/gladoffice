@@ -440,6 +440,7 @@ export default {
   errorUnsupported: 'Browser ini tidak mendukung tindakan ini.',
   errorWrongExtension:
     'Pilih nama file yang diakhiri dengan .{extension}. Mengubah ekstensi tidak mengonversi file.',
+  errorNotAPackage: '“{name}” bukan folder dokumen GladOffice.',
   starFile: 'Beri bintang pada “{name}”',
   unstarFile: 'Hapus bintang dari “{name}”',
   removeRecent: 'Hapus “{name}” dari daftar',
@@ -625,6 +626,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notasi ABC (.abc)',
   saveFormat_glad: 'Desain GladOffice (.glad)',
+  saveFormat_gladdoc: 'Dokumen GladOffice (.gladdoc)',
+  saveFormat_gladdoc_folder: 'Folder dokumen GladOffice (.gladdoc)',
   saveFormat_lottie: 'Animasi Lottie (.json)',
   saveFormat_dotlottie: 'Animasi dotLottie (.lottie)',
   saveFormat_apng: 'PNG Animasi (.apng)',

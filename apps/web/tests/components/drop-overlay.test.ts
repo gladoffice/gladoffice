@@ -2,10 +2,13 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 
-vi.mock('../../src/lib/workspace.svelte', () => ({ acceptDroppedFiles: vi.fn() }))
+vi.mock('../../src/lib/workspace.svelte', () => ({
+  acceptDroppedFiles: vi.fn(),
+  acceptDroppedFolders: vi.fn(),
+}))
 
 import DropOverlay from '../../src/components/DropOverlay.svelte'
-import { acceptDroppedFiles } from '../../src/lib/workspace.svelte'
+import { acceptDroppedFiles, acceptDroppedFolders } from '../../src/lib/workspace.svelte'
 
 let component: ReturnType<typeof mount> | undefined
 
@@ -88,4 +91,31 @@ it("a file drop zone inside the active editor's frame lets drags through the ove
   fileDrag('dragenter', inner.querySelector('#inner-zone')!)
   fileDrag('dragover', inner.querySelector('#inner-zone')!)
   expect(overlay.classList.contains('over-zone')).toBe(true)
+})
+
+it('a dropped package folder opens from its handle, apart from the files (docs/spec/gladdoc.md)', () => {
+  const overlay = show('<p id="page">page</p>')
+  fileDrag('dragenter', document.querySelector('#page')!)
+  const handle = { kind: 'directory', name: 'Report.gladdoc' }
+  const file = new File(['x'], 'a.docx')
+  const event = new Event('drop', { bubbles: true, cancelable: true }) as DragEvent
+  Object.defineProperty(event, 'dataTransfer', {
+    value: {
+      types: ['Files'],
+      files: [file, new File([], 'Report.gladdoc')],
+      items: [
+        { kind: 'file', webkitGetAsEntry: () => ({ isDirectory: false, name: 'a.docx' }) },
+        {
+          kind: 'file',
+          webkitGetAsEntry: () => ({ isDirectory: true, name: 'Report.gladdoc' }),
+          getAsFileSystemHandle: async () => handle,
+        },
+      ],
+    },
+  })
+  overlay.dispatchEvent(event)
+  flushSync()
+  expect(acceptDroppedFiles).toHaveBeenCalledWith([file])
+  expect(acceptDroppedFolders).toHaveBeenCalledOnce()
+  return expect(vi.mocked(acceptDroppedFolders).mock.calls[0]![0][0]).resolves.toBe(handle)
 })

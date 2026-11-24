@@ -440,6 +440,7 @@ export default {
   errorUnsupported: 'Pelayar ini tidak menyokong tindakan ini.',
   errorWrongExtension:
     'Pilih nama fail yang berakhir dengan .{extension}. Menukar sambungan tidak menukar format fail.',
+  errorNotAPackage: '“{name}” bukan folder dokumen GladOffice.',
   starFile: 'Tandakan “{name}” dengan bintang',
   unstarFile: 'Alih keluar bintang daripada “{name}”',
   removeRecent: 'Alih keluar “{name}” daripada senarai',
@@ -627,6 +628,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Notasi ABC (.abc)',
   saveFormat_glad: 'Reka bentuk GladOffice (.glad)',
+  saveFormat_gladdoc: 'Dokumen GladOffice (.gladdoc)',
+  saveFormat_gladdoc_folder: 'Folder dokumen GladOffice (.gladdoc)',
   saveFormat_lottie: 'Animasi Lottie (.json)',
   saveFormat_dotlottie: 'Animasi dotLottie (.lottie)',
   saveFormat_apng: 'PNG Animasi (.apng)',

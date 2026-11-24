@@ -446,6 +446,7 @@ export default {
   errorUnsupported: 'Dieser Browser unterstützt diese Aktion nicht.',
   errorWrongExtension:
     'Wählen Sie einen Dateinamen, der auf .{extension} endet. Das Ändern der Erweiterung konvertiert die Datei nicht.',
+  errorNotAPackage: '„{name}“ ist kein GladOffice-Dokumentordner.',
   starFile: '„{name}“ mit einem Stern markieren',
   unstarFile: 'Stern von „{name}“ entfernen',
   removeRecent: '„{name}“ aus der Liste entfernen',
@@ -641,6 +642,8 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC-Notation (.abc)',
   saveFormat_glad: 'GladOffice-Design (.glad)',
+  saveFormat_gladdoc: 'GladOffice-Dokument (.gladdoc)',
+  saveFormat_gladdoc_folder: 'GladOffice-Dokumentordner (.gladdoc)',
   saveFormat_lottie: 'Lottie-Animation (.json)',
   saveFormat_dotlottie: 'dotLottie-Animation (.lottie)',
   saveFormat_apng: 'Animiertes PNG (.apng)',
