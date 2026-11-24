@@ -48,8 +48,6 @@ export default {
   rotateRight: 'Pivoter de 90° à droite',
   rotate180: 'Pivoter de 180°',
   fitCanvas: 'Ajuster la zone de travail au contenu',
-  transformHint:
-    'Faites glisser un coin pour déformer, ⇧-glisser pour redimensionner, ou faites glisser depuis l’intérieur pour déplacer.',
   layers: 'Calques',
   newLayer: 'Nouveau calque',
   addPicture: 'Ajouter l’image comme calque',

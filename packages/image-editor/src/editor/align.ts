@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Move tool's Align buttons (docs/spec/image-editor.md, Tools › Move, Align): the active
+// layer's content box aligned to the selection's box, or to the canvas without a selection, as
+// Photoshop aligns one layer. Each is one undo step (Move). Loaded with the Move tool's options.
+import { bounds } from '../selection'
+import type { Box, Quad } from '../transform'
+import { draw } from './canvas'
+import { activeBounds } from './move-handles'
+import type { EditorState } from './state.svelte'
+import { commitTransform, renderTransform, startTransform } from './transform'
+
+export const ALIGNS = ['left', 'hCenter', 'right', 'top', 'vCenter', 'bottom'] as const
+export type Align = (typeof ALIGNS)[number]
+
+/** what the layer aligns to: the selection's box, else the canvas */
+function target(ed: EditorState): Box {
+  const { doc } = ed
+  return (doc.selection && bounds(doc.selection, doc.width, doc.height)) || [0, 0, doc.width, doc.height]
+}
+
+/** the move that aligns box `b` to box `t` (whole pixels, so the layer is not resampled) */
+export function alignOffset(how: Align, b: Box, t: Box): [number, number] {
+  const mid = (a: number, z: number, p: number, q: number) => Math.round((p + q) / 2 - (a + z) / 2)
+  switch (how) {
+    case 'left':
+      return [t[0] - b[0], 0]
+    case 'hCenter':
+      return [mid(b[0], b[2], t[0], t[2]), 0]
+    case 'right':
+      return [t[2] - b[2], 0]
+    case 'top':
+      return [0, t[1] - b[1]]
+    case 'vCenter':
+      return [0, mid(b[1], b[3], t[1], t[3])]
+    case 'bottom':
+      return [0, t[3] - b[3]]
+  }
+}
+
+/** whether there is something to align: an active pixel layer with content, nothing pending */
+export const canAlign = (ed: EditorState): boolean => !ed.moving && !ed.busy && !!activeBounds(ed)
+
+/** aligns the active layer's content (one undo step; none when it is aligned already) */
+export function alignLayer(ed: EditorState, how: Align): void {
+  const b = canAlign(ed) && activeBounds(ed)
+  if (!b) return
+  const [dx, dy] = alignOffset(how, b, target(ed))
+  if (!dx && !dy) return
+  // the layer's whole content, even with a selection (which stays as it is)
+  const started = startTransform(ed, 'move', false, false, true)
+  if (!started) return
+  ed.moving = { ...started, quad: started.quad.map(([x, y]) => [x + dx, y + dy]) as Quad }
+  renderTransform(ed)
+  commitTransform(ed)
+  draw(ed)
+}

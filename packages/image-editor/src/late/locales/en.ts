@@ -50,4 +50,13 @@ export const en = {
   rasterize: 'Rasterize',
   rasterizeQuestion: 'This shape layer must be rasterized before proceeding. Its shape will no longer be editable.',
   rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
+  // the Move tool: the free transform's hint and the Align buttons (Tools › Move, Align)
+  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
+  alignGroup: 'Align',
+  alignLeft: 'Align left edges',
+  alignHCenter: 'Align horizontal centers',
+  alignRight: 'Align right edges',
+  alignTop: 'Align top edges',
+  alignVCenter: 'Align vertical centers',
+  alignBottom: 'Align bottom edges',
 }

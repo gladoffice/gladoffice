@@ -48,8 +48,6 @@ export default {
   rotateRight: 'Putar 90° ke kanan',
   rotate180: 'Putar 180°',
   fitCanvas: 'Sesuaikan kanvas dengan konten',
-  transformHint:
-    'Seret sudut untuk mengubah bentuk, ⇧-seret untuk mengubah skala, atau seret bagian dalam untuk memindahkan.',
   layers: 'Lapisan',
   newLayer: 'Lapisan baru',
   addPicture: 'Tambahkan gambar sebagai lapisan',

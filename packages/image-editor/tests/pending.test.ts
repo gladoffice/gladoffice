@@ -153,7 +153,7 @@ describe('free transform', () => {
     const canvas = $('[data-pe-canvas]')!
     await press('T', { ctrlKey: true, altKey: true, shiftKey: true })
     await waitFor(() => expect($('[data-pe-transform-apply]')).not.toBeNull())
-    // two adjustments of the bottom-right corner: in to (30, 20), then out to (35, 25)
+    // two adjustments of the bottom-right corner (each scales about the top-left one): in to (30, 20), then out to (35, 25)
     await dragOn(canvas, [40, 30], [30, 20])
     await dragOn(canvas, [30, 20], [35, 25])
     await press('Enter')
@@ -161,9 +161,9 @@ describe('free transform', () => {
     // the same as one transform of the original onto the final corners
     const quad: Quad = [
       [0, 0],
-      [40, 0],
+      [35, 0],
       [35, 25],
-      [0, 30],
+      [0, 25],
     ]
     transformPixels(original, null, [0, 0, 40, 30], quad)
     expect([...doc.layer.pixels.data]).toEqual([...original.data])

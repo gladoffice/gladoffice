@@ -1,27 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's canvas (docs/spec/image-editor.md, Code layout): the flattened picture,
 // the marching ants and what is drawn over the picture.
-import type { PictureDoc } from '../doc'
 import { bounds, outlinePaths } from '../selection'
-import { contentBox, edgeHandles, type Box, type Point } from '../transform'
+import { edgeHandles, type Box, type Point } from '../transform'
 import type { EditorState } from './state.svelte'
 
-/**
- * The active layer's bounds the Move tool outlines (Tools › Move, Layer bounds): its content
- * box; null for an empty or hidden layer, a group or an adjustment layer.
- */
-export function layerBounds(doc: PictureDoc): Box | null {
-  const layer = doc.layer
-  return layer.kind || !layer.visible ? null : contentBox(layer.pixels)
-}
-/** `layerBounds`, found again only when the picture or the active layer changed */
-function activeBounds(ed: EditorState): Box | null {
-  const { doc, version } = ed
-  const layer = doc.layer
-  const known = ed.boundsOf
-  if (known && known.version === version && known.layer === layer && known.visible === layer.visible) return known.box
-  return (ed.boundsOf = { version, layer, visible: layer.visible, box: layerBounds(doc) }).box
-}
+/** the Move tool's handles and hover outline (./move-handles), loaded with the Move tool */
+export const mover: { code?: typeof import('./move-handles') } = {}
 
 export function recomposite(ed: EditorState, box: Box = [0, 0, ed.doc.width, ed.doc.height]) {
   const { doc } = ed
@@ -141,17 +126,10 @@ function paint(ed: EditorState) {
     ctx.stroke()
     ctx.restore()
   }
-  // the Move tool's outline of the active layer's bounds, with nothing pending and no selection
-  if (!moving && !handler && !ed.mode && !ed.text && !doc.selection && ed.tool === 'move') {
-    const b = activeBounds(ed)
-    if (b) {
-      ctx.save()
-      ctx.strokeStyle = '#1c7ed6'
-      ctx.lineWidth = 1
-      ctx.strokeRect(Math.round(x + b[0] * zoom) + 0.5, Math.round(y + b[1] * zoom) + 0.5, Math.round((b[2] - b[0]) * zoom), Math.round((b[3] - b[1]) * zoom))
-      ctx.restore()
-    }
-  }
+  // the Move tool's bounds, handles and hover outline
+  if (ed.tool === 'move')
+    if (mover.code) mover.code.overlay(ed, ctx)
+    else void import('./move-handles').then((m) => ((mover.code = m), draw(ed)))
   // the transform frame, with its handles while the free transform is pending
   if (moving) {
     const q = moving.quad.map(([px, py]) => [x + px * zoom, y + py * zoom])

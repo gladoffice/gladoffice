@@ -48,8 +48,6 @@ export default {
   rotateRight: 'Obróć o 90° w prawo',
   rotate180: 'Obróć o 180°',
   fitCanvas: 'Dopasuj kanwę do zawartości',
-  transformHint:
-    'Przeciągnij za róg, aby zdeformować, użyj ⇧-przeciągnięcia, aby zmienić skalę, lub przeciągnij od środka, aby przesunąć.',
   layers: 'Warstwy',
   newLayer: 'Nowa warstwa',
   addPicture: 'Dodaj obraz jako warstwę',

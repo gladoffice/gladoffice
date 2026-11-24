@@ -47,7 +47,6 @@ export default {
   rotateRight: '向右旋转90°',
   rotate180: '旋转180°',
   fitCanvas: '画布适应内容',
-  transformHint: '拖动角点可变形，⇧-拖动可缩放，在框内拖动可移动。',
   layers: '图层',
   newLayer: '新建图层',
   addPicture: '添加图片为图层',

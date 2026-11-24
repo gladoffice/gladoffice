@@ -404,10 +404,48 @@ pointer and drags it in one press`.
   transform's frame and handles (Ctrl/⌘+T, the Transform button), the flips, the rotations
   and Rotate by angle use that box, so a small layer flips and turns about its own centre
   and its handles sit on its content. With the Move tool chosen, nothing pending and no
-  selection, the active pixel layer's bounds show as a thin outline in the frame's colour
-  (no handles; Photoshop's layer bounds), following every change of the layer; none for an
-  empty or hidden layer, a group or an adjustment layer. An empty layer neither moves nor
-  transforms (no step).
+  selection, the active pixel layer's bounds show as a thin outline in the frame's colour,
+  following every change of the layer; none for an empty or hidden layer, a group or an
+  adjustment layer. An empty layer neither moves nor transforms (no step).
+  **Transform handles** (owner, 2026-11-24, P1; Photoshop's Show Transform Controls, always
+  on, no option): the outline carries the free transform's eight handles (four corners, four
+  side middles), and a drag of one starts the same pending free transform as Ctrl/⌘+T
+  (Transform below: Apply or Enter, Cancel or Escape, one undo step "Free transform"), that
+  drag being its first adjustment; a drag just outside a corner (up to 12 screen pixels past
+  its handle's reach, outside the frame) starts it turning. A press elsewhere inside the
+  bounds moves the layer as before, and a press on a handle never picks another layer
+  (Auto-select). A layer whose bounds are under 24 screen pixels across shows the outline
+  without handles, so a press on it moves it (Ctrl/⌘+T still transforms it). The handles and
+  their code (`src/editor/move-handles.ts`) load with the Move tool, not with the editor.
+  **Hover outline** (owner, 2026-11-24, P11; Photopea's): with the Move tool, no button
+  pressed, nothing pending, no selection and no Ctrl/⌘ held, the layer a click would pick
+  (Auto-select's topmost hit) shows a faint outline of its bounds; none where no layer has a
+  visible pixel, and never for a touch pointer. Acceptance (`tests/move-handles.test.ts`): `a
+drag of a handle of the layer's bounds starts the free transform, applied in one undo step`,
+`a side scales one way, Shift keeps the proportions, Alt scales about the centre`, `just
+outside a corner a drag turns the frame about its centre, Shift in 15° steps`, `a press inside
+the bounds away from the handles still moves the layer`, `hovering outlines the layer a click
+would pick; none over empty canvas, while pressed or on touch`; E2E
+  (`e2e/web/image-editor-move.spec.ts`): `a drag of a corner handle scales the layer`, `the
+hover outline follows the pointer`.
+  **Align** (owner, 2026-11-24, P2; Photoshop's align buttons for one layer): after Rotate by
+  angle… the Move tool's options show six icon buttons in one group, Align left edges, Align
+  horizontal centers, Align right edges, Align top edges, Align vertical centers and Align
+  bottom edges (Lucide's align-start, -center and -end icons, vertical then horizontal; their
+  names are the tooltips and accessible names, late strings). Each moves the active layer's
+  content box (Layer bounds) to the selection's box, or to the canvas without a selection, by
+  whole pixels (a centre rounds), so the pixels are not resampled; the whole layer moves even
+  with a selection, and the selection stays. One undo step (Move) each; none when the layer is
+  aligned already. A shape layer's geometry and a text layer's source follow as for a Move
+  drag. The buttons are disabled with nothing to align (an empty or hidden layer, a group or
+  an adjustment layer), while a transform is pending and during a long action. They are
+  command-search entries (`image.align.left`, `.hCenter`, `.right`, `.top`, `.vCenter`,
+  `.bottom`, under Move, with English aliases), and their code loads with the Move tool's
+  options. Acceptance (`tests/move-align.test.ts`): `the six alignments of a box to a target,
+in whole pixels`, `Align horizontal centers centres the layer on the canvas in one undo step`,
+`with a selection the layer aligns to the selection's box, which stays`, `the buttons are
+disabled with nothing to align`; E2E (`e2e/web/image-editor-move.spec.ts`): `Align horizontal
+centers centres the layer`.
   **Double-click on a text** (owner, 2026-11-24; Photoshop's and Photopea's double-click with
   the Move tool): a double-click with the Move tool on a visible text layer's lettering (as
   Auto-select finds it, the topmost) opens its text box as the Text tool's click does; the
@@ -439,21 +477,25 @@ duplicate of the layer in one undo step`, `Alt-drag with a selection copies its 
   layer, never the whole image, applied with Enter or Apply as Rotate 90° is. Acceptance
   (`tests/rotate-angle.test.ts`): `the Move tool's Rotate by angle… turns the free
 transform's frame, applied with Apply`; E2E (`e2e/web/image-editor-rotate.spec.ts`):
-  `the Move tool's Rotate by angle… turns the layer in a pending frame`. Dragging a
-  corner moves it alone (four-corner warp), Shift-dragging scales evenly about the
-  opposite corner, an edge handle scales one side, dragging inside moves; each drag, flip,
+  `the Move tool's Rotate by angle… turns the layer in a pending frame`. As in Photoshop
+  (owner, 2026-11-24): dragging a side's handle scales across that side, a corner's both
+  ways, in the frame's own axes about the opposite side or corner; Shift keeps the
+  proportions, Alt/Option scales about the frame's centre; Ctrl/⌘-dragging a corner moves it
+  alone (distort, the four-corner warp a plain corner drag was before 2026-11-24); dragging
+  just outside a corner turns the frame about its centre (Shift: in 15° steps), with a
+  turning cursor; dragging inside moves; each drag, flip,
   rotation or run of nudges is one adjustment of the pending transform (Pending
   operations, below). Enter or Apply commits, Escape or Cancel cancels, a click outside
-  the frame commits. The cursor says what a drag does: a resize cursor over a handle (by
+  the frame and its turning zones commits. The cursor says what a drag does: a resize cursor over a handle (by
   the handle's side of the frame), move inside (usability review, 2026-11-13). Every
   transform maps the selection's box onto a quadrilateral (a homography, sampled
   bilinearly), so flip, rotate, scale and warp share one function. The pending transform
   keeps the original pixels and the accumulated corners: each adjustment redraws from the
   original, so the pixels are resampled once, from the original, however many adjustments
-  there were. The hint ("Drag a corner to warp, Shift+drag to scale, drag inside to move")
+  there were. The hint ("Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move")
   shows after Cancel and Apply only while the frame is pending, as Warp shows its own; the
-  Move tool shows no hint otherwise (owner decision, 2026-11-20). The Transform button's
-  label is a late string (Budgets, the late dictionary `src/late/`). The button, the pending
+  Move tool shows no hint otherwise (owner decision, 2026-11-20). The hint and the Transform button's
+  label are late strings (Budgets, the late dictionary `src/late/`). The button, the pending
   Cancel and Apply and the hint come after the Warp button in the DOM as on screen, so Tab
   follows the visual order: the options bar draws the lazily loaded options a second time
   after the modes (`after`), which costs the bar a few bytes only. Acceptance

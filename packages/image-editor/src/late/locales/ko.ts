@@ -44,4 +44,12 @@ export default {
   rasterizeQuestion:
     '계속하려면 이 도형 레이어를 래스터화해야 합니다. 래스터화한 뒤에는 도형을 편집할 수 없습니다.',
   rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
+  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
+  alignGroup: 'Align',
+  alignLeft: 'Align left edges',
+  alignHCenter: 'Align horizontal centers',
+  alignRight: 'Align right edges',
+  alignTop: 'Align top edges',
+  alignVCenter: 'Align vertical centers',
+  alignBottom: 'Align bottom edges',
 } satisfies Record<keyof typeof en, string>

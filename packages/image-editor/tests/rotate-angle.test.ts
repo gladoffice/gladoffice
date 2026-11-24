@@ -167,10 +167,10 @@ describe('the Move tool\'s Transform button', () => {
     // right after the Warp mode's button in the DOM too, so Tab follows what shows
     expect($('[data-pe-mode="meshWarp"]')!.nextElementSibling).toBe(button)
     expect($('[data-pe-transform-hint]')).toBeNull()
-    expect($('[data-pe-options]')!.textContent).not.toContain('Drag a corner')
+    expect($('[data-pe-options]')!.textContent).not.toContain('Drag a handle')
     await fireEvent.click(button)
     await waitFor(() => expect($('[data-pe-transform-apply]')).not.toBeNull())
-    expect($('[data-pe-transform-hint]')!.textContent).toBe('Drag a corner to warp, Shift+drag to scale, drag inside to move')
+    expect($('[data-pe-transform-hint]')!.textContent).toBe('Drag a handle to scale, Shift keeps proportions; drag outside a corner to rotate, inside to move')
     // Cancel and Apply, then the hint, after the Transform button
     expect(button.nextElementSibling!.querySelector('[data-pe-transform-apply]')).not.toBeNull()
     expect(button.nextElementSibling!.nextElementSibling!.hasAttribute('data-pe-transform-hint')).toBe(true)

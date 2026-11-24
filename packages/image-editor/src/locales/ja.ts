@@ -47,7 +47,6 @@ export default {
   rotateRight: '右に90°回転',
   rotate180: '180°回転',
   fitCanvas: 'カンバスをコンテンツに合わせる',
-  transformHint: '角をドラッグして変形、⇧-ドラッグで拡大縮小、内側をドラッグして移動',
   layers: 'レイヤー',
   newLayer: '新規レイヤー',
   addPicture: '画像をレイヤーとして追加',

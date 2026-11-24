@@ -47,7 +47,6 @@ export default {
   rotateRight: 'Xoay phải 90°',
   rotate180: 'Xoay 180°',
   fitCanvas: 'Vừa khít canvas với nội dung',
-  transformHint: 'Kéo một góc để làm biến dạng, ⇧-kéo để đổi tỷ lệ, kéo từ bên trong để di chuyển.',
   layers: 'Lớp',
   newLayer: 'Lớp mới',
   addPicture: 'Thêm hình ảnh làm lớp',

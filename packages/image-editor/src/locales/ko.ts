@@ -47,7 +47,6 @@ export default {
   rotateRight: '오른쪽으로 90° 회전',
   rotate180: '180° 회전',
   fitCanvas: '캔버스를 콘텐츠에 맞추기',
-  transformHint: '모서리를 드래그해 왜곡, ⇧-드래그로 크기 조절, 안쪽을 드래그해 이동',
   layers: '레이어',
   newLayer: '새 레이어',
   addPicture: '이미지를 레이어로 추가',

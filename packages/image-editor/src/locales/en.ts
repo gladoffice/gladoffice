@@ -48,7 +48,6 @@ export const en = {
   rotateRight: 'Rotate 90° right',
   rotate180: 'Rotate 180°',
   fitCanvas: 'Fit canvas to content',
-  transformHint: 'Drag a corner to warp, ⇧-drag to scale, drag inside to move',
   layers: 'Layers',
   newLayer: 'New layer',
   addPicture: 'Add image as layer',

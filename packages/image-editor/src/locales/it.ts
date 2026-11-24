@@ -48,8 +48,6 @@ export default {
   rotateRight: 'Ruota di 90° a destra',
   rotate180: 'Ruota di 180°',
   fitCanvas: 'Adatta la tela al contenuto',
-  transformHint:
-    'Trascina un angolo per deformare, usa ⇧-trascina per ridimensionare o trascina all’interno per spostare.',
   layers: 'Livelli',
   newLayer: 'Nuovo livello',
   addPicture: 'Aggiungi immagine come livello',

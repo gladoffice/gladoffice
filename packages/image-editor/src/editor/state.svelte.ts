@@ -214,8 +214,8 @@ export class EditorState {
     /** an Alt-drag without a selection: the duplicate's step, which the move joins */
     join: Step | null
   } | null>(null)
-  /** a drag of the Move tool; `duplicate`: an Alt-drag without a selection, the layer duplicated once the pointer moves */
-  grab: { corner: number; edge: number; from: Point; quad: Quad; shift: boolean; duplicate?: boolean } | null = null
+  /** a drag of the Move tool (`rotate`: just outside a corner of the frame); `duplicate`: an Alt-drag without a selection, the layer duplicated once the pointer moves */
+  grab: { corner: number; edge: number; rotate?: boolean; from: Point; quad: Quad; shift: boolean; duplicate?: boolean } | null = null
   /** the Move tool's double-click opened a text: the Move tool comes back when its box closes */
   backToMove = false
   /** the active layer's bounds the Move tool outlines, found again when the picture changes */

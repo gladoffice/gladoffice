@@ -4,10 +4,10 @@
 import { Smoother, Stroke } from '../paint'
 import { lassoMask, rectMask, selectByColor, selectMode } from '../selection'
 import type { ToolPointer } from '../tools/context'
-import { edgeHandles, insideQuad, moveEdge, scale, type Point, type Quad } from '../transform'
-import { handleReach, pinch, step, toPicture, zoomAbout, type Fingers } from '../view'
+import { insideQuad, type Quad } from '../transform'
+import { pinch, step, toPicture, zoomAbout, type Fingers } from '../view'
 import { contentAwareFill, finishPatch } from './actions'
-import { draw, marqueeQuad, recomposite } from './canvas'
+import { draw, marqueeQuad, mover, recomposite } from './canvas'
 import { refusesLocked } from './lock'
 import { closePopups } from './popups'
 import { deselect, endPress, insideSelection, select } from './select'
@@ -96,22 +96,9 @@ export function refreshCursor(ed: EditorState) {
           : typeof handler?.cursor === 'function'
             ? handler.cursor()
             : !handler && tool === 'move'
-              ? moveCursor(ed)
+              ? (mover.code?.cursor(ed) ?? 'move')
               : (handler?.cursor ?? 'crosshair')
 }
-/** the Move tool: a resize cursor over a handle of its frame (by the handle's side), else move */
-function moveCursor(ed: EditorState): string {
-  const { moving, pointer } = ed
-  if (!moving?.framed || !pointer) return 'move'
-  const { corner, edge } = moveHit(ed, pointer[0], pointer[1])
-  const handle = corner >= 0 ? moving.quad[corner] : edge >= 0 ? edgeHandles(moving.quad)[edge] : undefined
-  if (!handle) return 'move'
-  const cx = moving.quad.reduce((sum, [x]) => sum + x, 0) / 4
-  const cy = moving.quad.reduce((sum, [, y]) => sum + y, 0) / 4
-  const eighth = Math.round(Math.atan2(handle[1] - cy, handle[0] - cx) / (Math.PI / 4))
-  return ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'][((eighth % 4) + 4) % 4]!
-}
-
 export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const { doc, canvas, brush } = ed
   if (ed.busy || ed.dialog || !canvas) return
@@ -156,9 +143,11 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     ed.view = zoomAbout(ed.view, step(ed.view.zoom, out ? -1 : 1), sx, sy)
     return
   }
+  // Move: a handle of the frame or of the layer's bounds (Tools › Move, Transform handles)
+  const h = ed.tool === 'move' ? mover.code?.hit(ed, px, py) : null
   // Move: a double-click on a text's lettering opens its box with the Text tool, and the
   // Move tool comes back when it closes (Tools › Move, Double-click on a text)
-  if (ed.tool === 'move' && !ed.moving && !ed.handler && !ed.mode && clicks === 2) {
+  if (ed.tool === 'move' && !h && !ed.moving && !ed.handler && !ed.mode && clicks === 2) {
     const hit = layerAt(doc, px, py)
     if (hit >= 0 && doc.layers[hit]!.text) {
       e.preventDefault()
@@ -168,7 +157,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   // Move without a selection: the layer under the pointer becomes the active one and the
   // same drag moves it (Auto-select); Ctrl/⌘ moves the active layer instead;
   // a locked layer picked so is refused below
-  if (ed.tool === 'move' && !ed.moving && !doc.selection && !(e.ctrlKey || e.metaKey)) {
+  if (ed.tool === 'move' && !h && !ed.moving && !doc.selection && !(e.ctrlKey || e.metaKey)) {
     const hit = layerAt(doc, px, py)
     if (hit >= 0 && (hit !== doc.active || doc.target !== 'pixels')) selectLayer(ed, hit)
   }
@@ -224,18 +213,16 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   }
   if (tool === 'move') {
     if (ed.moving?.framed) {
-      // a click outside the free transform's frame applies it
-      const { corner, edge } = moveHit(ed, px, py)
-      if (corner < 0 && edge < 0 && !insideQuad(ed.moving.quad, px, py)) {
+      // a click outside the free transform's frame and its handles applies it
+      if (!h && !insideQuad(ed.moving.quad, px, py)) {
         commitTransform(ed)
         return draw(ed)
       }
-    } else if (!ed.moving) startTransform(ed, 'move', false, e.altKey)
+      // a handle of the layer's bounds starts the free transform
+    } else if (!ed.moving) startTransform(ed, h ? undefined : 'move', !!h, e.altKey)
     if (!ed.moving) return
-    const { corner, edge } = moveHit(ed, px, py)
     ed.grab = {
-      corner,
-      edge,
+      ...(h ?? { corner: -1, edge: -1 }),
       from: [px, py],
       quad: ed.moving.quad.map((c) => [...c]) as Quad,
       shift: e.shiftKey,
@@ -262,19 +249,6 @@ function duplicateForMove(ed: EditorState) {
   if (started) ed.moving = { ...started, join }
 }
 
-/** the Move frame's corner or edge handle near a picture point (within `handleReach`), -1 for none */
-function moveHit(ed: EditorState, px: number, py: number): { corner: number; edge: number } {
-  const { moving, view } = ed
-  if (!moving?.framed) return { corner: -1, edge: -1 }
-  const xs = moving.quad.map(([x]) => x)
-  const ys = moving.quad.map(([, y]) => y)
-  const side = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * view.zoom
-  const reach = handleReach(side)
-  const near = ([qx, qy]: Point) => Math.hypot((qx - px) * view.zoom, (qy - py) * view.zoom) < reach
-  const corner = moving.quad.findIndex(near)
-  return { corner, edge: corner < 0 ? edgeHandles(moving.quad).findIndex(near) : -1 }
-}
-
 export function onPointerMove(ed: EditorState, e: PointerEvent) {
   if (!ed.canvas) return
   const [sx, sy] = local(ed, e)
@@ -290,6 +264,8 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
   ed.pointer = [px, py]
   if (ed.altDown !== e.altKey) ed.altDown = e.altKey
   if (ed.handler?.cursor || (!ed.handler && ed.tool === 'move')) refreshCursor(ed)
+  // the hover outline of the layer a click would pick
+  if (ed.tool === 'move') mover.code?.hover(ed, e)
   if (ed.pan) {
     ed.view = { ...ed.view, x: ed.pan.vx + sx - ed.pan.x, y: ed.pan.vy + sy - ed.pan.y }
     return
@@ -334,25 +310,10 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
       if (!ed.moving) return draw(ed)
       return onPointerMove(ed, e)
     }
-    if (grab.edge >= 0) moving.quad = moveEdge(grab.quad, grab.edge, dx, dy)
-    else if (grab.corner < 0) {
+    if (grab.corner >= 0 || grab.edge >= 0) moving.quad = mover.code!.dragHandle(grab, px, py, e)
+    else {
       ;[dx, dy] = dragOffset(dx, dy, e.shiftKey)
       moving.quad = grab.quad.map(([x, y]) => [x + dx, y + dy]) as Quad
-    }
-    else if (e.shiftKey) {
-      // even scale about the opposite corner
-      const o = grab.quad[(grab.corner + 2) % 4]!
-      const c = grab.quad[grab.corner]!
-      const k = Math.max(
-        0.01,
-        ((px - o[0]) * (c[0] - o[0]) + (py - o[1]) * (c[1] - o[1])) /
-          Math.max(1e-6, (c[0] - o[0]) ** 2 + (c[1] - o[1]) ** 2),
-      )
-      moving.quad = scale(grab.quad, k, k, o)
-    } else {
-      const q = grab.quad.map((c) => [...c]) as Quad
-      q[grab.corner] = [grab.quad[grab.corner]![0] + dx, grab.quad[grab.corner]![1] + dy]
-      moving.quad = q
     }
     draw(ed)
     return

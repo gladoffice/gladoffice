@@ -48,8 +48,6 @@ export default {
   rotateRight: 'Um 90° nach rechts drehen',
   rotate180: 'Um 180° drehen',
   fitCanvas: 'Arbeitsfläche an Inhalt anpassen',
-  transformHint:
-    'Zum Verzerren an einer Ecke ziehen, zum Skalieren ⇧-Ziehen, zum Verschieben innen ziehen',
   layers: 'Ebenen',
   newLayer: 'Neue Ebene',
   addPicture: 'Bild als Ebene hinzufügen',

@@ -13,6 +13,7 @@ import { barMenus } from './HeadMenus.svelte'
 import { entries } from './menu-rows'
 import { VIEW_GROUPS } from '../tools/registry'
 import { canStep, choose, editing } from './commands'
+import { ALIGNS } from './align'
 import type { EditorState } from './state.svelte'
 
 /** the adapter for the editor whose state is `ed` */
@@ -77,6 +78,8 @@ export function source(ed: EditorState): CommandSearchSource {
   function more(): SearchCommand[] {
     const out: SearchCommand[] = [
       ...ed.modes.map((mode) => option(mode.tool, `image.mode.${mode.id}`, ed.t(mode.name), mode.shortcut)),
+      // the Move tool's Align buttons
+      ...ALIGNS.map((how) => option('move', `image.align.${how}`, lateText(ed.code, `align${how[0]!.toUpperCase()}${how.slice(1)}` as 'alignLeft'))),
       ...adjustments.map((a) => ({
         id: `image.adjustment.${a.id}`,
         name: ed.t(a.name),
@@ -125,8 +128,8 @@ export function source(ed: EditorState): CommandSearchSource {
       const [, kind, rest] = /^image\.(\w+)\.(.+)$/.exec(id) ?? []
       if (kind === 'adjustment') {
         if (ed.menu?.id !== 'adjustment') $('[data-pe-new-adjustment]')?.click()
-      } else if (kind === 'mode') {
-        const tool = ed.modes.find((m) => m.id === rest)?.tool
+      } else if (kind === 'mode' || kind === 'align') {
+        const tool = kind === 'align' ? 'move' : ed.modes.find((m) => m.id === rest)?.tool
         if (!tool) return null
         if (ed.tool !== tool) {
           if (editing(ed) || ed.busy) return null

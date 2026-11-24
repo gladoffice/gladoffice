@@ -73,6 +73,12 @@ const DIRECT = [
   'image.adjustment.selectiveColor',
   'image.adjustment.temperatureTint',
   'image.adjustment.threshold',
+  'image.align.bottom',
+  'image.align.hCenter',
+  'image.align.left',
+  'image.align.right',
+  'image.align.top',
+  'image.align.vCenter',
   'image.colors.reset',
   'image.colors.swap',
   'image.edit.copy',
@@ -299,6 +305,7 @@ describe('command search', () => {
     expect(find('zoom.out')?.path).toEqual(['View'])
     expect(find('image.layers.new')?.shortcut).toBeTruthy()
     expect(find('image.mode.meshWarp')).toMatchObject({ path: ['Move'], place: 'toolbar' })
+    expect(find('image.align.hCenter')).toMatchObject({ name: 'Align horizontal centers', path: ['Move'], place: 'toolbar' })
     // a key with no control of its own is a shortcut row; a control's key is that control's
     expect(find('image.key.brushSize')).toMatchObject({ place: 'shortcut', shortcut: '[, ]', path: [] })
     expect(find('image.key.groupLayers')).toMatchObject({ place: 'shortcut' })

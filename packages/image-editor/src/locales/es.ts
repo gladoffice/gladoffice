@@ -48,8 +48,6 @@ export default {
   rotateRight: 'Girar 90° a la derecha',
   rotate180: 'Girar 180°',
   fitCanvas: 'Ajustar el lienzo al contenido',
-  transformHint:
-    'Arrastra una esquina para deformar, ⇧-arrastrar para cambiar la escala y arrastra desde dentro para mover',
   layers: 'Capas',
   newLayer: 'Nueva capa',
   addPicture: 'Añadir imagen como capa',

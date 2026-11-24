@@ -44,4 +44,12 @@ export default {
   rasterizeQuestion:
     'ต้องแปลงเลเยอร์รูปร่างนี้เป็นพิกเซลก่อนจึงจะทำต่อได้ หลังจากแปลงแล้วจะแก้ไขรูปร่างไม่ได้',
   rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
+  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
+  alignGroup: 'Align',
+  alignLeft: 'Align left edges',
+  alignHCenter: 'Align horizontal centers',
+  alignRight: 'Align right edges',
+  alignTop: 'Align top edges',
+  alignVCenter: 'Align vertical centers',
+  alignBottom: 'Align bottom edges',
 } satisfies Record<keyof typeof en, string>

@@ -48,8 +48,6 @@ export default {
   rotateRight: 'Girar 90° para a direita',
   rotate180: 'Girar 180°',
   fitCanvas: 'Ajustar a tela ao conteúdo',
-  transformHint:
-    'Arraste um canto para distorcer, use ⇧-arrastar para redimensionar ou arraste pelo interior para mover',
   layers: 'Camadas',
   newLayer: 'Nova camada',
   addPicture: 'Adicionar imagem como camada',

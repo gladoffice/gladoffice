@@ -13,6 +13,16 @@
   import { formatCombo } from '../keys'
   import { lateText } from '../late/strings.svelte'
   import { AngleIcon } from '../rotate/angle-icon'
+  // the Move tool's Align buttons
+  import {
+    AlignCenterHorizontal,
+    AlignCenterVertical,
+    AlignEndHorizontal,
+    AlignEndVertical,
+    AlignStartHorizontal,
+    AlignStartVertical,
+  } from '../vendor/lucide/late-icons'
+  import { ALIGNS, alignLayer, canAlign } from './align'
 
   /**
    * the options of the editor's own tools other than the brush, the eraser and the smudge
@@ -23,6 +33,16 @@
 
   /** the key table's free transform keys (src/keys.ts), for the Transform button's tooltip */
   const TRANSFORM_KEYS = ['Mod+T', 'Mod+Alt+Shift+T']
+
+  const ALIGN_ICONS = {
+    left: AlignStartVertical,
+    hCenter: AlignCenterVertical,
+    right: AlignEndVertical,
+    top: AlignStartHorizontal,
+    vCenter: AlignCenterHorizontal,
+    bottom: AlignEndHorizontal,
+  }
+  const alignKey = (how: string) => `align${how[0]!.toUpperCase()}${how.slice(1)}` as 'alignLeft'
 
   /** Rotate by angle…'s dialog, loaded on the click; OK turns the free transform's frame (started if need be) */
   async function rotateFrame() {
@@ -58,7 +78,7 @@
           data-pe-transform-apply>{ed.t('apply')}</button
         ></span
       >
-      <span class="pe-hint" data-pe-transform-hint>{ed.t('transformHint')}</span>
+      <span class="pe-hint" data-pe-transform-hint>{lateText(ed.code, 'transformHint')}</span>
     {/if}
   {/if}
 {:else if ed.tool === 'text'}
@@ -111,6 +131,20 @@
     disabled={ed.busy}
     data-pe-rotate-frame><Icon icon={AngleIcon} size={16} /></button
   >
+  <!-- Align: the active layer to the selection, or to the canvas (Tools › Move, Align) -->
+  <span class="pe-align" role="group" aria-label={lateText(ed.code, 'alignGroup')}>
+    {#each ALIGNS as how (how)}
+      <button
+        type="button"
+        title={lateText(ed.code, alignKey(how))}
+        aria-label={lateText(ed.code, alignKey(how))}
+        onclick={() => alignLayer(ed, how)}
+        disabled={!canAlign(ed)}
+        data-pe-align={how}
+        data-command="image.align.{how}"><Icon icon={ALIGN_ICONS[how]} size={16} /></button
+      >
+    {/each}
+  </span>
 {:else if ed.tool === 'selectRect' || ed.tool === 'lasso'}
   <span class="pe-hint">{ed.t('selectHint')}</span>
 {:else if ed.tool === 'patch'}
@@ -125,3 +159,12 @@
   >
   <AiFillOption lang={ed.code} disabled={ed.busy} />
 {/if}
+
+<style>
+  /* the six Align buttons: one group, closer together than the bar's items */
+  .pe-align {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+</style>

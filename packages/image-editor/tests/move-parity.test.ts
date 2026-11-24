@@ -5,7 +5,7 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
-import { layerBounds } from '../src/editor/canvas'
+import { layerBounds } from '../src/editor/move-handles'
 import { at, boxMask, found, mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(() => {

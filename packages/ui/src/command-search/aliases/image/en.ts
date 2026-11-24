@@ -122,6 +122,13 @@ export default {
   'image.layers.animation': 'gif, frames, animate, timeline',
   // the options bar, the status bar
   'image.mode.meshWarp': 'distort, bend, mesh, puppet',
+  // the Move tool's Align buttons
+  'image.align.left': 'align layer left, line up left, left edge',
+  'image.align.hCenter': 'center horizontally, centre layer, middle',
+  'image.align.right': 'align layer right, line up right, right edge',
+  'image.align.top': 'align layer top, line up top, top edge',
+  'image.align.vCenter': 'center vertically, centre layer, middle',
+  'image.align.bottom': 'align layer bottom, line up bottom, bottom edge',
   'shortcuts.list': 'keys, hotkeys, keyboard, help',
   'zoom.in': 'magnify, enlarge, bigger',
   'zoom.out': 'shrink view, smaller',

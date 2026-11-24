@@ -48,8 +48,6 @@ export default {
   rotateRight: 'Otočit o 90° doprava',
   rotate180: 'Otočit o 180°',
   fitCanvas: 'Přizpůsobit plátno obsahu',
-  transformHint:
-    'Tažením za roh objekt deformujete, ⇧-tažení změní měřítko a tažení uvnitř objekt přesune',
   layers: 'Vrstvy',
   newLayer: 'Nová vrstva',
   addPicture: 'Přidat obrázek jako vrstvu',

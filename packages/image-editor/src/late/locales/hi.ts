@@ -46,4 +46,12 @@ export default {
   rasterizeQuestion:
     'आगे बढ़ने के लिए इस आकृति लेयर को रास्टराइज़ करना होगा। इसके बाद आकृति को संपादित नहीं किया जा सकेगा।',
   rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
+  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
+  alignGroup: 'Align',
+  alignLeft: 'Align left edges',
+  alignHCenter: 'Align horizontal centers',
+  alignRight: 'Align right edges',
+  alignTop: 'Align top edges',
+  alignVCenter: 'Align vertical centers',
+  alignBottom: 'Align bottom edges',
 } satisfies Record<keyof typeof en, string>

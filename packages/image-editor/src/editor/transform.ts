@@ -4,6 +4,7 @@
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
 import type { TileEdit } from '../history'
 import type { Key } from '../i18n'
+import type { Layer } from '../pixels'
 import { Adjustments, type Pending } from '../pending'
 import { bounds, shiftMask } from '../selection'
 import { boxQuad, contentBox, transformPixels, type Box, type Quad } from '../transform'
@@ -17,7 +18,7 @@ import type { EditorState } from './state.svelte'
  * topmost visible pixel layer with a visible pixel at the picture point (x, y), its alpha
  * through the layer's opacity, its mask and its groups' opacity at least 8 of 255; -1 for none.
  */
-export function layerAt(doc: PictureDoc, x: number, y: number): number {
+export function layerAt(doc: PictureDoc, x: number, y: number, boxOf = (l: Layer) => contentBox(l.pixels)): number {
   const px = Math.floor(x)
   const py = Math.floor(y)
   if (px < 0 || py < 0 || px >= doc.width || py >= doc.height) return -1
@@ -28,7 +29,7 @@ export function layerAt(doc: PictureDoc, x: number, y: number): number {
     if (layer.kind || !layer.visible || layer.pixels.width !== doc.width) continue
     // a text layer by its lettering's box: its source's box moved with its content
     const b = layer.text?.box
-    const at = b && (contentBox(layer.pixels) ?? b)
+    const at = b && (boxOf(layer) ?? b)
     const lettering = at && x >= at[0] && y >= at[1] && x < at[0] + b[2] - b[0] && y < at[1] + b[3] - b[1]
     let alpha = (lettering ? 1 : layer.pixels.data[p * 4 + 3]! / 255) * layer.opacity
     if (layer.mask && layer.mask.visible) alpha *= layer.mask.pixels.data[p * 4]! / 255
@@ -43,25 +44,27 @@ export function layerAt(doc: PictureDoc, x: number, y: number): number {
  * starts moving the selection's pixels (or, without one, the layer's content box); `copy`
  * leaves the selected pixels in place (Alt-drag); returns what `moving` became
  */
-export function startTransform(ed: EditorState, label: Key = 'freeTransform', framed = true, copy = false) {
+export function startTransform(ed: EditorState, label: Key = 'freeTransform', framed = true, copy = false, whole = false) {
   const { doc } = ed
-  const box = doc.selection ? bounds(doc.selection, doc.width, doc.height) : contentBox(doc.layer.pixels)
+  // `whole`: the layer's content box even with a selection (Align)
+  const mask = whole ? null : doc.selection
+  const box = mask ? bounds(mask, doc.width, doc.height) : contentBox(doc.layer.pixels)
   // a locked layer refuses (and says so; Layer model › Lock)
   if (!box || doc.lockedLayer()) return null
   // a shape layer keeps its shape when the step maps it (shapeMoves); a text layer its text
   // when the step only moves it (mapShape)
-  const edit = doc.begin(label, undefined, !doc.selection && (!!doc.layer.text || !!shapeMoves.map))
+  const edit = doc.begin(label, undefined, !mask && (!!doc.layer.text || !!shapeMoves.map))
   edit.touchAll()
   const quad = boxQuad(box)
   return (ed.moving = {
     box,
     quad,
     base: new Uint8ClampedArray(doc.layer.pixels.data),
-    mask: doc.selection,
+    mask,
     edit,
     framed,
     steps: new Adjustments(quad),
-    copy: copy && !!doc.selection,
+    copy: copy && !!mask,
     join: null,
   })
 }
@@ -88,12 +91,12 @@ export function transformBy(ed: EditorState, change: (q: Quad) => Quad) {
 }
 export function commitTransform(ed: EditorState) {
   if (!ed.moving) return
-  const { edit, quad, box, join } = ed.moving
+  const { edit, quad, box, join, mask } = ed.moving
   // every adjustment stepped back: nothing to apply
   if (quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1])) return cancelTransform(ed)
   ed.moving = null
   ed.grab = null
-  mapShape(ed, edit, box, quad)
+  mapShape(ed, edit, box, quad, mask)
   // an Alt-drag's move joins the duplicate's step
   if (join) ed.doc.commitInto(edit, join)
   else ed.doc.commit(edit)
@@ -102,9 +105,9 @@ export function commitTransform(ed: EditorState) {
  * a shape layer moved or transformed without a selection keeps its geometry, mapped; a text
  * layer keeps its text when it was only moved, else the step rasterizes it (Text stays editable)
  */
-function mapShape(ed: EditorState, edit: TileEdit, box: Box, quad: Quad) {
+function mapShape(ed: EditorState, edit: TileEdit, box: Box, quad: Quad, mask: Uint8Array | null) {
   const { doc } = ed
-  if (doc.selection) return
+  if (mask) return
   if (doc.layer.shape) shapeMoves.map?.(doc, edit, box, quad)
   else if (doc.layer.text && !isMove(box, quad)) withShape(edit, doc.layer)
 }
@@ -172,7 +175,7 @@ export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
     // counted from the end of the last nudge (a slow one still joins the next)
     const { edit } = started
     ed.moving = null
-    mapShape(ed, edit, started.box, quad)
+    mapShape(ed, edit, started.box, quad, started.mask)
     const step = doc.commitInto(edit, now - ed.nudged.time < 1000 ? ed.nudged.step : null)
     ed.nudged = { time: performance.now(), step }
     return true
