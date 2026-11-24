@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // A sheet as CSV, with charts and display text (xlsx.ts).
-import * as numfmt from 'numfmt'
+import { displayText } from '@gladoffice/sheets-core/display-text'
 import { CliError, EXIT } from '../result'
-import { type Scalar, readRangeIndexed, type SheetMeta, pickSheet, withOpenWorkbook } from './xlsx'
+import { readRangeIndexed, type SheetMeta, pickSheet, withOpenWorkbook } from './xlsx'
 import { type NotEvaluated, boundingBox, recalcBands, recalcRangeForRead } from './xlsx-formulas'
 
 // ── csv ────────────────────────────────────────────────────────────────
@@ -121,27 +121,6 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
       csv: lines.join(''),
     }
   })
-}
-
-/** Grid text for one value; `format` is the cell's resolved number format. */
-export function displayText(value: Scalar, format: string | undefined, date1904: boolean): string {
-  if (typeof value === 'string') return value
-  if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE'
-  if (value === null) return ''
-  const pattern = format || 'General'
-  // 1904-system workbooks store calendar dates 1462 days lower; time-only and
-  // elapsed patterns ([h]:mm) show the serial's magnitude and must not shift
-  const serial = date1904 && isCalendarDatePattern(pattern) ? value + 1462 : value
-  return numfmt.format(pattern, serial, { throws: false })
-}
-
-function isCalendarDatePattern(pattern: string): boolean {
-  try {
-    const type = (numfmt.getFormatInfo(pattern) as { type?: string }).type
-    return type === 'date' || type === 'datetime'
-  } catch {
-    return false
-  }
 }
 
 // same quoting as the app's csv-export.ts (RFC 4180: quote on comma, quote or newline)

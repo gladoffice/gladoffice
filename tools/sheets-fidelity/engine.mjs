@@ -1,0 +1,340 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The engine side of the Sheets fidelity harness (tools/sheets-fidelity/README.md), run as a
+ * child process of run.mjs, one per workbook, so a WebAssembly trap or a runaway recalculation
+ * costs one file and a kill by pid ends it:
+ *
+ *   node tools/sheets-fidelity/engine.mjs <file.xlsx> <out dir> '<options json>'
+ *
+ * It opens the workbook as the CLI and the editor do (`@gladoffice/xlsx-wasm/engine`: the
+ * Calamine reader and the IronCalc recalculation), then writes, in stages so that a crash
+ * keeps what came before:
+ *
+ *   engine.json  load (time, sheets), formulas (every formula cell recomputed by IronCalc and
+ *                compared with Excel's cached value; per function and per kind), errors
+ *   grid.json    the text the grid shows for every value cell (sheets-core's `displayText`,
+ *                the call the CLI's CSV export makes), for run.mjs to set against LibreOffice's
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import init, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
+import { displayText } from '@gladoffice/sheets-core/display-text'
+import { compareFormula, functionsOf, summarizeFormulas } from './score.mjs'
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const [file, outDir, optionsJson = '{}'] = process.argv.slice(2)
+const options = {
+  maxRows: 20_000,
+  maxFormulas: 300_000,
+  tolerance: 1e-9,
+  ...JSON.parse(optionsJson),
+}
+
+/** The engine's own limits: cells a `read_range` and a `recalc_cells` may answer in one call. */
+const READ_CELLS = 50_000
+const RECALC_CELLS = 20_000
+const MAX_COLUMNS = 2_000
+const INDEX_DEADLINE_MS = 120_000
+
+const result = { load: null, formulas: null, errors: [], ms: {} }
+const grid = { sheets: [] }
+mkdirSync(outDir, { recursive: true })
+const flush = () => writeFileSync(join(outDir, 'engine.json'), JSON.stringify(result))
+const flushGrid = () => writeFileSync(join(outDir, 'grid.json'), JSON.stringify(grid))
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const lap = (name, since) => (result.ms[name] = Date.now() - since)
+const fail = (stage, error) => {
+  result.errors.push({
+    stage,
+    message: String(error?.message ?? error)
+      .split('\n')[0]
+      .slice(0, 300),
+  })
+  flush()
+}
+
+/** Calls `read` until the engine's background index has what `done` wants. */
+async function indexed(read, done, what) {
+  const deadline = Date.now() + INDEX_DEADLINE_MS
+  for (;;) {
+    const r = read()
+    if (done(r)) return r
+    if (Date.now() > deadline) throw new Error(`${what}: the workbook did not finish indexing`)
+    await sleep(100)
+  }
+}
+
+const wasm =
+  process.env.GLADOFFICE_XLSX_WASM ||
+  join(ROOT, 'packages/xlsx-wasm/generated/gladoffice_xlsx_wasm_bg.wasm')
+await init({ module_or_path: readFileSync(wasm) })
+const engine = new XlsxEngine()
+
+/** The functions of `names` the engine lacks: it answers `#NAME?` where a known one answers anything else. */
+async function unsupportedAmong(names) {
+  if (!names.length) return new Set()
+  const blank = engine.open(
+    readFileSync(join(ROOT, 'fixtures/blank/blank.xlsx')),
+    'blank.xlsx',
+    'en',
+    undefined,
+  )
+  try {
+    const sheet = blank.sheets[0].name
+    const ask = (batch) => {
+      const edits = batch.map((name, row) => ({ sheet, row, column: 0, input: `=${name}()` }))
+      const reads = [
+        { sheet, range: { startRow: 0, endRow: batch.length - 1, startColumn: 0, endColumn: 0 } },
+      ]
+      return engine
+        .recalc_cells(blank.sessionId, edits, reads)
+        .cells.filter((c) => c.formatted === '#NAME?')
+        .map((c) => batch[c.row])
+    }
+    try {
+      return new Set(ask(names))
+    } catch {
+      // a name the engine refuses to take as input spoils the batch: ask one by one, a refusal meaning it lacks the function
+      return new Set(
+        names.filter((name) => {
+          try {
+            return ask([name]).length > 0
+          } catch {
+            return true
+          }
+        }),
+      )
+    }
+  } finally {
+    engine.close(blank.sessionId)
+  }
+}
+
+/** The place of a number-format code in a sheet's table of codes, which it joins when new. */
+function formatIndex(entry, code) {
+  const wanted = code || 'General'
+  const at = entry.formats.indexOf(wanted)
+  return at >= 0 ? at : entry.formats.push(wanted) - 1
+}
+
+/** Consecutive cells of a row as one range, so a sparse formula list reads without a dense box. */
+function runsOf(cells) {
+  const runs = []
+  for (const cell of cells) {
+    const last = runs.at(-1)
+    if (last && last.row === cell.row && last.end + 1 === cell.column) last.end = cell.column
+    else runs.push({ row: cell.row, start: cell.column, end: cell.column })
+  }
+  return runs
+}
+
+async function main() {
+  const bytes = readFileSync(file)
+  let t = Date.now()
+  let book
+  try {
+    book = engine.open(bytes, basename(file), 'en', undefined)
+  } catch (error) {
+    result.load = { ok: false, ms: Date.now() - t }
+    fail('open', error)
+    return
+  }
+  const sheets = book.sheets.filter((s) => !s.chartSheet)
+  const date1904 = book.date1904 === true
+  result.load = {
+    ok: true,
+    ms: Date.now() - t,
+    sheets: book.sheets.length,
+    chartSheets: book.sheets.length - sheets.length,
+    hiddenSheets: book.sheets.filter((s) => s.hidden).length,
+    cells: sheets.reduce((n, s) => n + s.rowCount * s.columnCount, 0),
+    date1904,
+  }
+  flush()
+
+  // values: every cell the grid would show, and the formula cells (cached value, formula)
+  t = Date.now()
+  const formulaCells = []
+  const pending = []
+  try {
+    for (const sheet of sheets) {
+      const entry = {
+        name: sheet.name,
+        hidden: sheet.hidden === true,
+        formats: [],
+        cells: [],
+        rows: sheet.rowCount,
+        columns: sheet.columnCount,
+      }
+      grid.sheets.push(entry)
+      const listed = await indexed(
+        () => engine.read_formula_cells(book.sessionId, sheet.id),
+        (r) => r.indexingComplete,
+        sheet.name,
+      )
+      if (listed.truncated) result.load.formulaListTruncated = true
+      for (const cell of listed.cells)
+        if (cell.formula)
+          formulaCells.push({
+            sheet: sheet.name,
+            row: cell.row,
+            column: cell.column,
+            formula: cell.formula,
+            expected: cell.value,
+          })
+      const columnStyles = new Map()
+      for (const span of sheet.columnWidths ?? [])
+        if (span.styleIndex !== undefined)
+          for (let c = span.startColumn; c <= span.endColumn && c < sheet.columnCount; c++)
+            columnStyles.set(c, span.styleIndex)
+      const rows = Math.min(sheet.rowCount, options.maxRows)
+      const columns = Math.min(sheet.columnCount, MAX_COLUMNS)
+      if (rows < sheet.rowCount) entry.truncatedRows = sheet.rowCount - rows
+      const height = Math.max(1, Math.floor(READ_CELLS / Math.max(1, columns)))
+      for (let startRow = 0; startRow < rows && columns > 0; startRow += height) {
+        const range = {
+          startRow,
+          endRow: Math.min(rows, startRow + height) - 1,
+          startColumn: 0,
+          endColumn: columns - 1,
+        }
+        const read = await indexed(
+          () => engine.read_range(book.sessionId, sheet.id, range),
+          (r) =>
+            r.indexingComplete ||
+            r.indexedThroughRow === undefined ||
+            (r.indexedThroughRow !== null && r.indexedThroughRow >= range.endRow),
+          sheet.name,
+        )
+        const rowStyles = new Map((read.rows ?? []).map((row) => [row.row, row.styleIndex]))
+        for (const cell of read.cells) {
+          const style = cell.styleIndex ?? rowStyles.get(cell.row) ?? columnStyles.get(cell.column)
+          const code = style === undefined ? undefined : book.styles?.[style]?.numberFormat
+          if (cell.value === undefined || cell.value === null) {
+            if (cell.formula) pending.push({ entry, row: cell.row, column: cell.column, code })
+            continue
+          }
+          const raw = typeof cell.value === 'string' ? null : cell.value
+          entry.cells.push([
+            cell.row,
+            cell.column,
+            displayText(cell.value, code, date1904),
+            formatIndex(entry, code),
+            raw,
+            0,
+          ])
+        }
+      }
+    }
+  } catch (error) {
+    fail('read', error)
+  }
+  lap('read', t)
+  flushGrid()
+
+  // formulas: recomputed by IronCalc over the whole workbook, one request per 20,000 cells
+  t = Date.now()
+  const capped = formulaCells.length > options.maxFormulas
+  const toCompare = capped ? formulaCells.slice(0, options.maxFormulas) : formulaCells
+  result.formulas = {
+    total: formulaCells.length,
+    ...(capped ? { capped: options.maxFormulas } : {}),
+  }
+  const answers = new Map()
+  const key = (sheet, row, column) => `${sheet}\u0000${row}\u0000${column}`
+  let recalcFailed = false
+  if (toCompare.length) {
+    try {
+      const bySheet = new Map()
+      for (const cell of toCompare) {
+        if (!bySheet.has(cell.sheet)) bySheet.set(cell.sheet, [])
+        bySheet.get(cell.sheet).push(cell)
+      }
+      let reads = []
+      let count = 0
+      const send = () => {
+        if (!reads.length) return
+        for (const c of engine.recalc_cells(book.sessionId, [], reads).cells)
+          answers.set(key(c.sheet, c.row, c.column), c)
+        reads = []
+        count = 0
+      }
+      for (const [sheet, cells] of bySheet) {
+        cells.sort((a, b) => a.row - b.row || a.column - b.column)
+        for (const run of runsOf(cells)) {
+          const length = run.end - run.start + 1
+          if (count + length > RECALC_CELLS) send()
+          for (let c = run.start; c <= run.end; c += RECALC_CELLS) {
+            const end = Math.min(run.end, c + RECALC_CELLS - 1)
+            reads.push({
+              sheet,
+              range: { startRow: run.row, endRow: run.row, startColumn: c, endColumn: end },
+            })
+            count += end - c + 1
+          }
+        }
+      }
+      send()
+    } catch (error) {
+      recalcFailed = true
+      fail('recalc', error)
+    }
+  }
+  lap('recalc', t)
+  flush()
+
+  if (!recalcFailed) {
+    t = Date.now()
+    try {
+      const names = [...new Set(toCompare.flatMap((c) => functionsOf(c.formula)))]
+      const unsupported = await unsupportedAmong(names)
+      const compared = toCompare.map((cell) => {
+        const ours = answers.get(key(cell.sheet, cell.row, cell.column))
+        return {
+          ...cell,
+          ours: ours?.formatted,
+          kind: compareFormula(cell.expected, ours, options.tolerance).kind,
+        }
+      })
+      const { summary, derived } = summarizeFormulas(compared, unsupported)
+      Object.assign(result.formulas, summary)
+      // volatile cells and what inherits their wrong values: LibreOffice recalculates them too, so their text is not compared
+      const skip = new Set(derived.map((c) => key(c.sheet, c.row, c.column)))
+      for (const entry of grid.sheets)
+        for (const cell of entry.cells) if (skip.has(key(entry.name, cell[0], cell[1]))) cell[5] = 2
+      for (const pend of pending) {
+        const ours = answers.get(key(pend.entry.name, pend.row, pend.column))
+        if (ours && ours.formatted !== '')
+          pend.entry.cells.push([
+            pend.row,
+            pend.column,
+            ours.formatted,
+            formatIndex(pend.entry, pend.code),
+            ours.number ?? null,
+            1,
+          ])
+      }
+    } catch (error) {
+      fail('compare', error)
+    }
+    lap('compare', t)
+  }
+  flush()
+  flushGrid()
+}
+
+const started = Date.now()
+try {
+  await main()
+} catch (error) {
+  fail('engine', error)
+} finally {
+  result.ms.total = Date.now() - started
+  flush()
+  try {
+    engine.free()
+  } catch {
+    // the module may be gone after a trap
+  }
+}

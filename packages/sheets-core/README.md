@@ -37,6 +37,19 @@ edit's `valueAxis.majorUnit`, `seriesAxis` and `trendlines` (`setMajorUnit`, `se
 `setTrendline`); the CLI and the editor's save install it with the engine's
 `setChartPartPatch` (`xlsx-gateway/src/gateway/xlsx-chart.ts`). Errors are `ChartAxesError`.
 
+`@gladoffice/sheets-core/display-text` (the text the grid shows for a stored value), used by the CLI's
+`sheet read` CSV export and checks, and by the Sheets fidelity harness (`tools/sheets-fidelity`):
+
+- `displayText(value, format, date1904)`: the value under its number format through `numfmt`, a
+  1904-system workbook's calendar dates shifted to the 1900 system first.
+- `formatKind(pattern)`: `date`, `time`, `percent`, `currency`, `grouped`, `general`, `text`…, or `error`
+  for a pattern `numfmt` cannot parse.
+
+`@gladoffice/sheets-core/formula-functions`, used by the editor's keep-the-cached-value rule
+(`univer-sync/formula-cache.ts`) and by the harness: `extractFunctionNames(formula)` lists the
+functions a formula calls, canonical and deduplicated (`_xlfn.` and `_xlws.` markers stripped; names
+inside strings, quoted sheet names and bracketed references skipped), and `canonicalFunctionName`.
+
 ## Tests
 
 ```bash
@@ -47,4 +60,4 @@ bun run --filter @gladoffice/sheets-core typecheck
 ## Rules
 
 - Pure functions over plain data: no Univer, no DOM, no Node API.
-- Depends only on `@gladoffice/xlsx-gateway`; the gateway never imports this package.
+- Depends only on `@gladoffice/xlsx-gateway` and `numfmt` (already the CLI's and the gateway's); the gateway never imports this package.

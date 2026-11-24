@@ -3,7 +3,7 @@
 import { CellValueType } from '@univerjs/core'
 import { functionDate } from '@univerjs/engine-formula'
 import { usesLocaleDependentFunction, containsUnresolvedNames } from '../formula-closure'
-import { extractFunctionNames } from '../formula-functions'
+import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
 
 /// Formulas that use defined names (or external refs) recalculate as #NAME?
 /// or blank while the engine races the name installation on open — Excel
