@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { containsMath, loadMath } from '../src/math'
 import { previewDocument } from '../src/preview'
+
+// the font files as the page fetches them (from our own build); here, a few bytes each
+beforeAll(() => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(new Uint8Array([119, 79, 70, 50]))),
+  )
+})
 
 describe('math in the Markdown preview', () => {
   it('finds formulas, not prices', () => {
@@ -33,19 +41,18 @@ describe('math in the Markdown preview', () => {
     expect(page).not.toContain('<script')
   })
 
-  it("lets the preview load our fonts by origin, not only 'self' (Firefox)", () => {
-    // In a srcdoc frame Firefox does not match 'self' to the page's origin.
+  it('the preview loads fonts only as data URLs: it is on the content origin', () => {
+    // docs/spec/architecture.md, Outside content: nothing of the app's origin reaches it
     const page = previewDocument('markdown', 'x')
     const fonts = /font-src([^;"]*)/.exec(page)![1]!
-    expect(fonts).toContain(location.origin)
-    expect(fonts).not.toMatch(/https?:\/\/(?!localhost|127\.0\.0\.1)/)
+    expect(fonts.trim()).toBe('data:')
   })
 
-  it('ships its fonts from our own origin, never a CDN', async () => {
+  it('ships its fonts from our own files as data URLs, never a CDN', async () => {
     const { css } = await loadMath()
     expect(css).toContain('@font-face')
-    expect(css).not.toMatch(/https?:\/\/(?!localhost|127\.0\.0\.1)/)
-    expect(css).toMatch(/KaTeX_Main-Regular[^)]*\.woff2/)
+    expect(css).not.toMatch(/https?:\/\//)
+    expect(css).toMatch(/src:url\(data:font\/woff2;base64,[A-Za-z0-9+/=]+\) format\("woff2"\)/)
     expect(css).not.toMatch(/\.(woff|ttf)\)/)
   })
 })

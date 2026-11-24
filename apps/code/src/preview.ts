@@ -56,11 +56,9 @@ function diagramRenderer(diagrams: Diagrams, label: string) {
 
 const svgDataUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 
-// Inline images (data:/blob:) still show; nothing leaves the page.
-// Fonts (KaTeX) come only from our own origin, named explicitly: in a srcdoc frame
-// Firefox does not match 'self' to it.
-const ownOrigin = typeof location === 'undefined' ? '' : ` ${location.origin}`
-const policy = `default-src 'none'; script-src 'none'; img-src data: blob:; media-src data: blob:; style-src 'unsafe-inline'; font-src data: 'self'${ownOrigin}`
+// Inline images (data:/blob:) still show; nothing leaves the page. KaTeX's fonts come as
+// data URLs (math.ts): the preview is on the content origin.
+const policy = `default-src 'none'; script-src 'none'; img-src data: blob:; media-src data: blob:; style-src 'unsafe-inline'; font-src data:`
 // a link without its address (inert-html.ts) still looks like one, unless the page says otherwise
 const head = `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>:where(a[data-href]){color:LinkText;text-decoration:underline}</style>`
 const markdownStyle =

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import {
   markdownSource,
   parseDelimited,
@@ -12,6 +12,14 @@ import { syntaxFor } from '../src/languages'
 import { loadMath } from '../src/math'
 import { diagramBlocks, diagramBlocksIn } from '../src/diagrams'
 import { MARKUP_LIMITS, lexMarkdownOffThread } from '@gladoffice/markdown-docx/off-thread'
+
+// KaTeX's font files as the page fetches them (math.ts); here, a few bytes each
+beforeAll(() => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(new Uint8Array([119, 79, 70, 50]))),
+  )
+})
 
 describe('syntax and preview choice', () => {
   it('picks a syntax from the file name', () => {

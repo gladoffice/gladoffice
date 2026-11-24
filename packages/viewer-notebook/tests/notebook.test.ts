@@ -164,11 +164,14 @@ test('a picture output shows and a script output never runs', async () => {
   expect((window as { ran?: number }).ran).toBeUndefined()
   // the JavaScript and widget output shows its plain text only
   expect(container.textContent).toContain('Widget')
-  // HTML output: sanitized, in a frame that runs no script and loads nothing from outside
+  // HTML output: sanitized, in a frame on the content origin, never the app's, that loads
+  // nothing from outside (docs/spec/architecture.md, Outside content)
   const frame = container.querySelector<HTMLIFrameElement>('iframe.nb-html')!
-  expect(frame.getAttribute('sandbox')).not.toMatch(/allow-scripts|allow-same-origin/)
-  expect(frame.getAttribute('srcdoc')).toContain('<td>1</td>')
-  expect(frame.getAttribute('srcdoc')).not.toMatch(/<script|https:\/\/x/)
+  expect(frame.getAttribute('sandbox')).not.toMatch(/allow-same-origin/)
+  expect(frame.getAttribute('src')).toMatch(/^http:\/\/localhost:\d+\/show\.html$/)
+  expect(frame.hasAttribute('srcdoc')).toBe(false)
+  expect(frame.dataset.nbPage).toContain('<td>1</td>')
+  expect(frame.dataset.nbPage).not.toMatch(/<script|https:\/\/x/)
   expect(handle.saveFormats!().map((f) => f.id)).toEqual(['html', 'pdf', 'py'])
   handle.dispose()
 })
