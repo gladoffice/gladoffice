@@ -24,6 +24,10 @@ A `.glad` file is a ZIP archive (any zip library writes one):
    `wav`, `mp4`, `webm`, …). A string in `document.json` that is exactly such a path
    stands for that file. A `data:` URL inline in `document.json` works too.
 
+A folder that holds these same entries as files (`mimetype`, `kind`, `document.json`,
+`media/…`) is a `.glad` too: GladOffice opens and saves it as a folder, the form to keep
+in git (https://gladoffice.com/formats/glad).
+
 The exact rules GladOffice applies to `document.json` are published as a JSON Schema
 (2020-12), generated from the app's own file reader:
 https://gladoffice.com/schema/glad.json (this version, pinned:
@@ -350,7 +354,7 @@ GladOffice fills the defaults in the tables above when it opens a file, so this
 - Keep every id unique, every `link.page` an existing page id, every colour `#rgb` or
   `#rrggbb`, every box's `width` and `height` above 0, and text inside its box.
 - The `gladoffice` command line (coming to npm) will check a file with
-  `gladoffice design check file.glad`.
+  `gladoffice design check file.glad` (a `.glad` folder works too).
 
 ## Opening the file
 
