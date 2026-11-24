@@ -389,7 +389,7 @@ fallback in both themes`
   tab's first tile, a Recent file) the kind comes from the `.glad` package's stored `kind`
   entry, read without unzipping (`gladKind`, `@gladoffice/platform/zip-head`;
   editors/design.md, The .glad file); Batch convert reads a package without one
-  (`gladExportKind`, async). Tests
+  (`gladExportKind`, `apps/web/src/glad-export-kind.ts`, async). Tests
   (`apps/web/tests/kind-colours.test.ts`): `text on every kind accent and its hover
 reaches 4.5:1 in both themes`, `every kind accent reads as text on the surfaces in both
 themes`, `tile glyphs are white on every tile`, `AI controls: text on the violet and

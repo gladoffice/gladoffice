@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
 import { writeLocalPref } from '@gladoffice/platform/local-pref'
-import { gladPackageKind, isGladPackage } from '@gladoffice/platform/zip-head'
+import { gladPackageKind } from '@gladoffice/platform/zip-head'
 import {
   homeCardRegistry,
   kindRegistry,
@@ -256,26 +256,6 @@ const GLAD_KINDS = new Set(['deck', 'site', 'app', 'video'])
 export function gladKind(bytes: Uint8Array): DesignBlank['kind'] {
   const kind = gladPackageKind(bytes)
   return kind && GLAD_KINDS.has(kind) ? (kind as DesignBlank['kind']) : undefined
-}
-/**
- * how a .glad exports (Batch convert's targets, conversions.md 10.7): its own kind, else as
- * the artboard decides for a document that does not say (`resolveKind`): several landscape
- * pages read as a deck, anything else as a design. Only a package without a kind entry is
- * read, with the reader the editor opens it with; undefined when it is not a valid .glad.
- */
-export async function gladExportKind(bytes: Uint8Array): Promise<DesignBlank['kind'] | undefined> {
-  const own = gladKind(bytes)
-  if (own) return own
-  if (!isGladPackage(bytes)) return undefined
-  try {
-    const [{ readGlad }, { resolveKind }] = await Promise.all([
-      import('@gladoffice/artboard/export/glad-package'),
-      import('@gladoffice/artboard/export/html/kind'),
-    ])
-    return resolveKind(await readGlad(bytes))
-  } catch {
-    return undefined
-  }
 }
 const isDeck = (bytes: Uint8Array) => gladKind(bytes) === 'deck'
 /** an OLE compound file (`D0 CF 11 E0`): how Publisher stores a .pub */

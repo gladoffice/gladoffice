@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
+import { gladExportKind } from '../src/glad-export-kind'
 import { readFileSync } from 'node:fs'
 import {
   listHomeCategories,
@@ -9,7 +10,6 @@ import {
   editors,
   fileKind,
   gladKind,
-  gladExportKind,
   kindForFile,
   tileKind,
   formatBytes,
