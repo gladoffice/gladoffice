@@ -30,7 +30,7 @@ repository's scores were converted by `packages/music-library/scripts/compact-fo
   mean the same as none (a bar's `chords: []`, an empty `patterns` or section `mix`, an
   empty `slur`) and a lyric's `verse: 1` are written as absent.
 - `parseMusicFile` is the strict gate: text that does not follow the grammar below,
-  unknown keys, wrong types, an unknown `format`, a `schema` other than 1, unknown track
+  unknown keys (outside `extensions`, below), wrong types, an unknown `format`, a `schema` other than 1, unknown track
   ids in `notes` or `patterns`,
   notes for an auto track, duplicate ids, `form` naming an unknown section, a duration
   outside the allowed set, a tuplet group that does not close, a tie on a rest, a grace note that is a
@@ -48,6 +48,19 @@ repository's scores were converted by `packages/music-library/scripts/compact-fo
   well-formed but questionable (a bar that is not full, a note out of an instrument's
   range, an unknown chord symbol, a parameter out of range) open, and `check` reports
   them.
+- **Unknown fields and `extensions`** (owner decision, 2026-11-24; the same rule as
+  `.glad`). A key the format does not define is refused, and the error names its path
+  (`sections[1].extra: unknown field`), except inside an `extensions` object, which the
+  envelope, a track and a section may hold. Any JSON object there is kept verbatim on the
+  model (`MusicDoc.extensions`, `Track.extensions`, `Section.extensions`) and written back
+  on save as the object's last key, in the writer's layout (an object that fits in 96
+  characters on one line, numbers exactly as JSON writes them, not rounded); an empty
+  `{}` is kept too. It is never interpreted or validated beyond being a JSON object: no
+  op, render, check or export reads it, and the ops carry it through untouched; a
+  section or track copied by `duplicate_section` or `duplicate_track` takes a copy of its
+  `extensions`. The interchange formats (MusicXML, MIDI, ABC) and the clipboard, which
+  copies bars and notes, never sections or tracks, do not carry it. A new field the
+  format itself defines later always bumps `schema`; it never goes into `extensions`.
 - A score has at most 4096 bars per section (the library's longest is 943), 64 sections and 256 form entries;
   structural ops reject growth past these shared file limits atomically, including
   the form entry appended when a section is added or duplicated.
@@ -116,6 +129,8 @@ byte what the writer writes.
     pattern string per bar, or `null` where the bar does not override it.
   - `patterns` (the section's own overrides), `mix` and `cutTails`, as in the model, a
     pattern written as a pattern string.
+- The envelope, a track and a section end with their `extensions` when they have one
+  (Unknown fields and `extensions`, above).
 
 ### Bar strings
 
@@ -405,7 +420,7 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
 | ----------------- | ----------------------------------------------------------- | ---------------------------------------------------------------- |
 | `add_track`       | `kind?`, `role?`, `drum?`, `preset?`, `name?`, `id?`, `at?` | add a notes track (default) or an auto track                     |
 | `delete_track`    | `track`                                                     | remove it with its notes and pattern overrides                   |
-| `duplicate_track` | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument and mix |
+| `duplicate_track` | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument, mix and extensions |
 | `move_track`      | `track`, `to`                                               | move it to 1-based place `to` in the track list                  |
 | `set_track_name`  | `track`, `name`                                             | rename it; its id, notes and sound stay                          |
 | `set_track_clef`  | `track`, `clef` (`null`: chosen again)                      | the clef its staff shows: treble, bass, alto or tenor            |
@@ -422,7 +437,8 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
   0 dB, reverb send 0.3. Ids are made from the name, unique (`id` must be free). An auto
   track needs a role other than `melody`. A score keeps at most 64 tracks and at least
   one; `add_track` and `duplicate_track` past 64 and `delete_track` of the last track
-  are rejected. `duplicate_track`'s copy keeps the name unless `name` is given.
+  are rejected. `duplicate_track`'s copy keeps the name unless `name` is given; it
+  takes a copy of the track's `extensions`, as `duplicate_section`'s copy takes the section's.
 - **Names** (`set_track_name`, owner, 2026-11-02). `name` is trimmed and then 1 to 80
   characters; a blank name is rejected. The track keeps its id, so ops that address it
   and pattern overrides are unaffected. The name is stored exactly as given: exports

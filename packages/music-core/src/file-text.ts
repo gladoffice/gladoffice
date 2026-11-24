@@ -18,6 +18,7 @@ import {
   type Bar,
   type ChordSlot,
   type DurationBase,
+  type Extensions,
   type Lyric,
   type MusicDoc,
   type NoteEvent,
@@ -568,6 +569,13 @@ class Lines {
   constructor(readonly items: (string | null)[]) {}
 }
 
+/** An `extensions` object: written as it is, its numbers as JSON writes them. */
+class Verbatim {
+  constructor(readonly value: Extensions) {}
+}
+const verbatim = (extensions: Extensions | undefined) =>
+  extensions ? { extensions: new Verbatim(extensions) } : {}
+
 /** Records in the track order, other keys after. */
 function byTracks<T>(record: Record<string, T>, order: string[]): [string, T][] {
   const keys = Object.keys(record)
@@ -635,6 +643,7 @@ function sectionValue(doc: MusicDoc, s: Section, order: string[]): Record<string
         }
       : {}),
     ...(s.cutTails ? { cutTails: s.cutTails } : {}),
+    ...verbatim(s.extensions),
   }
 }
 
@@ -661,6 +670,7 @@ function trackValue(t: Track): Record<string, unknown> {
       solo: t.mix.solo,
     },
     ...(t.clef ? { clef: t.clef } : {}),
+    ...verbatim(t.extensions),
   }
 }
 
@@ -726,6 +736,7 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
       ...(doc.master.compression !== undefined ? { compression: doc.master.compression } : {}),
     },
     sections: doc.sections.map((s) => sectionValue(doc, s, order)),
+    ...verbatim(doc.extensions),
   }
 }
 
@@ -733,14 +744,16 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
 
 const WIDTH = 96
 
-function inline(value: unknown): string {
-  if (typeof value === 'number') return num(value)
+/** One line; `exact` writes numbers as JSON writes them (an `extensions` object). */
+function inline(value: unknown, exact = false): string {
+  if (typeof value === 'number' && !exact) return num(value)
   if (value instanceof Lines) return inline(value.items)
-  if (Array.isArray(value)) return `[${value.map(inline).join(', ')}]`
+  if (value instanceof Verbatim) return inline(value.value, true)
+  if (Array.isArray(value)) return `[${value.map((v) => inline(v, exact)).join(', ')}]`
   if (value && typeof value === 'object')
     return `{${Object.entries(value)
       .filter(([, v]) => v !== undefined)
-      .map(([k, v]) => `${JSON.stringify(k)}: ${inline(v)}`)
+      .map(([k, v]) => `${JSON.stringify(k)}: ${inline(v, exact)}`)
       .join(', ')}}`
   return JSON.stringify(value)
 }
@@ -757,25 +770,28 @@ const holdsLines = (value: unknown): boolean =>
  * Objects that fit in 96 characters on one line; an array's elements each on a line of
  * its own (bar strings always), elements holding bar strings opened up.
  */
-function pretty(value: unknown, indent: string, prefix: number): string {
-  if (!value || typeof value !== 'object') return inline(value)
+function pretty(value: unknown, indent: string, prefix: number, exact = false): string {
+  if (value instanceof Verbatim) return pretty(value.value, indent, prefix, true)
+  if (!value || typeof value !== 'object') return inline(value, exact)
   const lines = holdsLines(value)
   if (!lines) {
-    const flat = inline(value)
+    const flat = inline(value, exact)
     if (flat.length + indent.length + prefix <= WIDTH) return flat
   }
   const inner = `${indent}  `
   const items = value instanceof Lines ? value.items : value
   if (Array.isArray(items)) {
     if (!items.length) return '[]'
-    const rows = items.map((v) => inner + (holdsLines(v) ? pretty(v, inner, 0) : inline(v)))
+    const rows = items.map(
+      (v) => inner + (holdsLines(v) ? pretty(v, inner, 0, exact) : inline(v, exact)),
+    )
     return `[\n${rows.join(',\n')}\n${indent}]`
   }
   const rows = Object.entries(items)
     .filter(([, v]) => v !== undefined)
     .map(([k, v]) => {
       const key = `${JSON.stringify(k)}: `
-      return inner + key + pretty(v, inner, key.length)
+      return inner + key + pretty(v, inner, key.length, exact)
     })
   return rows.length ? `{\n${rows.join(',\n')}\n${indent}}` : '{}'
 }

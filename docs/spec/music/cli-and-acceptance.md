@@ -543,6 +543,10 @@ Decided by the owner, not built yet:
 - `music synth places notes through the tempo map`
 - `music parse rejects unknown schema versions and malformed bars`
 - `music parse rejects duplicate chord beats with the bar path`
+- `music parse refuses an unknown field and names its path`
+- `music file round-trips extensions byte-identically at the envelope, track and section`
+- `music parse refuses extensions that are not a JSON object`
+- `music ops carry extensions through and duplicate_section and duplicate_track copy them`
 - `music schema file matches the zod schema`
 - `music ops keep every bar exactly full`
 - `music ops transpose diatonically within the key`

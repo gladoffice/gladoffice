@@ -281,6 +281,7 @@ export interface Section {
   mix?: Record<string, SectionMix>
   /** every track's sound from before, and the reverb's tail, stop at the section's start */
   cutTails?: true
+  extensions?: Extensions
 }
 /** A track's mix in one section: `gainDb` is added to the track's own level. */
 export interface SectionMix {
@@ -306,6 +307,7 @@ export interface Track {
   mix: TrackMix
   /** schema 4, notes tracks: the clef the staff shows; none = chosen (docs/spec/music.md, Tracks › Clef) */
   clef?: TrackClef
+  extensions?: Extensions
 }
 /** The clefs a notes track can be given (docs/spec/music.md, Tracks › Clef). */
 export const TRACK_CLEFS = ['treble', 'bass', 'alto', 'tenor'] as const
@@ -367,7 +369,13 @@ export interface MusicDoc {
   form: string[]
   tracks: Track[]
   master: Master
+  extensions?: Extensions
 }
+/**
+ * Any JSON object another tool keeps on the score, a track or a section: kept verbatim,
+ * never read (docs/spec/music/format-ops.md, File format › Unknown fields and extensions).
+ */
+export type Extensions = Record<string, unknown>
 
 // ── durations ─────────────────────────────────────────────────────────
 
