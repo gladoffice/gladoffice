@@ -6,7 +6,7 @@ import { edgeHandles, type Box, type Point } from '../transform'
 import type { EditorState } from './state.svelte'
 
 /** the Move tool's handles and hover outline (./move-handles), loaded with the Move tool */
-export const mover: { code?: typeof import('./move-handles') } = {}
+export const mover: { code?: (typeof import('./move-handles'))['api'] } = {}
 
 export function recomposite(ed: EditorState, box: Box = [0, 0, ed.doc.width, ed.doc.height]) {
   const { doc } = ed
@@ -129,7 +129,7 @@ function paint(ed: EditorState) {
   // the Move tool's bounds, handles and hover outline
   if (ed.tool === 'move')
     if (mover.code) mover.code.overlay(ed, ctx)
-    else void import('./move-handles').then((m) => ((mover.code = m), draw(ed)))
+    else void import('./move-handles').then((m) => ((mover.code = m.api), draw(ed)))
   // the transform frame, with its handles while the free transform is pending
   if (moving) {
     const q = moving.quad.map(([px, py]) => [x + px * zoom, y + py * zoom])

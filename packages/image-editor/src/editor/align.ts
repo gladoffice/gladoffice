@@ -10,7 +10,7 @@ import type { EditorState } from './state.svelte'
 import { commitTransform, renderTransform, startTransform } from './transform'
 
 export const ALIGNS = ['left', 'hCenter', 'right', 'top', 'vCenter', 'bottom'] as const
-export type Align = (typeof ALIGNS)[number]
+type Align = (typeof ALIGNS)[number]
 
 /** what the layer aligns to: the selection's box, else the canvas */
 function target(ed: EditorState): Box {

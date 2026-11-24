@@ -29,13 +29,13 @@ export function activeBounds(ed: EditorState): Box | null {
 }
 
 /** a handle of a frame: a corner (`rotate`: just outside it) or the middle of a side */
-export interface Handle {
+interface Handle {
   corner: number
   edge: number
   rotate: boolean
 }
 /** what a handle's drag started from: the handle, the press point and the frame then */
-export interface HandleGrab {
+interface HandleGrab {
   corner: number
   edge: number
   rotate?: boolean
@@ -82,7 +82,7 @@ function idleBounds(ed: EditorState): Box | null {
 }
 
 /** the handle under the picture point: the free transform's frame's, or the idle bounds' */
-export function hit(ed: EditorState, x: number, y: number): Handle | null {
+function hit(ed: EditorState, x: number, y: number): Handle | null {
   const { moving, view } = ed
   if (moving) return moving.framed ? handleAt(moving.quad, view.zoom, x, y) : null
   const b = idleBounds(ed)
@@ -150,7 +150,7 @@ const ROTATE_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
 )}") 12 12, crosshair`
 
 /** the Move tool's cursor: a resize cursor over a handle (by the handle's side), the turn cursor outside a corner, else move */
-export function cursor(ed: EditorState): string {
+function cursor(ed: EditorState): string {
   const { pointer } = ed
   const h = pointer && hit(ed, pointer[0], pointer[1])
   if (!h) return 'move'
@@ -175,7 +175,7 @@ function boxOf(ed: EditorState, layer: Layer): Box | null {
 }
 
 /** the pointer moved with the Move tool chosen: the layer a click would pick, again */
-export function hover(ed: EditorState, e: PointerEvent): void {
+function hover(ed: EditorState, e: PointerEvent): void {
   const { doc, pointer } = ed
   const picks = pointer && e.pointerType !== 'touch' && !e.buttons && !(e.ctrlKey || e.metaKey) && !doc.selection
   const idle = picks && !ed.moving && !ed.handler && !ed.mode && !ed.text
@@ -192,7 +192,7 @@ export function hover(ed: EditorState, e: PointerEvent): void {
 export const hovered = (): Layer | null => hovering.layer
 
 /** the Move tool's drawing over the picture: the hover outline, and the active layer's bounds with their handles */
-export function overlay(ed: EditorState, ctx: CanvasRenderingContext2D): void {
+function overlay(ed: EditorState, ctx: CanvasRenderingContext2D): void {
   const { doc } = ed
   const { zoom, x, y } = ed.view
   const rect = (b: Box) =>
@@ -225,3 +225,6 @@ export function overlay(ed: EditorState, ctx: CanvasRenderingContext2D): void {
   }
   ctx.restore()
 }
+
+/** what the first-open code calls (src/editor/canvas.ts `mover`) */
+export const api = { hit, cursor, hover, overlay, dragHandle }
