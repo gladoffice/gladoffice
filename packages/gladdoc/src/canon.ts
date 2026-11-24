@@ -108,11 +108,15 @@ function canonEl(e: XEl): XEl {
     out.kids = mergeTexts(out.kids).filter((k) => !(k.t === 'el' && k.name === 'w:rPr' && !k.kids.length))
   }
   if (out.name === 'w:t') {
-    const s = textOfT(out)
+    // without xml:space="preserve" the spaces at either end are not content (Word drops them)
+    const s = e.attrs.some(([k, v]) => k === 'xml:space' && v === 'preserve') ? textOfT(out) : trimXmlSpace(textOfT(out))
     out.kids = s ? [{ t: 'tx', s }] : []
   }
   return out
 }
+
+/** XML whitespace (space, tab, CR, LF) at both ends removed */
+export const trimXmlSpace = (s: string): string => s.replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, '')
 
 /** The canonical text of a subtree. */
 export const canon = (e: XEl): string => serializeXml(canonEl(e))

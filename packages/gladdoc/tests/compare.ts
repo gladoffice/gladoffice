@@ -4,7 +4,7 @@
 // comment or note id that the codec allocated anew compares equal.
 import { canon } from '../src/canon'
 import { loadNormalized } from '../src/load'
-import { attr, kidsEl, setAttr, walk, type XEl } from '../src/xml'
+import { attr, kidsEl, setAttr, textOf, walk, type XEl } from '../src/xml'
 
 export interface PartDiff {
   part: string
@@ -28,14 +28,19 @@ function renumber(parts: Map<string, XEl>, main: string) {
   })
   const numbering = parts.get('word/numbering.xml')
   if (numbering) {
-    for (const e of kidsEl(numbering)) if (e.name === 'w:num' && !num.has(attr(e, 'w:numId')!)) num.set(attr(e, 'w:numId')!, 'N' + num.size)
+    // unreferenced instances and definitions by content: their file order is not content
+    const absXml = new Map(kidsEl(numbering).filter((e) => e.name === 'w:abstractNum').map((a) => [attr(a, 'w:abstractNumId')!, canon({ ...a, attrs: [] })]))
+    const numXml = (n: XEl) => absXml.get(attr(kidsEl(n).find((k) => k.name === 'w:abstractNumId')!, 'w:val')!) + canon({ ...n, attrs: [], kids: kidsEl(n).filter((k) => k.name !== 'w:abstractNumId') })
+    const rest = kidsEl(numbering).filter((e) => e.name === 'w:num' && !num.has(attr(e, 'w:numId')!))
+    for (const e of rest.sort((a, b) => (numXml(a) < numXml(b) ? -1 : 1))) num.set(attr(e, 'w:numId')!, 'N' + num.size)
     const ord = (m: Map<string, string>, v: string) => +m.get(v)!.slice(1)
     const nums = kidsEl(numbering).filter((e) => e.name === 'w:num').sort((a, b) => ord(num, attr(a, 'w:numId')!) - ord(num, attr(b, 'w:numId')!))
     for (const n of nums) {
       const a = attr(kidsEl(n).find((k) => k.name === 'w:abstractNumId')!, 'w:val')!
       if (!abs.has(a)) abs.set(a, 'A' + abs.size)
     }
-    for (const a of kidsEl(numbering)) if (a.name === 'w:abstractNum' && !abs.has(attr(a, 'w:abstractNumId')!)) abs.set(attr(a, 'w:abstractNumId')!, 'A' + abs.size)
+    const absRest = kidsEl(numbering).filter((a) => a.name === 'w:abstractNum' && !abs.has(attr(a, 'w:abstractNumId')!))
+    for (const a of absRest.sort((x, y) => (absXml.get(attr(x, 'w:abstractNumId')!)! < absXml.get(attr(y, 'w:abstractNumId')!)! ? -1 : 1))) abs.set(attr(a, 'w:abstractNumId')!, 'A' + abs.size)
     const keep = kidsEl(numbering).filter((e) => e.name !== 'w:num' && e.name !== 'w:abstractNum')
     const as = kidsEl(numbering).filter((e) => e.name === 'w:abstractNum').sort((a, b) => ord(abs, attr(a, 'w:abstractNumId')!) - ord(abs, attr(b, 'w:abstractNumId')!))
     numbering.kids = [...keep, ...as, ...nums]
@@ -84,13 +89,21 @@ function renumber(parts: Map<string, XEl>, main: string) {
       })
       return id
     }
-    const labels = new Map(kidsEl(cm).map((c) => [last(c), 'P' + (attr(c, 'w:author') ?? '') + '|' + (attr(c, 'w:date') ?? '') + '|' + attr(c, 'w:id')]))
-    for (const e of kidsEl(cex)) for (const a of e.attrs) if (a[0] === 'w15:paraId' || a[0] === 'w15:paraIdParent') a[1] = labels.get(a[1].toLowerCase()) ?? a[1]
+    const labels = new Map<string, string>()
+    for (const c of kidsEl(cm)) if (!labels.has(last(c))) labels.set(last(c), 'P' + (attr(c, 'w:author') ?? '') + '|' + (attr(c, 'w:date') ?? '') + '|' + textOf(c))
+    for (const e of kidsEl(cex)) {
+      e.attrs = e.attrs.filter(([k, v]) => !(k === 'w15:done' && v === '0'))
+      for (const a of e.attrs) if (a[0] === 'w15:paraId' || a[0] === 'w15:paraIdParent') a[1] = labels.get(a[1].toLowerCase()) ?? a[1]
+    }
+    // a paraId two comments share in the source is made unique on read: compare each once
+    const seen = new Set<string>()
+    cex.kids = kidsEl(cex).filter((e) => !seen.has(attr(e, 'w15:paraId') ?? '') && !!seen.add(attr(e, 'w15:paraId') ?? ''))
   }
   const idOf = (x: XEl, k: string) => attr(x, k) ?? ''
   walkAll((e) => {
+    const key = (x: XEl) => (x.name === 'w:comment' ? canon({ ...x, attrs: x.attrs.filter(([k]) => k !== 'w:id') }) : idOf(x, 'w:id'))
     if (e.name === 'w:comments' || e.name === 'w:footnotes' || e.name === 'w:endnotes')
-      e.kids.sort((a, b) => (a.t === 'el' && b.t === 'el' ? (idOf(a, 'w:id') < idOf(b, 'w:id') ? -1 : 1) : 0))
+      e.kids.sort((a, b) => (a.t === 'el' && b.t === 'el' ? (key(a) < key(b) ? -1 : 1) : 0))
     if (e.name === 'w15:commentsEx')
       e.kids.sort((a, b) => (a.t === 'el' && b.t === 'el' ? (idOf(a, 'w15:paraId') < idOf(b, 'w15:paraId') ? -1 : 1) : 0))
   })

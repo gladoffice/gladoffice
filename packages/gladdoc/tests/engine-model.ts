@@ -8,7 +8,7 @@ import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/conver
 import { canon } from '../src/canon'
 import { parseXml } from '../src/xml'
 
-const MASKED = new Set(['rId', 'numId', 'abstractNumId', 'fieldId', 'commentStarts', 'commentEnds', 'ids', 'docxIndex', 'paraId', 'parentId', 'relId', 'embedId', 'imageRelId'])
+const MASKED = new Set(['rId', 'numId', 'abstractNumId', 'fieldId', 'commentStarts', 'commentEnds', 'commentIds', 'commentId', 'ids', 'docxIndex', 'paraId', 'parentId', 'relId', 'embedId', 'imageRelId'])
 const NS = 'xmlns:w="w" xmlns:wp="wp" xmlns:a="a" xmlns:r="r" xmlns:pic="pic" xmlns:m="m" xmlns:w14="w14" xmlns:mc="mc" xmlns:wps="wps" xmlns:v="v" xmlns:o="o" xmlns:w15="w15"'
 const ID_ATTR = /^(id|w:id|w14:paraId|w14:textId|w14:anchorId|r:\w+|w:rsid\w*|wp14:\w+|o:spid)$/
 
@@ -36,9 +36,23 @@ function normStr(v: string): unknown {
   }
   return v
 }
+/** adjacent text nodes with equal marks are one text (run boundaries are not content) */
+function mergeTexts(nodes: unknown[]): unknown[] {
+  const out: unknown[] = []
+  for (const n of nodes) {
+    const prev = out[out.length - 1] as { type?: string; text?: string; marks?: unknown } | undefined
+    const cur = n as { type?: string; text?: string; marks?: unknown }
+    if (prev?.type === 'text' && cur?.type === 'text' && JSON.stringify(prev.marks) === JSON.stringify(cur.marks)) {
+      out[out.length - 1] = { ...prev, text: (prev.text ?? '') + (cur.text ?? '') }
+      continue
+    }
+    out.push(n)
+  }
+  return out
+}
 function normVal(x: unknown): unknown {
   if (typeof x === 'string') return normStr(x)
-  if (Array.isArray(x)) return x.map(normVal)
+  if (Array.isArray(x)) return mergeTexts(x.map(normVal))
   if (x && typeof x === 'object') {
     const o: Record<string, unknown> = {}
     for (const [k, v] of Object.entries(x)) o[k] = MASKED.has(k) || (k === 'id' && typeof v !== 'object') ? '#' : normVal(v)
@@ -56,7 +70,7 @@ export async function engineModel(bytes: Uint8Array): Promise<unknown> {
     doc: normVal(doc),
     comments: p.comments
       .map((c) => ({ author: c.author, date: c.date, text: normVal(c.text), done: !!c.done, reply: !!c.parentId }))
-      .sort((a, b) => ((a.date ?? '') + a.author < (b.date ?? '') + b.author ? -1 : 1)),
+      .sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)),
     footnotes: p.footnotes.map(noteText),
     endnotes: p.endnotes.map(noteText),
     styles: [...p.styles.keys()].sort(),

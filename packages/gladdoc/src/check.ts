@@ -5,6 +5,7 @@
 import { readDocumentJson, safePath, type GladdocDocument } from './document'
 import { GladdocError, type GladdocIssue } from './errors'
 import { CONFLICT_LINE, parseBlocks, type Blk } from './gdt'
+import { linesToItems } from './inline'
 import { MIMETYPE } from './known'
 import { dec, sha256 } from './opc'
 import type { GladdocFiles } from './index'
@@ -59,6 +60,7 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
       if (at && b.kind !== 'comment' && b.kind !== 'footnote' && b.kind !== 'endnote')
         issues.push({ code: 'duplicate-id', path: f, line: b.line, severity: 'warning', message: `block id ${b.id} is also used in ${at} (given a new id on read)` })
       else seen.set(b.id, f)
+      if (b.content.length) linesToItems(b.content, { path: f, line: b.line })
       walk(b.kids, f)
     }
   }

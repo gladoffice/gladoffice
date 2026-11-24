@@ -45,6 +45,7 @@ const CORE = [
   'audio-core',
   'bridge-protocol',
   'docs-core',
+  'gladdoc',
   'i18n',
   'markdown-docx',
   'model-library',

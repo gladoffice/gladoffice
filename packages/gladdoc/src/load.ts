@@ -14,7 +14,7 @@ import {
   type Entries,
   type Rel,
 } from './opc'
-import { buildCtx, normalize, numPoolOf, stripNoise, type RelSink } from './symbolic'
+import { buildCtx, normalize, numPoolOf, numUsageOf, stripNoise, type RelSink } from './symbolic'
 import { attr, kidsEl, parseXml, walk, type XEl } from './xml'
 
 /** roots whose content is blocks, and the element that wraps the blocks */
@@ -124,7 +124,11 @@ export interface Loaded {
 }
 
 /** Open the package and normalise every Word part. */
-export function loadNormalized(docx: Uint8Array, previousNumbering: XEl[] = []): Loaded {
+export function loadNormalized(
+  docx: Uint8Array,
+  previousNumbering: XEl[] = [],
+  previousNumUse?: Map<string, Set<string>>,
+): Loaded {
   const pkg: Entries = readZip(docx, 'docx')
   const ctBytes = pkg.get('[Content_Types].xml')
   if (!ctBytes) throw new GladdocError('docx', 'not a Word document: no [Content_Types].xml')
@@ -156,7 +160,8 @@ export function loadNormalized(docx: Uint8Array, previousNumbering: XEl[] = []):
   const parts = new Map<string, XEl>()
   for (const [n, d] of pkg) if (isProcessed(n)) parts.set(n, parseXml(dec(d), n))
   for (const r of parts.values()) stripNoise(r)
-  const ctx = buildCtx(parts, previousNumbering.length ? numPoolOf(previousNumbering) : undefined)
+  const usage = previousNumUse && { previous: previousNumUse, current: numUsageOf(parts.get(main)) }
+  const ctx = buildCtx(parts, previousNumbering.length ? numPoolOf(previousNumbering) : undefined, usage)
   const relTypes: Record<string, string> = {}
   const shortFor = (type: string) => {
     let s = shortOf(type)
