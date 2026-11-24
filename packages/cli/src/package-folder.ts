@@ -20,7 +20,7 @@ import { realizedPath, writeOutput } from './fs'
 import { CliError, EXIT } from './result'
 
 /** A package's entries by their `/`-separated path. */
-export type PackageEntries = Map<string, Uint8Array>
+type PackageEntries = Map<string, Uint8Array>
 
 /** At most this many entries in a folder read, the Office packages' part ceiling. */
 const MAX_ENTRIES = 10_000

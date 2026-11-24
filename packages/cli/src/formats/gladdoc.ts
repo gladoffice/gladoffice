@@ -19,10 +19,9 @@ import { readPackageFolder, writePackageFolder } from '../package-folder'
 import { CliError, EXIT } from '../result'
 import { gladdocForm, type GladdocForm } from '../sniff'
 
-export type { GladdocForm }
 
 /** A `.gladdoc` read from disk: its form and its entries. */
-export interface GladdocSource {
+interface GladdocSource {
   form: GladdocForm
   files: GladdocFiles
 }
