@@ -543,7 +543,7 @@ export const id = {
   appDocsConversionFailed: 'Dokumen tidak dapat dikonversi. Detail: {details}',
   appDocsConverterBadOutput:
     'Konverter dokumen tidak mengembalikan file {format} yang dapat digunakan.',
-  appDocsGladdocInvalid: 'This GladOffice document cannot be read: {details}',
+  appDocsGladdocInvalid: 'Dokumen GladOffice ini tidak dapat dibaca: {details}',
   appCopyErrorDetails: 'Laporkan di GitHub',
   appExportNoPages: 'Pratinjau halaman tidak memiliki halaman untuk diekspor.',
   appDocsFileTooLarge: 'File terlalu besar untuk dibuka di sini (batas {limit} MB).',

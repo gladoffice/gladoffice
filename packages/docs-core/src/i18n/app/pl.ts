@@ -549,7 +549,7 @@ export const pl = {
     'Ten plik programu Word jest uszkodzony lub nie jest plikiem programu Word.',
   appDocsConversionFailed: 'Nie można przekonwertować dokumentu. Szczegóły: {details}',
   appDocsConverterBadOutput: 'Konwerter dokumentów nie zwrócił użytecznego pliku {format}.',
-  appDocsGladdocInvalid: 'This GladOffice document cannot be read: {details}',
+  appDocsGladdocInvalid: 'Nie można odczytać tego dokumentu GladOffice: {details}',
   appCopyErrorDetails: 'Zgłoś na GitHub',
   appExportNoPages: 'Podgląd stron nie zawiera stron do wyeksportowania.',
   appDocsFileTooLarge: 'Plik jest za duży, aby go tu otworzyć (limit: {limit} MB).',

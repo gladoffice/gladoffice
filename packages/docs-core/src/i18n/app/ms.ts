@@ -546,7 +546,7 @@ export const ms = {
   appDocsConversionFailed: 'Dokumen tidak dapat ditukar. Butiran: {details}',
   appDocsConverterBadOutput:
     'Penukar dokumen tidak memulangkan fail {format} yang boleh digunakan.',
-  appDocsGladdocInvalid: 'This GladOffice document cannot be read: {details}',
+  appDocsGladdocInvalid: 'Dokumen GladOffice ini tidak dapat dibaca: {details}',
   appCopyErrorDetails: 'Laporkan di GitHub',
   appExportNoPages: 'Pratonton halaman tidak mempunyai halaman untuk dieksport.',
   appDocsFileTooLarge: 'Fail terlalu besar untuk dibuka di sini (had {limit} MB).',

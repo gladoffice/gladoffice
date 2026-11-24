@@ -527,7 +527,7 @@ export const he = {
   appDocsInvalidPackage: 'קובץ Word זה פגום או שאינו קובץ Word.',
   appDocsConversionFailed: 'לא ניתן היה להמיר את המסמך. פרטים: {details}',
   appDocsConverterBadOutput: 'ממיר המסמכים לא החזיר קובץ {format} שמיש.',
-  appDocsGladdocInvalid: 'This GladOffice document cannot be read: {details}',
+  appDocsGladdocInvalid: 'לא ניתן לקרוא את מסמך GladOffice הזה: {details}',
   appCopyErrorDetails: 'דיווח ב-GitHub',
   appExportNoPages: 'בתצוגה המקדימה של העמודים אין עמודים לייצוא.',
   appDocsFileTooLarge: 'הקובץ גדול מדי לפתיחה כאן (המגבלה: {limit} MB).',
