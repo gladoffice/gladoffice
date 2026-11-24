@@ -104,7 +104,7 @@ const UNKEPT_IDS = new Set(['defs1', 'style1', 'gradA', 'blurA', 'clip0_12_7'])
 
 /** The saved file without the editor's metadata: what other apps see. */
 function artwork(project: Project): string {
-  return serializeSvgFile(project).replace(/<metadata><gladoffice:svg .*<\/metadata>/, '')
+  return serializeSvgFile(project).replace(/\n *<metadata>\s*<gladoffice:svg [\s\S]*?<\/gladoffice:svg>\s*<\/metadata>/, '')
 }
 
 function moved(project: Project, elementId: string, dx: number): Project {
@@ -177,7 +177,9 @@ describe.each(FIXTURES)('a real-world file: $name', ({ name, text, moved: movedI
     const before = artwork(project)
     const edited = moved(project, movedId, 10)
     const after = artwork(edited)
-    for (const markup of kept) expect(after).toContain(markup)
+    // the file is laid out one element per line; the kept markup is compared without it
+    const flat = after.replace(/>\n\s*</g, '><')
+    for (const markup of kept) expect(flat).toContain(markup)
     // Every element of the source is still there, under its own id.
     expect(tagCounts(after)).toEqual(tagCounts(before))
     const sourceIds = elements(text)

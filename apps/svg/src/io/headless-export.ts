@@ -45,6 +45,17 @@ export async function exportSvgAs(
   const name = `${stem}.${entry.extensions[0]}`
   const notices: string[] = []
 
+  if (format === 'optimized') {
+    // named apart, so it never replaces the drawing it was made from
+    const [{ optimizedSvg }, { DEFAULT_OPTIMIZE_OPTIONS }] = await Promise.all([
+      import('./svg-optimize'),
+      import('./svg-optimize-options'),
+    ])
+    const svg = await optimizedSvg(project, DEFAULT_OPTIMIZE_OPTIONS)
+    const bytes = new TextEncoder().encode(svg)
+    return { name: `${stem}-optimized.svg`, bytes, mimeType: entry.mimeType, notices }
+  }
+
   if (format === 'lottie' || format === 'dotlottie') {
     const { lottie, warnings } = exportLottie(project)
     const bytes =

@@ -632,6 +632,7 @@ export default {
   saveFormat_glad: 'Projekt GladOffice (.glad)',
   saveFormat_lottie: 'Animacja Lottie (.json)',
   saveFormat_dotlottie: 'Animacja dotLottie (.lottie)',
+  saveFormat_svg_optimized: 'Zoptymalizowany obraz SVG (.svg)',
   saveFormat_apng: 'Animowany PNG (.apng)',
   saveFormat_slides_webp: 'Animowany WebP (.webp)',
   saveFormat_design_webp: 'Animowany WebP (.webp)',

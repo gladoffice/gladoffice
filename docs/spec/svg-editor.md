@@ -107,11 +107,53 @@ Alpha ships it on, with no Preview label. With it off:
 - A saved file is an ordinary `.svg` that every browser shows, and plays when it is
   animated (CSS animations). It carries the editor's project model as JSON in `<metadata>`
   in a GladOffice namespace, so keyframes, easing, layer names, locked or hidden layers
-  and bones survive save and reopen. The metadata holds a hash of the artwork (the file
-  without the metadata). Opening reads the metadata when the hash still matches; otherwise
-  it imports the markup, keeping what the editor does not model, so changes made in
-  another app win over a stale model (a notice says when timeline animation was dropped).
-  An opened file saved without edits returns its original bytes.
+  and bones survive save and reopen. An opened file saved without edits returns its
+  original bytes.
+- **Git-friendly layout** (owner decision, 2026-11-24): the same project always saves to
+  the same bytes, laid out for git's line diffs and merges (`io/svg-file.ts`,
+  `io/svg-pretty.ts`, `@gladoffice/platform/json-lines`):
+  - the artwork one element per line, two spaces of indent per level, attributes in the
+    order the exporter writes them (fixed by the code, never sorted), a line break inside
+    an attribute value written as a space (what XML reads it as), numbers as the exporter
+    writes them (at most 6 decimals, the shortest text), LF line ends, no trailing spaces
+    and a final newline. The content of `<text>`, `<tspan>`, `<textPath>`, `<style>`,
+    `<script>`, `<title>`, `<desc>`, `<foreignObject>` and `<metadata>`, of an element with
+    `xml:space`, and of any element holding text, is written exactly as it is;
+  - the `<metadata>` element on the lines right after the root's start tag, the model's
+    JSON inside it in the layout `.glad`'s `document.json` uses: keys in a fixed order
+    (`version`, `id`, `type`, `name` first, the long lists `nodes`, `rootIds`, `tracks`,
+    `children`, `keyframes` last, the rest in code-point order), two spaces of indent, a
+    small object or list on one line (100 columns), every node, track and bone a field per
+    line and the lists of nodes, ids, tracks, keyframes, bones and IK one item per line;
+    `nodes` is keyed by id in code-point order, so two shapes added on two branches land
+    on different lines;
+  - ids are random UUIDs (`crypto.randomUUID`, no counter), and nothing records the time
+    of the save;
+  - no artwork hash: a single digest line changed by every edit would make every git merge
+    conflict. Whether the markup still matches the model is checked by writing the artwork
+    of the model again and comparing it with the file's (line ends read as LF). A file of
+    an earlier version that has a `hash` attribute is checked by its hash.
+- **When the markup and the model disagree** (changed in another app, merged by git with a
+  conflict resolved in the markup only, or written by another version of GladOffice; owner
+  decision, 2026-11-24): the model wins whenever its JSON parses and is valid, so the
+  timeline, bones and layer names are never lost, and a notice says so: "This drawing's
+  markup differs from the editor's own copy (changed in another app or merged by git). It
+  opened from the editor's copy, so its animation is kept; saving rewrites the markup."
+  with the action **Open the markup instead**, which replaces the drawing by an import of
+  the markup as one undoable step (Undo goes back to the model). A model that does not
+  parse or is not valid opens the markup, as any SVG; a file with unresolved merge
+  conflict markers is not well-formed XML and does not open. A design or video that
+  places such a file draws its markup still (the sampler uses only a model that matches).
+  Acceptance (`io/svg-file.test.ts`, `io/svg-git-merge.test.ts`): `the same project saves
+to the same bytes whatever its key order`, `the artwork is one element per line and
+text content stays as it was`, `a file whose markup differs opens from its model with a
+notice offering the markup`, `an old file with a matching hash opens from its model`, and
+  over real `git merge`s of two branches in a temporary repository: `edits to different
+shapes merge cleanly and open from the model`, `shapes added on both branches merge once
+the conflict on the top of the stack is resolved`, `one branch animates and the other
+recolours: the merged model keeps both`. Every animated sample, library asset and
+  fixture `saves, opens to an equal project and saves the same bytes again`
+  (`io/svg-roundtrip-corpus.test.ts`).
 - **Imported size:** the artboard takes the `viewBox`'s size; without one, the root's
   `width` and `height` in CSS px, with physical units converted as a browser does (96 px
   to the inch: `in`, `cm`, `mm`, `pt`, `pc`), so a drawing of `width="100mm"` keeps its
@@ -424,7 +466,7 @@ the mode switch open what they name`.
   frames; the dialog shows "Frame n of total" with Cancel, which saves nothing. Video
   frames have even pixel sizes and a white ground when no background is chosen; the frame
   sequence keeps the exact size and transparency. Lottie JSON opens as a new SVG document.
-  The tabs run Static SVG, PNG, PDF, then the animated ones (Animated SVG, Lottie, dotLottie,
+  The tabs run Static SVG, PNG, PDF, then the animated ones (Animated SVG, Optimized SVG, Lottie, dotLottie,
   Video, GIF, Frame sequence); the strip wraps to a second row where they do not fit in one,
   so every tab stays visible. Without animation the Video, GIF and Frame sequence tabs are disabled
   and say why ("Add animation to export video or GIF."). Options that do not apply to a
@@ -433,6 +475,65 @@ the mode switch open what they name`.
   the animated SVG adds "-animated", so it never replaces the static one. A frame export
   says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
   nothing of the editor runs in it.
+- **Optimized SVG** (owner decisions, 2026-11-24, Alpha; like Inkscape's "Optimized SVG"):
+  a tab after Animated SVG that writes the drawing as the saved file's artwork (animated
+  when it has tracks or attached parts, else static; the Text choice applies) run through
+  **SVGO** 4.1.0 (MIT; `io/svg-optimize.ts`, its browser build `svgo/browser` loaded with
+  `import()` only when the tab is chosen; its options panel `OptimizeOptions.svelte` loads
+  the same way, with its strings as a set of their own, `src/i18n/optimize/`, so the
+  editor's first open carries only the tab's name). The editor's model and editor-only attributes (`data-name`,
+  `data-gladoffice-*`) are always left out; CSS `@keyframes`, SMIL, `<title>` and `<desc>`
+  stay. It is an export, lossy for editing: reopening it gives a plain SVG without the
+  timeline, bones or layer names, and the tab says so in one line ("A smaller plain SVG for
+  the web: reopening it loses the timeline, bones and layer names."). Copy is offered;
+  the file name adds "-optimized". Listed under Exports as `.svg (optimized)`.
+  - **Options** (`io/svg-optimize-options.ts`, data only, shared with the CLI): Precision
+    (SVGO `floatPrecision`, 0-8, default 3), Multipass (off) and Pretty print with Indent
+    (off, 2) on the tab; under a collapsed **Advanced** section the plugins, grouped
+    Document, Ids, Numbers and paths, Colours, Styles, Structure and Attributes, each a
+    checkbox with a short label and an info tip saying what it does, plus Transform
+    precision (`transformPrecision`, default 5). **Reset to defaults** sets them all back.
+    The last choices are remembered per browser (`localStorage['gladoffice-svg-optimize']`
+    through `@gladoffice/platform/local-pref`); a stored option that no longer exists is
+    ignored.
+  - **Defaults** are SVGO's own `preset-default`, except where it breaks the editor's files
+    (checked by drawing every sample before and after at three moments in Chromium):
+    `collapseGroups` off (it merges a bone's wrapper group into its part, so characters
+    lose their pose); `removeHiddenElems` off (it removes a shape that starts at opacity 0
+    and fades in by CSS or SMIL); `convertShapeToPath` off (a rect or circle whose `x`,
+    `width` or `r` SMIL animates stops moving once it is a path); `inlineStyles` off (it
+    changed the look of an Inkscape stylesheet in that check). `convertPathData` is
+    skipped by itself for a drawing with a SMIL `d` animation written with `to` or `by`
+    only (its start would no longer match). `cleanupIds` keeps every id a stylesheet,
+    script, `url(#…)`, `href` or SMIL `begin` refers to (SVGO's own rule: it renames none
+    when a `<style>` or `<script>` is present).
+  - **Exposed, off by default** (SVGO's non-default plugins a user may want): Remove title
+    (`removeTitle`), Remove width and height (`removeDimensions`), Remove viewBox
+    (`removeViewBox`), Use href instead of xlink:href (`removeXlink`), Styles to attributes
+    (`convertStyleToAttrs`), Round lists of values (`cleanupListOfValues`), One-stop
+    gradients to colours (`convertOneStopGradients`).
+  - **Fixed, not offered**: `removeScripts` off (a file's own script goes with every SVG
+    export, Import safety), `removeStyleElement` off (the animations live there),
+    `removeXMLNS` off (a standalone SVG needs it), `removeOffCanvasPaths` off (animations
+    move shapes in from outside), `removeRasterImages`, `reusePaths`, `prefixIds`,
+    `removeAttrs`, `removeElementsByAttr`, `removeAttributesBySelector`,
+    `addAttributesToSVGElement` and `addClassesToSVGElement` off (they need values only a
+    build tool knows).
+  - **CLI/MCP**: `gladoffice svg export <file.svg> --format optimized --out <file.svg>
+    [--svgo <json|file>]`, where the JSON holds the same option names as the dialog
+    (`{"floatPrecision": 2, "multipass": true, "plugins": {"removeTitle": true}}`; an
+    unknown name is refused, naming it), and the MCP `convert` tool's `.svg` → `svg`
+    route with `options.svgo`. Same code, same defaults.
+  - Acceptance (`io/svg-optimize.test.ts`, `ExportDialog.optimize.test.ts`,
+    `packages/cli/tests/svg-export.test.ts`, `e2e/web/svg-export.spec.ts`: `the Optimized SVG
+keeps the bone animation playing and drops the editor model`): `the optimized SVG has no editor model or editor
+attributes and keeps keyframes, SMIL, title and desc`, `a shape that fades in from opacity 0
+is kept`, `a bone character keeps its wrapper groups`, `an animated rect keeps its
+geometry attributes`, `the options are SVGO's defaults but for the documented ones`,
+`unknown options are refused, numbers are clamped`, `the tab loads SVGO only when chosen and
+downloads the optimized file`, `the choices are
+remembered and Reset to defaults restores them`, `svg export --format optimized writes the
+same bytes as the dialog`.
 - **PDF** (agent Alpha pack, 2026-11-18; audit V10): the drawing at the playhead (the
   static SVG's pose, Design mode in the setup pose) as **one vector PDF page the
   artboard's size in points** (1 px = 0.75 pt, 96 px to the inch, as the other editors'

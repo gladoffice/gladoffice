@@ -620,6 +620,7 @@ export default {
   saveFormat_glad: 'GladOffice डिज़ाइन (.glad)',
   saveFormat_lottie: 'Lottie एनिमेशन (.json)',
   saveFormat_dotlottie: 'dotLottie एनिमेशन (.lottie)',
+  saveFormat_svg_optimized: 'अनुकूलित SVG (.svg)',
   saveFormat_apng: 'एनिमेटेड PNG (.apng)',
   saveFormat_slides_webp: 'एनिमेटेड WebP (.webp)',
   saveFormat_design_webp: 'एनिमेटेड WebP (.webp)',

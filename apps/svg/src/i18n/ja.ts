@@ -301,6 +301,10 @@ export default {
   'export.close': 'エクスポートダイアログを閉じる',
   'export.format': 'エクスポート形式',
   'export.animatedSvg': 'アニメーションSVG',
+  'export.optimizedSvg': '最適化SVG',
+  'io.svg.markupDiffers':
+    'この図のマークアップは、エディターが保存したデータと一致しません。他のアプリで編集されたか、gitでマージされた可能性があります。エディター側のデータを開いたため、アニメーションは保持されています。保存するとマークアップが上書きされます。',
+  'io.svg.openMarkup': 'マークアップから開く',
   'export.staticSvg': '静的SVG',
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
@@ -527,8 +531,6 @@ export default {
   'io.svg.scriptSaved': 'ファイル自身のスクリプトは一緒に保存されます。',
   'io.lottie.imported': 'Lottieアニメーションをインポートしました。',
   'io.lottie.previewOriginal': '元のアニメーションをプレビュー',
-  'io.svg.changedOutside':
-    'このファイルは別のアプリで変更されたため、描画内容から開かれ、タイムラインのアニメーションは破棄されました。',
 
   'io.lottie.nonNumericAnimation':
     'ノード「{node}」のアニメーション「{property}」に数値以外の値が含まれているため、スキップしました。',

@@ -127,6 +127,15 @@
       ]
     },
     {
+      "glyph": "file-code",
+      "title": "Optimized SVG",
+      "text": "**Optimized SVG** in Export writes a smaller plain SVG for the web, through SVGO: no editor model, shorter numbers and paths, with its animation, title and description kept. Precision, Multipass, Pretty print and every optimization under **Advanced** can be changed, and your choices are remembered. Reopening it gives a plain SVG without the timeline or bones.",
+      "src": [
+        "docs/spec/svg-editor.md › Optimized SVG",
+        "apps/svg/src/i18n/en.ts export.optimizedSvg export.optimize.*"
+      ]
+    },
+    {
       "glyph": "film",
       "title": "Video and GIF",
       "text": "An animation exports as MP4 or WebM video, an animated GIF, or a ZIP of PNG frames, drawn frame by frame from the same timeline you see.",
@@ -156,9 +165,13 @@
       "h2": "Saving and exporting",
       "paragraphs": [
         "Save writes a plain `.svg`. Its animation is CSS, so a browser, a web page or an `<img>` plays it without any script. The editor's own model, with keyframes, easing, layer names and bones, rides along inside the file's metadata.",
-        "If another program changes the drawing, the SVG Vector editor notices that the artwork no longer matches its model. It then reads the drawing as it is now and says so when timeline animation had to be dropped."
+        "If another program or a git merge changes the drawing so that it no longer matches the editor's model, the SVG Vector editor opens the model, so the animation is kept, and says so. **Open the markup instead** in that notice reads the drawing as it is now; Undo goes back.",
+        "The saved file is laid out for version control: one element per line and the model one field per line, in a fixed order, so the same drawing always saves to the same bytes and edits to different shapes merge cleanly in git."
       ],
-      "src": ["docs/spec/svg-editor.md › File format"]
+      "src": [
+        "docs/spec/svg-editor.md › File format",
+        "docs/spec/svg-editor.md › Git-friendly layout, When the markup and the model disagree"
+      ]
     },
     {
       "h2": "With other apps",

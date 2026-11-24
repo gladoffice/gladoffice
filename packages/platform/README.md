@@ -30,6 +30,10 @@ Autosave never writes to the user's physical document and never overwrites the l
 
 Browser storage is origin-local, quota-limited and can be evicted or cleared. Private browsing may prevent persistence. GladOffice does not request persistent storage permission silently. A user-visible storage error means the app must keep the editor open and offer Save As/download. These local copies are convenience recovery, not a backup guarantee. No API keys are stored by this package automatically; AI code must apply the user's explicit key-storage choice.
 
+`./json-lines` (`formatJsonLines`) writes JSON laid out for git's line diffs: keys in a fixed
+order, a small object on one line, a larger one a field per line, chosen lists always an item
+per line. The SVG editor's saved file uses it (docs/spec/svg-editor.md, Git-friendly layout).
+
 Small preferences in localStorage go through `./local-pref` (`readLocalPref`,
 `writeLocalPref`, `removeLocalPref`): blocked storage reads as unset and a write lasts for the
 visit, never an error.

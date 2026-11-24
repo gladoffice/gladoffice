@@ -81,8 +81,9 @@ test('svg opens, edits and saves', async ({ page }, testInfo) => {
   const saved = (await saveDownload(page, testInfo, 'drawn.svg')).bytes.toString('utf8')
   expect(saved).toContain('<circle')
   expect(saved).toContain('<rect')
-  // the editor's project model rides along in a GladOffice namespace
-  expect(saved).toMatch(/<metadata><gladoffice:svg /)
+  // the editor's project model rides along in a GladOffice namespace, laid out for git
+  expect(saved).toMatch(/\n {2}<metadata>\n {4}<gladoffice:svg [^>]*>\n\{\n {2}"version": 1,/)
+  expect(saved.endsWith('</svg>\n')).toBe(true)
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
 })
 

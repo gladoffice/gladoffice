@@ -300,6 +300,10 @@ export default {
   'export.close': 'Tutup dialog ekspor',
   'export.format': 'Format ekspor',
   'export.animatedSvg': 'SVG animasi',
+  'export.optimizedSvg': 'SVG teroptimasi',
+  'io.svg.markupDiffers':
+    'Markup gambar ini berbeda dari salinan editor (diubah di aplikasi lain atau digabungkan lewat git). Gambar dibuka dari salinan editor sehingga animasinya tetap ada. Menyimpan gambar akan menulis ulang markup.',
+  'io.svg.openMarkup': 'Buka versi markup',
   'export.staticSvg': 'SVG statis',
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
@@ -530,8 +534,6 @@ export default {
   'io.svg.scriptSaved': 'Skrip milik file ikut disimpan di dalamnya.',
   'io.lottie.imported': 'Animasi Lottie diimpor.',
   'io.lottie.previewOriginal': 'Pratinjau animasi asli',
-  'io.svg.changedOutside':
-    'File ini diubah di aplikasi lain, jadi dibuka dari gambarnya dan animasi timeline-nya dibuang.',
 
   'io.lottie.nonNumericAnimation':
     'Animasi “{property}” pada node “{node}” berisi nilai non-numerik dan dilewati.',

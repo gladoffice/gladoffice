@@ -299,6 +299,10 @@ export default {
   'export.close': 'निर्यात डायलॉग बंद करें',
   'export.format': 'निर्यात प्रारूप',
   'export.animatedSvg': 'ऐनिमेटेड SVG',
+  'export.optimizedSvg': 'अनुकूलित SVG',
+  'io.svg.markupDiffers':
+    'इस ड्रॉइंग का मार्कअप एडिटर की अपनी कॉपी से अलग है। ऐसा किसी दूसरे ऐप में किए बदलाव या git मर्ज से हो सकता है। ड्रॉइंग एडिटर की कॉपी से खुली है, इसलिए उसका ऐनिमेशन बना हुआ है। सहेजने पर मार्कअप दोबारा लिखा जाएगा।',
+  'io.svg.openMarkup': 'इसके बजाय मार्कअप खोलें',
   'export.staticSvg': 'स्थिर SVG',
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
@@ -527,8 +531,6 @@ export default {
   'io.svg.scriptSaved': 'फ़ाइल की अपनी स्क्रिप्ट उसके साथ सहेजी जाती है।',
   'io.lottie.imported': 'Lottie ऐनिमेशन आयात किया गया।',
   'io.lottie.previewOriginal': 'मूल ऐनिमेशन का पूर्वावलोकन',
-  'io.svg.changedOutside':
-    'यह फ़ाइल किसी दूसरे एप्लिकेशन में बदली गई थी, इसलिए यह अपनी ड्रॉइंग से खोली गई और टाइमलाइन का ऐनिमेशन हटा दिया गया।',
 
   'io.lottie.nonNumericAnimation':
     'नोड “{node}” पर ऐनिमेशन “{property}” में गैर-संख्यात्मक मान है और उसे छोड़ दिया गया।',

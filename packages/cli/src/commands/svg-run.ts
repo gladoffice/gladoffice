@@ -360,6 +360,16 @@ export async function exportFile(
       },
     }
   }
+  if (format === 'optimized') {
+    const { optimizedFile } = await import('../formats/svg-export')
+    const bytes = await optimizedFile(project, flagString(args, 'svgo'), ctx.cwd)
+    await writeChecked(output, bytes)
+    return {
+      summary: `exported ${basename(path)} as an optimized SVG to ${basename(output)} (${bytes.length} bytes)`,
+      outputPath: output,
+      detail: { format, bytes: bytes.length },
+    }
+  }
   if (format === 'lottie' || format === 'dotlottie') {
     // the app's headless export: its file name, JSON and dotLottie id (svg-editor.md, (f))
     const { exportSvgAs } = await import('@gladoffice/svg/io/headless-export')

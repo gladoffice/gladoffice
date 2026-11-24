@@ -20,6 +20,15 @@ them.
   the notes, chord symbols and accompaniment patterns written as one compact text string
   per bar.
 
+The **SVG Vector editor** saves an ordinary `.svg` that every browser shows and plays,
+not a format of its own. It adds its project model (layers, keyframes, bones) as JSON in a
+`<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">`
+element right after the root's start tag. The file is laid out for git: one element per
+line, the JSON a field or an item per line in a fixed key order, the same bytes for the
+same drawing. When the markup and the model disagree, the editor opens the model and offers
+the markup instead ([docs/spec/svg-editor.md](../spec/svg-editor.md), File format). Its
+Optimized SVG export drops the model and is a plain SVG.
+
 ## Status: preview
 
 These are **preview** descriptions. The formats may change before GladOffice 1.0, and no

@@ -130,6 +130,12 @@ export const convertCommand: CommandDef = {
     },
     // svg → pdf, png (docs/spec/svg-editor.md, Samples, (f))
     { name: 'time', value: 'ms', description: 'svg→pdf/png: the moment drawn (default 0)' },
+    // svg → svg (docs/spec/svg-editor.md, Optimized SVG)
+    {
+      name: 'svgo',
+      value: 'json|file',
+      description: "svg→svg: the Optimized SVG's options (the Export dialog's names) as JSON",
+    },
     {
       name: 'quality',
       value: 'n|medium|high|very-high',

@@ -304,6 +304,10 @@ export default {
   'export.close': 'Fermer la boîte de dialogue d’exportation',
   'export.format': 'Format d’exportation',
   'export.animatedSvg': 'SVG animé',
+  'export.optimizedSvg': 'SVG optimisé',
+  'io.svg.markupDiffers':
+    'Le balisage du dessin diffère de la version enregistrée par l’éditeur (modification dans une autre application ou fusion avec git). Le dessin a été ouvert à partir de cette version pour conserver l’animation, et son prochain enregistrement réécrira le balisage.',
+  'io.svg.openMarkup': 'Ouvrir plutôt le balisage',
   'export.staticSvg': 'SVG statique',
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
@@ -541,8 +545,6 @@ export default {
   'io.svg.scriptSaved': 'Le script propre au fichier est enregistré avec lui.',
   'io.lottie.imported': 'Animation Lottie importée.',
   'io.lottie.previewOriginal': 'Aperçu de l’animation originale',
-  'io.svg.changedOutside':
-    'Ce fichier a été modifié dans une autre application ; il a donc été ouvert à partir de son dessin et son animation de la chronologie a été abandonnée.',
 
   'io.lottie.nonNumericAnimation':
     'L’animation « {property} » du nœud « {node} » contient une valeur non numérique et a été ignorée.',

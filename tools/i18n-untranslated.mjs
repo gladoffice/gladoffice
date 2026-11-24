@@ -88,6 +88,8 @@ export const SETS = [
   { en: 'apps/code/src/strings.ts', dir: 'apps/code/src/i18n' },
   { en: 'apps/music/src/strings.ts', dir: 'apps/music/src/i18n' },
   { en: 'apps/svg/src/i18n/en.ts', dir: 'apps/svg/src/i18n' },
+  // the Optimized SVG options panel, loaded with it (svg-editor.md, Optimized SVG)
+  { en: 'apps/svg/src/i18n/optimize/en.ts', dir: 'apps/svg/src/i18n/optimize' },
   { en: 'packages/music-library/src/strings.ts', dir: 'packages/music-library/src/i18n' },
   { en: 'apps/pdf/src/locales/en.ts', dir: 'apps/pdf/src/locales' },
   {

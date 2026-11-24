@@ -15,6 +15,11 @@
   import type { PdfExportResult } from '../../io/pdf-export'
   import { exportPng, frameSize, frameSvg } from '../../io/png-export'
   import { exportStaticSvg } from '../../io/svg-export'
+  import {
+    OPTIMIZE_OPTIONS_KEY,
+    readOptimizeOptions,
+    type OptimizeOptions,
+  } from '../../io/svg-optimize-options'
   import { hasOwnScript } from '../../io/svg-script'
   import {
     prepareSvgText,
@@ -30,11 +35,19 @@
   import { getEditor } from '../../store/editor.svelte'
   import { firstFamily } from '../../utils/text-fonts'
   import { escapeMarkup } from '@gladoffice/platform/escape'
+  import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
   /** Formats rendered frame by frame (docs/spec/svg-editor.md, Export). */
   type MediaFormat = 'mp4' | 'webm' | 'gif' | 'frames'
   type ExportFormat =
-    'animated-svg' | 'static-svg' | 'png' | 'pdf' | 'lottie' | 'dotlottie' | MediaFormat
+    | 'animated-svg'
+    | 'optimized-svg'
+    | 'static-svg'
+    | 'png'
+    | 'pdf'
+    | 'lottie'
+    | 'dotlottie'
+    | MediaFormat
   type BackgroundMode = 'project' | 'transparent' | 'custom'
 
   const FORMAT_DETAILS: Record<
@@ -49,6 +62,12 @@
       extension: '.svg',
       mimeType: 'image/svg+xml',
       labelKey: 'export.animatedSvg',
+    },
+    // SVGO over the saved artwork (docs/spec/svg-editor.md, Optimized SVG)
+    'optimized-svg': {
+      extension: '.svg',
+      mimeType: 'image/svg+xml',
+      labelKey: 'export.optimizedSvg',
     },
     lottie: { extension: '.json', mimeType: 'application/json', labelKey: 'export.lottie' },
     // players and hosts serve .lottie as a ZIP; the format has no registered type
@@ -65,7 +84,7 @@
   const LOTTIE_FORMATS = new Set<ExportFormat>(['lottie', 'dotlottie'])
 
   /** The tabs with the Text choice (docs/spec/svg-editor.md, Text in exported SVGs). */
-  const SVG_FORMATS = new Set<ExportFormat>(['static-svg', 'animated-svg'])
+  const SVG_FORMATS = new Set<ExportFormat>(['static-svg', 'animated-svg', 'optimized-svg'])
 
   const TEXT_MODE_KEYS: Record<SvgTextMode, { label: string; hint: string }> = {
     embed: { label: 'export.text.embed', hint: 'export.text.embedHint' },
@@ -93,11 +112,23 @@
     return `${filenameStem(withoutExtension(filename), untitled)}${extension}`
   }
 
-  /** The animated SVG is named apart, so it never replaces the static one. */
-  const ANIMATED_SUFFIX = '-animated'
+  /** The animated and optimized SVGs are named apart, so neither replaces the static one. */
+  const SUFFIXES: Partial<Record<ExportFormat, string>> = {
+    'animated-svg': '-animated',
+    'optimized-svg': '-optimized',
+  }
 
   function defaultFilename(stem: string, format: ExportFormat): string {
-    return `${stem}${format === 'animated-svg' ? ANIMATED_SUFFIX : ''}${FORMAT_DETAILS[format].extension}`
+    return `${stem}${SUFFIXES[format] ?? ''}${FORMAT_DETAILS[format].extension}`
+  }
+
+  /** The Optimized SVG options last chosen in this browser, else the defaults. */
+  function storedOptimizeOptions(): OptimizeOptions {
+    try {
+      return readOptimizeOptions(JSON.parse(readLocalPref(OPTIMIZE_OPTIONS_KEY) ?? 'null')).options
+    } catch {
+      return readOptimizeOptions(null).options
+    }
   }
 
   interface PreviewColors {
@@ -233,6 +264,42 @@
     Number.isFinite(fps) && fps >= 1 ? Math.min(120, Math.round(fps)) : project.fps,
   )
 
+  let optimizeOptions = $state<OptimizeOptions>(storedOptimizeOptions())
+  function chooseOptimizeOptions(next: OptimizeOptions) {
+    optimizeOptions = next
+    writeLocalPref(OPTIMIZE_OPTIONS_KEY, JSON.stringify(next))
+  }
+  /** The optimizer and its options panel, loaded when the tab is first chosen. */
+  let optimizer = $state<Promise<typeof import('../../io/svg-optimize')>>()
+  let optimizeOptionsPanel = $state<Promise<typeof import('./OptimizeOptions.svelte')>>()
+  $effect(() => {
+    if (format !== 'optimized-svg' || optimizer) return
+    optimizer = import('../../io/svg-optimize')
+    optimizeOptionsPanel = import('./OptimizeOptions.svelte')
+  })
+  function optimizedFor(text: PreparedSvgText | undefined): Promise<string> {
+    const options = $state.snapshot(optimizeOptions) as OptimizeOptions
+    return (optimizer ?? import('../../io/svg-optimize')).then(({ optimizedSvg }) =>
+      optimizedSvg(project, options, text),
+    )
+  }
+  /** The optimized SVG for the preview and the size; empty until it is written. */
+  let optimized = $state<{ key: unknown[]; svg: string } | null>(null)
+  $effect(() => {
+    if (format !== 'optimized-svg') return
+    const key = [project, svgText, JSON.stringify(optimizeOptions)]
+    let live = true
+    optimizedFor(svgText).then(
+      (svg) => {
+        if (live) optimized = { key, svg }
+      },
+      () => undefined,
+    )
+    return () => {
+      live = false
+    }
+  })
+
   const lottieExport = $derived(exportLottie(project))
   const pngBackground = $derived(
     backgroundMode === 'transparent'
@@ -244,6 +311,7 @@
   function contentsWith(text: PreparedSvgText | undefined): string {
     // video, GIF and frames preview as the animation they render
     if (format === 'animated-svg') return exportAnimatedSvg(project, { loop, text })
+    if (format === 'optimized-svg') return optimized?.svg ?? ''
     if (isMediaFormat(format)) return exportAnimatedSvg(project, { loop: project.loop !== false })
     if (format === 'static-svg') return exportStaticSvg(project, currentTime, { setupPose, text })
     // the PDF page is the static frame at the playhead
@@ -255,6 +323,7 @@
   /** The SVG as saved or copied: with the chosen fonts or outlines, waited for. */
   async function finalContents(): Promise<string> {
     const prepared = svgFormat ? textFor(textMode) : null
+    if (format === 'optimized-svg') return optimizedFor((await prepared) ?? undefined)
     return prepared ? contentsWith(await prepared) : contents
   }
   /** Raster frames carry the embedded fonts: an SVG drawn as an image sees no page fonts. */
@@ -290,8 +359,8 @@
 
   function chooseFormat(nextFormat: ExportFormat) {
     let stem = withoutExtension(filename)
-    if (format === 'animated-svg' && stem.endsWith(ANIMATED_SUFFIX))
-      stem = stem.slice(0, -ANIMATED_SUFFIX.length)
+    const suffix = SUFFIXES[format]
+    if (suffix && stem.endsWith(suffix)) stem = stem.slice(0, -suffix.length)
     format = nextFormat
     filename = defaultFilename(filenameStem(stem, t('export.untitledSvg')), nextFormat)
   }
@@ -580,6 +649,16 @@
             </div>
           {/if}
 
+          {#if format === 'optimized-svg' && optimizeOptionsPanel}
+            {#await optimizeOptionsPanel then panel}
+              <panel.default
+                options={optimizeOptions}
+                disabled={busy}
+                onChange={chooseOptimizeOptions}
+              />
+            {/await}
+          {/if}
+
           {#if format === 'animated-svg'}
             <label class="export-loop-option">
               <input type="checkbox" bind:checked={loop} />
@@ -590,7 +669,9 @@
           <div class="export-file-meta">
             <span>{t('export.fileSize')}</span>
             <output
-              >{format !== 'pdf'
+              >{format === 'optimized-svg' && !contents
+                ? t('export.preparing')
+                : format !== 'pdf'
                 ? byteSize(size)
                 : pdfSize === null
                   ? t('export.preparing')

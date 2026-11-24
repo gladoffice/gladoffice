@@ -42,6 +42,8 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         choices: ['folder', 'single'],
         description: 'html',
       },
+      // svg→svg: the Optimized SVG's options (docs/spec/svg-editor.md, Optimized SVG)
+      { key: 'svgo', description: 'svg→svg: options JSON' },
       // glad→mp4 (docs/spec/video.md, 6)
       { key: 'fps', kind: 'number', description: 'mp4 (default 30)' },
       { key: 'resolution', description: 'mp4: short side or page' },

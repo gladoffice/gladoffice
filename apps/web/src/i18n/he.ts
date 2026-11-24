@@ -605,6 +605,7 @@ export default {
   saveFormat_glad: 'עיצוב של GladOffice (.glad)',
   saveFormat_lottie: 'אנימציית Lottie (.json)',
   saveFormat_dotlottie: 'אנימציית dotLottie (.lottie)',
+  saveFormat_svg_optimized: 'SVG ממוטב (.svg)',
   saveFormat_apng: 'PNG מונפש (.apng)',
   saveFormat_slides_webp: 'WebP מונפש (.webp)',
   saveFormat_design_webp: 'WebP מונפש (.webp)',

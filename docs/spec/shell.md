@@ -909,7 +909,10 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         frame sequence) are left out: a list names file formats, and `.zip` is the Archive
         viewer's. Dedicated converters (Batch convert's picture batch, the PDF editor's Make
         PDF) are not an editor's own.
-      - Saves and Exports never share a format; Opens may overlap both. Every format listed
+      - Saves and Exports never share a format, except an export a card names in `alsoSaved`
+        (a different writer of the same extension, listed in both: the SVG editor's Optimized
+        SVG `.svg`, which drops the model its Save keeps; owner, 2026-11-24); Opens may
+        overlap both. Every format listed
         has a real reader or writer: the conversion table (`@gladoffice/platform/conversions`,
         generated from each editor's Save As and Export lists) for writers, `kindRegistry`,
         `openWithChoices` and `imports` for readers; the few writers the table cannot hold
@@ -927,7 +930,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         | Video | `.glad` | `.glad` | `.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg` |
         | PDF | `.pdf` | `.pdf` | `.docx .pptx .xlsx .png .jpg .txt` |
         | Image | the image formats, HEIC, JPEG XL, camera RAW, `.svg` | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga` | `.ico` |
-        | SVG Vector | `.svg .lottie .json` | `.svg` | `.png .pdf .json .lottie .mp4 .webm .gif` |
+        | SVG Vector | `.svg .lottie .json` | `.svg` | `.png .pdf .svg .json .lottie .mp4 .webm .gif` (`.svg`: Optimized SVG) |
         | Code & Text | its text formats, `.csv .tsv` | its text formats | `.docx .epub .csv .tsv` |
         | Music | `.musicxml .gladmusic .mid .mxl .abc` | `.gladmusic` | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png` |
         | Audio | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v` | `.mp3 .wav .m4a .flac .ogg .opus` | none |

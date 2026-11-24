@@ -20,7 +20,7 @@ import {
   readHashRoute,
   viewerKinds,
 } from '../src/file-kind'
-import { openWithChoices } from '../src/shell-registry'
+import { homeCardRegistry, openWithChoices, type HomeCardEntry } from '../src/shell-registry'
 import { conversions } from '@gladoffice/platform/conversions'
 import type { EditorKind } from '@gladoffice/platform'
 import { gladFile, page } from './glad-file'
@@ -396,15 +396,18 @@ describe('Home categories', () => {
       code: '.docx .epub .csv .tsv',
       music: '.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png',
       image: '.ico',
-      svg: '.png .pdf .json .lottie .mp4 .webm .gif',
+      svg: '.png .pdf .svg .json .lottie .mp4 .webm .gif',
       audio: '',
       scene3d: '.obj .stl .png .jpg .webp',
     })
   })
 
-  it('saves and exports never share a format', () => {
+  it('saves and exports never share a format, but for a card\'s alsoSaved', () => {
     for (const { id, saves, exports } of homeCategories) {
-      for (const format of exports) expect(saves, `${id} ${format}`).not.toContain(format)
+      const card = (homeCardRegistry as readonly HomeCardEntry[]).find((entry) => entry.id === id)!
+      for (const format of exports)
+        if (!card.alsoSaved?.includes(format))
+          expect(saves, `${id} ${format}`).not.toContain(format)
       // a save reopens in the same editor
       for (const format of saves) expect(homeCategories.find((c) => c.id === id)!.opens, `${id} ${format}`).toContain(format)
     }
