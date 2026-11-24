@@ -220,6 +220,31 @@ function keepVersion(tab: Tab, saved: OfficeFile, replaced?: Promise<OfficeFile 
 /** kinds whose Save As in another format writes a copy (owner decision, 2026-11-13) */
 const KEEPS_DOCUMENT = new Set<EditorKind>(['image', 'audio', 'music'])
 
+const GLAD_TYPE = 'application/vnd.gladoffice.design+zip'
+/**
+ * A design's two forms, the `.glad` ZIP and the folder for git, which the shell offers where
+ * folders can be written (docs/spec/shell.md, Files › Folders): the editor's capture is the
+ * same ZIP for both, so neither is a change of format.
+ */
+const GLAD_FORMS: SaveFormat[] = [
+  { id: 'glad', extensions: ['glad'], mimeType: GLAD_TYPE },
+  { id: 'glad-folder', extensions: ['glad'], mimeType: GLAD_TYPE },
+]
+
+/** The formats a tab's Save As offers: its editor's, or a design's two forms. */
+export function tabSaveFormats(tab: Tab): SaveFormat[] | undefined {
+  if (tab.kind === 'design' && !tab.saveFormats?.length && platform.files.folders?.())
+    return GLAD_FORMS
+  return tab.saveFormats
+}
+
+/** A design's form now: the folder when its file is one, else the ZIP. */
+async function gladForm(tab: Tab): Promise<SaveFormat> {
+  const id = tab.file?.id
+  const folder = id ? await platform.files.isFolder?.(id).catch(() => false) : false
+  return GLAD_FORMS[folder ? 1 : 0]!
+}
+
 /** The tab's Save As format now: its file's, else the editor's first (default) one. */
 export function currentTabFormat(tab: Tab): SaveFormat | undefined {
   // an unsaved document is in the editor's first (default) format; an editor that
@@ -261,11 +286,13 @@ export async function saveTab(
   let reopen: OfficeFile | undefined
   try {
     // Save As › Save as type: chosen before the editor serializes (docs/spec/shell.md)
-    const current = currentTabFormat(tab)
+    const formats = tabSaveFormats(tab)
+    const forms = formats === GLAD_FORMS
+    const current = forms ? await gladForm(tab) : currentTabFormat(tab)
     const format = options.format
-      ? tab.saveFormats?.find((entry) => entry.id === options.format)
-      : viewer || needsSaveFormatChoice(saveAs, tab.saveFormats)
-        ? await askSaveFormat(tab.title, tab.saveFormats!, current, tab.kind)
+      ? formats?.find((entry) => entry.id === options.format)
+      : viewer || needsSaveFormatChoice(saveAs, formats)
+        ? await askSaveFormat(tab.title, formats!, current, tab.kind)
         : undefined
     // waits for a recovery capture in flight
     await tab.recovery.pause()
@@ -278,12 +305,16 @@ export async function saveTab(
       notices = [],
       saveAsFormat,
       ...file
-    } = (await serialize(tab, false, format?.id, options.agent)) as EditorCapture
+    } = (await serialize(
+      tab,
+      false,
+      forms ? undefined : format?.id,
+      options.agent,
+    )) as EditorCapture
     // A loss warning inside the editor can choose another advertised format.
-    const target = saveAsFormat
-      ? tab.saveFormats?.find((entry) => entry.id === saveAsFormat)
-      : format
-    const changedFormat = target && current && target.id !== current.id
+    const target = saveAsFormat ? formats?.find((entry) => entry.id === saveAsFormat) : format
+    // a design's ZIP and folder are one document: no reopen, no copy
+    const changedFormat = !forms && target && current && target.id !== current.id
     // Image, Audio and Music keep their document: another format is written as a copy,
     // unless the tab has no file of its own yet (docs/spec/shell.md, Save as type)
     const keeps = changedFormat && KEEPS_DOCUMENT.has(tab.kind)
@@ -298,6 +329,7 @@ export async function saveTab(
       {
         saveAs: saveAs || tab.saveAsFirst || !!changedFormat,
         ...(target ? { extensions: target.extensions } : {}),
+        ...(target?.id === 'glad-folder' ? { folder: true } : {}),
         onPick: () => choosing(true),
         onWrite: () => choosing(false),
       },

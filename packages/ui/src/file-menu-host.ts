@@ -27,6 +27,11 @@ export interface FileMenuOffer {
    * (docs/spec/version-history.md); the shell's word, so the File menu holds no string of it
    */
   versionHistory?: string
+  /**
+   * File › Open folder… in the interface language, for a design tab where `.glad` folders
+   * can be opened (docs/spec/shell.md, Files › Folders); the shell's word, as above
+   */
+  openFolder?: string
 }
 
 declare global {

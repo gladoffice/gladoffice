@@ -351,6 +351,8 @@ export const en = {
   errorUnsupported: 'This browser does not support this action.',
   errorWrongExtension:
     'Choose a file name ending in .{extension}. Changing the extension does not convert the file.',
+  errorNotGladFolder:
+    '{name} is not a GladOffice design folder. Choose an empty folder or one GladOffice saved.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',
@@ -690,6 +692,10 @@ export const en = {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Version history',
   versionHistoryMenu: 'Version history…',
+  // a design's .glad folder (docs/spec/shell.md, Files › Folders)
+  openFolderMenu: 'Open folder…',
+  saveFormat_glad: 'GladOffice Design (.glad)',
+  'saveFormat_glad-folder': 'GladOffice Folder, for Git',
   versionsNone: 'No versions yet. Each save of this document keeps one here, on this device.',
   versionPreview: 'Preview',
   versionCompare: 'Compare with current',

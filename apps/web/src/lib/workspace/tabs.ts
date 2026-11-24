@@ -212,6 +212,10 @@ export function fileMenuState(
       : [],
     // a viewer never saves its file: no versions (docs/spec/version-history.md)
     ...(isViewer(tab.kind) ? {} : { versionHistory: t('versionHistoryMenu') }),
+    // a design's .glad folder, where folders can be opened (docs/spec/shell.md, Files › Folders)
+    ...(tab.kind === 'design' && platform.files.folders?.()
+      ? { openFolder: t('openFolderMenu') }
+      : {}),
   }
 }
 

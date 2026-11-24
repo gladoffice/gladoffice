@@ -309,6 +309,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         ...(data.newFrom ? { newFrom: data.newFrom } : {}),
         openWith: data.openWith,
         ...(data.versionHistory ? { versionHistory: data.versionHistory } : {}),
+        ...(data.openFolder ? { openFolder: data.openFolder } : {}),
       }
     } else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {
@@ -517,6 +518,10 @@ window.addEventListener('gladoffice-open-request', () => send({ type: 'command',
 // File › Rename… of the shared File menu: the shell renames the tab (shell.md, Tabs › Names)
 window.addEventListener('gladoffice-rename-request', () =>
   send({ type: 'command', command: 'rename' }),
+)
+// File › Open folder…: the shell opens a .glad folder (docs/spec/shell.md, Files › Folders)
+window.addEventListener('gladoffice-open-folder-request', () =>
+  send({ type: 'command', command: 'open-folder' }),
 )
 // File › Version history…: the shell's dialog (docs/spec/version-history.md)
 window.addEventListener('gladoffice-version-history-request', () =>

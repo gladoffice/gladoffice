@@ -17,7 +17,13 @@ import {
 import { STALE_BUILD_EVENT, isStaleChunkError } from '../../stale-build'
 import { Tab, ai, linkedTabs, requests, workspace } from './state.svelte'
 import { type WorkspaceAgentMount, createWorkspaceAgentMount } from '../../workspace-agent'
-import { acceptDroppedFiles, compositionNames, notifyComposition, openFiles } from './open'
+import {
+  acceptDroppedFiles,
+  compositionNames,
+  notifyComposition,
+  openFiles,
+  openFolder,
+} from './open'
 import { armCaptureTimeout, autosave, exportForTab, exportFromEditor, saveTab } from './save'
 import {
   beginRename,
@@ -181,6 +187,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     else if (data.command === 'rename') beginRename(tab)
     else if (data.command === 'leave-editor') focusTopBar()
     else if (data.command === 'version-history') openVersionHistory(tab)
+    else if (data.command === 'open-folder') void openFolder()
   }
 }
 
