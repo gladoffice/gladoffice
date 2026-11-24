@@ -638,7 +638,7 @@ const routeOf = (row: { source: string; alias?: string; to: string }) =>
 let dir: string
 beforeAll(async () => {
   dir = tempDir()
-  await writeGladFile(MATRIX_GLAD, JSON.parse(text(fx('matrix.glad'))))
+  await writeGladFile(MATRIX_GLAD, JSON.parse(text(fx('matrix.glad.json'))))
   // the Markdown rows run on a copy in `dir` (an allowed root), its picture beside it
   copyFileSync(fx('pic.png'), join(dir, 'pic.png'))
   await ensureDom()
