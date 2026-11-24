@@ -3,7 +3,6 @@ import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browse
 import { IndexedDbStorage } from './storage'
 import { isTextFile } from './text'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
-import { GLAD_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from './zip-head'
 import {
   isPlatformCancellation,
   PlatformError,
@@ -150,12 +149,6 @@ function browserId(): string {
   ).join('')
 }
 
-/**
- * The packages whose folder form opens (docs/spec/gladdoc.md, Folder form;
- * docs/spec/gladsheet.md): a new package format adds its media type here.
- */
-const FOLDER_PACKAGES = [GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE, GLAD_MIMETYPE]
-
 /** Write permission on a file's or a folder's handle, asked for when not yet granted. */
 async function ensureWritable(handle: BrowserFileHandle | DirectoryHandleLike): Promise<void> {
   if (
@@ -265,16 +258,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   ): Promise<OfficeFile> {
     if (!isDirectoryHandle(handle)) return readInput(await handle.getFile(), id)
     // the folder code and its ZIP library load only for a folder
-    const { fsaDirectory, openPackageFolder, packPackage, packageMimetype } =
-      await import('./package-folder')
-    const files = await openPackageFolder(fsaDirectory(handle), FOLDER_PACKAGES)
-    return {
-      id,
-      name: handle.name,
-      bytes: packPackage(files),
-      mimeType: packageMimetype(files)!,
-      lastModified: now(),
-    }
+    const read = await (await import('./package-folder')).readFolderHandle(handle)
+    return { id, name: handle.name, ...read, lastModified: now() }
   }
 
   async function importHandles(
@@ -346,8 +331,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     await ensureWritable(handle)
     // a package folder: only the entries that changed are written
     if (isDirectoryHandle(handle)) {
-      const { fsaDirectory, unpackPackage, writePackageFolder } = await import('./package-folder')
-      await writePackageFolder(fsaDirectory(handle), unpackPackage(bytes))
+      await (await import('./package-folder')).writeFolderHandle(handle, bytes)
       return
     }
     const writer = await handle.createWritable()
@@ -393,10 +377,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       throw error
     }
     await ensureWritable(picked)
-    const { fsaDirectory, packageMimetype, prepareSaveFolder, unpackPackage } =
-      await import('./package-folder')
-    const mimetype = packageMimetype(unpackPackage(input.bytes)) ?? ''
-    return (await prepareSaveFolder(fsaDirectory(picked), input.name, mimetype)).handle!
+    return (await import('./package-folder')).saveFolderHandle(picked, input.name, input.bytes)
   }
 
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
@@ -518,6 +499,17 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       fromFile: (file) => visible('Import file', () => importFile(file)),
       openHandles: (selected) => visible('Open files', () => importHandles(selected)),
       canSaveFolders: () => !!pickers().showDirectoryPicker,
+      openFolder: () =>
+        visible('Open files', async () => {
+          let picked: DirectoryHandleLike
+          try {
+            picked = await pickers().showDirectoryPicker!.call(pickers(), { mode: 'readwrite' })
+          } catch (error) {
+            if (isPlatformCancellation(error)) return []
+            throw error
+          }
+          return importHandles([picked])
+        }),
       path(id) {
         // desktop handles hold the path their native picker or launch file gave
         const path = (handles.get(id) as { path?: unknown } | null | undefined)?.path

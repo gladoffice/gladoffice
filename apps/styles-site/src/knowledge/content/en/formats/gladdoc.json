@@ -29,6 +29,11 @@
       "label": "Version",
       "value": "Schema 1",
       "src": ["packages/gladdoc/src/document.ts GLADDOC_SCHEMA"]
+    },
+    {
+      "label": "Specification",
+      "value": "A public format description, in preview: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)",
+      "src": ["docs/format/gladdoc.md", "packages/gladdoc/tests/format-doc.test.ts"]
     }
   ],
   "sections": [

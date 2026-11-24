@@ -3460,6 +3460,20 @@ it starts with Open and Open with.
    unsaved changes first), as the editor-choice strip does (`reopenIn`), and remembers the
    choice for the format in the same `localStorage['gladoffice-<format>-editor']` key.
    A document of a format with one editor, and a new document, shows no Open with.
+4. **Open folder…**, directly under Open… (owner decision, 2026-11-24), **in the desktop app
+   only** (`Platform.app === 'desktop'`): the app's folder dialog (`pick_folder`), and the
+   picked folder opens as a package through `@gladoffice/platform/package-folder`
+   ([gladdoc.md](gladdoc.md), Folder form): a `.gladdoc` folder now, any package whose
+   `mimetype` the package-folder code accepts. A folder that is not a package shows the
+   notice `errorNotAPackage`; a closed dialog does nothing. A browser never lists it, even
+   where `showDirectoryPicker` exists: there a folder opens by dropping it on the window and
+   from Recent files. The row is the shell's offer (`FileMenuOffer.openFolder`, the label in
+   the interface language, as Version history), so the File menu holds no string of it and an
+   editor on its own shows no row. Acceptance: `File lists Open folder… under Open only when
+   the shell offers it` (`packages/ui/tests/file-menu.test.ts`), `the File menu offers Open
+   folder… only in the desktop app` (`apps/web/tests/workspace-file-menu.test.ts`), `Open folder
+   opens a package folder and says when a folder is not one`
+   (`packages/platform/tests/platform-folders.test.ts`).
 
 The editors per format, the first being the default, are one list,
 `editorChoices` in `apps/web/src/file-kind.ts` (editors/code-text.md, Code & Text › Editor choice):

@@ -707,6 +707,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Cronologia versioni',
   versionHistoryMenu: 'Cronologia versioni…',
+  openFolderMenu: 'Apri cartella…',
   versionsNone:
     'Non ci sono ancora versioni. Ogni volta che salvi questo documento, una versione viene conservata su questo dispositivo.',
   versionPreview: 'Anteprima',

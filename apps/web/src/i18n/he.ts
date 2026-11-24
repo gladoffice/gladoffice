@@ -678,6 +678,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'היסטוריית גרסאות',
   versionHistoryMenu: 'היסטוריית גרסאות…',
+  openFolderMenu: 'פתח תיקייה…',
   versionsNone: 'עדיין אין גרסאות. בכל שמירה של המסמך הזה נשמרת גרסה שלו במכשיר הזה.',
   versionPreview: 'תצוגה מקדימה',
   versionCompare: 'השוואה לגרסה הנוכחית',

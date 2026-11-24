@@ -689,6 +689,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'محفوظات الإصدارات',
   versionHistoryMenu: 'محفوظات الإصدارات…',
+  openFolderMenu: 'فتح مجلد…',
   versionsNone:
     'لا توجد إصدارات بعد. في كل مرة تحفظ فيها هذا المستند، يُحتفظ بإصدار منه على هذا الجهاز.',
   versionPreview: 'معاينة',

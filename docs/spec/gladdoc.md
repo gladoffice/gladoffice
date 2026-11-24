@@ -91,8 +91,8 @@ the shell and the CLI word them. Every function is synchronous (SHA-256 through
 - **Folder form.** Where the platform can write a folder (the desktop app, and Chromium with
   the File System Access API), Save as type also lists "GladOffice document folder
   (.gladdoc)"; the folder is picked with the directory picker, and a later Save writes only
-  changed files. A folder opens by dropping it on the window, from the desktop app's Open
-  dialog, and from Recent files once opened. Other browsers list only the ZIP form and never
+  changed files. A folder opens by dropping it on the window, from the desktop app's File ›
+  Open folder…, and from Recent files once opened. Other browsers list only the ZIP form and never
   offer folders. The folder IO is shared with the `.glad` folder form
   (`@gladoffice/platform`, package folders: `readPackageFolder`, `writePackageFolder` over a
   small directory interface implemented for the File System Access API, Tauri and Node).
@@ -112,8 +112,9 @@ the shell and the CLI word them. Every function is synchronous (SHA-256 through
   is given when it saves one. A dropped folder (`DataTransferItem.getAsFileSystemHandle`)
   opens when its stored `mimetype` names a package GladOffice opens; any other folder is
   "not a GladOffice document folder". Recent files keep the folder's handle like a file's.
-  The desktop app's Open dialog picks files only: opening a folder there needs a control
-  of its own, which waits for the owner.
+  The desktop app's Open dialog picks files only; the desktop app has File › **Open
+  folder…** for a folder (owner decision, 2026-11-24; [shell.md](shell.md), New and Open
+  with), which browsers never list.
 - **Home and Knowledge.** The Docs card's opens and saves lists and the format bubbles come
   from the registry and show `.gladdoc`; Knowledge has `formats/gladdoc` (structure of
   `formats/glad.json`).

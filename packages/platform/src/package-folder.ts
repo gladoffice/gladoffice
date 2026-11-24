@@ -10,6 +10,7 @@ import { zipSync, type Zippable } from 'fflate'
 import { PlatformError } from './errors'
 import { unzipCapped } from './unzip-capped'
 import type { DirectoryHandleLike } from './directory-handle'
+import { GLAD_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from './zip-head'
 
 /** A package's entries by their `/` path, `mimetype` first. */
 export type PackageFiles = Map<string, Uint8Array>
@@ -244,4 +245,33 @@ export async function openPackageFolder(
   const mimetype = await folderMimetype(dir)
   if (!mimetype || !accept.includes(mimetype)) throw notAPackage(dir.name)
   return readPackageFolder(dir)
+}
+
+/** The packages whose folder form opens (docs/spec/gladdoc.md, Folder form). */
+const FOLDER_PACKAGES = [GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE, GLAD_MIMETYPE]
+
+/** A package folder's handle read as the package's ZIP bytes and media type (the platform). */
+export async function readFolderHandle(
+  handle: DirectoryHandleLike,
+): Promise<{ bytes: Uint8Array; mimeType: string }> {
+  const files = await openPackageFolder(fsaDirectory(handle), FOLDER_PACKAGES)
+  return { bytes: packPackage(files), mimeType: packageMimetype(files)! }
+}
+
+/** The package's ZIP bytes written into a folder's handle, only the changed entries. */
+export async function writeFolderHandle(
+  handle: DirectoryHandleLike,
+  bytes: Uint8Array,
+): Promise<void> {
+  await writePackageFolder(fsaDirectory(handle), unpackPackage(bytes))
+}
+
+/** Where a folder Save As of `name` writes, in the folder the user picked (`prepareSaveFolder`). */
+export async function saveFolderHandle(
+  picked: DirectoryHandleLike,
+  name: string,
+  bytes: Uint8Array,
+): Promise<DirectoryHandleLike> {
+  const mimetype = packageMimetype(unpackPackage(bytes)) ?? ''
+  return (await prepareSaveFolder(fsaDirectory(picked), name, mimetype)).handle!
 }
