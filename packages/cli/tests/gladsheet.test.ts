@@ -10,14 +10,21 @@ import { run, tempDir } from './helpers'
 const REPO = resolve(__dirname, '../../..')
 const XLSX = join(REPO, 'fixtures/sheets/08-formulas-basic-shared.xlsx')
 
-/** the values and formulas `sheet read` gives for the active sheet */
+/**
+ * the values and formulas `sheet read` gives for the active sheet; numbers to 12 significant
+ * digits (the engine's results and Excel's cached ones differ in the last bit)
+ */
 async function cells(
   path: string,
 ): Promise<{ rows: unknown[][]; formulas: Record<string, string> }> {
   const r = await run(['sheet', 'read', path, '--json'])
   expect(r.code, r.stderr).toBe(0)
-  const { rows, formulas } = r.json().detail
-  return { rows, formulas }
+  const { rows, formulas } = r.json().detail as {
+    rows: unknown[][]
+    formulas: Record<string, string>
+  }
+  const round = (v: unknown) => (typeof v === 'number' ? Number(v.toPrecision(12)) : v)
+  return { rows: rows.map((row) => row.map(round)), formulas }
 }
 
 /** the .gst text entries of a folder form, by path */
