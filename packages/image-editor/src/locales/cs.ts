@@ -204,7 +204,7 @@ export default {
   reset: 'Obnovit',
   ok: 'OK',
   history: 'Historie',
-  // picture library
+  // image library
   libraryOpen: 'Nový z knihovny obrázků',
   libraryInsert: 'Vložit z knihovny obrázků',
   libraryButton: 'Knihovna obrázků',
@@ -391,7 +391,7 @@ export default {
   editMask: 'Upravit masku',
   editText: 'Upravit text',
   textStyle: 'Styl textu',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation)
   frames: 'Snímky',
   animation: 'Animace',
   makeAnimation: 'Vytvořit animaci',

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Liquify (docs/spec/image-editor.md, Full picture editor › Warps): a full-canvas mode on the
+// Liquify (docs/spec/image-editor.md, Full image editor › Warps): a full-canvas mode on the
 // active layer (or the selection) with Push, Twirl, Pucker, Bloat and Reconstruct, each with
 // Size and Strength. A displacement field at a quarter of the resolution says where each
 // pixel takes its colour from (bilinear in the field and in the picture); the preview is

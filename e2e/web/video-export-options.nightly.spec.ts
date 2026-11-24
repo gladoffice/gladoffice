@@ -16,6 +16,7 @@ import {
   featureVideoOff,
   repoRoot,
 } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureVideo, featureVideoOff)
 test.use({ bypassCSP: true })
@@ -59,12 +60,7 @@ function video(): ArtboardDocument {
 async function openExport(page: Page, doc: ArtboardDocument) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    'Options.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Options.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'design')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Export video/ }).click()

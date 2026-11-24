@@ -84,10 +84,12 @@ async function dataHtml(
     if (mode === 'export')
       return `<div class="nb-html">${await tools.sanitize(data['text/html'])}</div>`
     const { clean, page } = await tools.framed(data['text/html'], FRAME_CSS)
+    // the view frames the page on the content origin (NotebookView.svelte; architecture.md,
+    // Outside content); until then the frame has no address and shows nothing
     return (
-      `<iframe class="nb-html" title="${escapeMarkup(frameTitle)}" sandbox="allow-popups allow-popups-to-escape-sandbox"` +
+      `<iframe class="nb-html" title="${escapeMarkup(frameTitle)}" sandbox=""` +
       ` referrerpolicy="no-referrer" style="height:${frameHeight(clean)}px"` +
-      ` srcdoc="${escapeMarkup(page)}"></iframe>`
+      ` data-nb-page="${escapeMarkup(page)}"></iframe>`
     )
   }
   if (data['text/markdown'] !== undefined)

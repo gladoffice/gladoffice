@@ -141,7 +141,7 @@ export interface ToolContext {
   readonly pending?: boolean
   /** the interface language (an `@gladoffice/i18n` code); the editor always gives it */
   readonly lang?: string
-  /** chooses a tool, as its rail button does (Insert from picture library chooses Move); the editor always gives it */
+  /** chooses a tool, as its rail button does (Insert from image library chooses Move); the editor always gives it */
   chooseTool?(id: ToolId): void
   /**
    * Starts a mode (Liquify's full-canvas mode, Move's Warp): `handler` takes the canvas, the

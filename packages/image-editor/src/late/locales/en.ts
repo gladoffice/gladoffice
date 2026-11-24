@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's late strings (late/strings.svelte.ts): parts that load on use, never in
+// The image editor's late strings (late/strings.svelte.ts): parts that load on use, never in
 // its first open. English is the source and defines the key set.
 export const en = {
   rotateAngle: 'Rotate by angle',
@@ -49,4 +49,5 @@ export const en = {
   fillColor: 'Fill color',
   rasterize: 'Rasterize',
   rasterizeQuestion: 'This shape layer must be rasterized before proceeding. Its shape will no longer be editable.',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 }

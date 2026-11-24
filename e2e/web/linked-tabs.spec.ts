@@ -8,6 +8,7 @@ import { writeWav } from '../../packages/audio-core/src/wav'
 import { createMedia } from '../../packages/artboard/src/media/media'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.setTimeout(120_000)
 
@@ -31,12 +32,7 @@ async function designWithPicture(page: Page) {
   doc.name = 'Holiday'
   const picture = createImage({ src, x: 100, y: 100, width: 400, height: 300, name: 'Harbour' })
   doc.pages[0]!.elements.push(picture)
-  await dropFile(
-    page,
-    'Holiday.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Holiday.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'design')
   const element = frame.locator(`.artboard-page-shell [data-el-id="${picture.id}"]`)
   await expect(element).toBeVisible()
@@ -53,7 +49,7 @@ test('Edit picture opens in a new tab, Save updates the picture in the design, a
   await element.click({ button: 'right' })
   await frame.getByRole('menuitem', { name: 'Edit image in a new tab' }).click()
 
-  // a Picture tab named after the design and the picture, with the chip back to the design
+  // an Image tab named after the design and the picture, with the chip back to the design
   const root = await editor(page, 'image')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Holiday')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Harbour.png')
@@ -195,12 +191,7 @@ test('reopening the design keeps the edited background-music score', async ({ pa
     },
   }
   doc.pages[0]!.elements.push(clip)
-  await dropFile(
-    page,
-    'Party.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Party.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'design')
   const element = frame.locator(`.artboard-page-shell [data-el-id="${clip.id}"]`)
   await expect(element).toBeVisible()
@@ -236,12 +227,7 @@ test('a voice clip edited in a linked Audio tab plays the shorter sound on the p
     name: 'Greeting',
   })
   doc.pages[0]!.elements.push(clip)
-  await dropFile(
-    page,
-    'Talk.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Talk.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'design')
   const media = frame.locator(`.artboard-page-shell [data-el-id="${clip.id}"]`)
   await expect(media).toBeVisible()

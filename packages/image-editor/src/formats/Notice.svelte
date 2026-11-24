@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Shows a message once in the editor's notice line, from outside the editor (the Picture
+<!-- Shows a message once in the editor's notice line, from outside the editor (the Image
      tab: a camera RAW opened as its preview picture), and closes at once. -->
 <script lang="ts">
   import type { DialogProps } from '../tools/context'

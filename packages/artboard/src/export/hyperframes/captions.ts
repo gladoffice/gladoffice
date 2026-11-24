@@ -45,8 +45,11 @@ export function captionClips(
     const page = captionPage(doc, c.cue.start, measurer, false)
     if (!page) return []
     return [
-      `<div id="caption-${i + 1}" class="clip caption" data-start="${s(c.start)}"` +
-        ` data-duration="${s(c.end - c.start)}" data-track-index="5" style="z-index:${zIndex}">` +
+      // an inline composition without a timeline on the captions track (video.md, 5, Contract)
+      `<div id="caption-${i + 1}" class="clip caption" data-composition-id="caption-${i + 1}"` +
+        ` data-no-timeline data-track-kind="captions" data-start="${s(c.start)}"` +
+        ` data-duration="${s(c.end - c.start)}" data-track-index="5"` +
+        ` data-width="${doc.width}" data-height="${doc.height}" style="z-index:${zIndex}">` +
         markup(page) +
         '</div>',
     ]

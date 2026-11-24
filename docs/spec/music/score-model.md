@@ -29,6 +29,7 @@ interface MusicDoc {
   form: string[] // section ids in play order; a section may repeat
   tracks: Track[]
   master: Master
+  extensions?: Record<string, unknown> // any JSON object, kept verbatim (format-ops.md, File format)
 }
 interface Section {
   id: string
@@ -36,6 +37,7 @@ interface Section {
   bars: Bar[]
   patterns?: Record<string, AutoPattern | null> // per auto track: an override, null = silent
   mix?: Record<string, { gainDb?: number; mute?: true }> // schema 4: per track, this section only
+  extensions?: Record<string, unknown> // any JSON object, kept verbatim
 }
 interface Bar {
   chords?: { beat: number; symbol: string }[] // beat: 1-based, whole beats of the bar
@@ -82,6 +84,7 @@ interface Track {
   instrument: { preset: InstrumentPreset; params: Record<string, number> }
   mix: { gainDb: number; pan: number; reverbSend: number; mute: boolean; solo: boolean }
   clef?: 'treble' | 'bass' | 'alto' | 'tenor' // schema 4, notes tracks: none = chosen (Tracks › Clef)
+  extensions?: Record<string, unknown> // any JSON object, kept verbatim
 }
 interface Master {
   reverb: { decay: number; preDelayMs: number; damping: number; wet: number }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Pen's work path and what its options bar follows (docs/spec/image-editor.md, Full
-// picture editor › More selection tools). One work path at a time; never saved with the file.
+// image editor › More selection tools). One work path at a time; never saved with the file.
 import type { PenPath } from './path'
 
 export class PenState {

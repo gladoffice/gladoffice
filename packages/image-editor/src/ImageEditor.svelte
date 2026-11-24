@@ -2,6 +2,7 @@
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
+  import CanvasScrollbars from '@gladoffice/ui/svelte/CanvasScrollbars.svelte'
   import type { PictureDoc } from './doc'
   import { stringsFor } from './i18n'
   import { PACKS } from './packs'
@@ -38,9 +39,9 @@
   import ToolRail from './editor/ToolRail.svelte'
 
   /**
-   * The picture editor (docs/spec/image-editor.md): a grouped tool rail with the colours,
+   * The image editor (docs/spec/image-editor.md): a grouped tool rail with the colours,
    * the tool's options in one row ending in the Select and Image menus, the canvas with
-   * zoom and pan, the layers and panels and a status bar. The modal and the Picture tab
+   * zoom and pan, the layers and panels and a status bar. The modal and the Image tab
    * mount it; `head` is what the host puts at the top (the modal's title and buttons, or the
    * tab's File row). Tools, menu commands and panels come from the packs (`src/packs/`).
    * Its state and logic live in `src/editor/` (Code layout).
@@ -154,11 +155,19 @@
     draw(ed)
   })
 
+  // the picture on screen, for the scrollbars (Document › Zoom and pan); a crop or a resize
+  // changes the picture's size (`version`)
+  const pictureBox = $derived.by(() => {
+    void ed.version
+    const { zoom, x, y } = ed.view
+    return { x, y, width: doc.width * zoom, height: doc.height * zoom }
+  })
+
   // ---- the context tools, commands and panels get ----
   ed.ctx = makeContext(ed)
-  /** what the tools get, for the Picture tab's AI (src/agent/): the colours and the selection's outline */
+  /** what the tools get, for the Image tab's AI (src/agent/): the colours and the selection's outline */
   export const context = (): ToolContext => ed.ctx
-  /** opens a dialog beside the canvas from outside the editor (the Picture tab's File menu) */
+  /** opens a dialog beside the canvas from outside the editor (the Image tab's File menu) */
   export const openDialog: OpenDialog = (component, props, options) => {
     ed.ctx.dialog(component, props, options)
     ed.dialogCentred = options?.centred ?? false
@@ -229,8 +238,7 @@
   })
 
   /** the command search's adapter (docs/spec/command-search.md), loaded on use */
-  export const search = () =>
-    import('./editor/command-search').then((m) => m.source(ed))
+  export const search = () => import('./editor/command-search').then((m) => m.source(ed))
 
   /** runs a menu command by its id, as its menu row does (the tab's library button: libraryInsert) */
   export function command(id: string) {
@@ -257,7 +265,8 @@
     if (!ed.flyout && !ed.menu) return
     const outside = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null
-      if (!target?.closest('.gladoffice-menu, [aria-haspopup][aria-expanded="true"]')) closePopups(ed)
+      if (!target?.closest('.gladoffice-menu, [aria-haspopup][aria-expanded="true"]'))
+        closePopups(ed)
     }
     window.addEventListener('pointerdown', outside, true)
     return () => window.removeEventListener('pointerdown', outside, true)
@@ -351,6 +360,13 @@
             data-pe-brush-ring
           ></div>
         {/if}
+        <CanvasScrollbars
+          view={{ width: ed.vw, height: ed.vh }}
+          content={pictureBox}
+          margin={24}
+          onPan={(dx, dy) => (ed.view = { ...ed.view, x: ed.view.x + dx, y: ed.view.y + dy })}
+          onWheel={(e) => onWheel(ed, e)}
+        />
         {#if ed.starting && start}
           {#await import('./StartCard.svelte') then card}
             <card.default
@@ -512,11 +528,11 @@
         )
         button:not(
           :where(
-              .gladoffice-tool-button,
-              .gladoffice-dialog-close,
-              .gladoffice-dialog-actions *,
-              .gladoffice-menu > button
-            )
+            .gladoffice-tool-button,
+            .gladoffice-dialog-close,
+            .gladoffice-dialog-actions *,
+            .gladoffice-menu > button
+          )
         )
     ) {
     cursor: pointer;

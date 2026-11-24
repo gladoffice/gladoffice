@@ -4871,7 +4871,7 @@
       "tests": [
         "apps/docs/tests/coverage-d-context-menu.test.ts › context editPictureInTab calls the host linked-tab command on a picture",
         "apps/docs/tests/linked-picture.test.ts › Docs replaces the linked picture as one undoable change",
-        "e2e/web/docs-context-tools.nightly.spec.ts › Docs context Edit image in a new tab opens the picture in a linked Picture tab"
+        "e2e/web/docs-context-tools.nightly.spec.ts › Docs context Edit image in a new tab opens the picture in a linked Image tab"
       ],
       "status": "covered"
     },

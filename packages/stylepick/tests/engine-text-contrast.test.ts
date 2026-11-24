@@ -78,7 +78,7 @@ const texts = (at: string, x: number, y: number): TextElement[] => {
 /** The Cape Town trail poster's ground with a card on it: what every role lies on. */
 const poster = (ground: string): ArtboardDocument =>
   ({
-    schema: 3,
+    schema: 4,
     id: 'd',
     name: 'd',
     kind: 'design',

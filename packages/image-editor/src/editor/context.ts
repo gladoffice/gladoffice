@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// What the picture editor's tools, commands and panels get (`ToolContext`), and its dialogs
+// What the image editor's tools, commands and panels get (`ToolContext`), and its dialogs
 // (docs/spec/image-editor.md, Code layout).
 import type { CommandDef, ToolContext } from '../tools/context'
 import { draw, recomposite } from './canvas'

@@ -44,4 +44,5 @@ export default {
   rasterize: 'Rasteren',
   rasterizeQuestion:
     'Je moet deze vormlaag rasteren om door te gaan. Daarna kun je de vorm niet meer bewerken.',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

@@ -27,7 +27,13 @@
   import { startOrbit } from '../../model3d/ui.svelte'
   import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
   import { clickToolbar, openCanvasMenu, openTextMenu } from './contextMenu'
-  import { insertElements, nextPlaceholder, shapeSize, withDefaultShape } from '../actions'
+  import {
+    fitCanvas,
+    insertElements,
+    nextPlaceholder,
+    shapeSize,
+    withDefaultShape,
+  } from '../actions'
   import { errorToast } from '../overlays.svelte'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
   import { getEditorConfig } from '../config'
@@ -192,7 +198,7 @@
       editor.viewportSize = { width: el.clientWidth, height: el.clientHeight }
       // a canvas nobody zoomed or scrolled fits the new size (a panel or the notes opened);
       // else the page stays horizontally centred as the viewport resizes (panel drawer)
-      if (fitted && !preview.active) editor.fit(editor.fitMode)
+      if (fitted && !preview.active) fitCanvas(editor.fitMode)
       else editor.pan = { x: editor.pan.x + (el.clientWidth - prev) / 2, y: editor.pan.y }
       prev = el.clientWidth
     })
@@ -227,25 +233,14 @@
     void docId
     untrack(() => preview.reset())
   })
+  // another preview width keeps the zoom (website-app.md, Width preview)
   $effect(() => {
     const w = preview.width
-    const fit = preview.fitTick
     untrack(() => {
       const vw = editor.viewportSize.width
-      if (!vw) return
-      if (fit !== lastFit) {
-        lastFit = fit
-        const h = preview.height
-        if (!preview.active && !h) return editor.fit()
-        // the frame fits: its width, and its viewport's height when it has one
-        const vh = editor.viewportSize.height - FIT_MARGIN * 2
-        const z = Math.min(1, (vw - FIT_MARGIN * 2) / w, h ? vh / h : Infinity)
-        editor.setViewport(z, { x: 0, y: FIT_MARGIN })
-      }
-      editor.pan = { x: (vw - w * editor.zoom) / 2, y: editor.pan.y }
+      if (vw) editor.pan = { x: (vw - w * editor.zoom) / 2, y: editor.pan.y }
     })
   })
-  let lastFit = 0
   const shownWidth = $derived(preview.active ? preview.width : editor.doc.width)
   const shownHeight = $derived(preview.layout?.height ?? currentHeight)
   const shownPage = $derived(preview.layout?.page ?? page)
@@ -949,7 +944,8 @@
   {@attach guardMiddlePaste}
   role="application"
   tabindex="-1"
-  data-file-drop data-command="canvas.marquee"
+  data-file-drop
+  data-command="canvas.marquee"
   class="artboard-viewport"
   style:cursor={viewportCursor({
     panning,
@@ -1130,7 +1126,7 @@
       <PreviewHandle height={shownHeight} />
     {/await}
   {/if}
-  <CanvasOverlays />
+  <CanvasOverlays width={shownWidth} height={shownHeight} />
   <AnnotateLayer {toPagePoint} />
 
   {#if inking}

@@ -16,6 +16,7 @@ import {
   featureVideoOff,
   repoRoot,
 } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureVideo, featureVideoOff)
 test.setTimeout(300_000)
@@ -59,25 +60,18 @@ function verify(file: string, glad: string, codec: string) {
   }
 }
 
-test('generate narration adds a voice clip and word-timed captions', async ({
-  page,
-}, testInfo) => {
+test('generate narration adds a voice clip and word-timed captions', async ({ page }, testInfo) => {
   test.skip(!ffmpeg, 'ffprobe and ffmpeg are needed on PATH for verify-mp4')
   const doc = createDocument({ name: 'Narration', width: 1920, height: 1080 })
   doc.kind = 'video'
   doc.pages[0]!.advanceAfter = 4000
   const glad = testInfo.outputPath('Narration.glad')
-  writeFileSync(glad, JSON.stringify(doc))
+  writeFileSync(glad, gladBytes(doc))
 
   await fallbackFileApis(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
-  await dropFile(
-    page,
-    'Narration.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Narration.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'design')
   const voice = frame.locator('[data-audio-lane="voice"]')
   await expect(voice).toBeVisible({ timeout: 30_000 })

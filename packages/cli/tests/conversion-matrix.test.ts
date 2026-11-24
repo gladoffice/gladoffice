@@ -13,7 +13,7 @@ import { ROUTES } from '../src/commands/convert'
 import { DESIGN_EXPORTS } from '../src/exports/design-routes'
 import { ensureDom } from '../src/dom'
 import { findBrowser } from '../src/formats/diagrams'
-import { deckAs, run, tempDir } from './helpers'
+import { deckAs, readGladFile, run, tempDir, writeGladFile } from './helpers'
 
 // every route, the Beta formats' too (docs/spec/architecture.md, Feature switches)
 vi.mock(import('@gladoffice/platform/features'), async (original) => ({
@@ -25,6 +25,11 @@ const REPO = resolve(__dirname, '../../..')
 const FX = join(REPO, 'e2e/fixtures/conversion-matrix')
 const fx = (name: string) => join(FX, name)
 const repo = (path: string) => join(REPO, path)
+/**
+ * the design rows' source: a .glad package built from the fixture's JSON (design.md, The .glad
+ * file: fixtures stay text in git)
+ */
+const MATRIX_GLAD = join(tempDir(), 'matrix.glad')
 
 type Files = Record<string, Uint8Array>
 const zip = (path: string): Files => unzipSync(new Uint8Array(readFileSync(path)))
@@ -514,7 +519,7 @@ const ROWS: Row[] = [
   },
   {
     // the app's video export in the local browser (docs/spec/video.md, 6)
-    source: fx('matrix.glad'),
+    source: MATRIX_GLAD,
     to: 'mp4',
     browser: true,
     check: (out, detail) => {
@@ -524,7 +529,7 @@ const ROWS: Row[] = [
   },
   // the Export dialog's exports in the local browser (conversions.md, Headless exports)
   {
-    source: fx('matrix.glad'),
+    source: MATRIX_GLAD,
     to: 'pdf',
     browser: true,
     check: async (out) => {
@@ -534,7 +539,7 @@ const ROWS: Row[] = [
     },
   },
   {
-    source: fx('matrix.glad'),
+    source: MATRIX_GLAD,
     to: 'png',
     browser: true,
     check: (out, detail) => {
@@ -543,13 +548,13 @@ const ROWS: Row[] = [
     },
   },
   {
-    source: fx('matrix.glad'),
+    source: MATRIX_GLAD,
     to: 'jpg',
     browser: true,
     check: (out) => isJpeg(out),
   },
   {
-    source: fx('matrix.glad'),
+    source: MATRIX_GLAD,
     to: 'pptx',
     browser: true,
     check: (out) => {
@@ -559,7 +564,7 @@ const ROWS: Row[] = [
     },
   },
   {
-    source: fx('matrix.glad'),
+    source: MATRIX_GLAD,
     to: 'html',
     browser: true,
     check: (out) => {
@@ -569,7 +574,7 @@ const ROWS: Row[] = [
     },
   },
   {
-    source: fx('matrix.glad'),
+    source: MATRIX_GLAD,
     to: 'hyperframes',
     browser: true,
     check: (out) => {
@@ -579,7 +584,7 @@ const ROWS: Row[] = [
     },
   },
   {
-    source: fx('matrix.glad'),
+    source: MATRIX_GLAD,
     to: 'zip',
     browser: true,
     check: (out, detail) => {
@@ -612,18 +617,16 @@ const ROWS: Row[] = [
     check: (out) => isJpeg(out.replace(/\.jpg$/, '-01.jpg')),
   },
   // Slides' project file, in Node (conversions.md, Headless exports, Designs and decks)
-  ...(['pptx', 'pptm', 'ppsx', 'potx'] as const).map(
-    (form): Row => ({
-      source: DECK,
-      ...(form === 'pptx' ? {} : { alias: form, deckForm: true as const }),
-      to: 'glad',
-      check: (out, detail) => {
-        const doc = JSON.parse(text(out)) as { kind: string; pages: unknown[] }
-        expect([doc.kind, doc.pages.length]).toEqual(['deck', 5])
-        expect(detail).toMatchObject({ format: 'glad', pages: 5 })
-      },
-    }),
-  ),
+  ...(['pptx', 'pptm', 'ppsx', 'potx'] as const).map((form): Row => ({
+    source: DECK,
+    ...(form === 'pptx' ? {} : { alias: form, deckForm: true as const }),
+    to: 'glad',
+    check: async (out, detail) => {
+      const doc = await readGladFile(out)
+      expect([doc.kind, doc.pages.length]).toEqual(['deck', 5])
+      expect(detail).toMatchObject({ format: 'glad', pages: 5 })
+    },
+  })),
 ]
 
 const routeOf = (row: { source: string; alias?: string; to: string }) =>
@@ -632,6 +635,7 @@ const routeOf = (row: { source: string; alias?: string; to: string }) =>
 let dir: string
 beforeAll(async () => {
   dir = tempDir()
+  await writeGladFile(MATRIX_GLAD, JSON.parse(text(fx('matrix.glad.json'))))
   // the Markdown rows run on a copy in `dir` (an allowed root), its picture beside it
   copyFileSync(fx('pic.png'), join(dir, 'pic.png'))
   await ensureDom()
@@ -697,10 +701,10 @@ describe('conversion matrix (gladoffice convert)', () => {
   it("an app-only dialog export points to the app's Batch convert", async () => {
     // conversions.md 10.7: drawn pages and video are app-only
     for (const [source, to] of [
-      ['matrix.glad', 'webm'],
-      ['matrix.pdf', 'jpg'],
+      [MATRIX_GLAD, 'webm'],
+      [fx('matrix.pdf'), 'jpg'],
     ] as const) {
-      const r = await run(['convert', fx(source), '--to', to, '--json'], { cwd: dir })
+      const r = await run(['convert', source, '--to', to, '--json'], { cwd: dir })
       expect(r.code).toBe(1)
       expect(r.json().suggestion).toContain(`#/convert?to=${to}`)
     }

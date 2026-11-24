@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The paint pack (package B): Paint bucket, Gradient, Shapes, Blur, Sharpen, Dodge, Burn
 // (docs/spec/image-editor.md, Paint tools). Each tool loads when it is first chosen
-// (Full picture editor, Budgets: nothing new in the first open).
+// (Full image editor, Budgets: nothing new in the first open).
 import type { Pack } from '../tools/context'
 import { defineTool } from '../tools/registry'
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { zipSync, strToU8 } from 'fflate'
 import { routeFile } from '../src/route-file'
 import { sniffFile } from '../src/unknown-file'
+import { gladFile } from './glad-file'
 
 const bytes = (...parts: (string | number[])[]) =>
   new Uint8Array(parts.flatMap((part) => (typeof part === 'string' ? [...strToU8(part)] : part)))
@@ -164,6 +165,11 @@ describe('routing', () => {
     expect(await routeFile(file('notes.txt', png))).toEqual({ kind: 'code' })
   })
 
+  it('a .glad package without a name or type opens in the design editor', async () => {
+    // the stored mimetype names it (docs/spec/editors/design.md, The .glad file)
+    const route = await routeFile(file('download', await gladFile({ kind: 'video' })))
+    expect(route).toMatchObject({ kind: 'design', sniffed: { id: 'glad' } })
+  })
   it('text opens in Code & Text whatever the extension', async () => {
     const text = bytes('key = value\nname = GladOffice\n')
     for (const name of [

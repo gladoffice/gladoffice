@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { commitText, editText, textAt, type TextSpec } from '../src/text/commit'
 import type { ToolContext } from '../src/tools/context'
-import { mountEditor, press, solid, stubBrowser } from './harness'
+import { found, mountEditor, press, solid, stubBrowser } from './harness'
 
 /**
  * a 2D context that draws each text as a filled box, one size-wide cell a character, so pixels
@@ -102,12 +102,14 @@ describe('text layers', () => {
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     await commitText(context(doc), spec('Hi'))
     const layer = doc.layers[1]!
-    // moved 5 px right and 3 px down (as Move does: the pixels only)
-    doc.edit('move', (p) => {
-      const copy = new Uint8ClampedArray(p.data)
-      p.data.fill(0)
-      for (let y = 0; y + 3 < 30; y++) for (let x = 0; x + 5 < 40; x++) p.data.set(copy.subarray((y * 40 + x) * 4, (y * 40 + x) * 4 + 4), ((y + 3) * 40 + x + 5) * 4)
-    }, layer)
+    // moved 5 px right and 3 px down (as Move does: the pixels only, the text kept)
+    const edit = doc.begin('move', layer, true)
+    edit.touchAll()
+    const p = layer.pixels
+    const copy = new Uint8ClampedArray(p.data)
+    p.data.fill(0)
+    for (let y = 0; y + 3 < 30; y++) for (let x = 0; x + 5 < 40; x++) p.data.set(copy.subarray((y * 40 + x) * 4, (y * 40 + x) * 4 + 4), ((y + 3) * 40 + x + 5) * 4)
+    doc.commit(edit)
     expect(textAt(layer)).toMatchObject({ x: 7, y: 5, value: 'Hi' })
     await editText(context(doc), layer, { ...textAt(layer), value: 'Ho' })
     expect(alpha(doc, 1, 8, 6)).toBe(255)
@@ -184,5 +186,82 @@ describe('the Text tool on a text layer', () => {
     })
     expect(textOf(fresh)).toBe('')
     expect(layer.visible).toBe(true)
+  })
+})
+
+describe('a text layer holds only its text', () => {
+  beforeEach(() => {
+    stubBrowser()
+    vi.stubGlobal('requestAnimationFrame', (f: () => void) => setTimeout(f, 0))
+  })
+  afterEach(() => {
+    document.body.innerHTML = ''
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  /** a text layer (active) whose lettering is a red block at 10–20 × 10–20 of the 40 × 30 picture */
+  function withText() {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+    const pixels = solid(40, 30, [0, 0, 0, 0])
+    for (let y = 10; y < 20; y++) for (let x = 10; x < 20; x++) pixels.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
+    const layer = doc.addLayer(pixels, 'Hello', 'text')
+    layer.text = { spec: spec('Hello', 10, 10), box: [10, 10, 20, 20] }
+    return { doc, layer }
+  }
+  const pt = (x: number, y: number) => ({ clientX: 180 + x, clientY: 135 + y })
+  async function drag(canvas: HTMLElement, from: [number, number], to: [number, number]) {
+    await fireEvent.pointerDown(canvas, { ...pt(...from), button: 0, buttons: 1, pointerId: 1 })
+    await fireEvent.pointerMove(canvas, { ...pt(...to), buttons: 1, pointerId: 1 })
+    await fireEvent.pointerUp(canvas, { ...pt(...to), button: 0, pointerId: 1 })
+  }
+
+  it('a pixel tool on a text layer asks to rasterize it', async () => {
+    const { doc, layer } = withText()
+    const { $ } = mountEditor({ doc })
+    await press('b')
+    const steps = doc.history.steps.length
+    await drag($('[data-pe-canvas]')!, [12, 12], [14, 12])
+    const question = await found($, '[data-pe-rasterize-question]', 3000)
+    expect(question.textContent).toContain('This text layer must be rasterized before proceeding. Its text will no longer be editable.')
+    expect(doc.history.steps.length).toBe(steps)
+    await fireEvent.click(question.querySelector('[data-pe-question-primary]')!)
+    await waitFor(() => expect($('[data-pe-rasterize-question]')).toBeNull())
+    expect(doc.history.steps.at(-1)!.label).toBe('rasterizeLayer')
+    expect(layer.text).toBeUndefined()
+    doc.undo()
+    expect(layer.text!.spec.value).toBe('Hello')
+  })
+
+  it("a filter or the Pen's Fill path on a text layer rasterizes it in the same step", () => {
+    const { doc, layer } = withText()
+    const steps = doc.history.steps.length
+    doc.edit('fillPath', (p) => p.data.set([0, 0, 255, 255], 0), undefined, [0, 0, 1, 1])
+    expect(doc.history.steps.length).toBe(steps + 1)
+    expect(layer.text).toBeUndefined()
+    doc.undo()
+    expect(layer.text!.spec.value).toBe('Hello')
+    doc.redo()
+    expect(layer.text).toBeUndefined()
+  })
+
+  it('a move keeps a text layer and a scale rasterizes it', async () => {
+    const { doc, layer } = withText()
+    const { $ } = mountEditor({ doc })
+    await press('v')
+    await drag($('[data-pe-canvas]')!, [15, 15], [20, 15])
+    expect(doc.history.steps.at(-1)!.label).toBe('move')
+    expect(layer.text!.spec.value).toBe('Hello')
+    expect(textAt(layer)).toMatchObject({ x: 15, y: 10 })
+    // a nudge keeps it too
+    await press('ArrowDown')
+    expect(layer.text!.spec.value).toBe('Hello')
+    // a flip rasterizes it in the free transform's step; undo brings the text back
+    await fireEvent.click(await found($, '[data-pe-flip-h]', 3000))
+    await fireEvent.click(await found($, '[data-pe-transform-apply]', 3000))
+    await waitFor(() => expect(doc.history.steps.at(-1)!.label).toBe('freeTransform'))
+    expect(layer.text).toBeUndefined()
+    doc.undo()
+    expect(layer.text!.spec.value).toBe('Hello')
   })
 })

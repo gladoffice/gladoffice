@@ -10,6 +10,7 @@ import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from 'pdf-lib'
 import { createDocument, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, DocKind } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 // opening a design and exporting a PDF take 30-40 s on a shared machine
 test.describe.configure({ timeout: 120_000 })
@@ -26,12 +27,7 @@ function paper(kind: DocKind, width: number, height: number): ArtboardDocument {
 async function exportPdf(page: Page, info: TestInfo, doc: ArtboardDocument, name: string) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    `${name}.glad`,
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, `${name}.glad`, gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, doc.kind === 'deck' ? 'slides' : 'design')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Export / }).click()
@@ -93,12 +89,7 @@ test("a deck's PDF page is its PowerPoint slide size", async ({ page }, info) =>
 async function rulerLabels(page: Page, doc: ArtboardDocument, name: string) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    `${name}.glad`,
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, `${name}.glad`, gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, doc.kind === 'deck' ? 'slides' : 'design')
   await frame.locator('.artboard-viewport').click({ button: 'right', position: { x: 8, y: 8 } })
   await frame.getByRole('menuitem', { name: 'Show ruler' }).click()

@@ -17,6 +17,7 @@ import { dropFile, editor, fallbackFileApis } from './helpers'
 /** the page on the canvas, not the rail's thumbnails */
 const CANVAS = '.artboard-viewport [data-artboard-page]:not([data-page-thumb] *)'
 import { independentlyReadPdfText } from './pdf-helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 /** a deck with price 10 and qty 2 and a result `price * qty` shown as "$20.00" */
 async function openCalculator(page: Page) {
@@ -56,12 +57,7 @@ async function openCalculator(page: Page) {
       fontWeight: 700,
     }),
   ]
-  await dropFile(
-    page,
-    'Calculator.glad',
-    Buffer.from(JSON.stringify(deck)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Calculator.glad', gladBytes(deck), GLAD_MIME)
   return editor(page, 'slides')
 }
 

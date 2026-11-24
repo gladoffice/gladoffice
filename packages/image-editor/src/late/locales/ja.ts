@@ -44,4 +44,5 @@ export default {
   rasterize: 'ラスタライズ',
   rasterizeQuestion:
     '続行するには、このシェイプレイヤーをラスタライズする必要があります。ラスタライズすると、シェイプを編集できなくなります。',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

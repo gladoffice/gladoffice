@@ -11,6 +11,7 @@ import {
 } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis, featureVideo, featureVideoOff } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureVideo, featureVideoOff)
 
@@ -48,12 +49,7 @@ function video(): ArtboardDocument {
 async function open(page: Page, doc: ArtboardDocument) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    `${doc.name}.glad`,
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, `${doc.name}.glad`, gladBytes(doc), GLAD_MIME)
   return editor(page, 'design')
 }
 

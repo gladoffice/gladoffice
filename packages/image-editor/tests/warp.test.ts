@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Warps (docs/spec/image-editor.md, Full picture editor › Warps): Mesh warp, Liquify, the
+// Warps (docs/spec/image-editor.md, Full image editor › Warps): Mesh warp, Liquify, the
 // smudge's feel with Finger painting, and the four-corner frame's edge handles.
 import { describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'

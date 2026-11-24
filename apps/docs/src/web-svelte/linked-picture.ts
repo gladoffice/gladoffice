@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Linked tab (docs/spec/image-editor.md, Linked tab): a picture of the document opened in
- * a Picture tab whose Save puts it back as one undo step. Docs pictures carry no id, so the
+ * an Image tab whose Save puts it back as one undo step. Docs pictures carry no id, so the
  * link follows the picture's place through every change of the document; a deleted picture
  * is gone until an undo brings it back there. Loaded when first used.
  */

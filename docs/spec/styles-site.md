@@ -508,9 +508,9 @@ beyond their names), 66–106 KB on the others (3,700–4,700 concepts), beside 
       Language, Copy and Restore work as before. There are no picture examples or other
       new controls, text or styles. `promptKindPicture` is present in all 21 site
       dictionaries (Traditional Chinese generated). Acceptance (unit,
-      `tests/prompt-picture.test.ts`): `Picture comes before DESIGN.md and hides page controls while
+      `tests/prompt-picture.test.ts`): `Image comes before DESIGN.md and hides page controls while
 composing, copying and restoring an image prompt`; `tests/i18n.test.ts`: `every site
-language names the Picture prompt choice`, `every site language names the Video prompt
+language names the Image prompt choice`, `every site language names the Video prompt
 choice` (`promptKindVideo`, translated by Sonnet, Traditional Chinese generated);
 `tests/prompt-video.test.ts`: `Made for Video composes the video prompt with the page
 controls`.

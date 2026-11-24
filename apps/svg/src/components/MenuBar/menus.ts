@@ -31,6 +31,8 @@ import {
 } from '../../store/clip-actions'
 import { BOOLEAN_MODES, booleanSelection, canBooleanSelection } from '../../store/boolean-actions'
 import { enterMode } from '../../store/mode'
+import { hasOwnScript, scriptPreviewHtml } from '../../io/svg-script'
+import { openContentPreview } from '@gladoffice/ui/content-preview'
 
 type MenuName = 'edit' | 'view'
 type Translate = Editor['t']
@@ -214,6 +216,19 @@ function actionsFor(editor: Editor, menu: MenuName, tr: Translate): MenuBarRow[]
           checkbox: true,
           checked: editor.view.snap,
           run: () => editor.view.setSnap(!editor.view.snap),
+        },
+        'separator',
+        {
+          // the drawing's own scripts, on the content origin (svg-editor.md, Import safety)
+          ...row('view.runScriptPreview'),
+          disabled: !hasOwnScript(project),
+          run: () =>
+            void openContentPreview({
+              page: 'svg-run',
+              title: tr('menu.view.runScriptPreview'),
+              closeLabel: tr('preview.close'),
+              message: { html: scriptPreviewHtml(project) },
+            }),
         },
       ]
   }

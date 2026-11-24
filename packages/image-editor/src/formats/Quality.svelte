@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- The save options of a Save As (docs/spec/image-editor.md, Full picture editor → Formats,
+<!-- The save options of a Save As (docs/spec/image-editor.md, Full image editor → Formats,
      Save options): the chosen format's options with the file size they make, shown before
      the file is written. Loaded on the first such Save As. -->
 <script lang="ts">

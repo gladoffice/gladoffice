@@ -41,6 +41,9 @@ export interface Preset {
   height: number
 }
 
+/** the Desktop preset's height, the design height of a website */
+const DESIGN_HEIGHT = 900
+
 /** a preset's tooltip: its name and size */
 const TITLE = '{name}: {width} × {height} px'
 
@@ -76,7 +79,7 @@ export function presetsFor(
           ),
         ]
       : []),
-    p('Desktop', 'desktop', docWidth, 900),
+    p('Desktop', 'desktop', docWidth, DESIGN_HEIGHT),
     p('Laptop', 'laptop', 1024, 768),
     p('Tablet', 'tablet', BREAKPOINTS.tablet.preview, 1024),
     p('Phone', 'phone', BREAKPOINTS.phone.preview, 844),
@@ -100,8 +103,6 @@ class Preview {
   #height = $state<number | null>(null)
   /** text heights the canvas measured at a preview width, by `id@width@size` */
   #heights = $state.raw(new Map<string, number>())
-  /** bumped by the switch: the canvas fits the page to the new width */
-  fitTick = $state(0)
   /** the collapsed menu (a group's id) shown open on the canvas */
   openMenu = $state<string | null>(null)
   /** a picture whose focal point the next click on it sets */
@@ -123,6 +124,13 @@ class Preview {
   get kind(): 'site' | 'app' | null {
     const kind = resolveKind(editor.doc)
     return kind === 'site' || kind === 'app' ? kind : null
+  }
+  /** the viewport's height of the stored design: its preset's (the switch's size at the
+   *  document's width), else the desktop's */
+  get designHeight(): number {
+    const kind = this.kind ?? 'site'
+    const at = presetsFor(kind, editor.doc.width).find((p) => p.width === editor.doc.width)
+    return at?.height ?? DESIGN_HEIGHT
   }
   get offered(): boolean {
     return this.kind !== null
@@ -148,11 +156,11 @@ class Preview {
     this.#width = w === null || w === editor.doc.width ? null : w
   }
 
-  /** a switch button: this width, fitted to the canvas */
+  /** a switch button: this width and height; the zoom stays (the canvas keeps the page
+   *  centred) */
   show(width: number, height: number | null = null) {
     this.set(width)
     this.setHeight(height)
-    this.fitTick++
   }
 
   reset() {

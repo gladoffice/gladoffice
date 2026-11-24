@@ -36,17 +36,17 @@
     {
       "glyph": "layers",
       "title": "Livelli, maschere e stili di livello",
-      "text": "Aggiungi, duplica, riordina, nascondi, raggruppa e unisci i livelli. Ognuno ha la sua opacità e usa uno dei 16 metodi di fusione. Puoi aggiungere maschere e livelli di regolazione. Con **Stile livello** puoi applicare un’ombra esterna, una traccia, un bagliore esterno o una sovrapposizione di colore che si adatta alle modifiche successive."
+      "text": "Aggiungi, duplica, riordina, nascondi, raggruppa e unisci i livelli. Ogni livello ha una propria opacità e uno dei 16 metodi di fusione. Puoi usare maschere e livelli di regolazione. Con **Stile di livello** puoi aggiungere un’ombra esterna, una traccia, un bagliore esterno o una sovrapposizione di colore: l’effetto segue tutte le modifiche successive. Il lucchetto accanto all’occhio blocca sia i pixel sia la posizione del livello finché non lo sblocchi. Puoi comunque selezionarlo, nasconderlo, rinominarlo o spostarlo nell’elenco. Il formato PSD conserva il blocco. Sopra l’elenco trovi il metodo di fusione e l’opacità del livello."
     },
     {
       "glyph": "lasso",
       "title": "Selezioni",
-      "text": "Selezione rettangolare, Selezione ellittica, Lazo, Lazo poligonale, Lazo magnetico, Seleziona per colore e Selezione rapida, e Selezione › Seleziona soggetto. Lo strumento Penna disegna un tracciato che diventa selezione, riempimento o traccia. Maiusc aggiunge alla selezione, Alt sottrae."
+      "text": "Puoi usare la selezione rettangolare o ellittica, il lazo, il lazo poligonale o magnetico, la selezione per colore, la selezione rapida e il comando Selezione › Seleziona soggetto. Con lo strumento Penna disegni un tracciato che puoi trasformare in selezione, riempimento o traccia. Con Shift aggiungi aree alla selezione, con Alt le sottrai. Anche la selezione fa parte della cronologia: Annulla e Ripeti ne ripristinano il contorno insieme ai pixel. Ogni nuova selezione si può annullare separatamente."
     },
     {
       "glyph": "brush",
       "title": "Pennelli e strumenti di pittura",
-      "text": "Pennello, Gomma, Sfumino, Secchiello, Gradiente, Forme, Sfocatura, Nitidezza, Scherma e Brucia. La pressione della penna cambia le dimensioni del pennello."
+      "text": "Pennello, gomma, sfumino, secchiello, gradiente, forme, sfoca, nitidezza, scherma e brucia. La pressione della penna cambia le dimensioni del pennello. Con gli strumenti pennello, il puntatore mostra il contorno del pennello nelle sue dimensioni effettive al livello di zoom corrente. Con **Smussatura** il tratto segue il puntatore come se fosse legato a un filo: la linea resta regolare anche se la mano trema. A 0 % dipingi esattamente sotto il puntatore."
     },
     {
       "glyph": "bandage",
@@ -69,6 +69,11 @@
       "text": "**Immagine › Riconosci testo (OCR)…** legge il testo nella selezione o nell’intera immagine. Puoi scegliere una delle 21 lingue disponibili. Il testo in inglese viene comunque riconosciuto. Copia il risultato con un clic oppure scegli **Aggiungi come livelli di testo** per ottenere un livello di testo modificabile per riga, sovrapposto all’originale. La lingua scelta viene memorizzata e proposta anche dall’OCR dell’app PDF."
     },
     {
+      "glyph": "move",
+      "title": "Spostare, incollare e usare lo zoom",
+      "text": "Con lo strumento Sposta, premi sulla tela per selezionare il livello più in alto con un pixel visibile sotto il puntatore. Trascina senza rilasciare per spostarlo. Tieni premuto Ctrl (⌘ su Mac) per spostare invece il livello attivo. Se c’è una selezione, trascini i pixel selezionati. L’immagine incollata diventa il livello attivo; se non è visibile, la vista si sposta per mostrarla. Un elemento copiato in questo editor viene reincollato nella posizione originale. **Modifica › Incolla nella stessa posizione** (Ctrl+Shift+V) mantiene quelle coordinate in qualsiasi immagine. Mano e Zoom si trovano nella barra inferiore accanto ai controlli dello zoom; puoi sempre selezionarli con H e Z. Tieni premuto il pulsante Zoom per scegliere se ingrandire o ridurre."
+    },
+    {
       "glyph": "crop",
       "title": "Ritaglia, ruota, ridimensiona e deforma",
       "text": "Ritaglia con proporzioni libere o fisse e raddrizza fino a 45°. **Immagine › Ruota di un angolo…** ruota l’immagine dell’angolo che vuoi e allarga l’area di lavoro quanto basta. Dimensioni immagine…, Dimensioni area di lavoro… e Adatta area di lavoro al contenuto permettono di regolarne le dimensioni. Con lo strumento Sposta, **Trasforma** (Ctrl+Alt+Shift+T) ridimensiona un livello o ne modifica la prospettiva trascinando gli angoli; **Deforma** lo piega con una griglia. Filtro › Fluidifica permette di spingere, torcere, contrarre o gonfiare l’immagine."
@@ -76,12 +81,12 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Regolazioni del colore e filtri",
-      "text": "Il menu Immagine offre Luminosità/Contrasto, Tonalità/Saturazione, Curve, Livelli, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canale, Correzione colore selettiva, Temperatura e tinta, HSL per colore, Soglia, Mappa gradiente, Inverti colori e Desatura, con anteprima in tempo reale. La maggior parte di queste regolazioni si possono applicare come livelli di regolazione, modificabili in seguito. Il menu Filtro offre sfocature, Maschera di contrasto, Accentua passaggio, disturbo, Mediana, Pixella, Effetto rilievo e Trova bordi."
+      "text": "Nel menu Immagine trovi Luminosità/Contrasto, Tonalità/Saturazione, Curve, Livelli, Bilanciamento colore, Bianco e nero, Filtro fotografico, Miscelatore canali, Colore selettivo, Temperatura e tinta, HSL per colore, Soglia, Mappa sfumatura, Inverti colori e Desatura, con anteprima in tempo reale. Quasi tutte queste regolazioni funzionano anche come livelli di regolazione che puoi modificare in seguito. Il menu Filtro offre sfocature, Maschera di contrasto, Accentua passaggio, Disturbo, Mediana, Effetto pixel, Rilievo e Trova bordi. Nella barra delle opzioni e nelle finestre di regolazione, dei filtri e dello stile di livello, ogni cursore con un numero è anche un campo numerico: digita il valore oppure premi la freccia per aprire il cursore."
     },
     {
       "glyph": "type",
       "title": "Testo",
-      "text": "Fai clic per scrivere con qualsiasi carattere dell'elenco, in ogni dimensione e colore, in grassetto o meno, in orizzontale o dall'alto in basso, con traccia e ombra. Il testo diventa un livello autonomo."
+      "text": "Fai clic per scrivere in qualsiasi dimensione e colore, in grassetto o meno, in orizzontale o in verticale dall’alto verso il basso. Puoi aggiungere una traccia e un’ombra. **Carattere** apre lo stesso selettore di SVG vettoriale: puoi cercare tra tutti i caratteri di GladOffice e quelli del dispositivo. La casella di testo resta aperta mentre modifichi le opzioni e il testo diventa un livello a sé."
     },
     {
       "glyph": "film",

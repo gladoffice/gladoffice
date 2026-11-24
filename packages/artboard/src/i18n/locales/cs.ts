@@ -445,6 +445,7 @@ export default {
   'Fit width & height': 'Přizpůsobit šířce a výšce',
   'Zoom level': 'Úroveň přiblížení',
   'Fit width': 'Přizpůsobit šířce',
+  'Fit viewport': 'Přizpůsobit oblasti zobrazení',
   'Could not load template': 'Šablonu se nepodařilo načíst',
   Retry: 'Zkusit znovu',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2538,8 +2539,8 @@ export default {
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Notebook',
   'Preview height': 'Výška náhledu',
-  'Drag to change the preview height; double-click for the whole page':
-    'Výšku náhledu změníte tažením; dvojklikem zobrazíte celou stránku',
+  'Drag to change the preview height; double-click for the design height':
+    'Výšku náhledu změníte tažením; dvojklikem obnovíte výšku návrhu',
   'Fixed when scrolling': 'Pevná poloha při posouvání',
   'In place': 'Na místě',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':

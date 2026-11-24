@@ -128,9 +128,8 @@ const OPENERS = {
     return result.ok ? 'imported' : `refused (${result.diagnostics.map((d) => d.code)})`
   },
   async glad(bytes) {
-    const { parseGladOfficeFile } =
-      await import('../../packages/artboard/src/export/gladoffice-file')
-    const doc = parseGladOfficeFile(new TextDecoder().decode(bytes))
+    const { readGlad } = await import('../../packages/artboard/src/export/glad-package')
+    const doc = await readGlad(bytes)
     return `${doc.pages.length} pages`
   },
   async music(bytes) {
@@ -310,10 +309,10 @@ const dom = () => (domReady ??= import('../../packages/cli/src/dom').then((m) =>
 
 async function seedGlad(out) {
   const { createDocument, createText } = await import('../../packages/artboard/src/utils/factory')
-  const { serializeDoc } = await import('../../packages/artboard/src/export/gladoffice-file')
+  const { writeGlad } = await import('../../packages/artboard/src/export/glad-package')
   const doc = createDocument({ width: 1280, height: 720, name: 'Seed' })
   doc.pages[0].elements = [createText({ id: 'title', text: 'A seed design' })]
-  writeFileSync(out, serializeDoc(doc))
+  writeFileSync(out, await writeGlad(doc))
 }
 
 async function seedMidi(input, out) {

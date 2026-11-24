@@ -251,14 +251,15 @@ ground colour exports one link that carries both, with no SVG`.
     element of the editor's own document would be fetched from the editor's server).
   - **The frame.** The page runs in a frame sandboxed to `allow-scripts` only (an opaque
     origin, so it cannot reach the editor, its storage or the user's files). The frame is
-    our own static page `web-present.html` (`apps/web/public/`), which receives each page
-    by `postMessage`, turns its inline scripts into `blob:` scripts and writes it. A
-    `srcdoc` or `blob:` frame cannot be used: it inherits the app's CSP, which forbids
-    inline scripts, and the export's pages need theirs. `web-present.html` has its own
-    CSP (`apps/web/public/_headers`): `default-src 'none'`, scripts only its own
-    bootstrap (by hash) and `blob:`, styles inline, pictures, clips and fonts only
-    `data:` and `blob:`, no connections, no forms, framed only by our own pages. The
-    desktop app's single CSP already allows `blob:` scripts.
+    our own static page, the content origin's `present` page
+    (`apps/web/usercontent/present.html`; [architecture.md](../architecture.md), Outside
+    content), which receives each page by `postMessage` from the editor alone, turns its
+    inline scripts into `blob:` scripts and writes it. A `srcdoc` or `blob:` frame cannot be
+    used: it inherits the app's CSP, which forbids inline scripts, and the export's pages
+    need theirs. The page has its own CSP (`apps/web/config/usercontent.ts`): `default-src
+'none'`, scripts only its own bootstrap (by hash) and `blob:`, styles inline, pictures,
+    clips and fonts only `data:` and `blob:`, no connections, no forms, framed only by the
+    app, `sandbox allow-scripts`.
   - **Links.** A link to another page of the site opens that page in the frame, from its
     top, or at the element it names; a link to an element of the same page scrolls there
     (docs/spec/motion/build-batches.md, 9.11, In-page links). A web, mail or phone link opens in a new tab, as in the export and the slide show
@@ -356,16 +357,24 @@ in documents of kind `site` and `app`. Code: `packages/artboard/src/components/r
   preview's 320–1920 × 320–2400, so the page is laid out as it would be on the user's screen
   (owner decision, 2026-11-09; `a website's switch starts with the window's own size`); the
   document's width × 900, 1024 × 768, 768 × 1024, 390 × 844) and shows the
-  preview's width (and height) in px; a button is pressed while the preview is its width. At the
+  preview's width (and height) in px; a button is pressed while the preview is its width. A
+  switch button changes only the preview's size: the zoom stays as it is and the page stays
+  centred (owner request, 2026-11-24). The width and the height are small text fields ("Preview
+  width", "Preview height", the numbers alone until hovered or focused): Enter or leaving
+  the field applies the typed number, clamped to 320–1920 and 320–2400 px; Escape, or no
+  number, restores the shown value. At the
   document's width the canvas draws the stored geometry, as before. At any other width it
   draws `resolveLayout(page, width)` (PageRenderer `boxes`): the page is that wide and as
   tall as the layout. A handle on the page's right edge (`role="slider"`, "Preview width")
   drags the width between 320 and 1920 px; Left and Right step 10 px (Shift: 100), Home
   and End go to 320 and 1920, a double-click or Enter returns to the document's width. A
-  second handle on the frame's bottom edge (`role="slider"`, "Preview height") sets the
-  viewport's height (320–2400 px; a double-click or Enter: no frame, the whole page). With
-  a height, the frame outlines one screen and dims the page below it; a preset sets both
-  and fits the frame in the canvas. The
+  second handle (`role="slider"`, "Preview height"), as thick and coloured as the width
+  handle but short (32 px) and horizontal, sits outside the frame on its left, centred on
+  the viewport's bottom edge (owner request, 2026-11-24), and sets the viewport's height
+  (320–2400 px); Down and Up step 10 px (Shift: 100), Home and End go to the ends, a
+  double-click or Enter returns to the design height (the height of the switch's preset at
+  the document's width: 900 for a website, the app's phone height for an app). With a
+  height, the frame outlines one screen and dims the page below it; a preset sets both. The
   preview width is the editor's view, not the document's: it is not saved, not undone and
   goes back to the document's width when another document opens. The switch shows the
   breakpoint the width falls in (≥ 1024 desktop, ≥ 640 tablet, else phone). In a window
@@ -515,10 +524,16 @@ as they were`, `overridden fields are listed per breakpoint`, `a page's own auto
 written like an element's`, `pinning is a layout field, overridable per breakpoint`, `a sticky call to action is the
 page's phone override`, `swipe, accordion and line height are written at a breakpoint
 only`, `a click on a picture sets its focal point`; (`preview.test.ts`)
-  `the preview width clamps to 320–1920 and names its breakpoint`, `an app offers its phone
+  `the preview width clamps to 320–1920 and names its breakpoint`, `the design height is the
+preset's at the document's width`, `a switch button keeps the zoom`, `an app offers its phone
 sizes and a tablet, whose override starts at 600 px`, `is offered for websites and apps
-only`; E2E (`e2e/web/responsive-editor.spec.ts`, one browser): `the width switch previews
-a website at tablet and phone` (with the burger opening its menu), `an app offers its
+only`; (`WidthSwitch.test.ts`) `the size fields apply a typed width and height, clamped`,
+`Escape restores the size fields`; (`page-actions.test.ts`) `the height handle drags, steps,
+clamps and goes back to the design height`, `the height handle sits left of the frame at the
+viewport's bottom edge`; E2E (`e2e/web/responsive-editor.spec.ts`, one browser): `the width switch previews
+a website at tablet and phone` (with the burger opening its menu), `the width switch keeps the
+zoom and its size fields set the preview`, `the height handle sets and restores the viewport
+height`, `fit viewport fits the screen and fit width & height the whole page`, `an app offers its
 phone sizes and a tablet`; (`components/canvas/flowDrag.test.ts`) `a column's insertion
 line sits in the gap between the children the pointer falls between`, `a row's insertion
 line spans the row's height`, `a wrapping row picks the line under the pointer`, `a
@@ -560,13 +575,13 @@ documents, and its dialog and the share picture's renderer load only when used.
   step; Cancel and Esc leave the document as it was.
 - **Export:** every page of a website's HTML export writes `<title>` as "<page> – <site
   title>" (the site title alone where the page has no name or the same one), `<html
-  lang>` (and `dir` from it), `<meta name="description">`, `og:type` `website`,
+lang>` (and `dir` from it), `<meta name="description">`, `og:type` `website`,
   `og:title`, `og:description`, `og:image`, `twitter:card` (`summary_large_image` with a
   picture, else `summary`) and `<link rel="icon">`. The pictures are files beside the pages
   (`share.<ext>`, `favicon.<ext>`). Without a site address they are named relatively, and
   there is no `og:url` or canonical link. With one, `og:image` and the favicon link are
   absolute (the address plus the file), and every page adds `og:url` and `<link
-  rel="canonical">` with its own absolute address (the home page: the site address
+rel="canonical">` with its own absolute address (the home page: the site address
   itself; another page: the address plus its file name). The default share
   picture is the first shown page's top at 1200 × 630 as a JPEG, drawn when the site is
   exported (not when presented); where it cannot be drawn there is no `og:image`. Decks,
@@ -577,13 +592,13 @@ documents, and its dialog and the share picture's renderer load only when used.
   is not one, is refused). It is taken on any
   document; only a website's export writes it.
 - **Acceptance:** `cleanSite keeps well-formed settings and drops the rest`, `a site
-  address is an http(s) address that ends in a slash`, `with a site address the head links
-  are absolute, with og:url and a canonical link`,
+address is an http(s) address that ends in a slash`, `with a site address the head links
+are absolute, with og:url and a canonical link`,
   `setSiteSettings writes the settings and refuses a malformed language`, `site settings
 survive a .glad round trip`, `the exported site carries its title, description, share
 picture, favicon and language`; E2E `e2e/web/design-site-settings.spec.ts` (`Website
 settings are saved with the website and written into its export`: the site address
-refused, then set, and the exported zip's home page with an absolute `og:image`).
+  refused, then set, and the exported zip's home page with an absolute `og:image`).
 
 ### Form submission
 
@@ -611,6 +626,6 @@ there is no default service and no built-in endpoint of anyone else. Part of Web
   (AGENTS.md, no third-party requests).
 - **Agent:** `setSiteSettings {form: {action, method?} | null}`.
 - **Acceptance** (`packages/artboard/src/site/forms.test.ts`): `a form address is an https,
-  http or mailto: address` (with the CSP each one gives), `the exported forms send to the address set in the site
-  settings`, `without an address the exported forms send nothing`; E2E
+http or mailto: address` (with the CSP each one gives), `the exported forms send to the address set in the site
+settings`, `without an address the exported forms send nothing`; E2E
   `e2e/web/design-site-forms.spec.ts` (`Website settings set where the forms send`).

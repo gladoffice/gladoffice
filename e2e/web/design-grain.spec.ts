@@ -3,6 +3,7 @@
 import { expect, test } from '@playwright/test'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 import { dropFile, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -12,12 +13,7 @@ test.beforeEach(async ({ page }) => {
 test('Format Background puts film grain over the page', async ({ page }) => {
   const doc = createDocument({ width: 1080, height: 1080 })
   doc.pages[0]!.elements = [createText({ id: 'title', text: 'Riso', fontSize: 120, x: 80, y: 200 })]
-  await dropFile(
-    page,
-    'Riso.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Riso.glad', gladBytes(doc), GLAD_MIME)
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
   const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
   // the editing canvas's page: the Templates panel's previews are pages too

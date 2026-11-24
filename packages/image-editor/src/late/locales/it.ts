@@ -44,4 +44,5 @@ export default {
   rasterize: 'Rasterizza',
   rasterizeQuestion:
     'Per continuare occorre rasterizzare questo livello forma. La forma non sarà più modificabile.',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

@@ -18,6 +18,7 @@ import {
   type Bar,
   type ChordSlot,
   type DurationBase,
+  type Extensions,
   type Lyric,
   type MusicDoc,
   type NoteEvent,
@@ -116,12 +117,16 @@ function readText(value: string, rest?: (after: string) => void): string {
   return value.slice(1, end).replace(/\\(.)/g, '$1')
 }
 
+/** JSON's number syntax: what `num` writes, and nothing Number() reads besides (0x10, .5). */
+const JSON_NUMBER = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/
+const WHOLE = /^-?(?:0|[1-9]\d*)$/
+
 function readNumber(value: string): number {
-  const n = value === '' ? NaN : Number(value)
+  const n = JSON_NUMBER.test(value) ? Number(value) : NaN
   return Number.isFinite(n) ? n : fail(`"${value}" is not a number`)
 }
 const readInt = (value: string) =>
-  /^-?\d+$/.test(value) ? Number(value) : fail(`"${value}" is not a whole number`)
+  WHOLE.test(value) ? Number(value) : fail(`"${value}" is not a whole number`)
 const numbers = (value: string) => (value === '' ? [] : value.split(',').map(readNumber))
 
 function readPitch(token: string): number {
@@ -141,7 +146,7 @@ const BASES: DurationBase[] = [1, 2, 4, 8, 16, 32, 64]
 // ── events ────────────────────────────────────────────────────────────
 
 const LETTER_VOICE = /^v([2-8]):$/
-const TUPLET = /^(\d+):(\d+)\/(\d+)$/
+const TUPLET = /^([1-9]\d*):([1-9]\d*)\/([1-9]\d*)$/
 
 function writeEvent(e: NoteEvent, names: string[]): string {
   const name = (p: number) => names[p] ?? String(p)
@@ -237,7 +242,8 @@ function readEvent(token: string, voice: number): NoteEvent {
     if (pitches.length > 1) event.chord = pitches.slice(1)
   }
   const base = Number(m[2]) as DurationBase
-  if (!BASES.includes(base)) fail(`"${m[2]}" is not a duration (1, 2, 4, 8, 16, 32 or 64)`)
+  if (!BASES.includes(base) || m[2] !== String(base))
+    fail(`"${m[2]}" is not a duration (1, 2, 4, 8, 16, 32 or 64)`)
   event.dur = m[3] ? { base, dots: m[3].length as 1 | 2 } : { base }
   if (m[4] !== undefined) event.tie = m[4] === '' ? true : readPitches(m[4])
   if (m[5] !== undefined) event.vel = readNumber(m[5])
@@ -256,7 +262,7 @@ function readMark(e: NoteEvent, mark: string): void {
     }
     return
   }
-  const slur = /^(?:\((\d+)|(\d+)\))$/.exec(mark)
+  const slur = /^(?:\(([1-9]\d*)|([1-9]\d*)\))$/.exec(mark)
   if (slur) {
     e.slur ??= {}
     if (slur[1]) (e.slur.start ??= []).push(Number(slur[1]))
@@ -292,9 +298,10 @@ function readMark(e: NoteEvent, mark: string): void {
   if (eq < 0) fail(`"${mark}" is not a mark`)
   const name = mark.slice(0, eq)
   const value = mark.slice(eq + 1)
-  const lyric = /^lyric(\d*)$/.exec(name)
+  // verse 1 is `lyric=` only: `lyric1=` would not write back the same
+  const lyric = /^lyric((?!1$)[1-9]\d*)?$/.exec(name)
   if (lyric) {
-    ;(e.lyric ??= []).push(readLyric(lyric[1]!, value))
+    ;(e.lyric ??= []).push(readLyric(lyric[1] ?? '', value))
     return
   }
   switch (name) {
@@ -562,6 +569,13 @@ class Lines {
   constructor(readonly items: (string | null)[]) {}
 }
 
+/** An `extensions` object: written as it is, its numbers as JSON writes them. */
+class Verbatim {
+  constructor(readonly value: Extensions) {}
+}
+const verbatim = (extensions: Extensions | undefined) =>
+  extensions ? { extensions: new Verbatim(extensions) } : {}
+
 /** Records in the track order, other keys after. */
 function byTracks<T>(record: Record<string, T>, order: string[]): [string, T][] {
   const keys = Object.keys(record)
@@ -629,6 +643,7 @@ function sectionValue(doc: MusicDoc, s: Section, order: string[]): Record<string
         }
       : {}),
     ...(s.cutTails ? { cutTails: s.cutTails } : {}),
+    ...verbatim(s.extensions),
   }
 }
 
@@ -655,6 +670,7 @@ function trackValue(t: Track): Record<string, unknown> {
       solo: t.mix.solo,
     },
     ...(t.clef ? { clef: t.clef } : {}),
+    ...verbatim(t.extensions),
   }
 }
 
@@ -720,6 +736,7 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
       ...(doc.master.compression !== undefined ? { compression: doc.master.compression } : {}),
     },
     sections: doc.sections.map((s) => sectionValue(doc, s, order)),
+    ...verbatim(doc.extensions),
   }
 }
 
@@ -727,14 +744,16 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
 
 const WIDTH = 96
 
-function inline(value: unknown): string {
-  if (typeof value === 'number') return num(value)
+/** One line; `exact` writes numbers as JSON writes them (an `extensions` object). */
+function inline(value: unknown, exact = false): string {
+  if (typeof value === 'number' && !exact) return num(value)
   if (value instanceof Lines) return inline(value.items)
-  if (Array.isArray(value)) return `[${value.map(inline).join(', ')}]`
+  if (value instanceof Verbatim) return inline(value.value, true)
+  if (Array.isArray(value)) return `[${value.map((v) => inline(v, exact)).join(', ')}]`
   if (value && typeof value === 'object')
     return `{${Object.entries(value)
       .filter(([, v]) => v !== undefined)
-      .map(([k, v]) => `${JSON.stringify(k)}: ${inline(v)}`)
+      .map(([k, v]) => `${JSON.stringify(k)}: ${inline(v, exact)}`)
       .join(', ')}}`
   return JSON.stringify(value)
 }
@@ -751,25 +770,28 @@ const holdsLines = (value: unknown): boolean =>
  * Objects that fit in 96 characters on one line; an array's elements each on a line of
  * its own (bar strings always), elements holding bar strings opened up.
  */
-function pretty(value: unknown, indent: string, prefix: number): string {
-  if (!value || typeof value !== 'object') return inline(value)
+function pretty(value: unknown, indent: string, prefix: number, exact = false): string {
+  if (value instanceof Verbatim) return pretty(value.value, indent, prefix, true)
+  if (!value || typeof value !== 'object') return inline(value, exact)
   const lines = holdsLines(value)
   if (!lines) {
-    const flat = inline(value)
+    const flat = inline(value, exact)
     if (flat.length + indent.length + prefix <= WIDTH) return flat
   }
   const inner = `${indent}  `
   const items = value instanceof Lines ? value.items : value
   if (Array.isArray(items)) {
     if (!items.length) return '[]'
-    const rows = items.map((v) => inner + (holdsLines(v) ? pretty(v, inner, 0) : inline(v)))
+    const rows = items.map(
+      (v) => inner + (holdsLines(v) ? pretty(v, inner, 0, exact) : inline(v, exact)),
+    )
     return `[\n${rows.join(',\n')}\n${indent}]`
   }
   const rows = Object.entries(items)
     .filter(([, v]) => v !== undefined)
     .map(([k, v]) => {
       const key = `${JSON.stringify(k)}: `
-      return inner + key + pretty(v, inner, key.length)
+      return inner + key + pretty(v, inner, key.length, exact)
     })
   return rows.length ? `{\n${rows.join(',\n')}\n${indent}}` : '{}'
 }

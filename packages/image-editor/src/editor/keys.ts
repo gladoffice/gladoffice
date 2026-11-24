@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's keys: what each row of the key table does, Enter and Escape
+// The image editor's keys: what each row of the key table does, Enter and Escape
 // (docs/spec/image-editor.md, Code layout).
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import { eventKey, findRow, type KeyRow } from '../keys'
@@ -153,7 +153,7 @@ function act(
 export function keyHandlers(ed: EditorState) {
   const actions = keyActions(ed)
   function onKey(e: KeyboardEvent) {
-    // a Picture tab in the background stays mounted, hidden: the keys are the visible one's
+    // an Image tab in the background stays mounted, hidden: the keys are the visible one's
     if (!ed.root || ed.root.closest('[hidden]')) return
     const target = e.target instanceof Element ? e.target : null
     if (isEditableTarget(e.target)) return

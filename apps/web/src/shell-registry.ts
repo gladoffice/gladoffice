@@ -114,7 +114,7 @@ export const kindRegistry = {
     typical: 1,
     openOnly: ['vsdx', 'vsd', 'pub'],
     mimeTypes: [
-      'application/vnd.gladoffice+json',
+      'application/vnd.gladoffice.design+zip',
       'application/vnd.ms-visio.drawing',
       'application/vnd.visio',
     ],
@@ -240,7 +240,7 @@ export const kindRegistry = {
       'image/x-adobe-dng',
     ],
   },
-  // vector drawings and animations (docs/spec/svg-editor.md); Code & Text and Picture open
+  // vector drawings and animations (docs/spec/svg-editor.md); Code & Text and Image open
   // .svg too, the SVG editor by default (editorChoices); with SVG off its type is Code &
   // Text's (fileKind)
   svg: {

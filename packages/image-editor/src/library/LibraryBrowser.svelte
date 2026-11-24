@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- The library browser in the picture editor (docs/spec/image-editor.md, Image library;
+<!-- The library browser in the image editor (docs/spec/image-editor.md, Image library;
      gallery-frame.md, The image library browser): a modal dialog of the template gallery's
      size around the picture browser, headed with the command's name (Insert from image
      library). A click or Enter chooses; Close, Escape and the backdrop leave. -->

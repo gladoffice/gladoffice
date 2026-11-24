@@ -764,35 +764,58 @@ Owner request, 2026-11-09: the bottom right of the status bar reads, left to rig
   the slide).
 - Both fits measure the visible canvas, so they hold with the slide rail collapsed, in
   Slide Master view and at a Website & App preview width (where they fit the preview's
-  width and its frame or laid-out height, not the stored design's). Ctrl/⌘+= and
-  Ctrl/⌘+− keep working.
+  width and its laid-out page, not the stored design's). Fit width & height always fits the
+  whole long page, at the design width and at any preview width alike, whatever the
+  viewport frame's height (owner request, 2026-11-24). Ctrl/⌘+= and Ctrl/⌘+− keep working.
+- **Fit viewport** (Website & App only, owner request 2026-11-24): between Fit width and Fit
+  width & height, lucide's `fullscreen` icon (a screen inside four corner marks; tooltip and
+  name "Fit viewport", with its shortcut). It fits the width switch's screen, the preview's
+  width × its viewport height (the design height when no frame is set), in the visible
+  canvas, as a whole-page fit fits a page, with the frame's top at the page's top. Shortcut
+  Ctrl+Alt+2 (⌘⌥2), by key code (`Digit2`), the next of the Alt zoom digits; no artboard key
+  uses it. It is in the Shortcuts dialog's View group of a website or an app only, and
+  command search runs it as `zoom.fit-viewport`.
 - **Shortcuts** (owner decision, 2026-11-09): Fit width & height Ctrl+0 (⌘0), Fit width
   Ctrl+Alt+0 (⌘⌥0), Reset zoom to 100% Ctrl+Alt+1 (⌘⌥1). The Alt ones match the key code
   (`Digit0`, `Digit1`), as Alt+digit types a character on some layouts; none acts while
   typing in a field or editing text. All three are in the Shortcuts dialog's View group,
   and the buttons' tooltips end with them in this system's key
   names: "Fit width (Ctrl+Alt+0)", "Fit width & height (⌘0)". A still-fitted canvas keeps
-  its kind of fit (width or page) when it resizes.
+  its kind of fit (width, viewport or page) when it resizes.
 - Every control is a button (or the slider) with a pointer cursor, a focus ring, a name and
   a tooltip. On a phone width (below `sm`) Present and the slider are hidden; Zoom out,
-  the percentage, Zoom in and both fits stay.
+  the percentage, Zoom in and the fits stay.
 
 **Acceptance** (`components/panels/StatusBar.test.ts`): `the status bar zoom group reads
 Present, zoom out, slider, zoom in, percentage, fit width, fit page`, `the fit tooltips show
 their shortcuts`, `Present in the status
 bar starts the show like the top bar`, `the zoom slider puts 100 % at its centre and snaps to
 it`, `the zoom slider steps with the arrow keys and goes to the ends with Home and End`, `the
-zoom percentage is edited in place and clamped`, `Escape restores the zoom percentage`;
+zoom percentage is edited in place and clamped`, `Escape restores the zoom percentage`,
+`a website's status bar offers Fit viewport between Fit width and Fit width & height`;
 (`packages/ui/tests/zoom-slider.test.ts`) `the slider maps min..100 % to the left half and 100 %..max to
 the right half`; (`store/editorStore.test.ts`) `fit width fills the canvas width from the
 top of the page`, `fit page keeps the whole page in view`, `fit width & height keeps a third of the margin
 along the limiting axis`; (`components/actions.test.ts`)
-`the fits use the preview width at a preview width`; (`components/shortcuts.test.ts`)
+`the fits use the preview width at a preview width`, `fit width & height fits the whole
+laid-out page, never the viewport frame`, `fit viewport fits the preview's width and
+viewport height`; (`components/shortcuts.test.ts`)
 `Ctrl+0 fits width and height`, `Ctrl+Alt+0 fits the width, matched by key code`,
-`Ctrl+Alt+1 resets the zoom to 100 %, matched by key code`; E2E
+`Ctrl+Alt+1 resets the zoom to 100 %, matched by key code`, `Ctrl+Alt+2 fits the viewport of a
+website, matched by key code`; E2E
 (`e2e/web/status-zoom.spec.ts`, Chromium): `Design: the status bar fits width and page and
 the slider zooms`, `Slides: the fits work with the rail collapsed and in Slide Master view`,
 `Website: the fits use the preview width`.
+
+### Canvas scrollbars (Design, Website & App, Slides, Video)
+
+Owner request, 2026-11-24: while the page (a slide, a video's frame, a website's preview
+width) is not wholly in view, a horizontal and a vertical scrollbar over the canvas show
+where the view is and pan it; the scrollable area is the page with the fit margin around it
+(56 px, where the wheel stops a long page; 24 px for a video's frame). They are the shared
+`CanvasScrollbars` (`../editors.md`, Canvas scrollbars), drawn by the canvas's overlays
+(`components/canvas/CanvasOverlays.svelte`), and a drag on them is a pan like any other: a
+fitted canvas no longer counts as fitted (The canvas stays where it is).
 
 ### Canvas navigation: a middle-button drag pans and never pastes (Design, Website & App, Slides, Whiteboard)
 

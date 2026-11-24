@@ -1,9 +1,9 @@
 {
-  "title": "Berkas GLAD: format desain GladOffice | GladOffice",
-  "description": "Berkas .glad adalah desain, presentasi, situs, atau aplikasi GladOffice. Kenali isinya, buka gratis di browser, lalu ekspor PNG, PDF, PPTX, atau HTML.",
+  "title": "Berkas GLAD: mengenal format desain GladOffice | GladOffice",
+  "description": "Berkas .glad berisi desain, presentasi, situs, atau aplikasi GladOffice. Lihat isinya, buka gratis di browser, dan ekspor ke PNG, PDF, PPTX, atau HTML.",
   "h1": "GLAD",
   "name": "Dokumen desain GladOffice",
-  "lead": "GLAD adalah format berkas aplikasi Desain, Presentasi, Situs Web & Aplikasi, serta Video GladOffice. Satu `.glad` memuat seluruh desain, presentasi, situs, rangkaian layar aplikasi, atau video.",
+  "lead": "GLAD adalah format berkas untuk aplikasi Desain, Presentasi, Situs Web & Aplikasi, dan Video di GladOffice. Satu berkas `.glad` memuat keseluruhan desain, presentasi, situs web, rangkaian layar aplikasi, atau video.",
   "facts": [
     {
       "label": "Ekstensi",
@@ -11,7 +11,7 @@
     },
     {
       "label": "Jenis media",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "Pembuat",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Jenis berkas",
-      "value": "Teks JSON, cuplikan keadaan dokumen"
+      "value": "Paket ZIP yang berisi dokumen dalam format JSON beserta gambar, audio, dan videonya"
     },
     {
       "label": "Versi",
-      "value": "Skema 3"
+      "value": "Skema 4"
     },
     {
       "label": "Spesifikasi",
@@ -32,57 +32,57 @@
   ],
   "sections": [
     {
-      "h2": "Apa itu berkas GLAD",
+      "h2": "Apa itu berkas GLAD?",
       "paragraphs": [
-        "`.glad` adalah format tanpa kehilangan data untuk aplikasi kanvas GladOffice. Format ini mempertahankan semua kemampuan editor: setiap halaman, elemen, gaya teks, animasi, transisi, catatan pembicara, dan pengaturan. PowerPoint, PNG, atau HTML adalah hasil ekspor; `.glad` adalah berkas yang terus Anda edit.",
-        "`kind` menyebut jenis dokumen dan menentukan aplikasi pembukanya: `deck` dibuka di [aplikasi Presentasi](apps/slides), sementara `design`, `site`, dan `app` dibuka di [aplikasi Desain](apps/design), dengan situs dan layar aplikasi sebagai [Situs Web & Aplikasi](apps/site)."
+        "Berkas `.glad` adalah format aplikasi kanvas GladOffice yang menyimpan dokumen tanpa kehilangan data. Semua yang bisa Anda buat di editor tetap tersimpan: setiap halaman, elemen, gaya teks, animasi, transisi, catatan pembicara, dan pengaturan. PowerPoint, PNG, atau HTML merupakan hasil ekspor; berkas `.glad` itulah yang Anda edit selanjutnya.",
+        "Nilai `kind` menunjukkan jenis dokumen dan menentukan aplikasi yang membukanya: `deck` dibuka di [aplikasi Presentasi](apps/slides), sedangkan `design`, `site`, dan `app` dibuka di [aplikasi Desain](apps/design). Di aplikasi Desain, situs web dan layar aplikasi berada di bagian [Situs Web & Aplikasi](apps/site)."
       ]
     },
     {
       "h2": "Isi berkas",
       "list": [
         {
-          "text": "`schema` (selalu 3), `name`, `width`, `height`, dan `kind`."
+          "text": "`document.json` memuat `schema` (selalu 4), `name`, `width`, `height`, dan `kind`."
         },
         {
-          "text": "`pages`, masing-masing dengan latar, ukuran, dan elemen: teks, gambar, bentuk, garis, grup, tabel, bagan, video dan audio, sematan, serta kontrol formulir."
+          "text": "`pages` berisi halaman. Setiap halaman memiliki latar belakang, ukuran, dan elemen sendiri: teks, gambar, bentuk, garis, grup, tabel, bagan, video, audio, konten sematan, dan kontrol formulir."
         },
         {
-          "text": "Gambar, video, dan audio disimpan dalam berkas sebagai data, bukan tautan ke situs lain. Font disebut menurut keluarganya, tidak disematkan."
+          "text": "Gambar, video, dan audio tersimpan di folder `media` di dalam berkas. Masing-masing hanya disimpan sekali dan tidak pernah disimpan sebagai tautan ke situs lain. Font dicatat dengan nama keluarga font, bukan disematkan."
         }
       ]
     },
     {
       "h2": "Aman dibuka",
       "paragraphs": [
-        "GladOffice menganggap setiap `.glad` tidak tepercaya. Saat membaca, warna, angka, nama font, dan sumber gambar diperiksa, sehingga berkas yang direkayasa tidak dapat menyisipkan markup atau memuat konten dari situs lain. Nilai yang gagal diperiksa memakai nilai bawaan."
+        "GladOffice tidak langsung memercayai berkas `.glad` mana pun. Saat membacanya, aplikasi memeriksa warna, angka, nama font, dan sumber gambar. Dengan begitu, berkas yang sengaja direkayasa tidak bisa menyisipkan markup atau memuat apa pun dari situs lain. Jika suatu nilai tidak lolos pemeriksaan, aplikasi menggunakan nilai bawaannya."
       ]
     }
   ],
   "apps": [
     {
       "app": "design",
-      "text": "Membuka desain dan mengekspor PNG, JPG, PDF, SVG, HTML, video, serta GIF, APNG, atau WebP animasi."
+      "text": "Membuka desain dan mengekspornya ke PNG, JPG, PDF, SVG, HTML, video, atau animasi dalam format GIF, APNG, atau WebP."
     },
     {
       "app": "slides",
-      "text": "Membuka presentasi `.glad` dan mengekspor sebagai PowerPoint, PDF, gambar, video, atau HTML."
+      "text": "Membuka presentasi `.glad` dan mengekspornya ke PowerPoint, PDF, gambar, video, atau HTML."
     },
     {
       "app": "site",
-      "text": "Membuka situs dan layar aplikasi, lalu mengekspornya sebagai folder situs atau satu berkas HTML."
+      "text": "Membuka situs web dan layar aplikasi, lalu mengekspornya sebagai folder situs web atau satu berkas HTML."
     },
     {
       "app": "movie",
-      "text": "Membuka video `.glad` beserta adegan, linimasa, suara, dan takarir, lalu mengekspor MP4, WebM, GIF animasi, atau HTML."
+      "text": "Membuka video `.glad` beserta adegan, linimasa, suara, dan takarirnya, lalu mengekspornya ke MP4, WebM, GIF animasi, atau HTML."
     }
   ],
   "compare": {
     "columns": [
       "Format",
-      "Mempertahankan semuanya",
-      "Dibuka di",
-      "Cocok untuk"
+      "Semua isi tetap tersimpan",
+      "Dibuka dengan",
+      "Paling cocok untuk"
     ],
     "rows": [
       {
@@ -96,25 +96,25 @@
       {
         "label": "PPTX",
         "cells": [
-          "Sebagian besar presentasi",
-          "PowerPoint dan sebagian besar aplikasi slide",
-          "Berbagi presentasi untuk diedit"
+          "Sebagian besar isi presentasi",
+          "PowerPoint dan kebanyakan aplikasi presentasi",
+          "Berbagi presentasi agar dapat diedit"
         ]
       },
       {
         "label": "PDF",
         "cells": [
-          "Tampilan, bukan kemampuan edit",
+          "Tampilannya saja, bukan kemampuan untuk mengedit",
           "Pembaca PDF apa pun",
-          "Pengiriman dan pencetakan"
+          "Mengirim dan mencetak"
         ]
       },
       {
         "label": "SVG",
         "cells": [
-          "Tampilan sebagai vektor",
+          "Tampilan dalam bentuk vektor",
           "Browser dan editor vektor",
-          "Satu halaman sebagai gambar"
+          "Menyimpan satu halaman sebagai gambar"
         ]
       }
     ]
@@ -122,11 +122,11 @@
   "faq": [
     {
       "q": "Bisakah AI menulis berkas .glad?",
-      "a": "Bisa. GladOffice menyediakan JSON Schema dan panduan untuk alat AI di [gladoffice.com/agents.md](/agents.md). Berkas yang diterima skema dapat dibuka."
+      "a": "Bisa. GladOffice menerbitkan JSON Schema dan panduan bagi alat AI di [gladoffice.com/agents.md](/agents.md). Berkas yang lolos pemeriksaan skema dapat dibuka."
     },
     {
-      "q": "Bisakah saya mengganti ekstensi .glad menjadi .json?",
-      "a": "Anda dapat membacanya sebagai JSON, tetapi GladOffice tidak menyimpan desain dengan ekstensi lain, karena mengganti nama bukan konversi."
+      "q": "Bisakah saya membuka berkas .glad sebagai ZIP?",
+      "a": "Bisa. Alat ZIP apa pun akan menampilkan `document.json` dan folder `media` di dalam berkas. Namun, GladOffice tidak akan menyimpan desain dengan ekstensi lain karena mengganti nama berkas tidak mengonversi formatnya."
     }
   ],
   "related": [

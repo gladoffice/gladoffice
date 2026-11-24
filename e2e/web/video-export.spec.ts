@@ -33,6 +33,7 @@ import {
   featureVideoOff,
   repoRoot,
 } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureVideo, featureVideoOff)
 
@@ -164,12 +165,7 @@ function animatedDeck(): ArtboardDocument {
 async function openExport(page: Page, doc: ArtboardDocument) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    'Video.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Video.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, doc.kind === 'deck' ? 'slides' : 'design')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   // a video's File menu says Export video (video.md, scene wording)
@@ -595,7 +591,7 @@ test('a mobile-video template exports to video', async ({ page }, testInfo) => {
     /"asset:[^"]*"/g,
     JSON.stringify(solidPng([200, 40, 160])),
   )
-  const doc: ArtboardDocument = { ...JSON.parse(json), schema: 3, id: 'video-template-test' }
+  const doc: ArtboardDocument = { ...JSON.parse(json), schema: 4, id: 'video-template-test' }
   const dialog = await openExport(page, doc)
   await dialog.getByTitle('Export as Video').click()
   await choose(dialog, ['WebM', '720p', '30 fps'])

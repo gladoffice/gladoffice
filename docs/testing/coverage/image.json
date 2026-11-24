@@ -387,7 +387,7 @@
       "defined": "packages/image-editor/src/tools/registry.ts",
       "tests": [
         "packages/image-editor/tests/core.test.ts › a smoothed stroke trails the pointer and pressure scales the dab",
-        "e2e/web/image-editor.spec.ts › the picture editor draws, undoes and saves a PNG"
+        "e2e/web/image-editor.spec.ts › the image editor draws, undoes and saves a PNG"
       ],
       "status": "covered"
     },
@@ -712,7 +712,7 @@
       "surface": "menu",
       "defined": "packages/image-editor/src/packs/library.ts",
       "tests": [
-        "packages/image-editor/tests/library.test.ts › insert from the picture library adds a fitted layer as one undo step",
+        "packages/image-editor/tests/library.test.ts › insert from the image library adds a fitted layer as one undo step",
         "e2e/web/image-editor-library.spec.ts › a library picture is found by a query and a kind and inserted as a layer"
       ],
       "status": "covered"
@@ -1324,7 +1324,7 @@
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
       "tests": [
-        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in the Picture tab",
+        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in the Image tab",
         "packages/image-editor/tests/pending.test.ts › Ctrl+Z inside a free transform"
       ],
       "status": "covered"
@@ -1335,7 +1335,7 @@
       "surface": "shortcut",
       "defined": "packages/image-editor/src/keys.ts",
       "tests": [
-        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in the Picture tab",
+        "e2e/web/image-editor.spec.ts › Ctrl+Z undoes and Ctrl+Y redoes in the Image tab",
         "packages/image-editor/tests/pending.test.ts › Ctrl+Shift+Z and Ctrl+Y redo"
       ],
       "status": "covered"
@@ -2622,7 +2622,7 @@
       "defined": "packages/image-editor/src/formats/PdfPage.svelte",
       "tests": [
         "packages/image-editor/tests/formats.test.ts › a PDF page opens as a picture at the chosen page",
-        "e2e/web/image-editor-formats.spec.ts › a page of a PDF open in the Picture tab"
+        "e2e/web/image-editor-formats.spec.ts › a page of a PDF open in the Image tab"
       ],
       "status": "covered",
       "manual": true
@@ -2702,7 +2702,7 @@
       "surface": "file",
       "defined": "packages/image-editor/src/save-formats.ts",
       "tests": [
-        "e2e/web/image-editor.spec.ts › the picture editor draws, undoes and saves a PNG"
+        "e2e/web/image-editor.spec.ts › the image editor draws, undoes and saves a PNG"
       ],
       "status": "covered"
     },
@@ -2836,7 +2836,7 @@
       "defined": "packages/image-editor/src/agent/surface.ts",
       "tests": [
         "packages/image-editor/tests/agent.test.ts › offers image_read, image_apply, picture_search and guide",
-        "packages/image-editor/tests/agent-ops.test.ts › searches the picture library with the query, limit and kinds"
+        "packages/image-editor/tests/agent-ops.test.ts › searches the image library with the query, limit and kinds"
       ],
       "status": "covered"
     },

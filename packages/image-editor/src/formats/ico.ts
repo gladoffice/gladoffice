@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// ICO out (docs/spec/image-editor.md, Full picture editor → Formats): PNG pictures in an
+// ICO out (docs/spec/image-editor.md, Full image editor → Formats): PNG pictures in an
 // ICO directory. The sizes and the PNG encoding are the caller's.
 
 /** an ICO file holding the given square PNG pictures (a 256 entry says 0 in its size bytes) */

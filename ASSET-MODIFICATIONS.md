@@ -385,6 +385,9 @@ each checked against the delivery's SHA-256 list. Of the 249 delivered, 7 were l
 the visual review (a dolphin's splash in the wrong place, dolphins with side-on fins on bodies
 seen from above, a helicopter with mismatched landing skids, a mirror reflection that does
 not match the man, a phone and a drone that copy known products, two right hands).
+The seven came back redrawn in Dot's package TR18 (part PX4-FIX, 2026-11-24; same ids,
+`pack: PX4`, local pack `img-20261124px4fix-01.tar`), each checked against the delivery's
+SHA-256 list and looked at full size, so all 249 PX4 pictures are in the library.
 
 ### Slot pictures (template frames)
 

@@ -385,7 +385,11 @@ fallback in both themes`
   are white on every editor's tile, even where white falls below 3:1 on the base (Design 1.85:1,
   Code 2.73:1; owner decision 2026-10-20). A Design tab holding a
   website or an app shows Website & App's tile, and one holding a deck Slides' (the
-  editor reports its kind, `EditorContext.onDocKind`). Tests
+  editor reports its kind, `EditorContext.onDocKind`). Before the editor runs (routing, a
+  tab's first tile, a Recent file) the kind comes from the `.glad` package's stored `kind`
+  entry, read without unzipping (`gladKind`, `@gladoffice/platform/zip-head`;
+  editors/design.md, The .glad file); Batch convert reads a package without one
+  (`gladExportKind`, `apps/web/src/glad-export-kind.ts`, async). Tests
   (`apps/web/tests/kind-colours.test.ts`): `text on every kind accent and its hover
 reaches 4.5:1 in both themes`, `every kind accent reads as text on the surfaces in both
 themes`, `tile glyphs are white on every tile`, `AI controls: text on the violet and
@@ -887,7 +891,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
       Knowledge site's app pages (knowledge-site.md, App pages) both show them.
       - **Opens**: every format the editor opens: its own extensions (the first `typical`,
         then the format a new file saves as, then the rest), then the formats File › Open
-        with gives it (`openWithChoices`: Docs `.md .html .txt`, Picture `.svg`, Audio a
+        with gives it (`openWithChoices`: Docs `.md .html .txt`, Image `.svg`, Audio a
         video's sound…), then what only its own File › Import reads (`imports`: the SVG
         editor's Lottie `.lottie` and `.json`, which the shell never routes to it). Open-only
         formats (templates, `.pages`, `.xlsb`, `.mxl`, HEIC and camera RAW…) are listed too.
@@ -900,7 +904,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
       - **Exports**: every other format the editor writes (`exports` on the card's
         `homeCardRegistry` entry): lossy copies, formats that reopen elsewhere, and its
         Export menus. A Save As format the editor's list marks `export: true` or `lossy`
-        (Sheets' `.csv`, Docs' `.md`, Picture's `.ico`, the 3D editor's `.obj`) is an export.
+        (Sheets' `.csv`, Docs' `.md`, Image's `.ico`, the 3D editor's `.obj`) is an export.
         Bundles written as a `.zip` (picture sets, HyperFrames and Remotion projects, a
         frame sequence) are left out: a list names file formats, and `.zip` is the Archive
         viewer's. Dedicated converters (Batch convert's picture batch, the PDF editor's Make
@@ -922,7 +926,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         | Website & App | `.glad` | `.glad` | `.html .png .pdf .jpg .svg` |
         | Video | `.glad` | `.glad` | `.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg` |
         | PDF | `.pdf` | `.pdf` | `.docx .pptx .xlsx .png .jpg .txt` |
-        | Picture | the picture formats, HEIC, JPEG XL, camera RAW, `.svg` | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga` | `.ico` |
+        | Image | the image formats, HEIC, JPEG XL, camera RAW, `.svg` | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga` | `.ico` |
         | SVG Vector | `.svg .lottie .json` | `.svg` | `.png .pdf .json .lottie .mp4 .webm .gif` |
         | Code & Text | its text formats, `.csv .tsv` | its text formats | `.docx .epub .csv .tsv` |
         | Music | `.musicxml .gladmusic .mid .mxl .abc` | `.gladmusic` | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png` |
@@ -2070,7 +2074,7 @@ opens a new document`, `/new/xlsx saves as .xlsx`, `/new/pptx saves as .pptx`,
 ## Batch convert page (owner, 2026-11-16, Alpha)
 
 - **Home card.** The last create card, after Other viewers: **Batch convert** (`label_convert`,
-  `description_convert` "Convert many files at once: documents, sheets, pictures, sound and
+  `description_convert` "Convert many files at once: documents, sheets, images, sound and
   more"), a link to `#/convert`. Its colour is the **logo's red and blue, split
   diagonally**, and its icon two arcs that convert back and forth (owner, 2026-11-17; Kind
   colours below). No format
@@ -2271,8 +2275,7 @@ never shows a download bar`.
   - Renaming is not converting: a picked name must keep the file's extension, in every
     editor, before anything is written. Plain text (Code & Text: UTF-8 with no NUL byte
     anywhere, or UTF-16 with a BOM) may take any name,
-    except RTF, which stays a document, and a design (`.glad`, JSON text), which stays
-    a design. Tests:
+    except RTF, which stays a document, and a design (`.glad`), which stays a design. Tests:
     - `rejects a workbook saved under a .csv name before opening a writer`
     - `rejects a .glad design saved under a .pdf name before opening a writer`
     - `lets plain text take another extension`
@@ -3689,23 +3692,38 @@ it on hover, click or the arrow key, and Escape closes only the submenu`
 short label and tooltip` (`packages/ui/tests/library-button.test.ts`) and `<editor>: the
 library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
   SVG, Audio and Music).
-- **Slider field** (owner decision, 2026-11-23; `packages/ui/src/svelte/SliderField.svelte`):
-  a value with a slider is a number field with a small dropdown arrow, exactly Photoshop's
-  Opacity control. The field takes a typed value (an empty or half-typed field, or one out
-  of range while typing, changes nothing; Enter or leaving the field clamps it to the range
-  and sets it) and ArrowUp/ArrowDown step it; an optional unit (%, px, °) follows the
-  number. The arrow (or Alt+ArrowDown in the field) opens a horizontal slider in a popover
-  under the field, kept in the window (`dropdownOf`, Menus stay in the window); the slider
-  has the focus, the arrow keys move it, and Escape closes it and gives the field the focus
-  back (it never closes a dialog around it), as does a press outside. The value follows
-  the slider live (`oninput`), and `onchange` comes once when a drag ends, so an undoable
-  value is one step a drag. Props: value (bindable), min, max, step, unit, label (shown, or
-  only the accessible name with `hideLabel`), oninput, onchange, disabled and data
-  attributes for the field and the slider. The image editor uses it for every slider it
-  has (image-editor.md, Look). Acceptance (`packages/ui/tests/slider-field.test.ts`): `the
-slider field takes a typed value and ignores a half-typed one`, `the slider field clamps
-on Enter and steps with the arrow keys`, `the arrow opens the slider, Escape closes it and
-refocuses the field`, `a slider drag sets the value live and changes once at the end`.
+- **Slider field** (owner decisions, 2026-11-23 and 2026-11-24;
+  `packages/ui/src/svelte/SliderField.svelte`): a value with a slider is a number field with a
+  small dropdown arrow, exactly Photoshop's Opacity control. The field takes a typed value (an
+  empty or half-typed field, or one out of range while typing, changes nothing; Enter or
+  leaving the field clamps it to the range and sets it) and ArrowUp/ArrowDown step it. An
+  optional unit (%, px, °) sits inside the field's box, right after the number, which then
+  ends at the box's end; the arrow sits outside the box. Only the number is text: the unit
+  lies over the field and takes no pointer, so a press, a double click or Select all reaches
+  the number alone, the caret never enters the unit and typing never changes it (a press on
+  the unit lands in the field's end, the caret after the number).
+  The slider shows, in a popover under the field kept in the window (`dropdownOf`, Menus
+  stay in the window), whenever the focus is in the component (the number, the slider, the
+  arrow) and hides when the focus leaves it or on a press outside. Showing it never moves the
+  focus: it stays in the number, so typing works at once. Escape hides it and keeps (or
+  gives back) the focus in the number, and goes no further (it never closes a dialog around
+  it); a press in the number, the arrow or Alt+ArrowDown shows it again. The slider is out of
+  the Tab order, so the field is one Tab stop; as in the ARIA combobox pattern with a dialog
+  popup, Alt+ArrowDown in the number moves the focus into the slider, the arrow keys move it,
+  and Enter or Escape gives the number the focus back. The arrow is a visual affordance out
+  of the Tab order: a press on it shows the slider and focuses the number (on touch it takes
+  no focus, so no on-screen keyboard rises; a press outside hides it), and a press while the
+  slider shows hides it. The value follows the slider live (`oninput`), and `onchange` comes
+  once when a drag ends, so an undoable value is one step a drag. Props: value (bindable),
+  min, max, step, unit, label (shown, or only the accessible name with `hideLabel`),
+  oninput, onchange, disabled and data attributes for the field and the slider. The image
+  editor uses it for every slider it has (image-editor.md, Look). Acceptance
+  (`packages/ui/tests/slider-field.test.ts`): `the slider field takes a typed value and
+ignores a half-typed one`, `the slider field clamps on Enter and steps with the arrow
+keys`, `the slider shows while the focus is in the field and Escape hides it`, `a slider
+drag sets the value live and changes once at the end`, `the unit sits inside the field and
+only the number is text`; (`e2e/web/image-editor-layer-lock.spec.ts`, Chromium) `the layers
+header row sets the opacity in one undo step`.
 - **Loading** (2026-11-18, quality.md, Budgets): the pieces' code rides the File menu's chunk,
   so no first open gains a request, but their stylesheet (`menu-bar.css`) is not in that
   chunk's CSS: the first family piece drawn in a document puts it in that document's head,

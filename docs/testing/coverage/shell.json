@@ -2836,7 +2836,7 @@
       "defined": "apps/web/src/lib/workspace/open.ts",
       "tests": [
         "e2e/web/unknown-file.spec.ts › a binary file with an unknown extension opens as hex with the notice",
-        "e2e/web/unknown-file.spec.ts › a PNG named .dat opens in Picture with a notice"
+        "e2e/web/unknown-file.spec.ts › a PNG named .dat opens in Image with a notice"
       ],
       "status": "covered",
       "manual": true

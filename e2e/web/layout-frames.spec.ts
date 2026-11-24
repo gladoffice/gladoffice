@@ -13,6 +13,7 @@ import type {
   Page as DocPage,
 } from '../../packages/artboard/src/types'
 import { dropFile, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.use({ viewport: { width: 1600, height: 1000 } })
 
@@ -131,12 +132,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function openSite(page: Page): Promise<FrameLocator> {
-  await dropFile(
-    page,
-    'Frames.glad',
-    Buffer.from(JSON.stringify(site())),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Frames.glad', gladBytes(site()), GLAD_MIME)
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 30_000,

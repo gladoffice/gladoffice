@@ -21,6 +21,8 @@
  *   --tmpl <url>   the template site [GLADOFFICE_SMOKE_TMPL] (https://tmpl0.gladoffice.com/)
  *   --img <urls>   the picture sites in order, comma-separated [GLADOFFICE_SMOKE_IMG]
  *                  (https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/)
+ *   --usercontent <url>  the content origin [GLADOFFICE_SMOKE_USERCONTENT]
+ *                  (https://usercontent.gladoffice.com/); its pages are read from dist-usercontent/
  *   --no-convert-open  skip opening a .doc through the converter (it downloads ~35 MB)
  *   --only <names>     run only these checks, comma-separated (see CHECKS below)
  *   --headed           show the browser
@@ -40,6 +42,7 @@ const PRODUCTION = {
   font: 'https://font0.gladoffice.com/',
   tmpl: 'https://tmpl0.gladoffice.com/',
   img: 'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/',
+  usercontent: 'https://usercontent.gladoffice.com/',
 }
 
 /** One file of each kind and the editor it opens in (small fixtures from the repository). */
@@ -56,9 +59,8 @@ const FILES = [
   { name: 'smoke.md', text: '# Smoke\n\nGladOffice opens Markdown.\n', kind: 'code' },
   {
     name: 'smoke.glad',
-    // the shortest file that opens (apps/web/public/agents.md)
-    text: JSON.stringify({
-      schema: 3,
+    // the shortest document that opens (apps/web/public/agents.md), saved as a .glad package
+    doc: {
       name: 'Smoke',
       id: 'smoke',
       width: 1080,
@@ -72,10 +74,20 @@ const FILES = [
           ],
         },
       ],
-    }),
+    },
     kind: 'design',
   },
 ]
+/**
+ * A document as a .glad package (docs/spec/editors/design.md, The .glad file), by the app's own
+ * writer
+ * @param {object} doc
+ */
+async function gladBytes(doc) {
+  await import('../packages/templates/tools/lib/ts-imports.mjs')
+  const { writeGlad } = await import('../packages/artboard/src/export/glad-package.ts')
+  return writeGlad(/** @type {any} */ (doc))
+}
 const LEGACY_DOC = 'packages/file-parse/tests/fixtures/legacy-sample.doc'
 /** editors drawn in the page itself, not in a frame */
 const PAGE_KINDS = new Set(['code', 'music'])
@@ -86,6 +98,7 @@ const { values: flags } = parseArgs({
     font: { type: 'string' },
     tmpl: { type: 'string' },
     img: { type: 'string' },
+    usercontent: { type: 'string' },
     'no-convert-open': { type: 'boolean', default: false },
     only: { type: 'string' },
     headed: { type: 'boolean', default: false },
@@ -106,6 +119,9 @@ const sites = {
   main: base(flags.main ?? process.env.GLADOFFICE_SMOKE_MAIN ?? PRODUCTION.main),
   font: base(flags.font ?? process.env.GLADOFFICE_SMOKE_FONT ?? PRODUCTION.font),
   tmpl: base(flags.tmpl ?? process.env.GLADOFFICE_SMOKE_TMPL ?? PRODUCTION.tmpl),
+  usercontent: base(
+    flags.usercontent ?? process.env.GLADOFFICE_SMOKE_USERCONTENT ?? PRODUCTION.usercontent,
+  ),
   img: (flags.img ?? process.env.GLADOFFICE_SMOKE_IMG ?? PRODUCTION.img)
     .split(',')
     .filter(Boolean)
@@ -229,35 +245,43 @@ const CHECKS = {
     return `CSP, COOP/COEP, nosniff, referrer, permissions; ${script} immutable; sw.js`
   },
 
-  async 'web-present-headers'() {
-    const seen = []
-    // the page, and the address without .html that hosts with pretty URLs redirect to
-    for (const path of ['web-present.html', 'web-present']) {
-      const { status, headers, url } = await get(new URL(path, sites.main))
-      expect(status === 200, `/${path} answered ${status}`)
-      const where = `/${path} (${new URL(url).pathname})`
-      expectHeader(headers, 'cross-origin-resource-policy', 'cross-origin', where)
-      const csp = expectHeader(headers, 'content-security-policy', /default-src 'none'/, where)
-      // its own policy replaces the site's; a joined one would also say 'self'
-      expect(!/default-src 'self'/.test(csp), `${where}: the site's CSP is joined to Present's`)
-      expect(/script-src 'sha256-/.test(csp), `${where}: CSP script-src has no hash`)
-      expect(/;\s*sandbox allow-scripts\b/.test(csp), `${where}: CSP has no sandbox`)
-      seen.push(new URL(url).pathname)
+  async 'content-site-headers'() {
+    // the content origin (docs/spec/architecture.md, Outside content): the pages of this
+    // build's dist-usercontent/, each with its own policy, an opaque origin and the app as
+    // its only framer; nothing else is served there, and the app no longer has these pages
+    const pages = Object.keys(
+      JSON.parse(readFileSync(resolve(repoRoot, 'dist-usercontent/desktop-headers.json'), 'utf8')),
+    )
+    for (const page of pages) {
+      const { status, headers } = await get(new URL(page, sites.usercontent))
+      expect(status === 200, `${page} answered ${status}`)
+      expectHeader(headers, 'cross-origin-resource-policy', 'cross-origin', page)
+      const csp = expectHeader(headers, 'content-security-policy', /default-src 'none'/, page)
+      // its own scripts by hash, or (a page that runs its content's inline scripts) none
+      expect(
+        /script-src 'sha256-|script-src[^;]*'unsafe-inline'/.test(csp),
+        `${page}: CSP script-src has no hash`,
+      )
+      expect(/;\s*sandbox allow-scripts\b/.test(csp), `${page}: CSP has no sandbox`)
+      expect(!/allow-same-origin/.test(csp), `${page}: CSP sandbox allows the same origin`)
+      expect(
+        csp.includes(`frame-ancestors ${origin(sites.main)}`),
+        `${page}: framed by others than ${origin(sites.main)}`,
+      )
     }
-    // the embed frame keeps an opaque origin however it is opened (architecture.md, Outside content)
-    const embed = await get(new URL('embed-frame.html', sites.main))
-    const embedCsp = expectHeader(
-      embed.headers,
-      'content-security-policy',
-      /default-src 'none'/,
-      '/embed-frame.html',
-    )
-    expect(/;\s*sandbox allow-scripts\b/.test(embedCsp), '/embed-frame.html: CSP has no sandbox')
+    const other = await get(new URL('other.html', sites.usercontent))
     expect(
-      !/allow-same-origin/.test(embedCsp),
-      '/embed-frame.html: CSP sandbox allows the same origin',
+      /frame-ancestors 'none'/.test(other.headers.get('content-security-policy') ?? ''),
+      'the content site frames more than its pages',
     )
-    return `CORP cross-origin and Present's own CSP on ${seen.join(', ')}`
+    for (const old of ['web-present.html', 'embed-frame.html']) {
+      const { headers } = await get(new URL(old, sites.main))
+      expect(
+        !/sandbox allow-scripts/.test(headers.get('content-security-policy') ?? ''),
+        `the app still serves /${old}`,
+      )
+    }
+    return `${pages.length} pages on ${sites.usercontent}, each with its own policy`
   },
 
   async 'missing-chunk'() {
@@ -456,9 +480,11 @@ const CHECKS = {
       await page.goto(sites.main)
       const opened = []
       for (const file of FILES) {
-        const bytes = file.text
-          ? Buffer.from(file.text)
-          : readFileSync(resolve(repoRoot, /** @type {string} */ (file.path)))
+        const bytes = file.doc
+          ? await gladBytes(file.doc)
+          : file.text
+            ? Buffer.from(file.text)
+            : readFileSync(resolve(repoRoot, /** @type {string} */ (file.path)))
         await dropFile(page, file.name, bytes)
         await editorShown(page, file.kind, 120_000)
         opened.push(`${file.name} → ${file.kind}`)

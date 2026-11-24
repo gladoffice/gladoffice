@@ -446,6 +446,7 @@ export default {
   'Fit width & height': 'An Breite und Höhe anpassen',
   'Zoom level': 'Zoomstufe',
   'Fit width': 'An Breite anpassen',
+  'Fit viewport': 'An sichtbaren Bereich anpassen',
   'Could not load template': 'Die Vorlage konnte nicht geladen werden',
   Retry: 'Erneut versuchen',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2575,8 +2576,8 @@ export default {
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Laptop',
   'Preview height': 'Vorschauhöhe',
-  'Drag to change the preview height; double-click for the whole page':
-    'Ziehen zum Ändern der Vorschauhöhe; Doppelklick für die ganze Seite',
+  'Drag to change the preview height; double-click for the design height':
+    'Ziehen zum Ändern der Vorschauhöhe; Doppelklick für die Designhöhe',
   'Fixed when scrolling': 'Beim Scrollen fixiert',
   'In place': 'Aktuelle Position',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':

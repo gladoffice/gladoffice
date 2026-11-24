@@ -803,6 +803,32 @@ describe('music banners', () => {
     expect(area.querySelector(':scope > .music-score')).not.toBeNull()
     ui.handle.dispose()
   })
+
+  it('each banner closes with its × button', async () => {
+    const ui = await open(starterScore('Song'))
+    const close = (banner: Element) =>
+      banner.querySelector<HTMLButtonElement>(
+        `button.gladoffice-dialog-close[aria-label="${en.close}"]`,
+      )
+    // the empty-melody banner: a real, focusable button named Close, the banner's last
+    const melody = ui.host.querySelector('.music-banners .music-banner')!
+    const x = close(melody)!
+    expect(x).not.toBeNull()
+    expect(x.type).toBe('button')
+    expect(x.tabIndex).toBe(0)
+    expect(melody.lastElementChild).toBe(x)
+    flushSync(() => x.click())
+    expect(ui.host.querySelector('.music-banner')).toBeNull()
+    ui.handle.dispose()
+    // the suggestion banner's × drops the preview, like Cancel
+    const song = await open(twinkle())
+    song.click(en.suggestChords)
+    const suggestion = song.host.querySelector('.music-suggestion')!
+    flushSync(() => close(suggestion)!.click())
+    expect(song.host.querySelector('.music-suggestion')).toBeNull()
+    expect(song.host.querySelector('.music-chord.preview')).toBeNull()
+    song.handle.dispose()
+  })
 })
 
 it("the tempo field is never taller than the toolbar's controls", () => {

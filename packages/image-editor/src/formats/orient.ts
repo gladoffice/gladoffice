@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A picture turned and mirrored as an EXIF orientation (1–8) says, so it shows upright: a
 // camera RAW's preview carries the camera's orientation (docs/spec/image-editor.md, Full
-// picture editor → Formats).
+// image editor → Formats).
 import { blank, type Pixels } from '../pixels'
 
 /** `p` as orientation `o` shows it (1 or an unknown value: unchanged) */

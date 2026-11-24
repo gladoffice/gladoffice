@@ -8,6 +8,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis, featureVideo, featureVideoOff } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureVideo, featureVideoOff)
 
@@ -42,12 +43,7 @@ function videoDoc(): ArtboardDocument {
 test('the Export dialog downloads a Remotion project of a video', async ({ page }, testInfo) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    'Harbour.glad',
-    Buffer.from(JSON.stringify(videoDoc())),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Harbour.glad', gladBytes(videoDoc()), GLAD_MIME)
   const frame = await editor(page, 'design')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Export video/ }).click()

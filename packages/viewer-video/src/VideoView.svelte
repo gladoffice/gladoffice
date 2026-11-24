@@ -30,7 +30,7 @@
   }: {
     video: HTMLVideoElement
     ui: VideoUi
-    /** the shell opens a new Picture tab (`openNew`) */
+    /** the shell opens a new Image tab (`openNew`) */
     canEdit: boolean
     onFrame: (to: 'save' | 'edit') => void
   } = $props()

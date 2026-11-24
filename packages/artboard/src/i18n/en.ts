@@ -739,6 +739,7 @@ export const en = {
   'Fit width & height': 'Fit width & height',
   'Zoom level': 'Zoom level',
   'Fit width': 'Fit width',
+  'Fit viewport': 'Fit viewport',
   'Could not load template': 'Could not load template',
   Retry: 'Retry',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2574,8 +2575,8 @@ export const en = {
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Laptop',
   'Preview height': 'Preview height',
-  'Drag to change the preview height; double-click for the whole page':
-    'Drag to change the preview height; double-click for the whole page',
+  'Drag to change the preview height; double-click for the design height':
+    'Drag to change the preview height; double-click for the design height',
   'Fixed when scrolling': 'Fixed when scrolling',
   'In place': 'In place',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':

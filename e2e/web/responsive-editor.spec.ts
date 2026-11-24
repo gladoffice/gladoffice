@@ -15,6 +15,7 @@ import type {
   Page as DocPage,
 } from '../../packages/artboard/src/types'
 import { dropFile, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 const SHOTS = process.env.GLADOFFICE_SHOTS
 
@@ -191,12 +192,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function openSite(page: Page): Promise<FrameLocator> {
-  await dropFile(
-    page,
-    'Bakery.glad',
-    Buffer.from(JSON.stringify(sampleSite())),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Bakery.glad', gladBytes(sampleSite()), GLAD_MIME)
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 30_000,
@@ -213,7 +209,7 @@ test('the width switch previews a website at tablet and phone', async ({ page })
   const switcher = frame.locator('[data-width-switch]')
   await expect(switcher).toBeVisible()
   const pageEl = frame.locator('.artboard-page-shell [data-artboard-page]').first()
-  await expect(frame.locator('[data-preview-width]')).toHaveText('1440')
+  await expect(frame.locator('[data-preview-width]')).toHaveValue('1440')
   const shot = async (name: string) => {
     if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}.png`) })
   }
@@ -227,7 +223,7 @@ test('the width switch previews a website at tablet and phone', async ({ page })
 
   // tablet: the page is 768 wide; the cards still sit side by side
   await switcher.locator('[data-width="tablet"]').click()
-  await expect(frame.locator('[data-preview-width]')).toHaveText('768')
+  await expect(frame.locator('[data-preview-width]')).toHaveValue('768')
   await expect(pageEl).toHaveCSS('width', '768px')
   const t1 = await box(frame, 'card-1').boundingBox()
   const t2 = await box(frame, 'card-2').boundingBox()
@@ -240,7 +236,7 @@ test('the width switch previews a website at tablet and phone', async ({ page })
   const p1 = await box(frame, 'card-1').boundingBox()
   const p2 = await box(frame, 'card-2').boundingBox()
   expect(p2!.y).toBeGreaterThan(p1!.y + p1!.height - 2)
-  await expect(frame.locator('[data-preview-height]')).toHaveText('844')
+  await expect(frame.locator('[data-preview-height]')).toHaveValue('844')
   await expect(frame.locator('[data-viewport-frame]')).toBeVisible()
   await shot('phone-390')
 
@@ -270,6 +266,129 @@ test('the width switch previews a website at tablet and phone', async ({ page })
   await expect(frame.getByRole('alert').filter({ hasText: 'Could not load template' })).toHaveCount(
     0,
   )
+})
+
+/** the zoom in whole percent, from the status bar's slider */
+const zoomOf = async (frame: FrameLocator) =>
+  Number(await frame.locator('[data-zoom-group] [role="slider"]').getAttribute('aria-valuenow'))
+
+test('the width switch keeps the zoom and its size fields set the preview', async ({ page }) => {
+  test.setTimeout(120_000)
+  const frame = await openSite(page)
+  const switcher = frame.locator('[data-width-switch]')
+  const pageEl = frame.locator('.artboard-page-shell [data-artboard-page]').first()
+  await frame.locator('[data-el-id="hero-title"]').first().waitFor()
+  const zoom = await zoomOf(frame)
+  for (const width of ['tablet', 'phone', 'laptop', 'desktop']) {
+    await switcher.locator(`[data-width="${width}"]`).click()
+    expect(await zoomOf(frame)).toBe(zoom)
+  }
+  // a typed width and height apply on Enter, clamped; Escape restores
+  const w = switcher.getByRole('textbox', { name: 'Preview width' })
+  const h = switcher.getByRole('textbox', { name: 'Preview height' })
+  await w.fill('1000')
+  await w.press('Enter')
+  await expect(pageEl).toHaveCSS('width', '1000px')
+  await h.fill('700')
+  await h.press('Enter')
+  await expect(frame.locator('[data-viewport-frame]')).toHaveCSS('height', '700px')
+  await w.fill('100')
+  await w.press('Enter')
+  await expect(w).toHaveValue('320')
+  await expect(pageEl).toHaveCSS('width', '320px')
+  await w.fill('900')
+  await w.press('Escape')
+  await expect(w).toHaveValue('320')
+  expect(await zoomOf(frame)).toBe(zoom)
+})
+
+test('the height handle sets and restores the viewport height', async ({ page }) => {
+  test.setTimeout(120_000)
+  const frame = await openSite(page)
+  await frame.locator('[data-el-id="hero-title"]').first().waitFor()
+  await frame.locator('[data-width-switch] [data-width="phone"]').click()
+  const handle = frame.getByRole('slider', { name: 'Preview height' })
+  const widthHandle = frame.getByRole('slider', { name: 'Preview width' })
+  await expect(handle).toHaveAttribute('aria-valuenow', '844')
+  // a short bar left of the frame, on the viewport's bottom edge, as thick as the width handle
+  const fr = (await frame.locator('[data-viewport-frame]').boundingBox())!
+  const hb = (await handle.boundingBox())!
+  const wb = (await widthHandle.boundingBox())!
+  expect(hb.x + hb.width).toBeLessThan(fr.x)
+  expect(Math.abs(hb.y + hb.height / 2 - (fr.y + fr.height))).toBeLessThanOrEqual(3)
+  expect(hb.width).toBeGreaterThan(hb.height)
+  expect(Math.abs(hb.height - wb.width)).toBeLessThanOrEqual(1)
+  await expect(handle).toHaveCSS(
+    'background-color',
+    await widthHandle.evaluate((el) => getComputedStyle(el).backgroundColor),
+  )
+  // a drag down makes the viewport taller
+  await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2 + 40, { steps: 4 })
+  await page.mouse.up()
+  await expect
+    .poll(async () => Number(await handle.getAttribute('aria-valuenow')))
+    .toBeGreaterThan(844)
+  // the keys step it; a double-click goes back to the design height
+  await handle.focus()
+  await page.keyboard.press('Home')
+  await expect(handle).toHaveAttribute('aria-valuenow', '320')
+  await page.keyboard.press('ArrowUp')
+  await expect(handle).toHaveAttribute('aria-valuenow', '330')
+  await handle.dblclick()
+  await expect(handle).toHaveAttribute('aria-valuenow', '900')
+  await expect(frame.locator('[data-preview-height]')).toHaveValue('900')
+})
+
+test('fit viewport fits the screen and fit width & height the whole page', async ({ page }) => {
+  test.setTimeout(120_000)
+  const frame = await openSite(page)
+  await frame.locator('[data-el-id="hero-title"]').first().waitFor()
+  await frame.locator('[data-width-switch] [data-width="tablet"]').click()
+  const zoomGroup = frame.locator('[data-zoom-group]')
+  const names = await zoomGroup
+    .locator('button')
+    .evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-label')))
+  expect(names.slice(-3)).toEqual(['Fit width', 'Fit viewport', 'Fit width & height'])
+  const view = async () => (await frame.locator('.artboard-viewport').boundingBox())!
+  const viewport = async () => (await frame.locator('[data-viewport-frame]').boundingBox())!
+  const sheet = async () =>
+    (await frame.locator('.artboard-page-shell [data-artboard-page]').first().boundingBox())!
+  /** the 768 × 1024 screen fits whole: the tight margin (19) on the limiting axis */
+  const fitsScreen = async () => {
+    const v = await view()
+    const fit = (across: number, down: number) =>
+      Math.min((v.width - across * 2) / 768, (v.height - down * 2) / 1024)
+    const z = Math.max(fit(56, 19), fit(19, 56))
+    // the frame's 2 px border lies outside its 768 px
+    return Math.abs((await viewport()).width - 768 * z - 4) <= 3
+  }
+  await zoomGroup.getByRole('button', { name: 'Fit viewport', exact: true }).click()
+  await expect.poll(fitsScreen).toBe(true)
+  // Fit width & height: the whole long page, not the screen
+  await zoomGroup.getByRole('button', { name: 'Fit width & height', exact: true }).click()
+  await expect
+    .poll(async () => {
+      const [v, p] = [await view(), await sheet()]
+      return p.y >= v.y + 17 && p.y + p.height <= v.y + v.height - 17
+    })
+    .toBe(true)
+  // the same at the design width
+  await frame.locator('[data-width-switch] [data-width="desktop"]').click()
+  await zoomGroup.getByRole('button', { name: 'Zoom in', exact: true }).click()
+  await zoomGroup.getByRole('button', { name: 'Fit width & height', exact: true }).click()
+  await expect
+    .poll(async () => {
+      const [v, p] = [await view(), await sheet()]
+      return p.y >= v.y + 17 && p.y + p.height <= v.y + v.height - 17
+    })
+    .toBe(true)
+  // Ctrl/⌘+Alt+2 fits the screen again
+  await frame.locator('[data-width-switch] [data-width="tablet"]').click()
+  await frame.locator('.artboard-viewport').click({ position: { x: 10, y: 10 } })
+  await page.keyboard.press(`${process.platform === 'darwin' ? 'Meta' : 'Control'}+Alt+Digit2`)
+  await expect.poll(fitsScreen).toBe(true)
 })
 
 test('an app offers its phone sizes and a tablet', async ({ page }) => {
@@ -326,12 +445,7 @@ test('an app offers its phone sizes and a tablet', async ({ page }) => {
     ],
   }
   doc.pages[0] = relayoutPage(screen, 390, estimateTextHeight, { kind: 'app', viewportHeight: 844 })
-  await dropFile(
-    page,
-    'App.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'App.glad', gladBytes(doc), GLAD_MIME)
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 30_000,
   })

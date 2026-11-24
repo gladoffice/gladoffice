@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's pointer, touch and wheel input on the canvas (docs/spec/image-editor.md,
+// The image editor's pointer, touch and wheel input on the canvas (docs/spec/image-editor.md,
 // Code layout).
 import { Smoother, Stroke } from '../paint'
 import { lassoMask, rectMask, selectByColor, selectMode } from '../selection'
@@ -13,7 +13,7 @@ import { closePopups } from './popups'
 import { deselect, endPress, insideSelection, select } from './select'
 import type { EditorState } from './state.svelte'
 import { commitText, textClick } from './text.svelte'
-import { selectLayer } from './commands'
+import { choose, selectLayer } from './commands'
 import { cancelTransform, commitTransform, layerAt, renderTransform, startTransform } from './transform'
 
 function fingers(ed: EditorState): Fingers {
@@ -156,6 +156,15 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     ed.view = zoomAbout(ed.view, step(ed.view.zoom, out ? -1 : 1), sx, sy)
     return
   }
+  // Move: a double-click on a text's lettering opens its box with the Text tool, and the
+  // Move tool comes back when it closes (Tools › Move, Double-click on a text)
+  if (ed.tool === 'move' && !ed.moving && !ed.handler && !ed.mode && clicks === 2) {
+    const hit = layerAt(doc, px, py)
+    if (hit >= 0 && doc.layers[hit]!.text) {
+      e.preventDefault()
+      return void editTextFromMove(ed, hit, px, py)
+    }
+  }
   // Move without a selection: the layer under the pointer becomes the active one and the
   // same drag moves it (Auto-select); Ctrl/⌘ moves the active layer instead;
   // a locked layer picked so is refused below
@@ -221,11 +230,45 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
         commitTransform(ed)
         return draw(ed)
       }
-    } else if (!ed.moving) startTransform(ed, 'move', false)
+    } else if (!ed.moving) startTransform(ed, 'move', false, e.altKey)
     if (!ed.moving) return
     const { corner, edge } = moveHit(ed, px, py)
-    ed.grab = { corner, edge, from: [px, py], quad: ed.moving.quad.map((c) => [...c]) as Quad, shift: e.shiftKey }
+    ed.grab = {
+      corner,
+      edge,
+      from: [px, py],
+      quad: ed.moving.quad.map((c) => [...c]) as Quad,
+      shift: e.shiftKey,
+      // Alt-drag without a selection moves a duplicate, made once the pointer moves
+      duplicate: e.altKey && !ed.moving.framed && !doc.selection,
+    }
   }
+}
+
+/** the Move tool's double-click on text layer `i`: the Text tool opens its box */
+async function editTextFromMove(ed: EditorState, i: number, px: number, py: number) {
+  if (i !== ed.doc.active || ed.doc.target !== 'pixels') selectLayer(ed, i)
+  await choose(ed, 'text')
+  if (ed.tool !== 'text') return
+  ed.backToMove = true
+  await textClick(ed, px, py)
+}
+
+/** the drag's offset; Shift keeps it horizontal, vertical or at 45° (the nearest of the eight directions) */
+function dragOffset(dx: number, dy: number, shift: boolean): [number, number] {
+  if (!shift || (!dx && !dy)) return [dx, dy]
+  const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4)
+  const d = dx * Math.cos(a) + dy * Math.sin(a)
+  return [Math.round(d * Math.cos(a) * 1e6) / 1e6, Math.round(d * Math.sin(a) * 1e6) / 1e6]
+}
+
+/** an Alt-drag's first move: the layer is duplicated and the drag goes on with the copy, its move joining the duplicate's step */
+function duplicateForMove(ed: EditorState) {
+  cancelTransform(ed)
+  ed.doc.duplicateLayer()
+  const join = ed.doc.history.last ?? null
+  const started = startTransform(ed, 'move', false)
+  if (started) ed.moving = { ...started, join }
 }
 
 /** the Move frame's corner or edge handle near a picture point (within `handleReach`), -1 for none */
@@ -269,7 +312,7 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
     const events = e.getCoalescedEvents?.() ?? [e]
     for (const ev of events.length ? events : [e]) {
       const [ex, ey] = toPicture(ed.view, ...local(ed, ev))
-      const [x, y] = stroke.smoother.push(ex, ey)
+      const [x, y] = stroke.smoother.push(ex, ey, pressureOf(ev))
       stroke.stroke.to(x, y, pressureOf(ev))
     }
     recomposite(ed, stroke.stroke.box)
@@ -290,10 +333,21 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
     return draw(ed)
   }
   if (grab && moving) {
-    const dx = px - grab.from[0]
-    const dy = py - grab.from[1]
+    let dx = px - grab.from[0]
+    let dy = py - grab.from[1]
+    if (grab.duplicate && (dx || dy)) {
+      grab.duplicate = false
+      const g = grab
+      duplicateForMove(ed)
+      ed.grab = g
+      if (!ed.moving) return draw(ed)
+      return onPointerMove(ed, e)
+    }
     if (grab.edge >= 0) moving.quad = moveEdge(grab.quad, grab.edge, dx, dy)
-    else if (grab.corner < 0) moving.quad = grab.quad.map(([x, y]) => [x + dx, y + dy]) as Quad
+    else if (grab.corner < 0) {
+      ;[dx, dy] = dragOffset(dx, dy, e.shiftKey)
+      moving.quad = grab.quad.map(([x, y]) => [x + dx, y + dy]) as Quad
+    }
     else if (e.shiftKey) {
       // even scale about the opposite corner
       const o = grab.quad[(grab.corner + 2) % 4]!
@@ -341,6 +395,10 @@ async function release(ed: EditorState, e: PointerEvent) {
     return draw(ed)
   }
   if (ed.stroke) {
+    // the pen catches up with the pointer: the stroke ends at the release point (Smoothing);
+    // the commit recomposites the picture
+    const end = ed.stroke.smoother.end()
+    if (end) ed.stroke.stroke.to(...end)
     doc.commit(ed.stroke.edit)
     ed.stroke = null
   }

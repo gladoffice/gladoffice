@@ -69,7 +69,9 @@ const frame = () => document.querySelector<HTMLIFrameElement>('[data-web-present
 
 /** the frame page's message to the editor */
 function fromFrame(data: unknown, from = frame()!) {
-  window.dispatchEvent(new MessageEvent('message', { data, source: from.contentWindow }))
+  window.dispatchEvent(
+    new MessageEvent('message', { data, source: from.contentWindow, origin: 'null' }),
+  )
   flushSync()
 }
 
@@ -117,7 +119,8 @@ describe('Present for websites and apps', () => {
     expect(build.calls).toEqual([{ kind: 'site' }])
     const el = frame()!
     expect(el.getAttribute('sandbox')).toBe('allow-scripts')
-    expect(el.src).toBe(new URL('web-present.html', document.baseURI).href)
+    // on the content origin, never the app's (docs/spec/architecture.md, Outside content)
+    expect(el.src).toMatch(/^http:\/\/localhost:\d+\/present\.html$/)
     expect(document.querySelector('[data-web-present]')?.getAttribute('data-web-present')).toBe(
       'site',
     )

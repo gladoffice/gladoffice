@@ -563,7 +563,7 @@ editor's own `import('./surface')` (so the chunk split stays in the editor's pac
 A failed import is tried again on the next call; after `dispose` every call replies
 `disposed`, and a surface that finishes loading after that is disposed at once; a
 method the loaded surface lacks replies `unsupported`; `execute` passes its call
-options (progress) through. Svg, Picture, Audio and the artboard editors (Slides,
+options (progress) through. SVG, Image, Audio and the artboard editors (Slides,
 Design, Video) use it. Acceptance (`packages/platform/tests/lazy-agent-surface.test.ts`):
 `nothing loads before the first call and the surface loads once`,
 `a failed load is tried again on the next call`,
@@ -925,7 +925,9 @@ fonts lists the families`).
   editor's own undo while it is the latest entry; otherwise `not-latest`.
 
 - **`info`** on a `.glad` gives its kind, name, size and page count, as for the other
-  formats (2026-10-28, MCP test pass).
+  formats (2026-10-28, MCP test pass). The CLI and the MCP tools read and write the `.glad`
+  package (2026-11-23; [ai.md](ai.md) › Outside agents: CLI and MCP › The file,
+  [editors/design.md](editors/design.md) › The .glad file).
 
 ### Slides charts and tables for outside agents (deck spec and slides ops)
 
@@ -1152,7 +1154,7 @@ its own file.
 | PDF                           | `pages`: one-based, up to 4 (default the page in view)                 | PDFium `renderPage` with annotations and forms; needs the copy permission like `pdf_read_pages` (`apps/pdf/src/app/ai/render-executor.ts`)                                                                                                                                                                                                                                                                                                                   |
 | Docs                          | `pages`: one-based, up to 4 (default the first page in view)           | the pagination preview's sheets through the PDF export's picture pipeline with their text (`sheetPictures`); a closed preview opens for the render and closes again (`apps/docs/src/renderer/ai/render.ts`)                                                                                                                                                                                                                                                  |
 | Sheets                        | nothing: the visible grid; `range` (A1 on the active sheet) or `print` | the grid: Univer's canvas with the floating charts and pictures drawn over it (WebKit taints that canvas: there the visible cells are laid out as printed instead; a background tab, whose grid has no size, lays the active sheet out as printed); `range`/`print`: the Print/Export PDF layout in a frame of its own (`preparePictureFrame`; the user's print frame is never used or removed), its first 4 pages (`apps/sheets/src/renderer/ai/render.ts`) |
-| Code & Text                   | nothing                                                                | the preview pane in view (Markdown, HTML, CSV: the frame through modern-screenshot's foreignObject SVG decoded in the editor's document; SVG: the picture). Offered only for a file type with a preview (`apps/code/src/agent/render.ts`)                                                                                                                                                                                                                    |
+| Code & Text                   | nothing                                                                | the preview pane at its size, from the top (Markdown, HTML, CSV: the preview's page, sanitised and with no script, drawn again in a hidden frame of the editor's document, as the shown preview is on the content origin (architecture.md, Outside content), then modern-screenshot's foreignObject SVG; SVG: the picture). Offered only for a file type with a preview (`apps/code/src/agent/render.ts`)                                                    |
 
 **The command line and MCP** (`gladoffice render`, the MCP `render`; 2026-10-28, MCP test
 pass: an outside agent could not see its own decks and designs). **Page numbers** (owner
@@ -1264,7 +1266,7 @@ leaves them out on request` (artboard), `render adds rulers to the PNGs on reque
   `Sheets render returns the first four printed pages and says how many there are`,
   `Sheets render refuses a malformed range and a grid that is not on screen`
 - `text render is offered only for a file type with a preview`,
-  `text render draws the preview frame in view`,
+  `text render draws the preview frame in view` (from the top),
   `text render draws an SVG preview at its own size`
 - Browser (`e2e/web/agent-render.spec.ts`, mocked provider; the picture in the
   provider request is decoded and must have ink): `render shows the AI a slide`,

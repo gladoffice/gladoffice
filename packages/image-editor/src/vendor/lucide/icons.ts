@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: ISC
 // Copyright (c) 2026 Lucide Icons and Contributors. See ./LICENSE.
-// Icon data copied verbatim from lucide 1.53.0, kept here so the picture editor shares no
+// Icon data copied verbatim from lucide 1.53.0, kept here so the image editor shares no
 // icon chunk with the editors (each shared module would add a request to their first open).
 
 export type IconNode = [string, Record<string, string>][]

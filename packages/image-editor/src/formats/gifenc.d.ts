@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The part of gifenc (MIT, https://github.com/mattdesl/gifenc) the picture editor's GIF
+// The part of gifenc (MIT, https://github.com/mattdesl/gifenc) the image editor's GIF
 // export uses. Declarations merge with the artboard's copy (no type aliases here).
 declare module 'gifenc' {
   export interface Encoder {

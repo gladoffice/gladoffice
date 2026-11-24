@@ -202,7 +202,7 @@ export default {
   reset: '重置',
   ok: '确定',
   history: '历史记录',
-  // picture library
+  // image library
   libraryOpen: '从图片库新建',
   libraryInsert: '从图片库插入',
   libraryButton: '图片库',
@@ -389,7 +389,7 @@ export default {
   editMask: '编辑蒙版',
   editText: '编辑文字',
   textStyle: '文字样式',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation)
   frames: '帧',
   animation: '动画',
   makeAnimation: '制作动画',

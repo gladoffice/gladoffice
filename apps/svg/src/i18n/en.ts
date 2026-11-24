@@ -29,6 +29,8 @@ export const en = {
   'menu.view.designMode': 'Design Mode',
   'menu.view.animateMode': 'Animate Mode',
   'menu.view.snap': 'Snap',
+  'menu.view.runScriptPreview': 'Run script preview',
+  'preview.close': 'Close preview',
   'menu.assets': 'Assets',
   'menu.assetsTip': 'Insert from SVG assets',
 
@@ -558,6 +560,9 @@ export const en = {
   'io.svg.scriptStripped': 'Scripts and event handlers were removed from the imported markup.',
   'io.svg.scriptPreserved':
     'A root-level <script> element was kept in the document header; it is not run in the editor.',
+  'io.svg.scriptSaved': "The file's own script is saved with it.",
+  'io.lottie.imported': 'Lottie animation imported.',
+  'io.lottie.previewOriginal': 'Preview original animation',
   'io.svg.changedOutside':
     'This file was changed in another app, so it opened from its drawing and its timeline animation was dropped.',
 

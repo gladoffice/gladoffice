@@ -203,7 +203,7 @@ export default {
   reset: 'איפוס',
   ok: 'אישור',
   history: 'היסטוריה',
-  // picture library
+  // image library
   libraryOpen: 'חדש מספריית התמונות',
   libraryInsert: 'הוספה מספריית התמונות',
   libraryButton: 'ספריית התמונות',
@@ -390,7 +390,7 @@ export default {
   editMask: 'עריכת מסכה',
   editText: 'עריכת טקסט',
   textStyle: 'סגנון טקסט',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation)
   frames: 'פריימים',
   animation: 'אנימציה',
   makeAnimation: 'יצירת אנימציה',

@@ -30,10 +30,10 @@ repository's scores were converted by `packages/music-library/scripts/compact-fo
   mean the same as none (a bar's `chords: []`, an empty `patterns` or section `mix`, an
   empty `slur`) and a lyric's `verse: 1` are written as absent.
 - `parseMusicFile` is the strict gate: text that does not follow the grammar below,
-  unknown keys, wrong types, an unknown `format`, a `schema` other than 1, unknown track
+  unknown keys (outside `extensions`, below), wrong types, an unknown `format`, a `schema` other than 1, unknown track
   ids in `notes` or `patterns`,
   notes for an auto track, duplicate ids, `form` naming an unknown section, a duration
-  outside the allowed set, a tuplet group that does not close, a grace note that is a
+  outside the allowed set, a tuplet group that does not close, a tie on a rest, a grace note that is a
   rest, tied or starts a tuplet, an ornament without the auxiliary its type needs,
   `hairpinText` without a starting hairpin, a two-note tremolo with no following
   event in its voice, `tempoAt` positions that are not increasing inside the bar, a
@@ -48,15 +48,31 @@ repository's scores were converted by `packages/music-library/scripts/compact-fo
   well-formed but questionable (a bar that is not full, a note out of an instrument's
   range, an unknown chord symbol, a parameter out of range) open, and `check` reports
   them.
-- A score has at most 512 bars per section, 64 sections and 256 form entries;
+- **Unknown fields and `extensions`** (owner decision, 2026-11-24; the same rule as
+  `.glad`). A key the format does not define is refused, and the error names its path
+  (`sections[1].extra: unknown field`), except inside an `extensions` object, which the
+  envelope, a track and a section may hold. Any JSON object there is kept verbatim on the
+  model (`MusicDoc.extensions`, `Track.extensions`, `Section.extensions`) and written back
+  on save as the object's last key, in the writer's layout (an object that fits in 96
+  characters on one line, numbers exactly as JSON writes them, not rounded); an empty
+  `{}` is kept too. It is never interpreted or validated beyond being a JSON object: no
+  op, render, check or export reads it, and the ops carry it through untouched; a
+  section or track copied by `duplicate_section` or `duplicate_track` takes a copy of its
+  `extensions`. The interchange formats (MusicXML, MIDI, ABC) and the clipboard, which
+  copies bars and notes, never sections or tracks, do not carry it. A new field the
+  format itself defines later always bumps `schema`; it never goes into `extensions`.
+- A score has at most 4096 bars per section (the library's longest is 943), 64 sections and 256 form entries;
   structural ops reject growth past these shared file limits atomically, including
   the form entry appended when a section is added or duplicated.
 
 ### The envelope
 
-Keys in this order; objects that fit in 96 characters are on one line, every element
-of an array of objects (a track, a deviation) is on one line, and every bar string is on
-its own line, so a change to one bar is a one-line diff.
+Keys in this order, two spaces of indent. An object or array that fits in 96 characters
+with its indent and key is on one line; an array that does not has one element per line,
+each on one line however long (a track, a deviation). Every entry of a per-bar list
+(`bars`, `notes`, `barPatterns`: a string or `null`) is on its own line, and an object
+holding one opens up, so a change to one bar is a one-line diff. The example is byte for
+byte what the writer writes.
 
 ```json
 {
@@ -70,7 +86,12 @@ its own line, so a change to one bar is a one-line diff.
     {"id": "melody", "name": "Violin", "kind": "notes", "instrument": {"preset": "violin", "params": {}}, "mix": {"gainDb": 0, "pan": 0, "reverbSend": 0.2, "mute": false, "solo": false}},
     {"id": "kick", "name": "Kick", "kind": "auto", "role": "drums", "pattern": "drums steps=0.9,0,0,0,0.7,0,0,0,0.9,0,0,0,0.7,0,0,0", "instrument": {"preset": "kick", "params": {}}, "mix": {"gainDb": -3, "pan": 0, "reverbSend": 0, "mute": false, "solo": false}}
   ],
-  "master": {"reverb": {"decay": 1.8, "preDelayMs": 20, "damping": 0.5, "wet": 0.18}, "driveDb": 1.6, "gainDb": 0, "limiter": true},
+  "master": {
+    "reverb": {"decay": 1.8, "preDelayMs": 20, "damping": 0.5, "wet": 0.18},
+    "driveDb": 1.6,
+    "gainDb": 0,
+    "limiter": true
+  },
   "sections": [
     {
       "id": "a",
@@ -85,7 +106,12 @@ its own line, so a change to one bar is a one-line diff.
           "A4/4 G4/4 F#4/4 E4/4;1) v2: D4/2 C#4/2"
         ]
       },
-      "barPatterns": {"kick": [null, "silent"]}
+      "barPatterns": {
+        "kick": [
+          null,
+          "silent"
+        ]
+      }
     }
   ]
 }
@@ -103,6 +129,8 @@ its own line, so a change to one bar is a one-line diff.
     pattern string per bar, or `null` where the bar does not override it.
   - `patterns` (the section's own overrides), `mix` and `cutTails`, as in the model, a
     pattern written as a pattern string.
+- The envelope, a track and a section end with their `extensions` when they have one
+  (Unknown fields and `extensions`, above).
 
 ### Bar strings
 
@@ -144,7 +172,10 @@ vel     = number                          ; 0 to 1; none: 1
 
 Pitches are spelled as the bar's key spells them (`pitchName`, the names `music_read`
 shows); any spelling of a pitch reads. A number is written as JSON writes it, rounded to
-six decimals.
+six decimals, and read only in JSON's number syntax (`-?(0|[1-9][0-9]*)(.[0-9]+)?`, then
+an optional exponent): `0x10`, `.5`, `+1`, `01` or `Infinity` is a grammar error. A
+whole number (a voice, a duration, a tuplet, a slur, a verse, a beat, a tremolo, an
+ending) is the same syntax without fraction or exponent, so it has no leading zero.
 
 | Mark                                                          | Model                                          |
 | ------------------------------------------------------------- | ---------------------------------------------- |
@@ -168,7 +199,8 @@ six decimals.
 | `lyric=Twin-`, `lyric2=-kle_`, one per verse, in order        | `lyric` (below)                                |
 | `blend`                                                       | `blend`                                        |
 
-A lyric is `lyric` (verse 1) or `lyricN=` (verse N), then the syllable: a leading `-`
+A lyric is `lyric=` (verse 1) or `lyricN=` (verse N, 2 or more), then the syllable;
+verse 1 has the one spelling, so `lyric1=` (or `lyric02=`) is not a mark: a leading `-`
 for `middle` and `end`, a trailing `-` for `begin` and `middle`, then `_` for `extend`
 (`Twin-` begin, `-kle-` middle, `-kle` end, `star` a whole word, `star_` a held word).
 
@@ -208,8 +240,11 @@ string`, `bar strings round-trip every bar mark and braced chord symbols`, `patt
 strings round-trip every role and silent`, `text with spaces, braces and backslashes is
 braced and escaped`, `a grammar error names the bar string and the token`, `pitches are
 spelled in the bar's key and any spelling reads`, `a JSON score of the old layout is
-refused`; (`packages/music-library/tests/compact-format.test.ts`): `every library piece
-and fixture reads back deep-equal from its own text`.
+refused`, `the spec's envelope example is exactly what the writer writes`, `numbers are
+JSON numbers and other number text is refused`, `a lyric of verse 1 is lyric=, and lyric1=
+is refused`, `a tie on a rest is refused`;
+(`packages/music-library/tests/compact-format.test.ts`): `every library piece and fixture
+reads back deep-equal from its own text`.
 
 ## Op catalog
 
@@ -385,7 +420,7 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
 | ----------------- | ----------------------------------------------------------- | ---------------------------------------------------------------- |
 | `add_track`       | `kind?`, `role?`, `drum?`, `preset?`, `name?`, `id?`, `at?` | add a notes track (default) or an auto track                     |
 | `delete_track`    | `track`                                                     | remove it with its notes and pattern overrides                   |
-| `duplicate_track` | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument and mix |
+| `duplicate_track` | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument, mix and extensions |
 | `move_track`      | `track`, `to`                                               | move it to 1-based place `to` in the track list                  |
 | `set_track_name`  | `track`, `name`                                             | rename it; its id, notes and sound stay                          |
 | `set_track_clef`  | `track`, `clef` (`null`: chosen again)                      | the clef its staff shows: treble, bass, alto or tenor            |
@@ -402,7 +437,8 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
   0 dB, reverb send 0.3. Ids are made from the name, unique (`id` must be free). An auto
   track needs a role other than `melody`. A score keeps at most 64 tracks and at least
   one; `add_track` and `duplicate_track` past 64 and `delete_track` of the last track
-  are rejected. `duplicate_track`'s copy keeps the name unless `name` is given.
+  are rejected. `duplicate_track`'s copy keeps the name unless `name` is given; it
+  takes a copy of the track's `extensions`, as `duplicate_section`'s copy takes the section's.
 - **Names** (`set_track_name`, owner, 2026-11-02). `name` is trimmed and then 1 to 80
   characters; a blank name is rejected. The track keeps its id, so ops that address it
   and pattern overrides are unaffected. The name is stored exactly as given: exports

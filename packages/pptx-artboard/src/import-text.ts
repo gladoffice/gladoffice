@@ -170,8 +170,8 @@ export function textElement(
   const columns = Math.min(16, Math.max(1, Math.round(body.numCol ?? 1)))
   const { paragraphs, source, edges } = textRuns(body, layout, ctx.pageIds)
   const all = paragraphs.flat()
-  // links belong to runs (or the whole element), never to the box's base style
-  const { href: _href, textTransform, ...base } = commonStyle(all)
+  // links and highlights belong to runs (or the whole element), never to the box's base style
+  const { href: _href, highlight: _highlight, textTransform, ...base } = commonStyle(all)
   const p0 = source.find((_, i) => paragraphs[i]!.some((r) => r.text)) ?? source[0]!
   if (all.some((r) => r.fontFamily !== base.fontFamily)) note(ctx, 'text.mixed-fonts', 'info')
   const runs = body.paragraphs.flatMap((p) => p.runs).filter((r) => !r.paraMark && r.text)

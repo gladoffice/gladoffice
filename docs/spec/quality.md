@@ -146,7 +146,7 @@ the shell page, so a parse on any of their page threads freezes the whole window
 | pdf                                     | PDFium WASM (`apps/pdf/src/engine/pdfium`) on the PDF page thread                                                                                | password and security errors have their own dialogs, others an error dialog; render size capped per page (`MAX_RASTER_PIXELS`); the text layer's own reader (`text/pdfdoc`) inflates a FlateDecode stream to at most 64 MiB, else reads it as unreadable (acceptance `a FlateDecode stream that inflates past 64 MB reads as unreadable, never held whole`); a 200 MiB warning only; no worker, no timeout                            |
 | md, html (Docs)                         | `importMarkdownFile` / `importHtml` (Tiptap, marked) on the Docs page thread                                                                     | raw HTML in Markdown refused; HTML parsed detached (no scripts, no requests); no size cap, no timeout                                                                                                                                                                                                                                                                                                                                 |
 | md, txt, code (Code & Text)             | `decodeText`, CodeMirror, `marked` + DOMPurify preview on the shell page                                                                         | non-text refused; the preview is a sandboxed frame with a CSP; no size cap                                                                                                                                                                                                                                                                                                                                                            |
-| .glad                                   | `parseGladOfficeFile` (`packages/artboard`) on the Design/Slides page thread                                                                     | hand-written schema check, unknown fields dropped; groups nest at most 64 deep                                                                                                                                                                                                                                                                                                                                                        |
+| .glad                                   | `readGlad` + `parseGladOfficeFile` (`packages/artboard`) on the Design/Slides page thread                                                        | `unzipCapped` (20,000 entries, 1 GiB an entry, 2 GiB in all; the stored `mimetype` first); hand-written schema check, unknown fields dropped; groups nest at most 64 deep                                                                                                                                                                                                                                                                                                                                                        |
 | .gladmusic, MusicXML, .mxl, MIDI, ABC   | `@gladoffice/music-core` on the shell page                                                                                                       | zod schema and reference checks; MusicXML refuses DTDs and entities, nests at most 100 tags; .mxl through zip-gate; MIDI at most 64 tracks, 4,096 bars and 200,000 notes                                                                                                                                                                                                                                                              |
 
 The CLI and MCP server use the same engines behind their own zip directory check
@@ -676,7 +676,7 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
   `FIRST_OPEN_MS`) are each editor's value on the batch36 build plus 3 %, rounded down to
   10 ms (2026-11-21; the owner build `b36-owner2`, PDF from candidate `dda59f0f7f`, which
   holds the PDF editor's own dictionaries merged after it): Docs 5,570, Sheets 15,420,
-  Slides and Design 8,440, PDF 11,270, Code 1,650, Music 2,390, Picture 860, SVG 1,270,
+  Slides and Design 8,440, PDF 11,270, Code 1,650, Music 2,390, Image 860, SVG 1,270,
   Audio 860, Hex 650, Calendar 680, Font 670, Archive and Notebook 660, Email 650, and
   E-book, Video, 3D model, DjVu & XPS and CAD drawing 630. The 3D editor has none yet (it is
   off in every Alpha build): the first build with it on fails until its measured value plus
@@ -1411,9 +1411,12 @@ inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escap
      for, the editor frames allowed it by `allow`), `no-cache` on the page; a hashed
      `assets/` script cached for a year as `immutable` without a joined `no-cache`; `sw.js` with `no-cache` and
      `Service-Worker-Allowed: /`.
-   - `web-present-headers`: `/web-present.html` and `/web-present` carry
-     `Cross-Origin-Resource-Policy: cross-origin` and Present's own CSP
-     (`default-src 'none'`, a script hash), not joined with the site's.
+   - `content-site-headers`: every page of the build's `dist-usercontent/` on the content
+     origin carries `Cross-Origin-Resource-Policy: cross-origin` and its own CSP
+     (`default-src 'none'`, script hashes, `sandbox allow-scripts` without same origin,
+     `frame-ancestors` the main site); anything else there is framed by no one; the main
+     site no longer serves `web-present.html` or `embed-frame.html` (architecture.md,
+     Outside content).
    - `missing-chunk`: a hashed chunk that does not exist is not answered as JavaScript.
    - `new-links`: `/new/doc` redirects to `/#/new/doc`.
    - `site-metadata`: `llms.txt`, `agents.md`, the `.glad` schema, the web manifest,
@@ -1608,7 +1611,7 @@ drafts of its own.
   notice. At most the last 1.2 s of edits (15 s in the cases below) are lost.
 - **Deferred captures.** A background capture waits while it would interrupt the user:
   Sheets while a cell is being edited or a pointer is down, Slides only while a pointer is
-  down (a drag), Docs while a header, footer or text box is edited in place, Picture while a
+  down (a drag), Docs while a header, footer or text box is edited in place, Image while a
   Mesh warp, Liquify, a Move frame or a text box is open (a capture would apply it; acceptance:
   `a background capture waits while a picture warp is open`). Design never
   waits. A text box being typed in on a slide or a design is captured as typed and stays

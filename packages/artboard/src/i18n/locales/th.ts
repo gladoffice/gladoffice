@@ -442,6 +442,7 @@ export default {
   'Fit width & height': 'พอดีความกว้างและความสูง',
   'Zoom level': 'ระดับการซูม',
   'Fit width': 'พอดีความกว้าง',
+  'Fit viewport': 'พอดีกรอบแสดงผล',
   'Could not load template': 'ไม่สามารถโหลดเทมเพลตได้',
   Retry: 'ลองอีกครั้ง',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2491,8 +2492,8 @@ export default {
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'แล็ปท็อป',
   'Preview height': 'ความสูงตัวอย่าง',
-  'Drag to change the preview height; double-click for the whole page':
-    'ลากเพื่อเปลี่ยนความสูงตัวอย่าง ดับเบิลคลิกเพื่อดูทั้งหน้า',
+  'Drag to change the preview height; double-click for the design height':
+    'ลากเพื่อเปลี่ยนความสูงตัวอย่าง ดับเบิลคลิกเพื่อใช้ความสูงของดีไซน์',
   'Fixed when scrolling': 'ตรึงขณะเลื่อน',
   'In place': 'ตำแหน่งเดิม',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':

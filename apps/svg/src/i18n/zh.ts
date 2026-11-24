@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': '设计模式',
   'menu.view.animateMode': '动画模式',
   'menu.view.snap': '吸附',
+  'menu.view.runScriptPreview': '运行脚本预览',
+  'preview.close': '关闭预览',
   'menu.assets': '素材',
   'menu.assetsTip': '从SVG素材库插入',
 
@@ -510,6 +512,9 @@ export default {
   'io.svg.cssUnsupported': '不支持的CSS规则已保留为样式表：{selectors}。',
   'io.svg.scriptStripped': '已从导入的标记中移除脚本和事件处理程序。',
   'io.svg.scriptPreserved': '文档头部保留了一个根级<script>元素，它不会在编辑器中运行。',
+  'io.svg.scriptSaved': '文件自带的脚本会随文件一并保存。',
+  'io.lottie.imported': 'Lottie动画已导入。',
+  'io.lottie.previewOriginal': '预览原始动画',
   'io.svg.changedOutside': '此文件已在其他应用中更改，因此从其绘图打开，时间轴动画已被丢弃。',
 
   'io.lottie.nonNumericAnimation': '节点“{node}”的动画“{property}”包含非数值，已跳过。',

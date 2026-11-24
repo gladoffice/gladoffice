@@ -3,7 +3,7 @@
 // /new?format=&style= from other sites.
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
+import { gladDocument } from './glad-file'
 import type { CanvasElement } from '../../packages/artboard/src/types'
 import { resolveStyle } from '../../packages/stylepick/src/engine/resolve'
 import { editor, fallbackFileApis } from './helpers'
@@ -60,7 +60,7 @@ test('/new?format=poster&style= opens a blank poster in the style', async ({ pag
   const download = await next
   const path = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(path)
-  const doc = parseGladOfficeFile(await readFile(path, 'utf8'))
+  const doc = await gladDocument(await readFile(path))
   const style = resolveStyle('ukiyo-e')
   expect([doc.width, doc.height]).toEqual([1296, 1728])
   expect(doc.design?.items.colour).toBe(style.items.colour)
@@ -88,7 +88,7 @@ test('/new?format=business-card&style= opens a blank business card in the style'
   const download = await next
   const path = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(path)
-  const doc = parseGladOfficeFile(await readFile(path, 'utf8'))
+  const doc = await gladDocument(await readFile(path))
   const style = resolveStyle('bauhaus')
   expect([doc.width, doc.height]).toEqual([525, 300])
   expect(doc.design?.items.colour).toBe(style.items.colour)

@@ -142,8 +142,8 @@ function fitAllZoom(vw: number, vh: number, width: number, height: number): numb
     Math.min((vw - across * 2) / width, (vh - down * 2) / height)
   return Math.max(z(FIT_MARGIN, FIT_TIGHT_MARGIN), z(FIT_TIGHT_MARGIN, FIT_MARGIN))
 }
-/** how a fit fills the canvas (`editor.fit`) */
-export type FitMode = 'auto' | 'page' | 'width'
+/** how a fit fills the canvas (`editor.fit`; 'viewport' fits a site's screen as 'page') */
+export type FitMode = 'auto' | 'page' | 'width' | 'viewport'
 export const MIN_ZOOM = 0.1
 export const MAX_ZOOM = 5
 
@@ -1394,10 +1394,10 @@ class EditorStore {
   /**
    * Fit the page to the viewport. 'auto' (a page or document coming up): all of it, but a
    * long web page fits its width, from the top; 'page' (Fit width & height): all of it;
-   * 'width': its width, from the top. Slides come up as 'page'. `shown` is the size drawn on
-   * the canvas when it is not the stored page's (a preview width). A canvas with no size yet
-   * (a restored tab mounting hidden) keeps the fit pending: it counts as fitted, so the
-   * first resize that gives it a size fits it.
+   * 'width': its width, from the top; 'viewport': `shown` whole (a website's screen). Slides
+   * come up as 'page'. `shown` is the size drawn on the canvas when it is not the stored
+   * page's (a preview width). A canvas with no size yet (a restored tab mounting hidden)
+   * keeps the fit pending: it counts as fitted, so the first resize that gives it a size fits it.
    */
   fit(
     mode: FitMode = 'auto',

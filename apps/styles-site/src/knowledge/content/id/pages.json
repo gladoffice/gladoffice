@@ -30,6 +30,12 @@
             "text": "**Penampil lain** di Beranda memuat sepuluh penampil dan **Hex**, yang menunjukkan isi berkas apa pun sebagai deretan byte, apa pun jenisnya (**Buka berkas dalam heksadesimal**)."
           },
           {
+            "text": "Pustaka templat menampilkan lebih dulu templat yang kemungkinan paling banyak dicari. Templat untuk acara tertentu naik urutan menjelang hari tersebut: mulai enam minggu sebelumnya untuk hari besar seperti Natal, Imlek, Black Friday, atau Diwali; dua minggu untuk kebanyakan acara lain; dan satu minggu untuk hari internasional dan hari peringatan yang bertujuan meningkatkan kesadaran. Jika suatu acara hanya dirayakan di wilayah tertentu, templatnya tidak naik sebanyak itu di wilayah lain. Wilayah diperkirakan berdasarkan bahasa browser Anda. Urutan dihitung di browser; tidak ada data yang dikirim."
+          },
+          {
+            "text": "Jika Anda tidak memasukkan kata pencarian, pustaka gambar, pustaka aset SVG, dan pustaka efek suara menampilkan semua item per kategori. Dalam setiap kategori, item yang dipakai oleh paling banyak templat tampil lebih dulu, disusul item terbaru. Saat Anda mencari, hasil yang paling cocok ditampilkan lebih dulu."
+          },
+          {
             "text": "Setiap kartu dan bagian di Beranda bisa disembunyikan atau dipindahkan. Item yang disembunyikan ada di menu **Tersembunyi**. Pengaturan › **Pulihkan tata letak bawaan Beranda** mengembalikan tata letak seperti saat pertama kali dibuka."
           },
           {
@@ -92,6 +98,23 @@
           },
           {
             "text": "Periksa ejaan dan Terjemahkan slide di bilah alat slide mengirim permintaan langsung ke penyedia. Karena itu, keduanya disembunyikan saat agen lokal dipilih sebagai penyedia."
+          }
+        ]
+      },
+      {
+        "h2": "Salin prompt ke alat AI Anda sendiri",
+        "paragraphs": [
+          "Beberapa layanan berlangganan AI tidak mengizinkan aplikasi lain mengendalikannya, tetapi Anda tetap bisa menempelkan prompt sendiri. Di **Pengaturan AI**, pilih penyedia **Salin prompt untuk alat AI saya sendiri (terhubung ke GladOffice melalui MCP)**. GladOffice tidak akan mengirim permintaan AI atau menjalankan agen. Setiap tindakan AI, termasuk Kirim di panel AI, hanya menyalin prompt untuk Anda tempel ke alat AI Anda. Alat itu membaca dan mengedit dokumen yang terbuka melalui server MCP GladOffice."
+        ],
+        "list": [
+          {
+            "text": "Prompt menyebutkan tab yang terbuka dan bagian yang dipilih, jika ada. Prompt juga menunjukkan alat GladOffice yang perlu dipakai dan diakhiri dengan permintaan Anda. Teks dokumen tidak pernah disertakan; alat AI membacanya sendiri. Setiap perubahan yang dibuat alat tersebut tercatat sebagai suntingan di tab yang terbuka dan dapat diurungkan."
+          },
+          {
+            "text": "Sebuah jendela menampilkan prompt. Anda dapat mengubahnya, lalu menyalinnya lagi dengan **Salin lagi**. Jendela menutup sendiri setelah 5 detik kecuali jika Anda mengarahkan penunjuk ke jendela itu atau mengetik di dalamnya. Jika penyalinan gagal, jendela menampilkan pesan dan tetap terbuka."
+          },
+          {
+            "text": "Alat AI Anda memerlukan konektor GladOffice yang disiapkan dengan `npx gladoffice setup`. Tab GladOffice harus tetap terbuka. Jika alat tidak dapat menjangkau tab itu, prompt memintanya menjelaskan cara menyambungkannya. Dengan penyedia ini, Periksa ejaan, Terjemahkan slide, dan Buat kode semantik disembunyikan, sama seperti saat menggunakan agen lokal. Penyedia ini tidak tersedia di aplikasi seluler."
           }
         ]
       },

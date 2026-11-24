@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
+import { strToU8, zipSync } from 'fflate'
+import { gladExportKind } from '../src/glad-export-kind'
 import { readFileSync } from 'node:fs'
 import {
   listHomeCategories,
@@ -9,7 +11,7 @@ import {
   editors,
   fileKind,
   gladKind,
-  gladExportKind,
+  learnGladKind,
   kindForFile,
   tileKind,
   formatBytes,
@@ -21,6 +23,7 @@ import {
 import { openWithChoices } from '../src/shell-registry'
 import { conversions } from '@gladoffice/platform/conversions'
 import type { EditorKind } from '@gladoffice/platform'
+import { gladFile, page } from './glad-file'
 
 // the cards and editors with 3D on: the tests below check every kind (scene3d.md, Feature switch)
 const homeCategories = listHomeCategories(true)
@@ -70,32 +73,47 @@ describe('file routing', () => {
     expect(fileKind('program.exe', 'application/octet-stream')).toBeUndefined()
     expect(fileKind('')).toBeUndefined()
   })
-  it('a .glad deck opens in Slides and every other kind in Design', () => {
-    const file = (doc: object) => ({
+  it('a .glad deck opens in Slides and every other kind in Design', async () => {
+    const file = async (doc: object) => ({
       name: 'Talk.glad',
-      mimeType: 'application/vnd.gladoffice+json',
-      bytes: new TextEncoder().encode(JSON.stringify(doc)),
+      mimeType: 'application/vnd.gladoffice.design+zip',
+      bytes: await gladFile(doc),
     })
-    expect(kindForFile(file({ schema: 3, kind: 'deck', pages: [] }))).toBe('slides')
-    expect(kindForFile(file({ schema: 3, pages: [], kind: 'site' }))).toBe('design')
-    expect(kindForFile(file({ schema: 3, pages: [] }))).toBe('design')
+    expect(kindForFile(await file({ kind: 'deck' }))).toBe('slides')
+    expect(kindForFile(await file({ kind: 'site' }))).toBe('design')
+    expect(kindForFile(await file({}))).toBe('design')
     // a text that only mentions a deck is not one
-    const quoted = { schema: 3, pages: [{ elements: [{ text: '"kind":"deck"' }] }] }
-    expect(kindForFile(file(quoted))).toBe('design')
+    const quoted = { pages: [{ ...page, elements: [{ text: '"kind":"deck"' }] }] }
+    expect(kindForFile(await file(quoted))).toBe('design')
+    // plain JSON (schema 3) is no .glad any more (design.md, The .glad file)
+    const json = new TextEncoder().encode(JSON.stringify({ schema: 3, kind: 'deck', pages: [] }))
+    expect(gladKind(json)).toBeUndefined()
   })
-  it('a website or app shows the Website & App tile and a deck the Slides one', () => {
-    const bytes = (doc: object) => new TextEncoder().encode(JSON.stringify(doc))
-    expect(gladKind(bytes({ schema: 3, pages: [], kind: 'site' }))).toBe('site')
-    expect(gladKind(bytes({ schema: 3, kind: 'app', pages: [] }))).toBe('app')
-    expect(gladKind(bytes({ schema: 3, pages: [] }))).toBeUndefined()
+  it('a deck without a kind entry opens in Slides once its document.json is read', async () => {
+    // a package another tool wrote: mimetype first, then only document.json
+    const doc = { schema: 4, id: 'd', name: 'Deck', width: 1920, height: 1080, pages: [page] }
+    const bytes = zipSync({
+      mimetype: [strToU8('application/vnd.gladoffice.design+zip'), { level: 0 }],
+      'document.json': strToU8(JSON.stringify({ ...doc, kind: 'deck' })),
+    })
+    expect(gladKind(bytes)).toBeUndefined()
+    await learnGladKind(bytes)
+    expect(gladKind(bytes)).toBe('deck')
+    // a copy of the same bytes is the same file
+    expect(kindForFile({ name: 'deck.glad', mimeType: '', bytes: bytes.slice() })).toBe('slides')
+  })
+
+  it('a website or app shows the Website & App tile and a deck the Slides one', async () => {
+    expect(gladKind(await gladFile({ kind: 'site' }))).toBe('site')
+    expect(gladKind(await gladFile({ kind: 'app' }))).toBe('app')
+    expect(gladKind(await gladFile({}))).toBeUndefined()
+    expect(gladKind(await gladFile({ kind: 'design' }))).toBeUndefined()
     // a document that does not say exports as the artboard reads it (Batch convert's targets)
-    expect(gladExportKind(bytes({ schema: 3, pages: [{}], width: 800, height: 600 }))).toBe(
-      'design',
-    )
-    expect(gladExportKind(bytes({ schema: 3, pages: [{}, {}], width: 1920, height: 1080 }))).toBe(
-      'deck',
-    )
-    expect(gladExportKind(bytes({ schema: 3, pages: [], kind: 'site' }))).toBe('site')
+    expect(await gladExportKind(await gladFile({ width: 800, height: 600 }))).toBe('design')
+    const twoSlides = { pages: [page, { ...page, id: 'p2' }], width: 1920, height: 1080 }
+    expect(await gladExportKind(await gladFile(twoSlides))).toBe('deck')
+    expect(await gladExportKind(await gladFile({ kind: 'site' }))).toBe('site')
+    expect(await gladExportKind(new TextEncoder().encode('{"pages":[]}'))).toBeUndefined()
     expect(tileKind('design', 'site')).toBe('web')
     expect(tileKind('design', 'app')).toBe('web')
     expect(tileKind('design', 'deck')).toBe('slides')
@@ -103,29 +121,23 @@ describe('file routing', () => {
     expect(tileKind('slides', 'deck')).toBe('slides')
     expect(tileKind('docs', 'site')).toBe('docs')
   })
-  it('a video tab takes the video tile and colour', () => {
+  it('a video tab takes the video tile and colour', async () => {
     // a video is a design document (video.md, 2): its tab and recent file show Video's tile,
     // never the Video viewer's (the viewer keeps its own neutral tile)
-    const bytes = (doc: object) => new TextEncoder().encode(JSON.stringify(doc))
-    expect(gladKind(bytes({ schema: 3, kind: 'video', pages: [] }))).toBe('video')
+    const video = await gladFile({ kind: 'video' })
+    expect(gladKind(video)).toBe('video')
     expect(tileKind('design', 'video')).toBe('movie')
     expect(tileKind('video')).toBe('video')
-    expect(kindForFile({ name: 'clip.glad', mimeType: '', bytes: bytes({ kind: 'video' }) })).toBe(
-      'design',
-    )
+    expect(kindForFile({ name: 'clip.glad', mimeType: '', bytes: video })).toBe('design')
   })
-  it("a deck's video clip does not make the deck a video", () => {
+  it("a deck's video clip does not make the deck a video", async () => {
     // a media element names its own kind ("video" or "audio"); only the document's counts
-    const bytes = (doc: object) => new TextEncoder().encode(JSON.stringify(doc))
-    const deck = {
-      schema: 3,
-      pages: [{ elements: [{ type: 'media', kind: 'video' }] }],
-      kind: 'deck',
-    }
-    expect(gladKind(bytes(deck))).toBe('deck')
-    expect(kindForFile({ name: 'Media.glad', mimeType: '', bytes: bytes(deck) })).toBe('slides')
-    const design = { schema: 3, pages: [{ elements: [{ type: 'media', kind: 'video' }] }] }
-    expect(gladKind(bytes(design))).toBeUndefined()
+    const clip = { type: 'media', kind: 'video', src: 'https://example.com/a.mp4' }
+    const deck = await gladFile({ pages: [{ ...page, elements: [clip] }], kind: 'deck' })
+    expect(gladKind(deck)).toBe('deck')
+    expect(kindForFile({ name: 'Media.glad', mimeType: '', bytes: deck })).toBe('slides')
+    const design = await gladFile({ pages: [{ ...page, elements: [clip] }] })
+    expect(gladKind(design)).toBeUndefined()
   })
   it('an unknown text file opens in Code & Text; binary data never does', () => {
     const text = new TextEncoder().encode('key = value\n')
@@ -408,7 +420,7 @@ describe('Home categories', () => {
       own.flatMap((e) =>
         e.targets
           // dedicated converters (Make PDF; the picture batch on drawings) are not the
-          // editor's own; the picture batch is Picture's own Save As codecs
+          // editor's own; the picture batch is Image's own Save As codecs
           .filter(
             (t) =>
               t.via === 'save' ||
@@ -602,7 +614,7 @@ describe('Open with', () => {
   })
 })
 
-it('an svg opens in the SVG editor by default and File › Open with offers Code & Text and Picture', async () => {
+it('an svg opens in the SVG editor by default and File › Open with offers Code & Text and Image', async () => {
   const { rememberEditor } = await import('../src/file-kind')
   const markup = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>')
   const logo = { name: 'Logo.SVG', mimeType: 'image/svg+xml', bytes: markup }

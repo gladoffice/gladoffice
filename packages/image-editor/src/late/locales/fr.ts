@@ -45,4 +45,5 @@ export default {
   rasterize: 'Pixelliser',
   rasterizeQuestion:
     'Pour continuer, vous devez pixelliser ce calque de forme. Sa forme ne sera alors plus modifiable.',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

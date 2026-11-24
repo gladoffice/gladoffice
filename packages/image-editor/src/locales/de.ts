@@ -206,7 +206,7 @@ export default {
   reset: 'Zurücksetzen',
   ok: 'OK',
   history: 'Protokoll',
-  // picture library
+  // image library
   libraryOpen: 'Neu aus der Bildbibliothek',
   libraryInsert: 'Aus der Bildbibliothek einfügen',
   libraryButton: 'Bildbibliothek',
@@ -395,7 +395,7 @@ export default {
   editMask: 'Maske bearbeiten',
   editText: 'Text bearbeiten',
   textStyle: 'Textstil',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation)
   frames: 'Einzelbilder',
   animation: 'Animation',
   makeAnimation: 'Animation erstellen',

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's state (docs/spec/image-editor.md, Code layout): what `ImageEditor.svelte`
+// The image editor's state (docs/spec/image-editor.md, Code layout): what `ImageEditor.svelte`
 // keeps for its life, created once by the component. The modules beside it act on it.
 import { untrack, type Component } from 'svelte'
 import { IS_MAC } from '@gladoffice/i18n'
@@ -209,8 +209,17 @@ export class EditorState {
     edit: TileEdit
     framed: boolean
     steps: Adjustments<Quad>
+    /** an Alt-drag with a selection: the selected pixels stay where they were */
+    copy: boolean
+    /** an Alt-drag without a selection: the duplicate's step, which the move joins */
+    join: Step | null
   } | null>(null)
-  grab: { corner: number; edge: number; from: Point; quad: Quad; shift: boolean } | null = null
+  /** a drag of the Move tool; `duplicate`: an Alt-drag without a selection, the layer duplicated once the pointer moves */
+  grab: { corner: number; edge: number; from: Point; quad: Quad; shift: boolean; duplicate?: boolean } | null = null
+  /** the Move tool's double-click opened a text: the Move tool comes back when its box closes */
+  backToMove = false
+  /** the active layer's bounds the Move tool outlines, found again when the picture changes */
+  boundsOf: { version: number; layer: Layer; visible: boolean; box: Box | null } | null = null
   /** the last arrow-key nudge of the Move tool: when, and its undo step */
   nudged: { time: number; step: Step | null } = { time: -Infinity, step: null }
   /** the last nudge of the free transform's frame (a run of them is one adjustment) */

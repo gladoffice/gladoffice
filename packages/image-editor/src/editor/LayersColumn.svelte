@@ -198,7 +198,7 @@
   }
   .pe-layers-head :global(.gladoffice-slider-input) {
     box-sizing: border-box;
-    width: 3.4em;
+    width: 4em;
     height: 28px;
   }
   /* the rows of both lists (the full panel's too), like Photoshop's: about 38 px, the eye,

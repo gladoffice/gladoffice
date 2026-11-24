@@ -440,6 +440,7 @@ export default {
   'Fit width & height': '适应宽高',
   'Zoom level': '缩放级别',
   'Fit width': '适应宽度',
+  'Fit viewport': '适应视口',
   'Could not load template': '无法加载模板',
   Retry: '重试',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2434,8 +2435,8 @@ export default {
   '{name}: {width} × {height} px': '{name}：{width} × {height}像素',
   Laptop: '笔记本电脑',
   'Preview height': '预览高度',
-  'Drag to change the preview height; double-click for the whole page':
-    '拖动调整预览高度；双击显示整页',
+  'Drag to change the preview height; double-click for the design height':
+    '拖动调整预览高度；双击恢复设计高度',
   'Fixed when scrolling': '滚动时固定',
   'In place': '原位',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':

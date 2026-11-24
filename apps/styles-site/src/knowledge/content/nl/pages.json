@@ -30,6 +30,12 @@
             "text": "Onder **Andere viewers** op Start staan tien viewers en **Hex**. Daarmee bekijk je elk type bestand als bytes (**Bestand openen als hex**)."
           },
           {
+            "text": "De sjabloonbibliotheek begint met sjablonen die de meeste mensen waarschijnlijk zoeken. Sjablonen voor een bepaalde gelegenheid schuiven omhoog naarmate die dag dichterbij komt. Dat begint zes weken van tevoren voor belangrijke dagen zoals Kerstmis, Chinees Nieuwjaar, Black Friday en Diwali, twee weken van tevoren voor de meeste andere dagen en één week van tevoren voor internationale dagen en dagen die aandacht vragen voor een bepaald onderwerp. Bij gelegenheden die maar in enkele regio’s worden gevierd, schuiven de sjablonen elders minder ver omhoog. Hiervoor telt de taal van je browser. Je browser bepaalt de volgorde; er wordt niets verstuurd."
+          },
+          {
+            "text": "Zonder zoektermen tonen de bibliotheken voor afbeeldingen, SVG-elementen en geluidseffecten alle items, categorie voor categorie. Binnen elke categorie komen eerst de items die in de meeste sjablonen worden gebruikt, daarna de nieuwste. Bij een zoekopdracht komen de beste overeenkomsten bovenaan."
+          },
+          {
             "text": "Je kunt elke kaart en sectie op Start verbergen of verplaatsen. Verborgen onderdelen vind je in het menu **Verborgen**. Met Instellingen › **Standaardindeling van Start herstellen** keer je terug naar de indeling van het eerste bezoek."
           },
           {
@@ -92,6 +98,23 @@
           },
           {
             "text": "Spelling controleren en Dia vertalen op de diawerkbalk benaderen een aanbieder rechtstreeks. Daarom zijn ze verborgen zolang een lokale agent als aanbieder is ingesteld."
+          }
+        ]
+      },
+      {
+        "h2": "Kopieer de prompt naar je eigen AI-tool",
+        "paragraphs": [
+          "Bij sommige AI-abonnementen mag een andere app de AI niet aansturen, maar kun je wel zelf een prompt plakken. Kies in **AI-instellingen** de aanbieder **Prompt kopiëren voor mijn eigen AI-tool (via MCP verbonden met GladOffice)**. GladOffice verstuurt dan geen AI-verzoek en start geen agent. Elke AI-actie, ook Verzenden in het AI-paneel, kopieert een prompt die je in je AI-tool kunt plakken. Die leest en bewerkt het geopende document via de MCP-server van GladOffice."
+        ],
+        "list": [
+          {
+            "text": "De prompt vermeldt het geopende tabblad en wat je eventueel hebt geselecteerd. Er staat in welke GladOffice-gereedschappen de AI moet gebruiken en hij eindigt met je verzoek. De tekst van het document staat er nooit in: die leest je AI-tool zelf. Elke wijziging van de tool is een bewerking in het geopende tabblad die je met Ongedaan maken kunt terugdraaien."
+          },
+          {
+            "text": "In een venster zie je de prompt. Je kunt die aanpassen en met **Opnieuw kopiëren** nogmaals kopiëren. Het venster sluit na 5 seconden vanzelf, tenzij je de aanwijzer erboven houdt of erin typt. Als het kopiëren mislukt, meldt het venster dat en blijft het open."
+          },
+          {
+            "text": "Je AI-tool heeft de GladOffice-connector nodig. Stel die in met `npx gladoffice setup` en laat het GladOffice-tabblad open. Kan de tool het tabblad niet bereiken, dan vraagt de prompt de tool om uit te leggen hoe je verbinding maakt. Met deze aanbieder zijn Spelling controleren, Dia vertalen en Semantische code genereren verborgen, net als bij een lokale agent. In de mobiele app is deze aanbieder niet beschikbaar."
           }
         ]
       },

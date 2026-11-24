@@ -44,4 +44,5 @@ export default {
   rasterize: 'Растрировать',
   rasterizeQuestion:
     'Чтобы продолжить, растрируйте слой-фигуру. После этого фигуру нельзя будет редактировать.',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

@@ -204,7 +204,7 @@ export default {
   reset: 'Сбросить',
   ok: 'ОК',
   history: 'История',
-  // picture library
+  // image library
   libraryOpen: 'Создать из библиотеки изображений',
   libraryInsert: 'Вставить из библиотеки изображений',
   libraryButton: 'Библиотека изображений',
@@ -393,7 +393,7 @@ export default {
   editMask: 'Редактировать маску',
   editText: 'Редактировать текст',
   textStyle: 'Стиль текста',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation)
   frames: 'Кадры',
   animation: 'Анимация',
   makeAnimation: 'Создать анимацию',

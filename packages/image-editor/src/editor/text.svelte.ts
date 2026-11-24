@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's text box (docs/spec/image-editor.md, Code layout).
+// The image editor's text box (docs/spec/image-editor.md, Code layout).
 import { recomposite } from './canvas'
 import type { EditorState } from './state.svelte'
 
@@ -16,6 +16,11 @@ export function dropText(ed: EditorState) {
   }
   ed.textLayer = null
   ed.text = null
+  // a text opened by the Move tool's double-click: the Move tool comes back (Tools › Move)
+  if (ed.backToMove) {
+    ed.backToMove = false
+    ed.tool = 'move'
+  }
 }
 export async function commitText(ed: EditorState) {
   const current = ed.text

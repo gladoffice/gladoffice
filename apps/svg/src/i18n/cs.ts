@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'Režim návrhu',
   'menu.view.animateMode': 'Režim animace',
   'menu.view.snap': 'Přichytávání',
+  'menu.view.runScriptPreview': 'Spustit náhled se skriptem',
+  'preview.close': 'Zavřít náhled',
   'menu.assets': 'Grafiky',
   'menu.assetsTip': 'Vložit z SVG grafik',
 
@@ -530,6 +532,9 @@ export default {
     'Skripty a obslužné rutiny událostí byly z importovaného kódu odstraněny.',
   'io.svg.scriptPreserved':
     'Prvek <script> na kořenové úrovni byl ponechán v záhlaví dokumentu; v editoru se nespouští.',
+  'io.svg.scriptSaved': 'Vlastní skript souboru se uloží spolu s ním.',
+  'io.lottie.imported': 'Animace Lottie byla importována.',
+  'io.lottie.previewOriginal': 'Náhled původní animace',
   'io.svg.changedOutside':
     'Tento soubor byl změněn v jiné aplikaci, a proto se otevřel z kresby a animace na časové ose byla zahozena.',
 

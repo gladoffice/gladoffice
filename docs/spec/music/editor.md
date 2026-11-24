@@ -600,10 +600,18 @@ left to write (`apps/music/src/starter.ts`). While no notes track has a note, a 
 says so and offers **Open the example song** and **Music library…**. This banner and
 the Suggest chords banner lie over the top edge of the score area instead of taking a
 row above it, so the staff never moves under the pointer when one appears or goes (the
-first note written removes the empty-melody banner). Tests: `starts a
+first note written removes the empty-melody banner). Each banner ends with a × button
+(owner, 2026-11-24): the shared dialog close button (`gladoffice-dialog-close`,
+`@gladoffice/ui/dialog-frame.css`) named Close (`close`), a real button in the tab order.
+The × on the empty-melody banner hides it for as long as the editor stays open; the
+dismissal is not stored, as the shell's notices are not, so the banner shows again the
+next time an empty song is opened. The × on the Suggest chords banner is Cancel: it drops
+the preview with the banner. Tests: `starts a
 new song from a starter that plays: chords and accompaniment, no melody`
 (`apps/music/tests/mount.test.ts`), `the melody and suggestion banners overlay the score
-instead of pushing it down` (`apps/music/tests/ui2.test.ts`).
+instead of pushing it down`, `each banner closes with its × button`
+(`apps/music/tests/ui2.test.ts`). E2E (`e2e/web/music-entry.spec.ts`): `the empty-melody
+banner closes with its × button and the staff stays put`.
 
 - **One name** (owner decision #38, 2026-11-14): a new document is "Untitled song" in
   the tab (the shell's `untitled_music`), the page title and the saved file

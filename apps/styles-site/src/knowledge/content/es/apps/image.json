@@ -36,17 +36,17 @@
     {
       "glyph": "layers",
       "title": "Capas, máscaras y estilos de capa",
-      "text": "Añade, duplica, reordena, oculta, agrupa y combina capas, cada una con su propia opacidad y uno de los 16 modos de fusión. Puedes usar máscaras y capas de ajuste. **Estilo de capa** añade una sombra paralela, un contorno, un resplandor exterior o una superposición de color que se conserva al seguir editando."
+      "text": "Añade, duplica, reordena, oculta, agrupa y combina capas, cada una con su propia opacidad y uno de los 16 modos de fusión. Puedes usar máscaras y capas de ajuste. **Estilo de capa** añade una sombra paralela, un contorno, un resplandor exterior o una superposición de color. El efecto se adapta a los cambios posteriores. El candado junto al icono del ojo impide cambiar los píxeles y la posición de la capa hasta que la desbloquees. Aunque esté bloqueada, puedes seleccionarla, ocultarla, cambiarle el nombre y moverla dentro de la lista. El formato PSD conserva el bloqueo. El modo de fusión y la opacidad de la capa se ajustan encima de la lista."
     },
     {
       "glyph": "lasso",
       "title": "Selecciones",
-      "text": "Rectángulo, elipse, lazo, lazo poligonal, lazo magnético, selección por color y selección rápida, además de Selección › Seleccionar sujeto. La herramienta Pluma dibuja un trazado que se convierte en selección, relleno o trazo. Mayús añade a una selección; Alt resta."
+      "text": "Para seleccionar, tienes el rectángulo, la elipse, el lazo, el lazo poligonal, el lazo magnético, la selección por color y la selección rápida, además de Selección › Seleccionar sujeto. La herramienta Pluma dibuja un trazado que puedes convertir en selección, relleno o trazo. Shift añade a la selección y Alt resta. La selección se guarda en el historial: Deshacer y Rehacer recuperan el contorno junto con los píxeles. Cada selección nueva se puede deshacer por separado."
     },
     {
       "glyph": "brush",
       "title": "Pinceles y herramientas de pintura",
-      "text": "Pincel, borrador, dedo, bote de pintura, degradado, formas, desenfocar, enfocar, sobreexponer y subexponer. La presión del lápiz cambia el tamaño del pincel."
+      "text": "Pincel, borrador, dedo, bote de pintura, degradado, formas, desenfoque, enfoque, sobreexposición y subexposición. La presión del lápiz cambia el tamaño del pincel. Con las herramientas de pincel, el puntero muestra el contorno del pincel a su tamaño y con el zoom actual. Si activas **Suavizado**, el trazo sigue al puntero como si estuviera unido a él por un hilo: la línea queda uniforme aunque te tiemble la mano. Al 0 %, pintas justo donde está el puntero."
     },
     {
       "glyph": "bandage",
@@ -69,6 +69,11 @@
       "text": "**Imagen › Reconocer texto (OCR)…** lee el texto de la selección o de toda la imagen en uno de los 21 idiomas, con el inglés siempre incluido. Copia el resultado con un clic o usa **Añadir como capas de texto** para tener una capa de texto editable por línea, sobre el original. Se recuerda el idioma elegido y la herramienta OCR de PDF también lo usa de inicio."
     },
     {
+      "glyph": "move",
+      "title": "Mover, pegar y ajustar el zoom",
+      "text": "Con la herramienta Mover, al pulsar sobre el lienzo seleccionas la primera capa, contando desde arriba, que tiene un píxel visible bajo el puntero. Arrastra sin soltar para moverla. Mantén pulsada Ctrl (⌘ en Mac) para mover en su lugar la capa activa. Si hay una selección, al arrastrar mueves los píxeles seleccionados. Al pegar una imagen, esta se convierte en la capa activa; si queda fuera de la vista, la vista se desplaza para mostrarla. Lo que copies en este editor se vuelve a pegar en su posición original. **Edición › Pegar en la posición original** (Ctrl+Shift+V) conserva esas coordenadas en cualquier imagen. Mano y Zoom están en la barra inferior junto a los controles de zoom. También puedes seleccionarlos con H y Z. Mantén pulsado el botón Zoom para elegir entre acercar y alejar."
+    },
+    {
       "glyph": "crop",
       "title": "Recortar, girar, cambiar de tamaño y deformar",
       "text": "Recorta con una proporción libre o fija y endereza hasta 45°. **Imagen › Girar según ángulo…** gira la imagen en cualquier ángulo y amplía el lienzo para que quepa la imagen. Tamaño de imagen…, Tamaño de lienzo… y Ajustar lienzo al contenido cambian sus dimensiones. Con la herramienta Mover, **Transformar** (Ctrl+Alt+Shift+T) cambia la escala de una capa o permite arrastrar sus esquinas para cambiar la perspectiva. **Deformar** la dobla mediante una cuadrícula y Filtro › Licuar desplaza, gira, contrae o expande partes de la imagen."
@@ -76,12 +81,12 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Ajustes de color y filtros",
-      "text": "El menú Imagen incluye Brillo/contraste, Tono/saturación, Curvas, Niveles, Equilibrio de color, Blanco y negro, Filtro fotográfico, Mezclador de canales, Color selectivo, Temperatura y matiz, HSL por color, Umbral, Mapa de degradado, Invertir colores y Desaturar, con vista previa en directo. La mayoría también funcionan como capas de ajuste que puedes modificar después. El menú Filtro añade desenfoques, Máscara de enfoque, Paso alto, ruido, Mediana, Pixelar, Relieve y Hallar bordes."
+      "text": "El menú Imagen incluye brillo/contraste, tono/saturación, curvas, niveles, equilibrio de color, blanco y negro, filtro de fotografía, mezclador de canales, corrección selectiva de color, temperatura y matiz, HSL por color, umbral, mapa de degradado, invertir colores y desaturar, con vista previa en tiempo real. La mayoría funcionan también como capas de ajuste que puedes modificar después. El menú Filtro añade desenfoques, máscara de enfoque, paso alto, ruido, mediana, pixelado, relieve y detección de bordes. En la barra de opciones y en los cuadros de ajustes, filtros y estilo de capa, cada control deslizante con un número es también un campo numérico: escribe un valor o pulsa su flecha para abrir el control deslizante."
     },
     {
       "glyph": "type",
       "title": "Texto",
-      "text": "Pulsa para escribir con cualquier fuente de la lista, en cualquier tamaño y color, en negrita o no, horizontal o verticalmente, con contorno y sombra. El texto se convierte en una capa propia."
+      "text": "Haz clic para escribir en el tamaño y color que quieras, en negrita o no, en horizontal o de arriba abajo, con trazo y sombra. **Fuente** abre el mismo selector que el editor de gráficos vectoriales SVG: puedes buscar entre todas las fuentes de GladOffice y las de tu dispositivo. El cuadro de texto sigue abierto mientras cambias sus opciones. El texto forma su propia capa."
     },
     {
       "glyph": "film",

@@ -5,7 +5,7 @@ import { expect, test, type FrameLocator, type Page, type TestInfo } from '@play
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { CanvasElement, ImageElement } from '../../packages/artboard/src/types'
-import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
+import { gladDocument } from './glad-file'
 import { fallbackFileApis, useTemplate } from './helpers'
 
 const TEMPLATE = 'De Hooiberg, A Season Together'
@@ -33,7 +33,7 @@ async function saved(page: Page, frame: FrameLocator, testInfo: TestInfo) {
   const download = await next
   const path = testInfo.outputPath(`${++saves}-${download.suggestedFilename()}`)
   await download.saveAs(path)
-  return parseGladOfficeFile(await readFile(path, 'utf8'))
+  return await gladDocument(await readFile(path))
 }
 
 /** the document's pictures (role `picture`) by id, in page order (a new document has new ids) */

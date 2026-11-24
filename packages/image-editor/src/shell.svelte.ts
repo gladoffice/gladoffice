@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The Picture editor kind (docs/spec/image-editor.md): opens and saves local pictures in
+ * The Image editor kind (docs/spec/image-editor.md): opens and saves local pictures in
  * a normal tab, with the shared File menu and Quick access.
  */
 import { mount, unmount } from 'svelte'
@@ -168,7 +168,7 @@ export async function mountEditor(
     // a new, blank image shows the start card (docs/spec/image-editor.md, Start card)
     ...(original ? {} : { start: { open: () => context.request?.('open') } }),
   })
-  // Export frames… (docs/spec/image-editor.md, Full picture editor → Formats): the layers
+  // Export frames… (docs/spec/image-editor.md, Full image editor → Formats): the layers
   // as PNGs in one ZIP, through the shell's export; the module and fflate load on use
   // as a long job, its notice paints before the work starts and stays until the ZIP is out
   async function exportFrames() {
@@ -272,7 +272,7 @@ export async function mountEditor(
   let saidFlat = false
 
   // the save options chosen last on Save As for this file, by type, kept for Save and an
-  // AI's save (docs/spec/image-editor.md, Full picture editor → Formats, Save options)
+  // AI's save (docs/spec/image-editor.md, Full image editor → Formats, Save options)
   const chosen = new Map<SaveType, SaveOptions>()
   const saveOptions = () => import('./formats/save-options')
   /** where the card starts for `type`: the options chosen last for this file and type, else the defaults */

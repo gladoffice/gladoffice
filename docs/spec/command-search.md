@@ -191,8 +191,8 @@ search's own code in every editor (the editors' toast hosts differ).
   through its aliases ("align left" finds Position), so its contents are not typed into the
   adapter.
 - **Menu buttons' rows** (owner, 2026-11-23): a menu button whose menu's rows are the
-  commands, not the button (a picture editor rail group with more than one tool, the zoom
-  group's Zoom in the picture editor and SVG Vector) carries `aria-haspopup="menu"` and no
+  commands, not the button (a image editor rail group with more than one tool, the zoom
+  group's Zoom in the image editor and SVG Vector) carries `aria-haspopup="menu"` and no
   `data-command`, so it is no command of its own; its rows carry the `data-command`s. The
   adapter lists the rows in `menuRows` (each button's selector and its rows, drawn only while
   the menu is open): every tool of the group (Rectangle select, Ellipse select, …) and Zoom in

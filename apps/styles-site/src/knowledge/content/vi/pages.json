@@ -30,6 +30,12 @@
             "text": "**Trình xem khác** trên trang chủ liệt kê mười trình xem và **Hex**, công cụ hiển thị các byte của bất kỳ tệp nào, bất kể loại tệp (**Mở tệp ở dạng thập lục phân**)."
           },
           {
+            "text": "Thư viện mẫu hiển thị trước những mẫu mà nhiều người có thể cần nhất. Mẫu dành cho một dịp cụ thể sẽ dần được ưu tiên khi đến gần ngày đó: từ sáu tuần trước các dịp lớn như Giáng sinh, Tết Nguyên đán, Black Friday hoặc Diwali; từ hai tuần trước hầu hết các dịp khác; và từ một tuần trước các ngày quốc tế hoặc ngày nâng cao nhận thức. Với những dịp chỉ được kỷ niệm ở một số vùng, mẫu được ưu tiên ít hơn ở những nơi khác, dựa trên ngôn ngữ trình duyệt. Trình duyệt tự sắp xếp thứ tự này mà không gửi dữ liệu đi đâu."
+          },
+          {
+            "text": "Khi chưa nhập từ khóa, thư viện ảnh, thư viện tài nguyên SVG và thư viện hiệu ứng âm thanh đều liệt kê tất cả các mục theo từng danh mục. Trong mỗi danh mục, các mục được dùng trong nhiều mẫu nhất đứng đầu, sau đó đến các mục mới nhất. Khi bạn tìm kiếm, các kết quả phù hợp nhất sẽ đứng đầu."
+          },
+          {
             "text": "Bạn có thể ẩn hoặc di chuyển từng thẻ và từng mục trên trang chủ. Các mục đã ẩn nằm trong menu **Đã ẩn**. Cài đặt › **Khôi phục bố cục trang chủ mặc định** đưa bố cục về như khi bạn mở lần đầu."
           },
           {
@@ -92,6 +98,23 @@
           },
           {
             "text": "Kiểm tra chính tả và Dịch trang chiếu trên thanh công cụ trang chiếu gửi yêu cầu trực tiếp đến nhà cung cấp, nên hai lệnh này được ẩn khi bạn chọn tác nhân cục bộ làm nhà cung cấp."
+          }
+        ]
+      },
+      {
+        "h2": "Sao chép lời nhắc sang công cụ AI của bạn",
+        "paragraphs": [
+          "Một số gói thuê bao AI không cho ứng dụng khác điều khiển, nhưng bạn vẫn có thể tự dán lời nhắc vào công cụ AI của mình. Trong **Cài đặt AI**, chọn nhà cung cấp **Sao chép lời nhắc để dùng trong công cụ AI riêng của tôi (kết nối với GladOffice qua MCP)**. Khi đó GladOffice không gửi yêu cầu AI hay khởi chạy tác nhân nào. Mọi thao tác AI, kể cả nút Gửi trong bảng AI, chỉ sao chép lời nhắc để bạn dán vào công cụ AI. Công cụ này đọc và chỉnh sửa tài liệu đang mở thông qua máy chủ MCP của GladOffice."
+        ],
+        "list": [
+          {
+            "text": "Lời nhắc nêu tên thẻ đang mở, chỉ ra vùng chọn nếu có, cho biết cần dùng công cụ GladOffice nào và kết thúc bằng yêu cầu của bạn. Lời nhắc không bao giờ chứa văn bản của tài liệu; công cụ AI sẽ tự đọc văn bản đó. Mỗi thay đổi công cụ thực hiện là một chỉnh sửa trong thẻ đang mở mà bạn có thể hoàn tác."
+          },
+          {
+            "text": "Một cửa sổ hiển thị lời nhắc để bạn chỉnh sửa và sao chép lại bằng **Sao chép lại**. Cửa sổ tự đóng sau 5 giây, trừ khi bạn trỏ chuột vào đó hoặc nhập văn bản. Nếu sao chép không thành công, cửa sổ sẽ báo lỗi và vẫn mở."
+          },
+          {
+            "text": "Công cụ AI cần trình kết nối GladOffice, được thiết lập bằng `npx gladoffice setup`, và bạn phải giữ thẻ GladOffice mở. Nếu công cụ không kết nối được với thẻ, lời nhắc sẽ yêu cầu công cụ hướng dẫn bạn cách kết nối. Với nhà cung cấp này, các lệnh Kiểm tra chính tả, Dịch trang chiếu và Tạo mã ngữ nghĩa bị ẩn, giống như khi dùng tác nhân cục bộ. Ứng dụng di động không có tùy chọn nhà cung cấp này."
           }
         ]
       },

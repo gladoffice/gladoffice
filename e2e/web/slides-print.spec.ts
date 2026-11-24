@@ -3,6 +3,7 @@
 import { expect, test } from '@playwright/test'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 type Printed = Window & { printed?: number }
 
@@ -76,12 +77,7 @@ test('a long outline preview lets the user scroll to its final line', async ({ p
     createText({ text: 'Outline title', placeholder: 'title' }),
     createText({ text: Array.from({ length: 100 }, (_, i) => `Outline line ${i + 1}`).join('\n') }),
   ]
-  await dropFile(
-    page,
-    'Long outline.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Long outline.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'slides')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Print…/ }).click()

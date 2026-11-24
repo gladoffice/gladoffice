@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   MusicFileError,
@@ -47,6 +49,15 @@ describe('gladmusic compact text', () => {
     expect(text.endsWith('}\n')).toBe(true)
     // the sample score too
     roundTrip(sample())
+  })
+
+  it("the spec's envelope example is exactly what the writer writes", () => {
+    const spec = readFileSync(
+      join(import.meta.dirname, '..', '..', '..', 'docs', 'spec', 'music', 'format-ops.md'),
+      'utf8',
+    )
+    const example = /### The envelope[\s\S]*?```json\n([\s\S]*?)```/.exec(spec)![1]!
+    expect(writeMusicText(parseMusicFile(example))).toBe(example)
   })
 
   it('every event field round-trips through an event string', () => {
@@ -178,6 +189,47 @@ describe('gladmusic compact text', () => {
     expect(() => parseMusicFile(text.replace('"D5/4', '"H5/4'))).toThrow(/"H5" is not a pitch/)
     expect(() => parseMusicFile(text.replace('"D5/4', '"D5/4;wobble'))).toThrow(
       /"wobble" is not a mark/,
+    )
+  })
+
+  it('numbers are JSON numbers and other number text is refused', () => {
+    expect(readEvents('C4/4@0.5')[0]!.vel).toBe(0.5)
+    expect(readEvents('C4/4@1e-1')[0]!.vel).toBe(0.1)
+    expect(readPattern('pad low=48')).toEqual({ role: 'pad', low: 48 })
+    for (const bad of ['0x1', '.5', '1.', '+1', '01', '1_0', 'Infinity', '1e+', '0b1', '1e'])
+      expect(() => readEvents(`C4/4@${bad}`), bad).toThrow(/is not a number/)
+    expect(() => readPattern('pad low=0x30')).toThrow(/is not a number/)
+    expect(() => readPattern('arp low=55 rootLow=43 order=0,01 rate=8 velocities=1')).toThrow(
+      /is not a number/,
+    )
+    const text = writeMusicText(score([], { tempo: 96, repeatEnd: 2 }).doc)
+    expect(() => parseMusicFile(text.replace('tempo=96', 'tempo=0x60'))).toThrow(
+      /"0x60" is not a number/,
+    )
+    // whole numbers too: no leading zeros or sign
+    expect(() => parseMusicFile(text.replace('repeatEnd=2', 'repeatEnd=02'))).toThrow(/number/)
+    expect(() => readEvents('C4/4;trem=03')).toThrow(/whole number/)
+    expect(() => readEvents('C4/04')).toThrow(/duration/)
+    expect(() => readEvents('C4/4;03:2/8')).toThrow(/mark/)
+  })
+
+  it('a lyric of verse 1 is lyric=, and lyric1= is refused', () => {
+    expect(readEvents('C4/4;lyric=la;lyric2=lo')[0]!.lyric).toEqual([
+      { text: 'la' },
+      { text: 'lo', verse: 2 },
+    ])
+    expect(() => readEvents('C4/4;lyric1=la')).toThrow(/"lyric1" is not a mark/)
+    expect(() => readEvents('C4/4;lyric02=la')).toThrow(/"lyric02" is not a mark/)
+    expect(() => readEvents('C4/4;lyric0=la')).toThrow(/"lyric0" is not a mark/)
+  })
+
+  it('a tie on a rest is refused', () => {
+    const { doc, melody } = score([{ pitch: 60, dur: { base: 1 } }])
+    const text = writeMusicText(doc)
+    expect(() => parseMusicFile(text.replace('"C4/1"', '"r/1~"'))).toThrow(
+      new RegExp(
+        `sections\\[0\\]\\.bars\\[0\\]\\.notes\\.${melody}\\[0\\]\\.tie: a rest is not tied`,
+      ),
     )
   })
 

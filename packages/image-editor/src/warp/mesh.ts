@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Mesh warp (docs/spec/image-editor.md, Full picture editor › Warps): a Move tool mode with
+// Mesh warp (docs/spec/image-editor.md, Full image editor › Warps): a Move tool mode with
 // a grid of n × n patches ((n + 1)² points) over the selection's box or the layer. Dragging a
 // point bends the picture: the points' displacements are interpolated by bicubic
 // (Catmull-Rom) patches, so the picture goes exactly with each point and stays where the

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// More adjustments (docs/spec/image-editor.md, Full picture editor → More adjustments and
+// More adjustments (docs/spec/image-editor.md, Full image editor → More adjustments and
 // filters, and Layer model → Adjustment layers): Levels, Colour balance, Black and white,
 // Threshold and Gradient map, in the Image menu and as adjustment layers.
 import { fireEvent, render, waitFor } from '@testing-library/svelte'

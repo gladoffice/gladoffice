@@ -51,6 +51,7 @@ heading and its acceptance test names; the anchors below keep old links to this 
     - <a id="canvas-performance-design-website--app-slides"></a>[Canvas performance (Design, Website & App, Slides)](editors/design-editing.md#canvas-performance-design-website--app-slides)
     - <a id="the-canvas-stays-where-it-is-design-website--app-slides"></a>[The canvas stays where it is (Design, Website & App, Slides)](editors/design-editing.md#the-canvas-stays-where-it-is-design-website--app-slides)
     - <a id="status-bar-zoom-group-design-website--app-slides"></a>[Status bar zoom group (Design, Website & App, Slides)](editors/design-editing.md#status-bar-zoom-group-design-website--app-slides)
+    - <a id="canvas-scrollbars-design-website--app-slides-video"></a>[Canvas scrollbars (Design, Website & App, Slides, Video)](editors/design-editing.md#canvas-scrollbars-design-website--app-slides-video)
     - <a id="canvas-navigation-a-middle-button-drag-pans-and-never-pastes-design-website--app-slides-whiteboard"></a>[Canvas navigation: a middle-button drag pans and never pastes (Design, Website & App, Slides, Whiteboard)](editors/design-editing.md#canvas-navigation-a-middle-button-drag-pans-and-never-pastes-design-website--app-slides-whiteboard)
     - <a id="draw-tab-design-website--app-slides"></a>[Draw tab (Design, Website & App, Slides)](editors/design-editing.md#draw-tab-design-website--app-slides)
     - <a id="annotate-for-ai-design-website--app-slides"></a>[Annotate for AI (Design, Website & App, Slides)](editors/design-editing.md#annotate-for-ai-design-website--app-slides)
@@ -236,3 +237,63 @@ Acceptance (`packages/ui/tests/view-tools.test.ts`): `the view tools show Hand a
 the current one pressed, and a click chooses it`, `a long press on Zoom opens its menu and
 a release on Zoom out sets the mode`, `the zoom menu moves with the arrow keys and Escape
 closes it and focuses Zoom`.
+
+## Canvas scrollbars
+
+Owner request, 2026-11-24. The editors whose canvas pans by moving the page rather than
+by a scrolling box (Design, Website & App, Slides and Video on the artboard canvas, the image
+editor and SVG Vector) show a horizontal and a vertical scrollbar over the canvas, as
+Photoshop, Figma and Illustrator do. One shared component draws them,
+`@gladoffice/ui/svelte/CanvasScrollbars.svelte`, with its arithmetic in
+`@gladoffice/ui/canvas-scroll`; it knows no editor: the canvas's size, the page's box on
+screen, the margin and a pan callback come in as props. (Docs, Sheets, PDF and Music
+scroll a real box and keep the browser's own scrollbars.)
+
+- **The scrollable area**, on each axis: the page on screen (the picture, the artboard,
+  the slide or the frame; a website's preview width while it is previewed) with the editor's
+  fit margin around it (56 px on the artboard canvas, which is also where the wheel stops a
+  long page; 24 px for Video and the image editor; 56 px in SVG Vector), joined with the part
+  of the canvas in view, so a page panned far away can always be scrolled back.
+- **When a bar shows:** an axis has its bar only while the page is not wholly in view along
+  it (zoomed in, or panned partly away); a page fitted whole shows none (a long web page
+  fitted by its width only the vertical one). The bars are always drawn while they apply,
+  not faded in on scrolling, the same in all six editors and on every system.
+- **The thumb** is the view's share of the area (never shorter than 24 px) at the view's
+  place in it, and follows every zoom and pan (the wheel, a pinch, the Hand tool, Space-drag,
+  a fit, the zoom group). **Dragging it** pans the canvas the area's length for the track's
+  length, the area taken as it was at the press, so the thumb stays under the pointer and
+  stops at the area's ends. **A click on the track** beside the thumb pages one view (less a
+  tenth, so a strip stays in view) towards the pointer, not past the area's end.
+- **Where:** the vertical bar along the canvas's inline end (the left in a right-to-left
+  language, where a browser puts its own), the horizontal one along its bottom, each a 10 px
+  band inside the canvas; where both show, the horizontal one stops short of the vertical one.
+  The horizontal thumb keeps the screen's direction in every language: the canvas is never
+  mirrored, so its left end is the page's left. The bars sit over the page but under the
+  canvas's panels, cards and dialogs (the image editor's dialog cards, SVG Vector's zoom
+  widget, which floats 14 px clear of the edges); the artboard's rulers are drawn just outside
+  the page and move with it, so a bar never covers them.
+- **Look:** a rounded thumb in the theme's tokens (`--text-secondary` mixed with
+  transparency; darker on hover and while dragged) on a track that shows faintly on hover,
+  both with the pointer cursor; light and dark follow the theme.
+- **Touch:** the bars show only where a fine pointer (a mouse or a trackpad) exists
+  (`(any-pointer: fine)`); a touch-only device pans with a finger, as its own scrolling does,
+  and shows none.
+- **Accessibility:** the bars are a mouse affordance: hidden from assistive technology
+  (`aria-hidden`) and no tab stop; the keyboard pans as before. A press, click, double-click or
+  right-click on a bar never reaches the canvas (no marquee, no deselection, no context menu);
+  a middle-button drag and the wheel over a bar still pan the canvas.
+- Nothing of them prints, exports or is stored: they are chrome, not the document.
+- The component is about 1 KB; the editors import it with their canvas and every first open
+  stays within its budget (quality.md, Budgets).
+
+Acceptance (`packages/ui/tests/canvas-scroll.test.ts`): `canvas scroll: no bar on an axis
+where the page is wholly in view`, `canvas scroll: the area is the page and its margin
+joined with the view`, `canvas scroll: the thumb is the view's share at the view's place,
+never shorter than its minimum`, `canvas scroll: a thumb drag pans the area per track
+length and stops at its ends`, `canvas scroll: a track click pages a view less a tenth
+towards the pointer`; (`packages/ui/tests/canvas-scrollbars.svelte.test.ts`) `canvas scrollbars:
+a bar shows only on an axis that overflows`, `canvas scrollbars: dragging a thumb pans the
+canvas`, `canvas scrollbars: a click on the track pages`, `canvas scrollbars: a press on a
+bar never reaches the canvas`; (`e2e/web/canvas-scrollbars.spec.ts`, Chromium) for each of
+Design, Website & App, Slides, Video, Image and SVG Vector: `<editor>: scrollbars show when
+zoomed in, a thumb drag pans, and they hide at fit`.

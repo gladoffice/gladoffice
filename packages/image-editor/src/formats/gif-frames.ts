@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// GIF in as frames (docs/spec/image-editor.md, Full picture editor → Formats): an animated
+// GIF in as frames (docs/spec/image-editor.md, Full image editor → Formats): an animated
 // GIF's frames, each composed over the ones before as a player shows it, become layers,
 // bottom first, each with its frame's delay, and the loop count of its NETSCAPE2.0 extension
 // as plays (none: once; 0: forever; n: n + 1); the page puts them into a Frames group

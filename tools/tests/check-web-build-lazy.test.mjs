@@ -97,7 +97,7 @@ test("the library browser stays out of the image editor's first open", () => {
   }
 })
 
-test("the agent surface stays out of the picture editor's first open", () => {
+test("the agent surface stays out of the image editor's first open", () => {
   const report = {
     modules: {
       // the small loader is in the first open: it makes the surface on the assistant's first call

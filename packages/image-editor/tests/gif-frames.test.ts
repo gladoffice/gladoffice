@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// GIF in as frames and Export frames (docs/spec/image-editor.md, Full picture editor →
+// GIF in as frames and Export frames (docs/spec/image-editor.md, Full image editor →
 // Formats).
 import { unzipSync } from 'fflate'
 import { GIFEncoder } from 'gifenc'

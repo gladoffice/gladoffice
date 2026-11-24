@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// BMP out (docs/spec/image-editor.md, Full picture editor → Formats): 32-bit BGRA with a
+// BMP out (docs/spec/image-editor.md, Full image editor → Formats): 32-bit BGRA with a
 // BITMAPV4HEADER naming the channel masks (BI_BITFIELDS, uncompressed), bottom-up.
 import type { Pixels } from '../pixels'
 

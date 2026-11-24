@@ -31,7 +31,7 @@ still works: shell.md, Stored data from older versions.
    Shared editor File menu) like every other editor.
 
 Our own code, no editor packages (no Fabric, tui, Filerobot or miniPaint). The full
-picture editor and editing in a linked tab are Alpha since 2026-11-11 (Full picture editor
+image editor and editing in a linked tab are Alpha since 2026-11-11 (Full image editor
 and Linked tab, below); the patch at content-aware quality on large areas stays a Beta item
 in `TODO.md`.
 
@@ -142,6 +142,10 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   Ctrl/⌘+Alt+1 is the 100 % key that always works), by key or key code (`Equal`, `Minus`,
   `NumpadAdd`, `NumpadSubtract`, `Digit0`, `Numpad0`, `Digit1`), so any layout works; the
   browser never zooms the page with them. Plain + and − still step the zoom.
+  **Scrollbars** (owner request, 2026-11-24): while the picture is not wholly in view, a
+  horizontal and a vertical scrollbar over the canvas show and pan it, the scrollable area
+  the picture with a 24 px margin (the shared `CanvasScrollbars`, editors.md, Canvas
+  scrollbars).
   **Status bar** (#17, I-N7; owner request, 2026-11-20): the picture's size, and while a
   selection exists the size of its bounds ("Selection 120 × 80 px"); at the right, the
   **Keyboard shortcuts** button (the shared one, editors.md, Keyboard shortcuts button),
@@ -188,17 +192,27 @@ fits the width and Ctrl+Alt+1 shows 100 %`, `the Zoom button's menu sets the Zoo
 - **Smoothing** (owner, 2026-11-23; Photoshop's Smoothing in its pulled-string form): the
   stroke's pen trails the pointer on a string. Within a radius of the pen the pointer moves
   freely and the pen stays; past it the pen is pulled along behind the pointer, so a shaky
-  hand draws a calm curve, and on release the stroke ends where the pen is. The radius is in
-  screen pixels, smoothing 0–90 % × 0.6, so 40 % (the default) is 24 px on screen at any zoom
-  and 0 % paints at the pointer. Before 2026-11-23 the option was an average of each pointer
+  hand draws a calm curve. The radius is in screen pixels, smoothing 0–90 % × 0.6, so 40 %
+  (the default) is 24 px on screen at any zoom and 0 % paints at the pointer. The string starts
+  slack and grows (owner bug report, 2026-11-24: "the stroke only starts after the pointer has
+  moved a long way, so it is much shorter than the drag"): the stroke starts at the press point,
+  the radius is at most half the way the pointer has travelled since the press, so the pen
+  moves with the pointer's first move and the full radius holds after twice its length; on
+  release the pen catches up, the stroke ending at the release point (Photoshop's Catch-up on
+  stroke end). Before 2026-11-23 the option was an average of each pointer
   event with the last pen position: with the many events a browser sends it had no visible
   effect (owner: "smoothing does nothing"). One filter (`Smoother`, `src/paint.ts`) serves
   every tool that shows the option: Brush, Eraser, Smudge and the brush-like tools (blur,
   sharpen, dodge, burn, clone stamp, healing brushes). Acceptance (`tests/smoothing.test.ts`):
-  `with no smoothing the pen is at the pointer`, `the pen stays while the pointer moves inside
+  `with no smoothing the pen is at the pointer`, `the pen moves with the pointer's first move:
+the string grows to half the way travelled`, `the pen stays while the pointer moves inside
 the string's radius`, `past the radius the pen follows at the radius, along the pointer's
 path`, `the radius is in screen pixels: zoomed in it is smaller in picture pixels`,
-  `a shaky line is drawn straighter with smoothing than without`.
+  `a shaky line is drawn straighter with smoothing than without`, `on release the pen catches
+up with the pointer`; every painting tool's stroke (`tests/brush-drag.test.ts`, `a brush drag
+paints from the press point, follows the pointer from the first move and ends at the
+release`, and one case per tool) and in a browser (`e2e/web/image-editor-paint.spec.ts`, `a
+mouse drag paints from the press point to the release point`).
 - **Brush cursor** (owner, 2026-11-23): with a tool that paints with the brush's dabs (Brush,
   Eraser, Smudge, the brush-like tools, Spot healing, Quick selection) the pointer itself is
   the brush outline: a CSS cursor made from an SVG of a circle the brush's size at the
@@ -302,10 +316,21 @@ colour and size and undo brings the text back`.
   back the old pixels, runs and name; a layer whose name was its text's first line takes
   the new first line. Escape, or an empty text, leaves the layer as it was. Where the
   layer's content was moved since (Move, a nudge), the box opens where the lettering is
-  now and the redrawn text stays there. A text layer is otherwise a pixel layer: every
-  tool, filter and transform works on its pixels; re-editing redraws it from its text,
-  unscaled and unturned, replacing what was painted, merged or transformed on it (undo
-  brings that back). A duplicate of a text layer is a text layer too. Texts the AI's
+  now and the redrawn text stays there. **A text layer holds only its text** (owner,
+  2026-11-24; Photoshop's and Photopea's type layers): as a shape layer (Layer model ›
+  Shape layers, Rasterizing), a press of a tool that would change its pixels asks first
+  "This text layer must be rasterized before proceeding. Its text will no longer be
+  editable." with Cancel and Rasterize, and every other pixel edit (the Pen's Fill path
+  and Stroke path, filters, adjustments, warps, Delete, Fill, Cut, Remove background,
+  Merge down into it, the AI's pixel ops) rasterizes it in its own undo step, in the same
+  one place (`PictureDoc.begin`). The shape tools and the Pen's Make shape make their own
+  layer, and a path stays a work path, so neither draws into a text. Moving a text layer
+  without a selection (a drag, nudges, a free transform whose frame only moved, the AI's
+  `move`) keeps it a text layer; a free transform that scales, turns, flips or warps it rasterizes it in that
+  step (our text source has no transform, so the text could not be edited where it
+  stands). Layer styles (a stroke among them) and the Text options' stroke and shadow are
+  not pixel edits and keep it a text layer. Changing the picture's size keeps the text's
+  source as before. A duplicate of a text layer is a text layer too. Texts the AI's
   `text` op draws and Recognize text's lines are text layers too (one run each).
   **Saving** (owner, 2026-11-23): PSD is the editor's only layered format, and a text
   layer saves there as a Photoshop **type layer** (`src/formats/psd-text.ts`) together with
@@ -330,7 +355,9 @@ colour and size and undo brings the text back`.
 layer`, `a click with the Text tool on a text layer reopens its text and settings`,
 `editing a text redraws its layer in one undo step that brings back the old text`, `Escape
 or an empty text leaves the text layer as it was`, `a moved text reopens where it is now`,
-`a duplicate of a text layer is a text layer`; (`tests/text-psd.test.ts`): `PSD round trip
+`a duplicate of a text layer is a text layer`, `a pixel tool on a text layer asks to rasterize
+it`, `a filter or the Pen's Fill path on a text layer rasterizes it in the same step`, `a
+move keeps a text layer and a scale rasterizes it`; (`tests/text-psd.test.ts`): `PSD round trip
 of runs keeps the runs and the pixels`, `a Photoshop font name gives its family and style`.
 E2E (`e2e/web/image-editor-text.spec.ts`): `a committed text is edited again with the Text
 tool and undo brings back the old text`.
@@ -369,6 +396,35 @@ active layer`, `with a selection the active layer's pixels move`, `auto-select p
 layer by its lettering's box`, `auto-select picks a shape layer by its drawn pixels`; E2E
   (`e2e/web/image-editor-owner-1123.spec.ts`): `the Move tool picks the layer under the
 pointer and drags it in one press`.
+  **Layer bounds** (owner, 2026-11-24; Photoshop's and Photopea's layer bounds): without a
+  selection the Move tool works on the box round the active layer's content (its pixels
+  that are not wholly transparent, `contentBox`: a text's lettering, a shape's drawn fill and
+  stroke, a picture's visible pixels), never on the whole picture. A drag's frame, the free
+  transform's frame and handles (Ctrl/⌘+T, the Transform button), the flips, the rotations
+  and Rotate by angle use that box, so a small layer flips and turns about its own centre
+  and its handles sit on its content. With the Move tool chosen, nothing pending and no
+  selection, the active pixel layer's bounds show as a thin outline in the frame's colour
+  (no handles; Photoshop's layer bounds), following every change of the layer; none for an
+  empty or hidden layer, a group or an adjustment layer. An empty layer neither moves nor
+  transforms (no step).
+  **Double-click on a text** (owner, 2026-11-24; Photoshop's and Photopea's double-click with
+  the Move tool): a double-click with the Move tool on a visible text layer's lettering (as
+  Auto-select finds it, the topmost) opens its text box as the Text tool's click does; the
+  Text tool is chosen while the box is open and the Move tool again when the box closes
+  (committed, Escape, or a press outside it). A double-click elsewhere does what two clicks do.
+  **Shift** while dragging keeps the move horizontal, vertical or at 45° (the nearest of
+  the eight directions), as in Photoshop. **Alt/Option-drag copies** (Photoshop's and
+  Photopea's): without a selection the drag moves a duplicate of the active layer (made
+  above it and active once the pointer moves; one undo step "Duplicate layer" with the
+  move), the original stays; with a selection it moves a copy of the selected pixels and
+  leaves them in place too. An Alt-click without a drag changes nothing.
+  Acceptance (`tests/move-parity.test.ts`): `without a selection the free transform's frame
+is the layer's content box`, `a flip turns a small layer about its own centre`, `the
+active layer's bounds show with the Move tool and follow the layer`, `an empty layer does
+not move`, `a double-click on a text with the Move tool opens its text box and Move comes
+back when it closes`, `Shift keeps a drag horizontal, vertical or at 45°`, `Alt-drag moves a
+duplicate of the layer in one undo step`, `Alt-drag with a selection copies its pixels`;
+  E2E (`e2e/web/image-editor-text.spec.ts`): `a double-click with the Move tool edits a text`.
 - **Transform** (selection or, without one, the whole layer): Flip horizontally, Flip
   vertically, Rotate 90° left and right (the Move tool's options), the options' **Transform**
   button (right after Warp; owner decision, 2026-11-20; its tooltip names the keys), or
@@ -627,8 +683,8 @@ the status bar's zoom group, not on the rail (above).
   magnetic lasso, Straighten, Liquify's size and strength, the text's size and its shadow's
   opacity) is the shared **slider field**
   (`@gladoffice/ui/svelte/SliderField.svelte`, shell.md, Slider field; owner decision,
-  2026-11-23): a number field with a small arrow that opens the slider under it, as in
-  Photoshop's Opacity. Acceptance (`tests/slider-fields.test.ts`): `every slider of the
+  2026-11-23 and 2026-11-24): a number field, its unit inside the box, with a small arrow;
+  the slider shows under it while the field has the focus, as in Photoshop's Opacity. Acceptance (`tests/slider-fields.test.ts`): `every slider of the
   options bar is a slider field`.
 - **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
   **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Content-aware
@@ -650,7 +706,7 @@ the status bar's zoom group, not on the rail (above).
   it later), Filter (each pack's filters).
   **The Image menu has submenus** (owner decision, 2026-11-21; Photoshop's Image menu):
   **Adjustments ▸** | Image size…, Canvas size…, Fit canvas to content | **Image rotation ▸**
-  | Remove background…, Recognize text (OCR)… | Insert from picture library… (what other
+  | Remove background…, Recognize text (OCR)… | Insert from image library… (what other
   packs add to the Image menu, after the owner's list). Adjustments holds every adjustment
   in Photoshop's order and groups: Brightness/Contrast…, Levels…, Curves… | Hue/Saturation…,
   HSL…, Temperature/Tint…, Color balance…, Black & white…, Photo filter…, Channel mixer… |
@@ -982,7 +1038,7 @@ step: the second counts from the end of the last`.
   Safari) and no default desktop (Windows, macOS, GNOME, KDE) takes Ctrl/⌘+Alt+Shift+T
   (Chrome's Ctrl+Shift+T and Shift+Alt+T need those modifiers exactly), and the editor's
   only other T key is Shift+T, the text group's next tool. Ctrl+G does nothing until layer groups exist
-  (Full picture editor, Layer model).
+  (Full image editor, Layer model).
 - **Keyboard shortcuts list:** a dialog with every shortcut by section (Tools, Colours,
   Selection, Layers, Image, View, History, File), in the shared list
   (`@gladoffice/ui/svelte/ShortcutsDialog.svelte`, editors.md, Keyboard shortcuts button); it opens with `?` and from a keyboard button in the status bar, and
@@ -1154,7 +1210,7 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
 - The entries register through the frame (`src/packs/library.ts`); the editor component
   does not change.
 
-## Full picture editor (owner, 2026-11-11; Alpha, after the tools series)
+## Full image editor (owner, 2026-11-11; Alpha, after the tools series)
 
 The same editor, the same two entries; the light version's name stays for what it was.
 Everything here is JavaScript only (no new WASM), our own code, and loads on use unless it
@@ -1275,7 +1331,7 @@ thumbnails, the history's tiles, export and the AI see its pixels unchanged.
   shape back); the press itself paints nothing (as in Photoshop), the next press paints. Every
   other pixel edit of a shape layer without a press (filters, adjustments, warps, Delete,
   Fill, Cut, Apply mask, Merge down into it, the Pen's Fill path and Stroke path, the AI's
-  ops) rasterizes it in its own undo step: `PictureDoc.begin` drops the layer's shape when
+  ops) rasterizes it in its own undo step: `PictureDoc.begin` drops the layer's shape (or a text layer's source) when
   the edit's step is made and the step brings it back on undo (one place, as the lock).
   Changing the picture's size (crop, image and canvas size, rotate the image) rasterizes
   the shape layers in that step too. Painting the layer's mask is not a pixel edit of the
@@ -1545,7 +1601,7 @@ such a file is first opened or saved; the first bytes decide, not the name.
 - **A page of a PDF** in: the repository's existing PDF renderer draws the chosen page as
   the picture (150 dpi, at most 4096 px on the longer side). A PDF with more than one page
   asks for the page first (a small dialog with the page number and its thumbnail). The
-  renderer is the one the PDF editor loads, in its own chunks, never in the picture editor's.
+  renderer is the one the PDF editor loads, in its own chunks, never in the image editor's.
 - **Camera RAW** (DNG, CR2, CR3, NEF, ARW, ORF, RW2, RAF) in, by the embedded JPEG preview
   only: our reader finds the largest JPEG the file carries (TIFF IFDs and their sub-IFDs and
   maker notes; CR3's ISO box file; RAF's header offset) and opens it with its orientation.
@@ -1672,7 +1728,7 @@ the image after applying a pending transform`; E2E (`e2e/web/image-editor-rotate
   Cancel or Escape changes nothing. There is no live preview: the result shows on OK.
   Budgets: the row's label and the dialog's strings are in the late dictionary
   (`src/late/`: the strings of parts that load on use, loaded with them), and the dialog and its maths load when
-  the row is chosen, so the picture editor's first open does not grow. The history step
+  the row is chosen, so the image editor's first open does not grow. The history step
   keeps the row's name in the language it was made in (the label is not a key of the main
   dictionary, whose lookup shows it as given). The AI's `rotate` op takes the same angle
   (`angle`, AI › Apply) and runs this code.
@@ -1712,7 +1768,7 @@ so`, `JPEG XL opens where the browser decodes it and says why where it does not`
 page opens as a picture at the chosen page`; E2E `image-editor-formats.spec.ts`: `a TGA
 and a page of a PDF open in the Image tab and the picture saves as TGA`;
 `tools/tests/check-web-build-lazy.test.mjs`: the existing `the picture formats stay out of the
-picture editor's first open` covers the new modules.
+image editor's first open` covers the new modules.
 
 More acceptance, moved from conversions.md (`packages/image-editor/tests/`): `image size
 resizes every layer and keeps proportions` (`image-size.test.ts`), `the quality slider
@@ -1876,7 +1932,7 @@ Owner rule, 2026-11-11, for the full editor, the library browser and linked tabs
 simple; keep JavaScript and WASM light (our own small code first, else the smallest library
 with a permissive licence); load everything on use.
 
-- **Nothing new in the first open.** The picture editor's first open does not grow beyond
+- **Nothing new in the first open.** The image editor's first open does not grow beyond
   its size at the end of the tools series (the final build of that series records it; the
   check's cap is that size rounded up to the next KiB). Each tool, filter, adjustment and
   dialog of the full editor is a module of its own, loaded when first used; so are the
@@ -1947,7 +2003,7 @@ E2E Chromium (one spec a package, `e2e/web/image-editor-<part>.spec.ts`):
 
 ## AI (owner-delegated decision, 2026-11-12)
 
-The picture editor works with the AI as Docs, Sheets, Slides, PDF and Music do
+The image editor works with the AI as Docs, Sheets, Slides, PDF and Music do
 (agent-editors.md: shared catalogs, guides, the `*_read` / `*_apply` conventions; ai.md).
 Every AI control is hidden until a provider is configured; AI edits go through the same
 undoable operations as the user's own. Nothing of this is in the editor's first open: the
@@ -2006,7 +2062,7 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     afterwards; when the cut-out model leaves every pixel as it was, the op is rejected with
     that reason instead of reporting a change;
   - **frames:** make an animation, a frame's delay, the frames' order, add and delete a
-    frame, the loop, flatten frames to layers (Full picture editor → Animation); in the app
+    frame, the loop, flatten frames to layers (Full image editor → Animation); in the app
     only, since the CLI opens and saves no animation;
   - **retouch**: spot healing, healing brush, clone stamp, dodge or burn, blur or
     sharpen brush as strokes along a list of points (Retouch ops, below).
@@ -2155,8 +2211,8 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
   guide with their fields`; CLI: `image apply heals a spot and clones in a PNG on disk`;
   E2E (`e2e/web/image-editor-agent.spec.ts`): `the assistant clones and dodges a picture
   as undoable steps`
-- `the agent surface stays out of the picture editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
-- `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
+- `the agent surface stays out of the image editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
+- `the assistant offers the image tools only for an Image tab and only with a provider` (`apps/web/tests`)
 - `move and transform shift, scale and rotate the pixels of a layer through the agent`
 - `canvas size extends about an anchor and fills the new area of the bottom layer`
 - CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,
@@ -2258,7 +2314,7 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
 mirrored as its irot and imir say, once`.
 - **PSD** (ag-psd, MIT) opens as its layers with their names, visibility and opacity, each
   placed at its offset on a layer the size of the picture; a group's layers open in its
-  place. Since the full picture editor (2026-11-12; Full picture editor, Layer model)
+  place. Since the full image editor (2026-11-12; Full image editor, Layer model)
   blend modes, layer masks, groups (nested, with their opacity and blend mode) and the
   adjustment layers PSD has (brightness/contrast, hue/saturation, curves, levels, colour
   balance, black and white, threshold, gradient map, invert) are kept both ways; layer
@@ -2268,9 +2324,9 @@ mirrored as its irot and imir say, once`.
   animation, a frame for each visible layer from the bottom, each drawn over the frames
   before it, looping, each frame shown for its layer's own delay (a GIF opened with its
   frames) or 100 ms; 256 colours a frame unless the save options say fewer, 1-bit
-  transparency (Full picture editor → Formats, Save options). A picture with a Frames group
+  transparency (Full image editor → Formats, Save options). A picture with a Frames group
   writes its frames (each whole), delays and loop instead, with the same colours and
-  dithering (Full picture editor → Animation), and so do APNG and animated WebP.
+  dithering (Full image editor → Animation), and so do APNG and animated WebP.
 - **TIFF** with UTIF.js (utif2, MIT, already used by Docs for embedded TIFFs). UTIF.js
   trusts a file's directories (it loops on a directory chain that points back, reads as
   many values as a tag claims, follows sub-IFDs without end), so a file reaches it only
@@ -2325,7 +2381,7 @@ press closes it (the button is pressed while the sheet is open). Everything in i
 in the column. **Brush size** (#24, I-N8; owner decision, 2026-11-23): the Size of the Brush, Eraser,
 Smudge, the brush-like tools (blur, sharpen, dodge, burn, clone stamp, healing brushes) and
 Quick selection is a slider field (shell.md, Slider field): a number field (1–300 px) shows
-the size and takes a typed one, and its arrow opens the slider; an empty or half-typed
+the size and takes a typed one, and the slider shows while it has the focus; an empty or half-typed
 field changes nothing. **Slider fields everywhere** (owner decision, 2026-11-23): every
 slider with a number in the editor is a slider field: the options bar's (Options bar,
 above), the adjustment dialogs' (Brightness/Contrast, Hue/Saturation and every adjustment
@@ -2517,8 +2573,8 @@ Image library (`tests/library.test.ts`):
 - `a subject chip searches that subject`
 - `a picture's title is its subject and style in the interface language`
 - `the library browser shows 60 pictures and more as it scrolls`
-- `insert from the picture library adds a fitted layer as one undo step and chooses Move`
-- `open from the picture library opens the picture as a new document`
+- `insert from the image library adds a fitted layer as one undo step and chooses Move`
+- `open from the image library opens the picture as a new document`
 - `a new image with the library template opens the browser and the choice becomes its image`
 - `the library new link makes an Image tab with the library template` (`apps/web/tests/new-links.test.ts`)
 
@@ -2532,8 +2588,8 @@ Hosts (`apps/docs`, `apps/sheets`, `packages/artboard`, `apps/pdf`):
 
 Standalone (`apps/web`, E2E Chromium `e2e/web/image-editor.spec.ts`):
 
-- `Home opens a new Picture tab and a picture file opens in it`
-- `the picture editor draws, undoes and saves a PNG`
+- `Home opens a new Image tab and an image file opens in it`
+- `the image editor draws, undoes and saves a PNG`
 - `a PSD opens with its layers and saves as TIFF`
 - `a HEIC opens where the browser decodes HEVC, and says why where it does not`
 - `the tool rail's flyout chooses the ellipse and keys switch tools, colours and zoom`
@@ -2599,5 +2655,5 @@ E2E (`e2e/web/image-editor-pending.spec.ts`, Chromium):
 
 `tools/tests/check-web-build-lazy.test.mjs`: `the picture formats stay out of the picture
 editor's first open`; `the adjustments, the magnetic lasso and the shortcuts list stay out
-of the picture editor's first open`; `the library browser stays out of the picture editor's
+of the image editor's first open`; `the library browser stays out of the image editor's
 first open`.

@@ -18,7 +18,7 @@ const inpaintModel = resolve(repoRoot, 'packages/cutout/inpaint', INPAINT_MODEL_
 export const aiFillShipped = existsSync(inpaintModel)
 if (!aiFillShipped)
   console.warn(
-    `${INPAINT_MODEL_FILE} is missing (the inpaint pack: bun run assets:fetch); building without the picture editor's AI fill.`,
+    `${INPAINT_MODEL_FILE} is missing (the inpaint pack: bun run assets:fetch); building without the image editor's AI fill.`,
   )
 
 export const cutoutFiles = heavyFolder('cutout', () => ({

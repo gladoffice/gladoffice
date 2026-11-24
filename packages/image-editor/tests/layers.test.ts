@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The layer model (docs/spec/image-editor.md, Full picture editor → Layer model and
+// The layer model (docs/spec/image-editor.md, Full image editor → Layer model and
 // Acceptance): blend modes, masks, groups, adjustment layers and PSD.
 import { describe, expect, it } from 'vitest'
 import { adjustmentDef } from '../src/adjust/registry'

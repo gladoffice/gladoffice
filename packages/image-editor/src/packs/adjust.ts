@@ -18,7 +18,7 @@ const commands: CommandDef[] = [
   { id: 'curves', name: 'curves', menu: 'image', dialog: true, shortcut: ['Mod+M'], run: runAdjustment('curves') },
   { id: 'invertColors', name: 'invertColors', menu: 'image', shortcut: ['Mod+I'], run: runAdjustment('invertColors') },
   { id: 'desaturate', name: 'desaturate', menu: 'image', shortcut: ['Mod+Shift+U'], run: runAdjustment('desaturate') },
-  // More adjustments (docs/spec/image-editor.md, Full picture editor)
+  // More adjustments (docs/spec/image-editor.md, Full image editor)
   { id: 'levels', name: 'levels', menu: 'image', dialog: true, shortcut: ['Mod+L'], run: runAdjustment('levels') },
   { id: 'colorBalance', name: 'colorBalance', menu: 'image', dialog: true, shortcut: ['Mod+B'], run: runAdjustment('colorBalance') },
   { id: 'blackAndWhite', name: 'blackAndWhite', menu: 'image', dialog: true, run: runAdjustment('blackAndWhite') },

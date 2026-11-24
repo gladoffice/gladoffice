@@ -3,9 +3,9 @@
 // animates in a browser with no error, no script and no request elsewhere; a hand-written
 // composition (fixtures/hyperframes) imports as a new scene without running its script.
 import { expect, test, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import {
   createDocument,
   createPage,
@@ -22,6 +22,7 @@ import {
   openFile,
   repoRoot,
 } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureVideo, featureVideoOff)
 
@@ -73,12 +74,7 @@ function videoDoc(): ArtboardDocument {
 async function openVideo(page: Page, doc: ArtboardDocument) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    'Harbour.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Harbour.glad', gladBytes(doc), GLAD_MIME)
   return editor(page, 'design')
 }
 
@@ -197,4 +193,84 @@ test('File › Open of a composition opens a new video document', async ({ page 
   await expect(tab.locator('.tab-title')).toHaveText(/^harbour-title/)
   // what the import left out is named in the shell's notice
   await expect(page.getByText(/as a new video\. Left out: .*Scripts/).first()).toBeVisible()
+})
+
+test('a composition zip is measured on the content origin and its elements land where it placed them', async ({
+  page,
+}, testInfo) => {
+  // a composition whose boxes are known: a band, a title and a picture of the zip's own
+  const PNG =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+  const html = `<!doctype html><html><head><style>
+    body { margin: 0 }
+    #root { position: relative; width: 1280px; height: 720px; background: #0b1d2a }
+    #band { position: absolute; left: 0; top: 520px; width: 1280px; height: 80px; background: #f2b134 }
+    #title { position: absolute; left: 120px; top: 240px; width: 1040px; height: 120px; margin: 0;
+      font: 700 96px/1.25 sans-serif; color: #ffffff }
+    #logo { position: absolute; left: 200px; top: 100px; width: 64px; height: 48px }
+  </style></head><body>
+  <div id="root" data-composition-id="placed" data-start="0" data-duration="4" data-width="1280" data-height="720">
+    <div id="band"></div>
+    <h1 id="title" data-start="0" data-duration="4">Placed by the composition</h1>
+    <img id="logo" src="media/logo.png" data-start="0" data-duration="4">
+  </div>
+  <script>window.parent.__hyperframesScriptRan = true</script>
+  </body></html>`
+  const zip = testInfo.outputPath('placed.zip')
+  writeFileSync(
+    zip,
+    zipSync({ 'index.html': strToU8(html), 'media/logo.png': Buffer.from(PNG, 'base64') }),
+  )
+  const asked: string[] = []
+  page.on('request', (r) => asked.push(r.url()))
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await openFile(page, zip)
+  const frame = await editor(page, 'design')
+  await expect(frame.locator('.gladoffice-artboard[data-kind="video"]').first()).toBeAttached()
+  await expect(frame.getByText('Placed by the composition').first()).toBeVisible()
+  // measured by the content origin's page (the app's port + 10), not on the app's origin
+  const app = new URL(page.url())
+  const content = `${app.protocol}//${app.hostname}:${Number(app.port) + 10}/measure-hyperframes`
+  expect(asked.some((url) => url.startsWith(content))).toBe(true)
+  // the frame is gone once it has answered; no frame of the file was left on the app's origin
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          [document, ...Array.from(document.querySelectorAll('iframe'), (f) => f.contentDocument)]
+            .flatMap((d) => Array.from(d?.querySelectorAll('iframe') ?? []))
+            .filter(
+              (f) => /measure-hyperframes/.test(f.src) || /data-composition-id/.test(f.srcdoc),
+            ).length,
+      ),
+    )
+    .toBe(0)
+  const placed = await frame.locator('.artboard-page-shell [data-el-type]').evaluateAll((els) =>
+    els.map((e) => {
+      const s = (e as HTMLElement).style
+      return [e.getAttribute('data-el-type'), ...[s.left, s.top, s.width, s.height].map(parseFloat)]
+    }),
+  )
+  const near = (got: unknown[] | undefined, want: unknown[]) => {
+    expect(got?.[0]).toBe(want[0])
+    for (let i = 1; i < want.length; i++)
+      expect(Math.abs((got![i] as number) - (want[i] as number))).toBeLessThanOrEqual(1)
+  }
+  const byType = (type: string) => placed.filter((p) => p[0] === type)
+  near(byType('shape')[0], ['shape', 0, 520, 1280, 80])
+  near(byType('text')[0], ['text', 120, 240, 1040, 120])
+  near(byType('image')[0], ['image', 200, 100, 64, 48])
+  const ran = await page.evaluate(() =>
+    [window, ...Array.from(document.querySelectorAll('iframe')).map((f) => f.contentWindow)].some(
+      (w) => {
+        try {
+          return !!(w as Window & { __hyperframesScriptRan?: boolean })?.__hyperframesScriptRan
+        } catch {
+          return false
+        }
+      },
+    ),
+  )
+  expect(ran).toBe(false)
 })

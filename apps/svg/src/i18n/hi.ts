@@ -27,6 +27,8 @@ export default {
   'menu.view.designMode': 'डिज़ाइन मोड',
   'menu.view.animateMode': 'ऐनिमेट मोड',
   'menu.view.snap': 'स्नैप',
+  'menu.view.runScriptPreview': 'स्क्रिप्ट पूर्वावलोकन चलाएँ',
+  'preview.close': 'पूर्वावलोकन बंद करें',
   'menu.assets': 'एसेट',
   'menu.assetsTip': 'SVG एसेट से सम्मिलित करें',
 
@@ -522,6 +524,9 @@ export default {
   'io.svg.scriptStripped': 'आयात किए गए मार्कअप से स्क्रिप्ट और इवेंट हैंडलर हटा दिए गए।',
   'io.svg.scriptPreserved':
     'रूट-स्तर का <script> एलिमेंट दस्तावेज़ के हेडर में रखा गया; वह एडिटर में नहीं चलाया जाता।',
+  'io.svg.scriptSaved': 'फ़ाइल की अपनी स्क्रिप्ट उसके साथ सहेजी जाती है।',
+  'io.lottie.imported': 'Lottie ऐनिमेशन आयात किया गया।',
+  'io.lottie.previewOriginal': 'मूल ऐनिमेशन का पूर्वावलोकन',
   'io.svg.changedOutside':
     'यह फ़ाइल किसी दूसरे एप्लिकेशन में बदली गई थी, इसलिए यह अपनी ड्रॉइंग से खोली गई और टाइमलाइन का ऐनिमेशन हटा दिया गया।',
 

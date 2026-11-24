@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The save options of a Save As in the Picture tab (docs/spec/image-editor.md, Full picture
+// The save options of a Save As in the Image tab (docs/spec/image-editor.md, Full image
 // editor → Formats, Save options): a PNG with a palette, an animated GIF's own frame timing,
 // lossless WebP and a Deflate TIFF, each read back.
 import { writeFile } from 'node:fs/promises'

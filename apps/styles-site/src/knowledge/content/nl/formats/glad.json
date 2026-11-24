@@ -1,9 +1,9 @@
 {
-  "title": "GLAD-bestand: het GladOffice-ontwerpformaat | GladOffice",
-  "description": "Een .glad-bestand is een GladOffice-ontwerp, presentatie, website of app. Lees wat erin zit, open het gratis en exporteer PNG, PDF, PPTX of HTML.",
+  "title": "GLAD-bestand: het ontwerpformaat van GladOffice | GladOffice",
+  "description": "Een .glad-bestand bevat een GladOffice-ontwerp, presentatie, site of app. Bekijk de inhoud, open het gratis in je browser en exporteer PNG, PDF, PPTX of HTML.",
   "h1": "GLAD",
   "name": "GladOffice-ontwerpdocument",
-  "lead": "GLAD is het bestandsformaat van de GladOffice-apps Ontwerp, Presentatie, Website en app en Video. Eén `.glad`-bestand bevat een heel ontwerp, presentatie, website, verzameling appschermen of video.",
+  "lead": "GLAD is het bestandsformaat van de GladOffice-apps Ontwerp, Presentatie, Website en app en Video. Eén `.glad`-bestand bevat een compleet ontwerp, een presentatie, een website, een reeks appschermen of een video.",
   "facts": [
     {
       "label": "Extensie",
@@ -11,7 +11,7 @@
     },
     {
       "label": "Mediatype",
-      "value": "`application/vnd.gladoffice+json`"
+      "value": "`application/vnd.gladoffice.design+zip`"
     },
     {
       "label": "Gemaakt door",
@@ -19,70 +19,70 @@
     },
     {
       "label": "Bestandstype",
-      "value": "JSON-tekst, een momentopname van het document"
+      "value": "Een ZIP-pakket met het document als JSON en de bijbehorende afbeeldingen, audio en video"
     },
     {
       "label": "Versie",
-      "value": "Schema 3"
+      "value": "Schema 4"
     },
     {
       "label": "Specificatie",
-      "value": "Een JSON Schema op [gladoffice.com/schema/glad.json](/schema/glad.json)"
+      "value": "Een JSON-schema op [gladoffice.com/schema/glad.json](/schema/glad.json)"
     }
   ],
   "sections": [
     {
-      "h2": "Wat een GLAD-bestand is",
+      "h2": "Wat is een GLAD-bestand?",
       "paragraphs": [
-        "Een `.glad`-bestand is het verliesvrije formaat van de canvasapps van GladOffice. Het bewaart alles wat de editor kan: elke pagina, elk element, elke tekststijl, animatie, overgang, sprekersnotitie en instelling. PowerPoint, PNG of HTML zijn exports ervan; het `.glad`-bestand is het bestand dat je blijft bewerken.",
-        "De `kind` geeft aan wat het document is en bepaalt waar het opent: `deck` opent in de [Presentatie-app](apps/slides) en `design`, `site` en `app` openen in de [Ontwerp-app](apps/design), waar websites en appschermen onder [Website en app](apps/site) vallen."
+        "Een `.glad`-bestand is het verliesvrije formaat van de GladOffice-apps met een canvas. Alles wat je in de editor kunt maken blijft behouden: elke pagina, elk element en elke tekststijl, animatie, overgang, sprekersnotitie en instelling. PowerPoint, PNG en HTML zijn exportformaten; in het `.glad`-bestand werk je verder.",
+        "Het veld `kind` geeft het soort document aan en bepaalt in welke app het opent: `deck` opent in de [app Presentatie](apps/slides). De typen `design`, `site` en `app` openen in de [app Ontwerp](apps/design), waar websites en appschermen onder [Website en app](apps/site) vallen."
       ]
     },
     {
-      "h2": "Wat erin zit",
+      "h2": "Wat zit erin?",
       "list": [
         {
-          "text": "`schema` (altijd 3), `name`, `width`, `height` en `kind`."
+          "text": "`document.json`: `schema` (altijd 4), `name`, `width`, `height` en `kind`."
         },
         {
-          "text": "`pages`, elk met achtergrond, grootte en elementen: tekst, afbeeldingen, vormen, lijnen, groepen, tabellen, grafieken, video en audio, ingesloten inhoud en formulierbesturingselementen."
+          "text": "`pages`, elk met een eigen achtergrond, formaat en elementen: tekst, afbeeldingen, vormen, lijnen, groepen, tabellen, grafieken, video en audio, ingesloten inhoud en formulierbesturingselementen."
         },
         {
-          "text": "Afbeeldingen, video en audio worden als gegevens in het bestand opgeslagen, nooit als links naar een andere site. Lettertypen worden met hun familienaam vermeld, niet ingesloten."
+          "text": "Afbeeldingen, video en audio staan elk maar één keer in de map `media` in het bestand en nooit als link naar een andere site. Lettertypen worden met hun familienaam aangeduid en niet ingesloten."
         }
       ]
     },
     {
       "h2": "Veilig te openen",
       "paragraphs": [
-        "GladOffice behandelt elk `.glad`-bestand als onvertrouwd. Bij het lezen worden kleuren, getallen, lettertypenamen en afbeeldingsbronnen gecontroleerd, zodat een speciaal vervaardigd bestand geen markup kan injecteren of iets van een andere site kan laden. Een waarde die niet door de controle komt, krijgt de standaardwaarde."
+        "GladOffice vertrouwt geen enkel `.glad`-bestand zomaar. Bij het lezen controleert het kleuren, getallen, lettertypenamen en afbeeldingsbronnen. Een speciaal geprepareerd bestand kan zo geen opmaakcode invoegen of iets van een andere site laden. Komt een waarde niet door de controle, dan wordt de standaardwaarde gebruikt."
       ]
     }
   ],
   "apps": [
     {
       "app": "design",
-      "text": "Opent ontwerpen en exporteert PNG, JPG, PDF, SVG, HTML, video en geanimeerde GIF, APNG of WebP."
+      "text": "Opent ontwerpen en exporteert ze als PNG, JPG, PDF, SVG, HTML of video, of als bewegende GIF, APNG of WebP."
     },
     {
       "app": "slides",
-      "text": "Opent een `.glad`-presentatie en exporteert die als PowerPoint, PDF, afbeeldingen, video of HTML."
+      "text": "Opent een `.glad`-presentatie en exporteert deze als PowerPoint, PDF, afbeeldingen, video of HTML."
     },
     {
       "app": "site",
-      "text": "Opent websites en appschermen en exporteert ze als websitemap of één HTML-bestand."
+      "text": "Opent websites en appschermen en exporteert ze in een map met de websitebestanden of als één HTML-bestand."
     },
     {
       "app": "movie",
-      "text": "Opent een `.glad`-video met scènes, tijdlijn, geluid en ondertitels en exporteert MP4, WebM, een geanimeerde GIF of HTML."
+      "text": "Opent een `.glad`-video met de bijbehorende scènes, tijdlijn, geluid en ondertitels en exporteert deze als MP4, WebM, bewegende GIF of HTML."
     }
   ],
   "compare": {
     "columns": [
       "Formaat",
-      "Bewaart alles",
-      "Opent in",
-      "Geschikt voor"
+      "Behoudt alles",
+      "Te openen met",
+      "Vooral geschikt voor"
     ],
     "rows": [
       {
@@ -96,15 +96,15 @@
       {
         "label": "PPTX",
         "cells": [
-          "Het grootste deel van een presentatie",
-          "PowerPoint en de meeste presentatieapps",
-          "Een presentatie delen om te bewerken"
+          "Het grootste deel van de presentatie",
+          "PowerPoint en de meeste presentatie-apps",
+          "Een presentatie delen om deze te laten bewerken"
         ]
       },
       {
         "label": "PDF",
         "cells": [
-          "Het uiterlijk, niet de bewerkbaarheid",
+          "De vormgeving, niet de bewerkbaarheid",
           "Elke PDF-lezer",
           "Versturen en afdrukken"
         ]
@@ -112,8 +112,8 @@
       {
         "label": "SVG",
         "cells": [
-          "Het uiterlijk, als vectoren",
-          "Browsers en vectoreditors",
+          "De vormgeving, als vectoren",
+          "Browsers en vectorbewerkers",
           "Eén pagina als tekening"
         ]
       }
@@ -121,12 +121,12 @@
   },
   "faq": [
     {
-      "q": "Kan een AI een .glad-bestand schrijven?",
-      "a": "Ja. GladOffice publiceert het JSON Schema en een handleiding voor AI-tools op [gladoffice.com/agents.md](/agents.md). Een bestand dat het schema accepteert, opent."
+      "q": "Kan AI een .glad-bestand schrijven?",
+      "a": "Ja. GladOffice publiceert het JSON-schema en een handleiding voor AI-tools op [gladoffice.com/agents.md](/agents.md). Elk bestand dat aan het schema voldoet, kan worden geopend."
     },
     {
-      "q": "Kan ik een .glad-bestand hernoemen naar .json?",
-      "a": "Je kunt het als JSON lezen, maar GladOffice slaat een ontwerp niet op onder een andere extensie, omdat hernoemen niet hetzelfde is als omzetten."
+      "q": "Kan ik een .glad-bestand openen als ZIP-bestand?",
+      "a": "Ja. Met elk ZIP-programma kun je `document.json` en de map `media` in het bestand bekijken. GladOffice slaat een ontwerp echter niet op met een andere extensie: de naam wijzigen is niet hetzelfde als het formaat omzetten."
     }
   ],
   "related": [

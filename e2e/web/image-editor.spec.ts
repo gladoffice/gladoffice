@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import { dropFile, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.setTimeout(120_000)
 const PICTURE = resolve(repoRoot, 'packages/templates/assets/img/g31243-jar.webp')
@@ -14,7 +15,7 @@ test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
 
-test('Home opens a new Picture tab and a picture file opens in it', async ({ page }) => {
+test('Home opens a new Image tab and an image file opens in it', async ({ page }) => {
   await page.goto('/')
   await page.locator('.create-card.image').click()
   const pictureTab = await editor(page, 'image')
@@ -25,7 +26,7 @@ test('Home opens a new Picture tab and a picture file opens in it', async ({ pag
   await expect(opened.locator('[data-pe-layer]')).toHaveCount(1)
 })
 
-test('the picture editor draws, undoes and saves a PNG', async ({ page }, testInfo) => {
+test('the image editor draws, undoes and saves a PNG', async ({ page }, testInfo) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
@@ -95,7 +96,7 @@ async function undoRedoKeys(page: Page, root: Locator) {
   await expect.poll(() => pixel(canvas)).toEqual(drawn)
 }
 
-test('Ctrl+Z undoes and Ctrl+Y redoes in the Picture tab, with another picture open', async ({
+test('Ctrl+Z undoes and Ctrl+Y redoes in the Image tab, with another picture open', async ({
   page,
 }) => {
   // the first tab's editor stays mounted, hidden: the keys belong to the one in view
@@ -122,12 +123,7 @@ test('Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design', async ({ p
   const doc = createDocument({ width: 800, height: 600 })
   const picture = createImage({ src, x: 100, y: 100, width: 400, height: 300 })
   doc.pages[0]!.elements.push(picture)
-  await dropFile(
-    page,
-    'Picture.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Picture.glad', gladBytes(doc), GLAD_MIME)
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 30_000,

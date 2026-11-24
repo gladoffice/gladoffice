@@ -44,4 +44,5 @@ export default {
   rasterize: 'Rasteryzuj',
   rasterizeQuestion:
     'Aby kontynuować, zrasteryzuj tę warstwę kształtu. Po rasteryzacji edycja kształtu nie będzie możliwa.',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

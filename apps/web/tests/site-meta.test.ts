@@ -185,7 +185,7 @@ describe('llms.txt', () => {
 function templateFile(name: string): unknown {
   const t = JSON.parse(readFileSync(resolve(templatesDir, name), 'utf8'))
   return {
-    schema: 3,
+    schema: 4,
     id: t.id,
     name: t.name,
     kind: docKindFor(t.category),
@@ -206,6 +206,8 @@ const opens = (value: unknown) => {
   }
 }
 
+const CAMERA = { azimuth: 0, elevation: 0, distance: 3, fov: 45, target: [0, 0, 0] }
+
 describe('.glad JSON Schema', () => {
   const ajv = new Ajv2020({ strict: true, allowUnionTypes: true })
   const validate = ajv.compile(gladSchema(`${SITE}schema/glad.json`))
@@ -214,6 +216,36 @@ describe('.glad JSON Schema', () => {
     .sort()
   // about 50, spread over the whole library
   const sample = names.filter((_, n) => n % Math.max(1, Math.floor(names.length / 50)) === 0)
+
+  it("the package's document.json passes the published JSON Schema, media paths and all", async () => {
+    const { writeGlad } = await import('@gladoffice/artboard/export/glad-package')
+    const { strFromU8, unzipSync } = await import('fflate')
+    const video = 'data:video/mp4;base64,AAAAIGZ0eXA='
+    const glb = `data:model/gltf-binary;base64,${btoa('glTF')}`
+    const box = { id: 'v', x: 0, y: 0, width: 9, height: 9 }
+    const doc = {
+      schema: 4,
+      id: 'd',
+      name: 'Media',
+      width: 100,
+      height: 100,
+      createdAt: 1,
+      updatedAt: 1,
+      pages: [
+        {
+          id: 'p',
+          elements: [
+            { ...box, type: 'media', kind: 'video', src: video, mimeType: 'video/mp4' },
+            { ...box, id: 'm', type: 'model3d', src: glb, camera: CAMERA },
+          ],
+        },
+      ],
+    }
+    const json = JSON.parse(strFromU8(unzipSync(await writeGlad(doc as never))['document.json']!))
+    expect(JSON.stringify(json)).toMatch(/"src":"media\/[0-9a-f]{16}\.mp4"/)
+    expect(JSON.stringify(json)).toMatch(/"src":"media\/[0-9a-f]{16}\.glb"/)
+    expect(validate(json), ajv.errorsText(validate.errors)).toBe(true)
+  })
 
   it('the published schema files are the schema, each with its own address', () => {
     for (const file of GLAD_SCHEMA_FILES) {
@@ -543,8 +575,6 @@ describe('head tags', () => {
       expect.arrayContaining([
         'editor.html',
         'html2docx.html',
-        'public/web-present.html',
-        'public/embed-frame.html',
       ]),
     )
     const sitemap = sitemapXml(SITE)
@@ -552,7 +582,10 @@ describe('head tags', () => {
       const html = readFileSync(resolve(file), 'utf8')
       expect(html, file).toMatch(/<meta name="robots" content="noindex"\s*\/?>/)
       expect(html, file).not.toMatch(/rel="canonical"|property="og:|name="twitter:/)
-      const name = file.split('/').at(-1)!.replace(/\.html$/, '')
+      const name = file
+        .split('/')
+        .at(-1)!
+        .replace(/\.html$/, '')
       expect(sitemap, file).not.toMatch(new RegExp(`/${name}(?:\\.html)?<`))
     }
   })

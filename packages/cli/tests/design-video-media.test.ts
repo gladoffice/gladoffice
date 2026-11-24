@@ -9,7 +9,7 @@ import { findBrowser } from '../src/formats/diagrams'
 import { createDocument } from '@gladoffice/artboard/utils/factory'
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { serializeDesign } from '../src/formats/design'
-import { run, tempDir } from './helpers'
+import { readGladFile, run, tempDir } from './helpers'
 
 const REPO = join(__dirname, '../../..')
 /** a 1 s 160 x 120 H.264 clip with an AAC track */
@@ -47,7 +47,7 @@ async function heroVideo(dir: string) {
 describe('gladoffice design: clips from outside', () => {
   it('a video file path in addElement is a video element with its length', async () => {
     const file = await heroVideo(tempDir())
-    const el = JSON.parse(readFileSync(file, 'utf8')).pages[0].elements[0]
+    const el = (await readGladFile(file)).pages[0].elements[0]
     expect(el).toMatchObject({
       id: 'hero',
       type: 'media',
@@ -159,7 +159,7 @@ describe('gladoffice design: clips from outside', () => {
         transition: { effect: 'fade', duration: 1000 },
       })
       const file = join(dir, 'cut.glad')
-      writeFileSync(file, serializeDesign(doc))
+      writeFileSync(file, await serializeDesign(doc))
       const pixel = async (time: number, extra: string[] = []) => {
         const r = await run([
           'render',

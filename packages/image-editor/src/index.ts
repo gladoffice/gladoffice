@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The light picture editor (docs/spec/image-editor.md). Hosts import this module
+ * The light image editor (docs/spec/image-editor.md). Hosts import this module
  * dynamically: `openImageEditor` is Edit picture (a full-screen modal over any editor);
- * `@gladoffice/image-editor/shell` is the Picture tab (the shell's `mountEditor`).
+ * `@gladoffice/image-editor/shell` is the Image tab (the shell's `mountEditor`).
  */
 import type { SaveType } from './codec'
 

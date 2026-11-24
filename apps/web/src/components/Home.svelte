@@ -25,6 +25,7 @@
     kindForFile,
     formatBytes,
     gladKind,
+    learnGladKind,
     tileKind,
     readHashRoute,
     galleryRoute,
@@ -92,6 +93,9 @@
     const thumbnails = designThumbnails()
     void thumbnails.prune(files.map((file) => file.id))
     // a Slides deck keeps its tile: its slides draw from masters only its editor has
+    // a .glad without a `kind` entry: its tile follows its document.json once read
+    for (const file of files.filter((entry) => kindOf(entry) === 'design'))
+      void learnGladKind(file.bytes).then(() => (learnedKinds += 1))
     for (const file of files.filter((entry) => hasThumbnail(entry) && kindOf(entry) === 'design'))
       void thumbnails.get(file).then((url) => {
         if (url && thumbs[file.id] !== url) thumbs[file.id] = url
@@ -105,8 +109,11 @@
   // file does, docs/spec/conversions.md, Unknown files)
   const kindOf = (file: OfficeFile) => kindForFile(file) ?? 'hex'
   /** a website or app shows Website & App's tile (docs/spec/shell.md, Kind colours) */
-  const tileOf = (file: OfficeFile) =>
-    tileKind(kindOf(file), kindOf(file) === 'design' ? gladKind(file.bytes) : undefined)
+  let learnedKinds = $state(0)
+  const tileOf = (file: OfficeFile) => {
+    void learnedKinds // a kind read from a document.json redraws the tile
+    return tileKind(kindOf(file), kindOf(file) === 'design' ? gladKind(file.bytes) : undefined)
+  }
 
   // The template shelf is a separate chunk, fetched once the page is idle.
   let shelf = $state<Promise<typeof import('./TemplateShelf.svelte')>>()

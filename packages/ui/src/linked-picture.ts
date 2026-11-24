@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Linked tab (docs/spec/image-editor.md, Linked tab): a host's picture opened in a Picture
+ * Linked tab (docs/spec/image-editor.md, Linked tab): a host's picture opened in an Image
  * tab whose Save the host writes back (Docs by the picture's place, Sheets by the visual's
  * id). Loaded on use, when a picture is opened in a tab.
  */

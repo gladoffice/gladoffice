@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Smoothing (docs/spec/image-editor.md, Tools › Smoothing): the pen hangs on a string behind
-// the pointer, its radius in screen pixels.
+// the pointer, its radius in screen pixels; the string starts slack and the pen catches up on release.
 import { describe, expect, it } from 'vitest'
 import { Smoother, STRING_PX } from '../src/paint'
 
@@ -13,12 +13,33 @@ describe('smoothing', () => {
     expect(trace(s, [[0, 0], [3, 4], [10, -2]])).toEqual([[0, 0], [3, 4], [10, -2]])
   })
 
+  it("the pen moves with the pointer's first move: the string grows to half the way travelled", () => {
+    const s = new Smoother(0.4)
+    const r = 0.4 * STRING_PX
+    expect(s.push(0, 0)).toEqual([0, 0])
+    // 10 px of a 24 px string: the string is 5 px long, the pen 5 px on
+    expect(s.push(10, 0)).toEqual([5, 0])
+    expect(s.push(20, 0)).toEqual([10, 0])
+    // after twice the radius the string is at its full length
+    expect(s.push(100, 0)[0]).toBeCloseTo(100 - r)
+  })
+
   it("the pen stays while the pointer moves inside the string's radius", () => {
     const s = new Smoother(0.4)
     const r = 0.4 * STRING_PX
     s.push(0, 0)
-    expect(s.push(r - 1, 0)).toEqual([0, 0])
-    expect(s.push(0, r - 1)).toEqual([0, 0])
+    const pen = s.push(100, 0)
+    expect(s.push(pen[0], r - 1)).toEqual(pen)
+    expect(s.push(pen[0] + r - 1, 0)).toEqual(pen)
+  })
+
+  it('on release the pen catches up with the pointer', () => {
+    const s = new Smoother(0.4)
+    s.push(0, 0)
+    expect(s.end()).toBeNull()
+    s.push(100, 0, 0.5)
+    expect(s.end()).toEqual([100, 0, 0.5])
+    expect(new Smoother(0).end()).toBeNull()
   })
 
   it("past the radius the pen follows at the radius, along the pointer's path", () => {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The animation model (docs/spec/image-editor.md, Full picture editor → Animation): the
+// The animation model (docs/spec/image-editor.md, Full image editor → Animation): the
 // Frames group, the canvas view, the frames as saved and each step's undo.
 import { describe, expect, it } from 'vitest'
 import { PictureDoc } from '../src/doc'

@@ -447,6 +447,7 @@ export default {
   'Fit width & height': 'Вписать по ширине и высоте',
   'Zoom level': 'Уровень масштаба',
   'Fit width': 'Вписать по ширине',
+  'Fit viewport': 'Вписать область просмотра',
   'Could not load template': 'Не удалось загрузить шаблон',
   Retry: 'Повторить',
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
@@ -2550,8 +2551,8 @@ export default {
   '{name}: {width} × {height} px': '{name}: {width} × {height} px',
   Laptop: 'Ноутбук',
   'Preview height': 'Высота предпросмотра',
-  'Drag to change the preview height; double-click for the whole page':
-    'Перетащите, чтобы изменить высоту предпросмотра; двойной щелчок покажет всю страницу',
+  'Drag to change the preview height; double-click for the design height':
+    'Перетащите, чтобы изменить высоту предпросмотра; двойной щелчок вернёт исходную высоту макета',
   'Fixed when scrolling': 'Закрепление при прокрутке',
   'In place': 'На месте',
   'Pinned to the viewport while the page scrolls (top bars, tab bars, floating buttons)':

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Batch convert… (docs/spec/conversions.md, 4): several pictures converted and resized in
-// one go from the Picture tab's File menu, exported as one ZIP.
+// one go from the Image tab's File menu, exported as one ZIP.
 import { readFileSync } from 'node:fs'
 import { crc32, deflateSync } from 'node:zlib'
 import { expect, test } from '@playwright/test'

@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The status bar's zoom group, like PowerPoint's: zoom out, the slider with 100 % at its
-     centre tick, zoom in, the editable percentage, fit width and fit width &
-     height (docs/spec/editors.md, Status bar zoom group; PDF status bar zoom group).
+     centre tick, zoom in, the editable percentage, fit width, fit viewport (a website or an
+     app) and fit width & height (docs/spec/editors.md, Status bar zoom group; PDF status bar
+     zoom group).
      Shared by the artboard editors and the PDF editor: the zoom, its limits, the labels, the
      tooltip attributes, the classes and the actions come in as props, so the component knows
      neither app's stores, strings nor styling. Docs and Sheets use it too; a group without
@@ -18,7 +19,7 @@
   import { positionToZoom, zoomToPosition } from '../zoom-slider'
 
   /** the shortcuts of the fits, in ⌘ notation (`platformShortcuts` shows them) */
-  const ZOOM_KEYS = { fitWidth: '⌥⌘0', fitPage: '⌘0' } as const
+  const ZOOM_KEYS = { fitWidth: '⌥⌘0', fitViewport: '⌥⌘2', fitPage: '⌘0' } as const
 
   interface ZoomGroupLabels {
     /** the slider */
@@ -29,6 +30,8 @@
     zoomLevel: string
     /** needed with onFitWidth */
     fitWidth?: string
+    /** needed with onFitViewport */
+    fitViewport?: string
     /** needed with onFitPage */
     fitPage?: string
   }
@@ -43,6 +46,7 @@
     onZoomOut,
     onZoomIn,
     onFitWidth,
+    onFitViewport,
     onFitPage,
     fit,
     iconSize = 14,
@@ -69,10 +73,12 @@
     onZoomIn: () => void
     /** leave out for no Fit width button */
     onFitWidth?: () => void
+    /** leave out for no Fit viewport button (only a website or an app has a viewport) */
+    onFitViewport?: () => void
     /** leave out for no Fit width & height button */
     onFitPage?: () => void
     /** the fit in force, shown pressed; leave out when fits are one-off actions */
-    fit?: 'width' | 'page' | null
+    fit?: 'width' | 'viewport' | 'page' | null
     iconSize?: number
     /** the group's own classes */
     class?: string
@@ -104,6 +110,14 @@
     ['path', { d: 'M7 12h10' }],
     ['path', { d: 'm10 9-3 3 3 3' }],
     ['path', { d: 'm14 9 3 3-3 3' }],
+  ]
+  /** Fit viewport: lucide's fullscreen, a screen inside four corner marks */
+  const FIT_VIEWPORT: IconNode = [
+    ['path', { d: 'M3 7V5a2 2 0 0 1 2-2h2' }],
+    ['path', { d: 'M17 3h2a2 2 0 0 1 2 2v2' }],
+    ['path', { d: 'M21 17v2a2 2 0 0 1-2 2h-2' }],
+    ['path', { d: 'M7 21H5a2 2 0 0 1-2-2v-2' }],
+    ['rect', { x: '7', y: '8', width: '10', height: '8', rx: '1' }],
   ]
   /** Fit page: a square with lucide move's arrows pointing out on all four sides */
   const FIT_PAGE: IconNode = [
@@ -273,6 +287,17 @@
       aria-pressed={pressed(fit === 'width')}
       class="{buttonClass} {optionalClass} {fit === 'width' ? pressedClass : ''}"
       onclick={onFitWidth}>{@render icon(FIT_WIDTH)}</button
+    >
+  {/if}
+  {#if onFitViewport}
+    <button
+      type="button"
+      aria-label={labels.fitViewport}
+      data-command="zoom.fit-viewport"
+      {...tip(labels.fitViewport ?? '', ZOOM_KEYS.fitViewport)}
+      aria-pressed={pressed(fit === 'viewport')}
+      class="{buttonClass} {fit === 'viewport' ? pressedClass : ''}"
+      onclick={onFitViewport}>{@render icon(FIT_VIEWPORT)}</button
     >
   {/if}
   {#if onFitPage}

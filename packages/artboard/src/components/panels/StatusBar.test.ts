@@ -164,3 +164,23 @@ it('the fit tooltips show their shortcuts', () => {
   expect(title('Fit width')).toBe('Fit width (Ctrl+Alt+0)')
   expect(title('Fit width & height')).toBe('Fit width & height (Ctrl+0)')
 })
+
+it("a website's status bar offers Fit viewport between Fit width and Fit width & height", async () => {
+  document.body.replaceChildren()
+  editor.loadDoc({ ...createDocument({ width: 1440, height: 3000 }), kind: 'site' as const })
+  editor.setViewport(2, { x: 0, y: 0 })
+  render(StatusBar)
+  flushSync()
+  const buttons = [...zoomGroup().querySelectorAll('button')]
+  const names = buttons.map((b) => b.getAttribute('aria-label'))
+  expect(names.slice(-3)).toEqual(['Fit width', 'Fit viewport', 'Fit width & height'])
+  const fit = buttons.find((b) => b.getAttribute('aria-label') === 'Fit viewport')!
+  expect(fit.getAttribute('title')).toBe('Fit viewport (Ctrl+Alt+2)')
+  expect(fit.dataset.command).toBe('zoom.fit-viewport')
+  await fireEvent.click(fit)
+  expect(editor.fitMode).toBe('viewport')
+})
+
+it('a design offers no Fit viewport', () => {
+  expect(zoomGroup().querySelector('[data-command="zoom.fit-viewport"]')).toBeNull()
+})

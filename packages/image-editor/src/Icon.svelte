@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- A lucide icon from its plain data, drawn as lucide draws it: 24 × 24, stroke 2, round caps;
-     the picture editor's own copy, so it shares no chunk with the editors. -->
+     the image editor's own copy, so it shares no chunk with the editors. -->
 <script lang="ts">
   let {
     icon,

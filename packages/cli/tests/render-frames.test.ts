@@ -14,10 +14,10 @@ import { findBrowser } from '../src/formats/diagrams'
 import { serializeDesign } from '../src/formats/design'
 import { createContext, disposeContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
-import { run, tempDir } from './helpers'
+import { readGladFile, run, tempDir } from './helpers'
 
 /** a 320 × 180 video of two scenes, 1 s and 1.5 s, a text in each */
-function video(dir: string): string {
+async function video(dir: string): Promise<string> {
   const doc: ArtboardDocument = { ...createDocument({ width: 320, height: 180 }), kind: 'video' }
   const second = structuredClone(doc.pages[0]!)
   second.id = 'p2'
@@ -35,7 +35,7 @@ function video(dir: string): string {
     ]
   })
   const file = join(dir, 'clip.glad')
-  writeFileSync(file, serializeDesign(doc))
+  writeFileSync(file, await serializeDesign(doc))
   return file
 }
 
@@ -47,7 +47,7 @@ const size = (path: string) => {
 describe.skipIf(!findBrowser())('render frames over time', () => {
   it('render --every draws the video at each step and a labelled contact sheet', async () => {
     const dir = tempDir()
-    const file = video(dir)
+    const file = await video(dir)
     const out = join(dir, 'every')
     const r = await run(['render', file, '--out', out, '--every', '500', '--tile', '160', '--json'])
     expect(r.code, r.stdout).toBe(0)
@@ -75,7 +75,7 @@ describe.skipIf(!findBrowser())('render frames over time', () => {
 
   it('render --around draws an action strip around a moment', async () => {
     const dir = tempDir()
-    const file = video(dir)
+    const file = await video(dir)
     const out = join(dir, 'strip')
     const r = await run([
       'render',
@@ -106,7 +106,7 @@ describe.skipIf(!findBrowser())('render frames over time', () => {
 
   it('render --every refuses more than 240 frames and a design that is not a video without --page', async () => {
     const dir = tempDir()
-    const file = video(dir)
+    const file = await video(dir)
     const many = await run(['render', file, '--out', dir, '--every', '1', '--json'])
     // too many frames is a resource limit (exit 2)
     expect(many.code).toBe(2)
@@ -123,9 +123,9 @@ describe.skipIf(!findBrowser())('render frames over time', () => {
       '--json',
     ])
     expect(both.code).toBe(1)
-    const doc = JSON.parse(readFileSync(file, 'utf8')) as ArtboardDocument
+    const doc = (await readGladFile(file)) as ArtboardDocument
     const design = join(dir, 'design.glad')
-    writeFileSync(design, serializeDesign({ ...doc, kind: 'design' }))
+    writeFileSync(design, await serializeDesign({ ...doc, kind: 'design' }))
     const refused = await run(['render', design, '--out', dir, '--every', '500', '--json'])
     expect(refused.code).toBe(1)
     expect(refused.json().message).toContain('--page')
@@ -133,7 +133,7 @@ describe.skipIf(!findBrowser())('render frames over time', () => {
 
   it('the MCP render takes every and attaches only the sheet', async () => {
     const dir = tempDir()
-    const file = video(dir)
+    const file = await video(dir)
     const ctx = createContext({
       cwd: dir,
       env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },

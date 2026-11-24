@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The text pack (docs/spec/image-editor.md, Full picture editor → Text): vertical text,
+// The text pack (docs/spec/image-editor.md, Full image editor → Text): vertical text,
 // stroke and shadow, drawn when the text is committed, and the Text options that set them.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

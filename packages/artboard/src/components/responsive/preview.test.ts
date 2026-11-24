@@ -37,6 +37,23 @@ describe('preview width', () => {
     expect(preview.bp).toBe('tablet')
   })
 
+  it("the design height is the preset's at the document's width", () => {
+    editor.loadDoc(site())
+    expect(preview.designHeight).toBe(900)
+    editor.loadDoc({ ...createDocument({ width: 390, height: 2000 }), kind: 'app' })
+    expect(preview.designHeight).toBe(844)
+    // no preset at the document's width: the desktop's
+    editor.loadDoc({ ...createDocument({ width: 1200, height: 2000 }), kind: 'site' })
+    expect(preview.designHeight).toBe(900)
+  })
+
+  it('a switch button keeps the zoom', () => {
+    editor.loadDoc(site())
+    editor.zoom = 0.37
+    preview.show(768, 1024)
+    expect([preview.width, preview.height, editor.zoom]).toEqual([768, 1024, 0.37])
+  })
+
   it('is offered for websites and apps only', () => {
     editor.loadDoc(createDocument({ width: 1080, height: 1080 }))
     preview.set(768)
@@ -50,7 +67,16 @@ describe('a right-to-left page at a preview width', () => {
   it('the preview lays out a right-to-left row right to left', () => {
     const doc = site()
     const say = (id: string, text: string) =>
-      createText({ id, x: 0, y: 0, width: 200, height: 40, text, autoHeight: false, layout: { width: 'fixed', height: 'fixed' } })
+      createText({
+        id,
+        x: 0,
+        y: 0,
+        width: 200,
+        height: 40,
+        text,
+        autoHeight: false,
+        layout: { width: 'fixed', height: 'fixed' },
+      })
     const row: GroupElement = {
       id: 'row',
       type: 'group',
@@ -61,12 +87,24 @@ describe('a right-to-left page at a preview width', () => {
       rotation: 0,
       opacity: 1,
       children: [say('a', 'مرحبا بكم في موقعنا'), say('b', 'نحن نخبز الخبز كل صباح')],
-      autoLayout: { direction: 'row', gap: 10, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+      autoLayout: {
+        direction: 'row',
+        gap: 10,
+        padding: { t: 0, r: 0, b: 0, l: 0 },
+        align: 'start',
+        justify: 'start',
+      },
       layout: { width: 'fill', height: 'hug' },
     }
     const page = {
       ...doc.pages[0]!,
-      autoLayout: { direction: 'column' as const, gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start' as const, justify: 'start' as const },
+      autoLayout: {
+        direction: 'column' as const,
+        gap: 0,
+        padding: { t: 0, r: 0, b: 0, l: 0 },
+        align: 'start' as const,
+        justify: 'start' as const,
+      },
       elements: [row],
     }
     const { boxes } = previewLayout({ ...doc, pages: [page] }, page, 768, storedMeasure, 'site')
@@ -78,7 +116,12 @@ describe('a right-to-left page at a preview width', () => {
 
 it("a website's switch starts with the window's own size", () => {
   const [screen, desktop] = presetsFor('site', 1440, { width: 1680, height: 1000 })
-  expect(screen).toMatchObject({ label: 'Fit to screen', icon: 'screen', width: 1680, height: 1000 })
+  expect(screen).toMatchObject({
+    label: 'Fit to screen',
+    icon: 'screen',
+    width: 1680,
+    height: 1000,
+  })
   expect(desktop!.width).toBe(1440)
   expect(presetsFor('site', 1440, { width: 2560, height: 3000 })[0]).toMatchObject({
     width: 1920,

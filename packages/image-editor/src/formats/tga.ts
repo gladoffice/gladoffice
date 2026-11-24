@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// TGA in and out (docs/spec/image-editor.md, Full picture editor → Formats): true colour
+// TGA in and out (docs/spec/image-editor.md, Full image editor → Formats): true colour
 // (15/16, 24, 32 bit), grey (8, 16 bit with alpha) and colour-mapped, plain or run-length,
 // either row order, in; run-length 32-bit (24-bit without transparency) out.
 import type { Pixels } from '../pixels'

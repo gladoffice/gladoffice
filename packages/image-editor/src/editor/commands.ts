@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The picture editor's pending operations, Undo and Redo, modes, layers and tool choice
+// The image editor's pending operations, Undo and Redo, modes, layers and tool choice
 // (docs/spec/image-editor.md, Code layout).
 import { blank } from '../pixels'
 import type { Pending } from '../pending'
@@ -58,6 +58,8 @@ export function selectLayer(ed: EditorState, index: number, target: 'pixels' | '
   ed.doc.active = index
   ed.doc.target = target
   ed.version++
+  // the Move tool's outline follows the active layer
+  draw(ed)
 }
 export async function newAdjustmentLayer(ed: EditorState, id: string) {
   await layersModel(ed)

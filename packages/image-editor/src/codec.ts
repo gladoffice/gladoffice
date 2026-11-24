@@ -70,7 +70,7 @@ export interface DecodeOptions {
   choosePage?: ((pages: import('./formats/pdf-page').PdfPages) => Promise<number | null>) | undefined
 }
 
-/** an error with a name the Picture tab tells apart (its message comes from the dictionary) */
+/** an error with a name the Image tab tells apart (its message comes from the dictionary) */
 const named = (name: 'JxlUnsupported' | 'RawNoPreview' | 'WebpUnsupported') => Object.assign(new Error(name), { name })
 
 /** the format the first bytes name, for those the browser does not open (wholly) itself */

@@ -16,6 +16,7 @@ import {
   featureVideoOff,
   repoRoot,
 } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureVideo, featureVideoOff)
 
@@ -53,12 +54,7 @@ function video(captions?: ArtboardDocument['captions']): ArtboardDocument {
 async function open(page: Page, doc: ArtboardDocument) {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    `${doc.name}.glad`,
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, `${doc.name}.glad`, gladBytes(doc), GLAD_MIME)
   return editor(page, 'design')
 }
 

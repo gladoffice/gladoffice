@@ -295,8 +295,8 @@ work, family and sport people, still life, dishes and drinks, interiors, workspa
 and city details, secular seasons); the fourth, PX4 (2026-11-23), has 242 more for the
 subjects the library still lacked (festivals and celebrations in a secular reading, people
 and jobs, events and occasions, animals, places, buildings, transport and weather, health,
-money, technology, food and school; 7 of the 249 delivered left out); each was reviewed by
-eye before the import.
+money, technology, food and school; the 7 of the 249 left out at first came back redrawn
+in Dot's package TR18 on 2026-11-24); each was reviewed by eye before the import.
 
 - **Files**: `assets/img/img2-typical-<id>.webp` on picture site 2, the open site (`<id>` is
   the package's item id, `people-work-001`; a picture imported before 2026-11-19 keeps its
@@ -323,8 +323,7 @@ eye before the import.
   lexicon has terms for it in every language: `scripts/lexicon-concepts.mjs` then makes it a
   concept (the import lists the tags still without terms for the lexicon's next translation
   job, TODO.md). The PX1 tags became concepts on 2026-11-22 (Dot TR4 and TR6), the PX2, PX3
-  and R5 tags on 2026-11-23 (Dot TR15); of PX4's 1,141 tags, the 600 with terms already are
-  concepts, the other 541 wait for the next lexicon job.
+  and R5 tags on 2026-11-23 (Dot TR15), the other 541 PX4 tags on 2026-11-24 (Dot TR18).
 - **Import**, idempotent, after the visual review:
 
   ```bash

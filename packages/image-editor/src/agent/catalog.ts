@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The picture editor's AI ops (docs/spec/image-editor.md, AI; agent-editors.md, Shared
+ * The image editor's AI ops (docs/spec/image-editor.md, AI; agent-editors.md, Shared
  * catalogs): one definition per op (its group, fields with types and ranges, usage), from
  * which the validator, the guide and the tool schemas of the app and the CLI are made. The
  * adjustment and filter ops come from the editor's own registries: a new adjustment or
@@ -51,7 +51,7 @@ export type Group = (typeof GROUPS)[number]
 
 /**
  * What an op needs beyond the picture's pixels: the cut-out model (in the app's browser),
- * a model that reads pictures, the browser's text drawing, or the app's picture library.
+ * a model that reads pictures, the browser's text drawing, or the app's image library.
  */
 export type Need = 'model' | 'vision' | 'browser' | 'library'
 
@@ -838,7 +838,7 @@ const NEEDS: Record<Need, string> = {
   model: 'needs the cut-out model, which runs in the GladOffice app',
   vision: 'needs a model that reads pictures',
   browser: "needs the browser's text drawing (the GladOffice app)",
-  library: 'needs the GladOffice picture library (the app)',
+  library: 'needs the GladOffice image library (the app)',
 }
 export const needText = (need: Need): string => NEEDS[need]
 

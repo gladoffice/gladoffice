@@ -6,6 +6,7 @@
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis, repoRoot, saveDownload } from './helpers'
+import { gladDocument } from './glad-file'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -83,7 +84,7 @@ test("applying a presentation template keeps a deck's content", async ({ page },
   // canvas shrinks only boxes that already shrink, and this slide was never shown)
   const saved = await saveDownload(page, testInfo, 'kept.glad')
   type Text = { type: string; text?: string; autofit?: string; fontScale?: number }
-  const doc = JSON.parse(saved.bytes.toString('utf8')) as { pages: { elements: Text[] }[] }
+  const doc = (await gladDocument(saved.bytes)) as unknown as { pages: { elements: Text[] }[] }
   const bullets = doc.pages[1]!.elements.find((e) => e.text?.includes('Point 20'))!
   expect(bullets.autofit).toBe('shrink')
   expect(bullets.fontScale).toBeLessThan(1)

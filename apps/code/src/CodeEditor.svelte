@@ -32,6 +32,7 @@
   import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
+  import { contentFrame } from '@gladoffice/ui/content-frame'
   import MenuBar, { type MenuBarMenu } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
   import { TEXT_ENCODING_LABELS, TEXT_ENCODINGS, type TextEncodingName } from '@gladoffice/platform'
@@ -606,10 +607,10 @@
           {#if framed.removed}
             <p class="code-preview-notice">{t('remoteNotLoaded')}</p>
           {/if}
+          <!-- on the content origin (docs/spec/architecture.md, Outside content) -->
           <iframe
             title={t('previewOf', { name })}
-            sandbox="allow-same-origin"
-            srcdoc={trustedHtml(framed.html)}
+            {@attach contentFrame('show', { html: framed.html })}
           ></iframe>
         {/if}
       </div>

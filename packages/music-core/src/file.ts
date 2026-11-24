@@ -25,6 +25,7 @@ import {
   tupletWritten,
   validDuration,
   voiceEvents,
+  type Extensions,
   type MusicDoc,
   type NoteEvent,
   type Tuplet,
@@ -226,6 +227,14 @@ const barSchema = z.strictObject({
   coda: z.literal(true).optional(),
 })
 
+/** Any JSON object, kept verbatim and never looked into (format-ops.md, File format). */
+const extensionsSchema = z
+  .custom<Extensions>(
+    (value) => !!value && typeof value === 'object' && !Array.isArray(value),
+    'extensions must be a JSON object',
+  )
+  .optional()
+
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/, 'must be 1-40 letters, digits, "-" or "_"')
 
 const sectionSchema = z.strictObject({
@@ -234,6 +243,7 @@ const sectionSchema = z.strictObject({
   bars: z.array(barSchema).min(1).max(MAX_BARS),
   patterns: overridesSchema.optional(),
   ...sectionMixFields,
+  extensions: extensionsSchema,
 })
 
 const trackSchema = z.strictObject({
@@ -254,6 +264,7 @@ const trackSchema = z.strictObject({
     solo: z.boolean(),
   }),
   clef: z.enum(TRACK_CLEFS).optional(),
+  extensions: extensionsSchema,
 })
 
 const musicDocSchema = z.strictObject({
@@ -308,6 +319,7 @@ const musicDocSchema = z.strictObject({
     limiter: z.boolean(),
     compression: finite.optional(),
   }),
+  extensions: extensionsSchema,
 })
 
 export { MusicFileError }
@@ -326,6 +338,8 @@ export function parseMusicFile(input: Uint8Array | string): MusicDoc {
   const parsed = musicDocSchema.safeParse(readMusicText(text))
   if (!parsed.success) {
     const issue = parsed.error.issues[0]!
+    if (issue.code === 'unrecognized_keys')
+      throw new MusicFileError('unknown field', pathText([...issue.path, issue.keys[0]!]))
     throw new MusicFileError(issue.message, pathText(issue.path))
   }
   const doc = parsed.data as MusicDoc
@@ -380,6 +394,8 @@ export function validateBarEvents(events: NoteEvent[], at: string): void {
         'one dot is allowed on whole to 32nd notes, two dots on whole to 16th',
         `${at}[${e}].dur`,
       )
+    if (event.tie && event.pitch === null)
+      throw new MusicFileError('a rest is not tied', `${at}[${e}].tie`)
     if (Array.isArray(event.tie) && event.tie.some((p) => !eventPitches(event).includes(p)))
       throw new MusicFileError('a tie lists only pitches of its event', `${at}[${e}].tie`)
     if (event.chord && event.pitch === null)

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// File › Export frames… is a long job (docs/spec/image-editor.md, Full picture editor →
+// File › Export frames… is a long job (docs/spec/image-editor.md, Full image editor →
 // Formats): its notice paints before the ZIP is made and goes once the ZIP is out.
 import { fireEvent } from '@testing-library/svelte'
 import { afterEach, expect, it, vi } from 'vitest'

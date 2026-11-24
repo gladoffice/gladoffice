@@ -44,4 +44,5 @@ export default {
   rasterize: 'تحويل إلى بكسلات',
   rasterizeQuestion:
     'يجب تحويل طبقة الشكل هذه إلى بكسلات للمتابعة. لن يكون تعديل الشكل ممكنًا بعد التحويل.',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

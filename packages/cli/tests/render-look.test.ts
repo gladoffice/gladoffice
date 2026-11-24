@@ -15,14 +15,14 @@ import { serializeDesign } from '../src/formats/design'
 import { run, tempDir } from './helpers'
 
 /** a 600 × 300 dark video scene holding `elements` */
-function scene(elements: CanvasElement[]): string {
+async function scene(elements: CanvasElement[]): Promise<string> {
   const doc: ArtboardDocument = { ...createDocument({ width: 600, height: 300 }), kind: 'video' }
   const page = doc.pages[0]!
   page.advanceAfter = 2000
   page.background = '#101018'
   page.elements = elements
   const file = join(tempDir(), 'look.glad')
-  writeFileSync(file, serializeDesign(doc))
+  writeFileSync(file, await serializeDesign(doc))
   return file
 }
 
@@ -61,7 +61,7 @@ const glowing = ([r, g, b]: number[]) => r! > 60 && r! > g! + 30 && r! > b! + 30
 
 describe.skipIf(!findBrowser())('render draws glows and additive blends', () => {
   it("render draws a rotated rect's glow outside its box, at rest and under an inset clip", async () => {
-    const still = await frame(scene([beam()]))
+    const still = await frame(await scene([beam()]))
     expect(still(300, 150)).toEqual([255, 255, 255])
     expect(glowing(still(...off(9)))).toBe(true)
     expect(glowing(still(...off(-9)))).toBe(true)
@@ -82,7 +82,7 @@ describe.skipIf(!findBrowser())('render draws glows and additive blends', () => 
         },
       },
     })
-    const file = scene([wipe])
+    const file = await scene([wipe])
     const end = await frame(file, 1000)
     expect(glowing(end(...off(9)))).toBe(true)
     expect(glowing(end(...off(-9)))).toBe(true)
@@ -95,14 +95,14 @@ describe.skipIf(!findBrowser())('render draws glows and additive blends', () => 
     expect(glowing(mid(...right(9)))).toBe(false)
     expect(mid(...right(0))[1]).toBeLessThan(60)
     // a still clipShape inset 0 keeps the glow too
-    const clipped = await frame(scene([beam({ clipShape: { inset: [0, 0, 0, 0] } })]))
+    const clipped = await frame(await scene([beam({ clipShape: { inset: [0, 0, 0, 0] } })]))
     expect(glowing(clipped(...off(9)))).toBe(true)
   }, 240_000)
 
   it('render adds overlapping plus-lighter red and green to yellow', async () => {
     const box = (id: string, x: number, fill: string) =>
       createShape({ id, x, y: 100, width: 200, height: 100, fill, blend: 'plus-lighter' })
-    const file = scene([box('red', 100, '#ff0000'), box('green', 200, '#00ff00')])
+    const file = await scene([box('red', 100, '#ff0000'), box('green', 200, '#00ff00')])
     for (const at of [undefined, 1000]) {
       const px = await frame(file, at)
       const [r, g, b] = px(250, 150)

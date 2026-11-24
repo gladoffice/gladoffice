@@ -27,9 +27,11 @@ Audio editor is an editor with its own Home card ([audio.md](audio.md)).
   such content is left out, and links open only on a click, in a new tab
   (`target="_blank" rel="noopener noreferrer"`).
 - **Untrusted content.** HTML from a file (email bodies, book chapters, notebook outputs)
-  is shown in a sandboxed frame without scripts (`sandbox` without `allow-scripts`) or
-  after sanitizing with the DOMPurify the repository already has; never as live markup in
-  the shell page.
+  is sanitized with the DOMPurify the repository already has and shown in a sandboxed
+  frame that runs no script of the content; never as live markup in the shell page. E-mail
+  bodies and notebook HTML outputs are on the content origin's `show` page, whose policy
+  runs only its own script ([architecture.md](architecture.md), Outside content); book
+  chapters stay in foliate-js's frames without `allow-scripts`.
 - Theme tokens only; buttons show a pointer cursor; every string has a key in the viewer's
   own dictionary (English in the package, other languages loaded on demand; i18n.md). No
   UI beyond what this spec lists.
@@ -550,7 +552,8 @@ loaded only for a msg; a body kept only as compressed RTF gives no text, the pla
 Outlook stores beside it shows).
 
 - Headers (From, To, Cc, Date, Subject), the body (HTML sanitized and without remote
-  content, in a sandboxed frame; else plain text), and the attachments as a list.
+  content, in a sandboxed frame on the content origin; else plain text), and the
+  attachments as a list.
 - An attachment opens in its editor or viewer in a new tab (`openNew`) or is saved as a
   file.
 - **Save As** PDF (headers and body) and EML (a msg becomes an eml with its attachments;
@@ -600,7 +603,8 @@ Opens ipynb (nbformat 4; 3 is upgraded on reading). Read only.
 - Markdown cells rendered (the repository's Markdown renderer), code cells highlighted
   (CodeMirror's highlighter as Code & Text uses, loaded on use), outputs: text streams,
   errors with their ANSI colours, `image/png`, `image/jpeg` and `image/svg+xml` pictures,
-  `text/html` sanitized in a sandboxed frame, `text/markdown`, `text/latex` as source.
+  `text/html` sanitized in a sandboxed frame on the content origin, `text/markdown`,
+  `text/latex` as source.
   JavaScript and widget outputs are never run.
 - **Save As** HTML (one self-contained page; its policy loads nothing from outside and
   runs no script; HTML outputs inline after sanitizing), PDF (the cells laid out as text

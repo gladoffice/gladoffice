@@ -204,7 +204,7 @@ export default {
   reset: 'Atur ulang',
   ok: 'OK',
   history: 'Riwayat',
-  // picture library
+  // image library
   libraryOpen: 'Baru dari pustaka gambar',
   libraryInsert: 'Sisipkan dari pustaka gambar',
   libraryButton: 'Pustaka gambar',
@@ -391,7 +391,7 @@ export default {
   editMask: 'Edit masker',
   editText: 'Edit teks',
   textStyle: 'Gaya teks',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation)
   frames: 'Bingkai',
   animation: 'Animasi',
   makeAnimation: 'Buat animasi',

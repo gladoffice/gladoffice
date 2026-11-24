@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Image size (docs/spec/image-editor.md, Full picture editor → Formats): a picture resized
+// Image size (docs/spec/image-editor.md, Full image editor → Formats): a picture resized
 // with high-quality smoothing, in halving steps while it shrinks below half, so no pixel is
 // skipped. The canvas does it where there is one (`imageSmoothingQuality = 'high'`); our own
 // bilinear sampling elsewhere (tests, a worker without OffscreenCanvas).

@@ -43,4 +43,5 @@ export default {
   rasterize: 'המרה לפיקסלים',
   rasterizeQuestion:
     'כדי להמשיך, יש להמיר את שכבת הצורה הזו לפיקסלים. לאחר ההמרה לא ניתן יהיה לערוך את הצורה.',
+  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
 } satisfies Record<keyof typeof en, string>

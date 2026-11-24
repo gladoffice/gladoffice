@@ -1,6 +1,6 @@
 {
   "title": "File GLADMUSIC: il formato musicale GladOffice | GladOffice",
-  "description": "Un .gladmusic è un brano GladOffice: note, accordi, tracce, strumenti e mix in JSON leggibile. Scopri cosa contiene e come aprirlo o convertirlo.",
+  "description": "Un file .gladmusic contiene un brano GladOffice: note, accordi, tracce, strumenti e mix in un testo compatto e leggibile. Scopri come aprirlo o convertirlo.",
   "h1": "GLADMUSIC",
   "name": "Spartito musicale GladOffice",
   "lead": "`.gladmusic` è il file salvato dall'app Musica e spartiti. Contiene l'intero brano, da note e sigle degli accordi a ogni impostazione degli strumenti, così suona uguale ovunque.",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Tipo di file",
-      "value": "Testo JSON UTF-8 con JSON Schema pubblicato"
+      "value": "JSON in UTF-8 con le note di ogni battuta in un’unica stringa di testo compatta"
     },
     {
       "label": "Versioni",
-      "value": "Schema da 1 a 4; ogni file usa il più basso che lo può contenere"
+      "value": "Una versione, schema 1"
     }
   ],
   "sections": [
@@ -54,7 +54,7 @@
       "h2": "Perché un formato proprio",
       "paragraphs": [
         "MusicXML, MIDI e ABC contengono solo parte di un brano GladOffice. Nessuno memorizza sigle di accordi che guidano un accompagnamento, impostazioni del sintetizzatore o mix. `.gladmusic` conserva tutto e l'app esporta gli altri formati quando servono.",
-        "Il JSON è scritto con chiavi in ordine fisso e ogni nota su una riga, così due versioni di un brano si confrontano bene con un diff di testo. Controlli rigorosi rifiutano file con chiavi sconosciute o valori impossibili e indicano la posizione dell'errore."
+        "Il file usa una piccola struttura JSON per tracce, sezioni e impostazioni. Le note di ogni battuta occupano una breve riga di testo, ad esempio `C4/4 E4/4 G4/2`. Il file pesa circa un quarto rispetto a uno con un oggetto JSON per nota. Nel confronto testuale, modificare una battuta cambia una sola riga. I controlli rigorosi rifiutano i file con chiavi sconosciute o valori impossibili e indicano dove si trova l’errore."
       ]
     },
     {
@@ -119,11 +119,11 @@
     },
     {
       "q": "Posso modificare un .gladmusic in un editor di testo?",
-      "a": "Sì, è JSON. L'app controlla rigorosamente il file all'apertura e indica la posizione di ogni errore, quindi rispetta lo schema pubblicato."
+      "a": "Sì. È testo semplice in formato JSON valido: puoi aprirlo con qualsiasi strumento per JSON. Le note usano la notazione breve descritta nella specifica del formato. All’apertura l’app controlla il file in modo rigoroso e indica la posizione di eventuali errori."
     },
     {
       "q": "Una vecchia versione di GladOffice aprirà il mio file?",
-      "a": "L'app salva con lo schema più basso che può contenere il brano. Se il file richiede uno schema più nuovo, una vecchia app lo rifiuta con un messaggio di versione non supportata anziché aprirlo male."
+      "a": "Ogni file indica la versione del formato che usa. Se un’app non riconosce la versione, rifiuta il file e segnala che la versione non è supportata, invece di aprirlo in modo errato."
     }
   ],
   "related": [

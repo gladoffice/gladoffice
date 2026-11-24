@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's AI (docs/spec/image-editor.md, AI → In the app): the shared dock talks
-// to a Picture tab with image_read and image_apply, against a mocked provider (no request
+// to an Image tab with image_read and image_apply, against a mocked provider (no request
 // leaves the machine); each image_apply is one undo step named "AI: <first op>".
 import { expect, test, type Locator } from '@playwright/test'
 import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'

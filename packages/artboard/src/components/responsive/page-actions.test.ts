@@ -194,7 +194,7 @@ describe('the preview handles', () => {
     expect(preview.active).toBe(false)
   })
 
-  it('the height handle drags, steps, clamps and goes back to the whole page', async () => {
+  it('the height handle drags, steps, clamps and goes back to the design height', async () => {
     load([])
     editor.zoom = 1
     preview.set(768)
@@ -212,8 +212,32 @@ describe('the preview handles', () => {
     await fireEvent.keyDown(height(), { key: 'End' })
     expect(preview.height).toBe(MAX_PREVIEW_HEIGHT)
     await fireEvent.dblClick(height())
-    expect(preview.height).toBeNull()
+    expect(preview.height).toBe(900)
+    preview.setHeight(500)
+    await fireEvent.keyDown(height(), { key: 'Enter' })
+    expect(preview.height).toBe(900)
     // the width is kept
     expect(preview.width).toBe(768)
+    expect(height().title).toBe(
+      'Drag to change the preview height; double-click for the design height',
+    )
+  })
+
+  it("the height handle sits left of the frame at the viewport's bottom edge", () => {
+    load([])
+    editor.zoom = 0.5
+    editor.pan = { x: 200, y: 40 }
+    preview.set(768)
+    preview.setHeight(1000)
+    render(PreviewHandle, { height: 3000 })
+    flushSync()
+    const h = height()
+    const w = width()
+    // short and horizontal, as thick as the width handle
+    expect([h.style.width, h.style.height]).toEqual(['32px', w.style.width])
+    // its right end 6 px left of the frame, centred on the bottom edge (40 + 1000 × 0.5)
+    expect(parseFloat(h.style.left) + 32).toBe(200 - 6)
+    expect(parseFloat(h.style.top) + 4).toBe(540)
+    expect(h.className).toBe(w.className)
   })
 })

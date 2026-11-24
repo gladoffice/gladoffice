@@ -10,7 +10,7 @@
   import type { ToolContext } from './tools/context'
   import type { CommandSearchSource } from '@gladoffice/ui/command-search'
 
-  /** The Picture tab (docs/spec/image-editor.md): the File row above the editor. */
+  /** The Image tab (docs/spec/image-editor.md): the File row above the editor. */
   let {
     doc,
     lang,
@@ -40,7 +40,7 @@
     /** whether Undo and Redo can run (they follow a pending operation) */
     onHistory: (can: { undo: boolean; redo: boolean }) => void
     openPicture: () => Promise<Pixels | null>
-    /** the File menu's own rows (Open from picture library) */
+    /** the File menu's own rows (Open from image library) */
     fileItems?: FileMenuItem[]
     /** the library button's label and tooltip (Insert from image library) */
     library?: { label: string; tooltip: string }

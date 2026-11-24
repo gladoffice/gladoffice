@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A minimal TIFF directory reader, for the camera RAW previews and the first-bytes check
-// (docs/spec/image-editor.md, Full picture editor → Formats). Every read is bounds-checked:
+// (docs/spec/image-editor.md, Full image editor → Formats). Every read is bounds-checked:
 // these files come from anywhere.
 
 /** a tag's value: its type, count and where its bytes start in the file */

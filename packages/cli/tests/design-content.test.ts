@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // The template tools outside the app (docs/spec/ai.md, Content first and template tools).
-import { readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { loadTypedSchemas } from '../src/mcp/op-schemas'
 import { TOOLS } from '../src/mcp/tools'
-import { run, tempDir } from './helpers'
+import { readGladFile, run, tempDir, writeGladFile } from './helpers'
 
 const DECK_A = 'presentation-alberta-living-ornament-g7026'
 const DECK_B = 'presentation-annual-report-liquid-blob-g294'
@@ -42,8 +42,8 @@ async function blankDeck(dir: string) {
   return file
 }
 
-function texts(file: string): string[] {
-  const doc = JSON.parse(readFileSync(file, 'utf8')) as {
+async function texts(file: string): Promise<string[]> {
+  const doc = (await readGladFile(file)) as {
     pages: { elements: { type: string; text?: string; children?: unknown[] }[] }[]
   }
   const out: string[] = []
@@ -110,7 +110,7 @@ describe('design template tools', () => {
       moved: 0,
       roles: ['title', 'content', 'stats', 'closing'],
     })
-    const written = texts(file)
+    const written = await texts(file)
     for (const t of ['Solar for every roof', 'Why now', '1,200', 'roofs', 'hello@sunroof.example'])
       expect(written).toContain(t)
     const check = (await run(['design', 'check', file, '--json'])).json().detail
@@ -121,7 +121,7 @@ describe('design template tools', () => {
     expect(again.code, again.stdout).toBe(0)
     expect(again.json().detail).toMatchObject({ keptContent: true })
     for (const t of ['Solar for every roof', 'Why now', '$3.1M'])
-      expect([...texts(file), ...notes(file)].join('\n')).toContain(t)
+      expect([...(await texts(file)), ...(await notes(file))].join('\n')).toContain(t)
   })
 
   it("apply-template keeps a design's content", async () => {
@@ -152,24 +152,21 @@ describe('design template tools', () => {
     )
     expect((await run(['design', 'apply', file, '--ops', ops, '--json'])).code).toBe(0)
     // design items chosen for the old design (docs/spec/ai.md, design_apply_template)
-    const withItems = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>
-    writeFileSync(
-      file,
-      JSON.stringify({ ...withItems, design: { items: { colour: 'ocean' }, version: 1 } }),
-    )
+    const withItems = (await readGladFile(file)) as Record<string, unknown>
+    await writeGladFile(file, { ...withItems, design: { items: { colour: 'ocean' }, version: 1 } })
     // a presentation template is not of a design's kind
     const refused = await run(['design', 'apply-template', file, '--template', DECK_A, '--json'])
     expect(refused.code).toBe(1)
     expect(refused.json().message).toMatch(/--sample-content/)
-    expect(texts(file)).toContain('Bake sale')
+    expect(await texts(file)).toContain('Bake sale')
     const kept = await run(['design', 'apply-template', file, '--template', FLYER, '--json'])
     expect(kept.code, kept.stdout).toBe(0)
     expect(kept.json().detail).toMatchObject({ keptContent: true })
     // the template's style is applied again: the old items go, the template is recorded
-    const keptDoc = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>
+    const keptDoc = (await readGladFile(file)) as Record<string, unknown>
     expect(keptDoc.design).toBeUndefined()
     expect(keptDoc.template).toBe(FLYER)
-    expect(texts(file)).toEqual(
+    expect(await texts(file)).toEqual(
       expect.arrayContaining([
         'Bake sale',
         'Cakes, bread and scones at the school hall, for the new roof.',
@@ -188,7 +185,7 @@ describe('design template tools', () => {
     ])
     expect(taken.code, taken.stdout).toBe(0)
     expect(taken.json().detail).toMatchObject({ keptContent: false })
-    expect(texts(file)).not.toContain('Bake sale')
+    expect(await texts(file)).not.toContain('Bake sale')
   })
 
   it('design write reports partial, with the check errors, when the written file does not validate', async () => {
@@ -200,12 +197,36 @@ describe('design template tools', () => {
     writeFileSync(
       content,
       JSON.stringify([
-        { role: 'home', brand: 'Tea', nav: ['Home', 'Menu', 'Shops', 'Contact'], eyebrow: 'Taipei', title: 'Slow tea', cta: 'Menu' },
-        { role: 'services', title: 'Today', items: [{ heading: 'Oolong', body: 'Roasted', price: '48' }, { heading: 'Black', body: 'Malty', price: '52' }, { heading: 'White', body: 'Light', price: '68' }] },
+        {
+          role: 'home',
+          brand: 'Tea',
+          nav: ['Home', 'Menu', 'Shops', 'Contact'],
+          eyebrow: 'Taipei',
+          title: 'Slow tea',
+          cta: 'Menu',
+        },
+        {
+          role: 'services',
+          title: 'Today',
+          items: [
+            { heading: 'Oolong', body: 'Roasted', price: '48' },
+            { heading: 'Black', body: 'Malty', price: '52' },
+            { heading: 'White', body: 'Light', price: '68' },
+          ],
+        },
         { role: 'contact', title: 'Visit', body: 'Daily 10-21', contact: 'hi@tea.example' },
       ]),
     )
-    const r = await run(['design', 'write', file, '--content', content, '--template', 'website-fujian-tea-garden-table-g8142', '--json'])
+    const r = await run([
+      'design',
+      'write',
+      file,
+      '--content',
+      content,
+      '--template',
+      'website-fujian-tea-garden-table-g8142',
+      '--json',
+    ])
     expect(r.code, r.stdout).toBe(0)
     const j = r.json()
     expect(j.summary).toMatch(/^wrote \d+ page\(s\) to tea\.glad/)
@@ -225,17 +246,46 @@ describe('design template tools', () => {
     await run(['design', 'create', '--blank', '1440x900', '--kind', 'site', '--out', file])
     const content = join(dir, 'content.json')
     const nav = Array.from({ length: 30 }, (_, i) => `Link ${i + 1}`)
-    const items = Array.from({ length: 30 }, (_, i) => ({ heading: `Tea ${i + 1}`, body: 'Roasted', price: `${i}` }))
+    const items = Array.from({ length: 30 }, (_, i) => ({
+      heading: `Tea ${i + 1}`,
+      body: 'Roasted',
+      price: `${i}`,
+    }))
     writeFileSync(
       content,
       JSON.stringify([
-        { role: 'home', brand: 'Tea', nav, eyebrow: 'Taipei', title: 'Slow tea', subtitle: 'Daily', cta: 'Menu' },
+        {
+          role: 'home',
+          brand: 'Tea',
+          nav,
+          eyebrow: 'Taipei',
+          title: 'Slow tea',
+          subtitle: 'Daily',
+          cta: 'Menu',
+        },
         { role: 'services', brand: 'Tea', nav, title: 'Today', items },
-        { role: 'contact', brand: 'Tea', nav, title: 'Visit', body: 'Daily 10-21', contact: 'hi@tea.example', cta: 'Book' },
+        {
+          role: 'contact',
+          brand: 'Tea',
+          nav,
+          title: 'Visit',
+          body: 'Daily 10-21',
+          contact: 'hi@tea.example',
+          cta: 'Book',
+        },
       ]),
     )
     const template = 'website-quiet-kettle-seasonal-table-g30061'
-    const r = await run(['design', 'write', file, '--content', content, '--template', template, '--json'])
+    const r = await run([
+      'design',
+      'write',
+      file,
+      '--content',
+      content,
+      '--template',
+      template,
+      '--json',
+    ])
     expect(r.code, r.stdout).toBe(0)
     const j = r.json()
     const left = (j.detail.unplaced as { texts: string[] }[]).flatMap((u) => u.texts).length
@@ -243,7 +293,14 @@ describe('design template tools', () => {
     expect(j.status).toBe('partial')
     expect(j.summary).toContain(`${left} text(s) found no slot`)
     // keeping that content in another template of its kind reports it the same way
-    const kept = await run(['design', 'apply-template', file, '--template', 'website-fujian-tea-garden-table-g8142', '--json'])
+    const kept = await run([
+      'design',
+      'apply-template',
+      file,
+      '--template',
+      'website-fujian-tea-garden-table-g8142',
+      '--json',
+    ])
     expect(kept.code, kept.stdout).toBe(0)
     const k = kept.json()
     if (k.detail.unplaced) {
@@ -304,9 +361,9 @@ describe('design template tools', () => {
       template: SITE,
       roles: ['home', 'pricing', 'contact'],
     })
-    const doc = JSON.parse(readFileSync(file, 'utf8')) as { kind: string; pages: unknown[] }
+    const doc = (await readGladFile(file)) as { kind: string; pages: unknown[] }
     expect(doc.kind).toBe('site')
-    const written = [...texts(file), ...notes(file)].join('\n')
+    const written = [...(await texts(file)), ...(await notes(file))].join('\n')
     for (const t of ['Hand-woven in Cusco', 'Scarf', '$180', 'hola@loom.example'])
       expect(written).toContain(t)
     // a presentation template is not a website template
@@ -324,7 +381,7 @@ describe('design template tools', () => {
   })
 })
 
-function notes(file: string): string[] {
-  const doc = JSON.parse(readFileSync(file, 'utf8')) as { pages: { notes?: string }[] }
+async function notes(file: string): Promise<string[]> {
+  const doc = (await readGladFile(file)) as { pages: { notes?: string }[] }
   return doc.pages.flatMap((p) => (p.notes ? [p.notes] : []))
 }

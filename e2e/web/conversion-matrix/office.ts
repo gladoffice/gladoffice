@@ -29,6 +29,7 @@ import {
 } from './actions'
 import type { MatrixCase } from './case'
 import { readFileSync } from 'node:fs'
+import { GLAD_MIME, gladBytes } from '../glad-file'
 import { dropFile } from '../helpers'
 
 /**
@@ -58,11 +59,11 @@ function poster(): Buffer {
     createShape({ x: 80, y: 800, width: 400, height: 200 }),
   )
   doc.pages[1]!.elements.push(createText({ text: 'Second page text', x: 80, y: 80, width: 900 }))
-  return Buffer.from(JSON.stringify(doc))
+  return gladBytes(doc)
 }
 
 async function design(page: Page) {
-  await dropFile(page, 'Poster.glad', poster(), 'application/vnd.gladoffice+json')
+  await dropFile(page, 'Poster.glad', poster(), GLAD_MIME)
   return editorOf(page, 'design')
 }
 

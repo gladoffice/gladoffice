@@ -204,7 +204,7 @@ export default {
   reset: 'Tetap semula',
   ok: 'OK',
   history: 'Sejarah',
-  // picture library
+  // image library
   libraryOpen: 'Baharu daripada pustaka imej',
   libraryInsert: 'Sisip daripada pustaka imej',
   libraryButton: 'Pustaka imej',
@@ -391,7 +391,7 @@ export default {
   editMask: 'Sunting topeng',
   editText: 'Sunting teks',
   textStyle: 'Gaya teks',
-  // Animation (docs/spec/image-editor.md, Full picture editor → Animation)
+  // Animation (docs/spec/image-editor.md, Full image editor → Animation)
   frames: 'Bingkai',
   animation: 'Animasi',
   makeAnimation: 'Buat animasi',

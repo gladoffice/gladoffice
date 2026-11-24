@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The frame's additions for the full picture editor (docs/spec/image-editor.md, Full
-// picture editor): the Filter menu, "…" on dialog commands, tool modes, repeat last filter,
+// The frame's additions for the full image editor (docs/spec/image-editor.md, Full
+// image editor): the Filter menu, "…" on dialog commands, tool modes, repeat last filter,
 // extra tool options, the layer keys and the Layers panel of the layer model, the mask as
 // the paint target, and the catalogue's new tools.
 import { fireEvent, waitFor } from '@testing-library/svelte'

@@ -55,8 +55,9 @@ type Target = {
   entries: Record<string, Outcome & { optional?: boolean }>
 }
 
-const glad = '7b22'
 const zip = '504b0304'
+/** a .glad is a ZIP package (docs/spec/editors/design.md, The .glad file) */
+const glad = zip
 const pdf = '25504446'
 const png = '89504e47'
 /** an OLE compound file: .doc, .xls */
@@ -358,9 +359,9 @@ const targets: Record<string, Target> = {
     },
   },
   image: {
-    open: { link: /: New (Image|Picture)$/ },
+    open: { link: /: New Image$/ },
     entries: {
-      New: { newTab: /^Untitled (picture|image)/ },
+      New: { newTab: /^Untitled image/ },
       // it opens the shared image library at #/pictures, not a new tab (docs/spec/libraries.md, 2)
       'New from image library…': { dialog: /^Image library/ },
       'Open…': { chooser: true },
@@ -858,7 +859,7 @@ async function run(s: Session, path: string, outcome: Outcome, choice?: string) 
     const chooser = page.locator('#save-format-dialog')
     await pickMenu(chooser, choice!)
     const save = chooser.getByRole('button', { name: 'Save', exact: true })
-    // the Picture tab asks for the quality of a lossy type first; the Audio tab asks the
+    // the Image tab asks for the quality of a lossy type first; the Audio tab asks the
     // bitrate of an MP3 or Ogg Opus (docs/spec/audio.md, Formats): OK keeps the one shown
     const quality = page.locator('[data-pe-quality-ok]')
     const bitrate = page.locator('[data-au-bitrate-save]')

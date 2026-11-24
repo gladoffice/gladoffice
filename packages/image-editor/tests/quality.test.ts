@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Quality on Save As JPEG, WebP and AVIF (docs/spec/image-editor.md, Full picture editor →
+// Quality on Save As JPEG, WebP and AVIF (docs/spec/image-editor.md, Full image editor →
 // Formats): the slider and the file size it makes, with the real AVIF encoder.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

@@ -45,12 +45,41 @@ test('the layers header row sets the opacity in one undo step', async ({ page })
   await expect(field).toHaveValue('100')
   const before = await history.getByRole('button').count()
 
-  // the arrow opens the slider under the field; a drag to its middle is one step
-  await head.locator('.gladoffice-slider-arrow').click()
-  const slider = root.locator('[data-pe-opacity-slider]')
-  await expect(slider).toBeFocused()
-  const box = (await slider.boundingBox())!
+  // the unit sits inside the field's box, after the number
+  const unit = head.locator('.gladoffice-slider-unit')
+  await expect(unit).toHaveText('%')
   const fieldBox = (await field.boundingBox())!
+  const unitBox = (await unit.boundingBox())!
+  expect(unitBox.x).toBeGreaterThan(fieldBox.x)
+  expect(unitBox.x + unitBox.width).toBeLessThanOrEqual(fieldBox.x + fieldBox.width)
+  // the slider shows while the field has the focus, and the focus stays in the number
+  const slider = root.locator('[data-pe-opacity-slider]')
+  await expect(slider).toHaveCount(0)
+  // a press on the unit lands in the number, the caret at its end: typing only adds digits
+  await page.mouse.click(unitBox.x + unitBox.width / 2, unitBox.y + unitBox.height / 2)
+  await expect(field).toBeFocused()
+  await expect(slider).toBeVisible()
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('Backspace')
+  await expect(field).toHaveValue('1')
+  await page.keyboard.press('Escape')
+  await expect(slider).toHaveCount(0)
+  await expect(field).toBeFocused()
+  // Select all takes the number alone: typing replaces it, the unit stays
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.type('100')
+  await expect(field).toHaveValue('100')
+  // the focus leaving the component hides it; the arrow shows it and focuses the number
+  await blend.focus()
+  await expect(slider).toHaveCount(0)
+  await head.locator('.gladoffice-slider-arrow').click()
+  await expect(slider).toBeVisible()
+  await expect(field).toBeFocused()
+  // Alt+ArrowDown moves the focus into the slider
+  await page.keyboard.press('Alt+ArrowDown')
+  await expect(slider).toBeFocused()
+  // a drag to its middle is one step
+  const box = (await slider.boundingBox())!
   expect(box.y).toBeGreaterThan(fieldBox.y)
   await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2)
   await page.mouse.down()

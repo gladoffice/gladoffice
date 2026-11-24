@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Export frames… (docs/spec/image-editor.md, Full picture editor → Formats): every pixel
+// Export frames… (docs/spec/image-editor.md, Full image editor → Formats): every pixel
 // layer, bottom first, as frame-001.png … in one ZIP (fflate, loaded with this module).
 import { zipSync } from 'fflate'
 import type { LayerData } from '../codec'

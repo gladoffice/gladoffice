@@ -35,6 +35,8 @@ import {
   groupOf,
   type Box,
 } from './samples'
+import { serializeDoc } from '../../export/gladoffice-file'
+import { writeGlad } from '../../export/glad-package'
 
 export { namesFrom, NO_NAMES, type ShowcaseNames } from './names'
 
@@ -98,14 +100,12 @@ export function motionShowcase(names: ShowcaseNames = bundledNames()): ShowcaseD
   ]
 }
 
-/**
- * A showcase document as a `.glad` file: its name, its text and an id that changes with
- * the text, so a build with new effects opens a new tab instead of showing the old one.
- */
-export function showcaseFile(doc: ArtboardDocument): { id: string; name: string; text: string } {
-  const text = JSON.stringify({ ...doc, schema: 3 })
-  return { id: `${doc.id}-${fnv1a(text).toString(36)}`, name: `${doc.name}.glad`, text }
-}
+/** A showcase document as a `.glad` file; a new build's id opens a new tab, not the old one. */
+export const showcaseFile = async (doc: ArtboardDocument) => ({
+  id: `${doc.id}-${fnv1a(serializeDoc(doc)).toString(36)}`,
+  name: `${doc.name}.glad`,
+  bytes: await writeGlad(doc),
+})
 
 // ── shared pieces
 
@@ -132,7 +132,7 @@ function document(
   pages: Page[],
 ): ArtboardDocument {
   return {
-    schema: 3,
+    schema: 4,
     id: `motion-showcase-${key}`,
     name: `Motion showcase · ${name}`,
     width,

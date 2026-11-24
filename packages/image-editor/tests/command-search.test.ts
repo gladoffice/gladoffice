@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The picture editor's command search (docs/spec/command-search.md, Acceptance; the adapter is
+// The image editor's command search (docs/spec/command-search.md, Acceptance; the adapter is
 // src/editor/command-search.ts).
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

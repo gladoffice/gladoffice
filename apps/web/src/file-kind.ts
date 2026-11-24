@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
 import { writeLocalPref } from '@gladoffice/platform/local-pref'
+import { gladPackageKind, isGladPackage } from '@gladoffice/platform/zip-head'
 import {
   homeCardRegistry,
   kindRegistry,
@@ -184,7 +185,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
  * - CSV and TSV: Sheets edits them as a spreadsheet, Code & Text as text with a table
  *   preview.
  * - HTML: Code & Text edits the source, Docs converts the page into a document.
- * - SVG: the SVG editor edits it as a drawing, Code & Text edits the source, Picture
+ * - SVG: the SVG editor edits it as a drawing, Code & Text edits the source, Image
  *   rasterises it (docs/spec/svg-editor.md, Shell).
  * - Video (mp4, webm, mov, m4v): the Video viewer plays it, the Audio editor opens its sound.
  * - 3D models (glb, gltf, obj, stl): the 3D model viewer shows it, the 3D editor edits it.
@@ -259,40 +260,26 @@ export const rememberEditor = (choice: EditorChoice, kind: EditorKind): void =>
 
 const GLAD_KINDS = new Set(['deck', 'site', 'app', 'video'])
 
+/** the kinds `learnGladKind` read from the `document.json` of packages without a `kind` entry */
+const learned = new Map<string, string>()
+/** a package by its length and its end of central directory record (copies share it) */
+const learnedKey = (bytes: Uint8Array) => `${bytes.length}:${bytes.subarray(-22).join()}`
+
 /**
- * The kind of document a .glad file names (docs/spec/shell.md): the document's own `kind`,
- * not an element's (a video clip's `kind` is "video" too).
+ * The kind of document a .glad file names (docs/spec/editors/design.md, The .glad file): the
+ * package's stored `kind` entry, read without unzipping, else what `learnGladKind` read from
+ * its `document.json`; a design has none here.
  */
 export function gladKind(bytes: Uint8Array): DesignBlank['kind'] {
-  try {
-    const kind = (JSON.parse(new TextDecoder().decode(bytes)) as { kind?: unknown } | null)?.kind
-    return typeof kind === 'string' && GLAD_KINDS.has(kind)
-      ? (kind as DesignBlank['kind'])
-      : undefined
-  } catch {
-    return undefined
-  }
+  const kind = gladPackageKind(bytes) ?? learned.get(learnedKey(bytes))
+  return kind && GLAD_KINDS.has(kind) ? (kind as DesignBlank['kind']) : undefined
 }
-/**
- * how a .glad exports (Batch convert's targets, conversions.md 10.7): its own kind, else as
- * the artboard decides for a document that does not say (`resolveKind`): several landscape
- * pages read as a deck, anything else as a design
- */
-export function gladExportKind(bytes: Uint8Array): DesignBlank['kind'] | undefined {
-  const own = gladKind(bytes)
-  if (own) return own
-  try {
-    const doc = JSON.parse(new TextDecoder().decode(bytes)) as {
-      pages?: unknown
-      width?: unknown
-      height?: unknown
-    } | null
-    if (!doc || !Array.isArray(doc.pages)) return undefined
-    const landscape = Number(doc.width) > Number(doc.height)
-    return doc.pages.length > 1 && landscape ? 'deck' : 'design'
-  } catch {
-    return undefined
-  }
+
+/** Read the kind of a package that has no `kind` entry from its `document.json`, once. */
+export async function learnGladKind(bytes: Uint8Array): Promise<void> {
+  if (!isGladPackage(bytes) || gladPackageKind(bytes) || learned.has(learnedKey(bytes))) return
+  const kind = await (await import('./unknown-file')).documentKind(bytes)
+  learned.set(learnedKey(bytes), kind ?? '')
 }
 const isDeck = (bytes: Uint8Array) => gladKind(bytes) === 'deck'
 /** an OLE compound file (`D0 CF 11 E0`): how Publisher stores a .pub */
