@@ -728,6 +728,7 @@
       "dependencies": {
         "@gladoffice/pptx-engine": "*",
         "@gladoffice/zip-gate": "*",
+        "@noble/hashes": "^2.0.1",
         "fast-xml-parser": "^5.3.4",
         "jszip": "^3.10.1",
         "utif2": "^4.1.0",

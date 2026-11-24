@@ -3,8 +3,6 @@
 import { clipText } from '../preview'
 import type { Editor } from '@tiptap/core'
 import {
-  BLANK_BULLET_NUM_ID,
-  BLANK_ORDERED_NUM_ID,
   buildBlankDocx,
   findChartWorkbookPath,
   parseChartPartXml,
@@ -137,9 +135,53 @@ interface SideState {
 export interface OpenDocument {
   parsed: Parsed
   editor: Editor
-  numIds: { bullet: string | null; ordered: string | null }
+  numIds: { bullet: string; ordered: string }
+  /** numIds of `numIds` the file does not define yet: the save adds them when a list uses them */
+  newNumIds: Map<string, ListKind>
   mods: Modules
   side: SideState
+}
+
+type ListKind = 'bullet' | 'ordered'
+
+/**
+ * The numId a new list of each kind takes: the document's first list of that kind, else a
+ * definition of that kind the file already has, else a new id the save defines
+ * (docs/spec/docs-source-roundtrip.md, Writer hygiene: every list is defined).
+ */
+function listNumIds(
+  parsed: Parsed,
+  findNumId: (blocks: Parsed['blocks'], kind: ListKind) => string | null,
+): Pick<OpenDocument, 'numIds' | 'newNumIds'> {
+  const defs = [...parsed.numbering.values()]
+  // a numbering part the save creates starts from the blank template, which holds 1 and 2
+  let next = defs.reduce((max, d) => Math.max(max, parseInt(d.numId, 10) || 0), 2) + 1
+  const newNumIds = new Map<string, ListKind>()
+  const pick = (kind: ListKind): string => {
+    const found =
+      findNumId(parsed.blocks, kind) ??
+      defs.find((d) => (d.levels[0]?.numFmt === 'bullet') === (kind === 'bullet'))?.numId
+    if (found) return found
+    const numId = String(next++)
+    newNumIds.set(numId, kind)
+    return numId
+  }
+  return { numIds: { bullet: pick('bullet'), ordered: pick('ordered') }, newNumIds }
+}
+
+/** the new definitions the save writes: the `newNumIds` some list item uses */
+function usedNewNumIds(doc: OpenDocument, json: unknown): SaveOptions['numbering'] {
+  if (doc.newNumIds.size === 0) return undefined
+  const used = new Set<string>()
+  const walk = (node: { type?: string; attrs?: Record<string, unknown>; content?: unknown[] }) => {
+    if (node.type === 'docListItem' && node.attrs?.numId != null) used.add(String(node.attrs.numId))
+    for (const child of node.content ?? []) walk(child as typeof node)
+  }
+  walk(json as never)
+  const newDefs = [...doc.newNumIds]
+    .filter(([numId]) => used.has(numId))
+    .map(([numId, kind]) => ({ numId, kind }))
+  return newDefs.length ? { newDefs } : undefined
 }
 
 function hfFromPart(part: HfPartInfo | null | undefined): HeaderFooter | null {
@@ -206,11 +248,13 @@ export async function openDocument(bytes: Uint8Array): Promise<OpenDocument> {
   if (pass && passes) passes.attachModel3d(json as never, parsed.blocks, pass.found)
   editor.commands.setContent(json as never)
   editor.storage.listNumbering.styles = parsed.styles
-  const numIds = {
-    bullet: mods.protocol.findNumId(parsed.blocks, 'bullet') ?? BLANK_BULLET_NUM_ID,
-    ordered: mods.protocol.findNumId(parsed.blocks, 'ordered') ?? BLANK_ORDERED_NUM_ID,
+  return {
+    parsed,
+    editor,
+    ...listNumIds(parsed, mods.protocol.findNumId),
+    mods,
+    side: sideStateOf(parsed),
   }
-  return { parsed, editor, numIds, mods, side: sideStateOf(parsed) }
 }
 
 export async function blankDocument(): Promise<OpenDocument> {
@@ -218,12 +262,14 @@ export async function blankDocument(): Promise<OpenDocument> {
 }
 
 export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
-  const plan = doc.mods.convert.pmDocToSavePlan(doc.editor.getJSON() as never, doc.parsed.blocks)
+  const pmJson = doc.editor.getJSON()
+  const plan = doc.mods.convert.pmDocToSavePlan(pmJson as never, doc.parsed.blocks)
   const { side } = doc
   const hf = (slot: HfSlot) => (side.hfDirty.has(slot) ? (side.hf[slot] ?? undefined) : undefined)
   const sectionEdits = applySectionEdits(doc, plan)
   const options: SaveOptions = {
     ...sectionEdits.options,
+    numbering: usedNewNumIds(doc, pmJson),
     header: hf('header'),
     footer: hf('footer'),
     headerFirst: hf('headerFirst'),
@@ -243,10 +289,9 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   }
   const bytes = await saveDocx(doc.parsed, sectionEdits.saveBlocks, options)
   // 3D pictures as Word 365's am3d:model3d; a camera set here is written stale (no rendering in Node)
-  const json = doc.editor.getJSON()
   const { hasModel3dPictures } = await import('@gladoffice/docs-core/model3d/picture')
-  if (!hasModel3dPictures(json as never)) return bytes
-  return (await model3dPasses()).saveModel3dDocx(bytes, json as never)
+  if (!hasModel3dPictures(pmJson as never)) return bytes
+  return (await model3dPasses()).saveModel3dDocx(bytes, pmJson as never)
 }
 
 /** edit_chart changes live in the chart's own part and its embedded workbook, not in the body XML */

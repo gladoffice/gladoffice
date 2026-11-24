@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { findChartWorkbookPath, parseDocx, saveDocx } from '../src/index'
@@ -156,7 +158,7 @@ describe('relationship ids in either quote style', () => {
     const headerXml = await zipText(saved, 'word/header1.xml')
     const wmRId = /\br:id=(["'])(.*?)\1/.exec(headerXml)![2]
     expect(wmRId).toBeTruthy()
-    expect(relTarget(relsXml, wmRId)).toBe('media/aidocs2.png')
+    expect(relTarget(relsXml, wmRId)).toMatch(/^media\/image-[0-9a-f]{12}\.png$/)
   })
 
   it('keeps a single-quoted header relationship addressable when editing its text', async () => {

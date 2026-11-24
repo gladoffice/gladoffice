@@ -350,8 +350,8 @@ describe('Define New Bullet: picture bullet', () => {
     expect(xml).toContain('<w:lvlPicBulletId w:val="1"/>')
     expect(xml.indexOf('<w:numPicBullet')).toBeLessThan(xml.indexOf('<w:abstractNum '))
     const rels = await saved.zip.file('word/_rels/numbering.xml.rels')!.async('string')
-    expect(rels).toMatch(/Target="media\/aidocs\d+\.png"/)
-    expect(saved.zip.file(/^word\/media\/aidocs\d+\.png$/)).toHaveLength(1)
+    expect(rels).toMatch(/Target="media\/image-[0-9a-f]{12}\.png"/)
+    expect(saved.zip.file(/^word\/media\/image-[0-9a-f]{12}\.png$/)).toHaveLength(1)
     expect(saved.numbering.get(numId)!.levels[0].picBulletSrc).toMatch(/^data:image\/png;base64,/)
     // an unreferenced picture is not written
     const orphan = addPictureBullet(h.ctx, { base64: PNG_1PX, mime: 'image/png' })

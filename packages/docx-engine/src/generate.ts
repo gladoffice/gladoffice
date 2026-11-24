@@ -2275,8 +2275,16 @@ export function generateTableModelXml(model: TableModel, originalTableXml?: stri
       '</w:tblCellMar>'
     : ''
   const grid = `<w:tblGrid>${widths.map((width) => `<w:gridCol w:w="${width}"/>`).join('')}</w:tblGrid>`
+  const keptRows =
+    originalTableXml && model.keepRows?.some((k) => k !== null)
+      ? xmlSegments(originalTableXml, 'w:tr', 0, originalTableXml.length).map((seg) =>
+          originalTableXml.slice(seg.start, seg.end),
+        )
+      : []
   const rows = model.rows
     .map((row, ri) => {
+      const kept = model.keepRows?.[ri]
+      if (kept != null && keptRows[kept]) return keptRows[kept]
       let gridColumn = 0
       const cells: string[] = []
       // gridGap placeholders are the display stand-ins for w:gridBefore/w:gridAfter:
