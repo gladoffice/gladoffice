@@ -1,0 +1,420 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# The `.glad` format (schema 4, preview)
+
+A `.glad` file is a document of the GladOffice canvas apps: a design, a presentation, a
+website, a set of app screens or a video. It is a ZIP package around one JSON document,
+with every picture, sound, video, 3D model and font the document uses stored once beside
+it.
+
+**Status: preview.** The format may change before GladOffice 1.0, and no backward
+compatibility is promised until then ([README.md](README.md)).
+
+|                 |                                          |
+| --------------- | ---------------------------------------- |
+| Extension       | `.glad`                                  |
+| Media type      | `application/vnd.gladoffice.design+zip`  |
+| Container       | ZIP                                      |
+| Version field   | `"schema": 4` in `document.json`         |
+| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-4.json](https://gladoffice.com/schema/glad-4.json)) |
+| Reader, writer  | `readGlad`, `writeGlad` (`packages/artboard/src/export/glad-package.ts`) |
+| The document    | `parseGladOfficeFile`, `serializeDoc` (`packages/artboard/src/export/gladoffice-file.ts`) |
+
+The specification the code follows is
+[docs/spec/editors/design.md](../spec/editors/design.md) (The .glad file). For people,
+the Knowledge page [gladoffice.com/formats/glad](https://gladoffice.com/formats/glad)
+explains the format; for an AI agent that writes a file for someone to open,
+[gladoffice.com/agents.md](https://gladoffice.com/agents.md) is a shorter guide with an
+example of each kind. This page is the reference for someone who writes a reader or a
+writer.
+
+## The package
+
+A `.glad` file is a ZIP archive with these entries, in this order:
+
+1. **`mimetype`**, stored (not compressed), with no extra field and its sizes in its
+   local header: the ASCII text `application/vnd.gladoffice.design+zip`. It must be the
+   first entry. It is how a program tells a `.glad` from any other ZIP (EPUB and
+   OpenDocument do the same).
+2. **`kind`**, stored, only when the document has a `kind` (below): the same word as
+   `document.json`'s `kind`. GladOffice reads it without unzipping, to choose the editor
+   and draw the file's tile before any other code loads. The reader of the document
+   ignores it; `document.json` is the truth. Write it whenever `document.json` has a
+   `kind`.
+3. **`document.json`**, deflated: the document as UTF-8 JSON (below).
+4. **`media/<name>.<ext>`**, one entry per distinct embedded file (below).
+
+Nothing else is written. A file that is not a ZIP, whose first entry is not that stored
+`mimetype`, or that has no `document.json` is refused. GladOffice reads at most 20 000
+entries, 1 GiB an entry and 2 GiB in all.
+
+GladOffice writes every entry with the same date (1980-01-01), so an unchanged document
+saves to the same bytes.
+
+## Media
+
+In `document.json`, a string that is exactly `media/<16 hex digits>.<ext>` and names an
+entry of the package stands for that file: the reader replaces it with the file as a
+`data:` URL of the extension's media type before it checks the document. A `media/` path
+with no entry stays a plain string (and a picture with such a source opens as an empty
+frame). A `data:` URL may also stay inline in `document.json`; the reader accepts both.
+
+GladOffice names each file by the first 16 hex digits of the SHA-256 of its bytes, so a
+picture used twice is stored once, and writes the files in the order the document first
+uses them. Files in a format that is already compressed are stored; the others are
+deflated.
+
+| Extension   | Media type                               | Stored or deflated |
+| ----------- | ---------------------------------------- | ------------------ |
+| `webp`      | `image/webp`                             | stored   |
+| `jpg`       | `image/jpeg`                             | stored   |
+| `png`       | `image/png`                              | stored   |
+| `gif`       | `image/gif`                              | stored   |
+| `avif`      | `image/avif`                             | stored   |
+| `svg`       | `image/svg+xml`                          | deflated |
+| `mp3`       | `audio/mpeg`                             | stored   |
+| `m4a`       | `audio/mp4`                              | stored   |
+| `aac`       | `audio/aac`                              | stored   |
+| `ogg`       | `audio/ogg`                              | stored   |
+| `opus`      | `audio/opus`                             | stored   |
+| `flac`      | `audio/flac`                             | stored   |
+| `weba`      | `audio/webm`                             | stored   |
+| `wav`       | `audio/wav`                              | deflated |
+| `mp4`       | `video/mp4`                              | stored   |
+| `webm`      | `video/webm`                             | stored   |
+| `mov`       | `video/quicktime`                        | stored   |
+| `glb`       | `model/gltf-binary`                      | deflated |
+| `woff2`     | `font/woff2`                             | stored   |
+| `woff`      | `font/woff`                              | stored   |
+| `ttf`       | `font/ttf`                               | deflated |
+| `otf`       | `font/otf`                               | deflated |
+| `gladmusic` | `application/vnd.gladoffice.music+json`  | deflated |
+
+The writer moves a `data:<type>;base64,<data>` URL into `media/` only when its type is in
+this table and its base64 is canonical, so that the reader gives back exactly the same
+URL; any other `data:` URL stays inline. Pictures never come from another site: an image
+source that is not a `data:` URL, a `blob:` URL, a path on GladOffice's own origin or `""`
+is cleared when the file opens, and a video or audio element must play from the file
+itself.
+
+## document.json
+
+One JSON object. GladOffice writes it minified, with the fields equal to their default
+left out (Defaults, below).
+
+### The document
+
+| Field         | Required | Meaning |
+| ------------- | -------- | ------- |
+| `schema`      | yes | `4` |
+| `name`        | yes | the document's name |
+| `width`, `height` | yes | the page size in px, both above 0 |
+| `pages`       | yes | at least one page (below); a video's pages are its scenes |
+| `id`          | written | a string that names the document |
+| `kind`        | no | `design`, `deck`, `site`, `app` or `video` (Kinds, below); another value is dropped |
+| `createdAt`, `updatedAt` | written | milliseconds since 1970; the time of opening when absent |
+| `layouts`     | no | a deck's slide layouts; absent: the built-in set |
+| `masters`     | no | a deck's slide master and layouts, as pages (`{id, name, kind: "master" \| "layout", page, …}`) |
+| `sections`    | no | a deck's sections, in order: `{id, name, start}` (`start` is the page id of its first slide) |
+| `theme`       | no | a deck's theme: `colors` (the twelve PowerPoint slots `dk1` … `folHlink` as `#rrggbb`) and `fonts` (`major`, `minor`) |
+| `defaultShape`| no | the look new shapes take: `fill`, `stroke`, `strokeWidth`, `strokeStyle`, `shadow` |
+| `guides`      | no | ruler guides: `{orient: "v" \| "h", pos}` |
+| `customShows` | no | named runs of slides: `{id, name, pages}` |
+| `audio`       | no | a video's sound clips, at most 64 (Animation and time, below) |
+| `captions`    | no | a video's captions, at most 2000 cues (below) |
+| `film`        | no | a video's motion blur, grade and grain ([docs/spec/motion/film-post.md](../spec/motion/film-post.md)) |
+| `motion`      | no | the motion seed and what auto-animate chose: `seed`, `family`, `palette`, `version`, `policy` |
+| `design`      | no | the visual-style items chosen in the Design panel ([docs/spec/template-semantics.md](../spec/template-semantics.md)) |
+| `template`    | no | the id of the template the document was made from |
+| `ramps`       | no | colour shades: `{base, colors}`, at most 8 |
+| `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
+| `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form` |
+
+### Pages
+
+| Field          | Required | Meaning |
+| -------------- | -------- | ------- |
+| `id`           | yes | a string, unique in the document; links point at it |
+| `elements`     | yes | the page's elements, back to front (may be empty) |
+| `background`   | default | a colour (`"#f7f3ea"`) or a gradient `{type: "linear" \| "radial", angle, stops: [{color, offset}, …]}`; white when absent |
+| `height`       | no | this page's height when it differs from the document's (a long web page) |
+| `name`         | no | a web page's or app screen's name (navigation, export file names) |
+| `role`         | no | what the page is for ([docs/spec/template-semantics.md](../spec/template-semantics.md), Roles) |
+| `notes`        | no | a slide's speaker notes (plain text) |
+| `hidden`       | no | a slide skipped when presenting |
+| `layout`       | no | the id of the slide layout it was made from |
+| `transition`   | no | how the page enters in a show or a video: `{effect, duration, params?}` |
+| `transitionSound` | no | the sound the page plays when it appears |
+| `advanceAfter` | no | milliseconds before the show moves on by itself; a video scene's exact length |
+| `camera`       | no | a camera move over the page: `{move, amount?, duration?, direction?}` |
+| `backgroundImage` | no | a picture over `background` |
+| `grain`        | no | a print texture over the page |
+| `comments`     | no | review comments |
+| `autoLayout`, `responsive` | no | a website page's layout and its tablet and phone changes ([docs/spec/auto-layout.md](../spec/auto-layout.md)) |
+| `custom`       | no | what the user set by hand, which a visual style leaves |
+
+### Elements
+
+Every element has these fields:
+
+| Field      | Required | Meaning |
+| ---------- | -------- | ------- |
+| `type`     | yes | `text`, `image`, `shape`, `line`, `group`, `table`, `chart`, `media`, `embed`, `form`, `model3d` or `lightfield` |
+| `x`, `y`, `width`, `height` | yes | its box in px from the page's top left (in a group, from the group's) |
+| `id`       | written | a string, unique in the document |
+| `rotation` | default | degrees clockwise around the centre; 0 |
+| `opacity`  | default | 0 to 1; 1 |
+| `name`     | no | a label in the Layers panel |
+| `link`     | no | `{page: "<page id>"}` or `{url: "https://…"}` (also `mailto:` and `tel:`) |
+| `animation`, `animations` | no | the element's first effect, and further effects (Animation and time, below) |
+| `time`     | no | when it shows on a video scene's clock (below) |
+| `role`, `deco`, `section`, `ornamentKind` | no | what the element is for, which keeps content when a template or a style is applied ([docs/spec/template-semantics.md](../spec/template-semantics.md)) |
+| `locked`, `hidden` | no | booleans |
+| `depth`    | no | −1 (far) to 1 (near), or `null` (fixed), for camera moves |
+| `layout`, `responsive` | no | auto layout and breakpoints (websites) |
+| `clipShape`, `blend` | no | a mask shape and a blend mode |
+
+Each type adds its own fields. The required ones decide whether the file opens:
+
+| Type         | Required besides the common fields | Main other fields |
+| ------------ | ---------------------------------- | ----------------- |
+| `text`       | (none) | `text` (`\n` between paragraphs), `paragraphs` (rich text runs; runs that do not join to `text` are dropped), `fontFamily`, `fontSize`, `fontWeight`, `color`, `align`, `lineHeight`, `letterSpacing`, `italic`, `underline`, `strike`, `verticalAlign`, `autoHeight` |
+| `image`      | (none) | `src`, `cropX`, `cropY`, `cropScale`, `radius` (px or `"circle"`), `flipH`, `flipV`, `filters`, `mask`, `living` (a Living Photo) |
+| `shape`      | (none) | `shapeId`, `fill` (a colour, `"transparent"` or a gradient), `stroke`, `strokeWidth`, `path` |
+| `line`       | (none) | `stroke`, `strokeWidth`, `strokeStyle`, `startCap`, `endCap` |
+| `group`      | `children` (a list of elements, at most 64 groups deep) | `autoLayout` |
+| `table`      | `columns` (widths above 0), `rows` (each with a `height`) | `cells` in each row, `fontFamily`, `fontSize`, `color`, `padding`, `borderColor`, `borderWidth` |
+| `chart`      | `chart: {type, categories, series}` (at least one series) | `legend` and the chart's other options |
+| `media`      | `kind` (`video` or `audio`), `src` (the file, from the package), `mimeType` | `poster`, `loop`, `volume`, `music` (a library piece and its edited score as a `.gladmusic` file) |
+| `embed`      | `kind` (`iframe` or `snippet`), `code` (the embed code a site gives) | the rest is filled from the code |
+| `form`       | `control`, `label` | ([docs/spec/editors/website-app.md](../spec/editors/website-app.md)) |
+| `model3d`    | `src` (a GLB file, from the package), `camera` (`azimuth`, `elevation`, `distance`, `fov`, `target`) | `poster` ([docs/spec/scene3d-embed.md](../spec/scene3d-embed.md)) |
+| `lightfield` | `field` with 1 to 8 `layers` | `poster` ([docs/spec/video.md](../spec/video.md), 14) |
+
+An element that misses a required field, or has no known `type`, makes the whole file
+refused with the page and the element named ("Not a valid .glad design file: page 2,
+element "logo" (image) has no position or size"). Every optional field is checked when the
+file opens: a malformed value is reset to its default, or dropped, and the file still
+opens. The TypeScript types in `packages/artboard/src/types.ts` (`ArtboardDocument`,
+`Page`, `ElementBase` and each element type) list every field with its meaning. Write
+only fields this page or those types name: a reader is not bound to keep any other.
+
+### Defaults
+
+GladOffice leaves out a field equal to its default when it writes `document.json`, and
+fills a missing one back before it checks the document, so a writer may leave them out
+too. The table is `GLAD_DEFAULTS` (`packages/artboard/src/export/glad-defaults.ts`); a
+test compares this page with it.
+
+| Applies to | Field | Default |
+| ---------- | ----- | ------- |
+| `page` | `background` | `"#ffffff"` |
+| `element` | `rotation` | `0` |
+| `element` | `opacity` | `1` |
+| `text` | `text` | `""` |
+| `text` | `fontFamily` | `"Inter"` |
+| `text` | `fontSize` | `24` |
+| `text` | `fontWeight` | `400` |
+| `text` | `align` | `"left"` |
+| `text` | `lineHeight` | `1.25` |
+| `text` | `letterSpacing` | `0` |
+| `text` | `color` | `"#000000"` |
+| `text` | `italic` | `false` |
+| `text` | `underline` | `false` |
+| `text` | `strike` | `false` |
+| `table` | `fontFamily` | `"Inter"` |
+| `table` | `fontSize` | `24` |
+| `table` | `fontWeight` | `400` |
+| `table` | `align` | `"left"` |
+| `table` | `lineHeight` | `1.25` |
+| `table` | `letterSpacing` | `0` |
+| `table` | `color` | `"#000000"` |
+| `table` | `padding` | `10` |
+| `table` | `borderColor` | `"#9aa1ad"` |
+| `table` | `borderWidth` | `1` |
+| `image` | `src` | `""` |
+| `image` | `cropX` | `0.5` |
+| `image` | `cropY` | `0.5` |
+| `image` | `cropScale` | `1` |
+| `image` | `radius` | `0` |
+| `image` | `flipH` | `false` |
+| `image` | `flipV` | `false` |
+| `image` | `filters` | `{"brightness":100,"contrast":100,"saturate":100,"blur":0,"grayscale":0,"sepia":0,"hueRotate":0}` |
+| `shape` | `shapeId` | `"rect"` |
+| `shape` | `fill` | `"transparent"` |
+| `shape` | `strokeWidth` | `0` |
+| `line` | `stroke` | `"#1f232d"` |
+| `line` | `strokeWidth` | `3` |
+| `line` | `strokeStyle` | `"solid"` |
+| `line` | `startCap` | `"none"` |
+| `line` | `endCap` | `"none"` |
+
+`element` rows apply to every element, the others to elements of that type, on pages and
+on master pages. A field equal to its default is left out only when it is equal as a whole
+(`filters` with one value changed is written in full). Optional fields without a row have
+no default: absent means unset. Position and size, ids and the document's own fields are
+always written.
+
+### Kinds
+
+`kind` says what the document is, which decides the editor it opens in and how it
+presents and exports:
+
+| `kind`   | What it is | Opens in |
+| -------- | ---------- | -------- |
+| `design` (or absent) | a design: a post, a poster, a card | Design |
+| `deck`   | a presentation; pages are slides | Presentation |
+| `site`   | a website; pages are web pages, often taller than `height` | Website & App (Design on a website canvas) |
+| `app`    | app screens; pages are screens | Website & App |
+| `video`  | a video; pages are scenes played one after another | Video |
+
+Common sizes: a deck 1920 × 1080, a website 1440 wide, an app screen 390 × 844, a square
+post 1080 × 1080.
+
+### Animation and time
+
+- **Effects.** `animation` (and each of `animations`) is `{effect, duration, delay,
+  trigger, order}`: `duration` and `delay` in milliseconds, `order` the play order on the
+  page from 0, and `trigger` one of `auto` (as the page appears; on a website, when
+  scrolled into view), `click` (a slide's next click), `loop` (repeats after the automatic
+  sequence), `hover` (websites and apps) and `scroll` (follows the scroll position).
+  Optional: `easing`, `params` (the effect's own parameters), `split` (`line`, `word` or
+  `grapheme`, for text), `byParagraph`, `path` (a motion path: SVG `M`, `L`, `C`, `Z`
+  commands), `sync` (the id of an element whose effect this one follows) and `sound`. The
+  effects are the names in `ANIMATION_EFFECTS`
+  (`packages/artboard/src/template-rules/animation-effects.mjs`): entrances such as
+  `fade`, `fly-up`, `zoom`, `wipe`, `typewriter`, exits such as `fade-out` and
+  `zoom-out`, emphasis such as `pulse` and many more. An effect with an unknown name is
+  dropped, and the element stays.
+- **Absolute starts.** `at` on an automatic step is milliseconds on the page's (the
+  scene's) clock, 0 to 1 800 000: the step starts then, whatever its order and delay.
+- **Transitions.** A page's `transition` is `{effect, duration}` with an effect such as
+  `fade`, `push`, `wipe`, `zoom`, `cover`, `uncover`, `dissolve`, `split`, `circle`,
+  `morph` and the others in `TRANSITIONS` (`gladoffice-file.ts`).
+- **Scenes.** In a video, a scene lasts its page's `advanceAfter` exactly (5000 ms when
+  absent; 500 to 600 000 ms; the whole video at most 30 minutes), and click steps play as
+  automatic ones.
+- **Element time.** `time: {start?, end?}`, in milliseconds on the scene's clock: the
+  element is shown while `start ≤ t < end` (absent `start`: 0; absent `end`: the scene's
+  end). Only video documents use it; other kinds keep it. A group's time holds for its
+  children unless a child has its own.
+- **Sound.** A video's `audio` is a list of clips `{id, track: "music" | "sfx" | "voice",
+  src, name, start, duration, offset?, volume?, fadeIn?, fadeOut?, loop?, …}`, times in
+  milliseconds on the video's clock; `src` is a built-in sound's id or the audio file.
+- **Captions.** A video's `captions` is `{cues: [{id, start, end, text, words?}],
+  style?}`, times in milliseconds, each cue at least 200 ms and at most 500 characters.
+
+[docs/spec/video.md](../spec/video.md) and [docs/spec/motion.md](../spec/motion.md)
+specify the rest.
+
+## A minimal file
+
+`document.json`:
+
+```json
+{"schema":4,"id":"hello","name":"Hello","width":1080,"height":1080,"pages":[{"id":"p1","elements":[{"id":"t1","type":"text","x":140,"y":480,"width":800,"height":120,"text":"Hello","fontSize":96,"align":"center"}]}]}
+```
+
+The package holds `mimetype` and `document.json` (there is no `kind` entry, because the
+document has no `kind`): a white square page with "Hello" in 96 px Inter in its middle.
+
+## A worked example
+
+A video of two scenes with a picture, timed text, a transition and captions. The package:
+
+```text
+mimetype                         application/vnd.gladoffice.design+zip (stored)
+kind                             video (stored)
+document.json                    (below, deflated)
+media/2886e94c0bf10508.svg       (below, deflated)
+```
+
+`media/2886e94c0bf10508.svg` (the name is the first 16 hex digits of the SHA-256 of these
+bytes, with the final newline):
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1080"><rect width="960" height="1080" fill="#d9a066"/><circle cx="480" cy="540" r="260" fill="#f1e3cf"/><path d="M300 640 C300 520 380 460 480 460 C580 460 660 520 660 640 Z" fill="#b5651d"/></svg>
+```
+
+`document.json`, laid out for reading:
+
+```json
+{
+  "schema": 4,
+  "id": "harbour-teaser",
+  "name": "Harbour teaser",
+  "kind": "video",
+  "width": 1920,
+  "height": 1080,
+  "createdAt": 1795000000000,
+  "updatedAt": 1795000000000,
+  "pages": [
+    {
+      "id": "scene-1",
+      "background": "#0f2a44",
+      "advanceAfter": 4000,
+      "elements": [
+        {"id": "bread", "type": "image", "role": "picture", "x": 960, "y": 0, "width": 960, "height": 1080, "src": "media/2886e94c0bf10508.svg",
+         "animation": {"effect": "fade", "duration": 800, "delay": 0, "trigger": "auto", "order": 0}},
+        {"id": "title", "type": "text", "role": "title", "x": 120, "y": 400, "width": 760, "height": 140, "text": "Harbour Bakery", "fontFamily": "Fraunces", "fontSize": 110, "fontWeight": 700, "color": "#ffffff",
+         "animation": {"effect": "fly-up", "duration": 700, "delay": 0, "trigger": "auto", "order": 1, "at": 500}},
+        {"id": "tagline", "type": "text", "role": "subtitle", "x": 120, "y": 580, "width": 760, "height": 60, "text": "Fresh every morning", "fontSize": 44, "color": "#cfe3ee",
+         "time": {"start": 2000}}
+      ]
+    },
+    {
+      "id": "scene-2",
+      "background": "#fffaf3",
+      "advanceAfter": 3000,
+      "transition": {"effect": "fade", "duration": 500},
+      "elements": [
+        {"id": "order", "type": "group", "role": "cta", "x": 760, "y": 500, "width": 400, "height": 80, "children": [
+          {"id": "order-bg", "type": "shape", "shapeId": "pill", "x": 0, "y": 0, "width": 400, "height": 80, "fill": "#c8553d"},
+          {"id": "order-label", "type": "text", "x": 0, "y": 22, "width": 400, "height": 36, "text": "Order for pickup", "fontSize": 30, "fontWeight": 600, "align": "center", "color": "#ffffff"}
+        ],
+         "animation": {"effect": "zoom", "duration": 600, "delay": 0, "trigger": "auto", "order": 0}}
+      ]
+    }
+  ],
+  "captions": {"cues": [{"id": "c1", "start": 0, "end": 3500, "text": "Bread from the harbour"}, {"id": "c2", "start": 4000, "end": 6800, "text": "Order before nine"}]}
+}
+```
+
+- `kind: "video"` makes the pages scenes; the first lasts 4 s, the second 3 s and fades in
+  over 0.5 s.
+- The picture's `src` is the path of the SVG entry; the reader turns it into
+  `data:image/svg+xml;base64,…` before it checks the document.
+- The title flies up at 0.5 s whatever its order (`at`); the tagline is not drawn before
+  2 s (`time.start`) and stays to the scene's end.
+- `rotation`, `opacity`, the shape's `strokeWidth` and the text fields not written take
+  their defaults (Defaults, above): the tagline and the button's label are in Inter.
+- The captions run on the video's clock across both scenes.
+
+## Versions
+
+`schema` is 4. A reader refuses a file with a newer schema as a whole, so a file is never
+opened with fields it does not know dropped and then saved back without them: GladOffice
+says "This design was made with a newer GladOffice (file schema N; this version reads 4).
+Update GladOffice to open it." An older schema is refused too ("Not a valid .glad design
+file: schema is not 4"); nothing was released before schema 4. A later format that adds
+meaning raises `schema`.
+
+## Validation
+
+- **The JSON Schema.** [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json)
+  is JSON Schema 2020-12, generated by `gladSchema()`
+  (`packages/artboard/src/export/glad-schema.ts`) from the tables the reader checks a
+  document against. It constrains exactly what decides whether a file opens (the required
+  fields above); every other field is optional, because the reader resets or drops a
+  malformed optional value instead of refusing the file. It describes the document with
+  its media resolved: a video, audio or 3D model `src` must be a `data:` URL there, so
+  check a `document.json` that uses `media/` paths for those after putting the files'
+  data URLs in their place.
+- **GladOffice itself.** Opening the file in GladOffice runs the real reader. The
+  command line ([packages/cli/README.md](../../packages/cli/README.md)) reads a file with
+  the same code: `gladoffice design read file.glad --json` refuses a file the app would
+  refuse, with the same reason, and `gladoffice design check file.glad --json` also runs
+  the design checks GladOffice's own templates are held to.
+- **These examples.** The examples on this page are read by the real reader in
+  `apps/web/tests/format-docs.test.ts`, packaged as described above, so they cannot drift
+  from the code.
