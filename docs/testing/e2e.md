@@ -76,6 +76,12 @@ to run a tier locally, is in [`ci.md`](ci.md).
     bunx playwright test -c e2e/web/playwright.config.ts e2e/web/flow-export.spec.ts
   ```
 
+- `tools/docs-fidelity/` measures how faithfully the Docs editor shows real Word files against
+  LibreOffice (page count, per-page similarity, word positions), over the office corpus, and
+  reports by feature flag. It needs a running build (the :4179 preview, or a preview on :4174)
+  and is run by hand, not in CI: `node tools/docs-fidelity/run.mjs --sample 500 --seed 1 --out s500`
+  ([`README`](../../tools/docs-fidelity/README.md)).
+
 ## Firefox under Playwright
 
 - Playwright's Firefox keeps WebAssembly at its baseline compiler (its debugger is attached;
