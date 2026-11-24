@@ -39,6 +39,7 @@ import {
   type WatermarkSpec,
 } from '@gladoffice/docx-engine'
 import type { DocsHost, ExportedFile } from '../web/host'
+import type { FontEmbedSetting } from '@gladoffice/platform/font-embed'
 import {
   EMPTY_PENDING_NUMBERING,
   hfVariantsFromParsed,
@@ -255,6 +256,9 @@ export interface FileActionContext {
   removePersonalInfoDirty: boolean
   setRemovePersonalInfo: (value: boolean) => void
   setRemovePersonalInfoDirty: (dirty: boolean) => void
+  /** the font embedding chosen in this session; null = the file's own (font-embedding.md, 1) */
+  fontEmbedding?: FontEmbedSetting | null
+  setFontEmbedding?: (value: FontEmbedSetting | null) => void
   /** document (re)loaded: App resets the modify-password session state and prompts when one is set */
   onWriteProtectionLoaded: (wp: WriteProtection | null) => void
   /** document opened: Word shows a document with tracked changes in Simple Markup */
@@ -332,6 +336,7 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
     ctx.setWriteProtectionDirty(false)
     ctx.setRemovePersonalInfo(false)
     ctx.setRemovePersonalInfoDirty(false)
+    ctx.setFontEmbedding?.(null)
     ctx.onWriteProtectionLoaded(null)
     ctx.setCompareResult(null)
     ctx.dirtyRef.current = false
@@ -351,7 +356,10 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
 }
 
 /** Serialize the current editor/document state to .docx bytes; no dialogs, no state changes. */
-export async function buildDocBytes(ctx: FileActionContext): Promise<Uint8Array | null> {
+export async function buildDocBytes(
+  ctx: FileActionContext,
+  options: { embedFonts?: boolean } = {},
+): Promise<Uint8Array | null> {
   const lifecycle = fileLifecycle(ctx.editor)
   const generation = lifecycle.docGeneration
   if (ctx.settleFontSettings) ctx = await ctx.settleFontSettings()
@@ -470,7 +478,11 @@ export async function buildDocBytes(ctx: FileActionContext): Promise<Uint8Array 
   const withModels = await savePass(bytes, pmJson)
   // the last step: what Word would refuse or repair is fixed (architecture.md, Office compatibility on save)
   const { repairPackage } = await import('@gladoffice/ooxml-repair')
-  return repairPackage(withModels, 'docx')
+  const repaired = await repairPackage(withModels, 'docx')
+  if (options.embedFonts === false) return repaired
+  // the fonts the document's setting embeds (docs/spec/font-embedding.md, 5)
+  const { applyDocsFontEmbedding } = await import('./font-embed-save')
+  return (await applyDocsFontEmbedding(repaired, doc.parsed, ctx.fontEmbedding ?? null)).bytes
 }
 
 /**
