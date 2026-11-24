@@ -30,6 +30,86 @@ const roundTrip = (doc: MusicDoc) => {
   return text
 }
 
+/**
+ * The tiny song of the spec's envelope example (format-ops.md, The envelope): a notes
+ * track and a drum track, two bars, and `extensions` on the envelope, a track and a section.
+ */
+function envelopeSong(): MusicDoc {
+  const q = (pitch: number, more: Partial<NoteEvent> = {}): NoteEvent => ({
+    pitch,
+    dur: { base: 4 },
+    ...more,
+  })
+  return {
+    format: 'gladmusic',
+    schema: 1,
+    meta: { title: 'Ode', composer: 'L. van Beethoven' },
+    global: { bpm: 112, key: 'D major', timeSig: [4, 4] },
+    seed: 7,
+    sections: [
+      {
+        id: 'a',
+        name: 'Theme',
+        bars: [
+          {
+            chords: [
+              { beat: 1, symbol: 'D' },
+              { beat: 3, symbol: 'A' },
+            ],
+            notes: { melody: [q(66, { dyn: 'mf', slur: { start: [1] } }), q(66), q(67), q(69)] },
+          },
+          {
+            chords: [
+              { beat: 1, symbol: 'D' },
+              { beat: 3, symbol: 'A' },
+            ],
+            notes: {
+              melody: [
+                q(69),
+                q(67),
+                q(66),
+                q(64, { slur: { end: [1] } }),
+                { pitch: 62, dur: { base: 2 }, voice: 2 },
+                { pitch: 61, dur: { base: 2 }, voice: 2 },
+              ],
+            },
+            patterns: { kick: null },
+            repeatEnd: 2,
+          },
+        ],
+        extensions: { 'com.example.notes': { rehearsed: true } },
+      },
+    ],
+    form: ['a', 'a'],
+    tracks: [
+      {
+        id: 'melody',
+        name: 'Violin',
+        kind: 'notes',
+        instrument: { preset: 'violin', params: {} },
+        mix: { gainDb: 0, pan: 0, reverbSend: 0.2, mute: false, solo: false },
+        extensions: { 'com.example.notes': { colour: '#c04040' } },
+      },
+      {
+        id: 'kick',
+        name: 'Kick',
+        kind: 'auto',
+        role: 'drums',
+        pattern: { role: 'drums', steps: [0.9, 0, 0, 0, 0.7, 0, 0, 0, 0.9, 0, 0, 0, 0.7, 0, 0, 0] },
+        instrument: { preset: 'kick', params: {} },
+        mix: { gainDb: -3, pan: 0, reverbSend: 0, mute: false, solo: false },
+      },
+    ],
+    master: {
+      reverb: { decay: 1.8, preDelayMs: 20, damping: 0.5, wet: 0.18 },
+      driveDb: 1.6,
+      gainDb: 0,
+      limiter: true,
+    },
+    extensions: { 'com.example.notes': { revision: 3 } },
+  }
+}
+
 describe('gladmusic compact text', () => {
   it("the compact format writes the spec's example and reads it back", () => {
     const { doc, melody } = score([
@@ -57,7 +137,8 @@ describe('gladmusic compact text', () => {
       'utf8',
     )
     const example = /### The envelope[\s\S]*?```json\n([\s\S]*?)```/.exec(spec)![1]!
-    expect(writeMusicText(parseMusicFile(example))).toBe(example)
+    expect(writeMusicText(envelopeSong())).toBe(example)
+    expect(parseMusicFile(example)).toEqual(envelopeSong())
   })
 
   it('every event field round-trips through an event string', () => {

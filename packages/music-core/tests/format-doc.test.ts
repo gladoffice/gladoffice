@@ -27,6 +27,25 @@ describe('docs/format/gladmusic.md', () => {
     }
   })
 
+  it("the envelope, track and section tables list the writer's keys in the writer's order", () => {
+    const keys = (heading: string) =>
+      [...section(heading).matchAll(/^\| `([^`]+)`(?:, `([^`]+)`)? +\|/gm)].flatMap((m) =>
+        m.slice(1).filter((k): k is string => k !== undefined),
+      )
+    /** the keys an object holds, in the table's order and nothing outside it */
+    const inOrder = (obj: object, table: string[]) => {
+      const at = Object.keys(obj).map((k) => table.indexOf(k))
+      expect(at, Object.keys(obj).join()).not.toContain(-1)
+      expect(at).toEqual([...at].sort((a, b) => a - b))
+    }
+    for (const text of fenced('json')) {
+      const score = JSON.parse(text)
+      inOrder(score, keys('## The envelope'))
+      for (const track of score.tracks) inOrder(track, keys('### Tracks'))
+      for (const s of score.sections) inOrder(s, keys('### Sections'))
+    }
+  })
+
   it('a key the format does not define is refused with its path', () => {
     const score = JSON.parse(fenced('json')[1]!)
     score.sections[1].extra = 1
