@@ -45,13 +45,15 @@ export default {
   rasterize: 'Rastern',
   rasterizeQuestion:
     'Zum Fortfahren muss diese Formebene gerastert werden. Danach lässt sich ihre Form nicht mehr bearbeiten.',
-  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
-  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
-  alignGroup: 'Align',
-  alignLeft: 'Align left edges',
-  alignHCenter: 'Align horizontal centers',
-  alignRight: 'Align right edges',
-  alignTop: 'Align top edges',
-  alignVCenter: 'Align vertical centers',
-  alignBottom: 'Align bottom edges',
+  rasterizeTextQuestion:
+    'Zum Fortfahren muss diese Textebene gerastert werden. Danach lässt sich ihr Text nicht mehr bearbeiten.',
+  transformHint:
+    'Griff ziehen zum Skalieren (⇧ hält die Proportionen), außerhalb einer Ecke zum Drehen, innen zum Verschieben.',
+  alignGroup: 'Ausrichten',
+  alignLeft: 'Linke Kanten ausrichten',
+  alignHCenter: 'Horizontale Mitten ausrichten',
+  alignRight: 'Rechte Kanten ausrichten',
+  alignTop: 'Obere Kanten ausrichten',
+  alignVCenter: 'Vertikale Mitten ausrichten',
+  alignBottom: 'Untere Kanten ausrichten',
 } satisfies Record<keyof typeof en, string>

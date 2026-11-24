@@ -45,13 +45,15 @@ export default {
   rasterize: 'Chuyển thành điểm ảnh',
   rasterizeQuestion:
     'Hãy chuyển lớp hình dạng này thành điểm ảnh để tiếp tục. Sau đó, hình dạng sẽ không còn chỉnh sửa được.',
-  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
-  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
-  alignGroup: 'Align',
-  alignLeft: 'Align left edges',
-  alignHCenter: 'Align horizontal centers',
-  alignRight: 'Align right edges',
-  alignTop: 'Align top edges',
-  alignVCenter: 'Align vertical centers',
-  alignBottom: 'Align bottom edges',
+  rasterizeTextQuestion:
+    'Hãy chuyển lớp văn bản này thành điểm ảnh để tiếp tục. Sau đó, văn bản sẽ không còn chỉnh sửa được.',
+  transformHint:
+    'Kéo điểm điều khiển để đổi kích thước (⇧ giữ tỷ lệ), kéo ngoài góc để xoay, kéo trong khung để di chuyển.',
+  alignGroup: 'Căn chỉnh',
+  alignLeft: 'Căn theo cạnh trái',
+  alignHCenter: 'Căn giữa theo chiều ngang',
+  alignRight: 'Căn theo cạnh phải',
+  alignTop: 'Căn theo cạnh trên',
+  alignVCenter: 'Căn giữa theo chiều dọc',
+  alignBottom: 'Căn theo cạnh dưới',
 } satisfies Record<keyof typeof en, string>

@@ -45,13 +45,15 @@ export default {
   rasterize: 'रास्टराइज़ करें',
   rasterizeQuestion:
     'आगे बढ़ने के लिए इस आकृति लेयर को रास्टराइज़ करना होगा। इसके बाद आकृति को संपादित नहीं किया जा सकेगा।',
-  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
-  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
-  alignGroup: 'Align',
-  alignLeft: 'Align left edges',
-  alignHCenter: 'Align horizontal centers',
-  alignRight: 'Align right edges',
-  alignTop: 'Align top edges',
-  alignVCenter: 'Align vertical centers',
-  alignBottom: 'Align bottom edges',
+  rasterizeTextQuestion:
+    'आगे बढ़ने के लिए इस टेक्स्ट लेयर को रास्टराइज़ करना होगा। इसके बाद टेक्स्ट को संपादित नहीं किया जा सकेगा।',
+  transformHint:
+    'हैंडल खींचकर आकार बदलें (⇧ से अनुपात बनाए रखें)। घुमाने के लिए कोने के बाहर और खिसकाने के लिए अंदर खींचें।',
+  alignGroup: 'संरेखित करें',
+  alignLeft: 'बाएँ किनारे संरेखित करें',
+  alignHCenter: 'क्षैतिज केंद्र संरेखित करें',
+  alignRight: 'दाएँ किनारे संरेखित करें',
+  alignTop: 'ऊपरी किनारे संरेखित करें',
+  alignVCenter: 'लंबवत केंद्र संरेखित करें',
+  alignBottom: 'निचले किनारे संरेखित करें',
 } satisfies Record<keyof typeof en, string>

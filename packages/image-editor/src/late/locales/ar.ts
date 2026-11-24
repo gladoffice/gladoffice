@@ -44,13 +44,15 @@ export default {
   rasterize: 'تحويل إلى بكسلات',
   rasterizeQuestion:
     'يجب تحويل طبقة الشكل هذه إلى بكسلات للمتابعة. لن يكون تعديل الشكل ممكنًا بعد التحويل.',
-  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
-  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
-  alignGroup: 'Align',
-  alignLeft: 'Align left edges',
-  alignHCenter: 'Align horizontal centers',
-  alignRight: 'Align right edges',
-  alignTop: 'Align top edges',
-  alignVCenter: 'Align vertical centers',
-  alignBottom: 'Align bottom edges',
+  rasterizeTextQuestion:
+    'يجب تحويل طبقة النص هذه إلى بكسلات للمتابعة. لن يكون تعديل النص ممكنًا بعد التحويل.',
+  transformHint:
+    'اسحب مقبضًا لتغيير الحجم (يحافظ ⇧ على النسب). اسحب خارج زاوية للتدوير وداخل الإطار للتحريك.',
+  alignGroup: 'محاذاة',
+  alignLeft: 'محاذاة الحواف اليسرى',
+  alignHCenter: 'توسيط أفقي',
+  alignRight: 'محاذاة الحواف اليمنى',
+  alignTop: 'محاذاة الحواف العلوية',
+  alignVCenter: 'توسيط عمودي',
+  alignBottom: 'محاذاة الحواف السفلية',
 } satisfies Record<keyof typeof en, string>

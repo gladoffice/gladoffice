@@ -127,6 +127,12 @@ export default {
   'image.layers.animation': 'buat animasi, ubah lapisan ke frame, animasi dari lapisan, buat GIF',
   'image.mode.meshWarp':
     'ubah bentuk dengan kisi, bengkokkan dengan kisi, deformasi jala, mesh warp',
+  'image.align.left': 'rata kiri, ratakan lapisan ke kiri, sisi kiri',
+  'image.align.hCenter': 'rata tengah mendatar, pusatkan lapisan secara horizontal, tengah lebar',
+  'image.align.right': 'rata kanan, ratakan lapisan ke kanan, sisi kanan',
+  'image.align.top': 'rata atas, ratakan lapisan ke atas, sisi atas',
+  'image.align.vCenter': 'rata tengah tegak, pusatkan lapisan secara vertikal, tengah tinggi',
+  'image.align.bottom': 'rata bawah, ratakan lapisan ke bawah, sisi bawah',
   'shortcuts.list': 'pintasan keyboard, pintasan papan ketik, jalan pintas, daftar pintasan',
   'zoom.in': 'perbesar, perbesar tampilan, zoom in',
   'zoom.out': 'perkecil, perkecil tampilan, zoom out',

@@ -43,13 +43,14 @@ export default {
   rasterize: 'แปลงเป็นพิกเซล',
   rasterizeQuestion:
     'ต้องแปลงเลเยอร์รูปร่างนี้เป็นพิกเซลก่อนจึงจะทำต่อได้ หลังจากแปลงแล้วจะแก้ไขรูปร่างไม่ได้',
-  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
-  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
-  alignGroup: 'Align',
-  alignLeft: 'Align left edges',
-  alignHCenter: 'Align horizontal centers',
-  alignRight: 'Align right edges',
-  alignTop: 'Align top edges',
-  alignVCenter: 'Align vertical centers',
-  alignBottom: 'Align bottom edges',
+  rasterizeTextQuestion:
+    'ต้องแปลงเลเยอร์ข้อความนี้เป็นพิกเซลก่อนจึงจะทำต่อได้ หลังจากแปลงแล้วจะแก้ไขข้อความไม่ได้',
+  transformHint: 'ลากจุดจับเพื่อปรับขนาด (⇧ คงสัดส่วน) ลากนอกมุมกรอบเพื่อหมุน ลากในกรอบเพื่อย้าย',
+  alignGroup: 'จัดแนว',
+  alignLeft: 'จัดแนวขอบซ้าย',
+  alignHCenter: 'จัดกึ่งกลางแนวนอน',
+  alignRight: 'จัดแนวขอบขวา',
+  alignTop: 'จัดแนวขอบบน',
+  alignVCenter: 'จัดกึ่งกลางแนวตั้ง',
+  alignBottom: 'จัดแนวขอบล่าง',
 } satisfies Record<keyof typeof en, string>

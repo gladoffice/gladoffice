@@ -45,13 +45,15 @@ export default {
   rasterize: 'Rasterkan',
   rasterizeQuestion:
     'Lapisan bentuk ini mesti dirasterkan untuk meneruskan. Selepas itu, bentuknya tidak lagi boleh disunting.',
-  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
-  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
-  alignGroup: 'Align',
-  alignLeft: 'Align left edges',
-  alignHCenter: 'Align horizontal centers',
-  alignRight: 'Align right edges',
-  alignTop: 'Align top edges',
-  alignVCenter: 'Align vertical centers',
-  alignBottom: 'Align bottom edges',
+  rasterizeTextQuestion:
+    'Lapisan teks ini mesti dirasterkan untuk meneruskan. Selepas itu, teksnya tidak lagi boleh disunting.',
+  transformHint:
+    'Seret pemegang untuk ubah saiz (⇧ mengekalkan nisbah), di luar sudut untuk putar, di dalam untuk alih.',
+  alignGroup: 'Jajarkan',
+  alignLeft: 'Jajarkan tepi kiri',
+  alignHCenter: 'Jajarkan ke tengah secara mendatar',
+  alignRight: 'Jajarkan tepi kanan',
+  alignTop: 'Jajarkan tepi atas',
+  alignVCenter: 'Jajarkan ke tengah secara menegak',
+  alignBottom: 'Jajarkan tepi bawah',
 } satisfies Record<keyof typeof en, string>

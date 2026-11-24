@@ -134,6 +134,12 @@ export default {
   'image.layers.animation': 'crea animazione, livelli in fotogrammi, crea fotogrammi, GIF',
   'image.mode.meshWarp':
     'deformazione a griglia, deforma con griglia, distorsione con trama, mesh warp',
+  'image.align.left': 'allinea a sinistra, accosta a sinistra, margine sinistro',
+  'image.align.hCenter': 'centra in orizzontale, centra in larghezza, metà larghezza',
+  'image.align.right': 'allinea a destra, accosta a destra, margine destro',
+  'image.align.top': 'allinea in alto, accosta in alto, margine superiore',
+  'image.align.vCenter': 'centra in verticale, centra in altezza, metà altezza',
+  'image.align.bottom': 'allinea in basso, accosta in basso, margine inferiore',
   'shortcuts.list': 'scorciatoie da tastiera, tasti di scelta rapida, combinazioni di tasti',
   'zoom.in': 'aumenta zoom, ingrandisci, zoom avanti',
   'zoom.out': 'riduci zoom, rimpicciolisci, zoom indietro',

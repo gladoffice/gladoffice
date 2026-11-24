@@ -116,6 +116,12 @@ export default {
   'image.layers.animation':
     'アニメーションを作成, レイヤーをフレームに変換, フレーム, GIF, タイムライン',
   'image.mode.meshWarp': 'メッシュワープ, グリッドで変形, ワープ, メッシュでゆがめる',
+  'image.align.left': '左寄せ, 左辺を揃える, レイヤーを左に揃える',
+  'image.align.hCenter': '横方向の中央, 左右の中央に寄せる, 水平中央',
+  'image.align.right': '右寄せ, 右辺を揃える, レイヤーを右に揃える',
+  'image.align.top': '上寄せ, 上辺を揃える, レイヤーを上に揃える',
+  'image.align.vCenter': '縦方向の中央, 上下の中央に寄せる, 垂直中央',
+  'image.align.bottom': '下寄せ, 下辺を揃える, レイヤーを下に揃える',
   'shortcuts.list': 'キーボードショートカット, ショートカットキー, キー操作一覧, ホットキー',
   'zoom.in': '拡大表示, ズームイン, 大きく表示',
   'zoom.out': '縮小表示, ズームアウト, 小さく表示',

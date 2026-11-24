@@ -44,13 +44,15 @@ export default {
   rasterize: 'Rasteren',
   rasterizeQuestion:
     'Je moet deze vormlaag rasteren om door te gaan. Daarna kun je de vorm niet meer bewerken.',
-  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
-  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
-  alignGroup: 'Align',
-  alignLeft: 'Align left edges',
-  alignHCenter: 'Align horizontal centers',
-  alignRight: 'Align right edges',
-  alignTop: 'Align top edges',
-  alignVCenter: 'Align vertical centers',
-  alignBottom: 'Align bottom edges',
+  rasterizeTextQuestion:
+    'Je moet deze tekstlaag rasteren om door te gaan. Daarna kun je de tekst niet meer bewerken.',
+  transformHint:
+    'Sleep een greep om te schalen (⇧ behoudt verhoudingen), buiten een hoek om te draaien, binnen om te verplaatsen.',
+  alignGroup: 'Uitlijnen',
+  alignLeft: 'Linkerranden uitlijnen',
+  alignHCenter: 'Horizontale middelpunten uitlijnen',
+  alignRight: 'Rechterranden uitlijnen',
+  alignTop: 'Bovenranden uitlijnen',
+  alignVCenter: 'Verticale middelpunten uitlijnen',
+  alignBottom: 'Onderranden uitlijnen',
 } satisfies Record<keyof typeof en, string>

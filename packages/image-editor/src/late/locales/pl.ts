@@ -44,13 +44,15 @@ export default {
   rasterize: 'Rasteryzuj',
   rasterizeQuestion:
     'Aby kontynuować, zrasteryzuj tę warstwę kształtu. Po rasteryzacji edycja kształtu nie będzie możliwa.',
-  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
-  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
-  alignGroup: 'Align',
-  alignLeft: 'Align left edges',
-  alignHCenter: 'Align horizontal centers',
-  alignRight: 'Align right edges',
-  alignTop: 'Align top edges',
-  alignVCenter: 'Align vertical centers',
-  alignBottom: 'Align bottom edges',
+  rasterizeTextQuestion:
+    'Aby kontynuować, zrasteryzuj tę warstwę tekstową. Po rasteryzacji edycja tekstu nie będzie możliwa.',
+  transformHint:
+    'Przeciągnij uchwyt, by skalować (⇧ zachowuje proporcje), poza rogiem, by obrócić, a wewnątrz, by przesunąć.',
+  alignGroup: 'Wyrównaj',
+  alignLeft: 'Wyrównaj lewe krawędzie',
+  alignHCenter: 'Wyrównaj środki w poziomie',
+  alignRight: 'Wyrównaj prawe krawędzie',
+  alignTop: 'Wyrównaj górne krawędzie',
+  alignVCenter: 'Wyrównaj środki w pionie',
+  alignBottom: 'Wyrównaj dolne krawędzie',
 } satisfies Record<keyof typeof en, string>

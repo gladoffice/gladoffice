@@ -45,13 +45,15 @@ export default {
   rasterize: 'Rasterizar',
   rasterizeQuestion:
     'É preciso rasterizar esta camada de forma para continuar. Depois disso, não será mais possível editar a forma.',
-  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
-  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
-  alignGroup: 'Align',
-  alignLeft: 'Align left edges',
-  alignHCenter: 'Align horizontal centers',
-  alignRight: 'Align right edges',
-  alignTop: 'Align top edges',
-  alignVCenter: 'Align vertical centers',
-  alignBottom: 'Align bottom edges',
+  rasterizeTextQuestion:
+    'É preciso rasterizar esta camada de texto para continuar. Depois disso, o texto não poderá ser editado.',
+  transformHint:
+    'Arraste uma alça para redimensionar (⇧ mantém a proporção), fora do canto para girar, dentro para mover.',
+  alignGroup: 'Alinhar',
+  alignLeft: 'Alinhar bordas esquerdas',
+  alignHCenter: 'Alinhar centros horizontais',
+  alignRight: 'Alinhar bordas direitas',
+  alignTop: 'Alinhar bordas superiores',
+  alignVCenter: 'Alinhar centros verticais',
+  alignBottom: 'Alinhar bordas inferiores',
 } satisfies Record<keyof typeof en, string>

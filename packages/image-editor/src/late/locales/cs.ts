@@ -45,13 +45,15 @@ export default {
   rasterize: 'Rastrovat',
   rasterizeQuestion:
     'Před pokračováním je nutné tuto vrstvu tvaru rastrovat. Její tvar pak už nebude možné upravit.',
-  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
-  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
-  alignGroup: 'Align',
-  alignLeft: 'Align left edges',
-  alignHCenter: 'Align horizontal centers',
-  alignRight: 'Align right edges',
-  alignTop: 'Align top edges',
-  alignVCenter: 'Align vertical centers',
-  alignBottom: 'Align bottom edges',
+  rasterizeTextQuestion:
+    'Před pokračováním je nutné tuto textovou vrstvu rastrovat. Její text pak už nebude možné upravit.',
+  transformHint:
+    'Tažením za úchyt změníte velikost (⇧ zachová proporce), vně rohu otočíte, uvnitř přesunete.',
+  alignGroup: 'Zarovnat',
+  alignLeft: 'Zarovnat levé okraje',
+  alignHCenter: 'Zarovnat vodorovné středy',
+  alignRight: 'Zarovnat pravé okraje',
+  alignTop: 'Zarovnat horní okraje',
+  alignVCenter: 'Zarovnat svislé středy',
+  alignBottom: 'Zarovnat dolní okraje',
 } satisfies Record<keyof typeof en, string>

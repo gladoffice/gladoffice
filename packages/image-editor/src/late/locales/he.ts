@@ -43,13 +43,15 @@ export default {
   rasterize: 'המרה לפיקסלים',
   rasterizeQuestion:
     'כדי להמשיך, יש להמיר את שכבת הצורה הזו לפיקסלים. לאחר ההמרה לא ניתן יהיה לערוך את הצורה.',
-  rasterizeTextQuestion: 'This text layer must be rasterized before proceeding. Its text will no longer be editable.',
-  transformHint: 'Drag a handle to scale, ⇧ keeps proportions; drag outside a corner to rotate, inside to move',
-  alignGroup: 'Align',
-  alignLeft: 'Align left edges',
-  alignHCenter: 'Align horizontal centers',
-  alignRight: 'Align right edges',
-  alignTop: 'Align top edges',
-  alignVCenter: 'Align vertical centers',
-  alignBottom: 'Align bottom edges',
+  rasterizeTextQuestion:
+    'כדי להמשיך, יש להמיר את שכבת הטקסט הזו לפיקסלים. לאחר ההמרה לא ניתן יהיה לערוך את הטקסט.',
+  transformHint:
+    'גררו ידית לשינוי גודל (⇧ שומר על יחס הממדים). גררו מחוץ לפינה לסיבוב ובתוך המסגרת להזזה.',
+  alignGroup: 'יישור',
+  alignLeft: 'יישור הקצוות השמאליים',
+  alignHCenter: 'יישור המרכזים האופקיים',
+  alignRight: 'יישור הקצוות הימניים',
+  alignTop: 'יישור הקצוות העליונים',
+  alignVCenter: 'יישור המרכזים האנכיים',
+  alignBottom: 'יישור הקצוות התחתונים',
 } satisfies Record<keyof typeof en, string>
