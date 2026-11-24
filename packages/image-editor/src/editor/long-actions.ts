@@ -178,4 +178,6 @@ export async function editTextFromMove(ed: EditorState, i: number, px: number, p
   if (ed.tool !== 'text') return
   ed.backToMove = true
   await textClick(ed, px, py)
+  // the next press starts a new count, so a quick double-click after the box closes opens it again
+  ed.lastDown.clicks = 0
 }

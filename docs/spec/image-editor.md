@@ -479,7 +479,8 @@ centers centres the layer`.
   the Move tool): a double-click with the Move tool on a visible text layer's lettering (as
   Auto-select finds it, the topmost) opens its text box as the Text tool's click does; the
   Text tool is chosen while the box is open and the Move tool again when the box closes
-  (committed, Escape, or a press outside it). A double-click elsewhere does what two clicks do.
+  (committed, Escape, or a press outside it); the presses count anew once the box is open, so
+  a quick double-click right after it closes opens it again. A double-click elsewhere does what two clicks do.
   **Shift** while dragging keeps the move horizontal, vertical or at 45° (the nearest of
   the eight directions), as in Photoshop. **Alt/Option-drag copies** (Photoshop's and
   Photopea's): without a selection the drag moves a duplicate of the active layer (made

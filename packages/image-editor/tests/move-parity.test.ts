@@ -160,5 +160,11 @@ describe('Move: double-click on a text', () => {
     await waitFor(() => expect($('[data-pe-text]')).toBeNull())
     expect(layer.text!.spec.value).toBe('Hello')
     expect($('[data-pe-tool="move"][aria-pressed="true"], [data-tool="move"][aria-pressed="true"]')).not.toBeNull()
+    // a double-click right after the box closed opens it again: its clicks count anew
+    for (let i = 0; i < 2; i++) {
+      await fireEvent.pointerDown(canvas, { ...pt(15, 15), button: 0, buttons: 1, pointerId: 1 })
+      await fireEvent.pointerUp(canvas, { ...pt(15, 15), button: 0, pointerId: 1 })
+    }
+    expect(await found($, '[data-pe-text]', 3000)).not.toBeNull()
   })
 })
