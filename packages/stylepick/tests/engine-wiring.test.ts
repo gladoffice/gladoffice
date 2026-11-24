@@ -30,7 +30,7 @@ const text = (id: string, x: number, more: Partial<TextElement> = {}): TextEleme
   }) as TextElement
 const docOf = (elements: CanvasElement[]): ArtboardDocument =>
   ({
-    schema: 3,
+    schema: 4,
     id: 'd',
     name: 'd',
     width: 1000,

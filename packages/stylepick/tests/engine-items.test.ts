@@ -33,7 +33,7 @@ const FILES = readdirSync(DIR)
 const docOf = (file: string): ArtboardDocument => {
   const t = JSON.parse(readFileSync(join(DIR, file), 'utf8'))
   return {
-    schema: 3,
+    schema: 4,
     id: file,
     name: t.name,
     width: t.width,

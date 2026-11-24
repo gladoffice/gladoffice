@@ -23,7 +23,7 @@ const ROOT = join(import.meta.dirname, '..', '..')
 const readDoc = (path: string, kind?: DocKind): ArtboardDocument => {
   const t = JSON.parse(readFileSync(join(ROOT, path), 'utf8'))
   return {
-    schema: 3,
+    schema: 4,
     id: t.id,
     name: t.name,
     width: t.width,
@@ -261,7 +261,7 @@ describe('round trip: ten styles then B equals B directly', () => {
         ],
       }) as TextElement
     const d = {
-      schema: 3,
+      schema: 4,
       id: 'd',
       name: 'd',
       width: 1000,
