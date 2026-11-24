@@ -40,11 +40,13 @@ and a newer `schema` than the app reads is refused with "made with a newer GladO
 | `name` | yes | the document's name (a string) |
 | `width`, `height` | yes | the page size in px, both greater than 0 |
 | `pages` | yes | at least one page |
-| `kind` | no | `"design"` (the default), `"deck"` (a presentation), `"site"` (a website) or `"app"` (mobile app screens) |
+| `kind` | no | `"design"` (the default), `"deck"` (a presentation), `"site"` (a website), `"app"` (mobile app screens) or `"video"` (a video, scenes on a timeline) |
 | `id` | write it | a string that names this document |
 | `createdAt`, `updatedAt` | no | milliseconds since 1970; the time of opening when absent |
 
-The `kind` decides the editor: `"deck"` opens in Slides, every other kind in Design.
+The `kind` decides the editor: `"deck"` opens in Slides, `"video"` in Video, every other
+kind in Design (`"site"` and `"app"` as Website & App). Write the same word in the
+package's `kind` entry.
 Common sizes: a deck 1920 × 1080, a website 1440 wide (each page sets its own `height`
 when it scrolls), an app screen 390 × 844, a square post 1080 × 1080.
 
@@ -53,7 +55,7 @@ when it scrolls), an app screen 390 × 844, a square post 1080 × 1080.
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `id` | yes | a string, unique in the document; links point at it |
-| `background` | yes | a colour (`"#f7f3ea"`) or a gradient (below) |
+| `background` | no | a colour (`"#f7f3ea"`) or a gradient (below); white when left out |
 | `elements` | yes | the page's elements, back to front (may be empty) |
 | `name` | no | a website page's or app screen's name (navigation, export file names) |
 | `height` | no | this page's height when it differs from the document's (50 to 50000), for long web pages |
@@ -69,7 +71,7 @@ Every element has:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `type` | yes | `text`, `shape`, `image`, `line`, `group`, `table`, `chart`, `media` or `embed` |
+| `type` | yes | `text`, `shape`, `image`, `line`, `group`, `table`, `chart`, `media`, `embed`, `form`, `model3d` or `lightfield` |
 | `x`, `y`, `width`, `height` | yes | its box in px from the page's top left (numbers) |
 | `id` | write it | a string, unique in the document |
 | `rotation` | no | degrees clockwise, default 0 |
@@ -135,14 +137,19 @@ them. Use it for a button (a shape and its label) or a card.
 `column`, `bar`, `line`, `pie`, `doughnut`, `area`, `scatter` and others of the editor;
 `legend` is `none`, `bottom`, `top`, `right` or `left`.
 
-**Media** (`"type": "media"`): `kind` (`video` or `audio`), `src` (a base64 data URL of
-the file), `mimeType` (`"video/mp4"`). Data URLs make big files; prefer leaving media out.
+**Media** (`"type": "media"`): `kind` (`video` or `audio`), `src` (the file's `media/…`
+path in the package, or a base64 data URL), `mimeType` (`"video/mp4"`).
 
 **Embed** (`"type": "embed"`): content from another site. `kind` (`iframe` or `snippet`)
 and `code`, the embed code the site gives under Share › Embed: an `<iframe>` with an
 https `src`, or a `<script>` snippet. GladOffice keeps only the checked parts and fills
 the other fields from the code; a page address is not an embed code. The editor shows a
 placeholder until the user presses Preview; an exported site loads it.
+
+**Form, 3D model and light field** (`form`, `model3d`, `lightfield`): a website's form
+control (`control`: `text`, `email`, `checkbox`… and a `label`), a 3D model (`src`: a GLB
+as a `media/…` path or data URL, and an orbit `camera`) and a video's light field
+(`field`). Make these in the editor; the JSON Schema lists what decides whether they open.
 
 ### Animations
 

@@ -421,15 +421,22 @@ Video).
      Recent tile synchronously from the bytes, before any editor or unzip code loads, and
      a stored entry at a known place is read without decompression (`gladPackageKind`,
      `@gladoffice/platform/zip-head`, small enough for the shell's first load). The reader
-     ignores it; `document.json` is the truth.
+     ignores it; `document.json` is the truth: for a package without the entry (another
+     tool wrote it) the shell reads `document.json`'s `kind` before it routes the file, and
+     Recent files redraws the tile once read (`learnGladKind`, its unzip loaded only then).
   3. `document.json`, deflated: the document, minified, `schema: 4`, defaults left out
      (below), every embedded file a `media/…` path.
   4. `media/<first 16 hex of the SHA-256 of the bytes>.<ext>`, one per distinct embedded
-     file (picture, audio, video, 3D model, font, music score), deduplicated by hash, in
-     order of first use. A format that is already compressed (WebP, JPEG, PNG, GIF, AVIF,
-     MP3, M4A, AAC, Ogg, Opus, FLAC, MP4, WebM, QuickTime, WOFF, WOFF2) is stored; the
-     others (SVG, WAV, GLB, TTF, OTF, `.gladmusic`) are deflated.
-  Nothing else (no thumbnail: Recent files draws its own). A HyperFrames composition the
+     file (picture, audio, video, 3D model, music score), deduplicated by hash, in order of
+     first use. A format that is already compressed (WebP, JPEG, PNG, GIF, AVIF, MP3, M4A,
+     AAC, Ogg, Opus, FLAC, MP4, WebM, QuickTime) is stored; the others (SVG, WAV, GLB,
+     `.gladmusic`) are deflated. A document names fonts by family and carries none.
+     The reader checks every name it uses against its bytes and refuses a mismatch
+     ("media/… does not match its contents"): a hash costs little next to the unzip, and a
+     file whose media were changed or swapped behind its names is not the file it says.
+  Every entry's sizes are in its local header (no data descriptors), as `zipSync` writes
+  them; the reader requires it of `mimetype` and `kind`, which it reads by their local
+  headers. Nothing else (no thumbnail: Recent files draws its own). A HyperFrames composition the
   shell routes to Video under a `.glad` name (typed `text/html` or `application/zip`) is
   told apart by these bytes: a package with this `mimetype` is never imported as one. Every entry has the same fixed
   date (1980-01-01), so an unchanged document saves to the same bytes.
@@ -462,6 +469,9 @@ Video).
   is "Not a valid .glad design file: schema is not 4". A field this version does not
   know in a schema 4 file is dropped, as before: a new field always comes with a new
   schema.
+- **The published JSON Schema** (`gladSchema()`, `/schema/glad.json`, `/schema/glad-4.json`,
+  architecture.md, Site metadata) describes `document.json`: a video, audio or 3D model's
+  `src` is a `media/<16 hex>.<ext>` path or a `data:` URL.
 - **Limits** (quality.md, Malformed files): the package is read through `unzipCapped`, at
   most 20 000 entries, 1 GiB an entry, 2 GiB in all; a file that is not a ZIP, has no
   `mimetype` entry with this type first, or has no `document.json` is refused as "Not a
@@ -487,6 +497,9 @@ Video).
   - `refuses a plain JSON file, a zip without the mimetype and schema 3`
   - `a file made with a newer GladOffice is refused, never opened with fields dropped`
   - `sniffMagic names a .glad and reads its kind without unzipping`
+  - `a media file whose bytes do not match its name is refused`
+  - `a deck without a kind entry opens in Slides once its document.json is read`
+  - `the package's document.json passes the published JSON Schema, media paths and all`
 
 ### Rich text (phase 8a)
 

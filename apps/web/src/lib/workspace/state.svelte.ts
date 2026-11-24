@@ -28,7 +28,7 @@ import {
 } from './tabs'
 import { connect, dropAgentLaunch } from './editor'
 import { currentKind } from '../../renamed-kinds'
-import { editorKinds, kindForFile } from '../../file-kind'
+import { editorKinds, kindForFile, learnGladKind } from '../../file-kind'
 import { install } from '../install.svelte'
 import { messageForError } from '../error-message'
 import { notify } from '../notices.svelte'
@@ -494,6 +494,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
     for (const recovery of await platform.autosave.list()) {
       if (workspace.tabs.some((tab) => tab.file?.id === recovery.id)) continue
       const original = await platform.files.get(recovery.id)
+      await learnGladKind(recovery.bytes)
       const kind = kindForFile(recovery)
       if (!kind || !hasRecoveryChanges(original, recovery)) continue
       unclaimed.push({ recovery, kind })

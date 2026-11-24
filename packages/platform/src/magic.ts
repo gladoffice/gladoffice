@@ -14,14 +14,22 @@ export interface MagicFormat {
   ext: string
 }
 
+const ascii = (text: string) => Array.from(text, (char) => char.charCodeAt(0))
+
+function at(bytes: Uint8Array, offset: number, pattern: readonly number[]): boolean {
+  if (bytes.length < offset + pattern.length) return false
+  return pattern.every((byte, index) => bytes[offset + index] === byte)
+}
+
+const u16 = (bytes: Uint8Array, offset: number) => bytes[offset]! | (bytes[offset + 1]! << 8)
+const u32 = (bytes: Uint8Array, offset: number) =>
+  (u16(bytes, offset) | (u16(bytes, offset + 2) << 16)) >>> 0
 const u32be = (bytes: Uint8Array, offset: number) =>
   ((bytes[offset]! << 24) |
     (bytes[offset + 1]! << 16) |
     (bytes[offset + 2]! << 8) |
     bytes[offset + 3]!) >>>
   0
-
-import { ascii, at, GLAD_MIMETYPE, u16, u32, zipMimetype } from './zip-head'
 
 const format = (id: string, label: string, ext = id): MagicFormat => ({ id, label, ext })
 
@@ -158,10 +166,19 @@ function zipNames(bytes: Uint8Array): string[] {
   return names
 }
 
+/** an EPUB or OpenDocument file's stored `mimetype`, which the formats put first */
+function zipMimetype(bytes: Uint8Array): string | undefined {
+  if (u16(bytes, 26) !== 8 || !at(bytes, 30, ascii('mimetype')) || u16(bytes, 8) !== 0) return
+  const start = 38 + u16(bytes, 28)
+  return new TextDecoder().decode(bytes.subarray(start, start + u32(bytes, 18))).trim()
+}
+
 function zipFormat(bytes: Uint8Array): MagicFormat {
   const mimetype = zipMimetype(bytes)
   if (mimetype === 'application/epub+zip') return format('epub', 'EPUB')
-  if (mimetype === GLAD_MIMETYPE) return format('glad', 'GladOffice design')
+  // a .glad package (docs/spec/editors/design.md, The .glad file; zip-head.ts reads its kind)
+  if (mimetype === 'application/vnd.gladoffice.design+zip')
+    return format('glad', 'GladOffice design')
   const od = /^application\/vnd\.oasis\.opendocument\.(text|spreadsheet|presentation)$/.exec(
     mimetype ?? '',
   )

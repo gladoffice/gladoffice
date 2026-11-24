@@ -5,7 +5,7 @@
  * table, legacy text) loads only for such a file (docs/spec/conversions.md, Budgets).
  */
 import type { OfficeFile } from '@gladoffice/platform'
-import { editorChoiceFor, fileKind, kindForFile } from './file-kind'
+import { editorChoiceFor, fileKind, kindForFile, learnGladKind } from './file-kind'
 import type { Route } from './unknown-file'
 
 /**
@@ -16,6 +16,8 @@ export async function routeFile(
   file: Pick<OfficeFile, 'name' | 'mimeType' | 'bytes'>,
 ): Promise<Route | undefined> {
   if (editorChoiceFor(file.name) || fileKind(file.name, file.mimeType)) {
+    // a .glad without a `kind` entry: its document.json says Slides, Video or Website & App
+    await learnGladKind(file.bytes)
     const kind = kindForFile(file)
     // undefined only for a .pub that is not Publisher's: its bytes decide (viewers.md, More formats)
     if (kind) return { kind }

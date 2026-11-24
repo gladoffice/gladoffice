@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The .glad package (docs/spec/editors/design.md, The .glad file).
 import { describe, expect, it } from 'vitest'
-import { strFromU8, unzipSync, zipSync } from 'fflate'
+import { strFromU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { gladPackageKind, isGladPackage } from '@gladoffice/platform/zip-head'
 import { readGlad, writeGlad } from './glad-package'
 import { parseGladOfficeFile, serializeDoc } from './gladoffice-file'
@@ -131,6 +131,18 @@ describe('.glad package', () => {
     await expect(readGlad(newer)).rejects.toThrow(
       'This design was made with a newer GladOffice (file schema 5; this version reads 4). Update GladOffice to open it.',
     )
+  })
+
+  it('a media file whose bytes do not match its name is refused', async () => {
+    const files = unzipSync(await writeGlad(pictureDoc()))
+    const png = Object.keys(files).find((name) => name.endsWith('.png'))!
+    files[png] = new Uint8Array([1, 2, 3])
+    const swapped = zipSync(
+      Object.fromEntries(
+        Object.entries(files).map(([name, data]) => [name, [data, { level: 0 }] as const]),
+      ) as Zippable,
+    )
+    await expect(readGlad(swapped)).rejects.toThrow(`${png} does not match its contents`)
   })
 
   it('a media path with no entry stays a plain string, and the checks clear it', async () => {

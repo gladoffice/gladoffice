@@ -36,10 +36,6 @@ const MEDIA: readonly (readonly [type: string, ext: string, stored: boolean])[] 
   ['video/webm', 'webm', true],
   ['video/quicktime', 'mov', true],
   ['model/gltf-binary', 'glb', false],
-  ['font/woff2', 'woff2', true],
-  ['font/woff', 'woff', true],
-  ['font/ttf', 'ttf', false],
-  ['font/otf', 'otf', false],
   ['application/vnd.gladoffice.music+json', 'gladmusic', false],
 ]
 const EXT_OF = new Map(MEDIA.map(([type, ext]) => [type, ext]))
@@ -56,8 +52,8 @@ const MTIME = new Date(1980, 0, 1)
 
 const LIMITS = { entry: 1024 ** 3, total: 2 * 1024 ** 3, count: 20_000 }
 
-async function mediaName(bytes: Uint8Array<ArrayBuffer>, ext: string): Promise<string> {
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+async function mediaName(bytes: Uint8Array, ext: string): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as BufferSource))
   const hex = Array.from(digest.subarray(0, 8), (b) => b.toString(16).padStart(2, '0')).join('')
   return `media/${hex}.${ext}`
 }
@@ -108,6 +104,12 @@ export async function readGlad(bytes: Uint8Array): Promise<ArtboardDocument> {
   const document = entries['document.json']
   if (!document) fail('no document.json')
   const json = new TextDecoder().decode(document)
+  // a file is named by its hash: one whose bytes do not match was changed or swapped
+  for (const path of new Set(Array.from(json.matchAll(MEDIA_STRING), (m) => m[1]!))) {
+    const file = entries[path]
+    if (file && (await mediaName(file, path.slice(path.lastIndexOf('.') + 1))) !== path)
+      fail(`${path} does not match its contents`)
+  }
   const text = json.replace(MEDIA_STRING, (whole, path: string, ext: string) => {
     const file = entries[path]
     const type = TYPE_OF.get(ext)

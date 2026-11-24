@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
 import { writeLocalPref } from '@gladoffice/platform/local-pref'
-import { gladPackageKind } from '@gladoffice/platform/zip-head'
+import { gladPackageKind, isGladPackage } from '@gladoffice/platform/zip-head'
 import {
   homeCardRegistry,
   kindRegistry,
@@ -248,14 +248,26 @@ export const rememberEditor = (choice: EditorChoice, kind: EditorKind): void =>
 
 const GLAD_KINDS = new Set(['deck', 'site', 'app', 'video'])
 
+/** the kinds `learnGladKind` read from the `document.json` of packages without a `kind` entry */
+const learned = new Map<string, string>()
+/** a package by its length and its end of central directory record (copies share it) */
+const learnedKey = (bytes: Uint8Array) => `${bytes.length}:${bytes.subarray(-22).join()}`
+
 /**
  * The kind of document a .glad file names (docs/spec/editors/design.md, The .glad file): the
- * package's stored `kind` entry, read without unzipping; a design or a file that does not
- * say has none here.
+ * package's stored `kind` entry, read without unzipping, else what `learnGladKind` read from
+ * its `document.json`; a design has none here.
  */
 export function gladKind(bytes: Uint8Array): DesignBlank['kind'] {
-  const kind = gladPackageKind(bytes)
+  const kind = gladPackageKind(bytes) ?? learned.get(learnedKey(bytes))
   return kind && GLAD_KINDS.has(kind) ? (kind as DesignBlank['kind']) : undefined
+}
+
+/** Read the kind of a package that has no `kind` entry from its `document.json`, once. */
+export async function learnGladKind(bytes: Uint8Array): Promise<void> {
+  if (!isGladPackage(bytes) || gladPackageKind(bytes) || learned.has(learnedKey(bytes))) return
+  const kind = await (await import('./unknown-file')).documentKind(bytes)
+  learned.set(learnedKey(bytes), kind ?? '')
 }
 const isDeck = (bytes: Uint8Array) => gladKind(bytes) === 'deck'
 /** an OLE compound file (`D0 CF 11 E0`): how Publisher stores a .pub */

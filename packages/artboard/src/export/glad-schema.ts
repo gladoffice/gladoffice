@@ -31,6 +31,8 @@ export const GLAD_DOC_KINDS = ['deck', 'site', 'app', 'design', 'video'] as cons
 export const GLAD_MEDIA_KINDS = ['video', 'audio'] as const
 export const GLAD_EMBED_KINDS = ['iframe', 'snippet'] as const
 /** media plays from the document itself: a data URL of audio or video, or a blob URL */
+/** a file inside the package (`media/<first 16 hex of its SHA-256>.<ext>`, glad-package.ts) */
+const MEDIA_PATH = { type: 'string', pattern: '^media/[0-9a-f]{16}\\.[a-z0-9]{1,10}$' }
 export const GLAD_MEDIA_SRC = /^(data:(audio|video)\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,|blob:)/i
 /** background music's edited score: the `.gladmusic` file as a data URL (an optional field) */
 export const GLAD_MUSIC_SCORE =
@@ -84,7 +86,7 @@ export function gladSchema(id?: string): Record<string, unknown> {
     ...(id ? { $id: id } : {}),
     title: `GladOffice document (.glad, schema ${GLAD_SCHEMA_VERSION})`,
     description:
-      'A design, presentation, website or app made in GladOffice. This schema checks what decides whether GladOffice opens the file; every other field is optional, and a malformed optional value is reset to its default or dropped when the file opens.',
+      'The document.json of a .glad package (a ZIP: a stored mimetype entry first, then document.json and media/ files; https://gladoffice.com/agents.md): a design, presentation, website, app or video made in GladOffice. This schema checks what decides whether GladOffice opens the file; every other field is optional, and a malformed optional value is reset to its default or dropped when the file opens.',
     type: 'object',
     required: ['schema', 'name', 'width', 'height', 'pages'],
     properties: {
@@ -146,7 +148,9 @@ export function gladSchema(id?: string): Record<string, unknown> {
             required: ['kind', 'src', 'mimeType'],
             properties: {
               kind: { enum: [...GLAD_MEDIA_KINDS] },
-              src: { type: 'string', pattern: flaglessPattern(GLAD_MEDIA_SRC) },
+              src: {
+                anyOf: [{ type: 'string', pattern: flaglessPattern(GLAD_MEDIA_SRC) }, MEDIA_PATH],
+              },
               mimeType: { type: 'string' },
             },
           }),
@@ -161,10 +165,12 @@ export function gladSchema(id?: string): Record<string, unknown> {
           }),
           when('model3d', {
             description:
-              'a 3D model (docs/spec/scene3d-embed.md): src is the GLB as a data URL, camera an orbit camera in degrees and metres, poster its picture',
+              'a 3D model (docs/spec/scene3d-embed.md): src is the GLB as a data URL or its media/ path, camera an orbit camera in degrees and metres, poster its picture',
             required: ['src', 'camera'],
             properties: {
-              src: { type: 'string', pattern: flaglessPattern(GLB_DATA_URL) },
+              src: {
+                anyOf: [{ type: 'string', pattern: flaglessPattern(GLB_DATA_URL) }, MEDIA_PATH],
+              },
               camera: {
                 type: 'object',
                 required: ['azimuth', 'elevation', 'distance', 'fov', 'target'],

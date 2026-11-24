@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
+import { strToU8, zipSync } from 'fflate'
 import { gladExportKind } from '../src/glad-export-kind'
 import { readFileSync } from 'node:fs'
 import {
@@ -10,6 +11,7 @@ import {
   editors,
   fileKind,
   gladKind,
+  learnGladKind,
   kindForFile,
   tileKind,
   formatBytes,
@@ -84,6 +86,20 @@ describe('file routing', () => {
     const json = new TextEncoder().encode(JSON.stringify({ schema: 3, kind: 'deck', pages: [] }))
     expect(gladKind(json)).toBeUndefined()
   })
+  it('a deck without a kind entry opens in Slides once its document.json is read', async () => {
+    // a package another tool wrote: mimetype first, then only document.json
+    const doc = { schema: 4, id: 'd', name: 'Deck', width: 1920, height: 1080, pages: [page] }
+    const bytes = zipSync({
+      mimetype: [strToU8('application/vnd.gladoffice.design+zip'), { level: 0 }],
+      'document.json': strToU8(JSON.stringify({ ...doc, kind: 'deck' })),
+    })
+    expect(gladKind(bytes)).toBeUndefined()
+    await learnGladKind(bytes)
+    expect(gladKind(bytes)).toBe('deck')
+    // a copy of the same bytes is the same file
+    expect(kindForFile({ name: 'deck.glad', mimeType: '', bytes: bytes.slice() })).toBe('slides')
+  })
+
   it('a website or app shows the Website & App tile and a deck the Slides one', async () => {
     expect(gladKind(await gladFile({ kind: 'site' }))).toBe('site')
     expect(gladKind(await gladFile({ kind: 'app' }))).toBe('app')
