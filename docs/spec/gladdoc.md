@@ -159,6 +159,12 @@ alignment stays as the second safety.
   docx, through its decoded docx. An existing `.gladdoc` output (with `--force`) gives its ids to
   the blocks that survive. Folders are written with only the changed files (the CLI's
   `package-folder.ts`, until the shared platform folder IO exists).
+- `gladoffice info` (the MCP `info`) on a `.gladdoc` file or folder (under any name, by its
+  mimetype) gives its form, kind (`document`), name, entry count, the body's block count and
+  block types as for a docx, the block ids in its `.gdt` files, its media (count and bytes),
+  and whether it verifies (`checkGladdoc` finds no error; the errors are counted and
+  `gladdoc check` named). A file that does not verify is still described, without the block
+  counts of its decoded docx.
 - The docs guide says what `.gladdoc` is for (a document kept in git) and how to merge
   (plain git; a conflict is resolved in the `.gdt` lines, then `gladdoc check`).
 
@@ -195,6 +201,7 @@ package-folder tests with an in-memory directory), `a folder save never writes i
 folder that is not a package`, `a misnamed .gladdoc opens in Docs by its mimetype`.
 
 CLI: `convert docx to gladdoc and back`, `convert to a gladdoc folder`, `docs read and apply
-accept a gladdoc file and folder`, `gladdoc check names a conflict marker`.
+accept a gladdoc file and folder`, `gladdoc check names a conflict marker`, `info describes a
+gladdoc file and folder`, `info says a gladdoc with a conflict marker does not verify`.
 
 Engine: `an edited paragraph keeps its w14:paraId`.

@@ -10,7 +10,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'info',
     readOnly: true,
     description:
-      "Metadata and a structure summary of a document (docx, xlsx, pptx, pdf, md, html, csv, .glad, .gladmusic, .svg): page or slide count, sheets, block count, size; a song's tempo, key, bars and tracks; a drawing's size, layers, bones and tracks. Runs locally.",
+      "Metadata and a structure summary of a document (docx, xlsx, pptx, pdf, md, html, csv, .glad, .gladdoc file or folder, .gladmusic, .svg): page or slide count, sheets, block count, size; a .gladdoc's ids, media and whether it verifies; a song's tempo, key, bars and tracks; a drawing's size, layers, bones and tracks. Runs locally.",
     positionals: [{ key: 'file', description: 'path of the document' }],
     options: ['password'],
   },
