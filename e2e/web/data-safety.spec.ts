@@ -163,7 +163,8 @@ const cases: Case[] = [
       await insertSlideShape(frame, 'rect')
       await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
     },
-    holds: async (bytes) => /"rect"/.test(gladCopy(bytes)),
+    // a rect is the default shape, left out of the file: the new shape is what shows
+    holds: async (bytes) => /"type":"shape"/.test(gladCopy(bytes)),
   })),
   {
     kind: 'pdf',
