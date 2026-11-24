@@ -10,6 +10,7 @@ import {
   type ExtractImagesOptions,
 } from '@/engine/convert';
 import { getPlatform, type Platform } from '@/platform';
+import { openDocumentWorker } from '@/app/render/pageMirror';
 import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
 import { captureCopySource } from '@/app/document/exportActions';
 import {
@@ -277,31 +278,41 @@ export const convertActions = {
   }): Promise<{ pagesProcessed: number; pagesSkipped: number; words: number } | null> {
     let result: { pagesProcessed: number; pagesSkipped: number; words: number } | null = null;
     // Loaded on first use, with tesseract.js.
-    const [{ ocrPages }, { browserOcrAssets }] = await Promise.all([
-      import('@/engine/ocr'),
-      import('@gladoffice/ocr/browser-assets'),
-    ]);
+    const [{ ocrPages, createOcrRenderer, workerOcrRenderer }, { browserOcrAssets }] =
+      await Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]);
     let reported = -1;
     let nothing = false;
     const ok = await runDocumentOp(
       'ocr',
       async (doc) => {
-        result = await ocrPages(doc, opts.pages, {
-          langs: opts.langs,
-          dpi: opts.dpi ?? 300,
-          skipPagesWithText: opts.skipPagesWithText,
-          assets: browserOcrAssets(),
-          ...(opts.guard?.assertCurrent ? { beforePage: opts.guard.assertCurrent } : {}),
-          onProgress: (p) => {
-            uiStore
-              .getState()
-              .setBusyDetail(
-                `${p.status} · ${p.page + 1} (${p.done + 1}/${p.total}) ${Math.round(p.progress * 100)}%`,
-              );
-            // once per page, not per recognition percent
-            if (p.done !== reported) opts.onPage?.((reported = p.done), p.total);
-          },
-        });
+        // the warm PDFium worker renders: its copy of the open document when that is the
+        // document as stored (OCR only adds invisible text, after each page is drawn)
+        const shared = await openDocumentWorker();
+        const renderer = shared?.slot
+          ? workerOcrRenderer(shared.worker, shared.slot)
+          : await createOcrRenderer(doc, shared?.worker);
+        try {
+          result = await ocrPages(doc, opts.pages, {
+            renderer,
+            keepWorker: true,
+            langs: opts.langs,
+            dpi: opts.dpi ?? 300,
+            skipPagesWithText: opts.skipPagesWithText,
+            assets: browserOcrAssets(),
+            ...(opts.guard?.assertCurrent ? { beforePage: opts.guard.assertCurrent } : {}),
+            onProgress: (p) => {
+              uiStore
+                .getState()
+                .setBusyDetail(
+                  `${p.status} · ${p.page + 1} (${p.done + 1}/${p.total}) ${Math.round(p.progress * 100)}%`,
+                );
+              // once per page, not per recognition percent
+              if (p.done !== reported) opts.onPage?.((reported = p.done), p.total);
+            },
+          });
+        } finally {
+          renderer.dispose();
+        }
         // every page already had text: no history entry for an unchanged document
         nothing = result.pagesProcessed === 0;
         if (nothing) throw new DocumentOpCancelled();

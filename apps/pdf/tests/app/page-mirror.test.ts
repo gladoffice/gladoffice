@@ -130,3 +130,21 @@ it("a new document reopens the worker's copy and closing stops the worker", asyn
   expect(worker.terminated).toBe(1);
   expect(worker.created).toBe(1);
 });
+
+it("PDF OCR renders in the worker's copy of the open document", async () => {
+  const { documentStore, openDocumentWorker } = await load();
+  const { workerOcrRenderer } = await import('@/engine/ocr/rasterClient');
+  await documentStore.getState().openBytes({ name: 'e.pdf', bytes: await makeFixture('text') });
+  // OCR before the idle start starts the worker at once
+  const shared = await openDocumentWorker();
+  expect(worker.created).toBe(1);
+  expect(shared?.slot).toBe('view');
+  const raster = await workerOcrRenderer(shared!.worker, shared!.slot!).render(0, 72, 0);
+  expect([raster.width, raster.height]).toEqual([595, 842]);
+  expect(sent('ocrRaster', 0)).toBe(1);
+  expect(sent('open')).toBe(1);
+  // a page changed in place: OCR needs a copy of its own, in the same worker
+  documentStore.getState().markPageChanged(0);
+  expect((await openDocumentWorker())?.slot).toBeNull();
+  documentStore.getState().close();
+});

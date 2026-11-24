@@ -4,10 +4,17 @@ import type { PdfDocument } from '../pdfium/document';
 import { extractPageText } from '../pdfium/text';
 import { ensureFallbackFontBytes } from '../pdfium/objects';
 import { createOcrRenderer, type OcrRenderer } from './rasterClient';
-import { createOcrWorker, recognizeBestOrientation, type OcrAssets, type OcrProgress } from '@gladoffice/ocr';
+import {
+  createOcrWorker,
+  recognizeBestOrientation,
+  type OcrAssets,
+  type OcrProgress,
+  type OcrWorker,
+} from '@gladoffice/ocr';
 import { addInvisibleText } from './textLayer';
 
 export { type OcrAssets } from '@gladoffice/ocr';
+export { createOcrRenderer, workerOcrRenderer, type OcrRenderer } from './rasterClient';
 
 export interface OcrOptions {
   langs?: string[];
@@ -20,6 +27,10 @@ export interface OcrOptions {
   /** Try the other three orientations when the first pass reads poorly (default true). */
   detectOrientation?: boolean;
   assets?: OcrAssets;
+  /** Renders the pages (the caller keeps and disposes it); default a PDFium worker for this run. */
+  renderer?: OcrRenderer;
+  /** Keep the Tesseract worker for the next run (the editor; `KEEP_MS` idle, one language set). */
+  keepWorker?: boolean;
   /** Called before each page is recognized; throw to stop (the document is a working copy). */
   beforePage?: () => void;
   onProgress?: (p: {
@@ -73,10 +84,12 @@ export async function ocrPages(
       status: p.status,
       progress: p.progress,
     });
-  const worker = await createOcrWorker(langs, opts.assets, report);
+  const tesseract = await ocrWorker(langs, opts.assets, report, opts.keepWorker ?? false);
+  const worker = tesseract.worker;
   let renderer: OcrRenderer | undefined;
+  let ok = false;
   try {
-    renderer = await createOcrRenderer(doc);
+    renderer = opts.renderer ?? (await createOcrRenderer(doc));
     for (const i of todo) {
       opts.beforePage?.();
       current = i;
@@ -102,9 +115,73 @@ export async function ocrPages(
       done++;
       report({ status: 'page done', progress: 1 });
     }
+    ok = true;
   } finally {
-    renderer?.dispose();
-    await worker.terminate();
+    if (renderer !== opts.renderer) renderer?.dispose();
+    await tesseract.release(ok);
   }
   return result;
+}
+
+/** How long a kept Tesseract worker waits for the next run. */
+const KEEP_MS = 120_000;
+
+interface KeptWorker {
+  key: string;
+  worker: Promise<OcrWorker>;
+  /** the progress of the run using it now */
+  report: ((p: OcrProgress) => void) | null;
+  timer?: ReturnType<typeof setTimeout>;
+}
+
+let kept: KeptWorker | null = null;
+
+function dropKept(): void {
+  const entry = kept;
+  if (!entry) return;
+  kept = null;
+  clearTimeout(entry.timer);
+  void entry.worker.then((w) => w.terminate()).catch(() => {});
+}
+
+/**
+ * A Tesseract worker for one run: a new one, or with `keep` the one kept from the last run
+ * with the same languages (another set replaces it). `release(ok)` ends the run; a failed
+ * run never leaves its worker for the next.
+ */
+async function ocrWorker(
+  langs: string[],
+  assets: OcrAssets | undefined,
+  report: (p: OcrProgress) => void,
+  keep: boolean,
+): Promise<{ worker: OcrWorker; release(ok: boolean): Promise<void> }> {
+  if (!keep) {
+    const worker = await createOcrWorker(langs, assets, report);
+    return { worker, release: () => worker.terminate().then(() => {}) };
+  }
+  const key = JSON.stringify([langs, assets ?? {}]);
+  if (kept?.key !== key) dropKept();
+  let entry = kept;
+  if (!entry) {
+    const fresh: KeptWorker = { key, worker: null!, report: null };
+    fresh.worker = createOcrWorker(langs, assets, (p) => fresh.report?.(p));
+    fresh.worker.catch(() => {
+      if (kept === fresh) kept = null;
+    });
+    kept = entry = fresh;
+  }
+  clearTimeout(entry.timer);
+  entry.report = report;
+  const worker = await entry.worker;
+  return {
+    worker,
+    async release(ok) {
+      entry.report = null;
+      if (kept !== entry) return;
+      if (!ok) return dropKept();
+      entry.timer = setTimeout(() => {
+        if (kept === entry) dropKept();
+      }, KEEP_MS);
+    },
+  };
 }

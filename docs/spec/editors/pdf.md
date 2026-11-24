@@ -36,7 +36,17 @@ language download in a browser, never in the desktop app`
   (`tests/app/svelte-dialogs.test.ts`). The driver (word boxes, the best
   orientation) and its own-origin files are `@gladoffice/ocr`, shared with the image
   editor's Recognize text (image-editor.md); `src/engine/ocr/` keeps the PDF parts
-  (rendering a page, the invisible text layer).
+  (rendering a page, the invisible text layer). OCR in the editor reuses warm workers
+  (worker audit P5): pages are rendered and encoded in the editor's PDFium worker (PDFium
+  off the page thread, below), in its copy of the open document when the page thread holds
+  no change that copy lacks, else in a copy made for the run in that same worker; and one
+  Tesseract worker per language set is kept between runs and stopped after 2 minutes idle,
+  after a failed run, or when another language set is used. Each run used to start a new
+  PDFium worker and a new Tesseract worker and to serialize the whole document on the page
+  thread. Acceptance: `OCR keeps one Tesseract worker between runs and lets it go when
+idle`, `OCR renders through the caller's renderer when given one`
+  (`tests/engine/ocr-warm.test.ts`), `PDF OCR renders in the worker's copy of the open
+document` (`tests/app/page-mirror.test.ts`).
 - **OCR language** (owner, 2026-11-20): the OCR dialog starts in the language last chosen
   in either OCR dialog, the PDF editor's or the image editor's (localStorage
   `gladoffice-ocr-language`, `rememberedOcrLanguage` / `rememberOcrLanguage` in

@@ -170,3 +170,21 @@ export async function searchPageHits(
   }
   return searchPage(doc, page, query, options);
 }
+
+/**
+ * The warm worker for OCR (pdf.md, OCR), started now if the idle start has not come yet:
+ * `slot` names its copy of the open document when that copy is the document as stored
+ * (no page changed in place), else null. Null when there is no worker.
+ */
+export async function openDocumentWorker(): Promise<{
+  worker: PdfiumWorker;
+  slot: string | null;
+} | null> {
+  if (!worker && mirrored) {
+    starting?.();
+    await start();
+  }
+  const doc = documentStore.getState().doc;
+  if (!worker?.alive) return null;
+  return { worker, slot: doc && workerFor(doc) ? VIEW : null };
+}
