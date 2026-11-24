@@ -29,8 +29,7 @@ export const storedMimetype = (bytes: Uint8Array): string | undefined =>
   stored(bytes, 0, 'mimetype')
 
 /** A `.glad` package: a ZIP whose first entry is the stored `mimetype` of a design. */
-export const isGladPackage = (bytes: Uint8Array): boolean =>
-  storedMimetype(bytes) === GLAD_MIMETYPE
+export const isGladPackage = (bytes: Uint8Array): boolean => storedMimetype(bytes) === GLAD_MIMETYPE
 
 /** A `.gladdoc` package: a ZIP whose first entry is the stored `mimetype` of a document. */
 export const isGladdocPackage = (bytes: Uint8Array): boolean =>

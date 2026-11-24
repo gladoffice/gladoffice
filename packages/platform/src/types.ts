@@ -9,7 +9,7 @@ import type {
   NavigateTarget,
 } from './agent'
 import type { ExportSettings } from './export-settings'
-import type { DirectoryHandleLike } from './package-folder'
+import type { DirectoryHandleLike } from './directory-handle'
 export type EditorKind =
   | 'docs'
   | 'sheets'

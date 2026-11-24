@@ -20,7 +20,7 @@ import type {
   StoredHandle,
 } from './types'
 import type { PlatformOptions } from './platform'
-import { isDirectoryHandle, type DirectoryHandleLike } from './package-folder'
+import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
 
 interface TauriInternals {
   invoke<T>(

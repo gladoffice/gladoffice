@@ -2,17 +2,7 @@
 import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browser'
 import { IndexedDbStorage } from './storage'
 import { isTextFile } from './text'
-import {
-  fsaDirectory,
-  isDirectoryHandle,
-  openPackageFolder,
-  packageMimetype,
-  packPackage,
-  prepareSaveFolder,
-  unpackPackage,
-  writePackageFolder,
-  type DirectoryHandleLike,
-} from './package-folder'
+import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
 import { GLAD_MIMETYPE, GLADDOC_MIMETYPE } from './zip-head'
 import {
   isPlatformCancellation,
@@ -271,6 +261,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     id: string,
   ): Promise<OfficeFile> {
     if (!isDirectoryHandle(handle)) return readInput(await handle.getFile(), id)
+    // the folder code and its ZIP library load only for a folder
+    const { fsaDirectory, openPackageFolder, packPackage, packageMimetype } =
+      await import('./package-folder')
     const files = await openPackageFolder(fsaDirectory(handle), FOLDER_PACKAGES)
     return {
       id,
@@ -350,6 +343,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     await ensureWritable(handle)
     // a package folder: only the entries that changed are written
     if (isDirectoryHandle(handle)) {
+      const { fsaDirectory, unpackPackage, writePackageFolder } = await import('./package-folder')
       await writePackageFolder(fsaDirectory(handle), unpackPackage(bytes))
       return
     }
@@ -396,6 +390,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       throw error
     }
     await ensureWritable(picked)
+    const { fsaDirectory, packageMimetype, prepareSaveFolder, unpackPackage } =
+      await import('./package-folder')
     const mimetype = packageMimetype(unpackPackage(input.bytes)) ?? ''
     return (await prepareSaveFolder(fsaDirectory(picked), input.name, mimetype)).handle!
   }
