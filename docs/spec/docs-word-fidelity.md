@@ -68,3 +68,18 @@ break with text on both sides as an inner cut, not a break after the paragraph`
 - `apps/docs/tests/pagination-section-starts.test.ts`: `a final section without a type after a
 continuous section starts a new page`, `continuous sections all the way keep the first content
 on page 1`
+
+## 9. Multi-column sections, floating tables and table rows
+
+- **A floating table shown in flow keeps its X.** A `w:tblpPr` table that the editor renders in
+  the text flow (no room for text beside it, or taller than a page) still starts at its numeric
+  `w:tblpX`: from the paper edge for `w:horzAnchor="page"`, else from the text column. It may
+  reach into the left margin (never past the paper edge), and the distance it moves left is
+  added to its spill allowance on the right, so a table wider than the text column keeps its
+  `w:tblW` as Word does (`tdf109053`).
+
+Tests (`apps/docs/tests/float-table-page-x.test.ts`):
+
+- `a wide floating table anchored to the page starts at its tblpX and keeps its width`
+- `a margin-anchored floating table in flow moves by its tblpX`
+- `a table without tblpPr keeps its plain width cap`

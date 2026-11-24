@@ -144,6 +144,20 @@ export const DocTable = Node.create({
       node.attrs.tblAlign !== 'center' &&
       node.attrs.tblAlign !== 'right'
     const spillMargin = rtlStart ? 'var(--doc-margin-left,0px)' : 'var(--doc-margin-right,0px)'
+    // a floating table rendered in flow (no room beside it) keeps its numeric
+    // w:tblpX like Word: from the paper edge for horzAnchor="page", else from
+    // the text column; it may reach into the left margin, never off the paper
+    const fx = Number(node.attrs.tblFloatXTwips)
+    const inFlowX =
+      node.attrs.tblFloatSuppressed === true &&
+      !node.attrs.tblFloatXSpec &&
+      node.attrs.tblFloatXTwips != null &&
+      Number.isFinite(fx) &&
+      (fx !== 0 || node.attrs.tblFloatHorzAnchor === 'page')
+        ? node.attrs.tblFloatHorzAnchor === 'page'
+          ? `calc(${(fx / 15).toFixed(1)}px - var(--doc-margin-left,0px))`
+          : `${(fx / 15).toFixed(1)}px`
+        : null
     let widthExpr: string | null = null
     if (displayAutoFit === 'contents') styles.push('width:auto')
     // 'window' (w:tblLayout autofit with a full-width grid) and w:tblW type="pct"
@@ -189,9 +203,11 @@ export const DocTable = Node.create({
           !tblFloated && node.attrs.tblAlign !== 'right' && Number(node.attrs.indentTwips)
         const indentPx = indented ? Number(node.attrs.indentTwips) / 15 : 0
         const shift = indentPx < 0 ? `+ ${(-indentPx).toFixed(1)}px` : `- ${indentPx.toFixed(1)}px`
-        const spill = indentPx
-          ? `calc(${contentW} + ${spillMargin} ${shift})`
-          : `calc(${contentW} + ${spillMargin})`
+        const spill = inFlowX
+          ? `calc(${contentW} + ${spillMargin} - (${inFlowX}))`
+          : indentPx
+            ? `calc(${contentW} + ${spillMargin} ${shift})`
+            : `calc(${contentW} + ${spillMargin})`
         widthExpr = `min(${widthPx}px,${spill})`
         styles.push(`width:${widthExpr}`)
       }
@@ -303,6 +319,8 @@ export const DocTable = Node.create({
           )
         }
       }
+    } else if (inFlowX) {
+      styles.push(`margin-left:max(calc(0px - var(--doc-margin-left,0px)),${inFlowX})`)
     } else if (node.attrs.tblAlign === 'center') {
       if (centerMargin) styles.push(centerMargin)
       else styles.push('margin-left:auto', 'margin-right:auto')
