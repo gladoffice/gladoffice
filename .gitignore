@@ -169,3 +169,9 @@ packages/stylepick/review/
 /dist-styles-thumb/
 /dist-styles-preview/
 /dist-knowledge/
+
+# The real-file test corpus: fetched by `bun run corpus:fetch`, never committed (fixtures/corpus/README.md)
+/fixtures/corpus/*
+!/fixtures/corpus/MANIFEST.tsv
+!/fixtures/corpus/SOURCES.md
+!/fixtures/corpus/README.md

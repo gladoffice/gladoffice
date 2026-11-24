@@ -137,7 +137,7 @@ export function managedOnDisk(root) {
   return out.sort()
 }
 
-function sha256File(path) {
+export function sha256File(path) {
   const hash = createHash('sha256')
   const fd = openSync(path, 'r')
   const buf = Buffer.allocUnsafe(CHUNK)

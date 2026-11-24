@@ -341,7 +341,11 @@ package's folders, licences and convert script and installs the repository's fra
   counts and problem classes (never content) to `CORPUS_REPORT`; `CORPUS_LIMIT` caps the
   files per format and `CORPUS_PROGRESS` names the file a hang stopped on. Shared
   helpers: `tools/corpus/corpus.mjs`. Corpora stay outside git (the owner's documents,
-  LibreOffice's QA files).
+  LibreOffice's QA files). The shared real-file corpus (about 10,000 Word and Excel files
+  from public test suites and open-data portals) is listed in `fixtures/corpus/MANIFEST.tsv`
+  and fetched by `bun run corpus:fetch` into the git-ignored `fixtures/corpus/`;
+  `bun run corpus:sweep <docs|sheets|pdf>` runs a sweep over it unless `CORPUS_DIRS` names
+  other directories (`fixtures/corpus/README.md`).
   - Word (`apps/docs/tests/corpus-roundtrip.test.ts`, `docx corpus round-trips`):
     parse, Tiptap document, save plan, `saveDocx`; the edit types a marker at the start
     of the first paragraph with text. Saved files must reopen and keep every used part,
