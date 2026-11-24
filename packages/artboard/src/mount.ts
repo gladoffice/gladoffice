@@ -21,6 +21,7 @@ import { safeFileName } from './export/gladoffice-file'
 import { isGladPackage } from '@gladoffice/platform/zip-head'
 import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
+import type { GladMediaCache } from './export/glad-package'
 import { locale, setLang, t } from './i18n'
 import { htmlLang } from '@gladoffice/i18n'
 import { exportSettingsFor } from '@gladoffice/platform/export-settings'
@@ -454,6 +455,8 @@ export async function mountEditor(
   let lastTitle: string | null = null
   let lastDirty: boolean | null = null
   let lastEdit: number | null = null
+  // this document's packed media: a capture re-packs only the media that changed
+  const gladMedia: GladMediaCache = new Map()
   const config: EditorConfig = {
     templates: context.templates,
     request: context.request ? (command) => context.request?.(command) : undefined,
@@ -618,7 +621,7 @@ export async function mountEditor(
         return { id: fileId, name, bytes, mimeType: pptxType(name), lastModified: Date.now() }
       }
       const { writeGlad } = await import('./export/glad-package')
-      const bytes = await writeGlad(editor.documentNow)
+      const bytes = await writeGlad(editor.documentNow, gladMedia)
       settle(captured, background)
       return {
         id: fileId,
