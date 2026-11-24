@@ -142,6 +142,10 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   Ctrl/⌘+Alt+1 is the 100 % key that always works), by key or key code (`Equal`, `Minus`,
   `NumpadAdd`, `NumpadSubtract`, `Digit0`, `Numpad0`, `Digit1`), so any layout works; the
   browser never zooms the page with them. Plain + and − still step the zoom.
+  **Scrollbars** (owner request, 2026-11-24): while the picture is not wholly in view, a
+  horizontal and a vertical scrollbar over the canvas show and pan it, the scrollable area
+  the picture with a 24 px margin (the shared `CanvasScrollbars`, editors.md, Canvas
+  scrollbars).
   **Status bar** (#17, I-N7; owner request, 2026-11-20): the picture's size, and while a
   selection exists the size of its bounds ("Selection 120 × 80 px"); at the right, the
   **Keyboard shortcuts** button (the shared one, editors.md, Keyboard shortcuts button),

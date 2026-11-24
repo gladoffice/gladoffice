@@ -307,6 +307,10 @@ nothing from another site` (`e2e/web/outside-content.spec.ts`).
     fills the canvas's width with the artboard's width (a taller artboard then starts at
     the top, where a fitted one would), both at most 200 %. The fit an artboard comes up
     with, and after a mode change, stays as it was: the whole artboard, never above 100 %.
+  - **Scrollbars** (owner request, 2026-11-24): while the artboard is not wholly in view,
+    a horizontal and a vertical scrollbar over the canvas show and pan it, the scrollable
+    area the artboard with a 56 px margin (the shared `CanvasScrollbars`, editors.md,
+    Canvas scrollbars); they stay clear of the zoom group, which floats 14 px from the edges.
 - **New documents** are white (`background` `#ffffff`). **Add stroke** gives a dark
   neutral stroke (`#171a21`, 2 px), never the fill's blue, so the click shows.
 - **Artboard settings** (owner decision, 2026-11-12): with nothing selected, Properties
