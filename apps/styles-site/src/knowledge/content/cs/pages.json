@@ -30,6 +30,12 @@
             "text": "Na domovské stránce najdete pod **Další prohlížeče** deset prohlížečů a **Hex**, který bez ohledu na typ souboru zobrazuje jeho bajty (**Otevřít soubor hexadecimálně**)."
           },
           {
+            "text": "Na začátku knihovny šablon najdete šablony, které nejspíš využije nejvíce lidí. Šablona pro určitou příležitost se posouvá výš, když se blíží její datum. U nejvýznamnějších příležitostí, jako jsou Vánoce, čínský nový rok, Black Friday nebo svátek díválí, začíná posun šest týdnů předem. U většiny ostatních se šablony začnou posouvat dva týdny předem, u mezinárodních a osvětových dnů týden předem. Šablona pro příležitost slavenou jen v některých oblastech se v ostatních posune méně. Rozhoduje jazyk prohlížeče. Pořadí se určuje přímo v prohlížeči, nic se neodesílá."
+          },
+          {
+            "text": "Bez hledaného výrazu zobrazí knihovny obrázků, prvků SVG a zvukových efektů vše, jednu kategorii za druhou. V každé kategorii jsou nejdřív položky použité v největším počtu šablon, po nich ty nejnovější. Při vyhledávání mají přednost nejvýstižnější výsledky."
+          },
+          {
             "text": "Každou kartu i sekci domovské stránky můžete skrýt nebo přesunout. Skryté položky najdete v nabídce **Skryté**. Nastavení › **Obnovit výchozí rozložení domovské stránky** vrátí rozložení do stavu při první návštěvě."
           },
           {
@@ -92,6 +98,23 @@
           },
           {
             "text": "Příkazy Zkontrolovat pravopis a Přeložit snímek na panelu nástrojů snímku se obracejí přímo na poskytovatele. Pokud je poskytovatelem místní agent, jsou proto skryté."
+          }
+        ]
+      },
+      {
+        "h2": "Zkopírujte pokyn do vlastního nástroje AI",
+        "paragraphs": [
+          "Některá předplatná AI nedovolují, aby nástroj ovládala jiná aplikace. Pokyn do něj ale můžete vložit sami. V části **Nastavení AI** vyberte jako poskytovatele **Kopírovat pokyn pro vlastní nástroj AI (připojený ke GladOffice přes MCP)**. GladOffice pak neodesílá žádné požadavky AI ani nespouští agenta. Každá akce AI včetně tlačítka Odeslat na panelu AI zkopíruje pokyn, který vložíte do svého nástroje AI. Ten čte a upravuje otevřený dokument přes server MCP v GladOffice."
+        ],
+        "list": [
+          {
+            "text": "V pokynu je uvedena otevřená karta a případně i váš výběr. Nástroj AI se z něj dozví, které nástroje GladOffice má použít. Na konci je váš požadavek. Pokyn nikdy neobsahuje text dokumentu. Ten si nástroj AI načte sám. Každý jeho zásah se projeví jako úprava v otevřené kartě a můžete ho vrátit příkazem Zpět."
+          },
+          {
+            "text": "Pokyn se zobrazí v okně. Můžete ho upravit a tlačítkem **Zkopírovat znovu** ho ještě jednou zkopírovat. Okno se po 5 sekundách samo zavře, pokud na něj nenajedete ukazatelem nebo do něj nezačnete psát. Pokud se kopírování nezdaří, okno to oznámí a zůstane otevřené."
+          },
+          {
+            "text": "Váš nástroj AI potřebuje konektor GladOffice nastavený příkazem `npx gladoffice setup`. Karta GladOffice musí zůstat otevřená. Pokud se k ní nástroj nedostane, pokyn ho vybídne, aby vám vysvětlil, jak se připojit. U tohoto poskytovatele jsou stejně jako u místního agenta skryté příkazy Zkontrolovat pravopis, Přeložit snímek a Vygenerovat sémantický kód. Mobilní aplikace tohoto poskytovatele nenabízí."
           }
         ]
       },

@@ -30,6 +30,12 @@
             "text": "**Weitere Viewer** auf der Startseite listet die zehn Viewer sowie **Hex** auf. Mit **Datei als Hex öffnen** zeigt Hex jede Datei unabhängig vom Typ als Bytes an."
           },
           {
+            "text": "Die Vorlagenbibliothek zeigt zuerst die Vorlagen, die voraussichtlich für die meisten Nutzer interessant sind. Vorlagen für bestimmte Anlässe rücken näher am jeweiligen Termin nach oben: bei großen Festen und Aktionstagen wie Weihnachten, dem chinesischen Neujahr, Black Friday oder Diwali ab sechs Wochen vorher, bei den meisten anderen Anlässen ab zwei Wochen vorher und bei internationalen Tagen und Aktionstagen zur Sensibilisierung ab einer Woche vorher. Ist ein Anlass nur in bestimmten Regionen üblich, rückt er anderswo weniger weit nach oben. Maßgeblich ist die Sprache Ihres Browsers. Die Reihenfolge wird in Ihrem Browser berechnet; es wird nichts gesendet."
+          },
+          {
+            "text": "Ohne Suchbegriffe zeigen die Bibliotheken für Bilder, SVG-Elemente und Soundeffekte alle Inhalte nach Kategorien geordnet an. Innerhalb einer Kategorie stehen die Elemente ganz oben, die in den meisten Vorlagen vorkommen, gefolgt von den neuesten Elementen. Bei einer Suche erscheinen die besten Treffer zuerst."
+          },
+          {
             "text": "Sie können alle Karten und Abschnitte der Startseite ausblenden und verschieben. Ausgeblendete Elemente finden Sie im Menü **Ausgeblendet**. Über Einstellungen › **Standardlayout der Startseite wiederherstellen** kehren Sie zum Layout des ersten Besuchs zurück."
           },
           {
@@ -92,6 +98,23 @@
           },
           {
             "text": "Die Befehle „Rechtschreibung prüfen“ und „Folie übersetzen“ in der Folien-Symbolleiste wenden sich direkt an einen Anbieter. Sie sind daher ausgeblendet, solange ein lokaler Agent als Anbieter ausgewählt ist."
+          }
+        ]
+      },
+      {
+        "h2": "Die Anweisung in Ihr eigenes KI-Tool kopieren",
+        "paragraphs": [
+          "Manche KI-Abos erlauben keine Steuerung durch eine andere App. Sie können dort aber selbst eine Anweisung einfügen. Wählen Sie in den **KI-Einstellungen** den Anbieter **Anweisung für mein eigenes KI-Tool kopieren (per MCP mit GladOffice verbunden)**. GladOffice sendet dann keine KI-Anfrage und startet keinen Agenten. Jede KI-Aktion, auch Senden im KI-Bereich, kopiert eine Anweisung, die Sie in Ihr KI-Tool einfügen können. Das Tool liest und bearbeitet das geöffnete Dokument über den MCP-Server von GladOffice."
+        ],
+        "list": [
+          {
+            "text": "Die Anweisung nennt den geöffneten Tab, gegebenenfalls die Auswahl und die zu verwendenden GladOffice-Werkzeuge. Am Ende steht Ihre Anfrage. Der Dokumenttext ist nie enthalten: Ihr KI-Tool liest ihn selbst. Jede Änderung erfolgt im geöffneten Tab und lässt sich mit Rückgängig zurücknehmen."
+          },
+          {
+            "text": "Ein Fenster zeigt die Anweisung an. Sie können sie ändern und mit **Erneut kopieren** noch einmal kopieren. Das Fenster schließt sich nach 5 Sekunden, es sei denn, der Zeiger steht darüber oder Sie schreiben darin. Schlägt das Kopieren fehl, weist das Fenster darauf hin und bleibt offen."
+          },
+          {
+            "text": "Ihr KI-Tool benötigt den GladOffice-Konnektor, den Sie mit `npx gladoffice setup` einrichten. Der GladOffice-Tab muss geöffnet bleiben. Erreicht das Tool den Tab nicht, fordert die Anweisung es auf, Ihnen den Verbindungsaufbau zu erklären. Wie bei einem lokalen Agenten sind bei diesem Anbieter die Funktionen Rechtschreibung prüfen, Folie übersetzen und Semantischen Code generieren ausgeblendet. In der mobilen App steht der Anbieter nicht zur Verfügung."
           }
         ]
       },

@@ -1,6 +1,6 @@
 {
   "title": "GLADMUSIC-Datei: Das GladOffice-Musikformat | GladOffice",
-  "description": "Eine .gladmusic-Datei enthält ein GladOffice-Stück: Noten, Akkorde, Spuren, Instrumente und Mischung als lesbares JSON. Inhalt, Öffnen und Umwandeln erklärt.",
+  "description": "Eine .gladmusic-Datei speichert ein GladOffice-Stück als kompakten Klartext: Noten, Akkorde, Spuren, Instrumente und Mix. So öffnen und konvertieren Sie es.",
   "h1": "GLADMUSIC",
   "name": "GladOffice-Partitur",
   "lead": "`.gladmusic` ist die Datei, die die App Musik & Noten speichert. Sie enthält das ganze Stück, von Noten und Akkordsymbolen bis zu jeder Instrumenteneinstellung, damit es überall gleich klingt.",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Dateiart",
-      "value": "UTF-8-JSON-Text mit veröffentlichtem JSON-Schema"
+      "value": "UTF-8-JSON mit einer kompakten Zeichenfolge für die Noten jedes Takts"
     },
     {
       "label": "Versionen",
-      "value": "Schema 1 bis 4; jede Datei verwendet das niedrigste passende"
+      "value": "Eine Version, Schema 1"
     }
   ],
   "sections": [
@@ -54,7 +54,7 @@
       "h2": "Warum ein eigenes Format?",
       "paragraphs": [
         "MusicXML, MIDI und ABC enthalten jeweils nur einen Teil eines GladOffice-Stücks. Keines speichert Akkordsymbole, die eine Begleitband steuern, Synthesizer-Einstellungen oder die Mischung. `.gladmusic` bewahrt alles, und bei Bedarf exportiert die App die anderen Formate.",
-        "Das JSON wird mit Schlüsseln in fester Reihenfolge und einer Note pro Zeile geschrieben, damit sich zwei Versionen eines Stücks gut per Textvergleich vergleichen lassen. Strenge Prüfungen lehnen Dateien mit unbekannten Schlüsseln oder unmöglichen Werten ab und nennen die Fehlerstelle."
+        "Eine kleine JSON-Struktur enthält Spuren, Abschnitte und Einstellungen. Die Noten jedes Takts stehen in einer kurzen Textzeile, etwa `C4/4 E4/4 G4/2`. Die Datei ist etwa ein Viertel so groß wie bei einem JSON-Objekt pro Note. Wenn Sie einen Takt ändern, unterscheidet sich beim Textvergleich nur eine Zeile. Eine strenge Prüfung weist Dateien mit unbekannten Schlüsseln oder unmöglichen Werten zurück und nennt die Fehlerstelle."
       ]
     },
     {
@@ -119,11 +119,11 @@
     },
     {
       "q": "Kann ich eine .gladmusic-Datei in einem Texteditor bearbeiten?",
-      "a": "Ja, sie ist JSON. Die App prüft die Datei beim Öffnen streng und nennt jede Fehlerstelle. Halten Sie sich deshalb an das veröffentlichte Schema."
+      "a": "Ja. Die Datei ist reiner Text und gültiges JSON. Jedes JSON-Werkzeug kann sie öffnen. Die Kurzschreibweise der Noten ist in der Formatspezifikation beschrieben. Beim Öffnen prüft die App die Datei gründlich und gibt für jeden Fehler die genaue Stelle an."
     },
     {
       "q": "Öffnet eine ältere GladOffice-Version meine Datei?",
-      "a": "Die App speichert das niedrigste Schema, das Ihr Stück darstellen kann. Benötigt eine Datei ein neueres Schema, lehnt eine ältere App sie mit einer Meldung zur nicht unterstützten Version ab, statt sie falsch zu öffnen."
+      "a": "Jede Datei gibt an, welche Formatversion sie verwendet. Kennt eine App die Version nicht, weist sie die Datei mit einem Hinweis auf die nicht unterstützte Version zurück, statt sie fehlerhaft zu öffnen."
     }
   ],
   "related": [

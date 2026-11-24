@@ -1,6 +1,6 @@
 {
   "title": "Fail GLADMUSIC: format lagu GladOffice | GladOffice",
-  "description": "Fail .gladmusic ialah lagu GladOffice: not, kord, trek, alat muzik dan campuran dalam JSON boleh baca. Ketahui kandungan dan cara membuka atau menukarnya.",
+  "description": "Fail .gladmusic memuatkan lagu GladOffice: not, kord, trek, alat muzik dan adunan dalam teks ringkas yang mudah dibaca. Lihat isi, cara membuka dan menukarnya.",
   "h1": "GLADMUSIC",
   "name": "Skor muzik GladOffice",
   "lead": "`.gladmusic` ialah fail yang disimpan oleh aplikasi Muzik & skor. Ia mengandungi seluruh lagu, daripada not dan simbol kord hingga setiap tetapan alat muzik, supaya main baliknya sama di mana-mana.",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Jenis fail",
-      "value": "Teks JSON UTF-8 dengan JSON Schema yang diterbitkan"
+      "value": "JSON UTF-8 dengan satu rentetan teks ringkas bagi not dalam setiap bar"
     },
     {
       "label": "Versi",
-      "value": "Skema 1 hingga 4; setiap fail menggunakan versi terendah yang dapat memuatkannya"
+      "value": "Satu versi, skema 1"
     }
   ],
   "sections": [
@@ -54,7 +54,7 @@
       "h2": "Mengapa menggunakan format sendiri",
       "paragraphs": [
         "MusicXML, MIDI dan ABC masing-masing hanya menyimpan sebahagian lagu GladOffice. Tiada satu pun menyimpan simbol kord yang menggerakkan kumpulan muzik iringan, tetapan pensintesis atau campuran. `.gladmusic` mengekalkan semuanya, dan aplikasi mengeksport format lain apabila anda memerlukannya.",
-        "JSON ditulis dengan kunci dalam susunan tetap dan setiap not pada satu baris, supaya dua versi lagu mudah dibandingkan melalui perbezaan teks. Semakan ketat menolak fail dengan kunci tidak dikenali atau nilai mustahil dan menyatakan lokasi ralat."
+        "Fail ini menggunakan struktur JSON kecil untuk trek, bahagian lagu dan tetapan. Not dalam setiap bar ditulis sebagai satu baris teks pendek, misalnya `C4/4 E4/4 G4/2`. Saiznya kira-kira satu perempat daripada saiz fail yang menggunakan satu objek JSON bagi setiap not. Jika anda mengubah satu bar, hanya satu baris berubah apabila teks dibandingkan. Semakan ketat menolak fail yang mengandungi kunci yang tidak dikenali atau nilai yang mustahil, dan menunjukkan lokasi ralat."
       ]
     },
     {
@@ -119,11 +119,11 @@
     },
     {
       "q": "Bolehkah saya menyunting fail .gladmusic dalam penyunting teks?",
-      "a": "Ya, ia JSON. Aplikasi menyemak fail dengan ketat apabila membukanya dan menyatakan lokasi sebarang ralat, jadi patuhi skema yang diterbitkan."
+      "a": "Ya. Fail ini ialah teks biasa dan JSON yang sah, jadi mana-mana alat JSON boleh membukanya. Not ditulis dalam notasi ringkas yang diterangkan dalam spesifikasi format. Aplikasi menyemak fail dengan teliti apabila membukanya dan menunjukkan lokasi setiap ralat."
     },
     {
       "q": "Adakah GladOffice lama boleh membuka fail saya?",
-      "a": "Aplikasi menyimpan skema terendah yang dapat memuatkan lagu anda. Fail yang memerlukan skema lebih baharu ditolak oleh aplikasi lama dengan mesej versi tidak disokong, dan bukannya dibuka secara salah."
+      "a": "Setiap fail menyatakan versi format yang digunakannya. Jika aplikasi tidak mengenali versi itu, aplikasi menolak fail dan memaklumkan bahawa versi tersebut tidak disokong, bukannya membuka fail secara salah."
     }
   ],
   "related": [
