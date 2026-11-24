@@ -62,6 +62,7 @@ durations display negatives and rounded zero`.
   `ironcalc_base`, which is not vendored (TODO.md). `TEXT`'s `a/p` marker and negative
   elapsed times (`[h]:mm` of -3.14) follow the grid's formatter (`numfmt`), so they are
   fixed with the grid's display.
+
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline
   shifts, double and cell-wide accounting underlines render in the grid and print.
@@ -90,10 +91,12 @@ durations display negatives and rounded zero`.
   `sheet read` and CSV, the harness) format a value with the same
   `@gladoffice/sheets-core/number-format`; only the width rules (General shrunk to the column,
   `*x` fill, `####`) stay in the grid. Where Excel differs from numfmt it shows: a plain digit
-  pattern (`0`, `#,##0`, `0.00`, `0.0%`) prints the value's 15 significant digits padded with
+  pattern (`0`, `#,##0`, `0.00`, `0.0#`, `0.0%`) prints the value's 15 significant digits padded with
   zeros, rounded half away from zero on the decimal digits and never in exponent form
   (347.99232604148267 under fifteen decimals is 347.992326041483000, 0.0595 under `0.0%` is 6.0%,
-  1.87e-8 under ten decimals is 0.0000000187); an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
+  1.87e-8 under ten decimals is 0.0000000187), `#` decimals dropping their trailing zeros
+  (3174499.9999999995 under `#0.#################` is `3174500.`, the point kept as Excel
+  keeps it), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
   02 to 10) gives that script's digits (123 under `[$-3000401]0` is U+0661 U+0662 U+0663;
   Persian 03 under an Arabic locale is the Eastern Arabic digits, as LibreOffice reads it); a
   `[$-411]` date spells out the Japanese era (`g` its letter, `gg` its first character, `ggg`
@@ -105,6 +108,8 @@ durations display negatives and rounded zero`.
   `keeps 15 significant digits and pads the rest with zeros`,
   `rounds the decimal digits half away from zero`,
   `rebuilds tiny values numfmt prints in exponent form`,
+  `drops trailing zeros down to the required decimals under # placeholders`,
+  `tells calendar dates from times`,
   `shows numeral shapes of an extended LCID`, `spells out Japanese eras under a ja locale tag`,
   `shows the system long date for [$-F800] (Issue364.xlsx)`,
   `shares the grid formatter: corpus cells numfmt alone shows wrong`,

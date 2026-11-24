@@ -162,10 +162,10 @@ export function decimalRoundForPattern(pattern: string, value: number): number |
   return rounded / (info.scale || 1)
 }
 
-// Plain digit patterns: an optional canonical grouping prefix, integer placeholders, all-zero
-// decimals, an optional percent. A comma elsewhere is Excel's divide-by-1000 scaling, which
-// this rebuild does not model.
-const FIXED_DECIMAL_PATTERN = /^(#,##)?([#0]*)(?:\.(0+))?(%?)$/
+// Plain digit patterns: an optional canonical grouping prefix, integer placeholders, decimals
+// as zeros then `#`s, an optional percent. A comma elsewhere is Excel's divide-by-1000
+// scaling, which this rebuild does not model.
+const FIXED_DECIMAL_PATTERN = /^(#,##)?([#0]*)(\.0*#*)?(%?)$/
 
 /** A string of decimal digits plus one ('0999' → '1000', '99' → '100'). */
 function incrementDigits(digits: string): string {
@@ -181,7 +181,7 @@ function incrementDigits(digits: string): string {
 }
 
 /**
- * The text Excel shows for a number under a plain digit pattern (`0`, `#,##0`, `0.00`, `0.0%`):
+ * The text Excel shows for a number under a plain digit pattern (`0`, `#,##0`, `0.00`, `0.0#`, `0.0%`):
  * the value's 15-significant-digit decimal literal (Excel's precision: 347.99232604148267
  * under 15 decimals is 347.992326041483000), rounded half away from zero on the decimal digits
  * (0.0595 under `0.0%` is 6.0%), never in exponent form (numfmt prints 1.87e-8 under
@@ -192,7 +192,8 @@ export function fixedDecimalText(pattern: string, value: number, plain: string):
   if (!Number.isFinite(value)) return null
   const match = FIXED_DECIMAL_PATTERN.exec(pattern)
   if (!match) return null
-  const [, group = '', integerPattern = '', fraction = '', percent = ''] = match
+  const [, group = '', integerPattern = '', dot, percent = ''] = match
+  const fraction = dot?.slice(1) ?? ''
   if (!group && !integerPattern && !fraction) return null
   const decimals = fraction.length
   const scaled = Math.abs(percent ? value * 100 : value)
@@ -213,11 +214,16 @@ export function fixedDecimalText(pattern: string, value: number, plain: string):
   let kept = whole + rest.slice(0, decimals).padEnd(decimals, '0')
   if ((rest[decimals] ?? '0') >= '5') kept = incrementDigits(kept || '0')
   whole = kept.slice(0, kept.length - decimals).replace(/^0+/, '')
-  const decimalsText = kept.slice(kept.length - decimals)
+  // `#` decimals show only significant digits; the point stays, as in Excel (5 under 0.## is 5.)
+  const required = fraction.indexOf('#') === -1 ? decimals : fraction.indexOf('#')
+  let decimalsText = kept.slice(kept.length - decimals)
+  while (decimalsText.length > required && decimalsText.endsWith('0')) {
+    decimalsText = decimalsText.slice(0, -1)
+  }
   whole = whole.padStart((integerPattern.match(/0/g) ?? []).length, '0')
   if (group) whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
   const sign = plain.startsWith('-') ? '-' : ''
-  return `${sign}${whole}${decimals ? `.${decimalsText}` : ''}${percent}`
+  return `${sign}${whole}${dot === undefined ? '' : `.${decimalsText}`}${percent}`
 }
 
 /// Excel's system formats: `[$-F800]` is the system long date and `[$-F400]` the system time,

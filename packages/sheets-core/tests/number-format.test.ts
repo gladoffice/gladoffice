@@ -44,10 +44,20 @@ describe('fixedDecimalText', () => {
     expect(formatCellValue('0.00', 0)).toBe('0.00')
   })
 
+  it('drops trailing zeros down to the required decimals under # placeholders', () => {
+    // 2026_08_02_projets_ri.xlsx: numfmt prints 3174499.9999999995
+    expect(formatCellValue('#0.#################', 3174499.9999999995)).toBe('3174500.')
+    expect(formatCellValue('#0.#################', 0.1 + 0.2)).toBe('0.3')
+    expect(formatCellValue('0.0#', 1.25)).toBe('1.25')
+    expect(formatCellValue('0.0#', 1.2)).toBe('1.2')
+    expect(formatCellValue('0.0#', 1.996)).toBe('2.0')
+    expect(formatCellValue('0.##', 5)).toBe('5.')
+  })
+
   it('leaves other patterns to numfmt', () => {
     expect(fixedDecimalText('0.00E+00', 1.87e-8, '')).toBeNull()
     expect(fixedDecimalText('"$"0.0000000000', 1.87e-8, '')).toBeNull()
-    expect(fixedDecimalText('0.0#', 1.87e-8, '')).toBeNull()
+    expect(fixedDecimalText('0.#0', 1.87e-8, '')).toBeNull()
     expect(fixedDecimalText('0,.00', 1.23e21, '')).toBeNull()
     expect(fixedDecimalText('#,##0,.00', 1.23e21, '')).toBeNull()
     expect(fixedDecimalText('0,000.00', 1.23e21, '')).toBeNull()
