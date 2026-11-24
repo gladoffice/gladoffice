@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   PAINTED_FRAME_FALLBACK_MS,
   PHASE1_BLOCKS,
-  PHASE_CHUNK_BLOCKS,
+  PHASE_CHUNK_MAX_BLOCKS,
   cancelPhasedContent,
   isPhasedContentPending,
   setContentPhased,
@@ -48,12 +48,12 @@ describe('phased open in a background view', () => {
     vi.stubGlobal('requestAnimationFrame', () => 1)
     vi.stubGlobal('cancelAnimationFrame', () => {})
     const h = host()
-    const total = PHASE1_BLOCKS + PHASE_CHUNK_BLOCKS * 3
-    setContentPhased(h, { type: 'doc', content: blocks(total) } as PmNode)
+    const total = PHASE1_BLOCKS + PHASE_CHUNK_MAX_BLOCKS * 3
+    setContentPhased(h, { type: 'doc', content: blocks(total) } as PmNode, undefined, () => 0)
     expect(h.mounted).toBe(PHASE1_BLOCKS)
     expect(isPhasedContentPending()).toBe(true)
     vi.advanceTimersByTime(PAINTED_FRAME_FALLBACK_MS)
-    expect(h.mounted).toBe(PHASE1_BLOCKS + PHASE_CHUNK_BLOCKS)
+    expect(h.mounted).toBe(PHASE1_BLOCKS + PHASE_CHUNK_MAX_BLOCKS)
     vi.advanceTimersByTime(PAINTED_FRAME_FALLBACK_MS * 2)
     expect(h.mounted).toBe(total)
     expect(isPhasedContentPending()).toBe(false)
@@ -64,12 +64,12 @@ describe('phased open in a background view', () => {
     vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb))
     vi.stubGlobal('cancelAnimationFrame', () => {})
     const h = host()
-    const total = PHASE1_BLOCKS + PHASE_CHUNK_BLOCKS * 2
-    setContentPhased(h, { type: 'doc', content: blocks(total) } as PmNode)
+    const total = PHASE1_BLOCKS + PHASE_CHUNK_MAX_BLOCKS * 2
+    setContentPhased(h, { type: 'doc', content: blocks(total) } as PmNode, undefined, () => 0)
     // two frames: the paint frame, then the append
     frames.shift()!(0)
     frames.shift()!(0)
-    expect(h.mounted).toBe(PHASE1_BLOCKS + PHASE_CHUNK_BLOCKS)
+    expect(h.mounted).toBe(PHASE1_BLOCKS + PHASE_CHUNK_MAX_BLOCKS)
     // the first chunk's losing timer must not append it again; the timer of
     // the next race lands the last chunk exactly once
     vi.advanceTimersByTime(PAINTED_FRAME_FALLBACK_MS * 3)
