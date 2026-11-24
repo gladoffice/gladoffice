@@ -208,8 +208,9 @@ export function fillLineBoxes(
       !crossing &&
       !atPageTop &&
       !balances &&
-      // a mid-paragraph page break splits the block at a line boundary
+      // a mid-paragraph page or column break splits the block at a line boundary
       !block.innerBreaks?.length &&
+      !block.innerColBreaks?.length &&
       // chain anchors always need line/row data: the chain only keeps with the
       // anchor's first line(s)/row, so the whole-block height is misleading
       !(i > 0 && blocks[i - 1].keepNext && !block.keepNext)

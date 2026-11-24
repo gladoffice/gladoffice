@@ -203,6 +203,17 @@ export function measureBlocks(
       r.setEndBefore(colBreakEls[0])
       leadingColBreak = !r.toString().trim()
     }
+    // column breaks with text on both sides split the paragraph across the
+    // column turn (Word keeps the text before in this column, tdf166553);
+    // only a trailing one moves the next block (colBreakAfter)
+    const innerColBreaks = midBreakYs(
+      el,
+      colBreakEls,
+      rect.top,
+      zoomFactor,
+      gapInlinesByBlock.get(el) ?? [],
+    )
+    const trailingColBreak = colBreakEls.some((b) => !textAfter(el, b))
     // breaks with text on both sides split the paragraph across the page turn
     // (Word keeps the text before on this page); only a trailing break pushes
     // the next block. Y = the post-break line's ink top, element-relative and
@@ -302,7 +313,8 @@ export function measureBlocks(
       ...(trailingCount > 1 ? { extraBreaksAfter: trailingCount - 1 } : {}),
       ...(innerBreaks.length > 0 ? { innerBreaks } : {}),
       colBreakBefore: leadingColBreak || undefined,
-      colBreakAfter: (hasColBreak && !leadingColBreak) || undefined,
+      ...(innerColBreaks.length > 0 ? { innerColBreaks } : {}),
+      colBreakAfter: (hasColBreak && !leadingColBreak && trailingColBreak) || undefined,
       breakForce: (hasBreak && rect.height <= 0) || undefined,
       el,
       ...(breakOnlyLineH !== undefined ? { breakOnlyLineH } : {}),
@@ -569,6 +581,39 @@ export function noteRefOffsets(el: HTMLElement, zoomFactor: number): number[] {
     if (sup.closest('.page-gap, .page-float-host, .page-repeat-header')) continue
     const r = sup.getBoundingClientRect()
     out.push((r.top - elTop - gapAbove(r.top)) / zoomFactor)
+  }
+  return out
+}
+
+function textAfter(el: HTMLElement, b: Element): boolean {
+  const r = document.createRange()
+  r.setStartAfter(b)
+  r.setEnd(el, el.childNodes.length)
+  return r.toString().trim() !== ''
+}
+
+/** element-relative Y (unzoomed) of the first line after each break that has
+ *  text on both sides */
+function midBreakYs(
+  el: HTMLElement,
+  breaks: Element[],
+  top: number,
+  zoom: number,
+  gaps: Element[],
+): number[] {
+  const gapRects = gaps.map((g) => g.getBoundingClientRect())
+  const out: number[] = []
+  const r = document.createRange()
+  for (const b of breaks) {
+    r.setStart(el, 0)
+    r.setEndBefore(b)
+    if (!r.toString().trim() || !textAfter(el, b)) continue
+    r.setStartAfter(b)
+    r.setEnd(el, el.childNodes.length)
+    const first = Array.from(r.getClientRects?.() ?? []).find((c) => c.height > 0 && c.width > 0)
+    if (!first) continue
+    const gapAbove = gapRects.reduce((sum, g) => (g.top <= first.top ? sum + g.height : sum), 0)
+    out.push((first.top - top - gapAbove) / zoom)
   }
   return out
 }

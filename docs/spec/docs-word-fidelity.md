@@ -45,6 +45,12 @@ Tests (`packages/docx-engine/tests/fields-set-symbol.test.ts`):
   picture (`[w:br w:type="page"][w:drawing]`, no text) starts the picture on the next page
   (`tdf112342`). The engine models it as the picture block's `pageBreakBefore`; pagination reads
   that flag from the parsed block, since the picture's element has no paragraph attributes.
+- **Column break inside a paragraph.** A `w:br w:type="column"` with text before and after it
+  splits the paragraph: the text before stays in its column, the text after opens the next
+  column (the next page from the last column, or in a one-column section), as Word does
+  (`tdf166553`, `tdf153964_numberingAfterBreak14`). Only a column break with no text after it
+  moves the next paragraph; one with no text before it moves the whole paragraph
+  (`docs-columns.md`).
 
 Tests:
 
@@ -52,3 +58,7 @@ Tests:
 cell paragraph has pageBreakBefore, direct or from its style`
 - `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a page break before an inline picture with no
 text breaks the page before the picture`
+- `apps/docs/tests/pagination-column-breaks.test.ts`: `a column break inside a paragraph moves
+the text after it to the next column`, `from the last column the column break turns the page`,
+  `in a single-column section the column break turns the page`, `measureBlocks reports a column
+break with text on both sides as an inner cut, not a break after the paragraph`

@@ -50,9 +50,10 @@ export function _placeParaBlock(
   multiCol = false,
   forcePage?: (y: number, section: number) => void,
   viewAt?: () => ParaView,
+  forceCol?: (y: number, section: number) => void,
 ) {
   if (
-    block.innerBreaks?.length &&
+    (block.innerBreaks?.length || block.innerColBreaks?.length) &&
     forcePage &&
     _placeBrokenPara(
       block,
@@ -68,6 +69,7 @@ export function _placeParaBlock(
       curSection,
       multiCol,
       forcePage,
+      forceCol ?? forcePage,
     )
   )
     return
@@ -269,6 +271,7 @@ function _placeBrokenPara(
   curSection: number,
   multiCol: boolean,
   forcePage: (y: number, section: number) => void,
+  forceCol: (y: number, section: number) => void,
 ): boolean {
   const footnoteExtra = block.footnoteExtraPx ?? 0
   const textH = block.height - spaceBeforePx - spaceAfterPx - footnoteExtra
@@ -277,12 +280,20 @@ function _placeBrokenPara(
     return lb ? lb.offsetInBlock : y
   }
   const snapped = [...new Set((block.innerBreaks ?? []).map(snap))]
-  const cuts = snapped.filter((y) => y > 0.5 && y < textH - 0.5).sort((a, b) => a - b)
+  // a column break's cut moves to the next column; a page break's at the same
+  // line wins (it turns the page anyway)
+  const colCuts = new Set(
+    (block.innerColBreaks ?? []).map(snap).filter((y) => !snapped.includes(y)),
+  )
+  const cuts = [...snapped, ...colCuts]
+    .filter((y) => y > 0.5 && y < textH - 0.5)
+    .sort((a, b) => a - b)
   // a cut inside the first line box (a leading break line the sampler did not
   // see) still turns the page: before the whole block
   if (snapped.some((y) => y <= 0.5) && !pageEmpty()) forcePage(block.top, curSection)
   if (cuts.length === 0) return false
   let segStart = 0
+  const turnAt = new Map(cuts.map((y, i) => [i + 1, colCuts.has(y) ? forceCol : forcePage]))
   cuts.push(textH)
   cuts.forEach((segEnd, i) => {
     const first = i === 0
@@ -306,11 +317,12 @@ function _placeBrokenPara(
       top: block.top + (first ? 0 : spaceBeforePx + segStart),
       height: sb + (segEnd - segStart) + sa + segNotes,
       innerBreaks: undefined,
+      innerColBreaks: undefined,
       lineBoxes: segLines?.length ? segLines : undefined,
       noteBands: bands?.length ? bands : undefined,
       footnoteExtraPx: segNotes || undefined,
     }
-    if (!first && !pageEmpty()) forcePage(seg.top, curSection)
+    if (!first && !pageEmpty()) turnAt.get(i)!(seg.top, curSection)
     _placeParaBlock(
       seg,
       seg.lineBoxes ?? null,
