@@ -2805,18 +2805,20 @@ function extractTextboxes(
       sect &&
       sect.columns <= 1 &&
       meta.relV !== 'page' &&
-      meta.relV !== 'margin' &&
-      meta.alignH !== 'center'
+      meta.relV !== 'margin'
     ) {
       const colWEmu = (sect.pageWidth - sect.marginLeft - sect.marginRight) * EMU_PER_TWIP
       const wEmu = box.widthPx !== undefined ? box.widthPx * EMU_PER_PX : meta.extentXEmu
       if (wEmu !== undefined && wEmu > 0) {
+        // a centred box floats on the side Word fills first, at its centred place
         const xEmu =
-          meta.alignH === 'right'
+          meta.alignH === 'right' || meta.alignH === 'outside'
             ? colWEmu - wEmu
-            : meta.alignH === 'left'
+            : meta.alignH === 'left' || meta.alignH === 'inside'
               ? 0
-              : (box.offsetXEmu ?? 0)
+              : meta.alignH === 'center'
+                ? (colWEmu - wEmu) / 2
+                : (box.offsetXEmu ?? 0)
         const distL = meta.distLEmu ?? DEFAULT_WRAP_DIST_EMU
         const distR = meta.distREmu ?? DEFAULT_WRAP_DIST_EMU
         const leftGap = xEmu - distL

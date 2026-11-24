@@ -77,8 +77,14 @@ their VML twins, as Word draws them.
 
 - **Hidden drawings.** A drawing whose `wp:docPr` has `hidden="1"` (or `true`) is not drawn, in the
   body or a header/footer, inline or anchored; its XML is kept and saved back unchanged.
+- **Aligned anchors.** `wp:align` in `wp:positionH` (`left`/`center`/`right`, and `inside`/`outside`
+  as left/right on a page without mirrored margins) places an anchored text box or shape like a
+  picture: against the margin box, the page, or (single-column section) the column. An in-column
+  square-wrapped box aligned this way floats at that place, the body text flowing on its wider
+  side.
 
 Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 
 - `a hidden anchored shape is not drawn`
 - `a hidden inline picture is not drawn but is kept for save`
+- `a centred square-wrapped text box floats at the column centre`

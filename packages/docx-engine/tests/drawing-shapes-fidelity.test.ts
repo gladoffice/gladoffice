@@ -83,3 +83,23 @@ describe('hidden drawings (wp:docPr hidden)', () => {
     expect(runs.some((r) => r.image?.xml.includes('hidden="1"'))).toBe(true)
   })
 })
+
+describe('wp:align on anchored text boxes', () => {
+  it('a centred square-wrapped text box floats at the column centre', async () => {
+    // WC037-Textbox-After1: positionH column + align center, wrapSquare, single column
+    const shape = anchoredShape({
+      text: 'In',
+      cx: 2286000, // 240px
+      posH: '<wp:positionH relativeFrom="column"><wp:align>center</wp:align></wp:positionH>',
+    }).replace('<wp:wrapNone/>', '<wp:wrapSquare wrapText="bothSides"/>')
+    const doc = await parseDocx(
+      await buildDocx({ bodyXml: `<w:p><w:r><w:t>Out</w:t></w:r>${shape}</w:p>` }),
+    )
+    const box = doc.blocks[0].textboxes?.find((b) => b.paras[0]?.runs[0]?.text === 'In')
+    expect(box).toBeDefined()
+    // A4 with 1in margins: column 9026 twips = 601.73px; (601.73 - 240) / 2
+    const colPx = (9026 * 635) / 9525
+    expect(box!.wrapSide).toBe('right')
+    expect(box!.wrapEdgePx).toBeCloseTo((colPx - 240) / 2, 1)
+  })
+})
