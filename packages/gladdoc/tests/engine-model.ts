@@ -36,9 +36,23 @@ function normStr(v: string): unknown {
   }
   return v
 }
+/** adjacent text nodes with equal marks are one text (run boundaries are not content) */
+function mergeTexts(nodes: unknown[]): unknown[] {
+  const out: unknown[] = []
+  for (const n of nodes) {
+    const prev = out[out.length - 1] as { type?: string; text?: string; marks?: unknown } | undefined
+    const cur = n as { type?: string; text?: string; marks?: unknown }
+    if (prev?.type === 'text' && cur?.type === 'text' && JSON.stringify(prev.marks) === JSON.stringify(cur.marks)) {
+      out[out.length - 1] = { ...prev, text: (prev.text ?? '') + (cur.text ?? '') }
+      continue
+    }
+    out.push(n)
+  }
+  return out
+}
 function normVal(x: unknown): unknown {
   if (typeof x === 'string') return normStr(x)
-  if (Array.isArray(x)) return x.map(normVal)
+  if (Array.isArray(x)) return mergeTexts(x.map(normVal))
   if (x && typeof x === 'object') {
     const o: Record<string, unknown> = {}
     for (const [k, v] of Object.entries(x)) o[k] = MASKED.has(k) || (k === 'id' && typeof v !== 'object') ? '#' : normVal(v)

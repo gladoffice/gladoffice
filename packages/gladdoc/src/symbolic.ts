@@ -168,6 +168,7 @@ export function normalize(
   sink: RelSink,
 ): void {
   const rp = relPrefix(root)
+  const scoped = inMainTree(owner)
   const byId = new Map(rels.map((r) => [r.id, r]))
   const bmNames = new Map<string, string>()
   walk(root, (e) => {
@@ -186,13 +187,7 @@ export function normalize(
           a[1] = `@${sink.short(r.type)}:${media.get(abs) ?? abs}`
         }
       }
-    mapNumbering(e, ctx)
-    for (const [names, key] of ID_MAPS)
-      if (names.includes(e.name)) {
-        const v = attr(e, 'w:id')
-        const s = v === undefined ? undefined : ctx[key].get(v)
-        if (s !== undefined) setAttr(e, 'w:id', s)
-      }
+    if (scoped) mapIds(e, ctx, root.name)
     if (e.name === 'w:bookmarkStart') delAttr(e, 'w:id')
     if (e.name === 'w:bookmarkEnd') {
       const nm = bmNames.get(attr(e, 'w:id') ?? '')
@@ -204,6 +199,23 @@ export function normalize(
     if (e.name === 'wp:docPr') delAttr(e, 'id')
     if (REV_TAGS.has(e.name)) delAttr(e, 'w:id')
   })
+}
+
+/** the containers of comments and notes are named only in their own parts (settings refer to separators) */
+const CONTAINER_ROOTS = new Set(['w:comments', 'w:footnotes', 'w:endnotes'])
+/** the glossary document has numbering and notes of its own: its numbers are left as they are */
+const inMainTree = (owner: string) => !owner.startsWith('word/glossary/')
+
+function mapIds(e: XEl, ctx: SymCtx, rootName: string) {
+  mapNumbering(e, ctx)
+  for (const [names, key] of ID_MAPS) {
+    if (!names.includes(e.name)) continue
+    const container = e.name === 'w:comment' || e.name === 'w:footnote' || e.name === 'w:endnote'
+    if (container && !CONTAINER_ROOTS.has(rootName)) continue
+    const v = attr(e, 'w:id')
+    const s = v === undefined ? undefined : ctx[key].get(v)
+    if (s !== undefined) setAttr(e, 'w:id', s)
+  }
 }
 
 function mapNumbering(e: XEl, ctx: { num: Map<string, string>; abs: Map<string, string> }) {
@@ -243,7 +255,9 @@ export function buildOutCtx(parts: Map<string, XEl>, main: string): OutCtx {
   const alloc = (part: string, tag: string, refTag: string, map: Map<string, string>, start: number) => {
     const r = parts.get(part)
     if (!r) return
+    // after the separators, which keep their integer ids
     let i = start
+    for (const f of localEls(r, tag)) if (attr(f, 'w:type')) i = Math.max(i, Number(attr(f, 'w:id')) + 1 || i)
     if (doc)
       walk(doc, (e) => {
         const id = e.name === refTag ? attr(e, 'w:id') : undefined
@@ -265,8 +279,9 @@ export interface RelOut {
 }
 
 /** symbolic tree -> docx tree (in place). */
-export function denormalize(root: XEl, ctx: OutCtx, rel: RelOut): void {
+export function denormalize(root: XEl, owner: string, ctx: OutCtx, rel: RelOut): void {
   const rp = relPrefix(root)
+  const scoped = inMainTree(owner)
   const bm = new Map<string, string>()
   walk(root, (e) => {
     if (rp)
@@ -275,13 +290,7 @@ export function denormalize(root: XEl, ctx: OutCtx, rel: RelOut): void {
         const m = /^@([^:!]+)([:!])([\s\S]*)$/.exec(a[1])
         if (m) a[1] = rel.add(m[1]!, m[3]!, m[2] === '!')
       }
-    mapNumbering(e, ctx)
-    for (const [names, key] of ID_MAPS)
-      if (names.includes(e.name)) {
-        const v = attr(e, 'w:id')
-        const s = v === undefined ? undefined : ctx[key].get(v)
-        if (s !== undefined) setAttr(e, 'w:id', s)
-      }
+    if (scoped) mapIds(e, ctx, root.name)
     if (e.name === 'w:bookmarkStart') {
       const name = attr(e, 'w:name') ?? ''
       if (!bm.has(name)) bm.set(name, String(bm.size))
