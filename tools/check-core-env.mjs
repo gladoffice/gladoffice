@@ -90,6 +90,9 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/escape',
   '@gladoffice/platform/expression',
   '@gladoffice/platform/part-path',
+  '@gladoffice/platform/sha256',
+  '@gladoffice/platform/unzip-capped',
+  '@gladoffice/platform/zip-head',
   // the React-free subpaths of @gladoffice/ui (React-free subpaths of `@gladoffice/ui`)
   '@gladoffice/ui/color',
   '@gladoffice/ui/font-list',

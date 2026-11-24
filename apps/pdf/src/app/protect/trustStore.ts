@@ -4,7 +4,7 @@ import { createStore } from '@/app/stores/store.svelte';
 import forge from 'node-forge';
 import { t } from '@/app/i18n.svelte';
 import { UserFacingError } from '@/app/error-message';
-import { sha256Hex } from '@/engine/text/util/sha256';
+import { sha256Hex } from '@gladoffice/platform/sha256';
 import { writeLocalPref } from '@gladoffice/platform/local-pref';
 
 export interface TrustedCertificate {
