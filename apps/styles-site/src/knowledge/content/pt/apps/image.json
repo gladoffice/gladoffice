@@ -36,17 +36,17 @@
     {
       "glyph": "layers",
       "title": "Camadas, máscaras e estilos de camada",
-      "text": "Adicione, duplique, reordene, oculte, agrupe e mescle camadas, cada uma com sua própria opacidade e um dos 16 modos de mesclagem. As camadas aceitam máscaras e camadas de ajuste. **Estilo de camada** adiciona sombra projetada, traçado, brilho externo ou sobreposição de cor que acompanha as alterações feitas depois."
+      "text": "Adicione, duplique, reordene, oculte, agrupe e mescle camadas, cada uma com sua própria opacidade e um dos 16 modos de mesclagem. As camadas aceitam máscaras e camadas de ajuste. **Estilo de camada** adiciona sombra projetada, traçado, brilho externo ou sobreposição de cor que acompanha as alterações feitas depois. O cadeado ao lado do ícone de olho impede qualquer alteração nos pixels e na posição da camada até você desbloqueá-la. Mesmo bloqueada, a camada pode ser selecionada, ocultada, renomeada e movida na lista. O formato PSD mantém o bloqueio. Acima da lista ficam o modo de mesclagem e a opacidade da camada."
     },
     {
       "glyph": "lasso",
       "title": "Seleções",
-      "text": "Retângulo, elipse, laço, laço poligonal, laço magnético, seleção por cor e seleção rápida, além de Selecionar › Selecionar assunto. A ferramenta Caneta desenha um caminho que vira seleção, preenchimento ou traçado. Shift adiciona à seleção, Alt subtrai."
+      "text": "Para selecionar, use o retângulo, a elipse, o laço, o laço poligonal, o laço magnético, a seleção por cor, a seleção rápida ou Selecionar › Selecionar assunto. A ferramenta Caneta desenha um caminho que você pode transformar em seleção, preenchimento ou traçado. Shift acrescenta áreas à seleção e Alt as remove. A seleção fica no histórico: as opções Desfazer e Refazer restauram o contorno junto com os pixels. Cada nova seleção pode ser desfeita separadamente."
     },
     {
       "glyph": "brush",
       "title": "Pincéis e ferramentas de pintura",
-      "text": "Pincel, borracha, borrar, balde de tinta, gradiente, formas, desfoque, nitidez, subexposição e superexposição. A pressão da caneta altera o tamanho do pincel."
+      "text": "Pincel, borracha, borrar, balde de tinta, degradê, formas, desfoque, nitidez, subexposição e superexposição. A pressão da caneta altera o tamanho do pincel. Nas ferramentas de pincel, o ponteiro mostra o contorno do pincel no tamanho correspondente ao zoom atual. Com **Suavização**, o traço segue o ponteiro à distância, como se estivesse preso a ele por um fio. Assim a linha sai firme mesmo quando a mão treme. Com 0%, o traço acompanha exatamente o ponteiro."
     },
     {
       "glyph": "bandage",
@@ -69,6 +69,11 @@
       "text": "**Imagem › Reconhecer texto (OCR)…** lê o texto da seleção ou da imagem inteira em um de 21 idiomas. O inglês também é reconhecido em qualquer caso. Copie o resultado com um clique ou escolha **Adicionar como camadas de texto** para criar uma camada de texto editável por linha sobre o original. O idioma escolhido fica salvo e também é usado como padrão pelo OCR do app PDF."
     },
     {
+      "glyph": "move",
+      "title": "Mover, colar e ajustar o zoom",
+      "text": "Com a ferramenta Mover, ao pressionar o botão do mouse na tela de desenho, você seleciona a camada mais alta que tem um pixel visível sob o ponteiro. Arraste sem soltar para movê-la. Para mover a camada ativa em vez dela, mantenha Ctrl pressionada (⌘ no Mac). Se houver uma seleção, o arraste move os pixels selecionados. A imagem colada passa a ser a camada ativa; se estiver fora da área visível, a visualização se desloca para mostrá-la. O conteúdo copiado neste editor é colado na posição de origem. **Editar › Colar no mesmo local** (Ctrl+Shift+V) mantém essas coordenadas em qualquer imagem. Mão e Zoom ficam na barra inferior, ao lado dos controles de zoom. Você ainda pode usar H e Z para selecioná-los. Mantenha o botão Zoom pressionado para escolher entre aumentar e diminuir o zoom."
+    },
+    {
       "glyph": "crop",
       "title": "Recortar, girar, redimensionar e deformar",
       "text": "Faça recortes com proporção livre ou fixa e endireite a imagem em até 45°. **Imagem › Girar por ângulo…** gira a imagem em qualquer ângulo e amplia a tela para acomodá-la. Tamanho da imagem…, Tamanho da tela… e Ajustar tela ao conteúdo permitem alterar as dimensões. Na ferramenta Mover, **Transformar** (Ctrl+Alt+Shift+T) redimensiona uma camada ou permite arrastar seus cantos para mudar a perspectiva. **Deformar** curva a camada com uma grade. Filtro › Liquidificar empurra, faz girar em espiral, contrai e expande."
@@ -76,12 +81,12 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Ajustes de cor e filtros",
-      "text": "O menu Imagem traz Brilho/Contraste, Matiz/Saturação, Curvas, Níveis, Equilíbrio de cores, Preto e branco, Filtro de fotos, Misturador de canais, Cor seletiva, Temperatura e tonalidade, HSL por cor, Limiar, Mapa de gradiente, Inverter cores e Dessaturar, com prévia ao vivo. A maioria também funciona como camada de ajuste que você pode editar depois. No menu Filtro, há desfoques, Máscara de nitidez, Alta frequência, ruído, Mediana, Pixelizar, Relevo e Localizar bordas."
+      "text": "O menu Imagem oferece brilho/contraste, matiz/saturação, curvas, níveis, equilíbrio de cores, preto e branco, filtro de fotos, misturador de canais, cor seletiva, temperatura e matiz, HSL por cor, limiar, mapa de degradê, inversão de cores e dessaturação, com prévia em tempo real. A maioria desses ajustes também funciona como camada de ajuste que você pode modificar depois. O menu Filtro inclui desfoques, máscara de nitidez, passa-altas, ruído, mediana, pixelização, relevo e detecção de bordas. Na barra de opções e nas caixas de diálogo de ajuste, filtro e estilo de camada, cada controle deslizante com número também é um campo numérico: digite um valor ou clique na seta para abrir o controle deslizante."
     },
     {
       "glyph": "type",
       "title": "Texto",
-      "text": "Clique para digitar com qualquer fonte da lista, em qualquer tamanho e cor, com ou sem negrito, na horizontal ou de cima para baixo, com contorno e sombra. O texto vira uma camada própria."
+      "text": "Clique para escrever no tamanho e na cor que quiser, com ou sem negrito, na horizontal ou de cima para baixo, com contorno e sombra. **Fonte** abre o mesmo seletor do editor vetorial SVG: você pode pesquisar entre todas as fontes do GladOffice e as do seu dispositivo. A caixa de texto continua aberta enquanto você altera as opções. O texto ganha sua própria camada."
     },
     {
       "glyph": "film",

@@ -30,6 +30,12 @@
             "text": "**Otros visores**, en Inicio, incluye los diez visores y **Hex**, que muestra cualquier archivo como bytes, sea cual sea su tipo (**Abrir un archivo en hexadecimal**)."
           },
           {
+            "text": "La biblioteca de plantillas muestra primero las que probablemente interesen a más gente. Las plantillas para una ocasión concreta suben en la lista al acercarse la fecha: desde seis semanas antes para las grandes celebraciones, como Navidad, el Año Nuevo chino, el Black Friday o el Diwali; desde dos semanas antes para la mayoría de las demás fechas, y desde una semana antes para los días internacionales y de concienciación. Si una fecha solo se celebra en ciertas regiones, sus plantillas suben menos en las demás, según el idioma de tu navegador. El orden se calcula en tu navegador; no se envía nada."
+          },
+          {
+            "text": "Si no introduces términos de búsqueda, las bibliotecas de imágenes, recursos SVG y efectos de sonido muestran todo su contenido por categorías. Dentro de cada categoría aparecen primero los elementos que se usan en más plantillas y después los más recientes. Si haces una búsqueda, las mejores coincidencias aparecen primero."
+          },
+          {
             "text": "Puedes ocultar o mover cada tarjeta y sección de Inicio. Las ocultas quedan en el menú **Ocultos**. Configuración › **Restaurar la disposición predeterminada de Inicio** recupera la disposición de la primera visita."
           },
           {
@@ -92,6 +98,23 @@
           },
           {
             "text": "Las opciones Revisar ortografía y Traducir diapositiva de la barra de herramientas de diapositivas consultan directamente a un proveedor, por lo que no aparecen cuando el proveedor seleccionado es un agente local."
+          }
+        ]
+      },
+      {
+        "h2": "Copiar la instrucción en tu propia herramienta de IA",
+        "paragraphs": [
+          "Algunas suscripciones de IA no permiten que otra aplicación las controle, pero puedes pegar una instrucción tú mismo. Para hacerlo, ve a **Ajustes de IA** y elige el proveedor **Copiar la instrucción para mi propia herramienta de IA (conectada a GladOffice mediante MCP)**. GladOffice no envía ninguna solicitud de IA ni inicia ningún agente. Cada acción de IA, incluso Enviar en el panel de IA, copia una instrucción para que la pegues en tu herramienta. Esta lee y edita el documento abierto a través del servidor MCP de GladOffice."
+        ],
+        "list": [
+          {
+            "text": "La instrucción indica qué pestaña está abierta, qué has seleccionado si hay una selección y qué herramientas de GladOffice se deben usar. Termina con tu solicitud. Nunca contiene el texto del documento: tu herramienta de IA lo lee por su cuenta. Cada cambio se hace en la pestaña abierta y puedes revertirlo con Deshacer."
+          },
+          {
+            "text": "Una ventana muestra la instrucción. Puedes modificarla y copiarla de nuevo con **Volver a copiar**. La ventana se cierra al cabo de 5 segundos, salvo que coloques el puntero sobre ella o escribas en ella. Si falla la copia, la ventana te avisa y permanece abierta."
+          },
+          {
+            "text": "Tu herramienta de IA necesita el conector de GladOffice, que se configura con `npx gladoffice setup`. La pestaña de GladOffice debe seguir abierta. Si la herramienta no puede acceder a ella, la instrucción le pide que te explique cómo conectarla. Con este proveedor se ocultan Comprobar ortografía, Traducir diapositiva y Generar código semántico, igual que con un agente local. La aplicación móvil no ofrece este proveedor."
           }
         ]
       },

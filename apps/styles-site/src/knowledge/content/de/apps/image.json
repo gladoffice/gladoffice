@@ -36,17 +36,17 @@
     {
       "glyph": "layers",
       "title": "Ebenen, Masken und Ebenenstile",
-      "text": "Sie können Ebenen hinzufügen, duplizieren, umsortieren, ausblenden, gruppieren und zusammenführen. Jede Ebene hat ihre eigene Deckkraft und einen von 16 Mischmodi. Ebenen unterstützen Masken und Einstellungsebenen. Mit **Ebenenstil** fügen Sie einen Schlagschatten, eine Kontur, einen Schein nach außen oder eine Farbüberlagerung hinzu, die auch bei späteren Änderungen erhalten bleiben."
+      "text": "Sie können Ebenen hinzufügen, duplizieren, umsortieren, ausblenden, gruppieren und zusammenführen. Jede Ebene hat ihre eigene Deckkraft und einen von 16 Mischmodi. Ebenen unterstützen Masken und Einstellungsebenen. Mit **Ebenenstil** fügen Sie einen Schlagschatten, eine Kontur, einen Schein nach außen oder eine Farbüberlagerung hinzu. Der Effekt passt sich jeder weiteren Bearbeitung an. Das Schloss neben dem Augensymbol schützt die Pixel und die Position einer Ebene, bis Sie sie wieder entsperren. Eine gesperrte Ebene können Sie weiterhin auswählen, ausblenden, umbenennen und in der Liste verschieben. PSD behält die Sperre bei. Mischmodus und Deckkraft der Ebene finden Sie über der Liste."
     },
     {
       "glyph": "lasso",
       "title": "Auswahlen",
-      "text": "Rechteckauswahl, Ellipsenauswahl, Lasso, Polygon-Lasso, Magnetisches Lasso, Nach Farbe auswählen und Schnellauswahl sowie Auswahl › Motiv auswählen. Das Werkzeug Zeichenstift erstellt einen Pfad, der zur Auswahl, Füllung oder Kontur wird. Umschalt erweitert eine Auswahl, Alt zieht davon ab."
+      "text": "Zur Auswahl stehen Rechteck, Ellipse, Lasso, Polygon-Lasso, magnetisches Lasso, Farbauswahl und Schnellauswahl sowie Auswahl › Motiv auswählen. Mit dem Zeichenstift zeichnen Sie einen Pfad, den Sie als Auswahl, Füllung oder Kontur verwenden können. Mit Shift erweitern Sie die Auswahl, mit Alt ziehen Sie Bereiche ab. Die Auswahl wird im Verlauf gespeichert: Rückgängig und Wiederholen stellen den Umriss zusammen mit den Pixeln wieder her. Jede neue Auswahl lässt sich einzeln rückgängig machen."
     },
     {
       "glyph": "brush",
       "title": "Pinsel und Malwerkzeuge",
-      "text": "Pinsel, Radierer, Wischfinger, Füllwerkzeug, Verlauf, Formen, Weichzeichnen, Scharfzeichnen, Abwedler und Nachbelichter. Der Stiftdruck verändert die Pinselgröße."
+      "text": "Pinsel, Radierer, Wischfinger, Fülleimer, Verlauf, Formen, Weichzeichnen, Scharfzeichnen, Abwedler und Nachbelichter. Der Stiftdruck steuert die Pinselgröße. Bei den Pinselwerkzeugen zeigt der Zeiger den Umriss des Pinsels in der Größe, die er bei der aktuellen Zoomstufe hat. Mit **Glättung** folgt der Strich dem Zeiger wie an einer Schnur. So entsteht auch bei unruhiger Hand eine gleichmäßige Linie. Bei 0 % malen Sie direkt an der Zeigerposition."
     },
     {
       "glyph": "bandage",
@@ -69,6 +69,11 @@
       "text": "**Bild › Text erkennen (OCR)…** liest den Text in der Auswahl oder im ganzen Bild in einer von 21 Sprachen. Englisch wird immer mit erkannt. Kopieren Sie das Ergebnis mit einem Klick oder wählen Sie **Als Textebenen hinzufügen**, um für jede Zeile eine bearbeitbare Textebene über dem Original anzulegen. Die gewählte Sprache wird gespeichert und auch für die Texterkennung in der PDF-App voreingestellt."
     },
     {
+      "glyph": "move",
+      "title": "Verschieben, Einfügen und Zoomen",
+      "text": "Mit dem Verschieben-Werkzeug wählen Sie beim Drücken auf die Zeichenfläche die oberste Ebene aus, die unter dem Zeiger einen sichtbaren Pixel hat. Wenn Sie gleich weiterziehen, verschieben Sie diese Ebene. Halten Sie Ctrl (⌘ auf dem Mac) gedrückt, um stattdessen die aktive Ebene zu verschieben. Bei einer Auswahl verschieben Sie die ausgewählten Pixel. Ein eingefügtes Bild wird zur aktiven Ebene. Liegt es außerhalb des sichtbaren Bereichs, springt die Ansicht dorthin. Was Sie in diesem Editor kopieren, wird an der ursprünglichen Stelle wieder eingefügt. **Bearbeiten › An Originalposition einfügen** (Ctrl+Shift+V) behält diese Koordinaten in jedem Bild bei. Hand und Zoom finden Sie in der unteren Leiste neben den Zoomreglern; mit H und Z wählen Sie die Werkzeuge weiterhin aus. Halten Sie die Zoom-Schaltfläche gedrückt, um zwischen Vergrößern und Verkleinern zu wählen."
+    },
+    {
       "glyph": "crop",
       "title": "Zuschneiden, drehen, Größe ändern und verformen",
       "text": "Schneiden Sie mit freiem oder festem Seitenverhältnis zu und richten Sie ein schiefes Bild um bis zu 45° gerade. **Bild › Um Winkel drehen…** dreht das Bild um einen beliebigen Winkel und vergrößert die Arbeitsfläche passend. Bildgröße…, Arbeitsflächengröße… und Arbeitsfläche an Inhalt anpassen ändern die Größe. Beim Verschieben-Werkzeug können Sie mit **Transformieren** (Strg+Alt+Umschalt+T) eine Ebene skalieren oder für die Perspektive an den Ecken ziehen. **Verformen** biegt die Ebene mit einem Gitter. Filter › Verflüssigen verschiebt, verdreht, zieht zusammen und bläht auf."
@@ -76,12 +81,12 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Farbkorrekturen und Filter",
-      "text": "Das Menü „Bild“ bietet Helligkeit/Kontrast, Farbton/Sättigung, Gradationskurven, Tonwertkorrektur, Farbbalance, Schwarzweiß, Fotofilter, Kanalmixer, Selektive Farbkorrektur, Temperatur und Tönung, HSL nach Farbe, Schwellenwert, Verlaufsumsetzung, Farben umkehren und Sättigung verringern mit Live-Vorschau. Die meisten Korrekturen gibt es auch als Einstellungsebenen, die Sie später ändern können. Im Menü „Filter“ finden Sie außerdem Weichzeichner, Unscharf maskieren, Hochpass, Rauschen, Median, Verpixeln, Relief und Konturen finden."
+      "text": "Im Menü Bild finden Sie Helligkeit/Kontrast, Farbton/Sättigung, Gradationskurven, Tonwertkorrektur, Farbbalance, Schwarzweiß, Fotofilter, Kanalmixer, selektive Farbkorrektur, Temperatur und Tönung, HSL nach Farbe, Schwellenwert, Verlaufsumsetzung, Farben umkehren und Sättigung verringern, jeweils mit Live-Vorschau. Die meisten Korrekturen können Sie auch als Einstellungsebenen anwenden und später ändern. Das Menü Filter enthält Weichzeichner, Unscharf maskieren, Hochpass, Rauschen, Median, Verpixeln, Relief und Kanten finden. Jeder Regler mit Zahlenwert ist zugleich ein Zahlenfeld, sowohl in der Optionsleiste als auch in den Dialogen für Korrekturen, Filter und Ebenenstile. Geben Sie einen Wert ein oder klicken Sie auf den Pfeil, um den Regler zu öffnen."
     },
     {
       "glyph": "type",
       "title": "Text",
-      "text": "Klicken Sie zum Schreiben mit einer beliebigen Schrift aus der Liste, in jeder Größe und Farbe, fett oder normal, horizontal oder von oben nach unten, mit Kontur und Schatten. Der Text wird zu einer eigenen Ebene."
+      "text": "Klicken Sie, um Text in beliebiger Größe und Farbe zu schreiben, normal oder fett, waagerecht oder von oben nach unten, mit Kontur und Schatten. **Schriftart** öffnet dieselbe durchsuchbare Schriftauswahl wie im SVG-Vektoreditor: Sie finden dort alle Schriften von GladOffice und Ihrem Gerät. Während Sie die Optionen ändern, bleibt das Textfeld offen. Der Text erhält eine eigene Ebene."
     },
     {
       "glyph": "film",

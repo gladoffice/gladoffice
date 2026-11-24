@@ -30,6 +30,12 @@
             "text": "**Pemapar lain** pada Laman Utama menyenaraikan sepuluh pemapar dan **Heks**, yang menunjukkan sebarang fail sebagai bait tanpa mengira jenisnya (**Buka fail sebagai heks**)."
           },
           {
+            "text": "Pustaka templat mendahulukan templat yang mungkin diperlukan oleh kebanyakan orang. Templat untuk sesuatu perayaan atau acara naik kedudukan apabila harinya semakin hampir: mulai enam minggu sebelum perayaan utama seperti Krismas, Tahun Baharu Cina, Black Friday atau Deepavali; dua minggu sebelum kebanyakan acara lain; dan seminggu sebelum hari antarabangsa atau hari kesedaran. Jika acara itu hanya disambut di wilayah tertentu, templatnya tidak naik sebanyak itu di tempat lain. Wilayah dianggarkan berdasarkan bahasa pelayar anda. Susunan dikira dalam pelayar; tiada data dihantar."
+          },
+          {
+            "text": "Tanpa kata carian, pustaka imej, pustaka aset SVG dan pustaka kesan bunyi memaparkan semua item mengikut kategori, satu demi satu. Dalam setiap kategori, item yang digunakan oleh paling banyak templat disenaraikan dahulu, diikuti item terbaharu. Apabila anda membuat carian, hasil yang paling sepadan dipaparkan dahulu."
+          },
+          {
             "text": "Setiap kad dan bahagian pada Laman Utama boleh disembunyikan atau dialihkan. Item yang disembunyikan kekal dalam menu **Tersembunyi**. Tetapan › **Pulihkan susun atur lalai Laman Utama** mengembalikan susun atur lawatan pertama."
           },
           {
@@ -92,6 +98,23 @@
           },
           {
             "text": "Semak ejaan dan Terjemahkan slaid pada bar alat slaid menghantar permintaan terus kepada penyedia. Oleh itu, kedua-dua perintah disembunyikan semasa ejen setempat digunakan sebagai penyedia."
+          }
+        ]
+      },
+      {
+        "h2": "Salin prom ke alat AI anda sendiri",
+        "paragraphs": [
+          "Sesetengah langganan AI tidak membenarkan aplikasi lain mengawalnya, tetapi anda masih boleh menampal sendiri prom ke alat AI berkenaan. Dalam **Tetapan AI**, pilih penyedia **Salin prom untuk alat AI saya sendiri (disambungkan ke GladOffice melalui MCP)**. GladOffice tidak menghantar permintaan AI atau memulakan ejen. Setiap tindakan AI, termasuk Hantar pada panel AI, hanya menyalin prom untuk anda tampal ke alat AI anda. Alat itu membaca dan menyunting dokumen yang terbuka melalui pelayan MCP GladOffice."
+        ],
+        "list": [
+          {
+            "text": "Prom menyebut nama tab yang terbuka dan bahagian yang dipilih, jika ada. Prom juga menyatakan alat GladOffice yang perlu digunakan dan diakhiri dengan permintaan anda. Prom tidak pernah mengandungi teks dokumen; alat AI membacanya sendiri. Setiap perubahan yang dibuatnya ialah suntingan dalam tab yang terbuka dan boleh dibatalkan dengan Buat asal."
+          },
+          {
+            "text": "Satu tetingkap memaparkan prom. Anda boleh mengubahnya dan menyalinnya sekali lagi dengan **Salin semula**. Tetingkap ditutup secara automatik selepas 5 saat, kecuali jika anda meletakkan penuding di atasnya atau menaip di dalamnya. Jika penyalinan gagal, tetingkap memaklumkan kegagalan itu dan kekal terbuka."
+          },
+          {
+            "text": "Alat AI anda memerlukan penyambung GladOffice, yang disediakan dengan `npx gladoffice setup`. Tab GladOffice mesti dibiarkan terbuka. Jika alat itu tidak dapat mencapai tab tersebut, prom memintanya memberitahu anda cara menyambung. Perintah Semak ejaan, Terjemahkan slaid dan Jana kod semantik disembunyikan dengan penyedia ini, seperti apabila menggunakan ejen setempat. Pilihan penyedia ini tidak tersedia dalam aplikasi mudah alih."
           }
         ]
       },

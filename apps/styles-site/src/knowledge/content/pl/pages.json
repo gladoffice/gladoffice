@@ -30,6 +30,12 @@
             "text": "Karta **Inne przeglądarki plików** na stronie głównej zawiera dziesięć przeglądarek plików oraz **Hex**, który pokazuje bajty dowolnego pliku niezależnie od typu (**Otwórz plik w widoku szesnastkowym**)."
           },
           {
+            "text": "Na początku biblioteki są szablony, które najpewniej zainteresują najwięcej osób. Szablon na daną okazję przesuwa się wyżej, gdy zbliża się jej termin: na sześć tygodni przed największymi świętami i okazjami, takimi jak Boże Narodzenie, chiński Nowy Rok, Black Friday czy Diwali; na dwa tygodnie przed większością pozostałych oraz na tydzień przed dniami międzynarodowymi i dniami poświęconymi zwiększaniu świadomości społecznej. Szablony na okazje obchodzone tylko w niektórych regionach przesuwają się mniej w pozostałych. Podstawą jest język przeglądarki. Kolejność jest ustalana w przeglądarce, bez wysyłania danych."
+          },
+          {
+            "text": "Gdy niczego nie wpiszesz, biblioteka obrazów, biblioteka zasobów SVG i biblioteka efektów dźwiękowych pokazują całą zawartość, kategoria po kategorii. W każdej kategorii najpierw widzisz elementy używane w największej liczbie szablonów, a następnie najnowsze. Po wpisaniu zapytania na początku są najbardziej trafne wyniki."
+          },
+          {
             "text": "Każdą kartę i sekcję strony głównej można ukryć lub przenieść. Ukryte elementy znajdziesz w menu **Ukryte**. Ustawienia › **Przywróć domyślny układ strony głównej** przywraca układ z pierwszej wizyty."
           },
           {
@@ -92,6 +98,23 @@
           },
           {
             "text": "Polecenia Sprawdź pisownię i Przetłumacz slajd na pasku narzędzi slajdu wysyłają zapytania bezpośrednio do dostawcy. Są więc ukryte, gdy dostawcą jest lokalny agent."
+          }
+        ]
+      },
+      {
+        "h2": "Skopiuj polecenie do własnego narzędzia AI",
+        "paragraphs": [
+          "Niektóre subskrypcje AI nie pozwalają innej aplikacji sterować narzędziem, ale możesz samodzielnie wkleić do niego polecenie. W sekcji **Ustawienia AI** jako dostawcę wybierz **Kopiuj polecenie dla własnego narzędzia AI (połączonego z GladOffice przez MCP)**. GladOffice nie wysyła wtedy żądań do AI ani nie uruchamia agenta. Każda czynność związana z AI, w tym Wyślij w panelu AI, kopiuje polecenie. Wklejasz je do swojego narzędzia AI, które odczytuje i edytuje otwarty dokument za pośrednictwem serwera MCP GladOffice."
+        ],
+        "list": [
+          {
+            "text": "Polecenie wskazuje otwartą kartę i ewentualne zaznaczenie, wymienia narzędzia GladOffice, których należy użyć, i kończy się twoją prośbą. Nigdy nie zawiera tekstu dokumentu: narzędzie AI odczytuje go samodzielnie. Każda wprowadzona zmiana jest osobną operacją w otwartej karcie i możesz ją wycofać poleceniem Cofnij."
+          },
+          {
+            "text": "Polecenie pojawi się w oknie. Możesz je zmienić i skopiować jeszcze raz przyciskiem **Kopiuj ponownie**. Okno zamyka się samo po 5 sekundach, chyba że umieścisz nad nim wskaźnik lub zaczniesz w nim pisać. Jeśli kopiowanie się nie powiedzie, okno wyświetli komunikat i pozostanie otwarte."
+          },
+          {
+            "text": "Twoje narzędzie AI wymaga łącznika GladOffice skonfigurowanego poleceniem `npx gladoffice setup`. Karta GladOffice musi pozostać otwarta. Jeśli narzędzie nie ma z nią połączenia, polecenie prosi je o wyjaśnienie, jak je nawiązać. Przy tym dostawcy, tak jak przy agencie lokalnym, funkcje Sprawdź pisownię, Przetłumacz slajd i Generuj kod semantyczny są ukryte. Aplikacja mobilna nie oferuje tego dostawcy."
           }
         ]
       },

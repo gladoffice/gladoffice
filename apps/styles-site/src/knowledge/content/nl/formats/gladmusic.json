@@ -1,6 +1,6 @@
 {
   "title": "GLADMUSIC-bestand: het muziekformaat van GladOffice | GladOffice",
-  "description": "Een .gladmusic-bestand is een GladOffice-muziekstuk: noten, akkoorden, sporen, instrumenten en mix in JSON. Lees wat het bevat en hoe je het opent of omzet.",
+  "description": "Een .gladmusic-bestand bevat een GladOffice-nummer: noten, akkoorden, sporen, instrumenten en mix in compacte, leesbare tekst. Zo open je het of zet je het om.",
   "h1": "GLADMUSIC",
   "name": "GladOffice-muziekpartituur",
   "lead": "`.gladmusic` is het bestand dat de Muziek en partituren-app opslaat. Het bevat het hele stuk, van noten en akkoordsymbolen tot elke instrumentinstelling, zodat het overal hetzelfde afspeelt.",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Bestandstype",
-      "value": "UTF-8 JSON-tekst met een gepubliceerd JSON Schema"
+      "value": "UTF-8-gecodeerde JSON met de noten van elke maat in één compacte tekenreeks"
     },
     {
       "label": "Versies",
-      "value": "Schema 1 tot 4; elk bestand gebruikt de laagste versie die het kan bevatten"
+      "value": "Eén versie, schema 1"
     }
   ],
   "sections": [
@@ -54,7 +54,7 @@
       "h2": "Waarom een eigen formaat",
       "paragraphs": [
         "MusicXML, MIDI en ABC bevatten elk maar een deel van een GladOffice-muziekstuk. Geen ervan slaat akkoordsymbolen op die een begeleidingsband aansturen, synthesizerinstellingen of de mix. `.gladmusic` bewaart alles en de app exporteert de andere formaten wanneer je die nodig hebt.",
-        "De JSON wordt geschreven met sleutels in een vaste volgorde en elke noot op één regel, zodat twee versies van een stuk goed te vergelijken zijn in een tekst-diff. Strenge controles weigeren een bestand met onbekende sleutels of onmogelijke waarden en vermelden de plek van de fout."
+        "Het bestand gebruikt een kleine JSON-structuur voor de sporen, delen en instellingen. De noten van elke maat staan op één korte tekstregel, zoals `C4/4 E4/4 G4/2`. Het bestand is ongeveer een kwart zo groot als met een afzonderlijk JSON-object voor elke noot. Verander je één maat, dan zie je bij een tekstvergelijking maar één gewijzigde regel. Strikte controles weigeren bestanden met onbekende sleutels of onmogelijke waarden en geven aan waar de fout zit."
       ]
     },
     {
@@ -119,11 +119,11 @@
     },
     {
       "q": "Kan ik een .gladmusic-bestand in een teksteditor bewerken?",
-      "a": "Ja, het is JSON. De app controleert het bestand streng bij het openen en vermeldt de plek van elke fout, dus houd je aan het gepubliceerde schema."
+      "a": "Ja. Het is platte tekst en geldige JSON, dus je kunt het met elk JSON-programma openen. De noten volgen een korte notatie die in de formaatspecificatie staat. Bij het openen controleert de app het bestand grondig en geeft hij van elke fout de plaats aan."
     },
     {
       "q": "Opent een oudere GladOffice mijn bestand?",
-      "a": "De app slaat op met het laagste schema dat je stuk kan bevatten. Een bestand dat een nieuwer schema nodig heeft, wordt door een oudere app geweigerd met een melding over een niet-ondersteunde versie in plaats van verkeerd te openen."
+      "a": "Elk bestand vermeldt welke versie van het formaat het gebruikt. Kent een app die versie niet, dan weigert de app het bestand met de melding dat de versie niet wordt ondersteund, in plaats van het verkeerd te openen."
     }
   ],
   "related": [

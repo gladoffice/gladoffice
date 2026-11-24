@@ -36,17 +36,17 @@
     {
       "glyph": "layers",
       "title": "Lagen, maskers en laagstijlen",
-      "text": "Voeg lagen toe, dupliceer ze, wijzig hun volgorde, verberg, groepeer of voeg ze samen. Elke laag heeft een eigen dekking en een van 16 overvloeimodi. Je kunt maskers en aanpassingslagen gebruiken. Met **Laagstijl** voeg je een slagschaduw, lijn, gloed buiten of kleurbedekking toe die met latere bewerkingen meeverandert."
+      "text": "Je kunt lagen toevoegen, dupliceren, anders rangschikken, verbergen, groeperen en samenvoegen. Elke laag heeft een eigen dekking en een van de 16 overvloeimodi. Je kunt maskers en aanpassingslagen gebruiken. Met **Laagstijl** voeg je een slagschaduw, lijn, gloed naar buiten of kleurbedekking toe die met elke volgende bewerking meeverandert. Met het slotje naast het oog vergrendel je de pixels en de positie van een laag totdat je die weer ontgrendelt. Je kunt een vergrendelde laag nog wel selecteren, verbergen, hernoemen en verplaatsen in de lijst. PSD behoudt de vergrendeling. De overvloeimodus en de dekking van de laag vind je boven de lijst."
     },
     {
       "glyph": "lasso",
       "title": "Selecties",
-      "text": "Rechthoekselectie, Ellipsselectie, Lasso, Veelhoeklasso, Magnetisch lasso, Selecteren op kleur en Snelselectie, en Selecteren › Onderwerp selecteren. Het gereedschap Pen tekent een pad dat een selectie, opvulling of lijn wordt. Shift voegt toe aan een selectie, Alt trekt af."
+      "text": "Selecteer met een rechthoek, ellips, lasso, veelhoeklasso of magnetische lasso, op kleur, met Snelselectie of met Selecteren › Onderwerp selecteren. Met de Pen teken je een pad dat je kunt omzetten in een selectie, vulling of lijn. Met Shift voeg je iets toe aan de selectie, met Alt haal je er iets af. Ook selecties staan in de geschiedenis: Ongedaan maken en Opnieuw brengen de omtrek samen met de pixels terug. Een nieuwe selectie kun je als aparte stap ongedaan maken."
     },
     {
       "glyph": "brush",
       "title": "Penselen en schildergereedschap",
-      "text": "Penseel, Gum, Uitsmeren, Verfemmer, Verloop, Vormen, Vervagen, Verscherpen, Tegenhouden en Doordrukken. Pendruk verandert de penseelgrootte."
+      "text": "Penseel, gum, uitsmeren, verfemmer, verloop, vormen, vervagen, verscherpen, tegenhouden en doordrukken. De pendruk bepaalt de penseelgrootte. Bij de penseelgereedschappen toont de aanwijzer de omtrek van het penseel op de ingestelde grootte en het huidige zoomniveau. Met **Afvlakken** volgt de streek de aanwijzer als aan een touwtje. Zo krijg je ook met een trillende hand een vloeiende lijn. Bij 0 % schilder je precies waar de aanwijzer staat."
     },
     {
       "glyph": "bandage",
@@ -69,6 +69,11 @@
       "text": "**Afbeelding › Tekst herkennen (OCR)…** leest tekst in de selectie of in de hele afbeelding in een van 21 talen. Ook Engels wordt altijd herkend. Kopieer het resultaat met één klik, of kies **Toevoegen als tekstlagen** om voor elke regel een bewerkbare tekstlaag boven het origineel te krijgen. Je taalkeuze blijft bewaard en is ook de standaard voor OCR in de PDF-app."
     },
     {
+      "glyph": "move",
+      "title": "Verplaatsen, plakken en zoomen",
+      "text": "Druk met het gereedschap Verplaatsen op het canvas. Je selecteert zo de bovenste laag met een zichtbare pixel onder de aanwijzer. Sleep meteen door om die laag te verplaatsen. Houd Ctrl (⌘ op een Mac) ingedrukt om in plaats daarvan de actieve laag te verplaatsen. Is er een selectie, dan versleep je de geselecteerde pixels. Een geplakte afbeelding wordt de actieve laag. Ligt die buiten beeld, dan schuift de weergave ernaartoe. Iets wat je in deze editor hebt gekopieerd, plak je terug op de oorspronkelijke plek. **Bewerken › Op dezelfde plek plakken** (Ctrl+Shift+V) behoudt die coördinaten in elke afbeelding. Handje en Zoomen staan in de onderste balk naast de zoomregelaars. Met H en Z kies je ze ook nog steeds. Houd de zoomknop ingedrukt om te kiezen tussen inzoomen en uitzoomen."
+    },
+    {
       "glyph": "crop",
       "title": "Bijsnijden, draaien, vergroten of verkleinen en vervormen",
       "text": "Snijd bij met een vrije of vaste beeldverhouding en zet de afbeelding tot 45° recht. **Afbeelding › Draaien onder een hoek…** draait de afbeelding onder een willekeurige hoek en vergroot het canvas zodat alles past. Met Afbeeldingsgrootte…, Canvasgrootte… en Canvas passend maken aan inhoud stel je de afmetingen in. Kies bij het gereedschap Verplaatsen voor **Transformeren** (Ctrl+Alt+Shift+T) om een laag te schalen of sleep de hoeken om het perspectief te wijzigen. Met **Vervormen** buig je de laag via een raster. Filter › Vloeibaar maken kan delen verschuiven, verdraaien, samentrekken of opblazen."
@@ -76,12 +81,12 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Kleuraanpassingen en filters",
-      "text": "Het menu Afbeelding bevat Helderheid/Contrast, Tint/Verzadiging, Curven, Niveaus, Kleurbalans, Zwart-wit, Fotofilter, Kanaalmixer, Selectieve kleur, Kleurtemperatuur en tint, HSL per kleur, Drempel, Verloopkaart, Kleuren omkeren en Verzadiging verwijderen, met een livevoorbeeld. De meeste opties zijn er ook als aanpassingslaag die je later kunt wijzigen. Het menu Filter biedt daarnaast vervaging, Onscherp masker, Hoogdoorlaat, ruis, Mediaan, Pixeleren, Reliëf en Randen zoeken."
+      "text": "In het menu Afbeelding vind je Helderheid/contrast, Kleurtoon/verzadiging, Curven, Niveaus, Kleurbalans, Zwart-wit, Fotofilter, Kanaalmixer, Selectieve kleur, Temperatuur en tint, HSL per kleur, Drempelwaarde, Verloop toewijzen, Kleuren omkeren en Verzadiging verminderen. Je ziet meteen het resultaat. De meeste aanpassingen kun je ook als aanpassingslaag gebruiken en later wijzigen. In het menu Filter vind je vervagingsfilters, Onscherp masker, Hoogdoorlaat, Ruis, Mediaan, Pixeleren, Reliëf en Randen zoeken. Elke schuifregelaar met een getal in de optiebalk of in de vensters voor aanpassingen, filters en laagstijlen is ook een getalveld. Typ een waarde of druk op het pijltje om de schuifregelaar te openen."
     },
     {
       "glyph": "type",
       "title": "Tekst",
-      "text": "Klik om te typen met elk lettertype uit de lijst, in elke grootte en kleur, vet of niet, horizontaal of van boven naar beneden, met lijn en schaduw. De tekst wordt een eigen laag."
+      "text": "Klik om tekst te typen in elke grootte en kleur, vet of gewoon, horizontaal of van boven naar beneden, met een omlijning en een schaduw. **Lettertype** opent dezelfde lettertypekiezer als in SVG-vector. Je kunt alle lettertypen van GladOffice en die op je apparaat doorzoeken. Het tekstvak blijft open terwijl je de opties wijzigt. De tekst krijgt een eigen laag."
     },
     {
       "glyph": "film",

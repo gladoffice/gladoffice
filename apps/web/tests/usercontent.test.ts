@@ -57,7 +57,7 @@ describe('the content site', () => {
   it('previews run no script of their own and load nothing; only an embed reaches other sites', () => {
     const show = policyOf('show')
     expect(show.get('script-src')).not.toMatch(/unsafe|https:|blob:/)
-    for (const page of ['show', 'present', 'svg-run', 'lottie'] as const) {
+    for (const page of ['show', 'present', 'svg-run', 'lottie', 'measure-hyperframes'] as const) {
       const policy = policyOf(page)
       policy.delete('frame-ancestors')
       expect([...policy.values()].join(' '), page).not.toMatch(/https?:/)
@@ -69,7 +69,7 @@ describe('the content site', () => {
     // an SVG's scripts run inline; lottie-web's expressions need eval, there alone
     expect(policyOf('svg-run').get('script-src')).toContain("'unsafe-inline'")
     expect(policyOf('lottie').get('script-src')).toContain("'unsafe-eval'")
-    for (const page of ['show', 'embed', 'present', 'svg-run'] as const)
+    for (const page of ['show', 'embed', 'present', 'svg-run', 'measure-hyperframes'] as const)
       expect(policyOf(page).get('script-src'), page).not.toContain("'unsafe-eval'")
     // an embed loads its https scripts; Chromium frames it credentialless, so it is not isolated
     expect(policyOf('embed').get('script-src')).toContain('https:')
@@ -111,6 +111,49 @@ describe('the content site', () => {
     expect(run('http://127.0.0.1:4174', '4184')).toEqual([])
     // opened at the top of a tab: nothing
     expect(run(APP, '', true)).toEqual([])
+  })
+
+  it('the measuring page runs only its measuring script and answers only its parent', async () => {
+    // our two scripts by hash, and nothing else: no inline, eval, blob or other site
+    const scripts = scriptsOf('measure-hyperframes')
+    expect(scripts).toHaveLength(2)
+    expect(policyOf('measure-hyperframes').get('script-src')!.split(' ')).toEqual(
+      scripts.map((script) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`),
+    )
+    // the measuring script: answers the parent alone, with plain data
+    const posted: unknown[][] = []
+    const page: Record<string, unknown> = {
+      parent: { postMessage: (...args: unknown[]) => posted.push(args) },
+    }
+    page.self = page
+    runInNewContext(scripts[0]!, page)
+    const measure = page.gladofficeMeasure as { answerParent(data: unknown): Promise<void> }
+    await measure.answerParent({ html: 1 })
+    expect(posted).toEqual([
+      [{ type: 'gladoffice-measured', error: 'Not a composition to measure.' }, '*'],
+    ])
+    // the receiver hands it a composition only from the app that framed the page
+    const run = (origin: string) => {
+      const taken: unknown[] = []
+      const listeners: ((event: unknown) => void)[] = []
+      const parent = { postMessage: () => undefined }
+      runInNewContext(scripts[1]!, {
+        location: { hostname: 'usercontent.gladoffice.com', port: '' },
+        parent,
+        self: {},
+        addEventListener: (_: string, listener: (event: unknown) => void) =>
+          listeners.push(listener),
+        removeEventListener: () => undefined,
+        gladofficeMeasure: { answerParent: (data: unknown) => taken.push(data) },
+      })
+      const data = { type: 'gladoffice-content', html: '<p>x</p>', name: 'a', notes: [] }
+      for (const listener of listeners) listener({ source: parent, origin, data })
+      for (const listener of listeners) listener({ source: {}, origin: APP, data })
+      return taken
+    }
+    expect(run(APP)).toHaveLength(1)
+    expect(run('https://attacker.example')).toEqual([])
+    expect(run('null')).toEqual([])
   })
 
   it('the build writes the pages and host headers that say the same', () => {

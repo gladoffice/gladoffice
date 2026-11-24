@@ -36,17 +36,17 @@
     {
       "glyph": "layers",
       "title": "Calques, masques et styles de calque",
-      "text": "Ajoutez, dupliquez, réordonnez, masquez, groupez et fusionnez les calques. Chacun a sa propre opacité et l’un des 16 modes de fusion. Vous pouvez utiliser des masques et des calques de réglage. **Style de calque** ajoute une ombre portée, un contour, une lueur externe ou une incrustation de couleur qui suit les modifications ultérieures."
+      "text": "Ajoutez, dupliquez, réorganisez, masquez, groupez et fusionnez les calques. Chacun a sa propre opacité et l’un des 16 modes de fusion. Vous pouvez utiliser des masques et des calques de réglage. **Style de calque** ajoute une ombre portée, un contour, une lueur externe ou une incrustation de couleur qui suit les modifications du calque. Le cadenas à côté de l’œil bloque toute modification des pixels et de la position du calque jusqu’au déverrouillage. Vous pouvez toujours le sélectionner, le masquer, le renommer et le déplacer dans la liste. Le format PSD conserve le verrouillage. Le mode de fusion et l’opacité du calque se règlent au-dessus de la liste."
     },
     {
       "glyph": "lasso",
       "title": "Sélections",
-      "text": "Rectangle, ellipse, lasso, lasso polygonal, lasso magnétique, sélection par couleur, sélection rapide et Sélection › Sélectionner le sujet. La Plume dessine un tracé convertible en sélection, remplissage ou contour. Maj ajoute à la sélection, Alt en soustrait."
+      "text": "Pour sélectionner une zone, utilisez le rectangle, l’ellipse, le lasso, le lasso polygonal, le lasso magnétique, la sélection par couleur, la sélection rapide ou Sélection › Sélectionner le sujet. La Plume dessine un tracé que vous pouvez convertir en sélection, en remplissage ou en contour. Shift étend la sélection et Alt en retire une partie. La sélection est enregistrée dans l’historique : Annuler et Rétablir restaurent son contour en même temps que les pixels. Chaque nouvelle sélection peut être annulée séparément."
     },
     {
       "glyph": "brush",
       "title": "Pinceaux et outils de peinture",
-      "text": "Pinceau, gomme, doigt, pot de peinture, dégradé, formes, flou, netteté, Densité - et Densité +. La pression du stylet modifie la taille du pinceau."
+      "text": "Pinceau, gomme, doigt, pot de peinture, dégradé, formes, flou, netteté, Densité - et Densité +. La pression du stylet modifie la taille du pinceau. Avec les outils de peinture, le pointeur montre le contour du pinceau à sa taille réelle pour le zoom actuel. Avec **Lissage**, le trait suit le pointeur à distance, comme au bout d’un fil : la ligne reste régulière même si votre main tremble. À 0 %, le trait suit exactement le pointeur."
     },
     {
       "glyph": "bandage",
@@ -69,6 +69,11 @@
       "text": "**Image › Reconnaître le texte (OCR)…** lit le texte de la sélection ou de l’image entière dans l’une des 21 langues proposées. L’anglais est toujours reconnu en plus. Copiez le résultat en un clic ou choisissez **Ajouter en tant que calques de texte** pour obtenir un calque modifiable par ligne, superposé à l’original. Votre choix de langue est mémorisé et est aussi présélectionné pour l’OCR dans l’application PDF."
     },
     {
+      "glyph": "move",
+      "title": "Déplacer, coller et zoomer",
+      "text": "Avec l’outil Déplacement, cliquez sur la zone de travail pour sélectionner le calque le plus haut dont un pixel est visible sous le pointeur. Faites glisser sans relâcher pour le déplacer. Maintenez Ctrl (⌘ sur Mac) pour déplacer plutôt le calque actif. Si une sélection existe, ce sont les pixels sélectionnés qui se déplacent. Une image collée devient le calque actif ; si elle est hors champ, la vue se décale pour l’afficher. Un élément copié dans cet éditeur se recolle à sa position d’origine. **Édition › Coller sur place** (Ctrl+Shift+V) conserve ces coordonnées dans n’importe quelle image. Les outils Main et Zoom figurent dans la barre du bas, à côté des commandes de zoom. H et Z permettent toujours de les sélectionner. Maintenez le bouton Zoom enfoncé pour choisir entre zoom avant et zoom arrière."
+    },
+    {
       "glyph": "crop",
       "title": "Recadrer, faire pivoter, redimensionner et déformer",
       "text": "Recadrez librement ou selon un rapport largeur/hauteur fixe, et redressez l’image jusqu’à 45°. **Image › Pivoter selon un angle…** fait pivoter l’image de l’angle voulu et agrandit la zone de travail pour l’y faire tenir. Taille de l’image…, Taille de la zone de travail… et Ajuster la zone de travail au contenu permettent de régler leurs dimensions. Avec l’outil Déplacement, **Transformation** (Ctrl+Alt+Shift+T) redimensionne un calque ou permet d’en déplacer les coins pour modifier la perspective. **Déformation** le déforme à l’aide d’une grille, tandis que Filtre › Fluidité permet de repousser, de faire tourbillonner, de contracter ou de dilater des zones."
@@ -76,12 +81,12 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Réglages de couleur et filtres",
-      "text": "Le menu Image propose Luminosité/Contraste, Teinte/Saturation, Courbes, Niveaux, Balance des couleurs, Noir et blanc, Filtre photo, Mélangeur de couches, Correction sélective, Température et teinte, TSL par couleur, Seuil, Courbe de dégradé, Inverser les couleurs et Désaturer, avec un aperçu en direct. La plupart sont aussi disponibles comme calques de réglage modifiables par la suite. Le menu Filtre ajoute des flous, Accentuation, Passe-haut, des effets de bruit, Médiane, Pixellisation, Estampage et Recherche des contours."
+      "text": "Le menu Image propose, avec aperçu en direct : Luminosité/Contraste, Teinte/Saturation, Courbes, Niveaux, Balance des couleurs, Noir et blanc, Filtre photo, Mélangeur de couches, Correction sélective, Température et teinte, TSL par couleur, Seuil, Courbe de transfert de dégradé, Inverser les couleurs et Désaturer. La plupart de ces réglages s’appliquent aussi comme calques de réglage modifiables par la suite. Le menu Filtre propose des flous, le masque flou, le passe-haut, le bruit, la médiane, la pixellisation, le gaufrage et la détection des contours. Dans la barre d’options et les fenêtres de réglage, de filtre et de style de calque, chaque curseur chiffré est aussi un champ numérique : saisissez une valeur ou cliquez sur sa flèche pour ouvrir le curseur."
     },
     {
       "glyph": "type",
       "title": "Texte",
-      "text": "Cliquez pour saisir avec une police de la liste, dans la taille et la couleur voulues, en gras ou non, horizontalement ou de haut en bas, avec contour et ombre. Le texte devient un calque distinct."
+      "text": "Cliquez pour écrire dans la taille et la couleur voulues, en gras ou non, à l’horizontale ou de haut en bas, avec un contour et une ombre. **Police** ouvre le même sélecteur que dans l’éditeur SVG vectoriel : vous pouvez y rechercher toutes les polices de GladOffice et de votre appareil. La zone de texte reste ouverte pendant que vous modifiez ses options. Le texte forme un calque à part entière."
     },
     {
       "glyph": "film",

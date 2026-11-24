@@ -1,6 +1,6 @@
 {
   "title": "Arquivo GLADMUSIC: o formato musical GladOffice | GladOffice",
-  "description": "Um .gladmusic é uma música GladOffice: notas, acordes, faixas, instrumentos e mixagem em JSON legível. Veja o conteúdo e como abrir ou converter.",
+  "description": "Um .gladmusic é uma música do GladOffice: notas, acordes, faixas, instrumentos e mixagem em texto compacto e legível. Veja como abrir ou converter o arquivo.",
   "h1": "GLADMUSIC",
   "name": "Partitura GladOffice",
   "lead": "`.gladmusic` é o arquivo salvo pelo app Música e partituras. Contém a música inteira, das notas e cifras a cada ajuste de instrumento, para tocar igual em qualquer lugar.",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Tipo de arquivo",
-      "value": "Texto JSON UTF-8 com JSON Schema publicado"
+      "value": "JSON em UTF-8 com uma cadeia de texto compacta para as notas de cada compasso"
     },
     {
       "label": "Versões",
-      "value": "Esquemas 1 a 4; cada arquivo usa o menor que o comporta"
+      "value": "Uma versão, esquema 1"
     }
   ],
   "sections": [
@@ -54,7 +54,7 @@
       "h2": "Por que um formato próprio",
       "paragraphs": [
         "MusicXML, MIDI e ABC contêm apenas parte de uma música GladOffice. Nenhum armazena cifras que comandam uma banda de acompanhamento, ajustes do sintetizador ou mixagem. `.gladmusic` mantém tudo, e o app exporta os outros formatos quando você precisa.",
-        "O JSON é gravado com chaves em ordem fixa e cada nota em uma linha, para facilitar a comparação textual entre duas versões. Verificações estritas recusam arquivos com chaves desconhecidas ou valores impossíveis e indicam o local do erro."
+        "O arquivo usa uma pequena estrutura JSON para as faixas, seções e configurações. As notas de cada compasso ocupam uma linha curta de texto, como `C4/4 E4/4 G4/2`. Assim, o arquivo tem cerca de um quarto do tamanho que teria com um objeto JSON por nota. Se você alterar um compasso, só uma linha muda na comparação entre versões. A validação rigorosa rejeita arquivos com chaves desconhecidas ou valores impossíveis e aponta o local do erro."
       ]
     },
     {
@@ -119,11 +119,11 @@
     },
     {
       "q": "Posso editar um .gladmusic em um editor de texto?",
-      "a": "Sim, é JSON. O app verifica o arquivo rigorosamente ao abrir e indica o local de qualquer erro, então siga o esquema publicado."
+      "a": "Sim. O arquivo é texto simples e JSON válido, e qualquer ferramenta de JSON consegue abri-lo. As notas seguem uma notação curta descrita na especificação do formato. Ao abrir o arquivo, o aplicativo faz uma verificação rigorosa e indica onde está cada erro."
     },
     {
       "q": "Uma versão antiga do GladOffice abrirá meu arquivo?",
-      "a": "O app salva no menor esquema que comporta sua música. Um arquivo que exige um esquema mais recente é recusado por um app antigo com uma mensagem de versão não compatível, em vez de abrir incorretamente."
+      "a": "Cada arquivo informa a versão do formato que usa. Se um aplicativo não reconhecer a versão, ele rejeita o arquivo e avisa que a versão não é compatível, em vez de abri-lo de forma incorreta."
     }
   ],
   "related": [

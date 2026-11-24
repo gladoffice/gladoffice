@@ -36,17 +36,17 @@
     {
       "glyph": "layers",
       "title": "Lapisan, masker, dan gaya lapisan",
-      "text": "Anda bisa menambah, menggandakan, mengubah urutan, menyembunyikan, mengelompokkan, dan menggabungkan lapisan. Setiap lapisan memiliki opasitas sendiri dan menggunakan salah satu dari 16 mode pencampuran. Anda juga bisa memakai masker dan lapisan penyesuaian. **Gaya lapisan** bisa menambahkan bayangan, garis tepi, pendar luar, atau lapisan warna. Efeknya tetap mengikuti lapisan saat diedit lagi."
+      "text": "Tambahkan, gandakan, susun ulang, sembunyikan, kelompokkan, atau gabungkan lapisan. Setiap lapisan memiliki opasitas sendiri dan menggunakan salah satu dari 16 mode pencampuran. Anda bisa menggunakan masker dan lapisan penyesuaian. **Gaya lapisan** menambahkan bayangan jatuh, garis tepi, pendar luar, atau lapisan warna yang ikut berubah saat Anda mengedit lagi. Ikon gembok di sebelah ikon mata mengunci piksel dan posisi lapisan sampai Anda membuka kuncinya. Lapisan yang terkunci masih bisa dipilih, disembunyikan, diganti namanya, dan dipindah dalam daftar. Status kuncinya tetap tersimpan dalam PSD. Pengaturan mode pencampuran dan opasitas ada di atas daftar lapisan."
     },
     {
       "glyph": "lasso",
       "title": "Seleksi",
-      "text": "Pilihan persegi panjang, Pilihan elips, Lasso, Lasso poligon, Lasso magnetis, Pilih berdasarkan warna, dan Pilihan cepat, serta Pilih › Pilih subjek. Alat Pena menggambar jalur yang dapat menjadi seleksi, isian, atau goresan. Shift menambahkan ke seleksi, Alt mengurangi."
+      "text": "Buat seleksi dengan persegi panjang, elips, laso, laso poligon, laso magnetis, pilihan berdasarkan warna, pilihan cepat, atau Pilih › Pilih subjek. Alat Pena menggambar jalur yang bisa dijadikan seleksi, isian, atau goresan. Shift menambah area seleksi, Alt menguranginya. Seleksi tercatat dalam riwayat: Batalkan dan Ulangi mengembalikan garis seleksi beserta pikselnya. Membuat seleksi baru dihitung sebagai satu langkah yang bisa dibatalkan tersendiri."
     },
     {
       "glyph": "brush",
       "title": "Kuas dan alat lukis",
-      "text": "Kuas, Penghapus, Oles, Ember cat, Gradasi, Bentuk, Buramkan, Pertajam, Cerahkan, dan Gelapkan. Tekanan pena mengubah ukuran kuas."
+      "text": "Alat yang tersedia mencakup kuas, penghapus, alat oles, ember cat, gradasi, bentuk, pemburaman, penajaman, serta alat untuk mencerahkan dan menggelapkan area. Tekanan pena mengubah ukuran kuas. Saat memakai alat kuas, penunjuk menampilkan garis luar kuas sesuai ukuran dan tingkat zoom saat itu. **Penghalusan** membuat goresan mengikuti penunjuk dari belakang seperti ditarik dengan tali, sehingga garis tetap halus meski tangan Anda gemetar. Pada 0 %, goresan tepat mengikuti penunjuk."
     },
     {
       "glyph": "bandage",
@@ -69,6 +69,11 @@
       "text": "**Gambar › Kenali teks (OCR)…** membaca teks di area pilihan atau seluruh gambar dalam salah satu dari 21 bahasa. Teks berbahasa Inggris juga selalu dikenali. Salin hasilnya dalam sekali klik atau pilih **Tambahkan sebagai lapisan teks** untuk membuat satu lapisan yang dapat diedit bagi setiap baris, tepat di atas teks aslinya. Bahasa yang Anda pilih diingat dan juga digunakan saat membuka OCR di aplikasi PDF."
     },
     {
+      "glyph": "move",
+      "title": "Memindahkan, menempel, dan mengatur zoom",
+      "text": "Dengan alat Pindah, tekan kanvas untuk memilih lapisan teratas yang memiliki piksel terlihat di bawah penunjuk. Langsung seret untuk memindahkannya. Tahan Ctrl (⌘ di Mac) untuk memindahkan lapisan aktif sebagai gantinya. Jika ada seleksi, piksel yang dipilihlah yang berpindah saat diseret. Gambar yang ditempel menjadi lapisan aktif. Jika gambar berada di luar tampilan, tampilan bergeser untuk memperlihatkannya. Konten yang disalin dari editor ini ditempel kembali di lokasi asalnya. **Edit › Tempel di posisi asli** (Ctrl+Shift+V) mempertahankan koordinat itu di gambar mana pun. Alat Tangan dan Zoom ada di bilah bawah, di samping kontrol zoom; Anda tetap bisa memilihnya dengan H dan Z. Tekan dan tahan tombol Zoom untuk memilih Perbesar atau Perkecil."
+    },
+    {
       "glyph": "crop",
       "title": "Pangkas, putar, ubah ukuran, dan ubah bentuk",
       "text": "Pangkas gambar dengan rasio aspek bebas atau tetap, lalu luruskan hingga 45°. **Gambar › Putar dengan sudut…** memutar gambar pada sudut yang Anda tentukan dan memperluas kanvas agar gambar muat. Gunakan Ukuran gambar…, Ukuran kanvas…, dan Sesuaikan kanvas dengan isi untuk mengatur ukurannya. Pada alat Pindah, **Transformasi** (Ctrl+Alt+Shift+T) mengubah skala lapisan atau memungkinkan Anda menyeret sudutnya untuk menyesuaikan perspektif. **Ubah bentuk** membengkokkannya dengan kisi. Filter › Liquify memungkinkan Anda mendorong, memuntir, mengerutkan, atau menggembungkan bagian gambar."
@@ -76,12 +81,12 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Penyesuaian warna dan filter",
-      "text": "Menu Gambar menyediakan Kecerahan/Kontras, Rona/Saturasi, Kurva, Level, Keseimbangan warna, Hitam putih, Filter foto, Pencampur kanal, Warna selektif, Suhu dan nuansa, HSL per warna, Ambang, Peta gradien, Balik warna, dan Kurangi saturasi, dengan pratinjau langsung. Sebagian besar juga tersedia sebagai lapisan penyesuaian yang bisa diedit nanti. Menu Filter menyediakan berbagai efek buram, Masker penajaman, Lolos tinggi, Derau, Median, Pikselasi, Embos, dan Deteksi tepi."
+      "text": "Menu Gambar menyediakan Kecerahan/Kontras, Rona/Saturasi, Kurva, Level, Keseimbangan warna, Hitam putih, Filter foto, Pencampur kanal, Warna selektif, Suhu dan corak, HSL menurut warna, Ambang batas, Peta gradasi, Balikkan warna, dan Hilangkan saturasi, dengan pratinjau langsung. Sebagian besar juga bisa diterapkan sebagai lapisan penyesuaian yang dapat diubah nanti. Menu Filter menyediakan efek buram, Masker penajaman, Lolos tinggi, Derau, Median, Pikselasi, Timbul, dan Deteksi tepi. Setiap penggeser bernomor di bilah opsi dan dialog penyesuaian, filter, serta Gaya lapisan juga berupa kolom angka. Ketik nilai atau tekan panahnya untuk membuka penggeser."
     },
     {
       "glyph": "type",
       "title": "Teks",
-      "text": "Klik untuk mengetik dengan font apa pun dari daftar, dalam ukuran dan warna apa pun, tebal atau tidak, mendatar atau dari atas ke bawah, dengan garis luar dan bayangan. Teks menjadi lapisan tersendiri."
+      "text": "Klik untuk mengetik dengan ukuran dan warna apa pun, tebal atau biasa, mendatar atau dari atas ke bawah. Anda dapat menambahkan garis tepi dan bayangan. **Font** menggunakan pemilih font yang sama seperti editor Vektor SVG: cari di antara semua font GladOffice dan font di perangkat Anda. Kotak teks tetap terbuka saat Anda mengubah opsinya. Teks menjadi lapisan tersendiri."
     },
     {
       "glyph": "film",
