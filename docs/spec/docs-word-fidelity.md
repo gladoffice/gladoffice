@@ -45,13 +45,17 @@ Tests (`packages/docx-engine/tests/fields-set-symbol.test.ts`):
 - **Place.** Footnotes sit inside the text area, at its bottom: the separator row and the
   entries end at the bottom margin line, on every page, the document's last page included.
   The separator is Word's: a black rule 2 in long (clamped to the column).
+- **Tracked deletions.** A note whose text is a tracked deletion (`w:delText`, its reference
+  deleted with it) is not an empty entry: its text is shown struck through, as Word's
+  markup view does; the note's editable text holds the live text only.
 
 Tests:
 
 - `packages/docx-engine/tests/note-styles.test.ts`:
   `a note run takes its character style (Hyperlink is underlined and blue)`,
   `a run's own properties win over its character style`,
-  `a note keeps the direct indent of its paragraph`
+  `a note keeps the direct indent of its paragraph`,
+  `a tracked-deleted note keeps its text, struck through`
 - `packages/docs-core/tests/note-style.test.ts`:
   `the note style's hanging indent is resolved`,
   `a direct note indent wins over the style`,

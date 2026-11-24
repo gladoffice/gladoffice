@@ -83,4 +83,16 @@ describe('footnote character styles and indents', () => {
     expect(note.styleId).toBe('FootnoteText')
     expect(note.indent).toEqual({ leftTwips: 360, firstLineTwips: -180 })
   })
+
+  it('a tracked-deleted note keeps its text, struck through', async () => {
+    const note = await parseWithNote(
+      '<w:p><w:del w:id="5" w:author="A">' +
+        REF_RUN +
+        '<w:r><w:delText xml:space="preserve"> </w:delText></w:r>' +
+        '<w:r><w:delText>Aug.</w:delText></w:r></w:del></w:p>',
+    )
+    // the editable text holds live text only; the display runs show the deletion
+    expect(note.text).toBe('')
+    expect(note.richParas?.[0]).toEqual([{ text: 'Aug.', strike: true }])
+  })
 })

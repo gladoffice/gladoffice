@@ -167,10 +167,14 @@ function noteRichParas(entryXml: string, styles?: NoteCharStyles): NoteRun[][] {
     while ((r = rRe.exec(p[0])) !== null) {
       const inner = r[1]
       if (NOTE_REF_MARK_RE.test(inner)) continue
-      const text = notePlainText(inner)
+      // tracked-deleted text (w:delText) is shown struck through, like Word's markup view;
+      // it stays out of the note's editable text
+      const deleted = notePlainText(inner, 'w:delText')
+      const text = notePlainText(inner) || deleted
       if (!text) continue
       const rPr = /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(inner)?.[0] ?? ''
       const run: NoteRun = { text }
+      if (text === deleted) run.strike = true
       const vertAlign = /<w:vertAlign\b[^>]*w:val="(superscript|subscript)"/.exec(rPr)?.[1]
       if (vertAlign) run.vertAlign = vertAlign as NoteRun['vertAlign']
       if (flag(rPr, 'b')) run.bold = true
@@ -264,9 +268,9 @@ function noteEntriesOf(
   return out
 }
 
-function notePlainText(xml: string): string {
+function notePlainText(xml: string, tag = 'w:t'): string {
   const texts: string[] = []
-  const re = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g
+  const re = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'g')
   let m: RegExpExecArray | null
   while ((m = re.exec(xml)) !== null) texts.push(m[1])
   return decodeEntities(texts.join(''))
