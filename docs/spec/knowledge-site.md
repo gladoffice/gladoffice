@@ -50,7 +50,8 @@ visual reference; this spec is what the built site must do.
   from `apps/web/src/file-kind.ts` (`editors`, `homeCategories`, `viewerKinds`) at build time,
   not from the page texts: an editor's three lists are its Home card's (`opens`, `saves`,
   `exports`; shell.md, Format bubbles), a viewer opens its kind's extensions, saves nothing and
-  exports what its Save As converts to (the conversion table). `APPS.formatsOf(slug)`
+  exports what its Save As converts to (the conversion table) and its `alsoExports` (the Video
+  viewer's frame `.png`). `APPS.formatsOf(slug)`
   (`lib/apps.ts`) gives them; no page carries a hand-written list of its formats (owner
   decision, 2026-11-24: the glance rows that listed exports were removed in every language). Which conversions the app does comes from the conversion table,
   `@gladoffice/platform/conversions` (conversions.md, 10.1), generated from the shell registry

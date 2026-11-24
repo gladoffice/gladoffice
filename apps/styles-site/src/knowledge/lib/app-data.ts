@@ -19,7 +19,15 @@ export interface AppData {
   /** each kind's extensions, as file-kind lists them */
   editors: Record<
     string,
-    { extensions: string[]; typical: number; saves?: string; openOnly?: string[]; aliases?: string[]; viewer?: boolean }
+    {
+      extensions: string[]
+      typical: number
+      saves?: string
+      openOnly?: string[]
+      aliases?: string[]
+      viewer?: boolean
+      alsoExports?: string[]
+    }
   >
   viewerKinds: string[]
   /** Home's cards: what each opens, saves and exports (shell.md, Format bubbles) */
