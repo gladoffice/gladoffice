@@ -584,8 +584,6 @@ export default {
   'io.lottie.unsupportedGradient': 'Tvar s přechodem u {path} není podporován a byl přeskočen.',
   'io.lottie.multipleFills': 'Více výplní u {path} bylo zredukováno na první podporovanou výplň.',
   'io.lottie.multipleStrokes': 'Více obrysů u {path} bylo zredukováno na první podporovaný obrys.',
-  'io.lottie.animatedGeometry':
-    'Animovaná geometrie tvaru {shape} u {path} není podporována; byly použity její první hodnoty.',
   'io.lottie.unsupportedShape': 'Nepodporovaný typ tvaru „{type}“ u {path} byl přeskočen.',
   'io.lottie.unsupportedLayer': 'Nepodporovaná vrstva {type} „{name}“ byla přeskočena.',
   'io.lottie.matteIgnored': 'Matte u vrstvy „{name}“ není podporováno a bylo ignorováno.',

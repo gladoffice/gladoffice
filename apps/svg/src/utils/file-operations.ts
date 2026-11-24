@@ -51,7 +51,11 @@ export async function importLottieDocument(editor: Editor): Promise<void> {
     const json = isZip(picked.bytes)
       ? (await import('../dotlottie')).dotLottieAnimation(picked.bytes)
       : (JSON.parse(new TextDecoder().decode(picked.bytes)) as Record<string, unknown>)
-    const result = importLottie(json)
+    // merge paths combine shapes with the boolean ops, loaded only for a file that has them
+    const clipper = /"ty"\s*:\s*"mm"/.test(JSON.stringify(json))
+      ? await (await import('../agent/boolean')).loadClipper()
+      : undefined
+    const result = importLottie(json, { clipper })
     const stem = picked.name.replace(/\.(json|lottie)$/i, '') || editor.t('io.importedLottieName')
     const project =
       result.project.name === 'Imported Lottie' ? { ...result.project, name: stem } : result.project

@@ -576,8 +576,6 @@ export default {
     '{path}のグラデーションシェイプは未対応のため、スキップしました。',
   'io.lottie.multipleFills': '{path}の複数の塗りを、最初の対応する塗りのみに絞りました。',
   'io.lottie.multipleStrokes': '{path}の複数の線を、最初の対応する線のみに絞りました。',
-  'io.lottie.animatedGeometry':
-    '{path}のアニメーションする{shape}のジオメトリは未対応のため、最初の値を使用しました。',
   'io.lottie.unsupportedShape': '{path}の未対応のシェイプタイプ「{type}」をスキップしました。',
   'io.lottie.unsupportedLayer': '未対応の{type}レイヤー「{name}」をスキップしました。',
   'io.lottie.matteIgnored': 'レイヤー「{name}」のトラックマットは未対応のため、無視しました。',

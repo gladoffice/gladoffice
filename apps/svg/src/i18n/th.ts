@@ -557,7 +557,6 @@ export default {
   'io.lottie.unsupportedGradient': 'ไม่รองรับรูปทรงไล่สีที่ {path} จึงถูกข้าม',
   'io.lottie.multipleFills': 'สีเติมหลายรายการที่ {path} ถูกลดเหลือสีเติมแรกที่รองรับ',
   'io.lottie.multipleStrokes': 'เส้นขอบหลายรายการที่ {path} ถูกลดเหลือเส้นขอบแรกที่รองรับ',
-  'io.lottie.animatedGeometry': 'ไม่รองรับเรขาคณิตของ {shape} ที่เคลื่อนไหวที่ {path} จึงใช้ค่าแรก',
   'io.lottie.unsupportedShape': 'ข้ามรูปทรงประเภท “{type}” ที่ไม่รองรับที่ {path}',
   'io.lottie.unsupportedLayer': 'ข้ามเลเยอร์ {type} “{name}” ที่ไม่รองรับ',
   'io.lottie.matteIgnored': 'ไม่รองรับแมตต์บนเลเยอร์ “{name}” จึงถูกละเว้น',

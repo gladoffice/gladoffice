@@ -591,8 +591,6 @@ export default {
     'I riempimenti multipli in {path} sono stati ridotti al primo riempimento supportato.',
   'io.lottie.multipleStrokes':
     'I contorni multipli in {path} sono stati ridotti al primo contorno supportato.',
-  'io.lottie.animatedGeometry':
-    'La geometria animata di {shape} in {path} non è supportata; sono stati usati i suoi primi valori.',
   'io.lottie.unsupportedShape':
     'Il tipo di forma non supportato “{type}” in {path} è stato saltato.',
   'io.lottie.unsupportedLayer': 'Il livello {type} non supportato “{name}” è stato saltato.',

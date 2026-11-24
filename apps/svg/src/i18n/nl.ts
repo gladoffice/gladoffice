@@ -587,8 +587,6 @@ export default {
     'Meerdere vullingen op {path} zijn teruggebracht tot de eerste ondersteunde vulling.',
   'io.lottie.multipleStrokes':
     'Meerdere lijnen op {path} zijn teruggebracht tot de eerste ondersteunde lijn.',
-  'io.lottie.animatedGeometry':
-    'Geanimeerde geometrie van {shape} op {path} wordt niet ondersteund; de eerste waarden zijn gebruikt.',
   'io.lottie.unsupportedShape': 'Niet-ondersteund vormtype “{type}” op {path} is overgeslagen.',
   'io.lottie.unsupportedLayer': 'Niet-ondersteunde laag van type {type} “{name}” is overgeslagen.',
   'io.lottie.matteIgnored': 'De matte op laag “{name}” wordt niet ondersteund en is genegeerd.',

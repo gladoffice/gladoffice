@@ -572,8 +572,6 @@ export default {
   'io.lottie.unsupportedGradient': '{path}: 그라디언트 도형은 지원되지 않아 건너뛰었습니다.',
   'io.lottie.multipleFills': '{path}: 칠이 여러 개여서 지원되는 첫 번째 칠만 남겼습니다.',
   'io.lottie.multipleStrokes': '{path}: 획이 여러 개여서 지원되는 첫 번째 획만 남겼습니다.',
-  'io.lottie.animatedGeometry':
-    '{path}: 애니메이션된 {shape} 지오메트리는 지원되지 않아 첫 번째 값을 사용했습니다.',
   'io.lottie.unsupportedShape': '{path}: 지원되지 않는 도형 유형을 건너뛰었습니다(“{type}”).',
   'io.lottie.unsupportedLayer': '지원되지 않는 {type} 레이어를 건너뛰었습니다: “{name}”.',
   'io.lottie.matteIgnored': '레이어 “{name}”의 매트는 지원되지 않아 무시했습니다.',

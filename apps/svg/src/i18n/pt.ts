@@ -588,8 +588,6 @@ export default {
     'Vários preenchimentos em {path} foram reduzidos ao primeiro preenchimento compatível.',
   'io.lottie.multipleStrokes':
     'Vários contornos em {path} foram reduzidos ao primeiro contorno compatível.',
-  'io.lottie.animatedGeometry':
-    'A geometria animada de {shape} em {path} não é compatível; foram usados os primeiros valores.',
   'io.lottie.unsupportedShape': 'O tipo de forma não compatível “{type}” em {path} foi ignorado.',
   'io.lottie.unsupportedLayer': 'A camada {type} “{name}” não compatível foi ignorada.',
   'io.lottie.matteIgnored': 'O fosco na camada “{name}” não é compatível e foi ignorado.',

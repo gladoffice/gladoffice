@@ -594,8 +594,6 @@ export default {
     'Les remplissages multiples de {path} ont été réduits au premier remplissage pris en charge.',
   'io.lottie.multipleStrokes':
     'Les contours multiples de {path} ont été réduits au premier contour pris en charge.',
-  'io.lottie.animatedGeometry':
-    'La géométrie animée {shape} de {path} n’est pas prise en charge ; ses premières valeurs ont été utilisées.',
   'io.lottie.unsupportedShape': 'Type de forme « {type} » non pris en charge ignoré dans {path}.',
   'io.lottie.unsupportedLayer': 'Calque {type} « {name} » non pris en charge ignoré.',
   'io.lottie.matteIgnored':

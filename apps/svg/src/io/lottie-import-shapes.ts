@@ -29,6 +29,25 @@ import {
   markerType,
   uniqueId,
 } from './lottie-import-read'
+import {
+  type Repeater,
+  type Trim,
+  mergeOutlines,
+  readRepeater,
+  readRoundCorners,
+  readTrim,
+  roundedOutline,
+  trimAsDash,
+  trimmedOutline,
+} from './lottie-import-modifiers'
+import {
+  FIRST,
+  type Outline,
+  geometryOutline,
+  isStatic,
+  outlineData,
+} from './lottie-import-outline'
+import { bakedTrack } from './lottie-import-sample'
 import { readStyle } from './lottie-import-style'
 
 function identityTransform(): Transform {
@@ -56,14 +75,6 @@ function geometryNode(
     const position = readProperty(item.p, `${path}.p`, [0, 0], decodeVector, context)
     const size = readProperty(item.s, `${path}.s`, [0, 0], decodeVector, context)
     const radius = readProperty(item.r, `${path}.r`, 0, decodeScalar, context)
-    if (position.keyframes || size.keyframes || radius.keyframes) {
-      warn(
-        context,
-        `Animated rectangle geometry at ${path} is unsupported; its first values were used.`,
-        'io.lottie.animatedGeometry',
-        { shape: 'rectangle', path },
-      )
-    }
     const width = Math.max(0, size.value[0])
     const height = Math.max(0, size.value[1])
     return {
@@ -75,14 +86,6 @@ function geometryNode(
   if (type === 'el') {
     const position = readProperty(item.p, `${path}.p`, [0, 0], decodeVector, context)
     const size = readProperty(item.s, `${path}.s`, [0, 0], decodeVector, context)
-    if (position.keyframes || size.keyframes) {
-      warn(
-        context,
-        `Animated ellipse geometry at ${path} is unsupported; its first values were used.`,
-        'io.lottie.animatedGeometry',
-        { shape: 'ellipse', path },
-      )
-    }
     return {
       node: createEllipse({
         ...common,
@@ -195,6 +198,299 @@ export function registerNode(node: SceneNode, context: ImportContext): void {
   context.nodes[node.id] = node
 }
 
+/** A modifier that also reaches the shapes of the groups before it. */
+export type Modifier = { kind: 'round'; radius: number } | { kind: 'trim'; trim: Trim }
+
+/** A shape item (or shapes merged into one) and what the modifiers after it did to it. */
+interface ShapeEntry {
+  kind: 'shape'
+  item: JsonObject
+  path: string
+  itemIndex: number
+  outline: Outline
+  /** nothing changed it: it imports as the item's own node */
+  native: boolean
+  /** rounded corners on a still rectangle without its own roundness */
+  rectRadius: number | null
+  /** a trim still to apply: as a dash where it can be, else baked into the outline */
+  trim: Trim | null
+  evenOdd: boolean
+}
+
+interface GroupEntry {
+  kind: 'group'
+  item: JsonObject
+  path: string
+  itemIndex: number
+  modifiers: Modifier[]
+}
+
+interface RepeatEntry {
+  kind: 'repeat'
+  itemIndex: number
+  entries: Entry[]
+  repeater: Repeater
+}
+
+type Entry = ShapeEntry | GroupEntry | RepeatEntry
+
+const SUPPORTED_ITEMS = new Set([
+  'gr',
+  'rc',
+  'el',
+  'sh',
+  'sr',
+  'fl',
+  'st',
+  'tr',
+  'gf',
+  'gs',
+  'rd',
+  'tm',
+  'mm',
+  'rp',
+])
+const GEOMETRY_ITEMS = new Set(['rc', 'el', 'sh', 'sr'])
+
+function foldTrim(entry: ShapeEntry): void {
+  if (!entry.trim) return
+  entry.outline = trimmedOutline(entry.outline, entry.trim)
+  entry.trim = null
+}
+
+/** A modifier applied to every entry before it (and inside the groups among them). */
+function applyModifier(entries: Entry[], modifier: Modifier, context: ImportContext): void {
+  for (const entry of entries) {
+    if (entry.kind === 'group') entry.modifiers.push(modifier)
+    else if (entry.kind === 'repeat') applyModifier(entry.entries, modifier, context)
+    else if (modifier.kind === 'trim') {
+      foldTrim(entry)
+      entry.trim = modifier.trim
+      entry.native = false
+    } else if (entry.rectRadius === null) {
+      foldTrim(entry)
+      const ownRadius = readProperty(entry.item.r, `${entry.path}.r`, 0, decodeScalar, context)
+      // a still rectangle without its own roundness takes the radius (players draw the same)
+      const stillRect = entry.native && entry.item.ty === 'rc' && !ownRadius.keyframes
+      if (stillRect && ownRadius.value <= 0) entry.rectRadius = modifier.radius
+      // (a rectangle's own rounded corners have handles: players leave them as they are)
+      else if (!stillRect) entry.native = false
+      entry.outline = roundedOutline(entry.outline, modifier.radius)
+    }
+  }
+}
+
+function mergeEntries(
+  entries: Entry[],
+  item: JsonObject,
+  path: string,
+  evenOddFill: boolean,
+  context: ImportContext,
+): Entry[] {
+  if (entries.length < 2) return entries
+  const shapes = entries.filter((entry): entry is ShapeEntry => entry.kind === 'shape')
+  shapes.forEach(foldTrim)
+  const merged =
+    shapes.length === entries.length
+      ? mergeOutlines(
+          shapes.map((shape) => shape.outline),
+          typeof item.mm === 'number' ? item.mm : 1,
+          context.clipper,
+        )
+      : null
+  if (!merged) {
+    warn(
+      context,
+      `Merge paths at ${path} could not combine the shapes before them; they were kept separate.`,
+      'io.lottie.mergeSeparate',
+      { path },
+    )
+    return entries
+  }
+  return [
+    {
+      ...shapes[0],
+      outline: merged.outline,
+      native: false,
+      rectRadius: null,
+      evenOdd: merged.evenOdd || (evenOddFill && item.mm !== 3 && item.mm !== 4),
+    },
+  ]
+}
+
+/** A shape list's items as entries, its modifiers (and `inherited`, from outer lists) applied. */
+function readEntries(
+  items: JsonObject[],
+  path: string,
+  inherited: readonly Modifier[],
+  context: ImportContext,
+): Entry[] {
+  const evenOddFill = items.some((item) => item.ty === 'fl' && item.r === 2)
+  let entries: Entry[] = []
+  items.forEach((item, itemIndex) => {
+    const at = `${path}[${itemIndex}]`
+    const type = item.ty
+    if (type === 'gr') {
+      entries.push({ kind: 'group', item, path: at, itemIndex, modifiers: [] })
+      return
+    }
+    if (item.hd === true) return
+    if (typeof type === 'string' && GEOMETRY_ITEMS.has(type)) {
+      const outline = geometryOutline(item, at, context)
+      if (!outline) return
+      entries.push({
+        kind: 'shape',
+        item,
+        path: at,
+        itemIndex,
+        outline,
+        native: type === 'sh' || (type !== 'sr' && isStatic(outline)),
+        rectRadius: null,
+        trim: null,
+        evenOdd: false,
+      })
+    } else if (type === 'rd') {
+      applyModifier(
+        entries,
+        { kind: 'round', radius: readRoundCorners(item, at, context) },
+        context,
+      )
+    } else if (type === 'tm') {
+      applyModifier(entries, { kind: 'trim', trim: readTrim(item, at, context) }, context)
+    } else if (type === 'mm') {
+      entries = mergeEntries(entries, item, at, evenOddFill, context)
+    } else if (type === 'rp') {
+      entries = [{ kind: 'repeat', itemIndex, entries, repeater: readRepeater(item, at, context) }]
+    }
+  })
+  inherited.forEach((modifier) => applyModifier(entries, modifier, context))
+  return entries
+}
+
+/** A changed shape as a path in the list's coordinates, a trim as its dash where it can be. */
+function outlineNode(
+  entry: ShapeEntry,
+  style: StyleResult,
+  name: string,
+  preferredId: unknown,
+  context: ImportContext,
+): GeometryResult {
+  let outline = entry.outline
+  let stroke = style.stroke
+  const tracks = [...style.tracks]
+  if (entry.trim) {
+    const dash =
+      stroke && style.fill.kind === 'none' ? trimAsDash(outline, entry.trim, stroke, context) : null
+    if (dash) {
+      stroke = dash.stroke
+      tracks.push(...dash.tracks)
+    } else outline = trimmedOutline(outline, entry.trim)
+  }
+  const pathTrack = bakedTrack(
+    'pathD',
+    outline.sources,
+    (time) => outlineData(outline.at(time), true),
+    context,
+    outline.affine,
+  )
+  if (pathTrack) tracks.push(pathTrack)
+  const node = createPath({
+    id: uniqueId(preferredId ?? entry.item.smId, context),
+    name,
+    fill: style.fill,
+    stroke,
+    transform: identityTransform(),
+    d: outlineData(outline.at(FIRST), pathTrack !== null),
+    ...(entry.evenOdd ? { attrs: { 'fill-rule': 'evenodd' } } : {}),
+  })
+  return { node, tracks, offset: { x: 0, y: 0 } }
+}
+
+function shapeNode(
+  entry: ShapeEntry,
+  style: StyleResult,
+  name: string,
+  preferredId: unknown,
+  context: ImportContext,
+): GeometryResult | null {
+  if (!entry.native) return outlineNode(entry, style, name, preferredId, context)
+  const result = geometryNode(entry.item, entry.path, style, name, preferredId, context)
+  if (result && entry.rectRadius !== null && result.node.type === 'rect')
+    result.node = { ...result.node, rx: entry.rectRadius }
+  return result
+}
+
+/** A geometry node registered in the list's coordinates, with its tracks. */
+function placeGeometry(geometry: GeometryResult, context: ImportContext): SceneNode {
+  const node = {
+    ...geometry.node,
+    transform: combineOffset(geometry.node.transform, geometry.offset),
+  } as SceneNode
+  registerNode(node, context)
+  addTrackSpecs(node.id, geometry.tracks, context)
+  return node
+}
+
+/** A repeater's copies, each a group with the repeater's transform composed `k + offset` times. */
+function repeatNode(
+  entry: RepeatEntry,
+  style: StyleResult,
+  name: string,
+  context: ImportContext,
+): SceneNode {
+  const { repeater } = entry
+  const copies: SceneNode[] = []
+  for (let copy = 0; copy < repeater.copies; copy += 1) {
+    const children = entryNodes(entry.entries, style, name, context)
+    const group = createGroup({
+      id: uniqueId(undefined, context),
+      name: `${name} Copy ${copy + 1}`,
+      opacity: repeater.opacity(copy),
+      transform: repeater.transform(copy + repeater.offset),
+      fill: { kind: 'none' },
+      stroke: null,
+      children: children.map((node) => node.id),
+    })
+    registerNode(group, context)
+    copies.push(group)
+  }
+  // SVG children run bottom first: above, the last copy is on top
+  if (!repeater.above) copies.reverse()
+  const group = createGroup({
+    id: uniqueId(undefined, context),
+    name: `${name} Repeater`,
+    fill: { kind: 'none' },
+    stroke: null,
+    children: copies.map((node) => node.id),
+  })
+  registerNode(group, context)
+  return group
+}
+
+/** Entries as registered nodes, bottom first. */
+function entryNodes(
+  entries: Entry[],
+  style: StyleResult,
+  name: string,
+  context: ImportContext,
+): SceneNode[] {
+  const nodes: SceneNode[] = []
+  const shapes = entries.filter((entry) => entry.kind === 'shape')
+  for (const entry of [...entries].sort((left, right) => right.itemIndex - left.itemIndex)) {
+    if (entry.kind === 'group') {
+      const node = importGroup(entry.item, entry.path, context, entry.modifiers)
+      if (node) nodes.push(node)
+    } else if (entry.kind === 'repeat') {
+      nodes.push(repeatNode(entry, style, name, context))
+    } else {
+      const label = String(entry.item.nm ?? `${name} Shape ${shapes.indexOf(entry) + 1}`)
+      const geometry = shapeNode(entry, style, label, entry.item.smId, context)
+      if (geometry) nodes.push(placeGeometry(geometry, context))
+    }
+  }
+  return nodes
+}
+
 export function importContainer(
   items: JsonObject[],
   path: string,
@@ -205,10 +501,10 @@ export function importContainer(
   visible: boolean,
   context: ImportContext,
   forceGroup: boolean,
+  inherited: readonly Modifier[] = [],
 ): SceneNode | null {
-  const supportedTypes = new Set(['gr', 'rc', 'el', 'sh', 'fl', 'st', 'tr', 'gf', 'gs'])
   items.forEach((item, index) => {
-    if (typeof item.ty === 'string' && !supportedTypes.has(item.ty)) {
+    if (typeof item.ty === 'string' && !SUPPORTED_ITEMS.has(item.ty)) {
       warn(
         context,
         `Unsupported shape type “${item.ty}” at ${path}[${index}] was skipped.`,
@@ -218,42 +514,21 @@ export function importContainer(
     }
   })
   const style = readStyle(items, path, context)
-  const childNodes: SceneNode[] = []
-  // Each child's place in `items`, to keep groups and direct geometry in their item order.
-  const itemIndexOf = new Map<SceneNode, number>()
-  items.forEach((item, index) => {
-    if (item.ty !== 'gr') return
-    const child = importGroup(item, `${path}[${index}]`, context)
-    if (child) {
-      childNodes.push(child)
-      itemIndexOf.set(child, index)
-    }
-  })
-  const geometryItems = items.filter(
-    (item) => item.hd !== true && (item.ty === 'rc' || item.ty === 'el' || item.ty === 'sh'),
-  )
-  const directGeometry: Array<GeometryResult & { itemIndex: number }> = []
-  geometryItems.forEach((item, index) => {
-    const itemIndex = items.indexOf(item)
-    const result = geometryNode(
-      item,
-      `${path}[${itemIndex}]`,
+  const entries = readEntries(items, path, inherited, context)
+  const only = entries.length === 1 ? entries[0] : null
+  const shouldGroup = forceGroup || marker === 'group' || only === null
+
+  if (!shouldGroup && only?.kind === 'shape') {
+    // a marked single shape keeps the layer's name and id
+    const own = marker !== null
+    const geometry = shapeNode(
+      only,
       style,
-      marker && marker !== 'group' && geometryItems.length === 1 && childNodes.length === 0
-        ? name
-        : String(item.nm ?? `${name} Shape ${index + 1}`),
-      marker && marker !== 'group' && geometryItems.length === 1 && childNodes.length === 0
-        ? preferredId
-        : item.smId,
+      own ? name : String(only.item.nm ?? `${name} Shape 1`),
+      own ? preferredId : only.item.smId,
       context,
     )
-    if (result) directGeometry.push({ ...result, itemIndex })
-  })
-
-  const shouldGroup =
-    forceGroup || marker === 'group' || childNodes.length + directGeometry.length !== 1
-  if (!shouldGroup && directGeometry.length === 1) {
-    const geometry = directGeometry[0]
+    if (!geometry) return null
     const node = {
       ...geometry.node,
       name,
@@ -269,6 +544,8 @@ export function importContainer(
     )
     return node
   }
+
+  const childNodes = entryNodes(entries, style, name, context)
   if (!shouldGroup && childNodes.length === 1 && isPlainGroup(childNodes[0], context)) {
     const child = childNodes[0]
     const node = {
@@ -282,19 +559,6 @@ export function importContainer(
     addTrackSpecs(node.id, transformResult.tracks, context)
     return node
   }
-
-  directGeometry.forEach((geometry) => {
-    const node = {
-      ...geometry.node,
-      transform: combineOffset(geometry.node.transform, geometry.offset),
-    } as SceneNode
-    registerNode(node, context)
-    addTrackSpecs(node.id, geometry.tracks, context)
-    childNodes.push(node)
-    itemIndexOf.set(node, geometry.itemIndex)
-  })
-  // The first Lottie item is on top; SVG children run bottom first.
-  childNodes.sort((left, right) => itemIndexOf.get(right)! - itemIndexOf.get(left)!)
   const group = createGroup({
     id: uniqueId(preferredId, context),
     name,
@@ -310,7 +574,12 @@ export function importContainer(
   return group
 }
 
-function importGroup(item: JsonObject, path: string, context: ImportContext): SceneNode | null {
+function importGroup(
+  item: JsonObject,
+  path: string,
+  context: ImportContext,
+  inherited: readonly Modifier[],
+): SceneNode | null {
   const items = arrayAt(item.it, `${path}.it`).map((value, index) =>
     objectAt(value, `${path}.it[${index}]`),
   )
@@ -330,5 +599,6 @@ function importGroup(item: JsonObject, path: string, context: ImportContext): Sc
     item.hd !== true,
     context,
     marker === null,
+    inherited,
   )
 }

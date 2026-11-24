@@ -586,8 +586,6 @@ export default {
     'Los varios rellenos de {path} se redujeron al primer relleno compatible.',
   'io.lottie.multipleStrokes':
     'Los varios trazos de {path} se redujeron al primer trazo compatible.',
-  'io.lottie.animatedGeometry':
-    'La geometría animada de {shape} en {path} no es compatible; se usaron sus primeros valores.',
   'io.lottie.unsupportedShape': 'Se omitió el tipo de forma no compatible «{type}» de {path}.',
   'io.lottie.unsupportedLayer': 'Se omitió la capa {type} no compatible «{name}».',
   'io.lottie.matteIgnored': 'El mate de la capa «{name}» no es compatible y se ignoró.',
