@@ -291,7 +291,7 @@ where the page is wholly in view`, `canvas scroll: the area is the page and its 
 joined with the view`, `canvas scroll: the thumb is the view's share at the view's place,
 never shorter than its minimum`, `canvas scroll: a thumb drag pans the area per track
 length and stops at its ends`, `canvas scroll: a track click pages a view less a tenth
-towards the pointer`; (`packages/ui/tests/canvas-scrollbars.test.ts`) `canvas scrollbars:
+towards the pointer`; (`packages/ui/tests/canvas-scrollbars.svelte.test.ts`) `canvas scrollbars:
 a bar shows only on an axis that overflows`, `canvas scrollbars: dragging a thumb pans the
 canvas`, `canvas scrollbars: a click on the track pages`, `canvas scrollbars: a press on a
 bar never reaches the canvas`; (`e2e/web/canvas-scrollbars.spec.ts`, Chromium) for each of
