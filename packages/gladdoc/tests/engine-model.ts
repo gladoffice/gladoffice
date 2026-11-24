@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: Apache-2.0
+// Test helper: the document as the Docs editor sees it (docx-engine's parse, docs-core's
+// ProseMirror model, comments, notes, styles, numbering, headers and footers), with what the
+// codec renumbers by design (ids, relationship ids) masked, and raw XML strings compared as
+// infosets.
+import { parseDocx } from '@gladoffice/docx-engine'
+import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/convert'
+import { canon } from '../src/canon'
+import { parseXml } from '../src/xml'
+
+const MASKED = new Set(['rId', 'numId', 'abstractNumId', 'fieldId', 'commentStarts', 'commentEnds', 'ids', 'docxIndex', 'paraId', 'parentId', 'relId', 'embedId', 'imageRelId'])
+const NS = 'xmlns:w="w" xmlns:wp="wp" xmlns:a="a" xmlns:r="r" xmlns:pic="pic" xmlns:m="m" xmlns:w14="w14" xmlns:mc="mc" xmlns:wps="wps" xmlns:v="v" xmlns:o="o" xmlns:w15="w15"'
+const ID_ATTR = /^(id|w:id|w14:paraId|w14:textId|w14:anchorId|r:\w+|w:rsid\w*|wp14:\w+|o:spid)$/
+
+function normStr(v: string): unknown {
+  if (v.startsWith('{') || v.startsWith('[')) {
+    try {
+      return normVal(JSON.parse(v))
+    } catch {
+      /* not JSON */
+    }
+  }
+  if (v.startsWith('<') && v.endsWith('>')) {
+    try {
+      const r = parseXml(`<x ${NS}>${v}</x>`)
+      const strip = (e: typeof r) => {
+        e.attrs = e.attrs.filter(([k]) => !ID_ATTR.test(k))
+        e.kids = e.kids.filter((k) => !(k.t === 'el' && (k.name === 'w:proofErr' || k.name === 'w:lastRenderedPageBreak')))
+        for (const k of e.kids) if (k.t === 'el') strip(k)
+      }
+      strip(r)
+      return canon(r)
+    } catch {
+      /* not XML */
+    }
+  }
+  return v
+}
+function normVal(x: unknown): unknown {
+  if (typeof x === 'string') return normStr(x)
+  if (Array.isArray(x)) return x.map(normVal)
+  if (x && typeof x === 'object') {
+    const o: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(x)) o[k] = MASKED.has(k) || (k === 'id' && typeof v !== 'object') ? '#' : normVal(v)
+    return o
+  }
+  return x
+}
+
+/** The editor's view of a docx, ready to compare with toEqual. */
+export async function engineModel(bytes: Uint8Array): Promise<unknown> {
+  const p = await parseDocx(bytes)
+  const doc = blocksToPmDoc(p.blocks, undefined, pmDocOptions(p))
+  const noteText = (n: { text?: unknown; paragraphs?: unknown }) => normVal(n.text ?? n.paragraphs ?? null)
+  return {
+    doc: normVal(doc),
+    comments: p.comments
+      .map((c) => ({ author: c.author, date: c.date, text: normVal(c.text), done: !!c.done, reply: !!c.parentId }))
+      .sort((a, b) => ((a.date ?? '') + a.author < (b.date ?? '') + b.author ? -1 : 1)),
+    footnotes: p.footnotes.map(noteText),
+    endnotes: p.endnotes.map(noteText),
+    styles: [...p.styles.keys()].sort(),
+    numbering: p.numbering.size,
+    header: normVal(p.headerParas ?? null),
+    footer: normVal(p.footerParas ?? null),
+  }
+}
