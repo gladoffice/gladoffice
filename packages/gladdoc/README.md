@@ -23,8 +23,9 @@ One export, `.` (`src/index.ts`). Everything is synchronous.
   (`@gladoffice/zip-gate`'s limits).
 - `isGladdocZip(bytes)`: the stored `mimetype`, read from the local header.
 - `checkGladdoc(files)`: `GladdocIssue[]` (code, path, line, message, severity).
-- `GladdocError` (`code`, `path`, `line`, `detail`), `GladdocFiles` (`Map<string,
-Uint8Array>` by entry path, the same for both forms), `GLADDOC_MIMETYPE`, `GLADDOC_SCHEMA`.
+- `GladdocError` (`code`, `path`, `line`, `detail`); `GladdocFiles`, a
+  `Map<string, Uint8Array>` by entry path, the same for both forms; `GLADDOC_MIMETYPE`;
+  `GLADDOC_SCHEMA`.
 
 ## Layout
 
