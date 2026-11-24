@@ -172,8 +172,10 @@ export function contentSite(appOrigins: readonly string[], named = true): Conten
         'Cache-Control': named ? 'public, max-age=31536000, immutable' : 'no-cache',
       }
       if (!source) return common
+      // a hash beside 'unsafe-inline' would turn it off: such a page lists no hash
+      const inline = source.scriptSources?.includes("'unsafe-inline'")
       const scripts = [
-        ...source.scripts.map((script) => `'sha256-${hash(script)}'`),
+        ...(inline ? [] : source.scripts.map((script) => `'sha256-${hash(script)}'`)),
         ...(source.scriptSources ? [source.scriptSources] : []),
       ].join(' ')
       const ancestors = frameAncestors ? `; frame-ancestors ${frameAncestors.join(' ')}` : ''

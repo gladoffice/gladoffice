@@ -248,7 +248,11 @@ const CHECKS = {
       expect(status === 200, `${page} answered ${status}`)
       expectHeader(headers, 'cross-origin-resource-policy', 'cross-origin', page)
       const csp = expectHeader(headers, 'content-security-policy', /default-src 'none'/, page)
-      expect(/script-src 'sha256-/.test(csp), `${page}: CSP script-src has no hash`)
+      // its own scripts by hash, or (a page that runs its content's inline scripts) none
+      expect(
+        /script-src 'sha256-|script-src[^;]*'unsafe-inline'/.test(csp),
+        `${page}: CSP script-src has no hash`,
+      )
       expect(/;\s*sandbox allow-scripts\b/.test(csp), `${page}: CSP has no sandbox`)
       expect(!/allow-same-origin/.test(csp), `${page}: CSP sandbox allows the same origin`)
       expect(

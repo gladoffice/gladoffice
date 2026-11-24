@@ -38,9 +38,13 @@ describe('the content site', () => {
       expect(policy.get('frame-ancestors'), page).toBe(APP)
       expect(policy.get('base-uri'), page).toBe("'none'")
       expect(policy.get('default-src'), page).toBe("'none'")
+      // its scripts by hash; a page that runs inline scripts of its content lists none,
+      // as a hash would turn 'unsafe-inline' off
       for (const script of scriptsOf(page)) {
         const hash = createHash('sha256').update(script).digest('base64')
-        expect(policy.get('script-src'), page).toContain(`'sha256-${hash}'`)
+        if (policy.get('script-src')!.includes("'unsafe-inline'"))
+          expect(policy.get('script-src'), page).not.toContain("'sha256-")
+        else expect(policy.get('script-src'), page).toContain(`'sha256-${hash}'`)
       }
       const headers = site.headers(site.pages[page], [APP])
       expect(headers['Cross-Origin-Resource-Policy'], page).toBe('cross-origin')
