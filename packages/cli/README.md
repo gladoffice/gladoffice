@@ -206,8 +206,8 @@ canonical name.
 `.gladmusic` is the GladOffice music editor's score: sections of bars, notes
 tracks and auto tracks that play patterns from the chord symbols, synthesized
 instruments, a mix and a master; the file is UTF-8 JSON whose bars, notes and auto
-patterns are compact strings, one per bar (`docs/spec/music/format-ops.md`, File
-format). `music read` prints the score as the in-app AI
+patterns are compact strings, one per bar (the format, with its grammar and examples:
+`docs/format/gladmusic.md`). `music read` prints the score as the in-app AI
 reads it; `music apply` runs every op of the editor (notes, expression marks,
 lyrics, clipboard, harmony, structure, tracks, sound, song; `guide music`) as
 one batch (strict by default; `--mode best-effort`). `set_bar_notes` writes whole bars in the same compact text
@@ -269,8 +269,8 @@ undoable step per batch.
 
 ### Designs (`.glad`)
 
-`.glad` is the JSON project the GladOffice Design, Website & App and Slides
-editors save. `design apply` takes a JSON array of ops, run in order on one
+`.glad` is the project the GladOffice Design, Website & App, Slides and Video
+editors save: a ZIP package around one JSON document (the format: `docs/format/glad.md`). `design apply` takes a JSON array of ops, run in order on one
 copy of the document (strict by default: one rejected op writes nothing; `--mode best-effort`):
 
 | Op              | Fields                                                                                                                                |
