@@ -33,6 +33,28 @@ const defaultContentTypes = (wbPart: string) =>
   '<Default Extension="xml" ContentType="application/xml"/>' +
   `<Override PartName="/${wbPart}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/></Types>`
 
+/**
+ * The entry of a package part: `parts/` and its name, a segment that starts with `.` or `%`
+ * written `%2E…` or `%25…` (folder writers keep away from dot-files: `_rels/.rels` is
+ * `parts/_rels/%2Erels`).
+ */
+export const partEntry = (part: string): string =>
+  'parts/' +
+  part
+    .split('/')
+    .map((s) =>
+      s.startsWith('.') ? '%2E' + s.slice(1) : s.startsWith('%') ? '%25' + s.slice(1) : s,
+    )
+    .join('/')
+export const partOfEntry = (entry: string): string =>
+  entry
+    .slice(6)
+    .split('/')
+    .map((s) =>
+      s.startsWith('%2E') ? '.' + s.slice(3) : s.startsWith('%25') ? '%' + s.slice(3) : s,
+    )
+    .join('/')
+
 // ---- names.txt ----
 const NAME_LINE =
   /^(\*|[a-km-z2-9]{6}) ("(?:[^"\\]|\\.)*")(?: \{((?:[^}"]|"(?:[^"\\]|\\.)*")*)\})? = ("(?:[^"\\]|\\.)*")$/
@@ -115,7 +137,7 @@ export function workbookToFiles(wb: Workbook, withCache: boolean): GladsheetFile
         .map(([p, m]) => `${p}\t${m}`)
         .join('\n') + '\n',
     )
-  for (const [p, text] of wb.parts) put('parts/' + p, text)
+  for (const [p, text] of wb.parts) put(partEntry(p), text)
   for (const [m, data] of wb.media) files.set(m, data)
   return files
 }
@@ -223,7 +245,7 @@ export function filesToWorkbook(files: GladsheetFiles): ReadFiles {
     ? readNames(text('names.txt'), new Set(sheets.map((s) => s.id)))
     : []
   const parts = new Map<string, string>()
-  for (const [n, d] of files) if (n.startsWith('parts/')) parts.set(n.slice(6), dec(d))
+  for (const [n, d] of files) if (n.startsWith('parts/')) parts.set(partOfEntry(n), dec(d))
   // a file written by hand may leave out the workbook shell, the package relationships and the
   // content types: the reader knows them
   if (!parts.has(meta.workbookPart)) parts.set(meta.workbookPart, DEFAULT_WORKBOOK)

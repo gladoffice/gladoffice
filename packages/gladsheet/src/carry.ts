@@ -12,7 +12,12 @@ const sigOf = (it: RowItem): string =>
     ? 'r' + JSON.stringify(it.attrs) + '|' + it.cells.map(cellText).join('\n')
     : 'g' + it.gap
 
-/** Give every sheet its id: previous sheets by name, then by position; else derived. */
+/**
+ * Give every sheet its id: previous sheets by name, then by position; a new sheet's id is
+ * derived from its name (so two branches that add a sheet of one name write one file). Order
+ * keys are carried too: a kept sheet keeps its key while the keys stay increasing, a new sheet
+ * gets one between its neighbours (or 1000 after the last).
+ */
 export function assignSheetIds(
   sheets: Omit<Sheet, 'id'>[],
   prev: Sheet[],
@@ -32,11 +37,26 @@ export function assignSheetIds(
   })
   for (const s of sheets) {
     const p = partner.get(s)
-    const id =
-      p && !used.has(p.id) ? p.id : freshId(used, prev.length ? undefined : 'sheet:' + s.name)
-    used.add(id)
-    ;(s as Sheet).id = id
+    if (p && !used.has(p.id)) used.add(((s as Sheet).id = p.id))
   }
+  for (const s of sheets) if (!(s as Sheet).id) (s as Sheet).id = freshId(used, 'sheet:' + s.name)
+  // order keys
+  let last = 0
+  sheets.forEach((s, i) => {
+    const p = partner.get(s)
+    if (p && p.order > last) s.order = p.order
+    else {
+      const next = sheets.slice(i + 1).find((t) => (partner.get(t)?.order ?? 0) > last)
+      const bound = next ? partner.get(next)!.order : Infinity
+      s.order =
+        bound - last > 1000
+          ? last + 1000
+          : bound - last > 1
+            ? Math.floor((last + bound) / 2)
+            : last + 1
+    }
+    last = s.order
+  })
   return partner
 }
 

@@ -90,6 +90,8 @@ export interface OrdersOptions {
   /** extra cells on the Summary sheet */
   summary?: Record<string, Value>
   names?: { name: string; ref: string }[]
+  /** a sheet added at a position (0: before Orders) */
+  added?: { at: number; name: string; cells: Record<string, Value> }
 }
 
 /**
@@ -119,20 +121,22 @@ export function orders(o: OrdersOptions = {}): Book {
   const last = r - 1
   cells[`C${r + 1}`] = 'Total'
   cells[`D${r + 1}`] = { v: `=SUM(D3:D${last})`, s: 2 }
-  return {
-    sheets: [
-      { name: 'Orders', cells },
-      {
-        name: 'Summary',
-        cells: {
-          A1: 'Total',
-          B1: `=Orders!D${r + 1}`,
-          A2: 'Prepared by',
-          A3: 'Checked by',
-          ...(o.summary ?? {}),
-        },
+  const sheets: Book['sheets'] = [
+    { name: 'Orders', cells },
+    {
+      name: 'Summary',
+      cells: {
+        A1: 'Total',
+        B1: `=Orders!D${r + 1}`,
+        A2: 'Prepared by',
+        A3: 'Checked by',
+        ...(o.summary ?? {}),
       },
-    ],
+    },
+  ]
+  if (o.added) sheets.splice(o.added.at, 0, { name: o.added.name, cells: o.added.cells })
+  return {
+    sheets,
     merges: { Orders: ['A1:D1'] },
     ...(o.names ? { names: o.names } : {}),
   }
