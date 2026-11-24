@@ -58,7 +58,7 @@ const unescFormula = (s: string) =>
     c === 'n' ? '\n' : c === 'r' ? '\r' : c === 't' ? '\t' : c,
   )
 
-export function valueText(c: Cell): string {
+function valueText(c: Cell): string {
   switch (c.kind) {
     case undefined:
       return ''
@@ -177,7 +177,7 @@ const REL_KEYS = new Set(['id', 'type', 'target', 'mode'])
 const COLS_LINE = /^([A-Z]{1,3})(?::([A-Z]{1,3}))?(?: (.*))?$/
 const MERGE_LINE = /^[A-Z]{1,3}\d+(?::[A-Z]{1,3}\d+)?$/
 
-export interface ReadSheet {
+interface ReadSheet {
   sheet: Omit<Sheet, 'id'>
   /** repairs made on read (duplicate row ids) */
   warnings: GladsheetIssue[]
@@ -331,7 +331,7 @@ export function readSheetText(text: string, path: string): ReadSheet {
 }
 
 /** The row numbers are the positions. */
-export function numberRows(sections: Section[]): void {
+function numberRows(sections: Section[]): void {
   for (const s of sections) {
     if (s.t !== 'rows') continue
     let n = 0

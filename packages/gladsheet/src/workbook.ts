@@ -8,7 +8,7 @@ import { ID } from './ids'
 
 export const GLADSHEET_SCHEMA = 1
 
-export interface WorkbookJson {
+interface WorkbookJson {
   format: 'gladsheet'
   schema: number
   /** the workbook's name */

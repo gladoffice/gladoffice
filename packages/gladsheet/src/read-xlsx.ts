@@ -51,7 +51,7 @@ const WINDOW_NOISE = new Set([
   'firstSheet',
 ])
 
-export interface ReadXlsx {
+interface ReadXlsx {
   wb: Omit<Workbook, 'sheets'> & { sheets: Omit<Sheet, 'id'>[] }
   /** the sheet index the workbook opens on */
   activeIndex: number

@@ -6,7 +6,7 @@
 import { colLetters, colNumber } from './a1'
 
 /** a reference within this many rows of the formula's own row is written relative */
-export const NEAR = 8
+const NEAR = 8
 
 const STR = `"(?:[^"]|"")*"`
 const SHEET_NAME = `(?:'(?:[^']|'')+'|[A-Za-z0-9_.\\u0080-\\uffff]+)`
@@ -69,7 +69,7 @@ const DEC = new RegExp(
  * A1 text. Inserting a row next to a formula, or inside the range it sums, then leaves the
  * stored text unchanged.
  */
-export function toRelative(text: string, row: number): string {
+function toRelative(text: string, row: number): string {
   const one = (tok: string) => {
     if (tok.startsWith('$')) return tok
     const d = Number(tok) - row

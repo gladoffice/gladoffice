@@ -11,7 +11,7 @@ import { ID, freshId } from './ids'
 import { isRow, rowsOf, type Sheet, type Workbook } from './model'
 import type { GladsheetFiles } from './index'
 
-export interface Mark {
+interface Mark {
   id: string
   sid: string
   path: string
@@ -27,10 +27,10 @@ export interface Mark {
   lines: [string, string][]
 }
 
-export const MARK_ENTRY = /^marks\/([a-km-z2-9]{6})\/([a-km-z2-9]{6})\.txt$/
+const MARK_ENTRY = /^marks\/([a-km-z2-9]{6})\/([a-km-z2-9]{6})\.txt$/
 const AFTER = /^(start|[a-km-z2-9]{6})$/
 
-export function markText(m: Mark): string {
+function markText(m: Mark): string {
   const out = [`${m.kind} after ${m.after.join(' ')}`]
   for (let i = 0; i < m.rows.length; i += 10) out.push('rows ' + m.rows.slice(i, i + 10).join(' '))
   if (m.deleted) out.push(`deleted ${m.deleted}`)
@@ -42,7 +42,7 @@ export function markText(m: Mark): string {
 }
 
 /** Read a mark strictly; throws GladsheetError (`syntax`, `conflict`) with the line. */
-export function parseMark(text: string, path: string): Mark {
+function parseMark(text: string, path: string): Mark {
   const [, sid, id] = MARK_ENTRY.exec(path)!
   const lines = text.split('\n')
   if (lines[lines.length - 1] === '') lines.pop()
@@ -126,7 +126,7 @@ export function currentMove(marks: Mark[]): string | undefined {
 }
 
 /** A sheet whose marks the check reports. */
-export function flagged(marks: Mark[]): boolean {
+function flagged(marks: Mark[]): boolean {
   const cur = currentMove(marks)
   return cur === undefined || marks.some((m) => m.kind === 'refs' && m.after[0] !== cur)
 }

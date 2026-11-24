@@ -2,18 +2,18 @@
 // Ids of sheets, rows and marks: 6 characters of a 32-symbol alphabet without look-alikes.
 import { sha256 } from '@gladoffice/gladformat'
 
-export const ID_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789'
+const ID_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789'
 export const ID = /^[a-km-z2-9]{6}$/
 
 /** an id derived from `seed`: the same on every machine (a first import) */
-export function derivedId(seed: string): string {
+function derivedId(seed: string): string {
   const h = sha256(seed)
   let out = ''
   for (let i = 0; i < 6; i++) out += ID_ALPHABET[parseInt(h.slice(i * 2, i * 2 + 2), 16) % 32]
   return out
 }
 
-export function randomId(): string {
+function randomId(): string {
   const b = crypto.getRandomValues(new Uint8Array(6))
   let out = ''
   for (const x of b) out += ID_ALPHABET[x % 32]

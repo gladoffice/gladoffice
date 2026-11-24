@@ -96,7 +96,7 @@ export const recordOfFile = (text: string): string =>
     .map((l) => l + '\n')
     .join('')
 
-export interface ReadStyles {
+interface ReadStyles {
   /** cellXfs index -> style name */
   byIndex: string[]
   /** the styles shell: styles.xml without the global tables, cellStyleXfs inlined */
