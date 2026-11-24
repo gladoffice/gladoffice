@@ -30,6 +30,12 @@
             "text": "**Outros visualizadores**, na página inicial, lista os dez visualizadores e a opção **Hex**, que mostra os bytes de qualquer arquivo, independentemente do tipo (**Abrir um arquivo em hexadecimal**)."
           },
           {
+            "text": "A biblioteca de modelos mostra primeiro os modelos que provavelmente interessam a mais pessoas. Os modelos para uma ocasião específica sobem na lista conforme a data se aproxima: a partir de seis semanas antes de grandes datas como Natal, Ano-Novo Chinês, Black Friday ou Diwali, de duas semanas antes da maioria das outras datas e de uma semana antes dos dias internacionais e de conscientização. Os modelos de uma data celebrada só em algumas regiões sobem menos nas demais, com base no idioma do navegador. A ordem é calculada no seu navegador; nenhum dado é enviado."
+          },
+          {
+            "text": "Sem termos de busca, as bibliotecas de imagens, recursos SVG e efeitos sonoros mostram todo o conteúdo, categoria por categoria. Dentro de cada categoria, os itens usados em mais modelos vêm primeiro, seguidos pelos mais recentes. Nas buscas, os resultados mais relevantes aparecem primeiro."
+          },
+          {
             "text": "Você pode ocultar ou mover qualquer cartão ou seção da página inicial. Os itens ocultos ficam no menu **Ocultos**. Em Configurações › **Restaurar layout padrão da página inicial**, você volta ao layout da primeira visita."
           },
           {
@@ -92,6 +98,23 @@
           },
           {
             "text": "Verificar ortografia e Traduzir slide, na barra de ferramentas de slides, consultam um provedor diretamente. Por isso, essas opções ficam ocultas quando o provedor selecionado é um agente local."
+          }
+        ]
+      },
+      {
+        "h2": "Copiar o prompt para sua própria ferramenta de IA",
+        "paragraphs": [
+          "Algumas assinaturas de IA não permitem o uso da ferramenta por outro aplicativo, mas você pode colar um prompt nela por conta própria. Em **Configurações de IA**, escolha o provedor **Copiar o prompt para minha própria ferramenta de IA (conectada ao GladOffice via MCP)**. O GladOffice não envia nenhuma solicitação de IA nem inicia um agente. Cada ação de IA, inclusive Enviar no painel de IA, copia um prompt para você colar na sua ferramenta. A ferramenta lê e edita o documento aberto por meio do servidor MCP do GladOffice."
+        ],
+        "list": [
+          {
+            "text": "O prompt identifica a aba aberta e, se houver algo selecionado, a seleção. Ele indica quais ferramentas do GladOffice usar e termina com o seu pedido. Nunca contém o texto do documento: a ferramenta de IA faz a leitura por conta própria. Cada alteração é feita na aba aberta e pode ser revertida com Desfazer."
+          },
+          {
+            "text": "Uma janela mostra o prompt. Você pode editá-lo e usar **Copiar novamente** para copiá-lo de novo. A janela se fecha após 5 segundos, a menos que você deixe o ponteiro sobre ela ou digite nela. Se a cópia falhar, a janela avisa e permanece aberta."
+          },
+          {
+            "text": "Sua ferramenta de IA precisa do conector do GladOffice, configurado com `npx gladoffice setup`, e a aba do GladOffice deve permanecer aberta. Se a ferramenta não conseguir acessar a aba, o prompt pede que ela explique a você como estabelecer a conexão. Com esse provedor, assim como com um agente local, as opções Verificar ortografia, Traduzir slide e Gerar código semântico ficam ocultas. O aplicativo móvel não oferece esse provedor."
           }
         ]
       },

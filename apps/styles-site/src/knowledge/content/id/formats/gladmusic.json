@@ -1,6 +1,6 @@
 {
   "title": "Berkas GLADMUSIC: format lagu GladOffice | GladOffice",
-  "description": "Berkas .gladmusic memuat lagu GladOffice: not, akor, trek, instrumen, dan campuran dalam JSON terbaca. Kenali isi serta cara membuka dan mengonversinya.",
+  "description": "Berkas .gladmusic memuat lagu GladOffice: not, akor, trek, instrumen, dan hasil mixing dalam teks ringkas dan jelas. Lihat isi, cara membuka, dan konversinya.",
   "h1": "GLADMUSIC",
   "name": "Partitur musik GladOffice",
   "lead": "`.gladmusic` adalah berkas yang disimpan aplikasi Musik & partitur. Seluruh lagu tersimpan, dari not dan simbol akor hingga semua pengaturan instrumen, sehingga bunyinya sama di mana saja.",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Jenis berkas",
-      "value": "Teks JSON UTF-8 dengan JSON Schema yang dipublikasikan"
+      "value": "JSON UTF-8 dengan satu string teks ringkas untuk mencatat not dalam tiap birama"
     },
     {
       "label": "Versi",
-      "value": "Skema 1 hingga 4; setiap berkas memakai versi terendah yang dapat memuatnya"
+      "value": "Satu versi, skema 1"
     }
   ],
   "sections": [
@@ -54,7 +54,7 @@
       "h2": "Alasan memakai format sendiri",
       "paragraphs": [
         "MusicXML, MIDI, dan ABC masing-masing hanya memuat sebagian lagu GladOffice. Tidak satu pun menyimpan simbol akor penggerak grup pengiring, pengaturan synthesizer, atau campurannya. `.gladmusic` menyimpan semuanya, dan aplikasi mengekspor format lain saat diperlukan.",
-        "JSON ditulis dengan kunci berurutan tetap dan satu not per baris, sehingga dua versi lagu mudah dibandingkan dengan diff teks. Pemeriksaan ketat menolak kunci tak dikenal atau nilai tidak mungkin, lalu menunjukkan lokasi kesalahan."
+        "Berkas ini memakai struktur JSON kecil untuk trek, bagian lagu, dan pengaturan. Not dalam setiap birama ditulis sebagai satu baris teks pendek, misalnya `C4/4 E4/4 G4/2`. Ukuran berkasnya kira-kira seperempat ukuran berkas yang memakai satu objek JSON per not. Jika Anda mengubah satu birama, hanya satu baris yang berubah dalam perbandingan teks. Pemeriksaan ketat menolak berkas yang berisi kunci tak dikenal atau nilai yang tidak mungkin, lalu menunjukkan letak kesalahannya."
       ]
     },
     {
@@ -119,11 +119,11 @@
     },
     {
       "q": "Bisakah saya mengedit .gladmusic di editor teks?",
-      "a": "Bisa, karena berupa JSON. Aplikasi memeriksa berkas secara ketat saat dibuka dan menyebut lokasi kesalahan; ikuti skema yang dipublikasikan."
+      "a": "Bisa. Berkasnya berupa teks biasa dan merupakan JSON yang valid, sehingga bisa dibuka dengan alat JSON apa pun. Not ditulis memakai notasi singkat yang dijelaskan dalam spesifikasi format. Saat membuka berkas, aplikasi memeriksanya secara ketat dan menunjukkan letak setiap kesalahan."
     },
     {
       "q": "Apakah GladOffice versi lama dapat membuka berkas saya?",
-      "a": "Aplikasi menyimpan dengan skema terendah yang dapat memuat lagu Anda. Berkas yang memerlukan skema baru ditolak aplikasi lama dengan pesan versi tidak didukung, alih-alih dibuka secara keliru."
+      "a": "Setiap berkas mencantumkan versi format yang dipakai. Jika aplikasi tidak mengenali versi itu, aplikasi menolak berkas dan menampilkan pesan bahwa versinya tidak didukung, bukan membukanya secara keliru."
     }
   ],
   "related": [

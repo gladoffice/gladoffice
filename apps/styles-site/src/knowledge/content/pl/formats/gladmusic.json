@@ -1,6 +1,6 @@
 {
   "title": "Plik GLADMUSIC: format utworów GladOffice | GladOffice",
-  "description": ".gladmusic to utwór GladOffice: nuty, akordy, ścieżki, instrumenty i miks w czytelnym JSON. Poznaj zawartość, otwieranie i konwersję.",
+  "description": "Plik .gladmusic to utwór GladOffice: nuty, akordy, ścieżki, instrumenty i miks w zwięzłym, czytelnym zapisie. Zobacz, jak go otworzyć lub przekonwertować.",
   "h1": "GLADMUSIC",
   "name": "Zapis nutowy GladOffice",
   "lead": "`.gladmusic` to plik zapisywany przez aplikację Muzyka i nuty. Zawiera cały utwór, od nut i symboli akordów po wszystkie ustawienia instrumentów, więc wszędzie brzmi tak samo.",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Rodzaj pliku",
-      "value": "Tekst JSON w UTF-8 z opublikowanym JSON Schema"
+      "value": "JSON w kodowaniu UTF-8; nuty każdego taktu są zapisane w jednym krótkim ciągu tekstowym"
     },
     {
       "label": "Wersje",
-      "value": "Schemat od 1 do 4; każdy plik używa najniższego, który go mieści"
+      "value": "Jedna wersja, schemat 1"
     }
   ],
   "sections": [
@@ -54,7 +54,7 @@
       "h2": "Po co własny format",
       "paragraphs": [
         "MusicXML, MIDI i ABC przechowują tylko części utworu GladOffice. Żaden nie zapisuje symboli akordów sterujących zespołem akompaniującym, ustawień syntezatora ani miksu. `.gladmusic` zachowuje wszystko, a aplikacja eksportuje inne formaty, gdy ich potrzebujesz.",
-        "JSON jest zapisywany z kluczami w stałej kolejności i każdą nutą w jednym wierszu, więc łatwo porównać dwie wersje utworu narzędziem do różnic tekstowych. Ścisła kontrola odrzuca plik z nieznanymi kluczami lub niemożliwymi wartościami i wskazuje miejsce błędu."
+        "Plik zawiera niewielką strukturę JSON opisującą ścieżki, części utworu i ustawienia. Nuty każdego taktu zajmują jeden krótki wiersz tekstu, np. `C4/4 E4/4 G4/2`. Taki plik zajmuje około czterech razy mniej miejsca niż zapis z osobnym obiektem JSON dla każdej nuty. Po zmianie jednego taktu w porównaniu tekstowym widać różnicę tylko w jednym wierszu. Ścisła walidacja odrzuca pliki z nieznanymi kluczami lub niedozwolonymi wartościami i wskazuje miejsce błędu."
       ]
     },
     {
@@ -119,11 +119,11 @@
     },
     {
       "q": "Czy mogę edytować .gladmusic w edytorze tekstu?",
-      "a": "Tak, to JSON. Aplikacja ściśle sprawdza plik przy otwieraniu i wskazuje miejsce każdego błędu, więc trzymaj się opublikowanego schematu."
+      "a": "Tak. To zwykły tekst i poprawny dokument JSON, więc otworzy go każde narzędzie do obsługi JSON. Nuty zapisano w skróconej notacji opisanej w specyfikacji formatu. Przy otwieraniu aplikacja dokładnie sprawdza plik i wskazuje miejsce każdego błędu."
     },
     {
       "q": "Czy starszy GladOffice otworzy mój plik?",
-      "a": "Aplikacja zapisuje najniższy schemat mieszczący utwór. Plik wymagający nowszego schematu jest odrzucany przez starszą aplikację z komunikatem o nieobsługiwanej wersji, zamiast otwierać się błędnie."
+      "a": "Każdy plik podaje wersję formatu, której używa. Jeśli aplikacja jej nie zna, zamiast nieprawidłowo otworzyć plik, odmawia jego otwarcia i wyświetla komunikat o nieobsługiwanej wersji."
     }
   ],
   "related": [

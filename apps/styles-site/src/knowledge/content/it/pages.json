@@ -30,6 +30,12 @@
             "text": "Nella Home, sotto **Altri visualizzatori**, trovi i dieci visualizzatori e **Esadecimale**, che mostra qualsiasi file come sequenza di byte, a prescindere dal formato (**Apri un file in esadecimale**)."
           },
           {
+            "text": "La raccolta dei modelli mostra per primi quelli che probabilmente serviranno a più persone. I modelli per una ricorrenza salgono nell’elenco quando si avvicina la data: sei settimane prima per le ricorrenze principali, come Natale, il Capodanno cinese, il Black Friday o Diwali; due settimane prima per la maggior parte delle altre; una settimana prima per le giornate internazionali o di sensibilizzazione. Le ricorrenze osservate solo in alcune regioni salgono meno nelle altre, in base alla lingua del browser. L’ordine viene calcolato nel browser, senza inviare alcun dato."
+          },
+          {
+            "text": "Se non cerchi niente, le raccolte di immagini, risorse SVG ed effetti sonori mostrano tutti gli elementi, una categoria dopo l’altra. In ogni categoria vengono prima quelli usati nel maggior numero di modelli, poi quelli più recenti. Se effettui una ricerca, i risultati più pertinenti vengono per primi."
+          },
+          {
             "text": "Puoi nascondere o spostare le schede e le sezioni della Home. Trovi gli elementi nascosti nel menu **Nascosti**; per tornare alla disposizione iniziale scegli Impostazioni › **Ripristina la disposizione predefinita della Home**."
           },
           {
@@ -92,6 +98,23 @@
           },
           {
             "text": "Controlla ortografia e Traduci diapositiva, nella barra degli strumenti della diapositiva, contattano direttamente un provider. Per questo non sono visibili quando il provider è un agente locale."
+          }
+        ]
+      },
+      {
+        "h2": "Copia il prompt nel tuo strumento AI",
+        "paragraphs": [
+          "Alcuni abbonamenti AI non consentono l’accesso da altre app, ma puoi comunque incollare un prompt manualmente. In **Impostazioni AI** scegli come fornitore **Copia il prompt per il mio strumento AI (collegato a GladOffice tramite MCP)**. GladOffice non invia richieste all’AI e non avvia agenti. Ogni azione AI, incluso Invia nel pannello AI, copia un prompt da incollare nel tuo strumento AI, che legge e modifica il documento aperto tramite il server MCP di GladOffice."
+        ],
+        "list": [
+          {
+            "text": "Il prompt indica la scheda aperta e, se hai selezionato qualcosa, la selezione. Specifica quali strumenti di GladOffice usare e termina con la tua richiesta. Non contiene mai il testo del documento: lo strumento AI lo legge direttamente. Ogni intervento dello strumento è una modifica nella scheda aperta e puoi annullarlo con Annulla."
+          },
+          {
+            "text": "Una finestra mostra il prompt. Puoi modificarlo e copiarlo di nuovo con **Copia di nuovo**. La finestra si chiude dopo 5 secondi, a meno che non ci porti sopra il puntatore o non inizi a scriverci. Se la copia non riesce, la finestra lo segnala e resta aperta."
+          },
+          {
+            "text": "Il tuo strumento AI richiede il connettore GladOffice, che puoi configurare con `npx gladoffice setup`. La scheda di GladOffice deve restare aperta. Se lo strumento non la raggiunge, il prompt gli chiede di spiegarti come collegarti. Con questo fornitore, come con un agente locale, i comandi Controlla ortografia, Traduci diapositiva e Genera codice semantico sono nascosti. Questo fornitore non è disponibile nell’app mobile."
           }
         ]
       },

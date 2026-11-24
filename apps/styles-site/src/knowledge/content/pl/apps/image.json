@@ -36,17 +36,17 @@
     {
       "glyph": "layers",
       "title": "Warstwy, maski i style warstw",
-      "text": "Dodawaj, powielaj, przestawiaj, ukrywaj, grupuj i scalaj warstwy. Każda ma własne krycie i jeden z 16 trybów mieszania. Możesz używać masek i warstw dopasowania. **Styl warstwy** dodaje cień zewnętrzny, obrys, poświatę zewnętrzną lub nakładkę koloru. Każdy z tych efektów pozostaje na warstwie przy dalszych zmianach."
+      "text": "Dodawaj, powielaj, przestawiaj, ukrywaj, grupuj i scalaj warstwy. Każda ma własne krycie i jeden z 16 trybów mieszania. Możesz używać masek i warstw dopasowania. Polecenie **Styl warstwy** pozwala dodać cień, obrys, poświatę zewnętrzną lub nakładkę koloru. Efekt dostosowuje się do każdej kolejnej zmiany. Kłódka obok ikony oka blokuje wszelkie zmiany pikseli i położenia warstwy, dopóki jej nie odblokujesz. Zablokowaną warstwę nadal możesz zaznaczać, ukrywać, przenosić na liście i zmieniać jej nazwę. Format PSD zachowuje blokadę. Tryb mieszania i krycie warstwy znajdziesz nad listą."
     },
     {
       "glyph": "lasso",
       "title": "Zaznaczenia",
-      "text": "Prostokąt, elipsa, lasso, lasso wielokątne, lasso magnetyczne, zaznaczanie według koloru i szybkie zaznaczanie oraz Zaznaczenie › Zaznacz obiekt. Pióro rysuje ścieżkę, którą można zmienić w zaznaczenie, wypełnienie lub obrys. Shift dodaje do zaznaczenia, Alt odejmuje."
+      "text": "Masz do wyboru zaznaczenie prostokątne i eliptyczne, lasso zwykłe, wielokątne i magnetyczne, zaznaczanie według koloru, szybkie zaznaczanie oraz polecenie Zaznaczenie › Zaznacz obiekt. Piórem narysujesz ścieżkę, którą możesz zmienić w zaznaczenie, wypełnienie lub obrys. Z klawiszem Shift dodajesz obszar do zaznaczenia, a z Alt go odejmujesz. Zaznaczenie jest częścią historii: polecenia Cofnij i Ponów przywracają jego kontur razem z pikselami. Nowe zaznaczenie można cofnąć jako osobny krok."
     },
     {
       "glyph": "brush",
       "title": "Pędzle i narzędzia malarskie",
-      "text": "Pędzel, gumka, rozmazywanie, wiadro z farbą, gradient, kształty, rozmycie, wyostrzanie, rozjaśnianie i ściemnianie. Nacisk pióra zmienia rozmiar pędzla."
+      "text": "Pędzel, gumka, rozmazywanie, wiadro z farbą, gradient, kształty, rozmycie, wyostrzanie, rozjaśnianie i ściemnianie. Nacisk pióra zmienia rozmiar pędzla. W narzędziach pędzlowych wskaźnik ma kształt obrysu pędzla i uwzględnia jego rozmiar oraz aktualne powiększenie. Opcja **Wygładzanie** sprawia, że kreska podąża za wskaźnikiem jak na sznurku. Dzięki temu jest płynna, nawet gdy drży ci ręka. Przy 0 % malujesz dokładnie w miejscu wskaźnika."
     },
     {
       "glyph": "bandage",
@@ -69,6 +69,11 @@
       "text": "**Obraz › Rozpoznaj tekst (OCR)…** odczytuje tekst z zaznaczenia lub całego obrazu w jednym z 21 języków. Angielski jest zawsze rozpoznawany dodatkowo. Skopiuj wynik jednym kliknięciem lub użyj opcji **Dodaj jako warstwy tekstowe**, aby otrzymać po jednej edytowalnej warstwie na wiersz, nad oryginałem. Wybrany język jest zapamiętywany i podpowiadany również przy uruchomieniu OCR w aplikacji PDF."
     },
     {
+      "glyph": "move",
+      "title": "Przesuwanie, wklejanie i zmiana powiększenia",
+      "text": "Gdy używasz narzędzia Przesuwanie i naciskasz przycisk myszy na obszarze roboczym, wybierasz najwyższą warstwę z widocznym pikselem pod wskaźnikiem. Nie zwalniając przycisku, przeciągnij ją w inne miejsce. Przytrzymaj Ctrl (⌘ na Macu), aby zamiast niej przesunąć aktywną warstwę. Jeśli masz zaznaczenie, przeciągasz zaznaczone piksele. Wklejony obraz staje się aktywną warstwą. Jeśli jest poza widokiem, widok przesuwa się, aby go pokazać. Element skopiowany w tym edytorze po wklejeniu trafia w pierwotne miejsce. **Edycja › Wklej w tym samym miejscu** (Ctrl+Shift+V) zachowuje te współrzędne w dowolnym obrazie. Narzędzia Rączka i Lupa znajdziesz na dolnym pasku obok ustawień powiększenia. Nadal możesz je wybrać klawiszami H i Z. Przytrzymaj przycisk lupy, aby wybrać powiększanie lub pomniejszanie."
+    },
+    {
       "glyph": "crop",
       "title": "Kadrowanie, obracanie, zmiana rozmiaru i deformowanie",
       "text": "Kadruj w dowolnych lub stałych proporcjach i prostuj obraz o maksymalnie 45°. **Obraz › Obróć o kąt…** obraca obraz o dowolny kąt i powiększa obszar roboczy, aby go pomieścić. Polecenia Rozmiar obrazu…, Rozmiar obszaru roboczego… i Dopasuj obszar roboczy do zawartości pozwalają je dostosować. W narzędziu Przesunięcie polecenie **Przekształć** (Ctrl+Alt+Shift+T) skaluje warstwę lub zmienia perspektywę przez przeciągnięcie narożników. **Deformuj** wygina warstwę za pomocą siatki, a Filtr › Skraplanie pozwala przesuwać piksele, tworzyć wiry, zwężać i wybrzuszać obraz."
@@ -76,12 +81,12 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Korekcja kolorów i filtry",
-      "text": "Menu Obraz zawiera polecenia Jasność/Kontrast, Odcień/Nasycenie, Krzywe, Poziomy, Balans kolorów, Czarno-biały, Filtr fotograficzny, Mikser kanałów, Kolor selektywny, Temperatura i zabarwienie, HSL według koloru, Próg, Mapa gradientu, Odwróć kolory i Usuń nasycenie, z podglądem na żywo. Większość jest dostępna również jako warstwy dopasowania, które można później edytować. Menu Filtr udostępnia rozmycia, maskę wyostrzającą, filtr górnoprzepustowy, szum, medianę, mozaikę, wytłoczenie i wykrywanie krawędzi."
+      "text": "W menu Obraz znajdziesz opcje Jasność/kontrast, Barwa/nasycenie, Krzywe, Poziomy, Balans kolorów, Czerń i biel, Filtr fotograficzny, Mikser kanałów, Kolor selektywny, Temperatura i odcień, HSL według koloru, Próg, Mapa gradientu, Odwróć kolory i Usuń nasycenie. Efekt widać na bieżąco. Większości tych korekt możesz też używać jako warstw dopasowania i później je zmieniać. Menu Filtr zawiera rozmycia, Maskę wyostrzającą, Filtr górnoprzepustowy, Szum, Medianę, Pikselizację, Płaskorzeźbę i Znajdź krawędzie. Każdy suwak z liczbą na pasku opcji oraz w oknach dopasowań, filtrów i stylu warstwy jest polem liczbowym. Wpisz wartość lub naciśnij strzałkę, aby rozwinąć suwak."
     },
     {
       "glyph": "type",
       "title": "Tekst",
-      "text": "Kliknij i pisz dowolną czcionką z listy, w dowolnym rozmiarze i kolorze, z pogrubieniem lub bez, poziomo lub pionowo, z obrysem i cieniem. Tekst tworzy osobną warstwę."
+      "text": "Kliknij, aby pisać poziomo lub od góry do dołu. Wybierz dowolny rozmiar i kolor tekstu, włącz lub wyłącz pogrubienie, dodaj obrys i cień. **Czcionka** otwiera taki sam selektor jak w edytorze grafiki wektorowej SVG: możesz przeszukiwać wszystkie czcionki GladOffice oraz te na swoim urządzeniu. Pole tekstowe pozostaje otwarte podczas zmiany opcji, a tekst staje się osobną warstwą."
     },
     {
       "glyph": "film",

@@ -36,17 +36,17 @@
     {
       "glyph": "layers",
       "title": "Lớp, mặt nạ và kiểu lớp",
-      "text": "Thêm, nhân bản, đổi thứ tự, ẩn, nhóm và gộp các lớp. Mỗi lớp có độ mờ đục riêng và một trong 16 chế độ hòa trộn. Bạn có thể dùng mặt nạ và lớp điều chỉnh. **Kiểu lớp** thêm bóng đổ, viền, quầng sáng ngoài hoặc lớp phủ màu; hiệu ứng tự cập nhật theo những chỉnh sửa sau đó."
+      "text": "Bạn có thể thêm, nhân bản, đổi thứ tự, ẩn, nhóm và gộp các lớp. Mỗi lớp có độ mờ đục riêng và dùng một trong 16 chế độ hòa trộn. Bạn có thể dùng mặt nạ và lớp điều chỉnh. **Kiểu lớp** thêm bóng đổ, nét viền, quầng sáng ngoài hoặc lớp phủ màu; các hiệu ứng này tự cập nhật khi bạn chỉnh sửa tiếp. Biểu tượng khóa cạnh biểu tượng con mắt của lớp ngăn mọi thay đổi đối với điểm ảnh và vị trí của lớp cho đến khi bạn mở khóa. Bạn vẫn có thể chọn, ẩn, đổi tên và đổi thứ tự lớp đã khóa trong danh sách. PSD giữ nguyên trạng thái khóa. Chế độ hòa trộn và độ mờ đục nằm phía trên danh sách lớp."
     },
     {
       "glyph": "lasso",
       "title": "Vùng chọn",
-      "text": "Hình chữ nhật, elip, dây chọn, Lasso đa giác, Lasso từ tính, chọn theo màu, chọn nhanh và Chọn › Chọn chủ thể. Công cụ Bút vẽ đường dẫn có thể thành vùng chọn, vùng tô hoặc nét viền. Shift thêm vào vùng chọn, Alt bớt đi."
+      "text": "Tạo vùng chọn bằng hình chữ nhật, elip, lasso, lasso đa giác, lasso từ tính, chọn theo màu, chọn nhanh hoặc Chọn › Chọn chủ thể. Dùng công cụ Bút để vẽ đường dẫn rồi chuyển thành vùng chọn, vùng tô hoặc nét viền. Giữ Shift để thêm vào vùng chọn, Alt để bớt đi. Vùng chọn cũng được lưu trong lịch sử: Hoàn tác và Làm lại khôi phục cả đường bao lẫn điểm ảnh. Mỗi vùng chọn mới là một bước có thể hoàn tác riêng."
     },
     {
       "glyph": "brush",
       "title": "Cọ và công cụ tô vẽ",
-      "text": "Cọ, tẩy, làm nhòe, thùng sơn, chuyển sắc, hình dạng, làm mờ, làm nét, làm sáng và làm tối. Áp lực bút thay đổi cỡ cọ."
+      "text": "Các công cụ gồm cọ, tẩy, làm nhòe, thùng sơn, chuyển sắc, hình dạng, làm mờ, làm nét, làm sáng và làm tối. Lực nhấn bút làm thay đổi cỡ cọ. Khi dùng các công cụ cọ, con trỏ hiển thị đường viền cọ theo đúng cỡ cọ và mức thu phóng hiện tại. **Độ mượt** khiến nét vẽ đi sau con trỏ như được kéo bằng sợi dây, nên dù tay run, nét vẫn mượt. Ở mức 0 %, nét vẽ đi ngay theo con trỏ."
     },
     {
       "glyph": "bandage",
@@ -69,6 +69,11 @@
       "text": "**Ảnh › Nhận dạng văn bản (OCR)…** đọc văn bản trong vùng chọn hoặc trên toàn bộ ảnh bằng một trong 21 ngôn ngữ. Công cụ luôn đọc cả tiếng Anh. Sao chép kết quả chỉ bằng một lần nhấp hoặc chọn **Thêm dưới dạng lớp văn bản** để tạo một lớp văn bản chỉnh sửa được cho mỗi dòng, chồng lên bản gốc. Ứng dụng ghi nhớ ngôn ngữ đã chọn và dùng ngôn ngữ đó khi mở OCR trong ứng dụng PDF."
     },
     {
+      "glyph": "move",
+      "title": "Di chuyển, dán và thu phóng",
+      "text": "Với công cụ Di chuyển, nhấn vào khung vẽ để chọn lớp trên cùng có điểm ảnh nhìn thấy được dưới con trỏ, rồi kéo ngay để di chuyển lớp đó. Giữ Ctrl (⌘ trên Mac) nếu muốn di chuyển lớp đang hoạt động. Nếu có vùng chọn, thao tác kéo di chuyển các điểm ảnh đã chọn. Ảnh vừa dán trở thành lớp đang hoạt động; nếu ảnh nằm ngoài vùng nhìn thấy, khung nhìn tự dịch chuyển đến ảnh. Nội dung sao chép từ trình chỉnh sửa này được dán lại đúng chỗ đã sao chép. **Chỉnh sửa › Dán tại vị trí ban đầu** (Ctrl+Shift+V) giữ nguyên tọa độ đó khi dán vào bất kỳ ảnh nào. Công cụ Bàn tay và Thu phóng nằm ở thanh dưới cùng, cạnh các nút thu phóng; bạn vẫn có thể nhấn H và Z để chọn chúng. Nhấn giữ nút Thu phóng để chọn Phóng to hoặc Thu nhỏ."
+    },
+    {
       "glyph": "crop",
       "title": "Cắt, xoay, đổi kích thước và biến dạng",
       "text": "Cắt ảnh theo tỷ lệ tự do hoặc cố định và chỉnh thẳng tối đa 45°. **Ảnh › Xoay theo góc…** xoay ảnh một góc bất kỳ và mở rộng khung vẽ cho vừa ảnh. Các lệnh Kích thước ảnh…, Kích thước khung vẽ… và Chỉnh khung vẽ vừa nội dung dùng để đổi kích thước. Với công cụ Di chuyển, **Biến đổi** (Ctrl+Alt+Shift+T) đổi tỷ lệ lớp hoặc cho phép kéo các góc để đổi phối cảnh. **Biến dạng** uốn lớp theo lưới. Bộ lọc › Hóa lỏng dùng để đẩy, xoáy, làm co lại và làm phồng."
@@ -76,12 +81,12 @@
     {
       "glyph": "sliders-horizontal",
       "title": "Điều chỉnh màu và bộ lọc",
-      "text": "Menu Ảnh có Độ sáng/Tương phản, Sắc độ/Độ bão hòa, Đường cong, Mức, Cân bằng màu, Đen trắng, Bộ lọc ảnh, Trộn kênh, Màu chọn lọc, Nhiệt độ và sắc ám, HSL theo màu, Ngưỡng, Bản đồ chuyển màu, Đảo ngược màu và Khử bão hòa. Bạn có thể xem trước ngay khi điều chỉnh. Hầu hết lệnh cũng dùng được dưới dạng lớp điều chỉnh để thay đổi về sau. Menu Bộ lọc có các hiệu ứng làm mờ, Mặt nạ làm nét, Lọc thông cao, nhiễu, Trung vị, Pixel hóa, Dập nổi và Tìm đường biên."
+      "text": "Trong trình đơn Ảnh, bạn có thể xem trước trực tiếp các điều chỉnh: Độ sáng/Tương phản, Sắc độ/Độ bão hòa, Đường cong, Mức, Cân bằng màu, Đen trắng, Bộ lọc ảnh, Bộ trộn kênh, Màu chọn lọc, Nhiệt độ và sắc thái, HSL theo màu, Ngưỡng, Bản đồ chuyển sắc, Đảo màu và Khử bão hòa. Hầu hết cũng dùng được dưới dạng lớp điều chỉnh để bạn sửa lại sau. Trình đơn Bộ lọc có các bộ lọc làm mờ, Mặt nạ làm nét, Thông cao, Nhiễu, Trung vị, Điểm ảnh hóa, Dập nổi và Tìm cạnh. Trên thanh tùy chọn cũng như trong các hộp thoại điều chỉnh, bộ lọc và Kiểu lớp, mỗi thanh trượt có số cũng là một ô nhập số: gõ giá trị hoặc nhấn mũi tên để mở thanh trượt."
     },
     {
       "glyph": "type",
       "title": "Văn bản",
-      "text": "Nhấp để gõ bằng bất kỳ phông nào trong danh sách, với cỡ và màu bất kỳ, đậm hoặc thường, ngang hoặc từ trên xuống, kèm viền và bóng. Văn bản trở thành lớp riêng."
+      "text": "Nhấp để nhập chữ với cỡ và màu tùy ý, chữ đậm hay thường, theo chiều ngang hoặc từ trên xuống, có thể thêm nét viền và bóng đổ. **Phông chữ** dùng cùng bộ chọn phông như trình chỉnh sửa Vectơ SVG: bạn có thể tìm tất cả phông của GladOffice và các phông trên thiết bị. Hộp văn bản vẫn mở khi bạn thay đổi tùy chọn, và văn bản trở thành một lớp riêng."
     },
     {
       "glyph": "film",

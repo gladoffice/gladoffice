@@ -1,6 +1,6 @@
 {
   "title": "Soubor GLADMUSIC: formát skladeb GladOffice | GladOffice",
-  "description": "Soubor .gladmusic je skladba GladOffice: noty, akordy, stopy, nástroje a mix v čitelném JSON. Zjistěte, co obsahuje a jak ho otevřít či převést.",
+  "description": "Soubor .gladmusic obsahuje skladbu GladOffice: noty, akordy, stopy, nástroje a mix v krátkém, čitelném zápisu. Zjistěte, jak ho otevřít nebo převést.",
   "h1": "GLADMUSIC",
   "name": "Hudební partitura GladOffice",
   "lead": "`.gladmusic` je soubor, který ukládá aplikace Hudba a noty. Obsahuje celou skladbu od not a akordových značek po všechna nastavení nástrojů, takže se všude přehrává stejně.",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Druh souboru",
-      "value": "Text JSON v UTF-8 se zveřejněným schématem JSON"
+      "value": "JSON v kódování UTF-8 s jediným krátkým textovým řetězcem pro noty každého taktu"
     },
     {
       "label": "Verze",
-      "value": "Schéma 1 až 4; každý soubor používá nejnižší verzi, která jeho obsah pojme"
+      "value": "Jedna verze, schéma 1"
     }
   ],
   "sections": [
@@ -54,7 +54,7 @@
       "h2": "Proč vlastní formát",
       "paragraphs": [
         "MusicXML, MIDI a ABC zachovávají každý jen část skladby GladOffice. Žádný neukládá akordové značky řídící doprovodnou kapelu, nastavení syntezátoru ani mix. `.gladmusic` zachovává vše a aplikace ostatní formáty exportuje, když je potřebujete.",
-        "JSON se zapisuje s klíči v pevném pořadí a každou notou na jednom řádku, takže dvě verze skladby lze snadno porovnat textovým rozdílem. Přísné kontroly odmítnou soubor s neznámými klíči nebo nemožnými hodnotami a označí místo chyby."
+        "Soubor tvoří malá struktura JSON pro stopy, části skladby a nastavení. Noty každého taktu jsou zapsány na jednom krátkém řádku, například `C4/4 E4/4 G4/2`. Soubor zabere přibližně čtvrtinu místa oproti zápisu s jedním objektem JSON na notu. Změna jediného taktu se při porovnání textu projeví na jediném řádku. Přísná kontrola odmítne soubor s neznámými klíči nebo nepřípustnými hodnotami a uvede místo chyby."
       ]
     },
     {
@@ -119,11 +119,11 @@
     },
     {
       "q": "Mohu soubor .gladmusic upravovat v textovém editoru?",
-      "a": "Ano, je to JSON. Aplikace soubor při otevření důkladně kontroluje a označí místo případné chyby, proto se držte zveřejněného schématu."
+      "a": "Ano. Je to prostý text a platný dokument JSON, takže ho otevře každý nástroj pro práci s JSON. Noty používají krátký zápis popsaný ve specifikaci formátu. Při otevření aplikace soubor důkladně zkontroluje a u každé chyby uvede, kde se nachází."
     },
     {
       "q": "Otevře můj soubor starší GladOffice?",
-      "a": "Aplikace ukládá nejnižší schéma, které pojme vaši skladbu. Soubor vyžadující novější schéma starší aplikace odmítne zprávou o nepodporované verzi, místo aby ho otevřela nesprávně."
+      "a": "Každý soubor uvádí, jakou verzi formátu používá. Pokud aplikace tuto verzi nezná, soubor odmítne s hlášením o nepodporované verzi, aby ho neotevřela chybně."
     }
   ],
   "related": [

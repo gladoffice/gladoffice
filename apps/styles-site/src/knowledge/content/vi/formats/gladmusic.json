@@ -1,6 +1,6 @@
 {
   "title": "Tệp GLADMUSIC: định dạng bài nhạc GladOffice | GladOffice",
-  "description": ".gladmusic là bài nhạc GladOffice: nốt, hợp âm, rãnh, nhạc cụ, bản phối trong JSON đọc được. Tìm hiểu nội dung, cách mở và chuyển đổi.",
+  "description": "Tệp .gladmusic chứa bài nhạc GladOffice: nốt, hợp âm, rãnh, nhạc cụ và bản phối dưới dạng văn bản gọn, dễ đọc. Xem nội dung, cách mở và chuyển đổi tệp.",
   "h1": "GLADMUSIC",
   "name": "Bản nhạc GladOffice",
   "lead": "`.gladmusic` là tệp ứng dụng Âm nhạc và bản nhạc lưu. Chứa toàn bài, từ nốt, ký hiệu hợp âm đến mọi cài đặt nhạc cụ, nên phát giống nhau ở mọi nơi.",
@@ -19,11 +19,11 @@
     },
     {
       "label": "Loại tệp",
-      "value": "Văn bản JSON UTF-8 với JSON Schema được công bố"
+      "value": "JSON UTF-8, mỗi ô nhịp dùng một chuỗi văn bản ngắn để ghi các nốt"
     },
     {
       "label": "Phiên bản",
-      "value": "Lược đồ 1 đến 4; mỗi tệp dùng bản thấp nhất chứa được nó"
+      "value": "Một phiên bản, lược đồ 1"
     }
   ],
   "sections": [
@@ -54,7 +54,7 @@
       "h2": "Vì sao có định dạng riêng",
       "paragraphs": [
         "MusicXML, MIDI và ABC chỉ chứa một phần bài nhạc GladOffice. Không định dạng nào lưu ký hiệu hợp âm điều khiển ban nhạc đệm, cài đặt bộ tổng hợp hay bản phối. `.gladmusic` giữ tất cả; ứng dụng xuất các định dạng khác khi bạn cần.",
-        "JSON ghi các khóa theo thứ tự cố định, mỗi nốt một dòng, để so sánh hai phiên bản bài nhạc rõ ràng bằng công cụ so sánh văn bản. Kiểm tra nghiêm ngặt từ chối tệp có khóa lạ hoặc giá trị không hợp lệ và nêu vị trí lỗi."
+        "Tệp dùng một cấu trúc JSON nhỏ để lưu các rãnh, đoạn nhạc và cài đặt. Các nốt trong mỗi ô nhịp được ghi trên một dòng ngắn, chẳng hạn `C4/4 E4/4 G4/2`. Dung lượng chỉ bằng khoảng một phần tư so với cách dùng một đối tượng JSON cho mỗi nốt. Sửa một ô nhịp thì khi so sánh hai bản văn bản, bạn chỉ thấy một dòng thay đổi. Tệp có khóa không xác định hoặc giá trị bất khả thi sẽ bị từ chối khi kiểm tra và bạn sẽ thấy vị trí lỗi."
       ]
     },
     {
@@ -119,11 +119,11 @@
     },
     {
       "q": "Tôi có thể sửa .gladmusic bằng trình soạn văn bản không?",
-      "a": "Có, đó là JSON. Ứng dụng kiểm tra nghiêm ngặt khi mở và nêu vị trí mọi lỗi, nên hãy tuân theo lược đồ đã công bố."
+      "a": "Có. Đây là văn bản thuần túy và cũng là JSON hợp lệ, nên công cụ JSON nào cũng mở được. Các nốt dùng ký hiệu viết gọn được giải thích trong đặc tả định dạng. Khi mở tệp, ứng dụng kiểm tra chặt chẽ và chỉ rõ vị trí nếu có lỗi."
     },
     {
       "q": "GladOffice cũ có mở tệp của tôi không?",
-      "a": "Ứng dụng lưu theo lược đồ thấp nhất chứa được bài nhạc. Tệp cần lược đồ mới hơn bị ứng dụng cũ từ chối bằng thông báo không hỗ trợ phiên bản, thay vì mở sai."
+      "a": "Mỗi tệp đều ghi phiên bản định dạng đang dùng. Nếu ứng dụng không nhận ra phiên bản đó, ứng dụng sẽ từ chối mở và thông báo phiên bản không được hỗ trợ, thay vì mở sai nội dung."
     }
   ],
   "related": [
