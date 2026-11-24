@@ -1,0 +1,54 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# GladOffice and its alternatives
+
+Comparison tables of GladOffice's editors against the best-known alternatives, written on
+2026-11-24 at the owner's request. One file per category; this page gives the overview and
+the method.
+
+## Overview
+
+| Category | GladOffice editor | Compared with | GladOffice leads on | GladOffice lags on | Table |
+|---|---|---|---|---|---|
+| Office suite | the whole app | Microsoft 365, Google Workspace, LibreOffice, ONLYOFFICE, WPS Office, GenOffice | No account or tracking; local files; web, PWA and desktop from one code base; BYOK AI and MCP; libraries | Collaboration; maturity; mobile and macOS apps; Office fidelity proven by few users | [office-suite.md](office-suite.md) |
+| Creative suite | Design, Website & App, Video, Image, SVG, Music, Audio | Adobe Creative Cloud, Affinity, Canva, ArtCraft | Free, open, no account; office and creative work in one app; CC0 assets usable for any purpose | Generative AI; professional depth; collaboration | [creative-suite.md](creative-suite.md) |
+| Documents | Document | Word, Google Docs, LibreOffice Writer, WPS Writer | Privacy; web without sign-in; local version history; BYOK AI | Pagination fidelity; collaboration; mail merge in the UI | [documents.md](documents.md) |
+| Spreadsheets | Spreadsheet | Excel, Google Sheets, LibreOffice Calc, WPS Spreadsheets | Privacy; web without sign-in; BYOK AI | Dark theme gaps; no macro runtime; collaboration | [spreadsheets.md](spreadsheets.md) |
+| Presentations | Presentation | PowerPoint, Google Slides, Keynote, Canva, WPS Presentation, Slidev, Presenton, reveal.js | Animations incl. Morph and auto-animate; video and HyperFrames export; templates; BYOK AI | Collaboration; no built-in picture generation | [presentations.md](presentations.md) |
+| Design | Design | Canva, Figma, Adobe Express | No account; local files; large free template and CC0 picture library | Collaboration; brand kits; generative pictures | [design.md](design.md) |
+| Website & App | Website & App | Webflow, Framer, Wix, Figma Sites | Free; static export the user owns; works offline | No hosting, CMS, domains, e-commerce or custom code | [website-app.md](website-app.md) |
+| Video & motion | Video | After Effects, CapCut, Canva video, Remotion, HyperFrames, FilmCraft | Templates, music, TTS and 3D in one free editor; HyperFrames and Remotion export; no telemetry | Footage editing (cutting, keying, grading); free keyframes | [video-motion.md](video-motion.md) |
+| PDF | PDF | Acrobat, Foxit, Smallpdf, Stirling-PDF, LibreOffice Draw, PdfCraft | Local processing; OCR, redaction, signatures and Office conversion for free; sandboxed form scripts | XFA forms; collaboration | [pdf.md](pdf.md) |
+| Image | Image | Photoshop, Photopea, GIMP, PhotoCraft | Layers, masks, adjustment layers and PSD round trip in a free web app without ads; on-device AI fill | Depth against Photoshop; RAW only as preview; no CMYK; no generative fill from a prompt | [image.md](image.md) |
+| SVG vector | SVG Vector | Illustrator, Inkscape, Affinity, VectorCraft | Animation with bones and Lottie export; rigged asset library; safe SVG import | Print and prepress; depth of drawing tools | [svg-vector.md](svg-vector.md) |
+| Code & text | Code & Text | VS Code, Sublime Text, Notepad++ | Zero install, no telemetry; Markdown and CSV hand-off to Docs and Sheets | Not an IDE: no language servers, debugger, terminal, git or extensions | [code-text.md](code-text.md) |
+| Music (notation) | Music | MuseScore Studio, Sibelius, Flat.io | Web without sign-in; accompaniment and harmonizer; CC0 library; AI and MCP | Engraving depth; sampled sound; tablature; MuseScore import | [music-notation.md](music-notation.md) |
+| Audio | Audio | Audacity, Adobe Audition | Web without install; offline TTS; sound effects | Spectral editing; plug-ins | [audio.md](audio.md) |
+
+## Method
+
+- **Rows.** Every table has the same rows, then a few rows for its category:
+  open source / licence; price; web version; PWA; desktop app; mobile app; account
+  required; works offline; where files live; privacy (telemetry, ads, AI training);
+  security (do a stranger's file's scripts or macros run, and in what sandbox); main
+  formats; the category rows; AI features and bring-your-own-key; templates and assets;
+  languages; collaboration; notable limits.
+- **GladOffice column.** Always first, describing the Alpha as it is on the
+  `motion/batch37` branch, from the specs (`docs/spec/`), `README.md`, the shell registry
+  (`apps/web/src/shell-registry.ts`) and the generated conversion lists
+  (`packages/platform/src/conversions.json`). Gaps are stated plainly: Alpha, no
+  collaboration, no mobile app yet (an Android build is planned for Beta), desktop app for
+  Windows and Linux only (macOS planned for Beta).
+- **Other columns.** From web searches and vendor or project pages read on 2026-11-24.
+  Each file lists its sources. Prices are US list prices unless noted and change often;
+  where sources disagreed, the cell says so. Long-standing facts that were not re-checked
+  that day (for example a licence that has not changed in years) are written without a
+  source and may need a check before they are quoted outside.
+- **Unknowns.** "?" means we could not confirm the fact; "(?)" after a value means the
+  value is likely but not confirmed. Nothing in a "?" cell should be read as a no.
+- **Tone.** Facts only, no ranking. "Leads" and "lags" in the overview are relative to the
+  alternatives in the same table, not absolute judgements.
+- **Scope.** GenOffice, the upstream GladOffice is based on, appears in the office-suite
+  table as a compared product (owner decision, AGENTS.md). ArtCraft's apps are added where
+  one exists for a category and has a usable release (PhotoCraft, VectorCraft, FilmCraft,
+  PdfCraft); apps listed as "in development" are named in the notes only.
