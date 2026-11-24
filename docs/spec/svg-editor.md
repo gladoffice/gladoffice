@@ -107,11 +107,53 @@ Alpha ships it on, with no Preview label. With it off:
 - A saved file is an ordinary `.svg` that every browser shows, and plays when it is
   animated (CSS animations). It carries the editor's project model as JSON in `<metadata>`
   in a GladOffice namespace, so keyframes, easing, layer names, locked or hidden layers
-  and bones survive save and reopen. The metadata holds a hash of the artwork (the file
-  without the metadata). Opening reads the metadata when the hash still matches; otherwise
-  it imports the markup, keeping what the editor does not model, so changes made in
-  another app win over a stale model (a notice says when timeline animation was dropped).
-  An opened file saved without edits returns its original bytes.
+  and bones survive save and reopen. An opened file saved without edits returns its
+  original bytes.
+- **Git-friendly layout** (owner decision, 2026-11-24): the same project always saves to
+  the same bytes, laid out for git's line diffs and merges (`io/svg-file.ts`,
+  `io/svg-pretty.ts`, `@gladoffice/platform/json-lines`):
+  - the artwork one element per line, two spaces of indent per level, attributes in the
+    order the exporter writes them (fixed by the code, never sorted), a line break inside
+    an attribute value written as a space (what XML reads it as), numbers as the exporter
+    writes them (at most 6 decimals, the shortest text), LF line ends, no trailing spaces
+    and a final newline. The content of `<text>`, `<tspan>`, `<textPath>`, `<style>`,
+    `<script>`, `<title>`, `<desc>`, `<foreignObject>` and `<metadata>`, of an element with
+    `xml:space`, and of any element holding text, is written exactly as it is;
+  - the `<metadata>` element on the lines right after the root's start tag, the model's
+    JSON inside it in the layout `.glad`'s `document.json` uses: keys in a fixed order
+    (`version`, `id`, `type`, `name` first, the long lists `nodes`, `rootIds`, `tracks`,
+    `children`, `keyframes` last, the rest in code-point order), two spaces of indent, a
+    small object or list on one line (100 columns), every node, track and bone a field per
+    line and the lists of nodes, ids, tracks, keyframes, bones and IK one item per line;
+    `nodes` is keyed by id in code-point order, so two shapes added on two branches land
+    on different lines;
+  - ids are random UUIDs (`crypto.randomUUID`, no counter), and nothing records the time
+    of the save;
+  - no artwork hash: a single digest line changed by every edit would make every git merge
+    conflict. Whether the markup still matches the model is checked by writing the artwork
+    of the model again and comparing it with the file's (line ends read as LF). A file of
+    an earlier version that has a `hash` attribute is checked by its hash.
+- **When the markup and the model disagree** (changed in another app, merged by git with a
+  conflict resolved in the markup only, or written by another version of GladOffice; owner
+  decision, 2026-11-24): the model wins whenever its JSON parses and is valid, so the
+  timeline, bones and layer names are never lost, and a notice says so: "This drawing's
+  markup differs from the editor's own copy (changed in another app or merged by git). It
+  opened from the editor's copy, so its animation is kept; saving rewrites the markup."
+  with the action **Open the markup instead**, which replaces the drawing by an import of
+  the markup as one undoable step (Undo goes back to the model). A model that does not
+  parse or is not valid opens the markup, as any SVG; a file with unresolved merge
+  conflict markers is not well-formed XML and does not open. A design or video that
+  places such a file draws its markup still (the sampler uses only a model that matches).
+  Acceptance (`io/svg-file.test.ts`, `io/svg-git-merge.test.ts`): `the same project saves
+to the same bytes whatever its key order`, `the artwork is one element per line and
+text content stays as it was`, `a file whose markup differs opens from its model with a
+notice offering the markup`, `an old file with a matching hash opens from its model`, and
+  over real `git merge`s of two branches in a temporary repository: `edits to different
+shapes merge cleanly and open from the model`, `shapes added on both branches merge once
+the conflict on the top of the stack is resolved`, `one branch animates and the other
+recolours: the merged model keeps both`. Every animated sample, library asset and
+  fixture `saves, opens to an equal project and saves the same bytes again`
+  (`io/svg-roundtrip-corpus.test.ts`).
 - **Imported size:** the artboard takes the `viewBox`'s size; without one, the root's
   `width` and `height` in CSS px, with physical units converted as a browser does (96 px
   to the inch: `in`, `cm`, `mm`, `pt`, `pc`), so a drawing of `width="100mm"` keeps its
