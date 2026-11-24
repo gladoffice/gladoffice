@@ -132,6 +132,16 @@
       separatorBefore: !viewer,
       onSelect: onOpen,
     },
+    // a design's .glad folder, where the shell offers it (docs/spec/shell.md, Files › Folders)
+    ...(offer.openFolder
+      ? [
+          {
+            label: offer.openFolder,
+            command: 'file-menu.openFolder',
+            onSelect: shellRequest('gladoffice-open-folder-request'),
+          },
+        ]
+      : []),
     ...(offer.openWith.length > 1
       ? [
           {

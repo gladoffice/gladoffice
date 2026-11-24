@@ -213,6 +213,12 @@ export const tauriPickers: BrowserPickers = {
     if (!path) throw cancelled()
     return pathHandle(path)
   },
+  async showDirectoryPicker() {
+    const path = await invoke<string | null>('pick_folder')
+    if (!path) throw cancelled()
+    // a plain value: its files go through the folder commands (glad-folder-handle.ts)
+    return { kind: 'directory', name: path.split(/[\\/]/).pop() || path, path }
+  },
 }
 
 /**
@@ -235,7 +241,8 @@ export const documentPickers: BrowserPickers = {
  */
 export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
   const restore = <T>(store: StoreName, value: T): T => {
-    if (store !== 'handles' || !value) return value
+    // a folder's handle is stored as it is (a plain value)
+    if (store !== 'handles' || !value || 'handle' in (value as object)) return value
     const { id, path, uri, name } = value as unknown as {
       id: string
       path?: string
@@ -258,6 +265,7 @@ export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
         mutations.map((mutation) => {
           if (mutation.store !== 'handles' || !mutation.value) return mutation
           const { id, handle } = mutation.value as StoredHandle
+          if ('kind' in handle && handle.kind === 'directory') return mutation
           if ('uri' in handle) {
             const { uri, name } = handle as DocumentHandle
             return { ...mutation, value: { id, uri, name } }

@@ -431,6 +431,8 @@ export default {
     'علامة تبويب GladOffice أخرى تحظر تحديث التخزين. أغلق علامة التبويب تلك وحاول مرة أخرى.',
   errorUnsupported: 'هذا المتصفح لا يدعم هذا الإجراء.',
   errorWrongExtension: 'اختر اسم ملف ينتهي بـ .{extension}. تغيير الامتداد لا يحوّل الملف.',
+  errorNotGladFolder:
+    '«{name}» ليس مجلد تصميم من GladOffice. اختر مجلدًا فارغًا أو مجلدًا حفظ فيه GladOffice تصميمًا.',
   starFile: 'تمييز «{name}» بنجمة',
   unstarFile: 'إزالة النجمة من «{name}»',
   removeRecent: 'إزالة «{name}» من القائمة',
@@ -684,6 +686,8 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'محفوظات الإصدارات',
   versionHistoryMenu: 'محفوظات الإصدارات…',
+  openFolderMenu: 'فتح مجلد…',
+  'saveFormat_glad-folder': 'مجلد GladOffice (للاستخدام مع Git)',
   versionsNone:
     'لا توجد إصدارات بعد. في كل مرة تحفظ فيها هذا المستند، يُحتفظ بإصدار منه على هذا الجهاز.',
   versionPreview: 'معاينة',

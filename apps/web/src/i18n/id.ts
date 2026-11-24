@@ -440,6 +440,8 @@ export default {
   errorUnsupported: 'Browser ini tidak mendukung tindakan ini.',
   errorWrongExtension:
     'Pilih nama file yang diakhiri dengan .{extension}. Mengubah ekstensi tidak mengonversi file.',
+  errorNotGladFolder:
+    '“{name}” bukan folder desain GladOffice. Pilih folder kosong atau folder tempat GladOffice menyimpan desain.',
   starFile: 'Beri bintang pada “{name}”',
   unstarFile: 'Hapus bintang dari “{name}”',
   removeRecent: 'Hapus “{name}” dari daftar',
@@ -695,6 +697,8 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Riwayat versi',
   versionHistoryMenu: 'Riwayat versi…',
+  openFolderMenu: 'Buka folder…',
+  'saveFormat_glad-folder': 'Folder GladOffice (untuk Git)',
   versionsNone:
     'Belum ada versi. Setiap kali dokumen ini disimpan, satu versi dicatat di perangkat ini.',
   versionPreview: 'Pratinjau',

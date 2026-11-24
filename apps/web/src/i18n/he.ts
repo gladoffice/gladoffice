@@ -428,6 +428,8 @@ export default {
     'כרטיסיית GladOffice אחרת חוסמת עדכון של האחסון. יש לסגור את הכרטיסייה ההיא ולנסות שוב.',
   errorUnsupported: 'דפדפן זה אינו תומך בפעולה זו.',
   errorWrongExtension: 'בחר שם קובץ שמסתיים ב-.{extension}. שינוי הסיומת אינו ממיר את הקובץ.',
+  errorNotGladFolder:
+    '„{name}” אינה תיקיית עיצוב של GladOffice. בחר תיקייה ריקה או תיקייה שבה נשמר עיצוב באמצעות GladOffice.',
   starFile: 'סימון „{name}” בכוכב',
   unstarFile: 'הסרת הכוכב מ-„{name}”',
   removeRecent: 'הסרת „{name}” מהרשימה',
@@ -673,6 +675,8 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'היסטוריית גרסאות',
   versionHistoryMenu: 'היסטוריית גרסאות…',
+  openFolderMenu: 'פתח תיקייה…',
+  'saveFormat_glad-folder': 'תיקייה של GladOffice (לשימוש עם Git)',
   versionsNone: 'עדיין אין גרסאות. בכל שמירה של המסמך הזה נשמרת גרסה שלו במכשיר הזה.',
   versionPreview: 'תצוגה מקדימה',
   versionCompare: 'השוואה לגרסה הנוכחית',

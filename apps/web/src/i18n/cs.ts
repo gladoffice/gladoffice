@@ -441,6 +441,8 @@ export default {
   errorUnsupported: 'Tento prohlížeč tuto akci nepodporuje.',
   errorWrongExtension:
     'Zvolte název souboru končící na .{extension}. Změna přípony soubor nepřevede.',
+  errorNotGladFolder:
+    '„{name}“ není složka s designem GladOffice. Zvolte prázdnou složku nebo složku, do které GladOffice uložil design.',
   starFile: 'Označit „{name}“ hvězdičkou',
   unstarFile: 'Odebrat hvězdičku u „{name}“',
   removeRecent: 'Odebrat „{name}“ ze seznamu',
@@ -698,6 +700,8 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Historie verzí',
   versionHistoryMenu: 'Historie verzí…',
+  openFolderMenu: 'Otevřít složku…',
+  'saveFormat_glad-folder': 'Složka GladOffice (pro Git)',
   versionsNone:
     'Zatím žádné verze. Při každém uložení tohoto dokumentu se na tomto zařízení uchová jedna verze.',
   versionPreview: 'Náhled',

@@ -440,6 +440,8 @@ export default {
   errorUnsupported: 'Ta przeglądarka nie obsługuje tej akcji.',
   errorWrongExtension:
     'Wybierz nazwę pliku kończącą się na .{extension}. Zmiana rozszerzenia nie konwertuje pliku.',
+  errorNotGladFolder:
+    '„{name}” nie jest folderem projektu GladOffice. Wybierz pusty folder lub folder, w którym GladOffice zapisał projekt.',
   starFile: 'Oznacz „{name}” gwiazdką',
   unstarFile: 'Usuń gwiazdkę z „{name}”',
   removeRecent: 'Usuń „{name}” z listy',
@@ -700,6 +702,8 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Historia wersji',
   versionHistoryMenu: 'Historia wersji…',
+  openFolderMenu: 'Otwórz folder…',
+  'saveFormat_glad-folder': 'Folder GladOffice (do repozytorium Git)',
   versionsNone:
     'Nie ma jeszcze żadnych wersji. Przy każdym zapisie tego dokumentu jego wersja zostaje zachowana na tym urządzeniu.',
   versionPreview: 'Podgląd',

@@ -440,6 +440,8 @@ export default {
   errorUnsupported: 'Pelayar ini tidak menyokong tindakan ini.',
   errorWrongExtension:
     'Pilih nama fail yang berakhir dengan .{extension}. Menukar sambungan tidak menukar format fail.',
+  errorNotGladFolder:
+    '“{name}” bukan folder reka bentuk GladOffice. Pilih folder kosong atau folder yang telah digunakan oleh GladOffice untuk menyimpan reka bentuk.',
   starFile: 'Tandakan “{name}” dengan bintang',
   unstarFile: 'Alih keluar bintang daripada “{name}”',
   removeRecent: 'Alih keluar “{name}” daripada senarai',
@@ -697,6 +699,8 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Sejarah versi',
   versionHistoryMenu: 'Sejarah versi…',
+  openFolderMenu: 'Buka folder…',
+  'saveFormat_glad-folder': 'Folder GladOffice (untuk Git)',
   versionsNone:
     'Belum ada versi. Setiap kali dokumen ini disimpan, satu versi direkodkan pada peranti ini.',
   versionPreview: 'Pratonton',
