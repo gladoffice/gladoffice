@@ -1569,6 +1569,7 @@ export default {
     'Memuat turun penukar persembahan… {percent}',
   'Starting the presentation converter…': 'Memulakan penukar persembahan…',
   'Converting the presentation… {percent}': 'Menukar persembahan… {percent}',
+  'Opening slide {n} of {count}…': 'Membuka slaid {n} daripada {count}…',
   'The presentation conversion was cancelled.': 'Penukaran persembahan telah dibatalkan.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Membuka fail .ppt dan .odp memerlukan penukar dokumen, yang tidak tersedia di sini.',

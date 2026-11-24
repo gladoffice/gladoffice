@@ -1563,6 +1563,7 @@ export default {
     'プレゼンテーションコンバーターをダウンロードしています… {percent}',
   'Starting the presentation converter…': 'プレゼンテーションコンバーターを起動しています…',
   'Converting the presentation… {percent}': 'プレゼンテーションを変換しています… {percent}',
+  'Opening slide {n} of {count}…': '全{count}枚中{n}枚目のスライドを開いています…',
   'The presentation conversion was cancelled.': 'プレゼンテーションの変換がキャンセルされました。',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '.pptと.odpファイルを開くにはドキュメントコンバーターが必要ですが、ここでは利用できません。',

@@ -1563,6 +1563,7 @@ export default {
     '프레젠테이션 변환기를 다운로드하는 중… {percent}',
   'Starting the presentation converter…': '프레젠테이션 변환기를 시작하는 중…',
   'Converting the presentation… {percent}': '프레젠테이션을 변환하는 중… {percent}',
+  'Opening slide {n} of {count}…': '슬라이드 {count}개 중 {n}번째를 여는 중…',
   'The presentation conversion was cancelled.': '프레젠테이션 변환이 취소되었습니다.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '.ppt 및 .odp 파일을 열려면 문서 변환기가 필요하지만 여기서는 사용할 수 없습니다.',

@@ -1565,6 +1565,7 @@ export default {
   'Downloading the presentation converter… {percent}': 'Stahování převodníku prezentací… {percent}',
   'Starting the presentation converter…': 'Spouštění převodníku prezentací…',
   'Converting the presentation… {percent}': 'Převod prezentace… {percent}',
+  'Opening slide {n} of {count}…': 'Otevírá se snímek {n} z {count}…',
   'The presentation conversion was cancelled.': 'Převod prezentace byl zrušen.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Otevření souborů .ppt a .odp vyžaduje převodník dokumentů, který zde není k dispozici.',
