@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The engine side of the Sheets fidelity harness (tools/sheets-fidelity/README.md), run as a
- * child process of run.mjs, one per workbook, so a WebAssembly trap or a runaway recalculation
- * costs one file and a kill by pid ends it:
+ * The engine side of the Sheets fidelity harness (tools/sheets-fidelity/README.md), a child
+ * process of run.mjs, so that a WebAssembly trap or a runaway recalculation costs one file and a
+ * kill by pid ends it. `--serve` keeps it alive for many workbooks (loading the editor's 19 MB
+ * bundle costs more than most workbooks), one job at a time over the IPC channel; run.mjs
+ * replaces it after a timeout, a crash or a number of jobs. Without it, one workbook:
  *
  *   node tools/sheets-fidelity/engine.mjs <file.xlsx> <out dir> '<options json>'
  *
@@ -24,15 +26,18 @@ import { compareFormula, functionsOf, summarizeFormulas } from './score.mjs'
 import { buildEditorBundle } from './univer.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
-const [file, outDir, optionsJson = '{}'] = process.argv.slice(2)
-const options = {
+const SERVE = process.argv[2] === '--serve'
+const DEFAULTS = {
   engine: 'univer',
   univerTimeoutMs: 45_000,
   maxRows: 20_000,
   maxFormulas: 300_000,
   tolerance: 1e-9,
-  ...JSON.parse(optionsJson),
 }
+// the job in hand: set by `startJob` before the stages run
+let file
+let outDir
+let options
 
 /** The engine's own limits: cells a `read_range` and a `recalc_cells` may answer in one call. */
 const READ_CELLS = 50_000
@@ -40,9 +45,8 @@ const RECALC_CELLS = 20_000
 const MAX_COLUMNS = 2_000
 const INDEX_DEADLINE_MS = 120_000
 
-const result = { load: null, formulas: null, errors: [], ms: {} }
-const grid = { sheets: [] }
-mkdirSync(outDir, { recursive: true })
+let result
+let grid
 const flush = () => writeFileSync(join(outDir, 'engine.json'), JSON.stringify(result))
 const flushGrid = () => writeFileSync(join(outDir, 'grid.json'), JSON.stringify(grid))
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -146,7 +150,6 @@ async function loadEditor() {
  * (`editorText`) of what the editor shows.
  */
 async function editorStage({ editor, book, sheets, date1904, formulaCells, models }) {
-  let t = Date.now()
   const key = (sheet, row, column) => `${sheet}\u0000${row}\u0000${column}`
   const capped = formulaCells.length > options.maxFormulas
   const toCompare = capped ? formulaCells.slice(0, options.maxFormulas) : formulaCells
@@ -159,7 +162,7 @@ async function editorStage({ editor, book, sheets, date1904, formulaCells, model
   result.formulas.mode = calculate ? 'recalculated' : toCompare.length ? 'cached' : 'none'
   const answers = new Map()
   let unsupported = []
-  t = Date.now()
+  let t = Date.now()
   if (calculate) {
     try {
       const names = new Map(
@@ -251,7 +254,23 @@ async function editorStage({ editor, book, sheets, date1904, formulaCells, model
   lap('compare', t)
 }
 
+/** closes the open workbook's session once the job is done; a long-lived process keeps none */
+let closeSession = () => {}
+
 async function main() {
+  closeSession = () => {}
+  try {
+    await stages()
+  } finally {
+    try {
+      closeSession()
+    } catch {
+      // the session may be gone with a trap
+    }
+  }
+}
+
+async function stages() {
   const bytes = readFileSync(file)
   let t = Date.now()
   let book
@@ -264,6 +283,7 @@ async function main() {
   }
   const sheets = book.sheets.filter((s) => !s.chartSheet)
   const date1904 = book.date1904 === true
+  closeSession = () => engine.close(book.sessionId)
   result.load = {
     ok: true,
     ms: Date.now() - t,
@@ -475,14 +495,38 @@ async function main() {
   flushGrid()
 }
 
-const started = Date.now()
-try {
-  await main()
-} catch (error) {
-  fail('engine', error)
-} finally {
-  result.ms.total = Date.now() - started
-  flush()
+function startJob(job) {
+  file = job.file
+  outDir = job.outDir
+  options = { ...DEFAULTS, ...JSON.parse(job.options ?? '{}') }
+  result = { load: null, formulas: null, errors: [], ms: {} }
+  grid = { sheets: [] }
+  mkdirSync(outDir, { recursive: true })
+}
+
+/** One workbook: the stages of `main`, a crash kept as an error, the output files written. */
+async function runJob(job) {
+  startJob(job)
+  const started = Date.now()
+  try {
+    await main()
+  } catch (error) {
+    fail('engine', error)
+  } finally {
+    result.ms.total = Date.now() - started
+    flush()
+  }
+}
+
+if (SERVE) {
+  process.on('message', async (job) => {
+    await runJob(job)
+    process.send({ id: job.id, rss: process.memoryUsage().rss })
+  })
+  process.send({ ready: true })
+} else {
+  const [workbook, out, optionsJson = '{}'] = process.argv.slice(2)
+  await runJob({ file: workbook, outDir: out, options: optionsJson })
   try {
     engine.free()
   } catch {

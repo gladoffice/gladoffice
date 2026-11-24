@@ -66,6 +66,8 @@ export { FORMULA_MODE_MAX_CELLS }
 const TRIGGER_START = 'formula.mutation.set-trigger-formula-calculation-start'
 const NOTIFICATION = 'formula.mutation.set-formula-calculation-notification'
 const SETTLE_MS = 150
+/** workbooks recalculated so far by this process */
+let runs = 0
 
 /** Univer's own locale tag for the number-format pass (what `LocaleService.getCurrentLocale()` says for en-US). */
 const NUMFMT_LOCALE = LocaleType.EN_US
@@ -136,26 +138,32 @@ export async function recalculate({
   timeoutMs = 60_000,
 }) {
   const univer = new Univer({ logLevel: LogLevel.ERROR, locale: LocaleType.EN_US, locales: {} })
+  const patches = []
+  // Univer keeps caches keyed by unit and sheet ids: a workbook of its own ids shares none
+  const run = ++runs
   try {
     univer.registerPlugin(UniverFormulaEnginePlugin)
     univer.registerPlugin(UniverSheetsPlugin)
     univer.registerPlugin(UniverSheetsFormulaPlugin)
     const runtime = { univer, univerAPI: FUniver.newAPI(univer) }
-    installFormulaNullResultFix(runtime)
-    installFormulaLexerFix(runtime)
-    installCriteriaCompareCacheFix()
-    installIfsEmptySetFix(runtime)
-    installRateFallback(runtime)
-    installDateFunctions(runtime, () => date1904)
-    installCellFilenameFunction(runtime, () => path)
-    installSupportedFunctionProbe(runtime)
+    // some patches wrap Univer's own classes, which every workbook of a long-lived process shares
+    patches.push(
+      installFormulaNullResultFix(runtime),
+      installFormulaLexerFix(runtime),
+      installCriteriaCompareCacheFix(),
+      installIfsEmptySetFix(runtime),
+      installRateFallback(runtime),
+      installDateFunctions(runtime, () => date1904),
+      installCellFilenameFunction(runtime, () => path),
+      installSupportedFunctionProbe(runtime),
+    )
     const injector = univer.__getInjector()
     const functions = injector.get(IFunctionService)
 
     // the builtins land in the registry when the engine plugin is ready, which Univer reaches once a
     // unit exists: an empty one stands in while the data is prepared
     univer.createUnit(UniverInstanceType.UNIVER_SHEET, {
-      id: 'registry',
+      id: `registry-${run}`,
       name: 'registry',
       sheetOrder: ['s'],
       styles: {},
@@ -165,14 +173,14 @@ export async function recalculate({
       if (waited > 5000) throw new Error("Univer's function registry did not fill")
       await new Promise((resolve) => setTimeout(resolve, 20))
     }
-    injector.get(IUniverInstanceService).disposeUnit('registry')
+    injector.get(IUniverInstanceService).disposeUnit(`registry-${run}`)
 
     const cached = new Map()
     const kept = new Set()
     const sheetData = {}
     const sheetOrder = []
     sheets.forEach((sheet, index) => {
-      const id = `sheet-${index}`
+      const id = `sheet-${run}-${index}`
       sheetOrder.push(id)
       const cellData = {}
       let rows = 1
@@ -203,7 +211,7 @@ export async function recalculate({
       }
     })
     univer.createUnit(UniverInstanceType.UNIVER_SHEET, {
-      id: 'workbook',
+      id: `workbook-${run}`,
       name: 'workbook',
       sheetOrder,
       styles: {},
@@ -222,10 +230,10 @@ export async function recalculate({
       { onlyLocal: true },
     )
     await finished
-    const workbook = injector.get(IUniverInstanceService).getUnit('workbook')
+    const workbook = injector.get(IUniverInstanceService).getUnit(`workbook-${run}`)
     const results = new Map()
     sheets.forEach((sheet, index) => {
-      const worksheet = workbook.getSheetBySheetId(`sheet-${index}`)
+      const worksheet = workbook.getSheetBySheetId(`sheet-${run}-${index}`)
       for (const cell of sheet.cells) {
         if (!cell.formula) continue
         const id = key(sheet.name, cell.row, cell.column)
@@ -250,6 +258,7 @@ export async function recalculate({
     const unsupported = [...names].filter((name) => !functions.hasExecutor(name))
     return { results, unsupported }
   } finally {
+    for (const patch of patches) patch?.dispose?.()
     univer.dispose()
   }
 }

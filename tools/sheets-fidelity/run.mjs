@@ -22,9 +22,9 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { formatKind } from '@gladoffice/sheets-core/display-text'
 import { CorpusTimeout, noteProgress, withTimeout } from '../corpus/corpus.mjs'
-import { run } from '../docs-fidelity/lo.mjs'
 import { runFolder, TMP } from '../docs-fidelity/paths.mjs'
 import { readResults } from '../docs-fidelity/report.mjs'
+import { EngineHost } from './host.mjs'
 import { loSheets } from './lo.mjs'
 import { writeReport } from './report.mjs'
 import { buildEditorBundle } from './univer.mjs'
@@ -166,17 +166,11 @@ const firstLine = (error) =>
 
 const readJson = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null)
 
-/** The engine child for one file: its engine.json and grid.json, and how the process ended. */
-async function runEngine(row, dir, signal) {
-  const r = await run(
-    process.execPath,
-    ['--max-old-space-size=6144', ENGINE, row.abs, dir, ENGINE_OPTIONS],
-    // the editor's bundle is 19 MB of JavaScript: Node keeps its compiled code between the children
-    {
-      timeout: TIMEOUT_MS,
-      signal,
-      env: { ...process.env, NODE_COMPILE_CACHE: join(OUT, 'compile-cache') },
-    },
+/** The engine child's work on one file: its engine.json and grid.json, and how it ended. */
+async function runEngine(row, dir, worker, signal) {
+  const ended = await worker.host.run(
+    { file: row.abs, outDir: dir, options: ENGINE_OPTIONS },
+    { timeout: TIMEOUT_MS, signal },
   )
   let engine = null
   let grid = null
@@ -186,19 +180,6 @@ async function runEngine(row, dir, signal) {
   } catch {
     // cut off by a kill
   }
-  const ended =
-    r.code === 0
-      ? null
-      : r.killed
-        ? `engine killed after ${TIMEOUT_MS} ms`
-        : `engine exited ${r.code}: ${
-            r.stderr
-              .trim()
-              .split('\n')
-              .find((l) => /error|trap|unreachable|memory/i.test(l)) ??
-            r.stderr.trim().split('\n')[0] ??
-            ''
-          }`
   return { engine, grid, ended }
 }
 
@@ -232,7 +213,7 @@ async function processFile(row, worker, signal) {
       }
     }
     const [ours, lo] = await Promise.allSettled([
-      timed('engine', () => runEngine(row, join(work, 'engine'), signal)),
+      timed('engine', () => runEngine(row, join(work, 'engine'), worker, signal)),
       args['no-lo']
         ? Promise.resolve(null)
         : timed('lo', () =>
@@ -281,15 +262,24 @@ async function processFile(row, worker, signal) {
 }
 
 /** One worker: its own LibreOffice profile, files taken from the queue. */
+/** the engine children of the workers, which a stop or the end of the run kills */
+const hosts = new Set()
+
 async function runWorker(index, queue, controllers, progress) {
   const profile = join(OUT, 'lo-profile', String(index))
   const worker = {
     profile,
+    // the editor's bundle is 19 MB of JavaScript: Node keeps its compiled code between children
+    host: new EngineHost(ENGINE, {
+      ...process.env,
+      NODE_COMPILE_CACHE: join(OUT, 'compile-cache'),
+    }),
     resetProfile() {
       // a killed soffice leaves a profile that may not start again
       rmSync(profile, { recursive: true, force: true })
     },
   }
+  hosts.add(worker.host)
   for (let row = queue.shift(); row; row = queue.shift()) {
     noteProgress(row.path)
     const controller = new AbortController()
@@ -347,6 +337,7 @@ async function main() {
   const controllers = new Set()
   const stop = () => {
     for (const controller of controllers) controller.abort()
+    for (const host of hosts) host.stop()
     setTimeout(() => process.exit(130), 500)
   }
   process.on('SIGINT', stop)
@@ -368,6 +359,7 @@ async function main() {
       runWorker(i, queue, controllers, progress),
     ),
   )
+  for (const host of hosts) host.stop()
   if (!args['keep-work']) rmSync(join(OUT, 'work'), { recursive: true, force: true })
   if (!args['no-report']) {
     const summary = await writeReport(OUT, { worst: Number(args.worst) })
