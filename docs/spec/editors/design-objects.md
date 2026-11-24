@@ -396,11 +396,11 @@ turns a page address into a player address.
   content in place for this session only: selecting another element, leaving the page
   or reloading returns to the placeholder. The frame: an iframe embed in
   `sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"` (its own
-  origin, never the editor's), a snippet in the site's `embed-frame.html` (the snippet in
-  the address's fragment, which no server sees), sandboxed with only `allow-scripts` and
-  `allow-popups` (an opaque origin: the snippet can never reach the editor's storage;
-  the page's own policy in `_headers` lets it load its https scripts and drops the
-  site's COEP, where a `srcdoc` frame would take the editor's policy and load nothing), `referrerpolicy="strict-origin-when-cross-origin"` (players
+  origin, never the editor's), a snippet in the content origin's `embed` page (the snippet
+  sent by `postMessage` once the page says it is ready), sandboxed with only `allow-scripts`
+  and popups (an opaque origin on a site of its own: the snippet can never reach the
+  editor's storage; the page's own policy lets it load its https scripts and has no COEP,
+  where a `srcdoc` frame would take the editor's policy and load nothing), `referrerpolicy="strict-origin-when-cross-origin"` (players
   check the embedding origin), `credentialless`. The editor's page is cross-origin
   isolated (COEP `require-corp`), where another site's frame loads only as a
   `credentialless` frame (Chromium); a browser without it shows "This browser cannot
@@ -411,8 +411,8 @@ turns a page address into a player address.
   subdomains, and the origin the app runs on, a self-hosted copy included): with the
   iframe sandbox above it would keep the app's origin and reach its storage (2026-11-23
   audit; `refuses an iframe of the app's own pages`, `packages/artboard/src/embed/embed.test.ts`).
-  `embed-frame.html` keeps an opaque origin however it is opened (its policy's `sandbox`
-  directive) and writes the snippet only inside a frame
+  The `embed` page keeps an opaque origin however it is opened (its policy's `sandbox`
+  directive) and takes a snippet only from the app that framed it
   ([architecture.md](../architecture.md), Outside content).
 - **Present.** A deck's show draws the placeholder with its Preview button; clicking it
   loads the content on that slide (the click does not advance the show) until the slide

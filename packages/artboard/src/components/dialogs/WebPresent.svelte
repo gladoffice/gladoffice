@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { contentUrl } from '@gladoffice/ui/content-frame'
   import { untrack } from 'svelte'
   import { Maximize2, Minimize2, Moon, Sun, X } from 'lucide'
   import { htmlLang } from '@gladoffice/i18n'
@@ -15,13 +16,14 @@
   /**
    * Present for websites and apps (docs/spec/editors.md, Website & App design › Present):
    * the HTML export full screen, in a sandboxed frame that loads nothing. The frame page
-   * (`web-present.html`, beside the editor) receives each page and writes it; it tells
+   * (the content origin's `present` page; docs/spec/architecture.md, Outside content)
+   * receives each page and writes it; it tells
    * us about links and Esc. An app shows phone-sized, centred and scaled to fit.
    * A website's controls (owner decision, 2026-11-09): its light and dark look, when it
    * has both; full screen or a resizable window; exit.
    */
 
-  const FRAME = new URL('web-present.html', document.baseURI).href
+  const FRAME = contentUrl('present')
   /** the room an app keeps around its phone frame, on each side (px) */
   const MARGIN = 24
   /** the room the controls row keeps below the window (px) */
@@ -194,7 +196,7 @@
   $effect(() => {
     root.requestFullscreen?.().catch(() => undefined)
     const onMessage = (e: MessageEvent) => {
-      if (!frame || !site || e.source !== frame.contentWindow) return
+      if (!frame || !site || e.source !== frame.contentWindow || e.origin !== 'null') return
       const data = e.data as {
         type?: unknown
         href?: unknown

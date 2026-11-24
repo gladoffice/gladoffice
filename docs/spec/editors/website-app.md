@@ -251,14 +251,15 @@ ground colour exports one link that carries both, with no SVG`.
     element of the editor's own document would be fetched from the editor's server).
   - **The frame.** The page runs in a frame sandboxed to `allow-scripts` only (an opaque
     origin, so it cannot reach the editor, its storage or the user's files). The frame is
-    our own static page `web-present.html` (`apps/web/public/`), which receives each page
-    by `postMessage`, turns its inline scripts into `blob:` scripts and writes it. A
-    `srcdoc` or `blob:` frame cannot be used: it inherits the app's CSP, which forbids
-    inline scripts, and the export's pages need theirs. `web-present.html` has its own
-    CSP (`apps/web/public/_headers`): `default-src 'none'`, scripts only its own
-    bootstrap (by hash) and `blob:`, styles inline, pictures, clips and fonts only
-    `data:` and `blob:`, no connections, no forms, framed only by our own pages. The
-    desktop app's single CSP already allows `blob:` scripts.
+    our own static page, the content origin's `present` page
+    (`apps/web/usercontent/present.html`; [architecture.md](../architecture.md), Outside
+    content), which receives each page by `postMessage` from the editor alone, turns its
+    inline scripts into `blob:` scripts and writes it. A `srcdoc` or `blob:` frame cannot be
+    used: it inherits the app's CSP, which forbids inline scripts, and the export's pages
+    need theirs. The page has its own CSP (`apps/web/config/usercontent.ts`): `default-src
+'none'`, scripts only its own bootstrap (by hash) and `blob:`, styles inline, pictures,
+    clips and fonts only `data:` and `blob:`, no connections, no forms, framed only by the
+    app, `sandbox allow-scripts`.
   - **Links.** A link to another page of the site opens that page in the frame, from its
     top, or at the element it names; a link to an element of the same page scrolls there
     (docs/spec/motion/build-batches.md, 9.11, In-page links). A web, mail or phone link opens in a new tab, as in the export and the slide show
@@ -560,13 +561,13 @@ documents, and its dialog and the share picture's renderer load only when used.
   step; Cancel and Esc leave the document as it was.
 - **Export:** every page of a website's HTML export writes `<title>` as "<page> – <site
   title>" (the site title alone where the page has no name or the same one), `<html
-  lang>` (and `dir` from it), `<meta name="description">`, `og:type` `website`,
+lang>` (and `dir` from it), `<meta name="description">`, `og:type` `website`,
   `og:title`, `og:description`, `og:image`, `twitter:card` (`summary_large_image` with a
   picture, else `summary`) and `<link rel="icon">`. The pictures are files beside the pages
   (`share.<ext>`, `favicon.<ext>`). Without a site address they are named relatively, and
   there is no `og:url` or canonical link. With one, `og:image` and the favicon link are
   absolute (the address plus the file), and every page adds `og:url` and `<link
-  rel="canonical">` with its own absolute address (the home page: the site address
+rel="canonical">` with its own absolute address (the home page: the site address
   itself; another page: the address plus its file name). The default share
   picture is the first shown page's top at 1200 × 630 as a JPEG, drawn when the site is
   exported (not when presented); where it cannot be drawn there is no `og:image`. Decks,
@@ -577,13 +578,13 @@ documents, and its dialog and the share picture's renderer load only when used.
   is not one, is refused). It is taken on any
   document; only a website's export writes it.
 - **Acceptance:** `cleanSite keeps well-formed settings and drops the rest`, `a site
-  address is an http(s) address that ends in a slash`, `with a site address the head links
-  are absolute, with og:url and a canonical link`,
+address is an http(s) address that ends in a slash`, `with a site address the head links
+are absolute, with og:url and a canonical link`,
   `setSiteSettings writes the settings and refuses a malformed language`, `site settings
 survive a .glad round trip`, `the exported site carries its title, description, share
 picture, favicon and language`; E2E `e2e/web/design-site-settings.spec.ts` (`Website
 settings are saved with the website and written into its export`: the site address
-refused, then set, and the exported zip's home page with an absolute `og:image`).
+  refused, then set, and the exported zip's home page with an absolute `og:image`).
 
 ### Form submission
 
@@ -611,6 +612,6 @@ there is no default service and no built-in endpoint of anyone else. Part of Web
   (AGENTS.md, no third-party requests).
 - **Agent:** `setSiteSettings {form: {action, method?} | null}`.
 - **Acceptance** (`packages/artboard/src/site/forms.test.ts`): `a form address is an https,
-  http or mailto: address` (with the CSP each one gives), `the exported forms send to the address set in the site
-  settings`, `without an address the exported forms send nothing`; E2E
+http or mailto: address` (with the CSP each one gives), `the exported forms send to the address set in the site
+settings`, `without an address the exported forms send nothing`; E2E
   `e2e/web/design-site-forms.spec.ts` (`Website settings set where the forms send`).

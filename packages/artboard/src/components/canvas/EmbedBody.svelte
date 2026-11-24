@@ -7,7 +7,8 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { canvasHost } from './host'
   import { mediaIsStill } from '../../media/playing.svelte'
-  import { EMBED_REFERRER, embedOf, embedPlaceholderSvg } from '../../embed/embed'
+  import { contentFrame } from '@gladoffice/ui/content-frame'
+  import { EMBED_REFERRER, embedOf, embedPlaceholderSvg, snippetDocument } from '../../embed/embed'
   import { canPreviewEmbeds, embedPlace, embedUi } from '../../embed/preview.svelte'
 
   /**
@@ -52,26 +53,25 @@
     const f = document.createElement('iframe')
     if ('credentialless' in f)
       (f as HTMLIFrameElement & { credentialless: boolean }).credentialless = true
-    f.setAttribute(
-      'sandbox',
-      // a snippet's frame has no origin of its own: never the editor's
-      code.kind === 'iframe'
-        ? 'allow-scripts allow-same-origin allow-popups allow-presentation'
-        : 'allow-scripts allow-popups',
-    )
+    // a snippet's frame is on the content origin and has no origin of its own: never the editor's
+    if (code.kind === 'iframe')
+      f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-presentation')
     f.referrerPolicy = EMBED_REFERRER
     if (code.allow) f.setAttribute('allow', code.allow)
     if (code.allowFullscreen) f.allowFullscreen = true
     f.title = el.title || code.host || t('Embed')
     f.dataset.embedFrame = code.kind
     f.style.cssText = 'display:block;width:100%;height:100%;border:0;pointer-events:auto'
+    let stop = () => {}
     if (code.kind === 'iframe') f.src = code.src!
-    // a snippet runs in the site's embed frame page, whose own policy lets it load its
-    // scripts (a srcdoc frame would take the editor's); the code goes in the fragment
-    else
-      f.src = `${new URL('embed-frame.html', document.baseURI).href}#${encodeURIComponent(code.code)}`
+    // a snippet runs in the content origin's embed page, whose own policy lets it load its
+    // scripts (a srcdoc frame would take the editor's; architecture.md, Outside content)
+    else stop = contentFrame('embed', { html: snippetDocument(code.code) })(f)
     box.append(f)
-    return () => f.remove()
+    return () => {
+      stop()
+      f.remove()
+    }
   }
 </script>
 
