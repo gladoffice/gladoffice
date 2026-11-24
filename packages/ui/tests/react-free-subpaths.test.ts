@@ -61,7 +61,8 @@ describe('@gladoffice/ui React-free subpaths', () => {
       )
     })
     expect(missing).toEqual([])
-  })
+    // it reads every source file of the workspace: several seconds on a loaded machine
+  }, 60_000)
 
   it('never reach React or the root barrel', () => {
     const bad: string[] = []
