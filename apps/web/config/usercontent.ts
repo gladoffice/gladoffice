@@ -11,6 +11,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { buildSync } from 'esbuild'
 
 const SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), '../usercontent')
 const require = createRequire(import.meta.url)
@@ -25,13 +26,36 @@ export const DESKTOP_APP_ORIGINS = [
 ]
 
 /** the pages, by the name the app asks for */
-export type ContentPage = 'show' | 'embed' | 'present' | 'svg-run' | 'lottie'
+export type ContentPage =
+  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes'
 
 const write =
   'function (data) { document.open(); document.write(String(data.html)); document.close() }'
 const playLottie =
   'function (data) { document.body.style.margin = 0; lottie.loadAnimation({ container: document.body,' +
   " renderer: 'svg', loop: true, autoplay: true, animationData: data.animation }) }"
+
+/**
+ * The HyperFrames import's measuring script (packages/artboard, export/hyperframes/measure.ts)
+ * as one inline script that defines `gladofficeMeasure`; built once per process
+ */
+let measuring: string | undefined
+function measuringScript(): string {
+  measuring ??= buildSync({
+    entryPoints: [require.resolve('@gladoffice/artboard/export/hyperframes/measure')],
+    bundle: true,
+    write: false,
+    format: 'iife',
+    globalName: 'gladofficeMeasure',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    legalComments: 'none',
+    logLevel: 'silent',
+  }).outputFiles[0]!.text.trim()
+  return measuring
+}
+const measure = 'function (data) { gladofficeMeasure.answerParent(data) }'
 
 /** what may stay in every page's policy */
 const COMMON = "base-uri 'none'; form-action 'none'"
@@ -108,6 +132,15 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
         receiver(appOrigins, playLottie),
       ],
       scriptSources: "'unsafe-eval'",
+      policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
+      sandbox: 'allow-scripts',
+      isolated: true,
+    },
+    // a HyperFrames composition laid out and measured for the import (video.md, 5): our
+    // measuring script only; the composition, cleaned, becomes the page's own document and
+    // runs nothing (a frame of this sandboxed page would get an origin our script cannot read)
+    'measure-hyperframes': {
+      scripts: [inline(measuringScript()), receiver(appOrigins, measure)],
       policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
       sandbox: 'allow-scripts',
       isolated: true,

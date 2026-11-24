@@ -9,7 +9,8 @@
  */
 
 /** the content site's pages (config/usercontent.ts) */
-export type ContentPage = 'show' | 'embed' | 'present' | 'svg-run' | 'lottie'
+export type ContentPage =
+  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes'
 
 /** the sandbox each page is framed with; its own policy carries the same */
 export const CONTENT_SANDBOX: Readonly<Record<ContentPage, string>> = {
@@ -18,6 +19,7 @@ export const CONTENT_SANDBOX: Readonly<Record<ContentPage, string>> = {
   present: 'allow-scripts',
   'svg-run': 'allow-scripts',
   lottie: 'allow-scripts',
+  'measure-hyperframes': 'allow-scripts',
 }
 
 const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {}
