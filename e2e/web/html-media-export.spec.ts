@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url'
 import { createDocument, createPage, createText } from '../../packages/artboard/src/utils/factory'
 import { createMedia } from '../../packages/artboard/src/media/media'
 import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 const dataUrl = (file: string, mime: string) =>
   `data:${mime};base64,${readFileSync(resolve(repoRoot, file)).toString('base64')}`
@@ -42,12 +43,7 @@ test('a deck exported as HTML plays its video and audio', async ({ page, context
     }),
   ]
   deck.pages.push(second)
-  await dropFile(
-    page,
-    'Media.glad',
-    Buffer.from(JSON.stringify(deck)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Media.glad', gladBytes(deck), GLAD_MIME)
   const frame = await editor(page, 'slides')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Export design/ }).click()
@@ -105,12 +101,7 @@ test("a deck exported as HTML declares its text's language", async ({
   deck.pages[0]!.elements = [
     createText({ text: 'مرحبا بكم في معرض الكتاب السنوي', x: 100, y: 100, width: 800 }),
   ]
-  await dropFile(
-    page,
-    'Arabic.glad',
-    Buffer.from(JSON.stringify(deck)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Arabic.glad', gladBytes(deck), GLAD_MIME)
   const frame = await editor(page, 'slides')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Export design/ }).click()

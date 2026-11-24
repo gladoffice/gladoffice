@@ -14,10 +14,11 @@ import {
   type Page,
   type TestInfo,
 } from '@playwright/test'
-import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
+import { gladDocument } from './glad-file'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import { recolourSwatch } from '../../packages/ui/src/swatches'
 import { dropFile, editor, fallbackFileApis, featureSvg, featureSvgOff, repoRoot } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.setTimeout(240_000)
 
@@ -307,7 +308,7 @@ test.describe('provenance of an inserted library asset', () => {
     const download = await next
     const path = testInfo.outputPath(download.suggestedFilename())
     await download.saveAs(path)
-    const doc = parseGladOfficeFile(await readFile(path, 'utf8'))
+    const doc = await gladDocument(await readFile(path))
     const groups = doc.pages[0]!.elements.filter((el) => el.type === 'group')
     expect(groups).toHaveLength(1)
     expect(groups[0]).toMatchObject({ assetId: asset.id, assetPack: pack })
@@ -381,12 +382,7 @@ test.describe('Edit in the SVG Vector editor on any SVG picture', () => {
         height: 400,
       }),
     ]
-    await dropFile(
-      page,
-      'Deck.glad',
-      Buffer.from(JSON.stringify(doc)),
-      'application/vnd.gladoffice+json',
-    )
+    await dropFile(page, 'Deck.glad', gladBytes(doc), GLAD_MIME)
     const frame = await editor(page, 'slides')
     const element = frame.locator('.artboard-page-shell [data-el-id="icon"]')
     await expect(element).toBeVisible()

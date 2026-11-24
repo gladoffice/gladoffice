@@ -6,6 +6,7 @@ import { expect, test, type FrameLocator, type Locator, type Page } from '@playw
 import { createDocument, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis, featureVideo, featureVideoOff } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureVideo, featureVideoOff)
 
@@ -47,12 +48,7 @@ function video(): ArtboardDocument {
 async function open(page: Page): Promise<FrameLocator> {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    'Keyframes.glad',
-    Buffer.from(JSON.stringify(video())),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Keyframes.glad', gladBytes(video()), GLAD_MIME)
   const frame = await editor(page, 'design')
   await expect(frame.locator('[data-video-timeline]')).toBeVisible()
   return frame

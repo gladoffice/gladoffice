@@ -35,7 +35,7 @@ const MIME: Record<string, string> = {
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   ppt: 'application/vnd.ms-powerpoint',
   odp: 'application/vnd.oasis.opendocument.presentation',
-  glad: 'application/vnd.gladoffice+json',
+  glad: 'application/vnd.gladoffice.design+zip',
   pdf: 'application/pdf',
   yaml: 'application/yaml',
   toml: 'application/toml',

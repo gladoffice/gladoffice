@@ -22,9 +22,14 @@ import { debianVersion } from './deb-version.mjs'
 const config = readSources().config
 const mimeDefinition = `<!-- SPDX-License-Identifier: MIT -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/vnd.gladoffice+json">
+  <mime-type type="application/vnd.gladoffice.design+zip">
     <comment>GladOffice document</comment>
-    <sub-class-of type="application/json"/>
+    <sub-class-of type="application/zip"/>
+    <magic priority="70">
+      <match type="string" offset="0" value="PK\\003\\004">
+        <match type="string" offset="30" value="mimetypeapplication/vnd.gladoffice.design+zip"/>
+      </match>
+    </magic>
     <glob pattern="*.glad"/>
   </mime-type>
 </mime-info>
@@ -155,7 +160,7 @@ for (const [name, options, expected] of [
 for (const [name, customMime] of [
   ['missing', null],
   ['wrong glob', mimeDefinition.replace('*.glad', '*.json')],
-  ['wrong MIME type', mimeDefinition.replace('vnd.gladoffice+json', 'json')],
+  ['wrong MIME type', mimeDefinition.replace('vnd.gladoffice.design+zip', 'zip')],
   ['malformed XML', mimeDefinition.replace('</mime-info>', '')],
 ]) {
   test(`deb inspection rejects ${name} custom MIME metadata`, { skip: !hasDpkg }, () => {
@@ -264,7 +269,7 @@ for (const name of ['missing directory', 'missing root license', 'empty notices'
 }
 
 test(
-  'custom MIME definition compiles to a case-insensitive gladoffice glob and JSON superclass',
+  'custom MIME definition compiles to a case-insensitive gladoffice glob, ZIP superclass and magic',
   {
     skip:
       process.platform !== 'linux' || spawnSync('update-mime-database', ['-v']).error !== undefined,
@@ -283,11 +288,17 @@ test(
       assert.equal(result.status, 0, result.stderr)
       assert.match(
         readFileSync(join(directory, 'globs2'), 'utf8'),
-        /^50:application\/vnd\.gladoffice\+json:\*\.glad$/m,
+        /^50:application\/vnd\.gladoffice\.design\+zip:\*\.glad$/m,
       )
       assert.match(
         readFileSync(join(directory, 'subclasses'), 'utf8'),
-        /^application\/vnd\.gladoffice\+json application\/json$/m,
+        /^application\/vnd\.gladoffice\.design\+zip application\/zip$/m,
+      )
+      // a .glad without its name is still one: the stored mimetype first (design.md, The .glad file)
+      assert.ok(
+        readFileSync(join(directory, 'magic')).includes(
+          'mimetypeapplication/vnd.gladoffice.design+zip',
+        ),
       )
     } finally {
       rmSync(directory, { recursive: true, force: true })

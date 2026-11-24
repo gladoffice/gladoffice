@@ -157,7 +157,9 @@ A file no editor or viewer claims is never just refused.
 
 - **Sniffing** (`apps/web/src/unknown-file.ts`, the only module that decides; the shell
   calls it where `kindForFile` gave nothing). A table of magic bytes names the format:
-  ZIP (and, by its first entries, DOCX, XLSX, PPTX, EPUB, ODT, ODS, ODP, JAR/APK), PDF,
+  ZIP (and, by its first entries, DOCX, XLSX, PPTX, EPUB, ODT, ODS, ODP, JAR/APK, and a
+  `.glad` by its stored `mimetype`, which opens in Design: test "a .glad package without a
+  name or type opens in the design editor"; editors/design.md, The .glad file), PDF,
   PNG, JPEG, GIF, WebP, BMP, ICO, TIFF, PSD, HEIC/AVIF, MP4/MOV, WebM/MKV, MP3, WAV,
   FLAC, OGG, MIDI, 7z, RAR, gzip, TAR, TTF/OTF, WOFF, WOFF2, SQLite, ELF, PE (exe/dll),
   Mach-O, WASM, CFB (old Office), RTF, glTF binary (the whole GLB header: `glTF`, version 2,

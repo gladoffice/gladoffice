@@ -14,6 +14,7 @@ import {
   homeCardName,
 } from './helpers'
 import { homeCategories } from '../../apps/web/src/file-kind'
+import { gladDocument } from './glad-file'
 
 // the cards and counts below have SVG and Video in them; feature-off.spec.ts checks a build
 // without (architecture.md, Feature switches)
@@ -449,7 +450,7 @@ async function savedDesignSize(page: Page, testInfo: TestInfo): Promise<[number,
   const download = await next
   const path = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(path)
-  const doc = JSON.parse(await readFile(path, 'utf8')) as { width: number; height: number }
+  const doc = await gladDocument(await readFile(path))
   return [doc.width, doc.height]
 }
 

@@ -11,6 +11,7 @@ import type {
   GroupElement,
 } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { GLAD_MIME, gladBytes } from './glad-file'
 
 const fx = (effect: ElementAnimation['effect'], extra: Partial<ElementAnimation> = {}) =>
   ({ effect, duration: 1000, delay: 0, trigger: 'scroll', order: 0, ...extra }) as ElementAnimation
@@ -67,12 +68,7 @@ function siteDoc(): ArtboardDocument {
 async function present(page: Page, doc: ArtboardDocument): Promise<FrameLocator> {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(
-    page,
-    'Scroll.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Scroll.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'design')
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   await expect(frame.locator('[data-web-present="site"]')).toBeVisible()

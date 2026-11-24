@@ -23,6 +23,7 @@ import {
 } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 import { listHomeCards } from '../../apps/web/src/home-layout'
+import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
 
 async function designReady(page: Page) {
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
@@ -49,7 +50,7 @@ async function saveDesign(page: Page, testInfo: import('@playwright/test').TestI
   const path = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(path)
   expect(download.suggestedFilename()).toMatch(/\.glad$/)
-  return JSON.parse(await readFile(path, 'utf8')) as { pages?: unknown[] }
+  return gladDocument(await readFile(path))
 }
 
 test.beforeEach(async ({ page }) => {
@@ -92,7 +93,7 @@ test('a .glad file reopens in the editor its kind names', async ({ page }, testI
     await editor(page, kind)
     const saved = await saveDownload(page, testInfo, name)
     expect(saved.download.suggestedFilename()).toMatch(/\.glad$/)
-    const doc = JSON.parse(saved.bytes.toString('utf8')) as { kind?: string }
+    const doc = await gladDocument(saved.bytes)
     expect(doc.kind === 'deck').toBe(kind === 'slides')
     await closeActive(page)
     await openFile(page, saved.path)
@@ -239,12 +240,7 @@ async function fontDesign(page: Page, texts: [string, string][]) {
   doc.pages[0]!.elements = texts.map(([fontFamily, text], i) =>
     createText({ text, fontFamily, fontSize: 64, x: 80, y: 120 + i * 200, width: 900 }),
   )
-  await dropFile(
-    page,
-    'Fonts.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Fonts.glad', gladBytes(doc), GLAD_MIME)
   const frame = await designReady(page)
   await expect(frame.getByText(texts[0]![1]).first()).toBeVisible()
   return frame
@@ -307,12 +303,7 @@ test("a JPG export shows the page's own background colour", async ({ page }, tes
   const doc = createDocument({ width: 400, height: 300 })
   // document content: the same colour in both themes
   doc.pages[0]!.background = '#1d4ed8'
-  await dropFile(
-    page,
-    'Blue.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Blue.glad', gladBytes(doc), GLAD_MIME)
   const frame = await designReady(page)
   const jpg = await exportDesign(page, frame, 'JPG', testInfo)
   expect([...jpg.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff])
@@ -672,12 +663,7 @@ test('an empty picture frame exports to PowerPoint as a marked frame', async ({
   doc.pages[0]!.elements.push(
     createImage({ role: 'picture', radius: 'circle', x: 200, y: 100, width: 400, height: 400 }),
   )
-  await dropFile(
-    page,
-    'Frames.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Frames.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, 'slides')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Export / }).click()
@@ -700,12 +686,7 @@ test('an empty picture frame exports to PowerPoint as a marked frame', async ({
 test('a design in Recent files shows a thumbnail of its first page', async ({ page }) => {
   const doc = createDocument({ width: 1080, height: 1080 })
   doc.pages[0]!.background = '#d33922'
-  await dropFile(
-    page,
-    'Thumbnail.glad',
-    Buffer.from(JSON.stringify(doc)),
-    'application/vnd.gladoffice+json',
-  )
+  await dropFile(page, 'Thumbnail.glad', gladBytes(doc), GLAD_MIME)
   await designReady(page)
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   const row = page.locator('.recent-files li', { hasText: 'Thumbnail.glad' })

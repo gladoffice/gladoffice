@@ -176,7 +176,7 @@
       {
         "ext": ["glad"],
         "name": "GladOffice document",
-        "mimeType": "application/vnd.gladoffice+json",
+        "mimeType": "application/vnd.gladoffice.design+zip",
         "role": "Editor"
       },
       {

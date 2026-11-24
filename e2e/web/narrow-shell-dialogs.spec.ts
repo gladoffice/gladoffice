@@ -8,6 +8,7 @@ import {
   expectReachable,
   startMobile,
 } from './mobile-reachability-helpers'
+import { gladDocument } from './glad-file'
 import { dismissPhoneDialog, inspectPhoneDialog } from './narrow-dialog-helpers'
 
 test.use({
@@ -135,7 +136,7 @@ test('Shell phone new designs and save formats remain usable', async ({ page }, 
   const saved = await next
   const path = info.outputPath('phone.glad')
   await saved.saveAs(path)
-  expect(JSON.parse(await readFile(path, 'utf8'))).toMatchObject({ width: 794, height: 1123 })
+  expect(await gladDocument(await readFile(path))).toMatchObject({ width: 794, height: 1123 })
   await clickReachable(page.locator('.brand'))
   await clickReachable(page.locator('.create-card.docs'))
   const docs = await editor(page, 'docs')
