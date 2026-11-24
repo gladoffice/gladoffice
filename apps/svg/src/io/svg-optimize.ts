@@ -5,6 +5,7 @@
  * the options of `svg-optimize-options.ts`. Loaded with `import()` only by that export; SVGO's
  * browser build loads with it (the same build runs in the CLI).
  */
+import type { Config } from 'svgo/browser'
 import type { Project } from '../model/types'
 import { savedArtwork } from './svg-file'
 import { svgoConfig, type OptimizeOptions } from './svg-optimize-options'
@@ -30,7 +31,9 @@ const dropEditorAttributes = {
 export async function optimizeMarkup(svg: string, options: OptimizeOptions): Promise<string> {
   const { optimize } = await import('svgo/browser')
   const config = svgoConfig(options, svg)
-  return optimize(svg, { ...config, plugins: [dropEditorAttributes, ...config.plugins] }).data
+  // the plugin names are SVGO's own (svg-optimize-options.ts lists them)
+  const plugins = [dropEditorAttributes, ...config.plugins] as Config['plugins']
+  return optimize(svg, { ...config, plugins }).data
 }
 
 /** The drawing as an optimized plain SVG. */
