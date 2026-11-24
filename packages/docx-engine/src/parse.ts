@@ -30,6 +30,7 @@ import { PAGE_MARK, TOTAL_PAGES_MARK } from './types'
 import { assertZipWithinLimits, loadDocxZip } from './zip-load'
 import { altChunkToDocx, hasAltChunkHtmlConverter } from './alt-chunk'
 import { isHiddenDrawing, stripHiddenDrawings } from './hidden-drawings'
+import { canvasBackgroundBox, turnVerticalLine } from './drawing-canvas'
 import type {
   Block,
   ChartDisplay,
@@ -1362,7 +1363,8 @@ async function buildBlock(
         }
       }
     }
-    const image = await extractImage(detect, ctx)
+    // a drawing canvas places its pictures at their own offsets: box route
+    const image = detect.includes('<wpc:wpc') ? null : await extractImage(detect, ctx)
     // wps shapes would vanish on the plain-paragraph and single-image paths:
     // paragraphs carrying them prefer the box-extraction route below
     const hasWsp = detect.includes('<wps:wsp')
@@ -2938,6 +2940,7 @@ function extractTextboxes(
         box.floating = true
         if (inlineExtentPx > 0) box.inlineExtentPx = inlineExtentPx
       }
+      turnVerticalLine(box)
       applyAnchor(box, meta, pagePos, ctm !== null)
       out.push(box)
     }
@@ -2992,7 +2995,17 @@ function extractTextboxes(
         const name = nameOf(node)
         if (name === 'wps:wsp') pushShape(node, ctm, groupFill, nested)
         if (name === 'pic:pic' && opts?.pictures && ctm) pushPic(node, ctm)
-        if (name === 'wpg:wgp' || name === 'wpg:grpSp') {
+        if (name === 'wpc:wpc' && !ctm) {
+          // drawing canvas: children sit at their own offsets in the canvas,
+          // over its background (spec docs-word-fidelity 7)
+          const bg = canvasBackgroundBox(node, meta, ctx.themeColors)
+          if (bg) {
+            if (inlineExtentPx > 0) bg.inlineExtentPx = inlineExtentPx
+            applyAnchor(bg, meta, pagePos, true)
+            out.push(bg)
+          }
+          walkShapes(childrenOf(node), IDENTITY_CTM, groupFill, nested)
+        } else if (name === 'wpg:wgp' || name === 'wpg:grpSp') {
           const fill =
             colorNodeHex(
               findChild(findChild(node, 'wpg:grpSpPr') ?? {}, 'a:solidFill'),
@@ -3017,6 +3030,7 @@ function extractTextboxes(
       opts?.pictures &&
       wspCount === 0 &&
       frag.includes('<pic:pic') &&
+      !frag.includes('<wpc:wpc') &&
       (meta.anchored || !xml.includes('<wp:anchor'))
     ) {
       const rId =

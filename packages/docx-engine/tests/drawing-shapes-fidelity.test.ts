@@ -133,3 +133,82 @@ describe('line width and dash', () => {
     expect(box?.offsetYEmu).toBe(-Math.round(7.5 * 9525))
   })
 })
+
+const WPC_URI = 'http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas'
+const lineWsp = (x: number, y: number, cx: number, cy: number, xfrmAttrs = ''): string =>
+  `<wps:wsp><wps:cNvCnPr/><wps:spPr><a:xfrm${xfrmAttrs}><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>` +
+  '<a:prstGeom prst="line"><a:avLst/></a:prstGeom>' +
+  '<a:ln w="19050"><a:solidFill><a:srgbClr val="4F81BD"/></a:solidFill></a:ln></wps:spPr><wps:bodyPr/></wps:wsp>'
+
+describe('groups and canvases', () => {
+  it('a vertical line in a group is drawn as a level line turned a quarter at its place', async () => {
+    // tdf118693: zero-width connectors in a wpg group were boxes 0px wide
+    const group =
+      '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="2" ' +
+      'behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/>' +
+      '<wp:positionH relativeFrom="column"><wp:posOffset>952500</wp:posOffset></wp:positionH>' +
+      '<wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV>' +
+      '<wp:extent cx="952500" cy="952500"/><wp:wrapNone/><wp:docPr id="9" name="Group 9"/>' +
+      '<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup">' +
+      '<wpg:wgp><wpg:cNvGrpSpPr/><wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="952500" cy="952500"/>' +
+      '<a:chOff x="0" y="0"/><a:chExt cx="952500" cy="952500"/></a:xfrm></wpg:grpSpPr>' +
+      lineWsp(476250, 0, 0, 952500) + // 100px tall at x 50px
+      '</wpg:wgp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>'
+    const doc = await parseDocx(await buildDocx({ bodyXml: `<w:p>${group}</w:p>` }))
+    const box = doc.blocks[0].textboxes?.find((b) => b.prst === 'line')
+    expect(box).toBeDefined()
+    expect(box!.widthPx).toBe(100)
+    expect(box!.heightPx).toBe(12)
+    expect(box!.rotDeg).toBe(90)
+    expect(box!.lineDiag).toBeUndefined()
+    // centred on the line: x 100 + 50 - 50, y 0 + 50 - 6 (px)
+    expect(box!.offsetXEmu).toBe(100 * 9525)
+    expect(box!.offsetYEmu).toBe(44 * 9525)
+  })
+
+  it('canvas children sit at their own offsets over the canvas background', async () => {
+    // WPC_CurvedConnector2: children were stacked at the canvas origin, background missing
+    const canvas =
+      '<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="2" ' +
+      'behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/>' +
+      '<wp:positionH relativeFrom="column"><wp:posOffset>95250</wp:posOffset></wp:positionH>' +
+      '<wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV>' +
+      '<wp:extent cx="1905000" cy="952500"/><wp:wrapNone/><wp:docPr id="5" name="Canvas 5"/>' +
+      `<a:graphic><a:graphicData uri="${WPC_URI}"><wpc:wpc>` +
+      '<wpc:bg><a:solidFill><a:srgbClr val="EEECE1"/></a:solidFill></wpc:bg><wpc:whole/>' +
+      '<wps:wsp><wps:cNvSpPr/><wps:spPr><a:xfrm><a:off x="952500" y="476250"/><a:ext cx="476250" cy="285750"/></a:xfrm>' +
+      '<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill></wps:spPr>' +
+      '<wps:bodyPr/></wps:wsp></wpc:wpc></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>'
+    const doc = await parseDocx(await buildDocx({ bodyXml: `<w:p>${canvas}</w:p>` }))
+    const boxes = doc.blocks[0].textboxes ?? []
+    expect(boxes).toHaveLength(2)
+    expect(boxes[0]).toMatchObject({ fill: 'EEECE1', widthPx: 200, heightPx: 100 })
+    expect(boxes[0].offsetXEmu).toBe(95250)
+    expect(boxes[1]).toMatchObject({ fill: 'FF0000', prst: 'ellipse', widthPx: 50, heightPx: 30 })
+    expect(boxes[1].offsetXEmu).toBe(95250 + 952500)
+    expect(boxes[1].offsetYEmu).toBe(476250)
+  })
+
+  it('an inline canvas draws its picture at the picture own size and offset', async () => {
+    // fdo65833: a 6 x 3.5 in canvas holding a 2 x 1.1 in picture
+    const canvas =
+      '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="5486400" cy="3200400"/>' +
+      `<wp:docPr id="1" name="Canvas 1"/><a:graphic><a:graphicData uri="${WPC_URI}"><wpc:wpc><wpc:bg/><wpc:whole/>` +
+      '<pic:pic><pic:nvPicPr><pic:cNvPr id="2" name="Picture 2"/><pic:cNvPicPr/></pic:nvPicPr>' +
+      '<pic:blipFill><a:blip r:embed="rId10"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+      '<pic:spPr><a:xfrm><a:off x="1828800" y="1100554"/><a:ext cx="1828800" cy="999291"/></a:xfrm>' +
+      '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>' +
+      '</wpc:wpc></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'
+    const doc = await parseDocx(
+      await buildDocx({ bodyXml: `<w:p>${canvas}</w:p>`, withImage: true }),
+    )
+    const block = doc.blocks[0]
+    expect(block.type).not.toBe('image')
+    const photos = (block.textboxes ?? []).filter((b) => b.fillImageDataUrl)
+    expect(photos).toHaveLength(1)
+    expect(photos[0]).toMatchObject({ widthPx: 192, offsetXEmu: 1828800, offsetYEmu: 1100554 })
+    expect(photos[0].heightPx).toBeCloseTo(104.91, 1)
+    // the canvas keeps its flow height
+    expect(photos[0].inlineExtentPx).toBe(336)
+  })
+})

@@ -87,6 +87,12 @@ their VML twins, as Word draws them.
   1-1 and the dash-dot mixes), in the `a:ln` colour (scheme colours included) before the style's
   `a:lnRef`. A box thinner than its stroke grows about the line's centre so the stroke is not cut,
   and a line no taller than its stroke is drawn level.
+- **Groups and canvases.** Children of a group (`wpg:wgp`, nested `wpg:grpSp`) map through each
+  group's `chOff`/`chExt` onto its `off`/`ext`. A drawing canvas (`wpc:wpc`) places its shapes and
+  pictures at their own offset and size inside the canvas (never stretched to the canvas extent),
+  over the canvas background (`wpc:bg` fill, `wpc:whole` outline); an inline canvas keeps its own
+  height in the flow. A straight line with no width (a vertical connector) is drawn as a level line
+  turned a quarter, centred on the line.
 
 Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 
@@ -95,3 +101,6 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 - `a centred square-wrapped text box floats at the column centre`
 - `a thick long-dashed connector keeps its width, dash and own colour`
 - `packages/docs-core/tests/textbox-wordart.test.ts`: `a line shape draws its own width and Word dash pattern`
+- `a vertical line in a group is drawn as a level line turned a quarter at its place`
+- `canvas children sit at their own offsets over the canvas background`
+- `an inline canvas draws its picture at the picture own size and offset`
