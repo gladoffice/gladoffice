@@ -206,9 +206,9 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
   },
   {
     uri: 'gladoffice://guide/image',
-    name: 'Picture ops reference',
+    name: 'Image ops reference',
     argv: ['guide', 'image'],
-    description: 'every image_apply op for pictures with its fields',
+    description: 'every image_apply op for images with its fields',
   },
   {
     uri: 'gladoffice://guide/pdf',

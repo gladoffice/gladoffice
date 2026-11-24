@@ -22,7 +22,7 @@ export const IMAGE_EXPORTS: ExportArea = {
   name: 'image',
   routes: Object.fromEntries(IN.map((from) => [from, OUT.filter((to) => to !== (SAME[from] ?? from))])),
   notes: [
-    `${IN.join(',')} → ${OUT.join(',')} (the picture editor's codecs; JPEG, lossy WebP and BMP input need a local Chrome, Chromium or Edge; --quality, --lossless, --colors, --dither)`,
+    `${IN.join(',')} → ${OUT.join(',')} (the image editor's codecs; JPEG, lossy WebP and BMP input need a local Chrome, Chromium or Edge; --quality, --lossless, --colors, --dither)`,
   ],
   brief: 'png/jpg/webp/gif/psd/tif/tga/bmp→each other',
   load: () => import('./image'),
