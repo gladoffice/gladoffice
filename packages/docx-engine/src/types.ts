@@ -983,6 +983,8 @@ export interface NoteInfo {
     lineRule?: 'auto' | 'atLeast' | 'exact'
     lineRawTwips?: number
   }
+  /** direct w:ind of the first note paragraph (twips; hanging = negative first line) */
+  indent?: { leftTwips?: number; firstLineTwips?: number }
 }
 
 /** display-only run of a field result: the Run subset the passthrough renderer paints */

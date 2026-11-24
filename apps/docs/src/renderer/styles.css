@@ -3971,7 +3971,8 @@ th.cell-rev-del {
      inline in px, docGrid-snapped) so reserved and rendered heights agree */
   font-family: Calibri, Carlito, 'Carlito GO', sans-serif;
   line-height: 1.3;
-  color: var(--docs-paper-ink-dim);
+  /* Word draws note text in the body ink (auto = black), not a dimmed grey */
+  color: var(--docs-paper-ink);
   text-indent: 0;
   text-align: left;
 }
@@ -4010,7 +4011,7 @@ th.cell-rev-del {
   box-sizing: border-box;
   font-size: 10pt;
   line-height: 1.3;
-  color: var(--docs-paper-ink-dim);
+  color: var(--docs-paper-ink);
 }
 
 /* same 2in bottom-anchored rule as .page-gap-notes::before; consuming the full
@@ -4038,7 +4039,7 @@ th.cell-rev-del {
   box-sizing: border-box;
   font-size: 10pt;
   line-height: 1.3;
-  color: var(--docs-paper-ink-dim);
+  color: var(--docs-paper-ink);
 }
 
 .pv-endnote-separator {
@@ -8591,7 +8592,7 @@ ruby.doc-ruby rt {
   background: var(--page-bg, var(--docs-paper));
   font-size: 9pt;
   line-height: 1.5;
-  color: var(--docs-paper-ink-dim);
+  color: var(--docs-paper-ink);
 }
 
 /* canvas twin of the pv separators: Word's 2in rule, drawn at the row's bottom */

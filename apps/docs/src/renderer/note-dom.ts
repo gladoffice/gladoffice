@@ -14,6 +14,9 @@ export function appendNoteRuns(
   it: Omit<PageNoteItem, 'height' | 'id'>,
   kind: NoteKind,
 ): void {
+  // paragraph indents (FootnoteText's hanging indent): text-indent reaches every paragraph
+  if (it.indentLeftPx) row.style.paddingLeft = `${it.indentLeftPx}px`
+  if (it.indentFirstLinePx) row.style.textIndent = `${it.indentFirstLinePx}px`
   if (!it.noRefMark) {
     const sup = document.createElement('sup')
     sup.textContent = noteMarkText(kind, it.no)
@@ -74,7 +77,14 @@ let noteMeasureHost: HTMLDivElement | null = null
 export function measureNoteHeightDom(
   entry: Pick<
     PageNoteItem,
-    'no' | 'text' | 'richParas' | 'noRefMark' | 'spaceBeforePx' | 'spaceAfterPx'
+    | 'no'
+    | 'text'
+    | 'richParas'
+    | 'noRefMark'
+    | 'spaceBeforePx'
+    | 'spaceAfterPx'
+    | 'indentLeftPx'
+    | 'indentFirstLinePx'
   >,
   kind: NoteKind,
   widthPx: number,
