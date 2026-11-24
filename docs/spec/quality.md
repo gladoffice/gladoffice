@@ -1380,10 +1380,16 @@ SVG`.
   `fromBase64`, bytes become a `data:` URL with `bytesToDataUrl`, and a blob or file becomes
   one with `blobToDataUrl` (`@gladoffice/platform/base64`; the browser's `FileReader`, which
   rejects with the reader's error). Callers that must not fail keep their own fallback
-  around it (a dropped or pasted picture that cannot be read is skipped). Acceptance:
-  `bytesToDataUrl writes the type and the base64 of the bytes`, `blobToDataUrl resolves with
-the reader's data URL`, `blobToDataUrl rejects with the reader's error`
-  (`packages/platform/tests/base64.test.ts`).
+  around it (a dropped or pasted picture that cannot be read is skipped). These run on every
+  `.glad` open and save, `.pptx` import and picture insert, so they are linear and cheap
+  (2026-11-24): the engine's own `Uint8Array.fromBase64` and `toBase64` where it has them,
+  otherwise one preallocated array filled in a plain loop (no callback per byte); `blobOf`
+  decodes a base64 `data:` URL the same way, and a percent-encoded one as the UTF-8 text it
+  is. Acceptance: `bytesToDataUrl writes the type and the base64 of the bytes`, `blobToDataUrl
+  resolves with the reader's data URL`, `blobToDataUrl rejects with the reader's error`,
+  `uses the engine's own base64 methods where it has them`, `decodes like Node without them,
+  and refuses text that is not base64`, `blobOf reads base64 and percent-encoded data URLs
+  byte for byte` (`packages/platform/tests/base64.test.ts`).
 - **Markup escaping has one helper.** Text written into HTML, SVG or XML, as element content
   or as a quoted attribute value, goes through `escapeMarkup` (`@gladoffice/platform/escape`):
   `&`, `<`, `>`, `"` and `'` become `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&#39;` (the
