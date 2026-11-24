@@ -34,14 +34,20 @@ export function directParaFlags(el: Element | undefined | null): DirectParaFlags
 
 /** Parse-layer pagination constraints of a paragraph block (direct pPr, else its style).
  *  A direct page break is left out on purpose: the element's page-break-before class
- *  already carries it, and an unchecked one must not be restored from the parsed block. */
+ *  already carries it, and an unchecked one must not be restored from the parsed block.
+ *  A protected block (a picture paragraph) has no such class: `protectedBlock` reads its
+ *  direct page break from the parse layer (a leading w:br before the picture lands there). */
 export function paraPaginationMeta(
   format: ParaFormat | undefined,
   style: StyleDisplay | undefined,
+  protectedBlock = false,
 ): BlockMeta | undefined {
   const keepNext = format?.keepNext ?? style?.keepNext
   const keepLines = format?.keepLines ?? style?.keepLines
-  const breakBefore = format?.pageBreakBefore === undefined && style?.pageBreakBefore
+  const breakBefore =
+    format?.pageBreakBefore === undefined
+      ? style?.pageBreakBefore
+      : protectedBlock && format.pageBreakBefore
   const widowOff = (format?.widowControl ?? style?.widowControl) === false
   const noLineNo = format?.suppressLineNumbers ?? style?.suppressLineNumbers
   const paraStyle: DirectParaFlags = {}

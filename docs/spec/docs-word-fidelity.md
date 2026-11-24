@@ -41,8 +41,14 @@ Tests (`packages/docx-engine/tests/fields-set-symbol.test.ts`):
   first cell (set directly or through the paragraph's style) breaks the page before the whole
   table, as Word does (`tdf89377`). A page break before set on any other cell paragraph is
   ignored, like a `w:br w:type="page"` inside a cell.
+- **Page break before a picture.** A paragraph that holds only a page break and then an inline
+  picture (`[w:br w:type="page"][w:drawing]`, no text) starts the picture on the next page
+  (`tdf112342`). The engine models it as the picture block's `pageBreakBefore`; pagination reads
+  that flag from the parsed block, since the picture's element has no paragraph attributes.
 
 Tests:
 
 - `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a table breaks before itself when its first
 cell paragraph has pageBreakBefore, direct or from its style`
+- `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a page break before an inline picture with no
+text breaks the page before the picture`

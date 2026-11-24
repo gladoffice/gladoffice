@@ -534,7 +534,7 @@ export function createDocumentLayout(
       }
       const styleDisplay = (b.styleId ? st.doc?.parsed.styles.get(b.styleId) : defaultParaStyle)
         ?.display
-      const flags = paraPaginationMeta(b.format, styleDisplay)
+      const flags = paraPaginationMeta(b.format, styleDisplay, b.type !== 'paragraph')
       const fnBands = footnoteBandsOf(b)
       const fnExtra = fnBands.reduce((s, band) => s + band.heightPx, 0)
       if (!flags && fnExtra === 0) return undefined
