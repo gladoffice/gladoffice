@@ -6,6 +6,7 @@ import {
   chmodSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   renameSync,
@@ -24,6 +25,7 @@ import {
   resolve,
   sep,
 } from 'node:path'
+import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertPackageWithinLimits } from './limits'
 import { assertOfficeInput, type OfficeFamily } from './sniff'
 import { assertNotOpen, noteInput, type OwnTab } from './open-files'
@@ -125,6 +127,11 @@ export function resolveInput(
   const abs = absolutePath(path, ctx)
   assertAllowed(abs, ctx.env, 'read')
   if (!existsSync(abs)) throw new CliError(EXIT.file, `file not found: ${abs}`)
+  // a `.glad` folder is a design wherever a `.glad` file is (docs/spec/ai.md, The folder form)
+  if (isGladFolder(abs)) {
+    noteInput(realizedPath(abs))
+    return abs
+  }
   if (!statSync(abs).isFile()) throw new CliError(EXIT.file, `not a file: ${abs}`)
   assertPackageWithinLimits(abs, extension(abs))
   if (office) assertOfficeInput(abs, extension(abs), office === 'any' ? undefined : office)
@@ -251,6 +258,26 @@ export function readInput(abs: string): Uint8Array {
   return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
 }
 
+/** A path's format by its extension; a `.glad` folder is `glad` whatever its name. */
 export function extension(path: string): string {
-  return extname(path).slice(1).toLowerCase()
+  return isGladFolder(path) ? 'glad' : extname(path).slice(1).toLowerCase()
 }
+
+/** A folder is a `.glad` folder when its `mimetype` file names the package (a final newline
+ * allowed), whatever the folder's name (docs/spec/editors/design.md, The folder form). */
+export function isGladFolder(abs: string): boolean {
+  try {
+    if (!statSync(abs).isDirectory()) return false
+    const mimetype = join(abs, 'mimetype')
+    return (
+      existsSync(mimetype) &&
+      readFileSync(mimetype, 'utf8').replace(/\r?\n$/, '') === GLAD_MIMETYPE
+    )
+  } catch {
+    return false
+  }
+}
+
+/** Whether a path is a folder with nothing in it. */
+export const isEmptyFolder = (abs: string): boolean =>
+  existsSync(abs) && statSync(abs).isDirectory() && readdirSync(abs).length === 0

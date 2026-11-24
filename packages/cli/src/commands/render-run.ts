@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import { flagBool, flagString } from '../args'
-import { assertAllowed, resolveInput, writeChecked } from '../fs'
+import { assertAllowed, extension, resolveInput, writeChecked } from '../fs'
 import { contactSheet } from '../formats/png'
 import {
   OFFICE_RENDERABLE,
@@ -23,7 +23,7 @@ import { DEFAULT_GRID_COLS, DEFAULT_TILE_PX } from './render'
 export const run: CommandDef['run'] = async (args, ctx) => {
   const path = resolveInput(args.positionals[0], ctx)
   const outDir = outputDirectory(flagString(args, 'out'), ctx)
-  const design = DESIGN_RENDERABLE.includes(extname(path).slice(1).toLowerCase())
+  const design = DESIGN_RENDERABLE.includes(extension(path))
   // page numbers follow the file's read tool (agent-editors.md, Render): design_read and
   // slides_read count from 0, pdf_read from 1
   const base = design ? 0 : 1
@@ -58,7 +58,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     formats: [...RENDERABLE, ...OFFICE_RENDERABLE, ...DESIGN_RENDERABLE],
     // a Word or Excel file: its editor's PDF in the browser, then PDFium
     via:
-      design || OFFICE_RENDERABLE.includes(extname(path).slice(1).toLowerCase())
+      design || OFFICE_RENDERABLE.includes(extension(path))
         ? 'browser'
         : 'pdfium',
     ...(drawn ? { fonts: drawn.fonts } : {}),

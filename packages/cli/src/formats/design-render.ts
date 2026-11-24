@@ -9,11 +9,11 @@
  */
 import { mkdirSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
-import { assertAllowed, readInput, writeChecked, type PathContext } from '../fs'
+import { assertAllowed, extension, readInput, writeChecked, type PathContext } from '../fs'
 import { designPageScript, hostedFontsDir, subsetWasmPath } from '../resources'
 import { CliError, EXIT, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import { codePoints, FONT_FALLBACK, hostedFaceRules, type FontReport } from './design-fonts'
-import { parseDesign } from './design'
+import { readDesignFile } from './design'
 import { frameAt, frameTimes } from './design-video'
 import { isVideo } from '@gladoffice/artboard/video/model'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
@@ -29,7 +29,7 @@ export const DESIGN_RENDERABLE = ['glad', 'pptx', 'pptm', 'ppsx', 'potx']
 
 /** The document a design or presentation file opens as in the editor. */
 export async function openDesign(path: string) {
-  if (extname(path).toLowerCase() === '.glad') return parseDesign(readInput(path), basename(path))
+  if (extension(path) === 'glad') return readDesignFile(path, basename(path))
   return (await openPresentation(path)).doc
 }
 

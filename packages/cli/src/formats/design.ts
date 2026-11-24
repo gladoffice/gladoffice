@@ -1,8 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { ArtboardDocument, CanvasElement, DocKind, Template } from '@gladoffice/artboard/types'
-import { readGlad, writeGlad } from '@gladoffice/artboard/export/glad-package'
+import {
+  gladEntries,
+  readGlad,
+  readGladEntries,
+  writeGlad,
+} from '@gladoffice/artboard/export/glad-package'
+import {
+  readGladFolder,
+  writeGladFolder,
+  type GladEntries,
+} from '@gladoffice/platform/glad-container'
 import { createDocument, docFromTemplate } from '@gladoffice/artboard/utils/factory'
 import {
   applyDesignOps,
@@ -29,6 +39,9 @@ import {
 import { pictureLibrary, templatesDir } from '../resources'
 import { CliError, EXIT, unavailable } from '../result'
 import { didYouMean } from '../suggest'
+import { isEmptyFolder, isGladFolder, readInput, realizedPath, writeChecked } from '../fs'
+import { nodeGladFolder } from '../glad-folder'
+import { assertNotOpen } from '../open-files'
 
 /**
  * GladOffice designs (`.glad`, the ZIP package the Design, Slides, Website & App and
@@ -49,12 +62,16 @@ export type { ElementSummary, PageSummary }
 // ── files ──────────────────────────────────────────────────────────────
 
 /**
- * a `.glad` file's bytes as the document; a file that is not one is a CliError, and one made
- * by a newer GladOffice keeps the reader's own sentence (design.md, Forward safety)
+ * a `.glad` file's bytes, or a `.glad` folder's entries, as the document; one that is not a
+ * design is a CliError, and one made by a newer GladOffice keeps the reader's own sentence
+ * (design.md, Forward safety)
  */
-export async function parseDesign(bytes: Uint8Array, file: string): Promise<ArtboardDocument> {
+export async function parseDesign(
+  source: Uint8Array | GladEntries,
+  file: string,
+): Promise<ArtboardDocument> {
   try {
-    return await readGlad(bytes)
+    return await (source instanceof Uint8Array ? readGlad(source) : readGladEntries(source))
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     const invalid = /^Not a valid \.glad design file: /
@@ -74,9 +91,57 @@ export async function parseDesign(bytes: Uint8Array, file: string): Promise<Artb
   }
 }
 
-/** the design as a `.glad` file, stamped as edited now (the editor stamps its own edits) */
+/** a `.glad` folder's package entries; a folder that is not one is `invalid_file` */
+export async function readFolderEntries(path: string, file = path): Promise<GladEntries> {
+  try {
+    return await readGladFolder(nodeGladFolder(path))
+  } catch (err) {
+    throw new CliError(
+      EXIT.file,
+      `${file} is not a valid .glad design: ${err instanceof Error ? err.message : String(err)}`,
+      undefined,
+      { reason: 'invalid_file', suggestion: 'a .glad folder holds a mimetype file naming the package' },
+    )
+  }
+}
+
+/** The design at a checked input path: a `.glad` file or a `.glad` folder (ai.md, The folder form). */
+export async function readDesignFile(path: string, file = path): Promise<ArtboardDocument> {
+  return isGladFolder(path)
+    ? parseDesign(await readFolderEntries(path, file), file)
+    : parseDesign(readInput(path), file)
+}
+
+/** the design as a `.glad` file (the file carries no save time: design.md, Git-friendly) */
 export function serializeDesign(doc: ArtboardDocument): Promise<Uint8Array> {
-  return writeGlad({ ...doc, updatedAt: Date.now() })
+  return writeGlad(doc)
+}
+
+/**
+ * Whether a design written to `output` is a folder: an existing `.glad` folder or empty folder
+ * is, an existing file is not, and a new path takes the form of the input (`fromFolder`).
+ * A folder that holds other things is refused (docs/spec/ai.md, The folder form).
+ */
+export function writesFolder(output: string, fromFolder: boolean): boolean {
+  if (isGladFolder(output) || isEmptyFolder(output)) return true
+  if (existsSync(output) && statSync(output).isDirectory())
+    throw new CliError(EXIT.file, `${output} is a folder that is not a .glad folder`, undefined, {
+      reason: 'output_exists',
+      suggestion: 'write to a new path, an empty folder or a .glad folder',
+    })
+  return existsSync(output) ? false : fromFolder
+}
+
+/** Write the design at `output` as a `.glad` file or, with `folder`, as a `.glad` folder
+ * (only its changed files are written). */
+export async function saveDesign(
+  output: string,
+  doc: ArtboardDocument,
+  folder: boolean,
+): Promise<void> {
+  if (!folder) return writeChecked(output, await serializeDesign(doc))
+  await assertNotOpen(realizedPath(output))
+  await writeGladFolder(nodeGladFolder(output), await gladEntries(doc))
 }
 
 // ── validation ─────────────────────────────────────────────────────────
