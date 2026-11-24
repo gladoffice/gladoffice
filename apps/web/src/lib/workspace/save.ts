@@ -221,6 +221,8 @@ function keepVersion(tab: Tab, saved: OfficeFile, replaced?: Promise<OfficeFile 
 const KEEPS_DOCUMENT = new Set<EditorKind>(['image', 'audio', 'music'])
 
 const GLAD_TYPE = 'application/vnd.gladoffice.design+zip'
+/** A tab of the design editor: a design, a website, an app, a video or a deck. */
+export const isGladTab = (tab: Tab): boolean => tab.kind === 'design' || tab.kind === 'slides'
 /**
  * A design's two forms, the `.glad` ZIP and the folder for git, which the shell offers where
  * folders can be written (docs/spec/shell.md, Files › Folders): the editor's capture is the
@@ -233,7 +235,8 @@ const GLAD_FORMS: SaveFormat[] = [
 
 /** The formats a tab's Save As offers: its editor's, or a design's two forms. */
 export function tabSaveFormats(tab: Tab): SaveFormat[] | undefined {
-  if (tab.kind === 'design' && !tab.saveFormats?.length && platform.files.folders?.())
+  // a deck is a design too; a PowerPoint file in Slides keeps its own types
+  if (isGladTab(tab) && !tab.saveFormats?.length && platform.files.folders?.())
     return GLAD_FORMS
   return tab.saveFormats
 }

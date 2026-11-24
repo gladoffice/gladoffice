@@ -31,7 +31,7 @@ import {
 } from './state.svelte'
 import type { ShellToEditor } from '../../protocol'
 import { askClose, askConfirm } from '../dialogs.svelte'
-import { captureTab, saveTab } from './save'
+import { captureTab, isGladTab, saveTab } from './save'
 import { contentDigest } from './editor'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../../doc-name'
 import { currentLang, t } from '../../i18n/runtime.svelte'
@@ -213,7 +213,7 @@ export function fileMenuState(
     // a viewer never saves its file: no versions (docs/spec/version-history.md)
     ...(isViewer(tab.kind) ? {} : { versionHistory: t('versionHistoryMenu') }),
     // a design's .glad folder, where folders can be opened (docs/spec/shell.md, Files › Folders)
-    ...(tab.kind === 'design' && platform.files.folders?.()
+    ...(isGladTab(tab) && platform.files.folders?.()
       ? { openFolder: t('openFolderMenu') }
       : {}),
   }

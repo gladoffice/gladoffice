@@ -139,4 +139,7 @@ it('the File menu offers Open folder only to a design tab where folders can be o
   f.folders = true
   const docs = workspace.createTab('docs')
   expect(workspace.fileMenuState(docs).openFolder).toBeUndefined()
+  // a deck is a design too
+  const deck = workspace.createTab('slides')
+  expect(workspace.fileMenuState(deck).openFolder).toBe('openFolderMenu')
 })

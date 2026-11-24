@@ -2293,7 +2293,8 @@ never shows a download bar`.
     separators and absolute paths). `Platform.files.folders()` says so, by feature
     detection, never by the browser's name; elsewhere (Firefox, Safari, the mobile app) no
     folder option is shown, Save writes the `.glad` ZIP and Open takes the ZIP.
-  - **Save As.** For a design (`.glad`) tab, Save As shows the Save as type list with two
+  - **Save As.** For a design (`.glad`) tab (the design editor's tabs: `design` and a deck's
+    `slides`, unless the editor lists its own types), Save As shows the Save as type list with two
     types: "GladOffice Design (.glad)" (`saveFormat_glad`) and "GladOffice Folder, for Git"
     (`saveFormat_glad-folder`), preselected on the tab's current form. The shell adds them
     (the editor's capture is the same ZIP for both); a design that came from PowerPoint keeps
@@ -2310,7 +2311,7 @@ never shows a download bar`.
     only changed files), asking for write permission first as for a file handle; the same
     refusal applies when the folder's `mimetype` file has gone or names something else and
     the folder is not empty.
-  - **Open.** The shared File menu of a design tab has **Open folder…** after Open
+  - **Open.** The shared File menu of a design or deck tab has **Open folder…** after Open
     (`FileMenuOffer.openFolder`, the shell's `openFolderMenu` label; command
     `open-folder`), only where folders can be opened. The picked folder must be the
     `.glad` folder itself; one without a `mimetype` file naming the package is refused with
