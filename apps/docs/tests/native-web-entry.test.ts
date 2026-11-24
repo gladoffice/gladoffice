@@ -148,7 +148,6 @@ beforeEach(() => {
     }),
   )
   // Explicitly unconfigured; the actual AI bridge need not read unavailable IndexedDB.
-  vi.stubGlobal('__gladofficeAiSessionVault', null)
   vi.stubGlobal(
     'URL',
     class extends URL {

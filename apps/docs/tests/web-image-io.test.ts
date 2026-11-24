@@ -36,7 +36,6 @@ const bytes = new Uint8Array([0, 1, 255, 127, 128])
 const dataUrl = 'data:image/png;base64,AAH/f4A='
 beforeEach(() => {
   if (!globalThis.crypto?.subtle) vi.stubGlobal('crypto', webcrypto)
-  vi.stubGlobal('__gladofficeAiSessionVault', null)
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => {

@@ -31,6 +31,8 @@ export interface FoliateBook {
     | Promise<{ index: number; anchor?(doc: Document): Element | number | null } | null | undefined>
   isExternal?(href: string): boolean
   destroy?(): void
+  /** where foliate-js offers each resource for rewriting before it becomes a blob URL */
+  transformTarget?: EventTarget
 }
 
 /** the types foliate-js tells a CBZ and an FB2 by (it reads names case-sensitively) */
@@ -39,11 +41,44 @@ const TYPES: Record<string, string> = {
   fb2: 'application/x-fictionbook+xml',
 }
 
+/** a page's frames, objects and embeds: renamed, so they load nothing and stay well formed */
+const FRAME_TAG = /<(\/?)(iframe|frame|frameset|object|embed|portal)\b/gi
+/** and a policy of its own that refuses them, on top of the one the page inherits */
+const FRAME_POLICY =
+  "<meta http-equiv=\"Content-Security-Policy\" content=\"frame-src 'none'; child-src 'none'; object-src 'none'\"/>"
+const PAGE_TYPES = new Set(['application/xhtml+xml', 'text/html', 'image/svg+xml'])
+
+/**
+ * A book page that loads no frame (docs/spec/viewers.md, E-book; architecture.md, Outside
+ * content): a chapter's `<iframe src="https://…">` would otherwise load when it opens.
+ */
+export function withoutFrames(page: string, type: string): string {
+  const renamed = page.replace(FRAME_TAG, '<$1gladoffice-blocked-$2')
+  if (type === 'image/svg+xml') return renamed
+  const head = /<head\b[^>]*>/i.exec(renamed)
+  if (head) return renamed.replace(head[0], `${head[0]}${FRAME_POLICY}`)
+  const html = /<html\b[^>]*>/i.exec(renamed)
+  if (html) return renamed.replace(html[0], `${html[0]}<head>${FRAME_POLICY}</head>`)
+  return renamed
+}
+
 /** foliate-js's `makeBook`, loaded on use; `BOOK.CBZ` is a comic as `book.cbz` is */
 export async function makeBook(file: File): Promise<FoliateBook> {
   const { makeBook } = (await import('./vendor/foliate-js/view.js')) as unknown as {
     makeBook(file: File): Promise<FoliateBook>
   }
   const type = TYPES[/\.(\w+)$/.exec(file.name)?.[1]?.toLowerCase() ?? '']
-  return makeBook(type && type !== file.type ? new File([file], file.name, { type }) : file)
+  const book = await makeBook(
+    type && type !== file.type ? new File([file], file.name, { type }) : file,
+  )
+  book.transformTarget?.addEventListener('data', (event) => {
+    const detail = (event as CustomEvent<{ data: unknown; type: unknown }>).detail
+    const data = detail.data
+    detail.data = Promise.all([data, detail.type]).then(([text, kind]) =>
+      typeof text === 'string' && PAGE_TYPES.has(String(kind))
+        ? withoutFrames(text, String(kind))
+        : text,
+    )
+  })
+  return book
 }

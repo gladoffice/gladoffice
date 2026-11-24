@@ -35,6 +35,8 @@ import {
   collectRootAttributes,
   createPreservationContext,
   foreignNodeFromElement,
+  isSafeImageHref,
+  sanitizeCss,
   isDefinitionElement,
   isNonRenderingChild,
   isPreservedHeadElement,
@@ -247,7 +249,8 @@ function collectAttrs(
   const style: string[] = []
   // `attrs` is spread onto the canvas element, so it is sanitised like markup.
   const keep = (name: string, value: string) => {
-    if (isUnsafeAttribute(name, value)) context.preservation.scriptStripped = true
+    if (isUnsafeAttribute(name, value, element.localName))
+      context.preservation.scriptStripped = true
     else attrs[name] = value
   }
   for (const attribute of Array.from(element.attributes)) {
@@ -267,14 +270,14 @@ function collectAttrs(
     else keep(property, value)
   }
   const display = propertyValue(element, declarations, 'display')
-  if (display !== null && display.trim() !== 'none') attrs.display = display
+  if (display !== null && display.trim() !== 'none') keep('display', display)
   for (const name of ['fill', 'stroke'] as const) {
     const paint = preservedPaint(element, declarations, name, context)
-    if (paint !== null) attrs[name] = paint
+    if (paint !== null) keep(name, paint)
   }
   const radius = preservedCornerRadius(element)
   if (radius !== null) attrs.ry = radius
-  if (style.length > 0) attrs.style = style.join(';')
+  if (style.length > 0) keep('style', style.join(';'))
   return Object.keys(attrs).length > 0 ? attrs : undefined
 }
 
@@ -719,11 +722,15 @@ function importElement(
     )
     const x = numeric(element.getAttribute('x'), 0, context.warnings, '<image> x')
     const y = numeric(element.getAttribute('y'), 0, context.warnings, '<image> y')
+    // a picture from another site is not loaded (docs/spec/svg-editor.md, Import safety)
+    const source = element.getAttribute('href') ?? element.getAttribute('xlink:href') ?? ''
+    const href = isSafeImageHref(source) ? source : ''
+    if (href !== source) context.preservation.scriptStripped = true
     node = createImage({
       ...common,
       width,
       height,
-      href: element.getAttribute('href') ?? element.getAttribute('xlink:href') ?? '',
+      href,
       transform: transformFor(element, { x, y }, context),
       ...paintAndStroke(style, { x: 0, y: 0, width, height }, context, '<image>'),
     })
@@ -911,7 +918,10 @@ export function importSvg(
   }
 
   if (stylesheet.unsupported.length > 0) {
-    const css = stylesheet.unsupported.join('\n')
+    // `@keyframes` and the other rules stay; nothing in them may load (Import safety)
+    const sheet = sanitizeCss(stylesheet.unsupported.join('\n'))
+    if (sheet.stripped) preservation.scriptStripped = true
+    const css = sheet.css
     preservation.head.push(`<style>${css.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</style>`)
     const selectors = selectorList(stylesheet.unsupported)
     pushWarning(

@@ -910,6 +910,37 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     ([editors/design-objects.md](editors/design-objects.md#embeds-design-website--app-slides-owner-decision-2026-11-03)):
     besides the user's AI provider these are the only third-party requests, and only
     after the user presses Preview; nothing in the editor loads them by default.
+  - **Outside content** (owner decision, 2026-11-23; audit of opened files,
+    `../tmp/sec-open-files/`). Rule: never insert outside HTML or SVG markup into an app
+    page: either parse it into our own model and render from data, or sanitise it with an
+    allowlist and show it in a sandboxed frame without same-origin. Where it applies:
+    - `embed-frame.html` and `web-present.html` run content we did not write. Each one's
+      policy in `_headers` carries a `sandbox` directive (`sandbox allow-scripts
+      allow-popups allow-popups-to-escape-sandbox` and `sandbox allow-scripts`), so the
+      page has an opaque origin however it is opened: a link to
+      `/embed-frame.html#<script>…` at the top of a tab, or a frame of it without the
+      editor's sandbox, never reads the app's storage. The embed frame also writes its
+      fragment only when its origin is opaque and it is inside a frame. Hosts that skip
+      `_headers` must send the same directive (`apps/web/STATIC-HOSTING.md`); the desktop
+      app's single CSP has no `'unsafe-inline'`, so the fragment's script does not run
+      there either, and the frame's own check stops it at the top of a window. Acceptance:
+      `the embed and present frames keep an opaque origin however they are opened`
+      (`apps/web/tests/static-headers.test.ts`), Chromium and Firefox `a link to the embed
+frame runs nothing on the app origin`, `the embed frame framed without a sandbox reaches
+neither storage nor the page` (`e2e/web/outside-content.spec.ts`), the deploy smoke's
+      `web-present-headers`.
+    - An embed's iframe of the app's own pages is refused (editors/design-objects.md,
+      Embeds). An SVG opened in the SVG Vector editor passes an allowlist and loads
+      nothing from another site (svg-editor.md, Import safety). An e-book page's frames,
+      objects and embeds are renamed and the page carries `frame-src 'none'; child-src
+      'none'; object-src 'none'` (viewers.md, E-book; `packages/ebook/tests/frames.test.ts`).
+    - The AI key lives only in the shell's module state, never on a window global; editor
+      frames send their requests through the shell (ai.md, Keys stay in the shell).
+    - Trusted Types do not stop this class: our `svelte-html` policy funnels the sinks and
+      passes its input through (the XML and whole-document parses also go through it, so
+      it cannot sanitise them all); enforcement stays the Beta line (TODO › Beta, Trusted
+      Types enforcement). The full fix, serving every frame of outside content from a
+      separate origin (`usercontent.gladoffice.com`), is the next Alpha step (owner, 2026-11-24; TODO › Alpha).
   - **Connections narrowed at startup** (owner decision, 2026-11-13; security review).
     `_headers` keeps a broad `connect-src` (`'self' blob: https:` and local http): a static
     file cannot know the hosts a user adds. Every page of the app on the web (the shell,

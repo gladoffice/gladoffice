@@ -373,6 +373,12 @@ closes the side panel and the appearance, so a phone gets its page back`).
   Selecting text offers Highlight and Add note (in the footer row, so the page never
   reflows under a selection; the viewer also reads the selection from outside the page,
   because WebKit runs no listener inside a frame sandboxed without scripts); a bookmark button marks the current page.
+- A book page loads no frame (2026-11-23 audit): before a section becomes a blob page, its
+  `<iframe>`, `<frame>`, `<frameset>`, `<object>`, `<embed>` and `<portal>` tags are
+  renamed (`gladoffice-blocked-…`, so the page stays well formed) and an (X)HTML page gets
+  `<meta http-equiv="Content-Security-Policy" content="frame-src 'none'; child-src 'none'; object-src 'none'">`
+  (`withoutFrames`, `packages/ebook/src/foliate.ts`, on foliate-js's `data` event; tests
+  `packages/ebook/tests/frames.test.ts`).
 - In-book links and the page keys work in WebKit too, with the sandbox, CSP and Trusted
   Types unchanged. When no listener runs inside a page (the viewer dispatches a test event
   into it), every link in it points at a fragment of the page itself

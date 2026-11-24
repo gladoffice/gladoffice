@@ -7,6 +7,7 @@ import {
   onAgentAccessChange,
   setConfiguration,
 } from '../src/settings'
+import { session } from '../src/settings-session'
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
 const config = {
@@ -90,7 +91,7 @@ describe('key-free agent access', () => {
   it('hydration activates access with a fresh generation and a key-free origin', async () => {
     await forgetConfiguration()
     const old = getAgentAccess()
-    vi.stubGlobal('__gladofficeAiSessionVault', undefined)
+    session.configuration = undefined
     store.get.mockResolvedValueOnce({ ...config, remember: true })
     const listener = vi.fn()
     const stop = onAgentAccessChange(listener)

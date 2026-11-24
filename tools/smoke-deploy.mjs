@@ -241,8 +241,22 @@ const CHECKS = {
       // its own policy replaces the site's; a joined one would also say 'self'
       expect(!/default-src 'self'/.test(csp), `${where}: the site's CSP is joined to Present's`)
       expect(/script-src 'sha256-/.test(csp), `${where}: CSP script-src has no hash`)
+      expect(/;\s*sandbox allow-scripts\b/.test(csp), `${where}: CSP has no sandbox`)
       seen.push(new URL(url).pathname)
     }
+    // the embed frame keeps an opaque origin however it is opened (architecture.md, Outside content)
+    const embed = await get(new URL('embed-frame.html', sites.main))
+    const embedCsp = expectHeader(
+      embed.headers,
+      'content-security-policy',
+      /default-src 'none'/,
+      '/embed-frame.html',
+    )
+    expect(/;\s*sandbox allow-scripts\b/.test(embedCsp), '/embed-frame.html: CSP has no sandbox')
+    expect(
+      !/allow-same-origin/.test(embedCsp),
+      '/embed-frame.html: CSP sandbox allows the same origin',
+    )
     return `CORP cross-origin and Present's own CSP on ${seen.join(', ')}`
   },
 

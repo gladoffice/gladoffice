@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // Embeds (docs/spec/editors.md, Embeds).
 import { flushSync, mount, unmount } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createDocument } from '../utils/factory'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { gladSchema } from '../export/glad-schema'
@@ -15,6 +15,7 @@ import { editor } from '../store/editorStore.svelte'
 import type { EmbedElement } from '../types'
 import {
   createEmbed,
+  embedOf,
   embedExportHtml,
   embedSize,
   isEmbedError,
@@ -102,6 +103,32 @@ describe('parseEmbedCode', () => {
     expect(errorOf('<!-- <iframe src="https://a.example/"></iframe> -->')).toBe('unknown')
     expect(errorOf('   ')).toBe('empty')
     expect(errorOf(`<script>${'x'.repeat(20_001)}</script>`)).toBe('too-long')
+  })
+
+  it("refuses an iframe of the app's own pages", () => {
+    // docs/spec/architecture.md, Outside content: the embed sandbox keeps the frame's own
+    // origin, so the app's embed frame there would share the editor's storage
+    const payload = encodeURIComponent('<script>parent.document.title = 1</script>')
+    for (const src of [
+      `https://gladoffice.com/embed-frame.html#${payload}`,
+      'https://app.gladoffice.com/',
+      '//GladOffice.com/editor.html',
+    ])
+      expect(errorOf(`<iframe src="${src}"></iframe>`), src).toBe('unknown')
+    // a self-hosted copy: the origin the app runs on
+    vi.stubGlobal('location', { origin: 'https://office.example' })
+    try {
+      expect(
+        errorOf(`<iframe src="https://office.example/embed-frame.html#${payload}"></iframe>`),
+      ).toBe('unknown')
+      expect(ok('<iframe src="https://player.example/v/1"></iframe>').kind).toBe('iframe')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+    // a file or an op carrying one is refused again on the canvas
+    expect(
+      embedOf({ code: `<iframe src="https://gladoffice.com/embed-frame.html"></iframe>` }),
+    ).toBeNull()
   })
 })
 

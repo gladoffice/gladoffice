@@ -8,6 +8,8 @@ const fakeConfig = {
   model: 'fake-browser-model',
   remember: false,
 }
+/** what an editor frame holds instead of the key (docs/spec/ai.md, Keys stay in the shell) */
+const frameConfig = { ...fakeConfig, apiKey: 'gladoffice-key-held-by-the-shell' }
 async function frames(page: Page): Promise<[Frame, Frame]> {
   await page.goto('/')
   await expect
@@ -55,14 +57,18 @@ test('same-origin editor frames share a memory-only key with unavailable Indexed
 }) => {
   const network = await interceptProviders(page)
   const [a, b] = await frames(page)
+  await page.evaluate(() => window.aiVaultHarness.denyStorage())
   await Promise.all(
     [a, b].map((frame) => frame.evaluate(() => window.aiVaultHarness.denyStorage())),
   )
   const configured = await a.evaluate((config) => window.aiVaultHarness.set(config), fakeConfig)
   expect(configured.warning).toContain('previously saved key may remain')
-  expect(await b.evaluate(() => window.aiVaultHarness.get())).toEqual(fakeConfig)
+  expect(configured.configuration).toEqual(frameConfig)
+  expect(await b.evaluate(() => window.aiVaultHarness.get())).toEqual(frameConfig)
+  // only the shell touches the remembered store
   expect(await b.evaluate(() => window.aiVaultHarness.storageAttempts())).toBe(0)
-  expect(await a.evaluate(() => window.aiVaultHarness.storageAttempts())).toBe(1)
+  expect(await a.evaluate(() => window.aiVaultHarness.storageAttempts())).toBe(0)
+  expect(await page.evaluate(() => window.aiVaultHarness.storageAttempts())).toBe(1)
   for (const frame of [a, b])
     expect(await frame.evaluate(() => window.aiVaultHarness.chat())).toEqual({
       ok: true,
@@ -97,9 +103,7 @@ test('an actual opaque HTML preview cannot access the parent memory vault or bro
       }
     }
     return {
-      vault: attempt(
-        () => (window.top as unknown as Record<string, unknown>).__gladofficeAiSessionVault,
-      ),
+      vault: attempt(() => (window.top as unknown as Record<string, unknown>).__gladofficeAiShell),
       parentDocument: attempt(() => window.parent.document),
       indexedDb: attempt(() => indexedDB.open('untrusted-preview')),
     }
@@ -120,7 +124,8 @@ test('Forget revokes both editor frames even when a remembered key cannot be del
   const network = await interceptProviders(page)
   const [a, b] = await frames(page)
   await a.evaluate((config) => window.aiVaultHarness.set({ ...config, remember: true }), fakeConfig)
-  expect((await b.evaluate(() => window.aiVaultHarness.get()))?.apiKey).toBe(fakeConfig.apiKey)
+  expect((await b.evaluate(() => window.aiVaultHarness.get()))?.apiKey).toBe(frameConfig.apiKey)
+  await page.evaluate(() => window.aiVaultHarness.denyStorage())
   await Promise.all(
     [a, b].map((frame) => frame.evaluate(() => window.aiVaultHarness.denyStorage())),
   )
@@ -135,8 +140,10 @@ test('Forget revokes both editor frames even when a remembered key cannot be del
   expect(network.unexpected).toEqual([])
   // A separate, unpatched realm confirms the warning is truthful: persistent
   // deletion failed. These are synthetic test credentials in a disposable profile.
+  const probe = await page.context().newPage()
+  await probe.goto('/?frame=probe')
   expect(
-    await page.evaluate(
+    await probe.evaluate(
       () =>
         new Promise<boolean>((resolve, reject) => {
           const open = indexedDB.open('gladoffice-browser-v1')
@@ -159,4 +166,48 @@ test('Forget revokes both editor frames even when a remembered key cannot be del
         }),
     ),
   ).toBe(true)
+})
+
+test('an editor frame cannot read the key: it is on no global and requests go through the shell', async ({
+  page,
+}) => {
+  const network = await interceptProviders(page)
+  const [a, b] = await frames(page)
+  await a.evaluate((config) => window.aiVaultHarness.set(config), fakeConfig)
+  for (const frame of [a, b]) {
+    const found = await frame.evaluate(async (key) => {
+      const top = window.top as unknown as Record<string, unknown>
+      const hits: string[] = []
+      for (const name of Object.getOwnPropertyNames(top)) {
+        try {
+          const value = top[name]
+          const text =
+            typeof value === 'string'
+              ? value
+              : value &&
+                  typeof value === 'object' &&
+                  Object.getPrototypeOf(value) === Object.prototype
+                ? JSON.stringify(value)
+                : ''
+          if (text?.includes(key)) hits.push(name)
+        } catch {
+          /* not readable */
+        }
+      }
+      const offered = top.__gladofficeAiShell as { configuration(): Promise<{ apiKey: string }> }
+      return {
+        hits,
+        offered: (await offered.configuration()).apiKey,
+        old: '__gladofficeAiSessionVault' in top,
+      }
+    }, fakeConfig.apiKey)
+    expect(found).toEqual({ hits: [], offered: frameConfig.apiKey, old: false })
+  }
+  // the request a frame starts carries the key: the shell added it
+  expect(await b.evaluate(() => window.aiVaultHarness.chat())).toEqual({
+    ok: true,
+    content: 'Intercepted synthetic reply',
+  })
+  expect(network.calls.map((call) => call.authorization)).toEqual([`Bearer ${fakeConfig.apiKey}`])
+  expect(network.unexpected).toEqual([])
 })

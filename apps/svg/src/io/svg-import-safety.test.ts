@@ -1,0 +1,222 @@
+// SPDX-License-Identifier: Apache-2.0
+// Import safety (docs/spec/svg-editor.md; docs/spec/architecture.md, Outside content): an
+// opened, pasted or library SVG keeps only what the allowlist allows, and every animation
+// the editor writes or reads still plays.
+import { readFileSync, readdirSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { importSvg } from './svg-import'
+import { readSvgFile, serializeSvgFile } from './svg-file'
+import { sanitizeCss, sanitizeMarkup } from './svg-preserve'
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
+const SVG = 'xmlns="http://www.w3.org/2000/svg"'
+const XHTML = 'xmlns="http://www.w3.org/1999/xhtml"'
+const PAYLOAD = encodeURIComponent('<script>top.document.title = "pwned"</script>')
+
+/** everything an import puts on the canvas or in the saved project */
+const kept = (svg: string) => JSON.stringify(importSvg(svg).project)
+
+describe('an imported SVG keeps no frame, script or remote load', () => {
+  it('an imported SVG keeps no frame', () => {
+    // the audit's G2 and G4: a credentialless frame of the app's own embed page, or of a tracker
+    const svg = `<svg ${SVG} width="100" height="100"><foreignObject width="10" height="10"><iframe ${XHTML} credentialless="" src="/embed-frame.html#${PAYLOAD}"></iframe><iframe ${XHTML} credentialless="" src="https://tracker.example/"></iframe><div ${XHTML}>Label</div></foreignObject><rect width="5" height="5"/></svg>`
+    const all = kept(svg)
+    expect(all).not.toMatch(/iframe|credentialless|embed-frame|tracker/)
+    // the text label inside stays
+    expect(all).toContain('Label')
+  })
+
+  it('drops every element that loads or runs, in any namespace', () => {
+    for (const element of [
+      `<iframe ${XHTML} srcdoc="&lt;script&gt;1&lt;/script&gt;"/>`,
+      `<frame ${XHTML} src="https://x.example/"/>`,
+      `<embed ${XHTML} src="https://x.example/"/>`,
+      `<object ${XHTML} data="https://x.example/"/>`,
+      `<link ${XHTML} rel="stylesheet" href="https://x.example/a.css"/>`,
+      `<meta ${XHTML} http-equiv="refresh" content="0;url=https://x.example/"/>`,
+      `<base ${XHTML} href="https://x.example/"/>`,
+      `<form ${XHTML} action="https://x.example/"><input name="a"/></form>`,
+      `<script ${XHTML}>alert(1)</script>`,
+      `<img ${XHTML} src="https://x.example/pixel.png"/>`,
+      `<textarea ${XHTML}>&lt;/textarea&gt;&lt;img src=x onerror=alert(1)&gt;</textarea>`,
+      `<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>`,
+    ]) {
+      const all = kept(
+        `<svg ${SVG}><foreignObject width="9" height="9">${element}</foreignObject></svg>`,
+      )
+      expect(all, element).not.toMatch(
+        /x\.example|<(iframe|frame|embed|object|link|meta|base|form|script|img|textarea|math)\b/,
+      )
+    }
+    // an HTML element given the SVG namespace (an HTML parser would make it the real one)
+    // and an unprefixed element of another namespace
+    for (const element of [
+      '<img src="https://x.example/a.png"/>',
+      '<embed src="https://x.example/"/>',
+      '<cursor href="https://x.example/c.png"/>',
+      '<img xmlns="urn:x" src="https://x.example/b.png"/>',
+    ])
+      expect(kept(`<svg ${SVG}><g>${element}</g><rect width="1" height="1"/></svg>`)).not.toContain(
+        'x.example',
+      )
+    // HTML outside a foreignObject
+    expect(kept(`<svg ${SVG}><g><div ${XHTML}>loose</div></g></svg>`)).not.toContain('loose')
+  })
+
+  it('drops event handlers, javascript: and every address that loads', () => {
+    const all = kept(
+      `<svg ${SVG} xmlns:xlink="http://www.w3.org/1999/xlink"><defs><linearGradient id="g"/></defs>` +
+        `<g onload="alert(1)" ONCLICK="alert(2)"><use href="https://x.example/s.svg#a"/>` +
+        `<use xlink:href="data:image/svg+xml,&lt;svg/&gt;"/><a href="java&#9;script:alert(3)"><path d="M0 0"/></a>` +
+        `<image href="https://x.example/p.png" width="1" height="1" xml:base="https://x.example/"/>` +
+        `<feImage href="//x.example/i.png"/><path d="M0 0" fill="url(https://x.example/#g)"/>` +
+        `<path d="M0 0" style="fill:url('https://x.example/p.png');stroke:red"/></g>` +
+        `<foreignObject><div ${XHTML} onmouseover="alert(4)" style="background:url(https://x.example/b.png)">t</div></foreignObject></svg>`,
+    )
+    expect(all).not.toMatch(/x\.example|onload|onclick|onmouseover|javascript|script:|xml:base/i)
+  })
+
+  it('keeps fragments, embedded pictures, relative pictures and links', () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo='
+    const all = kept(
+      `<svg ${SVG}><defs><linearGradient id="g"/></defs><g><use href="#g"/>` +
+        `<image href="${png}" width="1" height="1"/><image href="pictures/a.png" width="1" height="1"/>` +
+        `<a href="https://example.org/page"><path d="M0 0" fill="url(#g)"/></a></g></svg>`,
+    )
+    expect(all).toContain('href=\\"#g\\"')
+    expect(all).toContain(png)
+    expect(all).toContain('pictures/a.png')
+    expect(all).toContain('https://example.org/page')
+    expect(all).toContain('url(#g)')
+  })
+
+  it('drops SMIL that rewrites a link, an event handler or a style, or writes a remote value', () => {
+    for (const animation of [
+      '<set attributeName="href" to="#b"/>',
+      '<animate attributeName="xlink:href" values="#a;#b"/>',
+      '<set attributeName="onclick" to="alert(1)"/>',
+      '<set attributeName="ONBEGIN" to="alert(1)"/>',
+      '<set attributeName="style" to="fill:red"/>',
+      '<set attributeName="fill" to="javascript:alert(1)"/>',
+      '<animate attributeName="fill" values="red;url(https://x.example/#p)"/>',
+      '<animateMotion><mpath href="https://x.example/p.svg#p"/></animateMotion>',
+    ]) {
+      const all = kept(
+        `<svg ${SVG}><a href="#a"><rect id="r" width="2" height="2"/>${animation}</a></svg>`,
+      )
+      expect(all, animation).not.toMatch(
+        /x\.example|javascript|alert|attributeName=\\"(href|xlink:href|style)/i,
+      )
+    }
+    // an animation's own event handler goes, the animation stays
+    const handler = kept(
+      `<svg ${SVG}><rect width="2" height="2"><animate attributeName="x" to="5" dur="1s" onbegin="alert(1)"/></rect></svg>`,
+    )
+    expect(handler).not.toContain('onbegin')
+    expect(handler).toContain('attributeName=\\"x\\"')
+  })
+
+  it('a stylesheet keeps @keyframes and its rules but loads nothing', () => {
+    const css =
+      '@import url(https://x.example/a.css);@import "https://x.example/b.css";' +
+      '@font-face{font-family:F;src:url(https://x.example/f.woff2)}' +
+      '.a{animation:spin 2s infinite;fill:url(#g)}' +
+      '.b{background:image-set("https://x.example/i.png" 1x);behavior:url(x.htc);width:expression(alert(1))}' +
+      '.c{background:u\\72l(https://x.example/e.png)}' +
+      '@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}'
+    const { css: out, stripped } = sanitizeCss(css)
+    expect(stripped).toBe(true)
+    expect(out).not.toMatch(/x\.example|@import|behavior|expression\(/)
+    expect(out).toContain('@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}')
+    expect(out).toContain('.a{animation:spin 2s infinite;fill:url(#g)}')
+    // the same in a stylesheet of an opened file
+    const all = kept(
+      `<svg ${SVG}><style>${css.replaceAll('<', '&lt;')}</style><rect class="a" width="1" height="1"/></svg>`,
+    )
+    expect(all).not.toContain('x.example')
+    expect(all).toContain('@keyframes spin')
+    // a clean stylesheet is untouched
+    expect(sanitizeCss('.a{fill:red}@keyframes k{to{opacity:0}}')).toEqual({
+      css: '.a{fill:red}@keyframes k{to{opacity:0}}',
+      stripped: false,
+    })
+  })
+
+  it('markup from a project file and the markup editor get the same allowlist', () => {
+    const result = sanitizeMarkup(
+      `<foreignObject width="9" height="9"><iframe ${XHTML} src="/embed-frame.html#${PAYLOAD}"/><p ${XHTML}>ok</p></foreignObject>`,
+    )
+    expect(result.stripped).toBe(true)
+    expect(result.markup).not.toContain('iframe')
+    expect(result.markup).toContain('<p xmlns="http://www.w3.org/1999/xhtml">ok</p>')
+  })
+})
+
+/** the animation an SVG carries: SMIL elements, @keyframes and animation properties */
+function animationOf(svg: string) {
+  return {
+    smil: (svg.match(/<(animate|animateTransform|animateMotion|set|mpath)\b/g) ?? []).length,
+    keyframes: (svg.match(/@keyframes\b/g) ?? []).length,
+    properties: (svg.match(/animation(-name)?\s*:/g) ?? []).length,
+  }
+}
+
+const animated = (svg: string) => {
+  const a = animationOf(svg)
+  return a.smil + a.keyframes + a.properties > 0
+}
+
+describe('every animation the editor writes or reads still plays after import', () => {
+  const samples = readdirSync(join(ROOT, 'apps/svg/samples/files'))
+    .filter((name) => name.endsWith('.svg'))
+    .map((name) => ({
+      name,
+      text: readFileSync(join(ROOT, 'apps/svg/samples/files', name), 'utf8'),
+    }))
+  const library = readdirSync(join(ROOT, 'apps/svg/library/bundles'))
+    .filter((name) => name.endsWith('.json'))
+    .flatMap((bundle) =>
+      Object.entries(
+        (
+          JSON.parse(readFileSync(join(ROOT, 'apps/svg/library/bundles', bundle), 'utf8')) as {
+            assets: Record<string, string>
+          }
+        ).assets,
+      ).map(([name, text]) => ({ name, text })),
+    )
+  const fixtures = readdirSync(join(ROOT, 'apps/svg/src/io/__fixtures__'))
+    .filter((name) => name.endsWith('.svg'))
+    .map((name) => ({
+      name,
+      text: readFileSync(join(ROOT, 'apps/svg/src/io/__fixtures__', name), 'utf8'),
+    }))
+  const files = [...samples, ...library, ...fixtures].filter((file) => animated(file.text))
+
+  it('there are animated samples to check', () => {
+    expect(files.length).toBeGreaterThan(10)
+  })
+
+  it.each(files.map((file) => [file.name, file.text] as const))(
+    '%s opens with nothing stripped and saves with its animation',
+    (name, text) => {
+      const opened = readSvgFile(text, name)
+      expect(
+        opened.warnings.map((w) => (typeof w === 'string' ? w : w.key)),
+        name,
+      ).not.toContain('io.svg.scriptStripped')
+      // opened from its own markup too (another app changed it): nothing stripped either
+      const imported = importSvg(text)
+      expect(
+        imported.warningMessages.map((m) => m.key),
+        name,
+      ).not.toContain('io.svg.scriptStripped')
+      const saved = serializeSvgFile(opened.project)
+      const before = animationOf(text)
+      const after = animationOf(saved)
+      expect(after.smil, name).toBeGreaterThanOrEqual(before.smil)
+      expect(after.keyframes, name).toBeGreaterThanOrEqual(Math.min(1, before.keyframes))
+    },
+  )
+})

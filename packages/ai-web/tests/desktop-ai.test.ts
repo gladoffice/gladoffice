@@ -15,6 +15,7 @@ import {
 } from '../src/settings'
 import { en } from '../src/locales/en'
 import type { AiConfiguration } from '../src/types'
+import { session } from '../src/settings-session'
 
 const desktop = vi.hoisted(() => ({
   settings: { get: vi.fn(), set: vi.fn() },
@@ -63,7 +64,7 @@ afterEach(async () => {
 })
 
 /** A new window: nothing in memory, so settings are read back from the keychain. */
-const restart = () => vi.stubGlobal('__gladofficeAiSessionVault', undefined)
+const restart = () => (session.configuration = undefined)
 
 describe('remembered AI settings on the desktop', () => {
   it('remembered keys live in the system keychain on the desktop, never in IndexedDB', async () => {

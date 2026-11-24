@@ -135,6 +135,23 @@ them`).
     unencrypted in IndexedDB, and the UI says so; in the desktop app it goes to the
     system keychain instead ([Desktop](#desktop)), in the mobile app to the device's
     secure storage ([mobile.md](mobile.md#in-app-ai)).
+  - **Keys stay in the shell** (owner decision, 2026-11-23; security audit of opened
+    files). The key lives only in the top page (the shell), in a module-scoped object
+    (`packages/ai-web/src/settings-session.ts`), never on a window global; only the shell
+    reads or writes the remembered configuration. An editor frame (same origin) gets the
+    configuration without the key (`KEY_HELD_BY_SHELL` in its place) and sends its provider
+    requests through the shell: `window.__gladofficeAiShell` (frozen, neither replaceable
+    nor removable) checks that the request goes to the configured provider's origin and
+    puts the key into its headers; the frame gets the response. Limits, stated plainly:
+    any script running on the app's origin can still use the configured provider through
+    the shell, read IndexedDB itself, or read the settings dialog while it is open; this is
+    one layer, and the real guard is that no outside markup runs on the origin
+    ([architecture.md](architecture.md), Outside content). Acceptance:
+    `no window global holds the key, and an editor frame gets none`, `a frame's request goes
+through the shell, which adds the key for the provider only`
+    (`packages/ai-web/tests/key-in-shell.test.ts`); Chromium and Firefox
+    `an editor frame cannot read the key: it is on no global and requests go through the
+shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
   - Until a provider is configured, no AI control is visible anywhere. Document
     content is never hidden with them: a Docs block an outside AI edited carries the AI
     highlight class `ai-changed`, and the gate (`apps/web/src/ai-gate.css`) leaves it

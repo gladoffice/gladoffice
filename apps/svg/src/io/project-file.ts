@@ -21,7 +21,7 @@ import type {
   Vec2,
 } from '../model/types'
 import type { TranslationMessage } from '../i18n'
-import { isUnsafeAttribute, sanitizeMarkup } from './svg-preserve'
+import { isSafeImageHref, isUnsafeAttribute, sanitizeMarkup } from './svg-preserve'
 
 type JsonObject = Record<string, unknown>
 interface WarningList {
@@ -90,6 +90,13 @@ function sanitized(markup: string, warnings: WarningList): string {
   const result = sanitizeMarkup(markup)
   if (result.stripped) warnStripped(warnings)
   return result.markup
+}
+
+/** A picture from another site is not loaded: its address is dropped. */
+function safeImageHref(href: string, warnings: WarningList): string {
+  if (isSafeImageHref(href)) return href
+  warnStripped(warnings)
+  return ''
 }
 
 /** `attrs` is spread onto the canvas element, so it is sanitised like markup. */
@@ -404,7 +411,7 @@ function readNodeShape(value: unknown, path: string, warnings: WarningList): Sce
     return {
       ...base,
       type,
-      href: stringAt(object.href, `${path}.href`),
+      href: safeImageHref(stringAt(object.href, `${path}.href`), warnings),
       width: numberAt(object.width, `${path}.width`),
       height: numberAt(object.height, `${path}.height`),
     }

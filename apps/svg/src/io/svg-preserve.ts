@@ -4,7 +4,10 @@
  * is kept as verbatim markup (spec §6.2) so an import/export cycle is lossless.
  *
  * Markup that ends up on the canvas — foreign nodes and `preserved.defs` — is
- * rendered through `dangerouslySetInnerHTML`, so it is sanitised here first.
+ * rendered through `{@html}`, so it is sanitised here first, with an allowlist
+ * (docs/spec/svg-editor.md, Import safety; docs/spec/architecture.md, Outside content):
+ * only known SVG elements, inert HTML inside a `<foreignObject>` and prefixed metadata
+ * elements stay; no event handler, no link that runs or loads anything, no frame.
  * `preserved.head` is never rendered and keeps `<script>` untouched.
  */
 
@@ -116,60 +119,241 @@ function serializeElement(element: Element, root: Element): string {
     : markup
 }
 
+const XHTML_NAMESPACE = 'http://www.w3.org/1999/xhtml'
+
+/**
+ * The SVG elements kept: drawing, structure, paint servers, filters, text, SMIL and
+ * `<style>`. Anything else in the SVG namespace (`<script>`, `<cursor>`, an `<iframe>`
+ * or `<img>` given the SVG namespace, which an HTML parser would turn into the real
+ * HTML element) is dropped.
+ */
+const SVG_ELEMENTS = new Set([
+  'a', 'animate', 'animateMotion', 'animateTransform', 'circle', 'clipPath', 'defs', 'desc',
+  'discard', 'ellipse', 'feBlend', 'feColorMatrix', 'feComponentTransfer', 'feComposite',
+  'feConvolveMatrix', 'feDiffuseLighting', 'feDisplacementMap', 'feDistantLight',
+  'feDropShadow', 'feFlood', 'feFuncA', 'feFuncB', 'feFuncG', 'feFuncR', 'feGaussianBlur',
+  'feImage', 'feMerge', 'feMergeNode', 'feMorphology', 'feOffset', 'fePointLight',
+  'feSpecularLighting', 'feSpotLight', 'feTile', 'feTurbulence', 'filter', 'foreignObject',
+  'g', 'hatch', 'hatchpath', 'image', 'line', 'linearGradient', 'marker', 'mask',
+  'meshgradient', 'meshpatch', 'meshrow', 'metadata', 'mpath', 'path', 'pattern', 'polygon',
+  'polyline', 'radialGradient', 'rect', 'set', 'solidcolor', 'stop', 'style', 'svg', 'switch',
+  'symbol', 'text', 'textPath', 'title', 'tspan', 'use', 'view',
+]) // prettier-ignore
+
+/** Inert HTML a `<foreignObject>` may hold (text labels, as diagram tools write them). */
+const XHTML_ELEMENTS = new Set([
+  'a', 'abbr', 'b', 'blockquote', 'br', 'caption', 'center', 'cite', 'code', 'col',
+  'colgroup', 'dd', 'del', 'div', 'dl', 'dt', 'em', 'figcaption', 'figure', 'font', 'h1',
+  'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i', 'img', 'ins', 'label', 'li', 'mark', 'ol', 'p',
+  'pre', 'q', 's', 'small', 'span', 'strong', 'style', 'sub', 'sup', 'table', 'tbody', 'td',
+  'tfoot', 'th', 'thead', 'tr', 'u', 'ul',
+]) // prettier-ignore
+
+/** The attributes such HTML keeps (plus `data-*` and `aria-*`). */
+const XHTML_ATTRIBUTES = new Set([
+  'align', 'alt', 'class', 'color', 'colspan', 'dir', 'face', 'height', 'href', 'id', 'lang',
+  'role', 'rowspan', 'size', 'span', 'src', 'style', 'title', 'valign', 'width', 'xmlns',
+]) // prettier-ignore
+
+/** Attributes whose value is an address. */
+const URL_ATTRIBUTES = new Set(['href', 'src', 'action', 'formaction', 'background', 'poster'])
+
+/** Pictures a `data:` address may carry; `blob:` addresses are this page's own. */
+const SAFE_IMAGE_URL = /^(data:image\/(png|jpe?g|gif|webp|avif|bmp|svg\+xml)[;,]|blob:)/
+
+/** A path relative to the file: no scheme, not `//host` or `/\host`, not the site root. */
+const RELATIVE_PATH = /^(?![a-z][a-z\d+.-]*:)(?![/\\])/
+
+/** Links a reader may follow by hand; they load nothing when the drawing opens. */
+const LINK_URL = /^(https?:|mailto:)/
+
 function compact(value: string): string {
   return value.replace(CONTROL_CHARACTERS, '').toLowerCase()
 }
 
-/** Event handlers and `javascript:` links never survive an import. */
-export function isUnsafeAttribute(name: string, value: string): boolean {
-  const lowerName = name.toLowerCase()
-  if (lowerName.startsWith('on')) return true
-  if (lowerName !== 'href' && !lowerName.endsWith(':href')) return false
-  return compact(value).startsWith('javascript:')
+/**
+ * A picture's address an `<image>` may show: a fragment, an embedded picture, this page's
+ * own blob, or a path next to the file; never another site.
+ */
+export function isSafeImageHref(value: string): boolean {
+  const url = compact(value)
+  return url === '' || url.startsWith('#') || SAFE_IMAGE_URL.test(url) || RELATIVE_PATH.test(url)
+}
+
+/** The address an attribute `name` of element `tag` may hold. */
+function isSafeUrl(value: string, tag: string | undefined): boolean {
+  const url = compact(value)
+  if (url.startsWith('#')) return true
+  if (tag === 'a') return LINK_URL.test(url)
+  if (tag === 'image' || tag === 'feImage' || tag === 'img') return isSafeImageHref(url)
+  return false
+}
+
+/** The targets of every `url(…)` in a value, unquoted. */
+function urlTargets(value: string): string[] {
+  return [...value.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/gi)].map(
+    (m) => m[1] ?? m[2] ?? m[3] ?? '',
+  )
+}
+
+/** A `url(…)` reference to anything but a fragment or an embedded picture. */
+function hasRemoteUrl(value: string): boolean {
+  return urlTargets(value).some((target) => {
+    const url = compact(target)
+    return !url.startsWith('#') && !SAFE_IMAGE_URL.test(url)
+  })
+}
+
+/** CSS escapes resolved, so `u\72l(` reads as `url(`. */
+function cssUnescaped(css: string): string {
+  return css.replace(/\\([0-9a-f]{1,6})\s?|\\([\s\S])/gi, (_, hex: string, char: string) =>
+    hex ? String.fromCodePoint(Math.min(parseInt(hex, 16), 0x10ffff) || 0xfffd) : char,
+  )
 }
 
 /**
- * SMIL added through `innerHTML` does run, so an animation that rewrites a link
- * target or writes a `javascript:` value is as dangerous as an event handler.
+ * A stylesheet or a `style` attribute without anything that loads or runs: no `@import`,
+ * no `url(…)` but a fragment or an embedded picture, no `image-set()`, no `expression()`,
+ * `behavior` or `-moz-binding`. `@keyframes`, `animation` and every other rule stay as
+ * they are. Returns the text unchanged when there is nothing to drop.
+ */
+export function sanitizeCss(css: string): { css: string; stripped: boolean } {
+  const clean = (text: string) =>
+    text
+      .replace(/@import\b[^;]*;?/gi, '')
+      .replace(/url\(\s*(?:"[^"]*"|'[^']*'|[^)]*)\s*\)/gi, (whole) =>
+        hasRemoteUrl(whole) ? 'none' : whole,
+      )
+      .replace(/(?:-webkit-)?image(?:-set)?\((?:[^()]|\([^()]*\))*\)/gi, 'none')
+      .replace(/expression\s*\(/gi, 'none(')
+      .replace(/(?:behavior|-moz-binding)\s*:[^;}]*;?/gi, '')
+  const decoded = css.includes('\\') ? cssUnescaped(css) : css
+  const result = clean(decoded)
+  if (result === decoded) return { css, stripped: false }
+  return { css: result, stripped: true }
+}
+
+/**
+ * Event handlers, `javascript:` and every other address that runs or loads anything never
+ * survive an import: an address may be a fragment (`#id`), an embedded picture on
+ * `<image>` (`data:image/…`, `blob:`, a relative path), or a web or mail link on `<a>`;
+ * a `url(…)` only a fragment or an embedded picture. `tag` is the element's local name.
+ */
+export function isUnsafeAttribute(name: string, value: string, tag?: string): boolean {
+  const lowerName = name.toLowerCase()
+  const local = lowerName.slice(lowerName.lastIndexOf(':') + 1)
+  if (local.startsWith('on')) return true
+  if (lowerName === 'xml:base' || local === 'srcdoc' || local === 'srcset') return true
+  if (compact(value).includes('javascript:')) return true
+  if (URL_ATTRIBUTES.has(local) && !isSafeUrl(value, tag)) return true
+  if (local === 'style') return sanitizeCss(value).stripped
+  return value.includes('url(') && hasRemoteUrl(value)
+}
+
+/**
+ * SMIL added through `innerHTML` does run, so an animation that rewrites a link, an event
+ * handler or a style, or writes a `javascript:` value or a remote `url(…)`, is as dangerous
+ * as an event handler. Every other animation stays.
  */
 function isUnsafeAnimation(element: Element): boolean {
   if (!ANIMATION_ELEMENTS.has(element.localName)) return false
-  const target = element.getAttribute('attributeName')?.trim().toLowerCase()
-  if (target === 'href' || target === 'xlink:href') return true
+  const target = compact(element.getAttribute('attributeName') ?? '')
+  const local = target.slice(target.lastIndexOf(':') + 1)
+  if (URL_ATTRIBUTES.has(local) || local.startsWith('on') || local === 'style') return true
   return ANIMATION_VALUE_ATTRIBUTES.some((name) => {
     const value = element.getAttribute(name)
-    return value !== null && compact(value).includes('javascript:')
+    return value !== null && (compact(value).includes('javascript:') || hasRemoteUrl(value))
   })
+}
+
+/**
+ * Whether an element may stay at all: a known SVG element (not a dangerous animation),
+ * inert HTML inside a `<foreignObject>`, or a prefixed element of a metadata vocabulary
+ * (`sodipodi:namedview`, `rdf:RDF`), which no browser renders. An unprefixed element of
+ * another namespace is dropped: written out without its prefix an HTML parser could read
+ * it as an HTML element.
+ */
+function isAllowedElement(element: Element, inForeignObject: boolean): boolean {
+  const namespace = element.namespaceURI
+  if (namespace === SVG_NAMESPACE)
+    return SVG_ELEMENTS.has(element.localName) && !isUnsafeAnimation(element)
+  if (namespace === XHTML_NAMESPACE) {
+    if (!inForeignObject || !XHTML_ELEMENTS.has(element.localName)) return false
+    return element.localName !== 'img' || isSafeImageHref(element.getAttribute('src') ?? '')
+  }
+  return !!namespace && !!element.prefix && namespace !== 'http://www.w3.org/1998/Math/MathML'
 }
 
 /** An element that must never reach the canvas or an export, whatever its namespace. */
 function isUnsafeElement(element: Element): boolean {
-  return element.localName === 'script' || isUnsafeAnimation(element)
+  return !isAllowedElement(element, hasForeignObjectAncestor(element))
+}
+
+function hasForeignObjectAncestor(element: Element): boolean {
+  for (let parent = element.parentElement; parent; parent = parent.parentElement)
+    if (isSvgElement(parent, 'foreignObject')) return true
+  return false
+}
+
+/** Whether `element` keeps attribute `attribute`. */
+function keepsAttribute(element: Element, attribute: Attr): boolean {
+  const tag = element.localName
+  if (element.namespaceURI === XHTML_NAMESPACE) {
+    const name = attribute.name.toLowerCase()
+    const allowed =
+      XHTML_ATTRIBUTES.has(name) ||
+      name.startsWith('data-') ||
+      name.startsWith('aria-') ||
+      name.startsWith('xmlns:')
+    if (!allowed) return false
+  }
+  return !isUnsafeAttribute(attribute.name, attribute.value, tag)
 }
 
 /**
- * Strips what must never reach `dangerouslySetInnerHTML`: `<script>` elements,
- * link-rewriting SMIL animations, event handler attributes and `javascript:` links.
- * Returns true when the tree changed. The document being imported is a throwaway
- * parse, so this mutates it.
+ * Keeps only what the allowlist allows (see `isAllowedElement`, `isUnsafeAttribute` and
+ * `sanitizeCss`) and returns true when the tree changed. The document being imported is
+ * a throwaway parse, so this mutates it. The caller has checked `element` itself.
  */
-function sanitizeElementTree(element: Element): boolean {
-  // Namespace-agnostic: an HTML <script> inside a <foreignObject> counts too.
-  if (isUnsafeElement(element)) {
-    element.remove()
-    return true
-  }
+function sanitizeElementTree(element: Element, inForeignObject = false): boolean {
   let changed = false
   for (const attribute of Array.from(element.attributes)) {
-    if (isUnsafeAttribute(attribute.name, attribute.value)) {
-      element.removeAttributeNode(attribute)
+    if (keepsAttribute(element, attribute)) continue
+    element.removeAttributeNode(attribute)
+    changed = true
+  }
+  if (element.localName === 'style') {
+    const result = sanitizeCss(element.textContent ?? '')
+    if (result.stripped) {
+      element.textContent = result.css
       changed = true
     }
   }
+  const inside = inForeignObject || isSvgElement(element, 'foreignObject')
   for (const child of Array.from(element.children)) {
-    if (sanitizeElementTree(child)) changed = true
+    if (!isAllowedElement(child, inside)) {
+      child.remove()
+      changed = true
+    } else if (sanitizeElementTree(child, inside)) changed = true
   }
   return changed
+}
+
+/**
+ * A copy of the source document safe to mount in the live page for measuring
+ * (`utils/svg-measure.ts`): every element the allowlist refuses becomes an empty `<g>`, so
+ * child indices keep matching the source, and every refused attribute goes.
+ */
+export function neutralizeForMount(element: Element, inForeignObject = false): void {
+  for (const attribute of Array.from(element.attributes))
+    if (!keepsAttribute(element, attribute)) element.removeAttributeNode(attribute)
+  if (element.localName === 'style')
+    element.textContent = sanitizeCss(element.textContent ?? '').css
+  const inside = inForeignObject || isSvgElement(element, 'foreignObject')
+  for (const child of Array.from(element.children)) {
+    if (isAllowedElement(child, inside)) neutralizeForMount(child, inside)
+    else child.replaceWith(child.ownerDocument.createElementNS(SVG_NAMESPACE, 'g'))
+  }
 }
 
 /** Prefixes a preserved fragment may use without declaring them itself. */
@@ -199,10 +383,8 @@ function parseFragment(markup: string, declarations: string): Element | null {
 export function sanitizeMarkup(markup: string): { markup: string; stripped: boolean } {
   const root = parseFragment(markup, '') ?? parseFragment(markup, ` ${COMMON_PREFIXES}`)
   if (!root) return { markup: '', stripped: true }
-  let stripped = false
-  for (const child of Array.from(root.children)) {
-    if (sanitizeElementTree(child)) stripped = true
-  }
+  // the fragment's own root is the wrapper `<svg>`: its children are checked like any
+  const stripped = sanitizeElementTree(root)
   if (!stripped) return { markup, stripped: false }
   return {
     markup: Array.from(root.children)
@@ -254,7 +436,7 @@ export function preserveDefinition(context: PreservationContext, element: Elemen
     context.scriptStripped = true
     return
   }
-  if (sanitizeElementTree(element)) context.scriptStripped = true
+  if (sanitizeElementTree(element, hasForeignObjectAncestor(element))) context.scriptStripped = true
   context.defs.push(serializeElement(element, context.root))
 }
 
@@ -269,9 +451,12 @@ export function preservedChildrenOf(
   const markup = Array.from(element.children)
     .filter(isNonRenderingChild)
     .filter((child) => {
-      if (!isUnsafeElement(child)) return true
-      context.scriptStripped = true
-      return false
+      if (isUnsafeElement(child)) {
+        context.scriptStripped = true
+        return false
+      }
+      if (sanitizeElementTree(child)) context.scriptStripped = true
+      return true
     })
     .map((child) => serializeElement(child, context.root))
     .join('')
@@ -291,7 +476,7 @@ export function foreignNodeFromElement(
     context.scriptStripped = true
     return null
   }
-  if (sanitizeElementTree(element)) context.scriptStripped = true
+  if (sanitizeElementTree(element, hasForeignObjectAncestor(element))) context.scriptStripped = true
   const tag = qualifiedTagName(element)
   const markup = serializeElement(element, context.root)
   return createForeign({
