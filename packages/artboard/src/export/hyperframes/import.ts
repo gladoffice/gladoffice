@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Importing a HyperFrames composition (docs/spec/video.md, 5, Import), the DOM half: the
-// file's page cleaned (scripts, frames and event attributes taken out, its own files as
-// data URLs, every other address dropped), laid out in a frame that runs no script
-// (`sandbox` without `allow-scripts`, and a CSP of `default-src 'none'`), measured, and
-// read as a video document of one scene (./read.ts).
+// Importing a HyperFrames composition (docs/spec/video.md, 5, Import), the DOM half. The file
+// is untrusted: its page is cleaned (everything active taken out with ./contract.ts's lists,
+// its own files as data URLs, every other address dropped), laid out in a frame that runs
+// no script (`sandbox` without `allow-scripts`, and a CSP of `default-src 'none'`), measured,
+// and read as a video document of one scene (./read.ts); none of its markup reaches the app.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { toBase64 } from '@gladoffice/platform/base64'
 import type { ArtboardDocument } from '../../types'
@@ -18,6 +18,13 @@ import {
   type MeasuredComposition,
   type MeasuredNode,
 } from './read'
+import {
+  ADDRESS_ATTRIBUTES,
+  cssAddresses,
+  hasScheme,
+  stripActive,
+  withoutImports,
+} from './contract'
 
 /** the frame's policy: inline styles and the file's own pictures, media and fonts only */
 export const IMPORT_CSP =
@@ -67,6 +74,8 @@ function normalise(url: string): string {
 }
 
 const SCRIPTED = /gsap|__timelines|anime|lottie|three/i
+/** the data URLs a composition may keep: pictures, sounds, videos and fonts */
+const DATA_KEPT = /^data:(?:image|audio|video|font)\//i
 
 /**
  * The page cleaned for measuring: no script, frame, base or event attribute; the file's
@@ -82,8 +91,8 @@ export function cleanComposition(
   let remote = 0
   const local = (url: string): string | null => {
     const u = url.trim()
-    if (u.startsWith('data:')) return u
-    if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(u)) return null
+    if (DATA_KEPT.test(u)) return u
+    if (hasScheme(u)) return null
     const path = normalise(u)
     const bytes = files.get(path)
     if (!bytes) return null
@@ -91,13 +100,16 @@ export function cleanComposition(
     if (!data) urls.set(path, (data = `data:${mimeOf(path)};base64,${toBase64(bytes)}`))
     return data
   }
-  const cssUrls = (css: string) =>
-    css.replace(/url\(\s*(["']?)([^"')]*)\1\s*\)/gi, (_, _q, url: string) => {
+  const cssUrls = (css: string) => {
+    const { css: kept, count } = withoutImports(css)
+    remote += count
+    return cssAddresses(kept, (url) => {
+      if (url.startsWith('#')) return url
       const data = local(url)
-      if (data) return `url("${data}")`
-      remote++
-      return 'none'
+      if (!data) remote++
+      return data
     })
+  }
   const scripts = Array.from(doc.querySelectorAll('script'))
   if (scripts.length)
     notes.push({
@@ -106,12 +118,8 @@ export function cleanComposition(
         SCRIPTED.test((s.getAttribute('src') ?? '') + (s.textContent ?? '')),
       ),
     })
-  for (const n of Array.from(
-    doc.querySelectorAll(
-      'script,noscript,iframe,frame,frameset,object,embed,base,meta[http-equiv],portal',
-    ),
-  ))
-    n.remove()
+  // a declarative shadow root (`<template shadowrootmode>`) would come back when the frame parses
+  stripActive(doc)
   // a style sheet of the file's own is inlined; any other is dropped
   for (const link of Array.from(doc.querySelectorAll('link'))) {
     const href = link.getAttribute('href') ?? ''
@@ -132,18 +140,10 @@ export function cleanComposition(
   for (const el of Array.from(doc.querySelectorAll('*'))) {
     for (const attr of Array.from(el.attributes)) {
       const name = attr.name.toLowerCase()
-      if (
-        name.startsWith('on') ||
-        name === 'srcset' ||
-        name === 'formaction' ||
-        name === 'action' ||
-        name === 'ping'
-      )
-        el.removeAttribute(attr.name)
-      else if (name === 'style') el.setAttribute('style', cssUrls(attr.value))
-      else if (['src', 'poster', 'href', 'xlink:href', 'data', 'background'].includes(name)) {
+      if (name === 'style') el.setAttribute('style', cssUrls(attr.value))
+      else if (ADDRESS_ATTRIBUTES.includes(name)) {
         // a link's own address loads nothing; only pictures, media and fonts are kept
-        if (name === 'href' && el.tagName.toLowerCase() === 'a') {
+        if ((name === 'href' || name === 'xlink:href') && el.localName === 'a') {
           el.removeAttribute(attr.name)
           continue
         }

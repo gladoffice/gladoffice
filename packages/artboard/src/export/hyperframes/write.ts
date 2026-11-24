@@ -5,13 +5,15 @@
 // the root composition, a clip per scene (an inline composition, so the times inside it are
 // the scene's own), the elements as the HTML export draws them, an element's time as a clip
 // of its own, motion as finite CSS keyframes, the sounds as `<audio>` clips. No script and
-// no remote address.
+// no remote address: the markup is kept to HyperFrames' contract (./contract.ts).
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { strToU8, zipSync } from 'fflate'
 import { forEachElement, pageHeight } from '../../utils/pages'
 import type { ArtboardDocument, CanvasElement, Page } from '../../types'
 import { planVideo, pageTexts, type PlannedPage, type VideoPlan } from '../video/plan'
-import { extractAssets } from '../html/assets'
+import { decodeDataUrl, extractAssets, fileExt } from '../html/assets'
+import { embedPlaceholderSvg } from '../../embed/embed'
+import { cssAddresses, keepToContract } from './contract'
 import { sceneMotion, seconds, transitionCss, type ElementWindow, type Lossy } from './motion'
 import { compositionSounds, mediaWindow, soundFiles, stepStarts } from './sounds'
 import { captionClips, captionsVtt, cueClips } from './captions'
@@ -107,6 +109,7 @@ function sceneMarkup(
   page: Page,
   clip: number,
   sceneId: string,
+  size: { width: number; height: number },
   video = false,
 ): string {
   const tpl = document.createElement('template')
@@ -116,12 +119,15 @@ function sceneMarkup(
       (n) => n.getAttribute('data-el-id') === id,
     )
   const times = p.timeline.times ?? {}
+  /** each element clip's window on the scene's clock */
+  const windows = new Map<Element, ElementWindow>()
   let k = 0
   for (const [id, time] of Object.entries(times)) {
     const node = nodeOf(id)
     if (!node) continue
     const w = timeWindow(time, clip)
     const wrap = tpl.content.ownerDocument.createElement('div')
+    windows.set(wrap, w)
     wrap.id = `${sceneId}-t${++k}`
     wrap.className = 'clip'
     wrap.setAttribute('data-start', seconds(w.start))
@@ -133,6 +139,15 @@ function sceneMarkup(
   const starts = stepStarts(p.timeline, p.clicks)
   const media = new Map<string, CanvasElement>()
   forEachElement(page, (el) => media.set(el.id, el))
+  // an embed is its placeholder card, without its address (docs/spec/video.md, 5, Contract)
+  for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
+    const el = media.get(node.getAttribute('data-el-id') ?? '')
+    const box = el?.type === 'embed' ? node.querySelector('.artboard-embed') : null
+    if (box && el?.type === 'embed')
+      box.innerHTML = trustedHtml(embedPlaceholderSvg({ ...el, src: undefined, code: '' }))
+  }
+  /** the element clips that hold a video: inline compositions (lint video_nested_in_timed_element) */
+  const hosts = new Set<Element>()
   let v = 0
   for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
     const el = media.get(node.getAttribute('data-el-id') ?? '')
@@ -151,12 +166,27 @@ function sceneMarkup(
     const w = played
       ? { start: played.start, duration: played.end - played.start }
       : timeWindow(time ?? {}, clip)
-    player.setAttribute('data-start', seconds(w.start))
-    player.setAttribute('data-duration', seconds(w.duration))
-    player.setAttribute('data-track-index', '1')
     // a video's clip (docs/spec/video.md, 11): its offset, rate, volume, fades and mute
     const c = video ? clipSettings(el) : null
-    player.setAttribute('data-media-start', seconds(c?.offset ?? 0))
+    // inside an element's clip: its times are that clip's own, cut to it
+    let host: Element | null = player.parentElement
+    while (host && !windows.has(host)) host = host.parentElement
+    for (let a = host; a; a = a.parentElement) if (windows.has(a)) hosts.add(a)
+    let start = w.start
+    let duration = w.duration
+    let offset = c?.offset ?? 0
+    if (host) {
+      const h = windows.get(host)!
+      const from = Math.max(w.start, h.start)
+      const to = Math.min(w.start + w.duration, h.start + h.duration)
+      offset += (from - w.start) * (c?.rate ?? 1)
+      start = from - h.start
+      duration = Math.max(0, to - from)
+    }
+    player.setAttribute('data-start', seconds(start))
+    player.setAttribute('data-duration', seconds(duration))
+    player.setAttribute('data-track-index', '1')
+    player.setAttribute('data-media-start', seconds(offset))
     if (c && c.rate !== 1) player.setAttribute('data-playback-rate', String(c.rate))
     if (c && el.volume !== undefined) player.setAttribute('data-volume', String(el.volume))
     if (c?.fadeIn) player.setAttribute('data-fade-in', seconds(c.fadeIn))
@@ -164,6 +194,26 @@ function sceneMarkup(
     if (played && (el.volume ?? 1) > 0 && !c?.muted) player.setAttribute('data-has-audio', 'true')
     else player.setAttribute('muted', '')
   }
+  for (const h of hosts) {
+    h.setAttribute('data-composition-id', h.id)
+    h.setAttribute('data-no-timeline', '')
+    h.setAttribute('data-width', String(size.width))
+    h.setAttribute('data-height', String(size.height))
+  }
+  // an element clip inside one of those: its start on that composition's clock
+  for (const [wrap, w] of windows) {
+    let a = wrap.parentElement
+    while (a && !hosts.has(a)) a = a.parentElement
+    if (a) wrap.setAttribute('data-start', seconds(w.start - windows.get(a)!.start))
+  }
+  return tpl.innerHTML
+}
+
+/** `html` kept to the contract, each data URL it holds stored by `file` (./contract.ts) */
+function contractMarkup(html: string, file: (dataUrl: string) => string | null): string {
+  const tpl = document.createElement('template')
+  tpl.innerHTML = trustedHtml(html)
+  keepToContract(tpl.content, file)
   return tpl.innerHTML
 }
 
@@ -173,6 +223,18 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
   const media = new Map<string, Uint8Array>()
   for (const [path, bytes] of assets) media.set(path.replace(/^assets\//, 'media/'), bytes)
   const fileFor = (url: string) => assetFor(url).replace(/^assets\//, 'media/')
+  // a data URL the renderer left in the markup (an SVG picture, a CSS url()) as a file
+  const inline = new Map<string, string>()
+  const fileOfData = (url: string): string | null => {
+    let path = inline.get(url)
+    if (path) return path
+    const data = decodeDataUrl(url)
+    if (!data) return null
+    path = `media/inline-${inline.size + 1}.${fileExt(data.mime)}`
+    inline.set(url, path)
+    media.set(path, data.bytes)
+    return path
+  }
   const plan = planVideo(doc, {
     pages: doc.pages.map((_, i) => i),
     perPage: opts.perPage ?? PER_PAGE,
@@ -213,7 +275,15 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
       `<div id="${sceneId}" class="clip scene" data-composition-id="${sceneId}" data-no-timeline` +
         ` data-start="${seconds(p.start)}" data-duration="${seconds(clip)}" data-track-index="0"` +
         ` data-width="${doc.width}" data-height="${height}" style="z-index:${k + 1}">` +
-        sceneMarkup(opts.scene(p.index, fileFor), p, page, clip, sceneId, isVideo(doc)) +
+        sceneMarkup(
+          opts.scene(p.index, fileFor),
+          p,
+          page,
+          clip,
+          sceneId,
+          { width: doc.width, height },
+          isVideo(doc),
+        ) +
         '</div>',
     )
   })
@@ -249,11 +319,11 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
 <html lang="${escapeMarkup(opts.lang ?? 'en')}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=${doc.width},initial-scale=1">
+<meta name="viewport" content="width=${doc.width}, height=${doc.height}">
 <meta name="generator" content="GladOffice">
 <title>${escapeMarkup(doc.name || 'Video')}</title>
 <style>
-${opts.fontCss ?? ''}
+${cssAddresses(opts.fontCss ?? '', (u) => (/^data:/i.test(u) ? fileOfData(u) : u))}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:#000}
 img{display:block}
@@ -265,7 +335,7 @@ ${css.join('\n')}
 </head>
 <body>
 <div id="root" data-composition-id="gladoffice" data-start="0" data-duration="${seconds(plan.duration)}" data-width="${doc.width}" data-height="${doc.height}" data-no-timeline>
-${clips.join('\n')}
+${contractMarkup(clips.join('\n'), fileOfData)}
 </div>
 </body>
 </html>

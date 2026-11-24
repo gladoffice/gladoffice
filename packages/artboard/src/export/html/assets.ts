@@ -26,6 +26,9 @@ const EXT: Record<string, string> = {
   'audio/flac': 'flac',
 }
 
+/** a file extension for a picture, video or sound's MIME type (`bin` for any other) */
+export const fileExt = (mime: string): string => EXT[mime.toLowerCase()] ?? 'bin'
+
 /** bytes and mime type of a data URL, or null when it isn't one */
 export function decodeDataUrl(url: string): { mime: string; bytes: Uint8Array } | null {
   const m = /^data:([^;,]*)((?:;[^;,]*)*),(.*)$/s.exec(url)
@@ -61,7 +64,7 @@ export function extractAssets(doc: ArtboardDocument): {
       // an SVG stays a data URL in its <img>, where it runs no script: as a file of the
       // site, opened by its address, it would run its own script in the site's origin
       if (data.mime.toLowerCase() === 'image/svg+xml') return url
-      path = `assets/${byUrl.size + 1}.${EXT[data.mime.toLowerCase()] ?? 'bin'}`
+      path = `assets/${byUrl.size + 1}.${fileExt(data.mime)}`
       byUrl.set(url, path)
       files.set(path, data.bytes)
     }
