@@ -292,7 +292,11 @@ backgrounds, abstract backgrounds, everyday people, secular celebrations, 13 ind
 education levels, cuisines, weather and seasons, life events); the third, PX3 (2026-11-18),
 has 511 more (four of them redrawn in package R5), about four in five of them portrait or square (calm backdrops, lifestyle,
 work, family and sport people, still life, dishes and drinks, interiors, workspaces, nature
-and city details, secular seasons); each was reviewed by eye before the import.
+and city details, secular seasons); the fourth, PX4 (2026-11-23), has 242 more for the
+subjects the library still lacked (festivals and celebrations in a secular reading, people
+and jobs, events and occasions, animals, places, buildings, transport and weather, health,
+money, technology, food and school; 7 of the 249 delivered left out); each was reviewed by
+eye before the import.
 
 - **Files**: `assets/img/img2-typical-<id>.webp` on picture site 2, the open site (`<id>` is
   the package's item id, `people-work-001`; a picture imported before 2026-11-19 keeps its
@@ -318,7 +322,9 @@ and city details, secular seasons); each was reviewed by eye before the import.
   English search in the browser and in `picture_search`; other languages find it once the
   lexicon has terms for it in every language: `scripts/lexicon-concepts.mjs` then makes it a
   concept (the import lists the tags still without terms for the lexicon's next translation
-  job, TODO.md). The PX1 tags became concepts on 2026-11-22 (Dot TR4 and TR6).
+  job, TODO.md). The PX1 tags became concepts on 2026-11-22 (Dot TR4 and TR6), the PX2, PX3
+  and R5 tags on 2026-11-23 (Dot TR15); of PX4's 1,141 tags, the 600 with terms already are
+  concepts, the other 541 wait for the next lexicon job.
 - **Import**, idempotent, after the visual review:
 
   ```bash

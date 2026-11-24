@@ -379,6 +379,13 @@ The four left out came back redrawn in Dot's package R5 (2026-11-20; `pack: R5`,
 checked against the delivery's SHA-256 list, looked at full size and in Firefox and WebKit),
 so all 511 PX3 pictures are in the library.
 
+The 242 typical pictures of Dot's package PX4 (2026-11-23, imported 2026-11-24 on picture
+site 2) were made and are recorded the same way (`pack: PX4`), from the 10 PX4 delivery zips,
+each checked against the delivery's SHA-256 list. Of the 249 delivered, 7 were left out after
+the visual review (a dolphin's splash in the wrong place, dolphins with side-on fins on bodies
+seen from above, a helicopter with mismatched landing skids, a mirror reflection that does
+not match the man, a phone and a drone that copy known products, two right hands).
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
