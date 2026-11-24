@@ -37,10 +37,9 @@ export function lineBoxOf(shape: XNode, theme?: ThemeColors | null): TextboxDisp
   if (!prst || !LINE_PRSTS.has(prst)) return null
   const box: TextboxDisplay = { paras: [], readOnly: true }
   const ln = findChild(spPr, 'a:ln')
+  // the shape's own a:ln colour (srgbClr or schemeClr) wins over the style's lnRef
   const border =
-    (ln
-      ? stripHash(attrsOf(findChild(findChild(ln, 'a:solidFill') ?? {}, 'a:srgbClr') ?? {})['val'])
-      : undefined) ??
+    (ln ? colorNodeHex(findChild(ln, 'a:solidFill'), theme) : undefined) ??
     // theme-styled connectors (Word gallery): stroke from wps:style a:lnRef
     colorNodeHex(findChild(findChild(shape, 'wps:style') ?? {}, 'a:lnRef'), theme)
   box.borderColor = border ?? '000000'
@@ -91,6 +90,21 @@ export function lineBoxOf(shape: XNode, theme?: ThemeColors | null): TextboxDisp
     delete box.flipV
     if (fh) box.flipH = true
     if (fv) box.flipV = true
+  }
+  const lnW = parseInt(attrsOf(ln ?? {})['w'] ?? '', 10)
+  if (Number.isFinite(lnW) && lnW > 0) box.lineWidthPx = Math.round((lnW / EMU_PER_PX) * 100) / 100
+  const dash = attrsOf(findChild(ln ?? {}, 'a:prstDash') ?? {})['val']
+  if (dash && dash !== 'solid') box.lineDash = dash
+  // a stroke thicker than the box would be clipped: grow the box about the
+  // line's centre (the anchor offset is added later); a shallow straight line
+  // grown this way draws level, not as a diagonal across the new band
+  const strokeBand = Math.ceil((box.lineWidthPx ?? 0) + 2)
+  if (box.lineWidthPx && box.heightPx !== undefined && box.heightPx < strokeBand) {
+    if (straight && box.heightPx <= box.lineWidthPx) delete box.lineDiag
+    box.offsetYEmu =
+      (box.offsetYEmu ?? 0) - Math.round(((strokeBand - box.heightPx) / 2) * EMU_PER_PX)
+    box.heightPx = strokeBand
+    if (box.minHeightPx !== undefined) box.minHeightPx = strokeBand
   }
   box.insetTopPx = 0
   box.insetRightPx = 0

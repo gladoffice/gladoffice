@@ -880,6 +880,22 @@ export const TOTAL_PAGES_MARK = '\uE000'
 /** Placeholder for PAGE fields in headers/footers; a private-use character so literal '#' text in the part can never be mistaken for the field position */
 export const PAGE_MARK = '\uE001'
 
+/** paint of a VML WordArt string stretched to its shape box (textpath fitshape) */
+export interface WordArtPaint {
+  text: string
+  fontFamily?: string
+  bold?: boolean
+  italic?: boolean
+  /** letter fill, hex without '#' */
+  colorHex: string
+  /** fill opacity 0..1 (0 = no fill) */
+  opacity: number
+  /** letter outline, hex without '#'; absent = no outline */
+  strokeHex?: string
+  /** outline width in CSS px */
+  strokeWidthPx?: number
+}
+
 /** display-only image in a header/footer part (logos etc.; saving preserves the part's bytes) */
 export interface HfImage {
   dataUrl: string
@@ -913,14 +929,7 @@ export interface HfImage {
    * v:textpath WordArt (text watermark): the renderer stretches the string's
    * glyph ink to the box like Word's fitshape; dataUrl is empty
    */
-  wordArt?: {
-    text: string
-    fontFamily?: string
-    bold?: boolean
-    italic?: boolean
-    colorHex: string
-    opacity: number
-  }
+  wordArt?: WordArtPaint
   /** w:jc of the containing paragraph (inline images follow paragraph alignment) */
   align?: 'left' | 'center' | 'right'
   /** index (in the part's paras) of the layout-table row whose cell holds the
@@ -1792,6 +1801,9 @@ export interface TextboxDisplay {
    * This field is display-only; it is never written to OOXML.
    */
   wordArtId?: string
+  /** floating VML WordArt (fitshape textpath, e.g. a body watermark): the box draws the
+   *  string stretched to its size instead of its paragraphs, display-only */
+  wordArt?: WordArtPaint
   /** text outline of imported VML WordArt (v:textpath strokecolor), display-only */
   textOutline?: { colorHex: string; widthPx: number }
   /** single-line content (WordArt strings never wrap) */
@@ -1886,6 +1898,10 @@ export interface TextboxDisplay {
   fillImageDataUrl?: string
   /** tile the picture fill (a:tile) instead of stretching it */
   fillTile?: boolean
+  /** line/connector shape: its a:ln w in CSS px (absent = the default stroke) */
+  lineWidthPx?: number
+  /** line/connector shape: its a:prstDash val (lgDash, sysDot…), display-only */
+  lineDash?: string
   /** straight connector with a real vertical extent: drawn corner-to-corner
    *  instead of as a level rule (flips pick the diagonal) */
   lineDiag?: boolean

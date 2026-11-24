@@ -58,6 +58,36 @@ export interface LineRenderOpts {
   diag?: boolean
   flipH?: boolean
   flipV?: boolean
+  /** a:ln w in CSS px; absent keeps the default stroke */
+  widthPx?: number
+  /** a:prstDash val (lgDash, sysDot…) */
+  dash?: string
+}
+
+/** a:prstDash patterns in line widths (ECMA-376 20.1.10.48) */
+const PRST_DASH: Record<string, number[]> = {
+  dash: [4, 3],
+  dashDot: [4, 3, 1, 3],
+  dot: [1, 3],
+  lgDash: [8, 3],
+  lgDashDot: [8, 3, 1, 3],
+  lgDashDotDot: [8, 3, 1, 3, 1, 3],
+  sysDash: [3, 1],
+  sysDashDot: [3, 1, 1, 1],
+  sysDashDotDot: [3, 1, 1, 1, 1, 1],
+  sysDot: [1, 1],
+}
+
+/** SVG stroke attributes of a line's own width and dash; '' keeps the defaults */
+function lineStrokeAttrs(line: LineRenderOpts | undefined, base: number): string {
+  const w = line?.widthPx && line.widthPx > 0 ? line.widthPx : undefined
+  const dash = line?.dash ? PRST_DASH[line.dash] : undefined
+  if (!w && !dash) return ''
+  const width = w ?? base
+  return (
+    ` stroke-width="${R(width)}"` +
+    (dash ? ` stroke-dasharray="${dash.map((d) => R(d * width)).join(' ')}"` : '')
+  )
 }
 
 /**
@@ -145,7 +175,7 @@ export function shapeBackgroundImage(
     ? straightLinePaths(prst, Math.max(8, w - 2), Math.max(8, h - 2), line)
     : shapePaths(prst, Math.max(8, w - 2), Math.max(8, h - 2))
   if (!paths) return null
-  return pathsBackgroundImage(paths, w, h, fillHex, borderHex)
+  return pathsBackgroundImage(paths, w, h, fillHex, borderHex, -1, -1, lineStrokeAttrs(line, 2.5))
 }
 
 function pathsBackgroundImage(
@@ -156,6 +186,8 @@ function pathsBackgroundImage(
   borderHex?: string,
   x = -1,
   y = -1,
+  /** stroke-width / dash attributes replacing the stroke-only default */
+  strokeOnlyAttrs = '',
 ): string {
   const fill = fillHex ? `#${fillHex}` : 'none'
   const stroke = borderHex ? `#${borderHex}` : 'none'
@@ -166,7 +198,7 @@ function pathsBackgroundImage(
   if (paths.strokeOnly)
     parts.push(
       `<path d="${paths.strokeOnly}" fill="none" ` +
-        `stroke="${stroke === 'none' ? fill : stroke}" stroke-width="2.5"/>`,
+        `stroke="${stroke === 'none' ? fill : stroke}"${strokeOnlyAttrs || ' stroke-width="2.5"'}/>`,
     )
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">` +

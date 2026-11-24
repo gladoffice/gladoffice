@@ -29,6 +29,8 @@ import { DEFAULT_THEME_COLORS, THEME_PART_PATH, readThemeColors, readThemeFonts 
 import { PAGE_MARK, TOTAL_PAGES_MARK } from './types'
 import { assertZipWithinLimits, loadDocxZip } from './zip-load'
 import { altChunkToDocx, hasAltChunkHtmlConverter } from './alt-chunk'
+import { isHiddenDrawing, stripHiddenDrawings } from './hidden-drawings'
+import { canvasBackgroundBox, cellAnchoredRuns, turnVerticalLine } from './drawing-canvas'
 import type {
   Block,
   ChartDisplay,
@@ -940,10 +942,13 @@ async function buildBlock(
   // aidocs-ink runs are parsed separately into ParsedDoc.inks and re-emitted
   // from the save options; hide them from detection so an annotated text
   // paragraph stays an editable paragraph instead of a protected drawing.
-  const detect = stripInkRuns(
-    xml.includes('<mc:Fallback')
-      ? xml.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
-      : xml,
+  // Drawings Word hides (wp:docPr hidden) are not drawn either.
+  const detect = stripHiddenDrawings(
+    stripInkRuns(
+      xml.includes('<mc:Fallback')
+        ? xml.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
+        : xml,
+    ),
   )
 
   // Paragraph: certain constructs are protected as whole passthrough blocks.
@@ -1405,7 +1410,8 @@ async function buildBlock(
         }
       }
     }
-    const image = await extractImage(detect, ctx)
+    // a drawing canvas places its pictures at their own offsets: box route
+    const image = detect.includes('<wpc:wpc') ? null : await extractImage(detect, ctx)
     // wps shapes would vanish on the plain-paragraph and single-image paths:
     // paragraphs carrying them prefer the box-extraction route below
     const hasWsp = detect.includes('<wps:wsp')
@@ -1617,7 +1623,9 @@ async function buildBlock(
     }
   }
 
-  return buildTextParagraph(base, xml, ctx, false, el.start, zoteroField)
+  // hidden drawings ride along unseen in the runs, so an edit saves them back
+  const hiddenDrawings = /<w:drawing[\s>]/.test(xml) && !/<w:drawing[\s>]/.test(detect)
+  return buildTextParagraph(base, xml, ctx, hiddenDrawings, el.start, zoteroField)
 }
 
 type ZoteroFieldPart = NonNullable<Run['zoteroFieldPart']>
@@ -2442,7 +2450,22 @@ function applyVmlMsoPosition(box: TextboxDisplay, style: string, sect: SectionSe
   }
   const posV = /mso-position-vertical:(\w+)/.exec(style)?.[1]
   const numericV = posV === undefined || posV === 'absolute'
-  if ((relV === 'page' || relV === 'margin') && numericV) {
+  const hEmu = box.heightPx !== undefined ? box.heightPx * EMU_PER_PX : undefined
+  if (
+    (relV === 'page' || relV === 'margin') &&
+    (posV === 'top' || posV === 'center' || posV === 'bottom') &&
+    hEmu !== undefined
+  ) {
+    // keyword alignment within the margin box or the page, measured from the margin top
+    const originY = relV === 'page' ? -sect.marginTop * EMU_PER_TWIP : 0
+    const spanH =
+      (relV === 'page' ? sect.pageHeight : sect.pageHeight - sect.marginTop - sect.marginBottom) *
+      EMU_PER_TWIP
+    const at = posV === 'top' ? 0 : posV === 'bottom' ? spanH - hEmu : (spanH - hEmu) / 2
+    box.offsetYEmu = Math.round(originY + at)
+    box.pageRelV = true
+    box.pageRelVFrom = relV
+  } else if ((relV === 'page' || relV === 'margin') && numericV) {
     if (relV === 'page') {
       box.offsetYEmu = Math.round((box.offsetYEmu ?? 0) - sect.marginTop * EMU_PER_TWIP)
     }
@@ -2831,18 +2854,20 @@ function extractTextboxes(
       sect &&
       sect.columns <= 1 &&
       meta.relV !== 'page' &&
-      meta.relV !== 'margin' &&
-      meta.alignH !== 'center'
+      meta.relV !== 'margin'
     ) {
       const colWEmu = (sect.pageWidth - sect.marginLeft - sect.marginRight) * EMU_PER_TWIP
       const wEmu = box.widthPx !== undefined ? box.widthPx * EMU_PER_PX : meta.extentXEmu
       if (wEmu !== undefined && wEmu > 0) {
+        // a centred box floats on the side Word fills first, at its centred place
         const xEmu =
-          meta.alignH === 'right'
+          meta.alignH === 'right' || meta.alignH === 'outside'
             ? colWEmu - wEmu
-            : meta.alignH === 'left'
+            : meta.alignH === 'left' || meta.alignH === 'inside'
               ? 0
-              : (box.offsetXEmu ?? 0)
+              : meta.alignH === 'center'
+                ? (colWEmu - wEmu) / 2
+                : (box.offsetXEmu ?? 0)
         const distL = meta.distLEmu ?? DEFAULT_WRAP_DIST_EMU
         const distR = meta.distREmu ?? DEFAULT_WRAP_DIST_EMU
         const leftGap = xEmu - distL
@@ -2962,6 +2987,7 @@ function extractTextboxes(
         box.floating = true
         if (inlineExtentPx > 0) box.inlineExtentPx = inlineExtentPx
       }
+      turnVerticalLine(box)
       applyAnchor(box, meta, pagePos, ctm !== null)
       out.push(box)
     }
@@ -3016,7 +3042,17 @@ function extractTextboxes(
         const name = nameOf(node)
         if (name === 'wps:wsp') pushShape(node, ctm, groupFill, nested)
         if (name === 'pic:pic' && opts?.pictures && ctm) pushPic(node, ctm)
-        if (name === 'wpg:wgp' || name === 'wpg:grpSp') {
+        if (name === 'wpc:wpc' && !ctm) {
+          // drawing canvas: children sit at their own offsets in the canvas,
+          // over its background (spec docs-word-fidelity 7)
+          const bg = canvasBackgroundBox(node, meta, ctx.themeColors)
+          if (bg) {
+            if (inlineExtentPx > 0) bg.inlineExtentPx = inlineExtentPx
+            applyAnchor(bg, meta, pagePos, true)
+            out.push(bg)
+          }
+          walkShapes(childrenOf(node), IDENTITY_CTM, groupFill, nested)
+        } else if (name === 'wpg:wgp' || name === 'wpg:grpSp') {
           const fill =
             colorNodeHex(
               findChild(findChild(node, 'wpg:grpSpPr') ?? {}, 'a:solidFill'),
@@ -3041,6 +3077,7 @@ function extractTextboxes(
       opts?.pictures &&
       wspCount === 0 &&
       frag.includes('<pic:pic') &&
+      !frag.includes('<wpc:wpc') &&
       (meta.anchored || !xml.includes('<wp:anchor'))
     ) {
       const rId =
@@ -3237,6 +3274,8 @@ function extractTextboxes(
       if (contents.length === 0) {
         const wordArt = vmlWordArtBox(shape)
         if (wordArt) {
+          // a stretched (watermark) WordArt resolves its mso-position keywords
+          if (wordArt.wordArt && !scale) placeVmlBox(wordArt, style, scale, origin)
           out.push(wordArt)
           return
         }
@@ -4450,8 +4489,9 @@ function buildRun(
     // Word wraps modern drawings in mc:AlternateContent (Choice + VML twin)
     const choice = findChild(findChild(rNode, 'mc:AlternateContent') ?? {}, 'mc:Choice')
     const drawing = findChild(rNode, 'w:drawing') ?? (choice && findChild(choice, 'w:drawing'))
-    if (drawing) {
-      const drawingXml = serializeXNode(drawing)
+    const drawingXml = drawing ? serializeXNode(drawing) : ''
+    // a hidden drawing rides along unseen (kept for save, not drawn)
+    if (drawing && !isHiddenDrawing(drawingXml)) {
       const rId = /<a:blip[^>]*r:(?:embed|link)\s*=\s*["']([^"']+)["']/.exec(drawingXml)?.[1]
       const dataUrl = rId ? mediaByRid.get(rId) : undefined
       if (dataUrl) {
@@ -5553,7 +5593,7 @@ function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: nu
           ilvl: cellRef.ilvl,
         }
       : undefined
-    const runs = extractRuns(p, ctx, [], [], true)
+    const runs = cellAnchoredRuns(extractRuns(p, ctx, [], [], true))
     const mathPara = findChild(p, 'm:oMathPara')
     const mathAlign =
       mathPara && runs.every((r) => r.math || !r.text.trim())
@@ -5702,7 +5742,7 @@ async function hfImages(zip: JSZip, partPath: string, partXml: string): Promise<
   }
   for (const m of partXml.matchAll(/<w:drawing[\s>][\s\S]*?<\/w:drawing>/g)) {
     const frag = m[0]
-    if (fallbackDup(m.index!)) continue
+    if (fallbackDup(m.index!) || isHiddenDrawing(frag)) continue
     if (!/<wp:anchor[\s>]/.test(frag) && onCellRun(m.index!)) continue
     if (/<wp:anchor[\s>]/.test(frag) && frag.includes('<wpg:wgp')) {
       const children = await hfGroupPictures(zip, rels, frag, partPath)
