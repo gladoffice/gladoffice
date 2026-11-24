@@ -2,7 +2,7 @@
 // Metadata segments of a JPEG (Exif, XMP, IPTC, comments), found and cut without
 // touching the coded picture (docs/spec/office-hidden-data.md, picture-metadata).
 
-export interface JpegMetadata {
+interface JpegMetadata {
   /** what the picture carries: Exif, GPS, XMP, IPTC, comment */
   kinds: string[]
   /** the Exif orientation, when there is one */

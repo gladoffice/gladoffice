@@ -45,6 +45,7 @@ const WORKFLOW = [
   WORKFLOW_3D,
   WORKFLOW_SVG,
   'Sound (.wav, .flac; .mp3, .m4a, .ogg with a local Chrome): audio_read → guide("audio", <group>) → audio_apply (times in seconds) → audio_check → audio_render (WAV, FLAC or MP3).',
+  'Before a .docx, .xlsx or .pptx is shared: inspect lists its hidden data (properties, comments, tracked changes, hidden sheets and slides, notes, picture metadata…); clean removes the categories the user picks.',
   'A new presentation: a short deck (up to about 5 slides, or concrete content without a design brief) is one create_pptx call with ops or a spec, then slides_audit. Longer or design-sensitive decks a person will present: deck_start (style sheet + outline), deck_page once per page in order, deck_build, then slides_audit for geometry and slides_read to confirm, deck_replace to fix a page. Edits to an existing deck: slides_read + slides_apply, keeping its design.',
 ]
 

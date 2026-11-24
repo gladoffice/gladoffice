@@ -37,6 +37,14 @@
       },
       "usage": "calendar read <file> [--part <part>] [--offset n] [--limit n]"
     },
+    "clean": {
+      "options": {
+        "force": "switch",
+        "out": "value",
+        "remove": "value"
+      },
+      "usage": "clean <file.docx|xlsx|pptx> --remove <ids|defaults|all> [--out <path>] [--force]"
+    },
     "convert": {
       "options": {
         "bitrate": "value",
@@ -60,6 +68,7 @@
         "sheet": "value",
         "srt": "switch",
         "start": "value",
+        "svgo": "value",
         "time": "value",
         "to": "value"
       },
@@ -177,6 +186,7 @@
         "sheet": "value",
         "srt": "switch",
         "start": "value",
+        "svgo": "value",
         "tile": "value",
         "time": "value",
         "to": "value",
@@ -224,6 +234,10 @@
         "password": "value"
       },
       "usage": "info <file> [--password <pw>]"
+    },
+    "inspect": {
+      "options": {},
+      "usage": "inspect <file.docx|xlsx|pptx> [--json]"
     },
     "live": {
       "options": {
@@ -406,10 +420,11 @@
         "ops": "value",
         "out": "value",
         "scale": "value",
+        "svgo": "value",
         "time": "value",
         "width": "value"
       },
-      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|gif|mp4|webm|frames --out <file|folder> [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force]"
+      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force]"
     },
     "text": {
       "options": {
@@ -22678,6 +22693,28 @@
         }
       }
     },
+    "clean": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "file": {
+          "required": true,
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "out": {
+          "type": "string"
+        },
+        "remove": {
+          "required": true,
+          "type": "string"
+        }
+      }
+    },
     "convert": {
       "annotations": {
         "openWorldHint": false,
@@ -22734,6 +22771,9 @@
         },
         "srt": {
           "type": "boolean"
+        },
+        "svgo": {
+          "type": "string"
         },
         "to": {
           "type": "string"
@@ -23689,6 +23729,18 @@
           "type": "string"
         },
         "password": {
+          "type": "string"
+        }
+      }
+    },
+    "inspect": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "params": {
+        "file": {
+          "required": true,
           "type": "string"
         }
       }

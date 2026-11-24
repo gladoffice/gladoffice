@@ -84,7 +84,7 @@ const REF =
   '(?:\\$?[A-Za-z]{1,3}\\$?\\d+(?::\\$?[A-Za-z]{1,3}\\$?\\d+)?|\\$?[A-Za-z]{1,3}:\\$?[A-Za-z]{1,3}|\\$?\\d+:\\$?\\d+|#REF!|[A-Za-z_][\\w.]*)'
 
 /** References into the named sheets become `#REF!`. */
-export function dropSheetRefs(formula: string, names: string[]): string {
+function dropSheetRefs(formula: string, names: string[]): string {
   if (!names.length) return formula
   const forms = names.flatMap((n) => [
     `'${escape(n.replace(/'/g, "''"))}'`,

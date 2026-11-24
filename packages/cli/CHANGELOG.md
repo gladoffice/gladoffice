@@ -29,6 +29,7 @@
 
 ### Added
 
+- `inspect` and `clean` (MCP `inspect`, `clean`): list the hidden data and personal information in a .docx, .xlsx or .pptx by category and remove the chosen categories (docs/spec/office-hidden-data.md).
 - MCP results carry the envelope as `structuredContent`; the envelope is always the first content block (a partial batch's summary follows it).
 - `capabilities.experimental.gladoffice = { api, features }` in MCP `initialize`; `api` and `features` in `gladoffice --version --json` and in `guide` without arguments.
 - `dry_run` (CLI `--dry-run`) on `slides_replace`, `design_apply_template` and `design_write`.
