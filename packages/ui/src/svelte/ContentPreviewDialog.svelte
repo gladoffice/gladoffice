@@ -1,0 +1,64 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- A preview of content the app did not write that runs its own scripts: an SVG's scripts
+     (Run script preview) or an imported Lottie as lottie-web plays it (Preview original
+     animation). The content runs only in a frame on the content origin, sandboxed, with no
+     network (docs/spec/architecture.md, Outside content; svg-editor.md, Import safety). -->
+<script lang="ts">
+  import { contentFrame, type ContentPage } from '../content-frame'
+  import { dialogFrameStyles } from '../dialog-frame-styles'
+  import { modal, onBackdrop } from '../modal'
+
+  let {
+    title,
+    closeLabel,
+    page,
+    message,
+    onClose,
+  }: {
+    title: string
+    closeLabel: string
+    /** the content origin's page that plays it */
+    page: Extract<ContentPage, 'svg-run' | 'lottie'>
+    /** what the page gets: `{ html }` for an SVG, `{ animation }` for a Lottie */
+    message: Record<string, unknown>
+    onClose: () => void
+  } = $props()
+</script>
+
+<dialog
+  use:modal={onClose}
+  {@attach dialogFrameStyles}
+  class="gladoffice-dialog content-preview"
+  aria-modal="true"
+  aria-label={title}
+  tabindex="-1"
+  data-content-preview={page}
+  onmousedown={(event) => {
+    if (onBackdrop(event.currentTarget, event)) onClose()
+  }}
+>
+  <div class="gladoffice-dialog-header">
+    <h2 class="gladoffice-dialog-title">{title}</h2>
+    <button
+      type="button"
+      class="gladoffice-dialog-close"
+      data-close
+      aria-label={closeLabel}
+      onclick={onClose}
+    ></button>
+  </div>
+  <iframe class="content-preview-frame" {title} {@attach contentFrame(page, message)}></iframe>
+</dialog>
+
+<style>
+  .content-preview {
+    width: min(90vw, 960px);
+  }
+  .content-preview-frame {
+    display: block;
+    width: 100%;
+    height: min(70vh, 640px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+</style>

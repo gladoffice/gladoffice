@@ -1,0 +1,224 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The content origin (docs/spec/architecture.md, Outside content): every frame that shows
+ * content the app did not write loads its page from a static site of its own, never from
+ * the app's origin. This is the one place that names its origins, its pages and their
+ * policies, for the build (`dist-usercontent/`), the local servers (the app's port + 10)
+ * and the desktop app (the `gladoffice-content` scheme).
+ */
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), '../usercontent')
+const require = createRequire(import.meta.url)
+
+/** the production content site; a self-hosted build names its own */
+export const DEFAULT_USERCONTENT_URL = 'https://usercontent.gladoffice.com/'
+/** a local content server listens this many ports above the app's */
+export const LOCAL_PORT_OFFSET = 10
+/** the desktop and mobile app's scheme for the content site, and the origins it has */
+export const DESKTOP_SCHEME = 'gladoffice-content'
+export const DESKTOP_CONTENT_ORIGINS = [
+  `${DESKTOP_SCHEME}://localhost`,
+  `http://${DESKTOP_SCHEME}.localhost`,
+  `https://${DESKTOP_SCHEME}.localhost`,
+]
+/** the desktop and mobile app's own origins (Tauri) */
+export const DESKTOP_APP_ORIGINS = [
+  'tauri://localhost',
+  'http://tauri.localhost',
+  'https://tauri.localhost',
+]
+
+/** the pages, by the name the app asks for */
+export type ContentPage = 'show' | 'embed' | 'present' | 'svg-run' | 'lottie'
+
+const write =
+  'function (data) { document.open(); document.write(String(data.html)); document.close() }'
+const playLottie =
+  'function (data) { document.body.style.margin = 0; lottie.loadAnimation({ container: document.body,' +
+  " renderer: 'svg', loop: true, autoplay: true, animationData: data.animation }) }"
+
+/** what may stay in every page's policy */
+const COMMON = "base-uri 'none'; form-action 'none'"
+const LOCAL_FILES =
+  "img-src data: blob:; media-src data: blob:; font-src data: blob:; connect-src 'none'"
+
+interface PageSource {
+  /** the page's scripts, in order: each is inline and allowed by its hash */
+  scripts: string[]
+  /** the policy without script-src, frame-ancestors and sandbox */
+  policy: string
+  /** extra script sources ('unsafe-inline', https:, 'unsafe-eval') */
+  scriptSources?: string
+  sandbox: string
+  /** not isolated: an embed loads other sites' scripts, which carry no CORP (Chromium frames it credentialless) */
+  isolated: boolean
+}
+
+function receiver(appOrigins: readonly string[], show: string): string {
+  return readFileSync(resolve(SOURCE, 'receive.js'), 'utf8')
+    .replace(/^\/\/.*\n/gm, '')
+    .replace('__GLADOFFICE_APP_ORIGINS__', JSON.stringify(appOrigins))
+    .replace('__GLADOFFICE_SHOW__', show)
+}
+
+/** a library inlined into a page: nothing in it may close the script element */
+const inline = (code: string) => code.replace(/<\/(script)/gi, '<\\/$1')
+
+function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSource> {
+  const present = readFileSync(resolve(SOURCE, 'present.html'), 'utf8').replace(
+    '__GLADOFFICE_APP_ORIGINS__',
+    JSON.stringify(appOrigins),
+  )
+  const presentScript = /<script>([\s\S]*?)<\/script>/.exec(present)![1]!
+  return {
+    // e-mail, HTML and Markdown previews, notebook outputs: no script but ours
+    show: {
+      scripts: [receiver(appOrigins, write)],
+      policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
+      sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
+      isolated: true,
+    },
+    // a script snippet the user added, after Preview (editors/design-objects.md, Embeds)
+    embed: {
+      scripts: [receiver(appOrigins, write)],
+      scriptSources: "https: 'unsafe-inline'",
+      policy:
+        "default-src 'none'; style-src https: 'unsafe-inline'; img-src https: data: blob:; " +
+        'media-src https: data: blob:; font-src https: data:; connect-src https: wss:; ' +
+        "frame-src https:; base-uri 'none'; form-action https:",
+      sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
+      isolated: false,
+    },
+    // Present for websites and apps: the export's pages, their scripts as blob: scripts
+    present: {
+      scripts: [presentScript],
+      scriptSources: 'blob:',
+      policy: `default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:; ${COMMON}`,
+      sandbox: 'allow-scripts',
+      isolated: true,
+    },
+    // an SVG's own scripts, on Run script preview (svg-editor.md, Import safety)
+    'svg-run': {
+      scripts: [receiver(appOrigins, write)],
+      scriptSources: "'unsafe-inline'",
+      policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
+      sandbox: 'allow-scripts',
+      isolated: true,
+    },
+    // an imported Lottie as lottie-web plays it, expressions included (svg-editor.md)
+    lottie: {
+      scripts: [
+        inline(readFileSync(require.resolve('lottie-web/build/player/lottie.min.js'), 'utf8')),
+        receiver(appOrigins, playLottie),
+      ],
+      scriptSources: "'unsafe-eval'",
+      policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
+      sandbox: 'allow-scripts',
+      isolated: true,
+    },
+  }
+}
+
+const hash = (text: string) => createHash('sha256').update(text).digest('base64')
+
+export interface ContentSite {
+  /** file name → contents */
+  files: Record<string, string>
+  /** the page each name asks for → its file (content-named, cached for a year) */
+  pages: Record<ContentPage, string>
+  /** a page file's response headers, with the app origins that may frame it */
+  headers(file: string, frameAncestors: readonly string[] | null): Record<string, string>
+}
+
+/**
+ * The content site for the app at `appOrigins` (the production site's and the desktop
+ * app's; a local app is recognised by its port). `named`: content-named files (a build);
+ * else plain names (a dev server).
+ */
+export function contentSite(appOrigins: readonly string[], named = true): ContentSite {
+  const sources = pageSources(appOrigins)
+  const files: Record<string, string> = {}
+  const pages = {} as Record<ContentPage, string>
+  const byFile = new Map<string, PageSource>()
+  for (const [page, source] of Object.entries(sources) as [ContentPage, PageSource][]) {
+    const html =
+      '<!doctype html>\n<!-- SPDX-License-Identifier: Apache-2.0 -->\n<html lang="en"><head><meta charset="utf-8">' +
+      '<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>GladOffice</title></head><body>' +
+      source.scripts.map((script) => `<script>${script}</script>`).join('') +
+      '</body></html>\n'
+    const file = named
+      ? `${page}.${hash(html)
+          .replace(/[^a-z0-9]/gi, '')
+          .slice(0, 12)}.html`
+      : `${page}.html`
+    files[file] = html
+    pages[page] = file
+    byFile.set(file, source)
+  }
+  return {
+    files,
+    pages,
+    headers(file, frameAncestors) {
+      const source = byFile.get(file)
+      const common: Record<string, string> = {
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
+        'Cache-Control': named ? 'public, max-age=31536000, immutable' : 'no-cache',
+      }
+      if (!source) return common
+      const scripts = [
+        ...source.scripts.map((script) => `'sha256-${hash(script)}'`),
+        ...(source.scriptSources ? [source.scriptSources] : []),
+      ].join(' ')
+      const ancestors = frameAncestors ? `; frame-ancestors ${frameAncestors.join(' ')}` : ''
+      return {
+        ...common,
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Security-Policy': `${source.policy}; script-src ${scripts}${ancestors}; sandbox ${source.sandbox}`,
+        'Cross-Origin-Resource-Policy': 'cross-origin',
+        ...(source.isolated ? { 'Cross-Origin-Embedder-Policy': 'require-corp' } : {}),
+      }
+    },
+  }
+}
+
+/** the production app's origins: the site's, as GLADOFFICE_SITE_URL names it */
+export function productionAppOrigins(siteUrl: string): string[] {
+  return [new URL(siteUrl).origin]
+}
+
+/**
+ * Writes the content site into `dir`: its pages, `_headers` for the static host (framed by
+ * the production app only) and `desktop-headers.json` for the desktop app's scheme.
+ */
+export function writeContentSite(dir: string, siteUrl: string): ContentSite {
+  const app = productionAppOrigins(siteUrl)
+  const site = contentSite([...app, ...DESKTOP_APP_ORIGINS])
+  rmSync(dir, { recursive: true, force: true })
+  mkdirSync(dir, { recursive: true })
+  const rules: string[] = [
+    '# SPDX-License-Identifier: Apache-2.0',
+    '# The content origin (docs/spec/architecture.md, Outside content), written by',
+    '# apps/web/config/usercontent.ts. Nothing here but these pages.',
+    '/*',
+    "  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'",
+    '  X-Content-Type-Options: nosniff',
+  ]
+  const desktop: Record<string, Record<string, string>> = {}
+  for (const [file, html] of Object.entries(site.files)) {
+    writeFileSync(resolve(dir, file), html)
+    rules.push(`/${file}`, '  ! Content-Security-Policy')
+    for (const [name, value] of Object.entries(site.headers(file, app)))
+      rules.push(`  ${name}: ${value}`)
+    desktop[file] = site.headers(file, null)
+  }
+  writeFileSync(resolve(dir, '_headers'), `${rules.join('\n')}\n`)
+  writeFileSync(resolve(dir, 'desktop-headers.json'), `${JSON.stringify(desktop, null, 2)}\n`)
+  return site
+}

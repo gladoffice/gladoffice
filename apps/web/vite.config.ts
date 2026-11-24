@@ -26,6 +26,8 @@ import { captureWorkerGraph } from './config/capture-worker-graph'
 import { retireServiceWorkerInDev } from './config/retire-service-worker-in-dev'
 import { productionPreviewHeaders } from './config/production-preview-headers'
 import { staticOutput } from './config/static-output'
+import { DESKTOP_APP_ORIGINS, contentSite, productionAppOrigins } from './config/usercontent'
+import { devContentPages, usercontentSite } from './config/usercontent-site'
 import {
   appRoot,
   feature3d,
@@ -61,6 +63,9 @@ const require = createRequire(import.meta.url)
 // a dynamic import's preload list without what its importer already loaded (config/preload-deps.ts)
 const preloads = trimPreloads()
 
+// the production site, whose origin the content site's pages accept (config/usercontent.ts)
+const siteUrl = templateSiteBase(process.env.GLADOFFICE_SITE_URL ?? DEFAULT_SITE_URL)
+
 export default defineConfig(({ command }) => ({
   root: appRoot,
   base: './',
@@ -86,8 +91,10 @@ export default defineConfig(({ command }) => ({
     // Static site pages (docs/spec/site-pages.md)
     sitePages({
       version: buildVersion(repoRoot),
-      siteUrl: templateSiteBase(process.env.GLADOFFICE_SITE_URL ?? DEFAULT_SITE_URL),
+      siteUrl,
     }),
+    // the content origin's pages: dist-usercontent/, and a local server on the port + 10
+    usercontentSite(resolve(repoRoot, 'dist-usercontent'), siteUrl),
     // JSON-LD, sitemap.xml and the .glad JSON Schema (docs/spec/architecture.md, Site metadata)
     siteMeta({
       siteUrl: templateSiteBase(process.env.GLADOFFICE_SITE_URL ?? DEFAULT_SITE_URL),
@@ -110,6 +117,18 @@ export default defineConfig(({ command }) => ({
     conditions: ['browser', 'module', 'import', 'default', 'development|production'],
   },
   define: {
+    // the content origin (docs/spec/architecture.md, Outside content): its address when the
+    // build names one (else usercontent.<site> or, locally, the port + 10) and its page files
+    'import.meta.env.GLADOFFICE_USERCONTENT_URL': JSON.stringify(
+      process.env.GLADOFFICE_USERCONTENT_URL ?? '',
+    ),
+    'import.meta.env.GLADOFFICE_USERCONTENT_PAGES': JSON.stringify(
+      JSON.stringify(
+        command === 'build'
+          ? contentSite([...productionAppOrigins(siteUrl), ...DESKTOP_APP_ORIGINS]).pages
+          : devContentPages(),
+      ),
+    ),
     'import.meta.env.GLADOFFICE_TEMPLATES_URL': JSON.stringify(
       templatesUrl ?? (command === 'build' ? ownTemplates : ''),
     ),

@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Frames that show content the app did not write (docs/spec/architecture.md, Outside
+ * content) load their page from the content origin, never the app's: production
+ * `usercontent.<site>` (or the build's GLADOFFICE_USERCONTENT_URL), a local app's port + 10,
+ * the desktop app's `gladoffice-content` scheme. The page says when it is ready; the app
+ * then sends it the content, once, and only to that frame. Origins, pages and policies:
+ * apps/web/config/usercontent.ts.
+ */
+
+/** the content site's pages (config/usercontent.ts) */
+export type ContentPage = 'show' | 'embed' | 'present' | 'svg-run' | 'lottie'
+
+/** the sandbox each page is framed with; its own policy carries the same */
+export const CONTENT_SANDBOX: Readonly<Record<ContentPage, string>> = {
+  show: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
+  embed: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
+  present: 'allow-scripts',
+  'svg-run': 'allow-scripts',
+  lottie: 'allow-scripts',
+}
+
+const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {}
+
+function inApp(): { tauri: boolean; plainHttp: boolean } {
+  const tauri = (w: unknown) =>
+    !!(w as { __TAURI_INTERNALS__?: unknown } | null)?.__TAURI_INTERNALS__
+  let inTauri = tauri(globalThis)
+  try {
+    inTauri ||= tauri((globalThis as { top?: unknown }).top)
+  } catch {
+    /* a frame of another origin */
+  }
+  const agent = globalThis.navigator?.userAgent ?? ''
+  // Tauri serves custom schemes as http://<scheme>.localhost on Windows and Android
+  return { tauri: inTauri, plainHttp: /Windows|Android/.test(agent) }
+}
+
+/** the content origin for this app */
+export function contentOrigin(): string {
+  const { tauri, plainHttp } = inApp()
+  if (tauri)
+    return plainHttp ? 'http://gladoffice-content.localhost' : 'gladoffice-content://localhost'
+  const { protocol, hostname, port } = globalThis.location
+  if (hostname === 'localhost' || hostname === '127.0.0.1')
+    return `${protocol}//${hostname}:${Number(port || (protocol === 'https:' ? 443 : 80)) + 10}`
+  if (env.GLADOFFICE_USERCONTENT_URL) return new URL(env.GLADOFFICE_USERCONTENT_URL).origin
+  return `${protocol}//usercontent.${hostname.replace(/^www\./, '')}`
+}
+
+/** a page's address on the content origin */
+export function contentUrl(page: ContentPage): string {
+  let pages: Partial<Record<ContentPage, string>> = {}
+  try {
+    pages = JSON.parse(env.GLADOFFICE_USERCONTENT_PAGES ?? '{}') as typeof pages
+  } catch {
+    /* plain names */
+  }
+  return `${contentOrigin()}/${pages[page] ?? `${page}.html`}`
+}
+
+/**
+ * Sends `message` to `frame` once its content page says it is ready, and again whenever it
+ * reloads. Only that frame's ready counts; the frame is sandboxed, so its origin is opaque
+ * ("null") and the message goes to it alone. Returns a function that stops listening.
+ */
+export function sendWhenReady(
+  frame: HTMLIFrameElement,
+  message: Record<string, unknown>,
+): () => void {
+  const ready = (event: MessageEvent) => {
+    if (event.source !== frame.contentWindow || event.origin !== 'null') return
+    if ((event.data as { type?: unknown } | null)?.type !== 'gladoffice-content-ready') return
+    frame.contentWindow?.postMessage({ ...message, type: 'gladoffice-content' }, '*')
+  }
+  addEventListener('message', ready)
+  return () => removeEventListener('message', ready)
+}
+
+/** what each content frame was given to show, for a picture of it (the AI's render) */
+const shown = new WeakMap<HTMLIFrameElement, Record<string, unknown>>()
+
+/** The message a content frame shows, or undefined for another frame. */
+export function contentOf(frame: HTMLIFrameElement): Record<string, unknown> | undefined {
+  return shown.get(frame)
+}
+
+/**
+ * A Svelte attachment that frames `page` and shows `message` in it: the frame element gets
+ * its address, its sandbox and the listener; removing it stops listening.
+ */
+export function contentFrame(page: ContentPage, message: Record<string, unknown>) {
+  return (frame: HTMLIFrameElement) => {
+    shown.set(frame, message)
+    frame.setAttribute('sandbox', CONTENT_SANDBOX[page])
+    const stop = sendWhenReady(frame, message)
+    frame.src = contentUrl(page)
+    return stop
+  }
+}

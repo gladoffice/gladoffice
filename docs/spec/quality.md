@@ -1411,9 +1411,12 @@ inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escap
      for, the editor frames allowed it by `allow`), `no-cache` on the page; a hashed
      `assets/` script cached for a year as `immutable` without a joined `no-cache`; `sw.js` with `no-cache` and
      `Service-Worker-Allowed: /`.
-   - `web-present-headers`: `/web-present.html` and `/web-present` carry
-     `Cross-Origin-Resource-Policy: cross-origin` and Present's own CSP
-     (`default-src 'none'`, a script hash), not joined with the site's.
+   - `content-site-headers`: every page of the build's `dist-usercontent/` on the content
+     origin carries `Cross-Origin-Resource-Policy: cross-origin` and its own CSP
+     (`default-src 'none'`, script hashes, `sandbox allow-scripts` without same origin,
+     `frame-ancestors` the main site); anything else there is framed by no one; the main
+     site no longer serves `web-present.html` or `embed-frame.html` (architecture.md,
+     Outside content).
    - `missing-chunk`: a hashed chunk that does not exist is not answered as JavaScript.
    - `new-links`: `/new/doc` redirects to `/#/new/doc`.
    - `site-metadata`: `llms.txt`, `agents.md`, the `.glad` schema, the web manifest,

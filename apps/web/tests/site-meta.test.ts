@@ -543,8 +543,6 @@ describe('head tags', () => {
       expect.arrayContaining([
         'editor.html',
         'html2docx.html',
-        'public/web-present.html',
-        'public/embed-frame.html',
       ]),
     )
     const sitemap = sitemapXml(SITE)

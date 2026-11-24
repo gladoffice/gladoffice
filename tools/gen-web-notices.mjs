@@ -273,6 +273,9 @@ export function generateWebNotices({
   // speech's model, voices and G2P data, written into tts/ after the notices when the build
   // ships them (packages/tts/files/; docs/spec/tts.md, 1 and 6)
   speech = false,
+  // lottie-web, inlined into the content origin's Lottie page (apps/web/config/usercontent.ts;
+  // docs/spec/architecture.md, Outside content)
+  contentSite = false,
 }) {
   root = resolve(root)
   dist = resolve(dist)
@@ -296,6 +299,10 @@ export function generateWebNotices({
   const hbCopied = files.some((path) => /[/\\]harfbuzz-subset[^/\\]*\.wasm$/.test(path))
   if (hbCopied && !packages.some(({ pkg }) => pkg.name === 'harfbuzzjs')) {
     const directory = join(root, 'node_modules/harfbuzzjs')
+    packages.push({ directory, pkg: json(join(directory, 'package.json')) })
+  }
+  if (contentSite && !packages.some(({ pkg }) => pkg.name === 'lottie-web')) {
+    const directory = join(root, 'node_modules/lottie-web')
     packages.push({ directory, pkg: json(join(directory, 'package.json')) })
   }
   if (cutout && !packages.some(({ pkg }) => pkg.name === 'onnxruntime-web')) {
