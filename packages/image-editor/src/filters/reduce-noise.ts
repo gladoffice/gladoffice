@@ -15,7 +15,7 @@ export default defineFilter({
     { key: 'strength', kind: 'range', min: 1, max: 10 },
     { key: 'preserveDetails', kind: 'range', min: 0, max: 100 },
   ],
-  render: (values) => (src, dst) => {
+  render: (values) => (src, dst, progress) => {
     const sigma = within(values.strength, 1, 10) * 6 * (1 - (0.9 * within(values.preserveDetails, 0, 100)) / 100)
     // weights by the mean channel difference (0–255) and by the distance (σ 1.5 px)
     const range = Float32Array.from({ length: 256 }, (_, v) => Math.exp(-(v * v) / (2 * sigma * sigma)))
@@ -27,7 +27,8 @@ export default defineFilter({
     const { width, height } = src
     const s = src.data
     const d = dst.data
-    for (let y = 0; y < height; y++)
+    for (let y = 0; y < height; y++) {
+      progress?.(y / height)
       for (let x = 0; x < width; x++) {
         const i = (y * width + x) * 4
         let r = 0
@@ -59,5 +60,6 @@ export default defineFilter({
         } else d.set(s.subarray(i, i + 3), i)
         d[i + 3] = a / total
       }
+    }
   },
 })

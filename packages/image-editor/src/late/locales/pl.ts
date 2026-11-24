@@ -55,4 +55,5 @@ export default {
   alignTop: 'Wyrównaj górne krawędzie',
   alignVCenter: 'Wyrównaj środki w pionie',
   alignBottom: 'Wyrównaj dolne krawędzie',
+  applyingFilter: 'Stosowanie filtra… {percent}',
 } satisfies Record<keyof typeof en, string>

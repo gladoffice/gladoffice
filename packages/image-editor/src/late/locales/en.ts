@@ -59,4 +59,6 @@ export const en = {
   alignTop: 'Align top edges',
   alignVCenter: 'Align vertical centers',
   alignBottom: 'Align bottom edges',
+  // the notice while a filter runs on the whole layer (Filter menu, OK); {percent}: how much is done, as 40%
+  applyingFilter: 'Applying the filter… {percent}',
 }

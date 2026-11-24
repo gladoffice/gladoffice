@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The AI mode of Content-aware fill and the Spot healing brush (docs/spec/image-editor.md,
 // Tools › Content-aware fill, AI mode): the page's side. The hole's box with a margin, made
-// square, is scaled to the model's 512 × 512, filled by MI-GAN in a worker of its own, and
+// square, is scaled to the model's 512 × 512, filled by MI-GAN in a worker kept for a while, and
 // scaled back; `fillSelection` then writes only the selected pixels. Loaded on first AI use.
-import { runWorkerTask } from '@gladoffice/platform/worker-task'
+import { abortError } from '@gladoffice/platform/worker-task'
 import { modelFolder, ortFolder } from '@gladoffice/cutout/folder'
 import type { AiFillRequest } from './ai-fill.worker'
 import type { Picture } from './patchmatch'
@@ -117,20 +117,53 @@ export type RunModel = (
   signal?: AbortSignal,
 ) => Promise<Uint8Array>
 
-/** the model in a worker of its own; aborting `signal` terminates it (a cancellation) */
-const inWorker: RunModel = async (request, onProgress, signal) => {
+/** how long the worker and its model stay after a fill (Off the page: the Spot healing brush's next stroke) */
+export const AI_KEEP_MS = 60_000
+
+/** the kept worker, and the timer that lets it go */
+let kept: { worker: Worker; timer: ReturnType<typeof setTimeout> | undefined } | null = null
+
+function letGo(): void {
+  if (!kept) return
+  clearTimeout(kept.timer)
+  kept.worker.terminate()
+  kept = null
+}
+
+/**
+ * The model in its worker, kept for AI_KEEP_MS after the fill with its model open (the
+ * cut-out's pattern, packages/cutout/src/client.ts). Aborting `signal` terminates it (a
+ * cancellation); so does a failure. One fill at a time (the editor's long actions are).
+ */
+const inWorker: RunModel = (request, onProgress, signal) => {
   signal?.throwIfAborted()
-  const worker = new Worker(new URL('./ai-fill.worker.ts', import.meta.url), {
-    type: 'module',
-    name: 'picture-ai-fill',
+  if (kept) clearTimeout(kept.timer)
+  else
+    kept = {
+      worker: new Worker(new URL('./ai-fill.worker.ts', import.meta.url), { type: 'module', name: 'picture-ai-fill' }),
+      timer: undefined,
+    }
+  const { worker } = kept
+  return new Promise<Uint8Array>((resolve, reject) => {
+    const end = (settle: () => void, keep: boolean) => {
+      signal?.removeEventListener('abort', onAbort)
+      worker.onmessage = worker.onerror = worker.onmessageerror = null
+      if (keep && kept?.worker === worker) kept.timer = setTimeout(letGo, AI_KEEP_MS)
+      else if (kept?.worker === worker) letGo()
+      settle()
+    }
+    const onAbort = () => end(() => reject(signal!.reason ?? abortError()), false)
+    signal?.addEventListener('abort', onAbort, { once: true })
+    worker.onmessage = (event: MessageEvent<{ progress?: number; data?: Uint8Array; error?: string }>) => {
+      const reply = event.data
+      if (typeof reply.progress === 'number') return onProgress?.(reply.progress)
+      if (typeof reply.error === 'string') return end(() => reject(new Error(reply.error)), false)
+      end(() => resolve(reply.data!), true)
+    }
+    worker.onerror = (event) => end(() => reject(new Error(event.message || 'AI fill worker failed')), false)
+    worker.onmessageerror = () => end(() => reject(new Error('AI fill worker failed')), false)
+    worker.postMessage(request, [request.image.buffer, request.mask.buffer])
   })
-  const { data } = await runWorkerTask<{ data: Uint8Array }>(worker, request, {
-    transfer: [request.image.buffer, request.mask.buffer],
-    ...(signal ? { signal } : {}),
-    ...(onProgress ? { progress: onProgress } : {}),
-    failure: 'AI fill worker failed',
-  })
-  return data
 }
 
 /** a `Fill` (src/patch.ts) by the model: the whole crop, filled where `hole` is set */

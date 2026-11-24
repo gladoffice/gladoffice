@@ -37,6 +37,11 @@ export const quickSelect: ToolFactory = (ctx) => {
     last: { x: number; y: number }
     applied: boolean
     before: Uint8Array | null
+    /** the growth's stack, kept for the stroke */
+    stack: Int32Array
+    /** the pointer's points since the last paint, and the frame that paints them */
+    pending: { x: number; y: number }[]
+    frame: number
   } | null = null
 
   /** paints a dab at (cx, cy): its pixels join, their colours join the statistics, the selection grows from them */
@@ -79,19 +84,29 @@ export const quickSelect: ToolFactory = (ctx) => {
       return dr * dr + dg * dg + db * db + da * da <= limit
     }
     const grown = r.grown
-    const stack: number[] = []
+    // each pixel is pushed once at most (it is marked first): a typed stack, grown by doubling
+    let stack = r.stack
+    let top = 0
+    const push = (q: number) => {
+      if (top === stack.length) {
+        const bigger = new Int32Array(stack.length * 2)
+        bigger.set(stack)
+        stack = r.stack = bigger
+      }
+      stack[top++] = q
+    }
     for (const q of seeds)
       if (!grown[q]) {
         grown[q] = 255
-        stack.push(q)
+        push(q)
       }
     const visit = (q: number) => {
       if (grown[q] || !near(q)) return
       grown[q] = 255
-      stack.push(q)
+      push(q)
     }
-    while (stack.length) {
-      const q = stack.pop()!
+    while (top) {
+      const q = stack[--top]!
       const qx = q % width
       if (qx > 0) visit(q - 1)
       if (qx < width - 1) visit(q + 1)
@@ -100,17 +115,21 @@ export const quickSelect: ToolFactory = (ctx) => {
     }
   }
 
-  /** dabs from the last point to `p`, a quarter of the brush apart, then shows the selection */
-  function paint(p: ToolPointer) {
+  /** dabs from the last point along the points gathered since, a quarter of the brush apart, then shows the selection */
+  function paint() {
     const r = run!
-    for (const point of p.points.length ? p.points : [p]) {
+    if (r.frame) cancelAnimationFrame(r.frame)
+    r.frame = 0
+    const points = r.pending
+    r.pending = []
+    for (const point of points) {
       const dx = point.x - r.last.x
       const dy = point.y - r.last.y
       const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / Math.max(1, ctx.brush.size / 4)))
       for (let s = 1; s <= steps; s++) dab(r.last.x + (dx * s) / steps, r.last.y + (dy * s) / steps)
       r.last = { x: point.x, y: point.y }
     }
-    show()
+    if (points.length) show()
   }
 
   /** the stroke's selection met with the one before it; later updates only add or take away more */
@@ -141,18 +160,27 @@ export const quickSelect: ToolFactory = (ctx) => {
         last: { x: p.x, y: p.y },
         applied: false,
         before: doc.selection,
+        stack: new Int32Array(1 << 16),
+        pending: [],
+        frame: 0,
       }
       dab(p.x, p.y)
       show()
     },
     move(p) {
-      if (run && p.buttons) paint(p)
+      if (!run || !p.buttons) return
+      // the moves are gathered and painted once a frame (Off the page)
+      for (const point of p.points.length ? p.points : [p]) run.pending.push({ x: point.x, y: point.y })
+      if (!run.frame) run.frame = requestAnimationFrame(paint)
     },
     up() {
+      // what is left paints before the stroke ends
+      if (run) paint()
       run = null
     },
     cancel() {
       if (!run) return false
+      if (run.frame) cancelAnimationFrame(run.frame)
       ctx.setSelection(run.before)
       run = null
       return true

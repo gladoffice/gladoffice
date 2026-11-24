@@ -1584,7 +1584,8 @@ Acceptance (`packages/image-editor/tests/layer-style.test.ts`):
   layer over one megapixel shown below 100 % (usability review, 2026-11-13) the preview runs
   on a copy scaled to the zoom (the pixel sizes, radius and cell size, scaled with it) and
   is drawn back at the layer's size, so a 4000 × 3000 photo follows the slider; OK sets the
-  busy state, waits for it to paint, then runs the filter on the full layer.
+  busy state, waits for it to paint, then runs the filter on the full layer. The preview and
+  OK run in a filter worker (Off the page, below).
 
 #### Further adjustments (audit P10)
 
@@ -1636,7 +1637,8 @@ Acceptance (`packages/image-editor/tests/adjust3.test.ts`):
 #### Further filters (audit P10)
 
 No switch: they ship in Alpha (owner decision, 2026-11-19). Each is an `src/filters/<name>.ts`
-(a pure function on the page, as the other filters; no worker), a row of the Filter menu with
+(a pure function of the pixels, as the other filters; the dialog runs it in the filter
+worker, Off the page), a row of the Filter menu with
 the shared filter dialog and its zoomed preview (the px fields scale with it), and an
 `image_apply` op of the filter group:
 
@@ -2046,6 +2048,64 @@ with a permissive licence); load everything on use.
   sizes. The format modules are counted apart, as before. The whole-editor total counts
   one locale chunk, the largest, since only one loads (owner decision, 2026-11-19); English
   is counted with the editor's own code.
+
+### Off the page (worker audit, 2026-11-24)
+
+The heavy pixel work leaves the page's thread or its per-pixel JavaScript (the worker audit's
+rows I1–I4 and W1). Every new worker and module loads on use, never in the first open.
+
+- **Blend modes on the canvas.** In the layer model's compositing (`src/layers/composite.ts`)
+  a pixel layer without a mask or a layer style, and a group with its own blend mode and no
+  mask, are drawn on a 2D canvas (`OffscreenCanvas`) with `globalCompositeOperation` set to
+  the mode (all 16 have one) and `globalAlpha` to the opacity (`src/layers/native-blend.ts`).
+  A run of such layers shares one canvas: the pixels go up once and come back once. Masks,
+  layer styles, adjustment layers and a pass-through group's opacity stay on the formulas
+  (JavaScript), as does everything where there is no `OffscreenCanvas` (the command line, the
+  unit tests). The canvas keeps 8-bit premultiplied colour, so it may differ from the
+  formulas (measured in Chromium, 2026-11-24): by at most 2 levels a channel where the result
+  is opaque and 5 where it is at least half opaque, more only where it is nearly transparent
+  (where the colour barely shows); the alpha by at most 1.
+- **Filters in a worker.** The Filter dialog's preview and its OK, the rows applied at once
+  (Find edges) and Ctrl/⌘+Alt+F run the filter's pixel map (`def.render`, a pure function of
+  the pixels) in a filter worker (`src/filters/filter.worker.ts`, one a run,
+  `@gladoffice/platform/worker-task`): a copy of the layer (or of the preview's scaled copy)
+  is transferred in and the result transferred back. The preview is latest-wins: one run at
+  a time; values changed while it runs wait, and only the newest runs next; Preview off,
+  Cancel and closing the dialog terminate the run. OK sets the busy state with the notice
+  "Applying the filter… 40%" (the share the filter reports; Gaussian blur, Unsharp mask,
+  High pass, Median, Motion blur and Reduce noise report it) and the notice's Cancel and
+  Escape: the worker is terminated, no step is recorded and the layer is as it was. Where a
+  worker cannot start (tests, a worker that fails to load) the filter runs on the page as
+  before. The agent's and the command line's filters run on their own thread as before.
+- **Opening a large picture.** A picture the browser decodes (PNG, JPEG, WebP, …) of more
+  than 4 megapixels goes to the format worker as its decoded bitmap (transferred), which
+  draws it at the editor's size (at most `MAX_SIDE` a side) and transfers the pixels back; a
+  smaller one is drawn on the page, as a worker's start costs more than it does. A TIFF, PSD
+  or animated GIF is scaled to the editor's size in the format worker (`fitToEditor`,
+  `fitLayersToEditor`), which also flattens Normal layers; the file's bytes go in and every
+  pixel buffer comes back transferred, never copied.
+- **AI fill keeps its model.** The AI fill's worker (`src/ai-fill.worker.ts`) keeps its
+  onnxruntime session; the page keeps the worker for 60 s after a fill (the cut-out's pattern,
+  `packages/cutout/src/client.ts`), so the Spot healing brush's strokes after the first do
+  not open the model again. Cancel still terminates it; the next fill starts a new one.
+- **Quick selection per frame.** Its growth keeps its stack in a typed array, and the
+  pointer's moves are gathered and painted once a frame; the release paints what is left
+  before the stroke ends.
+
+Acceptance:
+
+- `the canvas composites every blend mode as the formulas do, within the browser's rounding`
+  (`tests/native-blend.test.ts`, Chromium through Playwright)
+- `composite draws plain blended layers on one canvas and keeps masks, styles and adjustments on the formulas` (`tests/native-blend.test.ts`)
+- `a filter previews in its worker, newest values winning, and Cancel terminates it`,
+  `OK runs the filter in its worker with its share done; Cancel records no step`,
+  `a filter without a worker runs on the page` (`tests/filter-worker.test.ts`)
+- `the format worker scales a large picture to the editor's size and transfers it`,
+  `a small picture is drawn on the page` (`tests/open-worker.test.ts`)
+- `the AI fill reuses its worker for a fill within the idle time and lets it go after`,
+  `cancelling an AI fill terminates the kept worker` (`tests/ai-fill.test.ts`)
+- `the AI fill worker opens the model once for several fills` (`tests/ai-fill-worker.test.ts`)
+- `quick selection paints once a frame and the release paints the rest` (`tests/select2.test.ts`)
 
 ### Acceptance (test names)
 

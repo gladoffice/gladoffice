@@ -4,8 +4,8 @@
 // and Curves are a lookup table a channel, so a large picture follows the slider.
 import type { Pixels } from '../pixels'
 
-/** reads `src`, writes the adjusted pixels to `dst` */
-export type Render = (src: Pixels, dst: Pixels) => void
+/** reads `src`, writes the adjusted pixels to `dst`; a slow one may tell `progress` the share done (0–1) */
+export type Render = (src: Pixels, dst: Pixels, progress?: (share: number) => void) => void
 export type Point = [number, number]
 
 export const clamp = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : Math.round(v))

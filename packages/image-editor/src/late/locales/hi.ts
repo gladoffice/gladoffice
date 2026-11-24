@@ -56,4 +56,5 @@ export default {
   alignTop: 'ऊपरी किनारे संरेखित करें',
   alignVCenter: 'लंबवत केंद्र संरेखित करें',
   alignBottom: 'निचले किनारे संरेखित करें',
+  applyingFilter: 'फ़िल्टर लागू किया जा रहा है… {percent}',
 } satisfies Record<keyof typeof en, string>

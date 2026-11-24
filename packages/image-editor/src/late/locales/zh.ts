@@ -51,4 +51,5 @@ export default {
   alignTop: '顶边对齐',
   alignVCenter: '垂直居中',
   alignBottom: '底边对齐',
+  applyingFilter: '正在应用滤镜… {percent}',
 } satisfies Record<keyof typeof en, string>
