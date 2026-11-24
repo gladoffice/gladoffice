@@ -132,4 +132,62 @@ describe('gladoffice and .gladdoc', () => {
     const d = await run(['docs', 'check', folder, '--json'])
     expect(d.json().detail.issues[0]).toMatchObject({ level: 'error', path: `${name}:2` })
   })
+
+  it('info describes a gladdoc file and folder', async () => {
+    const dir = tempDir()
+    const pictures = join(REPO, 'fixtures/docs/06-images-inline.docx')
+    const zip = join(dir, 'pictures.gladdoc')
+    const folder = join(dir, 'folder.gladdoc')
+    expect((await run(['convert', pictures, zip])).code).toBe(0)
+    expect((await run(['convert', pictures, `${folder}/`])).code).toBe(0)
+    const docx = (await run(['info', pictures, '--json'])).json().detail
+    const media = [...unpackGladdoc(new Uint8Array(readFileSync(zip))).keys()].filter((n) =>
+      n.startsWith('media/'),
+    )
+    expect(media.length).toBeGreaterThan(0)
+    for (const [path, form] of [
+      [zip, 'zip'],
+      [folder, 'folder'],
+    ] as const) {
+      const r = await run(['info', path, '--json'])
+      expect(r.code, r.stderr).toBe(0)
+      const d = r.json().detail
+      expect(d).toMatchObject({
+        format: 'gladdoc',
+        form,
+        kind: 'document',
+        verifies: true,
+        errors: 0,
+        blocks: docx.blocks,
+        block_types: docx.block_types,
+        media: media.length,
+      })
+      expect(d.block_ids).toBeGreaterThanOrEqual(docx.blocks)
+      expect(d.media_bytes).toBeGreaterThan(0)
+      expect(r.json().summary).toContain('verifies')
+    }
+    // a .gladdoc under another name is described by its mimetype
+    const misnamed = join(dir, 'pictures.zip')
+    writeFileSync(misnamed, readFileSync(zip))
+    const m = await run(['info', misnamed, '--json'])
+    expect(m.code, m.stderr).toBe(0)
+    expect(m.json().detail).toMatchObject({ format: 'gladdoc', extension: 'zip', verifies: true })
+  })
+
+  it('info says a gladdoc with a conflict marker does not verify', async () => {
+    const dir = tempDir()
+    const folder = join(dir, 'doc.gladdoc')
+    expect((await run(['convert', DOCX, `${folder}/`])).code).toBe(0)
+    const [name, text] = [...gdtFiles(folder)][0]!
+    const lines = text.split('\n')
+    lines.splice(1, 0, '<<<<<<< ours', lines[1]!, '=======', '>>>>>>> theirs')
+    writeFileSync(join(folder, ...name.split('/')), lines.join('\n'))
+    const r = await run(['info', folder, '--json'])
+    expect(r.code, r.stderr).toBe(0)
+    const d = r.json().detail
+    expect(d).toMatchObject({ format: 'gladdoc', form: 'folder', verifies: false })
+    expect(d.errors).toBeGreaterThan(0)
+    expect(d.blocks).toBeUndefined()
+    expect(r.json().summary).toContain('gladdoc check')
+  })
 })
