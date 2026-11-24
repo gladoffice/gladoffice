@@ -6,6 +6,7 @@
 // measured and the measurements (plain data) go back to the app, which builds its own
 // elements from them.
 import { toBase64 } from '@gladoffice/platform/base64'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { clipsOf, resolveClipTimes } from './clips'
 import { MEASURED, asMeasureRequest, type MeasureAnswer } from './measure-protocol'
 import type {
@@ -162,7 +163,7 @@ export async function measureComposition(
   doc: Document = document,
 ): Promise<MeasuredComposition> {
   doc.open()
-  doc.write(html)
+  doc.write(trustedHtml(html))
   doc.close()
   const win = doc.defaultView
   if (!win) throw new Error('The composition could not be laid out.')
