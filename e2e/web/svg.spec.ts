@@ -102,10 +102,12 @@ test('File › Import Lottie… opens a Lottie with a null parent, a precomposit
   ).setFiles(join(__dirname, '../../apps/svg/src/io/__fixtures__/lottie/composite.json'))
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('composite')
   const svg = await editor(page, 'svg')
-  const names = svg.locator('.layers-panel .layer-name')
-  // the null layer's transform wraps each of its two children; the solid is the ground
+  // it opens in Animate: the timeline lists the layers; the null layer's transform wraps
+  // each of its two children (a text layer and a precomposition holding a matte)
+  const names = svg.locator('.timeline-layer-name')
   await expect(names.filter({ hasText: /^Controller$/ })).toHaveCount(2)
-  await expect(names.filter({ hasText: /^Ground$/ })).toHaveCount(1)
+  for (const name of ['Caption', 'Badge'])
+    await expect(names.filter({ hasText: new RegExp(`^${name}$`) })).toHaveCount(1)
   await expect(svg.getByRole('img', { name: '200 by 200 artboard' })).toBeVisible()
 })
 
