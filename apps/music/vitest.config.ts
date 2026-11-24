@@ -6,7 +6,10 @@ export default defineConfig({
   plugins: [svelte()],
   resolve: { conditions: ['browser'] },
   test: {
-    setupFiles: ['../../packages/ui/tests/setup-popover.ts'],
+    setupFiles: [
+      '../../packages/ui/tests/setup-popover.ts',
+      '../../packages/ui/tests/setup-zoom-group.ts',
+    ],
     include: ['tests/**/*.test.ts'],
     environment: 'jsdom',
     testTimeout: 60_000,
