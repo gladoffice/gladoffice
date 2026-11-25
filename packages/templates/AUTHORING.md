@@ -40,13 +40,10 @@ later change to them). Never write or edit `colorScheme.map` by hand.
     `Claude Fable 5.2`, alone, without an effort (listed in `AUTHOR_NO_EFFORT`).
   - Templates made before 2026-10-08 20:42 (Europe/Paris; `created` before
     `2026-10-08T18:42:00Z`, when the design editor's templates moved into this project) end
-    may end with ` O` (old, original: made without the design rules of TASTE.md):
-    `Opus 4.8 max O`. Later templates never do (owner decision, 2026-10-29). An old template
-    polished by a later model (the owner-approved polish of 2026-11-25: new layout, the same
-    words) drops the mark and names the polishing model alone, e.g. `GPT 6.2 Astra xhigh`;
-    its `created` stays. So the mark is allowed only before the move and no longer required
-    there. Acceptance (`src/author-format.test.ts`): `accepts the old mark after the effort`,
-    `allows the old mark only on templates made before the move`.
+    with ` O` (old, original: made without the design rules of TASTE.md):
+    `Opus 4.8 max O`. Later templates never do (owner decision, 2026-10-29). The validator
+    checks both directions. Acceptance (`src/author-format.test.ts`): `accepts the old mark
+after the effort`, `requires the old mark exactly on templates made before the move`.
 
 ## Top-level schema
 

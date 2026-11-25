@@ -57,7 +57,7 @@ describe('template author format', () => {
       expect(authorProblem(author), author).not.toBeNull()
   })
 
-  it('allows the old mark only on templates made before the move', () => {
+  it('requires the old mark exactly on templates made before the move', () => {
     const cat = loadCatalog()
     const dir = join(import.meta.dirname, '..', 'templates')
     const file = readdirSync(dir).find((f) => f.endsWith('.json'))!
@@ -65,8 +65,7 @@ describe('template author format', () => {
     const check = (created: string, author: string) =>
       validateTemplate({ ...t, created, author }, file, cat).join('\n')
     expect(check('2026-10-08T18:41:59Z', 'Opus 4.8 max O')).not.toMatch(/old mark/)
-    // an old template polished by a later model names that model alone (2026-11-25)
-    expect(check('2026-10-08T18:41:59Z', 'GPT 6.2 Astra xhigh')).not.toMatch(/old mark/)
+    expect(check('2026-10-08T18:41:59Z', 'Opus 4.8 max')).toMatch(/old mark/)
     expect(check('2026-10-08T18:42:00Z', 'Opus 5.5 xhigh')).not.toMatch(/old mark/)
     expect(check('2026-10-08T18:42:00Z', 'Opus 5.5 xhigh O')).toMatch(/old mark/)
   })
