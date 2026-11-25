@@ -371,13 +371,13 @@ edit`. The styled fixtures
       a worksheet part about four times the CSV, so from about 15 MB a CSV broke the
       64 MiB part limit (a 43 MB, 1,000,000-row CSV made 181 MB of sheet XML and took
       13 s to convert). The engine now builds a CSV's sheet itself (`openCsv`, Rust
-      `csv_import.rs`): the page decodes the bytes as before (byte-order mark, UTF-16,
+      `csv_import.rs`): the engine worker decodes the bytes (byte-order mark, UTF-16,
       UTF-8, then the legacy charsets Excel writes, scored on the first MiB and the
       winner decoding the whole file). When legacy charset scores tie, opening a CSV
       or TSV uses the current UI language, as Data › From Text/CSV does: `ja` prefers
       Shift_JIS, `zh` GBK (decoded with GB18030), `zh-TW` Big5, and `ko` EUC-KR.
       This preference never overrides a BOM, valid UTF-8, or a better scoring charset.
-      The bridge hands the engine the decoded text as UTF-8 with the
+      The worker hands the engine the decoded text as UTF-8 with the
       blank one-sheet package (`blankXlsxBuffer`). The engine resolves the delimiter by
       the same rules as the TypeScript import (a `sep=` line, the sniffer over the first
       20 lines, the single-column prose guard; a `.tsv` pins the tab), parses the text
@@ -496,6 +496,39 @@ again`.
 copy equals a file of the same bytes, whatever its time`.
         What remains is the engine's (row read, archive write, open and index) and the
         grid's layout; the budget is unchanged.
+
+      Off the page (2026-11-24, worker audit rows X1, X2 and W6). Same-origin editor
+      frames share one thread with the shell, so whatever a CSV open or a workbook save
+      does on the page freezes the whole window. Now:
+      - A CSV, TSV or JSON file goes to the engine worker as its raw bytes (a copy, its
+        buffer transferred: the shell keeps its own). The worker decodes them (the
+        charset rules above, the UI language's legacy charset passed along), turns a JSON
+        list into its CSV, encodes the text as UTF-8, builds the blank package and opens
+        it, and hashes the package; the page gets the metadata, the package and its
+        SHA-256. Crash recovery reopens from the same raw bytes. Acceptance
+        (`web-bridge.test.ts`): `a CSV reaches the engine worker as its raw bytes and
+the page decodes nothing`.
+      - The workbook's archive stays in the worker (`XlsxWorkerClient.hold`): the
+        first request that names a byte array sends it once (a copy, transferred), and
+        later requests name it by a handle, so a save no longer copies up to 128 MiB
+        into the worker for each archive read. An archive the engine wrote (a save's
+        result, a CSV's package) stays there under its handle as well. A handle is
+        released when the page lets go of its bytes; a restarted worker is sent each
+        archive again. A workbook's SHA-256 is computed in the worker from the held
+        archive. Acceptance (`packages/xlsx-wasm/tests/client.test.ts`): `an archive
+crosses to the worker once and is named by its handle after that`, `a restarted
+worker is sent its archives again`, `an archive the worker wrote is held without
+crossing back`; (`host.test.ts`) `the engine host resolves held archives and
+keeps written ones`, `a released archive is dropped`, `a held archive's buffer is
+never transferred away`; (`bridge-engine.test.ts`) `a workbook's archive crosses
+to the engine worker once per session, not per save`.
+      - The save plan (`planWorkbookChanges`) and the Office compatibility repair
+        (`repairPackage`) run in the engine worker (neither needs the DOM; the repair's
+        picture conversion uses `OffscreenCanvas`, which workers have). The plan reads
+        the parts straight from the engine, with no copy at all; each finished step
+        still restarts the shell's capture timeout. The formula-result pass stays on
+        the page: it runs only for workbooks under 2 MB. Acceptance
+        (`web-bridge.test.ts`): `the save plan and the repair run in the engine worker`.
 
       Acceptance (Rust):
       `browser_streams_large_parts_but_refuses_large_allocations`,
@@ -1037,7 +1070,9 @@ saves its drawing and undoes`.
   A ribbon command or shortcut that opens a lazy dialog shows the dialog's dimmed
   backdrop at once, marked `aria-busy` with the progress cursor, until the card appears;
   Escape closes it while it loads. The shell prefetches the lazy chunks with the editor
-  (`editor-preload.json`), so a prefetched Sheets still opens them offline. The build
+  (`editor-preload.json`), those its engine worker loads on first use included (the CSV
+  import, the save plan and the repair: a worker's chunks are named only in its own
+  code), so a prefetched Sheets still opens them offline. The build
   computes Univer's three CJK character classes (`cjk-regex`) once instead of shipping
   the Unicode tables they are derived from (`apps/web/config/cjk-regex.ts`). The size of
   the first open is a budget (`quality.md`, Budgets). Acceptance:

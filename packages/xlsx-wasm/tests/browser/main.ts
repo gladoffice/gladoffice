@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { XlsxWorkerClient } from '../../src/index'
-const client = new XlsxWorkerClient()
+import { defaultXlsxWorker } from '../../src/default-worker'
+const client = new XlsxWorkerClient({ workerFactory: defaultXlsxWorker })
 Object.assign(window, {
   async runWorkerSmoke() {
     const bytes = new Uint8Array(

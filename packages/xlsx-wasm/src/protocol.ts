@@ -75,11 +75,26 @@ export type Command =
   | 'scanEntries'
   | 'saveArchive'
   | 'convertWorkbook'
+  /** drops held archives by handle; no reply */
+  | 'release'
+/**
+ * An archive held in the worker (`XlsxWorkerClient.hold`): its bytes cross once, with
+ * the first request that names it; later requests name it by its handle alone.
+ */
+export interface ArchiveRef {
+  held: number
+  bytes?: Uint8Array
+}
 export interface WorkerRequest {
   id: number
-  command: Command
+  /** an engine command, or a task the host added (`serveEngine`) */
+  command: Command | (string & {})
   args: unknown[]
+  /** the handle under which the worker holds the archive the request writes */
+  keep?: number
 }
 export type WorkerResponse =
   | { id: number; ok: true; result: unknown }
   | { id: number; ok: false; message: string; fatal: boolean }
+  /** a task finished a step */
+  | { id: number; progress: true }

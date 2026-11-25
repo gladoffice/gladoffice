@@ -344,9 +344,9 @@ const ALLOWED = {
   ],
   'xlsx-wasm': [
     {
-      path: 'src/index.ts',
+      path: 'src/default-worker.ts',
       names: ['Worker'],
-      reason: 'the default worker when the host injects no workerFactory',
+      reason: 'starts the default engine worker',
     },
   ],
 }

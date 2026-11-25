@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFile, writeFile } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
-import { basename } from 'node:path'
+import { basename, dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { planCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
 import {
@@ -15,13 +16,15 @@ import { applyBrowserPlan, browserEntrySource } from '../src/web/archive-source'
 let ready: Promise<unknown> | undefined
 
 /** The spreadsheet engine the browser runs (packages/xlsx-wasm), loaded in
- * process. Run `bun run build:wasm` first; the generated module is not tracked. */
-async function loadXlsxEngine(): Promise<XlsxEngine> {
+ * process. Run `bun run build:wasm` first; the generated module is not tracked.
+ * The path is joined, not a `new URL(…, import.meta.url)`, which jsdom tests turn
+ * into an asset URL. */
+export async function loadXlsxEngine(): Promise<XlsxEngine> {
   ready ??= initXlsxWasm({
     module_or_path: readFileSync(
-      new URL(
+      join(
+        dirname(fileURLToPath(import.meta.url)),
         '../../../packages/xlsx-wasm/generated/gladoffice_xlsx_wasm_bg.wasm',
-        import.meta.url,
       ),
     ),
   })
