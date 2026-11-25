@@ -3,7 +3,7 @@
 // them (docs/spec/quality.md, Recovery copies).
 
 /** Input rests after this long with no key pressed and no pointer held down. */
-export const INPUT_REST_MS = 3000
+const INPUT_REST_MS = 3000
 
 /** Run `callback` in idle time, at the latest after `timeout` ms. */
 export function scheduleIdle(callback: () => void, timeout = 6000): void {

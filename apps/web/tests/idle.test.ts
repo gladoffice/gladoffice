@@ -4,6 +4,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 let idle: typeof import('../src/idle')
+/** input rests after 3 s with no key and no held pointer (the spec's value) */
+const INPUT_REST_MS = 3000
 
 const pointer = (type: string, pointerId = 1) => Object.assign(new Event(type), { pointerId })
 
@@ -33,7 +35,7 @@ it('input in an editor frame counts, and a release outside the window ends a hel
   // a key in the frame: 3 s without another
   frame.dispatchEvent(new Event('keydown'))
   expect(await rested()).toBe(false)
-  await vi.advanceTimersByTimeAsync(idle.INPUT_REST_MS)
+  await vi.advanceTimersByTimeAsync(INPUT_REST_MS)
   expect(await rested()).toBe(true)
   // a pointer held in the frame keeps input going, whatever the shell does
   frame.dispatchEvent(pointer('pointerdown'))
@@ -41,14 +43,14 @@ it('input in an editor frame counts, and a release outside the window ends a hel
   expect(await rested()).toBe(false)
   // its release starts the 3 s again
   frame.dispatchEvent(pointer('pointerup'))
-  await vi.advanceTimersByTimeAsync(idle.INPUT_REST_MS - 100)
+  await vi.advanceTimersByTimeAsync(INPUT_REST_MS - 100)
   expect(await rested()).toBe(false)
   await vi.advanceTimersByTimeAsync(100)
   expect(await rested()).toBe(true)
   // released outside the window: the frame's window loses focus, the pointer is not held
   frame.dispatchEvent(pointer('pointerdown', 2))
   frame.dispatchEvent(new Event('blur'))
-  await vi.advanceTimersByTimeAsync(idle.INPUT_REST_MS)
+  await vi.advanceTimersByTimeAsync(INPUT_REST_MS)
   expect(await rested()).toBe(true)
 })
 
