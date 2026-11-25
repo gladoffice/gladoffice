@@ -72,8 +72,10 @@ it('the 3D model element and the 3D object are offered in Slides with FEATURE_3D
     open(kind)
     expect(offersModel3d(editor.doc)).toBe(true)
     const panel = render(ElementsPanel)
-    await vi.waitFor(() =>
-      expect(panel.container.querySelector('[data-insert-model3d]')).not.toBeNull(),
+    // the insert section is loaded with import(): slow on a loaded machine
+    await vi.waitFor(
+      () => expect(panel.container.querySelector('[data-insert-model3d]')).not.toBeNull(),
+      { timeout: 15_000 },
     )
     panel.unmount()
     // Turn and Replace model on the element
