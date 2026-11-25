@@ -119,7 +119,7 @@ const firstOpens = (report) => [
 ]
 
 /** an error for every module matching `lazy` in a first open: `what` loaded on use entered it */
-function lazyErrors(report, lazy, what) {
+export function lazyErrors(report, lazy, what) {
   const errors = []
   for (const [where, files] of firstOpens(report))
     for (const file of new Set(files))
