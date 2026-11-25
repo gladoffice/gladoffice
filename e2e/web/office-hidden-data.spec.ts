@@ -4,7 +4,12 @@
 // the tab on the cleaned file, unsaved. Chromium.
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'
-import { editor, openFile, repoRoot, type IslandKind } from './helpers'
+import { editor, fallbackFileApis, openFile, repoRoot, type IslandKind } from './helpers'
+
+test.beforeEach(async ({ page }) => {
+  // Open takes a file chooser, as without the File System Access API
+  await fallbackFileApis(page)
+})
 
 const fixture = (ext: string) =>
   join(repoRoot, 'packages/ooxml-repair/tests/fixtures', `hidden-data.${ext}`)
