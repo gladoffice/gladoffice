@@ -50,6 +50,7 @@
     "allow-agent-send",
     "allow-agent-stop",
     "allow-agent-settings-get",
-    "allow-agent-settings-set"
+    "allow-agent-settings-set",
+    "allow-font-file"
   ]
 }
