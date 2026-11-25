@@ -1,5 +1,50 @@
 // SPDX-License-Identifier: Apache-2.0
-// The model stage kind (docs/spec/slides-stage.md, 3).
-import { placeholderKind } from '../placeholder'
+// The 3D object stage kind (docs/spec/slides-stage.md, 3.2): its layer, its stills (the
+// stops' posters) and its planes (the slides cross-fade while the object moves).
+import type { ModelStage } from '../../types-stage'
+import { between, type PlaneShot, type StageKindModule } from '../kind'
+import { mountModelLayer } from './layer'
+import { poseAt, stopPoses } from './motion'
+import { poseKey } from './pose'
+import { stagePoster } from './poster'
 
-export const kind = placeholderKind
+/** a transparent 1 × 1 PNG */
+const BLANK =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+
+/** the leaving slide fades out over this share of the move, the arriving one fades in over it */
+const FADE = 0.4
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+
+export const kind: StageKindModule = {
+  mount: mountModelLayer,
+  async still(stage, track, t) {
+    const model = stage as ModelStage
+    const i = Math.round(t)
+    const stop = track.stops[i]
+    const atRest = stop && Math.abs(t - i) < 1e-6
+    if (
+      atRest &&
+      stop.stop.poster &&
+      stop.stop.posterOf === poseKey(model, stopPoses(track)[i]!, track)
+    )
+      return stop.stop.poster
+    try {
+      return (await stagePoster(model, poseAt(track, t, { light: true }), track)).poster
+    } catch {
+      // no WebGL here (the CLI without a browser): the stored poster, stale or not, or nothing
+      return stop?.stop.poster ?? BLANK
+    }
+  },
+  planes(track, t): PlaneShot[] {
+    const [a, b] = between(track, t)
+    const p = a === b ? 0 : clamp01(t - a)
+    if (p <= 0) return [{ index: a, transform: 'none', opacity: 1, z: 1 }]
+    if (p >= 1) return [{ index: b, transform: 'none', opacity: 1, z: 1 }]
+    return [
+      { index: a, transform: 'none', opacity: clamp01(1 - p / FADE), z: 1 },
+      { index: b, transform: 'none', opacity: clamp01((p - (1 - FADE)) / FADE), z: 2 },
+    ]
+  },
+}

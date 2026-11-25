@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: Apache-2.0
+// The 3D object's layer (docs/spec/slides-stage.md, 2.2 and 3.2): in `edit` and `still` the
+// stop's poster as an <img> (stale posters are drawn again in `edit`); in `show` one live
+// WebGL canvas drawing poseAt(t) on each draw call, over the poster until it is ready.
+import type { ModelStage, Stage } from '../../types-stage'
+import type { StageFrame, StageLayer } from '../kind'
+import type { Track } from '../track'
+import { poseAt } from './motion'
+import type { StageLive } from './live'
+
+const nearest = (track: Track, t: number) =>
+  Math.min(Math.max(0, track.stops.length - 1), Math.max(0, Math.round(t)))
+
+export function mountModelLayer(
+  host: HTMLElement,
+  first: Stage,
+  firstTrack: Track,
+  frame: StageFrame,
+): StageLayer {
+  let stage = first as ModelStage
+  let track = firstTrack
+  let t = 0
+  const doc = host.ownerDocument
+  const box = doc.createElement('div')
+  box.style.cssText = 'position:absolute;inset:0;pointer-events:none'
+  const img = doc.createElement('img')
+  img.alt = ''
+  img.dataset.stageModelPoster = ''
+  img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
+  box.append(img)
+  host.append(box)
+
+  const showPoster = () => {
+    const poster = track.stops[nearest(track, t)]?.stop.poster
+    if (poster) img.src = poster
+    else img.removeAttribute('src')
+    img.hidden = !poster || live !== null
+  }
+
+  const refresh = () => {
+    if (frame.mode === 'edit')
+      void import('./refresh').then((m) => m.refreshStagePosters(stage, track))
+  }
+
+  let live: StageLive | null = null
+  let destroyed = false
+  const startLive = async () => {
+    try {
+      const { stageLive } = await import('./live')
+      const made = await stageLive(box, stage, track, {
+        pixelRatio: frame.light ? 1 : Math.min(2, globalThis.devicePixelRatio || 1),
+        seed: stage.seed ?? 1,
+      })
+      if (destroyed) return made.dispose()
+      live = made
+      layer.draw(t)
+    } catch {
+      // no WebGL, or a model core cannot read: the posters stand in, a cut at each stop
+    }
+  }
+
+  const layer: StageLayer = {
+    ready: frame.mode === 'show' ? startLive() : Promise.resolve(),
+    draw(next) {
+      t = next
+      showPoster()
+      live?.draw(poseAt(track, frame.reduced ? nearest(track, t) : t, { light: frame.light }))
+    },
+    resize() {
+      if (live) layer.draw(t)
+    },
+    update(nextStage, nextTrack) {
+      const model = nextStage as ModelStage
+      const replaced = model.src !== stage.src
+      stage = model
+      track = nextTrack
+      if (replaced && live) {
+        live.dispose()
+        live = null
+        void startLive()
+      }
+      layer.draw(t)
+      refresh()
+    },
+    destroy() {
+      destroyed = true
+      live?.dispose()
+      live = null
+      box.remove()
+    },
+  }
+  showPoster()
+  refresh()
+  return layer
+}

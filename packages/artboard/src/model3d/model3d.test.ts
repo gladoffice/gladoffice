@@ -312,6 +312,9 @@ describe('3D models', () => {
       'model3d/site/viewer.ts',
       // the viewer's clip lighting, bundled into that file only
       'model3d/site/clip-lights.ts',
+      // the 3D object stage's own modules, imported with the stage kind (slides-stage.md, 7)
+      'stage/model/live.ts',
+      'stage/model/pose.ts',
     ])
     const files: string[] = []
     const walk = (dir: string) => {

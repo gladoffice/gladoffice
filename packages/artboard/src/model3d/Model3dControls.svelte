@@ -15,12 +15,14 @@
   import { model3dUi, startOrbit, stopOrbit } from './ui.svelte'
   import { isVideo } from '../video/model'
   import { FEATURE_3D } from '@gladoffice/platform/features'
+  import { offersModel3d } from './host'
 
   /**
    * The 3D model toolbar (docs/spec/scene3d-embed.md, Insert and properties): Turn, the
    * views, On the web (Live 3D on exported websites), in a video Turn speed (video.md, 12),
-   * Replace model and Edit in 3D editor. Those two make or edit 3D content, so they show
-   * only with the 3D switch on (`with3d`, docs/spec/scene3d.md, Feature switch).
+   * Replace model and Edit in 3D editor. Replace model shows where Insert › 3D model does
+   * (`offersModel3d`: Slides and Website & App always, docs/spec/slides-stage.md, 3.2); Edit
+   * in 3D editor only with the 3D switch on (`with3d`, docs/spec/scene3d.md, Feature switch).
    */
   let { el, with3d = FEATURE_3D }: { el: Model3dElement; with3d?: boolean } = $props()
 
@@ -52,9 +54,7 @@
     })
 
   let input = $state<HTMLInputElement>()
-  // the editing code loads only in a build with 3D on: the off build drops these import()s
   const replace = async (file: File) => {
-    if (!FEATURE_3D) return
     stopOrbit()
     try {
       const { replacedModel } = await import('./insert')
@@ -71,6 +71,7 @@
     }
   }
   const openLinked = linkHost.openLinked
+  // the linked tab's code loads only in a build with 3D on: the off build drops this import()
   const editIn3d = () => {
     if (!FEATURE_3D || !openLinked) return
     stopOrbit()
@@ -160,7 +161,7 @@
     <field.default {el} />
   {/await}
 {/if}
-{#if with3d}
+{#if offersModel3d(editor.doc, with3d)}
   <ToolbarDivider />
   <IconBtn
     label={t('Replace model')}
@@ -170,7 +171,7 @@
   >
     <Icon icon={Replace} size={15} />
   </IconBtn>
-  {#if openLinked}
+  {#if with3d && openLinked}
     <IconBtn
       label={t('Edit in 3D editor')}
       data-model3d-edit

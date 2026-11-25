@@ -3564,6 +3564,63 @@
         },
         "group": "video"
       },
+      "addModel3d": {
+        "fields": {
+          "height": {
+            "type": "number",
+            "unit": "px"
+          },
+          "id": {
+            "type": "string"
+          },
+          "index": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer",
+            "unit": "0-based"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "src": {
+            "required": true,
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "front",
+              "left",
+              "top",
+              "threeQuarter"
+            ],
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "unit": "px"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "elements"
+      },
       "addNumberInput": {
         "fields": {
           "height": {

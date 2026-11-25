@@ -34,7 +34,8 @@
     Table,
   } from 'lucide'
   import EmbedDialog from './EmbedDialog.svelte'
-  import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
+  import { FEATURE_SVG } from '@gladoffice/platform/features'
+  import { offersModel3d } from '../../model3d/host'
   import { getEditorConfig } from '../config'
   import { createEmbed, embedSize, type ParsedEmbed } from '../../embed/embed'
   import { canRecordScreen, startScreenRecording } from '../../media/screenRecording'
@@ -351,8 +352,9 @@
       }}
     />
   </div>
-  {#if FEATURE_3D}
-    <!-- Insert › 3D model only with the 3D switch on (docs/spec/scene3d.md, Feature switch) -->
+  {#if offersModel3d(editor.doc)}
+    <!-- Insert › 3D model: Slides and Website & App, Design with the 3D switch on
+      (docs/spec/slides-stage.md, 3.2) -->
     {#await import('../../model3d/InsertModel3d.svelte') then insert}
       {@render sectionLabel(t('3D models'))}
       <insert.default />

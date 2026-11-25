@@ -12,6 +12,14 @@ lane (2026-11-12), all KISS:
 - Nothing of three.js or `@gladoffice/scene3d-core` is in Design's or Slides' first open:
   they load when a 3D model is inserted, turned, replaced or edited, or when a poster has to
   be drawn again.
+- **Without the 3D switch** (owner approval, 2026-11-25; [slides-stage.md](slides-stage.md),
+  3.2): Slides and Website & App offer Insert › 3D model (a file or From the model library),
+  Turn, the views, Replace model, the poster, PowerPoint 3D and the `addModel3d` op whatever
+  `FEATURE_3D` says (`offersModel3d`, `src/model3d/host.ts`); Design offers the insert and
+  Replace model only with the switch on. Edit in 3D editor, the 3D editor and the 3D kind
+  stay behind the switch ([scene3d.md](scene3d.md), Feature switch). The model library's
+  browser (`pickModel` and its strings and catalogue) is in every build, loaded on use; its
+  scenes browser is not.
 - Docs keeps a 3D model as a picture with the model beside it: [docs-model3d.md](docs-model3d.md).
   The framework-free parts named below (`camera.ts`, `glb.ts`, `draw.ts`, `live.ts`, the file
   reader) live in `@gladoffice/scene3d-core/embed`; artboard's files re-export them.
@@ -256,9 +264,12 @@ key on `beta`: `3D models`, `3D model`, `Insert 3D model`, `Turn`, `View`, `Rese
 
 `tools/check-web-build.mjs` (`model3dLazyErrors`): no module of three.js, of
 `packages/scene3d-core/src/`, of `apps/scene3d/src/` and `packages/model-library/` (the
-library browser and its catalogue), of `packages/artboard/src/model3d/{draw,live,insert,linked}.ts`
-or of `packages/artboard/src/model3d/site/` in the initial shell or in the first open of
-`design` or `slides`. `model3dViewerChecks`: the website viewer is a worker-pipeline chunk
+library browser and its catalogue), of `packages/artboard/src/model3d/{draw,live,insert,linked}.ts`,
+of `packages/artboard/src/model3d/site/` or of the 3D object stage
+(`packages/artboard/src/stage/model/`) in the initial shell or in the first open of
+`design` or `slides`. `feature3dOffErrors`: a build with 3D off holds no module of
+`apps/scene3d/src/` but the library browser (`library/{pick,browser,files,place,strings.en}.ts`,
+`LibraryBrowser.svelte`) and the 3D editor's strings it loads (`i18n.ts`, `locales/`). `model3dViewerChecks`: the website viewer is a worker-pipeline chunk
 of its own (never a page chunk), within 200 KiB Brotli, holding one three.js (a second
 copy's objects are refused by the first's scene).
 
@@ -321,6 +332,10 @@ PowerPoint (`packages/pptx-artboard/tests/model3d-element.test.ts`):
 - `an exported 3D model imports back with the same camera`
 - `an imported 3D model with a turned camera saves its block again with the new camera`
 - `an imported 3D model exports its PowerPoint parts back`
+
+Without the 3D switch (`packages/artboard/src/stage/model/switch.test.ts`):
+`the 3D model element and the 3D object are offered in Slides with FEATURE_3D off`,
+`the 3D editor and Edit in 3D editor stay behind FEATURE_3D`.
 
 Budgets (`tools/tests/check-web-build-lazy.test.mjs`): `three.js and the 3D model element's
 lazy parts stay out of Design's and Slides' first open`, `the website model viewer is its

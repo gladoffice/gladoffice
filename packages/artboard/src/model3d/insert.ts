@@ -11,7 +11,7 @@ import { createModel3d, fitCamera, MODEL3D_MIME } from './camera'
 import { renderPoster } from './poster'
 
 /** A model file as a GLB data URL and its bounding sphere; throws when core cannot read it. */
-async function readModelFile(
+export async function readModelFile(
   file: File,
 ): Promise<{ src: string; bounds: Model3dElement['bounds'] }> {
   const { glb, bounds } = await readFile(file)

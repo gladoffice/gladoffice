@@ -396,7 +396,12 @@ offers only the theme's style`.
   (fov 30°, looking down −z). A pose puts the bounding sphere's centre at `(x, y)` on the
   frame with the diameter `size` (the object's depth follows from the size), turned by
   `rx, ry, rz`.
-- **Between stops** (`stage/model/motion.ts`, pure: `poseAt(track, t) → ModelPose & { burst: number }`):
+- **The pose in the scene** (`stage/model/pose.ts`, pure): the camera's eye is at the origin; the
+  pose is the model's PowerPoint transform (`am3d:trans`: the sphere's centre to the origin,
+  scaled to 1 m, turned X then Y then Z, moved to the depth where its outline is `size` wide),
+  so the poster, the live view and the PowerPoint export read the same numbers.
+- **Between stops** (`stage/model/motion.ts`, pure: `poseAt(track, t) → ModelPose & { burst, sx, sy }`,
+  `sx`, `sy` the squash, 1 at rest):
   - `straight`: the position and size interpolate by the eased progress; the rotation by
     slerp of the two quaternions;
   - `spin`: as straight, plus one whole turn about the vertical axis;
@@ -564,7 +569,9 @@ canvas from the current section to the next one. App screens have no stage in Al
   left going back is PowerPoint's own), a road `zoom` (in), a model none: the object becomes a
   3D model (`am3d:model3d`, docs/spec/pptx-3d.md) on every slide, named `!!stage-object` so that
   PowerPoint's **Morph** (written as each slide's transition) moves it between its poses, with
-  the stop's poster as its fallback picture. The export notice names what does not map (the
+  the stop's poster as its fallback picture (`withStageModels`, `stage/model/pptx.ts`: a
+  frame-wide 3D model, first on the slide so it stands behind the slide's elements, the pose
+  in its `am3d:trans`). The export notice names what does not map (the
   hero's walk, bounce, burst, the road's flight).
 - **The CLI** (`gladoffice convert`, `render`): a strip's stills are made in Node (SVG); a
   model's stored posters are used; a road needs a canvas, so without the browser bridge its
