@@ -117,6 +117,16 @@ break with text on both sides as an inner cut, not a break after the paragraph`
 continuous section starts a new page`, `continuous sections all the way keep the first content
 on page 1`
 
+- **A paragraph that opens with a page break gets its page gap.** When its line holds tab runs
+  bigger than its text (prison-population-*), the page turn falls in the few pixels above the
+  paragraph's measured top, below the last line of the paragraph before; the canvas then built
+  no gap at all ("no line anchor at page boundary") and drew every page as one sheet. The turn
+  now opens at the next block when it lies past the last line of the block holding it (within
+  24 px).
+
+Tests (`e2e/web/docs-pagination.spec.ts`): `a paragraph opening with a page break below tab-stop
+rows still gets its page gap`
+
 ## 5. Footnotes
 
 - **Style.** A note entry is laid out with its paragraph's style (`w:pStyle`, usually

@@ -322,3 +322,44 @@ test('a two-column document fills column 1 then column 2 on every page, and colu
     })
     .toEqual({ crossing: 0, page1: '12', page2: '12', first2: 0 })
 })
+
+test('a paragraph opening with a page break below tab-stop rows still gets its page gap', async ({
+  page,
+}) => {
+  // prison-population-monthly-*: rows of 8 pt text between 12 pt tab runs with a little space
+  // before, and each page opened by a paragraph whose first run is a page break; the page turn
+  // fell in the space above that paragraph and no gap was drawn (docs-word-fidelity.md, 4)
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const row = (text: string) =>
+    '<w:p><w:pPr><w:tabs><w:tab w:val="center" w:pos="2611"/></w:tabs>' +
+    '<w:spacing w:before="58" w:after="0" w:line="240" w:lineRule="auto"/>' +
+    '<w:rPr><w:sz w:val="21"/></w:rPr></w:pPr>' +
+    `<w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:t>${text}</w:t></w:r>` +
+    '<w:r><w:rPr><w:sz w:val="24"/></w:rPr><w:tab/></w:r>' +
+    '<w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:t>322</w:t></w:r></w:p>'
+  const pageOpen = (n: number) =>
+    '<w:p><w:pPr><w:tabs><w:tab w:val="left" w:pos="1020"/><w:tab w:val="right" w:pos="8685"/></w:tabs>' +
+    '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>' +
+    '<w:r><w:br w:type="page"/></w:r><w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:t>Report Date:</w:t></w:r>' +
+    '<w:r><w:rPr><w:sz w:val="24"/></w:rPr><w:tab/></w:r>' +
+    '<w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:t>26/07/2013</w:t></w:r>' +
+    '<w:r><w:rPr><w:sz w:val="24"/></w:rPr><w:tab/></w:r>' +
+    `<w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:t>Page ${n}</w:t></w:r></w:p>`
+  let body = ''
+  for (let p = 1; p <= 3; p++) {
+    if (p > 1) body += pageOpen(p)
+    for (let r = 0; r < 20; r++) body += row(`Row ${p}.${r}`)
+  }
+  const bytes = await buildDocx({ bodyXml: body })
+  await dropFile(
+    page,
+    'Leading breaks.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap').first()
+  await expect(frame.locator('.status-page')).toHaveText(/Page \d+ of 3/)
+  await expect(content.locator('.page-gap:not(.page-gap-carry)')).toHaveCount(2)
+})
