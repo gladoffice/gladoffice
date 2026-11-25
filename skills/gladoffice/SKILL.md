@@ -2,7 +2,7 @@
 name: gladoffice
 description: Create, convert, read and edit documents locally with the gladoffice command line (npx gladoffice). Build a new presentation (pptx) from a brief through a checked outline and per-page spec, a new spreadsheet (xlsx) from CSV or JSON data with formulas, a new Word document (docx) from Markdown or HTML, or a GladOffice design (.glad: posters, social posts, web and app screens, slides) from a template or a blank size, or a song (.gladmusic) rendered to WAV or MP3; convert between pdf, docx, xlsx, pptx, md, html and csv; read the structure and text of an existing file (including the user's own docx / xlsx / pptx / pdf as source material) and apply structured edits to it, plus line and diff edits to plain text files; or work in the document the user has open in the GladOffice app (gladoffice live). Use whenever the user asks for a slide deck, presentation, spreadsheet, workbook, report, Word document, design file or any real Office file, a format conversion, or a rewrite of part of an existing document. Everything runs on this machine.
 metadata:
-  version: 4.0.13
+  version: 4.0.14
   api: 1
 ---
 
@@ -165,7 +165,7 @@ Branch on `code`, do what `suggestion` says, then resend the batch: a strict app
 | `unavailable`                                           | 4    | Not in this installation: `detail.needs` says what is missing (`browser`: a local Chrome, Chromium or Edge, see `detail.install_hint`; `app`: run it in the open tab with `live_tab_execute` when `detail.run_in` says so; `model`; `library:<name>`: use the user's own files). Tell the user what is missing; do not retry as is |
 | `live_unavailable`                                      | 4    | No GladOffice app runs, the user declined or the tab closed: `gladoffice live status`, then ask the user to open or allow it                                                                                                                                                                                                       |
 
-A successful result may still carry `warnings[]` (`{code, message, suggestion?}`): `formulas_not_cached`, `stored_value_kept` and `stale_kept_value` (`sheet apply` kept results the local engine cannot compute), `op_warning` (a sheets op was adjusted), `pictures_dropped` (`convert docx→md` / `docx→html`), `images_missing` (`design create`: a template image became a placeholder), `unresolved_placeholder` (`merge` left placeholders without a value in place), `open_in_app_unsaved` (the file is open in GladOffice with unsaved changes: read the tab instead). Read them, report what matters, do not retry.
+A successful result may still carry `warnings[]` (`{code, message, suggestion?}`): `formulas_not_cached`, `stored_value_kept` and `stale_kept_value` (`sheet apply` kept results the local engine cannot compute), `op_warning` (a sheets op was adjusted), `pictures_dropped` (`convert docx→md` / `docx→html`), `images_missing` (`design create`: a template image became a placeholder), `unresolved_placeholder` (`merge` left placeholders without a value in place), `open_in_app_unsaved` (the file is open in GladOffice with unsaved changes: read the tab instead), `value_reset` (a .glad held a value the reader reset to its default: `design check` names each; fix the field), `newer_minor` (a .glad made by a newer GladOffice: it is read-only, write any result to another path). Read them, report what matters, do not retry.
 
 ## Before you say "done"
 

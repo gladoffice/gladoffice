@@ -177,7 +177,7 @@ describe('.glad round trip', () => {
         pages: [{ id: 'p', background: '#fff', elements: [] }],
       }),
     ],
-    ['no pages', JSON.stringify({ schema: 4, name: 'x', width: 100, height: 100, pages: [] })],
+    ['no pages', JSON.stringify({ schema: 6, name: 'x', width: 100, height: 100, pages: [] })],
     [
       'an earlier schema',
       JSON.stringify({
@@ -191,7 +191,7 @@ describe('.glad round trip', () => {
     [
       'bad element type',
       JSON.stringify({
-        schema: 4,
+        schema: 6,
         name: 'x',
         width: 100,
         height: 100,
@@ -233,7 +233,7 @@ describe('.glad group nesting', () => {
 describe('.glad refusal reasons', () => {
   const file = (elements: unknown[]) =>
     JSON.stringify({
-      schema: 4,
+      schema: 6,
       name: 'x',
       width: 100,
       height: 100,
@@ -380,7 +380,7 @@ describe('pictures in .glad', () => {
 describe('.glad text runs', () => {
   const textDoc = (text: string, extra: Record<string, unknown> = {}) =>
     JSON.stringify({
-      schema: 4,
+      schema: 6,
       name: 'old',
       width: 100,
       height: 100,
@@ -395,11 +395,11 @@ describe('.glad text runs', () => {
 
   it('a text box without runs loads with the same text', () => {
     const doc = parseGladOfficeFile(textDoc('Hello\nworld'))
-    expect(doc.schema).toBe(4)
+    expect(doc.schema).toBe(6)
     const el = doc.pages[0].elements[0] as TextElement
     expect(el.text).toBe('Hello\nworld')
     expect(el.paragraphs).toBeUndefined()
-    expect(JSON.parse(serializeDoc(doc)).schema).toBe(4)
+    expect(JSON.parse(serializeDoc(doc)).schema).toBe(6)
   })
 
   it('a shape path survives save; anything but path commands is dropped', () => {
@@ -480,7 +480,7 @@ describe('untrusted .glad values that reach markup', () => {
   const evil = '400"/><script>alert(1)</script><x a="'
   const fileWith = (elements: unknown[], extra: Record<string, unknown> = {}) =>
     JSON.stringify({
-      schema: 4,
+      schema: 6,
       name: 'x',
       width: 400,
       height: 300,

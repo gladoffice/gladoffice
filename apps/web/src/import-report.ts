@@ -29,7 +29,7 @@ interface ImportStrip {
   label: { key: ShellKey; values?: { format: string } }
   /** a deck lists slide numbers, a design page numbers */
   listKey: 'importSlideList' | 'importPageList'
-  /** what looks different, with 1-based slide numbers */
+  /** what looks different, with 1-based slide numbers; empty for a newer file's notice */
   details: Array<{ key: ShellKey; slides: number[] }>
 }
 
@@ -39,6 +39,16 @@ export function importStrip(
   kind: 'slides' | 'design' = 'slides',
 ): ImportStrip | null {
   if (!summary) return null
+  const listKey = kind === 'design' ? 'importPageList' : 'importSlideList'
+  // a .glad of a newer minor: one notice, nothing to list (docs/spec/editors/design.md,
+  // Forward safety)
+  if (summary.newer)
+    return {
+      headline: { key: 'importNewer' },
+      label: { key: 'importNewerLabel' },
+      listKey,
+      details: [],
+    }
   const groups = new Map<ShellKey, Set<number>>()
   for (const item of summary.items) {
     if (item.severity === 'info') continue
@@ -65,7 +75,6 @@ export function importStrip(
   const label = format
     ? { key: 'importStripLabelFrom' as const, values: { format } }
     : { key: 'importStripLabel' as const }
-  const listKey = kind === 'design' ? 'importPageList' : 'importSlideList'
   return { headline, label, listKey, details }
 }
 

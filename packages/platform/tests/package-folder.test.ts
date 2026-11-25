@@ -164,8 +164,9 @@ describe('the .glad folder form (docs/spec/editors/design.md, The folder form)',
   const GLAD = 'application/vnd.gladoffice.design+zip'
   const files = () =>
     new Map<string, Uint8Array>([
+      ['pages/p1.json', strToU8('{\n  "id": "p1",\n  "elements": []\n}\n')],
       ['media/2222222222222222.png', new Uint8Array([2])],
-      ['document.json', strToU8('{\n  "schema": 4\n}\n')],
+      ['document.json', strToU8('{\n  "schema": 6,\n  "pages": [\n    "p1"\n  ]\n}\n')],
       ['kind', strToU8('deck')],
       ['mimetype', strToU8(GLAD)],
     ])
@@ -183,6 +184,7 @@ describe('the .glad folder form (docs/spec/editors/design.md, The folder form)',
       { name: 'kind', stored: true },
       { name: 'document.json', stored: false },
       { name: 'media/2222222222222222.png', stored: true },
+      { name: 'pages/p1.json', stored: false },
     ])
   })
 

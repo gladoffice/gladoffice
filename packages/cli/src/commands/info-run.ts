@@ -9,7 +9,7 @@ import { pdfInfo } from '../formats/pdf'
 import { workbookSummary } from '../formats/xlsx'
 import { extension, readInput, resolveInput } from '../fs'
 import { FAMILY, assertPackageWithinLimits } from '../limits'
-import type { CommandDef } from '../registry'
+import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 import { packageForm, sniffFormat } from '../sniff'
 
@@ -34,7 +34,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     size_bytes: stat.size,
     modified: stat.mtime.toISOString(),
   }
-  const detail = await describe(path, ext, flagString(args, 'password'))
+  const detail = await describe(path, ext, flagString(args, 'password'), ctx)
   const kind = sniffed ? `${ext} (named .${named})` : ext
   return { summary: `${kind} · ${detail.headline}`, detail: { ...base, ...detail.fields } }
 }
@@ -44,7 +44,12 @@ interface Description {
   fields: Record<string, unknown>
 }
 
-async function describe(path: string, ext: string, password?: string): Promise<Description> {
+async function describe(
+  path: string,
+  ext: string,
+  password: string | undefined,
+  ctx: Pick<CommandContext, 'warn'>,
+): Promise<Description> {
   switch (ext) {
     case 'docx':
       return describeDocx(path)
@@ -69,7 +74,7 @@ async function describe(path: string, ext: string, password?: string): Promise<D
     case 'gladmusic':
       return describeMusic(path)
     case 'glad':
-      return describeGlad(path)
+      return describeGlad(path, ctx)
     case 'svg':
       return describeSvg(path)
     case 'wav':
@@ -239,9 +244,12 @@ async function describeMusic(path: string): Promise<Description> {
   }
 }
 
-async function describeGlad(path: string): Promise<Description> {
-  const { readDesignFile } = await import('../formats/design')
-  const doc = await readDesignFile(path)
+/** a design; a newer minor and the values the reader reset are warnings (design.md, Forward safety) */
+async function describeGlad(path: string, ctx: Pick<CommandContext, 'warn'>): Promise<Description> {
+  const { newNotes, readDesignFile, readNoteWarnings } = await import('../formats/design')
+  const notes = newNotes()
+  const doc = await readDesignFile(path, path, notes)
+  for (const warning of readNoteWarnings(path, notes)) ctx.warn(warning)
   return {
     headline: `${doc.kind ?? 'design'} "${doc.name}", ${doc.width}×${doc.height} px, ${doc.pages.length} page(s)`,
     fields: {

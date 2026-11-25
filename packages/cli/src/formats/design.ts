@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import type { ArtboardDocument, CanvasElement, DocKind, Template } from '@gladoffice/artboard/types'
 import {
   gladEntries,
@@ -8,6 +8,8 @@ import {
   readGladEntries,
   writeGlad,
 } from '@gladoffice/artboard/export/glad-package'
+import { newNotes, pageNames, type GladReadNotes } from '@gladoffice/artboard/export/glad-files'
+import { GLAD_MINOR, GLAD_SCHEMA_VERSION } from '@gladoffice/artboard/export/glad-schema'
 import type { PackageFiles } from '@gladoffice/platform/package-folder'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { createDocument, docFromTemplate } from '@gladoffice/artboard/utils/factory'
@@ -36,7 +38,7 @@ import {
 import type { OpCatalogBody } from '@gladoffice/platform/op-catalog'
 import { DOC_INFO_OP, docInfoEntry } from './doc-info'
 import { pictureLibrary, templatesDir } from '../resources'
-import { CliError, EXIT, unavailable } from '../result'
+import { CliError, EXIT, unavailable, type Warning } from '../result'
 import { didYouMean } from '../suggest'
 import { isEmptyFolder, isGladFolder, readInput, realizedPath, writeChecked } from '../fs'
 import { readPackageFolder, writePackageFolder } from '../package-folder'
@@ -68,9 +70,12 @@ export type { ElementSummary, PageSummary }
 export async function parseDesign(
   source: Uint8Array | PackageFiles,
   file: string,
+  notes?: GladReadNotes,
 ): Promise<ArtboardDocument> {
   try {
-    return await (source instanceof Uint8Array ? readGlad(source) : readGladEntries(source))
+    return await (source instanceof Uint8Array
+      ? readGlad(source, notes)
+      : readGladEntries(source, notes))
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     const invalid = /^Not a valid \.glad design file: /
@@ -108,11 +113,107 @@ export async function readFolderEntries(path: string, file = path): Promise<Pack
   return entries
 }
 
-/** The design at a checked input path: a `.glad` file or a `.glad` folder (ai.md, The folder form). */
-export async function readDesignFile(path: string, file = path): Promise<ArtboardDocument> {
+/**
+ * The design at a checked input path: a `.glad` file or a `.glad` folder (ai.md, The folder
+ * form). `notes` (`newNotes()`) learns the values the reader reset and a newer minor.
+ */
+export async function readDesignFile(
+  path: string,
+  file = path,
+  notes?: GladReadNotes,
+): Promise<ArtboardDocument> {
   return isGladFolder(path)
-    ? parseDesign(await readFolderEntries(path, file), file)
-    : parseDesign(readInput(path), file)
+    ? parseDesign(await readFolderEntries(path, file), file, notes)
+    : parseDesign(readInput(path), file, notes)
+}
+
+export { newNotes, type GladReadNotes }
+
+/** at most this many of a newer minor's dropped fields are named in a message */
+const IGNORED_LISTED = 10
+
+/** A newer minor's version and the fields this version dropped, as a sentence. */
+function newerMessage(file: string, notes: GladReadNotes): string | undefined {
+  if (!notes.newer) return undefined
+  const { schema, minor } = notes.newer
+  const ignored = notes.ignored ?? []
+  const listed = ignored.slice(0, IGNORED_LISTED).join(', ')
+  const more = ignored.length > IGNORED_LISTED ? ` and ${ignored.length - IGNORED_LISTED} more` : ''
+  return `${basename(file)} was made by a newer GladOffice (schema ${schema}.${minor}; this version reads ${GLAD_SCHEMA_VERSION}.${GLAD_MINOR}): it is read-only here${ignored.length ? `, and the fields this version does not know were left out: ${listed}${more}` : ''}`
+}
+
+const NEWER_FIX = 'write changes to another path (--out); the file itself stays as it is'
+
+/**
+ * The design check's findings from reading the file (design.md, Forward safety and Resets
+ * are named): a newer minor, and each value the reader reset or dropped, as warnings. A
+ * reset in a page file is that page's finding.
+ */
+export function readNoteIssues(
+  file: string,
+  doc: ArtboardDocument,
+  notes: GladReadNotes,
+): IssueDraft[] {
+  const names = pageNames(doc.pages.map((page) => page.id))
+  const newer = newerMessage(file, notes)
+  return [
+    ...(newer
+      ? [
+          {
+            code: 'newer_minor',
+            level: 'warning' as const,
+            path: 'document',
+            message: newer,
+            fix: NEWER_FIX,
+          },
+        ]
+      : []),
+    ...(notes.resets ?? []).map((message) => {
+      const page = names.indexOf(/^pages\/(.+)\.json: /.exec(message)?.[1] ?? '')
+      return {
+        code: 'value_reset',
+        level: 'warning' as const,
+        path: page < 0 ? 'document' : `page ${page}`,
+        message,
+        fix: 'set a valid value with design apply (guide design lists each field)',
+      }
+    }),
+  ]
+}
+
+/** The same as a command's warnings: a newer minor, and how many values were reset. */
+export function readNoteWarnings(file: string, notes: GladReadNotes): Warning[] {
+  const newer = newerMessage(file, notes)
+  const resets = notes.resets ?? []
+  return [
+    ...(newer ? [{ code: 'newer_minor', message: newer, suggestion: NEWER_FIX }] : []),
+    ...(resets.length
+      ? [
+          {
+            code: 'value_reset',
+            message: `${resets.length} malformed value(s) were reset or dropped while reading ${basename(file)}, first: ${resets[0]}`,
+            suggestion: 'run `gladoffice design check` for each one',
+          },
+        ]
+      : []),
+  ]
+}
+
+/**
+ * A design read from a newer minor is never written back where it was read (design.md,
+ * Forward safety): the fields this version dropped would be lost. Another path is fine.
+ */
+export function assertNotOverNewer(notes: GladReadNotes, input: string, output: string): void {
+  if (!notes.newer || realizedPath(output) !== realizedPath(input)) return
+  throw new CliError(
+    EXIT.usage,
+    `${newerMessage(input, notes)}; this version does not write over it`,
+    undefined,
+    {
+      reason: 'unsupported',
+      suggestion: `${NEWER_FIX}, which becomes a schema ${GLAD_SCHEMA_VERSION}.${GLAD_MINOR} file`,
+    },
+  )
 }
 
 /** the design as a `.glad` file (the file carries no save time: design.md, Git-friendly) */
@@ -441,3 +542,6 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const DESIGN_SCHEMA_CODES = ['schema'] as const
+
+/** The codes reading a design gives, as check issues and as command warnings (readNoteIssues). */
+export const GLAD_READ_CODES = ['newer_minor', 'value_reset'] as const

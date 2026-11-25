@@ -38,15 +38,15 @@ const doc = (schema: number, el: Record<string, unknown>) => ({
 })
 
 describe('validator: text runs (schema 2)', () => {
-  it('accepts schema 1 plain text and schema 2 runs', () => {
-    expect(validateDocument(doc(1, text({})), cat).errors).toEqual([])
+  it('accepts plain text and runs, and refuses a schema other than 6', () => {
+    expect(validateDocument(doc(6, text({})), cat).errors).toEqual([])
     const runs = [
       { runs: [{ text: 'Hello ' }, { text: 'world', fontWeight: 700, color: '#ff0000' }] },
     ]
-    expect(validateDocument(doc(2, text({ paragraphs: runs })), cat).errors).toEqual([])
-    expect(validateDocument(doc(3, text({ verticalAlign: 'middle' })), cat).errors).toEqual([])
+    expect(validateDocument(doc(6, text({ paragraphs: runs })), cat).errors).toEqual([])
+    expect(validateDocument(doc(6, text({ verticalAlign: 'middle' })), cat).errors).toEqual([])
     expect(
-      validateDocument(doc(3, text({ verticalAlign: 'baseline' })), cat).errors.join(),
+      validateDocument(doc(6, text({ verticalAlign: 'baseline' })), cat).errors.join(),
     ).toMatch(/verticalAlign/)
     expect(validateDocument(doc(5, text({})), cat).errors.join()).toMatch(/schema/)
   })
@@ -60,7 +60,7 @@ describe('validator: text runs (schema 2)', () => {
         ],
       },
     ]
-    const verdict = validateDocument(doc(2, text({ paragraphs: bad })), cat)
+    const verdict = validateDocument(doc(6, text({ paragraphs: bad })), cat)
     const errors = verdict.errors.join('\n')
     // a saved document may name a device font: a warning
     expect(verdict.warnings.map((w: { message: string }) => w.message).join('\n')).toContain(
@@ -75,7 +75,7 @@ describe('validator: text runs (schema 2)', () => {
   it("checks a run font's script coverage", () => {
     const runs = [{ runs: [{ text: 'Hello ' }, { text: '你好', fontFamily: 'Inter' }] }]
     const errors = validateDocument(
-      doc(2, text({ text: 'Hello 你好', paragraphs: runs })),
+      doc(6, text({ text: 'Hello 你好', paragraphs: runs })),
       cat,
     ).errors
     expect(errors.join()).toMatch(/cannot render Han/)
@@ -116,7 +116,7 @@ describe('templates and text runs', () => {
 
 describe('validator: font width and axes', () => {
   const template = (el: Record<string, unknown>) =>
-    validatePages(doc(3, el), cat, { minElements: 1 }).errors.join('\n')
+    validatePages(doc(6, el), cat, { minElements: 1 }).errors.join('\n')
   const archivo = { fontFamily: 'Archivo', text: 'Wide' }
 
   it('the validator checks font width and axes against the hosted axes', () => {
@@ -141,7 +141,7 @@ describe('validator: font width and axes', () => {
     const runs = [{ runs: [{ text: 'Wi' }, { text: 'de', fontStretch: 140 }] }]
     expect(template(text({ ...archivo, paragraphs: runs }))).toContain('wdth 140 is outside')
     // a saved document: a warning, the text draws at the family's default
-    const verdict = validateDocument(doc(3, text({ fontStretch: 80 })), cat)
+    const verdict = validateDocument(doc(6, text({ fontStretch: 80 })), cat)
     expect(verdict.errors).toEqual([])
     expect(verdict.warnings.map((w: { code: string }) => w.code)).toContain('font-axes')
   })

@@ -27,7 +27,7 @@ describe('document.json layout', () => {
     const text = serializeDoc(doc)
     const lines = text.split('\n')
     expect(lines[0]).toBe('{')
-    expect(lines[1]).toBe('  "schema": 4,')
+    expect(lines[1]).toBe('  "schema": 6,')
     expect(lines[2]).toBe(`  "id": ${JSON.stringify(doc.id)},`)
     expect(lines[3]).toBe('  "kind": "design",')
     expect(lines[4]).toBe('  "name": "Layout",')

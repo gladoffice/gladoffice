@@ -390,6 +390,9 @@ export default {
   importStripLabelFrom: 'Tentang file {format} ini',
   importImported: 'Diimpor dari PowerPoint. Beberapa hal terlihat sedikit berbeda.',
   importImportedFrom: 'Diimpor dari {format}. Beberapa hal terlihat sedikit berbeda.',
+  importNewer:
+    'File ini dibuat dengan versi GladOffice yang lebih baru. Hanya konten yang didukung versi saat ini yang ditampilkan. Gunakan “Simpan Sebagai” untuk menyimpan salinan agar file asli tetap utuh.',
+  importNewerLabel: 'Tentang file yang dibuat dengan versi lebih baru',
   importDetails: 'Detail',
   importHideDetails: 'Sembunyikan detail',
   fontNoticeLabel: 'Font di dokumen ini',

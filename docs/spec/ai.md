@@ -1339,11 +1339,23 @@ output_exists`, `packages/cli/tests/design.test.ts`; a script that ignores the e
     `.glad` (`design *`, `info`, `render`, `convert`, the `design_*` tools) reads the ZIP
     package with `readGlad`, and every one that writes one (`design create|apply|
 apply-template|write`, `convert … --to glad`) writes it with `writeGlad`
-    ([editors/design.md](editors/design.md) › The .glad file). A plain JSON file, a schema 3
-    one or any other malformed file is `invalid_file`, "`<file>` is not a valid .glad
-    design: `<reason>`"; a file made by a newer GladOffice is `invalid_file` with the
+    ([editors/design.md](editors/design.md) › The .glad file, schema 6: `document.json`
+    and a file per page, `pages/<name>.json`). A plain JSON file, a schema other than 6
+    or any other malformed file is `invalid_file`, "`<file>` is not a valid .glad
+    design: `<reason>`"; a file of a newer major is `invalid_file` with the
     reader's own sentence ("This design was made with a newer GladOffice …"), and nothing is
-    written over a file that could not be read. No tool takes a design as JSON text: an
+    written over a file that could not be read. A file of a newer minor (owner decision,
+    2026-11-25; design.md › Forward safety) opens with the fields this version does not
+    know left out: `design read`, `info` and every other design verb carry a `newer_minor`
+    warning naming the version and those fields, `design check` reports it as a warning
+    issue, and a verb that would write the design back where it read it (`design apply`,
+    `apply-template`, `write`, in place or `--out` to the same path, `--force` or not) is
+    refused with `unsupported` and the suggestion to write to another path; written there
+    it is a schema 6.0 file. Each value the reader reset or dropped (design.md › Resets are
+    named) is a `value_reset` warning issue of `design check` with its file and path
+    ("pages/p1.json: elements[0].fontSize: "huge" was reset to 24"), and one `value_reset`
+    warning with the count on the other verbs. The document's `name` is never taken from
+    the file's or folder's name when an existing design is read or saved. No tool takes a design as JSON text: an
     agent changes a design through ops (`design apply`, `design write`), never by editing
     `document.json`. A template given with `--template <file.json>` stays template JSON. A
     `.glad` under an Office name is named for what it is ("is a GladOffice design (.glad)")
@@ -1372,8 +1384,10 @@ apply-template|write`, `convert … --to glad`) writes it with `writeGlad`
     into a new or empty folder, or updates a `.glad` folder in place (only the changed
     files, its dot-files such as `.git` left, any other file not in the package removed), and refuses any other folder or a
     file. They are command-line verbs only (a git workflow), not MCP tools. Tests
-    (`packages/cli/tests/design-folder.test.ts`): `pack and unpack round-trip to the same
-    bytes`, `pack refuses a folder without the mimetype file`, `pack refuses an existing
+    (`packages/cli/tests/design-folder.test.ts`): `pack then unpack is byte-identical with
+    the pages/ files`, `check warns on reset values`, `check warns on a newer minor and an
+    in-place write is refused while --out works`, `a renamed folder is written back
+    unchanged: the name is never the folder name`, `pack refuses a folder without the mimetype file`, `pack refuses an existing
     output without --force`, `unpack refuses a folder that
     holds other files`, `unpack updates a .glad folder in place and keeps its dot-files`,
     `pack and unpack refuse a broken document and write nothing`, `design read, check and

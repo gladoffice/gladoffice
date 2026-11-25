@@ -383,6 +383,9 @@ export default {
   importStripLabelFrom: 'เกี่ยวกับไฟล์ {format} นี้',
   importImported: 'นำเข้าจาก PowerPoint แล้ว บางส่วนอาจดูแตกต่างไปเล็กน้อย',
   importImportedFrom: 'นำเข้าจาก {format} แล้ว บางส่วนอาจดูแตกต่างไปเล็กน้อย',
+  importNewer:
+    'ไฟล์นี้สร้างด้วย GladOffice เวอร์ชันที่ใหม่กว่า ระบบจะแสดงเฉพาะเนื้อหาที่เวอร์ชันปัจจุบันรองรับ ใช้ “บันทึกเป็น” เพื่อบันทึกสำเนาและเก็บไฟล์ต้นฉบับไว้ตามเดิม',
+  importNewerLabel: 'เกี่ยวกับไฟล์นี้ที่สร้างด้วยเวอร์ชันใหม่กว่า',
   importDetails: 'รายละเอียด',
   importHideDetails: 'ซ่อนรายละเอียด',
   fontNoticeLabel: 'แบบอักษรในเอกสารนี้',
