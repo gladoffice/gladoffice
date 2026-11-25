@@ -167,6 +167,38 @@ describe('SmartArt / OLE visible degrade', () => {
     expect(docXml).toContain(hrRun)
   })
 
+  it('a SmartArt without a drawing part keeps its extent in a frame with its texts', async () => {
+    const parsed = await parseDocx(await buildFixture())
+    const display = parsed.blocks[0].diagramDisplay
+    expect(display).toMatchObject({ widthPx: 576, heightPx: 44 })
+    expect(display?.shapes).toEqual([
+      expect.objectContaining({
+        xPx: 0,
+        yPx: 0,
+        wPx: 576,
+        hPx: 44,
+        texts: ['总经理办', '研发部', '产品部', '销售部', '运营部'],
+      }),
+    ])
+    expect(display?.shapes[0].lnHex).toBeTruthy()
+  })
+
+  it('inline diagrams without drawing parts wrap to the next line at the column width', async () => {
+    // two 315 x 105 px diagrams; the A4 column with 1 in margins is 602 px wide
+    const diagram = SMARTART_P.slice('<w:p><w:r>'.length, -'</w:r></w:p>'.length).replace(
+      'cx="5486400" cy="419100"',
+      'cx="3000000" cy="1000000"',
+    )
+    const bodyXml = `<w:p><w:r>${diagram}</w:r><w:r>${diagram}</w:r></w:p>`
+    const parsed = await parseDocx(await buildDocx({ bodyXml }))
+    const display = parsed.blocks[0].diagramDisplay
+    expect(display).toMatchObject({ widthPx: 315, heightPx: 210 })
+    expect(display?.shapes.map((s) => [s.xPx, s.yPx, s.wPx, s.hPx])).toEqual([
+      [0, 0, 315, 105],
+      [0, 105, 315, 105],
+    ])
+  })
+
   it('a missing diagram part degrades to the bare label, not an error', async () => {
     const parsed = await parseDocx(await buildDocx({ bodyXml: SMARTART_P }))
     const block = parsed.blocks[0]

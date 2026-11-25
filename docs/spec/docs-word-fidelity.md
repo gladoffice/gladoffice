@@ -22,11 +22,22 @@ and style. The diagram sits at its anchor (`wp:positionH`/`wp:positionV` offsets
 
 A paragraph whose only content is the SmartArt renders as before. Charts: section 8.
 
+**A SmartArt without Word's drawing part** (`diagrams/drawingN.xml`, written by other
+programs, e.g. docx4j or the Open XML SDK) has no resolved layout to draw. It still takes the
+room Word gives it: each inline diagram of the paragraph is an outlined frame of its
+`wp:extent` holding its node texts, and the frames sit side by side on a line, starting a new
+line when the next one does not fit the text column, as inline pictures do (`SmartArt.docx`:
+four diagrams in three paragraphs fill two pages in Word; the old one-line text chips fit
+one). A paragraph with an anchored diagram keeps the text chip.
+
 Tests:
 
 - `packages/docx-engine/tests/anchored-drawing-text.test.ts`: `an anchored SmartArt keeps the
   paragraph text as stray runs`, `an anchored SmartArt alone in its paragraph floats at its
   anchor offset`, `a SmartArt without text beside it renders as before`
+- `packages/docx-engine/tests/smartart-ole.test.ts`: `a SmartArt without a drawing part keeps
+  its extent in a frame with its texts`, `inline diagrams without drawing parts wrap to the
+  next line at the column width`
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `a square-wrapped SmartArt floats
   beside its paragraph text`, `a wrapNone SmartArt overlays its paragraph text, which keeps
   its line`
