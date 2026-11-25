@@ -296,6 +296,8 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
   const gradients = new Set()
   const usedGradients = []
   const boneBoxes = new Map()
+  // In a part position: each bone group's matrix (null when the group does not move).
+  const boneMatrices = new Map()
   const overall = emptyBox()
   const strokeWidths = new Set()
   const fillSwatches = new Set()
@@ -437,6 +439,11 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
         strokeSwatches.add(fillColour || gradientFill ? 'outline' : swatch.split('.')[0])
     }
     if (el.name === 'g' && el.attrs.has('data-gladoffice-bone')) {
+      if (partPosition)
+        boneMatrices.set(
+          el.attrs.get('data-gladoffice-bone'),
+          el.attrs.has('transform') ? parseMatrix(el.attrs.get('transform')) : null,
+        )
       for (let p = el.parent; p; p = p.parent) {
         if (p.attrs?.has('data-gladoffice-bone')) {
           error(
@@ -612,7 +619,8 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
   } else if (!mayBeBlank) error('empty', 'nothing is drawn')
 
   // Rig (2, 6).
-  if (meta) checkRig({ m, rig, boneBoxes, overall, unbound, error, warn, W, H, style })
+  if (meta)
+    checkRig({ m, rig, boneBoxes, boneMatrices, overall, unbound, error, warn, W, H, style })
   if (meta && rig) checkJointsAndPoses({ m, rig, shapes, error, warn })
   if (meta) {
     checkCraft({ m, shapes, error, warn, box: [W, H] })
@@ -701,7 +709,7 @@ function checkFields(m, file, error, warn) {
 const isPoint = (p) =>
   Array.isArray(p) && p.length === 2 && p.every((v) => typeof v === 'number' && Number.isFinite(v))
 
-function checkRig({ m, rig, boneBoxes, overall, unbound, error, warn, W, H, style }) {
+function checkRig({ m, rig, boneBoxes, boneMatrices, overall, unbound, error, warn, W, H, style }) {
   const declared = m.bones && typeof m.bones === 'object' ? m.bones : {}
   const tree = boneTree(m)
   for (const bone of boneBoxes.keys())
@@ -813,7 +821,17 @@ function checkRig({ m, rig, boneBoxes, overall, unbound, error, warn, W, H, styl
     }
     if (!isEmptyBox(near)) {
       const pad = 30
-      const [x, y] = b.pivot
+      // In a part position the pivot moves with its bone group (or the nearest ancestor's),
+      // as the shapes it joins do.
+      let matrix = null
+      for (let p = id, n = 0; p && n < 64; p = tree[p]?.parent, n++)
+        if (boneMatrices.has(p)) {
+          matrix = boneMatrices.get(p)
+          break
+        }
+      const [x, y] = matrix
+        ? applyMatrix(matrix, b.pivot[0], b.pivot[1]).map((v) => Math.round(v))
+        : b.pivot
       if (x < near.minX - pad || x > near.maxX + pad || y < near.minY - pad || y > near.maxY + pad)
         error(
           'pivot',

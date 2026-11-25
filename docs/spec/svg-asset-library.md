@@ -855,7 +855,9 @@ Part positions (section 2) of a `parts` asset:
   `padding`…); any other transform, on a shape or a group that is no bone group, is still the
   `transform` error, and the file itself (the setup) never carries one (owner decision,
   2026-11-25: the review of Duet's first delivery found `--part … --out` writing a file its own
-  `--part-position` refused). The file's name must still be the asset's id (`[id]`): write each
+  `--part-position` refused). Each bone's pivot is read through the same matrix (its group's,
+  or its nearest ancestor's), so `pivot` finds a child's hinge where its moved parent put it.
+  The file's name must still be the asset's id (`[id]`): write each
   position to its own folder, `--out pos/<position>/<id>.svg`. Every rule applies as usual, except that for an asset
   with `"start": "empty"` the rules that need a drawing are skipped: `empty`, `padding`,
   mono-line's "nothing is stroked" and the unused-swatch warnings. So a blank or nearly
@@ -1828,6 +1830,7 @@ pixel tile at a whole scale`.
 - `an aircraft may leave the ground only in a part position its hints declare as take-off, flight or retract`
 - `a grounded root may leave or rock on the ground only in a part position that moves it by its own translateY or rotate hint`
 - `a file written by --part passes --part-position; the transform is read, not waved through`
+- `in a part position a pivot moves with its bone, so a child of a part at the end of its hint passes (pivot)`
 - `a joint hidden at rest but open at the range extremes warns (rom-sweep)`
 
 `tools/svg-assets/tests/joint-audit.test.mjs` (`node --test`; fixtures in
