@@ -71,8 +71,8 @@
     {
       "h2": "Keeping it in git",
       "paragraphs": [
-        "Save the workbook as **GladOffice Spreadsheet (.gladsheet)** in Save As. To keep it as a folder that git tracks file by file, choose **GladOffice Spreadsheet Folder (.gladsheet)** in Chrome, Edge or the desktop app; later saves write only the files that changed and never touch `.git`.",
-        "Plain git merges it. Edits of different cells, new sheets, new formats and a row inserted on one side while a cell is edited on the other merge cleanly. If two edits touch the same line, git marks a conflict in the text file as it does in code; fix the lines and the workbook opens again."
+        "Save the workbook as **GladOffice Spreadsheet (.gladsheet)** in Save As. To keep it as a folder that git tracks file by file, choose **GladOffice Spreadsheet Folder (.gladsheet)** in Chrome, Edge or the desktop app; each later save rewrites just the changed files and leaves the `.git` folder alone.",
+        "Plain git merges it. Edits of different cells, new sheets, new formats and a row inserted on one side while a cell is edited on the other merge cleanly. When both sides change the same line, git shows a conflict in that text file, just as in source code; resolve those lines and the workbook opens again."
       ],
       "src": [
         "docs/spec/gladsheet.md › Sheets editor (Save As, Folder form)",
