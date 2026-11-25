@@ -43,7 +43,12 @@ import { readShowAnimation } from './show-props'
 import { EMU_PER_PX } from './units'
 import { partPath } from '@gladoffice/platform/part-path'
 import { readComments } from './comments'
-import { readEmbeddedFontFiles, readEmbeddedFonts, type EmbeddedFont } from './embedded-fonts'
+import {
+  readEmbeddedFontFiles,
+  readEmbeddedFonts,
+  readFontEmbedding,
+  type EmbeddedFont,
+} from './embedded-fonts'
 import { readTheme } from './theme'
 import {
   type ImportOptions,
@@ -456,6 +461,9 @@ export async function importPptx(
   if (customShows) doc.customShows = customShows
   // PowerPoint's Show without animation is the motion policy never (motion.md, 9.27)
   if (!readShowAnimation(opened)) doc.motion = { ...doc.motion, policy: 'never' }
+  // the deck's font embedding is the document's setting (docs/spec/font-embedding.md, 1)
+  const fontEmbedding = readFontEmbedding(archive)
+  if (fontEmbedding) doc.fonts = fontEmbedding
 
   for (const { bytes, ext, done } of pictures) {
     const data = bytes()

@@ -17,7 +17,7 @@ compatibility is promised until then ([README.md](README.md)).
 | Media type      | `application/vnd.gladoffice.design+zip`  |
 | Container       | ZIP                                      |
 | Version field   | `"schema": 5` (or `4`) in `document.json` |
-| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-4.json](https://gladoffice.com/schema/glad-4.json)) |
+| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-5.json](https://gladoffice.com/schema/glad-5.json); schema 4 alone: [glad-4.json](https://gladoffice.com/schema/glad-4.json)) |
 | Reader, writer  | `readGlad`, `writeGlad` (`packages/artboard/src/export/glad-package.ts`) |
 | The document    | `parseGladOfficeFile`, `serializeDoc` (`packages/artboard/src/export/gladoffice-file.ts`) |
 
@@ -109,7 +109,7 @@ left out (Defaults, below).
 
 | Field         | Required | Meaning |
 | ------------- | -------- | ------- |
-| `schema`      | yes | `4` |
+| `schema`      | yes | `5` for a document with `fonts`, else `4` |
 | `name`        | yes | the document's name |
 | `width`, `height` | yes | the page size in px, both above 0 |
 | `pages`       | yes | at least one page (below); a video's pages are its scenes |

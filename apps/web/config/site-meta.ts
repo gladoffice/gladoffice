@@ -7,14 +7,29 @@
 import type { Plugin } from 'vite'
 // relative: the config bundle externalizes workspace packages, and Node cannot load their .ts
 import { LANGS } from '../../../packages/i18n/src/index'
-import { GLAD_SCHEMA_VERSION, gladSchema } from '../../../packages/artboard/src/export/glad-schema'
+import {
+  GLAD_SCHEMAS,
+  GLAD_SCHEMA_VERSION,
+  gladSchema,
+  type GladSchema,
+} from '../../../packages/artboard/src/export/glad-schema'
 import { sitePagePath } from '../src/site-links'
 import { headTags, hreflang, OG_IMAGE, SITE_PAGES, siteLangs } from './site-pages'
 import { sitemapIndexXml } from './sitemap-index'
 import { escapeMarkup } from '../../../packages/platform/src/escape'
 
-/** the published schema files: the current one and the one pinned to its version */
-export const GLAD_SCHEMA_FILES = ['schema/glad.json', `schema/glad-${GLAD_SCHEMA_VERSION}.json`]
+/** the published schema files: the current one, and one pinned to each version it reads */
+export const GLAD_SCHEMA_FILES = [
+  'schema/glad.json',
+  ...GLAD_SCHEMAS.map((version) => `schema/glad-${version}.json`),
+]
+
+/** the schema a published file holds: glad.json the current one, glad-N.json version N's */
+export const gladSchemaFile = (siteUrl: string, file: string): Record<string, unknown> =>
+  gladSchema(
+    siteUrl + file,
+    Number(/glad-(\d+)\.json$/.exec(file)?.[1] ?? GLAD_SCHEMA_VERSION) as GladSchema,
+  )
 
 /** what the home page says about the app to search engines (schema.org) */
 export function siteJsonLd(siteUrl: string): Record<string, unknown> {
@@ -113,7 +128,7 @@ export function siteMetaFiles(siteUrl: string): Record<string, string> {
     ...Object.fromEntries(
       GLAD_SCHEMA_FILES.map((file) => [
         file,
-        `${JSON.stringify(gladSchema(siteUrl + file), null, 2)}\n`,
+        `${JSON.stringify(gladSchemaFile(siteUrl, file), null, 2)}\n`,
       ]),
     ),
   }

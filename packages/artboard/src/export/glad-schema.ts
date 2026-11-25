@@ -12,8 +12,17 @@ import { FORM_CONTROLS } from '../types'
 import { GLB_DATA_URL } from '../model3d/glb-url'
 import { DOC_FIELDS, ELEMENT_FIELDS, PAGE_FIELDS } from './glad-fields'
 
-/** the `schema` a `.glad` file carries */
-export const GLAD_SCHEMA_VERSION = 4
+/**
+ * the newest `schema` a `.glad` file carries, which this version reads; a document with
+ * embedded fonts (`fonts`, docs/spec/font-embedding.md 5) is written as 5, any other as 4
+ */
+export const GLAD_SCHEMA_VERSION = 5
+/** the schemas this version reads */
+export const GLAD_SCHEMAS = [4, 5] as const
+export type GladSchema = (typeof GLAD_SCHEMAS)[number]
+/** the document fields a schema has: 4 has no `fonts` */
+export const docFieldsOf = (schema: GladSchema): readonly string[] =>
+  schema === 4 ? DOC_FIELDS.filter((field) => field !== 'fonts') : DOC_FIELDS
 export const GLAD_ELEMENT_TYPES = [
   'text',
   'image',
@@ -83,20 +92,34 @@ const when = (type: string, then: Record<string, unknown>) => ({
   then,
 })
 
-/** the schema, with `id` as its `$id` (the address it is published at) */
-export function gladSchema(id?: string): Record<string, unknown> {
+/**
+ * the schema, with `id` as its `$id` (the address it is published at): schema 5 takes the
+ * files a reader of 5 opens (schema 4, and 5 with `fonts`); `version` 4 only schema 4
+ */
+export function gladSchema(
+  id?: string,
+  version: GladSchema = GLAD_SCHEMA_VERSION,
+): Record<string, unknown> {
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     ...(id ? { $id: id } : {}),
-    title: `GladOffice document (.glad, schema ${GLAD_SCHEMA_VERSION})`,
+    title: `GladOffice document (.glad, schema ${version})`,
     description:
       "The document.json of a .glad package (a ZIP: a stored mimetype entry first, then document.json and media/ files; https://gladoffice.com/agents.md): a design, presentation, website, app or video made in GladOffice. This schema checks what decides whether GladOffice opens the file. A document, page or element has only the fields this schema names (another tool's data goes in an extensions object, kept verbatim); a malformed optional value is reset to its default or dropped when the file opens.",
     type: 'object',
     required: ['schema', 'name', 'width', 'height', 'pages'],
     unevaluatedProperties: false,
     properties: {
-      ...known(DOC_FIELDS),
-      schema: { const: GLAD_SCHEMA_VERSION },
+      ...known(docFieldsOf(version)),
+      ...(version === 4
+        ? { schema: { const: 4 } }
+        : {
+            schema: { enum: [...GLAD_SCHEMAS] },
+            fonts: {
+              description:
+                'embedded fonts (schema 5 only): {embed, subset?, families?, files?}, each file {family, style: regular | bold | italic | boldItalic, src: a media/<16 hex>.ttf or .otf path}; a malformed value is dropped',
+            },
+          }),
       name: { type: 'string' },
       width: positive,
       height: positive,
@@ -106,6 +129,17 @@ export function gladSchema(id?: string): Record<string, unknown> {
       },
       pages: { type: 'array', minItems: 1, items: { $ref: '#/$defs/page' } },
     },
+    // a schema 4 file has no `fonts`
+    ...(version === 4
+      ? {}
+      : {
+          allOf: [
+            {
+              if: { properties: { schema: { const: 4 } } },
+              then: { properties: { fonts: false } },
+            },
+          ],
+        }),
     $defs: {
       page: {
         type: 'object',

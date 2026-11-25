@@ -16,6 +16,7 @@
     "./model": "./src/model.ts",
     "./capabilities": "./src/host/capabilities.ts",
     "./pptx-saver": "./src/pptx/pptxSaver.ts",
+    "./pptx/embed-fonts": "./src/pptx/embed-fonts.ts",
     "./style-service": "./src/restyle/service.ts",
     "./style-previews": "./src/stylepicker/previews.ts",
     "./style-picker": "./src/stylepicker/index.ts",

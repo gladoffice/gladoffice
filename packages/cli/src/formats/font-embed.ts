@@ -130,15 +130,17 @@ type FontWriter = (
 ) => Uint8Array | Promise<Uint8Array>
 
 /**
- * MERGE: the pptx and .glad writers (font-embedding.md, 5) are not merged yet. Wire each `load`
- * to a literal dynamic import of its module (the CLI's bundler needs a literal path), e.g.
- * `load: () => import('<module>')`; `name` is the function the module exports.
+ * The formats' writers (font-embedding.md, 5), each a literal dynamic import (the CLI's
+ * bundler needs a literal path); `name` is the function the module exports.
  */
 const WRITERS: Record<FontTarget, { name: string; load?: () => Promise<Record<string, unknown>> }> =
   {
     docx: { name: 'embedDocxFonts', load: () => import('@gladoffice/docs-core/font-embed/docx') },
-    pptx: { name: 'embedPptxFonts' },
-    glad: { name: 'embedGladFonts' },
+    pptx: { name: 'embedPptxFonts', load: () => import('@gladoffice/artboard/pptx/embed-fonts') },
+    glad: {
+      name: 'embedGladFonts',
+      load: () => import('@gladoffice/artboard/export/glad-package'),
+    },
   }
 
 async function writer(target: FontTarget): Promise<FontWriter> {

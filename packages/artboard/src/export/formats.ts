@@ -27,7 +27,7 @@ export type ConvertedFormat = keyof typeof CONVERTED_TYPES
 export const exportsToSlides = (kind: DocKind) => kind === 'deck' || kind === 'design'
 
 /**
- * Save as type of a deck opened from PowerPoint: its own type (pptm and ppsx stay
+ * Save as type of a deck opened from PowerPoint: its own type, which embeds fonts (pptm and ppsx stay
  * themselves, everything else is pptx), then what the converter writes here
  */
 export function pptxSaveFormats(
@@ -36,7 +36,7 @@ export function pptxSaveFormats(
 ): SaveFormat[] {
   const native = /\.(pptm|ppsx)$/i.exec(fileName)?.[1]?.toLowerCase() ?? 'pptx'
   return [
-    { id: native, extensions: [native], mimeType: pptxType(fileName) },
+    { id: native, extensions: [native], mimeType: pptxType(fileName), fonts: true },
     ...convertible.map((id) => ({
       id,
       extensions: [id],

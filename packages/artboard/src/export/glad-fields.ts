@@ -13,6 +13,7 @@ export const DOC_FIELDS: readonly string[] = [
   'design',
   'extensions',
   'film',
+  'fonts',
   'guides',
   'height',
   'id',

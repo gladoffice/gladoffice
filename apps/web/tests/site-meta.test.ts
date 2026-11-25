@@ -29,6 +29,7 @@ import { SITE_DICTIONARIES } from '../site'
 import { sitePagePath, type SitePage } from '../src/site-links'
 import {
   GLAD_SCHEMA_FILES,
+  gladSchemaFile,
   jsonLdScript,
   siteJsonLd,
   siteMeta,
@@ -251,7 +252,7 @@ describe('.glad JSON Schema', () => {
     for (const file of GLAD_SCHEMA_FILES) {
       const published = JSON.parse(siteMetaFiles(SITE)[file]!)
       expect(published.$id).toBe(SITE + file)
-      expect(published).toEqual(gladSchema(SITE + file))
+      expect(published).toEqual(gladSchemaFile(SITE, file))
     }
   })
 
