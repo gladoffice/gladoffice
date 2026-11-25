@@ -289,6 +289,8 @@ function anchorTop(a: LineAnchor): number | null {
  * decoration would collapse to the node's start position, stacking every page gap
  * at one spot. Draw them as zero-height absolute overlays on the page wrap instead
  * (no layout height, matching the multi-cell in-row cut markers).
+ * Page turns no line starts at (a blank row bottom, a picture the cut crosses, the
+ * tail of a last empty paragraph) come here too, as an element anchor with `dy`.
  */
 export function syncCutOverlays(
   wrap: HTMLElement,
@@ -312,7 +314,7 @@ export function syncCutOverlays(
     if (top == null) continue
     const el = document.createElement('div')
     el.className = 'page-gap-cut page-cut-overlay'
-    el.style.top = `${(top - wrapTop) / zoomFactor}px`
+    el.style.top = `${(top - wrapTop) / zoomFactor + (a.dy ?? 0)}px`
     layer.appendChild(el)
   }
 }
