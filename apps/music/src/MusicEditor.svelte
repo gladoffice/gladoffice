@@ -171,6 +171,10 @@
   $effect(() => {
     if (failure) message = failure
   })
+  // the newer-version notice goes once the song is saved as this version's file (Save As)
+  $effect(() => {
+    if (!controller.readOnly && untrack(() => message?.key === 'newerFile')) message = null
+  })
   // a new export replaces whatever the line said before; its failure comes back as `failure`
   $effect(() => {
     if (busy) message = null
