@@ -259,6 +259,8 @@ gladoffice design check launch.glad --json
 
 A project that keeps a DESIGN.md (its design-system file) starts in its colours, fonts and corners with `--design-md DESIGN.md` on `design create` and `create --type pptx|docx`; an open file takes it with the `importDesignMd {markdown}` op. Only the file's tokens are read.
 
+The file's Info (title, author, subject, keywords, category, comments, company) is `detail.info` of `docs read`, `sheet read`, `slides read` and `design read`; the `setDocumentInfo` op of their `apply` sets the fields it names (`""` removes one).
+
 A one-line fix in a source file:
 
 ```

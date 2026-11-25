@@ -7,6 +7,7 @@ import { CliError, EXIT } from '../result'
 import { applyOps } from '../formats/pptx'
 import { slidesFieldError, slidesOpFields } from '../formats/pptx-fields'
 import { withFileOpUsage } from '../formats/pptx-file-ops'
+import { DOC_INFO_OP, docInfoError } from '../formats/doc-info'
 
 /** Guided op errors go back verbatim: the agent fixes the op and retries. `offset` maps single-op batches back to the caller's list. */
 export function txnFailure(r: TxnResult, offset = 0, resend?: string): CliError {
@@ -52,7 +53,9 @@ let fieldsCache: Promise<Map<string, string[]>> | undefined
 export async function slidesFieldErrors(ops: Op[]): Promise<(string | null)[]> {
   fieldsCache ??= import('@gladoffice/pptx-ops/op-docs').then((d) => slidesOpFields(d.OP_DOCS))
   const fields = await fieldsCache
-  return ops.map((op) => slidesFieldError(op as Record<string, unknown>, fields))
+  return ops.map(
+    (op) => slidesFieldError(op as Record<string, unknown>, fields) ?? docInfoError(op),
+  )
 }
 
 interface EachRun {
@@ -80,7 +83,10 @@ export function runEach(
     const fieldError = fieldErrors[index]
     const r: TxnResult = fieldError
       ? { applied: false, failures: [{ index: 0, op, error: fieldError }] }
-      : applyOps(opened, [op], { isolation: opts.isolation })
+      : op.op === DOC_INFO_OP
+        ? // the file's Info: slides apply writes it into the saved deck (doc-info.ts)
+          { applied: true, records: [] }
+        : applyOps(opened, [op], { isolation: opts.isolation })
     if (r.applied) {
       run.applied++
       run.records.push(...(r.records ?? []))

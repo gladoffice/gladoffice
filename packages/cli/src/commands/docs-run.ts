@@ -40,6 +40,8 @@ import { batchCounts, batchMode, batchResult, failedBatch, rejectedBatch } from 
 import { opSuggestion } from '../op-errors'
 import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontsField } from '../formats/font-embed'
+import { docInfoPatch, withInfoPatch } from '../formats/doc-info'
+import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -119,6 +121,8 @@ async function read(
     if (flagBool(args, 'notes')) detail.notes = listNotes(doc)
     // each family with its embedding status, and the stored setting (font-embedding.md, 6)
     detail.fonts = await fontsField(docx, 'docx')
+    // the file's Info (docs/spec/document-info.md, CLI and MCP)
+    detail.info = readDocInfo(docx)
     return { summary: `${basename(path)}: ${count} blocks`, detail }
   } finally {
     closeDocument(doc)
@@ -223,7 +227,9 @@ async function apply(
     const fonts = embedFontsFlag(args)
     const plain = await saveDocument(doc)
     const embedded = fonts && (await embedFontsInto(plain, 'docx', fonts, ctx))
-    const saved = embedded ? embedded.bytes : plain
+    // setDocumentInfo: its fields over the Info the file had (doc-info.ts)
+    const info = docInfoPatch(ops)
+    const saved = await withInfoPatch(embedded ? embedded.bytes : plain, 'docx', info, input.docx)
     // a .gladdoc is written back in its form, carrying the ids of the files it held
     const gladdoc =
       out === undefined && input.gladdoc
@@ -247,6 +253,7 @@ async function apply(
           blocks: doc.editor.state.doc.childCount,
           ...(gladdoc ? { gladdoc } : {}),
           ...(embedded ? { fonts: { embedded: embedded.embedded, kept: embedded.kept } } : {}),
+          ...(info ? { info: readDocInfo(saved) } : {}),
         },
       },
       counts,

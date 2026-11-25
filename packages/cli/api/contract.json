@@ -5284,6 +5284,32 @@
         },
         "group": "tables"
       },
+      "setDocumentInfo": {
+        "fields": {
+          "author": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "comments": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "keywords": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "document"
+      },
       "setEffects": {
         "fields": {
           "glow": {
@@ -8120,6 +8146,32 @@
         "fields": {
           "id": {
             "required": true,
+            "type": "string"
+          }
+        },
+        "group": "content"
+      },
+      "setDocumentInfo": {
+        "fields": {
+          "author": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "comments": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "keywords": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "title": {
             "type": "string"
           }
         },
@@ -16747,6 +16799,32 @@
         },
         "group": "structure"
       },
+      "setDocumentInfo": {
+        "fields": {
+          "author": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "comments": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "keywords": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "data"
+      },
       "set_allow_edit_ranges": {
         "fields": {},
         "group": "editor-only",
@@ -17782,6 +17860,32 @@
           "target": {}
         },
         "group": "element"
+      },
+      "setDocumentInfo": {
+        "fields": {
+          "author": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "comments": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "keywords": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "deck"
       },
       "setEffects": {
         "fields": {
