@@ -270,7 +270,7 @@ decimals.
 | `C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1)` | a slurred phrase from mf |
 | `C4+E4+G4/2;arp=up r/4 G3/4~` | a rolled chord, a rest, a G tied into the next bar |
 | `D5/16;acciaccatura C5/4 r/2.` | a grace note before C5 |
-| `E5/8;3:2/8 D5/8 C5/8 B4/4 r/4 v2: G4/2. r/4` | a triplet, with voice 2 under it |
+| `E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4` | a triplet, with voice 2 under it |
 | `A4/2;lyric=Hal-;lyric2=Glo- A4/2;lyric=-le-;lyric2=-ry` | two verses of lyrics |
 | `r/1;words={Allegro, ma non troppo}` | a tempo word on a whole rest |
 | `C4/4@0.6 C4/4@0.8 C4/2;fermata` | velocities, then a held note |

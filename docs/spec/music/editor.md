@@ -1172,7 +1172,7 @@ Created with `createAgentSurface` only when `context.agentSessionId` is present,
   One notation (owner, 2026-11-25): the strings are the file's own (`docs/format/gladmusic.md`).
   A bar's line is `  bar 3 | C G@3 tempo=90`, the bar string as the file writes it
   (nothing after the number when the bar has none); under it each notes track's events in
-  the bar as the file writes them (`    melody: E5/8;3:2/8 D5/8 C5/8 B4/4 r/4 v2: G4/2. r/4`,
+  the bar as the file writes them (`    melody: E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4`,
   the event grammar: `@0.8` velocities, `;mf`, `;staccato`, `;(1`, `;lyric=Twin-`, …), and
   pattern overrides as pattern strings (`    pad in this bar: pad low=48`; a section's
   and a track's pattern too). Pitch spelling follows the bar's key. `set_bar_notes` takes

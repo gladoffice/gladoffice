@@ -106,7 +106,10 @@ describe('music ops set_bar_notes', () => {
       'C5/4;staccato;accent;p;hairpin=cresc D5/4;orn=trill,upper=E5,line r/2;rehearsal=A',
     ])
       expect(line(write(notes), 1)).toBe(notes)
-    // the spec's triplet example holds three beats in voice 1: a rest fills it to 4/4
+    // the spec's triplet example fills a 4/4 bar in both voices; a short voice ends in rests
+    expect(line(write('E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4'), 1)).toBe(
+      'E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4',
+    )
     expect(line(write('E5/8;3:2/8 D5/8 C5/8 B4/4 r/4 v2: G4/2. r/4'), 1)).toBe(
       'E5/8;3:2/8 D5/8 C5/8 B4/4 r/4 r/4 v2: G4/2. r/4',
     )
