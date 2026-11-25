@@ -245,6 +245,7 @@
       {/if}
       <button
         type="button"
+        data-command="svg.bones.delete"
         disabled={!selectedId}
         onclick={() => {
           if (selectedId) deleteBone(editor, selectedId)

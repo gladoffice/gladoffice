@@ -61,6 +61,8 @@
 <button
   type="button"
   class="motion-menu-trigger"
+  data-command="svg.bones.motion"
+  aria-label={t('bones.motion')}
   aria-haspopup="menu"
   aria-expanded={open !== null}
   title={t('bones.motionHint')}

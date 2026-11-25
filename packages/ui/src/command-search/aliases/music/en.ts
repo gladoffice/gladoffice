@@ -55,4 +55,14 @@ export default {
   'zoom.level': 'zoom percent, magnification',
   'zoom.in': 'magnify, enlarge, bigger',
   'zoom.out': 'smaller, shrink',
+  // the right-click menu of a bar, and a track's own controls
+  'music.barMenu.addBarBefore': 'insert bar, new bar before, bar left, right-click',
+  'music.barMenu.addBarAfter': 'insert bar, new bar after, bar right, right-click',
+  'music.barMenu.duplicateBar': 'copy bar, repeat bar, right-click',
+  'music.barMenu.editChord': 'chord symbol, change chord, right-click',
+  'music.barMenu.pasteAsNewBars': 'paste bars, insert copied bars, clipboard, right-click',
+  'music.track.mute': 'silence track, turn off track, quiet',
+  'music.track.solo': 'only this track, isolate track, listen alone',
+  'music.track.settings': 'instrument, volume, pan, balance, reverb, effects, track mix',
+  'music.panelSheet': 'song settings, panel, tracks, mixer',
 } satisfies Record<string, string>

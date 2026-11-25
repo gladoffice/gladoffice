@@ -82,6 +82,20 @@ function more(root: Element | null | undefined): SearchCommand[] {
           shortcut: t(keys),
           place: 'shortcut',
         })
+  // the slide list's own keys (PowerPoint's rail keys, PagesBar.svelte): a deck has no control
+  // for the next and previous slide, so the keys are the commands
+  if (resolveKind(editor.doc) === 'deck' && !editor.masterView)
+    for (const [label, key] of [
+      ['Previous page', 'PageUp'],
+      ['Next page', 'PageDown'],
+    ] as const)
+      add(out, {
+        id: `shortcut.${label}`,
+        name: t(label),
+        path: [],
+        shortcut: key,
+        place: 'shortcut',
+      })
   for (const item of editor.selectedElements.length ? elementItems() : pageItems())
     if (typeof item === 'object' && 'label' in item)
       add(out, {

@@ -399,9 +399,14 @@ describe('the commands differ by mode', () => {
     const ids = async (kind: ArtboardDocument['kind']) =>
       (await (await open(kind, [], [])).commands()).map((command) => command.id)
     const deck = await ids('deck')
+    // the slide list's PageUp and PageDown: no control, so the keys are the commands
+    expect(deck).toContain('shortcut.Previous page')
+    expect(deck).toContain('shortcut.Next page')
     expect(deck).toContain('toolbar.top.Slide show options')
     expect(deck).toContain('panel.status.Slide Sorter')
     expect(deck).not.toContain('timeline.play')
+    // a design's page strip has no such keys
+    expect(await ids('design')).not.toContain('shortcut.Next page')
     const video = await ids('video')
     expect(video).toContain('timeline.play')
     expect(video).not.toContain('toolbar.top.Slide show options')
