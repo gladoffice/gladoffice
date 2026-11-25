@@ -1726,4 +1726,5 @@ export interface Template extends TemplateMeta {
   captions?: Captions
   /** a video template's film look and motion blur (docs/spec/motion/film-post.md) */
   film?: FilmSettings
+  stage?: Stage // a deck template's continuous stage (docs/spec/slides-stage.md, 4.1)
 }

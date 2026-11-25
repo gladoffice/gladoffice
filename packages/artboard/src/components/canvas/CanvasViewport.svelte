@@ -46,6 +46,7 @@
   import GuidesLayer from './GuidesLayer.svelte'
   import CommentBadges from './CommentBadges.svelte'
   import PageRenderer from './PageRenderer.svelte'
+  import { pageShot } from '../../stage/shot'
   import { batcher, nextFrame } from './frameBatch'
   import SelectionLayer from './SelectionLayer.svelte'
   import AnnotateLayer from '../../annotate/AnnotateLayer.svelte'
@@ -986,6 +987,7 @@
         designWidth={editor.doc.width}
         layoutKind={preview.kind ?? undefined}
         number={editor.pageIndex + 1}
+        stage={pageShot(editor.doc, page, 'edit')}
       />
     </div>
     {#if preview.layout}

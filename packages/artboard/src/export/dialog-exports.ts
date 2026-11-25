@@ -5,6 +5,7 @@
  * both call these, so a batch export writes what the dialog writes. The heavy writers load
  * on use.
  */
+import { pageShot } from '../stage/shot'
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import type { ArtboardDocument, ColorScheme, DocKind, Page } from '../types'
 import { pageHeight } from '../utils/pages'
@@ -41,6 +42,7 @@ export const pagePicture = (doc: ArtboardDocument, index: number, opts: PictureO
     {
       format: opts.format,
       number: index + 1,
+      stage: pageShot(doc, page, 'still'),
       ...(opts.scale ? { scale: opts.scale } : {}),
       ...(opts.quality !== undefined ? { quality: opts.quality } : {}),
       ...(opts.fonts ? { fonts: opts.fonts } : {}),
@@ -182,10 +184,9 @@ export async function motionExport(
   const defaults = motionDefaults(doc, plan, planAudio)
   // the export's size is set by the page's short side (plan.ts, outputSize)
   const short = Math.min(doc.width, doc.height)
-  const resolution =
-    picture
-      ? Math.round((settings.width! * short) / doc.width)
-      : Math.round((settings.resolution! * short) / doc.height)
+  const resolution = picture
+    ? Math.round((settings.width! * short) / doc.width)
+    : Math.round((settings.resolution! * short) / doc.height)
   const out = await exportVideo(
     doc,
     {

@@ -9,6 +9,7 @@ import { DESIGN_ITEMS, SCHEME_ROLES } from '../types'
 import { PAGE_ROLES } from '../roles'
 import { THEME_SLOTS } from '../utils/theme'
 import { MAX_CLIPS } from '../video/model'
+import { EASING_IDS } from '../animation/easing'
 import { FACE_STYLES } from '@gladoffice/platform/font-embed'
 import { DOC_INFO_FIELDS } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
@@ -26,11 +27,13 @@ import {
   fontWeight,
   grain,
   hex6,
+  int,
   list,
   obj,
   object,
   oneOf,
   pattern,
+  positive,
   PLACEHOLDERS,
   range,
   shadow,
@@ -42,6 +45,117 @@ import {
 } from './glad-schema-values'
 
 const at = (limit: number) => range(-limit, limit)
+
+/** a continuous stage (docs/spec/slides-stage.md, 1), as stage/sanitize.ts keeps it */
+const stageStop = obj(
+  {
+    gap: range(0, 1_000_000),
+    duration: range(300, 6000),
+    ease: {
+      anyOf: [oneOf(EASING_IDS), pattern(/^(steps|cubic-bezier|spring|back|elastic)\(.*\)$/)],
+    },
+    motion: oneOf(['straight', 'spin', 'bounce', 'burst']),
+    pose: obj(
+      {
+        x: at(50000),
+        y: at(50000),
+        size: range(1, 50000),
+        rx: at(3600),
+        ry: at(3600),
+        rz: at(3600),
+      },
+      ['x', 'y', 'size', 'rx', 'ry', 'rz'],
+      true,
+    ),
+    poster: dataOr(/^data:image\/(png|jpeg|webp);base64,/, ['png', 'jpg', 'webp']),
+    posterOf: str,
+    bend: range(-1, 1),
+  },
+  [],
+  true,
+)
+const stageBase = {
+  stops: { type: 'object', additionalProperties: stageStop },
+  seed: int(0, 2 ** 32 - 1),
+}
+const stripItem = obj(
+  {
+    id: { type: 'string', minLength: 1 },
+    stop: { type: 'string', minLength: 1 },
+    dx: at(1_000_000),
+    role: oneOf(['coin', 'block', 'hazard', 'step', 'gap', 'prop']),
+    asset: str,
+    w: { type: 'number', exclusiveMinimum: 0, maximum: 50000 },
+    h: { type: 'number', exclusiveMinimum: 0, maximum: 50000 },
+    y: at(50000),
+    layer: oneOf(['far', 'mid', 'near', 'front']),
+  },
+  ['id', 'stop', 'dx', 'role'],
+  true,
+)
+const theme = { type: 'string', minLength: 1 }
+export const STAGE: Schema = {
+  oneOf: [
+    obj(
+      {
+        kind: { const: 'strip' },
+        theme,
+        ...stageBase,
+        ground: range(0.5, 0.95),
+        scale: int(2, 8),
+        hero: {
+          anyOf: [
+            { type: 'null' },
+            obj(
+              {
+                asset: { type: 'string', minLength: 1 },
+                height: range(1, 5000),
+                frames: {
+                  type: 'object',
+                  additionalProperties: {
+                    type: 'object',
+                    additionalProperties: list(finite, { minItems: 6, maxItems: 6 }),
+                  },
+                },
+              },
+              ['asset'],
+              true,
+            ),
+          ],
+        },
+        items: list(stripItem, { maxItems: 400 }),
+        assets: { type: 'object', additionalProperties: pattern(/<svg[\s>]/) },
+      },
+      ['kind', 'theme'],
+      true,
+    ),
+    obj(
+      {
+        kind: { const: 'model' },
+        src: dataOr(/^data:model\/gltf-binary;base64,/, ['glb']),
+        bounds: obj({ center: list(finite, { minItems: 3, maxItems: 3 }), radius: positive }, [
+          'center',
+          'radius',
+        ]),
+        name: { type: 'string', maxLength: 256 },
+        ...stageBase,
+      },
+      ['kind', 'src', 'bounds'],
+      true,
+    ),
+    obj(
+      {
+        kind: { const: 'road' },
+        theme,
+        ...stageBase,
+        field: object,
+        width: { type: 'number', exclusiveMinimum: 0, maximum: 1_000_000 },
+      },
+      ['kind', 'theme'],
+      true,
+    ),
+  ],
+}
 
 /** a page's own fields (types.ts Page) */
 export const PAGE_VALUES: Record<string, Schema> = {
@@ -78,6 +192,7 @@ export const PAGE_VALUES: Record<string, Schema> = {
   grain,
   autoLayout,
   responsive,
+  stage: STAGE,
 }
 
 /** a page's `app` fields */
@@ -195,6 +310,7 @@ export const DOC_VALUES: Record<string, Schema> = {
     [],
     true,
   ),
+  stage: STAGE,
   theme: obj(
     {
       name: str,

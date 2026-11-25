@@ -7,6 +7,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import PageThumbnail from './PageThumbnail.svelte'
+  import { pageShot } from '../../stage/shot'
   import { dropLineStyle, PageDrag } from '../panels/pageDrag.svelte'
 
   /**
@@ -75,6 +76,7 @@
             height={Math.min(pageHeight(doc, page), doc.height)}
             targetWidth={220}
             number={i + 1}
+            stage={pageShot(doc, page, 'still', true)}
           />
         </div>
         <div class="number">

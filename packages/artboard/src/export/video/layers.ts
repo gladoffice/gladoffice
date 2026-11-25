@@ -12,6 +12,7 @@
 // frame, while that effect plays: the page stays mounted for it until the export lets go.
 // An animated SVG editor picture is a clip whose frames the page draws with the editor's
 // sampler (docs/spec/svg-editor.md, Artwork in Design and Video).
+import type { StageShot } from '../../stage/shot'
 import type { Options } from 'modern-screenshot'
 import type { CanvasElement, ImageElement, MediaElement, Page } from '../../types'
 import type { Timeline } from '../../animation/timeline'
@@ -334,6 +335,8 @@ export async function openPage(
      * each layer is captured where it rests on the page at the output size
      */
     times?: number[]
+    /** the continuous stage behind the page, a still (docs/spec/slides-stage.md, 5) */
+    stage?: StageShot
   },
 ): Promise<PageSession> {
   const clicks = opts.clicks ?? []
@@ -348,7 +351,13 @@ export async function openPage(
     opts.strokes !== false,
   )
   const shot = await import('modern-screenshot')
-  const { node: root, dispose } = await mountRenderedPage(page, width, height, opts.number)
+  const { node: root, dispose } = await mountRenderedPage(
+    page,
+    width,
+    height,
+    opts.number,
+    opts.stage,
+  )
   // the player's hidden state, for the sampled layers
   const hiddenCss = document.createElement('style')
   hiddenCss.textContent = '.artboard-anim-hidden{opacity:0!important}'

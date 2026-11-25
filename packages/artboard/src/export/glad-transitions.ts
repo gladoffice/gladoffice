@@ -19,3 +19,21 @@ export const GLAD_TRANSITIONS: ReadonlySet<string> = new Set([
   // batch 3 (docs/spec/motion.md, 9.12)
   ...['shared-axis', 'container-transform', 'fade-through', 'film-burn'],
 ])
+
+const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
+const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
+const isFiniteNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+
+/** a page camera (docs/spec/motion.md, 5.1), the other page motion a file may name */
+export function validCamera(v: unknown): boolean {
+  const c = v as Record<string, unknown> | null
+  return (
+    typeof c === 'object' &&
+    c !== null &&
+    CAMERA_MOVES.has(c.move as string) &&
+    (c.amount === undefined || (isFiniteNumber(c.amount) && c.amount >= 0 && c.amount <= 0.1)) &&
+    (c.duration === undefined ||
+      (isFiniteNumber(c.duration) && c.duration >= 0 && c.duration <= 120000)) &&
+    (c.direction === undefined || CAMERA_DIRECTIONS.has(c.direction as string))
+  )
+}
