@@ -673,6 +673,9 @@ fill`.
   - The fonts load with `import()` only when the choice is Embed fonts or Convert to
     outlines and the drawing has text; the preview, the file size, Copy and Download all
     show the chosen output (the preview shows Font names only until the fonts are ready).
+    The Embed fonts list and its string keys (`utils/font-embed-keys.ts`) load with the
+    export dialog, never at the editor's opening (`SVG first open holds no font embedding
+    list`, tools/check-web-build).
   - The choice is remembered per browser (`localStorage['gladoffice-svg-export-text']`),
     for both SVG tabs.
   - Other formats: **Lottie** has no text layers in this exporter: a text layer is
@@ -925,6 +928,10 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   stylesheet). Layer eye and lock show on hover or focus with a
   mouse (a hidden or locked layer keeps its mark) and always with a coarse pointer, as the
   shell's hover controls (shell.md, Home choices).
+- **Inspector tabs, loading:** Properties is in the editor's first open; Layers, Bones and
+  Swatches load when their tab is first chosen (`@gladoffice/ui/svelte/lazy-part`), so the
+  first open does not carry them (quality.md, Budgets; `SVG first open holds no inspector
+  tab but Properties`, tools/check-web-build).
 - **Phone layout** (owner, 2026-11-12): at 720 px and narrower the inspector (Properties,
   Layers, Bones) is a band under the canvas, as the annotate bar on a phone (editors.md),
   so the canvas keeps the width beside the tool rail. An **Inspector** button

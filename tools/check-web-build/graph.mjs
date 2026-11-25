@@ -256,6 +256,27 @@ export function packageFolderOpeningErrors(preload, report) {
   return errors
 }
 
+/**
+ * What the SVG editor loads on use, never at its opening (svg-editor.md, Export and Inspector
+ * tabs): the Embed fonts list, and the inspector tabs other than Properties.
+ */
+const svgOnUse = [
+  [/apps\/svg\/src\/utils\/font-embed-keys\.ts$/, 'the font embedding list'],
+  [
+    /apps\/svg\/src\/components\/(?:LayersPanel\/LayersPanel|BonesPanel\/BonesPanel|SwatchesPanel\/SwatchesPanel)\.svelte$/,
+    'an inspector tab but Properties',
+  ],
+]
+
+export function svgFontEmbedOpeningErrors(preload, report) {
+  const errors = []
+  for (const file of new Set(preload.opening?.svg ?? []))
+    for (const id of report.modules?.[file] ?? [])
+      for (const [pattern, what] of svgOnUse)
+        if (pattern.test(id.replaceAll('\\', '/'))) errors.push(`SVG first open holds ${what}: ${id}`)
+  return errors
+}
+
 /** The effect runner's Worker loads with the first effect, never at Audio's opening (audio.md, Budgets). */
 export function audioEffectOpeningErrors(preload) {
   return (preload.opening?.audio ?? [])

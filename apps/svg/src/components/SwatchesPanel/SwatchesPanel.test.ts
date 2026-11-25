@@ -13,15 +13,17 @@ import SwatchesPanel from './SwatchesPanel.svelte'
 afterEach(() => document.body.replaceChildren())
 
 describe('Swatches tab', () => {
-  it('a document with swatches shows the Swatches tab and one without does not', () => {
+  it('a document with swatches shows the Swatches tab and one without does not', async () => {
     const editor = new Editor()
     editor.document.replaceProject(readSvgFile(PERSON, 'person.svg').project, true)
     const view = render(SidePanel, { context: editorContext(editor) })
     const names = () => view.getAllByRole('tab').map((tab) => tab.textContent)
     expect(names()).toEqual(['Properties', 'Layers', 'Bones', 'Swatches'])
     view.getByRole('tab', { name: 'Swatches' }).click()
-    flushSync()
-    expect(view.container.querySelectorAll('[data-swatch-row]')).toHaveLength(6)
+    // the tab's panel loads when first chosen
+    await vi.waitFor(() =>
+      expect(view.container.querySelectorAll('[data-swatch-row]')).toHaveLength(6),
+    )
 
     // a document without swatches: no tab, and the open tab falls back to Properties
     editor.document.replaceProject(makeProject({ bones: [] }), true)

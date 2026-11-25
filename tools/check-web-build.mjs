@@ -17,6 +17,7 @@ import {
   packageFolderOpeningErrors,
   platformEntryErrors,
   preloadErrors,
+  svgFontEmbedOpeningErrors,
   slidesCssErrors,
 } from './check-web-build/graph.mjs'
 import {
@@ -95,6 +96,7 @@ export {
   packageFolderOpeningErrors,
   platformEntryErrors,
   audioEffectOpeningErrors,
+  svgFontEmbedOpeningErrors,
 } from './check-web-build/graph.mjs'
 export {
   FIRST_OPEN_MS,
@@ -270,6 +272,7 @@ async function main() {
   errors.push(...packageFolderOpeningErrors(preload, report))
   errors.push(...platformEntryErrors(report))
   errors.push(...audioEffectOpeningErrors(preload))
+  errors.push(...svgFontEmbedOpeningErrors(preload, report))
   // each first open's modelled time (quality.md, Budgets, First-open time)
   const sizeOf = new Map(report.sizes.map((entry) => [entry.file, entry]))
   const models = firstOpenModels(
