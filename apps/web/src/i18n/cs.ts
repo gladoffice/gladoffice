@@ -636,6 +636,7 @@ export default {
   saveFormat_gladdoc_folder: 'Složka dokumentu GladOffice (.gladdoc)',
   saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
+  saveFormat_glad_folder: 'GladOffice Design Folder (.glad)',
   saveFormat_lottie: 'Animace Lottie (.json)',
   saveFormat_dotlottie: 'Animace dotLottie (.lottie)',
   saveFormat_svg_optimized: 'Optimalizované SVG (.svg)',

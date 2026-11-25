@@ -424,11 +424,11 @@ Video).
      ignores it; `document.json` is the truth: for a package without the entry (another
      tool wrote it) the shell reads `document.json`'s `kind` before it routes the file, and
      Recent files redraws the tile once read (`learnGladKind`, its unzip loaded only then).
-  3. `document.json`, deflated: the document, minified, `schema: 4`, defaults left out
-     (below), every embedded file a `media/…` path.
+  3. `document.json`, deflated: the document, `schema: 4`, laid out for git (Layout,
+     below), defaults left out (below), every embedded file a `media/…` path.
   4. `media/<first 16 hex of the SHA-256 of the bytes>.<ext>`, one per distinct embedded
-     file (picture, audio, video, 3D model, music score), deduplicated by hash, in order of
-     first use. A format that is already compressed (WebP, JPEG, PNG, GIF, AVIF, MP3, M4A,
+     file (picture, audio, video, 3D model, music score), deduplicated by hash, in name
+     order (so a folder's files zip to the same bytes, The folder form, below). A format that is already compressed (WebP, JPEG, PNG, GIF, AVIF, MP3, M4A,
      AAC, Ogg, Opus, FLAC, MP4, WebM, QuickTime) is stored; the others (SVG, WAV, GLB,
      `.gladmusic`) are deflated. A document names fonts by family and carries none.
      The reader checks every name it uses against its bytes and refuses a mismatch
@@ -440,6 +440,93 @@ Video).
   shell routes to Video under a `.glad` name (typed `text/html` or `application/zip`) is
   told apart by these bytes: a package with this `mimetype` is never imported as one. Every entry has the same fixed
   date (1980-01-01), so an unchanged document saves to the same bytes.
+- **Git-friendly** (owner decision, 2026-11-24, Alpha; the research behind it is the
+  `.gladdoc` proof of concept: stable random ids, no global counters, one item per line).
+  A `.glad` kept in git diffs by lines and merges with plain `git merge` when two people
+  change different things. The same document always saves to the same bytes.
+  - **Layout** (`formatGladJson`, `packages/artboard/src/export/glad-json.ts`, through the shared
+    `formatJsonLines` of `@gladoffice/platform/json-lines`):
+    `document.json` is UTF-8 with LF line ends, two spaces of indent, no trailing
+    whitespace and a final newline. Keys come in one fixed order at every level: `schema`,
+    `id`, `type`, `kind`, `name`, `x`, `y`, `width`, `height` first, the rest in code-point
+    order, then `extensions`, `masters`, `page`, `pages`, `elements`, `children` (the long
+    lists last); the contents of `extensions` keep their own order. An object or a list is
+    written on one line (`{"width": 333, "height": 333}`, `", "` and `": "` between its
+    parts) when that line, indent included, is at most 120 characters and holds no list of
+    pages or elements; otherwise a field (an item) per line. The document, every page
+    (master pages too) and the lists `pages`, `masters`, `elements` and `children` are
+    always a field or an item per line, so adding an element adds lines and changing a
+    field changes that line only. Numbers are JSON's shortest text that reads back to the
+    same number (`JSON.stringify`); the writer rounds nothing (the model's edits round as
+    they always did). The reader reads any valid JSON, minified included.
+  - **No save times, no counters.** `createdAt` and `updatedAt` are in-memory only (an
+    edit stamp for the editor); `document.json` does not carry them, since two branches
+    would always change that line. The reader still accepts them (another tool may write
+    them) and keeps them, else 0. Every id the editor, the agent tools, imports and
+    templates make (document, page, element, master, layout, section, custom show, audio
+    clip, caption cue, comment) is a random 10-character `uid()`
+    (`packages/artboard/src/utils/id.ts`, about 59 bits): two branches that each add things
+    never make the same id, and no "next id" counter is stored anywhere. Names such as
+    "Custom Show 2" are labels, never keys.
+  - Acceptance (`glad-json.test.ts`, `glad-package.test.ts`, `glad-git.test.ts`):
+    - `document.json is laid out one field or element per line, keys in a fixed order`
+    - `a small object stays on one line and a long one is a field per line`
+    - `the contents of extensions keep their own key order`
+    - `document.json has LF line ends, no trailing whitespace and a final newline`
+    - `an unchanged document saves to the same bytes after a reopen`
+    - `document.json carries no createdAt or updatedAt`
+    - `a minified document.json reads as the laid-out one`
+    - `git merges two branches that add elements to different pages`
+    - `git merges two branches that change different elements of one page`
+    - `git merges two branches that add different media`
+    - `two branches that both add a page or an element at the same place conflict, never
+merge into a broken file`
+    - `a clean merge always reads with the real reader`
+- **The folder form** (owner decision, 2026-11-24). The same package can be a folder: a
+  folder (GladOffice names it `<name>.glad`) whose files are exactly the package's entries,
+  `mimetype`, `kind` (when the document has one), `document.json` and `media/<hash>.<ext>`,
+  with the same bytes. It is the form to keep in git: each picture is a file of its own and
+  `document.json` diffs by lines.
+  - **One folder IO for every package** (owner direction, 2026-11-24): the `.glad` folder
+    uses `@gladoffice/platform/package-folder` ([gladdoc.md](../gladdoc.md), Package
+    folders), the module `.gladdoc` folders use, and the command line its Node counterpart
+    (`packages/cli/src/package-folder.ts`).
+  - **Telling it apart:** a folder is a `.glad` folder when it has a `mimetype` file whose
+    text is `application/vnd.gladoffice.design+zip` (a final newline, LF or CR LF, is
+    allowed and is not part of the entry); the name is a convention, as with EPUB's and
+    OpenDocument's unpacked forms.
+  - **Reading** (`readPackageFolder`) gives every file below the folder by its `/` path,
+    dot-files and dot-folders (`.git`, `.gitattributes`) left out; the document is read
+    from them by the same reader as a ZIP's (`readGladEntries`), with the same checks (a
+    media file must match its hash: check a folder out with media as binary,
+    `docs/format/glad.md`, Keeping a design in git). Other files are ignored by the reader.
+  - **Writing** (`writePackageFolder`) writes only the files whose bytes change and removes
+    the files the package no longer has (a `media/` file no longer used, a `kind` the
+    document lost), never a dot-file or dot-folder; an unchanged document changes no file.
+  - **ZIP and folder are one package:** `packPackage` writes `mimetype` and then `kind`
+    first and stored (the shell reads `kind` without unzipping), the other entries by name,
+    with fixed dates and levels, so zipping a folder GladOffice wrote gives the very bytes
+    of the `.glad` GladOffice writes for that document (`writeGlad` is `packPackage` of
+    `gladEntries`), and unzipping gives the folder.
+  - Acceptance (`packages/platform/tests/package-folder.test.ts`, `glad-git.test.ts`):
+    - `a .glad keeps kind second and stored, so the shell reads it without unzipping`
+    - `a folder written from a package zips back to the same bytes`
+    - `a final newline in a folder mimetype file is not part of the entry`
+    - and those of gladdoc.md, Package folders (changed files only, dot-files kept).
+  - **In the app** (owner decision, 2026-11-24, Alpha). As for `.gladdoc` (gladdoc.md,
+    Folder form): the editor works with `.glad` ZIP bytes only and the platform packs and
+    unpacks the folder. Save as type of a `.glad` document lists "GladOffice Design (.glad)"
+    and "GladOffice Design Folder (.glad)" (`glad_folder`, `SaveFormat.folder`,
+    `GLAD_SAVE_FORMATS` in `packages/artboard/src/export/formats.ts`); the shell leaves the
+    folder type out where `platform.files.canSaveFolders()` is false (Firefox, Safari, the
+    mobile app), so there Save writes the ZIP and Open takes the ZIP. A `.glad` folder opens
+    by dropping it on the window, from the desktop app's File › Open folder… and from Recent
+    files, like a `.gladdoc` folder. Recovery copies and versions stay in the app's own
+    storage as ZIP bytes; nothing but package entries is ever written into the folder.
+    Acceptance: `a .glad document's Save as type lists the ZIP and the folder`
+    (`packages/artboard/src/export/formats.test.ts`; the shell's filtering is gladdoc.md's), `a design saved as a folder in
+    Chromium holds mimetype, kind, document.json and media and reopens from Recent` (E2E,
+    `e2e/web/glad-folder.spec.ts`).
 - **Media.** In memory the model keeps `data:` URLs as before; the change is at the file
   boundary. The writer moves every string of the document that is a
   `data:<type>;base64,<data>` URL into `media/` when `<type>` is in the table of

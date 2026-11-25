@@ -82,6 +82,9 @@ export async function readPackageFolder(dir: PackageDirectory): Promise<PackageF
     }
   }
   await walk(dir, '')
+  // a final newline a person or a checkout added to `mimetype` is not part of the entry
+  const mimetype = packageMimetype(files)
+  if (mimetype !== undefined) files.set('mimetype', new TextEncoder().encode(mimetype))
   return sortedEntries(files)
 }
 
@@ -161,24 +164,29 @@ export async function writePackageFolder(
   return { written, removed }
 }
 
-/** `mimetype` first, the other entries by name */
+/** entries a package keeps first, in this order and stored: `mimetype`, and the `.glad`
+ * `kind`, which the shell reads without unzipping (docs/spec/editors/design.md) */
+const LEADING = ['mimetype', 'kind']
+
+/** the leading entries first, the other entries by name */
 function sortedEntries(files: PackageFiles): PackageFiles {
-  const names = [...files.keys()].filter((name) => name !== 'mimetype').sort()
+  const names = [...files.keys()].filter((name) => !LEADING.includes(name)).sort()
   return new Map(
-    [...(files.has('mimetype') ? ['mimetype'] : []), ...names].map((name) => [
+    [...LEADING.filter((name) => files.has(name)), ...names].map((name) => [
       name,
       files.get(name)!,
     ]),
   )
 }
 
-/** The ZIP form of the entries: `mimetype` first and stored, the rest sorted, fixed dates. */
+/** The ZIP form of the entries: `mimetype` (and `kind`) first and stored, the rest sorted,
+ * fixed dates: the same entries give the same bytes. */
 export function packPackage(files: PackageFiles): Uint8Array {
   const zippable: Zippable = {}
   for (const [name, bytes] of sortedEntries(files))
     zippable[name] = [
       bytes,
-      { level: name === 'mimetype' || STORED.test(name) ? 0 : 6, mtime: MTIME },
+      { level: LEADING.includes(name) || STORED.test(name) ? 0 : 6, mtime: MTIME },
     ]
   return zipSync(zippable)
 }
