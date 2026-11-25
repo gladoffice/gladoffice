@@ -102,6 +102,14 @@ release's notes. Trigger the suite afterwards anyway.
   full suite's Lighthouse fails on performance alone and nothing that loads first changed: `node tools/lighthouse-pages.mjs
 <preview url> --runs 3`, with no build, test or benchmark running
   ([spec/quality.md](spec/quality.md) › Release checks).
+- **Lighthouse LCP check** (owner, 2026-11-26; before every formal release): on the final
+  production build, on an idle machine (no build, test or benchmark running), Lighthouse with
+  the mobile and desktop presets, three runs each (`node tools/lighthouse-pages.mjs <preview
+url> --runs 3`), on Home and each editor's new-document route. Record LCP, TBT, CLS and the
+  score in [perf.md](perf.md). Target: LCP ≤ 2.5 s on mobile for every page; a page over it
+  is listed with its cause. Repeat once on the real hosting after the first deploy. The
+  last measurement (2026-10-25/26, mobile LCP about 2.1–2.3 s) is in
+  [spec/quality.md](spec/quality.md) › Release checks.
 - **Screen-reader spot checks** (owner, before every formal release, while the full suite
   runs): the five checks in [spec/quality.md](spec/quality.md) › Release checks › Screen
   readers (Home, opening Docs, the Docs ribbon, Settings, Save As), with VoiceOver and Safari

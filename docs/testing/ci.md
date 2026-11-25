@@ -229,6 +229,10 @@ TMPDIR=~/.cache/gladoffice-e2e-tmp GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flo
 
 ## Release gate
 
+Checks the gate does not run, done by hand before a formal release, are in
+[docs/RELEASE.md](../RELEASE.md) › Release checks still done by hand (among them the
+Lighthouse LCP check on an idle machine, 2026-11-26).
+
 `tools/ci/release-gate.mjs` decides; `.github/workflows/release-gate.yml` is a reusable
 workflow (`workflow_call`, optional input `tag`, output `skipped`) that runs it on the
 caller's commit with `actions: read`. The same command runs locally (it reads the token
