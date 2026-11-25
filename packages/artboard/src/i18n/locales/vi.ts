@@ -1700,8 +1700,6 @@ export default {
   'No uses found': 'Không tìm thấy mục đích',
   'Search models': 'Tìm mô hình',
   'No models found': 'Không tìm thấy mô hình',
-  'All old': 'Tất cả bản cũ',
-  'All new': 'Tất cả bản mới',
   'Remove {name}': 'Xóa {name}',
   'Any style': 'Mọi phong cách',
   Formats: 'Kích thước',

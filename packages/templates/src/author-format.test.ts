@@ -50,24 +50,9 @@ describe('template author format', () => {
       expect(authorProblem(author), author).not.toBeNull()
   })
 
-  it('accepts the old mark after the effort', () => {
-    for (const author of ['Opus 4.8 max O', 'GPT 6 Astra max O', 'Fable 5 xhigh O'])
-      expect(authorProblem(author), author).toBeNull()
-    for (const author of ['O', 'Opus 4.8 O', 'Opus 4.8 max o', 'Opus 4.8 max O O'])
+  it('rejects the old mark " O"', () => {
+    for (const author of ['Opus 4.8 max O', 'GPT 6 Astra max O', 'Fable 5 xhigh O', 'O'])
       expect(authorProblem(author), author).not.toBeNull()
-  })
-
-  it('allows the old mark only on templates made before the move', () => {
-    const cat = loadCatalog()
-    const dir = join(import.meta.dirname, '..', 'templates')
-    const file = readdirSync(dir).find((f) => f.endsWith('.json'))!
-    const t = JSON.parse(readFileSync(join(dir, file), 'utf8'))
-    const check = (created: string, author: string) =>
-      validateTemplate({ ...t, created, author }, file, cat).join('\n')
-    expect(check('2026-10-08T18:41:59Z', 'Opus 4.8 max O')).not.toMatch(/old mark/)
-    expect(check('2026-10-08T18:41:59Z', 'Opus 4.8 max')).not.toMatch(/old mark/)
-    expect(check('2026-10-08T18:42:00Z', 'Opus 5.5 xhigh')).not.toMatch(/old mark/)
-    expect(check('2026-10-08T18:42:00Z', 'Opus 5.5 xhigh O')).toMatch(/old mark/)
   })
 
   it('is enforced by the validator', () => {

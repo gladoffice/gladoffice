@@ -1707,8 +1707,6 @@ export default {
   'No uses found': 'Geen doelen gevonden',
   'Search models': 'Modellen zoeken',
   'No models found': 'Geen modellen gevonden',
-  'All old': 'Alle oude',
-  'All new': 'Alle nieuwe',
   'Remove {name}': '{name} verwijderen',
   'Any style': 'Alle stijlen',
   Formats: 'Formaten',

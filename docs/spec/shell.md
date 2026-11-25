@@ -1318,17 +1318,12 @@ address`.
       component, `ChoiceFilter.svelte`): a search box over the authors, the authors in
       scope as checkboxes with their template counts (the newest model names first; a
       chosen one stays listed at 0), Clear and Done; nothing chosen is every model, and a
-      template matches any chosen author (OR). Above the list, **All old** chooses every
-      author that ends in " O" (the old mark: templates made before 2026-10-08, e.g.
-      "Opus 4.8 max O") and **All new** every author without it; each is pressed
-      (`aria-pressed="true"`) exactly when the choice is that set, and one whose set is
-      empty in scope is not shown at all, never greyed out (owner request, 2026-11-18). Each chosen author is a
-      chip with ✕. Acceptance: `the model filter keeps templates by any chosen author;
+      template matches any chosen author (OR). Each chosen author is a chip with ✕. (The
+      All old and All new choices, for authors with and without the old mark " O", are gone
+      with the mark: owner decision, 2026-11-25.) Acceptance: `the model filter keeps templates by any chosen author;
 none chosen keeps every template`, `lists the authors in scope newest first with
-counts, and keeps chosen ones at 0`, `an author that ends in " O" is old`
-      (`packages/artboard/src/gallery/models.test.ts`), `the model filter chooses authors,
-All old and All new, and marks the one its choice equals`, `the model filter hides
-All old or All new when no author in scope is old or new`
+counts, and keeps chosen ones at 0` (`packages/artboard/src/gallery/models.test.ts`),
+      `the model filter chooses authors and searches them`
       (`packages/artboard/src/gallery/filters.test.ts`).
     - **Tag** (owner request, 2026-10-29): no control of its own; the preview's tag links
       and an address (`tag=<tag>`) choose it. It keeps the templates that have the tag
@@ -1377,18 +1372,16 @@ of a category group is named like the group` (`packages/artboard/src/gallery/Tem
     and the strip shows the pool entry for the visitor's local calendar date. Everyone
     with the same date and language sees the same strip, and it stays the same through
     the day, across reloads, offline and under the service worker; a page open across
-    midnight keeps its cards until it is loaded again. A pool is filled from thirteen
+    midnight keeps its cards until it is loaded again. A pool is filled from seven
     tiers in order until it holds 15 (owner decision, 2026-10-29), for the interface
-    language L (Traditional Chinese uses the Chinese pool): (1) L, featured, new;
-    (2) L, with artwork, new; (3) L, ready to edit (no empty photo frames), new; (4–6) the
-    same three for L, old; (7–9) the same three for any language, new; (10–12) the same
-    three for any language, old; (13) everything else. Featured templates are the
+    language L (Traditional Chinese uses the Chinese pool): (1) L, featured; (2) L, with
+    artwork; (3) L, ready to edit (no empty photo frames); (4–6) the same three for any
+    language; (7) everything else. (Old templates, whose author ended in ` O`, once came
+    after the new ones in each group; the mark is gone since 2026-11-25.) Featured templates are the
     hand-picked ones in `packages/templates/src/featured.json` (all lists empty since
     2026-10-29 by the owner's choice: no template is featured for good; the list keys are
     not trusted, a featured template counts for its own category). With artwork means at
-    least one picture; old means an author ending in ` O`, a template made before
-    2026-10-08 that still carries the mark (25 of them lost it on 2026-11-25 and count as
-    new; `packages/templates/AUTHORING.md`). A template sits in the first tier it
+    least one picture. A template sits in the first tier it
     qualifies for, so it appears once; any language includes L's own leftovers and
     templates without a detected language. Within a tier the order is fixed and
     pseudo-random: by the FNV-1a 32-bit hash of the template id, ties by id, so the same
@@ -1406,8 +1399,8 @@ of a category group is named like the group` (`packages/artboard/src/gallery/Tem
 picks`, `the next day moves each category to its next candidate`, `the rotation keeps
 the visitor's language first`, `neighbouring categories are a step apart in their
 rotations`, `hand-picked templates join the rotation`, `the local calendar date sets
-the day`, `pools take tiers in order: featured, artwork, ready to edit; new before old;
-the visitor's language before any`, `within a tier the order follows the id hash, the same
+the day`, `pools take tiers in order: featured, artwork, ready to edit; the visitor's
+language before any`, `within a tier the order follows the id hash, the same
 on every build` (`packages/artboard/src/gallery/shelves.test.ts`), `a pool holds 15
 templates`, `the catalogue build and the shell pick the same pools`
     (`packages/templates/src/shelf-core.test.ts`), `the Home strip starts with

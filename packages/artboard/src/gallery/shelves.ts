@@ -11,10 +11,9 @@ function idHash(id: string): number {
 }
 
 /**
- * Homepage shelf picks (docs/spec/shell.md, Home › Templates › Home strip): thirteen
+ * Homepage shelf picks (docs/spec/shell.md, Home › Templates › Home strip): seven
  * tiers, each in id-hash order. Featured (curated ids), with artwork, ready to edit (no
- * empty photo frames); new before old (an author ending in " O"); the visitor's
- * language before any; then everything else. The same order as `shelfPool`
+ * empty photo frames); the visitor's language before any; then everything else. The same order as `shelfPool`
  * (packages/templates/scripts/shelf-core.mjs).
  */
 export function pickShelf(
@@ -25,8 +24,8 @@ export function pickShelf(
   const featured = new Set(opts.curated)
   const tier = (t: TemplateMeta) => {
     const kind = featured.has(t.id) ? 0 : (t.images ?? 0) > 0 ? 1 : !t.photos ? 2 : -1
-    if (kind < 0) return 12
-    return (t.lang === want ? 0 : 6) + (t.author?.endsWith(' O') ? 3 : 0) + kind
+    if (kind < 0) return 6
+    return (t.lang === want ? 0 : 3) + kind
   }
   return index
     .filter((t) => t.category === opts.category)

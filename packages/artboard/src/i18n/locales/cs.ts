@@ -1702,8 +1702,6 @@ export default {
   'No uses found': 'Žádné účely nenalezeny',
   'Search models': 'Hledat modely',
   'No models found': 'Žádné modely nenalezeny',
-  'All old': 'Všechny staré',
-  'All new': 'Všechny nové',
   'Remove {name}': 'Odebrat {name}',
   'Any style': 'Libovolný styl',
   Formats: 'Formáty',

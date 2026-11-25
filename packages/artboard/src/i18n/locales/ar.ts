@@ -1694,8 +1694,6 @@ export default {
   'No uses found': 'لم يتم العثور على أغراض',
   'Search models': 'البحث عن نماذج',
   'No models found': 'لم يُعثر على نماذج',
-  'All old': 'كل القديمة',
-  'All new': 'كل الجديدة',
   'Remove {name}': 'إزالة {name}',
   'Any style': 'كل الأنماط',
   Formats: 'المقاسات',

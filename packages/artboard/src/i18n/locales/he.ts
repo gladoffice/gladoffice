@@ -1690,8 +1690,6 @@ export default {
   'No uses found': 'לא נמצאו ייעודים',
   'Search models': 'חיפוש מודלים',
   'No models found': 'לא נמצאו מודלים',
-  'All old': 'כל הישנים',
-  'All new': 'כל החדשים',
   'Remove {name}': 'הסרת {name}',
   'Any style': 'כל סגנון',
   Formats: 'פורמטים',

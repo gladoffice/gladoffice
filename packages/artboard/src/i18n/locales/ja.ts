@@ -1701,8 +1701,6 @@ export default {
   'No uses found': '用途が見つかりません',
   'Search models': 'モデルを検索',
   'No models found': 'モデルが見つかりません',
-  'All old': '旧版をすべて選択',
-  'All new': '新版をすべて選択',
   'Remove {name}': '「{name}」を削除',
   'Any style': 'スタイル指定なし',
   Formats: 'サイズ',

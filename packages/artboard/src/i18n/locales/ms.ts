@@ -1707,8 +1707,6 @@ export default {
   'No uses found': 'Tiada tujuan ditemui',
   'Search models': 'Cari model',
   'No models found': 'Tiada model ditemui',
-  'All old': 'Semua yang lama',
-  'All new': 'Semua yang baharu',
   'Remove {name}': 'Alih keluar {name}',
   'Any style': 'Semua gaya',
   Formats: 'Format',

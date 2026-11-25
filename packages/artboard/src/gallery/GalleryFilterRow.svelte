@@ -26,9 +26,6 @@
     choice,
     setChoice,
     scopeAuthors,
-    oldAuthors,
-    newAuthors,
-    chosenAre,
     modelOptions,
     authors,
     showStyle,
@@ -56,9 +53,6 @@
     choice: (id: string) => string
     setChoice: (id: string, value: string) => void
     scopeAuthors: string[]
-    oldAuthors: string[]
-    newAuthors: string[]
-    chosenAre: (group: string[]) => boolean
     modelOptions: Choices
     authors: string[]
     /** whether the gallery has a Style filter */
@@ -111,19 +105,6 @@
     {/if}
   {/each}
   {#if scopeAuthors.length > 1}
-    {#snippet modelGroups()}
-      <div class="author-groups">
-        {#each ([[t('All old'), oldAuthors], [t('All new'), newAuthors]] as const).filter(([, group]) => group.length) as [label, group] (label)}
-          <button
-            type="button"
-            aria-pressed={chosenAre(group)}
-            onclick={() => set({ authors: [...group] })}
-            class="author-group"
-            class:on={chosenAre(group)}>{label}</button
-          >
-        {/each}
-      </div>
-    {/snippet}
     <ChoiceFilter
       label={t('Made with')}
       name="model"
@@ -131,7 +112,6 @@
       texts={{ search: t('Search models'), empty: t('No models found') }}
       choices={modelOptions}
       bind:selected={() => authors, (selected) => set({ authors: selected })}
-      header={modelGroups}
     />
   {/if}
   {#if showStyle}
@@ -225,32 +205,6 @@
     color: var(--color-ink-700);
   }
 
-  .author-groups {
-    margin-bottom: 0.5rem;
-    display: flex;
-    gap: 0.375rem;
-  }
-
-  .author-group {
-    flex: 1;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    padding-inline: 0.5rem;
-    padding-block: 0.25rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 600;
-    border-color: var(--color-ink-200);
-    color: var(--color-ink-700);
-  }
-
-  .author-group.on {
-    border-color: var(--color-brand-400);
-    background-color: var(--color-brand-50);
-    color: var(--color-brand-700);
-  }
-
   .style-filter {
     display: flex;
     align-items: center;
@@ -273,7 +227,6 @@
   }
 
   @media (hover: hover) {
-    .author-group:not(.on):hover,
     .style-filter:not(.on):hover {
       background-color: var(--color-ink-50);
     }

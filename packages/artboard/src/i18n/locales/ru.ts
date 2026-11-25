@@ -1704,8 +1704,6 @@ export default {
   'No uses found': 'Назначения не найдены',
   'Search models': 'Поиск моделей',
   'No models found': 'Модели не найдены',
-  'All old': 'Все старые',
-  'All new': 'Все новые',
   'Remove {name}': 'Удалить {name}',
   'Any style': 'Любой стиль',
   Formats: 'Форматы',
