@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { RoadStage } from '../../types-stage'
+import type { StageFrame } from '../kind'
+import { stageTrack } from '../track'
+import { setRoadFaces } from './faces'
+import { kind } from './index'
+
+/** the light field's drawings (the scenery's cameras), recorded instead of drawn */
+const drawn = vi.hoisted(() => [] as { z: number; layers: number; w: number; h: number }[])
+vi.mock('../../lightfield/draw', () => ({
+  drawField: (
+    _ctx: unknown,
+    field: { camera: { z: number }; layers: unknown[] },
+    _ms: number,
+    w: number,
+    h: number,
+  ) => drawn.push({ z: field.camera.z, layers: field.layers.length, w, h }),
+}))
+
+/** a 2D context that takes every call and remembers the pictures drawn */
+let images: unknown[] = []
+const ctx = new Proxy(
+  {},
+  {
+    get: (_t, key) =>
+      key === 'drawImage'
+        ? (img: unknown) => images.push(img)
+        : key === 'createLinearGradient'
+          ? () => ({ addColorStop() {} })
+          : () => {},
+    set: () => true,
+  },
+)
+
+const stage: RoadStage = { kind: 'road', theme: 'night' }
+const refs = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id }))
+const frame = (over: Partial<StageFrame> = {}): StageFrame => ({
+  width: 1600,
+  height: 900,
+  mode: 'show',
+  reduced: false,
+  light: false,
+  ...over,
+})
+
+beforeEach(() => {
+  drawn.length = 0
+  images = []
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+    ctx as unknown as CanvasRenderingContext2D,
+  )
+  // pictures load at once
+  vi.spyOn(HTMLImageElement.prototype, 'src', 'set').mockImplementation(function (
+    this: HTMLImageElement,
+  ) {
+    queueMicrotask(() => this.onload?.(new Event('load')))
+  })
+})
+afterEach(() => vi.restoreAllMocks())
+
+describe('depth road layer', () => {
+  it('draws one canvas the frame’s size, at most 2048 a side, with the road’s camera', async () => {
+    const host = document.createElement('div')
+    const track = stageTrack(stage, refs, { width: 1600, height: 900 })
+    vi.stubGlobal('devicePixelRatio', 2)
+    const layer = kind.mount(host, stage, track, frame())
+    await layer.ready
+    const canvas = host.querySelector('canvas')!
+    expect(canvas.style.pointerEvents).toBe('none')
+    expect([canvas.width, canvas.height]).toEqual([2048, 1152])
+    layer.draw(0)
+    layer.draw(1)
+    expect(drawn.map((d) => Math.round(d.z))).toEqual([1407, 1407 - 3000])
+    layer.destroy()
+    expect(host.querySelector('canvas')).toBeNull()
+    vi.unstubAllGlobals()
+  })
+
+  it('in edit mode draws the next three slides ahead as pictures, the light mode only the next', async () => {
+    const track = stageTrack(stage, refs, { width: 1600, height: 900 })
+    for (const light of [false, true]) {
+      images = []
+      const host = document.createElement('div')
+      const layer = kind.mount(host, stage, track, frame({ mode: 'edit', light }))
+      const asked: number[] = []
+      setRoadFaces(layer, async (i) => (asked.push(i), `data:image/png;base64,${i}`))
+      await layer.ready
+      layer.draw(1)
+      await vi.waitFor(() => expect(images.length).toBeGreaterThan(0))
+      expect(asked).toEqual(light ? [2] : [2, 3, 4])
+      layer.destroy()
+    }
+    // show mode draws no billboards: the host lays the slides out by planes
+    const host = document.createElement('div')
+    const layer = kind.mount(host, stage, track, frame())
+    const asked: number[] = []
+    setRoadFaces(layer, async (i) => (asked.push(i), null))
+    await layer.ready
+    layer.draw(1)
+    expect(asked).toEqual([])
+  })
+
+  it('a still is a PNG of the canvas, cached for the same stage, t and size', async () => {
+    const track = stageTrack(stage, refs, { width: 1600, height: 900 })
+    const toDataURL = vi
+      .spyOn(HTMLCanvasElement.prototype, 'toDataURL')
+      .mockReturnValue('data:image/png;base64,AAAA')
+    const a = await kind.still(stage, track, 1.5, { width: 320, height: 180 })
+    const b = await kind.still({ ...stage }, track, 1.5, { width: 320, height: 180 })
+    expect(a).toBe('data:image/png;base64,AAAA')
+    expect(b).toBe(a)
+    expect(toDataURL).toHaveBeenCalledTimes(1)
+    // drawn at the still's size
+    expect(drawn.at(-1)).toMatchObject({ w: 320, h: 180 })
+  })
+})
