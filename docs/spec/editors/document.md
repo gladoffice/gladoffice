@@ -35,7 +35,9 @@ Part of [editors.md](../editors.md).
   (shell.md, No editor before the first open), fetched while the opened editor is idle,
   and no opening waits for them. The SHA-256 code (`@noble/hashes`) that names a saved
   file's new pictures and gives its new drawings their ids loads with the first save that
-  changes the file; it is also among Docs' likely parts. Every ribbon tab except Home loads on its first use
+  changes the file; it is also among Docs' likely parts. The Markdown parser (`marked`)
+  loads with the first plain-text paste that looks like Markdown; it is among Docs' on-use
+  parts. Every ribbon tab except Home loads on its first use
   (`Ribbon.svelte`, `ribbon-tabs.ts`): while it loads, the ribbon keeps its height and
   the tab strip keeps its keyboard access (arrow keys, Home, End, the density
   shortcuts). Those tabs are among Docs' on-use parts, which the idle preload fetches

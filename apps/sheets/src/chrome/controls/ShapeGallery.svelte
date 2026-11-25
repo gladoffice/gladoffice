@@ -5,11 +5,7 @@
      trigger is an invisible cover over its row. -->
 <script lang="ts">
   import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
-  import {
-    SHAPE_GALLERY_GROUPS,
-    shapePreviewBox,
-    shapePreviewPath,
-  } from '@gladoffice/ui/shape-library'
+  import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
   import { getChrome } from '../context'
   import { isSheetsKey } from '../i18n'
 
@@ -27,10 +23,19 @@
   const chrome = getChrome()
   /** The library's keys are plain strings; one the dictionaries lack shows as itself. */
   const name = (key: string): string => (isSheetsKey(key) ? chrome.t(key) : key)
-  const groups = SHAPE_GALLERY_GROUPS.filter((group) => group.groupKey !== 'ribbonShapeGroupLines')
+  // the shape library (and its preset geometry) loads when the gallery first opens, not at
+  // Sheets' opening (editors/spreadsheet.md, First open)
+  const library = lazyPart(() =>
+    import('@gladoffice/ui/shape-library').then((module) => ({ default: module })),
+  )
   const SIZE = 18
   let open = $state(false)
   let wrap: HTMLDivElement | undefined = $state()
+  const shapes = $derived(open ? library.need() : undefined)
+  const groups = $derived(
+    shapes?.SHAPE_GALLERY_GROUPS.filter((group) => group.groupKey !== 'ribbonShapeGroupLines') ??
+      [],
+  )
 
   $effect(() => {
     if (!open) return
@@ -51,15 +56,15 @@
     aria-expanded={open}
     onclick={() => (open = !open)}
   ></button>
-  {#if open}
+  {#if open && shapes}
     <div class="menu-select-drop rb-shape-gallery" role="listbox" aria-label={label}>
       {#each groups as group (group.groupKey)}
         <div>
           <div class="rb-drop-title">{name(group.groupKey)}</div>
           <div class="rb-shape-grid">
             {#each group.shapes as shape (shape.prst)}
-              {@const box = shapePreviewBox(shape.prst, SIZE)}
-              {@const path = shapePreviewPath(shape.prst, box.w, box.h)}
+              {@const box = shapes.shapePreviewBox(shape.prst, SIZE)}
+              {@const path = shapes.shapePreviewPath(shape.prst, box.w, box.h)}
               <button
                 type="button"
                 class="rb-shape-cell"

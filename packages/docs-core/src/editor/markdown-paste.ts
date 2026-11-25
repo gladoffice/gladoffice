@@ -13,7 +13,7 @@
  * Markdown construct (heading, fence, link, emphasis, table) or a repeated
  * one (several list/quote lines).
  */
-import { Marked, marked } from 'marked'
+// `marked` loads with the first paste that looks like Markdown, not at Docs' opening
 import { MARKUP_LIMITS, lexMarkdownOffThread } from '@gladoffice/markdown-docx/off-thread'
 import { sanitizeMarkdownHtml } from './sanitize-markdown-html'
 
@@ -45,10 +45,11 @@ export function looksLikeMarkdown(text: string): boolean {
  * default literal paste in place. The output feeds the same DOM → ProseMirror
  * parse as a native HTML paste, so unknown elements degrade the same way.
  */
-export function markdownPasteHtml(text: string): string | null {
+export async function markdownPasteHtml(text: string): Promise<string | null> {
   const normalized = text.replace(/\r\n?/g, '\n')
   if (!looksLikeMarkdown(normalized)) return null
   try {
+    const { marked } = await import('marked')
     return sanitizeMarkdownHtml(
       marked.parse(normalized, { gfm: true, breaks: false, async: false }),
     )
@@ -69,10 +70,10 @@ export async function markdownPasteHtmlOffThread(text: string): Promise<string |
   if (!looksLikeMarkdown(normalized)) return null
   try {
     const options = { gfm: true, breaks: false }
-    const tokens = await lexMarkdownOffThread(normalized, {
-      ...options,
-      timeoutMs: MARKUP_LIMITS.pasteTimeoutMs,
-    })
+    const [tokens, { Marked }] = await Promise.all([
+      lexMarkdownOffThread(normalized, { ...options, timeoutMs: MARKUP_LIMITS.pasteTimeoutMs }),
+      import('marked'),
+    ])
     // a fresh instance, as the worker lexed with one: Tiptap's Markdown parser
     // registers its own tokenizers on the shared `marked`
     const parser = new Marked()

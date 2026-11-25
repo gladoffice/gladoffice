@@ -615,8 +615,14 @@ describe('Ribbon shape gallery', () => {
         },
       )
       click(mounted.target.querySelector('button[aria-label="Shapes"]')!)
-      click(mounted.target.querySelector('.rb-shape-cell[aria-label="Rectangle"]')!)
-      expect(host.classList.contains('sheet-shape-drawing')).toBe(true)
+      // the gallery's shapes and the draw mode load on first use
+      const rectangle = await vi.waitFor(() => {
+        const cell = mounted!.target.querySelector('.rb-shape-cell[aria-label="Rectangle"]')
+        if (!cell) throw new Error('the gallery has not loaded')
+        return cell
+      })
+      click(rectangle)
+      await vi.waitFor(() => expect(host.classList.contains('sheet-shape-drawing')).toBe(true))
       host.dispatchEvent(
         new MouseEvent('mousedown', { bubbles: true, clientX: 80, clientY: 40, button: 0 }),
       )

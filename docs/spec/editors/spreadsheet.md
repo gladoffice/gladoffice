@@ -853,7 +853,11 @@ paints the next selection` (E2E).
     `a workbook without visuals does not load the visuals code`, `a workbook with a
 chart loads the visuals code and shows the chart`;
   - the CSV pipeline with its zip writer (a CSV or TSV file, a new workbook, Data ›
-    From Text/CSV), save planning, PivotTable definitions, and printing and PDF export.
+    From Text/CSV), save planning, PivotTable definitions, and printing and PDF export;
+  - Insert › Shapes: the gallery's shape library and the draw mode with the shared preset
+    geometry, when the gallery first opens and when the first shape is drawn (on-use
+    parts, `onUseAfterOpen`). Test: `shapes gallery inserts the picked rectangle on click,
+saves its drawing and undoes`.
 
   A ribbon command or shortcut that opens a lazy dialog shows the dialog's dimmed
   backdrop at once, marked `aria-busy` with the progress cursor, until the card appears;
