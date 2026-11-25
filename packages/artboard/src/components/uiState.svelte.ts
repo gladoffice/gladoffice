@@ -90,6 +90,11 @@ class UiState {
    * one (one living picture: docs/spec/living-photo.md, 5); cleared when the dialog closes
    */
   exportDoc = $state.raw<ArtboardDocument | null>(null)
+  /**
+   * the deck was opened from a .pptm with a VBA project: the Export dialog's Project file and
+   * PowerPoint say the macros are not saved (docs/spec/conversions.md, 11)
+   */
+  macros = $state(false)
   /** the chart whose Edit data dialog is open (its toolbar button, or a double-click) */
   chartData = $state<string | null>(null)
   /** the picture the Living Photo panel edits (docs/spec/living-photo.md, 4.2) */
@@ -161,6 +166,7 @@ class UiState {
     this.living = null
     this.exportPreset = null
     this.exportDoc = null
+    this.macros = false
   }
 
   /** V, Esc or leaving the Draw panel: no pen, eraser or shape armed */

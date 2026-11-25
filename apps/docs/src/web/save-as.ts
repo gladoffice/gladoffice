@@ -74,11 +74,16 @@ export function docsSaveFormats(
               : options.macros && !macroFormats.has(format)
                 ? 'macros'
                 : undefined
+      // a converter or text type drops the macros too: its own notice, then the macros
+      // caution (docs/spec/conversions.md, 11)
+      const alsoMacros =
+        options.macros && (notice === 'lossy' || notice === 'converter') && format !== source
       const entry: SaveFormat = {
         id: format,
         extensions: [...extensions[format]],
         mimeType: docsMimeType(format),
         ...(notice ? { notice } : {}),
+        ...(alsoMacros ? { macros: true as const } : {}),
         // a text type cannot hold the whole document: it is written as a copy and the tab
         // keeps its own (docs/spec/shell.md, Save as type › A lossy Save As writes a copy)
         ...(format !== source && textFormats.has(format) ? { export: true as const } : {}),
@@ -215,10 +220,11 @@ async function repackage(source: Uint8Array, target: DocsFamily): Promise<DocsEn
   const diagnostics: MarkdownDiagnostic[] = []
   let bytes = source
   if (!macroFormats.has(target)) {
-    const { dropMacros } = await import('@gladoffice/ooxml-repair')
-    bytes = await dropMacros(source)
-    if (bytes !== source)
+    const { dropMacros, hasMacros } = await import('@gladoffice/ooxml-repair')
+    if (hasMacros(source)) {
+      bytes = await dropMacros(source)
       diagnostics.push({ code: 'macros-removed', path: 'word/vbaProject.bin', severity: 'warning' })
+    }
   }
   const zip = await JSZip.loadAsync(bytes)
   const types = await xmlPart(zip, '[Content_Types].xml')

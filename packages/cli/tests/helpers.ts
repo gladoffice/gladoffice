@@ -182,19 +182,25 @@ export function withMacros(
   const [plain, macro] = MACRO_TYPES[ext]
   const types = strFromU8(zip['[Content_Types].xml']!)
   if (!types.includes(plain)) throw new Error(`${source} has no ${plain} main part`)
+  const main =
+    /Type="[^"]*\/officeDocument"[^>]*Target="\/?([^"]+)"|Target="\/?([^"]+)"[^>]*Type="[^"]*\/officeDocument"/.exec(
+      strFromU8(zip['_rels/.rels']!),
+    )!
+  const part = main[1] ?? main[2]!
+  const folder = part.slice(0, part.lastIndexOf('/') + 1)
+  // the project's content type: a Default for .bin, or an Override where .bin has one already
+  // (a deck's printer settings), as Office writes it
+  const vbaType = 'ContentType="application/vnd.ms-office.vbaProject"'
   zip['[Content_Types].xml'] = strToU8(
     types
       .replace(plain, macro)
       .replace(
         '</Types>',
-        '<Default Extension="bin" ContentType="application/vnd.ms-office.vbaProject"/></Types>',
+        /<Default Extension="bin"/i.test(types)
+          ? `<Override PartName="/${folder}vbaProject.bin" ${vbaType}/></Types>`
+          : `<Default Extension="bin" ${vbaType}/></Types>`,
       ),
   )
-  const main = /Type="[^"]*\/officeDocument"[^>]*Target="\/?([^"]+)"|Target="\/?([^"]+)"[^>]*Type="[^"]*\/officeDocument"/.exec(
-    strFromU8(zip['_rels/.rels']!),
-  )!
-  const part = main[1] ?? main[2]!
-  const folder = part.slice(0, part.lastIndexOf('/') + 1)
   const relsName = `${folder}_rels/${part.slice(folder.length)}.rels`
   zip[relsName] = strToU8(
     strFromU8(zip[relsName]!).replace(

@@ -248,6 +248,7 @@ export default {
   'Smaller file': 'קובץ קטן יותר',
   'Print & multi-page': 'הדפסה ורב-עמודי',
   'Re-editable .glad': 'קובץ .glad הניתן לעריכה חוזרת',
+  'Macros are not saved in this format.': 'Macros are not saved in this format.',
   Insert: 'הוספה',
   Edit: 'עריכה',
   Arrange: 'סידור',

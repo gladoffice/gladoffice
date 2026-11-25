@@ -21,7 +21,11 @@ const worker = vi.hoisted(() => ({
   planned: new Uint8Array([9, 9]) as Uint8Array,
 }))
 const codec = vi.hoisted(() => ({
-  encoded: [] as { xlsx: Uint8Array; previous: string | undefined; reviewed: boolean | undefined }[],
+  encoded: [] as {
+    xlsx: Uint8Array
+    previous: string | undefined
+    reviewed: boolean | undefined
+  }[],
 }))
 
 vi.mock('@gladoffice/gladsheet', async (importOriginal) => {
@@ -182,7 +186,11 @@ describe('.gladsheet in Sheets (docs/spec/gladsheet.md)', () => {
   it('saving a .gladsheet carries the row ids of the opened file', async () => {
     const { bridge } = await mount(gladsheet())
     const saved = await bridge.save()
-    expect(saved).toMatchObject({ id: 'Budget.gladsheet', name: 'Budget.gladsheet', mimeType: MIME })
+    expect(saved).toMatchObject({
+      id: 'Budget.gladsheet',
+      name: 'Budget.gladsheet',
+      mimeType: MIME,
+    })
     // the editor's xlsx, encoded against the opened files, marked reviewed by a person's save
     expect(codec.encoded).toEqual([
       { xlsx: new Uint8Array([9, 9]), previous: 'opened', reviewed: true },
@@ -280,7 +288,9 @@ describe('macros (docs/spec/gladsheet.md, Macros)', () => {
     // a workbook without them lists only its own package format, without a notice
     const plain = await mount(gladsheet())
     expect(plain.bridge.saveFormats().map((format) => format.id)).not.toContain('xlsm')
-    expect(plain.bridge.saveFormats().find((format) => format.id === 'xlsx')?.notice).toBeUndefined()
+    expect(
+      plain.bridge.saveFormats().find((format) => format.id === 'xlsx')?.notice,
+    ).toBeUndefined()
     plain.bridge.dispose()
   })
 

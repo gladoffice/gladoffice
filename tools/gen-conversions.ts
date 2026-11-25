@@ -159,14 +159,15 @@ async function kindLists(): Promise<Record<EditorKind, Lists>> {
       ]
     },
     sheets: (ext) => [
-      ...save(sheetsSaveFormats(`a.${ext}`, ['xls', 'ods']), CONVERTER),
+      // an .xlsm with macros also lists .xlsx (conversions.md, 11)
+      ...save(sheetsSaveFormats(`a.${ext}`, ['xls', 'ods'], ext === 'xlsm'), CONVERTER),
       ...exported(SHEETS_EXPORT_FORMATS),
     ],
     slides: (ext) =>
       (['deck', 'design'] as const).map((docKind) => ({
         docKind,
         offers: [
-          ...save(pptxSaveFormats(`a.${ext}`, ['ppt', 'odp']), CONVERTER),
+          ...save(pptxSaveFormats(`a.${ext}`, ['ppt', 'odp'], ext === 'pptm'), CONVERTER),
           // opened from PowerPoint: the Export dialog's Project file (the deck as a .glad) too
           ...exported(exportFormats(docKind, true, true), VIDEO),
         ],

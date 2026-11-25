@@ -164,6 +164,15 @@ export function loadNormalized(
   for (const [owner, rels] of relsByOwner)
     if (owner !== '' && !isProcessed(owner))
       for (const r of rels) if (!r.external) pinned.add(resolveTarget(owner, r.target))
+  // so does a file with relationships of its own (renamed, it would lose them) and the VBA
+  // project, which stays a raw part where Word and the macro checks look for it
+  // (docs/spec/gladdoc.md, Macros)
+  for (const [owner, rels] of relsByOwner) {
+    if (owner !== '' && !isProcessed(owner)) pinned.add(owner)
+    for (const r of rels)
+      if (!r.external && shortOf(r.type) === 'vbaProject')
+        pinned.add(resolveTarget(owner, r.target))
+  }
   const media = new Map<string, string>()
   const mediaBytes = new Map<string, Uint8Array>()
   for (const [owner, rels] of relsByOwner) {

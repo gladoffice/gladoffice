@@ -248,6 +248,7 @@ export default {
   'Smaller file': '文件更小',
   'Print & multi-page': '打印与多页',
   'Re-editable .glad': '可再次编辑的.glad',
+  'Macros are not saved in this format.': 'Macros are not saved in this format.',
   Insert: '插入',
   Edit: '编辑',
   Arrange: '排列',

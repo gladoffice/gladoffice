@@ -59,7 +59,8 @@ const isGladsheet = (file: Pick<OfficeFile, 'name' | 'bytes'>) =>
  */
 async function loadRangeFonts(
   result: Awaited<ReturnType<DesktopApi['readWorkbookRange']>>,
-  styles: WorkbookFile['styles']): Promise<void> {
+  styles: WorkbookFile['styles'],
+): Promise<void> {
   try {
     const { loadCellFonts, rangeFontUses } = await import('../renderer/gladoffice-fonts')
     await loadCellFonts(rangeFontUses(result, styles))
@@ -510,9 +511,8 @@ export async function createSheetsBridge(
     },
     readWorkbookRange: async (request: Parameters<DesktopApi['readWorkbookRange']>[0]) => {
       const session = sessionFor(request.sessionId)
-      const result = await client.readRange<Awaited<ReturnType<DesktopApi['readWorkbookRange']>>>(
-        request,
-      )
+      const result =
+        await client.readRange<Awaited<ReturnType<DesktopApi['readWorkbookRange']>>>(request)
       await Promise.all([loadValueFonts(result), loadRangeFonts(result, session.metadata.styles)])
       return result
     },
@@ -649,8 +649,7 @@ export async function createSheetsBridge(
     serializedFile = { ...serializedFile, id, name, mimeType }
     // the .gladsheet as written: the next save carries its ids
     const { bytes } = detail.file
-    if (bytes instanceof Uint8Array && isGladsheetPackage(bytes))
-      gladsheetSaved = bytes
+    if (bytes instanceof Uint8Array && isGladsheetPackage(bytes)) gladsheetSaved = bytes
   }
   window.addEventListener('gladoffice-save-complete', saved)
   /** The workbook as xlsx (or xlsm) bytes, from the renderer's save path. */
@@ -702,9 +701,7 @@ export async function createSheetsBridge(
      */
     save: async (options?: EditorSaveOptions): Promise<EditorCapture> => {
       let switchToXlsx = false
-      const own = gladsheetSaved
-        ? 'gladsheet'
-        : current.file.name.split('.').pop()?.toLowerCase()
+      const own = gladsheetSaved ? 'gladsheet' : current.file.name.split('.').pop()?.toLowerCase()
       let target =
         options?.format ??
         (own === 'gladsheet' || isConvertedFormat(own) || isTextFormat(own)
@@ -761,9 +758,10 @@ export async function createSheetsBridge(
           ? { from, changed: repaired === captured.bytes ? undefined : repaired.slice() }
           : undefined
       }
-      // an .xlsx never holds a VBA project: Save As xlsx from a workbook with macros drops
-      // them (docs/spec/gladsheet.md, Macros; Save as type shows the macros notice)
-      if (target === 'xlsx' && hasMacros(repaired)) {
+      // an .xlsx never holds a VBA project: Save As xlsx (or xls, ods through the converter)
+      // from a workbook with macros drops them (docs/spec/gladsheet.md, Macros; Save as type
+      // shows the macros notice)
+      if ((target === 'xlsx' || isConvertedFormat(target)) && hasMacros(repaired)) {
         const { dropMacros } = await import('@gladoffice/ooxml-repair')
         repaired = await dropMacros(repaired)
       }
@@ -806,7 +804,8 @@ export async function createSheetsBridge(
         lastModified: Date.now(),
       }
     },
-    saveFormats: () => sheetsSaveFormats(current.file.name, writable, hasMacros(current.file.bytes)),
+    saveFormats: () =>
+      sheetsSaveFormats(current.file.name, writable, hasMacros(current.file.bytes)),
     // what Export PDF and Export CSV write, for the workspace control's export
     renderPdf,
     csvBytes,

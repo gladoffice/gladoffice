@@ -818,7 +818,10 @@ describe('saving and the unsaved state', () => {
     const ctx = context({
       file: { id: 'd', name: 'Deck.pptm', bytes: pptm, mimeType: '', lastModified: 1 },
       fromPptx: async () => ({
-        doc: { ...createDocument({ width: 960, height: 540, name: 'Deck' }), kind: 'deck' as const },
+        doc: {
+          ...createDocument({ width: 960, height: 540, name: 'Deck' }),
+          kind: 'deck' as const,
+        },
         report: { compat: [], items: [] },
         loaded() {},
         save: async () => ({ bytes: pptm, skipped: 0 }),
@@ -837,7 +840,9 @@ describe('saving and the unsaved state', () => {
     // Export › Project file says the macros are not saved
     expect(ui.macros).toBe(true)
     const glad = await handle.exportAs!('glad')
-    expect(glad.notices).toContain('Macros are not saved in this format.')
+    expect((glad as { notices?: string[] }).notices).toContain(
+      'Macros are not saved in this format.',
+    )
     handle.dispose()
     expect(ui.macros).toBe(false)
   })
