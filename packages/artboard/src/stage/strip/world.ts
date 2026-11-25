@@ -78,6 +78,8 @@ export interface StripScene {
   obstacles: Obstacle[]
   arcs: Arc[]
   coins: { id: string; left: number; right: number }[]
+  /** each drawn item's box in the world (y down from the frame's top), by id */
+  boxes: Record<string, { x: number; y: number; w: number; h: number; layer: StripLayer }>
   hero: { art: HeroArt; h: number } | null
 }
 
@@ -92,6 +94,14 @@ function sized(svg: string, scale: number, h: number | undefined, w?: number) {
   }
   const height = h ?? (w ? (w * vh) / vw : vh)
   return { w: w ?? (height * vw) / vh, h: height, pixel: false }
+}
+
+/** a piece's drawn size on a frame `H` tall (to centre a dropped piece on the pointer) */
+export function pieceSize(stage: StripStage, role: StripRole, asset: string | undefined, H: number) {
+  const theme = stripTheme(stage.theme)
+  const svg = svgOf(stage, asset ?? (role === 'step' || role === 'gap' ? undefined : theme.pieces[role][0]))
+  if (!svg) return { w: 0.12 * H, h: 0.1 * H }
+  return sized(svg, pixelScale(stage), (theme.sizes?.[role] ?? 0.1) * H)
 }
 
 /** the world x of each stop's frame's left edge */
@@ -171,6 +181,7 @@ export function stripScene(stage: StripStage, track: Track): StripScene {
     obstacles: [],
     arcs: [],
     coins: [],
+    boxes: {},
     hero: null,
   }
   // each layer's own range: what the camera can show of it
@@ -244,22 +255,27 @@ function frontClamp(layer: StripLayer, piece: Piece, H: number): Piece {
 function placeItem(scene: StripScene, item: StripItem, left: number, snap: (v: number) => number) {
   const { stage, theme, H, groundY, scale, tile } = scene
   const pixelTheme = theme.style === 'pixel'
-  const x = snap(left + item.dx)
-  const y = item.y ?? 0
+  const layer = item.role === 'prop' ? (item.layer ?? 'near') : 'near'
+  // at rest at its stop, an item stands `dx` from the frame's left edge, whatever its layer
+  const x = snap(left * PARALLAX[layer] + item.dx)
+  // a pixel block floats a whole number of tiles up
+  const y = item.role === 'block' ? snap(item.y ?? 0) : (item.y ?? 0)
   if (item.role === 'step' || item.role === 'gap') {
     const [dw, dh] = DEFAULT_SPAN[item.role]!
     const w = Math.max(pixelTheme ? tile : 1, snap(item.w ?? (pixelTheme ? dw * tile : dw * 0.12 * H)))
     const h = item.role === 'gap' ? 0 : Math.max(pixelTheme ? tile : 1, snap(item.h ?? (pixelTheme ? dh * tile : 0.1 * H)))
     scene.obstacles.push({ role: item.role, left: x, right: x + w, bottom: 0, top: h })
+    const band = item.role === 'gap' ? 0.06 * H : h
+    scene.boxes[item.id] = { x, y: groundY - h, w, h: band, layer: 'near' }
     return
   }
   const id = item.asset ?? theme.pieces[item.role][0]
   const svg = svgOf(stage, id)
   if (!svg) return
   const size = sized(svg, scale, item.h ?? (theme.sizes?.[item.role] ?? 0.1) * H, item.w)
-  const layer = item.role === 'prop' ? (item.layer ?? 'near') : 'near'
   const piece = frontClamp(layer, { url: assetUrl(svg), x, y: groundY - y - size.h, ...size }, H)
   if (item.role === 'coin') piece.coin = item.id
+  scene.boxes[item.id] = { x: piece.x, y: piece.y, w: piece.w, h: piece.h, layer }
   scene.layers[layer].push(piece)
   if (item.role === 'coin') scene.coins.push({ id: item.id, left: x, right: x + size.w })
   if (item.role !== 'prop')

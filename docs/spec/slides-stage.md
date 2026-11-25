@@ -332,7 +332,8 @@ one; a model draws at device pixel ratio 1 and plays `burst` as `straight`.
   one style family; a vector hero never stands on pixel tiles. A theme is data
   (`stage/strip/themes.ts`): its style, its library asset ids per layer and role, the sky
   gradient, its default hero and the heroes it allows (the hero picker offers only those).
-  At least four in Alpha:
+  At least four in Alpha (each theme lists its heroes: all eleven pixel characters, or twelve
+  `humanoid-v1` side views of its vector style):
   - **pixel** themes from the library's pixel platformer set (`tiles-pf-*`, `objects-pf-*`,
     `buildings-pf-backdrop-*`, palette `meadow-24`; docs/spec/svg-asset-library.md 15), with a
     pixel hero (`people-pf-*`, `rig: "frames"`, its own `walk`, `jump` and `idle` clips):
@@ -343,26 +344,38 @@ one; a model draws at device pixel ratio 1 and plays `burst` as `straight`.
     the theme's flat band and edge colours (no pixel tiles), their blocks, coins and props are
     that style's objects.
   Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
-  open. Acceptance: `every theme's hero and world assets share one style`, `the hero picker
-offers only the theme's style`.
+  open; choosing a pixel theme also sets `scale` to 6 when the stage has none, and items whose
+  own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
+and world assets share one style`, `the hero picker offers only the theme's style`.
 - **Ground.** At `ground` × height, tiled with the theme's ground top and fill pieces at
-  `scale`. A `step` raises the ground to `h` over `[x, x + w]`; a `gap` removes it over
-  `[x, x + w]` (the hero jumps it; nothing falls).
-- **Items.** World x is `at[stop] + dx`. Pixel pieces are drawn at whole multiples of their
+  `scale` (the top row's end pieces where the ground drops). A `step` raises the ground to `h`
+  over `[x, x + w]`; a `gap` removes it over `[x, x + w]` (the hero jumps it; nothing falls)
+  and shows the theme's pit colour. In a pixel theme steps and gaps snap to whole tiles
+  (absent: a step 5 tiles wide and 2 high, a gap 3 wide; vector: 0.6 and 0.1, 0.36 of the
+  height).
+- **Items.** World x is `at[stop] + dx`; a prop in the far, mid or front layer stands at
+  `at[stop] × factor + dx` in its layer, so at rest at its stop it is `dx` from the frame's left
+  edge like any item. Pixel pieces are drawn at whole multiples of their
   grid (`image-rendering: pixelated`); every asset is drawn as an image (`<image>` in the
   layer's SVG, a data URL), never inlined as markup.
 - **Coins** show until the hero passes their middle, then pop (scale 1 → 1.4, opacity 1 → 0
   over the next `0.3 × heroHeight` px of travel) and stay gone while the hero is past them; going
   back brings them back. All of it is a function of the hero's x: no state.
 - **The hero** stands at the frame's middle (`worldAt(t) + width / 2`), feet on the ground
-  under it. Its `height` defaults to 22 % of the frame's height. It is an original rigged
+  under it, facing the way it walks. Its `height` defaults to 22 % of the frame's height; a
+  pixel hero is drawn in the world's own pixels (its art height × `scale`, a set `height` rounded
+  to whole multiples of that), so it never mixes pixel sizes with the tiles. It is an original rigged
   character of our SVG library in the theme's style: in a vector theme a `people-*` asset on the `humanoid-v1` rig (side view; about 155
   ship the walk poses). Choosing a hero samples the rig's `walk` motion (1000 ms, mirrored)
   into 8 frames and its `jump` motion (crouch, push, flight, land) into 4, plus `idle`, as
   bone matrices (`hero.frames`, `stage/strip/hero.ts`, the same forward kinematics as
   `tools/svg-assets/lib/pose.mjs`, moved into a shared module rather than copied); the
   drawing makes one picture per frame from the asset's SVG with each bone group's matrix,
-  cached, so neither the editor nor the runtime needs the rig library. In a pixel theme the hero is a pixel character
+  cached, so neither the editor nor the runtime needs the rig library. Each frame stands its
+  lowest foot on the asset's ground line (the arc, not the motion, lifts the hero); the jump's
+  frames are the motion at 0.21 (crouch), 0.32 (push), 0.46 (flight) and 0.71 (landing) of its
+  length. The rigs, their motions and the posing maths are one module,
+  `@gladoffice/artboard/rig` (svg-asset-library.md, 6). In a pixel theme the hero is a pixel character
   (`people-pf-*`, `rig: "frames"`) that plays its own `walk`, `jump` and `idle` clips instead.
   Never a copy of a known game's character, item or level (the library's not-like rule).
 - **Walk.** While the driver moves, the walk cycle's phase is the distance walked over the
@@ -371,13 +384,16 @@ offers only the theme's style`.
 - **Auto-jump** (`stage/strip/jump.ts`, pure). From the items, the hero's height `H` and the
   ground: every `block`, `hazard`, `gap`, `step` edge and `coin` within reach makes a jump
   arc over `[x0, x1]`, where `x0 = left − 0.6H`, `x1 = right + 0.6H` (a step up lands on
-  the step at `left + 0.6H`; a step down takes off at its right edge). The arc's top is the
-  highest obstacle under it plus a clearance of `0.25H` (a coin: its middle at the hero's
-  chest, `0.6H` above the feet), above the higher of its two ends; the height along it is
-  `base(x) + apex · 4s(1 − s)`, `s = (x − x0)/(x1 − x0)`, `base` the ground line eased
-  between the two ends. Arcs that overlap merge into one arc over both. The pose is `jump`
-  while rising, `fall` (or `jump`) while falling. Nothing is keyed by hand: moving an item
-  moves its jump.
+  the step at `left + 0.6H`; a step down takes off at its right edge and lands `0.9H` past
+  it). The height along an arc is `base(x) + apex · 4s(1 − s)`, `s = (x − x0)/(x1 − x0)`,
+  `base` the ground line eased between the two ends, and `apex` is the least that keeps the
+  feet `0.25H` above every obstacle under it across its whole width (a step's edge, a gap's
+  edges), at least `0.25H`; a coin's arc puts its middle at the hero's chest, `0.6H` above the
+  feet. A coin is within reach when that needs the feet between `0.05H` and `1.6H` up (lower,
+  the hero walks through it); a block or hazard more than `1.05H` above the ground is walked
+  under. Arcs that overlap merge into one arc over both. The poses: `jump-crouch` over the
+  first 8 % of an arc, `jump-up` while rising, `jump-down` while falling, `land` for `0.15H`
+  after it, `idle` at rest. Nothing is keyed by hand: moving an item moves its jump.
 - **Editor.** 4.3.
 
 ### 3.2 3D object across slides (`model`)
@@ -466,10 +482,15 @@ offers only the theme's style`.
 
 ### 4.3 Platformer (Stage mode)
 
-- **Palette** (the side panel): Tiles, Props and Hazards from the theme and the library
-  (searchable), Coins; drag one onto the canvas or the ribbon to place it (it belongs to the
-  stop whose frame it was dropped in); drag a placed one to move it, Delete to remove it.
-- **Hero picker:** the library's rigged characters with walk poses, and None.
+- **Palette** (the side panel): Tiles (the theme's blocks, a step and a gap), Props, Hazards
+  and Coins from the theme, and the library's pieces of the theme's style found by the search
+  (as props); drag one onto the canvas or the ribbon to place it (it belongs to the stop whose
+  frame it was dropped in, centred on the pointer; a coin, or a block dropped well above the
+  ground, keeps the height it was dropped at), or click it to place it on the ground right of
+  the hero; drag a placed one to move it, Delete to remove it (boxes over the canvas,
+  `components/stage/strip/Overlay.svelte`).
+- **Hero picker:** the theme's heroes (rigged characters with walk poses, of its style only),
+  and None.
 - **Terrain theme** select, and the ground line height.
 
 ### 4.4 3D object (Stage mode)

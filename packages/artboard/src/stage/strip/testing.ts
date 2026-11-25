@@ -3,12 +3,13 @@
 // (`bun run assets:fetch` puts it in apps/svg/library), and a stage of each theme. Never a
 // package export.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { StripItem, StripStage } from '../../types-stage'
 import { stageTrack, type Track } from '../track'
 import { chooseTheme } from './choose'
 
-const BUNDLES = fileURLToPath(new URL('../../../../../apps/svg/library/bundles/', import.meta.url))
+const BUNDLES = join(dirname(fileURLToPath(import.meta.url)), '../../../../../apps/svg/library/bundles/')
 
 /** the fetched library is here (tests that draw real assets skip without it) */
 export const hasLibrary = existsSync(BUNDLES)
