@@ -24,7 +24,11 @@ export const kind: StageKindModule = {
     const i = Math.round(t)
     const stop = track.stops[i]
     const atRest = stop && Math.abs(t - i) < 1e-6
-    if (atRest && stop.stop.poster && stop.stop.posterOf === poseKey(model, stopPoses(track)[i]!, track))
+    if (
+      atRest &&
+      stop.stop.poster &&
+      stop.stop.posterOf === poseKey(model, stopPoses(track)[i]!, track)
+    )
       return stop.stop.poster
     try {
       return (await stagePoster(model, poseAt(track, t, { light: true }), track)).poster

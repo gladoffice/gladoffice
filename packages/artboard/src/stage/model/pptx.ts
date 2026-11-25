@@ -13,7 +13,11 @@ import { stageElement } from './pose'
  * object is each slide's first element (behind the others), frame-wide, with the stage's
  * camera and the pose as its PowerPoint transform, and the stop's poster as its picture.
  */
-export function withStageModels(doc: ArtboardDocument, stage: ModelStage, track: Track): ArtboardDocument {
+export function withStageModels(
+  doc: ArtboardDocument,
+  stage: ModelStage,
+  track: Track,
+): ArtboardDocument {
   const poses = stopPoses(track)
   const frame = { width: track.width, height: track.height }
   const stops = new Map(track.stops.map((s, i) => [s.id, i]))
@@ -24,7 +28,10 @@ export function withStageModels(doc: ArtboardDocument, stage: ModelStage, track:
       const i = stops.get(page.id)
       if (i === undefined) return page
       const stop = track.stops[i]!
-      const el = { ...stageElement(stage, poses[i]!, frame, stop.stop.poster), id: `stage-object-${page.id}` }
+      const el = {
+        ...stageElement(stage, poses[i]!, frame, stop.stop.poster),
+        id: `stage-object-${page.id}`,
+      }
       if (el.poster) el.posterOf = posterKey(el)
       return {
         ...page,

@@ -22,7 +22,11 @@ const pose = (p: Partial<ModelPose>): ModelPose => ({
   ...p,
 })
 const track = (stops: Record<string, StageStop>, ids = Object.keys(stops)) =>
-  stageTrack(model(stops), ids.map((id) => ({ id })), frame)
+  stageTrack(
+    model(stops),
+    ids.map((id) => ({ id })),
+    frame,
+  )
 
 /** the angle between two orientations, degrees */
 const angleBetween = (a: ModelPose, b: ModelPose) => {
@@ -64,7 +68,10 @@ describe('the 3D object between stops', () => {
     expect(angleBetween(poseAt(spin, 0), poseAt(spin, 0.5))).toBeCloseTo(180, 4)
     expect(angleBetween(poseAt(spin, 0), poseAt(spin, 1))).toBeCloseTo(0, 4)
 
-    const bounce = track({ a: { pose: pose({ y: 600 }) }, b: { pose: pose({ y: 600 }), motion: 'bounce' } })
+    const bounce = track({
+      a: { pose: pose({ y: 600 }) },
+      b: { pose: pose({ y: 600 }), motion: 'bounce' },
+    })
     // the arc's top is 0.35 of the frame's height above the path
     expect(poseAt(bounce, 0.5).y).toBeCloseTo(600 - 0.35 * 900)
     expect(poseAt(bounce, 0.5)).toMatchObject({ sx: 1, sy: 1 })
@@ -94,7 +101,11 @@ describe('the 3D object between stops', () => {
   })
 
   it("a stop without a pose takes the previous stop's", () => {
-    const tr = track({ a: { pose: pose({ x: 300, rz: 20 }) }, b: {}, c: { pose: pose({ x: 900 }) } })
+    const tr = track({
+      a: { pose: pose({ x: 300, rz: 20 }) },
+      b: {},
+      c: { pose: pose({ x: 900 }) },
+    })
     expect(poseAt(tr, 1)).toMatchObject({ x: 300, rz: 20 })
     expect(poseAt(tr, 1.5).x).toBeCloseTo(600)
     // the first stop without a pose takes the default: centred on the frame

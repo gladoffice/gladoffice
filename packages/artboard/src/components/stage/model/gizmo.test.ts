@@ -35,7 +35,8 @@ function deck(): ArtboardDocument {
   doc.stage = stage()
   return doc
 }
-const poseOf = (i: number) => (editor.doc.stage as ModelStage).stops?.[editor.doc.pages[i]!.id]?.pose
+const poseOf = (i: number) =>
+  (editor.doc.stage as ModelStage).stops?.[editor.doc.pages[i]!.id]?.pose
 
 const pointer = (target: EventTarget, type: string, x: number, y: number) =>
   target.dispatchEvent(
@@ -52,7 +53,10 @@ afterEach(() => {
 describe('the 3D object gizmo', () => {
   it('drags move, size and turn the pose', () => {
     const pose: ModelPose = { x: 100, y: 100, size: 100, rx: 0, ry: 0, rz: 0 }
-    expect(dragPose('move', pose, { x: 0, y: 0 }, { x: 10, y: -5 })).toMatchObject({ x: 110, y: 95 })
+    expect(dragPose('move', pose, { x: 0, y: 0 }, { x: 10, y: -5 })).toMatchObject({
+      x: 110,
+      y: 95,
+    })
     expect(dragPose('size', pose, { x: 0, y: 0 }, { x: 100, y: 160 }).size).toBeCloseTo(120)
     expect(dragPose('turn-y', pose, { x: 0, y: 0 }, { x: 60, y: 0 }).ry).toBe(30)
     expect(dragPose('turn-x', pose, { x: 0, y: 0 }, { x: 0, y: -60 }).rx).toBe(-30)
@@ -106,12 +110,16 @@ describe('the 3D object gizmo', () => {
     const [a, b] = editor.doc.pages.map((p) => p.id)
     const panel = render(Panel, { props: { target: {}, stop: b } })
     expect(panel.getByText('Car')).toBeTruthy()
-    const size = panel.container.querySelector<HTMLInputElement>('[data-command="stage.model.pose.size"]')!
+    const size = panel.container.querySelector<HTMLInputElement>(
+      '[data-command="stage.model.pose.size"]',
+    )!
     await fireEvent.input(size, { target: { value: '300' } })
     await fireEvent.blur(size)
     expect(poseOf(1)).toMatchObject({ size: 300 })
     expect(poseOf(0)).toBeUndefined()
-    panel.container.querySelector<HTMLButtonElement>('[data-command="stage.model.motion.burst"]')!.click()
+    panel.container
+      .querySelector<HTMLButtonElement>('[data-command="stage.model.motion.burst"]')!
+      .click()
     flushSync()
     expect((editor.doc.stage as ModelStage).stops![b!]!.motion).toBe('burst')
     panel.container.querySelector<HTMLButtonElement>('[data-stage-model-same]')!.click()

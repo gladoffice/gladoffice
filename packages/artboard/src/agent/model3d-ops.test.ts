@@ -16,7 +16,6 @@ import {
 } from './design-ops'
 import { createArtboardAgentSurface } from './surface'
 
-
 /** a GLB whose JSON names a 2 m cube at x = 3 */
 function glb(extra: Record<string, unknown> = {}): string {
   let text = JSON.stringify({

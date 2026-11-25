@@ -155,18 +155,39 @@
       height={2 * (r + pad)}
       viewBox="{-r - pad} {-r - pad} {2 * (r + pad)} {2 * (r + pad)}"
     >
-      <g role="button" tabindex="-1" aria-label={t('Move|3D object gizmo')} class="move" onpointerdown={press('move')}>
-        <circle r={r} class="sphere" />
+      <g
+        role="button"
+        tabindex="-1"
+        aria-label={t('Move|3D object gizmo')}
+        class="move"
+        onpointerdown={press('move')}
+      >
+        <circle {r} class="sphere" />
       </g>
-      <g role="button" tabindex="-1" aria-label={t('Turn|3D object gizmo')} onpointerdown={press('turn-y')}>
+      <g
+        role="button"
+        tabindex="-1"
+        aria-label={t('Turn|3D object gizmo')}
+        onpointerdown={press('turn-y')}
+      >
         <ellipse rx={r} ry={r * 0.28} class="hit" />
         <ellipse rx={r} ry={r * 0.28} class="ring y" />
       </g>
-      <g role="button" tabindex="-1" aria-label={t('Turn|3D object gizmo')} onpointerdown={press('turn-x')}>
+      <g
+        role="button"
+        tabindex="-1"
+        aria-label={t('Turn|3D object gizmo')}
+        onpointerdown={press('turn-x')}
+      >
         <ellipse rx={r * 0.28} ry={r} class="hit" />
         <ellipse rx={r * 0.28} ry={r} class="ring x" />
       </g>
-      <g role="button" tabindex="-1" aria-label={t('Turn|3D object gizmo')} onpointerdown={press('turn-z')}>
+      <g
+        role="button"
+        tabindex="-1"
+        aria-label={t('Turn|3D object gizmo')}
+        onpointerdown={press('turn-z')}
+      >
         <circle r={r + pad / 2} class="hit" />
         <circle r={r + pad / 2} class="ring z" />
       </g>

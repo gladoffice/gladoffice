@@ -9,7 +9,7 @@ export type GizmoHandle = 'move' | 'size' | 'turn-x' | 'turn-y' | 'turn-z'
 /** degrees of turn per page px dragged along the equator or the meridian */
 const TURN_PER_PX = 0.5
 /** the smallest size the handle leaves, page px */
-export const MIN_SIZE = 8
+const MIN_SIZE = 8
 
 const wrap = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180
 const angle = (pose: ModelPose, p: { x: number; y: number }) =>

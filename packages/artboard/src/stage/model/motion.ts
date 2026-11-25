@@ -23,7 +23,14 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 /** the first stop's pose when none is set: centred, 60 % of the frame's height, three-quarter */
 export function defaultPose(frame: { width: number; height: number }): ModelPose {
-  return { x: frame.width / 2, y: frame.height / 2, size: frame.height * 0.6, rx: 15, ry: -30, rz: 0 }
+  return {
+    x: frame.width / 2,
+    y: frame.height / 2,
+    size: frame.height * 0.6,
+    rx: 15,
+    ry: -30,
+    rz: 0,
+  }
 }
 
 /** each stop's pose: its own, else the previous stop's, else the default */

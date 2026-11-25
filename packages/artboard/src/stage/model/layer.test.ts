@@ -51,14 +51,18 @@ describe('the 3D object layer', () => {
   it('a stale stop poster is redrawn without an undo step', async () => {
     editor.loadDoc(deck())
     const [a, b] = editor.doc.pages.map((p) => p.id)
-    editor.mapDocument((doc) => setStageStop(doc, b!, { pose: { x: 400, y: 300, size: 200, rx: 0, ry: 90, rz: 0 } }))
+    editor.mapDocument((doc) =>
+      setStageStop(doc, b!, { pose: { x: 400, y: 300, size: 200, rx: 0, ry: 90, rz: 0 } }),
+    )
     const before = editor.doc
     await refreshStagePosters(stageOf(editor.doc) as ModelStage, trackOf(editor.doc))
     const stops = (stageOf(editor.doc) as ModelStage).stops!
     expect(stops[a!]!.poster).toMatch(/^data:image\/png;base64,/)
     expect(stops[b!]!.poster).toMatch(/^data:image\/png;base64,/)
     expect(stops[a!]!.poster).not.toBe(stops[b!]!.poster)
-    expect(stops[b!]!.posterOf).toBe(poseKey(editor.doc.stage as ModelStage, stops[b!]!.pose!, editor.doc))
+    expect(stops[b!]!.posterOf).toBe(
+      poseKey(editor.doc.stage as ModelStage, stops[b!]!.pose!, editor.doc),
+    )
     expect(editor.doc).not.toBe(before)
     // fresh posters are not drawn again
     await refreshStagePosters(stageOf(editor.doc) as ModelStage, trackOf(editor.doc))
@@ -86,7 +90,9 @@ describe('the 3D object layer', () => {
     layer.update(editor.doc.stage!, trackOf(editor.doc))
     layer.draw(1)
     const img = host.querySelector<HTMLImageElement>('img[data-stage-model-poster]')!
-    expect(img.src).toBe(`data:image/png;base64,${toBase64(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1]))}`)
+    expect(img.src).toBe(
+      `data:image/png;base64,${toBase64(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1]))}`,
+    )
     expect(img.style.pointerEvents).toBe('none')
     layer.destroy()
     expect(host.children).toHaveLength(0)
@@ -95,7 +101,9 @@ describe('the 3D object layer', () => {
   it('stills are the stop posters; the slides cross-fade over the first and last 40 %', async () => {
     const doc = deck()
     const track = trackOf(doc)
-    expect(await kind.still(doc.stage!, track, 0, { width: 800, height: 450 })).toMatch(/^data:image\/png/)
+    expect(await kind.still(doc.stage!, track, 0, { width: 800, height: 450 })).toMatch(
+      /^data:image\/png/,
+    )
     expect(drawn.count).toBe(1)
     expect(kind.planes(track, 0)).toEqual([{ index: 0, transform: 'none', opacity: 1, z: 1 }])
     const mid = kind.planes(track, 0.5)

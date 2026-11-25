@@ -43,7 +43,10 @@ describe('a 3D object stage in PowerPoint', () => {
       const xml = strFromU8(files[path]!)
       // Morph, PowerPoint's own, as the arriving slide's transition
       expect(xml).toMatch(/<p159:morph\b/)
-      const block = /<mc:AlternateContent(?:(?!<\/mc:AlternateContent>)[\s\S])*?am3d:model3d[\s\S]*?<\/mc:AlternateContent>/.exec(xml)![0]
+      const block =
+        /<mc:AlternateContent(?:(?!<\/mc:AlternateContent>)[\s\S])*?am3d:model3d[\s\S]*?<\/mc:AlternateContent>/.exec(
+          xml,
+        )![0]
       const relsXml = strFromU8(files[path.replace('slides/', 'slides/_rels/') + '.rels']!)
       return readModel3d(block, { slidePath: path, relsXml })!
     })

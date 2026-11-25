@@ -59,7 +59,10 @@ export function replaceModel(
     const stage = stageOf(doc, target)
     if (stage?.kind !== 'model') return
     const stops = Object.fromEntries(
-      Object.entries(stage.stops ?? {}).map(([id, { poster: _p, posterOf: _k, ...rest }]) => [id, rest]),
+      Object.entries(stage.stops ?? {}).map(([id, { poster: _p, posterOf: _k, ...rest }]) => [
+        id,
+        rest,
+      ]),
     )
     setStage(doc, { ...stage, ...model, stops }, target)
   })

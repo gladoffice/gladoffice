@@ -65,8 +65,12 @@
 
 <div class="stage-panel" data-stage-panel="model" data-stop={stop} data-page={target.page}>
   <h3 class="heading">{t('Model|3D object')}</h3>
-  {#if stage?.kind === 'model' && stage.name}<p class="name" data-stage-model-name>{stage.name}</p>{/if}
-  {#if stage?.kind === 'model' && !stage.src}<p class="hint">{t('Pick a model for the 3D object|3D object')}</p>{/if}
+  {#if stage?.kind === 'model' && stage.name}<p class="name" data-stage-model-name>
+      {stage.name}
+    </p>{/if}
+  {#if stage?.kind === 'model' && !stage.src}<p class="hint">
+      {t('Pick a model for the 3D object|3D object')}
+    </p>{/if}
   <div class="row">
     {#if pickLibraryModel}
       <button
@@ -145,7 +149,8 @@
             command: `stage.model.motion.${value}`,
           }))}
           value={arriving.stop.motion ?? 'straight'}
-          onChange={(motion) => editStop(target, stop, { motion: motion === 'straight' ? null : motion })}
+          onChange={(motion) =>
+            editStop(target, stop, { motion: motion === 'straight' ? null : motion })}
         />
       </div>
       <NumberField

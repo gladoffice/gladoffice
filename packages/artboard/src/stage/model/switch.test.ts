@@ -72,7 +72,9 @@ it('the 3D model element and the 3D object are offered in Slides with FEATURE_3D
     open(kind)
     expect(offersModel3d(editor.doc)).toBe(true)
     const panel = render(ElementsPanel)
-    await vi.waitFor(() => expect(panel.container.querySelector('[data-insert-model3d]')).not.toBeNull())
+    await vi.waitFor(() =>
+      expect(panel.container.querySelector('[data-insert-model3d]')).not.toBeNull(),
+    )
     panel.unmount()
     // Turn and Replace model on the element
     expect(menu()).toContain('Turn')
@@ -92,9 +94,7 @@ it('the 3D model element and the 3D object are offered in Slides with FEATURE_3D
   expect(JSON.stringify(apply.inputSchema)).toContain('addModel3d')
   expect(DESIGN_ELEMENT_FIELDS.join('\n')).toContain('addModel3d')
   open('deck')
-  const out = applyDesignOps(editor.doc, [
-    { op: 'addModel3d', page: 1, src: CUBE_SRC },
-  ])
+  const out = applyDesignOps(editor.doc, [{ op: 'addModel3d', page: 1, src: CUBE_SRC }])
   expect('failure' in out).toBe(false)
   // the model library's browser picks a model
   await expect(pickFromLibrary({ lang: 'en' })).resolves.toMatchObject({ name: 'Car.glb' })

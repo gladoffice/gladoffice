@@ -183,7 +183,10 @@ test("the menus' rows, the other tools' options, the popups and the codec stay o
     ['assets/popups.js', /PopupMenus\.svelte/],
     ['assets/codec.js', /src\/codec\.ts/],
   ]) {
-    const errors = pictureLazyErrors({ ...report, firstOpen: { image: ['assets/picture.js', file] } })
+    const errors = pictureLazyErrors({
+      ...report,
+      firstOpen: { image: ['assets/picture.js', file] },
+    })
     assert.match(errors.join(), module)
   }
 })
@@ -528,7 +531,10 @@ test("each viewer's first open stays within its Brotli budget", () => {
     'paged',
     'cad',
   ])
-    assert.ok(kind === 'scene3d' ? FIRST_OPEN_MS[kind] === undefined : FIRST_OPEN_MS[kind] <= 1000, kind)
+    assert.ok(
+      kind === 'scene3d' ? FIRST_OPEN_MS[kind] === undefined : FIRST_OPEN_MS[kind] <= 1000,
+      kind,
+    )
 })
 
 test('the hex viewer stays out of the shell and every other first open', () => {

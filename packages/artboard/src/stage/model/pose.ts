@@ -19,7 +19,7 @@ type Frame = { width: number; height: number }
 /** the stage's vertical field of view, degrees */
 export const STAGE_FOV = 30
 /** the PowerPoint name of the object on every slide, so that Morph moves it */
-export const STAGE_OBJECT_NAME = '!!stage-object'
+const STAGE_OBJECT_NAME = '!!stage-object'
 
 /** the camera looks at this distance; the eye is at the origin whatever the pose */
 const LOOK = 2 / Math.tan((STAGE_FOV * Math.PI) / 360)
