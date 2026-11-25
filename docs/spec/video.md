@@ -205,16 +205,25 @@ every start`, `PowerPoint gets at steps as a chain`.
   op `{recipe, params?, seed?, gainDb?, pan?, at, align?, name?}` into the clip's
   `{start, duration, synth, name}` with the op's placement rules (`align` onset, peak or
   end on `at` seconds; the seed by default from the op; `gainDb` -6); `vary` and
-  `reverbSend` are refused, as a clip has no place for them. Acceptance
-  (`video/model.test.ts`, `video/synth-clip.test.ts`, `video/preview-audio.test.ts`,
-  `export/video/audio-read.test.ts`, `export/hyperframes/sounds.test.ts`,
-  `utils/template-sound.test.ts`, audio-core `sound-clip.test.ts`): `a synth clip survives
-the reader and a malformed one is dropped`, `a synth clip renders its recipe at its peak
-and pan`, `the preview plays a synth clip`, `the export reads a synth clip once for every
-clip that sounds it`, `HyperFrames writes a synth clip as a WAV`, `a template's synth clips
-come with fresh ids`, `synthClipFromOp places the onset, the peak or the end on at`,
-  `synthClipFromOp refuses vary and reverbSend`, `411 synth clips schedule and mix within
-the budget`.
+  `reverbSend` are refused, as a clip has no place for them.
+  - **Performance** (measured 2026-11-25, `video/synth-clip.test.ts`, Node on the Linux
+    box): a recipe renders in 3 to 33 ms (tick 3, pluck 7, noise 9, tone 11, bell 14,
+    impact 33 ms at 48 kHz), so a 40 s video of 411 synthesized sounds, each its own
+    seed, takes about 3 s to render whole. The preview therefore schedules the clips in
+    the order they start, each as soon as its sound is rendered, giving the page back
+    between renders (`yieldToMain`): the first clip is scheduled within a few ms of Play
+    and every later one is ready before its start (all 411 within about 4 s); the export
+    reads the 411 sounds in about 3 s and mixes the 40 s in under 1 s. The same op at
+    the same seed is one render, so repeated sounds cost nothing more.
+  - Acceptance (`video/synth-clip.test.ts`, `utils/template-sound.test.ts`,
+    `agent/video-ops.test.ts`, audio-core `sound-clip.test.ts`): `a synth clip survives
+the reader and a malformed one is dropped`, `a synth clip survives save and reopen`, `a
+synth clip renders its recipe at its peak and pan`, `the preview plays a synth clip`, `the
+export reads a synth clip once for every clip that sounds it`, `HyperFrames writes a synth
+clip as a WAV`, `a template's synth clips come with fresh ids`, `design read shows scene
+lengths, element times, motions with absolute starts and audio clips without bytes`,
+    `synthClipFromOp places the onset, the peak or the end on at`, `synthClipFromOp refuses
+vary and reverbSend`, `411 synth clips schedule and mix within the budget`.
 - **Schema.** `.glad` stays schema 3; `kind: "video"`, `time` and `audio` are optional
   fields (`export/glad-schema.ts`). An older build opens a video document as a design.
 - **Text sizes** (owner decision 2026-11-13, V-N1). New text in a video starts readable on a

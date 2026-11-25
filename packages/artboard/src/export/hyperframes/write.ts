@@ -291,7 +291,7 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
   const fileOfSound = soundFiles(media, fileFor)
   const sounds = compositionSounds(doc, plan)
   sounds.forEach((s, i) => {
-    const src = fileOfSound(s.src)
+    const src = fileOfSound(s.src, s.synth)
     if (!src) return
     const attrs = [
       `id="sound-${i + 1}"`,

@@ -22,7 +22,15 @@ export type { AssetBone, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } fr
 import type { AudioClip, Captions, MusicTrim } from './types-video'
 import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
-export type { AudioClip, CaptionCue, CaptionStyle, Captions, MusicTrim } from './types-video'
+export type {
+  AudioClip,
+  AudioSynth,
+  CaptionCue,
+  CaptionStyle,
+  Captions,
+  MusicTrim,
+  SynthRecipe,
+} from './types-video'
 import type { LightFieldElement } from './types-lightfield'
 export type * from './types-lightfield'
 import type { ImageFilters, ImageRecolor, ImageZoom, LivingImage } from './types-image'

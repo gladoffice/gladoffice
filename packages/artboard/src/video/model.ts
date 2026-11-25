@@ -2,6 +2,7 @@
 // The video document (docs/spec/video.md, 1): scenes and their lengths, element times and
 // audio clips. Pure helpers shared by the file reader, the export plan and the engine.
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
+import { validAudioSynth } from '@gladoffice/audio-core/synth-clip'
 import { isFontFamilyName, isPlainColor } from '../text/runs'
 import type {
   ArtboardDocument,
@@ -154,6 +155,13 @@ const AUDIO_DATA = /^data:audio\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,/i
 const validClipSrc = (v: unknown): boolean =>
   isSfxId(v) || (typeof v === 'string' && AUDIO_DATA.test(v) && dataBytes(v) <= CLIP_MAX_BYTES)
 
+/**
+ * a synthesized clip's sound, as `insertSynth` takes it, on the Sound effects lane with no
+ * source of its own (docs/spec/video.md, 1, Synthesized sound effects)
+ */
+const validSynthClip = (c: Record<string, unknown>): boolean =>
+  c.track === 'sfx' && c.src === '' && c.piece === undefined && validAudioSynth(c.synth)
+
 /** a well-formed audio clip from a file (docs/spec/video.md, Audio tracks) */
 export function validAudioClip(v: unknown): v is AudioClip {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return false
@@ -164,7 +172,7 @@ export function validAudioClip(v: unknown): v is AudioClip {
     typeof c.id === 'string' &&
     !!c.id &&
     (AUDIO_TRACKS as readonly unknown[]).includes(c.track) &&
-    validClipSrc(c.src) &&
+    (c.synth === undefined ? validClipSrc(c.src) : validSynthClip(c)) &&
     typeof c.name === 'string' &&
     nonNegative(c.start) &&
     finite(c.duration) &&
@@ -176,6 +184,17 @@ export function validAudioClip(v: unknown): v is AudioClip {
     optional('loop', (x) => typeof x === 'boolean') &&
     optional('piece', (x) => typeof x === 'string' && !!x)
   )
+}
+
+/**
+ * what a clip plays, as one key: its `src`, or for a synthesized clip its sound (recipe,
+ * seed, gain, pan and params, in a fixed order), so each distinct sound is rendered once
+ */
+export function clipSource(clip: Pick<AudioClip, 'src' | 'synth'>): string {
+  const s = clip.synth
+  if (!s) return clip.src
+  const params = s.params ?? {}
+  return `synth:${s.recipe}:${s.seed}:${s.gainDb}:${s.pan ?? 0}:${JSON.stringify(params, Object.keys(params).sort())}`
 }
 
 /** a music clip's tempo (docs/spec/video.md, 3, Beat grid): beats a minute, beats in a bar */

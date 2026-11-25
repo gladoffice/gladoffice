@@ -483,6 +483,7 @@ function clipSummary(c: AudioClip) {
     ...(c.bpm !== undefined ? { bpm: c.bpm } : {}),
     ...(c.beatsPerBar !== undefined ? { beatsPerBar: c.beatsPerBar } : {}),
     ...(isSfxId(c.src) ? { sound: c.src } : {}),
+    ...(c.synth ? { synth: c.synth } : {}),
   }
 }
 

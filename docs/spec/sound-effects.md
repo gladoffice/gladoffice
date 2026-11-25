@@ -507,7 +507,9 @@ recorded audio and every sound stays editable. The clip is rendered, not stored:
   of the Audio editor.
 - **Checks.** A file's synth clip is kept only when `insertSynth` would take its recipe and
   params (the same table and checks, `@gladoffice/music-core/sfx-synth-check`), with
-  `seed` a whole number 0 or more, `gainDb` -60 to 12 and `pan` -1 to 1.
+  `seed` a whole number 0 or more and `gainDb` (-60 to 12) and `pan` (-1 to 1) in the
+  ranges of the op's schema (`validAudioSynth`, `@gladoffice/audio-core/synth-clip`, light:
+  no synthesizer).
 
 Acceptance (audio-core `sound-clip.test.ts`): `synthClipFromOp places the onset, the peak
 or the end on at`, `synthClipFromOp refuses vary and reverbSend`, `renderSynthClip peaks

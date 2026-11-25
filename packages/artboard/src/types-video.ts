@@ -2,12 +2,15 @@
 // A video's sound and caption records (types.ts re-exports them): audio clips and captions.
 
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
+import type { AudioSynth } from '@gladoffice/audio-core/synth-clip'
+
+export type { AudioSynth, SynthRecipe } from '@gladoffice/audio-core/synth-clip'
 
 /** a sound on a video's audio lanes, on the video's clock (docs/spec/video.md, Audio tracks) */
 export interface AudioClip {
   id: string
   /** the lane it sits on */ track: 'music' | 'sfx' | 'voice'
-  /** a built-in sound's id (`@gladoffice/music-core/sfx`), or audio bytes as a data URL */
+  /** a built-in sound's id (`@gladoffice/music-core/sfx`), or audio bytes as a data URL; "" with `synth` or `piece` */
   src: SfxId | string
   name: string
   /** ms on the video's clock when it starts */
@@ -33,6 +36,11 @@ export interface AudioClip {
   duck?: AudioDuck
   /** played this many times as fast, the pitch following: 0.25 to 4, absent 1 */
   rate?: number
+  /**
+   * a synthesized sound effect (docs/spec/video.md, 1, Synthesized sound effects): Sound
+   * effects lane only; `src` is "" and `piece` absent
+   */
+  synth?: AudioSynth
 }
 
 /** how a music clip ducks under the voice: dB down, ms to go down and to come back */
