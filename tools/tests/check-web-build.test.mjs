@@ -32,6 +32,7 @@ import {
   middleClickOpeningErrors,
   packageFolderOpeningErrors,
   platformEntryErrors,
+  audioEffectOpeningErrors,
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
   preloadErrors,
@@ -222,6 +223,16 @@ test("the platform's entry chunk holds no agent RPC", () => {
       modules: { 'assets/index-ab12.js': [...entry, 'packages/platform/src/agent-rpc.ts'] },
     }).join(),
     /holds the agent RPC/,
+  )
+})
+
+test("Audio's first open holds no effect Worker", () => {
+  assert.deepEqual(audioEffectOpeningErrors({ opening: { audio: ['assets/index-ab12.js'] } }), [])
+  assert.match(
+    audioEffectOpeningErrors({
+      opening: { audio: ['assets/index-ab12.js', 'assets/effect.worker-Cv1d_g5G.js'] },
+    }).join(),
+    /effect Worker/,
   )
 })
 

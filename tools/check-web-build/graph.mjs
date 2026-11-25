@@ -256,6 +256,13 @@ export function packageFolderOpeningErrors(preload, report) {
   return errors
 }
 
+/** The effect runner's Worker loads with the first effect, never at Audio's opening (audio.md, Budgets). */
+export function audioEffectOpeningErrors(preload) {
+  return (preload.opening?.audio ?? [])
+    .filter((file) => /(?:^|\/)effect\.worker-[\w-]+\.js$/.test(file))
+    .map((file) => `Audio's first open holds the effect Worker ${file}.`)
+}
+
 /**
  * The platform's entry chunk is in every editor's first open: the agent RPC (the shell's and
  * the editor frame's, imported from `@gladoffice/platform/agent-rpc`) stays out of it, so a
