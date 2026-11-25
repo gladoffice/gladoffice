@@ -48,9 +48,11 @@ describe('office page modules', () => {
     }
   })
 
-  it("office pages leave out pdf.js, other languages' hyphenation, the Markdown worker and the .gladsheet codec", () => {
-    // the CLI decodes a .gladsheet to xlsx in Node; the page opens only the xlsx
-    expect(inputs.filter((p) => /(^|[\\/])gladsheet[\\/]src[\\/]/.test(p))).toEqual([])
+  it("office pages leave out pdf.js, other languages' hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs", () => {
+    // the CLI decodes a .gladdoc to docx and a .gladsheet to xlsx in Node; the page opens only those
+    expect(
+      inputs.filter((p) => /(^|[\\/])(gladdoc|gladsheet|gladformat)[\\/]src[\\/]/.test(p)),
+    ).toEqual([])
     // pdf.js only as the stand-in that refuses (office-page.mjs)
     expect(inputs.filter((p) => /node_modules[\\/]pdfjs-dist/.test(p))).toEqual([])
     // nor text recognition's core and worker (the image editor's Recognise text)

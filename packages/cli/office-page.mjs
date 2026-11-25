@@ -47,10 +47,18 @@ const PDFJS = /^pdfjs-dist\//
  */
 const OCR_ASSETS = /^@gladoffice\/ocr\/browser-assets$/
 /**
- * The .gladsheet codec, which Sheets loads when it opens or saves a .gladsheet: the CLI
- * decodes a .gladsheet to xlsx before the page opens it (formats/gladsheet.ts).
+ * The .gladdoc and .gladsheet codecs, which Docs and Sheets load when they open or save one:
+ * the CLI decodes a .gladdoc to docx and a .gladsheet to xlsx before the page opens it
+ * (formats/gladdoc.ts, formats/gladsheet.ts). Each editor's module and the names it exports.
  */
-const GLADSHEET_FORMAT = /^\.\/gladsheet-format$/
+const GIT_FORMATS = {
+  gladdoc: {
+    dir: /[\\/]docs[\\/]src[\\/]web$/,
+    names: ['gladdocToDocxBytes', 'docxToGladdocBytes'],
+  },
+  gladsheet: { dir: /[\\/]sheets[\\/]src[\\/]web$/, names: ['openGladsheet', 'encodeGladsheet'] },
+}
+const GIT_FORMAT = /^\.\/(gladdoc|gladsheet)-format$/
 
 /**
  * The build-time feature switches (docs/spec/architecture.md, Feature switches), as the CLI
@@ -233,20 +241,23 @@ function bundle(entry, files, format) {
     },
   }
 
-  /** pdf.js, text recognition and the .gladsheet codec: modules that refuse, and no worker or core files */
+  /** pdf.js, text recognition and the .gladdoc and .gladsheet codecs: modules that refuse, and no worker or core files */
   const noPdfjs = {
     name: 'no-pdfjs',
     setup(b) {
       b.onResolve({ filter: PDFJS }, (args) => ({ path: args.path, namespace: 'no-pdfjs' }))
       b.onResolve({ filter: OCR_ASSETS }, () => ({ path: 'ocr', namespace: 'no-ocr' }))
-      b.onResolve({ filter: GLADSHEET_FORMAT }, (args) =>
-        /[\\/]sheets[\\/]src[\\/]web$/.test(args.resolveDir)
-          ? { path: 'gladsheet', namespace: 'no-gladsheet' }
-          : undefined,
-      )
-      b.onLoad({ filter: /.*/, namespace: 'no-gladsheet' }, () => ({
-        contents:
-          'const refuse = () => { throw new Error(".gladsheet is decoded before this page") }\nexport const openGladsheet = refuse\nexport const encodeGladsheet = refuse',
+      b.onResolve({ filter: GIT_FORMAT }, (args) => {
+        const kind = GIT_FORMAT.exec(args.path)[1]
+        return GIT_FORMATS[kind].dir.test(args.resolveDir)
+          ? { path: kind, namespace: 'no-git-format' }
+          : undefined
+      })
+      b.onLoad({ filter: /.*/, namespace: 'no-git-format' }, (args) => ({
+        contents: [
+          `const refuse = () => { throw new Error(".${args.path} is decoded before this page") }`,
+          ...GIT_FORMATS[args.path].names.map((name) => `export const ${name} = refuse`),
+        ].join('\n'),
         loader: 'js',
       }))
       b.onLoad({ filter: /.*/, namespace: 'no-ocr' }, () => ({
