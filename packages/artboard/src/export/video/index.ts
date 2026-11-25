@@ -3,6 +3,7 @@
 // plans the video, picks the encoder, and runs the frames in a worker (the page renders
 // each page's layers when the worker asks) or, where a worker cannot, on the page.
 // Loaded only when a video or GIF is exported.
+import { pageShot } from '../../stage/shot'
 import type { ArtboardDocument } from '../../types'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { pageHeight } from '../../utils/pages'
@@ -242,6 +243,8 @@ export async function exportVideo(
           clicks: planned.clicks,
           video: isVideo(doc),
           times: pageFrames(plan, i, opts.fps),
+          // each slide shows its stop's still (slides-stage.md, 5; the move is in TODO.md)
+          stage: pageShot(doc, page, 'still'),
         }),
       )
       sessions.set(i, s)

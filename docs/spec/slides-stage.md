@@ -252,8 +252,12 @@ transparent or absent background; a template's slides with a stage have no fill)
 page's `backgroundImage`, **the stage layer**, the slide's elements, grain. In
 `PageRenderer.svelte` the stage layer is a `StageBackdrop` (loaded with `import()` only when
 the document has a stage) between `BackgroundImageLayer` and the elements. It takes a
-`StageShot` prop (`{ stage, track, t, mode }`) that the host passes; without one nothing of
-the stage loads.
+`StageShot` prop (`stage/shot.ts`: `{ stage, stops, t, mode, light?, frame?, still? }`; the
+backdrop makes the track from the stops, so hosts load nothing of the engine) that the host
+passes, `pageShot(doc, page, mode)` for a page at rest; without one nothing of the stage
+loads. A shot whose `still` is made beforehand (`withStill`, `stage/still.ts`: the exports,
+print) draws as a plain `<img>` at once, without the backdrop. A website page's frame is the
+viewport (the document's size) at the top of the page.
 
 - **Page mode (the canvas):** the current slide's stop at rest, `mode: 'edit'`, locked: it
   takes no pointer events and cannot be selected (except the model kind's object, 4.2).

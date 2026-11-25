@@ -8,6 +8,7 @@
   import { providePageNumber } from './pageNumber'
   import { resolvedPage } from '../../layout/render'
   import type { Resolved } from '../../layout/resolve'
+  import type { StageShot } from '../../stage/shot'
 
   /**
    * Pure document renderer. Used identically by the live canvas, page thumbnails, the
@@ -22,6 +23,7 @@
     boxes,
     designWidth,
     layoutKind,
+    stage,
   }: {
     page: Page
     width: number
@@ -38,8 +40,12 @@
     designWidth?: number
     /** an app screen's breakpoints (docs/spec/auto-layout.md, Apps) */
     layoutKind?: 'site' | 'app'
+    /** the continuous stage behind the elements (docs/spec/slides-stage.md, 2.3) */
+    stage?: StageShot
   } = $props()
-  const shown = $derived(boxes ? resolvedPage(page, boxes, width, designWidth ?? width, layoutKind) : page)
+  const shown = $derived(
+    boxes ? resolvedPage(page, boxes, width, designWidth ?? width, layoutKind) : page,
+  )
   providePageNumber(() => number)
   // set once: a `dir` attribute would be written again at every update of this box's style,
   // and Chromium then restyles every element of the page (docs/spec/editors.md, Canvas
@@ -61,6 +67,20 @@
   style:overflow="hidden"
 >
   {#if page.backgroundImage}<BackgroundImageLayer image={page.backgroundImage} />{/if}
+  {#if stage?.still}
+    <!-- a still made beforehand (the exports): drawn at once, nothing of the stage loads -->
+    {@const frame = stage.frame ?? { width, height }}
+    <img
+      data-stage-still
+      alt=""
+      src={stage.still}
+      style="position:absolute;left:0;top:0;width:{frame.width}px;height:{frame.height}px;pointer-events:none"
+    />
+  {:else if stage}
+    {#await import('./StageBackdrop.svelte') then { default: StageBackdrop }}
+      <StageBackdrop shot={stage} {width} {height} />
+    {/await}
+  {/if}
   {#each shown.elements as el (el.id)}
     <ElementNode {el} siblings={shown.elements} />
   {/each}
