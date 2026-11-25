@@ -70,6 +70,64 @@ function drawBand(ctx: Ctx2D, stage: RoadStage, w: number, h: number) {
   ctx.fillRect(0, 0, w, h)
 }
 
+/**
+ * The road's surface, units below the camera: a grid tunnel's or grid floor's bottom (its
+ * `y` less half its height); else the frame's bottom at rest, where the slide stands
+ */
+export function roadFloor(stage: RoadStage): number {
+  const layers = stage.field?.layers ?? roadTheme(stage.theme).field.layers
+  for (const l of layers)
+    if (l.kind === 'strands' && l.form === 'grid') return (l.y ?? 0) - Math.abs(l.radius ?? 0)
+  return -UNIT_HEIGHT / 2
+}
+
+/** where an edit-mode billboard is drawn on the frame, px, and its light */
+export interface FaceRect {
+  index: number
+  x: number
+  y: number
+  w: number
+  h: number
+  alpha: number
+}
+
+/**
+ * The billboards ahead of t in edit mode, farthest first (the nearer drawn over it): each a
+ * frame-sized board seen in perspective from the camera, its bottom edge on the road's
+ * surface at its z, at its bend across the road, scaled by its distance
+ */
+export function faceRects(
+  stage: RoadStage,
+  track: Track,
+  t: number,
+  w: number,
+  h: number,
+  light: boolean,
+): FaceRect[] {
+  const cam = cameraAt(track, t, stage)
+  const boards = billboards(track, stage)
+  const pxu = h / UNIT_HEIGHT
+  const floor = roadFloor(stage)
+  return facesAhead(track, t, light)
+    .reverse()
+    .map((index) => {
+      const ahead = track.stops[index]!.at - cam.travel
+      const s = REST_DISTANCE / (ahead + REST_DISTANCE)
+      const bw = w * s
+      const bh = h * s
+      const bottom = h / 2 - floor * s * pxu
+      const cx = w / 2 + (boards[index]!.x - cam.x) * s * pxu
+      return {
+        index,
+        x: cx - bw / 2,
+        y: bottom - bh,
+        w: bw,
+        h: bh,
+        alpha: 0.85 * distanceFade(ahead),
+      }
+    })
+}
+
 function drawFaces(
   ctx: Ctx2D,
   stage: RoadStage,
@@ -81,20 +139,11 @@ function drawFaces(
 ) {
   const faces = opts.faces
   if (!faces?.size) return
-  const cam = cameraAt(track, t, stage)
-  const boards = billboards(track, stage)
-  const pxu = h / UNIT_HEIGHT
-  // farthest first, so nearer billboards lie over them
-  for (const i of facesAhead(track, t, opts.light).reverse()) {
-    const pic = faces.get(i)
+  for (const r of faceRects(stage, track, t, w, h, opts.light)) {
+    const pic = faces.get(r.index)
     if (!pic) continue
-    const ahead = track.stops[i]!.at - cam.travel
-    const s = REST_DISTANCE / (ahead + REST_DISTANCE)
-    const bw = w * s
-    const bh = h * s
-    const cx = w / 2 + (boards[i]!.x - cam.x) * s * pxu
-    ctx.globalAlpha = 0.85 * distanceFade(ahead)
-    ctx.drawImage(pic, cx - bw / 2, h / 2 - bh / 2, bw, bh)
+    ctx.globalAlpha = r.alpha
+    ctx.drawImage(pic, r.x, r.y, r.w, r.h)
   }
   ctx.globalAlpha = 1
 }

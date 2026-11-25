@@ -58,6 +58,8 @@ export interface DrawnPage {
   clips?: Map<string, (CanvasImageSource & { width: number; height: number }) | null>
   /** this frame's pictures of sampled layers, by layer (LayerMeta.sampled) */
   samples?: Map<number, Picture | null>
+  /** a stage deck's page: its own fill, drawn under the stage (CapturedPage.backdrop) */
+  backdrop?: Picture | null
 }
 
 /**
@@ -486,15 +488,43 @@ function drawTransition(
   ctx.restore()
 }
 
+/** a picture over its rect on a page placed in the frame, at `alpha` */
+function drawPicture(ctx: Ctx2D, p: Picture, placement: Placement, alpha: number) {
+  if (alpha <= 0) return
+  ctx.save()
+  ctx.setTransform(...placed(placement))
+  ctx.globalAlpha = Math.min(1, alpha)
+  ctx.drawImage(p.image, p.rect.x, p.rect.y, p.rect.w, p.rect.h)
+  ctx.restore()
+}
+
+/** a page laid out by a stage plane, from `buffer`, moved and faded as a whole */
+function drawPlane(
+  ctx: Ctx2D,
+  buffer: CanvasImageSource,
+  plane: NonNullable<PageDraw['plane']>,
+  page: DrawnPage,
+) {
+  if (plane.opacity <= 0) return
+  const at = placed(page.placement)
+  ctx.save()
+  ctx.globalAlpha = plane.opacity
+  ctx.setTransform(...mul(mul(at, plane.matrix), invert(at)))
+  ctx.drawImage(buffer, 0, 0)
+  ctx.restore()
+}
+
 /**
  * The frame on `ctx` (output px): black where no page is, each page of the scene bottom
- * first. `scratch` gives canvases of the same size for transitions and masks.
+ * first. `scratch` gives canvases of the same size for transitions and masks. A deck's
+ * stage (stage.ts): the pages' fills, then `stage`, the stage's picture, under the pages.
  */
 export function drawFrame(
   ctx: Ctx2D,
   scene: PageDraw[],
   pageOf: (planIndex: number) => DrawnPage,
   scratch: Scratch,
+  stage?: Picture | null,
 ): void {
   const { width, height } = ctx.canvas
   ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -504,7 +534,14 @@ export function drawFrame(
   ctx.fillRect(0, 0, width, height)
   for (const draw of scene) {
     const page = pageOf(draw.page)
-    if (!draw.transition) {
+    if (draw.under) {
+      for (const f of draw.under.fills) {
+        const fill = pageOf(f.page).backdrop
+        if (fill) drawPicture(ctx, fill, pageOf(f.page).placement, f.alpha)
+      }
+      if (stage) drawPicture(ctx, stage, page.placement, 1)
+    }
+    if (!draw.transition && !draw.plane) {
       drawPage(ctx, draw, page, scratch)
       continue
     }
@@ -515,6 +552,7 @@ export function drawFrame(
     b.ctx.globalCompositeOperation = 'source-over'
     b.ctx.clearRect(0, 0, width, height)
     drawPage(b.ctx, draw, page, scratch)
-    drawTransition(ctx, b.canvas, draw.transition, draw.origin, page)
+    if (draw.plane) drawPlane(ctx, b.canvas, draw.plane, page)
+    else drawTransition(ctx, b.canvas, draw.transition!, draw.origin, page)
   }
 }

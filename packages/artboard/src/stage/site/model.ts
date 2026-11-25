@@ -4,4 +4,4 @@
 import { kind } from '../model/index'
 import { startStage } from './runtime'
 
-startStage(kind)
+startStage(kind, undefined, 'model')

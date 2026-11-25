@@ -7,7 +7,7 @@
  * transition, the slides laid out by the kind's planes, the builds held until it arrives), a
  * website page from its scroll. Our own code: no third-party animation library.
  */
-import type { Stage } from '../../types-stage'
+import type { Stage, StageKind } from '../../types-stage'
 import type { StageKindModule, StageLayer } from '../kind'
 import { scrollT } from '../driver'
 import { playStageMove } from '../play'
@@ -24,6 +24,8 @@ export interface StageData {
   height: number
   /** a website: each section's still (its address), for reduced motion */
   stills?: string[]
+  /** a deck: each stop's slide fill (CSS), painted under the live layer */
+  fills?: string[]
 }
 
 /** the deck runtime's event on every slide change (export/html/shells.ts DECK_RUNTIME) */
@@ -53,6 +55,27 @@ export function readStageData(doc: Document = document): StageData | null {
   }
 }
 
+/**
+ * Every stage on the page with the root it belongs to: the page's own (`#gladoffice-stage`,
+ * the document), or each page's of a single file of several pages (`[data-gladoffice-stage]`,
+ * its `[data-html-page]` root)
+ */
+export function readStageBlocks(
+  doc: Document = document,
+): { data: StageData; root: Document | HTMLElement }[] {
+  const out: { data: StageData; root: Document | HTMLElement }[] = []
+  for (const node of doc.querySelectorAll('#gladoffice-stage, [data-gladoffice-stage]')) {
+    try {
+      const data = JSON.parse(node.textContent ?? '') as StageData
+      const root = node.id ? doc : node.closest<HTMLElement>('[data-html-page]')
+      if (root) out.push({ data, root })
+    } catch {
+      // a broken block is left out
+    }
+  }
+  return out
+}
+
 /** a frame-filling layer host, first in `parent` (behind what follows) */
 function layerHost(parent: HTMLElement, width: number, height: number): HTMLElement {
   const host = parent.ownerDocument.createElement('div')
@@ -61,6 +84,34 @@ function layerHost(parent: HTMLElement, width: number, height: number): HTMLElem
   host.style.cssText = `position:absolute;left:0;top:0;width:${width}px;height:${height}px;overflow:hidden;pointer-events:none`
   parent.prepend(host)
   return host
+}
+
+/**
+ * The slides' fills under a deck's live layer (page fill, stage, elements, as Present draws
+ * them; the slides' own are transparent while the layer draws): the fill of the stop at or
+ * before t, and the next one's over it by the move's progress
+ */
+function fillHost(parent: HTMLElement, data: StageData): ((t: number) => void) | null {
+  const fills = data.fills
+  if (!fills?.length) return null
+  const box = parent.ownerDocument.createElement('div')
+  box.className = 'gladoffice-stage-fills'
+  box.setAttribute('aria-hidden', 'true')
+  box.style.cssText = `position:absolute;left:0;top:0;width:${data.width}px;height:${data.height}px;pointer-events:none`
+  const [under, over] = [0, 1].map(() => {
+    const el = parent.ownerDocument.createElement('div')
+    el.style.cssText = 'position:absolute;inset:0'
+    box.append(el)
+    return el
+  })
+  parent.prepend(box)
+  return (t) => {
+    const a = Math.max(0, Math.min(fills.length - 1, Math.floor(t)))
+    const b = Math.min(fills.length - 1, a + 1)
+    under!.style.background = fills[a] ?? 'transparent'
+    over!.style.background = fills[b] ?? 'transparent'
+    over!.style.opacity = String(b > a ? Math.max(0, Math.min(1, t - a)) : 0)
+  }
 }
 
 /** a deck: the layer behind the slides, a move on every slide change */
@@ -77,13 +128,15 @@ export function runDeck(kind: StageKindModule, data: StageData, doc: Document = 
     reduced,
     light: lightMode(),
   })
-  // the live layer draws: the slides' stills step aside
+  const fill = fillHost(stageBox, data)
+  // the live layer draws: the slides' stills and fills step aside
   stageBox.classList.add('gladoffice-stage-live')
   let at = Math.max(
     0,
     slides.findIndex((s) => s.classList.contains('is-current')),
   )
   layer.draw(at)
+  fill?.(at)
   let abort: AbortController | null = null
   const clear = () => {
     for (const s of slides) {
@@ -99,7 +152,11 @@ export function runDeck(kind: StageKindModule, data: StageData, doc: Document = 
     clear()
     const start = from >= 0 ? at : to
     at = to
-    if (reduced || start === to) return layer.draw(to)
+    if (reduced || start === to) {
+      layer.draw(to)
+      fill?.(to)
+      return
+    }
     const controller = (abort = new AbortController())
     hold(
       playStageMove({
@@ -110,7 +167,8 @@ export function runDeck(kind: StageKindModule, data: StageData, doc: Document = 
         to,
         reduced,
         signal: controller.signal,
-        onPlanes(shots) {
+        onPlanes(shots, t) {
+          fill?.(t)
           const shown = new Set(shots.map((p) => p.index))
           for (const [i, s] of slides.entries()) {
             const shot = shots.find((p) => p.index === i)
@@ -132,18 +190,38 @@ export function runDeck(kind: StageKindModule, data: StageData, doc: Document = 
   return layer
 }
 
+/**
+ * A kind's parts that move on the page's scroll timeline where the browser has one (2.5):
+ * written for the layer in `host` at load and on every resize; false where it has none
+ */
+export type ScrollLinked = (
+  host: HTMLElement,
+  track: Track,
+  tops: readonly number[],
+  max: number,
+  light: boolean,
+) => boolean
+
 /** a website page: a sticky backdrop the viewport's size, the camera on the scroll */
-export function runSite(kind: StageKindModule, data: StageData, doc: Document = document) {
-  const backdrop = doc.querySelector<HTMLElement>('.gladoffice-stage-backdrop')
+export function runSite(
+  kind: StageKindModule,
+  data: StageData,
+  doc: Document = document,
+  linked?: ScrollLinked,
+  /** a single file's page root holding this stage's backdrop and sections */
+  root: Document | HTMLElement = doc,
+) {
+  const backdrop = root.querySelector<HTMLElement>('.gladoffice-stage-backdrop')
   const sections = data.stops
-    .map((s) => doc.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(s.id)}"]`))
+    .map((s) => root.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(s.id)}"]`))
     .filter((el): el is HTMLElement => !!el)
   if (!backdrop || !sections.length) return
   const still = backdrop.querySelector<HTMLImageElement>('img')
   const win = doc.defaultView!
   let tops: number[] = []
+  let max = 0
   const measure = () => {
-    const max = doc.documentElement.scrollHeight - win.innerHeight
+    max = doc.documentElement.scrollHeight - win.innerHeight
     tops = sections.map((el) => Math.min(max, el.getBoundingClientRect().top + win.scrollY))
   }
   measure()
@@ -162,12 +240,15 @@ export function runSite(kind: StageKindModule, data: StageData, doc: Document = 
     win.addEventListener('resize', () => (measure(), cut()))
     return cut()
   }
-  const layer: StageLayer = kind.mount(layerHost(backdrop, ...size(frame())), data.stage, track, {
+  const light = lightMode()
+  const host = layerHost(backdrop, ...size(frame()))
+  const layer: StageLayer = kind.mount(host, data.stage, track, {
     ...frame(),
     mode: 'show',
     reduced: false,
-    light: lightMode(),
+    light,
   })
+  linked?.(host, track, tops, max, light)
   if (still) still.style.visibility = 'hidden'
   let lastScroll = -1
   let movedAt = 0
@@ -190,10 +271,11 @@ export function runSite(kind: StageKindModule, data: StageData, doc: Document = 
     measure()
     const f = frame()
     track = stageTrack(data.stage, data.stops, f)
-    const host = backdrop.querySelector<HTMLElement>('.gladoffice-stage-layer')
-    if (host) ((host.style.width = `${f.width}px`), (host.style.height = `${f.height}px`))
+    host.style.width = `${f.width}px`
+    host.style.height = `${f.height}px`
     layer.resize(f.width, f.height)
     layer.update(data.stage, track)
+    linked?.(host, track, tops, max, light)
     request()
   }
   if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(doc.body)
@@ -204,10 +286,19 @@ export function runSite(kind: StageKindModule, data: StageData, doc: Document = 
 
 const size = (f: { width: number; height: number }) => [f.width, f.height] as const
 
-/** start the page's stage with its kind, once the page has loaded */
-export function startStage(kind: StageKindModule): void {
-  const data = readStageData()
-  if (!data) return
-  if (data.host === 'deck') runDeck(kind, data)
-  else runSite(kind, data)
+/**
+ * Start the page's stages of kind `name` (each runtime runs its own kind's; without a name,
+ * every stage), once the page has loaded
+ */
+export function startStage(
+  kind: StageKindModule,
+  linked?: ScrollLinked,
+  name?: StageKind,
+  doc: Document = document,
+): void {
+  for (const { data, root } of readStageBlocks(doc)) {
+    if (name && data.stage.kind !== name) continue
+    if (data.host === 'deck') runDeck(kind, data, doc)
+    else runSite(kind, data, doc, linked, root)
+  }
 }
