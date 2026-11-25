@@ -6,20 +6,15 @@
 import { unzipSync } from 'fflate'
 import { resolveTarget } from './package'
 import { attr, children, localName, parse, textOf, type El } from './xml'
+import { DOC_INFO_FIELDS, type DocInfo, type DocInfoField } from './doc-info-fields'
 
-export const DOC_INFO_FIELDS = [
-  'title',
-  'author',
-  'subject',
-  'keywords',
-  'category',
-  'comments',
-  'company',
-] as const
-export type DocInfoField = (typeof DOC_INFO_FIELDS)[number]
-/** the fields with a value; an absent or empty field has none */
-export type DocInfo = Partial<Record<DocInfoField, string>>
-
+export {
+  DOC_INFO_FIELDS,
+  cleanDocInfo,
+  sameDocInfo,
+  type DocInfo,
+  type DocInfoField,
+} from './doc-info-fields'
 const DC = 'http://purl.org/dc/elements/1.1/'
 const CP = 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties'
 const EP = 'http://schemas.openxmlformats.org/officeDocument/2006/extended-properties'
@@ -46,17 +41,6 @@ export const DOC_INFO_PLACES: Record<DocInfoField, DocInfoPlace> = {
 
 /** the relationship type (its last segment) of each properties part */
 export const PROPERTY_PARTS = { core: 'core-properties', app: 'extended-properties' } as const
-
-/** Two Infos say the same: every field equal, an empty one equal to an absent one. */
-export const sameDocInfo = (a: DocInfo, b: DocInfo): boolean =>
-  DOC_INFO_FIELDS.every((field) => (a[field] ?? '') === (b[field] ?? ''))
-
-/** The Info without its empty fields, in field order. */
-export function cleanDocInfo(info: DocInfo): DocInfo {
-  const out: DocInfo = {}
-  for (const field of DOC_INFO_FIELDS) if (info[field]) out[field] = info[field]
-  return out
-}
 
 /** the namespace of an element's own prefix */
 const nsOf = (el: El) => {
