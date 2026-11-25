@@ -1,12 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The stage in the HTML export (docs/spec/slides-stage.md, 5), with the placeholder kind.
+// The stage in the HTML export (docs/spec/slides-stage.md, 5), with a test kind.
 import { describe, expect, it, vi } from 'vitest'
 import { createDocument, createPage, createShape, createText } from '../../utils/factory'
 import type { ArtboardDocument } from '../../types'
 import { exportHtmlFiles, htmlPageFiles } from '../../export/html/bundle'
 import { withStage } from './export'
 import { readStageData, type StageData } from './runtime'
+
+// a test kind with a fixed still: the real kinds draw with a canvas (a road) or as SVG (a
+// strip); the exports' handling of each still's type is what these tests check
+const testKind = vi.hoisted(() => ({ still: '' }))
+vi.mock('../load', async () => {
+  const { placeholderKind } = await import('../placeholder')
+  return {
+    loadStageKind: async () => ({
+      ...placeholderKind,
+      still: async () =>
+        testKind.still ||
+        (await placeholderKind.still({} as never, {} as never, 0, { width: 1, height: 1 })),
+    }),
+  }
+})
 
 function deck(): ArtboardDocument {
   const doc = { ...createDocument({ width: 800, height: 450 }), kind: 'deck' as const }
@@ -60,6 +75,21 @@ describe('the stage in the HTML export', () => {
     )
     expect(single.get('index.html')).toContain('<script type="module">/* stage-strip */</script>')
     expect([...single.keys()]).toEqual(['index.html'])
+  })
+
+  it("a strip's SVG still stays a data URL in its img, never a file of the site", async () => {
+    testKind.still = `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg"/>')}`
+    try {
+      const files = await exportHtmlFiles(deck(), 'deck')
+      const page = new DOMParser().parseFromString(files.get('index.html') as string, 'text/html')
+      const srcs = [...page.querySelectorAll('[data-stage-still]')].map((i) =>
+        i.getAttribute('src'),
+      )
+      expect(srcs).toEqual([testKind.still, testKind.still])
+      expect([...files.keys()].some((k) => k.startsWith('assets/stage-'))).toBe(false)
+    } finally {
+      testKind.still = ''
+    }
   })
 
   it('a deck without a stage writes nothing of it', async () => {

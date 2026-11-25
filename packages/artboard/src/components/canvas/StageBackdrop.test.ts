@@ -80,7 +80,9 @@ describe('the render hook', () => {
     await vi.waitFor(() => expect(backdrop.querySelector('img')).not.toBeNull())
     // between the background picture and the elements: the backdrop comes first
     expect(backdrop.parentElement!.firstElementChild).toBe(backdrop)
-    expect(backdrop.querySelector('img')!.getAttribute('src')).toMatch(/^data:image\/png;base64,/)
+    expect(backdrop.querySelector('img')!.getAttribute('src')).toMatch(
+      /^data:image\/(png|svg\+xml)[;,]/,
+    )
     void unmount(app2)
   })
 
