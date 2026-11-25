@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: Apache-2.0
+// The SVG asset library as the platformer's panel reads it (docs/spec/slides-stage.md, 4.3):
+// through the host's `svgSamples` capability, loaded when Stage mode opens the panel.
+import { svgSamples, type SvgAsset } from '../../../host/capabilities'
+import { locale } from '../../../i18n/locale.svelte'
+import type { StripStyle } from '../../../stage/strip/themes'
+
+let list: Promise<SvgAsset[]> | null = null
+
+/** every library asset, names in the reader's language (once per session) */
+export function libraryAssets(): Promise<SvgAsset[]> {
+  list ??= svgSamples().then((m) => m.loadSvgAssets(locale.current))
+  return list
+}
+
+const texts = new Map<string, Promise<string | undefined>>()
+
+/** a library asset's SVG by id; undefined when the library has no such asset */
+export function readAsset(id: string): Promise<string | undefined> {
+  let text = texts.get(id)
+  if (!text) {
+    text = (async () => {
+      const asset = (await libraryAssets()).find((a) => a.id === id)
+      if (!asset) return undefined
+      const { bytes } = await (await svgSamples()).fetchSvgAsset(asset)
+      return new TextDecoder().decode(bytes)
+    })().catch(() => undefined)
+    texts.set(id, text)
+  }
+  return text
+}
+
+/** the library's pieces of a style matching `query` (no people; pixel: the platformer set) */
+export async function searchPieces(query: string, style: StripStyle): Promise<SvgAsset[]> {
+  const { searchSvgAssets } = await svgSamples()
+  return searchSvgAssets(await libraryAssets(), query)
+    .filter((a) => a.style === style && !a.id.startsWith('people-'))
+    .filter((a) => style !== 'pixel' || a.id.includes('-pf-'))
+    .slice(0, 24)
+}
