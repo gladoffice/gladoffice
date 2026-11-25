@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
-import { formatCellValue } from './number-format'
+import { formatCellValue } from '@gladoffice/sheets-core/number-format'
 
 /// Cell text the way the grid shows a stored value: the number format applied by
 /// `formatCellValue` (numfmt, the library under the grid, with the grid's Excel corrections),
