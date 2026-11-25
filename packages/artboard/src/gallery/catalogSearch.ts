@@ -193,11 +193,29 @@ async function addLexicons(
 }
 
 /**
+ * The templates of `ids` a query names (docs/spec/shell.md, Home › Templates › Search by id):
+ * its id, a template link's id, or its g-number (`g35211`, alone, among words or ending a
+ * partial id), which ends the id after a hyphen.
+ */
+function idMatches(query: string, ids: string[]): string[] {
+  const q = query.trim().toLowerCase()
+  const link = /#\/templates\/([^?#\s]+)/.exec(q)?.[1]
+  let id = q
+  try {
+    if (link) id = decodeURIComponent(link)
+  } catch {}
+  if (ids.includes(id)) return [id]
+  const number = /(?:^|[\s/-])(g\d+)$/.exec(id)?.[1]
+  return number ? ids.filter((each) => each.endsWith(`-${number}`)) : []
+}
+
+/**
  * Ranked ids for `query` in `categories`, with the lexicon shards it needs: the UI
  * language's, English's for a Latin query (style and look terms beyond their names),
  * those of the query's writing systems, and, when a Latin word matches nothing, every
  * Latin-script language (a word typed in another language than the UI's). Only buckets needed by the query are loaded. A library without a lexicon
- * loader searches its supplied resources as they are.
+ * loader searches its supplied resources as they are. The templates the query names by id
+ * come first (`idMatches`); a query of one word that names some is answered from the index alone.
  */
 export async function searchCatalog(
   library: TemplateCatalog,
@@ -205,11 +223,18 @@ export async function searchCatalog(
   lang: string,
   categories = catalogCategories(library),
 ): Promise<string[]> {
+  const scope = new Set(categories)
+  const named = idMatches(
+    query,
+    library.index.flatMap(({ id, category }) => (scope.has(category) ? [id] : [])),
+  )
+  if (named.length && !/\s/.test(query.trim())) return named
   const pending = getCatalogSearch(library, categories)
   const indexed = pending.then((engine) => engine.prepare(query))
+  const withNamed = (ids: string[]) => (named.length ? [...new Set([...named, ...ids])] : ids)
   if (!library.loadLexicon) {
     await indexed
-    return (await pending).search(query)
+    return withNamed((await pending).search(query))
   }
   const [engine] = await Promise.all([
     addLexicons(library, pending, queryLangs(query, lang), query),
@@ -217,5 +242,5 @@ export async function searchCatalog(
   ])
   if (engine.unknownWords(query).some((word) => LATIN.test(word)))
     await addLexicons(library, pending, LATIN_LANGS, query)
-  return engine.search(query)
+  return withNamed(engine.search(query))
 }
