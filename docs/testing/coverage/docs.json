@@ -601,6 +601,16 @@
       "status": "covered"
     },
     {
+      "id": "file.document-properties",
+      "label": "Document properties…",
+      "surface": "file",
+      "defined": "apps/docs/src/renderer/document-commands.ts:85",
+      "tests": [
+        "apps/docs/tests/document-properties.test.ts › Document properties changes the setting and marks the document unsaved"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "file.preferences",
       "label": "Preferences",
       "surface": "file",
@@ -740,6 +750,17 @@
       "tests": [
         "apps/docs/tests/docs-save-as.test.ts › Docs encodes OOXML targets by content type and drops macros only for docx and dotx",
         "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "file.save-as-gladdoc",
+      "label": "GladOffice Document (.gladdoc)",
+      "surface": "file",
+      "defined": "apps/docs/src/web/save-as.ts:35",
+      "tests": [
+        "apps/docs/tests/native-web-entry.test.ts › Save As .gladdoc reopens the tab on the saved file",
+        "e2e/web/docs-save-as-formats.spec.ts › docx saves as .gladdoc and the tab reopens on it; a .gladdoc opens and saves with its ids"
       ],
       "status": "covered"
     },

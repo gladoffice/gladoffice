@@ -1503,6 +1503,17 @@
       "status": "covered"
     },
     {
+      "id": "file-menu.openFolder",
+      "label": "Open folder…",
+      "surface": "file",
+      "defined": "packages/ui/src/FileMenu.svelte",
+      "tests": [
+        "packages/ui/tests/file-menu.test.ts › File lists Open folder… under Open only when the shell offers it",
+        "apps/web/tests/workspace-file-menu.test.ts › the File menu offers Open folder… only in the desktop app"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "file-menu.openWith",
       "label": "Open with",
       "surface": "file",
@@ -1571,6 +1582,16 @@
       "status": "covered"
     },
     {
+      "id": "editor-command.inspect-document",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "apps/web/tests/workspace-versions.test.ts › Inspect document is offered for Word, Excel and PowerPoint files in their editors",
+        "e2e/web/office-hidden-data.spec.ts › Docs inspects and removes hidden data"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "editor-command.leave-editor",
       "surface": "editor-command",
       "defined": "apps/web/src/protocol.ts",
@@ -1605,6 +1626,15 @@
       "defined": "apps/web/src/protocol.ts",
       "tests": [
         "e2e/web/file-menu.spec.ts › File > Open asks for a file from inside an editor"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "editor-command.open-folder",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "apps/web/tests/workspace-file-menu.test.ts › the File menu offers Open folder… only in the desktop app"
       ],
       "status": "covered"
     },

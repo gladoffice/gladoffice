@@ -35,7 +35,7 @@
       "files": [
         "packages/artboard/src/components/dialogs/export-formats.ts"
       ],
-      "pattern": "id: '(pptx)' as const",
+      "pattern": "\\bid: '(pptx)',",
       "prefix": "export-format."
     },
     {
