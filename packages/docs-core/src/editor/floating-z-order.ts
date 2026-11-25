@@ -10,8 +10,10 @@ const EMU_PER_PX = 9525
 /** The wrap mode a shape's box represents, as the Wrap Text dropdown spells it. */
 export function shapeWrapOf(box: TextboxDisplay): ImageWrap | null {
   if (box.behind) return 'behind'
-  if (box.wrapSide === 'left') return 'square-left'
-  if (box.wrapSide === 'right') return 'square-right'
+  // a centred box floats at its centre on one side for display, but its wrap is
+  // Word's plain Square, which the dropdown has no side for
+  if (box.wrapSide === 'left' && !box.wrapCentered) return 'square-left'
+  if (box.wrapSide === 'right' && !box.wrapCentered) return 'square-right'
   if (box.bandBottomPx != null || box.pageBandYPx !== undefined) return 'topBottom'
   // a page-relative top-and-bottom box floats without a flow band (the parser
   // floats one lying in a page margin): it is neither no-wrap nor side-wrapped
@@ -28,6 +30,7 @@ function withWrapFields(box: TextboxDisplay, wrap: ImageWrap | null): TextboxDis
   delete next.noWrap
   delete next.wrapSides
   delete next.wrapSide
+  delete next.wrapCentered
   delete next.wrapEdgePx
   delete next.wrapGapPx
   delete next.bandTopPx

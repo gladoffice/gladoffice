@@ -1884,6 +1884,8 @@ export interface TextboxDisplay {
   wrapSide?: 'left' | 'right'
   wrapEdgePx?: number
   wrapGapPx?: number
+  /** the side-wrapped box is centred (wp:align center): Word's Square wrap, not a side */
+  wrapCentered?: true
   /** band reserved only to keep a following table below the box: empty paragraphs
    *  before that table still sit beside the box (inside the band) like Word */
   bandBeside?: boolean

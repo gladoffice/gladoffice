@@ -16,6 +16,9 @@ export interface SideWrap {
   wrapEdgePx: number
   /** text clearance on the drawing's text side */
   wrapGapPx: number
+  /** a centred drawing (wp:align center) floated at its centred place: Word's Square
+   *  wrap, not a left or right one, for the Wrap Text control */
+  wrapCentered?: true
 }
 
 /**
@@ -51,6 +54,7 @@ export function sideWrapOf(
     wrapSide: side,
     wrapEdgePx: (side === 'right' ? colWEmu - xEmu - widthEmu : xEmu) / EMU_PER_PX,
     wrapGapPx: (side === 'right' ? distL : distR) / EMU_PER_PX,
+    ...(meta.alignH === 'center' ? { wrapCentered: true as const } : {}),
   }
 }
 

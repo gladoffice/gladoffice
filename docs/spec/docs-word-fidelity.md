@@ -202,7 +202,9 @@ Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
 
 - `a hidden anchored shape is not drawn`
 - `a hidden inline picture is not drawn but is kept for save`
-- `a centred square-wrapped text box floats at the column centre`
+- `a centred square-wrapped text box floats at the column centre` (it keeps Word's plain Square
+  wrap in the Wrap Text control: `apps/docs/tests/floating-z-order.test.ts`, `shapeWrapOf reads
+  the mode out of the box fields`)
 - `a thick long-dashed connector keeps its width, dash and own colour`
 - `packages/docs-core/tests/textbox-wordart.test.ts`: `a line shape draws its own width and Word dash pattern`
 - `a vertical line in a group is drawn as a level line turned a quarter at its place`

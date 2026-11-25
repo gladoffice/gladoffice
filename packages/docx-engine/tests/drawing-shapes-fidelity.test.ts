@@ -101,6 +101,8 @@ describe('wp:align on anchored text boxes', () => {
     const colPx = (9026 * 635) / 9525
     expect(box!.wrapSide).toBe('right')
     expect(box!.wrapEdgePx).toBeCloseTo((colPx - 240) / 2, 1)
+    // Word's plain Square wrap: the Wrap Text control shows no side for it
+    expect(box!.wrapCentered).toBe(true)
   })
 })
 
