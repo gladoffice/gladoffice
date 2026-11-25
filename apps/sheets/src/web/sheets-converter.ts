@@ -37,14 +37,14 @@ export const mimeTypeFor = (format: string): string =>
   format === 'gladsheet'
     ? GLADSHEET_MIMETYPE
     : format === 'csv'
-    ? 'text/csv'
-    : format === 'tsv'
-      ? 'text/tab-separated-values'
-      : format === 'json'
-        ? 'application/json'
-        : isConvertedFormat(format)
-          ? CONVERTED_TYPES[format]
-          : XLSX_TYPES[format as 'xlsx' | 'xlsm']
+      ? 'text/csv'
+      : format === 'tsv'
+        ? 'text/tab-separated-values'
+        : format === 'json'
+          ? 'application/json'
+          : isConvertedFormat(format)
+            ? CONVERTED_TYPES[format]
+            : XLSX_TYPES[format as 'xlsx' | 'xlsm']
 
 /** The workbook's own package format: xlsm for a macro-enabled one, else xlsx. */
 export const packageFormat = (name: string): 'xlsx' | 'xlsm' =>
@@ -90,6 +90,9 @@ export function sheetsSaveFormats(
 ): SaveFormat[] {
   const own = macros ? 'xlsm' : packageFormat(name)
   const text = name.split('.').pop()?.toLowerCase()
+  // the text and converter types drop the macros too: the caution after their own notice
+  // (docs/spec/conversions.md, 11)
+  const also = macros ? { macros: true as const } : {}
   return [
     ...(text === 'csv' || text === 'tsv' || text === 'json'
       ? [{ id: text, extensions: [text], mimeType: mimeTypeFor(text) }]
@@ -112,6 +115,7 @@ export function sheetsSaveFormats(
         extensions: [format],
         mimeType: mimeTypeFor(format),
         notice: 'lossy' as const,
+        ...also,
         export: true as const,
       })),
     ...writable.map((id) => ({
@@ -119,6 +123,7 @@ export function sheetsSaveFormats(
       extensions: [id],
       mimeType: CONVERTED_TYPES[id],
       notice: 'converter' as const,
+      ...also,
     })),
   ]
 }

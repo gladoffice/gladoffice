@@ -53,6 +53,19 @@ describe('save as type', () => {
     expect(saveFormatList([])).toBeUndefined()
   })
 
+  it('a format list keeps the macros caution', () => {
+    // a .docm as .odt: the converter notice, and the macros dropped too (conversions.md, 11)
+    const odt = {
+      id: 'odt',
+      extensions: ['odt'],
+      mimeType: 'application/vnd.oasis.opendocument.text',
+      notice: 'converter' as const,
+      macros: true as const,
+    }
+    expect(saveFormatList([odt])).toEqual([odt])
+    expect(saveFormatList([{ ...odt, macros: 'yes' }])).toBeUndefined()
+  })
+
   it('a folder format is kept only where the platform can write folders (docs/spec/gladdoc.md)', () => {
     const file = { id: 'gladdoc', extensions: ['gladdoc'], mimeType: 'application/zip' }
     const folder = { ...file, id: 'gladdoc_folder', folder: true as const }

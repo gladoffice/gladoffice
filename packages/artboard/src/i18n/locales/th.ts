@@ -248,6 +248,7 @@ export default {
   'Smaller file': 'ไฟล์เล็กกว่า',
   'Print & multi-page': 'พิมพ์และหลายหน้า',
   'Re-editable .glad': '.glad แก้ไขซ้ำได้',
+  'Macros are not saved in this format.': 'Macros are not saved in this format.',
   Insert: 'แทรก',
   Edit: 'แก้ไข',
   Arrange: 'จัดเรียง',

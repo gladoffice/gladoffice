@@ -32,7 +32,8 @@ function cut(el: El): void {
 /**
  * The package without its VBA project: the project, the parts only it refers to (its
  * signature, its data) and their relationships and content types go, and the main part
- * takes its family's plain content type. A package without one comes back as the same bytes.
+ * takes its family's plain content type (also when the package had no project). A package
+ * without macros comes back as the same bytes.
  */
 export async function dropMacros(bytes: Uint8Array): Promise<Uint8Array> {
   const { unzipSync, zipSync } = await import('fflate')
@@ -60,8 +61,10 @@ export async function dropMacros(bytes: Uint8Array): Promise<Uint8Array> {
     }
     if (changed) rewritten.set(rels, encoder.encode(doc.head + serialize(doc.root)))
   }
-  if (!removed.size) return bytes
-  const types = parse(decoder.decode(parts['[Content_Types].xml'] ?? new Uint8Array()))
+  const typesText = decoder.decode(parts['[Content_Types].xml'] ?? new Uint8Array())
+  // a macro-enabled package without a VBA project still takes the plain content type
+  if (!removed.size && !Object.keys(PLAIN).some((type) => typesText.includes(type))) return bytes
+  const types = parse(typesText)
   if (types) {
     const left = Object.keys(parts).filter((name) => !removed.has(name))
     for (const node of children(types.root)) {

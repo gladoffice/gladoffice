@@ -100,4 +100,23 @@ describe('dropMacros', () => {
     expect(hasMacros(plain)).toBe(false)
     expect(await dropMacros(plain)).toBe(plain)
   })
+
+  it('dropMacros gives a macro-enabled package without a VBA project its plain content type', async () => {
+    // a .pptm saved by a tool that wrote no macros: the .pptx made of it is still a .pptx
+    const pptm = zipSync({
+      '[Content_Types].xml': strToU8(
+        types(
+          'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml',
+          'ppt/presentation.xml',
+        ),
+      ),
+      '_rels/.rels': strToU8(rels([['rId1', `${OFFICE}/officeDocument`, 'ppt/presentation.xml']])),
+      'ppt/presentation.xml': strToU8('<p:presentation/>'),
+    })
+    const ct = strFromU8(unzipSync(await dropMacros(pptm))['[Content_Types].xml']!)
+    expect(ct).toContain(
+      'ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"',
+    )
+    expect(ct).not.toMatch(/macroEnabled/)
+  })
 })

@@ -108,20 +108,7 @@
         {
           "id": "xlsx",
           "ext": "xlsx",
-          "via": "save",
-          "from": [
-            "xlsx",
-            "csv",
-            "tsv",
-            "gladsheet",
-            "xls",
-            "ods",
-            "xltx",
-            "xltm",
-            "xlsb",
-            "numbers",
-            "json"
-          ]
+          "via": "save"
         },
         {
           "id": "gladsheet",
@@ -187,7 +174,7 @@
           "id": "pptx",
           "ext": "pptx",
           "via": "save",
-          "from": ["pptx", "ppt", "potx", "odp", "key"]
+          "from": ["pptx", "pptm", "ppt", "potx", "odp", "key"]
         },
         {
           "id": "ppt",

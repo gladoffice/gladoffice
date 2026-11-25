@@ -116,6 +116,32 @@ it("a lossy type's notice names what it loses: text, picture, sound, video or 3D
     )
 })
 
+it('a type that also drops the macros shows the macros caution after its own', async () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  const format = {
+    id: 'odt',
+    extensions: ['odt'],
+    mimeType: 'application/vnd.oasis.opendocument.text',
+    notice: 'converter' as const,
+    macros: true as const,
+  }
+  void askSaveFormat('a.docm', [format], undefined, 'docs').catch(() => {})
+  flushSync()
+  const text = target.querySelector('.save-format-notice')?.textContent?.trim()
+  expect(text).toMatch(/ Macros are not saved in this format\.$/)
+  expect(text!.length).toBeGreaterThan('Macros are not saved in this format.'.length)
+  // the macros notice alone is not said twice
+  dialogs.saveFormat!.answer(undefined)
+  void askSaveFormat('a.docm', [{ ...format, notice: 'macros' as const }], undefined, 'docs').catch(
+    () => {},
+  )
+  flushSync()
+  expect(target.querySelector('.save-format-notice')?.textContent?.trim()).toBe(
+    'Macros are not saved in this format.',
+  )
+})
+
 it("Audio's 24-bit FLAC has its own label beside the 24-bit WAV", async () => {
   const target = document.body.appendChild(document.createElement('div'))
   component = mount(Dialogs, { target })

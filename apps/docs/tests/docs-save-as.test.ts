@@ -112,6 +112,25 @@ it('Docs save formats list OOXML, text and converter formats with their notices'
   expect(docsSaveFormats('rtf', { macros: false }).map((format) => format.id)).toContain('rtf')
 })
 
+it('Docs save formats add the macros caution to the converter and text types of a document with macros', () => {
+  const listed = (source: Parameters<typeof docsSaveFormats>[0], macros: boolean) =>
+    docsSaveFormats(source, { macros, canExport: () => true })
+  const caution = (formats: ReturnType<typeof listed>) =>
+    formats.filter((format) => format.macros).map((format) => format.id)
+  // the converter and text types keep their own notice and drop the macros too
+  expect(caution(listed('docm', true))).toEqual(['doc', 'odt', 'rtf', 'txt', 'md', 'html'])
+  expect(listed('docm', true).find((format) => format.id === 'odt')?.notice).toBe('converter')
+  // docx and dotx say it as their notice; docm, dotm and .gladdoc keep the macros
+  expect(caution(listed('docm', true))).not.toContain('docx')
+  // a .gladdoc that holds macros (docs/spec/gladdoc.md, Macros) lists docx with the notice
+  const gladdoc = listed('gladdoc', true)
+  expect(gladdoc.find((format) => format.id === 'docx')?.notice).toBe('macros')
+  expect(gladdoc.find((format) => format.id === 'docm')?.notice).toBeUndefined()
+  expect(caution(gladdoc)).toEqual(['doc', 'odt', 'rtf', 'txt', 'md', 'html'])
+  // a document without macros has no caution
+  expect(caution(listed('docx', false))).toEqual([])
+})
+
 it('the text types are copies unless they are the document’s own format', () => {
   const copies = (source: Parameters<typeof docsSaveFormats>[0]) =>
     docsSaveFormats(source, { macros: false, canExport: () => true })

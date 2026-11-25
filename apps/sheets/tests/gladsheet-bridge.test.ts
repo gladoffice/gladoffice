@@ -21,7 +21,11 @@ const worker = vi.hoisted(() => ({
   planned: new Uint8Array([9, 9]) as Uint8Array,
 }))
 const codec = vi.hoisted(() => ({
-  encoded: [] as { xlsx: Uint8Array; previous: string | undefined; reviewed: boolean | undefined }[],
+  encoded: [] as {
+    xlsx: Uint8Array
+    previous: string | undefined
+    reviewed: boolean | undefined
+  }[],
 }))
 
 vi.mock('@gladoffice/gladsheet', async (importOriginal) => {
@@ -182,7 +186,11 @@ describe('.gladsheet in Sheets (docs/spec/gladsheet.md)', () => {
   it('saving a .gladsheet carries the row ids of the opened file', async () => {
     const { bridge } = await mount(gladsheet())
     const saved = await bridge.save()
-    expect(saved).toMatchObject({ id: 'Budget.gladsheet', name: 'Budget.gladsheet', mimeType: MIME })
+    expect(saved).toMatchObject({
+      id: 'Budget.gladsheet',
+      name: 'Budget.gladsheet',
+      mimeType: MIME,
+    })
     // the editor's xlsx, encoded against the opened files, marked reviewed by a person's save
     expect(codec.encoded).toEqual([
       { xlsx: new Uint8Array([9, 9]), previous: 'opened', reviewed: true },
@@ -280,7 +288,9 @@ describe('macros (docs/spec/gladsheet.md, Macros)', () => {
     // a workbook without them lists only its own package format, without a notice
     const plain = await mount(gladsheet())
     expect(plain.bridge.saveFormats().map((format) => format.id)).not.toContain('xlsm')
-    expect(plain.bridge.saveFormats().find((format) => format.id === 'xlsx')?.notice).toBeUndefined()
+    expect(
+      plain.bridge.saveFormats().find((format) => format.id === 'xlsx')?.notice,
+    ).toBeUndefined()
     plain.bridge.dispose()
   })
 
@@ -297,6 +307,22 @@ describe('macros (docs/spec/gladsheet.md, Macros)', () => {
     expect(xlsm.name).toBe('Macros.xlsm')
     expect(Object.keys(unzipSync(xlsm.bytes))).toContain('xl/vbaProject.bin')
     bridge.dispose()
+  })
+
+  it('a workbook with macros adds the macros caution to the text and converter types', async () => {
+    // docs/spec/conversions.md, 11: their own notice, and the macros dropped too
+    const { sheetsSaveFormats } = await import('../src/web/sheets-converter')
+    const caution = (macros: boolean) =>
+      sheetsSaveFormats('Book.xlsm', ['xls', 'ods'], macros)
+        .filter((format) => format.macros)
+        .map((format) => format.id)
+    expect(caution(true)).toEqual(['json', 'csv', 'tsv', 'xls', 'ods'])
+    const formats = sheetsSaveFormats('Book.xlsm', ['xls', 'ods'], true)
+    expect(formats.find((format) => format.id === 'csv')?.notice).toBe('lossy')
+    expect(formats.find((format) => format.id === 'xls')?.notice).toBe('converter')
+    // xlsx says it as its notice; xlsm and .gladsheet keep the macros
+    expect(formats.find((format) => format.id === 'xlsx')).not.toHaveProperty('macros')
+    expect(caution(false)).toEqual([])
   })
 })
 

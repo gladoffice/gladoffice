@@ -71,6 +71,10 @@
       ? (lossyNotices[format.mimeType.split('/')[0]!] ?? notices.lossy)
       : format.notice && notices[format.notice]
   const chosenNotice = $derived(chosenFormat && noticeKey(chosenFormat))
+  // a type that also drops the macros says so after its own caution (conversions.md, 11)
+  const chosenMacros = $derived(
+    !!chosenFormat?.macros && chosenFormat.notice !== 'macros' ? notices.macros : undefined,
+  )
   // a dialog that serves one editor fills its primary button with that kind's colour
   // (shell.md, UI consistency); the kind's class sets --file-color (home.css)
   const kindClass = (kind: string | undefined) => (kind ? `kind-dialog ${kind}` : '')
@@ -85,7 +89,8 @@
   <form method="dialog">
     <div class="gladoffice-dialog-header">
       <h2 class="gladoffice-dialog-title">{t('closeTitle')}</h2>
-      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}
+      ></button>
     </div>
     <p id="close-message">{dialogs.close ? t('closeMessage', { name: dialogs.close.name }) : ''}</p>
     <div class="gladoffice-dialog-actions">
@@ -105,7 +110,8 @@
   <form method="dialog">
     <div class="gladoffice-dialog-header">
       <h2 class="gladoffice-dialog-title">{t('saveReadyTitle')}</h2>
-      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}
+      ></button>
     </div>
     <p id="save-ready-message">
       {dialogs.saveReady ? t('saveReadyPrompt', { name: dialogs.saveReady.name }) : ''}
@@ -139,7 +145,8 @@
   <form method="dialog">
     <div class="gladoffice-dialog-header">
       <h2 id="confirm-title" class="gladoffice-dialog-title">{dialogs.confirm?.title ?? ''}</h2>
-      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}
+      ></button>
     </div>
     <p id="confirm-message">{dialogs.confirm?.message ?? ''}</p>
     <div class="gladoffice-dialog-actions">
@@ -177,8 +184,10 @@
     </p>
     <div class="gladoffice-dialog-actions">
       <button value="cancel" data-command="dialog.library-use.cancel">{t('cancel')}</button>
-      <button value="overwrite" class="library-use-overwrite" data-command="dialog.library-use.overwrite"
-        >{t('libraryUseOverwrite')}</button
+      <button
+        value="overwrite"
+        class="library-use-overwrite"
+        data-command="dialog.library-use.overwrite">{t('libraryUseOverwrite')}</button
       >
       <!-- svelte-ignore a11y_autofocus -->
       <button
@@ -202,7 +211,8 @@
   <form method="dialog">
     <div class="gladoffice-dialog-header">
       <h2 id="bridge-title" class="gladoffice-dialog-title">{t('bridgeAskTitle')}</h2>
-      <button data-close value="deny" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="deny" class="gladoffice-dialog-close" aria-label={t('close')}
+      ></button>
     </div>
     <p id="bridge-message">
       {dialogs.bridge ? t('bridgeAskMessage', { name: dialogs.bridge.name }) : ''}
@@ -226,7 +236,8 @@
   <form method="dialog" class="gladoffice-form">
     <div class="gladoffice-dialog-header">
       <h2 id="save-format-title" class="gladoffice-dialog-title">{t('saveFormatTitle')}</h2>
-      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}
+      ></button>
     </div>
     {#if dialogs.saveFormat}
       {@const request = dialogs.saveFormat}
@@ -247,7 +258,10 @@
         >
       </div>
       <p class="save-format-notice" role="status">
-        {chosenNotice ? t(chosenNotice) : ''}
+        {[chosenNotice, chosenMacros]
+          .filter((key) => key !== undefined)
+          .map((key) => t(key))
+          .join(' ')}
       </p>
     {/if}
     <div class="gladoffice-dialog-actions">
