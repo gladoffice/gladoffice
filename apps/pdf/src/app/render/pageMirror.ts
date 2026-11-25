@@ -19,7 +19,7 @@ import { pdfiumSource } from '@/engine/pdfium/module';
 import { renderPage, type RenderedBitmap } from '@/engine/pdfium/render';
 import { searchPage, type SearchHit } from '@/engine/pdfium/textsel';
 import type { SearchOptions } from '@/engine/pdfium/mirror';
-import { createPdfiumWorker, type PdfiumWorker } from '@/engine/pdfium/worker-client';
+import type { PdfiumWorker } from '@/engine/pdfium/worker-client';
 
 /** the worker's slot holding the copy of the open document */
 const VIEW = 'view';
@@ -57,27 +57,37 @@ function openCopy(): void {
     });
 }
 
-/**
- * Start the worker. Its client is under 1 KB and part of this module's chunk (a request of
- * its own cost more than it saves; quality.md, Budgets); the worker's own code loads with
- * the Worker.
- */
+let loading: Promise<void> | null = null;
+
+/** Load the worker's client (a part of its own, not in the opening) and start it. */
 function start(): Promise<void> {
   starting = null;
   if (worker || pageThreadOnly || !mirrored) return Promise.resolve();
-  try {
-    worker = createPdfiumWorker();
-  } catch {
-    worker = null;
-  }
-  if (worker) openCopy();
-  else pageThreadOnly = true;
-  return Promise.resolve();
+  loading ??= import('@/engine/pdfium/worker-client')
+    .then(
+      ({ createPdfiumWorker }) => {
+        if (worker || pageThreadOnly || !mirrored) return;
+        try {
+          worker = createPdfiumWorker();
+        } catch {
+          worker = null;
+        }
+        if (worker) openCopy();
+        else pageThreadOnly = true;
+      },
+      () => {
+        pageThreadOnly = true;
+      },
+    )
+    .finally(() => {
+      loading = null;
+    });
+  return loading;
 }
 
 /** Start the worker when the page is next idle: the opening's first pages need no wait. */
 function startWhenIdle(): void {
-  if (starting || worker || pageThreadOnly) return;
+  if (starting || loading || worker || pageThreadOnly) return;
   const idle = (globalThis as { requestIdleCallback?: typeof requestIdleCallback })
     .requestIdleCallback;
   if (typeof idle === 'function') {
