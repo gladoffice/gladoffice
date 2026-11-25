@@ -11,5 +11,5 @@ export default {
   unavailable: 'ยังใช้ในส่วนนี้ไม่ได้',
   runCommand: 'เรียกใช้คำสั่ง',
   quickAccess: 'เข้าถึงด่วน',
-  saveAsType: 'Save as {format}',
+  saveAsType: 'บันทึกเป็น {format}',
 } satisfies Record<keyof typeof en, string>

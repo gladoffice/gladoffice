@@ -495,10 +495,10 @@ export const id = {
   appOpenFailed: 'Tidak dapat membuka buku kerja.',
   appCsvCut:
     'Hanya sebagian file ini yang dibuka: satu sheet dapat memuat maksimal 1.048.576 baris dan 16.384 kolom.',
-  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetInvalid: 'Spreadsheet GladOffice ini tidak dapat dibaca: {details}',
   appGladsheetReview:
-    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
-  appGladsheetReviewMore: '{cells} and {n} more',
+    'Buku kerja ini telah digabungkan di git. Periksa baris dan rumus berikut: {cells}. Saat Anda menyimpan buku kerja, item tersebut akan ditandai sebagai sudah diperiksa.',
+  appGladsheetReviewMore: '{cells} dan {n} lainnya',
   appPageSetupNeedsFile: 'Buka file XLSX dahulu — pengaturan halaman disimpan ke file.',
   appPageSetupRecorded: '{note} — simpan dengan ⌘S.',
   appOrientationPortrait: 'Orientasi: potret',

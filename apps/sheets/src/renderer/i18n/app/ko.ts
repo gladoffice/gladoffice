@@ -498,10 +498,10 @@ export const ko = {
   appOpened: '{name}을(를) 열었습니다 — 셀 편집은 ⌘S로 파일에 저장합니다.',
   appOpenFailed: '통합 문서를 열 수 없습니다.',
   appCsvCut: '파일의 일부만 열었습니다. 시트에는 최대 1,048,576행과 16,384열을 담을 수 있습니다.',
-  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetInvalid: '이 GladOffice 통합 문서를 읽을 수 없습니다: {details}',
   appGladsheetReview:
-    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
-  appGladsheetReviewMore: '{cells} and {n} more',
+    '이 통합 문서는 git에서 병합되었습니다. 다음 행과 수식을 확인하세요: {cells}. 통합 문서를 저장하면 해당 항목이 검토 완료로 표시됩니다.',
+  appGladsheetReviewMore: '{cells} 외 {n}건',
   appPageSetupNeedsFile: '먼저 XLSX 파일을 여십시오. 페이지 설정은 파일에 저장됩니다.',
   appPageSetupRecorded: '{note} — ⌘S로 저장합니다.',
   appOrientationPortrait: '인쇄 방향: 세로',

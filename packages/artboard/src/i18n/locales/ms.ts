@@ -249,7 +249,7 @@ export default {
   'Smaller file': 'Fail lebih kecil',
   'Print & multi-page': 'Cetak & berbilang halaman',
   'Re-editable .glad': '.glad boleh diedit semula',
-  'Macros are not saved in this format.': 'Macros are not saved in this format.',
+  'Macros are not saved in this format.': 'Makro tidak disimpan dalam format ini.',
   Insert: 'Sisip',
   Edit: 'Edit',
   Arrange: 'Atur',

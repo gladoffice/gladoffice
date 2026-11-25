@@ -520,10 +520,10 @@ export const ja = {
   appOpened: '{name}を開きました — セルの編集は ⌘Sでファイルに保存されます。',
   appOpenFailed: 'ブックを開けません。',
   appCsvCut: 'ファイルの一部のみを開きました。シートの上限は1,048,576行、16,384列です。',
-  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetInvalid: 'このGladOfficeブックを読み込めません：{details}',
   appGladsheetReview:
-    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
-  appGladsheetReviewMore: '{cells} and {n} more',
+    'このブックはgitでマージされました。次の行と数式を確認してください：{cells}。ブックを保存すると、これらの項目が確認済みになります。',
+  appGladsheetReviewMore: '{cells}ほか{n}件',
   appPageSetupNeedsFile: '先にXLSXファイルを開いてください。ページ設定はファイルに保存されます。',
   appPageSetupRecorded: '{note} — ⌘Sで保存します。',
   appOrientationPortrait: '印刷の向き：縦',

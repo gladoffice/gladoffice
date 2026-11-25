@@ -11,5 +11,5 @@ export default {
   unavailable: '지금은 여기에서 사용할 수 없음',
   runCommand: '명령 실행',
   quickAccess: '빠른 실행',
-  saveAsType: 'Save as {format}',
+  saveAsType: '{format} 형식으로 저장',
 } satisfies Record<keyof typeof en, string>

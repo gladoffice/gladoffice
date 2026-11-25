@@ -249,7 +249,7 @@ export default {
   'Smaller file': 'Tệp nhỏ hơn',
   'Print & multi-page': 'In ấn & nhiều trang',
   'Re-editable .glad': '.glad có thể chỉnh sửa lại',
-  'Macros are not saved in this format.': 'Macros are not saved in this format.',
+  'Macros are not saved in this format.': 'Định dạng này không lưu macro.',
   Insert: 'Chèn',
   Edit: 'Chỉnh sửa',
   Arrange: 'Sắp xếp',
