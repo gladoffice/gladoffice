@@ -39,7 +39,7 @@ import { docxRows, fileId, parseManifest, stratifiedSample } from '../select.mjs
 import { lastLogRows as lastRows } from '../word-ref.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-export const KIT_COLUMNS = ['id', 'path', 'sha256', 'bytes', 'file', 'pdf']
+const KIT_COLUMNS = ['id', 'path', 'sha256', 'bytes', 'file', 'pdf']
 /** a bare file name: it may not lead out of docs/ or out/ */
 const BARE_NAME = /^(?!\.+$)[^\\/:*?"<>|]+$/
 /** what an import takes from the kit's out/ folder besides the PDFs of the manifest */
