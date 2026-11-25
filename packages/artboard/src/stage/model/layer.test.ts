@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The 3D object's layer, stills and posters (docs/spec/slides-stage.md, 2.2 and 3.2). WebGL is
+// not in jsdom: the poster's drawing function is a fake.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { toBase64 } from '@gladoffice/platform/base64'
+import { editor } from '../../store/editorStore.svelte'
+import { clearPosterCache } from '../../model3d/poster'
+import type { ArtboardDocument } from '../../types'
+import type { ModelStage } from '../../types-stage'
+import { createDocument, createPage } from '../../utils/factory'
+import { setStageStop, stageOf, stageStops } from '../edit'
+import { stageTrack } from '../track'
+import { kind } from './index'
+import { poseKey } from './pose'
+import { refreshStagePosters } from './refresh'
+
+const drawn = vi.hoisted(() => ({ count: 0 }))
+vi.mock('@gladoffice/scene3d-core/embed/draw', () => ({
+  drawPoster: async () => {
+    drawn.count++
+    return new Uint8Array([0x89, 0x50, 0x4e, 0x47, drawn.count])
+  },
+}))
+
+const SRC = 'data:model/gltf-binary;base64,Z2xURgIAAAA='
+const stage = (): ModelStage => ({
+  kind: 'model',
+  src: SRC,
+  bounds: { center: [0, 0, 0], radius: 1 },
+  stops: {},
+})
+
+function deck(): ArtboardDocument {
+  const doc = createDocument({ width: 1600, height: 900 })
+  doc.kind = 'deck'
+  doc.pages = [createPage(), createPage()]
+  doc.stage = stage()
+  return doc
+}
+const trackOf = (doc: ArtboardDocument) =>
+  stageTrack(stageOf(doc)!, stageStops(doc), { width: doc.width, height: doc.height })
+
+beforeEach(() => {
+  clearPosterCache()
+  drawn.count = 0
+})
+afterEach(() => document.body.replaceChildren())
+
+describe('the 3D object layer', () => {
+  it('a stale stop poster is redrawn without an undo step', async () => {
+    editor.loadDoc(deck())
+    const [a, b] = editor.doc.pages.map((p) => p.id)
+    editor.mapDocument((doc) => setStageStop(doc, b!, { pose: { x: 400, y: 300, size: 200, rx: 0, ry: 90, rz: 0 } }))
+    const before = editor.doc
+    await refreshStagePosters(stageOf(editor.doc) as ModelStage, trackOf(editor.doc))
+    const stops = (stageOf(editor.doc) as ModelStage).stops!
+    expect(stops[a!]!.poster).toMatch(/^data:image\/png;base64,/)
+    expect(stops[b!]!.poster).toMatch(/^data:image\/png;base64,/)
+    expect(stops[a!]!.poster).not.toBe(stops[b!]!.poster)
+    expect(stops[b!]!.posterOf).toBe(poseKey(editor.doc.stage as ModelStage, stops[b!]!.pose!, editor.doc))
+    expect(editor.doc).not.toBe(before)
+    // fresh posters are not drawn again
+    await refreshStagePosters(stageOf(editor.doc) as ModelStage, trackOf(editor.doc))
+    expect(drawn.count).toBe(2)
+    // undo goes back past the pose, not to the poster-less state of the same pose
+    editor.undo()
+    expect((stageOf(editor.doc) as ModelStage).stops?.[b!]?.pose).toBeUndefined()
+  })
+
+  it('shows the stop poster in edit mode and draws it again when stale', async () => {
+    editor.loadDoc(deck())
+    const host = document.body.appendChild(document.createElement('div'))
+    const layer = kind.mount(host, editor.doc.stage!, trackOf(editor.doc), {
+      width: 1600,
+      height: 900,
+      mode: 'edit',
+      reduced: false,
+      light: false,
+    })
+    await layer.ready
+    // both stops stand at the default pose: one drawing, two posters
+    const stops = () => Object.values((stageOf(editor.doc) as ModelStage).stops ?? {})
+    await vi.waitFor(() => expect(stops().filter((s) => s.poster)).toHaveLength(2))
+    expect(drawn.count).toBe(1)
+    layer.update(editor.doc.stage!, trackOf(editor.doc))
+    layer.draw(1)
+    const img = host.querySelector<HTMLImageElement>('img[data-stage-model-poster]')!
+    expect(img.src).toBe(`data:image/png;base64,${toBase64(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1]))}`)
+    expect(img.style.pointerEvents).toBe('none')
+    layer.destroy()
+    expect(host.children).toHaveLength(0)
+  })
+
+  it('stills are the stop posters; the slides cross-fade over the first and last 40 %', async () => {
+    const doc = deck()
+    const track = trackOf(doc)
+    expect(await kind.still(doc.stage!, track, 0, { width: 800, height: 450 })).toMatch(/^data:image\/png/)
+    expect(drawn.count).toBe(1)
+    expect(kind.planes(track, 0)).toEqual([{ index: 0, transform: 'none', opacity: 1, z: 1 }])
+    const mid = kind.planes(track, 0.5)
+    expect(mid.map((s) => s.opacity)).toEqual([0, 0])
+    const early = kind.planes(track, 0.2)
+    expect(early[0]!.opacity).toBeCloseTo(0.5)
+    expect(early[1]!.opacity).toBe(0)
+    expect(kind.planes(track, 0.9)[1]!.opacity).toBeCloseTo(0.75)
+  })
+})
