@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // set_bar_notes from the command line (docs/spec/music/format-ops.md, Op catalog):
-// the text music_read prints goes back in unchanged.
+// the text music_read prints (the file's event grammar) goes back in unchanged.
 import { copyFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -18,7 +18,7 @@ function rewriteOps(text: string): unknown[] {
   for (const line of text.split('\n')) {
     const head = /^Section id "([^"]+)"/.exec(line)
     if (head) section = head[1]!
-    const b = /^ {2}bar (\d+) \|/.exec(line)
+    const b = /^ {2}bar (\d+)(?: \||$)/.exec(line)
     if (b) bar = Number(b[1])
     const notes = /^ {4}([\w-]+): (.*)$/.exec(line)
     if (notes && !notes[2]!.includes(' in this bar'))

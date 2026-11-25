@@ -312,9 +312,12 @@ Decided by the owner, not built yet:
 - `music ops set_bar_notes pads a short bar with rests`
 - `music ops set_bar_notes refuses an overfull bar and says how many beats are free`
 - `music ops set_bar_notes refuses a bad pitch, duration or mark with field, expected and got`
-- `music ops set_bar_notes takes MIDI numbers as set_note and paste do` (the refusal names both forms)
+- `set_bar_notes reads the file grammar's examples, velocities and partial ties`
+- `set_bar_notes refuses a voice segment with the voice option`
 - `music ops set_bar_notes refuses text past the section's end`
+- `music_read prints each bar's events as the file writes them`
 - `music score text round-trips through set_bar_notes over the test fixtures`
+- `music score text round-trips through set_bar_notes over library pieces`
 - `music ops paste takes note names and duration strings in a clip`
 - `music ops paste refuses a bad note name in a clip with field, expected and got`
 - `music_apply set_bar_notes round-trips the library pieces' bars` (packages/cli/tests/music-notes.test.ts)

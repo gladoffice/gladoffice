@@ -11,7 +11,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      "A .gladmusic score: a summary and the score as text (the music editor AI's view): tracks, then each section bar by bar, chords as symbol@beat, notes as pitch/duration (r rest, ~ tie). music_apply targets its section ids and 1-based bars and notes.",
+      "A .gladmusic score: a summary and the score as text (the music editor AI's view): tracks, then each section bar by bar, its chords and each track's notes exactly as the file writes them (events such as C5/4;mf D5/8~@0.8 r/8, v2: before voice 2), the text set_bar_notes takes back. music_apply targets its section ids and 1-based bars and notes.",
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       { key: 'section', description: 'only this section id' },

@@ -104,6 +104,8 @@
         "packages/music-core/tests/bar-notes.test.ts › music ops set_bar_notes writes one voice and keeps the others",
         "packages/music-core/tests/bar-notes.test.ts › music ops set_bar_notes refuses an overfull bar and says how many beats are free",
         "packages/music-core/tests/bar-notes.test.ts › music score text round-trips through set_bar_notes over the test fixtures",
+        "packages/music-core/tests/bar-notes.test.ts › set_bar_notes reads the file grammar's examples, velocities and partial ties",
+        "packages/music-core/tests/bar-notes.test.ts › music score text round-trips through set_bar_notes over library pieces",
         "packages/cli/tests/music-notes.test.ts › music_apply set_bar_notes round-trips the library pieces' bars"
       ],
       "status": "covered"
