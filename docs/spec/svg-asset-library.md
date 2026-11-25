@@ -422,9 +422,13 @@ children +0.04 to +0.08. The checker warns outside these ranges.
 
 ## 6. Standard rigs
 
-The rig files are `apps/svg/src/library/rigs/humanoid-v1.json` and `quadruped-v1.json`
-(exported as `@gladoffice/svg/library`; the checker reads them by path). They are the
-single source for the checker, the editor's import and the motion library (section 10).
+The rig files are `packages/artboard/src/rig/rigs/humanoid-v1.json` and `quadruped-v1.json`
+(exported as `@gladoffice/artboard/rig/library` and again as `@gladoffice/svg/library`; the
+checker reads them by path). They are the single source for the checker, the editor's import,
+the motion library (section 10) and the platformer stage's hero (slides-stage.md, 3.1). The
+posing maths (motion keys in time, forward kinematics, bone matrices on an asset's text) is one
+module beside them, `packages/artboard/src/rig/pose.ts` (`@gladoffice/artboard/rig`), which the
+checker imports too.
 
 Angles are degrees, clockwise as SVG (y down), measured from +x: 0 points right (the
 facing direction in a side view), 90 down, −90 up. A bone points from its pivot to its
@@ -908,8 +912,8 @@ good drawings only at the wrist, ankle, paw and trunk joints.
 ## 10. Motion library
 
 The motions of each standard rig are one JSON file beside the rig,
-`apps/svg/src/library/motions/<rig>.json` (`@gladoffice/svg/library`, `MOTIONS`), loaded
-with the SVG Vector editor, never in an initial bundle.
+`packages/artboard/src/rig/motions/<rig>.json` (`@gladoffice/svg/library`, `MOTIONS`), loaded
+with the SVG Vector editor or the platformer stage's hero picker, never in an initial bundle.
 
 ```json
 {
