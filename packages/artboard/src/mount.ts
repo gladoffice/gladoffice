@@ -516,14 +516,17 @@ export async function mountEditor(
       }
     : context.toPptx
   // every PowerPoint write embeds the fonts the document's setting chooses (font-embedding.md)
-  const toPptx: EditorConfig['toPptx'] = writePptx
-    ? async (doc) => {
-        const written = await writePptx(doc)
-        if (!doc.fonts) return written
-        const { pptxWithFonts } = await import('./fonts/embedding')
-        return { ...written, bytes: await pptxWithFonts(written.bytes, doc) }
-      }
-    : undefined
+  const withFonts =
+    (write: NonNullable<EditorConfig['toPptx']>): NonNullable<EditorConfig['toPptx']> =>
+    async (doc) => {
+      const written = await write(doc)
+      if (!doc.fonts) return written
+      const { pptxWithFonts } = await import('./fonts/embedding')
+      return { ...written, bytes: await pptxWithFonts(written.bytes, doc) }
+    }
+  const toPptx: EditorConfig['toPptx'] = writePptx ? withFonts(writePptx) : undefined
+  // Save onto the PowerPoint file: the VBA project stays until the chosen type drops it
+  const savePptx = source ? withFonts((doc) => source.save(doc)) : undefined
   /** the document as a .glad file, with the faces its setting chooses */
   const gladBytes = async (doc: ArtboardDocument) => {
     const [{ writeGlad }, embedding] = await Promise.all([
@@ -683,7 +686,7 @@ export async function mountEditor(
       const background = !!options?.background
       if (source) {
         // with the slides, also while Slide Master view is open
-        const { bytes, skipped } = await toPptx!(plain(editor.documentNow))
+        const { bytes, skipped } = await savePptx!(plain(editor.documentNow))
         // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
         // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
