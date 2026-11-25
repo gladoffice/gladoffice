@@ -3,6 +3,7 @@
 // index and the adapters): read from the shared File menu's rows, which are always drawn
 // (its panel is a closed popover), and from quick access's own buttons.
 import { format, isLang } from '@gladoffice/i18n'
+import type {} from '../file-menu-host'
 import type { SearchCommand } from './types'
 import { en } from './locales/en'
 import { commandSelector, waitForElement } from './reveal'
