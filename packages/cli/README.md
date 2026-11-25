@@ -218,6 +218,40 @@ and resend. MCP `*_apply` tools take `mode: "strict" | "best-effort"`, and the o
 `set_cell`) or an alias is accepted; the answer lists it in `detail.aliased` with the
 canonical name.
 
+### Formula engine limits (`sheet read`, `sheet apply`)
+
+`sheet read` (for a formula with no stored result), `convert --to csv` and `sheet apply`
+(for the formulas it writes, and to refresh the stored results of the others) calculate
+with a small local engine, IronCalc 0.7.1. It does not implement everything Excel does. A
+`.gladsheet` stores no results, so the engine calculates every formula in it. Excel and the
+GladOffice Sheets editor use their own engines, and the editor computes most of the cases
+below, so the same file shows the right result there (the file is marked to recalculate on
+open).
+
+| Case | What the CLI shows or stores |
+| ---- | ---------------------------- |
+| A 3D reference as an argument, `=SUM(Sheet1:Sheet3!B2)` | `#VALUE!` |
+| `OFFSET` with a negative height or width, `=SUM(OFFSET(B5,0,0,-2,1))` | `#VALUE!` |
+| `INDIRECT` of a defined name, `=SUM(INDIRECT("Sales"))` (an address text such as `"Sheet1!A1:A9"` works) | `#REF!` |
+| `TEXT` and the date functions in a workbook that uses the 1904 date system | dates in the 1900 system (`TEXT(17816.6,"d-m-y")` is `10-10-48`, Excel shows `11-10-52`) |
+| A reference to another workbook whose sheet name needs quotes, `='[1]Price list'!A1` | `#REF!`; the values the file keeps for that workbook are not used, so `IFERROR(…,0)` and `IF(ISERROR(…),0,…)` over it answer their error branch |
+| `AGGREGATE`, `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD` | not implemented: `#NAME?` |
+
+A formula that calls a function the engine lacks is never stored as `#NAME?`: `sheet apply`
+writes it without a result, lists its cells in the `formulas_not_cached` warning and keeps
+the result the file already holds when the batch cannot have changed it; `sheet read` shows
+`#NAME?` for such a formula when the file holds no result. For the other cases the engine's
+answer is what `sheet apply` stores. It replaces the result Excel stored for such a formula,
+even when the batch never touched that cell, and the warning names only the formulas the
+batch wrote. Read the values you need from the original file before a `sheet apply`, and
+open the written file in Excel or GladOffice to get the right results again.
+
+The Sheets editor computes these itself, except the `FORECAST.ETS` functions, the `CUBE`
+functions, `WEBSERVICE`, `RTD` and references to another workbook, which depend on an
+outside source or an undocumented fit: for them it shows the result stored in the file. The
+gaps are in IronCalc itself; this table shrinks when the CLI moves to an IronCalc release
+that has the fixes.
+
 ### Music (`.gladmusic`)
 
 `.gladmusic` is the GladOffice music editor's score: sections of bars, notes

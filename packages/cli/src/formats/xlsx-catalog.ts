@@ -189,7 +189,10 @@ const FOOTER = [
   'or row/column ops. Formulas written by a batch are evaluated by the workbook engine and stored',
   'with their results; functions the engine lacks are left for Excel to compute on open (warning formulas_not_cached),',
   'and a formula the engine cannot parse is reported separately (warning formula_error) so a bad reference is not',
-  'mistaken for a missing function.',
+  'mistaken for a missing function. The engine also answers #VALUE! for a 3D reference (SUM(Sheet1:Sheet3!B2)) and for',
+  'OFFSET with a negative height or width, #REF! for INDIRECT of a defined name and for a quoted reference to another',
+  'workbook, and calculates dates in the 1900 system in a 1904 workbook: such a result is stored as the engine gives it,',
+  'Excel recalculates on open and the GladOffice Sheets editor computes most of these itself (README, Formula engine limits).',
   '',
   ...GLADSHEET_NOTE,
 ]
