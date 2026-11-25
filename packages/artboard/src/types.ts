@@ -12,8 +12,8 @@ import type { ElementComposite } from './animation/clip-shape'
 import type { Extensible } from './types-extensions'
 import type { FontsDoc, InfoDoc } from './types-fonts'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-import type { DocMotion, FilmSettings } from './types-motion'
-export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy } from './types-motion'
+import type { DocMotion, FilmSettings, PageCamera } from './types-motion'
+export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy, PageCamera } from './types-motion'
 import type { Grainy } from './textures/grain'
 export type { Grain } from './textures/grain'
 import type { SiteDoc } from './site/settings'
@@ -406,19 +406,6 @@ export type EffectSound = SfxId | ImportedSound
 export interface ImportedSound {
   name: string
   src: string
-}
-
-/** a page camera move (docs/spec/motion.md, 5.1): the elements move by their depth */
-export interface PageCamera {
-  /** `push-in`, `pull-out` and `depth-parallax`: docs/spec/motion.md, 9.7 */
-  move: 'drift' | 'push-in' | 'pull-out' | 'depth-parallax'
-  /** the move of a layer at depth ±1, as a share of the page width (0.01); push-in and
-   * pull-out: the page plane's scale change (0.05, 0.06) */
-  amount?: number
-  /** ms; default: the automatic sequence plus 4 s, or the page's own time */
-  duration?: number
-  /** which way the camera travels; default: chosen from the document's seed */
-  direction?: 'right' | 'left' | 'up' | 'down'
 }
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */
