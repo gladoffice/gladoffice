@@ -1,0 +1,70 @@
+{
+  "title": "Esportare un progetto in Word DOCX modificabile | GladOffice",
+  "description": "Converti report, brief o fatture .glad in file Word con testo modificabile, caratteri e formato di pagina originali. Gratis nel browser, senza upload.",
+  "h1": "Esportare un progetto in Word",
+  "lead": "Esporta un progetto `.glad`, ad esempio un report, un brief o una fattura, in un file `.docx` con testo modificabile in Word, LibreOffice o nell’app Documento.",
+  "app": "design",
+  "why": {
+    "h2": "Perché esportare un progetto in Word",
+    "text": "In molti uffici si usa Word per scrivere e rivedere i testi. Un cliente o un collega potrebbe voler cambiare le parole anche dopo l’impaginazione. Un PDF gli permette solo di leggerle; con un file Word può riscriverle."
+  },
+  "steps": [
+    {
+      "title": "Apri il progetto",
+      "text": "Premi **Apri Design** in questa pagina, scegli File › Apri e seleziona il file `.glad`."
+    },
+    {
+      "title": "Scegli Word",
+      "text": "Scegli File › Esporta progetto oppure premi **Esporta**, quindi seleziona **Word** (documento modificabile). Vengono esportate tutte le pagine, a meno che tu non scelga **Pagina corrente**."
+    },
+    {
+      "title": "Esporta",
+      "text": "Premi **Esporta**. Vengono prima caricati i caratteri del progetto, poi puoi seguire l’avanzamento pagina per pagina e scegliere dove salvare il file `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Il testo rimane modificabile in paragrafi, elenchi e tabelle. Ogni porzione di testo conserva famiglia di caratteri, dimensione, colore, grassetto, corsivo, sottolineatura e collegamenti."
+    },
+    {
+      "text": "Le pagine conservano le dimensioni del progetto: da un progetto A4 ottieni pagine A4, da un progetto US Letter pagine Letter."
+    },
+    {
+      "text": "Il documento riporta i nomi delle famiglie di caratteri del progetto, così Word e l’app Documento usano gli stessi caratteri quando sono disponibili."
+    },
+    {
+      "text": "I riquadri a tinta unita e le linee sottili accanto al testo diventano sfondi delle celle, riquadri e bordi di paragrafo che si spostano con il testo. Le immagini restano al loro posto."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Sfumature, icone, grafici, effetti e altre forme diventano immagini dietro al testo. Anche il testo ruotato o deformato diventa un’immagine e non è più modificabile."
+    },
+    {
+      "text": "Word ridispone il testo secondo il flusso del documento. Due caselle di testo affiancate sulla stessa riga possono quindi confluire in un’unica riga e le immagini possono allontanarsi dal testo a cui si riferiscono."
+    },
+    {
+      "text": "I pesi diversi da normale e grassetto, come Light o Black, vengono ricondotti a uno dei due. I caratteri non sono incorporati nel file."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Presentazioni e siti web",
+      "list": [
+        {
+          "text": "Per una presentazione `.glad` trovi invece **Stampati (Word)**: una tabella con l’immagine, il numero e le note del relatore di ogni diapositiva."
+        },
+        {
+          "text": "Siti web, schermate di app e video non si possono esportare in Word."
+        }
+      ]
+    }
+  ],
+  "related": [
+    "convert/glad-to-pdf",
+    "convert/glad-to-pptx",
+    "convert/pptx-to-docx",
+    "formats/glad",
+    "formats/docx"
+  ]
+}

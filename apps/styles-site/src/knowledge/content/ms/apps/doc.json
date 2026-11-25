@@ -68,6 +68,11 @@
       "text": "Fail DOCX, DOCM, DOTX dan DOTM yang disulitkan oleh Word 2007 atau lebih baharu atau oleh LibreOffice dinyahsulit dalam pelayar selepas anda memasukkan kata laluan, dan kata laluan dikekalkan apabila fail disimpan. Skim penyulitan lain ditolak. Semakan › Lindungi Dokumen mengehadkan suntingan kepada perubahan dijejak, komen, pengisian borang atau bacaan sahaja. Anda juga boleh menetapkan kata laluan untuk mengubah dokumen dan mengalih keluar nama pengarang dan organisasi daripada fail."
     },
     {
+      "glyph": "shield-check",
+      "title": "Periksa dan buang data tersembunyi",
+      "text": "**Fail › Periksa dokumen…** menyenaraikan kandungan fail selain teks: nama pengarang dan sifat lain, komen, perubahan yang dijejaki, teks tersembunyi, pemboleh ubah dokumen, XML tersuai, lokasi yang tersimpan dalam foto serta pautan ke fail lain. Sebelum berkongsi, tandakan perkara yang hendak dibuang, kemudian tekan Alih keluar. Perubahan yang dijejaki akan diterima, bukan dibuang."
+    },
+    {
       "glyph": "file-code",
       "title": "Markdown, HTML dan teks sebagai dokumen",
       "text": "Buka fail Markdown, HTML atau teks biasa melalui Fail › Buka dengan › Dokumen untuk mengeditnya seperti dokumen Word. Simpan menulis fail semula dalam format asal; halaman HTML menjadi HTML semantik yang ringkas."

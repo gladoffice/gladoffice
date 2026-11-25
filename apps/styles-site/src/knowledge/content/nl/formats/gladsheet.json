@@ -1,0 +1,132 @@
+{
+  "title": "GLADSHEET: het spreadsheetformaat voor git | GladOffice",
+  "description": "Een .gladsheet is een GladOffice-werkmap in tekstvorm die git kan vergelijken en samenvoegen. Bekijk de inhoud gratis in je browser en sla op als XLSX of CSV.",
+  "h1": "GLADSHEET",
+  "name": "GladOffice-spreadsheet",
+  "lead": "GLADSHEET is een formaat van de app Spreadsheet van GladOffice voor werkmappen die je in git bewaart. Het bevat dezelfde werkmap als een Excel-bestand, maar dan als tekst: onder elke werkbladrij staat één regel per cel. Wijzig je één cel, dan verandert er één regel en kunnen de wijzigingen van twee mensen worden samengevoegd.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.gladsheet`, een ZIP-bestand of een map met dezelfde bestanden"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/vnd.gladoffice.spreadsheet+zip`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een ZIP-pakket met tekstbestanden: één bestand per werkblad met één cel per regel, een bestand per celopmaak, de gedefinieerde namen en de afbeeldingen van de werkmap"
+    },
+    {
+      "label": "Versie",
+      "value": "Schema 1"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een GLADSHEET-bestand?",
+      "paragraphs": [
+        "Een `.gladsheet`-bestand is een Excel-werkmap in een vorm waarmee git kan werken. In de [app Spreadsheet](apps/sheet) kun je de werkmap openen, bewerken zoals een [XLSX](formats/xlsx)-bestand en weer opslaan als `.gladsheet`. Er gaat niets verloren: wat Excel opslaat maar niet als tekst kan worden weergegeven, blijft in de oorspronkelijke vorm bewaard.",
+        "Elke rij heeft een korte identificatiecode. Bij het opslaan blijven de codes van bestaande rijen en werkbladen behouden. Eén gewijzigde cel verandert dus één regel in git. Voeg je een rij in, dan komt er een blok regels bij zonder dat de formules eronder veranderen."
+      ]
+    },
+    {
+      "h2": "Wat erin zit",
+      "list": [
+        {
+          "text": "Eerst `mimetype`, dan `workbook.json` met `format` en `schema`."
+        },
+        {
+          "text": "Een tekstbestand per werkblad: een blok per werkbladrij en één regel per niet-lege cel, met de bijbehorende waarde of formule."
+        },
+        {
+          "text": "Een bestand per celopmaak met een naam op basis van de inhoud, één regel per gedefinieerde naam en elke afbeelding één keer in de map `media`."
+        },
+        {
+          "text": "Geen formuleresultaten, opslagdatum of tellers die bij elke opslag veranderen. Sla je dezelfde werkmap twee keer op, dan krijg je dezelfde bestanden. De resultaten worden opnieuw berekend bij het openen van de werkmap."
+        }
+      ]
+    },
+    {
+      "h2": "Een werkmap in git bewaren",
+      "paragraphs": [
+        "Kies bij Opslaan als voor **GladOffice-spreadsheet (.gladsheet)** om de werkmap op te slaan. Wil je een map waarvan git elk bestand afzonderlijk volgt, kies dan **GladOffice-spreadsheetmap (.gladsheet)** in Chrome, Edge of de desktopapp. Telkens als je daarna opslaat, worden alleen de gewijzigde bestanden herschreven. De map `.git` blijft ongemoeid.",
+        "Samenvoegen kan gewoon met git. Wijzigingen in verschillende cellen, nieuwe werkbladen en nieuwe celopmaken worden zonder conflicten samengevoegd. Dat geldt ook als de ene partij een rij invoegt en de andere een cel bewerkt. Wijzigen beide dezelfde tekstregel, dan toont git een conflict in het tekstbestand, net als bij broncode. Los het conflict in die regels op om de werkmap weer te kunnen openen."
+      ]
+    },
+    {
+      "h2": "Controle na het samenvoegen",
+      "paragraphs": [
+        "Soms ziet git geen conflict, maar moet je de uitkomst toch controleren: in beide takken zijn rijen op hetzelfde werkblad ingevoegd of verwijderd, of in de ene tak zijn rijen verplaatst waarnaar een nieuwe formule in de andere tak met rijnummers verwijst. Bij het opslaan wordt een korte aantekening gemaakt als er rijen zijn verplaatst of zo’n formule is geschreven. Deze gevallen zijn daardoor aan de bestanden zelf te herkennen.",
+        "Bij het openen van zo’n samengevoegde werkmap meldt de app Spreadsheet: “Deze werkmap is samengevoegd in git. Controleer deze rijen en formules:” De app noemt maximaal acht cellen en geeft aan hoeveel er nog meer zijn. Controleer ze, verbeter wat niet klopt en sla op. Daarmee markeer je ze als gecontroleerd. Buiten de app toont `gladoffice gladsheet check` dezelfde cellen."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Opent en bewaart `.gladsheet`-bestanden en -mappen, controleert ze na het samenvoegen en kan ze opslaan als XLSX, CSV of een ander spreadsheetformaat."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formaat",
+      "Behoudt alles",
+      "Opent in",
+      "Geschikt voor"
+    ],
+    "rows": [
+      {
+        "label": "GLADSHEET",
+        "cells": [
+          "Ja",
+          "GladOffice",
+          "Een werkmap in git bewaren"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "Ja",
+          "Excel en de meeste spreadsheetapps",
+          "Een werkmap delen om die te bewerken"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "De waarden van één werkblad",
+          "Elke spreadsheetapp of teksteditor",
+          "Gegevens uitwisselen tussen programma’s"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kan ik een .gladsheet-bestand openen in Excel?",
+      "a": "Niet rechtstreeks. Open het in GladOffice en sla het op als XLSX. Het Excel-bestand bevat alles uit het `.gladsheet`-bestand en Excel berekent de formuleresultaten bij het openen."
+    },
+    {
+      "q": "Heb ik een speciaal programma nodig om samen te voegen?",
+      "a": "Nee. Met git zelf kun je `.gladsheet`-bestanden samenvoegen. Je hoeft geen aparte merge-driver te installeren en ook geen instellingen in git te wijzigen."
+    },
+    {
+      "q": "Waarom vraagt de app na het samenvoegen om een paar cellen te controleren?",
+      "a": "In beide takken zijn rijen op hetzelfde werkblad verplaatst, of een formule in de ene tak verwijst naar rijen die in de andere zijn verplaatst. Git heeft de regels samengevoegd, maar een formule of bereik kan nu één rij te hoog of te laag uitkomen. De app geeft aan om welke cellen het gaat. Sla op na de controle, dan verschijnt de melding niet meer."
+    },
+    {
+      "q": "Worden handmatige wijzigingen in de tekstbestanden ook gecontroleerd?",
+      "a": "Nee. De aantekeningen die voor de controle nodig zijn, worden alleen bij het opslaan in GladOffice of met het commando `gladoffice` geschreven. Een samenvoeging van handmatige wijzigingen wordt dus niet gecontroleerd."
+    }
+  ],
+  "related": [
+    "formats/xlsx",
+    "formats/gladdoc",
+    "formats/csv"
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "title": "GLADSHEET: định dạng bảng tính GladOffice cho git | GladOffice",
+  "description": ".gladsheet lưu sổ tính GladOffice dưới dạng văn bản để git so sánh và hợp nhất. Tìm hiểu nội dung, mở miễn phí trên trình duyệt rồi lưu thành XLSX hoặc CSV.",
+  "h1": "GLADSHEET",
+  "name": "Bảng tính GladOffice",
+  "lead": "GLADSHEET là định dạng của ứng dụng Bảng tính GladOffice dành cho sổ tính lưu trong git. Nó chứa cùng nội dung như sổ tính Excel nhưng ghi dưới dạng văn bản. Trong mỗi hàng, mỗi ô nằm trên một dòng riêng. Khi bạn sửa một ô, chỉ một dòng thay đổi và có thể hợp nhất phần chỉnh sửa của hai người.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.gladsheet`, dưới dạng tệp ZIP hoặc thư mục có cùng nội dung với tệp ZIP"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.gladoffice.spreadsheet+zip`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Gói ZIP gồm các tệp văn bản: mỗi trang tính một tệp, mỗi ô một dòng; mỗi định dạng ô một tệp. Gói còn chứa các tên đã định nghĩa và hình ảnh của sổ tính."
+    },
+    {
+      "label": "Phiên bản",
+      "value": "Lược đồ 1"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp GLADSHEET là gì?",
+      "paragraphs": [
+        "Tệp `.gladsheet` là sổ tính Excel được ghi theo cách mà git có thể xử lý. [Ứng dụng Bảng tính](apps/sheet) mở tệp, chỉnh sửa như với tệp [XLSX](formats/xlsx), rồi lưu lại dưới dạng `.gladsheet`. Không có gì bị mất: những gì Excel lưu được nhưng văn bản không biểu đạt được thì vẫn được giữ nguyên.",
+        "Mỗi hàng có một mã định danh ngắn. Khi lưu, mã của các hàng và trang tính còn tồn tại vẫn giữ nguyên. Vì vậy, sửa một ô chỉ làm đổi một dòng trong git, còn chèn một hàng sẽ thêm một khối dòng mà không đổi các công thức bên dưới."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "Đầu tiên là `mimetype`, tiếp theo là `workbook.json` chứa `format` và `schema`."
+        },
+        {
+          "text": "Mỗi trang tính có một tệp văn bản. Mỗi hàng có một khối, trong đó mỗi ô không trống chiếm một dòng ghi giá trị hoặc công thức của ô."
+        },
+        {
+          "text": "Mỗi định dạng ô có một tệp đặt tên theo nội dung, mỗi tên đã định nghĩa có một dòng và mỗi hình ảnh chỉ được lưu một lần trong thư mục `media`."
+        },
+        {
+          "text": "Tệp không ghi kết quả công thức, ngày lưu hay bộ đếm thay đổi sau mỗi lần lưu. Vì vậy, lưu cùng một sổ tính hai lần sẽ cho ra các tệp giống nhau. Khi mở lại sổ tính, ứng dụng tính lại kết quả."
+        }
+      ]
+    },
+    {
+      "h2": "Lưu sổ tính trong git",
+      "paragraphs": [
+        "Trong hộp thoại Lưu dưới dạng, chọn **Bảng tính GladOffice (.gladsheet)** để lưu sổ tính. Để lưu thành thư mục mà git theo dõi được từng tệp, hãy chọn **Thư mục bảng tính GladOffice (.gladsheet)** trong Chrome, Edge hoặc ứng dụng máy tính. Những lần lưu sau chỉ ghi lại các tệp đã thay đổi, không đụng đến thư mục `.git`.",
+        "Bạn có thể hợp nhất bằng git mà không cần công cụ bổ sung. Các thay đổi ở những ô khác nhau, trang tính mới, định dạng mới hay việc một bên chèn hàng trong khi bên kia sửa ô đều hợp nhất được mà không xung đột. Khi cả hai bên sửa cùng một dòng, git báo xung đột trong tệp văn bản đó như với mã nguồn. Giải quyết xung đột ở những dòng này là bạn mở lại được sổ tính."
+      ]
+    },
+    {
+      "h2": "Kiểm tra sau khi hợp nhất",
+      "paragraphs": [
+        "Có những trường hợp git hợp nhất mà không báo xung đột nhưng vẫn cần người kiểm tra: cả hai nhánh đều chèn hoặc xóa hàng trong cùng một trang tính, hoặc một nhánh di chuyển hàng còn nhánh kia viết công thức tham chiếu đến các hàng đó theo số hàng. Khi lưu, nếu có hàng được di chuyển hoặc có người viết công thức như vậy, ứng dụng sẽ ghi lại một ghi chú ngắn. Chỉ cần đọc các tệp là có thể nhận ra những trường hợp này.",
+        "Nếu mở sổ tính đã hợp nhất và gặp trường hợp như trên, ứng dụng Bảng tính thông báo: “Sổ tính này đã được hợp nhất trong git. Hãy kiểm tra các hàng và công thức sau:” Ứng dụng liệt kê tối đa tám ô, rồi cho biết còn bao nhiêu ô nữa. Hãy kiểm tra, sửa chỗ sai và lưu lại để đánh dấu các ô là đã kiểm tra. Ngoài ứng dụng, lệnh `gladoffice gladsheet check` cũng liệt kê đúng những ô đó."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Mở và lưu tệp hoặc thư mục `.gladsheet`, kiểm tra sổ tính đã hợp nhất và lưu sang XLSX, CSV hay các định dạng bảng tính khác."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Định dạng",
+      "Giữ lại mọi thứ",
+      "Mở trong",
+      "Phù hợp nhất cho"
+    ],
+    "rows": [
+      {
+        "label": "GLADSHEET",
+        "cells": [
+          "Có",
+          "GladOffice",
+          "Sổ tính lưu trong git"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "Có",
+          "Excel và hầu hết các ứng dụng bảng tính",
+          "Chia sẻ sổ tính để cùng chỉnh sửa"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Giá trị của một trang tính",
+          "Mọi ứng dụng bảng tính hoặc trình soạn thảo văn bản",
+          "Chuyển dữ liệu giữa các chương trình"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Tôi có thể mở tệp .gladsheet trong Excel không?",
+      "a": "Không mở trực tiếp được. Hãy mở tệp trong GladOffice và lưu dưới dạng XLSX. Tệp Excel giữ mọi nội dung của tệp `.gladsheet` và Excel sẽ tính kết quả các công thức khi mở tệp."
+    },
+    {
+      "q": "Tôi có cần công cụ hợp nhất riêng không?",
+      "a": "Không. git có thể tự hợp nhất các tệp `.gladsheet`, không cần cài trình điều khiển hợp nhất hay đổi thiết lập nào của git."
+    },
+    {
+      "q": "Vì sao ứng dụng yêu cầu kiểm tra một số ô sau khi hợp nhất?",
+      "a": "Cả hai nhánh đều di chuyển hàng trong cùng một trang tính, hoặc một nhánh viết công thức tham chiếu đến các hàng mà nhánh kia đã di chuyển. git đã hợp nhất các dòng văn bản, nhưng công thức hoặc phạm vi ô có thể trỏ lệch một hàng. Ứng dụng sẽ chỉ ra các ô đó. Hãy kiểm tra rồi lưu lại, thông báo sẽ không xuất hiện nữa."
+    },
+    {
+      "q": "Bước kiểm tra có phát hiện những thay đổi tôi tự viết vào tệp văn bản không?",
+      "a": "Không. Chỉ khi lưu bằng GladOffice hoặc lệnh `gladoffice` thì các ghi chú dùng để kiểm tra mới được ghi lại. Vì vậy, ứng dụng không kiểm tra kết quả hợp nhất của những thay đổi bạn viết trực tiếp vào tệp."
+    }
+  ],
+  "related": [
+    "formats/xlsx",
+    "formats/gladdoc",
+    "formats/csv"
+  ]
+}

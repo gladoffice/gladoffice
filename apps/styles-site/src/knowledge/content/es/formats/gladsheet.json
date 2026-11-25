@@ -1,0 +1,132 @@
+{
+  "title": "GLADSHEET: formato de GladOffice para libros en git | GladOffice",
+  "description": "Un .gladsheet guarda un libro de GladOffice como texto que git compara y fusiona. Mira qué contiene, ábrelo gratis en tu navegador y guárdalo en XLSX o CSV.",
+  "h1": "GLADSHEET",
+  "name": "Libro de GladOffice",
+  "lead": "GLADSHEET es un formato de la aplicación Hoja de cálculo de GladOffice para libros que se gestionan con git. Contiene el mismo libro que un archivo de Excel, pero en texto. Debajo de cada fila hay una línea por celda: modificar una celda cambia una sola línea y se pueden fusionar las modificaciones de dos personas.",
+  "facts": [
+    {
+      "label": "Extensión",
+      "value": "`.gladsheet`, como archivo ZIP o como carpeta que contiene los mismos archivos que el ZIP"
+    },
+    {
+      "label": "Tipo de medio",
+      "value": "`application/vnd.gladoffice.spreadsheet+zip`"
+    },
+    {
+      "label": "Creado por",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo de archivo",
+      "value": "Paquete ZIP de archivos de texto: un archivo por hoja con una celda por línea, un archivo por formato de celda, los nombres definidos y las imágenes del libro"
+    },
+    {
+      "label": "Versión",
+      "value": "Esquema 1"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qué es un archivo GLADSHEET",
+      "paragraphs": [
+        "Un archivo `.gladsheet` es un libro de Excel escrito de forma que git pueda gestionarlo. La [aplicación Hoja de cálculo](apps/sheet) permite abrirlo, editarlo como un archivo [XLSX](formats/xlsx) y volver a guardarlo como `.gladsheet`. No se pierde nada: lo que Excel almacena y no puede expresarse como texto se conserva tal cual.",
+        "Cada fila tiene un identificador corto. Al guardar, se conservan los identificadores de las filas y hojas que siguen presentes. Así, modificar una celda cambia una sola línea en git. Insertar una fila añade un bloque de líneas sin cambiar las fórmulas que haya debajo."
+      ]
+    },
+    {
+      "h2": "Qué contiene",
+      "list": [
+        {
+          "text": "Primero `mimetype` y luego `workbook.json` con `format` y `schema`."
+        },
+        {
+          "text": "Un archivo de texto por hoja: un bloque por fila y, dentro del bloque, una línea por cada celda no vacía con su valor o su fórmula."
+        },
+        {
+          "text": "Un archivo por formato de celda, cuyo nombre depende de su contenido; una línea por nombre definido; y una sola copia de cada imagen en la carpeta `media`."
+        },
+        {
+          "text": "No se guardan los resultados de las fórmulas, la fecha de guardado ni contadores que cambien cada vez que guardas. Por eso, si guardas el mismo libro dos veces, obtienes archivos idénticos. Los resultados se vuelven a calcular al abrir el libro."
+        }
+      ]
+    },
+    {
+      "h2": "Gestionar el libro con git",
+      "paragraphs": [
+        "Para guardar el libro, elige **Libro de GladOffice (.gladsheet)** en Guardar como. Si quieres guardarlo como una carpeta para que git haga el seguimiento archivo por archivo, selecciona **Carpeta de libro de GladOffice (.gladsheet)** en Chrome, Edge o la aplicación de escritorio. Cada vez que vuelvas a guardar, solo se reescribirán los archivos modificados y la carpeta `.git` quedará intacta.",
+        "Para fusionarlo basta con git. Los cambios en celdas distintas, las hojas nuevas y los formatos nuevos se fusionan sin conflictos. Lo mismo ocurre si en una rama se inserta una fila y en la otra se modifica una celda. Si ambas cambian la misma línea de texto, git señala un conflicto en ese archivo, como en el código fuente. Resuelve el conflicto en esas líneas para poder abrir de nuevo el libro."
+      ]
+    },
+    {
+      "h2": "Comprobación después de una fusión",
+      "paragraphs": [
+        "Algunas fusiones no presentan conflictos para git, pero requieren revisión: las dos ramas han insertado o eliminado filas en la misma hoja, o una ha movido filas mientras en la otra se escribía una fórmula que hace referencia a esas filas por su número. Si se han movido filas o se ha escrito una fórmula de ese tipo, al guardar se añade una breve nota. Así es posible detectar estos casos solo con examinar los archivos.",
+        "Al abrir un libro fusionado en el que se da uno de esos casos, la aplicación Hoja de cálculo indica: «Este libro se ha fusionado en git. Comprueba estas filas y fórmulas:». Muestra hasta ocho celdas e indica cuántas más hay. Revísalas, corrige los errores y guarda para marcarlas como revisadas. Fuera de la aplicación, `gladoffice gladsheet check` indica las mismas celdas."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Abre y guarda archivos y carpetas `.gladsheet`, comprueba los libros fusionados y permite guardarlos como XLSX, CSV o en otros formatos de hoja de cálculo."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formato",
+      "Conserva todo",
+      "Se abre en",
+      "Ideal para"
+    ],
+    "rows": [
+      {
+        "label": "GLADSHEET",
+        "cells": [
+          "Sí",
+          "GladOffice",
+          "Gestionar un libro con git"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "Sí",
+          "Excel y la mayoría de las aplicaciones de hojas de cálculo",
+          "Compartir un libro para editarlo"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Los valores de una sola hoja",
+          "Cualquier aplicación de hojas de cálculo o editor de texto",
+          "Transferir datos entre programas"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "¿Puedo abrir un archivo .gladsheet en Excel?",
+      "a": "No directamente. Ábrelo en GladOffice y guárdalo como XLSX. El archivo de Excel conserva todo el contenido del archivo `.gladsheet` y Excel vuelve a calcular las fórmulas al abrirlo."
+    },
+    {
+      "q": "¿Necesito una herramienta especial para las fusiones?",
+      "a": "No. Para fusionar archivos `.gladsheet` basta con git. No hace falta instalar un controlador de fusión ni cambiar ningún ajuste de git."
+    },
+    {
+      "q": "¿Por qué la aplicación me pide que revise algunas celdas tras una fusión?",
+      "a": "Las dos ramas movieron filas de una misma hoja, o en una se escribió una fórmula que se refiere a filas movidas en la otra. Aunque git fusionó las líneas de texto, es posible que una fórmula o un rango ahora apunte a la fila de al lado. La aplicación indica qué celdas debes revisar. Una vez revisadas, guarda el libro para que no vuelva a aparecer el aviso."
+    },
+    {
+      "q": "¿La comprobación detecta los cambios que hago a mano en los archivos de texto?",
+      "a": "No. Las notas que se leen en la comprobación solo se escriben al guardar desde GladOffice o al usar el comando `gladoffice`. Por eso no se comprueba la fusión de cambios hechos a mano."
+    }
+  ],
+  "related": [
+    "formats/xlsx",
+    "formats/gladdoc",
+    "formats/csv"
+  ]
+}

@@ -81,6 +81,11 @@
       "text": "Deixe comentários nos slides e localize ou substitua texto em toda a apresentação. A barra de ferramentas da imagem oferece **Remover fundo**: a remoção com um clique identifica o assunto com o modelo de IA U²-Net, executado no dispositivo (cerca de 5 MB, baixados uma vez do próprio site do GladOffice). **Editar imagem** abre o [aplicativo Imagem](apps/image) sobre o slide."
     },
     {
+      "glyph": "shield-check",
+      "title": "Inspecionar e remover dados ocultos",
+      "text": "**Arquivo › Inspecionar documento…** mostra o que o arquivo do PowerPoint guarda além dos slides: autor e outras propriedades, comentários, slides ocultos, anotações do apresentador, XML personalizado e dados de localização das fotos. Antes de enviar a apresentação, marque os itens que deseja retirar e clique em Remover. Um slide oculto só é excluído se você o marcar."
+    },
+    {
       "glyph": "image-off",
       "title": "Imagens vinculadas não são carregadas",
       "text": "Abrir uma apresentação não carrega nada de outro site, nem imagens ou vídeos apenas vinculados."

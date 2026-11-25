@@ -36,7 +36,7 @@
     {
       "h2": "Hoe GladOffice PPTM verwerkt",
       "paragraphs": [
-        "De [app Presentatie](apps/slides) opent een PPTM als een PPTX. Het tabblad behoudt de `.pptm`-naam en Opslaan en Opslaan als behouden het type met macro's, zodat de presentatie nooit als `.pptx` wordt aangeduid."
+        "De [app Presentatie](apps/slides) opent een PPTM zoals een PPTX en voert nooit macro’s uit. Op het tabblad blijft de naam met `.pptm` staan. Opslaan en Opslaan als behouden het type met macro’s; de presentatie wordt dus niet zomaar omgedoopt tot `.pptx`. Kies je bij Opslaan als voor `.pptx` of een ander type dan PPTM, dan vervallen de macro’s. Vóór het opslaan meldt het dialoogvenster: “Macro’s worden in deze indeling niet opgeslagen.”"
       ]
     }
   ],

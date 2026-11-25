@@ -1,0 +1,70 @@
+{
+  "title": "GladOffice-Design: Word-DOCX mit editierbarem Text | GladOffice",
+  "description": "Bericht, Briefing oder Rechnung in .glad als Word-Datei mit bearbeitbarem Text exportieren. Schrift und Seitenformat bleiben. Kostenlos im Browser, ohne Upload.",
+  "h1": "Design als Word-Datei exportieren",
+  "lead": "Exportieren Sie ein `.glad`-Design, etwa einen Bericht, ein Briefing oder eine Rechnung, als `.docx`-Datei. Den Text können Sie in Word, LibreOffice oder der App Dokument bearbeiten.",
+  "app": "design",
+  "why": {
+    "h2": "Warum ein Design nach Word exportieren?",
+    "text": "In vielen Büros werden Texte in Word bearbeitet und geprüft. Vielleicht möchte ein Kunde oder eine Kollegin nach der Gestaltung noch eine Formulierung ändern. Eine PDF-Datei lässt sich nur lesen; in einer Word-Datei kann man den Text umschreiben."
+  },
+  "steps": [
+    {
+      "title": "Design öffnen",
+      "text": "Klicken Sie auf dieser Seite auf **Design öffnen**. Wählen Sie dann Datei › Öffnen und suchen Sie die gewünschte `.glad`-Datei aus."
+    },
+    {
+      "title": "Word auswählen",
+      "text": "Wählen Sie Datei › Design exportieren oder klicken Sie auf **Exportieren**. Wählen Sie anschließend **Word** (Bearbeitbares Dokument). Wenn Sie nicht **Aktuelle Seite** wählen, werden alle Seiten exportiert."
+    },
+    {
+      "title": "Exportieren",
+      "text": "Klicken Sie auf **Exportieren**. Zuerst werden die Schriftarten des Designs geladen. Dann sehen Sie den Fortschritt Seite für Seite und wählen, wo die `.docx`-Datei gespeichert wird."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text bleibt in Absätzen, Listen und Tabellen bearbeitbar. Jeder Textabschnitt behält Schriftfamilie, Schriftgröße, Farbe, Fett- und Kursivschrift, Unterstreichungen und Links."
+    },
+    {
+      "text": "Die Seiten behalten das Format des Designs: Ein A4-Design ergibt A4-Seiten, ein Design im Format US Letter ergibt Seiten im Format Letter."
+    },
+    {
+      "text": "Das Dokument enthält die Namen der Schriftfamilien aus dem Design. Sind diese Schriften verfügbar, verwenden Word und die App Dokument sie auch für die Anzeige."
+    },
+    {
+      "text": "Einfarbige Flächen und feine Linien neben dem Text werden zu Zellschattierungen, Flächen und Absatzrahmen. Sie verschieben sich mit dem Text; Bilder bleiben an ihrer Position."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Farbverläufe, Symbole, Diagramme, Effekte und andere Formen werden zu Bildern hinter dem Text. Gedrehter oder verzerrter Text wird zu einem Bild und lässt sich nicht mehr bearbeiten."
+    },
+    {
+      "text": "Word bricht den Text wie in einem Textdokument neu um. Nebeneinanderliegende Textfelder können dadurch zu einer Zeile zusammenlaufen und Bilder können sich vom zugehörigen Text entfernen."
+    },
+    {
+      "text": "Schriftstärken außer Normal und Fett, etwa Light oder Black, werden auf eine dieser beiden Stärken abgebildet. Die Schriftarten werden nicht in die Datei eingebettet."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Präsentationen und Websites",
+      "list": [
+        {
+          "text": "Für eine `.glad`-Präsentation gibt es stattdessen **Handzettel (Word)**. Die Tabelle enthält für jede Folie ihr Bild, ihre Nummer und die Vortragsnotizen."
+        },
+        {
+          "text": "Für Websites, App-Ansichten und Videos gibt es keinen Word-Export."
+        }
+      ]
+    }
+  ],
+  "related": [
+    "convert/glad-to-pdf",
+    "convert/glad-to-pptx",
+    "convert/pptx-to-docx",
+    "formats/glad",
+    "formats/docx"
+  ]
+}

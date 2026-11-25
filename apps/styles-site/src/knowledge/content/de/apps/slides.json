@@ -81,6 +81,11 @@
       "text": "Kommentieren Sie Folien und suchen oder ersetzen Sie Text in der ganzen Präsentation. Die Bildsymbolleiste bietet **Hintergrund entfernen**: Mit einem Klick erkennt U²-Net das Motiv. Das KI-Modell läuft auf Ihrem Gerät und wird einmalig von der GladOffice-Website geladen (etwa 5 MB). **Bild bearbeiten** öffnet die [Bild-App](apps/image) über der Folie."
     },
     {
+      "glyph": "shield-check",
+      "title": "Verborgene Daten prüfen und entfernen",
+      "text": "**Datei › Dokument prüfen…** zeigt, was eine PowerPoint-Datei neben den Folien enthält: Angaben zum Autor und weitere Eigenschaften, Kommentare, ausgeblendete Folien, Vortragsnotizen, benutzerdefiniertes XML und Standortdaten in Fotos. Wählen Sie vor der Weitergabe der Präsentation aus, was entfernt werden soll, und klicken Sie auf Entfernen. Eine ausgeblendete Folie wird nur gelöscht, wenn Sie sie markieren."
+    },
+    {
       "glyph": "image-off",
       "title": "Verknüpfte Bilder werden nicht geladen",
       "text": "Beim Öffnen einer Präsentation wird nichts von anderen Websites geladen, auch keine nur verknüpften Bilder oder Videos."

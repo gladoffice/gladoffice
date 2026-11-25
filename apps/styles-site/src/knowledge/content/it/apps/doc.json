@@ -68,6 +68,11 @@
       "text": "I file DOCX, DOCM, DOTX e DOTM cifrati da Word 2007 o successivo o da LibreOffice vengono decifrati nel browser quando digiti la password. La password viene conservata al salvataggio. Gli altri tipi di cifratura non sono supportati. Revisione › Proteggi documento può limitare le modifiche a revisioni, commenti, compilazione di moduli o sola lettura, impostare una password di modifica e rimuovere autore e organizzazione dal file."
     },
     {
+      "glyph": "shield-check",
+      "title": "Controllare e rimuovere i dati nascosti",
+      "text": "**File › Controlla documento…** elenca ciò che il file contiene oltre al testo: autore e altre proprietà, commenti, revisioni, testo nascosto, variabili del documento, XML personalizzato, dati di posizione nelle foto e collegamenti ad altri file. Prima di condividerlo, seleziona ciò che vuoi eliminare e premi Rimuovi. Le revisioni vengono accettate, non scartate."
+    },
+    {
       "glyph": "file-code",
       "title": "Markdown, HTML e testo come documenti",
       "text": "Apri un file Markdown, HTML o di testo semplice con File › Apri con › Documento per modificarlo come un documento Word. Salva riscrive il file nel suo formato; una pagina HTML viene riscritta come HTML semplice e semantico."

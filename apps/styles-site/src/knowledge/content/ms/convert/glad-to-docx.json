@@ -1,0 +1,70 @@
+{
+  "title": "Reka bentuk GladOffice ke Word DOCX: sunting teks | GladOffice",
+  "description": "Tukar laporan, ringkasan atau invois .glad kepada fail Word. Teks boleh diedit, fon dan saiz halaman asal dikekalkan. Percuma dalam pelayar, tanpa muat naik.",
+  "h1": "Eksport reka bentuk sebagai dokumen Word",
+  "lead": "Eksport reka bentuk `.glad` seperti laporan, ringkasan atau invois sebagai fail `.docx` yang teksnya boleh anda edit dalam Word, LibreOffice atau aplikasi Dokumen.",
+  "app": "design",
+  "why": {
+    "h2": "Mengapa eksport reka bentuk ke Word?",
+    "text": "Banyak pejabat menggunakan Word untuk menyunting dan menyemak dokumen. Pelanggan atau rakan sekerja mungkin perlu mengubah teks selepas anda menyiapkan susun atur. Dengan PDF, mereka hanya boleh membacanya. Dengan fail Word, mereka boleh menulisnya semula."
+  },
+  "steps": [
+    {
+      "title": "Buka reka bentuk anda",
+      "text": "Tekan **Buka Reka bentuk** pada halaman ini, kemudian pilih Fail › Buka dan pilih fail `.glad`."
+    },
+    {
+      "title": "Pilih Word",
+      "text": "Pilih Fail › Eksport reka bentuk atau tekan **Eksport**, kemudian pilih **Word** (Dokumen boleh diedit). Semua halaman dieksport melainkan anda memilih **Halaman semasa**."
+    },
+    {
+      "title": "Eksport",
+      "text": "Tekan **Eksport**. Fon reka bentuk dimuatkan dahulu. Kemudian, kemajuan eksport dipaparkan bagi setiap halaman dan anda boleh memilih tempat untuk menyimpan `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks kekal dalam bentuk perenggan, senarai dan jadual teks yang boleh diedit. Setiap bahagian teks mengekalkan keluarga fon, saiz, warna, huruf tebal, huruf condong, garis bawah dan pautannya."
+    },
+    {
+      "text": "Saiz halaman mengikut reka bentuk asal: reka bentuk A4 menghasilkan halaman A4, manakala reka bentuk US Letter menghasilkan halaman Letter."
+    },
+    {
+      "text": "Dokumen menyenaraikan nama keluarga fon yang digunakan dalam reka bentuk. Word dan aplikasi Dokumen akan memaparkan fon yang sama jika fon tersebut tersedia."
+    },
+    {
+      "text": "Panel berwarna rata dan garisan halus di sisi teks menjadi lorekan sel, panel dan sempadan perenggan yang bergerak bersama teks. Gambar kekal di tempat asal."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kecerunan warna, ikon, carta, kesan dan bentuk lain menjadi gambar di belakang teks. Teks yang diputar atau diherotkan pula menjadi gambar dan tidak lagi boleh diedit."
+    },
+    {
+      "text": "Word menyusun semula aliran teks seperti dalam dokumen biasa. Kotak teks yang bersebelahan pada baris yang sama boleh bercantum menjadi satu baris, dan gambar boleh teralih daripada teks yang berkaitan."
+    },
+    {
+      "text": "Ketebalan fon selain biasa dan tebal, seperti Light atau Black, ditukar kepada salah satu daripada dua ketebalan tersebut. Fon tidak dibenamkan dalam fail."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Persembahan dan laman web",
+      "list": [
+        {
+          "text": "Bagi persembahan `.glad`, pilihan yang tersedia ialah **Risalah (Word)**: jadual yang mengandungi gambar, nombor dan nota pembentang bagi setiap slaid."
+        },
+        {
+          "text": "Laman web, skrin aplikasi dan video tidak boleh dieksport ke Word."
+        }
+      ]
+    }
+  ],
+  "related": [
+    "convert/glad-to-pdf",
+    "convert/glad-to-pptx",
+    "convert/pptx-to-docx",
+    "formats/glad",
+    "formats/docx"
+  ]
+}

@@ -71,6 +71,11 @@
       "text": "Blatt schützen, Arbeitsmappe schützen und Bereiche zur Bearbeitung freigeben stehen im Tab Überprüfen, zusammen mit Notizen und Kommentaren."
     },
     {
+      "glyph": "shield-check",
+      "title": "Verborgene Daten prüfen und entfernen",
+      "text": "**Datei › Dokument prüfen…** zeigt, was die Arbeitsmappe neben den sichtbaren Zellen enthält: Angaben zum Autor und weitere Eigenschaften, Kommentare, ausgeblendete Tabellenblätter, Zellen in ausgeblendeten Zeilen und Spalten, Verknüpfungen zu anderen Arbeitsmappen, benutzerdefiniertes XML und Standortdaten in Fotos. Wählen Sie vor dem Versenden aus, was entfernt werden soll, und klicken Sie auf Entfernen. Ein ausgeblendetes Blatt wird nur gelöscht, wenn Sie es markieren."
+    },
+    {
       "glyph": "image-minus",
       "title": "Bilder und Hintergrundentfernung",
       "text": "Fügen Sie Bilder, Symbole, Kontrollkästchen, Textfelder, Links, Formeln und Sonderzeichen ein. Klicken Sie ein Bild rechts an und wählen Sie **Hintergrund entfernen**. **Mit einem Klick entfernen** erkennt das Motiv mit U²-Net, einem KI-Modell auf Ihrem Gerät. **Nach Farbe** entfernt eine ausgewählte Farbe. Das Modell (etwa 5 MB) wird einmalig von der GladOffice-Website geladen und bleibt offline verfügbar. **Bild bearbeiten** öffnet das Bild in der [Bild-App](apps/image)."

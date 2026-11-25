@@ -81,6 +81,11 @@
       "text": "Bạn có thể nhận xét trên trang chiếu và tìm hoặc thay văn bản trong cả bản trình bày. Thanh công cụ ảnh có **Xóa nền**, trong đó Xóa bằng một lần bấm dùng U²-Net để tìm chủ thể. Mô hình AI chạy trên thiết bị (khoảng 5 MB, chỉ tải một lần từ trang GladOffice). **Chỉnh sửa ảnh** mở [ứng dụng Ảnh](apps/image) trên trang chiếu."
     },
     {
+      "glyph": "shield-check",
+      "title": "Kiểm tra và xóa dữ liệu ẩn",
+      "text": "**Tệp › Kiểm tra tài liệu…** liệt kê những gì tệp PowerPoint chứa ngoài các trang chiếu: tên tác giả và các thuộc tính khác, chú thích, trang chiếu ẩn, ghi chú của diễn giả, XML tùy chỉnh và vị trí ghi trong ảnh. Chọn những mục cần bỏ rồi nhấn Xóa trước khi gửi bản trình bày. Trang chiếu ẩn chỉ bị xóa nếu bạn đánh dấu trang đó."
+    },
+    {
       "glyph": "image-off",
       "title": "Ảnh liên kết không được tải",
       "text": "Mở bản trình bày không tải gì từ trang khác, kể cả ảnh hoặc video chỉ được liên kết."

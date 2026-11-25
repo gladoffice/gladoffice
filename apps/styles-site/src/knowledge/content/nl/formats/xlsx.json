@@ -119,7 +119,8 @@
     "formats/xls",
     "formats/xlsm",
     "formats/ods",
-    "formats/csv"
+    "formats/csv",
+    "formats/gladsheet"
   ],
   "faq": [
     {

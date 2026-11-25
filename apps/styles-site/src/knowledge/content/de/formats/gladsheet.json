@@ -1,0 +1,132 @@
+{
+  "title": "GLADSHEET: GladOffice-Tabellenformat für git | GladOffice",
+  "description": "Eine .gladsheet-Mappe von GladOffice ist Text, den git vergleichen und zusammenführen kann. Inhalt kostenlos im Browser ansehen und als XLSX oder CSV speichern.",
+  "h1": "GLADSHEET",
+  "name": "GladOffice-Arbeitsmappe",
+  "lead": "GLADSHEET ist ein Format der GladOffice-App Tabellenkalkulation für Arbeitsmappen, die Sie mit git verwalten. Es enthält dieselbe Arbeitsmappe wie eine Excel-Datei, aber in Textform. Unter jeder Tabellenzeile steht eine Textzeile pro Zelle. Ändert sich eine Zelle, ändert sich eine Zeile in git. So lassen sich Änderungen von zwei Personen zusammenführen.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.gladsheet`, als ZIP-Datei oder als Ordner mit denselben Dateien"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`application/vnd.gladoffice.spreadsheet+zip`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Dateiart",
+      "value": "ZIP-Paket mit Textdateien: eine Datei pro Blatt mit einer Zelle je Zeile, eine Datei pro Zellformat, die definierten Namen sowie die Bilder der Arbeitsmappe"
+    },
+    {
+      "label": "Version",
+      "value": "Schema 1"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine GLADSHEET-Datei ist",
+      "paragraphs": [
+        "Eine `.gladsheet`-Datei ist eine Excel-Arbeitsmappe in einer für git geeigneten Form. In der [App Tabellenkalkulation](apps/sheet) können Sie sie öffnen, wie eine [XLSX](formats/xlsx)-Datei bearbeiten und wieder als `.gladsheet` speichern. Dabei geht nichts verloren: Was Excel speichert, aber nicht als Text darstellbar ist, bleibt unverändert erhalten.",
+        "Jede Tabellenzeile hat eine kurze Kennung. Beim Speichern bleiben die Kennungen der noch vorhandenen Zeilen und Blätter erhalten. Ändern Sie eine Zelle, ändert sich in git nur eine Textzeile. Fügen Sie eine Tabellenzeile ein, kommt ein Block von Textzeilen hinzu, ohne dass sich die Formeln darunter ändern."
+      ]
+    },
+    {
+      "h2": "Was enthalten ist",
+      "list": [
+        {
+          "text": "Zuerst `mimetype`, dann `workbook.json` mit `format` und `schema`."
+        },
+        {
+          "text": "Eine Textdatei je Blatt: ein Block für jede Tabellenzeile und darin eine Zeile für jede nicht leere Zelle, mit ihrem Wert oder ihrer Formel."
+        },
+        {
+          "text": "Eine nach ihrem Inhalt benannte Datei pro Zellformat, eine Zeile pro definiertem Namen und jedes Bild genau einmal im Ordner `media`."
+        },
+        {
+          "text": "Keine Formelergebnisse, kein Speicherdatum und keine Zähler, die sich bei jedem Speichern ändern: Wenn Sie dieselbe Arbeitsmappe zweimal speichern, entstehen identische Dateien. Die Ergebnisse werden beim Öffnen neu berechnet."
+        }
+      ]
+    },
+    {
+      "h2": "Die Arbeitsmappe mit git verwalten",
+      "paragraphs": [
+        "Wählen Sie im Dialog Speichern unter den Typ **GladOffice-Arbeitsmappe (.gladsheet)**. Soll git die Dateien einzeln verfolgen, speichern Sie die Mappe in Chrome, Edge oder der Desktop-App als **GladOffice-Arbeitsmappenordner (.gladsheet)**. Bei jedem weiteren Speichern werden nur die geänderten Dateien neu geschrieben. Der Ordner `.git` bleibt unberührt.",
+        "Zum Zusammenführen genügt git. Änderungen an unterschiedlichen Zellen, neue Blätter und neue Formate lassen sich ohne Konflikt zusammenführen. Das gilt auch, wenn in einem Zweig eine Zeile eingefügt und im anderen eine Zelle geändert wird. Ändern beide Zweige dieselbe Textzeile, meldet git in dieser Datei wie bei Quellcode einen Konflikt. Lösen Sie ihn in den betroffenen Zeilen, dann lässt sich die Arbeitsmappe wieder öffnen."
+      ]
+    },
+    {
+      "h2": "Prüfung nach dem Zusammenführen",
+      "paragraphs": [
+        "Auch wenn git keinen Konflikt meldet, müssen manche Ergebnisse von Hand geprüft werden: etwa wenn beide Zweige im selben Blatt Zeilen eingefügt oder gelöscht haben, oder wenn ein Zweig Zeilen verschoben und der andere eine Formel mit deren Zeilennummern geschrieben hat. Wurden Zeilen verschoben oder solche Formeln geschrieben, wird beim Speichern ein kurzer Vermerk angelegt. So lassen sich diese Fälle allein anhand der Dateien erkennen.",
+        "Öffnen Sie eine zusammengeführte Arbeitsmappe mit einem solchen Fall, meldet die App Tabellenkalkulation: „Diese Arbeitsmappe wurde in git zusammengeführt. Prüfen Sie diese Zeilen und Formeln:“ Sie nennt bis zu acht Zellen und gibt an, wie viele weitere betroffen sind. Prüfen Sie die Zellen, korrigieren Sie etwaige Fehler und speichern Sie. Damit gelten die Zellen als geprüft. Außerhalb der App nennt `gladoffice gladsheet check` dieselben Zellen."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Öffnet und speichert `.gladsheet`-Dateien und -Ordner, prüft zusammengeführte Arbeitsmappen und speichert sie als XLSX, CSV oder in anderen Tabellenformaten."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Behält alles bei",
+      "Öffnet in",
+      "Geeignet für"
+    ],
+    "rows": [
+      {
+        "label": "GLADSHEET",
+        "cells": [
+          "Ja",
+          "GladOffice",
+          "Arbeitsmappen unter Versionskontrolle mit git"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "Ja",
+          "Excel und den meisten Tabellenkalkulationen",
+          "Eine Arbeitsmappe zum Bearbeiten weitergeben"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Die Werte eines einzelnen Blatts",
+          "Jeder Tabellenkalkulation und jedem Texteditor",
+          "Daten zwischen Programmen übertragen"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kann ich eine .gladsheet-Datei in Excel öffnen?",
+      "a": "Nicht direkt. Öffnen Sie sie in GladOffice und speichern Sie sie als XLSX. Die Excel-Datei enthält alles aus der `.gladsheet`-Datei. Beim Öffnen berechnet Excel die Formelergebnisse neu."
+    },
+    {
+      "q": "Brauche ich ein spezielles Werkzeug zum Zusammenführen?",
+      "a": "Nein. Zum Zusammenführen von `.gladsheet`-Dateien genügt git. Sie müssen weder einen Merge-Treiber installieren noch Einstellungen in git ändern."
+    },
+    {
+      "q": "Warum soll ich nach dem Zusammenführen einige Zellen prüfen?",
+      "a": "Beide Zweige haben Zeilen eines Blatts verschoben, oder in einem Zweig wurde eine Formel geschrieben, die auf im anderen Zweig verschobene Zeilen verweist. Beim Zusammenführen hat git die Textzeilen verbunden, aber eine Formel oder ein Bereich kann jetzt auf die Zeile darüber oder darunter verweisen. Die App nennt die betroffenen Zellen. Prüfen Sie sie und speichern Sie, dann erscheint der Hinweis nicht mehr."
+    },
+    {
+      "q": "Erkennt die Prüfung Änderungen, die ich direkt in den Textdateien vornehme?",
+      "a": "Nein. Nur beim Speichern in GladOffice oder mit dem Befehl `gladoffice` entstehen die Vermerke, die für die Prüfung benötigt werden. Eine Zusammenführung von Änderungen, die Sie von Hand vorgenommen haben, wird deshalb nicht geprüft."
+    }
+  ],
+  "related": [
+    "formats/xlsx",
+    "formats/gladdoc",
+    "formats/csv"
+  ]
+}

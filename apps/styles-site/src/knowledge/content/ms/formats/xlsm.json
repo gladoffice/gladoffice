@@ -38,7 +38,7 @@
       "h2": "Cara GladOffice mengendalikan XLSM",
       "paragraphs": [
         "Aplikasi Hamparan membuka fail `.xlsm` dan menyimpannya sebagai `.xlsm`. Projek makro dikekalkan tepat seperti asal supaya makro masih berfungsi apabila fail dibuka semula dalam Excel. GladOffice tidak pernah menjalankannya.",
-        "Fail › Simpan Sebagai… menyenaraikan `.xlsm` dahulu, diikuti CSV, TSV dan JSON yang hanya mengekalkan nilai helaian aktif, kemudian `.xls` dan `.ods` melalui penukar dokumen. Menyimpan `.xlsm` sebagai `.xlsx` belum ditawarkan."
+        "Fail › Simpan Sebagai… menyenaraikan `.xlsm` dahulu, diikuti `.xlsx` yang tidak mengekalkan makro. Seterusnya ialah CSV, TSV dan JSON yang hanya menyimpan nilai helaian aktif, kemudian `.xls` dan `.ods` melalui penukar dokumen. Hanya `.xlsm` dan `.gladsheet` mengekalkan makro. Bagi semua jenis lain, kotak dialog Simpan Sebagai memaparkan “Makro tidak disimpan dalam format ini.” sebelum fail disimpan."
       ]
     },
     {

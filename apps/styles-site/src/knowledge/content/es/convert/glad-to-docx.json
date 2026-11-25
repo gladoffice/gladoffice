@@ -1,0 +1,70 @@
+{
+  "title": "Diseño de GladOffice a Word DOCX con texto editable | GladOffice",
+  "description": "Pasa un informe, resumen o factura .glad a Word con texto editable, las mismas fuentes y el mismo tamaño de página. Gratis en el navegador, sin subirlo.",
+  "h1": "Exportar un diseño a Word",
+  "lead": "Exporta un diseño `.glad`, como un informe, un resumen o una factura, a un archivo `.docx` cuyo texto podrás editar en Word, LibreOffice o la aplicación Documento.",
+  "app": "design",
+  "why": {
+    "h2": "Por qué exportar un diseño a Word",
+    "text": "En muchas oficinas se usa Word para editar y revisar textos. Un cliente o un colega puede necesitar cambiar la redacción una vez que hayas maquetado el documento. Un PDF solo le permite leerlo; con un archivo de Word también puede reescribirlo."
+  },
+  "steps": [
+    {
+      "title": "Abre tu diseño",
+      "text": "En esta página, pulsa **Abrir Diseño**, elige Archivo › Abrir y selecciona el archivo `.glad`."
+    },
+    {
+      "title": "Elige Word",
+      "text": "En el menú, elige Archivo › Exportar diseño o pulsa **Exportar** y selecciona **Word** (documento editable). Se exportan todas las páginas, a menos que elijas **Página actual**."
+    },
+    {
+      "title": "Exporta",
+      "text": "Haz clic en **Exportar**. Primero se cargan las fuentes del diseño; después verás cómo avanza la exportación página por página y podrás elegir dónde guardar el archivo `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "El texto se conserva en párrafos, listas y tablas editables. Cada fragmento mantiene su familia de fuentes, tamaño, color, negrita, cursiva, subrayado y vínculos."
+    },
+    {
+      "text": "Las páginas mantienen el tamaño del diseño: un diseño A4 da páginas A4 y uno en formato US Letter da páginas de tamaño Letter."
+    },
+    {
+      "text": "El documento especifica los nombres de las familias de fuentes del diseño. Así, Word y la aplicación Documento lo muestran con las mismas fuentes si están disponibles."
+    },
+    {
+      "text": "Los paneles de color uniforme y las líneas finas junto al texto se convierten en sombreados de celda, paneles y bordes de párrafo que se desplazan con el texto. Las imágenes conservan su posición."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Los degradados, iconos, gráficos, efectos y otras formas pasan a ser imágenes detrás del texto. El texto girado o deformado se convierte en una imagen y ya no se puede editar."
+    },
+    {
+      "text": "Word vuelve a distribuir el texto como en un documento normal. Por eso, si hay cuadros de texto uno al lado del otro en una línea, su contenido puede acabar en una sola línea. Las imágenes pueden alejarse del texto al que acompañaban."
+    },
+    {
+      "text": "Los grosores distintos del normal y la negrita, como Light o Black, pasan a uno de esos dos valores. Las fuentes no se incrustan en el archivo."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Presentaciones y sitios web",
+      "list": [
+        {
+          "text": "Para una presentación `.glad`, la opción es **Documentos (Word)**: genera una tabla que incluye, para cada diapositiva, su imagen, su número y las notas del orador."
+        },
+        {
+          "text": "Los sitios web, las pantallas de aplicaciones y los vídeos no se pueden exportar a Word."
+        }
+      ]
+    }
+  ],
+  "related": [
+    "convert/glad-to-pdf",
+    "convert/glad-to-pptx",
+    "convert/pptx-to-docx",
+    "formats/glad",
+    "formats/docx"
+  ]
+}

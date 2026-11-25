@@ -1,0 +1,132 @@
+{
+  "title": "Skoroszyty GladOffice i git: format GLADSHEET | GladOffice",
+  "description": ".gladsheet to tekstowy skoroszyt GladOffice, który git porównuje i scala. Poznaj zawartość, otwórz go za darmo w przeglądarce i zapisz jako XLSX lub CSV.",
+  "h1": "GLADSHEET",
+  "name": "Skoroszyt GladOffice",
+  "lead": "GLADSHEET to format aplikacji Arkusz kalkulacyjny GladOffice dla skoroszytów przechowywanych w systemie git. Zawiera ten sam skoroszyt co plik programu Excel, ale zapisany jako tekst: pod każdym wierszem arkusza na każdą komórkę przypada jeden wiersz tekstu. Zmiana komórki to zatem zmiana jednego wiersza, a zmiany dwóch osób można scalić.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.gladsheet` jako plik ZIP lub folder z tymi samymi plikami"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.gladoffice.spreadsheet+zip`"
+    },
+    {
+      "label": "Twórca",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Pakiet ZIP z plikami tekstowymi: plik dla każdego arkusza z jedną komórką na wiersz, osobny plik dla każdego formatu komórki, zdefiniowane nazwy oraz obrazy ze skoroszytu"
+    },
+    {
+      "label": "Wersja",
+      "value": "Schemat 1"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co to jest plik GLADSHEET?",
+      "paragraphs": [
+        "Plik `.gladsheet` to skoroszyt programu Excel zapisany tak, by mógł go obsłużyć git. W [aplikacji Arkusz kalkulacyjny](apps/sheet) można go otworzyć, edytować tak jak plik [XLSX](formats/xlsx) i ponownie zapisać jako `.gladsheet`. Nic przy tym nie ginie: dane zapisywane przez program Excel, których nie da się przedstawić jako tekstu, pozostają w pierwotnej postaci.",
+        "Każdy wiersz arkusza ma krótki identyfikator. Przy zapisie istniejące wiersze i arkusze zachowują swoje identyfikatory. Dlatego edycja jednej komórki zmienia tylko jeden wiersz tekstu śledzony przez git, a wstawienie wiersza do arkusza dodaje blok wierszy tekstu bez zmieniania formuł poniżej."
+      ]
+    },
+    {
+      "h2": "Co jest w środku",
+      "list": [
+        {
+          "text": "Najpierw `mimetype`, następnie `workbook.json` z polami `format` i `schema`."
+        },
+        {
+          "text": "Plik tekstowy dla każdego arkusza: blok dla każdego wiersza arkusza i w nim jeden wiersz tekstu z wartością lub formułą dla każdej niepustej komórki."
+        },
+        {
+          "text": "Osobny plik dla każdego formatu komórki, nazwany na podstawie zawartości, jeden wiersz tekstu dla każdej zdefiniowanej nazwy i po jednej kopii każdego obrazu w folderze `media`."
+        },
+        {
+          "text": "Brak wyników formuł, daty zapisu i liczników zmieniających się przy każdym zapisie. Dwukrotne zapisanie tego samego skoroszytu daje więc identyczne pliki. Wyniki są obliczane na nowo przy otwieraniu skoroszytu."
+        }
+      ]
+    },
+    {
+      "h2": "Przechowywanie skoroszytu w systemie git",
+      "paragraphs": [
+        "W oknie Zapisz jako wybierz **Skoroszyt GladOffice (.gladsheet)**. Jeśli chcesz zapisać skoroszyt jako folder, w którym git śledzi każdy plik z osobna, wybierz **Folder skoroszytu GladOffice (.gladsheet)** w przeglądarce Chrome lub Edge albo w aplikacji komputerowej. Przy kolejnych zapisach nadpisywane są tylko zmienione pliki, a folder `.git` pozostaje nietknięty.",
+        "Do scalania wystarcza sam git. Bez konfliktów łączą się zmiany w różnych komórkach, nowe arkusze i nowe formaty, a także wstawienie wiersza w jednej gałęzi i edycja komórki w drugiej. Jeśli w obu gałęziach zmieni się ten sam wiersz tekstu, git wskaże konflikt w pliku tekstowym, tak jak w kodzie źródłowym. Rozwiąż konflikt w tych wierszach, a skoroszyt znowu się otworzy."
+      ]
+    },
+    {
+      "h2": "Sprawdzanie po scaleniu",
+      "paragraphs": [
+        "Niektóre zmiany git scala bez konfliktu, ale wynik wymaga sprawdzenia. Dzieje się tak, gdy w obu gałęziach wstawiono lub usunięto wiersze tego samego arkusza albo gdy w jednej przesunięto wiersze, a w drugiej wpisano formułę odwołującą się do nich po numerze. Przy każdym zapisie takich przesunięć lub formuł powstaje krótka notatka, dzięki czemu można rozpoznać te przypadki na podstawie samych plików.",
+        "Gdy w scalonym skoroszycie występuje taki przypadek, przy otwarciu aplikacja Arkusz kalkulacyjny wyświetla komunikat: „Ten skoroszyt został scalony w systemie git. Sprawdź następujące wiersze i formuły:”. Wymienia najwyżej osiem komórek i podaje liczbę pozostałych. Sprawdź je, popraw błędy i zapisz skoroszyt. Zapis oznaczy te komórki jako sprawdzone. Poza aplikacją te same komórki wskazuje polecenie `gladoffice gladsheet check`."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Otwiera i zapisuje pliki i foldery `.gladsheet`, sprawdza scalone skoroszyty i zapisuje je jako XLSX, CSV lub w innych formatach arkuszy kalkulacyjnych."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Czy zachowuje wszystko?",
+      "Otwiera się w",
+      "Zastosowanie"
+    ],
+    "rows": [
+      {
+        "label": "GLADSHEET",
+        "cells": [
+          "Tak",
+          "GladOffice",
+          "Śledzenie skoroszytu w systemie git"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "Tak",
+          "Programie Excel i większości aplikacji do arkuszy kalkulacyjnych",
+          "Udostępnianie skoroszytu do edycji"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Wartości z jednego arkusza",
+          "Dowolnym arkuszu kalkulacyjnym lub edytorze tekstu",
+          "Przenoszenie danych między programami"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Czy mogę otworzyć plik .gladsheet w programie Excel?",
+      "a": "Nie bezpośrednio. Otwórz go w GladOffice i zapisz jako XLSX. Plik programu Excel zawiera wszystko, co było w pliku `.gladsheet`, a przy otwieraniu Excel oblicza wyniki formuł."
+    },
+    {
+      "q": "Czy potrzebuję specjalnego narzędzia do scalania?",
+      "a": "Nie. Do scalania plików `.gladsheet` wystarcza sam git. Nie musisz instalować sterownika scalania ani zmieniać ustawień systemu git."
+    },
+    {
+      "q": "Dlaczego po scaleniu aplikacja prosi o sprawdzenie niektórych komórek?",
+      "a": "W obu gałęziach przesunięto wiersze tego samego arkusza albo w jednej wpisano formułę odwołującą się do wierszy przesuniętych w drugiej. System git scalił wiersze tekstu, ale formuła lub zakres mogą teraz wskazywać o jeden wiersz za wysoko lub za nisko. Aplikacja wymienia te komórki. Gdy je sprawdzisz i zapiszesz skoroszyt, komunikat nie pojawi się ponownie."
+    },
+    {
+      "q": "Czy kontrola wykrywa zmiany wprowadzone ręcznie w plikach tekstowych?",
+      "a": "Nie. Notatki używane podczas kontroli powstają tylko przy zapisie w GladOffice lub za pomocą polecenia `gladoffice`. Scalanie zmian wprowadzonych ręcznie nie podlega więc tej kontroli."
+    }
+  ],
+  "related": [
+    "formats/xlsx",
+    "formats/gladdoc",
+    "formats/csv"
+  ]
+}

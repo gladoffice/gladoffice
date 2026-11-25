@@ -68,6 +68,11 @@
       "text": "Soubory DOCX, DOCM, DOTX a DOTM zašifrované v aplikaci Word 2007 či novější nebo v LibreOffice se po zadání hesla dešifrují v prohlížeči a při uložení si heslo zachovají. Jiné způsoby šifrování nejsou podporovány. Revize › Zamknout dokument umožňuje povolit pouze sledované změny, komentáře, vyplňování formulářů nebo čtení, umožňuje nastavit heslo pro úpravy a odebrat autora a organizaci ze souboru."
     },
     {
+      "glyph": "shield-check",
+      "title": "Kontrola a odstranění skrytých dat",
+      "text": "**Soubor › Zkontrolovat dokument…** ukáže, co soubor obsahuje kromě samotného textu: údaje o autorovi a další vlastnosti, komentáře, sledované změny, skrytý text, proměnné dokumentu, vlastní XML, údaje o poloze ve fotografiích a odkazy na jiné soubory. Před sdílením dokumentu zaškrtněte položky k odstranění a klikněte na Odebrat. Sledované změny se přijmou, takže upravený text v dokumentu zůstane."
+    },
+    {
       "glyph": "file-code",
       "title": "Markdown, HTML a text jako dokumenty",
       "text": "Otevřete Markdown, HTML nebo prostý text přes Soubor › Otevřít v editoru › Dokument a upravujte jej jako dokument Word. Uložit zapíše soubor zpět ve vlastním formátu; stránka HTML se vrátí jako jednoduché sémantické HTML."

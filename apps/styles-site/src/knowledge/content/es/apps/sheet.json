@@ -71,6 +71,11 @@
       "text": "Proteger hoja, Proteger libro y Permitir editar rangos están en Revisar, junto con notas y comentarios."
     },
     {
+      "glyph": "shield-check",
+      "title": "Inspeccionar y quitar datos ocultos",
+      "text": "**Archivo › Inspeccionar documento…** muestra qué contiene el libro además de las celdas visibles: el autor y otras propiedades, comentarios, hojas ocultas, celdas en filas y columnas ocultas, vínculos a otros libros, XML personalizado y datos de ubicación de las fotos. Antes de enviar el libro, marca lo que quieras quitar y pulsa Quitar. Una hoja oculta solo se elimina si la marcas."
+    },
+    {
       "glyph": "image-minus",
       "title": "Imágenes y eliminación del fondo",
       "text": "Inserta imágenes, iconos, casillas, cuadros de texto, enlaces, ecuaciones y símbolos. Haz clic derecho en una imagen y elige **Quitar fondo**: **Quitar con un clic** detecta el sujeto con U²-Net, un modelo de IA que se ejecuta en tu dispositivo; **Por color** borra el color que elijas. El modelo se descarga una sola vez del sitio de GladOffice (unos 5 MB) y se conserva para usarlo sin conexión. **Editar imagen** abre la imagen en la [aplicación Imagen](apps/image)."

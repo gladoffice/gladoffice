@@ -1,0 +1,107 @@
+{
+  "title": "JPEG XL (JXL): Format und passende Programme | GladOffice",
+  "description": "JPEG XL spart gegenüber JPG Platz und kann JPG verlustfrei umpacken. Welche Browser öffnen das neue Format und wie speichern Sie JXL als JPG oder PNG?",
+  "h1": "JPEG XL",
+  "name": "Bild im Format JPEG XL",
+  "lead": "JPEG XL ist ein Bildformat des JPEG-Komitees, das JPG ablösen soll. Bei gleicher Qualität sind die Dateien kleiner. Bislang können sie allerdings nur wenige Browser anzeigen.",
+  "facts": [
+    {
+      "label": "Erweiterung",
+      "value": "`.jxl`"
+    },
+    {
+      "label": "Medientyp",
+      "value": "`image/jxl`"
+    },
+    {
+      "label": "Entwickelt von",
+      "value": "Das JPEG-Komitee (ISO/IEC JTC 1/SC 29/WG 1), auf Grundlage von PIK von Google und FUIF von Cloudinary"
+    },
+    {
+      "label": "Standard seit",
+      "value": "2022"
+    },
+    {
+      "label": "Dateiart",
+      "value": "Rasterbild mit verlustbehafteter oder verlustfreier Komprimierung; unterstützt Alphakanal, Animation und HDR"
+    },
+    {
+      "label": "Standard",
+      "value": "ISO/IEC 18181"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Was eine Datei im Format JPEG XL ist",
+      "paragraphs": [
+        "JPEG XL bietet verlustbehaftete Komprimierung für Fotos und verlustfreie Komprimierung für Screenshots und Grafiken. Es unterstützt Transparenz, Animationen, große Farbräume und hohe Farbtiefen. Ein vorhandenes JPG lässt sich außerdem so umpacken, dass es rund ein Fünftel weniger Platz braucht. Das ursprüngliche JPG lässt sich daraus exakt wiederherstellen.",
+        "Die Datei beginnt entweder mit zwei formatspezifischen Bytes oder, wenn sie Metadaten enthält, mit dem Kopf einer ISO-Box, der JXL als Format angibt. Die Unterstützung ist noch lückenhaft: Safari zeigt JPEG XL an, Chrome, Edge und Firefox standardmäßig nicht."
+      ]
+    },
+    {
+      "h2": "Wie die App Bild mit JPEG XL umgeht",
+      "list": [
+        {
+          "text": "Die App öffnet ein Bild im Format JPEG XL mit dem Dekoder des Browsers, sofern dieser das Format unterstützt. Derzeit ist das bei Safari der Fall."
+        },
+        {
+          "text": "Andernfalls lässt sich die Datei nicht öffnen. Die App meldet: „Dieser Browser kann keine Bilder im Format JPEG XL öffnen. Öffnen Sie das Bild in Safari.“"
+        },
+        {
+          "text": "GladOffice liefert keinen eigenen Dekoder für JPEG XL mit, sodass die App klein bleibt."
+        },
+        {
+          "text": "Die App schreibt keine Dateien im Format JPEG XL. Speichern legt eine PNG-Datei neben dem Original ab. Datei › Speichern unter bietet JPEG, AVIF und weitere Bildformate an. WebP fehlt, da Safari dieses Format nicht schreiben kann."
+        },
+        {
+          "text": "Bei einem animierten Bild im Format JPEG XL wird nur das erste Einzelbild mit 8 Bit pro Kanal geöffnet."
+        }
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "image",
+      "text": "Öffnet JPEG XL in Safari und speichert das Bild als JPEG, PNG, AVIF oder in einem anderen Bildformat, das Ihre übrigen Programme lesen können."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Dateigröße beim selben Foto",
+      "Verlustfreie Option",
+      "Öffnet in"
+    ],
+    "rows": [
+      {
+        "label": "JPEG XL",
+        "cells": [
+          "Kleiner als JPG",
+          "Ja",
+          "Safari und einigen Bildbearbeitungsprogrammen"
+        ]
+      },
+      {
+        "label": "AVIF",
+        "cells": [
+          "Etwa halb so groß wie JPG",
+          "Ja",
+          "Aktuellen Browsern"
+        ]
+      },
+      {
+        "label": "JPG",
+        "cells": [
+          "Vergleichsbasis",
+          "Nein",
+          "Allen Programmen"
+        ]
+      }
+    ]
+  },
+  "related": [
+    "formats/jpg",
+    "formats/avif",
+    "formats/webp"
+  ]
+}

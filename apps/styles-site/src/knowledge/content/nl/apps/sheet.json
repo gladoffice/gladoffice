@@ -71,6 +71,11 @@
       "text": "Blad beveiligen, Werkmap beveiligen en Bewerken van bereiken toestaan staan op het tabblad Controleren, met notities en opmerkingen."
     },
     {
+      "glyph": "shield-check",
+      "title": "Verborgen gegevens controleren en verwijderen",
+      "text": "**Bestand › Document controleren…** laat zien wat de werkmap behalve de zichtbare cellen bevat: de auteur en andere eigenschappen, opmerkingen, verborgen werkbladen, cellen in verborgen rijen en kolommen, koppelingen naar andere werkmappen, aangepaste XML en locatiegegevens in foto’s. Vink aan wat je wilt verwijderen en klik op Verwijderen voordat je de werkmap verstuurt. Een verborgen werkblad wordt alleen verwijderd als je het aanvinkt."
+    },
+    {
       "glyph": "image-minus",
       "title": "Afbeeldingen invoegen en achtergronden verwijderen",
       "text": "Voeg afbeeldingen, pictogrammen, selectievakjes, tekstvakken, links, vergelijkingen en symbolen in. Klik met rechts op een afbeelding en kies **Achtergrond verwijderen**. **In één klik verwijderen** vindt het onderwerp met U²-Net, een AI-model dat op je apparaat draait. Met **Op kleur** verwijder je een gekozen kleur. Het model wordt eenmaal gedownload van de eigen site van GladOffice (ongeveer 5 MB) en bewaard voor offlinegebruik. **Afbeelding bewerken** opent de afbeelding in de [app Afbeelding](apps/image)."

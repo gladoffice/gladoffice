@@ -1,0 +1,132 @@
+{
+  "title": "GLADSHEET: planilhas do GladOffice para usar com git | GladOffice",
+  "description": ".gladsheet guarda a pasta de trabalho do GladOffice como texto para comparar e mesclar no git. Veja o conteúdo, abra grátis no navegador e salve em XLSX ou CSV.",
+  "h1": "GLADSHEET",
+  "name": "Planilha do GladOffice",
+  "lead": "GLADSHEET é um formato do app Planilha do GladOffice para pastas de trabalho mantidas no git. Ele guarda a mesma pasta de trabalho de um arquivo do Excel, só que em texto: abaixo de cada linha da planilha, cada célula ocupa uma linha de texto. Ao alterar uma célula, muda uma só linha, e é possível mesclar as edições de duas pessoas.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.gladsheet`: um arquivo ZIP ou uma pasta com os mesmos arquivos"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/vnd.gladoffice.spreadsheet+zip`"
+    },
+    {
+      "label": "Criado por",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Pacote ZIP de arquivos de texto: um arquivo por planilha, com uma célula por linha, e um arquivo por formato de célula. Inclui também os nomes definidos e as imagens da pasta de trabalho."
+    },
+    {
+      "label": "Versão",
+      "value": "Esquema 1"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo GLADSHEET",
+      "paragraphs": [
+        "Um arquivo `.gladsheet` é uma pasta de trabalho do Excel gravada de uma forma que o git consegue processar. No [app Planilha](apps/sheet), você pode abri-la, editá-la como um arquivo [XLSX](formats/xlsx) e salvá-la novamente como `.gladsheet`. Nada se perde: o conteúdo do Excel que não pode ser representado em texto é mantido como está.",
+        "Cada linha da planilha tem um identificador curto. Ao salvar, os identificadores das linhas e planilhas que ainda existem são mantidos. Editar uma célula altera apenas uma linha de texto no git. Inserir uma linha na planilha acrescenta um bloco de linhas de texto sem mudar as fórmulas que ficam abaixo."
+      ]
+    },
+    {
+      "h2": "O que há dentro",
+      "list": [
+        {
+          "text": "Primeiro vem `mimetype`, depois `workbook.json` com os campos `format` e `schema`."
+        },
+        {
+          "text": "Um arquivo de texto por planilha. Cada linha da planilha tem um bloco, e cada célula não vazia ocupa uma linha de texto com seu valor ou fórmula."
+        },
+        {
+          "text": "Um arquivo para cada formato de célula, com nome definido pelo conteúdo; uma linha para cada nome definido; e uma única cópia de cada imagem na pasta `media`."
+        },
+        {
+          "text": "Não são gravados os resultados das fórmulas, a data de salvamento nem contadores que mudam sempre que se salva. Por isso, salvar a mesma pasta de trabalho duas vezes gera arquivos idênticos. Os resultados são recalculados ao abrir a pasta de trabalho."
+        }
+      ]
+    },
+    {
+      "h2": "Como manter a pasta de trabalho no git",
+      "paragraphs": [
+        "Em Salvar como, escolha **Planilha do GladOffice (.gladsheet)** para salvar a pasta de trabalho. Se quiser guardá-la em uma pasta para que o git acompanhe cada arquivo, escolha **Pasta de planilha do GladOffice (.gladsheet)** no Chrome, no Edge ou no app para computador. Nas próximas vezes que você salvar, só os arquivos alterados serão regravados. Nada muda na pasta `.git`.",
+        "O próprio git faz a mesclagem. Edições em células diferentes, novas planilhas e novos formatos são mesclados sem conflitos, assim como a inserção de uma linha em um branch e a edição de uma célula no outro. Se os dois branches alterarem a mesma linha de texto, o git mostrará um conflito no arquivo, como no código-fonte. Resolva o conflito nessas linhas para conseguir abrir a pasta de trabalho novamente."
+      ]
+    },
+    {
+      "h2": "A verificação após a mesclagem",
+      "paragraphs": [
+        "Algumas mesclagens não geram conflitos no git, mas precisam de revisão: os dois branches inseriram ou excluíram linhas na mesma planilha, ou um branch moveu linhas enquanto o outro criou uma fórmula que faz referência a elas pelo número. Ao salvar depois de mover linhas ou escrever uma fórmula desse tipo, o app grava uma breve anotação. Assim, é possível identificar esses casos só com os arquivos.",
+        "Se o app Planilha detectar um caso assim ao abrir uma pasta de trabalho mesclada, ele avisa: “Esta pasta de trabalho foi mesclada no git. Verifique estas linhas e fórmulas:” Em seguida, lista até oito células e informa quantas ficaram de fora. Verifique as células, corrija o que for preciso e salve. Ao salvar, elas ficam marcadas como revisadas. Fora do app, `gladoffice gladsheet check` lista as mesmas células."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Abre e salva arquivos e pastas `.gladsheet`, verifica pastas de trabalho mescladas e as salva como XLSX, CSV ou em outros formatos de planilha."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formato",
+      "Preserva tudo",
+      "Abre em",
+      "Melhor para"
+    ],
+    "rows": [
+      {
+        "label": "GLADSHEET",
+        "cells": [
+          "Sim",
+          "GladOffice",
+          "Manter uma pasta de trabalho no git"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "Sim",
+          "Excel e a maioria dos apps de planilha",
+          "Compartilhar uma pasta de trabalho para edição"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Os valores de uma única planilha",
+          "Qualquer app de planilha ou editor de texto",
+          "Transferir dados entre programas"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Posso abrir um arquivo .gladsheet no Excel?",
+      "a": "Não diretamente. Abra o arquivo no GladOffice e salve como XLSX. O arquivo do Excel preserva todo o conteúdo do `.gladsheet`, e o Excel calcula os resultados das fórmulas ao abri-lo."
+    },
+    {
+      "q": "Preciso de uma ferramenta especial para a mesclagem?",
+      "a": "Não. O próprio git mescla arquivos `.gladsheet`. Não é preciso instalar um driver de mesclagem nem mudar nenhuma configuração do git."
+    },
+    {
+      "q": "Por que o app pede para verificar algumas células após uma mesclagem?",
+      "a": "Os dois branches moveram linhas de uma planilha, ou um deles criou uma fórmula que faz referência a linhas movidas no outro. O git mesclou o texto, mas uma fórmula ou um intervalo pode agora apontar uma linha acima ou abaixo do local correto. O app lista essas células. Depois de verificá-las, salve a pasta de trabalho para que o aviso não volte a aparecer."
+    },
+    {
+      "q": "A verificação detecta as alterações que faço à mão nos arquivos de texto?",
+      "a": "Não. As anotações usadas na verificação só são gravadas quando você salva pelo GladOffice ou pelo comando `gladoffice`. Por isso, a mesclagem de alterações feitas à mão não é verificada."
+    }
+  ],
+  "related": [
+    "formats/xlsx",
+    "formats/gladdoc",
+    "formats/csv"
+  ]
+}

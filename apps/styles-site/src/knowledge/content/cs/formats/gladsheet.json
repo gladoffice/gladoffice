@@ -1,0 +1,132 @@
+{
+  "title": "GLADSHEET: formát sešitů GladOffice pro git | GladOffice",
+  "description": ".gladsheet je textový sešit GladOffice, který git umí porovnat i sloučit. Projděte si jeho obsah, otevřete ho zdarma v prohlížeči a uložte jako XLSX nebo CSV.",
+  "h1": "GLADSHEET",
+  "name": "Sešit GladOffice",
+  "lead": "GLADSHEET je formát aplikace Tabulka v GladOffice pro sešity, které spravujete pomocí systému git. Uchovává stejný sešit jako soubor aplikace Excel, ale v textové podobě. Pod každým řádkem listu je pro každou buňku jeden řádek textu. Změníte-li jednu buňku, změní se jeden řádek a úpravy dvou lidí lze sloučit.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.gladsheet`, soubor ZIP nebo složka se stejnými soubory"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.gladoffice.spreadsheet+zip`"
+    },
+    {
+      "label": "Autor",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Balíček ZIP s textovými soubory: jeden soubor pro každý list s jednou buňkou na řádek, jeden soubor pro každý formát buňky, definované názvy a obrázky ze sešitu"
+    },
+    {
+      "label": "Verze",
+      "value": "Schéma 1"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor GLADSHEET",
+      "paragraphs": [
+        "Soubor `.gladsheet` je sešit aplikace Excel zapsaný tak, aby s ním mohl pracovat git. V [aplikaci Tabulka](apps/sheet) jej můžete otevřít, upravit jako soubor [XLSX](formats/xlsx) a znovu uložit jako `.gladsheet`. Nic se přitom neztratí. Údaje, které Excel ukládá, ale které nelze vyjádřit textem, zůstanou v původní podobě.",
+        "Každý řádek listu má krátký identifikátor. Při ukládání si stávající řádky a listy své identifikátory zachovají. Úprava jedné buňky tak v systému git změní jeden řádek textu a vložením řádku do listu přibude blok řádků textu, aniž se změní vzorce níže."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "Nejprve `mimetype`, pak `workbook.json` s položkami `format` a `schema`."
+        },
+        {
+          "text": "Textový soubor pro každý list: jeden blok na řádek listu a v něm jeden řádek textu pro každou neprázdnou buňku včetně její hodnoty nebo vzorce."
+        },
+        {
+          "text": "Každý formát buňky má vlastní soubor pojmenovaný podle obsahu. Každý definovaný název zabírá jeden řádek a každý obrázek se ve složce `media` ukládá jen jednou."
+        },
+        {
+          "text": "Neukládají se výsledky vzorců, datum uložení ani čítače, které se mění při každém uložení. Uložíte-li stejný sešit dvakrát, vzniknou stejné soubory. Výsledky se přepočítají při otevření sešitu."
+        }
+      ]
+    },
+    {
+      "h2": "Správa sešitu v systému git",
+      "paragraphs": [
+        "V dialogu Uložit jako vyberte typ **Sešit GladOffice (.gladsheet)**. Pokud chcete sešit uložit jako složku, v níž git sleduje každý soubor zvlášť, vyberte v prohlížeči Chrome či Edge nebo v počítačové aplikaci typ **Složka sešitu GladOffice (.gladsheet)**. Při dalších uloženích se přepíšou jen změněné soubory. Složka `.git` zůstane nedotčená.",
+        "Ke sloučení stačí samotný git. Úpravy různých buněk, nové listy i nové formáty se sloučí bez konfliktu. Totéž platí, pokud v jedné větvi vložíte řádek a ve druhé upravíte buňku. Když se v obou větvích změní stejný řádek textu, git v daném souboru ohlásí konflikt stejně jako u zdrojového kódu. Vyřešte konflikt na těchto řádcích a sešit půjde znovu otevřít."
+      ]
+    },
+    {
+      "h2": "Kontrola po sloučení",
+      "paragraphs": [
+        "Některá sloučení git vyhodnotí jako bezkonfliktní, ale je třeba je zkontrolovat. Například pokud se v obou větvích vkládaly či odstraňovaly řádky téhož listu nebo pokud se v jedné větvi řádky přesunuly a v druhé vznikl vzorec, který na ně odkazuje číslem řádku. Při každém uložení takového přesunu či vzorce se vytvoří krátká poznámka. Tyto případy lze proto poznat ze samotných souborů.",
+        "Když aplikace Tabulka otevře sloučený sešit s takovým případem, oznámí: „Tento sešit byl sloučen v systému git. Zkontrolujte tyto řádky a vzorce:“ Vypíše nejvýše osm buněk a uvede počet zbývajících. Zkontrolujte je, opravte případné chyby a sešit uložte. Tím se buňky označí jako zkontrolované. Mimo aplikaci vypíše tytéž buňky příkaz `gladoffice gladsheet check`."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Otevírá a ukládá soubory i složky `.gladsheet`, po sloučení sešit zkontroluje a umožňuje jej uložit ve formátu XLSX, CSV nebo v jiném tabulkovém formátu."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formát",
+      "Zachová vše",
+      "Otevře se v",
+      "Vhodné pro"
+    ],
+    "rows": [
+      {
+        "label": "GLADSHEET",
+        "cells": [
+          "Ano",
+          "GladOffice",
+          "Sešit spravovaný v systému git"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "Ano",
+          "Excel a většina tabulkových procesorů",
+          "Sdílení sešitu k úpravám"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Hodnoty z jednoho listu",
+          "Libovolný tabulkový procesor nebo textový editor",
+          "Přenos dat mezi programy"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mohu soubor .gladsheet otevřít v aplikaci Excel?",
+      "a": "Ne přímo. Otevřete ho v GladOffice a uložte jako XLSX. Soubor pro Excel bude obsahovat vše ze souboru `.gladsheet` a při otevření Excel přepočítá výsledky vzorců."
+    },
+    {
+      "q": "Potřebuji zvláštní nástroj pro slučování?",
+      "a": "Ne. Soubory `.gladsheet` sloučí samotný git. Nemusíte instalovat ovladač pro slučování ani měnit nastavení systému git."
+    },
+    {
+      "q": "Proč mě aplikace po sloučení žádá o kontrolu některých buněk?",
+      "a": "V obou větvích se přesouvaly řádky téhož listu nebo v jedné větvi vznikl vzorec odkazující na řádky přesunuté v druhé. Řádky textu sice git sloučil, ale odkaz ve vzorci nebo oblast buněk se teď mohou posunout o řádek výš či níž. Aplikace vypíše dotčené buňky. Po kontrole sešit uložte a upozornění se už nezobrazí."
+    },
+    {
+      "q": "Zjistí kontrola i změny provedené ručně v textových souborech?",
+      "a": "Ne. Poznámky používané při kontrole vznikají pouze při uložení v GladOffice nebo příkazem `gladoffice`. Sloučení ručně provedených změn se proto nekontroluje."
+    }
+  ],
+  "related": [
+    "formats/xlsx",
+    "formats/gladdoc",
+    "formats/csv"
+  ]
+}

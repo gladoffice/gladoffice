@@ -38,7 +38,7 @@
       "h2": "Como o GladOffice trata XLSM",
       "paragraphs": [
         "O app Planilha abre `.xlsm` e salva como `.xlsm`. O projeto de macros é mantido exatamente como está, então as macros continuam funcionando ao abrir novamente no Excel. O GladOffice nunca as executa.",
-        "Arquivo › Salvar como… lista primeiro `.xlsm`, depois CSV, TSV e JSON, que mantêm só os valores da planilha ativa, e por fim `.xls` e `.ods` pelo conversor de documentos. No momento não há opção de salvar um `.xlsm` como `.xlsx`."
+        "Arquivo › Salvar como… lista primeiro `.xlsm`, depois `.xlsx`, que descarta as macros. Em seguida vêm CSV, TSV e JSON, que mantêm apenas os valores da planilha ativa, e por fim `.xls` e `.ods` pelo conversor de documentos. Só `.xlsm` e `.gladsheet` preservam as macros. Para qualquer outro tipo, a caixa de diálogo Salvar como avisa antes de salvar: “As macros não são salvas neste formato.”"
       ]
     },
     {

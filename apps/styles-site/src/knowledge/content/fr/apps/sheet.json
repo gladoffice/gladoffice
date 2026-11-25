@@ -71,6 +71,11 @@
       "text": "Protéger la feuille, Protéger le classeur et Permettre la modification des plages sont dans l’onglet Révision, avec les notes et commentaires."
     },
     {
+      "glyph": "shield-check",
+      "title": "Inspecter et supprimer les données masquées",
+      "text": "**Fichier › Inspecter le document…** affiche ce que contient le classeur en plus des cellules visibles : le nom de l’auteur et d’autres propriétés, les commentaires, les feuilles masquées, les cellules des lignes et colonnes masquées, les liens vers d’autres classeurs, le XML personnalisé et les données de localisation des photos. Avant d’envoyer le classeur, cochez les éléments à retirer et cliquez sur Supprimer. Une feuille masquée n’est supprimée que si vous la cochez."
+    },
+    {
       "glyph": "image-minus",
       "title": "Images et suppression de l’arrière-plan",
       "text": "Insérez images, icônes, cases à cocher, zones de texte, liens, équations et symboles. Faites un clic droit sur une image et choisissez **Supprimer l’arrière-plan**. **Supprimer en un clic** repère le sujet avec U²-Net, modèle d’IA exécuté sur votre appareil. **Par couleur** efface la couleur choisie. Le modèle, d’environ 5 Mo, se télécharge une fois depuis le site de GladOffice et reste disponible hors ligne. **Modifier l’image** ouvre l’image dans l’[application Image](apps/image)."

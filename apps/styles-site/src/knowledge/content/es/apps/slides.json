@@ -81,6 +81,11 @@
       "text": "Añade comentarios a las diapositivas y busca o reemplaza texto en toda la presentación. La barra de herramientas de la imagen incluye **Quitar fondo**. Su opción Quitar con un clic detecta el sujeto con U²-Net, un modelo de IA que se ejecuta en tu dispositivo (unos 5 MB, descargados una sola vez del sitio de GladOffice). **Editar imagen** abre la [aplicación Imagen](apps/image) sobre la diapositiva."
     },
     {
+      "glyph": "shield-check",
+      "title": "Inspeccionar y quitar datos ocultos",
+      "text": "**Archivo › Inspeccionar documento…** muestra qué contiene un archivo de PowerPoint además de las diapositivas: el autor y otras propiedades, comentarios, diapositivas ocultas, notas del orador, XML personalizado y datos de ubicación de las fotos. Antes de compartir la presentación, marca lo que quieras quitar y pulsa Quitar. Una diapositiva oculta solo se elimina si la marcas."
+    },
+    {
       "glyph": "image-off",
       "title": "No se cargan imágenes vinculadas",
       "text": "Abrir una presentación no carga nada de otro sitio, ni siquiera imágenes o vídeos a los que solo enlaza."

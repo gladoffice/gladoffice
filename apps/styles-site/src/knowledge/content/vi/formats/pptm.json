@@ -36,7 +36,7 @@
     {
       "h2": "Cách GladOffice xử lý PPTM",
       "paragraphs": [
-        "[Ứng dụng Bản trình bày](apps/slides) mở PPTM như PPTX. Thẻ giữ tên `.pptm`, còn Lưu và Lưu dưới dạng giữ loại có macro nên bản trình bày không bao giờ bị đổi nhãn thành `.pptx`."
+        "[Ứng dụng Bản trình bày](apps/slides) mở PPTM như PPTX và không bao giờ chạy macro trong tệp. Tên tệp trên thẻ vẫn có đuôi `.pptm`. Cả Lưu và Lưu dưới dạng đều giữ loại tệp hỗ trợ macro nên bản trình bày không tự đổi đuôi thành `.pptx`. Nếu bạn lưu thành `.pptx` hay bất kỳ định dạng nào khác ngoài PPTM, macro sẽ bị bỏ. Trước khi lưu, hộp thoại thông báo: “Định dạng này không lưu macro.”"
       ]
     }
   ],

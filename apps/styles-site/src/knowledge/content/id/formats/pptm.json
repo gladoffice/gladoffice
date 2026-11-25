@@ -36,7 +36,7 @@
     {
       "h2": "Cara GladOffice menangani PPTM",
       "paragraphs": [
-        "[Aplikasi Presentasi](apps/slides) membuka PPTM seperti PPTX. Tab mempertahankan nama `.pptm`, dan Simpan serta Simpan Sebagai mempertahankan jenis dengan dukungan makro, sehingga presentasi tidak pernah sekadar diberi label `.pptx`."
+        "[Aplikasi Presentasi](apps/slides) membuka PPTM seperti PPTX dan tidak pernah menjalankan makronya. Nama pada tab tetap berakhiran `.pptm`. Simpan dan Simpan Sebagai tetap menggunakan format yang mendukung makro, sehingga presentasi tidak sekadar diberi label `.pptx`. Jika Anda menyimpannya sebagai `.pptx` atau format apa pun selain PPTM, makro tidak disertakan. Sebelum menyimpan, dialog menampilkan pesan “Makro tidak disimpan dalam format ini.”"
       ]
     }
   ],
