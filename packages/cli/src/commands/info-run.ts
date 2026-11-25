@@ -11,7 +11,7 @@ import { extension, readInput, resolveInput } from '../fs'
 import { FAMILY, assertPackageWithinLimits } from '../limits'
 import type { CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
-import { gladdocForm, sniffFormat } from '../sniff'
+import { packageForm, sniffFormat } from '../sniff'
 
 const EMU_PER_INCH = 914400
 
@@ -19,7 +19,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const path = resolveInput(args.positionals[0], ctx, 'any')
   const named = extension(path)
   // a .gladdoc (file or folder) is one by its mimetype, under any name
-  if (gladdocForm(path)) return describeGladdoc(path, named)
+  if (packageForm(path, 'gladdoc')) return describeGladdoc(path, named)
   // a file whose bytes say another kind (a .docx saved as .txt) is described as what it is
   const sniffed =
     FAMILY[named] || named === 'pdf' || named === 'glad' ? undefined : sniffFormat(path)
