@@ -21,6 +21,7 @@
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { provideEmbedLive } from '../../embed/preview.svelte'
+  import { provideLiveLightFields } from '../../lightfield/live.svelte'
   import { CalcLive, fieldKey, provideCalcLive } from '../../calc/live.svelte'
   import { EscapeLock, fullScreenLeft, showEscapeDown, showEscapeUp } from '../show/escape-lock'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
@@ -76,6 +77,8 @@
    * viewer's own (docs/spec/motion.md, 1.5 and 9.26)
    */
   const motion = policyMotionLevel(editor.doc.motion?.policy)
+  // light fields play live at that level (docs/spec/editors/design-objects.md, Light fields)
+  provideLiveLightFields(() => motion)
   /** shows started in this session: `random` transitions pick from it (motion.md, 1.7) */
   const show = ++showSession.count
 

@@ -20,6 +20,8 @@ export default tseslint.config(
       '**/release/**',
       '**/target/**',
       'packages/xlsx-wasm/generated/**',
+      // the exported pages' light field runtime, bundled by tools/build-lightfield-runtime.mjs
+      'packages/artboard/src/lightfield/runtime.gen.js',
       'packages/xlsx-wasm/profiles/**',
       'packages/xlsx-wasm/results/**',
       'packages/xlsx-wasm/.tools/**',

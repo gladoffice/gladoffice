@@ -181,6 +181,9 @@ const config: KnipConfig = {
         'dev/src/*.ts',
         // Generators run by hand (usage in each file).
         'tools/*.mjs',
+        // the exported pages' light field runtime, bundled by path into runtime.gen.js by
+        // tools/build-lightfield-runtime.mjs (docs/spec/editors/design-objects.md, Light fields)
+        'src/lightfield/runtime.ts',
       ],
     },
     'packages/cutout': {
