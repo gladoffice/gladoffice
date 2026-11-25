@@ -256,19 +256,43 @@ search's own code in every editor (the editors' toast hosts differ).
 | Docs                                 | 247 + 9 (`ribbon-drawer.ts`) | shown tab; other tabs and their menus drawn off screen; File › Export; shortcut list                                                  | ribbon tab switch (collapsed ribbon expands), folded group, menu row; File submenu                 |
 | Sheets                               | 229                          | shown tab; other tabs drawn off screen from `RIBBON`; command menus; shortcut list                                                    | ribbon tab switch, folded group, menu row (contextual Chart Design only while a chart is selected) |
 | PDF                                  | 148                          | shown tab, status bar, panels; other tabs drawn off screen; menu buttons' rows; shortcut list                                         | ribbon tab switch (Edit starts editing, as its tab does), folded group, menu row                   |
-| Design, Slides, Website & App, Video | 107                          | top bar, toolbars, rail, status bar, open panel; shortcut list; right-click model                                                     | toolbar button; panel and popover openers by alias                                                 |
+| Design, Slides, Website & App, Video | 107                          | top bar, toolbars, rail, status bar, open panel; shortcut list; right-click model; Export dialog formats; a deck's PageUp, PageDown   | toolbar button; panel and popover openers by alias; the Export dialog on a format                  |
 | Image                                | 128                          | Edit, Select, Image, Filter menus (submenus); rail, Layers, status bar; group tools, tool modes, New adjustment layer rows; key table | menu and submenu row, tool flyout, tool options bar, New adjustment layer menu                     |
 | SVG Vector                           | 52                           | Edit and View menus; tools, inspector, transport, zoom; shortcut list                                                                 | menu row, toolbar, inspector tab                                                                   |
-| Music                                | 84                           | toolbar, palette, open panel tab; File › Export; shortcut list                                                                        | toolbar, File submenu, panel tab by alias                                                          |
+| Music                                | 84                           | toolbar, palette, open panel tab, track controls; bar menu rows; File › Export; shortcut list                                         | toolbar, File submenu, bar menu (opened on the selected bar), panel tab by alias                   |
 | Audio                                | 24                           | toolbar (More menu when folded), Edit and Effects menus, transport, track                                                             | toolbar, More menu row, menu row                                                                   |
 | Code & Text                          | 39                           | toolbar, syntax menu, status pickers                                                                                                  | toolbar, syntax menu row, status bar                                                               |
 
-Known gaps (Alpha): Code & Text and Audio have no Keyboard shortcuts list, so the key is
-shown only in the button's tooltip; Music's two right-click-only bar rows and PDF's page and
-picture right-click rows are inline markup with no model and are not listed; Next and
-Previous page in the artboard have no control; controls in the SVG Layers, Bones and
-Swatches panels, Music's per-track controls and the 3D picture group (3D is off) are not
-listed.
+Closed 2026-11-25 (guard: `<editor>: every visible button has a command id`):
+
+- **Music**: the bar menu (right-click, long press) is a model (`barMenuRows` in
+  `MusicEditor.svelte`); its rows carry `music.barMenu.<label key>` and are listed under Bars
+  (those a drawn control has under the same name are that control's); showing one opens the
+  menu on the selected bar (the adapter's `reveal` calls `barMenu.open()`), Run is the row's
+  click but for Delete bar. The track's Mute, Solo and Track settings (and Move up and down,
+  Duplicate and Delete in the open settings) carry `music.track.*`, repeated on every track:
+  the first track's control is shown, and none has Run, as a click acts on that track only.
+  The panel's phone toggle is `music.panelSheet`. Score content (chord symbols, bar numbers)
+  and the track's name are allowed exceptions of the guard.
+- **SVG Vector**: the mode switch (`svg.mode.design`, `svg.mode.animate`), the inspector's
+  phone toggle, the Boolean buttons (the Edit menu rows' ids), the stroke and shadow toggles,
+  the keyframe diamonds (`svg.keyframe.<property>`), the paint wells (`svg.paint.fill`,
+  `stroke`, `shadow`, `background`; value pickers, no Run) and the Bones panel's Delete bone
+  and Motion carry ids. The Layers panel's per-layer controls (name, hide, lock), the Bones
+  panel's IK rows and the Swatches panel's swatch wells are rows of lists: allowed exceptions.
+- **Image**: the phone's Layers toggle (`image.layers.toggle`).
+- **Artboard**: a deck's PageUp and PageDown (the slide list's keys) are the shortcut-only
+  commands `shortcut.Previous page` and `shortcut.Next page`; the Export dialog's formats and
+  the File rows are above.
+
+Known gaps (Alpha), left for the owner's decision or a later change: Code & Text and Audio
+have no Keyboard shortcuts list (editors.md › Keyboard shortcuts button: no list and no
+button until the owner decides), so the key is shown only in the button's tooltip and their
+shortcut-only keys (Audio's Home, End, ← →, Esc; Code's text keys) are not commands; PDF's
+page thumbnail menu (`pages-menu.*`) and picture menu (`image-menu.*`) are `ActionMenu`
+entries built inside their components and are not listed (they need a model both the menu
+and the adapter read, and a reveal that opens the Pages panel and the menu on a page or an
+image); the 3D picture group (3D is off) is not listed.
 
 ## Search quality
 
