@@ -13,11 +13,13 @@ describe('pptxSaveFormats', () => {
       id: 'pptm',
       extensions: ['pptm'],
       mimeType: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',
+      fonts: true,
     })
     expect(formats[1]).toEqual({
       id: 'pptx',
       extensions: ['pptx'],
       mimeType: PPTX_MIME,
+      fonts: true,
       notice: 'macros',
     })
     // the converter's types keep their notice and drop the macros too

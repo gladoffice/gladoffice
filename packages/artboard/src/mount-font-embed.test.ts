@@ -159,8 +159,16 @@ describe('font embedding in the artboard editor', () => {
 
   it('every design saves as .glad, a format that embeds fonts', async () => {
     const handle = await mountEditor(container(), context({ blank: { width: 400, height: 300 } }))
+    // the ZIP and the folder form (docs/spec/editors/design.md, The folder form)
     expect(handle.saveFormats?.()).toEqual([
       { id: 'glad', extensions: ['glad'], mimeType: GLADOFFICE_MIME, fonts: true },
+      {
+        id: 'glad_folder',
+        extensions: ['glad'],
+        mimeType: GLADOFFICE_MIME,
+        folder: true,
+        fonts: true,
+      },
     ])
     handle.dispose()
   })
