@@ -123,6 +123,36 @@ export function walk(el: El): El[] {
   }
   return out
 }
+/** the name without its prefix */
+export const localName = (el: El) => el.name.slice(el.name.indexOf(':') + 1)
+
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
+export const decode = (s: string) =>
+  s.replace(/&(amp|lt|gt|quot|apos|#x[0-9a-f]+|#\d+);/gi, (m, e: string) =>
+    e[0] === '#'
+      ? String.fromCodePoint(
+          e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1)),
+        )
+      : (ENTITIES[e] ?? m),
+  )
+
+/** `text` as element content */
+export const escapeText = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+/** The text below `el` (character data only), decoded. */
+export function textOf(el: El): string {
+  let out = ''
+  const visit = (e: El) => {
+    for (const k of e.kids) {
+      if (typeof k !== 'string') visit(k)
+      else if (!k.startsWith('<')) out += k
+    }
+  }
+  visit(el)
+  return decode(out)
+}
+
 export const children = (el: El, name?: string) =>
   el.kids.filter((k): k is El => typeof k !== 'string' && (!name || k.name === name))
 export const child = (el: El, name: string) => children(el, name)[0]
