@@ -27,7 +27,7 @@ import { convertToPdf, pdfFonts, pdfPages, pdfWords, renderPages, run } from './
 import { captureDocument, openInEditor, waitSettled } from './ours.mjs'
 import { readResults, writeReport } from './report.mjs'
 import { runFolder, TMP } from './paths.mjs'
-import { docxRows, parseManifest, stratifiedSample } from './select.mjs'
+import { docxRows, fileId as idOf, parseManifest, stratifiedSample } from './select.mjs'
 import { fileScores, readPngGray, scorePage, textScores } from './score.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -174,13 +174,6 @@ function selectFiles() {
   if (args.limit) rows = rows.slice(0, Number(args.limit))
   return rows
 }
-
-const idOf = (row) =>
-  (row.sha256 ? row.sha256.slice(0, 12) : 'file') +
-  '-' +
-  basename(row.path)
-    .replace(/[^\w.-]+/g, '_')
-    .slice(0, 60)
 
 const firstLine = (error) =>
   String(error?.message ?? error)

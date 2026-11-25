@@ -99,6 +99,18 @@ Word" and "LO = Word" in every group table, `pages LO / ours / Word` in the wors
 a paragraph on the page counts against Word's. Where ours and LibreOffice disagree, Word's count
 says which one is right.
 
+## Word reference kit
+
+Page counts and layout are Word's to define, and LibreOffice only approximates them. `word-ref/`
+makes Word's own PDFs of corpus files: `word-ref/make-kit.mjs build` writes a folder with the
+files and a supervised PowerShell converter (`convert.ps1`) for a Windows machine with Microsoft
+Word, and `make-kit.mjs import` brings the finished `out\` back as
+`fixtures/corpus/word-pdf/word-<office>-<build>/` (`manifest.tsv`, the PDFs, `log.tsv`, `env.txt`).
+The default sample is this harness's own (`--sample 500 --seed 1`). The README there has the Windows
+steps, what the script does and does not touch, the `print` fallback (a PDF Word printed instead of
+exporting keeps the layout but has no links, bookmarks or tags), and what went wrong on the first
+run. The first batch (`word-2024-16.0.17932`, 500 files, 5 printed) is in the master corpus copy.
+
 ## Run
 
 Needs a running build of the web app (the production preview at `http://127.0.0.1:4179/`
@@ -220,5 +232,5 @@ bar's count.
 ## Tests
 
 `node --test tools/docs-fidelity/tests/*.test.mjs` (the scoring, the alignment, the sampling,
-the report, the fonts, the `.docx` reading and the open's failures; part of `test:web:unit`).
+the report, the fonts, the `.docx` reading, the open's failures and the Word reference kit; part of `test:web:unit`).
 The browser and soffice parts have no unit test beyond that: smoke them with `--limit 3`.
