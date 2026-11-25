@@ -161,12 +161,20 @@ describe('package folders in the platform', () => {
     expect((await later.files.recent()).map((file) => file.form)).toEqual(['folder'])
     expect((await later.files.get(opened!.id))!.form).toBe('folder')
     // a plain Save writes the folder and keeps the mark
-    const saved = await later.files.save({ ...opened!, form: undefined })
+    const { form: _form, ...capture } = opened!
+    const saved = await later.files.save(capture)
     expect(saved.form).toBe('folder')
     // a Save As to a file drops it
-    const target = { name: 'Report.gladdoc', async createWritable() {
-      return { async write() {}, async close() {} }
-    } }
+    const target = {
+      kind: 'file' as const,
+      name: 'Report.gladdoc',
+      async getFile() {
+        return new File([], 'Report.gladdoc')
+      },
+      async createWritable() {
+        return { async write() {}, async close() {} }
+      },
+    }
     const asFile = await createPlatform({
       storage,
       pickers: () => ({ showSaveFilePicker: async () => target }),
