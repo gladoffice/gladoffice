@@ -28,8 +28,11 @@ export const SCENE_MAX = 600_000
 export const VIDEO_MAX = 30 * 60_000
 /** the shortest time an element shows, ms */
 export const TIME_MIN = 100
-/** the most audio clips a video holds */
-export const MAX_CLIPS = 64
+/**
+ * the most audio clips a file or an imported composition is read with: a guard against
+ * corrupt files, not a limit (a video holds any number of clips, docs/spec/video.md, 1)
+ */
+export const CLIPS_GUARD = 10_000
 /** the largest audio a clip carries, bytes */
 export const CLIP_MAX_BYTES = 50 * 1024 * 1024
 export const AUDIO_TRACKS = ['music', 'sfx', 'voice'] as const
@@ -227,13 +230,13 @@ export function fitMix<C extends AudioClip>(clip: C): C {
 
 /**
  * a file's audio clips: the well-formed ones (a malformed tempo, duck or rate dropped, the
- * clip kept), at most 64; undefined when none is left
+ * clip kept), the first 10,000 (CLIPS_GUARD); undefined when none is left
  */
 export function sanitizeAudio(v: unknown): AudioClip[] | undefined {
   if (!Array.isArray(v)) return undefined
   const clips = v
     .filter(validAudioClip)
-    .slice(0, MAX_CLIPS)
+    .slice(0, CLIPS_GUARD)
     .map((c) => fitMix(fitTempo(c)))
   return clips.length ? clips : undefined
 }

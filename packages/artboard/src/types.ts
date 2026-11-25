@@ -1618,7 +1618,7 @@ export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc
   /** Custom Slide Shows: named runs of some of the slides, in an order of their own */
   customShows?: CustomShow[]
   kind?: DocKind
-  /** a video's audio clips, at most 64 (docs/spec/video.md, Audio tracks) */
+  /** a video's audio clips, any number (docs/spec/video.md, Audio tracks) */
   audio?: AudioClip[]
   /** a video's captions, at most 2000 cues (docs/spec/video.md, 10) */
   captions?: Captions

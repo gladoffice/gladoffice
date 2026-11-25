@@ -2684,8 +2684,6 @@ export default {
   'Replace the captions under the narration?': 'ナレーションと重なる字幕を置き換えますか？',
   'Narration could not be generated.': 'ナレーションを生成できませんでした。',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.':
-    '1つの動画に入れられるオーディオクリップは最大64個です。',
   'Add scene': 'シーンを追加',
   'Zoom timeline in': 'タイムラインを拡大',
   'Zoom timeline out': 'タイムラインを縮小',

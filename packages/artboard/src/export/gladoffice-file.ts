@@ -693,7 +693,7 @@ function validDefaultShape(v: unknown): boolean {
 function sanitizeExtras(doc: ArtboardDocument) {
   const raw = doc as unknown as Record<string, unknown>
   if (raw.kind !== undefined && !KINDS.has(raw.kind as string)) delete raw.kind
-  // a video's audio clips (docs/spec/video.md, 1: the well-formed ones, at most 64) and
+  // a video's audio clips (docs/spec/video.md, 1: the well-formed ones) and
   // captions (10: the well-formed cues, sorted, fitted)
   for (const [key, clean] of [
     ['audio', sanitizeAudio],

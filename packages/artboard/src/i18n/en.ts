@@ -2739,7 +2739,6 @@ export const en = {
   'Replace the captions under the narration?': 'Replace the captions under the narration?',
   'Narration could not be generated.': 'Narration could not be generated.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'A video holds at most 64 audio clips.',
   'Add scene': 'Add scene',
   'Zoom timeline in': 'Zoom timeline in',
   'Zoom timeline out': 'Zoom timeline out',

@@ -2724,7 +2724,6 @@ export default {
   'Replace the captions under the narration?': 'Zastąpić napisy, które pokrywają się z narracją?',
   'Narration could not be generated.': 'Nie udało się wygenerować narracji.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Wideo może zawierać najwyżej 64 klipy audio.',
   'Add scene': 'Dodaj scenę',
   'Zoom timeline in': 'Powiększ oś czasu',
   'Zoom timeline out': 'Pomniejsz oś czasu',

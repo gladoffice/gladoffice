@@ -2719,7 +2719,6 @@ export default {
   'Replace the captions under the narration?': 'Ganti takarir yang tumpang tindih dengan narasi?',
   'Narration could not be generated.': 'Narasi tidak dapat dibuat.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Sebuah video memuat maksimal 64 klip audio.',
   'Add scene': 'Tambah adegan',
   'Zoom timeline in': 'Perbesar linimasa',
   'Zoom timeline out': 'Perkecil linimasa',

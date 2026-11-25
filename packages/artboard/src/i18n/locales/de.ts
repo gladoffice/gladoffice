@@ -2735,7 +2735,6 @@ export default {
   'Replace the captions under the narration?': 'Untertitel im Bereich der Sprachausgabe ersetzen?',
   'Narration could not be generated.': 'Die Sprachausgabe konnte nicht erzeugt werden.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Ein Video enthält höchstens 64 Audioclips.',
   'Add scene': 'Szene hinzufügen',
   'Zoom timeline in': 'Zeitleiste vergrößern',
   'Zoom timeline out': 'Zeitleiste verkleinern',
