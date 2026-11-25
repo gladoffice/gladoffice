@@ -9,7 +9,8 @@ import {
   type KeptFamily,
   type StoredFace,
 } from '@gladoffice/platform/font-embed'
-import { deviceFaceFile, normaliseName } from '../device'
+import { normaliseName } from '../device'
+import { deviceFaceFile } from '../device-faces'
 import { type HostedFace } from '../hosted'
 import { facesForWeight, familyFaces } from '../loader'
 import {

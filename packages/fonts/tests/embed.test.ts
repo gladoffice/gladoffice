@@ -3,7 +3,8 @@
 // docs/spec/font-embedding.md, Acceptance: Core
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadFontkit } from '@gladoffice/pdf-text'
-import { resetDeviceFonts, setNativeFontReader } from '../src/device'
+import { resetDeviceFonts } from '../src/device'
+import { setNativeFontReader } from '../src/device-faces'
 import {
   DEFAULT_FONT_EMBED_SETTING,
   chosenFamilies,

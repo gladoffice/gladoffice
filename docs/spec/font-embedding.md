@@ -223,7 +223,7 @@ drawing for the session, not in the file.
   `name` table (family 1/16, subfamily 2/17, PostScript 6) and `OS/2` weight and selection,
   returns the best match's bytes, and never writes anything. No new crate. The fonts package
   uses it as its native reader by default (`desktopFontReader` from `@gladoffice/platform`;
-  `setNativeFontReader` overrides it in tests), so every editor frame has it, and
+  `setNativeFontReader` in `@gladoffice/fonts/device-faces` overrides it in tests), so every editor frame has it, and
   `sfntBytes` and `embedFaces` use it when Local Font Access is missing.
 - **Firefox and Safari**: device fonts stay names (`no-browser-access`).
 

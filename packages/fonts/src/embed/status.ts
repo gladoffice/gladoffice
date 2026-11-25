@@ -9,12 +9,11 @@ import type {
 } from '@gladoffice/platform/font-embed'
 import {
   canListAllDeviceFonts,
-  deviceFaceFile,
   grantedDeviceFonts,
-  hasNativeFontReader,
   normaliseName,
   probeDeviceFonts,
 } from '../device'
+import { deviceFaceFile, hasNativeFontReader } from '../device-faces'
 import { HOSTED, MATH_FAMILY } from '../hosted'
 import { metricCompatible } from '../metric-compatible'
 import { isGenericFamily } from '../picker'

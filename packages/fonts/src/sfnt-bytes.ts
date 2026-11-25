@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Subsetter } from '@gladoffice/pdf-text/subset'
-import { deviceFaceFile } from './device'
+import { deviceFaceFile } from './device-faces'
 import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
 import { facesForWeight, familyFaces, inRange } from './loader'
 import { forbidsEmbedding } from './sfnt'
