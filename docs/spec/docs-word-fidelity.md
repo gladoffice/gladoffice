@@ -261,16 +261,10 @@ Tests (`packages/docx-engine/tests/table-style-cond-off.test.ts`):
 
 - `a derived table style turns its base style first-row bold and colour back off`
 
-- **A merged cell over exact-height rows is clipped.** A vertically merged cell (`w:vMerge`)
-  whose rows all have `w:hRule="exact"` is clipped at the rows' summed height (less its margins
-  and half borders); its text no longer grows the rows. One spanned row that is not exact keeps
-  the old behaviour (`tdf128959`: three 17 pt rows held a four-line merged cell, which pushed
-  the table onto a third page).
-
-Tests (`apps/docs/tests/merged-cell-clip.test.ts`):
-
-- `a merged cell over exact-height rows clips at their summed height`
-- `a merged cell spanning a row that is not exact grows as before`
+- **Not: clipping a merged cell over exact-height rows.** Word's PDF of `tdf128959` shows the
+  merged cell's text running past its three exact 17 pt rows and the row continuing on the next
+  page; clipping it (tried 2026-11-25) left the page count wrong. Open: split such a row across
+  the page like Word.
 
 - **Tab-only runs do not size a line.** Like a run of spaces, a run holding only tabs leaves the
   line height to the text around it, whatever its own font size (Word's PDF of
