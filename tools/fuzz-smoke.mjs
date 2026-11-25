@@ -800,10 +800,9 @@ function jsonMutations(kind, bytes) {
     const deep = [before, ...heads, JSON.stringify(leaf), ']}'.repeat(depth), after].join('')
     packages.push(glad('glad-deep-groups', { [pagePath]: text(deep) }))
     // 50,000 pages listed, past the package's entry limit
-    const many = { 'document.json': text(JSON.stringify({ ...doc, pages: [] })) }
     const names = Array.from({ length: 50000 }, (_, i) => `p${i}`)
+    const many = { 'document.json': text(JSON.stringify({ ...doc, pages: names })) }
     for (const name of names) many[`pages/${name}.json`] = text(JSON.stringify({ ...page, id: name }))
-    many['document.json'] = text(JSON.stringify({ ...doc, pages: names }))
     packages.push(glad('glad-many-pages', many))
     packages.push(
       glad('glad-wrong-types', {
