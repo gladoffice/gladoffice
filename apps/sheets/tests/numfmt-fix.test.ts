@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import {
   decimalRoundForPattern,
+  hostLocalePattern,
+  isCalendarDatePattern,
+} from '@gladoffice/sheets-core/number-format'
+
+import {
   expandAsteriskFill,
-  exponentialDecimalRepair,
   fixFormattedValue,
   formatGeneral,
   generalCharBudget,
-  hostLocalePattern,
-  isCalendarDatePattern,
   mergedSpanWidth,
   yenLiteralDisplay,
 } from '../src/renderer/numfmt-fix'
@@ -93,35 +95,23 @@ describe('yenLiteralDisplay', () => {
   })
 })
 
-describe('exponentialDecimalRepair', () => {
-  it('rebuilds tiny values numfmt mangles under fixed-decimal patterns', () => {
-    // numfmt renders these as "0.87e-800000" / all zeros.
-    expect(exponentialDecimalRepair('0.0000000000', 1.8744045912597986e-8)).toBe('0.0000000187')
-    expect(exponentialDecimalRepair('0.0000000000', 1e-7)).toBe('0.0000001000')
-    expect(exponentialDecimalRepair('0.0000000000', -9.99e-7)).toBe('-0.0000009990')
-  })
-
-  it('handles grouped, percent, and huge values', () => {
-    expect(exponentialDecimalRepair('#,##0.00', 1.23e21)).toBe('1,230,000,000,000,000,000,000.00')
-    expect(exponentialDecimalRepair('0.00000000%', 1.87e-8)).toBe('0.00000187%')
-  })
-
-  it('leaves non-exponential values and fancy patterns alone', () => {
-    expect(exponentialDecimalRepair('0.0000000000', 0.123)).toBeNull()
-    expect(exponentialDecimalRepair('0.00E+00', 1.87e-8)).toBeNull()
-    expect(exponentialDecimalRepair('"$"0.0000000000', 1.87e-8)).toBeNull()
-    expect(exponentialDecimalRepair('0.0#', 1.87e-8)).toBeNull()
-  })
-
-  it('bails on divide-by-1000 scaling commas', () => {
-    expect(exponentialDecimalRepair('0,.00', 1.23e21)).toBeNull()
-    expect(exponentialDecimalRepair('#,##0,.00', 1.23e21)).toBeNull()
-    expect(exponentialDecimalRepair('0,000.00', 1.23e21)).toBeNull()
-  })
-
+describe('Excel number text in the grid (sheets-core number-format)', () => {
   it('flows through fixFormattedValue', () => {
     expect(fixFormattedValue('0.0000000000', 1.8744045912597986e-8, '0.87e-800000')).toBe(
       '0.0000000187',
+    )
+    // corpus cells the grid showed wrong (tools/sheets-fidelity s500)
+    expect(fixFormattedValue('0.0%', 0.0595, '5.9%')).toBe('6.0%')
+    expect(fixFormattedValue('0.000000000000000', 347.99232604148267, '347.992326041482670')).toBe(
+      '347.992326041483000',
+    )
+    expect(fixFormattedValue('[$-3000401]0', 123, '123')).toBe('١٢٣')
+    expect(fixFormattedValue('[$-411]ggge"年"m"月"d"日";@', 45440, '2024年5月28日')).toBe(
+      '令和6年5月28日',
+    )
+    const longDate = '[$-F800]dddd\\,\\ mmmm\\ dd\\,\\ yyyy'
+    expect(fixFormattedValue(longDate, 43191, 'Sunday, April 01, 2018')?.replace(/ /g, ' ')).toBe(
+      'Sunday, April 1, 2018',
     )
   })
 })

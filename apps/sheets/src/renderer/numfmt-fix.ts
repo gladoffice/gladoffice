@@ -12,6 +12,10 @@
  *  - `*x` fill is dropped; re-render it as the run that fills the cell width
  *  - General is left at stripErrorMargin's 12 significant digits instead of
  *    Excel's "at most 11, shrunk to what the column width can hold"
+ *  - the value rules that need no width (Chinese numerals, eras, numeral
+ *    shapes, system dates, 15 significant digits, decimal rounding) come
+ *    from @gladoffice/sheets-core/number-format, which the CLI's displayText
+ *    and the fidelity harness use too: one formatter for grid and text
  *
  * Registered just below Univer's NUMFMT interceptor (priority 10) so its
  * color handling and render cache still run first; this pass only fixes up
@@ -30,8 +34,18 @@ import { FontCache, getFontStyleString } from '@univerjs/engine-render'
 import { ConditionalFormattingService } from '@univerjs/preset-sheets-conditional-formatting'
 import { INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
 
+import {
+  dropEmptyCurrency,
+  excelNumberText,
+  formatCellValue,
+  formatPattern,
+  hostLocalePattern,
+  isCalendarDatePattern,
+  patternSections,
+  patternType,
+} from '@gladoffice/sheets-core/number-format'
+
 import { getWorkbookMdw } from './app-constants'
-import { chineseNumerals } from './numfmt-dbnum'
 import { isSubstitutedCellFamily } from './cell-font-fallback'
 import type { UniverRuntime } from './univer-state'
 
@@ -79,48 +93,9 @@ export function formatGeneral(value: number, budget: number): string {
   return toScientific(value, 0)
 }
 
-const CURRENCY_LCID_TAG = /\[\$([^\]-]+)-[^\]]*\]/g
-const EMPTY_CURRENCY_TAG = /\[\$\]/g
-
-/// Excel accepts `[$]` (no symbol, no locale) as a token that prints
-/// nothing; numfmt rejects the pattern and returns its `######` error text.
-function dropEmptyCurrency(pattern: string): string {
-  return pattern.replace(EMPTY_CURRENCY_TAG, '')
-}
-
-/**
- * `[$sym-LCID]` picks the currency symbol only; Excel keeps the thousands
- * and decimal separators of the host locale (an EN machine prints
- * `R$ 62,175` for `[$R$-416]`). numfmt lets the tag's locale override the
- * `locale` option, so drop the LCID and keep the symbol. Bare `[$-LCID]`
- * tags and date patterns keep theirs: the locale legitimately picks the
- * month/day names there.
- */
-export function hostLocalePattern(pattern: string): string {
-  const base = dropEmptyCurrency(pattern)
-  const stripped = base.replace(CURRENCY_LCID_TAG, '[$$$1]')
-  if (stripped === base) return base
-  const type = patternType(base)
-  if (type === 'date' || type === 'datetime' || type === 'time') return base
-  return stripped
-}
-
+/// The grid's numfmt call: NBSP padding, which its layout keeps on right-aligned cells.
 function safeFormat(pattern: string, value: number | string, date1904 = false): string | null {
-  if (date1904 && typeof value === 'number') {
-    if (isCalendarDatePattern(pattern)) value += DATE_1904_OFFSET
-    else if (patternType(pattern) === 'time') {
-      if (Math.abs(value) < 1e-12) value = 0
-      if (value < 0) {
-        const sections = patternSections(pattern)
-        return safeFormat(sections[1] ?? `-${sections[0]}`, -value)
-      }
-    }
-  }
-  try {
-    return numfmt.format(hostLocalePattern(pattern), value, { nbsp: true, throws: false })
-  } catch {
-    return null
-  }
+  return formatPattern(pattern, value, { date1904, nbsp: true })
 }
 
 /// Marker on `cell.custom` for a numeric cell whose shrinkToFit was baked
@@ -136,69 +111,7 @@ export function formatForMeasure(
   date1904 = false,
 ): string {
   if (pattern === undefined || isDefaultFormat(pattern)) return String(value)
-  return safeFormat(pattern, value, date1904) ?? String(value)
-}
-
-const formatInfoCache = new Map<string, { type: string; maxDecimals: number; scale: number }>()
-
-/**
- * Excel rounds the value's 15-significant-digit decimal literal half away
- * from zero; numfmt rounds the binary double (`Math.round(v * 10^d)`), so
- * 1.005 → "1.00" and -2.5 under `0` → "-2". Returns the decimal-rounded
- * value when the two disagree, else null. Only single-section fixed-decimal
- * patterns qualify — per-sign sections can carry different decimal counts.
- */
-export function decimalRoundForPattern(pattern: string, value: number): number | null {
-  if (!Number.isFinite(value) || pattern.includes(';')) return null
-  let info = formatInfoCache.get(pattern)
-  if (!info) {
-    try {
-      info = numfmt.getFormatInfo(pattern) as { type: string; maxDecimals: number; scale: number }
-    } catch {
-      return null
-    }
-    formatInfoCache.set(pattern, info)
-  }
-  if (info.type !== 'number' && info.type !== 'grouped' && info.type !== 'percent') return null
-  const decimals = info.maxDecimals
-  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 14) return null
-  const scaled = value * (info.scale || 1)
-  const text = scaled.toPrecision(15)
-  if (text.includes('e') || text.includes('E')) return null
-  const dot = text.indexOf('.')
-  if (dot === -1) return null
-  const cut = dot + 1 + decimals
-  if (cut >= text.length) return null
-  const digit = text.charCodeAt(cut) - 48
-  if (digit < 0 || digit > 9) return null
-  const truncated = Number(text.slice(0, cut).replace(/\.$/, ''))
-  const step = (scaled < 0 ? -1 : 1) * 10 ** -decimals
-  const rounded = digit >= 5 ? truncated + step : truncated
-  return rounded / (info.scale || 1)
-}
-
-/// Splits a format pattern on the `;` section separators outside quotes.
-function patternSections(pattern: string): string[] {
-  const sections: string[] = []
-  let current = ''
-  let quoted = false
-  for (let index = 0; index < pattern.length; index += 1) {
-    const character = pattern[index] ?? ''
-    if (character === '"') quoted = !quoted
-    if (character === ';' && !quoted) {
-      sections.push(current)
-      current = ''
-      continue
-    }
-    if (character === '\\' && !quoted) {
-      current += character + (pattern[index + 1] ?? '')
-      index += 1
-      continue
-    }
-    current += character
-  }
-  sections.push(current)
-  return sections
+  return formatCellValue(pattern, value, { date1904, nbsp: true })
 }
 
 /**
@@ -337,74 +250,7 @@ export function expandAsteriskFill(
   return head + fill.repeat(count) + tail
 }
 
-// Only the canonical grouped prefix is allowed before the decimals: a
-// trailing comma is Excel's divide-by-1000 scaling, which this rebuild
-// does not model.
-const DECIMAL_ONLY_PATTERN = /^(?:#,##)?[#0]*\.(0+)%?$/
-
-/**
- * numfmt mangles values whose JS string form is exponential when a fixed-
- * decimal pattern keeps their digits ("0.0000000000" on 1.87e-8 renders
- * "0.87e-800000", 1e-7 renders all zeros). Rebuild the plain decimal text
- * for simple all-zero decimal patterns; anything fancier is left alone.
- */
-export function exponentialDecimalRepair(pattern: string, value: number): string | null {
-  if (!Number.isFinite(value) || !/[eE]/.test(String(value))) return null
-  const match = DECIMAL_ONLY_PATTERN.exec(pattern)
-  if (!match) return null
-  const decimals = match[1]?.length ?? 0
-  if (decimals === 0 || decimals > 20) return null
-  const percent = pattern.endsWith('%')
-  const scaled = percent ? value * 100 : value
-  if (!Number.isFinite(scaled)) return null
-  const text = scaled.toLocaleString('en-US', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-    useGrouping: pattern.includes(','),
-  })
-  return percent ? `${text}%` : text
-}
-
 const NBSP = /\u00a0/g
-
-/// Days between the 1900 and 1904 date-system epochs. numfmt is 1900-only,
-/// so 1904 workbooks shift date serials before formatting (display-only; the
-/// model keeps the file's original serials so saving stays lossless).
-const DATE_1904_OFFSET = 1462
-
-const datePatternCache = new Map<string, boolean>()
-
-/// Calendar dates only: time-only and elapsed patterns ([h]:mm) render the
-/// serial's magnitude, which the epoch shift must not touch.
-export function isCalendarDatePattern(pattern: string): boolean {
-  let isDate = datePatternCache.get(pattern)
-  if (isDate === undefined) {
-    try {
-      const type = (numfmt.getFormatInfo(dropEmptyCurrency(pattern)) as { type?: string }).type
-      isDate = type === 'date' || type === 'datetime'
-    } catch {
-      isDate = false
-    }
-    datePatternCache.set(pattern, isDate)
-  }
-  return isDate
-}
-
-const patternTypeCache = new Map<string, string>()
-
-function patternType(pattern: string): string {
-  let type = patternTypeCache.get(pattern)
-  if (type === undefined) {
-    try {
-      type =
-        (numfmt.getFormatInfo(dropEmptyCurrency(pattern)) as { type?: string }).type ?? 'unknown'
-    } catch {
-      type = 'unknown'
-    }
-    patternTypeCache.set(pattern, type)
-  }
-  return type
-}
 
 /**
  * Excel fills a numeric cell with # when its formatted text is wider than
@@ -644,23 +490,14 @@ export function fixFormattedValue(
   // Empty section (e.g. `#,##0;(#,##0);` for 0, or `;;;`): Univer fell back
   // to the raw value; Excel renders an empty cell.
   if (text === '') return displayed === '' ? null : ''
-  // [DBNum1]/[DBNum2] General: Excel reads the number out in Chinese numerals.
-  const chinese = chineseNumerals(pattern, text)
-  if (chinese !== null) return chinese === String(displayed ?? '') ? null : chinese
-  const repaired = exponentialDecimalRepair(pattern, raw)
-  if (repaired !== null) {
-    return repaired === String(displayed ?? '') ? null : repaired
-  }
+  // Where Excel differs from numfmt (Chinese numerals, eras, numeral shapes,
+  // 15 digits, half-way rounding…; sheets-core's number-format, which the
+  // CLI's displayText shares). Before the padding upgrade below: a digit
+  // change matters more than NBSP fidelity, and the text carries the padding.
+  const excel = excelNumberText(pattern, raw, { nbsp: true })
+  if (excel !== null) return excel === String(displayed ?? '') ? null : excel
   // Padding upgrade: only override when the outputs differ by NBSP alone, so
   // any locale-specific rendering Univer did stays untouched.
-  // Half-way values: Excel rounds the decimal literal away from zero. Must
-  // run before the padding upgrade below — a rounded digit change matters
-  // more than NBSP fidelity, and the re-format carries the padding anyway.
-  const adjusted = decimalRoundForPattern(pattern, raw)
-  if (adjusted !== null && adjusted !== raw) {
-    const rounded = safeFormat(pattern, adjusted)
-    if (rounded !== null && rounded !== '' && rounded !== text) return rounded
-  }
   if (
     typeof displayed === 'string' &&
     text !== displayed &&
@@ -853,7 +690,7 @@ export function installNumberFormatFix(
         const key = `CF ${date1904} ${cfPattern} ${raw}`
         let text = cache.get(key)
         if (text === undefined) {
-          text = safeFormat(cfPattern, raw, date1904)
+          text = formatCellValue(cfPattern, raw, { date1904, nbsp: true })
           if (cache.size > 50_000) cache.clear()
           cache.set(key, text)
         }
@@ -894,7 +731,7 @@ export function installNumberFormatFix(
         const key = `1904 ${pattern} ${raw}`
         let text = cache.get(key)
         if (text === undefined) {
-          text = safeFormat(pattern as string, raw as number, true)
+          text = formatCellValue(pattern as string, raw as number, { date1904: true, nbsp: true })
           if (cache.size > 50_000) cache.clear()
           cache.set(key, text)
         }

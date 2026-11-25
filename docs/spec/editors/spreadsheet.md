@@ -35,6 +35,34 @@ parts along`, `whole-part reads above the engine's allocation limit are refused`
   Acceptance: `yearfrac_matches_excel_cached_whole_days`, `live date formulas use the
 workbook epoch`, `YEARFRAC truncates times and uses actual/actual`, `1904 formula
 durations display negatives and rounded zero`.
+- **Formula results the corpus checks (2026-11-24, found by the value-fidelity harness,
+  `tools/sheets-fidelity`):** in live recalculation (Univer)
+  - `TEXT` in a 1904 workbook formats a calendar-date pattern in the workbook's epoch
+    (17816.6 under `d-m-y` is `11-10-52`, not 1900's `10-10-48`); time-only and elapsed
+    patterns keep the serial's magnitude, as the grid does. A logical value is formatted
+    as the text `TRUE` or `FALSE`, so a text section applies (`TEXT(TRUE, ";;;-@-")` is
+    `-TRUE-`), and the result is text.
+  - a 3D reference used as a function argument, `SUM(Sheet1:Sheet4!C1)` or
+    `SUM('Jan:Mar'!A1:B2)`, reads that cell or range on every sheet from the first named
+    to the last in tab order (Univer read only the first sheet). The formula text, the
+    formula bar and the file keep the 3D form; only the engine reads the expansion. A 3D
+    reference anywhere else (`=Sheet1:Sheet3!A1`, `SUM(Sheet1:Sheet3!A1*2)`) is left to
+    the engine, as Excel answers `#VALUE!` there.
+
+  Acceptance (unit, `apps/sheets/tests/text-function.test.ts`):
+  `TEXT formats calendar dates in the workbook epoch`,
+  `TEXT formats logical values as TRUE and FALSE text`;
+  (`apps/sheets/tests/formula-3d-reference.test.ts`):
+  `a 3D reference argument expands to one argument per sheet in tab order`,
+  `references that are not 3D arguments are left alone`,
+  `SUM over a 3D reference adds the cell on every sheet`.
+  Not fixed here: IronCalc (the CLI and the recalculation overlay) still answers
+  `#VALUE!` for 3D references and for `OFFSET` with a negative height or width, `#REF!`
+  for `INDIRECT` of a defined name, and formats `TEXT` in 1900 dates; each is in
+  `ironcalc_base`, which is not vendored (TODO.md). `TEXT`'s `a/p` marker and negative
+  elapsed times (`[h]:mm` of -3.14) follow the grid's formatter (`numfmt`), so they are
+  fixed with the grid's display.
+
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline
   shifts, double and cell-wide accounting underlines render in the grid and print.
@@ -52,12 +80,41 @@ durations display negatives and rounded zero`.
   the Traditional forms; a Japanese or Korean locale tag, `[DBNum3]`,
   digit placeholders (`0`, `#`) and dates keep Arabic digits. Display only: the
   formula bar, copies and the file keep the number. Acceptance (unit,
-  `apps/sheets/tests/numfmt-dbnum.test.ts`):
+  `packages/sheets-core/tests/numfmt-dbnum.test.ts`):
   `[DBNum2] General reads a number out in financial numerals`,
   `[DBNum1] General reads a number out in ordinary numerals`,
   `zeros, decimals and signs read as Excel shows them`,
   `Traditional locales use Traditional numerals`,
   `formats without General or with a non-Chinese locale are left alone`.
+- **One number formatter for the grid and the text (2026-11-24, from the Sheets fidelity
+  harness, `tools/sheets-fidelity`):** the grid (`numfmt-fix.ts`) and `displayText` (the CLI's
+  `sheet read` and CSV, the harness) format a value with the same
+  `@gladoffice/sheets-core/number-format`; only the width rules (General shrunk to the column,
+  `*x` fill, `####`) stay in the grid. Where Excel differs from numfmt it shows: a plain digit
+  pattern (`0`, `#,##0`, `0.00`, `0.0#`, `0.0%`) prints the value's 15 significant digits padded with
+  zeros, rounded half away from zero on the decimal digits and never in exponent form
+  (347.99232604148267 under fifteen decimals is 347.992326041483000, 0.0595 under `0.0%` is 6.0%,
+  1.87e-8 under ten decimals is 0.0000000187), `#` decimals dropping their trailing zeros
+  (3174499.9999999995 under `#0.#################` is `3174500.`, the point kept as Excel
+  keeps it), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
+  02 to 10) gives that script's digits (123 under `[$-3000401]0` is U+0661 U+0662 U+0663;
+  Persian 03 under an Arabic locale is the Eastern Arabic digits, as LibreOffice reads it); a
+  `[$-411]` date spells out the Japanese era (`g` its letter, `gg` its first character, `ggg`
+  its name, `e` and `ee` the year of the era: 45440 is Reiwa 6, `R6`); `[$-F800]` is the system long date and `[$-F400]` the system time; text takes the
+  pattern's text section. The reader takes an ISO date cell (`t="d"`) as the date's serial in
+  the workbook's date system, and builtin format 22 without a host short date is
+  `m/d/yyyy hh:mm` (like 14). Acceptance (unit, `packages/sheets-core/tests/number-format.test.ts`,
+  `display-text.test.ts`, `apps/sheets/tests/numfmt-fix.test.ts`, the reader's Rust tests):
+  `keeps 15 significant digits and pads the rest with zeros`,
+  `rounds the decimal digits half away from zero`,
+  `rebuilds tiny values numfmt prints in exponent form`,
+  `drops trailing zeros down to the required decimals under # placeholders`,
+  `tells calendar dates from times`,
+  `shows numeral shapes of an extended LCID`, `spells out Japanese eras under a ja locale tag`,
+  `shows the system long date for [$-F800] (Issue364.xlsx)`,
+  `shares the grid formatter: corpus cells numfmt alone shows wrong`,
+  `flows through fixFormattedValue`,
+  `iso_date_cells_read_as_serials_in_the_workbook_date_system`.
 - **Phase 7:**
   - Imported `aboveAverage` conditional formats compare numeric cells against the
     range mean, offset by `stdDev` population standard deviations when requested;

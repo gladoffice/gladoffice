@@ -15,6 +15,18 @@ describe('displayText', () => {
     expect(displayText(1.5, '[h]:mm', true)).toBe('36:00')
     expect(displayText(0.5, 'h:mm AM/PM', true)).toBe('12:00 PM')
   })
+
+  it('shares the grid formatter: corpus cells numfmt alone shows wrong', () => {
+    expect(displayText(1.8744045912597986e-8, '0.0000000000', false)).toBe('0.0000000187')
+    expect(displayText(0.0595, '0.0%', false)).toBe('6.0%')
+    expect(displayText(347.99232604148267, '0.000000000000000', false)).toBe('347.992326041483000')
+    expect(displayText(123, '[$-3000401]0', false)).toBe('١٢٣')
+    expect(displayText(45440, '[$]ggge"年"m"月"d"日";@', false)).toBe('2024年5月28日')
+    // SH152-Custom-Cell-Format.xlsx: text takes the pattern's text section
+    const custom = '_(* #,##0.0000_);_(* \\(#,##0.0000\\);_(* "-"??_);"This is the value: "@'
+    expect(displayText('abc', custom, false)).toBe('This is the value: abc')
+    expect(displayText('abc', '0.00', false)).toBe('abc')
+  })
 })
 
 describe('formatKind', () => {
