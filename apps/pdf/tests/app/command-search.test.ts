@@ -7,11 +7,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
+import { type CommandSearchSource } from '@gladoffice/ui/command-search';
 import {
   commandlessControls,
-  type CommandSearchSource,
   type GuardException,
-} from '@gladoffice/ui/command-search';
+} from '../../../../packages/ui/tests/command-guard';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import StatusBar from '@/app/components/StatusBar.svelte';

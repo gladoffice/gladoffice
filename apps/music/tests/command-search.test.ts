@@ -6,7 +6,8 @@ import { flushSync } from 'svelte'
 import type { CommandSearchSource, GuardException } from '@gladoffice/ui/command-search'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { commandlessControls, commandSelector } from '@gladoffice/ui/command-search'
+import { commandSelector } from '@gladoffice/ui/command-search'
+import { commandlessControls } from '../../../packages/ui/tests/command-guard'
 import { open, setup } from './harness'
 
 vi.mock('../src/notation', async (original) => ({

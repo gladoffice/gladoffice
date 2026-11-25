@@ -7,12 +7,8 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  commandlessControls,
-  type CommandSearchSource,
-  type GuardException,
-  type SearchCommand,
-} from '@gladoffice/ui/command-search'
+import { type CommandSearchSource, type SearchCommand } from '@gladoffice/ui/command-search'
+import { commandlessControls, type GuardException } from '../../../packages/ui/tests/command-guard'
 import Chrome from '../src/chrome/Chrome.svelte'
 import { source } from '../src/chrome/command-search'
 import { loadLanguage } from '../src/chrome/i18n'

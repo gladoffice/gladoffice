@@ -4,11 +4,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
-import {
-  commandlessControls,
-  type CommandSearchSource,
-  type GuardException,
-} from '@gladoffice/ui/command-search'
+import { type CommandSearchSource } from '@gladoffice/ui/command-search'
+import { commandlessControls, type GuardException } from '../../../packages/ui/tests/command-guard'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { mountEditor } from '../src/index'

@@ -4,7 +4,8 @@ import './setup-popover'
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import MenuBar, { type MenuBarMenu } from '../src/svelte/MenuBar.svelte'
-import { commandlessControls, domSource } from '../src/command-search/dom'
+import { domSource } from '../src/command-search/dom'
+import { commandlessControls } from './command-guard'
 
 // docs/spec/command-search.md, The index and the adapters: the generic adapter
 const dispose: (() => void)[] = []

@@ -7,11 +7,8 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
-import {
-  commandlessControls,
-  type CommandSearchSource,
-  type GuardException,
-} from '@gladoffice/ui/command-search'
+import { type CommandSearchSource } from '@gladoffice/ui/command-search'
+import { commandlessControls, type GuardException } from '../../../packages/ui/tests/command-guard'
 import { open, ramp, setup, soundFile, ui } from './harness'
 
 setup()

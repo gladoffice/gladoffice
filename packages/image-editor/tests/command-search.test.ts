@@ -5,11 +5,8 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
-import {
-  commandlessControls,
-  type CommandSearchSource,
-  type GuardException,
-} from '@gladoffice/ui/command-search'
+import { type CommandSearchSource } from '@gladoffice/ui/command-search'
+import { commandlessControls, type GuardException } from '../../ui/tests/command-guard'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { PACKS } from '../src/packs'

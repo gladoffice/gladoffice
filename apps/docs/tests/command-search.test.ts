@@ -11,11 +11,8 @@ import { Editor, type JSONContent } from '@tiptap/core'
 import { DEFAULT_SECTION } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
-import {
-  commandlessControls,
-  type GuardException,
-  type SearchCommand,
-} from '@gladoffice/ui/command-search'
+import { type SearchCommand } from '@gladoffice/ui/command-search'
+import { commandlessControls, type GuardException } from '../../../packages/ui/tests/command-guard'
 import Ribbon from '../src/web-svelte/Ribbon.svelte'
 import type { RibbonProps } from '../src/renderer/ribbon-props'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'

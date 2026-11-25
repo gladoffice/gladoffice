@@ -102,7 +102,7 @@ const TRAILING_KEY = new RegExp(
 )
 
 /** The name a control shows or is given, without the shortcut its label or tooltip adds. */
-function nameOf(control: Element): string {
+export function nameOf(control: Element): string {
   const tip = control.getAttribute('title') ?? (control as HTMLElement).dataset?.tip ?? ''
   const label = control.getAttribute('aria-label')
   // a field is named by its <label> (`labels`), as a screen reader names it
@@ -129,7 +129,7 @@ function keyOf(control: Element): string | undefined {
 }
 
 /** The text of an element's label: its `aria-label`, or the elements it is labelled by. */
-function labelOf(element: Element): string {
+export function labelOf(element: Element): string {
   const ids = element.getAttribute('aria-labelledby')
   return (
     element.getAttribute('aria-label') ??
@@ -282,45 +282,6 @@ export function domSource(options: DomSourceOptions, offscreen?: boolean): Comma
       return bar && isShown(bar) ? revealMenuBarRow(bar, menus, id) : revealInToolbar(root, id)
     },
   }
-}
-
-/** A control the guard leaves alone: what `selector` matches is no command, for this `reason`. */
-export interface GuardException {
-  selector: string
-  reason: string
-}
-
-/**
- * What is no command anywhere: the search's own popover, the File menu's and menu bars' openers,
- * and a tab (a place the search switches to, as a ribbon tab; a tab that is a command too, a
- * side panel's, carries its own `data-command`).
- */
-const NOT_COMMANDS =
-  '.gladoffice-command-search, .gladoffice-file-menu-trigger, .gladoffice-menubar-button, [role="tab"], [data-picker]'
-
-/**
- * The guard behind "every visible button has a command id" (docs/spec/command-search.md,
- * Acceptance), which every editor's tests run: the shown buttons and menu items in `root` that
- * have a name but no `data-command` (and no commanded control around them), as short markup, so
- * a control added without an id fails. `allow` lists the deliberate exceptions, each with the
- * reason it is no command (a row of a list, a value picker, a control the editor lists another way).
- */
-export function commandlessControls(
-  root: Element,
-  allow: readonly GuardException[] = [],
-): string[] {
-  for (const exception of allow)
-    if (!exception.reason.trim()) throw new Error(`no reason for ${exception.selector}`)
-  const exempt = [NOT_COMMANDS, ...allow.map((exception) => exception.selector)].join(', ')
-  return [...root.querySelectorAll<HTMLElement>('button, [role="button"], [role^="menuitem"]')]
-    .filter(
-      (control) =>
-        !control.closest('[data-command]') &&
-        !control.closest(exempt) &&
-        isShown(control) &&
-        (nameOf(control) || labelOf(control)),
-    )
-    .map((control) => control.outerHTML.slice(0, 140))
 }
 
 /**
