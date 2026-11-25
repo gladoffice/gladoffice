@@ -175,6 +175,15 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
   ([gladdoc.md](gladdoc.md), Folder form, in detail; the shared platform package folders,
   which open the folder of every package media type in `FOLDER_PACKAGES`,
   `packages/platform/src/platform.ts`). Its Save as type id is `gladsheet_folder`.
+- **Macros** (coordinator decision, 2026-11-25, as an `.xlsx` can never hold macros). A
+  `.gladsheet` made from an `.xlsm` keeps the VBA project as a binary part (`media/`), so it
+  remembers its macros. A workbook with a VBA project (an `.xlsm` tab, or a `.gladsheet` that
+  holds one) lists `.xlsm` (macros kept) and `.xlsx` with the `macros` notice ("Macros are
+  not saved in this format.", the notice Docs shows for `.docm` as `.docx`); `.xlsx` is written
+  without the VBA project, its relationships and content types, and with the workbook's
+  plain content type. A `vbaProject` part is never written into an `.xlsx`. The removal is
+  one helper for Docs, Sheets and the CLI: `dropMacros` in `@gladoffice/ooxml-repair`
+  (with `hasMacros`).
 - **Home and Knowledge.** The Sheets card's lists and the format bubbles come from the
   registry and show `.gladsheet`; Knowledge has `formats/gladsheet` (structure of
   `formats/gladdoc.json`), linked from XLSX and GLADDOC.
@@ -183,7 +192,9 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
 
 - `gladoffice convert in.xlsx out.gladsheet` (ZIP), `--folder` or an output path ending in
   `/` for the folder form; `gladoffice convert in.gladsheet out.xlsx` (file or folder), with
-  cached values recomputed by the engine as `sheet apply` writes them. An existing
+  cached values recomputed by the engine as `sheet apply` writes them; a `.gladsheet` that
+  holds macros converts to `.xlsm` with them and to `.xlsx` without them (the result says
+  `macros_removed`). An existing
   `.gladsheet` output (with `--force`) gives its ids to the rows and sheets that survive.
 - `sheet read` / `sheet apply` / `sheet check` and the MCP tools `sheet_read`, `sheet_apply`,
   `sheet_check` and `convert` accept a `.gladsheet` file or folder; `sheet apply` writes back
@@ -235,4 +246,10 @@ most eight cells, then how many more`; E2E `e2e/web/sheets-gladsheet.spec.ts`),
 
 CLI: `convert xlsx to gladsheet and back`, `convert to a gladsheet folder`, `sheet read and
 apply accept a gladsheet file and folder`, `gladsheet check names a conflict marker`,
-`gladsheet check reports a review issue and --reviewed clears it`.
+`gladsheet check reports a review issue and --reviewed clears it`,
+`a gladsheet with macros converts to xlsm with them and to xlsx without them`.
+
+Macros: `dropMacros removes the VBA project from an xlsm and a docm`, `dropMacros leaves a
+package without macros as it is` (`packages/ooxml-repair/tests/macros.test.ts`); `a workbook
+with macros lists xlsm and xlsx, xlsx with the macros notice` and `Save As xlsx from a
+workbook with macros writes no vbaProject` (`apps/sheets/tests/gladsheet-bridge.test.ts`).

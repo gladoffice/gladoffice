@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: Apache-2.0
+// dropMacros and hasMacros (docs/spec/gladsheet.md, Macros): an .xlsx or .docx never holds a
+// VBA project.
+import { describe, expect, it } from 'vitest'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { dropMacros, hasMacros } from '../src/index'
+
+const RELS = 'http://schemas.openxmlformats.org/package/2006/relationships'
+const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const VBA = 'http://schemas.microsoft.com/office/2006/relationships/vbaProject'
+const types = (main: string, part: string, extra = '') =>
+  `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="bin" ContentType="application/vnd.ms-office.vbaProject"/><Override PartName="/${part}" ContentType="${main}"/>${extra}</Types>`
+const rels = (items: [string, string, string][]) =>
+  `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="${RELS}">${items
+    .map(([id, type, target]) => `<Relationship Id="${id}" Type="${type}" Target="${target}"/>`)
+    .join('')}</Relationships>`
+
+/** a macro-enabled workbook: a sheet, the VBA project and its signature */
+const xlsm = () =>
+  zipSync({
+    '[Content_Types].xml': strToU8(
+      types(
+        'application/vnd.ms-excel.sheet.macroEnabled.main+xml',
+        'xl/workbook.xml',
+        '<Override PartName="/xl/vbaProjectSignature.bin" ContentType="application/vnd.ms-office.vbaProjectSignature"/>',
+      ),
+    ),
+    '_rels/.rels': strToU8(rels([['rId1', `${OFFICE}/officeDocument`, 'xl/workbook.xml']])),
+    'xl/workbook.xml': strToU8('<workbook/>'),
+    'xl/_rels/workbook.xml.rels': strToU8(
+      rels([
+        ['rId1', `${OFFICE}/worksheet`, 'worksheets/sheet1.xml'],
+        ['rId2', VBA, 'vbaProject.bin'],
+      ]),
+    ),
+    'xl/worksheets/sheet1.xml': strToU8('<worksheet/>'),
+    'xl/vbaProject.bin': new Uint8Array([1, 2, 3]),
+    'xl/_rels/vbaProject.bin.rels': strToU8(
+      rels([
+        [
+          'rId1',
+          'http://schemas.microsoft.com/office/2006/relationships/vbaProjectSignature',
+          'vbaProjectSignature.bin',
+        ],
+      ]),
+    ),
+    'xl/vbaProjectSignature.bin': new Uint8Array([4]),
+  })
+
+const docm = () =>
+  zipSync({
+    '[Content_Types].xml': strToU8(
+      types('application/vnd.ms-word.document.macroEnabled.main+xml', 'word/document.xml'),
+    ),
+    '_rels/.rels': strToU8(rels([['rId1', `${OFFICE}/officeDocument`, 'word/document.xml']])),
+    'word/document.xml': strToU8('<w:document/>'),
+    'word/_rels/document.xml.rels': strToU8(rels([['rId9', VBA, 'vbaProject.bin']])),
+    'word/vbaProject.bin': new Uint8Array([1]),
+  })
+
+describe('dropMacros', () => {
+  it('dropMacros removes the VBA project from an xlsm and a docm', async () => {
+    expect(hasMacros(xlsm())).toBe(true)
+    const book = unzipSync(await dropMacros(xlsm()))
+    expect(Object.keys(book).sort()).toEqual([
+      '[Content_Types].xml',
+      '_rels/.rels',
+      'xl/_rels/workbook.xml.rels',
+      'xl/workbook.xml',
+      'xl/worksheets/sheet1.xml',
+    ])
+    const ct = strFromU8(book['[Content_Types].xml']!)
+    expect(ct).toContain(
+      'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"',
+    )
+    expect(ct).not.toMatch(/vbaProject|macroEnabled/)
+    const wbRels = strFromU8(book['xl/_rels/workbook.xml.rels']!)
+    expect(wbRels).toContain('worksheets/sheet1.xml')
+    expect(wbRels).not.toContain('vbaProject')
+    expect(hasMacros(zipSync(book))).toBe(false)
+
+    const doc = unzipSync(await dropMacros(docm()))
+    expect(doc['word/vbaProject.bin']).toBeUndefined()
+    expect(strFromU8(doc['[Content_Types].xml']!)).toContain(
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
+    )
+    expect(strFromU8(doc['word/_rels/document.xml.rels']!)).not.toContain('vbaProject')
+  })
+
+  it('dropMacros leaves a package without macros as it is', async () => {
+    const plain = zipSync({
+      '[Content_Types].xml': strToU8(
+        types(
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml',
+          'xl/workbook.xml',
+        ),
+      ),
+      'xl/workbook.xml': strToU8('<workbook/>'),
+    })
+    expect(hasMacros(plain)).toBe(false)
+    expect(await dropMacros(plain)).toBe(plain)
+  })
+})
