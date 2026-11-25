@@ -7,7 +7,7 @@
  * transition, the slides laid out by the kind's planes, the builds held until it arrives), a
  * website page from its scroll. Our own code: no third-party animation library.
  */
-import type { Stage } from '../../types-stage'
+import type { Stage, StageKind } from '../../types-stage'
 import type { StageKindModule, StageLayer } from '../kind'
 import { scrollT } from '../driver'
 import { playStageMove } from '../play'
@@ -53,6 +53,27 @@ export function readStageData(doc: Document = document): StageData | null {
   } catch {
     return null
   }
+}
+
+/**
+ * Every stage on the page with the root it belongs to: the page's own (`#gladoffice-stage`,
+ * the document), or each page's of a single file of several pages (`[data-gladoffice-stage]`,
+ * its `[data-html-page]` root)
+ */
+export function readStageBlocks(
+  doc: Document = document,
+): { data: StageData; root: Document | HTMLElement }[] {
+  const out: { data: StageData; root: Document | HTMLElement }[] = []
+  for (const node of doc.querySelectorAll('#gladoffice-stage, [data-gladoffice-stage]')) {
+    try {
+      const data = JSON.parse(node.textContent ?? '') as StageData
+      const root = node.id ? doc : node.closest<HTMLElement>('[data-html-page]')
+      if (root) out.push({ data, root })
+    } catch {
+      // a broken block is left out
+    }
+  }
+  return out
 }
 
 /** a frame-filling layer host, first in `parent` (behind what follows) */
@@ -187,10 +208,12 @@ export function runSite(
   data: StageData,
   doc: Document = document,
   linked?: ScrollLinked,
+  /** a single file's page root holding this stage's backdrop and sections */
+  root: Document | HTMLElement = doc,
 ) {
-  const backdrop = doc.querySelector<HTMLElement>('.gladoffice-stage-backdrop')
+  const backdrop = root.querySelector<HTMLElement>('.gladoffice-stage-backdrop')
   const sections = data.stops
-    .map((s) => doc.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(s.id)}"]`))
+    .map((s) => root.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(s.id)}"]`))
     .filter((el): el is HTMLElement => !!el)
   if (!backdrop || !sections.length) return
   const still = backdrop.querySelector<HTMLImageElement>('img')
@@ -263,10 +286,19 @@ export function runSite(
 
 const size = (f: { width: number; height: number }) => [f.width, f.height] as const
 
-/** start the page's stage with its kind, once the page has loaded */
-export function startStage(kind: StageKindModule, linked?: ScrollLinked): void {
-  const data = readStageData()
-  if (!data) return
-  if (data.host === 'deck') runDeck(kind, data)
-  else runSite(kind, data, document, linked)
+/**
+ * Start the page's stages of kind `name` (each runtime runs its own kind's; without a name,
+ * every stage), once the page has loaded
+ */
+export function startStage(
+  kind: StageKindModule,
+  linked?: ScrollLinked,
+  name?: StageKind,
+  doc: Document = document,
+): void {
+  for (const { data, root } of readStageBlocks(doc)) {
+    if (name && data.stage.kind !== name) continue
+    if (data.host === 'deck') runDeck(kind, data, doc)
+    else runSite(kind, data, doc, linked, root)
+  }
 }

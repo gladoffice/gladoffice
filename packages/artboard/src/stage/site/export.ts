@@ -41,13 +41,19 @@ export async function stageStillsFor(
   return out
 }
 
+/** a runtime's script element */
+const runScript = (script: { inline: string } | { src: string }) =>
+  'inline' in script
+    ? `<script type="module">${script.inline.replace(/<\/script/gi, '<\\/script')}</script>`
+    : `<script type="module" src="${script.src}"></script>`
+
+/** a page's stage data: the page's own (`id`), or one of a single file's pages (an attribute) */
+const dataScript = (data: StageData, own = true) =>
+  `<script type="application/json" ${own ? 'id="gladoffice-stage"' : 'data-gladoffice-stage'}>${scriptJson(data)}</script>`
+
 /** the data and runtime markup to put before `</body>` */
 function tail(data: StageData, script: { inline: string } | { src: string }): string {
-  const run =
-    'inline' in script
-      ? `<script type="module">${script.inline.replace(/<\/script/gi, '<\\/script')}</script>`
-      : `<script type="module" src="${script.src}"></script>`
-  return `<style>${STAGE_CSS}</style><script type="application/json" id="gladoffice-stage">${scriptJson(data)}</script>${run}`
+  return `<style>${STAGE_CSS}</style>${dataScript(data)}${runScript(script)}`
 }
 
 const before = (html: string, mark: RegExp, insert: string) => {
@@ -101,10 +107,13 @@ export async function withStage(
       out.set('index.html', before(html, /<\/body>/i, tail(data, await runtime(doc.stage.kind))))
     }
   }
+  // a single file of several pages holds each page in its own root (present.ts singleHtmlFile)
+  const merged = kind === 'site' && single && doc.pages.length > 1
+  const scripts = new Map<StageKind, string>()
   if (kind === 'site')
     for (const [i, page] of doc.pages.entries()) {
       const stage = stageOf(doc, { page: page.id })
-      const path = single ? (doc.pages.length === 1 ? 'index.html' : null) : pageFiles[i]
+      const path = single ? 'index.html' : pageFiles[i]
       const html = path ? out.get(path) : undefined
       if (!stage || !path || typeof html !== 'string') continue
       const rest = pageShot(doc, page, 'still')
@@ -123,11 +132,27 @@ export async function withStage(
       }
       const data: StageData = { host: 'site', stage, stops: rest.stops, ...size, stills }
       const backdrop = `<div class="gladoffice-stage-backdrop" aria-hidden="true"><img alt="" src="${stills[0]}"></div>`
+      if (merged) {
+        // the page's backdrop and data first in its root; each kind's runtime once at the end
+        const root = new RegExp(`<section id="html-page-${i + 1}"[^>]*>`, 'i').exec(html)
+        if (!root) continue
+        const at = root.index + root[0].length
+        out.set(path, html.slice(0, at) + backdrop + dataScript(data, false) + html.slice(at))
+        if (!scripts.has(stage.kind)) scripts.set(stage.kind, runScript(await runtime(stage.kind)))
+        continue
+      }
       out.set(
         path,
         before(afterBody(html, backdrop), /<\/body>/i, tail(data, await runtime(stage.kind))),
       )
     }
+  if (scripts.size) {
+    const html = out.get('index.html') as string
+    out.set(
+      'index.html',
+      before(html, /<\/body>/i, `<style>${STAGE_CSS}</style>${[...scripts.values()].join('')}`),
+    )
+  }
   if (!single) for (const k of used) out.set(`js/stage-${k}.js`, await script(k))
   return out
 }

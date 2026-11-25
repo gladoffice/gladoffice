@@ -307,9 +307,16 @@ not used.
   and calls `layer.draw(t, moving)`, `moving` while the scroll changed in the last 150 ms.
   Where the browser has CSS scroll-driven animations (`CSS.supports('animation-timeline:
 scroll()')`), the parts that are linear in the world position (a strip's parallax layers
-  and ground) are CSS animations on a `scroll()` timeline with a keyframe at each section's
-  offset, so they move on the compositor; the runtime draws the rest (the hero, coins, the
-  model, the light field). Without JavaScript the backdrop is each section's still (below).
+  and ground) are CSS animations on a `scroll(root block)` timeline with a keyframe at each
+  section's offset (its top over the page's scroll range, the layer where the camera rests on
+  that stop, the arriving stop's ease as the keyframe's timing function), computed at load
+  and on resize (`stage/site/scroll-css.ts`, the runtime's `ScrollLinked` hook), so they move
+  on the compositor; the animation wins over the transform the layer's own draw writes, and
+  the runtime draws the rest (the hero, coins, the model, the light field). The light mode's
+  far layer stands, as the layer draws it. Without scroll timelines the runtime moves every
+  layer. Without JavaScript the backdrop is each section's still (below).
+  Acceptance (`stage/site/scroll-css.test.ts`):
+  `a strip's parallax layers and ground follow the scroll by CSS where the browser has scroll timelines`.
 - **Reduced motion:** no runtime drawing: the backdrop shows the still of the section in
   view, switched as each section's top passes the middle of the viewport (a plain cut).
 - **Phones** (a viewport 640 px wide or narrower, or `pointer: coarse` and no hover): the
@@ -579,7 +586,7 @@ canvas from the current section to the next one. App screens have no stage in Al
 | Present, presenter view       | 2.4                                                                                                                                                                                             |
 | PNG, JPEG, PDF, print, SVG    | each slide's stop as a still behind its elements                                                                                                                                                |
 | HTML and website export       | the deck plays its moves with the stage runtime (below); every slide's still is an `<img>` behind it, the first paint and the fallback without JavaScript; reduced motion: the stills and a cut |
-| Video export (MP4, WebM, GIF) | each slide's time shows its stop at rest; the move between two slides is the transition's time, drawn frame by frame with `layer.draw(t)` and `planes`                                          |
+| Video export (MP4, WebM, GIF) | each slide's time shows its stop at rest; the move between two slides is the transition's time, drawn frame by frame (below)                                                                    |
 | PowerPoint                    | below                                                                                                                                                                                           |
 
 - **The stage runtime** of an exported deck or site: `js/stage-<kind>.js`, one
@@ -595,6 +602,30 @@ canvas from the current section to the next one. App screens have no stage in Al
   slides themselves out by `planes`. While its live layer draws, the slides' stills are hidden
   and their fills are transparent (a stage's slides have none). A website page's backdrop is
   a sticky box at the top of its body (`z-index: -1`, under the page's content).
+- **Video export** (`export/video/stage.ts`): a deck with a stage plans each slide's stop and
+  the move it enters with (`moveDuration`, at most the slide's time; a shorter slide plays it
+  faster) in place of its transition. Every frame draws the slide's fill (captured on its own,
+  without the elements), the stage's picture at the frame's t, then the slide; in a move both
+  slides' fills (the arriving one fading in by the move's progress), the stage at
+  `t = moveT(...)` and the two slides laid out by the kind's `planes(track, t)`, their CSS
+  transforms as 2D matrices (a road's perspective included; a turned plane drawn flat, as
+  other 3-D turns in the video). The stage's picture is the kind's `still` at t, drawn on the
+  page (a still may need the DOM or WebGL) and handed to the worker like the artwork and
+  caption pictures; a slide at rest reuses it. The planes run wherever the frames run (the
+  worker or the page). A road's billboards past the arriving one are not drawn in the video
+  (their slides are not loaded). Acceptance (`export/video/stage.test.ts`):
+  `a deck with a stage exports video whose frames between two slides show the move`.
+- **A deck's fills:** the export writes each stop's slide fill (`fills`); the runtime paints
+  them under the live layer (the stop at or before t, the next one's over it by the move's
+  progress), so a slide's background colour stays: page fill, stage, elements, as Present
+  draws them. Acceptance (`stage/site/runtime.test.ts`):
+  `an exported deck paints each slide's fill under the live stage`.
+- **A single file of several website pages** (`singleHtmlFile` puts each page in its own
+  `[data-html-page]` root): each page with a stage gets its backdrop and its data
+  (`<script type="application/json" data-gladoffice-stage>`) first in its root, and each
+  kind's runtime is inlined once; every runtime starts the stages of its own kind, each in
+  its root (`readStageBlocks`). Acceptance (`stage/site/export.test.ts`):
+  `a single file of a multi-page website gets each page's stage and each kind's runtime once`.
 - **Where it is wired** (`stage/site/export.ts`, `stage/pptx.ts`): the HTML export adds the
   data and runtime after the folder's scripts are split out (`withStage`); the PowerPoint
   export makes its copy in `toPptx` (export/pptx-file.ts), the one funnel of every PowerPoint
@@ -688,6 +719,7 @@ Depth road (`stage/road/*.test.ts`):
 - `the scenery stays in the world as the camera flies through it` (`stage/road/scene.test.ts`)
 - `the light mode draws a third of the strands and specks and no bloom`
 - `in edit mode draws the next three slides ahead as pictures, the light mode only the next` (`stage/road/layer.test.ts`)
+- `in edit mode the billboards ahead stand on the road, scaled by distance, the nearer in front` (`stage/road/faces-place.test.ts`)
 - `a dot a stop; dragging one sideways bends the road and along it sets its gap, one undo step` (`components/stage/road/Panel.test.ts`)
 
 Editor (`components/stage/*.test.ts`):
@@ -705,6 +737,10 @@ Exports and ops:
 - `a deck with a stage exports to pptx with each stop's still as the slide background and its transition`
 - `a model stage exports a 3D model on every slide with Morph`
 - `the HTML export writes the stage runtime for its kind only and stills behind every slide`
+- `a deck with a stage exports video whose frames between two slides show the move` (`export/video/stage.test.ts`)
+- `an exported deck paints each slide's fill under the live stage` (`stage/site/runtime.test.ts`)
+- `a strip's parallax layers and ground follow the scroll by CSS where the browser has scroll timelines` (`stage/site/scroll-css.test.ts`)
+- `a single file of a multi-page website gets each page's stage and each kind's runtime once` (`stage/site/export.test.ts`)
 - `stage ops set the stage, its stops and items and undo as one step` (`agent/stage-ops.test.ts`)
 - `every stage op is in the CLI and MCP catalogs` (catalog parity)
 - `the stage runtimes stay within their budgets` (`tools/tests/check-web-build-lazy.test.mjs`)

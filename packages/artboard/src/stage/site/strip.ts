@@ -6,4 +6,4 @@ import { startStage } from './runtime'
 import { stripScrollCss } from './scroll-css'
 
 // the parallax layers and the ground ride the scroll timeline where there is one (2.5)
-startStage(kind, stripScrollCss)
+startStage(kind, stripScrollCss, 'strip')

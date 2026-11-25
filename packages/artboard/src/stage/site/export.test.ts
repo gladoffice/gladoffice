@@ -6,7 +6,7 @@ import { createDocument, createPage, createShape, createText } from '../../utils
 import type { ArtboardDocument } from '../../types'
 import { exportHtmlFiles, htmlPageFiles } from '../../export/html/bundle'
 import { withStage } from './export'
-import { readStageData, type StageData } from './runtime'
+import { readStageBlocks, readStageData, type StageData } from './runtime'
 
 // the kinds' own stills need a canvas (the road) or are SVG kept inline (the strip)
 vi.mock('../load', async () => {
@@ -96,5 +96,51 @@ describe('the stage in the HTML export', () => {
       data.stills![0],
     )
     expect([...out.keys()]).toContain('js/stage-road.js')
+  })
+
+  it("a single file of a multi-page website gets each page's stage and each kind's runtime once", async () => {
+    const doc = { ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const }
+    const page = (kind: 'road' | 'strip') => {
+      const sections = [0, 1].map((i) => ({
+        ...createShape(),
+        role: 'section' as const,
+        y: i * 900,
+      }))
+      return { ...createPage(), elements: sections, height: 1800, stage: { kind, theme: 'neon' } }
+    }
+    doc.pages = [page('road'), page('strip'), { ...page('road'), stage: undefined }]
+    const html =
+      '<!doctype html><html><head></head><body>' +
+      [1, 2, 3]
+        .map((n) => `<section id="html-page-${n}" data-html-page><main></main></section>`)
+        .join('') +
+      '</body></html>'
+    const out = await withStage(
+      new Map([['index.html', html]]),
+      doc,
+      'site',
+      true,
+      ['index.html'],
+      script,
+    )
+    expect([...out.keys()]).toEqual(['index.html'])
+    const single = new DOMParser().parseFromString(out.get('index.html') as string, 'text/html')
+    const roots = [...single.querySelectorAll('[data-html-page]')]
+    // each page with a stage: its backdrop first in its own root, and its data beside it
+    expect(roots.map((r) => !!r.querySelector(':scope > .gladoffice-stage-backdrop'))).toEqual([
+      true,
+      true,
+      false,
+    ])
+    const blocks = readStageBlocks(single)
+    expect(blocks.map((b) => [b.root, b.data.stage.kind])).toEqual([
+      [roots[0], 'road'],
+      [roots[1], 'strip'],
+    ])
+    expect(blocks[0]!.data.stops.map((s) => s.id)).toEqual(doc.pages[0]!.elements.map((e) => e.id))
+    // each kind's runtime inlined once, the stage's CSS once
+    const runtimes = [...single.querySelectorAll('script[type="module"]')].map((s) => s.textContent)
+    expect(runtimes).toEqual(['/* stage-road */', '/* stage-strip */'])
+    expect(single.querySelectorAll('style')).toHaveLength(1)
   })
 })
