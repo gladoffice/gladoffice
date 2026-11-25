@@ -21,7 +21,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import init, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
-import { displayText } from './sheets-core.mjs'
+import { displayText } from '@gladoffice/sheets-core/display-text'
 import { compareFormula, functionsOf, summarizeFormulas } from './score.mjs'
 import { buildEditorBundle } from './univer.mjs'
 
