@@ -290,9 +290,13 @@ export interface GuardException {
   reason: string
 }
 
-/** What is no command anywhere: the search's own popover, and the File menu's and menu bars' openers. */
+/**
+ * What is no command anywhere: the search's own popover, the File menu's and menu bars' openers,
+ * and a tab (a place the search switches to, as a ribbon tab; a tab that is a command too, a
+ * side panel's, carries its own `data-command`).
+ */
 const NOT_COMMANDS =
-  '.gladoffice-command-search, .gladoffice-file-menu-trigger, .gladoffice-menubar-button, [data-picker]'
+  '.gladoffice-command-search, .gladoffice-file-menu-trigger, .gladoffice-menubar-button, [role="tab"], [data-picker]'
 
 /**
  * The guard behind "every visible button has a command id" (docs/spec/command-search.md,

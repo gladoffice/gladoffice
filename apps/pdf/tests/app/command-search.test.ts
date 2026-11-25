@@ -7,7 +7,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
-import type { CommandSearchSource } from '@gladoffice/ui/command-search';
+import {
+  commandlessControls,
+  type CommandSearchSource,
+  type GuardException,
+} from '@gladoffice/ui/command-search';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import StatusBar from '@/app/components/StatusBar.svelte';
@@ -237,7 +241,25 @@ const press = (target: Element, key: string) => {
   flushSync();
 };
 
+/** buttons that are deliberately no command, each with its reason */
+const GUARD_ALLOW: GuardException[] = [];
+
 describe('PDF command search', () => {
+  it('pdf: every visible button has a command id', async () => {
+    // the guard (docs/spec/command-search.md, Acceptance): a button added without an id fails,
+    // on every ribbon tab
+    await documentStore.getState().openBytes({
+      name: 'search.pdf',
+      bytes: await createBlankDocument(3, { width: 600, height: 800 }),
+    });
+    const { view } = await open();
+    for (const tab of ['home', 'pages', 'edit', 'review', 'forms', 'protect', 'convert'] as const) {
+      flushSync(() => viewStore.setState({ tab, ribbonCollapsed: false }));
+      await Promise.resolve();
+      expect(commandlessControls(view.container, GUARD_ALLOW), tab).toEqual([]);
+    }
+  }, 120000);
+
   it('pdf: every searchable command can be located in the UI', async () => {
     await documentStore.getState().openBytes({
       name: 'search.pdf',

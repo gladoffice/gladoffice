@@ -191,6 +191,7 @@ it('commandlessControls lists the shown named buttons and menu items without a c
     <button aria-label="Mute" class="mute"></button>
     <button class="row" title="A row of a list"></button>
     <button data-picker aria-label="Colour"></button>
+    <div role="tablist"><button role="tab">Insert</button></div>
     <button><svg></svg></button>
     <button></button>
     <div hidden><button aria-label="Hidden"></button></div>
