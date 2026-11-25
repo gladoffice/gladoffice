@@ -3027,9 +3027,10 @@ export const en = {
   'Prop|platformer piece': 'Prop|platformer piece',
   'Step|platformer piece': 'Step|platformer piece',
   'Gap|platformer piece': 'Gap|platformer piece',
-  'Drag a piece onto the slide to place it.|platformer palette': 'Drag a piece onto the slide to place it.|platformer palette',
-  'Loading the library…|platformer palette': 'Loading the library…|platformer palette',
-  'Drag to move it; Delete removes it.|platformer item': 'Drag to move it; Delete removes it.|platformer item',
+  'Drag a piece onto the slide to place it.|platformer palette':
+    'Drag a piece onto the slide to place it.|platformer palette',
+  'Drag to move it; Delete removes it.|platformer item':
+    'Drag to move it; Delete removes it.|platformer item',
   // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
   '3D object|stage kind': '3D object|stage kind',
   'Model|3D object': 'Model|3D object',
@@ -3056,7 +3057,8 @@ export const en = {
   'Depth road|stage kind': 'Depth road|stage kind',
   'Route map|depth road': 'Route map|depth road',
   'Stop {n}|depth road': 'Stop {n}|depth road',
-  'Drag a stop sideways to bend the road, or along it to change the distance|depth road': 'Drag a stop sideways to bend the road, or along it to change the distance|depth road',
+  'Drag a stop sideways to bend the road, or along it to change the distance|depth road':
+    'Drag a stop sideways to bend the road, or along it to change the distance|depth road',
   'Scenery|depth road': 'Scenery|depth road',
   'Neon|road scenery': 'Neon|road scenery',
   'Sunset|road scenery': 'Sunset|road scenery',
