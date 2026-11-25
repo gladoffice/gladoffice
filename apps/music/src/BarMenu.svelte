@@ -10,7 +10,7 @@
   }
 
   /** What the rows do in the editor that draws the menu. */
-  export interface BarMenuEnv {
+  interface BarMenuEnv {
     apply(ops: unknown[]): unknown
     editChord(bar: BarMenuAt): void
     paste(section: string, bar: number): unknown
@@ -27,7 +27,7 @@
   ] as const
 
   /** Each row by its label's key, and what it does on bar `m`. */
-  export const barMenuRows = (env: BarMenuEnv, m: BarMenuAt) =>
+  const barMenuRows = (env: BarMenuEnv, m: BarMenuAt) =>
     [
       ['addBarBefore', () => env.apply([{ op: 'add_bar', section: m.section, at: m.bar }])],
       ['addBarAfter', () => env.apply([{ op: 'add_bar', section: m.section, at: m.bar + 1 }])],
