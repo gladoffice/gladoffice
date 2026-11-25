@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MIT
 // A video template's sound and captions (docs/spec/template-semantics.md, Sound and
 // captions).
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it, onTestFinished } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { loadCatalog, soundProblems, validateTemplate } from '../scripts/validate-core.mjs'
 
 const dir = join(import.meta.dirname, '..', 'templates')
@@ -103,51 +102,44 @@ describe('sound and captions in templates', () => {
     expect(bad(AUDIO, CAPTIONS)).toEqual([])
   })
 
-  // a template's own pre-mixed sound, a file beside its pictures (Sound file)
-  const SCORE = {
-    id: 'score',
-    track: 'music',
-    src: 'asset:video-x.mp3',
-    name: 'Score',
-    start: 0,
-    duration: 24000,
-  }
-  /** the catalogue with `files` as its pictures folder */
-  const withFiles = (files: Record<string, Uint8Array>) => {
-    const dir = mkdtempSync(join(tmpdir(), 'sound-file-'))
-    onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
-    const map = new Map()
-    for (const [name, bytes] of Object.entries(files)) {
-      writeFileSync(join(dir, name), bytes)
-      map.set(name, { bytes: bytes.length, path: join(dir, name) })
-    }
+  it("the validator rejects recorded audio files in a template's audio", () => {
     const cat = loadCatalog()
-    return { ...cat, ASSETS: { ...cat.ASSETS, files: map } }
-  }
-  const MP3 = new Uint8Array([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0, 0xff, 0xfb, 0x90, 0x64])
-
-  it('the validator accepts one sound file on the music lane', () => {
-    const cat = withFiles({ 'video-x.mp3': MP3 })
-    expect(soundProblems({ category: 'video', audio: [SCORE] }, cat)).toEqual([])
-    // beside built-in sounds, and with an MPEG frame and no ID3 tag
-    const bare = withFiles({ 'video-x.mp3': MP3.slice(10) })
-    expect(soundProblems({ category: 'video', audio: [SCORE, AUDIO[1]] }, bare)).toEqual([])
+    for (const ext of ['mp3', 'm4a', 'wav', 'ogg'])
+      for (const track of ['music', 'sfx', 'voice']) {
+        const clip = { id: 'score', track, src: `asset:video-x.${ext}`, name: 'Score', start: 0, duration: 24000 }
+        expect(soundProblems({ category: 'video', audio: [clip] }, cat).join(), `${ext} ${track}`).toMatch(
+          /recorded audio/,
+        )
+      }
   })
 
-  it('the validator rejects a missing, misnamed, second or oversized sound file', () => {
-    const cat = withFiles({ 'video-x.mp3': MP3, 'video-y.mp3': MP3, 'fake.mp3': MP3.slice(4) })
-    const bad = (...audio: unknown[]) => soundProblems({ category: 'video', audio }, cat)
-    expect(bad({ ...SCORE, src: 'asset:gone.mp3' }).join()).toMatch(/gone\.mp3/)
-    expect(bad({ ...SCORE, src: 'asset:Video X.mp3' })).toHaveLength(1)
-    expect(bad({ ...SCORE, src: 'asset:fake.mp3' }).join()).toMatch(/MP3/)
-    expect(bad({ ...SCORE, track: 'sfx' })).toHaveLength(1)
-    expect(bad({ ...SCORE, piece: 'classical-bach-air' })).toHaveLength(1)
-    expect(bad(SCORE, { ...SCORE, id: 'two', src: 'asset:video-y.mp3' }).join()).toMatch(
-      /one sound file/,
-    )
-    const big = withFiles({ 'video-x.mp3': new Uint8Array(1_500_001).fill(0xff) })
-    expect(soundProblems({ category: 'video', audio: [SCORE] }, big).join()).toMatch(
-      /1500001 bytes/,
-    )
+  const SYNTH = {
+    id: 'tick-1',
+    track: 'sfx',
+    src: '',
+    name: 'Tick',
+    start: 1200,
+    duration: 40,
+    synth: { recipe: 'tick', params: { freq: 3000 }, seed: 7, gainDb: -20, pan: 0.2 },
+  }
+
+  it('the validator accepts synthesized effects on the sfx lane only', () => {
+    const cat = loadCatalog()
+    const check = (...audio: unknown[]) => soundProblems({ category: 'video', audio }, cat)
+    expect(check(SYNTH, AUDIO[0])).toEqual([])
+    expect(check({ ...SYNTH, track: 'music' })).toHaveLength(1)
+    expect(check({ ...SYNTH, src: 'whoosh' })).toHaveLength(1)
+    expect(check({ ...SYNTH, piece: 'classical-bach-air' })).toHaveLength(1)
+    expect(check({ ...SYNTH, synth: { ...SYNTH.synth, recipe: 'laser' } })).toHaveLength(1)
+    expect(check({ ...SYNTH, synth: { ...SYNTH.synth, seed: -1 } })).toHaveLength(1)
+    expect(check({ ...SYNTH, synth: { ...SYNTH.synth, gainDb: 20 } })).toHaveLength(1)
+    expect(check({ ...SYNTH, synth: { ...SYNTH.synth, pan: 2 } })).toHaveLength(1)
+    expect(check({ ...SYNTH, synth: { ...SYNTH.synth, params: [] } })).toHaveLength(1)
+  })
+
+  it('the validator takes more than 64 clips', () => {
+    const cat = loadCatalog()
+    const audio = Array.from({ length: 411 }, (_, i) => ({ ...SYNTH, id: `s${i}`, start: i * 50 }))
+    expect(soundProblems({ category: 'video', audio }, cat)).toEqual([])
   })
 })
