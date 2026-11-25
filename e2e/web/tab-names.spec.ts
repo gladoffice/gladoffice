@@ -132,7 +132,9 @@ test('File › Rename renames the tab', async ({ page }) => {
 test('the artboard top bar has no name field', async ({ page }) => {
   await page.goto('/new/website')
   const frame = await editor(page, 'design')
-  await expect(frame.locator('.gladoffice-file-row input')).toHaveCount(0)
+  // the website's preview width and height are fields there (WidthSwitch); no name field is
+  await expect(frame.locator('.gladoffice-file-row input:not(.size-field)')).toHaveCount(0)
+  await expect(frame.locator('.gladoffice-file-row .size-field')).toHaveCount(2)
   await expect(page).toHaveTitle(/ · GladOffice Website$/)
   await fileMenuItem(page, /^Rename…/)
   await field(page).fill('Shop')
