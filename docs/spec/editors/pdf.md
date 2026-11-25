@@ -93,9 +93,9 @@ count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`
     (`requestIdleCallback`, at most 2 s), so the first pages of an opening are drawn on
     the page thread with no wait for the worker's PDFium; from then on every page and
     thumbnail is drawn in the worker and its bitmap is transferred back. The worker's
-    client (`worker-client.ts`) and its script are not in the opening: they load then, and
-    the idle preload fetches them as a likely part (`likelyAfterOpen` in the PDF
-    `kindBuild` entry, `apps/web/src/shell-registry.ts`). A worker that
+    script loads then; its page-side client (`worker-client.ts`, under 1 KB) is in the
+    opening with the page mirror, since a chunk of its own would be one more request for
+    less than it saves (AGENTS.md pitfall 9; coordinator decision, 2026-11-25). A worker that
     fails, a copy that does not open, or an engine without workers leaves drawing and
     searching on the page thread. Closing the document stops the worker.
   - **Operations and recovery copies.** After an operation (and after undo or redo) the
