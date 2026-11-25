@@ -4,6 +4,8 @@
 // it holds after the check, saves again with the files it opened or last saved as `previous`,
 // and is a Save as type (a file and a folder). The codec is a stand-in here (its own tests are
 // in packages/gladsheet); it keeps the xlsx in one entry and the row ids in another.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { createSheetsBridge } from '../src/web/bridge'
@@ -255,6 +257,45 @@ describe('.gladsheet in Sheets (docs/spec/gladsheet.md)', () => {
     const { bridge, metadata } = await mount(gladsheet('Budget.gladsheet', { issues }))
     // each cell once; an issue without cells names its sheet; warnings are not listed
     expect(metadata.reviewCells).toEqual(['Summary!B2', 'Summary!B3', 'Orders!7:8', 'Totals'])
+    bridge.dispose()
+  })
+})
+
+describe('macros (docs/spec/gladsheet.md, Macros)', () => {
+  const macroBook = () =>
+    new Uint8Array(readFileSync(join(__dirname, '../fixtures/compatibility-macro.xlsm')))
+  const withMacros = (): OfficeFile => {
+    const file = gladsheet('Macros.gladsheet')
+    const entries = unzipSync(file.bytes)
+    entries['book.xlsx'] = macroBook()
+    return { ...file, bytes: zipSync(entries) }
+  }
+
+  it('a workbook with macros lists xlsm and xlsx, xlsx with the macros notice', async () => {
+    const { bridge } = await mount(withMacros())
+    const formats = bridge.saveFormats()
+    expect(formats.find((format) => format.id === 'xlsm')?.notice).toBeUndefined()
+    expect(formats.find((format) => format.id === 'xlsx')?.notice).toBe('macros')
+    bridge.dispose()
+    // a workbook without them lists only its own package format, without a notice
+    const plain = await mount(gladsheet())
+    expect(plain.bridge.saveFormats().map((format) => format.id)).not.toContain('xlsm')
+    expect(plain.bridge.saveFormats().find((format) => format.id === 'xlsx')?.notice).toBeUndefined()
+    plain.bridge.dispose()
+  })
+
+  it('Save As xlsx from a workbook with macros writes no vbaProject', async () => {
+    worker.planned = macroBook()
+    const { bridge } = await mount(withMacros())
+    const xlsx = await bridge.save({ format: 'xlsx' })
+    expect(xlsx.name).toBe('Macros.xlsx')
+    const parts = unzipSync(xlsx.bytes)
+    expect(Object.keys(parts).some((name) => /vbaProject/i.test(name))).toBe(false)
+    expect(strFromU8(parts['[Content_Types].xml']!)).not.toMatch(/macroEnabled|vbaProject/)
+    // .xlsm keeps them
+    const xlsm = await bridge.save({ format: 'xlsm' })
+    expect(xlsm.name).toBe('Macros.xlsm')
+    expect(Object.keys(unzipSync(xlsm.bytes))).toContain('xl/vbaProject.bin')
     bridge.dispose()
   })
 })

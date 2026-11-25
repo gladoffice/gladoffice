@@ -343,6 +343,12 @@ const ROWS: Row[] = [
       ]),
   },
   {
+    // a macro workbook kept in git: the VBA project rides along (docs/spec/gladsheet.md, Macros)
+    source: repo('apps/sheets/fixtures/compatibility-macro.xlsm'),
+    to: 'gladsheet',
+    check: (out) => expect(zipNames(out)).toContain('workbook.json'),
+  },
+  {
     source: repo('apps/sheets/fixtures/compatibility-macro.xlsm'),
     to: 'csv',
     check: (out) => expect(csvRows(out).length).toBeGreaterThan(0),

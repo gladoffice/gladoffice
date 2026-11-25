@@ -54,7 +54,7 @@ const DEFAULTS: Record<string, string> = {
 export type Kind = 'docx' | 'xlsx' | 'pptx'
 
 /** the part a relationship target names, from the .rels part that holds it */
-function resolveTarget(relsPart: string, target: string): string {
+export function resolveTarget(relsPart: string, target: string): string {
   let t: string
   try {
     t = decodeURIComponent(target.split('#')[0]!)

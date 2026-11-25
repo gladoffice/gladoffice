@@ -3,6 +3,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { isGladsheetZip, unpackGladsheet } from '@gladoffice/gladsheet'
+import { unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { readPackageFolder } from '../src/package-folder'
 import { run, tempDir } from './helpers'
@@ -70,6 +71,24 @@ describe('gladoffice and .gladsheet', () => {
     const fromXlsx = join(dir, 'from-xlsx.csv')
     expect((await run(['convert', XLSX, fromXlsx])).code).toBe(0)
     expect(readFileSync(csv, 'utf-8')).toBe(readFileSync(fromXlsx, 'utf-8'))
+  })
+
+  it('a gladsheet with macros converts to xlsm with them and to xlsx without them', async () => {
+    const dir = tempDir()
+    const zip = join(dir, 'macros.gladsheet')
+    const xlsm = join(REPO, 'apps/sheets/fixtures/compatibility-macro.xlsm')
+    const c = await run(['convert', xlsm, zip])
+    expect(c.code, c.stderr).toBe(0)
+    const names = (path: string) => Object.keys(unzipSync(new Uint8Array(readFileSync(path))))
+    const kept = join(dir, 'kept.xlsm')
+    const k = await run(['convert', zip, kept, '--json'])
+    expect(k.code, k.stderr || k.stdout).toBe(0)
+    expect(names(kept)).toContain('xl/vbaProject.bin')
+    const dropped = join(dir, 'dropped.xlsx')
+    const d = await run(['convert', zip, dropped, '--json'])
+    expect(d.code, d.stderr || d.stdout).toBe(0)
+    expect(d.json().detail.macros_removed).toBe(true)
+    expect(names(dropped).some((name) => /vbaProject/i.test(name))).toBe(false)
   })
 
   it('convert to a gladsheet folder', async () => {
