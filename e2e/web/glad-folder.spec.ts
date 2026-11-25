@@ -27,11 +27,16 @@ function folderContents(page: Page) {
         out.push(name)
       return out.sort()
     }
-    const repo = await (await navigator.storage.getDirectory()).getDirectoryHandle('repo')
-    const folder = await repo.getDirectoryHandle('photo.glad').catch(() => undefined)
+    // undefined until the save has written them: the poll waits (a save that embeds fonts
+    // takes a few seconds), where a thrown NotFoundError would end it at once
+    const root = await navigator.storage.getDirectory()
+    const repo = await root.getDirectoryHandle('repo').catch(() => undefined)
+    const folder = await repo?.getDirectoryHandle('photo.glad').catch(() => undefined)
     if (!folder) return undefined
     const media = await folder.getDirectoryHandle('media').catch(() => undefined)
-    const mimetype = await (await folder.getFileHandle('mimetype')).getFile()
+    const handle = await folder.getFileHandle('mimetype').catch(() => undefined)
+    if (!handle) return undefined
+    const mimetype = await handle.getFile()
     return {
       top: await names(folder),
       media: media ? await names(media) : [],
