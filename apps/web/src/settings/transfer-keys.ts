@@ -110,6 +110,8 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   'gladoffice-scene3d-timeline-height',
   'shell.session',
   'shell.thumbnails',
+  // dismissed font notices, by this device's file ids (docs/spec/fonts.md, Font substitution notice)
+  'shell.fontNotices',
   'pdfTextEditor.charcodeStrategy',
   'docs-ai-rewrite-ack',
   // exported web pages' own, and the style and Knowledge sites', not the app's
