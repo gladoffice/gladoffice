@@ -13,7 +13,7 @@ export default defineFilter({
     { key: 'angle', kind: 'range', min: -180, max: 180 },
     { key: 'blurDistance', kind: 'range', min: 1, max: 200, px: true },
   ],
-  render: (values) => (src, dst) => {
+  render: (values) => (src, dst, progress) => {
     const distance = within(values.blurDistance, 1, 200)
     const a = (within(values.angle, -180, 180) * Math.PI) / 180
     const n = Math.max(1, Math.round(distance))
@@ -26,7 +26,8 @@ export default defineFilter({
     const { width, height } = src
     const s = src.data
     const d = dst.data
-    for (let y = 0; y < height; y++)
+    for (let y = 0; y < height; y++) {
+      progress?.(y / height)
       for (let x = 0; x < width; x++) {
         let r = 0
         let g = 0
@@ -48,5 +49,6 @@ export default defineFilter({
         }
         d[o + 3] = al / offsets.length
       }
+    }
   },
 })

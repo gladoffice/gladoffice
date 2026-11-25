@@ -28,30 +28,42 @@ function apply(ctx: ToolContext, label: Key, render: Render): void {
 /** a layer up to this many pixels always previews at its full size */
 const PREVIEW_FULL = 1 << 20
 
+type Copy = { src?: Pixels; k?: number; small?: Pixels }
+
+/** `src` scaled by `k`, kept in `cache` while the layer and the scale stay the same */
+function copyOf(src: Pixels, k: number, cache: Copy): Pixels {
+  if (cache.src !== src || cache.k !== k) {
+    const w = Math.max(1, Math.round(src.width * k))
+    const h = Math.max(1, Math.round(src.height * k))
+    Object.assign(cache, { src, k, small: fitInto(src, w, h) })
+  }
+  return cache.small!
+}
+
+/** `small` scaled up into `dst` (nearest pixel) */
+function enlarge(small: Pixels, dst: Pixels): void {
+  const { width, height } = dst
+  const xs = Int32Array.from({ length: width }, (_, x) => Math.min(small.width - 1, Math.floor((x * small.width) / width)))
+  const s = new Uint32Array(small.data.buffer, small.data.byteOffset, small.data.length / 4)
+  const d = new Uint32Array(dst.data.buffer, dst.data.byteOffset, dst.data.length / 4)
+  for (let y = 0; y < height; y++) {
+    const row = Math.min(small.height - 1, Math.floor((y * small.height) / height)) * small.width
+    const at = y * width
+    for (let x = 0; x < width; x++) d[at + x] = s[row + xs[x]!]!
+  }
+}
+
 /**
  * `render` on a copy of `src` scaled by `k`, its result scaled back up into `dst` (nearest
  * pixel): what the screen shows of a large image at a zoom of `k` or less. The copy of the
  * layer is kept while the layer stays the same.
  */
-function reduced(render: Render, k: number, cache: { src?: Pixels; k?: number; small?: Pixels }): Render {
+function reduced(render: Render, k: number, cache: Copy): Render {
   return (src, dst) => {
-    if (cache.src !== src || cache.k !== k) {
-      const w = Math.max(1, Math.round(src.width * k))
-      const h = Math.max(1, Math.round(src.height * k))
-      Object.assign(cache, { src, k, small: fitInto(src, w, h) })
-    }
-    const small = cache.small!
+    const small = copyOf(src, k, cache)
     const out = blank(small.width, small.height)
     render(small, out)
-    const { width, height } = dst
-    const xs = Int32Array.from({ length: width }, (_, x) => Math.min(small.width - 1, Math.floor((x * small.width) / width)))
-    const s = new Uint32Array(out.data.buffer, out.data.byteOffset, out.data.length / 4)
-    const d = new Uint32Array(dst.data.buffer, dst.data.byteOffset, dst.data.length / 4)
-    for (let y = 0; y < height; y++) {
-      const row = Math.min(small.height - 1, Math.floor((y * small.height) / height)) * small.width
-      const at = y * width
-      for (let x = 0; x < width; x++) d[at + x] = s[row + xs[x]!]!
-    }
+    enlarge(out, dst)
   }
 }
 
@@ -63,12 +75,27 @@ export class Session {
   /** the render at a scale, for a large layer's preview (filters, whose cost grows with the size) */
   private at: ((k: number) => Render) | undefined
   private out: Pixels | undefined
-  private copy: { src?: Pixels; k?: number; small?: Pixels } = {}
+  private copy: Copy = {}
 
   constructor(
     private ctx: ToolContext,
     private label: Key,
   ) {}
+
+  /** the scale a filter previews the layer at: 1, or the zoom's for a layer larger than PREVIEW_FULL */
+  previewScale(): number {
+    const { width, height } = this.ctx.doc.layer.pixels
+    return width * height > PREVIEW_FULL ? Math.min(1, this.ctx.view.zoom * (globalThis.devicePixelRatio || 1)) : 1
+  }
+  /** the layer scaled by `k` (kept while the layer stays the same): what a large layer's preview runs on */
+  layerAt(k: number): Pixels {
+    const src = this.ctx.doc.layer.pixels
+    return k < 1 ? copyOf(src, k, this.copy) : src
+  }
+  /** shows a result made elsewhere (the filter worker) on the layer, or on `layerAt`'s copy, at the next frame */
+  showResult(result: Pixels): void {
+    this.show((_, dst) => (result.width === dst.width && result.height === dst.height ? dst.data.set(result.data) : enlarge(result, dst)))
+  }
 
   /**
    * shows `render`'s result on the canvas at the next frame (the layer as it is with Preview
@@ -86,8 +113,7 @@ export class Session {
   private draw(): void {
     this.frame = 0
     if (!this.next || !this.preview) return this.ctx.recomposite()
-    const { width, height } = this.ctx.doc.layer.pixels
-    const k = this.at && width * height > PREVIEW_FULL ? Math.min(1, this.ctx.view.zoom * (globalThis.devicePixelRatio || 1)) : 1
+    const k = this.at ? this.previewScale() : 1
     const render = this.at && k < 1 ? reduced(this.at(k), k, this.copy) : this.next
     const { src, dst, box } = adjusted(this.ctx, render, this.out)
     this.out = dst

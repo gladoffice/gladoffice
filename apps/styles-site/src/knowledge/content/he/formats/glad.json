@@ -127,11 +127,16 @@
     {
       "q": "האם אפשר לפתוח קובץ .glad כארכיון ZIP?",
       "a": "כן. כל כלי ל-ZIP יציג את `document.json` ואת תיקיית `media` שבתוך הארכיון. עם זאת, GladOffice לא ישמור עיצוב בסיומת אחרת, מפני ששינוי שם אינו המרת פורמט."
+    },
+    {
+      "q": "האם אפשר לשמור עיצוב .glad ב־git?",
+      "a": "כן. אפשר לשמור אותו כתיקייה או להפעיל את הפקודה `gladoffice design unpack`. התיקייה מכילה את אותם קבצים כמו ארכיון ה־ZIP. לכל תמונה יש קובץ משלה, ובקובץ `document.json` כל שדה נכתב בשורה נפרדת. כך git מציג מה השתנה וממזג שינויים בעמודים שונים. הסבר על כך מופיע ב־[docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [
     "formats/svg",
     "formats/pptx",
-    "formats/pdf"
+    "formats/pdf",
+    "formats/gladdoc"
   ]
 }

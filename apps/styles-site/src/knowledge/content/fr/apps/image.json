@@ -86,7 +86,7 @@
     {
       "glyph": "crop",
       "title": "Recadrer, faire pivoter, redimensionner et déformer",
-      "text": "Recadrez librement ou selon un rapport largeur/hauteur fixe et redressez l’image jusqu’à 45°. **Image › Pivoter selon un angle…** fait pivoter l’image de l’angle voulu et agrandit la zone de travail en conséquence. Taille de l’image…, Taille de la zone de travail… et Ajuster la zone de travail au contenu permettent de régler les dimensions. Avec l’outil Déplacement, **Transformation** (Ctrl+Alt+Shift+T) redimensionne un calque ou le fait pivoter en prenant son propre contenu comme référence. Shift conserve les proportions ; faites glisser un coin avec Ctrl (⌘ sur Mac) pour le déformer. **Déformation** le déforme à l’aide d’une grille. Filtre › Fluidité permet de repousser, de faire tourbillonner, de contracter ou de dilater des zones."
+      "text": "Recadrez librement ou selon un rapport largeur/hauteur fixe et redressez l’image jusqu’à 45°. **Image › Pivoter d’un angle…** fait pivoter l’image de l’angle voulu et agrandit la zone de travail en conséquence. Taille de l’image…, Taille de la zone de travail… et Ajuster la zone de travail au contenu permettent de régler les dimensions. Avec l’outil Déplacement, **Transformation** (Ctrl+Alt+Shift+T) redimensionne un calque ou le fait pivoter en prenant son propre contenu comme référence. Shift conserve les proportions ; faites glisser un coin avec Ctrl (⌘ sur Mac) pour le déformer. **Déformation** le déforme à l’aide d’une grille. Filtre › Fluidité permet de repousser, de faire tourbillonner, de contracter ou de dilater des zones."
     },
     {
       "glyph": "sliders-horizontal",

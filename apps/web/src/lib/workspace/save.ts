@@ -292,8 +292,8 @@ export function currentTabFormat(tab: Tab): SaveFormat | undefined {
   // opened its file as a copy in another format (Sheets' .xlsx of an .xls) names it
   return (
     tab.saveFormats &&
-    (currentSaveFormat(tab.saveFormats, tab.title) ??
-      currentSaveFormat(tab.saveFormats, tab.file?.name) ??
+    (currentSaveFormat(tab.saveFormats, tab.title, tab.file?.form) ??
+      currentSaveFormat(tab.saveFormats, tab.file?.name, tab.file?.form) ??
       tab.saveFormats[0])
   )
 }

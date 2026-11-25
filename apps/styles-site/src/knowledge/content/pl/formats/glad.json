@@ -127,11 +127,16 @@
     {
       "q": "Czy mogę otworzyć plik .glad jako archiwum ZIP?",
       "a": "Tak. W dowolnym programie do obsługi ZIP zobaczysz w środku plik `document.json` i folder `media`. GladOffice nie zapisze jednak projektu z innym rozszerzeniem, bo zmiana nazwy pliku nie jest konwersją."
+    },
+    {
+      "q": "Czy mogę przechowywać projekt .glad w systemie git?",
+      "a": "Tak. Zapisz go jako folder albo uruchom `gladoffice design unpack`. W folderze znajdziesz te same pliki co w archiwum ZIP. Każdy obraz ma osobny plik, a w `document.json` każde pole zajmuje osobny wiersz. Dzięki temu git pokazuje, co się zmieniło, i scala zmiany wprowadzone na różnych stronach. Instrukcje znajdziesz w [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [
     "formats/svg",
     "formats/pptx",
-    "formats/pdf"
+    "formats/pdf",
+    "formats/gladdoc"
   ]
 }

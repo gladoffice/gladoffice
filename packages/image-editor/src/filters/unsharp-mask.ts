@@ -14,11 +14,11 @@ export default defineFilter({
     { key: 'radius', kind: 'range', min: 0.1, max: 250, step: 0.1, px: true },
     { key: 'threshold', kind: 'range', min: 0, max: 255 },
   ],
-  render: (values) => (src, dst) => {
+  render: (values) => (src, dst, progress) => {
     const amount = within(values.amount, 1, 500) / 100
     const threshold = within(values.threshold, 0, 255)
     const blurred = blank(src.width, src.height)
-    gaussian(src, blurred, within(values.radius, 0.1, 250))
+    gaussian(src, blurred, within(values.radius, 0.1, 250), progress)
     const s = src.data
     const b = blurred.data
     const d = dst.data

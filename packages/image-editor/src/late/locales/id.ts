@@ -55,4 +55,5 @@ export default {
   alignTop: 'Sejajarkan tepi atas',
   alignVCenter: 'Sejajarkan tengah vertikal',
   alignBottom: 'Sejajarkan tepi bawah',
+  applyingFilter: 'Menerapkan filter… {percent}',
 } satisfies Record<keyof typeof en, string>

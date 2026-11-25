@@ -251,7 +251,7 @@ export default {
   'Smaller file': 'Kleiner bestand',
   'Print & multi-page': 'Afdrukken & meerdere pagina’s',
   'Re-editable .glad': 'Bewerkbaar .glad',
-  'Macros are not saved in this format.': 'Macros are not saved in this format.',
+  'Macros are not saved in this format.': 'Macro’s worden in deze indeling niet opgeslagen.',
   Insert: 'Invoegen',
   Edit: 'Bewerken',
   Arrange: 'Rangschikken',

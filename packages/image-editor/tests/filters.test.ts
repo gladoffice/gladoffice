@@ -50,10 +50,19 @@ function spread(p: Pixels, x0: number, y0: number, x1: number, y1: number): numb
 }
 
 const contextOf = (doc: PictureDoc) =>
-  ({ doc, version: 0, recomposite() {}, setLastFilter() {}, notice() {}, t: (k: string) => k }) as unknown as ToolContext
+  ({
+    doc,
+    version: 0,
+    recomposite() {},
+    setLastFilter() {},
+    notice() {},
+    t: (k: string) => k,
+    cancellable: () => new AbortController().signal,
+    percent: (share: number) => `${Math.round(share * 100)}%`,
+  }) as unknown as ToolContext
 
 describe('filters', () => {
-  it('gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection', () => {
+  it('gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection', async () => {
     // Gaussian blur: the edge softens, flat areas stay, a 0.1 px radius changes nothing
     const edge = halves(40, 4)
     const blurred = run(gaussianBlur, { radius: 3 }, edge)
@@ -124,7 +133,7 @@ describe('filters', () => {
       doc.selection[40 * 1 + 19] = 128
       const before = structuredClone(doc.layer.pixels)
       const values = { ...def.defaults(), ...(def === pixelate ? { cellSize: 8 } : {}) }
-      applyFilter(contextOf(doc), def, values as FilterValues)
+      await applyFilter(contextOf(doc), def, values as FilterValues)
       expect(doc.history.steps.map((s) => s.label)).toEqual([def.name])
       const changed = (x: number, y: number) => at(doc.layer.pixels, x, y).join() !== at(before, x, y).join()
       let inside = 0

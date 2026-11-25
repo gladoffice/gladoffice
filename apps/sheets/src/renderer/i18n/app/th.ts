@@ -471,10 +471,10 @@ export const th = {
   appOpened: 'เปิด {name} แล้ว — การแก้ไขเซลล์บันทึกกลับด้วย ⌘S',
   appOpenFailed: 'เปิดสมุดงานไม่ได้',
   appCsvCut: 'เปิดไฟล์นี้เพียงบางส่วน: ชีตหนึ่งรองรับได้สูงสุด 1,048,576 แถวและ 16,384 คอลัมน์',
-  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetInvalid: 'ไม่สามารถอ่านสเปรดชีต GladOffice นี้ได้: {details}',
   appGladsheetReview:
-    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
-  appGladsheetReviewMore: '{cells} and {n} more',
+    'สมุดงานนี้ถูกรวมใน git แล้ว ตรวจสอบแถวและสูตรต่อไปนี้: {cells} เมื่อบันทึกสมุดงาน ระบบจะทำเครื่องหมายว่าตรวจสอบรายการเหล่านี้แล้ว',
+  appGladsheetReviewMore: '{cells} และอีก {n} รายการ',
   appPageSetupNeedsFile: 'เปิดไฟล์ XLSX ก่อน — การตั้งค่าหน้ากระดาษจะถูกบันทึกลงไฟล์',
   appPageSetupRecorded: '{note} — บันทึกด้วย ⌘S',
   appOrientationPortrait: 'การวางแนว: แนวตั้ง',

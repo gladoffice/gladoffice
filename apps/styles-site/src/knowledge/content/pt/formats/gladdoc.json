@@ -1,0 +1,122 @@
+{
+  "title": "GLADDOC: formato de documento do GladOffice para git | GladOffice",
+  "description": "O .gladdoc guarda um documento do GladOffice como texto que o git compara e mescla. Explore o conteúdo de graça no navegador e salve como DOCX ou PDF.",
+  "h1": "GLADDOC",
+  "name": "Documento do GladOffice",
+  "lead": "GLADDOC é um formato do aplicativo de documentos do GladOffice para os documentos que você mantém no git. Ele contém o mesmo documento que um arquivo do Word, escrito como texto, com um parágrafo por linha. Assim, uma alteração aparece na linha modificada, e o git pode mesclar as edições feitas por duas pessoas.",
+  "facts": [
+    {
+      "label": "Extensão",
+      "value": "`.gladdoc`, um arquivo ZIP ou uma pasta com os mesmos arquivos"
+    },
+    {
+      "label": "Tipo de mídia",
+      "value": "`application/vnd.gladoffice.document+zip`"
+    },
+    {
+      "label": "Criado por",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo de arquivo",
+      "value": "Um pacote ZIP com as imagens e os arquivos de texto que contêm o texto do documento, seus comentários, notas, estilos e listas"
+    },
+    {
+      "label": "Versão",
+      "value": "Esquema 1"
+    },
+    {
+      "label": "Especificação",
+      "value": "Descrição pública do formato, em versão preliminar: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "O que é um arquivo GLADDOC",
+      "paragraphs": [
+        "Um arquivo `.gladdoc` é um documento do Word gravado de uma forma que o git consegue ler e processar. O [aplicativo de documentos](apps/doc) permite abri-lo, editá-lo como um arquivo [DOCX](formats/docx) e salvá-lo novamente como `.gladdoc`. Nada se perde: tudo o que o Word armazena e não dá para representar em texto é preservado sem alterações.",
+        "Cada parágrafo tem um identificador curto no início da linha. Quando você salva o documento, os parágrafos que não foram alterados mantêm seus identificadores. Assim, se você editar uma palavra, só a linha correspondente muda no git."
+      ]
+    },
+    {
+      "h2": "O que há dentro",
+      "list": [
+        {
+          "text": "Primeiro `mimetype`, depois `document.json` com os campos `format` e `schema`."
+        },
+        {
+          "text": "O corpo do documento em texto, com um bloco por linha. Nos parágrafos longos, cada frase ocupa uma linha."
+        },
+        {
+          "text": "Um arquivo separado para cada comentário, nota de rodapé, nota de fim, estilo e lista. Cada imagem aparece uma única vez na pasta `media`."
+        },
+        {
+          "text": "Não há data de salvamento, tempo de edição nem contadores que mudem a cada vez que você salva. Por isso, salvar o mesmo documento duas vezes gera os mesmos arquivos."
+        }
+      ]
+    },
+    {
+      "h2": "Como manter o documento no git",
+      "paragraphs": [
+        "Em Salvar como, escolha **Documento do GladOffice (.gladdoc)**. Para manter o documento em uma pasta que o git acompanha arquivo por arquivo, escolha **Pasta de documento do GladOffice (.gladdoc)** no Chrome, no Edge ou no aplicativo para desktop. Sempre que você salvar de novo, só serão gravados os arquivos alterados. A pasta `.git` nunca é modificada.",
+        "O próprio git faz a mesclagem. Se duas alterações atingirem a mesma linha, o git marca um conflito no arquivo de texto, como faz no código. Corrija as linhas afetadas para poder abrir o documento de novo."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Abre e salva arquivos e pastas `.gladdoc`. Também permite salvar os documentos em DOCX, PDF e outros formatos de documento."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formato",
+      "Preserva tudo",
+      "Abre em",
+      "Melhor para"
+    ],
+    "rows": [
+      {
+        "label": "GLADDOC",
+        "cells": [
+          "Sim",
+          "GladOffice",
+          "Um documento mantido no git"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Sim",
+          "Word e a maioria dos editores de documentos",
+          "Compartilhar um documento para edição"
+        ]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "O texto e os títulos, mas não o layout",
+          "Qualquer editor de texto",
+          "Notas e arquivos README"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Posso abrir um arquivo .gladdoc no Word?",
+      "a": "Não diretamente. Abra o arquivo no GladOffice e salve como DOCX. O arquivo do Word contém tudo o que havia no arquivo `.gladdoc`."
+    },
+    {
+      "q": "Preciso de uma ferramenta especial para mesclar as alterações?",
+      "a": "Não. O próprio git mescla os arquivos `.gladdoc`. Não é preciso instalar um driver de mesclagem."
+    }
+  ],
+  "related": [
+    "formats/docx",
+    "formats/glad",
+    "formats/md",
+    "formats/gladsheet"
+  ]
+}

@@ -174,7 +174,8 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
   "GladOffice Spreadsheet Folder (.gladsheet)", exactly as `.gladdoc`'s folder form
   ([gladdoc.md](gladdoc.md), Folder form, in detail; the shared platform package folders,
   which open the folder of every package media type in `FOLDER_PACKAGES`,
-  `packages/platform/src/platform.ts`). Its Save as type id is `gladsheet_folder`.
+  `packages/platform/src/platform.ts`). Its Save as type id is `gladsheet_folder`; reopened, it
+  stays a folder (gladdoc.md, Folder form, A file opened from a folder remembers it).
 - **Macros** (coordinator decision, 2026-11-25, as an `.xlsx` can never hold macros). A
   `.gladsheet` made from an `.xlsm` keeps the VBA project as a binary part (`media/`), so it
   remembers its macros. A workbook with a VBA project (an `.xlsm` tab, or a `.gladsheet` that

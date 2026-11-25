@@ -138,3 +138,13 @@ export const versionHistory =
  */
 export const hiddenData =
   /\/(?:apps\/web\/src\/components\/HiddenDataDialog\.svelte|packages\/ooxml-repair\/src\/hidden-data\/[^/?]+\.ts)(?:\?|$)/
+
+/**
+ * PDF's idle part (docs/spec/editors/pdf.md, PDFium off the page thread): the font subsetter
+ * (`@gladoffice/pdf-text/subset`, PDF's `likelyAfterOpen` chunk) with the PDFium worker's
+ * page-side client (`worker-client.ts`, under 1 KB), one chunk fetched when the open page is
+ * idle instead of a tiny chunk of its own (AGENTS.md pitfall 9). The client stays out of every
+ * first open: its `new Worker(new URL(...))` would put the worker script there.
+ */
+export const pdfIdle =
+  /\/(?:packages\/pdf-text\/src\/subset|apps\/pdf\/src\/engine\/pdfium\/worker-client)\.ts$/

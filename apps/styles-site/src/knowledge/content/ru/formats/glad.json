@@ -127,11 +127,16 @@
     {
       "q": "Можно ли открыть файл .glad как ZIP-архив?",
       "a": "Да. В любом ZIP-архиваторе видны `document.json` и папка `media` внутри архива. Но GladOffice не сохранит макет с другим расширением: переименование не меняет формат файла."
+    },
+    {
+      "q": "Можно ли хранить дизайн .glad в git?",
+      "a": "Да. Сохраните его как папку или выполните команду `gladoffice design unpack`. В папке будут те же файлы, что и в архиве ZIP: каждое изображение хранится в отдельном файле, а в `document.json` каждое поле занимает отдельную строку. Так git показывает, что изменилось, и объединяет правки на разных страницах. Подробнее см. в [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [
     "formats/svg",
     "formats/pptx",
-    "formats/pdf"
+    "formats/pdf",
+    "formats/gladdoc"
   ]
 }

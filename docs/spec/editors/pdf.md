@@ -36,7 +36,17 @@ language download in a browser, never in the desktop app`
   (`tests/app/svelte-dialogs.test.ts`). The driver (word boxes, the best
   orientation) and its own-origin files are `@gladoffice/ocr`, shared with the image
   editor's Recognize text (image-editor.md); `src/engine/ocr/` keeps the PDF parts
-  (rendering a page, the invisible text layer).
+  (rendering a page, the invisible text layer). OCR in the editor reuses warm workers
+  (worker audit P5): pages are rendered and encoded in the editor's PDFium worker (PDFium
+  off the page thread, below), in its copy of the open document when the page thread holds
+  no change that copy lacks, else in a copy made for the run in that same worker; and one
+  Tesseract worker per language set is kept between runs and stopped after 2 minutes idle,
+  after a failed run, or when another language set is used. Each run used to start a new
+  PDFium worker and a new Tesseract worker and to serialize the whole document on the page
+  thread. Acceptance: `OCR keeps one Tesseract worker between runs and lets it go when
+idle`, `OCR renders through the caller's renderer when given one`
+  (`tests/engine/ocr-warm.test.ts`), `PDF OCR renders in the worker's copy of the open
+document` (`tests/app/page-mirror.test.ts`).
 - **OCR language** (owner, 2026-11-20): the OCR dialog starts in the language last chosen
   in either OCR dialog, the PDF editor's or the image editor's (localStorage
   `gladoffice-ocr-language`, `rememberedOcrLanguage` / `rememberOcrLanguage` in
@@ -50,6 +60,63 @@ language download in a browser, never in the desktop app`
 else the UI language, and remembers a choice` (`tests/app/svelte-dialogs.test.ts`),
   `the PDF agent's OCR codes are the shared OCR language codes`
   (`tests/engine/ocr-languages.test.ts`).
+- **Search keeps the window responsive.** Search (the search bar) searches one page at a
+  time and gives the thread back between pages (`yieldToMain`), so typing and scrolling go
+  on during a search of a long document. Its hits show as they are found, page by page, and
+  the first one is shown as soon as it is found; until a search finds one or ends, the
+  count is empty, never "No matches". The next keystroke, an option change or a
+  new document stops the search in progress; its later pages are never searched. A page's
+  text is loaded once for the search and every hit's rectangles (loading it again for each
+  hit made a search of 160 text pages take about 60 s in Node; once, about 3 s). Pages are
+  searched in the PDFium worker's copy (below, PDFium off the page thread).
+  Acceptance: `searchDocument gives the thread back between pages and streams the hits`,
+  `searchDocument stops at the next page once aborted`, `searchPage reads a page's text
+once for all its hits` (`tests/engine/search-document.test.ts`), `PDF Find shows no
+count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`).
+- **PDFium off the page thread** (worker audit 2026-11-24, P1 to P5). The PDF editor runs
+  in a same-origin frame, so a long PDFium call froze the whole window: a page render took
+  30 to 300 ms, and every operation re-rendered the visible pages and thumbnails.
+  - **Two instances, one document of record.** The page's PDFium instance holds the open
+    document; every edit, annotation, form, selection and the text editor work on it, as
+    before. A PDFium worker (`src/engine/pdfium/pdfium.worker.ts`, `mirror.ts`) holds a
+    read-only copy of it and draws and searches that copy. Making the worker the only
+    instance would turn every synchronous engine read (annotations, fields, links, text
+    selection, the text editor) into a message; the copy needs none of that.
+  - **The sync point** (`src/app/render/pageMirror.ts`): the document store installs a
+    document only from bytes (open, every operation, undo, redo, the edit-mode repairs),
+    and its `file.bytes` are those bytes. Each time the store's document changes, the
+    worker reopens a copy of them (moved, not cloned); requests sent after that reach the
+    new copy, because the worker answers one request at a time, in order. The one change
+    made in place, an edit-mode text or image edit, moves that page's revision: that page
+    is drawn and searched on the page thread until the store installs the next document.
+  - **Loading:** the worker starts once the document has opened and the page is idle
+    (`requestIdleCallback`, at most 2 s), so the first pages of an opening are drawn on
+    the page thread with no wait for the worker's PDFium; from then on every page and
+    thumbnail is drawn in the worker and its bitmap is transferred back. The worker's
+    client (`worker-client.ts`) and its script are not in the opening: they load then, and
+    the idle preload fetches them as a likely part (`likelyAfterOpen` in the PDF
+    `kindBuild` entry, `apps/web/src/shell-registry.ts`); the client shares the `pdf-idle`
+    chunk with the font subsetter, PDF's other likely part (`apps/web/config/shared-helpers.ts`,
+    `pdfIdle`), so it is no request of its own. A worker that
+    fails, a copy that does not open, or an engine without workers leaves drawing and
+    searching on the page thread. Closing the document stops the worker.
+  - **Operations and recovery copies.** After an operation (and after undo or redo) the
+    worker reopens the result and draws every visible page and thumbnail again, so that
+    repaint no longer runs on the page thread. The recovery copy of a document with no
+    edit-mode change in place hands over the stored bytes and serializes nothing (as
+    before); one with such changes serializes through the text editor on the page thread.
+    The operation itself (its working copy, its change, its `FPDF_SaveAsCopy`) and the
+    store's reopen of the result stay on the page thread: an operation is code that runs
+    on the page's engine (about 50 call sites, from page tools to form scripts and AI
+    tools), and its bytes can come only from the instance it changed. Moving them needs
+    operations described as data the worker can apply; not done (measured in Node on a
+    41 MB scanned PDF: open 126 ms, save 532 ms, reopen 30 ms; on 160 text pages: save
+    62 ms, reading the page sizes 60 to 80 ms).
+  - Acceptance: `the PDFium mirror renders, searches and rasterizes a copy opened from
+bytes` (`tests/engine/pdfium-mirror.test.ts`); `PDF pages are drawn on the page thread
+until the worker starts, then in the worker`, `a page changed in place is drawn on the
+page thread until the next installed document`, `a new document reopens the worker's
+copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
 - **Languages:** the UI is translated from 4 languages to 21. The last requested
   language wins: a slower locale load that a later switch superseded (including a
   switch back to the current language) is discarded.

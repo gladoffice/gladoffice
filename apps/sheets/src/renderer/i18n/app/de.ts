@@ -532,10 +532,10 @@ export const de = {
   appOpenFailed: 'Die Arbeitsmappe kann nicht geöffnet werden.',
   appCsvCut:
     'Nur ein Teil dieser Datei wurde geöffnet: Ein Blatt fasst höchstens 1.048.576 Zeilen und 16.384 Spalten.',
-  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetInvalid: 'Diese GladOffice-Arbeitsmappe kann nicht gelesen werden: {details}',
   appGladsheetReview:
-    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
-  appGladsheetReviewMore: '{cells} and {n} more',
+    'Diese Arbeitsmappe wurde in git zusammengeführt. Prüfen Sie diese Zeilen und Formeln: {cells}. Beim Speichern der Arbeitsmappe werden sie als geprüft markiert.',
+  appGladsheetReviewMore: '{cells} und {n} weitere',
   appPageSetupNeedsFile:
     'Öffnen Sie zuerst eine XLSX-Datei — das Seitenlayout wird in die Datei gespeichert.',
   appPageSetupRecorded: '{note} — mit ⌘S speichern.',

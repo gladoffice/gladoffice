@@ -249,7 +249,7 @@ export default {
   'Smaller file': 'ملف أصغر',
   'Print & multi-page': 'للطباعة ومتعدد الصفحات',
   'Re-editable .glad': 'ملف .glad قابل للتحرير مجددًا',
-  'Macros are not saved in this format.': 'Macros are not saved in this format.',
+  'Macros are not saved in this format.': 'لا تُحفظ وحدات الماكرو بهذا التنسيق.',
   Insert: 'إدراج',
   Edit: 'تحرير',
   Arrange: 'ترتيب',

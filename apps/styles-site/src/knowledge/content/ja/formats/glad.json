@@ -127,11 +127,16 @@
     {
       "q": ".gladファイルをZIPとして開けますか？",
       "a": "はい。どのZIPツールでも、中にある`document.json`と`media`フォルダーを確認できます。ただし、ファイル名を変えても形式は変わらないため、GladOfficeはデザインを別の拡張子で保存しません。"
+    },
+    {
+      "q": ".glad形式のデザインをgitで管理できますか？",
+      "a": "はい。フォルダーとして保存するか、`gladoffice design unpack`を実行します。フォルダー内にはZIPと同じファイルがあり、画像は一枚ずつ別のファイルに、`document.json`の各フィールドは一行ずつ書き出されます。この形式ならgitで変更箇所を確認でき、別々のページへの変更をマージできます。手順は[docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)を参照してください。"
     }
   ],
   "related": [
     "formats/svg",
     "formats/pptx",
-    "formats/pdf"
+    "formats/pdf",
+    "formats/gladdoc"
   ]
 }

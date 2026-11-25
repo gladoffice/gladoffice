@@ -75,4 +75,14 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
   await expect(page.locator('#save-format-dialog .menu-select > button').first()).toContainText(
     'GladOffice Design Folder (.glad)',
   )
+  // and saving on that type writes the same folder again, not a ZIP file
+  await page.locator('#save-format-dialog').getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.locator('#save-format-dialog')).toBeHidden()
+  await expect
+    .poll(() => folderContents(page), { timeout: 30_000 })
+    .toEqual({
+      top: ['document.json', 'kind', 'media', 'mimetype'],
+      media: ['c414cd0e204de974.png'],
+      mimetype: 'application/vnd.gladoffice.design+zip',
+    })
 })

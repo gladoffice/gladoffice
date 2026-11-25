@@ -53,4 +53,5 @@ export default {
   alignTop: '上端揃え',
   alignVCenter: '垂直方向中央揃え',
   alignBottom: '下端揃え',
+  applyingFilter: 'フィルターを適用中… {percent}',
 } satisfies Record<keyof typeof en, string>

@@ -55,4 +55,5 @@ export default {
   alignTop: 'Bovenranden uitlijnen',
   alignVCenter: 'Verticale middelpunten uitlijnen',
   alignBottom: 'Onderranden uitlijnen',
+  applyingFilter: 'Filter toepassen… {percent}',
 } satisfies Record<keyof typeof en, string>

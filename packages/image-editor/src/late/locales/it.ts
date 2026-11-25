@@ -55,4 +55,5 @@ export default {
   alignTop: 'Allinea bordi superiori',
   alignVCenter: 'Allinea centri verticali',
   alignBottom: 'Allinea bordi inferiori',
+  applyingFilter: 'Applicazione del filtro… {percent}',
 } satisfies Record<keyof typeof en, string>

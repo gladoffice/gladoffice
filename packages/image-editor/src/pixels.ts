@@ -129,7 +129,14 @@ export function flatten(
   box?: [number, number, number, number],
 ): Pixels {
   const out = blank(width, height)
-  for (const layer of layers) if (layer.visible && !layer.kind) over(out, layer.pixels, layer.opacity, box)
+  let first = true
+  for (const layer of layers) {
+    if (!layer.visible || layer.kind) continue
+    // the bottom layer at full opacity over nothing is itself: copied, not blended (Off the page)
+    if (first && !box && layer.opacity >= 1) out.data.set(layer.pixels.data)
+    else over(out, layer.pixels, layer.opacity, box)
+    first = false
+  }
   return out
 }
 
@@ -205,12 +212,16 @@ export function flattenBox(
   const w = x1 - x0
   const h = y1 - y0
   const out = blank(w, h)
+  let first = true
   for (const layer of layers) {
     if (!layer.visible || layer.kind) continue
-    const part: Pixels = { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }
+    // the bottom layer at full opacity is copied straight into the picture, not blended
+    const copy = first && layer.opacity >= 1
+    first = false
+    const part: Pixels = copy ? out : { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }
     for (let y = 0; y < h; y++)
       part.data.set(layer.pixels.data.subarray(((y0 + y) * width + x0) * 4, ((y0 + y) * width + x1) * 4), y * w * 4)
-    over(out, part, layer.opacity)
+    if (!copy) over(out, part, layer.opacity)
   }
   return out
 }

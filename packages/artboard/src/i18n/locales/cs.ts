@@ -249,7 +249,7 @@ export default {
   'Smaller file': 'Menší soubor',
   'Print & multi-page': 'Tisk a více stránek',
   'Re-editable .glad': 'Znovu upravitelný .glad',
-  'Macros are not saved in this format.': 'Macros are not saved in this format.',
+  'Macros are not saved in this format.': 'Makra se v tomto formátu neukládají.',
   Insert: 'Vložit',
   Edit: 'Úpravy',
   Arrange: 'Uspořádat',

@@ -1637,6 +1637,7 @@
   "apps/web/src/i18n|footerStyles": ["fr"],
   "apps/web/src/i18n|guideTitle_android": "*",
   "apps/web/src/i18n|hiddenDataEditProperties": ["id", "ms"],
+  "apps/web/src/i18n|hiddenDataMacros": ["fr", "es", "pt"],
   "apps/web/src/i18n|home": ["it"],
   "apps/web/src/i18n|imageCount": ["fr"],
   "apps/web/src/i18n|importAnimations": ["fr"],

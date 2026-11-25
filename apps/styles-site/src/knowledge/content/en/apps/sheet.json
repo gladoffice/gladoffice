@@ -125,7 +125,7 @@
     {
       "glyph": "shield-check",
       "title": "Inspect and remove hidden data",
-      "text": "**File › Inspect document…** lists what a workbook carries besides its visible cells: the author and other properties, comments, hidden sheets, cells in hidden rows and columns, links to other workbooks, custom XML and the location in photos. Tick what goes and press Remove before you share; hidden sheets are deleted only when you tick them.",
+      "text": "**File › Inspect document…** lists what a workbook carries besides its visible cells: the author and other properties, comments, hidden sheets, cells in hidden rows and columns, links to other workbooks, custom XML and the location in photos. Before you send the workbook, choose what to take out and press Remove; a hidden sheet goes only if you tick it.",
       "src": [
         "docs/spec/office-hidden-data.md",
         "packages/ooxml-repair/src/hidden-data/types.ts HIDDEN_DATA_CATEGORIES"

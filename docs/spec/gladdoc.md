@@ -112,6 +112,17 @@ the shell and the CLI word them. Every function is synchronous (SHA-256 through
   is given when it saves one. A dropped folder (`DataTransferItem.getAsFileSystemHandle`)
   opens when its stored `mimetype` names a package GladOffice opens; any other folder is
   "not a GladOffice document folder". Recent files keep the folder's handle like a file's.
+  **A file opened from a folder remembers it** (2026-11-25, every package with a folder form:
+  `.gladdoc`, `.glad`, `.gladsheet`): the platform marks it `form: 'folder'`
+  (`OfficeFile.form`) whenever it reads or writes a directory handle (Open folder…, a dropped
+  folder, the desktop app's folder dialog, Recent files, which keep the mark with the stored
+  copy, and a Save or Save As into a folder), and drops the mark when it writes a file.
+  Save as type then starts on the folder type of the tab's format (`currentTabFormat`: the
+  type whose extension matches and whose `folder` matches the file's form), and a plain
+  Save writes the folder again. Acceptance: `a folder opened again is marked as a folder and
+  a file save drops the mark` (`packages/platform/tests/platform-folders.test.ts`), `Save As
+  starts on the folder type for a file opened from a folder`
+  (`apps/web/tests/save-intent.test.ts`), the reopen steps of `e2e/web/glad-folder.spec.ts`.
   The desktop app's Open dialog picks files only; the desktop app has File › **Open
   folder…** for a folder (owner decision, 2026-11-24; [shell.md](shell.md), New and Open
   with), which browsers never list. The folder code (`package-folder.ts` with its ZIP

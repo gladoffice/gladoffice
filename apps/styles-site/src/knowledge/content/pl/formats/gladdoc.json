@@ -1,0 +1,122 @@
+{
+  "title": "GLADDOC: format dokumentów GladOffice w systemie git | GladOffice",
+  "description": ".gladdoc to dokument GladOffice w postaci tekstu, który git porównuje i scala. Poznaj zawartość, otwórz go za darmo w przeglądarce i zapisz jako DOCX lub PDF.",
+  "h1": "GLADDOC",
+  "name": "Dokument GladOffice",
+  "lead": "GLADDOC to format aplikacji Dokument GladOffice przeznaczony do przechowywania dokumentów w systemie git. Zawiera ten sam dokument co plik programu Word, ale w postaci tekstu, w którym każdy akapit zajmuje osobny wiersz. Dzięki temu zmianę widać jako zmieniony wiersz, a git może scalić poprawki dwóch osób.",
+  "facts": [
+    {
+      "label": "Rozszerzenie",
+      "value": "`.gladdoc`: plik ZIP lub folder z tymi samymi plikami"
+    },
+    {
+      "label": "Typ MIME",
+      "value": "`application/vnd.gladoffice.document+zip`"
+    },
+    {
+      "label": "Twórca",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Rodzaj pliku",
+      "value": "Pakiet ZIP zawierający pliki tekstowe z treścią dokumentu, komentarzami, przypisami, stylami i listami oraz obrazy z dokumentu"
+    },
+    {
+      "label": "Wersja",
+      "value": "Schemat 1"
+    },
+    {
+      "label": "Specyfikacja",
+      "value": "Publiczny opis formatu w wersji wstępnej: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Czym jest plik GLADDOC?",
+      "paragraphs": [
+        "Plik `.gladdoc` to dokument programu Word zapisany tak, by można było z nim pracować w systemie git. [Aplikacja Dokument](apps/doc) otwiera go, pozwala edytować tak jak plik [DOCX](formats/docx) i ponownie zapisać jako `.gladdoc`. Nic przy tym nie ginie: dane, które Word przechowuje, a których nie da się wyrazić tekstem, pozostają bez zmian.",
+        "Na początku wiersza każdego akapitu znajduje się krótki identyfikator. Przy zapisie identyfikatory niezmienionych akapitów pozostają takie same. Jeśli zmienisz jedno słowo, git pokaże zmianę tylko w jednym wierszu."
+      ]
+    },
+    {
+      "h2": "Co jest w środku",
+      "list": [
+        {
+          "text": "Najpierw `mimetype`, a następnie `document.json` z polami `format` i `schema`."
+        },
+        {
+          "text": "Treść dokumentu ma postać tekstu. Każdy blok zajmuje osobny wiersz, a w długich akapitach każde zdanie zaczyna się w nowym wierszu."
+        },
+        {
+          "text": "Osobny plik dla każdego komentarza, przypisu dolnego, przypisu końcowego, stylu i każdej listy. Każdy obraz jest zapisany tylko raz w folderze `media`."
+        },
+        {
+          "text": "Nie ma daty zapisu, czasu edycji ani liczników zmieniających się przy każdym zapisie. Dlatego dwukrotne zapisanie tego samego dokumentu daje identyczne pliki."
+        }
+      ]
+    },
+    {
+      "h2": "Przechowywanie dokumentu w systemie git",
+      "paragraphs": [
+        "W oknie Zapisz jako wybierz **Dokument GladOffice (.gladdoc)**. Aby przechowywać dokument jako folder, w którym git śledzi każdy plik z osobna, wybierz **Folder dokumentu GladOffice (.gladdoc)** w Chrome, Edge lub aplikacji komputerowej. Później aplikacja zapisuje tylko zmienione pliki i nigdy nie modyfikuje `.git`.",
+        "Do scalania zmian wystarczy sam git. Jeśli dwie zmiany dotyczą tego samego wiersza, git oznaczy konflikt w pliku tekstowym, tak jak w kodzie. Popraw wiersze, w których wystąpił konflikt, a znów otworzysz dokument."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Otwiera i zapisuje pliki oraz foldery `.gladdoc`. Pozwala też zapisać je jako DOCX, PDF lub w innych formatach dokumentów."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Zachowuje wszystko",
+      "Otwiera się w",
+      "Zastosowanie"
+    ],
+    "rows": [
+      {
+        "label": "GLADDOC",
+        "cells": [
+          "Tak",
+          "GladOffice",
+          "Przechowywanie dokumentu w systemie git"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Tak",
+          "Word i większość edytorów dokumentów",
+          "Udostępnianie dokumentu do edycji"
+        ]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Tekst i nagłówki, ale nie układ strony",
+          "Dowolny edytor tekstu",
+          "Notatki i pliki README"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Czy mogę otworzyć plik .gladdoc w programie Word?",
+      "a": "Nie bezpośrednio. Otwórz go w GladOffice i zapisz jako DOCX. Plik programu Word zachowa całą zawartość pliku `.gladdoc`."
+    },
+    {
+      "q": "Czy potrzebuję specjalnego narzędzia do scalania zmian?",
+      "a": "Nie. Sam git potrafi scalać pliki `.gladdoc`. Nie musisz instalować sterownika scalania."
+    }
+  ],
+  "related": [
+    "formats/docx",
+    "formats/glad",
+    "formats/md",
+    "formats/gladsheet"
+  ]
+}

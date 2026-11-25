@@ -142,4 +142,43 @@ describe('package folders in the platform', () => {
     expect(opened!.mimeType).toBe(GLAD)
     expect(opened!.bytes).toEqual(zip(files))
   })
+
+  it('a folder opened again is marked as a folder and a file save drops the mark', async () => {
+    const report = fsaHandle('Report.gladdoc')
+    await writePackageFolder(
+      fsaDirectory(report),
+      unpackPackage(zip({ mimetype: DOC, 'body.gdt': 'one\n' })),
+    )
+    const storage = new MemoryStorage()
+    const options = {
+      storage,
+      pickers: () => ({ showDirectoryPicker: async () => report }),
+    }
+    const [opened] = await createPlatform(options).files.openFolder!()
+    expect(opened!.form).toBe('folder')
+    // Recent files, in a later session, keep the mark with the stored copy
+    const later = createPlatform(options)
+    expect((await later.files.recent()).map((file) => file.form)).toEqual(['folder'])
+    expect((await later.files.get(opened!.id))!.form).toBe('folder')
+    // a plain Save writes the folder and keeps the mark
+    const { form: _form, ...capture } = opened!
+    const saved = await later.files.save(capture)
+    expect(saved.form).toBe('folder')
+    // a Save As to a file drops it
+    const target = {
+      kind: 'file' as const,
+      name: 'Report.gladdoc',
+      async getFile() {
+        return new File([], 'Report.gladdoc')
+      },
+      async createWritable() {
+        return { async write() {}, async close() {} }
+      },
+    }
+    const asFile = await createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => target }),
+    }).files.save(opened!, { saveAs: true })
+    expect(asFile.form).toBeUndefined()
+  })
 })

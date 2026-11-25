@@ -45,6 +45,12 @@ export interface OfficeFile {
   bytes: Uint8Array
   mimeType: string
   lastModified: number
+  /**
+   * `folder` when the file was read from or last written to a package folder (a `.glad`,
+   * `.gladdoc` or `.gladsheet` folder): its bytes are the ZIP form, and Save as type starts on
+   * the folder type (docs/spec/gladdoc.md, Folder form). Absent for a file.
+   */
+  form?: 'folder'
 }
 
 /** What a linked tab writes back to (docs/spec/shell.md, Linked tabs). */

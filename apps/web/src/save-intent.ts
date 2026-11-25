@@ -28,13 +28,18 @@ export function needsSaveFormatChoice(
   return formats.length > 1 || (!agent && formats.some((format) => format.fonts))
 }
 
-/** The format of a file by its extension: the chooser's preselection. */
+/** The format of a file by its extension (and its form, a folder or a file): the chooser's
+ * preselection. */
 export function currentSaveFormat(
   formats: SaveFormat[],
   name: string | undefined,
+  form?: 'folder',
 ): SaveFormat | undefined {
   const extension = name?.includes('.') ? name.split('.').pop()!.toLowerCase() : undefined
-  return extension ? formats.find((format) => format.extensions.includes(extension)) : undefined
+  if (!extension) return undefined
+  const matching = formats.filter((format) => format.extensions.includes(extension))
+  // a file opened from a folder starts on its folder type (docs/spec/gladdoc.md, Folder form)
+  return matching.find((format) => !!format.folder === (form === 'folder')) ?? matching[0]
 }
 
 const token = /^[a-z0-9][a-z0-9+-]{0,15}$/

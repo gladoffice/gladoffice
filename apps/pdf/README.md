@@ -24,6 +24,15 @@ conversions and printing. Everything runs in the browser through WebAssembly.
 - `vite.gladoffice.ts` plugs the app into the web build: its `@/` alias, browser stand-ins for the Node-only parts of
   `pdf2docx`, and the OCR data under the fixed path `pdf/tessdata/`.
 
+## PDFium worker
+
+The page's PDFium instance holds the open document; a PDFium worker
+(`src/engine/pdfium/pdfium.worker.ts`, `mirror.ts`, client `worker-client.ts`) holds a
+read-only copy that draws pages and thumbnails, searches and renders OCR pages.
+`src/app/render/pageMirror.ts` reopens that copy whenever the document store installs
+new bytes and keeps pages changed in place by edit mode on the page thread
+(`docs/spec/editors/pdf.md`, PDFium off the page thread).
+
 ## Conversions
 
 Convert → To Word / Excel / PowerPoint rebuilds the document with

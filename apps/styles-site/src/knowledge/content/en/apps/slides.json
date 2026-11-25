@@ -141,7 +141,7 @@
     {
       "glyph": "shield-check",
       "title": "Inspect and remove hidden data",
-      "text": "**File › Inspect document…** lists what a PowerPoint file carries besides its slides: the author and other properties, comments, hidden slides, speaker notes, custom XML and the location in photos. Tick what goes and press Remove before you share; hidden slides are deleted only when you tick them.",
+      "text": "**File › Inspect document…** lists what a PowerPoint file carries besides its slides: the author and other properties, comments, hidden slides, speaker notes, custom XML and the location in photos. Pick the items to strip, then press Remove before the deck leaves your hands; a hidden slide is deleted only when it is ticked.",
       "src": [
         "docs/spec/office-hidden-data.md",
         "packages/ooxml-repair/src/hidden-data/types.ts HIDDEN_DATA_CATEGORIES"

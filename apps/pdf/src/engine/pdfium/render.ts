@@ -104,9 +104,3 @@ export function renderPage(doc: PdfDocument, index: number, opts: RenderOptions)
     m.FPDFBitmap_Destroy(bitmap);
   }
 }
-
-export function renderThumbnail(doc: PdfDocument, index: number, maxWidth: number): RenderedBitmap {
-  const info = doc.pageInfo(index);
-  const scale = maxWidth / Math.max(1, info.width);
-  return renderPage(doc, index, { scale, forms: true });
-}
