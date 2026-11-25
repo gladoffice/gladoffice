@@ -5,9 +5,7 @@
   import { stageStops, type StageTarget } from '../../../stage/edit'
   import { stageTrack } from '../../../stage/track'
   import { PARALLAX, stripScene } from '../../../stage/strip/world'
-  import type { MessageKey } from '../../../i18n/en'
-  import type { StripRole } from '../../../types-stage'
-  import { deleteItem, moveItem, PIECE_MIME, placePiece, stripOf, type PalettePiece } from './actions'
+  import { deleteItem, moveItem, PIECE_MIME, PIECE_NAMES, placePiece, stripOf, type PalettePiece } from './actions'
 
   /**
    * The platformer's placed pieces over the canvas in Stage mode (docs/spec/slides-stage.md,
@@ -16,14 +14,6 @@
    */
   let { target, stop }: { target: StageTarget; stop: string | undefined } = $props()
 
-  const ROLE_NAMES: Record<StripRole, MessageKey> = {
-    block: 'Block|platformer piece',
-    hazard: 'Hazard|platformer piece',
-    coin: 'Coin|platformer piece',
-    prop: 'Prop|platformer piece',
-    step: 'Step|platformer piece',
-    gap: 'Gap|platformer piece',
-  }
 
   /** the canvas's page box, followed as the canvas pans, zooms and resizes */
   let frame = $state<DOMRect | null>(null)
@@ -137,7 +127,7 @@
         type="button"
         class="strip-item"
         data-strip-item={box.item.id}
-        aria-label={t(ROLE_NAMES[box.item.role])}
+        aria-label={t(PIECE_NAMES[box.item.role])}
         title={t('Drag to move it; Delete removes it.|platformer item')}
         style:left="{frame.left - view.left + box.x * scale + (moved?.dx ?? 0)}px"
         style:top="{frame.top - view.top + box.y * scale + (moved?.dy ?? 0)}px"

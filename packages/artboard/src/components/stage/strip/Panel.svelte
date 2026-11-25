@@ -8,9 +8,9 @@
   import { stripTheme, STRIP_THEMES } from '../../../stage/strip/themes'
   import { groundShare } from '../../../stage/strip/world'
   import type { SvgAsset } from '../../../host/capabilities'
-  import type { StripRole } from '../../../types-stage'
   import {
     PIECE_MIME,
+    PIECE_NAMES,
     placePiece,
     setGround,
     setHero,
@@ -101,14 +101,6 @@
     }
   })
 
-  const PIECE_NAMES: Record<StripRole, MessageKey> = {
-    block: 'Block|platformer piece',
-    hazard: 'Hazard|platformer piece',
-    coin: 'Coin|platformer piece',
-    prop: 'Prop|platformer piece',
-    step: 'Step|platformer piece',
-    gap: 'Gap|platformer piece',
-  }
   const pieceName = (piece: PalettePiece) =>
     (piece.asset && names[piece.asset]) || t(PIECE_NAMES[piece.role])
 

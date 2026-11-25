@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The platformer panel's edits (docs/spec/slides-stage.md, 4.3), each one undo step through
 // `editor.mapDocument` with the functions of `stage/edit.ts`.
+import type { MessageKey } from '../../../i18n/en'
 import { editor } from '../../../store/editorStore.svelte'
 import type { ArtboardDocument } from '../../../types'
 import type { StripItem, StripRole, StripStage } from '../../../types-stage'
@@ -16,6 +17,16 @@ import {
 import { chooseHero, chooseTheme } from '../../../stage/strip/choose'
 import { groundShare, pieceSize } from '../../../stage/strip/world'
 import { readAsset } from './library'
+
+/** a piece's name by its role */
+export const PIECE_NAMES: Record<StripRole, MessageKey> = {
+  block: 'Block|platformer piece',
+  hazard: 'Hazard|platformer piece',
+  coin: 'Coin|platformer piece',
+  prop: 'Prop|platformer piece',
+  step: 'Step|platformer piece',
+  gap: 'Gap|platformer piece',
+}
 
 /** the drag payload of a palette piece */
 export const PIECE_MIME = 'application/x-gladoffice-stage-piece'
