@@ -291,7 +291,7 @@ export async function runFrames(
   // a deck's stage (stage.ts): its kind's planes, and its picture at the frame's t, kept
   // while t stays (a slide at rest)
   const planes = job.plan.stage ? await stagePlanes(job.plan.stage) : undefined
-  let stage: { t: number; picture: Picture | null } | null = null
+  let stage = null as { t: number; picture: Picture | null } | null
   // the bloom's code loads only for a film with bloom (11.8)
   const bloom = film?.bloom ? (await import('./bloom')).bloomPass() : null
   /** the scene at `s` ms (inside the video), or null while one of its pages is not loaded */
