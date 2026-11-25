@@ -1387,7 +1387,8 @@ of a category group is named like the group` (`packages/artboard/src/gallery/Tem
     2026-10-29 by the owner's choice: no template is featured for good; the list keys are
     not trusted, a featured template counts for its own category). With artwork means at
     least one picture; old means an author ending in ` O`, a template made before
-    2026-10-08 (`packages/templates/AUTHORING.md`). A template sits in the first tier it
+    2026-10-08 that still carries the mark (25 of them lost it on 2026-11-25 and count as
+    new; `packages/templates/AUTHORING.md`). A template sits in the first tier it
     qualifies for, so it appears once; any language includes L's own leftovers and
     templates without a detected language. Within a tier the order is fixed and
     pseudo-random: by the FNV-1a 32-bit hash of the template id, ties by id, so the same
