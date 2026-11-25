@@ -19,6 +19,7 @@ import {
   readGladEntries,
   writeGlad,
 } from '@gladoffice/artboard/export/glad-package'
+import { newNotes } from '@gladoffice/artboard/export/glad-files'
 import { docKindFor } from '../../../packages/artboard/src/utils/pages'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
@@ -211,12 +212,15 @@ function templateFile(name: string): GladFiles {
 }
 
 /** whether GladOffice opens a package of these JSON files */
+/** the reader opens the files as they are: no refusal and no value reset (the schema's
+ * verdict; a file with a reset still opens, and the design check names the reset) */
 const opens = async (files: GladFiles) => {
   const entries = new Map(
     Object.entries(files).map(([path, value]) => [path, strToU8(JSON.stringify(value))]),
   )
-  return readGladEntries(entries).then(
-    () => true,
+  const notes = newNotes()
+  return readGladEntries(entries, notes).then(
+    () => notes.resets!.length === 0,
     () => false,
   )
 }
@@ -372,7 +376,7 @@ describe('.glad JSON Schema', () => {
   })
 
   withTemplates(
-    'the schema and the reader agree on damaged templates',
+    'a damaged template the schema accepts opens with nothing reset',
     async () => {
       // a seeded walk: each case damages one value of a real template's files
       let seed = 7
@@ -410,7 +414,8 @@ describe('.glad JSON Schema', () => {
           else parent[last] = value === undefined ? null : value
           const valid = validate(JSON.parse(JSON.stringify(copy)))
           verdicts[valid ? 'opens' : 'refused']++
-          if (valid !== (await opens(copy)))
+          // the schema may be stricter than the reader (a field typed by the model the reader keeps)
+          if (valid && !(await opens(copy)))
             disagreements.push(`${name} ${path.join('.')} = ${JSON.stringify(value)}`)
         }
       }

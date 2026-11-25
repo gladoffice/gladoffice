@@ -13,6 +13,8 @@ import { FACE_STYLES } from '@gladoffice/platform/font-embed'
 import { DOC_INFO_FIELDS } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
   atLeast0,
+  autoLayout,
+  responsive,
   backgroundImage,
   bool,
   color,
@@ -74,8 +76,8 @@ export const PAGE_VALUES: Record<string, Schema> = {
     { minItems: 1 },
   ),
   grain,
-  autoLayout: object,
-  responsive: object,
+  autoLayout,
+  responsive,
 }
 
 /** a page's `app` fields */

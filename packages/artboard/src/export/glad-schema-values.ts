@@ -233,6 +233,78 @@ const link: Schema = {
 }
 
 /** every element type's own fields (types.ts ElementBase, Effects) */
+/** auto layout (layout/sanitize.ts): a whole container layout, a child's fields, breakpoints */
+const sides = (side: Schema) => obj({ t: side, r: side, b: side, l: side }, ['t', 'r', 'b', 'l'])
+const AUTO_FIELDS: Fields = {
+  direction: oneOf(['row', 'column']),
+  gap: atLeast0,
+  lineGap: atLeast0,
+  padding: sides(atLeast0),
+  wrap: bool,
+  align: oneOf(['start', 'center', 'end', 'stretch']),
+  justify: oneOf(['start', 'center', 'end', 'space-between']),
+  swipe: bool,
+}
+export const autoLayout = obj(
+  AUTO_FIELDS,
+  ['direction', 'gap', 'padding', 'align', 'justify'],
+  true,
+)
+const SIZING = ['fixed', 'fill', 'hug']
+const childLayout = {
+  ...obj(
+    {
+      width: oneOf(SIZING),
+      height: oneOf([...SIZING, 'ratio']),
+      grow: positive,
+      minWidth: atLeast0,
+      maxWidth: atLeast0,
+      minHeight: atLeast0,
+      ratio: positive,
+      margin: sides(finite),
+      absolute: bool,
+      pin: oneOf(['top', 'bottom', 'stay']),
+      constraints: obj(
+        {
+          h: oneOf(['left', 'right', 'left-right', 'center', 'scale']),
+          v: oneOf(['top', 'bottom', 'top-bottom', 'center', 'scale']),
+        },
+        ['h', 'v'],
+      ),
+    },
+    [],
+    true,
+  ),
+  minProperties: 1,
+}
+const override = {
+  ...obj(
+    {
+      hidden: bool,
+      order: finite,
+      x: finite,
+      y: finite,
+      width: atLeast0,
+      height: atLeast0,
+      fontSize: positive,
+      align: oneOf(ALIGNS),
+      collapse: bool,
+      lineHeight: positive,
+      accordion: bool,
+      ctaBar: { type: 'string', minLength: 1 },
+      layout: childLayout,
+      autoLayout: { ...obj(AUTO_FIELDS, [], true), minProperties: 1 },
+    },
+    [],
+    true,
+  ),
+  minProperties: 1,
+}
+export const responsive = {
+  ...obj({ tablet: override, phone: override }, [], true),
+  minProperties: 1,
+}
+
 export const ELEMENT_VALUES: Fields = {
   id: str,
   name: str,
@@ -246,8 +318,8 @@ export const ELEMENT_VALUES: Fields = {
   animations: list(animation, { minItems: 1 }),
   depth: { anyOf: [{ type: 'null' }, range(-1, 1)] },
   time: obj({ start: atLeast0, end: positive }, [], true),
-  layout: object,
-  responsive: object,
+  layout: childLayout,
+  responsive,
   chrome: { const: 'status-bar' },
   motionBlur: { const: false },
   blend: oneOf(BLEND_MODES),

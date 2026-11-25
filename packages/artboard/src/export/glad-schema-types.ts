@@ -20,6 +20,7 @@ import { NEUTRAL_FILTERS } from '../types-image'
 import { SHAPES } from '../data/shapes'
 import { RATE_MAX, RATE_MIN } from '../video/model'
 import {
+  autoLayout,
   ALIGNS,
   array,
   atLeast0,
@@ -322,7 +323,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     // a group takes no blend (blend its parts); its draw scale is never stored
     blend: false,
     drawScale: false,
-    autoLayout: object,
+    autoLayout,
     scaleContent: yes,
     assetSwatches: array,
     assetRig: object,
