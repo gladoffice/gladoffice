@@ -5,7 +5,12 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult, type IssueDraft } from '../check'
 import {
   applyDesignOps,
+  assertNotOverNewer,
   newErrors,
+  newNotes,
+  readNoteIssues,
+  readNoteWarnings,
+  type GladReadNotes,
   blankDesign,
   checkDesign,
   describeDesign,
@@ -111,12 +116,16 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   }
 }
 
+/** The design at `file`; a newer minor and the values the reader reset are the result's warnings. */
 async function load(
   file: string | undefined,
   ctx: CommandContext,
-): Promise<{ path: string; doc: ArtboardDocument }> {
+): Promise<{ path: string; doc: ArtboardDocument; notes: GladReadNotes }> {
   const path = resolveInput(file, ctx)
-  return { path, doc: await readDesignFile(path) }
+  const notes = newNotes()
+  const doc = await readDesignFile(path, path, notes)
+  for (const warning of readNoteWarnings(path, notes)) ctx.warn(warning)
+  return { path, doc, notes }
 }
 
 /** `--page`: a 0-based page of the document, or undefined */
@@ -190,7 +199,7 @@ async function apply(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc } = await load(file, ctx)
+  const { path, doc, notes } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'design')
   const {
@@ -245,6 +254,7 @@ async function apply(
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
+  assertNotOverNewer(notes, path, output)
   await saveDesign(output, result.doc, writesFolder(output, isGladFolder(path)))
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${errors.length ? `; ${errors.length} validation error(s), see detail.check` : ''}`,
@@ -307,8 +317,9 @@ async function check(
 ): Promise<CommandResult> {
   const path = resolveInput(file, ctx)
   let doc: ArtboardDocument
+  const notes = newNotes()
   try {
-    doc = await readDesignFile(path)
+    doc = await readDesignFile(path, path, notes)
   } catch (err) {
     return checkResult(
       path,
@@ -327,10 +338,14 @@ async function check(
   // a video's motion (docs/spec/motion/checker.md)
   const motion = motionHints(doc, ctx.env)
   const drafts = [
-    // a video's timeline (docs/spec/video.md, 6) and its clips (11, Clips from outside)
-    ...[...videoHints(doc), ...motion.issues, ...(await mediaHints(doc))].filter(
-      (i) => only === undefined || i.path === 'document' || i.path === `page ${only}`,
-    ),
+    // a video's timeline (docs/spec/video.md, 6) and its clips (11, Clips from outside); what
+    // reading the file reset, and a newer minor (design.md, Resets are named, Forward safety)
+    ...[
+      ...readNoteIssues(path, doc, notes),
+      ...videoHints(doc),
+      ...motion.issues,
+      ...(await mediaHints(doc)),
+    ].filter((i) => only === undefined || i.path === 'document' || i.path === `page ${only}`),
     // with a page, the validator's findings of other pages stay out
     ...checkDesign(doc).filter(
       (i) => only === undefined || i.path === 'document' || i.path === `page ${only}`,
@@ -511,8 +526,17 @@ function templateFlag(args: ParsedArgs, ctx: CommandContext) {
       )
 }
 
-/** write the changed design in place or to --out; with --dry-run nothing is written */
-async function save(path: string, doc: ArtboardDocument, args: ParsedArgs, ctx: CommandContext) {
+/**
+ * write the changed design in place or to --out; with --dry-run nothing is written, and a
+ * newer minor is never written in place
+ */
+async function save(
+  path: string,
+  notes: GladReadNotes,
+  doc: ArtboardDocument,
+  args: ParsedArgs,
+  ctx: CommandContext,
+) {
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
     fallback: path,
@@ -524,6 +548,7 @@ async function save(path: string, doc: ArtboardDocument, args: ParsedArgs, ctx: 
   // --embed-fonts: the chosen fonts go into the saved .glad (docs/spec/font-embedding.md, 6)
   const fonts = embedFontsFlag(args)
   if (!dry) {
+    assertNotOverNewer(notes, path, output)
     const embedded = fonts
       ? await parseDesign(
           (await embedFontsInto(await serializeDesign(doc), 'glad', fonts, ctx)).bytes,
@@ -710,7 +735,7 @@ async function applyTemplate(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc } = await load(file, ctx)
+  const { path, doc, notes } = await load(file, ctx)
   const template = templateFlag(args, ctx)
   if (!template)
     throw new CliError(EXIT.usage, 'missing --template <id|file.json>', undefined, {
@@ -718,7 +743,7 @@ async function applyTemplate(
     })
   const result = applyTemplateTo(doc, template, flagBool(args, 'sample-content'))
   await withTemplateMusic(result.doc, result.music ?? [], result.detail, ctx, template)
-  const { output, dry, errors, check } = await save(path, result.doc, args, ctx)
+  const { output, dry, errors, check } = await save(path, notes, result.doc, args, ctx)
   const outcome = checkOutcome(errors, result.detail)
   return dryRun(
     {
@@ -736,7 +761,7 @@ async function write(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc } = await load(file, ctx)
+  const { path, doc, notes } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx, 'content')
   let input: unknown
   try {
@@ -750,7 +775,7 @@ async function write(
     )
   }
   const result = writeContentTo(doc, input, templateFlag(args, ctx))
-  const { output, dry, errors, check } = await save(path, result.doc, args, ctx)
+  const { output, dry, errors, check } = await save(path, notes, result.doc, args, ctx)
   const outcome = checkOutcome(errors, result.detail)
   const deck = typeof result.detail.slides === 'number'
   const count = deck ? result.detail.slides : result.detail.pages

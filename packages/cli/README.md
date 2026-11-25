@@ -287,11 +287,17 @@ undoable step per batch.
 ### Designs (`.glad`)
 
 `.glad` is the project the GladOffice Design, Website & App, Slides and Video
-editors save: a ZIP package around one JSON document (the format: `docs/format/glad.md`). The same
+editors save: a ZIP package (schema 6) with `document.json`, a JSON file per page under `pages/`
+and the media under `media/` (the format: `docs/format/glad.md`). The same
 package can be a folder of its entries, the form to keep in git: every design command, `info`,
 `render`, `convert`, `export` and the `design_*` tools take a `.glad` folder where they take a
 `.glad` file and write a folder back as a folder (only its changed files); `design unpack` and
-`design pack` turn one form into the other. `design apply` takes a JSON array of ops, run in order on one
+`design pack` turn one form into the other. A file from a newer GladOffice of the same major
+(a higher `minor`) opens with the fields this version does not know left out, with a
+`newer_minor` warning, and is never written back in place: `apply`, `apply-template` and
+`write` refuse (`unsupported`) unless `--out` names another path. A malformed value the reader
+reset is a `value_reset` warning (`design check` lists each with its file and path). The
+document's name is its own field, never the file's or folder's name. `design apply` takes a JSON array of ops, run in order on one
 copy of the document (strict by default: one rejected op writes nothing; `--mode best-effort`):
 
 | Op              | Fields                                                                                                                                |

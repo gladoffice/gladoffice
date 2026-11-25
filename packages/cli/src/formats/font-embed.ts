@@ -2,8 +2,9 @@
 /**
  * Font embedding from the command line (docs/spec/font-embedding.md, 6): `--embed-fonts`
  * on the commands that write docx, pptx, .gladdoc or .glad, and the `fonts` field of
- * `docs read`, `slides read` and `design read`. The readers here are small XML and JSON
- * walks over the saved file: the families it names with the characters each style draws,
+ * `docs read`, `slides read` and `design read`. The readers here are small XML walks over the
+ * saved file (a `.glad` is read by the editor's own reader, then walked): the families it
+ * names with the characters each style draws,
  * the faces it already embeds and its stored setting. The status logic and the faces come
  * from `@gladoffice/fonts/embed`; the writers are the formats' own (WRITERS below).
  */
@@ -12,6 +13,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import JSZip from 'jszip'
 import { parseFontTable, readEmbeddedFonts } from '@gladoffice/docx-engine'
+import { fromBase64 } from '@gladoffice/platform/base64'
 import type {
   EmbedFace,
   EmbedStatus,
@@ -194,10 +196,9 @@ async function writer(target: FontTarget): Promise<FontWriter> {
 
 /** the uses, stored faces, setting and embedded families of a saved file */
 export async function readFileFonts(bytes: Uint8Array, target: FontTarget): Promise<FileFonts> {
+  if (target === 'glad') return readGlad(bytes)
   const zip = await JSZip.loadAsync(bytes)
-  if (target === 'docx') return readDocx(zip)
-  if (target === 'pptx') return readPptx(zip)
-  return readGlad(zip)
+  return target === 'docx' ? readDocx(zip) : readPptx(zip)
 }
 
 /** one family's characters per style, collected while walking a file */
@@ -466,24 +467,16 @@ function walkGlad(value: unknown, uses: Uses, family: string, bold: boolean, ita
       walkGlad(child, uses, own, heavy, slant)
 }
 
-async function readGlad(zip: JSZip): Promise<FileFonts> {
-  const doc = JSON.parse(await text(zip, 'document.json')) as Json
-  const fonts = (doc.fonts ?? {}) as {
-    embed?: boolean
-    subset?: boolean
-    families?: string[]
-    files?: { family?: string; style?: FaceStyle; src?: string }[]
-  }
-  const stored: StoredFace[] = []
-  for (const face of fonts.files ?? []) {
-    const file = face.src && face.family && face.style ? zip.file(face.src) : null
-    if (file)
-      stored.push({
-        family: face.family!,
-        style: face.style!,
-        bytes: await file.async('uint8array'),
-      })
-  }
+/** a design through the editor's reader (every page file, the faces as `data:` URLs) */
+async function readGlad(bytes: Uint8Array): Promise<FileFonts> {
+  const { readGlad: readDesign } = await import('@gladoffice/artboard/export/glad-package')
+  const doc = await readDesign(bytes)
+  const fonts = doc.fonts ?? { embed: false }
+  const stored: StoredFace[] = (fonts.files ?? []).map((face) => ({
+    family: face.family,
+    style: face.style,
+    bytes: fromBase64(face.src.slice(face.src.indexOf(',') + 1)),
+  }))
   const uses = new Uses()
   // a text without fontFamily is drawn in Inter (docs/format/glad.md, defaults)
   walkGlad(doc.pages, uses, 'Inter', false, false)
