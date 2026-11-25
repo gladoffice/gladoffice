@@ -67,7 +67,7 @@
           ]
         },
         {
-          "text": "Elsewhere the file does not open and the app says: \"This browser cannot open JPEG XL images. Open the image in Safari.\"",
+          "text": "Elsewhere the file does not open and the app says: \"This browser cannot open JPEG XL images. Open the image in a recent Safari, Chrome or Firefox.\"",
           "src": [
             "packages/image-editor/src/locales/en.ts jxlUnsupported",
             "docs/spec/shell.md › Files (a known browser limit is not a fault: a plain panel)"

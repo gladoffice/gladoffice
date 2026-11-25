@@ -342,7 +342,8 @@ export default {
   exportingFrames: '正在导出帧…',
   pdfPage: '页面',
   pageOf: '共{count}页',
-  jxlUnsupported: '此浏览器无法打开JPEG XL图片。请在Safari中打开该图片。',
+  jxlUnsupported:
+    '此浏览器无法打开JPEG XL图片。请使用较新版本的Safari、Chrome或Firefox打开该图片。',
   rawPreview: '这是相机的预览图片，不是完整的RAW数据。',
   scaledDown:
     '此图片（{width} × {height}像素）已缩小到{scaledWidth} × {scaledHeight}像素后打开，这是此处可编辑的最大尺寸；保存时会写入缩小后的图片。',

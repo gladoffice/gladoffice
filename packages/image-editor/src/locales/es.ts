@@ -344,7 +344,8 @@ export default {
   exportingFrames: 'Exportando fotogramas…',
   pdfPage: 'Página',
   pageOf: 'de {count}',
-  jxlUnsupported: 'Este navegador no puede abrir imágenes JPEG XL. Abre la imagen en Safari.',
+  jxlUnsupported:
+    'Este navegador no puede abrir imágenes JPEG XL. Abre la imagen en una versión reciente de Safari, Chrome o Firefox.',
   rawPreview: 'Esta es la imagen de vista previa de la cámara, no los datos RAW completos.',
   scaledDown:
     'Esta imagen ({width} × {height} px) se abrió reducida a {scaledWidth} × {scaledHeight} px, el tamaño máximo que se puede editar aquí; al guardar, se guarda la imagen más pequeña.',

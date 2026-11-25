@@ -346,7 +346,8 @@ export default {
   exportingFrames: 'Einzelbilder werden exportiert…',
   pdfPage: 'Seite',
   pageOf: 'von {count}',
-  jxlUnsupported: 'Dieser Browser kann JPEG-XL-Bilder nicht öffnen. Öffne das Bild in Safari.',
+  jxlUnsupported:
+    'Dieser Browser kann JPEG-XL-Bilder nicht öffnen. Öffne das Bild in einer neueren Version von Safari, Chrome oder Firefox.',
   rawPreview: 'Dies ist das Vorschaubild der Kamera, nicht die vollständigen RAW-Daten.',
   scaledDown:
     'Dieses Bild ({width} × {height} px) wurde auf {scaledWidth} × {scaledHeight} px verkleinert geöffnet, weil dies die größte Größe ist, die sich hier bearbeiten lässt; beim Speichern wird das kleinere Bild gespeichert.',

@@ -345,7 +345,8 @@ export default {
   exportingFrames: 'Eksportowanie klatek…',
   pdfPage: 'Strona',
   pageOf: 'z {count}',
-  jxlUnsupported: 'Ta przeglądarka nie może otworzyć obrazów JPEG XL. Otwórz obraz w Safari.',
+  jxlUnsupported:
+    'Ta przeglądarka nie może otworzyć obrazów JPEG XL. Otwórz obraz w nowszej wersji przeglądarki Safari, Chrome lub Firefox.',
   rawPreview: 'To jest podgląd z aparatu, a nie pełne dane RAW.',
   scaledDown:
     'Ten obraz ({width} × {height} px) został otwarty pomniejszony do {scaledWidth} × {scaledHeight} px, czyli największego rozmiaru, jaki można tutaj edytować; po zapisaniu powstanie mniejszy obraz.',

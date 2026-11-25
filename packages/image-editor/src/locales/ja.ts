@@ -343,7 +343,8 @@ export default {
   exportingFrames: 'フレームを書き出し中…',
   pdfPage: 'ページ',
   pageOf: '/{count}',
-  jxlUnsupported: 'このブラウザーではJPEG XL画像を開けません。Safariで画像を開いてください。',
+  jxlUnsupported:
+    'このブラウザーではJPEG XL画像を開けません。Safari、Chrome、Firefoxのいずれかの新しいバージョンで画像を開いてください。',
   rawPreview: 'これはカメラのプレビュー画像で、完全なRAWデータではありません。',
   scaledDown:
     'この画像({width}×{height}px)は、ここで編集できる最大サイズの{scaledWidth}×{scaledHeight}pxに縮小して開きました。保存すると縮小後の画像が書き込まれます。',

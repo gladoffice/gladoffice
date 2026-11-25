@@ -342,7 +342,8 @@ export default {
   exportingFrames: 'מייצא פריימים…',
   pdfPage: 'עמוד',
   pageOf: 'מתוך {count}',
-  jxlUnsupported: 'הדפדפן הזה לא יכול לפתוח תמונות JPEG XL. פתחו את התמונה ב-Safari.',
+  jxlUnsupported:
+    'הדפדפן הזה לא יכול לפתוח תמונות JPEG XL. פתחו את התמונה בגרסה עדכנית של Safari, Chrome או Firefox.',
   rawPreview: 'זוהי תמונת התצוגה המקדימה של המצלמה, לא נתוני ה-RAW המלאים.',
   scaledDown:
     'תמונה זו ({width} × {height} פיקסלים) נפתחה מוקטנת ל-{scaledWidth} × {scaledHeight} פיקסלים, הגודל הגדול ביותר שאפשר לערוך כאן; בשמירה תישמר התמונה הקטנה יותר.',
