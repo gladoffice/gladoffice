@@ -1360,7 +1360,7 @@ browser): `convert docx→pdf writes the Docs editor's PDF with its pages and te
 a PDF from a Word file`; without a browser: `docx→pdf without a browser answers
 unavailable, needing a browser, naming Chrome`. (`packages/cli/tests/office-page.test.ts`, no browser): `office pages are one ES
 module per editor importing shared chunks`, `office pages leave out pdf.js, other languages'
-hyphenation and the Markdown worker`, `office pages ship each metric-compatible face once, as
+hyphenation, the Markdown worker and the .gladsheet codec` (the CLI decodes a `.gladsheet` to xlsx before the page opens it), `office pages ship each metric-compatible face once, as
 WOFF2`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay
 within 21 MB`.
 
