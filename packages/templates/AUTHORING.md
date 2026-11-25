@@ -40,10 +40,13 @@ later change to them). Never write or edit `colorScheme.map` by hand.
     `Claude Fable 5.2`, alone, without an effort (listed in `AUTHOR_NO_EFFORT`).
   - Templates made before 2026-10-08 20:42 (Europe/Paris; `created` before
     `2026-10-08T18:42:00Z`, when the design editor's templates moved into this project) end
-    with ` O` (old, original: made without the design rules of TASTE.md):
-    `Opus 4.8 max O`. Later templates never do (owner decision, 2026-10-29). The validator
-    checks both directions. Acceptance (`src/author-format.test.ts`): `accepts the old mark
-after the effort`, `requires the old mark exactly on templates made before the move`.
+    may end with ` O` (old, original: made without the design rules of TASTE.md):
+    `Opus 4.8 max O`. Later templates never do (owner decision, 2026-10-29). An old template
+    polished by a later model (the owner-approved polish of 2026-11-25: new layout, the same
+    words) drops the mark and names the polishing model alone, e.g. `GPT 6.2 Astra xhigh`;
+    its `created` stays. So the mark is allowed only before the move and no longer required
+    there. Acceptance (`src/author-format.test.ts`): `accepts the old mark after the effort`,
+    `allows the old mark only on templates made before the move`.
 
 ## Top-level schema
 
@@ -846,7 +849,8 @@ drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
   as one (a camera).
 - **Extras** (docs/spec/motion/custom-motion-extras.md): `params.origin` (`"x y"` in % of the
   box) is the pivot (`"0 100"` a lid's hinge, `"50 -40"` a swing's hook); `rx`, `ry`, `sx`,
-  `sy` keyframes flip and squash; `params.add: true` with `noise` (px), `noiseTurn` (degrees),
+  `sy` keyframes flip and squash, and `perspective` (px 200-20000, rest 1600) is the depth a
+  turn is drawn in (600-900 for a card flip or a tilted entrance close to the eye); `params.add: true` with `noise` (px), `noiseTurn` (degrees),
   `noiseHz` adds a seeded handheld drift on top of the other steps (an end card that stays
   alive); a `path` with `params.orient: true` (and `facing`) faces its flight; eases
   `spring(ζ,ω)`, `back(s)`, `elastic(n)` for the few landings that bounce.
@@ -859,6 +863,11 @@ drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
   `clipShape` (the same shapes). `blend` (`screen` for light leaks and glows, `multiply` for
   duotones, `overlay`, `soft-light` …) goes on an element, not a group, and never inside a
   clipped or animated group (the validator warns).
+- **3D moments in decks** (custom-motion-extras.md 12.5): a card flip, a tilted entrance or a
+  title turning in is a Custom motion step on the ordinary text, picture or shape, e.g.
+  `{"effect":"keyframes","duration":900,"trigger":"auto","order":2,"params":{"kf":"[{\"offset\":0,\"ry\":-75,\"perspective\":800,\"opacity\":0,\"ease\":\"settle\"},{\"offset\":0.35,\"opacity\":1},{\"offset\":1,\"ry\":0,\"perspective\":800}]","origin":"0 50"}}`;
+  depth parallax is the page camera's `depth-parallax` on the elements' `depth`. PowerPoint
+  plays them flat. A few strong moments a deck, never on every element.
 - **One entrance per element.** A second entrance waits at its first frame, which is usually
   invisible: the element disappears until that entrance starts. (A `light-sweep` after a
   `blur-in` hid a product for a second.) Do the extra motion with keyframes, or put the second

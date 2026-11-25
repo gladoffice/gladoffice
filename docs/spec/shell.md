@@ -1319,8 +1319,8 @@ address`.
       scope as checkboxes with their template counts (the newest model names first; a
       chosen one stays listed at 0), Clear and Done; nothing chosen is every model, and a
       template matches any chosen author (OR). Above the list, **All old** chooses every
-      author that ends in " O" (the old mark: templates made before 2026-10-08, e.g.
-      "Opus 4.8 max O") and **All new** every author without it; each is pressed
+      author that ends in " O" (the old mark: templates made before 2026-10-08 and not
+      polished since, e.g. "Opus 4.8 max O") and **All new** every author without it; each is pressed
       (`aria-pressed="true"`) exactly when the choice is that set, and one whose set is
       empty in scope is not shown at all, never greyed out (owner request, 2026-11-18). Each chosen author is a
       chip with ✕. Acceptance: `the model filter keeps templates by any chosen author;
@@ -1387,7 +1387,7 @@ of a category group is named like the group` (`packages/artboard/src/gallery/Tem
     2026-10-29 by the owner's choice: no template is featured for good; the list keys are
     not trusted, a featured template counts for its own category). With artwork means at
     least one picture; old means an author ending in ` O`, a template made before
-    2026-10-08 (`packages/templates/AUTHORING.md`). A template sits in the first tier it
+    2026-10-08 and not polished since (`packages/templates/AUTHORING.md`). A template sits in the first tier it
     qualifies for, so it appears once; any language includes L's own leftovers and
     templates without a detected language. Within a tier the order is fixed and
     pseudo-random: by the FNV-1a 32-bit hash of the template id, ties by id, so the same

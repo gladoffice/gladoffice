@@ -270,6 +270,48 @@ describe('rx, ry, sx and sy keyframes (12.5)', () => {
     // the HyperFrames writer carries them
     expect(lossOf('el', { visible: true, base: 1, sx: 1.2, sy: 0.9, rx: 10 })).toBeNull()
   })
+
+  it("keyframes sample perspective as the frame's pz and the player writes it before the turn", () => {
+    const at = sampler([
+      anim({
+        params: {
+          kf: kf([
+            { offset: 0, ry: -90, perspective: 600 },
+            { offset: 1, ry: 0, perspective: 1000 },
+          ]),
+        },
+      }),
+    ])
+    const f = at(500)
+    expect(f.pz).toBeCloseTo(800, 3)
+    expect(f.ry).toBeCloseTo(-45, 3)
+    expect(frameCss(f).transform).toBe('perspective(800px) rotateX(0deg) rotateY(-45deg)')
+    // at rest where none names it: the depth every turn had (1600), clamped to 200–20000
+    expect(sampler([anim({ params: { kf: kf([{ offset: 0.5, perspective: 50, rx: 10 }]) } })])(0).pz).toBe(
+      1600,
+    )
+    expect(
+      sampler([anim({ params: { kf: kf([{ offset: 0, perspective: 50, rx: 10 }]) } })])(0).pz,
+    ).toBe(200)
+    // the HyperFrames writer carries it
+    expect(lossOf('el', { visible: true, base: 1, rx: 10, pz: 600 })).toBeNull()
+  })
+
+  it('an additive step drops perspective', () => {
+    const f = sampler([
+      anim({
+        params: {
+          kf: kf([
+            { offset: 0, x: 4, perspective: 500 },
+            { offset: 1, x: 4 },
+          ]),
+          add: true,
+        },
+      }),
+    ])(500)
+    expect(f.x).toBeCloseTo(4, 3)
+    expect(f.pz).toBeUndefined()
+  })
 })
 
 describe('the AI guides (12.7)', () => {
@@ -277,6 +319,7 @@ describe('the AI guides (12.7)', () => {
     const notes = ANIMATION_NOTES.join('\n')
     for (const part of [
       'rx, ry',
+      'perspective',
       'sx, sy',
       'spring(',
       'back(',

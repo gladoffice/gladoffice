@@ -32,6 +32,8 @@ export interface Keyframe {
   /** a turn about the x or y axis in perspective, degrees (custom-motion-extras.md 12.5) */
   rx?: number
   ry?: number
+  /** the depth in px `rx` and `ry` turn in: the frame's `pz` (custom-motion-extras.md 12.5) */
+  perspective?: number
   /** a factor on the width or the height alone (custom-motion-extras.md 12.5) */
   sx?: number
   sy?: number
@@ -76,6 +78,7 @@ export const KEYFRAME_PROPS = [
   'skewY',
   'rx',
   'ry',
+  'perspective',
   'sx',
   'sy',
   'brightness',
@@ -96,6 +99,7 @@ export const KEYFRAME_LIMITS: Record<Prop, [number, number]> = {
   skewY: [-89, 89],
   rx: [-3600, 3600],
   ry: [-3600, 3600],
+  perspective: [200, 20000],
   sx: [0, 100],
   sy: [0, 100],
   brightness: [0, 4],
@@ -113,6 +117,7 @@ export const KEYFRAME_REST: Record<Prop, number> = {
   skewY: 0,
   rx: 0,
   ry: 0,
+  perspective: 1600,
   sx: 1,
   sy: 1,
   brightness: 1,
@@ -313,8 +318,10 @@ export function keyframesAt(list: readonly Keyframe[], p: number): MotionFrame {
     const v = valueAt(list, prop, KEYFRAME_REST[prop], q)
     if (v !== undefined) at[prop] = r3(v)
   }
-  const { skewX, skewY, brightness, ...rest } = at
+  const { skewX, skewY, brightness, perspective, ...rest } = at
   Object.assign(out, rest)
+  // the frame's name for the depth a turn is drawn in (custom-motion-extras.md 12.5)
+  if (perspective !== undefined) out.pz = perspective
   // the sampler's name for brightness
   if (brightness !== undefined) out.bright = brightness
   if (skewX !== undefined || skewY !== undefined) out.skew = [skewX ?? 0, skewY ?? 0]
