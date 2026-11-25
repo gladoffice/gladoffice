@@ -8,10 +8,10 @@ import { GLB_DATA_URL } from '../model3d/glb-url'
 import { glbLoadsOutside } from '../model3d/glad'
 import { sanitizeField } from '../lightfield/params'
 import type { StageStopRef } from './track'
+import { MAX_STRIP_ITEMS } from './edit'
 
-/** at most this many strip items, and this much SVG in a strip's `assets` (chars) */
-export const MAX_ITEMS = 400
-export const MAX_ASSET_CHARS = 2 * 1024 * 1024
+/** at most this much SVG in a strip's `assets` (chars) */
+const MAX_ASSET_CHARS = 2 * 1024 * 1024
 
 const ROLES = new Set<StripRole>(['coin', 'block', 'hazard', 'step', 'gap', 'prop'])
 const LAYERS = new Set(['far', 'mid', 'near', 'front'])
@@ -162,7 +162,7 @@ export function sanitizeStage(raw: unknown, stops?: readonly StageStopRef[]): St
       const items = (Array.isArray(raw.items) ? raw.items : [])
         .map((i) => cleanItem(i, assets, ids))
         .filter((i): i is StripItem => i !== null)
-        .slice(0, MAX_ITEMS)
+        .slice(0, MAX_STRIP_ITEMS)
       return defined({
         kind: 'strip' as const,
         theme: raw.theme,

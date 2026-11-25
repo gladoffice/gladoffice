@@ -553,15 +553,22 @@ and website pages (`page` names the website page; a deck ignores it):
 | `removeStageItem` | `id`                                                                                                            | removes an item                                                        |
 
 `design read` shows the stage: its kind, theme, stops (gap, duration, motion, pose) and items
-by stop. The CLI and the MCP server take the same ops (`design apply`); the guide gets a
+by stop. The ops are an op group (`agent/stage-ops.ts`, `DesignOpGroup`, as the video ops):
+the CLI registers it on start, the in-app agent while a deck or website is open
+(agent/lazy.ts), so design-ops.ts and every first open stay as they were. `setStage` keeps
+the stops and items when the kind stays; `hero` names an asset already in the stage's
+`assets` (the strip line's theme and hero pickers copy the SVGs and sample the frames). The CLI and the MCP server take the same ops (`design apply`); the guide gets a
 **stage** topic with one recipe per kind. Every op is one undo step in the app.
 
 ## 7. Budgets
 
 - Nothing of `stage/` but its types is in the initial shell or in any first open
-  (`tools/check-web-build.mjs`, `stageLazyErrors`): `StageBackdrop`, `stage/play.ts`, the
-  kinds and `components/stage/` load with `import()` when a document has a stage or Stage
-  mode opens. The first-open budgets (`firstOpenMs` in `kindBuild`) are unchanged.
+  (`tools/check-web-build.mjs`, `stageLazyErrors`, tools/check-web-build/stage.mjs):
+  `StageBackdrop`, `stage/play.ts`, the stills, the kinds, the show's `StageShow` and
+  `StagePlanes`, the ops and `components/stage/` load with `import()` when a document has a
+  stage or Stage mode opens. The exceptions are small and draw nothing: the file's reader and
+  writer (`stage/sanitize.ts`, `stage/edit.ts`), the hosts' `stage/shot.ts` and the names
+  (`stage/names.ts`). The first-open budgets (`firstOpenMs` in `kindBuild`) are unchanged.
 - The runtimes' budgets: 5.
 
 ## 8. Acceptance

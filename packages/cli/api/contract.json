@@ -3770,6 +3770,69 @@
         },
         "group": "document"
       },
+      "addStageItem": {
+        "fields": {
+          "asset": {
+            "type": "string"
+          },
+          "dx": {
+            "required": true,
+            "type": "number",
+            "unit": "px"
+          },
+          "h": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "far",
+              "mid",
+              "near",
+              "front"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "role": {
+            "enum": [
+              "coin",
+              "block",
+              "hazard",
+              "step",
+              "gap",
+              "prop"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "stop": {
+            "required": true,
+            "type": "string"
+          },
+          "w": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "stage"
+      },
       "addTable": {
         "fields": {
           "cells": {
@@ -4446,6 +4509,27 @@
           }
         },
         "group": "document"
+      },
+      "removeStageItem": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "group": "stage"
       },
       "renameDocument": {
         "fields": {
@@ -6872,6 +6956,262 @@
           }
         },
         "group": "pages"
+      },
+      "setStage": {
+        "fields": {
+          "field": {
+            "type": "object"
+          },
+          "ground": {
+            "maximum": 0.95,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "hero": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "strip",
+                  "model",
+                  "road"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "src": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "string"
+          }
+        },
+        "group": "stage"
+      },
+      "setStageItem": {
+        "fields": {
+          "asset": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dx": {
+            "type": "number",
+            "unit": "px"
+          },
+          "h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "layer": {
+            "anyOf": [
+              {
+                "enum": [
+                  "far",
+                  "mid",
+                  "near",
+                  "front"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "role": {
+            "enum": [
+              "coin",
+              "block",
+              "hazard",
+              "step",
+              "gap",
+              "prop"
+            ],
+            "type": "string"
+          },
+          "stop": {
+            "type": "string"
+          },
+          "w": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "y": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "group": "stage"
+      },
+      "setStageStop": {
+        "fields": {
+          "bend": {
+            "anyOf": [
+              {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "maximum": 6000,
+                "minimum": 300,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "ms"
+          },
+          "ease": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gap": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
+          },
+          "motion": {
+            "anyOf": [
+              {
+                "enum": [
+                  "straight",
+                  "spin",
+                  "bounce",
+                  "burst"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "pose": {
+            "anyOf": [
+              {
+                "properties": {
+                  "rx": {
+                    "required": true,
+                    "type": "number"
+                  },
+                  "ry": {
+                    "required": true,
+                    "type": "number"
+                  },
+                  "rz": {
+                    "required": true,
+                    "type": "number"
+                  },
+                  "size": {
+                    "required": true,
+                    "type": "number"
+                  },
+                  "x": {
+                    "required": true,
+                    "type": "number"
+                  },
+                  "y": {
+                    "required": true,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stop": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "stage"
       },
       "setTableCell": {
         "fields": {
