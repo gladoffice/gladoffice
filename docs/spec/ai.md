@@ -1349,10 +1349,39 @@ apply-template|write`, `convert … --to glad`) writes it with `writeGlad`
     `.glad` under an Office name is named for what it is ("is a GladOffice design (.glad)")
     and `info` describes a renamed one as a design. Tests
     (`packages/cli/tests/design-glad.test.ts`): `design create writes a package whose
-first entry is the stored mimetype`, `design apply saves pictures under media and reads
-them back as data URLs`, `design read, info and render refuse a plain JSON .glad as not a
-valid design`, `a design from a newer GladOffice is refused with its sentence and never
-rewritten`, `info names a .glad saved under an Office name as the design it is`.
+    first entry is the stored mimetype`, `design apply saves pictures under media and reads
+    them back as data URLs`, `design read, info and render refuse a plain JSON .glad as not a
+    valid design`, `a design from a newer GladOffice is refused with its sentence and never
+    rewritten`, `info names a .glad saved under an Office name as the design it is`.
+  - **The folder form** (owner decision, 2026-11-24; [editors/design.md](editors/design.md)
+    › The folder form). Wherever a command or MCP tool takes a `.glad` file (`design *`,
+    `info`, `render`, `convert`, `export`, the `design_*` tools) it also takes a `.glad`
+    folder: a folder whose `mimetype` file names the package, whatever the folder's name.
+    The folder is read with `readPackageFolder` (`packages/cli/src/package-folder.ts`, shared with `.gladdoc`) and the same reader as a ZIP
+    (`readGladEntries`), so a broken folder is refused as a broken file is. A design is
+    written back in the form it was read: an edit in place of a folder writes the folder
+    (`writePackageFolder`: only the changed files), `--out` to an existing `.glad` folder or
+    an empty folder writes a folder, `--out` to a new path is a folder when the input was
+    one and a file otherwise; an `--out` folder that holds other things is refused
+    (`output_exists`). A folder open in a GladOffice tab is refused as a file is.
+    `gladoffice design pack <folder> <file.glad>` zips a folder (`packPackage`, so a folder
+    GladOffice wrote packs to the very bytes of the file) and `gladoffice design unpack
+    <file.glad> <folder>` writes a package's entries as a folder; both read the document
+    with the real reader first and write nothing when it is broken. `pack` refuses a folder
+    without the `mimetype` file and an existing output without `--force`; `unpack` writes
+    into a new or empty folder, or updates a `.glad` folder in place (only the changed
+    files, its dot-files such as `.git` left, any other file not in the package removed), and refuses any other folder or a
+    file. They are command-line verbs only (a git workflow), not MCP tools. Tests
+    (`packages/cli/tests/design-folder.test.ts`): `pack and unpack round-trip to the same
+    bytes`, `pack refuses a folder without the mimetype file`, `pack refuses an existing
+    output without --force`, `unpack refuses a folder that
+    holds other files`, `unpack updates a .glad folder in place and keeps its dot-files`,
+    `pack and unpack refuse a broken document and write nothing`, `design read, check and
+    info take a .glad folder`, `a folder whose name does not end in .glad is a design by its
+    mimetype`, `design apply on a folder writes the folder back as a folder`,
+    `design apply --out to a new path writes a folder from a folder and a file from a file`,
+    `render opens a .glad folder as its design`, `the MCP design tools take a .glad folder and
+    keep it a folder`.
     `setText` replaces content in the base style and removes those overrides;
     `setRichText` takes paragraphs of styled runs and updates both the runs and the
     plain-text mirror through the artboard text helpers. Its typed schema is shared

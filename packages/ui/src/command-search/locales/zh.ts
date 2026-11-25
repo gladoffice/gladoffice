@@ -11,4 +11,5 @@ export default {
   unavailable: '此处暂不可用',
   runCommand: '运行命令',
   quickAccess: '快捷访问',
+  saveAsType: 'Save as {format}',
 } satisfies Record<keyof typeof en, string>

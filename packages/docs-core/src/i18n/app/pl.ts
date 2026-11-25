@@ -52,7 +52,6 @@ export const pl = {
     'Duży dokument ({blocks} akapitów): otwarty w trybie czytania — naciśnij Esc, aby edytować',
   appDocLargeSpellOff:
     'Duży dokument ({blocks} akapitów): sprawdzanie pisowni podczas pisania jest wyłączone – włącz je w Recenzja › Pisownia',
-  appFontsMissing: 'Brak czcionek dokumentu: {names} (wyświetlane zamienniki)',
   appNewDocCreated: 'Utworzono pusty dokument. Opisz w panelu AI, co napisać.',
   appNewFailed: 'Nie udało się utworzyć dokumentu: {error}',
   appSaveFailed: 'Zapisywanie nie powiodło się: {error}',

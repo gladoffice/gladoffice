@@ -7,6 +7,7 @@ import {
   type AgentLaunchRequest,
   type DesignBlank,
   type EditorKind,
+  type FontSubstitution,
   type ImportSummary,
   type OfficeFile,
   type SaveFormat,
@@ -17,7 +18,7 @@ import type { RecentSort } from '../../recent-order'
 import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
-import { autosave, restoredFrom } from './save'
+import { autosave, restoredFrom, saveTab } from './save'
 import {
   beginRename,
   createTab,
@@ -62,6 +63,8 @@ export class Tab {
   title = $state('')
   /** Raw: a proxy could not be posted to an editor frame. */
   file = $state.raw<OfficeFile | undefined>()
+  /** the fonts the opened file shows in another face (docs/spec/fonts.md, Font substitution notice) */
+  fontReport = $state.raw<FontSubstitution[] | undefined>()
   dirty = $state(false)
   mounted = $state(false)
   /** The editor shows its own opening progress, which the loading screen must not cover. */
@@ -401,6 +404,13 @@ export function startWorkspace(): void {
   })
   // File › Open folder… in an editor in this page (the desktop app; shell.md)
   window.addEventListener('gladoffice-open-folder-request', () => void openFolder())
+  // A command search entry "Save as <type>" in an editor in this page: Save As on that type
+  // (command-search.md, Save as and export types; an editor in a frame sends the command)
+  window.addEventListener('gladoffice-save-as-request', (event) => {
+    const tab = activeTab()
+    const format = (event as CustomEvent<{ format?: string } | null>).detail?.format
+    if (tab) void saveTab(tab, true, format ? { preselect: format } : {})
+  })
   // File › Version history… in an editor in this page (docs/spec/version-history.md)
   window.addEventListener('gladoffice-version-history-request', () => {
     const tab = activeTab()

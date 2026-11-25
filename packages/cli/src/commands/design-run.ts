@@ -12,9 +12,10 @@ import {
   DESIGN_CHECKS,
   designFromTemplate,
   loadTemplate,
-  parseDesign,
+  readDesignFile,
+  saveDesign,
   scriptFontHint,
-  serializeDesign,
+  writesFolder,
   type ArtboardDocument,
   type ElementSummary,
   type LoadedTemplate,
@@ -40,7 +41,8 @@ import { templateMusic } from '@gladoffice/artboard/utils/template-sound'
 import type { AudioClip } from '@gladoffice/artboard/types'
 import { SubtitleSourceError, readSubtitleFiles } from '../formats/design-captions'
 import { motionHints, videoHints, videoOutline, videoSize } from '../formats/design-video'
-import { assertAllowed, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { assertAllowed, isGladFolder, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { pack, unpack } from './design-pack'
 import { RESEND, opSuggestion, type OpFailure } from '../op-errors'
 import { runApplyBatch } from '../batch'
 import { pictureLibrary } from '../resources'
@@ -54,7 +56,18 @@ import { outsideApp } from '../surface'
 import { designFieldFailure } from '../formats/design-batch'
 import { fillMediaLengths } from '@gladoffice/artboard/media/probe'
 
-const VERBS = ['read', 'apply', 'check', 'create', 'search', 'pictures', 'apply-template', 'write']
+const VERBS = [
+  'read',
+  'apply',
+  'check',
+  'create',
+  'search',
+  'pictures',
+  'apply-template',
+  'write',
+  'pack',
+  'unpack',
+]
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -75,6 +88,10 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       return applyTemplate(file, args, ctx)
     case 'write':
       return write(file, args, ctx)
+    case 'pack':
+      return pack(file, args.positionals[2], args, ctx)
+    case 'unpack':
+      return unpack(file, args.positionals[2], ctx)
     default:
       throw new CliError(
         EXIT.usage,
@@ -93,7 +110,7 @@ async function load(
   ctx: CommandContext,
 ): Promise<{ path: string; doc: ArtboardDocument }> {
   const path = resolveInput(file, ctx)
-  return { path, doc: await parseDesign(readInput(path), path) }
+  return { path, doc: await readDesignFile(path) }
 }
 
 /** `--page`: a 0-based page of the document, or undefined */
@@ -198,7 +215,7 @@ async function apply(
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
-  await writeChecked(output, await serializeDesign(result.doc))
+  await saveDesign(output, result.doc, writesFolder(output, isGladFolder(path)))
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${errors.length ? `; ${errors.length} validation error(s), see detail.check` : ''}`,
     outputPath: output,
@@ -261,7 +278,7 @@ async function check(
   const path = resolveInput(file, ctx)
   let doc: ArtboardDocument
   try {
-    doc = await parseDesign(readInput(path), path)
+    doc = await readDesignFile(path)
   } catch (err) {
     return checkResult(
       path,
@@ -433,7 +450,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     }
     detail.designMd = doc.design?.items
   }
-  await writeChecked(output, await serializeDesign(doc))
+  await saveDesign(output, doc, writesFolder(output, false))
   const s = describeDesign(doc)
   return {
     summary: `created ${basename(output)} (${s.width}x${s.height}, ${s.pageCount} page(s), ${s.elementCount} element(s))`,
@@ -474,7 +491,7 @@ async function save(path: string, doc: ArtboardDocument, args: ParsedArgs, ctx: 
   })
   const errors = checkDesign(doc).filter((i) => i.level === 'error')
   const dry = flagBool(args, 'dry-run')
-  if (!dry) await writeChecked(output, await serializeDesign(doc))
+  if (!dry) await saveDesign(output, doc, writesFolder(output, isGladFolder(path)))
   return { output, dry, errors: errors.length, check: checkReport(errors) }
 }
 

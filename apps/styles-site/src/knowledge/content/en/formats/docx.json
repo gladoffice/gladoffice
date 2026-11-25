@@ -152,7 +152,7 @@
       "q": "Why does my DOCX look different on another computer?",
       "a": "Most often a font the document names is not installed there, and another font takes its place. The Document app tells you which document fonts are missing and shows stand-ins of the same width for common Office fonts.",
       "src": [
-        "packages/docs-core/src/i18n/app/en.ts appFontsMissing",
+        "docs/spec/fonts.md › Font substitution notice",
         "docs/spec/docs-pdf-export.md › Faces"
       ]
     }

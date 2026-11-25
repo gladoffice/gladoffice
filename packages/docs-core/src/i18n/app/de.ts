@@ -52,7 +52,6 @@ export const de = {
     'Großes Dokument ({blocks} Absätze): im Lesemodus geöffnet – Esc zum Bearbeiten',
   appDocLargeSpellOff:
     'Großes Dokument ({blocks} Absätze): Rechtschreibprüfung beim Schreiben ist aus – unter Überprüfen › Rechtschreibung einschalten',
-  appFontsMissing: 'Fehlende Dokumentschriftarten: {names} (Ersatzschriften werden angezeigt)',
   appNewDocCreated:
     'Leeres Dokument erstellt. Beschreiben Sie im AI-Bereich, was geschrieben werden soll.',
   appNewFailed: 'Erstellen des Dokuments fehlgeschlagen: {error}',

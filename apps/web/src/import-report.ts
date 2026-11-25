@@ -31,8 +31,6 @@ interface ImportStrip {
   listKey: 'importSlideList' | 'importPageList'
   /** what looks different, with 1-based slide numbers */
   details: Array<{ key: ShellKey; slides: number[] }>
-  /** fonts the app cannot draw, shown in a similar font (PowerPoint's missing-font notice) */
-  fonts: string[]
 }
 
 /** The strip for a summary, or null when the deck shows as it is. */
@@ -59,7 +57,7 @@ export function importStrip(
     key,
     slides: [...slides].sort((a, b) => a - b),
   }))
-  const fonts = summary.fonts ?? []
+  if (!details.length) return null
   const format = summary.source
   const headline = format
     ? { key: 'importImportedFrom' as const, values: { format } }
@@ -68,7 +66,7 @@ export function importStrip(
     ? { key: 'importStripLabelFrom' as const, values: { format } }
     : { key: 'importStripLabel' as const }
   const listKey = kind === 'design' ? 'importPageList' : 'importSlideList'
-  return details.length || fonts.length ? { headline, label, listKey, details, fonts } : null
+  return { headline, label, listKey, details }
 }
 
 /**

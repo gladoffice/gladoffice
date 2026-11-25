@@ -30,6 +30,7 @@ import {
   createTab,
   fileMenuNew,
   fileMenuState,
+  openInspectDocument,
   openVersionHistory,
   openWith,
   stopLoading,
@@ -171,6 +172,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     // Slides rebuilds the file: the first save never overwrites it unasked, unless the
     // user just picked where it goes (a tab reopened after a cross-format Save As)
     if (tab.file && !tab.reopenedOnSave) tab.saveAsFirst = true
+  } else if (data.type === 'font-report') {
+    tab.fontReport = data.fonts
   } else if (data.type === 'open-library') {
     openTabLibrary(tab, data.library, data)
   } else if (data.type === 'open-with') {
@@ -179,7 +182,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (data.command === 'new' || data.command === 'new-from-template')
       void fileMenuNew(tab, data.command === 'new-from-template')
     else if (data.command === 'save' || data.command === 'save-as')
-      void saveTab(tab, data.command === 'save-as')
+      void saveTab(tab, data.command === 'save-as', data.format ? { preselect: data.format } : {})
     else if (data.command === 'open') void openFiles()
     else if (data.command === 'open-folder') void openFolder()
     else if (data.command === 'palette') ui.paletteOpen = true
@@ -188,6 +191,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     else if (data.command === 'rename') beginRename(tab)
     else if (data.command === 'leave-editor') focusTopBar()
     else if (data.command === 'version-history') openVersionHistory(tab)
+    else if (data.command === 'inspect-document') openInspectDocument(tab)
   }
 }
 
@@ -410,6 +414,7 @@ export async function mountInPage(
       onOpenFailed: (message, limit) =>
         receiveMounted({ type: 'failed', message, ...(limit ? { limit } : {}) }),
       onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),
+      onFontReport: (fonts) => receiveMounted({ type: 'font-report', fonts }),
       onCompositionNotes: (notes) => receiveMounted({ type: 'composition-notes', notes }),
       request: (command) => receiveMounted({ type: 'command', command }),
       // a derived or example document opens in its own tab, as from an island

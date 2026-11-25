@@ -51,7 +51,6 @@ export const vi = {
     'Tài liệu lớn ({blocks} đoạn văn): đã mở ở Chế độ đọc — nhấn Esc để chỉnh sửa',
   appDocLargeSpellOff:
     'Tài liệu lớn ({blocks} đoạn văn): kiểm tra chính tả khi nhập đang tắt — bật lại trong Xem lại › Chính tả',
-  appFontsMissing: 'Thiếu phông chữ trong tài liệu: {names} (đang hiển thị phông chữ thay thế)',
   appNewDocCreated: 'Đã tạo tài liệu trống. Mô tả nội dung cần viết trong ngăn AI.',
   appNewFailed: 'Tạo tài liệu thất bại: {error}',
   appSaveFailed: 'Lưu thất bại: {error}',

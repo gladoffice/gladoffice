@@ -77,6 +77,12 @@
   {#if tab.kind === 'slides' || tab.kind === 'design'}
     <ImportStrip {tab} />
   {/if}
+  {#if tab.fontReport?.length}
+    <!-- loaded with the first font report (docs/spec/fonts.md, Font substitution notice) -->
+    {#await import('./FontNotice.svelte') then notice}
+      <notice.default {tab} fonts={tab.fontReport} />
+    {/await}
+  {/if}
   <EditorChoiceStrip {tab} />
   {#if tab.link}
     <!-- loaded with the first linked tab (docs/spec/shell.md, Linked tabs) -->

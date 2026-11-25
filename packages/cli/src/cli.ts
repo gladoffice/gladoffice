@@ -16,6 +16,7 @@ import { createCommand } from './commands/create'
 import { designCommand } from './commands/design'
 import { guideCommand } from './commands/guide'
 import { mergeCommand } from './commands/merge'
+import { cleanCommand, inspectCommand } from './commands/hidden-data'
 import { musicCommand } from './commands/music'
 import { model3dCommand } from './commands/model3d'
 import { svgCommand } from './commands/svg'
@@ -94,6 +95,8 @@ export function defaultRegistry(
     .register(ttsCommand)
     .register(imageCommand)
     .register(mergeCommand)
+    .register(inspectCommand)
+    .register(cleanCommand)
     .register(pdfCommand)
     .register(renderCommand)
     .register(guideCommand)

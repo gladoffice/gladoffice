@@ -13,6 +13,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { editor } from '../store/editorStore.svelte'
 import { createImage, createShape, createText } from '../utils/factory'
 import type { ArtboardDocument, CanvasElement } from '../types'
+import { commandlessControls, type GuardException } from '../../../ui/tests/command-guard'
 import { source } from './command-search'
 import { loadLazyParts } from './lazy-parts'
 import { closeEditor, cmd, openEditor, stubBrowser } from './test-editor'
@@ -41,22 +42,33 @@ const pressOutside = () =>
 /** every id listed in any mode and state, for the aliases */
 const listed = new Set<string>()
 
+/**
+ * The controls that are not commands of their own, each with its reason: a row or tile of a
+ * list, content. The guard "every visible button has a command id" leaves them out.
+ */
+const NOT_COMMANDS: GuardException[] = [
+  { selector: '.save-state', reason: 'the save state is quick access’s Save' },
+  {
+    selector: '[data-page-thumb], .pages-bar .page-actions, .pages-bar .section-head',
+    reason: 'a page’s or slide’s own thumbnail and buttons: a row of the page strip’s list',
+  },
+  {
+    selector: '[data-scene-strip] .scene, [data-scene-strip] [data-scene]',
+    reason: 'a scene block and its transition: a row of the scene list',
+  },
+  {
+    selector:
+      '[data-video-timeline] [data-clip], [data-video-timeline] [data-audio-lane] [data-clip-popover], [data-video-timeline] .tracks',
+    reason: 'a clip or a lane of the timeline: rows of its lists',
+  },
+  { selector: '[data-speaker-notes]', reason: 'the speaker notes’ text: content, not a command' },
+]
+
 /** the bars' controls that are not commands of their own: a row or tile of a list */
 const NOT_SEARCHED = [
   '.gladoffice-file-menu',
   '.gladoffice-quick-access',
-  // the save state is quick access's Save
-  '.save-state',
-  // a slide's, page's or scene's own buttons and the section heads of the strip
-  '.pages-bar .page-actions',
-  '.pages-bar .section-head',
-  // a scene block and its transition, rows of the timeline's lanes and clips
-  '[data-scene-strip] .scene',
-  '[data-video-timeline] [data-clip]',
-  '[data-video-timeline] [data-audio-lane] [data-clip-popover]',
-  '[data-video-timeline] .tracks',
-  // the speaker notes' text: content, not a command
-  '[data-speaker-notes]',
+  ...NOT_COMMANDS.map((exception) => exception.selector),
 ].join(', ')
 
 /** the bars as the search reads them */
@@ -68,7 +80,8 @@ async function open(kind: ArtboardDocument['kind'], elements: CanvasElement[], s
     kind,
     width: kind === 'design' ? 1080 : 1920,
     height: 1080,
-    context: { openLibrary: vi.fn() } as never,
+    // the host writes PowerPoint: the Export dialog has a PowerPoint tile
+    context: { openLibrary: vi.fn(), toPptx: vi.fn() } as never,
   })
   editor.select(select)
   await settle()
@@ -90,7 +103,7 @@ async function open(kind: ArtboardDocument['kind'], elements: CanvasElement[], s
       { timeout: 30_000 },
     )
   const bar = document.querySelector<HTMLElement>('.gladoffice-file-row')!
-  return source({ bar: () => bar })
+  return source({ bar: () => bar, toPptx: () => true })
 }
 
 /** every command can be shown where it lives; returns the ids */
@@ -111,6 +124,11 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
   const commands = await search.commands()
   const ids = commands.map((command) => command.id)
   expect(new Set(ids).size, 'ids are unique').toBe(ids.length)
+  // the File menu's rows are listed by the shared search, and may have aliases
+  for (const row of document.querySelectorAll<HTMLElement>(
+    '.gladoffice-file-menu-panel > [data-command]',
+  ))
+    listed.add(row.dataset.command!)
   for (const command of commands) {
     listed.add(command.id)
     expect(command.id, JSON.stringify(command)).toBeTruthy()
@@ -162,12 +180,25 @@ const STATES: [string, () => CanvasElement[], string[]][] = [
   ['three shapes', () => [shape('a', 0), shape('b', 200), shape('c', 400)], ['a', 'b', 'c']],
 ]
 
+/** buttons that are deliberately no command, each with its reason */
+const GUARD_ALLOW: GuardException[] = NOT_COMMANDS
+
 describe.each([
   ['Design', 'design'],
   ['Slides', 'deck'],
   ['Website & App', 'site'],
   ['Video', 'video'],
 ] as const)('%s', (mode, kind) => {
+  it(`${mode}: every visible button has a command id`, async () => {
+    // the guard (docs/spec/command-search.md, Acceptance): a button added without an id fails
+    for (const [state, elements, select] of STATES) {
+      await open(kind, elements(), select)
+      const root = document.querySelector('.gladoffice-artboard')!
+      expect(commandlessControls(root, GUARD_ALLOW), `${mode}, ${state}`).toEqual([])
+      closeEditor()
+    }
+  }, 300_000)
+
   it(`${mode}: every searchable command can be located in the UI`, async () => {
     const found: Record<string, number> = {}
     for (const [state, elements, select] of STATES) {
@@ -257,6 +288,23 @@ const RUN: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
   ],
 }
 
+/**
+ * The Export dialog's formats as entries "Export as <format>": Run is the tile's click, which
+ * chooses the format. By document kind: video, GIF and HyperFrames where it plays as video,
+ * PowerPoint and handouts for a deck, PowerPoint and Word for a design (the test host writes
+ * PowerPoint), Remotion for a video document.
+ */
+const exportIds = (...formats: string[]) =>
+  formats.map((format) => (format === 'docx' ? 'dialog.export.docx' : `export.${format}`))
+const COMMON_EXPORTS = ['png', 'jpeg', 'pdf', 'html', 'svg', 'gladoffice']
+const MOVING_EXPORTS = [...COMMON_EXPORTS, 'video', 'gif', 'hyperframes']
+const EXPORTS: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
+  design: exportIds(...MOVING_EXPORTS, 'pptx', 'docx'),
+  deck: exportIds('pptx', 'handouts', ...MOVING_EXPORTS),
+  site: exportIds(...COMMON_EXPORTS),
+  video: exportIds(...MOVING_EXPORTS, 'remotion'),
+}
+
 describe.each([
   ['Design', 'design'],
   ['Slides', 'deck'],
@@ -268,7 +316,9 @@ describe.each([
     editor.activePanel = null
     await settle()
     const direct = (await search.commands()).filter((command) => command.direct)
-    expect(direct.map((command) => command.id).sort()).toEqual([...RUN_ALL, ...RUN[kind]].sort())
+    expect(direct.map((command) => command.id).sort()).toEqual(
+      [...RUN_ALL, ...RUN[kind], ...EXPORTS[kind]].sort(),
+    )
     for (const command of direct) {
       const element = await search.reveal(command.id)
       expect(
@@ -276,9 +326,72 @@ describe.each([
         command.id,
       ).toBe(true)
       pressOutside()
+      // an Export entry opens the Export dialog
+      ui.dialog = null
       await settle()
     }
   }, 120_000)
+})
+
+describe('Save as and export types', () => {
+  it('the artboard lists the Export dialog’s formats and showing one opens the dialog on it', async () => {
+    const search = await open('design', [], [])
+    const commands = await search.commands()
+    const pdf = commands.find((command) => command.id === 'export.pdf')!
+    expect(pdf).toMatchObject({
+      name: 'Export as PDF',
+      path: ['File', 'Export design'],
+      place: 'panel',
+      direct: true,
+    })
+    expect(commands.find((command) => command.id === 'dialog.export.docx')?.name).toBe(
+      'Export as Word',
+    )
+    expect(ui.dialog).toBeNull()
+    // showing PDF opens the dialog with PDF the chosen format, as a click on its tile does
+    const tile = await search.reveal('export.pdf')
+    expect(ui.dialog).toBe('export')
+    expect(tile?.getAttribute('data-export-format')).toBe('pdf')
+    await vi.waitFor(() => expect(tile!.classList.contains('selected')).toBe(true))
+    expect(ui.exportFormat).toBeNull()
+    // another format, with the dialog open
+    const gif = await search.reveal('export.gif')
+    await vi.waitFor(() => expect(gif!.classList.contains('selected')).toBe(true))
+    expect(tile!.classList.contains('selected')).toBe(false)
+    // while it is open the tiles are read as drawn controls: no entry twice
+    const ids = (await search.commands()).map((command) => command.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    // a Video document exports a Remotion project; a website has no video
+    ui.dialog = null
+    await settle()
+    closeEditor()
+    const site = (await (await open('site', [], [])).commands()).map((command) => command.id)
+    expect(site).toContain('export.html')
+    expect(site).not.toContain('export.video')
+  }, 120_000)
+
+  it('the File menu’s rows carry their command ids, so the search finds them', async () => {
+    await open('deck', [], [])
+    const rows = [
+      ...document.querySelectorAll<HTMLElement>(
+        '.gladoffice-file-menu-panel > [role="menuitem"], .gladoffice-file-menu-panel > button',
+      ),
+    ]
+    expect(rows.length).toBeGreaterThan(5)
+    expect(
+      rows.filter((row) => !row.dataset.command).map((row) => row.textContent?.trim()),
+      'File menu rows without a data-command',
+    ).toEqual([])
+    expect(rows.map((row) => row.dataset.command)).toEqual(
+      expect.arrayContaining([
+        'file.export',
+        'file.print',
+        'file.resize',
+        'file.saveAsTemplate',
+        'file-menu.saveAs',
+      ]),
+    )
+  })
 })
 
 describe('the commands differ by mode', () => {
@@ -286,9 +399,14 @@ describe('the commands differ by mode', () => {
     const ids = async (kind: ArtboardDocument['kind']) =>
       (await (await open(kind, [], [])).commands()).map((command) => command.id)
     const deck = await ids('deck')
+    // the slide list's PageUp and PageDown: no control, so the keys are the commands
+    expect(deck).toContain('shortcut.Previous page')
+    expect(deck).toContain('shortcut.Next page')
     expect(deck).toContain('toolbar.top.Slide show options')
     expect(deck).toContain('panel.status.Slide Sorter')
     expect(deck).not.toContain('timeline.play')
+    // a design's page strip has no such keys
+    expect(await ids('design')).not.toContain('shortcut.Next page')
     const video = await ids('video')
     expect(video).toContain('timeline.play')
     expect(video).not.toContain('toolbar.top.Slide show options')

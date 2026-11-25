@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Save as type of a deck opened from PowerPoint (docs/spec/editors/presentation.md, Save as
-// type; macro-enabled files: docs/spec/conversions.md, 11).
+// type; macro-enabled files: docs/spec/conversions.md, 11) and of a .glad document
+// (docs/spec/editors/design.md, The folder form, In the app).
 import { describe, expect, it } from 'vitest'
-import { PPTX_MIME, pptxSaveFormats } from './formats'
+import { GLAD_SAVE_FORMATS, GLADOFFICE_MIME, PPTX_MIME, pptxSaveFormats } from './formats'
 
 describe('pptxSaveFormats', () => {
   it('a pptm lists pptm and pptx, pptx with the macros notice', () => {
@@ -32,5 +33,14 @@ describe('pptxSaveFormats', () => {
     // a pptx and a ppsx list only their own type
     expect(pptxSaveFormats('Deck.pptx', []).map((format) => format.id)).toEqual(['pptx'])
     expect(pptxSaveFormats('Show.ppsx', []).map((format) => format.id)).toEqual(['ppsx'])
+  })
+})
+
+describe('.glad Save as type', () => {
+  it("a .glad document's Save as type lists the ZIP and the folder", () => {
+    expect(GLAD_SAVE_FORMATS).toEqual([
+      { id: 'glad', extensions: ['glad'], mimeType: GLADOFFICE_MIME },
+      { id: 'glad_folder', extensions: ['glad'], mimeType: GLADOFFICE_MIME, folder: true },
+    ])
   })
 })

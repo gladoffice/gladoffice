@@ -6,6 +6,7 @@ import {
   chmodSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   renameSync,
@@ -24,6 +25,7 @@ import {
   resolve,
   sep,
 } from 'node:path'
+import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertPackageWithinLimits } from './limits'
 import { assertOfficeInput, packageForm, type OfficeFamily } from './sniff'
 import { assertNotOpen, noteInput, type OwnTab } from './open-files'
@@ -127,10 +129,12 @@ export function resolveInput(
   assertAllowed(abs, ctx.env, 'read')
   if (!existsSync(abs)) throw new CliError(EXIT.file, `file not found: ${abs}`)
   // the folder form of a .gladdoc is a Word document's input (docs/spec/gladdoc.md), of a
-  // .gladsheet a workbook's (docs/spec/gladsheet.md)
+  // .gladsheet a workbook's (docs/spec/gladsheet.md); a `.glad` folder is a design wherever a
+  // `.glad` file is (docs/spec/ai.md, The folder form)
   const folder =
     ((office === 'docx' || office === 'any') && packageForm(abs, 'gladdoc') === 'folder') ||
-    ((office === 'xlsx' || office === 'any') && packageForm(abs, 'gladsheet') === 'folder')
+    ((office === 'xlsx' || office === 'any') && packageForm(abs, 'gladsheet') === 'folder') ||
+    isGladFolder(abs)
   if (folder) {
     noteInput(realizedPath(abs))
     return abs
@@ -261,6 +265,25 @@ export function readInput(abs: string): Uint8Array {
   return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
 }
 
+/** A path's format by its extension; a `.glad` folder is `glad` whatever its name. */
 export function extension(path: string): string {
-  return extname(path).slice(1).toLowerCase()
+  return isGladFolder(path) ? 'glad' : extname(path).slice(1).toLowerCase()
 }
+
+/** A folder is a `.glad` folder when its `mimetype` file names the package (a final newline
+ * allowed), whatever the folder's name (docs/spec/editors/design.md, The folder form). */
+export function isGladFolder(abs: string): boolean {
+  try {
+    if (!statSync(abs).isDirectory()) return false
+    const mimetype = join(abs, 'mimetype')
+    return (
+      existsSync(mimetype) && readFileSync(mimetype, 'utf8').replace(/\r?\n$/, '') === GLAD_MIMETYPE
+    )
+  } catch {
+    return false
+  }
+}
+
+/** Whether a path is a folder with nothing in it. */
+export const isEmptyFolder = (abs: string): boolean =>
+  existsSync(abs) && statSync(abs).isDirectory() && readdirSync(abs).length === 0

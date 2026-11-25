@@ -128,6 +128,48 @@ commands Run can activate`, the exact list of its direct command ids for review;
   executes and Undo reverts it, Run is absent on a value-picker command, a click on the row
   outside Run shows it.
 
+## Save as and export types (owner, 2026-11-25)
+
+Every type an editor saves or exports to is findable, by the name the Save As dialog and the
+Export dialog already show, so "word", "markdown" or "folder" finds its type.
+
+- **Save as <type>.** One search entry per type of the editor's Save As list
+  (`EditorHandle.saveFormats`; shell.md › Save as type), when the list has more than one type
+  (the dialog is asked only then; one type is File › Save As…). The shell offers the list to
+  the File menu with the rest of its offer (`FileMenuOffer.saveTypes`, `{ id, label, labelEn }`:
+  the type's name as the dialog shows it, in the interface language and in English, so no
+  editor and no search string holds a format name). The shared code (`sharedCommands`) makes
+  the entries, right after File › Save As…: id `file-menu.saveAs.<type id>`, name **Save as
+  {type}** ("Save as Word Document (.docx)", "Save as GladOffice Document Folder (.gladdoc)";
+  the one new string, `saveAsType`), path File › Save As…, place `menu`, disabled as File ›
+  Save As… is. The English name matches too, and so do the aliases of every editor's
+  `aliases/formats/en.ts` (word, markdown, excel, powerpoint, gladdoc, gladsheet, glad,
+  folder, pdf, …; English only), keyed by command id.
+- **Show** (Enter, a click on the row): the File menu opens and the real Save As… row pulses,
+  as for any File menu command; nothing opens beyond it.
+- **Run** (the Run button, Shift+Enter) is the Save As… row's click, with the type. The search
+  asks the shell for the same Save As the row asks for, naming the type
+  (`gladoffice-save-as-request`, `detail: { format }`; an editor frame passes it on as the
+  `save-as` command with `format`), and the shell opens **the same Save As dialog**, its
+  "Save as type" list on that type instead of the file's own (`saveTab(tab, true, { preselect
+  })`; shell.md › Save as type). One path: nothing is saved until the person confirms the
+  dialog and the file picker, an unknown type leaves the dialog on the file's own, and the
+  File menu stays shut. This is the one extension of the Run rule: Run is the control's click,
+  plus the type the entry names.
+- **Export types.** Where an editor's export dialog takes a format (the artboard's Export
+  dialog: PNG, JPG, PDF, Video, Animated GIF, HTML, SVG, Project file, PowerPoint, Handouts,
+  Word, the developer formats), each format of the list the dialog shows for the open document
+  (`exportTiles`, the dialog's own list) is an entry **Export as {format}** (the dialog's name
+  for it; id `export.<format>`, the tile's `data-command`), path File › Export design (or
+  video), place `panel`, while the dialog is closed. Showing it opens the Export dialog on
+  that format (`ui.exportFormat`, read once as the dialog opens, as a pick of the tile) and
+  pulses its tile; Run is the tile's click, which chooses the format (the person presses
+  Export). While the dialog is open its tiles are read as drawn controls, so no entry is
+  listed twice. The artboard's other File rows (Export design or video, Print…, Resize,
+  Website settings…, Bulk create, Save as template) carry `command` ids (`file.export`,
+  `file.print`, `file.resize`, `file.siteSettings`, `file.bulk`, `file.saveAsTemplate`) and
+  are found as every File row is.
+
 **The artboard editors' Ctrl/⌘K** (Design, Slides, Website & App, Video; owner, 2026-11-20):
 their own command list is merged into this search. Ctrl/⌘K opens the same search as the
 button (it activates the quick-access Search button), the old list's UI is gone, and its
@@ -214,19 +256,43 @@ search's own code in every editor (the editors' toast hosts differ).
 | Docs                                 | 247 + 9 (`ribbon-drawer.ts`) | shown tab; other tabs and their menus drawn off screen; File › Export; shortcut list                                                  | ribbon tab switch (collapsed ribbon expands), folded group, menu row; File submenu                 |
 | Sheets                               | 229                          | shown tab; other tabs drawn off screen from `RIBBON`; command menus; shortcut list                                                    | ribbon tab switch, folded group, menu row (contextual Chart Design only while a chart is selected) |
 | PDF                                  | 148                          | shown tab, status bar, panels; other tabs drawn off screen; menu buttons' rows; shortcut list                                         | ribbon tab switch (Edit starts editing, as its tab does), folded group, menu row                   |
-| Design, Slides, Website & App, Video | 107                          | top bar, toolbars, rail, status bar, open panel; shortcut list; right-click model                                                     | toolbar button; panel and popover openers by alias                                                 |
+| Design, Slides, Website & App, Video | 107                          | top bar, toolbars, rail, status bar, open panel; shortcut list; right-click model; Export dialog formats; a deck's PageUp, PageDown   | toolbar button; panel and popover openers by alias; the Export dialog on a format                  |
 | Image                                | 128                          | Edit, Select, Image, Filter menus (submenus); rail, Layers, status bar; group tools, tool modes, New adjustment layer rows; key table | menu and submenu row, tool flyout, tool options bar, New adjustment layer menu                     |
 | SVG Vector                           | 52                           | Edit and View menus; tools, inspector, transport, zoom; shortcut list                                                                 | menu row, toolbar, inspector tab                                                                   |
-| Music                                | 84                           | toolbar, palette, open panel tab; File › Export; shortcut list                                                                        | toolbar, File submenu, panel tab by alias                                                          |
+| Music                                | 84                           | toolbar, palette, open panel tab, track controls; bar menu rows; File › Export; shortcut list                                         | toolbar, File submenu, bar menu (opened on the selected bar), panel tab by alias                   |
 | Audio                                | 24                           | toolbar (More menu when folded), Edit and Effects menus, transport, track                                                             | toolbar, More menu row, menu row                                                                   |
 | Code & Text                          | 39                           | toolbar, syntax menu, status pickers                                                                                                  | toolbar, syntax menu row, status bar                                                               |
 
-Known gaps (Alpha): Code & Text and Audio have no Keyboard shortcuts list, so the key is
-shown only in the button's tooltip; Music's two right-click-only bar rows and PDF's page and
-picture right-click rows are inline markup with no model and are not listed; Next and
-Previous page in the artboard have no control; controls in the SVG Layers, Bones and
-Swatches panels, Music's per-track controls and the 3D picture group (3D is off) are not
-listed.
+Closed 2026-11-25 (guard: `<editor>: every visible button has a command id`):
+
+- **Music**: the bar menu (right-click, long press) is a model (`barMenuRows` in
+  `BarMenu.svelte`, which also draws the menu); its rows carry `music.barMenu.<label key>` and are listed under Bars
+  (those a drawn control has under the same name are that control's); showing one opens the
+  menu on the selected bar (the adapter's `reveal` calls `barMenu.open()`), Run is the row's
+  click but for Delete bar. The track's Mute, Solo and Track settings (and Move up and down,
+  Duplicate and Delete in the open settings) carry `music.track.*`, repeated on every track:
+  the first track's control is shown, and none has Run, as a click acts on that track only.
+  The panel's phone toggle is `music.panelSheet`. Score content (chord symbols, bar numbers)
+  and the track's name are allowed exceptions of the guard.
+- **SVG Vector**: the mode switch (`svg.mode.design`, `svg.mode.animate`), the inspector's
+  phone toggle, the Boolean buttons (the Edit menu rows' ids), the stroke and shadow toggles,
+  the keyframe diamonds (`svg.keyframe.<property>`), the paint wells (`svg.paint.fill`,
+  `stroke`, `shadow`, `background`; value pickers, no Run) and the Bones panel's Delete bone
+  and Motion carry ids. The Layers panel's per-layer controls (name, hide, lock), the Bones
+  panel's IK rows and the Swatches panel's swatch wells are rows of lists: allowed exceptions.
+- **Image**: the phone's Layers toggle (`image.layers.toggle`).
+- **Artboard**: a deck's PageUp and PageDown (the slide list's keys) are the shortcut-only
+  commands `shortcut.Previous page` and `shortcut.Next page`; the Export dialog's formats and
+  the File rows are above.
+
+Known gaps (Alpha), left for the owner's decision or a later change: Code & Text and Audio
+have no Keyboard shortcuts list (editors.md › Keyboard shortcuts button: no list and no
+button until the owner decides), so the key is shown only in the button's tooltip and their
+shortcut-only keys (Audio's Home, End, ← →, Esc; Code's text keys) are not commands; PDF's
+page thumbnail menu (`pages-menu.*`) and picture menu (`image-menu.*`) are `ActionMenu`
+entries built inside their components and are not listed (they need a model both the menu
+and the adapter read, and a reveal that opens the Pages panel and the menu on a page or an
+image); the 3D picture group (3D is off) is not listed.
 
 ## Search quality
 
@@ -255,7 +321,8 @@ All new strings are in lazy dictionaries, `packages/ui/src/command-search/locale
 English as the source, loaded with the popover. The button's name in English ships with the
 quick-access group; in another language the button loads its dictionary the first time it is
 pointed at or focused, and its name and tooltip follow. Keys: `search`, `placeholder`,
-`noResults`, `shortcut`, `contextMenu`, `unavailable`, `quickAccess`, `results`, `runCommand`.
+`noResults`, `shortcut`, `contextMenu`, `unavailable`, `quickAccess`, `results`, `runCommand`,
+`saveAsType` ("Save as {format}").
 The aliases are translated with them (the TR12 package).
 
 ## Acceptance (test names)
@@ -290,7 +357,25 @@ Unit and component tests:
   (`apps/svg/src/command-search.test.ts`)
 - `every alias key is a command id and the alias files have no empty entries`
   (`packages/ui/tests/command-search-aliases.test.ts`)
-- `every alias key is a command id and the alias files have no empty entries`
+- `a Save as type entry is made for each type the shell offers, with its names, path and
+  aliases`, `a type is listed only when the shell offers it: none for an editor with one
+  type`, `showing a Save as type entry opens File › Save As and Run asks the shell for that
+  type` (`packages/ui/tests/command-search.test.ts`); `the shell offers the Save As types of
+  an editor that writes more than one` (`apps/web/tests/workspace-file-menu.test.ts`); `Save
+  As starts its type list on the type a search entry asked for`
+  (`apps/web/tests/workspace-save-as.test.ts`); `the artboard lists the Export dialog's
+  formats and showing one opens the dialog on it`, `the File menu's rows carry their command
+  ids, so the search finds them` (`packages/artboard/src/components/command-search.test.ts`)
+- `commandlessControls lists the shown named buttons and menu items without a command id`
+  (`packages/ui/tests/command-search-dom.test.ts`)
+- **The guard**, per editor (`<editor>: every visible button has a command id`, in each
+  editor's command search test): every shown button, `role="button"` and menu item with a
+  name in the editor's root has a `data-command` or sits inside a control that has one, or is
+  in the test's allowlist (`GuardException`s: a selector and the reason it is no command, one
+  per exception: a row of a list, a value picker's arrow, a menu button whose rows are the
+  commands). A button added without an id fails it (`commandlessControls`,
+  `@gladoffice/ui/command-search`; the File menu's and menu bars' openers and the search's own
+  popover are never counted).
 - Per editor (`<editor>: every searchable command can be located in the UI`, in each
   editor's tests): every command of the adapter has a non-empty id and name and a path;
   ids are unique; `reveal(id)` returns a connected element carrying that command id; every

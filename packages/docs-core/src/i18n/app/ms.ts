@@ -51,7 +51,6 @@ export const ms = {
     'Dokumen besar ({blocks} perenggan): dibuka dalam mod baca — tekan Esc untuk mengedit',
   appDocLargeSpellOff:
     'Dokumen besar ({blocks} perenggan): semakan ejaan semasa menaip dimatikan — hidupkan di Semakan › Ejaan',
-  appFontsMissing: 'Fon dokumen tiada: {names} (dipaparkan dengan fon ganti)',
   appNewDocCreated:
     'Dokumen kosong telah dibuat. Dalam panel AI, terangkan kandungan yang hendak ditulis.',
   appNewFailed: 'Gagal membuat dokumen: {error}',

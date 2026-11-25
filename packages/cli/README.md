@@ -99,6 +99,8 @@ gladoffice design search "annual report" --kind deck [--category presentation] [
 gladoffice design pictures "coffee cup" [--orientation landscape] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the image library)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # keeps the content (a template of its kind)
 gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
+gladoffice design unpack launch.glad launch-src.glad   # the package as a folder to keep in git (a folder works wherever a .glad does)
+gladoffice design pack launch-src.glad launch.glad [--force]   # the folder zipped back, the same bytes GladOffice writes
 
 gladoffice music create --out song.gladmusic [--title Dawn] [--key "D major"] [--bpm 84] [--meter 3/4] [--chords "D | A7 | Bm G | D"] [--style ballad]
 gladoffice music create --abc tune.abc --out tune.gladmusic [--title Dawn]   # a song from ABC notation
@@ -139,6 +141,8 @@ gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
 gladoffice svg apply walk.svg --ops ops.json --mode best-effort  # any apply: the valid ops apply, the rejected ones come back in detail.failures and detail.retry
 
+gladoffice inspect report.docx [--json]                     # hidden data by category: properties, comments, tracked changes, hidden sheets/slides/text, notes, picture metadata…
+gladoffice clean report.docx --remove comments,revisions,defaults [--out shared.docx]   # removes those categories (ids from inspect, defaults or all); tracked changes are accepted
 gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--on-missing error]
 gladoffice merge letter.docx --data records.json --out letters.docx [--split --out 'letter-{n}.docx']   # an array of records: one docx, a section each, or one file each; a table row naming {{items.x}} repeats (docs/spec/cli-merge.md)
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
@@ -281,7 +285,11 @@ undoable step per batch.
 ### Designs (`.glad`)
 
 `.glad` is the project the GladOffice Design, Website & App, Slides and Video
-editors save: a ZIP package around one JSON document (the format: `docs/format/glad.md`). `design apply` takes a JSON array of ops, run in order on one
+editors save: a ZIP package around one JSON document (the format: `docs/format/glad.md`). The same
+package can be a folder of its entries, the form to keep in git: every design command, `info`,
+`render`, `convert`, `export` and the `design_*` tools take a `.glad` folder where they take a
+`.glad` file and write a folder back as a folder (only its changed files); `design unpack` and
+`design pack` turn one form into the other. `design apply` takes a JSON array of ops, run in order on one
 copy of the document (strict by default: one rejected op writes nothing; `--mode best-effort`):
 
 | Op              | Fields                                                                                                                                |

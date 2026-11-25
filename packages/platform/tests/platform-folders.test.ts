@@ -127,4 +127,19 @@ describe('package folders in the platform', () => {
     picked = undefined
     expect(await platform.files.openFolder!()).toEqual([])
   })
+
+  it('Open folder opens a .glad folder as its ZIP, kind second (docs/spec/editors/design.md, The folder form)', async () => {
+    const GLAD = 'application/vnd.gladoffice.design+zip'
+    const deck = fsaHandle('Pitch.glad')
+    const files = { mimetype: GLAD, kind: 'deck', 'document.json': '{"schema": 4}\n' }
+    await writePackageFolder(fsaDirectory(deck), unpackPackage(zip(files)))
+    const platform = createPlatform({
+      storage: new MemoryStorage(),
+      pickers: () => ({ showDirectoryPicker: async () => deck }),
+    })
+    const [opened] = await platform.files.openFolder!()
+    expect(opened!.name).toBe('Pitch.glad')
+    expect(opened!.mimeType).toBe(GLAD)
+    expect(opened!.bytes).toEqual(zip(files))
+  })
 })

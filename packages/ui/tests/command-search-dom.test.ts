@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import MenuBar, { type MenuBarMenu } from '../src/svelte/MenuBar.svelte'
 import { domSource } from '../src/command-search/dom'
+import { commandlessControls } from './command-guard'
 
 // docs/spec/command-search.md, The index and the adapters: the generic adapter
 const dispose: (() => void)[] = []
@@ -148,11 +149,22 @@ it("a menu button's rows are the commands: reveal opens its menu with ArrowDown 
       `<div role="menu"><button role="menuitemradio" data-command="tool.lasso">Lasso</button><button role="menuitemradio" data-command="tool.polygon">Polygonal lasso</button></div>`,
     )
   })
-  const row = (id: string, name: string) => ({ id, name, path: ['Tools'], place: 'toolbar' as const, direct: true })
+  const row = (id: string, name: string) => ({
+    id,
+    name,
+    path: ['Tools'],
+    place: 'toolbar' as const,
+    direct: true,
+  })
   const source = domSource({
     editor: 'test',
     root: () => root,
-    menuRows: () => [{ opener: '.group', commands: [row('tool.lasso', 'Lasso'), row('tool.polygon', 'Polygonal lasso')] }],
+    menuRows: () => [
+      {
+        opener: '.group',
+        commands: [row('tool.lasso', 'Lasso'), row('tool.polygon', 'Polygonal lasso')],
+      },
+    ],
   })
   const commands = await source.commands()
   // the rows, Run included; the button is no command
@@ -166,4 +178,38 @@ it("a menu button's rows are the commands: reveal opens its menu with ArrowDown 
   // an open menu is not opened again
   await source.reveal('tool.lasso')
   expect(opened).toBe(1)
+})
+
+it('commandlessControls lists the shown named buttons and menu items without a command id', () => {
+  // docs/spec/command-search.md, Acceptance: the guard every editor's tests run
+  const root = document.body.appendChild(document.createElement('div'))
+  root.innerHTML = `
+    <div class="gladoffice-file-menu"><button class="gladoffice-file-menu-trigger">File</button>
+      <div class="gladoffice-file-menu-panel"><button role="menuitem" data-command="file-menu.save">Save</button><button role="menuitem">Export design</button></div></div>
+    <div class="gladoffice-command-search"><button>Run</button></div>
+    <div class="bar"><button class="gladoffice-menubar-button" aria-haspopup="menu">Edit</button></div>
+    <button data-command="text.bold" aria-label="Bold"><span role="button" aria-label="inside">x</span></button>
+    <button aria-label="Mute" class="mute"></button>
+    <button class="row" title="A row of a list"></button>
+    <button data-picker aria-label="Colour"></button>
+    <div role="tablist"><button role="tab">Insert</button></div>
+    <button><svg></svg></button>
+    <button></button>
+    <div hidden><button aria-label="Hidden"></button></div>
+    <div role="menu"><div role="menuitemcheckbox">Grid</div></div>`
+  // the File menu's own row without an id, the Mute button, the list row and the menu item; not
+  // the nameless buttons, the hidden one, the picker, the search's popover or the openers
+  expect(commandlessControls(root)).toEqual([
+    expect.stringContaining('Export design'),
+    expect.stringContaining('Mute'),
+    expect.stringContaining('A row of a list'),
+    expect.stringContaining('Grid'),
+  ])
+  // an exception names its selector and says why; without a reason it is refused
+  expect(
+    commandlessControls(root, [
+      { selector: '.row, .mute', reason: 'a row of a list, and a per-track control' },
+    ]).length,
+  ).toBe(2)
+  expect(() => commandlessControls(root, [{ selector: '.row', reason: ' ' }])).toThrow('no reason')
 })

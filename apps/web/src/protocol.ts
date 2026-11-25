@@ -9,6 +9,7 @@ import type {
   LibraryId,
   LibraryInsertItem,
   CompositionImportNote,
+  FontSubstitution,
   ImportSummary,
   OfficeFile,
   SaveFormat,
@@ -19,7 +20,7 @@ import type { AgentWriterEvent, AgentWriterRequest } from './agent-writer-rpc'
 import type { AgentQueueEvent, AgentQueueRequest, AgentSelectionRelease } from './agent-queue-rpc'
 import type { AgentNavigate, AgentTrackEvent, AgentTrackSet } from './agent-view-rpc'
 import type { Lang } from '@gladoffice/i18n'
-import type { FileMenuChoice } from '@gladoffice/ui/file-menu-host'
+import type { FileMenuChoice, SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
 import { isEditorNotReady, isPlatformCancellation } from '@gladoffice/platform'
 
 export type ShellToEditor =
@@ -105,6 +106,8 @@ export type ShellToEditor =
       openWith: FileMenuChoice[]
       versionHistory?: string
       openFolder?: string
+      saveTypes?: SaveTypeChoice[]
+      inspectDocument?: string
     }
   | { type: 'dispose' }
   /** an item a library in insert mode chose for this tab (docs/spec/libraries.md, 5) */
@@ -189,6 +192,10 @@ export type EditorToShell =
         | 'version-history'
         /** File › Open folder… (the desktop app; shell.md, New and Open with) */
         | 'open-folder'
+        /** File › Inspect document… (docs/spec/office-hidden-data.md, Editors) */
+        | 'inspect-document'
+      /** `save-as` from a command search entry "Save as <type>": the dialog starts on this type id */
+      format?: string
     }
   /** open a library over this tab, plainly or to insert (docs/spec/libraries.md, 2 and 5) */
   | { type: 'open-library'; library: LibraryId; insert?: boolean; into?: 'background' }
@@ -205,6 +212,8 @@ export type EditorToShell =
   | { type: 'open-with'; kind: EditorKind }
   /** what opening a .pptx found, and which Slides editor shows it */
   | { type: 'import-report'; summary: ImportSummary }
+  /** the fonts the opened file draws in another face (fonts.md, Font substitution notice) */
+  | { type: 'font-report'; fonts: FontSubstitution[] }
   /** what a HyperFrames composition's import left out (video.md, 5) */
   | { type: 'composition-notes'; notes: CompositionImportNote[] }
   /** the formats Save As offers (`EditorHandle.saveFormats`), sent once mounted */

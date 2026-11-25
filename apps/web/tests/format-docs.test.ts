@@ -106,7 +106,8 @@ describe('docs/format/glad.md', () => {
     const files = unzipSync(zip)
     expect(new TextDecoder().decode(files.kind)).toBe('video')
     expect(files[pictureName]).toEqual(picture)
-    expect(JSON.parse(new TextDecoder().decode(files['document.json']))).toEqual(JSON.parse(worked))
+    // the page shows document.json exactly as GladOffice lays it out (Layout)
+    expect(new TextDecoder().decode(files['document.json'])).toBe(worked)
   })
 
   it('the defaults table is GLAD_DEFAULTS', () => {

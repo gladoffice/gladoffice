@@ -52,7 +52,6 @@ export const id = {
     'Dokumen besar ({blocks} paragraf): dibuka dalam mode baca — tekan Esc untuk mengedit',
   appDocLargeSpellOff:
     'Dokumen besar ({blocks} paragraf): pemeriksaan ejaan saat mengetik dimatikan — nyalakan di Tinjau › Ejaan',
-  appFontsMissing: 'Font dokumen tidak tersedia: {names} (ditampilkan dengan font pengganti)',
   appNewDocCreated: 'Dokumen kosong telah dibuat. Jelaskan apa yang ingin ditulis di panel AI.',
   appNewFailed: 'Gagal membuat dokumen: {error}',
   appSaveFailed: 'Gagal menyimpan: {error}',

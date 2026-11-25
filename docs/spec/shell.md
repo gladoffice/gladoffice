@@ -2321,7 +2321,20 @@ never shows a download bar`.
   current format (the one the editor's title names, else the tab's file's: an editor
   that opened a file as a new copy in another format, such as Sheets' `.xlsx` copy of
   an `.xlsb`, edits that copy), and the selected type's caution (macros removed, formatting lost,
-  converted). A lossy type's caution names what it loses by the type's MIME family: a
+  converted). A command search entry "Save as <type>" (command-search.md › Save as and export
+  types) starts the same dialog on its type instead: `saveTab(tab, true, { preselect: id })`,
+  fed by the `gladoffice-save-as-request` event (`detail: { format }`) that an editor in this
+  page sends to the shell and an editor frame passes on as the `save-as` command with `format`;
+  the type is only the dialog's first choice (the person can change it, and an id the tab does
+  not offer is ignored), so everything below is unchanged. The shell offers each File menu the
+  tab's types for those entries (`file-menu` offer, `saveTypes`: id and the name the dialog
+  shows, in the interface language and in English), only where the dialog is asked (more than
+  one type). Acceptance: `the shell offers the Save As types of an editor that writes more
+  than one` (`apps/web/tests/workspace-file-menu.test.ts`), `Save As starts its type list on
+  the type a search entry asked for` and `an in-page editor's Save as type request opens Save
+  As on that type` (`apps/web/tests/workspace-save-as.test.ts`), `New, New from template and
+  Open with reach the shell from an editor frame` (`apps/web/tests/editor-runtime-file-menu.test.ts`,
+  which also sends the `save-as` command with `format`). A lossy type's caution names what it loses by the type's MIME family: a
   picture's quality (`image/*`), a sound's (`audio/*`), a video's picture and sound
   (`video/*`), a 3D scene's materials, lights, cameras, sliders and animation (`model/*`:
   OBJ and STL from the 3D editor), else a document's formatting. Acceptance: `a lossy

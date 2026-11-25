@@ -254,6 +254,26 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'inspect',
+    command: 'inspect',
+    readOnly: true,
+    description:
+      'Hidden data and personal information in a .docx, .xlsx or .pptx (also macro and template variants), by category with count and items: properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros. Run before a file is shared; clean removes what the user picks.',
+    positionals: [{ key: 'file', description: 'path of the document' }],
+  },
+  {
+    name: 'clean',
+    command: 'clean',
+    description:
+      'Remove categories of hidden data (ids from inspect, "defaults" or "all") from a .docx, .xlsx or .pptx; tracked changes are accepted, hidden sheets, slides and text deleted, other parts kept. In place, or to out.',
+    positionals: [{ key: 'file', description: 'path of the document' }],
+    options: [
+      { key: 'remove', description: 'comma-separated ids, defaults or all', required: true },
+      'out',
+      'force',
+    ],
+  },
+  {
     name: 'pdf_read',
     command: 'pdf',
     verb: 'read',

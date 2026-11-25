@@ -58,13 +58,13 @@
   import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
   import Transpose from './Transpose.svelte'
   import NotePalette from './NotePalette.svelte'
+  import BarMenu, { BAR_MENU_KEYS, besideBarNumber, type BarMenuAt } from './BarMenu.svelte'
   import MusicToolbar from './MusicToolbar.svelte'
   import MusicBanners from './MusicBanners.svelte'
   import { readMetronome, writeMetronome, type MetronomeSettings } from './metronome'
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
   import { isSilent, melodyIsEmpty } from './starter'
   import { formatIssue, trackName } from './names'
-  import { menuAt } from '@gladoffice/ui/menu-position'
   import { fitOverlay, showPopover } from './overlay'
   import {
     barsOf,
@@ -556,6 +556,17 @@
     barSelection = { anchor: start, focus: start + count - 1 }
     pickedBar = displayBars(controller.doc)[start] ?? null
   }
+  /** What the bar menu's rows do here (BarMenu.svelte); `open` is the command search's reveal. */
+  const barMenu = {
+    apply,
+    editChord: (m: BarMenuAt) => (chord = { section: m.section, bar: m.bar, beat: 1, at: m.at }),
+    paste: pasteFromMenu,
+    open: () => {
+      const bar = currentBar ?? { section: controller.doc.sections[0]!.id, bar: 1 }
+      menu = { ...bar, at: besideBarNumber(editor) }
+    },
+  }
+
   /** The bar menu's Paste as new bars: the system clipboard where readable, else the last copy. */
   async function pasteFromMenu(section: string, bar: number): Promise<void> {
     let clip: MusicClip | undefined
@@ -1309,6 +1320,7 @@
     {currentBar}
     {openSelectedChord}
     {editBar}
+    barMenu={{ keys: BAR_MENU_KEYS, open: barMenu.open }}
     {canSuggest}
     bind:suggestion
     {suggest}
@@ -1599,25 +1611,6 @@
   {/if}
 
   {#if menu}
-    {@const m = menu}
-    <div
-      class="music-menu"
-      role="menu"
-      tabindex="-1"
-      {@attach menuAt(m.at)}
-      onkeydown={menuKeydown}
-    >
-      {#each [['addBarBefore', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar }] )], ['addBarAfter', () => apply( [{ op: 'add_bar', section: m.section, at: m.bar + 1 }] )], ['duplicateBar', () => apply( [{ op: 'duplicate_bar', section: m.section, bar: m.bar }] )], ['deleteBar', () => apply( [{ op: 'delete_bar', section: m.section, bar: m.bar }] )], ['editChord', () => (chord = { section: m.section, bar: m.bar, beat: 1, at: m.at })], ['pasteAsNewBars', () => void pasteFromMenu(m.section, m.bar)]] as const as [key, run] (key)}
-        <button
-          type="button"
-          role="menuitem"
-          onclick={() => {
-            // the item reads the menu's bar before the menu closes
-            run()
-            menu = null
-          }}>{t(key)}</button
-        >
-      {/each}
-    </div>
+    <BarMenu {menu} env={barMenu} {t} onkeydown={menuKeydown} onclose={() => (menu = null)} />
   {/if}
 </div>

@@ -44,6 +44,8 @@ const COVERED: Record<string, string> = {
   docs_apply: 'mcp-workflows-docs.test.ts',
   docs_check: 'mcp-workflows-docs.test.ts',
   merge: 'mcp-coverage.test.ts',
+  inspect: 'mcp-coverage.test.ts',
+  clean: 'mcp-coverage.test.ts',
   pdf_read: 'mcp.test.ts',
   sheet_read: 'mcp-workflows-office.test.ts',
   sheet_apply: 'mcp-workflows-office.test.ts',
@@ -222,6 +224,19 @@ describe('tools first covered here', () => {
     })
     expect(strict.isError).toBe(true)
     expect(strict.text).toContain('amount')
+  })
+
+  it('inspect lists hidden data and clean removes the chosen categories', async () => {
+    const source = join(dir, 'hidden.pptx')
+    copyFileSync(join(__dirname, '../../ooxml-repair/tests/fixtures/hidden-data.pptx'), source)
+    const ids = async (file: string) =>
+      (await ok('inspect', { file })).detail.categories.map((c: { id: string }) => c.id)
+    expect(await ids(source)).toContain('hidden-slides')
+    const out = join(dir, 'hidden-clean.pptx')
+    const cleaned = await ok('clean', { file: source, remove: 'hidden-slides,defaults', out })
+    expect(cleaned.detail.removed).toEqual(['properties', 'hidden-slides', 'picture-metadata'])
+    expect(await ids(out)).not.toContain('hidden-slides')
+    expect((await call('clean', { file: source, remove: 'nope' })).isError).toBe(true)
   })
 
   it('convert takes files and an out folder: one file at a time, a file with no route skipped', async () => {

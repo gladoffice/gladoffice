@@ -38,6 +38,14 @@
       },
       "usage": "calendar read <file> [--part <part>] [--offset n] [--limit n]"
     },
+    "clean": {
+      "options": {
+        "force": "switch",
+        "out": "value",
+        "remove": "value"
+      },
+      "usage": "clean <file.docx|xlsx|pptx> --remove <ids|defaults|all> [--out <path>] [--force]"
+    },
     "convert": {
       "options": {
         "bitrate": "value",
@@ -109,7 +117,7 @@
         "style": "value",
         "template": "value"
       },
-      "usage": "design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--dry-run] [--out <path>] [--force]"
+      "usage": "design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
     },
     "docs": {
       "options": {
@@ -243,6 +251,10 @@
         "password": "value"
       },
       "usage": "info <file> [--password <pw>]"
+    },
+    "inspect": {
+      "options": {},
+      "usage": "inspect <file.docx|xlsx|pptx> [--json]"
     },
     "live": {
       "options": {
@@ -22704,6 +22716,28 @@
         }
       }
     },
+    "clean": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "file": {
+          "required": true,
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "out": {
+          "type": "string"
+        },
+        "remove": {
+          "required": true,
+          "type": "string"
+        }
+      }
+    },
     "convert": {
       "annotations": {
         "openWorldHint": false,
@@ -23721,6 +23755,18 @@
           "type": "string"
         },
         "password": {
+          "type": "string"
+        }
+      }
+    },
+    "inspect": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "params": {
+        "file": {
+          "required": true,
           "type": "string"
         }
       }

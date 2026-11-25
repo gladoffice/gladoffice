@@ -11,6 +11,27 @@ export default {
   'toolbar.top.Presenter view': 'speaker view, presenter mode, second screen, notes view',
   'toolbar.top.Resize video': 'change size, dimensions, aspect ratio, format',
 
+  // the File menu's own rows, and the Export dialog's formats ("Export as <format>")
+  'file.export': 'download, save as, publish, convert, output',
+  'file.print': 'printer, paper, pdf',
+  'file.resize': 'change size, dimensions, aspect ratio, format, canvas size',
+  'file.siteSettings': 'title, description, share picture, favicon, language, seo, meta',
+  'file.bulk': 'batch, many, spreadsheet, csv, mail merge, variants',
+  'file.saveAsTemplate': 'my templates, style, reuse, template',
+  'export.png': 'image, picture, still, transparent',
+  'export.jpeg': 'jpg, image, picture, photo, smaller file',
+  'export.pdf': 'print, multi-page, document, acrobat',
+  'export.video': 'mp4, webm, movie, film, animation',
+  'export.gif': 'animated, loop, animation',
+  'export.hyperframes': 'html video, composition, developer',
+  'export.remotion': 'react, video project, developer',
+  'export.html': 'web page, webpage, website',
+  'export.svg': 'vector, editable vector, drawing',
+  'export.gladoffice': 'project file, glad, design file, re-editable, source',
+  'export.pptx': 'powerpoint, slides, presentation',
+  'export.handouts': 'word, notes, speaker notes, docx',
+  'dialog.export.docx': 'word, document, docx, editable document',
+
   // the side panel's tabs
 
   // the Elements panel

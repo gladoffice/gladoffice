@@ -11,4 +11,5 @@ export default {
   unavailable: 'Сейчас здесь недоступно',
   runCommand: 'Выполнить команду',
   quickAccess: 'Быстрый доступ',
+  saveAsType: 'Save as {format}',
 } satisfies Record<keyof typeof en, string>

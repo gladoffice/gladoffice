@@ -6,13 +6,16 @@ import {
   FileBox,
   FileImage,
   FileText,
+  FileType,
   Film,
   FolderCode,
   Image,
   ImagePlay,
+  NotebookText,
   PenTool,
   Presentation,
 } from 'lucide'
+import { playsAsVideo } from '../../export/formats'
 import { t } from '../../i18n'
 import type { DocKind } from '../../types'
 
@@ -38,7 +41,7 @@ export interface FormatTile {
   icon: typeof Image
 }
 
-export const FORMATS: FormatTile[] = [
+const FORMATS: FormatTile[] = [
   { id: 'png', title: 'PNG', caption: 'Best for sharing', icon: Image },
   { id: 'jpeg', title: 'JPG', caption: 'Smaller file', icon: FileImage },
   { id: 'pdf', title: 'PDF', caption: 'Print & multi-page', icon: FileText },
@@ -75,11 +78,43 @@ export const HTML_CAPTION: Record<DocKind, string> = {
   video: 'Web page',
 }
 
-export const PPTX = {
-  id: 'pptx' as const,
+const PPTX: FormatTile = {
+  id: 'pptx',
   title: 'PowerPoint',
   caption: 'Editable slides (.pptx)',
   icon: Presentation,
+}
+
+const HANDOUTS: FormatTile = {
+  id: 'handouts',
+  title: 'Handouts (Word)',
+  caption: 'Slides with their notes',
+  icon: NotebookText,
+}
+
+const WORD: FormatTile = {
+  id: 'docx',
+  title: 'Word',
+  caption: 'Editable document (.docx)',
+  icon: FileType,
+}
+
+/**
+ * The tiles the Export dialog shows for a document (`kind`, `video`: a video document), in
+ * order: video, GIF and HyperFrames only where it plays as video, Remotion for a video
+ * document; a deck exports to PowerPoint first (when the host writes it, `toPptx`) and has
+ * handouts, a design exports to PowerPoint and Word last. The dialog and the command search
+ * (its "Export as <format>" entries) both read this list.
+ */
+export function exportTiles(kind: DocKind, video: boolean, toPptx: boolean): FormatTile[] {
+  const shown = (
+    playsAsVideo(kind)
+      ? FORMATS
+      : FORMATS.filter((f) => !['video', 'gif', 'hyperframes'].includes(f.id))
+  ).filter((f) => f.id !== 'remotion' || video)
+  if (kind === 'deck') return [...(toPptx ? [PPTX] : []), HANDOUTS, ...shown]
+  if (kind === 'design') return [...shown, ...(toPptx ? [PPTX] : []), WORD]
+  return shown
 }
 
 /** the notice after a video export: what it could not do as the show does */

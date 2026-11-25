@@ -8,7 +8,13 @@ import { layoutElements, layoutsOf } from './layouts/layouts'
 import { flushSync, mount, unmount } from 'svelte'
 import '@gladoffice/ui/tokens.css'
 import './styles.css'
-import type { EditorContext, EditorHandle, ImportSummary, OfficeFile } from '@gladoffice/platform'
+import type {
+  EditorContext,
+  EditorHandle,
+  FontSubstitution,
+  ImportSummary,
+  OfficeFile,
+} from '@gladoffice/platform'
 import Editor from './Editor.svelte'
 import type { EditorConfig, TemplateLibrary } from './components/config'
 import type { DesignService } from './restyle/service'
@@ -36,6 +42,7 @@ import { resolveKind } from './export/html/kind'
 import {
   CONVERTED_TYPES,
   GLADOFFICE_MIME,
+  GLAD_SAVE_FORMATS,
   PPTX_MIME,
   exportFormats,
   exportsToSlides,
@@ -63,6 +70,8 @@ const toSlides = (doc: ArtboardDocument) => exportsToSlides(resolveKind(doc))
 export interface PptxImport {
   doc: ArtboardDocument
   report: ImportSummary
+  /** the fonts the deck names that draw here in another face (fonts.md, Font substitution notice) */
+  fonts?: FontSubstitution[]
   /** the deck as the editor loaded it: what later saves compare with */
   loaded(doc: ArtboardDocument): void
   /** the deck as .pptx bytes, written onto the last saved package; `skipped` counts
@@ -255,6 +264,7 @@ async function openDocument(
     context.onImportReport?.(
       legacy === 'key' ? { ...pptx.report, source: SOURCE_PRODUCT.key } : pptx.report,
     )
+    if (pptx.fonts?.length) context.onFontReport?.(pptx.fonts)
     return { doc: pptx.doc, pptx, file, convertible }
   }
   if (file && isCompositionFile(file)) {
@@ -294,8 +304,9 @@ async function openDrawing(
   const bytes = await convertPresentation(context, container, file.bytes, format)
   if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
   const name = file.name.replace(/\.\w+$/, '')
-  const { doc, report } = await context.fromPptx(bytes, name).catch(partTooLarge)
+  const { doc, report, fonts } = await context.fromPptx(bytes, name).catch(partTooLarge)
   context.onImportReport?.({ ...report, source: SOURCE_PRODUCT[format] })
+  if (fonts?.length) context.onFontReport?.(fonts)
   doc.kind = 'design'
   return {
     doc,
@@ -648,7 +659,7 @@ export async function mountEditor(
       }
     },
     saveFormats() {
-      return source ? pptxSaveFormats(fileName!, convertible, macros) : []
+      return source ? pptxSaveFormats(fileName!, convertible, macros) : GLAD_SAVE_FORMATS
     },
     saved(file) {
       fileId = file.id
