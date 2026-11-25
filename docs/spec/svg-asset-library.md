@@ -168,7 +168,7 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   first delivery, FS1, arrived as `Claude`; it was written `Fable 5.2`, `Fable 5.2 + Opus 5.5`
   or, for the bard Opus drew from scratch, `Opus 5.5`, before import; FS3-B01's five, drawn by
   Opus alone and delivered as `Opus 5.5 medium`, are `Opus 5.5` the same way, and so are
-  FS1R's 45 and FS2's 87).
+  FS1R's 45, FS2's 87 and FS4's 53, of which Duet's 28 FS4B drawings arrived as `Claude`).
 - `start` (optional; owner, 2026-11-18, Dot's R1 report): `"empty"` declares that the
   asset's animation starts from nothing, on purpose: a draw-on, reveal or unrolling asset
   (a check mark drawn on, a cross, an arrow drawn along its arc). Only for `rig: "parts"`,
