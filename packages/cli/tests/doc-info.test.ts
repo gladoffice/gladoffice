@@ -123,3 +123,26 @@ it('setDocumentInfo writes the Info and leaves the other fields', async () => {
     expect(guide.stdout, domain).toContain('company')
   }
 }, 300_000)
+
+it('a .gladdoc and a .gladsheet keep the Info setDocumentInfo writes', async () => {
+  const dir = tempDir()
+  const set = { op: 'setDocumentInfo', title: 'Open plan', company: 'Beta Ltd' }
+  for (const [command, ext, glad] of [
+    ['docs', 'docx', 'gladdoc'],
+    ['sheet', 'xlsx', 'gladsheet'],
+  ] as const) {
+    const path = join(dir, `file.${glad}`)
+    const c = await run(['convert', fixture(dir, ext), path, '--json'])
+    expect(c.code, c.stderr).toBe(0)
+    // the conversion carries the file's Info
+    expect((await run([command, 'read', path, '--json'])).json().detail.info, glad).toEqual(SECRET)
+    const r = await run([command, 'apply', path, '--ops', opsFile(dir, [set]), '--json'])
+    expect(r.code, `${glad}: ${r.stdout}`).toBe(0)
+    const info = { ...SECRET, title: 'Open plan', company: 'Beta Ltd' }
+    expect((await run([command, 'read', path, '--json'])).json().detail.info, glad).toEqual(info)
+    // and back to Office
+    const back = join(dir, `back.${ext}`)
+    expect((await run(['convert', path, back, '--json'])).code).toBe(0)
+    expect(readDocInfo(new Uint8Array(readFileSync(back))), glad).toEqual(info)
+  }
+}, 300_000)

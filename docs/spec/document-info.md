@@ -109,7 +109,7 @@ Editors:
 - `Edit… opens Document properties in the tab` (`apps/web/tests/components/hidden-data-dialog.test.ts`)
 
 CLI (`packages/cli/tests/doc-info.test.ts`): `read reports the Info of docx, xlsx, pptx and
-.glad`, `setDocumentInfo writes the Info and leaves the other fields`.
+.glad`, `setDocumentInfo writes the Info and leaves the other fields`, `a .gladdoc and a .gladsheet keep the Info setDocumentInfo writes`.
 
 E2E (`e2e/web/document-info.spec.ts`, Chromium): `Docs keeps edited Info through save and
 reopen`, `Sheets keeps edited Info through save and reopen`, `Slides keeps edited Info through
