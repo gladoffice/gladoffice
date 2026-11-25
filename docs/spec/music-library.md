@@ -137,6 +137,20 @@ plucks, pad, a round bass and a soft kit, Db major, 112 BPM, 55.7 s, with the ol
 moods, uses and tags. Its stored mix carries the gate's common gain (−0.67 dB), so it sits at
 the library level; its name and description come with the next translation batch.
 
+**Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
+"video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
+video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
+style id) and enters through the same `--add` with the same gate, author and normalising; the
+gate refuses any other `collection` value (`unknown collection <value>`). Its near-duplicate
+check (step 3) runs against the library's pieces of its style, the main library's and the
+shard's alike, and its name must be free across both. `writeIndex` writes it into the shard
+(Served files, `video/`), never into the main catalogue; its file is in `pieces/` as every
+piece's. A full import keeps the shard: its pieces whose ids the source's jobs do not have stay
+with their files, entries and descriptions, their names reserved before the duplicate-name
+step, so a source piece with such a name is the one renamed; a source job that has a shard id
+imports it again. The classical step, the tags, track names and translations read and write
+the library through `readIndex`/`writeIndex`, which join and split the shard, so each keeps it.
+
 ### Classical pieces
 
 Public-domain works converted from ready encodings or restored from scans (owner, 2026-10-24) follow the import policy of
@@ -315,6 +329,22 @@ have independent dictionary keys in all 21 interface languages. Original styles 
 names; a classical piece never belongs to Background, Genres, Games or World.
 `collection: "classical"` remains available to agent searches. Mood, tempo, instrument,
 Author and the other cross-cutting filters apply to every category.
+
+### Video scores
+
+A second collection (owner decision, 2026-11-25): the soundtracks composed for the video
+templates, `collection: "video-score"` on their catalogue entries. Unlike the Classical
+masterpieces they keep ordinary genre styles (`cinematic`, `corporate`, …) for the facets and
+the near-duplicate check, and they are served in a shard of their own (Served files, `video/`)
+so the main catalogue stays within its budget. In the view, **Video scores** is a top-level
+entry of its own after Classical masterpieces (its label `collection_video-score`); browsing
+(no search) All music, a group, a region or a style lists the main library only, so a genre's
+list and count do not change when the shard loads. A search covers both; there a video score's
+style cell reads `{category} › {style}` with Video scores as the category, so it is told apart
+from the genre's own pieces. The agent search and the background music picker cover both and
+return `collection: "video-score"` for these pieces; `collection` takes `video-score` to find
+only them. Home's piece count is the main catalogue's, the count of All music.
+
 Styles with the same name share their translated label, but remain distinct values.
 Outside the nested desktop navigation, style labels include the parent category when
 both styles share a label (`{category} › {style}`). This includes All music, search results
@@ -340,7 +370,7 @@ the browser uses:
 | key, mode, meter | from the score: "C minor", `minor`, "4/4"                                                                               |
 | bpm              | the main tempo: the BPM (a whole number) that holds for the most beats of the form                                      |
 | seconds          | the form's length through the tempo map (bar tempos, ramps, mid-bar changes, fermatas; no reverb tail), to 0.1 s        |
-| collection       | `classical` for the Classical masterpieces, else none                                                                   |
+| collection       | `classical` for the Classical masterpieces, `video-score` for the Video scores, else none                               |
 
 **Places.** Searches like "Chinese", "Japanese", "Korean", "Irish" or "Brazilian" must find
 music (owner). Every world style names its places, each with a name and the word for its
@@ -375,7 +405,16 @@ Korea).
   every interface language (Tags and search words);
 - `i18n/<lang>.json`: names and descriptions in `fr`, `zh`, `zh-TW`, `es`, `ja` and `ko`
   (the template text languages, template-semantics.md, Translations); zh-TW is generated
-  from zh with `tools/zh-tw.mjs`'s converter, never translated.
+  from zh with `tools/zh-tw.mjs`'s converter, never translated;
+- `video/`: the Video scores shard (Collections, Video scores): `video/catalog.json`,
+  `video/search.json` and `video/i18n/<lang>.json`, shaped as the main files and holding the
+  collection's pieces alone. The shard's catalogue has its own `authors` and `nameLangs` and an
+  empty `styles` (every style, also one only the shard uses, is in the main catalogue). Its
+  names and descriptions are in its own names files, not the main ones, so the main names files
+  keep their budget for the main library. The main catalogue names each shard,
+  `"shards":[{"collection":"video-score","path":"video/","pieces":204}]` (absent when there is
+  none), so the view shows the entry and its count before the shard loads and every reader
+  finds the shard's files from the catalogue alone.
 
 A build with `GLADOFFICE_MUSIC_URL` (the library's own origin, an R2 bucket with a custom
 domain; not used in Alpha, whose deploy keeps the library on the template site (owner, 2026-11-12); architecture.md, Build and hosting, Hosting) serves the library
@@ -413,14 +452,29 @@ dist-music, else beside the template files`, `apps/web/tests/template-site.test.
   Games filter opens or when a tag is chosen (an address with `tag=`), and the reader's
   names file with the first non-empty search (also when the interface language has one,
   for the list); the agent search always reads both; a piece loads when it is previewed or opened.
+- The shard's catalogue loads only when the view needs it: Video scores is chosen (also from
+  an address, `style=video-score`), a search is typed, or a filter is chosen (the entry's count
+  then follows them); until then the entry shows the main catalogue's `pieces` count. Once it
+  is in, its search data and names load with the main ones, when they are needed. The agent
+  search (and so the background music picker) reads the main files and the shard's.
+- **Lookup by id.** `LibraryFiles.find(id)` (`src/files.ts`) is the one way a piece id becomes
+  its catalogue entry: the main catalogue first, the shard's only when the id is not there.
+  The library view, Home's piece links, the workspace control tool, the video editor's template
+  music and agent audio, a clip's tempo and the CLI's `music` commands and template renders
+  use it. `catalog({ shards: true })`, `search({ shards: true })` and `names(…, { shards: true
+})` give the main files joined with the shard's (`withShards`, `src/catalog.ts`). A Node
+  reader of the files on disk (the CLI's tempo lookup, the template validator) reads the
+  shards the main catalogue names (`shards[].path`) beside it.
 - Budgets (Brotli quality 11, each file alone, `LIBRARY_BUDGETS` in
   `scripts/budgets.mjs`): `catalog.json` below 64 KiB, `search.json` below 96 KiB, each
   `i18n/<lang>.json` below 128 KiB, each `terms/<lang>.json` below 16 KiB. Sized for about 2,000 pieces; never raised to fit
-  growth.
+  growth. A shard's files have the same ceilings, each file alone (`video/catalog.json` below
+  64 KiB, `video/search.json` below 96 KiB, each `video/i18n/<lang>.json` below 128 KiB).
 - `check-web-build` fails when a chunk of either build holds library content (anything
   under `packages/music-library/library/` or `translations/`), when the built library
   (`dist-music/`, or the template files' `music/`) has no `catalog.json`, or when a
-  catalogue piece's file is missing, and prints the sizes.
+  catalogue piece's file is missing (a shard's pieces included), or a file, a shard's too, is
+  over its budget, and prints the sizes.
 
 ## Library view
 
@@ -449,7 +503,8 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   Changing the sort resets scrolling and the visible page. Keyboard users can Tab to
   the dropdown and choices, Enter/Space selects, and Escape closes it and returns focus.
 - **Left:** All music, then **Classical masterpieces** (when the catalogue has any),
-  with its own period subcategories, then the styles grouped by group (Background, Genres, Games, World) and, inside
+  with its own period subcategories, then **Video scores** (when the catalogue names the
+  shard; Collections, Video scores), then the styles grouped by group (Background, Genres, Games, World) and, inside
   World, by region, each with its count. Choosing the collection, a group, a region
   or a style limits the list to it. On phones (below 720 px) the column becomes a
   horizontal row of chips above the list.
@@ -528,14 +583,14 @@ bookmarked, shared or opened in a new tab: `#/music-library?<parameters>`. The
 parameters use the agent tool's names (Agent tools) and stable ids, never localized
 labels:
 
-| parameter                                             | value                                                               |
-| ----------------------------------------------------- | ------------------------------------------------------------------- |
-| `q`                                                   | the search text (`+` for a space)                                   |
-| `style`                                               | the left column's choice: a style id, a group (`world`) or a region |
-| `mood`, `use`, `tag`, `instrument`, `place`, `author` | the chosen values, comma-separated (`mood=calm,dark`)               |
-| `tempo`, `length`                                     | the chosen bands, comma-separated                                   |
-| `loop`                                                | `1` for Loops only                                                  |
-| `sort`                                                | `default`, `name`, `author`, `length` or `tempo`                    |
+| parameter                                             | value                                                                              |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `q`                                                   | the search text (`+` for a space)                                                  |
+| `style`                                               | the left column's choice: a style id, a group (`world`), a region or `video-score` |
+| `mood`, `use`, `tag`, `instrument`, `place`, `author` | the chosen values, comma-separated (`mood=calm,dark`)                              |
+| `tempo`, `length`                                     | the chosen bands, comma-separated                                                  |
+| `loop`                                                | `1` for Loops only                                                                 |
+| `sort`                                                | `default`, `name`, `author`, `length` or `tempo`                                   |
 
 - Defaults are omitted: no search, All music, no filters and the viewer's starting sort,
   Popularity, give the bare `#/music-library`. Parameters come in the table's order and
@@ -640,6 +695,8 @@ happy` found nothing while those pieces are tagged playful and light), `detail.i
 - `music_library_open { id, activate? }` (edit): opens a copy of the piece in a new music
   tab and waits until the editor has started, `{ tabId, kind, title }`; then
   `tab_inspect`/`tab_execute` with `music_read` and `music_apply` edit it.
+- Both read the Video scores shard as well (Served files, Lookup by id): `collection:
+["video-score"]` finds only them, and their results carry `collection: "video-score"`.
 
 ## Tags and search words
 
@@ -946,6 +1003,8 @@ Import (`packages/music-library/tests/import.test.ts`):
 - `import writes files that parse and serialize to the same bytes`
 - `import --add takes new pieces into the library as it stands and keeps every other piece`
 - `import reads Duet's report, names a piece's author from its MODEL and replaces a piece of the same id`
+- `import writes a video score into the shard and checks it against the main library and the shard`
+- `a full import keeps the shard's pieces its jobs do not have`
 
 Classical pieces (`packages/music-library/tests/classical.test.ts`):
 
@@ -1006,6 +1065,13 @@ Files (`packages/music-library/tests/catalog.test.ts`):
 - `library files stay within their Brotli budgets`
 - `the catalogue leaves the tags to search.json, and the agent search reads them from there`
 - `library URLs follow the template files in a build and the package otherwise`
+
+Video scores shard (`packages/music-library/tests/shard.test.ts`):
+
+- `a shard piece is found by id, the shard loaded only then`
+- `the agent search covers the shard and tells video scores apart by collection`
+- `Video scores is a category of its own, its shard loaded when chosen`
+- `browsing leaves video scores to their category; a search finds them with the category in the style`
 
 Translations (`packages/music-library/tests/translations.test.ts`):
 

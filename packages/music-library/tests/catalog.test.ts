@@ -15,6 +15,11 @@ import { queryLibrary } from '../src/query'
 const root = join(import.meta.dirname, '..', 'library')
 const at = (path: string) => join(root, path)
 const catalog = JSON.parse(readFileSync(at('catalog.json'), 'utf8')) as LibraryCatalog
+/** the shards' catalogues (Served files, `video/`), each with its folder */
+const shards = (catalog.shards ?? []).map((shard) => ({
+  path: shard.path,
+  catalog: JSON.parse(readFileSync(at(`${shard.path}catalog.json`), 'utf8')) as LibraryCatalog,
+}))
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -115,24 +120,32 @@ describe('library files', () => {
 
   it('the catalogue lists every piece file and nothing else', () => {
     const files = readdirSync(at('pieces')).sort()
-    expect(files).toEqual(catalog.pieces.map((piece) => `${piece.id}.gladmusic`).sort())
-    expect(new Set(catalog.pieces.map((piece) => piece.id)).size).toBe(catalog.pieces.length)
-    expect(new Set(catalog.pieces.map((piece) => piece.name.toLowerCase())).size).toBe(
-      catalog.pieces.length,
-    )
+    const all = [catalog, ...shards.map((shard) => shard.catalog)]
+    const pieces = all.flatMap((c) => c.pieces)
+    expect(files).toEqual(pieces.map((piece) => `${piece.id}.gladmusic`).sort())
+    expect(new Set(pieces.map((piece) => piece.id)).size).toBe(pieces.length)
+    // names are unique across the main library and its shards
+    expect(new Set(pieces.map((piece) => piece.name.toLowerCase())).size).toBe(pieces.length)
     const styles = new Set(catalog.styles.map((style) => style.id))
-    for (const piece of catalog.pieces.filter((_, i) => i % 50 === 0)) {
-      const path = at(`pieces/${piece.id}.gladmusic`)
-      expect(statSync(path).size).toBe(piece.bytes)
-      const doc = parseMusicFile(readFileSync(path))
-      expect({ title: doc.meta.title, composer: doc.meta.composer }).toEqual({
-        title: piece.name,
-        composer: catalog.authors[piece.author],
-      })
-      expect(styles.has(piece.style)).toBe(true)
-    }
+    for (const c of all)
+      for (const piece of c.pieces.filter((_, i) => i % 50 === 0)) {
+        const path = at(`pieces/${piece.id}.gladmusic`)
+        expect(statSync(path).size).toBe(piece.bytes)
+        const doc = parseMusicFile(readFileSync(path))
+        expect({ title: doc.meta.title, composer: doc.meta.composer }).toEqual({
+          title: piece.name,
+          composer: c.authors[piece.author],
+        })
+        expect(styles.has(piece.style)).toBe(true)
+      }
     for (const lang of catalog.nameLangs)
       expect(existsSync(at(`i18n/${lang}.json`)), lang).toBe(true)
+    for (const { path, catalog: shard } of shards) {
+      expect(shard.pieces.every((piece) => piece.collection === 'video-score')).toBe(true)
+      for (const lang of shard.nameLangs)
+        expect(existsSync(at(`${path}i18n/${lang}.json`)), lang).toBe(true)
+    }
+    expect(catalog.pieces.some((piece) => piece.collection === 'video-score')).toBe(false)
   })
 
   it('library files stay within their Brotli budgets', () => {
@@ -142,6 +155,11 @@ describe('library files', () => {
       ...catalog.nameLangs.map((l) => `i18n/${l}.json`),
       'terms/en.json',
       'terms/zh.json',
+      ...shards.flatMap(({ path, catalog: shard }) => [
+        `${path}catalog.json`,
+        `${path}search.json`,
+        ...shard.nameLangs.map((l) => `${path}i18n/${l}.json`),
+      ]),
     ]
     for (const path of files) {
       const size = brotliCompressSync(readFileSync(at(path)), {

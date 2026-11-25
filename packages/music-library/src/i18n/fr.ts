@@ -32,6 +32,7 @@ export default {
   styles: 'Styles',
   allMusic: 'Tous les morceaux',
   collection_classical: 'Chefs-d’œuvre classiques',
+  'collection_video-score': 'Video scores',
   'style_classical:baroque': 'Baroque (vers 1600–1750)',
   'style_classical:classical-era': 'Époque classique (vers 1750–1820)',
   'style_classical:romantic': 'Romantisme (vers 1820–1910)',

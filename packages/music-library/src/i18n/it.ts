@@ -32,6 +32,7 @@ export default {
   styles: 'Stili',
   allMusic: 'Tutta la musica',
   collection_classical: 'Capolavori classici',
+  'collection_video-score': 'Video scores',
   'style_classical:baroque': 'Barocco (ca. 1600–1750)',
   'style_classical:classical-era': 'Classicismo (ca. 1750–1820)',
   'style_classical:romantic': 'Romanticismo (ca. 1820–1910)',

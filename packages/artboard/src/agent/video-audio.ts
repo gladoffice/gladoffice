@@ -19,10 +19,10 @@ export async function libraryPieceAudio(id: string, seconds?: number): Promise<R
     import('@gladoffice/music/audio-encode'),
   ])
   const files = new LibraryFiles()
-  // the piece is fetched beside the catalog, not after it
-  const [catalog, text] = await Promise.all([files.catalog(), files.piece(id)])
-  const meta = catalog.pieces.find((p) => p.id === id)
-  if (!meta) throw new Error(`no music library piece "${id}"`)
+  // the piece is fetched beside its entry, not after it (a video score's from its shard)
+  const [found, text] = await Promise.all([files.find(id), files.piece(id)])
+  if (!found) throw new Error(`no music library piece "${id}"`)
+  const meta = found.piece
   const doc = readMusicText(text)
   const player = new PreviewPlayer()
   try {

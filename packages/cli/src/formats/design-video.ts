@@ -236,13 +236,20 @@ export function videoHints(doc: ArtboardDocument): IssueDraft[] {
   return out
 }
 
-/** the music library's tempos, when the library is here (a checkout, or GLADOFFICE_MUSIC_LIBRARY) */
+/**
+ * the music library's tempos, when the library is here (a checkout, or GLADOFFICE_MUSIC_LIBRARY),
+ * the shards' pieces too (docs/spec/music-library.md, Served files, `video/`)
+ */
 function libraryTempos(env: NodeJS.ProcessEnv) {
   const dir = musicLibraryDir(env)
   const file = dir ? join(dir, 'catalog.json') : null
-  if (!file || !existsSync(file)) return undefined
+  if (!dir || !file || !existsSync(file)) return undefined
+  type Catalog = { pieces: []; shards?: { path: string }[] }
   try {
-    return tempoLookup((JSON.parse(readFileSync(file, 'utf8')) as { pieces: [] }).pieces)
+    const read = (path: string) => JSON.parse(readFileSync(path, 'utf8')) as Catalog
+    const main = read(file)
+    const shards = (main.shards ?? []).map((s) => read(join(dir, s.path, 'catalog.json')))
+    return tempoLookup([main, ...shards].flatMap((catalog) => catalog.pieces))
   } catch {
     return undefined
   }

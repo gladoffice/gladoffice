@@ -38,6 +38,7 @@ export const en = {
   styles: 'Styles',
   allMusic: 'All music',
   collection_classical: 'Classical masterpieces',
+  'collection_video-score': 'Video scores',
   'style_classical:baroque': 'Baroque (c. 1600–1750)',
   'style_classical:classical-era': 'Classical era (c. 1750–1820)',
   'style_classical:romantic': 'Romantic (c. 1820–1910)',
