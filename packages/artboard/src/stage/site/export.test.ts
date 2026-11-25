@@ -8,6 +8,12 @@ import { exportHtmlFiles, htmlPageFiles } from '../../export/html/bundle'
 import { withStage } from './export'
 import { readStageData, type StageData } from './runtime'
 
+// the kinds' own stills need a canvas (the road) or are SVG kept inline (the strip)
+vi.mock('../load', async () => {
+  const { placeholderKind } = await import('../placeholder')
+  return { loadStageKind: async () => placeholderKind }
+})
+
 function deck(): ArtboardDocument {
   const doc = { ...createDocument({ width: 800, height: 450 }), kind: 'deck' as const }
   doc.pages = [0, 1, 2].map((i) => ({
@@ -48,6 +54,8 @@ describe('the stage in the HTML export', () => {
     const data = readStageData(new DOMParser().parseFromString(html, 'text/html'))!
     expect(data).toMatchObject({ host: 'deck', width: 800, height: 450, stage: doc.stage })
     expect(data.stops.map((s) => s.id)).toEqual([doc.pages[0]!.id, doc.pages[2]!.id])
+    // the shown slides' fills, painted under the live layer
+    expect(data.fills).toEqual(['#ffffff', '#ffffff'])
 
     // a single file inlines the runtime
     const single = await withStage(

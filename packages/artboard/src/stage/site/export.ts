@@ -14,6 +14,7 @@ import { pageShot, type StageShot } from '../shot'
 import { withStill } from '../still'
 import type { StageData } from './runtime'
 import { dataUrlBytes } from '../../sound/sounds'
+import { fillToCss } from '../../utils/fills'
 
 /** the CSS of a page with a stage: the live layer replaces the slides' stills and fills */
 const STAGE_CSS =
@@ -92,6 +93,10 @@ export async function withStage(
         stops: stageStops(doc),
         width: doc.width,
         height: doc.height,
+        // the slides' fills, painted under the live layer (their own turn transparent)
+        fills: stageStops(doc).map((s) =>
+          fillToCss(doc.pages.find((p) => p.id === s.id)!.background),
+        ),
       }
       out.set('index.html', before(html, /<\/body>/i, tail(data, await runtime(doc.stage.kind))))
     }
