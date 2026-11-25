@@ -213,3 +213,13 @@ describe('the version history chunk', () => {
       expect(sharedLibraryChunk(`/repo/apps/web/src/${file}`), file).toBeUndefined()
   })
 })
+
+describe("PDF's idle part", () => {
+  it('the font subsetter and the PDFium worker client are one chunk, and nothing else joins it', () => {
+    expect(sharedLibraryChunk('/repo/packages/pdf-text/src/subset.ts')).toBe('pdf-idle')
+    expect(sharedLibraryChunk('/repo/apps/pdf/src/engine/pdfium/worker-client.ts')).toBe('pdf-idle')
+    expect(sharedLibraryChunk('/repo/apps/pdf/src/engine/pdfium/pdfium.worker.ts')).toBeUndefined()
+    expect(sharedLibraryChunk('/repo/apps/pdf/src/app/render/pageMirror.ts')).toBeUndefined()
+    expect(sharedLibraryChunk('/repo/packages/fonts/src/index.ts')).not.toBe('pdf-idle')
+  })
+})
