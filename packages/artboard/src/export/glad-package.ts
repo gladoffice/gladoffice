@@ -14,6 +14,8 @@ import type { ArtboardDocument } from '../types'
 import { GLADOFFICE_MIME } from './formats'
 import { parseGladOfficeFile, serializeDoc } from './gladoffice-file'
 import { GLAD_DOC_KINDS } from './glad-schema'
+import { docFontsOf } from './glad-fonts'
+import type { EmbedFace, FontEmbedSetting } from '@gladoffice/platform/font-embed'
 
 /** A media type, its extension (one each way, so a `data:` URL comes back exactly) and
  * whether the format is compressed already (stored, not deflated). */
@@ -118,4 +120,17 @@ export async function readGlad(bytes: Uint8Array): Promise<ArtboardDocument> {
     return file && type ? `"data:${type};base64,${toBase64(file)}"` : whole
   })
   return parseGladOfficeFile(text)
+}
+
+/**
+ * A `.glad` file with `setting` stored and `faces` as its embedded fonts (docs/spec/
+ * font-embedding.md, 5; the CLI's `--embed-fonts`): every face it carried before is replaced.
+ */
+export async function embedGladFonts(
+  bytes: Uint8Array,
+  faces: readonly EmbedFace[],
+  setting: FontEmbedSetting,
+): Promise<Uint8Array> {
+  const doc = await readGlad(bytes)
+  return writeGlad({ ...doc, fonts: docFontsOf(setting, faces) })
 }

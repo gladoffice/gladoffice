@@ -3,7 +3,8 @@
  * A `.glad` document's `fonts` (schema 5; docs/spec/font-embedding.md, 5, and
  * docs/format/glad.md, Embedded fonts): the stored setting and the faces the file carries.
  */
-import { FACE_STYLES } from '@gladoffice/platform/font-embed'
+import { FACE_STYLES, type EmbedFace, type FontEmbedSetting } from '@gladoffice/platform/font-embed'
+import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import type { DocFonts } from '../types-fonts'
 
 /** a face's source once the package's media are read back: a TrueType or OpenType data URL */
@@ -51,3 +52,22 @@ export function sanitizeFonts(raw: Record<string, unknown>): void {
 /** `fonts` that say nothing: no embedding, subsetting on, the default choice, no faces */
 export const isDefaultFonts = (fonts: DocFonts | undefined): boolean =>
   !fonts || (!fonts.embed && fonts.subset !== false && !fonts.families && !fonts.files?.length)
+
+/** A TrueType or OpenType (CFF) face, by its first four bytes. */
+const fontType = (bytes: Uint8Array) =>
+  String.fromCharCode(...bytes.subarray(0, 4)) === 'OTTO' ? 'font/otf' : 'font/ttf'
+
+/** The document's `fonts` for a setting and the faces a save writes with it. */
+export function docFontsOf(setting: FontEmbedSetting, faces: readonly EmbedFace[]): DocFonts {
+  const files = (setting.embed ? faces : []).map(({ family, style, bytes }) => ({
+    family,
+    style,
+    src: bytesToDataUrl(bytes, fontType(bytes)),
+  }))
+  return {
+    embed: setting.embed,
+    subset: setting.subset,
+    ...(setting.families ? { families: [...setting.families] } : {}),
+    ...(files.length ? { files } : {}),
+  }
+}

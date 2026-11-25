@@ -7,18 +7,19 @@
  */
 import {
   DEFAULT_FONT_EMBED_SETTING,
+  sameFontEmbedSetting,
   type EmbedFace,
   type FaceStyle,
   type FontEmbedSetting,
   type FontEmbedState,
   type FontUse,
 } from '@gladoffice/platform/font-embed'
-import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import type { editor as editorStore } from '../store/editorStore.svelte'
 import type { ArtboardDocument } from '../types'
 import type { DocFonts } from '../types-fonts'
 import { usage } from './embed'
 import { storedFaces } from './deck-fonts'
+import { docFontsOf } from '../export/glad-fonts'
 
 /** the artboard editor's store, as components hold it */
 type Editor = Pick<typeof editorStore, 'documentNow' | 'mapDocument' | 'dirty'>
@@ -55,24 +56,15 @@ export async function fontEmbedState(editor: Pick<Editor, 'documentNow'>): Promi
   return { rows: await fontEmbedRows(fontUses(doc), storedFaces()), setting: settingOf(doc.fonts) }
 }
 
-const sameSetting = (a: FontEmbedSetting, b: FontEmbedSetting) =>
-  a.embed === b.embed &&
-  a.subset === b.subset &&
-  JSON.stringify(a.families) === JSON.stringify(b.families)
-
 /**
  * Store a new setting in the document (Save As, Document properties): a change to the
  * document, so it is unsaved, but not an undo step.
  */
 export function setFontEmbedSetting(editor: Editor, setting: FontEmbedSetting): void {
-  if (sameSetting(settingOf(editor.documentNow.fonts), setting)) return
+  if (sameFontEmbedSetting(settingOf(editor.documentNow.fonts), setting)) return
   editor.mapDocument(
     (doc) => {
-      doc.fonts = {
-        embed: setting.embed,
-        subset: setting.subset,
-        ...(setting.families ? { families: [...setting.families] } : {}),
-      }
+      doc.fonts = docFontsOf(setting, [])
     },
     { noHistory: true },
   )
@@ -86,21 +78,11 @@ async function facesFor(doc: ArtboardDocument, setting: FontEmbedSetting): Promi
   return (await embedFaces(fontUses(doc), storedFaces(), setting)).faces
 }
 
-/** A TrueType or OpenType (CFF) face, by its first four bytes. */
-const fontType = (bytes: Uint8Array) =>
-  String.fromCharCode(...bytes.subarray(0, 4)) === 'OTTO' ? 'font/otf' : 'font/ttf'
-
 /** The document as a `.glad` save writes it: its setting with the faces it chooses. */
 export async function gladWithFonts(doc: ArtboardDocument): Promise<ArtboardDocument> {
   if (!doc.fonts) return doc
-  const { files: _held, ...fonts } = doc.fonts
-  const faces = await facesFor(doc, settingOf(fonts))
-  const files = faces.map(({ family, style, bytes }) => ({
-    family,
-    style,
-    src: bytesToDataUrl(bytes, fontType(bytes)),
-  }))
-  return { ...doc, fonts: { ...fonts, ...(files.length ? { files } : {}) } }
+  const setting = settingOf(doc.fonts)
+  return { ...doc, fonts: docFontsOf(setting, await facesFor(doc, setting)) }
 }
 
 /**

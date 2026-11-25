@@ -6,7 +6,7 @@ import { strFromU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import Ajv2020 from 'ajv/dist/2020'
 import { toBase64 } from '@gladoffice/platform/base64'
-import { readGlad, writeGlad } from './glad-package'
+import { embedGladFonts, readGlad, writeGlad } from './glad-package'
 import { GLADOFFICE_MIME } from './formats'
 import { gladSchema } from './glad-schema'
 import { createDocument, createText } from '../utils/factory'
@@ -66,6 +66,21 @@ describe('.glad embedded fonts', () => {
     expect((await readGlad(bytes)).fonts).toEqual(fontDoc().fonts)
     const validate = new Ajv2020({ strict: true, allowUnionTypes: true }).compile(gladSchema())
     expect(validate(document), JSON.stringify(validate.errors)).toBe(true)
+    // the CLI's writer replaces the faces a file carries
+    const setting = { embed: true, subset: false, families: ['Test Sans'] }
+    const again = json(
+      await embedGladFonts(
+        bytes,
+        [{ family: 'Test Sans', style: 'italic', bytes: ttf, stored: false }],
+        setting,
+      ),
+    )
+    expect(again.fonts).toEqual({
+      embed: true,
+      subset: false,
+      families: ['Test Sans'],
+      files: [{ family: 'Test Sans', style: 'italic', src: NAME }],
+    })
   })
 
   it('a .glad without fonts is written as schema 4', async () => {
