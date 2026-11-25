@@ -35,7 +35,7 @@ import {
   type WorkbookStyleEdit,
 } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import { writeChecked } from '../fs'
-import { cellKey, changedFormulas, type SheetCell } from './formula-dependents'
+import { cellKey, changedFormulas, engineGap, type SheetCell } from './formula-dependents'
 import { formulaSyntaxError } from './formula-syntax'
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
@@ -47,7 +47,13 @@ import {
   styleHasThemeColor,
   flattenThemeColors,
 } from './xlsx-read'
-import { list, movesValues, storedFormulaCells, evaluateFormulas } from './xlsx-formulas'
+import {
+  list,
+  movesValues,
+  storedFormulaCells,
+  evaluateFormulas,
+  type StoredFormulaCell,
+} from './xlsx-formulas'
 
 // ── writing ────────────────────────────────────────────────────────────
 
@@ -398,7 +404,7 @@ export async function writeWorkbook(
     )
   }
   await writeChecked(outputPath, first.buffer)
-  const base = {
+  const base: Pick<WriteOutcome, 'cells' | 'formulas' | 'notes'> = {
     cells: edits.length,
     formulas: edits.filter((e) => e.cell.formula).length,
     ...(notes.length ? { notes } : {}),
@@ -411,7 +417,7 @@ export async function writeWorkbook(
     }
   }
   try {
-    const formulaCells = await storedFormulaCells(outputPath, renames)
+    const { cells: formulaCells, date1904 } = await storedFormulaCells(outputPath, renames)
     if (formulaCells.length === 0) return { ...base, cachedValues: true }
     const evaluated = await evaluateFormulas(outputPath, formulaCells, renames)
     if (evaluated.values.length === 0) {
@@ -422,17 +428,41 @@ export async function writeWorkbook(
           'the engine returned no results for the written formulas; the file recalculates on open',
       }
     }
-    // An unsupported formula the edits cannot have changed keeps its stored value.
-    const unsupported = [...evaluated.uncached, ...evaluated.unparsed]
-    const stale = movesValues(structuralOps, plan)
-      ? new Set(unsupported.map(cellKey))
-      : changedFormulas(
-          unsupported,
-          formulaCells,
-          edits.filter((e) => e.writeValue),
-          renames,
-        )
-    const kept = new Set(unsupported.map(cellKey).filter((k) => !stale.has(k)))
+    // a formula this batch wrote
+    const written = new Set(
+      edits
+        .filter((e) => e.cell.formula)
+        .map((e) => cellKey({ sheetName: e.sheetName, row: e.row, column: e.column })),
+    )
+    const dirty = (cells: readonly SheetCell[]) =>
+      movesValues(structuralOps, plan)
+        ? new Set(cells.map(cellKey))
+        : changedFormulas(
+            cells,
+            formulaCells,
+            edits.filter((e) => e.writeValue),
+            renames,
+          )
+    // A stored result is replaced only by one the engine computes: a formula the batch did
+    // not write keeps a stored non-error result where the engine answers an error or is
+    // known to get it wrong (docs/spec/ai.md, Stored results the engine cannot compute).
+    const wrong = wrongResults(formulaCells, evaluated, written, date1904)
+    const wrongDirty = dirty(wrong)
+    const kept = new Set(wrong.map(cellKey))
+    notes.push(
+      ...keptValuesNotes(
+        wrong.filter((c) => !wrongDirty.has(cellKey(c))),
+        wrong.filter((c) => wrongDirty.has(cellKey(c))),
+      ),
+    )
+    if (notes.length) base.notes = notes
+    // Any other unsupported formula the edits cannot have changed keeps what it stores;
+    // a changed one is left without a result for Excel to compute on open.
+    const unsupported = [...evaluated.uncached, ...evaluated.unparsed].filter(
+      (c) => !kept.has(cellKey(c)),
+    )
+    const stale = dirty(unsupported)
+    for (const c of unsupported) if (!stale.has(cellKey(c))) kept.add(cellKey(c))
     const values = evaluated.values
       .map((sheet) => ({
         ...sheet,
@@ -447,11 +477,6 @@ export async function writeWorkbook(
     const uncached = a1(evaluated.uncached)
     const unparsed = a1(evaluated.unparsed)
     // a formula this batch wrote that points at a missing sheet or cell
-    const written = new Set(
-      edits
-        .filter((e) => e.cell.formula)
-        .map((e) => cellKey({ sheetName: e.sheetName, row: e.row, column: e.column })),
-    )
     const failing = evaluated.errorCells.filter((c) => written.has(cellKey(c)))
     const broken = failing
       .filter((c) => c.error === '#REF!')
@@ -502,5 +527,75 @@ export async function writeWorkbook(
   }
 }
 
+/** An error result Excel can store (a text result that spells one is rare enough to count). */
+const EXCEL_ERROR =
+  /^#(?:NULL!|DIV\/0!|VALUE!|REF!|NAME\?|NUM!|N\/A|GETTING_DATA|SPILL!|CALC!|FIELD!|BLOCKED!|CONNECT!|BUSY!|UNKNOWN!)$/
+
+/**
+ * Formulas the batch did not write whose stored result is not an error while the engine
+ * answers an error, or which are in a case the engine gets wrong (engineGap), with why:
+ * the case, or the engine's error.
+ */
+function wrongResults(
+  formulaCells: readonly StoredFormulaCell[],
+  evaluated: {
+    uncached: readonly SheetCell[]
+    unparsed: readonly SheetCell[]
+    errorCells: readonly (SheetCell & { error: string })[]
+  },
+  written: ReadonlySet<string>,
+  date1904: boolean,
+): (SheetCell & { reason: string })[] {
+  const errors = new Map([
+    ...evaluated.errorCells.map((c) => [cellKey(c), c.error] as const),
+    ...evaluated.uncached.map((c) => [cellKey(c), 'a function the engine lacks'] as const),
+    ...evaluated.unparsed.map((c) => [cellKey(c), '#ERROR!'] as const),
+  ])
+  const out: (SheetCell & { reason: string })[] = []
+  for (const c of formulaCells) {
+    const key = cellKey(c)
+    if (written.has(key) || c.stored === null || EXCEL_ERROR.test(String(c.stored))) continue
+    const reason = engineGap(c.formula, date1904) ?? errors.get(key)
+    if (reason) out.push({ sheetName: c.sheetName, row: c.row, column: c.column, reason })
+  }
+  return out
+}
+
+/** At most this many cells are named in a kept-value warning; the count covers the rest. */
+const KEPT_LISTED = 10
+
+function keptValuesNotes(
+  kept: readonly (SheetCell & { reason: string })[],
+  stale: readonly (SheetCell & { reason: string })[],
+): { code: string; message: string }[] {
+  const named = (cells: readonly (SheetCell & { reason: string })[]) =>
+    cells
+      .slice(0, KEPT_LISTED)
+      .map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)} (${c.reason})`)
+      .join(', ') + (cells.length > KEPT_LISTED ? ` and ${cells.length - KEPT_LISTED} more` : '')
+  return [
+    ...(kept.length
+      ? [
+          {
+            code: 'stored_value_kept',
+            message: `kept the stored result of ${kept.length} formula(s) the local engine cannot compute: ${named(kept)}; Excel and the GladOffice Sheets editor calculate them (README, Formula engine limits)`,
+          },
+        ]
+      : []),
+    ...(stale.length
+      ? [
+          {
+            code: 'stale_kept_value',
+            message: `kept the stored result of ${stale.length} formula(s) the local engine cannot compute although this batch changed cells they may read: ${named(stale)}; the results may be out of date until Excel or GladOffice recalculates the file on open`,
+          },
+        ]
+      : []),
+  ]
+}
+
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const XLSX_WRITE_WARNING_CODES = ['theme_colors_flattened'] as const
+export const XLSX_WRITE_WARNING_CODES = [
+  'theme_colors_flattened',
+  'stored_value_kept',
+  'stale_kept_value',
+] as const
