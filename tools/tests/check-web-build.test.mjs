@@ -33,6 +33,7 @@ import {
   packageFolderOpeningErrors,
   platformEntryErrors,
   audioEffectOpeningErrors,
+  svgFontEmbedOpeningErrors,
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
   preloadErrors,
@@ -234,6 +235,33 @@ test("Audio's first open holds no effect Worker", () => {
     }).join(),
     /effect Worker/,
   )
+})
+
+test('SVG first open holds no font embedding list', () => {
+  const preload = { opening: { svg: ['assets/index-ab12.js'] } }
+  const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
+  assert.deepEqual(svgFontEmbedOpeningErrors(preload, report('apps/svg/src/utils/text-fonts.ts')), [])
+  assert.match(
+    svgFontEmbedOpeningErrors(preload, report('apps/svg/src/utils/font-embed-keys.ts')).join(),
+    /font embedding list/,
+  )
+})
+
+test('SVG first open holds no inspector tab but Properties', () => {
+  const preload = { opening: { svg: ['assets/index-ab12.js'] } }
+  const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
+  assert.deepEqual(
+    svgFontEmbedOpeningErrors(
+      preload,
+      report('apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte'),
+    ),
+    [],
+  )
+  for (const panel of ['LayersPanel/LayersPanel', 'BonesPanel/BonesPanel', 'SwatchesPanel/SwatchesPanel'])
+    assert.match(
+      svgFontEmbedOpeningErrors(preload, report(`apps/svg/src/components/${panel}.svelte`)).join(),
+      /inspector tab/,
+    )
 })
 
 test('the middle-click chunk is in no first open', () => {

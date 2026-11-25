@@ -38,7 +38,8 @@
   import { getEditor } from '../../store/editor.svelte'
   import { format as formatString } from '@gladoffice/i18n'
   import type { EmbedFontRow, FontEmbedSetting } from '@gladoffice/platform/font-embed'
-  import { EMBED_LIST_KEYS, firstFamily, loadFontEmbedList } from '../../utils/text-fonts'
+  import { firstFamily } from '../../utils/text-fonts'
+  import { EMBED_LIST_KEYS, loadFontEmbedList } from '../../utils/font-embed-keys'
   import { escapeMarkup } from '@gladoffice/platform/escape'
   import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 

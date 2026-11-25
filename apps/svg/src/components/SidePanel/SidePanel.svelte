@@ -1,13 +1,19 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { tabListKeydown } from '@gladoffice/ui/tab-keys'
+  import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
   import { getEditor } from '../../store/editor.svelte'
 
-  import BonesPanel from '../BonesPanel/BonesPanel.svelte'
   import Icon from '../Icon.svelte'
-  import LayersPanel from '../LayersPanel/LayersPanel.svelte'
   import PropertiesPanel from '../PropertiesPanel/PropertiesPanel.svelte'
-  import SwatchesPanel from '../SwatchesPanel/SwatchesPanel.svelte'
+
+  // the tabs other than Properties load when first chosen, not at the editor's opening
+  // (docs/spec/svg-editor.md, Inspector)
+  const panels = {
+    layers: lazyPart(() => import('../LayersPanel/LayersPanel.svelte')),
+    bones: lazyPart(() => import('../BonesPanel/BonesPanel.svelte')),
+    swatches: lazyPart(() => import('../SwatchesPanel/SwatchesPanel.svelte')),
+  }
   const editor = getEditor()
   const { t } = editor
 
@@ -67,11 +73,8 @@
   </div>
   {#if activeTab === 'properties'}
     <PropertiesPanel />
-  {:else if activeTab === 'layers'}
-    <LayersPanel />
-  {:else if activeTab === 'bones'}
-    <BonesPanel />
   {:else}
-    <SwatchesPanel />
+    {@const Panel = panels[activeTab].need()}
+    {#if Panel}<Panel />{/if}
   {/if}
 </aside>
