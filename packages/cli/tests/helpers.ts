@@ -159,6 +159,55 @@ const DECK_TYPES = {
  * The business deck as a real .pptm, .ppsx or .potx: the same parts with the main part's
  * content type PowerPoint writes for that form, saved as `<dir>/<name>.<ext>`.
  */
+const MACRO_TYPES = {
+  docm: [
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
+    'application/vnd.ms-word.document.macroEnabled.main+xml',
+  ],
+  pptm: [DECK_TYPES.pptx, DECK_TYPES.pptm],
+} as const
+
+/**
+ * A .docx or .pptx as the macro-enabled file Office writes (docs/spec/conversions.md, 11): the
+ * main part's macro-enabled content type and a VBA project (a dummy `vbaProject.bin`, never
+ * run) with its relationship, saved as `<dir>/<name>.<ext>`.
+ */
+export function withMacros(
+  source: string,
+  ext: keyof typeof MACRO_TYPES,
+  dir: string,
+  name = 'macros',
+): string {
+  const zip = unzipSync(new Uint8Array(readFileSync(source)))
+  const [plain, macro] = MACRO_TYPES[ext]
+  const types = strFromU8(zip['[Content_Types].xml']!)
+  if (!types.includes(plain)) throw new Error(`${source} has no ${plain} main part`)
+  zip['[Content_Types].xml'] = strToU8(
+    types
+      .replace(plain, macro)
+      .replace(
+        '</Types>',
+        '<Default Extension="bin" ContentType="application/vnd.ms-office.vbaProject"/></Types>',
+      ),
+  )
+  const main = /Type="[^"]*\/officeDocument"[^>]*Target="\/?([^"]+)"|Target="\/?([^"]+)"[^>]*Type="[^"]*\/officeDocument"/.exec(
+    strFromU8(zip['_rels/.rels']!),
+  )!
+  const part = main[1] ?? main[2]!
+  const folder = part.slice(0, part.lastIndexOf('/') + 1)
+  const relsName = `${folder}_rels/${part.slice(folder.length)}.rels`
+  zip[relsName] = strToU8(
+    strFromU8(zip[relsName]!).replace(
+      '</Relationships>',
+      '<Relationship Id="rIdVba1" Type="http://schemas.microsoft.com/office/2006/relationships/vbaProject" Target="vbaProject.bin"/></Relationships>',
+    ),
+  )
+  zip[`${folder}vbaProject.bin`] = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 7, 7, 7])
+  const path = join(dir, `${name}.${ext}`)
+  writeFileSync(path, zipSync(zip))
+  return path
+}
+
 export function deckAs(ext: keyof typeof DECK_TYPES, dir: string, name = 'deck'): string {
   const zip = unzipSync(new Uint8Array(readFileSync(BUSINESS_DECK)))
   const types = strFromU8(zip['[Content_Types].xml']!)

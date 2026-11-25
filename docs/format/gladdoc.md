@@ -43,6 +43,11 @@ only needs the document decodes it to a `.docx`.
 | `media/<16 hex>.<ext>`       | a picture, an embedded workbook, a font: named by the first 16 hex digits of the SHA-256 of its bytes, stored once |
 | `rels.txt`                   | the relationships no part refers to by id (below) |
 
+A binary part keeps its name under `parts/` instead of `media/` when it has relationships
+of its own or is a VBA project: a `.docm`'s macros stay `parts/word/vbaProject.bin` with
+their relationships, and the macro-enabled content type stays in
+`parts/[Content_Types].xml`, so the file decodes to the `.docm` again. Macros are never run.
+
 There is no `kind` entry: a `.gladdoc` has one kind, and `mimetype` names it. A style's or a
 list's file name is its id with every character other than `a`-`z`, `0`-`9`, `-` and `.`
 written `_` and two hex digits, so `Heading1` is `styles/_481eading1.xml` and never meets

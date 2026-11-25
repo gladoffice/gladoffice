@@ -298,6 +298,22 @@ describe('macros (docs/spec/gladsheet.md, Macros)', () => {
     expect(Object.keys(unzipSync(xlsm.bytes))).toContain('xl/vbaProject.bin')
     bridge.dispose()
   })
+
+  it('a workbook with macros adds the macros caution to the text and converter types', async () => {
+    // docs/spec/conversions.md, 11: their own notice, and the macros dropped too
+    const { sheetsSaveFormats } = await import('../src/web/sheets-converter')
+    const caution = (macros: boolean) =>
+      sheetsSaveFormats('Book.xlsm', ['xls', 'ods'], macros)
+        .filter((format) => format.macros)
+        .map((format) => format.id)
+    expect(caution(true)).toEqual(['json', 'csv', 'tsv', 'xls', 'ods'])
+    const formats = sheetsSaveFormats('Book.xlsm', ['xls', 'ods'], true)
+    expect(formats.find((format) => format.id === 'csv')?.notice).toBe('lossy')
+    expect(formats.find((format) => format.id === 'xls')?.notice).toBe('converter')
+    // xlsx says it as its notice; xlsm and .gladsheet keep the macros
+    expect(formats.find((format) => format.id === 'xlsx')).not.toHaveProperty('macros')
+    expect(caution(false)).toEqual([])
+  })
 })
 
 describe('the review notice', () => {

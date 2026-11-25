@@ -181,6 +181,10 @@ LibreOffice do.
   they are and never run). Each editor's engine reads and writes them directly.
   - Done (2026-10-10): pptm and ppsx open in Slides and save as themselves
     (onto the original package, so `vbaProject.bin` stays); xlsm in Sheets.
+  - Macro-enabled files (2026-11-25): the same type keeps the VBA project, every type
+    without macros drops it with the `macros` notice (one `dropMacros` in
+    `@gladoffice/ooxml-repair`), and `.gladdoc` and `.gladsheet` keep it with the
+    macro-enabled type ([conversions.md](conversions.md), 11).
   - Templates potx, xltx and xltm open as new documents, as Office does: the shell
     (`apps/web/src/templates.ts`) rewrites the main part's content type, names the copy
     `<stem>.pptx` (`.xlsx`, `.xlsm`) under a new id, and the first save asks where. Docs

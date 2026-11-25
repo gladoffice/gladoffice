@@ -115,6 +115,15 @@ the shell and the CLI word them. Every function is synchronous (SHA-256 through
   The desktop app's Open dialog picks files only; the desktop app has File › **Open
   folder…** for a folder (owner decision, 2026-11-24; [shell.md](shell.md), New and Open
   with), which browsers never list.
+- **Macros** (coordinator decision, 2026-11-25; [conversions.md](conversions.md), 11). A
+  `.gladdoc` made from a `.docm` or `.dotm` keeps the VBA project as raw parts (`parts/`,
+  never run, never rewritten) and the macro-enabled main content type in
+  `parts/[Content_Types].xml`, so it decodes to the macro-enabled package again. Docs sees
+  the macros when it opens such a file (as for a `.docm`): Save writes the `.gladdoc` with
+  them, Save As `.docm` writes them back, and Save As `.docx` (or any other type without
+  macros) drops them with the `macros` notice. The CLI converts it to `docm` with the macros
+  and to `docx` and the docx targets without them (`detail.macros_removed`); a `.gladdoc`
+  without macros is refused as `docm`.
 - **Home and Knowledge.** The Docs card's opens and saves lists and the format bubbles come
   from the registry and show `.gladdoc`; Knowledge has `formats/gladdoc` (structure of
   `formats/glad.json`).
@@ -205,3 +214,7 @@ accept a gladdoc file and folder`, `gladdoc check names a conflict marker`, `inf
 gladdoc file and folder`, `info says a gladdoc with a conflict marker does not verify`.
 
 Engine: `an edited paragraph keeps its w14:paraId`.
+
+Macros: `a docm round-trips through .gladdoc with its VBA project and its macro-enabled type`
+(`packages/gladdoc/tests/macros.test.ts`); `a gladdoc with macros converts to docm with them
+and to docx without them` (`packages/cli/tests/macros.test.ts`).

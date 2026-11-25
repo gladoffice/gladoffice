@@ -2325,7 +2325,12 @@ never shows a download bar`.
   picture's quality (`image/*`), a sound's (`audio/*`), a video's picture and sound
   (`video/*`), a 3D scene's materials, lights, cameras, sliders and animation (`model/*`:
   OBJ and STL from the 3D editor), else a document's formatting. Acceptance: `a lossy
-type's notice names what it loses: text, picture, sound, video or 3D scene`. The chosen format travels in the capture
+type's notice names what it loses: text, picture, sound, video or 3D scene`. A type that
+  also drops the document's macros (`SaveFormat.macros`: a `.docm` as `.odt` or `.md`, an
+  `.xlsm` as `.csv`, a `.pptm` as `.ppt`) shows the macros caution after its own
+  ([conversions.md](conversions.md), 11); the shell keeps the flag when it checks an
+  editor's list (`a format list keeps the macros caution`, `a type that also drops the macros
+shows the macros caution after its own`). The chosen format travels in the capture
   request (`serialize.format`, `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
   that format's extensions, and a picked name with another extension is rejected
   before anything is written (`SaveOptions.extensions`). **Media keep their document**
