@@ -328,12 +328,23 @@ one; a model draws at device pixel ratio 1 and plays `burst` as `straight`.
   `near` (1: the ground, the tiles, the items, the hero's lane) and `front` (1.25, props
   only, never over the middle half of the frame's height). A theme gives each layer its
   pieces: wrap-x tiles repeated across, pieces scattered from the stage's seed.
-- **Themes.** At least three in Alpha, all from our own SVG library's pixel platformer set
-  (`tiles-pf-*`, palette `meadow-24`, docs/spec/svg-asset-library.md 15): `meadow` (day
-  hills), `dusk` (evening, warm sky) and `cave` (dark rock, glowing pieces). A theme is data
-  (`stage/strip/themes.ts`): its library asset ids per layer and role, the sky gradient and
-  its default hero. Choosing a theme copies the SVGs it draws into `assets`, so the file
-  needs no library to open.
+- **Themes are matched sets** (coordinator, 2026-11-25): the hero and the world always share
+  one style family; a vector hero never stands on pixel tiles. A theme is data
+  (`stage/strip/themes.ts`): its style, its library asset ids per layer and role, the sky
+  gradient, its default hero and the heroes it allows (the hero picker offers only those).
+  At least four in Alpha:
+  - **pixel** themes from the library's pixel platformer set (`tiles-pf-*`, `objects-pf-*`,
+    `buildings-pf-backdrop-*`, palette `meadow-24`; docs/spec/svg-asset-library.md 15), with a
+    pixel hero (`people-pf-*`, `rig: "frames"`, its own `walk`, `jump` and `idle` clips):
+    `meadow` (day hills) and `cave` (dark rock, glowing pieces);
+  - **vector** themes from library assets in one vector style with the hero's (nature,
+    buildings and objects in `flat-cut`, or in `rounded-cartoon`), with a `humanoid-v1` hero of
+    that style: `park` (flat-cut) and `toytown` (rounded-cartoon). Their ground is drawn as
+    the theme's flat band and edge colours (no pixel tiles), their blocks, coins and props are
+    that style's objects.
+  Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
+  open. Acceptance: `every theme's hero and world assets share one style`, `the hero picker
+offers only the theme's style`.
 - **Ground.** At `ground` × height, tiled with the theme's ground top and fill pieces at
   `scale`. A `step` raises the ground to `h` over `[x, x + w]`; a `gap` removes it over
   `[x, x + w]` (the hero jumps it; nothing falls).
@@ -345,14 +356,14 @@ one; a model draws at device pixel ratio 1 and plays `burst` as `straight`.
   back brings them back. All of it is a function of the hero's x: no state.
 - **The hero** stands at the frame's middle (`worldAt(t) + width / 2`), feet on the ground
   under it. Its `height` defaults to 22 % of the frame's height. It is an original rigged
-  character of our SVG library (`people-*` on the `humanoid-v1` rig, side view; about 155
+  character of our SVG library in the theme's style: in a vector theme a `people-*` asset on the `humanoid-v1` rig (side view; about 155
   ship the walk poses). Choosing a hero samples the rig's `walk` motion (1000 ms, mirrored)
   into 8 frames and its `jump` motion (crouch, push, flight, land) into 4, plus `idle`, as
   bone matrices (`hero.frames`, `stage/strip/hero.ts`, the same forward kinematics as
   `tools/svg-assets/lib/pose.mjs`, moved into a shared module rather than copied); the
   drawing makes one picture per frame from the asset's SVG with each bone group's matrix,
-  cached, so neither the editor nor the runtime needs the rig library. A pixel character
-  (`people-pf-*`, `rig: "frames"`) plays its own `walk`, `jump` and `idle` clips instead.
+  cached, so neither the editor nor the runtime needs the rig library. In a pixel theme the hero is a pixel character
+  (`people-pf-*`, `rig: "frames"`) that plays its own `walk`, `jump` and `idle` clips instead.
   Never a copy of a known game's character, item or level (the library's not-like rule).
 - **Walk.** While the driver moves, the walk cycle's phase is the distance walked over the
   stride (`0.9 × heroHeight` a cycle), so the feet never slide, whatever the speed; at rest the
