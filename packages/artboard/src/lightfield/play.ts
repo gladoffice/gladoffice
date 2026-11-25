@@ -24,7 +24,7 @@ export interface FieldDrawing {
   sample: (field: LightField) => Promise<FieldSamples>
 }
 
-export interface PlayOptions {
+interface PlayOptions {
   /** draw the `still` moment once instead of playing (reduced motion) */
   still?: boolean
   /** the element's picture under the canvas: hidden from the first frame until stop */
