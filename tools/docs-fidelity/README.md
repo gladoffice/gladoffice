@@ -113,9 +113,12 @@ run. The first batch (`word-2024-16.0.17932`, 500 files, 5 printed) is in the ma
 
 ## Word reference in the scores
 
-`--word-pdfs DIR` makes Word's own PDFs the reference (`word-ref.mjs`). `DIR` holds
-`manifest.tsv` (`id`, `path` as in the corpus manifest, …, `pdf`) and `out/` with the PDFs and
-`log.tsv` (`id`, `status`, `seconds`, `pages`, `word_version`, `error`, `method`; the last row of
+Word's own PDFs are the reference wherever they exist (`word-ref.mjs`). The folder is
+`--word-pdfs DIR`, else `DOCS_FIDELITY_WORD_PDFS`, else the newest
+`fixtures/corpus/word-pdf/word-<version>/` of the checkout (git-ignored, brought by the corpus
+fetch); `--word-pdfs none` compares against LibreOffice only. The folder holds
+`manifest.tsv` (`id`, `path` as in the corpus manifest, …, `pdf`), the PDFs and
+`log.tsv` (beside the manifest or in an `out/` folder) (`id`, `status`, `seconds`, `pages`, `word_version`, `error`, `method`; the last row of
 an id wins), as Word's `ExportAsFixedFormat` batch on Windows writes them (no markup, so tracked
 changes show as accepted, like the editor's Simple Markup). For a file Word converted, its PDF
 replaces LibreOffice's: the pictures, the words and `loPages` are Word's, `wordPages` is the PDF's

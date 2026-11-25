@@ -24,7 +24,7 @@ import { corpusFiles, CorpusTimeout, noteProgress, withTimeout } from '../corpus
 import { readDocx } from './docx.mjs'
 import { checkFontconfig, writeFontconfig } from './fonts.mjs'
 import { convertToPdf, pdfFonts, pdfPages, pdfWords, renderPages, run } from './lo.mjs'
-import { readWordReference } from './word-ref.mjs'
+import { readWordReference, wordReferenceDir } from './word-ref.mjs'
 import { captureDocument, openInEditor, waitSettled } from './ours.mjs'
 import { readResults, writeReport } from './report.mjs'
 import { runFolder, TMP } from './paths.mjs'
@@ -53,8 +53,9 @@ output
   --no-report         do not write summary.md and worst.html at the end
   --worst N           files in worst.html (default 40)
 run
-  --word-pdfs DIR     Word's own PDFs (manifest.tsv + out/log.tsv, word-ref.mjs): the reference
-                      for every file Word converted; LibreOffice only for the others
+  --word-pdfs DIR     Word's own PDFs (manifest.tsv, log.tsv, word-ref.mjs): the reference for
+                      every file Word converted, LibreOffice for the others (default
+                      DOCS_FIDELITY_WORD_PDFS, else the newest fixtures/corpus/word-pdf/*; none: off)
   --url URL           the web app (default http://127.0.0.1:4179/)
   --workers N         files at a time, each with its own browser (default 1)
   --timeout S         seconds per file (default 240)
@@ -116,7 +117,8 @@ mkdirSync(join(OUT, 'images'), { recursive: true })
 process.env.CORPUS_PROGRESS ??= join(OUT, 'progress.txt')
 
 /** Word's PDFs, when the run compares against Word (--word-pdfs) */
-const wordRef = args['word-pdfs'] ? readWordReference(resolve(args['word-pdfs'])) : null
+const WORD_DIR = wordReferenceDir(args['word-pdfs'], ROOT)
+const wordRef = WORD_DIR ? readWordReference(resolve(WORD_DIR)) : null
 
 /** the fontconfig file soffice runs with (fonts.mjs), written by main() */
 let fontconfig = null
@@ -502,6 +504,11 @@ async function main() {
   })
   console.log(
     `${all.length} selected, ${all.length - todo.length} already in ${join(OUT, 'results.jsonl')}, ${todo.length} to run`,
+  )
+  console.log(
+    wordRef
+      ? `reference: Word's PDFs from ${WORD_DIR} (${wordRef.size} files), LibreOffice for the rest`
+      : 'reference: LibreOffice (no Word PDFs)',
   )
   const controllers = new Set()
   const stop = () => {

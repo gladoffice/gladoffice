@@ -1,14 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Word's own PDFs as the reference (tools/docs-fidelity/README.md, Word reference): a folder
- * made on Windows by Word's ExportAsFixedFormat, with `manifest.tsv` (id, path, …, pdf) next
- * to an `out/` folder that holds the PDFs and `log.tsv` (id, status, seconds, pages,
- * word_version, error, method; the last row of an id wins). A file Word printed instead of
+ * made on Windows by Word's ExportAsFixedFormat, with `manifest.tsv` (id, path, …, pdf), the PDFs
+ * and `log.tsv` (id, status, seconds, pages, word_version, error, method; the last row of an id
+ * wins), the PDFs and log either beside the manifest or in an `out/` folder. A file Word printed instead of
  * exporting (`method` print, Microsoft Print to PDF) keeps its layout but not its text
  * encoding, so its words are not compared.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+
+/**
+ * The Word reference folder: `--word-pdfs`, else DOCS_FIDELITY_WORD_PDFS, else the newest
+ * `fixtures/corpus/word-pdf/<word-…>` of the checkout (git-ignored, corpus:fetch); `none`
+ * turns it off. Null when there is none: LibreOffice is then the only reference.
+ */
+export function wordReferenceDir(option, root) {
+  const value = option ?? process.env.DOCS_FIDELITY_WORD_PDFS
+  if (value === 'none') return null
+  if (value) return value
+  const base = join(root, 'fixtures/corpus/word-pdf')
+  if (!existsSync(base)) return null
+  const newest = readdirSync(base)
+    .filter((name) => existsSync(join(base, name, 'manifest.tsv')))
+    .sort()
+    .pop()
+  return newest ? join(base, newest) : null
+}
 
 function tsv(file) {
   const [head, ...lines] = readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean)
