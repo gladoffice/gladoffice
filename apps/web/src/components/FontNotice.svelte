@@ -44,7 +44,13 @@
 </script>
 
 {#if shown}
-  <div class="import-strip" role="region" aria-label={t('fontNoticeLabel')} data-font-notice>
+  <div
+    class="import-strip font-notice"
+    class:is-open={open}
+    role="region"
+    aria-label={t('fontNoticeLabel')}
+    data-font-notice
+  >
     <div class="import-strip-row">
       <span class="import-strip-icon" aria-hidden="true">{@html trustedHtml(icon('info'))}</span>
       <p>{t('fontNoticeText')}</p>

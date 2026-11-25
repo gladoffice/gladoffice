@@ -698,6 +698,7 @@ itself the line says "a similar font" instead of a face.
      different look.
 
   CSS generic families (`sans-serif`, `serif`…) are never listed.
+
 - **When it shows (the rule):** only when at least one substitution has a different look.
   When every substitution is metric-compatible there is no notice, since the layout is
   identical. When the notice shows, Details lists the metric-compatible substitutions
@@ -722,6 +723,11 @@ itself the line says "a similar font" instead of a face.
   drawing substitutes.
 - **Lazy.** Each editor loads the resolver after the document opened; the shell loads
   the strip only when a report needs it, and the Details list on its first click.
+- **Compact on phones** (owner decision, 2026-11-25). At 480 px wide or narrower the
+  strip is one row: the text, Details and Close side by side, the text cut to one line
+  with an ellipsis. Details shows the full sentence (wrapped) above the list. The strip is
+  the shell's, so Docs, Sheets and Slides get it alike; a 320 × 568 phone in German keeps
+  room for the editor's panes.
 
 Acceptance:
 
@@ -736,6 +742,11 @@ Acceptance:
   `a Calibri-only file shows no font notice`, `a missing font shows the notice with its
 details`, `a dismissed notice does not come back when the file reopens`, `saving keeps
 the font names as written`.
+- E2E, Chromium (`e2e/web/font-notice.spec.ts`): `on a 320 px phone in German the font
+notice is one row and Details shows the whole sentence`; and with the notice showing
+  (its file names a font drawn with another face), `docs-mobile.spec.ts` de-320 `Docs phone
+navigation Find and side panes recover from persisted wide state`, which checks the
+  navigation, comments and Styles panes are usable.
 
 ## Script fallback (Design, Website & App, Slides)
 

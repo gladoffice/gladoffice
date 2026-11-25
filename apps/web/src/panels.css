@@ -72,6 +72,22 @@
     flex-basis: calc(100% - 64px);
   }
 }
+/* the font notice on a phone: one row, the text cut to a line until Details opens
+   (docs/spec/fonts.md, Font substitution notice) */
+@media (max-width: 480px) {
+  .font-notice .import-strip-row {
+    flex-wrap: nowrap;
+  }
+  .font-notice .import-strip-row > p {
+    flex-basis: auto;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .font-notice.is-open .import-strip-row > p {
+    white-space: normal;
+  }
+}
 .editor-loading {
   position: absolute;
   inset: 0;

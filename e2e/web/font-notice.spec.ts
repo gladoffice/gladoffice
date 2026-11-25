@@ -76,7 +76,10 @@ async function deck(font: string): Promise<Buffer> {
   for (const name of Object.keys(zip.files).filter((n) => /^ppt\/theme\/theme\d+\.xml$/.test(n)))
     zip.file(
       name,
-      (await zip.file(name)!.async('string')).replaceAll('typeface="Calibri"', `typeface="${font}"`),
+      (await zip.file(name)!.async('string')).replaceAll(
+        'typeface="Calibri"',
+        `typeface="${font}"`,
+      ),
     )
   return Buffer.from(await zip.generateAsync({ type: 'uint8array' }))
 }
@@ -178,3 +181,36 @@ for (const kind of KINDS) {
     })
   })
 }
+
+test('on a 320 px phone in German the font notice is one row and Details shows the whole sentence', async ({
+  page,
+}) => {
+  // compact on phones (docs/spec/fonts.md, Font substitution notice): the strip leaves the
+  // editor room for its panes
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'de'))
+  await page.reload()
+  const docs = KINDS[0]!
+  await open(page, docs, 'phone.docx', await docs.file(MISSING))
+  const strip = notice(page)
+  const text = strip.locator('.import-strip-row > p')
+  await expect(text).toContainText('Einige Schriftarten')
+  const row = strip.locator('.import-strip-row')
+  const details = strip.getByRole('button', { name: 'Details' })
+  const close = strip.locator('.import-strip-row > .icon-button')
+  // one row: the text, Details and Close share a line, the text cut with an ellipsis
+  const box = (await row.boundingBox())!
+  expect(box.height).toBeLessThan(48)
+  for (const control of [details, close]) {
+    const b = (await control.boundingBox())!
+    expect(b.y).toBeGreaterThanOrEqual(box.y - 1)
+    expect(b.y + b.height).toBeLessThanOrEqual(box.y + box.height + 1)
+  }
+  expect(await text.evaluate((p) => p.scrollWidth > p.clientWidth)).toBe(true)
+  await expect(text).toHaveCSS('text-overflow', 'ellipsis')
+  // Details shows the whole sentence, wrapped, above the list
+  await details.click()
+  await expect(strip.locator('[data-font-notice-details]')).toBeVisible()
+  expect(await text.evaluate((p) => p.scrollWidth <= p.clientWidth)).toBe(true)
+  expect((await text.boundingBox())!.height).toBeGreaterThan(30)
+})
