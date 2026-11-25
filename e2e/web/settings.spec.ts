@@ -43,8 +43,8 @@ test('Settings opens from the top bar and the Menu and its choices apply at once
   await button.click()
   const dialog = settingsDialog(page)
   await expect(dialog).toBeVisible()
-  // a click opens it in place, as AI settings does, and leaves the address alone; the address
-  // itself opens it from a cold load, checked at the end (docs/spec/shell.md, Header › Settings)
+  // a click opens it in place at its own address (docs/spec/shell.md, Settings › Address)
+  await expect(page).toHaveURL(/#\/settings$/)
   const heading = dialog.locator('#settings-home-heading')
   const descriptions = dialog.locator('#settings-home-descriptions')
   const middle = dialog.locator('#settings-middle-click')
@@ -111,6 +111,37 @@ test('Settings opens from the top bar and the Menu and its choices apply at once
   // its address opens it from a cold load
   await page.goto('/#/settings')
   await expect(dialog).toBeVisible()
+})
+
+test('settings opens at #/settings and closing returns to the previous route', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const hash = () => page.evaluate(() => location.hash)
+  const dialog = settingsDialog(page)
+  // over an open document
+  await page.locator('a.create-card.docs').click()
+  await editor(page, 'docs')
+  const documentHash = await hash()
+  expect(documentHash).toMatch(/^#\/./)
+  await page.locator('#settings-button').click()
+  await expect(dialog).toBeVisible()
+  await expect.poll(hash).toBe('#/settings')
+  // closing returns to the document's address, with its editor in front
+  await closeSettings(page)
+  await expect.poll(hash).toBe(documentHash)
+  await expect(page.locator('.editor-panel:not([hidden])')).toBeVisible()
+  // Back closes it too
+  await page.locator('#settings-button').click()
+  await expect(dialog).toBeVisible()
+  await page.goBack()
+  await expect(dialog).toBeHidden()
+  await expect.poll(hash).toBe(documentHash)
+  // the address opens it over Home from a cold load, and closing it leaves Home
+  await page.goto('about:blank')
+  await page.goto('/#/settings')
+  await expect(dialog).toBeVisible()
+  await expect(page.locator('#home-panel')).toBeVisible()
+  await closeSettings(page)
+  await expect.poll(hash).toBe('#/home')
 })
 
 test('a middle click on a Home card opens a new document in the app unless the browser setting is on', async ({

@@ -60,7 +60,8 @@ From the start of the line to the end:
   title and accessible name "Settings" (`settings`), right after Download & storage, in the
   app only (Home and the editors alike; the static pages, the style site and the Knowledge
   site have none). It is an `<a href>` to `#/settings`, the Settings dialog's address, which
-  an unmodified click opens in place as AI settings does (Settings, below).
+  an unmodified click opens in place with a history entry of its own (`plainClick`,
+  `openSettings`), as the Download button does (Settings › Address, below).
 - the GitHub link (https://github.com/gladoffice/gladoffice), with the GitHub mark and the
   label "GladOffice on GitHub" (`github`).
 - **Narrow bar** (owner decision, 2026-11-20, replacing the GitHub link leaving the bar on
@@ -2698,10 +2699,8 @@ shared toast` (`packages/artboard/src/components/overlays.test.ts`).
 ## Settings
 
 The app's own preferences in one dialog (owner decision, 2026-11-20). The top bar's Settings
-button (Header) and its row in the narrow bar's Menu open it; its address is `#/settings`,
-which opens it over what is in front, as `#/ai-settings` does AI settings
-(`followDialogRoute`). It is a shell dialog with the Install dialog's frame and look
-(`shell-dialog gladoffice-dialog`, the title bar with its close button, the content in
+button (Header) and its row in the narrow bar's Menu open it. It is a shell dialog with the
+Install dialog's frame and look (`shell-dialog gladoffice-dialog`, the title bar with its close button, the content in
 `.shell-dialog-body`), titled **Settings**; its code and its strings load only when first
 opened (`SettingsDialog.svelte`; the strings in `apps/web/src/settings/locales/`, English
 with it, other languages fetched when needed). Each choice is stored as soon as it changes,
@@ -2711,16 +2710,16 @@ read the Home choices from `ui`, `apps/web/src/lib/ui.svelte.ts`); without stora
 a change lasts for the visit. A change applies at once, without a reload. Theme and language
 keep their own controls in the top bar.
 
-- **Motion** (owner decision, 2026-11-20): **Follow the system** (the default, nothing
-  stored), **Full motion**, **Reduced motion** or **No motion**: radio buttons for the
-  player's levels (`gladoffice-motion` = `full`, `reduced` or `off`; motion/principles.md,
-  1.5 Reduced motion). By default the system's `prefers-reduced-motion` decides; a choice
-  overrides it. The player reads it each time it plays (`motionLevel()`), so it applies at
-  once.
-- **Links** (web only; the desktop app has no such section): **Open links in a new browser
-  tab on middle click**, a checkbox, off by default (`gladoffice-middle-click` = `browser`
-  when on). Off, the app's rule for middle, Ctrl and ⌘ clicks applies (Home › Links to
-  routes); on, they are the browser's.
+- **Address** (owner decision, 2026-11-25). The dialog's address is `#/settings`
+  (`SETTINGS_ROUTE`, `apps/web/src/lib/ui.svelte.ts`) and works as the Install dialog's
+  does (Install › Address, the same `hashOverlay`): the top bar's gear and the Menu's row
+  are `<a href="#/settings">` links that open it in place on an unmodified primary click
+  (`openSettings`), over whatever is in front, with a history entry of their own, so Back or
+  closing returns to the address it was opened over. Opening the address (a cold load, an
+  edited address, Back or Forward) shows it over Home, and closing it then leaves Home's
+  address. Any other address closes it.
+- **Sections**, in this order (owner decision, 2026-11-25): Home, Links, Comments, Motion,
+  Back up.
 - **Home**:
   - **Show the Home heading**, a checkbox, on by default (`gladoffice-home-heading` =
     `hidden` when off). Off hides Home's heading (the title, the subtitle and the Open
@@ -2733,6 +2732,10 @@ keep their own controls in the top bar.
     hint come back and the cards and sections return to their default order (the layout of
     a first visit, `gladoffice-home-layout` removed). A notice says "Home layout restored."
     with **Undo**, which brings back the layout it replaced.
+- **Links** (web only; the desktop app has no such section): **Open links in a new browser
+  tab on middle click**, a checkbox, off by default (`gladoffice-middle-click` = `browser`
+  when on). Off, the app's rule for middle, Ctrl and ⌘ clicks applies (Home › Links to
+  routes); on, they are the browser's.
 - **Comments** (owner decisions, 2026-11-20; moved after Home and renamed from You / Your name
   on 2026-11-21, as the name is used only there): **Name on comments**, a text field, empty by default
   (`gladoffice-name`; `@gladoffice/ui/user-name`). It is the one name the app puts on what
@@ -2743,6 +2746,14 @@ keep their own controls in the top bar.
   is then written under the new key, and the old keys are no longer written. The Comments
   panel's name box edits the same name, and an open editor follows a change made elsewhere
   (the `storage` event). Names already in documents and exported files stay as they were.
+- **Motion** (owner decisions, 2026-11-20; a dropdown in place of radio buttons on
+  2026-11-25): **Follow the system** (the default, nothing stored), **Full motion**,
+  **Reduced motion** or **No motion**: a native select (the native-controls rule; the shared
+  closed-select look of `gladoffice-form`, the pointer cursor on hover) named by the
+  section's heading, for the player's levels (`gladoffice-motion` = `full`, `reduced` or
+  `off`; motion/principles.md, 1.5 Reduced motion). By default the system's
+  `prefers-reduced-motion` decides; a choice overrides it. The player reads it each time it
+  plays (`motionLevel()`), so it applies at once.
 
 - **Back up** (owner decision, 2026-11-20): **Export settings** and **Import settings…**,
   everything in the code loaded with the dialog (`apps/web/src/settings/transfer.ts`, the
@@ -2800,17 +2811,21 @@ document reaches this one`; (`packages/artboard/src/components/panels/CommentsPa
 `the Comments panel shows and edits the one name`; (`packages/artboard/src/animation/reduce.test.ts`)
 `the app's Motion setting overrides the system's and is read on each play`;
 (`apps/web/tests/components/settings-dialog.test.ts`) `the Settings dialog lists Links and
-Home and applies each change at once`, `the desktop app has no Links section`, `Your name and Motion are stored at
-once and Follow the system stores nothing`, `Restore
+Home and applies each change at once`, `settings sections are Home, Links, Comments, Motion,
+Back up`, `the desktop app has no Links section`, `Name on comments and Motion are stored at
+once and Follow the system stores nothing`, `motion is a select with the same choices`, `Restore
 default Home layout resets the layout and Undo brings it back`;
 (`apps/web/tests/components/home-settings.test.ts`) `hiding the Home heading and the card
 descriptions applies at once`, `hiding card descriptions hides them on every card`, `a
 restored layout reaches Home at once`; (`apps/web/tests/components/header-open.test.ts`)
 `hiding the Home heading shows the top bar's Open button, which opens the file picker`; (`apps/web/tests/components/top-bar.test.ts`) `the Settings button links its
 address after Download & storage and opens in place on a plain click`;
-(`apps/web/tests/components/dialog-routes.test.ts`) `#/settings opens Settings`;
+(`apps/web/tests/components/dialog-routes.test.ts`) `#/settings opens Settings`,
+`settings opens at #/settings and closing returns to the previous route`, `the #/settings
+address opens Settings over Home, and closing it leaves Home`;
 (`e2e/web/settings.spec.ts`) `Settings opens from the top bar and the Menu and its choices
-apply at once and survive a reload`, `a middle click on a Home card opens a new document
+apply at once and survive a reload`, `settings opens at #/settings and closing returns to the
+previous route`, `a middle click on a Home card opens a new document
 in the app unless the browser setting is on`.
 
 ## Version
