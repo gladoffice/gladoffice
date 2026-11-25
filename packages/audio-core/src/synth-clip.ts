@@ -5,6 +5,7 @@
  * (`./ops-sound`, `@gladoffice/music-core/sfx-synth-check`). Light: no synthesizer, so every
  * file reader can check a clip; `./sound-clip` renders it.
  */
+import type { JsonSchema } from '@gladoffice/platform/op-catalog'
 import { validSynthParams, type SynthRecipe } from '@gladoffice/music-core/sfx-synth-check'
 import { SOUND_OPS } from './ops-sound'
 
@@ -23,12 +24,17 @@ export interface AudioSynth {
   pan?: number
 }
 
-const FIELDS = SOUND_OPS.insertSynth.fields
+const FIELDS: Record<string, JsonSchema> = SOUND_OPS.insertSynth.fields
 
 /** whether `v` is in the range of insertSynth's field `field` (its schema's) */
 export function inSynthRange(field: 'gainDb' | 'pan', v: unknown): v is number {
-  const { minimum = -Infinity, maximum = Infinity } = FIELDS[field]
-  return typeof v === 'number' && Number.isFinite(v) && v >= minimum && v <= maximum
+  const { minimum, maximum } = FIELDS[field] ?? {}
+  return (
+    typeof v === 'number' &&
+    Number.isFinite(v) &&
+    !(typeof minimum === 'number' && v < minimum) &&
+    !(typeof maximum === 'number' && v > maximum)
+  )
 }
 
 const KEYS = new Set(['recipe', 'params', 'seed', 'gainDb', 'pan'])

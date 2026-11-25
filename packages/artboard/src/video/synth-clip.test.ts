@@ -73,7 +73,7 @@ describe('synthesized clips', () => {
     expect(peak(right!)).toBeCloseTo(10 ** (-6 / 20), 5)
     expect(peak(left!)).toBeLessThan(peak(right!))
     // one render for the same sound, another for another seed
-    expect(await clipSamples({ ...HIT, id: 'again', start: 3000 })).toBe(samples)
+    expect(await clipSamples({ src: '', synth: { ...HIT.synth! } })).toBe(samples)
     expect(clipSource(HIT)).toBe(
       clipSource({ ...HIT, synth: { ...HIT.synth!, params: { toFreq: 40, freq: 80 } } }),
     )

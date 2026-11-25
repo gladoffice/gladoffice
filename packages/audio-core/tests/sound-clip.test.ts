@@ -74,7 +74,7 @@ describe('synthesized clips', () => {
   })
 
   it('renderSynthClip peaks at gainDb and pans by the Pan law', () => {
-    const synth = { recipe: 'tone', params: { freq: 440 }, seed: 1, gainDb: -12 }
+    const synth = { recipe: 'tone' as const, params: { freq: 440 }, seed: 1, gainDb: -12 }
     const centred = renderSynthClip(synth, RATE)
     expect(centred).toHaveLength(1)
     expect(peak(centred[0]!)).toBeCloseTo(10 ** (-12 / 20), 5)
