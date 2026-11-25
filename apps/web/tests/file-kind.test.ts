@@ -351,7 +351,7 @@ describe('Home categories', () => {
   it("each card's start bubble lists every format its editor opens", () => {
     expect(lists('opens')).toMatchObject({
       docs: '.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt',
-      sheets: '.xlsx .xlsm .csv .tsv .xls .ods .xltx .xltm .xlsb .numbers .json',
+      sheets: '.xlsx .xlsm .csv .tsv .gladsheet .xls .ods .xltx .xltm .xlsb .numbers .json',
       slides: '.pptx .glad .pptm .ppsx .ppt .potx .odp .key',
       pdf: '.pdf',
       design: '.glad .vsdx .vsd .pub',
@@ -372,7 +372,7 @@ describe('Home categories', () => {
   it("each card's end bubble lists its exports, then its saves", () => {
     expect(lists('saves')).toMatchObject({
       docs: '.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf',
-      sheets: '.xlsx .xlsm .xls .ods',
+      sheets: '.xlsx .xlsm .gladsheet .xls .ods',
       slides: '.pptx .glad .pptm .ppsx .ppt .odp',
       pdf: '.pdf',
       design: '.glad',
@@ -957,4 +957,23 @@ it('a .gladdoc opens in Docs (docs/spec/gladdoc.md)', async () => {
   )
   const accept = manifest.file_handlers[0].accept as Record<string, string[]>
   expect(accept[mime]).toEqual(['.gladdoc'])
+})
+
+it('a .gladsheet opens in Sheets (docs/spec/gladsheet.md)', async () => {
+  const mime = 'application/vnd.gladoffice.spreadsheet+zip'
+  expect(fileKind('Budget.GLADSHEET')).toBe('sheets')
+  expect(fileKind('download', mime)).toBe('sheets')
+  expect(supportedExtensions).toContain('.gladsheet')
+  const sheets = homeCategories.find((category) => category.id === 'sheets')!
+  expect(sheets.opens).toContain('.gladsheet')
+  expect(sheets.saves).toContain('.gladsheet')
+  // a misnamed one opens in Sheets by its stored mimetype
+  const bytes = zipSync({ mimetype: [strToU8(mime), { level: 0 }], 'workbook.json': strToU8('{}') })
+  const { routeUnknown } = await import('../src/unknown-file')
+  expect((await routeUnknown({ bytes })).kind).toBe('sheets')
+  const manifest = JSON.parse(
+    readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'),
+  )
+  const accept = manifest.file_handlers[0].accept as Record<string, string[]>
+  expect(accept[mime]).toEqual(['.gladsheet'])
 })

@@ -78,9 +78,22 @@ export const kindRegistry = {
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
   // templates (xltx, xltm, potx) open as new documents (templates.ts)
   // csv and tsv save as the active sheet's values (Save As); xlsb opens as a new xlsx copy,
-  // Apple Numbers through the office converter (Alpha; docs/spec/viewers.md, More formats)
+  // Apple Numbers through the office converter (Alpha; docs/spec/viewers.md, More formats);
+  // .gladsheet is the git-friendly native format, a file or a folder (docs/spec/gladsheet.md)
   sheets: {
-    extensions: ['xlsx', 'xlsm', 'csv', 'tsv', 'xls', 'ods', 'xltx', 'xltm', 'xlsb', 'numbers'],
+    extensions: [
+      'xlsx',
+      'xlsm',
+      'csv',
+      'tsv',
+      'gladsheet',
+      'xls',
+      'ods',
+      'xltx',
+      'xltm',
+      'xlsb',
+      'numbers',
+    ],
     typical: 4,
     openOnly: ['xltx', 'xltm', 'xlsb', 'numbers'],
     mimeTypes: [
@@ -93,6 +106,7 @@ export const kindRegistry = {
       'application/vnd.openxmlformats-officedocument.spreadsheetml.template',
       'application/vnd.ms-excel.template.macroenabled.12',
       'application/vnd.apple.numbers',
+      'application/vnd.gladoffice.spreadsheet+zip',
     ],
   },
   // pptm keeps its macros and ppsx stays a show when saved

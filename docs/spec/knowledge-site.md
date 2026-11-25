@@ -791,7 +791,7 @@ their specs (`svg`, `movie`, `paged`, `cad`), waiting for the owner's review bef
 translated; the 3D editor (off in Alpha) has none. No app carries a "Preview" label (owner
 decision, 2026-11-14: SVG Vector and Video ship in Alpha).
 
-Formats (one page each): `docx doc docm dotx odt rtf gladdoc` · `xlsx xls xlsm xlsb xltx csv tsv ods` ·
+Formats (one page each): `docx doc docm dotx odt rtf gladdoc` · `xlsx xls xlsm xlsb xltx csv tsv ods gladsheet` ·
 `pptx ppt pptm ppsx potx odp key` · `pdf` · `png jpg webp gif avif tiff psd bmp ico heic tga jxl dng` ·
 `svg glad` · `mp3 wav m4a flac ogg aac opus` · `musicxml mxl mid abc gladmusic` ·
 `mp4 webm mov m4v` · `epub mobi azw3 fb2 cbz` · `zip 7z tar gz` · `ttf otf woff woff2` ·

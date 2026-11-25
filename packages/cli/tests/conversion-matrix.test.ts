@@ -321,6 +321,17 @@ const ROWS: Row[] = [
     },
   },
   {
+    // a workbook kept in git (docs/spec/gladsheet.md); back to xlsx: tests/gladsheet.test.ts
+    source: fx('matrix.xlsx'),
+    to: 'gladsheet',
+    check: (out) => {
+      const names = zipNames(out)
+      expect(names).toContain('mimetype')
+      expect(names).toContain('workbook.json')
+      expect(names.filter((n) => /^sheets\/[^/]+\.gst$/.test(n))).not.toHaveLength(0)
+    },
+  },
+  {
     source: fx('matrix.xlsx'),
     to: 'csv',
     check: (out) =>

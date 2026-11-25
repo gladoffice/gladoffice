@@ -10,7 +10,7 @@ import { zipSync, type Zippable } from 'fflate'
 import { PlatformError } from './errors'
 import { unzipCapped } from './unzip-capped'
 import type { DirectoryHandleLike } from './directory-handle'
-import { GLAD_MIMETYPE, GLADDOC_MIMETYPE } from './zip-head'
+import { GLAD_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from './zip-head'
 
 /** A package's entries by their `/` path, `mimetype` first. */
 export type PackageFiles = Map<string, Uint8Array>
@@ -248,7 +248,7 @@ export async function openPackageFolder(
 }
 
 /** The packages whose folder form opens (docs/spec/gladdoc.md, Folder form). */
-const FOLDER_PACKAGES = [GLADDOC_MIMETYPE, GLAD_MIMETYPE]
+const FOLDER_PACKAGES = [GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE, GLAD_MIMETYPE]
 
 /** A package folder's handle read as the package's ZIP bytes and media type (the platform). */
 export async function readFolderHandle(

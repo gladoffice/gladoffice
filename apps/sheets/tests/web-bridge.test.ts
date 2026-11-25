@@ -347,6 +347,8 @@ describe('the office converter', () => {
     expect(text(worker.files[0]!.bytes)).toBe('xls>xlsx')
     expect(bridge.saveFormats().map((format) => format.id)).toEqual([
       'xlsx',
+      'gladsheet',
+      'gladsheet_folder',
       'json',
       'csv',
       'tsv',
@@ -371,7 +373,14 @@ describe('the office converter', () => {
     const saved = await bridge.save()
     expect(saved.name).toBe('Old.xlsx')
     expect(saved.id).not.toBe('Old.xls')
-    expect(bridge.saveFormats().map((format) => format.id)).toEqual(['xlsx', 'json', 'csv', 'tsv'])
+    expect(bridge.saveFormats().map((format) => format.id)).toEqual([
+      'xlsx',
+      'gladsheet',
+      'gladsheet_folder',
+      'json',
+      'csv',
+      'tsv',
+    ])
   })
 
   it('a cancelled conversion fails the opening in the interface language', async () => {
@@ -407,6 +416,8 @@ describe('the office converter', () => {
       expect(saved.id).not.toBe(name)
       expect(bridge.saveFormats().map((format) => format.id)).toEqual([
         'xlsx',
+        'gladsheet',
+        'gladsheet_folder',
         'json',
         'csv',
         'tsv',
@@ -508,16 +519,18 @@ describe('the office converter', () => {
   it('Save as type lists xls and ods only when the converter can write them', async () => {
     const ids = async (converter: Converter) =>
       (await mount({ converter })).bridge.saveFormats().map((format) => format.id)
-    expect(await ids(fakeConverter())).toEqual(['xlsx', 'json', 'csv', 'tsv', 'xls', 'ods'])
+    const glad = ['gladsheet', 'gladsheet_folder']
+    expect(await ids(fakeConverter())).toEqual(['xlsx', ...glad, 'json', 'csv', 'tsv', 'xls', 'ods'])
     expect(await ids(fakeConverter({ writes: ['ods'] }))).toEqual([
       'xlsx',
+      ...glad,
       'json',
       'csv',
       'tsv',
       'ods',
     ])
-    expect(await ids(noConverter())).toEqual(['xlsx', 'json', 'csv', 'tsv'])
-    const [, json, csv, tsv, xls] = (
+    expect(await ids(noConverter())).toEqual(['xlsx', ...glad, 'json', 'csv', 'tsv'])
+    const [, , , json, csv, tsv, xls] = (
       await mount({ converter: fakeConverter() })
     ).bridge.saveFormats()
     // the text types name what they lose in the chooser; Save still asks before writing,
@@ -701,6 +714,8 @@ describe('delimited saves', () => {
       expect(bridge.saveFormats().map((entry) => entry.id)).toEqual([
         format,
         'xlsx',
+        'gladsheet',
+        'gladsheet_folder',
         'json',
         format === 'csv' ? 'tsv' : 'csv',
       ])
@@ -793,7 +808,14 @@ describe('delimited saves', () => {
       name: 'People.json',
       delimiter: ',',
     })
-    expect(bridge.saveFormats().map((entry) => entry.id)).toEqual(['json', 'xlsx', 'csv', 'tsv'])
+    expect(bridge.saveFormats().map((entry) => entry.id)).toEqual([
+      'json',
+      'xlsx',
+      'gladsheet',
+      'gladsheet_folder',
+      'csv',
+      'tsv',
+    ])
     const saved = await bridge.save()
     expect(hooks.request).toHaveBeenCalledWith('json')
     expect(saved).toMatchObject({

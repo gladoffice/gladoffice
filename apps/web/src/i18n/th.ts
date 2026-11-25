@@ -614,6 +614,8 @@ export default {
   saveFormat_glad: 'ดีไซน์ GladOffice (.glad)',
   saveFormat_gladdoc: 'เอกสาร GladOffice (.gladdoc)',
   saveFormat_gladdoc_folder: 'โฟลเดอร์เอกสาร GladOffice (.gladdoc)',
+  saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
+  saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
   saveFormat_lottie: 'ภาพเคลื่อนไหว Lottie (.json)',
   saveFormat_dotlottie: 'ภาพเคลื่อนไหว dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG แบบลดขนาดไฟล์ (.svg)',

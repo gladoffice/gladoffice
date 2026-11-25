@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: Apache-2.0
+import { dec, enc } from '@gladoffice/gladformat'
+import { strToU8, zipSync } from 'fflate'
+import { describe, expect, it } from 'vitest'
+import { encodeFormula, fromRelative, shiftFormula } from '../src/formula'
+import {
+  GladsheetError,
+  checkGladsheet,
+  gladsheetToXlsx,
+  unpackGladsheet,
+  xlsxToGladsheet,
+  type GladsheetFiles,
+} from '../src/index'
+import { orders, xlsxOf } from './book'
+
+const book = () => xlsxToGladsheet(xlsxOf(orders({ rows: 6 })))
+const ordersPath = (f: GladsheetFiles) =>
+  [...f].find(([k, v]) => k.startsWith('sheets/') && dec(v).includes('Order book'))![0]
+const edit = (f: GladsheetFiles, path: string, change: (s: string) => string) => {
+  const g = new Map(f)
+  g.set(path, enc(change(dec(f.get(path)!))))
+  return g
+}
+function refusal(f: GladsheetFiles): GladsheetError {
+  try {
+    gladsheetToXlsx(f)
+  } catch (e) {
+    expect(e).toBeInstanceOf(GladsheetError)
+    return e as GladsheetError
+  }
+  throw new Error('not refused')
+}
+
+describe('the strict reader', () => {
+  it('an unknown field in workbook.json is refused with its path', () => {
+    const f = edit(book(), 'workbook.json', (s) =>
+      s.replace('"schema": 1,', '"schema": 1,\n  "colour": "red",'),
+    )
+    const e = refusal(f)
+    expect(e).toMatchObject({ code: 'field', path: 'workbook.json' })
+    expect(e.message).toBe('workbook.json: unknown field "colour"')
+    expect(checkGladsheet(f)).toMatchObject([
+      { code: 'field', severity: 'error', path: 'workbook.json' },
+    ])
+  })
+
+  it('a newer schema is refused', () => {
+    const e = refusal(edit(book(), 'workbook.json', (s) => s.replace('"schema": 1', '"schema": 2')))
+    expect(e.code).toBe('schema')
+    expect(e.message).toMatch(/newer GladOffice \(schema 2; this version reads 1\)/)
+  })
+
+  it('a file with conflict markers is refused with the file and line', () => {
+    const f0 = book()
+    const p = ordersPath(f0)
+    const f = edit(f0, p, (s) => {
+      const l = s.split('\n')
+      l.splice(9, 1, '<<<<<<< HEAD', l[9]!, '=======', l[9]!.replace(/\d+$/, '7'), '>>>>>>> theirs')
+      return l.join('\n')
+    })
+    expect(refusal(f)).toMatchObject({ code: 'conflict', path: p, line: 10 })
+    expect(checkGladsheet(f).map((i) => [i.code, i.path, i.line])).toEqual([
+      ['conflict', p, 10],
+      ['conflict', p, 12],
+      ['conflict', p, 14],
+    ])
+  })
+
+  it('a style name without a file is an error', () => {
+    const f = book()
+    const p = ordersPath(f)
+    const text = dec(f.get(p)!)
+    const style = /~([0-9a-f]{6})/.exec(text)![1]!
+    f.delete(`styles/${style}.txt`)
+    const line = text.split('\n').findIndex((l) => l.includes('~' + style)) + 1
+    expect(refusal(f)).toMatchObject({ code: 'missing', path: p, line })
+    expect(checkGladsheet(f)).toMatchObject([{ code: 'missing', severity: 'error', path: p, line }])
+  })
+
+  it('a duplicate row id is repaired on read with a warning', () => {
+    const f0 = book()
+    const p = ordersPath(f0)
+    const ids = dec(f0.get(p)!).match(/^row [a-km-z2-9]{6}/gm)!
+    const f = edit(f0, p, (s) => s.replace(ids[3]!, ids[2]!))
+    expect(checkGladsheet(f)).toMatchObject([
+      { code: 'duplicate-id', severity: 'warning', path: p },
+    ])
+    expect(() => gladsheetToXlsx(f)).not.toThrow()
+  })
+
+  it('a ZIP that is not a .gladsheet is refused', () => {
+    expect(() => unpackGladsheet(zipSync({ 'workbook.json': strToU8('{}') }))).toThrowError(
+      GladsheetError,
+    )
+    expect(() => xlsxToGladsheet(strToU8('not a zip'))).toThrowError(/ZIP/)
+  })
+})
+
+describe('formulas', () => {
+  it('near-relative formulas decode to the original text', () => {
+    const cases: [string, number, string][] = [
+      ['E5*F5', 5, 'E@*F@'],
+      ['SUM(G4:G603)', 615, 'SUM(G4:G603)'],
+      ['SUM(G4:G603)', 600, 'SUM(G4:G@+3)'],
+      ['E4+E$4+$E3', 5, 'E@-1+E$4+$E@-2'],
+      ['Orders!E5+E5', 5, 'Orders!E5+E@'],
+      ["'My sheet'!A1:B3+A1", 2, "'My sheet'!A1:B3+A@-1"],
+      ['SUM(4:6)', 5, 'SUM(@-1:@+1)'],
+      ['SUM(A:A)+"E5"', 5, 'SUM(A:A)+"E5"'],
+      ['Table1[@Amount]*2+LOG10(A5)', 5, 'Table1[@Amount]*2+LOG10(A@)'],
+      ['B13', 5, 'B@+8'],
+      ['B14', 5, 'B14'],
+    ]
+    for (const [a1, row, stored] of cases) {
+      expect(encodeFormula(a1, row), a1).toEqual({ text: stored, abs: false })
+      expect(fromRelative(stored, row), a1).toBe(a1)
+    }
+    // a shared formula expands as a copy: relative references move, $ ones stay
+    expect(shiftFormula('B3*$C$1+Sheet2!A3+SUM(A:A)', 2, 1)).toBe('C5*$C$1+Sheet2!B5+SUM(B:B)')
+  })
+})

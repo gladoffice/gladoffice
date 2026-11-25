@@ -200,6 +200,12 @@
       "options": {},
       "usage": "gladdoc check <file.gladdoc|folder>"
     },
+    "gladsheet": {
+      "options": {
+        "reviewed": "switch"
+      },
+      "usage": "gladsheet check <file.gladsheet|folder> [--reviewed]"
+    },
     "guide": {
       "options": {
         "fingerprint": "switch",

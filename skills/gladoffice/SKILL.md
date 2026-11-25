@@ -24,7 +24,7 @@ Every edit, in every format, is the same four steps:
 3. **Check**: `gladoffice <domain> check <file> --json` (`slides audit` for decks); fix what it finds with another apply.
 4. **Re-read**: `gladoffice <domain> read` again and confirm the result says what you meant before you report it. Ids and indexes may have changed: never reuse them from step 1 for a second batch.
 
-The domains are `docs` (.docx, and .gladdoc, a Word document kept in git as text files: `convert report.docx --to gladdoc [--folder]`; merges are plain git, a conflict resolved in the `.gdt` lines, then `gladoffice gladdoc check`), `sheet` (.xlsx), `slides` (.pptx), `design` (.glad, a ZIP package: change it with the design commands, never as text), `music` (.gladmusic), `svg` (SVG drawings and animations, .svg; no `check`), `audio` (.wav, .flac, .mp3, .m4a, .ogg) and `text` (any plain text file).
+The domains are `docs` (.docx, and .gladdoc, a Word document kept in git as text files: `convert report.docx --to gladdoc [--folder]`; merges are plain git, a conflict resolved in the `.gdt` lines, then `gladoffice gladdoc check`), `sheet` (.xlsx, and .gladsheet, a workbook kept in git as text files: `convert book.xlsx --to gladsheet [--folder]`; merges are plain git, a conflict resolved in the `.gst` lines, then `gladoffice gladsheet check`, whose review issues name the rows and formulas to check before `--reviewed` clears them), `slides` (.pptx), `design` (.glad, a ZIP package: change it with the design commands, never as text), `music` (.gladmusic), `svg` (SVG drawings and animations, .svg; no `check`), `audio` (.wav, .flac, .mp3, .m4a, .ogg) and `text` (any plain text file).
 
 ## Commands
 

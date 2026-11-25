@@ -59,5 +59,10 @@ describe('save as type', () => {
     expect(saveFormatList([file, folder], true)).toEqual([file, folder])
     expect(saveFormatList([file, folder])).toEqual([file])
     expect(saveFormatList([file, { ...folder, folder: 'yes' }], true)).toBeUndefined()
+    // .gladsheet's folder form the same way (docs/spec/gladsheet.md)
+    const sheet = { id: 'gladsheet', extensions: ['gladsheet'], mimeType: 'application/zip' }
+    const sheetFolder = { ...sheet, id: 'gladsheet_folder', folder: true as const }
+    expect(saveFormatList([sheet, sheetFolder], true)).toEqual([sheet, sheetFolder])
+    expect(saveFormatList([sheet, sheetFolder])).toEqual([sheet])
   })
 })

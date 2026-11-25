@@ -91,13 +91,42 @@
     {
       "kind": "sheets",
       "category": "sheets",
-      "opens": ["xlsx", "xlsm", "csv", "tsv", "xls", "ods", "xltx", "xltm", "xlsb", "numbers"],
+      "opens": [
+        "xlsx",
+        "xlsm",
+        "csv",
+        "tsv",
+        "gladsheet",
+        "xls",
+        "ods",
+        "xltx",
+        "xltm",
+        "xlsb",
+        "numbers"
+      ],
       "targets": [
         {
           "id": "xlsx",
           "ext": "xlsx",
           "via": "save",
-          "from": ["xlsx", "csv", "tsv", "xls", "ods", "xltx", "xltm", "xlsb", "numbers", "json"]
+          "from": [
+            "xlsx",
+            "csv",
+            "tsv",
+            "gladsheet",
+            "xls",
+            "ods",
+            "xltx",
+            "xltm",
+            "xlsb",
+            "numbers",
+            "json"
+          ]
+        },
+        {
+          "id": "gladsheet",
+          "ext": "gladsheet",
+          "via": "save"
         },
         {
           "id": "json",

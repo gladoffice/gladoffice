@@ -49,16 +49,12 @@ import type { Produced } from '../exports/types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch } from './convert-batch'
-import {
-  gladdocDocx,
-  outputForm,
-  readGladdoc,
-  writeGladdoc,
-} from '../formats/gladdoc'
+import { gladdocDocx, readGladdoc, writeGladdoc } from '../formats/gladdoc'
+import { outputForm } from '../package-folder'
 
 /**
  * `convert <file> <output>`: two paths, no --to and no glob; the output's extension is
- * the target (a trailing separator is the folder form of a .gladdoc).
+ * the target (a trailing separator is the folder form of a .gladdoc or .gladsheet).
  */
 function inputAndOutput(args: ParsedArgs): { to: string; out: string } | undefined {
   const [, out, ...rest] = args.positionals
@@ -117,10 +113,13 @@ async function convertFile(
     force: flagBool(args, 'force'),
     fresh: true,
   })
+  const form = () => outputForm(out ?? '', output, flagBool(args, 'folder'))
   const result =
     to === 'gladdoc'
-      ? await toGladdoc(input, output, outputForm(out ?? '', output, flagBool(args, 'folder')))
-      : await produce(input, from, to, output, args, ctx)
+      ? await toGladdoc(input, output, form())
+      : to === 'gladsheet'
+        ? await toGladsheet(input, output, form())
+        : await produce(input, from, to, output, args, ctx)
   // a video export that fell back to WebM is written beside it as .webm
   const written = result.output ?? output
   if (result.bytes) await writeChecked(written, result.bytes)
@@ -206,6 +205,46 @@ async function fromGladdoc(
   }
 }
 
+/**
+ * An xlsx as a `.gladsheet` (docs/spec/gladsheet.md, CLI and MCP); a `.gladsheet` already at
+ * the output (with --force) gives its ids to the sheets and rows that survive.
+ */
+async function toGladsheet(
+  input: string,
+  output: string,
+  form: 'zip' | 'folder',
+): Promise<Produced> {
+  const { readGladsheet, writeGladsheet } = await import('../formats/gladsheet')
+  const previous = readGladsheet(output)?.files
+  return {
+    detail: { gladsheet: await writeGladsheet(output, readInput(input), { form, previous }) },
+  }
+}
+
+/**
+ * A `.gladsheet` (ZIP or folder) is decoded to its xlsx, with the formulas' results computed
+ * by the engine as `sheet apply` writes them: that is the .xlsx target, and the other targets
+ * are the xlsx's, made from a temporary copy named like the input.
+ */
+async function fromGladsheet(
+  input: string,
+  to: string,
+  output: string,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<Produced> {
+  const { withSheetFile, writeComputed, readGladsheet, gladsheetXlsx } = await import(
+    '../formats/gladsheet'
+  )
+  if (to === 'xlsx') {
+    const w = await writeComputed(gladsheetXlsx(readGladsheet(input)!, input), output)
+    return { detail: { cached_values: w.cachedValues, ...(w.warning ? { warning: w.warning } : {}) } }
+  }
+  return withSheetFile(input, (copy) => produce(copy, 'xlsx', to, output, args, ctx), {
+    computed: true,
+  })
+}
+
 async function produce(
   input: string,
   from: string,
@@ -215,6 +254,7 @@ async function produce(
   ctx: CommandContext,
 ): Promise<Produced> {
   if (from === 'gladdoc') return fromGladdoc(input, to, output, args, ctx)
+  if (from === 'gladsheet') return fromGladsheet(input, to, output, args, ctx)
   // a headless export of finished work (exports/routes.ts) comes before the in-process routes
   const area = exportArea(from, to)
   if (area) return (await area.load()).produce({ input, from, to, output, args, ctx })
