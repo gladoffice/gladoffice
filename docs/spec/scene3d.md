@@ -33,9 +33,11 @@ build sets `GLADOFFICE_FEATURE_3D=on`. With it off:
   viewer, which stays (it is on `next`), and neither the viewer nor any other tab offers
   Open with › 3D or Edit in 3D editor. The installed app's and the desktop app's file
   handlers for these formats stay, since they open the viewer.
-- Insert › 3D model is gone from Slides, Design and Docs; Video offers no 3D clip; the
-  model library offers no insert.
-- The in-app agent has no 3D tools or ops, and the MCP tool list has no `model3d_*` tools
+- Insert › 3D model is gone from Design and Docs; Video offers no 3D clip; the model
+  library offers no insert into a 3D scene. Slides and Website & App keep the 3D model element
+  and the 3D object stage (owner approval, 2026-11-25; slides-stage.md, 3.2;
+  scene3d-embed.md, Without the 3D switch).
+- The in-app agent has no 3D tools or ops but `addModel3d` (slides-stage.md, 3.2), and the MCP tool list has no `model3d_*` tools
   (76,284 bytes off, 80,765 on: about 4.4 KB of the tool-list budget freed).
 - The CLI has no `model3d` command, and `gladoffice guide` neither lists nor prints the
   `3d` guide (its usage, the domain list and `--fingerprint`), as the MCP guide hides it;
@@ -45,8 +47,8 @@ build sets `GLADOFFICE_FEATURE_3D=on`. With it off:
 - Documents that already contain 3D elements or 3D clips open, render and export as
   before: posters, the live view in exported sites and 3D clips in exported videos. The
   element can be moved, resized, turned and deleted as before; only the controls that
-  make or edit 3D content are hidden (Edit in 3D editor, replacing the model from a file
-  or the library).
+  make or edit 3D content are hidden (Edit in 3D editor everywhere; in Design also
+  replacing the model from a file or the library).
 - No `import()` of `apps/scene3d`, the model library or the 3D agent is reachable from
   the first open; the scene3d-core modules that render existing content load as before.
 

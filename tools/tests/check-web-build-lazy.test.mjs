@@ -664,6 +664,7 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
         '/r/packages/scene3d-core/src/render/picture.ts',
       ],
       'assets/live.js': ['/r/packages/artboard/src/model3d/live.ts'],
+      'assets/stage-model.js': ['/r/packages/artboard/src/stage/model/live.ts'],
     },
     firstOpen: {
       design: ['assets/artboard.js'],
@@ -698,6 +699,16 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
   assert.deepEqual(shell, [
     'A part of the 3D model element loaded on use entered the initial shell: /r/packages/artboard/src/model3d/live.ts',
   ])
+  // the 3D object stage's kind (slides-stage.md, 3.2) is never in a first open either
+  assert.deepEqual(
+    model3dLazyErrors({
+      ...report,
+      firstOpen: { ...report.firstOpen, slides: ['assets/artboard.js', 'assets/stage-model.js'] },
+    }),
+    [
+      'A part of the 3D model element loaded on use entered slides: /r/packages/artboard/src/stage/model/live.ts',
+    ],
+  )
 })
 
 test("three.js and the 3D clip stay out of a video's first open", () => {
@@ -1148,12 +1159,21 @@ test('the DESIGN.md parser stays out of every first open', async () => {
   )
 })
 
-test('a build with 3D off holds no 3D editor or model library module; a build with 3D on may', () => {
+test('a build with 3D off holds no 3D editor module but may hold the model library browser; a build with 3D on may', () => {
   const modules = {
     'assets/a.js': ['/repo/apps/scene3d/src/index.ts'],
     'assets/b.js': [
-      '/repo/packages/model-library/src/catalog.ts',
+      '/repo/apps/scene3d/src/library/scenes.ts',
       '/repo/packages/viewer-model/src/index.ts',
+    ],
+    // the library's browser, for the 3D model element and the 3D object (slides-stage.md, 3.2)
+    'assets/library.js': [
+      '/repo/apps/scene3d/src/library/pick.ts',
+      '/repo/apps/scene3d/src/library/browser.ts',
+      '/repo/apps/scene3d/src/library/LibraryBrowser.svelte',
+      '/repo/apps/scene3d/src/i18n.ts',
+      '/repo/apps/scene3d/src/locales/de.ts',
+      '/repo/packages/model-library/src/catalogue.ts',
     ],
   }
   assert.equal(feature3dOffErrors({ feature3d: false, modules }).length, 2)
