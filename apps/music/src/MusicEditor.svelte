@@ -74,7 +74,12 @@
     type BarRange,
     type BarSelection,
   } from './loop'
-  import { sameAddress, type Address, type MusicController } from './controller.svelte'
+  import {
+    READ_ONLY,
+    sameAddress,
+    type Address,
+    type MusicController,
+  } from './controller.svelte'
   import { lyricStart, sungNotes, type LyricField } from './lyrics'
   import LyricsField from './LyricsField.svelte'
   import { setHairpin, toggleSlur, type MarkOp, type MarkTarget } from './marks'
@@ -182,6 +187,7 @@
   /** What a refused edit says, in the user's language. */
   function explain(failure: OpFailure): MusicMessage {
     const error = failure.error
+    if (error === READ_ONLY) return { key: 'newerFile' }
     const symbol = /unknown chord symbol "([^"]*)"/.exec(error)?.[1]
     if (symbol !== undefined) return { key: 'unknownChord', params: { symbol } }
     if (/crosses the bar line/.test(error)) return { key: 'crossesBarLine' }

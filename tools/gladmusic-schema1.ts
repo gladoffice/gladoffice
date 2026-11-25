@@ -11,6 +11,7 @@
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { parseMusicFile, serializeText } from '@gladoffice/music-core'
 
 type Json = Record<string, unknown>
@@ -102,7 +103,7 @@ function files(path: string): string[] {
   )
 }
 
-if (import.meta.main) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const paths = process.argv.slice(2)
   if (!paths.length) {
     console.error('usage: bun tools/gladmusic-schema1.ts <file or folder>…')

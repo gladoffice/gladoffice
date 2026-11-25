@@ -25,6 +25,8 @@ export default {
   exportAccompaniment: 'Ekspor partitur menyertakan iringan',
   importFailed: 'Gagal mengimpor “{name}”: {reason}. Coba file MusicXML, MIDI, atau ABC lain.',
   notGladmusic: 'ini bukan file musik GladOffice.',
+  newerFile:
+    'Lagu ini dibuat dengan versi GladOffice yang lebih baru dan dibuka dalam mode baca saja di sini. Gunakan “Simpan Sebagai” untuk menyimpan salinan yang bisa diedit.',
   nothingToPlay: 'Belum ada nada untuk diputar.',
   exportFailed: 'Gagal mengekspor lagu ini: {reason}. Coba format ekspor lain.',
   exporting: 'Mengekspor {format}…',

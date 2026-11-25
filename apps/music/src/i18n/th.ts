@@ -25,6 +25,8 @@ export default {
   exportAccompaniment: 'การส่งออกโน้ตเพลงรวมดนตรีประกอบ',
   importFailed: 'ไม่สามารถนำเข้า “{name}” ได้: {reason} ลองใช้ไฟล์ MusicXML, MIDI หรือ ABC อื่น',
   notGladmusic: 'ไม่ใช่ไฟล์เพลงของ GladOffice',
+  newerFile:
+    'เพลงนี้สร้างด้วย GladOffice เวอร์ชันใหม่กว่า ในเวอร์ชันนี้จึงเปิดได้ในโหมดอ่านอย่างเดียว ใช้ “บันทึกเป็น” เพื่อเก็บสำเนาที่แก้ไขได้',
   nothingToPlay: 'ยังไม่มีโน้ตให้เล่น',
   exportFailed: 'ไม่สามารถส่งออกเพลงนี้ได้: {reason} ลองส่งออกเป็นรูปแบบอื่น',
   exporting: 'กำลังส่งออก {format}…',

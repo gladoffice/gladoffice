@@ -4,6 +4,7 @@
  * run them on small scores: the gate, the author, near-duplicates, duplicate names and the
  * facets computed from a score.
  */
+import { convertSchema1 } from '../../../tools/gladmusic-schema1'
 import {
   DRUM_PRESETS,
   arrange,
@@ -46,6 +47,17 @@ export interface StyleDefinition {
   region?: string | null
 }
 
+/**
+ * A score from outside the repository (a delivery, the classical sources, a baseline
+ * library): a schema 1 file is converted by tools/gladmusic-schema1.ts first
+ * (docs/spec/music-library.md, Duet), then read through the strict gate.
+ */
+export function readOutsideScore(input: Uint8Array | string): MusicDoc {
+  return parseMusicFile(
+    convertSchema1(typeof input === 'string' ? input : new TextDecoder().decode(input)),
+  )
+}
+
 /** Why a piece cannot be taken, or null when it passes (step 1, Gate). */
 export function gateReason(
   report: PieceReport | undefined,
@@ -61,7 +73,7 @@ export function gateReason(
   if (text === undefined) return { reason: 'no score' }
   let doc: MusicDoc
   try {
-    doc = parseMusicFile(text)
+    doc = readOutsideScore(text)
   } catch (error) {
     return { reason: `does not parse: ${error instanceof Error ? error.message : String(error)}` }
   }

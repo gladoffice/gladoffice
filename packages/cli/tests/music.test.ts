@@ -218,6 +218,28 @@ describe('music command', () => {
     expect(readFileSync(path, 'utf8')).toBe(before)
   })
 
+  it('music apply leaves a newer minor version file as it is and writes the result with --out', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    const file = JSON.parse(readFileSync(path, 'utf8'))
+    file.minor = 2
+    file.sections[0].bars[0].glow = 'C4/4'
+    writeFileSync(path, JSON.stringify(file, null, 2))
+    const before = readFileSync(path, 'utf8')
+    const ops = writeOps(dir, [{ op: 'set_global', bpm: 90 }])
+    expect((await cli(['music', 'check', path], dir)).json().detail.counts.error).toBe(0)
+    const refused = await cli(['music', 'apply', path, '--ops', ops], dir)
+    expect(refused.code).not.toBe(0)
+    expect(refused.stdout).toContain('made by a newer GladOffice')
+    expect(readFileSync(path, 'utf8')).toBe(before)
+    const copy = await cli(['music', 'apply', path, '--ops', ops, '--out', 'copy.gladmusic'], dir)
+    expect(copy.code, copy.stdout).toBe(0)
+    const written = JSON.parse(readFileSync(join(dir, 'copy.gladmusic'), 'utf8'))
+    expect(written.minor).toBeUndefined()
+    expect(written.global.bpm).toBe(90)
+    expect(written.sections[0].bars[0].glow).toBeUndefined()
+  })
+
   it('music check lists the checker findings', async () => {
     const dir = tempDir()
     const path = await song(dir)

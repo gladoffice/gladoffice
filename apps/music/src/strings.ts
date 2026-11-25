@@ -28,6 +28,9 @@ export const en = {
   exportAccompaniment: 'Score exports include accompaniment',
   importFailed: 'Could not import “{name}”: {reason}. Try another MusicXML, MIDI or ABC file.',
   notGladmusic: 'it is not a GladOffice music file.',
+  // a file of a newer minor version (docs/spec/music/editor.md, Files of a newer version)
+  newerFile:
+    'This song was made with a newer GladOffice and is read-only here. Use Save As to keep a copy you can edit.',
   nothingToPlay: 'There are no notes to play yet.',
   exportFailed: 'Could not export this song: {reason}. Try another export format.',
   // the status while an export runs (docs/spec/music.md, Interchange); {format} is MP3, PDF…

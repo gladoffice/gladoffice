@@ -27,6 +27,8 @@ export default {
   importFailed:
     'Tidak dapat mengimport “{name}”: {reason}. Cuba fail MusicXML, MIDI atau ABC yang lain.',
   notGladmusic: 'ia bukan fail muzik GladOffice.',
+  newerFile:
+    'Lagu ini dicipta dengan versi GladOffice yang lebih baharu dan dibuka dalam mod baca sahaja di sini. Gunakan “Simpan Sebagai” untuk menyimpan salinan yang boleh disunting.',
   nothingToPlay: 'Belum ada not untuk dimainkan.',
   exportFailed: 'Tidak dapat mengeksport lagu ini: {reason}. Cuba format eksport yang lain.',
   exporting: 'Mengeksport {format}…',

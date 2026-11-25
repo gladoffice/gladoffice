@@ -13,7 +13,7 @@ import {
   MusicFileError,
   parseChord,
   parseKey,
-  parseMusicFile,
+  readMusicFile,
   PRESET_NAMES,
   renderScore,
   type Issue,
@@ -54,9 +54,14 @@ import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
 
 // ── files ──────────────────────────────────────────────────────────────
 
+/** Scores read from a file of a newer minor version (format-ops.md, File format › Versions). */
+const newer = new WeakSet<MusicDoc>()
+
 export function parseMusic(bytes: Uint8Array | string, file: string): MusicDoc {
   try {
-    return parseMusicFile(bytes)
+    const read = readMusicFile(bytes)
+    if (read.newer) newer.add(read.doc)
+    return read.doc
   } catch (err) {
     if (err instanceof MusicFileError || err instanceof Error)
       throw new CliError(
@@ -71,6 +76,23 @@ export function parseMusic(bytes: Uint8Array | string, file: string): MusicDoc {
       )
     throw err
   }
+}
+
+/**
+ * A score read from a newer minor version's file is never written back over it: what this
+ * version did not know would be lost. `--out` to another file writes this version's file.
+ */
+export function refuseNewerInPlace(doc: MusicDoc, input: string, output: string): void {
+  if (newer.has(doc) && resolve(input) === resolve(output))
+    throw new CliError(
+      EXIT.usage,
+      `${input}: made by a newer GladOffice; it opens read-only, so it is not written back in place`,
+      undefined,
+      {
+        reason: 'invalid_file',
+        suggestion: 'write the result to another file with --out (this version\'s format)',
+      },
+    )
 }
 
 /** One line: title, tempo, key, meter, sections, bars, tracks, issues. */

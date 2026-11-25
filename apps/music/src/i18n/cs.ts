@@ -28,6 +28,8 @@ export default {
   importFailed:
     'Soubor „{name}“ se nepodařilo importovat: {reason}. Zkuste jiný soubor MusicXML, MIDI nebo ABC.',
   notGladmusic: 'nejde o hudební soubor GladOffice.',
+  newerFile:
+    'Tato skladba byla vytvořena v novější verzi GladOffice a je zde jen pro čtení. Pomocí volby „Uložit jako“ si uložte kopii, kterou můžete upravovat.',
   nothingToPlay: 'Zatím nejsou žádné noty k přehrání.',
   exportFailed: 'Tuto skladbu se nepodařilo exportovat: {reason}. Zkuste jiný formát exportu.',
   exporting: 'Exportování do {format}…',

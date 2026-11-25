@@ -28,6 +28,8 @@ export default {
   importFailed:
     '「{name}」を読み込めませんでした：{reason}。別のMusicXML、MIDIまたはABCファイルを試してください。',
   notGladmusic: 'GladOfficeの音楽ファイルではありません',
+  newerFile:
+    'この曲はより新しいバージョンのGladOfficeで作成されたため、ここでは読み取り専用です。「名前を付けて保存」で編集できるコピーを保存してください。',
   nothingToPlay: '再生できる音符がまだありません。',
   exportFailed: 'この曲を書き出せませんでした：{reason}。別の書き出し形式を試してください。',
   exporting: '{format}を書き出し中…',

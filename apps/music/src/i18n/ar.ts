@@ -25,6 +25,8 @@ export default {
   exportAccompaniment: 'يشمل تصدير المدونة المرافقة',
   importFailed: 'تعذر استيراد «{name}»: {reason}. جرّب ملف MusicXML أو MIDI أو ABC آخر.',
   notGladmusic: 'الملف ليس ملف موسيقى من GladOffice.',
+  newerFile:
+    'أُنشئت هذه الأغنية بإصدار أحدث من GladOffice، وهي هنا للقراءة فقط. استخدم «حفظ باسم» لحفظ نسخة قابلة للتعديل.',
   nothingToPlay: 'لا توجد نوتات للعزف بعد.',
   exportFailed: 'تعذر تصدير هذه الأغنية: {reason}. جرّب صيغة تصدير أخرى.',
   exporting: 'جارٍ تصدير {format}…',

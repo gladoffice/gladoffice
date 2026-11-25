@@ -25,6 +25,8 @@ export default {
   exportAccompaniment: 'Bản nhạc xuất ra bao gồm phần đệm',
   importFailed: 'Không thể nhập “{name}”: {reason}. Hãy thử tệp MusicXML, MIDI hoặc ABC khác.',
   notGladmusic: 'đây không phải là tệp nhạc của GladOffice.',
+  newerFile:
+    'Bài hát này được tạo bằng phiên bản GladOffice mới hơn nên được mở ở chế độ chỉ đọc trong phiên bản này. Dùng “Lưu dưới dạng” để lưu một bản sao có thể chỉnh sửa.',
   nothingToPlay: 'Chưa có nốt nào để phát.',
   exportFailed: 'Không thể xuất bài hát này: {reason}. Hãy thử định dạng xuất khác.',
   exporting: 'Đang xuất {format}…',

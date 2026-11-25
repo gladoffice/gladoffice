@@ -42,6 +42,21 @@ function score(pitches: number[], chords = ['C', 'Am', 'F', 'G'], title = 'Song'
   return doc
 }
 const text = (doc: MusicDoc) => serializeText(doc)
+/** a notes-only score's text in schema 1, as an outside delivery may still write it */
+function schema1(schema2: string): string {
+  const file = JSON.parse(schema2)
+  file.schema = 1
+  for (const s of file.sections) {
+    const ids = [...new Set(s.bars.flatMap((b: object) => Object.keys(b)))].filter(
+      (id) => id !== 'bar',
+    ) as string[]
+    s.notes = Object.fromEntries(
+      ids.map((id) => [id, s.bars.map((b: Record<string, string>) => b[id] ?? null)]),
+    )
+    s.bars = s.bars.map((b: { bar: string }) => b.bar)
+  }
+  return JSON.stringify(file, null, 2)
+}
 const ok = { ok: true, warnings: [], clippedSamples: 0 }
 const meta = { id: 'lofi-01', name: 'Song', description: 'A song.', style: 'lofi' }
 const tune = [60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65, 64, 62, 60, 62]
@@ -60,7 +75,9 @@ describe('import', () => {
       reason: 'clipped samples: 3',
     })
     expect(gateReason(ok, { ...meta, name: ' ' }, good)).toEqual({ reason: 'no name' })
-    expect(gateReason(ok, meta, '{"format":"gladmusic","schema":1}')).toMatchObject({
+    // a schema 1 delivery is converted (tools/gladmusic-schema1.ts), then gated
+    expect(gateReason(ok, meta, schema1(good))).toEqual({ doc: parseMusicFile(good) })
+    expect(gateReason(ok, meta, '{"format":"gladmusic","schema":3}')).toMatchObject({
       reason: expect.stringMatching(/^does not parse/),
     })
     // a bar one quarter short opens, but check reports it

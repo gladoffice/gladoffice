@@ -47,8 +47,8 @@ absent = 0) the minor one; this version is **2.0** and writes no `minor`.
   version's grammar; an unknown `name=value` token in a bar string). `readMusicFile` says
   so (`newer: {schema, minor}`). The editor shows "made by a newer GladOffice" and is
   read-only until the user saves a copy with Save As (Music editor, editor.md); the CLI
-  reads, checks, renders and exports it with a note, and its writing commands refuse to
-  write it back in place (`--out` writes this version's file).
+  reads, checks, renders and exports it, and `music apply` and `music conform --apply`
+  refuse to write it back in place (`--out` writes this version's file elsewhere).
 - At minor 0 (or below this version's minor) an unknown key or mark stays an error.
 - The title is the file's own (`meta.title`); it is never taken from the file name, so
   renaming a file changes none of its bytes.

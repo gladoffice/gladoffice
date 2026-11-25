@@ -25,6 +25,7 @@ export default {
   exportAccompaniment: '乐谱导出包含伴奏',
   importFailed: '无法导入“{name}”：{reason}。请尝试其他MusicXML、MIDI或ABC文件。',
   notGladmusic: '它不是GladOffice音乐文件',
+  newerFile: '这首歌曲由较新版本的GladOffice创建，在此处为只读。请使用“另存为”保存可编辑的副本。',
   nothingToPlay: '还没有可播放的音符。',
   exportFailed: '无法导出这首歌曲：{reason}。请尝试其他导出格式。',
   exporting: '正在导出{format}…',
