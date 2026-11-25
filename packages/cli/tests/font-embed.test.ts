@@ -26,6 +26,18 @@ vi.mock('@gladoffice/fonts/embed', () => ({
         styles: Object.keys(use.text) as EmbedFontRow['styles'],
       }
     }),
+  // a face for every family and style the text uses (the real core subsets the hosted files)
+  embedFaces: async (uses: FontUse[]) => ({
+    faces: uses.flatMap((use) =>
+      (Object.keys(use.text) as EmbedFontRow['styles']).map((style) => ({
+        family: use.family,
+        style,
+        bytes: FACE,
+        stored: false,
+      })),
+    ),
+    kept: [],
+  }),
 }))
 
 const REPO = resolve(__dirname, '../../..')
@@ -82,9 +94,22 @@ describe('--embed-fonts', () => {
     expect(() => flag('--embed-fonts', ' , ')).toThrow(/comma-separated/)
   })
 
-  // MERGE: embedDocxFonts and the real core are not merged in this branch; once they are,
-  // this converts a Markdown file with --embed-fonts all and reads the face parts back
-  it.todo('convert --embed-fonts all writes the hosted fonts into the docx')
+  it('convert --embed-fonts all writes the hosted fonts into the docx', async () => {
+    const dir = tempDir()
+    const source = join(dir, 'in.md')
+    writeFileSync(source, '# Title\n\nSome **bold** text.\n')
+    const out = join(dir, 'out.docx')
+    const r = await run(['convert', source, out, '--embed-fonts', 'all'])
+    expect(r.code, r.stderr).toBe(0)
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const settings = await zip.file('word/settings.xml')!.async('string')
+    expect(settings).toContain('<w:embedTrueTypeFonts')
+    const table = await zip.file('word/fontTable.xml')!.async('string')
+    expect(table).toMatch(/<w:embed(?:Regular|Bold) [^>]*w:fontKey=/)
+    expect(Object.keys(zip.files).filter((name) => name.endsWith('.odttf')).length).toBeGreaterThan(
+      0,
+    )
+  })
 })
 
 describe('fonts in reads', () => {

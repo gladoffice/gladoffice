@@ -130,13 +130,13 @@ type FontWriter = (
 ) => Uint8Array | Promise<Uint8Array>
 
 /**
- * MERGE: the writers' modules (font-embedding.md, 5) are not merged yet. Wire each `load`
+ * MERGE: the pptx and .glad writers (font-embedding.md, 5) are not merged yet. Wire each `load`
  * to a literal dynamic import of its module (the CLI's bundler needs a literal path), e.g.
  * `load: () => import('<module>')`; `name` is the function the module exports.
  */
 const WRITERS: Record<FontTarget, { name: string; load?: () => Promise<Record<string, unknown>> }> =
   {
-    docx: { name: 'embedDocxFonts' },
+    docx: { name: 'embedDocxFonts', load: () => import('@gladoffice/docs-core/font-embed/docx') },
     pptx: { name: 'embedPptxFonts' },
     glad: { name: 'embedGladFonts' },
   }
