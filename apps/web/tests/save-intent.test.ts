@@ -31,6 +31,18 @@ describe('save as type', () => {
     expect(currentSaveFormat(formats, 'Untitled')).toBeUndefined()
     expect(currentSaveFormat(formats, undefined)).toBeUndefined()
   })
+  it('Save As starts on the folder type for a file opened from a folder', () => {
+    for (const ext of ['glad', 'gladdoc', 'gladsheet']) {
+      const pair = [
+        { id: ext, extensions: [ext], mimeType: 'x' },
+        { id: `${ext}_folder`, extensions: [ext], mimeType: 'x', folder: true as const },
+      ]
+      expect(currentSaveFormat(pair, `Plan.${ext}`)?.id).toBe(ext)
+      expect(currentSaveFormat(pair, `Plan.${ext}`, 'folder')?.id).toBe(`${ext}_folder`)
+    }
+    // a format without a folder type stays on its own type
+    expect(currentSaveFormat(formats, 'Report.docx', 'folder')?.id).toBe('docx')
+  })
   it('asks for a type only on Save As with more than one format', () => {
     expect(needsSaveFormatChoice(true, formats)).toBe(true)
     expect(needsSaveFormatChoice(false, formats)).toBe(false)

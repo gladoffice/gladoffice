@@ -521,7 +521,8 @@ merge into a broken file`
     folder type out where `platform.files.canSaveFolders()` is false (Firefox, Safari, the
     mobile app), so there Save writes the ZIP and Open takes the ZIP. A `.glad` folder opens
     by dropping it on the window, from the desktop app's File › Open folder… and from Recent
-    files, like a `.gladdoc` folder. Recovery copies and versions stay in the app's own
+    files, like a `.gladdoc` folder; reopened, it stays a folder (Save as type starts on the folder type and
+    Save writes the folder: gladdoc.md, Folder form, A file opened from a folder remembers it). Recovery copies and versions stay in the app's own
     storage as ZIP bytes; nothing but package entries is ever written into the folder.
     Acceptance: `a .glad document's Save as type lists the ZIP and the folder`
     (`packages/artboard/src/export/formats.test.ts`; the shell's filtering is gladdoc.md's), `a design saved as a folder in

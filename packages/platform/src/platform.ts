@@ -90,6 +90,7 @@ export function copyOfficeFile(file: OfficeFile): OfficeFile {
     bytes: new Uint8Array(file.bytes),
     mimeType: file.mimeType || mimeTypeForName(file.name),
     lastModified: file.lastModified,
+    ...(file.form === 'folder' ? { form: 'folder' as const } : {}),
   }
 }
 
@@ -259,7 +260,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (!isDirectoryHandle(handle)) return readInput(await handle.getFile(), id)
     // the folder code and its ZIP library load only for a folder
     const read = await (await import('./package-folder')).readFolderHandle(handle)
-    return { id, name: handle.name, ...read, lastModified: now() }
+    return { id, name: handle.name, ...read, lastModified: now(), form: 'folder' }
   }
 
   async function importHandles(
@@ -409,7 +410,14 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     // the user or after the file)
     if (handle && !isDirectoryHandle(handle))
       checkExtension(handle.name, requiredExtensions(input, saveOptions.extensions), 'Save file')
-    const file: OfficeFile = { ...input, name: handle?.name ?? input.name, lastModified: now() }
+    // a file written into a folder is marked so; a file written as a file is not
+    const { form: _form, ...plain } = input
+    const file: OfficeFile = {
+      ...plain,
+      name: handle?.name ?? input.name,
+      lastModified: now(),
+      ...(handle && isDirectoryHandle(handle) ? { form: 'folder' as const } : {}),
+    }
     let method: SaveResult['method']
     saveOptions.onWrite?.()
     if (handle) {
