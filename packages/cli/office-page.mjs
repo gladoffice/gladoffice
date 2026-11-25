@@ -46,6 +46,11 @@ const PDFJS = /^pdfjs-dist\//
  * command opens the image editor on this page, so it never asks for it.
  */
 const OCR_ASSETS = /^@gladoffice\/ocr\/browser-assets$/
+/**
+ * The .gladsheet codec, which Sheets loads when it opens or saves a .gladsheet: the CLI
+ * decodes a .gladsheet to xlsx before the page opens it (formats/gladsheet.ts).
+ */
+const GLADSHEET_FORMAT = /^\.\/gladsheet-format$/
 
 /**
  * The build-time feature switches (docs/spec/architecture.md, Feature switches), as the CLI
@@ -228,14 +233,25 @@ function bundle(entry, files, format) {
     },
   }
 
-  /** pdf.js and text recognition: modules that refuse, and no worker or core files */
+  /** pdf.js, text recognition and the .gladsheet codec: modules that refuse, and no worker or core files */
   const noPdfjs = {
     name: 'no-pdfjs',
     setup(b) {
       b.onResolve({ filter: PDFJS }, (args) => ({ path: args.path, namespace: 'no-pdfjs' }))
       b.onResolve({ filter: OCR_ASSETS }, () => ({ path: 'ocr', namespace: 'no-ocr' }))
+      b.onResolve({ filter: GLADSHEET_FORMAT }, (args) =>
+        /[\\/]sheets[\\/]src[\\/]web$/.test(args.resolveDir)
+          ? { path: 'gladsheet', namespace: 'no-gladsheet' }
+          : undefined,
+      )
+      b.onLoad({ filter: /.*/, namespace: 'no-gladsheet' }, () => ({
+        contents:
+          'const refuse = () => { throw new Error(".gladsheet is decoded before this page") }\nexport const openGladsheet = refuse\nexport const encodeGladsheet = refuse',
+        loader: 'js',
+      }))
       b.onLoad({ filter: /.*/, namespace: 'no-ocr' }, () => ({
-        contents: 'export function browserOcrAssets() { throw new Error("text is not recognised on this page") }',
+        contents:
+          'export function browserOcrAssets() { throw new Error("text is not recognised on this page") }',
         loader: 'js',
       }))
       b.onLoad({ filter: /.*/, namespace: 'no-pdfjs' }, (args) => ({
