@@ -18,7 +18,7 @@ import type { UniverRuntime } from '../../src/renderer/univer-state'
 const TRIGGER_START = 'formula.mutation.set-trigger-formula-calculation-start'
 const NOTIFICATION = 'formula.mutation.set-formula-calculation-notification'
 
-export interface TestSheet {
+interface TestSheet {
   /** A1 address to a value, or to a formula written with its `=`. */
   readonly cells: Record<string, unknown>
   /** zero-based rows hidden in the sheet */
