@@ -36,6 +36,8 @@ import { SCRIPT_SIZE } from '../text/dom'
 import { withPageNumber } from '../text/field'
 import { BEVEL_LIGHT, gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
 import { PATTERN_CELL, patternPath } from '../utils/patterns'
+import { t } from '../i18n'
+import { drawableDocument, unknownAppearance } from '../media/unknown-appearance'
 import { pageHeight } from '../utils/pages'
 import { pageSlugs } from './html/assets'
 import { inlineBlobImages } from './html/bundle'
@@ -811,6 +813,7 @@ function formSvg(el: FormControlElement, defs: Defs, opts: SvgOptions): string {
 
 function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   if (el.hidden) return ''
+  if (el.type === 'unknown') el = unknownAppearance(el, t('Needs a newer GladOffice'))
   let body = ''
   if (el.type === 'shape') body = shapeSvg(el, defs)
   else if (el.type === 'image') body = imageSvg(el, defs)
@@ -891,7 +894,7 @@ export async function exportSvg(
     zip?: boolean
   } = {},
 ): Promise<Blob> {
-  const ready = await inlineBlobImages(doc)
+  const ready = await inlineBlobImages(drawableDocument(doc, t('Needs a newer GladOffice')))
   if (pageIndexes.some((i) => hasChart(ready.pages[i]?.elements ?? []))) await loadChartRenderer()
   const missing = new Set<string>()
   // each SVG stands alone: it carries the font files its own text needs

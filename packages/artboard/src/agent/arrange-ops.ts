@@ -287,7 +287,7 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
     case 'arrange': {
       const page = topLevelPage(doc, op.ids)
       if (new Set(op.ids).size !== op.ids.length) throw new OpError('ids must be distinct')
-      const els = op.ids.map((id) => element(doc, id).el)
+      const els = op.ids.map((id) => element(doc, id, true).el)
       const box = op.box ?? boundsOf(els)
       const n = els.length
       const columns =

@@ -22,6 +22,8 @@ export interface JsonLinesLayout {
   /** keys whose object keeps its own key order (an order that means something, such as the
    * attributes of an element), all the way down */
   keep?: readonly string[]
+  /** Objects whose fields and nested values keep their incoming key order. */
+  keepObject?: (value: object) => boolean
   /** the widest line a small object or list is written on, indent included (100) */
   width?: number
 }
@@ -70,6 +72,7 @@ export function formatJsonLines(value: unknown, layout: JsonLinesLayout = {}): s
   /** one line, or undefined when the value holds a key that is always spread */
   const inline = (item: Json, kept: boolean): string | undefined => {
     if (item === null || typeof item !== 'object') return JSON.stringify(item)
+    kept ||= layout.keepObject?.(item) === true
     const parts: string[] = []
     if (Array.isArray(item)) {
       for (const each of item) {
@@ -98,6 +101,7 @@ export function formatJsonLines(value: unknown, layout: JsonLinesLayout = {}): s
     each: boolean,
     kept: boolean,
   ): string => {
+    if (item && typeof item === 'object') kept ||= layout.keepObject?.(item) === true
     if (!open) {
       const line = inline(item, kept)
       if (line !== undefined && prefix.length + line.length <= width) return prefix + line

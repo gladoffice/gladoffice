@@ -225,8 +225,20 @@ export function pageIndex(doc: ArtboardDocument, ref: number | string): number {
   return index
 }
 
-export function element(doc: ArtboardDocument, id: string): Located {
+function unknownContentMessage(el: Extract<CanvasElement, { type: 'unknown' }>): string {
+  return `Cannot edit the content of an element of an unknown type ("${el.originalType}"). Open the file in a newer GladOffice.`
+}
+
+/** Picture tools check the target again after loading an asset. */
+export function imageTarget(doc: ArtboardDocument, id: string) {
   const hit = locate(doc, id)
+  if (hit?.el.type === 'image') return { page: hit.page, el: hit.el }
+  return hit?.el.type === 'unknown' ? unknownContentMessage(hit.el) : `no image element "${id}"`
+}
+
+export function element(doc: ArtboardDocument, id: string, boxOnly = false): Located {
+  const hit = locate(doc, id)
+  if (hit?.el.type === 'unknown' && !boxOnly) throw new OpError(unknownContentMessage(hit.el))
   if (hit) return hit
   const ids = allIds(doc)
   const guess = didYouMean(id, ids)
@@ -288,7 +300,7 @@ export function checkOnPage(doc: ArtboardDocument, ref: number | string, id: str
 
 /** Elements that must be on one page, at any depth. Returns that page. */
 export function onePage(doc: ArtboardDocument, ids: string[]): Page {
-  const pages = ids.map((id) => element(doc, id).page)
+  const pages = ids.map((id) => element(doc, id, true).page)
   if (pages.some((p) => p !== pages[0])) throw new OpError('the elements must be on one page')
   return pages[0]!
 }
@@ -298,7 +310,7 @@ export function onePage(doc: ArtboardDocument, ids: string[]): Page {
  * list; group children move with their group). Returns that page.
  */
 export function topLevelPage(doc: ArtboardDocument, ids: string[]): Page {
-  const hits = ids.map((id) => element(doc, id))
+  const hits = ids.map((id) => element(doc, id, true))
   const page = hits[0]!.page
   for (const [i, hit] of hits.entries()) {
     if (hit.page !== page) throw new OpError('the elements must be on one page')

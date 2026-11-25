@@ -9,7 +9,7 @@
 import { CHART_TYPES } from '../chart/data'
 import { FORM_CONTROLS } from '../types'
 import { GLB_DATA_URL } from '../model3d/glb-url'
-import { DOC_FIELDS, ELEMENT_FIELDS, PAGE_FIELDS } from './glad-fields'
+import { COMMON_ELEMENT_FIELDS, DOC_FIELDS, ELEMENT_FIELDS, PAGE_FIELDS } from './glad-fields'
 import {
   APP_ELEMENT_RULES,
   APP_ELEMENT_VALUES,
@@ -135,7 +135,7 @@ export function gladSchema(id?: string): Record<string, unknown> {
     ...(id ? { $id: id } : {}),
     title: `GladOffice document (.glad, schema ${GLAD_SCHEMA_VERSION})`,
     description:
-      "The JSON files of a .glad package (a ZIP or a folder: a stored mimetype entry first, then document.json, pages/<name>.json and media/ files; https://gladoffice.com/agents.md): a design, presentation, website, app or video made in GladOffice. The root describes document.json, whose pages list names each page's file in order; #/$defs/page describes a page file. A document, page or element has only the fields this schema names (GladOffice's own in an app object, another tool's data in an extensions object, kept verbatim). GladOffice still opens a file with a malformed optional value: it resets the value to its default or drops it, and gladoffice design check names it.",
+      "The JSON files of a .glad package (a ZIP or a folder: a stored mimetype entry first, then document.json, pages/<name>.json and media/ files; https://gladoffice.com/agents.md): a design, presentation, website, app or video made in GladOffice. The root describes document.json, whose pages list names each page's file in order; #/$defs/page describes a page file. A document, page or known element has only the fields this schema names (GladOffice's own in an app object, another tool's data in an extensions object, kept verbatim). GladOffice still opens a file with a malformed optional value: it resets the value to its default or drops it, and gladoffice design check names it.",
     type: 'object',
     required: ['schema', 'name', 'width', 'height', 'pages'],
     unevaluatedProperties: false,
@@ -203,13 +203,29 @@ export function gladSchema(id?: string): Record<string, unknown> {
         required: ['type', 'x', 'y', 'width', 'height'],
         unevaluatedProperties: false,
         properties: {
-          type: { enum: [...GLAD_ELEMENT_TYPES] },
+          type: { type: 'string' },
           x: finite,
           y: finite,
           width: finite,
           height: finite,
         },
         allOf: [
+          {
+            if: { properties: { type: { not: { enum: [...GLAD_ELEMENT_TYPES] } } } },
+            then: {
+              properties: {
+                ...known(withoutApp(COMMON_ELEMENT_FIELDS, APP_FIELDS.element), SHARED_REFS),
+                app: {
+                  type: 'object',
+                  properties: known(
+                    ownApp(COMMON_ELEMENT_FIELDS, APP_FIELDS.element),
+                    APP_ELEMENT_VALUES,
+                  ),
+                },
+              },
+              additionalProperties: true,
+            },
+          },
           ...Object.entries(ELEMENT_FIELDS).map(([type, fields]) => {
             const app = ownApp(fields, APP_FIELDS.element)
             const values = { ...SHARED_REFS, ...TYPE_VALUES[type] }

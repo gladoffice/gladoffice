@@ -2992,6 +2992,8 @@ export const en = {
   'Category|document properties': 'Category|document properties',
   'Comments|document properties': 'Comments|document properties',
   'Company|document properties': 'Company|document properties',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': 'Needs a newer GladOffice',
 }
 
 export type MessageKey = keyof typeof en

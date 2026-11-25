@@ -10,6 +10,7 @@
  * flat; only the file boundary changes. A file of a newer minor version opens with the
  * fields this version does not know dropped (docs/format/README.md, Versions and extensions).
  */
+import { opaqueElement } from './glad-unknown'
 import { fnv1a } from '../animation/random'
 import { ELEMENT_FIELDS } from './glad-fields'
 import { formatGladJson } from './glad-json'
@@ -59,7 +60,7 @@ function nest(value: Json, app: ReadonlySet<string> | undefined): Json {
 }
 
 const nestElement = (el: unknown, depth = 0): unknown => {
-  if (!isObject(el) || depth > 64) return el
+  if (!isObject(el) || depth > 64 || !APP_ELEMENT.has(el.type as string)) return el
   const out = nest(el, APP_ELEMENT.get(el.type as string))
   if (Array.isArray(el.children)) out.children = el.children.map((c) => nestElement(c, depth + 1))
   return out
@@ -169,6 +170,10 @@ function liftElements(list: unknown, path: string, stray: Parameters<typeof lift
   if (!Array.isArray(list) || depth > 64) return
   for (const [n, el] of list.entries()) {
     if (!isObject(el)) continue
+    if (!APP_ELEMENT.has(el.type as string)) {
+      list[n] = { ...el, [opaqueElement]: { original: el } }
+      continue
+    }
     lift(el, APP_ELEMENT.get(el.type as string), `${path}[${n}].`, stray)
     liftElements(el.children, `${path}[${n}].children`, stray, depth + 1)
   }

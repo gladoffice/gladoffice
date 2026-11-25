@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { CanvasElement, ImageElement, ShapeElement, TextElement } from '../../types'
+  import { unknownAppearance } from '../../media/unknown-appearance'
   import ElementNode from './ElementNode.svelte'
   import ImageBody from './ImageBody.svelte'
   import LineBody from './LineBody.svelte'
@@ -27,9 +28,15 @@
   import { mediaIsStill } from '../../media/playing.svelte'
 
   /** `siblings`: the list `el` is drawn in (a hover fill follows the button it lies on) */
-  let { el, siblings }: { el: CanvasElement; siblings?: readonly CanvasElement[] } = $props()
+  let { el: source, siblings }: { el: CanvasElement; siblings?: readonly CanvasElement[] } =
+    $props()
   const number = pageNumber()
   const prompts = promptsShown()
+  const el = $derived(
+    source.type === 'unknown'
+      ? unknownAppearance(source, t('Needs a newer GladOffice'), !!prompts)
+      : source,
+  )
   // in the show a result counts over the typed values (docs/spec/editors/presentation.md,
   // Interactive slides); everywhere else it shows its stored text
   const live = mediaIsStill() ? undefined : calcLive()
@@ -175,6 +182,7 @@
       <!-- a scaleContent group at another width: its design, scaled (docs/spec/auto-layout.md) -->
       <div
         style:position="relative"
+        style:pointer-events={source.type === 'unknown' ? 'none' : undefined}
         style:width={el.drawScale ? `${el.width / el.drawScale}px` : '100%'}
         style:height={el.drawScale ? `${el.height / el.drawScale}px` : '100%'}
         style:transform={el.drawScale ? `scale(${el.drawScale})` : undefined}

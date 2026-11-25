@@ -23,6 +23,7 @@ import { lineEnds } from './stroke-fields'
 export interface ElementSummary {
   id: string
   type: CanvasElement['type']
+  originalType?: string
   name?: string
   /** its template role (title, subtitle, body, …) */
   role?: string
@@ -113,6 +114,9 @@ export function summarize(el: CanvasElement): ElementSummary {
   for (const key of ['shadow', 'glow', 'softEdge', 'reflection'] as const)
     if (fx[key] !== undefined) out[key] = fx[key]
   switch (el.type) {
+    case 'unknown':
+      out.originalType = el.originalType
+      break
     case 'text':
       out.text = el.text
       if (el.paragraphs) out.paragraphs = el.paragraphs

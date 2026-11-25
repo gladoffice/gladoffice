@@ -72,6 +72,9 @@ How the version changes:
   field, a new kind of item an older reader cannot skip) raises the **major** number.
 - A change that only adds optional fields, which an older reader may skip without
   misdrawing what it does show, raises the **minor** number.
+- A new `.glad` element type that carries a static `poster` is a minor change too: an older
+  reader shows the poster and keeps the element (docs/format/glad.md, Element types added
+  later).
 
 How a reader treats a version:
 

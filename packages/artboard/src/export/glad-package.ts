@@ -19,6 +19,7 @@ import {
   packageJson,
   type GladReadNotes,
 } from './glad-files'
+import { isOpaque, isPoster, opaqueElement, type OpaqueJson } from './glad-unknown'
 import { GLAD_DOC_KINDS } from './glad-schema'
 import { docFontsOf } from './glad-fonts'
 import type { EmbedFace, FontEmbedSetting } from '@gladoffice/platform/font-embed'
@@ -63,13 +64,24 @@ async function mediaName(bytes: Uint8Array, ext: string): Promise<string> {
 }
 
 /** every string of a JSON value through `map` (keys stay), as a new value */
-function mapStrings(value: unknown, map: (text: string) => string): unknown {
+function mapStrings(
+  value: unknown,
+  map: (text: string) => string,
+  unknownElement?: (el: OpaqueJson) => void,
+): unknown {
   if (typeof value === 'string') return map(value)
-  if (Array.isArray(value)) return value.map((item) => mapStrings(item, map))
+  if (Array.isArray(value)) return value.map((item) => mapStrings(item, map, unknownElement))
   if (!value || typeof value !== 'object') return value
-  const out: Record<string, unknown> = {}
-  for (const [key, item] of Object.entries(value)) out[key] = mapStrings(item, map)
-  return out
+  if (isOpaque(value)) {
+    unknownElement?.(value)
+    const { poster } = value
+    return typeof poster === 'string' && (isPoster(poster) || MEDIA_PATH.test(poster))
+      ? { ...value, poster: map(poster) }
+      : value
+  }
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [key, mapStrings(item, map, unknownElement)]),
+  )
 }
 
 /** A `data:` URL's medium as the package holds it. */
@@ -114,7 +126,14 @@ export async function gladEntries(
     entries.set('kind', encode(doc.kind))
   const object = documentObject(doc)
   const urls = new Set<string>()
-  mapStrings(object, (text) => (text.startsWith('data:') && urls.add(text), text))
+  mapStrings(
+    object,
+    (text) => (text.startsWith('data:') && urls.add(text), text),
+    (el) => {
+      for (const [path, base64] of Object.entries(el[opaqueElement].media ?? {}))
+        if (!entries.has(path)) entries.set(path, fromBase64(base64))
+    },
+  )
   // each data URL once; only a URL that comes back exactly leaves the JSON
   const paths = new Map<string, string>()
   const kept: GladMediaCache = new Map()
@@ -176,17 +195,32 @@ export async function readGladEntries(
   const { doc, where } = assemblePackage(text, entries.keys(), fail, found)
   // a file is named by its hash: one whose bytes do not match was changed or swapped
   const used = new Set<string>()
-  mapStrings(doc, (value) => (MEDIA_PATH.test(value) && used.add(value), value))
+  const fileAt = (value: string) => {
+    if (!MEDIA_PATH.test(value)) return undefined
+    used.add(value)
+    return entries.get(value)
+  }
+  const inline = mapStrings(
+    doc,
+    (value) => {
+      const file = fileAt(value)
+      const type = file && TYPE_OF.get(value.slice(value.lastIndexOf('.') + 1))
+      return type ? `data:${type};base64,${toBase64(file)}` : value
+    },
+    (el) => {
+      const { poster: _poster, ...payload } = el[opaqueElement].original
+      mapStrings(payload, (value) => {
+        const file = fileAt(value)
+        if (file) (el[opaqueElement].media ??= {})[value] = toBase64(file)
+        return value
+      })
+    },
+  )
   for (const path of used) {
     const file = entries.get(path)
     if (file && (await mediaName(file, path.slice(path.lastIndexOf('.') + 1))) !== path)
       fail(`${path} does not match its contents`)
   }
-  const inline = mapStrings(doc, (value) => {
-    const file = MEDIA_PATH.test(value) ? entries.get(value) : undefined
-    const type = file && TYPE_OF.get(value.slice(value.lastIndexOf('.') + 1))
-    return type ? `data:${type};base64,${toBase64(file)}` : value
-  })
   return parseGladModel(inline, { notes, where, newer: !!found.newer })
 }
 

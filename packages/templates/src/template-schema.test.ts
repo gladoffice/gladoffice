@@ -98,6 +98,7 @@ const ELEMENT_KEYS = [
   'height',
   'rotation',
   'opacity',
+  'poster',
   'locked',
   'hidden',
   'master',

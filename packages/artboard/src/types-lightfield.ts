@@ -167,8 +167,6 @@ export interface LightField {
 export interface LightFieldElement extends ElementBase {
   type: 'lightfield'
   field: LightField
-  /** a PNG of the `still` moment, drawn by the editor: what pictures-only exports show */
-  poster?: string
   /** what the poster was drawn from (`lightfield/poster.ts posterKey`); another: stale */
   posterOf?: string
 }

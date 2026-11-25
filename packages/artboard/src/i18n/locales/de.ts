@@ -3015,4 +3015,6 @@ export default {
   'Category|document properties': 'Kategorie',
   'Comments|document properties': 'Kommentare',
   'Company|document properties': 'Firma',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': 'Neuere GladOffice-Version erforderlich',
 } satisfies Record<MessageKey, string>

@@ -189,7 +189,7 @@ describe('.glad round trip', () => {
       }),
     ],
     [
-      'bad element type',
+      'a non-string element type',
       JSON.stringify({
         schema: 6,
         name: 'x',
@@ -199,7 +199,7 @@ describe('.glad round trip', () => {
           {
             id: 'p',
             background: '#fff',
-            elements: [{ type: 'video', x: 0, y: 0, width: 1, height: 1 }],
+            elements: [{ type: 42, x: 0, y: 0, width: 1, height: 1 }],
           },
         ],
       }),

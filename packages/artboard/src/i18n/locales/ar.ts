@@ -2921,4 +2921,6 @@ export default {
   'Category|document properties': 'الفئة',
   'Comments|document properties': 'التعليقات',
   'Company|document properties': 'الشركة',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': 'يتطلب إصدارًا أحدث من GladOffice',
 } satisfies Record<MessageKey, string>

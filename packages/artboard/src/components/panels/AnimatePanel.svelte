@@ -255,7 +255,9 @@
   {@html trustedHtml(`<style>${ANIMATION_CSS}</style>`)}
 </svelte:head>
 
-{#if ids.length}
+{#if types.includes('unknown')}
+  <p>{t('Needs a newer GladOffice')}</p>
+{:else if ids.length}
   <div class="animate-selection" data-animate-selection>
     {#if list.length}
       <!-- the element's effects in play order on it; the highlighted one is edited below -->

@@ -276,6 +276,29 @@ function handWritten(
 const TEXT = { id: 't1', type: 'text', x: 20, y: 20, width: 200, height: 60, text: 'Hi' }
 
 describe('schema 6 from the CLI', () => {
+  it('design check warns about an unknown element', async () => {
+    const dir = tempDir()
+    const source = handWritten(dir, { elements: [{ ...TEXT, type: 'code', future: 42 }] })
+    const file = join(dir, 'future.glad')
+    expect((await run(['design', 'pack', source, file])).code).toBe(0)
+    const check = await run(['design', 'check', file, '--json'])
+    expect(check.code, check.stdout).toBe(0)
+    expect(check.json().detail.issues).toContainEqual(
+      expect.objectContaining({
+        level: 'warning',
+        code: 'unknown_element',
+        path: 'page 0',
+        message: expect.stringMatching(/t1.*code.*newer GladOffice/),
+      }),
+    )
+    const read = await run(['design', 'read', file, '--json'])
+    expect(read.json().detail.pages[0].elements[0]).toMatchObject({
+      id: 't1',
+      type: 'unknown',
+      originalType: 'code',
+    })
+  })
+
   it('check warns on reset values', async () => {
     const dir = tempDir()
     const folder = handWritten(dir, {

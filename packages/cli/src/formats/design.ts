@@ -42,7 +42,6 @@ import { CliError, EXIT, unavailable, type Warning } from '../result'
 import { didYouMean } from '../suggest'
 import { isEmptyFolder, isGladFolder, readInput, realizedPath, writeChecked } from '../fs'
 import { readPackageFolder, writePackageFolder } from '../package-folder'
-import { assertNotOpen } from '../open-files'
 
 /**
  * GladOffice designs (`.glad`, the ZIP package the Design, Slides, Website & App and
@@ -541,7 +540,7 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const DESIGN_SCHEMA_CODES = ['schema'] as const
+export const DESIGN_SCHEMA_CODES = ['schema', 'unknown_element'] as const
 
 /** The codes reading a design gives, as check issues and as command warnings (readNoteIssues). */
 export const GLAD_READ_CODES = ['newer_minor', 'value_reset'] as const

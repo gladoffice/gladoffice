@@ -143,6 +143,16 @@ const DAMAGE: Damage[] = [
 ]
 
 describe('.glad JSON Schema values', () => {
+  it('the JSON Schema accepts an element of an unknown type and keeps known types strict', () => {
+    const el = { ...box(), type: 'code', extra: true, poster: 'media/0123456789abcdef.png' }
+    const valid = (element: object) => pageFile({ id: 'p', elements: [element] })
+    expect(valid(el)).toBe(true)
+    expect(valid({ ...el, width: '1' })).toBe(false)
+    expect(valid({ ...el, poster: 123 })).toBe(false)
+    expect(valid({ ...el, opacity: 2 })).toBe(false)
+    expect(valid({ ...el, type: 'text' })).toBe(false)
+  })
+
   it('glad-schema.json is the generated schema', async () => {
     const written = await import('./glad-schema.json')
     // run `bun run gen:glad-schema` when this fails

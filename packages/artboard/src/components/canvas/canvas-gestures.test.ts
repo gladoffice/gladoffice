@@ -6,6 +6,7 @@
 // the rotate handle, zoom and pan, double-clicks, the crop bar, guides and comment badges.
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { openUnknown } from '../../export/glad-unknown'
 import { editor } from '../../store/editorStore.svelte'
 import { createImage, createShape } from '../../utils/factory'
 import { ui } from '../uiState.svelte'
@@ -232,6 +233,31 @@ describe('zoom and pan on the canvas', () => {
 describe('double-clicks', () => {
   const dblclick = (target: Element) =>
     target.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }))
+
+  it('a future element can be selected and copied without entering a content editor', async () => {
+    const original = {
+      type: 'code',
+      id: 'future',
+      x: 100,
+      y: 100,
+      width: 200,
+      height: 80,
+      payload: 42,
+    }
+    await openEditor([openUnknown(original)])
+    const node = nodeOf('future')
+    expect(node.textContent).toContain('Needs a newer GladOffice')
+    drag(node, { x: 150, y: 130 }, { x: 170, y: 150 })
+    expect(editor.selection).toEqual(['future'])
+    dblclick(node)
+    expect(editor.editingTextId).toBeNull()
+    expect(editor.croppingId).toBeNull()
+    editor.copySelection()
+    expect(editor.paste()).toBe(true)
+    expect(elements()).toHaveLength(2)
+    expect(elements()[1]).toMatchObject({ type: 'unknown', original, x: 136, y: 136 })
+    expect(elements()[1]!.id).not.toBe('future')
+  })
 
   it('a double-click on a picture crops it; on an empty photo frame it asks for a picture', async () => {
     const photo = createImage({ id: 'photo', src: PNG, x: 100, y: 100, width: 200, height: 100 })

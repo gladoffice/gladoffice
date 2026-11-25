@@ -70,6 +70,7 @@
   const ids = $derived(els.map((e) => e.id))
   const first = $derived(els[0])
   const single = $derived(els.length === 1)
+  const canFormat = $derived(!els.some((el) => el.type === 'unknown'))
   const allOf = (type: string) => els.every((e) => e.type === type)
   /** a native SVG asset the selection is in: its swatches (svg-asset-library.md, 11) */
   const asset = $derived(single && first ? assetGroupOf(editor.page.elements, first.id) : null)
@@ -196,38 +197,40 @@
     {/if}
 
     <div class="actions">
-      {#if !els.some((el) => el.type === 'form')}<LinkPopover {els} {ids} />{/if}
-      <!-- Format Painter: click paints once, double-click keeps painting (Esc stops) -->
-      <span
-        class="painter"
-        data-format-painter
-        ondblclick={() => {
-          copyStyleAction()
-          ui.painter = 'sticky'
-        }}
-        role="presentation"
-      >
-        <IconBtn
-          label={t('Format Painter (⇧⌘C)')}
-          data-command="toolbar.context.Format Painter"
-          active={!!ui.painter}
-          onclick={() => {
-            if (ui.painter) return void (ui.painter = null)
+      {#if canFormat}
+        {#if !els.some((el) => el.type === 'form')}<LinkPopover {els} {ids} />{/if}
+        <!-- Format Painter: click paints once, double-click keeps painting (Esc stops) -->
+        <span
+          class="painter"
+          data-format-painter
+          ondblclick={() => {
             copyStyleAction()
-            if (editor.copiedStyle) ui.painter = 'once'
+            ui.painter = 'sticky'
           }}
+          role="presentation"
         >
-          <Icon icon={Paintbrush} size={15} />
-        </IconBtn>
-      </span>
-      {#if editor.copiedStyle}
-        <IconBtn
-          label={t('Paste style (⌥⌘V)')}
-          data-command="toolbar.context.Paste style (Ctrl+Alt+V)"
-          onclick={pasteStyleAction}
-        >
-          <Icon icon={PaintBucket} size={15} />
-        </IconBtn>
+          <IconBtn
+            label={t('Format Painter (⇧⌘C)')}
+            data-command="toolbar.context.Format Painter"
+            active={!!ui.painter}
+            onclick={() => {
+              if (ui.painter) return void (ui.painter = null)
+              copyStyleAction()
+              if (editor.copiedStyle) ui.painter = 'once'
+            }}
+          >
+            <Icon icon={Paintbrush} size={15} />
+          </IconBtn>
+        </span>
+        {#if editor.copiedStyle}
+          <IconBtn
+            label={t('Paste style (⌥⌘V)')}
+            data-command="toolbar.context.Paste style (Ctrl+Alt+V)"
+            onclick={pasteStyleAction}
+          >
+            <Icon icon={PaintBucket} size={15} />
+          </IconBtn>
+        {/if}
       {/if}
       <Popover align="end" width={224}>
         {#snippet trigger(open)}
@@ -251,7 +254,7 @@
         {/snippet}
       </Popover>
 
-      {#if single && preview.offered}
+      {#if single && canFormat && preview.offered}
         <!-- a website's auto layout, sizing and breakpoints (loaded when first opened) -->
         <Popover align="end" width={272}>
           {#snippet trigger(open)}

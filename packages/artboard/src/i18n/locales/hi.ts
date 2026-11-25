@@ -2970,4 +2970,6 @@ export default {
   'Category|document properties': 'श्रेणी',
   'Comments|document properties': 'टिप्पणियाँ',
   'Company|document properties': 'कंपनी',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': 'GladOffice का नया वर्शन चाहिए',
 } satisfies Record<MessageKey, string>
