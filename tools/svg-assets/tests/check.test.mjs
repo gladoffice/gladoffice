@@ -1200,3 +1200,30 @@ test('a grounded root may leave or rock on the ground only in a part position th
   // Every other rule still applies in the exempt position.
   assert.ok(errs(CRATE({ lift: 400 }), root).includes('bounds'))
 })
+
+test('a file written by --part passes --part-position; the transform is read, not waved through', () => {
+  // The crate's body lifts by its own hint (-10) and its lid opens a little: the copy --part writes.
+  const crate = CRATE()
+  const meta = metaOf(crate)
+  const errs = (text, options) => rules(checkAsset(text, CRATE_FILE, options))
+  const posed = partSvg(crate, meta, { body: ['translateY', -10], lid: ['rotate', -5] })
+  assert.match(posed, /data-gladoffice-bone="body" transform="matrix\(/)
+  assert.deepEqual(errs(posed, { partPosition: true, moved: ['body', 'lid'] }), [])
+  // Only as a part position: the setup never carries a transform.
+  assert.ok(errs(posed).includes('transform'))
+  // The shapes are measured where the transform puts them: 400 up leaves the viewBox.
+  const high = partSvg(crate, meta, { body: ['translateY', -400] })
+  assert.ok(errs(high, { partPosition: true, moved: ['body'] }).includes('bounds'))
+  // ...and a body that is not lifted by its hint stays on the ground rule (a child's move,
+  // here the lid's, never exempts it).
+  const lifted = partSvg(CRATE({ lift: 0 }), meta, { body: ['translateY', -10] })
+  assert.ok(errs(lifted, { partPosition: true, moved: ['lid'] }).includes('ground'))
+  // Any other transform is still refused: on a shape, or not a matrix on a bone group.
+  const onShape = crate.replace('<rect x="100"', '<rect transform="matrix(1 0 0 1 0 -10)" x="100"')
+  assert.ok(errs(onShape, { partPosition: true }).includes('transform'))
+  const rotate = crate.replace(
+    '<g data-gladoffice-bone="lid">',
+    '<g data-gladoffice-bone="lid" transform="rotate(-30)">',
+  )
+  assert.ok(errs(rotate, { partPosition: true }).includes('transform'))
+})

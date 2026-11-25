@@ -339,6 +339,9 @@ function travelSpeed(
   return duration > 0 ? distance / duration : 0
 }
 
+/** An extra bone on the root named for a ball or wheel rolls with the travel (spec, section 6). */
+const ROLLS = /(^|-)(ball|wheels?)(-|$)/
+
 const TOLERANCE = { rotation: 0.1, position: 0.1 }
 /** The share of a leg's length a planted leg stretches to at most. */
 const REACH = 0.99
@@ -539,6 +542,16 @@ export function applyMotion(
     ),
   )
   const turned = c.rigBones.filter((id) => !driven.has(id) && id !== c.root)
+  // A ball or wheel on the root turns by the travel over its radius (the pivot-to-tip length).
+  const rolling = motion.travel
+    ? Object.keys(c.bones).filter(
+        (id) =>
+          !c.rigBones.includes(id) &&
+          c.bones[id].parentId === c.root &&
+          c.bones[id].length > 0 &&
+          ROLLS.test(id),
+      )
+    : []
 
   // Samples per bone; children of a chain keep the world angle forward kinematics gave them.
   const samples = new Map<string, BoneSample[]>()
@@ -560,6 +573,10 @@ export function applyMotion(
           : patch[id].rotation
       push(id, frame.time, patch[id].x, patch[id].y, nearTurn(rotation, patch[id].rotation))
     }
+    for (const id of rolling) {
+      const roll = ((speed * (frame.time - start)) / c.bones[id].length) * (180 / Math.PI)
+      push(id, frame.time, patch[id].x, patch[id].y, patch[id].rotation + roll)
+    }
     for (const id of new Set([
       ...targets,
       ...lifted,
@@ -570,7 +587,7 @@ export function applyMotion(
   })
 
   const written: [string, AnimatableProperty][] = []
-  for (const id of turned) written.push([id, 'rotation'])
+  for (const id of [...turned, ...rolling]) written.push([id, 'rotation'])
   for (const id of lifted) written.push([id, 'y'])
   for (const id of shifted) written.push([id, 'x'])
   for (const id of targets) written.push([id, 'x'], [id, 'y'])

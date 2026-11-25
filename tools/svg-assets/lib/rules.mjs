@@ -6,11 +6,14 @@ import { fileURLToPath } from 'node:url'
 import { descendants, parseXml } from './xml.mjs'
 import {
   angleDiff,
+  applyMatrix,
   direction,
   emptyBox,
   isEmptyBox,
+  parseMatrix,
   shapeBox,
   shapePoints,
+  transformedBox,
   unionBox,
 } from './geometry.mjs'
 import { checkCraft } from './craft.mjs'
@@ -340,9 +343,13 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
     if (el.name === 'stop' && el.parent?.name !== 'linearGradient')
       error('gradient', '<stop> outside a gradient', el.line)
     for (const [name, value] of el.attrs) {
-      if (name === 'transform')
-        error('transform', 'no transform attributes: write absolute coordinates', el.line)
-      else if (name === 'style' || name === 'class')
+      if (name === 'transform') {
+        // A part position (`--part … --out`) carries a matrix on each moved bone group (section 9).
+        const moved =
+          partPosition && el.name === 'g' && at('data-gladoffice-bone') && parseMatrix(value)
+        if (!moved)
+          error('transform', 'no transform attributes: write absolute coordinates', el.line)
+      } else if (name === 'style' || name === 'class')
         error('attribute', `no ${name} attributes: use presentation attributes`, el.line)
       else if (name.startsWith('on'))
         error('attribute', `event attribute ${name} is not allowed`, el.line)
@@ -460,9 +467,19 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
     const width = Number(paint('stroke-width') ?? 1)
     if (stroked) strokeWidths.add(width)
     if (stroked && fill !== undefined && fill !== 'none' && el.name !== 'line') filledAndStroked++
+    let bone = null
+    // In a part position the bone group's matrix puts the shape where it is measured (section 9).
+    let matrix = null
+    for (let p = el.parent; p && p !== root; p = p.parent) {
+      if (p.attrs.has('data-gladoffice-bone')) {
+        bone = p.attrs.get('data-gladoffice-bone')
+        if (partPosition && p.attrs.has('transform')) matrix = parseMatrix(p.attrs.get('transform'))
+        break
+      }
+    }
     let box
     try {
-      box = shapeBox(el)
+      box = matrix ? transformedBox(el, matrix) : shapeBox(el)
     } catch (e) {
       error('geometry', `<${el.name}>: ${e.message}`, el.line)
       continue
@@ -474,13 +491,6 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
       box.maxY += width / 2
     }
     unionBox(overall, box)
-    let bone = null
-    for (let p = el.parent; p && p !== root; p = p.parent) {
-      if (p.attrs.has('data-gladoffice-bone')) {
-        bone = p.attrs.get('data-gladoffice-bone')
-        break
-      }
-    }
     const swatchRef = el.attrs.get('data-gladoffice-swatch') ?? null
     try {
       const pad = stroked ? width / 2 : 0
@@ -491,7 +501,9 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
         stroked,
         filled: fill !== undefined && fill !== 'none',
         pad,
-        points: shapePoints(el),
+        points: matrix
+          ? shapePoints(el).map(([x, y]) => applyMatrix(matrix, x, y))
+          : shapePoints(el),
       })
     } catch {
       // geometry errors are reported above
