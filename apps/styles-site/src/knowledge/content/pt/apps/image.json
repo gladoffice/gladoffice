@@ -86,7 +86,7 @@
     {
       "glyph": "crop",
       "title": "Recortar, girar, redimensionar e deformar",
-      "text": "Faça recortes com proporção livre ou fixa e endireite a imagem em até 45°. **Imagem › Girar por ângulo…** gira a imagem no ângulo desejado e amplia a tela para acomodá-la. Tamanho da imagem…, Tamanho da tela… e Ajustar tela ao conteúdo permitem definir as dimensões. Na ferramenta Mover, **Transformar** (Ctrl+Alt+Shift+T) permite redimensionar e girar uma camada tomando como referência o próprio conteúdo dela. Shift mantém as proporções. Para distorcer a camada, arraste um canto com Ctrl (⌘ no Mac) pressionada. **Distorcer** curva a camada com uma grade. Filtro › Liquidificar permite empurrar, girar em espiral, contrair ou expandir partes da imagem."
+      "text": "Faça recortes com proporção livre ou fixa e endireite a imagem em até 45°. **Imagem › Girar em ângulo personalizado…** gira a imagem no ângulo desejado e amplia a tela para acomodá-la. Tamanho da imagem…, Tamanho da tela… e Ajustar tela ao conteúdo permitem definir as dimensões. Na ferramenta Mover, **Transformar** (Ctrl+Alt+Shift+T) permite redimensionar e girar uma camada tomando como referência o próprio conteúdo dela. Shift mantém as proporções. Para distorcer a camada, arraste um canto com Ctrl (⌘ no Mac) pressionada. **Distorcer** curva a camada com uma grade. Filtro › Liquidificar permite empurrar, girar em espiral, contrair ou expandir partes da imagem."
     },
     {
       "glyph": "sliders-horizontal",

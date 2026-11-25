@@ -76,6 +76,11 @@
       "text": "Skrypt na najwyższym poziomie pliku SVG jest zachowywany razem z rysunkiem, ale nigdy nie jest wykonywany w edytorze. Przy zapisie lub eksporcie pojawia się o tym informacja. **Widok › Uruchom podgląd ze skryptem** odtwarza rysunek wraz ze skryptem w osobnym oknie. Podobnie jak podgląd oryginalnej animacji, okno to jest wczytywane z osobnej witryny GladOffice. Nie ma dostępu do strony edytora ani do sieci, a obrazy i czcionki wczytuje tylko z samego pliku. Przy otwieraniu rysunku edytor usuwa procedury obsługi zdarzeń i skrypty umieszczone w innych miejscach rysunku oraz informuje cię o tym."
     },
     {
+      "glyph": "file-code",
+      "title": "Zoptymalizowany SVG",
+      "text": "Opcja **Zoptymalizowany SVG** w menu Eksportuj tworzy za pomocą SVGO mniejszy, zwykły plik SVG na potrzeby stron internetowych. Pomija model edytora i skraca zapis liczb oraz ścieżek, ale zachowuje animację, tytuł i opis. Możesz ustawić precyzję, włączyć kilka przebiegów optymalizacji i czytelne formatowanie kodu, a także zmienić każdą opcję w sekcji **Zaawansowane**. Edytor zapamiętuje te ustawienia. Po ponownym otwarciu otrzymasz zwykły plik SVG bez osi czasu i kości."
+    },
+    {
       "glyph": "film",
       "title": "Wideo i GIF",
       "text": "Animacja eksportuje się jako wideo MP4 lub WebM, animowany GIF albo ZIP z klatkami PNG, rysowanymi klatka po klatce z tej samej widocznej osi czasu."
@@ -96,7 +101,8 @@
       "h2": "Zapisywanie i eksport",
       "paragraphs": [
         "Zapisz tworzy zwykły `.svg`. Animacja to CSS, więc przeglądarka, strona lub `<img>` odtwarza ją bez skryptu. Własny model edytora z klatkami kluczowymi, wygładzaniem, nazwami warstw i kośćmi jest zapisany w metadanych pliku.",
-        "Jeśli inny program zmieni rysunek, edytor grafiki wektorowej SVG zauważa niezgodność grafiki ze swoim modelem. Odczytuje wtedy aktualny rysunek i informuje, gdy musiał pominąć animację osi czasu."
+        "Jeśli po zmianach w innym programie lub po scaleniu zmian w systemie git rysunek nie odpowiada już modelowi edytora, edytor grafiki wektorowej SVG otwiera model, aby zachować animację, i wyświetla komunikat. Wybierz w nim **Otwórz wersję ze znaczników**, aby wczytać rysunek w jego obecnej postaci. Polecenie Cofnij przywraca poprzedni stan.",
+        "Układ zapisanego pliku ułatwia kontrolę wersji: każdy element zajmuje osobny wiersz, a w modelu każdy wiersz zawiera jedno pole. Kolejność jest stała, więc ten sam rysunek jest zawsze zapisywany jako ten sam ciąg bajtów, a git bez konfliktów scala zmiany wprowadzone w różnych kształtach."
       ]
     },
     {

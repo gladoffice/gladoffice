@@ -127,11 +127,16 @@
     {
       "q": "هل يمكنني فتح ملف .glad كأرشيف ZIP؟",
       "a": "نعم. تعرض أي أداة ZIP ملف `document.json` ومجلد `media` بداخله. لكن GladOffice لا يحفظ التصميم بامتداد آخر، لأن تغيير اسم الملف لا يحوّل تنسيقه."
+    },
+    {
+      "q": "هل يمكنني الاحتفاظ بتصميم .glad في git؟",
+      "a": "نعم. احفظه كمجلد أو شغّل الأمر `gladoffice design unpack`. يحتوي المجلد على الملفات نفسها الموجودة في أرشيف ZIP، ولكل صورة ملف مستقل، ويُكتب كل حقل في `document.json` في سطر منفصل. عندئذ يعرض git التغييرات ويدمج التعديلات التي أُجريت على صفحات مختلفة. يشرح [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) الطريقة."
     }
   ],
   "related": [
     "formats/svg",
     "formats/pptx",
-    "formats/pdf"
+    "formats/pdf",
+    "formats/gladdoc"
   ]
 }

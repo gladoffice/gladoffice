@@ -86,7 +86,7 @@
     {
       "glyph": "crop",
       "title": "Pangkas, putar, ubah ukuran, dan ubah bentuk",
-      "text": "Pangkas gambar dengan rasio aspek bebas atau tetap dan luruskan hingga 45°. **Gambar › Putar dengan sudut…** memutar gambar pada sudut berapa pun dan memperluas kanvas agar gambar muat. Gunakan Ukuran gambar…, Ukuran kanvas…, dan Sesuaikan kanvas dengan isi untuk mengatur ukuran. Dengan alat Pindah, **Transformasi** (Ctrl+Alt+Shift+T) mengubah skala dan memutar lapisan dengan isi lapisan itu sendiri sebagai pusatnya. Tahan Shift untuk mempertahankan proporsi, atau seret sudut sambil menahan Ctrl (⌘ di Mac) untuk mendistorsi lapisan. **Lengkungkan** membengkokkannya dengan kisi, sedangkan Filter › Liquify memungkinkan Anda mendorong, memuntir, mengerutkan, atau menggembungkan bagian gambar."
+      "text": "Pangkas gambar dengan rasio aspek bebas atau tetap dan luruskan hingga 45°. **Gambar › Putar dengan sudut tertentu…** memutar gambar pada sudut berapa pun dan memperluas kanvas agar gambar muat. Gunakan Ukuran gambar…, Ukuran kanvas…, dan Sesuaikan kanvas dengan isi untuk mengatur ukuran. Dengan alat Pindah, **Transformasi** (Ctrl+Alt+Shift+T) mengubah skala dan memutar lapisan dengan isi lapisan itu sendiri sebagai pusatnya. Tahan Shift untuk mempertahankan proporsi, atau seret sudut sambil menahan Ctrl (⌘ di Mac) untuk mendistorsi lapisan. **Lengkungkan** membengkokkannya dengan kisi, sedangkan Filter › Liquify memungkinkan Anda mendorong, memuntir, mengerutkan, atau menggembungkan bagian gambar."
     },
     {
       "glyph": "sliders-horizontal",

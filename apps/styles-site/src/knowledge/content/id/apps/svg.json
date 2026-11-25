@@ -76,6 +76,11 @@
       "text": "Skrip di bagian atas berkas SVG disimpan bersama gambar, tetapi tidak pernah dijalankan di editor. Saat Anda menyimpan atau mengekspor, akan muncul pemberitahuan tentang hal ini. **Tampilan › Jalankan pratinjau skrip** memutar gambar beserta skripnya di jendela tersendiri. Seperti Pratinjau animasi asli, jendela ini berasal dari situs GladOffice yang terpisah. Jendela ini tidak dapat mengakses halaman editor atau jaringan dan hanya memuat gambar serta font dari dalam berkas. Saat gambar dibuka, editor menghapus penangan kejadian dan skrip di bagian lain gambar, lalu memberi tahu Anda."
     },
     {
+      "glyph": "file-code",
+      "title": "SVG teroptimasi",
+      "text": "Opsi **SVG teroptimasi** di menu Ekspor menggunakan SVGO untuk menghasilkan SVG biasa yang lebih kecil untuk web. Model editor tidak disertakan, angka dan jalur ditulis lebih singkat, sedangkan animasi, judul, dan deskripsi tetap ada. Anda dapat mengatur presisi, optimasi berulang, pemformatan agar kode mudah dibaca, serta setiap optimasi di bagian **Lanjutan**. Pilihan Anda disimpan. Jika dibuka kembali, hasilnya berupa SVG biasa tanpa linimasa atau tulang animasi."
+    },
+    {
       "glyph": "film",
       "title": "Video dan GIF",
       "text": "Animasi diekspor sebagai video MP4 atau WebM, GIF animasi, atau ZIP bingkai PNG, digambar bingkai demi bingkai dari linimasa yang sama dengan yang Anda lihat."
@@ -96,7 +101,8 @@
       "h2": "Menyimpan dan mengekspor",
       "paragraphs": [
         "Simpan menulis `.svg` biasa. Animasinya berupa CSS, sehingga browser, halaman web, atau `<img>` memutarnya tanpa skrip. Model internal editor, beserta keyframe, easing, nama lapisan, dan tulang, ikut tersimpan dalam metadata berkas.",
-        "Jika program lain mengubah gambar, editor Vektor SVG mendeteksi ketidakcocokan dengan modelnya. Editor kemudian membaca gambar yang ada sekarang dan memberi tahu jika animasi linimasa harus dibuang."
+        "Jika program lain atau penggabungan di git mengubah gambar hingga tidak lagi cocok dengan model editor, editor Vektor SVG membuka model agar animasi tetap ada. Editor memberi tahu Anda bahwa model itulah yang dibuka. Pilih **Buka versi markup** pada pemberitahuan itu untuk membaca gambar dalam keadaan terkini. Pilih Urungkan untuk kembali.",
+        "Untuk memudahkan kontrol versi, setiap elemen disimpan pada baris tersendiri. Dalam model, setiap bidang juga menempati satu baris. Urutannya tetap, sehingga gambar yang sama selalu menghasilkan urutan bita yang sama dan git dapat menggabungkan perubahan pada bentuk yang berbeda tanpa konflik."
       ]
     },
     {

@@ -127,11 +127,16 @@
     {
       "q": "Mohu soubor .glad otevřít jako ZIP?",
       "a": "Ano. V libovolném nástroji pro práci se ZIP můžete uvnitř zobrazit soubor `document.json` a složku `media`. GladOffice však neuloží návrh s jinou příponou, protože přejmenování souboru není převod."
+    },
+    {
+      "q": "Mohu návrh .glad uchovávat v systému git?",
+      "a": "Ano. Uložte ho jako složku nebo spusťte příkaz `gladoffice design unpack`. Složka obsahuje stejné soubory jako archiv ZIP. Každý obrázek má vlastní soubor a v `document.json` je každé pole na samostatném řádku. Systém git pak ukáže, co se změnilo, a sloučí změny na různých stránkách. Postup najdete v [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [
     "formats/svg",
     "formats/pptx",
-    "formats/pdf"
+    "formats/pdf",
+    "formats/gladdoc"
   ]
 }

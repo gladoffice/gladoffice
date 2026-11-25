@@ -127,11 +127,16 @@
     {
       "q": "Bolehkah saya membuka fail .glad sebagai ZIP?",
       "a": "Ya. Mana-mana alat ZIP boleh memaparkan `document.json` dan folder `media` di dalamnya. Namun, GladOffice tidak akan menyimpan reka bentuk dengan sambungan lain kerana menukar nama fail bukan bererti menukar formatnya."
+    },
+    {
+      "q": "Bolehkah saya menyimpan reka bentuk .glad dalam git?",
+      "a": "Ya. Simpan reka bentuk sebagai folder atau jalankan `gladoffice design unpack`. Fail di dalam folder itu sama dengan fail di dalam ZIP. Setiap gambar disimpan dalam fail tersendiri dan `document.json` mengandungi satu medan pada setiap baris. Dengan cara ini, git dapat menunjukkan perkara yang berubah dan menggabungkan suntingan pada halaman yang berlainan. Caranya diterangkan dalam [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [
     "formats/svg",
     "formats/pptx",
-    "formats/pdf"
+    "formats/pdf",
+    "formats/gladdoc"
   ]
 }

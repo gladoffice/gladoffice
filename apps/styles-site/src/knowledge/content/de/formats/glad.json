@@ -127,11 +127,16 @@
     {
       "q": "Kann ich eine .glad-Datei als ZIP-Archiv öffnen?",
       "a": "Ja. Jedes ZIP-Programm zeigt die Datei `document.json` und den Ordner `media` im Archiv an. GladOffice speichert ein Design aber nicht unter einer anderen Dateierweiterung, denn durch Umbenennen wird es nicht konvertiert."
+    },
+    {
+      "q": "Kann ich einen .glad-Entwurf in git verwalten?",
+      "a": "Ja. Speichern Sie den Entwurf als Ordner oder führen Sie `gladoffice design unpack` aus. Der Ordner enthält dieselben Dateien wie das ZIP-Archiv. Jedes Bild liegt in einer eigenen Datei, in `document.json` steht jedes Feld in einer eigenen Zeile. So zeigt git die Änderungen an und führt Änderungen an verschiedenen Seiten zusammen. Wie das geht, steht in [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [
     "formats/svg",
     "formats/pptx",
-    "formats/pdf"
+    "formats/pdf",
+    "formats/gladdoc"
   ]
 }

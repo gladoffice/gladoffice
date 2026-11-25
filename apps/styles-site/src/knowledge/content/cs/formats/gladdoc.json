@@ -1,0 +1,122 @@
+{
+  "title": "GLADDOC: formát dokumentů GladOffice pro git | GladOffice",
+  "description": "Soubor .gladdoc uchovává dokument GladOffice jako text, který git umí porovnat i sloučit. Prohlédněte si ho zdarma v prohlížeči a uložte ho jako DOCX či PDF.",
+  "h1": "GLADDOC",
+  "name": "Dokument GladOffice",
+  "lead": "GLADDOC je formát aplikace Dokument GladOffice pro dokumenty, které uchováváte v systému git. Obsahuje stejný dokument jako soubor Wordu, ale je zapsaný jako text, jeden odstavec na řádek. Úprava se tak projeví jako změna řádku a úpravy dvou lidí lze sloučit.",
+  "facts": [
+    {
+      "label": "Přípona",
+      "value": "`.gladdoc`: soubor ZIP nebo složka se stejnými soubory"
+    },
+    {
+      "label": "Typ média",
+      "value": "`application/vnd.gladoffice.document+zip`"
+    },
+    {
+      "label": "Autor",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Druh souboru",
+      "value": "Archiv ZIP s obrázky a textovými soubory, které obsahují text dokumentu, komentáře, poznámky, styly a seznamy"
+    },
+    {
+      "label": "Verze",
+      "value": "Schéma 1"
+    },
+    {
+      "label": "Specifikace",
+      "value": "Veřejný popis formátu v předběžné verzi: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Co je soubor GLADDOC?",
+      "paragraphs": [
+        "Soubor `.gladdoc` je dokument Wordu zapsaný tak, aby s ním mohl pracovat git. V [aplikaci Dokument](apps/doc) ho otevřete, upravíte stejně jako soubor [DOCX](formats/docx) a znovu uložíte jako `.gladdoc`. Nic se přitom neztratí. Vše, co Word ukládá, ale co nelze vyjádřit textem, zůstane beze změny.",
+        "Každý odstavec má na začátku řádku krátký identifikátor. Při uložení zůstanou identifikátory nezměněných odstavců zachovány. Upravíte-li jediné slovo, v systému git se změní jen jeden řádek."
+      ]
+    },
+    {
+      "h2": "Co je uvnitř",
+      "list": [
+        {
+          "text": "Nejprve `mimetype`, pak `document.json` s poli `format` a `schema`."
+        },
+        {
+          "text": "Samotný obsah dokumentu je zapsaný jako text. Každý blok má vlastní řádek, v dlouhém odstavci pak každá věta začíná na novém řádku."
+        },
+        {
+          "text": "Každý komentář, poznámka pod čarou, vysvětlivka, styl i seznam má vlastní soubor. Každý obrázek je ve složce `media` jen jednou."
+        },
+        {
+          "text": "Neukládá se datum uložení, doba úprav ani počítadla, která se při každém uložení mění. Uložíte-li stejný dokument dvakrát, vzniknou stejné soubory."
+        }
+      ]
+    },
+    {
+      "h2": "Jak uchovávat dokument v systému git",
+      "paragraphs": [
+        "V nabídce Uložit jako zvolte **Dokument GladOffice (.gladdoc)**. Chcete-li dokument uchovávat jako složku, v níž git sleduje každý soubor zvlášť, zvolte v prohlížeči Chrome či Edge nebo v desktopové aplikaci **Složka dokumentu GladOffice (.gladdoc)**. Při dalším ukládání se zapíšou jen změněné soubory. Obsah `.git` zůstane vždy nedotčený.",
+        "Ke sloučení změn stačí samotný git. Týkají-li se dvě změny stejného řádku, git označí konflikt v textovém souboru stejně jako ve zdrojovém kódu. Stačí dotčené řádky opravit a dokument půjde znovu otevřít."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Otevírá a ukládá soubory i složky `.gladdoc`. Může je také uložit jako DOCX, PDF nebo v jiném formátu dokumentů."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formát",
+      "Zachová vše",
+      "Otevře se v",
+      "Vhodné pro"
+    ],
+    "rows": [
+      {
+        "label": "GLADDOC",
+        "cells": [
+          "Ano",
+          "GladOffice",
+          "Dokument uchovávaný v systému git"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Ano",
+          "Word a většina textových procesorů",
+          "Sdílení dokumentu k úpravám"
+        ]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Text a nadpisy, nikoli rozvržení stránky",
+          "Libovolný textový editor",
+          "Poznámky a soubory README"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Mohu soubor .gladdoc otevřít ve Wordu?",
+      "a": "Ne přímo. Otevřete ho v GladOffice a uložte jako DOCX. Soubor Wordu bude obsahovat vše, co obsahoval soubor `.gladdoc`."
+    },
+    {
+      "q": "Potřebuji ke slučování speciální nástroj?",
+      "a": "Ne. Soubory `.gladdoc` umí sloučit samotný git. Žádný ovladač pro slučování instalovat nemusíte."
+    }
+  ],
+  "related": [
+    "formats/docx",
+    "formats/glad",
+    "formats/md",
+    "formats/gladsheet"
+  ]
+}
