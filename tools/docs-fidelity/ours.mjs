@@ -146,8 +146,6 @@ export async function openInEditor(context, file, { url, signal, timeout }) {
   const t0 = Date.now()
   await page.goto(url, { timeout })
   const chooser = page.waitForEvent('filechooser', { timeout })
-  // a failed click must not leave the chooser's rejection unhandled (it killed the run)
-  chooser.catch(() => {})
   await page.getByRole('button', { name: OPEN_BUTTON }).click({ timeout })
   await (await chooser).setFiles(file)
   const iframe = page.locator(`${PANEL} iframe[data-editor-kind="docs"]`)
