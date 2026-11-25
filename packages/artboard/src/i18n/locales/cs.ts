@@ -2872,6 +2872,7 @@ export default {
   'Choose from image library': 'Vybrat z knihovny obrázků',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Ztlumit podkres při řeči',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': 'Ztlumení (dB)',
   'Attack (ms)': 'Doba náběhu (ms)',
   'Release (ms)': 'Doba návratu (ms)',

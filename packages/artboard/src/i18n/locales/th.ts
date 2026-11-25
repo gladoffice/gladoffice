@@ -2825,6 +2825,7 @@ export default {
   'Choose from image library': 'เลือกจากคลังรูปภาพ',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'ลดเสียงพื้นหลังเมื่อมีเสียงพูด',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': 'ระดับการลดเสียง (dB)',
   'Attack (ms)': 'ระยะเวลาลดเสียง (ms)',
   'Release (ms)': 'ระยะเวลาคืนระดับเสียง (ms)',

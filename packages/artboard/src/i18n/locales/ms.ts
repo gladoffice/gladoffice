@@ -2902,6 +2902,7 @@ export default {
   'Choose from image library': 'Pilih daripada pustaka imej',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Perlahankan bunyi latar ketika ada suara',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': 'Pengurangan kelantangan (dB)',
   'Attack (ms)': 'Masa tindak balas (ms)',
   'Release (ms)': 'Masa pemulihan (ms)',

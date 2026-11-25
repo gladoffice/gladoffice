@@ -2914,6 +2914,7 @@ export default {
   'Choose from image library': 'Scegli dalla libreria di immagini',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Attenua l’audio durante il parlato',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': 'Attenuazione (dB)',
   'Attack (ms)': 'Attacco (ms)',
   'Release (ms)': 'Rilascio (ms)',

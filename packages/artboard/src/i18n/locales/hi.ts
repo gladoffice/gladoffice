@@ -2867,6 +2867,7 @@ export default {
   'Choose from image library': 'इमेज लाइब्रेरी से चुनें',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'बोलते समय पृष्ठभूमि की आवाज़ घटाएँ',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': 'आवाज़ में कमी (dB)',
   'Attack (ms)': 'आवाज़ घटने का समय (ms)',
   'Release (ms)': 'आवाज़ बहाल होने का समय (ms)',

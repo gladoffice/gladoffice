@@ -2859,6 +2859,7 @@ export default {
   'Choose from image library': '이미지 라이브러리에서 선택',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': '음성이 나올 때 배경음 줄이기',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': '음량 감소 (dB)',
   'Attack (ms)': '어택 (ms)',
   'Release (ms)': '릴리스 (ms)',

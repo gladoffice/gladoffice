@@ -2888,6 +2888,7 @@ export default {
   'Choose from image library': 'Выбрать из библиотеки изображений',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Приглушать фон во время речи',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': 'Приглушение (dB)',
   'Attack (ms)': 'Время атаки (ms)',
   'Release (ms)': 'Время восстановления (ms)',

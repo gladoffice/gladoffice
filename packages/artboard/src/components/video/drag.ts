@@ -12,6 +12,8 @@ interface DragOptions {
   end?(moved: boolean, e: PointerEvent): void
   /** px the pointer must move before the drag starts (a smaller move is a click) */
   threshold?: number
+  /** the threshold counts a vertical move too (a box drag); else only a horizontal one */
+  both?: boolean
   /** the drag changes the document: one undo step (default) */
   edits?: boolean
 }
@@ -21,6 +23,7 @@ export function drag(e: PointerEvent, opts: DragOptions): void {
   if (e.button !== 0) return
   const el = e.currentTarget as HTMLElement
   const x0 = e.clientX
+  const y0 = e.clientY
   const threshold = opts.threshold ?? 3
   const edits = opts.edits ?? true
   let moved = false
@@ -40,7 +43,8 @@ export function drag(e: PointerEvent, opts: DragOptions): void {
   const onMove = (ev: PointerEvent) => {
     if (ev.pointerId !== e.pointerId) return
     if (!moved) {
-      if (Math.abs(ev.clientX - x0) < threshold) return
+      const dy = opts.both ? Math.abs(ev.clientY - y0) : 0
+      if (Math.max(Math.abs(ev.clientX - x0), dy) < threshold) return
       moved = true
       if (edits) editor.beginGesture()
     }
