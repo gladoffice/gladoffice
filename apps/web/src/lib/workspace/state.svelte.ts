@@ -7,6 +7,7 @@ import {
   type AgentLaunchRequest,
   type DesignBlank,
   type EditorKind,
+  type FontSubstitution,
   type ImportSummary,
   type OfficeFile,
   type SaveFormat,
@@ -62,6 +63,8 @@ export class Tab {
   title = $state('')
   /** Raw: a proxy could not be posted to an editor frame. */
   file = $state.raw<OfficeFile | undefined>()
+  /** the fonts the opened file shows in another face (docs/spec/fonts.md, Font substitution notice) */
+  fontReport = $state.raw<FontSubstitution[] | undefined>()
   dirty = $state(false)
   mounted = $state(false)
   /** The editor shows its own opening progress, which the loading screen must not cover. */

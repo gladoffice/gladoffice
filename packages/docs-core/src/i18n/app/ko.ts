@@ -52,7 +52,6 @@ export const ko = {
     '큰 문서({blocks}개 단락)이므로 읽기 모드로 열었습니다. Esc를 누르면 편집할 수 있습니다',
   appDocLargeSpellOff:
     '큰 문서({blocks}개 단락): 입력 시 맞춤법 검사가 꺼져 있습니다. 검토 › 맞춤법에서 켤 수 있습니다',
-  appFontsMissing: '문서 글꼴이 설치되어 있지 않습니다: {names} (대체 글꼴로 표시)',
   appNewDocCreated: '빈 문서를 만들었습니다. AI 패널에서 작성할 내용을 설명해 주세요.',
   appNewFailed: '새로 만들기 실패: {error}',
   appSaveFailed: '저장 실패: {error}',
