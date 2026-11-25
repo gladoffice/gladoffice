@@ -15,6 +15,7 @@ import { stillPolicy } from '../../animation/reduce'
 import { textIn } from '../../i18n'
 import { collectFonts, embeddedFontCss, type ExportFonts } from '../../fonts/embed'
 import type { ArtboardDocument, CanvasElement, ColorScheme, DocKind, Page } from '../../types'
+import type { StageShot } from '../../stage/shot'
 import { overrideAt } from '../../layout/breakpoints'
 import { fillToCss } from '../../utils/fills'
 import { forEachElement, pageHeight } from '../../utils/pages'
@@ -177,6 +178,8 @@ export function buildHtmlFiles(
   menu = responsive?.menu,
   /** a website's or app's two colour schemes (docs/spec/editors.md, Light and dark colours) */
   scheme?: SchemeExport,
+  /** a deck's stage with each slide's still, by page id (`stageStillsFor`) */
+  stills?: Map<string, StageShot>,
 ): Map<string, string | Uint8Array> {
   const { doc, files: assets, fileFor } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
@@ -229,21 +232,29 @@ export function buildHtmlFiles(
         ...(doc.motion?.policy ? { policy: doc.motion.policy } : {}),
         ...(Object.keys(sounds).length ? { sounds } : {}),
         timelines: shown.map((i) => timelines[i]),
-        slides: shown.map((i) => {
+        slides: shown.map((i, n) => {
           const p = doc.pages[i]
           return {
-            markup: renderPageMarkup(source, i, (id) => index.get(id) ?? null, fileFor),
+            markup: renderPageMarkup(
+              source,
+              i,
+              (id) => index.get(id) ?? null,
+              fileFor,
+              stillShot(stills?.get(p.id), n, files),
+            ),
             height: pageHeight(doc, p),
             ...(p.transitionSound ? { sound: soundKey(p.transitionSound) } : {}),
-            transition: p.transition
-              ? transitionAnimation(
-                  p.transition.effect,
-                  p.transition.duration,
-                  'full',
-                  `${documentSeed(doc)}:${p.id}`,
-                  p.transition.params,
-                )
-              : undefined,
+            // a stage's move replaces the slides' transitions (slides-stage.md, 2.4)
+            transition:
+              p.transition && !stills?.size
+                ? transitionAnimation(
+                    p.transition.effect,
+                    p.transition.duration,
+                    'full',
+                    `${documentSeed(doc)}:${p.id}`,
+                    p.transition.params,
+                  )
+                : undefined,
           }
         }),
       }),
@@ -511,7 +522,37 @@ export async function exportHtmlFiles(
   const schemes = both
     ? schemeExport(both, await textIn(lang, 'Switch between light and dark'))
     : undefined
-  return buildHtmlFiles(ready, kind, embedded, uiLang, pause, flow, exact, menu, schemes)
+  // a deck's stage: each slide's still behind it (docs/spec/slides-stage.md, 5)
+  const stills = ready.stage
+    ? await (await import('../../stage/site/export')).stageStillsFor(ready, kind)
+    : undefined
+  return buildHtmlFiles(ready, kind, embedded, uiLang, pause, flow, exact, menu, schemes, stills)
+}
+
+/** a slide's stage shot with its still written as a file of the export (an SVG stays inline) */
+function stillShot(
+  shot: StageShot | undefined,
+  n: number,
+  files: Map<string, string | Uint8Array>,
+): StageShot | undefined {
+  const ext = shot?.still && /^data:image\/(png|jpeg|webp);/i.exec(shot.still)?.[1]
+  if (!shot || !ext) return shot
+  const path = `assets/stage-${n + 1}.${ext === 'jpeg' ? 'jpg' : ext}`
+  files.set(path, dataUrlBytes(shot.still!))
+  return { ...shot, still: path }
+}
+
+/** the export with its stage's data and runtime (a deck or website page with a stage) */
+async function withStageRuntime(
+  files: Map<string, string | Uint8Array>,
+  doc: ArtboardDocument,
+  kind: DocKind,
+  single: boolean,
+): Promise<Map<string, string | Uint8Array>> {
+  if (!doc.stage && !doc.pages.some((p) => p.stage)) return files
+  const { withStage } = await import('../../stage/site/export')
+  const { stageScript } = await import('../../stage/site/asset')
+  return withStage(files, doc, kind, single, htmlPageFiles(doc, kind), stageScript)
 }
 
 /**
@@ -529,14 +570,22 @@ export async function exportHtml(
   if ((options.format ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')) === 'single') {
     const { singleHtmlFile } = await import('./present')
     const html = singleHtmlFile(files, htmlPageFiles(doc, kind))
-    const page = (await withVideoClips(new Map([['index.html', html]]), doc, true)).get(
-      'index.html',
-    ) as string
+    const page = (
+      await withStageRuntime(
+        await withVideoClips(new Map([['index.html', html]]), doc, true),
+        doc,
+        kind,
+        true,
+      )
+    ).get('index.html') as string
     return new Blob([page], { type: 'text/html' })
   }
   const entries: Record<string, Uint8Array> = {}
-  for (const [path, data] of folderHtmlFiles(
-    await withVideoClips(await withLiveModels(files, doc), doc, false),
+  for (const [path, data] of await withStageRuntime(
+    folderHtmlFiles(await withVideoClips(await withLiveModels(files, doc), doc, false)),
+    doc,
+    kind,
+    false,
   ))
     entries[path] = typeof data === 'string' ? strToU8(data) : data
   const zip = zipSync(entries, { level: 6 })

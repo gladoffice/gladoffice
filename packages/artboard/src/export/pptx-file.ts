@@ -26,7 +26,9 @@ export async function toPptx(doc: ArtboardDocument) {
   ])
   const previous = pictures
   pictures = new Map()
-  const { bytes, notice } = await exportPptx(await withStills(withShaderStills(doc)), {
+  // a continuous stage: each slide's still and the transition that maps (slides-stage.md, 5)
+  const staged = doc.stage ? await (await import('../stage/pptx')).withStagePptx(doc) : doc
+  const { bytes, notice } = await exportPptx(await withStills(withShaderStills(staged)), {
     loadImage: (src) => {
       const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src)
       pictures.set(src, picture)

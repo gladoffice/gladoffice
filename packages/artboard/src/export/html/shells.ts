@@ -28,7 +28,8 @@ import { escapeMarkup } from '@gladoffice/platform/escape'
 import { CALC_SOURCE, calcNeeded } from '../../calc/walker'
 
 /** the live results' own script, constant text (calc/walker.ts); none without a result */
-const calcScript = (markup: string) => (calcNeeded(markup) ? `\n<script>${CALC_SOURCE}</script>` : '')
+const calcScript = (markup: string) =>
+  calcNeeded(markup) ? `\n<script>${CALC_SOURCE}</script>` : ''
 
 /** the nav-state hover rules, only when the markup has a nav state (docs/spec/motion.md, 9.30) */
 const navCss = (markup: string) => (markup.includes('data-nav=') ? NAV_CSS : '')
@@ -136,6 +137,7 @@ const DECK_RUNTIME = `
   }
   function show(i, how) {
     if (i < 0 || i >= slides.length || i === index) return;
+    var from = index, held = [];
     if (index >= 0) {
       // a clip stops when its slide is left
       [].forEach.call(slides[index].querySelectorAll('video,audio'), function (m) { m.pause(); });
@@ -146,6 +148,9 @@ const DECK_RUNTIME = `
     s.classList.add('is-current');
     fit();
     window.scrollTo(0, 0);
+    // a continuous stage moves here (docs/spec/slides-stage.md, 5); the builds wait for it
+    document.dispatchEvent(new CustomEvent('gladoffice:slide', { detail: {
+      from: from, to: i, how: how, hold: function (p) { held.push(p); } } }));
     // the slide left stops: its timers, loops and pieces end with it
     if (player) player.finish();
     shown = reduceTimeline(TIMELINES[i], MOTION);
@@ -161,8 +166,9 @@ const DECK_RUNTIME = `
       var sound = s.getAttribute('data-sound');
       if (sound && how === 'forward' && typeof artboardSound === 'function') artboardSound(sound);
       player.reset();
-      sounds(shown.auto);
-      player.playAuto();
+      var p = player, auto = shown.auto;
+      var play = function () { if (p === player) { sounds(auto); p.playAuto(); } };
+      if (held.length) Promise.all(held).then(play); else play();
       var tr = s.getAttribute('data-transition');
       // reduced: a fade; off: none (docs/spec/motion.md, 9.27)
       if (tr && MOTION !== 'full') tr = MOTION === 'off' ? '' : 'artboard-tr-fade 200ms linear both';
