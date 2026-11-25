@@ -129,6 +129,8 @@ export function summarize(results) {
       pageCounts: pageCounts(results),
       wordPageCounts: wordPageCounts(results),
       deletionsHidden: results.filter((r) => r.loDeletionsHidden).length,
+      wordRef: results.filter((r) => r.ref === 'word').length,
+      wordRefPrinted: results.filter((r) => r.refPrinted).length,
       loFonts: tally(results.flatMap((r) => r.loFonts ?? [])),
       errorsByStage: tally(errors.map((e) => e.stage)),
       errorClasses: tally(errors.map((e) => `${e.stage}: ${failureClass(e.message)}`)),
@@ -195,7 +197,7 @@ export function summaryMarkdown(summary, worst) {
     '',
     `Page counts against Word's own (${o.wordPageCounts.files} files with all three counts: ${o.wordPageCounts.fromBaseline} from the pagination corpus's Word baseline, ${o.wordPageCounts.fromMarkers} from the file's page-turn markers, a lower bound): ours equal ${o.wordPageCounts.ours.exact} (${pct(o.wordPageCounts.ours.exactShare)}), off by one ${o.wordPageCounts.ours.offByOne}; LibreOffice equal ${o.wordPageCounts.lo.exact} (${pct(o.wordPageCounts.lo.exactShare)}), off by one ${o.wordPageCounts.lo.offByOne}.`,
     '',
-    `Reference set-up: ${o.deletionsHidden} files with tracked deletions were converted from a copy that hides them (the editor's Simple Markup). Fonts in LibreOffice's PDFs (files): ${
+    `Reference set-up: Word's own PDF for ${o.wordRef} files (${o.wordRefPrinted} of them printed, so their words are not compared; where Word's PDF is the reference, "LO" columns are Word's), LibreOffice for the rest. ${o.deletionsHidden} files with tracked deletions were converted from a copy that hides them (the editor's Simple Markup). Fonts in LibreOffice's PDFs (files): ${
       Object.entries(o.loFonts)
         .slice(0, 12)
         .map(([name, n]) => `${name} ${n}`)

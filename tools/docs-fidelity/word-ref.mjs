@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Word's own PDFs as the reference (tools/docs-fidelity/README.md, Word reference): a folder
+ * made on Windows by Word's ExportAsFixedFormat, with `manifest.tsv` (id, path, …, pdf) next
+ * to an `out/` folder that holds the PDFs and `log.tsv` (id, status, seconds, pages,
+ * word_version, error, method; the last row of an id wins). A file Word printed instead of
+ * exporting (`method` print, Microsoft Print to PDF) keeps its layout but not its text
+ * encoding, so its words are not compared.
+ */
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+function tsv(file) {
+  const [head, ...lines] = readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean)
+  const cols = head.split('\t')
+  return lines.map((line) => Object.fromEntries(line.split('\t').map((v, i) => [cols[i], v])))
+}
+
+/**
+ * The Word reference in `dir`: `pdfFor(path)` gives `{ pdf, pages, print, version }` for a
+ * corpus path (`docx/…`), or null when Word made no PDF of it.
+ */
+export function readWordReference(dir) {
+  const outDir = existsSync(join(dir, 'out')) ? join(dir, 'out') : dir
+  const log = new Map()
+  for (const row of tsv(join(outDir, 'log.tsv'))) log.set(row.id, row)
+  const byPath = new Map()
+  for (const row of tsv(join(dir, 'manifest.tsv'))) {
+    const entry = log.get(row.id)
+    const pdf = join(outDir, row.pdf)
+    if (entry?.status !== 'ok' || !existsSync(pdf)) continue
+    byPath.set(row.path, {
+      pdf,
+      pages: Number(entry.pages) || undefined,
+      print: entry.method === 'print',
+      version: entry.word_version || undefined,
+    })
+  }
+  return {
+    size: byPath.size,
+    pdfFor: (path) => byPath.get(path) ?? null,
+  }
+}
