@@ -3,11 +3,11 @@
 // command the adapter lists can be shown where it lives, and acting on one runs nothing.
 import { describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
-import type { CommandSearchSource, GuardException } from '@gladoffice/ui/command-search'
+import type { CommandSearchSource } from '@gladoffice/ui/command-search'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { commandSelector } from '@gladoffice/ui/command-search'
-import { commandlessControls } from '../../../packages/ui/tests/command-guard'
+import { commandlessControls, type GuardException } from '../../../packages/ui/tests/command-guard'
 import { open, setup } from './harness'
 
 vi.mock('../src/notation', async (original) => ({
