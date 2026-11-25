@@ -762,8 +762,6 @@ export const en = {
   'No uses found': 'No uses found',
   'Search models': 'Search models',
   'No models found': 'No models found',
-  'All old': 'All old',
-  'All new': 'All new',
   'Remove {name}': 'Remove {name}',
   '{category} ({count})': '{category} ({count})',
   'This size ({count})': 'This size ({count})',

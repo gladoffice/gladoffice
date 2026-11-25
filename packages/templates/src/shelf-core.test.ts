@@ -15,8 +15,8 @@ import {
 
 // docs/spec/shell.md, Home › Templates › Home strip
 const langs = ['en', 'zh', 'fr', 'ja', 'und', undefined]
-const authors = ['Opus 5.5 xhigh', 'Opus 4.8 max O', undefined]
-/** 120 presentations covering every mix of language, artwork, empty frames and age */
+const authors = ['Opus 5.5 xhigh', 'Opus 4.8 max', undefined]
+/** 120 presentations covering every mix of language, artwork, empty frames and author */
 const index = Array.from({ length: 120 }, (_, i) => ({
   id: `deck-${i.toString(36)}`,
   name: `Deck ${i}`,

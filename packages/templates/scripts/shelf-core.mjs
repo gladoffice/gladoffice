@@ -75,8 +75,8 @@ function idHash(id) {
 
 /**
  * One category's pool for an interface language, from that category's `index`: the
- * thirteen tiers of shell.md (featured, with artwork, ready to edit; new before old; the
- * visitor's language before any; then everything else), each in id-hash order, so the
+ * seven tiers of shell.md (featured, with artwork, ready to edit; the visitor's language
+ * before any; then everything else), each in id-hash order, so the
  * order of `index` does not matter. The same order as `pickShelf`
  * (packages/artboard/src/gallery/shelves.ts); shelf-core.test.ts checks they agree.
  */
@@ -85,8 +85,8 @@ export function shelfPool(index, locale, size, curated = []) {
   const featured = new Set(curated)
   const tier = (meta) => {
     const kind = featured.has(meta.id) ? 0 : (meta.images ?? 0) > 0 ? 1 : !meta.photos ? 2 : -1
-    if (kind < 0) return 12
-    return (meta.lang === want ? 0 : 6) + (meta.author?.endsWith(' O') ? 3 : 0) + kind
+    if (kind < 0) return 6
+    return (meta.lang === want ? 0 : 3) + kind
   }
   return index
     .map((meta) => ({ meta, tier: tier(meta), hash: idHash(meta.id) }))

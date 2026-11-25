@@ -1708,8 +1708,6 @@ export default {
   'No uses found': 'Keine Zwecke gefunden',
   'Search models': 'Modelle suchen',
   'No models found': 'Keine Modelle gefunden',
-  'All old': 'Alle alten',
-  'All new': 'Alle neuen',
   'Remove {name}': '{name} entfernen',
   'Any style': 'Alle Stile',
   Formats: 'Formate',

@@ -1704,8 +1704,6 @@ export default {
   'No uses found': 'कोई उद्देश्य नहीं मिला',
   'Search models': 'मॉडल खोजें',
   'No models found': 'कोई मॉडल नहीं मिला',
-  'All old': 'सभी पुराने',
-  'All new': 'सभी नए',
   'Remove {name}': '{name} हटाएँ',
   'Any style': 'कोई भी स्टाइल',
   Formats: 'फ़ॉर्मैट',

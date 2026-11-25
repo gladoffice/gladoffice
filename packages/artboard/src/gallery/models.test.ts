@@ -2,7 +2,7 @@
 // The gallery's model filter (docs/spec/shell.md, Home › Templates › Gallery filters).
 import { describe, expect, it } from 'vitest'
 import type { TemplateMeta } from '../types'
-import { authorChoices, isOldAuthor, withAuthors } from './models'
+import { authorChoices, withAuthors } from './models'
 
 const meta = (id: string, author?: string) =>
   ({
@@ -44,10 +44,4 @@ describe('the model filter', () => {
     ])
   })
 
-  it('an author that ends in " O" is old', () => {
-    expect(isOldAuthor('Opus 4.8 max O')).toBe(true)
-    expect(isOldAuthor('GPT 6 Astra xhigh')).toBe(false)
-    expect(isOldAuthor('O')).toBe(false)
-    expect(isOldAuthor('Opus 4.8 maxO')).toBe(false)
-  })
 })

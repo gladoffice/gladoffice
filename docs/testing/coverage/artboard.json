@@ -6617,7 +6617,7 @@
       "surface": "gallery",
       "defined": "packages/artboard/src/gallery/GalleryFilterRow.svelte",
       "tests": [
-        "packages/artboard/src/gallery/filters.test.ts › the model filter chooses authors, All old and All new"
+        "packages/artboard/src/gallery/filters.test.ts › the model filter chooses authors and searches them"
       ],
       "status": "covered"
     },

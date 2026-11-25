@@ -1701,8 +1701,6 @@ export default {
   'No uses found': '용도를 찾을 수 없습니다',
   'Search models': '모델 검색',
   'No models found': '모델을 찾을 수 없습니다',
-  'All old': '이전 모두',
-  'All new': '신규 모두',
   'Remove {name}': '{name} 제거',
   'Any style': '모든 스타일',
   Formats: '규격',

@@ -1683,8 +1683,6 @@ export default {
   'No uses found': '未找到用途',
   'Search models': '搜索模型',
   'No models found': '未找到模型',
-  'All old': '全选旧版',
-  'All new': '全选新版',
   'Remove {name}': '移除{name}',
   'Any style': '不限风格',
   Formats: '规格',

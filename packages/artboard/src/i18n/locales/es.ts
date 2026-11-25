@@ -1712,8 +1712,6 @@ export default {
   'No uses found': 'No se encontraron finalidades',
   'Search models': 'Buscar modelos',
   'No models found': 'No se encontraron modelos',
-  'All old': 'Todos los antiguos',
-  'All new': 'Todos los nuevos',
   'Remove {name}': 'Quitar {name}',
   'Any style': 'Cualquier estilo',
   Formats: 'Formatos',

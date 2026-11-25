@@ -1710,8 +1710,6 @@ export default {
   'No uses found': 'Nessuno scopo trovato',
   'Search models': 'Cerca modelli',
   'No models found': 'Nessun modello trovato',
-  'All old': 'Tutti i vecchi',
-  'All new': 'Tutti i nuovi',
   'Remove {name}': 'Rimuovi {name}',
   'Any style': 'Qualsiasi stile',
   Formats: 'Formati',

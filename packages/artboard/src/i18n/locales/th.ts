@@ -1692,8 +1692,6 @@ export default {
   'No uses found': 'ไม่พบจุดประสงค์',
   'Search models': 'ค้นหาโมเดล',
   'No models found': 'ไม่พบโมเดล',
-  'All old': 'เก่าทั้งหมด',
-  'All new': 'ใหม่ทั้งหมด',
   'Remove {name}': 'นำ {name} ออก',
   'Any style': 'ทุกสไตล์',
   Formats: 'รูปแบบ',
