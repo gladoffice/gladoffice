@@ -1786,10 +1786,12 @@ it('a .gladdoc opens in Docs', async () => {
   // a clean save writes the bytes it opened; the folder form is listed beside the file
   expect((await handle.save()).bytes).toEqual(file.bytes)
   const formats = handle.saveFormats!()
+  // it carries embedded fonts like the Word types (docs/spec/font-embedding.md, 2)
   expect(formats.find((format) => format.id === 'gladdoc')).toEqual({
     id: 'gladdoc',
     extensions: ['gladdoc'],
     mimeType: GLADDOC_MIME,
+    fonts: true,
   })
   expect(formats.find((format) => format.id === 'gladdoc_folder')).toMatchObject({
     extensions: ['gladdoc'],
