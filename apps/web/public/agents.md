@@ -27,7 +27,7 @@ A `.glad` file is a ZIP archive (any zip library writes one):
 The exact rules GladOffice applies to `document.json` are published as a JSON Schema
 (2020-12), generated from the app's own file reader:
 https://gladoffice.com/schema/glad.json (this version, pinned:
-https://gladoffice.com/schema/glad-4.json). A document the schema rejects does not open,
+https://gladoffice.com/schema/glad-5.json). A document the schema rejects does not open,
 and a newer `schema` than the app reads is refused with "made with a newer GladOffice".
 
 ## The document

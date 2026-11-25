@@ -36,6 +36,8 @@ const MEDIA: readonly (readonly [type: string, ext: string, stored: boolean])[] 
   ['video/webm', 'webm', true],
   ['video/quicktime', 'mov', true],
   ['model/gltf-binary', 'glb', false],
+  ['font/ttf', 'ttf', false],
+  ['font/otf', 'otf', false],
   ['application/vnd.gladoffice.music+json', 'gladmusic', false],
 ]
 const EXT_OF = new Map(MEDIA.map(([type, ext]) => [type, ext]))

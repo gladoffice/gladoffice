@@ -171,6 +171,29 @@ export function readEmbeddedFontFiles(archive: PackageArchive): EmbeddedFont[] {
   return fonts
 }
 
+/**
+ * The deck's stored font embedding (docs/spec/font-embedding.md, 1): `embedTrueTypeFonts` and
+ * `saveSubsetFonts` on `p:presentation`, the families of its embedded font list as the
+ * choice; undefined for a deck that says nothing of embedding.
+ */
+export function readFontEmbedding(
+  archive: PackageArchive,
+): { embed: boolean; subset: boolean; families: string[] } | undefined {
+  const xml = archive.readText(PRESENTATION)
+  if (!xml) return undefined
+  let root: Record<string, unknown>
+  try {
+    root = node(node(parser.parse(xml)).presentation)
+  } catch {
+    return undefined
+  }
+  const on = (value: unknown) => value === '1' || value === 'true'
+  const families = [...new Set(readEmbeddedFontFiles(archive).map((font) => font.family))]
+  const embed = on(root['@_embedTrueTypeFonts'])
+  if (!embed && !families.length) return undefined
+  return { embed: true, subset: on(root['@_saveSubsetFonts']), families }
+}
+
 /** Decode each face independently so one bad font cannot hide the others. */
 export function decodeEmbeddedFonts(files: EmbeddedFont[]): EmbeddedFont[] {
   return files.flatMap((file) => {

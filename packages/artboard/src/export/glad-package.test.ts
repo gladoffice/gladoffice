@@ -122,7 +122,7 @@ describe('.glad package', () => {
   it('a file made with a newer GladOffice is refused, never opened with fields dropped', async () => {
     const doc = {
       ...createDocument({ name: 'x', width: 1, height: 1 }),
-      schema: 5,
+      schema: 6,
       slideTimeline: [],
     }
     const newer = zipSync({
@@ -130,7 +130,7 @@ describe('.glad package', () => {
       'document.json': new TextEncoder().encode(JSON.stringify(doc)),
     })
     await expect(readGlad(newer)).rejects.toThrow(
-      'This design was made with a newer GladOffice (file schema 5; this version reads 4). Update GladOffice to open it.',
+      'This design was made with a newer GladOffice (file schema 6; this version reads 5). Update GladOffice to open it.',
     )
   })
 
