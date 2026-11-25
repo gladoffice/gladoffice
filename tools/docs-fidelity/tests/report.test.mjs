@@ -11,6 +11,7 @@ import {
   summarize,
   summaryMarkdown,
   worstFiles,
+  wordPageCounts,
   worstHtml,
   worstPageCounts,
   writeReport,
@@ -63,6 +64,52 @@ test('pageCounts compares ours with LibreOffice over the files that have both', 
     oursFewer: 0,
     exactShare: 0.667,
   })
+})
+
+test('wordPageCounts compares both page counts with Word’s over the files that have all three', () => {
+  const withWord = [
+    result('docx/w1.docx', 0.9, { wordPages: 2, wordSource: 'markers' }),
+    result('docx/w2.docx', 0.8, { wordPages: 5, wordSource: 'baseline', loPages: 6, ourPages: 5 }),
+    result('docx/w3.docx', 0.7, { wordPages: 3, wordSource: 'markers', loPages: 3, ourPages: 7 }),
+    result('docx/w4.docx', 0.6), // no Word count
+    { path: 'docx/w5.docx', wordPages: 2, loPages: 2, errors: [], ms: {} }, // ours failed
+  ]
+  assert.deepEqual(wordPageCounts(withWord), {
+    files: 3,
+    fromBaseline: 1,
+    fromMarkers: 2,
+    ours: { exact: 2, offByOne: 0, exactShare: 0.667 },
+    lo: { exact: 2, offByOne: 1, exactShare: 0.667 },
+  })
+  assert.equal(groupStats(withWord).wordFiles, 3)
+  assert.equal(groupStats(withWord).oursWordExact, 0.667)
+  assert.equal(wordPageCounts(results).files, 0)
+  assert.equal(wordPageCounts(results).ours.exactShare, null)
+})
+
+test('the summary shows the Word pages, the deletions copies and the fonts LibreOffice used', () => {
+  const rs = [
+    result('docx/a.docx', 0.9, {
+      wordPages: 2,
+      wordSource: 'markers',
+      loFonts: ['CarlitoGO', 'Caladea-Regular'],
+    }),
+    result('docx/b.docx', 0.5, { loDeletionsHidden: true, loFonts: ['CarlitoGO'] }),
+  ]
+  const summary = summarize(rs)
+  assert.equal(summary.overall.deletionsHidden, 1)
+  assert.deepEqual(summary.overall.loFonts, { CarlitoGO: 2, 'Caladea-Regular': 1 })
+  const md = summaryMarkdown(summary, worstFiles(rs, 2))
+  assert.ok(
+    md.includes(
+      "Page counts against Word's own (1 files with all three counts: 0 from the pagination corpus's Word baseline, 1 from the file's page-turn markers",
+    ),
+  )
+  assert.ok(md.includes('CarlitoGO 2, Caladea-Regular 1'))
+  assert.ok(md.includes('| Word pages | ours = Word | LO = Word |'))
+  assert.ok(md.includes('| 0.5 | docx/b.docx | 2 / 2 /  |'))
+  assert.ok(md.includes('| 0.9 | docx/a.docx | 2 / 2 / 2 |'))
+  assert.ok(worstHtml([rs[0]], []).includes('/ Word 2 (markers)'))
 })
 
 test('groupStats averages the scored files and counts the failed ones', () => {
