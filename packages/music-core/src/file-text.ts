@@ -72,7 +72,8 @@ function namesFor(key: string): string[] {
 
 // ── reading tokens ────────────────────────────────────────────────────
 
-class Grammar extends Error {}
+/** A fault in a bar, event or pattern string (the grammar in docs/format/gladmusic.md). */
+export class Grammar extends Error {}
 const fail = (message: string): never => {
   throw new Grammar(message)
 }
@@ -404,7 +405,7 @@ function chordText(c: ChordSlot): string {
   return `${text(c.symbol, bare)}${c.beat === 1 ? '' : `@${c.beat}`}`
 }
 
-function writeBar(b: Bar): string {
+export function writeBar(b: Bar): string {
   const out: string[] = []
   if (b.key !== undefined) out.push(`key=${text(b.key)}`)
   if (b.timeSig) out.push(`timeSig=${b.timeSig[0]}/${b.timeSig[1]}`)
@@ -426,7 +427,7 @@ function writeBar(b: Bar): string {
 
 type BarMarks = Omit<Bar, 'notes' | 'patterns'>
 
-function readBar(line: string): BarMarks {
+export function readBar(line: string): BarMarks {
   const bar: BarMarks = {}
   if (line === '') return bar
   for (const token of split(line, ' ')) {
