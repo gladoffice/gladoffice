@@ -116,11 +116,25 @@
       <ul class="hidden-data-list">
         {#each findings as finding (finding.category)}
           <li class="hidden-data-row" data-category={finding.category}>
-            <label>
-              <input type="checkbox" value={finding.category} bind:group={chosen} />
-              <span class="hidden-data-label">{t(LABELS[finding.category])}</span>
-              <span class="hidden-data-count">{count.format(finding.count)}</span>
-            </label>
+            <div class="hidden-data-head">
+              <label>
+                <input type="checkbox" value={finding.category} bind:group={chosen} />
+                <span class="hidden-data-label">{t(LABELS[finding.category])}</span>
+                <span class="hidden-data-count">{count.format(finding.count)}</span>
+              </label>
+              {#if finding.category === 'properties'}
+                <!-- the editor's File › Document properties, Info first (document-info.md) -->
+                <button
+                  type="button"
+                  data-command="dialog.hidden-data.edit-properties"
+                  onclick={() => {
+                    const open = tab
+                    close()
+                    open?.send({ type: 'document-properties' })
+                  }}>{t('hiddenDataEditProperties')}</button
+                >
+              {/if}
+            </div>
             {#if HIDDEN_DATA_DELETES_CONTENT.includes(finding.category)}
               <p class="hidden-data-warning">{t('hiddenDataDeletesContent')}</p>
             {/if}
@@ -171,7 +185,14 @@
     padding: 0;
     list-style: none;
   }
+  .hidden-data-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
   .hidden-data-row label {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 8px;

@@ -572,4 +572,12 @@ export const hi = {
   appFontEmbedStarDetails:
     'कुछ फ़ॉन्ट सिर्फ़ देखने के लिए एम्बेड किए जा सकते हैं, और कुछ बिल्कुल नहीं। ऐसे में हो सकता है कि Word और PowerPoint फ़ाइल को सिर्फ़ पढ़ने के लिए खोलें या उस फ़ॉन्ट का इस्तेमाल न करें।',
   appFontEmbedSubset: 'केवल उपयोग किए गए वर्ण',
+  appDocInfo: 'Info',
+  appDocInfoTitle: 'Title',
+  appDocInfoAuthor: 'Author',
+  appDocInfoSubject: 'Subject',
+  appDocInfoKeywords: 'Keywords',
+  appDocInfoCategory: 'Category',
+  appDocInfoComments: 'Comments',
+  appDocInfoCompany: 'Company',
 } satisfies Record<keyof typeof zh, string>

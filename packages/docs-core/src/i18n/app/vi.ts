@@ -569,4 +569,12 @@ export const vi = {
   appFontEmbedStarDetails:
     'Một số phông chữ chỉ cho phép nhúng để xem hoặc không cho phép nhúng. Khi đó, Word và PowerPoint có thể mở tệp ở chế độ chỉ đọc hoặc không dùng phông chữ đó.',
   appFontEmbedSubset: 'Chỉ những ký tự đã dùng',
+  appDocInfo: 'Info',
+  appDocInfoTitle: 'Title',
+  appDocInfoAuthor: 'Author',
+  appDocInfoSubject: 'Subject',
+  appDocInfoKeywords: 'Keywords',
+  appDocInfoCategory: 'Category',
+  appDocInfoComments: 'Comments',
+  appDocInfoCompany: 'Company',
 } satisfies Record<keyof typeof zh, string>

@@ -577,4 +577,12 @@ export const ms = {
   appFontEmbedStarDetails:
     'Sesetengah fon hanya boleh dibenamkan untuk paparan, manakala yang lain langsung tidak boleh dibenamkan. Word dan PowerPoint mungkin membuka fail dalam mod baca sahaja atau tidak menggunakan fon itu.',
   appFontEmbedSubset: 'Aksara yang digunakan sahaja',
+  appDocInfo: 'Info',
+  appDocInfoTitle: 'Title',
+  appDocInfoAuthor: 'Author',
+  appDocInfoSubject: 'Subject',
+  appDocInfoKeywords: 'Keywords',
+  appDocInfoCategory: 'Category',
+  appDocInfoComments: 'Comments',
+  appDocInfoCompany: 'Company',
 } satisfies Record<keyof typeof zh, string>

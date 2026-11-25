@@ -580,4 +580,12 @@ export const pl = {
   appFontEmbedStarDetails:
     'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
   appFontEmbedSubset: 'Tylko użyte znaki',
+  appDocInfo: 'Info',
+  appDocInfoTitle: 'Title',
+  appDocInfoAuthor: 'Author',
+  appDocInfoSubject: 'Subject',
+  appDocInfoKeywords: 'Keywords',
+  appDocInfoCategory: 'Category',
+  appDocInfoComments: 'Comments',
+  appDocInfoCompany: 'Company',
 } satisfies Record<keyof typeof zh, string>

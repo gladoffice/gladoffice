@@ -772,4 +772,5 @@ export default {
   hiddenDataPictureMetadata: 'Metadata van afbeeldingen',
   hiddenDataExternalLinks: 'Koppelingen naar andere bestanden',
   hiddenDataMacros: 'Macro’s',
+  hiddenDataEditProperties: 'Edit…',
 } satisfies ShellStrings

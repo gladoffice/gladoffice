@@ -579,4 +579,12 @@ export const es = {
   appFontEmbedStarDetails:
     'Algunas fuentes solo permiten incrustarse para su visualización o no lo permiten en absoluto. En esos casos, Word y PowerPoint pueden abrir el archivo en modo de solo lectura o no usar la fuente.',
   appFontEmbedSubset: 'Solo los caracteres utilizados',
+  appDocInfo: 'Info',
+  appDocInfoTitle: 'Title',
+  appDocInfoAuthor: 'Author',
+  appDocInfoSubject: 'Subject',
+  appDocInfoKeywords: 'Keywords',
+  appDocInfoCategory: 'Category',
+  appDocInfoComments: 'Comments',
+  appDocInfoCompany: 'Company',
 } satisfies Record<keyof typeof zh, string>

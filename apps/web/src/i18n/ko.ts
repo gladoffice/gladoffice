@@ -746,4 +746,5 @@ export default {
   hiddenDataPictureMetadata: '이미지 메타데이터',
   hiddenDataExternalLinks: '다른 파일에 대한 링크',
   hiddenDataMacros: '매크로',
+  hiddenDataEditProperties: 'Edit…',
 } satisfies ShellStrings

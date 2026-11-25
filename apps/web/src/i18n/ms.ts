@@ -761,4 +761,5 @@ export default {
   hiddenDataPictureMetadata: 'Metadata imej',
   hiddenDataExternalLinks: 'Pautan ke fail lain',
   hiddenDataMacros: 'Makro',
+  hiddenDataEditProperties: 'Edit…',
 } satisfies ShellStrings

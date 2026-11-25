@@ -324,6 +324,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         ...(data.inspectDocument ? { inspectDocument: data.inspectDocument } : {}),
       }
     } else if (data.type === 'print') requestPrint()
+    else if (data.type === 'document-properties') handle?.documentProperties?.()
     else if (data.type === 'focus') {
       // asked while the editor loads, it takes the focus as it mounts: a hand-over after
       // 'mounted' would come a round trip and the editor's first tasks late, and the first

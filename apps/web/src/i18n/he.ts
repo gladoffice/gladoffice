@@ -733,4 +733,5 @@ export default {
   hiddenDataPictureMetadata: 'מטא-נתונים של תמונות',
   hiddenDataExternalLinks: 'קישורים לקבצים אחרים',
   hiddenDataMacros: 'פקודות מאקרו',
+  hiddenDataEditProperties: 'Edit…',
 } satisfies ShellStrings

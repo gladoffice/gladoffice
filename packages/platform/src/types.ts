@@ -337,6 +337,11 @@ export interface EditorHandle {
    * the Save As row (docs/spec/font-embedding.md, 2). Only editors whose formats embed fonts.
    */
   fontEmbedding?(): Promise<FontEmbedState>
+  /**
+   * Open File › Document properties, Info first (Inspect document's Edit…;
+   * docs/spec/document-info.md, Editors). Docs, Sheets and Slides.
+   */
+  documentProperties?(): void
   /** The shell wrote the file, perhaps under a new name (Save As). */
   saved?(file: OfficeFile): void
   /**

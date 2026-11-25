@@ -401,6 +401,7 @@ export async function mountInPage(
       else if (message.type === 'library-insert') void handle?.insertLibraryItem?.(message.item)
       else if (message.type === 'rename') handle?.rename?.(message.name)
       else if (message.type === 'compare') handle?.compareWith?.(message.file)
+      else if (message.type === 'document-properties') handle?.documentProperties?.()
       else if (message.type === 'lang') handle?.setLang?.(message.lang)
       else if (message.type === 'ai') endpoint.setAi(message.available, message.pictures)
       else if (message.type === 'outside-ai') handle?.setOutsideAi?.(message.names)

@@ -752,4 +752,5 @@ export default {
   hiddenDataPictureMetadata: 'इमेज का मेटाडेटा',
   hiddenDataExternalLinks: 'अन्य फ़ाइलों के लिंक',
   hiddenDataMacros: 'मैक्रो',
+  hiddenDataEditProperties: 'Edit…',
 } satisfies ShellStrings
