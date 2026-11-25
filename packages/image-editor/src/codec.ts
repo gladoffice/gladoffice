@@ -6,6 +6,7 @@ import { sniffMagic } from '@gladoffice/platform/magic'
 import { MAX_SIDE } from './doc'
 import { canvasEncode, drawnPixels } from './formats/canvas-codec'
 import type { SaveOptions } from './formats/save-options'
+import type { LayeredReply } from './formats/formats.worker'
 import { blank, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
 // the save formats' small facts live with the format list, which the tab loads at once
 export { canvasWrites, QUALITY_START, typeFor } from './save-formats'
@@ -113,9 +114,14 @@ export async function readSource(src: string): Promise<Blob> {
   return response.blob()
 }
 
-/** a layered file's layers, scaled down together to at most MAX_SIDE, and their picture */
-async function layered(width: number, height: number, layers: LayerData[], type: string): Promise<Decoded> {
-  const fitted = (await import('./size/fit-editor')).fitLayersToEditor(width, height, layers)
+/**
+ * a layered file's layers, scaled down together to at most MAX_SIDE, and their picture; the
+ * format worker's answer (`from`: the file's own size) is scaled already, and may bring the
+ * picture (Off the page)
+ */
+async function layered(file: Omit<LayeredReply, 'from'> & Partial<Pick<LayeredReply, 'from'>>, type: string): Promise<Decoded> {
+  const { width, height } = file.from ?? file
+  const fitted = file.from ? file : (await import('./size/fit-editor')).fitLayersToEditor(width, height, file.layers)
   const [w, h] = [fitted.width, fitted.height]
   let sized = fitted.layers
   // a text layer's side of Move and the free transform loads with it (src/text/commit.ts)
@@ -127,7 +133,26 @@ async function layered(width: number, height: number, layers: LayerData[], type:
   }
   // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
   if (sized.some((l) => l.psd)) sized = (await import('./layers/psd')).fromPsd(sized)
-  return { pixels: await flatLayers(sized, w, h), type, layers: sized, ...scaledFrom(width, height) }
+  return { pixels: file.pixels ?? (await flatLayers(sized, w, h)), type, layers: sized, ...scaledFrom(width, height) }
+}
+
+/** a decoded picture larger than this many pixels is drawn at the editor's size in the format worker */
+export const DRAW_IN_WORKER = 4_000_000
+
+/**
+ * the decoded `source` drawn at `width` × `height` and read back, and closed: a large bitmap
+ * in the format worker (transferred there, the pixels transferred back), a small one here,
+ * as a worker's start costs more than it does (Off the page)
+ */
+async function drawn(source: CanvasImageSource & { width: number; height: number }, width: number, height: number): Promise<Pixels> {
+  const big = source.width * source.height > DRAW_IN_WORKER
+  if (big && typeof Worker !== 'undefined' && typeof ImageBitmap !== 'undefined' && source instanceof ImageBitmap) {
+    const { runFormat } = await import('./formats/run')
+    return (await runFormat<{ pixels: Pixels }>({ op: 'draw-bitmap', bitmap: source, width, height }, [source])).pixels
+  }
+  const pixels = drawnPixels(source, width, height)
+  if ('close' in source && typeof source.close === 'function') source.close()
+  return pixels
 }
 
 /**
@@ -163,36 +188,37 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   const kind = extra === 'raw' ? null : sniff(all.subarray(0, 64))
   if (kind === 'tiff') {
     const { runFormat } = await import('./formats/run')
+    // the file's bytes go in and the pixels come back transferred; the worker scales them
     const bytes = new Uint8Array(await blob.arrayBuffer())
-    const { pixels } = await runFormat<{ pixels: Pixels }>({ op: 'decode-tiff', bytes })
-    return { pixels: (await import('./size/fit-editor')).fitToEditor(pixels), type: 'image/tiff', ...scaledFrom(pixels.width, pixels.height) }
+    const { pixels, from } = await runFormat<{ pixels: Pixels; from: { width: number; height: number } }>(
+      { op: 'decode-tiff', bytes },
+      [bytes.buffer],
+    )
+    return { pixels, type: 'image/tiff', ...scaledFrom(from.width, from.height) }
   }
   if (kind === 'psd') {
     const { runFormat } = await import('./formats/run')
     const bytes = new Uint8Array(await blob.arrayBuffer())
-    const { width, height, layers } = await runFormat<{ width: number; height: number; layers: LayerData[] }>(
-      { op: 'decode-psd', bytes },
-    )
-    return layered(width, height, layers, 'image/vnd.adobe.photoshop')
+    return layered(await runFormat<LayeredReply>({ op: 'decode-psd', bytes }, [bytes.buffer]), 'image/vnd.adobe.photoshop')
   }
   // an animated GIF opens with a layer for each frame; a still one as the browser reads it
   if (kind === 'gif') {
     const { runFormat } = await import('./formats/run')
-    const frames = await runFormat<{ width: number; height: number; layers: LayerData[]; plays: number } | { still: true }>({
-      op: 'decode-gif',
-      bytes: new Uint8Array(await blob.arrayBuffer()),
-    })
+    const bytes = new Uint8Array(await blob.arrayBuffer())
+    const frames = await runFormat<LayeredReply | { still: true }>({ op: 'decode-gif', bytes }, [bytes.buffer])
     if ('layers' in frames) {
       const { asFramesGroup, clampDelay } = await import('./animation/frames')
       const layers = frames.layers.map((l) => ({ ...l, delay: clampDelay(l.delay ?? 0) }))
-      return layered(frames.width, frames.height, asFramesGroup(layers, Math.min(100, frames.plays)), 'image/gif')
+      // the frames go into a Frames group: the page composites them (no flattened picture)
+      const { width, height, from, plays = 0 } = frames
+      return layered({ width, height, from, layers: asFramesGroup(layers, Math.min(100, plays)) }, 'image/gif')
     }
   }
   // an animated PNG or WebP opens as a Frames group (src/animation/, loaded only for one)
   const moving = animated(all)
   if (moving) {
     const frames = await (await import('./animation/decode')).animatedLayers(all, moving)
-    if (frames) return layered(frames.width, frames.height, frames.layers, moving)
+    if (frames) return layered(frames, moving)
   }
   let source: CanvasImageSource & { width: number; height: number }
   try {
@@ -226,8 +252,7 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   // the file's own size upright: EXIF orientations 5–8 swap the sides
   const [fileW, fileH] = turn >= 5 ? [source.height, source.width] : [source.width, source.height]
   const notes = { ...scaledFrom(fileW, fileH), ...(truncated(all) ? { truncated: true as const } : {}) }
-  const pixels = drawnPixels(source, width, height)
-  if ('close' in source && typeof source.close === 'function') source.close()
+  const pixels = await drawn(source, width, height)
   if (extra === 'raw')
     return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/x-raw', rawPreview: true, ...notes }
   if (turn !== 1) return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/heic', ...notes }

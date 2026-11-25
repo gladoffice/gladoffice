@@ -322,7 +322,15 @@ function adjustOp(def: AdjustmentDef): OpDef {
 }
 
 const found = import.meta.glob<{ default: FilterDef }>(
-  ['../filters/*.ts', '!../filters/filter.ts', '!../filters/def.ts', '!../filters/blur.ts'],
+  [
+    '../filters/*.ts',
+    '!../filters/filter.ts',
+    '!../filters/def.ts',
+    '!../filters/blur.ts',
+    '!../filters/load.ts',
+    '!../filters/run.ts',
+    '!../filters/*.worker.ts',
+  ],
   { eager: true },
 )
 /** every filter of the Filter menu (each `src/filters/<name>.ts` whose default export is a filter) */

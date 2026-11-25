@@ -2,7 +2,7 @@
 // Quick selection and Select subject (docs/spec/image-editor.md, Full image editor → More
 // selection tools), driven through the handler and the command with a small context; the
 // cut-out model is a stub.
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { select2 } from '../src/packs/select2'
 import type { Pixels } from '../src/pixels'
@@ -86,6 +86,56 @@ const count = (mask: Uint8Array | null, test: (x: number, y: number) => boolean,
   mask ? [...mask].filter((v, i) => v > 0 && test(i % w, Math.floor(i / w))).length : 0
 
 describe('quick selection', () => {
+  /** the frames asked for, run by `frame()` */
+  let frames: FrameRequestCallback[] = []
+  const frame = () => {
+    const due = frames
+    frames = []
+    for (const run of due) run(0)
+  }
+  beforeEach(() => {
+    frames = []
+    vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => frames.push(run))
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+      frames[id - 1] = () => {}
+    })
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('quick selection paints once a frame and the release paints the rest', () => {
+    const doc = new PictureDoc(40, 30, twoHalves())
+    const selects: Uint8Array[] = []
+    const ctx = context(doc)
+    const select = ctx.select
+    ctx.select = (m, mode, label) => {
+      selects.push(m.slice())
+      select(m, mode, label)
+    }
+    const tool = quickSelect(ctx) as QuickSelectHandler
+    // the press paints at once
+    tool.down(p(5, 5))
+    expect(selects).toHaveLength(1)
+    // three moves in one frame: nothing until the frame, then one paint
+    tool.move(p(6, 5))
+    tool.move(p(7, 5))
+    tool.move(p(8, 5))
+    expect(selects).toHaveLength(1)
+    expect(frames).toHaveLength(1)
+    frame()
+    expect(selects).toHaveLength(2)
+    // a move then the release: the release paints what is left, and the frame does nothing more
+    tool.move(p(30, 10))
+    tool.up(p(30, 10))
+    expect(selects).toHaveLength(3)
+    frame()
+    expect(selects).toHaveLength(3)
+    // the red half grew whole, and the stroke's end reached into the blue half
+    expect(count(doc.selection, (x) => x < 20)).toBe(20 * 30)
+    expect(count(doc.selection, (x) => x >= 20)).toBeGreaterThan(0)
+  })
+
   it('quick selection grows over similar colours and stops at an edge', () => {
     const doc = new PictureDoc(40, 30, twoHalves())
     const tool = quickSelect(context(doc)) as QuickSelectHandler

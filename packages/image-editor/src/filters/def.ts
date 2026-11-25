@@ -22,6 +22,8 @@ export interface FilterDef {
   fields: readonly Field[]
   /** the filter with these values: reads `src`, writes `dst` of the same size */
   render(values: FilterValues): Render
+  /** its module's name (`src/filters/<file>.ts`), set when `loadFilter` loads it: the filter worker loads it by this name */
+  file?: string
 }
 
 /** types a filter's definition */

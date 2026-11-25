@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The AI mode of Content-aware fill and the Spot healing brush (docs/spec/image-editor.md,
 // Tools › Content-aware fill, AI mode), with a stand-in for the model (no model in unit tests).
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  AI_KEEP_MS,
   AI_MARGIN,
   AI_SIZE,
   aiRegion,
@@ -133,6 +134,76 @@ describe('AI fill: crop, scale, composite', () => {
     const run = vi.fn<RunModel>()
     expect(await fillByAi(solid(20, 20, [0, 0, 0, 255]), new Uint8Array(400), run)).toBe(false)
     expect(run).not.toHaveBeenCalled()
+  })
+
+  describe('the kept worker', () => {
+    /** stand-in workers: each answers its fills with the green model */
+    class FakeWorker {
+      static made: FakeWorker[] = []
+      onmessage: ((event: { data: unknown }) => void) | null = null
+      onerror: unknown = null
+      onmessageerror: unknown = null
+      terminated = false
+      requests: unknown[] = []
+      /** a new worker holds its answers while set */
+      static holding = false
+      hold = FakeWorker.holding
+      constructor() {
+        FakeWorker.made.push(this)
+      }
+      postMessage(request: Parameters<RunModel>[0]) {
+        this.requests.push(request)
+        if (!this.hold) void greenModel(request).then((data) => this.onmessage?.({ data: { data } }))
+      }
+      terminate() {
+        this.terminated = true
+      }
+    }
+    afterEach(() => {
+      vi.useRealTimers()
+      vi.unstubAllGlobals()
+    })
+
+    it('the AI fill reuses its worker for a fill within the idle time and lets it go after', async () => {
+      vi.useFakeTimers()
+      FakeWorker.made = []
+      vi.stubGlobal('Worker', FakeWorker)
+      const fill = () => fillByAi(solid(64, 64, [200, 0, 0, 255]), holeOf(64, 64, [10, 10, 20, 20]))
+      expect(await fill()).toBe(true)
+      // a second fill (the spot healing brush's next stroke) within the idle time: the same worker
+      vi.advanceTimersByTime(AI_KEEP_MS - 1000)
+      expect(await fill()).toBe(true)
+      expect(FakeWorker.made).toHaveLength(1)
+      expect(FakeWorker.made[0]!.requests).toHaveLength(2)
+      // the idle time counts from the last fill; past it the worker goes
+      vi.advanceTimersByTime(AI_KEEP_MS - 1000)
+      expect(FakeWorker.made[0]!.terminated).toBe(false)
+      vi.advanceTimersByTime(1000)
+      expect(FakeWorker.made[0]!.terminated).toBe(true)
+      // the next fill starts a new one
+      expect(await fill()).toBe(true)
+      expect(FakeWorker.made).toHaveLength(2)
+      vi.advanceTimersByTime(AI_KEEP_MS)
+    })
+
+    it('cancelling an AI fill terminates the kept worker', async () => {
+      FakeWorker.made = []
+      vi.stubGlobal('Worker', FakeWorker)
+      FakeWorker.holding = true
+      const p = solid(64, 64, [200, 0, 0, 255])
+      const before = p.data.slice()
+      const job = new AbortController()
+      const filling = fillByAi(p, holeOf(64, 64, [10, 10, 20, 20]), undefined, undefined, job.signal)
+      await vi.waitFor(() => expect(FakeWorker.made).toHaveLength(1))
+      FakeWorker.holding = false
+      job.abort(new DOMException('The action was cancelled.', 'AbortError'))
+      await expect(filling).rejects.toThrow('cancelled')
+      expect(FakeWorker.made[0]!.terminated).toBe(true)
+      expect(p.data).toEqual(before)
+      // the next fill starts a new worker
+      expect(await fillByAi(p, holeOf(64, 64, [10, 10, 20, 20]))).toBe(true)
+      expect(FakeWorker.made).toHaveLength(2)
+    })
   })
 
   it('leaves the picture as it was when cancelled, even if the model answers', async () => {

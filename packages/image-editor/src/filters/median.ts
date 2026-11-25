@@ -9,7 +9,7 @@ export default defineFilter({
   name: 'median',
   defaults: () => ({ radius: 2 }),
   fields: [{ key: 'radius', kind: 'range', min: 1, max: 50, px: true }],
-  render: (values) => (src, dst) => {
+  render: (values) => (src, dst, progress) => {
     const r = Math.max(1, Math.round(within(values.radius, 1, 50)))
     const { width, height } = src
     const s = src.data
@@ -17,6 +17,7 @@ export default defineFilter({
     const hist = new Uint32Array(256)
     for (let c = 0; c < 3; c++)
       for (let y = 0; y < height; y++) {
+        progress?.((c * height + y) / (3 * height))
         hist.fill(0)
         const y0 = Math.max(0, y - r)
         const y1 = Math.min(height - 1, y + r)

@@ -56,4 +56,5 @@ export default {
   alignTop: 'Obere Kanten ausrichten',
   alignVCenter: 'Vertikale Mitten ausrichten',
   alignBottom: 'Untere Kanten ausrichten',
+  applyingFilter: 'Filter wird angewendet… {percent}',
 } satisfies Record<keyof typeof en, string>

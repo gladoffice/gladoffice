@@ -55,4 +55,5 @@ export default {
   alignTop: 'محاذاة الحواف العلوية',
   alignVCenter: 'توسيط عمودي',
   alignBottom: 'محاذاة الحواف السفلية',
+  applyingFilter: 'جارٍ تطبيق عامل التصفية… {percent}',
 } satisfies Record<keyof typeof en, string>

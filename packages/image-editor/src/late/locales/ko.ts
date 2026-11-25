@@ -52,4 +52,5 @@ export default {
   alignTop: '위쪽 가장자리 정렬',
   alignVCenter: '수직 가운데 정렬',
   alignBottom: '아래쪽 가장자리 정렬',
+  applyingFilter: '필터 적용 중… {percent}',
 } satisfies Record<keyof typeof en, string>

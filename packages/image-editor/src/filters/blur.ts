@@ -78,8 +78,8 @@ export function blurValues(plane: Float32Array, width: number, height: number, s
   blurPlane(plane, width, height, sigma < 2.5 ? kernelLine(sigma) : boxesLine(sigma))
 }
 
-/** writes `src` blurred with standard deviation `radius` (px) to `dst` */
-export function gaussian(src: Pixels, dst: Pixels, radius: number): void {
+/** writes `src` blurred with standard deviation `radius` (px) to `dst`; `progress` hears the share done after each plane */
+export function gaussian(src: Pixels, dst: Pixels, radius: number, progress?: (share: number) => void): void {
   const { width, height } = src
   const n = width * height
   const s = src.data
@@ -88,10 +88,12 @@ export function gaussian(src: Pixels, dst: Pixels, radius: number): void {
   const alpha = new Float32Array(n)
   for (let i = 0; i < n; i++) alpha[i] = s[i * 4 + 3]!
   blurPlane(alpha, width, height, line)
+  progress?.(0.25)
   const plane = new Float32Array(n)
   for (let c = 0; c < 3; c++) {
     for (let i = 0; i < n; i++) plane[i] = s[i * 4 + c]! * s[i * 4 + 3]!
     blurPlane(plane, width, height, line)
+    progress?.(0.5 + c * 0.25)
     for (let i = 0; i < n; i++) d[i * 4 + c] = alpha[i]! > 0 ? plane[i]! / alpha[i]! : 0
   }
   for (let i = 0; i < n; i++) d[i * 4 + 3] = alpha[i]!

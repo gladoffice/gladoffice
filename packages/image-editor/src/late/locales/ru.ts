@@ -55,4 +55,5 @@ export default {
   alignTop: 'Выровнять по верхнему краю',
   alignVCenter: 'Выровнять центры по вертикали',
   alignBottom: 'Выровнять по нижнему краю',
+  applyingFilter: 'Применение фильтра… {percent}',
 } satisfies Record<keyof typeof en, string>
