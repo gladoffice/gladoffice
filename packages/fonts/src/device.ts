@@ -2,6 +2,7 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 // Moved from apps/pdf/src/engine/text/util/localFonts.ts and generalized for every editor.
+import { desktopFontReader } from '@gladoffice/platform'
 import { familySpellings } from '@gladoffice/ui/font-list'
 import { faceCount, faceIndexOf, faceStyle, nameString } from './sfnt'
 
@@ -339,7 +340,10 @@ interface NativeFontQuery {
 
 type NativeFontReader = (query: NativeFontQuery) => Promise<Uint8Array | null>
 
-let nativeReader: NativeFontReader | null = null
+/** undefined: not looked up yet; the desktop app's `font_file` command by default */
+let nativeReader: NativeFontReader | null | undefined
+const currentReader = (): NativeFontReader | null =>
+  nativeReader === undefined ? (nativeReader = desktopFontReader()) : nativeReader
 const nativeReads = new Map<string, Promise<Uint8Array | null>>()
 
 /**
@@ -357,12 +361,12 @@ export function setNativeFontReader(
 
 /** Whether a native reader is set (the desktop app). */
 export function hasNativeFontReader(): boolean {
-  return nativeReader !== null
+  return currentReader() !== null
 }
 
 /** The native reader's file for a face, once per query; null when it has none or fails. */
 function readNative(query: NativeFontQuery): Promise<Uint8Array | null> {
-  const reader = nativeReader
+  const reader = currentReader()
   if (!reader) return Promise.resolve(null)
   const key = `${normaliseName(query.family)}|${+query.bold}|${+query.italic}`
   let read = nativeReads.get(key)
@@ -421,7 +425,7 @@ export async function deviceFaceFile(
     const font = pickLocalFontFace(fonts, requested)
     const bytes = font && (await deviceFontFile(font))
     if (font && bytes) return { bytes, faceIndex: faceIndexOf(bytes, font.postscriptName) }
-    if (!nativeReader) return null
+    if (!currentReader()) return null
   }
   const bytes = await readNative({ family, bold, italic })
   if (!bytes) return null

@@ -14,7 +14,6 @@ import type {
 } from '@gladoffice/platform/font-embed'
 import { embedDocxFonts, readDocxFontEmbedding } from '@gladoffice/docs-core/font-embed/docx'
 import { docxFontUses } from '@gladoffice/docs-core/font-embed/docx-font-uses'
-import { desktopFontReader } from '@gladoffice/platform'
 import { unzipSync } from 'fflate'
 
 export interface OpenedFontEmbedding {
@@ -34,20 +33,8 @@ export function openedFontEmbedding(parsed: ParsedDocFull): OpenedFontEmbedding 
   return state
 }
 
-let nativeReaderSet = false
-/** The status logic and the faces, with the desktop app's font reader given to them once. */
-async function fontCode() {
-  const [embed, device] = await Promise.all([
-    import('@gladoffice/fonts/embed'),
-    import('@gladoffice/fonts/device'),
-  ])
-  if (!nativeReaderSet) {
-    nativeReaderSet = true
-    const reader = desktopFontReader()
-    if (reader) device.setNativeFontReader(reader)
-  }
-  return embed
-}
+/** The status logic and the faces (the desktop app's font reader is their default). */
+const fontCode = () => import('@gladoffice/fonts/embed')
 
 const usesOf = (docx: Uint8Array, stored: readonly StoredFace[]) =>
   docxFontUses(

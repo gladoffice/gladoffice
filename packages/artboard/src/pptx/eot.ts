@@ -6,61 +6,19 @@
  * section 3). The reader is pptx-artboard's `decodeEmbeddedFont`.
  */
 
+import { nameString, table } from '@gladoffice/fonts/sfnt'
+
 const VERSION = 0x00020001
 const MAGIC = 0x504c
 /** DEFAULT_CHARSET: the face's own cmap decides */
 const DEFAULT_CHARSET = 1
 
-/** a table of a single-face sfnt: where it starts and how long it is, or null */
-function table(view: DataView, tag: string): { at: number; length: number } | null {
-  if (view.byteLength < 12) return null
-  const count = view.getUint16(4)
-  for (let i = 0; i < count; i++) {
-    const entry = 12 + i * 16
-    if (entry + 16 > view.byteLength) return null
-    let name = ''
-    for (let j = 0; j < 4; j++) name += String.fromCharCode(view.getUint8(entry + j))
-    if (name !== tag) continue
-    const at = view.getUint32(entry + 8)
-    const length = view.getUint32(entry + 12)
-    return at + length <= view.byteLength ? { at, length } : null
-  }
-  return null
-}
-
-/** name `id` of the face, Windows English first, then any Windows or Unicode name, then Mac */
-function nameOf(view: DataView, id: number): string {
-  const names = table(view, 'name')
-  if (!names || names.length < 6) return ''
-  const count = view.getUint16(names.at + 2)
-  const strings = names.at + view.getUint16(names.at + 4)
-  let best: { rank: number; text: string } | null = null
-  for (let i = 0; i < count; i++) {
-    const record = names.at + 6 + i * 12
-    if (record + 12 > names.at + names.length || view.getUint16(record + 6) !== id) continue
-    const platform = view.getUint16(record)
-    const language = view.getUint16(record + 4)
-    const length = view.getUint16(record + 8)
-    const at = strings + view.getUint16(record + 10)
-    if (at + length > view.byteLength) continue
-    const rank =
-      platform === 3 && language === 0x409 ? 0 : platform === 3 ? 1 : platform === 0 ? 2 : 3
-    if (best && best.rank <= rank) continue
-    let text = ''
-    if (platform === 1)
-      for (let j = 0; j < length; j++) text += String.fromCharCode(view.getUint8(at + j))
-    else for (let j = 0; j + 1 < length; j += 2) text += String.fromCharCode(view.getUint16(at + j))
-    best = { rank, text }
-  }
-  return best?.text ?? ''
-}
-
 /** The face (a single-face TrueType or OpenType file) in an EOT container. */
 export function eotOf(face: Uint8Array): Uint8Array<ArrayBuffer> {
   const view = new DataView(face.buffer, face.byteOffset, face.byteLength)
-  const os2 = table(view, 'OS/2')
-  const head = table(view, 'head')
-  const strings = [1, 2, 5, 4].map((id) => nameOf(view, id))
+  const os2 = table(face, 0, 'OS/2')
+  const head = table(face, 0, 'head')
+  const strings = [1, 2, 5, 4].map((id) => nameString(face, id))
   const header = 80 + strings.reduce((sum, s) => sum + 4 + s.length * 2, 0) + 4
   const out = new Uint8Array(header + face.length)
   const eot = new DataView(out.buffer)

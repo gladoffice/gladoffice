@@ -221,9 +221,10 @@ drawing for the session, not in the file.
   `%WINDIR%\Fonts`, `%LOCALAPPDATA%\Microsoft\Windows\Fonts`; macOS: `/System/Library/Fonts`,
   `/Library/Fonts`, `~/Library/Fonts`), reads each `.ttf`, `.otf`, `.ttc` and `.otc` file's
   `name` table (family 1/16, subfamily 2/17, PostScript 6) and `OS/2` weight and selection,
-  returns the best match's bytes, and never writes anything. No new crate. The platform
-  registers it as the fonts package's native reader (`setNativeFontReader`), which
-  `sfntBytes` and `embedFaces` use when Local Font Access is missing.
+  returns the best match's bytes, and never writes anything. No new crate. The fonts package
+  uses it as its native reader by default (`desktopFontReader` from `@gladoffice/platform`;
+  `setNativeFontReader` overrides it in tests), so every editor frame has it, and
+  `sfntBytes` and `embedFaces` use it when Local Font Access is missing.
 - **Firefox and Safari**: device fonts stay names (`no-browser-access`).
 
 ## 9. Budgets
