@@ -8,12 +8,12 @@ import type { DirectoryHandleLike } from './directory-handle'
 import type { BrowserFileHandle } from './types'
 
 /** What the folder handle needs from tauri.ts, passed in so the two modules form no cycle. */
-export interface TauriFolderDeps {
+interface TauriFolderDeps {
   invoke<T>(command: string, args?: unknown): Promise<T>
   fileHandle(path: string): BrowserFileHandle
 }
 
-export interface PathDirectoryHandle extends DirectoryHandleLike {
+interface PathDirectoryHandle extends DirectoryHandleLike {
   readonly path: string
 }
 
