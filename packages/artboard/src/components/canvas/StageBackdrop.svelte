@@ -26,6 +26,10 @@
   } = $props()
 
   const frame = $derived(shot.frame ?? { width, height })
+  // primitives: a new shot with the same mode and kind keeps the mounted layer
+  const shotMode = $derived(shot.mode)
+  const shotLight = $derived(!!shot.light)
+  const shotKind = $derived(shot.stage.kind)
   const track = $derived(shotTrack(shot, frame))
   let still = $state<string | undefined>()
   let host = $state<HTMLElement>()
@@ -47,8 +51,9 @@
   // edit and show: the kind's layer, mounted once per kind and frame mode
   $effect(() => {
     const el = host
-    const { mode, light } = shot
-    const kindName = shot.stage.kind
+    const mode = shotMode
+    const light = shotLight
+    const kindName = shotKind
     if (!el || mode === 'still') return
     let live = true
     const reduced =
@@ -85,11 +90,14 @@
     const stage = shot.stage
     layer?.update(stage, t)
   })
+  // read before the layer is there, so each effect runs again when its value changes
   $effect(() => {
-    layer?.resize(frame.width, frame.height)
+    const { width: w, height: h } = frame
+    layer?.resize(w, h)
   })
   $effect(() => {
-    layer?.draw(shot.t)
+    const t = shot.t
+    layer?.draw(t)
   })
 </script>
 

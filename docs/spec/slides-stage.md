@@ -585,6 +585,16 @@ canvas from the current section to the next one. App screens have no stage in Al
   Its data is the stage (with stills by reference to `assets/`) in a
   `<script type="application/json" id="gladoffice-stage">`. Budgets (Brotli):
   `stage-strip.js` ≤ 24 KiB, `stage-road.js` ≤ 40 KiB, `stage-model.js` ≤ 200 KiB.
+  A deck's runtime (`stage/site/runtime.ts`) listens to the deck runtime's `gladoffice:slide`
+  event (`{ from, to, how, hold(promise) }`, sent on every slide change; the slide's builds
+  wait for the promises held): it plays the move with `playStageMove`, laying the exported
+  slides themselves out by `planes`. While its live layer draws, the slides' stills are hidden
+  and their fills are transparent (a stage's slides have none). A website page's backdrop is
+  a sticky box at the top of its body (`z-index: -1`, under the page's content).
+- **Where it is wired** (`stage/site/export.ts`, `stage/pptx.ts`): the HTML export adds the
+  data and runtime after the folder's scripts are split out (`withStage`); the PowerPoint
+  export makes its copy in `toPptx` (export/pptx-file.ts), the one funnel of every PowerPoint
+  save and export.
 - **PowerPoint:** every slide gets its stop's still as its background picture
   (`p:bg` blip fill) and the transition that maps: a strip `push` from the right (from the
   left going back is PowerPoint's own), a road `zoom` (in), a model none: the object becomes a
@@ -612,15 +622,22 @@ and website pages (`page` names the website page; a deck ignores it):
 | `removeStageItem` | `id`                                                                                                            | removes an item                                                        |
 
 `design read` shows the stage: its kind, theme, stops (gap, duration, motion, pose) and items
-by stop. The CLI and the MCP server take the same ops (`design apply`); the guide gets a
+by stop. The ops are an op group (`agent/stage-ops.ts`, `DesignOpGroup`, as the video ops):
+the CLI registers it on start, the in-app agent while a deck or website is open
+(agent/lazy.ts), so design-ops.ts and every first open stay as they were. `setStage` keeps
+the stops and items when the kind stays; `hero` names an asset already in the stage's
+`assets` (the strip line's theme and hero pickers copy the SVGs and sample the frames). The CLI and the MCP server take the same ops (`design apply`); the guide gets a
 **stage** topic with one recipe per kind. Every op is one undo step in the app.
 
 ## 7. Budgets
 
 - Nothing of `stage/` but its types is in the initial shell or in any first open
-  (`tools/check-web-build.mjs`, `stageLazyErrors`): `StageBackdrop`, `stage/play.ts`, the
-  kinds and `components/stage/` load with `import()` when a document has a stage or Stage
-  mode opens. The first-open budgets (`firstOpenMs` in `kindBuild`) are unchanged.
+  (`tools/check-web-build.mjs`, `stageLazyErrors`, tools/check-web-build/stage.mjs):
+  `StageBackdrop`, `stage/play.ts`, the stills, the kinds, the show's `StageShow` and
+  `StagePlanes`, the ops and `components/stage/` load with `import()` when a document has a
+  stage or Stage mode opens. The exceptions are small and draw nothing: the file's reader and
+  writer (`stage/sanitize.ts`, `stage/edit.ts`), the hosts' `stage/shot.ts` and the names
+  (`stage/names.ts`). The first-open budgets (`firstOpenMs` in `kindBuild`) are unchanged.
 - The runtimes' budgets: 5.
 
 ## 8. Acceptance

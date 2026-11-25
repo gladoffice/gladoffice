@@ -2975,6 +2975,8 @@ export default {
   'Spin 360|stage motion': 'Spin 360',
   'Bounce|stage motion': 'Bounce',
   'Burst and reassemble|stage motion': 'Burst and reassemble',
+  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
+  'The stage moves between slides': 'The stage moves between slides',
   // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
   'Platformer|stage kind': 'Platformer',
   'Terrain|platformer stage': 'Terrain',

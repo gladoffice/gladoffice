@@ -1,0 +1,128 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The continuous stage in the HTML export (docs/spec/slides-stage.md, 5): the stage's data as
+ * `<script type="application/json" id="gladoffice-stage">` and its kind's runtime,
+ * `js/stage-<kind>.js` (inlined in a single file), written only for a deck or website page
+ * with a stage. A deck's slides carry their stills already (`stageStillsFor`, drawn behind
+ * each slide by PageRenderer); a website page gets a sticky backdrop with its first
+ * section's still, and every section's still for reduced motion. Loaded only on export.
+ */
+import type { ArtboardDocument, DocKind } from '../../types'
+import type { StageKind } from '../../types-stage'
+import { stageOf, stageStops } from '../edit'
+import { pageShot, type StageShot } from '../shot'
+import { withStill } from '../still'
+import type { StageData } from './runtime'
+import { dataUrlBytes } from '../../sound/sounds'
+
+/** the CSS of a page with a stage: the live layer replaces the slides' stills and fills */
+const STAGE_CSS =
+  '.gladoffice-stage-live [data-stage-still]{display:none}' +
+  '.gladoffice-stage-live [data-artboard-page]{background:transparent!important}' +
+  '.gladoffice-stage-backdrop{position:sticky;top:0;height:100vh;margin-bottom:-100vh;z-index:-1;overflow:hidden;pointer-events:none}' +
+  '.gladoffice-stage-backdrop>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}'
+
+/** JSON safe inside a script element */
+const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
+
+/** every slide's stage with its still made, by page id (a deck with a stage; else empty) */
+export async function stageStillsFor(
+  doc: ArtboardDocument,
+  kind: DocKind,
+): Promise<Map<string, StageShot>> {
+  const out = new Map<string, StageShot>()
+  if (kind !== 'deck' || !doc.stage) return out
+  const size = { width: doc.width, height: doc.height }
+  for (const page of doc.pages) {
+    const shot = pageShot(doc, page, 'still')
+    if (shot) out.set(page.id, await withStill(shot, size))
+  }
+  return out
+}
+
+/** the data and runtime markup to put before `</body>` */
+function tail(data: StageData, script: { inline: string } | { src: string }): string {
+  const run =
+    'inline' in script
+      ? `<script type="module">${script.inline.replace(/<\/script/gi, '<\\/script')}</script>`
+      : `<script type="module" src="${script.src}"></script>`
+  return `<style>${STAGE_CSS}</style><script type="application/json" id="gladoffice-stage">${scriptJson(data)}</script>${run}`
+}
+
+const before = (html: string, mark: RegExp, insert: string) => {
+  const at = html.search(mark)
+  return at < 0 ? html + insert : html.slice(0, at) + insert + html.slice(at)
+}
+const afterBody = (html: string, insert: string) => {
+  const m = /<body[^>]*>/i.exec(html)
+  return m
+    ? html.slice(0, m.index + m[0].length) + insert + html.slice(m.index + m[0].length)
+    : html
+}
+
+/** a still's extension, or null for an SVG (it stays a data URL in its `<img>`) */
+const stillExt = (url: string) =>
+  /^data:image\/(png|jpeg|webp);/i.exec(url)?.[1]?.replace('jpeg', 'jpg')
+
+/**
+ * The export's files with the stage: each page with a stage gets its data and runtime, and
+ * `js/stage-<kind>.js` is written once per kind used (a single file inlines it). `files` is
+ * the folder's files, or `index.html` alone for a single file. `script` loads a runtime.
+ */
+export async function withStage(
+  files: Map<string, string | Uint8Array>,
+  doc: ArtboardDocument,
+  kind: DocKind,
+  single: boolean,
+  pageFiles: string[],
+  script: (kind: StageKind) => Promise<string>,
+): Promise<Map<string, string | Uint8Array>> {
+  const out = new Map(files)
+  const used = new Set<StageKind>()
+  const runtime = async (k: StageKind) => {
+    used.add(k)
+    return single ? { inline: await script(k) } : { src: `js/stage-${k}.js` }
+  }
+  if (kind === 'deck' && doc.stage) {
+    const html = out.get('index.html')
+    if (typeof html === 'string') {
+      const data: StageData = {
+        host: 'deck',
+        stage: doc.stage,
+        stops: stageStops(doc),
+        width: doc.width,
+        height: doc.height,
+      }
+      out.set('index.html', before(html, /<\/body>/i, tail(data, await runtime(doc.stage.kind))))
+    }
+  }
+  if (kind === 'site')
+    for (const [i, page] of doc.pages.entries()) {
+      const stage = stageOf(doc, { page: page.id })
+      const path = single ? (doc.pages.length === 1 ? 'index.html' : null) : pageFiles[i]
+      const html = path ? out.get(path) : undefined
+      if (!stage || !path || typeof html !== 'string') continue
+      const rest = pageShot(doc, page, 'still')
+      if (!rest) continue
+      const size = { width: doc.width, height: doc.height }
+      const stills: string[] = []
+      for (const [n] of rest.stops.entries()) {
+        const url = (await withStill({ ...rest, t: n }, size)).still!
+        const ext = stillExt(url)
+        if (single || !ext) stills.push(url)
+        else {
+          const file = `assets/stage-${i + 1}-${n + 1}.${ext}`
+          out.set(file, dataUrlBytes(url))
+          stills.push(file)
+        }
+      }
+      const data: StageData = { host: 'site', stage, stops: rest.stops, ...size, stills }
+      const backdrop = `<div class="gladoffice-stage-backdrop" aria-hidden="true"><img alt="" src="${stills[0]}"></div>`
+      out.set(
+        path,
+        before(afterBody(html, backdrop), /<\/body>/i, tail(data, await runtime(stage.kind))),
+      )
+    }
+  if (!single) for (const k of used) out.set(`js/stage-${k}.js`, await script(k))
+  return out
+}

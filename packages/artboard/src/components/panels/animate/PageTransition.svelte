@@ -50,7 +50,10 @@
     editPage((p) => setTransitionParam(p, key, value))
 </script>
 
-{#if category === 'print' && !transition}
+{#if editor.doc.stage && editor.doc.kind === 'deck'}
+  <!-- a deck's stage moves the camera in place of the transition (slides-stage.md, 2.4) -->
+  <p class="stage-note" data-stage-transition>{t('The stage moves between slides')}</p>
+{:else if category === 'print' && !transition}
   <PrintNote {onShowAnyway} />
 {:else}
   <button
@@ -70,7 +73,7 @@
     />
   {/await}
 {/if}
-{#if transition}
+{#if transition && !(editor.doc.stage && editor.doc.kind === 'deck')}
   <NumberField
     label={t('Duration')}
     suffix="ms"
@@ -134,6 +137,11 @@
 >
 
 <style>
+  .stage-note {
+    margin: 0;
+    color: var(--color-ink-600);
+  }
+
   .advance-after {
     display: flex;
     align-items: center;

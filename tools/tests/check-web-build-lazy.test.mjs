@@ -29,6 +29,8 @@ import {
   model3dViewerChecks,
   videoFirstOpenErrors,
   svgArtworkErrors,
+  stageLazyErrors,
+  stageRuntimeChecks,
 } from '../check-web-build.mjs'
 
 test("the picture formats stay out of the image editor's first open", () => {
@@ -1296,4 +1298,89 @@ test("a light field's drawing stays out of every first open", () => {
   assert.deepEqual(video, [
     "A part of the light field's drawing loaded on use entered video: /r/packages/artboard/src/lightfield/draw.ts",
   ])
+})
+
+test('the stage modules are imported only on use', () => {
+  const S = '/r/packages/artboard/src'
+  const report = {
+    modules: {
+      'assets/artboard.js': [
+        // the reader and writer, the hosts' shot and the names load with the editor
+        `${S}/stage/sanitize.ts`,
+        `${S}/stage/edit.ts`,
+        `${S}/stage/shot.ts`,
+        `${S}/stage/names.ts`,
+        `${S}/types-stage.ts`,
+      ],
+      'assets/stage.js': [
+        `${S}/components/canvas/StageBackdrop.svelte`,
+        `${S}/stage/still.ts`,
+        `${S}/stage/strip/index.ts`,
+      ],
+    },
+    initialJavaScript: [{ file: 'assets/artboard.js' }],
+    firstOpen: { slides: ['assets/artboard.js'], design: ['assets/artboard.js'] },
+  }
+  assert.deepEqual(stageLazyErrors(report), [])
+  for (const id of [
+    `${S}/stage/play.ts`,
+    `${S}/stage/load.ts`,
+    `${S}/stage/strip/index.ts`,
+    `${S}/stage/site/runtime.ts`,
+    `${S}/components/stage/kind-panels.ts`,
+    `${S}/components/canvas/StageBackdrop.svelte`,
+    `${S}/components/show/StageShow.svelte`,
+    `${S}/agent/stage-ops.ts`,
+  ]) {
+    const errors = stageLazyErrors({
+      ...report,
+      modules: { ...report.modules, 'assets/artboard.js': [id] },
+    })
+    assert.ok(
+      errors.some((e) => e.includes('the continuous stage') && e.includes(id)),
+      `${id} must load on use`,
+    )
+  }
+})
+
+test('the stage runtimes stay within their budgets', () => {
+  const site = (kind) => `/r/packages/artboard/src/stage/site/${kind}.ts`
+  const report = {
+    modules: {
+      'worker:assets/strip-a.js': [site('strip'), '/r/packages/artboard/src/stage/play.ts'],
+      'worker:assets/road-b.js': [site('road')],
+      'worker:assets/model-c.js': [site('model'), '/r/node_modules/three/build/three.core.js'],
+    },
+    sizes: [
+      { file: 'assets/strip-a.js', brotli: 20 * 1024 },
+      { file: 'assets/road-b.js', brotli: 30 * 1024 },
+      { file: 'assets/model-c.js', brotli: 150 * 1024 },
+    ],
+  }
+  assert.deepEqual(stageRuntimeChecks(report), {
+    errors: [],
+    sizes: { strip: 20 * 1024, road: 30 * 1024, model: 150 * 1024 },
+  })
+  const big = stageRuntimeChecks({
+    ...report,
+    sizes: [...report.sizes.slice(1), { file: 'assets/strip-a.js', brotli: 25 * 1024 }],
+  })
+  assert.match(
+    big.errors.join(),
+    /strip stage runtime is 25\.0 KiB Brotli, over its budget of 24 KiB/,
+  )
+  const three = stageRuntimeChecks({
+    ...report,
+    modules: {
+      ...report.modules,
+      'worker:assets/road-b.js': [site('road'), '/r/node_modules/three/build/three.core.js'],
+    },
+  })
+  assert.match(three.errors.join(), /road stage runtime holds three\.js/)
+  const onPage = stageRuntimeChecks({
+    ...report,
+    modules: { ...report.modules, 'assets/artboard.js': [site('strip')] },
+  })
+  assert.match(onPage.errors.join(), /assets\/artboard\.js bundles the strip stage runtime/)
+  assert.match(stageRuntimeChecks({ modules: {} }).errors.join(), /No chunk of the strip/)
 })

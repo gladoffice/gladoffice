@@ -13,7 +13,7 @@ const stills = new Map<string, Promise<string>>()
 const KEEP = 400
 
 /** the stage's content hash, once per stage object (the model's data stays in memory) */
-export function stageHash(stage: Stage): number {
+function stageHash(stage: Stage): number {
   let h = hashes.get(stage)
   if (h === undefined) hashes.set(stage, (h = fnv1a(JSON.stringify(stage))))
   return h
