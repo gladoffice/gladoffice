@@ -16,6 +16,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { ASSET_LIMITS, checkAsset, loadAssets } from './assets-core.mjs'
+import { libraryPieces } from './library-pieces.mjs'
 import { forEachPictureSource } from './picture-sources.mjs'
 import { readAliases, readIdMap, readLooks, readStyles } from './style-names.mjs'
 import { readOccasions } from './occasion-names.mjs'
@@ -409,9 +410,7 @@ function soundCatalog() {
   const catalog = join(root, 'music-library', 'library', 'catalog.json')
   return {
     SFX: new Set([...ids.matchAll(/\bid: '([a-z0-9-]+)'/g)].map((m) => m[1])),
-    PIECES: existsSync(catalog)
-      ? new Set(JSON.parse(readFileSync(catalog, 'utf8')).pieces.map((p) => p.id))
-      : null,
+    PIECES: existsSync(catalog) ? new Set(libraryPieces(catalog).map((p) => p.id)) : null,
   }
 }
 let sounds = null
