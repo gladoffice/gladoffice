@@ -590,6 +590,17 @@
       "status": "covered"
     },
     {
+      "id": "dialog.document-properties",
+      "surface": "dialog",
+      "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
+      "tests": [
+        "apps/sheets/tests/document-properties.test.ts › File lists Document properties and opens the Info dialog",
+        "apps/sheets/tests/document-properties.test.ts › OK stores a changed Info and marks the document unsaved; Cancel stores nothing",
+        "e2e/web/document-info.spec.ts › Sheets keeps edited Info through save and reopen"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "dialog.equation",
       "surface": "dialog",
       "defined": "apps/sheets/src/chrome/dialogs/Dialogs.svelte",
