@@ -6,6 +6,19 @@
  * keeps every feature flag represented.
  */
 
+import { basename } from 'node:path'
+
+/**
+ * The name a corpus file goes by in a run folder and in a Word reference kit
+ * (word-ref/make-kit.mjs): its hash prefix and its base name, safe and short.
+ */
+export const fileId = (row) =>
+  (row.sha256 ? row.sha256.slice(0, 12) : 'file') +
+  '-' +
+  basename(row.path)
+    .replace(/[^\w.-]+/g, '_')
+    .slice(0, 60)
+
 /** flags that say how a file was written, not what its pages hold: they never pick a stratum */
 export const NEUTRAL_FLAGS = new Set([
   'rsid',

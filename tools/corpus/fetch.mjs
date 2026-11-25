@@ -5,12 +5,22 @@
  * (the `url` column) or, with `--from <dir>`, as a hard link to a local copy laid out the
  * same way. Each file must match the manifest's size and SHA-256; files already present
  * and correct are skipped, so an interrupted run is simply started again. Downloads are
- * untrusted data: only their bytes are written, nothing is opened or run.
+ * untrusted data: only their bytes are written, nothing is opened or run. With `--from <dir>`
+ * a `<dir>/word-pdf/` folder (Word's own PDFs, made on Windows: no URL, no hash) is linked too.
  *
- *   node tools/corpus/fetch.mjs [--from <dir>] [--source a,b] [--kind docx,xlsx,other]
+ *   node tools/corpus/fetch.mjs [--from <dir>] [--source a,b] [--kind docx,xlsx,other,word-pdf]
  *                               [--jobs 4] [--limit N] [--dest <dir>] [--no-download]
  */
-import { mkdirSync, rmSync, renameSync, statSync, writeFileSync, readFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { createHash } from 'node:crypto'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -171,6 +181,29 @@ export async function fetchCorpus(
   return { ...counts, failed }
 }
 
+/**
+ * Links the Word reference sets (`word-pdf/<set>/…`, fixtures/corpus/README.md) from a local
+ * copy into `dest`. Word's PDFs have no URL and no hash in the manifest and cannot be made
+ * again without Windows and Word, so they only ever come from a local copy. A file already the
+ * same inode is skipped; any other file under the same name is replaced. Returns counts
+ * { present, linked, copied } (all 0 when `from` has no word-pdf folder).
+ */
+export function linkWordPdfs(from, dest) {
+  const counts = { present: 0, linked: 0, copied: 0 }
+  const walk = (dir) => {
+    for (const entry of readdirSync(join(from, dir), { withFileTypes: true })) {
+      const relative = join(dir, entry.name)
+      if (entry.isDirectory()) walk(relative)
+      else if (entry.isFile()) {
+        const how = placeFile(join(from, relative), join(dest, relative), { replace: true })
+        counts[how === 'present' ? 'present' : how === 'copy' ? 'copied' : 'linked']++
+      }
+    }
+  }
+  if (existsSync(join(from, 'word-pdf'))) walk('word-pdf')
+  return counts
+}
+
 async function main(argv) {
   const option = (name) => {
     const i = argv.indexOf(name)
@@ -201,6 +234,15 @@ async function main(argv) {
       .map(([k, v]) => `${k} ${v}`)
       .join(', ') + `, failed ${failed.length}`,
   )
+  if (from && (!list('--kind').length || list('--kind').includes('word-pdf'))) {
+    const words = linkWordPdfs(from, dest)
+    if (words.present + words.linked + words.copied)
+      console.log(
+        `word-pdf: ${Object.entries(words)
+          .map(([k, v]) => `${k} ${v}`)
+          .join(', ')}`,
+      )
+  }
   if (failed.length) {
     const report = join(dest, 'fetch-failures.tsv')
     mkdirSync(dest, { recursive: true })
