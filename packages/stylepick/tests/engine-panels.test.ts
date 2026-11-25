@@ -15,7 +15,7 @@ const ROOT = join(import.meta.dirname, '..', '..')
 const template = (id: string): ArtboardDocument => {
   const t = JSON.parse(readFileSync(join(ROOT, `templates/templates/${id}.json`), 'utf8'))
   return {
-    schema: 4,
+    schema: 6,
     id,
     name: t.name,
     width: t.width,
@@ -66,7 +66,7 @@ const card = (id: string, y: number, fill: string): ShapeElement =>
   }) as ShapeElement
 const docOf = (background: string, elements: CanvasElement[]) =>
   ({
-    schema: 4,
+    schema: 6,
     id: 'd',
     name: 'd',
     width: 1000,

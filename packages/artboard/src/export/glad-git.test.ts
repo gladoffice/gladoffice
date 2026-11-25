@@ -158,6 +158,17 @@ describe.skipIf(!hasGit)('.glad folder in git', () => {
     ).toBeNull()
   })
 
+  it('git merges a branch that moves a page with one that edits that page', async () => {
+    const doc = await merge(
+      'move-and-edit',
+      (d) => void d.pages.reverse(),
+      (d) => void Object.assign(d.pages[1]!.elements[0]!, { text: 'Edited on b' }),
+    )
+    expect(doc).not.toBeNull()
+    expect(texts(doc!, 0)).toContain('Edited on b')
+    expect(texts(doc!, 1)).not.toContain('Edited on b')
+  })
+
   it('a clean merge always reads with the real reader', async () => {
     // a rename on one branch and a new page on the other: different lines of one file
     const doc = await merge(

@@ -14,10 +14,11 @@ them.
 | GladOffice document          | `.gladdoc`   | `application/vnd.gladoffice.document+zip` | Docs (Save as), the command line               | [gladdoc.md](gladdoc.md) |
 | GladOffice spreadsheet       | `.gladsheet` | `application/vnd.gladoffice.spreadsheet+zip` | Sheets (Save as), the command line          | [gladsheet.md](gladsheet.md) |
 
-- A **`.glad`** file is a ZIP package: a stored `mimetype` entry first, the document as
-  JSON in `document.json`, and its pictures, sound, video, 3D models and music scores once
-  each under `media/`. One file holds a whole design, deck, website, set of app screens or
-  video.
+- A **`.glad`** file is a ZIP package, or a folder with the same entries: a stored
+  `mimetype` entry first, the document's own fields and its page order as JSON in
+  `document.json`, each page as JSON in `pages/<name>.json`, and its pictures, sound,
+  video, 3D models and music scores once each under `media/`. One file holds a whole
+  design, deck, website, set of app screens or video.
 - A **`.gladmusic`** file is UTF-8 JSON: a small envelope for the song's structure, with
   the notes, chord symbols and accompaniment patterns written as one compact text string
   per bar.
@@ -49,9 +50,11 @@ or may not open, in a later preview.
 
 ## Versions and extensions
 
-Each format carries one version number: `schema` in `.glad`'s `document.json`,
-`schema` in a `.gladmusic` file, `schema` in `.gladdoc`'s `document.json` and `schema` in
-`.gladsheet`'s `workbook.json`.
+Each format carries its version as a **major** number, `schema`, and an optional **minor**
+number, `minor` (absent means 0; a writer may leave out 0): in `.glad`'s `document.json`,
+in a `.gladmusic` file, in `.gladdoc`'s `document.json` and in `.gladsheet`'s
+`workbook.json`. The rule below is the same for all four formats (owner decision,
+2026-11-25).
 
 All four formats are **strict**:
 
@@ -62,18 +65,31 @@ All four formats are **strict**:
   on a section; in `.gladdoc` in `document.json`; in `.gladsheet` in `workbook.json`. GladOffice keeps what is inside it
   verbatim, writes it back when it saves, and never interprets it. Name your keys so they will not clash with another program's
   (a reverse domain name, such as `"com.example.planner"`, is a good choice).
-- A new field of the format always comes with a new `schema` number; it never appears in
-  a file of the current one.
 
-- A reader **refuses a file whose version is newer** than the one it reads, so a file is
-  never opened by an older program and saved back with what that program does not know
-  dropped. GladOffice says "This design was made with a newer GladOffice (file schema N;
-  this version reads 5). Update GladOffice to open it." for a `.glad`, and "unsupported
-  schema version N (this app reads 1)" for a `.gladmusic`.
-- A later version that adds meaning raises the number.
-- The current versions are `.glad` schema 4, `.gladmusic` schema 1, `.gladdoc` schema 1
-  and `.gladsheet` schema 1. GladOffice reads no older version of any of them: nothing was released before
-  them.
+How the version changes:
+
+- A change an older reader could only misread (a field whose meaning changes, a new required
+  field, a new kind of item an older reader cannot skip) raises the **major** number.
+- A change that only adds optional fields, which an older reader may skip without
+  misdrawing what it does show, raises the **minor** number.
+
+How a reader treats a version:
+
+- **A higher major** than its own: the file is refused as a whole ("This design was made
+  with a newer GladOffice (file schema N; this version reads M). Update GladOffice to open
+  it." for a `.glad`).
+- **The same major and a higher minor:** the file opens. The reader ignores the fields it
+  does not know (instead of refusing them), says that the file was made by a newer
+  GladOffice, and keeps the document **read-only until Save As**: it never writes onto that
+  file, so the newer data in it is never silently dropped. A copy saved with Save As is a
+  file of the reader's own version.
+- **The same major and the same or a lower minor:** a field the reader does not know is an
+  error, as above.
+- **A lower major:** refused; nothing was released before the current majors, so no reader
+  converts an older one.
+
+The current versions are `.glad` schema 6 (minor 0), `.gladmusic` schema 1, `.gladdoc`
+schema 1 and `.gladsheet` schema 1.
 
 ## What these descriptions are
 

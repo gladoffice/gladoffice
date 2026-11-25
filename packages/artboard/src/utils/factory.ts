@@ -28,7 +28,7 @@ export function createDocument(opts: {
 }): ArtboardDocument {
   const now = Date.now()
   return {
-    schema: 4,
+    schema: 6,
     id: uid(),
     name: opts.name ?? UNTITLED_DESIGN,
     width: opts.width,

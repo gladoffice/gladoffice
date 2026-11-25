@@ -186,7 +186,7 @@ describe('font embedding in the artboard editor', () => {
     expect(editor.doc.fonts).toEqual({ embed: false, subset: false, families: ['Lora'] })
     expect(editor.past.length).toBe(undoable)
     expect(JSON.parse(strFromU8(unzipSync(saved.bytes)['document.json']!))).toMatchObject({
-      schema: 5,
+      schema: 6,
       fonts: { embed: false, subset: false, families: ['Lora'] },
     })
     flushSync()

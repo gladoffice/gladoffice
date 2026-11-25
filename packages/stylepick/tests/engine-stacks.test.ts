@@ -64,7 +64,7 @@ const text = (
   }) as TextElement
 const docOf = (background: string, elements: CanvasElement[]): ArtboardDocument =>
   ({
-    schema: 4,
+    schema: 6,
     id: 'd',
     name: 'd',
     width: 1000,
