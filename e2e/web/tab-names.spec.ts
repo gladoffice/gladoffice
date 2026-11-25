@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // One name per document (docs/spec/shell.md, Header › Tabs › Names, Page title and tooltip,
-// Tab menu; docs/spec/editors.md, Design › No name field).
+// Tab menu, Names never come from a template, First save suggests the first page's title;
+// docs/spec/editors.md, Design › No name field).
 import { expect, test, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, fileMenuItem, homeCardName } from './helpers'
 
@@ -137,4 +138,45 @@ test('the artboard top bar has no name field', async ({ page }) => {
   await field(page).fill('Shop')
   await field(page).press('Enter')
   await expect(activeTab(page)).toContainText('Shop')
+})
+
+/** a presentation every build ships; its first slide's title, in English */
+const TEMPLATE = 'presentation-brno-quiet-circle-report-g8302'
+
+/** the name the first Ctrl+S downloads the document under */
+async function firstSaveName(page: Page): Promise<string> {
+  const frame = await editor(page, 'design')
+  const next = page.waitForEvent('download')
+  await frame.locator('.artboard-root').press('Control+s')
+  return (await next).suggestedFilename()
+}
+
+test('a template from Home keeps the untitled name and the first save suggests its title', async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  await page.goto(`/?lang=en#/templates/${TEMPLATE}`)
+  const use = page.locator('.template-preview').getByRole('button', { name: 'Use this template' })
+  await expect(use).toBeEnabled({ timeout: 30_000 })
+  await use.click()
+  await editor(page, 'design')
+  await expect(activeTab(page).locator('.tab-title')).toHaveText('Untitled presentation')
+  await expect(page).toHaveTitle(/^Untitled presentation · /)
+  expect(await firstSaveName(page)).toBe('More meetings, the same recording rules.glad')
+  await expect(activeTab(page).locator('.tab-title')).toHaveText(
+    'More meetings, the same recording rules.glad',
+  )
+})
+
+test('in German a template link is untitled and a renamed document saves under its name', async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  await page.goto(`/new?template=${TEMPLATE}&lang=de`)
+  await editor(page, 'design')
+  await expect(activeTab(page).locator('.tab-title')).toHaveText('Unbenannte Präsentation')
+  await activeTab(page).locator('.tab-title').dblclick()
+  await field(page).fill('Jahresbericht')
+  await field(page).press('Enter')
+  expect(await firstSaveName(page)).toBe('Jahresbericht.glad')
 })

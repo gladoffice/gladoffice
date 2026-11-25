@@ -5,17 +5,15 @@ import { resolveKind } from '../export/html/kind'
 import type { ArtboardDocument, CanvasElement, Page, Template } from '../types'
 import { takeTemplateSound } from './template-sound'
 import { docKindFor, kindFamily } from './pages'
-import { UNTITLED_DESIGN } from './factory'
 import { copyPages } from './resize'
 
 /**
- * The template's pages, size and kind replace the design's (an immer draft). A design
- * still called `untitled`, the name it was made with, takes the template's name. A video
+ * The template's pages, size and kind replace the design's (an immer draft); its name
+ * stays (docs/spec/shell.md, Names never come from a template). A video
  * without sound or captions of its own takes the template's (docs/spec/video.md, 1); its
  * library music is rendered after (`templateMusicFor`).
  */
-export function takeTemplate(d: ArtboardDocument, template: Template, untitled = UNTITLED_DESIGN) {
-  if (d.name === untitled) d.name = template.name
+export function takeTemplate(d: ArtboardDocument, template: Template) {
   d.width = template.width
   d.height = template.height
   d.pages = copyPages(template)

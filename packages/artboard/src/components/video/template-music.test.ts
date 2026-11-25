@@ -44,7 +44,7 @@ const reel = (id: string, piece: string): Template =>
 /** a template taken whole as the Templates panel takes it; its music on its way */
 function apply(template: Template): Promise<void> {
   const music = templateMusicFor(editor.doc, template)
-  editor.mapDocument((d) => takeTemplate(d, template, editor.untitledName))
+  editor.mapDocument((d) => takeTemplate(d, template))
   return addTemplateMusic(music, { token: templateApplied(), base: editor.doc }, render)
 }
 
@@ -115,7 +115,7 @@ describe("a video template's library music", () => {
       const template = reel('a', 'unused')
       template.audio = [{ id: 's', track: 'music', src: url, name: 'Score', start: 0, duration: 4000 }]
       const music = templateMusicFor(editor.doc, template)
-      editor.mapDocument((d) => takeTemplate(d, template, editor.untitledName))
+      editor.mapDocument((d) => takeTemplate(d, template))
       // no piece renderer: a piece would fail the test
       await addTemplateMusic(music, { token: templateApplied(), base: editor.doc }, () =>
         Promise.reject(new Error('the music library was asked')),

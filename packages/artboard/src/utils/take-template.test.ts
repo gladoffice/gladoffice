@@ -10,18 +10,15 @@ const template = {
   category: 'presentation',
 } as unknown as Template
 
-it('taking a template renames only an untitled document', () => {
-  // a new deck has the interface's untitled name, in any language
-  const deck = createDocument({ width: 1920, height: 1080, name: 'Untitled presentation' })
-  takeTemplate(deck, template, 'Untitled presentation')
-  expect(deck.name).toBe('Pitch')
+it('taking a template never renames the document', () => {
+  // docs/spec/shell.md, Names never come from a template (owner decision, 2026-11-25)
+  const deck = createDocument({ width: 1920, height: 1080, name: 'Unbenannte Präsentation' })
+  takeTemplate(deck, template)
+  expect(deck.name).toBe('Unbenannte Präsentation')
   const named = createDocument({ width: 1920, height: 1080, name: 'Board meeting' })
-  takeTemplate(named, template, 'Untitled presentation')
+  takeTemplate(named, template)
   expect(named.name).toBe('Board meeting')
-  // a document made without a name keeps the factory default as its untitled name
-  const plain = createDocument({ width: 1080, height: 1080 })
-  takeTemplate(plain, template)
-  expect(plain.name).toBe('Pitch')
+  expect(named.pages).toHaveLength(template.pages.length)
 })
 
 it('keeping content in a template on every page takes its style and drops the old design items', () => {

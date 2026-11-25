@@ -1300,9 +1300,7 @@ export function createArtboardAgentSurface(
             // a video's library music from the template joins once rendered, as with New
             // from template (docs/spec/video.md, 1)
             const music = templateMusicFor(doc, template)
-            const next = produce(doc, (d) =>
-              takeTemplate(d as ArtboardDocument, template, store.untitledName),
-            )
+            const next = produce(doc, (d) => takeTemplate(d as ArtboardDocument, template))
             edit(run.id, () => install(next))
             videoTemplateTaken(music, { token: templateApplied(), base: store.doc })
             store.setPageIndex(0)

@@ -10,7 +10,6 @@ import {
 import { FEATURE_SVG } from '@gladoffice/platform/features'
 import {
   NEW_DECK,
-  SCENE_LIST,
   editorChoiceFor,
   gladKind,
   hasTemplates,
@@ -42,6 +41,7 @@ import { notify } from '../notices.svelte'
 import { openFile } from './open'
 import { recordEditorUse } from '../../editor-use'
 import { saveTypeChoices } from '../../save-format-label'
+import { templateEditor } from '../../template-counts'
 import { refreshRecent } from './recent'
 import { saveBeforeClose } from '../../recovery'
 import { ui } from '../ui.svelte'
@@ -378,7 +378,12 @@ export async function renameTab(tab: Tab, input: string): Promise<void> {
 export async function duplicateTab(tab: Tab): Promise<Tab | undefined> {
   let capture: OfficeFile
   try {
-    const { notices: _notices, saveAsFormat: _format, ...file } = await captureTab(tab)
+    const {
+      notices: _notices,
+      saveAsFormat: _format,
+      firstTitle: _title,
+      ...file
+    } = await captureTab(tab)
     capture = file
   } catch (error) {
     notify(() => t('duplicateFailed', { name: tab.title, error: messageForError(error) }), true)
@@ -425,7 +430,7 @@ export const closeAllTabs = (): Promise<void> => closeTabs([...workspace.tabs])
 export function retryTab(tab: Tab): void {
   const { file, kind, template, templateLang } = tab
   void closeTab(tab).then(() => {
-    if (!findTab(tab.id)) createTab(kind, file, undefined, true, template, undefined, templateLang)
+    if (!findTab(tab.id)) createTab(kind, file, undefined, true, template, tab.blank, templateLang)
   })
 }
 
@@ -468,9 +473,9 @@ export function createTab(
       : undefined)
   if (tab.blank?.name && !saved) tab.title = tab.blank.name
   tab.docKind = tab.blank?.kind ?? (kind === 'design' && file ? gladKind(file.bytes) : undefined)
-  // an opened file or a template has a real name; a blank document keeps "Untitled …", as
-  // does the 3D editor's scene list until one is chosen
-  tab.named = (!!file || (!!template && template !== SCENE_LIST)) && !saved
+  // an opened file has a real name; a blank document keeps "Untitled …", and so does one
+  // made from a template (shell.md, Names never come from a template)
+  tab.named = !!file && !saved
   tab.fromFile = !!file && !template
   tab.untouched = !file && !template && !saved
   if (file && !saved)
@@ -487,6 +492,21 @@ export function createTab(
   startDownload(tab)
   if (activateOnCreate) activate(tab.id)
   return tab
+}
+
+/**
+ * A new document from a template (Home's gallery, a template link, the workspace control):
+ * "Untitled …" of the template's kind, as a blank of that kind, never the template's name
+ * (docs/spec/shell.md, Names never come from a template).
+ */
+export function createTemplateTab(
+  meta: { id: string; category: string; width: number; height: number },
+  activateOnCreate = true,
+  templateLang?: string,
+): Tab {
+  const name = t(`untitled_${templateEditor(meta.category)}`)
+  const blank = { width: meta.width, height: meta.height, name }
+  return createTab('design', undefined, undefined, activateOnCreate, meta.id, blank, templateLang)
 }
 
 /** "Downloading the Spreadsheet editor… 45%", in the current language and number format. */

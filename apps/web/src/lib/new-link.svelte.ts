@@ -9,7 +9,7 @@ import type { NewFormat, NewTarget } from '../new-links'
 import { notify } from './notices.svelte'
 import { openLibrary } from './libraries.svelte'
 import { openHomePage } from './ui.svelte'
-import { activate, createTab, openFilesIn, type Tab } from './workspace.svelte'
+import { activate, createTab, createTemplateTab, openFilesIn, type Tab } from './workspace.svelte'
 
 type Category = (typeof homeCategories)[number]
 
@@ -164,11 +164,14 @@ export async function openTemplateLink(id: string): Promise<void> {
   history.replaceState(null, '', `${location.pathname}${location.search}#/home`)
   const { templateLibrary } = await import('@gladoffice/templates')
   // a template of a part whose switch is off is not known (architecture.md, Feature switches)
-  if (!templateLibrary.index.some((meta) => meta.id === id && !hiddenCategory(meta.category))) {
+  const meta = templateLibrary.index.find(
+    (meta) => meta.id === id && !hiddenCategory(meta.category),
+  )
+  if (!meta) {
     notify(() => t('templateNotFound'), true)
     return activate('home', false)
   }
-  createTab('design', undefined, undefined, true, id)
+  createTemplateTab(meta)
 }
 
 /**

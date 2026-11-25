@@ -27,7 +27,7 @@ type ApplyMode = 'page' | 'add' | 'design'
 /** a document with content: the template's design on every page or this one, keeping content */
 type KeepMode = 'keep' | 'keep-page'
 /** opens a document in a new tab (the host's openNew, `EditorConfig.onCreateDocument`) */
-type OpenNew = (doc: ArtboardDocument) => void | Promise<void>
+type OpenNew = (doc: ArtboardDocument, options?: { untitled?: boolean }) => void | Promise<void>
 
 /**
  * "New file": the template as a new document in a new tab, as New from template makes it
@@ -46,7 +46,10 @@ async function openAsNew(template: Template, openNew: OpenNew) {
     doc.audio = [...(doc.audio ?? []), ...clips]
     if (failed) toast(t('The music could not be added.'))
   }
-  await openNew(doc)
+  // "Untitled …" of its kind in the new tab, never the template's name (shell.md, Names
+  // never come from a template)
+  doc.name = editor.untitledName
+  await openNew(doc, { untitled: true })
 }
 
 /** the "New file" choice, below the one that replaces the whole document; none without a host */
@@ -58,7 +61,7 @@ function applyTemplate(template: Template, mode: ApplyMode) {
     // a video's library music from the template is rendered after (docs/spec/video.md, 1)
     const music = templateMusicFor(editor.doc, template)
     // undoable, unlike loading a new document
-    editor.mapDocument((d) => takeTemplate(d, template, editor.untitledName))
+    editor.mapDocument((d) => takeTemplate(d, template))
     videoTemplateTaken(music, { token: templateApplied(), base: editor.doc })
     editor.setPageIndex(0)
     editor.fit()
