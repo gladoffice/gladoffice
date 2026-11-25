@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
-import { chineseNumerals } from './numfmt-dbnum'
+import { chineseNumerals } from '@gladoffice/sheets-core/numfmt-dbnum'
 
 /// The number-format rules the Sheets grid and `displayText` share: `numfmt` (the library under
 /// Univer's grid) plus the corrections where Excel shows a value differently. Pure: no Univer,
