@@ -33,6 +33,7 @@ import { createBriefs } from '@gladoffice/stylepick/picker/brief'
 import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
 import { DESIGN_MD_NOTE } from '../formats/design-md'
+import { DOC_INFO_OP, docInfoEntry } from '../formats/doc-info'
 
 /** topics beyond the op groups, per domain */
 const EXTRA_TOPICS: Partial<Record<GuideDomain, string[]>> = {
@@ -243,6 +244,7 @@ async function load(
         '',
         'Every op: { "op": "<name>", "target": { "slide": <index|"s_n">, "el"?: "e_*" }, ...fields }.',
         "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (no target), or `create --type pptx --design-md <file>`.",
+        `The file's Info (title, author, subject, …) is set with ${DOC_INFO_OP} (no target; \`gladoffice guide slides ${DOC_INFO_OP}\`).`,
         'Units are EMU (914400 per inch; suffixes in/cm/mm/pt/px accepted); font sizes are pt. `gladoffice slides read <file>` lists ids and geometry.',
         "Each record's `created` gives the new element's id as `gladoffice slides read` lists it, so a later batch targets it without reading again.",
         'Vocabulary:',
@@ -283,6 +285,8 @@ function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
     signature: '{markdown}',
     doc: `${DESIGN_MD_NOTE}. It becomes an applyTheme (colours, heading and body fonts).`,
   })
+  // the file's Info, written by slides apply itself (docs/spec/document-info.md, CLI and MCP)
+  ops.push(docInfoEntry('deck'))
   const groups = docs.OP_GROUPS.map((g) => ({
     name: g,
     summary: docs.OP_GUIDES[g].summary,

@@ -8,10 +8,13 @@ import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import type { FontEmbedState } from '@gladoffice/platform/font-embed'
 import DocumentProperties from '../src/web-svelte/DocumentProperties.svelte'
 import { act, render } from './helpers/native-test-ui'
+import { strToU8, zipSync } from 'fflate'
 
 const f = vi.hoisted(() => ({
   set: vi.fn(),
   state: vi.fn(),
+  chosen: vi.fn(),
+  choose: vi.fn(),
 }))
 // the data side (apps/docs/src/web/font-embedding.ts)
 vi.mock('../src/web-svelte/font-embedding-data', () => ({
@@ -42,6 +45,21 @@ const embedding = (): FontEmbedState => ({
   setting: { embed: false, subset: true, families: null },
 })
 
+/** a package holding only what Info reads */
+const buildInfoDocx = () =>
+  zipSync({
+    '_rels/.rels': strToU8(
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>',
+    ),
+    'docProps/core.xml': strToU8(
+      '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Plan</dc:title><dc:creator>Ann</dc:creator></cp:coreProperties>',
+    ),
+  })
+
+/** the file's Info as opened: a docx whose core.xml names a title and an author */
+const opened = buildInfoDocx()
+const infoHost = () => ({ opened: () => opened, chosen: f.chosen, choose: f.choose })
+
 afterEach(() => {
   vi.clearAllMocks()
   document.body.replaceChildren()
@@ -51,7 +69,7 @@ async function open() {
   setModuleLang('en')
   f.state.mockResolvedValue(embedding())
   const onClose = vi.fn()
-  const view = render(DocumentProperties, { onClose, lang: 'en' })
+  const view = render(DocumentProperties, { onClose, lang: 'en', info: infoHost() })
   const dialog = view.container.querySelector<HTMLElement>('.docs-document-properties')!
   await vi.waitFor(() => expect(dialog.querySelector('.font-embed-switch input')).not.toBeNull())
   await vi.waitFor(() =>
@@ -112,5 +130,61 @@ it('Document properties changes the setting and marks the document unsaved', asy
   const third = await open()
   act(() => third.dialog.querySelector<HTMLButtonElement>('[data-document-properties-ok]')!.click())
   expect(f.set).toHaveBeenCalledOnce()
+  await third.view.unmount()
+})
+
+// Info (docs/spec/document-info.md)
+const field = (dialog: Element, id: string) =>
+  dialog.querySelector<HTMLInputElement>(`[data-section="info"] [data-field="${id}"]`)!
+const type = (input: HTMLInputElement, value: string) =>
+  act(() => {
+    input.value = value
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+
+it("Info is the first section and shows the document's values", async () => {
+  f.chosen.mockReturnValue(null)
+  const { view, dialog } = await open()
+  const sections = [...dialog.querySelectorAll('[data-section]')].map((s) =>
+    s.getAttribute('data-section'),
+  )
+  expect(sections).toEqual(['info', 'fonts'])
+  expect(dialog.querySelector('[data-section="info"] h3')!.textContent).toBe('Info')
+  expect(field(dialog, 'title').value).toBe('Plan')
+  expect(field(dialog, 'author').value).toBe('Ann')
+  expect(field(dialog, 'company').value).toBe('')
+  expect(field(dialog, 'comments').tagName).toBe('TEXTAREA')
+  expect(
+    dialog.querySelector('label[for="' + field(dialog, 'subject').id + '"]')!.textContent,
+  ).toBe('Subject')
+  await view.unmount()
+
+  // the session's choice wins over the file's
+  f.chosen.mockReturnValue({ title: 'Chosen' })
+  const again = await open()
+  expect(field(again.dialog, 'title').value).toBe('Chosen')
+  expect(field(again.dialog, 'author').value).toBe('')
+  await again.view.unmount()
+})
+
+it('OK stores a changed Info and marks the document unsaved; Cancel stores nothing', async () => {
+  f.chosen.mockReturnValue(null)
+  const first = await open()
+  type(field(first.dialog, 'company'), 'Acme')
+  type(field(first.dialog, 'author'), '')
+  act(() => first.dialog.querySelector<HTMLButtonElement>('[data-document-properties-ok]')!.click())
+  expect(f.choose).toHaveBeenCalledExactlyOnceWith({ title: 'Plan', company: 'Acme' })
+  await first.view.unmount()
+
+  const second = await open()
+  type(field(second.dialog, 'title'), 'Other')
+  act(() =>
+    second.dialog.querySelector<HTMLButtonElement>('[data-document-properties-cancel]')!.click(),
+  )
+  // OK without a change stores nothing either
+  await second.view.unmount()
+  const third = await open()
+  act(() => third.dialog.querySelector<HTMLButtonElement>('[data-document-properties-ok]')!.click())
+  expect(f.choose).toHaveBeenCalledOnce()
   await third.view.unmount()
 })

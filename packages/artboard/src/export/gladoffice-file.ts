@@ -69,6 +69,8 @@ import { sanitizeChart } from './glad-chart'
 import { checkSchemaAndFields } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
 import { isDefaultFonts, sanitizeFonts } from './glad-fonts'
+import { isEmptyInfo, sanitizeInfo } from './glad-info'
+import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { formatGladJson } from './glad-json'
 
 const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
@@ -88,15 +90,15 @@ const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
 
 /** The document as `document.json` holds it: without its defaults and without the in-memory
  * times (`createdAt`, `updatedAt`), which would make every save of two branches differ; schema
- * 5 only for a document with `fonts` (docs/spec/font-embedding.md, 5), so every other file
- * still opens in a reader of schema 4. */
+ * 5 only for a document with `fonts` or `info` (docs/spec/font-embedding.md, 5;
+ * document-info.md), so every other file still opens in a reader of schema 4. */
 export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
-  const { createdAt: _created, updatedAt: _updated, fonts, ...rest } = doc
-  return omitDefaults(
-    isDefaultFonts(fonts)
-      ? { ...rest, schema: 4 as const }
-      : { ...rest, fonts, schema: 5 as const },
-  )
+  const { createdAt: _created, updatedAt: _updated, fonts, info, ...rest } = doc
+  const five = {
+    ...(isDefaultFonts(fonts) ? {} : { fonts }),
+    ...(isEmptyInfo(info) ? {} : { info: cleanDocInfo(info!) }),
+  }
+  return omitDefaults({ ...rest, ...five, schema: Object.keys(five).length ? 5 : 4 })
 }
 
 /** Serialize a document for saving, laid out for git (glad-json.ts): an unchanged document
@@ -1252,6 +1254,7 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
   const doc = raw as ArtboardDocument
   sanitizeExtras(doc)
   sanitizeFonts(d)
+  sanitizeInfo(d)
   // not written (documentObject): kept when another tool wrote them, else 0
   return {
     ...doc,

@@ -576,4 +576,12 @@ export const pt = {
   appFontEmbedStarDetails:
     'Algumas fontes só podem ser incorporadas para visualização, e outras não podem ser incorporadas. Nesses casos, o Word e o PowerPoint podem abrir o arquivo em modo somente leitura ou não usar a fonte.',
   appFontEmbedSubset: 'Somente os caracteres usados',
+  appDocInfo: 'Informações',
+  appDocInfoTitle: 'Título',
+  appDocInfoAuthor: 'Autor',
+  appDocInfoSubject: 'Assunto',
+  appDocInfoKeywords: 'Palavras-chave',
+  appDocInfoCategory: 'Categoria',
+  appDocInfoComments: 'Comentários',
+  appDocInfoCompany: 'Empresa',
 } satisfies Record<keyof typeof zh, string>

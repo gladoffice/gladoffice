@@ -16,6 +16,7 @@ import {
 } from '@gladoffice/docx-engine'
 import type { DeletedComment } from './review-actions'
 import type { FontEmbedSetting } from '@gladoffice/platform/font-embed'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import type { InkAnnotation, InkTool } from '@gladoffice/docs-core/editor/ink'
 import type { InkPenSettings } from './ink-controls'
 import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
@@ -532,6 +533,11 @@ export function createDocumentPanes(st: DocumentState, late: DocumentPanelsLate)
   const setFontEmbedding = (value: FontEmbedSetting | null): void => {
     fontEmbedding = value
   }
+  // the Info chosen in this session; null = the file's own (docs/spec/document-info.md)
+  let docInfo = $state.raw<DocInfo | null>(null)
+  const setDocInfo = (value: DocInfo | null): void => {
+    docInfo = value
+  }
 
   let modifyUnlocked = $state.raw(true)
   const setModifyUnlocked = (
@@ -719,6 +725,10 @@ export function createDocumentPanes(st: DocumentState, late: DocumentPanelsLate)
       return fontEmbedding
     },
     setFontEmbedding,
+    get docInfo() {
+      return docInfo
+    },
+    setDocInfo,
     get modifyUnlocked() {
       return modifyUnlocked
     },

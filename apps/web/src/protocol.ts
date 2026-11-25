@@ -99,6 +99,8 @@ export type ShellToEditor =
   | { type: 'compare'; file: OfficeFile }
   /** Ctrl/⌘+P pressed in the shell: the editor prints (docs/spec/editors.md, Print) */
   | { type: 'print' }
+  /** open File › Document properties (Inspect document's Edit…; docs/spec/document-info.md) */
+  | { type: 'document-properties' }
   | { type: 'theme'; theme: 'light' | 'dark' }
   | { type: 'lang'; lang: Lang }
   | { type: 'ai'; available: boolean; pictures?: boolean; direct?: boolean; prompt?: boolean }

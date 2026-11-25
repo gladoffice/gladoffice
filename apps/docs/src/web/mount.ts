@@ -41,6 +41,7 @@ import {
 } from './shared'
 import type { DocsHost } from './host'
 import { bindFontEmbedding, currentFontEmbedding, storeFontEmbedding } from './font-embedding'
+import { documentProperties } from '../renderer/document-properties.svelte'
 import { createMarkdownSession, type MarkdownSaveReceipt } from './markdown-session'
 import { createTextFormatAdapter } from './text-format-adapter'
 import { installEditState } from './edit-state'
@@ -893,6 +894,10 @@ export async function mountEditor(
           if (options?.fonts) await storeFontEmbedding(options.fonts)
           return captureCurrent(options?.background, false, options?.format, options?.onProgress)
         })
+      },
+      // Inspect document's Edit… (docs/spec/document-info.md, Editors)
+      documentProperties() {
+        if (!disposed && controller?.doc) documentProperties.open = true
       },
       fontEmbedding() {
         const embedding = currentFontEmbedding()

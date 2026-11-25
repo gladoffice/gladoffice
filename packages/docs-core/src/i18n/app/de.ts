@@ -590,4 +590,12 @@ export const de = {
   appFontEmbedStarDetails:
     'Manche Schriftarten lassen sich nur für die Anzeige oder gar nicht einbetten. Word und PowerPoint öffnen die Datei dann möglicherweise schreibgeschützt oder verwenden die Schriftart nicht.',
   appFontEmbedSubset: 'Nur verwendete Zeichen',
+  appDocInfo: 'Info',
+  appDocInfoTitle: 'Titel',
+  appDocInfoAuthor: 'Autor',
+  appDocInfoSubject: 'Thema',
+  appDocInfoKeywords: 'Stichwörter',
+  appDocInfoCategory: 'Kategorie',
+  appDocInfoComments: 'Kommentare',
+  appDocInfoCompany: 'Firma',
 } satisfies Record<keyof typeof zh, string>

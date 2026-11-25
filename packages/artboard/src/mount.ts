@@ -516,17 +516,22 @@ export async function mountEditor(
       }
     : context.toPptx
   // every PowerPoint write embeds the fonts the document's setting chooses (font-embedding.md)
-  const withFonts =
+  // and carries the document's Info (document-info.md; the same bytes when the file holds it)
+  const withFontsAndInfo =
     (write: NonNullable<EditorConfig['toPptx']>): NonNullable<EditorConfig['toPptx']> =>
     async (doc) => {
-      const written = await write(doc)
-      if (!doc.fonts) return written
-      const { pptxWithFonts } = await import('./fonts/embedding')
-      return { ...written, bytes: await pptxWithFonts(written.bytes, doc) }
+      let written = await write(doc)
+      if (doc.fonts) {
+        const { pptxWithFonts } = await import('./fonts/embedding')
+        written = { ...written, bytes: await pptxWithFonts(written.bytes, doc) }
+      }
+      if (!doc.info) return written
+      const { writeDocInfo } = await import('@gladoffice/ooxml-repair/doc-info-write')
+      return { ...written, bytes: await writeDocInfo(written.bytes, 'pptx', doc.info) }
     }
-  const toPptx: EditorConfig['toPptx'] = writePptx ? withFonts(writePptx) : undefined
+  const toPptx: EditorConfig['toPptx'] = writePptx ? withFontsAndInfo(writePptx) : undefined
   // Save onto the PowerPoint file: the VBA project stays until the chosen type drops it
-  const savePptx = source ? withFonts((doc) => source.save(doc)) : undefined
+  const savePptx = source ? withFontsAndInfo((doc) => source.save(doc)) : undefined
   /** the document as a .glad file, with the faces its setting chooses */
   const gladBytes = async (doc: ArtboardDocument) => {
     const [{ writeGlad }, embedding] = await Promise.all([
@@ -731,6 +736,10 @@ export async function mountEditor(
     },
     fontEmbedding: () =>
       import('./fonts/embedding').then(({ fontEmbedState }) => fontEmbedState(editor)),
+    // Inspect document's Edit… (docs/spec/document-info.md, Editors)
+    documentProperties() {
+      ui.dialog = 'document-properties'
+    },
     saved(file) {
       fileId = file.id
       fileName = file.name

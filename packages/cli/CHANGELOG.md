@@ -29,6 +29,7 @@
 
 ### Added
 
+- Document properties › Info: `docs read`, `sheet read`, `slides read` and `design read` give `detail.info` (title, author, subject, keywords, category, comments, company; the fields with a value), and the op `setDocumentInfo` of `docs apply`, `sheet apply`, `slides apply` and `design apply` sets the fields it names (an empty string removes one).
 - Optimized SVG: `svg export --format optimized` and `convert`/`export` of an .svg `--to svg` write a smaller plain SVG through SVGO, without the editor model; `--svgo` (MCP `svgo` on `convert` and `export`) takes the Export dialog's options as JSON or a JSON file, and an unknown option is refused.
 - `docs read` lists each block's stable `id` (its `w14:paraId`), and every docs op takes `{ "id": "…" }` as a target; a save gives paragraphs without an id one.
 - `docs check` reports `fake_heading` (a bold or enlarged body line standing in for a heading) with a `setHeadingLevel` fix in `suggest` and the block's `blockId`; `sheet check` reports `mixed_types` and `text_numbers`.

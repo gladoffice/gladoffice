@@ -54,6 +54,13 @@ export default defineConfig({
         '@gladoffice/i18n/numbering': local('../../packages/i18n/src/numbering.ts'),
         '@gladoffice/i18n': local('../../packages/i18n/src/index.ts'),
         '@gladoffice/ooxml-repair/order.json': local('../../packages/ooxml-repair/src/order.json'),
+        '@gladoffice/ooxml-repair/doc-info-fields': local(
+          '../../packages/ooxml-repair/src/doc-info-fields.ts',
+        ),
+        '@gladoffice/ooxml-repair/doc-info-write': local(
+          '../../packages/ooxml-repair/src/doc-info-write.ts',
+        ),
+        '@gladoffice/ooxml-repair/doc-info': local('../../packages/ooxml-repair/src/doc-info.ts'),
         '@gladoffice/ooxml-repair': local('../../packages/ooxml-repair/src/index.ts'),
         '@gladoffice/pdf-text/subset': local('../../packages/pdf-text/src/subset.ts'),
         '@gladoffice/pdf-text': local('../../packages/pdf-text/src/index.ts'),
@@ -65,7 +72,9 @@ export default defineConfig({
         '@gladoffice/ui/svelte/component-props': local(
           '../../packages/ui/src/svelte/component-props.svelte.ts',
         ),
-        '@gladoffice/ui/svelte/lazy-part': local('../../packages/ui/src/svelte/lazy-part.svelte.ts'),
+        '@gladoffice/ui/svelte/lazy-part': local(
+          '../../packages/ui/src/svelte/lazy-part.svelte.ts',
+        ),
         '@gladoffice/ui': local('../../packages/ui/src/index.ts'),
       }).map(([find, replacement]) => ({ find, replacement })),
     ],

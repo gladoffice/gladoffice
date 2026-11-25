@@ -55,7 +55,8 @@ and is not an undo step.
   the row is part of Save As. A cancelled dialog changes nothing.
 - **File › Document properties…** in Docs, and in Design, Slides, Website & App and Video:
   a dialog with a **Fonts** section holding the same row and list, so the setting can be
-  changed without Save As. OK stores it; Cancel changes nothing.
+  changed without Save As. OK stores it; Cancel changes nothing. The dialog's first section is
+  **Info** ([document-info.md](document-info.md)).
 - **SVG editor, Export › Static SVG or Animated SVG, Text: Embed fonts**: the same list under
   the choice (section 7).
 

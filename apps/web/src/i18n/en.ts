@@ -754,6 +754,7 @@ export const en = {
   hiddenDataPictureMetadata: 'Picture metadata',
   hiddenDataExternalLinks: 'Links to other files',
   hiddenDataMacros: 'Macros',
+  hiddenDataEditProperties: 'Edit…',
 }
 
 export type ShellKey = keyof typeof en

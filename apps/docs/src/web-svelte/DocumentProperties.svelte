@@ -18,8 +18,30 @@
     type DocumentPropertiesSection,
   } from '@gladoffice/ui/svelte/DocumentPropertiesDialog.svelte'
   import { loadFontEmbedding } from './font-embedding-data'
+  import DocInfoFields from '@gladoffice/ui/svelte/DocInfoFields.svelte'
+  import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
+  import {
+    DOC_INFO_FIELDS,
+    cleanDocInfo,
+    sameDocInfo,
+    type DocInfo,
+    type DocInfoField,
+  } from '@gladoffice/ooxml-repair/doc-info-fields'
 
-  let { onClose, lang }: { onClose(): void; lang: Lang } = $props()
+  let {
+    onClose,
+    lang,
+    info,
+  }: {
+    onClose(): void
+    lang: Lang
+    /** the document's Info: the file's as opened, the one chosen in this session, a setter */
+    info: {
+      opened(): Uint8Array | undefined
+      chosen(): DocInfo | null
+      choose(value: DocInfo): void
+    }
+  } = $props()
   const t = (key: StringKey, params?: Params) => translate(lang, key, params)
 
   /** the list's English strings as Docs keys */
@@ -80,11 +102,42 @@
       embedding.set(edited)
   }
 
+  // Info (docs/spec/document-info.md): the session's choice, else the file's as opened
+  const INFO_KEYS: Record<DocInfoField, StringKey> = {
+    title: 'appDocInfoTitle',
+    author: 'appDocInfoAuthor',
+    subject: 'appDocInfoSubject',
+    keywords: 'appDocInfoKeywords',
+    category: 'appDocInfoCategory',
+    comments: 'appDocInfoComments',
+    company: 'appDocInfoCompany',
+  }
+  // svelte-ignore state_referenced_locally
+  const shownInfo: DocInfo = info.chosen() ?? readDocInfo(info.opened() ?? new Uint8Array())
+  let editedInfo: DocInfo | undefined
+  /** Info: stores the edited fields when they differ from the document's */
+  function commitInfo(): void {
+    if (editedInfo && !sameDocInfo(editedInfo, shownInfo)) info.choose(cleanDocInfo(editedInfo))
+  }
+
   // a new section is one more entry here (its snippet below, its commit above)
   const sections: DocumentPropertiesSection[] = $derived([
+    { id: 'info', label: t('appDocInfo'), content: infoSection, commit: commitInfo },
     { id: 'fonts', label: t('ribbonFonts'), content: fontsSection, commit: commitFonts },
   ])
 </script>
+
+{#snippet infoSection()}
+  <DocInfoFields
+    fields={DOC_INFO_FIELDS.map((id) => ({
+      id,
+      label: t(INFO_KEYS[id]),
+      multiline: id === 'comments',
+    }))}
+    values={shownInfo}
+    onChange={(values) => (editedInfo = values)}
+  />
+{/snippet}
 
 {#snippet fontsSection()}
   {#if List}

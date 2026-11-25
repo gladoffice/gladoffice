@@ -49,6 +49,7 @@ export function captureDocumentSaveSnapshot(
       context.writeProtection,
       context.removePersonalInfo,
       context.fontEmbedding ?? null,
+      context.docInfo ?? null,
     ],
   }
 }

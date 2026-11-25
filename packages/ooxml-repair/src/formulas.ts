@@ -5,7 +5,7 @@
 // `_xlpm.name`; a workbook that stores the shown form does not open. String literals,
 // quoted sheet names and bracketed (structured or external) references are never changed.
 
-import { touch, walk, type El } from './xml'
+import { decode, escapeText, touch, walk, type El } from './xml'
 
 const NAME = /[\p{L}\p{N}_.\\$?]/u
 const isName = (c: string | undefined) => c !== undefined && NAME.test(c)
@@ -233,28 +233,16 @@ export function fileFormula(formula: string): string {
   return parameters(operators(formula))
 }
 
-const ENTITY: Record<string, string> = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" }
-const unescape = (text: string) =>
-  text.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e: string) =>
-    e[0] === '#'
-      ? String.fromCodePoint(
-          e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1)),
-        )
-      : (ENTITY[e] ?? m),
-  )
-const escape = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-
 /** Every worksheet formula (`x:f`) and defined name (`x:definedName`) in file form. */
 export function fileFormulas(root: El): void {
   for (const el of walk(root)) {
     if (el.name !== 'x:f' && el.name !== 'x:definedName') continue
     const text = el.kids.length === 1 && typeof el.kids[0] === 'string' ? el.kids[0] : null
     if (text === null || !QUICK.test(text)) continue
-    const formula = unescape(text)
+    const formula = decode(text)
     const stored = fileFormula(formula)
     if (stored === formula) continue
-    el.kids = [escape(stored)]
+    el.kids = [escapeText(stored)]
     touch(el)
   }
 }

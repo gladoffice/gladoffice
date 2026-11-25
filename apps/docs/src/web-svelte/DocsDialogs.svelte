@@ -2,6 +2,7 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { Lang } from '@gladoffice/i18n'
+  import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
   import type { TFunc } from '@gladoffice/docs-core/i18n/locale'
   import type { DocumentController } from '../renderer/document-controller.svelte'
   import { hfLayoutResolved, hfWithPhantom } from '../renderer/hf-phantom'
@@ -416,6 +417,11 @@
       {lang}
     />{/if}{/if}{#if documentProperties.open}{#if need(docsDialogs.documentProperties) && DocumentProperties}<DocumentProperties
       onClose={() => (documentProperties.open = false)}
+      info={{
+        opened: () => vm.doc?.parsed.internal.originalBytes,
+        chosen: () => vm.fileCtxRef.current.docInfo ?? null,
+        choose: (value: DocInfo) => vm.fileCtxRef.current.setDocInfo?.(value),
+      }}
       {lang}
     />{/if}{/if}{#if vm.showProtectDialog}{#if need(docsDialogs.protect) && ProtectDialog}<ProtectDialog
       canEdit={!!vm.doc && !vm.readMode}

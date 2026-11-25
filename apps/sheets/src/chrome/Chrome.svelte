@@ -249,6 +249,12 @@
             shortcut: '⌘P',
             onSelect: () => chrome.run('print'),
           },
+          // the workbook's Info (docs/spec/document-info.md, Editors)
+          {
+            label: t('dlgDocPropsMenu'),
+            command: 'file.document-properties',
+            onSelect: () => chrome.openDialog({ kind: 'document-properties' }),
+          },
         ]}
       />
       <QuickAccess

@@ -1,0 +1,116 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Document properties: Info
+
+Owner decision, 2026-11-25 (Alpha): File › Document properties… gets an **Info** section with
+the document's title, author, subject, keywords, company, category and comments. They are
+editable, written on save and read on open. Docs, Sheets and Slides have all seven; Design,
+Website & App and Video have title and author only. Inspect document's "Document properties"
+row gets an **Edit…** button that opens this dialog. Nothing else: no new toolbar control, no
+status-bar field, no feature switch.
+
+## Fields
+
+| Field      | Word, Excel, PowerPoint (`docProps/`) | `.glad` (`document.json`) |
+| ---------- | ------------------------------------- | ------------------------- |
+| `title`    | `core.xml` `dc:title`                 | `info.title`              |
+| `author`   | `core.xml` `dc:creator`               | `info.author`             |
+| `subject`  | `core.xml` `dc:subject`               | `info.subject`            |
+| `keywords` | `core.xml` `cp:keywords`              | `info.keywords`           |
+| `category` | `core.xml` `cp:category`              | `info.category`           |
+| `comments` | `core.xml` `dc:description`           | `info.comments`           |
+| `company`  | `app.xml` `Company`                   | `info.company`            |
+
+A value is plain text, kept as typed (no trimming); an empty value is no value. Last modified
+by, dates, revision, statistics and custom properties are not part of Info and are never
+changed by it.
+
+## Core (`@gladoffice/ooxml-repair/doc-info`)
+
+`packages/ooxml-repair/src/doc-info.ts`, DOM-free:
+
+- `DOC_INFO_FIELDS`, `type DocInfo` (`Partial<Record<DocInfoField, string>>`), `sameDocInfo(a, b)`.
+- `readDocInfo(bytes | parts)`: the Info of a docx, xlsx or pptx (any variant), from the
+  parts the package relationships name (`core-properties`, `extended-properties`); only
+  `_rels/.rels` and those parts are unzipped. A package without them, or bytes that are not a
+  package, read as `{}`.
+- `writeDocInfo(bytes, kind, info)` (`doc-info-write.ts`, loaded on use): the package with
+  exactly `info` as its Info. The same bytes come back when the package already holds it, so
+  an unchanged document stays byte-identical. Otherwise only `core.xml` and `app.xml` change
+  (an element's text is replaced, a missing element is added, an emptied field's element is
+  removed); a missing part is added with its package relationship and content type. Every
+  other part keeps its bytes, through the hidden-data package (`Pkg`) and the Office repair.
+
+## Editors
+
+- **Dialog.** The shared `DocumentPropertiesDialog` (`@gladoffice/ui`) with **Info** as the
+  first section, before Fonts: one labelled text field per field (Comments a text area of three
+  lines), filled with the document's values. OK stores the section when a value changed;
+  Cancel and Escape store nothing. The fields are in the dialog's chunk, never in a first open.
+- **Docs** (docx and variants, `.gladdoc`): Info is read from the opened file
+  (`parsed.internal.originalBytes`). A change is stored in the session (`docInfo`, beside
+  `fontEmbedding`): the document is unsaved, and it is not an undo step (as the font embedding
+  setting, font-embedding.md 1). The save writes it after the Office repair and before font
+  embedding; `.gladdoc` carries `docProps/` through its codec (Company included).
+- **Sheets** (xlsx and variants, `.gladsheet`): File › **Document properties…**
+  (`data-command="file.document-properties"`, the last row, after Print…) opens a dialog
+  (`dialog.document-properties`) with the Info section only. Info is read from the
+  workbook as opened; a change is kept by the bridge, marks the workbook unsaved (not an undo
+  step) and is written by every package save after the Office repair. `.gladsheet` keeps
+  `app.xml`'s `Company`, `Manager` and `HyperlinkBase` (the values a person types) as its
+  `parts/docProps/app.xml`; the rest of `app.xml` stays derived and is not stored.
+- **Slides** (pptx): a deck opened from PowerPoint reads its Info into the document (`info`);
+  every PowerPoint save or export writes the document's `info` (nothing when it has none).
+- **Design, Website & App, Video, and decks kept as `.glad`:** `info` in `document.json`.
+  The artboard's dialog shows all seven fields for a deck and title and author for the other
+  kinds. An OK that changes Info is one undo step and marks the document unsaved.
+- **`.glad` schema.** `info` is part of schema 5 (docs/format/glad.md): a writer writes 5 only
+  for a document with `fonts` or `info` and 4 otherwise, so every other file still opens in a
+  reader of schema 4. A malformed `info` (not an object) is dropped; a field that is not a
+  string, or is empty, is dropped; a value is cut at 4,096 characters.
+- **Inspect document.** In the shell's dialog (office-hidden-data.md, Editors), the "Document
+  properties" row has **Edit…** (`data-command="dialog.hidden-data.edit-properties"`): it
+  closes Inspect document and asks the tab's editor to open File › Document properties
+  (`ShellToEditor` `document-properties`, `EditorHandle.documentProperties()`), Info first.
+
+## CLI and MCP
+
+- `docs read`, `sheet read`, `slides read` and `design read` (and their MCP tools) give
+  `detail.info`, the document's Info (fields with a value only).
+- One op per domain, `setDocumentInfo {title?, author?, subject?, keywords?, company?,
+category?, comments?}` (`docs apply`, `sheet apply`, `slides apply`, `design apply`): the
+  fields given are set (an empty string removes one), the others stay. A CLI op, not one the
+  app's agent calls: it changes the file's properties, not the document's content.
+
+## Acceptance
+
+Core (`packages/ooxml-repair/tests/doc-info.test.ts`):
+
+- `reads the Info of a docx, an xlsx and a pptx`
+- `a package without properties reads as empty`
+- `writing the Info a package holds returns the same bytes`
+- `a changed field rewrites only core.xml or app.xml`
+- `an emptied field removes its element`
+- `a package without core.xml or app.xml gets them with relationships and content types`
+- `values with markup characters are escaped and read back`
+- `the written package passes the Office schema check`
+
+Editors:
+
+- `Info is the first section and shows the document's values` (Docs, artboard)
+- `OK stores a changed Info and marks the document unsaved; Cancel stores nothing` (Docs, Sheets, artboard)
+- `Design shows title and author, Slides all seven fields` (artboard)
+- `File lists Document properties and opens the Info dialog` (Sheets)
+- `a save writes the chosen Info and leaves an unchanged file as it was` (Docs, Sheets)
+- `a deck's Info is read from PowerPoint and written back` (`packages/pptx-artboard`)
+- `a .glad with info is written as schema 5 and reads back` (`packages/artboard`)
+- `a .glad without fonts or info is written as schema 4` (`packages/artboard`)
+- `a workbook's company survives the gladsheet round trip` (`packages/gladsheet`)
+- `Edit… opens Document properties in the tab` (`apps/web/tests/components/hidden-data-dialog.test.ts`)
+
+CLI (`packages/cli/tests/doc-info.test.ts`): `read reports the Info of docx, xlsx, pptx and
+.glad`, `setDocumentInfo writes the Info and leaves the other fields`, `a .gladdoc and a .gladsheet keep the Info setDocumentInfo writes`.
+
+E2E (`e2e/web/document-info.spec.ts`, Chromium): `Docs keeps edited Info through save and
+reopen`, `Sheets keeps edited Info through save and reopen`, `Slides keeps edited Info through
+save and reopen`, `Inspect document's Edit opens Document properties`.

@@ -286,6 +286,8 @@ export type ChromeDialog =
   | { kind: 'consolidate' }
   | { kind: 'goto' }
   | { kind: 'zoom' }
+  /// File › Document properties: the Info section (docs/spec/document-info.md)
+  | { kind: 'document-properties' }
   | { kind: 'header-footer' }
   | { kind: 'allow-edit-ranges' }
   | { kind: 'chart-text'; target: 'title' | 'axis-category' | 'axis-value' }

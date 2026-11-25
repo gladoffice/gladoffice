@@ -51,6 +51,7 @@ import {
   type EmbeddedFont,
 } from './embedded-fonts'
 import { readTheme } from './theme'
+import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import {
   type ImportOptions,
   type ImportReport,
@@ -474,6 +475,9 @@ export async function importPptx(
   // the deck's font embedding is the document's setting (docs/spec/font-embedding.md, 1)
   const fontEmbedding = readFontEmbedding(archive)
   if (fontEmbedding) doc.fonts = fontEmbedding
+  // the deck's Document properties › Info (docs/spec/document-info.md, Editors)
+  const info = readDocInfo(archive.entries)
+  if (Object.keys(info).length) doc.info = info
 
   for (const { bytes, ext, done } of pictures) {
     const data = bytes()
