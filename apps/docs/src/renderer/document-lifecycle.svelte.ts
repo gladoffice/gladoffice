@@ -263,7 +263,8 @@ export function createDocumentLifecycle(
       }
     }
   }
-  async function serializeDocument() {
+  /** `embedFonts: false`: the bytes before the fonts are embedded (the font list's input) */
+  async function serializeDocument(options?: { embedFonts?: boolean }) {
     if (st.disposed || editor.isDestroyed) throw new Error(t('appDocsClosed'))
     await waitForFullContent(editor.view)
     window.dispatchEvent(new Event('ai-docs-commit-tables'))
@@ -272,7 +273,7 @@ export function createDocumentLifecycle(
     if (st.disposed || editor.isDestroyed || !context.doc) throw new Error(t('appDocsClosed'))
     editor.view.dispatch(closeHistory(editor.state.tr))
     const snapshot = snapshotFor(context)
-    const bytes = await buildDocBytes({ ...context, settleFontSettings: undefined })
+    const bytes = await buildDocBytes({ ...context, settleFontSettings: undefined }, options)
     if (st.disposed || editor.isDestroyed || st.doc?.parsed !== snapshot.owner)
       throw new Error(t('appDocsChangedWhileSaving'))
     if (!bytes) throw new Error(t('appDocsSaveNotReady'))
