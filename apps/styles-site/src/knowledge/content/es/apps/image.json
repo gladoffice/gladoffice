@@ -86,7 +86,7 @@
     {
       "glyph": "crop",
       "title": "Recortar, girar, cambiar de tamaño y deformar",
-      "text": "Recorta con una proporción libre o fija y endereza la imagen hasta 45°. **Imagen › Girar según ángulo…** gira la imagen el ángulo que elijas y amplía el lienzo para que quepa. Tamaño de imagen…, Tamaño de lienzo… y Ajustar lienzo al contenido permiten definir las dimensiones. Con la herramienta Mover, **Transformar** (Ctrl+Alt+Shift+T) cambia la escala de una capa y la gira tomando como referencia su propio contenido. Shift conserva las proporciones. Mantén pulsada Ctrl (⌘ en Mac) y arrastra una esquina para distorsionarla. Con **Deformar** puedes doblar la capa mediante una cuadrícula. Filtro › Licuar permite empujar, formar remolinos, contraer e inflar partes de la imagen."
+      "text": "Recorta con una proporción libre o fija y endereza la imagen hasta 45°. **Imagen › Girar con un ángulo personalizado…** gira la imagen el ángulo que elijas y amplía el lienzo para que quepa. Tamaño de imagen…, Tamaño de lienzo… y Ajustar lienzo al contenido permiten definir las dimensiones. Con la herramienta Mover, **Transformar** (Ctrl+Alt+Shift+T) cambia la escala de una capa y la gira tomando como referencia su propio contenido. Shift conserva las proporciones. Mantén pulsada Ctrl (⌘ en Mac) y arrastra una esquina para distorsionarla. Con **Deformar** puedes doblar la capa mediante una cuadrícula. Filtro › Licuar permite empujar, formar remolinos, contraer e inflar partes de la imagen."
     },
     {
       "glyph": "sliders-horizontal",

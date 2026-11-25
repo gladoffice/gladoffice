@@ -86,7 +86,7 @@
     {
       "glyph": "crop",
       "title": "Kadrowanie, obracanie, zmiana rozmiaru i deformowanie",
-      "text": "Kadruj z dowolnymi lub stałymi proporcjami i prostuj obraz o maksymalnie 45°. **Obraz › Obróć o kąt…** obraca obraz o dowolny kąt i powiększa obszar roboczy tak, aby pomieścił cały obraz. Rozmiar możesz zmienić poleceniami Rozmiar obrazu…, Rozmiar obszaru roboczego… i Dopasuj obszar roboczy do zawartości. W narzędziu Przesuwanie polecenie **Przekształcanie** (Ctrl+Alt+Shift+T) skaluje i obraca warstwę względem jej własnej zawartości. Shift zachowuje proporcje, a przeciągnięcie narożnika z wciśniętym Ctrl (⌘ na Macu) zniekształca warstwę. **Wypaczanie** wygina ją za pomocą siatki, a Filtr › Skraplanie pozwala przesuwać, skręcać, zwężać i wybrzuszać jej fragmenty."
+      "text": "Kadruj z dowolnymi lub stałymi proporcjami i prostuj obraz o maksymalnie 45°. **Obraz › Obróć o podany kąt…** obraca obraz o dowolny kąt i powiększa obszar roboczy tak, aby pomieścił cały obraz. Rozmiar możesz zmienić poleceniami Rozmiar obrazu…, Rozmiar obszaru roboczego… i Dopasuj obszar roboczy do zawartości. W narzędziu Przesuwanie polecenie **Przekształcanie** (Ctrl+Alt+Shift+T) skaluje i obraca warstwę względem jej własnej zawartości. Shift zachowuje proporcje, a przeciągnięcie narożnika z wciśniętym Ctrl (⌘ na Macu) zniekształca warstwę. **Wypaczanie** wygina ją za pomocą siatki, a Filtr › Skraplanie pozwala przesuwać, skręcać, zwężać i wybrzuszać jej fragmenty."
     },
     {
       "glyph": "sliders-horizontal",

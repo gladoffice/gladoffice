@@ -76,6 +76,11 @@
       "text": "Un script à la racine d’un fichier SVG est conservé avec le dessin, mais ne s’exécute jamais dans l’éditeur. Un message le signale à l’enregistrement ou à l’exportation. **Affichage › Exécuter l’aperçu du script** lance le dessin avec son script dans une fenêtre distincte. Comme celle de l’aperçu de l’animation originale, cette fenêtre provient d’un site GladOffice séparé : elle n’a accès ni à la page de l’éditeur ni au réseau et ne charge que les images et les polices intégrées au fichier. Les gestionnaires d’événements et les scripts situés ailleurs dans le dessin sont supprimés à l’ouverture, et l’éditeur vous en avertit."
     },
     {
+      "glyph": "file-code",
+      "title": "SVG optimisé",
+      "text": "Dans le menu Exporter, **SVG optimisé** produit avec SVGO un fichier SVG standard plus léger pour le web. Le modèle de l’éditeur en est exclu et l’écriture des nombres et des tracés est abrégée, mais l’animation, le titre et la description sont conservés. Vous pouvez régler la précision, l’optimisation en plusieurs passes, la mise en forme du code et chacune des optimisations sous **Options avancées**. Vos choix sont mémorisés. À la réouverture, vous obtenez un SVG standard, sans chronologie ni os d’animation."
+    },
+    {
       "glyph": "film",
       "title": "Vidéo et GIF",
       "text": "Une animation s’exporte en vidéo MP4 ou WebM, GIF animé ou ZIP d’images PNG, dessiné image par image depuis la chronologie affichée."
@@ -96,7 +101,8 @@
       "h2": "Enregistrement et exportation",
       "paragraphs": [
         "Enregistrer écrit un `.svg` simple. L’animation utilise CSS : un navigateur, une page web ou un `<img>` la lit sans script. Le modèle propre à l’éditeur, avec images clés, accélérations, noms de calques et os, est stocké dans les métadonnées.",
-        "Si un autre logiciel modifie le dessin, l’éditeur SVG vectoriel détecte qu’il ne correspond plus au modèle. Il lit alors le dessin actuel et signale si l’animation de la chronologie a dû être abandonnée."
+        "Si un autre programme ou une fusion dans git modifie le dessin au point qu’il ne corresponde plus au modèle de l’éditeur, l’éditeur SVG vectoriel ouvre le modèle pour conserver l’animation et vous en avertit. Dans ce message, **Ouvrir plutôt le balisage** permet de lire le dessin tel qu’il est maintenant. La commande Annuler permet de revenir en arrière.",
+        "Le fichier enregistré est structuré pour le suivi de versions : un élément par ligne et, dans le modèle, un champ par ligne, dans un ordre fixe. Un même dessin produit donc toujours les mêmes octets, et git fusionne sans conflit les modifications apportées à des formes différentes."
       ]
     },
     {

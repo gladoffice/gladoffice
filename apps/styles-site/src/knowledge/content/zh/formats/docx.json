@@ -137,6 +137,7 @@
     "formats/doc",
     "formats/odt",
     "formats/docm",
-    "formats/pdf"
+    "formats/pdf",
+    "formats/gladdoc"
   ]
 }

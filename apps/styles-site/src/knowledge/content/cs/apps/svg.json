@@ -76,6 +76,11 @@
       "text": "Skript na nejvyšší úrovni souboru SVG se uchová s kresbou, ale v editoru se nikdy nespustí. Při ukládání nebo exportu vás na to editor upozorní. **Zobrazení › Spustit náhled se skriptem** přehraje kresbu i se skriptem v samostatném okně. Stejně jako náhled původní animace se toto okno načítá z odděleného webu GladOffice. Nemá přístup ke stránce editoru ani k síti a obrázky a písma načítá jen přímo ze souboru. Při otevření kresby editor odstraní obslužné rutiny událostí i skripty na jiných místech kresby a upozorní vás na to."
     },
     {
+      "glyph": "file-code",
+      "title": "Optimalizované SVG",
+      "text": "Volba **Optimalizované SVG** v nabídce Export vytvoří pomocí SVGO menší běžný soubor SVG pro web. Vynechá model editoru a zkrátí zápis čísel a cest, ale zachová animaci, název a popis. Můžete nastavit přesnost, zapnout více průchodů a přehledné formátování kódu nebo změnit kteroukoli optimalizaci v části **Pokročilé**. Editor si nastavení zapamatuje. Když soubor znovu otevřete, získáte běžné SVG bez časové osy a kostí."
+    },
+    {
       "glyph": "film",
       "title": "Video a GIF",
       "text": "Animaci lze exportovat jako video MP4 či WebM, animovaný GIF nebo ZIP snímků PNG, vykreslených snímek po snímku ze stejné časové osy, kterou vidíte."
@@ -96,7 +101,8 @@
       "h2": "Ukládání a export",
       "paragraphs": [
         "Uložit zapíše běžný `.svg`. Animace je v CSS, takže ji prohlížeč, webová stránka či `<img>` přehraje bez skriptů. Vlastní model editoru s klíčovými snímky, průběhem zrychlení, názvy vrstev a kostmi je uložen v metadatech souboru.",
-        "Pokud kresbu změní jiný program, editor SVG vektor pozná, že grafika už neodpovídá jeho modelu. Přečte aktuální kresbu a oznámí, pokud musel animaci na časové ose vynechat."
+        "Pokud se kresba v jiném programu nebo při sloučení změn v systému git změní natolik, že už neodpovídá modelu editoru, editor SVG vektor otevře model, aby se zachovala animace, a upozorní vás na to. Volbou **Otevřít kresbu z kódu** v tomto upozornění načtete kresbu v její současné podobě. Příkazem Zpět se vrátíte k modelu.",
+        "Uložený soubor je uspořádaný pro správu verzí: na každém řádku je jeden prvek, v modelu pak jedno pole, vždy v pevném pořadí. Stejná kresba se tak pokaždé uloží jako stejná posloupnost bajtů a změny různých tvarů se v systému git sloučí bez konfliktů."
       ]
     },
     {

@@ -76,6 +76,11 @@
       "text": "Um script na raiz de um arquivo SVG é mantido com o desenho, mas nunca é executado no editor. Um aviso informa isso ao salvar ou exportar. **Exibição › Executar pré-visualização do script** reproduz o desenho com o script em uma janela própria. Assim como a pré-visualização da animação original, a janela é aberta a partir de outro site do GladOffice. Ela não tem acesso à página do editor nem à rede e só carrega imagens e fontes incluídas no arquivo. Ao abrir o desenho, o editor remove os manipuladores de eventos e os scripts que estejam em outras partes dele e avisa você."
     },
     {
+      "glyph": "file-code",
+      "title": "SVG otimizado",
+      "text": "No menu Exportar, **SVG otimizado** usa o SVGO para gerar um SVG padrão mais leve para a web. O arquivo não inclui o modelo do editor e usa uma notação mais curta para números e caminhos, mas mantém a animação, o título e a descrição. Você pode ajustar a precisão, a otimização em várias passagens, a formatação do código para leitura e cada otimização em **Avançado**. Suas escolhas ficam salvas. Ao reabrir o arquivo, você obtém um SVG padrão, sem a linha do tempo nem os ossos da animação."
+    },
+    {
       "glyph": "film",
       "title": "Vídeo e GIF",
       "text": "Uma animação é exportada como vídeo MP4 ou WebM, GIF animado ou ZIP de quadros PNG, desenhados quadro a quadro a partir da mesma linha do tempo que você vê."
@@ -96,7 +101,8 @@
       "h2": "Salvar e exportar",
       "paragraphs": [
         "Salvar grava um `.svg` comum. Sua animação usa CSS, então um navegador, uma página da web ou um `<img>` a reproduz sem scripts. O modelo interno do editor, com quadros-chave, curvas de aceleração, nomes de camadas e ossos, acompanha o arquivo nos metadados.",
-        "Se outro programa alterar o desenho, o editor Vetor SVG percebe que a arte já não corresponde ao modelo. Ele então lê o desenho como está e informa quando foi necessário descartar a animação da linha do tempo."
+        "Se outro programa ou uma mesclagem no git alterar o desenho a ponto de ele não corresponder mais ao modelo do editor, o editor Vetor SVG abre o modelo para preservar a animação e exibe um aviso. Nesse aviso, **Abrir a marcação** permite ler o desenho como ele está agora. Use Desfazer para voltar ao estado anterior.",
+        "O arquivo é salvo em uma estrutura própria para controle de versão: um elemento por linha e, no modelo, um campo por linha, em uma ordem fixa. Assim, salvar o mesmo desenho sempre gera a mesma sequência de bytes, e o git mescla sem conflitos as alterações feitas em formas diferentes."
       ]
     },
     {

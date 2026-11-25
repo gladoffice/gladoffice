@@ -1,0 +1,122 @@
+{
+  "title": "Tệp GLADDOC: định dạng tài liệu GladOffice cho git | GladOffice",
+  "description": "Tệp .gladdoc lưu tài liệu GladOffice dưới dạng văn bản để git so sánh và hợp nhất. Tìm hiểu nội dung, mở miễn phí trong trình duyệt và lưu thành DOCX hoặc PDF.",
+  "h1": "GLADDOC",
+  "name": "Tài liệu GladOffice",
+  "lead": "GLADDOC là định dạng của ứng dụng Tài liệu GladOffice dành cho các tài liệu bạn lưu trong git. Nội dung tài liệu giống như trong tệp Word nhưng được ghi dưới dạng văn bản, mỗi đoạn một dòng. Vì vậy, khi bạn sửa một đoạn, dòng tương ứng sẽ thay đổi và các chỉnh sửa của hai người có thể hợp nhất với nhau.",
+  "facts": [
+    {
+      "label": "Phần mở rộng",
+      "value": "`.gladdoc`, tệp ZIP hoặc thư mục chứa các tệp giống như trong gói ZIP"
+    },
+    {
+      "label": "Loại phương tiện",
+      "value": "`application/vnd.gladoffice.document+zip`"
+    },
+    {
+      "label": "Tác giả",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Loại tệp",
+      "value": "Gói ZIP gồm các tệp văn bản chứa nội dung tài liệu, nhận xét, chú thích, kiểu và danh sách, kèm theo hình ảnh của tài liệu"
+    },
+    {
+      "label": "Phiên bản",
+      "value": "Lược đồ 1"
+    },
+    {
+      "label": "Đặc tả",
+      "value": "Bản mô tả công khai về định dạng, hiện ở giai đoạn xem trước: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Tệp GLADDOC là gì?",
+      "paragraphs": [
+        "Tệp `.gladdoc` là tài liệu Word được ghi theo cách mà git có thể xử lý. [Ứng dụng Tài liệu](apps/doc) cho phép bạn mở tệp, chỉnh sửa như với tệp [DOCX](formats/docx) rồi lưu lại dưới dạng `.gladdoc`. Quá trình này không làm mất dữ liệu: những gì Word lưu mà văn bản không thể biểu đạt đều được giữ nguyên.",
+        "Mỗi đoạn văn có một mã định danh ngắn ở đầu dòng. Khi bạn lưu, mã của những đoạn không thay đổi vẫn được giữ nguyên. Vì vậy, nếu bạn chỉ sửa một từ thì cũng chỉ có một dòng thay đổi trong git."
+      ]
+    },
+    {
+      "h2": "Bên trong có gì",
+      "list": [
+        {
+          "text": "Đầu tiên là `mimetype`, sau đó là `document.json` chứa `format` và `schema`."
+        },
+        {
+          "text": "Nội dung chính ở dạng văn bản, mỗi khối một dòng. Với đoạn văn dài, mỗi câu được ghi trên một dòng."
+        },
+        {
+          "text": "Mỗi nhận xét, chú thích cuối trang, chú thích cuối tài liệu, kiểu và danh sách đều có tệp riêng. Mỗi ảnh chỉ được lưu một lần trong thư mục `media`."
+        },
+        {
+          "text": "Tệp không ghi ngày lưu hay thời lượng chỉnh sửa, cũng không có bộ đếm thay đổi sau mỗi lần lưu. Vì vậy, lưu cùng một tài liệu hai lần sẽ cho ra các tệp giống hệt nhau."
+        }
+      ]
+    },
+    {
+      "h2": "Lưu tài liệu trong git",
+      "paragraphs": [
+        "Trong mục Lưu thành, chọn **Tài liệu GladOffice (.gladdoc)** để lưu tài liệu. Để lưu dưới dạng thư mục và cho phép git theo dõi từng tệp, hãy chọn **Thư mục tài liệu GladOffice (.gladdoc)** trong Chrome, Edge hoặc ứng dụng máy tính. Những lần lưu sau chỉ ghi lại các tệp đã thay đổi và không bao giờ đụng đến `.git`.",
+        "Bạn chỉ cần git để hợp nhất tài liệu. Nếu hai chỉnh sửa tác động đến cùng một dòng, git sẽ đánh dấu xung đột trong tệp văn bản như với mã nguồn. Sửa các dòng xung đột là bạn có thể mở lại tài liệu."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Mở và lưu tệp cũng như thư mục `.gladdoc`, đồng thời cho phép lưu sang DOCX, PDF và các định dạng tài liệu khác."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Định dạng",
+      "Giữ lại mọi thứ",
+      "Mở trong",
+      "Phù hợp nhất cho"
+    ],
+    "rows": [
+      {
+        "label": "GLADDOC",
+        "cells": [
+          "Có",
+          "GladOffice",
+          "Tài liệu lưu trong git"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Có",
+          "Word và hầu hết các ứng dụng soạn thảo tài liệu",
+          "Chia sẻ tài liệu để chỉnh sửa"
+        ]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Giữ văn bản và tiêu đề, không giữ bố cục",
+          "Mọi trình soạn văn bản",
+          "Ghi chú và tệp README"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Tôi có thể mở tệp .gladdoc trong Word không?",
+      "a": "Không thể mở trực tiếp. Hãy mở tệp trong GladOffice và lưu thành DOCX. Tệp Word sẽ giữ lại tất cả những gì có trong tệp `.gladdoc`."
+    },
+    {
+      "q": "Tôi có cần công cụ hợp nhất chuyên dụng không?",
+      "a": "Không. Bản thân git đã có thể hợp nhất các tệp `.gladdoc`; bạn không cần cài thêm trình điều khiển hợp nhất."
+    }
+  ],
+  "related": [
+    "formats/docx",
+    "formats/glad",
+    "formats/md",
+    "formats/gladsheet"
+  ]
+}

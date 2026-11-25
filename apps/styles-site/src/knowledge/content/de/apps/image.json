@@ -86,7 +86,7 @@
     {
       "glyph": "crop",
       "title": "Zuschneiden, drehen, Größe ändern und verformen",
-      "text": "Schneiden Sie mit freiem oder festem Seitenverhältnis zu und richten Sie das Bild um bis zu 45° gerade. **Bild › Um Winkel drehen…** dreht das Bild um einen beliebigen Winkel und vergrößert die Arbeitsfläche passend. Mit Bildgröße…, Arbeitsflächengröße… und Arbeitsfläche an Inhalt anpassen legen Sie die Abmessungen fest. Beim Verschieben-Werkzeug skaliert und dreht **Transformieren** (Ctrl+Alt+Shift+T) die Ebene bezogen auf ihren eigenen Inhalt. Shift erhält die Proportionen. Ziehen Sie mit Ctrl (⌘ auf dem Mac) an einer Ecke, um die Ebene zu verzerren. Mit **Verformen** biegen Sie sie anhand eines Gitters. Filter › Verflüssigen kann Bereiche verschieben, verwirbeln, zusammenziehen und aufblähen."
+      "text": "Schneiden Sie mit freiem oder festem Seitenverhältnis zu und richten Sie das Bild um bis zu 45° gerade. **Bild › Drehen mit Winkelangabe…** dreht das Bild um einen beliebigen Winkel und vergrößert die Arbeitsfläche passend. Mit Bildgröße…, Arbeitsflächengröße… und Arbeitsfläche an Inhalt anpassen legen Sie die Abmessungen fest. Beim Verschieben-Werkzeug skaliert und dreht **Transformieren** (Ctrl+Alt+Shift+T) die Ebene bezogen auf ihren eigenen Inhalt. Shift erhält die Proportionen. Ziehen Sie mit Ctrl (⌘ auf dem Mac) an einer Ecke, um die Ebene zu verzerren. Mit **Verformen** biegen Sie sie anhand eines Gitters. Filter › Verflüssigen kann Bereiche verschieben, verwirbeln, zusammenziehen und aufblähen."
     },
     {
       "glyph": "sliders-horizontal",

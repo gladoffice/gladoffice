@@ -1,0 +1,122 @@
+{
+  "title": "Berkas GLADDOC: format dokumen GladOffice untuk git | GladOffice",
+  "description": "Berkas .gladdoc menyimpan dokumen GladOffice sebagai teks. Lihat isinya, bandingkan dan gabungkan dengan git, buka gratis di peramban, simpan ke DOCX atau PDF.",
+  "h1": "GLADDOC",
+  "name": "Dokumen GladOffice",
+  "lead": "GLADDOC adalah format aplikasi Dokumen GladOffice untuk dokumen yang Anda simpan di git. Isinya sama dengan isi berkas Word, tetapi ditulis sebagai teks dengan satu paragraf per baris. Saat Anda menyunting dokumen, baris yang berubah terlihat jelas dan suntingan dua orang dapat digabungkan.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.gladdoc`, berupa berkas ZIP atau folder dengan isi yang sama"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.gladoffice.document+zip`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Paket ZIP berisi berkas teks untuk menyimpan teks dokumen, komentar, catatan, gaya, dan daftar, beserta gambar dokumen."
+    },
+    {
+      "label": "Versi",
+      "value": "Skema 1"
+    },
+    {
+      "label": "Spesifikasi",
+      "value": "Deskripsi format tersedia untuk umum dan masih dalam tahap pratinjau: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas GLADDOC?",
+      "paragraphs": [
+        "Berkas `.gladdoc` adalah dokumen Word yang ditulis dalam bentuk yang dapat diproses oleh git. [Aplikasi Dokumen](apps/doc) membuka berkas ini, menyuntingnya seperti berkas [DOCX](formats/docx), lalu menyimpannya kembali sebagai `.gladdoc`. Tidak ada yang hilang: data yang disimpan Word tetapi tidak dapat dinyatakan sebagai teks tetap disimpan dalam bentuk aslinya.",
+        "Setiap paragraf memiliki ID singkat di awal baris. Saat dokumen disimpan, ID paragraf yang tidak Anda ubah tetap sama. Jadi, jika Anda menyunting satu kata, hanya satu baris yang berubah di git."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "`mimetype` muncul pertama, disusul `document.json` yang memuat `format` dan `schema`."
+        },
+        {
+          "text": "Isi utama dokumen ditulis sebagai teks, satu blok per baris. Untuk paragraf panjang, setiap kalimat menempati satu baris."
+        },
+        {
+          "text": "Setiap komentar, catatan kaki, catatan akhir, gaya, dan daftar memiliki berkas tersendiri. Setiap gambar hanya disimpan sekali di folder `media`."
+        },
+        {
+          "text": "Tanggal penyimpanan dan durasi penyuntingan tidak dicatat. Tidak ada pula penghitung yang berubah setiap kali dokumen disimpan. Jadi, menyimpan dokumen yang sama dua kali menghasilkan berkas yang sama."
+        }
+      ]
+    },
+    {
+      "h2": "Menyimpan dokumen di git",
+      "paragraphs": [
+        "Di menu Simpan Sebagai, pilih **Dokumen GladOffice (.gladdoc)** untuk menyimpan dokumen. Agar git dapat melacak setiap berkasnya, simpan dokumen sebagai folder dengan memilih **Folder dokumen GladOffice (.gladdoc)** di Chrome, Edge, atau aplikasi desktop. Saat Anda menyimpan lagi, hanya berkas yang berubah yang ditulis, dan `.git` tidak pernah disentuh.",
+        "Anda dapat menggabungkan perubahan dengan git saja. Jika dua suntingan menyentuh baris yang sama, git menandai konflik di berkas teks seperti pada kode. Perbaiki baris yang ditandai agar dokumen dapat dibuka kembali."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Membuka dan menyimpan berkas dan folder `.gladdoc`, serta menyimpannya sebagai DOCX, PDF, dan format dokumen lainnya."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Mempertahankan seluruh isi",
+      "Dibuka di",
+      "Cocok untuk"
+    ],
+    "rows": [
+      {
+        "label": "GLADDOC",
+        "cells": [
+          "Ya",
+          "GladOffice",
+          "Dokumen yang disimpan di git"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Ya",
+          "Word dan sebagian besar aplikasi dokumen",
+          "Berbagi dokumen untuk disunting"
+        ]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Teks dan judul bagian, tetapi bukan tata letak",
+          "Editor teks apa pun",
+          "Catatan dan berkas README"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bisakah saya membuka berkas .gladdoc di Word?",
+      "a": "Tidak secara langsung. Buka berkas di GladOffice lalu simpan sebagai DOCX. Berkas Word yang dihasilkan memuat seluruh isi berkas `.gladdoc`."
+    },
+    {
+      "q": "Apakah saya memerlukan alat khusus untuk menggabungkan perubahan?",
+      "a": "Tidak. Untuk menggabungkan berkas `.gladdoc`, cukup gunakan git. Anda tidak perlu memasang driver penggabungan."
+    }
+  ],
+  "related": [
+    "formats/docx",
+    "formats/glad",
+    "formats/md",
+    "formats/gladsheet"
+  ]
+}

@@ -86,7 +86,7 @@
     {
       "glyph": "crop",
       "title": "Cắt, xoay, đổi kích thước và biến dạng",
-      "text": "Cắt ảnh theo tỷ lệ khung hình tự do hoặc cố định và chỉnh thẳng tối đa 45°. **Ảnh › Xoay theo góc…** xoay ảnh một góc bất kỳ và mở rộng khung vẽ cho vừa ảnh. Dùng Kích thước ảnh…, Kích thước khung vẽ… hoặc Chỉnh khung vẽ vừa nội dung để đổi kích thước. Với công cụ Di chuyển, **Biến đổi** (Ctrl+Alt+Shift+T) đổi tỷ lệ và xoay lớp quanh tâm phần nội dung của chính lớp đó. Giữ Shift để giữ nguyên tỷ lệ giữa chiều rộng và chiều cao, hoặc giữ Ctrl (⌘ trên máy Mac) rồi kéo một góc để làm méo lớp. **Biến dạng** uốn lớp theo lưới; Bộ lọc › Hóa lỏng dùng để đẩy, xoáy, làm co và làm phồng."
+      "text": "Cắt ảnh theo tỷ lệ khung hình tự do hoặc cố định và chỉnh thẳng tối đa 45°. **Ảnh › Xoay theo góc chỉ định…** xoay ảnh một góc bất kỳ và mở rộng khung vẽ cho vừa ảnh. Dùng Kích thước ảnh…, Kích thước khung vẽ… hoặc Chỉnh khung vẽ vừa nội dung để đổi kích thước. Với công cụ Di chuyển, **Biến đổi** (Ctrl+Alt+Shift+T) đổi tỷ lệ và xoay lớp quanh tâm phần nội dung của chính lớp đó. Giữ Shift để giữ nguyên tỷ lệ giữa chiều rộng và chiều cao, hoặc giữ Ctrl (⌘ trên máy Mac) rồi kéo một góc để làm méo lớp. **Biến dạng** uốn lớp theo lưới; Bộ lọc › Hóa lỏng dùng để đẩy, xoáy, làm co và làm phồng."
     },
     {
       "glyph": "sliders-horizontal",

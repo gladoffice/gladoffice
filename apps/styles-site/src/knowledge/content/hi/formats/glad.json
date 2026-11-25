@@ -127,11 +127,16 @@
     {
       "q": "क्या .glad फ़ाइल को ZIP की तरह खोल सकते हैं?",
       "a": "हाँ। किसी भी ZIP टूल में इसके अंदर मौजूद `document.json` और `media` फ़ोल्डर दिखते हैं। लेकिन GladOffice डिज़ाइन को किसी और एक्सटेंशन से नहीं सहेजता, क्योंकि नाम बदलने से फ़ॉर्मैट नहीं बदलता।"
+    },
+    {
+      "q": "क्या मैं .glad डिज़ाइन को git में रख सकता हूँ?",
+      "a": "हाँ। डिज़ाइन को फ़ोल्डर के रूप में सहेजें या `gladoffice design unpack` चलाएँ। फ़ोल्डर में वही फ़ाइलें होती हैं जो ZIP में हैं। हर चित्र की अपनी फ़ाइल होती है और `document.json` में हर फ़ील्ड अलग पंक्ति में लिखा होता है। इससे git दिखाता है कि क्या बदला है और अलग-अलग पन्नों पर किए गए बदलाव मर्ज करता है। तरीका जानने के लिए [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) पढ़ें।"
     }
   ],
   "related": [
     "formats/svg",
     "formats/pptx",
-    "formats/pdf"
+    "formats/pdf",
+    "formats/gladdoc"
   ]
 }

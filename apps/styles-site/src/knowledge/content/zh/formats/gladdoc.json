@@ -1,0 +1,122 @@
+{
+  "title": "GLADDOC文件：适合用git管理的GladOffice文档格式 | GladOffice",
+  "description": ".gladdoc文件以文本形式保存GladOffice文档，方便git比较和合并。了解文件中有哪些内容，以及如何在浏览器中免费打开文档并另存为DOCX或PDF。",
+  "h1": "GLADDOC",
+  "name": "GladOffice文档",
+  "lead": "GLADDOC是GladOffice文档应用中适合用git管理文档的格式。它用文本保存与Word文件相同的文档内容，每段占一行。改动会反映在对应的行上，两个人的修改也可以合并。",
+  "facts": [
+    {
+      "label": "扩展名",
+      "value": "`.gladdoc`，可以是ZIP文件，也可以是包含相同文件的文件夹"
+    },
+    {
+      "label": "媒体类型",
+      "value": "`application/vnd.gladoffice.document+zip`"
+    },
+    {
+      "label": "开发者",
+      "value": "GladOffice"
+    },
+    {
+      "label": "文件类型",
+      "value": "ZIP包，其中的文本文件保存文档正文、批注、注释、样式和列表，包内还包含文档中的图片"
+    },
+    {
+      "label": "版本",
+      "value": "架构版本1"
+    },
+    {
+      "label": "规范",
+      "value": "公开的格式说明，目前为预览版：[docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "什么是GLADDOC文件？",
+      "paragraphs": [
+        "`.gladdoc`文件是以便于git处理的形式保存的Word文档。你可以在[文档应用](apps/doc)中打开它，像编辑[DOCX](formats/docx)文件一样编辑它，再保存为`.gladdoc`。整个过程不会丢失任何内容：Word存储的内容即使无法用文本表示，也会原样保留。",
+        "每个段落所在行的开头都有一个简短的标识符。保存时，未改动的段落会保留原来的标识符，所以只改一个词，git中就只有一行发生变化。"
+      ]
+    },
+    {
+      "h2": "文件内部有什么",
+      "list": [
+        {
+          "text": "最前面是`mimetype`，接着是包含`format`和`schema`的`document.json`。"
+        },
+        {
+          "text": "正文以文本形式保存，每个块占一行，长段落则每句占一行。"
+        },
+        {
+          "text": "每条批注、脚注、尾注以及每个样式和列表都各占一个文件。每张图片在`media`文件夹中只保存一次。"
+        },
+        {
+          "text": "不记录保存日期或编辑时长，也没有每次保存都会变化的计数器，所以同一文档保存两次得到的文件完全相同。"
+        }
+      ]
+    },
+    {
+      "h2": "用git管理文档",
+      "paragraphs": [
+        "在“另存为”中选择**GladOffice文档(.gladdoc)**来保存文档。如果想让git逐个追踪文件，请在Chrome、Edge或桌面应用中选择**GladOffice文档文件夹(.gladdoc)**，将文档保存为文件夹。以后保存时只会写入有改动的文件，绝不会改动`.git`。",
+        "git本身就能合并文档。如果两处修改涉及同一行，git会像处理代码一样在文本文件中标出冲突。修正冲突行后就能重新打开文档。"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "可以打开和保存`.gladdoc`文件和文件夹，也可以将它们另存为DOCX、PDF及其他文档格式。"
+    }
+  ],
+  "compare": {
+    "columns": [
+      "格式",
+      "是否保留全部内容",
+      "可打开的平台",
+      "适合用途"
+    ],
+    "rows": [
+      {
+        "label": "GLADDOC",
+        "cells": [
+          "支持",
+          "GladOffice",
+          "用git管理文档"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "支持",
+          "Word和大多数文档应用",
+          "共享文档供他人编辑"
+        ]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "保留文本和标题，不保留版式",
+          "任何文本编辑器",
+          "笔记和README文件"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "可以在Word中打开.gladdoc文件吗？",
+      "a": "不能直接打开。请在GladOffice中打开文档并另存为DOCX，生成的Word文件会保留`.gladdoc`文件中的全部内容。"
+    },
+    {
+      "q": "需要专门的合并工具吗？",
+      "a": "不需要。git本身就能合并`.gladdoc`文件，无需安装合并驱动程序。"
+    }
+  ],
+  "related": [
+    "formats/docx",
+    "formats/glad",
+    "formats/md",
+    "formats/gladsheet"
+  ]
+}
