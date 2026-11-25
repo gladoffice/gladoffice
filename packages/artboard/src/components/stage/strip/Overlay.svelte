@@ -53,13 +53,15 @@
       const piece = JSON.parse(data) as PalettePiece
       void placePiece(target, stop, piece, { x: (e.clientX - box.left) / s, y: (e.clientY - box.top) / s }, editor.doc.height)
     }
-    viewport?.addEventListener('dragover', over, true)
-    viewport?.addEventListener('drop', drop, true)
+    // the canvas area: Stage mode's surface lies over the viewport and takes the drop
+    const area = document.querySelector<HTMLElement>('[data-canvas-area]') ?? viewport
+    area?.addEventListener('dragover', over, true)
+    area?.addEventListener('drop', drop, true)
     return () => {
       observer.disconnect()
       window.removeEventListener('resize', measure)
-      viewport?.removeEventListener('dragover', over, true)
-      viewport?.removeEventListener('drop', drop, true)
+      area?.removeEventListener('dragover', over, true)
+      area?.removeEventListener('drop', drop, true)
     }
   })
 

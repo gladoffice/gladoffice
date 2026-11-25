@@ -1,0 +1,252 @@
+// SPDX-License-Identifier: Apache-2.0
+// The continuous stage in a deck (docs/spec/slides-stage.md, 8): a platformer played in Present
+// and edited in Stage mode, a 3D object posed per slide and written to PowerPoint, and a depth
+// road flying in the exported HTML. The decks are the catalogue's own stage templates.
+import { expect, test, type Frame, type FrameLocator, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { strFromU8, unzipSync } from 'fflate'
+import {
+  exportHtml,
+  openTemplate,
+  probeRows,
+  seen,
+  serveFolder,
+  startProbes,
+} from './stage-helpers'
+
+const STRIP = 'presentation-the-lantern-below-g35380'
+const MODEL = 'presentation-rough-ground-rover-g35377'
+const ROAD = 'presentation-the-apricot-loop-g35374'
+
+test.describe.configure({ timeout: 120_000 })
+
+/** Page mode → Stage mode from the status bar; the ribbon's markers, one a slide */
+async function enterStage(frame: FrameLocator) {
+  await frame.locator('[data-command="panel.status.stage"]').click()
+  await expect(frame.locator('[data-stage-mode]')).toBeVisible()
+  const markers = frame.locator('[data-stage-ribbon] [data-stage-marker]')
+  await expect(markers.first()).toBeVisible()
+  const ids = await markers.evaluateAll((all) =>
+    all.map((m) => m.getAttribute('data-stage-marker')!),
+  )
+  return { markers, ids }
+}
+
+/** the ribbon's marker `i` taken: the editor shows that slide */
+async function goToStop(frame: FrameLocator, i: number) {
+  const marker = frame.locator('[data-stage-ribbon] [data-stage-marker]').nth(i)
+  await marker.click()
+  await expect(marker).toHaveAttribute('aria-current', 'step')
+}
+
+test('a platformer stage plays in Present: the hero walks to the next stop', async ({ page }) => {
+  const { frame, inner } = await openTemplate(page, STRIP)
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  // the live layer behind the slides, the hero standing at the first stop
+  const near = '.stage-show [data-stage-strip] [data-layer="near"]'
+  const hero = '.stage-show [data-stage-strip] [data-hero]'
+  await expect(frame.locator(hero)).toHaveAttribute('href', /.+/, { timeout: 30_000 })
+  const rest = await frame.locator(near).getAttribute('transform')
+
+  await startProbes(inner, {
+    near: { selector: near, read: 'transform' },
+    frame: { selector: hero, read: 'href' },
+  })
+  await page.keyboard.press('ArrowRight')
+  // the camera travels: the near layer takes many places on the way, and the hero walks
+  // (its picture changes frame by frame) until it stands at the next stop
+  await expect
+    .poll(async () => seen(await probeRows(inner), 'near').size, { timeout: 15_000 })
+    .toBeGreaterThan(3)
+  await expect
+    .poll(async () => seen(await probeRows(inner), 'frame').size, { timeout: 15_000 })
+    .toBeGreaterThan(1)
+  // arrived: the layer stands still somewhere else than it started
+  await expect
+    .poll(
+      async () => {
+        const rows = await probeRows(inner)
+        const last = rows.at(-1)?.near
+        const settled = await inner.evaluate(
+          (sel) =>
+            new Promise<string | null>((done) =>
+              setTimeout(
+                () => done(document.querySelector(sel)?.getAttribute('transform') ?? null),
+                300,
+              ),
+            ),
+          near,
+        )
+        return !!last && last === settled && last !== rest
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(true)
+  await page.keyboard.press('Escape')
+})
+
+/** a palette piece dragged onto the canvas at a share of the page (x across, `above` the ground) */
+async function dropPiece(frame: FrameLocator, role: string, x: number, above: number) {
+  const tile = frame.locator(`[data-stage-panel="strip"] [data-strip-piece="${role}"]`).first()
+  const surface = frame.locator('[data-stage-canvas]')
+  const shell = (await frame
+    .locator('.artboard-viewport .artboard-page-shell')
+    .first()
+    .boundingBox())!
+  const box = (await surface.boundingBox())!
+  const ground = Number(await frame.locator('[data-strip-ground]').inputValue()) / 100
+  await tile.dragTo(surface, {
+    targetPosition: {
+      x: shell.x - box.x + shell.width * x,
+      y: shell.y - box.y + shell.height * (ground - above),
+    },
+  })
+}
+
+const itemIds = (inner: Frame) =>
+  inner.evaluate(() =>
+    [...document.querySelectorAll('[data-strip-item]')].map((n) =>
+      n.getAttribute('data-strip-item')!,
+    ),
+  )
+
+test('Stage mode places a coin and the preview jumps it', async ({ page }) => {
+  const { frame, inner } = await openTemplate(page, STRIP)
+  await enterStage(frame)
+  await goToStop(frame, 0)
+  await expect(frame.locator('[data-stage-panel="strip"]')).toBeVisible()
+  await expect(frame.locator('[data-strip-overlay]')).toBeAttached()
+  const before = await itemIds(inner)
+
+  // a coin dropped right of the hero, a fifth of the page above the ground: out of a walking
+  // hero's reach, so the hero must jump for it
+  await dropPiece(frame, 'coin', 0.72, 0.2)
+  await expect.poll(async () => (await itemIds(inner)).length).toBe(before.length + 1)
+  const coin = (await itemIds(inner)).find((id) => !before.includes(id))!
+  await expect(frame.locator(`[data-strip-item="${coin}"]`)).toBeVisible()
+
+  const preview = '[data-stage-preview]'
+  await startProbes(inner, {
+    y: { selector: `${preview} [data-hero]`, read: 'y' },
+    coin: { selector: `${preview} [data-coin="${coin}"]`, read: 'opacity' },
+  })
+  await frame.locator('[data-stage-preview-button]').click()
+  // when the hero reaches the coin's middle (it starts to pop) the hero is in the air, well
+  // above where it stood
+  await expect
+    .poll(
+      async () => {
+        const rows = (await probeRows(inner)).filter((r) => r.y !== null)
+        const rest = Number(rows[0]?.y)
+        const pop = rows.find((r) => r.coin !== null && Number(r.coin) < 1)
+        return pop ? rest - Number(pop.y) : 0
+      },
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThan(30)
+  // the coin is gone by the next stop, and the canvas comes back
+  await expect
+    .poll(async () => (await probeRows(inner)).some((r) => r.coin !== null && Number(r.coin) === 0))
+    .toBe(true)
+  await expect(frame.locator(preview)).toHaveCount(0, { timeout: 15_000 })
+})
+
+test('a 3D object stage poses per slide and exports to pptx', async ({ page }, testInfo) => {
+  const { frame } = await openTemplate(page, MODEL)
+  const { ids } = await enterStage(frame)
+  expect(ids.length).toBeGreaterThan(2)
+  const panel = frame.locator('[data-stage-panel="model"]')
+  const turn = panel.locator('[data-command="stage.model.pose.ry"]')
+
+  await goToStop(frame, 0)
+  await expect(panel).toHaveAttribute('data-stop', ids[0]!)
+  const first = Number(await turn.inputValue())
+  // the second slide turned on its own: the first keeps its pose
+  await goToStop(frame, 1)
+  await expect(panel).toHaveAttribute('data-stop', ids[1]!)
+  const turned = first > 0 ? first - 137 : first + 137
+  await turn.fill(String(turned))
+  await turn.press('Enter')
+  await expect(turn).toHaveValue(String(turned))
+  await goToStop(frame, 0)
+  await expect(turn).toHaveValue(String(first))
+  await goToStop(frame, 1)
+  await expect(turn).toHaveValue(String(turned))
+  await frame.locator('[data-command="stage.done"]').click()
+  await expect(frame.locator('[data-stage-mode]')).toHaveCount(0)
+
+  // PowerPoint: a 3D model on every slide, each slide arriving by Morph
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle('Export as PowerPoint').click()
+  const next = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const path = testInfo.outputPath('rover.pptx')
+  await (await next).saveAs(path)
+  const files = unzipSync(new Uint8Array(readFileSync(path)))
+  const slides = Object.keys(files)
+    .filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))
+    .sort((a, b) => Number(/\d+/.exec(a)![0]) - Number(/\d+/.exec(b)![0]))
+  expect(slides).toHaveLength(ids.length)
+  const model = (xml: string) =>
+    /<mc:AlternateContent(?:(?!<\/mc:AlternateContent>)[\s\S])*?am3d:model3d[\s\S]*?<\/mc:AlternateContent>/.exec(
+      xml,
+    )?.[0]
+  const xmls = slides.map((n) => strFromU8(files[n]!))
+  for (const [i, xml] of xmls.entries()) {
+    expect(model(xml), `${slides[i]} has the 3D model`).toBeTruthy()
+    expect(xml, `${slides[i]} arrives by Morph`).toMatch(/<p159:morph\b/)
+  }
+  // each slide's own pose
+  expect(model(xmls[1]!)).not.toBe(model(xmls[0]!))
+})
+
+/** an exported page of `dir`, served, with its errors collected */
+async function openExport(page: Page, dir: string, host: string) {
+  const base = await serveFolder(page.context(), dir, host)
+  const shown = await page.context().newPage()
+  const errors: string[] = []
+  shown.on('pageerror', (e) => errors.push(e.message))
+  await shown.goto(base)
+  return { shown, errors }
+}
+
+test('a depth road deck exports to HTML and the next slide flies in', async ({
+  page,
+}, testInfo) => {
+  const { frame } = await openTemplate(page, ROAD)
+  const dir = await exportHtml(page, frame, testInfo, 'road')
+  const { shown, errors } = await openExport(page, dir, 'stage-road.test')
+  await shown.setViewportSize({ width: 1280, height: 720 })
+  // the road's runtime draws behind the slides in place of their stills
+  await expect(shown.locator('.artboard-stage.gladoffice-stage-live')).toBeAttached({
+    timeout: 30_000,
+  })
+  await expect(shown.locator('.artboard-stage .gladoffice-stage-layer')).toBeAttached()
+  await expect(shown.locator('.artboard-slide').first()).toHaveClass(/is-current/)
+
+  await startProbes(shown, {
+    billboard: { selector: '.artboard-slide', index: 1, read: 'style:transform' },
+  })
+  await shown.locator('body').press('ArrowRight')
+  // the next slide is a billboard down the road: its transform changes as the camera flies
+  await expect
+    .poll(async () => seen(await probeRows(shown), 'billboard').size, { timeout: 15_000 })
+    .toBeGreaterThan(2)
+  // arrived: the slide is current and stands flat again
+  await expect(shown.locator('.artboard-slide').nth(1)).toHaveClass(/is-current/)
+  await expect
+    .poll(
+      () =>
+        shown
+          .locator('.artboard-slide')
+          .nth(1)
+          .evaluate((s) => s.style.transform),
+      {
+        timeout: 15_000,
+      },
+    )
+    .toBe('')
+  expect(errors).toEqual([])
+})
