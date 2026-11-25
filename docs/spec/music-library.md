@@ -128,6 +128,15 @@ stay as they are, so the three got names and descriptions of their own at the im
 translations come with the next translation batch. An earlier import that had let the trial
 piece replace `corporate-01` was reverted.
 
+**Kites of Glass remake (owner decision, 2026-11-25).** The owner found the Tidewater album
+story's music unpleasant; GPT 6.2 Astra at max effort (local Codex) composed `light-electronic-06`
+"Kites of Glass" again at its tempo, key and length. After listening, the owner kept the old
+piece and took the new one as a **new** piece beside it: `light-electronic-21` "Tines Over Still
+Water" (author "GPT 6.2 Astra max", job `astra-kites`), an electric-piano melody over glassy
+plucks, pad, a round bass and a soft kit, Db major, 112 BPM, 55.7 s, with the old piece's
+moods, uses and tags. Its stored mix carries the gate's common gain (−0.67 dB), so it sits at
+the library level; its name and description come with the next translation batch.
+
 ### Classical pieces
 
 Public-domain works converted from ready encodings or restored from scans (owner, 2026-10-24) follow the import policy of
