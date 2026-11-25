@@ -23,7 +23,7 @@
     type Tab,
     openFiles,
   } from '../lib/workspace.svelte'
-  import { ui } from '../lib/ui.svelte'
+  import { openSettings, SETTINGS_ROUTE, ui } from '../lib/ui.svelte'
   import { kindKey, tabTooltip } from '../doc-name'
   import TabMenu, { type TabMenuItem } from './TabMenu.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
@@ -267,10 +267,10 @@
     event.preventDefault()
     openInstall()
   }}
-  settingsHref="#/settings"
+  settingsHref={SETTINGS_ROUTE}
   onSettings={(event) => {
     event.preventDefault()
-    ui.settingsOpen = true
+    openSettings()
   }}
   dragRegion={titleBar.frame !== undefined}
   bind:strip

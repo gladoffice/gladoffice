@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readLocalPref } from '@gladoffice/platform/local-pref'
 import { homePageCards, type HomePageId } from '../shell-registry'
+import { hashOverlay } from './hash-overlay'
 
 /** where a Home choice of the Settings dialog is kept, `hidden` when off (docs/spec/shell.md, Settings) */
 export const homeKey = (name: 'heading' | 'descriptions') => `gladoffice-home-${name}`
@@ -60,10 +61,39 @@ export function openHomePage(id: HomePageId): void {
   if (location.hash !== route) history.pushState(null, '', route)
 }
 
-/** The AI settings and Settings addresses open their dialogs over Home, as the header does. */
+/** The Settings dialog's address (docs/spec/shell.md, Settings › Address). */
+export const SETTINGS_ROUTE = '#/settings'
+
+const settingsAddress = hashOverlay((hash) => /^#\/?settings\/?$/.test(hash))
+
+/** The gear or the Menu's row opened Settings: over whatever is in front, in a history entry. */
+export function openSettings(): void {
+  ui.settingsOpen = true
+  settingsAddress.pushed(SETTINGS_ROUTE)
+}
+
+/** Settings closed: back to the address it was opened over (Home's when opened by address). */
+export function settingsClosed(): void {
+  ui.settingsOpen = false
+  settingsAddress.closed()
+}
+
+/**
+ * The AI settings and Settings addresses open their dialogs over Home, as the header does;
+ * any other address closes Settings, as it does the Install dialog.
+ */
 export function followDialogRoute(route: string): boolean {
-  if (route !== 'ai-settings' && route !== 'settings') return false
-  ui.aiOpen = route === 'ai-settings'
-  ui.settingsOpen = route === 'settings'
+  if (route === 'settings') {
+    if (!ui.settingsOpen) settingsAddress.followed('#/home')
+    ui.aiOpen = false
+    ui.settingsOpen = true
+    return true
+  }
+  if (ui.settingsOpen) {
+    ui.settingsOpen = false
+    settingsAddress.left()
+  }
+  if (route !== 'ai-settings') return false
+  ui.aiOpen = true
   return true
 }

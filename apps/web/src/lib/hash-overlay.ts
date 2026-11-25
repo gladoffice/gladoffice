@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * A view or dialog with its own address over the shell: the music library
- * (docs/spec/music-library.md, Shell) and the Install dialog (docs/spec/shell.md, Install ›
- * Address). Opened from a control it adds a history entry, so Back closes it; closed, it
+ * (docs/spec/music-library.md, Shell), the Install dialog (docs/spec/shell.md, Install ›
+ * Address) and the Settings dialog (shell.md, Settings › Address). Opened from a control it adds a history entry, so Back closes it; closed, it
  * returns to the address it was opened over; opened by its address (a link, a reload, an
  * edited address) it has no entry of its own and closing it replaces the address with the one
  * it shows over.

@@ -4,9 +4,10 @@
 <script lang="ts">
   import { platform } from '@gladoffice/platform'
   import { t } from '../i18n/runtime.svelte'
-  import { ui } from '../lib/ui.svelte'
+  import { settingsClosed, ui } from '../lib/ui.svelte'
   import {
     MOTION_LEVELS,
+    type MotionChoice,
     putHomeLayout,
     readMotion,
     setSetting,
@@ -46,7 +47,7 @@
   class="shell-dialog gladoffice-dialog settings-dialog"
   aria-labelledby="settings-title"
   bind:this={dialog}
-  onclose={() => (ui.settingsOpen = false)}
+  onclose={settingsClosed}
 >
   <div class="gladoffice-dialog-header">
     <h2 class="gladoffice-dialog-title" id="settings-title">{t('settings')}</h2>
@@ -59,40 +60,6 @@
     ></button>
   </div>
   <div class="shell-dialog-body">
-    <fieldset class="settings-section" id="settings-motion">
-      <legend>{s('settingsMotion')}</legend>
-      {#each MOTION_LEVELS as level (level)}
-        <label class="settings-choice"
-          ><input
-            type="radio"
-            name="settings-motion"
-            value={level}
-            checked={motion === level}
-            onchange={() => {
-              motion = level
-              writeMotion(level)
-            }}
-          />{s(`settingsMotion_${level}`)}</label
-        >
-      {/each}
-    </fieldset>
-    <!-- the desktop app always keeps middle clicks in the app (shell.md, Links to routes) -->
-    {#if platform.app !== 'desktop'}
-      <section class="settings-section" aria-labelledby="settings-links">
-        <h3 id="settings-links">{s('settingsLinks')}</h3>
-        <label class="settings-choice"
-          ><input
-            type="checkbox"
-            id="settings-middle-click"
-            checked={browserClicks}
-            onchange={(event) => {
-              browserClicks = event.currentTarget.checked
-              setSetting('middleClickInBrowser', browserClicks)
-            }}
-          />{s('settingsMiddleClick')}</label
-        >
-      </section>
-    {/if}
     <section class="settings-section" aria-labelledby="settings-home">
       <h3 id="settings-home">{s('settingsHome')}</h3>
       <label class="settings-choice"
@@ -118,6 +85,23 @@
         onclick={restoreLayout}>{s('settingsRestoreLayout')}</button
       >
     </section>
+    <!-- the desktop app always keeps middle clicks in the app (shell.md, Links to routes) -->
+    {#if platform.app !== 'desktop'}
+      <section class="settings-section" aria-labelledby="settings-links">
+        <h3 id="settings-links">{s('settingsLinks')}</h3>
+        <label class="settings-choice"
+          ><input
+            type="checkbox"
+            id="settings-middle-click"
+            checked={browserClicks}
+            onchange={(event) => {
+              browserClicks = event.currentTarget.checked
+              setSetting('middleClickInBrowser', browserClicks)
+            }}
+          />{s('settingsMiddleClick')}</label
+        >
+      </section>
+    {/if}
     <!-- the one name on comments and PDF annotations (shell.md, Settings › Comments) -->
     <section class="settings-section" aria-labelledby="settings-comments">
       <h3 id="settings-comments">{s('settingsComments')}</h3>
@@ -130,6 +114,24 @@
           oninput={() => writeUserName(name)}
         /></label
       >
+    </section>
+    <!-- a native dropdown of the player's levels (shell.md, Settings › Motion) -->
+    <section class="settings-section gladoffice-form" aria-labelledby="settings-motion-title">
+      <h3 id="settings-motion-title">{s('settingsMotion')}</h3>
+      <select
+        id="settings-motion"
+        class="settings-select"
+        aria-labelledby="settings-motion-title"
+        value={motion}
+        onchange={(event) => {
+          motion = event.currentTarget.value as MotionChoice
+          writeMotion(motion)
+        }}
+      >
+        {#each MOTION_LEVELS as level (level)}
+          <option value={level}>{s(`settingsMotion_${level}`)}</option>
+        {/each}
+      </select>
     </section>
     <SettingsBackup />
   </div>
@@ -144,12 +146,7 @@
     padding-top: 14px;
     border-top: 1px solid var(--border-subtle);
   }
-  fieldset.settings-section {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  :is(h3, legend) {
+  h3 {
     margin: 0 0 6px;
     padding: 0;
     font-size: 14px;
@@ -174,6 +171,10 @@
   .settings-choice input {
     margin: 0;
     accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .settings-select {
+    min-width: 200px;
     cursor: pointer;
   }
   .settings-restore {

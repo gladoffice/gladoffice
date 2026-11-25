@@ -65,13 +65,6 @@ it('the Settings dialog lists Links and Home and applies each change at once', a
   expect(dialog.open).toBe(true)
   expect(dialog.classList.contains('gladoffice-dialog')).toBe(true)
   expect(document.getElementById('settings-title')?.textContent).toBe('Settings')
-  expect([...dialog.querySelectorAll('h3, legend')].map((h) => h.textContent)).toEqual([
-    'Motion',
-    'Links',
-    'Home',
-    'Comments',
-    'Back up',
-  ])
   // the defaults
   expect(box('settings-middle-click').checked).toBe(false)
   expect(box('settings-home-heading').checked).toBe(true)
@@ -90,6 +83,17 @@ it('the Settings dialog lists Links and Home and applies each change at once', a
   expect(ui.settingsOpen).toBe(false)
 })
 
+it('settings sections are Home, Links, Comments, Motion, Back up', async () => {
+  const dialog = await open()
+  expect([...dialog.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
+    'Home',
+    'Links',
+    'Comments',
+    'Motion',
+    'Back up',
+  ])
+})
+
 it('the desktop app has no Links section', async () => {
   app.value = 'desktop'
   const dialog = await open()
@@ -97,6 +101,7 @@ it('the desktop app has no Links section', async () => {
   expect([...dialog.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
     'Home',
     'Comments',
+    'Motion',
     'Back up',
   ])
 })
@@ -113,23 +118,33 @@ it('Name on comments and Motion are stored at once and Follow the system stores 
   expect(localStorage.getItem('gladoffice-name')).toBe('Grace')
   expect(localStorage.getItem('gladoffice-comment-author')).toBe('Ada')
 
-  const levels = [...document.querySelectorAll<HTMLInputElement>('#settings-motion input')]
-  expect(levels.map((input) => [input.value, input.checked])).toEqual([
-    ['system', true],
-    ['full', false],
-    ['reduced', false],
-    ['off', false],
-  ])
-  expect(levels.map((input) => input.closest('label')?.textContent)).toEqual([
-    'Follow the system',
-    'Full motion',
-    'Reduced motion',
-    'No motion',
-  ])
-  fireEvent.click(levels[2]!)
+  const motion = document.getElementById('settings-motion') as HTMLSelectElement
+  motion.value = 'reduced'
+  fireEvent.change(motion)
   expect(localStorage.getItem('gladoffice-motion')).toBe('reduced')
-  fireEvent.click(levels[0]!)
+  motion.value = 'system'
+  fireEvent.change(motion)
   expect(localStorage.getItem('gladoffice-motion')).toBeNull()
+})
+
+it('motion is a select with the same choices', async () => {
+  localStorage.setItem('gladoffice-motion', 'off')
+  await open()
+  const motion = document.getElementById('settings-motion') as HTMLSelectElement
+  expect(motion.tagName).toBe('SELECT')
+  expect(document.querySelectorAll('input[type=radio]')).toHaveLength(0)
+  // named by its section's heading
+  expect(document.getElementById(motion.getAttribute('aria-labelledby')!)?.textContent).toBe(
+    'Motion',
+  )
+  expect([...motion.options].map((option) => [option.value, option.textContent])).toEqual([
+    ['system', 'Follow the system'],
+    ['full', 'Full motion'],
+    ['reduced', 'Reduced motion'],
+    ['off', 'No motion'],
+  ])
+  // the stored choice is the selected one
+  expect(motion.value).toBe('off')
 })
 
 it('Restore default Home layout resets the layout and Undo brings it back', async () => {
