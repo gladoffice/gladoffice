@@ -69,9 +69,10 @@
               },
             ]
           : []),
-        // the fonts the file embeds (docs/spec/font-embedding.md, 2)
+        // the Info and the fonts the file embeds (document-info.md; font-embedding.md, 2)
         {
           label: t('Document properties…'),
+          command: 'file.documentProperties',
           onSelect: () => (ui.dialog = 'document-properties'),
         },
         // a website's title, description, share picture, favicon and language

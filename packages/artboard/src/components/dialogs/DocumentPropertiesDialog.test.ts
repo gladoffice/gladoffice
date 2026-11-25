@@ -102,3 +102,95 @@ it('Document properties changes the setting and marks the document unsaved', asy
   expect(f.setFontEmbedSetting).toHaveBeenCalledOnce()
   pane.unmount()
 })
+
+// Info (docs/spec/document-info.md)
+const infoField = (id: string) =>
+  document.querySelector<HTMLInputElement>(`[data-section="info"] [data-field="${id}"]`)
+const fieldIds = () =>
+  [...document.querySelectorAll('[data-section="info"] [data-field]')].map((el) =>
+    el.getAttribute('data-field'),
+  )
+const type = (id: string, value: string) => {
+  const input = infoField(id)!
+  input.value = value
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  flushSync()
+}
+const button = (which: 'ok' | 'cancel') => {
+  document.querySelector<HTMLButtonElement>(`[data-document-properties-${which}]`)!.click()
+  flushSync()
+}
+
+it("Info is the first section and shows the document's values", async () => {
+  const doc = createDocument({ width: 1080, height: 1080 })
+  doc.info = { title: 'Menu', author: 'Ann' }
+  editor.loadDoc(doc)
+  const pane = render(DocumentPropertiesDialog)
+  await open()
+  const sections = [...document.querySelectorAll('[data-section]')].map((s) =>
+    s.getAttribute('data-section'),
+  )
+  expect(sections).toEqual(['info', 'fonts'])
+  expect(document.querySelector('[data-section="info"] h3')!.textContent).toBe('Info')
+  expect(infoField('title')!.value).toBe('Menu')
+  expect(infoField('author')!.value).toBe('Ann')
+  expect(document.querySelector(`label[for="${infoField('title')!.id}"]`)!.textContent).toBe(
+    'Title',
+  )
+  pane.unmount()
+})
+
+it('Design shows title and author, Slides all seven fields', async () => {
+  editor.loadDoc(createDocument({ width: 1080, height: 1080 }))
+  let pane = render(DocumentPropertiesDialog)
+  await open()
+  expect(fieldIds()).toEqual(['title', 'author'])
+  pane.unmount()
+  ui.dialog = null
+  const deck = createDocument({ width: 1920, height: 1080 })
+  deck.kind = 'deck'
+  editor.loadDoc(deck)
+  pane = render(DocumentPropertiesDialog)
+  await open()
+  expect(fieldIds()).toEqual([
+    'title',
+    'author',
+    'subject',
+    'keywords',
+    'category',
+    'comments',
+    'company',
+  ])
+  pane.unmount()
+})
+
+it('OK stores a changed Info and marks the document unsaved; Cancel stores nothing', async () => {
+  const deck = createDocument({ width: 1920, height: 1080 })
+  deck.kind = 'deck'
+  deck.info = { title: 'Plan', company: 'Acme' }
+  editor.loadDoc(deck)
+  const pane = render(DocumentPropertiesDialog)
+
+  // Cancel stores nothing
+  await open()
+  type('title', 'Other')
+  button('cancel')
+  expect(editor.doc.info).toEqual({ title: 'Plan', company: 'Acme' })
+  expect(editor.dirty).toBe(false)
+
+  // OK without a change stores nothing
+  await open()
+  button('ok')
+  expect(editor.dirty).toBe(false)
+
+  // OK stores the change as one undo step
+  await open()
+  type('subject', 'Spring')
+  type('company', '')
+  button('ok')
+  expect(editor.doc.info).toEqual({ title: 'Plan', subject: 'Spring' })
+  expect(editor.dirty).toBe(true)
+  editor.undo()
+  expect(editor.doc.info).toEqual({ title: 'Plan', company: 'Acme' })
+  pane.unmount()
+})

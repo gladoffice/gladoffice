@@ -2962,4 +2962,12 @@ export default {
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'कुछ फ़ॉन्ट सिर्फ़ देखने के लिए एम्बेड किए जा सकते हैं, और कुछ बिल्कुल नहीं। ऐसे में हो सकता है कि Word और PowerPoint फ़ाइल को सिर्फ़ पढ़ने के लिए खोलें या उस फ़ॉन्ट का इस्तेमाल न करें।',
   'Only the characters used': 'केवल उपयोग किए गए वर्ण',
+  'Info|document properties': 'जानकारी',
+  'Title|document properties': 'शीर्षक',
+  'Author|document properties': 'लेखक',
+  'Subject|document properties': 'विषय',
+  'Keywords|document properties': 'कीवर्ड',
+  'Category|document properties': 'श्रेणी',
+  'Comments|document properties': 'टिप्पणियाँ',
+  'Company|document properties': 'कंपनी',
 } satisfies Record<MessageKey, string>

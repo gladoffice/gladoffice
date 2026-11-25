@@ -17,7 +17,11 @@ import { spawnSync } from 'node:child_process'
 
 export const corpusDirs = (process.env.CORPUS_DIRS ?? '').split(delimiter).filter(Boolean)
 
-/** Files under `dirs` whose name matches `pattern`, sorted, capped at CORPUS_LIMIT. Symlinks are never followed. */
+/**
+ * Files under `dirs` whose name matches `pattern`, sorted, capped at CORPUS_LIMIT. Symlinks are
+ * never followed. A `word-pdf` folder below a directory is skipped: those are Word's PDFs of
+ * corpus files (fixtures/corpus/README.md), not test input of the sweeps.
+ */
 export function corpusFiles(pattern, dirs = corpusDirs) {
   const out = []
   const walk = (dir) => {
@@ -29,6 +33,7 @@ export function corpusFiles(pattern, dirs = corpusDirs) {
     }
     for (const entry of names) {
       const path = join(dir, entry.name)
+      if (entry.isDirectory() && entry.name === 'word-pdf') continue
       if (entry.isDirectory()) walk(path)
       // ._name (macOS resource forks) and ~$name (Office lock files) are not documents
       else if (entry.isFile() && pattern.test(entry.name) && !/^(\._|~\$)/.test(entry.name)) {

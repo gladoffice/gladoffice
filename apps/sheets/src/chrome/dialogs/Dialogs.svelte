@@ -50,6 +50,8 @@
         <LazyDialog load={() => import('./GoToDialog.svelte')} props={{}} />
       {:else if dialog.kind === 'zoom'}
         <LazyDialog load={() => import('./ZoomDialog.svelte')} props={{}} />
+      {:else if dialog.kind === 'document-properties'}
+        <LazyDialog load={() => import('./DocumentProperties.svelte')} props={{}} />
       {:else if dialog.kind === 'header-footer'}
         <LazyDialog load={() => import('./HeaderFooterDialog.svelte')} props={{}} />
       {:else if dialog.kind === 'allow-edit-ranges'}

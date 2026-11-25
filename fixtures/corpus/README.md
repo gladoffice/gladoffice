@@ -9,7 +9,7 @@ UK and Australian open-data portals. `SOURCES.md` says where each group comes fr
 files were sorted; `MANIFEST.tsv` lists every file with its SHA-256, size, source, licence,
 features and the URL it is fetched from.
 
-- **Only the lists are in git.** `docx/`, `xlsx/` and `other/` are git-ignored and are never
+- **Only the lists are in git.** `docx/`, `xlsx/`, `other/` and `word-pdf/` are git-ignored and are never
   committed, packed or shipped: the files keep the licences of their sources (Apache-2.0, MIT,
   BSD, MPL-2.0, LGPL-3.0, GPL-2.0-or-later, EUPL-1.1, Open Government Licences, CC-BY 4.0, and
   some open-data files without a stated licence). They are test input on a developer's machine
@@ -17,6 +17,9 @@ features and the URL it is fetched from.
 - `docx/`, `xlsx/`: saved by Microsoft Word or Excel (by `docProps/app.xml`; `confidence` in the
   manifest says how sure). `other/docx/<class>/`, `other/xlsx/<class>/`: made by other
   applications or generators, malformed, or without app properties.
+- `word-pdf/<set>/`: Word's own PDFs of corpus `.docx` files, the layout reference of
+  `tools/docs-fidelity` (see Word reference sets below). Not a source file: not in `MANIFEST.tsv`,
+  and the sweeps skip it.
 - `SOURCES.md` mentions `tools/` and `sources/` files of the original collection folder (scan
   scripts, rejects, duplicates, clones); they are not in this repository.
 
@@ -24,7 +27,7 @@ features and the URL it is fetched from.
 
 ```bash
 bun run corpus:fetch                      # everything (about 580 MB), 4 downloads at a time
-bun run corpus:fetch --from <dir>         # hard links from a local copy laid out the same way
+bun run corpus:fetch --from <dir>         # hard links from a local copy laid out the same way (and its word-pdf/)
 bun run corpus:fetch --kind docx --source libreoffice-core --limit 100 --jobs 2
 ```
 
@@ -44,6 +47,22 @@ proactive-disclosure service and never come back with the same bytes; only a loc
 `01501ff079ef-hospitalityq`, `2dc273740528-contracts`, `ec5281e0782e-nap5` (all `.xlsx`).
 Every other open-data file downloaded with the manifest's bytes on that date; portals can
 still change or remove a file later.
+
+## Word reference sets
+
+`word-pdf/word-<office>-<build>/` (for example `word-2024-16.0.17932/`) holds the PDFs that real
+Microsoft Word made of a sample of the corpus `.docx` files on a Windows machine, with the
+sample's `manifest.tsv` (`id`, `path` as in `MANIFEST.tsv`, `sha256`, `bytes`, `file`, `pdf`), the
+converter's `log.tsv` and the machine's `env.txt` and font lists. The PDFs are **derived from the
+corpus files**, so they carry the same licence caveats (test data on a developer's machine only,
+never committed, packed or shipped), and they are **not re-fetchable**: making them again needs
+Windows and Word (`tools/docs-fidelity/word-ref/README.md`: build a kit, run it, import it). Keep
+the master copy next to the other corpus copy (`../tmp/office-corpus/word-pdf/`) and the kit
+folder, with its `out\`, on the Windows disk.
+
+`bun run corpus:fetch --from <dir>` hard-links `<dir>/word-pdf/` too when it exists (the whole
+folder; `--kind word-pdf` takes only that). Nothing else brings it. A set's files are never edited
+in place: they are links to the master copy.
 
 ## Sweeps
 

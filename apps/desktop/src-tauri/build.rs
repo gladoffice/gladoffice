@@ -36,6 +36,7 @@ pub const COMMANDS: &[&str] = &[
     "agent_stop",
     "agent_settings_get",
     "agent_settings_set",
+    "font_file",
 ];
 
 /// The content origin's pages (docs/spec/architecture.md, Outside content), built by the web

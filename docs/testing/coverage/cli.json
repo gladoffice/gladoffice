@@ -369,6 +369,18 @@
       "status": "covered"
     },
     {
+      "id": "cli.design.pack",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/design-run.ts",
+      "tests": [
+        "packages/cli/tests/design-folder.test.ts › pack and unpack round-trip to the same bytes",
+        "packages/cli/tests/design-folder.test.ts › pack refuses a folder without the mimetype file",
+        "packages/cli/tests/design-folder.test.ts › pack refuses an existing output without --force",
+        "packages/cli/tests/design-folder.test.ts › pack and unpack refuse a broken document and write nothing"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "cli.design.pictures",
       "surface": "command",
       "defined": "packages/cli/src/commands/design-run.ts",
@@ -397,6 +409,18 @@
       "tests": [
         "packages/cli/tests/design-content.test.ts › design search lists templates with their page roles",
         "packages/cli/tests/catalog-search.test.ts › CLI search reads the shared lexicon"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.design.unpack",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/design-run.ts",
+      "tests": [
+        "packages/cli/tests/design-folder.test.ts › pack and unpack round-trip to the same bytes",
+        "packages/cli/tests/design-folder.test.ts › unpack refuses a folder that holds other files",
+        "packages/cli/tests/design-folder.test.ts › unpack updates a .glad folder in place and keeps its dot-files",
+        "packages/cli/tests/design-folder.test.ts › pack and unpack refuse a broken document and write nothing"
       ],
       "status": "covered"
     },
@@ -584,6 +608,26 @@
         "packages/cli/tests/cli.test.ts › info describes docx, pptx, csv and markdown without any app process",
         "packages/cli/tests/cli.test.ts › info describes a .gladmusic song and a .glad design",
         "packages/cli/tests/audio.test.ts › info describes sound files from their headers"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.inspect",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/hidden-data.ts",
+      "tests": [
+        "packages/cli/tests/hidden-data.test.ts › inspect reports the categories as JSON"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.clean",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/hidden-data.ts",
+      "tests": [
+        "packages/cli/tests/hidden-data.test.ts › clean writes a file without the chosen categories that reopens",
+        "packages/cli/tests/hidden-data.test.ts › clean edits in place and reports what was not there",
+        "packages/cli/tests/hidden-data.test.ts › clean refuses an unknown category"
       ],
       "status": "covered"
     },
@@ -1455,6 +1499,24 @@
       "tests": [
         "packages/cli/tests/mcp.test.ts › runs a read-only command and returns the JSON envelope",
         "packages/cli/tests/mcp-http.test.ts › reads an uploaded file through its URL"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.inspect",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-coverage.test.ts › inspect lists hidden data and clean removes the chosen categories"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.clean",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/mcp-coverage.test.ts › inspect lists hidden data and clean removes the chosen categories"
       ],
       "status": "covered"
     },

@@ -9,7 +9,10 @@
     ".": "./src/index.ts",
     "./has-macros": "./src/has-macros.ts",
     "./order.json": "./src/order.json",
-    "./hidden-data": "./src/hidden-data/index.ts"
+    "./hidden-data": "./src/hidden-data/index.ts",
+    "./doc-info": "./src/doc-info.ts",
+    "./doc-info-fields": "./src/doc-info-fields.ts",
+    "./doc-info-write": "./src/doc-info-write.ts"
   },
   "scripts": {
     "generate": "node tools/gen-order.mjs",

@@ -454,6 +454,16 @@
       "status": "covered"
     },
     {
+      "id": "menu.view.runScriptPreview",
+      "label": "Run script preview",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/menus.ts",
+      "tests": [
+        "e2e/web/outside-content.spec.ts › Run script preview plays the drawing's script on the content origin only"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "topbar.modeSwitch",
       "label": "Design / Animate switch",
       "surface": "toolbar",
@@ -2255,12 +2265,25 @@
       "status": "covered"
     },
     {
+      "id": "export.optimizedSvg",
+      "label": "Optimized SVG",
+      "surface": "dialog",
+      "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
+      "tests": [
+        "apps/svg/src/io/svg-optimize.test.ts › the optimized SVG has no editor model or editor attributes and keeps keyframes, SMIL, title and desc",
+        "apps/svg/src/components/ExportDialog/ExportDialog.optimize.test.ts › the tab loads SVGO only when chosen and downloads the optimized file",
+        "apps/svg/src/mount-export.test.ts › the SVG editor exports Optimized SVG, Lottie, dotLottie, video and GIF without its dialog",
+        "e2e/web/svg-export.spec.ts › the Optimized SVG keeps the bone animation playing and drops the editor model"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "export.lottie",
       "label": "Lottie JSON",
       "surface": "dialog",
       "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
       "tests": [
-        "apps/svg/src/mount-export.test.ts › the SVG editor exports Lottie, dotLottie, video and GIF without its dialog",
+        "apps/svg/src/mount-export.test.ts › the SVG editor exports Optimized SVG, Lottie, dotLottie, video and GIF without its dialog",
         "apps/svg/src/io/lottie-export.test.ts › writes the 5.7 shape-layer structure, transforms, styles, and path geometry"
       ],
       "status": "covered"
@@ -2271,7 +2294,7 @@
       "surface": "dialog",
       "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
       "tests": [
-        "apps/svg/src/mount-export.test.ts › the SVG editor exports Lottie, dotLottie, video and GIF without its dialog",
+        "apps/svg/src/mount-export.test.ts › the SVG editor exports Optimized SVG, Lottie, dotLottie, video and GIF without its dialog",
         "e2e/web/svg-export.spec.ts › an SVG exports to dotLottie with its manifest"
       ],
       "status": "covered"

@@ -17,6 +17,7 @@ export const DOC_FIELDS: readonly string[] = [
   'guides',
   'height',
   'id',
+  'info',
   'kind',
   'layouts',
   'masters',

@@ -56,6 +56,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [ai-copy-prompt.md](ai-copy-prompt.md)         | Copy prompt: the AI panel copies a prompt for the user's own MCP-connected AI tool                                |
 | [agent-connector.md](agent-connector.md)       | The local connector: packagings, `gladoffice setup`, install, open files                                          |
 | [office-hidden-data.md](office-hidden-data.md) | Inspect document: hidden data and personal information in docx, xlsx and pptx, removal, CLI `inspect` and `clean` |
+| [document-info.md](document-info.md)           | Document properties › Info: title, author, subject, keywords, company, category, comments; read, edited, saved    |
 | [cli-merge.md](cli-merge.md)                   | `merge`: placeholders, records and repeating table rows (mail merge)                                              |
 | [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building                                                     |
 | [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                                                                     |

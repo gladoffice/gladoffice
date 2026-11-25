@@ -565,4 +565,12 @@ export const th = {
   appFontEmbedStarDetails:
     'ฟอนต์บางแบบอนุญาตให้ฝังเพื่อดูเท่านั้นหรือไม่อนุญาตให้ฝังเลย ในกรณีนี้ Word และ PowerPoint อาจเปิดไฟล์ในโหมดอ่านอย่างเดียวหรือไม่ใช้ฟอนต์นั้น',
   appFontEmbedSubset: 'เฉพาะอักขระที่ใช้',
+  appDocInfo: 'ข้อมูล',
+  appDocInfoTitle: 'ชื่อเรื่อง',
+  appDocInfoAuthor: 'ผู้เขียน',
+  appDocInfoSubject: 'หัวข้อ',
+  appDocInfoKeywords: 'คำสำคัญ',
+  appDocInfoCategory: 'ประเภท',
+  appDocInfoComments: 'ข้อคิดเห็น',
+  appDocInfoCompany: 'บริษัท',
 } satisfies Record<keyof typeof zh, string>

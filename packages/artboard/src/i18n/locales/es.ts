@@ -3012,4 +3012,12 @@ export default {
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Algunas fuentes solo permiten incrustarse para su visualización o no lo permiten en absoluto. En esos casos, Word y PowerPoint pueden abrir el archivo en modo de solo lectura o no usar la fuente.',
   'Only the characters used': 'Solo los caracteres utilizados',
+  'Info|document properties': 'Información',
+  'Title|document properties': 'Título',
+  'Author|document properties': 'Autor',
+  'Subject|document properties': 'Asunto',
+  'Keywords|document properties': 'Palabras clave',
+  'Category|document properties': 'Categoría',
+  'Comments|document properties': 'Comentarios',
+  'Company|document properties': 'Compañía',
 } satisfies Record<MessageKey, string>

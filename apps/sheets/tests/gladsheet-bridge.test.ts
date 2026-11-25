@@ -63,6 +63,16 @@ vi.mock('@gladoffice/gladsheet', async (importOriginal) => {
 })
 vi.mock('@gladoffice/xlsx-wasm', () => ({
   XlsxWorkerClient: class {
+    hold(bytes: Uint8Array) {
+      return bytes
+    }
+    /** the engine worker's tasks (spreadsheet.md, Off the page): a save writes `worker.planned` */
+    async run(task: string) {
+      if (task === 'digest') return 'digest'
+      if (task === 'planSave') return worker.planned
+      if (task === 'repair') return null
+      throw new Error(`no fake for ${task}`)
+    }
     async open(bytes: Uint8Array, name: string) {
       worker.files.push({ name, bytes })
       return { sessionId: crypto.randomUUID(), name, sheets: [] }

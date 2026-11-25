@@ -109,7 +109,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   `design_apply`, `music_apply`, `model3d_apply`, `svg_apply`, `audio_apply`,
   `image_apply` and `create_pptx` advertise `ops` as `{op: string}` items, without the op
   names (owner decision, 2026-11-19): the names were the only part of the tool list that
-  grew with every new op (about 7.6 KB of the 79 KiB cap). Each tool's description says
+  grew with every new op (about 7.6 KB of the then 79 KiB cap; 80 KiB since 2026-11-25). Each tool's description says
   `guide("<domain>")` lists the ops; the MCP `guide` tool and
   `gladoffice guide <domain> [group|op]` list every group with its ops and fields (design
   prints its typed signatures), and `guide <domain> --json` keeps each op's JSON schema.

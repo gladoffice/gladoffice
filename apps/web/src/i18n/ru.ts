@@ -767,4 +767,5 @@ export default {
   hiddenDataPictureMetadata: 'Метаданные изображений',
   hiddenDataExternalLinks: 'Ссылки на другие файлы',
   hiddenDataMacros: 'Макросы',
+  hiddenDataEditProperties: 'Изменить…',
 } satisfies ShellStrings

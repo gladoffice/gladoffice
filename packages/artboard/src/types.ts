@@ -10,7 +10,7 @@ import type { ElementRole, PageRole, SectionKind } from './roles'
 import type { EasingId } from './animation/easing'
 import type { ElementComposite } from './animation/clip-shape'
 import type { Extensible } from './types-extensions'
-import type { FontsDoc } from './types-fonts'
+import type { FontsDoc, InfoDoc } from './types-fonts'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { DocMotion, FilmSettings } from './types-motion'
 export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy } from './types-motion'
@@ -1595,8 +1595,8 @@ export interface DocDesign {
   imported?: Partial<Record<'colour' | 'fonts' | 'shapes', { id: string; values: unknown }>>
 }
 
-export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc {
-  schema: 4 | 5 // the .glad file's schema version; 5 has `fonts` (glad-schema.ts)
+export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc {
+  schema: 4 | 5 // the .glad file's schema version; 5 has `fonts` or `info` (glad-schema.ts)
   id: string
   name: string
   width: number

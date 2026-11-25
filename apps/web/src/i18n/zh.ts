@@ -714,4 +714,5 @@ export default {
   hiddenDataPictureMetadata: '图片元数据',
   hiddenDataExternalLinks: '指向其他文件的链接',
   hiddenDataMacros: '宏',
+  hiddenDataEditProperties: '编辑…',
 } satisfies ShellStrings

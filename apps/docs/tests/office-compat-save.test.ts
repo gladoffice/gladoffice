@@ -13,6 +13,7 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { buildDocBytes, loadFile } from '../src/renderer/file-actions'
+import { fileActionContext as context } from './helpers/save-editor'
 
 const CORPUS = path.join(__dirname, 'pagination-corpus/docx')
 const FIXTURES = path.join(__dirname, '../../../fixtures/docs')
@@ -31,36 +32,6 @@ const files = dirs.flatMap((dir) =>
 /** each file's saved package, by path, for the schema check */
 const saves = new Map<string, Uint8Array>()
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (v: string) => v }
-
-/** a FileActionContext whose setters store into `state`, as the controller's do */
-function context(editor: Editor) {
-  const state: Record<string, unknown> = {
-    editor,
-    dirtyRef: { current: false },
-    host: {},
-    inkAnnotations: [],
-    sectionsDirty: [],
-    pgNumDirtySections: [],
-    sectionHfEdits: {},
-    hfLinks: {},
-    styleUpserts: {},
-  }
-  const ctx = new Proxy(state, {
-    get(target, key: string) {
-      if (key in target) return target[key]
-      if (/^set[A-Z]/.test(key)) {
-        const name = key[3]!.toLowerCase() + key.slice(4)
-        return (v: unknown) => {
-          target[name] = typeof v === 'function' ? v(target[name]) : v
-        }
-      }
-      if (key.startsWith('on') || key === 'forgetDeletedComments') return () => {}
-      if (key.endsWith('Dirty')) return false
-      return undefined
-    },
-  })
-  return { ctx: ctx as never, state }
-}
 
 it.each(files.map((f) => [path.basename(f), f]))(
   '%s opens and saves through the Docs editor',

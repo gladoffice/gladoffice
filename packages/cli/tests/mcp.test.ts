@@ -540,8 +540,12 @@ describe('mcp server', () => {
     // off, 75,679 on (2026-11-19).
     // With batch32's render every, around, step and span, batch33's tts op and the API
     // renames (api/alpha-int): measured on the merge.
-    expect(bytes).toBeLessThanOrEqual(79 * 1024)
-    expect(with3d).toBeLessThanOrEqual(79 * 1024)
+    // 80 KiB since 2026-11-25 (coordinator decision): batch37's svgo, folder and embed_fonts
+    // parameters (convert, docs_apply, slides_apply, design_write) put the list 178 bytes over
+    // 79 KiB at 81,074; their texts are already a few words and dropping them would leave an
+    // agent guessing the value format.
+    expect(bytes).toBeLessThanOrEqual(80 * 1024)
+    expect(with3d).toBeLessThanOrEqual(80 * 1024)
     expect(bytes).toBeLessThan(with3d)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })

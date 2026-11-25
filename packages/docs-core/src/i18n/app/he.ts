@@ -557,4 +557,12 @@ export const he = {
   appFontEmbedStarDetails:
     'גופנים מסוימים מאפשרים הטבעה לצפייה בלבד או אינם מאפשרים הטבעה כלל. במקרים כאלה Word ו־PowerPoint עשויים לפתוח את הקובץ לקריאה בלבד או לא להשתמש בגופן.',
   appFontEmbedSubset: 'רק התווים שבשימוש',
+  appDocInfo: 'מידע',
+  appDocInfoTitle: 'כותרת',
+  appDocInfoAuthor: 'מחבר',
+  appDocInfoSubject: 'נושא',
+  appDocInfoKeywords: 'מילות מפתח',
+  appDocInfoCategory: 'קטגוריה',
+  appDocInfoComments: 'הערות',
+  appDocInfoCompany: 'חברה',
 } satisfies Record<keyof typeof zh, string>

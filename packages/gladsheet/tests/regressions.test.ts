@@ -141,4 +141,41 @@ describe('regressions', () => {
     const again = xlsxToGladsheet(back)
     for (const [k, v] of f) expect(dec(again.get(k)!), k).toBe(dec(v))
   })
+
+  // Document properties › Info (docs/spec/document-info.md, Editors)
+  it("a workbook's company survives the gladsheet round trip", () => {
+    const withApp = (props: string) => {
+      const z = unzipSync(xlsxOf(orders({ rows: 2 })))
+      z['docProps/app.xml'] = strToU8(
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><Application>Microsoft Excel</Application>${props}<AppVersion>16.0300</AppVersion></Properties>`,
+      )
+      z['_rels/.rels'] = strToU8(
+        strFromU8(z['_rels/.rels']!).replace(
+          '</Relationships>',
+          '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>',
+        ),
+      )
+      z['[Content_Types].xml'] = strToU8(
+        strFromU8(z['[Content_Types].xml']!).replace(
+          '</Types>',
+          '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>',
+        ),
+      )
+      return zipSync(z)
+    }
+    const f = xlsxToGladsheet(withApp('<Manager>Bo</Manager><Company>Acme &amp; Co</Company>'))
+    const kept = dec(f.get('parts/docProps/app.xml')!)
+    // only what a person typed is stored, not the statistics a save rebuilds
+    expect(kept).toContain('<Company>Acme &amp; Co</Company>')
+    expect(kept).toContain('<Manager>Bo</Manager>')
+    expect(kept).not.toContain('Application')
+    const back = unzipSync(gladsheetToXlsx(f))
+    expect(strFromU8(back['docProps/app.xml']!)).toContain('<Company>Acme &amp; Co</Company>')
+    expect(strFromU8(back['_rels/.rels']!)).toContain('Target="docProps/app.xml"')
+    expect(strFromU8(back['[Content_Types].xml']!)).toContain('PartName="/docProps/app.xml"')
+    // a workbook whose app.xml holds only statistics stores none, as before
+    const plain = xlsxToGladsheet(withApp(''))
+    expect(plain.has('parts/docProps/app.xml')).toBe(false)
+    expect(unzipSync(gladsheetToXlsx(plain))['docProps/app.xml']).toBeUndefined()
+  })
 })

@@ -14,15 +14,16 @@ import { DOC_FIELDS, ELEMENT_FIELDS, PAGE_FIELDS } from './glad-fields'
 
 /**
  * the newest `schema` a `.glad` file carries, which this version reads; a document with
- * embedded fonts (`fonts`, docs/spec/font-embedding.md 5) is written as 5, any other as 4
+ * embedded fonts (`fonts`, docs/spec/font-embedding.md 5) or Info (`info`, document-info.md)
+ * is written as 5, any other as 4
  */
 export const GLAD_SCHEMA_VERSION = 5
 /** the schemas this version reads */
 export const GLAD_SCHEMAS = [4, 5] as const
 export type GladSchema = (typeof GLAD_SCHEMAS)[number]
-/** the document fields a schema has: 4 has no `fonts` */
+/** the document fields a schema has: 4 has no `fonts` and no `info` */
 export const docFieldsOf = (schema: GladSchema): readonly string[] =>
-  schema === 4 ? DOC_FIELDS.filter((field) => field !== 'fonts') : DOC_FIELDS
+  schema === 4 ? DOC_FIELDS.filter((field) => field !== 'fonts' && field !== 'info') : DOC_FIELDS
 export const GLAD_ELEMENT_TYPES = [
   'text',
   'image',
@@ -94,7 +95,7 @@ const when = (type: string, then: Record<string, unknown>) => ({
 
 /**
  * the schema, with `id` as its `$id` (the address it is published at): schema 5 takes the
- * files a reader of 5 opens (schema 4, and 5 with `fonts`); `version` 4 only schema 4
+ * files a reader of 5 opens (schema 4, and 5 with `fonts` or `info`); `version` 4 only schema 4
  */
 export function gladSchema(
   id?: string,
@@ -119,6 +120,10 @@ export function gladSchema(
               description:
                 'embedded fonts (schema 5 only): {embed, subset?, families?, files?}, each file {family, style: regular | bold | italic | boldItalic, src: a media/<16 hex>.ttf or .otf path}; a malformed value is dropped',
             },
+            info: {
+              description:
+                'Document properties › Info (schema 5 only): {title?, author?, subject?, keywords?, category?, comments?, company?}, each a non-empty string; a malformed value is dropped',
+            },
           }),
       name: { type: 'string' },
       width: positive,
@@ -129,14 +134,14 @@ export function gladSchema(
       },
       pages: { type: 'array', minItems: 1, items: { $ref: '#/$defs/page' } },
     },
-    // a schema 4 file has no `fonts`
+    // a schema 4 file has no `fonts` and no `info`
     ...(version === 4
       ? {}
       : {
           allOf: [
             {
               if: { properties: { schema: { const: 4 } } },
-              then: { properties: { fonts: false } },
+              then: { properties: { fonts: false, info: false } },
             },
           ],
         }),

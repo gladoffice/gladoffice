@@ -1346,6 +1346,17 @@
       "status": "covered"
     },
     {
+      "id": "shortcut.Fit viewport",
+      "label": "Fit viewport",
+      "surface": "shortcut",
+      "defined": "packages/artboard/src/components/dialogs/shortcut-groups.ts",
+      "tests": [
+        "packages/artboard/src/components/shortcuts.test.ts › Ctrl+Alt+2 fits the viewport of a website, matched by key code",
+        "e2e/web/responsive-editor.spec.ts › fit viewport fits the screen and fit width & height the whole page"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "shortcut.Reset zoom to 100%",
       "label": "Reset zoom to 100%",
       "surface": "shortcut",
@@ -2346,6 +2357,28 @@
       "tests": [
         "packages/artboard/src/components/panels/panels.test.ts › exports go to the host to save, and a closed save dialog keeps the export open",
         "packages/artboard/src/mount-exports.test.ts › the artboard exports SVG, HTML, video, GIF and a project file without its dialog"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "export.handouts",
+      "label": "handouts",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/export-formats.ts",
+      "tests": [
+        "packages/artboard/src/export/handouts.test.ts › handouts hold one table row per slide with its picture and notes",
+        "e2e/web/slides-conversions.spec.ts › a deck exports handouts as a Word file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "export.docx",
+      "label": "docx",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/dialogs/export-formats.ts",
+      "tests": [
+        "packages/artboard/src/components/panels/panels.test.ts › Design exports Word from the Export dialog after loading its fonts",
+        "e2e/web/artboard-export.nightly.spec.ts › a design exported to Word holds its text, the current page alone or every page"
       ],
       "status": "covered"
     },
@@ -4128,6 +4161,17 @@
       "tests": [
         "packages/artboard/src/mount.test.ts › the shared File menu routes file actions and opens editor dialogs",
         "e2e/web/artboard-modal-frame.spec.ts › an artboard modal keeps Tab inside the editor frame"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.top.Document properties…",
+      "label": "Document properties…",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "tests": [
+        "packages/artboard/src/mount.test.ts › the shared File menu routes file actions and opens editor dialogs",
+        "packages/artboard/src/components/dialogs/DocumentPropertiesDialog.test.ts › Document properties changes the setting and marks the document unsaved"
       ],
       "status": "covered"
     },
@@ -6218,13 +6262,13 @@
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/PreviewHandle.svelte",
       "tests": [
-        "packages/artboard/src/components/responsive/page-actions.test.ts › the height handle drags, steps, clamps and goes back to the whole page"
+        "packages/artboard/src/components/responsive/page-actions.test.ts › the height handle drags, steps, clamps and goes back to the design height"
       ],
       "status": "covered"
     },
     {
-      "id": "responsive.preview.Drag to change the preview height; double-click for the whole page",
-      "label": "Drag to change the preview height; double-click for the whole page",
+      "id": "responsive.preview.Drag to change the preview height; double-click for the design height",
+      "label": "Drag to change the preview height; double-click for the design height",
       "surface": "responsive",
       "defined": "packages/artboard/src/components/responsive/PreviewHandle.svelte",
       "tests": [],

@@ -759,4 +759,5 @@ export default {
   hiddenDataPictureMetadata: 'Metadata gambar',
   hiddenDataExternalLinks: 'Tautan ke file lain',
   hiddenDataMacros: 'Makro',
+  hiddenDataEditProperties: 'Edit…',
 } satisfies ShellStrings

@@ -133,6 +133,27 @@ it('Remove is disabled with nothing ticked', async () => {
   expect(button(dialog, 'remove')!.disabled).toBe(true)
 })
 
+it('Edit… opens Document properties in the tab', async () => {
+  const dialog = await open([
+    { category: 'properties', count: 1, items: ['author: Jane Doe'] },
+    { category: 'comments', count: 1, items: [] },
+  ])
+  // only the Document properties row has it
+  expect(
+    dialog.querySelectorAll('[data-command="dialog.hidden-data.edit-properties"]'),
+  ).toHaveLength(1)
+  const edit = button(dialog, 'edit-properties')!
+  expect(edit.closest('[data-category]')!.getAttribute('data-category')).toBe('properties')
+  expect(edit.textContent).toBe('hiddenDataEditProperties')
+  const send = vi.fn()
+  Object.assign(f.tabs[0]!, { send })
+  edit.click()
+  flushSync()
+  expect(ui.inspectDocument).toBeUndefined()
+  expect(send).toHaveBeenCalledExactlyOnceWith({ type: 'document-properties' })
+  expect(f.remove).not.toHaveBeenCalled()
+})
+
 it('a document without hidden data says so and offers only Close', async () => {
   const dialog = await open([])
   expect(dialog.textContent).toContain('hiddenDataNone')

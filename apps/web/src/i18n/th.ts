@@ -745,4 +745,5 @@ export default {
   hiddenDataPictureMetadata: 'ข้อมูลเมตาของรูปภาพ',
   hiddenDataExternalLinks: 'ลิงก์ไปยังไฟล์อื่น',
   hiddenDataMacros: 'แมโคร',
+  hiddenDataEditProperties: 'แก้ไข…',
 } satisfies ShellStrings

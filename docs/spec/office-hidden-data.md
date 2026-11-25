@@ -67,7 +67,9 @@ their code.
   (ticked by `HIDDEN_DATA_DEFAULTS`), and under each category of
   `HIDDEN_DATA_DELETES_CONTENT` a short warning that removing it deletes content; then
   **Cancel** and **Remove** (disabled with nothing ticked). With nothing found it says so and
-  has only **Close**. While it reads the document it says so.
+  has only **Close**. While it reads the document it says so. The Document properties row has
+  **Edit…**, which opens the editor's File › Document properties on its Info section
+  ([document-info.md](document-info.md)).
 - **Result:** the same in all three editors, because none of their models can take a changed
   package as one undoable step cheaply (Docs patches the archive it opened, Sheets the
   workbook session its journal targets, Slides the deck it last saved onto): Remove captures

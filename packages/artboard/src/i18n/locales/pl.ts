@@ -2995,4 +2995,12 @@ export default {
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
   'Only the characters used': 'Tylko użyte znaki',
+  'Info|document properties': 'Informacje',
+  'Title|document properties': 'Tytuł',
+  'Author|document properties': 'Autor',
+  'Subject|document properties': 'Temat',
+  'Keywords|document properties': 'Słowa kluczowe',
+  'Category|document properties': 'Kategoria',
+  'Comments|document properties': 'Komentarze',
+  'Company|document properties': 'Firma',
 } satisfies Record<MessageKey, string>

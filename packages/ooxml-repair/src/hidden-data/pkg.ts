@@ -6,7 +6,7 @@ import { unzipSync, zipSync } from 'fflate'
 import { repairPackage } from '../index'
 import { entryTimes } from '../zip'
 import { resolveTarget, type Kind } from '../package'
-import { attr, children, parse, serialize, touch, walk, type El } from '../xml'
+import { attr, children, localName, parse, serialize, touch, walk, type El } from '../xml'
 
 const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const R_STRICT = 'http://purl.oclc.org/ooxml/officeDocument/relationships'
@@ -52,7 +52,7 @@ const CARRIERS = new Set([
 /** Containers that go when their last child went. */
 const EMPTY_GOES = new Set(['externalReferences', 'extLst', 'controls', 'oleObjects'])
 
-export const localName = (el: El) => el.name.slice(el.name.indexOf(':') + 1)
+export { decode, localName, textOf } from '../xml'
 const relType = (type: string) => type.slice(type.lastIndexOf('/') + 1)
 
 export function removeEl(el: El): void {
@@ -71,29 +71,6 @@ export function unwrap(el: El): void {
   for (const k of el.kids) if (typeof k !== 'string') k.parent = parent
   parent.kids.splice(i, 1, ...el.kids)
   touch(parent)
-}
-
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
-export const decode = (s: string) =>
-  s.replace(/&(amp|lt|gt|quot|apos|#x[0-9a-f]+|#\d+);/gi, (m, e: string) =>
-    e[0] === '#'
-      ? String.fromCodePoint(
-          e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1)),
-        )
-      : (ENTITIES[e] ?? m),
-  )
-
-/** The text below `el` (character data only), decoded. */
-export function textOf(el: El): string {
-  let out = ''
-  const visit = (e: El) => {
-    for (const k of e.kids) {
-      if (typeof k !== 'string') visit(k)
-      else if (!k.startsWith('<')) out += k
-    }
-  }
-  visit(el)
-  return decode(out)
 }
 
 /** At most 20 items, each at most 60 characters. */
@@ -135,6 +112,16 @@ export class Pkg {
   write(name: string, bytes: Uint8Array): void {
     this.written.set(name, bytes)
   }
+
+  /** Add a part the package lacks; its tree (`xml`) can then be changed like any other. */
+  add(name: string, bytes: Uint8Array): void {
+    if (name in this.data) return
+    this.data[name] = bytes
+    this.names.push(name)
+    this.docs.delete(name)
+    this.added = true
+  }
+  private added = false
 
   /** The part as a tree that serialises to its own text until changed; null for non-XML. */
   xml(name: string): El | null {
@@ -237,7 +224,7 @@ export class Pkg {
   }
 
   private changed(): boolean {
-    if (this.written.size || this.removed.size) return true
+    if (this.added || this.written.size || this.removed.size) return true
     for (const doc of this.docs.values()) if (doc?.root.dirty) return true
     return false
   }

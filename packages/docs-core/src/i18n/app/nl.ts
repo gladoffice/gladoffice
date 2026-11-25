@@ -586,4 +586,12 @@ export const nl = {
   appFontEmbedStarDetails:
     'Sommige lettertypen mogen alleen voor weergave worden ingesloten, andere helemaal niet. Word en PowerPoint kunnen het bestand dan als alleen-lezen openen of het lettertype niet gebruiken.',
   appFontEmbedSubset: 'Alleen de gebruikte tekens',
+  appDocInfo: 'Info',
+  appDocInfoTitle: 'Titel',
+  appDocInfoAuthor: 'Auteur',
+  appDocInfoSubject: 'Onderwerp',
+  appDocInfoKeywords: 'Trefwoorden',
+  appDocInfoCategory: 'Categorie',
+  appDocInfoComments: 'Opmerkingen',
+  appDocInfoCompany: 'Bedrijf',
 } satisfies Record<keyof typeof zh, string>

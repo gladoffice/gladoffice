@@ -585,4 +585,12 @@ export const fr = {
   appFontEmbedStarDetails:
     'Certaines polices ne peuvent être incorporées que pour la consultation, ou pas du tout. Word et PowerPoint peuvent alors ouvrir le fichier en lecture seule ou ne pas utiliser la police.',
   appFontEmbedSubset: 'Uniquement les caractères utilisés',
+  appDocInfo: 'Infos',
+  appDocInfoTitle: 'Titre',
+  appDocInfoAuthor: 'Auteur',
+  appDocInfoSubject: 'Objet',
+  appDocInfoKeywords: 'Mots clés',
+  appDocInfoCategory: 'Catégorie',
+  appDocInfoComments: 'Commentaires',
+  appDocInfoCompany: 'Société',
 } satisfies Record<keyof typeof zh, string>

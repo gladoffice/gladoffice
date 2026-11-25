@@ -2967,4 +2967,12 @@ export default {
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Některá písma lze vložit jen pro zobrazení, jiná vůbec. Word a PowerPoint pak mohou soubor otevřít jen pro čtení nebo písmo nepoužít.',
   'Only the characters used': 'Pouze použité znaky',
+  'Info|document properties': 'Informace',
+  'Title|document properties': 'Název',
+  'Author|document properties': 'Autor',
+  'Subject|document properties': 'Předmět',
+  'Keywords|document properties': 'Klíčová slova',
+  'Category|document properties': 'Kategorie',
+  'Comments|document properties': 'Komentáře',
+  'Company|document properties': 'Společnost',
 } satisfies Record<MessageKey, string>

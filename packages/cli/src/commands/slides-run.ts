@@ -34,6 +34,8 @@ import { opSuggestion, type OpFailure } from '../op-errors'
 import { emuPer, isReadUnit, READ_UNITS, type ReadUnit } from '../length-units'
 import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontsField } from '../formats/font-embed'
+import { docInfoPatch, withInfoPatch } from '../formats/doc-info'
+import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -119,6 +121,8 @@ async function read(
       ...deck,
       // each family with its embedding status, and the stored setting (font-embedding.md, 6)
       fonts: await fontsField(bytes, 'pptx'),
+      // the file's Info (docs/spec/document-info.md, CLI and MCP)
+      info: readDocInfo(bytes),
       units: `${unitsNote(unit)}; slide ids s_<n> and element ids e_* are durable op targets; layouts[].name/index feed addSlideWithLayout`,
     },
   }
@@ -156,7 +160,8 @@ async function apply(
   // unknown fields are refused, not dropped: checked on the ops as written
   const fieldErrors = await slidesFieldErrors(parsed)
   const ops = inlineLocalFiles(parsed, ctx)
-  const opened = await openDeck(readInput(path))
+  const bytes = readInput(path)
+  const opened = await openDeck(bytes)
   const dryRun = flagBool(args, 'dry-run')
   // One transaction per op (runEach), in the executor's own isolation, so a best-effort
   // failure is not worded as a rollback. Strict goes on against the in-memory deck so every
@@ -164,7 +169,7 @@ async function apply(
   const { records, failures, plan, applied } = runEach(opened, ops, fieldErrors, {
     isolation: mode === 'strict' ? 'atomic' : 'per_op',
   })
-  const r: TxnResult = { applied: records.length > 0, records, failures }
+  const r: TxnResult = { applied: applied > 0, records, failures }
   if (mode === 'strict' && failures.length)
     throw rejectedBatch(classifiedFailures(failures), ops.length, (f) => opSuggestion(f, 'slides'))
   const counts = batchCounts(ops.length, applied, failures.length)
@@ -194,14 +199,20 @@ async function apply(
   // --embed-fonts: the chosen fonts go into the saved deck (docs/spec/font-embedding.md, 6)
   const fonts = embedFontsFlag(args)
   const saved = await saveDeck(opened)
-  await writeChecked(
-    output,
+  // setDocumentInfo: its fields over the Info the file had (doc-info.ts)
+  const info = docInfoPatch(ops)
+  const written = await withInfoPatch(
     fonts ? (await embedFontsInto(saved, 'pptx', fonts, ctx)).bytes : saved,
+    'pptx',
+    info,
+    bytes,
   )
-  return finish({
+  await writeChecked(output, written)
+  const done = finish({
     summary: `applied ${applied} of ${ops.length} ops to ${basename(output)}`,
     outputPath: output,
   })
+  return info ? { ...done, detail: { ...done.detail, info: readDocInfo(written) } } : done
 }
 
 /** Geometry audit per slide: out of bounds, text overflow, overlapping content, with durable ids. */
