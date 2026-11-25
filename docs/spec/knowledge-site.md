@@ -50,7 +50,8 @@ visual reference; this spec is what the built site must do.
   from `apps/web/src/file-kind.ts` (`editors`, `homeCategories`, `viewerKinds`) at build time,
   not from the page texts: an editor's three lists are its Home card's (`opens`, `saves`,
   `exports`; shell.md, Format bubbles), a viewer opens its kind's extensions, saves nothing and
-  exports what its Save As converts to (the conversion table). `APPS.formatsOf(slug)`
+  exports what its Save As converts to (the conversion table) and its `alsoExports` (the Video
+  viewer's frame `.png`). `APPS.formatsOf(slug)`
   (`lib/apps.ts`) gives them; no page carries a hand-written list of its formats (owner
   decision, 2026-11-24: the glance rows that listed exports were removed in every language). Which conversions the app does comes from the conversion table,
   `@gladoffice/platform/conversions` (conversions.md, 10.1), generated from the shell registry
@@ -790,12 +791,17 @@ their specs (`svg`, `movie`, `paged`, `cad`), waiting for the owner's review bef
 translated; the 3D editor (off in Alpha) has none. No app carries a "Preview" label (owner
 decision, 2026-11-14: SVG Vector and Video ship in Alpha).
 
-Formats (one page each): `docx doc docm dotx odt rtf` · `xlsx xls xlsm xlsb xltx csv tsv ods` ·
-`pptx ppt pptm ppsx potx odp key` · `pdf` · `png jpg webp gif avif tiff psd bmp ico heic` ·
+Formats (one page each): `docx doc docm dotx odt rtf gladdoc` · `xlsx xls xlsm xlsb xltx csv tsv ods gladsheet` ·
+`pptx ppt pptm ppsx potx odp key` · `pdf` · `png jpg webp gif avif tiff psd bmp ico heic tga jxl dng` ·
 `svg glad` · `mp3 wav m4a flac ogg aac opus` · `musicxml mxl mid abc gladmusic` ·
 `mp4 webm mov m4v` · `epub mobi azw3 fb2 cbz` · `zip 7z tar gz` · `ttf otf woff woff2` ·
 `eml msg` · `ics vcf` · `ipynb` · `glb gltf obj stl` ·
 `md txt html css js ts json xml yaml toml py sql srt vtt tex ini log sh`.
+
+Owner decision, 2026-11-25: the candidate pages TGA (`formats/tga`), camera RAW (one page,
+`formats/dng`, for DNG and the makers' RAW extensions the Image app opens; a page id is an
+extension the app opens), JPEG XL (`formats/jxl`) and `convert/glad-to-docx` (Design →
+Word) are added, in English first.
 
 Conversions: the common directions the app does today, decided per area while writing (each
 checked against the code); the list is the set of files in `content/en/convert/`.

@@ -80,6 +80,10 @@ gladoffice create --type docx --from report.md --out report.docx   # or --from f
 gladoffice docs read report.docx [--range 0-9] [--html] [--full] [--comments] [--revisions] [--header-footer] --json
 gladoffice docs apply report.docx --ops ops.json [--dry-run]
 gladoffice docs check report.docx --json
+gladoffice convert report.docx --to gladdoc --out report.gladdoc [--folder]   # a document kept in git (also: convert report.docx report.gladdoc/)
+gladoffice gladdoc check report.gladdoc   # after a git merge: conflict markers, unknown fields, ids, with file and line
+gladoffice convert book.xlsx --to gladsheet --out book.gladsheet [--folder]   # a workbook kept in git (also: convert book.xlsx book.gladsheet/)
+gladoffice gladsheet check book.gladsheet [--reviewed]   # after a git merge: conflict markers with file and line, rows and formulas to review
 
 gladoffice design create --blank 1080x1080 --name Launch --kind design --out launch.glad
 gladoffice design create --kind video --blank 9:16 --out clip.glad   # a video (default 16:9); guide design video
@@ -127,6 +131,8 @@ gladoffice svg export walk.svg --format png|webp|lottie|dotlottie --out walk.web
 gladoffice svg export walk.svg --format pdf --out walk.pdf [--time 500]   # a vector PDF page the artboard's size (no browser)
 gladoffice svg export walk.svg --format gif|mp4|webm|frames --out walk.gif [--fps 24] [--scale 2]   # the animation (local Chrome); frames: PNGs in a folder, or a .zip
 gladoffice convert walk.svg --to pdf|gif|mp4|zip   # the same exporters through convert (and the MCP convert tool)
+gladoffice svg export walk.svg --format optimized --out walk.min.svg [--svgo '{"floatPrecision": 2, "plugins": {"removeTitle": true}}']   # a smaller plain SVG through SVGO, without the editor model (--svgo: JSON or a JSON file)
+gladoffice convert walk.svg --to svg [--svgo options.json]   # the same Optimized SVG through convert and export
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
@@ -307,6 +313,41 @@ library, which the npm package does not carry (about 80 MB): there, pass a templ
 the box's base style; `setRichText` synchronizes styled runs and the plain-text
 mirror. `fillFields` preserves styles when each placeholder fits inside a run.
 A placeholder spanning runs uses the artboard's plain-text fallback.
+
+### Word documents in git (`.gladdoc`)
+
+A `.gladdoc` is a Word document as text files that a diff shows and git merges: one block
+per line with an id at the left, comments, notes, styles and pictures as files of their
+own. It is a ZIP file, or the same entries as a folder (`--folder`, or an output ending in
+`/`), which is the form to commit. `convert` makes one from a .docx and goes back
+(`--to docx`, or any target of a .docx). `docs read`, `docs apply` and `docs check` take a
+`.gladdoc` file or folder as they take a .docx; `apply` writes it back in its form, keeps
+the ids of unchanged blocks and, in a folder, writes only the files that changed (a `.git`
+inside stays). Merges are plain git: resolve a conflict in the `.gdt` lines, then run
+`gladoffice gladdoc check`, which names each issue with its file and line and exits
+non-zero while one is left.
+
+### Workbooks in git (`.gladsheet`)
+
+A `.gladsheet` is an Excel workbook as text files that a diff shows and git merges: one
+cell per line under a row id (the row number is the position), one file per cell style,
+defined names one per line, the other parts as canonical XML. Cached formula results are not
+stored. It is a ZIP file, or the same entries as a folder (`--folder`, or an output ending
+in `/`), which is the form to commit. `convert` makes one from an .xlsx (an existing
+`.gladsheet` output, with `--force`, gives its ids to the rows that survive) and goes back
+(`--to xlsx`, the formulas calculated by the engine as `sheet apply` writes them, or any
+target of an .xlsx). `sheet read`, `sheet apply` and `sheet check` take a `.gladsheet` file
+or folder as they take an .xlsx; `apply` writes it back in its form, keeps the ids of the
+rows and sheets that survive, records the row moves and positional references it wrote
+(layout marks) and, in a folder, writes only the files that changed (a `.git` inside
+stays); its `detail.gladsheet` says what it wrote and lists `review` issues left. Merges are
+plain git, with no driver or settings: resolve a conflict in the `.gst` lines, then run
+`gladoffice gladsheet check`. It names each issue with its file and line or its cells:
+errors (the file is refused) and `review` issues (both branches moved rows of a sheet, or a
+formula was written against rows the other branch moved) exit non-zero; warnings (repaired
+on read) alone exit 0. Once a person has checked the named rows and formulas,
+`gladsheet check --reviewed` rewrites the file with the marks collapsed. `sheet check` on
+a `.gladsheet` lists the package's issues first.
 
 ### Decisions
 

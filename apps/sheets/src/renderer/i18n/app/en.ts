@@ -481,6 +481,10 @@ export const en = {
   appOpenFailed: 'Unable to open the workbook.',
   appCsvCut:
     'Only part of this file was opened: a sheet holds at most 1,048,576 rows and 16,384 columns.',
+  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetReview:
+    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
+  appGladsheetReviewMore: '{cells} and {n} more',
   appPageSetupNeedsFile: 'Open an XLSX file first — page setup saves into the file.',
   appPageSetupRecorded: '{note} — save with ⌘S.',
   appOrientationPortrait: 'Orientation: portrait',

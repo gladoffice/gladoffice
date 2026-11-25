@@ -12,7 +12,7 @@ import {
   TIMESTAMP_ATTRIBUTE,
   type ValidationMaterials,
 } from './pki';
-import { sha256Hex } from '../text/util/sha256';
+import { sha256Hex } from '@gladoffice/platform/sha256';
 
 export interface ValidationFiles {
   certificates: Uint8Array[];

@@ -93,7 +93,7 @@ describe('SVG editor', () => {
     const text = new TextDecoder().decode(saved.bytes)
     expect(text).toMatch(/^<svg[\s>]/)
     expect(text).toContain(
-      '<metadata><gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1" hash="',
+      '\n  <metadata>\n    <gladoffice:svg xmlns:gladoffice="https://gladoffice.com/ns/svg/1" version="1">\n',
     )
     expect(readSvgFile(text, saved.name).project.rootIds).toHaveLength(1)
 

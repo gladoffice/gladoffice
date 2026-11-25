@@ -149,6 +149,7 @@ describe('ExportDialog', () => {
       'PNG',
       'PDF',
       'Animated SVG',
+      'Optimized SVG',
       'Lottie',
       'dotLottie',
       ...MEDIA_TABS,

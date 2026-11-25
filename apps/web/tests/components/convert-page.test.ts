@@ -329,10 +329,15 @@ async function openMap(target: HTMLElement): Promise<HTMLElement> {
   const details = target.querySelector<HTMLDetailsElement>('[data-convert-map]')!
   details.open = true
   details.dispatchEvent(new Event('toggle'))
-  await vi.waitFor(() => {
-    flushSync()
-    expect(details.querySelector('.cmap')).not.toBeNull()
-  })
+  // the map's chunk is imported on first open: under a full parallel run that takes more
+  // than waitFor's default second
+  await vi.waitFor(
+    () => {
+      flushSync()
+      expect(details.querySelector('.cmap')).not.toBeNull()
+    },
+    { timeout: 10_000 },
+  )
   return details
 }
 const chip = (map: HTMLElement, ext: string) =>

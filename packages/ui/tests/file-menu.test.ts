@@ -361,3 +361,45 @@ it('File menu and its submenu keep the 8 px margin at phone width', () => {
   Object.defineProperty(HTMLElement.prototype, 'offsetHeight', size.offsetHeight!)
   Object.assign(window, { innerWidth: width, innerHeight: height })
 })
+
+it('File lists Open folder… under Open only when the shell offers it', () => {
+  // docs/spec/shell.md, New and Open with › Open folder… (the desktop app only)
+  Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
+  const rows = (openFolder?: string) => {
+    globalThis.gladofficeFileMenu = {
+      app: true,
+      fromTemplate: false,
+      openWith: [],
+      ...(openFolder ? { openFolder } : {}),
+    }
+    const target = document.body.appendChild(document.createElement('div'))
+    const menu = mount(FileMenu, {
+      target,
+      props: { lang: 'en', onOpen() {}, onSave() {}, onSaveAs() {} },
+    })
+    flushSync()
+    const found = [...target.querySelectorAll<HTMLElement>('[data-command]')]
+    const row = found.find((item) => item.dataset.command === 'file-menu.openFolder')
+    let asked = 0
+    const count = () => asked++
+    window.addEventListener('gladoffice-open-folder-request', count)
+    row?.click()
+    window.removeEventListener('gladoffice-open-folder-request', count)
+    const result = {
+      list: found.map((item) => item.dataset.command),
+      label: row?.textContent?.trim(),
+      asked,
+    }
+    unmount(menu)
+    target.remove()
+    globalThis.gladofficeFileMenu = undefined
+    return result
+  }
+  const desktop = rows('Ouvrir un dossier…')
+  const open = desktop.list.indexOf('file-menu.open')
+  expect(desktop.list[open + 1]).toBe('file-menu.openFolder')
+  expect(desktop.label).toBe('Ouvrir un dossier…')
+  expect(desktop.asked).toBe(1)
+  // a browser's shell offers none: no row
+  expect(rows().list).not.toContain('file-menu.openFolder')
+})

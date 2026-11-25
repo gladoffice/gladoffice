@@ -6,7 +6,7 @@ import type {
   CharcodeResolveResult,
   ResolverContext,
 } from './CharcodeStrategy';
-import { sha256Hex } from '../util/sha256';
+import { sha256Hex } from '@gladoffice/platform/sha256';
 
 /** Strategy 1: parse the embedded font's cmap table. */
 

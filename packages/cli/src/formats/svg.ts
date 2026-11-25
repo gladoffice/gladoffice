@@ -67,9 +67,11 @@ export async function openDrawing(bytes: Uint8Array, path: string): Promise<Open
     return {
       project: opened.project,
       fromMetadata: opened.fromMetadata,
-      warnings: opened.warnings.map((w) =>
-        typeof w === 'string' ? w : translate('en', w.key, w.vars),
-      ),
+      warnings: [
+        ...opened.warnings,
+        // the model wins over differing markup (svg-editor.md, When the markup and the model disagree)
+        ...(opened.markupDiffers ? [{ key: 'io.svg.markupDiffers' as const }] : []),
+      ].map((w) => (typeof w === 'string' ? w : translate('en', w.key, 'vars' in w ? w.vars : undefined))),
     }
   } catch (err) {
     throw new CliError(

@@ -12,6 +12,7 @@
         "@gladoffice/docs-core": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/ebook": "*",
+        "@gladoffice/gladsheet": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/music-core": "*",
         "@gladoffice/office-convert": "*",
@@ -144,6 +145,7 @@
         "@gladoffice/cutout": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladdoc": "*",
         "@gladoffice/image-editor": "*",
         "@gladoffice/markdown-docx": "*",
         "@gladoffice/office-convert": "*",
@@ -303,6 +305,7 @@
         "@gladoffice/cutout": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladsheet": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/image-editor": "*",
         "@gladoffice/office-convert": "*",
@@ -411,6 +414,7 @@
         "pdf-lib": "^1.17.1",
         "polygon-clipping": "^0.15.7",
         "svelte": "^5.57.2",
+        "svgo": "4.1.0",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -619,6 +623,8 @@
         "@gladoffice/ebook": "*",
         "@gladoffice/file-parse": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladdoc": "*",
+        "@gladoffice/gladsheet": "*",
         "@gladoffice/image-editor": "*",
         "@gladoffice/markdown-docx": "*",
         "@gladoffice/model-library": "*",
@@ -814,6 +820,48 @@
         "vite": "^7.3.7",
         "vitest": "^4.1.12",
         "woff2-encoder": "2.0.0",
+      },
+    },
+    "packages/gladdoc": {
+      "name": "@gladoffice/gladdoc",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/gladformat": "*",
+        "@gladoffice/ooxml-repair": "*",
+        "@gladoffice/platform": "*",
+      },
+      "devDependencies": {
+        "@gladoffice/docs-core": "*",
+        "@gladoffice/docx-engine": "*",
+        "fflate": "^0.8.3",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/gladformat": {
+      "name": "@gladoffice/gladformat",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/platform": "*",
+        "@gladoffice/zip-gate": "*",
+        "fflate": "^0.8.3",
+      },
+      "devDependencies": {
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/gladsheet": {
+      "name": "@gladoffice/gladsheet",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/gladformat": "*",
+        "@gladoffice/platform": "*",
+      },
+      "devDependencies": {
+        "fflate": "^0.8.3",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.12",
       },
     },
     "packages/heavy-files": {
@@ -1900,6 +1948,12 @@
     "@gladoffice/font-metrics": ["@gladoffice/font-metrics@workspace:packages/font-metrics"],
 
     "@gladoffice/fonts": ["@gladoffice/fonts@workspace:packages/fonts"],
+
+    "@gladoffice/gladdoc": ["@gladoffice/gladdoc@workspace:packages/gladdoc"],
+
+    "@gladoffice/gladformat": ["@gladoffice/gladformat@workspace:packages/gladformat"],
+
+    "@gladoffice/gladsheet": ["@gladoffice/gladsheet@workspace:packages/gladsheet"],
 
     "@gladoffice/heavy-files": ["@gladoffice/heavy-files@workspace:packages/heavy-files"],
 

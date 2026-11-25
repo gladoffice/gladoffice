@@ -301,6 +301,10 @@ export default {
   'export.close': 'Đóng hộp thoại xuất',
   'export.format': 'Định dạng xuất',
   'export.animatedSvg': 'SVG hoạt ảnh',
+  'export.optimizedSvg': 'SVG tối ưu hóa',
+  'io.svg.markupDiffers':
+    'Markup của bản vẽ khác với bản sao do trình chỉnh sửa lưu (đã được sửa trong ứng dụng khác hoặc gộp bằng git). Trình chỉnh sửa đã mở bản sao đó để giữ lại hoạt ảnh. Khi lưu, markup sẽ được ghi đè.',
+  'io.svg.openMarkup': 'Mở từ markup',
   'export.staticSvg': 'SVG tĩnh',
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
@@ -531,8 +535,6 @@ export default {
   'io.svg.scriptSaved': 'Script riêng của tệp được lưu cùng với tệp.',
   'io.lottie.imported': 'Đã nhập hoạt ảnh Lottie.',
   'io.lottie.previewOriginal': 'Xem trước hoạt ảnh gốc',
-  'io.svg.changedOutside':
-    'Tệp này đã được thay đổi trong ứng dụng khác nên được mở từ bản vẽ và hoạt ảnh trên dòng thời gian đã bị bỏ.',
 
   'io.lottie.nonNumericAnimation':
     'Hoạt ảnh “{property}” trên node “{node}” chứa giá trị không phải số nên đã bị bỏ qua.',

@@ -103,7 +103,7 @@ export function makeApps(data: AppData) {
     /**
      * what the app opens, saves and exports (shell.md, Format bubbles; other spellings folded
      * in): an editor's Home card lists; a viewer opens its kind's extensions, saves nothing and
-     * exports what its Save As converts to (the capability table)
+     * exports what its Save As converts to (the capability table) and its `alsoExports`
      */
     formatsOf: (slug: AppSlug): { opens: string[]; saves: string[]; exports: string[] } => {
       const c = card(slug)
@@ -112,7 +112,10 @@ export function makeApps(data: AppData) {
       return {
         opens: formats(data.editors[kind]?.extensions ?? []),
         saves: [],
-        exports: formats(data.conversions.filter((x) => x.kind === kind).map((x) => x.to)),
+        exports: formats([
+          ...data.conversions.filter((x) => x.kind === kind).map((x) => x.to),
+          ...(data.editors[kind]?.alsoExports ?? []),
+        ]),
       }
     },
     /** the app that does a conversion: its kind's page, a design target's `.glad` kind's app */

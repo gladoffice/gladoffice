@@ -2,6 +2,7 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { PartTooLargeError, assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
+import { isGladdocPackage } from '@gladoffice/platform/zip-head'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
 
@@ -23,7 +24,7 @@ export type DocsLegacyFormat = 'doc' | 'odt' | 'rtf'
 export type DocsImportFormat = DocsLegacyFormat | 'pages'
 /** Apple Pages opens through the converter as a new Word copy (docs/spec/viewers.md, More formats). */
 export const isPagesFile = (name: string) => /\.pages$/i.test(name)
-export type DocsFormat = DocsFamily | DocsLegacyFormat | 'txt' | 'md' | 'html'
+export type DocsFormat = DocsFamily | DocsLegacyFormat | 'gladdoc' | 'txt' | 'md' | 'html'
 const mimeTypes: Record<DocsFormat, string> = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   docm: 'application/vnd.ms-word.document.macroEnabled.12',
@@ -35,6 +36,7 @@ const mimeTypes: Record<DocsFormat, string> = {
   doc: 'application/msword',
   odt: 'application/vnd.oasis.opendocument.text',
   rtf: 'application/rtf',
+  gladdoc: 'application/vnd.gladoffice.document+zip',
 }
 const mainTypes: Record<DocsFamily, string> = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
@@ -48,6 +50,12 @@ export function docsFormatForName(name: string): DocsFormat | null {
   if (extension === 'htm') return 'html'
   return extension && Object.hasOwn(mimeTypes, extension) ? (extension as DocsFormat) : null
 }
+/**
+ * A file's format: by its name, else a `.gladdoc` by its stored `mimetype` (a misnamed one the
+ * shell sniffed; docs/spec/gladdoc.md).
+ */
+export const docsFormatOf = (file: { name: string; bytes: Uint8Array }): DocsFormat | null =>
+  docsFormatForName(file.name) ?? (isGladdocPackage(file.bytes) ? 'gladdoc' : null)
 export const docsMimeType = (format: DocsFormat): string => mimeTypes[format]
 export const docsMainContentType = (format: DocsFamily): string => mainTypes[format]
 export const isDocsFamily = (format: DocsFormat): format is DocsFamily =>

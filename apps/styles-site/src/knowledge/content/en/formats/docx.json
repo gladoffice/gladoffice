@@ -157,5 +157,5 @@
       ]
     }
   ],
-  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf"]
+  "related": ["formats/doc", "formats/odt", "formats/docm", "formats/pdf", "formats/gladdoc"]
 }

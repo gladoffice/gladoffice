@@ -25,6 +25,8 @@
     "./i18n": "./src/i18n/index.ts",
     "./model/factories": "./src/model/factories.ts",
     "./io/svg-file": "./src/io/svg-file.ts",
+    "./io/svg-optimize": "./src/io/svg-optimize.ts",
+    "./io/svg-optimize-options": "./src/io/svg-optimize-options.ts",
     "./agent/surface": "./src/agent/surface.ts",
     "./bones/pose": "./src/bones/pose.ts",
     "./model/geometry": "./src/model/geometry.ts",
@@ -44,7 +46,8 @@
     "fflate": "^0.8.3",
     "pdf-lib": "^1.17.1",
     "polygon-clipping": "^0.15.7",
-    "svelte": "^5.57.2"
+    "svelte": "^5.57.2",
+    "svgo": "4.1.0"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0",
   "devDependencies": {

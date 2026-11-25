@@ -218,6 +218,10 @@ const config: KnipConfig = {
     // Hand-run analysis, data and authoring tools, each documented in its spec or README.
     'packages/music-core': { entry: ['scripts/**/*.ts', 'tools/**/*.ts'] },
     'packages/music-library': { entry: ['scripts/*.ts'] },
+    // the Word corpus sweep (docs/spec/gladdoc.md, Acceptance)
+    'packages/gladdoc': { entry: ['tools/*.ts'] },
+    // the Excel corpus sweep (docs/spec/gladsheet.md, Acceptance)
+    'packages/gladsheet': { entry: ['tools/*.ts'] },
     // The DjVu fixture generator (run by hand with DjVuLibre's tools; docs/spec/viewers.md, DjVu).
     'packages/djvu': { entry: ['tools/make-fixtures.ts'] },
     // the render harness (dev/render.html, docs/spec/scene3d.md, Rendering) and the

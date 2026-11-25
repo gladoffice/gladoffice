@@ -229,8 +229,9 @@ durations display negatives and rounded zero`.
     asks before writing a format that keeps only values). xls and ods go through a
     format converter; what it cannot carry is listed, as with PowerPoint import.
     As built (2026-11-12): every workbook's Save as type lists its package format, then
-    JSON, CSV and TSV (a text file's own format first), each with the lossy caution, then
-    xls and ods where the converter writes them; Save as CSV/TSV/JSON asks first with the
+    GladOffice Spreadsheet (`.gladsheet`) and, where the shell can write folders, its
+    folder form (2026-11-24), then JSON, CSV and TSV (a text file's own format first),
+    each with the lossy caution, then xls and ods where the converter writes them; Save as CSV/TSV/JSON asks first with the
     loss warning below. Acceptance (`apps/sheets/tests/web-bridge.test.ts`): `a workbook
 saves as CSV and TSV through Save As, asking first what the format loses`.
     Save As CSV, TSV or JSON from a workbook in another format writes a copy, and the
@@ -240,6 +241,20 @@ saves as CSV and TSV through Save As, asking first what the format loses`.
     `the text types are copies unless they are the workbook's own format`
     (`apps/sheets/tests/web-bridge.test.ts`), `a Save As CSV writes a copy and the tab
 keeps both sheets and its xlsx` (`e2e/web/sheets-csv-save.spec.ts`).
+  - **`.gladsheet`** (owner decision, 2026-11-24): the git-friendly workbook, a codec at
+    the package boundary ([gladsheet.md](../gladsheet.md), Sheets editor). It opens as the
+    Excel package it holds (the codec is a lazy module, `apps/sheets/src/web/gladsheet-format.ts`),
+    after `checkGladsheet`: an error refuses it with its entry and line, review issues
+    show a notice naming at most eight cells (an info toast and the status line). It saves
+    as `.gladsheet` again with the files it opened or last saved as `previous` and
+    `reviewed` (not for a recovery copy). Save As lists it always (full fidelity, the tab
+    reopens on the saved file) and its folder form where folders can be written.
+    Acceptance (`apps/sheets/tests/gladsheet-bridge.test.ts`): `a .gladsheet opens in
+Sheets`, `saving a .gladsheet carries the row ids of the opened file`, `Save As
+.gladsheet reopens the tab on the saved file`, `a .gladsheet the check refuses does not
+open, named with its file and line`, `opening a merged .gladsheet shows the review
+notice`, `names at most eight cells, then how many more`; E2E
+    `e2e/web/sheets-gladsheet.spec.ts`.
   - Export CSV, TSV and PDF; Print with the Page Layout settings (print area, titles,
     scaling, headers and footers, gridlines, headings), built from the existing
     `print-html.ts` page.
@@ -316,7 +331,8 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       copy ([viewers.md](../viewers.md), More formats). A dock attachment converts the same
       way, without the status box.
     - **Save as type** ([shell.md](../shell.md), Save as type): the workbook's own format
-      (`.xlsx`, or `.xlsm` for a macro-enabled workbook) and, through the converter,
+      (`.xlsx`, or `.xlsm` for a macro-enabled workbook), `.gladsheet` (a file, and a
+      folder where folders can be written; [gladsheet.md](../gladsheet.md)) and, through the converter,
       Excel 97–2003 Workbook (`.xls`) and OpenDocument Spreadsheet (`.ods`) with the
       converter caution. The last two are listed only when the converter can write them
       here (asked once while the editor mounts, at most 5 s), so a build or page

@@ -45,6 +45,7 @@
         "dither": "switch",
         "end": "value",
         "exact": "switch",
+        "folder": "switch",
         "force": "switch",
         "fps": "value",
         "html-format": "value",
@@ -60,6 +61,7 @@
         "sheet": "value",
         "srt": "switch",
         "start": "value",
+        "svgo": "value",
         "time": "value",
         "to": "value"
       },
@@ -156,6 +158,7 @@
         "dither": "switch",
         "end": "value",
         "exact": "switch",
+        "folder": "switch",
         "force": "switch",
         "fps": "value",
         "grid": "switch",
@@ -177,6 +180,7 @@
         "sheet": "value",
         "srt": "switch",
         "start": "value",
+        "svgo": "value",
         "tile": "value",
         "time": "value",
         "to": "value",
@@ -191,6 +195,16 @@
         "part": "value"
       },
       "usage": "font read <file> [--part <part>] [--offset n] [--limit n]"
+    },
+    "gladdoc": {
+      "options": {},
+      "usage": "gladdoc check <file.gladdoc|folder>"
+    },
+    "gladsheet": {
+      "options": {
+        "reviewed": "switch"
+      },
+      "usage": "gladsheet check <file.gladsheet|folder> [--reviewed]"
     },
     "guide": {
       "options": {
@@ -406,10 +420,11 @@
         "ops": "value",
         "out": "value",
         "scale": "value",
+        "svgo": "value",
         "time": "value",
         "width": "value"
       },
-      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|gif|mp4|webm|frames --out <file|folder> [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force]"
+      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force]"
     },
     "text": {
       "options": {
@@ -22693,6 +22708,9 @@
           },
           "type": "array"
         },
+        "folder": {
+          "type": "boolean"
+        },
         "force": {
           "type": "boolean"
         },
@@ -22734,6 +22752,9 @@
         },
         "srt": {
           "type": "boolean"
+        },
+        "svgo": {
+          "type": "string"
         },
         "to": {
           "type": "string"

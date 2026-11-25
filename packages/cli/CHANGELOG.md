@@ -29,6 +29,7 @@
 
 ### Added
 
+- Optimized SVG: `svg export --format optimized` and `convert`/`export` of an .svg `--to svg` write a smaller plain SVG through SVGO, without the editor model; `--svgo` (MCP `svgo` on `convert` and `export`) takes the Export dialog's options as JSON or a JSON file, and an unknown option is refused.
 - MCP results carry the envelope as `structuredContent`; the envelope is always the first content block (a partial batch's summary follows it).
 - `capabilities.experimental.gladoffice = { api, features }` in MCP `initialize`; `api` and `features` in `gladoffice --version --json` and in `guide` without arguments.
 - `dry_run` (CLI `--dry-run`) on `slides_replace`, `design_apply_template` and `design_write`.
@@ -38,6 +39,8 @@
 - `tts` (MCP `tts`): speech from text to a WAV, with `--voice`, `--speed`, `--lang` and `--captions` (SRT, VTT or ASS); the `tts` op in `audio_apply` and `design_apply`.
 - Design ops: the `draw-on` animation effect; `duck` and `rate` on audio clips; caption `words` (`addCaption`, `setCaption`, `setCaptions` cues) and `setCaptionStyle` `readColor` / `unreadColor`; `setFilm.loudness`; `setNotes`.
 - The guide resource `gladoffice://guide/design/video-explainer`.
+- `.gladdoc`, a Word document kept in git: `convert <file.docx> --to gladdoc` (`--folder` for the folder form, MCP `convert.folder`) and back; `convert <file> <output>` takes the format from the output; `docs read`, `docs apply` and `docs check` take a `.gladdoc` file or folder; `gladdoc check` names each issue after a git merge.
+- `.gladsheet`, an Excel workbook kept in git: `convert <file.xlsx> --to gladsheet` (`--folder` for the folder form) and back (`--to xlsx`, formulas calculated by the engine); `sheet read`, `sheet apply` and `sheet check` (MCP `sheet_read`, `sheet_apply`, `sheet_check`) take a `.gladsheet` file or folder, and `apply` writes it back in its form with its row ids; `gladsheet check [--reviewed]` names each issue after a git merge, including the rows and formulas to review.
 - The guide topic `video-recipes` (`guide design video-recipes`, MCP `guide("design", "video-recipes")`, the resource `gladoffice://guide/design/video-recipes`): the video recipes with numbers and the light field section, split from `video-motion`, which keeps the core rules.
 - Design ops on a video: `addLightField`, `setLightField` and `keyLightField` (the light field element: glowing strands, dust and glows in 3D, keyframed); the `video-motion` guide's Light fields section.
 - The warning `opacity_scale` when image `setLayer.opacity` (a percent) is between 0 and 1.

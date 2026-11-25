@@ -27,6 +27,7 @@ import {
   openWith,
 } from './tabs'
 import { connect, dropAgentLaunch } from './editor'
+import { openFolder } from './open'
 import { currentKind } from '../../renamed-kinds'
 import { editorKinds, kindForFile, learnGladKind } from '../../file-kind'
 import { install } from '../install.svelte'
@@ -398,6 +399,8 @@ export function startWorkspace(): void {
     const tab = activeTab()
     if (tab) beginRename(tab)
   })
+  // File › Open folder… in an editor in this page (the desktop app; shell.md)
+  window.addEventListener('gladoffice-open-folder-request', () => void openFolder())
   // File › Version history… in an editor in this page (docs/spec/version-history.md)
   window.addEventListener('gladoffice-version-history-request', () => {
     const tab = activeTab()

@@ -310,6 +310,28 @@ const ROWS: Row[] = [
     },
   },
   {
+    // a Word document kept in git (docs/spec/gladdoc.md); back to docx: tests/gladdoc.test.ts
+    source: repo('fixtures/docs/06-images-inline.docx'),
+    to: 'gladdoc',
+    check: (out) => {
+      const names = zipNames(out)
+      expect(names).toContain('mimetype')
+      expect(names).toContain('document.json')
+      expect(names.filter((n) => n.startsWith('media/'))).not.toHaveLength(0)
+    },
+  },
+  {
+    // a workbook kept in git (docs/spec/gladsheet.md); back to xlsx: tests/gladsheet.test.ts
+    source: fx('matrix.xlsx'),
+    to: 'gladsheet',
+    check: (out) => {
+      const names = zipNames(out)
+      expect(names).toContain('mimetype')
+      expect(names).toContain('workbook.json')
+      expect(names.filter((n) => /^sheets\/[^/]+\.gst$/.test(n))).not.toHaveLength(0)
+    },
+  },
+  {
     source: fx('matrix.xlsx'),
     to: 'csv',
     check: (out) =>

@@ -57,6 +57,8 @@
     "@gladoffice/ebook": "*",
     "@gladoffice/file-parse": "*",
     "@gladoffice/fonts": "*",
+    "@gladoffice/gladdoc": "*",
+    "@gladoffice/gladsheet": "*",
     "@gladoffice/image-editor": "*",
     "@gladoffice/markdown-docx": "*",
     "@gladoffice/model-library": "*",

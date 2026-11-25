@@ -36,6 +36,12 @@ export async function produce(call: ExportCall): Promise<Produced> {
     for (const warning of warnings) call.ctx.warn(warning)
     return { bytes, detail: { time } }
   }
+  if (call.to === 'svg') {
+    // the Optimized SVG, as `svg export --format optimized` (svg-editor.md, Optimized SVG)
+    const { optimizedFile } = await import('../formats/svg-export')
+    const bytes = await optimizedFile(project, flagString(call.args, 'svgo'), call.ctx.cwd)
+    return { bytes, detail: { optimized: true } }
+  }
   if (call.to === 'lottie') {
     // the app's headless export, as `svg export --format dotlottie` (svg-editor.md, (f))
     const { exportSvgAs } = await import('@gladoffice/svg/io/headless-export')

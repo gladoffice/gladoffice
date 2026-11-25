@@ -20,9 +20,11 @@ import { exportAnimatedSvg } from './animated-svg-export'
 import { exportStaticSvg } from './svg-export'
 import { readSvgFile, serializeSvgFile } from './svg-file'
 
-/** The saved file without the editor's metadata: what other apps see. */
+/** The saved file without the editor's metadata, one line: what other apps see. */
 function artwork(project: Project): string {
-  return serializeSvgFile(project).replace(/<metadata>.*<\/metadata>/, '')
+  return serializeSvgFile(project)
+    .replace(/\n *<metadata>\s*<gladoffice:svg [\s\S]*?<\/gladoffice:svg>\s*<\/metadata>/, '')
+    .replace(/>\n\s*</g, '><')
 }
 
 function projectOf(...nodes: SceneNode[]): Project {

@@ -303,6 +303,10 @@ export default {
   'export.close': 'Exportvenster sluiten',
   'export.format': 'Exportindeling',
   'export.animatedSvg': 'Geanimeerde SVG',
+  'export.optimizedSvg': 'Geoptimaliseerde SVG',
+  'io.svg.markupDiffers':
+    'De markup van deze tekening wijkt af van de eigen kopie van de editor (gewijzigd in een andere app of samengevoegd met git). De editor heeft zijn eigen kopie geopend, zodat de animatie behouden blijft. Bij opslaan wordt de markup overschreven.',
+  'io.svg.openMarkup': 'Toch de markup openen',
   'export.staticSvg': 'Statische SVG',
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
@@ -535,8 +539,6 @@ export default {
   'io.svg.scriptSaved': 'Het eigen script van het bestand wordt mee opgeslagen.',
   'io.lottie.imported': 'Lottie-animatie geïmporteerd.',
   'io.lottie.previewOriginal': 'Voorbeeld van originele animatie',
-  'io.svg.changedOutside':
-    'Dit bestand is in een andere app gewijzigd, dus het is geopend vanuit de tekening en de tijdlijnanimatie is verwijderd.',
 
   'io.lottie.nonNumericAnimation':
     'Animatie “{property}” op knooppunt “{node}” bevat een niet-numerieke waarde en is overgeslagen.',

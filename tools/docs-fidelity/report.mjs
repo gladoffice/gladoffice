@@ -53,16 +53,46 @@ export function pageCounts(results) {
   }
 }
 
+/**
+ * How both page counts compare with Word's own (`wordPages`: the pagination corpus's baseline,
+ * or the file's page-turn markers, see docx.mjs), over the files that have all three counts.
+ */
+export function wordPageCounts(results) {
+  const all = results.filter(
+    (r) =>
+      Number.isInteger(r.wordPages) && Number.isInteger(r.loPages) && Number.isInteger(r.ourPages),
+  )
+  const side = (pages) => {
+    const exact = all.filter((r) => pages(r) === r.wordPages).length
+    return {
+      exact,
+      offByOne: all.filter((r) => Math.abs(pages(r) - r.wordPages) === 1).length,
+      exactShare: all.length ? round(exact / all.length, 3) : null,
+    }
+  }
+  return {
+    files: all.length,
+    fromBaseline: all.filter((r) => r.wordSource === 'baseline').length,
+    fromMarkers: all.filter((r) => r.wordSource === 'markers').length,
+    ours: side((r) => r.ourPages),
+    lo: side((r) => r.loPages),
+  }
+}
+
 /** Statistics of one group of results. */
 export function groupStats(results) {
   const scored = results.filter((r) => typeof r.score === 'number')
   const scores = scored.map((r) => r.score)
   const text = results.map((r) => r.text).filter(Boolean)
+  const word = wordPageCounts(results)
   return {
     files: results.length,
     scored: scored.length,
     failed: results.filter((r) => r.errors?.length && typeof r.score !== 'number').length,
     pageCountExact: pageCounts(results).exactShare,
+    wordFiles: word.files,
+    oursWordExact: word.ours.exactShare,
+    loWordExact: word.lo.exactShare,
     scoreMean: round(mean(scores)),
     scoreMedian: round(median(scores)),
     scoreP10: round(quantile(scores, 0.1)),
@@ -97,6 +127,9 @@ export function summarize(results) {
     overall: {
       ...groupStats(results),
       pageCounts: pageCounts(results),
+      wordPageCounts: wordPageCounts(results),
+      deletionsHidden: results.filter((r) => r.loDeletionsHidden).length,
+      loFonts: tally(results.flatMap((r) => r.loFonts ?? [])),
       errorsByStage: tally(errors.map((e) => e.stage)),
       errorClasses: tally(errors.map((e) => `${e.stage}: ${failureClass(e.message)}`)),
       unsettled: results.filter((r) => r.settled === false).length,
@@ -141,11 +174,11 @@ const groupTable = (title, groups) =>
   [
     `## ${title}`,
     '',
-    '| group | files | scored | pages equal | score | median | p10 | ssim | ink F1 | words found | same page | dx med | dy med |',
-    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+    '| group | files | scored | pages equal | Word pages | ours = Word | LO = Word | score | median | p10 | ssim | ink F1 | words found | same page | dx med | dy med |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
     ...Object.entries(groups).map(
       ([key, g]) =>
-        `| ${key} | ${g.files} | ${g.scored} | ${pct(g.pageCountExact)} | ${num(g.scoreMean)} | ${num(g.scoreMedian)} | ${num(g.scoreP10)} | ${num(g.ssimMean)} | ${num(g.inkF1Mean)} | ${pct(g.recallMedian)} | ${pct(g.samePageMedian)} | ${num(g.dxMedian)} | ${num(g.dyMedian)} |`,
+        `| ${key} | ${g.files} | ${g.scored} | ${pct(g.pageCountExact)} | ${g.wordFiles} | ${pct(g.oursWordExact)} | ${pct(g.loWordExact)} | ${num(g.scoreMean)} | ${num(g.scoreMedian)} | ${num(g.scoreP10)} | ${num(g.ssimMean)} | ${num(g.inkF1Mean)} | ${pct(g.recallMedian)} | ${pct(g.samePageMedian)} | ${num(g.dxMedian)} | ${num(g.dyMedian)} |`,
     ),
     '',
   ].join('\n')
@@ -160,6 +193,15 @@ export function summaryMarkdown(summary, worst) {
     '',
     `Page counts, ours against LibreOffice (${o.pageCounts.files} files with both): ${o.pageCounts.exact} equal (${pct(o.pageCounts.exactShare)}), ${o.pageCounts.offByOne} off by one, ${o.pageCounts.oursMore} ours more, ${o.pageCounts.oursFewer} ours fewer. Time per file ${num(o.msMean)} ms mean, ${num(o.msP90)} ms p90.`,
     '',
+    `Page counts against Word's own (${o.wordPageCounts.files} files with all three counts: ${o.wordPageCounts.fromBaseline} from the pagination corpus's Word baseline, ${o.wordPageCounts.fromMarkers} from the file's page-turn markers, a lower bound): ours equal ${o.wordPageCounts.ours.exact} (${pct(o.wordPageCounts.ours.exactShare)}), off by one ${o.wordPageCounts.ours.offByOne}; LibreOffice equal ${o.wordPageCounts.lo.exact} (${pct(o.wordPageCounts.lo.exactShare)}), off by one ${o.wordPageCounts.lo.offByOne}.`,
+    '',
+    `Reference set-up: ${o.deletionsHidden} files with tracked deletions were converted from a copy that hides them (the editor's Simple Markup). Fonts in LibreOffice's PDFs (files): ${
+      Object.entries(o.loFonts)
+        .slice(0, 12)
+        .map(([name, n]) => `${name} ${n}`)
+        .join(', ') || 'not recorded'
+    }.`,
+    '',
     '## Errors',
     '',
     ...(Object.keys(o.errorClasses).length
@@ -171,11 +213,11 @@ export function summaryMarkdown(summary, worst) {
     groupTable('By Office version', summary.byApplicationVersion),
     '## Worst files',
     '',
-    '| score | path | pages LO / ours | flags |',
+    '| score | path | pages LO / ours / Word | flags |',
     '| ---: | --- | ---: | --- |',
     ...worst.map(
       (r) =>
-        `| ${r.score} | ${r.path} | ${r.loPages ?? ''} / ${r.ourPages ?? ''} | ${(r.flags ?? []).join(', ')} |`,
+        `| ${r.score} | ${r.path} | ${r.loPages ?? ''} / ${r.ourPages ?? ''} / ${r.wordPages ?? ''} | ${(r.flags ?? []).join(', ')} |`,
     ),
     '',
   ].join('\n')
@@ -191,7 +233,7 @@ const esc = (value) =>
 export function worstHtml(worst, pageCountWorst) {
   const card = (r) => `<article>
 <h3>${esc(r.score ?? '')} <span>${esc(r.path)}</span></h3>
-<p>pages LO ${esc(r.loPages)} / ours ${esc(r.ourPages)}${r.wordPages ? ` / Word ${esc(r.wordPages)}` : ''}; worst page ${esc(r.worstPage ?? '')}; ssim ${esc(r.ssim ?? '')}, ink F1 ${esc(r.inkF1 ?? '')}${r.text ? `; words found ${esc(pct(r.text.recall))}, same page ${esc(pct(r.text.samePage))}, dy ${esc(r.text.dyMed)} px` : ''}</p>
+<p>pages LO ${esc(r.loPages)} / ours ${esc(r.ourPages)}${r.wordPages ? ` / Word ${esc(r.wordPages)}${r.wordSource ? ` (${esc(r.wordSource)})` : ''}` : ''}; worst page ${esc(r.worstPage ?? '')}; ssim ${esc(r.ssim ?? '')}, ink F1 ${esc(r.inkF1 ?? '')}${r.text ? `; words found ${esc(pct(r.text.recall))}, same page ${esc(pct(r.text.samePage))}, dy ${esc(r.text.dyMed)} px` : ''}</p>
 <p class="flags">${esc((r.flags ?? []).join(', '))}</p>
 ${r.image ? `<img src="${esc(r.image)}" alt="LibreOffice, ours, difference: ${esc(r.path)}" loading="lazy">` : '<p class="none">no picture (a side has no such page)</p>'}
 </article>`

@@ -299,6 +299,10 @@ export default {
   'export.close': '내보내기 대화 상자 닫기',
   'export.format': '내보내기 형식',
   'export.animatedSvg': '애니메이션 SVG',
+  'export.optimizedSvg': '최적화된 SVG',
+  'io.svg.markupDiffers':
+    '이 그림의 마크업이 편집기용 사본과 다릅니다. 다른 앱에서 수정되었거나 git으로 병합되었을 수 있습니다. 편집기용 사본을 열었으므로 애니메이션이 유지됩니다. 저장하면 마크업을 다시 작성합니다.',
+  'io.svg.openMarkup': '마크업으로 다시 열기',
   'export.staticSvg': '정적 SVG',
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
@@ -526,8 +530,6 @@ export default {
   'io.svg.scriptSaved': '파일 자체의 스크립트가 함께 저장됩니다.',
   'io.lottie.imported': 'Lottie 애니메이션을 가져왔습니다.',
   'io.lottie.previewOriginal': '원본 애니메이션 미리 보기',
-  'io.svg.changedOutside':
-    '이 파일이 다른 애플리케이션에서 변경되어 그림을 기준으로 열렸으며, 타임라인 애니메이션은 삭제되었습니다.',
 
   'io.lottie.nonNumericAnimation':
     '노드 “{node}”의 애니메이션 “{property}”에 숫자가 아닌 값이 있어 건너뛰었습니다.',

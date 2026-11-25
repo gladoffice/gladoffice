@@ -23,8 +23,8 @@ export const ROUTES: Record<string, readonly string[]> = {
   ods: ['xlsx'],
   md: ['docx', 'html', 'epub'],
   markdown: ['docx', 'html', 'epub'],
-  docx: ['md', 'html', 'epub'],
-  xlsx: ['csv'],
+  docx: ['md', 'html', 'epub', 'gladdoc'],
+  xlsx: ['csv', 'gladsheet'],
   xlsm: ['csv'],
   // music (docs/spec/music.md, Command line and MCP)
   gladmusic: ['musicxml', 'mid', 'abc'],
@@ -59,6 +59,10 @@ export function allRoutes(withBeta = FEATURE_BETA_FORMATS): Record<string, reado
   for (const table of [ROUTES, ...EXPORT_AREAS.map((a) => a.routes)])
     for (const [from, tos] of Object.entries(table))
       if (formatShown(from, withBeta)) all[from] = [...new Set([...(all[from] ?? []), ...tos])]
+  // a .gladdoc is decoded to its docx first: the docx targets, and the docx itself; a
+  // .gladsheet to its xlsx
+  all.gladdoc = ['docx', ...all.docx!.filter((to) => to !== 'gladdoc')]
+  all.gladsheet = ['xlsx', ...all.xlsx!.filter((to) => to !== 'gladsheet')]
   return all
 }
 
@@ -93,9 +97,15 @@ export const convertCommand: CommandDef = {
     {
       name: 'out',
       value: 'path',
-      description: 'output file or folder (default: beside it)',
+      description:
+        'output file or folder (default: beside it); `convert <file> <output>` without --to takes the format from the output',
     },
     { name: 'force', description: 'overwrite the output file' },
+    {
+      name: 'folder',
+      description:
+        'gladdoc, gladsheet: write the folder form (also when the output ends in / or is a folder)',
+    },
     { name: 'password', value: 'pw', description: 'password for an encrypted PDF' },
     {
       name: 'sheet',
@@ -130,6 +140,12 @@ export const convertCommand: CommandDef = {
     },
     // svg → pdf, png (docs/spec/svg-editor.md, Samples, (f))
     { name: 'time', value: 'ms', description: 'svg→pdf/png: the moment drawn (default 0)' },
+    // svg → svg (docs/spec/svg-editor.md, Optimized SVG)
+    {
+      name: 'svgo',
+      value: 'json|file',
+      description: "svg→svg: the Optimized SVG's options (the Export dialog's names) as JSON",
+    },
     {
       name: 'quality',
       value: 'n|medium|high|very-high',

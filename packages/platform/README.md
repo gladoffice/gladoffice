@@ -30,6 +30,10 @@ Autosave never writes to the user's physical document and never overwrites the l
 
 Browser storage is origin-local, quota-limited and can be evicted or cleared. Private browsing may prevent persistence. GladOffice does not request persistent storage permission silently. A user-visible storage error means the app must keep the editor open and offer Save As/download. These local copies are convenience recovery, not a backup guarantee. No API keys are stored by this package automatically; AI code must apply the user's explicit key-storage choice.
 
+`./json-lines` (`formatJsonLines`) writes JSON laid out for git's line diffs: keys in a fixed
+order, a small object on one line, a larger one a field per line, chosen lists always an item
+per line. The SVG editor's saved file uses it (docs/spec/svg-editor.md, Git-friendly layout).
+
 Small preferences in localStorage go through `./local-pref` (`readLocalPref`,
 `writeLocalPref`, `removeLocalPref`): blocked storage reads as unset and a write lasts for the
 visit, never an error.
@@ -40,6 +44,20 @@ visit, never an error.
 `./format-categories` says which category a file format is in, the categories' order, other
 spellings (`canonical`) and a conversion map's boxes (`mapGroups`); the Knowledge site and
 Batch convert's formats map share it (10.8).
+
+## Package folders
+
+`@gladoffice/platform/package-folder` (docs/spec/gladdoc.md, Package folders): a ZIP package
+whose first entry is a stored `mimetype` (`.gladdoc`, `.glad`) as the files of a folder.
+`readPackageFolder(dir)` and `writePackageFolder(dir, files)` (only changed entries written,
+entries no longer present removed, dot-files never touched) over `PackageDirectory`;
+`fsaDirectory(handle)` adapts a File System Access directory handle, and the desktop app's
+`showDirectoryPicker` (tauri.ts) gives one over native commands confined to the picked
+folder. `packPackage` / `unpackPackage` are the ZIP form; `prepareSaveFolder` chooses where a
+folder Save As writes without ever writing into an unrelated folder. The platform's
+`files.save(file, { saveAs: true, folder: true })` and `files.openHandles([directoryHandle])`
+use them, so editors only ever see the ZIP bytes; `files.canSaveFolders()` says whether
+folders can be written here.
 
 ## Animated images
 

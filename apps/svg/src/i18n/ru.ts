@@ -303,6 +303,10 @@ export default {
   'export.close': 'Закрыть диалог экспорта',
   'export.format': 'Формат экспорта',
   'export.animatedSvg': 'Анимированный SVG',
+  'export.optimizedSvg': 'Оптимизированный SVG',
+  'io.svg.markupDiffers':
+    'Разметка изображения отличается от копии редактора после правок в другом приложении или слияния в git. Открыта копия редактора с сохранённой анимацией. При сохранении разметка будет перезаписана.',
+  'io.svg.openMarkup': 'Открыть из разметки',
   'export.staticSvg': 'Статичный SVG',
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
@@ -533,8 +537,6 @@ export default {
   'io.svg.scriptSaved': 'Собственный скрипт файла сохраняется вместе с ним.',
   'io.lottie.imported': 'Анимация Lottie импортирована.',
   'io.lottie.previewOriginal': 'Просмотр исходной анимации',
-  'io.svg.changedOutside':
-    'Этот файл был изменён в другом приложении, поэтому он открыт по рисунку, а анимация на временной шкале удалена.',
 
   'io.lottie.nonNumericAnimation':
     'Анимация «{property}» у объекта «{node}» содержит нечисловое значение и пропущена.',

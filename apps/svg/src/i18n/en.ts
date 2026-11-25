@@ -341,6 +341,7 @@ export const en = {
   'export.close': 'Close export dialog',
   'export.format': 'Export format',
   'export.animatedSvg': 'Animated SVG',
+  'export.optimizedSvg': 'Optimized SVG',
   'export.staticSvg': 'Static SVG',
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
@@ -563,8 +564,9 @@ export const en = {
   'io.svg.scriptSaved': "The file's own script is saved with it.",
   'io.lottie.imported': 'Lottie animation imported.',
   'io.lottie.previewOriginal': 'Preview original animation',
-  'io.svg.changedOutside':
-    'This file was changed in another app, so it opened from its drawing and its timeline animation was dropped.',
+  'io.svg.markupDiffers':
+    "This drawing's markup differs from the editor's own copy (changed in another app or merged by git). It opened from the editor's copy, so its animation is kept; saving rewrites the markup.",
+  'io.svg.openMarkup': 'Open the markup instead',
 
   'io.lottie.nonNumericAnimation':
     'Animation “{property}” on node “{node}” contains a non-numeric value and was skipped.',

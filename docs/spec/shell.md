@@ -893,7 +893,8 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         then the format a new file saves as, then the rest), then the formats File › Open
         with gives it (`openWithChoices`: Docs `.md .html .txt`, Image `.svg`, Audio a
         video's sound…), then what only its own File › Import reads (`imports`: the SVG
-        editor's Lottie `.lottie` and `.json`, which the shell never routes to it). Open-only
+        editor's Lottie `.lottie` and `.json`, Music's MusicXML saved as `.xml`, which the shell
+        never routes to them; owner decision, 2026-11-25, for `.xml`). Open-only
         formats (templates, `.pages`, `.xlsb`, `.mxl`, HEIC and camera RAW…) are listed too.
         A card may name fewer (`opens` on its `homeCardRegistry` entry): Website & App and
         Video open `.glad` only, since Visio and Publisher files open as a design.
@@ -904,41 +905,61 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
       - **Exports**: every other format the editor writes (`exports` on the card's
         `homeCardRegistry` entry): lossy copies, formats that reopen elsewhere, and its
         Export menus. A Save As format the editor's list marks `export: true` or `lossy`
-        (Sheets' `.csv`, Docs' `.md`, Image's `.ico`, the 3D editor's `.obj`) is an export.
+        (Sheets' `.csv`, Docs' `.md`, Image's `.ico`, the 3D editor's `.obj`, Code & Text's data
+        and subtitle conversions) is an export. Rule (owner decision, 2026-11-25): a format
+        that a conversion can lose data in is an export, and its in-place save (the opened
+        file of that format saved back) is not listed separately under Saves: Code & Text's
+        `.json .yaml .toml .xml .csv .srt .vtt` are exports only, since each conversion drops
+        comments, value types or cue numbers from some source. The SVG editor's `.svg` stays
+        the one `alsoSaved` exception below: its Save writes the `.svg` losing nothing, and
+        Optimized SVG is a separate, lossy writer of the same extension, so `.svg` is in both
+        lists, on Home's tooltip and on the Knowledge app page alike.
         Bundles written as a `.zip` (picture sets, HyperFrames and Remotion projects, a
         frame sequence) are left out: a list names file formats, and `.zip` is the Archive
         viewer's. Dedicated converters (Batch convert's picture batch, the PDF editor's Make
         PDF) are not an editor's own.
-      - Saves and Exports never share a format; Opens may overlap both. Every format listed
+      - Saves and Exports never share a format, except an export a card names in `alsoSaved`
+        (a different writer of the same extension, listed in both: the SVG editor's Optimized
+        SVG `.svg`, which drops the model its Save keeps; owner, 2026-11-24); Opens may
+        overlap both. Every format listed
         has a real reader or writer: the conversion table (`@gladoffice/platform/conversions`,
-        generated from each editor's Save As and Export lists) for writers, `kindRegistry`,
+        generated from each editor's Save As and Export lists) for writers (a target only for
+        its own extension, such as Code & Text's `tsv` with `from: ["tsv"]`, is the opened
+        file saved in place and writes no other file as that format), `kindRegistry`,
         `openWithChoices` and `imports` for readers; the few writers the table cannot hold
-        (dialog-only exports: the SVG editor's PNG and PDF, the 3D editor's Render image) are
+        (dialog-only exports: the SVG editor's PNG and PDF, the 3D editor's Render image and Export video) are
         named in the test with their reason.
       - Per editor (Alpha):
 
         | Card | Opens | Saves | Exports |
         | --- | --- | --- | --- |
-        | Document | `.docx .docm .dotx .dotm .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .doc .odt .rtf` | `.pdf .html .png .md .txt .epub` |
-        | Spreadsheet | `.xlsx .xlsm .csv .tsv .xls .ods .xltx .xltm .xlsb .numbers .json` | `.xlsx .xlsm .xls .ods` | `.pdf .csv .tsv .html .json` |
+        | Document | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf` | `.pdf .html .png .md .txt .epub` |
+        | Spreadsheet | `.xlsx .xlsm .csv .tsv .gladsheet .xls .ods .xltx .xltm .xlsb .numbers .json` | `.xlsx .xlsm .gladsheet .xls .ods` | `.pdf .csv .tsv .html .json` |
         | Presentation | `.pptx .glad .pptm .ppsx .ppt .potx .odp .key` | `.pptx .glad .pptm .ppsx .ppt .odp` | `.pdf .html .mp4 .png .jpg .svg .webm .gif .apng .webp .docx` |
         | Design | `.glad .vsdx .vsd .pub` | `.glad` | `.png .jpg .pdf .svg .html .pptx .docx .mp4 .webm .gif .apng .webp` |
         | Website & App | `.glad` | `.glad` | `.html .png .pdf .jpg .svg` |
         | Video | `.glad` | `.glad` | `.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg` |
         | PDF | `.pdf` | `.pdf` | `.docx .pptx .xlsx .png .jpg .txt` |
         | Image | the image formats, HEIC, JPEG XL, camera RAW, `.svg` | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga` | `.ico` |
-        | SVG Vector | `.svg .lottie .json` | `.svg` | `.png .pdf .json .lottie .mp4 .webm .gif` |
-        | Code & Text | its text formats, `.csv .tsv` | its text formats | `.docx .epub .csv .tsv` |
-        | Music | `.musicxml .gladmusic .mid .mxl .abc` | `.gladmusic` | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png` |
+        | SVG Vector | `.svg .lottie .json` | `.svg` | `.png .pdf .svg .json .lottie .mp4 .webm .gif` (`.svg`: Optimized SVG) |
+        | Code & Text | its text formats, `.csv .tsv` | its text formats but the exports | `.docx .epub .json .yaml .toml .xml .csv .srt .vtt` |
+        | Music | `.musicxml .gladmusic .mid .mxl .abc .xml` | `.gladmusic` | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png` |
         | Audio | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v` | `.mp3 .wav .m4a .flac .ogg .opus` | none |
-        | 3D (off in Alpha) | `.glb .gltf .obj .stl` | `.glb` | `.obj .stl .png .jpg .webp` |
+        | 3D (off in Alpha) | `.glb .gltf .obj .stl` | `.glb` | `.obj .stl .png .jpg .webp .mp4 .webm .gif` |
 
         Music saves `.gladmusic` only: an opened MusicXML, MIDI or ABC file becomes a new
         `.gladmusic` song, and those formats are written by Export (`apps/music/src/formats.ts`).
+
+        A viewer (no Home card; its Knowledge app page) opens its kind's extensions, saves
+        nothing and exports what its Save As converts to, plus what its own controls write
+        outside Save As (`alsoExports` on its `kindRegistry` entry): the Video viewer's Save
+        frame as PNG, so it exports `.webm .mp4 .gif .png` (owner decision, 2026-11-25).
     - **Start bubble, Opens**: the card's Opens list.
     - **End bubble, Saves and exports**: the card's Exports, then its Saves (owner
-      correction, 2026-11-24: the visible start does not repeat the Opens bubble). A card
-      with neither shows only the start bubble.
+      correction, 2026-11-24: the visible start does not repeat the Opens bubble), each
+      format once: a format in both (an `alsoSaved` export, the SVG card's `.svg`) shows at
+      its first place, while the tooltip names it on both lines. A card with neither shows
+      only the start bubble.
     - **Actions** (owner decision, 2026-10-29: both bubbles create, replacing
       2026-10-27's start bubble that opened the system file picker): clicking, pressing
       Enter or Space, or a short touch/pen tap on either bubble creates a new document
@@ -3460,6 +3481,20 @@ it starts with Open and Open with.
    unsaved changes first), as the editor-choice strip does (`reopenIn`), and remembers the
    choice for the format in the same `localStorage['gladoffice-<format>-editor']` key.
    A document of a format with one editor, and a new document, shows no Open with.
+4. **Open folder…**, directly under Open… (owner decision, 2026-11-24), **in the desktop app
+   only** (`Platform.app === 'desktop'`): the app's folder dialog (`pick_folder`), and the
+   picked folder opens as a package through `@gladoffice/platform/package-folder`
+   ([gladdoc.md](gladdoc.md), Folder form): a `.gladdoc` folder now, any package whose
+   `mimetype` the package-folder code accepts. A folder that is not a package shows the
+   notice `errorNotAPackage`; a closed dialog does nothing. A browser never lists it, even
+   where `showDirectoryPicker` exists: there a folder opens by dropping it on the window and
+   from Recent files. The row is the shell's offer (`FileMenuOffer.openFolder`, the label in
+   the interface language, as Version history), so the File menu holds no string of it and an
+   editor on its own shows no row. Acceptance: `File lists Open folder… under Open only when
+   the shell offers it` (`packages/ui/tests/file-menu.test.ts`), `the File menu offers Open
+   folder… only in the desktop app` (`apps/web/tests/workspace-file-menu.test.ts`), `Open folder
+   opens a package folder and says when a folder is not one`
+   (`packages/platform/tests/platform-folders.test.ts`).
 
 The editors per format, the first being the default, are one list,
 `editorChoices` in `apps/web/src/file-kind.ts` (editors/code-text.md, Code & Text › Editor choice):

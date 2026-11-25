@@ -49,6 +49,7 @@ export {
   openFilesIn,
   openFromSystem,
   acceptDroppedFiles,
+  acceptDroppedFolders,
 } from './workspace/open'
 export {
   refreshRecent,

@@ -248,6 +248,61 @@ test('an SVG exports to dotLottie with its manifest', async ({ page }, testInfo)
   expect(lottie).toMatchObject({ fr: project.fps, w: project.width, h: project.height })
 })
 
+test('the Optimized SVG keeps the bone animation playing and drops the editor model', async ({
+  page,
+}, testInfo) => {
+  const dialog = await openExport(page)
+  const exported = await exportAs(page, dialog, 'Optimized SVG', testInfo)
+  expect(exported.name).toBe('rig-optimized.svg')
+  const markup = exported.bytes.toString('utf8')
+  expect(markup).toContain('@keyframes')
+  expect(markup).not.toMatch(/<metadata|gladoffice|data-name/)
+  // the options panel came with the tab; Advanced is collapsed until opened
+  await expect(dialog.getByText('Precision', { exact: true })).toBeVisible()
+  await expect(dialog.locator('[data-plugin="collapseGroups"] input')).toBeHidden()
+
+  // the same moments look the same as the Animated SVG's
+  const animated = (await exportAs(page, dialog, 'Animated SVG', testInfo)).bytes.toString('utf8')
+  const viewer = await page.context().newPage()
+  const shot = async (svg: string, ms: number) => {
+    await viewer.setContent(`<!doctype html><html><body style="margin:0">${svg}</body></html>`)
+    await viewer.evaluate((t) => {
+      for (const a of document.getAnimations()) {
+        a.pause()
+        a.currentTime = t
+      }
+    }, ms)
+    return viewer.locator('svg').first().screenshot()
+  }
+  /** the share of pixels that differ clearly between two screenshots */
+  const differing = (a: Buffer, b: Buffer) =>
+    viewer.evaluate(
+      async ([one, two]) => {
+        const pixels = async (base64: string) => {
+          const bitmap = await createImageBitmap(
+            await (await fetch(`data:image/png;base64,${base64}`)).blob(),
+          )
+          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+          const context = canvas.getContext('2d')!
+          context.drawImage(bitmap, 0, 0)
+          return context.getImageData(0, 0, bitmap.width, bitmap.height).data
+        }
+        const [x, y] = [await pixels(one!), await pixels(two!)]
+        if (x.length !== y.length) return 1
+        let off = 0
+        for (let i = 0; i < x.length; i += 4)
+          if (Math.max(...[0, 1, 2, 3].map((k) => Math.abs(x[i + k]! - y[i + k]!))) > 40) off += 1
+        return off / (x.length / 4)
+      },
+      [a.toString('base64'), b.toString('base64')],
+    )
+  for (const ms of [250, 750]) {
+    const [a, b] = [await shot(animated, ms), await shot(markup, ms)]
+    expect(await differing(a, b), `${ms} ms`).toBeLessThan(0.005)
+  }
+  await viewer.close()
+})
+
 test("the exported animated SVG's computed part matrices match the sampler at several times", async ({
   page,
 }, testInfo) => {

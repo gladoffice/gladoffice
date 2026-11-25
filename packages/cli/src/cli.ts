@@ -8,6 +8,8 @@ import { flagBool, parseArgs, type ParsedArgs } from './args'
 import { appendAudit } from './audit'
 import { convertCommand } from './commands/convert'
 import { docsCommand } from './commands/docs'
+import { gladdocCommand } from './commands/gladdoc'
+import { gladsheetCommand } from './commands/gladsheet'
 import { exportCommand } from './commands/export'
 import { createCommand } from './commands/create'
 import { designCommand } from './commands/design'
@@ -79,6 +81,8 @@ export function defaultRegistry(
     .register(slidesCommand)
     .register(sheetCommand)
     .register(docsCommand)
+    .register(gladdocCommand)
+    .register(gladsheetCommand)
     .register(designCommand)
     .register(textCommand)
     .register(musicCommand)

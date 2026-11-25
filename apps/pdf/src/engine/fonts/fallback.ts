@@ -31,7 +31,7 @@ import {
 } from '../text/config';
 import { parseTrueTypeCmap } from '../text/charcode/CmapResolver';
 import { isBoldFamily, nearestStandardFont } from '../text/util/fontFamily';
-import { sha256Hex } from '../text/util/sha256';
+import { sha256Hex } from '@gladoffice/platform/sha256';
 
 /** The GladOffice families behind the regional CJK fallback. */
 export const REGIONAL_FAMILIES = {

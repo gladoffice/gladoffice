@@ -43,6 +43,7 @@
     "@gladoffice/image-editor": "*",
     "@gladoffice/docs-core": "*",
     "@gladoffice/fonts": "*",
+    "@gladoffice/gladdoc": "*",
     "@gladoffice/markdown-docx": "*",
     "@gladoffice/office-convert": "*",
     "@gladoffice/ooxml-repair": "*",

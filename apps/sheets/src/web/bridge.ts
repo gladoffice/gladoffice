@@ -15,9 +15,11 @@ import { captureDisplayFrame } from './screen-capture'
 import { showConversionProgress } from './convert-progress'
 import { getLang, t } from '../renderer/i18n/locale'
 import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
+import { GLADSHEET_MIMETYPE, isGladsheetPackage } from '@gladoffice/platform/zip-head'
 import type { DelimitedFormat } from '../renderer/csv-export'
 import {
   CONVERTED_TYPES,
+  GLADSHEET_FOLDER,
   convertThrough,
   isConvertedFormat,
   loadOfficeConvert,
@@ -45,6 +47,9 @@ const MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 // planning, PivotTable parsing and printing load on first use (editors.md, First open).
 const csvImport = () => import('@gladoffice/xlsx-gateway/gateway/csv-import')
 const printing = () => import('./print-pages')
+/** A `.gladsheet` by its name, or a misnamed one by its stored `mimetype` (gladsheet.md). */
+const isGladsheet = (file: Pick<OfficeFile, 'name' | 'bytes'>) =>
+  /\.gladsheet$/i.test(file.name) || isGladsheetPackage(file.bytes)
 
 /**
  * The GladOffice fonts a read range names, loaded before it paints (docs/spec/fonts.md,
@@ -93,6 +98,13 @@ async function importable(
   const stem = file.name.replace(/\.[^.]+$/, '')
   let bytes: Uint8Array | undefined
   let csv: CsvSource | undefined
+  // a .gladsheet opens as the Excel package it holds, itself (its id and name, so Save
+  // writes a .gladsheet again); the codec loads only now (docs/spec/gladsheet.md)
+  if (isGladsheet(file)) {
+    const { openGladsheet } = await import('./gladsheet-format')
+    const { xlsx, review } = openGladsheet(file.bytes)
+    return { file: { ...file, bytes: xlsx }, review }
+  }
   if (isConvertedFormat(extension)) {
     const converted = await toXlsx(file.bytes, extension)
     if (converted && (await keeps(extension))) return { file: { ...file, bytes: converted } }
@@ -142,6 +154,8 @@ interface CsvSource {
 interface Source {
   file: OfficeFile
   csv?: CsvSource | undefined
+  /** a merged .gladsheet's cells to review (docs/spec/gladsheet.md, The check on open) */
+  review?: string[]
 }
 
 type Session = {
@@ -300,7 +314,7 @@ export async function createSheetsBridge(
   let lastRepair: { from: Uint8Array; changed: Uint8Array | undefined } | undefined
   /** The bytes a split save started from, until its last phase. */
   let splitSaveOriginal: Uint8Array | undefined
-  const open = async ({ file, csv }: Source, isNew = false): Promise<Session> => {
+  const open = async ({ file, csv, review }: Source, isNew = false): Promise<Session> => {
     let raw: Record<string, unknown>
     if (csv) {
       const opened = await client.openCsv<Record<string, unknown>>(
@@ -316,6 +330,7 @@ export async function createSheetsBridge(
         ...(opened.truncatedColumns ? { truncatedColumns: true } : {}),
       }
     } else raw = await client.open<Record<string, unknown>>(file.bytes, file.name, 'en')
+    if (review?.length) raw = { ...raw, reviewCells: review }
     const metadata = await workbookMetadata(raw, file, isNew)
     const session = {
       file,
@@ -359,6 +374,13 @@ export async function createSheetsBridge(
     services.dispose()
     throw error
   }
+
+  /**
+   * A tab opened from a .gladsheet saves one again, encoded with the files it opened or
+   * last saved as `previous`, so its ids carry over (docs/spec/gladsheet.md, Save).
+   */
+  let gladsheetSaved =
+    context.file?.bytes.byteLength && isGladsheet(context.file) ? context.file.bytes : undefined
 
   // The live viewport and cumulative journal continue to address this original
   // session. A snapshot session exists only for the second phase of a split save
@@ -624,6 +646,10 @@ export async function createSheetsBridge(
     const { id, name, mimeType } = detail.file
     current.file = { ...current.file, id, name, mimeType }
     serializedFile = { ...serializedFile, id, name, mimeType }
+    // the .gladsheet as written: the next save carries its ids
+    const { bytes } = detail.file
+    if (bytes instanceof Uint8Array && isGladsheetPackage(bytes))
+      gladsheetSaved = bytes
   }
   window.addEventListener('gladoffice-save-complete', saved)
   /** The workbook as xlsx (or xlsm) bytes, from the renderer's save path. */
@@ -675,10 +701,16 @@ export async function createSheetsBridge(
      */
     save: async (options?: EditorSaveOptions): Promise<EditorCapture> => {
       let switchToXlsx = false
-      const own = current.file.name.split('.').pop()?.toLowerCase()
+      const own = gladsheetSaved
+        ? 'gladsheet'
+        : current.file.name.split('.').pop()?.toLowerCase()
       let target =
         options?.format ??
-        (isConvertedFormat(own) || isTextFormat(own) ? own : packageFormat(current.file.name))
+        (own === 'gladsheet' || isConvertedFormat(own) || isTextFormat(own)
+          ? own
+          : packageFormat(current.file.name))
+      // the folder form of .gladsheet is encoded as .gladsheet; the shell writes the folder
+      if (target === GLADSHEET_FOLDER) target = 'gladsheet'
       if (isTextFormat(target)) {
         if (options?.background) target = 'xlsx'
         else {
@@ -730,6 +762,18 @@ export async function createSheetsBridge(
       }
       const file = { ...captured, bytes: repaired }
       const name = `${file.name.replace(/\.[^.]+$/, '')}.${target}`
+      if (target === 'gladsheet') {
+        // a save by the person marks the check's review issues as reviewed; a recovery
+        // copy does not (docs/spec/gladsheet.md, The check on open)
+        const { encodeGladsheet } = await import('./gladsheet-format')
+        return {
+          ...file,
+          name: options?.format ? name : file.name,
+          bytes: encodeGladsheet(file.bytes, gladsheetSaved, !options?.background),
+          mimeType: GLADSHEET_MIMETYPE,
+          lastModified: Date.now(),
+        }
+      }
       if (!isConvertedFormat(target))
         return options?.format || isTextFormat(own)
           ? {
