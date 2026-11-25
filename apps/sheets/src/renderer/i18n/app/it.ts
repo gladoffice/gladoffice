@@ -525,10 +525,10 @@ export const it = {
   appOpenFailed: 'Impossibile aprire la cartella di lavoro.',
   appCsvCut:
     'È stata aperta solo una parte di questo file: un foglio può contenere al massimo 1.048.576 righe e 16.384 colonne.',
-  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetInvalid: 'Impossibile leggere questo foglio di calcolo GladOffice: {details}',
   appGladsheetReview:
-    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
-  appGladsheetReviewMore: '{cells} and {n} more',
+    'Questa cartella di lavoro è stata unita in git. Verifica queste righe e formule: {cells}. Salva la cartella di lavoro per contrassegnarle come verificate.',
+  appGladsheetReviewMore: '{cells} e {n} in più',
   appPageSetupNeedsFile:
     "Apri prima un file XLSX — l'impostazione della pagina viene salvata nel file.",
   appPageSetupRecorded: '{note} — salva con ⌘S.',

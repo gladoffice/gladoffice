@@ -526,10 +526,10 @@ export const es = {
   appOpenFailed: 'No se puede abrir el libro.',
   appCsvCut:
     'Solo se abrió parte de este archivo: una hoja admite como máximo 1.048.576 filas y 16.384 columnas.',
-  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetInvalid: 'No se puede leer este libro de GladOffice: {details}',
   appGladsheetReview:
-    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
-  appGladsheetReviewMore: '{cells} and {n} more',
+    'Este libro se combinó en git. Revisa estas filas y fórmulas: {cells}. Al guardar el libro, se marcan como revisadas.',
+  appGladsheetReviewMore: '{cells} y {n} más',
   appPageSetupNeedsFile:
     'Abre primero un archivo XLSX — la configuración de página se guarda en el archivo.',
   appPageSetupRecorded: '{note} — guarda con ⌘S.',

@@ -250,7 +250,7 @@ export default {
   'Smaller file': 'Меньший размер файла',
   'Print & multi-page': 'Печать и многостраничность',
   'Re-editable .glad': 'Редактируемый .glad',
-  'Macros are not saved in this format.': 'Macros are not saved in this format.',
+  'Macros are not saved in this format.': 'В этом формате макросы не сохраняются.',
   Insert: 'Вставка',
   Edit: 'Правка',
   Arrange: 'Расположение',

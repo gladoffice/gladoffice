@@ -251,7 +251,7 @@ export default {
   'Smaller file': 'Fichier plus léger',
   'Print & multi-page': 'Impression et multipage',
   'Re-editable .glad': 'Fichier .glad modifiable',
-  'Macros are not saved in this format.': 'Macros are not saved in this format.',
+  'Macros are not saved in this format.': 'Les macros ne sont pas enregistrées dans ce format.',
   Insert: 'Insérer',
   Edit: 'Édition',
   Arrange: 'Disposition',
