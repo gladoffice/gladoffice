@@ -747,5 +747,5 @@ export default {
   hiddenDataPictureMetadata: 'البيانات الوصفية للصور',
   hiddenDataExternalLinks: 'ارتباطات بملفات أخرى',
   hiddenDataMacros: 'وحدات الماكرو',
-  hiddenDataEditProperties: 'Edit…',
+  hiddenDataEditProperties: 'تحرير…',
 } satisfies ShellStrings

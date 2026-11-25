@@ -764,5 +764,5 @@ export default {
   hiddenDataPictureMetadata: 'Metadane obrazów',
   hiddenDataExternalLinks: 'Łącza do innych plików',
   hiddenDataMacros: 'Makra',
-  hiddenDataEditProperties: 'Edit…',
+  hiddenDataEditProperties: 'Edytuj…',
 } satisfies ShellStrings

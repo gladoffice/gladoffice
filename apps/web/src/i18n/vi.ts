@@ -754,5 +754,5 @@ export default {
   hiddenDataPictureMetadata: 'Siêu dữ liệu hình ảnh',
   hiddenDataExternalLinks: 'Liên kết đến tệp khác',
   hiddenDataMacros: 'Macro',
-  hiddenDataEditProperties: 'Edit…',
+  hiddenDataEditProperties: 'Chỉnh sửa…',
 } satisfies ShellStrings
