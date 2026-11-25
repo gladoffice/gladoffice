@@ -52,7 +52,6 @@ export const fr = {
     'Document volumineux ({blocks} paragraphes) : ouvert en mode lecture — appuyez sur Échap pour modifier',
   appDocLargeSpellOff:
     'Document volumineux ({blocks} paragraphes) : la vérification orthographique à la saisie est désactivée — activez-la dans Révision › Orthographe',
-  appFontsMissing: 'Polices du document manquantes : {names} (polices de substitution affichées)',
   appNewDocCreated: 'Document vierge créé. Décrivez le contenu à rédiger dans le volet AI.',
   appNewFailed: 'Échec de la création du document : {error}',
   appSaveFailed: "Échec de l'enregistrement : {error}",
@@ -554,6 +553,7 @@ export const fr = {
   appDocsConversionFailed: 'Le document n’a pas pu être converti. Détails : {details}',
   appDocsConverterBadOutput:
     'Le convertisseur de documents n’a pas renvoyé de fichier {format} utilisable.',
+  appDocsGladdocInvalid: 'Impossible de lire ce document GladOffice : {details}',
   appCopyErrorDetails: 'Signaler sur GitHub',
   appExportNoPages: 'L’aperçu des pages ne contient aucune page à exporter.',
   appDocsFileTooLarge: 'Ce fichier est trop volumineux pour être ouvert ici (limite : {limit} Mo).',
@@ -566,4 +566,23 @@ export const fr = {
   appExportEpubCanceled: 'Exportation EPUB annulée',
   appExportEpubFailed: "Échec de l'exportation EPUB : {error}",
   appScRegions: 'Basculer entre la barre supérieure et l’éditeur',
+  appDocPropsMenu: 'Propriétés du document…',
+  appDocPropsTitle: 'Propriétés du document',
+  appFontEmbedOn: 'Incorporer les polices',
+  appFontEmbedList: 'Polices à incorporer',
+  appFontEmbedReading: 'Lecture des polices…',
+  appFontEmbedNone: 'Ce document n’utilise aucune police pouvant être répertoriée.',
+  appFontEmbedHosted: 'Police de GladOffice',
+  appFontEmbedStored: 'Incorporée dans ce fichier',
+  appFontEmbedDevice: 'Installée sur cet appareil',
+  appFontEmbedAccess: 'Autoriser l’accès aux polices de cet appareil',
+  appFontEmbedNoBrowserAccess:
+    'Ce navigateur ne peut pas lire les polices installées. Utilisez Chrome, Edge ou l’application de bureau.',
+  appFontEmbedMetricOnly: 'Affichée avec une police compatible (non incorporée)',
+  appFontEmbedMissing: 'Non installée sur cet appareil',
+  appFontEmbedStar:
+    '* Cette police n’est probablement pas sous licence libre. Il vous revient de vérifier que vous avez le droit de l’incorporer.',
+  appFontEmbedStarDetails:
+    'Certaines polices ne peuvent être incorporées que pour la consultation, ou pas du tout. Word et PowerPoint peuvent alors ouvrir le fichier en lecture seule ou ne pas utiliser la police.',
+  appFontEmbedSubset: 'Uniquement les caractères utilisés',
 } satisfies Record<keyof typeof zh, string>

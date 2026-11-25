@@ -373,6 +373,21 @@ export default {
   'export.text.namesHint': 'File più piccolo. Può apparire diverso dove il font manca.',
   'export.text.notCarried':
     'Mantenuti come nomi di font, quindi altri dispositivi potrebbero mostrare un font diverso: {fonts}',
+  'fontEmbed.list': 'Font da incorporare',
+  'fontEmbed.reading': 'Lettura dei font…',
+  'fontEmbed.none': 'Il documento non usa font che si possano elencare.',
+  'fontEmbed.hosted': 'Font di GladOffice',
+  'fontEmbed.stored': 'Incorporato in questo file',
+  'fontEmbed.device': 'Installato su questo dispositivo',
+  'fontEmbed.allowAccess': 'Consenti l’accesso ai font di questo dispositivo',
+  'fontEmbed.noBrowserAccess':
+    'Questo browser non può leggere i font installati. Usa Chrome, Edge o l’app desktop.',
+  'fontEmbed.metricOnly': 'Visualizzato con un font compatibile (non incorporato)',
+  'fontEmbed.missing': 'Non installato su questo dispositivo',
+  'fontEmbed.star':
+    '* Probabilmente questo font non ha una licenza libera. È tua responsabilità assicurarti di avere il diritto di incorporarlo.',
+  'fontEmbed.starDetails':
+    'Alcuni font si possono incorporare solo per la visualizzazione, altri non si possono incorporare affatto. Word e PowerPoint potrebbero quindi aprire il file in sola lettura o non usare il font.',
 
   'toast.openFailed': 'Impossibile aprire il file.',
   'toast.importLottieFailed': 'Impossibile importare il file Lottie.',

@@ -16,6 +16,15 @@ const PPTX_TYPES: Record<string, string> = {
 }
 export const pptxType = (name: string) =>
   PPTX_TYPES[name.split('.').pop()!.toLowerCase()] ?? PPTX_MIME
+/** Save as type of a `.glad` document: the ZIP file, and the same package as a folder to keep
+ * in git, which the shell offers only where it can write folders (docs/spec/editors/design.md,
+ * The folder form); the editor writes both the same way. Both embed fonts, so the Save As
+ * dialog shows its Embed fonts row (docs/spec/font-embedding.md, 2) */
+export const GLAD_SAVE_FORMATS: SaveFormat[] = [
+  { id: 'glad', extensions: ['glad'], mimeType: GLADOFFICE_MIME, fonts: true },
+  { id: 'glad_folder', extensions: ['glad'], mimeType: GLADOFFICE_MIME, folder: true, fonts: true },
+]
+
 /** Save as type through the converter (docs/spec/editors.md, Save as type) */
 export const CONVERTED_TYPES = {
   ppt: 'application/vnd.ms-powerpoint',
@@ -27,21 +36,36 @@ export type ConvertedFormat = keyof typeof CONVERTED_TYPES
 export const exportsToSlides = (kind: DocKind) => kind === 'deck' || kind === 'design'
 
 /**
- * Save as type of a deck opened from PowerPoint: its own type (pptm and ppsx stay
- * themselves, everything else is pptx), then what the converter writes here
+ * Save as type of a deck opened from PowerPoint: its own type, which embeds fonts (pptm and ppsx stay
+ * themselves, everything else is pptx), a pptm's pptx (without its macros, with the macros
+ * notice when it holds a VBA project: docs/spec/conversions.md, 11), then what the converter
+ * writes here
  */
 export function pptxSaveFormats(
   fileName: string,
   convertible: readonly ConvertedFormat[],
+  macros = false,
 ): SaveFormat[] {
   const native = /\.(pptm|ppsx)$/i.exec(fileName)?.[1]?.toLowerCase() ?? 'pptx'
   return [
-    { id: native, extensions: [native], mimeType: pptxType(fileName) },
+    { id: native, extensions: [native], mimeType: pptxType(fileName), fonts: true },
+    ...(native === 'pptm'
+      ? [
+          {
+            id: 'pptx',
+            extensions: ['pptx'],
+            mimeType: PPTX_MIME,
+            fonts: true as const,
+            ...(macros ? { notice: 'macros' as const } : {}),
+          },
+        ]
+      : []),
     ...convertible.map((id) => ({
       id,
       extensions: [id],
       mimeType: CONVERTED_TYPES[id],
       notice: 'converter' as const,
+      ...(macros ? { macros: true as const } : {}),
     })),
   ]
 }

@@ -40,7 +40,6 @@ import {
   pointInRect,
   type PictureAnchor,
 } from './picture-paste'
-import { startSheetShapeDraw } from './shape-draw'
 import {
   a1RangeRef,
   a1RowRangeRef,
@@ -393,7 +392,14 @@ export function startShapeDraw(ctx: VisualActionContext, shapeType: string): voi
     ctx.setMessage(t('appShapeNeedsFile'))
     return
   }
-  startSheetShapeDraw(runtime, shapeType, (anchor) => insertShapeAtAnchor(ctx, shapeType, anchor))
+  // the draw mode and its shape geometry load with the first shape drawn, not at Sheets' opening
+  void import('./shape-draw').then(
+    ({ startSheetShapeDraw }) =>
+      startSheetShapeDraw(runtime, shapeType, (anchor) =>
+        insertShapeAtAnchor(ctx, shapeType, anchor),
+      ),
+    (error: unknown) => ctx.setMessage(error instanceof Error ? error.message : String(error)),
+  )
 }
 
 /** Insert a gallery shape at an explicit twoCellAnchor (draw-mode commit). */

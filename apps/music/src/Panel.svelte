@@ -228,6 +228,7 @@
     <button
       type="button"
       class="music-sheet-toggle"
+      data-command="music.panelSheet"
       aria-expanded={sheet}
       aria-label={t('panel')}
       title={t('panel')}
@@ -399,6 +400,7 @@
             <button
               type="button"
               class="music-toggle"
+              data-command="music.track.mute"
               aria-pressed={mutedIn(track)}
               aria-label={t('mute')}
               title={t('mute')}
@@ -407,6 +409,7 @@
             <button
               type="button"
               class="music-toggle"
+              data-command="music.track.solo"
               aria-pressed={track.mix.solo}
               aria-label={t('solo')}
               title={t('solo')}
@@ -417,6 +420,7 @@
             <button
               type="button"
               class="music-track-more"
+              data-command="music.track.settings"
               aria-expanded={!!expanded[track.id]}
               aria-label={t('trackSettings')}
               title={t('trackSettings')}
@@ -479,6 +483,7 @@
                 <button
                   type="button"
                   class="music-tool"
+                  data-command="music.track.moveUp"
                   aria-label={t('moveTrackUp')}
                   title={t('moveTrackUp')}
                   disabled={index === 0}
@@ -487,6 +492,7 @@
                 <button
                   type="button"
                   class="music-tool"
+                  data-command="music.track.moveDown"
                   aria-label={t('moveTrackDown')}
                   title={t('moveTrackDown')}
                   disabled={index === doc.tracks.length - 1}
@@ -495,6 +501,7 @@
                 <button
                   type="button"
                   class="music-tool"
+                  data-command="music.track.duplicate"
                   aria-label={t('duplicateTrack')}
                   title={t('duplicateTrack')}
                   onclick={() => apply([{ op: 'duplicate_track', track: track.id }])}>⧉</button
@@ -502,6 +509,7 @@
                 <button
                   type="button"
                   class="music-tool"
+                  data-command="music.track.delete"
                   aria-label={t('deleteTrack')}
                   title={t('deleteTrack')}
                   disabled={doc.tracks.length < 2}

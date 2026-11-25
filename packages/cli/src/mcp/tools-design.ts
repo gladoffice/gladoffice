@@ -13,7 +13,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     readOnly: true,
     description:
       'Pages and elements of a GladOffice design (.glad: Design, Website & App, Slides, Video): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders; a video also its timeline (scene lengths, element times, motions, audio clips). design_apply ops target these ids and page indexes.',
-    positionals: [{ key: 'file', description: 'path of the .glad' }],
+    positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
     options: ['page'],
   },
   {
@@ -24,7 +24,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
       'Edit a .glad design with a batch of ops (elements, arrange, effects, tables, charts, animations, pages, slides, theme, sections, template fields; video timing and audio: guide("design", "video")), listed in guide("design"): read guide("design", <group>) for their fields first. ' +
       READ_THEN_APPLY +
       'detail.check holds the template validator verdict; ops that add validator errors are refused.',
-    positionals: [{ key: 'file', description: 'path of the .glad' }],
+    positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
     options: [
       {
         key: 'ops',
@@ -45,7 +45,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     images: true,
     description:
       'Check a .glad design: the template validator (errors, warnings), layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures) and video motion, each with page px, ids and a fix (guide design check). Run it before a page is done. overlay boxes and numbers the issues on each page.',
-    positionals: [{ key: 'file', description: 'path of the .glad' }],
+    positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
     options: [
       'page',
       { key: 'overlay', description: 'directory for the overlay PNGs' },
@@ -145,7 +145,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     verb: 'apply-template',
     description:
       'Apply a library template to a .glad design. A document with content keeps it when the template is of its kind (deck, design, site, app), each text in a template slot of its role (no slot: the notes in a deck, a new page elsewhere). sample_content, or an empty design, takes the template whole.',
-    positionals: [{ key: 'file', description: 'path of the .glad' }],
+    positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
     options: [
       {
         key: 'template',
@@ -164,7 +164,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     verb: 'write',
     description:
       "Write a whole presentation, website, app or design as content by role, never layout: one entry per page (outline first) with its role and its title, body, bullets, cta, stats, items or people. Laid out with template (from design_templates, of the file's kind), else the file's own design. Pages without a role get one by the rules. Replaces every page.",
-    positionals: [{ key: 'file', description: 'path of the .glad document' }],
+    positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
     options: [
       {
         key: 'pages',
@@ -181,6 +181,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
       'dry-run',
       'out',
       'force',
+      { key: 'embed_fonts', option: 'embed-fonts', description: 'all, or families a,b' },
     ],
   },
   {

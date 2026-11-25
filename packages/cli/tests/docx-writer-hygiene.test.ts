@@ -29,7 +29,8 @@ async function apply(source: string, ops: unknown[], name = 'out.docx'): Promise
 }
 
 const zipOf = async (path: string) => JSZip.loadAsync(readFileSync(path))
-const part = async (path: string, name: string) => (await zipOf(path)).file(name)?.async('string')
+const part = async (path: string, name: string) =>
+  (await (await zipOf(path)).file(name)?.async('string'))?.replace(/ w14:paraId="[0-9A-F]{8}"/g, '')
 const partBytes = async (path: string, name: string) =>
   (await zipOf(path)).file(name)?.async('uint8array')
 

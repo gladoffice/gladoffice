@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/gladdoc.md, Engine, and docs/spec/agent-editors.md, Docs block ids: a paragraph
+// the editor regenerates keeps its w14:paraId, so a .gladdoc block (and a comment anchor, an
+// agent's target) survives an edit; a save gives every body paragraph without one an id.
+import JSZip from 'jszip'
+import { describe, expect, it } from 'vitest'
+
+import { parseDocx, saveDocx } from '../src/index'
+import { buildDocx } from './helpers/build-docx'
+
+const W14 = 'xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"'
+const para = (id: string, text: string) =>
+  `<w:p w14:paraId="${id}"><w:r><w:t>${text}</w:t></w:r></w:p>`
+const BODY = para('1A2B3C4D', 'first') + para('2B3C4D5E', 'second')
+
+async function documentXml(bytes: Uint8Array): Promise<string> {
+  return (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
+}
+
+async function paraIds(bytes: Uint8Array): Promise<string[]> {
+  const xml = await documentXml(bytes)
+  return [...xml.matchAll(/<w:p\b[^>]*?w14:paraId="([0-9A-F]{8})"/g)].map((m) => m[1]!)
+}
+
+const edited = (text: string, docxIndex?: number) => ({
+  kind: 'generated' as const,
+  ...(docxIndex === undefined ? {} : { docxIndex }),
+  block: { type: 'paragraph' as const, runs: [{ text }] },
+})
+
+const isWordId = (id: string) =>
+  /^[0-9A-F]{8}$/.test(id) && parseInt(id, 16) > 0 && parseInt(id, 16) < 0x80000000
+
+describe('w14:paraId', () => {
+  it('an edited paragraph keeps its w14:paraId', async () => {
+    const parsed = await parseDocx(await buildDocx({ bodyXml: BODY, docRootExtraAttrs: W14 }))
+    const saved = await saveDocx(parsed, [
+      { kind: 'original', docxIndex: 0 },
+      edited('second, edited', 1),
+    ])
+    expect(await paraIds(saved)).toEqual(['1A2B3C4D', '2B3C4D5E'])
+  })
+
+  it('a paragraph split in two keeps the id once; the other half gets a new one', async () => {
+    const parsed = await parseDocx(await buildDocx({ bodyXml: BODY, docRootExtraAttrs: W14 }))
+    const split = await saveDocx(parsed, [
+      { kind: 'original', docxIndex: 0 },
+      edited('sec', 1),
+      edited('ond', 1),
+    ])
+    const ids = await paraIds(split)
+    expect(ids.slice(0, 2)).toEqual(['1A2B3C4D', '2B3C4D5E'])
+    expect(ids).toHaveLength(3)
+    expect(isWordId(ids[2]!)).toBe(true)
+  })
+
+  it('assigns paragraph ids on a changed save and declares w14 in mc:Ignorable', async () => {
+    const body =
+      '<w:p><w:r><w:t>one</w:t></w:r></w:p><w:p/>' +
+      '<w:tbl><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr><w:tc><w:p><w:r><w:t>cell</w:t></w:r></w:p></w:tc></w:tr></w:tbl>' +
+      '<w:p><w:r><w:t>three</w:t></w:r></w:p>'
+    const parsed = await parseDocx(await buildDocx({ bodyXml: body }))
+    const finalBlocks = parsed.blocks
+      .filter((b) => !b.hidden)
+      .map((b) => ({ kind: 'original' as const, docxIndex: b.docxIndex! }))
+    const saved = await saveDocx(parsed, [...finalBlocks, edited('new')])
+    const xml = await documentXml(saved)
+    const root = /<w:document\b[^>]*>/.exec(xml)![0]
+    expect(root).toContain(W14)
+    expect(root).toContain('xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"')
+    expect(/mc:Ignorable="([^"]*)"/.exec(root)![1]!.split(' ')).toContain('w14')
+    const ids = await paraIds(saved)
+    // one, the empty one, the cell, three, new
+    expect(ids).toHaveLength(5)
+    expect(ids.every(isWordId)).toBe(true)
+    expect(new Set(ids).size).toBe(5)
+    // the same save gives the same bytes
+    const again = await saveDocx(parsed, [...finalBlocks, edited('new')])
+    expect(await paraIds(again)).toEqual(ids)
+    // a saved id is kept on the next save
+    const reparsed = await parseDocx(saved)
+    const next = await saveDocx(reparsed, [
+      ...reparsed.blocks
+        .filter((b) => !b.hidden)
+        .map((b) => ({ kind: 'original' as const, docxIndex: b.docxIndex! })),
+      edited('another'),
+    ])
+    expect((await paraIds(next)).slice(0, 5)).toEqual(ids)
+  })
+
+  it('a part without w14 gets it declared and the edited paragraph keeps its id', async () => {
+    const parsed = await parseDocx(await buildDocx({ bodyXml: BODY }))
+    const saved = await saveDocx(parsed, [
+      { kind: 'original', docxIndex: 0 },
+      edited('second, edited', 1),
+    ])
+    expect(await paraIds(saved)).toEqual(['1A2B3C4D', '2B3C4D5E'])
+  })
+
+  it('an unchanged save keeps the original bytes and adds no ids', async () => {
+    const bytes = await buildDocx({ bodyXml: '<w:p><w:r><w:t>one</w:t></w:r></w:p>' })
+    const parsed = await parseDocx(bytes)
+    const saved = await saveDocx(
+      parsed,
+      parsed.blocks
+        .filter((b) => !b.hidden)
+        .map((b) => ({ kind: 'original' as const, docxIndex: b.docxIndex! })),
+    )
+    expect(saved).toBe(parsed.internal.originalBytes)
+    expect(await paraIds(saved)).toEqual([])
+  })
+})

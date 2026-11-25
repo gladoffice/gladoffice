@@ -44,6 +44,7 @@ gladoffice convert poster.glad --to pdf|png|jpg             # the app's own expo
 gladoffice convert deck.pptx --to png --out shots --scale 1  # a file per page (<stem>-NN.png); --quality 1-100 for jpg (default 92; picture conversions 90)
 gladoffice convert talk.glad --to pptx                       # a deck or design as PowerPoint, as the Export dialog writes it
 gladoffice convert deck.pptx --to glad                       # Slides' project file, in Node (also .pptm, .ppsx, .potx)
+gladoffice convert notes.md --to docx --embed-fonts all      # embed the GladOffice fonts it uses (or --embed-fonts Lora,Inter); also docs/slides apply, design write
 gladoffice convert site.glad --to html                       # a website: its folder as site-html.zip (--html-format single: one file)
 gladoffice convert site.glad --to html --exact               # pages with auto layout export at their fixed size
 gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
@@ -74,12 +75,17 @@ gladoffice sheet read data.csv --json                       # a CSV or TSV opens
 #   (array formulas, parts named by absolute paths) still reads, with those cells empty and detail.not_evaluated saying why
 gladoffice sheet apply book.xlsx --cells cells.json         # [{cell:"B2", value|formula, style?, sheet?}]
 gladoffice sheet apply book.xlsx --ops ops.json [--dry-run] # workbook DSL (`gladoffice guide sheets`)
-gladoffice sheet check book.xlsx --json
+gladoffice sheet check book.xlsx --json                     # also mixed_types (stray text in a numeric column), text_numbers
+gladoffice sheet check book.xlsx --fail-on warning          # exit 5 on a warning or an error, for CI
 
 gladoffice create --type docx --from report.md --out report.docx   # or --from fragment.html (restricted HTML)
 gladoffice docs read report.docx [--range 0-9] [--html] [--full] [--comments] [--revisions] [--header-footer] --json
-gladoffice docs apply report.docx --ops ops.json [--dry-run]
-gladoffice docs check report.docx --json
+gladoffice docs apply report.docx --ops ops.json [--dry-run]   # target: {"id":"1A2B3C4D"} (docs read's id), blockIndexes, nodeType…
+gladoffice docs check report.docx --json                    # also fake_heading (bold or large body lines), with a setHeadingLevel fix
+gladoffice convert report.docx --to gladdoc --out report.gladdoc [--folder]   # a document kept in git (also: convert report.docx report.gladdoc/)
+gladoffice gladdoc check report.gladdoc   # after a git merge: conflict markers, unknown fields, ids, with file and line
+gladoffice convert book.xlsx --to gladsheet --out book.gladsheet [--folder]   # a workbook kept in git (also: convert book.xlsx book.gladsheet/)
+gladoffice gladsheet check book.gladsheet [--reviewed]   # after a git merge: conflict markers with file and line, rows and formulas to review
 
 gladoffice design create --blank 1080x1080 --name Launch --kind design --out launch.glad
 gladoffice design create --kind video --blank 9:16 --out clip.glad   # a video (default 16:9); guide design video
@@ -94,6 +100,8 @@ gladoffice design search "annual report" --kind deck [--category presentation] [
 gladoffice design pictures "coffee cup" [--orientation landscape] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the image library)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # keeps the content (a template of its kind)
 gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
+gladoffice design unpack launch.glad launch-src.glad   # the package as a folder to keep in git (a folder works wherever a .glad does)
+gladoffice design pack launch-src.glad launch.glad [--force]   # the folder zipped back, the same bytes GladOffice writes
 
 gladoffice music create --out song.gladmusic [--title Dawn] [--key "D major"] [--bpm 84] [--meter 3/4] [--chords "D | A7 | Bm G | D"] [--style ballad]
 gladoffice music create --abc tune.abc --out tune.gladmusic [--title Dawn]   # a song from ABC notation
@@ -127,11 +135,15 @@ gladoffice svg export walk.svg --format png|webp|lottie|dotlottie --out walk.web
 gladoffice svg export walk.svg --format pdf --out walk.pdf [--time 500]   # a vector PDF page the artboard's size (no browser)
 gladoffice svg export walk.svg --format gif|mp4|webm|frames --out walk.gif [--fps 24] [--scale 2]   # the animation (local Chrome); frames: PNGs in a folder, or a .zip
 gladoffice convert walk.svg --to pdf|gif|mp4|zip   # the same exporters through convert (and the MCP convert tool)
+gladoffice svg export walk.svg --format optimized --out walk.min.svg [--svgo '{"floatPrecision": 2, "plugins": {"removeTitle": true}}']   # a smaller plain SVG through SVGO, without the editor model (--svgo: JSON or a JSON file)
+gladoffice convert walk.svg --to svg [--svgo options.json]   # the same Optimized SVG through convert and export
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
 gladoffice svg apply walk.svg --ops ops.json --mode best-effort  # any apply: the valid ops apply, the rejected ones come back in detail.failures and detail.retry
 
+gladoffice inspect report.docx [--json]                     # hidden data by category: properties, comments, tracked changes, hidden sheets/slides/text, notes, picture metadata…
+gladoffice clean report.docx --remove comments,revisions,defaults [--out shared.docx]   # removes those categories (ids from inspect, defaults or all); tracked changes are accepted
 gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--on-missing error]
 gladoffice merge letter.docx --data records.json --out letters.docx [--split --out 'letter-{n}.docx']   # an array of records: one docx, a section each, or one file each; a table row naming {{items.x}} repeats (docs/spec/cli-merge.md)
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
@@ -184,13 +196,17 @@ field?, valid_range?, available?, needs?, run_in? }`). Never parse `message`.
 | `2`  | files: `file_not_found`, `invalid_file`, `output_exists`, `outside_allowed_roots`, `resource_limit`                                                                                                                                                                                                                                                         |
 | `3`  | `conversion_failed`, `restart_required`                                                                                                                                                                                                                                                                                                                     |
 | `4`  | not available in this installation: `unavailable`, `live_unavailable`                                                                                                                                                                                                                                                                                       |
+| `5`  | a checker run with `--fail-on` found an issue at that level (the output is the success envelope)                                                                                                                                                                                                                                                            |
 
 `unavailable` says what is missing in `detail.needs`: `browser` (a local Chrome, Chromium
 or Edge), `app` (only the GladOffice app does it; `detail.run_in: "live_tab_execute"` when
 the open app can), `model`, or `library:<templates|pictures|music|styles|models>`, with
 `detail.install_hint` where there is one. `unsupported` is for what is never possible here
 (a wrong file type, a route that does not exist). Checkers (`check`, `slides audit`) exit
-0 with their findings and `detail.counts`. A prose next step is `detail.hint`;
+0 with their findings and `detail.counts`. For CI, every checker takes `--fail-on
+error|warning|info`: it prints its findings as always and exits `5` when one is at that
+level or above (`detail.fail_on`, `detail.failed`), e.g.
+`gladoffice sheet check book.xlsx --fail-on warning`. A prose next step is `detail.hint`;
 `detail.next` is only ever a number, the offset of the rest of a capped read.
 
 Every `apply` batch is strict by default (`--mode strict`: a rejected op writes nothing)
@@ -270,7 +286,11 @@ undoable step per batch.
 ### Designs (`.glad`)
 
 `.glad` is the project the GladOffice Design, Website & App, Slides and Video
-editors save: a ZIP package around one JSON document (the format: `docs/format/glad.md`). `design apply` takes a JSON array of ops, run in order on one
+editors save: a ZIP package around one JSON document (the format: `docs/format/glad.md`). The same
+package can be a folder of its entries, the form to keep in git: every design command, `info`,
+`render`, `convert`, `export` and the `design_*` tools take a `.glad` folder where they take a
+`.glad` file and write a folder back as a folder (only its changed files); `design unpack` and
+`design pack` turn one form into the other. `design apply` takes a JSON array of ops, run in order on one
 copy of the document (strict by default: one rejected op writes nothing; `--mode best-effort`):
 
 | Op              | Fields                                                                                                                                |
@@ -307,6 +327,41 @@ library, which the npm package does not carry (about 80 MB): there, pass a templ
 the box's base style; `setRichText` synchronizes styled runs and the plain-text
 mirror. `fillFields` preserves styles when each placeholder fits inside a run.
 A placeholder spanning runs uses the artboard's plain-text fallback.
+
+### Word documents in git (`.gladdoc`)
+
+A `.gladdoc` is a Word document as text files that a diff shows and git merges: one block
+per line with an id at the left, comments, notes, styles and pictures as files of their
+own. It is a ZIP file, or the same entries as a folder (`--folder`, or an output ending in
+`/`), which is the form to commit. `convert` makes one from a .docx and goes back
+(`--to docx`, or any target of a .docx). `docs read`, `docs apply` and `docs check` take a
+`.gladdoc` file or folder as they take a .docx; `apply` writes it back in its form, keeps
+the ids of unchanged blocks and, in a folder, writes only the files that changed (a `.git`
+inside stays). Merges are plain git: resolve a conflict in the `.gdt` lines, then run
+`gladoffice gladdoc check`, which names each issue with its file and line and exits
+non-zero while one is left.
+
+### Workbooks in git (`.gladsheet`)
+
+A `.gladsheet` is an Excel workbook as text files that a diff shows and git merges: one
+cell per line under a row id (the row number is the position), one file per cell style,
+defined names one per line, the other parts as canonical XML. Cached formula results are not
+stored. It is a ZIP file, or the same entries as a folder (`--folder`, or an output ending
+in `/`), which is the form to commit. `convert` makes one from an .xlsx (an existing
+`.gladsheet` output, with `--force`, gives its ids to the rows that survive) and goes back
+(`--to xlsx`, the formulas calculated by the engine as `sheet apply` writes them, or any
+target of an .xlsx). `sheet read`, `sheet apply` and `sheet check` take a `.gladsheet` file
+or folder as they take an .xlsx; `apply` writes it back in its form, keeps the ids of the
+rows and sheets that survive, records the row moves and positional references it wrote
+(layout marks) and, in a folder, writes only the files that changed (a `.git` inside
+stays); its `detail.gladsheet` says what it wrote and lists `review` issues left. Merges are
+plain git, with no driver or settings: resolve a conflict in the `.gst` lines, then run
+`gladoffice gladsheet check`. It names each issue with its file and line or its cells:
+errors (the file is refused) and `review` issues (both branches moved rows of a sheet, or a
+formula was written against rows the other branch moved) exit non-zero; warnings (repaired
+on read) alone exit 0. Once a person has checked the named rows and formulas,
+`gladsheet check --reviewed` rewrites the file with the marks collapsed. `sheet check` on
+a `.gladsheet` lists the package's issues first.
 
 ### Decisions
 

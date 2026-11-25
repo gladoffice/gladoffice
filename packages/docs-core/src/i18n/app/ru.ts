@@ -52,7 +52,6 @@ export const ru = {
     'Большой документ ({blocks} абзацев): открыт в режиме чтения — нажмите Esc для редактирования',
   appDocLargeSpellOff:
     'Большой документ ({blocks} абзацев): проверка орфографии при вводе отключена — включите её в разделе Рецензирование › Правописание',
-  appFontsMissing: 'Отсутствуют шрифты документа: {names} (показаны заменители)',
   appNewDocCreated: 'Создан пустой документ. Опишите на панели ИИ, что нужно написать.',
   appNewFailed: 'Не удалось создать документ: {error}',
   appSaveFailed: 'Не удалось сохранить: {error}',
@@ -546,6 +545,7 @@ export const ru = {
   appDocsInvalidPackage: 'Этот файл Word повреждён или не является файлом Word.',
   appDocsConversionFailed: 'Не удалось преобразовать документ. Подробности: {details}',
   appDocsConverterBadOutput: 'Конвертер документов не вернул пригодный файл {format}.',
+  appDocsGladdocInvalid: 'Не удалось прочитать этот документ GladOffice: {details}',
   appCopyErrorDetails: 'Сообщить в GitHub',
   appExportNoPages: 'В предпросмотре страниц нет страниц для экспорта.',
   appDocsFileTooLarge: 'Файл слишком велик для открытия здесь (не более {limit} МБ).',
@@ -558,4 +558,23 @@ export const ru = {
   appExportEpubCanceled: 'Экспорт EPUB отменен',
   appExportEpubFailed: 'Не удалось экспортировать EPUB: {error}',
   appScRegions: 'Переключиться между верхней панелью и редактором',
+  appDocPropsMenu: 'Свойства документа…',
+  appDocPropsTitle: 'Свойства документа',
+  appFontEmbedOn: 'Внедрять шрифты',
+  appFontEmbedList: 'Шрифты для внедрения',
+  appFontEmbedReading: 'Чтение шрифтов…',
+  appFontEmbedNone: 'В документе не используются шрифты, которые можно показать в списке.',
+  appFontEmbedHosted: 'Шрифт GladOffice',
+  appFontEmbedStored: 'Внедрён в этот файл',
+  appFontEmbedDevice: 'Установлен на этом устройстве',
+  appFontEmbedAccess: 'Разрешить доступ к шрифтам на этом устройстве',
+  appFontEmbedNoBrowserAccess:
+    'Этот браузер не может читать установленные шрифты. Используйте Chrome, Edge или настольное приложение.',
+  appFontEmbedMetricOnly: 'Отображается совместимым шрифтом (не внедрён)',
+  appFontEmbedMissing: 'Не установлен на этом устройстве',
+  appFontEmbedStar:
+    '* Вероятно, у этого шрифта нет открытой лицензии. Вы сами должны убедиться, что у вас есть право его внедрять.',
+  appFontEmbedStarDetails:
+    'Некоторые шрифты можно внедрять только для просмотра, а некоторые нельзя внедрять совсем. В таких случаях Word и PowerPoint могут открыть файл только для чтения или не использовать шрифт.',
+  appFontEmbedSubset: 'Только используемые символы',
 } satisfies Record<keyof typeof zh, string>

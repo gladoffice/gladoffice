@@ -25,7 +25,26 @@ interface MusicSearchContext {
   lang(): string
   /** File's own rows, the Export submenu included */
   fileItems(): readonly FileMenuItem[]
+  /** the bar menu (right-click): its rows' label keys, and opening it on the selected bar */
+  barMenu: { keys: readonly MusicKey[]; open(): void }
 }
+
+/** the id of a bar menu row: the row's own `data-command` */
+const BAR_MENU = 'music.barMenu.'
+
+/**
+ * Per-track controls, repeated on every track: the search shows the first track's, and a click
+ * would act on that track only, so no Run.
+ */
+const TRACK_CONTROLS = [
+  'music.track.mute',
+  'music.track.solo',
+  'music.track.settings',
+  'music.track.moveUp',
+  'music.track.moveDown',
+  'music.track.duplicate',
+  'music.track.delete',
+]
 
 export function source(ctx: MusicSearchContext): CommandSearchSource {
   const root = () => ctx.row()?.parentElement
@@ -44,6 +63,18 @@ export function source(ctx: MusicSearchContext): CommandSearchSource {
     for (const command of commands) named.add(command.name.toLowerCase())
     for (const control of root()?.querySelectorAll('[data-command]') ?? [])
       named.add((control.getAttribute('aria-label') ?? '').toLowerCase())
+    // the bar menu's rows (right-click): found where the menu is, opened by `reveal`; a row a
+    // drawn control has too (Duplicate bar) is that control's
+    for (const key of ctx.barMenu.keys)
+      if (!named.has(t(key).toLowerCase()))
+        commands.push({
+          id: `${BAR_MENU}${key}`,
+          name: t(key),
+          path: [t('bars')],
+          place: 'menu',
+          // deleting asks nothing first
+          ...(key === 'deleteBar' ? {} : { direct: true }),
+        })
     // the Keyboard shortcuts list's rows that no control names (Tie, Triplet are buttons)
     const english = shortcutRows(en.keyboardShortcuts)
     shortcutRows(t('keyboardShortcuts')).forEach((row, index) => {
@@ -60,9 +91,14 @@ export function source(ctx: MusicSearchContext): CommandSearchSource {
     return commands
   }
 
-  /** a folded note value: More values first, as a click would */
+  /**
+   * A folded note value (More values first, as a click would) or a row of the bar menu (the
+   * menu opens on the selected bar, as a right-click does).
+   */
   async function reveal(id: string): Promise<Element | null> {
     const editor = root()
+    if (id.startsWith(BAR_MENU) && !editor?.querySelector(`.music-menu ${commandSelector(id)}`))
+      ctx.barMenu.open()
     const more = editor?.querySelector<HTMLButtonElement>(commandSelector('music.moreValues'))
     if (more && !more.disabled && more.getAttribute('aria-expanded') !== 'true') more.click()
     return waitForElement(() => editor?.querySelector(commandSelector(id)))
@@ -75,8 +111,8 @@ export function source(ctx: MusicSearchContext): CommandSearchSource {
       [Object.fromEntries(Object.keys(en).map((key) => [key, ctx.t(key as MusicKey)])), en],
       [{ fit: lateText(ctx.lang(), 'fitWidthUpTo100') }, { fit: lateEn.fitWidthUpTo100 }],
     ],
-    // removals that ask nothing first
-    noRun: ['music.deleteBar', 'music.removeSlur'],
+    // removals that ask nothing first, and the per-track controls (they act on one track)
+    noRun: ['music.deleteBar', 'music.removeSlur', ...TRACK_CONTROLS],
     fileItems: ctx.fileItems,
     more,
     reveal,

@@ -376,6 +376,21 @@ export default {
   'export.text.namesHint': 'Kleinste Datei. Kann anders aussehen, wo die Schrift fehlt.',
   'export.text.notCarried':
     'Als Schriftnamen beibehalten, daher zeigen andere Geräte möglicherweise eine andere Schrift an: {fonts}',
+  'fontEmbed.list': 'Einzubettende Schriftarten',
+  'fontEmbed.reading': 'Schriftarten werden ermittelt…',
+  'fontEmbed.none': 'Dieses Dokument verwendet keine Schriftarten, die sich auflisten lassen.',
+  'fontEmbed.hosted': 'GladOffice-Schriftart',
+  'fontEmbed.stored': 'In dieser Datei eingebettet',
+  'fontEmbed.device': 'Auf diesem Gerät installiert',
+  'fontEmbed.allowAccess': 'Zugriff auf die Schriftarten dieses Geräts erlauben',
+  'fontEmbed.noBrowserAccess':
+    'Dieser Browser kann installierte Schriftarten nicht lesen. Verwenden Sie Chrome, Edge oder die Desktop-App.',
+  'fontEmbed.metricOnly': 'Mit kompatibler Schriftart dargestellt (nicht eingebettet)',
+  'fontEmbed.missing': 'Auf diesem Gerät nicht installiert',
+  'fontEmbed.star':
+    '* Vermutlich keine Schriftart mit offener Lizenz. Sie müssen sicherstellen, dass Sie die Schriftart einbetten dürfen.',
+  'fontEmbed.starDetails':
+    'Manche Schriftarten lassen sich nur für die Anzeige oder gar nicht einbetten. Word und PowerPoint öffnen die Datei dann möglicherweise schreibgeschützt oder verwenden die Schriftart nicht.',
 
   'toast.openFailed': 'Diese Datei konnte nicht geöffnet werden.',
   'toast.importLottieFailed': 'Diese Lottie-Datei konnte nicht importiert werden.',

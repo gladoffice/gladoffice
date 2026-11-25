@@ -1,131 +1,156 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { getNumfmtParseValueFilter, isRealNum } from '@univerjs/core'
 import {
+  ArrayValueObject,
+  ErrorType,
+  NullValueObject,
+  ErrorValueObject,
   functionDate,
+  functionText,
   IFunctionService,
   NumberValueObject,
+  StringValueObject,
+  type BaseReferenceObject,
   type BaseValueObject,
   type BaseFunction,
   type FUNCTION_NAMES_DATE,
 } from '@univerjs/engine-formula'
+import { formatCellValue } from '@gladoffice/sheets-core/number-format'
 import type { UniverRuntime } from './univer-state'
 
-/// Function-call extraction for file formulas. Pure text analysis: the
-/// keep-cached-value decision needs to know WHICH functions a formula calls
-/// so it can ask the running engine whether it implements every one of them.
+/** A function class of Univer's own. */
+export type Builtin = new (name: string) => BaseFunction
 
-/// Excel stores post-2007 functions behind `_xlfn.` (worksheet-scope
-/// dynamic-array functions behind `_xlfn._xlws.`); the registry knows the
-/// plain name. The sidecar already strips these on read, so this is only a
-/// guard for formulas that reach the renderer through another path.
-const STORAGE_MARKERS = /^(?:_XLFN\.|_XLWS\.)+/
+/** Univer's own class of a function, from one of its `function*` lists. */
+export const builtin = (list: unknown, name: string): Builtin =>
+  (list as [Builtin, string][]).find(([, builtinName]) => builtinName === name)![0]
 
-function isIdentifierStart(character: string): boolean {
-  return /[\p{L}_]/u.test(character)
-}
+const BuiltinText = builtin(functionText, 'TEXT')
+const BuiltinIsoWeekNum = builtin(functionDate, 'ISOWEEKNUM')
 
-function isIdentifierPart(character: string): boolean {
-  return /[\p{L}\p{N}_.]/u.test(character)
-}
-
-function isBlank(character: string): boolean {
-  return character === ' ' || character === '\t' || character === '\r' || character === '\n'
-}
-
-/// Skips a quoted run (`"..."` string literal or `'...'` sheet name) whose
-/// opening quote sits at `index`; a doubled quote is an escaped quote.
-/// Returns the index just past the closing quote (or the formula's end).
-function skipQuoted(formula: string, index: number, quote: string): number {
-  let cursor = index + 1
-  while (cursor < formula.length) {
-    if (formula[cursor] !== quote) {
-      cursor += 1
-      continue
-    }
-    if (formula[cursor + 1] === quote) {
-      cursor += 2
-      continue
-    }
-    return cursor + 1
+/**
+ * Applies `each` to the arguments element by element, broadcasting a single row, column or value
+ * against arrays as Excel does; a 1x1 result is the value itself.
+ */
+export function elementwise(
+  args: readonly BaseValueObject[],
+  each: (...values: BaseValueObject[]) => BaseValueObject,
+): BaseValueObject {
+  const arrays = args.filter((arg) => arg.isArray()) as ArrayValueObject[]
+  if (arrays.length === 0) return each(...args)
+  const rows = Math.max(...arrays.map((arg) => arg.getRowCount()))
+  const columns = Math.max(...arrays.map((arg) => arg.getColumnCount()))
+  const at = (arg: BaseValueObject, row: number, column: number): BaseValueObject => {
+    if (!arg.isArray()) return arg
+    const array = arg as ArrayValueObject
+    const r = array.getRowCount() === 1 ? 0 : row
+    const c = array.getColumnCount() === 1 ? 0 : column
+    return (
+      (r < array.getRowCount() && c < array.getColumnCount() ? array.get(r, c) : null) ??
+      ErrorValueObject.create(ErrorType.NA)
+    )
   }
-  return cursor
+  const values = Array.from({ length: rows }, (_, row) =>
+    Array.from({ length: columns }, (_, column) =>
+      each(...args.map((arg) => at(arg, row, column))),
+    ),
+  )
+  if (rows === 1 && columns === 1) return values[0]![0]!
+  return arrayOf(values)
 }
 
-/// Skips a bracketed run (structured reference `Table[[#Headers],[Col]]` or
-/// external-workbook index `[1]`) whose opening bracket sits at `index`.
-/// Column names inside may contain "(" and would otherwise read as calls.
-function skipBracketed(formula: string, index: number): number {
-  let depth = 0
-  let cursor = index
-  while (cursor < formula.length) {
-    const character = formula[cursor]
-    if (character === '[') depth += 1
-    else if (character === ']') {
-      depth -= 1
-      if (depth === 0) return cursor + 1
-    }
-    cursor += 1
-  }
-  return cursor
+/** An array result of rows of values. */
+export function arrayOf(rows: BaseValueObject[][]): ArrayValueObject {
+  return ArrayValueObject.create({
+    calculateValueList: rows,
+    rowCount: rows.length,
+    columnCount: rows[0]?.length ?? 0,
+    unitId: '',
+    sheetId: '',
+    row: -1,
+    column: -1,
+  } as unknown as Parameters<typeof ArrayValueObject.create>[0])
 }
 
-/// Canonical registry key for a called identifier: uppercase, storage
-/// markers stripped (`_xlfn._xlws.FILTER` → `FILTER`).
-export function canonicalFunctionName(identifier: string): string {
-  return identifier.toUpperCase().replace(STORAGE_MARKERS, '')
+/** The first value of an argument: a reference's top-left cell, an array's first element. */
+export function firstValue(value: BaseValueObject): BaseValueObject {
+  const top = value.isReferenceObject?.()
+    ? (value as unknown as BaseReferenceObject).toArrayValueObject().get(0, 0)
+    : value.isArray()
+      ? (value as ArrayValueObject).get(0, 0)
+      : value
+  return top ?? NullValueObject.create()
 }
 
-/// Every function the formula calls, as canonical names, in first-seen
-/// order. An identifier counts as a call only when the next non-blank
-/// character is "(" — a reference or a defined name is never followed by
-/// one, a call always is — so `Sheet1!A1` and `LOG10(A1)` sort themselves
-/// out. Identifiers inside string literals, quoted sheet names, and
-/// bracketed (structured / external) references are skipped.
-export function extractFunctionNames(formula: string): string[] {
-  const names = new Set<string>()
-  const length = formula.length
-  let index = 0
-  while (index < length) {
-    const character = formula[index] ?? ''
-    if (character === '"' || character === "'") {
-      index = skipQuoted(formula, index, character)
-      continue
+/// TEXT formats with the grid's own formatter (sheets-core's number-format: Excel's corrections
+/// to numfmt, the workbook's date system), with spaces where the grid lays out padding. A logical
+/// value is formatted as the text TRUE/FALSE, so a text section applies.
+function textExecutor(is1904: () => boolean): BaseFunction {
+  return new (class extends BuiltinText {
+    override calculate(value: BaseValueObject, format: BaseValueObject): BaseValueObject {
+      if (value.isError()) return value
+      if (format.isError()) return format
+      return elementwise([value, format], (text, pattern) => {
+        if (text.isError()) return text
+        if (pattern.isError()) return pattern
+        if (pattern.isBoolean()) return ErrorValueObject.create(ErrorType.VALUE)
+        const code = pattern.isNull() ? '' : `${pattern.getValue()}`
+        let input: number | string
+        if (text.isBoolean()) input = text.getValue() ? 'TRUE' : 'FALSE'
+        else if (text.isNull()) input = 0
+        else if (text.isNumber()) input = +text.getValue()
+        else {
+          const raw = `${text.getValue()}`
+          const parsed = isRealNum(raw) ? null : getNumfmtParseValueFilter(raw)
+          input = isRealNum(raw) ? Number(raw) : typeof parsed?.v === 'number' ? parsed.v : raw
+        }
+        if (code === '') return StringValueObject.create('')
+        return StringValueObject.create(formatCellValue(code, input, { date1904: is1904() }))
+      })
     }
-    if (character === '[') {
-      index = skipBracketed(formula, index)
-      continue
-    }
-    if (!isIdentifierStart(character)) {
-      index += 1
-      continue
-    }
-    let end = index + 1
-    while (end < length && isIdentifierPart(formula[end] ?? '')) end += 1
-    // A letter glued to a number literal (1E5, 2.5E-3) is an exponent, not
-    // an identifier; the digits before it were skipped one by one above.
-    const previous = index === 0 ? '' : (formula[index - 1] ?? '')
-    if (!/[\p{N}.]/u.test(previous)) {
-      let after = end
-      while (after < length && isBlank(formula[after] ?? '')) after += 1
-      if (formula[after] === '(') names.add(canonicalFunctionName(formula.slice(index, end)))
-    }
-    index = end
-  }
-  return [...names]
+  })('TEXT')
 }
 
-// Convert at the date-function boundary; arithmetic and stored serials keep their epoch.
+/// The ISO 8601 week of a 1900-system serial: the week (Monday to Sunday) whose Thursday falls in
+/// the year, week 1 holding 4 January.
+function isoWeek(serial: number): number {
+  const day = Math.floor(serial)
+  // serial 60 is Excel's 29 February 1900, which never was
+  const date = new Date(Date.UTC(1899, 11, 30) + (day < 61 ? day + 1 : day) * 86_400_000)
+  const thursday = new Date(date)
+  thursday.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7) + 3)
+  const yearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1)
+  return Math.floor((thursday.getTime() - yearStart) / 86_400_000 / 7) + 1
+}
+
+/// ISOWEEKNUM, and WEEKNUM with return type 21, is the ISO week (Univer's ran past 53 in the first
+/// days of a year); a text date goes through Univer's own parsing.
+function isoWeekOf(serial: BaseValueObject, fallback: BaseFunction): BaseValueObject {
+  return elementwise([serial], (value) => {
+    if (value.isError()) return value
+    if (!value.isNumber() && !value.isNull()) return fallback.calculate(value) as BaseValueObject
+    const number = value.isNull() ? 0 : +value.getValue()
+    if (number < 0) return ErrorValueObject.create(ErrorType.NUM)
+    return NumberValueObject.create(isoWeek(number))
+  })
+}
+
+// Convert at the date-function boundary (and TEXT); arithmetic and stored serials keep their epoch.
 export function installDateFunctions(
   runtime: UniverRuntime,
   is1904: () => boolean,
 ): { dispose(): void } {
   const service = runtime.univer.__getInjector().get(IFunctionService)
+  const iso = new BuiltinIsoWeekNum('ISOWEEKNUM')
   const dates = functionDate as [
     new (name: FUNCTION_NAMES_DATE) => BaseFunction,
     FUNCTION_NAMES_DATE,
   ][]
-  const originals = dates.map(([, name]) => service.getExecutor(name)).filter((x) => x != null)
-  const executors = dates.map(
+  const originals = [...dates.map(([, name]) => name), 'TEXT']
+    .map((name) => service.getExecutor(name))
+    .filter((x) => x != null)
+  const executors: BaseFunction[] = dates.map(
     ([Builtin, name]) =>
       new (class extends Builtin {
         override calculate(...args: BaseValueObject[]): BaseValueObject {
@@ -152,7 +177,15 @@ export function installDateFunctions(
             if (normalized[holiday])
               normalized[holiday] = normalized[holiday].plus(NumberValueObject.create(offset))
           }
-          const result = super.calculate(...normalized) as BaseValueObject
+          const kind = normalized[1]?.isArray()
+            ? (normalized[1] as ArrayValueObject).get(0, 0)
+            : normalized[1]
+          const result = (
+            name === 'ISOWEEKNUM' ||
+            (name === 'WEEKNUM' && kind?.isNumber() && Math.floor(+kind.getValue()) === 21)
+              ? isoWeekOf(normalized[0]!, iso)
+              : super.calculate(...normalized)
+          ) as BaseValueObject
           if (result.isError()) return result
           if (
             name === 'YEARFRAC' &&
@@ -171,6 +204,7 @@ export function installDateFunctions(
         }
       })(name),
   )
+  executors.push(textExecutor(is1904))
   service.registerExecutors(...executors)
   const timer = setTimeout(() => service.registerExecutors(...executors), 0)
   return {

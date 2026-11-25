@@ -29,6 +29,8 @@ export const ui = $state<{
   pageQuery: string
   /** the tab whose Version history is open (docs/spec/version-history.md) */
   versionHistory: string | undefined
+  /** the tab whose Inspect document is open (docs/spec/office-hidden-data.md, Editors) */
+  inspectDocument: string | undefined
 }>({
   aiOpen: false,
   settingsOpen: false,
@@ -41,6 +43,7 @@ export const ui = $state<{
   page: undefined,
   pageQuery: '',
   versionHistory: undefined,
+  inspectDocument: undefined,
 })
 
 /** the page card a hash route names (`viewers`, `convert?to=pdf`), if any */

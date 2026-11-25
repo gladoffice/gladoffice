@@ -54,4 +54,5 @@ export default {
   alignTop: 'יישור הקצוות העליונים',
   alignVCenter: 'יישור המרכזים האנכיים',
   alignBottom: 'יישור הקצוות התחתונים',
+  applyingFilter: 'מחיל את המסנן… {percent}',
 } satisfies Record<keyof typeof en, string>

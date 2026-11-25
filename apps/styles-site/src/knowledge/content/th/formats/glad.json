@@ -127,11 +127,16 @@
     {
       "q": "ฉันเปิดไฟล์ .glad เป็นไฟล์ ZIP ได้ไหม?",
       "a": "ได้ เครื่องมือจัดการไฟล์ ZIP ทุกตัวจะแสดง `document.json` และโฟลเดอร์ `media` ที่อยู่ภายในไฟล์ แต่ GladOffice จะไม่บันทึกงานออกแบบภายใต้นามสกุลอื่น เพราะการเปลี่ยนชื่อไม่ใช่การแปลง"
+    },
+    {
+      "q": "ใช้ git จัดเก็บงานออกแบบ .glad ได้ไหม",
+      "a": "ได้ ให้บันทึกเป็นโฟลเดอร์หรือเรียกใช้ `gladoffice design unpack` ภายในโฟลเดอร์จะมีไฟล์เหมือนใน ZIP โดยแต่ละภาพแยกเป็นไฟล์ของตัวเอง และใน `document.json` แต่ละฟิลด์อยู่คนละบรรทัด คุณจึงใช้ git ดูสิ่งที่เปลี่ยนไปและรวมการแก้ไขที่ทำในคนละหน้าได้ ดูวิธีที่ [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "related": [
     "formats/svg",
     "formats/pptx",
-    "formats/pdf"
+    "formats/pdf",
+    "formats/gladdoc"
   ]
 }

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { BATCH_OPTIONS } from '../batch'
 import type { CommandDef } from '../registry'
+import { FAIL_ON_OPTION } from '../check'
 import { FEATURE_VIDEO } from '@gladoffice/platform/features'
+import { EMBED_FONTS_OPTION } from '../embed-fonts'
 
 /** the kinds `create` makes: a video only with Video on (docs/spec/video.md, Feature switch) */
 export const designKinds = (withVideo = FEATURE_VIDEO): string[] =>
@@ -11,10 +13,11 @@ export const KINDS: readonly string[] = designKinds()
 export const designCommand: CommandDef = {
   name: 'design',
   summary:
-    'Read, edit, check or create a GladOffice design (.glad: the Design, Website & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator; search and apply templates; search the picture library; write a deck, design, website or app as content by role.',
+    'Read, edit, check or create a GladOffice design (.glad: the Design, Website & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator; search and apply templates; search the picture library; write a deck, design, website or app as content by role; pack a .glad folder into a file and unpack a file into a folder (every verb takes a .glad folder where it takes a .glad file, and writes it back as a folder).',
   usage:
-    'design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--dry-run] [--out <path>] [--force]',
+    'design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>',
   options: [
+    FAIL_ON_OPTION,
     { name: 'page', value: 'n', description: 'read/check: only this 0-based page' },
     {
       name: 'overlay',
@@ -41,7 +44,11 @@ export const designCommand: CommandDef = {
       description:
         'apply/apply-template/write: write here instead of in place; create: the new .glad (required)',
     },
-    { name: 'force', description: 'overwrite the --out file' },
+    { name: 'force', description: 'overwrite the --out file (pack: the .glad file)' },
+    {
+      ...EMBED_FONTS_OPTION,
+      description: `apply-template/write: ${EMBED_FONTS_OPTION.description}`,
+    },
     {
       name: 'template',
       value: 'id|file',

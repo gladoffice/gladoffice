@@ -69,28 +69,56 @@ export function pmDocOptions(parsed: {
   }
 }
 
+/**
+ * A document converted on demand: `nodes(from, to)` builds only the top-level nodes in
+ * that range, so a large document's tail converts chunk by chunk while it streams in
+ * (phased-content.ts) instead of all at once before the first paint.
+ */
+export interface PmDocSource {
+  /** top-level node count */
+  size: number
+  nodes(from: number, to: number): PmNode[]
+  /** the whole document (blocksToPmDoc) */
+  doc(): PmNode
+}
+
+const emptyDocParagraph = (): PmNode => ({
+  type: 'docParagraph',
+  attrs: { docxIndex: null, styleId: null, aiChanged: false },
+})
+
+export function pmDocSource(
+  blocks: Block[],
+  sections?: SectionInfo[],
+  options: PmDocOptions = {},
+): PmDocSource {
+  const visible = blocks.filter((block) => !block.hidden)
+  const nodes = (from: number, to: number) =>
+    visible
+      .slice(from, to)
+      .map((block) =>
+        blockToPmNode(
+          block,
+          sectionRowCapTwips(sections, block.docxIndex),
+          sectionWidthBudget(sections, block.docxIndex),
+          options,
+        ),
+      )
+  return {
+    size: visible.length,
+    nodes,
+    doc: () => {
+      const content = nodes(0, visible.length)
+      if (content.length === 0) content.push(emptyDocParagraph())
+      return { type: 'doc', content }
+    },
+  }
+}
+
 export function blocksToPmDoc(
   blocks: Block[],
   sections?: SectionInfo[],
   options: PmDocOptions = {},
 ): PmNode {
-  const content: PmNode[] = []
-  for (const block of blocks) {
-    if (block.hidden) continue
-    content.push(
-      blockToPmNode(
-        block,
-        sectionRowCapTwips(sections, block.docxIndex),
-        sectionWidthBudget(sections, block.docxIndex),
-        options,
-      ),
-    )
-  }
-  if (content.length === 0) {
-    content.push({
-      type: 'docParagraph',
-      attrs: { docxIndex: null, styleId: null, aiChanged: false },
-    })
-  }
-  return { type: 'doc', content }
+  return pmDocSource(blocks, sections, options).doc()
 }

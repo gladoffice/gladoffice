@@ -45,7 +45,11 @@ other usable faces. Only the exact OOXML Transitional and Strict font relationsh
 types qualify; an unrelated vocabulary with a `/font` suffix does not. Font family
 names decode XML numeric character references as well as named XML entities.
 Read-only extraction does not edit archive bytes. Returning
-faces does not add them to the artboard model or embed them in a fresh export.
+faces does not add them to the artboard model; the deck's embedding setting does
+(`embedTrueTypeFonts`, `saveSubsetFonts` and the list's families become `doc.fonts`,
+`readFontEmbedding`; docs/spec/font-embedding.md, 1), and the faces become the deck's stored
+faces (`storedFaces`, `packages/artboard/src/fonts/deck-fonts.ts`), which a save with
+embedding on writes back (`embedPptxFonts`, `packages/artboard/src/pptx/embed-fonts.ts`).
 MTX support has the version and resource boundaries documented in its own
 specification.
 

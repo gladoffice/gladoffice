@@ -249,6 +249,7 @@ export default {
   'Smaller file': 'Tệp nhỏ hơn',
   'Print & multi-page': 'In ấn & nhiều trang',
   'Re-editable .glad': '.glad có thể chỉnh sửa lại',
+  'Macros are not saved in this format.': 'Định dạng này không lưu macro.',
   Insert: 'Chèn',
   Edit: 'Chỉnh sửa',
   Arrange: 'Sắp xếp',
@@ -1562,6 +1563,7 @@ export default {
     'Đang tải trình chuyển đổi bản trình bày… {percent}',
   'Starting the presentation converter…': 'Đang khởi động trình chuyển đổi bản trình bày…',
   'Converting the presentation… {percent}': 'Đang chuyển đổi bản trình bày… {percent}',
+  'Opening slide {n} of {count}…': 'Đang mở trang chiếu {n} trên {count}…',
   'The presentation conversion was cancelled.': 'Đã hủy chuyển đổi bản trình bày.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Mở tệp .ppt và .odp cần trình chuyển đổi tệp văn phòng, nhưng ở đây không có.',
@@ -2933,4 +2935,24 @@ export default {
   'Status bar': 'Thanh trạng thái',
   'Side panel': 'Bảng bên',
   'Move between the top bar and the editor': 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
+  'Document properties…': 'Thuộc tính tài liệu…',
+  'Document properties': 'Thuộc tính tài liệu',
+  Fonts: 'Phông chữ',
+  'Embed fonts': 'Nhúng phông chữ',
+  'Fonts to embed': 'Phông chữ cần nhúng',
+  'Reading the fonts…': 'Đang đọc phông chữ…',
+  'This document uses no fonts that can be listed.':
+    'Tài liệu này không dùng phông chữ nào có thể hiển thị trong danh sách.',
+  'GladOffice font': 'Phông chữ của GladOffice',
+  'Embedded in this file': 'Đã nhúng trong tệp này',
+  "Allow access to this device's fonts": 'Cho phép truy cập phông chữ trên thiết bị này',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'Trình duyệt này không đọc được phông chữ đã cài đặt. Hãy dùng Chrome, Edge hoặc ứng dụng dành cho máy tính.',
+  'Drawn with a compatible font; not embedded': 'Hiển thị bằng phông chữ tương thích (không nhúng)',
+  'Not installed on this device': 'Chưa cài đặt trên thiết bị này',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* Phông chữ này có lẽ không có giấy phép mở. Bạn có trách nhiệm bảo đảm mình có quyền nhúng phông chữ này.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'Một số phông chữ chỉ cho phép nhúng để xem hoặc không cho phép nhúng. Khi đó, Word và PowerPoint có thể mở tệp ở chế độ chỉ đọc hoặc không dùng phông chữ đó.',
+  'Only the characters used': 'Chỉ những ký tự đã dùng',
 } satisfies Record<MessageKey, string>

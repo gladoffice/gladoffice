@@ -9,6 +9,8 @@ import type {
   NavigateTarget,
 } from './agent'
 import type { ExportSettings } from './export-settings'
+import type { FontEmbedSetting, FontEmbedState } from './font-embed'
+import type { DirectoryHandleLike } from './directory-handle'
 export type EditorKind =
   | 'docs'
   | 'sheets'
@@ -43,6 +45,12 @@ export interface OfficeFile {
   bytes: Uint8Array
   mimeType: string
   lastModified: number
+  /**
+   * `folder` when the file was read from or last written to a package folder (a `.glad`,
+   * `.gladdoc` or `.gladsheet` folder): its bytes are the ZIP form, and Save as type starts on
+   * the folder type (docs/spec/gladdoc.md, Folder form). Absent for a file.
+   */
+  form?: 'folder'
 }
 
 /** What a linked tab writes back to (docs/spec/shell.md, Linked tabs). */
@@ -116,7 +124,8 @@ export interface EditorContext {
       | 'rename'
       | 'new'
       | 'new-from-template'
-      | 'version-history',
+      | 'version-history'
+      | 'open-folder',
   ): void
   /**
    * Open a new, unsaved document the editor derived from this one (e.g. a resized copy).
@@ -166,6 +175,11 @@ export interface EditorContext {
   /** What a `.pptx` import found, for the shell's strip above the editor. */
   onImportReport?(summary: ImportSummary): void
   /**
+   * The fonts the opened file names that draw here in another face, for the shell's font
+   * notice (docs/spec/fonts.md, Font substitution notice). Sent once per open.
+   */
+  onFontReport?(fonts: FontSubstitution[]): void
+  /**
    * A HyperFrames composition the editor opened as a new video (docs/spec/video.md, 5,
    * Import): what the import left out, for the shell's notice.
    */
@@ -190,10 +204,18 @@ export interface ImportSummary {
   compat: Array<{ code: string; slide: number }>
   /** what Slides shows differently */
   items: Array<{ code: string; severity: 'info' | 'approx' | 'lost'; slide: number; count: number }>
-  /** fonts the app cannot draw, shown in a similar font */
-  fonts?: string[]
   /** the product a converted file came from; absent for PowerPoint (and .odp) files */
   source?: 'Keynote' | 'Visio' | 'Publisher'
+}
+
+/** A font the document names, drawn here with another face (docs/spec/fonts.md). */
+export interface FontSubstitution {
+  /** the name the document stores */
+  family: string
+  /** the face that draws it; null when the browser picks one itself */
+  face: string | null
+  /** metric-compatible: the same advance widths, so the layout is unchanged */
+  sameWidths: boolean
 }
 
 /** One thing a HyperFrames import left out (the artboard's `ImportNote`). */
@@ -232,6 +254,11 @@ export interface EditorSaveOptions {
    */
   settings?: { quality?: number; bitrate?: number }
   /**
+   * The font embedding the user chose in Save As (docs/spec/font-embedding.md, 2): the
+   * editor stores it in the document before it encodes. Omitted: the stored setting.
+   */
+  fonts?: FontEmbedSetting
+  /**
    * A slow step (a format conversion downloading, starting or running) is still moving;
    * each call restarts the shell's capture timeout, so only a stalled save times out.
    */
@@ -260,8 +287,20 @@ export interface SaveFormat {
   /** what the chooser says before saving: macros removed, quality or formatting lost (by the
    * MIME type's family: picture, sound, video, else a document's text), converted */
   notice?: 'macros' | 'lossy' | 'converter'
+  /**
+   * the type also drops the document's macros: the chooser shows the macros caution after its
+   * own notice (a `.docm` as `.odt`; docs/spec/conversions.md, 11)
+   */
+  macros?: true
   /** written as a copy: the tab keeps its file, name, format and saved state (an icon too small for the picture) */
   export?: true
+  /**
+   * the package written as a folder (docs/spec/gladdoc.md, Folder form): the shell lists it
+   * only where `files.canSaveFolders()` and saves with `SaveOptions.folder`
+   */
+  folder?: true
+  /** the format embeds fonts: Save As shows the Embed fonts row (docs/spec/font-embedding.md, 2) */
+  fonts?: true
 }
 
 /** The shell's libraries (docs/spec/libraries.md, 1). */
@@ -299,6 +338,11 @@ export interface EditorHandle {
   save(options?: EditorSaveOptions): Promise<EditorCapture>
   /** The formats Save As offers, the current one included; omitted = only the current one. */
   saveFormats?(): SaveFormat[]
+  /**
+   * The fonts the document uses with their embedding status, and its stored setting, for
+   * the Save As row (docs/spec/font-embedding.md, 2). Only editors whose formats embed fonts.
+   */
+  fontEmbedding?(): Promise<FontEmbedState>
   /** The shell wrote the file, perhaps under a new name (Save As). */
   saved?(file: OfficeFile): void
   /**
@@ -358,6 +402,11 @@ export interface OpenOptions {
 export interface SaveOptions {
   saveAs?: boolean
   /**
+   * Save As writes the package (a ZIP with a stored `mimetype`) as a folder the user picks
+   * (docs/spec/gladdoc.md, Folder form); later saves follow the tab's handle.
+   */
+  folder?: boolean
+  /**
    * The chosen format's extensions: the picker offers only these, and a picked name
    * with another extension is rejected before anything is written.
    */
@@ -387,7 +436,16 @@ export interface Platform {
     open(options?: OpenOptions): Promise<OfficeFile[]>
     fromFile(file: File): Promise<OfficeFile>
     /** Files the operating system handed over (PWA file handler, desktop file association). */
-    openHandles(handles: BrowserFileHandle[]): Promise<OfficeFile[]>
+    /** a package folder's handle opens as the package's ZIP bytes (gladdoc.md, Folder form) */
+    openHandles(handles: (BrowserFileHandle | DirectoryHandleLike)[]): Promise<OfficeFile[]>
+    /** whether Save As can write a package folder (`SaveOptions.folder`) */
+    canSaveFolders?(): boolean
+    /**
+     * File › Open folder… (the desktop app; docs/spec/shell.md, New and Open with): the picked
+     * package folder as its ZIP bytes, recorded like an opened file; none when the dialog
+     * closes; `not-a-package` for any other folder.
+     */
+    openFolder?(): Promise<OfficeFile[]>
     save(file: OfficeFile, options?: SaveOptions): Promise<OfficeFile>
     /**
      * Write an export (a PNG, a zip…) where the user picks, or download it; never a recent
@@ -546,6 +604,8 @@ export interface BrowserPickers {
     suggestedName: string
     types?: PickerType[]
   }): Promise<BrowserFileHandle>
+  /** Chromium and the desktop app: a folder for a package's folder form (gladdoc.md) */
+  showDirectoryPicker?(options: { mode: 'readwrite' }): Promise<DirectoryHandleLike>
 }
 
 export interface StoredFile {
@@ -555,7 +615,8 @@ export interface StoredFile {
 }
 export interface StoredHandle {
   id: string
-  handle: BrowserFileHandle
+  /** a file's, or a package folder's (docs/spec/gladdoc.md, Folder form) */
+  handle: BrowserFileHandle | DirectoryHandleLike
 }
 export type StoreName = 'files' | 'handles' | 'autosaves' | 'settings'
 export interface StorageMutation {

@@ -123,6 +123,15 @@
       ]
     },
     {
+      "glyph": "shield-check",
+      "title": "Inspect and remove hidden data",
+      "text": "**File › Inspect document…** lists what a workbook carries besides its visible cells: the author and other properties, comments, hidden sheets, cells in hidden rows and columns, links to other workbooks, custom XML and the location in photos. Before you send the workbook, choose what to take out and press Remove; a hidden sheet goes only if you tick it.",
+      "src": [
+        "docs/spec/office-hidden-data.md",
+        "packages/ooxml-repair/src/hidden-data/types.ts HIDDEN_DATA_CATEGORIES"
+      ]
+    },
+    {
       "glyph": "image-minus",
       "title": "Pictures and background removal",
       "text": "Insert images, icons, check boxes, text boxes, links, equations and symbols. Right-click a picture and choose **Remove background**: **One-click remove** finds the subject with U²-Net, an AI model that runs on your device, or **By color** clears a colour you pick. The model comes once from GladOffice's own site, about 5 MB, and is kept for offline use. **Edit image** opens the picture in the [Image app](apps/image).",

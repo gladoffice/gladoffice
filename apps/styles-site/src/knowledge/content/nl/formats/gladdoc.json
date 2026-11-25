@@ -1,0 +1,122 @@
+{
+  "title": "GLADDOC: het GladOffice-documentformaat voor git | GladOffice",
+  "description": "Een .gladdoc bevat een GladOffice-document als tekst die git kan vergelijken en samenvoegen. Bekijk de inhoud gratis in je browser. Sla het op als DOCX of PDF.",
+  "h1": "GLADDOC",
+  "name": "GladOffice-document",
+  "lead": "GLADDOC is een formaat van de GladOffice-app Document voor documenten die je in git bijhoudt. Het bevat hetzelfde document als een Word-bestand, maar dan als tekst, met één alinea per regel. Een wijziging zie je als een gewijzigde regel en git kan de bewerkingen van twee mensen samenvoegen.",
+  "facts": [
+    {
+      "label": "Extensie",
+      "value": "`.gladdoc`: een ZIP-bestand of een map met dezelfde bestanden"
+    },
+    {
+      "label": "Mediatype",
+      "value": "`application/vnd.gladoffice.document+zip`"
+    },
+    {
+      "label": "Gemaakt door",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Bestandstype",
+      "value": "Een ZIP-pakket met tekstbestanden voor de documenttekst, opmerkingen, noten, stijlen en lijsten, samen met de afbeeldingen"
+    },
+    {
+      "label": "Versie",
+      "value": "Schema 1"
+    },
+    {
+      "label": "Specificatie",
+      "value": "Een openbare, voorlopige beschrijving van het formaat: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Wat is een GLADDOC-bestand?",
+      "paragraphs": [
+        "Een `.gladdoc`-bestand is een Word-document dat zo is opgeslagen dat git ermee kan werken. In de [app Document](apps/doc) kun je het openen, net zo bewerken als een [DOCX](formats/docx)-bestand en weer opslaan als `.gladdoc`. Daarbij gaat niets verloren: wat Word opslaat maar niet als tekst kan worden weergegeven, blijft ongewijzigd bewaard.",
+        "Elke alinea heeft aan het begin van de regel een korte identificatiecode. Bij het opslaan blijven de codes van ongewijzigde alinea’s bewaard. Verander je één woord, dan verandert er in git maar één regel."
+      ]
+    },
+    {
+      "h2": "Wat erin zit",
+      "list": [
+        {
+          "text": "Eerst `mimetype`, dan `document.json` met `format` en `schema`."
+        },
+        {
+          "text": "De hoofdtekst staat als tekst in het bestand: één blok per regel, en bij lange alinea’s één zin per regel."
+        },
+        {
+          "text": "Elke opmerking, voetnoot, eindnoot, stijl en lijst heeft een eigen bestand. Elke afbeelding staat één keer in de map `media`."
+        },
+        {
+          "text": "Er is geen opslagdatum, bewerkingstijd of teller die bij elke opslag verandert. Sla je hetzelfde document twee keer op, dan krijg je dezelfde bestanden."
+        }
+      ]
+    },
+    {
+      "h2": "Het document bijhouden in git",
+      "paragraphs": [
+        "Kies bij Opslaan als voor **GladOffice-document (.gladdoc)**. Wil je het document bewaren als een map waarin git elk bestand apart volgt? Kies dan **GladOffice-documentmap (.gladdoc)** in Chrome, Edge of de desktopapp. Als je opnieuw opslaat, worden alleen de gewijzigde bestanden weggeschreven. De map `.git` blijft altijd ongemoeid.",
+        "Voor samenvoegen heb je alleen git nodig. Als twee bewerkingen dezelfde regel wijzigen, markeert git een conflict in het tekstbestand, net als bij code. Pas de betreffende regels aan en je kunt het document weer openen."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Opent bestanden en mappen in het formaat `.gladdoc`, slaat ze op en kan ze ook opslaan als DOCX, PDF of een ander documentformaat."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formaat",
+      "Behoudt alles",
+      "Opent in",
+      "Geschikt voor"
+    ],
+    "rows": [
+      {
+        "label": "GLADDOC",
+        "cells": [
+          "Ja",
+          "GladOffice",
+          "Een document bijhouden in git"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Ja",
+          "Word en de meeste apps voor tekstverwerking",
+          "Een document delen om het te laten bewerken"
+        ]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Tekst en koppen, maar niet de pagina-indeling",
+          "Elke teksteditor",
+          "Notities en README-bestanden"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Kan ik een .gladdoc-bestand openen in Word?",
+      "a": "Niet rechtstreeks. Open het in GladOffice en sla het op als DOCX. Het Word-bestand bevat alles wat in het `.gladdoc`-bestand stond."
+    },
+    {
+      "q": "Heb ik een apart programma nodig om wijzigingen samen te voegen?",
+      "a": "Nee. Met git kun je `.gladdoc`-bestanden samenvoegen zonder een merge-driver te installeren."
+    }
+  ],
+  "related": [
+    "formats/docx",
+    "formats/glad",
+    "formats/md",
+    "formats/gladsheet"
+  ]
+}

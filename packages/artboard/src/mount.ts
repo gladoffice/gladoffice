@@ -8,7 +8,13 @@ import { layoutElements, layoutsOf } from './layouts/layouts'
 import { flushSync, mount, unmount } from 'svelte'
 import '@gladoffice/ui/tokens.css'
 import './styles.css'
-import type { EditorContext, EditorHandle, ImportSummary, OfficeFile } from '@gladoffice/platform'
+import type {
+  EditorContext,
+  EditorHandle,
+  FontSubstitution,
+  ImportSummary,
+  OfficeFile,
+} from '@gladoffice/platform'
 import Editor from './Editor.svelte'
 import type { EditorConfig, TemplateLibrary } from './components/config'
 import type { DesignService } from './restyle/service'
@@ -16,11 +22,13 @@ import type { StylePickerService } from './stylepicker/types'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays, missingPictures, toast } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
+import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import { annotate } from './annotate/state.svelte'
 import { safeFileName } from './export/gladoffice-file'
 import { isGladPackage } from '@gladoffice/platform/zip-head'
 import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
+import type { GladMediaCache } from './export/glad-package'
 import { locale, setLang, t } from './i18n'
 import { htmlLang } from '@gladoffice/i18n'
 import { exportSettingsFor } from '@gladoffice/platform/export-settings'
@@ -35,6 +43,7 @@ import { resolveKind } from './export/html/kind'
 import {
   CONVERTED_TYPES,
   GLADOFFICE_MIME,
+  GLAD_SAVE_FORMATS,
   PPTX_MIME,
   exportFormats,
   exportsToSlides,
@@ -52,6 +61,7 @@ import { model3dHost } from './model3d/host'
 // the 3D model library for the island's host context, loaded on use (model3d/host.ts)
 export { pickFromLibrary } from './model3d/host'
 import { ensureDocumentFonts, retryDocumentFonts } from './fonts/loader'
+import { adoptFileFonts } from './fonts/deck-fonts'
 import { loadTextFonts } from './keep/measure'
 
 export { GLADOFFICE_MIME }
@@ -62,6 +72,8 @@ const toSlides = (doc: ArtboardDocument) => exportsToSlides(resolveKind(doc))
 export interface PptxImport {
   doc: ArtboardDocument
   report: ImportSummary
+  /** the fonts the deck names that draw here in another face (fonts.md, Font substitution notice) */
+  fonts?: FontSubstitution[]
   /** the deck as the editor loaded it: what later saves compare with */
   loaded(doc: ArtboardDocument): void
   /** the deck as .pptx bytes, written onto the last saved package; `skipped` counts
@@ -101,6 +113,8 @@ const CONVERTER_UNAVAILABLE =
 const CONVERSION_CANCELLED = 'The presentation conversion was cancelled.'
 /** A part over the XML part limit (docs/spec/quality.md, Malformed files) */
 const PART_TOO_LARGE = 'This file cannot be opened: one of its parts is larger than {limit} MB.'
+/** How long a PowerPoint import runs before it shows the slide it is on. */
+const SLIDES_AFTER_MS = 250
 /** How long the mount waits for the converter's answers before listing the formats. */
 const PROBE_MS = 5_000
 
@@ -118,8 +132,15 @@ export interface ArtboardEditorContext extends EditorContext {
   request?: (command: HostCommand) => void
   /** PowerPoint export of a deck (the island provides it) */
   toPptx?: EditorConfig['toPptx']
-  /** PowerPoint import (the island provides it): a `.pptx` file opens as a deck */
-  fromPptx?: (bytes: Uint8Array, name: string) => Promise<PptxImport>
+  /**
+   * PowerPoint import (the island provides it): a `.pptx` file opens as a deck;
+   * `progress` hears each slide imported, `n` of `count`
+   */
+  fromPptx?: (
+    bytes: Uint8Array,
+    name: string,
+    progress?: (n: number, count: number) => void,
+  ) => Promise<PptxImport>
   /**
    * `.ppt`, `.odp` and `.key` as `.pptx` through the office converter (the island
    * provides it, loading it on use); throws `ConverterUnavailable` where it cannot run
@@ -245,15 +266,15 @@ async function openDocument(
         }
   }
   if (file && (isPptx(file) || legacyPresentation(file))) {
-    if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
     const name = file.name.replace(/\.\w+$/, '')
     const [pptx, convertible] = await Promise.all([
-      context.fromPptx(file.bytes, name).catch(partTooLarge),
+      importDeck(context, container, file.bytes, name),
       probing ?? Promise.resolve([]),
     ])
     context.onImportReport?.(
       legacy === 'key' ? { ...pptx.report, source: SOURCE_PRODUCT.key } : pptx.report,
     )
+    if (pptx.fonts?.length) context.onFontReport?.(pptx.fonts)
     return { doc: pptx.doc, pptx, file, convertible }
   }
   if (file && isCompositionFile(file)) {
@@ -268,6 +289,39 @@ async function openDocument(
     return { doc, convertible: [] }
   }
   return { ...(await openDesign(context)), convertible: [] }
+}
+
+/**
+ * A .pptx through the island's import; once it has run `SLIDES_AFTER_MS`, the slide it
+ * is on shows over the editor, in front of the shell's loading screen (presentation.md,
+ * Opening PowerPoint files). The import cannot stop halfway: no Cancel.
+ */
+async function importDeck(
+  context: ArtboardEditorContext,
+  container: HTMLElement,
+  bytes: Uint8Array,
+  name: string,
+): Promise<PptxImport> {
+  if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
+  const start = performance.now()
+  let progress: ConversionProgress | undefined
+  try {
+    return await context
+      .fromPptx(bytes, name, (n, count) => {
+        if (!progress) {
+          if (performance.now() - start < SLIDES_AFTER_MS) return
+          progress = showConversionProgress(container)
+          context.onOpeningProgress?.(true)
+        }
+        progress.update('slides', undefined, { n, count })
+      })
+      .catch(partTooLarge)
+  } finally {
+    if (progress) {
+      progress.close()
+      context.onOpeningProgress?.(false)
+    }
+  }
 }
 
 /** a part over the limit, said in the interface language */
@@ -291,10 +345,10 @@ async function openDrawing(
 ): Promise<{ doc: ArtboardDocument; file: OfficeFile; convertible: ConvertedFormat[] }> {
   await language
   const bytes = await convertPresentation(context, container, file.bytes, format)
-  if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
   const name = file.name.replace(/\.\w+$/, '')
-  const { doc, report } = await context.fromPptx(bytes, name).catch(partTooLarge)
+  const { doc, report, fonts } = await importDeck(context, container, bytes, name)
   context.onImportReport?.({ ...report, source: SOURCE_PRODUCT[format] })
+  if (fonts?.length) context.onFontReport?.(fonts)
   doc.kind = 'design'
   return {
     doc,
@@ -385,6 +439,8 @@ async function openDesign(
   if (context.file) {
     const { readGlad } = await import('./export/glad-package')
     const doc = await readGlad(context.file.bytes)
+    // the file's own fonts, before anything draws (docs/spec/font-embedding.md, 5)
+    await adoptFileFonts(doc)
     // a file saved before decoration kinds existed gets the sure ones
     fillDeco(doc)
     return { doc }
@@ -445,15 +501,45 @@ export async function mountEditor(
   // report the title and the unsaved state when they change (the editor reports often)
   // a PowerPoint file saves as PowerPoint, onto the file it came from (spec: Saving)
   const pptx = !!source
+  // a .pptm's VBA project: Save as .pptm keeps it, every other type drops it with the macros
+  // notice (docs/spec/conversions.md, 11)
+  const macros = !!source && !!opened && hasMacros(opened.bytes)
+  ui.macros = macros
+  const macroFree = async (bytes: Uint8Array) =>
+    macros ? (await import('@gladoffice/ooxml-repair')).dropMacros(bytes) : bytes
   // Export › PowerPoint of a deck opened from PowerPoint writes onto that file, as Save
   // does: what the editor shows but cannot edit (a chart as a picture) stays what it was
-  const toPptx: EditorConfig['toPptx'] = source ? (doc) => source.save(doc) : context.toPptx
+  const writePptx: EditorConfig['toPptx'] = source
+    ? async (doc) => {
+        const written = await source.save(doc)
+        return { ...written, bytes: await macroFree(written.bytes) }
+      }
+    : context.toPptx
+  // every PowerPoint write embeds the fonts the document's setting chooses (font-embedding.md)
+  const toPptx: EditorConfig['toPptx'] = writePptx
+    ? async (doc) => {
+        const written = await writePptx(doc)
+        if (!doc.fonts) return written
+        const { pptxWithFonts } = await import('./fonts/embedding')
+        return { ...written, bytes: await pptxWithFonts(written.bytes, doc) }
+      }
+    : undefined
+  /** the document as a .glad file, with the faces its setting chooses */
+  const gladBytes = async (doc: ArtboardDocument) => {
+    const [{ writeGlad }, embedding] = await Promise.all([
+      import('./export/glad-package'),
+      doc.fonts ? import('./fonts/embedding') : undefined,
+    ])
+    return writeGlad(embedding ? await embedding.gladWithFonts(doc) : doc, gladMedia)
+  }
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
   let fileName = opened?.name ?? context.file?.name
   let lastTitle: string | null = null
   let lastDirty: boolean | null = null
   let lastEdit: number | null = null
+  // this document's packed media: a capture re-packs only the media that changed
+  const gladMedia: GladMediaCache = new Map()
   const config: EditorConfig = {
     templates: context.templates,
     request: context.request ? (command) => context.request?.(command) : undefined,
@@ -590,18 +676,26 @@ export async function mountEditor(
   }
   return {
     async save(options): Promise<OfficeFile> {
+      // the Save As font choice is the document's before it is encoded (font-embedding.md, 2)
+      if (options?.fonts)
+        (await import('./fonts/embedding')).setFontEmbedSetting(editor, options.fonts)
       const captured = editor.doc.updatedAt
       const background = !!options?.background
       if (source) {
         // with the slides, also while Slide Master view is open
-        const { bytes, skipped } = await source.save(plain(editor.documentNow))
+        const { bytes, skipped } = await toPptx!(plain(editor.documentNow))
         // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
         // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
         const format = options?.format ?? current
         const stem = fileName!.replace(/\.\w+$/, '')
         if (format === 'ppt' || format === 'odp') {
-          const written = await convertDeck(context, bytes, format, options?.onProgress)
+          const written = await convertDeck(
+            context,
+            await macroFree(bytes),
+            format,
+            options?.onProgress,
+          )
           settle(captured, background)
           return {
             id: fileId,
@@ -615,10 +709,11 @@ export async function mountEditor(
         if (skipped && !background)
           toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
         const name = options?.format ? `${stem}.${options.format}` : fileName!
-        return { id: fileId, name, bytes, mimeType: pptxType(name), lastModified: Date.now() }
+        // a .pptx never holds a VBA project
+        const kept = format === 'pptx' ? await macroFree(bytes) : bytes
+        return { id: fileId, name, bytes: kept, mimeType: pptxType(name), lastModified: Date.now() }
       }
-      const { writeGlad } = await import('./export/glad-package')
-      const bytes = await writeGlad(editor.documentNow)
+      const bytes = await gladBytes(editor.documentNow)
       settle(captured, background)
       return {
         id: fileId,
@@ -629,8 +724,10 @@ export async function mountEditor(
       }
     },
     saveFormats() {
-      return source ? pptxSaveFormats(fileName!, convertible) : []
+      return source ? pptxSaveFormats(fileName!, convertible, macros) : GLAD_SAVE_FORMATS
     },
+    fontEmbedding: () =>
+      import('./fonts/embedding').then(({ fontEmbedState }) => fontEmbedState(editor)),
     saved(file) {
       fileId = file.id
       fileName = file.name
@@ -683,6 +780,11 @@ export async function mountEditor(
       const onMissingFonts = (families: string[]) => (notEmbedded = families)
       // what an animated export kept still or left out (the dialog's toast)
       let motionNotice = ''
+      // the Project file and PowerPoint of a .pptm leave its macros out (conversions.md, 11)
+      const macroNotice =
+        macros && (format === 'glad' || format === 'pptx')
+          ? t('Macros are not saved in this format.')
+          : ''
       // a long deck reports each page, which keeps the workspace control's request alive
       const onProgress = (done: number, total: number) => options?.onProgress?.({ done, total })
       // the Export dialog's own code (export/dialog-exports.ts), loaded on use
@@ -769,8 +871,7 @@ export async function mountEditor(
             elements: left.join(', '),
           })
       } else if (format === 'glad' && source) {
-        const { writeGlad } = await import('./export/glad-package')
-        blob = new Blob([(await writeGlad(doc)) as BlobPart], { type: GLADOFFICE_MIME })
+        blob = new Blob([(await gladBytes(doc)) as BlobPart], { type: GLADOFFICE_MIME })
       } else if (format === 'handouts' && resolveKind(doc) === 'deck') {
         blob = await (
           await import('./export/handouts')
@@ -791,7 +892,7 @@ export async function mountEditor(
         bytes: new Uint8Array(await blob.arrayBuffer()),
         mimeType: blob.type || 'application/octet-stream',
         lastModified: Date.now(),
-        ...(failedFonts.length || notEmbedded.length || motionNotice
+        ...(failedFonts.length || notEmbedded.length || motionNotice || macroNotice
           ? {
               notices: [
                 ...(failedFonts.length
@@ -810,6 +911,7 @@ export async function mountEditor(
                     ]
                   : []),
                 ...(motionNotice ? [motionNotice] : []),
+                ...(macroNotice ? [macroNotice] : []),
               ],
             }
           : {}),

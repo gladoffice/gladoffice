@@ -6,13 +6,17 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { flagBool, parseArgs, type ParsedArgs } from './args'
 import { appendAudit } from './audit'
+import { failOnExit, failOnLevel } from './check'
 import { convertCommand } from './commands/convert'
 import { docsCommand } from './commands/docs'
+import { gladdocCommand } from './commands/gladdoc'
+import { gladsheetCommand } from './commands/gladsheet'
 import { exportCommand } from './commands/export'
 import { createCommand } from './commands/create'
 import { designCommand } from './commands/design'
 import { guideCommand } from './commands/guide'
 import { mergeCommand } from './commands/merge'
+import { cleanCommand, inspectCommand } from './commands/hidden-data'
 import { musicCommand } from './commands/music'
 import { model3dCommand } from './commands/model3d'
 import { svgCommand } from './commands/svg'
@@ -79,6 +83,8 @@ export function defaultRegistry(
     .register(slidesCommand)
     .register(sheetCommand)
     .register(docsCommand)
+    .register(gladdocCommand)
+    .register(gladsheetCommand)
     .register(designCommand)
     .register(textCommand)
     .register(musicCommand)
@@ -89,6 +95,8 @@ export function defaultRegistry(
     .register(ttsCommand)
     .register(imageCommand)
     .register(mergeCommand)
+    .register(inspectCommand)
+    .register(cleanCommand)
     .register(pdfCommand)
     .register(renderCommand)
     .register(guideCommand)
@@ -225,16 +233,18 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
       cwd: ctx.cwd,
     })
   try {
+    const failOn = failOnLevel(args, tool)
     const run = await withOpenScope(ctx.env, ctx.warn, () => def.run(args, ctx))
     const result = warnings.length
       ? { ...run, warnings: [...(run.warnings ?? []), ...warnings] }
       : run
-    audit('ok', EXIT.ok, result.outputPath)
+    const code = failOn ? failOnExit(result, failOn) : EXIT.ok
+    audit('ok', code, result.outputPath)
     const quiet = typeof def.quiet === 'function' ? def.quiet(args) : def.quiet
     if (!quiet) {
       io.stdout(json ? JSON.stringify(toJsonOk(tool, result)) : formatHuman(result))
     }
-    return EXIT.ok
+    return code
   } catch (err) {
     const error =
       err instanceof CliError

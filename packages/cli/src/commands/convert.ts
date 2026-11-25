@@ -7,6 +7,7 @@ import { EXPORT_AREAS } from '../exports/routes'
 import type { CommandDef } from '../registry'
 import { FEATURE_BETA_FORMATS } from '@gladoffice/platform/features'
 import { formatShown } from '../beta-formats'
+import { EMBED_FONTS_OPTION } from '../embed-fonts'
 
 /**
  * Conversions that run in this process. The app's own exports (PDF, pictures, video
@@ -23,9 +24,9 @@ export const ROUTES: Record<string, readonly string[]> = {
   ods: ['xlsx'],
   md: ['docx', 'html', 'epub'],
   markdown: ['docx', 'html', 'epub'],
-  docx: ['md', 'html', 'epub'],
-  xlsx: ['csv'],
-  xlsm: ['csv'],
+  docx: ['md', 'html', 'epub', 'gladdoc'],
+  xlsx: ['csv', 'gladsheet'],
+  xlsm: ['csv', 'gladsheet'],
   // music (docs/spec/music.md, Command line and MCP)
   gladmusic: ['musicxml', 'mid', 'abc'],
   abc: ['gladmusic'],
@@ -59,7 +60,26 @@ export function allRoutes(withBeta = FEATURE_BETA_FORMATS): Record<string, reado
   for (const table of [ROUTES, ...EXPORT_AREAS.map((a) => a.routes)])
     for (const [from, tos] of Object.entries(table))
       if (formatShown(from, withBeta)) all[from] = [...new Set([...(all[from] ?? []), ...tos])]
+  // a .gladdoc is decoded to its docx first: the docx targets, and the docx itself (a .docm
+  // when it holds macros); a .gladsheet to its xlsx (an .xlsm when it holds macros:
+  // docs/spec/conversions.md, 11)
+  all.gladdoc = ['docx', 'docm', ...all.docx!.filter((to) => to !== 'gladdoc')]
+  all.gladsheet = ['xlsx', 'xlsm', ...all.xlsx!.filter((to) => to !== 'gladsheet')]
+  // a macro-enabled file converts as its family's file: to that file and to its targets
+  for (const [macro, plain] of Object.entries(MACRO_FAMILY))
+    all[macro] = [...new Set([plain, ...(all[macro] ?? []), ...all[plain]!])]
   return all
+}
+
+/**
+ * The macro-enabled files `convert` reads and their family without macros
+ * (docs/spec/conversions.md, 11): the macros are dropped first, except into .gladdoc and
+ * .gladsheet, which keep them.
+ */
+export const MACRO_FAMILY: Readonly<Record<string, 'docx' | 'xlsx' | 'pptx'>> = {
+  docm: 'docx',
+  xlsm: 'xlsx',
+  pptm: 'pptx',
 }
 
 /** every route, the sources with the same targets together: `csv/xls/xlsb/ods→xlsx, …` */
@@ -83,7 +103,7 @@ export const convertCommand: CommandDef = {
   summary:
     "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, alias zip, is a HyperFrames video composition, not a website). Every route, with the command for formats convert does not make: `gladoffice guide export`; one file's: `gladoffice export <file>`.",
   usage:
-    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
   options: [
     {
       name: 'to',
@@ -93,9 +113,17 @@ export const convertCommand: CommandDef = {
     {
       name: 'out',
       value: 'path',
-      description: 'output file or folder (default: beside it)',
+      description:
+        'output file or folder (default: beside it); `convert <file> <output>` without --to takes the format from the output',
     },
     { name: 'force', description: 'overwrite the output file' },
+    // docs/spec/font-embedding.md, 6
+    EMBED_FONTS_OPTION,
+    {
+      name: 'folder',
+      description:
+        'gladdoc, gladsheet: write the folder form (also when the output ends in / or is a folder)',
+    },
     { name: 'password', value: 'pw', description: 'password for an encrypted PDF' },
     {
       name: 'sheet',

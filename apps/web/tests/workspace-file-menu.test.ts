@@ -3,7 +3,7 @@
 // File › New, New from template and Open with (docs/spec/shell.md, Shared editor File menu ›
 // New and Open with): what the shell makes of them, and what it tells the File menu.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
 
 const f = vi.hoisted(() => ({
   settings: {
@@ -23,7 +23,9 @@ const f = vi.hoisted(() => ({
     lastSaveResult: vi.fn(),
     get: vi.fn(async () => undefined),
     rename: vi.fn(async (): Promise<'moved' | 'save-as' | 'none'> => 'none'),
+    openFolder: vi.fn(async (): Promise<unknown[]> => []),
   },
+  app: undefined as 'desktop' | 'mobile' | undefined,
   askClose: vi.fn(async (): Promise<string> => 'discard'),
   notify: vi.fn(),
 }))
@@ -35,7 +37,14 @@ vi.mock('@gladoffice/platform/features', () => ({
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
-  platform: { settings: f.settings, autosave: f.autosave, files: f.files },
+  platform: {
+    settings: f.settings,
+    autosave: f.autosave,
+    files: f.files,
+    get app() {
+      return f.app
+    },
+  },
 }))
 vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
@@ -83,6 +92,7 @@ beforeEach(async () => {
   vi.clearAllMocks()
   contexts = []
   ui.templateLink = undefined
+  f.app = undefined
   localStorage.clear()
   vi.stubGlobal(
     '$state',
@@ -274,4 +284,71 @@ it('an editor opens a library to insert, and the chosen item reaches its handle 
   expect(location.hash).toBe(`#/pictures?insert=${poster.id}&into=background`)
   poster.send({ type: 'library-insert', item: { library: 'sounds', sound: 'pop', name: 'Pop' } })
   expect(inserted).toEqual([{ library: 'sounds', sound: 'pop', name: 'Pop' }])
+})
+
+it('the File menu offers Open folder… only in the desktop app', async () => {
+  // docs/spec/shell.md, New and Open with › Open folder…; gladdoc.md, Folder form
+  const tab = workspace.createTab('code', csv)
+  const context = await mount(tab)
+  expect(workspace.fileMenuState(tab)).not.toHaveProperty('openFolder')
+  f.app = 'mobile'
+  expect(workspace.fileMenuState(tab)).not.toHaveProperty('openFolder')
+  f.app = 'desktop'
+  expect(workspace.fileMenuState(tab)).toMatchObject({ openFolder: 'openFolderMenu' })
+  // the row (an in-page editor's File menu) asks the shell, which opens the picked folder
+  const folder: OfficeFile = {
+    id: 'report',
+    name: 'Report.gladdoc',
+    bytes: new Uint8Array([80, 75, 3, 4]),
+    mimeType: 'application/vnd.gladoffice.document+zip',
+    lastModified: 1,
+  }
+  f.files.openFolder.mockResolvedValueOnce([folder])
+  context.request!('open-folder')
+  await vi.waitFor(() =>
+    expect(workspace.workspace.tabs.map((open) => open.file?.name)).toContain('Report.gladdoc'),
+  )
+  // a folder that is not a package: the platform's error, worded as a notice
+  f.files.openFolder.mockRejectedValueOnce(
+    new Error('Holiday is not a GladOffice document folder.'),
+  )
+  context.request!('open-folder')
+  await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
+})
+
+it('the shell offers the Save As types of an editor that writes more than one', async () => {
+  // docs/spec/command-search.md, Save as and export types: the File menu hands the search the
+  // names the Save As dialog shows, in the interface language and in English
+  const formats: SaveFormat[] = [
+    { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
+    { id: 'gladdoc_folder', extensions: ['gladdoc'], mimeType: 'application/zip', folder: true },
+    { id: 'unknowable', extensions: ['xyz'], mimeType: 'application/x-xyz' },
+  ]
+  const many = workspace.createTab('docs', csv)
+  await workspace.mountInPage(many, document.createElement('div'), async () => ({
+    mountEditor: async (): Promise<EditorHandle> => ({
+      save: async () => csv,
+      saveFormats: () => formats,
+      dispose: vi.fn(),
+    }),
+  }))
+  // `t` is the key here: the label is the key's string in the interface language
+  expect(workspace.fileMenuState(many).saveTypes).toEqual([
+    { id: 'docx', label: 'saveFormat_docx', labelEn: 'Word Document (.docx)' },
+    // a folder type stays only where the platform writes folders (not in this test's platform)
+    { id: 'unknowable', label: '.xyz' },
+  ])
+  // one type, or none: Save As asks nothing, so there is nothing to list
+  const one = workspace.createTab('docs', csv)
+  await workspace.mountInPage(one, document.createElement('div'), async () => ({
+    mountEditor: async (): Promise<EditorHandle> => ({
+      save: async () => csv,
+      saveFormats: () => [formats[0]!],
+      dispose: vi.fn(),
+    }),
+  }))
+  expect(workspace.fileMenuState(one)).not.toHaveProperty('saveTypes')
+  const none = workspace.createTab('code', csv)
+  await mount(none)
+  expect(workspace.fileMenuState(none)).not.toHaveProperty('saveTypes')
 })

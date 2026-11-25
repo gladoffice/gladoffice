@@ -15,6 +15,7 @@ import {
   type WriteProtection,
 } from '@gladoffice/docx-engine'
 import type { DeletedComment } from './review-actions'
+import type { FontEmbedSetting } from '@gladoffice/platform/font-embed'
 import type { InkAnnotation, InkTool } from '@gladoffice/docs-core/editor/ink'
 import type { InkPenSettings } from './ink-controls'
 import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
@@ -531,6 +532,13 @@ export function createDocumentPanes(st: DocumentState, late: DocumentPanelsLate)
         : value
   }
 
+  // the font embedding chosen in this session; null = the file's own
+  // (docs/spec/font-embedding.md, 1): a change to the document, not an undo step
+  let fontEmbedding = $state.raw<FontEmbedSetting | null>(null)
+  const setFontEmbedding = (value: FontEmbedSetting | null): void => {
+    fontEmbedding = value
+  }
+
   let modifyUnlocked = $state.raw(true)
   const setModifyUnlocked = (
     value: typeof modifyUnlocked | ((previous: typeof modifyUnlocked) => typeof modifyUnlocked),
@@ -717,6 +725,10 @@ export function createDocumentPanes(st: DocumentState, late: DocumentPanelsLate)
       return removePersonalInfoDirty
     },
     setRemovePersonalInfoDirty,
+    get fontEmbedding() {
+      return fontEmbedding
+    },
+    setFontEmbedding,
     get modifyUnlocked() {
       return modifyUnlocked
     },

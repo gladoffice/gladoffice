@@ -15,6 +15,7 @@ import {
 } from '../roles'
 import type { ArtboardDocument, DocKind, GroupElement, Page, TextElement } from '../types'
 import { createPage, createText } from '../utils/factory'
+import { uid } from '../utils/id'
 import { fitScriptFonts } from './script-fonts'
 
 type DeckPageRole = (typeof DECK_PAGE_ROLES)[number]
@@ -391,9 +392,9 @@ function repeatChrome(slides: ContentSlide[]): ContentSlide[] {
   }))
 }
 
-let nextGroup = 0
+// a random id like every other (no counter: two branches adding content never collide)
 const groupBase = (tag: string) => ({
-  id: `content-${tag}-${++nextGroup}`,
+  id: `content-${tag}-${uid()}`,
   type: 'group' as const,
   rotation: 0,
   opacity: 1,

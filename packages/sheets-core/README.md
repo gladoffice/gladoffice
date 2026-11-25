@@ -37,6 +37,33 @@ edit's `valueAxis.majorUnit`, `seriesAxis` and `trendlines` (`setMajorUnit`, `se
 `setTrendline`); the CLI and the editor's save install it with the engine's
 `setChartPartPatch` (`xlsx-gateway/src/gateway/xlsx-chart.ts`). Errors are `ChartAxesError`.
 
+`@gladoffice/sheets-core/display-text` (the text the grid shows for a stored value), used by the CLI's
+`sheet read` CSV export and checks, and by the Sheets fidelity harness (`tools/sheets-fidelity`):
+
+- `displayText(value, format, date1904)`: the value under its number format through
+  `formatCellValue` (below), a 1904-system workbook's calendar dates shifted to the 1900 system
+  first; text takes only a pattern's text section.
+- `formatKind(pattern)`: `date`, `time`, `percent`, `currency`, `grouped`, `general`, `text`…, or `error`
+  for a pattern `numfmt` cannot parse.
+
+`@gladoffice/sheets-core/number-format` ([spreadsheet.md](../../docs/spec/editors/spreadsheet.md),
+One number formatter for the grid and the text), the formatter the grid's
+`apps/sheets/src/renderer/numfmt-fix.ts` and `displayText` share:
+
+- `formatCellValue(pattern, value, { date1904, nbsp })`: the text Excel shows, without the
+  grid's width rules.
+- `excelNumberText(pattern, value, options)`: the correction where Excel differs from numfmt
+  (15 significant digits, decimal rounding, numeral shapes, Japanese eras, system date and time,
+  Chinese numerals), null when numfmt is right; `formatPattern` is numfmt's own text.
+- Helpers: `fixedDecimalText`, `decimalRoundForPattern`, `hostLocalePattern`,
+  `dropEmptyCurrency`, `patternSections`, `patternType`, `isCalendarDatePattern`,
+  `DATE_1904_OFFSET`; `numfmt-dbnum`'s `chineseNumerals`.
+
+`@gladoffice/sheets-core/formula-functions`, used by the editor's keep-the-cached-value rule
+(`univer-sync/formula-cache.ts`) and by the harness: `extractFunctionNames(formula)` lists the
+functions a formula calls, canonical and deduplicated (`_xlfn.` and `_xlws.` markers stripped; names
+inside strings, quoted sheet names and bracketed references skipped), and `canonicalFunctionName`.
+
 ## Tests
 
 ```bash
@@ -47,4 +74,4 @@ bun run --filter @gladoffice/sheets-core typecheck
 ## Rules
 
 - Pure functions over plain data: no Univer, no DOM, no Node API.
-- Depends only on `@gladoffice/xlsx-gateway`; the gateway never imports this package.
+- Depends only on `@gladoffice/xlsx-gateway` and `numfmt` (already the CLI's and the gateway's); the gateway never imports this package.

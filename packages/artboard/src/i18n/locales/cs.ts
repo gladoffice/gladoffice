@@ -249,6 +249,7 @@ export default {
   'Smaller file': 'Menší soubor',
   'Print & multi-page': 'Tisk a více stránek',
   'Re-editable .glad': 'Znovu upravitelný .glad',
+  'Macros are not saved in this format.': 'Makra se v tomto formátu neukládají.',
   Insert: 'Vložit',
   Edit: 'Úpravy',
   Arrange: 'Uspořádat',
@@ -1565,6 +1566,7 @@ export default {
   'Downloading the presentation converter… {percent}': 'Stahování převodníku prezentací… {percent}',
   'Starting the presentation converter…': 'Spouštění převodníku prezentací…',
   'Converting the presentation… {percent}': 'Převod prezentace… {percent}',
+  'Opening slide {n} of {count}…': 'Otevírá se snímek {n} z {count}…',
   'The presentation conversion was cancelled.': 'Převod prezentace byl zrušen.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Otevření souborů .ppt a .odp vyžaduje převodník dokumentů, který zde není k dispozici.',
@@ -2945,4 +2947,24 @@ export default {
   'Status bar': 'Stavový řádek',
   'Side panel': 'Postranní panel',
   'Move between the top bar and the editor': 'Přepnout mezi horní lištou a editorem',
+  'Document properties…': 'Vlastnosti dokumentu…',
+  'Document properties': 'Vlastnosti dokumentu',
+  Fonts: 'Písma',
+  'Embed fonts': 'Vložit písma',
+  'Fonts to embed': 'Písma k vložení',
+  'Reading the fonts…': 'Načítání písem…',
+  'This document uses no fonts that can be listed.':
+    'Dokument nepoužívá žádná písma, která lze zobrazit v seznamu.',
+  'GladOffice font': 'Písmo GladOffice',
+  'Embedded in this file': 'Vloženo do tohoto souboru',
+  "Allow access to this device's fonts": 'Povolit přístup k písmům na tomto zařízení',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'Tento prohlížeč neumí číst nainstalovaná písma. Použijte Chrome, Edge nebo aplikaci pro počítač.',
+  'Drawn with a compatible font; not embedded': 'Zobrazeno kompatibilním písmem (nevloženo)',
+  'Not installed on this device': 'Na tomto zařízení není nainstalováno',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* Písmo pravděpodobně nemá otevřenou licenci. Ověřit si, že ho smíte vložit, je na vás.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'Některá písma lze vložit jen pro zobrazení, jiná vůbec. Word a PowerPoint pak mohou soubor otevřít jen pro čtení nebo písmo nepoužít.',
+  'Only the characters used': 'Pouze použité znaky',
 } satisfies Record<MessageKey, string>

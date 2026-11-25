@@ -457,6 +457,7 @@ export const en = {
   'Smaller file': 'Smaller file',
   'Print & multi-page': 'Print & multi-page',
   'Re-editable .glad': 'Re-editable .glad',
+  'Macros are not saved in this format.': 'Macros are not saved in this format.',
   Insert: 'Insert',
   Edit: 'Edit',
   Arrange: 'Arrange',
@@ -1658,6 +1659,7 @@ export const en = {
     'Downloading the presentation converter… {percent}',
   'Starting the presentation converter…': 'Starting the presentation converter…',
   'Converting the presentation… {percent}': 'Converting the presentation… {percent}',
+  'Opening slide {n} of {count}…': 'Opening slide {n} of {count}…',
   'The presentation conversion was cancelled.': 'The presentation conversion was cancelled.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Opening .ppt and .odp files needs the office converter, which is not available here.',
@@ -2962,6 +2964,26 @@ export const en = {
   Toolbar: 'Toolbar',
   'Status bar': 'Status bar',
   'Side panel': 'Side panel',
+  'Document properties…': 'Document properties…',
+  'Document properties': 'Document properties',
+  Fonts: 'Fonts',
+  'Embed fonts': 'Embed fonts',
+  'Fonts to embed': 'Fonts to embed',
+  'Reading the fonts…': 'Reading the fonts…',
+  'This document uses no fonts that can be listed.':
+    'This document uses no fonts that can be listed.',
+  'GladOffice font': 'GladOffice font',
+  'Embedded in this file': 'Embedded in this file',
+  "Allow access to this device's fonts": "Allow access to this device's fonts",
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
+  'Drawn with a compatible font; not embedded': 'Drawn with a compatible font; not embedded',
+  'Not installed on this device': 'Not installed on this device',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* Probably not an open font. You are responsible for having the right to embed it.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+  'Only the characters used': 'Only the characters used',
 }
 
 export type MessageKey = keyof typeof en

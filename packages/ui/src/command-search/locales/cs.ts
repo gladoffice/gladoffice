@@ -11,4 +11,5 @@ export default {
   unavailable: 'Zde nyní není k dispozici',
   runCommand: 'Spustit příkaz',
   quickAccess: 'Rychlý přístup',
+  saveAsType: 'Uložit jako {format}',
 } satisfies Record<keyof typeof en, string>

@@ -57,7 +57,10 @@ async function openDoc(bodyXml = BODY) {
 async function partsOf(bytes: Uint8Array) {
   const zip = await JSZip.loadAsync(bytes)
   return {
-    doc: await zip.file('word/document.xml')!.async('string'),
+    doc: (await zip.file('word/document.xml')!.async('string')).replace(
+      / w14:paraId="[0-9A-F]{8}"/g,
+      '',
+    ),
     rels: await zip.file('word/_rels/document.xml.rels')!.async('string'),
   }
 }

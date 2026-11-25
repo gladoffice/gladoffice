@@ -64,11 +64,12 @@ import {
   GLAD_MEDIA_KINDS,
   GLAD_MEDIA_SRC,
   GLAD_MUSIC_SCORE,
-  GLAD_SCHEMA_VERSION,
 } from './glad-schema'
 import { sanitizeChart } from './glad-chart'
 import { checkSchemaAndFields } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
+import { isDefaultFonts, sanitizeFonts } from './glad-fonts'
+import { formatGladJson } from './glad-json'
 
 const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
 const DECO_SET = new Set<unknown>(DECO_KINDS)
@@ -80,14 +81,28 @@ const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
 
 /**
  * A `.glad` package's `document.json` (docs/spec/editors/design.md, The .glad file): the
- * document model, schema 4, without the fields equal to their default (glad-defaults.ts).
+ * document model, schema 4 (5 with embedded fonts), without the fields equal to their
+ * default (glad-defaults.ts).
  * The package around it is glad-package.ts.
  */
 
-/** Serialize a document for saving: an unchanged document gives the same text (edits stamp
- * `updatedAt`, saving does not). */
+/** The document as `document.json` holds it: without its defaults and without the in-memory
+ * times (`createdAt`, `updatedAt`), which would make every save of two branches differ; schema
+ * 5 only for a document with `fonts` (docs/spec/font-embedding.md, 5), so every other file
+ * still opens in a reader of schema 4. */
+export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
+  const { createdAt: _created, updatedAt: _updated, fonts, ...rest } = doc
+  return omitDefaults(
+    isDefaultFonts(fonts)
+      ? { ...rest, schema: 4 as const }
+      : { ...rest, fonts, schema: 5 as const },
+  )
+}
+
+/** Serialize a document for saving, laid out for git (glad-json.ts): an unchanged document
+ * gives the same text. */
 export function serializeDoc(doc: ArtboardDocument): string {
-  return JSON.stringify(omitDefaults({ ...doc, schema: GLAD_SCHEMA_VERSION }))
+  return formatGladJson(documentObject(doc))
 }
 
 // the reader's gate, which the published JSON Schema is made from (glad-schema.ts)
@@ -1206,7 +1221,7 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail('not a JSON object')
   const d = raw as Record<string, unknown>
 
-  // a newer schema is refused whole; schema 4 holds only known fields (glad-strict.ts)
+  // a newer schema is refused whole; a schema holds only its known fields (glad-strict.ts)
   checkSchemaAndFields(d, fail)
   // the fields the writer left out as defaults come back first (glad-defaults.ts)
   fillDefaults(d)
@@ -1234,14 +1249,15 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
     }
   })
 
-  const now = Date.now()
   const doc = raw as ArtboardDocument
   sanitizeExtras(doc)
+  sanitizeFonts(d)
+  // not written (documentObject): kept when another tool wrote them, else 0
   return {
     ...doc,
-    schema: GLAD_SCHEMA_VERSION,
-    createdAt: isFiniteNumber(d.createdAt) ? d.createdAt : now,
-    updatedAt: isFiniteNumber(d.updatedAt) ? d.updatedAt : now,
+    schema: d.schema as ArtboardDocument['schema'],
+    createdAt: isFiniteNumber(d.createdAt) ? d.createdAt : 0,
+    updatedAt: isFiniteNumber(d.updatedAt) ? d.updatedAt : 0,
   }
 }
 

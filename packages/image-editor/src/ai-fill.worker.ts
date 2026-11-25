@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The AI fill's worker (docs/spec/image-editor.md, Tools › Content-aware fill, AI mode): MI-GAN
 // 512 (Places2, fp16) on the build's one onnxruntime-web (@gladoffice/heavy-files/ort), opened
-// as Remove Background opens it; the model comes from the models' versioned folder. One fill
-// each; terminated when it is done or cancelled (@gladoffice/platform/worker-task). Its
-// progress is the download's.
+// as Remove Background opens it; the model comes from the models' versioned folder. The page
+// keeps the worker for a while after a fill and terminates it on Cancel (Off the page); the
+// model's session stays open for the next fill. Its progress is the download's.
 import { wholePercents } from '@gladoffice/platform/worker-task'
 import { downloadBytes, loadFile, readList } from '@gladoffice/heavy-files'
 import { hasGpu, openOrt, readOrt, runtimeBytes, withBackend, type Backend } from '@gladoffice/heavy-files/ort'
@@ -22,13 +22,9 @@ export interface AiFillRequest {
   mask: Uint8Array
 }
 
-/** runs the model on `backend`; `progress` hears the share of the download done */
-async function fillWith(
-  backend: Backend,
-  request: AiFillRequest,
-  progress: (share: number) => void,
-) {
-  const { folder, size, image, mask } = request
+/** the runtime and the model's session on `backend`; `progress` hears the share of the download done */
+async function openSession(backend: Backend, request: AiFillRequest, progress: (share: number) => void) {
+  const { folder } = request
   const [sizes, runtime] = await Promise.all([readList(folder), readOrt(request.ort)])
   // hosts compress the files on the way; the counts are the files' own bytes
   const total = downloadBytes(sizes, [INPAINT_MODEL_FILE]) + runtimeBytes(runtime, backend)
@@ -42,11 +38,42 @@ async function fillWith(
     executionProviders: [backend],
     graphOptimizationLevel: 'all',
   })
-  const output = await session.run({
-    image: new ort.Tensor('uint8', image, [1, 3, size, size]),
-    mask: new ort.Tensor('uint8', mask, [1, 1, size, size]),
-  })
-  return output[session.outputNames[0]!]!.data as Uint8Array
+  return { ort, session }
+}
+
+/**
+ * the sessions opened, by backend and folders: the page keeps the worker for a while after
+ * a fill (Off the page), and the next fill runs on the same session
+ */
+const sessions = new Map<string, ReturnType<typeof openSession>>()
+
+/** runs the model on `backend`; `progress` hears the share of the download done (the first time) */
+async function fillWith(
+  backend: Backend,
+  request: AiFillRequest,
+  progress: (share: number) => void,
+) {
+  const { size, image, mask } = request
+  const key = `${backend} ${request.folder} ${request.ort}`
+  let opening = sessions.get(key)
+  if (!opening) {
+    opening = openSession(backend, request, progress)
+    sessions.set(key, opening)
+    // a backend that cannot open the model is tried again next time
+    opening.catch(() => sessions.delete(key))
+  }
+  const { ort, session } = await opening
+  try {
+    const output = await session.run({
+      image: new ort.Tensor('uint8', image, [1, 3, size, size]),
+      mask: new ort.Tensor('uint8', mask, [1, 1, size, size]),
+    })
+    return output[session.outputNames[0]!]!.data as Uint8Array
+  } catch (error) {
+    // a session that cannot run the model is not kept
+    sessions.delete(key)
+    throw error
+  }
 }
 
 /** WebGPU on a real adapter, else WebAssembly; WebAssembly too when the GPU cannot open or run the model */

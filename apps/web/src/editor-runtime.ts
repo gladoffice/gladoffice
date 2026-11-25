@@ -44,6 +44,7 @@ import {
   watchUncaughtErrors,
   type ErrorReport,
 } from '@gladoffice/platform/error-report'
+import type { FontEmbedState } from '@gladoffice/platform/font-embed'
 import { version } from './brand'
 import type {} from '@gladoffice/ui/file-menu-host'
 import type { DesignService } from '@gladoffice/artboard/style-service'
@@ -255,6 +256,15 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       } catch (error) {
         send(captureFailure(error, data.requestId, messageForError(error)))
       }
+    } else if (data.type === 'font-embedding') {
+      // Save As's Embed fonts row (docs/spec/font-embedding.md, 2)
+      let state: FontEmbedState | undefined
+      try {
+        state = await handle?.fontEmbedding?.()
+      } catch {
+        // no list: the shell hides the row and the stored setting holds
+      }
+      send({ type: 'font-embedding', requestId: data.requestId, ...(state ? { state } : {}) })
     } else if (data.type === 'saved') {
       // The event first: Docs listens for it with `clean`, and its handle call that
       // follows finds the save already adopted.
@@ -309,6 +319,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         ...(data.newFrom ? { newFrom: data.newFrom } : {}),
         openWith: data.openWith,
         ...(data.versionHistory ? { versionHistory: data.versionHistory } : {}),
+        ...(data.openFolder ? { openFolder: data.openFolder } : {}),
+        ...(data.saveTypes ? { saveTypes: data.saveTypes } : {}),
+        ...(data.inspectDocument ? { inspectDocument: data.inspectDocument } : {}),
       }
     } else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {
@@ -352,6 +365,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       ...(stylePicker ? { stylePicker } : {}),
       // a Visio or Publisher file opens as a design with the same report (viewers.md)
       ...(design ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
+      onFontReport: (fonts) => send({ type: 'font-report', fonts }),
       ...(design
         ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }
         : {}),
@@ -514,6 +528,11 @@ window.addEventListener('gladoffice-save-request', (event) => {
   })
 })
 window.addEventListener('gladoffice-open-request', () => send({ type: 'command', command: 'open' }))
+// A command search entry "Save as <type>": Save As, its type list starting on that type
+window.addEventListener('gladoffice-save-as-request', (event) => {
+  const format = (event as CustomEvent<{ format?: string } | null>).detail?.format
+  send({ type: 'command', command: 'save-as', ...(format ? { format } : {}) })
+})
 // File › Rename… of the shared File menu: the shell renames the tab (shell.md, Tabs › Names)
 window.addEventListener('gladoffice-rename-request', () =>
   send({ type: 'command', command: 'rename' }),
@@ -521,6 +540,14 @@ window.addEventListener('gladoffice-rename-request', () =>
 // File › Version history…: the shell's dialog (docs/spec/version-history.md)
 window.addEventListener('gladoffice-version-history-request', () =>
   send({ type: 'command', command: 'version-history' }),
+)
+// File › Open folder…, in the desktop app: the shell picks and opens it (shell.md)
+window.addEventListener('gladoffice-open-folder-request', () =>
+  send({ type: 'command', command: 'open-folder' }),
+)
+// File › Inspect document…: the shell's dialog (docs/spec/office-hidden-data.md, Editors)
+window.addEventListener('gladoffice-inspect-document-request', () =>
+  send({ type: 'command', command: 'inspect-document' }),
 )
 // File › New without a kind: a new document like this one (docs/spec/shell.md)
 window.addEventListener('gladoffice-new-request', (event) => {

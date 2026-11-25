@@ -508,6 +508,10 @@ export const ru = {
   appOpened: '{name} открыт — изменения ячеек сохраняются обратно с помощью ⌘S.',
   appOpenFailed: 'Не удаётся открыть книгу.',
   appCsvCut: 'Открыта только часть файла: лист вмещает не более 1 048 576 строк и 16 384 столбцов.',
+  appGladsheetInvalid: 'Не удалось прочитать книгу GladOffice: {details}',
+  appGladsheetReview:
+    'Эта книга получена в результате слияния в git. Проверьте следующие строки и формулы: {cells}. При сохранении книги они будут отмечены как проверенные.',
+  appGladsheetReviewMore: '{cells} и ещё {n}',
   appPageSetupNeedsFile: 'Сначала откройте файл XLSX — параметры страницы сохраняются в файл.',
   appPageSetupRecorded: '{note} — сохраните с помощью ⌘S.',
   appOrientationPortrait: 'Ориентация: книжная',

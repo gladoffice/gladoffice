@@ -248,6 +248,7 @@ export default {
   'Smaller file': '文件更小',
   'Print & multi-page': '打印与多页',
   'Re-editable .glad': '可再次编辑的.glad',
+  'Macros are not saved in this format.': '此格式不会保存宏。',
   Insert: '插入',
   Edit: '编辑',
   Arrange: '排列',
@@ -1550,6 +1551,7 @@ export default {
   'Downloading the presentation converter… {percent}': '正在下载演示文稿转换器… {percent}',
   'Starting the presentation converter…': '正在启动演示文稿转换器…',
   'Converting the presentation… {percent}': '正在转换演示文稿… {percent}',
+  'Opening slide {n} of {count}…': '正在打开第{n}张幻灯片（共{count}张）…',
   'The presentation conversion was cancelled.': '演示文稿转换已取消。',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '打开.ppt和.odp文件需要办公文档转换器，但此处不可用。',
@@ -2833,4 +2835,23 @@ export default {
   'Status bar': '状态栏',
   'Side panel': '侧边栏',
   'Move between the top bar and the editor': '在顶栏与编辑器之间切换焦点',
+  'Document properties…': '文档属性…',
+  'Document properties': '文档属性',
+  Fonts: '字体',
+  'Embed fonts': '嵌入字体',
+  'Fonts to embed': '要嵌入的字体',
+  'Reading the fonts…': '正在读取字体…',
+  'This document uses no fonts that can be listed.': '此文档未使用可在列表中显示的字体。',
+  'GladOffice font': 'GladOffice字体',
+  'Embedded in this file': '已嵌入此文件',
+  "Allow access to this device's fonts": '允许访问此设备上的字体',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    '此浏览器无法读取已安装的字体。请使用Chrome、Edge或桌面应用。',
+  'Drawn with a compatible font; not embedded': '使用兼容字体显示（未嵌入）',
+  'Not installed on this device': '此设备上未安装',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* 此字体可能未采用开放许可证。请自行确认有权嵌入此字体。',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    '有些字体仅允许为查看而嵌入，或完全不允许嵌入。此时，Word和PowerPoint可能会以只读方式打开文件，或不使用该字体。',
+  'Only the characters used': '仅嵌入已使用的字符',
 } satisfies Record<MessageKey, string>

@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The page's end of the PDFium worker (`pdfium.worker.ts`, `mirror.ts`): an id per request,
+ * bitmaps and pictures transferred back, every waiting call refused when the worker fails.
+ * No timeout: a render or a search ends, and the page never waits on one.
+ */
+import type { MirrorRequest, MirrorResult } from './mirror';
+
+export interface PdfiumWorker {
+  call<T extends MirrorResult>(request: MirrorRequest, transfer?: Transferable[]): Promise<T>;
+  /** False once the worker failed or was disposed; a new one is needed then. */
+  readonly alive: boolean;
+  dispose(): void;
+}
+
+/** A new PDFium worker, or null where there is no Worker (Node, tests). */
+export function createPdfiumWorker(): PdfiumWorker | null {
+  if (typeof Worker === 'undefined') return null;
+  const worker = new Worker(new URL('./pdfium.worker.ts', import.meta.url), { type: 'module' });
+  let serial = 0;
+  let alive = true;
+  const waiting = new Map<number, { resolve(value: unknown): void; reject(error: Error): void }>();
+  const fail = (error: Error) => {
+    alive = false;
+    worker.terminate();
+    for (const entry of waiting.values()) entry.reject(error);
+    waiting.clear();
+  };
+  worker.onmessage = ({ data }: MessageEvent<{ id: number; value?: unknown; error?: string }>) => {
+    const entry = waiting.get(data.id);
+    if (!entry) return;
+    waiting.delete(data.id);
+    if (data.error !== undefined) entry.reject(new Error(data.error));
+    else entry.resolve(data.value ?? null);
+  };
+  worker.onerror = (event) => {
+    event.preventDefault();
+    fail(new Error(event.message || 'The PDFium worker failed'));
+  };
+  worker.onmessageerror = () => fail(new Error('Cannot read the PDFium worker reply'));
+  return {
+    get alive() {
+      return alive;
+    },
+    call<T extends MirrorResult>(request: MirrorRequest, transfer: Transferable[] = []) {
+      return new Promise<T>((resolve, reject) => {
+        if (!alive) {
+          reject(new Error('The PDFium worker was stopped'));
+          return;
+        }
+        const id = ++serial;
+        waiting.set(id, { resolve: resolve as (value: unknown) => void, reject });
+        try {
+          worker.postMessage({ id, request }, transfer);
+        } catch (error) {
+          waiting.delete(id);
+          reject(error instanceof Error ? error : new Error(String(error)));
+        }
+      });
+    },
+    dispose() {
+      if (alive) fail(new Error('The PDFium worker was stopped'));
+    },
+  };
+}

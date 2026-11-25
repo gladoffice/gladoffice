@@ -122,6 +122,15 @@
       ]
     },
     {
+      "glyph": "shield-check",
+      "title": "Inspect and remove hidden data",
+      "text": "**File › Inspect document…** lists what a file carries besides its text: the author and other properties, comments, tracked changes, hidden text, document variables, custom XML, the location in photos and links to other files. Tick what goes and press Remove before you share; tracked changes are accepted, not lost.",
+      "src": [
+        "docs/spec/office-hidden-data.md",
+        "packages/ooxml-repair/src/hidden-data/types.ts HIDDEN_DATA_CATEGORIES"
+      ]
+    },
+    {
       "glyph": "file-code",
       "title": "Markdown, HTML and text as documents",
       "text": "Open a Markdown, HTML or plain text file with File › Open with › Document to edit it like a Word document. Save writes the file back in its own format; an HTML page comes back as plain, semantic HTML.",
@@ -154,7 +163,8 @@
       "src": [
         "docs/spec/docs-pdf-export.md › Pages",
         "docs/spec/docs-pdf-export.md › Speed",
-        "packages/docs-core/src/i18n/app/en.ts appFontsMissing, appPvExportTip",
+        "docs/spec/fonts.md › Font substitution notice",
+        "packages/docs-core/src/i18n/app/en.ts appPvExportTip",
         "docs/spec/fonts.md › Two groups",
         "docs/spec/fonts.md › Bundled metric-compatible faces",
         "docs/spec/docs-pdf-export.md › Faces"
@@ -171,7 +181,8 @@
       "src": [
         "docs/spec/docs-pdf-export.md › Pages",
         "docs/spec/docs-pdf-export.md › Speed",
-        "packages/docs-core/src/i18n/app/en.ts appFontsMissing, appPvExportTip",
+        "docs/spec/fonts.md › Font substitution notice",
+        "packages/docs-core/src/i18n/app/en.ts appPvExportTip",
         "docs/spec/docs-pdf-export.md › Bookmarks",
         "apps/web/src/i18n/en.ts convertBookmarks",
         "docs/spec/conversions.md 10.7",

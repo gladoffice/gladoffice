@@ -23,12 +23,23 @@ import { previewChars } from '../preview'
 import { checkDocument, DOCS_CHECKS } from '../formats/docx-check'
 import { listSections } from '../formats/docx-sections'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { checkGladdoc } from '@gladoffice/gladdoc'
+import {
+  docsInput,
+  gladdocDocx,
+  isGladdocPath,
+  readGladdoc,
+  writeGladdoc,
+} from '../formats/gladdoc'
+import { outputForm } from '../package-folder'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { checkResult } from '../check'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { batchCounts, batchMode, batchResult, failedBatch, rejectedBatch } from '../batch'
 import { opSuggestion } from '../op-errors'
+import { embedFontsFlag } from '../embed-fonts'
+import { embedFontsInto, fontsField } from '../formats/font-embed'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -81,7 +92,8 @@ async function read(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const path = resolveInput(file, ctx, 'docx')
-  const doc = await openDocument(readInput(path))
+  const docx = docsInput(path).docx
+  const doc = await openDocument(docx)
   try {
     const count = doc.editor.state.doc.childCount
     const range = parseRange(flagString(args, 'range'), count)
@@ -90,7 +102,8 @@ async function read(
       blocks: count,
       range: range ? `${range[0]}-${range[1]}` : `0-${count - 1}`,
       items: blocks,
-      units: 'block indexes are 0-based positions in the body; ops target them',
+      units:
+        "block indexes are 0-based positions in the body; id is the block's own (Word paragraph id) and does not move when blocks are added or removed; ops target either",
     }
     if (blocks.some((b) => b.table)) detail.tableStyles = listTableStyles(doc)
     if (flagBool(args, 'html')) {
@@ -104,6 +117,8 @@ async function read(
     if (flagBool(args, 'sections')) detail.sections = listSections(doc)
     if (flagBool(args, 'fields')) detail.fields = listFields(doc)
     if (flagBool(args, 'notes')) detail.notes = listNotes(doc)
+    // each family with its embedding status, and the stored setting (font-embedding.md, 6)
+    detail.fonts = await fontsField(docx, 'docx')
     return { summary: `${basename(path)}: ${count} blocks`, detail }
   } finally {
     closeDocument(doc)
@@ -112,7 +127,22 @@ async function read(
 
 async function check(file: string | undefined, ctx: CommandContext): Promise<CommandResult> {
   const path = resolveInput(file, ctx, 'docx')
-  const doc = await openDocument(readInput(path))
+  // a .gladdoc is checked as a package first (a merge left a conflict marker): those issues
+  // come alone, as its docx cannot be read until they are fixed
+  const gladdoc = readGladdoc(path)
+  const issues = gladdoc ? checkGladdoc(gladdoc.files) : []
+  if (issues.some((i) => i.severity === 'error'))
+    return checkResult(
+      path,
+      issues.map((i) => ({
+        code: `gladdoc_${i.code}`,
+        level: i.severity,
+        path: `${i.path}${i.line ? `:${i.line}` : ''}`,
+        message: i.message,
+      })),
+      DOCS_CHECKS,
+    )
+  const doc = await openDocument(gladdoc ? gladdocDocx(gladdoc, path) : readInput(path))
   try {
     return checkResult(path, checkDocument(doc), DOCS_CHECKS)
   } finally {
@@ -136,7 +166,8 @@ async function apply(
   const dryRun = flagBool(args, 'dry-run')
   const mode = batchMode(args)
   const trackAuthor = trackFlag(args)
-  const doc = await openDocument(readInput(path))
+  const input = docsInput(path)
+  const doc = await openDocument(input.docx)
   try {
     let outcome: DocOpsOutcome
     try {
@@ -181,18 +212,42 @@ async function apply(
         true,
       )
     }
-    const output = resolveOutput(flagString(args, 'out'), ctx, {
+    const out = flagString(args, 'out')
+    const output = resolveOutput(out, ctx, {
       fallback: path,
       force: flagBool(args, 'force'),
       // in-place edits overwrite by design; --out onto another existing file needs --force
-      fresh: flagString(args, 'out') !== undefined,
+      fresh: out !== undefined,
     })
-    await writeChecked(output, await saveDocument(doc))
+    // --embed-fonts: the chosen fonts go into the saved docx (docs/spec/font-embedding.md, 6)
+    const fonts = embedFontsFlag(args)
+    const plain = await saveDocument(doc)
+    const embedded = fonts && (await embedFontsInto(plain, 'docx', fonts, ctx))
+    const saved = embedded ? embedded.bytes : plain
+    // a .gladdoc is written back in its form, carrying the ids of the files it held
+    const gladdoc =
+      out === undefined && input.gladdoc
+        ? await writeGladdoc(output, saved, {
+            form: input.gladdoc.form,
+            previous: input.gladdoc.files,
+          })
+        : out !== undefined && isGladdocPath(out)
+          ? await writeGladdoc(output, saved, {
+              form: outputForm(out, output),
+              previous: input.gladdoc?.files,
+            })
+          : (await writeChecked(output, saved), undefined)
     return batchResult(
       {
         summary: `applied ${results.length} of ${ops.length} ops to ${basename(output)}`,
         outputPath: output,
-        detail: { ...aliasedDetail(aliased), results, blocks: doc.editor.state.doc.childCount },
+        detail: {
+          ...aliasedDetail(aliased),
+          results,
+          blocks: doc.editor.state.doc.childCount,
+          ...(gladdoc ? { gladdoc } : {}),
+          ...(embedded ? { fonts: { embedded: embedded.embedded, kept: embedded.kept } } : {}),
+        },
       },
       counts,
       failures,

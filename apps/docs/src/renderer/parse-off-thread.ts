@@ -1,18 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { parseDocx } from '@gladoffice/docx-engine'
+import {
+  parseDocx,
+  setAltChunkHtmlConverter,
+  type AltChunkHtmlConverter,
+} from '@gladoffice/docx-engine'
 import { openPass } from './model3d-open'
 
 type Parsed = Awaited<ReturnType<typeof parseDocx>>
 
-export interface ParseWorkerRequest {
-  id: number
-  bytes: ArrayBuffer
-}
+/** page to worker: a parse, or the docx the page made from an altChunk's HTML */
+export type ParseWorkerRequest =
+  { id: number; bytes: ArrayBuffer } | { altChunk: number; docx: ArrayBuffer | null }
 
+/** worker to page: a parse result, or an altChunk's HTML for the page to convert */
 export type ParseWorkerResponse =
   | { id: number; ok: true; parsed: Parsed }
   | { id: number; ok: false; error: string; bytes: ArrayBuffer }
+  | { altChunk: number; html: string }
+
+type ParseResult = Exclude<ParseWorkerResponse, { altChunk: number }>
 
 /**
  * Parsing a large .docx (unzip, XML, block model) took the UI thread for
@@ -21,11 +28,35 @@ export type ParseWorkerResponse =
  * (structured-cloneable: plain objects, Maps, typed arrays) comes back with
  * its source bytes and font buffers transferred, not copied. Without Worker
  * support, or when the worker fails, the same parse runs inline.
+ *
+ * HTML altChunks convert through the Docs HTML import, which needs the page's
+ * DOM: the worker sends each chunk's HTML here and parses the docx that comes
+ * back, so such a document is still parsed once, in the worker
+ * (docs/spec/docs-alt-chunks.md).
  */
+
+let altChunkHtml: AltChunkHtmlConverter | null = null
+
+/** The page's altChunk HTML converter, for inline parses and the worker's alike. */
+export function setDocsAltChunkHtmlConverter(fn: AltChunkHtmlConverter | null): void {
+  altChunkHtml = fn
+  setAltChunkHtmlConverter(fn)
+}
+
+async function convertForWorker(w: Worker, altChunk: number, html: string): Promise<void> {
+  let docx: Uint8Array | null = null
+  try {
+    docx = (await altChunkHtml?.(html)) ?? null
+  } catch {
+    // a chunk that cannot be converted shows nothing, as inline
+  }
+  const buffer = docx ? (docx.slice().buffer as ArrayBuffer) : null
+  w.postMessage({ altChunk, docx: buffer } satisfies ParseWorkerRequest, buffer ? [buffer] : [])
+}
 
 let worker: Worker | null = null
 let nextId = 0
-const pending = new Map<number, (r: ParseWorkerResponse) => void>()
+const pending = new Map<number, (r: ParseResult) => void>()
 
 function getWorker(): Worker | null {
   if (worker) return worker
@@ -35,7 +66,9 @@ function getWorker(): Worker | null {
   } catch {
     return null
   }
+  const w = worker
   worker.onmessage = (e: MessageEvent<ParseWorkerResponse>) => {
+    if ('altChunk' in e.data) return void convertForWorker(w, e.data.altChunk, e.data.html)
     const resolve = pending.get(e.data.id)
     if (!resolve) return
     pending.delete(e.data.id)
@@ -86,7 +119,7 @@ async function parseBytes(bytes: Uint8Array, options: ParseOffThreadOptions): Pr
   const owned =
     options.owned && whole ? (bytes.buffer as ArrayBuffer) : (bytes.slice().buffer as ArrayBuffer)
   const id = ++nextId
-  const response = await new Promise<ParseWorkerResponse>((resolve) => {
+  const response = await new Promise<ParseResult>((resolve) => {
     pending.set(id, resolve)
     w.postMessage({ id, bytes: owned } satisfies ParseWorkerRequest, [owned])
   })

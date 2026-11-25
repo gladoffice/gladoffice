@@ -51,7 +51,6 @@ export const vi = {
     'Tài liệu lớn ({blocks} đoạn văn): đã mở ở Chế độ đọc — nhấn Esc để chỉnh sửa',
   appDocLargeSpellOff:
     'Tài liệu lớn ({blocks} đoạn văn): kiểm tra chính tả khi nhập đang tắt — bật lại trong Xem lại › Chính tả',
-  appFontsMissing: 'Thiếu phông chữ trong tài liệu: {names} (đang hiển thị phông chữ thay thế)',
   appNewDocCreated: 'Đã tạo tài liệu trống. Mô tả nội dung cần viết trong ngăn AI.',
   appNewFailed: 'Tạo tài liệu thất bại: {error}',
   appSaveFailed: 'Lưu thất bại: {error}',
@@ -538,6 +537,7 @@ export const vi = {
   appDocsInvalidPackage: 'Tệp Word này bị hỏng hoặc không phải là tệp Word.',
   appDocsConversionFailed: 'Không thể chuyển đổi tài liệu. Chi tiết: {details}',
   appDocsConverterBadOutput: 'Trình chuyển đổi tài liệu không trả về tệp {format} dùng được.',
+  appDocsGladdocInvalid: 'Không thể đọc tài liệu GladOffice này: {details}',
   appCopyErrorDetails: 'Báo lỗi trên GitHub',
   appExportNoPages: 'Bản xem trước trang không có trang nào để xuất.',
   appDocsFileTooLarge: 'Tệp quá lớn để mở ở đây (giới hạn {limit} MB).',
@@ -550,4 +550,23 @@ export const vi = {
   appExportEpubCanceled: 'Đã hủy xuất EPUB',
   appExportEpubFailed: 'Xuất EPUB thất bại: {error}',
   appScRegions: 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
+  appDocPropsMenu: 'Thuộc tính tài liệu…',
+  appDocPropsTitle: 'Thuộc tính tài liệu',
+  appFontEmbedOn: 'Nhúng phông chữ',
+  appFontEmbedList: 'Phông chữ cần nhúng',
+  appFontEmbedReading: 'Đang đọc phông chữ…',
+  appFontEmbedNone: 'Tài liệu này không dùng phông chữ nào có thể hiển thị trong danh sách.',
+  appFontEmbedHosted: 'Phông chữ của GladOffice',
+  appFontEmbedStored: 'Đã nhúng trong tệp này',
+  appFontEmbedDevice: 'Đã cài đặt trên thiết bị này',
+  appFontEmbedAccess: 'Cho phép truy cập phông chữ trên thiết bị này',
+  appFontEmbedNoBrowserAccess:
+    'Trình duyệt này không đọc được phông chữ đã cài đặt. Hãy dùng Chrome, Edge hoặc ứng dụng dành cho máy tính.',
+  appFontEmbedMetricOnly: 'Hiển thị bằng phông chữ tương thích (không nhúng)',
+  appFontEmbedMissing: 'Chưa cài đặt trên thiết bị này',
+  appFontEmbedStar:
+    '* Phông chữ này có lẽ không có giấy phép mở. Bạn có trách nhiệm bảo đảm mình có quyền nhúng phông chữ này.',
+  appFontEmbedStarDetails:
+    'Một số phông chữ chỉ cho phép nhúng để xem hoặc không cho phép nhúng. Khi đó, Word và PowerPoint có thể mở tệp ở chế độ chỉ đọc hoặc không dùng phông chữ đó.',
+  appFontEmbedSubset: 'Chỉ những ký tự đã dùng',
 } satisfies Record<keyof typeof zh, string>

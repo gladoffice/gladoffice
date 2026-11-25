@@ -35,6 +35,134 @@ parts along`, `whole-part reads above the engine's allocation limit are refused`
   Acceptance: `yearfrac_matches_excel_cached_whole_days`, `live date formulas use the
 workbook epoch`, `YEARFRAC truncates times and uses actual/actual`, `1904 formula
 durations display negatives and rounded zero`.
+- **Formula results the corpus checks (2026-11-24, found by the value-fidelity harness,
+  `tools/sheets-fidelity`; extended 2026-11-25):** in live recalculation (Univer), with the
+  editor's patches (`apps/sheets/src/renderer/formula-functions.ts`, `formula-excel-fixes.ts`,
+  `formula-extra-functions.ts`, `formula-3d-reference.ts`; the harness installs the same ones)
+  - `TEXT` formats with the grid's own formatter (`formatCellValue` of
+    `@gladoffice/sheets-core/number-format`), in the workbook's date system and with spaces
+    where the grid lays out padding, whether the format is a literal or a cell: in a 1904
+    workbook 17816.6 under `d-m-y` is `11-10-52`, not 1900's `10-10-48`; time-only and
+    elapsed patterns keep the serial's magnitude. A logical value is formatted as the text
+    `TRUE` or `FALSE`, so a text section applies (`TEXT(TRUE, ";;;-@-")` is `-TRUE-`); an
+    empty format gives empty text. The formatter shows Excel's one-letter `a/p` (`A/P`)
+    marker on a 12-hour clock (`hh:mm:ss a/p` of 14:35:27 is `02:35:27 p`), in the grid too.
+  - `WEEKNUM(date, 21)` and `ISOWEEKNUM` are the ISO 8601 week (Monday weeks, week 1 holds
+    4 January): 2016-01-04 is week 1, 2015-12-28 week 53 (Univer counted up to 54).
+  - `AGGREGATE` skips hidden rows for the options that say so (1, 3, 5, 7; the editor loads
+    a hidden row as hidden), nested `SUBTOTAL`/`AGGREGATE` for 0 to 3, and errors for 2, 3,
+    6 and 7, also in function 3 (`COUNTA`, which counted error cells).
+  - `CEILING.MATH`, `FLOOR.MATH`, `CEILING.PRECISE`, `FLOOR.PRECISE` and `ISO.CEILING` (which
+    Univer lacked; `CEILING.PRECISE`'s rule) round to a multiple of |significance| whose count
+    Excel reads to 15 significant digits: `CEILING.MATH(0.1, 0.0999999999999996)` is one
+    multiple, 0.0999999999999996, not two. A negative number rounds toward zero, or away
+    from it with a non-zero mode (`CEILING.MATH`) / toward −∞ unless the mode is non-zero
+    (`FLOOR.MATH`).
+  - `MINIFS` and `MAXIFS` stored as `_xlfn.MINIFS` are computed: such a file names a
+    function Excel 2019 and 365 know; a `#NAME?` cached by an older Excel (tdf167019.xlsx,
+    Excel 16.0300) is what that version showed, not today's Excel.
+  - `FORMULATEXT` of a cell the editor shows at its cached value (an array master, a
+    function Univer lacks) answers the file's formula, from the formula index the formula
+    bar reads (`indexedFormulaText`); Univer answered `#N/A`.
+  - A reference past the sheet's grid (Univer sizes a sheet to its data, at least A1:Z1000)
+    reads an empty cell, as anywhere in Excel's 1,048,576 × 16,384 cells: `=AB1+1` on a
+    26-column sheet is 1 (Univer answered `#NAME?`).
+  - a 3D reference used as a function argument, `SUM(Sheet1:Sheet4!C1)` or
+    `SUM('Jan:Mar'!A1:B2)`, reads that cell or range on every sheet from the first named
+    to the last in tab order (Univer read only the first sheet). The formula text, the
+    formula bar and the file keep the 3D form; only the engine reads the expansion. A 3D
+    reference anywhere else (`=Sheet1:Sheet3!A1`, `SUM(Sheet1:Sheet3!A1*2)`) is left to
+    the engine, as Excel answers `#VALUE!` there. A union argument of a function that
+    reads all its references alike (`SUM`, `COUNT`, `AVERAGE`, `MIN`, `MAX`, `PRODUCT`,
+    `SUMSQ`, the deviations and variances…), `SUM((B2:B3,C4:C5))`, reads as its parts the
+    same way, nested unions and reference-returning calls (`INDEX`, `OFFSET`, `INDIRECT`,
+    `IF`, `CHOOSE`, `IFS`, `SWITCH`, `XLOOKUP`) included; a union with any other part
+    (`COUNT((F25, F26%))`) or of any other function (`RANK`, `AREAS`) is left to the engine.
+  - Functions Univer lacks, computed here: `GETPIVOTDATA` from the file's PivotTable (the
+    definition's row and column lines say which output cell holds the data field for the
+    field/item pairs, matched without regard to case; no pair is the grand total; a field,
+    item or data field the table does not show is `#REF!`); `INFO` for "directory" (the
+    file's folder), "numfile" (the sheets), "origin" (`$A:$A$1`), "recalc" (`Automatic` or
+    `Manual`), "release" (`16.0`) and "system" (`pcdos`, `mac` on a Mac), `#N/A` for the
+    memory types Excel retired and for "osversion"; `GROUPBY(row_fields, values, function,
+    [field_headers], [total_depth], [sort_order], [filter_array])` with the function given
+    by name (`_xleta.SUM` in the file): one row per distinct key, keys ascending (sort order
+    −1 descending), a `Total` row unless total depth is 0 (at the top when negative), the
+    header row detected when field headers is omitted (text over a number); `SUM`,
+    `AVERAGE`, `COUNT`, `COUNTA`, `MAX`, `MIN`, `PRODUCT`, `MEDIAN`, `STDEV.S`, `STDEV.P`,
+    `VAR.S`, `VAR.P`, `PERCENTOF`, `CONCAT`, `ARRAYTOTEXT`.
+  - Functions whose value comes from outside the workbook are never computed, by design:
+    `CUBEVALUE`, `CUBEMEMBER`, `CUBEMEMBERPROPERTY`, `CUBESET`, `CUBESETCOUNT`,
+    `CUBERANKEDMEMBER`, `CUBEKPIMEMBER` (an OLAP connection), `WEBSERVICE` (the network: no
+    third-party request is ever made) and `RTD` (a COM server). A formula that calls one
+    keeps the file's value, an error value included (Excel without the connection shows its
+    last value), on open and through every later edit and recalculation, Univer's and the
+    overlay's alike; dependents compute from it. With no value in the file it answers
+    Excel's error for a missing source: `#N/A`, `#VALUE!` for `WEBSERVICE`.
+
+  Acceptance (unit, `apps/sheets/tests/text-function.test.ts`):
+  `TEXT formats calendar dates in the workbook epoch`,
+  `TEXT formats logical values as TRUE and FALSE text`;
+  (`packages/sheets-core/tests/number-format.test.ts`):
+  `shows the one-letter a/p marker on a 12-hour clock (DateFormatTests.xlsx)`;
+  (`apps/sheets/tests/formula-excel-functions.test.ts`):
+  `TEXT formats with the grid formatter in the workbook epoch`,
+  `WEEKNUM with return type 21 is the ISO week`,
+  `AGGREGATE COUNTA skips error values when the option ignores them`,
+  `AGGREGATE skips hidden rows and nested subtotals as its option says`,
+  `rounding reads the quotient to 15 significant digits`,
+  `CEILING.MATH, FLOOR.MATH and ISO.CEILING match Excel`,
+  `FORMULATEXT of a cell kept at its cached value answers the file formula`,
+  `a reference past the sheet grid reads an empty cell`,
+  `GETPIVOTDATA reads the PivotTable value for the data field and items`,
+  `INFO answers the types that mean something offline`,
+  `CUBE functions, WEBSERVICE and RTD answer the error Excel gives for a missing source`,
+  `GROUPBY groups the rows, totals them and reads the function by name`,
+  `groupBy sorts descending, shows headers and leaves out the total on request`;
+  (`apps/sheets/tests/unsupported-function-cache.test.ts`):
+  `an outside-source formula keeps the file value, an error value included`,
+  `an edit elsewhere never replaces an outside-source value`;
+  (`apps/sheets/tests/formula-3d-reference.test.ts`):
+  `a 3D reference argument expands to one argument per sheet in tab order`,
+  `references that are not 3D arguments are left alone`,
+  `a union argument of SUM reads as one argument per reference`,
+  `a union that is not all references, or not an argument of such a function, is left alone`,
+  `SUM over a 3D reference adds the cell on every sheet`.
+
+  Not fixed here, each with its reason (the cells keep the file's value until an input
+  changes, through the cached-value fallback):
+  - `FORECAST.ETS` and its `.CONFINT`, `.SEASONALITY` and `.STAT` family keep the cached
+    value (a function the engine lacks): Excel fits the AAA exponential smoothing with an
+    undocumented parameter search, and a textbook fit (Holt's, least squares) differs from
+    Excel's cached forecasts in the third digit (tdf131380.xlsx), so computing would show a
+    wrong number where the cache is right.
+  - Implicit intersection of legacy formulas: a formula a pre-365 Excel stored without
+    array entry reads a range where one value is expected at the formula's own row
+    (`IF('Data Dump'!A:A=A2,…)`, `INDIRECT("ScoreNames")` of a name over a table column);
+    Univer evaluates it as a dynamic array (forum-mso-en4-134670.xlsx, tablerefsnamed.xlsx).
+    Fixing it needs Excel's per-parameter value/reference classes for every function.
+  - The spill reference `F5#`, the intersection operator (a space), `@` on a range and a
+    sheet name holding `!` (`'!"'!A1`) are not read by Univer's lexer; the fixtures are
+    Excel's own operator tests (SimpleSpillOperatorFixture.xlsx, DynamicArrayFixture.xlsx,
+    UnionSpillIntersectionOperatorTest.xlsx, full-range.xlsx).
+  - Lotus transition formula evaluation (`<sheetPr transitionEvaluation="1">`, text counts
+    as 0, `INDIRECT("Allo!C3..J14")` Lotus ranges): corn2.xlsx, acceleweflock.xlsx.
+  - `MODE` among values that tie only in binary (2.8/0.1 is 27.999999999999996 in Excel,
+    28 in Univer's decimal arithmetic): AGGREGATE(13, …) in functions-excel-2010.xlsx.
+  - `TEXT` with Apache POI's exotic fraction and lowercase-exponent codes (`|#_#/#|`,
+    `|#e-#|`, about 520 cells of NumberFormatTests.xlsx and NumberFormatApproxTests.xlsx)
+    and a second elapsed token in one section (`[h]` twice): numfmt, the grid's formatter,
+    renders them otherwise, in the grid as in `TEXT`.
+  - `FORMULATEXT` of a dynamic-array formula: the reader writes `_xlfn.ANCHORARRAY(F2)` and
+    `_xlfn.SINGLE(x)` back as `F2#` and `@x` without the spaces and `@` Excel shows
+    (`=A42#+ H5#` reads `=A42#+H5#`).
+  - IronCalc (the CLI and the recalculation overlay) still answers `#VALUE!` for 3D
+    references and for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
+    of a defined name, and formats `TEXT` in 1900 dates; each is in `ironcalc_base`, which
+    is not vendored (TODO.md). It lacks `AGGREGATE`, `FORECAST.ETS` and its family,
+    `GETPIVOTDATA`, `GROUPBY` and the outside-source functions; a CLI `sheet read` or
+    `sheet apply` that recalculates them answers `#NAME?` (TODO.md).
+
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline
   shifts, double and cell-wide accounting underlines render in the grid and print.
@@ -52,12 +180,41 @@ durations display negatives and rounded zero`.
   the Traditional forms; a Japanese or Korean locale tag, `[DBNum3]`,
   digit placeholders (`0`, `#`) and dates keep Arabic digits. Display only: the
   formula bar, copies and the file keep the number. Acceptance (unit,
-  `apps/sheets/tests/numfmt-dbnum.test.ts`):
+  `packages/sheets-core/tests/numfmt-dbnum.test.ts`):
   `[DBNum2] General reads a number out in financial numerals`,
   `[DBNum1] General reads a number out in ordinary numerals`,
   `zeros, decimals and signs read as Excel shows them`,
   `Traditional locales use Traditional numerals`,
   `formats without General or with a non-Chinese locale are left alone`.
+- **One number formatter for the grid and the text (2026-11-24, from the Sheets fidelity
+  harness, `tools/sheets-fidelity`):** the grid (`numfmt-fix.ts`) and `displayText` (the CLI's
+  `sheet read` and CSV, the harness) format a value with the same
+  `@gladoffice/sheets-core/number-format`; only the width rules (General shrunk to the column,
+  `*x` fill, `####`) stay in the grid. Where Excel differs from numfmt it shows: a plain digit
+  pattern (`0`, `#,##0`, `0.00`, `0.0#`, `0.0%`) prints the value's 15 significant digits padded with
+  zeros, rounded half away from zero on the decimal digits and never in exponent form
+  (347.99232604148267 under fifteen decimals is 347.992326041483000, 0.0595 under `0.0%` is 6.0%,
+  1.87e-8 under ten decimals is 0.0000000187), `#` decimals dropping their trailing zeros
+  (3174499.9999999995 under `#0.#################` is `3174500.`, the point kept as Excel
+  keeps it), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
+  02 to 10) gives that script's digits (123 under `[$-3000401]0` is U+0661 U+0662 U+0663;
+  Persian 03 under an Arabic locale is the Eastern Arabic digits, as LibreOffice reads it); a
+  `[$-411]` date spells out the Japanese era (`g` its letter, `gg` its first character, `ggg`
+  its name, `e` and `ee` the year of the era: 45440 is Reiwa 6, `R6`); `[$-F800]` is the system long date and `[$-F400]` the system time; text takes the
+  pattern's text section. The reader takes an ISO date cell (`t="d"`) as the date's serial in
+  the workbook's date system, and builtin format 22 without a host short date is
+  `m/d/yyyy hh:mm` (like 14). Acceptance (unit, `packages/sheets-core/tests/number-format.test.ts`,
+  `display-text.test.ts`, `apps/sheets/tests/numfmt-fix.test.ts`, the reader's Rust tests):
+  `keeps 15 significant digits and pads the rest with zeros`,
+  `rounds the decimal digits half away from zero`,
+  `rebuilds tiny values numfmt prints in exponent form`,
+  `drops trailing zeros down to the required decimals under # placeholders`,
+  `tells calendar dates from times`,
+  `shows numeral shapes of an extended LCID`, `spells out Japanese eras under a ja locale tag`,
+  `shows the system long date for [$-F800] (Issue364.xlsx)`,
+  `shares the grid formatter: corpus cells numfmt alone shows wrong`,
+  `flows through fixFormattedValue`,
+  `iso_date_cells_read_as_serials_in_the_workbook_date_system`.
 - **Phase 7:**
   - Imported `aboveAverage` conditional formats compare numeric cells against the
     range mean, offset by `stdDev` population standard deviations when requested;
@@ -72,8 +229,9 @@ durations display negatives and rounded zero`.
     asks before writing a format that keeps only values). xls and ods go through a
     format converter; what it cannot carry is listed, as with PowerPoint import.
     As built (2026-11-12): every workbook's Save as type lists its package format, then
-    JSON, CSV and TSV (a text file's own format first), each with the lossy caution, then
-    xls and ods where the converter writes them; Save as CSV/TSV/JSON asks first with the
+    GladOffice Spreadsheet (`.gladsheet`) and, where the shell can write folders, its
+    folder form (2026-11-24), then JSON, CSV and TSV (a text file's own format first),
+    each with the lossy caution, then xls and ods where the converter writes them; Save as CSV/TSV/JSON asks first with the
     loss warning below. Acceptance (`apps/sheets/tests/web-bridge.test.ts`): `a workbook
 saves as CSV and TSV through Save As, asking first what the format loses`.
     Save As CSV, TSV or JSON from a workbook in another format writes a copy, and the
@@ -83,6 +241,20 @@ saves as CSV and TSV through Save As, asking first what the format loses`.
     `the text types are copies unless they are the workbook's own format`
     (`apps/sheets/tests/web-bridge.test.ts`), `a Save As CSV writes a copy and the tab
 keeps both sheets and its xlsx` (`e2e/web/sheets-csv-save.spec.ts`).
+  - **`.gladsheet`** (owner decision, 2026-11-24): the git-friendly workbook, a codec at
+    the package boundary ([gladsheet.md](../gladsheet.md), Sheets editor). It opens as the
+    Excel package it holds (the codec is a lazy module, `apps/sheets/src/web/gladsheet-format.ts`),
+    after `checkGladsheet`: an error refuses it with its entry and line, review issues
+    show a notice naming at most eight cells (an info toast and the status line). It saves
+    as `.gladsheet` again with the files it opened or last saved as `previous` and
+    `reviewed` (not for a recovery copy). Save As lists it always (full fidelity, the tab
+    reopens on the saved file) and its folder form where folders can be written.
+    Acceptance (`apps/sheets/tests/gladsheet-bridge.test.ts`): `a .gladsheet opens in
+Sheets`, `saving a .gladsheet carries the row ids of the opened file`, `Save As
+.gladsheet reopens the tab on the saved file`, `a .gladsheet the check refuses does not
+open, named with its file and line`, `opening a merged .gladsheet shows the review
+notice`, `names at most eight cells, then how many more`; E2E
+    `e2e/web/sheets-gladsheet.spec.ts`.
   - Export CSV, TSV and PDF; Print with the Page Layout settings (print area, titles,
     scaling, headers and footers, gridlines, headings), built from the existing
     `print-html.ts` page.
@@ -159,7 +331,10 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       copy ([viewers.md](../viewers.md), More formats). A dock attachment converts the same
       way, without the status box.
     - **Save as type** ([shell.md](../shell.md), Save as type): the workbook's own format
-      (`.xlsx`, or `.xlsm` for a macro-enabled workbook) and, through the converter,
+      (`.xlsx`, or `.xlsm` for a macro-enabled workbook, which also lists `.xlsx` with the
+      macros notice and writes it without the VBA project: [gladsheet.md](../gladsheet.md),
+      Macros), `.gladsheet` (a file, and a
+      folder where folders can be written; [gladsheet.md](../gladsheet.md)) and, through the converter,
       Excel 97–2003 Workbook (`.xls`) and OpenDocument Spreadsheet (`.ods`) with the
       converter caution. The last two are listed only when the converter can write them
       here (asked once while the editor mounts, at most 5 s), so a build or page
@@ -196,13 +371,13 @@ edit`. The styled fixtures
       a worksheet part about four times the CSV, so from about 15 MB a CSV broke the
       64 MiB part limit (a 43 MB, 1,000,000-row CSV made 181 MB of sheet XML and took
       13 s to convert). The engine now builds a CSV's sheet itself (`openCsv`, Rust
-      `csv_import.rs`): the page decodes the bytes as before (byte-order mark, UTF-16,
+      `csv_import.rs`): the engine worker decodes the bytes (byte-order mark, UTF-16,
       UTF-8, then the legacy charsets Excel writes, scored on the first MiB and the
       winner decoding the whole file). When legacy charset scores tie, opening a CSV
       or TSV uses the current UI language, as Data › From Text/CSV does: `ja` prefers
       Shift_JIS, `zh` GBK (decoded with GB18030), `zh-TW` Big5, and `ko` EUC-KR.
       This preference never overrides a BOM, valid UTF-8, or a better scoring charset.
-      The bridge hands the engine the decoded text as UTF-8 with the
+      The worker hands the engine the decoded text as UTF-8 with the
       blank one-sheet package (`blankXlsxBuffer`). The engine resolves the delimiter by
       the same rules as the TypeScript import (a `sep=` line, the sniffer over the first
       20 lines, the single-column prose guard; a `.tsv` pins the tab), parses the text
@@ -321,6 +496,39 @@ again`.
 copy equals a file of the same bytes, whatever its time`.
         What remains is the engine's (row read, archive write, open and index) and the
         grid's layout; the budget is unchanged.
+
+      Off the page (2026-11-24, worker audit rows X1, X2 and W6). Same-origin editor
+      frames share one thread with the shell, so whatever a CSV open or a workbook save
+      does on the page freezes the whole window. Now:
+      - A CSV, TSV or JSON file goes to the engine worker as its raw bytes (a copy, its
+        buffer transferred: the shell keeps its own). The worker decodes them (the
+        charset rules above, the UI language's legacy charset passed along), turns a JSON
+        list into its CSV, encodes the text as UTF-8, builds the blank package and opens
+        it, and hashes the package; the page gets the metadata, the package and its
+        SHA-256. Crash recovery reopens from the same raw bytes. Acceptance
+        (`web-bridge.test.ts`): `a CSV reaches the engine worker as its raw bytes and
+the page decodes nothing`.
+      - The workbook's archive stays in the worker (`XlsxWorkerClient.hold`): the
+        first request that names a byte array sends it once (a copy, transferred), and
+        later requests name it by a handle, so a save no longer copies up to 128 MiB
+        into the worker for each archive read. An archive the engine wrote (a save's
+        result, a CSV's package) stays there under its handle as well. A handle is
+        released when the page lets go of its bytes; a restarted worker is sent each
+        archive again. A workbook's SHA-256 is computed in the worker from the held
+        archive. Acceptance (`packages/xlsx-wasm/tests/client.test.ts`): `an archive
+crosses to the worker once and is named by its handle after that`, `a restarted
+worker is sent its archives again`, `an archive the worker wrote is held without
+crossing back`; (`host.test.ts`) `the engine host resolves held archives and
+keeps written ones`, `a released archive is dropped`, `a held archive's buffer is
+never transferred away`; (`bridge-engine.test.ts`) `a workbook's archive crosses
+to the engine worker once per session, not per save`.
+      - The save plan (`planWorkbookChanges`) and the Office compatibility repair
+        (`repairPackage`) run in the engine worker (neither needs the DOM; the repair's
+        picture conversion uses `OffscreenCanvas`, which workers have). The plan reads
+        the parts straight from the engine, with no copy at all; each finished step
+        still restarts the shell's capture timeout. The formula-result pass stays on
+        the page: it runs only for workbooks under 2 MB. Acceptance
+        (`web-bridge.test.ts`): `the save plan and the repair run in the engine worker`.
 
       Acceptance (Rust):
       `browser_streams_large_parts_but_refuses_large_allocations`,
@@ -853,12 +1061,18 @@ paints the next selection` (E2E).
     `a workbook without visuals does not load the visuals code`, `a workbook with a
 chart loads the visuals code and shows the chart`;
   - the CSV pipeline with its zip writer (a CSV or TSV file, a new workbook, Data ›
-    From Text/CSV), save planning, PivotTable definitions, and printing and PDF export.
+    From Text/CSV), save planning, PivotTable definitions, and printing and PDF export;
+  - Insert › Shapes: the gallery's shape library and the draw mode with the shared preset
+    geometry, when the gallery first opens and when the first shape is drawn (on-use
+    parts, `onUseAfterOpen`). Test: `shapes gallery inserts the picked rectangle on click,
+saves its drawing and undoes`.
 
   A ribbon command or shortcut that opens a lazy dialog shows the dialog's dimmed
   backdrop at once, marked `aria-busy` with the progress cursor, until the card appears;
   Escape closes it while it loads. The shell prefetches the lazy chunks with the editor
-  (`editor-preload.json`), so a prefetched Sheets still opens them offline. The build
+  (`editor-preload.json`), those its engine worker loads on first use included (the CSV
+  import, the save plan and the repair: a worker's chunks are named only in its own
+  code), so a prefetched Sheets still opens them offline. The build
   computes Univer's three CJK character classes (`cjk-regex`) once instead of shipping
   the Unicode tables they are derived from (`apps/web/config/cjk-regex.ts`). The size of
   the first open is a budget (`quality.md`, Budgets). Acceptance:

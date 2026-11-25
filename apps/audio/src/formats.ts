@@ -6,8 +6,9 @@
  * where the browser's WebCodecs encoder makes them. Every encoder loads on its Save As.
  */
 import type { SaveFormat } from '@gladoffice/platform'
-import type { Channels } from '@gladoffice/audio-core'
+import { channelBuffers, remap, resample, type Channels } from '@gladoffice/audio-core'
 import { runWorkerTask } from '@gladoffice/platform/worker-task'
+import type { EncodeJob } from './encode/worker'
 
 export type FormatId = 'wav' | 'wav24' | 'flac' | 'flac24' | 'mp3' | 'm4a' | 'ogg'
 
@@ -109,7 +110,8 @@ export const WRITES: Partial<Record<FormatId, { codec: string; container: string
 }
 
 /**
- * The file's bytes in a format; CPU-bound ones in a Worker where there is one. `progress`
+ * The file's bytes in a format; CPU-bound ones in a Worker where there is one, which takes
+ * the channels' buffers (pass a mix made for the save, not the document's own). `progress`
  * hears the share encoded where the encoder counts it; aborting `signal` terminates the
  * Worker, or stops the page's encoders at their next chunk (docs/spec/audio.md, Save).
  */
@@ -134,19 +136,54 @@ export async function encode(
     signal?.throwIfAborted()
     progress?.(share)
   }
-  if (id === 'm4a') return (await import('./encode/m4a')).encodeM4a(channels, rate, chunk)
+  if (id === 'm4a') {
+    const { numberOfChannels, sampleRate } = aacConfig(rate, channels.length)
+    const pcm = await prepare(channels, rate, numberOfChannels, sampleRate, signal)
+    return (await import('./encode/m4a')).encodeM4a(pcm, sampleRate, chunk)
+  }
   if (id === 'ogg') {
+    const pcm = await prepare(channels, rate, 2, 48000, signal)
     const { stereo } = await import('@gladoffice/audio-core/encoders/encode')
     const { encodeOpus } = await import('@gladoffice/audio-core/encoders/opus')
-    return encodeOpus(stereo(channels, rate, [48000]), chunk, kbps && kbps * 1000)
+    return encodeOpus(stereo(pcm, 48000, [48000]), chunk, kbps && kbps * 1000)
   }
   if (typeof Worker === 'undefined')
     return (await import('./encode/pcm')).encodePcm(id, channels, rate, chunk, kbps)
-  const worker = new Worker(new URL('./encode/worker.ts', import.meta.url), { type: 'module' })
-  const { bytes } = await runWorkerTask<{ bytes: Uint8Array }>(
-    worker,
+  const { bytes } = await inWorker<{ bytes: Uint8Array }>(
     { id, channels, rate, kbps },
-    { ...(signal ? { signal } : {}), ...(progress ? { progress } : {}) },
+    {
+      ...(signal ? { signal } : {}),
+      ...(progress ? { progress } : {}),
+    },
   )
   return bytes
+}
+
+/** a job in the encode Worker, the channels' buffers moved there (the caller's mix) */
+function inWorker<T>(
+  job: EncodeJob,
+  options: { signal?: AbortSignal; progress?: (share: number) => void },
+): Promise<T> {
+  const worker = new Worker(new URL('./encode/worker.ts', import.meta.url), { type: 'module' })
+  return runWorkerTask<T>(worker, job, { ...options, transfer: channelBuffers(job.channels) })
+}
+
+/**
+ * The channels mixed to `count` and resampled to `to` Hz for WebCodecs, in the encode
+ * Worker so a long sound's sinc filter never holds the page; inline without a Worker.
+ */
+async function prepare(
+  channels: Channels,
+  rate: number,
+  count: number,
+  to: number,
+  signal?: AbortSignal,
+): Promise<Channels> {
+  if (channels.length === count && rate === to) return channels
+  if (typeof Worker === 'undefined') return resample(remap(channels, count), rate, to)
+  const answer = await inWorker<{ channels: Channels }>(
+    { prepare: { count, to }, channels, rate },
+    signal ? { signal } : {},
+  )
+  return answer.channels
 }

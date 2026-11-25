@@ -128,3 +128,23 @@ export const dialogShared = /\/packages\/ui\/src\/(?:modal|dialog-tab|in-view)\.
  */
 export const versionHistory =
   /\/apps\/web\/src\/(?:versions\/(?:store|actions)\.ts|components\/VersionHistoryDialog\.svelte)(?:\?|$)/
+
+/**
+ * Inspect document (docs/spec/office-hidden-data.md, Editors): the shell's dialog and the
+ * hidden-data core as ONE lazy chunk, `hidden-data`, loaded by the first File › Inspect
+ * document…; in no first open and not in the shell's initial JavaScript. Without this the core
+ * and the dialog are two requests on use. What the core shares with every Office save (the
+ * package and XML helpers of `@gladoffice/ooxml-repair`) stays where Rollup puts it.
+ */
+export const hiddenData =
+  /\/(?:apps\/web\/src\/components\/HiddenDataDialog\.svelte|packages\/ooxml-repair\/src\/hidden-data\/[^/?]+\.ts)(?:\?|$)/
+
+/**
+ * PDF's idle part (docs/spec/editors/pdf.md, PDFium off the page thread): the font subsetter
+ * (`@gladoffice/pdf-text/subset`, PDF's `likelyAfterOpen` chunk) with the PDFium worker's
+ * page-side client (`worker-client.ts`, under 1 KB), one chunk fetched when the open page is
+ * idle instead of a tiny chunk of its own (AGENTS.md pitfall 9). The client stays out of every
+ * first open: its `new Worker(new URL(...))` would put the worker script there.
+ */
+export const pdfIdle =
+  /\/(?:packages\/pdf-text\/src\/subset|apps\/pdf\/src\/engine\/pdfium\/worker-client)\.ts$/

@@ -497,6 +497,31 @@ it('Save As preselects the format the editor’s title names', async () => {
   expect(workspace.workspace.tabs).toContain(tab)
 })
 
+it('Save As starts its type list on the type a search entry asked for', async () => {
+  // docs/spec/command-search.md, Save as and export types: the type is the dialog's first
+  // choice only; the person may change it, and an id the tab does not offer is ignored
+  const tab = await mounted()
+  f.askSaveFormat.mockResolvedValueOnce(formats[0])
+  expect(await workspace.saveTab(tab, true, { preselect: 'md' })).toBe(true)
+  expect(f.askSaveFormat).toHaveBeenLastCalledWith('Report.docx', formats, formats[1], 'docs')
+  // the dialog chose the file's own type: the tab stays on it, as for any Save As
+  expect(workspace.workspace.tabs).toContain(tab)
+  f.askSaveFormat.mockResolvedValueOnce(formats[0])
+  expect(await workspace.saveTab(tab, true, { preselect: 'nope' })).toBe(true)
+  expect(f.askSaveFormat).toHaveBeenLastCalledWith('Report.docx', formats, formats[0], 'docs')
+})
+
+it('an in-page editor’s Save as type request opens Save As on that type', async () => {
+  const tab = await mounted()
+  workspace.startWorkspace()
+  f.askSaveFormat.mockRejectedValueOnce(new DOMException('Save canceled', 'AbortError'))
+  window.dispatchEvent(new CustomEvent('gladoffice-save-as-request', { detail: { format: 'md' } }))
+  await vi.waitFor(() =>
+    expect(f.askSaveFormat).toHaveBeenCalledWith('Report.docx', formats, formats[1], 'docs'),
+  )
+  expect(workspace.workspace.tabs).toContain(tab)
+})
+
 it('a tab reopened after a cross-format Save As saves in place', async () => {
   // Slides reports what opening a PowerPoint file found: an opened file's first save asks
   // where. A tab reopened on the file Slides just wrote was already asked.

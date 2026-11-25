@@ -55,17 +55,17 @@ export function seeded(seed) {
 
 /**
  * `n` rows with every feature represented. A row belongs to the stratum of its rarest
- * layout flag (or to `(plain)` without one); the strata share `n` as fairly as their
+ * layout flag (one not in `neutral`, or `(plain)` without one); the strata share `n` as fairly as their
  * sizes allow (a stratum smaller than its share gives all its rows and the rest go to the
  * larger ones), and a stratum's rows are drawn with the seeded generator. Sorted by path.
  */
-export function stratifiedSample(rows, n, seed = 1) {
+export function stratifiedSample(rows, n, seed = 1, neutral = NEUTRAL_FLAGS) {
   if (n >= rows.length) return [...rows].sort((a, b) => a.path.localeCompare(b.path))
   const total = new Map()
   for (const row of rows) for (const flag of row.flags) total.set(flag, (total.get(flag) ?? 0) + 1)
   const strata = new Map()
   for (const row of rows) {
-    const layout = row.flags.filter((flag) => !NEUTRAL_FLAGS.has(flag))
+    const layout = row.flags.filter((flag) => !neutral.has(flag))
     layout.sort((a, b) => total.get(a) - total.get(b) || a.localeCompare(b))
     const key = layout[0] ?? '(plain)'
     if (!strata.has(key)) strata.set(key, [])

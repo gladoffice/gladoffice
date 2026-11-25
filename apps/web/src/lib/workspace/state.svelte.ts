@@ -7,6 +7,7 @@ import {
   type AgentLaunchRequest,
   type DesignBlank,
   type EditorKind,
+  type FontSubstitution,
   type ImportSummary,
   type OfficeFile,
   type SaveFormat,
@@ -17,7 +18,8 @@ import type { RecentSort } from '../../recent-order'
 import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
-import { autosave, restoredFrom } from './save'
+import { autosave, autosaveWhenIdle, restoredFrom, saveTab, unsavedEdit } from './save'
+import { watchInput } from '../../idle'
 import {
   beginRename,
   createTab,
@@ -27,6 +29,7 @@ import {
   openWith,
 } from './tabs'
 import { connect, dropAgentLaunch } from './editor'
+import { openFolder } from './open'
 import { currentKind } from '../../renamed-kinds'
 import { editorKinds, kindForFile, learnGladKind } from '../../file-kind'
 import { install } from '../install.svelte'
@@ -61,6 +64,8 @@ export class Tab {
   title = $state('')
   /** Raw: a proxy could not be posted to an editor frame. */
   file = $state.raw<OfficeFile | undefined>()
+  /** the fonts the opened file shows in another face (docs/spec/fonts.md, Font substitution notice) */
+  fontReport = $state.raw<FontSubstitution[] | undefined>()
   dirty = $state(false)
   mounted = $state(false)
   /** The editor shows its own opening progress, which the loading screen must not cover. */
@@ -389,14 +394,25 @@ export function startWorkspace(): void {
   })
   // Editors report each edit, so a tab with none since its last copy is not serialized
   // again (docs/spec/quality.md, Data safety); a hidden page still captures every one.
+  // Each capture waits for input to rest, as an edit's does.
+  watchInput(window)
   window.setInterval(() => {
     for (const tab of workspace.tabs)
-      if (tab.dirty && tab.generation !== tab.copiedGeneration) void autosave(tab)
+      if (unsavedEdit(tab)) autosaveWhenIdle(tab, () => unsavedEdit(tab))
   }, 15_000)
   // File › Rename… in an editor in this page (an editor in a frame sends the command)
   window.addEventListener('gladoffice-rename-request', () => {
     const tab = activeTab()
     if (tab) beginRename(tab)
+  })
+  // File › Open folder… in an editor in this page (the desktop app; shell.md)
+  window.addEventListener('gladoffice-open-folder-request', () => void openFolder())
+  // A command search entry "Save as <type>" in an editor in this page: Save As on that type
+  // (command-search.md, Save as and export types; an editor in a frame sends the command)
+  window.addEventListener('gladoffice-save-as-request', (event) => {
+    const tab = activeTab()
+    const format = (event as CustomEvent<{ format?: string } | null>).detail?.format
+    if (tab) void saveTab(tab, true, format ? { preselect: format } : {})
   })
   // File › Version history… in an editor in this page (docs/spec/version-history.md)
   window.addEventListener('gladoffice-version-history-request', () => {

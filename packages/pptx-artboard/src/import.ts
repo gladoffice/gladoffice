@@ -32,6 +32,7 @@ import {
 import { buildRenderSlide, type RenderNode } from '@gladoffice/pptx-render'
 import { assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { toBase64 } from '@gladoffice/platform/base64'
+import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { readMediaTiming } from './media-timing'
 import { readTransitionSound } from './sounds'
 import { compatReasons } from './compat'
@@ -43,7 +44,12 @@ import { readShowAnimation } from './show-props'
 import { EMU_PER_PX } from './units'
 import { partPath } from '@gladoffice/platform/part-path'
 import { readComments } from './comments'
-import { readEmbeddedFontFiles, readEmbeddedFonts, type EmbeddedFont } from './embedded-fonts'
+import {
+  readEmbeddedFontFiles,
+  readEmbeddedFonts,
+  readFontEmbedding,
+  type EmbeddedFont,
+} from './embedded-fonts'
 import { readTheme } from './theme'
 import {
   type ImportOptions,
@@ -212,7 +218,8 @@ export async function importPptx(
 }> {
   // an XML part no parser here could hold (docs/spec/quality.md, Malformed files)
   assertXmlPartsWithinLimit(bytes)
-  const opened = await openPptx(bytes)
+  // the parse, too, gives the page back after each slide (presentation.md, Opening PowerPoint files)
+  const opened = await openPptx(bytes, yieldToMain)
   const source: PptxSource = { pages: {} }
   const { deck, archive } = opened
   // PowerPoint 365 3D models: their reader loads only for a deck with a GLB part, so the
@@ -241,7 +248,7 @@ export async function importPptx(
     return dataUrls.get(ref)
   }
 
-  doc.pages = deck.slides.map((slide, index) => {
+  const importSlide = (slide: (typeof deck.slides)[number], index: number): Page => {
     const byId = new Map<string, SlideElement>()
     indexElements(slide.elements, byId)
     indexElements(slide.decorations, byId)
@@ -353,7 +360,15 @@ export async function importPptx(
     // what the deck brings was set by hand in PowerPoint: a style leaves it
     markImported(page)
     return page
-  })
+  }
+  // one slide at a time, the page given back in between (presentation.md, Opening
+  // PowerPoint files): a large deck is no single long task
+  doc.pages = []
+  for (const [index, slide] of deck.slides.entries()) {
+    doc.pages.push(importSlide(slide, index))
+    opts.progress?.(index + 1, deck.slides.length)
+    await yieldToMain()
+  }
   if (!doc.pages.length) doc.pages = [{ id: uid(), background: '#ffffff', elements: [] }]
 
   // the first slide master and its layouts, for Slide Master view
@@ -456,6 +471,9 @@ export async function importPptx(
   if (customShows) doc.customShows = customShows
   // PowerPoint's Show without animation is the motion policy never (motion.md, 9.27)
   if (!readShowAnimation(opened)) doc.motion = { ...doc.motion, policy: 'never' }
+  // the deck's font embedding is the document's setting (docs/spec/font-embedding.md, 1)
+  const fontEmbedding = readFontEmbedding(archive)
+  if (fontEmbedding) doc.fonts = fontEmbedding
 
   for (const { bytes, ext, done } of pictures) {
     const data = bytes()

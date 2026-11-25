@@ -53,4 +53,5 @@ export default {
   alignTop: 'จัดแนวขอบบน',
   alignVCenter: 'จัดกึ่งกลางแนวตั้ง',
   alignBottom: 'จัดแนวขอบล่าง',
+  applyingFilter: 'กำลังใช้ฟิลเตอร์… {percent}',
 } satisfies Record<keyof typeof en, string>

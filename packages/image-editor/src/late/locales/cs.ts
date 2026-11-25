@@ -56,4 +56,5 @@ export default {
   alignTop: 'Zarovnat horní okraje',
   alignVCenter: 'Zarovnat svislé středy',
   alignBottom: 'Zarovnat dolní okraje',
+  applyingFilter: 'Aplikace filtru… {percent}',
 } satisfies Record<keyof typeof en, string>

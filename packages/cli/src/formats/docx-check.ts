@@ -4,6 +4,7 @@ import type { Block, FieldDisplay } from '@gladoffice/docx-engine'
 import { excerpt, PLACEHOLDER, type IssueDraft } from '../check'
 import { headerFooterState, listComments, listRevisions, type OpenDocument } from './docx'
 import { blockFieldSpans, fieldSpanName } from './docx-access'
+import { checkFakeHeadings } from './docx-fake-heading'
 
 export const DOCS_CHECKS = [
   'field_not_evaluated',
@@ -14,6 +15,7 @@ export const DOCS_CHECKS = [
   'chart_empty',
   'empty_heading',
   'heading_skip',
+  'fake_heading',
   'unresolved_placeholder',
   'pending_revisions',
   'unresolved_comments',
@@ -80,6 +82,7 @@ export function checkDocument(doc: OpenDocument): IssueDraft[] {
     }
     lastLevel = b.level
   }
+  checkFakeHeadings(doc, issues)
   checkPlaceholders(doc, blocks, issues)
   const revisions = listRevisions(doc)
   if (revisions.length) {

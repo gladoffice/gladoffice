@@ -177,8 +177,10 @@ it('a document naming GladOffice fonts loads them on open and leaves them out of
       '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>',
   })
   const setStatus = vi.fn()
+  const onFontReport = vi.fn()
   const known: Partial<FileActionContext> = {
     editor,
+    host: { exportFile: vi.fn(), onFontReport },
     setStatus,
     dirtyRef: { current: false },
   }
@@ -193,11 +195,13 @@ it('a document naming GladOffice fonts loads them on open and leaves them out of
   expect(ensured).not.toContain('Montserrat')
   // the calibrated Montserrat is still substituted; the GladOffice Lato is not missing
   // the fixture's run defaults are Garamond, so no Aptos or DengXian joins the list
-  expect(setStatus).toHaveBeenLastCalledWith(
-    translate('en', 'appFontsMissing', { names: 'Garamond, Montserrat' }),
-  )
-  const status = setStatus.mock.calls.at(-1)![0] as string
-  expect(status).not.toContain('Lato')
+  await vi.waitFor(() => expect(onFontReport).toHaveBeenCalledTimes(1))
+  expect(onFontReport).toHaveBeenCalledWith([
+    { family: 'Garamond', face: null, sameWidths: false },
+    { family: 'Montserrat', face: null, sameWidths: false },
+  ])
+  // the status bar only says the file opened (docs/spec/fonts.md, Font substitution notice)
+  expect(setStatus).toHaveBeenLastCalledWith(translate('en', 'appOpenedFile', { name: 'Fonts.docx' }))
 })
 
 // docs/spec/fonts.md, The math font

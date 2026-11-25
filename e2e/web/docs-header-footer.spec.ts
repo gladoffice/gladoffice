@@ -96,8 +96,8 @@ test('keeps the header editor open while recovery waits for the edit to end', as
   await expect(stripEditor).toBeFocused()
   await stripEditor.press('End')
   await page.keyboard.type(' paused')
-  // The shell captures a recovery copy 1.2 s after the last change.
-  await page.waitForTimeout(2500)
+  // The shell captures a recovery copy once input has rested 3 s, in idle time.
+  await page.waitForTimeout(4500)
   await expect(stripEditor).toBeFocused()
   await page.keyboard.type(' resumed')
   await tools.getByRole('button', { name: 'Close Header and Footer', exact: true }).click()

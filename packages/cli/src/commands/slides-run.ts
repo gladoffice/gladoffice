@@ -32,6 +32,8 @@ import { classifiedFailures, runEach, slidesFieldErrors, txnDetail, txnFailure }
 import { batchCounts, batchMode, batchResult, failedBatch, rejectedBatch } from '../batch'
 import { opSuggestion, type OpFailure } from '../op-errors'
 import { emuPer, isReadUnit, READ_UNITS, type ReadUnit } from '../length-units'
+import { embedFontsFlag } from '../embed-fonts'
+import { embedFontsInto, fontsField } from '../formats/font-embed'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -100,7 +102,8 @@ async function read(
 ): Promise<CommandResult> {
   const unit = unitsFlag(args)
   const path = resolveInput(file, ctx, 'pptx')
-  const opened = await openDeck(readInput(path))
+  const bytes = readInput(path)
+  const opened = await openDeck(bytes)
   const index = slideFlag(args, opened.deck.slides.length)
   const deck = describeDeck(
     opened,
@@ -114,6 +117,8 @@ async function read(
     summary: `${basename(path)}: ${deck.slides} slides${deck.layouts ? `, ${deck.layouts.length} layouts` : ''}`,
     detail: {
       ...deck,
+      // each family with its embedding status, and the stored setting (font-embedding.md, 6)
+      fonts: await fontsField(bytes, 'pptx'),
       units: `${unitsNote(unit)}; slide ids s_<n> and element ids e_* are durable op targets; layouts[].name/index feed addSlideWithLayout`,
     },
   }
@@ -186,7 +191,13 @@ async function apply(
     // in-place edits overwrite by design; --out onto another existing file needs --force
     fresh: flagString(args, 'out') !== undefined,
   })
-  await writeChecked(output, await saveDeck(opened))
+  // --embed-fonts: the chosen fonts go into the saved deck (docs/spec/font-embedding.md, 6)
+  const fonts = embedFontsFlag(args)
+  const saved = await saveDeck(opened)
+  await writeChecked(
+    output,
+    fonts ? (await embedFontsInto(saved, 'pptx', fonts, ctx)).bytes : saved,
+  )
   return finish({
     summary: `applied ${applied} of ${ops.length} ops to ${basename(output)}`,
     outputPath: output,

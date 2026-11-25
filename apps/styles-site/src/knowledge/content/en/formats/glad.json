@@ -161,7 +161,15 @@
         "docs/spec/editors/design.md › The .glad file",
         "docs/spec/shell.md › Saving (a design stays a design)"
       ]
+    },
+    {
+      "q": "Can I keep a .glad design in git?",
+      "a": "Yes. Save it as a folder, or run `gladoffice design unpack`: the folder holds the same files as the ZIP, each picture a file of its own, and `document.json` is written one field per line. Git then shows what changed and merges work on different pages; [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) explains how.",
+      "src": [
+        "docs/spec/editors/design.md › The .glad file (schema 4) › Git-friendly, The folder form",
+        "docs/format/glad.md › Keeping a design in git"
+      ]
     }
   ],
-  "related": ["formats/svg", "formats/pptx", "formats/pdf"]
+  "related": ["formats/svg", "formats/pptx", "formats/pdf", "formats/gladdoc"]
 }

@@ -1,0 +1,122 @@
+{
+  "title": "GLADDOC 파일: git으로 관리하기 좋은 GladOffice 문서 형식 | GladOffice",
+  "description": ".gladdoc 파일은 GladOffice 문서를 git으로 비교하고 병합할 수 있도록 텍스트로 저장합니다. 파일의 구성을 살펴보고 브라우저에서 무료로 열어 DOCX나 PDF로 저장하는 방법을 알아보세요.",
+  "h1": "GLADDOC",
+  "name": "GladOffice 문서",
+  "lead": "GladOffice 문서 앱에서는 git으로 관리할 문서를 GLADDOC 형식으로 저장할 수 있습니다. Word 파일과 같은 문서 내용을 텍스트로 저장합니다. 단락마다 한 줄을 쓰므로 편집한 부분은 해당 줄의 변경으로 표시되고, 두 사람이 편집한 내용도 병합할 수 있습니다.",
+  "facts": [
+    {
+      "label": "확장자",
+      "value": "`.gladdoc`, ZIP 파일 또는 같은 파일을 담은 폴더"
+    },
+    {
+      "label": "미디어 유형",
+      "value": "`application/vnd.gladoffice.document+zip`"
+    },
+    {
+      "label": "개발자",
+      "value": "GladOffice"
+    },
+    {
+      "label": "파일 종류",
+      "value": "문서의 본문, 메모, 주석, 스타일, 목록을 기록한 텍스트 파일과 문서에 쓰인 그림을 함께 담은 ZIP 패키지"
+    },
+    {
+      "label": "버전",
+      "value": "스키마 1"
+    },
+    {
+      "label": "규격",
+      "value": "미리 보기 단계인 공개 형식 설명서: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "GLADDOC 파일이란?",
+      "paragraphs": [
+        "`.gladdoc` 파일은 git에서 처리할 수 있는 형태로 저장한 Word 문서입니다. [문서 앱](apps/doc)에서 열어 [DOCX](formats/docx) 파일처럼 편집하고 다시 `.gladdoc` 형식으로 저장할 수 있습니다. 이 과정에서 내용이 손실되지 않습니다. Word에 저장된 정보 중 텍스트로 표현할 수 없는 것도 원래 형태로 보존됩니다.",
+        "각 단락의 줄 맨 앞에는 짧은 ID가 있습니다. 저장할 때 수정하지 않은 단락의 ID는 그대로 유지됩니다. 따라서 단어 하나만 고쳤다면 git에서는 그 줄만 변경된 것으로 나타납니다."
+      ]
+    },
+    {
+      "h2": "파일에 들어 있는 내용",
+      "list": [
+        {
+          "text": "맨 앞에 `mimetype`이 있고, 그다음에 `format`과 `schema`가 들어 있는 `document.json`이 있습니다."
+        },
+        {
+          "text": "본문은 텍스트로 저장되며 블록마다 줄을 바꿉니다. 긴 단락은 문장마다 줄을 바꿉니다."
+        },
+        {
+          "text": "메모, 각주, 미주, 스타일, 목록은 각각 별도 파일에 저장되며, 그림은 하나당 한 번만 `media` 폴더에 저장됩니다."
+        },
+        {
+          "text": "저장 날짜나 편집 시간을 기록하지 않고 저장할 때마다 값이 바뀌는 카운터도 없으므로, 같은 문서를 두 번 저장해도 결과 파일은 똑같습니다."
+        }
+      ]
+    },
+    {
+      "h2": "git으로 문서 관리하기",
+      "paragraphs": [
+        "“다른 이름으로 저장”에서 **GladOffice 문서 (.gladdoc)**를 선택해 문서를 저장하세요. git이 파일별로 변경 사항을 추적할 수 있도록 폴더로 저장하려면 Chrome, Edge 또는 데스크톱 앱에서 **GladOffice 문서 폴더 (.gladdoc)**를 선택하세요. 이후에는 저장할 때 변경된 파일만 쓰고 `.git`은 건드리지 않습니다.",
+        "git의 기본 기능으로 병합할 수 있습니다. 같은 줄을 서로 다르게 편집했다면 git은 코드를 병합할 때처럼 텍스트 파일에 충돌을 표시합니다. 해당 줄을 고치면 문서를 다시 열 수 있습니다."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "`.gladdoc` 파일과 폴더를 열고 저장할 수 있으며, DOCX, PDF 등 다른 문서 형식으로도 저장할 수 있습니다."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "형식",
+      "모든 내용 보존",
+      "열 수 있는 프로그램",
+      "적합한 용도"
+    ],
+    "rows": [
+      {
+        "label": "GLADDOC",
+        "cells": [
+          "지원",
+          "GladOffice",
+          "git으로 관리하는 문서"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "지원",
+          "Word와 대부분의 문서 앱",
+          "다른 사람이 편집할 수 있도록 문서 공유"
+        ]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "텍스트와 제목은 보존하지만 레이아웃은 보존하지 않음",
+          "모든 텍스트 편집기",
+          "노트 및 README 파일"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Word에서 .gladdoc 파일을 열 수 있나요?",
+      "a": "직접 열 수는 없습니다. GladOffice에서 연 뒤 DOCX로 저장하세요. 이렇게 만든 Word 파일에는 `.gladdoc` 파일의 내용이 모두 들어 있습니다."
+    },
+    {
+      "q": "별도의 병합 도구가 필요한가요?",
+      "a": "아니요. git의 기본 기능으로 `.gladdoc` 파일을 병합할 수 있으므로 병합 드라이버를 설치할 필요가 없습니다."
+    }
+  ],
+  "related": [
+    "formats/docx",
+    "formats/glad",
+    "formats/md",
+    "formats/gladsheet"
+  ]
+}

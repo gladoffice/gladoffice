@@ -52,7 +52,6 @@ export const es = {
     'Documento grande ({blocks} párrafos): abierto en modo de lectura — pulsa Esc para editar',
   appDocLargeSpellOff:
     'Documento grande ({blocks} párrafos): la revisión ortográfica al escribir está desactivada; actívala en Revisar › Ortografía',
-  appFontsMissing: 'Faltan fuentes del documento: {names} (se muestran sustitutas)',
   appNewDocCreated: 'Documento en blanco creado. Describe qué escribir en el panel de AI.',
   appNewFailed: 'Error al crear el documento: {error}',
   appSaveFailed: 'Error al guardar: {error}',
@@ -548,6 +547,7 @@ export const es = {
   appDocsConversionFailed: 'No se pudo convertir el documento. Detalles: {details}',
   appDocsConverterBadOutput:
     'El convertidor de documentos no devolvió un archivo {format} utilizable.',
+  appDocsGladdocInvalid: 'No se pudo leer este documento de GladOffice: {details}',
   appCopyErrorDetails: 'Informar en GitHub',
   appExportNoPages: 'La vista previa de páginas no tiene páginas que exportar.',
   appDocsFileTooLarge: 'El archivo es demasiado grande para abrirlo aquí (límite: {limit} MB).',
@@ -560,4 +560,23 @@ export const es = {
   appExportEpubCanceled: 'Exportación de EPUB cancelada',
   appExportEpubFailed: 'Error al exportar EPUB: {error}',
   appScRegions: 'Cambiar el foco entre la barra superior y el editor',
+  appDocPropsMenu: 'Propiedades del documento…',
+  appDocPropsTitle: 'Propiedades del documento',
+  appFontEmbedOn: 'Incrustar fuentes',
+  appFontEmbedList: 'Fuentes para incrustar',
+  appFontEmbedReading: 'Leyendo las fuentes…',
+  appFontEmbedNone: 'Este documento no usa ninguna fuente que se pueda mostrar en la lista.',
+  appFontEmbedHosted: 'Fuente de GladOffice',
+  appFontEmbedStored: 'Incrustada en este archivo',
+  appFontEmbedDevice: 'Instalada en este dispositivo',
+  appFontEmbedAccess: 'Permitir el acceso a las fuentes de este dispositivo',
+  appFontEmbedNoBrowserAccess:
+    'Este navegador no puede leer las fuentes instaladas. Usen Chrome, Edge o la aplicación de escritorio.',
+  appFontEmbedMetricOnly: 'Se muestra con una fuente compatible (sin incrustar)',
+  appFontEmbedMissing: 'No instalada en este dispositivo',
+  appFontEmbedStar:
+    '* Es probable que esta fuente no tenga una licencia abierta. Es su responsabilidad contar con permiso para incrustarla.',
+  appFontEmbedStarDetails:
+    'Algunas fuentes solo permiten incrustarse para su visualización o no lo permiten en absoluto. En esos casos, Word y PowerPoint pueden abrir el archivo en modo de solo lectura o no usar la fuente.',
+  appFontEmbedSubset: 'Solo los caracteres utilizados',
 } satisfies Record<keyof typeof zh, string>

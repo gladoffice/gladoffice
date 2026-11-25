@@ -248,6 +248,7 @@ export default {
   'Smaller file': '더 작은 파일',
   'Print & multi-page': '인쇄 및 여러 페이지',
   'Re-editable .glad': '다시 편집 가능한 .glad',
+  'Macros are not saved in this format.': '이 형식에서는 매크로가 저장되지 않습니다.',
   Insert: '삽입',
   Edit: '편집',
   Arrange: '배치',
@@ -1563,6 +1564,7 @@ export default {
     '프레젠테이션 변환기를 다운로드하는 중… {percent}',
   'Starting the presentation converter…': '프레젠테이션 변환기를 시작하는 중…',
   'Converting the presentation… {percent}': '프레젠테이션을 변환하는 중… {percent}',
+  'Opening slide {n} of {count}…': '슬라이드 {count}개 중 {n}번째를 여는 중…',
   'The presentation conversion was cancelled.': '프레젠테이션 변환이 취소되었습니다.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '.ppt 및 .odp 파일을 열려면 문서 변환기가 필요하지만 여기서는 사용할 수 없습니다.',
@@ -2931,4 +2933,24 @@ export default {
   'Status bar': '상태 표시줄',
   'Side panel': '측면 패널',
   'Move between the top bar and the editor': '상단 표시줄과 편집기 사이에서 포커스 이동',
+  'Document properties…': '문서 속성…',
+  'Document properties': '문서 속성',
+  Fonts: '글꼴',
+  'Embed fonts': '글꼴 포함',
+  'Fonts to embed': '포함할 글꼴',
+  'Reading the fonts…': '글꼴을 읽는 중…',
+  'This document uses no fonts that can be listed.':
+    '이 문서에는 목록에 표시할 수 있는 글꼴이 없습니다.',
+  'GladOffice font': 'GladOffice 글꼴',
+  'Embedded in this file': '이 파일에 포함됨',
+  "Allow access to this device's fonts": '이 기기의 글꼴에 대한 액세스 허용',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    '이 브라우저에서는 설치된 글꼴을 읽을 수 없습니다. Chrome, Edge 또는 데스크톱 앱을 사용하세요.',
+  'Drawn with a compatible font; not embedded': '호환 글꼴로 표시됨(포함되지 않음)',
+  'Not installed on this device': '이 기기에 설치되지 않음',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* 오픈 라이선스 글꼴이 아닐 가능성이 큽니다. 글꼴을 포함할 권한이 있는지 직접 확인해야 합니다.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    '일부 글꼴은 보기 전용으로만 포함할 수 있거나 아예 포함할 수 없습니다. 이 경우 Word와 PowerPoint에서 파일을 읽기 전용으로 열거나 해당 글꼴을 사용하지 않을 수 있습니다.',
+  'Only the characters used': '사용된 문자만',
 } satisfies Record<MessageKey, string>

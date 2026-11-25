@@ -371,6 +371,21 @@ export default {
   'export.text.namesHint': 'Fail terkecil. Mungkin kelihatan berbeza jika fon tiada.',
   'export.text.notCarried':
     'Disimpan sebagai nama fon, jadi peranti lain mungkin memaparkan fon yang berbeza: {fonts}',
+  'fontEmbed.list': 'Fon untuk dibenamkan',
+  'fontEmbed.reading': 'Membaca fon…',
+  'fontEmbed.none': 'Dokumen ini tidak menggunakan sebarang fon yang boleh disenaraikan.',
+  'fontEmbed.hosted': 'Fon GladOffice',
+  'fontEmbed.stored': 'Dibenamkan dalam fail ini',
+  'fontEmbed.device': 'Dipasang pada peranti ini',
+  'fontEmbed.allowAccess': 'Benarkan akses kepada fon pada peranti ini',
+  'fontEmbed.noBrowserAccess':
+    'Pelayar ini tidak dapat membaca fon yang dipasang. Gunakan Chrome, Edge atau aplikasi desktop.',
+  'fontEmbed.metricOnly': 'Dipaparkan dengan fon serasi (tidak dibenamkan)',
+  'fontEmbed.missing': 'Tidak dipasang pada peranti ini',
+  'fontEmbed.star':
+    '* Fon ini mungkin tidak berlesen terbuka. Anda bertanggungjawab memastikan anda berhak membenamkannya.',
+  'fontEmbed.starDetails':
+    'Sesetengah fon hanya boleh dibenamkan untuk paparan, manakala yang lain langsung tidak boleh dibenamkan. Word dan PowerPoint mungkin membuka fail dalam mod baca sahaja atau tidak menggunakan fon itu.',
 
   'toast.openFailed': 'Tidak dapat membuka fail itu.',
   'toast.importLottieFailed': 'Tidak dapat mengimport fail Lottie itu.',

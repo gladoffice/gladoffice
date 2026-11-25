@@ -12,6 +12,8 @@ interface DocumentActions {
   exportHtml(format?: 'single' | 'folder'): Promise<boolean | void>
   /** EPUB through @gladoffice/ebook (docs/spec/viewers.md, Docs and Markdown export to EPUB) */
   exportEpub?(): Promise<boolean | void>
+  /** File › Document properties… (docs/spec/font-embedding.md, 2) */
+  documentProperties?(): void
   preferences(): void
   shortcuts(): void
   zoom(direction: -1 | 0 | 1): void
@@ -77,6 +79,17 @@ export function createDocumentCommands(actions: DocumentActions): DocsCommandReg
           },
         ]
       : []),
+    ...(actions.documentProperties
+      ? [
+          {
+            id: 'document-properties',
+            labelKey: 'appDocPropsMenu' as const,
+            scope: 'document' as const,
+            enabled: actions.hasDocument,
+            run: actions.documentProperties,
+          },
+        ]
+      : []),
     {
       id: 'preferences',
       labelKey: 'appPrefsTitle',
@@ -126,6 +139,7 @@ const FILE_ITEMS = [
   'export-html',
   'export-html-folder',
   'export-epub',
+  'document-properties',
   'preferences',
   // Keyboard Shortcuts is the status bar's button and Ctrl/⌘+/ (editors.md, Keyboard
   // shortcuts button), in no menu
@@ -138,6 +152,7 @@ const DOCUMENT_ITEMS = new Set([
   'export-html',
   'export-html-folder',
   'export-epub',
+  'document-properties',
 ])
 
 export function documentFileItems(commands: DocsCommandRegistry) {

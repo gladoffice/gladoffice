@@ -12,7 +12,7 @@ import css from './command-search.css?inline'
 import CommandSearch from './CommandSearch.svelte'
 import { aliasesFor } from './aliases'
 import { buildIndex } from './build'
-import { revealFileMenuRow, sharedCommands } from './file-menu'
+import { revealFileMenuRow, shownRow, sharedCommands } from './file-menu'
 import { recentFor, remember } from './recent'
 import { commandSelector, frame } from './reveal'
 import { searchStrings, type SearchStrings } from './strings'
@@ -60,7 +60,7 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
   const ready = (async () => {
     const source = await provider()
     const [own, aliases] = await Promise.all([source.commands(), aliasesFor(source.editor, lang)])
-    const shared = sharedCommands(group, strings.quickAccess)
+    const shared = sharedCommands(group, strings, lang)
     return {
       source,
       sharedIds: new Set(shared.map((command) => command.id)),
@@ -130,6 +130,7 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
    * second path to the command, so it is undone like any edit.
    */
   async function run(command: SearchCommand) {
+    if (command.saveType) return runSaveType(command.saveType)
     const element = (await locate(command)) as HTMLElement | null | undefined
     if (!element) {
       note(button, strings.unavailable)
@@ -138,6 +139,19 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
     if (previous?.isConnected && previous !== button.ownerDocument.body)
       previous.focus({ preventScroll: true })
     element.click()
+  }
+
+  /**
+   * Run of a "Save as <type>" entry: File › Save As…'s click with the type (command-search.md,
+   * Save as and export types): the same request the row sends, naming the type, so the shell
+   * opens the same Save As dialog with that type selected. The File menu stays shut.
+   */
+  function runSaveType(format: string) {
+    if (previous?.isConnected && previous !== button.ownerDocument.body)
+      previous.focus({ preventScroll: true })
+    ;(button.ownerDocument.defaultView ?? window).dispatchEvent(
+      new CustomEvent('gladoffice-save-as-request', { detail: { format } }),
+    )
   }
 
   async function show(command: SearchCommand) {
@@ -170,7 +184,8 @@ function place(command: SearchCommand, strings: SearchStrings, lang: string): st
 
 async function revealShared(group: Element, id: string): Promise<Element | null> {
   const quick = group.querySelector(`:scope > ${commandSelector(id)}`)
-  return quick ?? revealFileMenuRow(group, id)
+  // a "Save as <type>" entry is shown where File › Save As… is
+  return quick ?? revealFileMenuRow(group, shownRow(id))
 }
 
 const PULSE = 'gladoffice-command-search-pulse'

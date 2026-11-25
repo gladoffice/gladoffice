@@ -5,6 +5,7 @@
  * (`@gladoffice/artboard/export-fonts`, docs/spec/fonts.md, Exports); it and the outlines
  * load with `import()` only when chosen for a drawing with text.
  */
+import type { EmbedFontRow, FaceStyle, FontUse } from '@gladoffice/platform/font-embed'
 import { findParentId } from '../model/geometry'
 import type { NodeId, Project, TextNode } from '../model/types'
 import { firstFamily } from '../utils/text-fonts'
@@ -57,21 +58,75 @@ export interface PreparedSvgText extends SvgText {
   missing: string[]
 }
 
+/** The style a text layer draws in: bold from 600 (the layers have no italic). */
+function faceStyle(node: TextNode): FaceStyle {
+  return node.fontWeight >= 600 ? 'bold' : 'regular'
+}
+
+/** Each family the drawing's text names, once, with the characters it draws per style. */
+export function svgFontUses(project: Project): FontUse[] {
+  const uses = new Map<string, FontUse>()
+  for (const node of textNodes(project)) {
+    const family = firstFamily(node.fontFamily)
+    if (!family) continue
+    const key = family.toLowerCase()
+    const use = uses.get(key) ?? { family, text: {} }
+    const style = faceStyle(node)
+    use.text[style] = (use.text[style] ?? '') + node.text
+    uses.set(key, use)
+  }
+  return [...uses.values()]
+}
+
+/**
+ * The Embed fonts list's rows (docs/spec/font-embedding.md, 7), or null when the status
+ * logic cannot load: the export then carries every family it can, as before the list.
+ */
+export async function svgFontRows(project: Project): Promise<EmbedFontRow[] | null> {
+  try {
+    const { fontEmbedRows } = await import('@gladoffice/fonts/embed')
+    return await fontEmbedRows(svgFontUses(project), [])
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The families chosen in the list per drawing, for this session only (not in the file;
+ * docs/spec/font-embedding.md, 7). null = the default choice.
+ */
+const chosenFamilies = new Map<string, string[] | null>()
+
+export function rememberedFamilies(projectId: string): string[] | null {
+  return chosenFamilies.get(projectId) ?? null
+}
+
+export function rememberFamilies(projectId: string, families: string[] | null): void {
+  chosenFamilies.set(projectId, families)
+}
+
 /**
  * The fonts or outlines for `mode`. Font names only, or a drawing without text, needs
  * nothing. A family the export cannot carry stays a name and is listed in `missing`.
+ * `names` (Embed fonts only): the families the list left unchecked; they stay names and are
+ * listed in `missing` too. Omitted: every family the export can carry.
  */
 export async function prepareSvgText(
   project: Project,
   mode: SvgTextMode,
+  names: readonly string[] = [],
 ): Promise<PreparedSvgText> {
   const nodes = textNodes(project)
   if (mode === 'names' || nodes.length === 0) return { missing: [] }
   const { collectFonts, embeddedFontCss, fontDataUrl } =
     await import('@gladoffice/artboard/export-fonts')
+  const kept = new Set(mode === 'embed' ? names.map((family) => family.toLowerCase()) : [])
+  const isKept = (node: TextNode) => kept.has(firstFamily(node.fontFamily).toLowerCase())
+  const unchecked = [...new Set(nodes.filter(isKept).map((node) => firstFamily(node.fontFamily)))]
+  const carriedNodes = kept.size ? nodes.filter((node) => !isKept(node)) : nodes
   // the text layers as one page of the Design model's text, as collectFonts reads it
   const page = {
-    elements: nodes.map((node) => ({
+    elements: carriedNodes.map((node) => ({
       type: 'text',
       text: node.text,
       fontFamily: firstFamily(node.fontFamily),
@@ -80,12 +135,16 @@ export async function prepareSvgText(
     })),
   }
   const carried = await collectFonts([page] as unknown as Parameters<typeof collectFonts>[0])
-  if (mode === 'embed')
-    return { fontCss: embeddedFontCss(carried.fonts, fontDataUrl), missing: carried.missing }
+  if (mode === 'embed') {
+    const missing = unchecked.length
+      ? [...new Set([...carried.missing, ...unchecked])].sort((a, b) => a.localeCompare(b))
+      : carried.missing
+    return { fontCss: embeddedFontCss(carried.fonts, fontDataUrl), missing }
+  }
   const { textOutlines } = await import('./text-outlines')
   const { outlines, missing } = await textOutlines(nodes, carried.fonts, (node) =>
     inheritedAttribute(project, node.id, 'letter-spacing'),
   )
-  const names = [...new Set([...carried.missing, ...missing])]
-  return { outlines, missing: names.sort((a, b) => a.localeCompare(b)) }
+  const all = [...new Set([...carried.missing, ...missing])]
+  return { outlines, missing: all.sort((a, b) => a.localeCompare(b)) }
 }

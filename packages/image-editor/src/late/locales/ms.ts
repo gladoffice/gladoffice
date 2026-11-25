@@ -56,4 +56,5 @@ export default {
   alignTop: 'Jajarkan tepi atas',
   alignVCenter: 'Jajarkan ke tengah secara menegak',
   alignBottom: 'Jajarkan tepi bawah',
+  applyingFilter: 'Menggunakan penapis… {percent}',
 } satisfies Record<keyof typeof en, string>

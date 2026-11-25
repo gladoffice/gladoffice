@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { createAgentRpcServer } from '@gladoffice/platform/agent-rpc'
 import {
-  createAgentRpcServer,
   type AgentErrorCode,
   type EditorControlPort,
   type EditorHandle,

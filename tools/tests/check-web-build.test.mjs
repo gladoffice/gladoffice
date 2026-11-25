@@ -30,6 +30,9 @@ import {
   ENGINE_GZIP,
   FIRST_OPEN_MS,
   middleClickOpeningErrors,
+  packageFolderOpeningErrors,
+  platformEntryErrors,
+  audioEffectOpeningErrors,
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
   preloadErrors,
@@ -179,6 +182,60 @@ test('Sheets first open excludes the workbook visuals', () => {
   assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
 })
 
+test('Sheets first open excludes the shape gallery and draw mode', () => {
+  for (const module of ['apps/sheets/src/renderer/shape-draw.ts', 'packages/ui/src/shape-library.ts']) {
+    const build = {
+      ...report([]),
+      firstOpen: { sheets: ['assets/sheets.js'] },
+      sizes: [{ file: 'assets/sheets.js', brotli: 1024 }],
+      modules: { 'assets/sheets.js': [module] },
+    }
+    assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
+  }
+})
+
+test('the package-folder code is in no first open', () => {
+  const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
+  const preload = { opening: { email: ['assets/index-ab12.js'] } }
+  assert.deepEqual(
+    packageFolderOpeningErrors(preload, report('packages/platform/src/platform.ts')),
+    [],
+  )
+  for (const module of [
+    'packages/platform/src/package-folder.ts',
+    'packages/platform/src/tauri-folder.ts',
+  ])
+    assert.match(
+      packageFolderOpeningErrors(preload, report(module)).join(),
+      /email first open holds the package-folder code/,
+    )
+})
+
+test("the platform's entry chunk holds no agent RPC", () => {
+  const entry = ['packages/platform/src/index.ts', 'packages/platform/src/platform.ts']
+  assert.deepEqual(platformEntryErrors({ modules: { 'assets/index-ab12.js': entry } }), [])
+  assert.deepEqual(
+    platformEntryErrors({ modules: { 'assets/error-report-ab12.js': ['packages/platform/src/agent-rpc.ts'] } }),
+    [],
+  )
+  assert.match(
+    platformEntryErrors({
+      modules: { 'assets/index-ab12.js': [...entry, 'packages/platform/src/agent-rpc.ts'] },
+    }).join(),
+    /holds the agent RPC/,
+  )
+})
+
+test("Audio's first open holds no effect Worker", () => {
+  assert.deepEqual(audioEffectOpeningErrors({ opening: { audio: ['assets/index-ab12.js'] } }), [])
+  assert.match(
+    audioEffectOpeningErrors({
+      opening: { audio: ['assets/index-ab12.js', 'assets/effect.worker-Cv1d_g5G.js'] },
+    }).join(),
+    /effect Worker/,
+  )
+})
+
 test('the middle-click chunk is in no first open', () => {
   assert.deepEqual(
     middleClickOpeningErrors({ opening: { image: ['assets/FileMenu-ab12CD34.js'] } }),
@@ -260,6 +317,7 @@ test('Docs first open holds none of the parts it loads on use', () => {
     'apps/docs/src/web-svelte/FontDialog.svelte',
     'apps/docs/src/web-svelte/NavigationPane.svelte',
     'node_modules/react/index.js',
+    'node_modules/marked/lib/marked.esm.js',
     'packages/pptx-engine/src/generate.ts',
     'packages/templates/scripts/detect-lang.mjs',
   ])
@@ -275,6 +333,47 @@ test('Docs first open holds none of the parts it loads on use', () => {
     assert.deepEqual(checkModuleGraph(build(module)), [])
 })
 
+test('the .gladdoc codec is not in any first-open chunk', () => {
+  const build = (kind, module) => ({
+    ...report([]),
+    firstOpen: { [kind]: [`assets/${kind}.js`] },
+    modules: { [`assets/${kind}.js`]: ['apps/docs/src/web/mount.ts', module] },
+  })
+  for (const kind of ['docs', 'design', 'pdf'])
+    for (const module of ['packages/gladdoc/src/encode.ts', 'apps/docs/src/web/gladdoc-format.ts'])
+      assert.match(
+        checkModuleGraph(build(kind, module)).join(),
+        new RegExp(`The .gladdoc codec entered ${kind} first open`),
+      )
+  assert.deepEqual(checkModuleGraph(build('docs', 'apps/docs/src/web/save-as.ts')), [])
+})
+
+test('the .gladsheet codec is not in any first-open chunk', () => {
+  const build = (kind, module) => ({
+    ...report([]),
+    firstOpen: { [kind]: [`assets/${kind}.js`] },
+    modules: { [`assets/${kind}.js`]: ['apps/sheets/src/web/index.ts', module] },
+    sizes: [],
+  })
+  for (const kind of ['sheets', 'docs', 'design'])
+    for (const module of [
+      'packages/gladsheet/src/encode.ts',
+      'packages/gladsheet/src/check.ts',
+      'apps/sheets/src/web/gladsheet-format.ts',
+    ])
+      assert.match(
+        checkModuleGraph(build(kind, module)).join(),
+        new RegExp(`The .gladsheet codec entered ${kind} first open`),
+      )
+  // the bridge, the Save as type list and the light sniff may be in Sheets' first open
+  for (const module of [
+    'apps/sheets/src/web/bridge.ts',
+    'apps/sheets/src/web/sheets-converter.ts',
+    'packages/gladsheet/src/sniff.ts',
+  ])
+    assert.deepEqual(checkModuleGraph(build('sheets', module)), [])
+})
+
 test('Docs first open excludes the font subsetter and its WASM', () => {
   const build = {
     ...report([]),
@@ -287,6 +386,20 @@ test('Docs first open excludes the font subsetter and its WASM', () => {
   assert.match(checkModuleGraph(build).join(), /font subsetter entered Docs first open/)
   build.firstOpen.docs = ['assets/docs.js']
   build.modules['assets/docs.js'] = ['apps/docs/src/web/mount.ts']
+  assert.deepEqual(checkModuleGraph(build), [])
+})
+
+test('Docs first open excludes the SHA-256 code of a save', () => {
+  const build = {
+    ...report([]),
+    firstOpen: { docs: ['assets/docs.js', 'assets/sha2.js'] },
+    modules: {
+      'assets/docs.js': ['apps/docs/src/web/mount.ts'],
+      'assets/sha2.js': ['node_modules/@noble/hashes/utils.js', 'node_modules/@noble/hashes/sha2.js'],
+    },
+  }
+  assert.match(checkModuleGraph(build).join(), /SHA-256 code of a save entered Docs first open/)
+  build.firstOpen.docs = ['assets/docs.js']
   assert.deepEqual(checkModuleGraph(build), [])
 })
 

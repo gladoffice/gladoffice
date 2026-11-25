@@ -11,4 +11,5 @@ export default {
   unavailable: 'לא זמין כאן כרגע',
   runCommand: 'הפעלת פקודה',
   quickAccess: 'גישה מהירה',
+  saveAsType: 'שמירה כ-{format}',
 } satisfies Record<keyof typeof en, string>

@@ -4,7 +4,6 @@ import {
   HOSTED,
   declareFontFaces,
   ensureFont as ensureGladOfficeFont,
-  grantedDeviceFonts,
   probeDeviceFonts,
 } from '@gladoffice/fonts'
 import { fallbackFamilies } from '@gladoffice/fonts/fallback'
@@ -12,7 +11,8 @@ import { isDeckFont } from './deck-fonts'
 import type { CanvasElement, Page, TextElement } from '../types'
 import { allRuns, resolveStyle, textFamilies } from '../text/runs'
 import { tableTexts } from '../utils/table'
-import { hasOfficeFace, officeFaceRules } from './office'
+import { hasOfficeFace, officeFaceRules, officeFamily } from './office'
+import type { FontSubstitution } from '@gladoffice/platform'
 
 /**
  * The fonts a design draws with: a deck's own faces (deck-fonts.ts) win, then the GladOffice
@@ -96,22 +96,32 @@ const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy
 /** A CSS generic family: the browser's choice, never a font a document names. */
 export const isGenericFamily = (family: string): boolean => GENERIC.has(family.toLowerCase())
 
+const OFFICE_FACE_NAMES = {
+  carlito: 'Carlito',
+  caladea: 'Caladea',
+  sans: 'Liberation Sans',
+  serif: 'Liberation Serif',
+  mono: 'Liberation Mono',
+} as const
+
 /**
- * The families nothing on this machine draws: not a deck's own font, a GladOffice font, a
- * metric-compatible face, nor installed (probed without a prompt, or listed once Local
- * Font Access is granted). The browser shows them in a similar font; the import report
- * names them.
+ * The families the pages name that draw here in another face (docs/spec/fonts.md, Font
+ * substitution notice): not a deck's own font, a GladOffice font nor installed (probed
+ * without a prompt, or listed once Local Font Access is granted). An Office family with a
+ * face of its own (Calibri Light: Carlito) names that face; the others the browser picks.
  */
-export async function unavailableFamilies(doc: { pages: Page[] }): Promise<string[]> {
-  const names = [...documentFamilies(doc)].filter(
-    (f) => f && !isDeckFont(f) && !HOSTED[f] && !hasOfficeFace(f) && !isGenericFamily(f),
-  )
+export async function deckFontSubstitutions(doc: { pages: Page[] }): Promise<FontSubstitution[]> {
+  const names = [...documentFamilies(doc)].filter((f) => f && !isGenericFamily(f))
   if (!names.length) return []
-  const [probed, granted] = await Promise.all([probeDeviceFonts(names), grantedDeviceFonts()])
-  const installed = new Set(
-    [...probed, ...(granted ?? []).map((f) => f.family)].map((f) => f.toLowerCase()),
-  )
-  return names.filter((f) => !installed.has(f.toLowerCase())).sort((a, b) => a.localeCompare(b))
+  const { fontSubstitutions, ownFaces } = await import('@gladoffice/fonts/substitution')
+  const own = await ownFaces(names, isDeckFont)
+  return fontSubstitutions(names, {
+    own,
+    fallback: (f) => {
+      const face = officeFamily(f)
+      return face && OFFICE_FACE_NAMES[face]
+    },
+  })
 }
 
 /** Walk pages and request every font they use, and the script fallbacks their text needs. */

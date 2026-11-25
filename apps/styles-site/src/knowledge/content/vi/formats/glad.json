@@ -127,11 +127,16 @@
     {
       "q": "Tôi có thể mở tệp .glad dưới dạng ZIP không?",
       "a": "Có. Bất kỳ công cụ ZIP nào cũng hiển thị `document.json` và thư mục `media` bên trong. Tuy nhiên, GladOffice không lưu thiết kế với phần mở rộng khác, vì đổi tên tệp không phải là chuyển đổi định dạng."
+    },
+    {
+      "q": "Tôi có thể lưu thiết kế .glad trong git không?",
+      "a": "Có. Hãy lưu thiết kế dưới dạng thư mục hoặc chạy `gladoffice design unpack`. Thư mục chứa các tệp giống như trong gói ZIP: mỗi ảnh là một tệp riêng, còn `document.json` có mỗi trường trên một dòng. Nhờ đó, git cho bạn thấy những gì đã thay đổi và hợp nhất các chỉnh sửa trên những trang khác nhau. Xem hướng dẫn tại [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [
     "formats/svg",
     "formats/pptx",
-    "formats/pdf"
+    "formats/pdf",
+    "formats/gladdoc"
   ]
 }

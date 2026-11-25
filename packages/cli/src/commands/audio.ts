@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { BATCH_OPTIONS } from '../batch'
 import type { CommandDef } from '../registry'
+import { FAIL_ON_OPTION } from '../check'
 
 export const audioCommand: CommandDef = {
   name: 'audio',
@@ -9,6 +10,7 @@ export const audioCommand: CommandDef = {
   usage:
     'audio read <file.wav|flac|mp3|m4a|ogg> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force]',
   options: [
+    FAIL_ON_OPTION,
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
     { name: 'dry-run', description: 'apply: validate and run the ops without writing' },
     {

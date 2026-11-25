@@ -501,6 +501,10 @@ export const cs = {
   appOpenFailed: 'Sešit nelze otevřít.',
   appCsvCut:
     'Otevřena byla pouze část tohoto souboru: list pojme nejvýše 1 048 576 řádků a 16 384 sloupců.',
+  appGladsheetInvalid: 'Tento sešit GladOffice nelze přečíst: {details}',
+  appGladsheetReview:
+    'Tento sešit byl sloučen v systému git. Zkontrolujte tyto řádky a vzorce: {cells}. Uložením sešitu je označíte jako zkontrolované.',
+  appGladsheetReviewMore: '{cells} a ještě {n}',
   appPageSetupNeedsFile: 'Nejprve otevřete soubor XLSX — vzhled stránky se ukládá do souboru.',
   appPageSetupRecorded: '{note} — uložte pomocí ⌘S.',
   appOrientationPortrait: 'Orientace: na výšku',

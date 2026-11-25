@@ -10,54 +10,58 @@ as a desktop app (Tauri).
 This directory is the source of truth for behaviour. Change a spec before changing the
 behaviour it describes, and phrase acceptance criteria as test names.
 
-| Spec                                           | Covers                                                                                                          |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [architecture.md](architecture.md)             | Repository layout, editor contract, build, hosting, packaging                                                   |
-| [map.md](map.md)                               | Where to change X: common changes and the files each one touches                                                |
-| [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock                                                 |
-| [version-history.md](version-history.md)       | Local version history: a version per save, retention, the dialog, Preview, Restore, Compare                     |
-| [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance (index; parts in `editors/`)                                   |
-| [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor (index; parts in `music/`)                |
-| [image-editor.md](image-editor.md)             | The image editor: layers, tools, patch, Edit image, the Image kind                                            |
-| [viewers.md](viewers.md)                       | Viewers (e-book, archive, font, email, calendar, notebook, video, 3D), the Other viewers page, more formats     |
-| [conversions.md](conversions.md)               | Conversion gaps: text encodings, unknown files and hex, data and subtitle formats, picture, Sheets, Slides, PDF |
-| [knowledge-site.md](knowledge-site.md)         | Knowledge site: pages for every app, format and common conversion, inside the styles site's Astro project       |
-| [audio.md](audio.md)                           | The audio editor: waveform edits, effects, tracks, recording, formats                                           |
-| [video.md](video.md)                           | The Video kind: scenes, element times, audio tracks, timeline, sound, HyperFrames                               |
-| [tts.md](tts.md)                               | Offline text to speech: Kokoro v1.1-zh, Chinese and English G2P, Voice lane narration, Insert speech, `tts` op  |
-| [living-photo.md](living-photo.md)             | Living Photo (Alpha, `FEATURE_LIVING`): a photo that loops (water, clouds, glow), masks, export                 |
-| [svg-editor.md](svg-editor.md)                 | The SVG editor (Beta, `beta` branch): shell, file format, animation, exports, look                              |
-| [svg-bones.md](svg-bones.md)                   | SVG editor: 2D bone animation: bones, binding, IK, exports                                                      |
-| [svg-effects.md](svg-effects.md)               | SVG editor (Alpha): blur and drop shadow, clipping, blend modes, path operations, markers                       |
-| [svg-asset-library.md](svg-asset-library.md)   | SVG asset library: rigged, recolourable assets, standard rigs, swatches, styles, checker                        |
-| [gallery-frame.md](gallery-frame.md)           | The gallery frame shared by the template gallery, the image library browser and the SVG assets picker           |
-| [scene3d.md](scene3d.md)                       | The 3D editor (Beta): scene document, operations, recipes, model library, rendering                             |
-| [pptx-3d.md](pptx-3d.md)                       | PowerPoint 365 3D models: am3d:model3d, the GLB part, open and save, camera mapping                             |
-| [scene3d-embed.md](scene3d-embed.md)           | 3D models in Slides and Design: the model3d element, poster, orbit, PowerPoint, AI ops                          |
-| [docs-model3d.md](docs-model3d.md)             | 3D models in Docs: a picture with its model beside it, Word's am3d, Turn, ops                                   |
-| [libraries.md](libraries.md)                   | Libraries everywhere: addresses, entry points, the choose rule, insert mode, sound effects library              |
-| [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                          |
-| [assets-sources.md](assets-sources.md)         | Approved content sources for music, sounds and pictures, their conditions, the `check:asset-sources` guard      |
-| [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate (index; parts in `motion/`)            |
-| [motion/checker.md](motion/checker.md)         | The motion-quality checker for videos: fails, warnings, thresholds, the template gate                           |
-| [sound-effects.md](sound-effects.md)           | Synthesized sounds on slide transitions and effects; PPTX, HTML, AI                                             |
-| [template-semantics.md](template-semantics.md) | Template roles, keeping content on a new template, translations                                                 |
-| [auto-layout.md](auto-layout.md)               | Auto layout, sizing, constraints and breakpoints for websites                                                   |
-| [responsive-web.md](responsive-web.md)         | Responsive website export: sections to flow, nav, motion (prototype)                                            |
-| [stylepick.md](stylepick.md)                   | Visual styles: catalogue, picker, restyling documents and templates                                             |
-| [i18n.md](i18n.md)                             | Languages, live switching, glossary, translation process                                                        |
-| [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding                                                |
-| [ai.md](ai.md)                                 | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts                                               |
-| [browser-bridge.md](browser-bridge.md)         | Outside AI harnesses driving the live app: protocol, CLI, extension                                             |
-| [ai-acp.md](ai-acp.md)                         | Local agent (ACP): the AI panel on the user's own logged-in coding agent, agent hosts, client, settings         |
-| [ai-copy-prompt.md](ai-copy-prompt.md)         | Copy prompt: the AI panel copies a prompt for the user's own MCP-connected AI tool                              |
-| [agent-connector.md](agent-connector.md)       | The local connector: packagings, `gladoffice setup`, install, open files                                        |
-| [cli-merge.md](cli-merge.md)                   | `merge`: placeholders, records and repeating table rows (mail merge)                                            |
-| [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building                                                   |
-| [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                                                                   |
-| [accessibility.md](accessibility.md)           | The interface's own accessibility: keyboard, focus, names and roles, the axe scan, screen-reader checks         |
-| [site-pages.md](site-pages.md)                 | The static About, Privacy and Licences pages                                                                    |
-| [styles-site.md](styles-site.md)               | gladoffice.com/styles: a page per visual style, templates, live previews                                        |
+| Spec                                           | Covers                                                                                                            |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| [architecture.md](architecture.md)             | Repository layout, editor contract, build, hosting, packaging                                                     |
+| [map.md](map.md)                               | Where to change X: common changes and the files each one touches                                                  |
+| [shell.md](shell.md)                           | Home, tabs, files, theme, language, command palette, agent dock                                                   |
+| [version-history.md](version-history.md)       | Local version history: a version per save, retention, the dialog, Preview, Restore, Compare                       |
+| [editors.md](editors.md)                       | Each editor category: scope, sources, acceptance (index; parts in `editors/`)                                     |
+| [gladdoc.md](gladdoc.md)                       | `.gladdoc`: the git-friendly Docs format, its codec package, Docs Save As, folder form, CLI and MCP               |
+| [gladsheet.md](gladsheet.md)                   | `.gladsheet`: the git-friendly Sheets format, its codec, the merge check, Save As, CLI and MCP                    |
+| [music.md](music.md)                           | The music editor: score model, `.gladmusic`, ops, synthesizer, editor (index; parts in `music/`)                  |
+| [image-editor.md](image-editor.md)             | The image editor: layers, tools, patch, Edit image, the Image kind                                                |
+| [viewers.md](viewers.md)                       | Viewers (e-book, archive, font, email, calendar, notebook, video, 3D), the Other viewers page, more formats       |
+| [conversions.md](conversions.md)               | Conversion gaps: text encodings, unknown files and hex, data and subtitle formats, picture, Sheets, Slides, PDF   |
+| [knowledge-site.md](knowledge-site.md)         | Knowledge site: pages for every app, format and common conversion, inside the styles site's Astro project         |
+| [audio.md](audio.md)                           | The audio editor: waveform edits, effects, tracks, recording, formats                                             |
+| [video.md](video.md)                           | The Video kind: scenes, element times, audio tracks, timeline, sound, HyperFrames                                 |
+| [tts.md](tts.md)                               | Offline text to speech: Kokoro v1.1-zh, Chinese and English G2P, Voice lane narration, Insert speech, `tts` op    |
+| [living-photo.md](living-photo.md)             | Living Photo (Alpha, `FEATURE_LIVING`): a photo that loops (water, clouds, glow), masks, export                   |
+| [svg-editor.md](svg-editor.md)                 | The SVG editor (Beta, `beta` branch): shell, file format, animation, exports, look                                |
+| [svg-bones.md](svg-bones.md)                   | SVG editor: 2D bone animation: bones, binding, IK, exports                                                        |
+| [svg-effects.md](svg-effects.md)               | SVG editor (Alpha): blur and drop shadow, clipping, blend modes, path operations, markers                         |
+| [svg-asset-library.md](svg-asset-library.md)   | SVG asset library: rigged, recolourable assets, standard rigs, swatches, styles, checker                          |
+| [gallery-frame.md](gallery-frame.md)           | The gallery frame shared by the template gallery, the image library browser and the SVG assets picker             |
+| [scene3d.md](scene3d.md)                       | The 3D editor (Beta): scene document, operations, recipes, model library, rendering                               |
+| [pptx-3d.md](pptx-3d.md)                       | PowerPoint 365 3D models: am3d:model3d, the GLB part, open and save, camera mapping                               |
+| [scene3d-embed.md](scene3d-embed.md)           | 3D models in Slides and Design: the model3d element, poster, orbit, PowerPoint, AI ops                            |
+| [docs-model3d.md](docs-model3d.md)             | 3D models in Docs: a picture with its model beside it, Word's am3d, Turn, ops                                     |
+| [libraries.md](libraries.md)                   | Libraries everywhere: addresses, entry points, the choose rule, insert mode, sound effects library                |
+| [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                            |
+| [assets-sources.md](assets-sources.md)         | Approved content sources for music, sounds and pictures, their conditions, the `check:asset-sources` guard        |
+| [motion.md](motion.md)                         | Motion language: effects, style signatures, choreographies, auto-animate (index; parts in `motion/`)              |
+| [motion/checker.md](motion/checker.md)         | The motion-quality checker for videos: fails, warnings, thresholds, the template gate                             |
+| [sound-effects.md](sound-effects.md)           | Synthesized sounds on slide transitions and effects; PPTX, HTML, AI                                               |
+| [template-semantics.md](template-semantics.md) | Template roles, keeping content on a new template, translations                                                   |
+| [auto-layout.md](auto-layout.md)               | Auto layout, sizing, constraints and breakpoints for websites                                                     |
+| [responsive-web.md](responsive-web.md)         | Responsive website export: sections to flow, nav, motion (prototype)                                              |
+| [stylepick.md](stylepick.md)                   | Visual styles: catalogue, picker, restyling documents and templates                                               |
+| [i18n.md](i18n.md)                             | Languages, live switching, glossary, translation process                                                          |
+| [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding                                                  |
+| [font-embedding.md](font-embedding.md)         | Fonts embedded on save: docx, pptx, .gladdoc, .glad, SVG list                                                     |
+| [ai.md](ai.md)                                 | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts                                                 |
+| [browser-bridge.md](browser-bridge.md)         | Outside AI harnesses driving the live app: protocol, CLI, extension                                               |
+| [ai-acp.md](ai-acp.md)                         | Local agent (ACP): the AI panel on the user's own logged-in coding agent, agent hosts, client, settings           |
+| [ai-copy-prompt.md](ai-copy-prompt.md)         | Copy prompt: the AI panel copies a prompt for the user's own MCP-connected AI tool                                |
+| [agent-connector.md](agent-connector.md)       | The local connector: packagings, `gladoffice setup`, install, open files                                          |
+| [office-hidden-data.md](office-hidden-data.md) | Inspect document: hidden data and personal information in docx, xlsx and pptx, removal, CLI `inspect` and `clean` |
+| [cli-merge.md](cli-merge.md)                   | `merge`: placeholders, records and repeating table rows (mail merge)                                              |
+| [mobile.md](mobile.md)                         | The Android (and later iOS) app: what differs, keys, building                                                     |
+| [quality.md](quality.md)                       | Tests, CI, budgets, licensing, release checks                                                                     |
+| [accessibility.md](accessibility.md)           | The interface's own accessibility: keyboard, focus, names and roles, the axe scan, screen-reader checks           |
+| [site-pages.md](site-pages.md)                 | The static About, Privacy and Licences pages                                                                      |
+| [styles-site.md](styles-site.md)               | gladoffice.com/styles: a page per visual style, templates, live previews                                          |
 
 ## Strategy: new shell, same engines
 

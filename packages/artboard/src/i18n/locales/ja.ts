@@ -248,6 +248,7 @@ export default {
   'Smaller file': 'ファイルが小さい',
   'Print & multi-page': '印刷・複数ページ',
   'Re-editable .glad': '再編集できる.glad',
+  'Macros are not saved in this format.': 'この形式ではマクロは保存されません。',
   Insert: '挿入',
   Edit: '編集',
   Arrange: '配置',
@@ -1563,6 +1564,7 @@ export default {
     'プレゼンテーションコンバーターをダウンロードしています… {percent}',
   'Starting the presentation converter…': 'プレゼンテーションコンバーターを起動しています…',
   'Converting the presentation… {percent}': 'プレゼンテーションを変換しています… {percent}',
+  'Opening slide {n} of {count}…': '全{count}枚中{n}枚目のスライドを開いています…',
   'The presentation conversion was cancelled.': 'プレゼンテーションの変換がキャンセルされました。',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '.pptと.odpファイルを開くにはドキュメントコンバーターが必要ですが、ここでは利用できません。',
@@ -2933,4 +2935,24 @@ export default {
   'Status bar': 'ステータスバー',
   'Side panel': 'サイドパネル',
   'Move between the top bar and the editor': '上部バーとエディターの間でフォーカスを移動',
+  'Document properties…': '文書のプロパティ…',
+  'Document properties': '文書のプロパティ',
+  Fonts: 'フォント',
+  'Embed fonts': 'フォントを埋め込む',
+  'Fonts to embed': '埋め込むフォント',
+  'Reading the fonts…': 'フォントを読み込んでいます…',
+  'This document uses no fonts that can be listed.':
+    'この文書では、一覧に表示できるフォントは使用されていません。',
+  'GladOffice font': 'GladOfficeのフォント',
+  'Embedded in this file': 'このファイルに埋め込み済み',
+  "Allow access to this device's fonts": 'このデバイスのフォントへのアクセスを許可',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'このブラウザーではインストール済みのフォントを読み取れません。Chrome、Edge、またはデスクトップアプリを使用してください。',
+  'Drawn with a compatible font; not embedded': '互換フォントで表示（埋め込みなし）',
+  'Not installed on this device': 'このデバイスに未インストール',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* オープンライセンスのフォントではない可能性があります。埋め込みが許可されているか、ご自身で確認してください。',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'フォントによっては、閲覧用にしか埋め込めないものや、埋め込み自体ができないものがあります。その場合、WordやPowerPointはファイルを読み取り専用で開くか、そのフォントを使用しないことがあります。',
+  'Only the characters used': '使用されている文字のみ',
 } satisfies Record<MessageKey, string>

@@ -76,6 +76,11 @@
       "text": "Uno script al livello principale di un file SVG viene conservato insieme al disegno, ma non viene mai eseguito nell’editor. Un avviso te lo ricorda al salvataggio o all’esportazione. **Vista › Esegui anteprima dello script** riproduce il disegno con il suo script in una finestra separata. Come l’anteprima dell’animazione originale, questa finestra proviene da un sito separato di GladOffice: non può accedere né alla pagina dell’editor né alla rete e carica immagini e font solo dall’interno del file. All’apertura del disegno l’editor rimuove i gestori di eventi e gli script presenti altrove nel disegno e te lo segnala."
     },
     {
+      "glyph": "file-code",
+      "title": "SVG ottimizzato",
+      "text": "Nel menu Esporta, **SVG ottimizzato** usa SVGO per creare un SVG semplice e più piccolo per il web. Omette il modello dell’editor e abbrevia numeri e tracciati, ma conserva l’animazione, il titolo e la descrizione. Puoi regolare la precisione, attivare più passaggi, scegliere come formattare il codice e cambiare ogni ottimizzazione in **Opzioni avanzate**. L’editor ricorda le tue scelte. Se riapri il file, ottieni un SVG semplice, senza timeline né ossatura."
+    },
+    {
       "glyph": "film",
       "title": "Video e GIF",
       "text": "Un'animazione si esporta come video MP4 o WebM, GIF animata o ZIP di fotogrammi PNG, disegnati fotogramma per fotogramma dalla stessa timeline che vedi."
@@ -96,7 +101,8 @@
       "h2": "Salvataggio ed esportazione",
       "paragraphs": [
         "Salva scrive un normale `.svg`. L'animazione è CSS, quindi un browser, una pagina web o un `<img>` la riproduce senza script. Il modello interno dell'editor, con fotogrammi chiave, curve di interpolazione, nomi dei livelli e ossa, viene incluso nei metadati del file.",
-        "Se un altro programma modifica il disegno, l'editor SVG vettoriale rileva che la grafica non corrisponde più al suo modello. Legge quindi il disegno attuale e segnala se ha dovuto scartare l'animazione della timeline."
+        "Se un altro programma o un’unione in git modifica il disegno e questo non corrisponde più al modello dell’editor, l’editor SVG vettoriale apre il modello per conservare l’animazione e te lo segnala. Se nell’avviso scegli **Apri dal markup**, l’editor legge il disegno così com’è ora. Con Annulla torni indietro.",
+        "Il file viene salvato in una forma adatta al controllo di versione: un elemento per riga e, nel modello, un campo per riga, in un ordine fisso. Lo stesso disegno produce sempre gli stessi byte e git unisce senza conflitti le modifiche a forme diverse."
       ]
     },
     {

@@ -52,7 +52,6 @@ export const nl = {
     "Groot document ({blocks} alinea's): geopend in leesmodus — druk op Esc om te bewerken",
   appDocLargeSpellOff:
     "Groot document ({blocks} alinea's): spellingcontrole tijdens het typen staat uit – zet deze aan via Controleren › Spelling",
-  appFontsMissing: 'Ontbrekende documentlettertypen: {names} (vervangingen weergegeven)',
   appNewDocCreated:
     'Leeg document gemaakt. Beschrijf in het AI-paneel wat er geschreven moet worden.',
   appNewFailed: 'Document maken mislukt: {error}',
@@ -554,6 +553,7 @@ export const nl = {
   appDocsConversionFailed: 'Het document kon niet worden geconverteerd. Details: {details}',
   appDocsConverterBadOutput:
     'De documentconverter heeft geen bruikbaar {format}-bestand geretourneerd.',
+  appDocsGladdocInvalid: 'Dit GladOffice-document kan niet worden gelezen: {details}',
   appCopyErrorDetails: 'Melden op GitHub',
   appExportNoPages: 'Het paginavoorbeeld bevat geen pagina’s om te exporteren.',
   appDocsFileTooLarge: 'Dit bestand is te groot om hier te openen (maximaal {limit} MB).',
@@ -567,4 +567,23 @@ export const nl = {
   appExportEpubCanceled: 'EPUB-export geannuleerd',
   appExportEpubFailed: 'EPUB-export mislukt: {error}',
   appScRegions: 'Wisselen tussen de bovenbalk en de editor',
+  appDocPropsMenu: 'Documenteigenschappen…',
+  appDocPropsTitle: 'Documenteigenschappen',
+  appFontEmbedOn: 'Lettertypen insluiten',
+  appFontEmbedList: 'In te sluiten lettertypen',
+  appFontEmbedReading: 'Lettertypen worden gelezen…',
+  appFontEmbedNone: 'Dit document gebruikt geen lettertypen die hier kunnen worden vermeld.',
+  appFontEmbedHosted: 'GladOffice-lettertype',
+  appFontEmbedStored: 'Ingesloten in dit bestand',
+  appFontEmbedDevice: 'Geïnstalleerd op dit apparaat',
+  appFontEmbedAccess: 'Toegang tot lettertypen op dit apparaat toestaan',
+  appFontEmbedNoBrowserAccess:
+    'Deze browser kan geïnstalleerde lettertypen niet lezen. Gebruik Chrome, Edge of de desktop-app.',
+  appFontEmbedMetricOnly: 'Weergegeven met een compatibel lettertype (niet ingesloten)',
+  appFontEmbedMissing: 'Niet geïnstalleerd op dit apparaat',
+  appFontEmbedStar:
+    '* Dit lettertype heeft waarschijnlijk geen open licentie. Je moet zelf nagaan of je het mag insluiten.',
+  appFontEmbedStarDetails:
+    'Sommige lettertypen mogen alleen voor weergave worden ingesloten, andere helemaal niet. Word en PowerPoint kunnen het bestand dan als alleen-lezen openen of het lettertype niet gebruiken.',
+  appFontEmbedSubset: 'Alleen de gebruikte tekens',
 } satisfies Record<keyof typeof zh, string>

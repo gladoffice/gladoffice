@@ -3,8 +3,10 @@
 // truncated file, a text file renamed .docx, a legacy or encrypted file and a workbook given
 // to a Word command each get one sentence saying so (docs/spec/ai.md, Outside agents),
 // instead of the parser's "end of central directory not found".
-import { closeSync, openSync, readSync, statSync } from 'node:fs'
-import { basename } from 'node:path'
+import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs'
+import { basename, join } from 'node:path'
+import { GLADDOC_MIMETYPE, isGladdocZip } from '@gladoffice/gladdoc/sniff'
+import { GLADSHEET_MIMETYPE, isGladsheetZip } from '@gladoffice/gladsheet/sniff'
 import { isGladPackage } from '@gladoffice/platform/zip-head'
 import { FAMILY, readZipDirectory, readZipEntryText } from './limits'
 import { CliError, EXIT } from './result'
@@ -87,6 +89,16 @@ function sniffOffice(path: string): { family: OfficeFamily } | { problem: string
       problem:
         'is a GladOffice design (.glad), not an Office document; read it with `gladoffice design read`',
     }
+  if (isGladdocZip(start))
+    return {
+      problem:
+        'is a GladOffice document (.gladdoc), not an Office package; read it with `gladoffice docs read` or make a .docx with `gladoffice convert <file> --to docx`',
+    }
+  if (isGladsheetZip(start))
+    return {
+      problem:
+        'is a GladOffice workbook (.gladsheet), not an Office package; read it with `gladoffice sheet read` or make an .xlsx with `gladoffice convert <file> --to xlsx`',
+    }
   if (start[0] === 0x50 && start[1] === 0x4b) {
     const dir = readZipDirectory(path)
     if (!dir)
@@ -120,6 +132,37 @@ function sniffOffice(path: string): { family: OfficeFamily } | { problem: string
   }
 }
 
+/** The forms of a GladOffice package kept in git (docs/spec/gladdoc.md): a ZIP file or a folder. */
+export type PackageForm = 'zip' | 'folder'
+
+/** The packages kept in git, by their extension: the stored `mimetype` and its ZIP sniff. */
+const GIT_PACKAGES = {
+  gladdoc: { mimetype: GLADDOC_MIMETYPE, isZip: isGladdocZip },
+  gladsheet: { mimetype: GLADSHEET_MIMETYPE, isZip: isGladsheetZip },
+}
+
+/**
+ * Whether `path` is a `.gladdoc` or `.gladsheet` (`kind`), whatever its name: a folder by
+ * its `mimetype` file, a file by its stored `mimetype` entry.
+ */
+export function packageForm(
+  path: string,
+  kind: keyof typeof GIT_PACKAGES,
+): PackageForm | undefined {
+  if (!existsSync(path)) return undefined
+  const { mimetype, isZip } = GIT_PACKAGES[kind]
+  const stat = statSync(path)
+  if (stat.isDirectory()) {
+    const entry = join(path, 'mimetype')
+    return existsSync(entry) &&
+      statSync(entry).isFile() &&
+      readFileSync(entry, 'latin1').trim() === mimetype
+      ? 'folder'
+      : undefined
+  }
+  return stat.isFile() && stat.size > 0 && isZip(head(path, 512)) ? 'zip' : undefined
+}
+
 /**
  * The kind a file's bytes say when they are an Office package, a PDF or a `.glad` package,
  * else undefined (text, or anything else). `info` describes a .docx saved as .txt as the
@@ -143,6 +186,10 @@ export function assertOfficeInput(path: string, ext: string, expected?: OfficeFa
   const named = FAMILY[ext]
   const want = expected ?? named
   if (!want) return
+  // a .gladdoc under any name is a Word document to the docs commands (formats/gladdoc.ts),
+  // a .gladsheet a workbook to the sheet commands (formats/gladsheet.ts)
+  if (want === 'docx' && packageForm(path, 'gladdoc')) return
+  if (want === 'xlsx' && packageForm(path, 'gladsheet')) return
   const found = sniffOffice(path)
   const name = basename(path)
   if ('problem' in found) {

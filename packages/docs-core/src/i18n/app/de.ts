@@ -52,7 +52,6 @@ export const de = {
     'Großes Dokument ({blocks} Absätze): im Lesemodus geöffnet – Esc zum Bearbeiten',
   appDocLargeSpellOff:
     'Großes Dokument ({blocks} Absätze): Rechtschreibprüfung beim Schreiben ist aus – unter Überprüfen › Rechtschreibung einschalten',
-  appFontsMissing: 'Fehlende Dokumentschriftarten: {names} (Ersatzschriften werden angezeigt)',
   appNewDocCreated:
     'Leeres Dokument erstellt. Beschreiben Sie im AI-Bereich, was geschrieben werden soll.',
   appNewFailed: 'Erstellen des Dokuments fehlgeschlagen: {error}',
@@ -559,6 +558,7 @@ export const de = {
   appDocsConversionFailed: 'Das Dokument konnte nicht konvertiert werden. Details: {details}',
   appDocsConverterBadOutput:
     'Der Dokumentkonverter hat keine verwendbare {format}-Datei zurückgegeben.',
+  appDocsGladdocInvalid: 'Dieses GladOffice-Dokument konnte nicht gelesen werden: {details}',
   appCopyErrorDetails: 'Auf GitHub melden',
   appExportNoPages: 'Die Seitenvorschau enthält keine Seiten zum Exportieren.',
   appDocsFileTooLarge: 'Die Datei ist zu groß, um sie hier zu öffnen (maximal {limit} MB).',
@@ -571,4 +571,23 @@ export const de = {
   appExportEpubCanceled: 'EPUB-Export abgebrochen',
   appExportEpubFailed: 'EPUB-Export fehlgeschlagen: {error}',
   appScRegions: 'Zwischen der oberen Leiste und dem Editor wechseln',
+  appDocPropsMenu: 'Dokumenteigenschaften…',
+  appDocPropsTitle: 'Dokumenteigenschaften',
+  appFontEmbedOn: 'Schriftarten einbetten',
+  appFontEmbedList: 'Einzubettende Schriftarten',
+  appFontEmbedReading: 'Schriftarten werden ermittelt…',
+  appFontEmbedNone: 'Dieses Dokument verwendet keine Schriftarten, die sich auflisten lassen.',
+  appFontEmbedHosted: 'GladOffice-Schriftart',
+  appFontEmbedStored: 'In dieser Datei eingebettet',
+  appFontEmbedDevice: 'Auf diesem Gerät installiert',
+  appFontEmbedAccess: 'Zugriff auf die Schriftarten dieses Geräts erlauben',
+  appFontEmbedNoBrowserAccess:
+    'Dieser Browser kann installierte Schriftarten nicht lesen. Verwenden Sie Chrome, Edge oder die Desktop-App.',
+  appFontEmbedMetricOnly: 'Mit kompatibler Schriftart dargestellt (nicht eingebettet)',
+  appFontEmbedMissing: 'Auf diesem Gerät nicht installiert',
+  appFontEmbedStar:
+    '* Vermutlich keine Schriftart mit offener Lizenz. Sie müssen sicherstellen, dass Sie die Schriftart einbetten dürfen.',
+  appFontEmbedStarDetails:
+    'Manche Schriftarten lassen sich nur für die Anzeige oder gar nicht einbetten. Word und PowerPoint öffnen die Datei dann möglicherweise schreibgeschützt oder verwenden die Schriftart nicht.',
+  appFontEmbedSubset: 'Nur verwendete Zeichen',
 } satisfies Record<keyof typeof zh, string>

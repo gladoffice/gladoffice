@@ -3,8 +3,10 @@
 // W3C formulas (Compositing and Blending Level 1), layer masks, groups that pass through or
 // are composited alone first, and adjustment layers over what is under them. One function for
 // the canvas, Apply, export and the thumbnails; it loads when a document first needs it.
+// Plain layers are drawn with the canvas's own blend modes where there is one (Off the page).
 import { adjustmentDef, renderOf } from '../adjust/registry'
 import { blank, clone, styled, type BlendMode, type Layer, type Pixels } from '../pixels'
+import { nativeCanvas, type NativeCanvas } from './native-blend'
 import { styledBox } from './style'
 
 type Box = [number, number, number, number]
@@ -184,22 +186,43 @@ export function composite(
   const [x0, y0, x1, y1] = box
   const out = blank(x1 - x0, y1 - y0)
   const stack = (list: readonly Layer[], acc: Pixels) => {
+    // a run of plain layers is drawn on one canvas (Off the page): `acc` goes up once, comes back once
+    let canvas: NativeCanvas | null | undefined
+    const onCanvas = () => (canvas === undefined ? (canvas = nativeCanvas(acc.width, acc.height, acc.data)) : canvas)
+    const back = () => {
+      canvas?.read(acc.data)
+      canvas = undefined
+    }
     for (const layer of list) {
       if (!layer.visible) continue
       const mask = maskOf(layer)
+      const mode = !layer.blend || layer.blend === 'passThrough' ? 'normal' : layer.blend
+      if (layer.kind === 'group' && layer.blend && layer.blend !== 'passThrough') {
+        // a group with its own mode: its layers alone first, then blended in
+        const own = blank(acc.width, acc.height)
+        stack(children.get(layer.id) ?? [], own)
+        if (!mask && onCanvas()) canvas!.draw(own.data, acc.width, 0, 0, mode, layer.opacity)
+        else {
+          back()
+          blendInto(acc, own.data, acc.width, 0, 0, mode, layer.opacity, mask, frame)
+        }
+        continue
+      }
+      // a plain pixel layer: on the canvas
+      if (!layer.kind && layer.pixels.width && !mask && !styled(layer) && onCanvas()) {
+        canvas!.draw(layer.pixels.data, width, x0, y0, mode, layer.opacity)
+        continue
+      }
+      // the rest on the formulas
+      back()
       if (layer.kind === 'group') {
+        // a pass-through group
         const kids = children.get(layer.id) ?? []
-        if (!layer.blend || layer.blend === 'passThrough') {
-          if (layer.opacity >= 1 && !mask) stack(kids, acc)
-          else {
-            const own = clone(acc)
-            stack(kids, own)
-            mix(acc, own, layer.opacity, mask, frame)
-          }
-        } else {
-          const own = blank(acc.width, acc.height)
+        if (layer.opacity >= 1 && !mask) stack(kids, acc)
+        else {
+          const own = clone(acc)
           stack(kids, own)
-          blendInto(acc, own.data, acc.width, 0, 0, layer.blend, layer.opacity, mask, frame)
+          mix(acc, own, layer.opacity, mask, frame)
         }
       } else if (layer.kind === 'adjustment') {
         const def = layer.adjustment && adjustmentDef(layer.adjustment.id)
@@ -207,15 +230,13 @@ export function composite(
         capture?.(layer, clone(acc))
         const adjusted = blank(acc.width, acc.height)
         renderOf(def, layer.adjustment!.values)(acc, adjusted)
-        const mode = !layer.blend || layer.blend === 'passThrough' ? 'normal' : layer.blend
         adjustInto(acc, adjusted, mode, layer.opacity, mask, frame)
-      } else {
-        const mode = !layer.blend || layer.blend === 'passThrough' ? 'normal' : layer.blend
+      } else if (styled(layer)) {
         // a styled layer: its effects drawn for the box, its mask already in them
-        if (styled(layer)) blendInto(acc, styledBox(layer, width, height, box), x1 - x0, 0, 0, mode, layer.opacity, null, frame)
-        else blendInto(acc, layer.pixels.data, width, x0, y0, mode, layer.opacity, mask, frame)
-      }
+        blendInto(acc, styledBox(layer, width, height, box), x1 - x0, 0, 0, mode, layer.opacity, null, frame)
+      } else blendInto(acc, layer.pixels.data, width, x0, y0, mode, layer.opacity, mask, frame)
     }
+    back()
   }
   stack(children.get(undefined) ?? [], out)
   return out
@@ -229,6 +250,10 @@ export function mergeInto(below: Pixels, top: Layer): void {
   const mode = !top.blend || top.blend === 'passThrough' ? 'normal' : top.blend
   const { width, height } = below
   const frame: Frame = { width, box: [0, 0, width, height] }
-  if (styled(top)) blendInto(below, styledBox(top, width, height, frame.box), width, 0, 0, mode, top.opacity, null, frame)
-  else blendInto(below, top.pixels.data, width, 0, 0, mode, top.opacity, maskOf(top), frame)
+  if (styled(top)) return blendInto(below, styledBox(top, width, height, frame.box), width, 0, 0, mode, top.opacity, null, frame)
+  const mask = maskOf(top)
+  const canvas = mask ? null : nativeCanvas(width, height, below.data)
+  if (!canvas) return blendInto(below, top.pixels.data, width, 0, 0, mode, top.opacity, mask, frame)
+  canvas.draw(top.pixels.data, width, 0, 0, mode, top.opacity)
+  canvas.read(below.data)
 }

@@ -53,7 +53,6 @@ export const en = {
     'Large document ({blocks} paragraphs): opened in Read Mode — press Esc to edit',
   appDocLargeSpellOff:
     'Large document ({blocks} paragraphs): check-as-you-type spelling is off — turn it on under Review › Spelling',
-  appFontsMissing: 'Missing document fonts: {names} (substitutes shown)',
   appNewDocCreated: 'Blank document created. Describe what to write in the AI pane.',
   appNewFailed: 'Failed to create document: {error}',
   appSaveFailed: 'Save failed: {error}',
@@ -535,6 +534,7 @@ export const en = {
   appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
   appDocsConversionFailed: 'The document could not be converted. Details: {details}',
   appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appDocsGladdocInvalid: 'This GladOffice document cannot be read: {details}',
   appCopyErrorDetails: 'Report on GitHub',
   appExportNoPages: 'The page preview has no pages to export.',
   appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',
@@ -546,4 +546,23 @@ export const en = {
   appExportedEpub: 'EPUB exported: {path}',
   appExportEpubCanceled: 'EPUB export canceled',
   appExportEpubFailed: 'EPUB export failed: {error}',
+  appDocPropsMenu: 'Document properties…',
+  appDocPropsTitle: 'Document properties',
+  appFontEmbedOn: 'Embed fonts',
+  appFontEmbedList: 'Fonts to embed',
+  appFontEmbedReading: 'Reading the fonts…',
+  appFontEmbedNone: 'This document uses no fonts that can be listed.',
+  appFontEmbedHosted: 'GladOffice font',
+  appFontEmbedStored: 'Embedded in this file',
+  appFontEmbedDevice: 'On this device',
+  appFontEmbedAccess: "Allow access to this device's fonts",
+  appFontEmbedNoBrowserAccess:
+    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
+  appFontEmbedMetricOnly: 'Drawn with a compatible font; not embedded',
+  appFontEmbedMissing: 'Not installed on this device',
+  appFontEmbedStar:
+    '* Probably not an open font. You are responsible for having the right to embed it.',
+  appFontEmbedStarDetails:
+    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+  appFontEmbedSubset: 'Only the characters used',
 } satisfies Record<keyof typeof zh, string>

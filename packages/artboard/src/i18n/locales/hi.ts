@@ -248,6 +248,7 @@ export default {
   'Smaller file': 'छोटी फ़ाइल',
   'Print & multi-page': 'प्रिंट और बहु-पेज',
   'Re-editable .glad': 'दोबारा संपादन योग्य .glad',
+  'Macros are not saved in this format.': 'इस फ़ॉर्मेट में मैक्रो नहीं सहेजे जाते।',
   Insert: 'सम्मिलित करें',
   Edit: 'संपादित करें',
   Arrange: 'व्यवस्थित करें',
@@ -1566,6 +1567,7 @@ export default {
     'प्रेज़ेंटेशन कनवर्टर डाउनलोड हो रहा है… {percent}',
   'Starting the presentation converter…': 'प्रेज़ेंटेशन कनवर्टर शुरू हो रहा है…',
   'Converting the presentation… {percent}': 'प्रेज़ेंटेशन को कनवर्ट किया जा रहा है… {percent}',
+  'Opening slide {n} of {count}…': '{count} में से स्लाइड {n} खोली जा रही है…',
   'The presentation conversion was cancelled.': 'प्रेज़ेंटेशन का रूपांतरण रद्द कर दिया गया।',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '.ppt और .odp फ़ाइलें खोलने के लिए ऑफ़िस कनवर्टर चाहिए, जो यहाँ उपलब्ध नहीं है।',
@@ -2940,4 +2942,24 @@ export default {
   'Status bar': 'स्टेटस बार',
   'Side panel': 'साइड पैनल',
   'Move between the top bar and the editor': 'ऊपरी बार और एडिटर के बीच जाएँ',
+  'Document properties…': 'दस्तावेज़ के गुण…',
+  'Document properties': 'दस्तावेज़ के गुण',
+  Fonts: 'फ़ॉन्ट',
+  'Embed fonts': 'फ़ॉन्ट एम्बेड करें',
+  'Fonts to embed': 'एम्बेड करने के लिए फ़ॉन्ट',
+  'Reading the fonts…': 'फ़ॉन्ट पढ़े जा रहे हैं…',
+  'This document uses no fonts that can be listed.':
+    'इस दस्तावेज़ में ऐसा कोई फ़ॉन्ट इस्तेमाल नहीं हुआ जिसे सूची में दिखाया जा सके।',
+  'GladOffice font': 'GladOffice का फ़ॉन्ट',
+  'Embedded in this file': 'इस फ़ाइल में एम्बेड है',
+  "Allow access to this device's fonts": 'इस डिवाइस के फ़ॉन्ट तक पहुँच की अनुमति दें',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'यह ब्राउज़र इंस्टॉल किए गए फ़ॉन्ट नहीं पढ़ सकता। Chrome, Edge या डेस्कटॉप ऐप इस्तेमाल करें।',
+  'Drawn with a compatible font; not embedded': 'संगत फ़ॉन्ट में दिखाया गया (एम्बेड नहीं किया गया)',
+  'Not installed on this device': 'इस डिवाइस पर इंस्टॉल नहीं है',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* शायद इस फ़ॉन्ट का लाइसेंस ओपन नहीं है। इसे एम्बेड करने की अनुमति सुनिश्चित करना आपकी ज़िम्मेदारी है।',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'कुछ फ़ॉन्ट सिर्फ़ देखने के लिए एम्बेड किए जा सकते हैं, और कुछ बिल्कुल नहीं। ऐसे में हो सकता है कि Word और PowerPoint फ़ाइल को सिर्फ़ पढ़ने के लिए खोलें या उस फ़ॉन्ट का इस्तेमाल न करें।',
+  'Only the characters used': 'केवल उपयोग किए गए वर्ण',
 } satisfies Record<MessageKey, string>

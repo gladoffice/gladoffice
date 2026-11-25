@@ -51,7 +51,6 @@ export const ja = {
   appDocLargeReadOnly: '大きな文書（{blocks}段落）のため閲覧モードで開きました。Escで編集できます',
   appDocLargeSpellOff:
     '大きな文書（{blocks}段落）のため入力時のスペルチェックをオフにしました。「校閲 › スペル」でオンにできます',
-  appFontsMissing: '文書のフォントが未インストールです: {names}（代替フォントで表示）',
   appNewDocCreated: '空白の文書を作成しました。AIパネルで、文書に書く内容を説明してください。',
   appNewFailed: '新規作成に失敗しました: {error}',
   appSaveFailed: '保存に失敗しました: {error}',
@@ -567,6 +566,7 @@ export const ja = {
   appDocsConversionFailed: 'ドキュメントを変換できませんでした。詳細：{details}',
   appDocsConverterBadOutput:
     'ドキュメントコンバーターが使用可能な{format}ファイルを返しませんでした。',
+  appDocsGladdocInvalid: 'このGladOffice文書を読み込めませんでした。詳細：{details}',
   appCopyErrorDetails: 'GitHubで報告',
   appExportNoPages: 'ページプレビューにエクスポートできるページがありません。',
   appDocsFileTooLarge: 'ファイルが大きすぎて開けません（上限{limit}MB）。',
@@ -579,4 +579,23 @@ export const ja = {
   appExportEpubCanceled: 'EPUBのエクスポートをキャンセルしました',
   appExportEpubFailed: 'EPUBのエクスポートに失敗しました: {error}',
   appScRegions: '上部バーとエディターの間でフォーカスを移動',
+  appDocPropsMenu: '文書のプロパティ…',
+  appDocPropsTitle: '文書のプロパティ',
+  appFontEmbedOn: 'フォントを埋め込む',
+  appFontEmbedList: '埋め込むフォント',
+  appFontEmbedReading: 'フォントを読み込んでいます…',
+  appFontEmbedNone: 'この文書では、一覧に表示できるフォントは使用されていません。',
+  appFontEmbedHosted: 'GladOfficeのフォント',
+  appFontEmbedStored: 'このファイルに埋め込み済み',
+  appFontEmbedDevice: 'このデバイスにインストール済み',
+  appFontEmbedAccess: 'このデバイスのフォントへのアクセスを許可',
+  appFontEmbedNoBrowserAccess:
+    'このブラウザーではインストール済みのフォントを読み取れません。Chrome、Edge、またはデスクトップアプリを使用してください。',
+  appFontEmbedMetricOnly: '互換フォントで表示（埋め込みなし）',
+  appFontEmbedMissing: 'このデバイスに未インストール',
+  appFontEmbedStar:
+    '* オープンライセンスのフォントではない可能性があります。埋め込みが許可されているか、ご自身で確認してください。',
+  appFontEmbedStarDetails:
+    'フォントによっては、閲覧用にしか埋め込めないものや、埋め込み自体ができないものがあります。その場合、WordやPowerPointはファイルを読み取り専用で開くか、そのフォントを使用しないことがあります。',
+  appFontEmbedSubset: '使用されている文字のみ',
 } satisfies Record<keyof typeof zh, string>

@@ -3,7 +3,7 @@
     {
       "kind": "docs",
       "category": "docs",
-      "opens": ["docx", "docm", "dotx", "dotm", "doc", "odt", "rtf", "pages"],
+      "opens": ["docx", "docm", "dotx", "dotm", "gladdoc", "doc", "odt", "rtf", "pages"],
       "targets": [
         {
           "id": "docx",
@@ -23,6 +23,11 @@
         {
           "id": "dotm",
           "ext": "dotm",
+          "via": "save"
+        },
+        {
+          "id": "gladdoc",
+          "ext": "gladdoc",
           "via": "save"
         },
         {
@@ -86,13 +91,29 @@
     {
       "kind": "sheets",
       "category": "sheets",
-      "opens": ["xlsx", "xlsm", "csv", "tsv", "xls", "ods", "xltx", "xltm", "xlsb", "numbers"],
+      "opens": [
+        "xlsx",
+        "xlsm",
+        "csv",
+        "tsv",
+        "gladsheet",
+        "xls",
+        "ods",
+        "xltx",
+        "xltm",
+        "xlsb",
+        "numbers"
+      ],
       "targets": [
         {
           "id": "xlsx",
           "ext": "xlsx",
-          "via": "save",
-          "from": ["xlsx", "csv", "tsv", "xls", "ods", "xltx", "xltm", "xlsb", "numbers", "json"]
+          "via": "save"
+        },
+        {
+          "id": "gladsheet",
+          "ext": "gladsheet",
+          "via": "save"
         },
         {
           "id": "json",
@@ -153,7 +174,7 @@
           "id": "pptx",
           "ext": "pptx",
           "via": "save",
-          "from": ["pptx", "ppt", "potx", "odp", "key"]
+          "from": ["pptx", "pptm", "ppt", "potx", "odp", "key"]
         },
         {
           "id": "ppt",

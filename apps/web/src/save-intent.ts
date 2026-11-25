@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { SaveFormat } from '@gladoffice/platform'
+import {
+  FACE_STYLES,
+  type EmbedFontRow,
+  type EmbedStatus,
+  type FontEmbedState,
+} from '@gladoffice/platform/font-embed'
 /** A long serialization can outlive Chromium's transient picker permission. */
 export function needsFreshSaveGesture(
   hasNativePicker: boolean,
@@ -8,29 +14,48 @@ export function needsFreshSaveGesture(
   return hasNativePicker && activation?.isActive === false
 }
 
-/** Save As asks for a type first when the editor writes more than one format. */
-export function needsSaveFormatChoice(saveAs: boolean, formats: SaveFormat[] | undefined): boolean {
-  return saveAs && (formats?.length ?? 0) > 1
+/**
+ * Save As asks for a type first when the editor writes more than one format, or a format
+ * that embeds fonts (its Embed fonts row; docs/spec/font-embedding.md, 2). An AI's save
+ * shows no Embed fonts row: it follows the stored setting.
+ */
+export function needsSaveFormatChoice(
+  saveAs: boolean,
+  formats: SaveFormat[] | undefined,
+  agent = false,
+): boolean {
+  if (!saveAs || !formats?.length) return false
+  return formats.length > 1 || (!agent && formats.some((format) => format.fonts))
 }
 
-/** The format of a file by its extension: the chooser's preselection. */
+/** The format of a file by its extension (and its form, a folder or a file): the chooser's
+ * preselection. */
 export function currentSaveFormat(
   formats: SaveFormat[],
   name: string | undefined,
+  form?: 'folder',
 ): SaveFormat | undefined {
   const extension = name?.includes('.') ? name.split('.').pop()!.toLowerCase() : undefined
-  return extension ? formats.find((format) => format.extensions.includes(extension)) : undefined
+  if (!extension) return undefined
+  const matching = formats.filter((format) => format.extensions.includes(extension))
+  // a file opened from a folder starts on its folder type (docs/spec/gladdoc.md, Folder form)
+  return matching.find((format) => !!format.folder === (form === 'folder')) ?? matching[0]
 }
 
 const token = /^[a-z0-9][a-z0-9+-]{0,15}$/
+/** a format id may also name a variant (`gladdoc_folder`) */
+const idToken = /^[a-z0-9][a-z0-9+_-]{0,23}$/
 const notices = new Set(['macros', 'lossy', 'converter'])
-/** An editor frame's format list, or undefined when any entry is malformed. */
-export function saveFormatList(value: unknown): SaveFormat[] | undefined {
+/**
+ * An editor frame's format list, or undefined when any entry is malformed. A folder format
+ * stays only where the platform can write folders (`folders`; docs/spec/gladdoc.md).
+ */
+export function saveFormatList(value: unknown, folders = false): SaveFormat[] | undefined {
   if (!Array.isArray(value) || !value.length || value.length > 32) return undefined
   const valid = value.every(
     (format: Partial<SaveFormat>) =>
       typeof format?.id === 'string' &&
-      token.test(format.id) &&
+      idToken.test(format.id) &&
       Array.isArray(format.extensions) &&
       format.extensions.length > 0 &&
       format.extensions.every(
@@ -38,15 +63,81 @@ export function saveFormatList(value: unknown): SaveFormat[] | undefined {
       ) &&
       typeof format.mimeType === 'string' &&
       (format.notice === undefined || notices.has(format.notice)) &&
-      (format.export === undefined || format.export === true),
+      (format.macros === undefined || format.macros === true) &&
+      (format.export === undefined || format.export === true) &&
+      (format.folder === undefined || format.folder === true) &&
+      (format.fonts === undefined || format.fonts === true),
   )
   return valid
-    ? value.map(({ id, extensions, mimeType, notice, export: copy }: SaveFormat) => ({
-        id,
-        extensions: [...extensions],
-        mimeType,
-        ...(notice ? { notice } : {}),
-        ...(copy ? { export: copy } : {}),
-      }))
+    ? value
+        .filter((format: SaveFormat) => folders || !format.folder)
+        .map(
+          ({
+            id,
+            extensions,
+            mimeType,
+            notice,
+            macros,
+            export: copy,
+            folder,
+            fonts,
+          }: SaveFormat) => ({
+            id,
+            extensions: [...extensions],
+            mimeType,
+            ...(notice ? { notice } : {}),
+            ...(macros ? { macros } : {}),
+            ...(copy ? { export: copy } : {}),
+            ...(folder ? { folder } : {}),
+            ...(fonts ? { fonts } : {}),
+          }),
+        )
     : undefined
+}
+
+const statuses = new Set<EmbedStatus>([
+  'hosted',
+  'stored',
+  'device',
+  'no-access',
+  'no-browser-access',
+  'metric-only',
+  'missing',
+])
+const styles = new Set<string>(FACE_STYLES)
+const family = (value: unknown): value is string =>
+  typeof value === 'string' && value.length > 0 && value.length <= 200
+
+/**
+ * An editor frame's font embedding answer (docs/spec/font-embedding.md, 2), or undefined
+ * when anything in it is malformed.
+ */
+export function fontEmbedStateFrom(value: unknown): FontEmbedState | undefined {
+  const state = value as Partial<FontEmbedState> | undefined
+  const setting = state?.setting
+  if (!state || !Array.isArray(state.rows) || state.rows.length > 1000 || !setting) return
+  if (typeof setting.embed !== 'boolean' || typeof setting.subset !== 'boolean') return
+  const families = setting.families
+  if (families !== null && !(Array.isArray(families) && families.every(family))) return
+  const rows: EmbedFontRow[] = []
+  for (const row of state.rows as Partial<EmbedFontRow>[]) {
+    if (!family(row?.family) || !statuses.has(row.status!)) return
+    if (!Array.isArray(row.styles) || !row.styles.every((style) => styles.has(style))) return
+    rows.push({
+      family: row.family,
+      status: row.status!,
+      selectable: row.selectable === true,
+      checked: row.checked === true,
+      star: row.star === true,
+      styles: [...row.styles],
+    })
+  }
+  return {
+    rows,
+    setting: {
+      embed: setting.embed,
+      subset: setting.subset,
+      families: families ? [...families] : null,
+    },
+  }
 }

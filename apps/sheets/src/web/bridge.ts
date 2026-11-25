@@ -9,15 +9,19 @@ import {
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { loadValueFonts } from './lazy-fonts'
 import { createBrowserServices } from './browser-services'
-import { applyBrowserPlan, browserEntrySource } from './archive-source'
+import { browserEntrySource } from './archive-source'
+import { sha256Hex, type TextOpened, type TextOpenOptions } from './engine-tasks'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
 import { captureDisplayFrame } from './screen-capture'
 import { showConversionProgress } from './convert-progress'
 import { getLang, t } from '../renderer/i18n/locale'
 import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
+import { GLADSHEET_MIMETYPE, isGladsheetPackage } from '@gladoffice/platform/zip-head'
+import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import type { DelimitedFormat } from '../renderer/csv-export'
 import {
   CONVERTED_TYPES,
+  GLADSHEET_FOLDER,
   convertThrough,
   isConvertedFormat,
   loadOfficeConvert,
@@ -45,6 +49,9 @@ const MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 // planning, PivotTable parsing and printing load on first use (editors.md, First open).
 const csvImport = () => import('@gladoffice/xlsx-gateway/gateway/csv-import')
 const printing = () => import('./print-pages')
+/** A `.gladsheet` by its name, or a misnamed one by its stored `mimetype` (gladsheet.md). */
+const isGladsheet = (file: Pick<OfficeFile, 'name' | 'bytes'>) =>
+  /\.gladsheet$/i.test(file.name) || isGladsheetPackage(file.bytes)
 
 /**
  * The GladOffice fonts a read range names, loaded before it paints (docs/spec/fonts.md,
@@ -53,7 +60,8 @@ const printing = () => import('./print-pages')
  */
 async function loadRangeFonts(
   result: Awaited<ReturnType<DesktopApi['readWorkbookRange']>>,
-  styles: WorkbookFile['styles']): Promise<void> {
+  styles: WorkbookFile['styles'],
+): Promise<void> {
   try {
     const { loadCellFonts, rangeFontUses } = await import('../renderer/gladoffice-fonts')
     await loadCellFonts(rangeFontUses(result, styles))
@@ -62,12 +70,6 @@ async function loadRangeFonts(
   }
 }
 let printLoaded: typeof import('./print-pages') | undefined
-
-/** Hex SHA-256 of the file, the workbook's identity in the controller. */
-async function sha256Hex(bytes: Uint8Array): Promise<string> {
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes.slice()))
-  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')
-}
 
 /**
  * A file the engine cannot open as it is, as xlsx (docs/spec/architecture.md, File
@@ -79,8 +81,8 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
  * through the engine's calamine converter (values, formulas, date formats), and Numbers,
  * which only the converter reads (docs/spec/viewers.md, More formats). CSV and TSV
  * keep their identity through the engine's text import, which builds the sheet itself
- * (editors.md, Large CSVs), so the result carries the text and the blank package the
- * engine builds on; JSON does too, as the CSV of its records, and JSON that is not a
+ * (editors.md, Large CSVs), so the result carries the raw bytes the engine worker decodes
+ * and opens; JSON does too, opened as the CSV of its records, and JSON that is not a
  * table fails to open (docs/spec/conversions.md, 6). Anything else opens as it is.
  */
 async function importable(
@@ -92,7 +94,13 @@ async function importable(
   const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
   const stem = file.name.replace(/\.[^.]+$/, '')
   let bytes: Uint8Array | undefined
-  let csv: CsvSource | undefined
+  // a .gladsheet opens as the Excel package it holds, itself (its id and name, so Save
+  // writes a .gladsheet again); the codec loads only now (docs/spec/gladsheet.md)
+  if (isGladsheet(file)) {
+    const { openGladsheet } = await import('./gladsheet-format')
+    const { xlsx, review } = openGladsheet(file.bytes)
+    return { file: { ...file, bytes: xlsx }, review }
+  }
   if (isConvertedFormat(extension)) {
     const converted = await toXlsx(file.bytes, extension)
     if (converted && (await keeps(extension))) return { file: { ...file, bytes: converted } }
@@ -106,18 +114,18 @@ async function importable(
         .replace(/[\\/?*[\]:]/g, ' ')
         .slice(0, 31)
         .trim() || t('appDefaultSheet', { n: 1 })
-    const { blankXlsxBuffer, decodeCsvBuffer } = await csvImport()
-    let text: string | null = decodeCsvBuffer(file.bytes, LEGACY_ENCODING_BY_LANG[getLang()])
-    // a JSON list opens as the CSV of its records (docs/spec/conversions.md, 6)
-    if (extension === 'json') text = (await import('../shared/json-table')).jsonTableCsv(text)
-    if (text === null) throw new Error(t('appJsonNotTable'))
-    bytes = new Uint8Array(await blankXlsxBuffer(sheet))
-    csv = {
-      text: new TextEncoder().encode(text),
-      skeleton: bytes,
-      delimiter: extension === 'tsv' ? '\t' : extension === 'json' ? ',' : undefined,
+    // the engine worker decodes, converts and encodes the text (spreadsheet.md, Off the
+    // page); a JSON list opens as the CSV of its records (docs/spec/conversions.md, 6)
+    const options = {
+      kind: extension,
+      name: file.name,
+      sheet,
+      charset: LEGACY_ENCODING_BY_LANG[getLang()],
+    } as const
+    return {
+      file: { ...file, mimeType: mimeTypeFor(extension) },
+      csv: { raw: file.bytes, options },
     }
-    return { file: { ...file, bytes, mimeType: mimeTypeFor(extension) }, csv }
   }
   if (!bytes) return { file }
   return {
@@ -128,40 +136,44 @@ async function importable(
       mimeType: MIME,
       lastModified: Date.now(),
     },
-    csv,
   }
 }
 
-/** A CSV the engine opens from its text: UTF-8 text, the blank package, a pinned split. */
+/** A CSV, TSV or JSON file the engine worker opens from its raw bytes. */
 interface CsvSource {
-  text: Uint8Array
-  skeleton: Uint8Array
-  delimiter?: string | undefined
+  raw: Uint8Array
+  options: TextOpenOptions
 }
 /** What a workbook opens from: its file, or for a CSV the text it is built from. */
 interface Source {
   file: OfficeFile
   csv?: CsvSource | undefined
+  /** a merged .gladsheet's cells to review (docs/spec/gladsheet.md, The check on open) */
+  review?: string[]
 }
 
 type Session = {
   file: OfficeFile
   metadata: WorkbookFile
   sheetNames: Map<string, string>
-  /** a CSV session reopens from its text: its package's sheet may exceed the part limit */
+  /** a CSV session reopens from its raw bytes: its package's sheet may exceed the part limit */
   csv?: CsvSource | undefined
 }
-/** The engine's open result plus what the browser knows about the file, checked strictly. */
+/**
+ * The engine's open result plus what the browser knows about the file, checked strictly.
+ * `sha256` is the file's hash when the worker computed it.
+ */
 export async function workbookMetadata(
   raw: Record<string, unknown>,
   file: Pick<OfficeFile, 'id' | 'name' | 'bytes'>,
   isNew = false,
+  sha256?: string,
 ): Promise<WorkbookFile> {
   return workbookFileSchema.parse({
     ...raw,
     name: file.name,
     path: file.id,
-    sha256: await sha256Hex(file.bytes),
+    sha256: sha256 ?? (await sha256Hex(file.bytes)),
     fileBytes: file.bytes.byteLength,
     readOnly: false,
     unsavedNew: isNew,
@@ -276,6 +288,12 @@ export async function createSheetsBridge(
   const sessions = new Map<string, Session>()
   const snapshotSessions = new Set<string>()
   const client = new XlsxWorkerClient({
+    // the engine with Sheets' own tasks (engine-tasks.ts)
+    workerFactory: () =>
+      new Worker(new URL('./engine.worker.ts', import.meta.url), {
+        type: 'module',
+        name: 'gladoffice-xlsx',
+      }),
     onFatalError: () => {
       for (const id of snapshotSessions) sessions.delete(id)
       snapshotSessions.clear()
@@ -300,23 +318,31 @@ export async function createSheetsBridge(
   let lastRepair: { from: Uint8Array; changed: Uint8Array | undefined } | undefined
   /** The bytes a split save started from, until its last phase. */
   let splitSaveOriginal: Uint8Array | undefined
-  const open = async ({ file, csv }: Source, isNew = false): Promise<Session> => {
+  const open = async ({ file, csv, review }: Source, isNew = false): Promise<Session> => {
     let raw: Record<string, unknown>
+    let sha256: string
     if (csv) {
-      const opened = await client.openCsv<Record<string, unknown>>(
-        csv.text,
-        csv.skeleton,
-        file.name,
-        { delimiter: csv.delimiter },
+      const opened = await client.run<TextOpened<Record<string, unknown>> | null>(
+        'openText',
+        [client.hold(csv.raw), csv.options],
+        { keep: true },
       )
+      if (!opened) throw new Error(t('appJsonNotTable'))
       file = { ...file, bytes: opened.bytes }
+      sha256 = opened.sha256
       raw = {
         ...opened.metadata,
         ...(opened.truncatedRows > 0 ? { truncatedRows: opened.truncatedRows } : {}),
         ...(opened.truncatedColumns ? { truncatedColumns: true } : {}),
       }
-    } else raw = await client.open<Record<string, unknown>>(file.bytes, file.name, 'en')
-    const metadata = await workbookMetadata(raw, file, isNew)
+    } else {
+      // the archive crosses with the open; the hash is taken from the worker's copy
+      const opening = client.open<Record<string, unknown>>(file.bytes, file.name, 'en')
+      const digest = client.run<string>('digest', [client.hold(file.bytes)])
+      ;[raw, sha256] = await Promise.all([opening, digest])
+    }
+    if (review?.length) raw = { ...raw, reviewCells: review }
+    const metadata = await workbookMetadata(raw, file, isNew, sha256)
     const session = {
       file,
       metadata,
@@ -360,6 +386,13 @@ export async function createSheetsBridge(
     throw error
   }
 
+  /**
+   * A tab opened from a .gladsheet saves one again, encoded with the files it opened or
+   * last saved as `previous`, so its ids carry over (docs/spec/gladsheet.md, Save).
+   */
+  let gladsheetSaved =
+    context.file?.bytes.byteLength && isGladsheet(context.file) ? context.file.bytes : undefined
+
   // The live viewport and cumulative journal continue to address this original
   // session. A snapshot session exists only for the second phase of a split save
   // and never replaces the live model.
@@ -386,13 +419,13 @@ export async function createSheetsBridge(
       bytes = lastWrite.bytes
       saveProgress()
     } else {
-      const source = await browserEntrySource(client, from)
-      saveProgress()
-      const { planWorkbookChanges } = await import('./save-plan')
-      const plan = await planWorkbookChanges(source, sourceSession, request)
-      saveProgress()
-      bytes = await applyBrowserPlan(client, from, plan)
-      saveProgress()
+      // planned and written in the engine worker, against the archive it holds
+      // (spreadsheet.md, Off the page); each step reports
+      bytes = await client.run<Uint8Array>(
+        'planSave',
+        [client.hold(from), [...sourceSession.sheetNames], request],
+        { keep: true, onProgress: () => saveProgress() },
+      )
       lastWrite = key === undefined ? undefined : { from, request: key, bytes }
     }
     // The last phase of a user save writes every formula's result into the file
@@ -487,9 +520,8 @@ export async function createSheetsBridge(
     },
     readWorkbookRange: async (request: Parameters<DesktopApi['readWorkbookRange']>[0]) => {
       const session = sessionFor(request.sessionId)
-      const result = await client.readRange<Awaited<ReturnType<DesktopApi['readWorkbookRange']>>>(
-        request,
-      )
+      const result =
+        await client.readRange<Awaited<ReturnType<DesktopApi['readWorkbookRange']>>>(request)
       await Promise.all([loadValueFonts(result), loadRangeFonts(result, session.metadata.styles)])
       return result
     },
@@ -616,6 +648,15 @@ export async function createSheetsBridge(
     },
   })
   context.onTitle(current.file.name)
+  // fonts the cells name that draw in another face, for the shell's notice (fonts.md);
+  // a new workbook and a CSV carry the app's own fonts
+  if (context.onFontReport && context.file?.bytes.byteLength && !current.csv) {
+    const families = current.metadata.styles.flatMap((s) => (s.fontFamily ? [s.fontFamily] : []))
+    void import('../renderer/font-report')
+      .then(({ cellFontReport }) => cellFontReport(families))
+      .then((fonts) => fonts.length && context.onFontReport?.(fonts))
+      .catch(() => {})
+  }
   // A new workbook starts clean, like every other editor's new document: closing it
   // untouched asks nothing.
   context.onDirty(false)
@@ -624,6 +665,9 @@ export async function createSheetsBridge(
     const { id, name, mimeType } = detail.file
     current.file = { ...current.file, id, name, mimeType }
     serializedFile = { ...serializedFile, id, name, mimeType }
+    // the .gladsheet as written: the next save carries its ids
+    const { bytes } = detail.file
+    if (bytes instanceof Uint8Array && isGladsheetPackage(bytes)) gladsheetSaved = bytes
   }
   window.addEventListener('gladoffice-save-complete', saved)
   /** The workbook as xlsx (or xlsm) bytes, from the renderer's save path. */
@@ -675,10 +719,14 @@ export async function createSheetsBridge(
      */
     save: async (options?: EditorSaveOptions): Promise<EditorCapture> => {
       let switchToXlsx = false
-      const own = current.file.name.split('.').pop()?.toLowerCase()
+      const own = gladsheetSaved ? 'gladsheet' : current.file.name.split('.').pop()?.toLowerCase()
       let target =
         options?.format ??
-        (isConvertedFormat(own) || isTextFormat(own) ? own : packageFormat(current.file.name))
+        (own === 'gladsheet' || isConvertedFormat(own) || isTextFormat(own)
+          ? own
+          : packageFormat(current.file.name))
+      // the folder form of .gladsheet is encoded as .gladsheet; the shell writes the folder
+      if (target === GLADSHEET_FOLDER) target = 'gladsheet'
       if (isTextFormat(target)) {
         if (options?.background) target = 'xlsx'
         else {
@@ -722,14 +770,34 @@ export async function createSheetsBridge(
       if (from && lastRepair?.from === from)
         repaired = lastRepair.changed?.slice() ?? captured.bytes
       else {
-        const { repairPackage } = await import('@gladoffice/ooxml-repair')
-        repaired = await repairPackage(captured.bytes, 'xlsx')
-        lastRepair = from
-          ? { from, changed: repaired === captured.bytes ? undefined : repaired.slice() }
-          : undefined
+        // in the engine worker, on the bytes it already holds (spreadsheet.md, Off the page)
+        const changed = await client.run<Uint8Array | null>('repair', [
+          client.hold(from ?? captured.bytes),
+        ])
+        repaired = changed ?? captured.bytes
+        lastRepair = from ? { from, changed: changed?.slice() } : undefined
+      }
+      // an .xlsx never holds a VBA project: Save As xlsx (or xls, ods through the converter)
+      // from a workbook with macros drops them (docs/spec/gladsheet.md, Macros; Save as type
+      // shows the macros notice)
+      if ((target === 'xlsx' || isConvertedFormat(target)) && hasMacros(repaired)) {
+        const { dropMacros } = await import('@gladoffice/ooxml-repair')
+        repaired = await dropMacros(repaired)
       }
       const file = { ...captured, bytes: repaired }
       const name = `${file.name.replace(/\.[^.]+$/, '')}.${target}`
+      if (target === 'gladsheet') {
+        // a save by the person marks the check's review issues as reviewed; a recovery
+        // copy does not (docs/spec/gladsheet.md, The check on open)
+        const { encodeGladsheet } = await import('./gladsheet-format')
+        return {
+          ...file,
+          name: options?.format ? name : file.name,
+          bytes: encodeGladsheet(file.bytes, gladsheetSaved, !options?.background),
+          mimeType: GLADSHEET_MIMETYPE,
+          lastModified: Date.now(),
+        }
+      }
       if (!isConvertedFormat(target))
         return options?.format || isTextFormat(own)
           ? {
@@ -755,7 +823,8 @@ export async function createSheetsBridge(
         lastModified: Date.now(),
       }
     },
-    saveFormats: () => sheetsSaveFormats(current.file.name, writable),
+    saveFormats: () =>
+      sheetsSaveFormats(current.file.name, writable, hasMacros(current.file.bytes)),
     // what Export PDF and Export CSV write, for the workspace control's export
     renderPdf,
     csvBytes,

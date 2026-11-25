@@ -99,9 +99,12 @@ test('Office fonts draw in metric-compatible faces; fonts the app lacks are name
   await writeFile(aptos, await zip.generateAsync({ type: 'uint8array' }))
   await openFile(page, aptos)
   await slidesReady(page)
-  const strip = page.locator('[data-import-strip]').last()
-  await strip.getByRole('button', { name: 'Details' }).click()
-  await expect(strip.locator('[data-import-fonts]')).toContainText('Aptos')
+  // the font notice names it (docs/spec/fonts.md, Font substitution notice)
+  const notice = page.locator('.editor-panel:not([hidden]) [data-font-notice]')
+  await notice.getByRole('button', { name: 'Details' }).click()
+  await expect(notice.locator('[data-font-notice-details]')).toContainText(
+    'Aptos → a similar font (different look)',
+  )
 })
 
 test('a pptx with features the editor cannot edit yet opens in Slides and lists them', async ({
@@ -238,7 +241,7 @@ test('a deck’s embedded font draws its text', async ({ page }, testInfo) => {
     }, family),
   ).toBe(true)
   // and it is not reported as missing
-  await expect(page.locator('[data-import-strip]').filter({ hasText: family })).toHaveCount(0)
+  await expect(page.locator('[data-font-notice]')).toHaveCount(0)
 })
 
 test('a TIFF picture in a pptx shows in Slides', async ({ page }) => {

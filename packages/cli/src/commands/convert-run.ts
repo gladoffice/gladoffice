@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
 import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString, type ParsedArgs } from '../args'
@@ -30,28 +32,45 @@ import {
   serialize,
   type InterchangeNote,
 } from '@gladoffice/music-core'
-import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { extension, readInput, resolveInput, resolveOutput, writeChecked, writeOutput } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
-import { allRoutes } from './convert'
+import { allRoutes, MACRO_FAMILY } from './convert'
 import { dedicatedFor } from '../exports/dedicated'
 import { exportArea } from '../exports/routes'
 import type { Produced } from '../exports/types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch } from './convert-batch'
+import { gladdocDocx, readGladdoc, writeGladdoc } from '../formats/gladdoc'
+import { outputForm } from '../package-folder'
+import { embedFontsFlag } from '../embed-fonts'
+import { embedFontsInto, fontTarget } from '../formats/font-embed'
+
+/**
+ * `convert <file> <output>`: two paths, no --to and no glob; the output's extension is
+ * the target (a trailing separator is the folder form of a .gladdoc or .gladsheet).
+ */
+function inputAndOutput(args: ParsedArgs): { to: string; out: string } | undefined {
+  const [, out, ...rest] = args.positionals
+  if (out === undefined || rest.length || flagString(args, 'to') !== undefined) return undefined
+  if (args.positionals.some((p) => /[*?]/.test(p))) return undefined
+  return { to: extension(out.replace(/[\\/]+$/, '')), out }
+}
 
 export const run: CommandDef['run'] = async (args, ctx) => {
+  const pair = inputAndOutput(args)
   // several inputs, globs, a target per category or an --out folder: a batch
   // (docs/spec/conversions.md, Batch convert in the CLI and MCP)
-  if (isBatch(args, ctx)) return runBatch(args, ctx, convertFile)
+  if (!pair && isBatch(args, ctx)) return runBatch(args, ctx, convertFile)
   const input = resolveInput(args.positionals[0], ctx, 'any')
-  const to = flagString(args, 'to')?.toLowerCase()
+  const to = pair?.to || flagString(args, 'to')?.toLowerCase()
   if (!to)
     throw new CliError(EXIT.usage, 'missing --to <format>', undefined, {
       reason: 'missing_argument',
     })
-  const { output, detail } = await convertFile(input, to, flagString(args, 'out'), args, ctx)
+  const out = pair?.out ?? flagString(args, 'out')
+  const { output, detail } = await convertFile(input, to, out, args, ctx)
   return {
     summary: `converted ${basename(input)} → ${basename(output)}`,
     outputPath: output,
@@ -89,11 +108,52 @@ async function convertFile(
     force: flagBool(args, 'force'),
     fresh: true,
   })
-  const result = await produce(input, from, to, output, args, ctx)
+  // --embed-fonts: the chosen fonts go into the written file (docs/spec/font-embedding.md, 6)
+  const fonts = embedFontsFlag(args)
+  const form = () => outputForm(out ?? '', output, flagBool(args, 'folder'))
+  const plain = MACRO_FAMILY[from]
+  const result =
+    to === 'gladdoc'
+      ? await toGladdoc(input, output, form(), (docx) =>
+          fonts ? embedFontsInto(docx, 'docx', fonts, ctx) : undefined,
+        )
+      : to === 'gladsheet'
+        ? await toGladsheet(input, output, form())
+        : plain
+          ? await fromMacroFile(input, plain, to, output, args, ctx)
+          : await produce(input, from, to, output, args, ctx)
+  // every route that drops a file's macros says so (docs/spec/conversions.md, 11)
+  if (result.detail.macros_removed)
+    ctx.warn({
+      code: 'macros_removed',
+      message: `the macros (VBA project) of ${basename(input)} are not kept in .${to}; they were never run`,
+      ...(KEEPS_MACROS[from]
+        ? { suggestion: `convert to .${KEEPS_MACROS[from]} to keep them` }
+        : {}),
+    })
   // a video export that fell back to WebM is written beside it as .webm
   const written = result.output ?? output
-  if (result.bytes) await writeChecked(written, result.bytes)
+  let bytes = result.bytes
+  const target = fontTarget(extension(written))
+  if (fonts && target && to !== 'gladdoc') {
+    // a route that wrote its file itself is embedded from what it wrote
+    const embedded = await embedFontsInto(bytes ?? readInput(written), target, fonts, ctx)
+    bytes = embedded.bytes
+    result.detail = {
+      ...result.detail,
+      fonts: { embedded: embedded.embedded, kept: embedded.kept },
+    }
+  }
+  if (bytes) await writeChecked(written, bytes)
   return { output: written, detail: result.detail }
+}
+
+/** the target that keeps a source's macros (docs/spec/conversions.md, 11) */
+const KEEPS_MACROS: Readonly<Record<string, string>> = {
+  docm: 'gladdoc',
+  xlsm: 'gladsheet',
+  gladdoc: 'docm',
+  gladsheet: 'xlsm',
 }
 
 /** the sources `convert` writes PDF from: `.docx and .xlsx` */
@@ -139,6 +199,161 @@ const APP_ONLY: Record<string, readonly string[]> = {
   pdf: ['jpg'],
 }
 
+/**
+ * A docx as a `.gladdoc` (docs/spec/gladdoc.md, CLI and MCP); a `.gladdoc` already at the
+ * output (with --force) gives its ids to the blocks that survive.
+ */
+async function toGladdoc(
+  input: string,
+  output: string,
+  form: 'zip' | 'folder',
+  /** --embed-fonts: the docx with its fonts embedded, before it is packed */
+  embed: (docx: Uint8Array) => Promise<{ bytes: Uint8Array; embedded: string[] }> | undefined,
+): Promise<Produced> {
+  const previous = readGladdoc(output)?.files
+  const fonts = await embed(readInput(input))
+  const docx = fonts?.bytes ?? readInput(input)
+  return {
+    detail: {
+      gladdoc: await writeGladdoc(output, docx, { form, previous }),
+      ...(fonts ? { fonts: { embedded: fonts.embedded } } : {}),
+    },
+  }
+}
+
+/**
+ * A `.gladdoc` (ZIP or folder) is decoded to its docx: that is the .docx target, and the
+ * other targets are the docx's, made from a temporary copy named like the input.
+ */
+async function fromGladdoc(
+  input: string,
+  to: string,
+  output: string,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<Produced> {
+  // the package as it was: a .docm's when it holds macros (docs/spec/gladdoc.md, Macros)
+  const docx = gladdocDocx(readGladdoc(input)!, input)
+  const { dropMacros, hasMacros } = await import('@gladoffice/ooxml-repair')
+  const macros = hasMacros(docx)
+  if (to === 'docm') {
+    if (!macros)
+      throw new CliError(EXIT.usage, `${basename(input)} holds no macros`, undefined, {
+        reason: 'unsupported',
+        suggestion: 'convert it to .docx',
+      })
+    return { bytes: docx, detail: {} }
+  }
+  return macroFree(input, 'docx', macros ? await dropMacros(docx) : docx, macros, to, (copy) =>
+    produce(copy, 'docx', to, output, args, ctx),
+  )
+}
+
+/**
+ * A macro-enabled file (docs/spec/conversions.md, 11) as its family's file: that file is the
+ * package without its macros, and the other targets are its own, made from a temporary copy.
+ */
+async function fromMacroFile(
+  input: string,
+  plain: 'docx' | 'xlsx' | 'pptx',
+  to: string,
+  output: string,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<Produced> {
+  const { dropMacros, hasMacros } = await import('@gladoffice/ooxml-repair')
+  const bytes = readInput(input)
+  // the plain content type also for a macro-enabled file without a VBA project
+  return macroFree(input, plain, await dropMacros(bytes), hasMacros(bytes), to, (copy) =>
+    produce(copy, plain, to, output, args, ctx),
+  )
+}
+
+/**
+ * `bytes`, a package without macros in the `plain` format: the `plain` target itself, else
+ * what `make` writes from a temporary copy named like the input; `macros_removed` when the
+ * source held macros.
+ */
+async function macroFree(
+  input: string,
+  plain: string,
+  bytes: Uint8Array,
+  removed: boolean,
+  to: string,
+  make: (copy: string) => Promise<Produced>,
+): Promise<Produced> {
+  const said = removed ? { macros_removed: true } : {}
+  if (to === plain) return { bytes, detail: said }
+  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-convert-'))
+  try {
+    const copy = join(dir, `${basename(input, extname(input))}.${plain}`)
+    writeOutput(copy, bytes)
+    const made = await make(copy)
+    return { ...made, detail: { ...made.detail, ...said } }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
+/**
+ * An xlsx as a `.gladsheet` (docs/spec/gladsheet.md, CLI and MCP); a `.gladsheet` already at
+ * the output (with --force) gives its ids to the sheets and rows that survive.
+ */
+async function toGladsheet(
+  input: string,
+  output: string,
+  form: 'zip' | 'folder',
+): Promise<Produced> {
+  const { readGladsheet, writeGladsheet } = await import('../formats/gladsheet')
+  const previous = readGladsheet(output)?.files
+  return {
+    detail: { gladsheet: await writeGladsheet(output, readInput(input), { form, previous }) },
+  }
+}
+
+/**
+ * A `.gladsheet` (ZIP or folder) is decoded to its xlsx, with the formulas' results computed
+ * by the engine as `sheet apply` writes them: that is the .xlsx target, and the other targets
+ * are the xlsx's, made from a temporary copy named like the input.
+ */
+async function fromGladsheet(
+  input: string,
+  to: string,
+  output: string,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<Produced> {
+  const { withSheetFile, writeComputed, readGladsheet, gladsheetXlsx } =
+    await import('../formats/gladsheet')
+  let xlsx = gladsheetXlsx(readGladsheet(input)!, input)
+  const { hasMacros } = await import('@gladoffice/ooxml-repair/has-macros')
+  const macros = hasMacros(xlsx)
+  if (to === 'xlsx' || to === 'xlsm') {
+    // an .xlsx never holds a VBA project; an .xlsm is only a workbook with macros
+    // (docs/spec/gladsheet.md, Macros)
+    if (to === 'xlsm' && !macros)
+      throw new CliError(EXIT.usage, `${basename(input)} holds no macros`, undefined, {
+        reason: 'unsupported',
+        suggestion: 'convert it to .xlsx',
+      })
+    if (to === 'xlsx' && macros)
+      xlsx = await (await import('@gladoffice/ooxml-repair')).dropMacros(xlsx)
+    const w = await writeComputed(xlsx, output)
+    return {
+      detail: {
+        cached_values: w.cachedValues,
+        ...(to === 'xlsx' && macros ? { macros_removed: true } : {}),
+        ...(w.warning ? { warning: w.warning } : {}),
+      },
+    }
+  }
+  const made = await withSheetFile(input, (copy) => produce(copy, 'xlsx', to, output, args, ctx), {
+    computed: true,
+  })
+  // the other targets hold no macros either (docs/spec/conversions.md, 11)
+  return macros ? { ...made, detail: { ...made.detail, macros_removed: true } } : made
+}
+
 async function produce(
   input: string,
   from: string,
@@ -147,6 +362,8 @@ async function produce(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<Produced> {
+  if (from === 'gladdoc') return fromGladdoc(input, to, output, args, ctx)
+  if (from === 'gladsheet') return fromGladsheet(input, to, output, args, ctx)
   // a headless export of finished work (exports/routes.ts) comes before the in-process routes
   const area = exportArea(from, to)
   if (area) return (await area.load()).produce({ input, from, to, output, args, ctx })
@@ -311,4 +528,8 @@ async function convertMusic(
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const CONVERT_WARNING_CODES = ['music_deviations', 'pictures_dropped'] as const
+export const CONVERT_WARNING_CODES = [
+  'macros_removed',
+  'music_deviations',
+  'pictures_dropped',
+] as const

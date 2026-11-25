@@ -373,6 +373,21 @@ export default {
   'export.text.namesHint': 'Kleinste bestand. Kan er anders uitzien waar het lettertype ontbreekt.',
   'export.text.notCarried':
     'Bewaard als lettertypenamen, dus andere apparaten tonen mogelijk een ander lettertype: {fonts}',
+  'fontEmbed.list': 'In te sluiten lettertypen',
+  'fontEmbed.reading': 'Lettertypen worden gelezen…',
+  'fontEmbed.none': 'Dit document gebruikt geen lettertypen die hier kunnen worden vermeld.',
+  'fontEmbed.hosted': 'GladOffice-lettertype',
+  'fontEmbed.stored': 'Ingesloten in dit bestand',
+  'fontEmbed.device': 'Geïnstalleerd op dit apparaat',
+  'fontEmbed.allowAccess': 'Toegang tot lettertypen op dit apparaat toestaan',
+  'fontEmbed.noBrowserAccess':
+    'Deze browser kan geïnstalleerde lettertypen niet lezen. Gebruik Chrome, Edge of de desktop-app.',
+  'fontEmbed.metricOnly': 'Weergegeven met een compatibel lettertype (niet ingesloten)',
+  'fontEmbed.missing': 'Niet geïnstalleerd op dit apparaat',
+  'fontEmbed.star':
+    '* Dit lettertype heeft waarschijnlijk geen open licentie. Je moet zelf nagaan of je het mag insluiten.',
+  'fontEmbed.starDetails':
+    'Sommige lettertypen mogen alleen voor weergave worden ingesloten, andere helemaal niet. Word en PowerPoint kunnen het bestand dan als alleen-lezen openen of het lettertype niet gebruiken.',
 
   'toast.openFailed': 'Dat bestand kan niet worden geopend.',
   'toast.importLottieFailed': 'Dat Lottie-bestand kan niet worden geïmporteerd.',

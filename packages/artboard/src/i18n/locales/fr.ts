@@ -251,6 +251,7 @@ export default {
   'Smaller file': 'Fichier plus léger',
   'Print & multi-page': 'Impression et multipage',
   'Re-editable .glad': 'Fichier .glad modifiable',
+  'Macros are not saved in this format.': 'Les macros ne sont pas enregistrées dans ce format.',
   Insert: 'Insérer',
   Edit: 'Édition',
   Arrange: 'Disposition',
@@ -1575,6 +1576,7 @@ export default {
     'Téléchargement du convertisseur de présentations… {percent}',
   'Starting the presentation converter…': 'Démarrage du convertisseur de présentations…',
   'Converting the presentation… {percent}': 'Conversion de la présentation… {percent}',
+  'Opening slide {n} of {count}…': 'Ouverture de la diapositive {n} sur {count}…',
   'The presentation conversion was cancelled.': 'La conversion de la présentation a été annulée.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'L’ouverture des fichiers .ppt et .odp nécessite le convertisseur bureautique, qui n’est pas disponible ici.',
@@ -2996,4 +2998,25 @@ export default {
   'Status bar': 'Barre d’état',
   'Side panel': 'Panneau latéral',
   'Move between the top bar and the editor': 'Basculer entre la barre supérieure et l’éditeur',
+  'Document properties…': 'Propriétés du document…',
+  'Document properties': 'Propriétés du document',
+  Fonts: 'Polices',
+  'Embed fonts': 'Incorporer les polices',
+  'Fonts to embed': 'Polices à incorporer',
+  'Reading the fonts…': 'Lecture des polices…',
+  'This document uses no fonts that can be listed.':
+    'Ce document n’utilise aucune police pouvant être répertoriée.',
+  'GladOffice font': 'Police de GladOffice',
+  'Embedded in this file': 'Incorporée dans ce fichier',
+  "Allow access to this device's fonts": 'Autoriser l’accès aux polices de cet appareil',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'Ce navigateur ne peut pas lire les polices installées. Utilisez Chrome, Edge ou l’application de bureau.',
+  'Drawn with a compatible font; not embedded':
+    'Affichée avec une police compatible (non incorporée)',
+  'Not installed on this device': 'Non installée sur cet appareil',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* Cette police n’est probablement pas sous licence libre. Il vous revient de vérifier que vous avez le droit de l’incorporer.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'Certaines polices ne peuvent être incorporées que pour la consultation, ou pas du tout. Word et PowerPoint peuvent alors ouvrir le fichier en lecture seule ou ne pas utiliser la police.',
+  'Only the characters used': 'Uniquement les caractères utilisés',
 } satisfies Record<MessageKey, string>

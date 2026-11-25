@@ -65,6 +65,7 @@ export async function docsModules() {
     floating,
     noteOps,
     tableOps,
+    blockIds,
   ] = await Promise.all([
     import('@tiptap/core'),
     import('@gladoffice/docs-core/editor/extensions'),
@@ -81,6 +82,7 @@ export async function docsModules() {
     import('@gladoffice/docs-core/ai/floating-ops'),
     import('@gladoffice/docs-core/ai/note-ops'),
     import('@gladoffice/docs-core/ai/table-ops'),
+    import('@gladoffice/docs-core/ai/block-ids'),
   ])
   locale.setModuleLang('en')
   return {
@@ -98,6 +100,7 @@ export async function docsModules() {
     floating,
     noteOps,
     tableOps,
+    blockIds,
   }
 }
 
@@ -334,6 +337,8 @@ export function closeDocument(doc: OpenDocument): void {
 
 interface BlockSummary {
   index: number
+  /** the block's w14:paraId: a target ({ id }) that survives index shifts */
+  id?: string
   type: string
   level?: number
   /** protected blocks: image, chart, field, formula … (targets for setImageProperties / edit_chart) */
@@ -402,11 +407,13 @@ export function describeDocument(
   const out: BlockSummary[] = []
   const root = doc.editor.state.doc
   const [start, end] = range ?? [0, root.childCount - 1]
+  const ids = documentBlockIds(doc)
   for (let i = start; i <= Math.min(end, root.childCount - 1); i++) {
     const node = root.child(i)
     const { text, truncated } = clipText(readableText(node), maxChars)
     out.push({
       index: i,
+      ...(ids[i] ? { id: ids[i] } : {}),
       type: node.type.name.replace(/^doc/, '').toLowerCase(),
       ...(typeof node.attrs.level === 'number' ? { level: node.attrs.level } : {}),
       ...(node.type.name === 'docListItem'
@@ -425,6 +432,12 @@ export function describeDocument(
     })
   }
   return out
+}
+
+/** each top-level block's stable id (docs/spec/agent-editors.md, Docs block ids) */
+export function documentBlockIds(doc: OpenDocument): (string | undefined)[] {
+  const { blockIds, paraIdLookup } = doc.mods.blockIds
+  return blockIds(doc.editor.state.doc, paraIdLookup(doc.parsed.blocks))
 }
 
 /** table styles defined in styles.xml (setTableStyle accepts the id or the name) */

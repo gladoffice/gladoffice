@@ -4,6 +4,8 @@
   import { saveFormatLabel } from '../save-format-label'
   import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
   import type { SaveFormat } from '@gladoffice/platform'
+  import type { FontEmbedString } from '@gladoffice/fonts'
+  import type FontEmbedListComponent from '@gladoffice/fonts/FontEmbedList.svelte'
   import type { ShellKey } from '../i18n/en'
   import { dialogs, type CloseAnswer } from '../lib/dialogs.svelte'
 
@@ -71,6 +73,54 @@
       ? (lossyNotices[format.mimeType.split('/')[0]!] ?? notices.lossy)
       : format.notice && notices[format.notice]
   const chosenNotice = $derived(chosenFormat && noticeKey(chosenFormat))
+  // a type that also drops the macros says so after its own caution (conversions.md, 11)
+  const chosenMacros = $derived(
+    !!chosenFormat?.macros && chosenFormat.notice !== 'macros' ? notices.macros : undefined,
+  )
+
+  // the Embed fonts row (docs/spec/font-embedding.md, 2): the list and the editor's fonts
+  // load when a format that embeds fonts is first chosen, never with the shell
+  let FontEmbedList = $state.raw<typeof FontEmbedListComponent>()
+  let listLoad: Promise<unknown> | undefined
+  const fontsRequest = $derived(chosenFormat?.fonts ? dialogs.saveFormat?.fonts : undefined)
+  $effect(() => {
+    const fonts = fontsRequest
+    if (!fonts || fonts.status) return
+    listLoad ??= import('@gladoffice/fonts/FontEmbedList.svelte').then(
+      (module) => (FontEmbedList = module.default),
+      () => (listLoad = undefined),
+    )
+    fonts.status = 'reading'
+    void fonts
+      .read()
+      .catch(() => undefined)
+      .then((state) => {
+        if (dialogs.saveFormat?.fonts !== fonts) return
+        // an editor without a list: the row stays hidden and the stored setting holds
+        fonts.state = state
+        fonts.status = state ? 'ready' : 'none'
+      })
+  })
+  const fontKeys: Record<FontEmbedString, ShellKey> = {
+    'Embed fonts': 'fontEmbedToggle',
+    'Fonts to embed': 'fontEmbedList',
+    'Reading the fonts…': 'fontEmbedReading',
+    'This document uses no fonts that can be listed.': 'fontEmbedNone',
+    'GladOffice font': 'fontEmbedHosted',
+    'Embedded in this file': 'fontEmbedStored',
+    'On this device': 'fontEmbedDevice',
+    "Allow access to this device's fonts": 'fontEmbedAllowAccess',
+    "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+      'fontEmbedNoBrowserAccess',
+    'Drawn with a compatible font; not embedded': 'fontEmbedMetricOnly',
+    'Not installed on this device': 'fontEmbedMissing',
+    '* Probably not an open font. You are responsible for having the right to embed it.':
+      'fontEmbedFootnote',
+    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+      'fontEmbedFootnoteDetails',
+    'Only the characters used': 'fontEmbedSubset',
+  }
+  const fontText = (source: string) => t(fontKeys[source as FontEmbedString] ?? 'fontEmbedToggle')
   // a dialog that serves one editor fills its primary button with that kind's colour
   // (shell.md, UI consistency); the kind's class sets --file-color (home.css)
   const kindClass = (kind: string | undefined) => (kind ? `kind-dialog ${kind}` : '')
@@ -85,7 +135,8 @@
   <form method="dialog">
     <div class="gladoffice-dialog-header">
       <h2 class="gladoffice-dialog-title">{t('closeTitle')}</h2>
-      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}
+      ></button>
     </div>
     <p id="close-message">{dialogs.close ? t('closeMessage', { name: dialogs.close.name }) : ''}</p>
     <div class="gladoffice-dialog-actions">
@@ -105,7 +156,8 @@
   <form method="dialog">
     <div class="gladoffice-dialog-header">
       <h2 class="gladoffice-dialog-title">{t('saveReadyTitle')}</h2>
-      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}
+      ></button>
     </div>
     <p id="save-ready-message">
       {dialogs.saveReady ? t('saveReadyPrompt', { name: dialogs.saveReady.name }) : ''}
@@ -139,7 +191,8 @@
   <form method="dialog">
     <div class="gladoffice-dialog-header">
       <h2 id="confirm-title" class="gladoffice-dialog-title">{dialogs.confirm?.title ?? ''}</h2>
-      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}
+      ></button>
     </div>
     <p id="confirm-message">{dialogs.confirm?.message ?? ''}</p>
     <div class="gladoffice-dialog-actions">
@@ -177,8 +230,10 @@
     </p>
     <div class="gladoffice-dialog-actions">
       <button value="cancel" data-command="dialog.library-use.cancel">{t('cancel')}</button>
-      <button value="overwrite" class="library-use-overwrite" data-command="dialog.library-use.overwrite"
-        >{t('libraryUseOverwrite')}</button
+      <button
+        value="overwrite"
+        class="library-use-overwrite"
+        data-command="dialog.library-use.overwrite">{t('libraryUseOverwrite')}</button
       >
       <!-- svelte-ignore a11y_autofocus -->
       <button
@@ -202,7 +257,8 @@
   <form method="dialog">
     <div class="gladoffice-dialog-header">
       <h2 id="bridge-title" class="gladoffice-dialog-title">{t('bridgeAskTitle')}</h2>
-      <button data-close value="deny" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="deny" class="gladoffice-dialog-close" aria-label={t('close')}
+      ></button>
     </div>
     <p id="bridge-message">
       {dialogs.bridge ? t('bridgeAskMessage', { name: dialogs.bridge.name }) : ''}
@@ -226,7 +282,8 @@
   <form method="dialog" class="gladoffice-form">
     <div class="gladoffice-dialog-header">
       <h2 id="save-format-title" class="gladoffice-dialog-title">{t('saveFormatTitle')}</h2>
-      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}
+      ></button>
     </div>
     {#if dialogs.saveFormat}
       {@const request = dialogs.saveFormat}
@@ -247,8 +304,23 @@
         >
       </div>
       <p class="save-format-notice" role="status">
-        {chosenNotice ? t(chosenNotice) : ''}
+        {[chosenNotice, chosenMacros]
+          .filter((key) => key !== undefined)
+          .map((key) => t(key))
+          .join(' ')}
       </p>
+      {#if fontsRequest && fontsRequest.status !== 'none' && FontEmbedList}
+        {@const fonts = fontsRequest}
+        <div class="save-format-fonts" data-command="dialog.save-format.fonts">
+          <FontEmbedList
+            embedding={fonts.state && fonts.setting
+              ? { ...fonts.state, setting: fonts.setting }
+              : fonts.state}
+            t={fontText}
+            onChange={(setting: NonNullable<typeof fonts.setting>) => (fonts.setting = setting)}
+          />
+        </div>
+      {/if}
     {/if}
     <div class="gladoffice-dialog-actions">
       <button value="cancel" data-command="dialog.save-format.cancel">{t('cancel')}</button>
@@ -260,6 +332,9 @@
 </dialog>
 
 <style>
+  .save-format-fonts {
+    margin-top: var(--space-4);
+  }
   /* Overwrite current discards the document: the danger colour (libraries.md, 3) */
   .library-use-overwrite {
     border-color: var(--danger-border);

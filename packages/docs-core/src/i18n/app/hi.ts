@@ -51,7 +51,6 @@ export const hi = {
     'बड़ा दस्तावेज़ ({blocks} अनुच्छेद): पठन मोड में खोला गया — संपादन के लिए Esc दबाएँ',
   appDocLargeSpellOff:
     'बड़ा दस्तावेज़ ({blocks} अनुच्छेद): टाइप करते समय वर्तनी जाँच बंद है — समीक्षा › वर्तनी में इसे चालू करें',
-  appFontsMissing: 'दस्तावेज़ के फ़ॉन्ट इंस्टॉल नहीं हैं: {names} (विकल्प फ़ॉन्ट दिखाए गए)',
   appNewDocCreated: 'खाली दस्तावेज़ बनाया गया। AI पैनल में बताएँ कि क्या लिखना है।',
   appNewFailed: 'दस्तावेज़ बनाने में विफल: {error}',
   appSaveFailed: 'सहेजने में विफल: {error}',
@@ -540,6 +539,7 @@ export const hi = {
   appDocsInvalidPackage: 'यह Word फ़ाइल क्षतिग्रस्त है या Word फ़ाइल नहीं है।',
   appDocsConversionFailed: 'दस्तावेज़ परिवर्तित नहीं किया जा सका। विवरण: {details}',
   appDocsConverterBadOutput: 'दस्तावेज़ कन्वर्टर ने उपयोग के योग्य {format} फ़ाइल नहीं लौटाई।',
+  appDocsGladdocInvalid: 'यह GladOffice दस्तावेज़ पढ़ा नहीं जा सका: {details}',
   appCopyErrorDetails: 'GitHub पर रिपोर्ट करें',
   appExportNoPages: 'पेज पूर्वावलोकन में निर्यात करने के लिए कोई पेज नहीं है।',
   appDocsFileTooLarge: 'फ़ाइल यहाँ खोलने के लिए बहुत बड़ी है (सीमा: {limit} MB)।',
@@ -552,4 +552,24 @@ export const hi = {
   appExportEpubCanceled: 'EPUB निर्यात रद्द किया गया',
   appExportEpubFailed: 'EPUB निर्यात विफल: {error}',
   appScRegions: 'ऊपरी बार और एडिटर के बीच जाएँ',
+  appDocPropsMenu: 'दस्तावेज़ के गुण…',
+  appDocPropsTitle: 'दस्तावेज़ के गुण',
+  appFontEmbedOn: 'फ़ॉन्ट एम्बेड करें',
+  appFontEmbedList: 'एम्बेड करने के लिए फ़ॉन्ट',
+  appFontEmbedReading: 'फ़ॉन्ट पढ़े जा रहे हैं…',
+  appFontEmbedNone:
+    'इस दस्तावेज़ में ऐसा कोई फ़ॉन्ट इस्तेमाल नहीं हुआ जिसे सूची में दिखाया जा सके।',
+  appFontEmbedHosted: 'GladOffice का फ़ॉन्ट',
+  appFontEmbedStored: 'इस फ़ाइल में एम्बेड है',
+  appFontEmbedDevice: 'इस डिवाइस पर इंस्टॉल है',
+  appFontEmbedAccess: 'इस डिवाइस के फ़ॉन्ट तक पहुँच की अनुमति दें',
+  appFontEmbedNoBrowserAccess:
+    'यह ब्राउज़र इंस्टॉल किए गए फ़ॉन्ट नहीं पढ़ सकता। Chrome, Edge या डेस्कटॉप ऐप इस्तेमाल करें।',
+  appFontEmbedMetricOnly: 'संगत फ़ॉन्ट में दिखाया गया (एम्बेड नहीं किया गया)',
+  appFontEmbedMissing: 'इस डिवाइस पर इंस्टॉल नहीं है',
+  appFontEmbedStar:
+    '* शायद इस फ़ॉन्ट का लाइसेंस ओपन नहीं है। इसे एम्बेड करने की अनुमति सुनिश्चित करना आपकी ज़िम्मेदारी है।',
+  appFontEmbedStarDetails:
+    'कुछ फ़ॉन्ट सिर्फ़ देखने के लिए एम्बेड किए जा सकते हैं, और कुछ बिल्कुल नहीं। ऐसे में हो सकता है कि Word और PowerPoint फ़ाइल को सिर्फ़ पढ़ने के लिए खोलें या उस फ़ॉन्ट का इस्तेमाल न करें।',
+  appFontEmbedSubset: 'केवल उपयोग किए गए वर्ण',
 } satisfies Record<keyof typeof zh, string>

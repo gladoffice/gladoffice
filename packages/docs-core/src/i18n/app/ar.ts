@@ -49,7 +49,6 @@ export const ar = {
   appDocLargeReadOnly: 'مستند كبير ({blocks} فقرة): تم فتحه في وضع القراءة — اضغط Esc للتحرير',
   appDocLargeSpellOff:
     'مستند كبير ({blocks} فقرة): تم إيقاف التدقيق الإملائي أثناء الكتابة — يمكن تشغيله من مراجعة › الإملاء',
-  appFontsMissing: 'خطوط المستند غير مثبتة: {names} (تُعرض بخطوط بديلة)',
   appNewDocCreated: 'تم إنشاء مستند فارغ. صِف ما تريد كتابته في لوحة الذكاء الاصطناعي.',
   appNewFailed: 'فشل إنشاء المستند: {error}',
   appSaveFailed: 'فشل الحفظ: {error}',
@@ -530,6 +529,7 @@ export const ar = {
   appDocsInvalidPackage: 'ملف Word هذا تالف أو ليس ملف Word.',
   appDocsConversionFailed: 'تعذّر تحويل المستند. التفاصيل: {details}',
   appDocsConverterBadOutput: 'لم يُرجع محوّل المستندات ملف {format} قابلًا للاستخدام.',
+  appDocsGladdocInvalid: 'تعذّرت قراءة مستند GladOffice هذا: {details}',
   appCopyErrorDetails: 'الإبلاغ على GitHub',
   appExportNoPages: 'لا توجد صفحات في معاينة الصفحات لتصديرها.',
   appDocsFileTooLarge: 'الملف أكبر من حد الفتح هنا ({limit} م.ب).',
@@ -542,4 +542,22 @@ export const ar = {
   appExportEpubCanceled: 'تم إلغاء تصدير EPUB',
   appExportEpubFailed: 'فشل تصدير EPUB: {error}',
   appScRegions: 'التنقّل بين الشريط العلوي والمحرر',
+  appDocPropsMenu: 'خصائص المستند…',
+  appDocPropsTitle: 'خصائص المستند',
+  appFontEmbedOn: 'تضمين الخطوط',
+  appFontEmbedList: 'الخطوط المراد تضمينها',
+  appFontEmbedReading: 'جارٍ قراءة الخطوط…',
+  appFontEmbedNone: 'لا يستخدم هذا المستند أي خطوط يمكن إدراجها في القائمة.',
+  appFontEmbedHosted: 'خط من GladOffice',
+  appFontEmbedStored: 'مضمّن في هذا الملف',
+  appFontEmbedDevice: 'مثبّت على هذا الجهاز',
+  appFontEmbedAccess: 'السماح بالوصول إلى خطوط هذا الجهاز',
+  appFontEmbedNoBrowserAccess:
+    'لا يستطيع هذا المتصفح قراءة الخطوط المثبّتة. استخدم Chrome أو Edge أو تطبيق سطح المكتب.',
+  appFontEmbedMetricOnly: 'يُعرض بخط متوافق (غير مضمّن)',
+  appFontEmbedMissing: 'غير مثبّت على هذا الجهاز',
+  appFontEmbedStar: '* هذا الخط على الأرجح ليس بترخيص مفتوح. عليك التأكد من أن لديك إذنًا بتضمينه.',
+  appFontEmbedStarDetails:
+    'تسمح بعض الخطوط بالتضمين للعرض فقط، وبعضها لا يسمح به إطلاقًا. قد يفتح Word وPowerPoint الملف للقراءة فقط أو لا يستخدمان الخط.',
+  appFontEmbedSubset: 'الأحرف المستخدمة فقط',
 } satisfies Record<keyof typeof zh, string>

@@ -41,7 +41,9 @@ async function open(bodyXml: string) {
     save: async () => {
       const plan = pmDocToSavePlan(editor.getJSON() as PmNode, original.blocks)
       const bytes = await saveDocx(original, plan.saveBlocks)
-      const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
+      const xml = (
+        await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
+      ).replace(/ w14:paraId="[0-9A-F]{8}"/g, '')
       return { bytes, xml }
     },
   }

@@ -516,6 +516,25 @@ describe('design panels', () => {
     void button
   })
 
+  it('Export › Project file of a deck with macros says they are not saved', async () => {
+    await open()
+    ui.dialog = 'export'
+    flushSync()
+    const dialog = () => document.body.querySelector('dialog')!
+    const note = () => dialog().querySelector('[data-export-macros]')?.textContent?.trim()
+    ;[...dialog().querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.title === 'Export as Project file')!
+      .click()
+    flushSync()
+    // a deck without macros says nothing
+    expect(note()).toBeUndefined()
+    // a deck opened from a .pptm with a VBA project (docs/spec/conversions.md, 11)
+    ui.macros = true
+    flushSync()
+    expect(note()).toBe('Macros are not saved in this format.')
+    ui.macros = false
+  })
+
   it('a failed export shows its error in the dialog', async () => {
     exportFile = vi.fn(async () => {
       throw new Error('The disk is full.')

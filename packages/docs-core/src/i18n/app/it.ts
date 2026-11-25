@@ -52,7 +52,6 @@ export const it = {
     'Documento di grandi dimensioni ({blocks} paragrafi): aperto in modalità lettura — premi Esc per modificare',
   appDocLargeSpellOff:
     'Documento grande ({blocks} paragrafi): il controllo ortografico durante la digitazione è disattivato; attivalo in Revisione › Ortografia',
-  appFontsMissing: 'Font del documento mancanti: {names} (mostrati sostituti)',
   appNewDocCreated: 'Documento vuoto creato. Descrivi cosa scrivere nel pannello AI.',
   appNewFailed: 'Creazione del documento non riuscita: {error}',
   appSaveFailed: 'Salvataggio non riuscito: {error}',
@@ -550,6 +549,7 @@ export const it = {
   appDocsConversionFailed: 'Impossibile convertire il documento. Dettagli: {details}',
   appDocsConverterBadOutput:
     'Il convertitore di documenti non ha restituito un file {format} utilizzabile.',
+  appDocsGladdocInvalid: 'Impossibile leggere questo documento GladOffice: {details}',
   appCopyErrorDetails: 'Segnala su GitHub',
   appExportNoPages: 'L’anteprima delle pagine non contiene pagine da esportare.',
   appDocsFileTooLarge: 'Il file è troppo grande per essere aperto qui (limite: {limit} MB).',
@@ -562,4 +562,23 @@ export const it = {
   appExportEpubCanceled: 'Esportazione EPUB annullata',
   appExportEpubFailed: 'Esportazione EPUB non riuscita: {error}',
   appScRegions: 'Sposta il focus tra la barra superiore e l’editor',
+  appDocPropsMenu: 'Proprietà del documento…',
+  appDocPropsTitle: 'Proprietà del documento',
+  appFontEmbedOn: 'Incorpora font',
+  appFontEmbedList: 'Font da incorporare',
+  appFontEmbedReading: 'Lettura dei font…',
+  appFontEmbedNone: 'Il documento non usa font che si possano elencare.',
+  appFontEmbedHosted: 'Font di GladOffice',
+  appFontEmbedStored: 'Incorporato in questo file',
+  appFontEmbedDevice: 'Installato su questo dispositivo',
+  appFontEmbedAccess: 'Consenti l’accesso ai font di questo dispositivo',
+  appFontEmbedNoBrowserAccess:
+    'Questo browser non può leggere i font installati. Usa Chrome, Edge o l’app desktop.',
+  appFontEmbedMetricOnly: 'Visualizzato con un font compatibile (non incorporato)',
+  appFontEmbedMissing: 'Non installato su questo dispositivo',
+  appFontEmbedStar:
+    '* Probabilmente questo font non ha una licenza libera. È tua responsabilità assicurarti di avere il diritto di incorporarlo.',
+  appFontEmbedStarDetails:
+    'Alcuni font si possono incorporare solo per la visualizzazione, altri non si possono incorporare affatto. Word e PowerPoint potrebbero quindi aprire il file in sola lettura o non usare il font.',
+  appFontEmbedSubset: 'Solo i caratteri usati',
 } satisfies Record<keyof typeof zh, string>

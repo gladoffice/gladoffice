@@ -250,6 +250,7 @@ export default {
   'Smaller file': 'Arquivo menor',
   'Print & multi-page': 'Impressão e várias páginas',
   'Re-editable .glad': '.glad reeditável',
+  'Macros are not saved in this format.': 'As macros não são salvas neste formato.',
   Insert: 'Inserir',
   Edit: 'Editar',
   Arrange: 'Organizar',
@@ -1575,6 +1576,7 @@ export default {
     'Baixando o conversor de apresentações… {percent}',
   'Starting the presentation converter…': 'Iniciando o conversor de apresentações…',
   'Converting the presentation… {percent}': 'Convertendo a apresentação… {percent}',
+  'Opening slide {n} of {count}…': 'Abrindo o slide {n} de {count}…',
   'The presentation conversion was cancelled.': 'A conversão da apresentação foi cancelada.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Abrir arquivos .ppt e .odp exige o conversor de documentos de escritório, que não está disponível aqui.',
@@ -2976,4 +2978,25 @@ export default {
   'Status bar': 'Barra de status',
   'Side panel': 'Painel lateral',
   'Move between the top bar and the editor': 'Alternar o foco entre a barra superior e o editor',
+  'Document properties…': 'Propriedades do documento…',
+  'Document properties': 'Propriedades do documento',
+  Fonts: 'Fontes',
+  'Embed fonts': 'Incorporar fontes',
+  'Fonts to embed': 'Fontes a incorporar',
+  'Reading the fonts…': 'Lendo as fontes…',
+  'This document uses no fonts that can be listed.':
+    'Este documento não usa fontes que possam ser listadas.',
+  'GladOffice font': 'Fonte do GladOffice',
+  'Embedded in this file': 'Incorporada neste arquivo',
+  "Allow access to this device's fonts": 'Permitir acesso às fontes deste dispositivo',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'Este navegador não consegue ler as fontes instaladas. Use o Chrome, o Edge ou o aplicativo para desktop.',
+  'Drawn with a compatible font; not embedded':
+    'Exibida com uma fonte compatível (não incorporada)',
+  'Not installed on this device': 'Não instalada neste dispositivo',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* É provável que esta fonte não tenha uma licença aberta. É sua responsabilidade ter permissão para incorporá-la.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'Algumas fontes só podem ser incorporadas para visualização, e outras não podem ser incorporadas. Nesses casos, o Word e o PowerPoint podem abrir o arquivo em modo somente leitura ou não usar a fonte.',
+  'Only the characters used': 'Somente os caracteres usados',
 } satisfies Record<MessageKey, string>

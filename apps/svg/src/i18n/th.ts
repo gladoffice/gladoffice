@@ -363,6 +363,21 @@ export default {
   'export.text.names': 'เฉพาะชื่อฟอนต์',
   'export.text.namesHint': 'ไฟล์เล็กที่สุด อาจแสดงผลต่างออกไปในที่ที่ไม่มีฟอนต์',
   'export.text.notCarried': 'เก็บไว้เป็นชื่อฟอนต์ อุปกรณ์อื่นจึงอาจแสดงฟอนต์อื่น: {fonts}',
+  'fontEmbed.list': 'ฟอนต์ที่จะฝัง',
+  'fontEmbed.reading': 'กำลังอ่านฟอนต์…',
+  'fontEmbed.none': 'เอกสารนี้ไม่ได้ใช้ฟอนต์ที่สามารถแสดงในรายการได้',
+  'fontEmbed.hosted': 'ฟอนต์ของ GladOffice',
+  'fontEmbed.stored': 'ฝังในไฟล์นี้แล้ว',
+  'fontEmbed.device': 'ติดตั้งบนอุปกรณ์นี้แล้ว',
+  'fontEmbed.allowAccess': 'อนุญาตให้เข้าถึงฟอนต์บนอุปกรณ์นี้',
+  'fontEmbed.noBrowserAccess':
+    'เบราว์เซอร์นี้อ่านฟอนต์ที่ติดตั้งไว้ไม่ได้ ให้ใช้ Chrome, Edge หรือแอปเดสก์ท็อป',
+  'fontEmbed.metricOnly': 'แสดงด้วยฟอนต์ที่เข้ากันได้ (ไม่ได้ฝัง)',
+  'fontEmbed.missing': 'ไม่ได้ติดตั้งบนอุปกรณ์นี้',
+  'fontEmbed.star':
+    '* ฟอนต์นี้น่าจะไม่มีสัญญาอนุญาตแบบเปิด คุณมีหน้าที่ตรวจสอบว่าคุณมีสิทธิ์ฝังฟอนต์นี้',
+  'fontEmbed.starDetails':
+    'ฟอนต์บางแบบอนุญาตให้ฝังเพื่อดูเท่านั้นหรือไม่อนุญาตให้ฝังเลย ในกรณีนี้ Word และ PowerPoint อาจเปิดไฟล์ในโหมดอ่านอย่างเดียวหรือไม่ใช้ฟอนต์นั้น',
 
   'toast.openFailed': 'ไม่สามารถเปิดไฟล์นั้นได้',
   'toast.importLottieFailed': 'ไม่สามารถนำเข้าไฟล์ Lottie นั้นได้',

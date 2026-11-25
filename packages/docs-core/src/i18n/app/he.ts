@@ -49,7 +49,6 @@ export const he = {
   appDocLargeReadOnly: 'מסמך גדול ({blocks} פסקאות): נפתח במצב קריאה — הקש Esc לעריכה',
   appDocLargeSpellOff:
     'מסמך גדול ({blocks} פסקאות): בדיקת האיות בזמן ההקלדה כבויה — ניתן להפעיל אותה תחת סקירה › איות',
-  appFontsMissing: 'גופני המסמך חסרים: {names} (מוצגים גופנים חלופיים)',
   appNewDocCreated: 'נוצר מסמך ריק. תארו בחלונית ה-AI מה לכתוב.',
   appNewFailed: 'יצירת המסמך נכשלה: {error}',
   appSaveFailed: 'השמירה נכשלה: {error}',
@@ -527,6 +526,7 @@ export const he = {
   appDocsInvalidPackage: 'קובץ Word זה פגום או שאינו קובץ Word.',
   appDocsConversionFailed: 'לא ניתן היה להמיר את המסמך. פרטים: {details}',
   appDocsConverterBadOutput: 'ממיר המסמכים לא החזיר קובץ {format} שמיש.',
+  appDocsGladdocInvalid: 'לא ניתן לקרוא את מסמך GladOffice הזה: {details}',
   appCopyErrorDetails: 'דיווח ב-GitHub',
   appExportNoPages: 'בתצוגה המקדימה של העמודים אין עמודים לייצוא.',
   appDocsFileTooLarge: 'הקובץ גדול מדי לפתיחה כאן (המגבלה: {limit} MB).',
@@ -539,4 +539,22 @@ export const he = {
   appExportEpubCanceled: 'ייצוא ה-EPUB בוטל',
   appExportEpubFailed: 'ייצוא EPUB נכשל: {error}',
   appScRegions: 'מעבר בין הסרגל העליון לעורך',
+  appDocPropsMenu: 'מאפייני מסמך…',
+  appDocPropsTitle: 'מאפייני מסמך',
+  appFontEmbedOn: 'הטבעת גופנים',
+  appFontEmbedList: 'גופנים להטבעה',
+  appFontEmbedReading: 'קריאת גופנים…',
+  appFontEmbedNone: 'המסמך לא משתמש בגופנים שאפשר להציג ברשימה.',
+  appFontEmbedHosted: 'גופן של GladOffice',
+  appFontEmbedStored: 'מוטבע בקובץ זה',
+  appFontEmbedDevice: 'מותקן במכשיר זה',
+  appFontEmbedAccess: 'אפשרו גישה לגופנים במכשיר זה',
+  appFontEmbedNoBrowserAccess:
+    'דפדפן זה לא יכול לקרוא גופנים מותקנים. השתמשו ב־Chrome, ב־Edge או ביישום למחשב.',
+  appFontEmbedMetricOnly: 'מוצג בגופן תואם (לא הוטבע)',
+  appFontEmbedMissing: 'לא מותקן במכשיר זה',
+  appFontEmbedStar: '* סביר שלגופן הזה אין רישיון פתוח. באחריותכם לוודא שיש לכם הרשאה להטביע אותו.',
+  appFontEmbedStarDetails:
+    'גופנים מסוימים מאפשרים הטבעה לצפייה בלבד או אינם מאפשרים הטבעה כלל. במקרים כאלה Word ו־PowerPoint עשויים לפתוח את הקובץ לקריאה בלבד או לא להשתמש בגופן.',
+  appFontEmbedSubset: 'רק התווים שבשימוש',
 } satisfies Record<keyof typeof zh, string>

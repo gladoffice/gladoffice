@@ -9,18 +9,25 @@ export type PlatformErrorCode =
   | 'unsupported'
   | 'wrong-extension'
   | 'io-error'
+  | 'not-a-package'
 
 export class PlatformError extends Error {
+  readonly code: PlatformErrorCode
+  readonly operation: string
   /** What the code's text needs: `extension` (wrong-extension), `detail` (io-error). */
   readonly params: Record<string, string>
+  // plain fields, no parameter properties: Node's type stripping loads this file in the tools
+  // (tools/verify-mp4.mjs) and refuses them
   constructor(
     message: string,
-    readonly code: PlatformErrorCode,
-    readonly operation: string,
+    code: PlatformErrorCode,
+    operation: string,
     options?: ErrorOptions & { params?: Record<string, string> },
   ) {
     super(message, options)
     this.name = 'PlatformError'
+    this.code = code
+    this.operation = operation
     this.params = options?.params ?? {}
   }
 }

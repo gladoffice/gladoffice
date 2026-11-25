@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
-import { sha256 } from '@noble/hashes/sha2.js'
-import { bytesToHex } from '@noble/hashes/utils.js'
 import { paragraphRevisionXml, readParagraphRevision } from './block-revision-xml'
+import { assignParaIds, paraIdKeeper } from './para-id'
+import { loadSha256Hex } from './sha256-hex'
 import {
   applyImageWrap,
   generateParagraphXml,
@@ -794,6 +794,7 @@ export async function saveDocx(
   const mediaPathByContent = new Map<string, string>()
   // new drawings take ids from their bytes, clear of every id the story parts hold
   const docPrId = docPrIdAllocator(await usedDocPrIds(zip, docPath, documentXml))
+  await loadHash()
   /**
    * Land image bytes as a media part (no relationship), named by their hash so that two
    * edits adding different pictures never take the same name; identical bytes share one
@@ -1520,6 +1521,7 @@ export async function saveDocx(
   }
 
   const parts: string[] = [...detachedOpaque]
+  const keepParaId = paraIdKeeper(documentXml, elements, finalBlocks)
   for (let i = 0; i < finalBlocks.length; i++) {
     const fb = finalBlocks[i]
     let xml: string
@@ -1532,6 +1534,7 @@ export async function saveDocx(
     } else if (fb.kind === 'generated') {
       if (fb.docxIndex !== undefined) fbDocxIndex = fb.docxIndex
       xml = generateParagraphXml({ ...fb.block, runs: embedInlinePictures(fb.block.runs) }, genCtx)
+      xml = keepParaId(xml, fb.docxIndex)
       // If the original paragraph was inside a w:sdt shell, re-wrap it
       if (fb.block.sdtShell) {
         xml = fb.block.sdtShell.openXml + xml + fb.block.sdtShell.closeXml
@@ -1666,6 +1669,12 @@ export async function saveDocx(
   if (options.pageColor !== undefined) {
     newDocumentXml = applyPageColor(newDocumentXml, options.pageColor)
   }
+
+  // every body paragraph has an id once the body is written, as after Word's first save
+  newDocumentXml = await assignParaIds(
+    newDocumentXml,
+    (options.comments ?? parsed.comments).flatMap((c) => (c.paraId ? [c.paraId] : [])),
+  )
 
   // note ids follow the references (LibreOffice pairs by id rank), and a part whose notes
   // did not change keeps its bytes (docs/spec/docs-source-roundtrip.md, Writer hygiene)
@@ -2627,9 +2636,16 @@ function maxRelId(relsXml: string | null): number {
   return max
 }
 
-/** SHA-256 of bytes as hex */
+/** SHA-256 as hex, loaded by the first save that writes new parts (not at Docs' opening) */
+let sha256Hex: ((bytes: Uint8Array) => string) | undefined
+
+async function loadHash(): Promise<void> {
+  sha256Hex ??= await loadSha256Hex()
+}
+
+/** SHA-256 of bytes as hex (after loadHash) */
 function bytesHash(bytes: Uint8Array): string {
-  return bytesToHex(sha256(bytes))
+  return sha256Hex!(bytes)
 }
 
 /** SHA-256 of base64-encoded bytes as hex */

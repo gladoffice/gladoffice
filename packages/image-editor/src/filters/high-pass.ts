@@ -10,9 +10,9 @@ export default defineFilter({
   name: 'highPass',
   defaults: () => ({ radius: 10 }),
   fields: [{ key: 'radius', kind: 'range', min: 0.1, max: 250, step: 0.1, px: true }],
-  render: (values) => (src, dst) => {
+  render: (values) => (src, dst, progress) => {
     const blurred = blank(src.width, src.height)
-    gaussian(src, blurred, within(values.radius, 0.1, 250))
+    gaussian(src, blurred, within(values.radius, 0.1, 250), progress)
     const s = src.data
     const b = blurred.data
     const d = dst.data

@@ -11,13 +11,15 @@ import { extension, readInput, resolveInput } from '../fs'
 import { FAMILY, assertPackageWithinLimits } from '../limits'
 import type { CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
-import { sniffFormat } from '../sniff'
+import { packageForm, sniffFormat } from '../sniff'
 
 const EMU_PER_INCH = 914400
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const path = resolveInput(args.positionals[0], ctx, 'any')
   const named = extension(path)
+  // a .gladdoc (file or folder) is one by its mimetype, under any name
+  if (packageForm(path, 'gladdoc')) return describeGladdoc(path, named)
   // a file whose bytes say another kind (a .docx saved as .txt) is described as what it is
   const sniffed =
     FAMILY[named] || named === 'pdf' || named === 'glad' ? undefined : sniffFormat(path)
@@ -85,8 +87,66 @@ async function describe(path: string, ext: string, password?: string): Promise<D
   }
 }
 
-async function describeDocx(path: string): Promise<Description> {
-  const parsed = await parseDocx(readInput(path))
+/**
+ * A `.gladdoc` file or folder (docs/spec/gladdoc.md, CLI and MCP): its form, entries, block
+ * ids, media and whether it verifies; the body's blocks as for a docx once it does.
+ */
+async function describeGladdoc(path: string, named: string) {
+  const { checkGladdoc } = await import('@gladoffice/gladdoc')
+  const { gladdocDocx, readGladdoc } = await import('../formats/gladdoc')
+  const source = readGladdoc(path)!
+  const { files, form } = source
+  const issues = checkGladdoc(files)
+  const errors = issues.filter((i) => i.severity === 'error').length
+  let blockIds = 0
+  let media = 0
+  let mediaBytes = 0
+  let name: string | undefined
+  for (const [entry, bytes] of files) {
+    if (entry.endsWith('.gdt'))
+      blockIds +=
+        Buffer.from(bytes)
+          .toString('utf-8')
+          .match(/^ *[0-9a-f]{8} /gm)?.length ?? 0
+    else if (entry.startsWith('media/')) {
+      media++
+      mediaBytes += bytes.length
+    }
+  }
+  try {
+    name = JSON.parse(Buffer.from(files.get('document.json') ?? []).toString('utf-8')).name
+  } catch {
+    // document.json is unreadable: the check counts it as an error
+  }
+  const docx = errors ? undefined : await describeDocx(gladdocDocx(source, path))
+  const headline = errors
+    ? `does not verify: ${errors} error(s); gladoffice gladdoc check names them`
+    : `${docx!.headline}, ${media} media; verifies`
+  const stat = statSync(path)
+  const detail = {
+    path,
+    format: 'gladdoc',
+    ...(named === 'gladdoc' ? {} : { extension: named }),
+    // a folder's own size says nothing about its entries
+    ...(form === 'zip' ? { size_bytes: stat.size } : {}),
+    modified: stat.mtime.toISOString(),
+    form,
+    kind: 'document',
+    ...(name ? { name } : {}),
+    entries: files.size,
+    ...(docx?.fields ?? {}),
+    block_ids: blockIds,
+    media,
+    media_bytes: mediaBytes,
+    verifies: !errors,
+    errors,
+    warnings: issues.length - errors,
+  }
+  return { summary: `gladdoc (${form}) · ${headline}`, detail }
+}
+
+async function describeDocx(path: string | Uint8Array): Promise<Description> {
+  const parsed = await parseDocx(typeof path === 'string' ? readInput(path) : path)
   // hidden blocks (the trailing section properties) are not body blocks: the count
   // matches `docs read`
   const blocks = parsed.blocks.filter((b) => !b.hidden)
@@ -180,8 +240,8 @@ async function describeMusic(path: string): Promise<Description> {
 }
 
 async function describeGlad(path: string): Promise<Description> {
-  const { parseDesign } = await import('../formats/design')
-  const doc = await parseDesign(readInput(path), path)
+  const { readDesignFile } = await import('../formats/design')
+  const doc = await readDesignFile(path)
   return {
     headline: `${doc.kind ?? 'design'} "${doc.name}", ${doc.width}×${doc.height} px, ${doc.pages.length} page(s)`,
     fields: {

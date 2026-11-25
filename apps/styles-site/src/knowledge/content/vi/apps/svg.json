@@ -76,6 +76,11 @@
       "text": "Script ở đầu tệp SVG được giữ lại cùng bản vẽ nhưng không bao giờ chạy trong trình chỉnh sửa. Bạn sẽ thấy thông báo về việc này khi lưu hoặc xuất. **Xem › Chạy bản xem trước với script** phát bản vẽ cùng script trong một cửa sổ riêng. Cũng như Xem trước hoạt ảnh gốc, cửa sổ này đến từ một trang GladOffice riêng: nó không thể truy cập trang của trình chỉnh sửa hay truy cập mạng, và chỉ tải hình ảnh và phông chữ có sẵn trong tệp. Khi mở bản vẽ, trình chỉnh sửa loại bỏ các trình xử lý sự kiện và các script nằm ở vị trí khác rồi thông báo cho bạn."
     },
     {
+      "glyph": "file-code",
+      "title": "SVG tối ưu hóa",
+      "text": "Trong mục Xuất, **SVG tối ưu hóa** dùng SVGO để tạo tệp SVG thuần có dung lượng nhỏ hơn cho web. Tệp không chứa mô hình của trình chỉnh sửa; các số và đường vẽ được viết gọn hơn, còn hoạt ảnh, tiêu đề và mô tả vẫn được giữ lại. Bạn có thể thay đổi độ chính xác, chế độ chạy nhiều lượt, cách trình bày mã cho dễ đọc và từng tùy chọn tối ưu hóa trong mục **Nâng cao**. Ứng dụng ghi nhớ các lựa chọn của bạn. Khi mở lại, bạn sẽ thấy một tệp SVG thuần không có dòng thời gian hay khung xương."
+    },
+    {
       "glyph": "film",
       "title": "Video và GIF",
       "text": "Hoạt ảnh xuất thành video MP4 hoặc WebM, GIF động hoặc ZIP gồm khung PNG, được vẽ từng khung từ đúng dòng thời gian bạn thấy."
@@ -96,7 +101,8 @@
       "h2": "Lưu và xuất",
       "paragraphs": [
         "Lưu ghi `.svg` thuần. Hoạt ảnh là CSS nên trình duyệt, trang web hoặc `<img>` phát được mà không cần mã lệnh. Mô hình riêng của trình chỉnh sửa, gồm khung hình chính, đường cong tốc độ, tên lớp và xương, đi kèm trong siêu dữ liệu tệp.",
-        "Nếu chương trình khác thay đổi bản vẽ, trình chỉnh sửa Vector SVG nhận ra hình vẽ không còn khớp mô hình. Khi đó nó đọc bản vẽ hiện tại và báo nếu phải bỏ hoạt ảnh dòng thời gian."
+        "Nếu một chương trình khác hoặc thao tác hợp nhất trong git làm bản vẽ không còn khớp với mô hình của trình chỉnh sửa, trình chỉnh sửa Vector SVG sẽ mở mô hình để giữ lại hoạt ảnh và thông báo cho bạn. Chọn **Mở từ markup** trong thông báo để đọc bản vẽ ở trạng thái hiện tại. Bạn có thể chọn Hoàn tác để quay lại.",
+        "Tệp được lưu theo cách thuận tiện cho việc quản lý phiên bản: mỗi phần tử nằm trên một dòng, mỗi trường của mô hình cũng nằm trên một dòng, theo thứ tự cố định. Vì vậy, cùng một bản vẽ luôn cho ra cùng một dãy byte khi lưu, và git có thể hợp nhất các thay đổi ở những hình khác nhau mà không gây xung đột."
       ]
     },
     {

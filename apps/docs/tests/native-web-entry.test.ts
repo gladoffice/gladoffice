@@ -1241,6 +1241,8 @@ it('Docs browser entry saves in a chosen format and ignores a relabeled acknowle
     'docm',
     'dotx',
     'dotm',
+    'gladdoc',
+    'gladdoc_folder',
     'txt',
     'md',
     'html',
@@ -1752,4 +1754,93 @@ it('Docs browser entry rejects the open when the password dialog is cancelled', 
   ;(await view.dialog()).cancel()
   await expect(view.mounted).rejects.toThrow(translate('en', 'appDocsPasswordCancelled'))
   expect(view.target.querySelector('.pwd-dialog')).toBeNull()
+})
+
+// .gladdoc, the git-friendly Docs format (docs/spec/gladdoc.md)
+const GLADDOC_MIME = 'application/vnd.gladoffice.document+zip'
+async function gladdocFile(): Promise<OfficeFile> {
+  const { docxToGladdoc, packGladdoc } = await import('@gladoffice/gladdoc')
+  const source = await docx()
+  return {
+    id: 'gladdoc-source',
+    name: 'Source.gladdoc',
+    mimeType: GLADDOC_MIME,
+    lastModified: 1,
+    bytes: packGladdoc(docxToGladdoc(source.bytes)),
+  }
+}
+/** the block lines of a .gladdoc's body: `<id> <kind> | <text>` */
+async function bodyLines(bytes: Uint8Array) {
+  const { unpackGladdoc } = await import('@gladoffice/gladdoc')
+  const body = new TextDecoder().decode(unpackGladdoc(bytes).get('text/document.gdt'))
+  return Object.assign(
+    body.split('\n').filter((line) => /^[0-9a-z]{8} /.test(line)),
+    { body },
+  )
+}
+
+it('a .gladdoc opens in Docs', async () => {
+  const file = await gladdocFile()
+  const { handle } = await open(file)
+  await editorReady()
+  // a clean save writes the bytes it opened; the folder form is listed beside the file
+  expect((await handle.save()).bytes).toEqual(file.bytes)
+  const formats = handle.saveFormats!()
+  expect(formats.find((format) => format.id === 'gladdoc')).toEqual({
+    id: 'gladdoc',
+    extensions: ['gladdoc'],
+    mimeType: GLADDOC_MIME,
+  })
+  expect(formats.find((format) => format.id === 'gladdoc_folder')).toMatchObject({
+    extensions: ['gladdoc'],
+    folder: true,
+  })
+  // a misnamed one opens by its stored mimetype
+  const misnamed = await open({ ...file, id: 'misnamed', name: 'Source' })
+  await editorReady()
+  expect((await misnamed.handle.save()).bytes).toEqual(file.bytes)
+})
+
+it('saving a .gladdoc carries the ids of the opened file', async () => {
+  const file = await gladdocFile()
+  const { handle } = await open(file)
+  const editor = await editorReady()
+  append(editor, ' Edited.')
+  const capture = await handle.save()
+  expect(capture.name).toBe('Source.gladdoc')
+  expect(capture.mimeType).toBe(GLADDOC_MIME)
+  const before = await bodyLines(file.bytes)
+  const after = await bodyLines(capture.bytes)
+  expect(after.map((line) => line.slice(0, 8))).toEqual(before.map((line) => line.slice(0, 8)))
+  // one sentence per line: the edit is a line of its own
+  expect(after.body).toContain('Original document.\n| Edited.\n')
+  // after the shell's receipt, the next save carries the saved file's ids
+  acknowledge(handle, capture)
+  append(editor, ' Again.')
+  const next = await bodyLines((await handle.save()).bytes)
+  expect(next.map((line) => line.slice(0, 8))).toEqual(before.map((line) => line.slice(0, 8)))
+})
+
+it('Save As .gladdoc reopens the tab on the saved file', async () => {
+  const { handle } = await open()
+  const editor = await editorReady()
+  append(editor, ' Edited.')
+  // a full-fidelity format: not a copy, so the shell reopens the tab on it (shell.md)
+  expect(handle.saveFormats!().find((format) => format.id === 'gladdoc')?.export).toBeUndefined()
+  const capture = await handle.save({ format: 'gladdoc' })
+  expect(capture.name).toBe('Source.gladdoc')
+  expect(capture.mimeType).toBe(GLADDOC_MIME)
+  const { gladdocToDocx, isGladdocZip, unpackGladdoc } = await import('@gladoffice/gladdoc')
+  expect(isGladdocZip(capture.bytes)).toBe(true)
+  const reopened = await open({
+    ...capture,
+    id: 'reopened',
+    bytes: capture.bytes,
+  })
+  await editorReady('Original document. Edited.')
+  expect(await xml({ ...capture, bytes: gladdocToDocx(unpackGladdoc(capture.bytes)) })).toContain(
+    'Original document. Edited.',
+  )
+  // the folder form encodes the same way; the platform writes it as a folder
+  expect((await reopened.handle.save({ format: 'gladdoc_folder' })).name).toBe('Source.gladdoc')
 })

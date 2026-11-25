@@ -5,11 +5,9 @@ import { FontCache } from '@univerjs/engine-render'
 import { SheetInterceptorService } from '@univerjs/sheets'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
-import {
-  formatForMeasure,
-  installNumberFormatFix,
-  isCalendarDatePattern,
-} from '../src/renderer/numfmt-fix'
+import { isCalendarDatePattern } from '@gladoffice/sheets-core/number-format'
+
+import { formatForMeasure, installNumberFormatFix } from '../src/renderer/numfmt-fix'
 
 describe('isCalendarDatePattern', () => {
   it('matches calendar date and datetime patterns', () => {

@@ -56,4 +56,5 @@ export default {
   alignTop: 'Căn theo cạnh trên',
   alignVCenter: 'Căn giữa theo chiều dọc',
   alignBottom: 'Căn theo cạnh dưới',
+  applyingFilter: 'Đang áp dụng bộ lọc… {percent}',
 } satisfies Record<keyof typeof en, string>

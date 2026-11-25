@@ -46,6 +46,19 @@ const PDFJS = /^pdfjs-dist\//
  * command opens the image editor on this page, so it never asks for it.
  */
 const OCR_ASSETS = /^@gladoffice\/ocr\/browser-assets$/
+/**
+ * The .gladdoc and .gladsheet codecs, which Docs and Sheets load when they open or save one:
+ * the CLI decodes a .gladdoc to docx and a .gladsheet to xlsx before the page opens it
+ * (formats/gladdoc.ts, formats/gladsheet.ts). Each editor's module and the names it exports.
+ */
+const GIT_FORMATS = {
+  gladdoc: {
+    dir: /[\\/]docs[\\/]src[\\/]web$/,
+    names: ['gladdocToDocxBytes', 'docxToGladdocBytes'],
+  },
+  gladsheet: { dir: /[\\/]sheets[\\/]src[\\/]web$/, names: ['openGladsheet', 'encodeGladsheet'] },
+}
+const GIT_FORMAT = /^\.\/(gladdoc|gladsheet)-format$/
 
 /**
  * The build-time feature switches (docs/spec/architecture.md, Feature switches), as the CLI
@@ -228,14 +241,28 @@ function bundle(entry, files, format) {
     },
   }
 
-  /** pdf.js and text recognition: modules that refuse, and no worker or core files */
+  /** pdf.js, text recognition and the .gladdoc and .gladsheet codecs: modules that refuse, and no worker or core files */
   const noPdfjs = {
     name: 'no-pdfjs',
     setup(b) {
       b.onResolve({ filter: PDFJS }, (args) => ({ path: args.path, namespace: 'no-pdfjs' }))
       b.onResolve({ filter: OCR_ASSETS }, () => ({ path: 'ocr', namespace: 'no-ocr' }))
+      b.onResolve({ filter: GIT_FORMAT }, (args) => {
+        const kind = GIT_FORMAT.exec(args.path)[1]
+        return GIT_FORMATS[kind].dir.test(args.resolveDir)
+          ? { path: kind, namespace: 'no-git-format' }
+          : undefined
+      })
+      b.onLoad({ filter: /.*/, namespace: 'no-git-format' }, (args) => ({
+        contents: [
+          `const refuse = () => { throw new Error(".${args.path} is decoded before this page") }`,
+          ...GIT_FORMATS[args.path].names.map((name) => `export const ${name} = refuse`),
+        ].join('\n'),
+        loader: 'js',
+      }))
       b.onLoad({ filter: /.*/, namespace: 'no-ocr' }, () => ({
-        contents: 'export function browserOcrAssets() { throw new Error("text is not recognised on this page") }',
+        contents:
+          'export function browserOcrAssets() { throw new Error("text is not recognised on this page") }',
         loader: 'js',
       }))
       b.onLoad({ filter: /.*/, namespace: 'no-pdfjs' }, (args) => ({

@@ -59,6 +59,7 @@
     "./svelte/CanvasScrollbars.svelte": "./src/svelte/CanvasScrollbars.svelte",
     "./svelte/ColorDropdown.svelte": "./src/svelte/ColorDropdown.svelte",
     "./svelte/ColorPicker.svelte": "./src/svelte/ColorPicker.svelte",
+    "./svelte/DocumentPropertiesDialog.svelte": "./src/svelte/DocumentPropertiesDialog.svelte",
     "./svelte/Dropdown.svelte": "./src/svelte/Dropdown.svelte",
     "./svelte/EditableMenuSelect.svelte": "./src/svelte/EditableMenuSelect.svelte",
     "./svelte/GalleryFilterSelect.svelte": "./src/svelte/GalleryFilterSelect.svelte",

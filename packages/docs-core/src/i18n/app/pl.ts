@@ -52,7 +52,6 @@ export const pl = {
     'Duży dokument ({blocks} akapitów): otwarty w trybie czytania — naciśnij Esc, aby edytować',
   appDocLargeSpellOff:
     'Duży dokument ({blocks} akapitów): sprawdzanie pisowni podczas pisania jest wyłączone – włącz je w Recenzja › Pisownia',
-  appFontsMissing: 'Brak czcionek dokumentu: {names} (wyświetlane zamienniki)',
   appNewDocCreated: 'Utworzono pusty dokument. Opisz w panelu AI, co napisać.',
   appNewFailed: 'Nie udało się utworzyć dokumentu: {error}',
   appSaveFailed: 'Zapisywanie nie powiodło się: {error}',
@@ -549,6 +548,7 @@ export const pl = {
     'Ten plik programu Word jest uszkodzony lub nie jest plikiem programu Word.',
   appDocsConversionFailed: 'Nie można przekonwertować dokumentu. Szczegóły: {details}',
   appDocsConverterBadOutput: 'Konwerter dokumentów nie zwrócił użytecznego pliku {format}.',
+  appDocsGladdocInvalid: 'Nie można odczytać tego dokumentu GladOffice: {details}',
   appCopyErrorDetails: 'Zgłoś na GitHub',
   appExportNoPages: 'Podgląd stron nie zawiera stron do wyeksportowania.',
   appDocsFileTooLarge: 'Plik jest za duży, aby go tu otworzyć (limit: {limit} MB).',
@@ -561,4 +561,23 @@ export const pl = {
   appExportEpubCanceled: 'Anulowano eksport EPUB',
   appExportEpubFailed: 'Eksport EPUB nie powiódł się: {error}',
   appScRegions: 'Przełącz się między górnym paskiem a edytorem',
+  appDocPropsMenu: 'Właściwości dokumentu…',
+  appDocPropsTitle: 'Właściwości dokumentu',
+  appFontEmbedOn: 'Osadź czcionki',
+  appFontEmbedList: 'Czcionki do osadzenia',
+  appFontEmbedReading: 'Odczytywanie czcionek…',
+  appFontEmbedNone: 'Ten dokument nie używa czcionek, które można wyświetlić na liście.',
+  appFontEmbedHosted: 'Czcionka GladOffice',
+  appFontEmbedStored: 'Osadzona w tym pliku',
+  appFontEmbedDevice: 'Zainstalowana na tym urządzeniu',
+  appFontEmbedAccess: 'Zezwól na dostęp do czcionek na tym urządzeniu',
+  appFontEmbedNoBrowserAccess:
+    'Ta przeglądarka nie może odczytać zainstalowanych czcionek. Użyj Chrome, Edge lub aplikacji komputerowej.',
+  appFontEmbedMetricOnly: 'Wyświetlana przy użyciu zgodnej czcionki (nieosadzona)',
+  appFontEmbedMissing: 'Niezainstalowana na tym urządzeniu',
+  appFontEmbedStar:
+    '* Ta czcionka prawdopodobnie nie ma otwartej licencji. Odpowiadasz za to, by mieć prawo do jej osadzenia.',
+  appFontEmbedStarDetails:
+    'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
+  appFontEmbedSubset: 'Tylko użyte znaki',
 } satisfies Record<keyof typeof zh, string>

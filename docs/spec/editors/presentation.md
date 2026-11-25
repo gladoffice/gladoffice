@@ -236,6 +236,17 @@ an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
     objects, clips the browser cannot play, bevelled or vertical table cells) shows as
     its stored picture or a placeholder, and saving keeps it byte for byte while it is
     left alone. Layout and master placeholders are flattened on import.
+  - The import gives the page back between slides (`yieldToMain`), both while the engine
+    parses them (`openPptx`'s `betweenSlides`) and while they become pages, so a large deck
+    never holds the window in one long task, and reports each slide done (`importPptx`'s
+    `progress(n, count)`). Once it has run 250 ms, the editor shows "Opening slide {n} of
+    {count}…" in the conversion progress box (without Cancel: the import cannot stop
+    halfway) and tells the shell (`onOpeningProgress`) so its loading screen does not cover
+    it; a small deck opens with the loading screen alone. Still on the page thread (a
+    Worker is later work: the pictures and metafiles need the page). Acceptance:
+    `importPptx gives the main thread back after each slide and reports it`
+    (`packages/pptx-artboard/tests/import.test.ts`), `a long PowerPoint import shows the
+slide it is on over the loading screen` (`packages/artboard/src/mount.test.ts`).
   - The shell draws a strip above the editor when the import changed how something
     looks: "Imported from PowerPoint. Some things look a little different." with
     **Details** (the report grouped by kind, with slide numbers; what the editor cannot
@@ -305,7 +316,10 @@ converter`, `a .ppt edited and saved stays a .ppt and reopens with the edit`.
     (`onProgress`); without the converter the save fails with the same message as
     opening. Save and Save As preserve the package type and extension of macro-enabled
     presentations and slide shows; selecting their native format never labels their
-    unchanged package as `.pptx`. Acceptance: `a PowerPoint tab and Save As keep the
+    unchanged package as `.pptx`. A `.pptm` also lists `.pptx`, written without the VBA
+    project (`dropMacros`), with the macros notice when the deck holds macros; `.ppt` and
+    `.odp` then add the macros caution, and Export › Project file (.glad) says the macros
+    are not saved ([conversions.md](../conversions.md), 11). Acceptance: `a PowerPoint tab and Save As keep the
 extension of its own file`, `a ppsx keeps its slideshow type when edited`,
     `Save as type offers .ppt and .odp only when the converter can
 write them`, `saving as .ppt converts the deck and later saves keep .ppt`, `a .ppt

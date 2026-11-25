@@ -1762,6 +1762,50 @@ fn parses_workbook_pr_date1904() {
     assert!(metadata.date1904);
 }
 
+/// `t="d"` cells hold an ISO 8601 date (the corpus's roo_1900_base.xlsx writes
+/// `2009-06-15` and `2013-04-19`); Excel reads them as serials in the
+/// workbook's date system, so the cell's date format applies.
+#[test]
+fn iso_date_cells_read_as_serials_in_the_workbook_date_system() {
+    let read = |workbook_pr: &str| {
+        let workbook = format!(
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">{workbook_pr}<sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>"#
+        );
+        let (_dir, path) = open_fixture(&[
+            ("xl/workbook.xml", workbook.as_str()),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="d"><v>2009-06-15</v></c><c r="B1" t="d"><v>2013-04-19T12:00:00</v></c><c r="C1" t="d"><v>not a date</v></c></row></sheetData></worksheet>"#,
+            ),
+        ]);
+        let mut sessions = WorkbookSessions::new();
+        let metadata = sessions.open(&path).unwrap();
+        let range = CellRange {
+            start_row: 0,
+            end_row: 0,
+            start_column: 0,
+            end_column: 2,
+        };
+        sessions
+            .read_range(&metadata.session_id, "sheet-1", &range)
+            .unwrap()
+            .cells
+            .into_iter()
+            .map(|cell| cell.value)
+            .collect::<Vec<_>>()
+    };
+    let values = read("");
+    assert!(matches!(values[0], Some(CellValue::Number(n)) if n == 39979.0));
+    assert!(matches!(values[1], Some(CellValue::Number(n)) if n == 41383.5));
+    assert!(matches!(&values[2], Some(CellValue::String(text)) if text == "not a date"));
+    let values = read(r#"<workbookPr date1904="1"/>"#);
+    assert!(matches!(values[0], Some(CellValue::Number(n)) if n == 39979.0 - 1462.0));
+}
+
 #[test]
 fn parses_workbook_view_active_tab() {
     let sheet_xml = r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>"#;
@@ -3700,7 +3744,9 @@ fn applies_system_short_date_to_builtin_date_formats() {
     let default_metadata = default_sessions.open(&path).unwrap();
     let default_format = |index: usize| default_metadata.styles[index].number_format.as_deref();
     assert_eq!(default_format(1), Some("m/d/yyyy"));
-    assert_eq!(default_format(2), Some("m/d/yy hh:mm"));
+    // Without a host short date, 22 is en-US's m/d/yyyy plus the time, like 14: the
+    // corpus's DataValidationEvaluations.xlsx shows 36526.625 as 1/1/2000 15:00.
+    assert_eq!(default_format(2), Some("m/d/yyyy hh:mm"));
     assert!(default_metadata.short_date_format.is_none());
 }
 

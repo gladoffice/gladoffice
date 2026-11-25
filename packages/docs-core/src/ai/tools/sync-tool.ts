@@ -862,6 +862,7 @@ export function executeSyncTool(
         selection: scope,
         dryRun,
         styles: extras?.styles,
+        paraIdOf: extras?.paraIdOf,
         ...(pageSetup
           ? {
               contentWidthPx: (blockIndex: number) => {

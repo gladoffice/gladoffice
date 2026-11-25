@@ -155,7 +155,7 @@ describe('the design commands read and write the .glad package', () => {
   it('a design from a newer GladOffice is refused with its sentence and never rewritten', async () => {
     const dir = tempDir()
     const file = join(dir, 'newer.glad')
-    const newer = { ...createDocument({ name: 'Newer', width: 100, height: 100 }), schema: 5 }
+    const newer = { ...createDocument({ name: 'Newer', width: 100, height: 100 }), schema: 6 }
     writeFileSync(
       file,
       zipSync({
@@ -167,7 +167,7 @@ describe('the design commands read and write the .glad package', () => {
     const ops = join(dir, 'ops.json')
     writeFileSync(ops, JSON.stringify([{ op: 'addPage' }]))
     const sentence =
-      'This design was made with a newer GladOffice (file schema 5; this version reads 4). Update GladOffice to open it.'
+      'This design was made with a newer GladOffice (file schema 6; this version reads 5). Update GladOffice to open it.'
     for (const argv of [
       ['design', 'read', file, '--json'],
       ['design', 'apply', file, '--ops', ops, '--json'],

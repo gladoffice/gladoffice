@@ -40,11 +40,13 @@ import {
   signal,
 } from './shared'
 import type { DocsHost } from './host'
+import { bindFontEmbedding, currentFontEmbedding, storeFontEmbedding } from './font-embedding'
 import { createMarkdownSession, type MarkdownSaveReceipt } from './markdown-session'
 import { createTextFormatAdapter } from './text-format-adapter'
 import { installEditState } from './edit-state'
 import {
   docsFormatForName,
+  docsFormatOf,
   docsMimeType,
   isDocsFamily,
   isDocsLegacy,
@@ -63,11 +65,18 @@ import {
   type MarkdownDiagnostic,
 } from '../renderer/markdown-files'
 import { MARKUP_LIMITS } from '@gladoffice/markdown-docx/off-thread'
-import { readDocxPartBase64, setAltChunkHtmlConverter } from '@gladoffice/docx-engine'
+import { readDocxPartBase64 } from '@gladoffice/docx-engine'
+import { setDocsAltChunkHtmlConverter } from '../renderer/parse-off-thread'
 import { htmlToDocxBytes } from '../renderer/html-import'
 import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
-import { DOCS_EXPORT_FORMATS, docsSaveFormats, encodeDocsAs, savedName } from './save-as'
+import {
+  DOCS_EXPORT_FORMATS,
+  GLADDOC_FOLDER,
+  docsSaveFormats,
+  encodeDocsAs,
+  savedName,
+} from './save-as'
 import type { DecryptedDocx } from './docx-crypto'
 
 /** An OLE compound file: for a Word name, an encrypted package (or a misnamed .doc). */
@@ -106,11 +115,7 @@ export async function mountEditor(
   const languageReady = loadDocsStrings(currentLanguage)
   // Apple Pages opens as a new Word copy, converted below (docs/spec/viewers.md, More formats)
   const pages = context.file && isPagesFile(context.file.name) ? context.file : undefined
-  const detectedFormat = pages
-    ? 'docx'
-    : context.file
-      ? docsFormatForName(context.file.name)
-      : 'docx'
+  const detectedFormat = pages ? 'docx' : context.file ? docsFormatOf(context.file) : 'docx'
   if (!detectedFormat) {
     await languageReady
     throw new Error(translate(currentLanguage, 'appDocsSourceUnsupported'))
@@ -152,8 +157,8 @@ export async function mountEditor(
   }
   try {
     // HTML w:altChunk parts show through the HTML import (docs/spec/docs-alt-chunks.md)
-    setAltChunkHtmlConverter((html) => htmlToDocxBytes(html, { unmergeCells: true }))
-    cleanups.push(() => setAltChunkHtmlConverter(null))
+    setDocsAltChunkHtmlConverter((html) => htmlToDocxBytes(html, { unmergeCells: true }))
+    cleanups.push(() => setDocsAltChunkHtmlConverter(null))
     const mime = docsMimeType(sourceFormat)
     const markdownFile = sourceFormat === 'md'
     const textFile = markdownFile || sourceFormat === 'txt' || sourceFormat === 'html'
@@ -326,10 +331,19 @@ export async function mountEditor(
       editingBytes = result.bytes
       importedDiagnostics = result.diagnostics
     }
+    // a .gladdoc opens as the Word package it holds; the codec loads only now (gladdoc.md)
+    if (context.file && sourceFormat === 'gladdoc') {
+      const { gladdocToDocxBytes } = await import('./gladdoc-format')
+      try {
+        editingBytes = gladdocToDocxBytes(context.file.bytes)
+      } catch (error) {
+        throw localized(error)
+      }
+    }
     // Word families keep macros only as data; Save As says when a format drops them.
     const macros =
       !!editingBytes?.length &&
-      (isDocsFamily(sourceFormat) || isDocsLegacy(sourceFormat)) &&
+      (isDocsFamily(sourceFormat) || isDocsLegacy(sourceFormat) || sourceFormat === 'gladdoc') &&
       !!(await readDocxPartBase64(editingBytes, 'word/vbaProject.bin'))
     const previousWeb = document.documentElement.dataset.gladofficeWeb
     document.documentElement.dataset.gladofficeWeb = 'true'
@@ -462,6 +476,9 @@ export async function mountEditor(
         }
       },
       onDirty: reportDirty,
+      onFontReport(fonts) {
+        if (!disposed) context.onFontReport?.(fonts)
+      },
       onTitle(title) {
         if (disposed || title === lastTitle) return
         lastTitle = title
@@ -596,7 +613,7 @@ export async function mountEditor(
           disposed ||
           file.id !== session.id ||
           !isByteBuffer(file.bytes) ||
-          docsFormatForName(file.name) !== sourceFormat
+          docsFormatOf(file) !== sourceFormat
         )
           return
         const key = await digest(file.bytes)
@@ -717,7 +734,11 @@ export async function mountEditor(
       const notReady = nothingToSave()
       if (notReady) throw notReady
       if (disposed) throw closedError()
-      const target = format === undefined ? sourceFormat : docsFormatForName(`.${format}`)
+      // the folder form of .gladdoc is encoded as .gladdoc; the shell writes the folder
+      const target =
+        format === undefined
+          ? sourceFormat
+          : docsFormatForName(`.${format === GLADDOC_FOLDER ? 'gladdoc' : format}`)
       if (!target)
         throw new Error(
           translate(currentLanguage, 'appDocsSaveAsUnsupported', { format: String(format) }),
@@ -769,6 +790,15 @@ export async function mountEditor(
         bytes = converted.bytes
         reportFormat(converted.diagnostics)
       }
+      // ids carry from the file as it was opened or last saved (docs/spec/gladdoc.md)
+      if (sourceFormat === 'gladdoc') {
+        const codec = await import('./gladdoc-format')
+        try {
+          bytes = codec.docxToGladdocBytes(bytes, session.file?.bytes)
+        } catch (error) {
+          throw localized(error)
+        }
+      }
       if (encryption) bytes = await encryption.encrypt(bytes)
       if (disposed) throw closedError()
       const file = session.makeFile(
@@ -781,6 +811,23 @@ export async function mountEditor(
             receipt: result.receipt,
           })
     }
+    // the font embedding (docs/spec/font-embedding.md, 2) for Save As and Document properties
+    bindFontEmbedding({
+      parsed: () => (disposed ? null : (controller?.doc?.parsed ?? null)),
+      chosen: () => controller?.fileCtxRef.current.fontEmbedding ?? null,
+      choose: (setting) => controller?.fileCtxRef.current.setFontEmbedding?.(setting),
+      async docx() {
+        await waitUntilReady()
+        if (disposed || !controller) throw closedError()
+        return isDocsFamily(sourceFormat) &&
+          session.file &&
+          !controller.hasUnsavedChanges &&
+          !encryption
+          ? session.file.bytes
+          : (await controller.serializeDocument({ embedFonts: false })).bytes
+      },
+    })
+    cleanups.push(() => bindFontEmbedding(null))
     const handle: EditorHandle = {
       get agent() {
         return agent?.surface
@@ -844,9 +891,15 @@ export async function mountEditor(
         // answered at once: a capture queued behind the open would only wait for it
         const notReady = nothingToSave()
         if (notReady) return Promise.reject(notReady)
-        return enqueue(() =>
-          captureCurrent(options?.background, false, options?.format, options?.onProgress),
-        )
+        return enqueue(async () => {
+          // a Save As choice is stored in the document before it is encoded
+          if (options?.fonts) await storeFontEmbedding(options.fonts)
+          return captureCurrent(options?.background, false, options?.format, options?.onProgress)
+        })
+      },
+      fontEmbedding() {
+        const embedding = currentFontEmbedding()
+        return embedding ? embedding.state() : Promise.reject(nothingToSave() ?? closedError())
       },
       saveFormats() {
         return docsSaveFormats(sourceFormat, {

@@ -11,6 +11,7 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { createSheetsBridge, workbookMetadata } from '../src/web/bridge'
 import { cellEditRefusal } from '../src/renderer/sheet-edit-guard'
 import { save, saveRequest } from './helpers/browser-save'
+import { InProcessWorker, sentArchives } from './helpers/in-process-worker'
 import { loadSheetsStrings } from '../src/renderer/i18n/strings'
 import { setModuleLang } from '../src/renderer/i18n/locale'
 
@@ -38,7 +39,8 @@ const client = new XlsxWorkerClient({
   workerFactory: () => new BrowserWorker() as unknown as Worker,
 })
 const bridges: Awaited<ReturnType<typeof createSheetsBridge>>[] = []
-beforeAll(() => vi.stubGlobal('Worker', BrowserWorker))
+// a bridge starts Sheets' own engine worker (engine.worker.ts), here in process
+beforeAll(() => vi.stubGlobal('Worker', InProcessWorker))
 afterEach(() => {
   bridges.splice(0).forEach((bridge) => bridge.dispose())
 })
@@ -278,4 +280,34 @@ it('a save through the bridge writes the result of a typed formula; a recovery c
   }
   expect(await capture(false)).toMatch(/<c r="B1"[^>]*><f>A1\*3<\/f><v>12<\/v><\/c>/)
   expect(await capture(true)).toMatch(/<c r="B1"[^>]*><f>A1\*3<\/f><\/c>/)
+})
+
+it("a workbook's archive crosses to the engine worker once per session, not per save", async () => {
+  const bytes = await fixture('custom-chart.xlsx')
+  const before = sentArchives.length
+  const bridge = await createSheetsBridge({
+    file: { id: 'chart', name: 'custom-chart.xlsx', bytes, mimeType: '', lastModified: 0 },
+    platform: createPlatform(),
+    lang: 'en',
+    onDirty: () => {},
+    onTitle: () => {},
+    exportFile: async () => false,
+  })
+  bridges.push(bridge)
+  const api = window.desktopApi
+  const metadata = (await api.selectWorkbook())!
+  const data = metadata.sheets[1]!
+  for (const value of [1, 2]) {
+    const pending = bridge.save({ background: true })
+    await api.saveWorkbookEdits(
+      saveRequest(metadata.sessionId, [
+        { sheetId: data.id, row: 0, column: 0, writeValue: true, value },
+      ]),
+    )
+    api.reportCloseSaveResult(true)
+    const saved = await pending
+    expect(unzipSync(saved.bytes)['[Content_Types].xml']).toBeDefined()
+  }
+  // opened, hashed, planned, written and repaired twice: the original crossed once
+  expect(sentArchives.slice(before)).toEqual([bytes.byteLength])
 })

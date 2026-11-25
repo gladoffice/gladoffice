@@ -7,8 +7,8 @@
  * theme, the UI language, no AI, a new agent session id) but with no tab, recent file,
  * recovery copy or notice. Used by `convertOfficeToPdf` and the Batch convert runner.
  */
+import { createAgentRpcClient } from '@gladoffice/platform/agent-rpc'
 import {
-  createAgentRpcClient,
   platform,
   type AgentProgress,
   type EditorCapture,

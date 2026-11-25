@@ -8,6 +8,16 @@ export interface FileMenuChoice {
   current: boolean
 }
 
+/** A type of the Save As dialog's "Save as type" list, for the command search's entries. */
+export interface SaveTypeChoice {
+  /** the type's id (`SaveFormat.id`) */
+  id: string
+  /** its name as the dialog shows it, in the interface language */
+  label: string
+  /** the same name in English, matched too; left out when it is the same */
+  labelEn?: string
+}
+
 /** What the shell offers in the File menu (docs/spec/shell.md, New and Open with). */
 export interface FileMenuOffer {
   /** a GladOffice app hosts the page: New lists Ctrl+N, which a browser keeps */
@@ -27,6 +37,22 @@ export interface FileMenuOffer {
    * (docs/spec/version-history.md); the shell's word, so the File menu holds no string of it
    */
   versionHistory?: string
+  /**
+   * File › Open folder… in the interface language, directly under Open…: the desktop app only
+   * (docs/spec/shell.md, New and Open with; gladdoc.md, Folder form)
+   */
+  openFolder?: string
+  /**
+   * The types Save As lists, for command search's "Save as <type>" entries
+   * (docs/spec/command-search.md, Save as and export types); only where Save As asks for a type
+   * (an editor that writes more than one)
+   */
+  saveTypes?: SaveTypeChoice[]
+  /**
+   * File › Inspect document… in the interface language, for a tab whose file is a Word, Excel
+   * or PowerPoint package (docs/spec/office-hidden-data.md, Editors); the shell's dialog
+   */
+  inspectDocument?: string
 }
 
 declare global {

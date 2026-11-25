@@ -18,6 +18,16 @@ One export, `.` (`src/index.ts`):
 - `officeKind(name)`: `docx`, `xlsx`, `pptx` or `null` from a file name.
 - `browserConvertPicture`, `pictureFormat`: WebP or AVIF media to JPEG or PNG (browser decoder).
 
+`./hidden-data` (`src/hidden-data/`), loaded on use only: Inspect document in Docs, Sheets
+and Slides and the CLI's `inspect` and `clean`
+([docs/spec/office-hidden-data.md](../../docs/spec/office-hidden-data.md)).
+
+- `inspectHiddenData(bytes, kind)`: the categories of hidden data a package holds, with
+  counts and short items.
+- `removeHiddenData(bytes, kind, categories)`: the package without them (minimal changes,
+  then `repairPackage`).
+- `HIDDEN_DATA_CATEGORIES`, `HIDDEN_DATA_DEFAULTS`, `HIDDEN_DATA_DELETES_CONTENT`.
+
 ## Layout
 
 - `src/rules.ts` (ids, order, spaces, Word tables), `formulas.ts`, `pictures.ts`,
@@ -25,7 +35,12 @@ One export, `.` (`src/index.ts`):
 - `src/order.json`: generated, do not hand-edit (see below).
 - `tools/gen-order.mjs`: writes `order.json` from the ISO/IEC 29500-4 Transitional schemas in
   `tools/ooxml-validate/schemas`.
-- `tests/`: repair rules, formulas, pictures, a large sheet, and the fixtures schema check.
+- `src/hidden-data/`: `pkg.ts` (parts, relationships, the tidy save), `common.ts`,
+  `word.ts`, `sheet.ts`, `slides.ts` (the categories), `jpeg.ts` (picture metadata).
+- `tests/`: repair rules, formulas, pictures, a large sheet, the fixtures schema check, and
+  hidden data (`hidden-fixtures.ts` builds a package of each kind with every category;
+  `bun run --filter @gladoffice/ooxml-repair generate:hidden` writes them to
+  `tests/fixtures/` for the CLI tests and the E2E specs).
 
 ## Test
 
@@ -35,4 +50,5 @@ One export, `.` (`src/index.ts`):
 
 ## Spec
 
-[docs/spec/architecture.md](../../docs/spec/architecture.md) (Office compatibility on save).
+[docs/spec/architecture.md](../../docs/spec/architecture.md) (Office compatibility on save),
+[docs/spec/office-hidden-data.md](../../docs/spec/office-hidden-data.md).

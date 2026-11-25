@@ -350,14 +350,14 @@ describe('Home categories', () => {
 
   it("each card's start bubble lists every format its editor opens", () => {
     expect(lists('opens')).toMatchObject({
-      docs: '.docx .docm .dotx .dotm .doc .odt .rtf .pages .md .markdown .html .htm .txt',
-      sheets: '.xlsx .xlsm .csv .tsv .xls .ods .xltx .xltm .xlsb .numbers .json',
+      docs: '.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt',
+      sheets: '.xlsx .xlsm .csv .tsv .gladsheet .xls .ods .xltx .xltm .xlsb .numbers .json',
       slides: '.pptx .glad .pptm .ppsx .ppt .potx .odp .key',
       pdf: '.pdf',
       design: '.glad .vsdx .vsd .pub',
       web: '.glad',
       movie: '.glad',
-      music: '.musicxml .gladmusic .mid .mxl .abc',
+      music: '.musicxml .gladmusic .mid .mxl .abc .xml',
       svg: '.svg .lottie .json',
       audio: '.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v',
       scene3d: '.glb .gltf .obj .stl',
@@ -365,14 +365,14 @@ describe('Home categories', () => {
     expect(lists('opens').image).toMatch(/^\.png \.jpg \.webp \.gif .* \.raf \.svg$/)
     expect(lists('opens').code).toMatch(/^\.md \.txt \.html .* \.csv \.tsv$/)
     // another name of a listed format is not repeated
-    for (const format of ['.midi', '.jpeg', '.tiff'])
+    for (const format of ['.midi', '.jpeg', '.tiff', '.yml'])
       for (const { opens } of homeCategories) expect(opens).not.toContain(format)
   })
 
   it("each card's end bubble lists its exports, then its saves", () => {
     expect(lists('saves')).toMatchObject({
-      docs: '.docx .docm .dotx .dotm .doc .odt .rtf',
-      sheets: '.xlsx .xlsm .xls .ods',
+      docs: '.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf',
+      sheets: '.xlsx .xlsm .gladsheet .xls .ods',
       slides: '.pptx .glad .pptm .ppsx .ppt .odp',
       pdf: '.pdf',
       design: '.glad',
@@ -393,12 +393,12 @@ describe('Home categories', () => {
       web: '.html .png .pdf .jpg .svg',
       movie: '.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg',
       pdf: '.docx .pptx .xlsx .png .jpg .txt',
-      code: '.docx .epub .csv .tsv',
+      code: '.docx .epub .json .yaml .toml .xml .csv .srt .vtt',
       music: '.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png',
       image: '.ico',
       svg: '.png .pdf .svg .json .lottie .mp4 .webm .gif',
       audio: '',
-      scene3d: '.obj .stl .png .jpg .webp',
+      scene3d: '.obj .stl .png .jpg .webp .mp4 .webm .gif',
     })
   })
 
@@ -409,16 +409,28 @@ describe('Home categories', () => {
         if (!card.alsoSaved?.includes(format))
           expect(saves, `${id} ${format}`).not.toContain(format)
       // a save reopens in the same editor
-      for (const format of saves) expect(homeCategories.find((c) => c.id === id)!.opens, `${id} ${format}`).toContain(format)
+      for (const format of saves)
+        expect(homeCategories.find((c) => c.id === id)!.opens, `${id} ${format}`).toContain(format)
     }
   })
 
   /** the `.glad` kind a card's documents are (conversions.md 10.1, `docKind`) */
-  const DOC_KIND: Record<string, string> = { slides: 'deck', design: 'design', web: 'site', movie: 'video' }
-  /** the formats a card's editor writes, by the conversion table: its own targets, a deck's design targets for Slides */
+  const DOC_KIND: Record<string, string> = {
+    slides: 'deck',
+    design: 'design',
+    web: 'site',
+    movie: 'video',
+  }
+  /**
+   * the formats a card's editor writes, by the conversion table: its own targets, a deck's
+   * design targets for Slides. A target only for its own extension (`from: ["tsv"]`) is the
+   * opened file saved in place, not a format the editor converts to
+   */
   function written(id: string, kind: string): Set<string> {
     const docKind = DOC_KIND[id]
-    const own = conversions.filter((e) => e.kind === kind || (id === 'slides' && e.kind === 'design'))
+    const own = conversions.filter(
+      (e) => e.kind === kind || (id === 'slides' && e.kind === 'design'),
+    )
     return new Set(
       own.flatMap((e) =>
         e.targets
@@ -431,9 +443,12 @@ describe('Home categories', () => {
               (kind === 'image' && t.via === 'picture-batch'),
           )
           .filter((t) => !t.docKind || !docKind || t.docKind.includes(docKind))
+          .filter((t) => !t.from || t.from.some((source) => source !== t.ext))
           .flatMap((t) => (t.id === 'images' ? ['png'] : [t.file ?? t.ext]))
           // a bundle is the Archive viewer's format; .midi is .mid under another name
-          .filter((ext) => ext !== 'zip' && !(editors[kind as EditorKind].aliases ?? []).includes(ext))
+          .filter(
+            (ext) => ext !== 'zip' && !(editors[kind as EditorKind].aliases ?? []).includes(ext),
+          )
           .map((ext) => `.${ext}`),
       ),
     )
@@ -442,8 +457,9 @@ describe('Home categories', () => {
   const DIALOG_ONLY: Record<string, string[]> = {
     // the SVG editor's Export dialog: PNG and PDF (svg-editor.md, Export)
     svg: ['.png', '.pdf'],
-    // the 3D editor's Render image (scene3d.md, Rendering a picture)
-    scene3d: ['.png', '.jpg', '.webp'],
+    // the 3D editor's Render image (scene3d.md, Rendering a picture) and Export video
+    // (scene3d.md, Export video: apps/scene3d/src/video/VideoDialog.svelte)
+    scene3d: ['.png', '.jpg', '.webp', '.mp4', '.webm', '.gif'],
   }
 
   it('every listed format has a reader or a writer', () => {
@@ -464,21 +480,62 @@ describe('Home categories', () => {
           writers.has(format) || DIALOG_ONLY[id]?.includes(format),
           `${id} exports ${format}`,
         ).toBe(true)
-      // a save is written in place by Save, or by Save As
+      // a save is written in place by Save (an own format that is not open-only), or by Save As
+      const openOnly = entry.openOnly ?? []
+      const inPlace = new Set(
+        [...entry.extensions, ...(entry.saves ? [entry.saves] : [])]
+          .filter((ext) => !openOnly.includes(ext))
+          .map((ext) => `.${ext}`),
+      )
       for (const format of saves)
-        expect(writers.has(format) || readers.has(format), `${id} saves ${format}`).toBe(true)
+        expect(writers.has(format) || inPlace.has(format), `${id} saves ${format}`).toBe(true)
     }
+    // the 3D editor's Export video writes what DIALOG_ONLY lists
+    expect(
+      readFileSync(
+        new URL('../../scene3d/src/video/VideoDialog.svelte', import.meta.url),
+        'utf8',
+      ),
+    ).toContain("{ webm: 'WebM', mp4: 'MP4', gif: 'GIF' }")
     // the SVG editor's File › Import Lottie… reads what it lists
     expect(editors.svg.imports).toEqual(['lottie', 'json'])
-    expect(readFileSync(new URL('../../svg/src/utils/file-operations.ts', import.meta.url), 'utf8')).toContain(
-      "pickFile(['.json', '.lottie'])",
-    )
+    expect(
+      readFileSync(new URL('../../svg/src/utils/file-operations.ts', import.meta.url), 'utf8'),
+    ).toContain("pickFile(['.json', '.lottie'])")
+    // Music's File › Import reads MusicXML saved as .xml too
+    expect(editors.music.imports).toEqual(['xml'])
+    expect(
+      readFileSync(new URL('../../music/src/mount.svelte.ts', import.meta.url), 'utf8'),
+    ).toContain("const IMPORT_TYPES = ['.musicxml', '.xml',")
+    // the Video viewer's Save frame as PNG is its one write outside Save As
+    expect(
+      Object.entries(editors).flatMap(([kind, entry]) =>
+        (entry.alsoExports ?? []).map((ext) => `${kind} ${ext}`),
+      ),
+    ).toEqual(['video png'])
+    expect(
+      readFileSync(new URL('../../../packages/viewer-video/src/viewer.svelte.ts', import.meta.url), 'utf8'),
+    ).toContain("mimeType: 'image/png'")
   })
 
   it('every format an editor writes is a save or an export', () => {
-    for (const { id, kind, saves, exports } of homeCategories)
-      for (const format of written(id, kind))
+    for (const { id, kind, saves, exports } of listHomeCategories(true, true, true))
+      for (const format of [...written(id, kind), ...(DIALOG_ONLY[id] ?? [])])
         expect([...saves, ...exports], `${id} writes ${format}`).toContain(format)
+  })
+
+  it('a format a conversion can lose data in is an export, its in-place save not listed apart', () => {
+    // Code & Text's data and subtitle conversions are copies (apps/code/src/save-formats.ts:
+    // every one drops comments, value types or cue numbers from some source)
+    const code = homeCategories.find((c) => c.id === 'code')!
+    const conversions_ = conversions.find((e) => e.kind === 'code')!.targets.filter(
+      (t) => t.via === 'save' && t.from?.some((source) => source !== t.ext),
+    )
+    expect(conversions_.length).toBeGreaterThan(0)
+    for (const { ext } of conversions_) {
+      expect(code.exports, `code .${ext}`).toContain(`.${ext}`)
+      expect(code.saves, `code .${ext}`).not.toContain(`.${ext}`)
+    }
   })
 })
 
@@ -795,8 +852,7 @@ describe('more formats (docs/spec/viewers.md, More formats)', () => {
       expect(kindForFile({ name, mimeType: '', bytes: zip }), name).toBe(kind)
       expect(editors[kind].openOnly).toContain(extension)
       expect(supportedExtensions).toContain(`.${extension}`)
-      for (const { saves } of homeCategories)
-        expect(saves).not.toContain(`.${extension}`)
+      for (const { saves } of homeCategories) expect(saves).not.toContain(`.${extension}`)
     }
   })
 
@@ -811,8 +867,7 @@ describe('more formats (docs/spec/viewers.md, More formats)', () => {
     for (const extension of ['vsdx', 'vsd', 'pub']) {
       expect(editors.design.openOnly).toContain(extension)
       expect(supportedExtensions).toContain(`.${extension}`)
-      for (const { saves } of homeCategories)
-        expect(saves).not.toContain(`.${extension}`)
+      for (const { saves } of homeCategories) expect(saves).not.toContain(`.${extension}`)
     }
   })
 
@@ -883,4 +938,42 @@ it('a remembered image editor choice opens in Image', () => {
   } finally {
     vi.unstubAllGlobals()
   }
+})
+
+it('a .gladdoc opens in Docs (docs/spec/gladdoc.md)', async () => {
+  const mime = 'application/vnd.gladoffice.document+zip'
+  expect(fileKind('Report.GLADDOC')).toBe('docs')
+  expect(fileKind('download', mime)).toBe('docs')
+  expect(supportedExtensions).toContain('.gladdoc')
+  const docs = homeCategories.find((category) => category.id === 'docs')!
+  expect(docs.opens).toContain('.gladdoc')
+  expect(docs.saves).toContain('.gladdoc')
+  // a misnamed one opens in Docs by its stored mimetype
+  const bytes = zipSync({ mimetype: [strToU8(mime), { level: 0 }], 'document.json': strToU8('{}') })
+  const { routeUnknown } = await import('../src/unknown-file')
+  expect((await routeUnknown({ bytes })).kind).toBe('docs')
+  const manifest = JSON.parse(
+    readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'),
+  )
+  const accept = manifest.file_handlers[0].accept as Record<string, string[]>
+  expect(accept[mime]).toEqual(['.gladdoc'])
+})
+
+it('a .gladsheet opens in Sheets (docs/spec/gladsheet.md)', async () => {
+  const mime = 'application/vnd.gladoffice.spreadsheet+zip'
+  expect(fileKind('Budget.GLADSHEET')).toBe('sheets')
+  expect(fileKind('download', mime)).toBe('sheets')
+  expect(supportedExtensions).toContain('.gladsheet')
+  const sheets = homeCategories.find((category) => category.id === 'sheets')!
+  expect(sheets.opens).toContain('.gladsheet')
+  expect(sheets.saves).toContain('.gladsheet')
+  // a misnamed one opens in Sheets by its stored mimetype
+  const bytes = zipSync({ mimetype: [strToU8(mime), { level: 0 }], 'workbook.json': strToU8('{}') })
+  const { routeUnknown } = await import('../src/unknown-file')
+  expect((await routeUnknown({ bytes })).kind).toBe('sheets')
+  const manifest = JSON.parse(
+    readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'),
+  )
+  const accept = manifest.file_handlers[0].accept as Record<string, string[]>
+  expect(accept[mime]).toEqual(['.gladsheet'])
 })

@@ -207,6 +207,24 @@ export const en = {
   saveFormatNoticeLossyVideo: 'Some image and sound quality is lost in this format.',
   saveFormatNoticeLossyModel:
     'Only the shapes are kept. Materials, lights, cameras, sliders and animation are lost.',
+  // the Embed fonts row (docs/spec/font-embedding.md, 2 and 3; @gladoffice/fonts FONT_EMBED_STRINGS)
+  fontEmbedToggle: 'Embed fonts',
+  fontEmbedList: 'Fonts to embed',
+  fontEmbedReading: 'Reading the fonts…',
+  fontEmbedNone: 'This document uses no fonts that can be listed.',
+  fontEmbedHosted: 'GladOffice font',
+  fontEmbedStored: 'Embedded in this file',
+  fontEmbedDevice: 'On this device',
+  fontEmbedAllowAccess: "Allow access to this device's fonts",
+  fontEmbedNoBrowserAccess:
+    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
+  fontEmbedMetricOnly: 'Drawn with a compatible font; not embedded',
+  fontEmbedMissing: 'Not installed on this device',
+  fontEmbedFootnote:
+    '* Probably not an open font. You are responsible for having the right to embed it.',
+  fontEmbedFootnoteDetails:
+    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+  fontEmbedSubset: 'Only the characters used',
   saveFormat_docx: 'Word Document (.docx)',
   saveFormat_docm: 'Word Macro-Enabled Document (.docm)',
   saveFormat_dotx: 'Word Template (.dotx)',
@@ -351,6 +369,7 @@ export const en = {
   errorUnsupported: 'This browser does not support this action.',
   errorWrongExtension:
     'Choose a file name ending in .{extension}. Changing the extension does not convert the file.',
+  errorNotAPackage: '{name} is not a GladOffice document folder.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',
@@ -420,6 +439,12 @@ export const en = {
   importImportedFrom: 'Imported from {format}. Some things look a little different.',
   importDetails: 'Details',
   importHideDetails: 'Hide details',
+  fontNoticeLabel: 'Fonts in this document',
+  fontNoticeText:
+    'Some fonts in this document aren’t available here and are shown with similar fonts.',
+  fontNoticeSameWidths: '{family} → {face} (same widths)',
+  fontNoticeOtherLook: '{family} → {face} (different look)',
+  fontNoticeSimilarFont: 'a similar font',
   editorChoiceLabel: 'Editor for this file',
   openWithEditor: 'Open with {editor}',
   markdownAsSource: 'Editing the Markdown source.',
@@ -436,7 +461,6 @@ export const en = {
   importShapes: 'Shapes, fills and effects',
   importLines: 'Lines and connectors',
   importPictures: 'Images',
-  importFonts: 'Fonts shown in a similar font',
   importTables: 'Tables (some cell formatting simplified)',
   importCharts: 'Charts (redrawn from their data, with default styling)',
   importAnimations: 'Animations',
@@ -618,6 +642,11 @@ export const en = {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC Notation (.abc)',
   saveFormat_glad: 'GladOffice Design (.glad)',
+  saveFormat_gladdoc: 'GladOffice Document (.gladdoc)',
+  saveFormat_gladdoc_folder: 'GladOffice Document Folder (.gladdoc)',
+  saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
+  saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
+  saveFormat_glad_folder: 'GladOffice Design Folder (.glad)',
   saveFormat_lottie: 'Lottie Animation (.json)',
   saveFormat_dotlottie: 'dotLottie Animation (.lottie)',
   saveFormat_svg_optimized: 'Optimized SVG (.svg)',
@@ -691,6 +720,7 @@ export const en = {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Version history',
   versionHistoryMenu: 'Version history…',
+  openFolderMenu: 'Open folder…',
   versionsNone: 'No versions yet. Each save of this document keeps one here, on this device.',
   versionPreview: 'Preview',
   versionCompare: 'Compare with current',
@@ -699,6 +729,31 @@ export const en = {
   versionsLoadFailed: 'Version history could not load: {error}',
   versionKeepFailed: 'Could not keep a version of {name}: {error}',
   versionMissing: 'This version is no longer stored on this device.',
+  // Inspect document (docs/spec/office-hidden-data.md, Editors)
+  inspectDocumentMenu: 'Inspect document…',
+  inspectDocument: 'Inspect document',
+  hiddenDataInspecting: 'Looking for hidden data and personal information…',
+  hiddenDataFound:
+    'This document holds the hidden data and personal information below. Choose what to remove.',
+  hiddenDataNone: 'No hidden data or personal information was found in this document.',
+  hiddenDataDeletesContent: 'Removing this deletes content from the document.',
+  hiddenDataRemove: 'Remove',
+  hiddenDataRemoved:
+    'Hidden data removed. The document was reopened, so Undo starts again from here.',
+  hiddenDataFailed: 'Could not inspect the document: {error}',
+  hiddenDataProperties: 'Document properties',
+  hiddenDataPersonalInfo: 'Personal information',
+  hiddenDataComments: 'Comments and notes',
+  hiddenDataRevisions: 'Tracked changes (removing accepts them)',
+  hiddenDataHiddenText: 'Hidden text',
+  hiddenDataHiddenSheets: 'Hidden sheets',
+  hiddenDataHiddenRowsColumns: 'Hidden rows and columns',
+  hiddenDataHiddenSlides: 'Hidden slides',
+  hiddenDataNotes: 'Speaker notes',
+  hiddenDataCustomXml: 'Custom XML data',
+  hiddenDataPictureMetadata: 'Picture metadata',
+  hiddenDataExternalLinks: 'Links to other files',
+  hiddenDataMacros: 'Macros',
 }
 
 export type ShellKey = keyof typeof en

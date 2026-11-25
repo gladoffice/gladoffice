@@ -52,7 +52,6 @@ export const ko = {
     '큰 문서({blocks}개 단락)이므로 읽기 모드로 열었습니다. Esc를 누르면 편집할 수 있습니다',
   appDocLargeSpellOff:
     '큰 문서({blocks}개 단락): 입력 시 맞춤법 검사가 꺼져 있습니다. 검토 › 맞춤법에서 켤 수 있습니다',
-  appFontsMissing: '문서 글꼴이 설치되어 있지 않습니다: {names} (대체 글꼴로 표시)',
   appNewDocCreated: '빈 문서를 만들었습니다. AI 패널에서 작성할 내용을 설명해 주세요.',
   appNewFailed: '새로 만들기 실패: {error}',
   appSaveFailed: '저장 실패: {error}',
@@ -563,6 +562,7 @@ export const ko = {
   appDocsInvalidPackage: '이 Word 파일이 손상되었거나 Word 파일이 아닙니다.',
   appDocsConversionFailed: '문서를 변환할 수 없습니다. 세부 정보: {details}',
   appDocsConverterBadOutput: '문서 변환기가 사용할 수 있는 {format} 파일을 반환하지 않았습니다.',
+  appDocsGladdocInvalid: '이 GladOffice 문서를 읽을 수 없습니다. 세부 정보: {details}',
   appCopyErrorDetails: 'GitHub에 문제 보고',
   appExportNoPages: '페이지 미리 보기에 내보낼 페이지가 없습니다.',
   appDocsFileTooLarge: '파일이 너무 커서 열 수 없습니다(최대 {limit}MB).',
@@ -575,4 +575,23 @@ export const ko = {
   appExportEpubCanceled: 'EPUB 내보내기를 취소했습니다',
   appExportEpubFailed: 'EPUB 내보내기 실패: {error}',
   appScRegions: '상단 표시줄과 편집기 사이에서 포커스 이동',
+  appDocPropsMenu: '문서 속성…',
+  appDocPropsTitle: '문서 속성',
+  appFontEmbedOn: '글꼴 포함',
+  appFontEmbedList: '포함할 글꼴',
+  appFontEmbedReading: '글꼴을 읽는 중…',
+  appFontEmbedNone: '이 문서에는 목록에 표시할 수 있는 글꼴이 없습니다.',
+  appFontEmbedHosted: 'GladOffice 글꼴',
+  appFontEmbedStored: '이 파일에 포함됨',
+  appFontEmbedDevice: '이 기기에 설치됨',
+  appFontEmbedAccess: '이 기기의 글꼴에 대한 액세스 허용',
+  appFontEmbedNoBrowserAccess:
+    '이 브라우저에서는 설치된 글꼴을 읽을 수 없습니다. Chrome, Edge 또는 데스크톱 앱을 사용하세요.',
+  appFontEmbedMetricOnly: '호환 글꼴로 표시됨(포함되지 않음)',
+  appFontEmbedMissing: '이 기기에 설치되지 않음',
+  appFontEmbedStar:
+    '* 오픈 라이선스 글꼴이 아닐 가능성이 큽니다. 글꼴을 포함할 권한이 있는지 직접 확인해야 합니다.',
+  appFontEmbedStarDetails:
+    '일부 글꼴은 보기 전용으로만 포함할 수 있거나 아예 포함할 수 없습니다. 이 경우 Word와 PowerPoint에서 파일을 읽기 전용으로 열거나 해당 글꼴을 사용하지 않을 수 있습니다.',
+  appFontEmbedSubset: '사용된 문자만',
 } satisfies Record<keyof typeof zh, string>

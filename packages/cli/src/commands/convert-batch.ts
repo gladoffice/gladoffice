@@ -10,6 +10,7 @@ import { basename, extname, join, relative, resolve, sep } from 'node:path'
 import { categoryOf, conversions } from '@gladoffice/platform/conversions'
 import { flagString, flagStrings, type ParsedArgs } from '../args'
 import { assertAllowed, resolveInput } from '../fs'
+import { isPackagePath } from '../package-folder'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, type CommandResult, type ErrorReason } from '../result'
 import { categoryShown } from '../beta-formats'
@@ -32,7 +33,11 @@ export function isBatch(args: ParsedArgs, ctx: CommandContext): boolean {
     args.positionals.length > 1 ||
     args.positionals.some((p) => GLOB.test(p)) ||
     flagStrings(args, 'to').some((to) => /[=,]/.test(to)) ||
-    (!!out && (/[\\/]$/.test(out) || isFolder(resolve(ctx.cwd, out))))
+    // an --out folder, but not the folder form of a .gladdoc or .gladsheet (package-folder.ts)
+    (!!out &&
+      !isPackagePath(out, '.gladdoc') &&
+      !isPackagePath(out, '.gladsheet') &&
+      (/[\\/]$/.test(out) || isFolder(resolve(ctx.cwd, out))))
   )
 }
 

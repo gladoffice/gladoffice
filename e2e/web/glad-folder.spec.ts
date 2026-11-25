@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: Apache-2.0
+// A design's folder form in Chromium (docs/spec/editors/design.md, The folder form): Save As › the
+// folder type writes the package's entries as files, and the folder document comes back from
+// Recent files. The directory picker is stubbed with a real FileSystemDirectoryHandle of the
+// origin private file system.
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { expect, test, type Page } from '@playwright/test'
+import { closeActive, dropFile, editor, pickMenu, repoRoot } from './helpers'
+
+const fixture = resolve(repoRoot, 'e2e/web/fixtures/glad/photo.glad')
+
+/** showDirectoryPicker answers with the OPFS folder `repo` */
+async function stubDirectoryPicker(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    ;(window as Window & { showDirectoryPicker?: unknown }).showDirectoryPicker = async () =>
+      (await navigator.storage.getDirectory()).getDirectoryHandle('repo', { create: true })
+  })
+}
+
+/** the names in `repo/photo.glad` and in its `media` folder, and its mimetype's text */
+function folderContents(page: Page) {
+  return page.evaluate(async () => {
+    const names = async (dir: FileSystemDirectoryHandle) => {
+      const out: string[] = []
+      for await (const name of (dir as unknown as { keys(): AsyncIterable<string> }).keys())
+        out.push(name)
+      return out.sort()
+    }
+    const repo = await (await navigator.storage.getDirectory()).getDirectoryHandle('repo')
+    const folder = await repo.getDirectoryHandle('photo.glad').catch(() => undefined)
+    if (!folder) return undefined
+    const media = await folder.getDirectoryHandle('media').catch(() => undefined)
+    const mimetype = await (await folder.getFileHandle('mimetype')).getFile()
+    return {
+      top: await names(folder),
+      media: media ? await names(media) : [],
+      mimetype: await mimetype.text(),
+    }
+  })
+}
+
+test('a design saved as a folder in Chromium holds mimetype, kind, document.json and media and reopens from Recent', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'only Chromium has showDirectoryPicker')
+  test.setTimeout(180_000)
+  await stubDirectoryPicker(page)
+  await page.goto('/')
+  await dropFile(page, 'photo.glad', readFileSync(fixture), 'application/vnd.gladoffice.design+zip')
+  const design = await editor(page, 'design')
+  await design.locator('.gladoffice-file-menu-trigger').click()
+  await design.getByRole('menuitem', { name: /^Save As…/ }).click()
+  const chooser = page.locator('#save-format-dialog')
+  await expect(chooser).toBeVisible()
+  await pickMenu(chooser, 'glad_folder')
+  await chooser.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect
+    .poll(() => folderContents(page), { timeout: 30_000 })
+    .toEqual({
+      top: ['document.json', 'kind', 'media', 'mimetype'],
+      media: ['c414cd0e204de974.png'],
+      mimetype: 'application/vnd.gladoffice.design+zip',
+    })
+  // the folder document comes back from Recent files
+  await closeActive(page)
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await page.locator('.recent-file', { hasText: 'photo.glad' }).click()
+  const again = await editor(page, 'design')
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText(/photo/i)
+  // Save As preselects the folder form it came from
+  await again.locator('.gladoffice-file-menu-trigger').click()
+  await again.getByRole('menuitem', { name: /^Save As…/ }).click()
+  await expect(page.locator('#save-format-dialog .menu-select > button').first()).toContainText(
+    'GladOffice Design Folder (.glad)',
+  )
+  // and saving on that type writes the same folder again, not a ZIP file
+  await page.locator('#save-format-dialog').getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.locator('#save-format-dialog')).toBeHidden()
+  await expect
+    .poll(() => folderContents(page), { timeout: 30_000 })
+    .toEqual({
+      top: ['document.json', 'kind', 'media', 'mimetype'],
+      media: ['c414cd0e204de974.png'],
+      mimetype: 'application/vnd.gladoffice.design+zip',
+    })
+})

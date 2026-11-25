@@ -17,13 +17,28 @@ import {
 import { STALE_BUILD_EVENT, isStaleChunkError } from '../../stale-build'
 import { Tab, ai, linkedTabs, requests, workspace } from './state.svelte'
 import { type WorkspaceAgentMount, createWorkspaceAgentMount } from '../../workspace-agent'
-import { acceptDroppedFiles, compositionNames, notifyComposition, openFiles } from './open'
-import { armCaptureTimeout, autosave, exportForTab, exportFromEditor, saveTab } from './save'
+import {
+  acceptDroppedFiles,
+  compositionNames,
+  notifyComposition,
+  openFiles,
+  openFolder,
+} from './open'
+import {
+  armCaptureTimeout,
+  autosaveWhenIdle,
+  exportForTab,
+  exportFromEditor,
+  fontEmbeddingAnswer,
+  saveTab,
+  unsavedEdit,
+} from './save'
 import {
   beginRename,
   createTab,
   fileMenuNew,
   fileMenuState,
+  openInspectDocument,
   openVersionHistory,
   openWith,
   stopLoading,
@@ -40,6 +55,7 @@ import { openLibrary } from '../libraries.svelte'
 import { openMusicLibrary } from '../music-library.svelte'
 import { pageBridge } from '../page-bridge.svelte'
 import { prefetchEditor, watchActivity } from '../../prefetch'
+import { noteInput, watchInput } from '../../idle'
 import { saveFormatList } from '../../save-intent'
 import { stemOf } from '../../doc-name'
 import { theme } from '../theme.svelte'
@@ -85,7 +101,7 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'capture-ready') {
     if (tab.dirty || !tab.file) {
       clearTimeout(tab.autosaveTimer)
-      tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 200)
+      autosaveWhenIdle(tab, () => tab.dirty || !tab.file)
     }
   } else if (data.type === 'dirty') {
     // a tab whose file failed to open has nothing to save
@@ -98,9 +114,10 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.generation += 1
     }
     clearTimeout(tab.autosaveTimer)
+    // an edit is input, even from a frame whose keys the shell cannot see
+    if (data.dirty) noteInput()
     // a report with no edit since the last copy (a restored tab's first) asks for none
-    if (tab.dirty && tab.generation !== tab.copiedGeneration)
-      tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1200)
+    if (unsavedEdit(tab)) autosaveWhenIdle(tab, () => unsavedEdit(tab))
   } else if (data.type === 'title') {
     // an untitled tab keeps its "Untitled …" until the document takes a real name (shell.md, Names)
     if ((tab.named || data.named) && !tab.renamed && !tab.link && data.title.trim()) {
@@ -136,6 +153,8 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.mounted = false
       clearTimeout(tab.autosaveTimer)
     }
+  } else if (data.type === 'font-embedding') {
+    fontEmbeddingAnswer(tab, data.requestId, data.state)
   } else if (data.type === 'export') {
     void exportForTab(tab, data.requestId, data.file)
   } else if (data.type === 'dropped-files') {
@@ -155,7 +174,7 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'compare-formats') {
     tab.compareExtensions = data.extensions.map((extension) => extension.toLowerCase())
   } else if (data.type === 'save-formats') {
-    tab.saveFormats = saveFormatList(data.formats)
+    tab.saveFormats = saveFormatList(data.formats, platform.files.canSaveFolders?.() ?? false)
   } else if (data.type === 'composition-notes') {
     const id = tab.file?.id ?? ''
     notifyComposition(compositionNames.get(id) ?? tab.title, data.notes)
@@ -165,6 +184,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     // Slides rebuilds the file: the first save never overwrites it unasked, unless the
     // user just picked where it goes (a tab reopened after a cross-format Save As)
     if (tab.file && !tab.reopenedOnSave) tab.saveAsFirst = true
+  } else if (data.type === 'font-report') {
+    tab.fontReport = data.fonts
   } else if (data.type === 'open-library') {
     openTabLibrary(tab, data.library, data)
   } else if (data.type === 'open-with') {
@@ -173,14 +194,16 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (data.command === 'new' || data.command === 'new-from-template')
       void fileMenuNew(tab, data.command === 'new-from-template')
     else if (data.command === 'save' || data.command === 'save-as')
-      void saveTab(tab, data.command === 'save-as')
+      void saveTab(tab, data.command === 'save-as', data.format ? { preselect: data.format } : {})
     else if (data.command === 'open') void openFiles()
+    else if (data.command === 'open-folder') void openFolder()
     else if (data.command === 'palette') ui.paletteOpen = true
     // the music editor's File › Music library (docs/spec/music-library.md, Shell)
     else if (data.command === 'music-library') openMusicLibrary({ from: tab.id })
     else if (data.command === 'rename') beginRename(tab)
     else if (data.command === 'leave-editor') focusTopBar()
     else if (data.command === 'version-history') openVersionHistory(tab)
+    else if (data.command === 'inspect-document') openInspectDocument(tab)
   }
 }
 
@@ -209,7 +232,10 @@ async function armFirstRecovery(tab: Tab): Promise<void> {
   // a tab restored from its copy already has one (docs/spec/quality.md, Recovery copies)
   if (stored || tab.closed || tab.generation === tab.copiedGeneration) return
   clearTimeout(tab.autosaveTimer)
-  tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1800)
+  tab.autosaveTimer = window.setTimeout(
+    () => autosaveWhenIdle(tab, () => tab.generation !== tab.copiedGeneration),
+    1800,
+  )
 }
 
 /** Drop an unrouted editor launch and release its captured selection in the editor. */
@@ -252,7 +278,11 @@ export function connect(tab: Tab): void {
   channel.port1.onmessage = ({ data }: MessageEvent<EditorToShell>) => receive(tab, data)
   // typing in the editor keeps the idle preload waiting (shell.md, No editor before the first open)
   try {
-    if (tab.frame?.contentWindow) watchActivity(tab.frame.contentWindow)
+    if (tab.frame?.contentWindow) {
+      watchActivity(tab.frame.contentWindow)
+      // and a recovery copy waits for it to rest (docs/spec/quality.md, Recovery copies)
+      watchInput(tab.frame.contentWindow)
+    }
   } catch {
     /* a frame of another origin: its activity is not seen */
   }
@@ -357,6 +387,15 @@ export async function mountInPage(
             receiveMounted(captureFailure(error, message.requestId, messageForError(error)))
           }
         })()
+      } else if (message.type === 'font-embedding') {
+        // Save As's Embed fonts row asks the editor directly (docs/spec/font-embedding.md, 2)
+        const requestId = message.requestId
+        void Promise.resolve()
+          .then(() => handle?.fontEmbedding?.())
+          .catch(() => undefined)
+          .then((state) =>
+            receiveMounted({ type: 'font-embedding', requestId, ...(state ? { state } : {}) }),
+          )
       } else if (message.type === 'saved') handle?.saved?.(message.file)
       // an item a library chose for this tab (docs/spec/libraries.md, 5)
       else if (message.type === 'library-insert') void handle?.insertLibraryItem?.(message.item)
@@ -403,6 +442,7 @@ export async function mountInPage(
       onOpenFailed: (message, limit) =>
         receiveMounted({ type: 'failed', message, ...(limit ? { limit } : {}) }),
       onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),
+      onFontReport: (fonts) => receiveMounted({ type: 'font-report', fonts }),
       onCompositionNotes: (notes) => receiveMounted({ type: 'composition-notes', notes }),
       request: (command) => receiveMounted({ type: 'command', command }),
       // a derived or example document opens in its own tab, as from an island

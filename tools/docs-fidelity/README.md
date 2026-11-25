@@ -11,7 +11,9 @@ built web app after a layout change, or over a corpus before a release.
 
 1. **Reference.** `soffice --headless --convert-to pdf` (its own profile under the run folder,
    no network: `unshare -rn` when the box allows it), `pdftoppm` turns the first pages into
-   PNGs at 96 dpi, `pdftotext -bbox` lists the words with their places.
+   PNGs at 96 dpi, `pdftotext -bbox` lists the words with their places. Both sides are set up
+   to show the same thing (see Fonts and Tracked changes below), and the file's own Word page
+   count is read for a third reference (Word pages).
 2. **Ours.** Headless Chromium (Playwright) opens the file in the Docs editor of a running
    build through the Home button's file chooser, waits until the pagination holds still
    (document height, page turns, page count, fonts and pictures unchanged for 1.5 s), then
@@ -20,8 +22,8 @@ built web app after a layout change, or over a corpus before a release.
    editor's own 100 % zoom, 96 dpi, so the two pictures have the same scale. The words come
    from the DOM (`Range` rects), with their page and their place on it.
 3. **Scores** (`score.mjs`, no third-party dependency: PNGs are read with `node:zlib`):
-   - page count, ours (the status bar's) against LibreOffice's; for the pagination corpus
-     files also Word's own count (`apps/docs/tests/pagination-corpus/baseline-word.json`);
+   - page count, ours (the status bar's) against LibreOffice's and against Word's own (see
+     Word pages);
    - per page `layout` (where the ink is: the page in 16 px cells, each cell's ink density
      smoothed over its neighbours, the two maps compared as sum of minima over sum of maxima;
      the same lines, paragraphs, tables and pictures in the same places score near 1, content
@@ -43,12 +45,67 @@ built web app after a layout change, or over a corpus before a release.
    (the worst files with LibreOffice, ours and the difference side by side for the worst page,
    and the files whose page counts differ most).
 
+## Fonts
+
+This box has no Carlito or Caladea. Left to itself LibreOffice sets Calibri, Aptos and Cambria
+text in whatever serif or sans fontconfig finds (Noto Serif, Noto Sans), while the editor draws
+them in the bundled Carlito GO and Caladea: the two sides would differ on four files in five and
+about half of the page-count differences would be the reference's. So soffice, and only soffice,
+runs with `FONTCONFIG_FILE=<out>/fontconfig/fonts.conf` (`fonts.mjs`, written at the start of
+every run): the system configuration, plus links to the TrueType files the editor serves
+(`packages/ui/src/fonts`: Carlito GO, Caladea, Liberation Sans, Serif and Mono), plus an alias
+for each Office name the editor draws in one of them (Calibri, Calibri Light, Carlito and every
+Aptos cut to Carlito GO; Cambria to Caladea; Arial and Helvetica, Times New Roman and Times,
+Courier New and Courier to Liberation). The files are the editor's own, so both sides use
+identical metrics. Nothing is installed and no other process sees the file.
+
+- The run checks the file with `fc-match` before it starts and stops when an Office name does
+  not get its face. Each result's `loFonts` is the list of fonts `pdffonts` finds in the
+  reference PDF, and the summary tallies them: a `NotoSerif` there is a fallback that is left.
+- The editor draws Aptos at 106.5 % of Carlito's width and fontconfig cannot do that for
+  LibreOffice, so Aptos files keep a small width difference. Fonts without a pair (Georgia,
+  Tahoma, Verdana, Consolas, CJK) are still substituted differently by the two sides.
+- `tests/fonts.test.mjs` keeps the alias list in step with `packages/fonts/src/metric-compatible.ts`.
+
+## Tracked changes
+
+The editor opens a file that has tracked changes in Simple Markup (deleted text hidden, like Word),
+while LibreOffice prints all markup (deleted text struck through, in the flow). The editor's
+All Markup does not help: in the print view it moves deletions to margin balloons and out of the
+flow too. So the reference is made to show the same view as the editor: for a file that has
+tracked deletions or moves (`w:del`, `w:moveFrom`, in the body, headers, footers or notes) the
+harness converts a copy of it, in `<out>/work/<file>/src`, whose `settings.xml` says
+`<w:revisionView w:insDel="0"/>` (Word's "do not show insertions and deletions"). LibreOffice
+reads that as hidden changes: deleted text leaves the flow, inserted text stays as ordinary text.
+The corpus file is never changed. A file with no `settings.xml` is converted as it is. The result
+has `loDeletionsHidden: true` for such a file.
+
+## Word pages
+
+`wordPages` is Word's own page count, from the first of two sources (`wordSource` says which):
+
+1. `baseline`: the pagination corpus's `apps/docs/tests/pagination-corpus/baseline-word.json`
+   (measured in Word), by file name;
+2. `markers`: the number of `w:lastRenderedPageBreak` in `word/document.xml` plus one. Word writes
+   one at every page turn it drew when it saved the file, so this is the page count of the last
+   save. It is used only when `docProps/app.xml` names Word and the file has at least one marker
+   (a file with none may be one page long or may never have been drawn by Word). It is a lower
+   bound where Word writes no marker (a page begun inside a field, an empty page) and stale when
+   another program changed the file after Word saved it. The copy of a markup in an
+   `mc:Fallback` is not counted twice.
+
+The report shows it as the "Word pages" column (the files that have all three counts), "ours =
+Word" and "LO = Word" in every group table, `pages LO / ours / Word` in the worst-files table, and
+a paragraph on the page counts against Word's. Where ours and LibreOffice disagree, Word's count
+says which one is right.
+
 ## Run
 
 Needs a running build of the web app (the production preview at `http://127.0.0.1:4179/`
 by default; the harness never builds or starts a server), `soffice`, `pdftoppm`, `pdftotext`,
-`pdfinfo` and `ffmpeg` (the side-by-side pictures only) on `PATH`, and the corpus
-(`../tmp/office-corpus` next to the main checkout, with its `MANIFEST.tsv`).
+`pdfinfo`, `pdffonts`, `fc-match` and `ffmpeg` (the side-by-side pictures only) on `PATH`, and the
+corpus (`../tmp/office-corpus` next to the main checkout, with its `MANIFEST.tsv`; `--manifest`
+points at another one, e.g. `fixtures/corpus/MANIFEST.tsv` of a worktree).
 
 ```bash
 export TMPDIR=~/.cache/gladoffice-e2e-tmp      # the harness sets this itself when unset
@@ -79,6 +136,12 @@ node tools/docs-fidelity/report.mjs s500 --worst 60
   (`tools/corpus/corpus.mjs`, `CORPUS_PROGRESS`).
 - **Per-file time bound.** A file that takes longer than `--timeout` is recorded as a
   `timeout` error, its soffice and its Chromium are killed and the run goes on.
+- **A broken build fails per file, never the run.** A Home page that shows the shell's crash panel
+  ("This part of GladOffice stopped working"), no Open button, or no page at all fails its file at
+  once with an `ours` error that says so (`the Home page stopped working: <the panel's message>`,
+  marked `home: true`) instead of waiting out the timeout. Five such files in a row end the run
+  with a message (the rest would fail the same way); fix the build and run the same command with
+  `--retry-errors`. A browser call that rejects after its file has failed is logged and ignored.
 - **Load.** One browser, niced, by default; every file gets a fresh browser context (nothing
   carries over) and requests outside the app's origin are blocked and counted
   (`blockedRequests`). With `--workers 2` or more, mind the box.
@@ -107,6 +170,9 @@ node tools/docs-fidelity/report.mjs s500 --worst 60
   "flags": ["tables"],
   "confidence": "high",
   "wordPages": 3,
+  "wordSource": "baseline|markers",
+  "loDeletionsHidden": true,
+  "loFonts": ["CarlitoGO", "CarlitoGO-Bold"],
   "loPages": 4,
   "ourPages": 4,
   "compared": 4,
@@ -142,16 +208,17 @@ bar's count.
 
 ## Reading the numbers
 
-- Fonts decide most of the score: a document set in a font that LibreOffice and the editor
-  substitute differently scores low on every page. Read `worst.html` before reading the
+- Fonts decide much of the score: a document set in a font that LibreOffice and the editor
+  substitute differently scores low on every page. The Office faces are the same on both sides
+  (Fonts above); fonts without a pair are not. Read `worst.html` before reading the
   flag table, and compare flags with each other rather than with 1.
 - Page count, `recall` and `samePage` are the least font-sensitive; `dy` shows where a page
   drifts. The files with equal page counts and a low score are the ones to look at.
-- The reference is LibreOffice, not Word. For the files of the pagination corpus the harness
-  also shows Word's page count (`wordPages`); where they disagree, Word is right.
+- The reference is LibreOffice, not Word. Where a file has Word pages (`wordPages`), they are
+  the third opinion: where ours and LibreOffice disagree, Word is right.
 
 ## Tests
 
-`node --test tools/docs-fidelity/tests/*.test.mjs` (the scoring, the alignment, the sampling
-and the report; part of `test:web:unit`). The browser and soffice parts have no unit test:
-smoke them with `--limit 3`.
+`node --test tools/docs-fidelity/tests/*.test.mjs` (the scoring, the alignment, the sampling,
+the report, the fonts, the `.docx` reading and the open's failures; part of `test:web:unit`).
+The browser and soffice parts have no unit test beyond that: smoke them with `--limit 3`.

@@ -2,9 +2,9 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import type { PageInfo } from '@/engine/pdfium/document';
-  import { renderThumbnail } from '@/engine/pdfium/render';
   import { documentStore } from '@/app/stores/documentStore';
   import { cancelRender, enqueueRender, RenderCancelled } from '@/app/render/renderQueue';
+  import { renderPageBitmap } from '@/app/render/pageMirror';
   import { nearView } from '@gladoffice/ui/in-view';
 
   let {
@@ -50,11 +50,8 @@
     enqueueRender(key, 2, () => {
       const doc = documentStore.getState().doc;
       if (!doc || doc.isDisposed) return null;
-      return renderThumbnail(
-        doc,
-        page.index,
-        THUMB_WIDTH * Math.min(2, window.devicePixelRatio || 1),
-      );
+      const width = THUMB_WIDTH * Math.min(2, window.devicePixelRatio || 1);
+      return renderPageBitmap(doc, page.index, width / Math.max(1, page.width));
     })
       .then((bmp) => {
         if (cancelled || !bmp) return;

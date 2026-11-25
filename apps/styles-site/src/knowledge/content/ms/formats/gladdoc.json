@@ -1,0 +1,122 @@
+{
+  "title": "Fail GLADDOC: format dokumen GladOffice untuk git | GladOffice",
+  "description": "Fail .gladdoc menyimpan dokumen GladOffice sebagai teks. Lihat isinya, bandingkan dan gabungkan dengan git, buka percuma dalam pelayar, simpan ke DOCX atau PDF.",
+  "h1": "GLADDOC",
+  "name": "Dokumen GladOffice",
+  "lead": "GLADDOC ialah format aplikasi Dokumen GladOffice untuk dokumen yang anda simpan dalam git. Kandungannya sama seperti fail Word tetapi ditulis sebagai teks, satu perenggan pada setiap baris. Apabila anda menyunting dokumen, baris yang berubah dapat dilihat dan suntingan dua orang boleh digabungkan.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.gladdoc`, sama ada fail ZIP atau folder yang mengandungi fail yang sama"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.gladoffice.document+zip`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Pakej ZIP yang mengandungi fail teks untuk teks dokumen, komen, nota, gaya dan senarai, berserta gambar dokumen."
+    },
+    {
+      "label": "Versi",
+      "value": "Skema 1"
+    },
+    {
+      "label": "Spesifikasi",
+      "value": "Perihalan format ini tersedia kepada umum dan masih pada peringkat pratonton: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail GLADDOC?",
+      "paragraphs": [
+        "Fail `.gladdoc` ialah dokumen Word yang ditulis dalam bentuk yang boleh diproses oleh git. [Aplikasi Dokumen](apps/doc) membuka fail itu, menyuntingnya seperti fail [DOCX](formats/docx) dan menyimpannya semula sebagai `.gladdoc`. Tiada apa-apa yang hilang: data yang disimpan oleh Word tetapi tidak dapat dinyatakan sebagai teks dikekalkan dalam bentuk asalnya.",
+        "Setiap perenggan mempunyai ID pendek pada awal barisnya. Apabila anda menyimpan dokumen, perenggan yang tidak disunting mengekalkan ID asalnya. Jadi, jika anda mengubah satu perkataan, hanya satu baris yang berubah dalam git."
+      ]
+    },
+    {
+      "h2": "Kandungannya",
+      "list": [
+        {
+          "text": "`mimetype` didahulukan, diikuti oleh `document.json` yang mengandungi `format` dan `schema`."
+        },
+        {
+          "text": "Kandungan utama dokumen ditulis sebagai teks, satu blok pada setiap baris. Bagi perenggan yang panjang, setiap ayat ditulis pada baris berasingan."
+        },
+        {
+          "text": "Setiap komen, nota kaki, nota hujung, gaya dan senarai disimpan dalam fail tersendiri. Setiap gambar hanya disimpan sekali dalam folder `media`."
+        },
+        {
+          "text": "Tarikh simpan dan tempoh penyuntingan tidak direkodkan. Tiada juga pembilang yang berubah setiap kali dokumen disimpan. Oleh itu, menyimpan dokumen yang sama dua kali menghasilkan fail yang sama."
+        }
+      ]
+    },
+    {
+      "h2": "Menyimpan dokumen dalam git",
+      "paragraphs": [
+        "Dalam menu Simpan Sebagai, pilih **Dokumen GladOffice (.gladdoc)** untuk menyimpan dokumen. Untuk menyimpannya sebagai folder supaya git dapat menjejaki setiap fail, pilih **Folder dokumen GladOffice (.gladdoc)** dalam Chrome, Edge atau aplikasi desktop. Apabila anda menyimpan dokumen itu lagi, hanya fail yang berubah akan ditulis. Aplikasi tidak akan mengubah `.git`.",
+        "Anda boleh menggabungkan suntingan dengan git sahaja. Jika dua suntingan melibatkan baris yang sama, git menandakan konflik dalam fail teks seperti dalam kod. Betulkan baris yang ditandakan supaya dokumen dapat dibuka semula."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "doc",
+      "text": "Membuka dan menyimpan fail dan folder `.gladdoc`, serta menyimpannya sebagai DOCX, PDF dan format dokumen lain."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Mengekalkan semua kandungan",
+      "Boleh dibuka dalam",
+      "Sesuai untuk"
+    ],
+    "rows": [
+      {
+        "label": "GLADDOC",
+        "cells": [
+          "Ya",
+          "GladOffice",
+          "Dokumen yang disimpan dalam git"
+        ]
+      },
+      {
+        "label": "DOCX",
+        "cells": [
+          "Ya",
+          "Word dan kebanyakan aplikasi dokumen",
+          "Berkongsi dokumen untuk disunting"
+        ]
+      },
+      {
+        "label": "Markdown",
+        "cells": [
+          "Teks dan tajuk bahagian, tetapi bukan reka letak",
+          "Mana-mana penyunting teks",
+          "Nota dan fail README"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bolehkah saya membuka fail .gladdoc dalam Word?",
+      "a": "Tidak secara langsung. Buka fail itu dalam GladOffice dan simpan sebagai DOCX. Fail Word yang terhasil mengekalkan seluruh kandungan fail `.gladdoc`."
+    },
+    {
+      "q": "Adakah saya memerlukan alat khas untuk menggabungkan suntingan?",
+      "a": "Tidak. Anda boleh menggabungkan fail `.gladdoc` dengan git sahaja tanpa memasang pemacu penggabungan."
+    }
+  ],
+  "related": [
+    "formats/docx",
+    "formats/glad",
+    "formats/md",
+    "formats/gladsheet"
+  ]
+}

@@ -7,6 +7,7 @@ import type { CommandSearchSource } from '@gladoffice/ui/command-search'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { commandSelector } from '@gladoffice/ui/command-search'
+import { commandlessControls, type GuardException } from '../../../packages/ui/tests/command-guard'
 import { open, setup } from './harness'
 
 vi.mock('../src/notation', async (original) => ({
@@ -29,16 +30,29 @@ async function openSearch(host: HTMLElement) {
   const button = host.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!
   flushSync(() => button.click())
   await vi.waitFor(
-    () => expect(document.querySelector('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')).toBeTruthy(),
+    () =>
+      expect(
+        document.querySelector(
+          '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+        ),
+      ).toBeTruthy(),
     { timeout: 20_000 },
   )
-  return document.querySelector<HTMLInputElement>('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')!
+  return document.querySelector<HTMLInputElement>(
+    '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+  )!
 }
 /** the commands Run offers in the test's editor (with the music library, no AI provider) */
 const DIRECT = [
   'music.addBar',
   'music.addEditChord',
   'music.addTrack',
+  // the bar menu's rows that act when clicked (not Delete bar): opened by showing one
+  'music.barMenu.addBarAfter',
+  'music.barMenu.addBarBefore',
+  'music.barMenu.duplicateBar',
+  'music.barMenu.editChord',
+  'music.barMenu.pasteAsNewBars',
   'music.dot',
   'music.duplicateBar',
   'music.dur16th',
@@ -63,6 +77,7 @@ const DIRECT = [
   'music.makeRest',
   'music.marks',
   'music.metronome',
+  'music.panelSheet',
   'music.pianoKeyboard',
   'music.play',
   'music.playOnEntry',
@@ -87,7 +102,29 @@ const DIRECT = [
 const escape = (target: Element) =>
   target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
 
+/** buttons that are deliberately no command, each with its reason */
+const GUARD_ALLOW: GuardException[] = [
+  {
+    selector: '.music-chord, .music-bar-number',
+    reason:
+      'a chord symbol or a bar number of the score: content, drawn from the song (clicking edits or selects it)',
+  },
+  {
+    selector: '.music-track-name',
+    reason: 'a track’s name: the label of its row, renamed by a double-click or F2 (content)',
+  },
+]
+
 describe('music command search', () => {
+  it('music: every visible button has a command id', async () => {
+    // the guard (docs/spec/command-search.md, Acceptance): a button added without an id fails
+    const { host } = await open()
+    await vi.waitFor(() => expect(host.querySelector('[data-command="zoom.in"]')).toBeTruthy(), {
+      timeout: 15_000,
+    })
+    expect(commandlessControls(host, GUARD_ALLOW)).toEqual([])
+  })
+
   it('music: every searchable command can be located in the UI', async () => {
     const { host } = await open()
     // the status bar's zoom group loads after the first open

@@ -4,12 +4,15 @@
  * converts the .docx to a PDF, poppler turns its pages into PNGs and lists its words.
  * Every child runs in its own process group, so a timeout or an abort kills soffice.bin
  * with it, and soffice runs without network (`unshare -rn`) when the box allows it:
- * the corpus files are untrusted and may link pictures on other servers.
+ * the corpus files are untrusted and may link pictures on other servers. It also runs with the
+ * harness's fontconfig file (fonts.mjs), so that Calibri, Aptos and Cambria are drawn in the
+ * faces the editor draws them in.
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { mkdirSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { fontEnv, pdfFontNames } from './fonts.mjs'
 import { parseBbox } from './score.mjs'
 
 /**
@@ -72,10 +75,18 @@ export async function pdfPages(pdf, signal) {
 }
 
 /**
- * docx → PDF with LibreOffice into `outDir`, using the profile folder `profile` (kept between
- * files of one worker: a cold profile costs a few seconds). Resolves with the PDF's path.
+ * A file converted with LibreOffice into `outDir`, using the profile folder `profile` (kept
+ * between files of one worker: a cold profile costs a few seconds) and, for `fontconfig`, the
+ * fontconfig file that gives soffice the editor's fonts (fonts.mjs). `target` is soffice's
+ * `--convert-to` value (`pdf`, or `csv:Text - txt - csv (StarCalc):…`), `extension` what it
+ * writes. Resolves with the files written (a CSV export writes one per sheet) and soffice's
+ * own output, which names them.
  */
-export async function convertToPdf(docx, outDir, { profile, timeout, signal }) {
+export async function convertTo(
+  input,
+  outDir,
+  { target, extension, profile, timeout, signal, fontconfig },
+) {
   mkdirSync(outDir, { recursive: true })
   const prefix = networkLessPrefix()
   const args = [
@@ -87,19 +98,36 @@ export async function convertToPdf(docx, outDir, { profile, timeout, signal }) {
     '--nologo',
     `-env:UserInstallation=${pathToFileURL(profile).href}`,
     '--convert-to',
-    'pdf',
+    target,
     '--outdir',
     outDir,
-    docx,
+    input,
   ]
-  const r = await run(prefix[0] ?? 'soffice', args, { timeout, signal })
-  const pdf = readdirSync(outDir).find((name) => name.toLowerCase().endsWith('.pdf'))
+  const r = await run(prefix[0] ?? 'soffice', args, {
+    timeout,
+    signal,
+    env: fontconfig ? fontEnv(fontconfig) : undefined,
+  })
+  const names = readdirSync(outDir).filter((name) => name.toLowerCase().endsWith(`.${extension}`))
   if (r.killed) throw new Error(`soffice killed after ${timeout} ms`)
-  if (!pdf)
+  if (!names.length)
     throw new Error(
-      `soffice made no PDF (exit ${r.code}): ${r.stderr.trim().split('\n').pop() ?? ''}`,
+      `soffice made no ${extension.toUpperCase()} (exit ${r.code}): ${r.stderr.trim().split('\n').pop() ?? ''}`,
     )
-  return join(outDir, pdf)
+  return { files: names.map((name) => join(outDir, name)), output: `${r.stdout}\n${r.stderr}` }
+}
+
+/** docx → PDF with LibreOffice into `outDir` (options as `convertTo`'s); resolves with the PDF's path. */
+export async function convertToPdf(docx, outDir, options) {
+  const { files } = await convertTo(docx, outDir, { ...options, target: 'pdf', extension: 'pdf' })
+  return files[0]
+}
+
+/** The fonts a PDF embeds (`pdffonts`), each once: what the reference was really drawn in. */
+export async function pdfFonts(pdf, signal) {
+  const r = await run('pdffonts', [pdf], { timeout: 30_000, signal })
+  if (r.code !== 0) throw new Error(`pdffonts failed: ${r.stderr.trim().split('\n')[0]}`)
+  return pdfFontNames(r.stdout)
 }
 
 /** PNGs of the first `last` pages at `dpi`, in page order. */

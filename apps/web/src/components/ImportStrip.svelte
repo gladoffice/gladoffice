@@ -45,12 +45,6 @@
             >
           </li>
         {/each}
-        {#if strip.fonts.length}
-          <li data-import-fonts>
-            <span>{t('importFonts')}</span>
-            <span class="import-strip-slides">{list(strip.fonts)}</span>
-          </li>
-        {/if}
       </ul>
     {/if}
   </div>

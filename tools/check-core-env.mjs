@@ -45,6 +45,9 @@ const CORE = [
   'audio-core',
   'bridge-protocol',
   'docs-core',
+  'gladdoc',
+  'gladformat',
+  'gladsheet',
   'i18n',
   'markdown-docx',
   'model-library',
@@ -90,6 +93,12 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/escape',
   '@gladoffice/platform/expression',
   '@gladoffice/platform/part-path',
+  '@gladoffice/platform/sha256',
+  '@gladoffice/platform/unzip-capped',
+  '@gladoffice/platform/zip-head',
+  // the font-embedding types and their setting comparison (docs/spec/font-embedding.md)
+  '@gladoffice/platform/font-embed',
+  '@gladoffice/platform/json-lines',
   // the React-free subpaths of @gladoffice/ui (React-free subpaths of `@gladoffice/ui`)
   '@gladoffice/ui/color',
   '@gladoffice/ui/font-list',
@@ -335,9 +344,9 @@ const ALLOWED = {
   ],
   'xlsx-wasm': [
     {
-      path: 'src/index.ts',
+      path: 'src/default-worker.ts',
       names: ['Worker'],
-      reason: 'the default worker when the host injects no workerFactory',
+      reason: 'starts the default engine worker',
     },
   ],
 }

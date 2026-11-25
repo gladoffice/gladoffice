@@ -51,7 +51,6 @@ export const ms = {
     'Dokumen besar ({blocks} perenggan): dibuka dalam mod baca — tekan Esc untuk mengedit',
   appDocLargeSpellOff:
     'Dokumen besar ({blocks} perenggan): semakan ejaan semasa menaip dimatikan — hidupkan di Semakan › Ejaan',
-  appFontsMissing: 'Fon dokumen tiada: {names} (dipaparkan dengan fon ganti)',
   appNewDocCreated:
     'Dokumen kosong telah dibuat. Dalam panel AI, terangkan kandungan yang hendak ditulis.',
   appNewFailed: 'Gagal membuat dokumen: {error}',
@@ -546,6 +545,7 @@ export const ms = {
   appDocsConversionFailed: 'Dokumen tidak dapat ditukar. Butiran: {details}',
   appDocsConverterBadOutput:
     'Penukar dokumen tidak memulangkan fail {format} yang boleh digunakan.',
+  appDocsGladdocInvalid: 'Dokumen GladOffice ini tidak dapat dibaca: {details}',
   appCopyErrorDetails: 'Laporkan di GitHub',
   appExportNoPages: 'Pratonton halaman tidak mempunyai halaman untuk dieksport.',
   appDocsFileTooLarge: 'Fail terlalu besar untuk dibuka di sini (had {limit} MB).',
@@ -558,4 +558,23 @@ export const ms = {
   appExportEpubCanceled: 'Eksport EPUB dibatalkan',
   appExportEpubFailed: 'Eksport EPUB gagal: {error}',
   appScRegions: 'Beralih antara bar atas dengan editor',
+  appDocPropsMenu: 'Sifat dokumen…',
+  appDocPropsTitle: 'Sifat dokumen',
+  appFontEmbedOn: 'Benamkan fon',
+  appFontEmbedList: 'Fon untuk dibenamkan',
+  appFontEmbedReading: 'Membaca fon…',
+  appFontEmbedNone: 'Dokumen ini tidak menggunakan sebarang fon yang boleh disenaraikan.',
+  appFontEmbedHosted: 'Fon GladOffice',
+  appFontEmbedStored: 'Dibenamkan dalam fail ini',
+  appFontEmbedDevice: 'Dipasang pada peranti ini',
+  appFontEmbedAccess: 'Benarkan akses kepada fon pada peranti ini',
+  appFontEmbedNoBrowserAccess:
+    'Pelayar ini tidak dapat membaca fon yang dipasang. Gunakan Chrome, Edge atau aplikasi desktop.',
+  appFontEmbedMetricOnly: 'Dipaparkan dengan fon serasi (tidak dibenamkan)',
+  appFontEmbedMissing: 'Tidak dipasang pada peranti ini',
+  appFontEmbedStar:
+    '* Fon ini mungkin tidak berlesen terbuka. Anda bertanggungjawab memastikan anda berhak membenamkannya.',
+  appFontEmbedStarDetails:
+    'Sesetengah fon hanya boleh dibenamkan untuk paparan, manakala yang lain langsung tidak boleh dibenamkan. Word dan PowerPoint mungkin membuka fail dalam mod baca sahaja atau tidak menggunakan fon itu.',
+  appFontEmbedSubset: 'Aksara yang digunakan sahaja',
 } satisfies Record<keyof typeof zh, string>

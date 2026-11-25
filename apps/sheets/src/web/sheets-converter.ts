@@ -3,6 +3,7 @@
 // office converter): xls and ods open as xlsx through LibreOffice's Calc module and
 // Save As writes them back. The converter loads only when a file or a save needs it.
 import type { SaveFormat } from '@gladoffice/platform'
+import { GLADSHEET_MIMETYPE } from '@gladoffice/platform/zip-head'
 
 export type SheetsConvertApi = Pick<
   typeof import('@gladoffice/office-convert'),
@@ -28,17 +29,22 @@ const XLSX_TYPES: Record<'xlsx' | 'xlsm', string> = {
   xlsm: 'application/vnd.ms-excel.sheet.macroEnabled.12',
 }
 
+/** Save as type's folder form of `.gladsheet`, encoded as `gladsheet` (docs/spec/gladsheet.md) */
+export const GLADSHEET_FOLDER = 'gladsheet_folder'
+
 /** The media type of a format Sheets writes. */
 export const mimeTypeFor = (format: string): string =>
-  format === 'csv'
-    ? 'text/csv'
-    : format === 'tsv'
-      ? 'text/tab-separated-values'
-      : format === 'json'
-        ? 'application/json'
-        : isConvertedFormat(format)
-          ? CONVERTED_TYPES[format]
-          : XLSX_TYPES[format as 'xlsx' | 'xlsm']
+  format === 'gladsheet'
+    ? GLADSHEET_MIMETYPE
+    : format === 'csv'
+      ? 'text/csv'
+      : format === 'tsv'
+        ? 'text/tab-separated-values'
+        : format === 'json'
+          ? 'application/json'
+          : isConvertedFormat(format)
+            ? CONVERTED_TYPES[format]
+            : XLSX_TYPES[format as 'xlsx' | 'xlsm']
 
 /** The workbook's own package format: xlsm for a macro-enabled one, else xlsx. */
 export const packageFormat = (name: string): 'xlsx' | 'xlsm' =>
@@ -72,17 +78,33 @@ export async function writableFormats(load: LoadConverter): Promise<ConvertedFor
 
 /**
  * Save as type: the workbook's own format (a CSV, TSV or JSON file's own text format
- * first), JSON (the active sheet's records, docs/spec/conversions.md, 6), then what the
- * converter writes here.
+ * first), `.gladsheet` (a file, and a folder where the shell can write one:
+ * docs/spec/gladsheet.md), JSON (the active sheet's records, docs/spec/conversions.md, 6),
+ * then what the converter writes here. A workbook with macros (an xlsm, or a .gladsheet that
+ * holds a VBA project) lists `.xlsm` and `.xlsx`, which drops them (docs/spec/gladsheet.md, Macros).
  */
-export function sheetsSaveFormats(name: string, writable: ConvertedFormat[]): SaveFormat[] {
-  const own = packageFormat(name)
+export function sheetsSaveFormats(
+  name: string,
+  writable: ConvertedFormat[],
+  macros = false,
+): SaveFormat[] {
+  const own = macros ? 'xlsm' : packageFormat(name)
   const text = name.split('.').pop()?.toLowerCase()
+  // the text and converter types drop the macros too: the caution after their own notice
+  // (docs/spec/conversions.md, 11)
+  const also = macros ? { macros: true as const } : {}
   return [
     ...(text === 'csv' || text === 'tsv' || text === 'json'
       ? [{ id: text, extensions: [text], mimeType: mimeTypeFor(text) }]
       : []),
     { id: own, extensions: [own], mimeType: XLSX_TYPES[own] },
+    ...(macros
+      ? [{ id: 'xlsx', extensions: ['xlsx'], mimeType: XLSX_TYPES.xlsx, notice: 'macros' as const }]
+      : []),
+    // full fidelity: the tab reopens on the saved file; the shell lists the folder form only
+    // where it can write folders
+    { id: 'gladsheet', extensions: ['gladsheet'], mimeType: GLADSHEET_MIMETYPE },
+    { id: GLADSHEET_FOLDER, extensions: ['gladsheet'], mimeType: GLADSHEET_MIMETYPE, folder: true },
     // the text formats keep the active sheet's values; Save asks first what they lose
     // (docs/spec/editors.md, Sheets, Formats and output; conversions.md, 6), and they are
     // written as copies: the tab keeps its workbook (shell.md, Save as type)
@@ -93,6 +115,7 @@ export function sheetsSaveFormats(name: string, writable: ConvertedFormat[]): Sa
         extensions: [format],
         mimeType: mimeTypeFor(format),
         notice: 'lossy' as const,
+        ...also,
         export: true as const,
       })),
     ...writable.map((id) => ({
@@ -100,6 +123,7 @@ export function sheetsSaveFormats(name: string, writable: ConvertedFormat[]): Sa
       extensions: [id],
       mimeType: CONVERTED_TYPES[id],
       notice: 'converter' as const,
+      ...also,
     })),
   ]
 }

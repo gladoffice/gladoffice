@@ -7,10 +7,11 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
 /**
  * `../tmp` next to the main checkout (AGENTS.md: job files go there), also from a worktree,
- * whose own `../tmp` is another folder; DOCS_FIDELITY_TMP overrides it.
+ * whose own `../tmp` is another folder; FIDELITY_TMP (or DOCS_FIDELITY_TMP) overrides it.
  */
 function tmpRoot() {
-  if (process.env.DOCS_FIDELITY_TMP) return resolve(process.env.DOCS_FIDELITY_TMP)
+  const override = process.env.FIDELITY_TMP || process.env.DOCS_FIDELITY_TMP
+  if (override) return resolve(override)
   const common = spawnSync(
     'git',
     ['-C', ROOT, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
@@ -23,6 +24,6 @@ function tmpRoot() {
 
 export const TMP = tmpRoot()
 
-/** A run folder: a bare name is a folder of its own under `<tmp>/docs-fidelity`, anything with a slash is a path. */
-export const runFolder = (value) =>
-  /[\\/]/.test(value) ? resolve(value) : join(TMP, 'docs-fidelity', value)
+/** A run folder: a bare name is a folder of its own under `<tmp>/<tool>`, anything with a slash is a path. */
+export const runFolder = (value, tool = 'docs-fidelity') =>
+  /[\\/]/.test(value) ? resolve(value) : join(TMP, tool, value)

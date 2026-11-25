@@ -127,11 +127,16 @@
     {
       "q": "Kan ik een .glad-bestand openen als ZIP-bestand?",
       "a": "Ja. Met elk ZIP-programma kun je `document.json` en de map `media` in het bestand bekijken. GladOffice slaat een ontwerp echter niet op met een andere extensie: de naam wijzigen is niet hetzelfde als het formaat omzetten."
+    },
+    {
+      "q": "Kan ik een .glad-ontwerp bijhouden in git?",
+      "a": "Ja. Sla het ontwerp op als map of voer `gladoffice design unpack` uit. De map bevat dezelfde bestanden als het ZIP-archief. Elke afbeelding heeft een eigen bestand en in `document.json` staat elk veld op een aparte regel. Zo laat git zien wat er is veranderd en voegt het wijzigingen op verschillende pagina’s samen. In [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) lees je hoe dat werkt."
     }
   ],
   "related": [
     "formats/svg",
     "formats/pptx",
-    "formats/pdf"
+    "formats/pdf",
+    "formats/gladdoc"
   ]
 }

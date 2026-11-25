@@ -248,6 +248,7 @@ export default {
   'Smaller file': 'Kleinere Datei',
   'Print & multi-page': 'Druck & mehrseitig',
   'Re-editable .glad': 'Bearbeitbare .glad',
+  'Macros are not saved in this format.': 'Makros werden in diesem Format nicht gespeichert.',
   Insert: 'Einfügen',
   Edit: 'Bearbeiten',
   Arrange: 'Anordnen',
@@ -1570,6 +1571,7 @@ export default {
     'Präsentationskonverter wird heruntergeladen… {percent}',
   'Starting the presentation converter…': 'Präsentationskonverter wird gestartet…',
   'Converting the presentation… {percent}': 'Präsentation wird konvertiert… {percent}',
+  'Opening slide {n} of {count}…': 'Folie {n} von {count} wird geöffnet…',
   'The presentation conversion was cancelled.': 'Die Präsentationskonvertierung wurde abgebrochen.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Zum Öffnen von .ppt- und .odp-Dateien wird der Dokumentkonverter benötigt, der hier nicht verfügbar ist.',
@@ -2984,4 +2986,25 @@ export default {
   'Status bar': 'Statusleiste',
   'Side panel': 'Seitenleiste',
   'Move between the top bar and the editor': 'Zwischen der oberen Leiste und dem Editor wechseln',
+  'Document properties…': 'Dokumenteigenschaften…',
+  'Document properties': 'Dokumenteigenschaften',
+  Fonts: 'Schriftarten',
+  'Embed fonts': 'Schriftarten einbetten',
+  'Fonts to embed': 'Einzubettende Schriftarten',
+  'Reading the fonts…': 'Schriftarten werden ermittelt…',
+  'This document uses no fonts that can be listed.':
+    'Dieses Dokument verwendet keine Schriftarten, die sich auflisten lassen.',
+  'GladOffice font': 'GladOffice-Schriftart',
+  'Embedded in this file': 'In dieser Datei eingebettet',
+  "Allow access to this device's fonts": 'Zugriff auf die Schriftarten dieses Geräts erlauben',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'Dieser Browser kann installierte Schriftarten nicht lesen. Verwenden Sie Chrome, Edge oder die Desktop-App.',
+  'Drawn with a compatible font; not embedded':
+    'Mit kompatibler Schriftart dargestellt (nicht eingebettet)',
+  'Not installed on this device': 'Auf diesem Gerät nicht installiert',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* Vermutlich keine Schriftart mit offener Lizenz. Sie müssen sicherstellen, dass Sie die Schriftart einbetten dürfen.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'Manche Schriftarten lassen sich nur für die Anzeige oder gar nicht einbetten. Word und PowerPoint öffnen die Datei dann möglicherweise schreibgeschützt oder verwenden die Schriftart nicht.',
+  'Only the characters used': 'Nur verwendete Zeichen',
 } satisfies Record<MessageKey, string>

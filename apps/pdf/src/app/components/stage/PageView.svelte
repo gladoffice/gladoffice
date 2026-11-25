@@ -12,9 +12,10 @@
   import type { CommentMarginProps } from '@/app/annotations/comment-threads';
   import { uiStore } from '@/app/stores/uiStore';
   import type { PageInfo } from '@/engine/pdfium/document';
-  import { deviceScale, renderPage } from '@/engine/pdfium/render';
+  import { deviceScale } from '@/engine/pdfium/render';
   import { documentStore } from '@/app/stores/documentStore';
   import { cancelRender, enqueueRender, RenderCancelled } from '@/app/render/renderQueue';
+  import { renderPageBitmap } from '@/app/render/pageMirror';
   import EditOverlay from '@/app/editor/components/EditOverlay.svelte';
   import LinkLayer from './LinkLayer.svelte';
   import TextLayer from './TextLayer.svelte';
@@ -119,8 +120,7 @@
           enqueueRender(key, priority, () => {
             const doc = documentStore.getState().doc;
             if (!doc || doc.isDisposed) return null;
-            const scale = deviceScale(info, zoom, dpr);
-            return renderPage(doc, info.index, { scale });
+            return renderPageBitmap(doc, info.index, deviceScale(info, zoom, dpr));
           })
             .then((bitmap) => {
               if (cancelled || !bitmap || !canvas) return;

@@ -671,8 +671,8 @@ nobody keeps a second copy.
   and `targetsFor` gives one only where no kind writes that extension otherwise, after the
   others. Since 2026-11-17 every former dialog-only export has a headless entry and is an
   `export` target with an option group (10.7); only the PDF editor's Combine files is left. A per-source limit is a
-  `from` (a comic has no DOCX, a font writes TTF or OTF by its outlines, xlsm, pptm and ppsx
-  only themselves). `targetsFor`, `allTargetExtensions` and `categoryOf` take the build's
+  `from` (a comic has no DOCX, a font writes TTF or OTF by its outlines, xlsm and pptm
+  themselves and their macro-free family as section 11 says, ppsx only itself). `targetsFor`, `allTargetExtensions` and `categoryOf` take the build's
   feature switches, or the switches given as a last argument (tests).
 - The PDF editor's **Combine files** (Create PDF: a new PDF from pictures, office files,
   HTML and Markdown) is a `ui` target of the `pdf` kind whose `from` names those sources,
@@ -1082,6 +1082,64 @@ files' formats`, `on a phone the map lists the targets instead of arrows`; the K
   site's map E2E (`e2e/styles-site/knowledge.spec.ts`) passes unchanged, and its page list is
   unchanged by the category moves.
 
+## 11. Macro-enabled Office files (coordinator decision, 2026-11-25)
+
+One rule for `.docm` and `.dotm` (Docs), `.xlsm` and `.xltm` (Sheets; an `.xltm` opens as a
+new `.xlsm`), `.pptm` (Slides), the CLI and MCP:
+
+- **Macros never run.** The VBA project (`vbaProject.bin`, its signature and data parts) is
+  data: nothing reads, runs or changes it.
+- **The same type keeps them.** Save, a Save As in the file's own macro-enabled type, and
+  `docs apply`, `sheet apply` and `slides apply` keep the VBA project with its relationships
+  and content types.
+- **A type without macros drops them and says so.** Save As or convert to any other type
+  (docx, dotx, xlsx, pptx, `.glad`, txt, md, html, csv, tsv, json, doc, odt, rtf, xls, ods,
+  ppt, odp, PDF) writes no VBA part, and an Office package takes its family's plain main
+  content type. Every Office package loses them through one helper, `dropMacros` in
+  `@gladoffice/ooxml-repair` (`hasMacros`, `@gladoffice/ooxml-repair/has-macros`, tells
+  whether a package holds a VBA project without the repair code). Save as type shows the
+  `macros` notice ("Macros are not saved in this format.") before saving: as the type's own
+  notice for docx, dotx, xlsx and pptx, and beside the type's lossy or converter notice for
+  the others (`SaveFormat.macros`, [shell.md](shell.md), Save as type). A Save As from a
+  `.pptm` lists `.pptx`; from an `.xlsm`, `.xlsx`; Docs lists the four Word families always.
+  Slides' Export › Project file (.glad) of a deck with macros shows the same line in the
+  Export dialog. The CLI's result says `detail.macros_removed: true` with the warning
+  `macros_removed`, on every route that drops them.
+- **`.gladdoc` and `.gladsheet` keep them.** The VBA project is kept as a raw part and the
+  main content type with it, so the package the file decodes to is the macro-enabled one
+  again: a `.gladdoc` made from a `.docm` saves back to `.docm` with its macros, a
+  `.gladsheet` from an `.xlsm` to `.xlsm`, and Save As lists both the macro-enabled type and
+  the macro-free one, with the notice ([gladdoc.md](gladdoc.md), Macros;
+  [gladsheet.md](gladsheet.md), Macros).
+- **CLI routes.** A `.docm`, `.xlsm` or `.pptm` converts as its family's file: to `docx`,
+  `xlsx` or `pptx` and to every target of that file (`allRoutes`,
+  `packages/cli/src/commands/convert.ts`), the macros dropped first; `gladdoc` and
+  `gladsheet` keep them. A `.gladdoc` that holds macros converts to `docm` with them and to
+  `docx` (and the docx targets) without them; a `.gladsheet` to `xlsm` and `xlsx` alike; one
+  without macros is refused as `docm` or `xlsm`. The macro-enabled templates and slide show
+  (`.dotm`, `.xltm`, `.potm`, `.ppsm`) have no convert routes, and Slides does not open
+  `.potm` or `.ppsm`.
+
+Acceptance: `dropMacros removes the VBA project from an xlsm and a docm`, `dropMacros leaves a
+package without macros as it is`, `dropMacros gives a macro-enabled package without a VBA
+project its plain content type` (`packages/ooxml-repair/tests/macros.test.ts`); `a format
+list keeps the macros caution` (`apps/web/tests/save-intent.test.ts`); `Docs save formats
+add the macros caution to the converter and text types of a document with macros`
+(`apps/docs/tests/docs-save-as.test.ts`); `a workbook with macros adds the macros caution to
+the text and converter types` (`apps/sheets/tests/gladsheet-bridge.test.ts`); `a pptm lists
+pptm and pptx, pptx with the macros notice` (`packages/artboard/src/export/formats.test.ts`),
+`Save As pptx from a pptm writes no VBA project and pptm keeps it`
+(`packages/artboard/src/mount.test.ts`), `Export › Project file of a deck with macros says
+they are not saved` (`packages/artboard/src/components/panels/panels.test.ts`); `a type that
+also drops the macros shows the macros caution after its own`
+(`apps/web/tests/components/save-format-labels.test.ts`); `a docm
+round-trips through .gladdoc with its VBA project and its macro-enabled type`
+(`packages/gladdoc/tests/macros.test.ts`); CLI (`packages/cli/tests/macros.test.ts`): `convert
+docm to docx, md and html drops the macros with a warning, gladdoc keeps them`, `a gladdoc
+with macros converts to docm with them and to docx without them`, `convert xlsm to xlsx and
+csv drops the macros with a warning`, `convert pptm to pptx and glad drops the macros with a
+warning`, `docs apply, sheet apply and slides apply keep the VBA project of a macro file`.
+
 ## CLI matrix
 
 `packages/cli/tests/conversion-matrix.test.ts` runs every route of `gladoffice convert`
@@ -1302,7 +1360,7 @@ browser): `convert docx→pdf writes the Docs editor's PDF with its pages and te
 a PDF from a Word file`; without a browser: `docx→pdf without a browser answers
 unavailable, needing a browser, naming Chrome`. (`packages/cli/tests/office-page.test.ts`, no browser): `office pages are one ES
 module per editor importing shared chunks`, `office pages leave out pdf.js, other languages'
-hyphenation and the Markdown worker`, `office pages ship each metric-compatible face once, as
+hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs` (the CLI decodes a `.gladdoc` to docx and a `.gladsheet` to xlsx before the page opens it), `office pages ship each metric-compatible face once, as
 WOFF2`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay
 within 21 MB`.
 

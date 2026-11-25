@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { CommandDef } from '../registry'
+import { FAIL_ON_OPTION } from '../check'
 import { BATCH_OPTIONS } from '../batch'
+import { EMBED_FONTS_OPTION } from '../embed-fonts'
 
 export const docsCommand: CommandDef = {
   name: 'docs',
   summary: 'Read or edit a .docx with the same ops the in-app AI uses.',
   usage: 'docs <read|apply|check> <file.docx> [options]',
   options: [
+    FAIL_ON_OPTION,
     { name: 'range', value: 'a-b', description: 'read: block index range (default: all)' },
     { name: 'html', description: 'read: also return the range as restricted HTML' },
     { name: 'full', description: 'read: whole block text instead of a 200-character preview' },
@@ -67,6 +70,7 @@ export const docsCommand: CommandDef = {
     },
     ...BATCH_OPTIONS,
     { name: 'out', value: 'path', description: 'apply: write here instead of in place' },
+    { ...EMBED_FONTS_OPTION, description: `apply: ${EMBED_FONTS_OPTION.description}` },
     {
       name: 'force',
       description:

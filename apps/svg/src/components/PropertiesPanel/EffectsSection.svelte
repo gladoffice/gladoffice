@@ -83,6 +83,7 @@
     <button
       class={['section-toggle', shadow && 'is-on']}
       type="button"
+      data-command="svg.shadow.toggle"
       aria-label={t(shadow ? 'props.removeShadow' : 'props.addShadow')}
       title={t(shadow ? 'props.removeShadow' : 'props.addShadow')}
       onclick={() =>
@@ -131,6 +132,7 @@
       />
     </div>
     <ColorPicker
+      command="svg.paint.shadow"
       label={t('props.shadowColor')}
       kinds={['solid']}
       paint={{ kind: 'solid', color: shadow.color }}

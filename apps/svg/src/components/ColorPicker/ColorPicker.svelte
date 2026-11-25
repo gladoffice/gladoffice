@@ -44,10 +44,13 @@
     kinds = ALL_KINDS,
     box,
     compact = false,
+    command,
     onChange,
   }: {
     paint: Paint
     label: string
+    /** the trigger's command id, for the command search; none for a swatch row of a list */
+    command?: string
     animated?: boolean
     /** the paint types offered (the artboard background: None and Solid) */
     kinds?: Paint['kind'][]
@@ -168,6 +171,8 @@
     bind:this={trigger}
     class={['paint-trigger', animated && 'is-animated', compact && 'is-compact']}
     type="button"
+    data-command={command}
+    data-picker=""
     aria-label={t('color.edit', { target: label })}
     aria-expanded={open}
     title={t('color.edit', { target: label })}

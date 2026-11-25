@@ -20,6 +20,7 @@ import type {
   StoredHandle,
 } from './types'
 import type { PlatformOptions } from './platform'
+import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
 
 interface TauriInternals {
   invoke<T>(
@@ -150,6 +151,14 @@ function pathHandle(path: string): PathHandle {
   }
 }
 
+/** A package folder's handle by its path; the folder code loads only for a folder. */
+async function pathDirectoryHandle(path: string): Promise<DirectoryHandleLike> {
+  return (await import('./tauri-folder')).pathDirectoryHandle(path, {
+    invoke,
+    fileHandle: pathHandle,
+  })
+}
+
 /**
  * A document the user picked in Android's document picker: its `content://` address and
  * the name its provider gave it. It is only written, never read back: files open through
@@ -213,6 +222,11 @@ export const tauriPickers: BrowserPickers = {
     if (!path) throw cancelled()
     return pathHandle(path)
   },
+  async showDirectoryPicker() {
+    const path = await invoke<string | null>('pick_folder')
+    if (!path) throw cancelled()
+    return pathDirectoryHandle(path)
+  },
 }
 
 /**
@@ -234,15 +248,21 @@ export const documentPickers: BrowserPickers = {
  * document's address and name.
  */
 export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
-  const restore = <T>(store: StoreName, value: T): T => {
+  const restore = async <T>(store: StoreName, value: T): Promise<T> => {
     if (store !== 'handles' || !value) return value
-    const { id, path, uri, name } = value as unknown as {
+    const { id, path, uri, name, folder } = value as unknown as {
       id: string
       path?: string
       uri?: string
       name?: string
+      folder?: true
     }
-    const handle = uri !== undefined ? documentHandle(uri, name ?? '') : pathHandle(path!)
+    const handle =
+      uri !== undefined
+        ? documentHandle(uri, name ?? '')
+        : folder
+          ? await pathDirectoryHandle(path!)
+          : pathHandle(path!)
     return { id, handle } satisfies StoredHandle as unknown as T
   }
   return {
@@ -251,7 +271,7 @@ export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
       return value === undefined ? undefined : restore(store, value)
     },
     async all<T>(store: StoreName) {
-      return (await inner.all<T>(store)).map((value) => restore(store, value))
+      return Promise.all((await inner.all<T>(store)).map((value) => restore(store, value)))
     },
     write(mutations: StorageMutation[]) {
       return inner.write(
@@ -262,6 +282,11 @@ export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
             const { uri, name } = handle as DocumentHandle
             return { ...mutation, value: { id, uri, name } }
           }
+          if (isDirectoryHandle(handle))
+            return {
+              ...mutation,
+              value: { id, path: (handle as unknown as PathHandle).path, folder: true },
+            }
           return { ...mutation, value: { id, path: (handle as PathHandle).path } }
         }),
       )

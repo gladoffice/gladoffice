@@ -3,7 +3,12 @@
 import { describe, expect, it } from 'vitest'
 import { zipSync, strToU8 } from 'fflate'
 import { sniffMagic } from '../src/magic'
-import { gladPackageKind, isGladPackage } from '../src/zip-head'
+import {
+  gladPackageKind,
+  isGladdocPackage,
+  isGladPackage,
+  isGladsheetPackage,
+} from '../src/zip-head'
 
 const MIME = 'application/vnd.gladoffice.design+zip'
 const stored = (text: string): [Uint8Array, { level: 0 }] => [strToU8(text), { level: 0 }]
@@ -37,5 +42,37 @@ describe('.glad sniffing', () => {
     described[6] = described[6]! | 8
     expect(isGladPackage(described)).toBe(false)
     expect(gladPackageKind(new Uint8Array(3))).toBeUndefined()
+  })
+})
+
+describe('.gladdoc sniffing (docs/spec/gladdoc.md)', () => {
+  const DOC = 'application/vnd.gladoffice.document+zip'
+  it('a misnamed .gladdoc opens in Docs by its mimetype', () => {
+    const gladdoc = zipSync({ mimetype: stored(DOC), 'document.json': strToU8('{}') })
+    expect(sniffMagic(gladdoc)).toEqual({
+      id: 'gladdoc',
+      label: 'GladOffice document',
+      ext: 'gladdoc',
+    })
+    expect(isGladdocPackage(gladdoc)).toBe(true)
+    expect(isGladPackage(gladdoc)).toBe(false)
+    expect(isGladdocPackage(zipSync({ mimetype: stored(MIME) }))).toBe(false)
+    expect(isGladdocPackage(zipSync({ mimetype: [strToU8(DOC), { level: 9 }] }))).toBe(false)
+  })
+})
+
+describe('.gladsheet sniffing (docs/spec/gladsheet.md)', () => {
+  const SHEET = 'application/vnd.gladoffice.spreadsheet+zip'
+  it('a misnamed .gladsheet opens in Sheets by its mimetype', () => {
+    const gladsheet = zipSync({ mimetype: stored(SHEET), 'workbook.json': strToU8('{}') })
+    expect(sniffMagic(gladsheet)).toEqual({
+      id: 'gladsheet',
+      label: 'GladOffice spreadsheet',
+      ext: 'gladsheet',
+    })
+    expect(isGladsheetPackage(gladsheet)).toBe(true)
+    expect(isGladdocPackage(gladsheet)).toBe(false)
+    expect(isGladsheetPackage(zipSync({ mimetype: stored(MIME) }))).toBe(false)
+    expect(isGladsheetPackage(zipSync({ mimetype: [strToU8(SHEET), { level: 9 }] }))).toBe(false)
   })
 })

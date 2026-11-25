@@ -52,6 +52,7 @@
     currentBar,
     openSelectedChord,
     editBar,
+    barMenu,
     canSuggest,
     suggestion = $bindable(),
     suggest,
@@ -93,6 +94,8 @@
     currentBar: { section: string; bar: number } | null
     openSelectedChord: () => void
     editBar: (op: 'add_bar' | 'duplicate_bar' | 'delete_bar') => void
+    /** the bar menu (right-click): its rows' label keys, and opening it on the selected bar */
+    barMenu: { keys: readonly MusicKey[]; open: () => void }
     canSuggest: boolean
     suggestion: ChordPreview | null
     suggest: () => void
@@ -228,6 +231,7 @@
           t: (key, params) => t(key, params),
           lang: () => lang,
           fileItems: () => fileItems,
+          barMenu,
         }),
       )}
   />

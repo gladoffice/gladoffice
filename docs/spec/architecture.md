@@ -16,6 +16,9 @@
 | `packages/sheets-core`     | Grid-free Sheets rules the editor and the CLI share (conditional-format scales and icon sets; outline, subtotal and text to columns; chart axes)                                                                                             | Apache-2.0              |
 | `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                                                                             | Apache-2.0              |
 | `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                                                                             | Apache-2.0 + MIT |
+| `packages/gladformat`      | Package plumbing the git-friendly formats share (`.gladdoc`, `.gladsheet`): XML reader and canonical writer, deterministic ZIP, OPC relationships, stable JSON, conflict lines                                                               | Apache-2.0              |
+| `packages/gladdoc`         | The `.gladdoc` codec: a Word package as git-friendly text and back ([gladdoc.md](gladdoc.md))                                                                                                                                                | Apache-2.0              |
+| `packages/gladsheet`       | The `.gladsheet` codec and check: an Excel package as git-friendly text and back ([gladsheet.md](gladsheet.md))                                                                                                                              | Apache-2.0              |
 | `packages/artboard`        | The owner's design editor (Svelte 5): Design, Website & App and Slides canvas; one package in three layers (model, runtime, UI; Artboard layers) that reaches templates, PowerPoint, SVG and the image editor only through host capabilities | MIT              |
 | `packages/templates`       | The design editor's template library, validator (its rules live in the artboard model, `src/template-rules/`), search index, JSON Schema (`schema/template.json`)                                                                            | MIT              |
 | `packages/stylepick`       | Visual styles: catalogue, item libraries, prompts and DESIGN.md, tokens and style bundles (data subpaths, no artboard), and the engine that applies a style to an artboard document ([stylepick.md](stylepick.md))                           | Apache-2.0              |
@@ -178,6 +181,10 @@ LibreOffice do.
   they are and never run). Each editor's engine reads and writes them directly.
   - Done (2026-10-10): pptm and ppsx open in Slides and save as themselves
     (onto the original package, so `vbaProject.bin` stays); xlsm in Sheets.
+  - Macro-enabled files (2026-11-25): the same type keeps the VBA project, every type
+    without macros drops it with the `macros` notice (one `dropMacros` in
+    `@gladoffice/ooxml-repair`), and `.gladdoc` and `.gladsheet` keep it with the
+    macro-enabled type ([conversions.md](conversions.md), 11).
   - Templates potx, xltx and xltm open as new documents, as Office does: the shell
     (`apps/web/src/templates.ts`) rewrites the main part's content type, names the copy
     `<stem>.pptx` (`.xlsx`, `.xlsm`) under a new id, and the first save asks where. Docs
@@ -387,8 +394,8 @@ Word, Excel and PowerPoint after one save in GladOffice, without their repair pr
   and `repairPptx(parts)` take a package's parts (name → bytes) and return only the
   parts they changed; `repairPackage(bytes, kind)` unzips, repairs and rezips, and
   returns the same bytes when nothing needed a fix. Wired, lazy-loaded (never in an
-  initial bundle), into Docs `buildDocBytes`, the Sheets save (`apps/sheets/src/web/bridge.ts`,
-  after the capture), the PowerPoint export and the save onto the original deck
+  initial bundle), into Docs `buildDocBytes`, the Sheets save (after the capture, in the
+  engine worker: `apps/sheets/src/web/engine-tasks.ts`), the PowerPoint export and the save onto the original deck
   (`packages/artboard/src/island.ts`), and the CLI's document writer (`writeChecked`,
   `packages/cli/src/fs.ts`), which every CLI and MCP save goes through.
 - **Deterministic:** a rebuilt package keeps each entry's modification time from the
@@ -719,7 +726,12 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   that it is in no first open (`middleClickOpeningErrors`). Command search is one lazy chunk too
   (`command-search`, `commandSearch` in `shared-helpers.ts`; owner, 2026-11-20): the popover,
   matcher, index, generic adapter and Run, for every editor, on the first click or key; only the
-  button and its key handler are in a first open (docs/spec/command-search.md). `static-output.ts` runs after the bundle:
+  button and its key handler are in a first open (docs/spec/command-search.md). The `.gladdoc`
+  codec (`packages/gladdoc` with the Docs adapter) and the package-folder code
+  (`@gladoffice/platform/package-folder`) are lazy chunks of their own, loaded only when a
+  `.gladdoc` or a package folder is opened or saved (coordinator, owner-delegated, 2026-11-24,
+  like version history); `tools/check-web-build.mjs` checks that the codec is in no first open
+  (docs/spec/gladdoc.md). `static-output.ts` runs after the bundle:
   `editor-preload.json` (`editor-preload.ts`), the asset sites and the files written last
   (`asset-sites.ts`), the licences and notices (`licenses-output.ts`), the service worker
   with the build version and `gladoffice-build.json`. Per-kind data (entries, budgets,
@@ -985,7 +997,7 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
     - A HyperFrames composition (video.md, 5, Import) is cleaned of everything active and
       every outside address, then laid out and measured on the content origin's
       `measure-hyperframes` page, in a script-less frame of that page under `default-src
-      'none'`; the page sends back plain measurements and the editor builds its own
+'none'`; the page sends back plain measurements and the editor builds its own
       elements from them. No frame of it is on the app's origin.
     - The AI key lives only in the shell's module state, never on a window global; editor
       frames send their requests through the shell (ai.md, Keys stay in the shell).
@@ -1811,8 +1823,8 @@ the picture site`, `a picture's name gives its picture site`).
     frame, ai.md No empty picture frames, nor a remote address), a complete example
     per kind (design, deck, site, app), the shortest file that opens, and how the user
     opens it. For Word, Excel and PowerPoint it says to write standard Office files.
-  - **The `.glad` JSON Schema** of a package's `document.json` (`schema/glad.json`, and `schema/glad-4.json` pinned to
-    the format's version; `application/schema+json`), JSON Schema 2020-12, generated at
+  - **The `.glad` JSON Schema** of a package's `document.json` (`schema/glad.json`, and `schema/glad-5.json` pinned to
+    the format's version, `schema/glad-4.json` for schema 4 alone; `application/schema+json`), JSON Schema 2020-12, generated at
     build time by `gladSchema()` (`packages/artboard/src/export/glad-schema.ts`) from the
     tables `parseGladOfficeFile` uses. It constrains exactly what decides whether a file
     opens (the reader's gate) and nothing more: the reader resets or drops a malformed
@@ -2359,7 +2371,7 @@ into `ARTBOARD_LAYERS.lower`; a new UI root into `ARTBOARD_LAYERS.ui`. Acceptanc
 The code shared by the web app, the desktop app, the npm packages and the CLI lives in
 **core packages**. They run in Node without a browser and without a UI framework:
 
-- `agent-core`, `audio-core`, `bridge-protocol`, `docs-core`, `i18n`, `markdown-docx`,
+- `agent-core`, `audio-core`, `bridge-protocol`, `docs-core`, `gladdoc`, `gladformat`, `gladsheet`, `i18n`, `markdown-docx`,
   `model-library`, `music-core`, `ooxml-repair`, `pipelines`, `scene3d-core`, `sheets-core`;
 - the engines: `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`,
   `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`.

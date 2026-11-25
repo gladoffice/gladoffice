@@ -250,6 +250,7 @@ export default {
   'Smaller file': 'Меньший размер файла',
   'Print & multi-page': 'Печать и многостраничность',
   'Re-editable .glad': 'Редактируемый .glad',
+  'Macros are not saved in this format.': 'В этом формате макросы не сохраняются.',
   Insert: 'Вставка',
   Edit: 'Правка',
   Arrange: 'Расположение',
@@ -1567,6 +1568,7 @@ export default {
   'Downloading the presentation converter… {percent}': 'Загрузка конвертера презентаций… {percent}',
   'Starting the presentation converter…': 'Запуск конвертера презентаций…',
   'Converting the presentation… {percent}': 'Преобразование презентации… {percent}',
+  'Opening slide {n} of {count}…': 'Открытие слайда {n} из {count}…',
   'The presentation conversion was cancelled.': 'Преобразование презентации отменено.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Для открытия файлов .ppt и .odp нужен офисный конвертер, который здесь недоступен.',
@@ -2960,4 +2962,24 @@ export default {
   'Status bar': 'Строка состояния',
   'Side panel': 'Боковая панель',
   'Move between the top bar and the editor': 'Переключиться между верхней панелью и редактором',
+  'Document properties…': 'Свойства документа…',
+  'Document properties': 'Свойства документа',
+  Fonts: 'Шрифты',
+  'Embed fonts': 'Внедрять шрифты',
+  'Fonts to embed': 'Шрифты для внедрения',
+  'Reading the fonts…': 'Чтение шрифтов…',
+  'This document uses no fonts that can be listed.':
+    'В документе не используются шрифты, которые можно показать в списке.',
+  'GladOffice font': 'Шрифт GladOffice',
+  'Embedded in this file': 'Внедрён в этот файл',
+  "Allow access to this device's fonts": 'Разрешить доступ к шрифтам на этом устройстве',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'Этот браузер не может читать установленные шрифты. Используйте Chrome, Edge или настольное приложение.',
+  'Drawn with a compatible font; not embedded': 'Отображается совместимым шрифтом (не внедрён)',
+  'Not installed on this device': 'Не установлен на этом устройстве',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* Вероятно, у этого шрифта нет открытой лицензии. Вы сами должны убедиться, что у вас есть право его внедрять.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'Некоторые шрифты можно внедрять только для просмотра, а некоторые нельзя внедрять совсем. В таких случаях Word и PowerPoint могут открыть файл только для чтения или не использовать шрифт.',
+  'Only the characters used': 'Только используемые символы',
 } satisfies Record<MessageKey, string>

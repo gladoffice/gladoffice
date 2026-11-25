@@ -495,6 +495,10 @@ export const id = {
   appOpenFailed: 'Tidak dapat membuka buku kerja.',
   appCsvCut:
     'Hanya sebagian file ini yang dibuka: satu sheet dapat memuat maksimal 1.048.576 baris dan 16.384 kolom.',
+  appGladsheetInvalid: 'Spreadsheet GladOffice ini tidak dapat dibaca: {details}',
+  appGladsheetReview:
+    'Buku kerja ini telah digabungkan di git. Periksa baris dan rumus berikut: {cells}. Saat Anda menyimpan buku kerja, item tersebut akan ditandai sebagai sudah diperiksa.',
+  appGladsheetReviewMore: '{cells} dan {n} lainnya',
   appPageSetupNeedsFile: 'Buka file XLSX dahulu — pengaturan halaman disimpan ke file.',
   appPageSetupRecorded: '{note} — simpan dengan ⌘S.',
   appOrientationPortrait: 'Orientasi: potret',

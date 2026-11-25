@@ -522,6 +522,10 @@ export const nl = {
   appOpenFailed: 'Kan de werkmap niet openen.',
   appCsvCut:
     'Slechts een deel van dit bestand is geopend: een blad kan maximaal 1.048.576 rijen en 16.384 kolommen bevatten.',
+  appGladsheetInvalid: 'Deze GladOffice-spreadsheet kan niet worden gelezen: {details}',
+  appGladsheetReview:
+    'Deze werkmap is in git samengevoegd. Controleer deze rijen en formules: {cells}. Bij het opslaan van de werkmap worden ze als gecontroleerd gemarkeerd.',
+  appGladsheetReviewMore: '{cells} en nog {n}',
   appPageSetupNeedsFile:
     'Open eerst een XLSX-bestand — de pagina-instelling wordt in het bestand opgeslagen.',
   appPageSetupRecorded: '{note} — sla op met ⌘S.',

@@ -476,3 +476,105 @@ it(
     expect(document.activeElement!.classList.contains('gladoffice-command-search-pulse')).toBe(true)
   },
 )
+
+/** What the shell offers the File menu for Save as <type> (shell.md, Save as type). */
+function offerSaveTypes(types: { id: string; label: string; labelEn?: string }[]) {
+  globalThis.gladofficeFileMenu = {
+    app: false,
+    fromTemplate: false,
+    openWith: [],
+    saveTypes: types,
+  }
+  dispose.push(() => {
+    globalThis.gladofficeFileMenu = undefined
+  })
+}
+const SAVE_TYPES = [
+  { id: 'docx', label: 'Word Document (.docx)' },
+  { id: 'md', label: 'Markdown (.md)' },
+  { id: 'gladdoc', label: 'GladOffice Document (.gladdoc)' },
+  { id: 'gladdoc_folder', label: 'GladOffice Document Folder (.gladdoc)' },
+]
+
+it(
+  'a Save as type entry is made for each type the shell offers, with its names, path and aliases',
+  { timeout: 30_000 },
+  async () => {
+    offerSaveTypes([
+      ...SAVE_TYPES,
+      // the interface language's name and the English one are both matched
+      { id: 'odt', label: 'OpenDocument-Text (.odt)', labelEn: 'OpenDocument Text (.odt)' },
+    ])
+    const view = editor()
+    await view.open()
+    const first = (query: string) => {
+      view.type(query)
+      return view.rows()[0]!
+    }
+    const name = (row: HTMLElement) =>
+      row.querySelector('.gladoffice-command-search-name')?.textContent
+    const path = (row: HTMLElement) =>
+      row.querySelector('.gladoffice-command-search-path')?.textContent
+    const word = first('save as word')
+    expect(name(word)).toBe('Save as Word Document (.docx)')
+    expect(path(word)).toBe('File › Save As…')
+    // the real File › Save As… row stays first for its own name
+    expect(name(first('save as'))).toBe('Save As…')
+    expect(path(view.rows()[0]!)).toBe('File')
+    // aliases: the words people type for a format (aliases/formats/en.ts)
+    expect(name(first('word'))).toBe('Save as Word Document (.docx)')
+    expect(name(first('markdown'))).toBe('Save as Markdown (.md)')
+    expect(name(first('folder'))).toBe('Save as GladOffice Document Folder (.gladdoc)')
+    expect(name(first('gladdoc'))).toMatch(/^Save as GladOffice Document/)
+    // the English name matches when the interface language's differs
+    expect(name(first('opendocument text'))).toBe('Save as OpenDocument-Text (.odt)')
+    // Run is offered: Save As… acts when clicked
+    expect(first('markdown').querySelector('.gladoffice-command-search-run')).not.toBeNull()
+  },
+)
+
+it(
+  'a type is listed only when the shell offers it: none for an editor with one type',
+  { timeout: 30_000 },
+  async () => {
+    const view = editor()
+    await view.open()
+    view.type('save as')
+    expect(view.rows().map((row) => row.textContent)).toEqual([expect.stringContaining('Save As…')])
+  },
+)
+
+it(
+  'showing a Save as type entry opens File › Save As and Run asks the shell for that type',
+  { timeout: 30_000 },
+  async () => {
+    offerSaveTypes(SAVE_TYPES)
+    const view = editor()
+    const asked: unknown[] = []
+    const listen = (event: Event) => asked.push((event as CustomEvent).detail)
+    window.addEventListener('gladoffice-save-as-request', listen)
+    dispose.push(() => window.removeEventListener('gladoffice-save-as-request', listen))
+    await view.open()
+    // Enter shows: the File menu opens, the real Save As… row takes the focus and pulses
+    view.type('markdown')
+    keyDown(view.field()!, { key: 'Enter' })
+    await until(() =>
+      expect(document.activeElement?.getAttribute('data-command')).toBe('file-menu.saveAs'),
+    )
+    expect(document.activeElement!.classList.contains('gladoffice-command-search-pulse')).toBe(true)
+    expect(
+      view.row.querySelector('.gladoffice-file-menu-trigger')?.getAttribute('aria-expanded'),
+    ).toBe('true')
+    expect(asked).toEqual([])
+    // Run (Shift+Enter) asks for the same Save As with the type
+    await view.open()
+    view.type('markdown')
+    keyDown(view.field()!, { key: 'Enter', shiftKey: true })
+    await until(() => expect(asked).toEqual([{ format: 'md' }]))
+    // the folder type keeps its id
+    await view.open()
+    view.type('folder')
+    keyDown(view.field()!, { key: 'Enter', shiftKey: true })
+    await until(() => expect(asked).toEqual([{ format: 'md' }, { format: 'gladdoc_folder' }]))
+  },
+)

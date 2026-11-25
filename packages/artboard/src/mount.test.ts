@@ -188,6 +188,7 @@ describe('mountEditor', () => {
       'Export design',
       'Print…',
       'Resize design',
+      'Document properties…',
       'Bulk create',
     ])
     const pick = (label: string) => {
@@ -211,6 +212,7 @@ describe('mountEditor', () => {
       ['Export design', 'export'],
       ['Print…', 'print'],
       ['Resize design', 'resize'],
+      ['Document properties…', 'document-properties'],
       ['Bulk create', 'bulk'],
     ] as const) {
       ui.dialog = null
@@ -637,6 +639,46 @@ describe('saving and the unsaved state', () => {
     handle.dispose()
   })
 
+  it('a long PowerPoint import shows the slide it is on over the loading screen', async () => {
+    const box = container()
+    const onOpeningProgress = vi.fn()
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    const seen: (string | null)[] = []
+    const status = () => box.querySelector('[role="status"]')
+    const ctx = context({
+      onOpeningProgress,
+      file: {
+        id: 'deck',
+        name: 'Deck.pptx',
+        bytes: new Uint8Array([80, 75]),
+        mimeType: 'application/pptx',
+        lastModified: 1,
+      } as OfficeFile,
+      fromPptx: async (_bytes, _name, progress) => {
+        // a quick first slide shows nothing: a small deck keeps the loading screen alone
+        progress?.(1, 3)
+        seen.push(status()?.textContent ?? null)
+        now += 300
+        progress?.(2, 3)
+        seen.push(status()?.textContent ?? null)
+        expect(status()?.querySelector('button')).toBeNull()
+        progress?.(3, 3)
+        seen.push(status()?.textContent ?? null)
+        return {
+          doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
+          report: { compat: [], items: [] },
+          loaded() {},
+          save: async () => ({ bytes: new Uint8Array([1]), skipped: 0 }),
+        }
+      },
+    })
+    await mountEditor(box, ctx)
+    expect(seen).toEqual([null, 'Opening slide 2 of 3…', 'Opening slide 3 of 3…'])
+    expect(onOpeningProgress.mock.calls).toEqual([[true], [false]])
+    expect(status()).toBeNull()
+  })
+
   it('an edit made while a pptx save is written stays unsaved and reaches the host', async () => {
     let release!: () => void
     const written: string[][] = []
@@ -801,6 +843,52 @@ describe('saving and the unsaved state', () => {
     }
   })
 
+  it('Save As pptx from a pptm writes no VBA project and pptm keeps it', async () => {
+    const { strFromU8, strToU8, unzipSync, zipSync } = await import('fflate')
+    const VBA = 'http://schemas.microsoft.com/office/2006/relationships/vbaProject'
+    // a .pptm as PowerPoint writes one: the VBA project, its relationship and content types
+    const pptm = zipSync({
+      '[Content_Types].xml': strToU8(
+        '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Default Extension="bin" ContentType="application/vnd.ms-office.vbaProject"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml"/></Types>',
+      ),
+      'ppt/presentation.xml': strToU8('<p:presentation/>'),
+      'ppt/_rels/presentation.xml.rels': strToU8(
+        `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId9" Type="${VBA}" Target="vbaProject.bin"/></Relationships>`,
+      ),
+      'ppt/vbaProject.bin': new Uint8Array([1, 2, 3]),
+    })
+    const ctx = context({
+      file: { id: 'd', name: 'Deck.pptm', bytes: pptm, mimeType: '', lastModified: 1 },
+      fromPptx: async () => ({
+        doc: {
+          ...createDocument({ width: 960, height: 540, name: 'Deck' }),
+          kind: 'deck' as const,
+        },
+        report: { compat: [], items: [] },
+        loaded() {},
+        save: async () => ({ bytes: pptm, skipped: 0 }),
+      }),
+    })
+    const handle = await mountEditor(container(), ctx)
+    expect(handle.saveFormats!().find((format) => format.id === 'pptx')?.notice).toBe('macros')
+    const pptx = await handle.save({ format: 'pptx' })
+    expect(pptx.name).toBe('Deck.pptx')
+    const parts = unzipSync(pptx.bytes)
+    expect(Object.keys(parts).some((name) => /vbaProject/i.test(name))).toBe(false)
+    expect(strFromU8(parts['[Content_Types].xml']!)).not.toMatch(/macroEnabled|vbaProject/)
+    // the macro-enabled type keeps them
+    const kept = await handle.save({ format: 'pptm' })
+    expect(Object.keys(unzipSync(kept.bytes))).toContain('ppt/vbaProject.bin')
+    // Export › Project file says the macros are not saved
+    expect(ui.macros).toBe(true)
+    const glad = await handle.exportAs!('glad')
+    expect((glad as { notices?: string[] }).notices).toContain(
+      'Macros are not saved in this format.',
+    )
+    handle.dispose()
+    expect(ui.macros).toBe(false)
+  })
+
   it('a slide or design text edit is captured as typed and stays open', async () => {
     const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
     const handle = await mountEditor(container(), ctx)
@@ -930,7 +1018,11 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
     const handle = await mountEditor(box, ctx)
     expect(seen).toEqual([{ from: 'ppt', progress: expect.stringContaining('50'), cancel: true }])
     expect(onOpeningProgress.mock.calls).toEqual([[true], [false]])
-    expect(fake.fromPptx).toHaveBeenCalledWith(new TextEncoder().encode('["title"]'), 'Old')
+    expect(fake.fromPptx).toHaveBeenCalledWith(
+      new TextEncoder().encode('["title"]'),
+      'Old',
+      expect.any(Function),
+    )
     expect(box.querySelector('[role="status"]')).toBeNull()
     // the tab names the file itself, and Save as type starts on its format
     expect(ctx.onTitle).toHaveBeenLastCalledWith('Old.ppt')

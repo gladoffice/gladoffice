@@ -76,6 +76,11 @@
       "text": "Een script op het hoogste niveau van een SVG-bestand wordt bij de tekening bewaard, maar nooit in de editor uitgevoerd. Bij het opslaan of exporteren krijg je daar een melding van. **Weergave › Voorbeeld met script uitvoeren** speelt de tekening met het script af in een eigen venster. Net als het voorbeeld van de originele animatie komt dit venster van een aparte GladOffice-site. Het heeft geen toegang tot de editorpagina of het netwerk en laadt afbeeldingen en lettertypen alleen uit het bestand zelf. Bij het openen verwijdert de editor gebeurtenishandlers en scripts die elders in de tekening staan en krijg je daarvan een melding."
     },
     {
+      "glyph": "file-code",
+      "title": "Geoptimaliseerde SVG",
+      "text": "Met **Geoptimaliseerde SVG** onder Exporteren maak je via SVGO een kleiner, gewoon SVG-bestand voor het web. Het bevat geen editormodel en gebruikt kortere getallen en paden. De animatie, titel en beschrijving blijven behouden. Je kunt de precisie instellen, meerdere optimalisatierondes en leesbare codeopmaak in- of uitschakelen en elke optimalisatie onder **Geavanceerd** aanpassen. De editor onthoudt je keuzes. Open je het bestand opnieuw, dan krijg je een gewone SVG zonder tijdlijn of botten."
+    },
+    {
       "glyph": "film",
       "title": "Video en GIF",
       "text": "Een animatie exporteert als MP4- of WebM-video, geanimeerde GIF of ZIP met PNG-frames, frame voor frame getekend vanuit dezelfde tijdlijn die je ziet."
@@ -96,7 +101,8 @@
       "h2": "Opslaan en exporteren",
       "paragraphs": [
         "Opslaan schrijft een gewone `.svg`. De animatie is CSS, dus een browser, webpagina of `<img>` speelt deze zonder scripts af. Het eigen model van de editor, met keyframes, versnellingen en vertragingen, laagnamen en botten, gaat mee in de metagegevens van het bestand.",
-        "Als een ander programma de tekening wijzigt, merkt de SVG-vectoreditor dat de afbeelding niet meer met het model overeenkomt. De editor leest dan de huidige tekening en meldt het als tijdlijnanimatie moest worden verwijderd."
+        "Als een ander programma of een samenvoeging in git de tekening zo wijzigt dat die niet meer overeenkomt met het model van de SVG-vectoreditor, opent de editor het model. Zo blijft de animatie behouden. De editor meldt dit. Kies in die melding **Toch de markup openen** om de tekening in de huidige staat in te lezen. Met Ongedaan maken ga je terug.",
+        "Het bestand wordt zo opgeslagen dat het geschikt is voor versiebeheer: één element per regel en in het model één veld per regel, in een vaste volgorde. Dezelfde tekening levert altijd dezelfde bytes op en git voegt wijzigingen aan verschillende vormen zonder conflicten samen."
       ]
     },
     {

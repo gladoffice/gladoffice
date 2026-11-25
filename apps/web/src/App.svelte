@@ -109,6 +109,15 @@
       notify(() => t('versionsLoadFailed', { error: messageForError(error) }), true)
     },
   )
+  // Inspect document loads the first time it opens (docs/spec/office-hidden-data.md, Editors)
+  const inspectDocument = lazyOnOpen(
+    () => !!ui.inspectDocument,
+    () => import('./components/HiddenDataDialog.svelte'),
+    (error) => {
+      ui.inspectDocument = undefined
+      notify(() => t('hiddenDataFailed', { error: messageForError(error) }), true)
+    },
+  )
   // The music library loads the first time it opens (docs/spec/music-library.md, Shell).
   const musicLibraryHost = lazyOnOpen(
     () => musicLibrary.open,
@@ -252,6 +261,7 @@
 {#if musicLibraryHost.component && musicLibrary.open}<musicLibraryHost.component />{/if}
 {#if libraryDialog.component && libraries.view}<libraryDialog.component />{/if}
 {#if versionHistory.component}<versionHistory.component />{/if}
+{#if inspectDocument.component}<inspectDocument.component />{/if}
 <CommandPalette bind:open={ui.paletteOpen} onAiSettings={() => (ui.aiOpen = true)} />
 
 <style>

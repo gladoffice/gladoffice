@@ -371,6 +371,21 @@ export default {
   'export.text.namesHint': 'Tệp nhỏ nhất. Có thể trông khác ở nơi thiếu phông chữ.',
   'export.text.notCarried':
     'Giữ dưới dạng tên phông chữ, nên thiết bị khác có thể hiển thị phông chữ khác: {fonts}',
+  'fontEmbed.list': 'Phông chữ cần nhúng',
+  'fontEmbed.reading': 'Đang đọc phông chữ…',
+  'fontEmbed.none': 'Tài liệu này không dùng phông chữ nào có thể hiển thị trong danh sách.',
+  'fontEmbed.hosted': 'Phông chữ của GladOffice',
+  'fontEmbed.stored': 'Đã nhúng trong tệp này',
+  'fontEmbed.device': 'Đã cài đặt trên thiết bị này',
+  'fontEmbed.allowAccess': 'Cho phép truy cập phông chữ trên thiết bị này',
+  'fontEmbed.noBrowserAccess':
+    'Trình duyệt này không đọc được phông chữ đã cài đặt. Hãy dùng Chrome, Edge hoặc ứng dụng dành cho máy tính.',
+  'fontEmbed.metricOnly': 'Hiển thị bằng phông chữ tương thích (không nhúng)',
+  'fontEmbed.missing': 'Chưa cài đặt trên thiết bị này',
+  'fontEmbed.star':
+    '* Phông chữ này có lẽ không có giấy phép mở. Bạn có trách nhiệm bảo đảm mình có quyền nhúng phông chữ này.',
+  'fontEmbed.starDetails':
+    'Một số phông chữ chỉ cho phép nhúng để xem hoặc không cho phép nhúng. Khi đó, Word và PowerPoint có thể mở tệp ở chế độ chỉ đọc hoặc không dùng phông chữ đó.',
 
   'toast.openFailed': 'Không thể mở tệp đó.',
   'toast.importLottieFailed': 'Không thể nhập tệp Lottie đó.',

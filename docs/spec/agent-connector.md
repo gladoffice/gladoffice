@@ -409,7 +409,9 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
   its failure too. `unsupported` is kept for what is never possible here: a wrong file
   type, a route that does not exist, AVIF output.
 - **Checkers** (`docs/sheet/design/music/audio check`, `slides audit`, `slides check`)
-  exit 0 with their findings and `detail.counts`; a script gates on `counts.error`.
+  exit 0 with their findings and `detail.counts`; a script gates on `counts.error`, or
+  passes `--fail-on error|warning|info` and the checker exits 5 when a finding reaches
+  that level, the output unchanged ([ai.md](ai.md#checks-for-scripts-and-ci-owner-decision-2026-11-24)).
 
 Every error code has exactly one exit code (`EXIT_CODES`, `packages/cli/src/result.ts`;
 a `CliError` takes its exit code from it, so a code never sits under two):
@@ -421,7 +423,9 @@ a `CliError` takes its exit code from it, so a code never sits under two):
 | 3 failed      | `conversion_failed`, `restart_required`                                                                                                                                                                                                                                                                                             |
 | 4 unavailable | `unavailable`, `live_unavailable`                                                                                                                                                                                                                                                                                                   |
 
-0 is success, `partial` included (the human output starts with `partial:`).
+0 is success, `partial` included (the human output starts with `partial:`). 5 is a
+checker run with `--fail-on` that found an issue at that level: the output is the success
+envelope with its findings, not an error.
 
 ### API version and features
 
@@ -509,8 +513,9 @@ field's description names); `errors`, each code with its exit code; `warning_cod
   required and an op that comes to need the app are **breaking**, and need `api` above the
   release's (`--released`, by default the base) and a new "Breaking" line in the
   CHANGELOG's Unreleased section; anything new that nothing has to send is **additive** and
-  needs an "Added" line; a name moved to `aliases` or `field_aliases`, annotations and the
-  derived sections need nothing. It exits 1 with the reasons. `test:affected` runs it when
+  needs an "Added" line; a name moved to `aliases` or `field_aliases`, annotations, the
+  derived sections and a changed `usage` or `description` text (help that names a new option;
+  coordinator decision, 2026-11-25) need nothing. It exits 1 with the reasons. `test:affected` runs it when
   the CLI, the op catalogues, the alias layer, the bridge protocol or the app control's
   catalogue change (`CONTRACT_SOURCES` in `tools/test-affected.mjs`).
 

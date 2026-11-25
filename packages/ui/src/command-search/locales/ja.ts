@@ -11,4 +11,5 @@ export default {
   unavailable: 'ここでは現在利用できません',
   runCommand: 'コマンドを実行',
   quickAccess: 'クイックアクセス',
+  saveAsType: '{format}として保存',
 } satisfies Record<keyof typeof en, string>

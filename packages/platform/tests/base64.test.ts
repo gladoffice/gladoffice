@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { blobToDataUrl, bytesToDataUrl, fromBase64, toBase64 } from '../src/base64'
+import { blobOf, blobToDataUrl, bytesToDataUrl, fromBase64, toBase64 } from '../src/base64'
 
 describe('base64', () => {
   it('encodes like Node, across the chunk boundary', () => {
@@ -20,6 +20,50 @@ describe('base64', () => {
       'data:image/png;base64,AQID+g==',
     )
     expect(bytesToDataUrl(new Uint8Array(), 'text/plain')).toBe('data:text/plain;base64,')
+  })
+
+  it("uses the engine's own base64 methods where it has them", () => {
+    const native = Uint8Array as unknown as { fromBase64?: unknown }
+    const proto = Uint8Array.prototype as unknown as { toBase64?: unknown }
+    const had = { from: native.fromBase64, to: proto.toBase64 }
+    const from = vi.fn((text: string) => new Uint8Array(Buffer.from(text, 'base64')))
+    const to = vi.fn(function (this: Uint8Array) {
+      return Buffer.from(this).toString('base64')
+    })
+    native.fromBase64 = from
+    proto.toBase64 = to
+    try {
+      expect(toBase64(new Uint8Array([1, 2, 3, 250]))).toBe('AQID+g==')
+      expect([...fromBase64('AQID+g==')]).toEqual([1, 2, 3, 250])
+      expect(from).toHaveBeenCalledOnce()
+      expect(to).toHaveBeenCalledOnce()
+    } finally {
+      if (had.from === undefined) delete native.fromBase64
+      else native.fromBase64 = had.from
+      if (had.to === undefined) delete proto.toBase64
+      else proto.toBase64 = had.to
+    }
+  })
+
+  it('decodes like Node without them, and refuses text that is not base64', () => {
+    for (const length of [0, 1, 2, 3, 255, 0x8000 + 1, 300_000]) {
+      const bytes = Uint8Array.from({ length }, (_, i) => (i * 131 + 7) & 0xff)
+      const text = Buffer.from(bytes).toString('base64')
+      const decoded = fromBase64(text)
+      expect(decoded).toBeInstanceOf(Uint8Array)
+      expect(Buffer.from(decoded).equals(Buffer.from(bytes))).toBe(true)
+      expect(toBase64(bytes)).toBe(text)
+    }
+    expect(() => fromBase64('not base64!')).toThrow()
+  })
+
+  it('blobOf reads base64 and percent-encoded data URLs byte for byte', async () => {
+    const png = await blobOf('data:image/png;base64,AQID+g==')
+    expect(png.type).toBe('image/png')
+    expect([...new Uint8Array(await png.arrayBuffer())]).toEqual([1, 2, 3, 250])
+    const svg = await blobOf('data:image/svg+xml,%3Csvg%3E%E2%9C%93%3C%2Fsvg%3E')
+    expect(svg.type).toBe('image/svg+xml')
+    expect(await svg.text()).toBe('<svg>✓</svg>')
   })
 })
 

@@ -40,6 +40,12 @@ export interface SearchCommand {
    * whose control does not ask first. Leave it out when unsure; a disabled command never runs.
    */
   direct?: boolean
+  /**
+   * A "Save as <type>" entry (docs/spec/command-search.md, Save as and export types): the
+   * type's id. Showing it is showing File › Save As…; Run asks the shell for that Save As
+   * with the type selected.
+   */
+  saveType?: string
 }
 
 /** An editor's adapter: its live commands and how to show one. */

@@ -371,6 +371,21 @@ export default {
   'export.text.namesHint': 'Nejmenší soubor. Tam, kde písmo chybí, může vypadat jinak.',
   'export.text.notCarried':
     'Ponecháno jako názvy písem, jiná zařízení proto mohou zobrazit jiné písmo: {fonts}',
+  'fontEmbed.list': 'Písma k vložení',
+  'fontEmbed.reading': 'Načítání písem…',
+  'fontEmbed.none': 'Dokument nepoužívá žádná písma, která lze zobrazit v seznamu.',
+  'fontEmbed.hosted': 'Písmo GladOffice',
+  'fontEmbed.stored': 'Vloženo do tohoto souboru',
+  'fontEmbed.device': 'Nainstalováno na tomto zařízení',
+  'fontEmbed.allowAccess': 'Povolit přístup k písmům na tomto zařízení',
+  'fontEmbed.noBrowserAccess':
+    'Tento prohlížeč neumí číst nainstalovaná písma. Použijte Chrome, Edge nebo aplikaci pro počítač.',
+  'fontEmbed.metricOnly': 'Zobrazeno kompatibilním písmem (nevloženo)',
+  'fontEmbed.missing': 'Na tomto zařízení není nainstalováno',
+  'fontEmbed.star':
+    '* Písmo pravděpodobně nemá otevřenou licenci. Ověřit si, že ho smíte vložit, je na vás.',
+  'fontEmbed.starDetails':
+    'Některá písma lze vložit jen pro zobrazení, jiná vůbec. Word a PowerPoint pak mohou soubor otevřít jen pro čtení nebo písmo nepoužít.',
 
   'toast.openFailed': 'Tento soubor se nepodařilo otevřít.',
   'toast.importLottieFailed': 'Tento soubor Lottie se nepodařilo importovat.',

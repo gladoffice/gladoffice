@@ -251,6 +251,7 @@ export default {
   'Smaller file': 'Kleiner bestand',
   'Print & multi-page': 'Afdrukken & meerdere pagina’s',
   'Re-editable .glad': 'Bewerkbaar .glad',
+  'Macros are not saved in this format.': 'Macro’s worden in deze indeling niet opgeslagen.',
   Insert: 'Invoegen',
   Edit: 'Bewerken',
   Arrange: 'Rangschikken',
@@ -1570,6 +1571,7 @@ export default {
   'Downloading the presentation converter… {percent}': 'Presentatieconverter downloaden… {percent}',
   'Starting the presentation converter…': 'Presentatieconverter starten…',
   'Converting the presentation… {percent}': 'Presentatie converteren… {percent}',
+  'Opening slide {n} of {count}…': 'Dia {n} van {count} wordt geopend…',
   'The presentation conversion was cancelled.': 'De presentatieconversie is geannuleerd.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Voor het openen van .ppt- en .odp-bestanden is de documentconverter nodig, die hier niet beschikbaar is.',
@@ -2971,4 +2973,25 @@ export default {
   'Status bar': 'Statusbalk',
   'Side panel': 'Zijpaneel',
   'Move between the top bar and the editor': 'Wisselen tussen de bovenbalk en de editor',
+  'Document properties…': 'Documenteigenschappen…',
+  'Document properties': 'Documenteigenschappen',
+  Fonts: 'Lettertypen',
+  'Embed fonts': 'Lettertypen insluiten',
+  'Fonts to embed': 'In te sluiten lettertypen',
+  'Reading the fonts…': 'Lettertypen worden gelezen…',
+  'This document uses no fonts that can be listed.':
+    'Dit document gebruikt geen lettertypen die hier kunnen worden vermeld.',
+  'GladOffice font': 'GladOffice-lettertype',
+  'Embedded in this file': 'Ingesloten in dit bestand',
+  "Allow access to this device's fonts": 'Toegang tot lettertypen op dit apparaat toestaan',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'Deze browser kan geïnstalleerde lettertypen niet lezen. Gebruik Chrome, Edge of de desktop-app.',
+  'Drawn with a compatible font; not embedded':
+    'Weergegeven met een compatibel lettertype (niet ingesloten)',
+  'Not installed on this device': 'Niet geïnstalleerd op dit apparaat',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* Dit lettertype heeft waarschijnlijk geen open licentie. Je moet zelf nagaan of je het mag insluiten.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'Sommige lettertypen mogen alleen voor weergave worden ingesloten, andere helemaal niet. Word en PowerPoint kunnen het bestand dan als alleen-lezen openen of het lettertype niet gebruiken.',
+  'Only the characters used': 'Alleen de gebruikte tekens',
 } satisfies Record<MessageKey, string>
