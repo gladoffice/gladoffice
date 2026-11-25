@@ -1,40 +1,139 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { getNumfmtParseValueFilter, isRealNum } from '@univerjs/core'
 import {
+  ArrayValueObject,
+  ErrorType,
+  NullValueObject,
+  ErrorValueObject,
   functionDate,
   functionText,
   IFunctionService,
   NumberValueObject,
   StringValueObject,
+  type BaseReferenceObject,
   type BaseValueObject,
   type BaseFunction,
   type FUNCTION_NAMES_DATE,
 } from '@univerjs/engine-formula'
-import { isCalendarDatePattern } from '@gladoffice/sheets-core/number-format'
+import { formatCellValue } from '@gladoffice/sheets-core/number-format'
 import type { UniverRuntime } from './univer-state'
 
-const [BuiltinText] = (functionText as [new (name: string) => BaseFunction, string][]).find(
-  ([, name]) => name === 'TEXT',
-)!
+/** A function class of Univer's own. */
+export type Builtin = new (name: string) => BaseFunction
 
-/// TEXT formats a calendar date in the workbook's epoch, as the grid shows it, and a
-/// logical value as the text TRUE/FALSE so a text section applies (Univer returned the
-/// logical value itself).
+/** Univer's own class of a function, from one of its `function*` lists. */
+export const builtin = (list: unknown, name: string): Builtin =>
+  (list as [Builtin, string][]).find(([, builtinName]) => builtinName === name)![0]
+
+const BuiltinText = builtin(functionText, 'TEXT')
+const BuiltinIsoWeekNum = builtin(functionDate, 'ISOWEEKNUM')
+
+/**
+ * Applies `each` to the arguments element by element, broadcasting a single row, column or value
+ * against arrays as Excel does; a 1x1 result is the value itself.
+ */
+export function elementwise(
+  args: readonly BaseValueObject[],
+  each: (...values: BaseValueObject[]) => BaseValueObject,
+): BaseValueObject {
+  const arrays = args.filter((arg) => arg.isArray()) as ArrayValueObject[]
+  if (arrays.length === 0) return each(...args)
+  const rows = Math.max(...arrays.map((arg) => arg.getRowCount()))
+  const columns = Math.max(...arrays.map((arg) => arg.getColumnCount()))
+  const at = (arg: BaseValueObject, row: number, column: number): BaseValueObject => {
+    if (!arg.isArray()) return arg
+    const array = arg as ArrayValueObject
+    const r = array.getRowCount() === 1 ? 0 : row
+    const c = array.getColumnCount() === 1 ? 0 : column
+    return (
+      (r < array.getRowCount() && c < array.getColumnCount() ? array.get(r, c) : null) ??
+      ErrorValueObject.create(ErrorType.NA)
+    )
+  }
+  const values = Array.from({ length: rows }, (_, row) =>
+    Array.from({ length: columns }, (_, column) =>
+      each(...args.map((arg) => at(arg, row, column))),
+    ),
+  )
+  if (rows === 1 && columns === 1) return values[0]![0]!
+  return arrayOf(values)
+}
+
+/** An array result of rows of values. */
+export function arrayOf(rows: BaseValueObject[][]): ArrayValueObject {
+  return ArrayValueObject.create({
+    calculateValueList: rows,
+    rowCount: rows.length,
+    columnCount: rows[0]?.length ?? 0,
+    unitId: '',
+    sheetId: '',
+    row: -1,
+    column: -1,
+  } as unknown as Parameters<typeof ArrayValueObject.create>[0])
+}
+
+/** The first value of an argument: a reference's top-left cell, an array's first element. */
+export function firstValue(value: BaseValueObject): BaseValueObject {
+  const top = value.isReferenceObject?.()
+    ? (value as unknown as BaseReferenceObject).toArrayValueObject().get(0, 0)
+    : value.isArray()
+      ? (value as ArrayValueObject).get(0, 0)
+      : value
+  return top ?? NullValueObject.create()
+}
+
+/// TEXT formats with the grid's own formatter (sheets-core's number-format: Excel's corrections
+/// to numfmt, the workbook's date system), with spaces where the grid lays out padding. A logical
+/// value is formatted as the text TRUE/FALSE, so a text section applies.
 function textExecutor(is1904: () => boolean): BaseFunction {
   return new (class extends BuiltinText {
     override calculate(value: BaseValueObject, format: BaseValueObject): BaseValueObject {
-      const pattern = `${format.getValue()}`
-      const shift = is1904() && !format.isArray() && isCalendarDatePattern(pattern)
-      const convert = (v: BaseValueObject) =>
-        v.isBoolean()
-          ? StringValueObject.create(v.getValue() ? 'TRUE' : 'FALSE')
-          : shift && v.isNumber()
-            ? NumberValueObject.create(+v.getValue() + 1462)
-            : v
-      const input = value.isArray() ? value.map(convert) : convert(value)
-      return super.calculate(input, format) as BaseValueObject
+      if (value.isError()) return value
+      if (format.isError()) return format
+      return elementwise([value, format], (text, pattern) => {
+        if (text.isError()) return text
+        if (pattern.isError()) return pattern
+        if (pattern.isBoolean()) return ErrorValueObject.create(ErrorType.VALUE)
+        const code = pattern.isNull() ? '' : `${pattern.getValue()}`
+        let input: number | string
+        if (text.isBoolean()) input = text.getValue() ? 'TRUE' : 'FALSE'
+        else if (text.isNull()) input = 0
+        else if (text.isNumber()) input = +text.getValue()
+        else {
+          const raw = `${text.getValue()}`
+          const parsed = isRealNum(raw) ? null : getNumfmtParseValueFilter(raw)
+          input = isRealNum(raw) ? Number(raw) : typeof parsed?.v === 'number' ? parsed.v : raw
+        }
+        if (code === '') return StringValueObject.create('')
+        return StringValueObject.create(formatCellValue(code, input, { date1904: is1904() }))
+      })
     }
   })('TEXT')
+}
+
+/// The ISO 8601 week of a 1900-system serial: the week (Monday to Sunday) whose Thursday falls in
+/// the year, week 1 holding 4 January.
+function isoWeek(serial: number): number {
+  const day = Math.floor(serial)
+  // serial 60 is Excel's 29 February 1900, which never was
+  const date = new Date(Date.UTC(1899, 11, 30) + (day < 61 ? day + 1 : day) * 86_400_000)
+  const thursday = new Date(date)
+  thursday.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7) + 3)
+  const yearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1)
+  return Math.floor((thursday.getTime() - yearStart) / 86_400_000 / 7) + 1
+}
+
+/// ISOWEEKNUM, and WEEKNUM with return type 21, is the ISO week (Univer's ran past 53 in the first
+/// days of a year); a text date goes through Univer's own parsing.
+function isoWeekOf(serial: BaseValueObject, fallback: BaseFunction): BaseValueObject {
+  return elementwise([serial], (value) => {
+    if (value.isError()) return value
+    if (!value.isNumber() && !value.isNull()) return fallback.calculate(value) as BaseValueObject
+    const number = value.isNull() ? 0 : +value.getValue()
+    if (number < 0) return ErrorValueObject.create(ErrorType.NUM)
+    return NumberValueObject.create(isoWeek(number))
+  })
 }
 
 // Convert at the date-function boundary (and TEXT); arithmetic and stored serials keep their epoch.
@@ -43,6 +142,7 @@ export function installDateFunctions(
   is1904: () => boolean,
 ): { dispose(): void } {
   const service = runtime.univer.__getInjector().get(IFunctionService)
+  const iso = new BuiltinIsoWeekNum('ISOWEEKNUM')
   const dates = functionDate as [
     new (name: FUNCTION_NAMES_DATE) => BaseFunction,
     FUNCTION_NAMES_DATE,
@@ -77,7 +177,15 @@ export function installDateFunctions(
             if (normalized[holiday])
               normalized[holiday] = normalized[holiday].plus(NumberValueObject.create(offset))
           }
-          const result = super.calculate(...normalized) as BaseValueObject
+          const kind = normalized[1]?.isArray()
+            ? (normalized[1] as ArrayValueObject).get(0, 0)
+            : normalized[1]
+          const result = (
+            name === 'ISOWEEKNUM' ||
+            (name === 'WEEKNUM' && kind?.isNumber() && Math.floor(+kind.getValue()) === 21)
+              ? isoWeekOf(normalized[0]!, iso)
+              : super.calculate(...normalized)
+          ) as BaseValueObject
           if (result.isError()) return result
           if (
             name === 'YEARFRAC' &&

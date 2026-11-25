@@ -7,7 +7,8 @@
  *
  * - `recalculate`: Univer's formula engine (`engine-formula`, `sheets`, `sheets-formula`) as the
  *   editor configures it, with its patches that change what a formula computes (RATE, the date
- *   functions, MINIFS and MAXIFS, the criteria cache, the lexer, null results, CELL("filename")).
+ *   functions and TEXT, MINIFS and MAXIFS, the criteria cache, the lexer, null results,
+ *   CELL("filename"), 3D and union references, `formula-excel-fixes.ts`, `formula-extra-functions.ts`).
  *   A formula the editor keeps the cached value of (a function Univer lacks, an array master with a
  *   cache) is installed as that value, as `univer-sync/worksheet-patch.ts` does; the others are
  *   installed with their cached value and recalculated in one forced pass, as the editor does once a
@@ -42,6 +43,14 @@ import { FORMULA_MODE_MAX_CELLS } from '../../apps/sheets/src/renderer/app-const
 import { installCellFilenameFunction } from '../../apps/sheets/src/renderer/cell-function'
 import { installCriteriaCompareCacheFix } from '../../apps/sheets/src/renderer/criteria-compare-cache'
 import { installDateFunctions } from '../../apps/sheets/src/renderer/formula-functions'
+import { installSheetRangeReferences } from '../../apps/sheets/src/renderer/formula-3d-reference'
+import { installFormulaExcelFixes } from '../../apps/sheets/src/renderer/formula-excel-fixes'
+import { installExtraFunctions } from '../../apps/sheets/src/renderer/formula-extra-functions'
+import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
+import {
+  MINIMUM_SHEET_COLUMN_COUNT,
+  MINIMUM_SHEET_ROW_COUNT,
+} from '../../apps/sheets/src/renderer/univer-sync/load'
 import { isPlainArithmeticFormula } from '../../apps/sheets/src/renderer/formula-cached-fallback'
 import { installFormulaLexerFix } from '../../apps/sheets/src/renderer/formula-lexer-fix'
 import { installFormulaNullResultFix } from '../../apps/sheets/src/renderer/formula-null-result'
@@ -51,8 +60,8 @@ import {
   formatForMeasure,
   formatGeneral,
   fixFormattedValue,
-  isCalendarDatePattern,
 } from '../../apps/sheets/src/renderer/numfmt-fix'
+import { isCalendarDatePattern } from '@gladoffice/sheets-core/number-format'
 import { installSupportedFunctionProbe } from '../../apps/sheets/src/renderer/function-registry-probe'
 import {
   cachedFormulaCellData,
@@ -124,8 +133,9 @@ function waitForCalculation(commandService, timeoutMs) {
 
 /**
  * Recalculates the formula cells of a workbook as the editor does on open.
- * `sheets`: `[{ name, cells: [{ row, column, value, formula?, arrayRef? }] }]` (`value` the file's
- * value or, for a formula, its cached one); `definedNames`: the engine's `[{ name, formula, sheetIndex? }]`.
+ * `sheets`: `[{ name, hiddenRows?, pivots?, cells: [{ row, column, value, formula?, arrayRef? }] }]`
+ * (`value` the file's value or, for a formula, its cached one; `pivots` the XML of each PivotTable
+ * part and its cache, `{ table, cache }`); `definedNames`: the engine's `[{ name, formula, sheetIndex? }]`.
  * Resolves with `{ results, kept, unsupported }`: `results` maps a formula cell's key to
  * `{ kind: 'kept' | 'computed', raw, shown }` (`raw` Univer's answer in the engine's shape, `shown`
  * what the editor shows after its cached-value fallback), `unsupported` the functions Univer lacks.
@@ -154,7 +164,16 @@ export async function recalculate({
       installIfsEmptySetFix(runtime),
       installRateFallback(runtime),
       installDateFunctions(runtime, () => date1904),
+      installSheetRangeReferences(runtime),
+      // FORMULATEXT reads a kept cell's formula from the file, as the editor's formula index does
+      installFormulaExcelFixes(runtime, (sheetId, row, column) =>
+        keptFormulas.get(`${sheetId}\u0000${row}\u0000${column}`),
+      ),
       installCellFilenameFunction(runtime, () => path),
+      installExtraFunctions(runtime, {
+        path: () => path,
+        pivots: (sheetId) => pivots.get(sheetId) ?? [],
+      }),
       installSupportedFunctionProbe(runtime),
     )
     const injector = univer.__getInjector()
@@ -177,11 +196,23 @@ export async function recalculate({
 
     const cached = new Map()
     const kept = new Set()
+    const keptFormulas = new Map()
+    const pivots = new Map()
     const sheetData = {}
     const sheetOrder = []
     sheets.forEach((sheet, index) => {
       const id = `sheet-${run}-${index}`
       sheetOrder.push(id)
+      pivots.set(
+        id,
+        (sheet.pivots ?? []).flatMap(({ table, cache }) => {
+          try {
+            return [parsePivotDefinition(table, cache)]
+          } catch {
+            return []
+          }
+        }),
+      )
       const cellData = {}
       let rows = 1
       let columns = 1
@@ -197,6 +228,7 @@ export async function recalculate({
         cached.set(key(sheet.name, cell.row, cell.column), cell.value)
         if (formulaCellKeepsCache(cell_)) {
           kept.add(key(sheet.name, cell.row, cell.column))
+          keptFormulas.set(`${id}\u0000${cell.row}\u0000${cell.column}`, cell.formula)
           row[cell.column] = plainCell(cell.value)
         } else {
           row[cell.column] = cachedFormulaCellData(cell.formula, cell.value)
@@ -205,9 +237,11 @@ export async function recalculate({
       sheetData[id] = {
         id,
         name: sheet.name,
-        rowCount: rows + 1,
-        columnCount: columns + 1,
+        rowCount: Math.max(MINIMUM_SHEET_ROW_COUNT, rows + 1),
+        columnCount: Math.max(MINIMUM_SHEET_COLUMN_COUNT, columns + 1),
         cellData,
+        // the editor loads a hidden row as hidden; AGGREGATE and SUBTOTAL skip it
+        rowData: Object.fromEntries((sheet.hiddenRows ?? []).map((row) => [row, { hd: 1 }])),
       }
     })
     univer.createUnit(UniverInstanceType.UNIVER_SHEET, {

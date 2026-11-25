@@ -19,8 +19,12 @@ corpus tools of [`tools/corpus`](../corpus/README.md).
 2. **Formulas.** Every formula cell is recomputed and compared with the value Excel cached in the file,
    by one of two engines (`--engine`):
    - `univer` (the default) is **the editor's**: Univer's formula engine, headless, with the editor's own
-     patches (RATE, the date functions, MINIFS and MAXIFS, the criteria cache, the lexer, null results,
-     `CELL("filename")`) and its rules for what the grid shows. `univer-editor.mjs` imports those modules
+     patches (RATE, the date functions and TEXT, MINIFS and MAXIFS, the criteria cache, the lexer, null
+     results, `CELL("filename")`, 3D and union references, the Excel fixes of `formula-excel-fixes.ts` and
+     the functions of `formula-extra-functions.ts`) and its rules for what the grid shows. The sheets are
+     sized as the editor sizes them (at least A1:Z1000), hidden rows are hidden (AGGREGATE and SUBTOTAL
+     skip them), FORMULATEXT of a kept cell reads the file's formula, and GETPIVOTDATA reads the file's
+     PivotTable parts. `univer-editor.mjs` imports those modules
      from `apps/sheets/src/renderer` and `univer.mjs` bundles them with esbuild (once per run, into the run
      folder; Node cannot load Univer's packages unbundled). A workbook of up to `FORMULA_MODE_MAX_CELLS`
      (50,000) grid cells is recalculated in one forced pass, as the editor does once it has loaded it;
@@ -125,6 +129,9 @@ node tools/sheets-fidelity/run.mjs --flag sharedFormula --limit 20 --out sf
 # the report again (it is written at the end of every run; a run name or a path)
 node tools/sheets-fidelity/report.mjs s500 --worst 50
 ```
+
+`FIDELITY_EXAMPLES=N` keeps up to N example cells per file in `results.jsonl` (default 12), for a
+look at every mismatch of a few files.
 
 Run folders are under `../tmp/sheets-fidelity` next to the main checkout (`FIDELITY_TMP` moves
 them). `--help` lists every option. The ones that matter: `--engine univer|ironcalc` (what recomputes

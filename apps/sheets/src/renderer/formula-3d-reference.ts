@@ -4,7 +4,8 @@
  * every sheet from Sheet1 to Sheet4 in tab order; Univer's lexer has no 3D reference
  * and read only the first sheet. The engine's lexer service (the one evaluation and
  * dependency tracking go through) gets the formula with each 3D argument expanded to one
- * argument per sheet; the cell, the formula bar and the file keep the 3D form.
+ * argument per sheet; the cell, the formula bar and the file keep the 3D form. A union
+ * argument (`SUM((B2:B3,C4:C5))`), which the lexer lacks too, reads as its parts the same way.
  */
 import { IUniverInstanceService, UniverInstanceType, type Workbook } from '@univerjs/core'
 import {
@@ -48,6 +49,99 @@ export function expandSheetRangeReferences(formula: string, sheetNames: readonly
   )
 }
 
+/// Functions that read every reference argument alike, so a union argument `(A1:A3,C5)` reads
+/// as its parts (Excel's union operator, which Univer's lexer lacks).
+const UNION_READERS = new Set(
+  'SUM COUNT COUNTA AVERAGE AVERAGEA MIN MINA MAX MAXA PRODUCT SUMSQ MEDIAN MODE MODE.SNGL STDEV STDEV.S STDEV.P STDEVA STDEVP STDEVPA VAR VAR.S VAR.P VARA VARP VARPA AVEDEV DEVSQ GEOMEAN HARMEAN KURT SKEW'.split(
+    ' ',
+  ),
+)
+/// Functions whose result is a reference, so they may stand in a union.
+const REFERENCE_FUNCTIONS = /^(?:INDEX|OFFSET|INDIRECT|IF|IFS|CHOOSE|SWITCH|XLOOKUP)\(/i
+const REFERENCE_PART = new RegExp(
+  String.raw`^(?:(?:'(?:[^']|'')+'|${NAME})!)?\$?(?:${REF})$|^${NAME}$`,
+  'iu',
+)
+
+/// The index past the bracket that closes the one at `open`; strings and quoted names skipped.
+function closing(formula: string, open: number): number {
+  let depth = 0
+  for (let index = open; index < formula.length; index += 1) {
+    const character = formula[index]
+    if (character === '"' || character === "'") {
+      const end = formula.indexOf(character, index + 1)
+      if (end === -1) return -1
+      index = end
+    } else if (character === '(') depth += 1
+    else if (character === ')' && --depth === 0) return index + 1
+  }
+  return -1
+}
+
+/// The parts of `text` between its top-level commas.
+function topLevelParts(text: string): string[] {
+  const parts: string[] = []
+  let start = 0
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index]
+    if (character === '(') index = closing(text, index) - 1
+    else if (character === '"' || character === "'") index = text.indexOf(character, index + 1)
+    else if (character === ',') {
+      parts.push(text.slice(start, index))
+      start = index + 1
+    }
+    if (index < 0) return [text]
+  }
+  parts.push(text.slice(start))
+  return parts
+}
+
+/// A union's references, nested unions flattened; null when a part is not a reference.
+function unionParts(argument: string): string[] | null {
+  const text = argument.trim()
+  if (!text.startsWith('(') || closing(text, 0) !== text.length) return null
+  const parts = topLevelParts(text.slice(1, -1)).map((part) => part.trim())
+  const flat: string[] = []
+  for (const part of parts) {
+    const nested = unionParts(part)
+    if (nested) flat.push(...nested)
+    else if (
+      REFERENCE_PART.test(part) ||
+      (REFERENCE_FUNCTIONS.test(part) && closing(part, part.indexOf('(')) === part.length)
+    )
+      flat.push(part)
+    else return null
+  }
+  return flat
+}
+
+/// `SUM((B2:B3,C4:C5))` reads as `SUM(B2:B3,C4:C5)`: a union argument of a function that reads
+/// all its references alike becomes one argument per part. Anything else is left to the engine.
+export function flattenUnionArguments(formula: string): string {
+  if (!formula.includes('((') && !/,\s*\(/.test(formula)) return formula
+  const call = /([A-Za-z][A-Za-z0-9.]*)\(/g
+  let out = ''
+  let copied = 0
+  for (let match = call.exec(formula); match; match = call.exec(formula)) {
+    const open = match.index + match[1]!.length
+    if (open < copied) continue
+    const before = formula.slice(copied, match.index)
+    if ((before.match(/"/g)?.length ?? 0) % 2 === 1) continue
+    if (!UNION_READERS.has(match[1]!.toUpperCase())) continue
+    const end = closing(formula, open)
+    if (end === -1) continue
+    const args = topLevelParts(formula.slice(open + 1, end - 1))
+    const flattened = args.map((arg) => {
+      const parts = unionParts(arg)
+      return parts && parts.length > 1 ? parts.join(',') : flattenUnionArguments(arg)
+    })
+    out += formula.slice(copied, open + 1) + flattened.join(',') + ')'
+    copied = end
+    call.lastIndex = end
+  }
+  return out + formula.slice(copied)
+}
+
 export function installSheetRangeReferences(runtime: UniverRuntime): { dispose(): void } {
   const injector = runtime.univer.__getInjector()
   const lexer = injector.get(Lexer)
@@ -63,7 +157,7 @@ export function installSheetRangeReferences(runtime: UniverRuntime): { dispose()
   lexer.treeBuilder = function (formula: string, transformSuffix?: boolean) {
     const has3d = formula.includes('!') && formula.includes(':')
     const expanded = has3d ? expandSheetRangeReferences(formula, sheetNames()) : formula
-    return original.call(this, expanded, transformSuffix)
+    return original.call(this, flattenUnionArguments(expanded), transformSuffix)
   }
   return {
     dispose() {

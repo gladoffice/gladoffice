@@ -202,7 +202,7 @@ export function rootCauses(cells, own = () => false) {
   return cells.filter((cell) => isCause(cell.kind) && (own(cell) || !inherits(cell)))
 }
 
-const EXAMPLES_PER_FILE = 12
+const EXAMPLES_PER_FILE = Number(process.env.FIDELITY_EXAMPLES) || 12
 const SHORT = 160
 const clip = (value) => {
   const text = typeof value === 'string' ? value : JSON.stringify(value)
