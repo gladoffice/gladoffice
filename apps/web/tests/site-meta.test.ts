@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Site metadata (docs/spec/architecture.md, Site metadata): JSON-LD, sitemap, llms.txt,
-// agents.md and the .glad JSON Schema.
+// and the .glad JSON Schema (agents.md: agents-md.test.ts).
 import { describe, expect, it } from 'vitest'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -12,10 +12,7 @@ import {
   flaglessPattern,
   gladSchema,
 } from '../../../packages/artboard/src/export/glad-schema'
-import { checkDesign } from '../../../packages/artboard/src/agent/validate'
-import { SHAPES } from '../../../packages/artboard/src/data/shapes'
 import { docKindFor } from '../../../packages/artboard/src/utils/pages'
-import fontManifest from '@gladoffice/fonts/hosted/manifest.json'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
   DEFAULT_SITE_URL,
@@ -374,99 +371,6 @@ describe('.glad JSON Schema', () => {
     },
     60_000,
   )
-})
-
-describe('agents.md', () => {
-  const text = readFileSync(resolve('public/agents.md'), 'utf8')
-  const examples = [...text.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => m[1]!)
-  const ajv = new Ajv2020({ strict: true, allowUnionTypes: true })
-  const validate = ajv.compile(gladSchema())
-
-  it('every agents.md example opens, and each full example passes the validator', () => {
-    expect(examples.length).toBe(5)
-    for (const example of examples) {
-      const doc = parseGladOfficeFile(example)
-      expect(validate(JSON.parse(example)), ajv.errorsText(validate.errors)).toBe(true)
-      if (!/"kind"/.test(example)) continue
-      expect(checkDesign(doc).errors, doc.name).toEqual([])
-    }
-    const kinds = examples.map((example) => JSON.parse(example).kind)
-    expect(kinds).toEqual(['design', 'deck', 'site', 'app', undefined])
-  })
-
-  it("agents.md groups place their children in the group's own coordinates", () => {
-    type El = { x: number; y: number; width: number; height: number; children?: El[] }
-    const groups: El[] = []
-    const walk = (els: El[]) =>
-      els.forEach((el) => (el.children ? (groups.push(el), walk(el.children)) : undefined))
-    for (const example of examples)
-      for (const page of (JSON.parse(example).pages ?? []) as { elements: El[] }[])
-        walk(page.elements)
-    expect(groups.length).toBeGreaterThan(0)
-    // the canvas draws a child at the group's position plus its own: it must lie in the box
-    for (const g of groups)
-      for (const c of g.children!) {
-        expect(c.x).toBeGreaterThanOrEqual(0)
-        expect(c.y).toBeGreaterThanOrEqual(0)
-        expect(c.x + c.width).toBeLessThanOrEqual(g.width)
-        expect(c.y + c.height).toBeLessThanOrEqual(g.height)
-      }
-    expect(text).toMatch(/children[^.]*relative to the group/i)
-  })
-
-  it('the shortest agents.md file opens with the defaults it names', () => {
-    const doc = parseGladOfficeFile(examples.at(-1)!)
-    expect(doc.pages[0]!.elements[0]).toMatchObject({
-      fontFamily: 'Inter',
-      fontWeight: 400,
-      color: '#000000',
-      lineHeight: 1.25,
-      letterSpacing: 0,
-      rotation: 0,
-      opacity: 1,
-    })
-  })
-
-  it('agents.md names only fonts, shapes, effects and transitions GladOffice has', () => {
-    const ticks = (from: string, to: string) => {
-      const part = text.slice(text.indexOf(from), text.indexOf(to, text.indexOf(from)))
-      return [...part.matchAll(/`([^`]+)`/g)].map((m) => m[1]!)
-    }
-    const families = (fontManifest as { families: Record<string, unknown> }).families
-    const fonts = ticks('Safe choices:', 'A family that')
-    expect(fonts.length).toBeGreaterThan(8)
-    for (const font of fonts) expect(families[font], font).toBeDefined()
-    const shapes = ticks('`shapeId` (', 'and more').slice(1)
-    expect(shapes.length).toBeGreaterThan(5)
-    const ids = new Set(SHAPES.map((shape) => shape.id))
-    for (const shape of shapes) expect(ids.has(shape), shape).toBe(true)
-    // an effect or a transition the reader does not know would be dropped on opening
-    const effects = ticks('Entrance\neffects:', 'An effect')
-    const transitions = ticks("a slide's transition: `{", '|\n')
-      .slice(1)
-      .filter((word) => /^[a-z-]+$/.test(word))
-    expect(effects.length).toBeGreaterThan(5)
-    expect(transitions.length).toBeGreaterThan(5)
-    const deck = JSON.parse(examples[1]!)
-    const body = deck.pages[1].elements[1]
-    deck.pages = [
-      ...effects.map((effect, n) => ({
-        id: `e${n}`,
-        background: '#ffffff',
-        elements: [{ ...body, animation: { ...body.animation, effect } }],
-      })),
-      ...transitions.map((effect, n) => ({
-        id: `t${n}`,
-        background: '#ffffff',
-        transition: { effect, duration: 500 },
-        elements: [],
-      })),
-    ]
-    const doc = parseGladOfficeFile(JSON.stringify(deck))
-    expect(
-      doc.pages.map((page) => page.elements[0]?.animation?.effect ?? page.transition?.effect),
-    ).toEqual([...effects, ...transitions])
-  })
 })
 
 describe('head tags', () => {

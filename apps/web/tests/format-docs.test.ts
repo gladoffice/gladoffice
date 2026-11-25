@@ -15,6 +15,7 @@ import { GLAD_DEFAULTS } from '@gladoffice/artboard/export/glad-defaults'
 import { DOC_FIELDS, ELEMENT_FIELDS, PAGE_FIELDS } from '@gladoffice/artboard/export/glad-fields'
 import { readGlad, writeGlad } from '@gladoffice/artboard/export/glad-package'
 import {
+  APP_FIELDS,
   GLAD_DOC_KINDS,
   GLAD_ELEMENT_TYPES,
   GLAD_SCHEMA_VERSION,
@@ -43,18 +44,45 @@ const rows = (heading: string) =>
 const code = (cell: string) => /^`(.*)`$/.exec(cell)?.[1] ?? cell
 
 const bytes = (text: string) => new TextEncoder().encode(text)
-const [minimal, worked] = fenced('json') as [string, string]
+/** a section's JSON files: each fenced block after the line that names its file */
+const jsonFiles = (heading: string): Record<string, string> =>
+  Object.fromEntries(
+    [...section(heading).matchAll(/`([a-z0-9/-]+\.json)`[^\n]*:\n\n```json\n([\s\S]*?)```/g)].map(
+      (m) => [m[1]!, m[2]!],
+    ),
+  )
+const minimal = jsonFiles('## A minimal file')
+const worked = jsonFiles('## A worked example')
 const picture = bytes(fenced('svg')[0]!)
 const pictureName = /`(media\/[0-9a-f]{16}\.svg)`/.exec(section('## A worked example'))![1]!
 
-/** a package as the page lays it out: stored mimetype and kind, deflated document */
-function packageOf(json: string, media: Record<string, Uint8Array> = {}): Uint8Array {
-  const kind = (JSON.parse(json) as { kind?: string }).kind
+/** a package as the page lays it out: stored mimetype and kind, then the files by name */
+function packageOf(json: Record<string, string>, media: Record<string, Uint8Array> = {}) {
+  const kind = (JSON.parse(json['document.json']!) as { kind?: string }).kind
   const files: Zippable = { mimetype: [bytes(GLADOFFICE_MIME), { level: 0 }] }
   if (kind) files.kind = [bytes(kind), { level: 0 }]
-  files['document.json'] = [bytes(json), { level: 6 }]
-  for (const [name, data] of Object.entries(media)) files[name] = [data, { level: 6 }]
+  const named = { ...Object.fromEntries(Object.entries(json).map(([n, t]) => [n, bytes(t)])), ...media }
+  for (const name of Object.keys(named).sort()) files[name] = [named[name]!, { level: 6 }]
   return zipSync(files)
+}
+
+/** the schema's check of a document.json and of a page file */
+function schemaChecks() {
+  const ajv = new Ajv2020({ strict: true, allowUnionTypes: true })
+  ajv.addSchema(gladSchema('https://x/glad.json'))
+  return {
+    document: ajv.getSchema('https://x/glad.json')!,
+    page: ajv.compile({ $ref: 'https://x/glad.json#/$defs/page' }),
+  }
+}
+
+/** every JSON file of a section passes the schema */
+function expectSchema(json: Record<string, string>) {
+  const { document, page: pageFile } = schemaChecks()
+  for (const [name, text] of Object.entries(json)) {
+    const check = name === 'document.json' ? document : pageFile
+    expect(check(JSON.parse(text)), `${name}: ${JSON.stringify(check.errors)}`).toBe(true)
+  }
 }
 
 /** each entry's name and compression method, from the local headers */
@@ -74,23 +102,28 @@ function entries(zip: Uint8Array): [name: string, method: number][] {
 
 describe('docs/format/glad.md', () => {
   it('the minimal example opens as a package and passes the JSON Schema', async () => {
+    expect(Object.keys(minimal)).toEqual(['document.json', 'pages/p1.json'])
     const doc = await readGlad(packageOf(minimal))
     expect(doc.pages[0]!.elements[0]).toMatchObject({ text: 'Hello', fontFamily: 'Inter' })
-    const validate = new Ajv2020({ strict: true, allowUnionTypes: true }).compile(gladSchema())
-    expect(validate(JSON.parse(minimal))).toBe(true)
+    expectSchema(minimal)
   })
 
   it('the worked example opens with its picture from media and passes the checks', async () => {
+    expect(Object.keys(worked)).toEqual([
+      'document.json',
+      'pages/scene-1.json',
+      'pages/scene-2.json',
+    ])
     expect(pictureName).toBe(
       `media/${createHash('sha256').update(picture).digest('hex').slice(0, 16)}.svg`,
     )
     const doc = await readGlad(packageOf(worked, { [pictureName]: picture }))
     const bread = doc.pages[0]!.elements.find((e) => e.id === 'bread') as { src: string }
     expect(bread.src).toBe(`data:image/svg+xml;base64,${Buffer.from(picture).toString('base64')}`)
+    expect(bread).toMatchObject({ role: 'picture' })
     expect(doc.kind).toBe('video')
     expect(doc.captions?.cues).toHaveLength(2)
-    const validate = new Ajv2020({ strict: true, allowUnionTypes: true }).compile(gladSchema())
-    expect(validate(JSON.parse(worked)), JSON.stringify(validate.errors)).toBe(true)
+    expectSchema(worked)
     expect(checkDesign(doc).errors).toEqual([])
   })
 
@@ -102,12 +135,15 @@ describe('docs/format/glad.md', () => {
       ['kind', 0],
       ['document.json', 8],
       [pictureName, 8],
+      ['pages/scene-1.json', 8],
+      ['pages/scene-2.json', 8],
     ])
     const files = unzipSync(zip)
     expect(new TextDecoder().decode(files.kind)).toBe('video')
     expect(files[pictureName]).toEqual(picture)
-    // the page shows document.json exactly as GladOffice lays it out (Layout)
-    expect(new TextDecoder().decode(files['document.json'])).toBe(worked)
+    // the page shows each JSON file exactly as GladOffice lays it out (Layout)
+    for (const [name, text] of Object.entries(worked))
+      expect(new TextDecoder().decode(files[name]), name).toBe(text)
   })
 
   it('the defaults table is GLAD_DEFAULTS', () => {
@@ -144,14 +180,15 @@ describe('docs/format/glad.md', () => {
   })
 
   it('a field the format does not define is refused with its path, extensions kept', async () => {
-    const doc = JSON.parse(minimal)
-    doc.pages[0].elements[0].note = 'x'
-    await expect(readGlad(packageOf(JSON.stringify(doc)))).rejects.toThrow(
-      'unknown field pages[0].elements[0].note; another tool\'s data belongs in "extensions"',
+    const page = JSON.parse(minimal['pages/p1.json']!)
+    const withPage = (p: unknown) => packageOf({ ...minimal, 'pages/p1.json': JSON.stringify(p) })
+    page.elements[0].note = 'x'
+    await expect(readGlad(withPage(page))).rejects.toThrow(
+      'unknown field pages/p1.json: elements[0].note; another tool\'s data belongs in "extensions"',
     )
-    delete doc.pages[0].elements[0].note
-    doc.pages[0].elements[0].extensions = { 'com.example': { note: 'x' } }
-    const read = await readGlad(packageOf(JSON.stringify(doc)))
+    delete page.elements[0].note
+    page.elements[0].extensions = { 'com.example': { note: 'x' } }
+    const read = await readGlad(withPage(page))
     expect(read.pages[0]!.elements[0]).toMatchObject({
       extensions: { 'com.example': { note: 'x' } },
     })
@@ -163,11 +200,25 @@ describe('docs/format/glad.md', () => {
       rows(heading)
         .flatMap(([cell]) => cell!.match(/`[A-Za-z0-9]+`/g)!.map(code))
         .sort()
-    expect(fields('### The document')).toEqual([...DOC_FIELDS].sort())
-    expect(fields('### Pages')).toEqual([...PAGE_FIELDS].sort())
+    /** a level's fields in the file: its own fields with GladOffice's in `app` */
+    const inFile = (all: readonly string[], app: readonly string[], more: string[] = []) =>
+      [...all.filter((field) => !app.includes(field)), 'app', ...more].sort()
+    expect(fields('### The document')).toEqual(inFile(DOC_FIELDS, APP_FIELDS.doc, ['minor']))
+    expect(fields('### Pages')).toEqual(inFile(PAGE_FIELDS, APP_FIELDS.page))
     const lists = Object.values(ELEMENT_FIELDS)
     const shared = lists[0]!.filter((field) => lists.every((list) => list.includes(field)))
-    expect(fields('### Elements')).toEqual([...shared].sort())
+    expect(fields('### Elements')).toEqual(inFile(shared, APP_FIELDS.element))
+    // the App fields table lists every field of APP_FIELDS at its level
+    const app = rows('### App fields').flatMap(([level, cell]) =>
+      cell!.match(/`[A-Za-z0-9]+`/g)!.map((field) => `${level} ${code(field)}`),
+    )
+    expect(app.sort()).toEqual(
+      [
+        ...APP_FIELDS.doc.map((f) => `document ${f}`),
+        ...APP_FIELDS.page.map((f) => `page ${f}`),
+        ...APP_FIELDS.element.map((f) => `element ${f}`),
+      ].sort(),
+    )
   })
 
   it('names the media type, schema, element types and kinds the code uses', () => {

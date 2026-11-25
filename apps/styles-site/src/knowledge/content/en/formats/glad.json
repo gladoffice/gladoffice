@@ -22,12 +22,12 @@
     },
     {
       "label": "Kind of file",
-      "value": "A ZIP package: the document as JSON, with its pictures, audio and video",
+      "value": "A ZIP package or a folder: the document and each page as JSON, with its pictures, audio and video",
       "src": ["packages/artboard/src/export/glad-package.ts writeGlad"]
     },
     {
       "label": "Version",
-      "value": "Schema 4",
+      "value": "Schema 6",
       "src": ["packages/artboard/src/export/glad-schema.ts GLAD_SCHEMA_VERSION"]
     },
     {
@@ -59,12 +59,15 @@
       "h2": "What is inside",
       "list": [
         {
-          "text": "`document.json`: `schema` (always 4), `name`, `width`, `height` and `kind`.",
+          "text": "`document.json`: `schema` (6), `name`, `width`, `height`, `kind`, and `pages`, the order of the pages.",
           "src": ["apps/web/public/agents.md › The document"]
         },
         {
-          "text": "`pages`, each with its background, size and elements: text, images, shapes, lines, groups, tables, charts, video and audio, embeds and form controls.",
-          "src": ["packages/artboard/src/export/glad-schema.ts GLAD_ELEMENT_TYPES"]
+          "text": "One file per page in the `pages` folder, each with its background, size and elements: text, images, shapes, lines, groups, tables, charts, video and audio, embeds and form controls.",
+          "src": [
+            "packages/artboard/src/export/glad-schema.ts GLAD_ELEMENT_TYPES",
+            "docs/spec/editors/design.md › The .glad file (schema 6) › Pages apart from their order"
+          ]
         },
         {
           "text": "Images, video and audio are stored in the file's `media` folder, each once, never as links to another site. Fonts are named by their family, not embedded.",
@@ -156,7 +159,7 @@
     },
     {
       "q": "Can I open a .glad file as a ZIP?",
-      "a": "Yes. Any ZIP tool shows `document.json` and the `media` folder inside it, but GladOffice will not save a design under another extension, because renaming is not converting.",
+      "a": "Yes. Any ZIP tool shows `document.json` and the `pages` and `media` folders inside it, but GladOffice will not save a design under another extension, because renaming is not converting.",
       "src": [
         "docs/spec/editors/design.md › The .glad file",
         "docs/spec/shell.md › Saving (a design stays a design)"
@@ -164,9 +167,9 @@
     },
     {
       "q": "Can I keep a .glad design in git?",
-      "a": "Yes. Save it as a folder, or run `gladoffice design unpack`: the folder holds the same files as the ZIP, each picture a file of its own, and `document.json` is written one field per line. Git then shows what changed and merges work on different pages; [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) explains how.",
+      "a": "Yes. Save it as a folder, or run `gladoffice design unpack`: the folder holds the same files as the ZIP, each page and each picture a file of its own, written one field per line. Git then shows what changed, moving a page changes one line, and work on different pages merges; [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) explains how.",
       "src": [
-        "docs/spec/editors/design.md › The .glad file (schema 4) › Git-friendly, The folder form",
+        "docs/spec/editors/design.md › The .glad file (schema 6) › Pages apart from their order, Git-friendly, The folder form",
         "docs/format/glad.md › Keeping a design in git"
       ]
     }

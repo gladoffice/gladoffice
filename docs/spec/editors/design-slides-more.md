@@ -141,8 +141,8 @@ Two fields PowerPoint decks need most, both optional and absent by default
   (`cropX`, `cropY`, `cropScale`) applies. Everything draws through `cropGeometry`, so
   the canvas and every export agree. Cropping the picture in the editor goes back to
   cover-fit.
-- `serializeDoc` writes schema 4 and `parseGladOfficeFile` reads only schema 4 (earlier
-  schemas never shipped; the package around it: design.md, The .glad file). Unknown values are dropped. Groups nest at most 64 deep, the
+- The reader reads only schema 6 (earlier schemas never shipped; the package around the
+  model: design.md, The .glad file). Unknown values are dropped. Groups nest at most 64 deep, the
   cap PowerPoint import keeps: grouping does not nest deeper, and a deeper file is not a
   design file, refused before anything recurses into it (it overflowed the stack).
 - A refused file says why: the error reads "Not a valid .glad design file: " and names
