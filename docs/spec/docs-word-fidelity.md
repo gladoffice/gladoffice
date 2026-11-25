@@ -246,3 +246,27 @@ Tests (`apps/docs/tests/float-table-page-x.test.ts`):
 - `a wide floating table anchored to the page starts at its tblpX and keeps its width`
 - `a margin-anchored floating table in flow moves by its tblpX`
 - `a table without tblpPr keeps its plain width cap`
+
+## 10. Tracked paragraph revisions in the Markup views
+
+Word opens a document with tracked changes in Simple Markup, which shows the text as if every
+change were accepted (No Markup likewise; Original as if every change were rejected).
+
+- A paragraph inserted or deleted as a whole (its runs and its paragraph mark, which the engine
+  reads as `blockRevision`) looks like inserted or deleted text in All Markup, is hidden in the
+  final views when deleted and in Original when inserted (`22-accept-across`: "Two." was shown).
+- A paragraph whose mark is deleted but whose text stays joins the next paragraph in the final
+  views: its text and the next paragraph's text run on in one line (`22-accept-across`:
+  "Four.Five eight.", `CZ002-Multi-Paragraphs-Mod`: "Video.When.You.To."). List items keep their
+  own lines. One whose text is all deleted as well leaves no trace (`RP045`).
+- Approximation: the joined line keeps each part's own run formatting and takes the flow's
+  paragraph spacing; Word gives the joined paragraph the properties of the last paragraph mark.
+
+Tests:
+
+- `packages/docs-core/tests/word-fidelity-render.test.ts`: `a whole-paragraph revision and a
+  deleted paragraph mark are marked for the Markup views`
+- `apps/docs/tests/track-changes-views-css.test.ts`: `the final views hide deleted paragraphs
+  and show inserted ones as plain text`, `a paragraph whose mark is deleted runs on into the
+  next one in the final views`
+
