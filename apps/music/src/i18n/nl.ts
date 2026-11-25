@@ -28,6 +28,8 @@ export default {
   importFailed:
     'Kan “{name}” niet importeren: {reason}. Probeer een ander MusicXML-, MIDI- of ABC-bestand.',
   notGladmusic: 'het is geen GladOffice-muziekbestand.',
+  newerFile:
+    'Dit nummer is gemaakt met een nieuwere versie van GladOffice en is hier geopend als alleen-lezen. Gebruik “Opslaan als” om een bewerkbare kopie op te slaan.',
   nothingToPlay: 'Er zijn nog geen noten om af te spelen.',
   exportFailed: 'Kan dit nummer niet exporteren: {reason}. Probeer een ander exportformaat.',
   exporting: '{format} exporteren…',

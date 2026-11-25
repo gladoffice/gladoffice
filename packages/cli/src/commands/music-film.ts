@@ -15,7 +15,7 @@ import {
 } from '@gladoffice/music-core/conform'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { batchCounts, rejectedBatch } from '../batch'
-import { musicIssueDrafts, parseMusic } from '../formats/music'
+import { musicIssueDrafts, parseMusic, refuseNewerInPlace } from '../formats/music'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import type { OpFailure } from '../op-errors'
 import { readOpsInput } from '../ops-input'
@@ -154,6 +154,7 @@ export async function conform(
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
+  refuseNewerInPlace(doc, path, output)
   await writeChecked(output, serialize(result.doc))
   const issues = musicIssueDrafts(result.doc)
   const errors = issues.filter((i) => i.level === 'error').length

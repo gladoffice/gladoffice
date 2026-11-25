@@ -30,7 +30,7 @@ const root = join(import.meta.dirname, '..', 'library')
 const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8')) as LibraryCatalog
 const score = (): MusicDoc => ({
   format: 'gladmusic',
-  schema: 1,
+  schema: 2,
   meta: { title: 'Range and mapping fixture' },
   global: { bpm: 120, key: 'C major', timeSig: [4, 4] },
   seed: 42,

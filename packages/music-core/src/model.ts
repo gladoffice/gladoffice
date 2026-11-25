@@ -361,7 +361,7 @@ export interface ScoreSource {
 export interface MusicDoc {
   format: 'gladmusic'
   /** the file format's version (docs/spec/music/format-ops.md, File format) */
-  schema: 1
+  schema: 2
   meta: { title: string; composer?: string; source?: ScoreSource }
   global: Global
   seed: number
@@ -942,7 +942,7 @@ export function newScore(title = 'Untitled'): MusicDoc {
   const chords = ['C', 'Am', 'F', 'G']
   return {
     format: 'gladmusic',
-    schema: 1,
+    schema: 2,
     meta: { title },
     global: { bpm: 100, key: 'C major', timeSig: [4, 4] },
     seed: 1,

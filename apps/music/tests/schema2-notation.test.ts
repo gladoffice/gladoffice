@@ -330,20 +330,11 @@ describe('schema 2 notation', () => {
     ])
     const text = scoreText(doc)
     for (const value of [
-      '(D5)/8',
-      'acciaccatura',
-      'C4/8 t3:2 unit=8',
-      'C4+E4+G4/2.',
-      'v2',
-      '/4..',
-      'dyn=p',
-      'hairpin=cresc',
-      'art=tenuto',
-      'pedal=down',
-      'F major',
-      '3/4',
-      '96',
-      'ending=1',
+      'D5/8;acciaccatura',
+      'C4/8;3:2/8;p;hairpin=cresc',
+      'C4+E4+G4/2.;tenuto;pedal=down',
+      'v2: C3/4..',
+      'bar 1 | key={F major} timeSig=3/4 tempo=96 ending=1',
     ])
       expect(text).toContain(value)
   })

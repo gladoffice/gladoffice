@@ -591,6 +591,19 @@ fits every system in the page`, `music score hides accompaniment when the toggle
   `music editor shows accompaniment by default and remembers the toggle per document`
   (`apps/music/tests/mount.test.ts`).
 
+### Files of a newer version
+
+A `.gladmusic` of the same `schema` and a higher `minor` (format-ops.md, File format ›
+Versions) opens with what this version does not know left out, and the status line says
+"This song was made with a newer GladOffice and is read-only here. Use Save As to keep a
+copy you can edit." (`newerFile`). Every edit is refused with the same line, the AI's
+too (`MusicController.readOnly`). The file is never saved over: the editor asks the
+shell for `onSaveAsFirst`, so the tab's first Save opens the save picker, and a recovery
+copy is the file's own bytes. The Save As writes this version's file (schema 2.0, without
+what was left out); once it is written (`saved`), the tab edits that copy normally.
+Acceptance (`apps/music/tests/mount.test.ts`): `a file of a newer minor version opens
+read-only until Save As`.
+
 ### New song
 
 New Score opens a starter, not an empty page (owner, 2026-10-23): eight bars in C major,
@@ -1156,12 +1169,14 @@ Created with `createAgentSurface` only when `context.agentSessionId` is present,
 
 - `music_read {section?}`: the score as compact text (meta, global, form, tracks with
   their settings, each section's bar changes, chords and notes) plus the check issues.
-  Notes use `C4/8 t3:2`, `C4+E4+G4/4`, `v2`, `(D5)/8 acciaccatura`, duration dots
-  (`4..`), ties and named expression marks (schema 3: `slur=(1`, `slur=1)`,
-  `trem=3`, `orn=trill:D5`, `tech=pizz`, `ottava=8va`, `words="dolce"`, `rehearsal=A`,
-  and `hairpinText="cresc."`; schema 4: `lyric="Twin"-` per verse, `lyric2=…` for verse 2,
-  `-` after a syllable that a hyphen follows and `_` after a melisma, and `blend`).
-  Pitch spelling follows the bar's key.
+  One notation (owner, 2026-11-25): the strings are the file's own (`docs/format/gladmusic.md`).
+  A bar's line is `  bar 3 | C G@3 tempo=90`, the bar string as the file writes it
+  (nothing after the number when the bar has none); under it each notes track's events in
+  the bar as the file writes them (`    melody: E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4`,
+  the event grammar: `@0.8` velocities, `;mf`, `;staccato`, `;(1`, `;lyric=Twin-`, …), and
+  pattern overrides as pattern strings (`    pad in this bar: pad low=48`; a section's
+  and a track's pattern too). Pitch spelling follows the bar's key. `set_bar_notes` takes
+  the event text back (format-ops.md, Op catalog).
   The prompt describes 32/64, double dots, voices and the new op groups; the catalog
   remains the single source for op fields.
 - `music_apply {ops}`: one batch of `applyMusicOps`, one undo step. Every op of the

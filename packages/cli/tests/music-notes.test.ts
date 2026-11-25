@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // set_bar_notes from the command line (docs/spec/music/format-ops.md, Op catalog):
-// the text music_read prints goes back in unchanged.
+// the text music_read prints (the file's event grammar) goes back in unchanged.
 import { copyFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -18,7 +18,7 @@ function rewriteOps(text: string): unknown[] {
   for (const line of text.split('\n')) {
     const head = /^Section id "([^"]+)"/.exec(line)
     if (head) section = head[1]!
-    const b = /^ {2}bar (\d+) \|/.exec(line)
+    const b = /^ {2}bar (\d+)(?: \||$)/.exec(line)
     if (b) bar = Number(b[1])
     const notes = /^ {4}([\w-]+): (.*)$/.exec(line)
     if (notes && !notes[2]!.includes(' in this bar'))
@@ -30,27 +30,31 @@ function rewriteOps(text: string): unknown[] {
 const library = musicLibraryDir(env)
 
 describe('music set_bar_notes', () => {
-  it.skipIf(!library)("music_apply set_bar_notes round-trips the library pieces' bars", async () => {
-    const dir = tempDir()
-    const pieces = join(library!, 'pieces')
-    // every 100th piece: songs, classical piano and orchestra (the whole library passes in
-    // music-core; this runs the command line end to end)
-    const files = readdirSync(pieces)
-      .filter((f) => f.endsWith('.gladmusic'))
-      .sort()
-      .filter((_, i) => i % 100 === 0)
-    expect(files.length).toBeGreaterThan(5)
-    for (const file of files) {
-      const path = join(dir, file)
-      copyFileSync(join(pieces, file), path)
-      const before = (await cli(['music', 'read', path], dir)).json().detail.text as string
-      const ops = rewriteOps(before)
-      const opsFile = join(dir, 'ops.json')
-      writeFileSync(opsFile, JSON.stringify(ops))
-      const r = await cli(['music', 'apply', path, '--ops', opsFile], dir)
-      expect(r.code, `${file}: ${r.stdout}`).toBe(0)
-      const after = (await cli(['music', 'read', path], dir)).json().detail.text as string
-      expect(after, file).toBe(before)
-    }
-  }, 300_000)
+  it.skipIf(!library)(
+    "music_apply set_bar_notes round-trips the library pieces' bars",
+    async () => {
+      const dir = tempDir()
+      const pieces = join(library!, 'pieces')
+      // every 100th piece: songs, classical piano and orchestra (the whole library passes in
+      // music-core; this runs the command line end to end)
+      const files = readdirSync(pieces)
+        .filter((f) => f.endsWith('.gladmusic'))
+        .sort()
+        .filter((_, i) => i % 100 === 0)
+      expect(files.length).toBeGreaterThan(5)
+      for (const file of files) {
+        const path = join(dir, file)
+        copyFileSync(join(pieces, file), path)
+        const before = (await cli(['music', 'read', path], dir)).json().detail.text as string
+        const ops = rewriteOps(before)
+        const opsFile = join(dir, 'ops.json')
+        writeFileSync(opsFile, JSON.stringify(ops))
+        const r = await cli(['music', 'apply', path, '--ops', opsFile], dir)
+        expect(r.code, `${file}: ${r.stdout}`).toBe(0)
+        const after = (await cli(['music', 'read', path], dir)).json().detail.text as string
+        expect(after, file).toBe(before)
+      }
+    },
+    300_000,
+  )
 })

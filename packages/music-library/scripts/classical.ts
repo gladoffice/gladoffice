@@ -12,10 +12,16 @@
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { checkScore, parseKey, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import { checkScore, parseKey, type MusicDoc } from '@gladoffice/music-core'
 import type { LibraryPiece, LibraryStyle } from '../src/catalog'
 import { CLASSICAL_PERIODS, classicalStyleId, pieceFile } from '../src/catalog'
-import { libraryFile, pieceEntry, sortStyles, type PieceMeta } from './import-core'
+import {
+  libraryFile,
+  pieceEntry,
+  readOutsideScore,
+  sortStyles,
+  type PieceMeta,
+} from './import-core'
 import { composerNames } from '../src/composers'
 import { readRegistry } from './composers'
 import { readIndex, writeIndex } from './library-files'
@@ -208,7 +214,7 @@ export function addClassical(
     const recordFile = join(PACKAGE, 'classical', `${meta.id}.repairs.json`)
     if (!existsSync(recordFile)) throw new Error(`${meta.id}: no repair record`)
     const record = JSON.parse(readFileSync(recordFile, 'utf8'))
-    const original = parseMusicFile(readFileSync(join(source, meta.from)))
+    const original = readOutsideScore(readFileSync(join(source, meta.from)))
     const doc = renameTracks(
       {
         ...original,

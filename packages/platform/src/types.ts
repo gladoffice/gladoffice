@@ -175,6 +175,11 @@ export interface EditorContext {
   /** What a `.pptx` import found, for the shell's strip above the editor. */
   onImportReport?(summary: ImportSummary): void
   /**
+   * The opened file must not be saved over: the tab's first Save asks where, as Save As
+   * does (a `.gladmusic` of a newer minor version, opened read-only; docs/spec/shell.md).
+   */
+  onSaveAsFirst?(): void
+  /**
    * The fonts the opened file names that draw here in another face, for the shell's font
    * notice (docs/spec/fonts.md, Font substitution notice). Sent once per open.
    */

@@ -27,9 +27,9 @@ describe('music agent read', () => {
     ])
     if ('failure' in result) throw new Error(JSON.stringify(result.failure))
     const text = scoreText(result.doc)
-    expect(text).toContain('C4/2 lyric="Hel"- lyric2="Oh"')
-    expect(text).toContain('D4/2 lyric="lo"_')
-    expect(text).toContain('C4+E4+G4/1 blend')
+    expect(text).toContain('C4/2;lyric=Hel-;lyric2=Oh')
+    expect(text).toContain('D4/2;lyric=-lo_')
+    expect(text).toContain('C4+E4+G4/1;blend')
   })
 })
 
@@ -53,7 +53,7 @@ describe('music agent prompt and labels', () => {
     expect(MUSIC_SYSTEM_PROMPT).toContain('never its name')
   })
 
-  it('the prompt and the guide point one section\'s mix to set_section_mix', () => {
+  it("the prompt and the guide point one section's mix to set_section_mix", () => {
     expect(MUSIC_SYSTEM_PROMPT).toContain(
       'The mix (set_track_mix) applies to the whole song, in every section; for one section only (mute the drums in the intro, a louder pad in the chorus) use set_section_mix.',
     )

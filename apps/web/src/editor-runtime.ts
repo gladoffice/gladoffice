@@ -367,6 +367,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       // a Visio or Publisher file opens as a design with the same report (viewers.md)
       ...(design ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
       onFontReport: (fonts) => send({ type: 'font-report', fonts }),
+      onSaveAsFirst: () => send({ type: 'save-as-first' }),
       ...(design
         ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }
         : {}),

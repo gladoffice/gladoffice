@@ -25,6 +25,8 @@ export default {
   exportAccompaniment: 'ייצוא הפרטיטורה כולל ליווי',
   importFailed: 'לא ניתן לייבא את “{name}”: {reason}. יש לנסות קובץ MusicXML, MIDI או ABC אחר.',
   notGladmusic: 'זה אינו קובץ מוזיקה של GladOffice.',
+  newerFile:
+    'השיר הזה נוצר בגרסה חדשה יותר של GladOffice, וכאן הוא זמין לקריאה בלבד. יש לבחור באפשרות “שמירה בשם” כדי לשמור עותק שניתן לערוך.',
   nothingToPlay: 'עדיין אין תווים לנגינה.',
   exportFailed: 'לא ניתן לייצא את השיר הזה: {reason}. יש לנסות פורמט ייצוא אחר.',
   exporting: 'מייצא {format}…',

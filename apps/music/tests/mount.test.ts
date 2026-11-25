@@ -7,6 +7,7 @@ import { mountEditor } from '../src/index'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { en } from '../src/strings'
 import { Player } from '../src/player.svelte'
+import { MusicController, READ_ONLY } from '../src/controller.svelte'
 
 // Keep the real notation; jsdom supplies neither fonts nor canvas text metrics.
 vi.mock('../src/notation', async (original) => ({
@@ -258,7 +259,41 @@ describe('music editor', () => {
         host,
         context(musicFile(new TextEncoder().encode('{"format":"gladmusic","schema":9}'))),
       ),
-    ).rejects.toThrow(/could not be opened as a music score: schema: unsupported schema version 9/)
+    ).rejects.toThrow(
+      /could not be opened as a music score: schema: made by a newer GladOffice \(file schema 9; this version reads 2\)/,
+    )
+  })
+
+  it('a file of a newer minor version opens read-only until Save As', async () => {
+    const newer = JSON.parse(sample)
+    newer.minor = 1
+    newer.sections[1].bars[0].glow = 'C4/4'
+    const original = musicFile(new TextEncoder().encode(JSON.stringify(newer, null, 2)))
+    const onSaveAsFirst = vi.fn()
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(host, { ...context(original), onSaveAsFirst })
+    try {
+      flushSync()
+      expect(host.querySelector('.music-status')?.textContent).toContain(en.newerFile)
+      expect(onSaveAsFirst).toHaveBeenCalledOnce()
+      // a recovery copy is the file itself; the user's save (a Save As) is this version's file
+      expect(await handle.save({ background: true })).toBe(original)
+      const copy = await handle.save()
+      expect(new TextDecoder().decode(copy.bytes)).toBe(sample)
+      handle.saved!({ ...copy, id: 'f2', name: 'copy.gladmusic' })
+      flushSync()
+      expect(host.querySelector('.music-status')?.textContent).not.toContain(en.newerFile)
+    } finally {
+      handle.dispose()
+    }
+    // the controller refuses every edit while read-only
+    const controller = new MusicController(parseMusicFile(sample))
+    controller.readOnly = true
+    expect(controller.apply([{ op: 'add_bar', section: 'a' }])).toMatchObject({
+      failure: { error: READ_ONLY },
+    })
+    controller.readOnly = false
+    expect(controller.apply([{ op: 'add_bar', section: 'a' }])).toHaveProperty('step')
   })
 
   it('a file that is not a GladOffice music file says so in plain words', async () => {

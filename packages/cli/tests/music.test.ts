@@ -149,7 +149,7 @@ describe('music command', () => {
     expect(ok.detail.text).toBe(scoreText(parseMusicFile(readFileSync(path))))
     expect(ok.detail).toMatchObject({ sections: 1, bars: 8, tracks: 7, issues: 0 })
     const human = await run(['music', 'read', path, '--section', 'a'], { cwd: dir, env })
-    expect(human.stdout).toContain('bar 1 | chords C@1')
+    expect(human.stdout).toMatch(/^ {2}bar 1 \| C$/m)
     const missing = await cli(['music', 'read', path, '--section', 'zz'], dir)
     expect(missing.json().code).toBe('target_not_found')
   })
@@ -216,6 +216,28 @@ describe('music command', () => {
     expect(field.json().code).toBe('op_rejected')
     expect(field.json().detail.failures[0].usage).toMatch(/^Usage: set_global /)
     expect(readFileSync(path, 'utf8')).toBe(before)
+  })
+
+  it('music apply leaves a newer minor version file as it is and writes the result with --out', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    const file = JSON.parse(readFileSync(path, 'utf8'))
+    file.minor = 2
+    file.sections[0].bars[0].glow = 'C4/4'
+    writeFileSync(path, JSON.stringify(file, null, 2))
+    const before = readFileSync(path, 'utf8')
+    const ops = writeOps(dir, [{ op: 'set_global', bpm: 90 }])
+    expect((await cli(['music', 'check', path], dir)).json().detail.counts.error).toBe(0)
+    const refused = await cli(['music', 'apply', path, '--ops', ops], dir)
+    expect(refused.code).not.toBe(0)
+    expect(refused.stdout).toContain('made by a newer GladOffice')
+    expect(readFileSync(path, 'utf8')).toBe(before)
+    const copy = await cli(['music', 'apply', path, '--ops', ops, '--out', 'copy.gladmusic'], dir)
+    expect(copy.code, copy.stdout).toBe(0)
+    const written = JSON.parse(readFileSync(join(dir, 'copy.gladmusic'), 'utf8'))
+    expect(written.minor).toBeUndefined()
+    expect(written.global.bpm).toBe(90)
+    expect(written.sections[0].bars[0].glow).toBeUndefined()
   })
 
   it('music check lists the checker findings', async () => {

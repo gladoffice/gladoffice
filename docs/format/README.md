@@ -19,8 +19,8 @@ them.
   each under `media/`. One file holds a whole design, deck, website, set of app screens or
   video.
 - A **`.gladmusic`** file is UTF-8 JSON: a small envelope for the song's structure, with
-  the notes, chord symbols and accompaniment patterns written as one compact text string
-  per bar.
+  one object per bar holding each track's notes, the chord symbols and the accompaniment
+  patterns as compact text strings.
 - A **`.gladdoc`** file is a Word document as text that git can diff and merge: a ZIP
   package, or a folder with the same entries, in which every paragraph is a line (a long one
   a line per sentence) with an id, every comment, note, style, list and picture is a file of
@@ -68,10 +68,12 @@ All four formats are **strict**:
 - A reader **refuses a file whose version is newer** than the one it reads, so a file is
   never opened by an older program and saved back with what that program does not know
   dropped. GladOffice says "This design was made with a newer GladOffice (file schema N;
-  this version reads 5). Update GladOffice to open it." for a `.glad`, and "unsupported
-  schema version N (this app reads 1)" for a `.gladmusic`.
+  this version reads 5). Update GladOffice to open it." for a `.glad`, and "made by a newer
+  GladOffice (file schema N; this version reads 2)" for a `.gladmusic`. A `.gladmusic` of
+  the same `schema` and a higher `minor` opens read-only until Save As, with what this
+  version does not know ignored ([gladmusic.md](gladmusic.md), Versions and extensions).
 - A later version that adds meaning raises the number.
-- The current versions are `.glad` schema 4, `.gladmusic` schema 1, `.gladdoc` schema 1
+- The current versions are `.glad` schema 4, `.gladmusic` schema 2, `.gladdoc` schema 1
   and `.gladsheet` schema 1. GladOffice reads no older version of any of them: nothing was released before
   them.
 
@@ -84,8 +86,8 @@ them through GladOffice's own readers. The behaviour behind each field is specif
 [docs/spec/](../spec/README.md), which the pages link to.
 
 The `.glad` page links to the JSON Schema GladOffice publishes for `document.json`, which
-is generated from the reader's own tables. There is no JSON Schema for `.gladmusic`: its
-structure is in the bar strings, and the page gives their grammar instead.
+is generated from the reader's own tables. The `.gladmusic` page links to the JSON Schema
+of its envelope; the strings inside follow the grammar the page gives.
 
 For an AI agent that makes files for a person to open, the shorter guide
 [gladoffice.com/agents.md](https://gladoffice.com/agents.md) (`apps/web/public/agents.md`)

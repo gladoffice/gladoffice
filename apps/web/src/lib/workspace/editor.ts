@@ -184,6 +184,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     // Slides rebuilds the file: the first save never overwrites it unasked, unless the
     // user just picked where it goes (a tab reopened after a cross-format Save As)
     if (tab.file && !tab.reopenedOnSave) tab.saveAsFirst = true
+  } else if (data.type === 'save-as-first') {
+    if (tab.file) tab.saveAsFirst = true
   } else if (data.type === 'font-report') {
     tab.fontReport = data.fonts
   } else if (data.type === 'open-library') {
@@ -444,6 +446,7 @@ export async function mountInPage(
         receiveMounted({ type: 'failed', message, ...(limit ? { limit } : {}) }),
       onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),
       onFontReport: (fonts) => receiveMounted({ type: 'font-report', fonts }),
+      onSaveAsFirst: () => receiveMounted({ type: 'save-as-first' }),
       onCompositionNotes: (notes) => receiveMounted({ type: 'composition-notes', notes }),
       request: (command) => receiveMounted({ type: 'command', command }),
       // a derived or example document opens in its own tab, as from an island

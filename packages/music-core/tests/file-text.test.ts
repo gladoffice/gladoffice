@@ -42,7 +42,7 @@ function envelopeSong(): MusicDoc {
   })
   return {
     format: 'gladmusic',
-    schema: 1,
+    schema: 2,
     meta: { title: 'Ode', composer: 'L. van Beethoven' },
     global: { bpm: 112, key: 'D major', timeSig: [4, 4] },
     seed: 7,
@@ -124,8 +124,9 @@ describe('gladmusic compact text', () => {
       { beat: 3, symbol: 'A' },
     ]
     const text = roundTrip(doc)
-    expect(text).toContain('"bars": [\n        "D A@3",')
-    expect(text).toContain(`"${melody}": [\n          "F#4/4;mf;(1 F#4/4 G4/4 A4/4",`)
+    expect(text).toContain(
+      `"bars": [\n        {\n          "${melody}": "F#4/4;mf;(1 F#4/4 G4/4 A4/4",\n          "bar": "D A@3"\n        },`,
+    )
     expect(text.endsWith('}\n')).toBe(true)
     // the sample score too
     roundTrip(sample())
@@ -246,9 +247,8 @@ describe('gladmusic compact text', () => {
     doc.sections[1]!.bars[1]!.patterns = { [drum]: null }
     doc.sections[1]!.patterns = { [drum]: { role: 'drums', steps: [1, 0, 0, 0] } }
     const text = roundTrip(doc)
-    expect(text).toContain(
-      `"barPatterns": {\n        "${drum}": [\n          null,\n          "silent",`,
-    )
+    expect(text).toContain(`"${drum}": "silent",\n          "bar": `)
+    expect(text).toContain(`"patterns": {"${drum}": "drums steps=1,0,0,0"},\n      "bars": [`)
   })
 
   it('text with spaces, braces and backslashes is braced and escaped', () => {
@@ -265,7 +265,7 @@ describe('gladmusic compact text', () => {
     const broken = text.replace('"D5/4', '"D5/3')
     expect(() => parseMusicFile(broken)).toThrow(MusicFileError)
     expect(() => parseMusicFile(broken)).toThrow(
-      /sections\[\d+\]\.notes\.\w+\[\d+\]: "3" is not a duration/,
+      /sections\[\d+\]\.bars\[\d+\]\.\w+: "3" is not a duration/,
     )
     expect(() => parseMusicFile(text.replace('"D5/4', '"H5/4'))).toThrow(/"H5" is not a pitch/)
     expect(() => parseMusicFile(text.replace('"D5/4', '"D5/4;wobble'))).toThrow(
@@ -322,14 +322,14 @@ describe('gladmusic compact text', () => {
     expect(readEvents('Cb5/4')[0]!.pitch).toBe(71)
     // a key change inside a section respells the bars after it
     const { doc, melody } = score([{ pitch: 70, dur: { base: 1 } }], { key: 'F major' })
-    expect(writeMusicText(doc)).toContain(`"${melody}": [\n          "Bb4/1"`)
+    expect(writeMusicText(doc)).toContain(`"${melody}": "Bb4/1",`)
   })
 
   it('a JSON score of the old layout is refused', () => {
-    const old = { ...newScore(), schema: 4 }
-    expect(() => parseMusicFile(JSON.stringify(old))).toThrow(/unsupported schema version 4/)
+    const old = { ...newScore(), schema: 1 }
+    expect(() => parseMusicFile(JSON.stringify(old))).toThrow(/unsupported schema version 1/)
     expect(() => parseMusicFile(JSON.stringify({ ...newScore() }))).toThrow(
-      /sections\[0\]\.bars\[0\]: expected a string/,
+      /sections\[0\]\.bars\[0\]\.chords: "chords" is not a track/,
     )
   })
 })

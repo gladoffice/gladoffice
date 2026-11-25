@@ -1,6 +1,6 @@
 {
   "format": "gladmusic",
-  "schema": 1,
+  "schema": 2,
   "meta": {"title": "晨光 Morning Light", "composer": "GladOffice"},
   "global": {"bpm": 96, "key": "D major", "timeSig": [4, 4]},
   "seed": 7,
@@ -25,151 +25,152 @@
     {
       "id": "intro",
       "name": "Intro",
+      "patterns": {"bass": "silent", "kick": "silent", "snare": "silent", "hat": "silent"},
       "bars": [
-        "D",
-        "G"
-      ],
-      "notes": {},
-      "patterns": {"bass": "silent", "kick": "silent", "snare": "silent", "hat": "silent"}
+        {
+          "bar": "D"
+        },
+        {
+          "bar": "G"
+        }
+      ]
     },
     {
       "id": "a",
       "name": "A",
       "bars": [
-        "D",
-        "A",
-        "Bm",
-        "F#m",
-        "G",
-        "D",
-        "G",
-        "A"
-      ],
-      "notes": {
-        "melody": [
-          "F#5/4 E5/8 D5/8 A4/4 D5/4",
-          "C#5/4. B4/8 A4/4 E5/4",
-          "D5/4 F#5/4 E5/8 D5/8 B4/4",
-          "C#5/2 A4/4 C#5/4",
-          "B4/4 D5/8 B4/8 G4/4 B4/4",
-          "A4/4 F#4/4 A4/4 D5/4",
-          "B4/8 C#5/8 D5/8 E5/8 G5/4 F#5/8 E5/8",
-          "E5/2 C#5/4 r/4"
-        ]
-      }
+        {
+          "melody": "F#5/4 E5/8 D5/8 A4/4 D5/4",
+          "bar": "D"
+        },
+        {
+          "melody": "C#5/4. B4/8 A4/4 E5/4",
+          "bar": "A"
+        },
+        {
+          "melody": "D5/4 F#5/4 E5/8 D5/8 B4/4",
+          "bar": "Bm"
+        },
+        {
+          "melody": "C#5/2 A4/4 C#5/4",
+          "bar": "F#m"
+        },
+        {
+          "melody": "B4/4 D5/8 B4/8 G4/4 B4/4",
+          "bar": "G"
+        },
+        {
+          "melody": "A4/4 F#4/4 A4/4 D5/4",
+          "bar": "D"
+        },
+        {
+          "melody": "B4/8 C#5/8 D5/8 E5/8 G5/4 F#5/8 E5/8",
+          "bar": "G"
+        },
+        {
+          "melody": "E5/2 C#5/4 r/4",
+          "bar": "A"
+        }
+      ]
     },
     {
       "id": "b",
       "name": "B",
+      "patterns": {"kick": "drums steps=1,0,0,0,0,0,0,0,1,0,0.636,0,0,0,0,0"},
       "bars": [
-        "Bm",
-        "G",
-        "D",
-        "A",
-        "Bm",
-        "G",
-        "Em",
-        "A"
-      ],
-      "notes": {
-        "melody": [
-          "B4/4. C#5/8 D5/4 F#5/4",
-          "G5/2 F#5/4 E5/4",
-          "F#5/4. E5/8 D5/4 A4/4",
-          "C#5/4 E5/4 A5/2",
-          "B5/4 A5/8 F#5/8 D5/4 F#5/4",
-          "G5/4 F#5/8 E5/8 D5/4 B4/4",
-          "E5/4 G5/4 B4/4 E5/4",
-          "C#5/4 D5/8 E5/2~ E5/8"
-        ]
-      },
-      "patterns": {"kick": "drums steps=1,0,0,0,0,0,0,0,1,0,0.636,0,0,0,0,0"}
+        {
+          "melody": "B4/4. C#5/8 D5/4 F#5/4",
+          "bar": "Bm"
+        },
+        {
+          "melody": "G5/2 F#5/4 E5/4",
+          "bar": "G"
+        },
+        {
+          "melody": "F#5/4. E5/8 D5/4 A4/4",
+          "bar": "D"
+        },
+        {
+          "melody": "C#5/4 E5/4 A5/2",
+          "bar": "A"
+        },
+        {
+          "melody": "B5/4 A5/8 F#5/8 D5/4 F#5/4",
+          "bar": "Bm"
+        },
+        {
+          "melody": "G5/4 F#5/8 E5/8 D5/4 B4/4",
+          "bar": "G"
+        },
+        {
+          "melody": "E5/4 G5/4 B4/4 E5/4",
+          "bar": "Em"
+        },
+        {
+          "melody": "C#5/4 D5/8 E5/2~ E5/8",
+          "bar": "A"
+        }
+      ]
     },
     {
       "id": "a2",
       "name": "A'",
+      "patterns": {"kick": "drums steps=1,0,0,0,0,0,0,0,1,0,0.636,0,0,0,0,0"},
       "bars": [
-        "D",
-        "A",
-        "Bm",
-        "F#m",
-        "G",
-        "D",
-        "G A@3",
-        "D",
-        ""
-      ],
-      "notes": {
-        "melody": [
-          "F#5/4 E5/8 D5/8 A4/4 D5/4",
-          "C#5/4. B4/8 A4/4 E5/4",
-          "D5/4 F#5/4 E5/8 D5/8 B4/4",
-          "C#5/2 A4/4 C#5/4",
-          "B4/4 D5/8 B4/8 G4/4 B4/4",
-          "A4/4 F#4/4 A4/4 D5/4",
-          "B4/8 C#5/8 D5/8 E5/8 G5/4 F#5/8 E5/8",
-          "D5/1~",
-          "D5/1"
-        ],
-        "low": [
-          "F#4/4 E4/8 D4/8 A3/4 D4/4",
-          "C#4/4. B3/8 A3/4 E4/4",
-          "D4/4 F#4/4 E4/8 D4/8 B3/4",
-          "C#4/2 A3/4 C#4/4",
-          "B3/4 D4/8 B3/8 G3/4 B3/4",
-          "A3/4 F#3/4 A3/4 D4/4",
-          "B3/8 C#4/8 D4/8 E4/8 G4/4 F#4/8 E4/8",
-          "D4/1~",
-          "D4/1"
-        ]
-      },
-      "barPatterns": {
-        "bass": [
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          "silent",
-          "silent"
-        ],
-        "kick": [
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          "drums steps=0.909,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
-          "silent"
-        ],
-        "snare": [
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          "silent",
-          "silent"
-        ],
-        "hat": [
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          "silent",
-          "silent"
-        ]
-      },
-      "patterns": {"kick": "drums steps=1,0,0,0,0,0,0,0,1,0,0.636,0,0,0,0,0"}
+        {
+          "melody": "F#5/4 E5/8 D5/8 A4/4 D5/4",
+          "low": "F#4/4 E4/8 D4/8 A3/4 D4/4",
+          "bar": "D"
+        },
+        {
+          "melody": "C#5/4. B4/8 A4/4 E5/4",
+          "low": "C#4/4. B3/8 A3/4 E4/4",
+          "bar": "A"
+        },
+        {
+          "melody": "D5/4 F#5/4 E5/8 D5/8 B4/4",
+          "low": "D4/4 F#4/4 E4/8 D4/8 B3/4",
+          "bar": "Bm"
+        },
+        {
+          "melody": "C#5/2 A4/4 C#5/4",
+          "low": "C#4/2 A3/4 C#4/4",
+          "bar": "F#m"
+        },
+        {
+          "melody": "B4/4 D5/8 B4/8 G4/4 B4/4",
+          "low": "B3/4 D4/8 B3/8 G3/4 B3/4",
+          "bar": "G"
+        },
+        {
+          "melody": "A4/4 F#4/4 A4/4 D5/4",
+          "low": "A3/4 F#3/4 A3/4 D4/4",
+          "bar": "D"
+        },
+        {
+          "melody": "B4/8 C#5/8 D5/8 E5/8 G5/4 F#5/8 E5/8",
+          "low": "B3/8 C#4/8 D4/8 E4/8 G4/4 F#4/8 E4/8",
+          "bar": "G A@3"
+        },
+        {
+          "melody": "D5/1~",
+          "low": "D4/1~",
+          "bass": "silent",
+          "kick": "drums steps=0.909,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+          "snare": "silent",
+          "hat": "silent",
+          "bar": "D"
+        },
+        {
+          "melody": "D5/1",
+          "low": "D4/1",
+          "bass": "silent",
+          "kick": "silent",
+          "snare": "silent",
+          "hat": "silent",
+          "bar": ""
+        }
+      ]
     }
   ]
 }

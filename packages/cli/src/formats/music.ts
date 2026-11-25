@@ -13,7 +13,7 @@ import {
   MusicFileError,
   parseChord,
   parseKey,
-  parseMusicFile,
+  readMusicFile,
   PRESET_NAMES,
   renderScore,
   type Issue,
@@ -54,9 +54,14 @@ import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
 
 // ── files ──────────────────────────────────────────────────────────────
 
+/** Scores read from a file of a newer minor version (format-ops.md, File format › Versions). */
+const newer = new WeakSet<MusicDoc>()
+
 export function parseMusic(bytes: Uint8Array | string, file: string): MusicDoc {
   try {
-    return parseMusicFile(bytes)
+    const read = readMusicFile(bytes)
+    if (read.newer) newer.add(read.doc)
+    return read.doc
   } catch (err) {
     if (err instanceof MusicFileError || err instanceof Error)
       throw new CliError(
@@ -71,6 +76,23 @@ export function parseMusic(bytes: Uint8Array | string, file: string): MusicDoc {
       )
     throw err
   }
+}
+
+/**
+ * A score read from a newer minor version's file is never written back over it: what this
+ * version did not know would be lost. `--out` to another file writes this version's file.
+ */
+export function refuseNewerInPlace(doc: MusicDoc, input: string, output: string): void {
+  if (newer.has(doc) && resolve(input) === resolve(output))
+    throw new CliError(
+      EXIT.usage,
+      `${input}: made by a newer GladOffice; it opens read-only, so it is not written back in place`,
+      undefined,
+      {
+        reason: 'invalid_file',
+        suggestion: "write the result to another file with --out (this version's format)",
+      },
+    )
 }
 
 /** One line: title, tempo, key, meter, sections, bars, tracks, issues. */
@@ -105,7 +127,7 @@ const MUSIC_GUIDE_INTRO = [
   'Music ops (`gladoffice music apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the valid ops and reports the rest.',
   'Sections are addressed by id; bars, notes and beats are 1-based; notes count within one voice (1-8, default 1). Every voice of a bar is exactly full: a longer duration consumes the following notes or rests, a shorter one leaves rests.',
   'Pitches are MIDI numbers or names ("F#5", in paste clips too); durations "1" "2" "4" "8" "16" "32" "64" (whole = 1) with "." or ".." for dots, or {base, dots?}. Tracks: notes tracks hold written notes; auto tracks (pad, arp, bass, drums) play patterns from the chord symbols.',
-  'Writing a melody: set_bar_notes takes bars in the text `music read` prints for a track ("G4/4 B4/4 D5/2 | C5/2. r/4": | between bars, r a rest, C4+E4 a chord, ~ a tie, (D5)/8 a grace note, marks such as dyn=p after a note); a short bar is filled with rests, an overfull one is refused with the beats still free.',
+  'Writing a melody: set_bar_notes takes bars in the text `music read` prints for a track, the .gladmusic file\'s event grammar ("C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | D5/16;acciaccatura C5/4 r/2.": | between bars, r a rest, C4+E4 a chord, ~ a tie, @0.8 a velocity, ;marks after an event such as p, staccato, 3:2/8 for a tuplet, lyric=Twin-, v2: before voice 2); a short bar is filled with rests, an overfull one is refused with the beats still free.',
   `${FIELD_NOTATION} \`gladoffice music read <file>\` shows the section ids, tracks and notes.`,
   'Music for a film cut: music_conform turns the anchor times (hits, accents, a stop) into bars whose lines land on them and gives the ops; music_read with timeline gives the start second of every bar; set_section_mix cutTails makes a gap silent (no release or reverb from before); music_render without end stops at the end of the score.',
   'A song from a music model the user runs locally (e.g. YuE2, which writes an ABC score beside its audio): turn the score into an editable song with music_create (abc) or convert, then edit, check and render it. GladOffice never runs or calls such a model itself.',

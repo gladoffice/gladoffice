@@ -279,7 +279,7 @@ test.describe('music AI', () => {
               .map((part) => part.content)
           : [],
     )
-    expect(results.join('\n')).toContain('bar 1 | chords D@1')
+    expect(results.join('\n')).toContain('bar 1 | D')
     expect(results.join('\n')).toContain('set_note')
   })
 })

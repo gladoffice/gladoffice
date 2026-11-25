@@ -12,6 +12,7 @@ import {
   type MixNote,
   MusicFileError,
   parseMusicFile,
+  readMusicFile,
   serialize,
   type MusicDoc,
 } from '@gladoffice/music-core'
@@ -78,6 +79,11 @@ export async function mountEditor(
   const midiExtension = /\.midi$/i.test(original?.name ?? '') ? 'midi' : 'mid'
   let deriveName = !original
   let doc: MusicDoc
+  /**
+   * a file of a newer minor version: read-only until Save As, which writes this version's
+   * file (docs/spec/music/editor.md, Files of a newer version)
+   */
+  let readOnly = false
   if (original) {
     try {
       if (/\.(musicxml|mxl|midi?|abc)$/i.test(original.name)) {
@@ -89,7 +95,11 @@ export async function mountEditor(
         initialMix = result.mix
         importedName = `${sourceBase(original.name)}.${MUSIC_EXTENSION}`
         original = undefined
-      } else doc = parseMusicFile(original.bytes)
+      } else {
+        const opened = readMusicFile(original.bytes)
+        doc = opened.doc
+        readOnly = !!opened.newer
+      }
     } catch (error) {
       throw new Error(
         translate(strings, 'notMusic', {
@@ -125,6 +135,7 @@ export async function mountEditor(
   /** the running export's or import's Cancel (docs/spec/music.md, Interchange) */
   let running: AbortController | null = null
   const controller = new MusicController(doc)
+  controller.readOnly = readOnly
   const player = new Player()
   let agent: ReturnType<typeof createMusicAgentSurface> | undefined
 
@@ -261,7 +272,7 @@ export async function mountEditor(
      */
     unsaved: edited || !original || !!context.unsaved,
     /** a failed import, export or example: the status line shows it (docs/spec/quality.md) */
-    failure: null as MusicMessage | null,
+    failure: (readOnly ? { key: 'newerFile' } : null) as MusicMessage | null,
     /** an export or import in progress: the status line shows it (docs/spec/music.md, Interchange) */
     busy: null as MusicMessage | null,
     accompaniment: storedAccompaniment,
@@ -445,6 +456,8 @@ export async function mountEditor(
   })
   context.onTitle(tabName())
   if (importedName) context.onDirty(true)
+  // the newer file is never saved over: the first Save asks where (Save As)
+  if (readOnly) context.onSaveAsFirst?.()
   if (initialReport.length || initialMix.length) {
     flushSync()
     void showReport(initialReport, initialMix)
@@ -457,8 +470,10 @@ export async function mountEditor(
   }
 
   return {
-    async save(): Promise<OfficeFile> {
-      if (original && !edited) return original
+    async save(options): Promise<OfficeFile> {
+      // a recovery copy of a read-only file is the file itself; a user's save is a Save As
+      // (onSaveAsFirst) and writes this version's file
+      if (original && (readOnly ? options?.background : !edited)) return original
       return {
         id: original?.id ?? untitledId,
         name,
@@ -469,6 +484,11 @@ export async function mountEditor(
     },
     saveFormats: () => SAVE_FORMATS,
     saved(file: OfficeFile) {
+      if (readOnly) {
+        // saved as this version's file: editable from now on
+        readOnly = controller.readOnly = false
+        if (props.failure?.key === 'newerFile') props.failure = null
+      }
       original = file
       name = file.name
       ownFile = true

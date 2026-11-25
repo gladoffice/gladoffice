@@ -113,7 +113,7 @@ describe('music agent surface', () => {
       { name: 'guide', input: { topic: 'notes' } },
       { name: 'guide', input: { topic: 'expression' } },
     ])
-    expect(read!.output).toContain('bar 1 | chords D@1')
+    expect(read!.output).toMatch(/^ {2}bar 1 \| D$/m)
     expect(read!.output).toContain('melody: F#5/4 E5/8 D5/8 A4/4 D5/4')
     expect(read!.output).not.toContain('Section b ')
     expect(guide!.output).toContain('set_note')
@@ -162,7 +162,9 @@ describe('music agent surface', () => {
       { name: 'music_apply', input: { ops: [{ op: 'set_track_mix', track: 'lead', gainDb: -3 }] } },
       {
         name: 'music_apply',
-        input: { ops: [{ op: 'set_note', section: 'a2', bar: 9, note: 1, track: 'lead', pitch: 'C5' }] },
+        input: {
+          ops: [{ op: 'set_note', section: 'a2', bar: 9, note: 1, track: 'lead', pitch: 'C5' }],
+        },
       },
     ])
     // 27 bars: the lead has its first bar written, 26 left after it

@@ -227,10 +227,12 @@ patterns are compact strings, one per bar (the format, with its grammar and exam
 `docs/format/gladmusic.md`). `music read` prints the score as the in-app AI
 reads it; `music apply` runs every op of the editor (notes, expression marks,
 lyrics, clipboard, harmony, structure, tracks, sound, song; `guide music`) as
-one batch (strict by default; `--mode best-effort`). `set_bar_notes` writes whole bars in the same compact text
-`music read` prints (`"G4/4 B4/4 D5/4 B4/4 | C5/2. r/4"`: `|` between bars, `r` a rest,
-`C4+E4` a chord, `~` a tie, `4.` dotted; a short bar is filled with rests, an overfull
-one is refused with the beats left), and `paste` clips take note names and `"4"`-style
+one batch (strict by default; `--mode best-effort`). `music read` prints each bar's chords and notes exactly as the file
+writes them, and `set_bar_notes` writes whole bars in that one notation, the file's event
+grammar (`"C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | C5/2. r/4"`: `|` between bars, `r` a
+rest, `C4+E4` a chord, `~` a tie, `4.` dotted, `@0.8` a velocity, `;` before each mark,
+`v2:` before voice 2; a short bar is filled with rests, an overfull one is refused with
+the beats left), and `paste` clips take note names and `"4"`-style
 durations; `music render` writes WAV, MP3 or FLAC with the editor's
 synthesizer, or the notation as PDF, SVG or PNG as the editor prints it (the PDF's
 words in the standard Times faces; PNG drawn in a local Chrome, Chromium or Edge).

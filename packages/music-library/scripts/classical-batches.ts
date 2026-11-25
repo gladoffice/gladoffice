@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { format, resolveConfig } from 'prettier'
-import { checkScore, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import { checkScore, type MusicDoc } from '@gladoffice/music-core'
 import type { ClassicalPeriod } from '../src/catalog'
 import {
   CLASSICAL_SOURCE,
@@ -14,7 +14,7 @@ import {
 import { composerNames } from '../src/composers'
 import { readRegistry } from './composers'
 import { PACKAGE } from './names'
-import { bpmOf } from './import-core'
+import { bpmOf, readOutsideScore } from './import-core'
 
 type Batch = 'top200' | 'top500'
 interface BatchPiece {
@@ -154,7 +154,7 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
       .pieces as BatchPiece[]
     for (const row of selectReadyEncodings(batch, rows)) {
       const from = join(batch, row.artifacts.score ?? row.artifacts.native!)
-      const doc = parseMusicFile(readFileSync(join(source, from)))
+      const doc = readOutsideScore(readFileSync(join(source, from)))
       if (!doc.meta.source || !['CC0', 'public-domain'].includes(doc.meta.source.license))
         throw new Error(`${row.id}: no permitted source`)
       const id = `classical-${row.id}`

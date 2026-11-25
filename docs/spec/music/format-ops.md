@@ -7,20 +7,63 @@ Part of [music.md](../music.md).
 ## File format
 
 `.gladmusic`, MIME `application/vnd.gladoffice.music+json`. A UTF-8 JSON document with
-`"format": "gladmusic"` and `"schema": 1`: a small JSON envelope for the structure (meta,
+`"format": "gladmusic"` and `"schema": 2`: a small JSON envelope for the structure (meta,
 global settings, form, tracks, master, sections) in which the notes, chords, bar marks
-and auto patterns are compact text, **one string per bar** (owner decision, 2026-11-23,
-before the first public release: the JSON of one object per note event made a large
-classical piece 1.77 MB). It stays plain text, so a person, an AI and git read it, and
-every JSON tool still opens it. It is not a `.glad` kind: `.glad` belongs to the
+and auto patterns are compact text, **one string per track and bar** (owner decision,
+2026-11-23, before the first public release: the JSON of one object per note event made a
+large classical piece 1.77 MB). It stays plain text, so a person, an AI and git read it,
+and every JSON tool still opens it. It is not a `.glad` kind: `.glad` belongs to the
 artboard. It is in `textFormats` (`packages/platform/src/platform.ts`), so it is never
 offered as plain text to rename. A score holds no binary media (samples are synthesized
 from the instrument tables), so there is no container.
 
-There is one version. Nothing was released before it, so the JSON of one object per
-event that development used (its "schemas" 1 to 4) is not read; the feature groups of
-the score model keep the names Schema 2, 3 and 4 (score-model.md) only as names. The
-repository's scores were converted by `packages/music-library/scripts/compact-format.ts`.
+**Schema 2: organised by bar** (owner decision, 2026-11-25, before the Alpha release). A
+section's `bars` is a list of bar objects, one per bar, each holding its tracks' strings
+and its own bar string. Schema 1 kept per-track lists parallel to the bar list, so a branch
+that added a bar and one that added a track merged in git without a conflict into a file
+the reader refused ("expected N entries, one per bar"). In schema 2 a bar holds everything
+of that bar, so such a merge is a valid file (the new bar simply lacks the new track: a
+full-bar rest), and the layout below makes it merge cleanly. Nothing was released before
+schema 2, so the app reads no older schema: the repository's files were converted once by
+`tools/gladmusic-schema1.mjs`, which stays only to convert outside deliveries (the
+music library's import runs it on a schema 1 piece, docs/spec/music-library.md). The JSON
+of one object per event that development used before schema 1 is not read either; the
+feature groups of the score model keep the names Schema 2, 3 and 4 (score-model.md) only
+as names, unrelated to the file's `schema`.
+
+**One notation.** The event, bar and pattern strings below are also what the agent
+surface prints and takes (`music_read`, `set_bar_notes`; Op catalog): one grammar for the
+file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
+
+**Versions** (the rule of [docs/format/README.md](../../format/README.md), Versions and
+extensions). `schema` is the major version and an optional `minor` (a whole number,
+absent = 0) the minor one; this version is **2.0** and writes no `minor`.
+
+- A `schema` above 2 is refused: "made by a newer GladOffice (file schema N; this version
+  reads 2). Update GladOffice to open it." A `schema` below 2 (or not a number) is refused:
+  "unsupported schema version N (this app reads 2)".
+- `schema` 2 with a `minor` above 0 opens with what this version does not know ignored:
+  unknown keys anywhere and unknown marks in the strings (a mark that is not in this
+  version's grammar; an unknown `name=value` token in a bar string). `readMusicFile` says
+  so (`newer: {schema, minor}`). The editor shows "made by a newer GladOffice" and is
+  read-only until the user saves a copy with Save As (Music editor, editor.md); the CLI
+  reads, checks, renders and exports it, and `music apply` and `music conform --apply`
+  refuse to write it back in place (`--out` writes this version's file elsewhere).
+- At minor 0 (or below this version's minor) an unknown key or mark stays an error.
+- The title is the file's own (`meta.title`); it is never taken from the file name, so
+  renaming a file changes none of its bytes.
+
+The envelope has a JSON Schema (2020-12), `gladmusicSchema()` in
+`packages/music-core/src/file-schema.ts`, published at `gladoffice.com/schema/gladmusic.json`
+(the current version) and `schema/gladmusic-2.json` (pinned). It checks the envelope's
+structure and value types; the strings inside are checked by the grammar and the gate.
+
+Tests (`packages/music-core/tests/file-version.test.ts`): `a newer major is refused and an
+older schema is refused`, `a newer minor opens with unknown keys and marks ignored and says
+so`, `unknown keys stay errors at minor 0`, `the JSON Schema accepts every library piece
+and the spec's examples and refuses a broken envelope`, `a bar added on one branch and a
+track added on another merge in git into a valid file`; (`tools/tests/gladmusic-schema1.test.mjs`):
+`the converter turns a schema 1 file into schema 2 with the same score`.
 
 - `readMusicText(text)` (`packages/music-core/src/file-text.ts`) turns the text into the
   score model, `writeMusicText(doc)` writes it; `parseMusicFile(bytes | text)` reads and
@@ -30,9 +73,8 @@ repository's scores were converted by `packages/music-library/scripts/compact-fo
   mean the same as none (a bar's `chords: []`, an empty `patterns` or section `mix`, an
   empty `slur`) and a lyric's `verse: 1` are written as absent.
 - `parseMusicFile` is the strict gate: text that does not follow the grammar below,
-  unknown keys (outside `extensions`, below), wrong types, an unknown `format`, a `schema` other than 1, unknown track
-  ids in `notes` or `patterns`,
-  notes for an auto track, duplicate ids, `form` naming an unknown section, a duration
+  unknown keys (outside `extensions`, below), wrong types, an unknown `format`, a `schema` other than 2 (Versions), a bar key
+  that is not a track or `bar`, a section `patterns` id that is not an auto track, duplicate ids, `form` naming an unknown section, a duration
   outside the allowed set, a tuplet group that does not close, a tie on a rest, a grace note that is a
   rest, tied or starts a tuplet, an ornament without the auxiliary its type needs,
   `hairpinText` without a starting hairpin, a two-note tremolo with no following
@@ -43,8 +85,8 @@ repository's scores were converted by `packages/music-library/scripts/compact-fo
   past its bar's time signature, a pattern
   that does not fit its role, or a parameter name the preset does not have, all throw
   `MusicFileError` with the path in the score model (`sections[0].bars[3].notes.melody[2].dur`);
-  a grammar error names the bar's string in the file (`sections[0].notes.melody[3]`) and
-  the token. Values that are
+  a grammar error names the string in the file (`sections[0].bars[3].melody`) and the
+  token. Values that are
   well-formed but questionable (a bar that is not full, a note out of an instrument's
   range, an unknown chord symbol, a parameter out of range) open, and `check` reports
   them.
@@ -60,7 +102,8 @@ repository's scores were converted by `packages/music-library/scripts/compact-fo
   section or track copied by `duplicate_section` or `duplicate_track` takes a copy of its
   `extensions`. The interchange formats (MusicXML, MIDI, ABC) and the clipboard, which
   copies bars and notes, never sections or tracks, do not carry it. A new field the
-  format itself defines later always bumps `schema`; it never goes into `extensions`.
+  format itself defines later raises `minor` (or `schema`, when an older reader must not
+  open it at all); it never goes into `extensions`.
 - A score has at most 4096 bars per section (the library's longest is 943), 64 sections and 256 form entries;
   structural ops reject growth past these shared file limits atomically, including
   the form entry appended when a section is added or duplicated.
@@ -69,16 +112,20 @@ repository's scores were converted by `packages/music-library/scripts/compact-fo
 
 Keys in this order, two spaces of indent. An object or array that fits in 96 characters
 with its indent and key is on one line; an array that does not has one element per line,
-each on one line however long (a track, a deviation). Every entry of a per-bar list
-(`bars`, `notes`, `barPatterns`: a string or `null`) is on its own line, and an object
-holding one opens up, so a change to one bar is a one-line diff. The example is byte for
+each on one line however long (a track, a deviation). A bar object always opens up, one
+key per line, each string on its line however long: its tracks' strings in the track
+order, then `"bar"`, always written (`""` for a bar without chords or marks). So a change
+to one track in one bar is a one-line diff, a new track adds a line to each bar that
+holds it and changes none, and a new bar adds lines between two bars (at a section's end it
+also turns the last `}` into `},`), which no track's line touches: git merges a bar
+added on one branch with a track added on another without a conflict. The example is byte for
 byte what the writer writes for a tiny song built in the test (`envelopeSong` in
 `packages/music-core/tests/file-text.test.ts`), `extensions` included at all three levels.
 
 ```json
 {
   "format": "gladmusic",
-  "schema": 1,
+  "schema": 2,
   "meta": {"title": "Ode", "composer": "L. van Beethoven"},
   "global": {"bpm": 112, "key": "D major", "timeSig": [4, 4]},
   "seed": 7,
@@ -98,21 +145,16 @@ byte what the writer writes for a tiny song built in the test (`envelopeSong` in
       "id": "a",
       "name": "Theme",
       "bars": [
-        "D A@3",
-        "D A@3 repeatEnd=2"
+        {
+          "melody": "F#4/4;mf;(1 F#4/4 G4/4 A4/4",
+          "bar": "D A@3"
+        },
+        {
+          "melody": "A4/4 G4/4 F#4/4 E4/4;1) v2: D4/2 C#4/2",
+          "kick": "silent",
+          "bar": "D A@3 repeatEnd=2"
+        }
       ],
-      "notes": {
-        "melody": [
-          "F#4/4;mf;(1 F#4/4 G4/4 A4/4",
-          "A4/4 G4/4 F#4/4 E4/4;1) v2: D4/2 C#4/2"
-        ]
-      },
-      "barPatterns": {
-        "kick": [
-          null,
-          "silent"
-        ]
-      },
       "extensions": {"com.example.notes": {"rehearsed": true}}
     }
   ],
@@ -120,18 +162,19 @@ byte what the writer writes for a tiny song built in the test (`envelopeSong` in
 }
 ```
 
-- `meta`, `global`, `seed`, `form` and `master` are the score model's (score-model.md).
+- `meta`, `global`, `seed`, `form` and `master` are the score model's (score-model.md);
+  `minor` follows `schema` when a file has one (Versions, above).
 - A track is the model's track, except that an auto track's `pattern` is a pattern
-  string (below).
-- A section is `id`, `name`, then:
-  - `bars`: one bar string per bar (below); their number is the section's bar count.
-  - `notes` (notes tracks): per track, one event string per bar, or `null` where the bar
-    does not hold the track (a full-bar rest; `""` is a bar that holds it with no
-    events). A track no bar of the section holds is left out.
-  - `barPatterns` (auto tracks; written only when a bar overrides one): per track, one
-    pattern string per bar, or `null` where the bar does not override it.
-  - `patterns` (the section's own overrides), `mix` and `cutTails`, as in the model, a
-    pattern written as a pattern string.
+  string (below). A track's id is never `bar`.
+- A section is `id`, `name`, then its own `patterns` (pattern strings), `mix` and
+  `cutTails` as in the model, then `bars`: one bar object per bar; their number is the
+  section's bar count. In a bar object:
+  - a notes track's id holds its event string (below) for the bar; `""` is a bar that
+    holds the track with no events; a track the bar does not hold is left out (a full-bar
+    rest);
+  - an auto track's id holds the bar's pattern override as a pattern string (below); a
+    bar that does not override the track leaves it out;
+  - `bar` holds the bar string (below).
 - The envelope, a track and a section end with their `extensions` when they have one
   (Unknown fields and `extensions`, above).
 
@@ -232,7 +275,7 @@ drums steps=0.9,0,0.4,0 pitch=42      ; pitch only when stored
 "C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1)"        a slurred phrase from mf
 "C4+E4+G4/2;arp=up r/4 G3/4~"                a rolled chord, a rest, a tied G
 "D5/16;acciaccatura C5/4 r/2."               a grace note before C5
-"E5/8;3:2/8 D5/8 C5/8 B4/4 r/4 v2: G4/2. r/4"  a triplet; voice 2 under it
+"E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4"  a triplet; voice 2 under it
 "A4/2;lyric=Hal-;lyric2=Glo- A4/2;lyric=-le-;lyric2=-ry"   two verses
 "r/1;words={Allegro, ma non troppo}"         a tempo word on a whole rest
 ```
@@ -280,32 +323,33 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | sound      | `set_track_instrument`, `set_track_mix`, `set_section_mix`, `set_track_pattern`, `set_master`                                                                                     |
 | song       | `set_global` (bpm, key, time signature), `set_meta`, `transpose_piece`                                                                                                            |
 
-- `set_bar_notes {section, bar, track?, voice?, notes}` writes whole bars from the compact
-  text `music_read` prints for a track's bar (owner, 2026-11-18; audit M1): `notes` is the
-  text after `t1: ` on a bar's line, and `|` starts the next bar, so
-  `"G4/4 B4/4 D5/4 B4/4 | C5/2 r/4 G4/4"` writes bars `bar` and `bar + 1`. A note is
-  `pitch/duration`: the pitch a note name (`F#5`, `Bb3`, `C-1`) or a MIDI number 0-127
-  (`36/4`, as `set_note` and `paste` take; 2026-11-21, sound tools), `r` a rest, `C4+E4+G4`
-  a chord (lowest first), `(D5)` a grace note; the duration `1`, `2`, `4`, `8`, `16`, `32`
-  or `64` with up to two dots (`4.`, `8..`; whole = 1); `~` after it ties to the next
-  note. After a note come its marks exactly as `music_read` prints them: `v2` (its voice),
-  `t3:2 unit=8` (starts a tuplet), `acciaccatura`/`appoggiatura` (the grace kind),
-  `dyn=`, `hairpin=`, `art=a,b`, `pedal=`, `slur=(1`/`slur=1)`, `hairpinText="…"[-]`,
-  `trem=`, `orn=type[:upper][:lower][~]`, `tech=`, `ottava=`, `words="…","…"`,
-  `rehearsal=`, `lyric="…"[-][_]` (`lyric2=` for verse 2…) and `blend`. The parser is
-  `parseBarText` (`packages/music-core/src/score-text-parse.ts`), the inverse of
-  `scoreText`'s bar printer: read → text → `set_bar_notes` → read gives the same text.
+- `set_bar_notes {section, bar, track?, voice?, notes}` writes whole bars from the text
+  `music_read` prints for a track's bar (owner, 2026-11-18; audit M1): `notes` is the
+  text after `t1: ` on a bar's line, and `|` starts the next bar (a `|` inside braced
+  text `{…}` is not a bar line), so `"G4/4 B4/4 D5/4 B4/4 | C5/2 r/4 G4/4"` writes bars
+  `bar` and `bar + 1`. One notation (owner, 2026-11-25): the op's text and `music_read`'s
+  are the file's event grammar (`docs/format/gladmusic.md`, Event strings; above), read
+  with `readEvents` and printed with `writeEvents`, so velocities (`@0.8`), partial ties
+  (`~E4`), `chordVel`, `pedalAt` and `arp` go through as well, and read → text →
+  `set_bar_notes` → read gives the same text and the same events. For example
+  `"C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1)"`, `"D5/16;acciaccatura C5/4 r/2."`,
+  `"E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4"`. Pitches are note names only (any
+  spelling reads); a lyric's hyphens are written as the file writes them (`lyric=Twin-`,
+  `lyric=-kle`). Spaces between events may be repeated.
   Without `voice`, a bar's text replaces every voice of the track in that bar (events
-  marked `v2`… go to their voice, as read prints them); with `voice`, only that voice is
-  replaced and the text carries no `v` marks. Each voice must fit its bar (the bar's own
-  length: time signature or pickup): a shorter voice is filled with rests to the bar line,
-  a longer one is refused with how many beats were free (`bar 2: G4/2 needs 2 beats, 1
-beat is free`). A text running past the section's last bar, an empty bar between `|`,
-  an unknown pitch, duration or mark, and an unclosed tuplet are refused; every refusal
-  names the field (`notes`), the bar and note, what was expected and what was given.
-  What `music_read` does not print (velocities, an arpeggio, pedal changes inside an
-  event, a tie on only some pitches of a chord) is not kept: the bar is the text.
-  The summary counts the bars and events written.
+  after `v2:`… go to their voice, as read prints them); with `voice`, only that voice is
+  replaced and the text has no `v2:` segment (one is refused). Each voice must fit its
+  bar (the bar's own length: time signature or pickup): a shorter voice is filled with
+  rests to the bar line, a longer one is refused with how many beats were free (`bar 2:
+G4/2 needs 2 beats, 1 beat is free`). A text running past the section's last bar, an
+  empty bar between `|`, a grammar error (an unknown pitch, duration or mark) and an
+  unclosed tuplet are refused; every refusal names the field (`notes`) and the bar,
+  counted from the op's `bar`, with the grammar's message (what was given and what was
+  expected). The summary counts the bars and events written.
+  Tests (`packages/music-core/tests/bar-notes.test.ts`): `music_read prints each bar's
+  events as the file writes them`, `set_bar_notes reads the file grammar's examples,
+  velocities and partial ties`, `set_bar_notes refuses a voice segment with the voice
+  option`, `music score text round-trips through set_bar_notes over library pieces`.
 - `duplicate_bar {section, bar, toBar?}` copies the bar (or the run of bars up to
   `toBar`, as one block) right after itself (after `toBar`). Test
   (`packages/music-core/tests/ops.test.ts`): `duplicate_bar copies a run of bars as one block`.

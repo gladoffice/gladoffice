@@ -9,16 +9,9 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { Worker } from 'node:worker_threads'
-import {
-  arrange,
-  checkScore,
-  encodeWav,
-  parseMusicFile,
-  serialize,
-  type MusicDoc,
-} from '@gladoffice/music-core'
+import { arrange, checkScore, encodeWav, serialize, type MusicDoc } from '@gladoffice/music-core'
 import type { LibraryCatalog, LibraryPiece } from '../src/catalog'
-import { instrumentsOf } from './import-core'
+import { instrumentsOf, readOutsideScore } from './import-core'
 import {
   assertPreserved,
   canReuseMix,
@@ -59,7 +52,7 @@ const catalog = JSON.parse(readFileSync(join(source, 'catalog.json'), 'utf8')) a
 const pieces: Piece[] = []
 const failures: string[] = []
 for (const entry of catalog.pieces) {
-  const before = parseMusicFile(readFileSync(join(source, `pieces/${entry.id}.gladmusic`)))
+  const before = readOutsideScore(readFileSync(join(source, `pieces/${entry.id}.gladmusic`)))
   try {
     const orchestration = reorchestrate(before, entry.id, entry.style)
     assertPreserved(before, orchestration.doc, orchestration.changes)
@@ -81,7 +74,7 @@ for (const entry of catalog.pieces) {
     const issues = checkScore(orchestration.doc)
     if (issues.length) throw new Error(issues.map((i) => i.message).join('; '))
     const previous = baseline
-      ? parseMusicFile(readFileSync(join(baseline, `pieces/${entry.id}.gladmusic`)))
+      ? readOutsideScore(readFileSync(join(baseline, `pieces/${entry.id}.gladmusic`)))
       : undefined
     const reused = previous && canReuseMix(orchestration.doc, previous) ? previous : undefined
     if (reused) assertPreserved(before, reused, orchestration.changes)

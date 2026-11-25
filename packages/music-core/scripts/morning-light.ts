@@ -190,7 +190,7 @@ a2.bars[8]!.patterns = { bass: null, kick: null, snare: null, hat: null }
 const [melody, ...auto] = defaultTracks()
 const doc: MusicDoc = {
   format: 'gladmusic',
-  schema: 1,
+  schema: 2,
   meta: { title: '晨光 Morning Light', composer: 'GladOffice' },
   global: { bpm: 96, key: 'D major', timeSig: [4, 4] },
   seed: 7,

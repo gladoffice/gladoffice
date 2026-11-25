@@ -48,6 +48,10 @@ export const sameAddress = (a: Address, b: Address) =>
   a.note === b.note &&
   (a.voice ?? 1) === (b.voice ?? 1)
 
+/** The refusal of an edit to a file of a newer minor version, until Save As. */
+export const READ_ONLY =
+  'read-only: the file was made by a newer GladOffice; save a copy with Save As to edit it'
+
 export class MusicController {
   doc = $state.raw<MusicDoc>(undefined as unknown as MusicDoc)
   selection = $state.raw<Selection | null>(null)
@@ -62,6 +66,11 @@ export class MusicController {
   canUndo = $state(false)
   canRedo = $state(false)
   onChange: (doc: MusicDoc) => void = () => {}
+  /**
+   * A file of a newer minor version opens read-only until Save As (docs/spec/music/editor.md,
+   * Files of a newer version): every edit is refused, the AI's included.
+   */
+  readOnly = $state(false)
 
   constructor(doc: MusicDoc) {
     this.doc = doc
@@ -81,6 +90,15 @@ export class MusicController {
     ops: unknown[],
     accept?: (before: MusicDoc, after: MusicDoc) => boolean,
   ): Applied | { failure: OpFailure } | { refused: true } {
+    if (this.readOnly)
+      return {
+        failure: {
+          index: 0,
+          op: String((ops[0] as { op?: unknown } | undefined)?.op ?? ''),
+          error: READ_ONLY,
+          reason: 'op_rejected',
+        },
+      }
     const result = applyMusicOps(this.doc, ops)
     if ('failure' in result) return result
     if (accept && !accept(this.doc, result.doc)) return { refused: true }

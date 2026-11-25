@@ -29,6 +29,7 @@ import { SITE_DICTIONARIES } from '../site'
 import { sitePagePath, type SitePage } from '../src/site-links'
 import {
   GLAD_SCHEMA_FILES,
+  GLADMUSIC_SCHEMA_FILES,
   gladSchemaFile,
   jsonLdScript,
   siteJsonLd,
@@ -253,6 +254,14 @@ describe('.glad JSON Schema', () => {
       const published = JSON.parse(siteMetaFiles(SITE)[file]!)
       expect(published.$id).toBe(SITE + file)
       expect(published).toEqual(gladSchemaFile(SITE, file))
+    }
+  })
+
+  it('the .gladmusic schema files are published, each with its own address', () => {
+    for (const file of GLADMUSIC_SCHEMA_FILES) {
+      const published = JSON.parse(siteMetaFiles(SITE)[file]!)
+      expect(published.$id).toBe(SITE + file)
+      expect(published.properties.schema).toEqual({ const: 2 })
     }
   })
 
@@ -572,12 +581,7 @@ describe('head tags', () => {
         .map((file) => `public/${file}`),
       '../../tools/lo-wasm/runtime/runner.html',
     ]
-    expect(helpers).toEqual(
-      expect.arrayContaining([
-        'editor.html',
-        'html2docx.html',
-      ]),
-    )
+    expect(helpers).toEqual(expect.arrayContaining(['editor.html', 'html2docx.html']))
     const sitemap = sitemapXml(SITE)
     for (const file of helpers) {
       const html = readFileSync(resolve(file), 'utf8')

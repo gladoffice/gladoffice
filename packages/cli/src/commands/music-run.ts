@@ -17,6 +17,7 @@ import {
   searchLibrary,
   unavailableReason,
   type RenderFormat,
+  refuseNewerInPlace,
 } from '../formats/music'
 import {
   arrange,
@@ -214,6 +215,7 @@ async function apply(
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
+  refuseNewerInPlace(doc, path, output)
   await writeChecked(output, serialize(result.doc))
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}`,

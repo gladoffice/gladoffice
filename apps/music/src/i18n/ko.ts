@@ -26,6 +26,8 @@ export default {
   importFailed:
     '“{name}” 파일을 가져올 수 없습니다: {reason}. 다른 MusicXML, MIDI 또는 ABC 파일로 다시 시도하세요.',
   notGladmusic: 'GladOffice 음악 파일이 아닙니다.',
+  newerFile:
+    '이 곡은 더 최신 버전의 GladOffice에서 만들어져 여기서는 읽기 전용입니다. “다른 이름으로 저장”을 선택해 편집할 수 있는 사본을 저장하세요.',
   nothingToPlay: '재생할 음표가 아직 없습니다.',
   exportFailed: '이 곡을 내보낼 수 없습니다: {reason}. 다른 내보내기 형식으로 다시 시도하세요.',
   exporting: '{format} 내보내는 중…',
