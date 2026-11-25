@@ -3000,6 +3000,13 @@ export const en = {
   '3D object|stage kind': '3D object|stage kind',
   // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
   'Depth road|stage kind': 'Depth road|stage kind',
+  'Route map|depth road': 'Route map|depth road',
+  'Stop {n}|depth road': 'Stop {n}|depth road',
+  'Drag a stop sideways to bend the road, or along it to change the distance|depth road': 'Drag a stop sideways to bend the road, or along it to change the distance|depth road',
+  'Scenery|depth road': 'Scenery|depth road',
+  'Neon|road scenery': 'Neon|road scenery',
+  'Sunset|road scenery': 'Sunset|road scenery',
+  'Night|road scenery': 'Night|road scenery',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'Sections are the stops|website stage',
 }

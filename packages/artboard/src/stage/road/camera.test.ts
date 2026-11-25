@@ -76,7 +76,8 @@ describe('depth road camera', () => {
     }
     expect(maxKink).toBeLessThan(0.01)
     // passes through each stop's x and travels forward (−z) all the way
-    for (let i = 0; i <= n; i++) expect(cameraAt(track, i).x).toBeCloseTo(billboards(track)[i]!.x, 6)
+    for (let i = 0; i <= n; i++)
+      expect(cameraAt(track, i).x).toBeCloseTo(billboards(track)[i]!.x, 6)
     expect(cameraAt(track, 0.5).z).toBeLessThan(cameraAt(track, 0.25).z)
     // a sharp bend is held to the yaw limit
     const sharp = trackOf(stage([-1, 1], [0, 600]))

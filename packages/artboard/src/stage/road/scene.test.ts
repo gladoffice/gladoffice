@@ -34,10 +34,7 @@ function worldStrand(field: LightField, li: number, i: number) {
 describe('depth road scenery', () => {
   it("the light field's camera follows the road's in every theme and in a stage's own field", () => {
     const own: LightField = { layers: [{ kind: 'glow', z: -5000 }], camera: { focus: 900 } }
-    for (const stage of [
-      ...ROAD_THEMES.map((th) => road(th.id)),
-      road('neon', { field: own }),
-    ]) {
+    for (const stage of [...ROAD_THEMES.map((th) => road(th.id)), road('neon', { field: own })]) {
       const track = stageTrack(stage, refs, FRAME)
       for (const t of [0, 0.5, 1.25, 2]) {
         const f = sceneField(stage, track, t)

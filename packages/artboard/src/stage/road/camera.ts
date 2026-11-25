@@ -148,7 +148,7 @@ export function fieldCamera(cam: RoadCamera): FieldCamera {
 export const distanceFade = (ahead: number) => clamp01(1 - ahead / FADE_FAR)
 
 /** a billboard's place before the camera at t: its opacity and its distance ahead (units) */
-export function billboardShot(
+function billboardShot(
   track: Track,
   t: number,
   i: number,
@@ -184,7 +184,9 @@ export function roadPlanes(track: Track, t: number, stage?: RoadStage): PlaneSho
   const cam = cameraAt(track, t, stage)
   const boards = billboards(track, stage)
   const d = REST_DISTANCE * k
-  const turn = cam.yaw ? `translateZ(${px(d)}) rotateY(${+cam.yaw.toFixed(3)}deg) translateZ(${px(-d)}) ` : ''
+  const turn = cam.yaw
+    ? `translateZ(${px(d)}) rotateY(${+cam.yaw.toFixed(3)}deg) translateZ(${px(-d)}) `
+    : ''
   const shots: PlaneShot[] = []
   for (let i = 0; i < n; i++) {
     const { opacity, ahead } = billboardShot(track, t, i, cam.travel)

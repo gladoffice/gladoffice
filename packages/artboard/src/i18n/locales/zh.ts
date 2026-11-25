@@ -2870,6 +2870,13 @@ export default {
   '3D object|stage kind': '3D object',
   // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
   'Depth road|stage kind': 'Depth road',
+  'Route map|depth road': 'Route map',
+  'Stop {n}|depth road': 'Stop {n}',
+  'Drag a stop sideways to bend the road, or along it to change the distance|depth road': 'Drag a stop sideways to bend the road, or along it to change the distance',
+  'Scenery|depth road': 'Scenery',
+  'Neon|road scenery': 'Neon',
+  'Sunset|road scenery': 'Sunset',
+  'Night|road scenery': 'Night',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'Sections are the stops',
 } satisfies Record<MessageKey, string>

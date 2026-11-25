@@ -411,20 +411,51 @@ offers only the theme's style`.
 
 ### 3.3 Depth road (`road`)
 
+- **Units.** The road's units are the light field's: one unit is one pixel of a 1080 px
+  high frame (`stage/road/camera.ts`, `unitPx = height / 1080` CSS px a unit), so a road
+  looks the same at any frame size; `D = 1080 / (2 · tan 21°)` ≈ 1407 units, the light
+  field's default camera distance. `width` (the half width) defaults to the frame's width
+  in units (1920 at 16:9); `planes` gets only the track, so it reads `width` from the stage
+  the layer or the still was last given with that track (`rememberStage`).
 - **World.** Billboard i stands at `z = −at[i]` (`at[0] = 0`, `at[i] = at[i−1] + gap[i]`)
   and `x_i = bend_i × width`. At rest at stop i the camera is at `(x_i, 0, −at[i] + D)`, so
   the billboard fills the frame exactly. Between stops it travels along a smooth curve
-  through the stops (Catmull-Rom in x against z), turning gently to follow it (yaw at most
-  8°).
-- **Scenery.** A light field (docs/spec/video.md, 14) whose camera follows the road's
-  camera: themes are recipes of its `grid` and `tunnel` forms, dust and glows (`neon`: a
-  grid tunnel in magenta and cyan; `sunset`: a grid floor and a low sun glow; `night`: strand
-  tunnel with dust). Drawn by `lightfield/draw.ts` on a canvas the frame's size (at most
-  2048 a side). A road built on the CSS 3D perspective motion of feat/template-3d where
-  that applies.
+  through the stops (a Hermite curve in x against the distance travelled with Catmull-Rom
+  tangents, so its slope is continuous through the stops), turning to follow it (yaw at
+  most 8°, eased to 0 at each stop by `sin(π u)` of the move's progress, so a billboard at
+  rest is never seen turned).
+- **Planes** (`roadPlanes`). At rest only the stop itself shows (`translate3d(0px, 0px,
+  0px)`, opacity 1). In flight: the stops passed fade out over `0.6 D` past their stop
+  (gone before the camera reaches their plane, `D` past it); the arriving stop fades in over
+  the first 25 % of the move and, like every stop ahead, by its distance (`1 − ahead /
+  9000`); the one or two past it show only in flight (`× sin(π u)`). A turned camera turns
+  the planes about itself: `translateZ(D) rotateY(yaw) translateZ(−D)` before each
+  plane's `translate3d`. Nearer is in front (`z = n − i`).
+- **Scenery** (`stage/road/themes.ts`, `scene.ts`). A light field (docs/spec/video.md, 14)
+  whose camera is the road's (`fieldCamera`: at the camera, looking `D` ahead along its yaw,
+  fov 42°): themes are recipes of its `grid` and `tunnel` forms, dust and glows (`neon`: a
+  grid tunnel in magenta and cyan; `sunset`: a grid floor running to a low sun over a sky
+  gradient; `night`: strand tunnel with dust). A theme's layers are written relative to the
+  camera and ride with it, while their content stays still in the world: a grid's `phase`
+  is the distance travelled (its rings stand), a tunnel's `phase` and `spin` follow its
+  move (its waves stand), and a dust layer is drawn as three cells of the road ahead (cell
+  k always in the same slot, so always the same specks; the farthest fades in as it comes,
+  the nearest is dropped once wholly behind the camera). So the scenery never ends however
+  long the road. A stage's own `field` stands in the world as written; it only takes the
+  road's camera. The field's clock is a second a stop (`t × 1000` ms: twinkle, flow). Each
+  theme is readable behind text: its light faint over the middle of the frame and a darker
+  band (the theme's colour, darkest from 16 % to 64 % of the height) laid over the light.
+  Drawn by `lightfield/draw.ts` (`import()`) on a canvas the frame's size at the device
+  pixel ratio (at most 2048 a side).
 - **Billboards.** In `show` mode the host lays out the slides by `planes` (2.4); in `edit`
-  mode the backdrop draws the next three billboards ahead as thumbnails (still pictures of
-  those slides) on the road, so the page mode shows where the road goes.
+  mode the backdrop draws the next three billboards ahead (light: the next one) as still
+  pictures of those slides on the road, so the page mode shows where the road goes. The
+  kind cannot render slides: the host gives the layer their pictures with
+  `setRoadFaces(layer, (index) => Promise<dataUrl | null>)` (`stage/road/faces.ts`, tiny,
+  imported without the kind); calling it again asks for them anew.
+- **Stills** are PNG (`OffscreenCanvas` where there is one), cached for the session by the
+  stage, the stops, `t` and size; a still at most 640 px a side is a thumbnail and is drawn
+  in the light mode.
 - **Editor.** 4.6.
 
 ## 4. The editor
@@ -487,8 +518,11 @@ canvas from the current section to the next one. App screens have no stage in Al
 
 ### 4.6 Depth road (Stage mode)
 
-- **Route map:** a top-down view of the road with each stop a dot; dragging a dot sideways
-  sets its `bend`, along the road its `gap`.
+- **Route map:** a top-down view of the road with each stop a dot (numbered, the current
+  stop marked) and the camera's path through them; dragging a dot sideways sets its `bend`,
+  along the road its `gap` (500 to 20 000 units; the first stop has no gap), one undo step a
+  drag. A focused dot takes the arrow keys: left and right bend by 0.05, up and down move it
+  by 100 units (Shift: five times), one undo step a press.
 - **Scenery theme** select.
 
 ## 5. Output and fallbacks
@@ -586,6 +620,10 @@ Depth road (`stage/road/*.test.ts`):
 - `the camera flies along a smooth curve through the bends`
 - `billboards ahead fade with distance and a passed one fades before the camera reaches it`
 - `the light field's camera follows the road's`
+- `the scenery stays in the world as the camera flies through it` (`stage/road/scene.test.ts`)
+- `the light mode draws a third of the strands and specks and no bloom`
+- `in edit mode draws the next three slides ahead as pictures, the light mode only the next` (`stage/road/layer.test.ts`)
+- `a dot a stop; dragging one sideways bends the road and along it sets its gap, one undo step` (`components/stage/road/Panel.test.ts`)
 
 Editor (`components/stage/*.test.ts`):
 
