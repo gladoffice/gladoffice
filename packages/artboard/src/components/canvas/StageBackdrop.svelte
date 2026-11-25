@@ -6,6 +6,7 @@
   import type { Track } from '../../stage/track'
   import { loadStageKind } from '../../stage/load'
   import { shotTrack, stageStill } from '../../stage/still'
+  import { setRoadFaces } from '../../stage/road/faces'
 
   /**
    * The continuous stage behind a page's elements (docs/spec/slides-stage.md, 2.3): the kind's
@@ -75,6 +76,9 @@
         },
       )
       layer.draw(untrack(() => shot.t))
+      // a road in edit mode draws the slides ahead as billboards (3.3)
+      const faces = untrack(() => shot.faces)
+      if (faces) setRoadFaces(layer, faces)
       onlayer?.(layer, kind, t)
     })
     return () => {
@@ -98,6 +102,11 @@
   $effect(() => {
     const t = shot.t
     layer?.draw(t)
+  })
+  // the slides changed: the billboards are asked for anew
+  $effect(() => {
+    const faces = shot.faces
+    if (layer && faces) setRoadFaces(layer, faces)
   })
 </script>
 

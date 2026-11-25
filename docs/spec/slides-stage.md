@@ -479,7 +479,11 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   pixel ratio (at most 2048 a side).
 - **Billboards.** In `show` mode the host lays out the slides by `planes` (2.4); in `edit`
   mode the backdrop draws the next three billboards ahead (light: the next one) as still
-  pictures of those slides on the road, so the page mode shows where the road goes. The
+  pictures of those slides on the road, so the page mode shows where the road goes: each a
+  frame-sized board in true perspective, its bottom edge on the road's surface at its z (a
+  grid theme's floor, else the frame's bottom at rest), scaled by its distance, the nearer
+  in front (`faceRects`, `stage/road/paint.ts`). The canvas's shot carries the slides'
+  pictures (`StageShot.faces`, `stage/road/slide-faces.ts`, one per page object). The
   kind cannot render slides: the host gives the layer their pictures with
   `setRoadFaces(layer, (index) => Promise<dataUrl | null>)` (`stage/road/faces.ts`, tiny,
   imported without the kind); calling it again asks for them anew.

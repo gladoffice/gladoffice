@@ -8,6 +8,22 @@ import type { ArtboardDocument } from '../../types'
 import { pageShot } from '../../stage/shot'
 import PageRenderer from './PageRenderer.svelte'
 
+// the road's billboards ahead: which pictures the backdrop hands the layer
+const faceCalls = vi.hoisted(() => [] as unknown[][])
+vi.mock('../../stage/road/faces', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../../stage/road/faces')>()
+  return {
+    ...real,
+    setRoadFaces: (...args: Parameters<typeof real.setRoadFaces>) => {
+      faceCalls.push(args)
+      real.setRoadFaces(...args)
+    },
+  }
+})
+vi.mock('../../stage/road/slide-faces', () => ({
+  slideFace: async (_doc: unknown, id: string | undefined) => `data:image/png;base64,${id}`,
+}))
+
 afterEach(() => document.body.replaceChildren())
 
 function deck(): ArtboardDocument {
@@ -80,7 +96,7 @@ describe('the render hook', () => {
     await vi.waitFor(() => expect(backdrop.querySelector('img')).not.toBeNull())
     // between the background picture and the elements: the backdrop comes first
     expect(backdrop.parentElement!.firstElementChild).toBe(backdrop)
-    expect(backdrop.querySelector('img')!.getAttribute('src')).toMatch(/^data:image\/png;base64,/)
+    expect(backdrop.querySelector('img')!.getAttribute('src')).toMatch(/^data:image\/(png;base64|svg\+xml)/)
     void unmount(app2)
   })
 
@@ -125,6 +141,35 @@ describe('the render hook', () => {
     void unmount(app)
     flushSync()
     expect(destroy).toHaveBeenCalled()
+    mountSpy.mockRestore()
+  })
+
+  it('a road in edit mode gives its layer the slides ahead as pictures', async () => {
+    const { loadStageKind } = await import('../../stage/load')
+    const kind = await loadStageKind('road')
+    const layer = { ready: Promise.resolve(), draw() {}, resize() {}, update() {}, destroy() {} }
+    const mountSpy = vi.spyOn(kind, 'mount').mockReturnValue(layer)
+    const doc = { ...deck(), stage: { kind: 'road' as const, theme: 'neon' } }
+    // only the canvas's road shots carry the pictures
+    expect(pageShot(doc, doc.pages[0]!, 'still')!.faces).toBeUndefined()
+    const strip = deck()
+    expect(pageShot(strip, strip.pages[0]!, 'edit')!.faces).toBeUndefined()
+    const shot = pageShot(doc, doc.pages[0]!, 'edit')!
+    expect(pageShot(doc, doc.pages[2]!, 'edit')!.faces).toBe(shot.faces)
+    faceCalls.length = 0
+    const target = document.body.appendChild(document.createElement('div'))
+    const app = mount(PageRenderer, {
+      target,
+      props: { page: doc.pages[0]!, width: 1920, height: 1080, stage: shot },
+    })
+    flushSync()
+    await vi.waitFor(() => expect(faceCalls.length).toBeGreaterThan(0))
+    expect(faceCalls[0]![0]).toBe(layer)
+    // stop 1 is the third page (the second is hidden)
+    expect(await (faceCalls[0]![1] as (i: number) => Promise<string>)(1)).toBe(
+      `data:image/png;base64,${doc.pages[2]!.id}`,
+    )
+    void unmount(app)
     mountSpy.mockRestore()
   })
 })
