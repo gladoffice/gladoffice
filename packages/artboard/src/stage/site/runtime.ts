@@ -132,8 +132,25 @@ export function runDeck(kind: StageKindModule, data: StageData, doc: Document = 
   return layer
 }
 
+/**
+ * A kind's parts that move on the page's scroll timeline where the browser has one (2.5):
+ * written for the layer in `host` at load and on every resize; false where it has none
+ */
+export type ScrollLinked = (
+  host: HTMLElement,
+  track: Track,
+  tops: readonly number[],
+  max: number,
+  light: boolean,
+) => boolean
+
 /** a website page: a sticky backdrop the viewport's size, the camera on the scroll */
-export function runSite(kind: StageKindModule, data: StageData, doc: Document = document) {
+export function runSite(
+  kind: StageKindModule,
+  data: StageData,
+  doc: Document = document,
+  linked?: ScrollLinked,
+) {
   const backdrop = doc.querySelector<HTMLElement>('.gladoffice-stage-backdrop')
   const sections = data.stops
     .map((s) => doc.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(s.id)}"]`))
@@ -142,8 +159,9 @@ export function runSite(kind: StageKindModule, data: StageData, doc: Document = 
   const still = backdrop.querySelector<HTMLImageElement>('img')
   const win = doc.defaultView!
   let tops: number[] = []
+  let max = 0
   const measure = () => {
-    const max = doc.documentElement.scrollHeight - win.innerHeight
+    max = doc.documentElement.scrollHeight - win.innerHeight
     tops = sections.map((el) => Math.min(max, el.getBoundingClientRect().top + win.scrollY))
   }
   measure()
@@ -162,12 +180,15 @@ export function runSite(kind: StageKindModule, data: StageData, doc: Document = 
     win.addEventListener('resize', () => (measure(), cut()))
     return cut()
   }
-  const layer: StageLayer = kind.mount(layerHost(backdrop, ...size(frame())), data.stage, track, {
+  const light = lightMode()
+  const host = layerHost(backdrop, ...size(frame()))
+  const layer: StageLayer = kind.mount(host, data.stage, track, {
     ...frame(),
     mode: 'show',
     reduced: false,
-    light: lightMode(),
+    light,
   })
+  linked?.(host, track, tops, max, light)
   if (still) still.style.visibility = 'hidden'
   let lastScroll = -1
   let movedAt = 0
@@ -190,10 +211,11 @@ export function runSite(kind: StageKindModule, data: StageData, doc: Document = 
     measure()
     const f = frame()
     track = stageTrack(data.stage, data.stops, f)
-    const host = backdrop.querySelector<HTMLElement>('.gladoffice-stage-layer')
-    if (host) ((host.style.width = `${f.width}px`), (host.style.height = `${f.height}px`))
+    host.style.width = `${f.width}px`
+    host.style.height = `${f.height}px`
     layer.resize(f.width, f.height)
     layer.update(data.stage, track)
+    linked?.(host, track, tops, max, light)
     request()
   }
   if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(doc.body)
@@ -205,9 +227,9 @@ export function runSite(kind: StageKindModule, data: StageData, doc: Document = 
 const size = (f: { width: number; height: number }) => [f.width, f.height] as const
 
 /** start the page's stage with its kind, once the page has loaded */
-export function startStage(kind: StageKindModule): void {
+export function startStage(kind: StageKindModule, linked?: ScrollLinked): void {
   const data = readStageData()
   if (!data) return
   if (data.host === 'deck') runDeck(kind, data)
-  else runSite(kind, data)
+  else runSite(kind, data, document, linked)
 }
