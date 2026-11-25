@@ -342,7 +342,8 @@ export default {
   exportingFrames: 'Đang xuất các khung hình…',
   pdfPage: 'Trang',
   pageOf: 'trên {count}',
-  jxlUnsupported: 'Trình duyệt này không thể mở hình ảnh JPEG XL. Hãy mở hình ảnh trong Safari.',
+  jxlUnsupported:
+    'Trình duyệt này không thể mở hình ảnh JPEG XL. Hãy mở hình ảnh bằng phiên bản gần đây của Safari, Chrome hoặc Firefox.',
   rawPreview: 'Đây là ảnh xem trước của máy ảnh, không phải dữ liệu RAW đầy đủ.',
   scaledDown:
     'Hình ảnh này ({width} × {height} px) được mở ở dạng thu nhỏ còn {scaledWidth} × {scaledHeight} px, kích thước lớn nhất có thể chỉnh sửa tại đây; khi lưu, hình ảnh nhỏ hơn sẽ được ghi.',

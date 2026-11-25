@@ -416,7 +416,7 @@ describe('formats of the full editor', () => {
       throw new DOMException('cannot decode', 'InvalidStateError')
     })
     await expect(decode(new Blob([jxl]))).rejects.toMatchObject({ name: 'JxlUnsupported' })
-    expect(en.jxlUnsupported).toContain('Safari')
+    for (const browser of ['Safari', 'Chrome', 'Firefox']) expect(en.jxlUnsupported).toContain(browser)
   })
 
   it('TGA, BMP and ICO save in their own format', async () => {

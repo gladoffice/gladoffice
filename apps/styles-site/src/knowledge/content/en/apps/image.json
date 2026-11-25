@@ -396,11 +396,12 @@
           ]
         },
         {
-          "text": "JPEG XL opens only where the browser decodes it, which today means Safari.",
+          "text": "JPEG XL opens only where the browser decodes it, which today means current Safari, Chrome and Firefox.",
           "src": [
             "docs/spec/image-editor.md › Full image editor › Formats",
             "packages/image-editor/src/formats/raw-preview.ts",
-            "packages/image-editor/src/locales/en.ts rawPreview jxlUnsupported"
+            "packages/image-editor/src/locales/en.ts rawPreview jxlUnsupported",
+            "general: browser support for JPEG XL, caniuse.com/jpegxl, Chrome 155 and Firefox 158 release notes"
           ]
         },
         {

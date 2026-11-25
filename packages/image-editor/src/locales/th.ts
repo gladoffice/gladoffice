@@ -342,7 +342,8 @@ export default {
   exportingFrames: 'กำลังส่งออกเฟรม…',
   pdfPage: 'หน้า',
   pageOf: 'จาก {count}',
-  jxlUnsupported: 'เบราว์เซอร์นี้ไม่สามารถเปิดรูปภาพ JPEG XL ได้ ให้เปิดรูปภาพใน Safari',
+  jxlUnsupported:
+    'เบราว์เซอร์นี้ไม่สามารถเปิดรูปภาพ JPEG XL ได้ ให้เปิดรูปภาพด้วย Safari, Chrome หรือ Firefox เวอร์ชันใหม่ ๆ',
   rawPreview: 'นี่คือรูปภาพตัวอย่างจากกล้อง ไม่ใช่ข้อมูล RAW ทั้งหมด',
   scaledDown:
     'รูปภาพนี้ ({width} × {height} px) ถูกเปิดโดยย่อเหลือ {scaledWidth} × {scaledHeight} px ซึ่งเป็นขนาดใหญ่ที่สุดที่แก้ไขได้ที่นี่ การบันทึกจะเขียนรูปภาพที่เล็กลง',

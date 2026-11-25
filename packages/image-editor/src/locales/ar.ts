@@ -343,7 +343,8 @@ export default {
   exportingFrames: 'جارٍ تصدير الإطارات…',
   pdfPage: 'الصفحة',
   pageOf: 'من {count}',
-  jxlUnsupported: 'لا يستطيع هذا المتصفح فتح صور JPEG XL. افتح الصورة في Safari.',
+  jxlUnsupported:
+    'لا يستطيع هذا المتصفح فتح صور JPEG XL. افتح الصورة في إصدار حديث من Safari أو Chrome أو Firefox.',
   rawPreview: 'هذه صورة المعاينة من الكاميرا، وليست بيانات RAW الكاملة.',
   scaledDown:
     'تم فتح هذه الصورة ({width} × {height} بكسل) بعد تصغيرها إلى {scaledWidth} × {scaledHeight} بكسل، وهو أكبر حجم يمكن تحريره هنا؛ وعند الحفظ تُحفظ الصورة الأصغر.',

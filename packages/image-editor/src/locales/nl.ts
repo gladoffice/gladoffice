@@ -346,7 +346,7 @@ export default {
   pdfPage: 'Pagina',
   pageOf: 'van {count}',
   jxlUnsupported:
-    'Deze browser kan JPEG XL-afbeeldingen niet openen. Open de afbeelding in Safari.',
+    'Deze browser kan JPEG XL-afbeeldingen niet openen. Open de afbeelding in een recente versie van Safari, Chrome of Firefox.',
   rawPreview: 'Dit is de voorbeeldafbeelding van de camera, niet de volledige RAW-gegevens.',
   scaledDown:
     'Deze afbeelding ({width} × {height} px) is verkleind geopend op {scaledWidth} × {scaledHeight} px, de grootste afmeting die hier kan worden bewerkt; bij het opslaan wordt de kleinere afbeelding opgeslagen.',

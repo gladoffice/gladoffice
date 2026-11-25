@@ -345,7 +345,7 @@ export default {
   pdfPage: 'Page',
   pageOf: 'sur {count}',
   jxlUnsupported:
-    'Ce navigateur ne peut pas ouvrir les images JPEG XL. Ouvrez l’image dans Safari.',
+    'Ce navigateur ne peut pas ouvrir les images JPEG XL. Ouvrez l’image dans une version récente de Safari, Chrome ou Firefox.',
   rawPreview: 'Ceci est l’image d’aperçu de l’appareil photo, pas les données RAW complètes.',
   scaledDown:
     'Cette image ({width} × {height} px) a été ouverte réduite à {scaledWidth} × {scaledHeight} px, la plus grande taille modifiable ici ; l’enregistrement écrit l’image réduite.',

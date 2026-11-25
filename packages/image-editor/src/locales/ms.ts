@@ -343,7 +343,8 @@ export default {
   exportingFrames: 'Mengeksport bingkai…',
   pdfPage: 'Halaman',
   pageOf: 'daripada {count}',
-  jxlUnsupported: 'Pelayar ini tidak boleh membuka imej JPEG XL. Buka imej dalam Safari.',
+  jxlUnsupported:
+    'Pelayar ini tidak boleh membuka imej JPEG XL. Buka imej dalam versi lebih baharu Safari, Chrome atau Firefox.',
   rawPreview: 'Ini ialah imej pratonton kamera, bukan data RAW penuh.',
   scaledDown:
     'Imej ini ({width} × {height} px) dibuka dalam saiz yang dikecilkan kepada {scaledWidth} × {scaledHeight} px, saiz terbesar yang boleh disunting di sini; menyimpan akan menulis imej yang lebih kecil.',

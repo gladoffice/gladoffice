@@ -343,7 +343,7 @@ export default {
   pdfPage: '페이지',
   pageOf: '/ {count}',
   jxlUnsupported:
-    '이 브라우저에서는 JPEG XL 이미지를 열 수 없습니다. Safari에서 이미지를 열어 주세요.',
+    '이 브라우저에서는 JPEG XL 이미지를 열 수 없습니다. Safari, Chrome, Firefox 중 하나의 최근 버전에서 이미지를 열어 주세요.',
   rawPreview: '카메라의 미리 보기 이미지이며, 전체 RAW 데이터가 아닙니다.',
   scaledDown:
     '이 이미지({width} × {height} px)는 여기서 편집할 수 있는 최대 크기인 {scaledWidth} × {scaledHeight} px로 축소되어 열렸습니다. 저장하면 축소된 이미지가 저장됩니다.',

@@ -345,7 +345,8 @@ export default {
   exportingFrames: 'फ़्रेम निर्यात किए जा रहे हैं…',
   pdfPage: 'पृष्ठ',
   pageOf: '{count} में से',
-  jxlUnsupported: 'यह ब्राउज़र JPEG XL इमेज नहीं खोल सकता। इमेज को Safari में खोलें।',
+  jxlUnsupported:
+    'यह ब्राउज़र JPEG XL इमेज नहीं खोल सकता। इमेज को Safari, Chrome या Firefox के किसी हालिया वर्शन में खोलें।',
   rawPreview: 'यह कैमरे की पूर्वावलोकन इमेज है, पूरा RAW डेटा नहीं।',
   scaledDown:
     'यह इमेज ({width} × {height} पिक्सेल) घटाकर {scaledWidth} × {scaledHeight} पिक्सेल में खोला गया है, जो यहाँ संपादित किया जा सकने वाला सबसे बड़ा आकार है; सहेजने पर छोटा किया गया इमेज ही सहेजा जाएगा।',

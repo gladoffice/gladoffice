@@ -343,7 +343,8 @@ export default {
   exportingFrames: 'Mengekspor bingkai…',
   pdfPage: 'Halaman',
   pageOf: 'dari {count}',
-  jxlUnsupported: 'Browser ini tidak dapat membuka gambar JPEG XL. Buka gambar di Safari.',
+  jxlUnsupported:
+    'Browser ini tidak dapat membuka gambar JPEG XL. Buka gambar di versi yang lebih baru dari Safari, Chrome, atau Firefox.',
   rawPreview: 'Ini adalah gambar pratinjau kamera, bukan data RAW lengkap.',
   scaledDown:
     'Gambar ini ({width} × {height} px) dibuka setelah diperkecil menjadi {scaledWidth} × {scaledHeight} px, ukuran terbesar yang dapat diedit di sini; penyimpanan akan menulis gambar yang lebih kecil.',

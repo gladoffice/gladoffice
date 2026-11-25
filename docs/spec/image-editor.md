@@ -1685,8 +1685,11 @@ such a file is first opened or saved; the first bytes decide, not the name.
   No RAW decoding (the libraries are LGPL, which the project does not ship). The editor
   says once: "This is the camera's preview picture, not the full RAW data." A file without
   a preview does not open and says so.
-- **JPEG XL** in, where the browser decodes it (Safari): the browser's own decoder; elsewhere
-  the file does not open and the message says to use Safari. No decoder is shipped.
+- **JPEG XL** in, where the browser decodes it (desktop Safari 17, Chrome 155 and Firefox 158
+  and newer; caniuse and the browsers' release notes, 2026-11-25; checked in Chrome 156, where
+  a `.jxl` opens, and Chrome 151, where it does not): the browser's own decoder; elsewhere the
+  file does not open and the message says to open the image in a recent Safari, Chrome or
+  Firefox. No decoder is shipped.
 - **ICO out:** PNG-in-ICO with the sizes 16, 32, 48 and 256 (each a high-quality resize of
   the flattened picture, fitted into a square). Save As ICO is an **export** (owner-delegated
   decision, 2026-11-12): the file is written and the tab keeps the original picture, its

@@ -343,7 +343,8 @@ export default {
   exportingFrames: 'Exportování snímků…',
   pdfPage: 'Stránka',
   pageOf: 'z {count}',
-  jxlUnsupported: 'Tento prohlížeč neumí otevřít obrázky JPEG XL. Otevřete obrázek v Safari.',
+  jxlUnsupported:
+    'Tento prohlížeč neumí otevřít obrázky JPEG XL. Otevřete obrázek v novější verzi prohlížeče Safari, Chrome nebo Firefox.',
   rawPreview: 'Toto je náhledový obrázek z fotoaparátu, nikoli úplná data RAW.',
   scaledDown:
     'Tento obrázek ({width} × {height} px) byl otevřen zmenšený na {scaledWidth} × {scaledHeight} px, což je největší velikost, kterou lze zde upravovat; uložením se zapíše menší obrázek.',
