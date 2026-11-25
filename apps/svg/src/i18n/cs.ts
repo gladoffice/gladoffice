@@ -371,21 +371,21 @@ export default {
   'export.text.namesHint': 'Nejmenší soubor. Tam, kde písmo chybí, může vypadat jinak.',
   'export.text.notCarried':
     'Ponecháno jako názvy písem, jiná zařízení proto mohou zobrazit jiné písmo: {fonts}',
-  'fontEmbed.list': 'Fonts to embed',
-  'fontEmbed.reading': 'Reading the fonts…',
-  'fontEmbed.none': 'This document uses no fonts that can be listed.',
-  'fontEmbed.hosted': 'GladOffice font',
-  'fontEmbed.stored': 'Embedded in this file',
-  'fontEmbed.device': 'On this device',
-  'fontEmbed.allowAccess': "Allow access to this device's fonts",
+  'fontEmbed.list': 'Písma k vložení',
+  'fontEmbed.reading': 'Načítání písem…',
+  'fontEmbed.none': 'Dokument nepoužívá žádná písma, která lze zobrazit v seznamu.',
+  'fontEmbed.hosted': 'Písmo GladOffice',
+  'fontEmbed.stored': 'Vloženo do tohoto souboru',
+  'fontEmbed.device': 'Nainstalováno na tomto zařízení',
+  'fontEmbed.allowAccess': 'Povolit přístup k písmům na tomto zařízení',
   'fontEmbed.noBrowserAccess':
-    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
-  'fontEmbed.metricOnly': 'Drawn with a compatible font; not embedded',
-  'fontEmbed.missing': 'Not installed on this device',
+    'Tento prohlížeč neumí číst nainstalovaná písma. Použijte Chrome, Edge nebo aplikaci pro počítač.',
+  'fontEmbed.metricOnly': 'Zobrazeno kompatibilním písmem (nevloženo)',
+  'fontEmbed.missing': 'Na tomto zařízení není nainstalováno',
   'fontEmbed.star':
-    '* Probably not an open font. You are responsible for having the right to embed it.',
+    '* Písmo pravděpodobně nemá otevřenou licenci. Ověřit si, že ho smíte vložit, je na vás.',
   'fontEmbed.starDetails':
-    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+    'Některá písma lze vložit jen pro zobrazení, jiná vůbec. Word a PowerPoint pak mohou soubor otevřít jen pro čtení nebo písmo nepoužít.',
 
   'toast.openFailed': 'Tento soubor se nepodařilo otevřít.',
   'toast.importLottieFailed': 'Tento soubor Lottie se nepodařilo importovat.',

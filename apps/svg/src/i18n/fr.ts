@@ -376,21 +376,21 @@ export default {
     'Fichier le plus léger. Peut s’afficher différemment là où la police est absente.',
   'export.text.notCarried':
     'Conservées sous forme de noms de polices, donc d’autres appareils peuvent afficher une autre police : {fonts}',
-  'fontEmbed.list': 'Fonts to embed',
-  'fontEmbed.reading': 'Reading the fonts…',
-  'fontEmbed.none': 'This document uses no fonts that can be listed.',
-  'fontEmbed.hosted': 'GladOffice font',
-  'fontEmbed.stored': 'Embedded in this file',
-  'fontEmbed.device': 'On this device',
-  'fontEmbed.allowAccess': "Allow access to this device's fonts",
+  'fontEmbed.list': 'Polices à incorporer',
+  'fontEmbed.reading': 'Lecture des polices…',
+  'fontEmbed.none': 'Ce document n’utilise aucune police pouvant être répertoriée.',
+  'fontEmbed.hosted': 'Police de GladOffice',
+  'fontEmbed.stored': 'Incorporée dans ce fichier',
+  'fontEmbed.device': 'Installée sur cet appareil',
+  'fontEmbed.allowAccess': 'Autoriser l’accès aux polices de cet appareil',
   'fontEmbed.noBrowserAccess':
-    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
-  'fontEmbed.metricOnly': 'Drawn with a compatible font; not embedded',
-  'fontEmbed.missing': 'Not installed on this device',
+    'Ce navigateur ne peut pas lire les polices installées. Utilisez Chrome, Edge ou l’application de bureau.',
+  'fontEmbed.metricOnly': 'Affichée avec une police compatible (non incorporée)',
+  'fontEmbed.missing': 'Non installée sur cet appareil',
   'fontEmbed.star':
-    '* Probably not an open font. You are responsible for having the right to embed it.',
+    '* Cette police n’est probablement pas sous licence libre. Il vous revient de vérifier que vous avez le droit de l’incorporer.',
   'fontEmbed.starDetails':
-    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+    'Certaines polices ne peuvent être incorporées que pour la consultation, ou pas du tout. Word et PowerPoint peuvent alors ouvrir le fichier en lecture seule ou ne pas utiliser la police.',
 
   'toast.openFailed': 'Impossible d’ouvrir ce fichier.',
   'toast.importLottieFailed': 'Impossible d’importer ce fichier Lottie.',

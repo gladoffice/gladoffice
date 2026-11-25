@@ -371,21 +371,21 @@ export default {
   'export.text.namesHint': 'Tệp nhỏ nhất. Có thể trông khác ở nơi thiếu phông chữ.',
   'export.text.notCarried':
     'Giữ dưới dạng tên phông chữ, nên thiết bị khác có thể hiển thị phông chữ khác: {fonts}',
-  'fontEmbed.list': 'Fonts to embed',
-  'fontEmbed.reading': 'Reading the fonts…',
-  'fontEmbed.none': 'This document uses no fonts that can be listed.',
-  'fontEmbed.hosted': 'GladOffice font',
-  'fontEmbed.stored': 'Embedded in this file',
-  'fontEmbed.device': 'On this device',
-  'fontEmbed.allowAccess': "Allow access to this device's fonts",
+  'fontEmbed.list': 'Phông chữ cần nhúng',
+  'fontEmbed.reading': 'Đang đọc phông chữ…',
+  'fontEmbed.none': 'Tài liệu này không dùng phông chữ nào có thể hiển thị trong danh sách.',
+  'fontEmbed.hosted': 'Phông chữ của GladOffice',
+  'fontEmbed.stored': 'Đã nhúng trong tệp này',
+  'fontEmbed.device': 'Đã cài đặt trên thiết bị này',
+  'fontEmbed.allowAccess': 'Cho phép truy cập phông chữ trên thiết bị này',
   'fontEmbed.noBrowserAccess':
-    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
-  'fontEmbed.metricOnly': 'Drawn with a compatible font; not embedded',
-  'fontEmbed.missing': 'Not installed on this device',
+    'Trình duyệt này không đọc được phông chữ đã cài đặt. Hãy dùng Chrome, Edge hoặc ứng dụng dành cho máy tính.',
+  'fontEmbed.metricOnly': 'Hiển thị bằng phông chữ tương thích (không nhúng)',
+  'fontEmbed.missing': 'Chưa cài đặt trên thiết bị này',
   'fontEmbed.star':
-    '* Probably not an open font. You are responsible for having the right to embed it.',
+    '* Phông chữ này có lẽ không có giấy phép mở. Bạn có trách nhiệm bảo đảm mình có quyền nhúng phông chữ này.',
   'fontEmbed.starDetails':
-    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+    'Một số phông chữ chỉ cho phép nhúng để xem hoặc không cho phép nhúng. Khi đó, Word và PowerPoint có thể mở tệp ở chế độ chỉ đọc hoặc không dùng phông chữ đó.',
 
   'toast.openFailed': 'Không thể mở tệp đó.',
   'toast.importLottieFailed': 'Không thể nhập tệp Lottie đó.',

@@ -373,21 +373,21 @@ export default {
   'export.text.namesHint': 'File più piccolo. Può apparire diverso dove il font manca.',
   'export.text.notCarried':
     'Mantenuti come nomi di font, quindi altri dispositivi potrebbero mostrare un font diverso: {fonts}',
-  'fontEmbed.list': 'Fonts to embed',
-  'fontEmbed.reading': 'Reading the fonts…',
-  'fontEmbed.none': 'This document uses no fonts that can be listed.',
-  'fontEmbed.hosted': 'GladOffice font',
-  'fontEmbed.stored': 'Embedded in this file',
-  'fontEmbed.device': 'On this device',
-  'fontEmbed.allowAccess': "Allow access to this device's fonts",
+  'fontEmbed.list': 'Font da incorporare',
+  'fontEmbed.reading': 'Lettura dei font…',
+  'fontEmbed.none': 'Il documento non usa font che si possano elencare.',
+  'fontEmbed.hosted': 'Font di GladOffice',
+  'fontEmbed.stored': 'Incorporato in questo file',
+  'fontEmbed.device': 'Installato su questo dispositivo',
+  'fontEmbed.allowAccess': 'Consenti l’accesso ai font di questo dispositivo',
   'fontEmbed.noBrowserAccess':
-    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
-  'fontEmbed.metricOnly': 'Drawn with a compatible font; not embedded',
-  'fontEmbed.missing': 'Not installed on this device',
+    'Questo browser non può leggere i font installati. Usa Chrome, Edge o l’app desktop.',
+  'fontEmbed.metricOnly': 'Visualizzato con un font compatibile (non incorporato)',
+  'fontEmbed.missing': 'Non installato su questo dispositivo',
   'fontEmbed.star':
-    '* Probably not an open font. You are responsible for having the right to embed it.',
+    '* Probabilmente questo font non ha una licenza libera. È tua responsabilità assicurarti di avere il diritto di incorporarlo.',
   'fontEmbed.starDetails':
-    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+    'Alcuni font si possono incorporare solo per la visualizzazione, altri non si possono incorporare affatto. Word e PowerPoint potrebbero quindi aprire il file in sola lettura o non usare il font.',
 
   'toast.openFailed': 'Impossibile aprire il file.',
   'toast.importLottieFailed': 'Impossibile importare il file Lottie.',

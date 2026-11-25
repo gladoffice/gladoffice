@@ -370,21 +370,21 @@ export default {
     '最小のファイルサイズ。フォントがない環境では見た目が変わることがあります。',
   'export.text.notCarried':
     'フォント名のまま保持されるため、ほかのデバイスでは別のフォントで表示されることがあります: {fonts}',
-  'fontEmbed.list': 'Fonts to embed',
-  'fontEmbed.reading': 'Reading the fonts…',
-  'fontEmbed.none': 'This document uses no fonts that can be listed.',
-  'fontEmbed.hosted': 'GladOffice font',
-  'fontEmbed.stored': 'Embedded in this file',
-  'fontEmbed.device': 'On this device',
-  'fontEmbed.allowAccess': "Allow access to this device's fonts",
+  'fontEmbed.list': '埋め込むフォント',
+  'fontEmbed.reading': 'フォントを読み込んでいます…',
+  'fontEmbed.none': 'この文書では、一覧に表示できるフォントは使用されていません。',
+  'fontEmbed.hosted': 'GladOfficeのフォント',
+  'fontEmbed.stored': 'このファイルに埋め込み済み',
+  'fontEmbed.device': 'このデバイスにインストール済み',
+  'fontEmbed.allowAccess': 'このデバイスのフォントへのアクセスを許可',
   'fontEmbed.noBrowserAccess':
-    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
-  'fontEmbed.metricOnly': 'Drawn with a compatible font; not embedded',
-  'fontEmbed.missing': 'Not installed on this device',
+    'このブラウザーではインストール済みのフォントを読み取れません。Chrome、Edge、またはデスクトップアプリを使用してください。',
+  'fontEmbed.metricOnly': '互換フォントで表示（埋め込みなし）',
+  'fontEmbed.missing': 'このデバイスに未インストール',
   'fontEmbed.star':
-    '* Probably not an open font. You are responsible for having the right to embed it.',
+    '* オープンライセンスのフォントではない可能性があります。埋め込みが許可されているか、ご自身で確認してください。',
   'fontEmbed.starDetails':
-    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+    'フォントによっては、閲覧用にしか埋め込めないものや、埋め込み自体ができないものがあります。その場合、WordやPowerPointはファイルを読み取り専用で開くか、そのフォントを使用しないことがあります。',
 
   'toast.openFailed': 'そのファイルを開けませんでした。',
   'toast.importLottieFailed': 'そのLottieファイルをインポートできませんでした。',

@@ -372,21 +372,21 @@ export default {
   'export.text.namesHint': 'Самый маленький файл. Там, где шрифта нет, может выглядеть иначе.',
   'export.text.notCarried':
     'Сохранено как названия шрифтов, поэтому на других устройствах может отображаться другой шрифт: {fonts}',
-  'fontEmbed.list': 'Fonts to embed',
-  'fontEmbed.reading': 'Reading the fonts…',
-  'fontEmbed.none': 'This document uses no fonts that can be listed.',
-  'fontEmbed.hosted': 'GladOffice font',
-  'fontEmbed.stored': 'Embedded in this file',
-  'fontEmbed.device': 'On this device',
-  'fontEmbed.allowAccess': "Allow access to this device's fonts",
+  'fontEmbed.list': 'Шрифты для внедрения',
+  'fontEmbed.reading': 'Чтение шрифтов…',
+  'fontEmbed.none': 'В документе не используются шрифты, которые можно показать в списке.',
+  'fontEmbed.hosted': 'Шрифт GladOffice',
+  'fontEmbed.stored': 'Внедрён в этот файл',
+  'fontEmbed.device': 'Установлен на этом устройстве',
+  'fontEmbed.allowAccess': 'Разрешить доступ к шрифтам на этом устройстве',
   'fontEmbed.noBrowserAccess':
-    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
-  'fontEmbed.metricOnly': 'Drawn with a compatible font; not embedded',
-  'fontEmbed.missing': 'Not installed on this device',
+    'Этот браузер не может читать установленные шрифты. Используйте Chrome, Edge или настольное приложение.',
+  'fontEmbed.metricOnly': 'Отображается совместимым шрифтом (не внедрён)',
+  'fontEmbed.missing': 'Не установлен на этом устройстве',
   'fontEmbed.star':
-    '* Probably not an open font. You are responsible for having the right to embed it.',
+    '* Вероятно, у этого шрифта нет открытой лицензии. Вы сами должны убедиться, что у вас есть право его внедрять.',
   'fontEmbed.starDetails':
-    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+    'Некоторые шрифты можно внедрять только для просмотра, а некоторые нельзя внедрять совсем. В таких случаях Word и PowerPoint могут открыть файл только для чтения или не использовать шрифт.',
 
   'toast.openFailed': 'Не удалось открыть этот файл.',
   'toast.importLottieFailed': 'Не удалось импортировать этот файл Lottie.',

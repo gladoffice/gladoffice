@@ -373,21 +373,21 @@ export default {
   'export.text.namesHint': 'Kleinste bestand. Kan er anders uitzien waar het lettertype ontbreekt.',
   'export.text.notCarried':
     'Bewaard als lettertypenamen, dus andere apparaten tonen mogelijk een ander lettertype: {fonts}',
-  'fontEmbed.list': 'Fonts to embed',
-  'fontEmbed.reading': 'Reading the fonts…',
-  'fontEmbed.none': 'This document uses no fonts that can be listed.',
-  'fontEmbed.hosted': 'GladOffice font',
-  'fontEmbed.stored': 'Embedded in this file',
-  'fontEmbed.device': 'On this device',
-  'fontEmbed.allowAccess': "Allow access to this device's fonts",
+  'fontEmbed.list': 'In te sluiten lettertypen',
+  'fontEmbed.reading': 'Lettertypen worden gelezen…',
+  'fontEmbed.none': 'Dit document gebruikt geen lettertypen die hier kunnen worden vermeld.',
+  'fontEmbed.hosted': 'GladOffice-lettertype',
+  'fontEmbed.stored': 'Ingesloten in dit bestand',
+  'fontEmbed.device': 'Geïnstalleerd op dit apparaat',
+  'fontEmbed.allowAccess': 'Toegang tot lettertypen op dit apparaat toestaan',
   'fontEmbed.noBrowserAccess':
-    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
-  'fontEmbed.metricOnly': 'Drawn with a compatible font; not embedded',
-  'fontEmbed.missing': 'Not installed on this device',
+    'Deze browser kan geïnstalleerde lettertypen niet lezen. Gebruik Chrome, Edge of de desktop-app.',
+  'fontEmbed.metricOnly': 'Weergegeven met een compatibel lettertype (niet ingesloten)',
+  'fontEmbed.missing': 'Niet geïnstalleerd op dit apparaat',
   'fontEmbed.star':
-    '* Probably not an open font. You are responsible for having the right to embed it.',
+    '* Dit lettertype heeft waarschijnlijk geen open licentie. Je moet zelf nagaan of je het mag insluiten.',
   'fontEmbed.starDetails':
-    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+    'Sommige lettertypen mogen alleen voor weergave worden ingesloten, andere helemaal niet. Word en PowerPoint kunnen het bestand dan als alleen-lezen openen of het lettertype niet gebruiken.',
 
   'toast.openFailed': 'Dat bestand kan niet worden geopend.',
   'toast.importLottieFailed': 'Dat Lottie-bestand kan niet worden geïmporteerd.',

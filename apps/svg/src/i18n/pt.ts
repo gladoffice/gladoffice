@@ -372,21 +372,21 @@ export default {
   'export.text.namesHint': 'Ficheiro mais pequeno. Pode ter outro aspeto onde a fonte não existir.',
   'export.text.notCarried':
     'Mantidas como nomes de fontes, por isso outros dispositivos podem mostrar uma fonte diferente: {fonts}',
-  'fontEmbed.list': 'Fonts to embed',
-  'fontEmbed.reading': 'Reading the fonts…',
-  'fontEmbed.none': 'This document uses no fonts that can be listed.',
-  'fontEmbed.hosted': 'GladOffice font',
-  'fontEmbed.stored': 'Embedded in this file',
-  'fontEmbed.device': 'On this device',
-  'fontEmbed.allowAccess': "Allow access to this device's fonts",
+  'fontEmbed.list': 'Fontes a incorporar',
+  'fontEmbed.reading': 'Lendo as fontes…',
+  'fontEmbed.none': 'Este documento não usa fontes que possam ser listadas.',
+  'fontEmbed.hosted': 'Fonte do GladOffice',
+  'fontEmbed.stored': 'Incorporada neste arquivo',
+  'fontEmbed.device': 'Instalada neste dispositivo',
+  'fontEmbed.allowAccess': 'Permitir acesso às fontes deste dispositivo',
   'fontEmbed.noBrowserAccess':
-    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
-  'fontEmbed.metricOnly': 'Drawn with a compatible font; not embedded',
-  'fontEmbed.missing': 'Not installed on this device',
+    'Este navegador não consegue ler as fontes instaladas. Use o Chrome, o Edge ou o aplicativo para desktop.',
+  'fontEmbed.metricOnly': 'Exibida com uma fonte compatível (não incorporada)',
+  'fontEmbed.missing': 'Não instalada neste dispositivo',
   'fontEmbed.star':
-    '* Probably not an open font. You are responsible for having the right to embed it.',
+    '* É provável que esta fonte não tenha uma licença aberta. É sua responsabilidade ter permissão para incorporá-la.',
   'fontEmbed.starDetails':
-    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+    'Algumas fontes só podem ser incorporadas para visualização, e outras não podem ser incorporadas. Nesses casos, o Word e o PowerPoint podem abrir o arquivo em modo somente leitura ou não usar a fonte.',
 
   'toast.openFailed': 'Não foi possível abrir esse arquivo.',
   'toast.importLottieFailed': 'Não foi possível importar esse arquivo do Lottie.',

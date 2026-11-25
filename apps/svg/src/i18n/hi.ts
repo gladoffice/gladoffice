@@ -369,21 +369,22 @@ export default {
   'export.text.namesHint': 'सबसे छोटी फ़ाइल। जहाँ फ़ॉन्ट नहीं है, वहाँ अलग दिख सकता है।',
   'export.text.notCarried':
     'फ़ॉन्ट के नामों के रूप में रखे गए, इसलिए दूसरे डिवाइस में अलग फ़ॉन्ट दिख सकता है: {fonts}',
-  'fontEmbed.list': 'Fonts to embed',
-  'fontEmbed.reading': 'Reading the fonts…',
-  'fontEmbed.none': 'This document uses no fonts that can be listed.',
-  'fontEmbed.hosted': 'GladOffice font',
-  'fontEmbed.stored': 'Embedded in this file',
-  'fontEmbed.device': 'On this device',
-  'fontEmbed.allowAccess': "Allow access to this device's fonts",
+  'fontEmbed.list': 'एम्बेड करने के लिए फ़ॉन्ट',
+  'fontEmbed.reading': 'फ़ॉन्ट पढ़े जा रहे हैं…',
+  'fontEmbed.none':
+    'इस दस्तावेज़ में ऐसा कोई फ़ॉन्ट इस्तेमाल नहीं हुआ जिसे सूची में दिखाया जा सके।',
+  'fontEmbed.hosted': 'GladOffice का फ़ॉन्ट',
+  'fontEmbed.stored': 'इस फ़ाइल में एम्बेड है',
+  'fontEmbed.device': 'इस डिवाइस पर इंस्टॉल है',
+  'fontEmbed.allowAccess': 'इस डिवाइस के फ़ॉन्ट तक पहुँच की अनुमति दें',
   'fontEmbed.noBrowserAccess':
-    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
-  'fontEmbed.metricOnly': 'Drawn with a compatible font; not embedded',
-  'fontEmbed.missing': 'Not installed on this device',
+    'यह ब्राउज़र इंस्टॉल किए गए फ़ॉन्ट नहीं पढ़ सकता। Chrome, Edge या डेस्कटॉप ऐप इस्तेमाल करें।',
+  'fontEmbed.metricOnly': 'संगत फ़ॉन्ट में दिखाया गया (एम्बेड नहीं किया गया)',
+  'fontEmbed.missing': 'इस डिवाइस पर इंस्टॉल नहीं है',
   'fontEmbed.star':
-    '* Probably not an open font. You are responsible for having the right to embed it.',
+    '* शायद इस फ़ॉन्ट का लाइसेंस ओपन नहीं है। इसे एम्बेड करने की अनुमति सुनिश्चित करना आपकी ज़िम्मेदारी है।',
   'fontEmbed.starDetails':
-    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+    'कुछ फ़ॉन्ट सिर्फ़ देखने के लिए एम्बेड किए जा सकते हैं, और कुछ बिल्कुल नहीं। ऐसे में हो सकता है कि Word और PowerPoint फ़ाइल को सिर्फ़ पढ़ने के लिए खोलें या उस फ़ॉन्ट का इस्तेमाल न करें।',
 
   'toast.openFailed': 'वह फ़ाइल खोली नहीं जा सकी।',
   'toast.importLottieFailed': 'वह Lottie फ़ाइल आयात नहीं की जा सकी।',
