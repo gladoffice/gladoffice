@@ -376,6 +376,21 @@ export default {
     'Fichier le plus léger. Peut s’afficher différemment là où la police est absente.',
   'export.text.notCarried':
     'Conservées sous forme de noms de polices, donc d’autres appareils peuvent afficher une autre police : {fonts}',
+  'fontEmbed.list': 'Fonts to embed',
+  'fontEmbed.reading': 'Reading the fonts…',
+  'fontEmbed.none': 'This document uses no fonts that can be listed.',
+  'fontEmbed.hosted': 'GladOffice font',
+  'fontEmbed.stored': 'Embedded in this file',
+  'fontEmbed.device': 'On this device',
+  'fontEmbed.allowAccess': "Allow access to this device's fonts",
+  'fontEmbed.noBrowserAccess':
+    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
+  'fontEmbed.metricOnly': 'Drawn with a compatible font; not embedded',
+  'fontEmbed.missing': 'Not installed on this device',
+  'fontEmbed.star':
+    '* Probably not an open font. You are responsible for having the right to embed it.',
+  'fontEmbed.starDetails':
+    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
 
   'toast.openFailed': 'Impossible d’ouvrir ce fichier.',
   'toast.importLottieFailed': 'Impossible d’importer ce fichier Lottie.',

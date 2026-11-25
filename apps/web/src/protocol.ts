@@ -19,6 +19,7 @@ import type { AgentWriterEvent, AgentWriterRequest } from './agent-writer-rpc'
 import type { AgentQueueEvent, AgentQueueRequest, AgentSelectionRelease } from './agent-queue-rpc'
 import type { AgentNavigate, AgentTrackEvent, AgentTrackSet } from './agent-view-rpc'
 import type { Lang } from '@gladoffice/i18n'
+import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
 import type { FileMenuChoice } from '@gladoffice/ui/file-menu-host'
 import { isEditorNotReady, isPlatformCancellation } from '@gladoffice/platform'
 
@@ -68,7 +69,11 @@ export type ShellToEditor =
       agent?: boolean
       /** what a Save As dialog would ask, chosen beforehand (Batch convert; conversions.md 10.3) */
       settings?: EditorSaveOptions['settings']
+      /** the font embedding Save As chose (docs/spec/font-embedding.md, 2) */
+      fonts?: FontEmbedSetting
     }
+  /** Save As asks for the document's fonts and their embedding (`EditorHandle.fontEmbedding`) */
+  | { type: 'font-embedding'; requestId: string }
   | { type: 'saved'; file: OfficeFile; result?: SaveResult; clean: boolean }
   /**
    * A save running past 1 s: `status` ("Saving…" in the user's language) for the editor's
@@ -152,6 +157,8 @@ export type EditorToShell =
   /** a long action closing would stop runs, or ended (`EditorContext.onBusy`) */
   | { type: 'busy'; message: string | null }
   | { type: 'serialized'; requestId: string; file: OfficeFile }
+  /** the answer to `font-embedding`; no `state` when the editor has none or failed */
+  | { type: 'font-embedding'; requestId: string; state?: FontEmbedState }
   /**
    * Without `requestId`: the tab's editor could not open its file, before or after
    * `mounted` (`EditorContext.onOpenFailed`); the shell shows its failure panel.

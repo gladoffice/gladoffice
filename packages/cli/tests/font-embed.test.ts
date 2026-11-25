@@ -1,0 +1,180 @@
+// SPDX-License-Identifier: Apache-2.0
+// Font embedding from the command line (docs/spec/font-embedding.md, 6): --embed-fonts and
+// the `fonts` field of docs read, slides read and design read.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import JSZip from 'jszip'
+import { describe, expect, it, vi } from 'vitest'
+import type { EmbedFontRow, FontUse } from '@gladoffice/platform/font-embed'
+import { parseArgs } from '../src/args'
+import { embedFontsFlag } from '../src/embed-fonts'
+import { readFileFonts } from '../src/formats/font-embed'
+import { run, tempDir } from './helpers'
+
+// the core decides the statuses; here every family the file embeds is stored, Lora is hosted
+vi.mock('@gladoffice/fonts/embed', () => ({
+  fontEmbedRows: async (uses: FontUse[], stored: { family: string }[]): Promise<EmbedFontRow[]> =>
+    uses.map((use) => {
+      const isStored = stored.some((face) => face.family === use.family)
+      const status = isStored ? 'stored' : use.family === 'Lora' ? 'hosted' : 'missing'
+      return {
+        family: use.family,
+        status,
+        selectable: status !== 'missing',
+        checked: status !== 'missing',
+        star: false,
+        styles: Object.keys(use.text) as EmbedFontRow['styles'],
+      }
+    }),
+}))
+
+const REPO = resolve(__dirname, '../../..')
+const DOCX = join(REPO, 'apps/docs/tests/pagination-corpus/docx/01-simple-english.docx')
+
+/** a sfnt-looking face: TrueType magic and padding */
+const FACE = Uint8Array.from([0, 1, 0, 0, ...new Array(60).fill(7)])
+
+/** the corpus docx with a Lora run, an embedded Gelasio face and embedding on */
+async function docxWithFonts(path: string): Promise<string> {
+  const zip = await JSZip.loadAsync(readFileSync(DOCX))
+  const document = await zip.file('word/document.xml')!.async('string')
+  zip.file(
+    'word/document.xml',
+    document.replace(
+      '</w:body>',
+      '<w:p><w:r><w:rPr><w:rFonts w:ascii="Lora" w:hAnsi="Lora"/><w:b/></w:rPr><w:t>Bold Lora</w:t></w:r>' +
+        '<w:r><w:rPr><w:rFonts w:ascii="Gelasio"/></w:rPr><w:t>Kept</w:t></w:r></w:p></w:body>',
+    ),
+  )
+  // the corpus file has no settings part; the reader looks only at its two toggles
+  zip.file(
+    'word/settings.xml',
+    '<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:embedTrueTypeFonts/><w:saveSubsetFonts/></w:settings>',
+  )
+  zip.file(
+    'word/fontTable.xml',
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<w:font w:name="Gelasio"><w:embedRegular r:id="rIdF1" w:fontKey="{00000000-0000-0000-0000-000000000000}"/></w:font>' +
+      '<w:font w:name="Lora"/></w:fonts>',
+  )
+  zip.file(
+    'word/_rels/fontTable.xml.rels',
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rIdF1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="fonts/font1.odttf"/></Relationships>',
+  )
+  zip.file('word/fonts/font1.odttf', FACE)
+  writeFileSync(path, await zip.generateAsync({ type: 'uint8array' }))
+  return path
+}
+
+describe('--embed-fonts', () => {
+  it('all is the default choice, a list names the families, absent keeps the stored setting', () => {
+    const flag = (...argv: string[]) => embedFontsFlag(parseArgs(argv))
+    expect(flag('--embed-fonts', 'all')).toEqual({ embed: true, subset: true, families: null })
+    expect(flag('--embed-fonts')).toEqual({ embed: true, subset: true, families: null })
+    expect(flag('--embed-fonts', 'Lora, Inter,Lora')).toEqual({
+      embed: true,
+      subset: true,
+      families: ['Lora', 'Inter'],
+    })
+    expect(flag()).toBeUndefined()
+    expect(() => flag('--embed-fonts', ' , ')).toThrow(/comma-separated/)
+  })
+
+  // MERGE: embedDocxFonts and the real core are not merged in this branch; once they are,
+  // this converts a Markdown file with --embed-fonts all and reads the face parts back
+  it.todo('convert --embed-fonts all writes the hosted fonts into the docx')
+})
+
+describe('fonts in reads', () => {
+  it('docs read lists the fonts with their embedding status', async () => {
+    const docx = await docxWithFonts(join(tempDir(), 'fonts.docx'))
+    const r = await run(['docs', 'read', docx, '--json'])
+    expect(r.code, r.stderr).toBe(0)
+    const fonts = r.json().detail.fonts
+    expect(fonts.setting).toEqual({ embed: true, subset: true, families: ['Gelasio'] })
+    expect(fonts.families).toEqual(
+      expect.arrayContaining([
+        { family: 'Lora', status: 'hosted', embedded: false },
+        { family: 'Gelasio', status: 'stored', embedded: true },
+      ]),
+    )
+  })
+
+  it("a docx's runs give each family's characters per style", async () => {
+    const docx = await docxWithFonts(join(tempDir(), 'uses.docx'))
+    const file = await readFileFonts(new Uint8Array(readFileSync(docx)), 'docx')
+    expect(file.uses.find((use) => use.family === 'Lora')?.text.bold).toBe('Bold Lra')
+    expect(file.stored).toEqual([{ family: 'Gelasio', style: 'regular', bytes: FACE }])
+  })
+
+  it("a pptx's embedded font list and its runs are read", async () => {
+    const zip = new JSZip()
+    zip.file(
+      'ppt/presentation.xml',
+      '<p:presentation xmlns:p="p" embedTrueTypeFonts="1"><p:notesSz cx="1" cy="1"/>' +
+        '<p:embeddedFontLst><p:embeddedFont><p:font typeface="Lora"/><p:regular r:id="rId9"/></p:embeddedFont></p:embeddedFontLst></p:presentation>',
+    )
+    zip.file(
+      'ppt/_rels/presentation.xml.rels',
+      '<Relationships><Relationship Id="rId9" Target="fonts/font1.fntdata"/></Relationships>',
+    )
+    // an EOT header: EOTSize, FontDataSize, Version, Flags, then the payload at the end
+    const eot = new Uint8Array(16 + FACE.length)
+    const view = new DataView(eot.buffer)
+    view.setUint32(0, eot.length, true)
+    view.setUint32(4, FACE.length, true)
+    view.setUint32(8, 0x00020001, true)
+    eot.set(FACE, 16)
+    zip.file('ppt/fonts/font1.fntdata', eot)
+    zip.file(
+      'ppt/theme/theme1.xml',
+      '<a:theme><a:majorFont><a:latin typeface="Inter"/></a:majorFont><a:minorFont><a:latin typeface="Lora"/></a:minorFont></a:theme>',
+    )
+    zip.file(
+      'ppt/slides/slide1.xml',
+      '<p:sld><p:sp><p:nvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><a:r><a:t>Title</a:t></a:r></p:sp>' +
+        '<p:sp><a:r><a:rPr i="1"/><a:t>body</a:t></a:r></p:sp></p:sld>',
+    )
+    const file = await readFileFonts(await zip.generateAsync({ type: 'uint8array' }), 'pptx')
+    expect(file.setting).toEqual({ embed: true, subset: true, families: ['Lora'] })
+    expect(file.stored).toEqual([{ family: 'Lora', style: 'regular', bytes: FACE }])
+    expect(file.uses).toEqual([
+      { family: 'Inter', text: { regular: 'Title' } },
+      { family: 'Lora', text: { italic: 'body' } },
+    ])
+  })
+
+  it("a .glad's fonts field and its texts are read", async () => {
+    const zip = new JSZip()
+    zip.file(
+      'document.json',
+      JSON.stringify({
+        schema: 5,
+        pages: [
+          {
+            id: 'p1',
+            elements: [
+              { id: 't1', type: 'text', text: 'Hi', fontFamily: 'Lora', fontWeight: 700 },
+              { id: 't2', type: 'text', text: 'Yo' },
+            ],
+          },
+        ],
+        fonts: {
+          embed: true,
+          subset: false,
+          files: [{ family: 'Lora', style: 'bold', src: 'media/0123456789abcdef.ttf' }],
+        },
+      }),
+    )
+    zip.file('media/0123456789abcdef.ttf', FACE)
+    const file = await readFileFonts(await zip.generateAsync({ type: 'uint8array' }), 'glad')
+    expect(file.setting).toEqual({ embed: true, subset: false, families: null })
+    expect(file.embedded).toEqual(['Lora'])
+    expect(file.uses).toEqual([
+      { family: 'Lora', text: { bold: 'Hi' } },
+      { family: 'Inter', text: { regular: 'Yo' } },
+    ])
+  })
+})

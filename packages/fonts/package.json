@@ -16,6 +16,7 @@
     "./woff2": "./src/woff2.ts",
     "./embed": "./src/embed/index.ts",
     "./FontPicker.svelte": "./src/FontPicker.svelte",
+    "./FontEmbedList.svelte": "./src/FontEmbedList.svelte",
     "./hosted/manifest.json": "./hosted/manifest.json",
     "./face-rule": "./src/face-rule.ts",
     "./hosted": "./src/hosted.ts",

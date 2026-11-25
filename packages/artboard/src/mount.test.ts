@@ -188,6 +188,7 @@ describe('mountEditor', () => {
       'Export design',
       'Print…',
       'Resize design',
+      'Document properties…',
       'Bulk create',
     ])
     const pick = (label: string) => {
@@ -211,6 +212,7 @@ describe('mountEditor', () => {
       ['Export design', 'export'],
       ['Print…', 'print'],
       ['Resize design', 'resize'],
+      ['Document properties…', 'document-properties'],
       ['Bulk create', 'bulk'],
     ] as const) {
       ui.dialog = null

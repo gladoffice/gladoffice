@@ -9,13 +9,17 @@ fonts, script fallback, font bytes for PDF writers, and the shared `FontPicker`.
 ## API
 
 Exports `.`, `./device`, `./urls`, `./fallback`, `./metric-compatible`, `./width`, `./picture`,
-`./woff2`, `./FontPicker.svelte`, `./hosted/manifest.json`:
+`./woff2`, `./embed`, `./FontPicker.svelte`, `./FontEmbedList.svelte`, `./hosted/manifest.json`:
 
 - `ensureFont(family, weight?, text?)`: loads only the faces and unicode-range shards needed.
 - `fontFileUrl(slug, file)` (`./urls`): the one place a hosted file becomes a URL.
 - `sfntBytes(family, weight, text)`: subset sfnt bytes for PDF export; also `FONT_CATALOG`,
   `searchFonts`, `fallbackFamilies`, `metricCompatible`.
 - `FontPicker.svelte`: hosts translate its English strings (`FONT_PICKER_STRINGS`).
+- `FontEmbedList.svelte`: the Embed fonts switch and per-font list (docs/spec/font-embedding.md,
+  2 and 3) for Save As, Document properties and the SVG export; props `embedding`
+  (`FontEmbedState`), `onChange(setting)`, `t`, `switchRow`, `subsetOption`; hosts translate
+  `FONT_EMBED_STRINGS`. Loaded on use only.
 
 ## Layout
 

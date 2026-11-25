@@ -24,7 +24,14 @@ import {
   openFiles,
   openFolder,
 } from './open'
-import { armCaptureTimeout, autosave, exportForTab, exportFromEditor, saveTab } from './save'
+import {
+  armCaptureTimeout,
+  autosave,
+  exportForTab,
+  exportFromEditor,
+  fontEmbeddingAnswer,
+  saveTab,
+} from './save'
 import {
   beginRename,
   createTab,
@@ -142,6 +149,8 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.mounted = false
       clearTimeout(tab.autosaveTimer)
     }
+  } else if (data.type === 'font-embedding') {
+    fontEmbeddingAnswer(tab, data.requestId, data.state)
   } else if (data.type === 'export') {
     void exportForTab(tab, data.requestId, data.file)
   } else if (data.type === 'dropped-files') {
@@ -364,6 +373,15 @@ export async function mountInPage(
             receiveMounted(captureFailure(error, message.requestId, messageForError(error)))
           }
         })()
+      } else if (message.type === 'font-embedding') {
+        // Save As's Embed fonts row asks the editor directly (docs/spec/font-embedding.md, 2)
+        const requestId = message.requestId
+        void Promise.resolve()
+          .then(() => handle?.fontEmbedding?.())
+          .catch(() => undefined)
+          .then((state) =>
+            receiveMounted({ type: 'font-embedding', requestId, ...(state ? { state } : {}) }),
+          )
       } else if (message.type === 'saved') handle?.saved?.(message.file)
       // an item a library chose for this tab (docs/spec/libraries.md, 5)
       else if (message.type === 'library-insert') void handle?.insertLibraryItem?.(message.item)

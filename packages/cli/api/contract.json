@@ -43,6 +43,7 @@
         "bits": "value",
         "colors": "value",
         "dither": "switch",
+        "embed-fonts": "value",
         "end": "value",
         "exact": "switch",
         "folder": "switch",
@@ -61,10 +62,11 @@
         "sheet": "value",
         "srt": "switch",
         "start": "value",
+        "svgo": "value",
         "time": "value",
         "to": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -91,6 +93,7 @@
         "content": "value",
         "design-md": "value",
         "dry-run": "switch",
+        "embed-fonts": "value",
         "force": "switch",
         "kind": "value",
         "limit": "value",
@@ -106,13 +109,14 @@
         "style": "value",
         "template": "value"
       },
-      "usage": "design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--dry-run] [--out <path>] [--force]"
+      "usage": "design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force]"
     },
     "docs": {
       "options": {
         "author": "value",
         "comments": "switch",
         "dry-run": "switch",
+        "embed-fonts": "value",
         "fields": "switch",
         "force": "switch",
         "full": "switch",
@@ -155,6 +159,7 @@
         "colors": "value",
         "cols": "value",
         "dither": "switch",
+        "embed-fonts": "value",
         "end": "value",
         "exact": "switch",
         "folder": "switch",
@@ -179,6 +184,7 @@
         "sheet": "value",
         "srt": "switch",
         "start": "value",
+        "svgo": "value",
         "tile": "value",
         "time": "value",
         "to": "value",
@@ -383,6 +389,7 @@
       "options": {
         "brief": "value",
         "dry-run": "switch",
+        "embed-fonts": "value",
         "force": "switch",
         "full": "switch",
         "layouts": "switch",
@@ -412,10 +419,11 @@
         "ops": "value",
         "out": "value",
         "scale": "value",
+        "svgo": "value",
         "time": "value",
         "width": "value"
       },
-      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|gif|mp4|webm|frames --out <file|folder> [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force]"
+      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force]"
     },
     "text": {
       "options": {
@@ -22690,6 +22698,9 @@
         "readOnlyHint": false
       },
       "params": {
+        "embed_fonts": {
+          "type": "string"
+        },
         "file": {
           "type": "string"
         },
@@ -22743,6 +22754,9 @@
         },
         "srt": {
           "type": "boolean"
+        },
+        "svgo": {
+          "type": "string"
         },
         "to": {
           "type": "string"
@@ -23231,6 +23245,9 @@
         "dry_run": {
           "type": "boolean"
         },
+        "embed_fonts": {
+          "type": "string"
+        },
         "file": {
           "required": true,
           "type": "string"
@@ -23403,6 +23420,9 @@
         },
         "dry_run": {
           "type": "boolean"
+        },
+        "embed_fonts": {
+          "type": "string"
         },
         "file": {
           "required": true,
@@ -24401,6 +24421,9 @@
         "dry_run": {
           "type": "boolean"
         },
+        "embed_fonts": {
+          "type": "string"
+        },
         "file": {
           "required": true,
           "type": "string"
@@ -24883,6 +24906,7 @@
     "files_skipped",
     "font_missing",
     "fonts_in_picture",
+    "fonts_kept",
     "fonts_not_embedded",
     "formula_error",
     "formulas_not_cached",

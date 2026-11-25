@@ -698,4 +698,21 @@ export default {
   versionKeepFailed: '“{name}”의 버전을 기록에 보관할 수 없습니다: {error}',
   versionMissing: '이 버전은 더 이상 이 기기에 저장되어 있지 않습니다.',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'Embed fonts',
+  fontEmbedList: 'Fonts to embed',
+  fontEmbedReading: 'Reading the fonts…',
+  fontEmbedNone: 'This document uses no fonts that can be listed.',
+  fontEmbedHosted: 'GladOffice font',
+  fontEmbedStored: 'Embedded in this file',
+  fontEmbedDevice: 'On this device',
+  fontEmbedAllowAccess: "Allow access to this device's fonts",
+  fontEmbedNoBrowserAccess:
+    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
+  fontEmbedMetricOnly: 'Drawn with a compatible font; not embedded',
+  fontEmbedMissing: 'Not installed on this device',
+  fontEmbedFootnote:
+    '* Probably not an open font. You are responsible for having the right to embed it.',
+  fontEmbedFootnoteDetails:
+    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+  fontEmbedSubset: 'Only the characters used',
 } satisfies ShellStrings

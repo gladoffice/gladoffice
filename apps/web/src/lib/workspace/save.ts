@@ -15,8 +15,14 @@ import {
   platform,
 } from '@gladoffice/platform'
 import { Tab, linkedTabs, requests, scheduleSession, workspace } from './state.svelte'
-import { askGesture, askSaveFormat, askSaveGesture } from '../dialogs.svelte'
-import { currentSaveFormat, needsFreshSaveGesture, needsSaveFormatChoice } from '../../save-intent'
+import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
+import { type SaveFontsChoice, askGesture, askSaveFormat, askSaveGesture } from '../dialogs.svelte'
+import {
+  currentSaveFormat,
+  fontEmbedStateFrom,
+  needsFreshSaveGesture,
+  needsSaveFormatChoice,
+} from '../../save-intent'
 import { fileNameFor } from '../../doc-name'
 import { isViewer } from '../../file-kind'
 import { messageForError } from '../error-message'
@@ -44,6 +50,8 @@ export function serialize(
   background = false,
   format?: string,
   agent = false,
+  /** the font embedding Save As chose (docs/spec/font-embedding.md, 2) */
+  fonts?: FontEmbedSetting,
 ): Promise<OfficeFile> {
   if (!tab.mounted || !tab.channel || tab.closed)
     return Promise.reject(new Error(t('editorNotReady')))
@@ -57,8 +65,38 @@ export function serialize(
       background,
       ...(format ? { format } : {}),
       ...(agent ? { agent } : {}),
+      ...(fonts ? { fonts } : {}),
     })
   })
+}
+
+/** the open font embedding requests (`font-embedding`), by request id */
+const fontRequests = new Map<string, { tabId: string; done(state?: FontEmbedState): void }>()
+
+/**
+ * The tab's fonts and their embedding, for Save As's Embed fonts row
+ * (docs/spec/font-embedding.md, 2): undefined when the editor has none, gives a malformed
+ * answer or none within 30 s.
+ */
+export function askFontEmbedding(tab: Tab): Promise<FontEmbedState | undefined> {
+  if (!tab.mounted || !tab.channel || tab.closed) return Promise.resolve(undefined)
+  const requestId = crypto.randomUUID()
+  return new Promise((resolve) => {
+    const done = (state?: FontEmbedState) => {
+      clearTimeout(timer)
+      fontRequests.delete(requestId)
+      resolve(state)
+    }
+    const timer = setTimeout(done, 30_000)
+    fontRequests.set(requestId, { tabId: tab.id, done })
+    tab.send({ type: 'font-embedding', requestId })
+  })
+}
+
+/** An editor's answer to `font-embedding`, checked: only the asking tab's counts. */
+export function fontEmbeddingAnswer(tab: Tab, requestId: string, state: unknown): void {
+  const request = fontRequests.get(requestId)
+  if (request?.tabId === tab.id) request.done(fontEmbedStateFrom(state))
 }
 
 /**
@@ -262,10 +300,19 @@ export async function saveTab(
   try {
     // Save As › Save as type: chosen before the editor serializes (docs/spec/shell.md)
     const current = currentTabFormat(tab)
+    // the Embed fonts row of a format that embeds fonts (docs/spec/font-embedding.md, 2);
+    // unchanged, or for an AI's save, the stored setting holds
+    let fonts: FontEmbedSetting | undefined
+    const fontsChoice: SaveFontsChoice | undefined =
+      !options.agent && tab.saveFormats?.some((entry) => entry.fonts)
+        ? { state: () => askFontEmbedding(tab), choose: (setting) => (fonts = setting) }
+        : undefined
     const format = options.format
       ? tab.saveFormats?.find((entry) => entry.id === options.format)
-      : viewer || needsSaveFormatChoice(saveAs, tab.saveFormats)
-        ? await askSaveFormat(tab.title, tab.saveFormats!, current, tab.kind)
+      : viewer || needsSaveFormatChoice(saveAs, tab.saveFormats, options.agent)
+        ? await (fontsChoice
+            ? askSaveFormat(tab.title, tab.saveFormats!, current, tab.kind, fontsChoice)
+            : askSaveFormat(tab.title, tab.saveFormats!, current, tab.kind))
         : undefined
     // waits for a recovery capture in flight
     await tab.recovery.pause()
@@ -278,7 +325,7 @@ export async function saveTab(
       notices = [],
       saveAsFormat,
       ...file
-    } = (await serialize(tab, false, format?.id, options.agent)) as EditorCapture
+    } = (await serialize(tab, false, format?.id, options.agent, fonts)) as EditorCapture
     // A loss warning inside the editor can choose another advertised format.
     const target = saveAsFormat
       ? tab.saveFormats?.find((entry) => entry.id === saveAsFormat)

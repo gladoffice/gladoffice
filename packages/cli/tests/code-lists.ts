@@ -34,6 +34,7 @@ import { OPEN_FILE_WARNING_CODES } from '../src/open-files'
 import { SETUP_WARNING_CODES } from '../src/setup'
 import { SCENE_CHECK_CODES } from '../src/formats/scene'
 import { CSV_WARNING_CODES } from '../src/formats/csv'
+import { FONT_EMBED_WARNING_CODES } from '../src/formats/font-embed'
 
 /** The codes a check reports as `detail.issues[].code`, by list. */
 export const ISSUE_CODE_LISTS: Record<string, readonly string[]> = {
@@ -52,6 +53,7 @@ export const WARNING_CODE_LISTS: Record<string, readonly string[]> = {
   AUDIO_WARNING_CODES,
   CONVERT_BATCH_WARNING_CODES,
   CONVERT_WARNING_CODES,
+  FONT_EMBED_WARNING_CODES,
   CREATE_WARNING_CODES,
   DESIGN_RUN_CODES,
   DOCS_WARNING_CODES,

@@ -181,6 +181,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
       'dry-run',
       'out',
       'force',
+      { key: 'embed_fonts', option: 'embed-fonts', description: 'all, or families a,b' },
     ],
   },
   {
