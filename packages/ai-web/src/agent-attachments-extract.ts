@@ -309,9 +309,12 @@ const defaultBackends: AttachmentBackends = {
     })
   },
   async convertWorkbook(bytes, signal) {
-    const { XlsxWorkerClient } = await import('@gladoffice/xlsx-wasm')
+    const [{ XlsxWorkerClient }, { defaultXlsxWorker }] = await Promise.all([
+      import('@gladoffice/xlsx-wasm'),
+      import('@gladoffice/xlsx-wasm/default-worker'),
+    ])
     check(signal)
-    const client = new XlsxWorkerClient()
+    const client = new XlsxWorkerClient({ workerFactory: defaultXlsxWorker })
     const abort = () => client.dispose()
     signal.addEventListener('abort', abort, { once: true })
     try {

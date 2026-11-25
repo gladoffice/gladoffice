@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./worker": "./src/worker.ts",
     "./host": "./src/host.ts",
+    "./default-worker": "./src/default-worker.ts",
     "./engine": "./generated/gladoffice_xlsx_wasm.js"
   },
   "scripts": {

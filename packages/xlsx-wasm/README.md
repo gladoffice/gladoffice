@@ -20,7 +20,9 @@ Run this before the Vite web build. Generated glue and binaries under `generated
 
 ## Exports
 
-`.` (the worker client), `./worker` (the worker module), `./host` (`serveEngine`, the
+`.` (the worker client), `./worker` (the worker module), `./default-worker`
+(`defaultXlsxWorker`, the `workerFactory` that starts it; not built into the client, so a
+host with its own worker does not ship this one), `./host` (`serveEngine`, the
 worker's message loop, for a host that adds its own tasks next to the engine: Sheets'
 `apps/sheets/src/web/engine.worker.ts`; it has only type imports, so Node test threads
 load it as it is) and `./engine`, the generated
@@ -30,7 +32,7 @@ wasm-bindgen module itself (`generated/gladoffice_xlsx_wasm.js`: `XlsxEngine`, t
 
 ## Client API
 
-`new XlsxWorkerClient({ timeoutMs?, onFatalError?, workerFactory? })` exposes:
+`new XlsxWorkerClient({ workerFactory, timeoutMs?, onFatalError? })` exposes:
 
 - `prewarm(): Promise<void>`
 - `open(bytes, name?, locale?, shortDateFormat?): Promise<WorkbookMetadata>`

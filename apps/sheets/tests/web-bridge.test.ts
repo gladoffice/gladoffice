@@ -76,7 +76,7 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       text: Uint8Array,
       skeleton: Uint8Array,
       name: string,
-      options: { delimiter?: string },
+      options: { delimiter?: string | undefined },
     ) {
       worker.csv.push({ text: new TextDecoder().decode(text), skeleton, name, ...options })
       const sessionId = crypto.randomUUID()

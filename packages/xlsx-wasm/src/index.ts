@@ -35,7 +35,12 @@ interface Pending {
   onProgress?: (() => void) | undefined
 }
 export interface XlsxWorkerOptions {
-  workerFactory?: () => Worker
+  /**
+   * Starts the worker: `defaultXlsxWorker` (`@gladoffice/xlsx-wasm/default-worker`), or a
+   * host's own with its tasks. Not built in, so a host with its own worker does not ship
+   * the default one too.
+   */
+  workerFactory: () => Worker
   timeoutMs?: number
   onFatalError?: (error: Error) => void
 }
@@ -78,7 +83,7 @@ export class XlsxWorkerClient {
           },
         )
       : undefined
-  constructor(options: XlsxWorkerOptions = {}) {
+  constructor(options: XlsxWorkerOptions) {
     this.options = options
   }
 
@@ -179,12 +184,7 @@ export class XlsxWorkerClient {
   private ensureWorker(): Worker {
     if (this.disposed) throw new Error('Spreadsheet worker is disposed')
     if (this.worker) return this.worker
-    const worker =
-      this.options.workerFactory?.() ??
-      new Worker(new URL('./worker.ts', import.meta.url), {
-        type: 'module',
-        name: 'gladoffice-xlsx',
-      })
+    const worker = this.options.workerFactory()
     worker.addEventListener('message', (event: MessageEvent<WorkerResponse>) => {
       if (worker !== this.worker) return
       const response = event.data
