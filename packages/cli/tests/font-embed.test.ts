@@ -4,7 +4,11 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import JSZip from 'jszip'
+import { unzipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
+import { writeGlad } from '@gladoffice/artboard/export/glad-package'
+import { docFontsOf } from '@gladoffice/artboard/export/glad-fonts'
+import { createDocument, createText } from '@gladoffice/artboard/utils/factory'
 import type { EmbedFontRow, FontUse } from '@gladoffice/platform/font-embed'
 import { parseArgs } from '../src/args'
 import { embedFontsFlag } from '../src/embed-fonts'
@@ -171,32 +175,21 @@ describe('fonts in reads', () => {
     ])
   })
 
-  it("a .glad's fonts field and its texts are read", async () => {
-    const zip = new JSZip()
-    zip.file(
-      'document.json',
-      JSON.stringify({
-        schema: 5,
-        pages: [
-          {
-            id: 'p1',
-            elements: [
-              { id: 't1', type: 'text', text: 'Hi', fontFamily: 'Lora', fontWeight: 700 },
-              { id: 't2', type: 'text', text: 'Yo' },
-            ],
-          },
-        ],
-        fonts: {
-          embed: true,
-          subset: false,
-          files: [{ family: 'Lora', style: 'bold', src: 'media/0123456789abcdef.ttf' }],
-        },
-      }),
-    )
-    zip.file('media/0123456789abcdef.ttf', FACE)
-    const file = await readFileFonts(await zip.generateAsync({ type: 'uint8array' }), 'glad')
+  it("a .glad's fonts field and its texts are read from its page files", async () => {
+    const doc = createDocument({ name: 'Fonts', width: 400, height: 300 })
+    doc.pages[0]!.elements = [
+      createText({ id: 't1', text: 'Hi', fontFamily: 'Lora', fontWeight: 700 }),
+      createText({ id: 't2', text: 'Yo' }),
+    ]
+    doc.fonts = docFontsOf({ embed: true, subset: false, families: null }, [
+      { family: 'Lora', style: 'bold', bytes: FACE, stored: false },
+    ])
+    const bytes = await writeGlad(doc)
+    expect(Object.keys(unzipSync(bytes))).toContain(`pages/${doc.pages[0]!.id}.json`)
+    const file = await readFileFonts(bytes, 'glad')
     expect(file.setting).toEqual({ embed: true, subset: false, families: null })
     expect(file.embedded).toEqual(['Lora'])
+    expect(file.stored).toEqual([{ family: 'Lora', style: 'bold', bytes: FACE }])
     expect(file.uses).toEqual([
       { family: 'Lora', text: { bold: 'Hi' } },
       { family: 'Inter', text: { regular: 'Yo' } },

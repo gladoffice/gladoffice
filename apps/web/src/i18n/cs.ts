@@ -391,6 +391,9 @@ export default {
   importStripLabelFrom: 'O tomto souboru {format}',
   importImported: 'Importováno z PowerPointu. Některé prvky vypadají trochu jinak.',
   importImportedFrom: 'Importováno z formátu {format}. Některé prvky vypadají trochu jinak.',
+  importNewer:
+    'Tento soubor byl vytvořen v novější verzi GladOffice. Zobrazí se jen obsah, který aktuální verze podporuje. Volbou „Uložit jako“ uložíte kopii a původní soubor zůstane beze změny.',
+  importNewerLabel: 'O tomto souboru z novější verze',
   importDetails: 'Podrobnosti',
   importHideDetails: 'Skrýt podrobnosti',
   fontNoticeLabel: 'Písma v tomto dokumentu',

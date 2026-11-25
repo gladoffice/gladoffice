@@ -387,6 +387,9 @@ export default {
   importStripLabelFrom: 'Giới thiệu về tệp {format} này',
   importImported: 'Đã nhập từ PowerPoint. Một số thứ trông hơi khác.',
   importImportedFrom: 'Đã nhập từ {format}. Một số thứ trông hơi khác.',
+  importNewer:
+    'Tệp này được tạo bằng phiên bản GladOffice mới hơn. Chỉ nội dung mà phiên bản hiện tại hỗ trợ mới được hiển thị. Dùng “Lưu dưới dạng” để lưu một bản sao và giữ nguyên tệp gốc.',
+  importNewerLabel: 'Thông tin về tệp được tạo bằng phiên bản mới hơn',
   importDetails: 'Chi tiết',
   importHideDetails: 'Ẩn chi tiết',
   fontNoticeLabel: 'Phông chữ trong tài liệu này',

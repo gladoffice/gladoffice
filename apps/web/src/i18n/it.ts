@@ -391,6 +391,9 @@ export default {
   importStripLabelFrom: 'Informazioni su questo file {format}',
   importImported: 'Importato da PowerPoint. Alcuni elementi appaiono un po’ diversi.',
   importImportedFrom: 'Importato da {format}. Alcuni elementi appaiono un po’ diversi.',
+  importNewer:
+    'Questo file è stato creato con una versione più recente di GladOffice. Vengono mostrati solo i contenuti supportati dalla versione attuale. Con «Salva con nome» puoi salvare una copia e conservare l’originale.',
+  importNewerLabel: 'Informazioni su questo file creato con una versione più recente',
   importDetails: 'Dettagli',
   importHideDetails: 'Nascondi dettagli',
   fontNoticeLabel: 'Caratteri in questo documento',

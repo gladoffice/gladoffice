@@ -22,7 +22,7 @@ const shape = (id: string, extra: Record<string, unknown> = {}) => ({
 })
 const autoLayout = { direction: 'row', gap: 24, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' }
 const doc = (kind: string, elements: unknown[], page: Record<string, unknown> = {}) => ({
-  schema: 4,
+  schema: 6,
   name: 'Doc',
   width: 1440,
   height: 900,

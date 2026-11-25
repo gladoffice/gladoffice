@@ -1596,7 +1596,7 @@ export interface DocDesign {
 }
 
 export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc {
-  schema: 4 | 5 // the .glad file's schema version; 5 has `fonts` or `info` (glad-schema.ts)
+  schema: 6 // the .glad file's schema version (GLAD_SCHEMA_VERSION, glad-schema.ts)
   id: string
   name: string
   width: number

@@ -18,7 +18,7 @@ import { DESIGN_EXPORTS_WARNING_CODES } from '../src/exports/design'
 import { OFFICE_EXPORT_WARNING_CODES } from '../src/exports/office'
 import { SVG_EXPORTS_WARNING_CODES } from '../src/exports/svg'
 import { AUDIO_CHECKS } from '../src/formats/audio'
-import { DESIGN_SCHEMA_CODES } from '../src/formats/design'
+import { DESIGN_SCHEMA_CODES, GLAD_READ_CODES } from '../src/formats/design'
 import { DESIGN_EXPORT_WARNING_CODES } from '../src/formats/design-export'
 import { DESIGN_FONT_WARNING_CODES } from '../src/formats/design-fonts'
 import { VIDEO_ISSUE_CODES } from '../src/formats/design-video'
@@ -40,6 +40,7 @@ import { FONT_EMBED_WARNING_CODES } from '../src/formats/font-embed'
 export const ISSUE_CODE_LISTS: Record<string, readonly string[]> = {
   AUDIO_CHECKS,
   DESIGN_SCHEMA_CODES,
+  GLAD_READ_CODES,
   VIDEO_ISSUE_CODES,
   MEDIA_ISSUE_CODES,
   DOCS_CHECKS,
@@ -56,6 +57,7 @@ export const WARNING_CODE_LISTS: Record<string, readonly string[]> = {
   FONT_EMBED_WARNING_CODES,
   CREATE_WARNING_CODES,
   DESIGN_RUN_CODES,
+  GLAD_READ_CODES,
   DOCS_WARNING_CODES,
   LIVE_WARNING_CODES,
   MCP_INSTALL_WARNING_CODES,

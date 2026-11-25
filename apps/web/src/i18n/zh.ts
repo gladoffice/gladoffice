@@ -373,6 +373,9 @@ export default {
   importStripLabelFrom: '关于此{format}文件',
   importImported: '已从PowerPoint导入。部分内容看起来会略有不同。',
   importImportedFrom: '已从{format}导入。部分内容看起来会略有不同。',
+  importNewer:
+    '此文件由较新版本的GladOffice创建。当前版本仅显示其支持的内容。使用“另存为”可保存副本，原文件保持不变。',
+  importNewerLabel: '关于此文件（由较新版本创建）',
   importDetails: '详细信息',
   importHideDetails: '隐藏详细信息',
   fontNoticeLabel: '此文档中的字体',

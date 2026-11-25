@@ -57,7 +57,7 @@ async function recoveryBytes(page: Page, name: string): Promise<Uint8Array | nul
 }
 
 const utf8 = (bytes: Uint8Array | null) => (bytes ? new TextDecoder().decode(bytes) : '')
-/** a recovered design's document.json (a .glad package; design.md, The .glad file) */
+/** a recovered design's JSON files, compact (a .glad package; design.md, The .glad file) */
 const gladCopy = (bytes: Uint8Array | null) => (bytes ? gladText(bytes) : '')
 
 async function zipText(bytes: Uint8Array | null): Promise<string> {

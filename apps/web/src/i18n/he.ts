@@ -379,6 +379,9 @@ export default {
   importStripLabelFrom: 'על קובץ {format} זה',
   importImported: 'יובא מ-PowerPoint. חלק מהדברים נראים מעט שונה.',
   importImportedFrom: 'יובא מ-{format}. חלק מהדברים נראים מעט שונה.',
+  importNewer:
+    'הקובץ נוצר בגרסה חדשה יותר של GladOffice. מוצג רק התוכן שנתמך בגרסה הנוכחית. האפשרות “שמירה בשם” שומרת עותק ומשאירה את הקובץ המקורי כפי שהוא.',
+  importNewerLabel: 'על קובץ זה, שנוצר בגרסה חדשה יותר',
   importDetails: 'פרטים',
   importHideDetails: 'הסתר פרטים',
   fontNoticeLabel: 'גופנים במסמך זה',

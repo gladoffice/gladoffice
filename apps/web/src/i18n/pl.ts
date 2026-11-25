@@ -390,6 +390,9 @@ export default {
   importImported: 'Zaimportowano z programu PowerPoint. Niektóre elementy wyglądają nieco inaczej.',
   importImportedFrom:
     'Zaimportowano z programu {format}. Niektóre elementy wyglądają nieco inaczej.',
+  importNewer:
+    'Ten plik utworzono w nowszej wersji GladOffice. Wyświetlana jest tylko zawartość obsługiwana przez bieżącą wersję. Użyj polecenia „Zapisz jako”, aby zapisać kopię i zachować oryginał.',
+  importNewerLabel: 'Informacje o tym pliku z nowszej wersji',
   importDetails: 'Szczegóły',
   importHideDetails: 'Ukryj szczegóły',
   fontNoticeLabel: 'Czcionki w tym dokumencie',

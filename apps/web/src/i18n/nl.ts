@@ -395,6 +395,9 @@ export default {
   importStripLabelFrom: 'Over dit {format}-bestand',
   importImported: 'Geïmporteerd uit PowerPoint. Sommige dingen zien er iets anders uit.',
   importImportedFrom: 'Geïmporteerd uit {format}. Sommige dingen zien er iets anders uit.',
+  importNewer:
+    'Dit bestand is gemaakt met een nieuwere versie van GladOffice. Je ziet alleen inhoud die je huidige versie ondersteunt. Met ‘Opslaan als’ sla je een kopie op en blijft het origineel intact.',
+  importNewerLabel: 'Over dit bestand uit een nieuwere versie',
   importDetails: 'Details',
   importHideDetails: 'Details verbergen',
   fontNoticeLabel: 'Lettertypen in dit document',

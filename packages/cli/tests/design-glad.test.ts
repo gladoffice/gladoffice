@@ -107,7 +107,12 @@ describe('the design commands read and write the .glad package', () => {
     const bytes = new Uint8Array(readFileSync(out))
     expect(isGladPackage(bytes)).toBe(true)
     expect(gladPackageKind(bytes)).toBe('deck')
-    expect(Object.keys(unzipSync(bytes))).toEqual(['mimetype', 'kind', 'document.json'])
+    expect(Object.keys(unzipSync(bytes))).toEqual([
+      'mimetype',
+      'kind',
+      'document.json',
+      expect.stringMatching(/^pages\/[A-Za-z0-9_-]+\.json$/),
+    ])
     expect(strFromU8(unzipSync(bytes).mimetype!)).toBe(GLAD_MIMETYPE)
     expect((await readGladFile(out)).width).toBe(1920)
   })
@@ -128,7 +133,8 @@ describe('the design commands read and write the .glad package', () => {
     expect(r.code, r.stdout).toBe(0)
     const files = unzipSync(new Uint8Array(readFileSync(out)))
     expect(Object.keys(files).filter((name) => name.startsWith('media/'))).toHaveLength(1)
-    expect(strFromU8(files['document.json']!)).not.toContain('data:image/png')
+    for (const [name, data] of Object.entries(files))
+      if (name.endsWith('.json')) expect(strFromU8(data), name).not.toContain('data:image/png')
     const doc = await readGladFile(out)
     expect(doc.pages[0].elements.map((el: { src: string }) => el.src)).toEqual([png, png])
   })
@@ -155,7 +161,7 @@ describe('the design commands read and write the .glad package', () => {
   it('a design from a newer GladOffice is refused with its sentence and never rewritten', async () => {
     const dir = tempDir()
     const file = join(dir, 'newer.glad')
-    const newer = { ...createDocument({ name: 'Newer', width: 100, height: 100 }), schema: 6 }
+    const newer = { ...createDocument({ name: 'Newer', width: 100, height: 100 }), schema: 7 }
     writeFileSync(
       file,
       zipSync({
@@ -167,7 +173,7 @@ describe('the design commands read and write the .glad package', () => {
     const ops = join(dir, 'ops.json')
     writeFileSync(ops, JSON.stringify([{ op: 'addPage' }]))
     const sentence =
-      'This design was made with a newer GladOffice (file schema 6; this version reads 5). Update GladOffice to open it.'
+      'This design was made with a newer GladOffice (file schema 7; this version reads 6). Update GladOffice to open it.'
     for (const argv of [
       ['design', 'read', file, '--json'],
       ['design', 'apply', file, '--ops', ops, '--json'],

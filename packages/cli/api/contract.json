@@ -1006,6 +1006,7 @@
     "motion_text_size",
     "motion_text_stack",
     "motion_transition_kinds",
+    "newer_minor",
     "no_camera",
     "no_light",
     "number_overflow",
@@ -1025,6 +1026,7 @@
     "unknown-key",
     "unresolved_comments",
     "unresolved_placeholder",
+    "value_reset",
     "video_audio",
     "video_caption",
     "video_caption_fast",
@@ -25085,6 +25087,7 @@
     "music_deviations",
     "music_missing",
     "native_host_failed",
+    "newer_minor",
     "no_captions",
     "not_marked_saved",
     "op_no_change",
@@ -25104,6 +25107,7 @@
     "temporary_install",
     "theme_colors_flattened",
     "unresolved_placeholder",
+    "value_reset",
     "video_fallback"
   ]
 }

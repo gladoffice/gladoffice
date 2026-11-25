@@ -64,9 +64,8 @@ changed by it.
 - **Design, Website & App, Video, and decks kept as `.glad`:** `info` in `document.json`.
   The artboard's dialog shows all seven fields for a deck and title and author for the other
   kinds. An OK that changes Info is one undo step and marks the document unsaved.
-- **`.glad` schema.** `info` is part of schema 5 (docs/format/glad.md): a writer writes 5 only
-  for a document with `fonts` or `info` and 4 otherwise, so every other file still opens in a
-  reader of schema 4. A malformed `info` (not an object) is dropped; a field that is not a
+- **`.glad` schema.** `info` is a field of `document.json` (schema 6, docs/format/glad.md),
+  written only when one of its fields is not empty. A malformed `info` (not an object) is dropped; a field that is not a
   string, or is empty, is dropped; a value is cut at 4,096 characters.
 - **Inspect document.** In the shell's dialog (office-hidden-data.md, Editors), the "Document
   properties" row has **Edit…** (`data-command="dialog.hidden-data.edit-properties"`): it
@@ -103,8 +102,8 @@ Editors:
 - `File lists Document properties and opens the Info dialog` (Sheets)
 - `a save writes the chosen Info and leaves an unchanged file as it was` (Docs, Sheets)
 - `a deck's Info is read from PowerPoint and written back` (`packages/pptx-artboard`)
-- `a .glad with info is written as schema 5 and reads back` (`packages/artboard`)
-- `a .glad without fonts or info is written as schema 4` (`packages/artboard`)
+- `a .glad with info writes it and reads it back` (`packages/artboard`)
+- `a .glad with an empty info writes none` (`packages/artboard`)
 - `a workbook's company survives the gladsheet round trip` (`packages/gladsheet`)
 - `Edit… opens Document properties in the tab` (`apps/web/tests/components/hidden-data-dialog.test.ts`)
 

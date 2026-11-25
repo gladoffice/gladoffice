@@ -1,12 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# The `.glad` format (schema 5, preview)
+# The `.glad` format (schema 6, preview)
 
 A `.glad` file is a document of the GladOffice canvas apps: a design, a presentation, a
-website, a set of app screens or a video. It is a ZIP package around one JSON document,
-with every picture, sound, video, 3D model and music score the document uses stored once
-beside it. Fonts are named by their family; a document may also carry the files of the
-fonts it uses (`fonts`, below).
+website, a set of app screens or a video. It is a ZIP package (or a folder with the same
+files) around a few JSON files: `document.json` with the document's own fields and the
+order of its pages, and one file per page. Every picture, sound, video, 3D model and music
+score the document uses is stored once beside them. Fonts are named by their family; a
+document may also carry the files of the fonts it uses (`fonts`, below).
 
 **Status: preview.** The format may change before GladOffice 1.0, and no backward
 compatibility is promised until then ([README.md](README.md)).
@@ -15,12 +16,12 @@ compatibility is promised until then ([README.md](README.md)).
 | --------------- | ---------------------------------------- |
 | Extension       | `.glad`                                  |
 | Media type      | `application/vnd.gladoffice.design+zip`  |
-| Container       | ZIP                                      |
-| Version field   | `"schema": 5` (or `4`) in `document.json` |
-| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-5.json](https://gladoffice.com/schema/glad-5.json); schema 4 alone: [glad-4.json](https://gladoffice.com/schema/glad-4.json)) |
+| Container       | ZIP, or a folder with the same files     |
+| Version fields  | `"schema": 6` and `"minor"` (absent: 0) in `document.json` |
+| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-6.json](https://gladoffice.com/schema/glad-6.json)) |
 | Reader, writer  | `readGlad`, `writeGlad` (`packages/artboard/src/export/glad-package.ts`) |
+| The JSON files  | `packageJson`, `assemblePackage` (`packages/artboard/src/export/glad-files.ts`) |
 | Folder form     | `readPackageFolder`, `writePackageFolder`, `packPackage` (`packages/platform/src/package-folder.ts`) |
-| The document    | `parseGladOfficeFile`, `serializeDoc` (`packages/artboard/src/export/gladoffice-file.ts`) |
 
 The specification the code follows is
 [docs/spec/editors/design.md](../spec/editors/design.md) (The .glad file). For people,
@@ -44,14 +45,17 @@ A `.glad` file is a ZIP archive with these entries, in this order:
    ignores it; `document.json` is the truth: for a package without the entry, GladOffice
    reads `document.json`'s `kind` before it chooses the editor. Write it whenever
    `document.json` has a `kind`, so the file opens without that extra read.
-3. **`document.json`**, deflated: the document as UTF-8 JSON (below).
-4. **`media/<name>.<ext>`**, one entry per distinct embedded file (below).
+3. **`document.json`**, deflated: the document's own fields and the order of its pages
+   (below).
+4. **`media/<name>.<ext>`**, one entry per distinct embedded file (Media, below), and
+   **`pages/<name>.json`**, deflated, one per page (Pages, below), all in the order of
+   their names.
 
 Every entry has its sizes in its local header (no data descriptors); the reader needs it
 of `mimetype` and `kind`, which it reads by their local headers. Nothing else is written.
-A file that is not a ZIP, whose first entry is not that stored
-`mimetype`, or that has no `document.json` is refused. GladOffice reads at most 20 000
-entries, 1 GiB an entry and 2 GiB in all.
+A file that is not a ZIP, whose first entry is not that stored `mimetype`, or that has no
+`document.json` is refused. GladOffice reads at most 20 000 entries, 1 GiB an entry and
+2 GiB in all.
 
 GladOffice writes every entry with the same date (1980-01-01), so an unchanged document
 saves to the same bytes.
@@ -68,20 +72,24 @@ launch.glad/
   media/
     2886e94c0bf10508.svg
     9c1d0e7a44b2f310.webp
+  pages/
+    cover.json
+    Xk2pQ7rLm0.json
 ```
 
-It is the form to keep in git (Keeping a design in git, below): each picture is a file of
-its own and `document.json` changes by lines. A folder is a `.glad` folder when it has a
-`mimetype` file whose text is `application/vnd.gladoffice.design+zip`; a final newline (LF
-or CR LF) after it is allowed. GladOffice names the folder `<name>.glad`, but the name is a
-convention, as with the unpacked forms of EPUB and OpenDocument. Dot-files and dot-folders
-(`.git`, `.gitattributes`) are never read or touched; keep other notes outside the folder,
-since a save removes any other file that is not part of the package.
+It is the form to keep in git (Keeping a design in git, below): each page and each picture
+is a file of its own, and the JSON files change by lines. A folder is a `.glad` folder when
+it has a `mimetype` file whose text is `application/vnd.gladoffice.design+zip`; a final
+newline (LF or CR LF) after it is allowed. GladOffice names the folder `<name>.glad`, but
+the name is a convention, as with the unpacked forms of EPUB and OpenDocument: nothing in
+the folder depends on it, so renaming the folder changes no file. Dot-files and
+dot-folders (`.git`, `.gitattributes`) are never read or touched; keep other notes outside
+the folder, since a save removes any other file that is not part of the package.
 
 A folder is read by the same reader as a ZIP, with the same checks: a media file whose
 bytes do not match its name is refused. GladOffice saves a folder by writing only the
 files whose bytes change and removing the files the document no longer has (a media file
-no longer used), so an unchanged document changes no file.
+no longer used, the file of a deleted page), so an unchanged document changes no file.
 
 Zipping a folder GladOffice wrote, with the entries in the order above (`packPackage`), gives
 the very bytes of the `.glad` file GladOffice writes for that document; unzipping that
@@ -104,33 +112,48 @@ a folder.
 2. Add the `.gitattributes` below to the repository, then commit the folder as any other
    files.
 3. Work on branches as usual. GladOffice and the command line save only the files that
-   changed, so a commit shows the lines of `document.json` that changed and the pictures
-   added or removed.
+   changed, so a commit shows the lines that changed in `document.json` and in the page
+   files, and the pictures added or removed.
+
+What a change touches:
+
+- **Editing a page** (moving an element, changing its colour, adding one) changes lines of
+  that page's file only.
+- **Moving a page** changes one or two lines of `document.json` (the list of pages) and no
+  page file.
+- **Adding a page** adds a line to `document.json` and a page file; deleting one removes
+  the line and the file.
+- **Renaming the document** changes its `name` line.
 
 Two branches merge with plain `git merge` when they change different things: elements on
-different pages, different elements of one page (not side by side), or different media (each picture is a file named by its hash, so two branches that add the
-same picture add the same file). They conflict when both insert at the same place, such as
-two pages added after the same page or two elements added at the end of the same page, or
-when both change the same line or lines next to each other (two fields of one element,
-say: git merges by lines and needs an unchanged line between two changes). Resolve such a conflict in `document.json` as in any JSON
-file: keep both insertions (each item is whole lines; mind the comma between them), or
-keep one side (`git checkout --ours` or `--theirs` on `document.json`). A media file
-never conflicts: keep every media file either side added; one no longer used is removed
-at the next save. Then check the result with the real reader before you commit:
+different pages, different elements of one page (not side by side), a page moved on one
+branch and edited on the other, or different media (each picture is a file named by its
+hash, so two branches that add the same picture add the same file). They conflict when
+both insert at the same place, such as two pages added after the same page (two lines at
+one place of the list) or two elements added at the end of the same page, or when both
+change the same line or lines next to each other (two fields of one element, say: git
+merges by lines and needs an unchanged line between two changes). Resolve such a conflict
+as in any JSON file: keep both insertions (each item is whole lines; mind the comma
+between them), or keep one side (`git checkout --ours` or `--theirs` on the file). A media
+file never conflicts: keep every media file either side added; one no longer used is
+removed at the next save. Keep every page file a side added, and its line in the list:
+the reader refuses a page file the list does not name, so a page is never dropped unseen.
+Then check the result with the real reader before you commit:
 
 ```sh
 gladoffice design check launch.glad-src
 ```
 
-It reads the folder as GladOffice opens it and names any field or JSON error with its
-path. To hand the design to someone as one file, `gladoffice design pack launch.glad-src
-launch.glad` writes the `.glad` file.
+It reads the folder as GladOffice opens it and names any field or JSON error with its file
+and path. To hand the design to someone as one file, `gladoffice design pack
+launch.glad-src launch.glad` writes the `.glad` file.
 
 ### .gitattributes
 
 ```gitattributes
 **/*.glad/media/** binary
-**/*.glad/document.json text eol=lf
+**/*.glad/*.json text eol=lf
+**/*.glad/pages/*.json text eol=lf
 **/*.glad/mimetype -text
 **/*.glad/kind -text
 ```
@@ -139,20 +162,20 @@ Git must never change the bytes of these files. A media file is named by the has
 bytes, so a checkout that turned an SVG's line ends into CR LF (Git for Windows does this
 to files it takes for text by default) would make the file disagree with its name, and the
 reader would refuse the design. `binary` keeps every media file as it is and out of line
-diffs; `eol=lf` keeps `document.json` as GladOffice writes it on every system, while it
-still diffs and merges by lines; `-text` keeps `mimetype` and `kind` byte for byte. The
-patterns start with `**/` so that they match a `.glad` folder at any depth; a pattern with
-a slash in it is otherwise matched from the folder of the `.gitattributes` only. They match
-folders named `<name>.glad`: for a folder named otherwise, write its path instead of
-`**/*.glad`.
+diffs; `eol=lf` keeps the JSON files as GladOffice writes them (LF line ends) on every
+system, while they still diff and merge by lines, so a save on Windows does not rewrite
+every line; `-text` keeps `mimetype` and `kind` byte for byte. The patterns start with
+`**/` so that they match a `.glad` folder at any depth; a pattern with a slash in it is
+otherwise matched from the folder of the `.gitattributes` only. They match folders named
+`<name>.glad`: for a folder named otherwise, write its path instead of `**/*.glad`.
 
 ## Media
 
-In `document.json`, a string that is exactly `media/<16 hex digits>.<ext>` and names an
+In the JSON files, a string that is exactly `media/<16 hex digits>.<ext>` and names an
 entry of the package stands for that file: the reader replaces it with the file as a
 `data:` URL of the extension's media type before it checks the document. A `media/` path
 with no entry stays a plain string (and a picture with such a source opens as an empty
-frame). A `data:` URL may also stay inline in `document.json`; the reader accepts both.
+frame). A `data:` URL may also stay inline in a JSON file; the reader accepts both.
 
 A file is named by the first 16 hex digits of the SHA-256 of its bytes, so a picture used
 twice is stored once. The reader checks every name it uses against its bytes and refuses a
@@ -191,20 +214,21 @@ source that is not a `data:` URL, a `blob:` URL, a path on GladOffice's own orig
 is cleared when the file opens, and a video or audio element must play from the file
 itself.
 
-## document.json
+## The JSON files
 
-One JSON object, UTF-8. A reader takes any valid JSON, minified included. GladOffice
-leaves out the fields equal to their default (Defaults, below) and lays the rest out for
-git (Layout, below).
+Each JSON file holds one JSON object, UTF-8. A reader takes any valid JSON, minified
+included. GladOffice leaves out the fields equal to their default (Defaults, below) and
+lays the rest out for git (Layout, below).
 
 ### Layout
 
-GladOffice writes `document.json` so that a change to a design is a change to a few lines,
-and two people's changes to different parts of it merge with plain `git merge`:
+GladOffice writes `document.json` and each page file so that a change to a design is a
+change to a few lines, and two people's changes to different parts of it merge with plain
+`git merge`:
 
 - LF line ends, two spaces of indent, no trailing whitespace and a final newline.
 - Keys in one fixed order at every level: `schema`, `id`, `type`, `kind`, `name`, `x`, `y`,
-  `width`, `height` first, the other keys in code-point order, then `extensions`,
+  `width`, `height` first, the other keys in code-point order, then `app`, `extensions`,
   `masters`, `page`, `pages`, `elements`, `children` (the long lists last). The contents of
   `extensions` keep their own order.
 - An object or a list is written on one line (`{"duration": 500, "effect": "fade"}`, with
@@ -219,38 +243,36 @@ and two people's changes to different parts of it merge with plain `git merge`:
   10-character string, so two branches that each add things never make the same id.
 
 The same document always saves to the same bytes. The layout costs little: on our sample
-designs the `.glad` file grows by under 1 % (the uncompressed `document.json` is two to two
-and a half times its minified size).
+designs the `.glad` file grows by under 1 % (the uncompressed JSON is two to two and a half
+times its minified size).
 
 ### The document
 
+`document.json`:
+
 | Field         | Required | Meaning |
 | ------------- | -------- | ------- |
-| `schema`      | yes | `5` for a document with `fonts` or `info`, else `4` |
-| `name`        | yes | the document's name |
+| `schema`      | yes | `6`, the major version (Versions and extensions, below) |
+| `minor`       | no | the minor version, a whole number; absent: `0`. GladOffice writes it only above 0 |
+| `name`        | yes | the document's name, set by the person or the program that made it; never taken from the file's or folder's name |
 | `width`, `height` | yes | the page size in px, both above 0 |
-| `pages`       | yes | at least one page (below); a video's pages are its scenes |
+| `pages`       | yes | the pages in order, as the names of their files: at least one (Pages, below); a video's pages are its scenes |
 | `id`          | written | a string that names the document |
 | `kind`        | no | `design`, `deck`, `site`, `app` or `video` (Kinds, below); another value is dropped |
 | `createdAt`, `updatedAt` | no | milliseconds since 1970; GladOffice reads and keeps them but does not write them (Layout, above) |
 | `layouts`     | no | a deck's slide layouts; absent: the built-in set |
-| `masters`     | no | a deck's slide master and layouts, as pages (`{id, name, kind: "master" \| "layout", page, …}`) |
+| `masters`     | no | a deck's slide master and layouts, as pages (`{id, name, kind: "master" \| "layout", page, …}`), inline |
 | `sections`    | no | a deck's sections, in order: `{id, name, start}` (`start` is the page id of its first slide) |
 | `theme`       | no | a deck's theme: `colors` (the twelve PowerPoint slots `dk1` … `folHlink` as `#rrggbb`) and `fonts` (`major`, `minor`) |
-| `defaultShape`| no | the look new shapes take: `fill`, `stroke`, `strokeWidth`, `strokeStyle`, `shadow` |
-| `guides`      | no | ruler guides: `{orient: "v" \| "h", pos}` |
-| `customShows` | no | named runs of slides: `{id, name, pages}` |
+| `customShows` | no | named runs of slides: `{id, name, pages}` (page ids) |
 | `audio`       | no | a video's sound clips, at most 64 (Animation and time, below) |
 | `captions`    | no | a video's captions, at most 2000 cues (below) |
 | `film`        | no | a video's motion blur, grade and grain ([docs/spec/motion/film-post.md](../spec/motion/film-post.md)) |
-| `motion`      | no | the motion seed and what auto-animate chose: `seed`, `family`, `palette`, `version`, `policy` |
-| `design`      | no | the visual-style items chosen in the Design panel ([docs/spec/template-semantics.md](../spec/template-semantics.md)) |
-| `template`    | no | the id of the template the document was made from |
-| `ramps`       | no | colour shades: `{base, colors}`, at most 8 |
 | `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
 | `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form` |
-| `fonts`       | no | embedded fonts (schema 5): `embed`, `subset` and `files` (Embedded fonts, below) |
-| `info`        | no | Document properties › Info (schema 5): `title`, `author`, `subject`, `keywords`, `category`, `comments`, `company`, each a non-empty string ([docs/spec/document-info.md](../spec/document-info.md)) |
+| `fonts`       | no | embedded fonts: `embed`, `subset` and `files` (Embedded fonts, below) |
+| `info`        | no | Document properties › Info: `title`, `author`, `subject`, `keywords`, `category`, `comments`, `company`, each a non-empty string ([docs/spec/document-info.md](../spec/document-info.md)) |
+| `app`         | no | GladOffice's own fields (App fields, below) |
 | `extensions`  | no | data of other programs, kept verbatim and never interpreted (Versions and extensions, below) |
 
 ### Embedded fonts
@@ -266,6 +288,21 @@ the user's explicit choice of families (absent: the default choice).
 
 ### Pages
 
+`document.json`'s `pages` lists the pages in order, each by the name of its file: the page
+named `cover` is the entry `pages/cover.json`. A name is 1 to 64 of the letters `A-Z`,
+`a-z`, the digits, `_` and `-`, and starts with a letter or a digit; no two names of a
+document are the same ignoring case (so the folder form works on file systems that ignore
+case). GladOffice names a page's file after the page's `id` when the id is such a name and
+no earlier page took it, and otherwise `page-` and the 8 hex digits of the FNV-1a hash of
+the id; either way the name follows the page wherever it moves. The page's `id` is inside
+its file. Moving a page changes the list only; editing a page changes its file only.
+
+The reader refuses a list that is not such names, a name listed twice, a listed file that
+is missing, and a file under `pages/` that the list does not name, each with the file
+named. Masters' pages (a deck's slide master and layouts) stay inline in `document.json`.
+
+A page file holds one page:
+
 | Field          | Required | Meaning |
 | -------------- | -------- | ------- |
 | `id`           | yes | a string, unique in the document; links point at it |
@@ -273,7 +310,6 @@ the user's explicit choice of families (absent: the default choice).
 | `background`   | default | a colour (`"#f7f3ea"`) or a gradient `{type: "linear" \| "radial", angle, stops: [{color, offset}, …]}`; white when absent |
 | `height`       | no | this page's height when it differs from the document's (a long web page) |
 | `name`         | no | a web page's or app screen's name (navigation, export file names) |
-| `role`         | no | what the page is for ([docs/spec/template-semantics.md](../spec/template-semantics.md), Roles) |
 | `notes`        | no | a slide's speaker notes (plain text) |
 | `hidden`       | no | a slide skipped when presenting |
 | `layout`       | no | the id of the slide layout it was made from |
@@ -285,7 +321,7 @@ the user's explicit choice of families (absent: the default choice).
 | `grain`        | no | a print texture over the page |
 | `comments`     | no | review comments |
 | `autoLayout`, `responsive` | no | a website page's layout and its tablet and phone changes ([docs/spec/auto-layout.md](../spec/auto-layout.md)) |
-| `custom`       | no | what the user set by hand, which a visual style leaves |
+| `app`          | no | GladOffice's own fields (App fields, below) |
 | `extensions`   | no | data of other programs, kept verbatim and never interpreted |
 
 ### Elements
@@ -303,15 +339,14 @@ Every element has these fields:
 | `link`     | no | `{page: "<page id>"}` or `{url: "https://…"}` (also `mailto:` and `tel:`) |
 | `animation`, `animations` | no | the element's first effect, and further effects (Animation and time, below) |
 | `time`     | no | when it shows on a video scene's clock (below) |
-| `role`, `deco`, `section`, `ornamentKind` | no | what the element is for, which keeps content when a template or a style is applied ([docs/spec/template-semantics.md](../spec/template-semantics.md)) |
 | `locked`, `hidden` | no | booleans |
 | `master`   | no | drawn by a slide master or layout (Hide background graphics hides it) |
-| `custom`   | no | what the user set by hand, which a visual style leaves |
 | `motionBlur` | no | `false`: never motion-blurred in a video's export |
 | `chrome`   | no | `"status-bar"`: a phone's status bar drawn in an app design |
 | `depth`    | no | −1 (far) to 1 (near), or `null` (fixed), for camera moves |
 | `layout`, `responsive` | no | auto layout and breakpoints (websites) |
 | `clipShape`, `blend` | no | a mask shape and a blend mode |
+| `app`      | no | GladOffice's own fields (App fields, below) |
 | `extensions` | no | data of other programs, kept verbatim and never interpreted |
 
 Each type adds its own fields. The required ones decide whether the file opens:
@@ -334,25 +369,52 @@ Each type adds its own fields. The required ones decide whether the file opens:
 An element that misses a required field, or has no known `type`, makes the whole file
 refused with the page and the element named ("Not a valid .glad design file: page 2,
 element "logo" (image) has no position or size"). A field a document, page or element may
-not have is refused too, with its path ("Not a valid .glad design file: unknown field
-pages[0].elements[3].note; another tool's data belongs in "extensions""); put data of your
-own in `extensions` (Versions and extensions, below). A malformed value of a known optional
-field is reset to its default, or dropped, and the file still opens; objects inside a field
-(an animation, a chart, a table cell) keep that rule for their own unknown values.
+not have is refused too, with its file and path ("Not a valid .glad design file: unknown
+field pages/intro.json: elements[3].note; another tool's data belongs in "extensions""); put
+data of your own in `extensions` (Versions and extensions, below). A malformed value of a
+known optional field is reset to its default, or dropped, and the file still opens;
+objects inside a field (an animation, a chart, a table cell) keep that rule for their own
+unknown values. `gladoffice design check` names every value the reader reset, with its
+file and path, so a writer learns about it.
 
 The fields each level may have are generated from the TypeScript types in
 `packages/artboard/src/types.ts` (`ArtboardDocument`, `Page`, `ElementBase` and each element
 type, which give every field's meaning) into
 `packages/artboard/src/export/glad-fields.ts` (`DOC_FIELDS`, `PAGE_FIELDS`,
 `ELEMENT_FIELDS` per type); the tables above list the document's and the page's fields
-and the fields every element type shares.
+and the fields every element type shares, with GladOffice's own fields moved into `app`.
+
+### App fields
+
+GladOffice keeps its own bookkeeping apart from the fields another program needs to draw
+the document: in an `app` object on the document, a page or an element. A reader that only
+draws may ignore `app`; a writer that changes a document should keep it as it is, as
+GladOffice keeps `extensions`. One of these fields outside `app`, or any other field inside
+it, is refused. The list is `APP_FIELDS` (`packages/artboard/src/export/glad-schema.ts`).
+
+| Level | Field | Meaning |
+| ----- | ----- | ------- |
+| document | `template` | the id of the template the document was made from |
+| document | `design` | the visual-style items chosen in the Design panel ([docs/spec/template-semantics.md](../spec/template-semantics.md)) |
+| document | `motion` | the motion seed and what auto-animate chose: `seed`, `family`, `palette`, `version`, `policy` |
+| document | `guides` | ruler guides: `{orient: "v" \| "h", pos}` |
+| document | `ramps` | colour shades in the colour picker: `{base, colors}`, at most 8 |
+| document | `defaultShape` | the look new shapes take: `fill`, `stroke`, `strokeWidth`, `strokeStyle`, `shadow` |
+| page | `role` | what the page is for ([docs/spec/template-semantics.md](../spec/template-semantics.md), Roles) |
+| page | `custom` | what the user set by hand, which a visual style leaves |
+| element | `role`, `section` | what the element is for, which keeps content when a template or a style is applied; `section` names a web page's band ([docs/spec/template-semantics.md](../spec/template-semantics.md)) |
+| element | `deco`, `ornamentKind` | what a decoration is for a visual style |
+| element | `custom` | what the user set by hand, which a visual style leaves |
+| element | `picture`, `pictureOrigin`, `slot` | a picture's library name, the template picture it was made with, and an empty frame left for the user's material (images) |
+| element | `generated` | how GladOffice made a picture it can make again: an icon or a QR code (images) |
+| element | `assetId`, `assetPack` | the library asset an element came from |
 
 ### Defaults
 
-GladOffice leaves out a field equal to its default when it writes `document.json`, and
-fills a missing one back before it checks the document, so a writer may leave them out
-too. The table is `GLAD_DEFAULTS` (`packages/artboard/src/export/glad-defaults.ts`); a
-test compares this page with it.
+GladOffice leaves out a field equal to its default when it writes a JSON file, and fills a
+missing one back before it checks the document, so a writer may leave them out too. The
+table is `GLAD_DEFAULTS` (`packages/artboard/src/export/glad-defaults.ts`); a test
+compares this page with it.
 
 | Applies to | Field | Default |
 | ---------- | ----- | ------- |
@@ -438,7 +500,7 @@ post 1080 × 1080.
   scene's) clock, 0 to 1 800 000: the step starts then, whatever its order and delay.
 - **Transitions.** A page's `transition` is `{effect, duration}` with an effect such as
   `fade`, `push`, `wipe`, `zoom`, `cover`, `uncover`, `dissolve`, `split`, `circle`,
-  `morph` and the others in `TRANSITIONS` (`gladoffice-file.ts`).
+  `morph` and the others in `GLAD_TRANSITIONS` (`glad-transitions.ts`).
 - **Scenes.** In a video, a scene lasts its page's `advanceAfter` exactly (5000 ms when
   absent; 500 to 600 000 ms; the whole video at most 30 minutes), and click steps play as
   automatic ones.
@@ -460,13 +522,19 @@ specify the rest.
 `document.json`:
 
 ```json
-{"schema":4,"id":"hello","name":"Hello","width":1080,"height":1080,"pages":[{"id":"p1","elements":[{"id":"t1","type":"text","x":140,"y":480,"width":800,"height":120,"text":"Hello","fontSize":96,"align":"center"}]}]}
+{"schema":6,"id":"hello","name":"Hello","width":1080,"height":1080,"pages":["p1"]}
 ```
 
-The package holds `mimetype` and `document.json` (there is no `kind` entry, because the
-document has no `kind`): a white square page with "Hello" in 96 px Inter in its middle.
-It is minified, which any reader accepts; GladOffice would save it laid out, one field
-per line (Layout, above), as in the worked example below.
+`pages/p1.json`:
+
+```json
+{"id":"p1","elements":[{"id":"t1","type":"text","x":140,"y":480,"width":800,"height":120,"text":"Hello","fontSize":96,"align":"center"}]}
+```
+
+The package holds `mimetype`, `document.json` and `pages/p1.json` (there is no `kind`
+entry, because the document has no `kind`): a white square page with "Hello" in 96 px
+Inter in its middle. The files are minified, which any reader accepts; GladOffice would
+save them laid out, one field per line (Layout, above), as in the worked example below.
 
 ## A worked example
 
@@ -477,6 +545,8 @@ mimetype                         application/vnd.gladoffice.design+zip (stored)
 kind                             video (stored)
 document.json                    (below, deflated)
 media/2886e94c0bf10508.svg       (below, deflated)
+pages/scene-1.json               (below, deflated)
+pages/scene-2.json               (below, deflated)
 ```
 
 `media/2886e94c0bf10508.svg` (the name is the first 16 hex digits of the SHA-256 of these
@@ -486,11 +556,11 @@ bytes, with the final newline):
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1080"><rect width="960" height="1080" fill="#d9a066"/><circle cx="480" cy="540" r="260" fill="#f1e3cf"/><path d="M300 640 C300 520 380 460 480 460 C580 460 660 520 660 640 Z" fill="#b5651d"/></svg>
 ```
 
-`document.json`, exactly as GladOffice writes it (Layout, above):
+Each JSON file exactly as GladOffice writes it (Layout, above). `document.json`:
 
 ```json
 {
-  "schema": 4,
+  "schema": 6,
   "id": "harbour-teaser",
   "kind": "video",
   "name": "Harbour teaser",
@@ -504,92 +574,104 @@ bytes, with the final newline):
   },
   "extensions": {"com.example.planner": {"campaign": "spring", "approved": true}},
   "pages": [
+    "scene-1",
+    "scene-2"
+  ]
+}
+```
+
+`pages/scene-1.json`:
+
+```json
+{
+  "id": "scene-1",
+  "advanceAfter": 4000,
+  "background": "#0f2a44",
+  "elements": [
     {
-      "id": "scene-1",
-      "advanceAfter": 4000,
-      "background": "#0f2a44",
-      "elements": [
-        {
-          "id": "bread",
-          "type": "image",
-          "x": 960,
-          "y": 0,
-          "width": 960,
-          "height": 1080,
-          "animation": {"delay": 0, "duration": 800, "effect": "fade", "order": 0, "trigger": "auto"},
-          "role": "picture",
-          "src": "media/2886e94c0bf10508.svg"
-        },
-        {
-          "id": "title",
-          "type": "text",
-          "x": 120,
-          "y": 400,
-          "width": 760,
-          "height": 140,
-          "animation": {"at": 500, "delay": 0, "duration": 700, "effect": "fly-up", "order": 1, "trigger": "auto"},
-          "color": "#ffffff",
-          "fontFamily": "Fraunces",
-          "fontSize": 110,
-          "fontWeight": 700,
-          "role": "title",
-          "text": "Harbour Bakery"
-        },
-        {
-          "id": "tagline",
-          "type": "text",
-          "x": 120,
-          "y": 580,
-          "width": 760,
-          "height": 60,
-          "color": "#cfe3ee",
-          "fontSize": 44,
-          "role": "subtitle",
-          "text": "Fresh every morning",
-          "time": {"start": 2000}
-        }
-      ]
+      "id": "bread",
+      "type": "image",
+      "x": 960,
+      "y": 0,
+      "width": 960,
+      "height": 1080,
+      "animation": {"delay": 0, "duration": 800, "effect": "fade", "order": 0, "trigger": "auto"},
+      "src": "media/2886e94c0bf10508.svg",
+      "app": {"role": "picture"}
     },
     {
-      "id": "scene-2",
-      "advanceAfter": 3000,
-      "background": "#fffaf3",
-      "transition": {"duration": 500, "effect": "fade"},
-      "elements": [
+      "id": "title",
+      "type": "text",
+      "x": 120,
+      "y": 400,
+      "width": 760,
+      "height": 140,
+      "animation": {"at": 500, "delay": 0, "duration": 700, "effect": "fly-up", "order": 1, "trigger": "auto"},
+      "color": "#ffffff",
+      "fontFamily": "Fraunces",
+      "fontSize": 110,
+      "fontWeight": 700,
+      "text": "Harbour Bakery",
+      "app": {"role": "title"}
+    },
+    {
+      "id": "tagline",
+      "type": "text",
+      "x": 120,
+      "y": 580,
+      "width": 760,
+      "height": 60,
+      "color": "#cfe3ee",
+      "fontSize": 44,
+      "text": "Fresh every morning",
+      "time": {"start": 2000},
+      "app": {"role": "subtitle"}
+    }
+  ]
+}
+```
+
+`pages/scene-2.json`:
+
+```json
+{
+  "id": "scene-2",
+  "advanceAfter": 3000,
+  "background": "#fffaf3",
+  "transition": {"duration": 500, "effect": "fade"},
+  "elements": [
+    {
+      "id": "order",
+      "type": "group",
+      "x": 760,
+      "y": 500,
+      "width": 400,
+      "height": 80,
+      "animation": {"delay": 0, "duration": 600, "effect": "zoom", "order": 0, "trigger": "auto"},
+      "app": {"role": "cta"},
+      "children": [
         {
-          "id": "order",
-          "type": "group",
-          "x": 760,
-          "y": 500,
+          "id": "order-bg",
+          "type": "shape",
+          "x": 0,
+          "y": 0,
           "width": 400,
           "height": 80,
-          "animation": {"delay": 0, "duration": 600, "effect": "zoom", "order": 0, "trigger": "auto"},
-          "role": "cta",
-          "children": [
-            {
-              "id": "order-bg",
-              "type": "shape",
-              "x": 0,
-              "y": 0,
-              "width": 400,
-              "height": 80,
-              "fill": "#c8553d",
-              "shapeId": "pill"
-            },
-            {
-              "id": "order-label",
-              "type": "text",
-              "x": 0,
-              "y": 22,
-              "width": 400,
-              "height": 36,
-              "align": "center",
-              "color": "#ffffff",
-              "fontSize": 30,
-              "fontWeight": 600,
-              "text": "Order for pickup"
-            }
-          ]
+          "fill": "#c8553d",
+          "shapeId": "pill"
+        },
+        {
+          "id": "order-label",
+          "type": "text",
+          "x": 0,
+          "y": 22,
+          "width": 400,
+          "height": 36,
+          "align": "center",
+          "color": "#ffffff",
+          "fontSize": 30,
+          "fontWeight": 600,
+          "text": "Order for pickup"
         }
       ]
     }
@@ -598,52 +680,65 @@ bytes, with the final newline):
 ```
 
 - `kind: "video"` makes the pages scenes; the first lasts 4 s, the second 3 s and fades in
-  over 0.5 s.
+  over 0.5 s. Their order is `document.json`'s `pages`: swapping the two lines plays scene
+  2 first, and no page file changes.
 - The picture's `src` is the path of the SVG entry; the reader turns it into
   `data:image/svg+xml;base64,…` before it checks the document.
 - The title flies up at 0.5 s whatever its order (`at`); the tagline is not drawn before
   2 s (`time.start`) and stays to the scene's end.
 - `rotation`, `opacity`, the shape's `strokeWidth` and the text fields not written take
   their defaults (Defaults, above): the tagline and the button's label are in Inter.
+- The `app` objects carry what each element is for (`role`), which GladOffice uses when a
+  template or a style is applied; a program that only draws the video can ignore them.
 - The captions run on the video's clock across both scenes.
 - `extensions` carries another program's data (here a planning tool's campaign name):
   GladOffice keeps it and writes it back unchanged.
 
 ## Versions and extensions
 
-`schema` is 5. Schema 5 adds the document's `fonts` (Embedded fonts, above) and `info`; GladOffice
-writes 5 only for a document with `fonts` or `info` and 4 otherwise, so a file without them
-still opens in a reader of schema 4, and it reads both. A reader refuses a file with a newer
-schema as a whole, so a file is never opened with fields it does not know dropped and then
-saved back without them: GladOffice says "This design was made with a newer GladOffice
-(file schema N; this version reads 5). Update GladOffice to open it." An older schema is
-refused too ("Not a valid .glad design file: schema is not 4 or 5"); nothing was released
-before schema 4. A new field always comes with a new `schema`.
+The version is `schema`, the major version, 6, and `minor`, the minor version (absent: 0;
+GladOffice writes it only above 0). This version of the format is schema 6, minor 0. The
+rule, the same for all four GladOffice formats, is in
+[README.md](README.md) (Versions and extensions):
 
-A field schema 4 does not define on the document, a page (master pages included) or an
-element is refused, and the error names its path. The one exception is `extensions` on
-each of them: a JSON object (anything else is refused) whose contents GladOffice keeps
-verbatim, writes back when it saves and never reads or checks.
-Name the keys inside it so they will not clash with another program's (the worked example
-uses `"com.example.planner"`).
+- A file of a higher major is refused as a whole: GladOffice says "This design was made
+  with a newer GladOffice (file schema N; this version reads 6). Update GladOffice to open
+  it." Another major is refused too ("Not a valid .glad design file: schema is not 6");
+  nothing was released before schema 6.
+- A file of schema 6 and a higher minor opens: the reader drops the fields it does not
+  know, at every level and inside `app`, says that the file was made by a newer GladOffice,
+  and keeps the file read-only: GladOffice never saves onto it (Save asks for a new file),
+  so the newer data in it is never lost. `gladoffice design check` lists the fields it
+  dropped, and the command line refuses to write such a file in place.
+- In a file of minor 0, a field schema 6 does not define on the document, a page (master
+  pages included) or an element, or inside an `app` object, is refused, and the error
+  names its file and path.
+
+The one exception is `extensions` on the document, a page or an element: a JSON object
+(anything else is refused) whose contents GladOffice keeps verbatim, writes back when it
+saves and never reads or checks. Name the keys inside it so they will not clash with
+another program's (the worked example uses `"com.example.planner"`).
 
 ## Validation
 
 - **The JSON Schema.** [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json)
   is JSON Schema 2020-12, generated by `gladSchema()`
   (`packages/artboard/src/export/glad-schema.ts`) from the tables the reader checks a
-  document against. It constrains what decides whether a file opens: the required fields
-  above, and at the document, page and element level only the fields that level may have
-  (`unevaluatedProperties: false`), with `extensions` an object. The values of optional
-  fields are left alone, because the reader resets or drops a malformed one instead of
-  refusing the file. It describes `document.json` as it is in the package: a video, audio
-  or 3D model `src` is a `media/<16 hex>.<ext>` path or a `data:` URL.
+  document against. Its root describes `document.json`; `#/$defs/page` describes a page
+  file (validate `pages/<name>.json` against `https://gladoffice.com/schema/glad.json#/$defs/page`).
+  It constrains the required fields, the fields each level may have
+  (`unevaluatedProperties: false`, the `app` fields only inside `app`, `extensions` an
+  object) and the types and ranges of the optional fields as the reader accepts them. The
+  reader is more lenient than the schema: it opens a file with a malformed optional value
+  and resets the value (the design check names it). It describes the JSON as it is in the
+  package: a video, audio or 3D model `src` is a `media/<16 hex>.<ext>` path or a `data:`
+  URL.
 - **GladOffice itself.** Opening the file in GladOffice runs the real reader. The
   command line ([packages/cli/README.md](../../packages/cli/README.md)) reads a file with
   the same code: `gladoffice design read file.glad --json` refuses a file the app would
   refuse, with the same reason, and `gladoffice design check file.glad --json` also runs
   the design checks GladOffice's own templates are held to (an unknown field is one of its
-  errors).
+  errors) and warns about every value the reader reset and about a newer minor.
 - **These examples.** The examples on this page are read by the real reader in
   `apps/web/tests/format-docs.test.ts`, packaged as described above, so they cannot drift
   from the code.
