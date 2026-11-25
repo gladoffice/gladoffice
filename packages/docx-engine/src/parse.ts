@@ -5381,12 +5381,15 @@ function applyTableStyleDisplay(
       if (cell.fill === undefined) {
         cell.fill = conds.find((c) => c?.fill)?.fill ?? bandFill ?? ts.fill ?? undefined
       }
-      const bold = conds.some((c) => c?.bold) || ts.wholeTable?.bold
+      // the first condition that sets bold (on or off) or an automatic colour wins
+      const boldCond = conds.find((c) => c?.bold !== undefined)
+      const bold = boldCond ? boldCond.bold : ts.wholeTable?.bold
       if (bold) {
         cell.styleBold = true
         if (cell.bold === undefined) cell.bold = true
       }
-      const color = conds.find((c) => c?.color)?.color ?? ts.wholeTable?.color
+      const colorCond = conds.find((c) => c?.color || c?.colorAuto)
+      const color = colorCond ? colorCond.color : ts.wholeTable?.color
       if (color) {
         cell.styleColor = color
         if (!cell.color) cell.color = color

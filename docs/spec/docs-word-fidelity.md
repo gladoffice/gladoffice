@@ -249,6 +249,16 @@ Tests (`apps/docs/tests/float-table-page-x.test.ts`):
 - `a margin-anchored floating table in flow moves by its tblpX`
 - `a table without tblpPr keeps its plain width cap`
 
+- **Conditional table formatting through `basedOn`.** A table style's conditional format
+  (`w:tblStylePr` first/last row or column) can turn its base style's bold off (`w:b w:val="0"`)
+  and its colour back to automatic (`w:color w:val="auto"`); the derived style's cells then show
+  plain automatic-colour text, as in Word. A row in bold white instead wraps to more lines and
+  moves the table (`Rec2013_033`, "Table GA No Header" based on "Table GA Header Row").
+
+Tests (`packages/docx-engine/tests/table-style-cond-off.test.ts`):
+
+- `a derived table style turns its base style first-row bold and colour back off`
+
 ## 10. Tracked paragraph revisions in the Markup views
 
 Word opens a document with tracked changes in Simple Markup, which shows the text as if every

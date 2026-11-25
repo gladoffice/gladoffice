@@ -2048,6 +2048,8 @@ export interface TableCondFormat {
   bold?: boolean
   italic?: boolean
   color?: string
+  /** explicit w:color w:val="auto": clears a colour inherited through basedOn */
+  colorAuto?: true
   sizeHalfPoints?: number
   caps?: 'all' | 'small' | 'none'
   /** Latin-slot font (w:rFonts ascii/hAnsi, theme refs resolved) */

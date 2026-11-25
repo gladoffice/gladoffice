@@ -372,6 +372,9 @@ function mergeTableDisplay(
   for (const key of DEEP) {
     if (parent[key] || child?.[key]) {
       merged[key] = { ...(parent[key] ?? {}), ...(child?.[key] ?? {}) } as never
+      // a child's explicit automatic colour clears the parent's
+      const own = child?.[key] as { colorAuto?: true } | undefined
+      if (own?.colorAuto) delete (merged[key] as { color?: string }).color
     }
   }
   return Object.keys(merged).length > 0 ? merged : undefined
@@ -415,10 +418,13 @@ function tableStyleDisplayOf(
       const rPr = findChild(cond, 'w:rPr')
       const fmt: TableCondFormat = {}
       if (fill) fmt.fill = fill
-      if (rPr && boolProp(rPr, 'w:b')) fmt.bold = true
+      // tri-state: a derived style's explicit off survives the basedOn merge
+      const bold = rPr ? onOffOf(rPr, 'w:b') : undefined
+      if (bold !== undefined) fmt.bold = bold
       if (rPr && boolProp(rPr, 'w:i')) fmt.italic = true
       const color = colorFrom(rPr, theme)
       if (color) fmt.color = color
+      else if (autoColorOf(rPr)) fmt.colorAuto = true
       const sz = szHalfOf(rPr)
       if (sz) fmt.sizeHalfPoints = sz
       if (rPr) {
