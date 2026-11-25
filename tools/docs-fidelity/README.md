@@ -111,6 +111,25 @@ steps, what the script does and does not touch, the `print` fallback (a PDF Word
 exporting keeps the layout but has no links, bookmarks or tags), and what went wrong on the first
 run. The first batch (`word-2024-16.0.17932`, 500 files, 5 printed) is in the master corpus copy.
 
+## Word reference in the scores
+
+Word's own PDFs are the reference wherever they exist (`word-ref.mjs`). The folder is
+`--word-pdfs DIR`, else `DOCS_FIDELITY_WORD_PDFS`, else the newest
+`fixtures/corpus/word-pdf/word-<version>/` of the checkout (git-ignored, brought by the corpus
+fetch); `--word-pdfs none` compares against LibreOffice only. The folder holds
+`manifest.tsv` (`id`, `path` as in the corpus manifest, …, `pdf`), the PDFs and
+`log.tsv` (beside the manifest or in an `out/` folder) (`id`, `status`, `seconds`, `pages`, `word_version`, `error`, `method`; the last row of
+an id wins), as Word's `ExportAsFixedFormat` batch on Windows writes them (no markup, so tracked
+changes show as accepted, like the editor's Simple Markup). For a file Word converted, its PDF
+replaces LibreOffice's: the pictures, the words and `loPages` are Word's, `wordPages` is the PDF's
+page count (`wordSource: pdf`) and `ref: word` marks the line. A file Word printed instead
+(`method` print, Microsoft Print to PDF: the layout holds, the text encoding may not) is marked
+`refPrinted` and its words are not compared. Other files fall back to LibreOffice.
+
+Word draws with the fonts of the Windows it ran on (its `fonts-families.txt`); a document font
+that Windows lacked (Aptos, a cloud font, was not installed for the 2026-11-25 batch) is
+Word's own substitute there, so compare such files with care.
+
 ## Run
 
 Needs a running build of the web app (the production preview at `http://127.0.0.1:4179/`
