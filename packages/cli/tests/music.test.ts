@@ -149,7 +149,7 @@ describe('music command', () => {
     expect(ok.detail.text).toBe(scoreText(parseMusicFile(readFileSync(path))))
     expect(ok.detail).toMatchObject({ sections: 1, bars: 8, tracks: 7, issues: 0 })
     const human = await run(['music', 'read', path, '--section', 'a'], { cwd: dir, env })
-    expect(human.stdout).toContain('bar 1 | chords C@1')
+    expect(human.stdout).toMatch(/^ {2}bar 1 \| C$/m)
     const missing = await cli(['music', 'read', path, '--section', 'zz'], dir)
     expect(missing.json().code).toBe('target_not_found')
   })

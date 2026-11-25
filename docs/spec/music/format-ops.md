@@ -280,32 +280,33 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | sound      | `set_track_instrument`, `set_track_mix`, `set_section_mix`, `set_track_pattern`, `set_master`                                                                                     |
 | song       | `set_global` (bpm, key, time signature), `set_meta`, `transpose_piece`                                                                                                            |
 
-- `set_bar_notes {section, bar, track?, voice?, notes}` writes whole bars from the compact
-  text `music_read` prints for a track's bar (owner, 2026-11-18; audit M1): `notes` is the
-  text after `t1: ` on a bar's line, and `|` starts the next bar, so
-  `"G4/4 B4/4 D5/4 B4/4 | C5/2 r/4 G4/4"` writes bars `bar` and `bar + 1`. A note is
-  `pitch/duration`: the pitch a note name (`F#5`, `Bb3`, `C-1`) or a MIDI number 0-127
-  (`36/4`, as `set_note` and `paste` take; 2026-11-21, sound tools), `r` a rest, `C4+E4+G4`
-  a chord (lowest first), `(D5)` a grace note; the duration `1`, `2`, `4`, `8`, `16`, `32`
-  or `64` with up to two dots (`4.`, `8..`; whole = 1); `~` after it ties to the next
-  note. After a note come its marks exactly as `music_read` prints them: `v2` (its voice),
-  `t3:2 unit=8` (starts a tuplet), `acciaccatura`/`appoggiatura` (the grace kind),
-  `dyn=`, `hairpin=`, `art=a,b`, `pedal=`, `slur=(1`/`slur=1)`, `hairpinText="…"[-]`,
-  `trem=`, `orn=type[:upper][:lower][~]`, `tech=`, `ottava=`, `words="…","…"`,
-  `rehearsal=`, `lyric="…"[-][_]` (`lyric2=` for verse 2…) and `blend`. The parser is
-  `parseBarText` (`packages/music-core/src/score-text-parse.ts`), the inverse of
-  `scoreText`'s bar printer: read → text → `set_bar_notes` → read gives the same text.
+- `set_bar_notes {section, bar, track?, voice?, notes}` writes whole bars from the text
+  `music_read` prints for a track's bar (owner, 2026-11-18; audit M1): `notes` is the
+  text after `t1: ` on a bar's line, and `|` starts the next bar (a `|` inside braced
+  text `{…}` is not a bar line), so `"G4/4 B4/4 D5/4 B4/4 | C5/2 r/4 G4/4"` writes bars
+  `bar` and `bar + 1`. One notation (owner, 2026-11-25): the op's text and `music_read`'s
+  are the file's event grammar (`docs/format/gladmusic.md`, Event strings; above), read
+  with `readEvents` and printed with `writeEvents`, so velocities (`@0.8`), partial ties
+  (`~E4`), `chordVel`, `pedalAt` and `arp` go through as well, and read → text →
+  `set_bar_notes` → read gives the same text and the same events. For example
+  `"C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1)"`, `"D5/16;acciaccatura C5/4 r/2."`,
+  `"E5/8;3:2/8 D5/8 C5/8 B4/4 r/4 v2: G4/2. r/4"`. Pitches are note names only (any
+  spelling reads); a lyric's hyphens are written as the file writes them (`lyric=Twin-`,
+  `lyric=-kle`). Spaces between events may be repeated.
   Without `voice`, a bar's text replaces every voice of the track in that bar (events
-  marked `v2`… go to their voice, as read prints them); with `voice`, only that voice is
-  replaced and the text carries no `v` marks. Each voice must fit its bar (the bar's own
-  length: time signature or pickup): a shorter voice is filled with rests to the bar line,
-  a longer one is refused with how many beats were free (`bar 2: G4/2 needs 2 beats, 1
-beat is free`). A text running past the section's last bar, an empty bar between `|`,
-  an unknown pitch, duration or mark, and an unclosed tuplet are refused; every refusal
-  names the field (`notes`), the bar and note, what was expected and what was given.
-  What `music_read` does not print (velocities, an arpeggio, pedal changes inside an
-  event, a tie on only some pitches of a chord) is not kept: the bar is the text.
-  The summary counts the bars and events written.
+  after `v2:`… go to their voice, as read prints them); with `voice`, only that voice is
+  replaced and the text has no `v2:` segment (one is refused). Each voice must fit its
+  bar (the bar's own length: time signature or pickup): a shorter voice is filled with
+  rests to the bar line, a longer one is refused with how many beats were free (`bar 2:
+G4/2 needs 2 beats, 1 beat is free`). A text running past the section's last bar, an
+  empty bar between `|`, a grammar error (an unknown pitch, duration or mark) and an
+  unclosed tuplet are refused; every refusal names the field (`notes`) and the bar,
+  counted from the op's `bar`, with the grammar's message (what was given and what was
+  expected). The summary counts the bars and events written.
+  Tests (`packages/music-core/tests/bar-notes.test.ts`): `music_read prints each bar's
+  events as the file writes them`, `set_bar_notes reads the file grammar's examples,
+  velocities and partial ties`, `set_bar_notes refuses a voice segment with the voice
+  option`, `music score text round-trips through set_bar_notes over library pieces`.
 - `duplicate_bar {section, bar, toBar?}` copies the bar (or the run of bars up to
   `toBar`, as one block) right after itself (after `toBar`). Test
   (`packages/music-core/tests/ops.test.ts`): `duplicate_bar copies a run of bars as one block`.

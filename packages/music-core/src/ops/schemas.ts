@@ -73,18 +73,18 @@ export const OP_SCHEMAS = {
       voice: voiceNo
         .optional()
         .describe(
-          'write only this voice, 1 to 8, the text without v marks (default: every voice of each bar, as the text marks them)',
+          'write only this voice, 1 to 8, the text without a v2: segment (default: every voice of each bar, as the text writes them)',
         ),
       notes: z
         .string()
         .min(1)
         .max(20000)
         .describe(
-          'the bars as music_read prints them, | between bars: "G4/4 B4/4 D5/2 | C5/2. r/4". pitch/duration: F#5, Bb3 or a MIDI number (36), r = rest, C4+E4 = chord, (D5) = grace; duration 1 (whole), 2, 4, 8, 16, 32, 64, dots 4. 8..; ~ ties to the next note; marks after a note as read prints them (v2, t3:2 unit=8, dyn=p, art=staccato, lyric="la"-…). A short bar is filled with rests',
+          'the bars in the .gladmusic event grammar, exactly as music_read prints them, | between bars: "C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | D5/16;acciaccatura C5/4 r/2. | E5/8;3:2/8 D5/8 C5/8 B4/4 r/2 v2: G4/1". An event is pitch/duration[~][@velocity] then ;marks: F#5, Bb3, r = rest, C4+E4 = chord; duration 1 (whole) 2 4 8 16 32 64, dots 4. 8..; ~ ties (~E4 only that pitch); marks such as staccato, p, 3:2/8 (a tuplet), acciaccatura, (1 and 1) (a slur), lyric=Twin-; v2: starts voice 2. A short bar is filled with rests',
         ),
     })
     .describe(
-      'Write whole bars from compact text, as music_read prints them; | starts the next bar',
+      "Write whole bars in the file's event grammar, as music_read prints them; | starts the next bar",
     ),
   set_note: z
     .strictObject({

@@ -76,17 +76,11 @@ describe('music schema 3 surface', () => {
     ])
     const text = scoreText(doc)
     for (const value of [
-      'dyn=sfp',
-      'slur=(1',
-      'slur=1)',
-      'hairpinText="cresc."-',
-      'tech=pizz',
-      'words="dolce"',
-      'rehearsal=A',
-      'trem=3',
-      'ottava=8va',
-      'orn=trill:F4~',
-      'tempoAt=[{"at":96,"bpm":60}]',
+      'C4/4;sfp;hairpin=cresc;(1;hairpinText=cresc.;dashes;pizz;words=dolce;rehearsal=A',
+      'D4/4;trem=3;ottava=8va',
+      'E4/4;orn=trill,upper=F4,line',
+      'F4/4;1)',
+      'tempoAt=96:60',
     ])
       expect(text).toContain(value)
   })

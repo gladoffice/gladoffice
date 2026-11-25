@@ -147,7 +147,7 @@ export function musicTools(): AgentToolCapability[] {
       tool: {
         name: 'music_read',
         description:
-          'The open score as text: settings, tracks with instruments, mix and patterns, then each section bar by bar (chords as symbol@beat, notes as pitch/duration with 32, 64, . or ..; chords C4+E4+G4/4, tuplets t3:2, voices v2-v4, grace (D5)/8 and named expression marks; r = rest, ~ = tie) and the check issues.',
+          "The open score as text: settings, tracks with instruments, mix and patterns, then each section bar by bar in the .gladmusic file's own notation: the bar's marks and chord symbols (C G@3 = G at beat 3), then each track's events (pitch/duration[~][@velocity] then ;marks: C4+E4+G4/4 a chord, r a rest, ~ a tie, 3:2/8 a tuplet, D5/16;acciaccatura a grace note, ;mf ;staccato ;(1 ;lyric=Twin-, v2: before voice 2), the text set_bar_notes takes back; and the check issues.",
         inputSchema: {
           type: 'object',
           properties: { section: { type: 'string', description: 'only this section id' } },
