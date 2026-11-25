@@ -9,6 +9,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { parseManifest } from './select.mjs'
 
 /**
  * The Word reference folder: `--word-pdfs`, else DOCS_FIDELITY_WORD_PDFS, else the newest
@@ -28,10 +29,13 @@ export function wordReferenceDir(option, root) {
   return newest ? join(base, newest) : null
 }
 
-function tsv(file) {
-  const [head, ...lines] = readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean)
-  const cols = head.split('\t')
-  return lines.map((line) => Object.fromEntries(line.split('\t').map((v, i) => [cols[i], v])))
+const tsv = (file) => parseManifest(readFileSync(file, 'utf8').replace(/\r/g, ''))
+
+/** log.tsv as a map of id to its last row (a retry appends a row). */
+export function lastLogRows(rows) {
+  const last = new Map()
+  for (const row of rows) last.set(row.id, row)
+  return last
 }
 
 /**
@@ -40,8 +44,7 @@ function tsv(file) {
  */
 export function readWordReference(dir) {
   const outDir = existsSync(join(dir, 'out')) ? join(dir, 'out') : dir
-  const log = new Map()
-  for (const row of tsv(join(outDir, 'log.tsv'))) log.set(row.id, row)
+  const log = lastLogRows(tsv(join(outDir, 'log.tsv')))
   const byPath = new Map()
   for (const row of tsv(join(dir, 'manifest.tsv'))) {
     const entry = log.get(row.id)
