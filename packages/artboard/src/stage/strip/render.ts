@@ -91,14 +91,22 @@ export function groundMarkup(scene: StripScene, ids: StripIds): string {
   if (style.kind !== 'band') return ''
   const edge = style.edgeWidth * H
   const line = style.line ? Math.max(1.5, 0.004 * H) : 0
+  // the bodies first, each reaching a pixel into a higher neighbour (where its own body
+  // covers it) so no hairline shows where runs meet at any zoom; the deep band at one depth
+  const deep = groundY + edge + (H - groundY) * 0.45
+  for (const run of ground) {
+    const top = groundY - run.height
+    const a = run.openLeft ? run.a : run.a - 1
+    const x = n(a)
+    const w = n((run.openRight ? run.b : run.b + 1) - a)
+    out.push(`<rect x="${x}" y="${n(top)}" width="${w}" height="${n(H - top + 1)}" fill="${style.fill}"/>`)
+    if (style.deep)
+      out.push(`<rect x="${x}" y="${n(deep)}" width="${w}" height="${n(H - deep + 1)}" fill="${style.deep}"/>`)
+  }
+  // then the edges, exactly over each run (neighbours' edges are at other heights)
   for (const run of ground) {
     const top = groundY - run.height
     const w = run.b - run.a
-    out.push(`<rect x="${n(run.a)}" y="${n(top)}" width="${n(w)}" height="${n(H - top + 1)}" fill="${style.fill}"/>`)
-    if (style.deep) {
-      const deep = top + edge + (H - groundY) * 0.45
-      out.push(`<rect x="${n(run.a)}" y="${n(deep)}" width="${n(w)}" height="${n(H - deep + 1)}" fill="${style.deep}"/>`)
-    }
     out.push(`<rect x="${n(run.a)}" y="${n(top)}" width="${n(w)}" height="${n(edge)}" fill="${style.edge}"/>`)
     if (style.line) {
       out.push(`<rect x="${n(run.a)}" y="${n(top - line / 2)}" width="${n(w)}" height="${n(line)}" fill="${style.line}"/>`)
