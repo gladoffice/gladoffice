@@ -148,3 +148,14 @@ export const hiddenData =
  */
 export const pdfIdle =
   /\/(?:packages\/pdf-text\/src\/subset|apps\/pdf\/src\/engine\/pdfium\/worker-client)\.ts$/
+
+/**
+ * Docs' print and export parts (`apps/docs/src/web/pdf-export/`, which the opened editor fetches
+ * while idle: shell-registry.ts, `likelyAfterOpen`) with the chart preview's SVG drawing
+ * (`@gladoffice/docs-core` protected-render `chart-svg`, `chart-axes`, `chart-plots`), which a
+ * chart block loads when it first draws: ONE chunk, `docs-print`, so the drawing leaves Docs'
+ * first open without a chunk of its own (owner, 2026-11-25; docs/spec/docs-word-fidelity.md,
+ * Budgets). A document without charts loads it only to print or export.
+ */
+export const docsPrintParts =
+  /\/(?:apps\/docs\/src\/web\/pdf-export\/[^/]+|packages\/docs-core\/src\/editor\/protected-render\/chart-(?:svg|axes|plots))\.ts$/

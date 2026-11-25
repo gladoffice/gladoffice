@@ -17,7 +17,7 @@ import type {
   TextboxDisplay,
 } from '@gladoffice/docx-engine'
 import type { ListItemRef } from '../numbering'
-import { drawChartSvg, wireChartEditing } from '../protected-render'
+import { wireChartEditing } from '../protected-render'
 import {
   svgPictureOfMeta,
   persistableImage,
@@ -258,7 +258,11 @@ export const DocProtected = Node.create({
       const field = wireFieldEditing(dom, getNode, pos, editor.view)
       const formula = wireFormulaEditing(dom, getNode, pos, editor.view)
       const chart = wireChartEditing(dom, getNode, pos, editor.view)
-      drawChartSvg(dom, currentNode.attrs.chartDisplay as ChartDisplay | null)
+      // the plot's SVG drawing loads on first use (the Docs print parts' chunk), so a
+      // document without charts opens without it
+      const chartModel = currentNode.attrs.chartDisplay as ChartDisplay | null
+      if (chartModel?.series.length)
+        void import('../protected-render/chart-svg').then((m) => m.drawChartSvg(dom, chartModel))
       const cleanups = [
         wireProtectedInteractionMode(
           dom,

@@ -303,3 +303,17 @@ Tests:
   and show inserted ones as plain text`, `a paragraph whose mark is deleted runs on into the
   next one in the final views`
 
+## Budgets
+
+The fixes above add about 6 KB Brotli to Docs' first open. To stay inside its budget, the chart
+preview's SVG drawing (`chart-svg.ts`, `chart-axes.ts`, `chart-plots.ts` in docs-core's
+protected-render) no longer loads with the opening: a chart block renders its frame, title,
+data grid and a canvas of the plot's height at once, and draws the plot when the drawing has
+loaded. The drawing shares one chunk, `docs-print`, with Docs' print and export parts, which
+the opened editor fetches while idle anyway (owner, 2026-11-25; apps/web/config/shared-helpers.ts,
+`docsPrintParts`). No new chunk, no budget raised.
+
+Tests: `apps/web/tests/shared-helpers.test.ts`: `Docs keeps the chart preview drawing with its
+print parts, out of its first open`; the chart render tests wait for the plot
+(`apps/docs/tests/chart-edit.test.ts`, `chart-insert.test.ts`, `chart-caption-render.test.ts`).
+

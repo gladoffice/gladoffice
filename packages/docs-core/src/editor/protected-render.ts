@@ -27,9 +27,8 @@ export {
   CHART_MAX_WIDTH_PX,
   CHART_TITLE_ROW_PX,
   chartTitleRowPx,
-  drawChartSvg,
+  wireChartEditing,
 } from './protected-render/chart'
-export { wireChartEditing } from './protected-render/chart-plots'
 export {
   textboxIsFilled,
   textboxBoxStyle,
