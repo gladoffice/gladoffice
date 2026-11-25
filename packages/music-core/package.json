@@ -12,6 +12,7 @@
     "./sfx-ids": "./src/sfx/ids.ts",
     "./sfx-search": "./src/sfx/search.ts",
     "./sfx-synth": "./src/sfx/synth.ts",
+    "./sfx-synth-check": "./src/sfx/synth-check.ts",
     "./sfx-measure": "./src/sfx/measure.ts",
     "./sfx-meta": "./src/sfx/meta.ts",
     "./data": "./src/synth/load-data.ts",
