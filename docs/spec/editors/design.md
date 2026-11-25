@@ -641,7 +641,11 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   - The same or a lower minor: an unknown field is an error (Strict fields, above).
   - Acceptance: `a newer minor opens with the fields it does not know dropped and says so`
     (`glad-files.test.ts`), `a file made with a newer GladOffice is refused, never opened
-    with fields dropped` (`glad-package.test.ts`).
+    with fields dropped` (`glad-package.test.ts`), `a file of a newer minor reports newer to
+    the shell, which keeps it read-only` (`mount.test.ts`: the editor sends
+    `ImportSummary.newer` through `onImportReport`), `a file of a newer version shows its
+    notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip's
+    headline `importNewer`, no Details button).
 - **Resets are named** (owner decision, 2026-11-25). The reader still opens a file with a
   malformed optional value (`fontSize: "huge"`, `opacity: 7`): it resets the value to its
   default or drops it. With `notes` it lists each reset with its file and path

@@ -206,6 +206,11 @@ export interface ImportSummary {
   items: Array<{ code: string; severity: 'info' | 'approx' | 'lost'; slide: number; count: number }>
   /** the product a converted file came from; absent for PowerPoint (and .odp) files */
   source?: 'Keynote' | 'Visio' | 'Publisher'
+  /**
+   * a `.glad` of a newer minor version: it opened with the fields this version does not know
+   * dropped, and stays read-only until Save As (docs/spec/editors/design.md, Forward safety)
+   */
+  newer?: { schema: number; minor: number }
 }
 
 /** A font the document names, drawn here with another face (docs/spec/fonts.md). */

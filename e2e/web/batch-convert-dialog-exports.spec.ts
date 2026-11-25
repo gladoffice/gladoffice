@@ -7,7 +7,7 @@ import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { unzipSync } from 'fflate'
 import { fallbackFileApis, featureSvg, featureSvgOff, pickMenu, repoRoot } from './helpers'
-import { gladBytes, gladText } from './glad-file'
+import { gladBytes, gladDocumentJson } from './glad-file'
 
 test.setTimeout(300_000)
 
@@ -146,7 +146,7 @@ const CHECKS: Record<string, (bytes: Uint8Array) => void> = {
     expect(Object.keys(unzipSync(bytes))).toContain('manifest.json')
   },
   // a .glad package (docs/spec/editors/design.md, The .glad file)
-  glad: (bytes) => expect(JSON.parse(gladText(bytes)).schema).toBe(4),
+  glad: (bytes) => expect(gladDocumentJson(bytes).schema).toBe(6),
 }
 
 /** every page as a picture, all in one zip (`deck-jpg.zip`) */

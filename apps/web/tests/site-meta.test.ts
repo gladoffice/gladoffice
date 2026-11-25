@@ -7,11 +7,18 @@ import { resolve } from 'node:path'
 import Ajv2020 from 'ajv/dist/2020'
 import { htmlLang, LANGS } from '@gladoffice/i18n'
 import { parseGladOfficeFile } from '../../../packages/artboard/src/export/gladoffice-file'
+import { strFromU8, strToU8, unzipSync } from 'fflate'
 import {
   GLAD_MEDIA_SRC,
+  GLAD_SCHEMA_VERSION,
   flaglessPattern,
   gladSchema,
 } from '../../../packages/artboard/src/export/glad-schema'
+import {
+  gladJsonEntries,
+  readGladEntries,
+  writeGlad,
+} from '@gladoffice/artboard/export/glad-package'
 import { checkDesign } from '../../../packages/artboard/src/agent/validate'
 import { SHAPES } from '../../../packages/artboard/src/data/shapes'
 import { docKindFor } from '../../../packages/artboard/src/utils/pages'
@@ -182,50 +189,68 @@ describe('llms.txt', () => {
   })
 })
 
-/** a template's pages as the .glad file a user would save */
-function templateFile(name: string): unknown {
+/** a package's JSON files by path, parsed */
+type GladFiles = Record<string, unknown>
+
+/** a template's pages as the .glad file a user would save: its JSON files (schema 6) */
+function templateFile(name: string): GladFiles {
   const t = JSON.parse(readFileSync(resolve(templatesDir, name), 'utf8'))
-  return {
-    schema: 4,
-    id: t.id,
-    name: t.name,
-    kind: docKindFor(t.category),
-    width: t.width,
-    height: t.height,
-    pages: t.pages,
-    createdAt: 1,
-    updatedAt: 1,
-  }
+  const doc = parseGladOfficeFile(
+    JSON.stringify({
+      schema: GLAD_SCHEMA_VERSION,
+      id: t.id,
+      name: t.name,
+      kind: docKindFor(t.category),
+      width: t.width,
+      height: t.height,
+      pages: t.pages,
+      createdAt: 1,
+      updatedAt: 1,
+    }),
+  )
+  return Object.fromEntries(
+    [...gladJsonEntries(doc)].map(([path, text]) => [path, JSON.parse(text)]),
+  )
 }
 
-const opens = (value: unknown) => {
-  try {
-    parseGladOfficeFile(JSON.stringify(value))
-    return true
-  } catch {
-    return false
-  }
+/** whether GladOffice opens a package of these JSON files */
+const opens = async (files: GladFiles) => {
+  const entries = new Map(
+    Object.entries(files).map(([path, value]) => [path, strToU8(JSON.stringify(value))]),
+  )
+  return readGladEntries(entries).then(
+    () => true,
+    () => false,
+  )
 }
 
 const CAMERA = { azimuth: 0, elevation: 0, distance: 3, fov: 45, target: [0, 0, 0] }
 
 describe('.glad JSON Schema', () => {
   const ajv = new Ajv2020({ strict: true, allowUnionTypes: true })
-  const validate = ajv.compile(gladSchema(`${SITE}schema/glad.json`))
+  const validateDocument = ajv.compile(gladSchema(`${SITE}schema/glad.json`))
+  const validatePage = ajv.getSchema(`${SITE}schema/glad.json#/$defs/page`)!
+  let errors = ''
+  /** document.json against the root, each page file against `#/$defs/page` */
+  const validate = (files: GladFiles) =>
+    Object.entries(files).every(([path, value]) => {
+      const check = path === 'document.json' ? validateDocument : validatePage
+      const valid = check(value)
+      errors = valid ? '' : `${path}: ${ajv.errorsText(check.errors)}`
+      return valid
+    })
   const names = (hasTemplates ? readdirSync(templatesDir) : [])
     .filter((name) => name.endsWith('.json'))
     .sort()
   // about 50, spread over the whole library
   const sample = names.filter((_, n) => n % Math.max(1, Math.floor(names.length / 50)) === 0)
 
-  it("the package's document.json passes the published JSON Schema, media paths and all", async () => {
-    const { writeGlad } = await import('@gladoffice/artboard/export/glad-package')
-    const { strFromU8, unzipSync } = await import('fflate')
+  it("the package's JSON files pass the published JSON Schema, media paths and all", async () => {
     const video = 'data:video/mp4;base64,AAAAIGZ0eXA='
     const glb = `data:model/gltf-binary;base64,${btoa('glTF')}`
     const box = { id: 'v', x: 0, y: 0, width: 9, height: 9 }
     const doc = {
-      schema: 4,
+      schema: GLAD_SCHEMA_VERSION,
       id: 'd',
       name: 'Media',
       width: 100,
@@ -242,10 +267,16 @@ describe('.glad JSON Schema', () => {
         },
       ],
     }
-    const json = JSON.parse(strFromU8(unzipSync(await writeGlad(doc as never))['document.json']!))
-    expect(JSON.stringify(json)).toMatch(/"src":"media\/[0-9a-f]{16}\.mp4"/)
-    expect(JSON.stringify(json)).toMatch(/"src":"media\/[0-9a-f]{16}\.glb"/)
-    expect(validate(json), ajv.errorsText(validate.errors)).toBe(true)
+    const files = Object.fromEntries(
+      Object.entries(unzipSync(await writeGlad(doc as never)))
+        .filter(([path]) => path.endsWith('.json'))
+        .map(([path, bytes]) => [path, JSON.parse(strFromU8(bytes))]),
+    )
+    expect(Object.keys(files).sort()).toEqual(['document.json', 'pages/p.json'])
+    const text = JSON.stringify(files['pages/p.json'])
+    expect(text).toMatch(/"src":"media\/[0-9a-f]{16}\.mp4"/)
+    expect(text).toMatch(/"src":"media\/[0-9a-f]{16}\.glb"/)
+    expect(validate(files), errors).toBe(true)
   })
 
   it('the published schema files are the schema, each with its own address', () => {
@@ -256,31 +287,40 @@ describe('.glad JSON Schema', () => {
     }
   })
 
-  withTemplates('the schema accepts real templates as .glad files, as the reader does', () => {
+  withTemplates('the schema accepts real templates as .glad files, as the reader does', async () => {
     expect(sample.length).toBeGreaterThanOrEqual(45)
     for (const name of sample) {
       const file = templateFile(name)
-      expect(validate(file), `${name}: ${ajv.errorsText(validate.errors)}`).toBe(true)
-      expect(opens(file), name).toBe(true)
+      expect(validate(file), `${name}: ${errors}`).toBe(true)
+      expect(await opens(file), name).toBe(true)
     }
   })
 
-  withTemplates('the schema rejects broken files, as the reader does', () => {
-    const good = templateFile(sample[0]!) as Record<string, unknown>
-    const page = () => (good.pages as Record<string, unknown>[])[0]!
-    const element = (props: Record<string, unknown>) => ({
+  withTemplates('the schema rejects broken files, as the reader does', async () => {
+    const good = templateFile(sample[0]!)
+    const document = good['document.json'] as Record<string, unknown>
+    const pagePath = `pages/${(document.pages as string[])[0]}.json`
+    const page = good[pagePath] as Record<string, unknown>
+    const withDocument = (changes: unknown) => ({ ...good, 'document.json': changes })
+    const withPage = (changes: Record<string, unknown>) => ({
       ...good,
-      pages: [{ ...page(), elements: [{ id: 'e', x: 0, y: 0, width: 10, height: 10, ...props }] }],
+      [pagePath]: { ...page, ...changes },
     })
-    const broken: [string, unknown][] = [
-      ['an array', [good]],
-      ['no schema', { ...good, schema: undefined }],
-      ['schema 2', { ...good, schema: 2 }],
-      ['no name', { ...good, name: 7 }],
-      ['zero width', { ...good, width: 0 }],
-      ['no pages', { ...good, pages: [] }],
-      ['a page without id', { ...good, pages: [{ ...page(), id: 1 }] }],
-      ['a page without background', { ...good, pages: [{ ...page(), background: null }] }],
+    const element = (props: Record<string, unknown>) =>
+      withPage({ elements: [{ id: 'e', x: 0, y: 0, width: 10, height: 10, ...props }] })
+    const broken: [string, GladFiles][] = [
+      ['an array', withDocument([document])],
+      ['no schema', withDocument({ ...document, schema: undefined })],
+      ['schema 2', withDocument({ ...document, schema: 2 })],
+      ['no name', withDocument({ ...document, name: 7 })],
+      ['zero width', withDocument({ ...document, width: 0 })],
+      ['no pages', withDocument({ ...document, pages: [] })],
+      ['a page listed as a path', withDocument({ ...document, pages: ['../x'] })],
+      ['an unknown document field', withDocument({ ...document, sparkle: 1 })],
+      ['an unknown app field', withDocument({ ...document, app: { sparkle: 1 } })],
+      ['a page without id', withPage({ id: 1 })],
+      ['a page without background', withPage({ background: null })],
+      ['an unknown page field', withPage({ sparkle: 1 })],
       ['an unknown element type', element({ type: 'video' })],
       ['an element without x', element({ type: 'text', x: undefined })],
       ['an element at infinity', element({ type: 'text', x: '__inf__' })],
@@ -307,10 +347,17 @@ describe('.glad JSON Schema', () => {
       ],
     ]
     for (const [what, file] of broken) {
+      // 1e999 is Infinity, which JSON text cannot otherwise hold
       const text = JSON.stringify(file).replace('"__inf__"', '1e999')
       const value = JSON.parse(text)
       expect(validate(value), what).toBe(false)
-      expect(() => parseGladOfficeFile(text), what).toThrow()
+      const entries = new Map(
+        Object.entries(file).map(([path, v]) => [
+          path,
+          strToU8(JSON.stringify(v).replace('"__inf__"', '1e999')),
+        ]),
+      )
+      await expect(readGladEntries(entries), what).rejects.toThrow()
     }
     // and the media pattern reads data URLs in any case, as the reader's expression does
     const pattern = new RegExp(flaglessPattern(GLAD_MEDIA_SRC), 'u')
@@ -329,8 +376,8 @@ describe('.glad JSON Schema', () => {
 
   withTemplates(
     'the schema and the reader agree on damaged templates',
-    () => {
-      // a seeded walk: each case damages one value of a real template's file
+    async () => {
+      // a seeded walk: each case damages one value of a real template's files
       let seed = 7
       const random = (n: number) => {
         seed = (seed * 1103515245 + 12345) % 2 ** 31
@@ -346,7 +393,10 @@ describe('.glad JSON Schema', () => {
           if (!value || typeof value !== 'object' || path.length > 7) return
           for (const [key, child] of Object.entries(value)) {
             const at = [...path, Array.isArray(value) ? Number(key) : key]
-            paths.push(at)
+            // a whole file, or the page list that names the files, is a matter between
+            // files, which a schema of one file cannot see
+            if (at[0] === 'document.json' && at[1] === 'pages') continue
+            if (at.length > 1) paths.push(at)
             walk(child, at)
           }
         }
@@ -363,7 +413,7 @@ describe('.glad JSON Schema', () => {
           else parent[last] = value === undefined ? null : value
           const valid = validate(JSON.parse(JSON.stringify(copy)))
           verdicts[valid ? 'opens' : 'refused']++
-          if (valid !== opens(copy))
+          if (valid !== (await opens(copy)))
             disagreements.push(`${name} ${path.join('.')} = ${JSON.stringify(value)}`)
         }
       }
