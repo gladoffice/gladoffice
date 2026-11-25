@@ -257,6 +257,24 @@ export function packageFolderOpeningErrors(preload, report) {
 }
 
 /**
+ * The platform's entry chunk is in every editor's first open: the agent RPC (the shell's and
+ * the editor frame's, imported from `@gladoffice/platform/agent-rpc`) stays out of it, so a
+ * page editor (a viewer, Audio, Image, SVG) does not load it (docs/spec/agent-rpc.md).
+ */
+export function platformEntryErrors(report) {
+  const errors = []
+  for (const [chunk, modules] of Object.entries(report.modules ?? {})) {
+    const ids = modules.map((id) => id.replaceAll('\\', '/'))
+    if (chunk.startsWith('worker:') || !ids.some((id) => id.endsWith('packages/platform/src/index.ts')))
+      continue
+    for (const id of ids)
+      if (id.endsWith('packages/platform/src/agent-rpc.ts'))
+        errors.push(`The platform's entry chunk ${chunk} holds the agent RPC: ${id}`)
+  }
+  return errors
+}
+
+/**
  * The rule for middle, Ctrl and ⌘ clicks loads after the first paint (apps/web/config/
  * shared-helpers.ts, middleClick; coordinator, owner-delegated, 2026-11-20): its chunk is in no
  * editor's first open.

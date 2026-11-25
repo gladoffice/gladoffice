@@ -31,6 +31,7 @@ import {
   FIRST_OPEN_MS,
   middleClickOpeningErrors,
   packageFolderOpeningErrors,
+  platformEntryErrors,
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
   preloadErrors,
@@ -207,6 +208,21 @@ test('the package-folder code is in no first open', () => {
       packageFolderOpeningErrors(preload, report(module)).join(),
       /email first open holds the package-folder code/,
     )
+})
+
+test("the platform's entry chunk holds no agent RPC", () => {
+  const entry = ['packages/platform/src/index.ts', 'packages/platform/src/platform.ts']
+  assert.deepEqual(platformEntryErrors({ modules: { 'assets/index-ab12.js': entry } }), [])
+  assert.deepEqual(
+    platformEntryErrors({ modules: { 'assets/error-report-ab12.js': ['packages/platform/src/agent-rpc.ts'] } }),
+    [],
+  )
+  assert.match(
+    platformEntryErrors({
+      modules: { 'assets/index-ab12.js': [...entry, 'packages/platform/src/agent-rpc.ts'] },
+    }).join(),
+    /holds the agent RPC/,
+  )
 })
 
 test('the middle-click chunk is in no first open', () => {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { createAgentRpcClient } from '@gladoffice/platform'
+import { createAgentRpcClient } from '@gladoffice/platform/agent-rpc'
 import type {
   AgentHostPort,
   AgentLaunchRequest,
