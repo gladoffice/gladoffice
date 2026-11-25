@@ -791,11 +791,16 @@ translated; the 3D editor (off in Alpha) has none. No app carries a "Preview" la
 decision, 2026-11-14: SVG Vector and Video ship in Alpha).
 
 Formats (one page each): `docx doc docm dotx odt rtf gladdoc` · `xlsx xls xlsm xlsb xltx csv tsv ods` ·
-`pptx ppt pptm ppsx potx odp key` · `pdf` · `png jpg webp gif avif tiff psd bmp ico heic` ·
+`pptx ppt pptm ppsx potx odp key` · `pdf` · `png jpg webp gif avif tiff psd bmp ico heic tga jxl dng` ·
 `svg glad` · `mp3 wav m4a flac ogg aac opus` · `musicxml mxl mid abc gladmusic` ·
 `mp4 webm mov m4v` · `epub mobi azw3 fb2 cbz` · `zip 7z tar gz` · `ttf otf woff woff2` ·
 `eml msg` · `ics vcf` · `ipynb` · `glb gltf obj stl` ·
 `md txt html css js ts json xml yaml toml py sql srt vtt tex ini log sh`.
+
+Owner decision, 2026-11-25: the candidate pages TGA (`formats/tga`), camera RAW (one page,
+`formats/dng`, for DNG and the makers' RAW extensions the Image app opens; a page id is an
+extension the app opens), JPEG XL (`formats/jxl`) and `convert/glad-to-docx` (Design →
+Word) are added, in English first.
 
 Conversions: the common directions the app does today, decided per area while writing (each
 checked against the code); the list is the set of files in `content/en/convert/`.
