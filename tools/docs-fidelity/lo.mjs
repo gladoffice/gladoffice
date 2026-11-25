@@ -75,11 +75,18 @@ export async function pdfPages(pdf, signal) {
 }
 
 /**
- * docx → PDF with LibreOffice into `outDir`, using the profile folder `profile` (kept between
- * files of one worker: a cold profile costs a few seconds) and, for `fontconfig`, the fontconfig
- * file that gives soffice the editor's fonts (fonts.mjs). Resolves with the PDF's path.
+ * A file converted with LibreOffice into `outDir`, using the profile folder `profile` (kept
+ * between files of one worker: a cold profile costs a few seconds) and, for `fontconfig`, the
+ * fontconfig file that gives soffice the editor's fonts (fonts.mjs). `target` is soffice's
+ * `--convert-to` value (`pdf`, or `csv:Text - txt - csv (StarCalc):…`), `extension` what it
+ * writes. Resolves with the files written (a CSV export writes one per sheet) and soffice's
+ * own output, which names them.
  */
-export async function convertToPdf(docx, outDir, { profile, timeout, signal, fontconfig }) {
+export async function convertTo(
+  input,
+  outDir,
+  { target, extension, profile, timeout, signal, fontconfig },
+) {
   mkdirSync(outDir, { recursive: true })
   const prefix = networkLessPrefix()
   const args = [
@@ -91,23 +98,29 @@ export async function convertToPdf(docx, outDir, { profile, timeout, signal, fon
     '--nologo',
     `-env:UserInstallation=${pathToFileURL(profile).href}`,
     '--convert-to',
-    'pdf',
+    target,
     '--outdir',
     outDir,
-    docx,
+    input,
   ]
   const r = await run(prefix[0] ?? 'soffice', args, {
     timeout,
     signal,
     env: fontconfig ? fontEnv(fontconfig) : undefined,
   })
-  const pdf = readdirSync(outDir).find((name) => name.toLowerCase().endsWith('.pdf'))
+  const names = readdirSync(outDir).filter((name) => name.toLowerCase().endsWith(`.${extension}`))
   if (r.killed) throw new Error(`soffice killed after ${timeout} ms`)
-  if (!pdf)
+  if (!names.length)
     throw new Error(
-      `soffice made no PDF (exit ${r.code}): ${r.stderr.trim().split('\n').pop() ?? ''}`,
+      `soffice made no ${extension.toUpperCase()} (exit ${r.code}): ${r.stderr.trim().split('\n').pop() ?? ''}`,
     )
-  return join(outDir, pdf)
+  return { files: names.map((name) => join(outDir, name)), output: `${r.stdout}\n${r.stderr}` }
+}
+
+/** docx → PDF with LibreOffice into `outDir` (options as `convertTo`'s); resolves with the PDF's path. */
+export async function convertToPdf(docx, outDir, options) {
+  const { files } = await convertTo(docx, outDir, { ...options, target: 'pdf', extension: 'pdf' })
+  return files[0]
 }
 
 /** The fonts a PDF embeds (`pdffonts`), each once: what the reference was really drawn in. */

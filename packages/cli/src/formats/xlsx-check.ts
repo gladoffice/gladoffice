@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { displayText } from '@gladoffice/sheets-core/display-text'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import {
@@ -12,7 +13,6 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import JSZip from 'jszip'
 import { excerpt, PLACEHOLDER, textWidthPx, type IssueDraft } from '../check'
-import { displayText } from './xlsx'
 
 export const SHEET_CHECKS = [
   'formula_error',
