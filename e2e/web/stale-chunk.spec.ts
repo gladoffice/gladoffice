@@ -151,7 +151,8 @@ async function controlledShell(page: Page) {
 }
 
 async function newWebsite(page: Page) {
-  await page.getByRole('link', { name: 'New Website', exact: true }).click()
+  // the Website & App card (its name starts with its visible text: accessibility.md, Label in name)
+  await page.locator('.create-card.web').click()
   return editor(page, 'design')
 }
 
