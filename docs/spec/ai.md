@@ -1339,13 +1339,13 @@ output_exists`, `packages/cli/tests/design.test.ts`; a script that ignores the e
     `.glad` (`design *`, `info`, `render`, `convert`, the `design_*` tools) reads the ZIP
     package with `readGlad`, and every one that writes one (`design create|apply|
 apply-template|write`, `convert … --to glad`) writes it with `writeGlad`
-    ([editors/design.md](editors/design.md) › The .glad file). A plain JSON file, a schema 3
+    ([editors/design.md](editors/design.md) › The .glad file). A plain JSON file, a schema 5
     one or any other malformed file is `invalid_file`, "`<file>` is not a valid .glad
-    design: `<reason>`"; a file made by a newer GladOffice is `invalid_file` with the
-    reader's own sentence ("This design was made with a newer GladOffice …"), and nothing is
-    written over a file that could not be read. No tool takes a design as JSON text: an
-    agent changes a design through ops (`design apply`, `design write`), never by editing
-    `document.json`. A template given with `--template <file.json>` stays template JSON. A
+    design: `<reason>`"; a file of a newer major is `invalid_file` with the reader's own
+    sentence ("This design was made with a newer GladOffice …"), a file of a newer minor
+    opens with a warning and is never written in place, and nothing is written over a file
+    that could not be read. No tool takes a design as JSON text: an agent changes a design
+    through ops (`design apply`, `design write`), never by editing its JSON files. A template given with `--template <file.json>` stays template JSON. A
     `.glad` under an Office name is named for what it is ("is a GladOffice design (.glad)")
     and `info` describes a renamed one as a design. Tests
     (`packages/cli/tests/design-glad.test.ts`): `design create writes a package whose
