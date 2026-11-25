@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The tempo of a library piece a Music clip plays (docs/spec/video.md, 3, Beat grid), for
 // clips made before clips kept it: the music library's catalogue is loaded only when such a
-// clip exists, on the first call, and once.
+// clip exists, on the first call, and once; its shards only when an id is not in it
+// (docs/spec/music-library.md, Lookup by id).
+import type { LibraryFiles } from '@gladoffice/music-library/files'
 import type { ArtboardDocument } from '../types'
 import { tempoOf, type Tempo } from './beats'
 
@@ -13,26 +15,14 @@ export function piecesWithoutTempo(doc: Pick<ArtboardDocument, 'audio'>): string
   return [...out]
 }
 
-let catalog: Promise<Map<string, Tempo>> | null = null
+let library: Promise<LibraryFiles> | null = null
 
-/** every catalogued piece's tempo, by id (the catalogue loaded on the first call) */
-function tempos(): Promise<Map<string, Tempo>> {
-  catalog ??= import('@gladoffice/music-library/files')
-    .then(({ LibraryFiles }) => new LibraryFiles().catalog())
-    .then((c) => {
-      const out = new Map<string, Tempo>()
-      for (const p of c.pieces) {
-        const tempo = tempoOf(p)
-        if (tempo) out.set(p.id, tempo)
-      }
-      return out
-    })
-    .catch((error: unknown) => {
-      // a failed load is tried again next time
-      catalog = null
-      throw error
-    })
-  return catalog
+/** the library's files, made on the first call; they keep what they have read */
+function files(): Promise<LibraryFiles> {
+  library ??= import('@gladoffice/music-library/files').then(
+    ({ LibraryFiles }) => new LibraryFiles(),
+  )
+  return library
 }
 
 /**
@@ -42,8 +32,13 @@ function tempos(): Promise<Map<string, Tempo>> {
 export async function loadPieceTempos(ids: readonly string[]): Promise<Map<string, Tempo>> {
   if (!ids.length) return new Map()
   try {
-    const all = await tempos()
-    return new Map(ids.flatMap((id) => (all.has(id) ? [[id, all.get(id)!] as const] : [])))
+    const found = await Promise.all(ids.map(async (id) => (await files()).find(id)))
+    return new Map(
+      found.flatMap((entry) => {
+        const tempo = entry && tempoOf(entry.piece)
+        return tempo ? [[entry.piece.id, tempo] as const] : []
+      }),
+    )
   } catch {
     return new Map()
   }

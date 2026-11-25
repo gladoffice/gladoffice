@@ -48,7 +48,10 @@ import {
   templateShardErrors,
   musicLibraryErrors,
 } from '../check-web-build.mjs'
-import { LIBRARY_BUDGETS } from '../../packages/music-library/scripts/budgets.mjs'
+import {
+  LIBRARY_BUDGETS,
+  libraryCatalogs,
+} from '../../packages/music-library/scripts/budgets.mjs'
 import { CATALOGUE_BUDGETS } from '../../packages/templates/scripts/catalog-files.mjs'
 import { TEMPLATE_SHARDS, templateShardFile } from '../../packages/templates/scripts/shards.mjs'
 
@@ -632,6 +635,27 @@ test('a build without the music library files fails the build check', () => {
   assert.match(
     musicLibraryErrors(over, ['a', 'b']).join(),
     /music\/i18n\/fr\.json is .* over its budget/,
+  )
+  // the Video scores shard: its pieces, its files and the same ceilings
+  const disk = {
+    'catalog.json': { pieces: [{ id: 'a' }, { id: 'b' }], shards: [{ path: 'video/' }] },
+    'video/catalog.json': { pieces: [{ id: 'video-score-001' }] },
+  }
+  const music = libraryCatalogs((path) => disk[path])
+  assert.deepEqual(music, { pieces: ['a', 'b', 'video-score-001'], shards: ['video/'] })
+  assert.equal(libraryCatalogs(() => undefined), null)
+  assert.match(
+    musicLibraryErrors(files, music.pieces, music.shards).join(),
+    /misses its shard video\/catalog\.json.*misses 1 piece files, such as video-score-001/,
+  )
+  const shard = [
+    ...files,
+    { path: 'video/catalog.json', size: 9, brotli: LIBRARY_BUDGETS.catalog + 1 },
+    { path: 'pieces/video-score-001.gladmusic', size: 9 },
+  ]
+  assert.match(
+    musicLibraryErrors(shard, music.pieces, music.shards).join(),
+    /^music\/video\/catalog\.json is .* over its budget/,
   )
 })
 

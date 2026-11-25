@@ -10,13 +10,17 @@ and synthesizer: `@gladoffice/music-core`; editor: `apps/music`. Scores are CC0 
 ## Public API
 
 - `.`: the catalogue types, facets, `search`, sort, `queryLibrary`, `LibraryFiles`,
-  `musicLibraryBase`, `musicLibraryUrl`, `loadComposerNames`.
+  `musicLibraryBase`, `musicLibraryUrl`, `loadComposerNames`. `LibraryFiles.find(id)` is the one
+  lookup of a piece id (the main catalogue, then the shards'); `catalog`, `search` and `names`
+  take `{ shards: true }` for the main files joined with the shards'.
 - `./view`: `MusicLibrary` (the Svelte view) and `PreviewPlayer`, loaded on first open.
 - `./files`, `./preview`, `./composers`: file URLs, the preview player, composer names.
 
 ## Layout
 
-- `library/`: what is served: `pieces/`, `catalog.json`, `search.json`, `i18n/`, `LICENSE-CONTENT`.
+- `library/`: what is served: `pieces/`, `catalog.json`, `search.json`, `i18n/`, `LICENSE-CONTENT`,
+  and `video/` (the Video scores shard: its own `catalog.json`, `search.json`, `i18n/`; a piece
+  whose meta says `"collection": "video-score"` is written there).
 - `classical/`: per classical piece its meta and repair record. `composers/`: composer registry and names.
 - `translations/<lang>.json`: translated piece names and descriptions (zh, fr, es, ja, ko).
 - `scripts/`: import, classical, re-orchestration, re-balance, track names, translations, composers.

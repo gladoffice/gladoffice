@@ -3,7 +3,11 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { constants, gzipSync } from 'node:zlib'
-import { libraryBudget, musicLibraryErrors } from '../packages/music-library/scripts/budgets.mjs'
+import {
+  libraryBudget,
+  libraryCatalogs,
+  musicLibraryErrors,
+} from '../packages/music-library/scripts/budgets.mjs'
 import { misroutedFiles, readSiteWorkers } from '../apps/web/config/site-workers.ts'
 import { kindsWith } from '../apps/web/src/shell-registry.ts'
 import { decodeSummary } from '../packages/templates/scripts/summary-core.mjs'
@@ -507,10 +511,12 @@ async function main() {
   const musicFolder = report.musicSite
     ? resolve(dist, '..', 'dist-music')
     : resolve(templateRoot, 'music')
-  const musicCatalog = resolve(musicFolder, 'catalog.json')
-  const musicPieces = existsSync(musicCatalog)
-    ? JSON.parse(readFileSync(musicCatalog, 'utf8')).pieces.map((piece) => piece.id)
-    : null
+  // the main catalogue and the shards it names (Served files, `video/`)
+  const music = libraryCatalogs((path) => {
+    const file = resolve(musicFolder, path)
+    return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : undefined
+  })
+  const musicPieces = music?.pieces ?? null
   const musicFiles = existsSync(musicFolder)
     ? await Promise.all(
         siteFiles(musicFolder).map(async ({ path, size }) => ({
@@ -527,7 +533,7 @@ async function main() {
         })),
       )
     : []
-  errors.push(...musicLibraryErrors(musicFiles, musicPieces))
+  errors.push(...musicLibraryErrors(musicFiles, musicPieces, music?.shards))
   if (musicPieces) {
     const pieceBytes = musicFiles
       .filter((file) => file.path.startsWith('pieces/'))
