@@ -961,9 +961,15 @@ top level, after `pages`:
     the deliveries' parts: the score (`score.gladmusic`, converted to schema 2) joined the
     library as a video score, the template's music lane plays it (split where the mix had a
     deliberate silence, faded where the mix faded) and each effect of `sfx-only-ops.json`
-    is one `synth` clip at the place its op put it. `story-tidewater-album-release-g35048`
-    plays `light-electronic-06` again and `video-how-soap-lifts-grease-g35210` its piece of
-    before SR2 (its score did not convert); both keep their effects. The MP3s in the packs
+    is one `synth` clip at the place its op put it. Six keep their effects but not their
+    SR2 score (owner decisions, 2026-11-25): `story-tidewater-album-release-g35048` plays
+    `light-electronic-06` "Kites of Glass" again (as before SR2 D05: 20.357 s at volume 0.7,
+    a 1.6 s fade out), `video-how-a-battery-stores-energy-g35211` the new piece
+    `light-electronic-21` "Tines Over Still Water" cut to the film, and
+    `video-how-soap-lifts-grease-g35210` (its score did not convert),
+    `video-how-a-vaccine-trains-your-body-g35217`, `video-kitchen-before-and-after-g35281`
+    and `video-riverside-night-market-recap-g34333` their pieces of before SR2 (the last
+    three while the owner chooses between those and their SR2 scores). The MP3s in the packs
     `img-20261121sr1-01.tar`, `img-20261121ta-01.tar`, `img-20261122fcm-01.tar` and
     `img-20261121sr2*-01.tar` are no longer used (asset cleanup).
 - **`captions`**: `cues`, each with a unique `id`, `start` and `end` (ms, `end` at least
