@@ -562,4 +562,23 @@ export const pl = {
   appExportEpubCanceled: 'Anulowano eksport EPUB',
   appExportEpubFailed: 'Eksport EPUB nie powiódł się: {error}',
   appScRegions: 'Przełącz się między górnym paskiem a edytorem',
+  appDocPropsMenu: 'Document properties…',
+  appDocPropsTitle: 'Document properties',
+  appFontEmbedOn: 'Embed fonts',
+  appFontEmbedList: 'Fonts to embed',
+  appFontEmbedReading: 'Reading the fonts…',
+  appFontEmbedNone: 'This document uses no fonts that can be listed.',
+  appFontEmbedHosted: 'GladOffice font',
+  appFontEmbedStored: 'Embedded in this file',
+  appFontEmbedDevice: 'On this device',
+  appFontEmbedAccess: "Allow access to this device's fonts",
+  appFontEmbedNoBrowserAccess:
+    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
+  appFontEmbedMetricOnly: 'Drawn with a compatible font; not embedded',
+  appFontEmbedMissing: 'Not installed on this device',
+  appFontEmbedStar:
+    '* Probably not an open font. You are responsible for having the right to embed it.',
+  appFontEmbedStarDetails:
+    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+  appFontEmbedSubset: 'Only the characters used',
 } satisfies Record<keyof typeof zh, string>

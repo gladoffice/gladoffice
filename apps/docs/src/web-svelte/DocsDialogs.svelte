@@ -28,6 +28,7 @@
   import ContextMenu from './ContextMenu.svelte'
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
   import { docsDialogs } from './docs-dialogs'
+  import { documentProperties } from '../renderer/document-properties.svelte'
   import type { LazyPart } from '@gladoffice/ui/svelte/lazy-part'
   /** the dialogs, the context menu and the image viewer of Docs.svelte, at the end of its root */
   let {
@@ -75,6 +76,7 @@
   const WordCount = $derived(docsDialogs.wordCount.component)
   const AutoCorrect = $derived(docsDialogs.autoCorrect.component)
   const Preferences = $derived(docsDialogs.preferences.component)
+  const DocumentProperties = $derived(docsDialogs.documentProperties.component)
   const ProtectDialog = $derived(docsDialogs.protect.component)
   const PasswordDialog = $derived(docsDialogs.password.component)
   const PageNumberFormat = $derived(docsDialogs.pageNumberFormat.component)
@@ -411,6 +413,9 @@
       {lang}
     />{/if}{/if}{#if vm.showPreferences}{#if need(docsDialogs.preferences) && Preferences}<Preferences
       onClose={() => vm.setShowPreferences(false)}
+      {lang}
+    />{/if}{/if}{#if documentProperties.open}{#if need(docsDialogs.documentProperties) && DocumentProperties}<DocumentProperties
+      onClose={() => (documentProperties.open = false)}
       {lang}
     />{/if}{/if}{#if vm.showProtectDialog}{#if need(docsDialogs.protect) && ProtectDialog}<ProtectDialog
       canEdit={!!vm.doc && !vm.readMode}

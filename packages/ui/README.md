@@ -17,6 +17,9 @@ Many subpath exports (see `package.json`); the ones that matter:
 - `./svelte/ShortcutsButton.svelte` and `./svelte/ShortcutsDialog.svelte`: every editor's Keyboard
   shortcuts button (the last control before Zoom out) and the list it opens, loaded on use
   (docs/spec/editors.md, Keyboard shortcuts button).
+- `./svelte/DocumentPropertiesDialog.svelte`: File › Document properties…, a dialog of sections
+  (`DocumentPropertiesSection`: `id`, `label`, `content` snippet, `commit`) with OK (every
+  `commit`) and Cancel; hosts load it on use (docs/spec/font-embedding.md, 2).
 - The gallery frame (docs/spec/gallery-frame.md): `./gallery-dialog.css`, `./svelte/GalleryFrame.svelte`,
   `./svelte/GalleryGrid.svelte`, `./svelte/GalleryFilterSelect.svelte`, `./svelte/GalleryFilterToggle.svelte`.
 - Helpers: `./plain-click`, `./popover-dismiss`, `./menu-position`, `./screentip`,

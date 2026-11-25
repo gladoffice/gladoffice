@@ -32,14 +32,7 @@ import {
   serialize,
   type InterchangeNote,
 } from '@gladoffice/music-core'
-import {
-  extension,
-  readInput,
-  resolveInput,
-  resolveOutput,
-  writeChecked,
-  writeOutput,
-} from '../fs'
+import { extension, readInput, resolveInput, resolveOutput, writeChecked, writeOutput } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 import { allRoutes } from './convert'
@@ -49,12 +42,9 @@ import type { Produced } from '../exports/types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch } from './convert-batch'
-import {
-  gladdocDocx,
-  outputForm,
-  readGladdoc,
-  writeGladdoc,
-} from '../formats/gladdoc'
+import { gladdocDocx, outputForm, readGladdoc, writeGladdoc } from '../formats/gladdoc'
+import { embedFontsFlag } from '../embed-fonts'
+import { embedFontsInto, fontTarget } from '../formats/font-embed'
 
 /**
  * `convert <file> <output>`: two paths, no --to and no glob; the output's extension is
@@ -117,13 +107,31 @@ async function convertFile(
     force: flagBool(args, 'force'),
     fresh: true,
   })
+  // --embed-fonts: the chosen fonts go into the written file (docs/spec/font-embedding.md, 6)
+  const fonts = embedFontsFlag(args)
   const result =
     to === 'gladdoc'
-      ? await toGladdoc(input, output, outputForm(out ?? '', output, flagBool(args, 'folder')))
+      ? await toGladdoc(
+          input,
+          output,
+          outputForm(out ?? '', output, flagBool(args, 'folder')),
+          (docx) => (fonts ? embedFontsInto(docx, 'docx', fonts, ctx) : undefined),
+        )
       : await produce(input, from, to, output, args, ctx)
   // a video export that fell back to WebM is written beside it as .webm
   const written = result.output ?? output
-  if (result.bytes) await writeChecked(written, result.bytes)
+  let bytes = result.bytes
+  const target = fontTarget(extension(written))
+  if (fonts && target && to !== 'gladdoc') {
+    // a route that wrote its file itself is embedded from what it wrote
+    const embedded = await embedFontsInto(bytes ?? readInput(written), target, fonts, ctx)
+    bytes = embedded.bytes
+    result.detail = {
+      ...result.detail,
+      fonts: { embedded: embedded.embedded, kept: embedded.kept },
+    }
+  }
+  if (bytes) await writeChecked(written, bytes)
   return { output: written, detail: result.detail }
 }
 
@@ -178,9 +186,18 @@ async function toGladdoc(
   input: string,
   output: string,
   form: 'zip' | 'folder',
+  /** --embed-fonts: the docx with its fonts embedded, before it is packed */
+  embed: (docx: Uint8Array) => Promise<{ bytes: Uint8Array; embedded: string[] }> | undefined,
 ): Promise<Produced> {
   const previous = readGladdoc(output)?.files
-  return { detail: { gladdoc: await writeGladdoc(output, readInput(input), { form, previous }) } }
+  const fonts = await embed(readInput(input))
+  const docx = fonts?.bytes ?? readInput(input)
+  return {
+    detail: {
+      gladdoc: await writeGladdoc(output, docx, { form, previous }),
+      ...(fonts ? { fonts: { embedded: fonts.embedded } } : {}),
+    },
+  }
 }
 
 /**

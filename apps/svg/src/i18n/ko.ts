@@ -366,6 +366,21 @@ export default {
   'export.text.namesHint': '가장 작은 파일입니다. 글꼴이 없는 환경에서는 다르게 보일 수 있습니다.',
   'export.text.notCarried':
     '글꼴 이름으로 유지되므로 다른 기기에서는 다른 글꼴로 표시될 수 있습니다: {fonts}',
+  'fontEmbed.list': 'Fonts to embed',
+  'fontEmbed.reading': 'Reading the fonts…',
+  'fontEmbed.none': 'This document uses no fonts that can be listed.',
+  'fontEmbed.hosted': 'GladOffice font',
+  'fontEmbed.stored': 'Embedded in this file',
+  'fontEmbed.device': 'On this device',
+  'fontEmbed.allowAccess': "Allow access to this device's fonts",
+  'fontEmbed.noBrowserAccess':
+    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
+  'fontEmbed.metricOnly': 'Drawn with a compatible font; not embedded',
+  'fontEmbed.missing': 'Not installed on this device',
+  'fontEmbed.star':
+    '* Probably not an open font. You are responsible for having the right to embed it.',
+  'fontEmbed.starDetails':
+    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
 
   'toast.openFailed': '해당 파일을 열 수 없습니다.',
   'toast.importLottieFailed': '해당 Lottie 파일을 가져올 수 없습니다.',

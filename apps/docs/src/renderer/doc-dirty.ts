@@ -39,6 +39,8 @@ export interface DocDirtyState {
   protectionDirty: boolean
   writeProtectionDirty: boolean
   removePersonalInfoDirty: boolean
+  /** a font embedding chosen in this session (docs/spec/font-embedding.md, 1) */
+  fontEmbedding?: unknown
 }
 
 export function isDocDirty(s: DocDirtyState): boolean {
@@ -70,7 +72,8 @@ export function isDocDirty(s: DocDirtyState): boolean {
     s.commentsDirty ||
     s.protectionDirty ||
     s.writeProtectionDirty ||
-    s.removePersonalInfoDirty
+    s.removePersonalInfoDirty ||
+    (s.fontEmbedding ?? null) !== null
   )
 }
 
