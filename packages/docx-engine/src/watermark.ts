@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { vmlFloatAnchor, vmlRotationDeg, vmlStyleDimPx, vmlWordArtPaint } from './parse-vml'
 import type { HfImage, PictureWatermarkInfo } from './types'

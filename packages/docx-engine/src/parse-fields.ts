@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // Field-code display (PAGE, TOC, REF, ...) and TOC entry numbering.
 import { inlineComputedFieldResults } from './computed-fields'

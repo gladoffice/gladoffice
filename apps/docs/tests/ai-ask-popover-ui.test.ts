@@ -83,7 +83,11 @@ function content(kind: Kind): JSONContent[] {
       attrs: {
         blockType:
           kind === 'native-chart' ? 'passthrough' : kind === 'legacy-table' ? 'table' : kind,
-        chartDisplay: kind === 'native-chart' ? '<svg xmlns="http://www.w3.org/2000/svg"/>' : null,
+        // a chart's model (docx-engine ChartDisplay), with no series to draw
+        chartDisplay:
+          kind === 'native-chart'
+            ? { partPath: 'word/charts/chart1.xml', kind: 'bar', series: [] }
+            : null,
       },
     },
     para('After'),

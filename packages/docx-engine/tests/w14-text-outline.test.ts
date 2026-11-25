@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
  * Character formatting that reaches the screen only through styles.xml or the
