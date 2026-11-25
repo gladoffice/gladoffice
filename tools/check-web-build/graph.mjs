@@ -242,6 +242,46 @@ export function featureLivingOffErrors(report) {
 }
 
 /**
+ * A package folder's code (the browser's and the desktop app's) loads only when a folder is
+ * opened or saved (docs/spec/gladdoc.md, Folder form): it is in no editor's first open, where
+ * the shared platform chunk would carry it into every one.
+ */
+export function packageFolderOpeningErrors(preload, report) {
+  const errors = []
+  for (const [kind, files] of Object.entries(preload.opening ?? {}))
+    for (const file of new Set(files))
+      for (const id of report.modules?.[file] ?? [])
+        if (/packages\/platform\/src\/(?:package|tauri)-folder\.ts$/.test(id.replaceAll('\\', '/')))
+          errors.push(`${kind} first open holds the package-folder code: ${id}`)
+  return errors
+}
+
+/** The effect runner's Worker loads with the first effect, never at Audio's opening (audio.md, Budgets). */
+export function audioEffectOpeningErrors(preload) {
+  return (preload.opening?.audio ?? [])
+    .filter((file) => /(?:^|\/)effect\.worker-[\w-]+\.js$/.test(file))
+    .map((file) => `Audio's first open holds the effect Worker ${file}.`)
+}
+
+/**
+ * The platform's entry chunk is in every editor's first open: the agent RPC (the shell's and
+ * the editor frame's, imported from `@gladoffice/platform/agent-rpc`) stays out of it, so a
+ * page editor (a viewer, Audio, Image, SVG) does not load it (docs/spec/agent-rpc.md).
+ */
+export function platformEntryErrors(report) {
+  const errors = []
+  for (const [chunk, modules] of Object.entries(report.modules ?? {})) {
+    const ids = modules.map((id) => id.replaceAll('\\', '/'))
+    if (chunk.startsWith('worker:') || !ids.some((id) => id.endsWith('packages/platform/src/index.ts')))
+      continue
+    for (const id of ids)
+      if (id.endsWith('packages/platform/src/agent-rpc.ts'))
+        errors.push(`The platform's entry chunk ${chunk} holds the agent RPC: ${id}`)
+  }
+  return errors
+}
+
+/**
  * The rule for middle, Ctrl and ⌘ clicks loads after the first paint (apps/web/config/
  * shared-helpers.ts, middleClick; coordinator, owner-delegated, 2026-11-20): its chunk is in no
  * editor's first open.

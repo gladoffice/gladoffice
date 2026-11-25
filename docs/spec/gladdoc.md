@@ -114,7 +114,10 @@ the shell and the CLI word them. Every function is synchronous (SHA-256 through
   "not a GladOffice document folder". Recent files keep the folder's handle like a file's.
   The desktop app's Open dialog picks files only; the desktop app has File › **Open
   folder…** for a folder (owner decision, 2026-11-24; [shell.md](shell.md), New and Open
-  with), which browsers never list.
+  with), which browsers never list. The folder code (`package-folder.ts` with its ZIP
+  library, and the desktop app's folder handle, `tauri-folder.ts`) loads only when a folder
+  is picked, opened, saved or read back from Recent files: no editor's first open holds it
+  (`the package-folder code is in no first open`, tools/check-web-build).
 - **Macros** (coordinator decision, 2026-11-25; [conversions.md](conversions.md), 11). A
   `.gladdoc` made from a `.docm` or `.dotm` keeps the VBA project as raw parts (`parts/`,
   never run, never rewritten) and the macro-enabled main content type in

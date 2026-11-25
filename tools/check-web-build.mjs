@@ -13,6 +13,9 @@ import {
   featureLivingOffErrors,
   featureSvgOffErrors,
   middleClickOpeningErrors,
+  audioEffectOpeningErrors,
+  packageFolderOpeningErrors,
+  platformEntryErrors,
   preloadErrors,
   slidesCssErrors,
 } from './check-web-build/graph.mjs'
@@ -89,6 +92,9 @@ export {
   featureLivingOffErrors,
   featureSvgOffErrors,
   middleClickOpeningErrors,
+  packageFolderOpeningErrors,
+  platformEntryErrors,
+  audioEffectOpeningErrors,
 } from './check-web-build/graph.mjs'
 export {
   FIRST_OPEN_MS,
@@ -261,6 +267,9 @@ async function main() {
   for (const kind of Object.keys(preload.editors))
     if (!preload.opening?.[kind]?.length) errors.push(`No opening list recorded for ${kind}`)
   errors.push(...middleClickOpeningErrors(preload))
+  errors.push(...packageFolderOpeningErrors(preload, report))
+  errors.push(...platformEntryErrors(report))
+  errors.push(...audioEffectOpeningErrors(preload))
   // each first open's modelled time (quality.md, Budgets, First-open time)
   const sizeOf = new Map(report.sizes.map((entry) => [entry.file, entry]))
   const models = firstOpenModels(

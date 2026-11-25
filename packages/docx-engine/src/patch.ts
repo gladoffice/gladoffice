@@ -3,6 +3,7 @@
 import JSZip from 'jszip'
 import { paragraphRevisionXml, readParagraphRevision } from './block-revision-xml'
 import { assignParaIds, paraIdKeeper } from './para-id'
+import { loadSha256Hex } from './sha256-hex'
 import {
   applyImageWrap,
   generateParagraphXml,
@@ -1670,7 +1671,7 @@ export async function saveDocx(
   }
 
   // every body paragraph has an id once the body is written, as after Word's first save
-  newDocumentXml = assignParaIds(
+  newDocumentXml = await assignParaIds(
     newDocumentXml,
     (options.comments ?? parsed.comments).flatMap((c) => (c.paraId ? [c.paraId] : [])),
   )
@@ -2639,12 +2640,7 @@ function maxRelId(relsXml: string | null): number {
 let sha256Hex: ((bytes: Uint8Array) => string) | undefined
 
 async function loadHash(): Promise<void> {
-  if (sha256Hex) return
-  const [{ sha256 }, { bytesToHex }] = await Promise.all([
-    import('@noble/hashes/sha2.js'),
-    import('@noble/hashes/utils.js'),
-  ])
-  sha256Hex = (bytes) => bytesToHex(sha256(bytes))
+  sha256Hex ??= await loadSha256Hex()
 }
 
 /** SHA-256 of bytes as hex (after loadHash) */

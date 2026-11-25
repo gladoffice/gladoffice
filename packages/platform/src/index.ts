@@ -2,7 +2,8 @@
 export type * from './types'
 export type * from './agent'
 export type { ExportSettings, ExportOptionGroup, VideoQuality } from './export-settings'
-export { createAgentRpcClient, createAgentRpcServer } from './agent-rpc'
+// the agent RPC's code is imported from '@gladoffice/platform/agent-rpc' by the shell and the
+// editor frame, so a page editor's first open (a viewer, Audio, Image) does not carry it
 export type {
   AgentRpcMethod,
   AgentRpcRequest,
