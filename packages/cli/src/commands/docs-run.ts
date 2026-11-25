@@ -38,6 +38,8 @@ import { checkResult } from '../check'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { batchCounts, batchMode, batchResult, failedBatch, rejectedBatch } from '../batch'
 import { opSuggestion } from '../op-errors'
+import { embedFontsFlag } from '../embed-fonts'
+import { embedFontsInto, fontsField } from '../formats/font-embed'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -90,7 +92,8 @@ async function read(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const path = resolveInput(file, ctx, 'docx')
-  const doc = await openDocument(docsInput(path).docx)
+  const docx = docsInput(path).docx
+  const doc = await openDocument(docx)
   try {
     const count = doc.editor.state.doc.childCount
     const range = parseRange(flagString(args, 'range'), count)
@@ -114,6 +117,8 @@ async function read(
     if (flagBool(args, 'sections')) detail.sections = listSections(doc)
     if (flagBool(args, 'fields')) detail.fields = listFields(doc)
     if (flagBool(args, 'notes')) detail.notes = listNotes(doc)
+    // each family with its embedding status, and the stored setting (font-embedding.md, 6)
+    detail.fonts = await fontsField(docx, 'docx')
     return { summary: `${basename(path)}: ${count} blocks`, detail }
   } finally {
     closeDocument(doc)
@@ -214,7 +219,11 @@ async function apply(
       // in-place edits overwrite by design; --out onto another existing file needs --force
       fresh: out !== undefined,
     })
-    const saved = await saveDocument(doc)
+    // --embed-fonts: the chosen fonts go into the saved docx (docs/spec/font-embedding.md, 6)
+    const fonts = embedFontsFlag(args)
+    const plain = await saveDocument(doc)
+    const embedded = fonts && (await embedFontsInto(plain, 'docx', fonts, ctx))
+    const saved = embedded ? embedded.bytes : plain
     // a .gladdoc is written back in its form, carrying the ids of the files it held
     const gladdoc =
       out === undefined && input.gladdoc
@@ -237,6 +246,7 @@ async function apply(
           results,
           blocks: doc.editor.state.doc.childCount,
           ...(gladdoc ? { gladdoc } : {}),
+          ...(embedded ? { fonts: { embedded: embedded.embedded, kept: embedded.kept } } : {}),
         },
       },
       counts,

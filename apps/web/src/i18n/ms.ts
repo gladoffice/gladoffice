@@ -720,6 +720,23 @@ export default {
   versionKeepFailed: 'Tidak dapat menyimpan versi “{name}” dalam sejarah versi: {error}',
   versionMissing: 'Versi ini tidak lagi disimpan pada peranti ini.',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'Benamkan fon',
+  fontEmbedList: 'Fon untuk dibenamkan',
+  fontEmbedReading: 'Membaca fon…',
+  fontEmbedNone: 'Dokumen ini tidak menggunakan sebarang fon yang boleh disenaraikan.',
+  fontEmbedHosted: 'Fon GladOffice',
+  fontEmbedStored: 'Dibenamkan dalam fail ini',
+  fontEmbedDevice: 'Dipasang pada peranti ini',
+  fontEmbedAllowAccess: 'Benarkan akses kepada fon pada peranti ini',
+  fontEmbedNoBrowserAccess:
+    'Pelayar ini tidak dapat membaca fon yang dipasang. Gunakan Chrome, Edge atau aplikasi desktop.',
+  fontEmbedMetricOnly: 'Dipaparkan dengan fon serasi (tidak dibenamkan)',
+  fontEmbedMissing: 'Tidak dipasang pada peranti ini',
+  fontEmbedFootnote:
+    '* Fon ini mungkin tidak berlesen terbuka. Anda bertanggungjawab memastikan anda berhak membenamkannya.',
+  fontEmbedFootnoteDetails:
+    'Sesetengah fon hanya boleh dibenamkan untuk paparan, manakala yang lain langsung tidak boleh dibenamkan. Word dan PowerPoint mungkin membuka fail dalam mod baca sahaja atau tidak menggunakan fon itu.',
+  fontEmbedSubset: 'Aksara yang digunakan sahaja',
   inspectDocumentMenu: 'Periksa dokumen…',
   inspectDocument: 'Periksa dokumen',
   hiddenDataInspecting: 'Sedang mencari data tersembunyi dan maklumat peribadi…',

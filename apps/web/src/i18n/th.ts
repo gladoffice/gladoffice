@@ -704,6 +704,23 @@ export default {
   versionKeepFailed: 'เก็บเวอร์ชันของ “{name}” ไว้ในประวัติไม่ได้: {error}',
   versionMissing: 'เวอร์ชันนี้ไม่ได้เก็บอยู่ในอุปกรณ์นี้แล้ว',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'ฝังฟอนต์',
+  fontEmbedList: 'ฟอนต์ที่จะฝัง',
+  fontEmbedReading: 'กำลังอ่านฟอนต์…',
+  fontEmbedNone: 'เอกสารนี้ไม่ได้ใช้ฟอนต์ที่สามารถแสดงในรายการได้',
+  fontEmbedHosted: 'ฟอนต์ของ GladOffice',
+  fontEmbedStored: 'ฝังในไฟล์นี้แล้ว',
+  fontEmbedDevice: 'ติดตั้งบนอุปกรณ์นี้แล้ว',
+  fontEmbedAllowAccess: 'อนุญาตให้เข้าถึงฟอนต์บนอุปกรณ์นี้',
+  fontEmbedNoBrowserAccess:
+    'เบราว์เซอร์นี้อ่านฟอนต์ที่ติดตั้งไว้ไม่ได้ ให้ใช้ Chrome, Edge หรือแอปเดสก์ท็อป',
+  fontEmbedMetricOnly: 'แสดงด้วยฟอนต์ที่เข้ากันได้ (ไม่ได้ฝัง)',
+  fontEmbedMissing: 'ไม่ได้ติดตั้งบนอุปกรณ์นี้',
+  fontEmbedFootnote:
+    '* ฟอนต์นี้น่าจะไม่มีสัญญาอนุญาตแบบเปิด คุณมีหน้าที่ตรวจสอบว่าคุณมีสิทธิ์ฝังฟอนต์นี้',
+  fontEmbedFootnoteDetails:
+    'ฟอนต์บางแบบอนุญาตให้ฝังเพื่อดูเท่านั้นหรือไม่อนุญาตให้ฝังเลย ในกรณีนี้ Word และ PowerPoint อาจเปิดไฟล์ในโหมดอ่านอย่างเดียวหรือไม่ใช้ฟอนต์นั้น',
+  fontEmbedSubset: 'เฉพาะอักขระที่ใช้',
   inspectDocumentMenu: 'ตรวจสอบเอกสาร…',
   inspectDocument: 'ตรวจสอบเอกสาร',
   hiddenDataInspecting: 'กำลังค้นหาข้อมูลที่ซ่อนอยู่และข้อมูลส่วนบุคคล…',

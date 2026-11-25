@@ -363,6 +363,20 @@ export default {
   'export.text.names': 'שמות גופנים בלבד',
   'export.text.namesHint': 'הקובץ הקטן ביותר. עשוי להיראות שונה במקום שבו הגופן חסר.',
   'export.text.notCarried': 'נשמרו כשמות גופנים, ולכן מכשירים אחרים עשויים להציג גופן אחר: {fonts}',
+  'fontEmbed.list': 'גופנים להטבעה',
+  'fontEmbed.reading': 'קריאת גופנים…',
+  'fontEmbed.none': 'המסמך לא משתמש בגופנים שאפשר להציג ברשימה.',
+  'fontEmbed.hosted': 'גופן של GladOffice',
+  'fontEmbed.stored': 'מוטבע בקובץ זה',
+  'fontEmbed.device': 'מותקן במכשיר זה',
+  'fontEmbed.allowAccess': 'אפשרו גישה לגופנים במכשיר זה',
+  'fontEmbed.noBrowserAccess':
+    'דפדפן זה לא יכול לקרוא גופנים מותקנים. השתמשו ב־Chrome, ב־Edge או ביישום למחשב.',
+  'fontEmbed.metricOnly': 'מוצג בגופן תואם (לא הוטבע)',
+  'fontEmbed.missing': 'לא מותקן במכשיר זה',
+  'fontEmbed.star': '* סביר שלגופן הזה אין רישיון פתוח. באחריותכם לוודא שיש לכם הרשאה להטביע אותו.',
+  'fontEmbed.starDetails':
+    'גופנים מסוימים מאפשרים הטבעה לצפייה בלבד או אינם מאפשרים הטבעה כלל. במקרים כאלה Word ו־PowerPoint עשויים לפתוח את הקובץ לקריאה בלבד או לא להשתמש בגופן.',
 
   'toast.openFailed': 'לא ניתן לפתוח את הקובץ הזה.',
   'toast.importLottieFailed': 'לא ניתן לייבא את קובץ ה-Lottie הזה.',

@@ -9,13 +9,23 @@ fonts, script fallback, font bytes for PDF writers, and the shared `FontPicker`.
 ## API
 
 Exports `.`, `./device`, `./urls`, `./fallback`, `./metric-compatible`, `./width`, `./picture`,
-`./woff2`, `./FontPicker.svelte`, `./hosted/manifest.json`:
+`./woff2`, `./embed`, `./FontPicker.svelte`, `./FontEmbedList.svelte`, `./hosted/manifest.json`:
 
 - `ensureFont(family, weight?, text?)`: loads only the faces and unicode-range shards needed.
 - `fontFileUrl(slug, file)` (`./urls`): the one place a hosted file becomes a URL.
 - `sfntBytes(family, weight, text)`: subset sfnt bytes for PDF export; also `FONT_CATALOG`,
   `searchFonts`, `fallbackFamilies`, `metricCompatible`.
+- `setNativeFontReader(reader | null)`, `hasNativeFontReader()` (`./device-faces`, loaded with the code that embeds; `./device` stays light for first opens): the desktop
+  app's reader of installed font files, used where Local Font Access is missing or not granted;
+  `deviceFaceFile(family, bold, italic)` reads a face through either, never prompting.
+- `./embed` (font embedding on save; loaded on use, not re-exported from `.`): `familyStatus`,
+  `fontEmbedRows`, `chosenFamilies`, `embedFaces` and the slice merger `mergeSlices`, with the
+  shared types of `@gladoffice/platform/font-embed`.
 - `FontPicker.svelte`: hosts translate its English strings (`FONT_PICKER_STRINGS`).
+- `FontEmbedList.svelte`: the Embed fonts switch and per-font list (docs/spec/font-embedding.md,
+  2 and 3) for Save As, Document properties and the SVG export; props `embedding`
+  (`FontEmbedState`), `onChange(setting)`, `t`, `switchRow`, `subsetOption`; hosts translate
+  `FONT_EMBED_STRINGS`. Loaded on use only.
 
 ## Layout
 
@@ -37,4 +47,4 @@ Exports `.`, `./device`, `./urls`, `./fallback`, `./metric-compatible`, `./width
 
 ## Spec
 
-[docs/spec/fonts.md](../../docs/spec/fonts.md), [docs/spec/architecture.md](../../docs/spec/architecture.md) (Fonts site).
+[docs/spec/fonts.md](../../docs/spec/fonts.md), [docs/spec/font-embedding.md](../../docs/spec/font-embedding.md), [docs/spec/architecture.md](../../docs/spec/architecture.md) (Fonts site).

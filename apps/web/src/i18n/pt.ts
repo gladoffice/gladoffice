@@ -726,6 +726,23 @@ export default {
   versionKeepFailed: 'Não foi possível manter uma versão de “{name}” no histórico: {error}',
   versionMissing: 'Esta versão não está mais armazenada neste dispositivo.',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'Incorporar fontes',
+  fontEmbedList: 'Fontes a incorporar',
+  fontEmbedReading: 'Lendo as fontes…',
+  fontEmbedNone: 'Este documento não usa fontes que possam ser listadas.',
+  fontEmbedHosted: 'Fonte do GladOffice',
+  fontEmbedStored: 'Incorporada neste arquivo',
+  fontEmbedDevice: 'Instalada neste dispositivo',
+  fontEmbedAllowAccess: 'Permitir acesso às fontes deste dispositivo',
+  fontEmbedNoBrowserAccess:
+    'Este navegador não consegue ler as fontes instaladas. Use o Chrome, o Edge ou o aplicativo para desktop.',
+  fontEmbedMetricOnly: 'Exibida com uma fonte compatível (não incorporada)',
+  fontEmbedMissing: 'Não instalada neste dispositivo',
+  fontEmbedFootnote:
+    '* É provável que esta fonte não tenha uma licença aberta. É sua responsabilidade ter permissão para incorporá-la.',
+  fontEmbedFootnoteDetails:
+    'Algumas fontes só podem ser incorporadas para visualização, e outras não podem ser incorporadas. Nesses casos, o Word e o PowerPoint podem abrir o arquivo em modo somente leitura ou não usar a fonte.',
+  fontEmbedSubset: 'Somente os caracteres usados',
   inspectDocumentMenu: 'Inspecionar documento…',
   inspectDocument: 'Inspecionar documento',
   hiddenDataInspecting: 'Procurando dados ocultos e informações pessoais…',

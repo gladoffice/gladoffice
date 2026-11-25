@@ -1,11 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# The `.glad` format (schema 4, preview)
+# The `.glad` format (schema 5, preview)
 
 A `.glad` file is a document of the GladOffice canvas apps: a design, a presentation, a
 website, a set of app screens or a video. It is a ZIP package around one JSON document,
 with every picture, sound, video, 3D model and music score the document uses stored once
-beside it. Fonts are named by their family and never embedded.
+beside it. Fonts are named by their family; a document may also carry the files of the
+fonts it uses (`fonts`, below).
 
 **Status: preview.** The format may change before GladOffice 1.0, and no backward
 compatibility is promised until then ([README.md](README.md)).
@@ -15,8 +16,8 @@ compatibility is promised until then ([README.md](README.md)).
 | Extension       | `.glad`                                  |
 | Media type      | `application/vnd.gladoffice.design+zip`  |
 | Container       | ZIP                                      |
-| Version field   | `"schema": 4` in `document.json`         |
-| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-4.json](https://gladoffice.com/schema/glad-4.json)) |
+| Version field   | `"schema": 5` (or `4`) in `document.json` |
+| JSON Schema     | [gladoffice.com/schema/glad.json](https://gladoffice.com/schema/glad.json) (this version, pinned: [glad-5.json](https://gladoffice.com/schema/glad-5.json); schema 4 alone: [glad-4.json](https://gladoffice.com/schema/glad-4.json)) |
 | Reader, writer  | `readGlad`, `writeGlad` (`packages/artboard/src/export/glad-package.ts`) |
 | Folder form     | `readPackageFolder`, `writePackageFolder`, `packPackage` (`packages/platform/src/package-folder.ts`) |
 | The document    | `parseGladOfficeFile`, `serializeDoc` (`packages/artboard/src/export/gladoffice-file.ts`) |
@@ -179,6 +180,8 @@ already compressed are stored; the others are deflated.
 | `webm`      | `video/webm`                             | stored   |
 | `mov`       | `video/quicktime`                        | stored   |
 | `glb`       | `model/gltf-binary`                      | deflated |
+| `ttf`       | `font/ttf`                               | deflated |
+| `otf`       | `font/otf`                               | deflated |
 | `gladmusic` | `application/vnd.gladoffice.music+json`  | deflated |
 
 The writer moves a `data:<type>;base64,<data>` URL into `media/` only when its type is in
@@ -223,7 +226,7 @@ and a half times its minified size).
 
 | Field         | Required | Meaning |
 | ------------- | -------- | ------- |
-| `schema`      | yes | `4` |
+| `schema`      | yes | `5` for a document with `fonts`, else `4` |
 | `name`        | yes | the document's name |
 | `width`, `height` | yes | the page size in px, both above 0 |
 | `pages`       | yes | at least one page (below); a video's pages are its scenes |
@@ -246,7 +249,19 @@ and a half times its minified size).
 | `ramps`       | no | colour shades: `{base, colors}`, at most 8 |
 | `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
 | `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form` |
+| `fonts`       | no | embedded fonts (schema 5): `embed`, `subset` and `files` (Embedded fonts, below) |
 | `extensions`  | no | data of other programs, kept verbatim and never interpreted (Versions and extensions, below) |
+
+### Embedded fonts
+
+A document whose user chose to embed fonts ([docs/spec/font-embedding.md](../spec/font-embedding.md))
+has `fonts: {embed, subset, files}`: `embed` (boolean) and `subset` (boolean, "only the
+characters used") are the stored setting, and `files` lists one face each:
+`{family, style, src}` with `style` one of `regular`, `bold`, `italic`, `boldItalic` and `src`
+a `media/<16 hex>.ttf` or `.otf` entry (a static single-face TrueType or OpenType file). A
+reader registers each face under its family and style before it draws text in that family;
+an embedded family wins over a reader's own face of that name. `families`, when present, is
+the user's explicit choice of families (absent: the default choice).
 
 ### Pages
 
@@ -595,12 +610,14 @@ bytes, with the final newline):
 
 ## Versions and extensions
 
-`schema` is 4. A reader refuses a file with a newer schema as a whole, so a file is never
-opened with fields it does not know dropped and then saved back without them: GladOffice
-says "This design was made with a newer GladOffice (file schema N; this version reads 4).
-Update GladOffice to open it." An older schema is refused too ("Not a valid .glad design
-file: schema is not 4"); nothing was released before schema 4. A new field always comes
-with a new `schema`.
+`schema` is 5. Schema 5 adds the document's `fonts` (Embedded fonts, above); GladOffice
+writes 5 only for a document with `fonts` and 4 otherwise, so a file without embedded fonts
+still opens in a reader of schema 4, and it reads both. A reader refuses a file with a newer
+schema as a whole, so a file is never opened with fields it does not know dropped and then
+saved back without them: GladOffice says "This design was made with a newer GladOffice
+(file schema N; this version reads 5). Update GladOffice to open it." An older schema is
+refused too ("Not a valid .glad design file: schema is not 4 or 5"); nothing was released
+before schema 4. A new field always comes with a new `schema`.
 
 A field schema 4 does not define on the document, a page (master pages included) or an
 element is refused, and the error names its path. The one exception is `extensions` on

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { SaveFormat } from '@gladoffice/platform'
 import {
   currentSaveFormat,
+  fontEmbedStateFrom,
   needsFreshSaveGesture,
   needsSaveFormatChoice,
   saveFormatList,
@@ -77,5 +78,28 @@ describe('save as type', () => {
     const sheetFolder = { ...sheet, id: 'gladsheet_folder', folder: true as const }
     expect(saveFormatList([sheet, sheetFolder], true)).toEqual([sheet, sheetFolder])
     expect(saveFormatList([sheet, sheetFolder])).toEqual([sheet])
+  })
+})
+
+describe('font embedding answers', () => {
+  it('keeps `fonts` on a format and checks an editor frame font list', () => {
+    const docx = { id: 'docx', extensions: ['docx'], mimeType: 'x', fonts: true as const }
+    expect(saveFormatList([docx])).toEqual([docx])
+    expect(saveFormatList([{ ...docx, fonts: 'yes' }])).toBeUndefined()
+    const row = {
+      family: 'Lora',
+      status: 'hosted',
+      selectable: true,
+      checked: true,
+      star: false,
+      styles: ['regular'],
+    }
+    const setting = { embed: true, subset: true, families: null }
+    expect(fontEmbedStateFrom({ rows: [row], setting })).toEqual({ rows: [row], setting })
+    expect(fontEmbedStateFrom({ rows: [{ ...row, status: 'other' }], setting })).toBeUndefined()
+    expect(
+      fontEmbedStateFrom({ rows: [row], setting: { ...setting, families: [1] } }),
+    ).toBeUndefined()
+    expect(fontEmbedStateFrom(undefined)).toBeUndefined()
   })
 })

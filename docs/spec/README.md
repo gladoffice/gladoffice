@@ -49,6 +49,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [stylepick.md](stylepick.md)                   | Visual styles: catalogue, picker, restyling documents and templates                                               |
 | [i18n.md](i18n.md)                             | Languages, live switching, glossary, translation process                                                          |
 | [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding                                                  |
+| [font-embedding.md](font-embedding.md)         | Fonts embedded on save: docx, pptx, .gladdoc, .glad, SVG list                                                     |
 | [ai.md](ai.md)                                 | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts                                                 |
 | [browser-bridge.md](browser-bridge.md)         | Outside AI harnesses driving the live app: protocol, CLI, extension                                               |
 | [ai-acp.md](ai-acp.md)                         | Local agent (ACP): the AI panel on the user's own logged-in coding agent, agent hosts, client, settings           |

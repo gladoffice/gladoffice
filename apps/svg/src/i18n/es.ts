@@ -373,6 +373,21 @@ export default {
   'export.text.namesHint': 'Archivo más pequeño. Puede verse distinto donde falte la fuente.',
   'export.text.notCarried':
     'Se conservaron como nombres de fuentes, por lo que otros dispositivos pueden mostrar otra fuente: {fonts}',
+  'fontEmbed.list': 'Fuentes para incrustar',
+  'fontEmbed.reading': 'Leyendo las fuentes…',
+  'fontEmbed.none': 'Este documento no usa ninguna fuente que se pueda mostrar en la lista.',
+  'fontEmbed.hosted': 'Fuente de GladOffice',
+  'fontEmbed.stored': 'Incrustada en este archivo',
+  'fontEmbed.device': 'Instalada en este dispositivo',
+  'fontEmbed.allowAccess': 'Permitir el acceso a las fuentes de este dispositivo',
+  'fontEmbed.noBrowserAccess':
+    'Este navegador no puede leer las fuentes instaladas. Usen Chrome, Edge o la aplicación de escritorio.',
+  'fontEmbed.metricOnly': 'Se muestra con una fuente compatible (sin incrustar)',
+  'fontEmbed.missing': 'No instalada en este dispositivo',
+  'fontEmbed.star':
+    '* Es probable que esta fuente no tenga una licencia abierta. Es su responsabilidad contar con permiso para incrustarla.',
+  'fontEmbed.starDetails':
+    'Algunas fuentes solo permiten incrustarse para su visualización o no lo permiten en absoluto. En esos casos, Word y PowerPoint pueden abrir el archivo en modo de solo lectura o no usar la fuente.',
 
   'toast.openFailed': 'No se pudo abrir ese archivo.',
   'toast.importLottieFailed': 'No se pudo importar ese archivo de Lottie.',

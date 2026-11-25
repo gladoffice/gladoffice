@@ -50,6 +50,8 @@ const order: DocsFormat[] = [
 export const GLADDOC_FOLDER = 'gladdoc_folder'
 const textFormats = new Set<DocsFormat>(['txt', 'md', 'html'])
 const macroFormats = new Set<DocsFormat>(['docm', 'dotm'])
+/** the formats that carry embedded fonts (docs/spec/font-embedding.md, 2) */
+const fontFormats = new Set<DocsFormat>(['docx', 'docm', 'dotx', 'dotm', 'gladdoc'])
 
 /**
  * The Save As list of a document in `source`: the four Word families and `.gladdoc` (a
@@ -83,6 +85,7 @@ export function docsSaveFormats(
         extensions: [...extensions[format]],
         mimeType: docsMimeType(format),
         ...(notice ? { notice } : {}),
+        ...(fontFormats.has(format) ? { fonts: true as const } : {}),
         ...(alsoMacros ? { macros: true as const } : {}),
         // a text type cannot hold the whole document: it is written as a copy and the tab
         // keeps its own (docs/spec/shell.md, Save as type › A lossy Save As writes a copy)

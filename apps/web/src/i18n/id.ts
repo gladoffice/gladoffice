@@ -718,6 +718,23 @@ export default {
   versionKeepFailed: 'Tidak dapat menyimpan satu versi “{name}” dalam riwayat: {error}',
   versionMissing: 'Versi ini tidak lagi tersimpan di perangkat ini.',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'Sematkan font',
+  fontEmbedList: 'Font yang akan disematkan',
+  fontEmbedReading: 'Membaca font…',
+  fontEmbedNone: 'Dokumen ini tidak menggunakan font yang dapat ditampilkan dalam daftar.',
+  fontEmbedHosted: 'Font GladOffice',
+  fontEmbedStored: 'Disematkan dalam file ini',
+  fontEmbedDevice: 'Terinstal di perangkat ini',
+  fontEmbedAllowAccess: 'Izinkan akses ke font di perangkat ini',
+  fontEmbedNoBrowserAccess:
+    'Browser ini tidak dapat membaca font yang terinstal. Gunakan Chrome, Edge, atau aplikasi desktop.',
+  fontEmbedMetricOnly: 'Ditampilkan dengan font yang kompatibel (tidak disematkan)',
+  fontEmbedMissing: 'Tidak terinstal di perangkat ini',
+  fontEmbedFootnote:
+    '* Font ini kemungkinan tidak berlisensi terbuka. Anda bertanggung jawab memastikan bahwa Anda berhak menyematkannya.',
+  fontEmbedFootnoteDetails:
+    'Beberapa font hanya boleh disematkan untuk ditampilkan, dan ada yang tidak boleh disematkan sama sekali. Word dan PowerPoint mungkin membuka file dalam mode baca saja atau tidak menggunakan font tersebut.',
+  fontEmbedSubset: 'Hanya karakter yang digunakan',
   inspectDocumentMenu: 'Periksa dokumen…',
   inspectDocument: 'Periksa dokumen',
   hiddenDataInspecting: 'Sedang mencari data tersembunyi dan informasi pribadi…',

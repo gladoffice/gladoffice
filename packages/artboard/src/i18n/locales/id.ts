@@ -2970,4 +2970,25 @@ export default {
   'Status bar': 'Bilah status',
   'Side panel': 'Panel samping',
   'Move between the top bar and the editor': 'Beralih antara bilah atas dan editor',
+  'Document properties…': 'Properti dokumen…',
+  'Document properties': 'Properti dokumen',
+  Fonts: 'Font',
+  'Embed fonts': 'Sematkan font',
+  'Fonts to embed': 'Font yang akan disematkan',
+  'Reading the fonts…': 'Membaca font…',
+  'This document uses no fonts that can be listed.':
+    'Dokumen ini tidak menggunakan font yang dapat ditampilkan dalam daftar.',
+  'GladOffice font': 'Font GladOffice',
+  'Embedded in this file': 'Disematkan dalam file ini',
+  "Allow access to this device's fonts": 'Izinkan akses ke font di perangkat ini',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'Browser ini tidak dapat membaca font yang terinstal. Gunakan Chrome, Edge, atau aplikasi desktop.',
+  'Drawn with a compatible font; not embedded':
+    'Ditampilkan dengan font yang kompatibel (tidak disematkan)',
+  'Not installed on this device': 'Tidak terinstal di perangkat ini',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* Font ini kemungkinan tidak berlisensi terbuka. Anda bertanggung jawab memastikan bahwa Anda berhak menyematkannya.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'Beberapa font hanya boleh disematkan untuk ditampilkan, dan ada yang tidak boleh disematkan sama sekali. Word dan PowerPoint mungkin membuka file dalam mode baca saja atau tidak menggunakan font tersebut.',
+  'Only the characters used': 'Hanya karakter yang digunakan',
 } satisfies Record<MessageKey, string>

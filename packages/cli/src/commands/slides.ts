@@ -4,6 +4,7 @@ import type { CommandDef } from '../registry'
 import { FAIL_ON_OPTION } from '../check'
 import { BATCH_OPTIONS } from '../batch'
 import { READ_UNITS } from '../length-units'
+import { EMBED_FONTS_OPTION } from '../embed-fonts'
 
 export const slidesCommand: CommandDef = {
   name: 'slides',
@@ -58,6 +59,7 @@ export const slidesCommand: CommandDef = {
     },
     ...BATCH_OPTIONS,
     { name: 'out', value: 'path', description: 'apply: write here instead of in place' },
+    { ...EMBED_FONTS_OPTION, description: `apply: ${EMBED_FONTS_OPTION.description}` },
     {
       name: 'force',
       description: 'apply: overwrite an existing --out file',

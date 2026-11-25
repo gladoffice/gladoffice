@@ -2989,4 +2989,25 @@ export default {
   'Status bar': 'Barra di stato',
   'Side panel': 'Pannello laterale',
   'Move between the top bar and the editor': 'Sposta il focus tra la barra superiore e l’editor',
+  'Document properties…': 'Proprietà del documento…',
+  'Document properties': 'Proprietà del documento',
+  Fonts: 'Font',
+  'Embed fonts': 'Incorpora font',
+  'Fonts to embed': 'Font da incorporare',
+  'Reading the fonts…': 'Lettura dei font…',
+  'This document uses no fonts that can be listed.':
+    'Il documento non usa font che si possano elencare.',
+  'GladOffice font': 'Font di GladOffice',
+  'Embedded in this file': 'Incorporato in questo file',
+  "Allow access to this device's fonts": 'Consenti l’accesso ai font di questo dispositivo',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'Questo browser non può leggere i font installati. Usa Chrome, Edge o l’app desktop.',
+  'Drawn with a compatible font; not embedded':
+    'Visualizzato con un font compatibile (non incorporato)',
+  'Not installed on this device': 'Non installato su questo dispositivo',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* Probabilmente questo font non ha una licenza libera. È tua responsabilità assicurarti di avere il diritto di incorporarlo.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'Alcuni font si possono incorporare solo per la visualizzazione, altri non si possono incorporare affatto. Word e PowerPoint potrebbero quindi aprire il file in sola lettura o non usare il font.',
+  'Only the characters used': 'Solo i caratteri usati',
 } satisfies Record<MessageKey, string>

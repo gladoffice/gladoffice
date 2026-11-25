@@ -552,4 +552,23 @@ export const cs = {
   appExportEpubCanceled: 'Export EPUB zrušen',
   appExportEpubFailed: 'Export EPUB se nezdařil: {error}',
   appScRegions: 'Přepnout mezi horní lištou a editorem',
+  appDocPropsMenu: 'Vlastnosti dokumentu…',
+  appDocPropsTitle: 'Vlastnosti dokumentu',
+  appFontEmbedOn: 'Vložit písma',
+  appFontEmbedList: 'Písma k vložení',
+  appFontEmbedReading: 'Načítání písem…',
+  appFontEmbedNone: 'Dokument nepoužívá žádná písma, která lze zobrazit v seznamu.',
+  appFontEmbedHosted: 'Písmo GladOffice',
+  appFontEmbedStored: 'Vloženo do tohoto souboru',
+  appFontEmbedDevice: 'Nainstalováno na tomto zařízení',
+  appFontEmbedAccess: 'Povolit přístup k písmům na tomto zařízení',
+  appFontEmbedNoBrowserAccess:
+    'Tento prohlížeč neumí číst nainstalovaná písma. Použijte Chrome, Edge nebo aplikaci pro počítač.',
+  appFontEmbedMetricOnly: 'Zobrazeno kompatibilním písmem (nevloženo)',
+  appFontEmbedMissing: 'Na tomto zařízení není nainstalováno',
+  appFontEmbedStar:
+    '* Písmo pravděpodobně nemá otevřenou licenci. Ověřit si, že ho smíte vložit, je na vás.',
+  appFontEmbedStarDetails:
+    'Některá písma lze vložit jen pro zobrazení, jiná vůbec. Word a PowerPoint pak mohou soubor otevřít jen pro čtení nebo písmo nepoužít.',
+  appFontEmbedSubset: 'Pouze použité znaky',
 } satisfies Record<keyof typeof zh, string>

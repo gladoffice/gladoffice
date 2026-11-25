@@ -44,6 +44,7 @@ import {
   watchUncaughtErrors,
   type ErrorReport,
 } from '@gladoffice/platform/error-report'
+import type { FontEmbedState } from '@gladoffice/platform/font-embed'
 import { version } from './brand'
 import type {} from '@gladoffice/ui/file-menu-host'
 import type { DesignService } from '@gladoffice/artboard/style-service'
@@ -255,6 +256,15 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       } catch (error) {
         send(captureFailure(error, data.requestId, messageForError(error)))
       }
+    } else if (data.type === 'font-embedding') {
+      // Save As's Embed fonts row (docs/spec/font-embedding.md, 2)
+      let state: FontEmbedState | undefined
+      try {
+        state = await handle?.fontEmbedding?.()
+      } catch {
+        // no list: the shell hides the row and the stored setting holds
+      }
+      send({ type: 'font-embedding', requestId: data.requestId, ...(state ? { state } : {}) })
     } else if (data.type === 'saved') {
       // The event first: Docs listens for it with `clean`, and its handle call that
       // follows finds the save already adopted.

@@ -14,6 +14,8 @@ import { GLADOFFICE_MIME } from './formats'
 import { documentObject, parseGladOfficeFile } from './gladoffice-file'
 import { formatGladJson } from './glad-json'
 import { GLAD_DOC_KINDS } from './glad-schema'
+import { docFontsOf } from './glad-fonts'
+import type { EmbedFace, FontEmbedSetting } from '@gladoffice/platform/font-embed'
 
 /** A media type and its extension, one each way, so a `data:` URL comes back exactly
  * (`packPackage` stores the compressed ones and deflates the rest). */
@@ -36,6 +38,8 @@ const GLAD_MEDIA: readonly (readonly [type: string, ext: string])[] = [
   ['video/webm', 'webm'],
   ['video/quicktime', 'mov'],
   ['model/gltf-binary', 'glb'],
+  ['font/ttf', 'ttf'],
+  ['font/otf', 'otf'],
   ['application/vnd.gladoffice.music+json', 'gladmusic'],
 ]
 const EXT_OF = new Map(GLAD_MEDIA.map(([type, ext]) => [type, ext]))
@@ -172,4 +176,17 @@ export async function readGlad(bytes: Uint8Array): Promise<ArtboardDocument> {
     fail(error instanceof Error ? error.message : 'not a readable zip')
   }
   return readGladEntries(entries)
+}
+
+/**
+ * A `.glad` file with `setting` stored and `faces` as its embedded fonts (docs/spec/
+ * font-embedding.md, 5; the CLI's `--embed-fonts`): every face it carried before is replaced.
+ */
+export async function embedGladFonts(
+  bytes: Uint8Array,
+  faces: readonly EmbedFace[],
+  setting: FontEmbedSetting,
+): Promise<Uint8Array> {
+  const doc = await readGlad(bytes)
+  return writeGlad({ ...doc, fonts: docFontsOf(setting, faces) })
 }

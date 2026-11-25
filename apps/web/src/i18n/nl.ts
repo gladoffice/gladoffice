@@ -731,6 +731,23 @@ export default {
     'Er kon geen versie van ‘{name}’ in de versiegeschiedenis worden bewaard: {error}',
   versionMissing: 'Deze versie is niet meer op dit apparaat opgeslagen.',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'Lettertypen insluiten',
+  fontEmbedList: 'In te sluiten lettertypen',
+  fontEmbedReading: 'Lettertypen worden gelezen…',
+  fontEmbedNone: 'Dit document gebruikt geen lettertypen die hier kunnen worden vermeld.',
+  fontEmbedHosted: 'GladOffice-lettertype',
+  fontEmbedStored: 'Ingesloten in dit bestand',
+  fontEmbedDevice: 'Geïnstalleerd op dit apparaat',
+  fontEmbedAllowAccess: 'Toegang tot lettertypen op dit apparaat toestaan',
+  fontEmbedNoBrowserAccess:
+    'Deze browser kan geïnstalleerde lettertypen niet lezen. Gebruik Chrome, Edge of de desktop-app.',
+  fontEmbedMetricOnly: 'Weergegeven met een compatibel lettertype (niet ingesloten)',
+  fontEmbedMissing: 'Niet geïnstalleerd op dit apparaat',
+  fontEmbedFootnote:
+    '* Dit lettertype heeft waarschijnlijk geen open licentie. Je moet zelf nagaan of je het mag insluiten.',
+  fontEmbedFootnoteDetails:
+    'Sommige lettertypen mogen alleen voor weergave worden ingesloten, andere helemaal niet. Word en PowerPoint kunnen het bestand dan als alleen-lezen openen of het lettertype niet gebruiken.',
+  fontEmbedSubset: 'Alleen de gebruikte tekens',
   inspectDocumentMenu: 'Document controleren…',
   inspectDocument: 'Document controleren',
   hiddenDataInspecting: 'Zoeken naar verborgen en persoonlijke gegevens…',

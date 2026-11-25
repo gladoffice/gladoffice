@@ -562,4 +562,23 @@ export const it = {
   appExportEpubCanceled: 'Esportazione EPUB annullata',
   appExportEpubFailed: 'Esportazione EPUB non riuscita: {error}',
   appScRegions: 'Sposta il focus tra la barra superiore e l’editor',
+  appDocPropsMenu: 'Proprietà del documento…',
+  appDocPropsTitle: 'Proprietà del documento',
+  appFontEmbedOn: 'Incorpora font',
+  appFontEmbedList: 'Font da incorporare',
+  appFontEmbedReading: 'Lettura dei font…',
+  appFontEmbedNone: 'Il documento non usa font che si possano elencare.',
+  appFontEmbedHosted: 'Font di GladOffice',
+  appFontEmbedStored: 'Incorporato in questo file',
+  appFontEmbedDevice: 'Installato su questo dispositivo',
+  appFontEmbedAccess: 'Consenti l’accesso ai font di questo dispositivo',
+  appFontEmbedNoBrowserAccess:
+    'Questo browser non può leggere i font installati. Usa Chrome, Edge o l’app desktop.',
+  appFontEmbedMetricOnly: 'Visualizzato con un font compatibile (non incorporato)',
+  appFontEmbedMissing: 'Non installato su questo dispositivo',
+  appFontEmbedStar:
+    '* Probabilmente questo font non ha una licenza libera. È tua responsabilità assicurarti di avere il diritto di incorporarlo.',
+  appFontEmbedStarDetails:
+    'Alcuni font si possono incorporare solo per la visualizzazione, altri non si possono incorporare affatto. Word e PowerPoint potrebbero quindi aprire il file in sola lettura o non usare il font.',
+  appFontEmbedSubset: 'Solo i caratteri usati',
 } satisfies Record<keyof typeof zh, string>

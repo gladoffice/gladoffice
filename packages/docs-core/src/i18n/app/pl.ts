@@ -561,4 +561,23 @@ export const pl = {
   appExportEpubCanceled: 'Anulowano eksport EPUB',
   appExportEpubFailed: 'Eksport EPUB nie powiódł się: {error}',
   appScRegions: 'Przełącz się między górnym paskiem a edytorem',
+  appDocPropsMenu: 'Właściwości dokumentu…',
+  appDocPropsTitle: 'Właściwości dokumentu',
+  appFontEmbedOn: 'Osadź czcionki',
+  appFontEmbedList: 'Czcionki do osadzenia',
+  appFontEmbedReading: 'Odczytywanie czcionek…',
+  appFontEmbedNone: 'Ten dokument nie używa czcionek, które można wyświetlić na liście.',
+  appFontEmbedHosted: 'Czcionka GladOffice',
+  appFontEmbedStored: 'Osadzona w tym pliku',
+  appFontEmbedDevice: 'Zainstalowana na tym urządzeniu',
+  appFontEmbedAccess: 'Zezwól na dostęp do czcionek na tym urządzeniu',
+  appFontEmbedNoBrowserAccess:
+    'Ta przeglądarka nie może odczytać zainstalowanych czcionek. Użyj Chrome, Edge lub aplikacji komputerowej.',
+  appFontEmbedMetricOnly: 'Wyświetlana przy użyciu zgodnej czcionki (nieosadzona)',
+  appFontEmbedMissing: 'Niezainstalowana na tym urządzeniu',
+  appFontEmbedStar:
+    '* Ta czcionka prawdopodobnie nie ma otwartej licencji. Odpowiadasz za to, by mieć prawo do jej osadzenia.',
+  appFontEmbedStarDetails:
+    'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
+  appFontEmbedSubset: 'Tylko użyte znaki',
 } satisfies Record<keyof typeof zh, string>

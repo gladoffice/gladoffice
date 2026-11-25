@@ -40,6 +40,7 @@ import {
   signal,
 } from './shared'
 import type { DocsHost } from './host'
+import { bindFontEmbedding, currentFontEmbedding, storeFontEmbedding } from './font-embedding'
 import { createMarkdownSession, type MarkdownSaveReceipt } from './markdown-session'
 import { createTextFormatAdapter } from './text-format-adapter'
 import { installEditState } from './edit-state'
@@ -807,6 +808,23 @@ export async function mountEditor(
             receipt: result.receipt,
           })
     }
+    // the font embedding (docs/spec/font-embedding.md, 2) for Save As and Document properties
+    bindFontEmbedding({
+      parsed: () => (disposed ? null : (controller?.doc?.parsed ?? null)),
+      chosen: () => controller?.fileCtxRef.current.fontEmbedding ?? null,
+      choose: (setting) => controller?.fileCtxRef.current.setFontEmbedding?.(setting),
+      async docx() {
+        await waitUntilReady()
+        if (disposed || !controller) throw closedError()
+        return isDocsFamily(sourceFormat) &&
+          session.file &&
+          !controller.hasUnsavedChanges &&
+          !encryption
+          ? session.file.bytes
+          : (await controller.serializeDocument({ embedFonts: false })).bytes
+      },
+    })
+    cleanups.push(() => bindFontEmbedding(null))
     const handle: EditorHandle = {
       get agent() {
         return agent?.surface
@@ -870,9 +888,15 @@ export async function mountEditor(
         // answered at once: a capture queued behind the open would only wait for it
         const notReady = nothingToSave()
         if (notReady) return Promise.reject(notReady)
-        return enqueue(() =>
-          captureCurrent(options?.background, false, options?.format, options?.onProgress),
-        )
+        return enqueue(async () => {
+          // a Save As choice is stored in the document before it is encoded
+          if (options?.fonts) await storeFontEmbedding(options.fonts)
+          return captureCurrent(options?.background, false, options?.format, options?.onProgress)
+        })
+      },
+      fontEmbedding() {
+        const embedding = currentFontEmbedding()
+        return embedding ? embedding.state() : Promise.reject(nothingToSave() ?? closedError())
       },
       saveFormats() {
         return docsSaveFormats(sourceFormat, {

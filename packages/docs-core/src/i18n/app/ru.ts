@@ -558,4 +558,23 @@ export const ru = {
   appExportEpubCanceled: 'Экспорт EPUB отменен',
   appExportEpubFailed: 'Не удалось экспортировать EPUB: {error}',
   appScRegions: 'Переключиться между верхней панелью и редактором',
+  appDocPropsMenu: 'Свойства документа…',
+  appDocPropsTitle: 'Свойства документа',
+  appFontEmbedOn: 'Внедрять шрифты',
+  appFontEmbedList: 'Шрифты для внедрения',
+  appFontEmbedReading: 'Чтение шрифтов…',
+  appFontEmbedNone: 'В документе не используются шрифты, которые можно показать в списке.',
+  appFontEmbedHosted: 'Шрифт GladOffice',
+  appFontEmbedStored: 'Внедрён в этот файл',
+  appFontEmbedDevice: 'Установлен на этом устройстве',
+  appFontEmbedAccess: 'Разрешить доступ к шрифтам на этом устройстве',
+  appFontEmbedNoBrowserAccess:
+    'Этот браузер не может читать установленные шрифты. Используйте Chrome, Edge или настольное приложение.',
+  appFontEmbedMetricOnly: 'Отображается совместимым шрифтом (не внедрён)',
+  appFontEmbedMissing: 'Не установлен на этом устройстве',
+  appFontEmbedStar:
+    '* Вероятно, у этого шрифта нет открытой лицензии. Вы сами должны убедиться, что у вас есть право его внедрять.',
+  appFontEmbedStarDetails:
+    'Некоторые шрифты можно внедрять только для просмотра, а некоторые нельзя внедрять совсем. В таких случаях Word и PowerPoint могут открыть файл только для чтения или не использовать шрифт.',
+  appFontEmbedSubset: 'Только используемые символы',
 } satisfies Record<keyof typeof zh, string>

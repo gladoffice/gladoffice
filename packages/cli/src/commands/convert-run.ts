@@ -44,6 +44,8 @@ import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch } from './convert-batch'
 import { gladdocDocx, readGladdoc, writeGladdoc } from '../formats/gladdoc'
 import { outputForm } from '../package-folder'
+import { embedFontsFlag } from '../embed-fonts'
+import { embedFontsInto, fontTarget } from '../formats/font-embed'
 
 /**
  * `convert <file> <output>`: two paths, no --to and no glob; the output's extension is
@@ -106,11 +108,15 @@ async function convertFile(
     force: flagBool(args, 'force'),
     fresh: true,
   })
+  // --embed-fonts: the chosen fonts go into the written file (docs/spec/font-embedding.md, 6)
+  const fonts = embedFontsFlag(args)
   const form = () => outputForm(out ?? '', output, flagBool(args, 'folder'))
   const plain = MACRO_FAMILY[from]
   const result =
     to === 'gladdoc'
-      ? await toGladdoc(input, output, form())
+      ? await toGladdoc(input, output, form(), (docx) =>
+          fonts ? embedFontsInto(docx, 'docx', fonts, ctx) : undefined,
+        )
       : to === 'gladsheet'
         ? await toGladsheet(input, output, form())
         : plain
@@ -127,7 +133,18 @@ async function convertFile(
     })
   // a video export that fell back to WebM is written beside it as .webm
   const written = result.output ?? output
-  if (result.bytes) await writeChecked(written, result.bytes)
+  let bytes = result.bytes
+  const target = fontTarget(extension(written))
+  if (fonts && target && to !== 'gladdoc') {
+    // a route that wrote its file itself is embedded from what it wrote
+    const embedded = await embedFontsInto(bytes ?? readInput(written), target, fonts, ctx)
+    bytes = embedded.bytes
+    result.detail = {
+      ...result.detail,
+      fonts: { embedded: embedded.embedded, kept: embedded.kept },
+    }
+  }
+  if (bytes) await writeChecked(written, bytes)
   return { output: written, detail: result.detail }
 }
 
@@ -186,9 +203,22 @@ const APP_ONLY: Record<string, readonly string[]> = {
  * A docx as a `.gladdoc` (docs/spec/gladdoc.md, CLI and MCP); a `.gladdoc` already at the
  * output (with --force) gives its ids to the blocks that survive.
  */
-async function toGladdoc(input: string, output: string, form: 'zip' | 'folder'): Promise<Produced> {
+async function toGladdoc(
+  input: string,
+  output: string,
+  form: 'zip' | 'folder',
+  /** --embed-fonts: the docx with its fonts embedded, before it is packed */
+  embed: (docx: Uint8Array) => Promise<{ bytes: Uint8Array; embedded: string[] }> | undefined,
+): Promise<Produced> {
   const previous = readGladdoc(output)?.files
-  return { detail: { gladdoc: await writeGladdoc(output, readInput(input), { form, previous }) } }
+  const fonts = await embed(readInput(input))
+  const docx = fonts?.bytes ?? readInput(input)
+  return {
+    detail: {
+      gladdoc: await writeGladdoc(output, docx, { form, previous }),
+      ...(fonts ? { fonts: { embedded: fonts.embedded } } : {}),
+    },
+  }
 }
 
 /**

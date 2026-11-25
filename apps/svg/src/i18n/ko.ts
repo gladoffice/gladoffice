@@ -366,6 +366,21 @@ export default {
   'export.text.namesHint': '가장 작은 파일입니다. 글꼴이 없는 환경에서는 다르게 보일 수 있습니다.',
   'export.text.notCarried':
     '글꼴 이름으로 유지되므로 다른 기기에서는 다른 글꼴로 표시될 수 있습니다: {fonts}',
+  'fontEmbed.list': '포함할 글꼴',
+  'fontEmbed.reading': '글꼴을 읽는 중…',
+  'fontEmbed.none': '이 문서에는 목록에 표시할 수 있는 글꼴이 없습니다.',
+  'fontEmbed.hosted': 'GladOffice 글꼴',
+  'fontEmbed.stored': '이 파일에 포함됨',
+  'fontEmbed.device': '이 기기에 설치됨',
+  'fontEmbed.allowAccess': '이 기기의 글꼴에 대한 액세스 허용',
+  'fontEmbed.noBrowserAccess':
+    '이 브라우저에서는 설치된 글꼴을 읽을 수 없습니다. Chrome, Edge 또는 데스크톱 앱을 사용하세요.',
+  'fontEmbed.metricOnly': '호환 글꼴로 표시됨(포함되지 않음)',
+  'fontEmbed.missing': '이 기기에 설치되지 않음',
+  'fontEmbed.star':
+    '* 오픈 라이선스 글꼴이 아닐 가능성이 큽니다. 글꼴을 포함할 권한이 있는지 직접 확인해야 합니다.',
+  'fontEmbed.starDetails':
+    '일부 글꼴은 보기 전용으로만 포함할 수 있거나 아예 포함할 수 없습니다. 이 경우 Word와 PowerPoint에서 파일을 읽기 전용으로 열거나 해당 글꼴을 사용하지 않을 수 있습니다.',
 
   'toast.openFailed': '해당 파일을 열 수 없습니다.',
   'toast.importLottieFailed': '해당 Lottie 파일을 가져올 수 없습니다.',

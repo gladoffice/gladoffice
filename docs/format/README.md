@@ -68,7 +68,7 @@ All four formats are **strict**:
 - A reader **refuses a file whose version is newer** than the one it reads, so a file is
   never opened by an older program and saved back with what that program does not know
   dropped. GladOffice says "This design was made with a newer GladOffice (file schema N;
-  this version reads 4). Update GladOffice to open it." for a `.glad`, and "unsupported
+  this version reads 5). Update GladOffice to open it." for a `.glad`, and "unsupported
   schema version N (this app reads 1)" for a `.gladmusic`.
 - A later version that adds meaning raises the number.
 - The current versions are `.glad` schema 4, `.gladmusic` schema 1, `.gladdoc` schema 1

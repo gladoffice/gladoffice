@@ -41,6 +41,7 @@ export {
 export { metricCompatible } from './metric-compatible'
 export { widthFamily } from './width'
 export { fallbackFamilies, fallbackRuns, fontStack } from './fallback'
+export { FONT_EMBED_STRINGS, type FontEmbedString } from './embed-strings'
 export {
   FONT_PICKER_STRINGS,
   GROUP_LABELS,

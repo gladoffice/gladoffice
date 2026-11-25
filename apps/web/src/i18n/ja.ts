@@ -720,6 +720,23 @@ export default {
   versionKeepFailed: '「{name}」のバージョンを履歴に保存できませんでした：{error}',
   versionMissing: 'このバージョンはこのデバイスに残っていません。',
   createCardName: '{name}、{description}：{action}',
+  fontEmbedToggle: 'フォントを埋め込む',
+  fontEmbedList: '埋め込むフォント',
+  fontEmbedReading: 'フォントを読み込んでいます…',
+  fontEmbedNone: 'この文書では、一覧に表示できるフォントは使用されていません。',
+  fontEmbedHosted: 'GladOfficeのフォント',
+  fontEmbedStored: 'このファイルに埋め込み済み',
+  fontEmbedDevice: 'このデバイスにインストール済み',
+  fontEmbedAllowAccess: 'このデバイスのフォントへのアクセスを許可',
+  fontEmbedNoBrowserAccess:
+    'このブラウザーではインストール済みのフォントを読み取れません。Chrome、Edge、またはデスクトップアプリを使用してください。',
+  fontEmbedMetricOnly: '互換フォントで表示（埋め込みなし）',
+  fontEmbedMissing: 'このデバイスに未インストール',
+  fontEmbedFootnote:
+    '* オープンライセンスのフォントではない可能性があります。埋め込みが許可されているか、ご自身で確認してください。',
+  fontEmbedFootnoteDetails:
+    'フォントによっては、閲覧用にしか埋め込めないものや、埋め込み自体ができないものがあります。その場合、WordやPowerPointはファイルを読み取り専用で開くか、そのフォントを使用しないことがあります。',
+  fontEmbedSubset: '使用されている文字のみ',
   inspectDocumentMenu: 'ドキュメントの検査…',
   inspectDocument: 'ドキュメントの検査',
   hiddenDataInspecting: '非表示のデータや個人情報を探しています…',

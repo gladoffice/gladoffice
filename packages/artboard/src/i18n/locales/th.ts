@@ -2898,4 +2898,24 @@ export default {
   'Status bar': 'แถบสถานะ',
   'Side panel': 'แผงด้านข้าง',
   'Move between the top bar and the editor': 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
+  'Document properties…': 'คุณสมบัติของเอกสาร…',
+  'Document properties': 'คุณสมบัติของเอกสาร',
+  Fonts: 'ฟอนต์',
+  'Embed fonts': 'ฝังฟอนต์',
+  'Fonts to embed': 'ฟอนต์ที่จะฝัง',
+  'Reading the fonts…': 'กำลังอ่านฟอนต์…',
+  'This document uses no fonts that can be listed.':
+    'เอกสารนี้ไม่ได้ใช้ฟอนต์ที่สามารถแสดงในรายการได้',
+  'GladOffice font': 'ฟอนต์ของ GladOffice',
+  'Embedded in this file': 'ฝังในไฟล์นี้แล้ว',
+  "Allow access to this device's fonts": 'อนุญาตให้เข้าถึงฟอนต์บนอุปกรณ์นี้',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'เบราว์เซอร์นี้อ่านฟอนต์ที่ติดตั้งไว้ไม่ได้ ให้ใช้ Chrome, Edge หรือแอปเดสก์ท็อป',
+  'Drawn with a compatible font; not embedded': 'แสดงด้วยฟอนต์ที่เข้ากันได้ (ไม่ได้ฝัง)',
+  'Not installed on this device': 'ไม่ได้ติดตั้งบนอุปกรณ์นี้',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* ฟอนต์นี้น่าจะไม่มีสัญญาอนุญาตแบบเปิด คุณมีหน้าที่ตรวจสอบว่าคุณมีสิทธิ์ฝังฟอนต์นี้',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'ฟอนต์บางแบบอนุญาตให้ฝังเพื่อดูเท่านั้นหรือไม่อนุญาตให้ฝังเลย ในกรณีนี้ Word และ PowerPoint อาจเปิดไฟล์ในโหมดอ่านอย่างเดียวหรือไม่ใช้ฟอนต์นั้น',
+  'Only the characters used': 'เฉพาะอักขระที่ใช้',
 } satisfies Record<MessageKey, string>

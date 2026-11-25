@@ -398,7 +398,7 @@ recording behind for the next document`. Its CSS is scoped under `.gladoffice-ar
   - `fonts load only from our origin`
   - `AI design generation produces a schema-valid document (mocked provider)`
 
-### The .glad file (schema 4)
+### The .glad file (schema 4 and 5)
 
 Owner decisions, 2026-11-23, before the first public release. Nothing was released with
 the earlier plain-JSON `.glad` (schema 3), so the reader does not read it: one format,
@@ -424,22 +424,24 @@ Video).
      ignores it; `document.json` is the truth: for a package without the entry (another
      tool wrote it) the shell reads `document.json`'s `kind` before it routes the file, and
      Recent files redraws the tile once read (`learnGladKind`, its unzip loaded only then).
-  3. `document.json`, deflated: the document, `schema: 4`, laid out for git (Layout,
+  3. `document.json`, deflated: the document, `schema: 4` (`5` for a document with embedded
+     fonts, `fonts`; [font-embedding.md](../font-embedding.md), 5), laid out for git (Layout,
      below), defaults left out (below), every embedded file a `media/…` path.
   4. `media/<first 16 hex of the SHA-256 of the bytes>.<ext>`, one per distinct embedded
      file (picture, audio, video, 3D model, music score), deduplicated by hash, in name
      order (so a folder's files zip to the same bytes, The folder form, below). A format that is already compressed (WebP, JPEG, PNG, GIF, AVIF, MP3, M4A,
      AAC, Ogg, Opus, FLAC, MP4, WebM, QuickTime) is stored; the others (SVG, WAV, GLB,
-     `.gladmusic`) are deflated. A document names fonts by family and carries none.
+     `.gladmusic`, and the fonts' TTF and OTF) are deflated. A document names fonts by family;
+     it carries their files only when its user chose to embed them (`fonts.files`).
      The reader checks every name it uses against its bytes and refuses a mismatch
      ("media/… does not match its contents"): a hash costs little next to the unzip, and a
      file whose media were changed or swapped behind its names is not the file it says.
-  Every entry's sizes are in its local header (no data descriptors), as `zipSync` writes
-  them; the reader requires it of `mimetype` and `kind`, which it reads by their local
-  headers. Nothing else (no thumbnail: Recent files draws its own). A HyperFrames composition the
-  shell routes to Video under a `.glad` name (typed `text/html` or `application/zip`) is
-  told apart by these bytes: a package with this `mimetype` is never imported as one. Every entry has the same fixed
-  date (1980-01-01), so an unchanged document saves to the same bytes.
+     Every entry's sizes are in its local header (no data descriptors), as `zipSync` writes
+     them; the reader requires it of `mimetype` and `kind`, which it reads by their local
+     headers. Nothing else (no thumbnail: Recent files draws its own). A HyperFrames composition the
+     shell routes to Video under a `.glad` name (typed `text/html` or `application/zip`) is
+     told apart by these bytes: a package with this `mimetype` is never imported as one. Every entry has the same fixed
+     date (1980-01-01), so an unchanged document saves to the same bytes.
 - **Git-friendly** (owner decision, 2026-11-24, Alpha; the research behind it is the
   `.gladdoc` proof of concept: stable random ids, no global counters, one item per line).
   A `.glad` kept in git diffs by lines and merges with plain `git merge` when two people
@@ -525,7 +527,7 @@ merge into a broken file`
     storage as ZIP bytes; nothing but package entries is ever written into the folder.
     Acceptance: `a .glad document's Save as type lists the ZIP and the folder`
     (`packages/artboard/src/export/formats.test.ts`; the shell's filtering is gladdoc.md's), `a design saved as a folder in
-    Chromium holds mimetype, kind, document.json and media and reopens from Recent` (E2E,
+Chromium holds mimetype, kind, document.json and media and reopens from Recent` (E2E,
     `e2e/web/glad-folder.spec.ts`).
 - **Media.** In memory the model keeps `data:` URLs as before; the change is at the file
   boundary. The writer moves every string of the document that is a
@@ -573,19 +575,20 @@ merge into a broken file`
   reads only some of a file must never open it and drop the rest on the next save. So
   `document.json` always carries `schema`, a later format that adds meaning raises it,
   and a reader that meets a schema newer than its own refuses the whole file with
-  "This design was made with a newer GladOffice (file schema N; this version reads 4).
+  "This design was made with a newer GladOffice (file schema N; this version reads 5).
   Update GladOffice to open it." (the open error, the CLI's and the MCP tools' error).
   It is not opened read-only: a refusal is simpler and loses nothing. An older schema
-  is "Not a valid .glad design file: schema is not 4". A field this version does not
-  know in a schema 4 file is refused (Strict fields, above): a new field always comes with a
+  is "Not a valid .glad design file: schema is not 4 or 5". A field this version does not
+  know in a file of its schema (`fonts` in a schema 4 file too) is refused (Strict fields, above): a new field always comes with a
   new schema.
-- **The published JSON Schema** (`gladSchema()`, `/schema/glad.json`, `/schema/glad-4.json`,
+- **The published JSON Schema** (`gladSchema()`, `/schema/glad.json` and `/schema/glad-5.json` for schema 4 and 5,
+  `/schema/glad-4.json` for schema 4 alone;
   architecture.md, Site metadata) describes `document.json`: a video, audio or 3D model's
   `src` is a `media/<16 hex>.<ext>` path or a `data:` URL.
 - **Limits** (quality.md, Malformed files): the package is read through `unzipCapped`, at
   most 20 000 entries, 1 GiB an entry, 2 GiB in all; a file that is not a ZIP, has no
   `mimetype` entry with this type first, or has no `document.json` is refused as "Not a
-  valid .glad design file: …", as are a schema other than 4 and the checks of the document.
+  valid .glad design file: …", as are a schema other than 4 or 5 and the checks of the document.
 - **The repository's own design data stays text** (owner decision, 2026-11-23). The
   template library (`packages/templates/templates/*.json`, its shards and catalog) is not
   `.glad` and keeps its JSON format, its pictures named by `asset:` and served from the

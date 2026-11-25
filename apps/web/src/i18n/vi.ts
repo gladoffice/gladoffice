@@ -714,6 +714,23 @@ export default {
   versionKeepFailed: 'Không thể giữ lại phiên bản của “{name}” trong lịch sử: {error}',
   versionMissing: 'Phiên bản này không còn được lưu trên thiết bị này.',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'Nhúng phông chữ',
+  fontEmbedList: 'Phông chữ cần nhúng',
+  fontEmbedReading: 'Đang đọc phông chữ…',
+  fontEmbedNone: 'Tài liệu này không dùng phông chữ nào có thể hiển thị trong danh sách.',
+  fontEmbedHosted: 'Phông chữ của GladOffice',
+  fontEmbedStored: 'Đã nhúng trong tệp này',
+  fontEmbedDevice: 'Đã cài đặt trên thiết bị này',
+  fontEmbedAllowAccess: 'Cho phép truy cập phông chữ trên thiết bị này',
+  fontEmbedNoBrowserAccess:
+    'Trình duyệt này không đọc được phông chữ đã cài đặt. Hãy dùng Chrome, Edge hoặc ứng dụng dành cho máy tính.',
+  fontEmbedMetricOnly: 'Hiển thị bằng phông chữ tương thích (không nhúng)',
+  fontEmbedMissing: 'Chưa cài đặt trên thiết bị này',
+  fontEmbedFootnote:
+    '* Phông chữ này có lẽ không có giấy phép mở. Bạn có trách nhiệm bảo đảm mình có quyền nhúng phông chữ này.',
+  fontEmbedFootnoteDetails:
+    'Một số phông chữ chỉ cho phép nhúng để xem hoặc không cho phép nhúng. Khi đó, Word và PowerPoint có thể mở tệp ở chế độ chỉ đọc hoặc không dùng phông chữ đó.',
+  fontEmbedSubset: 'Chỉ những ký tự đã dùng',
   inspectDocumentMenu: 'Kiểm tra tài liệu…',
   inspectDocument: 'Kiểm tra tài liệu',
   hiddenDataInspecting: 'Đang tìm dữ liệu ẩn và thông tin cá nhân…',

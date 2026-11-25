@@ -726,6 +726,23 @@ export default {
   versionKeepFailed: 'Не удалось сохранить версию «{name}» в истории: {error}',
   versionMissing: 'Эта версия больше не хранится на этом устройстве.',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'Внедрять шрифты',
+  fontEmbedList: 'Шрифты для внедрения',
+  fontEmbedReading: 'Чтение шрифтов…',
+  fontEmbedNone: 'В документе не используются шрифты, которые можно показать в списке.',
+  fontEmbedHosted: 'Шрифт GladOffice',
+  fontEmbedStored: 'Внедрён в этот файл',
+  fontEmbedDevice: 'Установлен на этом устройстве',
+  fontEmbedAllowAccess: 'Разрешить доступ к шрифтам на этом устройстве',
+  fontEmbedNoBrowserAccess:
+    'Этот браузер не может читать установленные шрифты. Используйте Chrome, Edge или настольное приложение.',
+  fontEmbedMetricOnly: 'Отображается совместимым шрифтом (не внедрён)',
+  fontEmbedMissing: 'Не установлен на этом устройстве',
+  fontEmbedFootnote:
+    '* Вероятно, у этого шрифта нет открытой лицензии. Вы сами должны убедиться, что у вас есть право его внедрять.',
+  fontEmbedFootnoteDetails:
+    'Некоторые шрифты можно внедрять только для просмотра, а некоторые нельзя внедрять совсем. В таких случаях Word и PowerPoint могут открыть файл только для чтения или не использовать шрифт.',
+  fontEmbedSubset: 'Только используемые символы',
   inspectDocumentMenu: 'Проверить документ…',
   inspectDocument: 'Проверка документа',
   hiddenDataInspecting: 'Поиск скрытых и персональных данных…',

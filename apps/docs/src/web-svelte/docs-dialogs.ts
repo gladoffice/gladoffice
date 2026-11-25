@@ -28,6 +28,7 @@ export const docsDialogs = {
   wordCount: lazyPart(() => import('./WordCount.svelte')),
   autoCorrect: lazyPart(() => import('./AutoCorrect.svelte')),
   preferences: lazyPart(() => import('./Preferences.svelte')),
+  documentProperties: lazyPart(() => import('./DocumentProperties.svelte')),
   protect: lazyPart(() => import('./ProtectDialog.svelte')),
   password: lazyPart(() => import('./PasswordDialog.svelte')),
   pageNumberFormat: lazyPart(() => import('./PageNumberFormat.svelte')),

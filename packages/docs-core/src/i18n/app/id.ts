@@ -555,4 +555,23 @@ export const id = {
   appExportEpubCanceled: 'Ekspor EPUB dibatalkan',
   appExportEpubFailed: 'Gagal mengekspor EPUB: {error}',
   appScRegions: 'Beralih antara bilah atas dan editor',
+  appDocPropsMenu: 'Properti dokumen…',
+  appDocPropsTitle: 'Properti dokumen',
+  appFontEmbedOn: 'Sematkan font',
+  appFontEmbedList: 'Font yang akan disematkan',
+  appFontEmbedReading: 'Membaca font…',
+  appFontEmbedNone: 'Dokumen ini tidak menggunakan font yang dapat ditampilkan dalam daftar.',
+  appFontEmbedHosted: 'Font GladOffice',
+  appFontEmbedStored: 'Disematkan dalam file ini',
+  appFontEmbedDevice: 'Terinstal di perangkat ini',
+  appFontEmbedAccess: 'Izinkan akses ke font di perangkat ini',
+  appFontEmbedNoBrowserAccess:
+    'Browser ini tidak dapat membaca font yang terinstal. Gunakan Chrome, Edge, atau aplikasi desktop.',
+  appFontEmbedMetricOnly: 'Ditampilkan dengan font yang kompatibel (tidak disematkan)',
+  appFontEmbedMissing: 'Tidak terinstal di perangkat ini',
+  appFontEmbedStar:
+    '* Font ini kemungkinan tidak berlisensi terbuka. Anda bertanggung jawab memastikan bahwa Anda berhak menyematkannya.',
+  appFontEmbedStarDetails:
+    'Beberapa font hanya boleh disematkan untuk ditampilkan, dan ada yang tidak boleh disematkan sama sekali. Word dan PowerPoint mungkin membuka file dalam mode baca saja atau tidak menggunakan font tersebut.',
+  appFontEmbedSubset: 'Hanya karakter yang digunakan',
 } satisfies Record<keyof typeof zh, string>

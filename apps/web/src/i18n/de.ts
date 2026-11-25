@@ -735,6 +735,23 @@ export default {
     'Eine Version von „{name}“ konnte nicht im Versionsverlauf abgelegt werden: {error}',
   versionMissing: 'Diese Version ist nicht mehr auf diesem Gerät gespeichert.',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'Schriftarten einbetten',
+  fontEmbedList: 'Einzubettende Schriftarten',
+  fontEmbedReading: 'Schriftarten werden ermittelt…',
+  fontEmbedNone: 'Dieses Dokument verwendet keine Schriftarten, die sich auflisten lassen.',
+  fontEmbedHosted: 'GladOffice-Schriftart',
+  fontEmbedStored: 'In dieser Datei eingebettet',
+  fontEmbedDevice: 'Auf diesem Gerät installiert',
+  fontEmbedAllowAccess: 'Zugriff auf die Schriftarten dieses Geräts erlauben',
+  fontEmbedNoBrowserAccess:
+    'Dieser Browser kann installierte Schriftarten nicht lesen. Verwenden Sie Chrome, Edge oder die Desktop-App.',
+  fontEmbedMetricOnly: 'Mit kompatibler Schriftart dargestellt (nicht eingebettet)',
+  fontEmbedMissing: 'Auf diesem Gerät nicht installiert',
+  fontEmbedFootnote:
+    '* Vermutlich keine Schriftart mit offener Lizenz. Sie müssen sicherstellen, dass Sie die Schriftart einbetten dürfen.',
+  fontEmbedFootnoteDetails:
+    'Manche Schriftarten lassen sich nur für die Anzeige oder gar nicht einbetten. Word und PowerPoint öffnen die Datei dann möglicherweise schreibgeschützt oder verwenden die Schriftart nicht.',
+  fontEmbedSubset: 'Nur verwendete Zeichen',
   inspectDocumentMenu: 'Dokument prüfen…',
   inspectDocument: 'Dokument prüfen',
   hiddenDataInspecting: 'Suche nach ausgeblendeten Daten und persönlichen Informationen…',

@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./device": "./src/device.ts",
+    "./device-faces": "./src/device-faces.ts",
     "./urls": "./src/urls.ts",
     "./fallback": "./src/fallback.ts",
     "./metric-compatible": "./src/metric-compatible.ts",
@@ -15,7 +16,10 @@
     "./width": "./src/width.ts",
     "./picture": "./src/picture.ts",
     "./woff2": "./src/woff2.ts",
+    "./embed": "./src/embed/index.ts",
+    "./sfnt": "./src/sfnt.ts",
     "./FontPicker.svelte": "./src/FontPicker.svelte",
+    "./FontEmbedList.svelte": "./src/FontEmbedList.svelte",
     "./hosted/manifest.json": "./hosted/manifest.json",
     "./face-rule": "./src/face-rule.ts",
     "./hosted": "./src/hosted.ts",

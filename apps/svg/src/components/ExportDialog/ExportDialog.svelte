@@ -24,7 +24,10 @@
   import {
     prepareSvgText,
     readTextMode,
+    rememberedFamilies,
+    rememberFamilies,
     saveTextMode,
+    svgFontRows,
     SVG_TEXT_MODES,
     textNodes,
     type PreparedSvgText,
@@ -33,7 +36,9 @@
   import { msg, type TranslationMessage } from '../../i18n'
   import type { Project } from '../../model/types'
   import { getEditor } from '../../store/editor.svelte'
-  import { firstFamily } from '../../utils/text-fonts'
+  import { format as formatString } from '@gladoffice/i18n'
+  import type { EmbedFontRow, FontEmbedSetting } from '@gladoffice/platform/font-embed'
+  import { EMBED_LIST_KEYS, firstFamily, loadFontEmbedList } from '../../utils/text-fonts'
   import { escapeMarkup } from '@gladoffice/platform/escape'
   import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
@@ -220,24 +225,83 @@
     ),
   )
   const hasText = $derived(textKey !== '[]')
-  /** Fonts and outlines per choice and text, loaded once each. */
+  /** Fonts and outlines per choice, text and families kept as names, loaded once each. */
   const preparing = new Map<string, Promise<PreparedSvgText>>()
-  function textFor(mode: SvgTextMode): Promise<PreparedSvgText> | null {
+  function textFor(mode: SvgTextMode, names: string[] = []): Promise<PreparedSvgText> | null {
     if (mode === 'names' || !hasText) return null
-    const key = `${mode}|${textKey}`
+    const key = `${mode}|${textKey}|${JSON.stringify(names)}`
     let prepared = preparing.get(key)
     if (!prepared) {
-      prepared = prepareSvgText(project, mode).catch(() => ({
+      prepared = prepareSvgText(project, mode, names).catch(() => ({
         missing: [...new Set(textNodes(project).map((node) => firstFamily(node.fontFamily)))],
       }))
       preparing.set(key, prepared)
     }
     return prepared
   }
-  let readyText = $state<{ key: string; text: PreparedSvgText } | null>(null)
+  /**
+   * Embed fonts lists the drawing's families (docs/spec/font-embedding.md, 7): the rows per
+   * text, loaded once each; null when the status logic cannot load (every family is carried).
+   */
+  const rowLoads = new Map<string, Promise<EmbedFontRow[] | null>>()
+  function rowsFor(): Promise<EmbedFontRow[] | null> {
+    let rows = rowLoads.get(textKey)
+    if (!rows) {
+      rows = svgFontRows(project)
+      rowLoads.set(textKey, rows)
+    }
+    return rows
+  }
+  /** The checked families; null = the default choice. Remembered per drawing this session. */
+  let families = $state<string[] | null>(untrack(() => rememberedFamilies(project.id)))
+  /** The families the list does not embed: they stay names. */
+  function keptNames(rows: EmbedFontRow[] | null, chosen: string[] | null): string[] {
+    if (!rows) return []
+    const checked = chosen && new Set(chosen)
+    return rows
+      .filter((row) => !(row.selectable && (checked ? checked.has(row.family) : row.checked)))
+      .map((row) => row.family)
+  }
+  /** The SVG tabs' text: Embed fonts waits for the list's rows and leaves out what it keeps. */
+  function svgTextFor(mode: SvgTextMode, chosen = families): Promise<PreparedSvgText> | null {
+    if (mode !== 'embed' || !hasText) return textFor(mode)
+    return rowsFor().then((rows) => textFor('embed', keptNames(rows, chosen))!)
+  }
+  let fontRows = $state<{ key: string; rows: EmbedFontRow[] | null } | null>(null)
   $effect(() => {
-    const key = `${textMode}|${textKey}`
-    const prepared = svgFormat ? textFor(textMode) : null
+    if (!svgFormat || !hasText || textMode !== 'embed') return
+    const key = textKey
+    let live = true
+    void rowsFor().then((rows) => {
+      if (live) fontRows = { key, rows }
+    })
+    return () => {
+      live = false
+    }
+  })
+  /** undefined while the rows are read; null without the list */
+  const listRows = $derived(fontRows?.key === textKey ? fontRows.rows : undefined)
+  const embedding = $derived(
+    listRows ? { rows: listRows, setting: { embed: true, subset: true, families } } : undefined,
+  )
+  function chooseFamilies(setting: FontEmbedSetting) {
+    families = setting.families
+    rememberFamilies(project.id, families)
+  }
+  const embedListT = (source: string, params?: Record<string, string | number>) => {
+    const key = EMBED_LIST_KEYS[source]
+    return key ? t(key, params) : formatString(source, params)
+  }
+  let embedList = $state<ReturnType<typeof loadFontEmbedList>>()
+  $effect(() => {
+    if (listRows?.length) embedList ??= loadFontEmbedList()
+  })
+
+  let readyText = $state<{ key: string; text: PreparedSvgText } | null>(null)
+  const readyKey = () => `${textMode}|${textKey}|${JSON.stringify(families)}`
+  $effect(() => {
+    const key = readyKey()
+    const prepared = svgFormat ? svgTextFor(textMode) : null
     if (!prepared) return
     let live = true
     void prepared.then((text) => {
@@ -248,9 +312,7 @@
     }
   })
   /** The chosen text output once ready; until then the preview shows font names only. */
-  const svgText = $derived(
-    svgFormat && readyText?.key === `${textMode}|${textKey}` ? readyText.text : undefined,
-  )
+  const svgText = $derived(svgFormat && readyText?.key === readyKey() ? readyText.text : undefined)
 
   function chooseTextMode(mode: SvgTextMode) {
     textMode = mode
@@ -322,7 +384,7 @@
   const contents = $derived(contentsWith(svgText))
   /** The SVG as saved or copied: with the chosen fonts or outlines, waited for. */
   async function finalContents(): Promise<string> {
-    const prepared = svgFormat ? textFor(textMode) : null
+    const prepared = svgFormat ? svgTextFor(textMode) : null
     if (format === 'optimized-svg') return optimizedFor((await prepared) ?? undefined)
     return prepared ? contentsWith(await prepared) : contents
   }
@@ -641,6 +703,19 @@
                   >
                 </label>
               {/each}
+              {#if textMode === 'embed' && listRows?.length && embedList}
+                {#await embedList then list}
+                  <div class="export-font-embed">
+                    <list.default
+                      {embedding}
+                      onChange={chooseFamilies}
+                      t={embedListT}
+                      switchRow={false}
+                      subsetOption={false}
+                    />
+                  </div>
+                {/await}
+              {/if}
               {#if svgText?.missing.length}
                 <p class="export-dialog-reason" role="status">
                   {t('export.text.notCarried', { fonts: svgText.missing.join(', ') })}
@@ -672,10 +747,10 @@
               >{format === 'optimized-svg' && !contents
                 ? t('export.preparing')
                 : format !== 'pdf'
-                ? byteSize(size)
-                : pdfSize === null
-                  ? t('export.preparing')
-                  : byteSize(pdfSize)}</output
+                  ? byteSize(size)
+                  : pdfSize === null
+                    ? t('export.preparing')
+                    : byteSize(pdfSize)}</output
             >
           </div>
           {#if lottieFormat && lottieExport.warnings.length > 0}

@@ -61,6 +61,7 @@ import { model3dHost } from './model3d/host'
 // the 3D model library for the island's host context, loaded on use (model3d/host.ts)
 export { pickFromLibrary } from './model3d/host'
 import { ensureDocumentFonts, retryDocumentFonts } from './fonts/loader'
+import { adoptFileFonts } from './fonts/deck-fonts'
 import { loadTextFonts } from './keep/measure'
 
 export { GLADOFFICE_MIME }
@@ -438,6 +439,8 @@ async function openDesign(
   if (context.file) {
     const { readGlad } = await import('./export/glad-package')
     const doc = await readGlad(context.file.bytes)
+    // the file's own fonts, before anything draws (docs/spec/font-embedding.md, 5)
+    await adoptFileFonts(doc)
     // a file saved before decoration kinds existed gets the sure ones
     fillDeco(doc)
     return { doc }
@@ -506,12 +509,29 @@ export async function mountEditor(
     macros ? (await import('@gladoffice/ooxml-repair')).dropMacros(bytes) : bytes
   // Export › PowerPoint of a deck opened from PowerPoint writes onto that file, as Save
   // does: what the editor shows but cannot edit (a chart as a picture) stays what it was
-  const toPptx: EditorConfig['toPptx'] = source
+  const writePptx: EditorConfig['toPptx'] = source
     ? async (doc) => {
         const written = await source.save(doc)
         return { ...written, bytes: await macroFree(written.bytes) }
       }
     : context.toPptx
+  // every PowerPoint write embeds the fonts the document's setting chooses (font-embedding.md)
+  const toPptx: EditorConfig['toPptx'] = writePptx
+    ? async (doc) => {
+        const written = await writePptx(doc)
+        if (!doc.fonts) return written
+        const { pptxWithFonts } = await import('./fonts/embedding')
+        return { ...written, bytes: await pptxWithFonts(written.bytes, doc) }
+      }
+    : undefined
+  /** the document as a .glad file, with the faces its setting chooses */
+  const gladBytes = async (doc: ArtboardDocument) => {
+    const [{ writeGlad }, embedding] = await Promise.all([
+      import('./export/glad-package'),
+      doc.fonts ? import('./fonts/embedding') : undefined,
+    ])
+    return writeGlad(embedding ? await embedding.gladWithFonts(doc) : doc, gladMedia)
+  }
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
   let fileName = opened?.name ?? context.file?.name
@@ -656,11 +676,14 @@ export async function mountEditor(
   }
   return {
     async save(options): Promise<OfficeFile> {
+      // the Save As font choice is the document's before it is encoded (font-embedding.md, 2)
+      if (options?.fonts)
+        (await import('./fonts/embedding')).setFontEmbedSetting(editor, options.fonts)
       const captured = editor.doc.updatedAt
       const background = !!options?.background
       if (source) {
         // with the slides, also while Slide Master view is open
-        const { bytes, skipped } = await source.save(plain(editor.documentNow))
+        const { bytes, skipped } = await toPptx!(plain(editor.documentNow))
         // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
         // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
@@ -690,8 +713,7 @@ export async function mountEditor(
         const kept = format === 'pptx' ? await macroFree(bytes) : bytes
         return { id: fileId, name, bytes: kept, mimeType: pptxType(name), lastModified: Date.now() }
       }
-      const { writeGlad } = await import('./export/glad-package')
-      const bytes = await writeGlad(editor.documentNow, gladMedia)
+      const bytes = await gladBytes(editor.documentNow)
       settle(captured, background)
       return {
         id: fileId,
@@ -704,6 +726,8 @@ export async function mountEditor(
     saveFormats() {
       return source ? pptxSaveFormats(fileName!, convertible, macros) : GLAD_SAVE_FORMATS
     },
+    fontEmbedding: () =>
+      import('./fonts/embedding').then(({ fontEmbedState }) => fontEmbedState(editor)),
     saved(file) {
       fileId = file.id
       fileName = file.name
@@ -847,8 +871,7 @@ export async function mountEditor(
             elements: left.join(', '),
           })
       } else if (format === 'glad' && source) {
-        const { writeGlad } = await import('./export/glad-package')
-        blob = new Blob([(await writeGlad(doc)) as BlobPart], { type: GLADOFFICE_MIME })
+        blob = new Blob([(await gladBytes(doc)) as BlobPart], { type: GLADOFFICE_MIME })
       } else if (format === 'handouts' && resolveKind(doc) === 'deck') {
         blob = await (
           await import('./export/handouts')

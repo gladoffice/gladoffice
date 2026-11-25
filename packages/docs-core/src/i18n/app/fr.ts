@@ -566,4 +566,23 @@ export const fr = {
   appExportEpubCanceled: 'Exportation EPUB annulée',
   appExportEpubFailed: "Échec de l'exportation EPUB : {error}",
   appScRegions: 'Basculer entre la barre supérieure et l’éditeur',
+  appDocPropsMenu: 'Propriétés du document…',
+  appDocPropsTitle: 'Propriétés du document',
+  appFontEmbedOn: 'Incorporer les polices',
+  appFontEmbedList: 'Polices à incorporer',
+  appFontEmbedReading: 'Lecture des polices…',
+  appFontEmbedNone: 'Ce document n’utilise aucune police pouvant être répertoriée.',
+  appFontEmbedHosted: 'Police de GladOffice',
+  appFontEmbedStored: 'Incorporée dans ce fichier',
+  appFontEmbedDevice: 'Installée sur cet appareil',
+  appFontEmbedAccess: 'Autoriser l’accès aux polices de cet appareil',
+  appFontEmbedNoBrowserAccess:
+    'Ce navigateur ne peut pas lire les polices installées. Utilisez Chrome, Edge ou l’application de bureau.',
+  appFontEmbedMetricOnly: 'Affichée avec une police compatible (non incorporée)',
+  appFontEmbedMissing: 'Non installée sur cet appareil',
+  appFontEmbedStar:
+    '* Cette police n’est probablement pas sous licence libre. Il vous revient de vérifier que vous avez le droit de l’incorporer.',
+  appFontEmbedStarDetails:
+    'Certaines polices ne peuvent être incorporées que pour la consultation, ou pas du tout. Word et PowerPoint peuvent alors ouvrir le fichier en lecture seule ou ne pas utiliser la police.',
+  appFontEmbedSubset: 'Uniquement les caractères utilisés',
 } satisfies Record<keyof typeof zh, string>

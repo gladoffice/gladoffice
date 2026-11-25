@@ -69,6 +69,11 @@
               },
             ]
           : []),
+        // the fonts the file embeds (docs/spec/font-embedding.md, 2)
+        {
+          label: t('Document properties…'),
+          onSelect: () => (ui.dialog = 'document-properties'),
+        },
         // a website's title, description, share picture, favicon and language
         ...(resolveKind(editor.doc) === 'site'
           ? [

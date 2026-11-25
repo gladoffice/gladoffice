@@ -13,11 +13,13 @@ describe('pptxSaveFormats', () => {
       id: 'pptm',
       extensions: ['pptm'],
       mimeType: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',
+      fonts: true,
     })
     expect(formats[1]).toEqual({
       id: 'pptx',
       extensions: ['pptx'],
       mimeType: PPTX_MIME,
+      fonts: true,
       notice: 'macros',
     })
     // the converter's types keep their notice and drop the macros too
@@ -39,8 +41,14 @@ describe('pptxSaveFormats', () => {
 describe('.glad Save as type', () => {
   it("a .glad document's Save as type lists the ZIP and the folder", () => {
     expect(GLAD_SAVE_FORMATS).toEqual([
-      { id: 'glad', extensions: ['glad'], mimeType: GLADOFFICE_MIME },
-      { id: 'glad_folder', extensions: ['glad'], mimeType: GLADOFFICE_MIME, folder: true },
+      { id: 'glad', extensions: ['glad'], mimeType: GLADOFFICE_MIME, fonts: true },
+      {
+        id: 'glad_folder',
+        extensions: ['glad'],
+        mimeType: GLADOFFICE_MIME,
+        folder: true,
+        fonts: true,
+      },
     ])
   })
 })

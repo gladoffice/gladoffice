@@ -546,4 +546,23 @@ export const th = {
   appExportEpubCanceled: 'ยกเลิกการส่งออก EPUB แล้ว',
   appExportEpubFailed: 'ส่งออก EPUB ไม่สำเร็จ: {error}',
   appScRegions: 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
+  appDocPropsMenu: 'คุณสมบัติของเอกสาร…',
+  appDocPropsTitle: 'คุณสมบัติของเอกสาร',
+  appFontEmbedOn: 'ฝังฟอนต์',
+  appFontEmbedList: 'ฟอนต์ที่จะฝัง',
+  appFontEmbedReading: 'กำลังอ่านฟอนต์…',
+  appFontEmbedNone: 'เอกสารนี้ไม่ได้ใช้ฟอนต์ที่สามารถแสดงในรายการได้',
+  appFontEmbedHosted: 'ฟอนต์ของ GladOffice',
+  appFontEmbedStored: 'ฝังในไฟล์นี้แล้ว',
+  appFontEmbedDevice: 'ติดตั้งบนอุปกรณ์นี้แล้ว',
+  appFontEmbedAccess: 'อนุญาตให้เข้าถึงฟอนต์บนอุปกรณ์นี้',
+  appFontEmbedNoBrowserAccess:
+    'เบราว์เซอร์นี้อ่านฟอนต์ที่ติดตั้งไว้ไม่ได้ ให้ใช้ Chrome, Edge หรือแอปเดสก์ท็อป',
+  appFontEmbedMetricOnly: 'แสดงด้วยฟอนต์ที่เข้ากันได้ (ไม่ได้ฝัง)',
+  appFontEmbedMissing: 'ไม่ได้ติดตั้งบนอุปกรณ์นี้',
+  appFontEmbedStar:
+    '* ฟอนต์นี้น่าจะไม่มีสัญญาอนุญาตแบบเปิด คุณมีหน้าที่ตรวจสอบว่าคุณมีสิทธิ์ฝังฟอนต์นี้',
+  appFontEmbedStarDetails:
+    'ฟอนต์บางแบบอนุญาตให้ฝังเพื่อดูเท่านั้นหรือไม่อนุญาตให้ฝังเลย ในกรณีนี้ Word และ PowerPoint อาจเปิดไฟล์ในโหมดอ่านอย่างเดียวหรือไม่ใช้ฟอนต์นั้น',
+  appFontEmbedSubset: 'เฉพาะอักขระที่ใช้',
 } satisfies Record<keyof typeof zh, string>

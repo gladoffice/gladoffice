@@ -365,6 +365,20 @@ export default {
   'export.text.names': 'أسماء الخطوط فقط',
   'export.text.namesHint': 'أصغر حجم للملف. قد يبدو مختلفًا حيث يكون الخط غير متوفر.',
   'export.text.notCarried': 'بقيت كأسماء خطوط، لذا قد تعرض الأجهزة الأخرى خطًا مختلفًا: {fonts}',
+  'fontEmbed.list': 'الخطوط المراد تضمينها',
+  'fontEmbed.reading': 'جارٍ قراءة الخطوط…',
+  'fontEmbed.none': 'لا يستخدم هذا المستند أي خطوط يمكن إدراجها في القائمة.',
+  'fontEmbed.hosted': 'خط من GladOffice',
+  'fontEmbed.stored': 'مضمّن في هذا الملف',
+  'fontEmbed.device': 'مثبّت على هذا الجهاز',
+  'fontEmbed.allowAccess': 'السماح بالوصول إلى خطوط هذا الجهاز',
+  'fontEmbed.noBrowserAccess':
+    'لا يستطيع هذا المتصفح قراءة الخطوط المثبّتة. استخدم Chrome أو Edge أو تطبيق سطح المكتب.',
+  'fontEmbed.metricOnly': 'يُعرض بخط متوافق (غير مضمّن)',
+  'fontEmbed.missing': 'غير مثبّت على هذا الجهاز',
+  'fontEmbed.star': '* هذا الخط على الأرجح ليس بترخيص مفتوح. عليك التأكد من أن لديك إذنًا بتضمينه.',
+  'fontEmbed.starDetails':
+    'تسمح بعض الخطوط بالتضمين للعرض فقط، وبعضها لا يسمح به إطلاقًا. قد يفتح Word وPowerPoint الملف للقراءة فقط أو لا يستخدمان الخط.',
 
   'toast.openFailed': 'تعذّر فتح هذا الملف.',
   'toast.importLottieFailed': 'تعذّر استيراد ملف Lottie هذا.',

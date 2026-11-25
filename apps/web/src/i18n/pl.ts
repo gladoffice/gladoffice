@@ -723,6 +723,23 @@ export default {
   versionKeepFailed: 'Nie udało się zachować wersji dokumentu „{name}” w historii: {error}',
   versionMissing: 'Ta wersja nie jest już przechowywana na tym urządzeniu.',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'Osadź czcionki',
+  fontEmbedList: 'Czcionki do osadzenia',
+  fontEmbedReading: 'Odczytywanie czcionek…',
+  fontEmbedNone: 'Ten dokument nie używa czcionek, które można wyświetlić na liście.',
+  fontEmbedHosted: 'Czcionka GladOffice',
+  fontEmbedStored: 'Osadzona w tym pliku',
+  fontEmbedDevice: 'Zainstalowana na tym urządzeniu',
+  fontEmbedAllowAccess: 'Zezwól na dostęp do czcionek na tym urządzeniu',
+  fontEmbedNoBrowserAccess:
+    'Ta przeglądarka nie może odczytać zainstalowanych czcionek. Użyj Chrome, Edge lub aplikacji komputerowej.',
+  fontEmbedMetricOnly: 'Wyświetlana przy użyciu zgodnej czcionki (nieosadzona)',
+  fontEmbedMissing: 'Niezainstalowana na tym urządzeniu',
+  fontEmbedFootnote:
+    '* Ta czcionka prawdopodobnie nie ma otwartej licencji. Odpowiadasz za to, by mieć prawo do jej osadzenia.',
+  fontEmbedFootnoteDetails:
+    'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
+  fontEmbedSubset: 'Tylko użyte znaki',
   inspectDocumentMenu: 'Inspekcja dokumentu…',
   inspectDocument: 'Inspekcja dokumentu',
   hiddenDataInspecting: 'Wyszukiwanie ukrytych danych i informacji osobistych…',

@@ -711,6 +711,23 @@ export default {
   versionKeepFailed: '“{name}” का एक वर्शन इतिहास में नहीं रखा जा सका: {error}',
   versionMissing: 'यह वर्शन अब इस डिवाइस पर मौजूद नहीं है।',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'फ़ॉन्ट एम्बेड करें',
+  fontEmbedList: 'एम्बेड करने के लिए फ़ॉन्ट',
+  fontEmbedReading: 'फ़ॉन्ट पढ़े जा रहे हैं…',
+  fontEmbedNone: 'इस दस्तावेज़ में ऐसा कोई फ़ॉन्ट इस्तेमाल नहीं हुआ जिसे सूची में दिखाया जा सके।',
+  fontEmbedHosted: 'GladOffice का फ़ॉन्ट',
+  fontEmbedStored: 'इस फ़ाइल में एम्बेड है',
+  fontEmbedDevice: 'इस डिवाइस पर इंस्टॉल है',
+  fontEmbedAllowAccess: 'इस डिवाइस के फ़ॉन्ट तक पहुँच की अनुमति दें',
+  fontEmbedNoBrowserAccess:
+    'यह ब्राउज़र इंस्टॉल किए गए फ़ॉन्ट नहीं पढ़ सकता। Chrome, Edge या डेस्कटॉप ऐप इस्तेमाल करें।',
+  fontEmbedMetricOnly: 'संगत फ़ॉन्ट में दिखाया गया (एम्बेड नहीं किया गया)',
+  fontEmbedMissing: 'इस डिवाइस पर इंस्टॉल नहीं है',
+  fontEmbedFootnote:
+    '* शायद इस फ़ॉन्ट का लाइसेंस ओपन नहीं है। इसे एम्बेड करने की अनुमति सुनिश्चित करना आपकी ज़िम्मेदारी है।',
+  fontEmbedFootnoteDetails:
+    'कुछ फ़ॉन्ट सिर्फ़ देखने के लिए एम्बेड किए जा सकते हैं, और कुछ बिल्कुल नहीं। ऐसे में हो सकता है कि Word और PowerPoint फ़ाइल को सिर्फ़ पढ़ने के लिए खोलें या उस फ़ॉन्ट का इस्तेमाल न करें।',
+  fontEmbedSubset: 'केवल उपयोग किए गए वर्ण',
   inspectDocumentMenu: 'दस्तावेज़ की जाँच करें…',
   inspectDocument: 'दस्तावेज़ की जाँच',
   hiddenDataInspecting: 'छिपे हुए डेटा और व्यक्तिगत जानकारी की तलाश जारी है…',

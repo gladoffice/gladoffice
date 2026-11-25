@@ -694,6 +694,23 @@ export default {
   versionKeepFailed: 'לא ניתן לשמור גרסה של “{name}” בהיסטוריית הגרסאות: {error}',
   versionMissing: 'הגרסה הזאת כבר לא שמורה במכשיר הזה.',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'הטבעת גופנים',
+  fontEmbedList: 'גופנים להטבעה',
+  fontEmbedReading: 'קריאת גופנים…',
+  fontEmbedNone: 'המסמך לא משתמש בגופנים שאפשר להציג ברשימה.',
+  fontEmbedHosted: 'גופן של GladOffice',
+  fontEmbedStored: 'מוטבע בקובץ זה',
+  fontEmbedDevice: 'מותקן במכשיר זה',
+  fontEmbedAllowAccess: 'אפשרו גישה לגופנים במכשיר זה',
+  fontEmbedNoBrowserAccess:
+    'דפדפן זה לא יכול לקרוא גופנים מותקנים. השתמשו ב־Chrome, ב־Edge או ביישום למחשב.',
+  fontEmbedMetricOnly: 'מוצג בגופן תואם (לא הוטבע)',
+  fontEmbedMissing: 'לא מותקן במכשיר זה',
+  fontEmbedFootnote:
+    '* סביר שלגופן הזה אין רישיון פתוח. באחריותכם לוודא שיש לכם הרשאה להטביע אותו.',
+  fontEmbedFootnoteDetails:
+    'גופנים מסוימים מאפשרים הטבעה לצפייה בלבד או אינם מאפשרים הטבעה כלל. במקרים כאלה Word ו־PowerPoint עשויים לפתוח את הקובץ לקריאה בלבד או לא להשתמש בגופן.',
+  fontEmbedSubset: 'רק התווים שבשימוש',
   inspectDocumentMenu: 'בדיקת מסמך…',
   inspectDocument: 'בדיקת מסמך',
   hiddenDataInspecting: 'מחפש נתונים מוסתרים ומידע אישי…',

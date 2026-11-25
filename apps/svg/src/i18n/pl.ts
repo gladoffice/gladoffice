@@ -374,6 +374,21 @@ export default {
   'export.text.namesHint': 'Najmniejszy plik. Tam, gdzie brakuje czcionki, może wyglądać inaczej.',
   'export.text.notCarried':
     'Zachowano jako nazwy czcionek, więc inne urządzenia mogą wyświetlać inną czcionkę: {fonts}',
+  'fontEmbed.list': 'Czcionki do osadzenia',
+  'fontEmbed.reading': 'Odczytywanie czcionek…',
+  'fontEmbed.none': 'Ten dokument nie używa czcionek, które można wyświetlić na liście.',
+  'fontEmbed.hosted': 'Czcionka GladOffice',
+  'fontEmbed.stored': 'Osadzona w tym pliku',
+  'fontEmbed.device': 'Zainstalowana na tym urządzeniu',
+  'fontEmbed.allowAccess': 'Zezwól na dostęp do czcionek na tym urządzeniu',
+  'fontEmbed.noBrowserAccess':
+    'Ta przeglądarka nie może odczytać zainstalowanych czcionek. Użyj Chrome, Edge lub aplikacji komputerowej.',
+  'fontEmbed.metricOnly': 'Wyświetlana przy użyciu zgodnej czcionki (nieosadzona)',
+  'fontEmbed.missing': 'Niezainstalowana na tym urządzeniu',
+  'fontEmbed.star':
+    '* Ta czcionka prawdopodobnie nie ma otwartej licencji. Odpowiadasz za to, by mieć prawo do jej osadzenia.',
+  'fontEmbed.starDetails':
+    'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
 
   'toast.openFailed': 'Nie udało się otworzyć tego pliku.',
   'toast.importLottieFailed': 'Nie udało się zaimportować tego pliku Lottie.',

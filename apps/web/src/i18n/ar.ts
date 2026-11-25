@@ -706,6 +706,23 @@ export default {
   versionKeepFailed: 'تعذّر الاحتفاظ بإصدار من «{name}» في محفوظات الإصدارات: {error}',
   versionMissing: 'لم يعد هذا الإصدار محفوظًا على هذا الجهاز.',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'تضمين الخطوط',
+  fontEmbedList: 'الخطوط المراد تضمينها',
+  fontEmbedReading: 'جارٍ قراءة الخطوط…',
+  fontEmbedNone: 'لا يستخدم هذا المستند أي خطوط يمكن إدراجها في القائمة.',
+  fontEmbedHosted: 'خط من GladOffice',
+  fontEmbedStored: 'مضمّن في هذا الملف',
+  fontEmbedDevice: 'مثبّت على هذا الجهاز',
+  fontEmbedAllowAccess: 'السماح بالوصول إلى خطوط هذا الجهاز',
+  fontEmbedNoBrowserAccess:
+    'لا يستطيع هذا المتصفح قراءة الخطوط المثبّتة. استخدم Chrome أو Edge أو تطبيق سطح المكتب.',
+  fontEmbedMetricOnly: 'يُعرض بخط متوافق (غير مضمّن)',
+  fontEmbedMissing: 'غير مثبّت على هذا الجهاز',
+  fontEmbedFootnote:
+    '* هذا الخط على الأرجح ليس بترخيص مفتوح. عليك التأكد من أن لديك إذنًا بتضمينه.',
+  fontEmbedFootnoteDetails:
+    'تسمح بعض الخطوط بالتضمين للعرض فقط، وبعضها لا يسمح به إطلاقًا. قد يفتح Word وPowerPoint الملف للقراءة فقط أو لا يستخدمان الخط.',
+  fontEmbedSubset: 'الأحرف المستخدمة فقط',
   inspectDocumentMenu: 'فحص المستند…',
   inspectDocument: 'فحص المستند',
   hiddenDataInspecting: 'يجري البحث عن البيانات المخفية والمعلومات الشخصية…',

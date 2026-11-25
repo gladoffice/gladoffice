@@ -2893,4 +2893,24 @@ export default {
   'Status bar': 'شريط الحالة',
   'Side panel': 'اللوحة الجانبية',
   'Move between the top bar and the editor': 'التنقّل بين الشريط العلوي والمحرر',
+  'Document properties…': 'خصائص المستند…',
+  'Document properties': 'خصائص المستند',
+  Fonts: 'الخطوط',
+  'Embed fonts': 'تضمين الخطوط',
+  'Fonts to embed': 'الخطوط المراد تضمينها',
+  'Reading the fonts…': 'جارٍ قراءة الخطوط…',
+  'This document uses no fonts that can be listed.':
+    'لا يستخدم هذا المستند أي خطوط يمكن إدراجها في القائمة.',
+  'GladOffice font': 'خط من GladOffice',
+  'Embedded in this file': 'مضمّن في هذا الملف',
+  "Allow access to this device's fonts": 'السماح بالوصول إلى خطوط هذا الجهاز',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'لا يستطيع هذا المتصفح قراءة الخطوط المثبّتة. استخدم Chrome أو Edge أو تطبيق سطح المكتب.',
+  'Drawn with a compatible font; not embedded': 'يُعرض بخط متوافق (غير مضمّن)',
+  'Not installed on this device': 'غير مثبّت على هذا الجهاز',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* هذا الخط على الأرجح ليس بترخيص مفتوح. عليك التأكد من أن لديك إذنًا بتضمينه.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'تسمح بعض الخطوط بالتضمين للعرض فقط، وبعضها لا يسمح به إطلاقًا. قد يفتح Word وPowerPoint الملف للقراءة فقط أو لا يستخدمان الخط.',
+  'Only the characters used': 'الأحرف المستخدمة فقط',
 } satisfies Record<MessageKey, string>

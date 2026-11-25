@@ -96,6 +96,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/sha256',
   '@gladoffice/platform/unzip-capped',
   '@gladoffice/platform/zip-head',
+  // the font-embedding types and their setting comparison (docs/spec/font-embedding.md)
+  '@gladoffice/platform/font-embed',
   '@gladoffice/platform/json-lines',
   // the React-free subpaths of @gladoffice/ui (React-free subpaths of `@gladoffice/ui`)
   '@gladoffice/ui/color',

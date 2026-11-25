@@ -2974,4 +2974,25 @@ export default {
   'Status bar': 'Pasek stanu',
   'Side panel': 'Panel boczny',
   'Move between the top bar and the editor': 'Przełącz się między górnym paskiem a edytorem',
+  'Document properties…': 'Właściwości dokumentu…',
+  'Document properties': 'Właściwości dokumentu',
+  Fonts: 'Czcionki',
+  'Embed fonts': 'Osadź czcionki',
+  'Fonts to embed': 'Czcionki do osadzenia',
+  'Reading the fonts…': 'Odczytywanie czcionek…',
+  'This document uses no fonts that can be listed.':
+    'Ten dokument nie używa czcionek, które można wyświetlić na liście.',
+  'GladOffice font': 'Czcionka GladOffice',
+  'Embedded in this file': 'Osadzona w tym pliku',
+  "Allow access to this device's fonts": 'Zezwól na dostęp do czcionek na tym urządzeniu',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'Ta przeglądarka nie może odczytać zainstalowanych czcionek. Użyj Chrome, Edge lub aplikacji komputerowej.',
+  'Drawn with a compatible font; not embedded':
+    'Wyświetlana przy użyciu zgodnej czcionki (nieosadzona)',
+  'Not installed on this device': 'Niezainstalowana na tym urządzeniu',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* Ta czcionka prawdopodobnie nie ma otwartej licencji. Odpowiadasz za to, by mieć prawo do jej osadzenia.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
+  'Only the characters used': 'Tylko użyte znaki',
 } satisfies Record<MessageKey, string>

@@ -370,6 +370,21 @@ export default {
   'export.text.namesHint': 'File terkecil. Bisa tampak berbeda jika font tidak ada.',
   'export.text.notCarried':
     'Disimpan sebagai nama font, sehingga perangkat lain mungkin menampilkan font yang berbeda: {fonts}',
+  'fontEmbed.list': 'Font yang akan disematkan',
+  'fontEmbed.reading': 'Membaca font…',
+  'fontEmbed.none': 'Dokumen ini tidak menggunakan font yang dapat ditampilkan dalam daftar.',
+  'fontEmbed.hosted': 'Font GladOffice',
+  'fontEmbed.stored': 'Disematkan dalam file ini',
+  'fontEmbed.device': 'Terinstal di perangkat ini',
+  'fontEmbed.allowAccess': 'Izinkan akses ke font di perangkat ini',
+  'fontEmbed.noBrowserAccess':
+    'Browser ini tidak dapat membaca font yang terinstal. Gunakan Chrome, Edge, atau aplikasi desktop.',
+  'fontEmbed.metricOnly': 'Ditampilkan dengan font yang kompatibel (tidak disematkan)',
+  'fontEmbed.missing': 'Tidak terinstal di perangkat ini',
+  'fontEmbed.star':
+    '* Font ini kemungkinan tidak berlisensi terbuka. Anda bertanggung jawab memastikan bahwa Anda berhak menyematkannya.',
+  'fontEmbed.starDetails':
+    'Beberapa font hanya boleh disematkan untuk ditampilkan, dan ada yang tidak boleh disematkan sama sekali. Word dan PowerPoint mungkin membuka file dalam mode baca saja atau tidak menggunakan font tersebut.',
 
   'toast.openFailed': 'Tidak dapat membuka file tersebut.',
   'toast.importLottieFailed': 'Tidak dapat mengimpor file Lottie tersebut.',

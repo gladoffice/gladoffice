@@ -2979,4 +2979,24 @@ export default {
   'Status bar': 'Bar status',
   'Side panel': 'Panel sisi',
   'Move between the top bar and the editor': 'Beralih antara bar atas dengan editor',
+  'Document properties…': 'Sifat dokumen…',
+  'Document properties': 'Sifat dokumen',
+  Fonts: 'Fon',
+  'Embed fonts': 'Benamkan fon',
+  'Fonts to embed': 'Fon untuk dibenamkan',
+  'Reading the fonts…': 'Membaca fon…',
+  'This document uses no fonts that can be listed.':
+    'Dokumen ini tidak menggunakan sebarang fon yang boleh disenaraikan.',
+  'GladOffice font': 'Fon GladOffice',
+  'Embedded in this file': 'Dibenamkan dalam fail ini',
+  "Allow access to this device's fonts": 'Benarkan akses kepada fon pada peranti ini',
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    'Pelayar ini tidak dapat membaca fon yang dipasang. Gunakan Chrome, Edge atau aplikasi desktop.',
+  'Drawn with a compatible font; not embedded': 'Dipaparkan dengan fon serasi (tidak dibenamkan)',
+  'Not installed on this device': 'Tidak dipasang pada peranti ini',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* Fon ini mungkin tidak berlesen terbuka. Anda bertanggungjawab memastikan anda berhak membenamkannya.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'Sesetengah fon hanya boleh dibenamkan untuk paparan, manakala yang lain langsung tidak boleh dibenamkan. Word dan PowerPoint mungkin membuka fail dalam mod baca sahaja atau tidak menggunakan fon itu.',
+  'Only the characters used': 'Aksara yang digunakan sahaja',
 } satisfies Record<MessageKey, string>

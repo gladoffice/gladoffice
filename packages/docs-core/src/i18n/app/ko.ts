@@ -575,4 +575,23 @@ export const ko = {
   appExportEpubCanceled: 'EPUB 내보내기를 취소했습니다',
   appExportEpubFailed: 'EPUB 내보내기 실패: {error}',
   appScRegions: '상단 표시줄과 편집기 사이에서 포커스 이동',
+  appDocPropsMenu: '문서 속성…',
+  appDocPropsTitle: '문서 속성',
+  appFontEmbedOn: '글꼴 포함',
+  appFontEmbedList: '포함할 글꼴',
+  appFontEmbedReading: '글꼴을 읽는 중…',
+  appFontEmbedNone: '이 문서에는 목록에 표시할 수 있는 글꼴이 없습니다.',
+  appFontEmbedHosted: 'GladOffice 글꼴',
+  appFontEmbedStored: '이 파일에 포함됨',
+  appFontEmbedDevice: '이 기기에 설치됨',
+  appFontEmbedAccess: '이 기기의 글꼴에 대한 액세스 허용',
+  appFontEmbedNoBrowserAccess:
+    '이 브라우저에서는 설치된 글꼴을 읽을 수 없습니다. Chrome, Edge 또는 데스크톱 앱을 사용하세요.',
+  appFontEmbedMetricOnly: '호환 글꼴로 표시됨(포함되지 않음)',
+  appFontEmbedMissing: '이 기기에 설치되지 않음',
+  appFontEmbedStar:
+    '* 오픈 라이선스 글꼴이 아닐 가능성이 큽니다. 글꼴을 포함할 권한이 있는지 직접 확인해야 합니다.',
+  appFontEmbedStarDetails:
+    '일부 글꼴은 보기 전용으로만 포함할 수 있거나 아예 포함할 수 없습니다. 이 경우 Word와 PowerPoint에서 파일을 읽기 전용으로 열거나 해당 글꼴을 사용하지 않을 수 있습니다.',
+  appFontEmbedSubset: '사용된 문자만',
 } satisfies Record<keyof typeof zh, string>

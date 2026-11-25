@@ -720,6 +720,23 @@ export default {
   versionKeepFailed: 'Verzi dokumentu „{name}“ se nepodařilo uchovat v historii: {error}',
   versionMissing: 'Tato verze už na tomto zařízení není uložená.',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'Vložit písma',
+  fontEmbedList: 'Písma k vložení',
+  fontEmbedReading: 'Načítání písem…',
+  fontEmbedNone: 'Dokument nepoužívá žádná písma, která lze zobrazit v seznamu.',
+  fontEmbedHosted: 'Písmo GladOffice',
+  fontEmbedStored: 'Vloženo do tohoto souboru',
+  fontEmbedDevice: 'Nainstalováno na tomto zařízení',
+  fontEmbedAllowAccess: 'Povolit přístup k písmům na tomto zařízení',
+  fontEmbedNoBrowserAccess:
+    'Tento prohlížeč neumí číst nainstalovaná písma. Použijte Chrome, Edge nebo aplikaci pro počítač.',
+  fontEmbedMetricOnly: 'Zobrazeno kompatibilním písmem (nevloženo)',
+  fontEmbedMissing: 'Na tomto zařízení není nainstalováno',
+  fontEmbedFootnote:
+    '* Písmo pravděpodobně nemá otevřenou licenci. Ověřit si, že ho smíte vložit, je na vás.',
+  fontEmbedFootnoteDetails:
+    'Některá písma lze vložit jen pro zobrazení, jiná vůbec. Word a PowerPoint pak mohou soubor otevřít jen pro čtení nebo písmo nepoužít.',
+  fontEmbedSubset: 'Pouze použité znaky',
   inspectDocumentMenu: 'Zkontrolovat dokument…',
   inspectDocument: 'Kontrola dokumentu',
   hiddenDataInspecting: 'Vyhledávají se skrytá data a osobní údaje…',

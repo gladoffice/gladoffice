@@ -542,4 +542,22 @@ export const ar = {
   appExportEpubCanceled: 'تم إلغاء تصدير EPUB',
   appExportEpubFailed: 'فشل تصدير EPUB: {error}',
   appScRegions: 'التنقّل بين الشريط العلوي والمحرر',
+  appDocPropsMenu: 'خصائص المستند…',
+  appDocPropsTitle: 'خصائص المستند',
+  appFontEmbedOn: 'تضمين الخطوط',
+  appFontEmbedList: 'الخطوط المراد تضمينها',
+  appFontEmbedReading: 'جارٍ قراءة الخطوط…',
+  appFontEmbedNone: 'لا يستخدم هذا المستند أي خطوط يمكن إدراجها في القائمة.',
+  appFontEmbedHosted: 'خط من GladOffice',
+  appFontEmbedStored: 'مضمّن في هذا الملف',
+  appFontEmbedDevice: 'مثبّت على هذا الجهاز',
+  appFontEmbedAccess: 'السماح بالوصول إلى خطوط هذا الجهاز',
+  appFontEmbedNoBrowserAccess:
+    'لا يستطيع هذا المتصفح قراءة الخطوط المثبّتة. استخدم Chrome أو Edge أو تطبيق سطح المكتب.',
+  appFontEmbedMetricOnly: 'يُعرض بخط متوافق (غير مضمّن)',
+  appFontEmbedMissing: 'غير مثبّت على هذا الجهاز',
+  appFontEmbedStar: '* هذا الخط على الأرجح ليس بترخيص مفتوح. عليك التأكد من أن لديك إذنًا بتضمينه.',
+  appFontEmbedStarDetails:
+    'تسمح بعض الخطوط بالتضمين للعرض فقط، وبعضها لا يسمح به إطلاقًا. قد يفتح Word وPowerPoint الملف للقراءة فقط أو لا يستخدمان الخط.',
+  appFontEmbedSubset: 'الأحرف المستخدمة فقط',
 } satisfies Record<keyof typeof zh, string>

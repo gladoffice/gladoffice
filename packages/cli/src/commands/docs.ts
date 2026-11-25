@@ -3,6 +3,7 @@
 import type { CommandDef } from '../registry'
 import { FAIL_ON_OPTION } from '../check'
 import { BATCH_OPTIONS } from '../batch'
+import { EMBED_FONTS_OPTION } from '../embed-fonts'
 
 export const docsCommand: CommandDef = {
   name: 'docs',
@@ -69,6 +70,7 @@ export const docsCommand: CommandDef = {
     },
     ...BATCH_OPTIONS,
     { name: 'out', value: 'path', description: 'apply: write here instead of in place' },
+    { ...EMBED_FONTS_OPTION, description: `apply: ${EMBED_FONTS_OPTION.description}` },
     {
       name: 'force',
       description:

@@ -733,6 +733,23 @@ export default {
     'Impossible de conserver une version de « {name} » dans l’historique : {error}',
   versionMissing: 'Cette version n’est plus stockée sur cet appareil.',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'Incorporer les polices',
+  fontEmbedList: 'Polices à incorporer',
+  fontEmbedReading: 'Lecture des polices…',
+  fontEmbedNone: 'Ce document n’utilise aucune police pouvant être répertoriée.',
+  fontEmbedHosted: 'Police de GladOffice',
+  fontEmbedStored: 'Incorporée dans ce fichier',
+  fontEmbedDevice: 'Installée sur cet appareil',
+  fontEmbedAllowAccess: 'Autoriser l’accès aux polices de cet appareil',
+  fontEmbedNoBrowserAccess:
+    'Ce navigateur ne peut pas lire les polices installées. Utilisez Chrome, Edge ou l’application de bureau.',
+  fontEmbedMetricOnly: 'Affichée avec une police compatible (non incorporée)',
+  fontEmbedMissing: 'Non installée sur cet appareil',
+  fontEmbedFootnote:
+    '* Cette police n’est probablement pas sous licence libre. Il vous revient de vérifier que vous avez le droit de l’incorporer.',
+  fontEmbedFootnoteDetails:
+    'Certaines polices ne peuvent être incorporées que pour la consultation, ou pas du tout. Word et PowerPoint peuvent alors ouvrir le fichier en lecture seule ou ne pas utiliser la police.',
+  fontEmbedSubset: 'Uniquement les caractères utilisés',
   inspectDocumentMenu: 'Inspecter le document…',
   inspectDocument: 'Inspecter le document',
   hiddenDataInspecting: 'Recherche de données masquées et d’informations personnelles…',

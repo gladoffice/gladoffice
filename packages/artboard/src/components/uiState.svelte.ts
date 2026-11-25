@@ -22,6 +22,8 @@ type EditorDialog =
   | 'background-music'
   | 'edit-picture'
   | 'site-settings'
+  /** File › Document properties… (docs/spec/font-embedding.md, 2) */
+  | 'document-properties'
   | null
 
 /** how the AI's export_video sets the Export dialog (docs/spec/video.md, 6); the user presses Export */

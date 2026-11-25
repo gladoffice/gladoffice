@@ -579,4 +579,23 @@ export const ja = {
   appExportEpubCanceled: 'EPUBのエクスポートをキャンセルしました',
   appExportEpubFailed: 'EPUBのエクスポートに失敗しました: {error}',
   appScRegions: '上部バーとエディターの間でフォーカスを移動',
+  appDocPropsMenu: '文書のプロパティ…',
+  appDocPropsTitle: '文書のプロパティ',
+  appFontEmbedOn: 'フォントを埋め込む',
+  appFontEmbedList: '埋め込むフォント',
+  appFontEmbedReading: 'フォントを読み込んでいます…',
+  appFontEmbedNone: 'この文書では、一覧に表示できるフォントは使用されていません。',
+  appFontEmbedHosted: 'GladOfficeのフォント',
+  appFontEmbedStored: 'このファイルに埋め込み済み',
+  appFontEmbedDevice: 'このデバイスにインストール済み',
+  appFontEmbedAccess: 'このデバイスのフォントへのアクセスを許可',
+  appFontEmbedNoBrowserAccess:
+    'このブラウザーではインストール済みのフォントを読み取れません。Chrome、Edge、またはデスクトップアプリを使用してください。',
+  appFontEmbedMetricOnly: '互換フォントで表示（埋め込みなし）',
+  appFontEmbedMissing: 'このデバイスに未インストール',
+  appFontEmbedStar:
+    '* オープンライセンスのフォントではない可能性があります。埋め込みが許可されているか、ご自身で確認してください。',
+  appFontEmbedStarDetails:
+    'フォントによっては、閲覧用にしか埋め込めないものや、埋め込み自体ができないものがあります。その場合、WordやPowerPointはファイルを読み取り専用で開くか、そのフォントを使用しないことがあります。',
+  appFontEmbedSubset: '使用されている文字のみ',
 } satisfies Record<keyof typeof zh, string>
