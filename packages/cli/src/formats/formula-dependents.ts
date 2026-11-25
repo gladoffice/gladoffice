@@ -31,21 +31,50 @@ export const cellKey = (c: SheetCell) => `${c.sheetName} ${c.row} ${c.column}`
 /** Functions whose references are computed at run time: the text does not name them. */
 const DYNAMIC_REFERENCE = /\b(?:INDIRECT|OFFSET)\s*\(/i
 
+/** `Jan:Mar!` or `'Q1 Jan:Q1 Mar'!`: a 3D reference's sheet span (a sheet name never holds a colon). */
+const THREE_D_SPAN =
+  "(?<![\\p{L}\\p{N}_.$'!:])(?:'(?:[^'!]|'')*:(?:[^'!]|'')*'|[\\p{L}_][\\p{L}\\p{N}_.]*:[\\p{L}_][\\p{L}\\p{N}_.]*)!"
+/** A 3D reference to a cell or a range of cells. */
+const THREE_D_REFERENCE = new RegExp(
+  `${THREE_D_SPAN}(\\$?[A-Z]{1,3}\\$?[0-9]+(?::\\$?[A-Z]{1,3}\\$?[0-9]+)?)(?![0-9\\p{L}_(])`,
+  'gu',
+)
+
+/** `[1]Rates!B2` or `'[1]Price list'!$A:$B`: a reference to another workbook. */
+const EXTERNAL_REFERENCE = new RegExp(
+  "(?:'\\[\\d+\\](?:[^']|'')*'|\\[\\d+\\][\\p{L}_][\\p{L}\\p{N}_.]*)!\\$?[A-Z]{1,3}\\$?[0-9]*(?::\\$?[A-Z]{1,3}\\$?[0-9]*)?(?![0-9\\p{L}_(])",
+  'gu',
+)
+
+/** The formula's text outside string literals. */
+const code = (formula: string) =>
+  formula
+    .replace(/^=/, '')
+    .split('"')
+    .filter((_, i) => i % 2 === 0)
+
 /**
  * The references a formula names, or null when it reaches cells the text does
- * not spell out: defined names, table or external references, 3D references,
- * INDIRECT and OFFSET.
+ * not spell out: defined names, table references, INDIRECT and OFFSET. A 3D
+ * reference counts on every sheet; another workbook's cells are not this one's.
  */
-function references(formula: string): { qualifier?: string; area: Area }[] | null {
-  const refs: { qualifier?: string; area: Area }[] = []
-  const segments = formula.replace(/^=/, '').split('"')
-  for (let i = 0; i < segments.length; i += 2) {
-    const code = segments[i] ?? ''
-    if (code.includes('[') || DYNAMIC_REFERENCE.test(code)) return null
-    const rest = code.replace(FORMULA_REFERENCE_PATTERN, (_all, lead: string, q, token: string) => {
-      refs.push({ ...(q ? { qualifier: q as string } : {}), area: toArea(token) })
-      return `${lead} `
-    })
+function references(
+  formula: string,
+): { qualifier?: string; allSheets?: true; area: Area }[] | null {
+  const refs: { qualifier?: string; allSheets?: true; area: Area }[] = []
+  for (const segment of code(formula)) {
+    // another workbook's cells: no edit of this one changes them
+    const local = segment.replace(EXTERNAL_REFERENCE, ' ')
+    if (local.includes('[') || DYNAMIC_REFERENCE.test(local)) return null
+    const rest = local
+      .replace(THREE_D_REFERENCE, (_all, token: string) => {
+        refs.push({ allSheets: true, area: toArea(token) })
+        return ' '
+      })
+      .replace(FORMULA_REFERENCE_PATTERN, (_all, lead: string, q, token: string) => {
+        refs.push({ ...(q ? { qualifier: q as string } : {}), area: toArea(token) })
+        return `${lead} `
+      })
     // an identifier left over that is not a function call is a name the text cannot resolve
     for (const m of rest.matchAll(/[\p{L}_][\p{L}\p{N}_.]*/gu)) {
       if (m.index > 0 && /[\p{L}\p{N}_.$'!#]/u.test(rest[m.index - 1] ?? '')) continue
@@ -147,10 +176,12 @@ export function changedFormulas(
       yield true
       return
     }
-    for (const { qualifier, area } of refs) {
-      const targets = qualifier
-        ? sheets.filter((s) => qualifierMatches(qualifier, renames[s] ?? s))
-        : [cell.sheetName]
+    for (const { qualifier, allSheets, area } of refs) {
+      const targets = allSheets
+        ? sheets
+        : qualifier
+          ? sheets.filter((s) => qualifierMatches(qualifier, renames[s] ?? s))
+          : [cell.sheetName]
       for (const sheet of targets) {
         if (!writtenAt.within(sheet, area).next().done) yield true
         yield* formulaAt.within(sheet, area)
@@ -194,3 +225,23 @@ const pointArea = (c: SheetCell): Area => ({
   startColumn: c.column,
   endColumn: c.column,
 })
+
+/** Results bound to the user's locale. */
+const LOCALE_BOUND = /\b(?:NUMBERSTRING|DOLLAR)\s*\(/i
+
+/**
+ * Why the local engine (IronCalc) cannot be trusted with this formula although it may
+ * answer without an error, or undefined; the cases the Sheets editor's save keeps too
+ * (packages/cli/README.md, Formula engine limits; docs/spec/editors/spreadsheet.md,
+ * Formula results in the saved file).
+ */
+export function engineGap(formula: string, date1904: boolean): string | undefined {
+  // the engine counts dates from 1900, and any number may be a date
+  if (date1904) return 'a 1904 workbook'
+  const segments = code(formula)
+  if (segments.some((s) => new RegExp(THREE_D_SPAN, 'u').test(s))) return '3D reference'
+  if (segments.some((s) => /\[\d+\]/.test(s))) return 'reference to another workbook'
+  if (segments.some((s) => LOCALE_BOUND.test(s))) return 'locale-bound result'
+  if (segments.some((s) => /__xludf\./i.test(s))) return 'Google Sheets function'
+  return undefined
+}

@@ -191,8 +191,10 @@ const FOOTER = [
   'and a formula the engine cannot parse is reported separately (warning formula_error) so a bad reference is not',
   'mistaken for a missing function. The engine also answers #VALUE! for a 3D reference (SUM(Sheet1:Sheet3!B2)) and for',
   'OFFSET with a negative height or width, #REF! for INDIRECT of a defined name and for a quoted reference to another',
-  'workbook, and calculates dates in the 1900 system in a 1904 workbook: such a result is stored as the engine gives it,',
-  'Excel recalculates on open and the GladOffice Sheets editor computes most of these itself (README, Formula engine limits).',
+  'workbook, and calculates dates in the 1900 system in a 1904 workbook. A formula the batch did not write keeps the result',
+  'the file stores where the engine answers an error or meets one of these cases (warning stored_value_kept; warning',
+  'stale_kept_value when the batch changed cells it reads); Excel recalculates on open and the GladOffice Sheets editor',
+  'computes most of these itself (README, Formula engine limits).',
   '',
   ...GLADSHEET_NOTE,
 ]

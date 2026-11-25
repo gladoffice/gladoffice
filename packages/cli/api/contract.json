@@ -25100,6 +25100,8 @@
     "scaled_down",
     "silent_render",
     "sound_skipped",
+    "stale_kept_value",
+    "stored_value_kept",
     "svg_import",
     "temporary_install",
     "theme_colors_flattened",

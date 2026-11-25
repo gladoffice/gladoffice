@@ -29,6 +29,7 @@
 
 ### Added
 
+- `sheet apply` (and `sheet write`) keep the result a workbook stores for a formula the local engine cannot compute (an engine error, a 3D reference, another workbook, a 1904 workbook, `DOLLAR`/`NUMBERSTRING`) instead of replacing it with an error or clearing it; the new warnings `stored_value_kept` and `stale_kept_value` (when the batch changed cells the formula reads) list those cells.
 - Document properties › Info: `docs read`, `sheet read`, `slides read` and `design read` give `detail.info` (title, author, subject, keywords, category, comments, company; the fields with a value), and the op `setDocumentInfo` of `docs apply`, `sheet apply`, `slides apply` and `design apply` sets the fields it names (an empty string removes one).
 - Optimized SVG: `svg export --format optimized` and `convert`/`export` of an .svg `--to svg` write a smaller plain SVG through SVGO, without the editor model; `--svgo` (MCP `svgo` on `convert` and `export`) takes the Export dialog's options as JSON or a JSON file, and an unknown option is refused.
 - `docs read` lists each block's stable `id` (its `w14:paraId`), and every docs op takes `{ "id": "…" }` as a target; a save gives paragraphs without an id one.

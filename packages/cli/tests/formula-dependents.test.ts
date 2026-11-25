@@ -35,3 +35,26 @@ it('changed formulas follow a reference chain as long as the sheet', () => {
   expect(changedFormulas([last], chain, [at('S', 0, 0)], {}).size).toBe(1)
   expect(changedFormulas([last], chain, [at('S', 0, 5)], {}).size).toBe(0)
 })
+
+it('3D references are followed on every sheet', () => {
+  const formulas: FormulaCell[] = [
+    at('Summary', 0, 0, 'SUM(Jan:Feb!B2)'), // A1
+    at('Summary', 0, 1, "SUM('Jan:Feb'!B3)"), // B1: the quoted form
+    at('Summary', 0, 2, 'A1*2'), // C1: through a 3D formula
+  ]
+  const roots = formulas
+  const changed = (written: FormulaCell) => [...changedFormulas(roots, formulas, [written], {})]
+  expect(changed(at('Jan', 0, 0))).toEqual([])
+  expect(changed(at('Feb', 1, 1)).sort()).toEqual(['Summary 0 0', 'Summary 0 2'])
+  expect(changed(at('Jan', 2, 1))).toEqual(['Summary 0 1'])
+})
+
+it('references to another workbook are not cells of this one', () => {
+  const formulas: FormulaCell[] = [
+    at('S', 0, 0, "'[1]Price list'!B1"), // A1
+    at('S', 0, 1, 'A1+1'), // B1
+    at('S', 0, 2, 'IFERROR(VLOOKUP(2,[2]Rates!$A:$B,2,FALSE),C9)'), // C1: and a local cell
+  ]
+  expect([...changedFormulas(formulas, formulas, [at('S', 5, 5)], {})]).toEqual([])
+  expect([...changedFormulas(formulas, formulas, [at('S', 8, 2)], {})]).toEqual(['S 0 2'])
+})

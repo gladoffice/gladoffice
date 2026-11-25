@@ -228,7 +228,7 @@ GladOffice Sheets editor use their own engines, and the editor computes most of 
 below, so the same file shows the right result there (the file is marked to recalculate on
 open).
 
-| Case | What the CLI shows or stores |
+| Case | What the engine answers |
 | ---- | ---------------------------- |
 | A 3D reference as an argument, `=SUM(Sheet1:Sheet3!B2)` | `#VALUE!` |
 | `OFFSET` with a negative height or width, `=SUM(OFFSET(B5,0,0,-2,1))` | `#VALUE!` |
@@ -237,14 +237,20 @@ open).
 | A reference to another workbook whose sheet name needs quotes, `='[1]Price list'!A1` | `#REF!`; the values the file keeps for that workbook are not used, so `IFERROR(…,0)` and `IF(ISERROR(…),0,…)` over it answer their error branch |
 | `AGGREGATE`, `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD` | not implemented: `#NAME?` |
 
-A formula that calls a function the engine lacks is never stored as `#NAME?`: `sheet apply`
-writes it without a result, lists its cells in the `formulas_not_cached` warning and keeps
-the result the file already holds when the batch cannot have changed it; `sheet read` shows
-`#NAME?` for such a formula when the file holds no result. For the other cases the engine's
-answer is what `sheet apply` stores. It replaces the result Excel stored for such a formula,
-even when the batch never touched that cell, and the warning names only the formulas the
-batch wrote. Read the values you need from the original file before a `sheet apply`, and
-open the written file in Excel or GladOffice to get the right results again.
+`sheet apply` replaces a result the file stores only with one the engine computes. A
+formula the batch did not write keeps the result Excel stored when the engine answers an
+error for it (`#VALUE!`, `#REF!`, `#NAME?`, …) or when it is one of the cases above that
+answer without an error (a 3D reference, another workbook, any formula of a 1904
+workbook, and the locale-bound `DOLLAR` and `NUMBERSTRING`); the
+`stored_value_kept` warning lists those cells with the reason. `OFFSET` and `INDIRECT`
+are caught only through their error, so `IFERROR(OFFSET(…),0)` still stores 0. When the batch changed
+cells such a formula reads, the kept result may be out of date: it is still kept, and the
+`stale_kept_value` warning lists it; Excel and GladOffice recalculate it on open. A
+formula the engine cannot calculate that has no stored result (or stores an error) is
+written without one when the batch changed cells it reads, and listed in the
+`formulas_not_cached` warning; a formula the batch
+writes is never stored as `#NAME?`. `sheet read` shows the engine's answer only for a
+formula with no stored result.
 
 The Sheets editor computes these itself, except the `FORECAST.ETS` functions, the `CUBE`
 functions, `WEBSERVICE`, `RTD` and references to another workbook, which depend on an
