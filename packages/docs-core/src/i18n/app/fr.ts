@@ -52,7 +52,6 @@ export const fr = {
     'Document volumineux ({blocks} paragraphes) : ouvert en mode lecture — appuyez sur Échap pour modifier',
   appDocLargeSpellOff:
     'Document volumineux ({blocks} paragraphes) : la vérification orthographique à la saisie est désactivée — activez-la dans Révision › Orthographe',
-  appFontsMissing: 'Polices du document manquantes : {names} (polices de substitution affichées)',
   appNewDocCreated: 'Document vierge créé. Décrivez le contenu à rédiger dans le volet AI.',
   appNewFailed: 'Échec de la création du document : {error}',
   appSaveFailed: "Échec de l'enregistrement : {error}",

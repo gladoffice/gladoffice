@@ -52,7 +52,6 @@ export const nl = {
     "Groot document ({blocks} alinea's): geopend in leesmodus — druk op Esc om te bewerken",
   appDocLargeSpellOff:
     "Groot document ({blocks} alinea's): spellingcontrole tijdens het typen staat uit – zet deze aan via Controleren › Spelling",
-  appFontsMissing: 'Ontbrekende documentlettertypen: {names} (vervangingen weergegeven)',
   appNewDocCreated:
     'Leeg document gemaakt. Beschrijf in het AI-paneel wat er geschreven moet worden.',
   appNewFailed: 'Document maken mislukt: {error}',

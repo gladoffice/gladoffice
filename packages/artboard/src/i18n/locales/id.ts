@@ -1567,6 +1567,7 @@ export default {
   'Downloading the presentation converter… {percent}': 'Mengunduh konverter presentasi… {percent}',
   'Starting the presentation converter…': 'Memulai konverter presentasi…',
   'Converting the presentation… {percent}': 'Mengonversi presentasi… {percent}',
+  'Opening slide {n} of {count}…': 'Membuka slide {n} dari {count}…',
   'The presentation conversion was cancelled.': 'Konversi presentasi dibatalkan.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Membuka file .ppt dan .odp memerlukan konverter dokumen, yang tidak tersedia di sini.',

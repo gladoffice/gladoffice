@@ -50,14 +50,21 @@
       extraItems={[
         {
           label: isVideo(editor.doc) ? t('Export video') : t('Export design'),
+          command: 'file.export',
           separatorBefore: true,
           onSelect: () => (ui.dialog = 'export'),
         },
-        { label: t('Print…'), shortcut: '⌘P', onSelect: () => (ui.dialog = 'print') },
+        {
+          label: t('Print…'),
+          command: 'file.print',
+          shortcut: '⌘P',
+          onSelect: () => (ui.dialog = 'print'),
+        },
         ...(canResize(resolveKind(editor.doc))
           ? [
               {
                 label: isVideo(editor.doc) ? t('Resize video') : t('Resize design'),
+                command: 'file.resize',
                 onSelect: () => (ui.dialog = 'resize'),
               },
             ]
@@ -69,14 +76,32 @@
         },
         // a website's title, description, share picture, favicon and language
         ...(resolveKind(editor.doc) === 'site'
-          ? [{ label: t('Website settings…'), onSelect: () => (ui.dialog = 'site-settings') }]
+          ? [
+              {
+                label: t('Website settings…'),
+                command: 'file.siteSettings',
+                onSelect: () => (ui.dialog = 'site-settings'),
+              },
+            ]
           : []),
         ...(canBulk(resolveKind(editor.doc))
-          ? [{ label: t('Bulk create'), onSelect: () => (ui.dialog = 'bulk') }]
+          ? [
+              {
+                label: t('Bulk create'),
+                command: 'file.bulk',
+                onSelect: () => (ui.dialog = 'bulk'),
+              },
+            ]
           : []),
         // PowerPoint's Save as Template: the deck's style in My templates
         ...(resolveKind(editor.doc) === 'deck'
-          ? [{ label: t('Save as template'), onSelect: () => void saveAsTemplate() }]
+          ? [
+              {
+                label: t('Save as template'),
+                command: 'file.saveAsTemplate',
+                onSelect: () => void saveAsTemplate(),
+              },
+            ]
           : []),
       ]}
     />
@@ -91,7 +116,10 @@
     onSave={() => config.request?.('save')}
     onUndo={() => editor.undo()}
     onRedo={() => editor.redo()}
-    search={() => import('../command-search').then((m) => m.source({ bar: () => bar }))}
+    search={() =>
+      import('../command-search').then((m) =>
+        m.source({ bar: () => bar, toPptx: () => !!config.toPptx }),
+      )}
   />
 
   <!-- right cluster: tighter on a phone, so a long File label (ファイル) leaves Export on screen;

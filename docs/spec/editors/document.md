@@ -33,7 +33,11 @@ Part of [editors.md](../editors.md).
   bundled in every language. The font subsetter (`@gladoffice/pdf-text/subset`) and its
   WASM load on the first embedded face of a PDF export; they are among Docs' likely parts
   (shell.md, No editor before the first open), fetched while the opened editor is idle,
-  and no opening waits for them. Every ribbon tab except Home loads on its first use
+  and no opening waits for them. The SHA-256 code (`@noble/hashes`) that names a saved
+  file's new pictures and gives its new drawings their ids loads with the first save that
+  changes the file; it is also among Docs' likely parts. The Markdown parser (`marked`)
+  loads with the first plain-text paste that looks like Markdown; it is among Docs' on-use
+  parts. Every ribbon tab except Home loads on its first use
   (`Ribbon.svelte`, `ribbon-tabs.ts`): while it loads, the ribbon keeps its height and
   the tab strip keeps its keyboard access (arrow keys, Home, End, the density
   shortcuts). Those tabs are among Docs' on-use parts, which the idle preload fetches
@@ -54,7 +58,8 @@ Part of [editors.md](../editors.md).
   `Docs loads the dictionaries of the UI language on demand`,
   `Docs live language switch relabels the ribbon without an edit`,
   `Docs first open holds no other language's dictionaries`,
-  `Docs first open excludes the font subsetter and its WASM`.
+  `Docs first open excludes the font subsetter and its WASM`,
+  `Docs first open excludes the SHA-256 code of a save`.
 - **`.gladdoc`** (owner decision, 2026-11-24, Alpha): a git-friendly native format, a codec
   at the package boundary; Save as type, folder form, CLI and MCP ([gladdoc.md](../gladdoc.md)).
 - **Acceptance:**

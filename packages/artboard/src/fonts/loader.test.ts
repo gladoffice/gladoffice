@@ -4,7 +4,7 @@
 import { resetDeviceFonts } from '@gladoffice/fonts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createText } from '../utils/factory'
-import { ensureFont, retryDocumentFonts, retryRule, unavailableFamilies } from './loader'
+import { deckFontSubstitutions, ensureFont, retryDocumentFonts, retryRule } from './loader'
 import {
   confirmExportFonts,
   finishDialog,
@@ -50,8 +50,15 @@ const doc = (...families: string[]) => ({
 describe('device fonts', () => {
   it('an installed family draws in its device face and is not reported missing', async () => {
     installedFonts('Segoe UI', 'Calibri')
-    expect(await unavailableFamilies(doc('Segoe UI', 'Aptos', 'Inter', 'Calibri'))).toEqual([
-      'Aptos',
+    expect(
+      await deckFontSubstitutions(doc('Segoe UI', 'Aptos', 'Inter', 'Calibri', 'Cambria')),
+    ).toEqual([
+      { family: 'Aptos', face: null, sameWidths: false },
+      { family: 'Cambria', face: 'Caladea', sameWidths: true },
+    ])
+    // an Office family with a face of its own that is not metric-compatible names its face
+    expect(await deckFontSubstitutions(doc('Calibri Light'))).toEqual([
+      { family: 'Calibri Light', face: 'Carlito', sameWidths: false },
     ])
     // an installed Office family is not declared over with its metric-compatible face
     await ensureFont('Calibri')

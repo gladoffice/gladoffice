@@ -169,6 +169,11 @@ export interface EditorContext {
   /** What a `.pptx` import found, for the shell's strip above the editor. */
   onImportReport?(summary: ImportSummary): void
   /**
+   * The fonts the opened file names that draw here in another face, for the shell's font
+   * notice (docs/spec/fonts.md, Font substitution notice). Sent once per open.
+   */
+  onFontReport?(fonts: FontSubstitution[]): void
+  /**
    * A HyperFrames composition the editor opened as a new video (docs/spec/video.md, 5,
    * Import): what the import left out, for the shell's notice.
    */
@@ -193,10 +198,18 @@ export interface ImportSummary {
   compat: Array<{ code: string; slide: number }>
   /** what Slides shows differently */
   items: Array<{ code: string; severity: 'info' | 'approx' | 'lost'; slide: number; count: number }>
-  /** fonts the app cannot draw, shown in a similar font */
-  fonts?: string[]
   /** the product a converted file came from; absent for PowerPoint (and .odp) files */
   source?: 'Keynote' | 'Visio' | 'Publisher'
+}
+
+/** A font the document names, drawn here with another face (docs/spec/fonts.md). */
+export interface FontSubstitution {
+  /** the name the document stores */
+  family: string
+  /** the face that draws it; null when the browser picks one itself */
+  face: string | null
+  /** metric-compatible: the same advance widths, so the layout is unchanged */
+  sameWidths: boolean
 }
 
 /** One thing a HyperFrames import left out (the artboard's `ImportNote`). */

@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
-import { sha256 } from '@noble/hashes/sha2.js'
-import { bytesToHex } from '@noble/hashes/utils.js'
 import { paragraphRevisionXml, readParagraphRevision } from './block-revision-xml'
 import { assignParaIds, paraIdKeeper } from './para-id'
+import { loadSha256Hex } from './sha256-hex'
 import {
   applyImageWrap,
   generateParagraphXml,
@@ -795,6 +794,7 @@ export async function saveDocx(
   const mediaPathByContent = new Map<string, string>()
   // new drawings take ids from their bytes, clear of every id the story parts hold
   const docPrId = docPrIdAllocator(await usedDocPrIds(zip, docPath, documentXml))
+  await loadHash()
   /**
    * Land image bytes as a media part (no relationship), named by their hash so that two
    * edits adding different pictures never take the same name; identical bytes share one
@@ -1671,7 +1671,7 @@ export async function saveDocx(
   }
 
   // every body paragraph has an id once the body is written, as after Word's first save
-  newDocumentXml = assignParaIds(
+  newDocumentXml = await assignParaIds(
     newDocumentXml,
     (options.comments ?? parsed.comments).flatMap((c) => (c.paraId ? [c.paraId] : [])),
   )
@@ -2636,9 +2636,16 @@ function maxRelId(relsXml: string | null): number {
   return max
 }
 
-/** SHA-256 of bytes as hex */
+/** SHA-256 as hex, loaded by the first save that writes new parts (not at Docs' opening) */
+let sha256Hex: ((bytes: Uint8Array) => string) | undefined
+
+async function loadHash(): Promise<void> {
+  sha256Hex ??= await loadSha256Hex()
+}
+
+/** SHA-256 of bytes as hex (after loadHash) */
 function bytesHash(bytes: Uint8Array): string {
-  return bytesToHex(sha256(bytes))
+  return sha256Hex!(bytes)
 }
 
 /** SHA-256 of base64-encoded bytes as hex */

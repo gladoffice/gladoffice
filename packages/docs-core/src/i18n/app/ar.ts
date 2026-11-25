@@ -49,7 +49,6 @@ export const ar = {
   appDocLargeReadOnly: 'مستند كبير ({blocks} فقرة): تم فتحه في وضع القراءة — اضغط Esc للتحرير',
   appDocLargeSpellOff:
     'مستند كبير ({blocks} فقرة): تم إيقاف التدقيق الإملائي أثناء الكتابة — يمكن تشغيله من مراجعة › الإملاء',
-  appFontsMissing: 'خطوط المستند غير مثبتة: {names} (تُعرض بخطوط بديلة)',
   appNewDocCreated: 'تم إنشاء مستند فارغ. صِف ما تريد كتابته في لوحة الذكاء الاصطناعي.',
   appNewFailed: 'فشل إنشاء المستند: {error}',
   appSaveFailed: 'فشل الحفظ: {error}',

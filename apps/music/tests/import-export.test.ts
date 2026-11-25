@@ -172,6 +172,68 @@ it.each(['musicxml', 'mxl', 'mid', 'midi', 'abc'])(
   },
 )
 
+/** A Worker that runs import-worker.ts's own handler on this thread, for the Open tests. */
+function fakeImportWorker() {
+  const urls: string[] = []
+  class FakeWorker {
+    onmessage: ((event: MessageEvent) => void) | null = null
+    onerror = null
+    onmessageerror = null
+    private importer: boolean
+    private terminated = false
+    constructor(url: URL | string) {
+      // the score's render Worker is constructed too; it answers nothing here
+      this.importer = /import-worker/.test(String(url))
+      if (this.importer) urls.push(String(url))
+    }
+    postMessage(data: { name: string; bytes: Uint8Array }) {
+      if (!this.importer) return
+      void import('../src/import-worker').then(async ({ convert }) => {
+        const answer = await convert(data)
+        if (!this.terminated) this.onmessage?.({ data: answer } as MessageEvent)
+      })
+    }
+    terminate() {
+      this.terminated = true
+    }
+  }
+  vi.stubGlobal('Worker', FakeWorker)
+  return { urls }
+}
+
+it('opening a notation file converts it in the import Worker', async () => {
+  const worker = fakeImportWorker()
+  try {
+    converters.importMidi.mockReturnValue({ doc: score(), report: [], mix: [] })
+    const { handle } = await editor(file('Piece.mid'))
+    expect(worker.urls).toHaveLength(1)
+    expect(worker.urls[0]).toMatch(/\/import-worker\.ts\b/)
+    expect(converters.importMidi).toHaveBeenCalledWith(new Uint8Array([1, 2, 3]), {
+      title: 'Piece',
+    })
+    const saved = await handle.save()
+    expect(saved.name).toBe('Piece.gladmusic')
+    expect(parseMusicFile(saved.bytes).meta.title).toBe('Imported')
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('a notation file opened through the Worker names the XML part limit', async () => {
+  fakeImportWorker()
+  try {
+    const { PartTooLargeError } = await import('@gladoffice/platform/zip-parts')
+    converters.importMusicXml.mockImplementation(() => {
+      throw new PartTooLargeError('score.xml', 99 * 1024 * 1024, 64 * 1024 * 1024)
+    })
+    await expect(editor(file('Big.mxl'))).rejects.toThrow(
+      '“Big.mxl” could not be opened as a music score: one of its parts is larger than 64 MB',
+    )
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
 it('a score opened from .midi exports MIDI as .midi', async () => {
   converters.importMidi.mockReturnValue({ doc: score(), report: [], mix: [] })
   converters.exportMidi.mockReturnValue({ bytes: new Uint8Array([77, 84, 104, 100]), report: [] })

@@ -1,15 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // The .glad package (docs/spec/editors/design.md, The .glad file).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { strFromU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { gladPackageKind, isGladPackage } from '@gladoffice/platform/zip-head'
-import { readGlad, writeGlad } from './glad-package'
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
+import { type GladMediaCache, readGlad, writeGlad } from './glad-package'
 import { parseGladOfficeFile, serializeDoc } from './gladoffice-file'
 import { GLADOFFICE_MIME } from './formats'
 import { createDocument, createImage, createShape, createText } from '../utils/factory'
 import { createMedia } from '../media/media'
 import type { ArtboardDocument } from '../types'
 import { checkDesign } from '../agent/validate'
+
+// the decode and the round-trip encode, counted (the real functions run)
+vi.mock('@gladoffice/platform/base64', async (original) => {
+  const real = await original<typeof import('@gladoffice/platform/base64')>()
+  return { ...real, fromBase64: vi.fn(real.fromBase64), toBase64: vi.fn(real.toBase64) }
+})
 
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
@@ -98,6 +105,40 @@ describe('.glad package', () => {
   it('an unchanged document saves to the same bytes', async () => {
     const doc = pictureDoc()
     expect(await writeGlad(doc)).toEqual(await writeGlad(structuredClone(doc)))
+  })
+
+  it('a second write of an unchanged document decodes and hashes no medium again', async () => {
+    const cache: GladMediaCache = new Map()
+    const doc = pictureDoc()
+    const first = await writeGlad(doc, cache)
+    vi.mocked(fromBase64).mockClear()
+    vi.mocked(toBase64).mockClear()
+    const digest = vi.spyOn(crypto.subtle, 'digest')
+    try {
+      // a recovery copy serializes the document again: new strings, the same media
+      const second = await writeGlad(structuredClone(doc), cache)
+      expect(fromBase64).not.toHaveBeenCalled()
+      expect(toBase64).not.toHaveBeenCalled()
+      expect(digest).not.toHaveBeenCalled()
+      expect(second).toEqual(first)
+    } finally {
+      digest.mockRestore()
+    }
+    // the same bytes as a write without a cache
+    expect(first).toEqual(await writeGlad(doc))
+  })
+
+  it('the media cache keeps only the media of the last write', async () => {
+    const cache: GladMediaCache = new Map()
+    const doc = pictureDoc()
+    // a URL that stays inline holds no bytes
+    doc.pages[0]!.elements.push(createImage({ src: 'data:image/png;base64,AB==' }))
+    await writeGlad(doc, cache)
+    expect(cache.size).toBe(3)
+    // the pictures are deleted: their bytes leave the cache with the next write
+    doc.pages[0]!.elements = doc.pages[0]!.elements.filter((element) => element.type !== 'image')
+    await writeGlad(doc, cache)
+    expect([...cache.keys()]).toEqual(['SUQzBAAAAAAA'])
   })
 
   it('refuses a plain JSON file, a zip without the mimetype and schema 3', async () => {

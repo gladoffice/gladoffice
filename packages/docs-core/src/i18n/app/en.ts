@@ -53,7 +53,6 @@ export const en = {
     'Large document ({blocks} paragraphs): opened in Read Mode — press Esc to edit',
   appDocLargeSpellOff:
     'Large document ({blocks} paragraphs): check-as-you-type spelling is off — turn it on under Review › Spelling',
-  appFontsMissing: 'Missing document fonts: {names} (substitutes shown)',
   appNewDocCreated: 'Blank document created. Describe what to write in the AI pane.',
   appNewFailed: 'Failed to create document: {error}',
   appSaveFailed: 'Save failed: {error}',

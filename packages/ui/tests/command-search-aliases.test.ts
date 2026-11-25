@@ -6,7 +6,19 @@ import { expect, it } from 'vitest'
 // docs/spec/command-search.md, Search quality: aliases/<editor>/<lang>.ts, keyed by command id.
 // Each editor's own test checks that every key is one of its command ids.
 const root = join(import.meta.dirname, '../src/command-search/aliases')
-const editors = ['artboard', 'audio', 'code', 'docs', 'image', 'music', 'pdf', 'sheets', 'svg']
+// `formats` is every editor's: the "Save as <type>" entries' aliases (English only)
+const editors = [
+  'artboard',
+  'audio',
+  'code',
+  'docs',
+  'formats',
+  'image',
+  'music',
+  'pdf',
+  'sheets',
+  'svg',
+]
 
 it('every alias key is a command id and the alias files have no empty entries', async () => {
   const found = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory())

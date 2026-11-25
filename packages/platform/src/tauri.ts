@@ -151,43 +151,12 @@ function pathHandle(path: string): PathHandle {
   }
 }
 
-/** A path below a folder, with the folder's own separator. */
-const joinPath = (folder: string, name: string) =>
-  `${folder}${folder.includes('\\') && !folder.includes('/') ? '\\' : '/'}${name}`
-
-interface PathDirectoryHandle extends DirectoryHandleLike {
-  readonly path: string
-}
-
-/**
- * A package folder the folder dialog granted (docs/spec/gladdoc.md, Folder form), shaped
- * like a File System Access directory handle so the same package code reads and writes it;
- * the native commands stay inside the granted folder.
- */
-function pathDirectoryHandle(path: string): PathDirectoryHandle {
-  return {
-    kind: 'directory',
-    name: path.split(/[\\/]/).pop() || path,
-    path,
-    async *values() {
-      yield* await invoke<{ name: string; kind: 'file' | 'directory' }[]>('list_dir', { path })
-    },
-    async getFileHandle(name) {
-      return pathHandle(joinPath(path, name))
-    },
-    async getDirectoryHandle(name, options) {
-      const inner = joinPath(path, name)
-      if (options?.create) await invoke<void>('make_dir', { path: inner })
-      return pathDirectoryHandle(inner)
-    },
-    removeEntry: (name) => invoke<void>('remove_path', { path: joinPath(path, name) }),
-    async isSameEntry(other) {
-      return (other as Partial<PathDirectoryHandle> | undefined)?.path === path
-    },
-    async queryPermission() {
-      return 'granted'
-    },
-  }
+/** A package folder's handle by its path; the folder code loads only for a folder. */
+async function pathDirectoryHandle(path: string): Promise<DirectoryHandleLike> {
+  return (await import('./tauri-folder')).pathDirectoryHandle(path, {
+    invoke,
+    fileHandle: pathHandle,
+  })
 }
 
 /**
@@ -279,7 +248,7 @@ export const documentPickers: BrowserPickers = {
  * document's address and name.
  */
 export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
-  const restore = <T>(store: StoreName, value: T): T => {
+  const restore = async <T>(store: StoreName, value: T): Promise<T> => {
     if (store !== 'handles' || !value) return value
     const { id, path, uri, name, folder } = value as unknown as {
       id: string
@@ -292,7 +261,7 @@ export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
       uri !== undefined
         ? documentHandle(uri, name ?? '')
         : folder
-          ? pathDirectoryHandle(path!)
+          ? await pathDirectoryHandle(path!)
           : pathHandle(path!)
     return { id, handle } satisfies StoredHandle as unknown as T
   }
@@ -302,7 +271,7 @@ export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
       return value === undefined ? undefined : restore(store, value)
     },
     async all<T>(store: StoreName) {
-      return (await inner.all<T>(store)).map((value) => restore(store, value))
+      return Promise.all((await inner.all<T>(store)).map((value) => restore(store, value)))
     },
     write(mutations: StorageMutation[]) {
       return inner.write(
@@ -316,7 +285,7 @@ export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
           if (isDirectoryHandle(handle))
             return {
               ...mutation,
-              value: { id, path: (handle as PathDirectoryHandle).path, folder: true },
+              value: { id, path: (handle as unknown as PathHandle).path, folder: true },
             }
           return { ...mutation, value: { id, path: (handle as PathHandle).path } }
         }),

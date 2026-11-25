@@ -14,51 +14,52 @@ import { describe, expect, it } from 'vitest'
 import { markdownPasteHtml } from '@gladoffice/docs-core/editor/markdown-paste'
 
 /// Markdown shapes that trigger conversion (see STRONG_SIGNALS).
-const md = (...lines: string[]): string => markdownPasteHtml(lines.join('\n')) ?? ''
+const md = async (...lines: string[]): Promise<string> =>
+  (await markdownPasteHtml(lines.join('\n'))) ?? ''
 
 describe('markdownPasteHtml strips script-carrying markup', () => {
-  it('drops a javascript: href', () => {
-    const html = md('## T', '', '[click](javascript:alert(1))')
+  it('drops a javascript: href', async () => {
+    const html = await md('## T', '', '[click](javascript:alert(1))')
     expect(html).not.toContain('javascript:')
     expect(html).not.toContain('alert(1)')
     // the link text survives as plain text, only the target is gone
     expect(html).toContain('click')
   })
 
-  it('drops a scheme-obfuscated href whatever its case', () => {
-    const html = md('## T', '', '[click](JaVaScRiPt:alert(1))')
+  it('drops a scheme-obfuscated href whatever its case', async () => {
+    const html = await md('## T', '', '[click](JaVaScRiPt:alert(1))')
     expect(html.toLowerCase()).not.toContain('javascript:')
   })
 
-  it('drops a data: URL that could smuggle a document', () => {
-    const html = md('## T', '', '[x](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==)')
+  it('drops a data: URL that could smuggle a document', async () => {
+    const html = await md('## T', '', '[x](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==)')
     expect(html).not.toContain('data:text/html')
   })
 
-  it('removes raw script and iframe elements the converter passes through', () => {
-    const html = md('<script>alert(1)</script>', '', '- one', '- two')
+  it('removes raw script and iframe elements the converter passes through', async () => {
+    const html = await md('<script>alert(1)</script>', '', '- one', '- two')
     expect(html).not.toContain('<script')
     expect(html).not.toContain('alert(1)')
-    const framed = md('<iframe src="https://evil.example"></iframe>', '', '- one', '- two')
+    const framed = await md('<iframe src="https://evil.example"></iframe>', '', '- one', '- two')
     expect(framed).not.toContain('<iframe')
   })
 
-  it('strips inline event handler attributes', () => {
-    const html = md('<img src="x" onerror="alert(1)">', '', '- one', '- two')
+  it('strips inline event handler attributes', async () => {
+    const html = await md('<img src="x" onerror="alert(1)">', '', '- one', '- two')
     expect(html.toLowerCase()).not.toContain('onerror')
   })
 })
 
 describe('markdownPasteHtml keeps ordinary formatting', () => {
-  it('preserves the document structure it converted', () => {
-    const html = md('## Title', '', 'Some **bold** text.', '', '- one', '- two')
+  it('preserves the document structure it converted', async () => {
+    const html = await md('## Title', '', 'Some **bold** text.', '', '- one', '- two')
     expect(html).toContain('<h2>')
     expect(html).toContain('<strong>bold</strong>')
     expect(html).toContain('<li>one</li>')
   })
 
-  it('keeps http, https and mailto targets', () => {
-    const html = md(
+  it('keeps http, https and mailto targets', async () => {
+    const html = await md(
       '## T',
       '',
       '[a](https://example.com) [b](http://example.com) [c](mailto:a@b.c)',
@@ -68,7 +69,7 @@ describe('markdownPasteHtml keeps ordinary formatting', () => {
     expect(html).toContain('href="mailto:a@b.c"')
   })
 
-  it('keeps an in-document anchor', () => {
-    expect(md('## T', '', '[jump](#section-2)')).toContain('href="#section-2"')
+  it('keeps an in-document anchor', async () => {
+    expect(await md('## T', '', '[jump](#section-2)')).toContain('href="#section-2"')
   })
 })

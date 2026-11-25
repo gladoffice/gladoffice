@@ -4,6 +4,7 @@ import {
   commandSearch,
   dialogShared,
   editorHelpers,
+  hiddenData,
   middleClick,
   opCatalog,
   sharedHelpers,
@@ -44,6 +45,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (commandSearch.test(path)) return 'command-search'
   // version history, one chunk on first save or first open (config/shared-helpers.ts)
   if (versionHistory.test(path)) return 'version-history'
+  // Inspect document, one chunk on first use (config/shared-helpers.ts)
+  if (hiddenData.test(path)) return 'hidden-data'
   // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)
   if (synthPrng.test(path)) return 'reverb'
   // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)

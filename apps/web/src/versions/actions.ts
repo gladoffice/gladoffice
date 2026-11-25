@@ -2,7 +2,7 @@
 // Version history's Preview, Restore and Compare (docs/spec/version-history.md, The dialog).
 import type { OfficeFile } from '@gladoffice/platform'
 import { type Tab, moveTab, workspace } from '../lib/workspace/state.svelte'
-import { createTab, reopenTab } from '../lib/workspace/tabs'
+import { createTab, reopenUnsaved } from '../lib/workspace/tabs'
 import { copyTitle } from '../doc-name'
 import { t } from '../i18n/runtime.svelte'
 import { type VersionEntry, versionStore } from './store'
@@ -46,22 +46,8 @@ export async function previewVersion(tab: Tab, entry: VersionEntry, time: string
  * saves.
  */
 export async function restoreVersion(tab: Tab, entry: VersionEntry): Promise<Tab | undefined> {
-  const own = tab.file
-  if (!own || !canRestore(tab, entry)) return
-  const file = await read(entry)
-  const next = await reopenTab(tab, tab.kind, { ...file, id: own.id, name: own.name })
-  if (next && next !== tab) {
-    next.dirty = true
-    // the user's name, a pending Save As (a rename the browser could not make on disk) and
-    // the file's history state stay: the next save must not overwrite the old name's file
-    next.title = tab.title
-    next.named = tab.named
-    next.renamed = tab.renamed
-    next.saveAsFirst = tab.saveAsFirst
-    next.versionKept = tab.versionKept
-    next.firstReplaced = tab.firstReplaced
-  }
-  return next
+  if (!tab.file || !canRestore(tab, entry)) return
+  return reopenUnsaved(tab, await read(entry))
 }
 
 /** Compare with current: the editor's own compare, given the version (Docs, PDF). */

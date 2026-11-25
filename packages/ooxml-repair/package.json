@@ -8,12 +8,14 @@
   "exports": {
     ".": "./src/index.ts",
     "./has-macros": "./src/has-macros.ts",
-    "./order.json": "./src/order.json"
+    "./order.json": "./src/order.json",
+    "./hidden-data": "./src/hidden-data/index.ts"
   },
   "scripts": {
     "generate": "node tools/gen-order.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate:hidden": "bun tools/gen-hidden-fixtures.ts"
   },
   "dependencies": {
     "@gladoffice/zip-gate": "*",

@@ -1567,6 +1567,7 @@ export default {
     'प्रेज़ेंटेशन कनवर्टर डाउनलोड हो रहा है… {percent}',
   'Starting the presentation converter…': 'प्रेज़ेंटेशन कनवर्टर शुरू हो रहा है…',
   'Converting the presentation… {percent}': 'प्रेज़ेंटेशन को कनवर्ट किया जा रहा है… {percent}',
+  'Opening slide {n} of {count}…': '{count} में से स्लाइड {n} खोली जा रही है…',
   'The presentation conversion was cancelled.': 'प्रेज़ेंटेशन का रूपांतरण रद्द कर दिया गया।',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '.ppt और .odp फ़ाइलें खोलने के लिए ऑफ़िस कनवर्टर चाहिए, जो यहाँ उपलब्ध नहीं है।',

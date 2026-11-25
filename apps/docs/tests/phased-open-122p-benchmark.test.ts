@@ -23,6 +23,8 @@
  * 122 pages is the corpus the report used. Its block count follows the figure
  * that commit recorded for it — a 122-page document "lands in ~10 chunks" —
  * which fixes it at PHASE1_BLOCKS + 10 * PHASE_CHUNK_BLOCKS = 1344 blocks.
+ * Chunks are sized by time now (docs/spec/docs-document-runtime.md, Progressive
+ * open); the host's clock charges each block the cost that sizes them at 128.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
@@ -31,15 +33,18 @@ import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard
 import { appendStreamedNodes } from '../src/renderer/file-actions'
 import { carryStreamedSamples, fillLineBoxes } from '@gladoffice/docs-core/pagination-lines'
 import type { BlockBox, SectionGeom } from '@gladoffice/docs-core/pagination-types'
+import { SLICE_BUDGET_MS } from '@gladoffice/docs-core/slice-budget'
 import {
   PHASE1_BLOCKS,
-  PHASE_CHUNK_BLOCKS,
   cancelPhasedContent,
   isPhasedContentPending,
   setContentPhased,
   type PhasedContentHost,
 } from '@gladoffice/docs-core/phased-content'
 
+/** the chunk the report measured; the test clock charges each block so a chunk fits it */
+const PHASE_CHUNK_BLOCKS = 128
+const MS_PER_BLOCK = SLICE_BUDGET_MS / PHASE_CHUNK_BLOCKS
 /** top-level blocks in the reported 122-page document: 64 + 10 * 128 */
 const PAGES_122_BLOCKS = PHASE1_BLOCKS + 10 * PHASE_CHUNK_BLOCKS
 /** the tail of that document arrives in this many appended chunks */
@@ -76,22 +81,33 @@ function createEditor(): Editor {
 /** mounts the first phase and returns the scheduled tail chunks */
 function startStreamingOpen(editor: Editor, blocks: number): Array<() => void> {
   const chunks: Array<() => void> = []
+  let clock = 0
   const host: PhasedContentHost = {
-    setContent: (doc) =>
-      editor
+    setContent: (doc) => {
+      clock += (doc.content?.length ?? 0) * MS_PER_BLOCK
+      return editor
         .chain()
         .setMeta('addToHistory', false)
         .setMeta(PHASED_APPEND, true)
         .setContent(doc as never)
-        .run(),
-    appendNodes: (nodes) => appendStreamedNodes(editor, nodes as never),
+        .run()
+    },
+    appendNodes: (nodes) => {
+      clock += nodes.length * MS_PER_BLOCK
+      appendStreamedNodes(editor, nodes as never)
+    },
     isDestroyed: () => editor.isDestroyed,
     resetHistory: () => {},
     setLoading: () => {},
     getDirty: () => false,
     setDirty: () => {},
   }
-  setContentPhased(host, docOf(blocks) as never, (cb) => chunks.push(cb))
+  setContentPhased(
+    host,
+    docOf(blocks) as never,
+    (cb) => chunks.push(cb),
+    () => clock,
+  )
   return chunks
 }
 

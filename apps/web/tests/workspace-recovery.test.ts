@@ -138,7 +138,7 @@ beforeEach(async () => {
   loaded.push(workspace)
 })
 afterEach(() => {
-  // A tab left open keeps its real timers (a recovery copy 1.2 s after an edit), and the
+  // A tab left open keeps its real timers (a recovery copy 3 s after the last input), and the
   // platform mock points at the next test's storage: closed, it writes nothing there.
   for (const shell of loaded.splice(0))
     for (const tab of shell.workspace.tabs) {
@@ -606,7 +606,9 @@ it('Clear history keeps starred files', async () => {
 
 // Data safety (docs/spec/quality.md): what a crash, a discarded tab or a killed browser
 // leaves behind is the last recovery copy, so the copies must keep up with the edits.
-it('an edit gets a recovery copy within two seconds', async () => {
+// A capture of a large document is a long task: it waits for input to rest 3 s (no key,
+// no pointer held), then runs in idle time (jsdom has no idle callback: 50 ms later).
+it('an edit gets a recovery copy once input rests 3 seconds', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   try {
     let content = 'v0'
@@ -614,10 +616,88 @@ it('an edit gets a recovery copy within two seconds', async () => {
     const context = await mount(tab, () => officeFile('report', 'Report.docx', content))
     content = 'typed'
     context.onDirty(true)
-    await vi.advanceTimersByTimeAsync(1000)
+    await vi.advanceTimersByTimeAsync(2900)
     expect(await platform.autosave.get('report')).toBeUndefined()
-    await vi.advanceTimersByTimeAsync(1000)
+    await vi.advanceTimersByTimeAsync(200)
     expect(text(await platform.autosave.get('report'))).toBe('typed')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('typing keeps the recovery copy waiting', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+  try {
+    workspace.startWorkspace()
+    let content = 'v0'
+    const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+    const context = await mount(tab, () => officeFile('report', 'Report.docx', content))
+    content = 'typed'
+    context.onDirty(true)
+    // keys every second (a pause of 2 s is no rest), the edit reported once
+    for (let second = 0; second < 10; second++) {
+      window.dispatchEvent(new Event('keydown'))
+      await vi.advanceTimersByTimeAsync(second % 3 === 2 ? 2000 : 1000)
+    }
+    expect(await platform.autosave.get('report')).toBeUndefined()
+    await vi.advanceTimersByTimeAsync(3100)
+    expect(text(await platform.autosave.get('report'))).toBe('typed')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+const pointer = (type: string) => Object.assign(new Event(type), { pointerId: 1 })
+
+it('a held pointer keeps the recovery copy waiting', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+  try {
+    workspace.startWorkspace()
+    let content = 'v0'
+    const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+    const context = await mount(tab, () => officeFile('report', 'Report.docx', content))
+    // a drag: pressed, moved (an edit), held still
+    window.dispatchEvent(pointer('pointerdown'))
+    content = 'dragged'
+    context.onDirty(true)
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(await platform.autosave.get('report')).toBeUndefined()
+    window.dispatchEvent(pointer('pointerup'))
+    await vi.advanceTimersByTimeAsync(2900)
+    expect(await platform.autosave.get('report')).toBeUndefined()
+    await vi.advanceTimersByTimeAsync(200)
+    expect(text(await platform.autosave.get('report'))).toBe('dragged')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('the 15 second capture waits for input to rest too', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+  try {
+    workspace.startWorkspace()
+    const { EditorNotReadyError } = await import('@gladoffice/platform')
+    let captures = 0
+    const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+    // the edit's capture is declined (an editor still busy): the 15 s capture takes it
+    const context = await mount(tab, () => {
+      captures += 1
+      if (captures === 1) throw new EditorNotReadyError()
+      return officeFile('report', 'Report.docx', 'edited')
+    })
+    context.onDirty(true)
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(captures).toBe(1)
+    window.dispatchEvent(pointer('pointerdown'))
+    // the interval runs at 15 s; the held pointer keeps it waiting
+    await vi.advanceTimersByTimeAsync(16_000)
+    expect(captures).toBe(1)
+    window.dispatchEvent(pointer('pointerup'))
+    await vi.advanceTimersByTimeAsync(2900)
+    expect(captures).toBe(1)
+    await vi.advanceTimersByTimeAsync(200)
+    expect(captures).toBe(2)
+    expect(text(await platform.autosave.get('report'))).toBe('edited')
   } finally {
     vi.useRealTimers()
   }
@@ -654,11 +734,12 @@ it('edits after the first are still copied every 15 seconds', async () => {
     const context = await mount(tab, () => officeFile('report', 'Report.docx', content))
     content = 'first'
     context.onDirty(true)
-    await vi.advanceTimersByTimeAsync(2000)
+    await vi.advanceTimersByTimeAsync(3100)
     expect(text(await platform.autosave.get('report'))).toBe('first')
-    // typing on without a pause: each report moves the 1.2 s copy on, the 15 s one runs
+    // typing on without a pause: input never rests, but a copy waits at most 15 s (then
+    // an idle moment)
     content = 'second'
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 16; i++) {
       context.onDirty(true)
       await vi.advanceTimersByTimeAsync(1000)
     }
@@ -679,14 +760,14 @@ it('a tab with no edit since its last copy is not captured again', async () => {
       return officeFile('report', 'Report.docx', 'edited')
     })
     context.onDirty(true)
-    await vi.advanceTimersByTimeAsync(2000)
+    await vi.advanceTimersByTimeAsync(3100)
     expect(captures).toBe(1)
     // a large PDF or workbook left open unsaved is not serialized every 15 s
     await vi.advanceTimersByTimeAsync(60_000)
     expect(captures).toBe(1)
     expect(tab.dirty).toBe(true)
     context.onDirty(true)
-    await vi.advanceTimersByTimeAsync(2000)
+    await vi.advanceTimersByTimeAsync(3100)
     expect(captures).toBe(2)
   } finally {
     vi.useRealTimers()
@@ -723,7 +804,7 @@ it('a tab restored from its copy is not captured again until an edit', async () 
     expect(captures).toBe(0)
     expect(text(await platform.autosave.get('report'))).toBe('stored')
     context.onDirty(true)
-    await vi.advanceTimersByTimeAsync(2000)
+    await vi.advanceTimersByTimeAsync(3100)
     expect(captures).toBe(1)
     expect(text(await platform.autosave.get('report'))).toBe('normalized')
   } finally {
@@ -743,7 +824,7 @@ it('a hidden page captures an unsaved tab even without a new edit', async () => 
       return officeFile('report', 'Report.docx', 'edited')
     })
     context.onDirty(true)
-    await vi.advanceTimersByTimeAsync(2000)
+    await vi.advanceTimersByTimeAsync(3100)
     expect(captures).toBe(1)
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
     document.dispatchEvent(new Event('visibilitychange'))

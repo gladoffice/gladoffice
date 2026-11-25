@@ -18,4 +18,6 @@ export const en = {
   runCommand: 'Run command',
   /** the path of quick access's Save, Undo and Redo */
   quickAccess: 'Quick access',
+  /** a Save as type entry: the type's name from the Save As dialog fills {format} */
+  saveAsType: 'Save as {format}',
 }

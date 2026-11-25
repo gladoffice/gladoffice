@@ -16,6 +16,15 @@ const PPTX_TYPES: Record<string, string> = {
 }
 export const pptxType = (name: string) =>
   PPTX_TYPES[name.split('.').pop()!.toLowerCase()] ?? PPTX_MIME
+/** Save as type of a `.glad` document: the ZIP file, and the same package as a folder to keep
+ * in git, which the shell offers only where it can write folders (docs/spec/editors/design.md,
+ * The folder form); the editor writes both the same way. Both embed fonts, so the Save As
+ * dialog shows its Embed fonts row (docs/spec/font-embedding.md, 2) */
+export const GLAD_SAVE_FORMATS: SaveFormat[] = [
+  { id: 'glad', extensions: ['glad'], mimeType: GLADOFFICE_MIME, fonts: true },
+  { id: 'glad_folder', extensions: ['glad'], mimeType: GLADOFFICE_MIME, folder: true, fonts: true },
+]
+
 /** Save as type through the converter (docs/spec/editors.md, Save as type) */
 export const CONVERTED_TYPES = {
   ppt: 'application/vnd.ms-powerpoint',

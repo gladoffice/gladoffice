@@ -89,7 +89,15 @@ kbit/s at first`; `packages/audio-core/tests/opus-config.test.ts`: `the Opus bit
 160 kbit/s unless Save As chose another`; Rust: `writes_the_asked_constant_bitrate`. MP3, M4A and OGG are `lossy`:
   the chooser says some sound quality is lost (shell.md, Save as type). The MP3, Opus and
   Ogg code is shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
-  encode in a Worker. MP3, M4A and Opus are stereo: a surround sound (3 to 8 channels) is
+  encode in a Worker. M4A and Ogg Opus mix down and resample (Opus always to 48 kHz, AAC
+  from a rate other than 44.1 or 48 kHz) in the same encode Worker, the mix's channel
+  buffers moved there and back in a transfer list, never copied; the browser's WebCodecs
+  encoder then runs on the page, where every browser that lists the format has it. Without
+  a Worker (tests) the resample runs on the page. Acceptance
+  (`apps/audio/tests/encode-resample.test.ts`): `Save As Ogg Opus resamples in the encode
+Worker and moves the channel buffers there`, `Save As M4A at a rate AAC does not take
+resamples in the encode Worker`, `Cancel during the resample terminates the encode Worker`.
+  MP3, M4A and Opus are stereo: a surround sound (3 to 8 channels) is
   mixed down (audio-core `remap`): front left and right as they are, the centre and the
   surrounds at -3 dB, the LFE left out (ITU-R BS.775). Playback uses the same mix-down;
   WAV and FLAC keep every channel.
@@ -605,16 +613,16 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
 - **One encode path** (parity audit D4-D6, 2026-11-18): the editor's Save As (`encodePcm`,
   in its Worker or inline), `audio render`, `audio apply` and `convert` write WAV, FLAC and
   MP3 through one function, audio-core's `encodeAudio(channels, rate, format, { bits, kbps,
-  wasm, progress })` (`@gladoffice/audio-core/encoders/encode`, loaded on use; the FLAC and
+wasm, progress })` (`@gladoffice/audio-core/encoders/encode`, loaded on use; the FLAC and
   MP3 encoders inside it load on use too). MP3 and Opus take audio-core's `stereo()` (the
   mix-down and, for MP3, the MPEG-1 rates 32, 44.1 and 48 kHz, others resampled to 48 kHz);
   the CLI hands the MP3 WASM's bytes in as `wasm` (`encodeSound`, `formats/audio.ts`, for
   `audio render` and `music render` alike), and an MP3 encoder failure there is
   `conversion_failed` (exit 3; `packages/cli/tests/audio.test.ts`: `an MP3 encoder failure
-  exits with the conversion code`). Ogg Opus and M4A stay in the browser
+exits with the conversion code`). Ogg Opus and M4A stay in the browser
   (WebCodecs). The bytes are those of the earlier separate paths. Acceptance:
   `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the same WAV, FLAC and
-  MP3 bytes as before`, `stereo keeps an MPEG-1 rate and resamples others to 48 kHz`.
+MP3 bytes as before`, `stereo keeps an MPEG-1 rate and resamples others to 48 kHz`.
 
 Acceptance: `packages/audio-core/tests/ops.test.ts`: `every op validates its input and
 names the fault`, `a batch applies as one undo step or not at all`;
@@ -742,7 +750,9 @@ shorter sound on the page`.
 
 viewers.md, Budgets: the editor's first open at most 150 KiB Brotli; the MP3 encoder,
 the FLAC encoder, the muxers, noise reduction and the tempo and pitch code each load on
-first use and stay out of the first open.
+first use and stay out of the first open; so do the effect runner and its Worker
+(`effect-run.ts`, `effect.worker.ts`), with the first Preview or Apply of an effect
+(`Audio's first open holds no effect Worker`, tools/check-web-build).
 
 ## Acceptance
 

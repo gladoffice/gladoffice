@@ -107,6 +107,7 @@
         <button
           type="button"
           role="radio"
+          data-command={`svg.mode.${option}`}
           aria-checked={mode === option}
           class={mode === option ? 'is-active' : undefined}
           onclick={() => enterMode(editor, option)}>{t(`mode.${option}`)}</button

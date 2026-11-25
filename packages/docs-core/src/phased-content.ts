@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { PmNode } from './editor/convert'
+import type { PmDocSource, PmNode } from './editor/convert'
+import { SLICE_BUDGET_MS } from './slice-budget'
 
 /**
  * Word-style progressive open for large documents.
@@ -10,7 +11,10 @@ import type { PmNode } from './editor/convert'
  * cold-open time. Instead, mount enough blocks to overfill the first screens,
  * let the browser paint them, then append the tail in frame-sized chunks while
  * the user already reads page 1 (the page count in the status bar grows as the
- * tail streams in, like Word's background pagination).
+ * tail streams in, like Word's background pagination). A chunk holds as many
+ * blocks as fit the slice budget at the cost per block measured on the previous
+ * mount, and its blocks are converted only then (docs/spec/docs-document-runtime.md,
+ * Progressive open).
  *
  * While the tail streams the document is incomplete, so:
  * - the editor stays editable except at the append boundary (the streaming
@@ -42,8 +46,10 @@ export const PHASED_CONTENT_SETTLED_EVENT = 'gladoffice:phased-content-settled'
 
 /** blocks in the first synchronous mount: overfills the first screens at any zoom */
 export const PHASE1_BLOCKS = 64
-/** blocks appended per scheduled chunk while the tail streams in */
-export const PHASE_CHUNK_BLOCKS = 128
+/** a streamed chunk holds at least this many blocks, however slow they are, so it progresses */
+export const PHASE_CHUNK_MIN_BLOCKS = 8
+/** and at most this many: the browser lays the chunk out after the measured task */
+export const PHASE_CHUNK_MAX_BLOCKS = 512
 /** documents at or below this many top-level blocks mount in one pass as before */
 export const PHASED_MIN_BLOCKS = 192
 
@@ -108,21 +114,38 @@ const nextPaintedFrame = (cb: () => void): void => {
   const timer = setTimeout(fire, PAINTED_FRAME_FALLBACK_MS)
 }
 
+/** a whole document as a source that hands out slices of its content */
+function sourceOf(doc: PmNode | PmDocSource): PmDocSource {
+  if ('nodes' in doc) return doc
+  const content = doc.content ?? []
+  return { size: content.length, nodes: (from, to) => content.slice(from, to), doc: () => doc }
+}
+
+/** blocks that fit the slice budget at `msPerBlock` */
+function chunkSize(msPerBlock: number): number {
+  const fit = msPerBlock > 0 ? Math.floor(SLICE_BUDGET_MS / msPerBlock) : PHASE_CHUNK_MAX_BLOCKS
+  return Math.min(PHASE_CHUNK_MAX_BLOCKS, Math.max(PHASE_CHUNK_MIN_BLOCKS, fit))
+}
+
 export function setContentPhased(
   host: PhasedContentHost,
-  pmDoc: PmNode,
+  doc: PmNode | PmDocSource,
   schedule: (cb: () => void) => void = nextPaintedFrame,
+  now: () => number = () => performance.now(),
 ): void {
   const owner = host.owner ?? legacyOwner
   const stream = streamFor(owner)
   cancelPhasedContent(owner)
-  const content = pmDoc.content ?? []
+  const source = sourceOf(doc)
+  const total = source.size
   const my = ++stream.token
-  if (content.length <= PHASED_MIN_BLOCKS) {
-    host.setContent(pmDoc)
+  if (total <= PHASED_MIN_BLOCKS) {
+    host.setContent(source.doc())
     return
   }
-  host.setContent({ ...pmDoc, content: content.slice(0, PHASE1_BLOCKS) })
+  const start = now()
+  host.setContent({ type: 'doc', content: source.nodes(0, PHASE1_BLOCKS) })
+  let size = chunkSize((now() - start) / PHASE1_BLOCKS)
   let settle!: () => void
   stream.settled = new Promise<void>((resolve) => (settle = resolve))
   host.setLoading(true)
@@ -152,8 +175,9 @@ export function setContentPhased(
   const appendChunk = () => {
     if (my !== stream.token) return
     if (host.isDestroyed()) return finish()
-    const chunk = content.slice(index, index + PHASE_CHUNK_BLOCKS)
-    index += chunk.length
+    const t0 = now()
+    const end = Math.min(total, index + size)
+    const chunk = source.nodes(index, end)
     const wasDirty = host.getDirty()
     try {
       host.appendNodes(chunk)
@@ -161,7 +185,7 @@ export function setContentPhased(
       // a refused chunk falls back to the one-pass mount instead of leaving the file truncated
       remounted = true
       try {
-        host.setContent(pmDoc)
+        host.setContent(source.doc())
       } catch {
         /* same failure as the one-pass path */
       }
@@ -169,7 +193,9 @@ export function setContentPhased(
       return finish()
     }
     host.setDirty(wasDirty)
-    if (index < content.length) schedule(appendChunk)
+    size = chunkSize((now() - t0) / (end - index))
+    index = end
+    if (index < total) schedule(appendChunk)
     else finish()
   }
   schedule(appendChunk)

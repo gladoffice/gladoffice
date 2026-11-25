@@ -1551,6 +1551,7 @@ export default {
   'Downloading the presentation converter… {percent}': '正在下载演示文稿转换器… {percent}',
   'Starting the presentation converter…': '正在启动演示文稿转换器…',
   'Converting the presentation… {percent}': '正在转换演示文稿… {percent}',
+  'Opening slide {n} of {count}…': '正在打开第{n}张幻灯片（共{count}张）…',
   'The presentation conversion was cancelled.': '演示文稿转换已取消。',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '打开.ppt和.odp文件需要办公文档转换器，但此处不可用。',

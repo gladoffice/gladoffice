@@ -639,6 +639,15 @@ export async function createSheetsBridge(
     },
   })
   context.onTitle(current.file.name)
+  // fonts the cells name that draw in another face, for the shell's notice (fonts.md);
+  // a new workbook and a CSV carry the app's own fonts
+  if (context.onFontReport && context.file?.bytes.byteLength && !current.csv) {
+    const families = current.metadata.styles.flatMap((s) => (s.fontFamily ? [s.fontFamily] : []))
+    void import('../renderer/font-report')
+      .then(({ cellFontReport }) => cellFontReport(families))
+      .then((fonts) => fonts.length && context.onFontReport?.(fonts))
+      .catch(() => {})
+  }
   // A new workbook starts clean, like every other editor's new document: closing it
   // untouched asks nothing.
   context.onDirty(false)

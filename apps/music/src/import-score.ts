@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Notation files into a score (docs/spec/music.md, Interchange): MusicXML, MXL, MIDI and
- * ABC by their extension. File › Import converts in a short-lived Worker that Cancel
- * terminates (Editor wiring); a file opened directly converts on the main thread.
+ * ABC by their extension. Open and File › Import convert in a short-lived Worker, which
+ * Import's Cancel terminates (Editor wiring); without a Worker, on the main thread.
  */
 import { importAbc, importMidi, importMusicXml, type ImportResult } from '@gladoffice/music-core'
 import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
+
+/** the Worker's answer: the result, or the converter's refusal with its name and limit */
+export type ImportAnswer =
+  ImportResult | { failed: { name: string; message: string; limit?: number } }
 
 export async function importScore(file: {
   name: string
@@ -18,17 +22,23 @@ export async function importScore(file: {
     : importMusicXml(file.bytes, options)
 }
 
-/** The conversion in a Worker; aborting `signal` terminates it and rejects as a cancellation. */
-export function importInWorker(
+/**
+ * The conversion in a Worker; aborting `signal` terminates it and rejects as a cancellation.
+ * The answer is the converters' validated document as it is, not parsed again here.
+ */
+export async function importInWorker(
   file: { name: string; bytes: Uint8Array },
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ): Promise<ImportResult> {
   // no Worker (tests, very old browsers): on this thread, its answer dropped on Cancel
   if (typeof Worker === 'undefined') return untilAborted(importScore(file), signal)
   const worker = new Worker(new URL('./import-worker.ts', import.meta.url), { type: 'module' })
-  return runWorkerTask<ImportResult>(
+  const answer = await runWorkerTask<ImportAnswer>(
     worker,
     { name: file.name, bytes: file.bytes },
     { signal, failure: 'The importer failed.' },
   )
+  if (!('failed' in answer)) return answer
+  const { name, message, limit } = answer.failed
+  throw Object.assign(new Error(message), { name }, limit === undefined ? {} : { limit })
 }

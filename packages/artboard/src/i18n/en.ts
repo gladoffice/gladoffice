@@ -1659,6 +1659,7 @@ export const en = {
     'Downloading the presentation converter… {percent}',
   'Starting the presentation converter…': 'Starting the presentation converter…',
   'Converting the presentation… {percent}': 'Converting the presentation… {percent}',
+  'Opening slide {n} of {count}…': 'Opening slide {n} of {count}…',
   'The presentation conversion was cancelled.': 'The presentation conversion was cancelled.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Opening .ppt and .odp files needs the office converter, which is not available here.',

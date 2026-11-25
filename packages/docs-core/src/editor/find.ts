@@ -6,6 +6,7 @@
  * functions over ProseMirror documents so the panel stays thin and testable.
  */
 import type { Node as PmNode } from '@tiptap/pm/model'
+import { SLICE_BUDGET_MS } from '../slice-budget'
 
 export type FindMode = 'literal' | 'wildcard' | 'regex'
 
@@ -475,7 +476,6 @@ export function findInDoc(doc: PmNode, q: CompiledQuery, opts: FindOptions): Fin
 
 /** documents above this node size scan in time-sliced chunks so typing stays responsive (tests lower it) */
 export const SCAN_THRESHOLD = { nodeSize: 400_000 }
-const SLICE_BUDGET_MS = 12
 
 /**
  * Time-sliced scan over the top-level blocks; resolves with all matches, or

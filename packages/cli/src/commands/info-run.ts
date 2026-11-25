@@ -240,8 +240,8 @@ async function describeMusic(path: string): Promise<Description> {
 }
 
 async function describeGlad(path: string): Promise<Description> {
-  const { parseDesign } = await import('../formats/design')
-  const doc = await parseDesign(readInput(path), path)
+  const { readDesignFile } = await import('../formats/design')
+  const doc = await readDesignFile(path)
   return {
     headline: `${doc.kind ?? 'design'} "${doc.name}", ${doc.width}×${doc.height} px, ${doc.pages.length} page(s)`,
     fields: {

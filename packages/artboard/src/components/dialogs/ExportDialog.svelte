@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { Check, FileType, NotebookText } from 'lucide'
+  import { Check } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { htmlLang } from '@gladoffice/i18n'
   import { locale, t } from '../../i18n'
@@ -14,7 +14,7 @@
     PER_PAGE_MS,
     svgExport,
   } from '../../export/dialog-exports'
-  import { GLADOFFICE_MIME, htmlOutputFor, playsAsVideo } from '../../export/formats'
+  import { GLADOFFICE_MIME, htmlOutputFor } from '../../export/formats'
   import { exportPdf } from '../../export/pdf'
   import { safeFileName } from '../../export/gladoffice-file'
   import { copiesPrompt } from '../../host/ai-mode'
@@ -33,7 +33,7 @@
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
   import { templateMusicReady } from '../template-music-wait.svelte'
-  import { FORMATS, PPTX, videoNotice, type Format } from './export-formats'
+  import { exportTiles, videoNotice, type Format } from './export-formats'
   import ExportFooter from './ExportFooter.svelte'
   import ExportFormats from './ExportFormats.svelte'
   import ExportHtmlOptions from './ExportHtmlOptions.svelte'
@@ -96,41 +96,10 @@
       ?.set('gladoffice-html-format', value)
       .catch((error) => errorToast(t('Export failed: {error}', { error: String(error) }), error))
   }
-  /** decks and designs play as video; websites and apps do not */
-  const moving = $derived(playsAsVideo(resolveKind(doc)))
-  const shown = $derived(
-    (moving
-      ? FORMATS
-      : FORMATS.filter((f) => !['video', 'gif', 'hyperframes'].includes(f.id))
-    ).filter((f) => f.id !== 'remotion' || isVideo(doc)),
-  )
-  // a deck exports to PowerPoint first, when the host can write it, then handouts; a
-  // design also exports to PowerPoint, a slide a page (docs/spec/conversions.md, 7)
-  const formats = $derived(
-    resolveKind(doc) === 'deck'
-      ? [
-          ...(config.toPptx ? [PPTX] : []),
-          {
-            id: 'handouts' as const,
-            title: 'Handouts (Word)',
-            caption: 'Slides with their notes',
-            icon: NotebookText,
-          },
-          ...shown,
-        ]
-      : resolveKind(doc) === 'design'
-        ? [
-            ...shown,
-            ...(config.toPptx ? [PPTX] : []),
-            {
-              id: 'docx' as const,
-              title: 'Word',
-              caption: 'Editable document (.docx)',
-              icon: FileType,
-            },
-          ]
-        : shown,
-  )
+  // decks and designs play as video, websites and apps do not; a deck exports to PowerPoint
+  // first, when the host can write it, then handouts; a design also exports to PowerPoint, a
+  // slide a page (docs/spec/conversions.md, 7). The command search lists the same tiles.
+  const formats = $derived(exportTiles(resolveKind(doc), isVideo(doc), !!config.toPptx))
 
   // Video and animated GIF (docs/spec/editors.md, Video and animated GIF export)
   type Container = 'mp4' | 'webm'
@@ -224,6 +193,20 @@
     if (ui.dialog !== 'export') return
     untrack(() => {
       if (!picked && format === 'png' && isVideo(doc)) pickFormat('video')
+    })
+  })
+
+  // a command search entry "Export as <format>": the dialog opens on that tile, as a pick of it
+  $effect(() => {
+    const wanted = ui.exportFormat
+    if (!wanted || ui.dialog !== 'export') return
+    untrack(() => {
+      ui.exportFormat = null
+      const tile = formats.find((f) => f.id === wanted)
+      if (tile) {
+        picked = true
+        pickFormat(tile.id)
+      }
     })
   })
 

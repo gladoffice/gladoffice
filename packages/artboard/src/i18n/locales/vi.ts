@@ -1563,6 +1563,7 @@ export default {
     'Đang tải trình chuyển đổi bản trình bày… {percent}',
   'Starting the presentation converter…': 'Đang khởi động trình chuyển đổi bản trình bày…',
   'Converting the presentation… {percent}': 'Đang chuyển đổi bản trình bày… {percent}',
+  'Opening slide {n} of {count}…': 'Đang mở trang chiếu {n} trên {count}…',
   'The presentation conversion was cancelled.': 'Đã hủy chuyển đổi bản trình bày.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Mở tệp .ppt và .odp cần trình chuyển đổi tệp văn phòng, nhưng ở đây không có.',

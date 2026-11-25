@@ -128,3 +128,13 @@ export const dialogShared = /\/packages\/ui\/src\/(?:modal|dialog-tab|in-view)\.
  */
 export const versionHistory =
   /\/apps\/web\/src\/(?:versions\/(?:store|actions)\.ts|components\/VersionHistoryDialog\.svelte)(?:\?|$)/
+
+/**
+ * Inspect document (docs/spec/office-hidden-data.md, Editors): the shell's dialog and the
+ * hidden-data core as ONE lazy chunk, `hidden-data`, loaded by the first File › Inspect
+ * document…; in no first open and not in the shell's initial JavaScript. Without this the core
+ * and the dialog are two requests on use. What the core shares with every Office save (the
+ * package and XML helpers of `@gladoffice/ooxml-repair`) stays where Rollup puts it.
+ */
+export const hiddenData =
+  /\/(?:apps\/web\/src\/components\/HiddenDataDialog\.svelte|packages\/ooxml-repair\/src\/hidden-data\/[^/?]+\.ts)(?:\?|$)/

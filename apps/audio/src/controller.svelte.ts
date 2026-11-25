@@ -28,11 +28,13 @@ import type { EditorContext } from '@gladoffice/platform'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { decodeAudio, decodeFailure } from './decode'
-import { effectOnPart, runEffect } from './effect-run'
 import { effectOp, type Effect } from './effects'
 import { en, text, uiLang, type Key, type Strings } from './i18n'
 import { Player } from './player'
 import type { Recording } from './recorder'
+
+// the effect runner and its Worker load with the first effect, not at Audio's opening
+const effectRun = () => import('./effect-run')
 
 /** what the speech dialog hands back (`@gladoffice/tts-ui`'s SpeechDialogResult) */
 interface SpeechMade {
@@ -563,8 +565,8 @@ export class AudioController {
     try {
       const out = await this.runTask(
         () => this.t('applyingEffect', { effect: this.t(effect.id) }),
-        (signal, progress) =>
-          runEffect(
+        async (signal, progress) =>
+          (await effectRun()).runEffect(
             {
               part: this.doc.renderTrack(track, a, b),
               rate: this.rate,
@@ -610,7 +612,7 @@ export class AudioController {
         crossfade ? b : Math.min(b, a + PREVIEW * this.rate),
       )
       // the same op on a copy of the part, outside the document and its history
-      const out = await effectOnPart({
+      const out = await (await effectRun()).effectOnPart({
         part,
         rate: this.rate,
         op: crossfade ? this.#crossfadeOp(values[0]!, cursor - a) : effectOp(effect, values),

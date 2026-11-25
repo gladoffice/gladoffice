@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { CommandSearchSource, SearchCommand } from '@gladoffice/ui/command-search'
+import { type CommandSearchSource, type SearchCommand } from '@gladoffice/ui/command-search'
+import { commandlessControls, type GuardException } from '../../../packages/ui/tests/command-guard'
 import Chrome from '../src/chrome/Chrome.svelte'
 import { source } from '../src/chrome/command-search'
 import { loadLanguage } from '../src/chrome/i18n'
@@ -88,7 +89,35 @@ const aliasKeys = (): string[] =>
     ).matchAll(/^\s+'([^']+)':/gm),
   ].map((match) => match[1]!)
 
+/** buttons that are deliberately no command, each with its reason */
+const GUARD_ALLOW: GuardException[] = [
+  {
+    selector: '.menu-select-caret, .color-tool-caret',
+    reason: 'the arrow of a value picker (font size, a colour): its value is chosen in place',
+  },
+  {
+    selector: '.view-switch .view-btn',
+    reason:
+      'the status bar’s second control for View › Normal and Page Break Preview, which the search lists from the ribbon registry',
+  },
+]
+
 describe('command search in Sheets', () => {
+  it('sheets: every visible button has a command id', async () => {
+    // the guard (docs/spec/command-search.md, Acceptance): a button added without an id fails,
+    // on every ribbon tab the Chrome can show (with a chart selected, its contextual tab too)
+    await mountSheets()
+    const root = mounted!.target
+    const tabs = [...root.querySelectorAll<HTMLElement>('.gladoffice-ribbon-tab')]
+    expect(tabs.length).toBeGreaterThan(3)
+    for (const tab of tabs) {
+      tab.click()
+      flushSync()
+      await tick()
+      expect(commandlessControls(root, GUARD_ALLOW), tab.textContent ?? '').toEqual([])
+    }
+  })
+
   it('sheets: every searchable command can be located in the UI', async () => {
     const { search } = await mountSheets()
     expect(search.editor).toBe('sheets')

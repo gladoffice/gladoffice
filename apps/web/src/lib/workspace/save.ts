@@ -24,6 +24,7 @@ import {
   needsSaveFormatChoice,
 } from '../../save-intent'
 import { fileNameFor } from '../../doc-name'
+import { scheduleIdle, whenInputRests } from '../../idle'
 import { isViewer } from '../../file-kind'
 import { messageForError } from '../error-message'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
@@ -116,6 +117,33 @@ export function autosave(tab: Tab): Promise<void> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning || isViewer(tab.kind))
     return Promise.resolve()
   return tab.recovery.run(() => persistRecovery(tab))
+}
+
+/** The tab has an edit its last recovery copy does not hold. */
+export const unsavedEdit = (tab: Tab): boolean =>
+  tab.dirty && tab.generation !== tab.copiedGeneration
+
+/** A recovery copy waits for input to rest at most this long (docs/spec/quality.md). */
+const RECOVERY_MAX_WAIT_MS = 15_000
+/** tabs whose recovery copy waits for input to rest, with what must still hold when it may run */
+const resting = new Map<Tab, () => boolean>()
+
+/**
+ * A recovery copy once input rests, in idle time (docs/spec/quality.md, Recovery copies):
+ * a capture of a large document is a long task, so it never runs into typing or a drag,
+ * and never waits more than 15 s. It runs only if `wanted` (or a later request's) still holds.
+ */
+export function autosaveWhenIdle(tab: Tab, wanted: () => boolean): void {
+  const earlier = resting.get(tab)
+  resting.set(tab, earlier ? () => earlier() || wanted() : wanted)
+  if (earlier) return
+  void whenInputRests(RECOVERY_MAX_WAIT_MS).then(() =>
+    scheduleIdle(() => {
+      const still = resting.get(tab)
+      resting.delete(tab)
+      if (still?.()) void autosave(tab)
+    }, 1000),
+  )
 }
 
 async function persistRecovery(tab: Tab): Promise<void> {
@@ -273,12 +301,14 @@ export function currentTabFormat(tab: Tab): SaveFormat | undefined {
 /**
  * Save the tab. `format` (a Save As format id) is chosen without the type dialog and
  * `signal` closes a "ready to save" prompt: both for the workspace control
- * (docs/spec/agent-rpc.md, Workspace control).
+ * (docs/spec/agent-rpc.md, Workspace control). `preselect` (a format id) only starts the type
+ * dialog on that type, as a command search entry "Save as <type>" asks (docs/spec/shell.md,
+ * Save as type); an id the tab does not offer leaves the dialog on the file's own type.
  */
 export async function saveTab(
   tab: Tab,
   saveAs = false,
-  options: { format?: string; signal?: AbortSignal; agent?: boolean } = {},
+  options: { format?: string; preselect?: string; signal?: AbortSignal; agent?: boolean } = {},
 ): Promise<boolean> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning) return false
   // a linked tab's Save writes back into its host (docs/spec/shell.md, Linked tabs)
@@ -303,6 +333,7 @@ export async function saveTab(
     // the Embed fonts row of a format that embeds fonts (docs/spec/font-embedding.md, 2);
     // unchanged, or for an AI's save, the stored setting holds
     let fonts: FontEmbedSetting | undefined
+    const preselected = tab.saveFormats?.find((entry) => entry.id === options.preselect) ?? current
     const fontsChoice: SaveFontsChoice | undefined =
       !options.agent && tab.saveFormats?.some((entry) => entry.fonts)
         ? { state: () => askFontEmbedding(tab), choose: (setting) => (fonts = setting) }
@@ -311,8 +342,8 @@ export async function saveTab(
       ? tab.saveFormats?.find((entry) => entry.id === options.format)
       : viewer || needsSaveFormatChoice(saveAs, tab.saveFormats, options.agent)
         ? await (fontsChoice
-            ? askSaveFormat(tab.title, tab.saveFormats!, current, tab.kind, fontsChoice)
-            : askSaveFormat(tab.title, tab.saveFormats!, current, tab.kind))
+            ? askSaveFormat(tab.title, tab.saveFormats!, preselected, tab.kind, fontsChoice)
+            : askSaveFormat(tab.title, tab.saveFormats!, preselected, tab.kind))
         : undefined
     // waits for a recovery capture in flight
     await tab.recovery.pause()

@@ -52,7 +52,6 @@ export const es = {
     'Documento grande ({blocks} párrafos): abierto en modo de lectura — pulsa Esc para editar',
   appDocLargeSpellOff:
     'Documento grande ({blocks} párrafos): la revisión ortográfica al escribir está desactivada; actívala en Revisar › Ortografía',
-  appFontsMissing: 'Faltan fuentes del documento: {names} (se muestran sustitutas)',
   appNewDocCreated: 'Documento en blanco creado. Describe qué escribir en el panel de AI.',
   appNewFailed: 'Error al crear el documento: {error}',
   appSaveFailed: 'Error al guardar: {error}',

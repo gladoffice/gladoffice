@@ -51,7 +51,6 @@ export const cs = {
     'Velký dokument ({blocks} odstavců): otevřen v režimu čtení — stiskněte Esc pro úpravy',
   appDocLargeSpellOff:
     'Velký dokument ({blocks} odstavců): kontrola pravopisu při psaní je vypnutá – zapněte ji v Revize › Pravopis',
-  appFontsMissing: 'Chybějící písma dokumentu: {names} (zobrazena náhradní)',
   appNewDocCreated: 'Prázdný dokument vytvořen. Popište v panelu AI, co napsat.',
   appNewFailed: 'Dokument se nepodařilo vytvořit: {error}',
   appSaveFailed: 'Uložení se nezdařilo: {error}',

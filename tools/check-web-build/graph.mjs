@@ -42,17 +42,17 @@ export function slidesCssErrors(preload, sizeOf) {
 /**
  * What Docs loads on use, never at its opening (editors.md, Docs, First open; quality.md,
  * Budgets): the picture decoders, the ribbon tabs but Home, the dialogs, the side panels,
- * React, the pptx writer and the language detector of the exports.
+ * React, the Markdown parser of a paste, the pptx writer and the language detector of the exports.
  */
 const docsOnUse =
-  /packages\/docx-engine\/src\/(?:metafile|tiff)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\/|apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab|Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel)\.svelte$|node_modules\/react\/|packages\/pptx-engine\/src\/generate\.ts$|packages\/(?:templates\/scripts|artboard\/src\/template-rules)\/detect-lang\.mjs$/
+  /packages\/docx-engine\/src\/(?:metafile|tiff)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\/|apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab|Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel)\.svelte$|node_modules\/(?:react|marked)\/|packages\/pptx-engine\/src\/generate\.ts$|packages\/(?:templates\/scripts|artboard\/src\/template-rules)\/detect-lang\.mjs$/
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
 const docsOtherLanguage =
   /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
 
 const sheetsDeferred =
-  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|print-html|print-visuals|table-export|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
+  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|packages\/ui\/src\/shape-library\.ts$|apps\/sheets\/src\/renderer\/(?:shape-draw|plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|print-html|print-visuals|table-export|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /**
  * Each static-assets Worker's folder (`dist`, `dist-styles`, `dist-knowledge`): Cloudflare
@@ -131,6 +131,8 @@ export function checkModuleGraph(report) {
         errors.push(`A part Docs loads on use entered Docs first open: ${id}`)
       if (path.endsWith('packages/pdf-text/src/subset.ts'))
         errors.push(`The font subsetter entered Docs first open: ${id}`)
+      if (path.endsWith('node_modules/@noble/hashes/sha2.js'))
+        errors.push(`The SHA-256 code of a save entered Docs first open: ${id}`)
     }
   }
   for (const [chunk, modules] of Object.entries(report.modules)) {
@@ -236,6 +238,46 @@ export function featureLivingOffErrors(report) {
     for (const id of ids)
       if (featureLivingOnly.test(id.replaceAll('\\', '/')))
         errors.push(`Living Photo is off but ${file} holds ${id}.`)
+  return errors
+}
+
+/**
+ * A package folder's code (the browser's and the desktop app's) loads only when a folder is
+ * opened or saved (docs/spec/gladdoc.md, Folder form): it is in no editor's first open, where
+ * the shared platform chunk would carry it into every one.
+ */
+export function packageFolderOpeningErrors(preload, report) {
+  const errors = []
+  for (const [kind, files] of Object.entries(preload.opening ?? {}))
+    for (const file of new Set(files))
+      for (const id of report.modules?.[file] ?? [])
+        if (/packages\/platform\/src\/(?:package|tauri)-folder\.ts$/.test(id.replaceAll('\\', '/')))
+          errors.push(`${kind} first open holds the package-folder code: ${id}`)
+  return errors
+}
+
+/** The effect runner's Worker loads with the first effect, never at Audio's opening (audio.md, Budgets). */
+export function audioEffectOpeningErrors(preload) {
+  return (preload.opening?.audio ?? [])
+    .filter((file) => /(?:^|\/)effect\.worker-[\w-]+\.js$/.test(file))
+    .map((file) => `Audio's first open holds the effect Worker ${file}.`)
+}
+
+/**
+ * The platform's entry chunk is in every editor's first open: the agent RPC (the shell's and
+ * the editor frame's, imported from `@gladoffice/platform/agent-rpc`) stays out of it, so a
+ * page editor (a viewer, Audio, Image, SVG) does not load it (docs/spec/agent-rpc.md).
+ */
+export function platformEntryErrors(report) {
+  const errors = []
+  for (const [chunk, modules] of Object.entries(report.modules ?? {})) {
+    const ids = modules.map((id) => id.replaceAll('\\', '/'))
+    if (chunk.startsWith('worker:') || !ids.some((id) => id.endsWith('packages/platform/src/index.ts')))
+      continue
+    for (const id of ids)
+      if (id.endsWith('packages/platform/src/agent-rpc.ts'))
+        errors.push(`The platform's entry chunk ${chunk} holds the agent RPC: ${id}`)
+  }
   return errors
 }
 

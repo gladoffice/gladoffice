@@ -123,7 +123,7 @@ type StateSetter<T> = (value: T | ((previous: T) => T)) => void
 
 /** The App state the file actions need; built fresh per call. */
 export interface FileActionContext {
-  host: Pick<DocsHost, 'exportFile'>
+  host: Pick<DocsHost, 'exportFile' | 'onFontReport'>
   editor: Editor | null
   doc: DocState | null
   dirtyRef: { current: boolean }

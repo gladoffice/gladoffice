@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * A parse that might never end, run in a Web Worker with a time limit
- * (docs/spec/quality.md, Malformed files): past the limit the worker is terminated, the
- * call is refused with `WorkerTimeoutError` and the next call starts a fresh worker. The
- * page never waits on it, so a pathological input cannot freeze the window.
+ * Work that might never end, or that is simply long, run in a reusable Web Worker
+ * (docs/spec/quality.md, Malformed files and Main-thread work): past its time limit the
+ * worker is terminated, the call is refused with `WorkerTimeoutError` and the next call
+ * starts a fresh worker. The page never waits on it, so a pathological input cannot freeze
+ * the window.
+ *
+ * A call may move buffers (`transfer`, both ways), hear the worker's progress, be
+ * cancelled by an `AbortSignal` (the worker is terminated, as a call cannot be interrupted
+ * otherwise; the calls queued behind it go to a fresh worker) and run with no time limit.
  *
  * Where there is no Worker (tests, an engine without module workers, a worker that fails
  * to load) the same function runs inline; the callers' own size checks still apply.
@@ -19,7 +24,7 @@ export interface WorkerLike {
 
 /** What the worker side needs of its global scope. */
 export interface WorkerScope {
-  postMessage(message: unknown): void
+  postMessage(message: unknown, transfer?: Transferable[]): void
   onmessage: ((event: MessageEvent) => void) | null
 }
 
@@ -31,17 +36,45 @@ export class WorkerTimeoutError extends Error {
   }
 }
 
+/** What a call's handler can do besides answering (on either side). */
+export interface CallContext {
+  /** passes `value` to the caller's `progress` callback */
+  progress(value: unknown): void
+  /** buffers to move, not copy, with the answer (worker side only; inline it is a no-op) */
+  transfer(list: Transferable[]): void
+}
+
+/** The worker side's handler. */
+export type ServeHandle<Request, Response> = (
+  request: Request,
+  call: CallContext,
+) => Response | Promise<Response>
+
+export interface RunOptions {
+  /** the time limit once the worker has loaded; left out, the call has none */
+  timeoutMs?: number
+  /** buffers in the request to move to the worker instead of copying */
+  transfer?: Transferable[]
+  /** hears each value the handler reports */
+  progress?: (value: unknown) => void
+  /** aborting it terminates the worker and rejects the call with the signal's reason */
+  signal?: AbortSignal
+}
+
 type Reply =
   | { ready: true }
+  | { id: number; progress: unknown }
   | { id: number; ok: true; value: unknown }
   | { id: number; ok: false; name: string; message: string }
 
 interface Pending {
   resolve(value: unknown): void
   reject(error: unknown): void
-  timer: ReturnType<typeof setTimeout>
-  timeoutMs: number
+  timer: ReturnType<typeof setTimeout> | undefined
+  options: RunOptions
   request: unknown
+  /** detaches the abort listener */
+  release(): void
 }
 
 /** how long a worker may take to load before the calls waiting on it time out too */
@@ -51,13 +84,18 @@ export interface TimedWorkerOptions<Request, Response> {
   /** a new worker, or null where there is none */
   create(): WorkerLike | null
   /** the same work on this thread */
-  inline(request: Request): Response | Promise<Response>
+  inline(request: Request, call: CallContext): Response | Promise<Response>
 }
 
 export interface TimedWorker<Request, Response> {
-  run(request: Request, timeoutMs: number): Promise<Response>
+  /** `limit` is a time limit in ms, or the call's options */
+  run(request: Request, limit: number | RunOptions): Promise<Response>
   dispose(): void
 }
+
+/** the rejection of a call whose signal was aborted without a reason of its own */
+const abortReason = (signal: AbortSignal): unknown =>
+  signal.reason ?? new DOMException('The action was cancelled.', 'AbortError')
 
 export function createTimedWorker<Request, Response>(
   options: TimedWorkerOptions<Request, Response>,
@@ -74,26 +112,41 @@ export function createTimedWorker<Request, Response>(
     worker = null
     ready = false
   }
-  const settleAll = (fail: (entry: Pending) => void) => {
-    const waiting = [...pending.values()]
-    pending.clear()
-    for (const entry of waiting) {
-      clearTimeout(entry.timer)
-      fail(entry)
-    }
+  const take = (id: number): Pending | undefined => {
+    const entry = pending.get(id)
+    if (!entry) return undefined
+    pending.delete(id)
+    clearTimeout(entry.timer)
+    entry.release()
+    return entry
   }
-  const expire = (id: number, timeoutMs: number) =>
+  const settleAll = (fail: (entry: Pending) => void) => {
+    for (const id of [...pending.keys()]) fail(take(id)!)
+  }
+  /** the clock of call `id`: the load allowance until the worker is ready, then its limit */
+  const clock = (id: number, entry: Pending) => {
+    clearTimeout(entry.timer)
+    const limit = entry.options.timeoutMs
+    const ms = ready ? limit : (limit ?? 0) + LOAD_ALLOWANCE_MS
+    entry.timer = ms === undefined || !Number.isFinite(ms) ? undefined : expire(id, ms)
+  }
+  const expire = (id: number, ms: number) =>
     setTimeout(() => {
-      const entry = pending.get(id)
+      const entry = take(id)
       if (!entry) return
-      pending.delete(id)
       // the worker is busy with this call and cannot be interrupted: stop it, and
       // refuse whatever was queued behind it too
       stop()
-      entry.reject(new WorkerTimeoutError(entry.timeoutMs))
-      settleAll((other) => other.reject(new WorkerTimeoutError(other.timeoutMs)))
-    }, timeoutMs)
-  const runInline = async (request: Request): Promise<Response> => options.inline(request)
+      const limitOf = (one: Pending) => one.options.timeoutMs ?? LOAD_ALLOWANCE_MS
+      entry.reject(new WorkerTimeoutError(limitOf(entry)))
+      settleAll((other) => other.reject(new WorkerTimeoutError(limitOf(other))))
+    }, ms)
+  const context = (progress: RunOptions['progress']): CallContext => ({
+    progress: (value) => progress?.(value),
+    transfer: () => {},
+  })
+  const runInline = async (request: Request, call: RunOptions): Promise<Response> =>
+    options.inline(request, context(call.progress))
 
   const start = (): WorkerLike | null => {
     if (worker) return worker
@@ -113,16 +166,15 @@ export function createTimedWorker<Request, Response>(
       if ('ready' in reply) {
         ready = true
         // the calls posted while it loaded: their clocks start now
-        for (const [id, entry] of pending) {
-          clearTimeout(entry.timer)
-          entry.timer = expire(id, entry.timeoutMs)
-        }
+        for (const [id, entry] of pending) clock(id, entry)
         return
       }
-      const entry = pending.get(reply.id)
+      if ('progress' in reply) {
+        pending.get(reply.id)?.options.progress?.(reply.progress)
+        return
+      }
+      const entry = take(reply.id)
       if (!entry) return
-      pending.delete(reply.id)
-      clearTimeout(entry.timer)
       if (reply.ok) entry.resolve(reply.value)
       else entry.reject(Object.assign(new Error(reply.message), { name: reply.name }))
     }
@@ -135,7 +187,7 @@ export function createTimedWorker<Request, Response>(
         // the module never loaded: this engine cannot run it, so run inline
         inlineOnly = true
         settleAll((entry) => {
-          runInline(entry.request as Request).then(entry.resolve, entry.reject)
+          runInline(entry.request as Request, entry.options).then(entry.resolve, entry.reject)
         })
         return
       }
@@ -147,21 +199,56 @@ export function createTimedWorker<Request, Response>(
     return own
   }
 
+  /** posts call `id` to the worker (starting one if needed) */
+  const post = (id: number, entry: Pending) => {
+    const own = start()
+    if (!own) {
+      take(id)
+      runInline(entry.request as Request, entry.options).then(entry.resolve, entry.reject)
+      return
+    }
+    clock(id, entry)
+    own.postMessage({ id, request: entry.request }, entry.options.transfer ?? [])
+  }
+
+  /**
+   * Call `id` was aborted: the worker is terminated, as it cannot be interrupted. The
+   * calls queued behind it are posted again to a fresh worker, unless they moved buffers
+   * that went with the old one.
+   */
+  const abort = (id: number) => {
+    const entry = take(id)
+    if (!entry) return
+    stop()
+    entry.reject(abortReason(entry.options.signal!))
+    for (const [otherId, other] of [...pending]) {
+      if (other.options.transfer?.length) {
+        take(otherId)
+        other.reject(new Error('The worker was stopped before it finished.'))
+      } else post(otherId, other)
+    }
+  }
+
   return {
-    run(request, timeoutMs) {
-      const own = inlineOnly ? null : start()
-      if (!own) return runInline(request)
+    run(request, limit) {
+      const call: RunOptions = typeof limit === 'number' ? { timeoutMs: limit } : limit
+      const { signal } = call
+      if (signal?.aborted) return Promise.reject(abortReason(signal))
+      if (inlineOnly || !start()) return runInline(request, call)
       const id = ++nextId
       return new Promise<Response>((resolve, reject) => {
-        const timer = expire(id, ready ? timeoutMs : timeoutMs + LOAD_ALLOWANCE_MS)
-        pending.set(id, {
+        const onAbort = () => abort(id)
+        signal?.addEventListener('abort', onAbort, { once: true })
+        const entry: Pending = {
           resolve: resolve as (value: unknown) => void,
           reject,
-          timer,
-          timeoutMs,
+          timer: undefined,
+          options: call,
           request,
-        })
-        own.postMessage({ id, request })
+          release: () => signal?.removeEventListener('abort', onAbort),
+        }
+        pending.set(id, entry)
+        post(id, entry)
       })
     },
     dispose() {
@@ -174,15 +261,24 @@ export function createTimedWorker<Request, Response>(
 /**
  * The worker side: answers each `{ id, request }` with `handle`'s value or error, and
  * says it has loaded first (an error before that means the module could not load).
+ * `handle` may report progress and name buffers to move with its answer.
  */
 export function serveTimedWorker<Request, Response>(
-  handle: (request: Request) => Response | Promise<Response>,
+  handle: ServeHandle<Request, Response>,
   scope: WorkerScope = globalThis as unknown as WorkerScope,
 ): void {
   scope.onmessage = async (event: MessageEvent<{ id: number; request: Request }>) => {
     const { id, request } = event.data
+    let transfer: Transferable[] = []
+    const call: CallContext = {
+      progress: (progress) => scope.postMessage({ id, progress } satisfies Reply),
+      transfer: (list) => {
+        transfer = list
+      },
+    }
     try {
-      scope.postMessage({ id, ok: true, value: await handle(request) } satisfies Reply)
+      const value = await handle(request, call)
+      scope.postMessage({ id, ok: true, value } satisfies Reply, transfer)
     } catch (error) {
       const { name, message } =
         error instanceof Error ? error : { name: 'Error', message: String(error) }

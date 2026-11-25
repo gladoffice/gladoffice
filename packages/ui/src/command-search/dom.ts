@@ -102,7 +102,7 @@ const TRAILING_KEY = new RegExp(
 )
 
 /** The name a control shows or is given, without the shortcut its label or tooltip adds. */
-function nameOf(control: Element): string {
+export function nameOf(control: Element): string {
   const tip = control.getAttribute('title') ?? (control as HTMLElement).dataset?.tip ?? ''
   const label = control.getAttribute('aria-label')
   // a field is named by its <label> (`labels`), as a screen reader names it
@@ -129,7 +129,7 @@ function keyOf(control: Element): string | undefined {
 }
 
 /** The text of an element's label: its `aria-label`, or the elements it is labelled by. */
-function labelOf(element: Element): string {
+export function labelOf(element: Element): string {
   const ids = element.getAttribute('aria-labelledby')
   return (
     element.getAttribute('aria-label') ??
@@ -233,7 +233,8 @@ export function domSource(options: DomSourceOptions, offscreen?: boolean): Comma
       }
       // the rows of the menu buttons' menus, shown by opening their button's menu
       for (const { opener, commands: rows } of options.menuRows?.() ?? [])
-        for (const row of rows) add(noRun.has(row.id) ? { ...row, direct: false } : row, `opener:${opener}`)
+        for (const row of rows)
+          add(noRun.has(row.id) ? { ...row, direct: false } : row, `opener:${opener}`)
       // the File menu's submenu rows, shown by opening their row
       const file = root?.querySelector('.gladoffice-file-menu-trigger')?.textContent?.trim() ?? ''
       for (const parent of options.fileItems?.() ?? [])

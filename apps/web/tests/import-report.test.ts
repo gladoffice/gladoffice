@@ -38,7 +38,6 @@ describe('the strip above an opened .pptx', () => {
         { key: 'importText', slides: [1, 3] },
         { key: 'importPictures', slides: [1] },
       ],
-      fonts: [],
     })
   })
 
@@ -92,13 +91,4 @@ describe('the strip above an opened .pptx', () => {
     expect(en.importPageList).toBe('Pages {list}')
   })
 
-  it('names the fonts shown in a similar font', () => {
-    expect(importStrip({ compat: [], items: [], fonts: ['Aptos', 'Segoe UI'] })).toEqual({
-      headline: { key: 'importImported' },
-      label: { key: 'importStripLabel' },
-      listKey: 'importSlideList',
-      details: [],
-      fonts: ['Aptos', 'Segoe UI'],
-    })
-  })
 })

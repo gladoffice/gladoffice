@@ -716,6 +716,10 @@ export const kindBuild = {
         module: /\/packages\/pdf-text\/src\/subset\.ts$/,
         why: 'the font subsetter and its WASM, for Export as PDF',
       },
+      {
+        module: /\/node_modules\/@noble\/hashes\/sha2\.js$/,
+        why: 'SHA-256 for every Save that changes the file (new picture names and drawing ids)',
+      },
     ],
     onUseAfterOpen: [
       {
@@ -732,6 +736,10 @@ export const kindBuild = {
         module:
           /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
         why: 'the side panels (docs-panels.ts); not Markdown tools, which only a Markdown file shows',
+      },
+      {
+        module: /\/node_modules\/marked\/lib\/marked\.esm\.js$/,
+        why: 'the Markdown parser of a plain-text paste that looks like Markdown (markdown-paste.ts)',
       },
     ],
   },
@@ -761,6 +769,13 @@ export const kindBuild = {
         why: 'Print and Export as PDF (File menu)',
       },
       ...pdfOutput,
+    ],
+    onUseAfterOpen: [
+      {
+        module:
+          /\/apps\/sheets\/src\/renderer\/shape-draw\.ts$|\/packages\/ui\/src\/shape-library\.ts$/,
+        why: 'Insert > Shapes: the gallery and the draw mode with their preset geometry',
+      },
     ],
   },
   // Slides is the artboard editor on a deck (docs/spec/editors.md)

@@ -11,4 +11,5 @@ export default {
   unavailable: 'यहाँ अभी उपलब्ध नहीं है',
   runCommand: 'कमांड चलाएँ',
   quickAccess: 'तुरंत पहुँच',
+  saveAsType: 'Save as {format}',
 } satisfies Record<keyof typeof en, string>

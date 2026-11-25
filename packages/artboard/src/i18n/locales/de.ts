@@ -1571,6 +1571,7 @@ export default {
     'Präsentationskonverter wird heruntergeladen… {percent}',
   'Starting the presentation converter…': 'Präsentationskonverter wird gestartet…',
   'Converting the presentation… {percent}': 'Präsentation wird konvertiert… {percent}',
+  'Opening slide {n} of {count}…': 'Folie {n} von {count} wird geöffnet…',
   'The presentation conversion was cancelled.': 'Die Präsentationskonvertierung wurde abgebrochen.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Zum Öffnen von .ppt- und .odp-Dateien wird der Dokumentkonverter benötigt, der hier nicht verfügbar ist.',

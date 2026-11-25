@@ -608,10 +608,10 @@ script fallbacks).
 - **Design, Website & App, Slides.**
   - The picker adds the device group. `.glad` stores the name.
   - An installed family draws in its device face, also an Office family the editor
-    would otherwise draw in its metric-compatible face (Calibri: Carlito). A deck's
-    import report names only the families that neither a deck's own fonts, the
-    GladOffice fonts, the metric-compatible faces nor the device (probed, or listed once
-    access is granted) can draw.
+    would otherwise draw in its metric-compatible face (Calibri: Carlito). Opening a
+    deck reports, in the same pass as its import report, the families that neither a
+    deck's own fonts, the GladOffice fonts nor the device (probed, or listed once access
+    is granted) can draw, for the font notice (Font substitution notice, below).
   - A saved design that uses a device font validates with a warning (others may see a
     substitute), as a deck already does. Templates stay GladOffice-fonts only: a template
     using any other family is still an error.
@@ -675,6 +675,67 @@ Acceptance:
 - `an installed family draws in its device face and is not reported missing`
 - `the PDF editor embeds a subset of a GladOffice or device font, never the whole file`
 - `the PDF editor's CJK fallback comes from the GladOffice Noto families`
+
+## Font substitution notice (owner decision, 2026-11-24)
+
+When Docs, Sheets or Slides opens a file that names fonts drawn here with another face,
+the shell shows one slim, dismissible strip above the document, like the import strip:
+"Some fonts in this document aren't available here and are shown with similar fonts."
+Its Details button lists each substitution, one per line: "Calibri → Carlito (same
+widths)", "Foo Sans → Noto Sans (different look)"; where the browser picks the face
+itself the line says "a similar font" instead of a face.
+
+- **What draws a family here** (`@gladoffice/fonts/substitution`, the one resolver every
+  editor uses, also for embedding fonts):
+  1. Its own face: a GladOffice font, an installed font (probed, or listed once access
+     is granted) or the document's own embedded font. Not a substitution.
+  2. A metric-compatible face (`metricCompatible`: Calibri → Carlito, Cambria →
+     Caladea, Arial and Helvetica → Liberation Sans, Times New Roman and Times →
+     Liberation Serif, Courier New and Courier → Liberation Mono): same widths, so the
+     layout is unchanged.
+  3. Anything else: the editor's alias or fallback face (Sheets' cell aliases, Docs'
+     fallback chain, Calibri Light's Carlito in Slides) or the browser's own choice. A
+     different look.
+
+  CSS generic families (`sans-serif`, `serif`…) are never listed.
+- **When it shows (the rule):** only when at least one substitution has a different look.
+  When every substitution is metric-compatible there is no notice, since the layout is
+  identical. When the notice shows, Details lists the metric-compatible substitutions
+  too, marked "same widths", after the others.
+- **Where the families come from:**
+  - Docs: the run, style and default fonts (`collectDocFonts`) the canvas finds
+    unresolved (`checkMissingFonts`), less GladOffice fonts. The status bar says the file
+    opened; it no longer names missing fonts.
+  - Sheets: the families the workbook's cell styles name, resolved against the grid's
+    alias table (`cell-font-fallback.ts`). A new workbook and a CSV, TSV or JSON import
+    report nothing: their fonts are the app's own.
+  - Slides (and a design converted from Visio or Publisher): the deck import's own font
+    pass (`deckFontSubstitutions`), computed once with the import report. The import
+    strip no longer lists fonts; the font notice does. A `.glad` file is not reported.
+- **Once per file.** Dismissing the notice remembers the file by its `OfficeFile.id`
+  (the identity Recent files and version history use) with the set of its
+  different-look families, in the shell settings (`shell.fontNotices`, the 200 most
+  recently dismissed). The notice does not show for that file again until that set
+  changes. A failed read or write of the setting only means the notice shows again.
+- **The file is never changed.** The document keeps every name as written (docx
+  `w:rFonts`, pptx `a:latin`, `a:ea` and `a:cs`, xlsx `<font><name>`); only the
+  drawing substitutes.
+- **Lazy.** Each editor loads the resolver after the document opened; the shell loads
+  the strip only when a report needs it, and the Details list on its first click.
+
+Acceptance:
+
+- `a family is drawn by its own face, a metric-compatible face or a different look`
+  (unit, `packages/fonts/tests/substitution.test.ts`)
+- `only metric-compatible substitutions need no notice; a real one lists them all`
+- `the notice key changes only with the different-look families`
+- `a dismissed notice stays dismissed for that file until its substitutions change`
+  (unit, `apps/web/tests/font-notice.test.ts`)
+- `Sheets reports cell fonts against its alias table` (unit, `apps/sheets/tests/font-report.test.ts`)
+- E2E, Chromium (`e2e/web/font-notice.spec.ts`), for Docs, Sheets and Slides each:
+  `a Calibri-only file shows no font notice`, `a missing font shows the notice with its
+details`, `a dismissed notice does not come back when the file reopens`, `saving keeps
+the font names as written`.
 
 ## Script fallback (Design, Website & App, Slides)
 

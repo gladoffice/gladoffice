@@ -159,3 +159,44 @@ describe('package folders', () => {
     expect([...(await readPackageFolder(dir)).keys()]).toEqual(['mimetype'])
   })
 })
+
+describe('the .glad folder form (docs/spec/editors/design.md, The folder form)', () => {
+  const GLAD = 'application/vnd.gladoffice.design+zip'
+  const files = () =>
+    new Map<string, Uint8Array>([
+      ['media/2222222222222222.png', new Uint8Array([2])],
+      ['document.json', strToU8('{\n  "schema": 4\n}\n')],
+      ['kind', strToU8('deck')],
+      ['mimetype', strToU8(GLAD)],
+    ])
+
+  it('a .glad keeps kind second and stored, so the shell reads it without unzipping', () => {
+    const order: { name: string; stored: boolean }[] = []
+    unzipSync(packPackage(files()), {
+      filter(file) {
+        order.push({ name: file.name, stored: file.compression === 0 })
+        return false
+      },
+    })
+    expect(order).toEqual([
+      { name: 'mimetype', stored: true },
+      { name: 'kind', stored: true },
+      { name: 'document.json', stored: false },
+      { name: 'media/2222222222222222.png', stored: true },
+    ])
+  })
+
+  it('a folder written from a package zips back to the same bytes', async () => {
+    const zip = packPackage(files())
+    const dir = new MemoryDirectory('deck.glad')
+    await writePackageFolder(dir, unpackPackage(zip))
+    expect(packPackage(await readPackageFolder(dir))).toEqual(zip)
+  })
+
+  it('a final newline in a folder mimetype file is not part of the entry', async () => {
+    const dir = new MemoryDirectory('deck.glad')
+    await writePackageFolder(dir, files())
+    await dir.write('mimetype', strToU8(`${GLAD}\r\n`))
+    expect(strFromU8((await readPackageFolder(dir)).get('mimetype')!)).toBe(GLAD)
+  })
+})

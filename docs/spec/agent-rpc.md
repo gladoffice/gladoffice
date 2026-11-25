@@ -140,7 +140,10 @@ Docs, Sheets and PDF ([pdf-agent.md](pdf-agent.md)).
 proxy, the editor control port, `receive(message)` and `dispose()`.
 `createAgentRpcServer({ sessionId, surface, send })` returns `receive` and
 `dispose`. Both multiplex the tab's existing port; neither installs a global
-listener.
+listener. Both come from `@gladoffice/platform/agent-rpc`, not the package entry: the
+entry's chunk is in every editor's first open, and a page editor (a viewer, Audio, Image,
+SVG) never answers agent requests through it (`the platform's entry chunk holds no agent
+RPC`, tools/check-web-build).
 
 - Request `{ type: 'agent-request', sessionId, requestId, method, args }`, reply
   `{ type: 'agent-response', sessionId, requestId, reply }`. The request ID only

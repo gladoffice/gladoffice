@@ -52,7 +52,6 @@ export const it = {
     'Documento di grandi dimensioni ({blocks} paragrafi): aperto in modalità lettura — premi Esc per modificare',
   appDocLargeSpellOff:
     'Documento grande ({blocks} paragrafi): il controllo ortografico durante la digitazione è disattivato; attivalo in Revisione › Ortografia',
-  appFontsMissing: 'Font del documento mancanti: {names} (mostrati sostituti)',
   appNewDocCreated: 'Documento vuoto creato. Descrivi cosa scrivere nel pannello AI.',
   appNewFailed: 'Creazione del documento non riuscita: {error}',
   appSaveFailed: 'Salvataggio non riuscito: {error}',

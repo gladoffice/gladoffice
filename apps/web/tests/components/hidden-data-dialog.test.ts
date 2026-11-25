@@ -1,0 +1,145 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The Inspect document dialog (docs/spec/office-hidden-data.md, Editors).
+import { afterEach, expect, it, vi } from 'vitest'
+import { flushSync, mount, unmount } from 'svelte'
+import type { HiddenFinding } from '@gladoffice/ooxml-repair/hidden-data'
+
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true
+}
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false
+  this.dispatchEvent(new Event('close'))
+}
+
+const f = vi.hoisted(() => {
+  const captured = { id: 'report', name: 'Report.docx', bytes: new Uint8Array([1]) }
+  return {
+    captured,
+    tabs: [] as { id: string; kind: string; title: string; file?: { id: string; name: string } }[],
+    inspect: vi.fn(async (): Promise<HiddenFinding[]> => []),
+    remove: vi.fn(async () => new Uint8Array([2])),
+    capture: vi.fn(async () => captured),
+    reopen: vi.fn(async () => ({ id: 'next' })),
+    notify: vi.fn(),
+  }
+})
+vi.mock('@gladoffice/ooxml-repair/hidden-data', async (original) => ({
+  ...(await original<object>()),
+  inspectHiddenData: f.inspect,
+  removeHiddenData: f.remove,
+}))
+vi.mock('../../src/i18n/runtime.svelte', () => ({
+  t: (key: string) => key,
+  currentLang: () => 'en',
+}))
+vi.mock('../../src/lib/notices.svelte', () => ({ notify: f.notify }))
+vi.mock('../../src/lib/workspace/state.svelte', () => ({
+  findTab: (id: string) => f.tabs.find((tab) => tab.id === id),
+}))
+vi.mock('../../src/lib/workspace/save', () => ({ captureTab: f.capture }))
+vi.mock('../../src/lib/workspace/tabs', () => ({
+  hiddenDataKind: () => 'docx',
+  reopenUnsaved: f.reopen,
+}))
+
+const { ui } = await import('../../src/lib/ui.svelte')
+const { default: HiddenDataDialog } = await import('../../src/components/HiddenDataDialog.svelte')
+
+let component: ReturnType<typeof mount> | undefined
+afterEach(async () => {
+  ui.inspectDocument = undefined
+  flushSync()
+  if (component) await unmount(component)
+  component = undefined
+  document.body.replaceChildren()
+  f.tabs = []
+  vi.clearAllMocks()
+})
+
+async function open(findings: HiddenFinding[]) {
+  f.tabs = [{ id: 't1', kind: 'docs', title: 'Report.docx', file: f.captured }]
+  f.inspect.mockResolvedValue(findings)
+  component = mount(HiddenDataDialog, { target: document.body })
+  ui.inspectDocument = 't1'
+  flushSync()
+  await vi.waitFor(() => expect(f.inspect).toHaveBeenCalledWith(f.captured.bytes, 'docx'))
+  await Promise.resolve()
+  flushSync()
+  return document.querySelector<HTMLDialogElement>('#hidden-data-dialog')!
+}
+const button = (dialog: HTMLElement, command: string) =>
+  dialog.querySelector<HTMLButtonElement>(`[data-command="dialog.hidden-data.${command}"]`)
+const boxes = (dialog: HTMLElement) => [
+  ...dialog.querySelectorAll<HTMLInputElement>('input[type=checkbox]'),
+]
+
+it('lists the categories found with their counts, ticked by default, and warns where content goes', async () => {
+  const dialog = await open([
+    { category: 'properties', count: 2, items: ['author: Jane Doe', 'company: Acme Corp'] },
+    { category: 'comments', count: 1, items: [] },
+    { category: 'hidden-text', count: 1, items: ['secret'] },
+  ])
+  expect(dialog.open).toBe(true)
+  expect(dialog.classList).toContain('gladoffice-dialog')
+  expect(boxes(dialog).map((box) => [box.value, box.checked])).toEqual([
+    ['properties', true],
+    ['comments', false],
+    ['hidden-text', false],
+  ])
+  const row = (category: string) => dialog.querySelector(`[data-category="${category}"]`)!
+  expect(row('properties').textContent).toContain('hiddenDataProperties')
+  expect(row('properties').querySelector('.hidden-data-count')!.textContent).toBe('2')
+  expect(row('properties').textContent).toContain('author: Jane Doe')
+  expect(row('hidden-text').querySelector('.hidden-data-warning')).not.toBeNull()
+  expect(row('comments').querySelector('.hidden-data-warning')).toBeNull()
+  // Cancel, then the primary Remove, last
+  const actions = [...dialog.querySelectorAll('.gladoffice-dialog-actions button')]
+  expect(actions.map((action) => (action as HTMLElement).dataset.command)).toEqual([
+    'dialog.hidden-data.cancel',
+    'dialog.hidden-data.remove',
+  ])
+  expect(actions.at(-1)!.classList).toContain('gladoffice-dialog-primary')
+  button(dialog, 'cancel')!.click()
+  flushSync()
+  expect(ui.inspectDocument).toBeUndefined()
+  expect(f.remove).not.toHaveBeenCalled()
+})
+
+it('Remove takes the chosen categories out of a fresh capture and reopens the tab unsaved', async () => {
+  const dialog = await open([
+    { category: 'properties', count: 1, items: [] },
+    { category: 'comments', count: 1, items: [] },
+  ])
+  boxes(dialog)[1]!.click()
+  flushSync()
+  button(dialog, 'remove')!.click()
+  flushSync()
+  expect(ui.inspectDocument).toBeUndefined()
+  await vi.waitFor(() => expect(f.reopen).toHaveBeenCalled())
+  expect(f.capture).toHaveBeenCalledTimes(2)
+  expect(f.remove).toHaveBeenCalledWith(f.captured.bytes, 'docx', ['properties', 'comments'])
+  expect(f.reopen).toHaveBeenCalledWith(
+    f.tabs[0],
+    expect.objectContaining({ id: 'report', bytes: new Uint8Array([2]) }),
+    true,
+  )
+  await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
+})
+
+it('Remove is disabled with nothing ticked', async () => {
+  const dialog = await open([{ category: 'comments', count: 3, items: [] }])
+  expect(button(dialog, 'remove')!.disabled).toBe(true)
+})
+
+it('a document without hidden data says so and offers only Close', async () => {
+  const dialog = await open([])
+  expect(dialog.textContent).toContain('hiddenDataNone')
+  expect(boxes(dialog)).toEqual([])
+  const actions = [...dialog.querySelectorAll<HTMLElement>('.gladoffice-dialog-actions button')]
+  expect(actions.map((action) => action.dataset.command)).toEqual(['dialog.hidden-data.close'])
+  actions[0]!.click()
+  flushSync()
+  expect(ui.inspectDocument).toBeUndefined()
+})

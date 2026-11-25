@@ -29,6 +29,7 @@ import {
   scheduleSession,
   workspace,
 } from './state.svelte'
+import type { SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
 import type { ShellToEditor } from '../../protocol'
 import { askClose, askConfirm } from '../dialogs.svelte'
 import { captureTab, saveTab } from './save'
@@ -40,13 +41,20 @@ import { messageForError } from '../error-message'
 import { notify } from '../notices.svelte'
 import { openFile } from './open'
 import { recordEditorUse } from '../../editor-use'
+import { saveTypeChoices } from '../../save-format-label'
 import { refreshRecent } from './recent'
 import { saveBeforeClose } from '../../recovery'
 import { ui } from '../ui.svelte'
 
 let closing = false
-/** Close a tab; `discard` drops unsaved changes without asking (an AI told to discard them). */
-export async function closeTab(tab: Tab, options: { discard?: boolean } = {}): Promise<void> {
+/**
+ * Close a tab; `discard` drops unsaved changes without asking (an AI told to discard them);
+ * `carried`: they go on in the tab that reopens in its place, so closing asks nothing of them.
+ */
+export async function closeTab(
+  tab: Tab,
+  options: { discard?: boolean; carried?: boolean } = {},
+): Promise<void> {
   if (tab.closed || tab.closing || tab.saveRunning || closing) return
   // a long action that closing would stop asks first (shell.md, Long actions)
   if (tab.busy && !options.discard) {
@@ -71,7 +79,7 @@ export async function closeTab(tab: Tab, options: { discard?: boolean } = {}): P
       .finally(() => (closing = false))
     if (!close || tab.closed) return
   }
-  if (tab.dirty) {
+  if (tab.dirty && !options.carried) {
     closing = true
     const answer = options.discard
       ? 'discard'
@@ -160,11 +168,12 @@ export async function reopenTab(
   kind: EditorKind,
   from?: OfficeFile,
   saved = false,
+  carried = false,
 ): Promise<Tab | undefined> {
   const file = from ?? tab.file
   if (!file) return
   const index = workspace.tabs.indexOf(tab)
-  await closeTab(tab)
+  await closeTab(tab, { carried })
   if (findTab(tab.id)) return
   // after Discard the tab's file is its last recovery capture; the stored file wins
   const current = tab.file ?? file
@@ -175,6 +184,38 @@ export async function reopenTab(
   next.reopenedOnSave = saved
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
   workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
+  return next
+}
+
+/**
+ * The tab reopens in its place on `file`, unsaved (version-history.md, Restore;
+ * office-hidden-data.md, Editors): it keeps its file, name and place, and a pending Save As,
+ * so its next save never overwrites the file under an old name. `carried`: `file` holds the
+ * tab's unsaved changes, so closing it asks nothing of them.
+ */
+export async function reopenUnsaved(
+  tab: Tab,
+  file: OfficeFile,
+  carried = false,
+): Promise<Tab | undefined> {
+  const own = tab.file
+  if (!own) return
+  const next = await reopenTab(
+    tab,
+    tab.kind,
+    { ...file, id: own.id, name: own.name },
+    false,
+    carried,
+  )
+  if (next && next !== tab) {
+    next.dirty = true
+    next.title = tab.title
+    next.named = tab.named
+    next.renamed = tab.renamed
+    next.saveAsFirst = tab.saveAsFirst
+    next.versionKept = tab.versionKept
+    next.firstReplaced = tab.firstReplaced
+  }
   return next
 }
 
@@ -214,7 +255,41 @@ export function fileMenuState(
     ...(isViewer(tab.kind) ? {} : { versionHistory: t('versionHistoryMenu') }),
     // a package folder: the desktop app only, never a browser (shell.md, New and Open with)
     ...(platform.app === 'desktop' ? { openFolder: t('openFolderMenu') } : {}),
+    // the types Save As lists, as the command search's "Save as <type>" entries
+    // (docs/spec/command-search.md, Save as and export types); a viewer has no search
+    ...(isViewer(tab.kind) ? {} : saveTypesOffer(tab)),
+    ...(hiddenDataKind(tab) ? { inspectDocument: t('inspectDocumentMenu') } : {}),
   }
+}
+
+/** `{ saveTypes }` for a tab whose Save As asks for a type, else nothing. */
+function saveTypesOffer(tab: Tab): { saveTypes?: SaveTypeChoice[] } {
+  const saveTypes = saveTypeChoices(tab.kind, tab.saveFormats)
+  return saveTypes ? { saveTypes } : {}
+}
+
+/** the Office package formats each editor saves as itself, by editor */
+const OFFICE_PACKAGES = {
+  docs: ['docx', /\.do[ct][xm]$/i],
+  sheets: ['xlsx', /\.xl[st][xm]$/i],
+  slides: ['pptx', /\.pp(?:tx|tm|sx)$/i],
+} as const
+
+/**
+ * The package kind Inspect document… reads for a tab: Docs, Sheets or Slides with a Word,
+ * Excel or PowerPoint file (docs/spec/office-hidden-data.md, Editors); none before the first
+ * save, nor for a file the editor saves in another format (.odt, .csv, .ppt…).
+ */
+export function hiddenDataKind(tab: Tab): 'docx' | 'xlsx' | 'pptx' | undefined {
+  const entry = OFFICE_PACKAGES[tab.kind as keyof typeof OFFICE_PACKAGES]
+  return entry && tab.file && entry[1].test(tab.file.name) ? entry[0] : undefined
+}
+
+/** File › Inspect document…: the shell's dialog for the tab, loaded on its first open. */
+export function openInspectDocument(tab: Tab): void {
+  if (!hiddenDataKind(tab)) return
+  if (workspace.active !== tab.id) activate(tab.id)
+  ui.inspectDocument = tab.id
 }
 
 /** File › Open with: the tab's document in another editor of its format, remembered. */

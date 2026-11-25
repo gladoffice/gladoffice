@@ -50,7 +50,6 @@ export const zh = {
   appDocLargeReadOnly: '大文档（{blocks}个段落）已在阅读视图中打开——按Esc可开始编辑',
   appDocLargeSpellOff:
     '文档很大（{blocks}个段落），已关闭输入时拼写检查；可在“审阅 › 拼写”重新开启',
-  appFontsMissing: '文档字体未安装：{names}（已用替代字体显示）',
   appNewDocCreated: '已创建空白文档。请在AI面板中描述要撰写的内容。',
   appNewFailed: '新建失败：{error}',
   appSaveFailed: '保存失败：{error}',
