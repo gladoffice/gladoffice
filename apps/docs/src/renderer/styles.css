@@ -1949,7 +1949,9 @@ th.cell-rev-del {
   background: var(--surface);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  /* a short viewport (a phone with a notice strip) scrolls the pane, never clips its
+     controls (docs-navigation-ui.md) */
+  overflow: hidden auto;
 }
 
 .styles-pane-search {
@@ -2744,7 +2746,9 @@ th.cell-rev-del {
   background: var(--surface);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  /* a short viewport (a phone with a notice strip) scrolls the pane, never clips its
+     controls (docs-navigation-ui.md) */
+  overflow: hidden auto;
 }
 
 .nav-pane-resizer {
