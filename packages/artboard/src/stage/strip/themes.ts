@@ -191,9 +191,11 @@ export const STRIP_THEMES: StripTheme[] = [
     sky: ['#9cc5d2', '#e3ede6'],
     pit: '#24493c',
     far: { asset: 'nature-countryside-layer-mid-flat-cut', height: 0.3, lift: 0.04, mirror: true },
-    mid: { asset: 'buildings-park-layer-mid-flat-cut', height: 0.34, lift: -0.02, mirror: true },
+    // sunk so the ground covers its path, where mirrored copies would meet at an angle
+    mid: { asset: 'buildings-park-layer-mid-flat-cut', height: 0.34, lift: -0.1, mirror: true },
     scatter: [
-      { layer: 'far', assets: ['nature-cloud-flat-cut'], every: 1700, height: 0.09, lift: [0.5, 0.68] },
+      // a few low clouds over the hills' line, never up where slide titles sit
+      { layer: 'far', assets: ['nature-cloud-flat-cut'], every: 3400, height: 0.06, lift: [0.33, 0.38] },
       {
         layer: 'near',
         assets: ['nature-grass-tuft-flat-cut', 'nature-mushroom-flat-cut', 'nature-bush-flat-cut'],
@@ -253,7 +255,7 @@ export const STRIP_THEMES: StripTheme[] = [
     mid: {
       asset: 'buildings-park-layer-mid-rounded-cartoon',
       height: 0.32,
-      lift: -0.02,
+      lift: -0.09,
       mirror: true,
     },
     scatter: [
