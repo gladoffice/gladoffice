@@ -86,7 +86,10 @@ describe('TOC sdt under a style chain declaring w:lang eastAsia', () => {
     expect(plan.saveBlocks[0].kind).toBe('generated')
     expect(plan.saveBlocks.slice(1).every((b) => b.kind === 'original')).toBe(true)
     const zip = await JSZip.loadAsync(await saveDocx(parsed, plan.saveBlocks))
-    const xml = await zip.file('word/document.xml')!.async('string')
+    const xml = (await zip.file('word/document.xml')!.async('string')).replace(
+      / w14:paraId="[0-9A-F]{8}"/g,
+      '',
+    )
     expect(xml).toContain('w:rsidR="00AA0002"')
     expect(xml).toContain('<w:p w:rsidR="00AA0003"/>')
   })

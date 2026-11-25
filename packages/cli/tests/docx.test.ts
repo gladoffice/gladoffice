@@ -592,11 +592,22 @@ describe('gladoffice convert docx → md', () => {
       '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>' +
       '<w:r><w:t xml:space="preserve"> Harbour chart caption</w:t></w:r>'
     const xml = await documentXml(docx)
-    zip.file('word/document.xml', xml.replace(/<w:r>(?:(?!<w:r>).)*?PICTURE_HERE.*?<\/w:r>/s, drawing))
+    zip.file(
+      'word/document.xml',
+      xml.replace(/<w:r>(?:(?!<w:r>).)*?PICTURE_HERE.*?<\/w:r>/s, drawing),
+    )
     writeFileSync(docx, await zip.generateAsync({ type: 'nodebuffer' }))
     expect(await documentXml(docx)).toContain('rIdInline1')
 
-    const toHtml = await run(['convert', docx, '--to', 'html', '--out', join(dir, 'out.html'), '--json'])
+    const toHtml = await run([
+      'convert',
+      docx,
+      '--to',
+      'html',
+      '--out',
+      join(dir, 'out.html'),
+      '--json',
+    ])
     expect(toHtml.code, toHtml.stdout).toBe(0)
     const out = readFileSync(join(dir, 'out.html'), 'utf-8')
     // the picture stays where it was, before its caption, as a data: picture
@@ -605,7 +616,15 @@ describe('gladoffice convert docx → md', () => {
     )
     expect(toHtml.json().detail.skipped.images).toBe(0)
 
-    const toEpub = await run(['convert', docx, '--to', 'epub', '--out', join(dir, 'out.epub'), '--json'])
+    const toEpub = await run([
+      'convert',
+      docx,
+      '--to',
+      'epub',
+      '--out',
+      join(dir, 'out.epub'),
+      '--json',
+    ])
     expect(toEpub.code, toEpub.stdout).toBe(0)
     const epub = await JSZip.loadAsync(readFileSync(join(dir, 'out.epub')))
     expect(Object.keys(epub.files).some((name) => /\.png$/.test(name))).toBe(true)
@@ -1228,7 +1247,9 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     expect(sectPrs).toHaveLength(2)
     expect(sectPrs[0]).toContain('<w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/>')
     expect(sectPrs[1]).not.toContain('landscape')
-    const breakPara = /<w:p(?=[\s>])[^>]*>(?:(?!<\/w:p>)[\s\S])*?landscape[\s\S]*?<\/w:p>/.exec(xml)![0]
+    const breakPara = /<w:p(?=[\s>])[^>]*>(?:(?!<\/w:p>)[\s\S])*?landscape[\s\S]*?<\/w:p>/.exec(
+      xml,
+    )![0]
     expect(breakPara).toContain('Part one ends here')
   })
 
@@ -1269,7 +1290,9 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     expect(sectPrs[0]).not.toContain('landscape')
     expect(sectPrs[1]).toContain('<w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/>')
     expect(sectPrs[2]).not.toContain('landscape')
-    const breakPara = /<w:p(?=[\s>])[^>]*>(?:(?!<\/w:p>)[\s\S])*?landscape[\s\S]*?<\/w:p>/.exec(xml)![0]
+    const breakPara = /<w:p(?=[\s>])[^>]*>(?:(?!<\/w:p>)[\s\S])*?landscape[\s\S]*?<\/w:p>/.exec(
+      xml,
+    )![0]
     expect(breakPara).toContain('Last line of part two, retyped')
     const read = await run(['docs', 'read', path, '--sections', '--json'])
     expect(read.json().detail.sections.map((s: { orientation: string }) => s.orientation)).toEqual([
