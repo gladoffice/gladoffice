@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { ChevronDown, ChevronUp, X } from 'lucide';
-  import { searchDocument } from '@/engine/pdfium/textsel';
+  import { searchDocument, type SearchHit } from '@/engine/pdfium/textsel';
+  import { searchPageHits } from '@/app/render/pageMirror';
   import { documentStore } from '@/app/stores/documentStore';
   import { annotationStore } from '@/app/stores/annotationStore';
   import { viewStore } from '@/app/stores/viewStore';
@@ -18,6 +19,9 @@
   const current = $derived(annotation.current.findCurrent);
   const revision = $derived(document.current.revision);
 
+  /** A search is running and has found nothing yet: no "No matches" before its end. */
+  let searching = $state(false);
+
   // Re-run the search when the query, options or document change.
   $effect(() => {
     const text = query;
@@ -30,12 +34,47 @@
       st.setFindHits([], -1);
       return;
     }
+    // the next keystroke, option or document stops this search (pdf.md, Search keeps the
+    // window responsive); hits show page by page, at most every 100 ms
+    const controller = new AbortController();
+    let shown = 0;
+    let lastShown = 0;
+    const show = (found: readonly SearchHit[]) => {
+      if (!shown && found[0]) viewStore.getState().goToPage(found[0].pageIndex);
+      // the first hits start at the first; later pages keep the one the user moved to
+      const current = shown ? annotationStore.getState().findCurrent : 0;
+      st.setFindHits(found.slice(), found.length ? Math.max(0, current) : -1);
+      shown = found.length;
+      lastShown = performance.now();
+    };
     const timer = setTimeout(() => {
-      const found = searchDocument(doc, text, options);
-      st.setFindHits(found, found.length ? 0 : -1);
-      if (found[0]) viewStore.getState().goToPage(found[0].pageIndex);
+      // the last query's hits go; the count stays empty until this search finds one or ends
+      searching = true;
+      st.setFindHits([], -1);
+      void searchDocument(doc, text, options, {
+        signal: controller.signal,
+        page: (index) => searchPageHits(doc, index, text, options),
+        onHits: (found) => {
+          if (!shown || performance.now() - lastShown >= 100) show(found);
+        },
+      })
+        .then((found) => {
+          if (found && !controller.signal.aborted && (found.length !== shown || !found.length))
+            show(found);
+        })
+        .catch((error: unknown) => {
+          // the document was replaced or closed under the search: the next one starts over
+          if (!doc.isDisposed) console.error('search failed', error);
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) searching = false;
+        });
     }, 150);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+      searching = false;
+    };
   });
 
   function step(dir: 1 | -1) {
@@ -64,7 +103,7 @@
     <span class="find-count" data-testid="find-count"
       >{hits.length
         ? t('find.count', { current: current + 1, total: hits.length })
-        : query
+        : query && !searching
           ? t('find.none')
           : ''}</span
     >

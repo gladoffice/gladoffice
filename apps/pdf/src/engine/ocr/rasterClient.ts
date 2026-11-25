@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { PdfDocument, Rotation } from '../pdfium/document';
 import { pdfiumSource } from '../pdfium/module';
+import { createPdfiumWorker, type PdfiumWorker } from '../pdfium/worker-client';
 import { rasterizeForOcr, type OcrRaster } from './raster';
 
 export interface OcrRenderer {
@@ -8,61 +9,49 @@ export interface OcrRenderer {
   dispose(): void;
 }
 
-/** Browsers render and encode in their own PDFium instance, off the UI thread. */
-export async function createOcrRenderer(doc: PdfDocument): Promise<OcrRenderer> {
+/** The worker's slot for a copy made for OCR. */
+const OCR_SLOT = 'ocr';
+
+/** Pages of a copy already open in `worker`'s `slot`, rendered and encoded there. */
+export function workerOcrRenderer(
+  worker: PdfiumWorker,
+  slot: string,
+  dispose = () => {},
+): OcrRenderer {
+  return {
+    render: (page, dpi, rotation) =>
+      worker.call<OcrRaster>({ type: 'ocrRaster', slot, page, dpi, rotation }),
+    dispose,
+  };
+}
+
+/**
+ * Browsers render and encode in a PDFium worker, off the UI thread: `shared` when given
+ * (the editor's warm one, `pageMirror.ts`), else one started for this run.
+ */
+export async function createOcrRenderer(
+  doc: PdfDocument,
+  shared?: PdfiumWorker | null,
+): Promise<OcrRenderer> {
+  const worker = shared?.alive ? shared : createPdfiumWorker();
   // Node callers already run outside the browser UI and have no Web Worker.
-  if (typeof Worker === 'undefined')
+  if (!worker)
     return {
       render: (page, dpi, rotation) => rasterizeForOcr(doc, page, dpi, rotation),
       dispose() {},
     };
-  const worker = new Worker(new URL('./raster.worker.ts', import.meta.url), { type: 'module' });
-  let serial = 0;
-  let closed = false;
-  const requests = new Map<
-    number,
-    { resolve: (value: OcrRaster) => void; reject: (error: Error) => void }
-  >();
-  const dispose = (error = new Error('OCR renderer closed')) => {
-    closed = true;
-    worker.terminate();
-    for (const pending of requests.values()) pending.reject(error);
-    requests.clear();
+  const own = worker !== shared;
+  const dispose = () => {
+    if (own) worker.dispose();
+    else void worker.call({ type: 'close', slot: OCR_SLOT }).catch(() => {});
   };
-  worker.onmessage = ({
-    data,
-  }: MessageEvent<{ id: number; raster: OcrRaster; error?: string }>) => {
-    const pending = requests.get(data.id);
-    if (!pending) return;
-    requests.delete(data.id);
-    if (data.error) pending.reject(new Error(data.error));
-    else pending.resolve(data.raster);
-  };
-  worker.onerror = (event) => dispose(new Error(event.message || 'OCR rendering worker failed'));
-  worker.onmessageerror = () => dispose(new Error('Cannot read OCR renderer response'));
-  const call = (message: object, transfer: Transferable[] = []) =>
-    new Promise<OcrRaster>((resolve, reject) => {
-      if (closed) {
-        reject(new Error('OCR renderer closed'));
-        return;
-      }
-      const id = ++serial;
-      requests.set(id, { resolve, reject });
-      try {
-        worker.postMessage({ ...message, id }, transfer);
-      } catch (error) {
-        requests.delete(id);
-        reject(error);
-      }
-    });
   try {
     // The worker only receives an in-memory copy; nothing is sent off-device.
     const bytes = doc.saveWithoutSecurity();
-    await call({ type: 'open', bytes, source: pdfiumSource() }, [bytes.buffer as ArrayBuffer]);
-    return {
-      render: (page, dpi, rotation) => call({ type: 'render', page, dpi, rotation }),
-      dispose,
-    };
+    await worker.call({ type: 'open', slot: OCR_SLOT, bytes, source: pdfiumSource() }, [
+      bytes.buffer as ArrayBuffer,
+    ]);
+    return workerOcrRenderer(worker, OCR_SLOT, dispose);
   } catch (error) {
     dispose();
     throw error;

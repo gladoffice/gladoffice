@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Serialises PDFium render work on the main thread so that scrolling stays
- * responsive: one job per frame, visible pages before thumbnails, and jobs
- * whose key was superseded are skipped.
+ * Serialises page render work so that scrolling stays responsive: one job at a time and
+ * at most one started per frame, visible pages before thumbnails, and jobs whose key was
+ * superseded are skipped. A job may answer later (a render in the PDFium worker,
+ * `pageMirror.ts`); the next one starts once it has.
  */
 type Priority = 0 | 1 | 2; // 0 = visible page, 1 = near page, 2 = thumbnail
 
 interface Job<T> {
   key: string;
   priority: Priority;
-  run: () => T;
+  run: () => T | Promise<T>;
   resolve: (v: T) => void;
   reject: (e: unknown) => void;
   cancelled: boolean;
@@ -18,9 +19,10 @@ interface Job<T> {
 const queue: Job<unknown>[] = [];
 const byKey = new Map<string, Job<unknown>>();
 let scheduled = false;
+let running = false;
 
 function schedule(): void {
-  if (scheduled) return;
+  if (scheduled || running) return;
   scheduled = true;
   const later =
     typeof requestAnimationFrame === 'function'
@@ -29,23 +31,30 @@ function schedule(): void {
   later(pump);
 }
 
-function pump(): void {
+async function pump(): Promise<void> {
   scheduled = false;
   queue.sort((a, b) => a.priority - b.priority);
   const job = queue.shift();
   if (!job) return;
   byKey.delete(job.key);
   if (!job.cancelled) {
+    running = true;
     try {
-      job.resolve(job.run());
+      job.resolve(await job.run());
     } catch (e) {
       job.reject(e);
+    } finally {
+      running = false;
     }
   }
   if (queue.length) schedule();
 }
 
-export function enqueueRender<T>(key: string, priority: Priority, run: () => T): Promise<T> {
+export function enqueueRender<T>(
+  key: string,
+  priority: Priority,
+  run: () => T | Promise<T>,
+): Promise<T> {
   const existing = byKey.get(key);
   if (existing) {
     existing.cancelled = true;
