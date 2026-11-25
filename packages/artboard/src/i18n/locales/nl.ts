@@ -2971,4 +2971,24 @@ export default {
   'Status bar': 'Statusbalk',
   'Side panel': 'Zijpaneel',
   'Move between the top bar and the editor': 'Wisselen tussen de bovenbalk en de editor',
+  'Document properties…': 'Document properties…',
+  'Document properties': 'Document properties',
+  Fonts: 'Fonts',
+  'Embed fonts': 'Embed fonts',
+  'Fonts to embed': 'Fonts to embed',
+  'Reading the fonts…': 'Reading the fonts…',
+  'This document uses no fonts that can be listed.':
+    'This document uses no fonts that can be listed.',
+  'GladOffice font': 'GladOffice font',
+  'Embedded in this file': 'Embedded in this file',
+  "Allow access to this device's fonts": "Allow access to this device's fonts",
+  "This browser can't read installed fonts; use Chrome, Edge or the desktop app":
+    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
+  'Drawn with a compatible font; not embedded': 'Drawn with a compatible font; not embedded',
+  'Not installed on this device': 'Not installed on this device',
+  '* Probably not an open font. You are responsible for having the right to embed it.':
+    '* Probably not an open font. You are responsible for having the right to embed it.',
+  'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
+    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+  'Only the characters used': 'Only the characters used',
 } satisfies Record<MessageKey, string>

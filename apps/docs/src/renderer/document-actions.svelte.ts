@@ -8,6 +8,7 @@ import {
   exportPdf as exportPdfImpl,
 } from './file-actions'
 import { createDocumentCommands } from './document-commands'
+import { documentProperties } from './document-properties.svelte'
 import { stepDocsZoom } from './wheel-zoom'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { stepHangingIndent } from '@gladoffice/docs-core/editor/indent'
@@ -90,6 +91,7 @@ export function createDocumentActions(
         exportImages,
         exportHtml: (format) => exportHtml(format),
         exportEpub: () => exportEpub(),
+        documentProperties: () => (documentProperties.open = true),
         preferences: () => setShowPreferences(true),
         shortcuts: () => setShowShortcuts(true),
         zoom: (direction) =>
@@ -171,10 +173,7 @@ export function createDocumentActions(
           pending.onPage,
           pending.kind,
           pending.bookmarks,
-        ).then(
-          pending.resolve,
-          () => pending.resolve(false),
-        )
+        ).then(pending.resolve, () => pending.resolve(false))
       }, 0)
       return () => window.clearTimeout(timer)
     })

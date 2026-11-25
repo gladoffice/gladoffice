@@ -41,6 +41,8 @@ import type { AudioClip } from '@gladoffice/artboard/types'
 import { SubtitleSourceError, readSubtitleFiles } from '../formats/design-captions'
 import { motionHints, videoHints, videoOutline, videoSize } from '../formats/design-video'
 import { assertAllowed, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { embedFontsFlag } from '../embed-fonts'
+import { embedFontsInto, fontsField } from '../formats/font-embed'
 import { RESEND, opSuggestion, type OpFailure } from '../op-errors'
 import { runApplyBatch } from '../batch'
 import { pictureLibrary } from '../resources'
@@ -121,8 +123,13 @@ async function read(
   const only = pageFlag(args, doc)
   const summary = describeDesign(doc, only)
   const head = `${basename(path)}: "${summary.name}", ${summary.kind}, ${summary.width}x${summary.height}, ${summary.pageCount} page(s), ${summary.elementCount} element(s)${summary.fields.length ? `, fields: ${summary.fields.join(', ')}` : ''}`
-  // the outline is the human output; --json carries the same as detail
-  if (flagBool(args, 'json')) return { summary: head, detail: { ...summary } }
+  // the outline is the human output; --json carries the same as detail, with each family's
+  // embedding status and the stored setting (docs/spec/font-embedding.md, 6)
+  if (flagBool(args, 'json'))
+    return {
+      summary: head,
+      detail: { ...summary, fonts: await fontsField(readInput(path), 'glad') },
+    }
   return { summary: [head, ...outline(summary.pages), ...videoOutline(summary)].join('\n') }
 }
 
@@ -474,7 +481,15 @@ async function save(path: string, doc: ArtboardDocument, args: ParsedArgs, ctx: 
   })
   const errors = checkDesign(doc).filter((i) => i.level === 'error')
   const dry = flagBool(args, 'dry-run')
-  if (!dry) await writeChecked(output, await serializeDesign(doc))
+  // --embed-fonts: the chosen fonts go into the saved .glad (docs/spec/font-embedding.md, 6)
+  const fonts = embedFontsFlag(args)
+  if (!dry) {
+    const bytes = await serializeDesign(doc)
+    await writeChecked(
+      output,
+      fonts ? (await embedFontsInto(bytes, 'glad', fonts, ctx)).bytes : bytes,
+    )
+  }
   return { output, dry, errors: errors.length, check: checkReport(errors) }
 }
 

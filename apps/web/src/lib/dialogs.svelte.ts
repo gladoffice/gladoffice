@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { OfficeFile, SaveFormat, SaveOptions } from '@gladoffice/platform'
 import { platform } from '@gladoffice/platform'
+import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
 
 export type CloseAnswer = 'cancel' | 'discard' | 'save'
 /** a library item for a document with content (docs/spec/libraries.md, 3) */
@@ -20,9 +21,27 @@ export const dialogs = $state<{
     kind?: string
     formats: SaveFormat[]
     selected: string
+    /** the Embed fonts row, for formats with `fonts` (docs/spec/font-embedding.md, 2) */
+    fonts?: SaveFontsRequest
     answer(format: SaveFormat | undefined): void
   }
 }>({})
+
+/** The Save As dialog's Embed fonts row: the editor's list, read when first shown. */
+export interface SaveFontsRequest {
+  read(): Promise<FontEmbedState | undefined>
+  /** set once the dialog asks; `none`: the editor gave no list (the row stays hidden) */
+  status?: 'reading' | 'ready' | 'none'
+  state?: FontEmbedState
+  /** the user's change; unchanged, the stored setting holds */
+  setting?: FontEmbedSetting
+}
+
+/** What Save As asks the editor for the Embed fonts row, and where the choice goes. */
+export interface SaveFontsChoice {
+  state(): Promise<FontEmbedState | undefined>
+  choose(setting: FontEmbedSetting): void
+}
 
 /**
  * A modal yes/no question in the shell's own dialog (never a browser `confirm`).
@@ -65,13 +84,16 @@ export function askBridgeApproval(name: string, signal: AbortSignal): Promise<bo
 
 /**
  * Save As › Save as type (docs/spec/shell.md): the type is chosen before the editor
- * serializes. Resolves the chosen format; closing the dialog cancels the save.
+ * serializes. Resolves the chosen format; closing the dialog cancels the save. For a format
+ * that embeds fonts, `fonts` gives the Embed fonts row its list, and a changed setting goes
+ * to `fonts.choose` when the user saves (docs/spec/font-embedding.md, 2).
  */
 export function askSaveFormat(
   name: string,
   formats: SaveFormat[],
   current: SaveFormat | undefined,
   kind?: string,
+  fonts?: SaveFontsChoice,
 ): Promise<SaveFormat> {
   return new Promise((resolve, reject) => {
     dialogs.saveFormat = {
@@ -79,8 +101,11 @@ export function askSaveFormat(
       ...(kind ? { kind } : {}),
       formats,
       selected: (current ?? formats[0]!).id,
+      ...(fonts ? { fonts: { read: fonts.state } } : {}),
       answer(format) {
+        const setting = dialogs.saveFormat?.fonts?.setting
         dialogs.saveFormat = undefined
+        if (format?.fonts && setting) fonts?.choose($state.snapshot(setting))
         if (format) resolve(format)
         else reject(new DOMException('Save canceled', 'AbortError'))
       },

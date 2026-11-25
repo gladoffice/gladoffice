@@ -703,4 +703,21 @@ export default {
   versionKeepFailed: '“{name}” का एक वर्शन इतिहास में नहीं रखा जा सका: {error}',
   versionMissing: 'यह वर्शन अब इस डिवाइस पर मौजूद नहीं है।',
   createCardName: '{name}, {description}: {action}',
+  fontEmbedToggle: 'Embed fonts',
+  fontEmbedList: 'Fonts to embed',
+  fontEmbedReading: 'Reading the fonts…',
+  fontEmbedNone: 'This document uses no fonts that can be listed.',
+  fontEmbedHosted: 'GladOffice font',
+  fontEmbedStored: 'Embedded in this file',
+  fontEmbedDevice: 'On this device',
+  fontEmbedAllowAccess: "Allow access to this device's fonts",
+  fontEmbedNoBrowserAccess:
+    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
+  fontEmbedMetricOnly: 'Drawn with a compatible font; not embedded',
+  fontEmbedMissing: 'Not installed on this device',
+  fontEmbedFootnote:
+    '* Probably not an open font. You are responsible for having the right to embed it.',
+  fontEmbedFootnoteDetails:
+    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
+  fontEmbedSubset: 'Only the characters used',
 } satisfies ShellStrings

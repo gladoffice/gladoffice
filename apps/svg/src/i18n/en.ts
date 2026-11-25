@@ -403,6 +403,21 @@ export const en = {
   'export.text.names': 'Font names only',
   'export.text.namesHint': 'Smallest file. May look different where the font is missing.',
   'export.text.notCarried': 'Kept as font names, so other devices may show another font: {fonts}',
+  'fontEmbed.list': 'Fonts to embed',
+  'fontEmbed.reading': 'Reading the fonts…',
+  'fontEmbed.none': 'This document uses no fonts that can be listed.',
+  'fontEmbed.hosted': 'GladOffice font',
+  'fontEmbed.stored': 'Embedded in this file',
+  'fontEmbed.device': 'On this device',
+  'fontEmbed.allowAccess': "Allow access to this device's fonts",
+  'fontEmbed.noBrowserAccess':
+    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
+  'fontEmbed.metricOnly': 'Drawn with a compatible font; not embedded',
+  'fontEmbed.missing': 'Not installed on this device',
+  'fontEmbed.star':
+    '* Probably not an open font. You are responsible for having the right to embed it.',
+  'fontEmbed.starDetails':
+    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
 
   'toast.openFailed': 'Unable to open that file.',
   'toast.importLottieFailed': 'Unable to import that Lottie file.',

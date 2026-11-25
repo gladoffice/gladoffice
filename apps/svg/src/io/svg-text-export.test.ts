@@ -179,6 +179,20 @@ describe('text in exported SVGs', () => {
     expect(svg).toContain('No Such Device Font')
   })
 
+  it('a family the Embed fonts list leaves unchecked stays a name', async () => {
+    const project = textProject(
+      { text: 'Hosted', fontFamily: INTER },
+      { text: 'Serif', fontFamily: 'Lora' },
+    )
+    const embedded = await prepareSvgText(project, 'embed', ['Lora'])
+    expect(embedded.missing).toEqual(['Lora'])
+    expect(embedded.fontCss).toContain('font-family:"Inter"')
+    expect(embedded.fontCss).not.toContain('"Lora"')
+    // outlines carry every family, whatever the list says
+    const outlined = await prepareSvgText(project, 'outline', ['Lora'])
+    expect(outlined.missing).toEqual([])
+  })
+
   it('the choice is remembered per browser', () => {
     localStorage.removeItem(TEXT_MODE_KEY)
     expect(readTextMode()).toBe('embed')

@@ -150,7 +150,9 @@
         <!-- the annotate bar sits beside the canvas (below it on a phone): never over the page -->
         <div class="stage" class:narrow={narrow.current}>
           <div class="canvas-area" data-canvas-area bind:clientHeight={canvasHeight}>
-            {#if deck && ui.sorter}<LazyPart part={lazyParts.sorter} />{:else if deck && ui.outline}<LazyPart
+            {#if deck && ui.sorter}<LazyPart
+                part={lazyParts.sorter}
+              />{:else if deck && ui.outline}<LazyPart
                 part={lazyParts.outline}
               />{:else}<CanvasViewport />{/if}
             {#if ui.find}<LazyPart part={lazyParts.find} />{/if}
@@ -197,6 +199,11 @@
     <!-- loaded on first open: it brings the music library and its synthesizer Worker -->
     {#if ui.dialog === 'background-music'}
       {#await import('./components/dialogs/BackgroundMusicDialog.svelte') then dialog}
+        <dialog.default />
+      {/await}
+    {/if}
+    {#if ui.dialog === 'document-properties'}
+      {#await import('./components/dialogs/DocumentPropertiesDialog.svelte') then dialog}
         <dialog.default />
       {/await}
     {/if}

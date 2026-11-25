@@ -6,7 +6,11 @@
  * reading, the list and the writer load on use (`../renderer/font-embed-save`).
  */
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
-import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
+import {
+  sameFontEmbedSetting,
+  type FontEmbedSetting,
+  type FontEmbedState,
+} from '@gladoffice/platform/font-embed'
 
 /** What the mounted editor gives: its document, the session's choice and its bytes. */
 export interface FontEmbeddingHost {
@@ -33,14 +37,6 @@ const shown = new WeakMap<ParsedDocFull, FontEmbedSetting>()
 export function bindFontEmbedding(next: FontEmbeddingHost | null): void {
   host = next
 }
-
-export const sameFontEmbedSetting = (a: FontEmbedSetting, b: FontEmbedSetting): boolean =>
-  a.embed === b.embed &&
-  a.subset === b.subset &&
-  (a.families === null || b.families === null
-    ? a.families === b.families
-    : a.families.length === b.families.length &&
-      a.families.every((family) => b.families!.includes(family)))
 
 /** The open document's embedding: its list and setting, and a setter; null without one. */
 export function currentFontEmbedding(): DocsFontEmbedding | null {

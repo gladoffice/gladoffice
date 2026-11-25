@@ -25,6 +25,16 @@ export const DEFAULT_FONT_EMBED_SETTING: Readonly<FontEmbedSetting> = Object.fre
   families: null,
 })
 
+/** Whether two settings choose the same; the families in any order. */
+export function sameFontEmbedSetting(a: FontEmbedSetting, b: FontEmbedSetting): boolean {
+  if (a.embed !== b.embed || a.subset !== b.subset) return false
+  if (a.families === null || b.families === null) return a.families === b.families
+  return (
+    a.families.length === b.families.length &&
+    a.families.every((family) => b.families!.includes(family))
+  )
+}
+
 /** A family the saved file names, and the characters it draws per style. */
 export interface FontUse {
   family: string
@@ -40,13 +50,7 @@ export interface StoredFace {
 
 /** Section 3: why a family can or cannot be embedded. */
 export type EmbedStatus =
-  | 'hosted'
-  | 'stored'
-  | 'device'
-  | 'no-access'
-  | 'no-browser-access'
-  | 'metric-only'
-  | 'missing'
+  'hosted' | 'stored' | 'device' | 'no-access' | 'no-browser-access' | 'metric-only' | 'missing'
 
 /** One row of the list. */
 export interface EmbedFontRow {

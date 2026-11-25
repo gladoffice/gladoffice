@@ -371,6 +371,21 @@ export default {
   'export.text.namesHint': 'Tệp nhỏ nhất. Có thể trông khác ở nơi thiếu phông chữ.',
   'export.text.notCarried':
     'Giữ dưới dạng tên phông chữ, nên thiết bị khác có thể hiển thị phông chữ khác: {fonts}',
+  'fontEmbed.list': 'Fonts to embed',
+  'fontEmbed.reading': 'Reading the fonts…',
+  'fontEmbed.none': 'This document uses no fonts that can be listed.',
+  'fontEmbed.hosted': 'GladOffice font',
+  'fontEmbed.stored': 'Embedded in this file',
+  'fontEmbed.device': 'On this device',
+  'fontEmbed.allowAccess': "Allow access to this device's fonts",
+  'fontEmbed.noBrowserAccess':
+    "This browser can't read installed fonts; use Chrome, Edge or the desktop app",
+  'fontEmbed.metricOnly': 'Drawn with a compatible font; not embedded',
+  'fontEmbed.missing': 'Not installed on this device',
+  'fontEmbed.star':
+    '* Probably not an open font. You are responsible for having the right to embed it.',
+  'fontEmbed.starDetails':
+    'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
 
   'toast.openFailed': 'Không thể mở tệp đó.',
   'toast.importLottieFailed': 'Không thể nhập tệp Lottie đó.',

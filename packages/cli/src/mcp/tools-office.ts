@@ -32,6 +32,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       'out',
       'force',
+      { key: 'embed_fonts', option: 'embed-fonts', description: 'all, or families a,b' },
       { key: 'folder', kind: 'boolean', description: 'gladdoc: the folder form' },
       'password',
       'sheet',
@@ -218,6 +219,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'dry-run',
       'out',
       'force',
+      { key: 'embed_fonts', option: 'embed-fonts', description: 'all, or families a,b' },
     ],
   },
   {
@@ -362,6 +364,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'dry-run',
       'out',
       'force',
+      { key: 'embed_fonts', option: 'embed-fonts', description: 'all, or families a,b' },
     ],
   },
   {

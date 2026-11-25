@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { SaveFormat } from '@gladoffice/platform'
+import {
+  FACE_STYLES,
+  type EmbedFontRow,
+  type EmbedStatus,
+  type FontEmbedState,
+} from '@gladoffice/platform/font-embed'
 /** A long serialization can outlive Chromium's transient picker permission. */
 export function needsFreshSaveGesture(
   hasNativePicker: boolean,
@@ -8,9 +14,18 @@ export function needsFreshSaveGesture(
   return hasNativePicker && activation?.isActive === false
 }
 
-/** Save As asks for a type first when the editor writes more than one format. */
-export function needsSaveFormatChoice(saveAs: boolean, formats: SaveFormat[] | undefined): boolean {
-  return saveAs && (formats?.length ?? 0) > 1
+/**
+ * Save As asks for a type first when the editor writes more than one format, or a format
+ * that embeds fonts (its Embed fonts row; docs/spec/font-embedding.md, 2). An AI's save
+ * shows no Embed fonts row: it follows the stored setting.
+ */
+export function needsSaveFormatChoice(
+  saveAs: boolean,
+  formats: SaveFormat[] | undefined,
+  agent = false,
+): boolean {
+  if (!saveAs || !formats?.length) return false
+  return formats.length > 1 || (!agent && formats.some((format) => format.fonts))
 }
 
 /** The format of a file by its extension: the chooser's preselection. */
@@ -44,18 +59,67 @@ export function saveFormatList(value: unknown, folders = false): SaveFormat[] | 
       typeof format.mimeType === 'string' &&
       (format.notice === undefined || notices.has(format.notice)) &&
       (format.export === undefined || format.export === true) &&
-      (format.folder === undefined || format.folder === true),
+      (format.folder === undefined || format.folder === true) &&
+      (format.fonts === undefined || format.fonts === true),
   )
   return valid
     ? value
         .filter((format: SaveFormat) => folders || !format.folder)
-        .map(({ id, extensions, mimeType, notice, export: copy, folder }: SaveFormat) => ({
+        .map(({ id, extensions, mimeType, notice, export: copy, folder, fonts }: SaveFormat) => ({
           id,
           extensions: [...extensions],
           mimeType,
           ...(notice ? { notice } : {}),
           ...(copy ? { export: copy } : {}),
           ...(folder ? { folder } : {}),
+          ...(fonts ? { fonts } : {}),
         }))
     : undefined
+}
+
+const statuses = new Set<EmbedStatus>([
+  'hosted',
+  'stored',
+  'device',
+  'no-access',
+  'no-browser-access',
+  'metric-only',
+  'missing',
+])
+const styles = new Set<string>(FACE_STYLES)
+const family = (value: unknown): value is string =>
+  typeof value === 'string' && value.length > 0 && value.length <= 200
+
+/**
+ * An editor frame's font embedding answer (docs/spec/font-embedding.md, 2), or undefined
+ * when anything in it is malformed.
+ */
+export function fontEmbedStateFrom(value: unknown): FontEmbedState | undefined {
+  const state = value as Partial<FontEmbedState> | undefined
+  const setting = state?.setting
+  if (!state || !Array.isArray(state.rows) || state.rows.length > 1000 || !setting) return
+  if (typeof setting.embed !== 'boolean' || typeof setting.subset !== 'boolean') return
+  const families = setting.families
+  if (families !== null && !(Array.isArray(families) && families.every(family))) return
+  const rows: EmbedFontRow[] = []
+  for (const row of state.rows as Partial<EmbedFontRow>[]) {
+    if (!family(row?.family) || !statuses.has(row.status!)) return
+    if (!Array.isArray(row.styles) || !row.styles.every((style) => styles.has(style))) return
+    rows.push({
+      family: row.family,
+      status: row.status!,
+      selectable: row.selectable === true,
+      checked: row.checked === true,
+      star: row.star === true,
+      styles: [...row.styles],
+    })
+  }
+  return {
+    rows,
+    setting: {
+      embed: setting.embed,
+      subset: setting.subset,
+      families: families ? [...families] : null,
+    },
+  }
 }
