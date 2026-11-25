@@ -1,29 +1,40 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The JSON Schema of a `.glad` file (docs/spec/architecture.md, Site metadata), made from
- * the tables `parseGladOfficeFile` checks a file against: a file the schema accepts
- * opens, one it rejects does not. Only what decides that is a constraint here. Every
- * other field is optional, and the reader resets or drops a malformed optional value
- * instead of refusing the file, so the schema leaves such values alone: it never
- * rejects a file GladOffice opens.
+ * the tables `parseGladOfficeFile` checks a file against. A file it refuses fails the
+ * schema, and so does a malformed optional value, which the reader resets or drops while it
+ * opens the file (docs/spec/editors/design.md, The .glad file, Resets are named): the
+ * optional fields' types and ranges are glad-schema-values.ts and glad-schema-doc.ts.
  */
 import { CHART_TYPES } from '../chart/data'
 import { FORM_CONTROLS } from '../types'
 import { GLB_DATA_URL } from '../model3d/glb-url'
 import { DOC_FIELDS, ELEMENT_FIELDS, PAGE_FIELDS } from './glad-fields'
+import {
+  APP_ELEMENT_RULES,
+  APP_ELEMENT_VALUES,
+  ELEMENT_VALUES,
+  fill,
+  finite,
+  flaglessPattern,
+  mediaPath,
+  positive,
+  type Fields,
+  type Schema,
+} from './glad-schema-values'
+import { APP_DOC_VALUES, APP_PAGE_VALUES, DOC_VALUES, PAGE_VALUES } from './glad-schema-doc'
+import { TYPE_VALUES } from './glad-schema-types'
 
 /**
- * the newest `schema` a `.glad` file carries, which this version reads; a document with
- * embedded fonts (`fonts`, docs/spec/font-embedding.md 5) or Info (`info`, document-info.md)
- * is written as 5, any other as 4
+ * the major version (`schema`) of the `.glad` files this version reads and writes; a file
+ * of another major is refused (docs/format/README.md, Versions and extensions)
  */
-export const GLAD_SCHEMA_VERSION = 5
-/** the schemas this version reads */
-export const GLAD_SCHEMAS = [4, 5] as const
-export type GladSchema = (typeof GLAD_SCHEMAS)[number]
-/** the document fields a schema has: 4 has no `fonts` and no `info` */
-export const docFieldsOf = (schema: GladSchema): readonly string[] =>
-  schema === 4 ? DOC_FIELDS.filter((field) => field !== 'fonts' && field !== 'info') : DOC_FIELDS
+export const GLAD_SCHEMA_VERSION = 6
+/**
+ * the minor version this version knows (`minor`, absent: 0, not written when 0); a file of
+ * a higher minor opens with the fields this version does not know dropped, read-only
+ */
+export const GLAD_MINOR = 0
 export const GLAD_ELEMENT_TYPES = [
   'text',
   'image',
@@ -43,120 +54,146 @@ export const GLAD_MEDIA_KINDS = ['video', 'audio'] as const
 export const GLAD_EMBED_KINDS = ['iframe', 'snippet'] as const
 /** media plays from the document itself: a data URL of audio or video, or a blob URL */
 /** a file inside the package (`media/<first 16 hex of its SHA-256>.<ext>`, glad-package.ts) */
-const MEDIA_PATH = { type: 'string', pattern: '^media/[0-9a-f]{16}\\.[a-z0-9]{1,10}$' }
+const MEDIA_PATH = mediaPath()
 export const GLAD_MEDIA_SRC = /^(data:(audio|video)\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,|blob:)/i
 /** background music's edited score: the `.gladmusic` file as a data URL (an optional field) */
 export const GLAD_MUSIC_SCORE =
   /^data:application\/vnd\.gladoffice\.music\+json;base64,[A-Za-z0-9+/]*={0,2}$/
 
-/**
- * A JSON Schema `pattern` (ECMA-262, no flags) that matches what `re` matches: for a
- * case-insensitive expression each letter outside a class becomes `[xX]`, and `a-z`
- * inside a class `a-zA-Z`. Enough for the simple expressions above.
- */
-export function flaglessPattern(re: RegExp): string {
-  if (/[^iu]/.test(re.flags)) throw new Error(`unsupported flags ${re.flags}`)
-  const source = re.source
-  if (!re.flags.includes('i')) return source
-  let out = ''
-  let inClass = false
-  for (let i = 0; i < source.length; i++) {
-    const c = source[i]!
-    if (c === '\\') {
-      if (/[a-zA-Z]/.test(source[i + 1] ?? '')) throw new Error('unsupported escape')
-      out += c + source[++i]
-    } else if (inClass) {
-      if (c === ']') inClass = false
-      if (source.startsWith('a-z', i)) {
-        out += 'a-zA-Z'
-        i += 2
-      } else if (/[a-zA-Z]/.test(c)) out += c.toLowerCase() + c.toUpperCase()
-      else out += c
-    } else if (c === '[') {
-      inClass = true
-      out += c
-    } else if (/[a-zA-Z]/.test(c)) out += `[${c.toLowerCase()}${c.toUpperCase()}]`
-    else out += c
-  }
-  return out
-}
+export { flaglessPattern }
 
-/** a number the reader takes: JSON reads 1e999 as Infinity, which it refuses */
-const finite = { type: 'number', minimum: -Number.MAX_VALUE, maximum: Number.MAX_VALUE }
-const positive = { type: 'number', exclusiveMinimum: 0, maximum: Number.MAX_VALUE }
 const element = { $ref: '#/$defs/element' }
-/** the fields a level may have (glad-fields.ts), `extensions` a JSON object kept verbatim */
-const known = (fields: readonly string[]) =>
-  Object.fromEntries(fields.map((f) => [f, f === 'extensions' ? { type: 'object' } : true]))
+/**
+ * GladOffice's own fields at each level, which a file keeps in that level's `app` object
+ * apart from the core fields (docs/spec/editors/design.md, The .glad file, App fields)
+ */
+export const APP_FIELDS = {
+  doc: ['defaultShape', 'design', 'guides', 'motion', 'ramps', 'template'],
+  page: ['custom', 'role'],
+  element: [
+    'assetId',
+    'assetPack',
+    'custom',
+    'deco',
+    'generated',
+    'ornamentKind',
+    'picture',
+    'pictureOrigin',
+    'role',
+    'section',
+    'slot',
+  ],
+} as const
+
+/** a page file's name: `pages/<name>.json` (glad-files.ts) */
+export const PAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/
+
+const withoutApp = (fields: readonly string[], app: readonly string[]) =>
+  fields.filter((f) => !app.includes(f))
+const ownApp = (fields: readonly string[], app: readonly string[]) =>
+  app.filter((f) => fields.includes(f))
+
+/**
+ * the fields a level may have (glad-fields.ts) with their types and ranges (`true`: any
+ * value), `extensions` a JSON object kept verbatim
+ */
+const known = (fields: readonly string[], values: Fields) =>
+  Object.fromEntries(
+    fields.map((f) => [f, f === 'extensions' ? { type: 'object' } : (values[f] ?? true)]),
+  )
+/** the values every element type shares, written once in `$defs` and referred to by each type */
+const SHARED_REFS: Fields = Object.fromEntries(
+  Object.keys(ELEMENT_VALUES).map((f) => [f, { $ref: `#/$defs/element-${f}` }]),
+)
+/** a level's `app` object: only its own GladOffice fields */
+const appOf = (fields: readonly string[], values: Fields, rules?: Schema) => ({
+  description: "GladOffice's own fields (template and style semantics, editor settings)",
+  type: 'object',
+  properties: known(fields, values),
+  additionalProperties: false,
+  ...(rules
+    ? {
+        dependentSchemas: Object.fromEntries(
+          Object.entries(rules).filter(([field]) => fields.includes(field)),
+        ),
+      }
+    : {}),
+})
 const when = (type: string, then: Record<string, unknown>) => ({
   if: { properties: { type: { const: type } } },
   then,
 })
 
 /**
- * the schema, with `id` as its `$id` (the address it is published at): schema 5 takes the
- * files a reader of 5 opens (schema 4, and 5 with `fonts` or `info`); `version` 4 only schema 4
+ * the schema of a `.glad` package's JSON files, with `id` as its `$id` (the address it is
+ * published at): the root is `document.json`, `#/$defs/page` a page file `pages/<name>.json`
  */
-export function gladSchema(
-  id?: string,
-  version: GladSchema = GLAD_SCHEMA_VERSION,
-): Record<string, unknown> {
+export function gladSchema(id?: string): Record<string, unknown> {
+  const page = { $ref: '#/$defs/page' }
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     ...(id ? { $id: id } : {}),
-    title: `GladOffice document (.glad, schema ${version})`,
+    title: `GladOffice document (.glad, schema ${GLAD_SCHEMA_VERSION})`,
     description:
-      "The document.json of a .glad package (a ZIP: a stored mimetype entry first, then document.json and media/ files; https://gladoffice.com/agents.md): a design, presentation, website, app or video made in GladOffice. This schema checks what decides whether GladOffice opens the file. A document, page or element has only the fields this schema names (another tool's data goes in an extensions object, kept verbatim); a malformed optional value is reset to its default or dropped when the file opens.",
+      "The JSON files of a .glad package (a ZIP or a folder: a stored mimetype entry first, then document.json, pages/<name>.json and media/ files; https://gladoffice.com/agents.md): a design, presentation, website, app or video made in GladOffice. The root describes document.json, whose pages list names each page's file in order; #/$defs/page describes a page file. A document, page or element has only the fields this schema names (GladOffice's own in an app object, another tool's data in an extensions object, kept verbatim). GladOffice still opens a file with a malformed optional value: it resets the value to its default or drops it, and gladoffice design check names it.",
     type: 'object',
     required: ['schema', 'name', 'width', 'height', 'pages'],
     unevaluatedProperties: false,
     properties: {
-      ...known(docFieldsOf(version)),
-      ...(version === 4
-        ? { schema: { const: 4 } }
-        : {
-            schema: { enum: [...GLAD_SCHEMAS] },
-            fonts: {
-              description:
-                'embedded fonts (schema 5 only): {embed, subset?, families?, files?}, each file {family, style: regular | bold | italic | boldItalic, src: a media/<16 hex>.ttf or .otf path}; a malformed value is dropped',
-            },
-            info: {
-              description:
-                'Document properties › Info (schema 5 only): {title?, author?, subject?, keywords?, category?, comments?, company?}, each a non-empty string; a malformed value is dropped',
-            },
-          }),
+      ...known(withoutApp(DOC_FIELDS, APP_FIELDS.doc), DOC_VALUES),
+      schema: { const: GLAD_SCHEMA_VERSION },
+      minor: {
+        description: `the minor version (absent: 0); this schema describes minor ${GLAD_MINOR}`,
+        type: 'integer',
+        minimum: 0,
+      },
+      app: appOf(APP_FIELDS.doc, APP_DOC_VALUES),
       name: { type: 'string' },
       width: positive,
       height: positive,
       kind: {
-        description: `${GLAD_DOC_KINDS.join(', ')}; deck opens in Slides, video in Video, the others in Design. Another value is dropped.`,
-        examples: [...GLAD_DOC_KINDS],
+        description: 'deck opens in Slides, video in Video, the others in Design',
+        enum: [...GLAD_DOC_KINDS],
       },
-      pages: { type: 'array', minItems: 1, items: { $ref: '#/$defs/page' } },
+      pages: {
+        description: 'the pages in order, each the name of its file pages/<name>.json',
+        type: 'array',
+        minItems: 1,
+        uniqueItems: true,
+        items: { type: 'string', pattern: PAGE_NAME.source },
+      },
+      masters: {
+        description: "a deck's slide masters and layouts, each with its page inline",
+        type: 'array',
+        minItems: 1,
+        items: {
+          type: 'object',
+          required: ['id', 'name', 'kind', 'page'],
+          properties: {
+            id: { type: 'string' },
+            name: { type: 'string' },
+            kind: { enum: ['master', 'layout'] },
+            layout: { type: 'string' },
+            ownBackground: { type: 'boolean' },
+            hidesMaster: { type: 'boolean' },
+            page,
+          },
+        },
+      },
     },
-    // a schema 4 file has no `fonts` and no `info`
-    ...(version === 4
-      ? {}
-      : {
-          allOf: [
-            {
-              if: { properties: { schema: { const: 4 } } },
-              then: { properties: { fonts: false, info: false } },
-            },
-          ],
-        }),
     $defs: {
+      ...Object.fromEntries(Object.entries(ELEMENT_VALUES).map(([f, v]) => [`element-${f}`, v])),
       page: {
         type: 'object',
         required: ['id', 'elements'],
         unevaluatedProperties: false,
         properties: {
-          ...known(PAGE_FIELDS),
+          ...known(withoutApp(PAGE_FIELDS, APP_FIELDS.page), PAGE_VALUES),
+          app: appOf(APP_FIELDS.page, APP_PAGE_VALUES),
           id: { type: 'string' },
           background: {
-            description:
-              'a colour, or a gradient {type, angle, stops}; white when left out, and another value becomes white',
-            type: ['string', 'object', 'array'],
+            description: 'a colour, or a gradient {type, angle, stops}; white when left out',
+            ...fill,
           },
           elements: { type: 'array', items: element },
         },
@@ -173,9 +210,16 @@ export function gladSchema(
           height: finite,
         },
         allOf: [
-          ...Object.entries(ELEMENT_FIELDS).map(([type, fields]) =>
-            when(type, { properties: known(fields) }),
-          ),
+          ...Object.entries(ELEMENT_FIELDS).map(([type, fields]) => {
+            const app = ownApp(fields, APP_FIELDS.element)
+            const values = { ...SHARED_REFS, ...TYPE_VALUES[type] }
+            return when(type, {
+              properties: {
+                ...known(withoutApp(fields, APP_FIELDS.element), values),
+                ...(app.length ? { app: appOf(app, APP_ELEMENT_VALUES, APP_ELEMENT_RULES) } : {}),
+              },
+            })
+          }),
           when('image', {
             description:
               'a picture; living, optional, makes it a Living Photo (docs/spec/living-photo.md, 2): {v: 1, seed, layers, masks?, horizon?, sun?}; a malformed one is cleaned or dropped, and it is kept as it is where Living Photo is off',
@@ -203,6 +247,34 @@ export function gladSchema(
                 anyOf: [{ type: 'string', pattern: flaglessPattern(GLAD_MEDIA_SRC) }, MEDIA_PATH],
               },
               mimeType: { type: 'string' },
+              music: {
+                description: "background music's piece, name, edited score and trim",
+                type: 'object',
+                required: ['name'],
+                properties: {
+                  piece: { type: 'string' },
+                  name: { type: 'string' },
+                  score: {
+                    anyOf: [
+                      { type: 'string', pattern: flaglessPattern(GLAD_MUSIC_SCORE) },
+                      mediaPath(['gladmusic']),
+                    ],
+                  },
+                  trim: {
+                    type: 'object',
+                    required: ['start', 'end', 'fadeIn', 'fadeOut', 'length'],
+                    properties: {
+                      start: { ...finite, minimum: 0 },
+                      end: finite,
+                      fadeIn: { ...finite, minimum: 0 },
+                      fadeOut: { ...finite, minimum: 0 },
+                      length: finite,
+                    },
+                    additionalProperties: false,
+                  },
+                },
+                additionalProperties: false,
+              },
             },
           }),
           when('embed', {
@@ -226,10 +298,10 @@ export function gladSchema(
                 type: 'object',
                 required: ['azimuth', 'elevation', 'distance', 'fov', 'target'],
                 properties: {
-                  azimuth: finite,
-                  elevation: finite,
-                  distance: finite,
-                  fov: finite,
+                  azimuth: { type: 'number', minimum: -180, exclusiveMaximum: 180 },
+                  elevation: { type: 'number', minimum: -89, maximum: 89 },
+                  distance: { type: 'number', minimum: 1e-4, maximum: 1e7 },
+                  fov: { type: 'number', minimum: 5, maximum: 120 },
                   target: { type: 'array', minItems: 3, maxItems: 3, items: finite },
                 },
               },

@@ -8,7 +8,7 @@ export const page = { id: 'p1', background: '#ffffff', elements: [] as object[] 
 
 export const gladFile = (fields: object = {}): Promise<Uint8Array> =>
   writeGlad({
-    schema: 4,
+    schema: 6,
     id: 'test',
     name: 'Test',
     width: 1080,

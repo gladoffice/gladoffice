@@ -59,6 +59,7 @@ import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '.
 import { isEffectSound } from '../sound/sounds'
 import {
   GLAD_DOC_KINDS,
+  GLAD_SCHEMA_VERSION,
   GLAD_ELEMENT_TYPES,
   GLAD_EMBED_KINDS,
   GLAD_MEDIA_KINDS,
@@ -66,11 +67,13 @@ import {
   GLAD_MUSIC_SCORE,
 } from './glad-schema'
 import { sanitizeChart } from './glad-chart'
-import { checkSchemaAndFields } from './glad-strict'
+import { GLAD_TRANSITIONS } from './glad-transitions'
+import { checkSchemaAndFields, dropStrays } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
 import { isDefaultFonts, sanitizeFonts } from './glad-fonts'
 import { isEmptyInfo, sanitizeInfo } from './glad-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
+import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
 import { formatGladJson } from './glad-json'
 
 const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
@@ -82,27 +85,27 @@ const PAGE_ROLE_SET = new Set<unknown>(PAGE_ROLES)
 const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
 
 /**
- * A `.glad` package's `document.json` (docs/spec/editors/design.md, The .glad file): the
- * document model, schema 4 (5 with embedded fonts), without the fields equal to their
- * default (glad-defaults.ts).
- * The package around it is glad-package.ts.
+ * A `.glad` document as the model holds it (docs/spec/editors/design.md, The .glad file),
+ * schema 6, without the fields equal to their default (glad-defaults.ts), and its checks.
+ * The package's files (`document.json`, `pages/<name>.json`, the `app` objects) are
+ * glad-files.ts; the package around them is glad-package.ts.
  */
 
-/** The document as `document.json` holds it: without its defaults and without the in-memory
- * times (`createdAt`, `updatedAt`), which would make every save of two branches differ; schema
- * 5 only for a document with `fonts` or `info` (docs/spec/font-embedding.md, 5;
- * document-info.md), so every other file still opens in a reader of schema 4. */
+/** The document as its package holds it, before the files are split: without its defaults
+ * and without the in-memory times (`createdAt`, `updatedAt`), which would make every save of
+ * two branches differ. */
 export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
   const { createdAt: _created, updatedAt: _updated, fonts, info, ...rest } = doc
-  const five = {
+  return omitDefaults({
+    ...rest,
     ...(isDefaultFonts(fonts) ? {} : { fonts }),
     ...(isEmptyInfo(info) ? {} : { info: cleanDocInfo(info!) }),
-  }
-  return omitDefaults({ ...rest, ...five, schema: Object.keys(five).length ? 5 : 4 })
+    schema: GLAD_SCHEMA_VERSION,
+  })
 }
 
-/** Serialize a document for saving, laid out for git (glad-json.ts): an unchanged document
- * gives the same text. */
+/** The document as the model's JSON text, every page inline (what `parseGladOfficeFile`
+ * reads back): a round trip through the reader's checks without a package. */
 export function serializeDoc(doc: ArtboardDocument): string {
   return formatGladJson(documentObject(doc))
 }
@@ -263,51 +266,7 @@ const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
 const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
-const TRANSITIONS = new Set([
-  'fade',
-  'push',
-  'zoom',
-  'wipe',
-  'split',
-  'circle',
-  'cover',
-  'uncover',
-  'dissolve',
-  'random',
-  'morph',
-  // batch 1 (docs/spec/motion.md, 9.7)
-  'parallax-push',
-  'brush-wipe',
-  'plate-slide',
-  'eraser-wipe',
-  'grid-push',
-  // the kitsch family's
-  'checkerboard',
-  'blinds-tr',
-  'newsflash',
-  // batch 2 (docs/spec/motion.md, 2.11)
-  'zoom-through',
-  'page-curl',
-  'curtains',
-  'ripple',
-  'gallery',
-  'conveyor',
-  'cube',
-  'press',
-  'pop-up-page',
-  'ink-wipe',
-  'torn-paper',
-  'seam',
-  'shutter',
-  'pixel-dissolve',
-  'scroll-roll',
-  'whip-pan',
-  // batch 3 (docs/spec/motion.md, 9.12)
-  'shared-axis',
-  'container-transform',
-  'fade-through',
-  'film-burn',
-])
+const TRANSITIONS = GLAD_TRANSITIONS
 
 /** an effect's malformed sound is dropped, the effect kept (docs/spec/sound-effects.md, Model) */
 function dropBadSound(v: unknown) {
@@ -1206,25 +1165,41 @@ function sanitizeExtras(doc: ArtboardDocument) {
   }
 }
 
-/** Parse + validate a .glad package's `document.json`. Throws on anything malformed. */
+/** Parse + validate a document as the model holds it, as JSON text (every page inline, the
+ * `app` fields flat: what glad-files.ts assembles from a package). Throws on anything malformed. */
 export function parseGladOfficeFile(text: string): ArtboardDocument {
-  /** The refusal names what is wrong, so the person (or the AI) opening it knows why. */
-  const fail = (reason: string): never => {
-    throw new Error(`Not a valid .glad design file: ${reason}`)
-  }
-
   let raw: unknown
   try {
     raw = JSON.parse(text)
   } catch {
-    fail('not JSON')
+    throw new Error('Not a valid .glad design file: not JSON')
   }
+  return parseGladModel(raw)
+}
+
+/** How `parseGladModel` reports: what it reset (`notes`), and a path's place for the person. */
+export interface GladModelOptions {
+  notes?: GladReadNotes
+  where?: (path: string) => string
+  /** a newer minor's file: the fields the model does not know are dropped, not refused */
+  newer?: boolean
+}
+
+/** Validate a parsed document as the model holds it, in place; throws on anything malformed. */
+export function parseGladModel(raw: unknown, options: GladModelOptions = {}): ArtboardDocument {
+  /** The refusal names what is wrong, so the person (or the AI) opening it knows why. */
+  const fail = (reason: string): never => {
+    throw new Error(`Not a valid .glad design file: ${reason}`)
+  }
+  const where = options.where ?? ((path: string) => path)
 
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail('not a JSON object')
   const d = raw as Record<string, unknown>
 
-  // a newer schema is refused whole; a schema holds only its known fields (glad-strict.ts)
-  checkSchemaAndFields(d, fail)
+  // a newer minor's fields this version does not know are dropped (glad-strict.ts)
+  if (options.newer) options.notes?.ignored?.push(...dropStrays(d).map(where))
+  // another schema is refused whole; the model holds only its known fields (glad-strict.ts)
+  checkSchemaAndFields(d, fail, where)
   // the fields the writer left out as defaults come back first (glad-defaults.ts)
   fillDefaults(d)
   if (typeof d.name !== 'string') fail('no name')
@@ -1252,9 +1227,12 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
   })
 
   const doc = raw as ArtboardDocument
+  // what the checks below reset or drop is named in the notes (`gladoffice design check`)
+  const before = options.notes?.resets ? structuredClone(d) : undefined
   sanitizeExtras(doc)
   sanitizeFonts(d)
   sanitizeInfo(d)
+  if (before) options.notes!.resets!.push(...resetsOf(nestApp(before), nestApp(d)).map(where))
   // not written (documentObject): kept when another tool wrote them, else 0
   return {
     ...doc,

@@ -54,7 +54,7 @@ describe('engine minors', () => {
       },
     } as ImageElement
     const doc = {
-      schema: 4,
+      schema: 6,
       id: 'd',
       name: 'd',
       width: 1000,
@@ -148,7 +148,7 @@ describe('full-bleed pictures and edge ornaments', () => {
     }) as ImageElement
   const doc = (els: CanvasElement[]) =>
     ({
-      schema: 4,
+      schema: 6,
       id: 'd',
       name: 'd',
       width: 1000,

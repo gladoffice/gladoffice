@@ -131,7 +131,7 @@ describe('package folders in the platform', () => {
   it('Open folder opens a .glad folder as its ZIP, kind second (docs/spec/editors/design.md, The folder form)', async () => {
     const GLAD = 'application/vnd.gladoffice.design+zip'
     const deck = fsaHandle('Pitch.glad')
-    const files = { mimetype: GLAD, kind: 'deck', 'document.json': '{"schema": 4}\n' }
+    const files = { mimetype: GLAD, kind: 'deck', 'document.json': '{"schema": 6}\n' }
     await writePackageFolder(fsaDirectory(deck), unpackPackage(zip(files)))
     const platform = createPlatform({
       storage: new MemoryStorage(),

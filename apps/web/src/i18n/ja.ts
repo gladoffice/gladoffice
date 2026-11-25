@@ -391,6 +391,9 @@ export default {
   importStripLabelFrom: 'この{format}ファイルについて',
   importImported: 'PowerPointから読み込みました。一部の表示が少し異なる場合があります。',
   importImportedFrom: '{format}から読み込みました。一部の表示が少し異なる場合があります。',
+  importNewer:
+    'このファイルは、より新しいバージョンのGladOfficeで作成されました。現在のバージョンで対応している内容のみ表示されます。元のファイルはそのままに、「名前を付けて保存」でコピーを保存できます。',
+  importNewerLabel: 'より新しいバージョンで作成されたこのファイルについて',
   importDetails: '詳細',
   importHideDetails: '詳細を非表示',
   fontNoticeLabel: 'この文書のフォント',

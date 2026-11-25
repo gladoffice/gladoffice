@@ -1,0 +1,243 @@
+// SPDX-License-Identifier: Apache-2.0
+// The JSON files of a .glad package, schema 6 (docs/spec/editors/design.md, The .glad file;
+// docs/format/glad.md): the page order apart from the pages, the `app` objects, the minor
+// version and the reader's notes.
+import { describe, expect, it } from 'vitest'
+import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
+import { GLADOFFICE_MIME } from './formats'
+import { gladJsonEntries, readGlad, writeGlad } from './glad-package'
+import { newNotes, pageNames } from './glad-files'
+import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
+import type { ArtboardDocument } from '../types'
+import { packageOf } from '../../tests/glad-package-of'
+
+function deck(pages = 8): ArtboardDocument {
+  const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
+  doc.kind = 'deck'
+  while (doc.pages.length < pages) doc.pages.push(createPage())
+  doc.pages.forEach((page, n) =>
+    page.elements.push(
+      createText({ text: `Slide ${n + 1}`, fontSize: 64 }),
+      createShape({ x: 100, y: 300, fill: '#224466' }),
+    ),
+  )
+  return doc
+}
+
+/** the package's JSON files by path, as text */
+const filesOf = (bytes: Uint8Array) =>
+  Object.fromEntries(
+    Object.entries(unzipSync(bytes))
+      .filter(([path]) => path.endsWith('.json'))
+      .map(([path, data]) => [path, strFromU8(data)]),
+  )
+
+/** the lines of `after` that `before` does not have, counted with repeats */
+function changedLines(before: string, after: string): string[] {
+  const left = new Map<string, number>()
+  for (const line of before.split('\n')) left.set(line, (left.get(line) ?? 0) + 1)
+  return after.split('\n').filter((line) => {
+    const n = left.get(line) ?? 0
+    if (n) left.set(line, n - 1)
+    return !n
+  })
+}
+
+/** a schema 6 document in the file's shape with its pages inline (`packageOf` splits it) */
+const fileDoc = (page: Record<string, unknown>, more: Record<string, unknown> = {}) => ({
+  schema: 6,
+  name: 'F',
+  width: 100,
+  height: 100,
+  pages: [{ id: 'p1', ...page }],
+  ...more,
+})
+
+describe('.glad schema 6 files', () => {
+  it('document.json lists the pages and each page is its own file pages/<id>.json', async () => {
+    const doc = deck(3)
+    const files = filesOf(await writeGlad(doc))
+    const ids = doc.pages.map((page) => page.id)
+    expect(Object.keys(files).sort()).toEqual(
+      ['document.json', ...ids.map((id) => `pages/${id}.json`)].sort(),
+    )
+    const document = JSON.parse(files['document.json']!)
+    expect(document.pages).toEqual(ids)
+    expect(document.schema).toBe(6)
+    expect(document).not.toHaveProperty('minor')
+    // one page name a line
+    for (const id of ids) expect(files['document.json']).toMatch(new RegExp(`\\n    "${id}",?\\n`))
+    const page = JSON.parse(files[`pages/${ids[1]}.json`]!)
+    expect(page.id).toBe(ids[1])
+    expect(page.elements).toHaveLength(2)
+    expect(await readGlad(await writeGlad(doc))).toEqual(await readGlad(await writeGlad(doc)))
+  })
+
+  it('moving a page changes at most two lines of document.json and no page file', async () => {
+    const doc = deck(8)
+    const before = filesOf(await writeGlad(doc))
+    const [moved] = doc.pages.splice(6, 1)
+    doc.pages.splice(2, 0, moved!)
+    const after = filesOf(await writeGlad(doc))
+    for (const path of Object.keys(before))
+      if (path !== 'document.json') expect(after[path], path).toBe(before[path])
+    expect(changedLines(before['document.json']!, after['document.json']!).length).toBeLessThanOrEqual(2)
+    expect((await readGlad(packageOfFiles(after))).pages.map((p) => p.id)).toEqual(
+      doc.pages.map((p) => p.id),
+    )
+  })
+
+  it('editing a page changes only its file', async () => {
+    const doc = deck(4)
+    const before = filesOf(await writeGlad(doc))
+    Object.assign(doc.pages[2]!.elements[1]!, { fill: '#aa0000' })
+    const after = filesOf(await writeGlad(doc))
+    const changed = Object.keys(after).filter((path) => after[path] !== before[path])
+    expect(changed).toEqual([`pages/${doc.pages[2]!.id}.json`])
+  })
+
+  it("GladOffice's own fields are written in app objects and read back", async () => {
+    const doc = deck(1)
+    doc.template = 'harbour-01'
+    doc.guides = [{ orient: 'v', pos: 40 }]
+    doc.pages[0]!.role = 'title'
+    doc.pages[0]!.custom = ['transition']
+    Object.assign(doc.pages[0]!.elements[0]!, { role: 'title', custom: ['fontSize'] })
+    doc.pages[0]!.elements.push({ ...createImage({}), picture: 'harbour.webp', slot: 'picture' })
+    const bytes = await writeGlad(doc)
+    const files = filesOf(bytes)
+    const document = JSON.parse(files['document.json']!)
+    expect(document.app).toEqual({ guides: [{ orient: 'v', pos: 40 }], template: 'harbour-01' })
+    expect(document).not.toHaveProperty('template')
+    const page = JSON.parse(files[`pages/${doc.pages[0]!.id}.json`]!)
+    expect(page.app).toEqual({ custom: ['transition'], role: 'title' })
+    expect(page.elements[0].app).toEqual({ custom: ['fontSize'], role: 'title' })
+    expect(page.elements[0]).not.toHaveProperty('role')
+    expect(page.elements[2].app).toEqual({ picture: 'harbour.webp', slot: 'picture' })
+    // an element with none has no app object
+    expect(page.elements[1]).not.toHaveProperty('app')
+    const read = await readGlad(bytes)
+    expect(read.template).toBe('harbour-01')
+    expect(read.pages[0]!.role).toBe('title')
+    expect(read.pages[0]!.elements[0]).toMatchObject({ role: 'title', custom: ['fontSize'] })
+  })
+
+  it('an app field outside app, or an unknown field inside it, is refused with its file and path', async () => {
+    const shape = { id: 's', type: 'shape', x: 0, y: 0, width: 10, height: 10 }
+    await expect(readGlad(packageOf(fileDoc({ elements: [{ ...shape, role: 'title' }] })))).rejects.toThrow(
+      'Not a valid .glad design file: unknown field pages/p1.json: elements[0].role (belongs in "app")',
+    )
+    await expect(
+      readGlad(packageOf(fileDoc({ elements: [{ ...shape, app: { note: 1 } }] }))),
+    ).rejects.toThrow('unknown field pages/p1.json: elements[0].app.note')
+    await expect(readGlad(packageOf(fileDoc({ elements: [] }, { template: 'x' })))).rejects.toThrow(
+      'unknown field document.json: template (belongs in "app")',
+    )
+    await expect(
+      readGlad(packageOf(fileDoc({ elements: [{ ...shape, note: 1 }] }))),
+    ).rejects.toThrow('unknown field pages/p1.json: elements[0].note;')
+  })
+
+  it('a page id that is not a file name gets a hashed file name that follows the page', async () => {
+    const names = pageNames(['plan the day', 'Intro', 'intro', 'ok-1'])
+    expect(names[0]).toMatch(/^page-[0-9a-f]{8}$/)
+    expect(names[1]).toBe('Intro')
+    expect(names[2]).toMatch(/^page-[0-9a-f]{8}$/)
+    expect(names[3]).toBe('ok-1')
+    expect(pageNames(['ok-1', 'plan the day'])[1]).toBe(names[0])
+    const doc = deck(2)
+    doc.pages[0]!.id = 'plan the day'
+    const bytes = await writeGlad(doc)
+    expect(Object.keys(filesOf(bytes))).toContain(`pages/${names[0]}.json`)
+    expect((await readGlad(bytes)).pages[0]!.id).toBe('plan the day')
+  })
+
+  it('a page file the list does not name, a missing one, or a name listed twice is refused', async () => {
+    const files = new Map(gladJsonEntries(deck(2)))
+    const document = JSON.parse(files.get('document.json')!)
+    const [first, second] = document.pages as string[]
+    const zip = (edit: (m: Map<string, string>) => void) => {
+      const copy = new Map(files)
+      edit(copy)
+      return packageOfFiles(Object.fromEntries(copy))
+    }
+    const listed = (pages: string[]) => (m: Map<string, string>) =>
+      m.set('document.json', JSON.stringify({ ...document, pages }))
+    await expect(readGlad(zip(listed([first!])))).rejects.toThrow(
+      `pages/${second}.json is not a page document.json lists`,
+    )
+    await expect(readGlad(zip((m) => m.delete(`pages/${second}.json`)))).rejects.toThrow(
+      `pages lists ${second}, but pages/${second}.json is missing`,
+    )
+    await expect(readGlad(zip(listed([first!, second!, first!])))).rejects.toThrow(
+      `pages lists ${first} twice`,
+    )
+    await expect(readGlad(zip(listed(['../x'])))).rejects.toThrow('which is not a page file name')
+    await expect(
+      readGlad(zip((m) => m.set(`pages/${first}.json`, '{"id": "p", "elements": [}'))),
+    ).rejects.toThrow(`pages/${first}.json is not JSON`)
+  })
+
+  it('a newer minor opens with the fields it does not know dropped and says so', async () => {
+    const shape = { id: 's', type: 'shape', x: 0, y: 0, width: 10, height: 10 }
+    const newer = fileDoc(
+      { elements: [{ ...shape, sparkle: 3, app: { glow2: 1 } }], pauses: [1200] },
+      { minor: 2, slideTimeline: [] },
+    )
+    const notes = newNotes()
+    const doc = await readGlad(packageOf(newer), notes)
+    expect(notes.newer).toEqual({ schema: 6, minor: 2 })
+    expect(notes.ignored).toEqual(
+      expect.arrayContaining([
+        'document.json: slideTimeline',
+        'pages/p1.json: pauses',
+        'pages/p1.json: elements[0].sparkle',
+        'pages/p1.json: elements[0].app.glow2',
+      ]),
+    )
+    expect(doc.pages[0]!.elements).toHaveLength(1)
+    expect(doc).not.toHaveProperty('minor')
+    // the same unknown field in a file of this minor is refused
+    await expect(readGlad(packageOf({ ...newer, minor: 0 }))).rejects.toThrow('unknown field')
+    await expect(readGlad(packageOf({ ...newer, minor: -1 }))).rejects.toThrow('minor is not')
+  })
+
+  it('the reader names each value it resets or drops in its notes', async () => {
+    const text = { id: 't', type: 'text', x: 0, y: 0, width: 10, height: 10, text: 'Hi' }
+    const notes = newNotes()
+    const doc = await readGlad(
+      packageOf(fileDoc({ elements: [{ ...text, fontSize: 'huge', opacity: 7, color: 42 }] })),
+      notes,
+    )
+    expect(doc.pages[0]!.elements[0]).toMatchObject({ fontSize: 24, opacity: 1, color: '#000000' })
+    expect(notes.resets).toEqual(
+      expect.arrayContaining([
+        'pages/p1.json: elements[0].fontSize: "huge" was reset to 24',
+        'pages/p1.json: elements[0].opacity: 7 was reset to 1',
+        'pages/p1.json: elements[0].color: 42 was reset to "#000000"',
+      ]),
+    )
+    // a file GladOffice wrote resets nothing
+    const clean = newNotes()
+    await readGlad(await writeGlad(deck(3)), clean)
+    expect(clean.resets).toEqual([])
+  })
+
+  it('renaming the document changes one line, and no file name carries the name', async () => {
+    const doc = deck(2)
+    const before = filesOf(await writeGlad(doc))
+    doc.name = 'Renamed'
+    const after = filesOf(await writeGlad(doc))
+    expect(Object.keys(after)).toEqual(Object.keys(before))
+    expect(changedLines(before['document.json']!, after['document.json']!)).toEqual([
+      '  "name": "Renamed",',
+    ])
+  })
+})
+
+/** a package of exactly these JSON files */
+function packageOfFiles(files: Record<string, string>): Uint8Array {
+  const zip: Zippable = { mimetype: [strToU8(GLADOFFICE_MIME), { level: 0 }] }
+  for (const [path, text] of Object.entries(files)) zip[path] = strToU8(text)
+  return zipSync(zip)
+}

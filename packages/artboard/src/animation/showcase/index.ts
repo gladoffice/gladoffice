@@ -132,7 +132,7 @@ function document(
   pages: Page[],
 ): ArtboardDocument {
   return {
-    schema: 4,
+    schema: 6,
     id: `motion-showcase-${key}`,
     name: `Motion showcase · ${name}`,
     width,

@@ -86,7 +86,7 @@ describe('the previous colour comes from the caller', () => {
     }
     const odd = { ...base, values: { ...base.values, colour: darkLight } }
     const doc = {
-      schema: 4,
+      schema: 6,
       id: 'd',
       name: 'd',
       width: 1000,

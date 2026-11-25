@@ -185,7 +185,7 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
 - **.glad**: each face is a `media/<16 hex>.ttf` (or `.otf`) file, named and checked like any
   media, listed in `document.json` as
   `"fonts": {"embed": true, "subset": true, "files": [{"family": "Lora", "style": "bold", "src": "media/….ttf"}]}`
-  (schema 5; a writer writes 5 only when `fonts` is present, a reader reads 4 and 5). On open
+  (written only when the setting says something; schema 6). On open
   each file is registered with `FontFace` under its family and style before the first paint of
   text in it (the deck-fonts path, `packages/artboard/src/fonts/deck-fonts.ts`); an embedded
   family wins over the app's own faces as a deck's does.
@@ -278,9 +278,9 @@ pptx (`embedPptxFonts`):
 .glad (`packages/artboard`):
 
 - `a .glad with embedded fonts stores them as hashed media and lists them in fonts`
-- `a .glad without fonts is written as schema 4`
+- `a .glad whose font setting says nothing writes no fonts`
 - `a .glad with embedded fonts opens and registers each face before drawing`
-- `schema 5 is read and a newer schema is refused`
+- `fonts are read, a malformed face dropped, and another schema is refused`
 
 UI and shell:
 

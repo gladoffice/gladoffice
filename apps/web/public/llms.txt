@@ -35,7 +35,7 @@ Key facts:
 ## For AI agents
 
 - [agents.md](https://gladoffice.com/agents.md): how to write a `.glad` file (a design, presentation, website or app) for a user to open in GladOffice, with examples
-- [.glad JSON Schema](https://gladoffice.com/schema/glad.json): JSON Schema 2020-12 of what GladOffice accepts when it opens the `document.json` of a `.glad` package (a ZIP; [agents.md](https://gladoffice.com/agents.md) says how to write one), generated from the app's own file reader; [version 4, pinned](https://gladoffice.com/schema/glad-4.json)
+- [.glad JSON Schema](https://gladoffice.com/schema/glad.json): JSON Schema 2020-12 of the JSON files of a `.glad` package (a ZIP: `document.json` at the root, each `pages/<name>.json` at `#/$defs/page`; [agents.md](https://gladoffice.com/agents.md) says how to write one), generated from the app's own file reader; [version 6, pinned](https://gladoffice.com/schema/glad-6.json)
 - Word, Excel and PowerPoint: write standard .docx, .xlsx or .pptx files; GladOffice opens them as they are.
 - In-app AI: hidden until the user adds their own provider key (Anthropic, OpenAI, Google Gemini, or any OpenAI-compatible endpoint). Requests then go straight from the browser to that provider, only when the user sends a message. AI edits go through the same undoable operations as the user's own edits.
 - Command line and MCP server (coming): the `gladoffice` npm package will read, create and edit Word, Excel, PowerPoint, PDF and `.glad` files from the command line and serve the same commands as a Model Context Protocol server for coding agents. It is not published yet.

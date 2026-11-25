@@ -64,7 +64,7 @@ describe('image src rules', () => {
   // the rule is the template's: a user's design may hold one (the critic reports it)
   it('a design document may hold an empty picture frame', () => {
     const { pages, width, height } = tpl('')
-    const doc = { schema: 4, name: 'Mine', width, height, pages }
+    const doc = { schema: 6, name: 'Mine', width, height, pages }
     expect(validateDocument(doc, cat).errors.join()).not.toMatch(/empty picture frame/)
   })
   // docs/spec/video.md, 11, Slots: the one exception, in a video template
@@ -84,7 +84,7 @@ describe('image src rules', () => {
       /slot .*video template/,
     )
     // a design may hold one; a slot holds no picture and has a known kind
-    const doc = { schema: 4, name: 'Mine', width: t.width, height: t.height, pages: t.pages }
+    const doc = { schema: 6, name: 'Mine', width: t.width, height: t.height, pages: t.pages }
     expect(validateDocument(doc, cat).errors.join()).not.toMatch(/slot/)
     Object.assign(t.pages[0]!.elements[0]!, { slot: 'clip' })
     expect(validateDocument(doc, cat).errors.join()).toMatch(/slot must be/)

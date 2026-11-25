@@ -386,6 +386,9 @@ export default {
   importStripLabelFrom: '이 {format} 파일 정보',
   importImported: 'PowerPoint에서 가져왔습니다. 일부 항목이 조금 다르게 보일 수 있습니다.',
   importImportedFrom: '{format}에서 가져왔습니다. 일부 항목이 조금 다르게 보일 수 있습니다.',
+  importNewer:
+    '이 파일은 더 최신 버전의 GladOffice에서 만들었습니다. 현재 버전에서 지원하는 내용만 표시됩니다. “다른 이름으로 저장”을 사용하면 원본을 그대로 두고 사본을 저장할 수 있습니다.',
+  importNewerLabel: '더 최신 버전에서 만든 이 파일 정보',
   importDetails: '세부 정보',
   importHideDetails: '세부 정보 숨기기',
   fontNoticeLabel: '이 문서의 글꼴',
