@@ -158,10 +158,15 @@ durations display negatives and rounded zero`.
     (`=A42#+ H5#` reads `=A42#+H5#`).
   - IronCalc (the CLI and the recalculation overlay) still answers `#VALUE!` for 3D
     references and for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
-    of a defined name, and formats `TEXT` in 1900 dates; each is in `ironcalc_base`, which
-    is not vendored (TODO.md). It lacks `AGGREGATE`, `FORECAST.ETS` and its family,
-    `GETPIVOTDATA`, `GROUPBY` and the outside-source functions; a CLI `sheet read` or
-    `sheet apply` that recalculates them answers `#NAME?` (TODO.md).
+    of a defined name and for a quoted reference to another workbook (the file's
+    external-link cache is not used, so `IFERROR(…,0)` over it answers 0), and formats
+    `TEXT` and the date functions in the 1900 system in a 1904 workbook; each is in
+    `ironcalc_base`, which is not vendored. It lacks `AGGREGATE`, `FORECAST.ETS` and its
+    family, `GETPIVOTDATA`, `GROUPBY` and the outside-source functions; a CLI `sheet read` or
+    `sheet apply` that recalculates them answers `#NAME?`. Owner decision, 2026-11-25:
+    IronCalc stays unvendored for Alpha; the gaps are reported upstream and listed for the
+    user in `packages/cli/README.md` (Formula engine limits), which `gladoffice guide
+    sheets` and the agent skill point to.
 
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline
