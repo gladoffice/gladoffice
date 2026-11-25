@@ -7,18 +7,24 @@
 import type { Plugin } from 'vite'
 // relative: the config bundle externalizes workspace packages, and Node cannot load their .ts
 import { LANGS } from '../../../packages/i18n/src/index'
-import { GLAD_SCHEMA_VERSION, gladSchema } from '../../../packages/artboard/src/export/glad-schema'
+// the schema as data (tools/gen-glad-schema.ts): its code reaches packages Node cannot load
+import GLAD_SCHEMA from '../../../packages/artboard/src/export/glad-schema.json'
 import { sitePagePath } from '../src/site-links'
 import { headTags, hreflang, OG_IMAGE, SITE_PAGES, siteLangs } from './site-pages'
 import { sitemapIndexXml } from './sitemap-index'
 import { escapeMarkup } from '../../../packages/platform/src/escape'
 
 /** the published schema files: the current one, and the same pinned to its major version */
-export const GLAD_SCHEMA_FILES = ['schema/glad.json', `schema/glad-${GLAD_SCHEMA_VERSION}.json`]
+export const GLAD_SCHEMA_FILES = [
+  'schema/glad.json',
+  `schema/glad-${GLAD_SCHEMA.properties.schema.const}.json`,
+]
 
-/** the schema a published file holds, with the file's own address as its id */
-export const gladSchemaFile = (siteUrl: string, file: string): Record<string, unknown> =>
-  gladSchema(siteUrl + file)
+/** the schema a published file holds, with the file's own address as its id (as `gladSchema(id)`) */
+export function gladSchemaFile(siteUrl: string, file: string): Record<string, unknown> {
+  const { $schema, ...rest } = GLAD_SCHEMA
+  return { $schema, $id: siteUrl + file, ...rest }
+}
 
 /** what the home page says about the app to search engines (schema.org) */
 export function siteJsonLd(siteUrl: string): Record<string, unknown> {

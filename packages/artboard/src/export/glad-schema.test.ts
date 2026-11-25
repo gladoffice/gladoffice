@@ -143,6 +143,12 @@ const DAMAGE: Damage[] = [
 ]
 
 describe('.glad JSON Schema values', () => {
+  it('glad-schema.json is the generated schema', async () => {
+    const written = await import('./glad-schema.json')
+    // run `bun run gen:glad-schema` when this fails
+    expect(JSON.parse(JSON.stringify(written.default))).toEqual(gladSchema())
+  })
+
   it('the JSON Schema refuses a value the reader would reset', async () => {
     // the undamaged file passes and resets nothing
     const notes = newNotes()

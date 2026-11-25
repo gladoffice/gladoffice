@@ -101,6 +101,10 @@ const known = (fields: readonly string[], values: Fields) =>
   Object.fromEntries(
     fields.map((f) => [f, f === 'extensions' ? { type: 'object' } : (values[f] ?? true)]),
   )
+/** the values every element type shares, written once in `$defs` and referred to by each type */
+const SHARED_REFS: Fields = Object.fromEntries(
+  Object.keys(ELEMENT_VALUES).map((f) => [f, { $ref: `#/$defs/element-${f}` }]),
+)
 /** a level's `app` object: only its own GladOffice fields */
 const appOf = (fields: readonly string[], values: Fields, rules?: Schema) => ({
   description: "GladOffice's own fields (template and style semantics, editor settings)",
@@ -178,6 +182,7 @@ export function gladSchema(id?: string): Record<string, unknown> {
       },
     },
     $defs: {
+      ...Object.fromEntries(Object.entries(ELEMENT_VALUES).map(([f, v]) => [`element-${f}`, v])),
       page: {
         type: 'object',
         required: ['id', 'elements'],
@@ -207,7 +212,7 @@ export function gladSchema(id?: string): Record<string, unknown> {
         allOf: [
           ...Object.entries(ELEMENT_FIELDS).map(([type, fields]) => {
             const app = ownApp(fields, APP_FIELDS.element)
-            const values = { ...ELEMENT_VALUES, ...TYPE_VALUES[type] }
+            const values = { ...SHARED_REFS, ...TYPE_VALUES[type] }
             return when(type, {
               properties: {
                 ...known(withoutApp(fields, APP_FIELDS.element), values),

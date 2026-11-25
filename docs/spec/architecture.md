@@ -1825,8 +1825,10 @@ the picture site`, `a picture's name gives its picture site`).
     opens it. For Word, Excel and PowerPoint it says to write standard Office files.
   - **The `.glad` JSON Schema** of a package's JSON files (`document.json` at its root, a page
     file `pages/<name>.json` at `#/$defs/page`; `schema/glad.json`, and `schema/glad-6.json`
-    pinned to the format's major version; `application/schema+json`), JSON Schema 2020-12, generated at
-    build time by `gladSchema()` (`packages/artboard/src/export/glad-schema.ts`) from the
+    pinned to the format's major version; `application/schema+json`), JSON Schema 2020-12, made
+    by `gladSchema()` (`packages/artboard/src/export/glad-schema.ts`) and kept as data in
+    `glad-schema.json` (`bun run gen:glad-schema`; a test keeps it current), which the build
+    publishes (the schema's code reaches packages Node cannot load with the Vite config), from the
     tables the reader uses: the fields each level may have, the required ones, and the
     types and ranges of the optional ones as the reader accepts them. The reader stays more
     lenient (it resets or drops a malformed optional value and the design check names it;
