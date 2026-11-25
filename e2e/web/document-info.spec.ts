@@ -26,8 +26,13 @@ const activeTab = (page: Page) => page.locator('.tab[aria-selected="true"]')
 
 /** File › Document properties…: the dialog, once its Info fields show */
 async function properties(page: Page, kind: IslandKind) {
-  await fileMenuItem(page, /^Document properties…/)
   const frame = await editor(page, kind)
+  // the File menu, once the editor has finished opening (a notice strip arriving while it
+  // opens can close the menu again)
+  await expect(async () => {
+    await frame.locator('.gladoffice-file-menu-trigger').click()
+    await frame.getByRole('menuitem', { name: /^Document properties…/ }).click({ timeout: 3000 })
+  }).toPass({ timeout: 60_000 })
   const dialog = frame.locator('[data-document-properties]')
   await expect(dialog.locator('[data-section="info"] [data-field="title"]')).toBeVisible({
     timeout: 30_000,
