@@ -261,6 +261,17 @@ Tests (`packages/docx-engine/tests/table-style-cond-off.test.ts`):
 
 - `a derived table style turns its base style first-row bold and colour back off`
 
+- **A merged cell over exact-height rows is clipped.** A vertically merged cell (`w:vMerge`)
+  whose rows all have `w:hRule="exact"` is clipped at the rows' summed height (less its margins
+  and half borders); its text no longer grows the rows. One spanned row that is not exact keeps
+  the old behaviour (`tdf128959`: three 17 pt rows held a four-line merged cell, which pushed
+  the table onto a third page).
+
+Tests (`apps/docs/tests/merged-cell-clip.test.ts`):
+
+- `a merged cell over exact-height rows clips at their summed height`
+- `a merged cell spanning a row that is not exact grows as before`
+
 ## 10. Tracked paragraph revisions in the Markup views
 
 Word opens a document with tracked changes in Simple Markup, which shows the text as if every
