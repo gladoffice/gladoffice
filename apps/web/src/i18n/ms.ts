@@ -390,6 +390,9 @@ export default {
   importStripLabelFrom: 'Tentang fail {format} ini',
   importImported: 'Diimport daripada PowerPoint. Sesetengah perkara kelihatan sedikit berbeza.',
   importImportedFrom: 'Diimport daripada {format}. Sesetengah perkara kelihatan sedikit berbeza.',
+  importNewer:
+    'Fail ini dibuat menggunakan versi GladOffice yang lebih baharu. Hanya kandungan yang disokong oleh versi semasa dipaparkan. Gunakan “Simpan Sebagai” untuk menyimpan salinan dan mengekalkan fail asal.',
+  importNewerLabel: 'Tentang fail yang dibuat dengan versi lebih baharu',
   importDetails: 'Butiran',
   importHideDetails: 'Sembunyikan butiran',
   fontNoticeLabel: 'Fon dalam dokumen ini',

@@ -3,7 +3,8 @@
 import type { OfficeFile, Platform } from '@gladoffice/platform'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { readGlad } from './export/glad-package'
+import { strToU8, zipSync, type Zippable } from 'fflate'
+import { gladJsonEntries, readGlad, writeGlad } from './export/glad-package'
 import {
   ConverterUnavailable,
   mountEditor,
@@ -365,6 +366,37 @@ describe('mountEditor', () => {
       lastModified: 0,
     }
     await expect(mountEditor(container(), context({ file }))).rejects.toThrow('.glad')
+  })
+
+  it('a file of a newer minor reports newer to the shell, which keeps it read-only', async () => {
+    const entries = gladJsonEntries(createDocument({ name: 'Later', width: 100, height: 100 }))
+    const document = JSON.parse(entries.get('document.json')!)
+    entries.set('document.json', JSON.stringify({ ...document, minor: 3, slideTimeline: [] }))
+    const files: Zippable = { mimetype: [strToU8(GLADOFFICE_MIME), { level: 0 }] }
+    for (const [path, text] of entries) files[path] = strToU8(text)
+    const file: OfficeFile = {
+      id: 'later',
+      name: 'later.glad',
+      bytes: zipSync(files),
+      mimeType: GLADOFFICE_MIME,
+      lastModified: 0,
+    }
+    const onImportReport = vi.fn()
+    const handle = await mountEditor(container(), context({ file, onImportReport }))
+    expect(onImportReport).toHaveBeenCalledWith({
+      compat: [],
+      items: [],
+      newer: { schema: 6, minor: 3 },
+    })
+    handle.dispose()
+    // a file of this version reports nothing
+    onImportReport.mockClear()
+    const same: OfficeFile = {
+      ...file,
+      bytes: await writeGlad(createDocument({ name: 'Now', width: 100, height: 100 })),
+    }
+    ;(await mountEditor(container(), context({ file: same, onImportReport }))).dispose()
+    expect(onImportReport).not.toHaveBeenCalled()
   })
 
   it('switches language and theme live', async () => {

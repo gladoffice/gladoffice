@@ -1823,9 +1823,9 @@ the picture site`, `a picture's name gives its picture site`).
     frame, ai.md No empty picture frames, nor a remote address), a complete example
     per kind (design, deck, site, app), the shortest file that opens, and how the user
     opens it. For Word, Excel and PowerPoint it says to write standard Office files.
-  - **The `.glad` JSON Schema** of a package's JSON files (`schema/glad.json`, and
-    `schema/glad-6.json` pinned to the format's version; `application/schema+json`): its
-    root is `document.json`, `#/$defs/page` a page file. JSON Schema 2020-12, generated at
+  - **The `.glad` JSON Schema** of a package's JSON files (`document.json` at its root, a page
+    file `pages/<name>.json` at `#/$defs/page`; `schema/glad.json`, and `schema/glad-6.json`
+    pinned to the format's major version; `application/schema+json`), JSON Schema 2020-12, generated at
     build time by `gladSchema()` (`packages/artboard/src/export/glad-schema.ts`) from the
     tables the reader uses: the fields each level may have, the required ones, and the
     types and ranges of the optional ones as the reader accepts them. The reader stays more

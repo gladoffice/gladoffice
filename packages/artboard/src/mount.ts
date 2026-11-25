@@ -29,6 +29,7 @@ import { isGladPackage } from '@gladoffice/platform/zip-head'
 import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
 import type { GladMediaCache } from './export/glad-package'
+import type { GladReadNotes } from './export/glad-files'
 import { locale, setLang, t } from './i18n'
 import { htmlLang } from '@gladoffice/i18n'
 import { exportSettingsFor } from '@gladoffice/platform/export-settings'
@@ -438,7 +439,11 @@ async function openDesign(
 ): Promise<{ doc: ArtboardDocument; music?: AudioClip[] }> {
   if (context.file) {
     const { readGlad } = await import('./export/glad-package')
-    const doc = await readGlad(context.file.bytes)
+    // no `resets` in the notes: naming them clones the document (design.md, Forward safety)
+    const notes: GladReadNotes = { ignored: [] }
+    const doc = await readGlad(context.file.bytes, notes)
+    // a newer minor's file opens read-only: the shell makes its first save a Save As
+    if (notes.newer) context.onImportReport?.({ compat: [], items: [], newer: notes.newer })
     // the file's own fonts, before anything draws (docs/spec/font-embedding.md, 5)
     await adoptFileFonts(doc)
     // a file saved before decoration kinds existed gets the sure ones

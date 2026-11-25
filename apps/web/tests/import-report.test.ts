@@ -91,4 +91,16 @@ describe('the strip above an opened .pptx', () => {
     expect(en.importPageList).toBe('Pages {list}')
   })
 
+  it('a file of a newer version shows its notice with nothing to list', () => {
+    const newer = { schema: 6, minor: 2 }
+    for (const kind of ['design', 'slides'] as const)
+      expect(importStrip({ compat: [], items: [], newer }, kind)).toMatchObject({
+        headline: { key: 'importNewer' },
+        label: { key: 'importNewerLabel' },
+        details: [],
+      })
+    expect(en.importNewer).toContain('newer version of GladOffice')
+    expect(en.importNewer).toContain('Save As')
+  })
+
 })

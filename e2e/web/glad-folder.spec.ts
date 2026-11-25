@@ -18,7 +18,7 @@ async function stubDirectoryPicker(page: Page): Promise<void> {
   })
 }
 
-/** the names in `repo/photo.glad` and in its `media` folder, and its mimetype's text */
+/** the names in `repo/photo.glad` and in its `pages` and `media` folders, and its mimetype's text */
 function folderContents(page: Page) {
   return page.evaluate(async () => {
     const names = async (dir: FileSystemDirectoryHandle) => {
@@ -34,11 +34,13 @@ function folderContents(page: Page) {
     const folder = await repo?.getDirectoryHandle('photo.glad').catch(() => undefined)
     if (!folder) return undefined
     const media = await folder.getDirectoryHandle('media').catch(() => undefined)
+    const pages = await folder.getDirectoryHandle('pages').catch(() => undefined)
     const handle = await folder.getFileHandle('mimetype').catch(() => undefined)
     if (!handle) return undefined
     const mimetype = await handle.getFile()
     return {
       top: await names(folder),
+      pages: pages ? await names(pages) : [],
       media: media ? await names(media) : [],
       mimetype: await mimetype.text(),
     }
@@ -64,7 +66,8 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
   await expect
     .poll(() => folderContents(page), { timeout: 30_000 })
     .toEqual({
-      top: ['document.json', 'kind', 'media', 'mimetype'],
+      top: ['document.json', 'kind', 'media', 'mimetype', 'pages'],
+      pages: ['t5umzGhhuh.json'],
       media: ['c414cd0e204de974.png'],
       mimetype: 'application/vnd.gladoffice.design+zip',
     })
@@ -86,7 +89,8 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
   await expect
     .poll(() => folderContents(page), { timeout: 30_000 })
     .toEqual({
-      top: ['document.json', 'kind', 'media', 'mimetype'],
+      top: ['document.json', 'kind', 'media', 'mimetype', 'pages'],
+      pages: ['t5umzGhhuh.json'],
       media: ['c414cd0e204de974.png'],
       mimetype: 'application/vnd.gladoffice.design+zip',
     })

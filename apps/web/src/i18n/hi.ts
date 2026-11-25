@@ -385,6 +385,9 @@ export default {
   importStripLabelFrom: 'इस {format} फ़ाइल के बारे में',
   importImported: 'PowerPoint से इंपोर्ट किया गया। कुछ चीज़ें थोड़ी अलग दिख सकती हैं।',
   importImportedFrom: '{format} से इंपोर्ट किया गया। कुछ चीज़ें थोड़ी अलग दिख सकती हैं।',
+  importNewer:
+    'यह फ़ाइल GladOffice के इससे नए वर्शन में बनी है। यहाँ सिर्फ़ वही सामग्री दिखती है जो मौजूदा वर्शन में समर्थित है। “इस रूप में सहेजें” से एक कॉपी सहेजें। मूल फ़ाइल वैसी ही रहेगी।',
+  importNewerLabel: 'नए वर्शन में बनी इस फ़ाइल के बारे में',
   importDetails: 'विवरण',
   importHideDetails: 'विवरण छिपाएँ',
   fontNoticeLabel: 'इस दस्तावेज़ के फ़ॉन्ट',

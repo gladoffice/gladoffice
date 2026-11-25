@@ -382,6 +382,9 @@ export default {
   importStripLabelFrom: 'حول ملف {format} هذا',
   importImported: 'تم الاستيراد من PowerPoint. تبدو بعض العناصر مختلفة قليلًا.',
   importImportedFrom: 'تم الاستيراد من {format}. تبدو بعض العناصر مختلفة قليلًا.',
+  importNewer:
+    'أُنشئ هذا الملف بإصدار أحدث من GladOffice. يعرض الإصدار الحالي المحتوى الذي يدعمه فقط. استخدم «حفظ باسم» لحفظ نسخة والإبقاء على الملف الأصلي كما هو.',
+  importNewerLabel: 'حول هذا الملف الذي أُنشئ بإصدار أحدث',
   importDetails: 'التفاصيل',
   importHideDetails: 'إخفاء التفاصيل',
   fontNoticeLabel: 'خطوط هذا المستند',
