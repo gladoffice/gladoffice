@@ -74,12 +74,13 @@ gladoffice sheet read data.csv --json                       # a CSV or TSV opens
 #   (array formulas, parts named by absolute paths) still reads, with those cells empty and detail.not_evaluated saying why
 gladoffice sheet apply book.xlsx --cells cells.json         # [{cell:"B2", value|formula, style?, sheet?}]
 gladoffice sheet apply book.xlsx --ops ops.json [--dry-run] # workbook DSL (`gladoffice guide sheets`)
-gladoffice sheet check book.xlsx --json
+gladoffice sheet check book.xlsx --json                     # also mixed_types (stray text in a numeric column), text_numbers
+gladoffice sheet check book.xlsx --fail-on warning          # exit 5 on a warning or an error, for CI
 
 gladoffice create --type docx --from report.md --out report.docx   # or --from fragment.html (restricted HTML)
 gladoffice docs read report.docx [--range 0-9] [--html] [--full] [--comments] [--revisions] [--header-footer] --json
-gladoffice docs apply report.docx --ops ops.json [--dry-run]
-gladoffice docs check report.docx --json
+gladoffice docs apply report.docx --ops ops.json [--dry-run]   # target: {"id":"1A2B3C4D"} (docs read's id), blockIndexes, nodeType…
+gladoffice docs check report.docx --json                    # also fake_heading (bold or large body lines), with a setHeadingLevel fix
 gladoffice convert report.docx --to gladdoc --out report.gladdoc [--folder]   # a document kept in git (also: convert report.docx report.gladdoc/)
 gladoffice gladdoc check report.gladdoc   # after a git merge: conflict markers, unknown fields, ids, with file and line
 gladoffice convert book.xlsx --to gladsheet --out book.gladsheet [--folder]   # a workbook kept in git (also: convert book.xlsx book.gladsheet/)
@@ -190,13 +191,17 @@ field?, valid_range?, available?, needs?, run_in? }`). Never parse `message`.
 | `2`  | files: `file_not_found`, `invalid_file`, `output_exists`, `outside_allowed_roots`, `resource_limit`                                                                                                                                                                                                                                                         |
 | `3`  | `conversion_failed`, `restart_required`                                                                                                                                                                                                                                                                                                                     |
 | `4`  | not available in this installation: `unavailable`, `live_unavailable`                                                                                                                                                                                                                                                                                       |
+| `5`  | a checker run with `--fail-on` found an issue at that level (the output is the success envelope)                                                                                                                                                                                                                                                            |
 
 `unavailable` says what is missing in `detail.needs`: `browser` (a local Chrome, Chromium
 or Edge), `app` (only the GladOffice app does it; `detail.run_in: "live_tab_execute"` when
 the open app can), `model`, or `library:<templates|pictures|music|styles|models>`, with
 `detail.install_hint` where there is one. `unsupported` is for what is never possible here
 (a wrong file type, a route that does not exist). Checkers (`check`, `slides audit`) exit
-0 with their findings and `detail.counts`. A prose next step is `detail.hint`;
+0 with their findings and `detail.counts`. For CI, every checker takes `--fail-on
+error|warning|info`: it prints its findings as always and exits `5` when one is at that
+level or above (`detail.fail_on`, `detail.failed`), e.g.
+`gladoffice sheet check book.xlsx --fail-on warning`. A prose next step is `detail.hint`;
 `detail.next` is only ever a number, the offset of the rest of a capped read.
 
 Every `apply` batch is strict by default (`--mode strict`: a rejected op writes nothing)

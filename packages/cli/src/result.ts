@@ -8,6 +8,8 @@ export const EXIT = {
   conversion: 3,
   /** needs something this installation lacks: a browser, the app, a model, a library, an add-on */
   unavailable: 4,
+  /** a checker run with --fail-on found an issue at that level; the output is the success envelope */
+  issues: 5,
 } as const
 
 export type ExitCode = (typeof EXIT)[keyof typeof EXIT]
@@ -75,6 +77,8 @@ const DEFAULT_REASON: Record<ExitCode, ErrorReason> = {
   [EXIT.file]: 'file_not_found',
   [EXIT.conversion]: 'conversion_failed',
   [EXIT.unavailable]: 'unavailable',
+  // never an error: a checker's findings with --fail-on
+  [EXIT.issues]: 'invalid_usage',
 }
 
 export class CliError extends Error {

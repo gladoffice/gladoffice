@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { withoutParaIds } from './helpers/para-ids'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { parseDocx, saveDocx, type SaveBlock } from '../src/index'
@@ -53,7 +56,7 @@ describe('paragraph-patch save fidelity', () => {
     }
 
     // untouched top-level elements keep their exact original XML slices
-    const newDocXml = new TextDecoder().decode(after.get('word/document.xml')!)
+    const newDocXml = withoutParaIds(new TextDecoder().decode(after.get('word/document.xml')!))
     for (const block of doc.blocks) {
       if (block.docxIndex === 1) continue
       expect(newDocXml).toContain(block.originalXml!)
@@ -91,9 +94,7 @@ describe('paragraph-patch save fidelity', () => {
       }
     }
     const saved = await saveDocx(doc, finalBlocks)
-    const newDocXml = new TextDecoder().decode(
-      (await entryBytes(saved)).get('word/document.xml')!,
-    )
+    const newDocXml = new TextDecoder().decode((await entryBytes(saved)).get('word/document.xml')!)
     expect(newDocXml).toContain('<w:pStyle w:val="Heading2"/>')
     expect(newDocXml).toContain('<w:pStyle w:val="ListParagraph"/>')
     expect(newDocXml).toContain('<w:numId w:val="1"/>')
@@ -154,6 +155,6 @@ describe('paragraph-patch save fidelity', () => {
     const reparsed = await parseDocx(saved)
     const newVisible = reparsed.blocks.filter((b) => !b.hidden)
     expect(newVisible[0].type).toBe('table')
-    expect(newVisible[0].originalXml).toBe(doc.blocks[tableIdx].originalXml)
+    expect(withoutParaIds(newVisible[0].originalXml!)).toBe(doc.blocks[tableIdx].originalXml)
   })
 })

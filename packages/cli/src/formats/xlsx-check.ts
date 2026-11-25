@@ -11,6 +11,7 @@ import {
   FORMULA_REFERENCE_PATTERN,
   qualifierMatches,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { isNumericCell } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import JSZip from 'jszip'
 import { excerpt, PLACEHOLDER, textWidthPx, type IssueDraft } from '../check'
 
@@ -22,8 +23,14 @@ export const SHEET_CHECKS = [
   'chart_ref',
   'number_overflow',
   'unresolved_placeholder',
+  'mixed_types',
+  'text_numbers',
   'rules_present',
 ] as const
+
+/** mixed_types: a numeric column has this many cells at least, its stray text this share of them */
+const MIXED_MIN_CELLS = 5
+const MIXED_MIN_SHARE = 0.05
 
 const PX_PER_CHAR = 7
 /** column padding Excel adds around the digits */
@@ -46,6 +53,8 @@ interface Xf {
   numFmtId: number
   fontId: number
   wrap: boolean
+  /** quotePrefix="1": the cell's text is kept as typed (Excel's leading apostrophe) */
+  quotePrefix: boolean
 }
 
 interface Styles {
@@ -89,6 +98,7 @@ export async function checkWorkbook(bytes: Uint8Array): Promise<WorkbookCheck> {
     checkFormulas(sheet.name, cells, names, issues)
     checkOverflow(sheet, cells, styles, shared, date1904, issues)
     checkPlaceholders(sheet.name, cells, shared, issues)
+    checkDataTypes(sheet.name, cells, shared, styles, issues)
     checkRulesFormulas(sheet, names, issues)
   }
   checkDefinedNames(workbook, names, issues)
@@ -138,6 +148,7 @@ function parseStyles(xml: string): Styles {
       numFmtId: Number(/\bnumFmtId="(\d+)"/.exec(m[1]!)?.[1] ?? 0),
       fontId: Number(/\bfontId="(\d+)"/.exec(m[1]!)?.[1] ?? 0),
       wrap: /<alignment\b[^>]*\bwrapText="(?:1|true)"/.test(m[2] ?? ''),
+      quotePrefix: /\bquotePrefix="(?:1|true)"/.test(m[1]!),
     })
   }
   return { numFmts, fontSizes, xfs }
@@ -578,4 +589,114 @@ function checkPlaceholders(
     message: `${hits.length} cell(s) contain placeholder text (template keys, TODO/TBD, lorem ipsum)`,
     context: listCells(hits.map((h) => `${h.ref} "${excerpt(h.text, 40)}"`)),
   })
+}
+
+// ── data types ─────────────────────────────────────────────────────────
+
+/** a cell's text when it holds text (a formula's text result included), else undefined */
+function cellText(c: Cell, shared: readonly string[]): string | undefined {
+  if (c.type === 's' && c.value !== undefined) return shared[Number(c.value)]
+  if (c.type === 'inlineStr') return c.inline
+  if (c.type === 'str') return c.value
+  return undefined
+}
+
+/** number, text or nothing (blank, boolean, error) for the column type checks */
+function cellKind(c: Cell, shared: readonly string[]): 'number' | 'text' | undefined {
+  const text = cellText(c, shared)
+  if (text !== undefined) return text.trim() ? 'text' : undefined
+  if (c.type === 'b' || c.type === 'e' || c.value === undefined || c.value === '') return undefined
+  return 'number'
+}
+
+/**
+ * mixed_types: a data column under a text header holding numbers and text; text_numbers: typed
+ * text a CSV import would read as a number (docs/spec/ai.md, Checks for scripts and CI).
+ */
+function checkDataTypes(
+  sheet: string,
+  cells: Cell[],
+  shared: readonly string[],
+  styles: Styles,
+  issues: IssueDraft[],
+): void {
+  const filled = cells.filter((c) => cellKind(c, shared) !== undefined)
+  if (!filled.length) return
+  // the header row: the first row with two filled cells (title rows above it are skipped)
+  const perRow = new Map<number, number>()
+  for (const c of filled) perRow.set(c.row, (perRow.get(c.row) ?? 0) + 1)
+  const rowsInOrder = [...perRow.keys()].sort((a, b) => a - b)
+  const headerRow = rowsInOrder.find((r) => perRow.get(r)! >= 2) ?? rowsInOrder[0]!
+  const columns = new Map<string, Cell[]>()
+  const headers = new Map<string, Cell>()
+  const textNumbers: { ref: string; text: string }[] = []
+  for (const c of filled) {
+    if (c.row < headerRow) continue
+    const col = c.ref.replace(/\d+$/, '')
+    if (c.row === headerRow) {
+      headers.set(col, c)
+      continue
+    }
+    const list = columns.get(col)
+    if (list) list.push(c)
+    else columns.set(col, [c])
+    const text = c.type === 's' || c.type === 'inlineStr' ? cellText(c, shared)?.trim() : undefined
+    if (text && !c.hasFormula && isNumericCell(text) && !keptAsText(styles, c.styleIndex))
+      textNumbers.push({ ref: c.ref, text })
+  }
+  for (const [col, list] of columns) {
+    const header = headers.get(col)
+    if (!header || cellKind(header, shared) !== 'text') continue
+    const numbers = list.filter((c) => cellKind(c, shared) === 'number')
+    if (!numbers.length) continue
+    const first = Math.min(...numbers.map((c) => c.row))
+    const last = Math.max(...numbers.map((c) => c.row))
+    // a stray: text between the column's numbers, in a row with other data (a section label
+    // has its row to itself, a repeated header row says the header again; a sub-header above
+    // the numbers and footnotes below them are not data)
+    const title = cellText(header, shared)?.trim()
+    const strays = list.filter(
+      (c) =>
+        cellKind(c, shared) === 'text' &&
+        c.row > first &&
+        c.row < last &&
+        perRow.get(c.row)! >= 2 &&
+        cellText(c, shared)?.trim() !== title,
+    )
+    const count = numbers.length + strays.length
+    if (
+      count < MIXED_MIN_CELLS ||
+      strays.length > numbers.length ||
+      strays.length / count < MIXED_MIN_SHARE
+    )
+      continue
+    const range = `${col}${first + 1}:${col}${last + 1}`
+    issues.push({
+      code: 'mixed_types',
+      level: 'warning',
+      path: `${sheet}!${range}`,
+      sheet,
+      range,
+      message: `column ${col} (${excerpt(cellText(header, shared) ?? '', 30)}) mixes ${numbers.length} number(s) and ${strays.length} text cell(s); sums, sorts and filters treat the text apart`,
+      context: listCells(strays.map((c) => `${c.ref} "${excerpt(cellText(c, shared) ?? '', 30)}"`)),
+    })
+  }
+  if (textNumbers.length) {
+    issues.push({
+      code: 'text_numbers',
+      level: 'warning',
+      path: `${sheet}!${textNumbers[0]!.ref}`,
+      sheet,
+      cell: textNumbers[0]!.ref,
+      message: `${textNumbers.length} cell(s) hold a number stored as text; sums and formulas skip them (codes with leading zeros, Text-formatted and quote-prefixed cells are left alone)`,
+      context: listCells(textNumbers.map((t) => `${t.ref} "${excerpt(t.text, 30)}"`)),
+    })
+  }
+}
+
+/** the Text number format (@) or the quote prefix: Excel's own ways of keeping a typed number as text */
+function keptAsText(styles: Styles, styleIndex: number): boolean {
+  const xf = styles.xfs[styleIndex]
+  if (!xf) return false
+  return xf.quotePrefix || xf.numFmtId === 49 || styles.numFmts.get(xf.numFmtId) === '@'
 }

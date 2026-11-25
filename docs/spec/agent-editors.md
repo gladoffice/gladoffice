@@ -418,6 +418,50 @@ Acceptance (`packages/cli/tests/mcp-coverage.test.ts`):
 `every registered tool is called through the server by a test`,
 `every live tool, static or mirrored, is called through the server by a test`.
 
+## Docs block ids (owner decision, 2026-11-24)
+
+A block index moves when an earlier block is added or removed, so an agent that reads,
+edits and edits again aimed at the wrong block. Docs blocks have a stable id, Word's own
+paragraph id (`w14:paraId`), and the docs ops take it as a target.
+
+- **Read.** `docs read` (MCP `docs_read`) gives each block its `id`: the `w14:paraId` of
+  its paragraph, upper case (a table, the id of its first paragraph). A block with none (a
+  file no Word or GladOffice save wrote, a block added since the last save) has no `id`.
+  Two blocks holding the same id (a paragraph split in the editor) give it to the first.
+- **Target.** Every op that takes a `target` takes `{ "id": "1A2B3C4D" }` or
+  `{ "id": ["1A2B3C4D", "…"] }`, 8 hex digits in either case, next to `blockIndexes`,
+  `nodeType`, `headingLevel`, `containsText` and `scope`; conditions are ANDed as before.
+  The ops catalogue is shared, so the CLI's `docs apply`, MCP `docs_apply` and the in-app
+  `apply_ops` all take it (the in-app block list stays by index: it is rebuilt for every
+  request). An id is looked up in the document as the ops before it left it, so it
+  survives an earlier op's added or removed blocks; an id no block has is refused
+  (`target_not_found`, naming the id and `docs read`). Ids are read from the opened file
+  (`OpContext.paraIdOf`, from the parsed blocks); a host without the file refuses an id
+  target and says to use `blockIndexes`.
+- **Save.** A save that writes the body (any change; an unchanged document keeps its
+  bytes) gives every body paragraph without a `w14:paraId` one, as Word does on its first
+  save: 8 upper-case hex digits, above 0 and below 0x80000000, unique among the part's
+  paragraph ids and the comments' ids. They are derived from the paragraph's place and
+  XML (the same save gives the same bytes). The part's root declares `w14` (and `mc`,
+  with `w14` in `mc:Ignorable`) when it did not. An edited paragraph keeps its id
+  ([gladdoc.md](gladdoc.md#engine)); a new block gets a new one on that save, so the next
+  `docs read` lists it.
+- **Guide.** `guide docs` and the `docs_apply` description name the `id` target and say
+  to prefer it to an index across reads.
+
+Acceptance:
+
+- `docs read lists each block's w14:paraId as its id` (`packages/cli/tests/docx-block-ids.test.ts`)
+- `an op targets a block by id after earlier ops moved its index` (same file)
+- `an unknown id is refused with target_not_found` (same file)
+- `a save gives every body paragraph without a paraId a unique one below 0x80000000` (same file)
+- `a new block gets a fresh id on save and keeps it on the next save` (same file)
+- `assigns paragraph ids on a changed save and declares w14 in mc:Ignorable`,
+  `an unchanged save keeps the original bytes and adds no ids`
+  (`packages/docx-engine/tests/para-id.test.ts`)
+- `matches a target by id through OpContext.paraIdOf`, `an id target without paraIdOf is refused`
+  (`packages/docs-core/tests/ops-block-ids.test.ts`)
+
 ## Op batches (every `*_apply`)
 
 One contract for every op batch, CLI `<domain> apply` and MCP `<domain>_apply` alike

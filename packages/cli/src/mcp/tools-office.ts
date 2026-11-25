@@ -210,7 +210,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         kind: OPS_JSON,
         typed: 'docs-ops',
         description:
-          'JSON array of ops, every entry with "op"; target is { "blockIndexes": [n] } or { "nodeType": "heading"|"paragraph"|"listItem"|"image"|"table", "headingLevel"? }',
+          'JSON array of ops, every entry with "op"; target is { "id": "<block id from docs_read>" } (stable across edits), { "blockIndexes": [n] } or { "nodeType": "heading"|"paragraph"|"listItem"|"image"|"table", "headingLevel"? }',
         required: true,
       },
       'track',
@@ -226,7 +226,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, empty headings; on a .gladdoc first its files (a merge conflict marker, with file and line); one finding per issue.',
+      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, empty headings, bold or large body lines standing in for headings; on a .gladdoc first its files (a merge conflict marker, with file and line); one finding per issue.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
   },
   {
@@ -329,7 +329,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Consistency checks on an .xlsx: formula errors, formulas not evaluated, missing sheet references, broken defined names, chart references, number overflow; on a .gladsheet first its files (a merge conflict marker with file and line, rows and formulas to review after a git merge); one finding per issue.',
+      'Consistency checks on an .xlsx: formula errors, formulas not evaluated, missing sheet references, broken defined names, chart references, number overflow, columns mixing numbers and text, numbers stored as text; on a .gladsheet first its files (a merge conflict marker with file and line, rows and formulas to review after a git merge); one finding per issue.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
   },
   {

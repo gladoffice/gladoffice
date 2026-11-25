@@ -153,10 +153,17 @@ const LARGE_BLOCKS = 10
  * deleting many blocks, and rewriting the whole document.
  */
 const DESTRUCTIVE: Partial<
-  Record<string, (input: Record<string, unknown>, editor: Editor) => DestructiveNotice | null>
+  Record<
+    string,
+    (
+      input: Record<string, unknown>,
+      editor: Editor,
+      extras: AiDocExtras | undefined,
+    ) => DestructiveNotice | null
+  >
 > = {
-  apply_ops(input, editor) {
-    const count = deletedBlockCount(editor, input.ops)
+  apply_ops(input, editor, extras) {
+    const count = deletedBlockCount(editor, input.ops, extras?.paraIdOf)
     return count >= LARGE_BLOCKS ? { kind: 'delete-content', count, unit: 'paragraphs' } : null
   },
   replace_blocks(input, editor) {
@@ -362,7 +369,8 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         // followed is still the latest
         if (tr.getMeta(LAYOUT_ONLY_META))
           for (const edits of runs.values())
-            if (edits.doc && (edits.doc === tr.before || edits.doc.eq(tr.before))) edits.doc = tr.doc
+            if (edits.doc && (edits.doc === tr.before || edits.doc.eq(tr.before)))
+              edits.doc = tr.doc
       }
   }
   editor.on('transaction', follow)
@@ -410,7 +418,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
             ? {
                 destructive: (input: Record<string, unknown>) => {
                   current() // follows a replaced editor first
-                  return destructive(input, editor)
+                  return destructive(input, editor, available.extras)
                 },
               }
             : {}),
@@ -780,7 +788,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       if (!editable()) throw new AgentSurfaceError('forbidden', 'The document is read-only.')
       // every history event since the run's first edit is the run's own (latest)
       const start = edits.startDepth ?? undoDepth(editor.state) - 1
-      for (let depth = undoDepth(editor.state); depth > start; ) {
+      for (let depth = undoDepth(editor.state); depth > start;) {
         // an undo that leaves the depth where it was (an edit that redoes itself) ends
         // the walk instead of spinning forever
         if (!editor.commands.undo() || undoDepth(editor.state) >= depth) break

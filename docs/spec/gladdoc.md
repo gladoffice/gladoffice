@@ -42,12 +42,12 @@ The `.gladdoc` container follows the conventions decided for `.glad` (2026-11-24
   changed files and removes entries the new document no longer has (never dot-files such as
   `.git`).
 
-| | |
-| --- | --- |
-| Extension | `.gladdoc` (a ZIP file, or a folder conventionally named `<name>.gladdoc`) |
-| Media type | `application/vnd.gladoffice.document+zip` (the `mimetype` entry) |
-| `kind` entry | none: a `.gladdoc` has one kind, and `mimetype` identifies it |
-| Version | `"schema": 1` in `document.json` (`"format": "gladdoc"`) |
+|              |                                                                            |
+| ------------ | -------------------------------------------------------------------------- |
+| Extension    | `.gladdoc` (a ZIP file, or a folder conventionally named `<name>.gladdoc`) |
+| Media type   | `application/vnd.gladoffice.document+zip` (the `mimetype` entry)           |
+| `kind` entry | none: a `.gladdoc` has one kind, and `mimetype` identifies it              |
+| Version      | `"schema": 1` in `document.json` (`"format": "gladdoc"`)                   |
 
 The media type follows `.glad`'s `application/vnd.gladoffice.design+zip`; the proof of
 concept's `…doc+zip` is not used.
@@ -149,7 +149,9 @@ Shared by `.gladdoc` and `.glad` (any ZIP whose first entry is a stored `mimetyp
 ## Engine
 
 `docx-engine` keeps a paragraph's `w14:paraId` when it regenerates the paragraph's XML
-(an edited paragraph), as long as the part declares the `w14` namespace and the id is unique.
+(an edited paragraph), as long as the id is unique, and gives every body paragraph without
+one a new id, declaring `w14` on the part when it did not
+([agent-editors.md](agent-editors.md#docs-block-ids-owner-decision-2026-11-24)).
 Minimal upstream edit with the `Modified by GladOffice.` header line. The codec's id
 alignment stays as the second safety.
 

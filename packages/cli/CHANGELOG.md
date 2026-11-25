@@ -30,6 +30,9 @@
 ### Added
 
 - Optimized SVG: `svg export --format optimized` and `convert`/`export` of an .svg `--to svg` write a smaller plain SVG through SVGO, without the editor model; `--svgo` (MCP `svgo` on `convert` and `export`) takes the Export dialog's options as JSON or a JSON file, and an unknown option is refused.
+- `docs read` lists each block's stable `id` (its `w14:paraId`), and every docs op takes `{ "id": "…" }` as a target; a save gives paragraphs without an id one.
+- `docs check` reports `fake_heading` (a bold or enlarged body line standing in for a heading) with a `setHeadingLevel` fix in `suggest` and the block's `blockId`; `sheet check` reports `mixed_types` and `text_numbers`.
+- `--fail-on error|warning|info` on every checker: exit code 5 when a finding reaches the level, `detail.fail_on` and `detail.failed` in the result.
 - MCP results carry the envelope as `structuredContent`; the envelope is always the first content block (a partial batch's summary follows it).
 - `capabilities.experimental.gladoffice = { api, features }` in MCP `initialize`; `api` and `features` in `gladoffice --version --json` and in `guide` without arguments.
 - `dry_run` (CLI `--dry-run`) on `slides_replace`, `design_apply_template` and `design_write`.

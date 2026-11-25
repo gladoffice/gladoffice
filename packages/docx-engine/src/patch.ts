@@ -4,7 +4,7 @@ import JSZip from 'jszip'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex } from '@noble/hashes/utils.js'
 import { paragraphRevisionXml, readParagraphRevision } from './block-revision-xml'
-import { paraIdKeeper } from './para-id'
+import { assignParaIds, paraIdKeeper } from './para-id'
 import {
   applyImageWrap,
   generateParagraphXml,
@@ -1669,6 +1669,12 @@ export async function saveDocx(
   if (options.pageColor !== undefined) {
     newDocumentXml = applyPageColor(newDocumentXml, options.pageColor)
   }
+
+  // every body paragraph has an id once the body is written, as after Word's first save
+  newDocumentXml = assignParaIds(
+    newDocumentXml,
+    (options.comments ?? parsed.comments).flatMap((c) => (c.paraId ? [c.paraId] : [])),
+  )
 
   // note ids follow the references (LibreOffice pairs by id rank), and a part whose notes
   // did not change keeps its bytes (docs/spec/docs-source-roundtrip.md, Writer hygiene)
