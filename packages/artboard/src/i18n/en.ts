@@ -2994,6 +2994,8 @@ export const en = {
   'Company|document properties': 'Company|document properties',
   // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
   'Stage|continuous stage': 'Stage|continuous stage',
+  // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
+  'The stage moves between slides': 'The stage moves between slides',
   // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
   'Platformer|stage kind': 'Platformer|stage kind',
   // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
