@@ -147,7 +147,8 @@
       .map((bubble) => ({
         ...bubble,
         lines: bubble.lines.filter((line) => line.formats.length),
-        formats: bubble.lines.flatMap((line) => line.formats),
+        // each once: an alsoSaved export (the SVG card's .svg) is in Exports and Saves
+        formats: [...new Set(bubble.lines.flatMap((line) => line.formats))],
       }))
       .filter((bubble) => bubble.formats.length)
   $effect(() => {

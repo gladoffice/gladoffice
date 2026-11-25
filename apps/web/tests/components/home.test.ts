@@ -526,6 +526,29 @@ it('format bubble action labels and pointer hints follow a live language switch'
   }
 })
 
+it('format bubbles list each format once, and the tooltip names an alsoSaved export on both lines', () => {
+  const target = showHome()
+  for (const category of homeCategories) {
+    for (const list of target.querySelectorAll(`.card-formats.${category.id} .card-format-list`)) {
+      const shown = [...list.children].map((span) => span.textContent)
+      expect(shown, category.id).toEqual([...new Set(shown)])
+    }
+  }
+  const svg = homeCategories.find(({ id }) => id === 'svg')!
+  expect(svg.exports).toContain('.svg')
+  expect(svg.saves).toContain('.svg')
+  const end = target.querySelector<HTMLButtonElement>('.card-formats.svg[data-formats="savesAndExports"]')!
+  expect(
+    [...end.querySelectorAll('.card-format-list > span')].filter((s) => s.textContent === '.svg'),
+  ).toHaveLength(1)
+  end.focus()
+  flushSync()
+  const tip = within(document.body).getByRole('tooltip').textContent!
+  expect(tip).toContain(`Exports: ${svg.exports.join(' ')}`)
+  expect(tip).toContain(`Saves: ${svg.saves.join(' ')}`)
+  end.blur()
+})
+
 it('format bubbles show their tooltip on focus and dismiss on blur, leave or Escape', () => {
   const target = showHome()
   const bubble = target.querySelector<HTMLButtonElement>('.card-formats.docs')!
@@ -578,9 +601,9 @@ it('end bubbles create the same new document as their cards', () => {
     const bubble = target.querySelector<HTMLButtonElement>(
       `.card-formats.${category.id}[data-formats="savesAndExports"]`,
     )!
-    // the exports first, then the saves (shell.md, Format bubbles)
+    // the exports first, then the saves, each once (shell.md, Format bubbles)
     expect(bubble.getAttribute('aria-label')).toBe(
-      `${[...category.exports, ...category.saves].join(' ')} (saves and exports): ${en[`action_${category.id}`]}`,
+      `${[...new Set([...category.exports, ...category.saves])].join(' ')} (saves and exports): ${en[`action_${category.id}`]}`,
     )
     fireEvent.click(bubble)
     expect(createTab).toHaveBeenLastCalledWith(...cardCall!)
