@@ -803,6 +803,52 @@ describe('saving and the unsaved state', () => {
     }
   })
 
+  it('Save As pptx from a pptm writes no VBA project and pptm keeps it', async () => {
+    const { strFromU8, strToU8, unzipSync, zipSync } = await import('fflate')
+    const VBA = 'http://schemas.microsoft.com/office/2006/relationships/vbaProject'
+    // a .pptm as PowerPoint writes one: the VBA project, its relationship and content types
+    const pptm = zipSync({
+      '[Content_Types].xml': strToU8(
+        '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Default Extension="bin" ContentType="application/vnd.ms-office.vbaProject"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml"/></Types>',
+      ),
+      'ppt/presentation.xml': strToU8('<p:presentation/>'),
+      'ppt/_rels/presentation.xml.rels': strToU8(
+        `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId9" Type="${VBA}" Target="vbaProject.bin"/></Relationships>`,
+      ),
+      'ppt/vbaProject.bin': new Uint8Array([1, 2, 3]),
+    })
+    const ctx = context({
+      file: { id: 'd', name: 'Deck.pptm', bytes: pptm, mimeType: '', lastModified: 1 },
+      fromPptx: async () => ({
+        doc: {
+          ...createDocument({ width: 960, height: 540, name: 'Deck' }),
+          kind: 'deck' as const,
+        },
+        report: { compat: [], items: [] },
+        loaded() {},
+        save: async () => ({ bytes: pptm, skipped: 0 }),
+      }),
+    })
+    const handle = await mountEditor(container(), ctx)
+    expect(handle.saveFormats!().find((format) => format.id === 'pptx')?.notice).toBe('macros')
+    const pptx = await handle.save({ format: 'pptx' })
+    expect(pptx.name).toBe('Deck.pptx')
+    const parts = unzipSync(pptx.bytes)
+    expect(Object.keys(parts).some((name) => /vbaProject/i.test(name))).toBe(false)
+    expect(strFromU8(parts['[Content_Types].xml']!)).not.toMatch(/macroEnabled|vbaProject/)
+    // the macro-enabled type keeps them
+    const kept = await handle.save({ format: 'pptm' })
+    expect(Object.keys(unzipSync(kept.bytes))).toContain('ppt/vbaProject.bin')
+    // Export › Project file says the macros are not saved
+    expect(ui.macros).toBe(true)
+    const glad = await handle.exportAs!('glad')
+    expect((glad as { notices?: string[] }).notices).toContain(
+      'Macros are not saved in this format.',
+    )
+    handle.dispose()
+    expect(ui.macros).toBe(false)
+  })
+
   it('a slide or design text edit is captured as typed and stays open', async () => {
     const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
     const handle = await mountEditor(container(), ctx)

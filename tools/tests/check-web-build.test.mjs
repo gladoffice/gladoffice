@@ -290,6 +290,32 @@ test('the .gladdoc codec is not in any first-open chunk', () => {
   assert.deepEqual(checkModuleGraph(build('docs', 'apps/docs/src/web/save-as.ts')), [])
 })
 
+test('the .gladsheet codec is not in any first-open chunk', () => {
+  const build = (kind, module) => ({
+    ...report([]),
+    firstOpen: { [kind]: [`assets/${kind}.js`] },
+    modules: { [`assets/${kind}.js`]: ['apps/sheets/src/web/index.ts', module] },
+    sizes: [],
+  })
+  for (const kind of ['sheets', 'docs', 'design'])
+    for (const module of [
+      'packages/gladsheet/src/encode.ts',
+      'packages/gladsheet/src/check.ts',
+      'apps/sheets/src/web/gladsheet-format.ts',
+    ])
+      assert.match(
+        checkModuleGraph(build(kind, module)).join(),
+        new RegExp(`The .gladsheet codec entered ${kind} first open`),
+      )
+  // the bridge, the Save as type list and the light sniff may be in Sheets' first open
+  for (const module of [
+    'apps/sheets/src/web/bridge.ts',
+    'apps/sheets/src/web/sheets-converter.ts',
+    'packages/gladsheet/src/sniff.ts',
+  ])
+    assert.deepEqual(checkModuleGraph(build('sheets', module)), [])
+})
+
 test('Docs first open excludes the font subsetter and its WASM', () => {
   const build = {
     ...report([]),

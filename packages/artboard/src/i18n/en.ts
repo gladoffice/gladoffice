@@ -457,6 +457,7 @@ export const en = {
   'Smaller file': 'Smaller file',
   'Print & multi-page': 'Print & multi-page',
   'Re-editable .glad': 'Re-editable .glad',
+  'Macros are not saved in this format.': 'Macros are not saved in this format.',
   Insert: 'Insert',
   Edit: 'Edit',
   Arrange: 'Arrange',

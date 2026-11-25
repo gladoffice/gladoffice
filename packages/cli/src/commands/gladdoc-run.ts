@@ -25,7 +25,9 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const lines = issues.map(
     (i) => `${i.path}${i.line ? `:${i.line}` : ''}: ${i.severity}: ${i.message}`,
   )
-  const detail = { form: source.form, entries: source.files.size, issues }
+  // counts as every checker gives them (--fail-on reads them)
+  const counts = { error: errors.length, warning: issues.length - errors.length, info: 0 }
+  const detail = { form: source.form, entries: source.files.size, issues, counts }
   if (!errors.length)
     return {
       summary: [

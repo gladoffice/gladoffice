@@ -98,8 +98,16 @@ const config: KnipConfig = {
       // e2e/web/tsconfig.json's alias (the workspaces' tsconfig files are not read: see below)
       paths: { '@/*': ['apps/pdf/src/*'] },
       // tools/check-duplicates.mjs runs its CLI by path (the package exports no bin path);
-      // e2e/a11y/scan.spec.ts reads axe-core's script by path and injects it into the page
-      ignoreDependencies: ['jscpd', 'axe-core'],
+      // e2e/a11y/scan.spec.ts reads axe-core's script by path and injects it into the page;
+      // tools/sheets-fidelity/univer-editor.mjs bundles apps/sheets's own Univer packages, which
+      // resolve through the hoisted node_modules (declaring them at the root moves other hoists)
+      ignoreDependencies: [
+        'jscpd',
+        'axe-core',
+        '@univerjs/core',
+        '@univerjs/sheets',
+        '@univerjs/sheets-numfmt',
+      ],
     },
     'apps/desktop': {
       // the launch smoke test is run by hand against a built app (docs/spec/desktop.md)
@@ -212,6 +220,8 @@ const config: KnipConfig = {
     'packages/music-library': { entry: ['scripts/*.ts'] },
     // the Word corpus sweep (docs/spec/gladdoc.md, Acceptance)
     'packages/gladdoc': { entry: ['tools/*.ts'] },
+    // the Excel corpus sweep (docs/spec/gladsheet.md, Acceptance)
+    'packages/gladsheet': { entry: ['tools/*.ts'] },
     // The DjVu fixture generator (run by hand with DjVuLibre's tools; docs/spec/viewers.md, DjVu).
     'packages/djvu': { entry: ['tools/make-fixtures.ts'] },
     // the render harness (dev/render.html, docs/spec/scene3d.md, Rendering) and the

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { CommandDef } from '../registry'
+import { FAIL_ON_OPTION } from '../check'
 import { BATCH_OPTIONS } from '../batch'
 import { READ_UNITS } from '../length-units'
 import { EMBED_FONTS_OPTION } from '../embed-fonts'
@@ -12,6 +13,7 @@ export const slidesCommand: CommandDef = {
   usage:
     'slides <read|apply|audit|replace> <file.pptx> [options] | slides check <outline.json|page.json>',
   options: [
+    FAIL_ON_OPTION,
     {
       name: 'slide',
       value: 'n',

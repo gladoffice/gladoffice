@@ -321,6 +321,17 @@ const ROWS: Row[] = [
     },
   },
   {
+    // a workbook kept in git (docs/spec/gladsheet.md); back to xlsx: tests/gladsheet.test.ts
+    source: fx('matrix.xlsx'),
+    to: 'gladsheet',
+    check: (out) => {
+      const names = zipNames(out)
+      expect(names).toContain('mimetype')
+      expect(names).toContain('workbook.json')
+      expect(names.filter((n) => /^sheets\/[^/]+\.gst$/.test(n))).not.toHaveLength(0)
+    },
+  },
+  {
     source: fx('matrix.xlsx'),
     to: 'csv',
     check: (out) =>
@@ -330,6 +341,12 @@ const ROWS: Row[] = [
         '"Gadget, large",7,12',
         'Ünïcode 中文,1,0.25',
       ]),
+  },
+  {
+    // a macro workbook kept in git: the VBA project rides along (docs/spec/gladsheet.md, Macros)
+    source: repo('apps/sheets/fixtures/compatibility-macro.xlsm'),
+    to: 'gladsheet',
+    check: (out) => expect(zipNames(out)).toContain('workbook.json'),
   },
   {
     source: repo('apps/sheets/fixtures/compatibility-macro.xlsm'),

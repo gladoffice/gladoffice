@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { BATCH_OPTIONS } from '../batch'
 import type { CommandDef } from '../registry'
+import { FAIL_ON_OPTION } from '../check'
 import { FEATURE_VIDEO } from '@gladoffice/platform/features'
 import { EMBED_FONTS_OPTION } from '../embed-fonts'
 
@@ -16,6 +17,7 @@ export const designCommand: CommandDef = {
   usage:
     'design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force]',
   options: [
+    FAIL_ON_OPTION,
     { name: 'page', value: 'n', description: 'read/check: only this 0-based page' },
     {
       name: 'overlay',

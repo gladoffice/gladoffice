@@ -1,0 +1,255 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# `.gladsheet`: the git-friendly Sheets format
+
+Owner decision, 2026-11-24 (Alpha): Sheets gains `.gladsheet`, a native format that git can
+diff and merge, as a **Save as type**. The CLI and the MCP server read, write, convert and
+check it. Plain git only: **no merge driver, no textconv, no git configuration** (the owner
+rejected those). What a text merge cannot see is reported by a **check**
+(`checkGladsheet`, `gladoffice gladsheet check`), which the Sheets editor also runs when it
+opens a `.gladsheet`. The design and the measurements come from the proof of concept
+(`tmp/gladsheet-poc/DESIGN.md`, `RESULTS.md`, outside the repository; its merge driver is not
+productised); the public reference for readers and writers is
+[docs/format/gladsheet.md](../format/gladsheet.md). The sister format is
+[`.gladdoc`](gladdoc.md); everything not said here is as there.
+
+## What it is
+
+- A **lossless projection of an Excel package**, not a second workbook model. Sheets stays
+  xlsx-native ([editors/spreadsheet.md](editors/spreadsheet.md)); `.gladsheet` is a **codec
+  at the package boundary**: open = `.gladsheet` → xlsx bytes in memory → the editor as today;
+  save = the editor's xlsx bytes → `.gladsheet`.
+- **Layout `id-cell`.** Every worksheet is one text file `sheets/<sid>.gst`; every non-empty
+  cell is one line under a row block `row <id>` with a stable row id; the row number is the
+  position (empty runs longer than 32 rows are `gap <n>`). Every resolved cell format is a
+  file `styles/<hash>.txt` named by its content; defined names are one line each in
+  `names.txt`; every other package part is canonical XML under `parts/`; binaries are
+  `media/<sha256-16>.<ext>` (the `.glad` rule).
+- **No counters, no derived data** in the files: no shared-string table, style indices,
+  `sheetId`, `rId`, `localSheetId`, `calcChain`, `dimension`, `spans`, selection, scroll,
+  `tabSelected`, window geometry, modified time or `app.xml` statistics; they are rebuilt on
+  export. **Cached formula results are not stored**; an optional derived sidecar
+  `cache/<sid>.tsv` carries them (written only when asked, never needed to open the file).
+- **Formulas**: shared formulas are expanded to one formula per cell; a same-sheet reference
+  whose row is within 8 rows of the formula's own row and has no `$` on the row is written
+  relative to it (`=E@*F@`, `=SUM(G4:G@-2)`), so inserting a row changes no formula line. The
+  writer checks that decoding gives back the original text, else it keeps the A1 text.
+- **Verify or fall back.** A sheet the codec cannot model rides as one raw part; what the
+  text does not model is verbatim OOXML (`#x` lines, `parts/`). No xlsx feature is dropped.
+
+## Conventions shared with `.glad` and `.gladdoc`
+
+Pretty deterministic text (same workbook, same bytes; LF; no BOM; ZIP entries dated
+1980-01-01), stable random ids and no global counters (ids derived from the sheet name and the
+row on first import, so two people importing one xlsx get the same files; carried over from
+the previous version on save), strict fields plus `extensions`, and a ZIP form and an
+identical folder form (writing a folder writes only changed files and never touches
+dot-files).
+
+| | |
+| --- | --- |
+| Extension | `.gladsheet` (a ZIP file, or a folder conventionally named `<name>.gladsheet`) |
+| Media type | `application/vnd.gladoffice.spreadsheet+zip` (the `mimetype` entry) |
+| `kind` entry | none: a `.gladsheet` has one kind, and `mimetype` identifies it |
+| Version | `"schema": 1` in `workbook.json` (`"format": "gladsheet"`) |
+
+The media type follows `.gladdoc`'s full word (`…document+zip`); the proof of concept's
+`…sheet+zip` and its `kind` entry are not used.
+
+## Merges and the check (no driver)
+
+Git merges `.gst` files by lines. Edits of different cells, different sheets, new styles, new
+sheets, column widths, a row inserted on one side and a cell edited below it on the other all
+merge cleanly (the proof of concept's matrix). A text merge cannot see two things, and the
+format makes them visible without git configuration:
+
+1. **Both branches inserted, deleted or reordered rows of one sheet** (their positional text,
+   such as a far total or a merged range, agrees by accident or is one row off).
+2. **One branch moved rows of a sheet; the other wrote something that points into that sheet
+   by row number** (a formula on another sheet, a formula with a far or absolute row, a merged
+   range, a conditional-format or validation range, a defined name).
+
+**Layout marks.** The writer records, in the file, when a save changes the row layout of a
+sheet or writes positional references into it. Marks are small files under
+`marks/<sid>/<id>.txt` (one directory per sheet, random 6-character ids from the row-id
+alphabet), so two branches add different files and git never conflicts on them:
+
+```
+move after <id>[ <id> ...]          a save that inserted, deleted or reordered rows of the sheet
+rows <rowid> ...                     the rows it inserted (by id), for the report
+deleted <n>                          how many rows it deleted
+```
+
+```
+refs after <id>|start                a save that wrote positional references into the sheet,
+cell <sid> <rowid> <col>             against the sheet's layout <id> (the move mark that was
+name <scope> <name>                  current; `start` before any)
+line <sid> <first 60 characters>     a merged range or `#x` line of the sheet
+```
+
+The writer (with `previous`):
+
+- A save that changes the row number of any surviving row of sheet S (insert above or
+  between, delete, reorder; appending below the last row is not a move) removes every mark
+  of S and writes one `move` mark whose `after` names the move mark(s) it replaces (`start`
+  when none).
+- A save that adds or changes a formula with a positional reference into S (a reference to S
+  from another sheet, or on S a row reference that is not `@`-relative), a merged range or
+  `#x` line of S, or a defined name pointing into S, and does not move S, writes one `refs`
+  mark against S's current move mark, folding in (and removing) the `refs` marks of S with the
+  same `after`. Edits of values only write no mark.
+- Marks of a sheet that a check flags are kept as they are (so the next save does not hide
+  the finding) until the save is told `reviewed`; then they collapse into one fresh `move`
+  mark. A removed sheet's marks go with it. A first import writes no marks.
+
+**`checkGladsheet(files)`** reads only the files, never git:
+
+- two or more `move` marks of a sheet → `review` issue "both branches inserted or deleted
+  rows of sheet *S*", naming the inserted rows by their current numbers;
+- a `refs` mark whose `after` is not S's single current move mark → `review` issue "written
+  against an older row layout of *S*", naming each cell (`Summary!B2`), name or line;
+- plus every structural reason a file is refused or repaired (as `checkGladdoc`): the
+  mimetype, `workbook.json`'s fields and schema, conflict markers (file and line), the `.gst`
+  grammar, duplicate row ids (repaired on read: a warning), a style name without a file, a
+  sheet order tie (a warning), missing `parts/` and `media/` entries, media hashes.
+
+Issues have a severity: `error` (refused), `warning` (repaired on read), `review` (the file
+opens; a person should check the named rows and formulas). A hand edit writes no marks, so the
+check cannot see a hand edit's merge; the format page says so.
+
+Measured goal (the proof of concept's 28 scenarios, plain git): no silent corruption without
+an issue; no review issue on a clean merge of edits that do not touch positions.
+
+## Package `@gladoffice/gladsheet`
+
+`packages/gladsheet`, Apache-2.0, a core package (no browser globals, no UI; `check:core-env`),
+ported from the proof of concept (`gladsheet.py`, `gsguard.py`). It reads and writes OOXML
+itself; shared-formula expansion and near-relative references are its own small tokenizer
+(the proof of concept's, checked against `openpyxl`'s translator), unless
+`xlsx-gateway`'s formula shifter serves through its public exports. ZIP through `fflate`
+with `@gladoffice/zip-gate`'s limits for untrusted input. The generic package plumbing it
+shares with `@gladoffice/gladdoc` (XML tokenizer and canonical writer, deterministic ZIP,
+stable JSON, conflict-marker line, safe entry paths, random ids) lives in one place,
+`packages/gladformat` (Apache-2.0, core), moved out of `packages/gladdoc`, not copied.
+
+- `xlsxToGladsheet(xlsx: Uint8Array, options?: { previous?: GladsheetFiles; name?: string; reviewed?: boolean; cache?: boolean }): GladsheetFiles`
+  — `previous` is what the file held before this save: sheets keep their ids (by name, then
+  by order), rows keep theirs (longest common subsequence by content, then similarity in
+  order), style files are never removed, layout marks are written (above). `cache` writes the
+  `cache/` sidecar from the xlsx's cached values.
+- `gladsheetToXlsx(files: GladsheetFiles): Uint8Array` — a valid xlsx, counters allocated
+  here, `fullCalcOnLoad` set; cached values written back only from `cache/`.
+- `packGladsheet(files)` / `unpackGladsheet(zip)` — the ZIP form.
+- `isGladsheetZip(bytes)` and `GLADSHEET_MIMETYPE`, also the light subpath
+  `@gladoffice/gladsheet/sniff` (no codec).
+- `checkGladsheet(files): GladsheetIssue[]` — above. An issue is
+  `{ code, severity: 'error' | 'warning' | 'review', path, line?, message, sheet?, cells? }`;
+  `cells` are A1 references (`Orders!A7:H8`, `Summary!B2`) or names for the notice.
+- `GladsheetError` (`code`, `path`, `line`, `detail`), `GLADSHEET_SCHEMA`;
+  `GladsheetFiles = Map<string, Uint8Array>`. Every function is synchronous.
+
+## Sheets editor
+
+- **Open.** A `.gladsheet` file opens in Sheets through `kindRegistry` (extension, media
+  type, sniffed by its stored `mimetype`); the editor decodes it to xlsx bytes and opens those;
+  the tab's format is `gladsheet`. The codec is a lazy module
+  (`apps/sheets/src/web/gladsheet-format.ts`); no first-open budget changes, and the build
+  check refuses the codec in any first-open chunk (`node tools/check-web-build.mjs`; the
+  shell sniffs with `@gladoffice/platform/zip-head`'s `isGladsheetPackage`).
+- **The check on open.** The editor runs `checkGladsheet` on the opened files. Errors refuse
+  the file as a decoding error does (worded with file and line: "This GladOffice
+  spreadsheet cannot be read: sheets/k3f9qa.gst:12: …"). When there are `review`
+  issues, a notice says "This workbook was merged in git. Check these rows and formulas:" with
+  the cells and rows named (each once, in the issues' order; an issue without cells names
+  its sheet; at most 8, then "and N more"), and that saving marks them as reviewed. The
+  notice is Sheets' existing one for what an opening found (an info toast shown for 20 s,
+  and the status line until the next message, as the cut CSV's notice); no extra
+  controls. Saving the workbook marks them as reviewed (the editor's save passes
+  `reviewed: true`; a recovery copy passes `false`, so a restored copy still shows the
+  notice). UI strings English first, translated later.
+- **Save.** A tab whose format is `gladsheet` saves `.gladsheet`, encoded with the files it
+  opened (or last saved) as `previous`: a one-cell edit changes one line and no ids.
+- **Save As.** Save as type lists "GladOffice Spreadsheet (.gladsheet)" always (full
+  fidelity: the tab reopens on the saved file) and, where folders can be written,
+  "GladOffice Spreadsheet Folder (.gladsheet)", exactly as `.gladdoc`'s folder form
+  ([gladdoc.md](gladdoc.md), Folder form, in detail; the shared platform package folders,
+  which open the folder of every package media type in `FOLDER_PACKAGES`,
+  `packages/platform/src/platform.ts`). Its Save as type id is `gladsheet_folder`.
+- **Macros** (coordinator decision, 2026-11-25, as an `.xlsx` can never hold macros). A
+  `.gladsheet` made from an `.xlsm` keeps the VBA project as a binary part (`media/`), so it
+  remembers its macros. A workbook with a VBA project (an `.xlsm` tab, or a `.gladsheet` that
+  holds one) lists `.xlsm` (macros kept) and `.xlsx` with the `macros` notice ("Macros are
+  not saved in this format.", the notice Docs shows for `.docm` as `.docx`); `.xlsx` is written
+  without the VBA project, its relationships and content types, and with the workbook's
+  plain content type. A `vbaProject` part is never written into an `.xlsx`. The removal is
+  one helper for Docs, Sheets and the CLI: `dropMacros` in `@gladoffice/ooxml-repair`
+  (with `hasMacros`).
+- **Home and Knowledge.** The Sheets card's lists and the format bubbles come from the
+  registry and show `.gladsheet`; Knowledge has `formats/gladsheet` (structure of
+  `formats/gladdoc.json`), linked from XLSX and GLADDOC.
+
+## CLI and MCP
+
+- `gladoffice convert in.xlsx out.gladsheet` (ZIP), `--folder` or an output path ending in
+  `/` for the folder form; `gladoffice convert in.gladsheet out.xlsx` (file or folder), with
+  cached values recomputed by the engine as `sheet apply` writes them; a `.gladsheet` that
+  holds macros converts to `.xlsm` with them and to `.xlsx` without them (the result says
+  `macros_removed`). An existing
+  `.gladsheet` output (with `--force`) gives its ids to the rows and sheets that survive.
+- `sheet read` / `sheet apply` / `sheet check` and the MCP tools `sheet_read`, `sheet_apply`,
+  `sheet_check` and `convert` accept a `.gladsheet` file or folder; `sheet apply` writes back
+  in the same form, carrying ids and writing layout marks.
+- `gladoffice gladsheet check <path>` runs `checkGladsheet` and names each issue with its file
+  and line or its cells; errors and review issues exit non-zero, warnings alone exit 0.
+  `--reviewed` (after a person checked the named cells) rewrites the file with the marks
+  collapsed and exits 0 when no error is left. `sheet check` on a `.gladsheet` reports the
+  package's issues first.
+- The sheets guide says what `.gladsheet` is for (a workbook kept in git) and how to merge
+  (plain git; a conflict is resolved in the `.gst` lines, then `gladsheet check`).
+
+## Acceptance
+
+Unit (`packages/gladsheet/tests`):
+`every repo sample xlsx round-trips with equal normalised parts and values`,
+`encoding is deterministic: the same xlsx gives the same bytes`,
+`a one-cell edit changes one line and no ids`,
+`an inserted row is one added row block and changes no formula line`,
+`row ids survive a save against the previous files`,
+`the ZIP and the folder form hold the same entries`,
+`an unknown field in workbook.json is refused with its path`,
+`a newer schema is refused`,
+`a file with conflict markers is refused with the file and line`,
+`a style name without a file is an error`,
+`near-relative formulas decode to the original text`,
+`both branches moving rows of one sheet is a review issue`,
+`a formula written against an older row layout is a review issue`,
+`a merge of value edits and a row insert raises no review issue`,
+`reviewed collapses the marks`.
+In `packages/cli/tests/gladsheet-merge.test.ts` (real CLI edits through the engine, a
+temporary repository, skipped without `git`):
+`git merge of two branches merges cleanly where the proof of concept merged, every clean merge reopens valid, and every silent corruption is a review issue`,
+`a one-cell edit through the engine changes one line and no ids`.
+The Excel corpus sweep is a tool, `packages/gladsheet/tools/excel-corpus.ts` (`tmp/office-corpus`,
+`confidence=high` xlsx, read-only; a table per feature flag); a fix it leads to gets a small
+synthetic test.
+Format page: `docs/format/gladsheet.md`'s examples open with the real reader and its tables
+match the code.
+
+Sheets and shell: `a .gladsheet opens in Sheets`, `Save As .gladsheet reopens the tab on the
+saved file`, `saving a .gladsheet carries the row ids of the opened file`, `opening a merged
+.gladsheet shows the review notice` (`apps/sheets/tests/gladsheet-bridge.test.ts`, with
+`a .gladsheet the check refuses does not open, named with its file and line` and `names at
+most eight cells, then how many more`; E2E `e2e/web/sheets-gladsheet.spec.ts`),
+`the .gladsheet codec is not in any first-open chunk` (`tools/tests/check-web-build.test.mjs`),
+`a .gladsheet opens in Sheets (docs/spec/gladsheet.md)` (`apps/web/tests/file-kind.test.ts`),
+`a dropped .gladsheet folder opens as its ZIP form` (`packages/platform/tests/platform-folders.test.ts`).
+
+CLI: `convert xlsx to gladsheet and back`, `convert to a gladsheet folder`, `sheet read and
+apply accept a gladsheet file and folder`, `gladsheet check names a conflict marker`,
+`gladsheet check reports a review issue and --reviewed clears it`,
+`a gladsheet with macros converts to xlsm with them and to xlsx without them`.
+
+Macros: `dropMacros removes the VBA project from an xlsm and a docm`, `dropMacros leaves a
+package without macros as it is` (`packages/ooxml-repair/tests/macros.test.ts`); `a workbook
+with macros lists xlsm and xlsx, xlsx with the macros notice` and `Save As xlsx from a
+workbook with macros writes no vbaProject` (`apps/sheets/tests/gladsheet-bridge.test.ts`).

@@ -58,6 +58,7 @@ export function saveFormatList(value: unknown, folders = false): SaveFormat[] | 
       ) &&
       typeof format.mimeType === 'string' &&
       (format.notice === undefined || notices.has(format.notice)) &&
+      (format.macros === undefined || format.macros === true) &&
       (format.export === undefined || format.export === true) &&
       (format.folder === undefined || format.folder === true) &&
       (format.fonts === undefined || format.fonts === true),
@@ -65,15 +66,27 @@ export function saveFormatList(value: unknown, folders = false): SaveFormat[] | 
   return valid
     ? value
         .filter((format: SaveFormat) => folders || !format.folder)
-        .map(({ id, extensions, mimeType, notice, export: copy, folder, fonts }: SaveFormat) => ({
-          id,
-          extensions: [...extensions],
-          mimeType,
-          ...(notice ? { notice } : {}),
-          ...(copy ? { export: copy } : {}),
-          ...(folder ? { folder } : {}),
-          ...(fonts ? { fonts } : {}),
-        }))
+        .map(
+          ({
+            id,
+            extensions,
+            mimeType,
+            notice,
+            macros,
+            export: copy,
+            folder,
+            fonts,
+          }: SaveFormat) => ({
+            id,
+            extensions: [...extensions],
+            mimeType,
+            ...(notice ? { notice } : {}),
+            ...(macros ? { macros } : {}),
+            ...(copy ? { export: copy } : {}),
+            ...(folder ? { folder } : {}),
+            ...(fonts ? { fonts } : {}),
+          }),
+        )
     : undefined
 }
 

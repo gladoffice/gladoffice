@@ -248,6 +248,7 @@ export default {
   'Smaller file': 'छोटी फ़ाइल',
   'Print & multi-page': 'प्रिंट और बहु-पेज',
   'Re-editable .glad': 'दोबारा संपादन योग्य .glad',
+  'Macros are not saved in this format.': 'Macros are not saved in this format.',
   Insert: 'सम्मिलित करें',
   Edit: 'संपादित करें',
   Arrange: 'व्यवस्थित करें',

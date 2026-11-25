@@ -30,7 +30,7 @@ export const ALIASES = {
   docs: ['apps/docs', 'packages/docs-core', 'packages/gladdoc'],
   docx: ['apps/docs', 'packages/docs-core'],
   markdown: ['apps/code', 'packages/markdown-docx'],
-  sheets: ['apps/sheets'],
+  sheets: ['apps/sheets', 'packages/gladsheet'],
   xlsx: ['apps/sheets', 'packages/xlsx-gateway'],
   pdf: ['apps/pdf'],
   slides: ['packages/pptx-artboard', 'packages/artboard'],

@@ -495,6 +495,10 @@ export const ms = {
   appOpenFailed: 'Tidak dapat membuka buku kerja.',
   appCsvCut:
     'Hanya sebahagian fail ini dibuka: satu helaian boleh memuatkan maksimum 1,048,576 baris dan 16,384 lajur.',
+  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetReview:
+    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
+  appGladsheetReviewMore: '{cells} and {n} more',
   appPageSetupNeedsFile: 'Buka fail XLSX dahulu — persediaan halaman disimpan ke dalam fail.',
   appPageSetupRecorded: '{note} — simpan dengan ⌘S.',
   appOrientationPortrait: 'Orientasi: potret',

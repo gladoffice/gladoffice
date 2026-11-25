@@ -42,12 +42,12 @@ The `.gladdoc` container follows the conventions decided for `.glad` (2026-11-24
   changed files and removes entries the new document no longer has (never dot-files such as
   `.git`).
 
-| | |
-| --- | --- |
-| Extension | `.gladdoc` (a ZIP file, or a folder conventionally named `<name>.gladdoc`) |
-| Media type | `application/vnd.gladoffice.document+zip` (the `mimetype` entry) |
-| `kind` entry | none: a `.gladdoc` has one kind, and `mimetype` identifies it |
-| Version | `"schema": 1` in `document.json` (`"format": "gladdoc"`) |
+|              |                                                                            |
+| ------------ | -------------------------------------------------------------------------- |
+| Extension    | `.gladdoc` (a ZIP file, or a folder conventionally named `<name>.gladdoc`) |
+| Media type   | `application/vnd.gladoffice.document+zip` (the `mimetype` entry)           |
+| `kind` entry | none: a `.gladdoc` has one kind, and `mimetype` identifies it              |
+| Version      | `"schema": 1` in `document.json` (`"format": "gladdoc"`)                   |
 
 The media type follows `.glad`'s `application/vnd.gladoffice.design+zip`; the proof of
 concept's `…doc+zip` is not used.
@@ -115,6 +115,15 @@ the shell and the CLI word them. Every function is synchronous (SHA-256 through
   The desktop app's Open dialog picks files only; the desktop app has File › **Open
   folder…** for a folder (owner decision, 2026-11-24; [shell.md](shell.md), New and Open
   with), which browsers never list.
+- **Macros** (coordinator decision, 2026-11-25; [conversions.md](conversions.md), 11). A
+  `.gladdoc` made from a `.docm` or `.dotm` keeps the VBA project as raw parts (`parts/`,
+  never run, never rewritten) and the macro-enabled main content type in
+  `parts/[Content_Types].xml`, so it decodes to the macro-enabled package again. Docs sees
+  the macros when it opens such a file (as for a `.docm`): Save writes the `.gladdoc` with
+  them, Save As `.docm` writes them back, and Save As `.docx` (or any other type without
+  macros) drops them with the `macros` notice. The CLI converts it to `docm` with the macros
+  and to `docx` and the docx targets without them (`detail.macros_removed`); a `.gladdoc`
+  without macros is refused as `docm`.
 - **Home and Knowledge.** The Docs card's opens and saves lists and the format bubbles come
   from the registry and show `.gladdoc`; Knowledge has `formats/gladdoc` (structure of
   `formats/glad.json`).
@@ -140,7 +149,9 @@ Shared by `.gladdoc` and `.glad` (any ZIP whose first entry is a stored `mimetyp
 ## Engine
 
 `docx-engine` keeps a paragraph's `w14:paraId` when it regenerates the paragraph's XML
-(an edited paragraph), as long as the part declares the `w14` namespace and the id is unique.
+(an edited paragraph), as long as the id is unique, and gives every body paragraph without
+one a new id, declaring `w14` on the part when it did not
+([agent-editors.md](agent-editors.md#docs-block-ids-owner-decision-2026-11-24)).
 Minimal upstream edit with the `Modified by GladOffice.` header line. The codec's id
 alignment stays as the second safety.
 
@@ -159,6 +170,12 @@ alignment stays as the second safety.
   docx, through its decoded docx. An existing `.gladdoc` output (with `--force`) gives its ids to
   the blocks that survive. Folders are written with only the changed files (the CLI's
   `package-folder.ts`, until the shared platform folder IO exists).
+- `gladoffice info` (the MCP `info`) on a `.gladdoc` file or folder (under any name, by its
+  mimetype) gives its form, kind (`document`), name, entry count, the body's block count and
+  block types as for a docx, the block ids in its `.gdt` files, its media (count and bytes),
+  and whether it verifies (`checkGladdoc` finds no error; the errors are counted and
+  `gladdoc check` named). A file that does not verify is still described, without the block
+  counts of its decoded docx.
 - The docs guide says what `.gladdoc` is for (a document kept in git) and how to merge
   (plain git; a conflict is resolved in the `.gdt` lines, then `gladdoc check`).
 
@@ -195,6 +212,11 @@ package-folder tests with an in-memory directory), `a folder save never writes i
 folder that is not a package`, `a misnamed .gladdoc opens in Docs by its mimetype`.
 
 CLI: `convert docx to gladdoc and back`, `convert to a gladdoc folder`, `docs read and apply
-accept a gladdoc file and folder`, `gladdoc check names a conflict marker`.
+accept a gladdoc file and folder`, `gladdoc check names a conflict marker`, `info describes a
+gladdoc file and folder`, `info says a gladdoc with a conflict marker does not verify`.
 
 Engine: `an edited paragraph keeps its w14:paraId`.
+
+Macros: `a docm round-trips through .gladdoc with its VBA project and its macro-enabled type`
+(`packages/gladdoc/tests/macros.test.ts`); `a gladdoc with macros converts to docm with them
+and to docx without them` (`packages/cli/tests/macros.test.ts`).

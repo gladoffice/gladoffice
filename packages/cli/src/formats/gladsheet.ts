@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * `.gladsheet` in the CLI (docs/spec/gladsheet.md, CLI and MCP): a ZIP or a folder decoded to
+ * xlsx bytes for the workbook path, and xlsx bytes encoded back in the form asked, with the
+ * files the workbook held before as `previous` so surviving sheets and rows keep their ids
+ * and the save writes its layout marks.
+ */
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, join } from 'node:path'
+import {
+  checkGladsheet,
+  gladsheetToXlsx,
+  GladsheetError,
+  packGladsheet,
+  unpackGladsheet,
+  xlsxToGladsheet,
+  type GladsheetFiles,
+  type GladsheetIssue,
+} from '@gladoffice/gladsheet'
+import { writeOutput } from '../fs'
+import { isPackagePath, packageError, readPackage, writePackage } from '../package-folder'
+import { packageForm, type PackageForm } from '../sniff'
+
+/** A `.gladsheet` read from disk: its form and its entries. */
+export interface GladsheetSource {
+  form: PackageForm
+  files: GladsheetFiles
+}
+
+/** The codec's typed error, worded with its file and line. */
+function codecError(err: unknown, path: string): never {
+  if (!(err instanceof GladsheetError)) throw err
+  throw packageError(err, path, '.gladsheet', 'gladsheet check')
+}
+
+/** The entries of a `.gladsheet` at `abs`, or undefined when it is not one. */
+export function readGladsheet(abs: string): GladsheetSource | undefined {
+  const form = packageForm(abs, 'gladsheet')
+  if (!form) return undefined
+  try {
+    return { form, files: readPackage(abs, form, unpackGladsheet) }
+  } catch (err) {
+    return codecError(err, abs)
+  }
+}
+
+/** The xlsx a `.gladsheet` stands for (no cached formula results unless it has `cache/`). */
+export function gladsheetXlsx(source: GladsheetSource, abs: string): Uint8Array {
+  try {
+    return gladsheetToXlsx(source.files)
+  } catch (err) {
+    return codecError(err, abs)
+  }
+}
+
+/** Whether an output path names a `.gladsheet`. */
+export const isGladsheetPath = (path: string) => isPackagePath(path, '.gladsheet')
+
+/** The workbook's name in a `.gladsheet` at `abs`: its file name without the extension. */
+const workbookName = (abs: string) => basename(abs.replace(/[\\/]+$/, ''), '.gladsheet')
+
+/** `fn` with a temporary folder, removed afterwards. */
+export async function withTempDir<T>(fn: (dir: string) => Promise<T>): Promise<T> {
+  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-gladsheet-'))
+  try {
+    return await fn(dir)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
+/**
+ * Write a workbook at `output` with its formulas' results computed by the engine, as
+ * `sheet apply` writes them (a `.gladsheet` stores no cached results).
+ */
+export async function writeComputed(xlsx: Uint8Array, output: string) {
+  const { writeWorkbook } = await import('./xlsx')
+  return writeWorkbook(Buffer.from(xlsx), [], output)
+}
+
+/**
+ * The workbook engine reads files: `fn` gets the input's xlsx path, the file itself or, for a
+ * `.gladsheet`, a decoded copy named like it in a temporary folder removed afterwards;
+ * `computed` gives the copy its formulas' results (what a reader of cached values needs).
+ */
+export async function withSheetFile<T>(
+  abs: string,
+  fn: (xlsx: string, gladsheet?: GladsheetSource) => Promise<T>,
+  options: { computed?: boolean } = {},
+): Promise<T> {
+  const gladsheet = readGladsheet(abs)
+  if (!gladsheet) return fn(abs)
+  return withTempDir(async (dir) => {
+    const copy = join(dir, `${workbookName(abs)}.xlsx`)
+    const xlsx = gladsheetXlsx(gladsheet, abs)
+    if (options.computed) await writeComputed(xlsx, copy)
+    else writeOutput(copy, xlsx)
+    return fn(copy, gladsheet)
+  })
+}
+
+/** The issues a person should check (a git merge the text could not see), for a result. */
+const reviewIssues =(files: GladsheetFiles): GladsheetIssue[] =>
+  checkGladsheet(files).filter((i) => i.severity === 'review')
+
+/**
+ * Write `xlsx` as a `.gladsheet` at `abs` in `form`; `previous` is what the file held before,
+ * so sheets and rows that survive keep their ids and the save writes its layout marks;
+ * `reviewed` collapses the marks a check flagged. A folder gets only its changed files. The
+ * result names the review issues the written files still have.
+ */
+export async function writeGladsheet(
+  abs: string,
+  xlsx: Uint8Array,
+  options: { form: PackageForm; previous?: GladsheetFiles; reviewed?: boolean },
+): Promise<Record<string, unknown>> {
+  let files: GladsheetFiles
+  try {
+    files = xlsxToGladsheet(xlsx, {
+      previous: options.previous,
+      name: workbookName(abs),
+      ...(options.reviewed ? { reviewed: true } : {}),
+    })
+  } catch (err) {
+    return codecError(err, abs)
+  }
+  const written = await writePackage(abs, files, options.form, packGladsheet)
+  const review = reviewIssues(files)
+  return review.length ? { ...written, review } : written
+}

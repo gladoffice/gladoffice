@@ -28,20 +28,35 @@ export const exportsToSlides = (kind: DocKind) => kind === 'deck' || kind === 'd
 
 /**
  * Save as type of a deck opened from PowerPoint: its own type, which embeds fonts (pptm and ppsx stay
- * themselves, everything else is pptx), then what the converter writes here
+ * themselves, everything else is pptx), a pptm's pptx (without its macros, with the macros
+ * notice when it holds a VBA project: docs/spec/conversions.md, 11), then what the converter
+ * writes here
  */
 export function pptxSaveFormats(
   fileName: string,
   convertible: readonly ConvertedFormat[],
+  macros = false,
 ): SaveFormat[] {
   const native = /\.(pptm|ppsx)$/i.exec(fileName)?.[1]?.toLowerCase() ?? 'pptx'
   return [
     { id: native, extensions: [native], mimeType: pptxType(fileName), fonts: true },
+    ...(native === 'pptm'
+      ? [
+          {
+            id: 'pptx',
+            extensions: ['pptx'],
+            mimeType: PPTX_MIME,
+            fonts: true,
+            ...(macros ? { notice: 'macros' as const } : {}),
+          },
+        ]
+      : []),
     ...convertible.map((id) => ({
       id,
       extensions: [id],
       mimeType: CONVERTED_TYPES[id],
       notice: 'converter' as const,
+      ...(macros ? { macros: true as const } : {}),
     })),
   ]
 }

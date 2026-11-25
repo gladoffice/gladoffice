@@ -471,6 +471,10 @@ export const th = {
   appOpened: 'เปิด {name} แล้ว — การแก้ไขเซลล์บันทึกกลับด้วย ⌘S',
   appOpenFailed: 'เปิดสมุดงานไม่ได้',
   appCsvCut: 'เปิดไฟล์นี้เพียงบางส่วน: ชีตหนึ่งรองรับได้สูงสุด 1,048,576 แถวและ 16,384 คอลัมน์',
+  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetReview:
+    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
+  appGladsheetReviewMore: '{cells} and {n} more',
   appPageSetupNeedsFile: 'เปิดไฟล์ XLSX ก่อน — การตั้งค่าหน้ากระดาษจะถูกบันทึกลงไฟล์',
   appPageSetupRecorded: '{note} — บันทึกด้วย ⌘S',
   appOrientationPortrait: 'การวางแนว: แนวตั้ง',

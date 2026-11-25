@@ -8,14 +8,19 @@
   "exports": {
     "./cf-scale-rules": "./src/cf-scale-rules.ts",
     "./outline-subtotal": "./src/outline-subtotal.ts",
-    "./chart-axes": "./src/chart-axes.ts"
+    "./chart-axes": "./src/chart-axes.ts",
+    "./display-text": "./src/display-text.ts",
+    "./number-format": "./src/number-format.ts",
+    "./numfmt-dbnum": "./src/numfmt-dbnum.ts",
+    "./formula-functions": "./src/formula-functions.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
-    "@gladoffice/xlsx-gateway": "*"
+    "@gladoffice/xlsx-gateway": "*",
+    "numfmt": "^3.2.6"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

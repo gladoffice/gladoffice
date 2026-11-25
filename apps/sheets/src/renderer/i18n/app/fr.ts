@@ -547,6 +547,10 @@ export const fr = {
   appOpenFailed: "Impossible d'ouvrir le classeur.",
   appCsvCut:
     'Seule une partie de ce fichier a été ouverte : une feuille peut contenir au maximum 1 048 576 lignes et 16 384 colonnes.',
+  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetReview:
+    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
+  appGladsheetReviewMore: '{cells} and {n} more',
   appPageSetupNeedsFile:
     "Ouvrez d'abord un fichier XLSX — la mise en page est enregistrée dans le fichier.",
   appPageSetupRecorded: '{note} — enregistrez avec ⌘S.',

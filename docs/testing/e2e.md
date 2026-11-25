@@ -81,6 +81,14 @@ to run a tier locally, is in [`ci.md`](ci.md).
   reports by feature flag. It needs a running build (the :4179 preview, or a preview on :4174)
   and is run by hand, not in CI: `node tools/docs-fidelity/run.mjs --sample 500 --seed 1 --out s500`
   ([`README`](../../tools/docs-fidelity/README.md)).
+- `tools/sheets-fidelity/` measures how faithfully the Sheets editor (Univer with the editor's own
+  patches, or with `--engine ironcalc` the CLI's engine) reads and shows real Excel files, with no
+  browser: every formula recomputed against the value Excel cached in the file (and the engine's
+  gaps ranked by function), the text the grid shows against
+  LibreOffice's CSV export, and the load errors, over the office corpus, reported by feature
+  flag. It needs the xlsx wasm build (`packages/xlsx-wasm/generated/`) and `soffice`, and is run
+  by hand, not in CI: `node tools/sheets-fidelity/run.mjs --sample 500 --seed 1 --out s500`
+  ([`README`](../../tools/sheets-fidelity/README.md)).
 
 ## Firefox under Playwright
 

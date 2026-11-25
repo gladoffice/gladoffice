@@ -453,6 +453,10 @@ export const he = {
   appOpened: '{name} נפתח — עריכות תאים נשמרות חזרה עם ⌘S.',
   appOpenFailed: 'לא ניתן לפתוח את חוברת העבודה.',
   appCsvCut: 'רק חלק מהקובץ נפתח: גיליון יכול להכיל לכל היותר 1,048,576 שורות ו-16,384 עמודות.',
+  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetReview:
+    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
+  appGladsheetReviewMore: '{cells} and {n} more',
   appPageSetupNeedsFile: 'פתח תחילה קובץ XLSX — הגדרת העמוד נשמרת לקובץ.',
   appPageSetupRecorded: '{note} — שמור עם ⌘S.',
   appOrientationPortrait: 'כיוון הדפסה: לאורך',

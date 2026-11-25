@@ -28,10 +28,10 @@ import {
   docsInput,
   gladdocDocx,
   isGladdocPath,
-  outputForm,
   readGladdoc,
   writeGladdoc,
 } from '../formats/gladdoc'
+import { outputForm } from '../package-folder'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { checkResult } from '../check'
@@ -102,7 +102,8 @@ async function read(
       blocks: count,
       range: range ? `${range[0]}-${range[1]}` : `0-${count - 1}`,
       items: blocks,
-      units: 'block indexes are 0-based positions in the body; ops target them',
+      units:
+        "block indexes are 0-based positions in the body; id is the block's own (Word paragraph id) and does not move when blocks are added or removed; ops target either",
     }
     if (blocks.some((b) => b.table)) detail.tableStyles = listTableStyles(doc)
     if (flagBool(args, 'html')) {

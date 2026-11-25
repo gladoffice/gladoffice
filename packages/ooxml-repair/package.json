@@ -7,6 +7,7 @@
   "description": "Office compatibility repair: the last step of every docx, xlsx and pptx save fixes what makes Word, Excel or PowerPoint refuse a file",
   "exports": {
     ".": "./src/index.ts",
+    "./has-macros": "./src/has-macros.ts",
     "./order.json": "./src/order.json"
   },
   "scripts": {

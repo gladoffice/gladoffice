@@ -12,11 +12,13 @@
         "@gladoffice/docs-core": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/ebook": "*",
+        "@gladoffice/gladsheet": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/music-core": "*",
         "@gladoffice/office-convert": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-artboard": "*",
+        "@gladoffice/sheets-core": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/viewer-archive": "*",
         "@gladoffice/viewer-calendar": "*",
@@ -24,9 +26,11 @@
         "@gladoffice/viewer-font": "*",
         "@gladoffice/viewer-notebook": "*",
         "@gladoffice/xlsx-gateway": "*",
+        "@gladoffice/xlsx-wasm": "*",
         "@pdf-lib/fontkit": "^1.1.1",
         "@playwright/test": "^1.61.1",
         "@tiptap/core": "^3.31.0",
+        "@univerjs/engine-formula": "^0.25.1",
         "@univerjs/sheets-formula": "^0.25.1",
         "@xmldom/xmldom": "^0.9.12",
         "axe-core": "4.14.0",
@@ -301,6 +305,7 @@
         "@gladoffice/cutout": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladsheet": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/image-editor": "*",
         "@gladoffice/office-convert": "*",
@@ -619,6 +624,7 @@
         "@gladoffice/file-parse": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/gladdoc": "*",
+        "@gladoffice/gladsheet": "*",
         "@gladoffice/image-editor": "*",
         "@gladoffice/markdown-docx": "*",
         "@gladoffice/model-library": "*",
@@ -659,7 +665,6 @@
         "fflate": "0.8.3",
         "jszip": "^3.10.1",
         "katex": "^0.18.2",
-        "numfmt": "^3.2.6",
         "pdf-lib": "^1.17.1",
         "pngjs": "^7.0.0",
         "svelte": "^5.57.2",
@@ -821,14 +826,40 @@
       "name": "@gladoffice/gladdoc",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/ooxml-repair": "*",
+        "@gladoffice/platform": "*",
+      },
+      "devDependencies": {
+        "@gladoffice/docs-core": "*",
+        "@gladoffice/docx-engine": "*",
+        "fflate": "^0.8.3",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/gladformat": {
+      "name": "@gladoffice/gladformat",
+      "version": "0.1.0",
+      "dependencies": {
         "@gladoffice/platform": "*",
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },
       "devDependencies": {
-        "@gladoffice/docs-core": "*",
-        "@gladoffice/docx-engine": "*",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/gladsheet": {
+      "name": "@gladoffice/gladsheet",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/gladformat": "*",
+        "@gladoffice/platform": "*",
+      },
+      "devDependencies": {
+        "fflate": "^0.8.3",
         "typescript": "^5.9.3",
         "vitest": "^4.1.12",
       },
@@ -1180,6 +1211,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/xlsx-gateway": "*",
+        "numfmt": "^3.2.6",
       },
       "devDependencies": {
         "@types/node": "^24.10.1",
@@ -1918,6 +1950,10 @@
     "@gladoffice/fonts": ["@gladoffice/fonts@workspace:packages/fonts"],
 
     "@gladoffice/gladdoc": ["@gladoffice/gladdoc@workspace:packages/gladdoc"],
+
+    "@gladoffice/gladformat": ["@gladoffice/gladformat@workspace:packages/gladformat"],
+
+    "@gladoffice/gladsheet": ["@gladoffice/gladsheet@workspace:packages/gladsheet"],
 
     "@gladoffice/heavy-files": ["@gladoffice/heavy-files@workspace:packages/heavy-files"],
 

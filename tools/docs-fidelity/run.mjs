@@ -21,7 +21,9 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { corpusFiles, CorpusTimeout, noteProgress, withTimeout } from '../corpus/corpus.mjs'
-import { convertToPdf, pdfPages, pdfWords, renderPages, run } from './lo.mjs'
+import { readDocx } from './docx.mjs'
+import { checkFontconfig, writeFontconfig } from './fonts.mjs'
+import { convertToPdf, pdfFonts, pdfPages, pdfWords, renderPages, run } from './lo.mjs'
 import { captureDocument, openInEditor, waitSettled } from './ours.mjs'
 import { readResults, writeReport } from './report.mjs'
 import { runFolder, TMP } from './paths.mjs'
@@ -108,6 +110,16 @@ process.env.TMPDIR ??= join(homedir(), '.cache/gladoffice-e2e-tmp')
 mkdirSync(process.env.TMPDIR, { recursive: true })
 mkdirSync(join(OUT, 'images'), { recursive: true })
 process.env.CORPUS_PROGRESS ??= join(OUT, 'progress.txt')
+
+/** the fontconfig file soffice runs with (fonts.mjs), written by main() */
+let fontconfig = null
+/** this many files in a row failing on a broken Home page end the run: the rest would fail the same */
+const HOME_FAILURES_STOP = 5
+let homeFailures = 0
+// a stray rejection from a browser call must cost at most its file, never the run
+process.on('unhandledRejection', (error) => {
+  console.error(`unhandled rejection (ignored): ${firstLine(error)}`)
+})
 
 /** The Word page counts of the pagination corpus (apps/docs/tests/pagination-corpus), by file name. */
 function wordBaselines() {
@@ -222,24 +234,39 @@ async function processFile(row, worker, signal) {
     flags: row.flags,
     confidence: row.confidence || undefined,
     wordPages: baselines.word[stem]?.pages,
+    wordSource: baselines.word[stem]?.pages ? 'baseline' : undefined,
     loBaselinePages: baselines.lo[stem]?.pages,
     errors: [],
     ms: {},
   }
   const t0 = Date.now()
   const lap = (name, since) => (result.ms[name] = Date.now() - since)
-  const fail = (stage, error) => result.errors.push({ stage, message: firstLine(error) })
+  const fail = (stage, error) =>
+    result.errors.push({
+      stage,
+      message: firstLine(error),
+      ...(error?.home ? { home: true } : {}),
+    })
   let reference = null
   let ours = null
   try {
     // the reference
     let t = Date.now()
+    // Word's page count from the file's own page-turn markers, and a copy that hides tracked deletions
+    const docx = await readDocx(row.abs, join(work, 'src')).catch(() => ({}))
+    if (!result.wordPages && docx.wordPages) {
+      result.wordPages = docx.wordPages
+      result.wordSource = 'markers'
+    }
+    if (docx.copy) result.loDeletionsHidden = true
     try {
-      const pdf = await convertToPdf(row.abs, join(work, 'lo'), {
+      const pdf = await convertToPdf(docx.copy ?? row.abs, join(work, 'lo'), {
         profile: worker.profile,
         timeout: Math.min(150_000, TIMEOUT_MS),
         signal,
+        fontconfig,
       })
+      result.loFonts = await pdfFonts(pdf, signal).catch(() => undefined)
       result.loPages = await pdfPages(pdf, signal)
       const last = Math.min(result.loPages, MAX_PAGES)
       reference = {
@@ -430,6 +457,15 @@ async function runWorker(index, queue, controllers, progress) {
 }
 
 async function main() {
+  fontconfig = writeFontconfig(join(OUT, 'fontconfig'))
+  const wrong = checkFontconfig(fontconfig)
+  if (wrong.length) {
+    console.error(
+      `the reference's fontconfig (${fontconfig}) gives the wrong face:\n` +
+        wrong.map((w) => `  ${w.name}: ${w.got}, wanted ${w.want}`).join('\n'),
+    )
+    process.exit(2)
+  }
   const all = selectFiles()
   writeFileSync(
     join(OUT, 'selection.json'),
@@ -462,6 +498,13 @@ async function main() {
   const t0 = Date.now()
   const progress = (row, r) => {
     count++
+    homeFailures = r.errors.some((e) => e.home) ? homeFailures + 1 : 0
+    if (homeFailures === HOME_FAILURES_STOP) {
+      queue.length = 0
+      console.error(
+        `${HOME_FAILURES_STOP} files in a row failed on the Home page of ${args.url} (${r.errors.find((e) => e.home).message}); stopping. Fix the build, then run the same command again with --retry-errors.`,
+      )
+    }
     const seconds = ((r.ms?.total ?? 0) / 1000).toFixed(1)
     const eta = Math.round((((Date.now() - t0) / count) * (todo.length - count)) / 1000)
     console.log(

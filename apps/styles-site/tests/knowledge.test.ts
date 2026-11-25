@@ -16,6 +16,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { homeCardRegistry } from '@gladoffice/web/src/shell-registry'
 import { readAppData, shellDictionaries } from '../src/knowledge/lib/app-data'
 import {
   APP_LINKS,
@@ -88,8 +89,8 @@ const allFiles = () => [
 
 /** the format ids of the spec's page list (Page list) */
 const SPEC_FORMATS =
-  `docx doc docm dotx odt rtf gladdoc xlsx xls xlsm xlsb xltx csv tsv ods pptx ppt pptm ppsx potx
-odp key pdf png jpg webp gif avif tiff psd bmp ico heic svg glad mp3 wav m4a flac ogg aac opus musicxml mxl
+  `docx doc docm dotx odt rtf gladdoc xlsx xls xlsm xlsb xltx csv tsv ods gladsheet pptx ppt pptm ppsx potx
+odp key pdf png jpg webp gif avif tiff psd bmp ico heic tga jxl dng svg glad mp3 wav m4a flac ogg aac opus musicxml mxl
 mid abc gladmusic mp4 webm mov m4v epub mobi azw3 fb2 cbz zip 7z tar gz ttf otf woff woff2 eml msg ics vcf
 ipynb glb gltf obj stl md txt html css js ts json xml yaml toml py sql srt vtt tex ini log sh`.split(
     /\s+/,
@@ -166,9 +167,18 @@ describe('knowledge site', () => {
         expect(new Set(lists.opens), slug).toEqual(new Set(exts.map(canonical)))
         expect(lists.saves, slug).toEqual([])
       }
-      // a format is a save or an export, never both
-      for (const ext of lists.exports) expect(lists.saves, `${slug} ${ext}`).not.toContain(ext)
+      // a format is a save or an export, never both, but for a card's alsoSaved: a different
+      // writer of the same extension, which Home's tooltip names on both lines too (the SVG
+      // editor's Optimized SVG beside its .svg Save; shell.md, Format bubbles)
+      const entry = homeCardRegistry.find((c) => c.id === card?.id)
+      const alsoSaved = (entry && 'alsoSaved' in entry ? entry.alsoSaved : []).map(canonical)
+      for (const ext of lists.exports)
+        if (!alsoSaved.includes(ext)) expect(lists.saves, `${slug} ${ext}`).not.toContain(ext)
     }
+    expect(APPS.formatsOf('svg').saves).toEqual(['svg'])
+    expect(APPS.formatsOf('svg').exports).toContain('svg')
+    // the Video viewer's Save frame as PNG, outside its Save As
+    expect(new Set(APPS.formatsOf('video').exports)).toEqual(new Set(['webm', 'mp4', 'gif', 'png']))
     // the SVG editor opens Lottie through File › Import Lottie…
     expect(APPS.formatsOf('svg').opens).toEqual(['svg', 'lottie', 'json'])
     expect(APPS.formatsOf('music').saves).toEqual(['gladmusic'])

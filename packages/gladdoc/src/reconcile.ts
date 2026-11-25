@@ -45,6 +45,10 @@ function similarity(a: Blk, b: Blk): number {
 export function reconcile(next: Blk[], prev: Blk[]): void {
   const N = flat(next).filter((b) => !CONTAINERS.has(b.kind))
   const P = flat(prev).filter((b) => !CONTAINERS.has(b.kind))
+  // a source id the previous version never had is a new id, not a new block (a save gave every
+  // paragraph without a w14:paraId one): such a block is matched by its lines like the others
+  const known = new Set(P.map((b) => b.id))
+  for (const b of N) if (b.explicit && !known.has(b.id)) b.explicit = false
   const ns = N.map(sig)
   const ps = P.map(sig)
   // a block whose id came from the source (w14:paraId) is the same block as the one with that

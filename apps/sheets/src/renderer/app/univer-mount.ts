@@ -69,6 +69,7 @@ import {
   installFormulaViewInterceptor,
   installFormulaTextInterceptor,
   applyShowFormulasView,
+  indexedFormulaText,
 } from '../formula-view'
 import { installCachedValueFallbackInterceptor } from '../formula-cached-fallback'
 import { installSupportedFunctionProbe } from '../function-registry-probe'
@@ -120,6 +121,9 @@ import { installIfsEmptySetFix } from '../ifs-empty-set'
 import { installCriteriaCompareCacheFix } from '../criteria-compare-cache'
 import { installRateFallback } from '../rate-function'
 import { installDateFunctions } from '../formula-functions'
+import { installSheetRangeReferences } from '../formula-3d-reference'
+import { installFormulaExcelFixes } from '../formula-excel-fixes'
+import { installExtraFunctions } from '../formula-extra-functions'
 import { cellEditRefusal } from '../sheet-edit-guard'
 import { flushPendingChartDataSync } from '../visual-edit-sync'
 import { hyperlinkEditAt } from '../edit-journal'
@@ -128,7 +132,7 @@ import { lastSurvivingScreenLine, netAxisDelta, screenToFile } from '../view-tra
 import { installPictureTransfer } from '../picture-paste'
 import { installWheelZoomSteps } from '../wheel-zoom'
 import { runtimeLifecycle, steadyAfterFirstDraw } from '../steady'
-import { onCalculationModeChange } from '../calc-options'
+import { isManualCalculation, onCalculationModeChange } from '../calc-options'
 import { clearVisualSelection } from '../visual-state'
 import { installJournalListener, installStructuralListener } from './sheet-listeners'
 import { dateTextKind } from './date-text-kind'
@@ -411,6 +415,25 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     runtime,
     () => lazyWorkbookRef.current?.file.date1904 === true,
   )
+  // 3D references (Sheet1:Sheet4!C1) read every sheet in the span.
+  const sheetRangeReferencesDisposable = installSheetRangeReferences(runtime)
+  // CEILING/FLOOR.MATH, AGGREGATE's COUNTA, FORMULATEXT of a kept cell, references past the grid.
+  const formulaExcelFixesDisposable = installFormulaExcelFixes(runtime, (sheetId, row, column) =>
+    indexedFormulaText(lazyWorkbookRef.current, sheetId, row, column),
+  )
+  // GETPIVOTDATA from the file's PivotTables, INFO's offline answers.
+  const extraFunctionsDisposable = installExtraFunctions(runtime, {
+    path: () => lazyWorkbookRef.current?.file.path ?? null,
+    pivots: (sheetId) => {
+      const state = lazyWorkbookRef.current
+      const sheet = state?.file.sheets.find((candidate) => candidate.id === sheetId)
+      return (sheet?.pivotTables ?? []).flatMap((pivot) => {
+        const definition = state?.pivotDefinitions.get(pivot.path)
+        return definition ? [definition] : []
+      })
+    },
+    manual: () => isManualCalculation(runtime),
+  })
   // MINIFS/MAXIFS over zero matching cells return 0, not blank.
   const ifsEmptySetDisposable = installIfsEmptySetFix(runtime)
   // Repeated *IF(S) '=' compares on text columns survive the inverted-
@@ -879,6 +902,9 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     cellFilenameDisposable.dispose()
     rateFallbackDisposable.dispose()
     dateFunctionsDisposable.dispose()
+    sheetRangeReferencesDisposable.dispose()
+    formulaExcelFixesDisposable.dispose()
+    extraFunctionsDisposable.dispose()
     ifsEmptySetDisposable.dispose()
     criteriaCompareCacheDisposable.dispose()
     formulaLexerFixDisposable.dispose()

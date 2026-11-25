@@ -248,6 +248,7 @@ export default {
   'Smaller file': 'Kleinere Datei',
   'Print & multi-page': 'Druck & mehrseitig',
   'Re-editable .glad': 'Bearbeitbare .glad',
+  'Macros are not saved in this format.': 'Macros are not saved in this format.',
   Insert: 'Einfügen',
   Edit: 'Bearbeiten',
   Arrange: 'Anordnen',

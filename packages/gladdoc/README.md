@@ -37,7 +37,9 @@ synchronous.
 - `src/blocks.ts` (paragraphs, tables, raw), `inline.ts` (runs, links, atoms, sentences),
   `gdt.ts` (block lines), `canon.ts` (the canonical form every block is verified against).
 - `src/document.ts` (document.json, strict), `check.ts`, `container.ts`, `opc.ts`
-  (ZIP, hashes, relationships), `xml.ts`, `known.ts`, `errors.ts`.
+  (Word's id shapes and the capped ZIP reader with GladdocErrors), `xml.ts` (the XML reader
+  with GladdocErrors), `known.ts`, `errors.ts`. The XML, ZIP, relationship, JSON and path
+  helpers themselves are [`@gladoffice/gladformat`](../gladformat/README.md)'s.
 - `tests/compare.ts`, `engine-model.ts`, `corpus.ts`: test helpers (part comparison after
   the declared normalisations, the Docs engine's model).
 - `tools/word-corpus.ts`: the Word corpus sweep,

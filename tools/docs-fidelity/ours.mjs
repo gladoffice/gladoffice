@@ -131,9 +131,48 @@ function scrollToPage({ top, left, width, height, pad }) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+/** The shell's Home page, or the build behind the URL, is unusable: every file would fail the same way. */
+export class HomePageError extends Error {
+  home = true
+}
+
+/**
+ * Waits for the Home page's Open button. A page that shows the shell's crash panel ("This part
+ * of GladOffice stopped working") or no button at all rejects with a HomePageError that says
+ * so, instead of leaving the click to time out.
+ */
+async function waitForHome(page, timeout) {
+  const open = page.getByRole('button', { name: OPEN_BUTTON })
+  const crash = page.locator('.crash-panel:not([hidden])').first()
+  const state = await Promise.race([
+    open.waitFor({ timeout }).then(
+      () => 'ready',
+      () => 'missing',
+    ),
+    crash.waitFor({ timeout }).then(
+      () => 'crashed',
+      () => 'missing',
+    ),
+  ])
+  if (state === 'crashed') {
+    const message = await crash
+      .locator('p')
+      .first()
+      .innerText({ timeout: 5000 })
+      .catch(() => '')
+    throw new HomePageError(
+      `the Home page stopped working: ${message.replace(/\s+/g, ' ').slice(0, 200)}`,
+    )
+  }
+  if (state === 'missing')
+    throw new HomePageError(`the Home page shows no "${OPEN_BUTTON}" button within ${timeout} ms`)
+  return open
+}
+
 /**
  * Opens `file` in a fresh page of `context` and resolves with the Docs editor's frame.
- * Rejects with the editor's own error notice when the file does not open.
+ * Rejects with the editor's own error notice when the file does not open, and with a
+ * HomePageError when the Home page itself is broken.
  */
 export async function openInEditor(context, file, { url, signal, timeout }) {
   const page = await context.newPage()
@@ -144,9 +183,14 @@ export async function openInEditor(context, file, { url, signal, timeout }) {
     Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true })
   })
   const t0 = Date.now()
-  await page.goto(url, { timeout })
+  await page.goto(url, { timeout }).catch((error) => {
+    throw new HomePageError(`${url} did not load: ${String(error.message).split('\n')[0]}`)
+  })
+  const open = await waitForHome(page, timeout)
   const chooser = page.waitForEvent('filechooser', { timeout })
-  await page.getByRole('button', { name: OPEN_BUTTON }).click({ timeout })
+  // a click that fails first would leave this rejection unhandled, and Node ends the process on one
+  chooser.catch(() => {})
+  await open.click({ timeout })
   await (await chooser).setFiles(file)
   const iframe = page.locator(`${PANEL} iframe[data-editor-kind="docs"]`)
   const notice = page.locator('#notices [role="alert"]').first()

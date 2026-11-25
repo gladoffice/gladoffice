@@ -54,6 +54,7 @@ import {
   runInsertToc,
 } from './ops/runners'
 import { frozenSelectionRange, summarize, receipt, changedBlocksLine, failure } from './ops/report'
+import { idTargetError, withIdIndexes, type ParaIdLookup } from './block-ids'
 export { MIN_FONT_SIZE_PT, MAX_FONT_SIZE_PT } from './ops/validate'
 export type { TopBlock } from './ops/targets'
 
@@ -81,6 +82,8 @@ export interface Target {
   matchCase?: boolean
   /** By block index (the index output by buildDocumentContext, 0-based, current PM doc top-level order) */
   blockIndexes?: number[]
+  /** By stable block id (w14:paraId, 8 hex digits, from docs read); resolved through OpContext.paraIdOf */
+  id?: string | string[]
   /** 'selection' = only blocks covered by the current selection (run-level ops narrow to the selected characters); default = whole document */
   scope?: 'selection' | 'document'
   /** explicit ProseMirror range standing in for the selection (UI callers that captured a range earlier) */
@@ -144,6 +147,8 @@ export interface OpContext {
   styles?: AiStyleAccess
   /** text column width (px) of the section holding a top-level block, for table AutoFit / Distribute */
   contentWidthPx?: (blockIndex: number) => number | null
+  /** the opened file's w14:paraId by docxIndex, for { id } targets (docs/spec/agent-editors.md, Docs block ids) */
+  paraIdOf?: ParaIdLookup
 }
 
 export interface OpResult {
@@ -617,7 +622,7 @@ for (const def of styleOpDefs({
  * document (docs/spec/ai.md, Confirming destructive actions). Read-only; an op it
  * cannot read counts nothing (executeOps reports it).
  */
-export function deletedBlockCount(editor: Editor, given: unknown): number {
+export function deletedBlockCount(editor: Editor, given: unknown, paraIdOf?: ParaIdLookup): number {
   const ops = canonicalDocOps(given)
   if (!Array.isArray(ops)) return 0
   const { from, to } = editor.state.selection
@@ -625,7 +630,8 @@ export function deletedBlockCount(editor: Editor, given: unknown): number {
   for (const raw of ops) {
     if (!raw || typeof raw !== 'object' || (raw as Op).op !== 'deleteBlocks') continue
     try {
-      for (const block of matchTarget(editor.state.doc, targetOf(raw as Op), { from, to }))
+      const op = withIdIndexes(raw as Op, editor.state.doc, paraIdOf)
+      for (const block of matchTarget(editor.state.doc, targetOf(op), { from, to }))
         if (!isTrackedDeleted(block.node)) deleted.add(block.index)
     } catch {
       /* executeOps reports the op */
@@ -652,7 +658,9 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
       errors.push(`${where}: unknown op "${op.op}". Supported ops: [${opNames().join(', ')}]`)
       return
     }
-    const error = def.validate(op, `${where} ${op.op}`)
+    const error =
+      def.validate(op, `${where} ${op.op}`) ??
+      idTargetError(op, editor.state.doc, ctx.paraIdOf, where)
     if (error) {
       errors.push(`${error}\n  usage: ${def.signature}`)
       return
@@ -680,7 +688,8 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
         to: tr.mapping.map(selection.to),
       }
       const before = tr.doc
-      results.push(def.apply(op, { tr, schema, sel, ctx, editor }))
+      const resolved = withIdIndexes(op, tr.doc, ctx.paraIdOf)
+      results.push(def.apply(resolved, { tr, schema, sel, ctx, editor }))
       if (op.target !== undefined && ctx.source !== 'ui') {
         const line = changedBlocksLine(before, tr.doc)
         if (line) reports.push(`op #${ops.indexOf(op)} ${op.op} changed blocks ${line}`)

@@ -1893,10 +1893,11 @@ fn builtin_number_format(id: u32, locale: &str) -> Option<&'static str> {
         // ECMA-376 prints 20/21/22 with h:mm(:ss), but Excel renders these
         // builtins with a leading zero on the hour (09:30, matching
         // LibreOffice's HH:MM mapping) — verified against Excel output,
-        // 22 against the prod refs (02:18).
+        // 22 against the prod refs (02:18). 22's date part is the locale short
+        // date like 14's (m/d/yyyy under en-US), not the spec's two-digit year.
         20 => Some("hh:mm"),
         21 => Some("hh:mm:ss"),
-        22 => Some("m/d/yy hh:mm"),
+        22 => Some("m/d/yyyy hh:mm"),
         37 => Some("#,##0 ;(#,##0)"),
         38 => Some("#,##0 ;[Red](#,##0)"),
         39 => Some("#,##0.00;(#,##0.00)"),

@@ -101,7 +101,7 @@ export function classifyOpError(index: number, op: string, raw: string): OpFailu
     f.valid_range = [0, Number(blocks[1]) - 1]
   } else if (
     available ||
-    /\bno (?:element|slide|group|master\/layout part|matching (?:blocks?|paragraphs?))\b/i.test(
+    /\bno (?:element|slide|group|block has id|master\/layout part|matching (?:blocks?|paragraphs?))\b/i.test(
       error,
     )
   ) {

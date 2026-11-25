@@ -22,6 +22,7 @@ import type { StylePickerService } from './stylepicker/types'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays, missingPictures, toast } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
+import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import { annotate } from './annotate/state.svelte'
 import { safeFileName } from './export/gladoffice-file'
 import { isGladPackage } from '@gladoffice/platform/zip-head'
@@ -462,9 +463,20 @@ export async function mountEditor(
   // report the title and the unsaved state when they change (the editor reports often)
   // a PowerPoint file saves as PowerPoint, onto the file it came from (spec: Saving)
   const pptx = !!source
+  // a .pptm's VBA project: Save as .pptm keeps it, every other type drops it with the macros
+  // notice (docs/spec/conversions.md, 11)
+  const macros = !!source && !!opened && hasMacros(opened.bytes)
+  ui.macros = macros
+  const macroFree = async (bytes: Uint8Array) =>
+    macros ? (await import('@gladoffice/ooxml-repair')).dropMacros(bytes) : bytes
   // Export › PowerPoint of a deck opened from PowerPoint writes onto that file, as Save
   // does: what the editor shows but cannot edit (a chart as a picture) stays what it was
-  const writePptx = source ? source.save : context.toPptx
+  const writePptx: EditorConfig['toPptx'] = source
+    ? async (doc) => {
+        const written = await source.save(doc)
+        return { ...written, bytes: await macroFree(written.bytes) }
+      }
+    : context.toPptx
   // every PowerPoint write embeds the fonts the document's setting chooses (font-embedding.md)
   const toPptx: EditorConfig['toPptx'] = writePptx
     ? async (doc) => {
@@ -638,7 +650,12 @@ export async function mountEditor(
         const format = options?.format ?? current
         const stem = fileName!.replace(/\.\w+$/, '')
         if (format === 'ppt' || format === 'odp') {
-          const written = await convertDeck(context, bytes, format, options?.onProgress)
+          const written = await convertDeck(
+            context,
+            await macroFree(bytes),
+            format,
+            options?.onProgress,
+          )
           settle(captured, background)
           return {
             id: fileId,
@@ -652,7 +669,9 @@ export async function mountEditor(
         if (skipped && !background)
           toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
         const name = options?.format ? `${stem}.${options.format}` : fileName!
-        return { id: fileId, name, bytes, mimeType: pptxType(name), lastModified: Date.now() }
+        // a .pptx never holds a VBA project
+        const kept = format === 'pptx' ? await macroFree(bytes) : bytes
+        return { id: fileId, name, bytes: kept, mimeType: pptxType(name), lastModified: Date.now() }
       }
       const bytes = await gladBytes(editor.documentNow)
       settle(captured, background)
@@ -666,7 +685,7 @@ export async function mountEditor(
     },
     // every format embeds fonts: the Save As dialog shows its Embed fonts row (font-embedding.md, 2)
     saveFormats() {
-      return source ? pptxSaveFormats(fileName!, convertible) : [GLAD_SAVE_FORMAT]
+      return source ? pptxSaveFormats(fileName!, convertible, macros) : [GLAD_SAVE_FORMAT]
     },
     fontEmbedding: () =>
       import('./fonts/embedding').then(({ fontEmbedState }) => fontEmbedState(editor)),
@@ -722,6 +741,11 @@ export async function mountEditor(
       const onMissingFonts = (families: string[]) => (notEmbedded = families)
       // what an animated export kept still or left out (the dialog's toast)
       let motionNotice = ''
+      // the Project file and PowerPoint of a .pptm leave its macros out (conversions.md, 11)
+      const macroNotice =
+        macros && (format === 'glad' || format === 'pptx')
+          ? t('Macros are not saved in this format.')
+          : ''
       // a long deck reports each page, which keeps the workspace control's request alive
       const onProgress = (done: number, total: number) => options?.onProgress?.({ done, total })
       // the Export dialog's own code (export/dialog-exports.ts), loaded on use
@@ -829,7 +853,7 @@ export async function mountEditor(
         bytes: new Uint8Array(await blob.arrayBuffer()),
         mimeType: blob.type || 'application/octet-stream',
         lastModified: Date.now(),
-        ...(failedFonts.length || notEmbedded.length || motionNotice
+        ...(failedFonts.length || notEmbedded.length || motionNotice || macroNotice
           ? {
               notices: [
                 ...(failedFonts.length
@@ -848,6 +872,7 @@ export async function mountEditor(
                     ]
                   : []),
                 ...(motionNotice ? [motionNotice] : []),
+                ...(macroNotice ? [macroNotice] : []),
               ],
             }
           : {}),

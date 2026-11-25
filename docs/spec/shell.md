@@ -893,7 +893,8 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         then the format a new file saves as, then the rest), then the formats File › Open
         with gives it (`openWithChoices`: Docs `.md .html .txt`, Image `.svg`, Audio a
         video's sound…), then what only its own File › Import reads (`imports`: the SVG
-        editor's Lottie `.lottie` and `.json`, which the shell never routes to it). Open-only
+        editor's Lottie `.lottie` and `.json`, Music's MusicXML saved as `.xml`, which the shell
+        never routes to them; owner decision, 2026-11-25, for `.xml`). Open-only
         formats (templates, `.pages`, `.xlsb`, `.mxl`, HEIC and camera RAW…) are listed too.
         A card may name fewer (`opens` on its `homeCardRegistry` entry): Website & App and
         Video open `.glad` only, since Visio and Publisher files open as a design.
@@ -904,7 +905,15 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
       - **Exports**: every other format the editor writes (`exports` on the card's
         `homeCardRegistry` entry): lossy copies, formats that reopen elsewhere, and its
         Export menus. A Save As format the editor's list marks `export: true` or `lossy`
-        (Sheets' `.csv`, Docs' `.md`, Image's `.ico`, the 3D editor's `.obj`) is an export.
+        (Sheets' `.csv`, Docs' `.md`, Image's `.ico`, the 3D editor's `.obj`, Code & Text's data
+        and subtitle conversions) is an export. Rule (owner decision, 2026-11-25): a format
+        that a conversion can lose data in is an export, and its in-place save (the opened
+        file of that format saved back) is not listed separately under Saves: Code & Text's
+        `.json .yaml .toml .xml .csv .srt .vtt` are exports only, since each conversion drops
+        comments, value types or cue numbers from some source. The SVG editor's `.svg` stays
+        the one `alsoSaved` exception below: its Save writes the `.svg` losing nothing, and
+        Optimized SVG is a separate, lossy writer of the same extension, so `.svg` is in both
+        lists, on Home's tooltip and on the Knowledge app page alike.
         Bundles written as a `.zip` (picture sets, HyperFrames and Remotion projects, a
         frame sequence) are left out: a list names file formats, and `.zip` is the Archive
         viewer's. Dedicated converters (Batch convert's picture batch, the PDF editor's Make
@@ -914,16 +923,18 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         SVG `.svg`, which drops the model its Save keeps; owner, 2026-11-24); Opens may
         overlap both. Every format listed
         has a real reader or writer: the conversion table (`@gladoffice/platform/conversions`,
-        generated from each editor's Save As and Export lists) for writers, `kindRegistry`,
+        generated from each editor's Save As and Export lists) for writers (a target only for
+        its own extension, such as Code & Text's `tsv` with `from: ["tsv"]`, is the opened
+        file saved in place and writes no other file as that format), `kindRegistry`,
         `openWithChoices` and `imports` for readers; the few writers the table cannot hold
-        (dialog-only exports: the SVG editor's PNG and PDF, the 3D editor's Render image) are
+        (dialog-only exports: the SVG editor's PNG and PDF, the 3D editor's Render image and Export video) are
         named in the test with their reason.
       - Per editor (Alpha):
 
         | Card | Opens | Saves | Exports |
         | --- | --- | --- | --- |
         | Document | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt` | `.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf` | `.pdf .html .png .md .txt .epub` |
-        | Spreadsheet | `.xlsx .xlsm .csv .tsv .xls .ods .xltx .xltm .xlsb .numbers .json` | `.xlsx .xlsm .xls .ods` | `.pdf .csv .tsv .html .json` |
+        | Spreadsheet | `.xlsx .xlsm .csv .tsv .gladsheet .xls .ods .xltx .xltm .xlsb .numbers .json` | `.xlsx .xlsm .gladsheet .xls .ods` | `.pdf .csv .tsv .html .json` |
         | Presentation | `.pptx .glad .pptm .ppsx .ppt .potx .odp .key` | `.pptx .glad .pptm .ppsx .ppt .odp` | `.pdf .html .mp4 .png .jpg .svg .webm .gif .apng .webp .docx` |
         | Design | `.glad .vsdx .vsd .pub` | `.glad` | `.png .jpg .pdf .svg .html .pptx .docx .mp4 .webm .gif .apng .webp` |
         | Website & App | `.glad` | `.glad` | `.html .png .pdf .jpg .svg` |
@@ -931,13 +942,18 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         | PDF | `.pdf` | `.pdf` | `.docx .pptx .xlsx .png .jpg .txt` |
         | Image | the image formats, HEIC, JPEG XL, camera RAW, `.svg` | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga` | `.ico` |
         | SVG Vector | `.svg .lottie .json` | `.svg` | `.png .pdf .svg .json .lottie .mp4 .webm .gif` (`.svg`: Optimized SVG) |
-        | Code & Text | its text formats, `.csv .tsv` | its text formats | `.docx .epub .csv .tsv` |
-        | Music | `.musicxml .gladmusic .mid .mxl .abc` | `.gladmusic` | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png` |
+        | Code & Text | its text formats, `.csv .tsv` | its text formats but the exports | `.docx .epub .json .yaml .toml .xml .csv .srt .vtt` |
+        | Music | `.musicxml .gladmusic .mid .mxl .abc .xml` | `.gladmusic` | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png` |
         | Audio | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v` | `.mp3 .wav .m4a .flac .ogg .opus` | none |
-        | 3D (off in Alpha) | `.glb .gltf .obj .stl` | `.glb` | `.obj .stl .png .jpg .webp` |
+        | 3D (off in Alpha) | `.glb .gltf .obj .stl` | `.glb` | `.obj .stl .png .jpg .webp .mp4 .webm .gif` |
 
         Music saves `.gladmusic` only: an opened MusicXML, MIDI or ABC file becomes a new
         `.gladmusic` song, and those formats are written by Export (`apps/music/src/formats.ts`).
+
+        A viewer (no Home card; its Knowledge app page) opens its kind's extensions, saves
+        nothing and exports what its Save As converts to, plus what its own controls write
+        outside Save As (`alsoExports` on its `kindRegistry` entry): the Video viewer's Save
+        frame as PNG, so it exports `.webm .mp4 .gif .png` (owner decision, 2026-11-25).
     - **Start bubble, Opens**: the card's Opens list.
     - **End bubble, Saves and exports**: the card's Exports, then its Saves (owner
       correction, 2026-11-24: the visible start does not repeat the Opens bubble), each
@@ -2309,7 +2325,12 @@ never shows a download bar`.
   picture's quality (`image/*`), a sound's (`audio/*`), a video's picture and sound
   (`video/*`), a 3D scene's materials, lights, cameras, sliders and animation (`model/*`:
   OBJ and STL from the 3D editor), else a document's formatting. Acceptance: `a lossy
-type's notice names what it loses: text, picture, sound, video or 3D scene`. The chosen format travels in the capture
+type's notice names what it loses: text, picture, sound, video or 3D scene`. A type that
+  also drops the document's macros (`SaveFormat.macros`: a `.docm` as `.odt` or `.md`, an
+  `.xlsm` as `.csv`, a `.pptm` as `.ppt`) shows the macros caution after its own
+  ([conversions.md](conversions.md), 11); the shell keeps the flag when it checks an
+  editor's list (`a format list keeps the macros caution`, `a type that also drops the macros
+shows the macros caution after its own`). The chosen format travels in the capture
   request (`serialize.format`, `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
   that format's extensions, and a picked name with another extension is rejected
   before anything is written (`SaveOptions.extensions`). **Media keep their document**

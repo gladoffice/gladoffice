@@ -73,6 +73,10 @@
       ? (lossyNotices[format.mimeType.split('/')[0]!] ?? notices.lossy)
       : format.notice && notices[format.notice]
   const chosenNotice = $derived(chosenFormat && noticeKey(chosenFormat))
+  // a type that also drops the macros says so after its own caution (conversions.md, 11)
+  const chosenMacros = $derived(
+    !!chosenFormat?.macros && chosenFormat.notice !== 'macros' ? notices.macros : undefined,
+  )
 
   // the Embed fonts row (docs/spec/font-embedding.md, 2): the list and the editor's fonts
   // load when a format that embeds fonts is first chosen, never with the shell
@@ -300,7 +304,10 @@
         >
       </div>
       <p class="save-format-notice" role="status">
-        {chosenNotice ? t(chosenNotice) : ''}
+        {[chosenNotice, chosenMacros]
+          .filter((key) => key !== undefined)
+          .map((key) => t(key))
+          .join(' ')}
       </p>
       {#if fontsRequest && fontsRequest.status !== 'none' && FontEmbedList}
         {@const fonts = fontsRequest}

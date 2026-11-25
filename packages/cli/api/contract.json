@@ -14,6 +14,7 @@
         "bitrate": "value",
         "bits": "value",
         "dry-run": "switch",
+        "fail-on": "value",
         "force": "switch",
         "format": "value",
         "labels": "switch",
@@ -94,6 +95,7 @@
         "design-md": "value",
         "dry-run": "switch",
         "embed-fonts": "value",
+        "fail-on": "value",
         "force": "switch",
         "kind": "value",
         "limit": "value",
@@ -117,6 +119,7 @@
         "comments": "switch",
         "dry-run": "switch",
         "embed-fonts": "value",
+        "fail-on": "value",
         "fields": "switch",
         "force": "switch",
         "full": "switch",
@@ -201,8 +204,16 @@
       "usage": "font read <file> [--part <part>] [--offset n] [--limit n]"
     },
     "gladdoc": {
-      "options": {},
-      "usage": "gladdoc check <file.gladdoc|folder>"
+      "options": {
+        "fail-on": "value"
+      },
+      "usage": "gladdoc check <file.gladdoc|folder> [--fail-on error|warning|info]"
+    },
+    "gladsheet": {
+      "options": {
+        "reviewed": "switch"
+      },
+      "usage": "gladsheet check <file.gladsheet|folder> [--reviewed]"
     },
     "guide": {
       "options": {
@@ -277,6 +288,7 @@
         "chords": "value",
         "dry-run": "switch",
         "end": "value",
+        "fail-on": "value",
         "force": "switch",
         "format": "value",
         "instrument": "value",
@@ -364,6 +376,7 @@
         "cells": "value",
         "cols": "value",
         "dry-run": "switch",
+        "fail-on": "value",
         "force": "switch",
         "formats": "switch",
         "max-rows": "value",
@@ -390,6 +403,7 @@
         "brief": "value",
         "dry-run": "switch",
         "embed-fonts": "value",
+        "fail-on": "value",
         "force": "switch",
         "full": "switch",
         "layouts": "switch",
@@ -933,6 +947,7 @@
     "defined_name_broken",
     "empty-form",
     "empty_heading",
+    "fake_heading",
     "field_not_evaluated",
     "floating",
     "formula_error",
@@ -946,6 +961,7 @@
     "media_size",
     "missing_image",
     "missing_sheet_ref",
+    "mixed_types",
     "motion_camera_kinds",
     "motion_camera_repeat",
     "motion_crossfade",
@@ -989,6 +1005,7 @@
     "schema",
     "silent",
     "slur-open",
+    "text_numbers",
     "toc_stale",
     "trailing-silence",
     "triangles",
@@ -24914,6 +24931,7 @@
     "images_missing",
     "lengthened",
     "lottie_export",
+    "macros_removed",
     "music_deviations",
     "music_missing",
     "native_host_failed",

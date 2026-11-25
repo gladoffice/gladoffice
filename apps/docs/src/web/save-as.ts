@@ -76,12 +76,17 @@ export function docsSaveFormats(
               : options.macros && !macroFormats.has(format)
                 ? 'macros'
                 : undefined
+      // a converter or text type drops the macros too: its own notice, then the macros
+      // caution (docs/spec/conversions.md, 11)
+      const alsoMacros =
+        options.macros && (notice === 'lossy' || notice === 'converter') && format !== source
       const entry: SaveFormat = {
         id: format,
         extensions: [...extensions[format]],
         mimeType: docsMimeType(format),
         ...(notice ? { notice } : {}),
         ...(fontFormats.has(format) ? { fonts: true as const } : {}),
+        ...(alsoMacros ? { macros: true as const } : {}),
         // a text type cannot hold the whole document: it is written as a copy and the tab
         // keeps its own (docs/spec/shell.md, Save as type › A lossy Save As writes a copy)
         ...(format !== source && textFormats.has(format) ? { export: true as const } : {}),
@@ -209,51 +214,28 @@ function plainText(document: JSONContent): DocsEncoded {
   }
 }
 
-const VBA_PROJECT = 'http://schemas.microsoft.com/office/2006/relationships/vbaProject'
-const VBA_CONTENT = 'application/vnd.ms-office.vbaProject'
-
 /**
  * A Word package as another family: the main content type changes, and a family
- * without macros loses the VBA project, its relationships and content types.
+ * without macros loses the VBA project, its relationships and content types (the one
+ * `dropMacros` Sheets and the CLI use too, docs/spec/gladsheet.md, Macros).
  */
-async function repackage(bytes: Uint8Array, target: DocsFamily): Promise<DocsEncoded> {
+async function repackage(source: Uint8Array, target: DocsFamily): Promise<DocsEncoded> {
+  const diagnostics: MarkdownDiagnostic[] = []
+  let bytes = source
+  if (!macroFormats.has(target)) {
+    const { dropMacros, hasMacros } = await import('@gladoffice/ooxml-repair')
+    if (hasMacros(source)) {
+      bytes = await dropMacros(source)
+      diagnostics.push({ code: 'macros-removed', path: 'word/vbaProject.bin', severity: 'warning' })
+    }
+  }
   const zip = await JSZip.loadAsync(bytes)
   const types = await xmlPart(zip, '[Content_Types].xml')
   const overrides = [...types.document.getElementsByTagNameNS('*', 'Override')]
   const main = overrides.find((node) => node.getAttribute('PartName') === '/word/document.xml')
   if (!main) throw new DocsFormatError('The document has no main part.', 'appDocsInvalidPackage')
-  let changed = main.getAttribute('ContentType') !== docsMainContentType(target)
+  const changed = main.getAttribute('ContentType') !== docsMainContentType(target)
   main.setAttribute('ContentType', docsMainContentType(target))
-  const diagnostics: MarkdownDiagnostic[] = []
-  // a package without document relationships has no VBA project to drop
-  if (!macroFormats.has(target) && zip.file('word/_rels/document.xml.rels')) {
-    const rels = await xmlPart(zip, 'word/_rels/document.xml.rels')
-    const removed = new Set<string>()
-    for (const relationship of [...rels.document.getElementsByTagNameNS('*', 'Relationship')]) {
-      if (relationship.getAttribute('Type') !== VBA_PROJECT) continue
-      const part = resolvePart('word/', relationship.getAttribute('Target') ?? '')
-      relationship.remove()
-      removed.add(part)
-      const partRels = part.replace(/([^/]+)$/, '_rels/$1.rels')
-      if (zip.file(partRels)) {
-        const nested = await xmlPart(zip, partRels)
-        for (const child of nested.document.getElementsByTagNameNS('*', 'Relationship'))
-          removed.add(resolvePart(part.replace(/[^/]+$/, ''), child.getAttribute('Target') ?? ''))
-        removed.add(partRels)
-      }
-    }
-    if (removed.size) {
-      changed = true
-      for (const part of removed) zip.remove(part)
-      for (const node of overrides)
-        if (removed.has((node.getAttribute('PartName') ?? '').replace(/^\//, ''))) node.remove()
-      const binaries = Object.keys(zip.files).some((name) => /\.bin$/i.test(name))
-      for (const node of [...types.document.getElementsByTagNameNS('*', 'Default')])
-        if (node.getAttribute('ContentType') === VBA_CONTENT && !binaries) node.remove()
-      zip.file('word/_rels/document.xml.rels', rels.serialize())
-      diagnostics.push({ code: 'macros-removed', path: 'word/vbaProject.bin', severity: 'warning' })
-    }
-  }
   if (!changed) return { bytes, diagnostics }
   zip.file('[Content_Types].xml', types.serialize())
   return {
@@ -276,14 +258,4 @@ async function xmlPart(zip: JSZip, path: string) {
     serialize: () =>
       prolog + new XMLSerializer().serializeToString(document).replace(/^<\?xml[^>]*\?>\s*/, ''),
   }
-}
-
-function resolvePart(base: string, target: string): string {
-  const parts = (target.startsWith('/') ? target.slice(1) : base + target).split('/')
-  const resolved: string[] = []
-  for (const part of parts) {
-    if (part === '..') resolved.pop()
-    else if (part && part !== '.') resolved.push(part)
-  }
-  return resolved.join('/')
 }

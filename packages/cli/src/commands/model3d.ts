@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { BATCH_OPTIONS } from '../batch'
 import type { CommandDef } from '../registry'
+import { FAIL_ON_OPTION } from '../check'
 
 export const model3dCommand: CommandDef = {
   name: 'model3d',
@@ -9,6 +10,7 @@ export const model3dCommand: CommandDef = {
   usage:
     'model3d read <file.glb> [--node id] [--keys id] [--limit n] | model3d apply <file.glb> --ops <file|-> [--dry-run] [--out <file.glb>] [--force] | model3d check <file.glb> | model3d create --out <file.glb> [--ops <file|->] [--force] | model3d search <query> [--category c] [--limit n]',
   options: [
+    FAIL_ON_OPTION,
     { name: 'node', value: 'id', description: 'read: only this node and its children' },
     {
       name: 'keys',
