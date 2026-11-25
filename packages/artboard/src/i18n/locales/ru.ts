@@ -2982,4 +2982,12 @@ export default {
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Некоторые шрифты можно внедрять только для просмотра, а некоторые нельзя внедрять совсем. В таких случаях Word и PowerPoint могут открыть файл только для чтения или не использовать шрифт.',
   'Only the characters used': 'Только используемые символы',
+  'Info|document properties': 'Info|document properties',
+  'Title|document properties': 'Title|document properties',
+  'Author|document properties': 'Author|document properties',
+  'Subject|document properties': 'Subject|document properties',
+  'Keywords|document properties': 'Keywords|document properties',
+  'Category|document properties': 'Category|document properties',
+  'Comments|document properties': 'Comments|document properties',
+  'Company|document properties': 'Company|document properties',
 } satisfies Record<MessageKey, string>

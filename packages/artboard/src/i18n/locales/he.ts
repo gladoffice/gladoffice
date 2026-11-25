@@ -2894,4 +2894,12 @@ export default {
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'גופנים מסוימים מאפשרים הטבעה לצפייה בלבד או אינם מאפשרים הטבעה כלל. במקרים כאלה Word ו־PowerPoint עשויים לפתוח את הקובץ לקריאה בלבד או לא להשתמש בגופן.',
   'Only the characters used': 'רק התווים שבשימוש',
+  'Info|document properties': 'Info|document properties',
+  'Title|document properties': 'Title|document properties',
+  'Author|document properties': 'Author|document properties',
+  'Subject|document properties': 'Subject|document properties',
+  'Keywords|document properties': 'Keywords|document properties',
+  'Category|document properties': 'Category|document properties',
+  'Comments|document properties': 'Comments|document properties',
+  'Company|document properties': 'Company|document properties',
 } satisfies Record<MessageKey, string>

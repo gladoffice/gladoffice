@@ -30,6 +30,7 @@ describe('document Info', () => {
     for (const bytes of [hiddenDocx(), hiddenXlsx(), hiddenPptx()]) {
       expect(readDocInfo(bytes)).toEqual(HELD)
       expect(readDocInfo(parts(bytes))).toEqual(HELD)
+      expect(readDocInfo(new Map(Object.entries(parts(bytes))))).toEqual(HELD)
     }
   })
 

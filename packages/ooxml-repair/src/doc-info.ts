@@ -81,14 +81,18 @@ function entries(bytes: Uint8Array, names: Set<string>): Parts {
 }
 
 /**
- * The Info of a docx, xlsx or pptx (any variant), from its bytes or its unzipped parts;
+ * The Info of a docx, xlsx or pptx (any variant), from its bytes or its unzipped parts (an
+ * object or a map);
  * `{}` for a package without properties or bytes that are not a package.
  */
-export function readDocInfo(source: Uint8Array | Parts): DocInfo {
+export function readDocInfo(source: Uint8Array | Parts | Map<string, Uint8Array>): DocInfo {
   const get =
     source instanceof Uint8Array
       ? (names: string[]) => entries(source, new Set(names))
-      : (names: string[]) => Object.fromEntries(names.map((n) => [n, source[n]!]))
+      : (names: string[]) =>
+          Object.fromEntries(
+            names.map((n) => [n, source instanceof Map ? source.get(n)! : source[n]!]),
+          )
   const places = propertyParts(text(get(['_rels/.rels'])['_rels/.rels']))
   const wanted = [places.core, places.app].filter((n): n is string => !!n)
   const parts = wanted.length ? get(wanted) : {}

@@ -3019,4 +3019,12 @@ export default {
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Certaines polices ne peuvent être incorporées que pour la consultation, ou pas du tout. Word et PowerPoint peuvent alors ouvrir le fichier en lecture seule ou ne pas utiliser la police.',
   'Only the characters used': 'Uniquement les caractères utilisés',
+  'Info|document properties': 'Info|document properties',
+  'Title|document properties': 'Title|document properties',
+  'Author|document properties': 'Author|document properties',
+  'Subject|document properties': 'Subject|document properties',
+  'Keywords|document properties': 'Keywords|document properties',
+  'Category|document properties': 'Category|document properties',
+  'Comments|document properties': 'Comments|document properties',
+  'Company|document properties': 'Company|document properties',
 } satisfies Record<MessageKey, string>
