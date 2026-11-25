@@ -27,6 +27,9 @@ const score = (tracks: [string, InstrumentPreset][]): MusicDoc => {
   }
 }
 
+/** the authors of pieces that replaced a re-orchestrated piece (M1, Duet) */
+const REPLACED_BY = new Set(['GPT 6.2 Astra max', 'Opus 5.5'])
+
 describe('track names after re-orchestration', () => {
   it('a track is renamed when its name mentions an instrument its preset is not', () => {
     // the owner's examples: low strings on a finger bass, a felt kick on a cajón
@@ -125,9 +128,9 @@ describe('track names after re-orchestration', () => {
     expect(byPiece.size).toBe(657)
     for (const [id, renamed] of byPiece) {
       const text = readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`), 'utf8')
-      // M1 (2026-11-19) replaced these pieces with new ones written at their final instruments:
-      // the record describes the pieces they replaced
-      if (parseMusicFile(text).meta.composer === 'GPT 6.2 Astra max') continue
+      // M1 (2026-11-19) and Duet (2026-11-25, corporate-01 by Opus 5.5) replaced these pieces with
+      // new ones written at their final instruments: the record describes the pieces they replaced
+      if (REPLACED_BY.has(parseMusicFile(text).meta.composer ?? '')) continue
       const old = renameInFile(
         text,
         renamed.map(([, , track, from, to, preset]) => ({

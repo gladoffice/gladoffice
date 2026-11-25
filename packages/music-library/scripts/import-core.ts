@@ -36,6 +36,8 @@ export interface PieceReport {
   ok?: boolean
   warnings?: unknown[]
   clippedSamples?: number
+  /** Duet's reports keep the render's clipped-sample count here (spec, Duet) */
+  level?: { clippedSamples?: number }
 }
 export interface StyleDefinition {
   id: string
@@ -53,7 +55,8 @@ export function gateReason(
   if (!report) return { reason: 'no report' }
   if (!report.ok) return { reason: 'report not ok' }
   if (report.warnings?.length) return { reason: `${report.warnings.length} warnings` }
-  if (report.clippedSamples !== 0) return { reason: `clipped samples: ${report.clippedSamples}` }
+  const clipped = report.clippedSamples ?? report.level?.clippedSamples
+  if (clipped !== 0) return { reason: `clipped samples: ${clipped}` }
   if (!meta?.name?.trim()) return { reason: 'no name' }
   if (text === undefined) return { reason: 'no score' }
   let doc: MusicDoc

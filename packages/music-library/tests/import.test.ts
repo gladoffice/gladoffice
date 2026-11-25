@@ -269,4 +269,46 @@ describe('import', () => {
     const taken = [{ ...added[1]!, meta: { ...added[1]!.meta, name: 'rain ' } }]
     expect(() => addPieces(index, library, taken, definitions)).toThrow(/"rain" is taken/i)
   })
+
+  it("import reads Duet's report, names a piece's author from its MODEL and replaces a piece of the same id", () => {
+    // Duet's reports keep the render's clipped-sample count in `level`
+    const duet = { ok: true, warnings: [], level: { clippedSamples: 0, peakDb: -1.3 } }
+    const good = text(score(tune))
+    expect(gateReason(duet, meta, good)).toHaveProperty('doc')
+    expect(gateReason({ ...duet, level: { clippedSamples: 2 } }, meta, good)).toEqual({
+      reason: 'clipped samples: 2',
+    })
+    expect(gateReason({ ok: true, warnings: [] }, meta, good)).toEqual({
+      reason: 'clipped samples: undefined',
+    })
+    // any model name is taken; the delivery's own composer never reaches the library
+    expect(authorName('opus-5.5\n')).toBe('Opus 5.5')
+    expect(authorName('fable-5.2')).toBe('Fable 5.2')
+    const doc = { ...score(tune), meta: { title: 'Song', composer: 'Fable 5.2' } }
+    expect(parseMusicFile(libraryFile(doc, 'Song', authorName('opus-5.5'))).meta.composer).toBe(
+      'Opus 5.5',
+    )
+    // a piece of the same id replaces the library's: its name stays free for it, and the
+    // author list follows
+    const lofi = { id: 'lofi', name: 'Lo-fi', group: 'background' }
+    const index = {
+      catalog: {
+        authors: ['GPT 6.2 Astra max'],
+        styles: [styleEntry(lofi)],
+        pieces: [pieceEntry(score(otherTune), meta, 0, 100)],
+      },
+      descriptions: { 'lofi-01': 'A song.' },
+    }
+    const added = [
+      { meta, doc: score(tune, ['F', 'Dm', 'Bb', 'C']), author: authorName('opus-5.5') },
+    ]
+    const result = addPieces(index, () => score(otherTune), added, new Map([['lofi', lofi]]))
+    expect(result.dropped).toEqual([])
+    expect(result.files.map((file) => file.id)).toEqual(['lofi-01'])
+    const { authors, pieces } = result.catalog
+    expect(pieces.map((piece) => [piece.id, piece.name, authors[piece.author]])).toEqual([
+      ['lofi-01', 'Song', 'Opus 5.5'],
+    ])
+    expect(authors).toEqual(['GPT 6.2 Astra max', 'Opus 5.5'])
+  })
 })

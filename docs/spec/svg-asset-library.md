@@ -162,7 +162,11 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   section 6). A side-view humanoid ships `walk-contact` and `walk-passing` and may add
   one more; a side-view quadruped ships `trot-reach` and `trot-passing`. Front views ship
   `wave` (humanoid). Others ship none (`{}`).
-- `author`: the model and effort that drew it.
+- `author`: the model and effort that drew it. A drawing by two models names both
+  (`Fable 5.2 + Opus 5.5`). The checker takes any non-empty text and the import keeps it, so
+  no list of authors needs extending when a new model draws (owner decision, 2026-11-25: Duet's
+  first delivery, FS1, arrived as `Claude`; it was written `Fable 5.2`, `Fable 5.2 + Opus 5.5`
+  or, for the bard Opus drew from scratch, `Opus 5.5`, before import).
 - `start` (optional; owner, 2026-11-18, Dot's R1 report): `"empty"` declares that the
   asset's animation starts from nothing, on purpose: a draw-on, reveal or unrolling asset
   (a check mark drawn on, a cross, an arrow drawn along its arc). Only for `rig: "parts"`,
@@ -199,6 +203,23 @@ draws correctly anywhere without any tooling.
   one undo step.
 - A ground shadow under a subject uses the `outline` swatch (or `ground`) with
   `opacity`, never pure black.
+- **An id says what it holds** (owner decision, 2026-11-25, FS1 review). A swatch is named for
+  the material it colours: a figure with no metal has no `metal` swatch (the bard's buckle,
+  buttons and brooch are horn: `horn`), and a figure whose tunic and breeches are dyed leather
+  has no `cloth` swatch for them (the blacksmith's and the dwarf's: `jerkin`). A delivery that
+  reuses an id for another material is renamed on import, id by id, in the metadata and on
+  every element and gradient stop that names it; the colours and every binding stay, so
+  recolouring by swatch (above) works as before. A template that recoloured the old id would
+  need the new one; none did for these three.
+  **The rule conflict, for the owner.** The drawing package's rule 15 asks skin, cloth, leather
+  and metal to differ by at least 30 L*, and its body-fill range is L* 8–95. Four materials
+  30 apart need 90 L*; the range gives 87 (about 86 once each base keeps its shade and light
+  tones inside it), so the closest pair can be 28 or 29 at best, and every
+  shaded-game delivery that kept all four swatch ids made one material look like another
+  (cloth as leather, metal as horn) to meet it. A later version of the rule should say either
+  a closest pair of 28 L* for four materials, or at most three of the four on a figure; the
+  checker does not measure rule 15 (`value-spread` is per material), so nothing here changes
+  until the owner decides.
 
 ## 4. Styles
 
@@ -514,6 +535,12 @@ animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
 
 - Extra bones (`x-…`) hang from any bone: hair, a ponytail, a cape, a scarf, a sword, wings
   on a quadruped dragon. Motions leave them at rest; the editor lets a user key them.
+  **One exception, a ball or wheel on the ground** (owner decision, 2026-11-25, the soccer
+  player's ball): an extra bone that hangs from the rig's root and whose id has the word `ball`
+  or `wheel` (`x-ball`, `x-front-wheel`) rolls while a travelling motion moves the root: it
+  turns clockwise by the travel divided by its radius, the distance from its pivot (the
+  centre) to its tip (a point on the rim), so the prop rolls and no longer slides. Its parent,
+  pivot and tip are the whole contract; there is no new field.
 - **Held props** (P1 review, 2026-11-16: the knight's sword swung forward like a lance in
   the walk): a prop held in a hand (`x-` bone on `hand-l`/`hand-r`) turns with the arm in
   every motion. A long one (more than 1.5 forearms: a sword, a staff, a spear) on a walking
@@ -545,7 +572,9 @@ animals-dog-trot-flat-cut.svg`) ships per-asset overrides for the poses it uses.
   rounded-cartoon heads of a third of H or more (2–3 heads: crotch and wrist 0.25–0.33 H,
   shoulder 0.50–0.65, elbow 0.38–0.48, fingertip 0.20–0.28, hip 0.28–0.36, knee
   0.12–0.17); shaded-game is **heroic, 6–7 heads** (head 0.143–0.167 H; the head share is
-  itself a landmark, so a 5.6-head knight warns).
+  itself a landmark, so a 5.6-head knight warns). Heroic 6–7 heads is for human heroes: a
+  species that is short by nature, the dwarf (size class `character-small`), keeps its 4–4.5
+  heads (owner decision, 2026-11-25: `people-dwarf-warrior-shaded-game` is 4.2 heads, not 6–7).
 - **Hands and shoulders** (owner, 2026-11-17, the "looks long-armed" review; warnings,
   fantasy classes exempt): a hand (wrist to fingertips, as drawn) is about 0.75–0.85 × the
   head's height in realistic figures, the palm in proportion (`hand-size`: 0.4–0.95 as
@@ -818,8 +847,15 @@ Part positions (section 2) of a `parts` asset:
   pivot), `scale`, `scaleX`, `scaleY` (about the pivot). Children follow down the bone
   tree; a vehicle's wheels stay planted (section 6, Construction). Opacity, fade and
   draw-on positions are not geometry: the drawer keeps or leaves out the shapes.
-- `--part-position` checks a file as a part position (a posed copy with its geometry
-  written out), not as a deliverable. Every rule applies as usual, except that for an asset
+- `--part-position` checks a file as a part position (a posed copy), not as a deliverable:
+  the copy `--part … --out` writes (a `transform="matrix(…)"` on each moved bone group) or one
+  with its geometry written out. In this mode only, a `matrix(…)` transform on a bone group is
+  accepted and the shapes inside are measured where it puts them (`bounds`, `ground`,
+  `padding`…); any other transform, on a shape or a group that is no bone group, is still the
+  `transform` error, and the file itself (the setup) never carries one (owner decision,
+  2026-11-25: the review of Duet's first delivery found `--part … --out` writing a file its own
+  `--part-position` refused). The file's name must still be the asset's id (`[id]`): write each
+  position to its own folder, `--out pos/<position>/<id>.svg`. Every rule applies as usual, except that for an asset
   with `"start": "empty"` the rules that need a drawing are skipped: `empty`, `padding`,
   mono-line's "nothing is stroked" and the unused-swatch warnings. So a blank or nearly
   blank start is accepted only where the asset declares it, and the asset checked without
@@ -968,7 +1004,8 @@ document opened from an asset (section 11):
   flipped in the same step.
 - Written: a rotation track per rig bone outside the IK chains, `y` (and `x`) tracks of
   lifted bones (and of the bone the legs hang from when it comes down), `x` and `y` tracks of the IK targets, and the root's `x` when it travels;
-  extra bones (`x-…`) are left alone. Keys in the motion's time span on those tracks are
+  extra bones (`x-…`) are left alone, except a ball or wheel on the root (section 6, Extra bones
+  and other creatures), whose rotation track rolls it with the travel. Keys in the motion's time span on those tracks are
   replaced; samples a straight line between neighbours reproduces within 0.1° or 0.1
   units are dropped. Linear easing between the kept keys.
 - The whole application is **one undo step**.
@@ -1789,6 +1826,7 @@ pixel tile at a whole scale`.
 - `a part position may be blank only when the asset declares start: "empty"`
 - `an aircraft may leave the ground only in a part position its hints declare as take-off, flight or retract`
 - `a grounded root may leave or rock on the ground only in a part position that moves it by its own translateY or rotate hint`
+- `a file written by --part passes --part-position; the transform is read, not waved through`
 - `a joint hidden at rest but open at the range extremes warns (rom-sweep)`
 
 `tools/svg-assets/tests/joint-audit.test.mjs` (`node --test`; fixtures in
@@ -1822,6 +1860,7 @@ The motion library (`apps/svg/src/library/motion.test.ts`,
 - `every motion of both rigs applies at the playhead and gives finite poses`
 - `sit keeps the dog's paws planted with its own values`
 - `a motion that bends a limb the other way flips its IK bend`
+- `a ball or wheel on the root rolls with the travel instead of sliding with it`
 - `applying a motion is one undo step at the playhead`
 - `the Motion menu applies a motion at the playhead in one undo step`
 - `offers no Motion menu without a standard rig`

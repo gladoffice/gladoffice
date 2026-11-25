@@ -307,6 +307,13 @@ export function applyMatrix(m, x, y) {
   return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]
 }
 
+/** The matrix of a `transform="matrix(a b c d e f)"` value, or null for any other transform. */
+export function parseMatrix(value) {
+  const found = /^\s*matrix\(([^)]*)\)\s*$/.exec(String(value))
+  const values = found ? numbers(found[1]) : []
+  return values.length === 6 && values.every(Number.isFinite) ? values : null
+}
+
 /** The direction from (x1, y1) to (x2, y2) in degrees, clockwise from +x (y down). */
 export function direction(x1, y1, x2, y2) {
   return (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI
@@ -359,4 +366,11 @@ export function shapePoints(element) {
     default:
       return []
   }
+}
+
+/** The geometry box of a shape after the matrix `m` (curves and round shapes sampled). */
+export function transformedBox(element, m) {
+  const box = emptyBox()
+  for (const [x, y] of shapePoints(element)) addPoint(box, ...applyMatrix(m, x, y))
+  return box
 }

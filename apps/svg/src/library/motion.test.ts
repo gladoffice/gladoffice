@@ -297,6 +297,29 @@ describe('motion library', () => {
     expect(bend(applied(front, 'wave'))).toBe(-bend(front))
   })
 
+  it('a ball or wheel on the root rolls with the travel instead of sliding with it', () => {
+    // A ball (radius 40, pivot at its centre, tip on the rim) and a bag, both hung from the root.
+    const extra = (id: string, cx: number) =>
+      `<g data-gladoffice-bone="${id}"><circle cx="${cx}" cy="900" r="40" fill="#E47869" data-gladoffice-swatch="accent"/></g>`
+    const bone = (id: string, cx: number) =>
+      `"${id}":{"parent":"root","pivot":[${cx},900],"tip":[${cx + 40},900]}`
+    const text = PERSON.replace(
+      '"bones":{',
+      `"bones":{${bone('x-ball', 700)},${bone('x-bag', 800)},`,
+    ).replace('</svg>', `${extra('x-ball', 700)}${extra('x-bag', 800)}</svg>`)
+    const project = applied(open(text), 'walk')
+    const travel = rootTravel(project)!
+    const rotation = (id: string, t: number) => poseAt(project, t)[id].rotation
+    for (const t of [project.duration / 4, project.duration / 2, project.duration]) {
+      expect(travel(t)).toBeGreaterThan(0)
+      // distance ÷ radius, clockwise (a positive rotation)
+      expect(rotation('x-ball', t)).toBeCloseTo(((travel(t) / 40) * 180) / Math.PI, 0)
+      // any other extra bone is left alone
+      expect(rotation('x-bag', t)).toBe(0)
+    }
+    expect(applied(open(text), 'idle').tracks.some((t) => t.boneId === 'x-ball')).toBe(false)
+  })
+
   it('applying a motion is one undo step at the playhead', () => {
     const editor = new Editor()
     editor.document.replaceProject(open(PERSON), true)
