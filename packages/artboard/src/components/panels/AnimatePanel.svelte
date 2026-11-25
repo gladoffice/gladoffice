@@ -379,7 +379,7 @@
         {#if steps.length > 0}
           <button
             type="button"
-            onclick={() => previewOnCanvas(withSimulatedScroll(timeline, editor.doc.height))}
+            onclick={() => previewOnCanvas(withSimulatedScroll(timeline, editor.doc.height), true)}
             class="preview-page"
           >
             <Icon icon={Play} size={12} />

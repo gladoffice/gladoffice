@@ -850,7 +850,8 @@ drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
   as one (a camera).
 - **Extras** (docs/spec/motion/custom-motion-extras.md): `params.origin` (`"x y"` in % of the
   box) is the pivot (`"0 100"` a lid's hinge, `"50 -40"` a swing's hook); `rx`, `ry`, `sx`,
-  `sy` keyframes flip and squash; `params.add: true` with `noise` (px), `noiseTurn` (degrees),
+  `sy` keyframes flip and squash, and `perspective` (px 200-20000, rest 1600) is the depth a
+  turn is drawn in (600-900 for a card flip or a tilted entrance close to the eye); `params.add: true` with `noise` (px), `noiseTurn` (degrees),
   `noiseHz` adds a seeded handheld drift on top of the other steps (an end card that stays
   alive); a `path` with `params.orient: true` (and `facing`) faces its flight; eases
   `spring(ζ,ω)`, `back(s)`, `elastic(n)` for the few landings that bounce.
@@ -863,6 +864,19 @@ drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
   `clipShape` (the same shapes). `blend` (`screen` for light leaks and glows, `multiply` for
   duotones, `overlay`, `soft-light` …) goes on an element, not a group, and never inside a
   clipped or animated group (the validator warns).
+- **3D moments in decks** (custom-motion-extras.md 12.5): a card flip, a tilted entrance or a
+  title turning in is a Custom motion step on the ordinary text, picture or shape, e.g.
+  `{"effect":"keyframes","duration":900,"trigger":"auto","order":2,"params":{"kf":"[{\"offset\":0,\"ry\":-75,\"perspective\":800,\"opacity\":0,\"ease\":\"settle\"},{\"offset\":0.35,\"opacity\":1},{\"offset\":1,\"ry\":0,\"perspective\":800}]","origin":"0 50"}}`;
+  depth parallax is the page camera's `depth-parallax` on the elements' `depth`. PowerPoint
+  plays them flat. A few strong moments a deck, never on every element.
+- **Light fields in decks, designs and websites** (docs/spec/editors/design-objects.md, Light
+  fields): a `lightfield` element (its `field` as in docs/spec/video.md 14) is a glowing
+  hero or cover ground that plays live in Present and the exported HTML from when the page
+  shows, and is its `still` moment in PowerPoint, PDF and thumbnails. Give it the whole page
+  (its box clips the light with a hard edge), put it above the grounds and below the text,
+  set `still` to the settled moment, keep strands `count × points` at most about 9 000 and
+  dust at most about 3 000 (it draws live, full screen), one a page on two or three pages.
+  No `poster`: the editor draws it.
 - **One entrance per element.** A second entrance waits at its first frame, which is usually
   invisible: the element disappears until that entrance starts. (A `light-sweep` after a
   `blur-in` hid a product for a second.) Do the extra motion with keyframes, or put the second

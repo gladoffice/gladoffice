@@ -447,3 +447,61 @@ turns a page address into a player address.
   `the embed frame runs a previewed snippet with https scripts and no isolation`; `an embed loads nothing until Preview` (E2E,
   Chromium: no request to the embed's host until Preview, then the frame loads, and the
   exported HTML has a lazy iframe in a responsive wrapper).
+
+### Light fields (Slides, Design, Website & App; owner request, 2026-11-25)
+
+The video's light field (docs/spec/video.md, 14: `type: 'lightfield'`, glowing strands, dust
+and glows in 3D, data only, drawn on Canvas 2D) as a glowing hero or cover ground in the
+other kinds: the same element, the same field, the same drawing. A template, a paste or a
+file brings one; adding one stays the video ops' (no new menu, control or op here).
+
+- **Where it plays.** Live, its clock 0 when the page shows: in Present and the presenter
+  view (both windows; `provideLiveLightFields`, given the show's motion level), on the editing
+  canvas while the Animate panel's page preview runs (the preview lasts at least until the
+  page's light fields have played their keys, at most 8 s), and in the exported HTML deck,
+  page, website and app. Everywhere else (the editing canvas otherwise, thumbnails, the
+  template gallery, PNG, JPEG, PDF, SVG, print, PPTX) it is its `still` moment, as video.md 14
+  Picture says: PowerPoint gets the poster the editor drew, a page drawn without the editor
+  draws the still moment itself.
+- **The live drawing** (`lightfield/play.ts` `playField`): a canvas over the element, sized
+  to the element's box on screen times the device pixel ratio, at most 1280 px a side (a
+  full-screen field stays light; its light is soft), drawn with `drawField` at the moment's
+  ms on every animation frame after its targets are sampled. A frame that takes over 40 ms
+  three times in a row lowers the resolution by a fifth, down to 35 % of it, so a slow
+  machine keeps a smooth show instead of a sharp one. The element's picture stays under the
+  canvas until the first frame is drawn, then is hidden (a see-through field otherwise shows
+  its still moment under every frame). The drawing and the sampler load with `import()` on
+  the first live field. Leaving the page, the end of the preview or of the show stops it.
+- **Reduced motion.** Under a motion level other than full (the viewer's
+  `prefers-reduced-motion`, a website's motion policy) it draws its `still` moment once and
+  never animates.
+- **The HTML export** (`export/html/`): each light field's node carries its field as
+  `data-field` (the field read through `sanitizeField`, written as an attribute value, so a
+  file's text never becomes markup or script), and a page that has one carries the light
+  field runtime once: `lightfield/runtime.ts` (the drawing, the sampler and `playField`,
+  nothing else) bundled into one self-contained script, `lightfield/runtime.gen.js`, made by
+  `tools/build-lightfield-runtime.mjs` and checked in. The export loads its text only for a
+  document that has a light field (a `?raw` import, lazy). On the page it starts each field
+  when its node comes into view (IntersectionObserver) and stops it when it leaves, so a
+  deck's slide starts its light when it is shown and every time it is shown again. Under the
+  export's reduced motion (`MOTION` not full) it draws the still moment once. The website
+  folder carries it in `js/site.js` with the page's other scripts. No third-party code: the
+  runtime is our drawing, about 19 KB gzipped (44 KB minified); the app's font loader is
+  left out of it (the export's fonts are its own `@font-face` rules).
+- **Cost.** Templates keep a field light for live drawing: strands `count × points` at most
+  about 9 000 a field and dust at most about 3 000 specks (AUTHORING.md, 3D moments in
+  decks); the validator's caps are the video's (video.md 14, Safety).
+
+Acceptance (`packages/artboard/src/lightfield/play.test.ts`): `a light field plays from its
+clock's start at the canvas's size, capped at 1280 px`, `the picture under the canvas is
+hidden from the first frame`, `reduced motion draws the still moment once`, `a slow
+drawing lowers the resolution`, `stop ends the loop`; (`lightfield/live.test.ts`) `a light
+field is live in the show and in the page preview, and its picture on the editing canvas`;
+(`components/panels/animate/canvasPreview.test.ts`) `the page preview plays the light fields
+on the canvas until their keys have played`; (`export/html/lightfield.test.ts`) `an exported
+page with a light field carries its field and the runtime; one without carries neither`,
+`a light field's data in the export is sanitized and escaped`, `the runtime starts a field
+when it comes into view and draws the still under reduced motion`;
+(`tools/tests/lightfield-runtime.test.mjs`) `the runtime is built from the current sources`;
+E2E (`e2e/web/slides-lightfield.spec.ts`, Chromium): `a light field
+animates in Present and in the exported website`.

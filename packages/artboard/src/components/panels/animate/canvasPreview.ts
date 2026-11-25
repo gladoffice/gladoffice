@@ -8,30 +8,45 @@ import { pageContext, previewTimeline, type Timeline } from '../../../animation/
 import { motionLevel, reduceTimeline } from '../../../animation/reduce'
 import { editor, findElement } from '../../../store/editorStore.svelte'
 import type { ElementAnimation } from '../../../types'
+import { lightFieldUi, previewFieldsMs } from '../../../lightfield/live.svelte'
 
 export function canvasPreview() {
   /** the preview playing on the canvas: a new preview, or closing the pane, ends it */
   let stopPreview: (() => void) | null = null
 
-  /** play a timeline on the canvas (the editor's own page view), then settle */
-  function previewOnCanvas(timeline: Timeline) {
+  /**
+   * play a timeline on the canvas (the editor's own page view), then settle; the page's
+   * preview (`fields`) also plays its light fields until they have played their keys
+   * (docs/spec/editors/design-objects.md, Light fields)
+   */
+  function previewOnCanvas(timeline: Timeline, fields = false) {
     stopPreview?.()
     const root = document.querySelector<HTMLElement>('.artboard-viewport')
     if (!root) return
     const player = artboardPlayer(root, reduceTimeline(timeline, motionLevel()), livePieces)
+    const fieldsMs = fields ? previewFieldsMs(editor.page) : 0
+    const started = Date.now()
     let timer: ReturnType<typeof setTimeout> | undefined
     const stop = () => {
       if (stopPreview !== stop) return
       stopPreview = null
       clearTimeout(timer)
       player.cancel()
+      if (fieldsMs) lightFieldUi.preview = false
     }
     stopPreview = stop
+    if (fieldsMs) lightFieldUi.preview = true
+    // the steps are done: the light fields may still be playing their keys
+    const settle = () => {
+      const left = fieldsMs - (Date.now() - started)
+      if (left > 0) timer = setTimeout(stop, left)
+      else stop()
+    }
     player.reset()
     void player.playAuto().then(() => {
       const step = () => {
         if (stopPreview !== stop) return
-        timer = setTimeout(player.next() ? step : stop, 900)
+        timer = setTimeout(player.next() ? step : settle, 900)
       }
       step()
     })

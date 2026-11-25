@@ -31,6 +31,10 @@ const FIELDS: Record<KeyframeProp, [string, string]> = {
   skewY: ['a shear along y, degrees', '{"offset":0.3,"skewY":6}'],
   rx: ['a 3-D turn about the x axis in perspective, degrees', '{"offset":0,"rx":70}'],
   ry: ['a 3-D turn about the y axis (a card flip at 180), degrees', '{"offset":1,"ry":180}'],
+  perspective: [
+    'the depth in px rx and ry turn in: small is strong (600 a card close to the eye), large nearly flat; nothing without rx or ry',
+    '{"offset":0,"ry":-70,"perspective":700}',
+  ],
   sx: ['a factor on the width alone (a squash)', '{"offset":0.9,"sx":1.15,"sy":0.85}'],
   sy: ['a factor on the height alone (a stretch)', '{"offset":0.2,"sx":0.9,"sy":1.1}'],
   brightness: ['its own grade, CSS brightness()', '{"offset":0,"brightness":2}'],

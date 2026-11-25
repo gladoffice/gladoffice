@@ -80,6 +80,21 @@ and the HyperFrames writer. The Remotion writer lists what it lists today (13).
   writes them (rx, ry in `transform`, sx, sy in `scale`), the video export draws them (a
   3-D turn flattened, as it draws every turn), `frameCss` writes `sx` and `sy` in `scale` (it
   wrote only `scale` and `squash`) and the HyperFrames writer carries them.
+- `perspective` (owner request, 2026-11-25: 3D moments in decks on ordinary text, pictures
+  and shapes): the distance in px from the viewer to the element's plane that `rx` and `ry`
+  turn in, 200–20000, rest 1600 (the depth every turn had before), interpolated as the other
+  numbers. Small is strong (a card flipping close to the eye at 600), large is nearly flat.
+  It is the frame's own `pz`, so every renderer that draws a turn already reads it: the
+  player and the HTML export write `perspective(<pz>px)` before the turn, as for the built-in
+  3-D effects (card flip, turntable, unfold); the video export draws the turn flattened, so
+  `perspective` changes nothing there; PowerPoint gets the step as a motion path, flat, as
+  every Custom motion step (`pptx: lossy`). It names nothing without `rx` or `ry` and is not
+  additive (an additive step drops it). Only the numbers change: there is no new effect,
+  element or script, and the element stays an ordinary text, picture or shape.
+- A depth parallax is the page camera's (`depth-parallax`, motion.md 9.7) on the elements'
+  depths; a tilted entrance, a title turning in and a card flip are Custom motion steps
+  with `rx`, `ry` and `perspective`; a deck uses them as a few strong moments, not on every
+  element (AUTHORING.md, Motion recipes).
 
 ### 12.6 Custom springs, back and elastic
 
@@ -116,7 +131,11 @@ step turns`, `a pivot keeps its point still under scale and the element's own ro
   `noise is seeded, smooth and starts and ends on the keyframes`, `an additive step adds to
 the element's other steps whatever their order`, `an additive step drops what it cannot add`,
   `a path with orient turns along its tangent`, `keyframes sample rx, ry, sx and sy`,
-  `frameCss writes sx and sy as the player does`, `the guides name the extras`.
+  `frameCss writes sx and sy as the player does`, `the guides name the extras`,
+  `keyframes sample perspective as the frame's pz and the player writes it before the turn`,
+  `an additive step drops perspective`.
+- `packages/templates/src/motion-validate.test.ts`: `the validator checks keyframe
+perspective`.
 - `animation/motion.test.ts`: `spring, back and elastic easings are accepted and shaped`.
 - `animation/player.test.ts`: `an additive step is made after the others of its group`.
 - `packages/templates/src/motion-validate.test.ts`: `the validator checks the Custom motion

@@ -26,9 +26,14 @@ import { DRAG_SOURCE, dragNeeded } from '../../animation/drag'
 import { NAV_CSS } from '../../text/nav-state'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { CALC_SOURCE, calcNeeded } from '../../calc/walker'
+import { lightFieldScript } from '../../lightfield/runtime-text'
 
-/** the live results' own script, constant text (calc/walker.ts); none without a result */
-const calcScript = (markup: string) => (calcNeeded(markup) ? `\n<script>${CALC_SOURCE}</script>` : '')
+/**
+ * the live results' own script, constant text (calc/walker.ts); none without a result; and
+ * the light field runtime where the markup has a light field (lightfield/runtime-text.ts)
+ */
+const calcScript = (markup: string) =>
+  (calcNeeded(markup) ? `\n<script>${CALC_SOURCE}</script>` : '') + lightFieldScript(markup)
 
 /** the nav-state hover rules, only when the markup has a nav state (docs/spec/motion.md, 9.30) */
 const navCss = (markup: string) => (markup.includes('data-nav=') ? NAV_CSS : '')

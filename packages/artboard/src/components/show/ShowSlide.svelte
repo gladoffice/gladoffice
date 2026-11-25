@@ -7,6 +7,7 @@
   import { documentSeed } from '../../animation/random'
   import type { MotionLevel } from '../../animation/reduce'
   import { provideShowMedia } from '../../media/playing.svelte'
+  import { provideLiveLightFields } from '../../lightfield/live.svelte'
   import { pageHeight } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { showTimeline, type ShowStep } from './stage'
@@ -43,6 +44,8 @@
       return silent
     },
   })
+  // light fields play live at the show's level (docs/spec/editors/design-objects.md, Light fields)
+  provideLiveLightFields(() => motion)
   const page = $derived(step.doc.pages[step.index]!)
   const height = $derived(pageHeight(step.doc, page))
   let node = $state<HTMLElement>()

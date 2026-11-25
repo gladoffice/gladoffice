@@ -8,7 +8,8 @@
  * call it, in a page or in the export's worker. Loaded on use only.
  */
 import type { LightField } from '../types-lightfield'
-import { parseColor } from '../utils/color'
+// from ui itself, not utils/color: the exported runtime (runtime.ts) bundles this file
+import { parseColor } from '@gladoffice/ui/color'
 import { fieldAt, type ResolvedField, type ResolvedLayer } from './params'
 import { layerSeeds, placer, strandPoints } from './forms'
 import { depthOfField, type DepthOfField } from './dof'

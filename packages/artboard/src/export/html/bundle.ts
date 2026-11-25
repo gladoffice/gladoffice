@@ -59,6 +59,7 @@ import type { EffectSound } from '../../types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { hasResults } from '../../calc/model'
 import { loadCalc } from '../../calc/load'
+import { hasLightField, loadLightFieldRuntime } from '../../lightfield/runtime-text'
 
 export { resolveKind }
 
@@ -485,6 +486,9 @@ export async function exportHtmlFiles(
   if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
   // calculated results carry their formulas (render.ts); the evaluator loads only for them
   if (hasResults(doc)) await loadCalc()
+  // a light field plays through a runtime of its own; its text loads only for one
+  // (docs/spec/editors/design-objects.md, Light fields)
+  if (hasLightField(doc)) await loadLightFieldRuntime()
   const inlined = await inlineBlobImages(doc)
   // a website's or app's hovers never make a text less readable (docs/spec/motion.md, 9.32)
   const ready =

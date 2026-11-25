@@ -1046,6 +1046,29 @@ describe('validator: Custom motion extras', () => {
     expect(errors.find((e) => /\bb7\b/.test(e))).toMatch(/opacity/)
   })
 
+  it('the validator checks keyframe perspective', () => {
+    const kf = (list: object[], params: Record<string, unknown> = {}) =>
+      fx({ effect: 'keyframes', params: { kf: JSON.stringify(list), ...params } })
+    const good = [
+      kf([
+        { offset: 0, ry: -80, perspective: 700 },
+        { offset: 1, ry: 0, perspective: 1600 },
+      ]),
+    ]
+    expect(errorsOf(doc(good.map((a, i) => shape(`g${i}`, { animation: a })))), 'good').toEqual([])
+    const bad = [
+      kf([{ offset: 0, rx: 10, perspective: 100 }]),
+      kf([{ offset: 0, rx: 10, perspective: 30000 }]),
+      kf([{ offset: 0, x: 3, perspective: 900 }], { add: true }),
+    ]
+    const errors = errorsOf(doc(bad.map((a, i) => shape(`b${i}`, { animation: a }))))
+    for (let i = 0; i < bad.length; i++)
+      expect(
+        errors.find((e) => new RegExp(`\\bb${i}\\b`).test(e)),
+        `b${i}: ${JSON.stringify(bad[i])}`,
+      ).toMatch(/perspective/)
+  })
+
   it('the validator checks colour keyframes and links', () => {
     const kf = (list: object[], params: Record<string, unknown> = {}) =>
       fx({ effect: 'keyframes', params: { kf: JSON.stringify(list), ...params } })

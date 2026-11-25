@@ -116,6 +116,31 @@ describe('light fields on the preview stage', () => {
     expect(root.querySelector('canvas')).toBeNull()
   })
 
+  it("the preview stage hides the element's picture while its canvas is over it", async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      {} as unknown as CanvasRenderingContext2D,
+    )
+    const page: Page = { ...createPage(), elements: [lightField('f')] }
+    const root = stage(['f'])
+    const picture = root
+      .querySelector('[data-el-id="f"]')!
+      .appendChild(document.createElement('div'))
+    picture.setAttribute('data-lightfield', '')
+    const fields = stageLightFields(fakeDraw().load)
+    fields.sync(root, page, 0, 1)
+    // not before the drawing has loaded: the picture stays until a frame is there
+    expect(picture.style.visibility).toBe('')
+    await tick()
+    expect(picture.style.visibility).toBe('hidden')
+    // the element gone from the scene, or the stage closed: the picture is back
+    fields.sync(root, { ...page, elements: [] }, 0, 1)
+    expect(picture.style.visibility).toBe('')
+    fields.sync(root, page, 0, 1)
+    expect(picture.style.visibility).toBe('hidden')
+    fields.close()
+    expect(picture.style.visibility).toBe('')
+  })
+
   it('a scene without a light field loads nothing and a canvas stays within 2048 px', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
       {} as unknown as CanvasRenderingContext2D,
