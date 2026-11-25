@@ -174,7 +174,9 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       copy ([viewers.md](../viewers.md), More formats). A dock attachment converts the same
       way, without the status box.
     - **Save as type** ([shell.md](../shell.md), Save as type): the workbook's own format
-      (`.xlsx`, or `.xlsm` for a macro-enabled workbook), `.gladsheet` (a file, and a
+      (`.xlsx`, or `.xlsm` for a macro-enabled workbook, which also lists `.xlsx` with the
+      macros notice and writes it without the VBA project: [gladsheet.md](../gladsheet.md),
+      Macros), `.gladsheet` (a file, and a
       folder where folders can be written; [gladsheet.md](../gladsheet.md)) and, through the converter,
       Excel 97–2003 Workbook (`.xls`) and OpenDocument Spreadsheet (`.ods`) with the
       converter caution. The last two are listed only when the converter can write them

@@ -16,6 +16,7 @@ import { showConversionProgress } from './convert-progress'
 import { getLang, t } from '../renderer/i18n/locale'
 import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
 import { GLADSHEET_MIMETYPE, isGladsheetPackage } from '@gladoffice/platform/zip-head'
+import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import type { DelimitedFormat } from '../renderer/csv-export'
 import {
   CONVERTED_TYPES,
@@ -760,6 +761,12 @@ export async function createSheetsBridge(
           ? { from, changed: repaired === captured.bytes ? undefined : repaired.slice() }
           : undefined
       }
+      // an .xlsx never holds a VBA project: Save As xlsx from a workbook with macros drops
+      // them (docs/spec/gladsheet.md, Macros; Save as type shows the macros notice)
+      if (target === 'xlsx' && hasMacros(repaired)) {
+        const { dropMacros } = await import('@gladoffice/ooxml-repair')
+        repaired = await dropMacros(repaired)
+      }
       const file = { ...captured, bytes: repaired }
       const name = `${file.name.replace(/\.[^.]+$/, '')}.${target}`
       if (target === 'gladsheet') {
@@ -799,7 +806,7 @@ export async function createSheetsBridge(
         lastModified: Date.now(),
       }
     },
-    saveFormats: () => sheetsSaveFormats(current.file.name, writable),
+    saveFormats: () => sheetsSaveFormats(current.file.name, writable, hasMacros(current.file.bytes)),
     // what Export PDF and Export CSV write, for the workspace control's export
     renderPdf,
     csvBytes,

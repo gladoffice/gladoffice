@@ -80,16 +80,24 @@ export async function writableFormats(load: LoadConverter): Promise<ConvertedFor
  * Save as type: the workbook's own format (a CSV, TSV or JSON file's own text format
  * first), `.gladsheet` (a file, and a folder where the shell can write one:
  * docs/spec/gladsheet.md), JSON (the active sheet's records, docs/spec/conversions.md, 6),
- * then what the converter writes here.
+ * then what the converter writes here. A workbook with macros (an xlsm, or a .gladsheet that
+ * holds a VBA project) lists `.xlsm` and `.xlsx`, which drops them (docs/spec/gladsheet.md, Macros).
  */
-export function sheetsSaveFormats(name: string, writable: ConvertedFormat[]): SaveFormat[] {
-  const own = packageFormat(name)
+export function sheetsSaveFormats(
+  name: string,
+  writable: ConvertedFormat[],
+  macros = false,
+): SaveFormat[] {
+  const own = macros ? 'xlsm' : packageFormat(name)
   const text = name.split('.').pop()?.toLowerCase()
   return [
     ...(text === 'csv' || text === 'tsv' || text === 'json'
       ? [{ id: text, extensions: [text], mimeType: mimeTypeFor(text) }]
       : []),
     { id: own, extensions: [own], mimeType: XLSX_TYPES[own] },
+    ...(macros
+      ? [{ id: 'xlsx', extensions: ['xlsx'], mimeType: XLSX_TYPES.xlsx, notice: 'macros' as const }]
+      : []),
     // full fidelity: the tab reopens on the saved file; the shell lists the folder form only
     // where it can write folders
     { id: 'gladsheet', extensions: ['gladsheet'], mimeType: GLADSHEET_MIMETYPE },

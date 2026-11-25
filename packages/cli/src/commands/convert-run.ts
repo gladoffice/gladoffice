@@ -236,9 +236,26 @@ async function fromGladsheet(
   const { withSheetFile, writeComputed, readGladsheet, gladsheetXlsx } = await import(
     '../formats/gladsheet'
   )
-  if (to === 'xlsx') {
-    const w = await writeComputed(gladsheetXlsx(readGladsheet(input)!, input), output)
-    return { detail: { cached_values: w.cachedValues, ...(w.warning ? { warning: w.warning } : {}) } }
+  if (to === 'xlsx' || to === 'xlsm') {
+    // an .xlsx never holds a VBA project; an .xlsm is only a workbook with macros
+    // (docs/spec/gladsheet.md, Macros)
+    let xlsx = gladsheetXlsx(readGladsheet(input)!, input)
+    const { hasMacros } = await import('@gladoffice/ooxml-repair/has-macros')
+    const macros = hasMacros(xlsx)
+    if (to === 'xlsm' && !macros)
+      throw new CliError(EXIT.usage, `${basename(input)} holds no macros`, undefined, {
+        reason: 'unsupported',
+        suggestion: 'convert it to .xlsx',
+      })
+    if (to === 'xlsx' && macros) xlsx = await (await import('@gladoffice/ooxml-repair')).dropMacros(xlsx)
+    const w = await writeComputed(xlsx, output)
+    return {
+      detail: {
+        cached_values: w.cachedValues,
+        ...(to === 'xlsx' && macros ? { macros_removed: true } : {}),
+        ...(w.warning ? { warning: w.warning } : {}),
+      },
+    }
   }
   return withSheetFile(input, (copy) => produce(copy, 'xlsx', to, output, args, ctx), {
     computed: true,

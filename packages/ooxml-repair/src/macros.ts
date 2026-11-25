@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: Apache-2.0
+// Macros out of a package (docs/spec/gladsheet.md, Macros): an .xlsx, .docx or .pptx never
+// holds a VBA project. Docs, Sheets and the CLI drop it with this one helper when a
+// macro-enabled document is saved in a format without macros.
+import { resolveTarget } from './package'
+import { attr, children, parse, serialize, setAttr, touch, type El } from './xml'
+import { entryTimes } from './zip'
+
+const VBA_PROJECT = 'http://schemas.microsoft.com/office/2006/relationships/vbaProject'
+const VBA_CONTENT = 'application/vnd.ms-office.vbaProject'
+const OOXML = 'application/vnd.openxmlformats-officedocument.'
+
+/** each macro-enabled main content type and the plain one of its family */
+const PLAIN: Readonly<Record<string, string>> = {
+  'application/vnd.ms-excel.sheet.macroEnabled.main+xml': `${OOXML}spreadsheetml.sheet.main+xml`,
+  'application/vnd.ms-excel.template.macroEnabled.main+xml': `${OOXML}spreadsheetml.template.main+xml`,
+  'application/vnd.ms-word.document.macroEnabled.main+xml': `${OOXML}wordprocessingml.document.main+xml`,
+  'application/vnd.ms-word.template.macroEnabledTemplate.main+xml': `${OOXML}wordprocessingml.template.main+xml`,
+  'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml': `${OOXML}presentationml.presentation.main+xml`,
+}
+
+const encoder = new TextEncoder()
+const decoder = new TextDecoder()
+
+/** remove `el` from its parent */
+function cut(el: El): void {
+  const parent = el.parent!
+  parent.kids.splice(parent.kids.indexOf(el), 1)
+  touch(parent)
+}
+
+/**
+ * The package without its VBA project: the project, the parts only it refers to (its
+ * signature, its data) and their relationships and content types go, and the main part
+ * takes its family's plain content type. A package without one comes back as the same bytes.
+ */
+export async function dropMacros(bytes: Uint8Array): Promise<Uint8Array> {
+  const { unzipSync, zipSync } = await import('fflate')
+  const parts = unzipSync(bytes)
+  const removed = new Set<string>()
+  const rewritten = new Map<string, Uint8Array>()
+  for (const [rels, data] of Object.entries(parts)) {
+    if (!rels.endsWith('.rels')) continue
+    const doc = parse(decoder.decode(data))
+    if (!doc) continue
+    let changed = false
+    for (const rel of children(doc.root, 'Relationship')) {
+      if (attr(rel, 'Type') !== VBA_PROJECT) continue
+      const project = resolveTarget(rels, attr(rel, 'Target') ?? '')
+      removed.add(project)
+      const own = project.replace(/([^/]+)$/, '_rels/$1.rels')
+      const ownDoc = parts[own] && parse(decoder.decode(parts[own]))
+      if (ownDoc)
+        for (const r of children(ownDoc.root, 'Relationship'))
+          if (attr(r, 'TargetMode') !== 'External')
+            removed.add(resolveTarget(own, attr(r, 'Target') ?? ''))
+      removed.add(own)
+      cut(rel)
+      changed = true
+    }
+    if (changed) rewritten.set(rels, encoder.encode(doc.head + serialize(doc.root)))
+  }
+  if (!removed.size) return bytes
+  const types = parse(decoder.decode(parts['[Content_Types].xml'] ?? new Uint8Array()))
+  if (types) {
+    const left = Object.keys(parts).filter((name) => !removed.has(name))
+    for (const node of children(types.root)) {
+      const type = attr(node, 'ContentType') ?? ''
+      if (node.name === 'Override') {
+        if (removed.has((attr(node, 'PartName') ?? '').replace(/^\//, ''))) cut(node)
+        else if (PLAIN[type]) setAttr(node, 'ContentType', PLAIN[type])
+      } else if (node.name === 'Default' && type === VBA_CONTENT) {
+        const ext = (attr(node, 'Extension') ?? '').toLowerCase()
+        if (!left.some((name) => name.toLowerCase().endsWith(`.${ext}`))) cut(node)
+      }
+    }
+    rewritten.set('[Content_Types].xml', encoder.encode(types.head + serialize(types.root)))
+  }
+  const times = entryTimes(bytes)
+  const fallback = times.values().next().value ?? new Date(1980, 0, 1)
+  const entries: Record<string, [Uint8Array, { level: 0 | 6; mtime: Date }]> = {}
+  for (const [name, data] of Object.entries(parts)) {
+    if (removed.has(name) || name.endsWith('/')) continue
+    entries[name] = [
+      rewritten.get(name) ?? data,
+      { level: /\.(xml|rels|bin|vml)$/i.test(name) ? 6 : 0, mtime: times.get(name) ?? fallback },
+    ]
+  }
+  return zipSync(entries)
+}
