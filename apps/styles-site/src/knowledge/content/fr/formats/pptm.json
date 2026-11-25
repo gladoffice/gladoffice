@@ -36,7 +36,7 @@
     {
       "h2": "Comment GladOffice traite PPTM",
       "paragraphs": [
-        "[L’application Présentation](apps/slides) ouvre un PPTM comme un PPTX. L’onglet garde le nom `.pptm`, et Enregistrer et Enregistrer sous conservent le type avec macros : la présentation n’est donc jamais renommée `.pptx`."
+        "[L’application Présentation](apps/slides) ouvre un PPTM comme un PPTX sans jamais exécuter ses macros. L’onglet garde le nom `.pptm`. Enregistrer et Enregistrer sous conservent le type avec macros : la présentation n’est donc jamais simplement renommée `.pptx`. Si vous choisissez `.pptx` ou tout autre type que PPTM dans Enregistrer sous, les macros sont omises. La boîte de dialogue vous en avertit avant l’enregistrement : « Les macros ne sont pas enregistrées dans ce format. »"
       ]
     }
   ],

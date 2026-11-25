@@ -1,0 +1,70 @@
+{
+  "title": "Projekt GladOffice jako edytowalny plik Word (DOCX) | GladOffice",
+  "description": "Zmień raport, brief lub fakturę .glad w plik Word z edytowalnym tekstem, czcionkami i rozmiarem stron projektu. Bezpłatnie w przeglądarce, bez wysyłania pliku.",
+  "h1": "Eksport projektu do programu Word",
+  "lead": "Wyeksportuj projekt `.glad`, na przykład raport, brief lub fakturę, do pliku `.docx`. Jego tekst możesz edytować w programie Word, pakiecie LibreOffice lub aplikacji Dokument.",
+  "app": "design",
+  "why": {
+    "h2": "Po co eksportować projekt do programu Word?",
+    "text": "W wielu biurach teksty redaguje się i sprawdza w programie Word. Klient lub współpracownik może chcieć zmienić treść już po przygotowaniu układu strony. Plik PDF pozwala mu tylko przeczytać tekst, a plik programu Word także go przeredagować."
+  },
+  "steps": [
+    {
+      "title": "Otwórz projekt",
+      "text": "Na tej stronie kliknij **Otwórz Projekt**, a następnie wybierz Plik › Otwórz i wskaż plik `.glad`."
+    },
+    {
+      "title": "Wybierz Word",
+      "text": "Wybierz Plik › Eksportuj projekt lub kliknij **Eksportuj**, a następnie wybierz **Word** (dokument edytowalny). Eksport obejmuje wszystkie strony, chyba że wybierzesz **Bieżąca strona**."
+    },
+    {
+      "title": "Eksportuj",
+      "text": "Kliknij **Eksportuj**. Najpierw wczytają się czcionki projektu. Następnie zobaczysz postęp eksportu kolejnych stron i wybierzesz miejsce zapisu pliku `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Tekst pozostaje edytowalny w akapitach, listach i tabelach. Każdy fragment zachowuje rodzinę i rozmiar czcionki, kolor, pogrubienie, kursywę, podkreślenie i łącza."
+    },
+    {
+      "text": "Strony zachowują rozmiar projektu: projekt A4 daje strony A4, a projekt w formacie US Letter daje strony Letter."
+    },
+    {
+      "text": "Dokument zawiera nazwy rodzin czcionek z projektu, więc Word i aplikacja Dokument wyświetlą tekst tymi samymi czcionkami, jeśli są one dostępne."
+    },
+    {
+      "text": "Jednobarwne pola i cienkie linie obok tekstu stają się cieniowaniem komórek, polami i obramowaniami akapitów, które przesuwają się wraz z tekstem. Obrazy pozostają na swoich miejscach."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Gradienty, ikony, wykresy, efekty i inne kształty stają się obrazami za tekstem. Tekst obrócony lub zniekształcony również staje się obrazem i nie można go już edytować."
+    },
+    {
+      "text": "Word układa tekst na nowo w ciągłym dokumencie. Sąsiadujące pola tekstowe w tym samym wierszu mogą się połączyć w jeden wiersz, a obrazy mogą się odsunąć od tekstu, którego dotyczą."
+    },
+    {
+      "text": "Odmiany czcionek o grubości innej niż zwykła lub pogrubiona, takie jak Light czy Black, są zastępowane jedną z tych dwóch. Czcionki nie są osadzane w pliku."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Prezentacje i witryny internetowe",
+      "list": [
+        {
+          "text": "W przypadku prezentacji `.glad` dostępna jest zamiast tego opcja **Materiały dla uczestników (Word)**. Powstaje tabela z obrazem i numerem każdego slajdu oraz notatkami prelegenta."
+        },
+        {
+          "text": "Witryn internetowych, ekranów aplikacji ani filmów nie można eksportować do programu Word."
+        }
+      ]
+    }
+  ],
+  "related": [
+    "convert/glad-to-pdf",
+    "convert/glad-to-pptx",
+    "convert/pptx-to-docx",
+    "formats/glad",
+    "formats/docx"
+  ]
+}

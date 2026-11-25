@@ -1,0 +1,70 @@
+{
+  "title": "Export návrhu GladOffice: upravitelný DOCX pro Word | GladOffice",
+  "description": "Převeďte zprávu, zadání či fakturu .glad na soubor pro Word. Text lze upravit, písma i rozměry stránek zůstanou. Zdarma v prohlížeči, bez nahrávání souborů.",
+  "h1": "Export návrhu do formátu Word",
+  "lead": "Exportujte návrh `.glad`, například zprávu, zadání nebo fakturu, jako `.docx`. Text pak můžete upravit v aplikaci Word, v LibreOffice nebo v aplikaci Dokument.",
+  "app": "design",
+  "why": {
+    "h2": "Proč exportovat návrh do formátu Word",
+    "text": "V mnoha kancelářích se k úpravám a revizím textu používá Word. Klient nebo kolega může potřebovat pozměnit znění i po dokončení sazby. Soubor PDF si může jen přečíst, kdežto v dokumentu pro Word může text přepsat."
+  },
+  "steps": [
+    {
+      "title": "Otevřete návrh",
+      "text": "Na této stránce klikněte na **Otevřít Design**, pak zvolte Soubor › Otevřít a vyberte soubor `.glad`."
+    },
+    {
+      "title": "Vyberte Word",
+      "text": "Zvolte Soubor › Exportovat návrh nebo klikněte na **Exportovat** a vyberte **Word** (upravitelný dokument). Pokud nevyberete možnost **Aktuální stránka**, exportují se všechny stránky."
+    },
+    {
+      "title": "Exportujte",
+      "text": "Klikněte na **Exportovat**. Nejprve se načtou písma návrhu, pak uvidíte průběh exportu po jednotlivých stránkách a vyberete, kam soubor `.docx` uložit."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Text zůstane upravitelný v odstavcích, seznamech a tabulkách. Každý úsek textu si zachová rodinu písma, velikost, barvu, tučné písmo, kurzívu, podtržení a odkazy."
+    },
+    {
+      "text": "Stránky si zachovají rozměry návrhu: návrh A4 vytvoří stránky A4, návrh ve formátu US Letter stránky Letter."
+    },
+    {
+      "text": "Dokument obsahuje názvy rodin písem z návrhu. Pokud jsou tato písma k dispozici, Word i aplikace Dokument je použijí k zobrazení textu."
+    },
+    {
+      "text": "Jednobarevné plochy a tenké linky vedle textu se převedou na stínování buněk, barevné plochy a ohraničení odstavců, které se posouvají s textem. Obrázky zůstanou na svém místě."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Přechody, ikony, grafy, efekty a jiné tvary se převedou na obrázky za textem. Také otočený či deformovaný text se změní v obrázek a už ho nelze upravit."
+    },
+    {
+      "text": "Word text znovu zalomí podle toku dokumentu. Textová pole vedle sebe na témže řádku mohou splynout v jeden řádek a obrázky se mohou posunout od textu, ke kterému patřily."
+    },
+    {
+      "text": "Při exportu se zachová jen běžný a tučný řez písma. Ostatní tloušťky, například Light nebo Black, se převedou na jeden z těchto dvou řezů. Samotná písma se do souboru nevkládají."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Prezentace a weby",
+      "list": [
+        {
+          "text": "Pro prezentaci `.glad` je místo toho k dispozici možnost **Podklady pro posluchače (Word)**. Vytvoří tabulku s obrázkem každého snímku, jeho číslem a poznámkami přednášejícího."
+        },
+        {
+          "text": "Weby, obrazovky aplikací ani videa nelze exportovat do formátu Word."
+        }
+      ]
+    }
+  ],
+  "related": [
+    "convert/glad-to-pdf",
+    "convert/glad-to-pptx",
+    "convert/pptx-to-docx",
+    "formats/glad",
+    "formats/docx"
+  ]
+}

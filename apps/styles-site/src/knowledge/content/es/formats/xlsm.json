@@ -38,7 +38,7 @@
       "h2": "Cómo trata GladOffice el XLSM",
       "paragraphs": [
         "Hoja de cálculo abre un `.xlsm` y lo guarda como `.xlsm`. Conserva exactamente el proyecto de macros para que sigan funcionando al volver a abrirlo en Excel. GladOffice nunca las ejecuta.",
-        "Archivo › Guardar como… muestra primero `.xlsm`, luego CSV, TSV y JSON (que solo conservan los valores de la hoja activa) y después `.xls` y `.ods` mediante el conversor de documentos. Por ahora no se puede guardar un `.xlsm` como `.xlsx`."
+        "Archivo › Guardar como… muestra primero `.xlsm` y después `.xlsx`, que omite las macros. Siguen CSV, TSV y JSON, que solo conservan los valores de la hoja activa, y por último `.xls` y `.ods` mediante el conversor de documentos. Solo `.xlsm` y `.gladsheet` conservan las macros. Para cualquier otro tipo, el cuadro de diálogo Guardar como avisa antes de guardar: «Las macros no se guardan en este formato.»"
       ]
     },
     {

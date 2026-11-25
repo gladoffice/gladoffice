@@ -36,7 +36,7 @@
     {
       "h2": "Jak GladOffice obsługuje PPTM",
       "paragraphs": [
-        "[Aplikacja Prezentacja](apps/slides) otwiera PPTM jak PPTX. Karta zachowuje nazwę `.pptm`, a Zapisz i Zapisz jako zachowują typ z makrami, więc prezentacja nigdy nie jest przemianowywana na `.pptx`."
+        "[Aplikacja Prezentacja](apps/slides) otwiera plik PPTM tak jak PPTX i nigdy nie uruchamia jego makr. Na karcie pozostaje nazwa z rozszerzeniem `.pptm`. Polecenia Zapisz i Zapisz jako zachowują typ z obsługą makr, więc rozszerzenie prezentacji nie zmienia się samoczynnie na `.pptx`. Jeśli w oknie Zapisz jako wybierzesz `.pptx` lub inny typ niż PPTM, makra zostaną pominięte. Przed zapisem zobaczysz komunikat: „Makra nie są zapisywane w tym formacie.”"
       ]
     }
   ],

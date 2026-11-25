@@ -1,0 +1,132 @@
+{
+  "title": "GLADSHEET: format spreadsheet GladOffice untuk git | GladOffice",
+  "description": "Buku kerja GladOffice .gladsheet berupa teks yang dapat dibandingkan dan digabungkan dengan git. Lihat isinya, buka gratis di browser, simpan ke XLSX atau CSV.",
+  "h1": "GLADSHEET",
+  "name": "Spreadsheet GladOffice",
+  "lead": "GLADSHEET adalah format aplikasi Spreadsheet GladOffice untuk buku kerja yang Anda simpan di git. Isinya sama dengan berkas Excel, tetapi ditulis sebagai teks: di bawah setiap baris lembar, tiap sel menempati satu baris teks. Perubahan satu sel terlihat sebagai perubahan satu baris teks, dan suntingan dua orang bisa digabungkan.",
+  "facts": [
+    {
+      "label": "Ekstensi",
+      "value": "`.gladsheet`, berupa arsip ZIP atau folder dengan isi yang sama"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.gladoffice.spreadsheet+zip`"
+    },
+    {
+      "label": "Pembuat",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Jenis berkas",
+      "value": "Paket ZIP berisi berkas teks: satu berkas per lembar dengan satu sel per baris, satu berkas per format sel, serta nama-nama yang ditetapkan. Gambar dalam buku kerja juga disertakan."
+    },
+    {
+      "label": "Versi",
+      "value": "Skema 1"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apa itu berkas GLADSHEET?",
+      "paragraphs": [
+        "Berkas `.gladsheet` adalah buku kerja Excel yang ditulis agar bisa dikelola dengan git. [Aplikasi Spreadsheet](apps/sheet) dapat membukanya, mengeditnya seperti berkas [XLSX](formats/xlsx), lalu menyimpannya kembali sebagai `.gladsheet`. Tidak ada data yang hilang: apa pun yang disimpan Excel tetapi tidak dapat dinyatakan sebagai teks tetap dipertahankan dalam bentuk aslinya.",
+        "Setiap baris memiliki ID singkat. Saat menyimpan, aplikasi mempertahankan ID baris dan lembar yang masih ada. Mengedit satu sel hanya mengubah satu baris teks di git, sedangkan menyisipkan satu baris lembar menambahkan satu blok baris teks tanpa mengubah rumus di bawahnya."
+      ]
+    },
+    {
+      "h2": "Isi berkas",
+      "list": [
+        {
+          "text": "Yang pertama adalah `mimetype`, lalu `workbook.json` yang memuat `format` dan `schema`."
+        },
+        {
+          "text": "Satu berkas teks per lembar: satu blok per baris lembar dan satu baris teks per sel yang tidak kosong, berisi nilai atau rumusnya."
+        },
+        {
+          "text": "Satu berkas per format sel dengan nama berdasarkan isinya, satu baris teks per nama yang ditetapkan, dan satu salinan tiap gambar di folder `media`."
+        },
+        {
+          "text": "Hasil rumus, tanggal penyimpanan, dan penghitung yang berubah setiap kali Anda menyimpan tidak ikut ditulis. Menyimpan buku kerja yang sama dua kali menghasilkan berkas yang sama. Hasil rumus dihitung ulang saat buku kerja dibuka."
+        }
+      ]
+    },
+    {
+      "h2": "Menyimpan buku kerja di git",
+      "paragraphs": [
+        "Di Simpan Sebagai, simpan buku kerja sebagai **Spreadsheet GladOffice (.gladsheet)**. Agar git bisa melacak setiap berkas di dalam folder, pilih **Folder spreadsheet GladOffice (.gladsheet)** di Chrome, Edge, atau aplikasi desktop. Setiap kali Anda menyimpan lagi, hanya berkas yang berubah yang ditulis ulang. Folder `.git` tidak disentuh.",
+        "git bisa menggabungkan perubahan tanpa alat tambahan. Suntingan pada sel yang berbeda, lembar baru, format baru, bahkan penyisipan baris di satu cabang dan penyuntingan sel di cabang lain dapat digabungkan tanpa konflik. Jika kedua cabang mengubah baris teks yang sama, git menunjukkan konflik dalam berkas itu, seperti pada kode sumber. Selesaikan konflik pada baris tersebut agar buku kerja dapat dibuka kembali."
+      ]
+    },
+    {
+      "h2": "Pemeriksaan setelah penggabungan",
+      "paragraphs": [
+        "Ada penggabungan yang tidak memicu konflik di git tetapi perlu diperiksa: kedua cabang menyisipkan atau menghapus baris pada lembar yang sama, atau satu cabang memindahkan baris dan cabang lain menulis rumus yang merujuk ke nomor baris tersebut. Saat menyimpan, aplikasi menambahkan catatan singkat jika ada baris yang dipindah atau rumus seperti itu yang ditulis. Dengan demikian, kasus ini dapat dideteksi dari berkas saja.",
+        "Jika aplikasi Spreadsheet menemukan kasus tersebut saat membuka buku kerja hasil penggabungan, muncul pesan: “Buku kerja ini digabungkan di git. Periksa baris dan rumus berikut:” Aplikasi mencantumkan hingga delapan sel, lalu menyebutkan berapa sel lagi yang perlu diperiksa. Periksa sel tersebut, perbaiki yang salah, lalu simpan untuk menandainya sebagai sudah diperiksa. Di luar aplikasi, `gladoffice gladsheet check` mencantumkan sel yang sama."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Membuka serta menyimpan berkas dan folder `.gladsheet`, memeriksa buku kerja hasil penggabungan, dan menyimpannya sebagai XLSX, CSV, atau format spreadsheet lain."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Mempertahankan seluruh isi",
+      "Dibuka di",
+      "Cocok untuk"
+    ],
+    "rows": [
+      {
+        "label": "GLADSHEET",
+        "cells": [
+          "Ya",
+          "GladOffice",
+          "Menyimpan buku kerja di git"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "Ya",
+          "Excel dan sebagian besar aplikasi spreadsheet",
+          "Berbagi buku kerja untuk diedit"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Nilai dari satu lembar",
+          "Aplikasi spreadsheet atau editor teks apa pun",
+          "Memindahkan data antarprogram"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bisakah saya membuka berkas .gladsheet di Excel?",
+      "a": "Tidak secara langsung. Buka di GladOffice dan simpan sebagai XLSX. Berkas Excel tersebut memuat seluruh isi berkas `.gladsheet`, dan Excel menghitung hasil rumus saat berkas dibuka."
+    },
+    {
+      "q": "Apakah saya perlu alat khusus untuk menggabungkan perubahan?",
+      "a": "Tidak. git dapat menggabungkan berkas `.gladsheet` tanpa alat tambahan. Anda tidak perlu memasang driver penggabungan atau mengubah pengaturan git."
+    },
+    {
+      "q": "Mengapa aplikasi meminta saya memeriksa beberapa sel setelah penggabungan?",
+      "a": "Kedua cabang memindahkan baris pada satu lembar, atau satu cabang menulis rumus yang merujuk ke baris yang dipindahkan oleh cabang lain. git berhasil menggabungkan baris teksnya, tetapi rujukan dalam rumus atau rentang mungkin meleset satu baris. Aplikasi menunjukkan sel yang perlu diperiksa. Setelah memeriksanya, simpan buku kerja agar pemberitahuan tidak muncul lagi."
+    },
+    {
+      "q": "Apakah perubahan yang saya buat langsung pada berkas teks ikut diperiksa?",
+      "a": "Tidak. Catatan yang digunakan dalam pemeriksaan hanya ditulis saat Anda menyimpan di GladOffice atau melalui perintah `gladoffice`. Hasil penggabungan suntingan manual tidak diperiksa."
+    }
+  ],
+  "related": [
+    "formats/xlsx",
+    "formats/gladdoc",
+    "formats/csv"
+  ]
+}

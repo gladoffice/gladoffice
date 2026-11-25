@@ -71,6 +71,11 @@
       "text": "Proteggi foglio, Proteggi cartella di lavoro e Consenti modifica intervalli sono nella scheda Revisione, con note e commenti."
     },
     {
+      "glyph": "shield-check",
+      "title": "Controllare e rimuovere i dati nascosti",
+      "text": "**File › Controlla documento…** elenca ciò che la cartella di lavoro contiene oltre alle celle visibili: autore e altre proprietà, commenti, fogli nascosti, celle in righe e colonne nascoste, collegamenti ad altre cartelle di lavoro, XML personalizzato e dati di posizione nelle foto. Prima di inviarla, seleziona ciò che vuoi eliminare e premi Rimuovi. Un foglio nascosto viene eliminato solo se lo selezioni."
+    },
+    {
       "glyph": "image-minus",
       "title": "Immagini e rimozione dello sfondo",
       "text": "Inserisci immagini, icone, caselle di controllo, caselle di testo, collegamenti, equazioni e simboli. Fai clic destro su un’immagine e scegli **Rimuovi sfondo**. **Rimozione con un clic** individua il soggetto con U²-Net, un modello AI in esecuzione sul dispositivo. **Per colore** cancella un colore a tua scelta. Il modello, di circa 5 MB, si scarica una volta dal sito di GladOffice e rimane disponibile offline. **Modifica immagine** apre l’immagine nell’[app Immagine](apps/image)."

@@ -38,7 +38,7 @@
       "h2": "Cara GladOffice menangani XLSM",
       "paragraphs": [
         "Aplikasi Spreadsheet membuka berkas `.xlsm` dan menyimpannya sebagai `.xlsm`. Proyek makro dipertahankan persis apa adanya, sehingga makro tetap berfungsi ketika Anda membuka berkas di Excel lagi. GladOffice tidak pernah menjalankannya.",
-        "File › Simpan Sebagai… menampilkan `.xlsm` di urutan pertama, lalu CSV, TSV, dan JSON yang hanya mempertahankan nilai lembar aktif, kemudian `.xls` dan `.ods` melalui konverter dokumen. Saat ini, `.xlsm` tidak dapat disimpan sebagai `.xlsx`."
+        "File › Simpan Sebagai… menampilkan `.xlsm` terlebih dahulu, lalu `.xlsx` yang tidak menyimpan makro; berikutnya CSV, TSV, dan JSON yang hanya menyimpan nilai lembar aktif; terakhir `.xls` dan `.ods` melalui konverter dokumen. Hanya `.xlsm` dan `.gladsheet` yang menyimpan makro. Untuk semua jenis lain, dialog Simpan Sebagai menampilkan pesan “Makro tidak disimpan dalam format ini.” sebelum menyimpan."
       ]
     },
     {

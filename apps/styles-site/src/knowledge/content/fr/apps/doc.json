@@ -68,6 +68,11 @@
       "text": "Les DOCX, DOCM, DOTX et DOTM chiffrés par Word 2007 ou ultérieur ou par LibreOffice sont déchiffrés dans le navigateur après saisie du mot de passe, puis réenregistrés avec ce mot de passe. Les autres méthodes de chiffrement sont refusées. Révision › Protéger le document permet de limiter les modifications au suivi des modifications, aux commentaires, au remplissage de formulaires ou à la lecture seule, de définir un mot de passe pour la modification et d’effacer du fichier le nom de l’auteur et de l’organisation."
     },
     {
+      "glyph": "shield-check",
+      "title": "Inspecter et supprimer les données masquées",
+      "text": "**Fichier › Inspecter le document…** affiche ce que contient le fichier en plus du texte : le nom de l’auteur et d’autres propriétés, les commentaires, les modifications suivies, le texte masqué, les variables du document, le XML personnalisé, les données de localisation des photos et les liens vers d’autres fichiers. Avant de partager le document, cochez les éléments à retirer et cliquez sur Supprimer. Les modifications suivies sont acceptées, et non perdues."
+    },
+    {
       "glyph": "file-code",
       "title": "Markdown, HTML et texte comme documents",
       "text": "Ouvrez un fichier Markdown, HTML ou texte brut via Fichier › Ouvrir avec › Document pour le modifier comme un document Word. Enregistrer le réécrit dans son format ; une page HTML est réécrite en HTML simple et sémantique."

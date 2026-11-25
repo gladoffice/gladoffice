@@ -1,0 +1,70 @@
+{
+  "title": "Ekspor desain GladOffice ke Word DOCX, edit teksnya | GladOffice",
+  "description": "Ubah laporan, ringkasan, atau faktur .glad menjadi berkas Word. Teks bisa diedit, font dan ukuran halaman tetap sama. Gratis di browser, tanpa unggah.",
+  "h1": "Ekspor desain sebagai dokumen Word",
+  "lead": "Ekspor desain `.glad`, misalnya laporan, ringkasan, atau faktur, sebagai berkas `.docx` yang teksnya dapat Anda edit di Word, LibreOffice, atau aplikasi Dokumen.",
+  "app": "design",
+  "why": {
+    "h2": "Mengapa mengekspor desain ke Word?",
+    "text": "Banyak kantor menggunakan Word untuk menyunting dan meninjau dokumen. Klien atau rekan kerja mungkin perlu mengubah teks setelah Anda selesai menata halaman. Dengan PDF, mereka hanya bisa membacanya; dengan berkas Word, mereka bisa menulis ulang teksnya."
+  },
+  "steps": [
+    {
+      "title": "Buka desain Anda",
+      "text": "Tekan **Buka Desain** di halaman ini. Di menu File › Buka, pilih berkas `.glad`."
+    },
+    {
+      "title": "Pilih Word",
+      "text": "Pilih File › Ekspor desain atau tekan **Ekspor**, lalu pilih **Word** (Dokumen yang dapat diedit). Semua halaman akan diekspor kecuali jika Anda memilih **Halaman saat ini**."
+    },
+    {
+      "title": "Ekspor",
+      "text": "Tekan **Ekspor**. Font desain dimuat terlebih dahulu, lalu Anda bisa melihat kemajuan ekspor per halaman dan memilih tempat menyimpan berkas `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Teks tetap dapat diedit dalam bentuk paragraf, daftar, dan tabel teks. Setiap bagian teks mempertahankan keluarga font, ukuran, warna, cetak tebal, cetak miring, garis bawah, dan tautannya."
+    },
+    {
+      "text": "Ukuran halaman mengikuti desain: desain A4 menghasilkan halaman A4, sedangkan desain US Letter menghasilkan halaman Letter."
+    },
+    {
+      "text": "Dokumen mencantumkan nama keluarga font yang dipakai dalam desain. Word dan aplikasi Dokumen akan menampilkan font yang sama jika tersedia."
+    },
+    {
+      "text": "Panel berwarna polos dan garis tipis di sekitar teks diubah menjadi warna latar sel, panel, dan garis tepi paragraf yang ikut bergeser bersama teks. Gambar tetap pada tempatnya."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Gradien, ikon, bagan, efek, dan bentuk lainnya diubah menjadi gambar di belakang teks. Teks yang diputar atau diubah bentuknya menjadi gambar yang tidak dapat diedit."
+    },
+    {
+      "text": "Word menata ulang aliran teks seperti pada dokumen biasa. Kotak teks yang semula bersebelahan di baris yang sama bisa menyatu menjadi satu baris, dan gambar bisa bergeser menjauh dari teks terkait."
+    },
+    {
+      "text": "Ketebalan font selain normal dan tebal, misalnya Light atau Black, diubah menjadi salah satu dari keduanya. Font tidak disematkan dalam berkas."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Presentasi dan situs web",
+      "list": [
+        {
+          "text": "Untuk presentasi `.glad`, pilihan yang tersedia adalah **Handout (Word)**: tabel berisi gambar, nomor, dan catatan pembicara untuk setiap slide."
+        },
+        {
+          "text": "Situs web, layar aplikasi, dan video tidak bisa diekspor ke Word."
+        }
+      ]
+    }
+  ],
+  "related": [
+    "convert/glad-to-pdf",
+    "convert/glad-to-pptx",
+    "convert/pptx-to-docx",
+    "formats/glad",
+    "formats/docx"
+  ]
+}

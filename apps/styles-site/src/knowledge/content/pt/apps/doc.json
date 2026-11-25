@@ -68,6 +68,11 @@
       "text": "Arquivos DOCX, DOCM, DOTX e DOTM criptografados pelo Word 2007 ou posterior ou pelo LibreOffice são descriptografados no navegador após você digitar a senha, que é mantida ao salvar. Outros esquemas de criptografia são recusados. Revisão › Proteger documento permite limitar a edição a controle de alterações, comentários, preenchimento de formulários ou somente leitura, definir senha de gravação e remover autor e organização do arquivo."
     },
     {
+      "glyph": "shield-check",
+      "title": "Inspecionar e remover dados ocultos",
+      "text": "**Arquivo › Inspecionar documento…** mostra o que o arquivo guarda além do texto: autor e outras propriedades, comentários, alterações controladas, texto oculto, variáveis do documento, XML personalizado, dados de localização das fotos e links para outros arquivos. Antes de compartilhar, marque o que deseja remover e clique em Remover. As alterações controladas são aceitas, não descartadas."
+    },
+    {
       "glyph": "file-code",
       "title": "Markdown, HTML e texto como documentos",
       "text": "Abra um arquivo Markdown, HTML ou de texto simples por Arquivo › Abrir com › Documento para editá-lo como um documento Word. Salvar grava o arquivo no próprio formato; uma página HTML volta como HTML simples e semântico."

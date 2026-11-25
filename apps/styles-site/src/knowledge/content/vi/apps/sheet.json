@@ -71,6 +71,11 @@
       "text": "Bảo vệ trang tính, Bảo vệ sổ làm việc và Cho phép chỉnh sửa các vùng nằm trên tab Xem lại, cùng ghi chú và nhận xét."
     },
     {
+      "glyph": "shield-check",
+      "title": "Kiểm tra và xóa dữ liệu ẩn",
+      "text": "**Tệp › Kiểm tra tài liệu…** liệt kê những gì sổ tính chứa ngoài các ô đang hiển thị: tên tác giả và các thuộc tính khác, chú thích, trang tính ẩn, các ô trong hàng và cột ẩn, liên kết đến sổ tính khác, XML tùy chỉnh và vị trí ghi trong ảnh. Trước khi gửi sổ tính, hãy chọn những mục cần bỏ rồi nhấn Xóa. Trang tính ẩn chỉ bị xóa nếu bạn đánh dấu trang đó."
+    },
+    {
       "glyph": "image-minus",
       "title": "Ảnh và xóa nền",
       "text": "Chèn ảnh, biểu tượng, ô đánh dấu, hộp văn bản, liên kết, phương trình và ký hiệu. Bấm chuột phải vào ảnh rồi chọn **Xóa nền**. **Xóa bằng một lần bấm** dùng mô hình AI U²-Net chạy trên thiết bị để nhận diện chủ thể. **Theo màu** xóa màu bạn chọn. Mô hình khoảng 5 MB, tải một lần từ trang GladOffice rồi dùng được ngoại tuyến. **Chỉnh sửa ảnh** mở ảnh trong [ứng dụng Ảnh](apps/image)."

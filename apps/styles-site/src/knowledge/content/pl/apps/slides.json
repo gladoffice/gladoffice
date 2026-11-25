@@ -81,6 +81,11 @@
       "text": "Dodawaj komentarze do slajdów oraz wyszukuj i zamieniaj tekst w prezentacji. Na pasku narzędzi obrazu polecenie **Usuń tło** zawiera opcję Usuń jednym kliknięciem, która wykrywa obiekt za pomocą U²-Net, modelu AI działającego na urządzeniu (około 5 MB pobieranych raz z witryny GladOffice). **Edytuj obraz** otwiera [aplikację Obraz](apps/image) nad slajdem."
     },
     {
+      "glyph": "shield-check",
+      "title": "Sprawdzanie i usuwanie ukrytych danych",
+      "text": "**Plik › Inspekcja dokumentu…** pokazuje, co oprócz slajdów zawiera plik programu PowerPoint: dane autora i inne właściwości, komentarze, ukryte slajdy, notatki prelegenta, niestandardowy kod XML i informacje o lokalizacji zapisane w zdjęciach. Przed wysłaniem prezentacji zaznacz elementy do usunięcia i kliknij Usuń. Ukryty slajd zostanie usunięty tylko wtedy, gdy go zaznaczysz."
+    },
+    {
       "glyph": "image-off",
       "title": "Podlinkowane obrazy nie są wczytywane",
       "text": "Otwarcie prezentacji niczego nie pobiera z innych witryn, nawet obrazów i filmów wskazanych tylko linkami."

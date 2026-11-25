@@ -36,7 +36,7 @@
     {
       "h2": "Como o GladOffice trata PPTM",
       "paragraphs": [
-        "O [app Apresentação](apps/slides) abre PPTM como PPTX. A aba mantém o nome `.pptm`, e Salvar e Salvar Como mantêm o tipo habilitado para macros, para que nunca seja reidentificado como `.pptx`."
+        "O [app Apresentação](apps/slides) abre um PPTM como um PPTX e nunca executa suas macros. A aba mantém o nome com a extensão `.pptm`. Salvar e Salvar como mantêm o tipo de arquivo habilitado para macros, sem trocar a extensão da apresentação por `.pptx`. Se você escolher `.pptx` ou qualquer outro tipo que não seja PPTM em Salvar como, as macros não serão incluídas e a caixa de diálogo avisará antes de salvar: “As macros não são salvas neste formato.”"
       ]
     }
   ],

@@ -1,0 +1,70 @@
+{
+  "title": "Création GladOffice vers Word : DOCX modifiable | GladOffice",
+  "description": "Rapport, note, facture .glad : passez à Word. Texte modifiable, mêmes polices et même format de page. Gratuit dans votre navigateur, sans envoi de fichier.",
+  "h1": "Exporter une création au format Word",
+  "lead": "Exportez une création `.glad`, par exemple un rapport, une note ou une facture, en fichier `.docx` dont vous pourrez modifier le texte dans Word, LibreOffice ou l’application Document.",
+  "app": "design",
+  "why": {
+    "h2": "Pourquoi exporter une création au format Word ?",
+    "text": "Dans de nombreuses entreprises, la rédaction et la relecture se font dans Word. Un client ou un collègue peut avoir besoin de modifier le texte après la mise en page. Un PDF lui permet seulement de le lire ; un fichier Word lui permet aussi de le réécrire."
+  },
+  "steps": [
+    {
+      "title": "Ouvrez votre création",
+      "text": "Cliquez sur **Ouvrir Design** sur cette page, puis choisissez Fichier › Ouvrir et sélectionnez le fichier `.glad`."
+    },
+    {
+      "title": "Choisissez Word",
+      "text": "Choisissez Fichier › Exporter la création ou cliquez sur **Exporter**, puis sélectionnez **Word** (document modifiable). Toutes les pages sont exportées, sauf si vous sélectionnez **Page actuelle**."
+    },
+    {
+      "title": "Exportez",
+      "text": "Cliquez sur **Exporter**. Les polices de la création se chargent d’abord. Vous voyez ensuite l’export progresser page par page, puis vous choisissez où enregistrer le fichier `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Le texte reste modifiable sous forme de paragraphes, de listes et de tableaux. Chaque portion de texte conserve sa police, sa taille, sa couleur, le gras, l’italique, le soulignement et les liens."
+    },
+    {
+      "text": "Les pages gardent le format de la création : une création A4 donne des pages A4, une création au format US Letter donne des pages au format Letter."
+    },
+    {
+      "text": "Le document reprend les noms des polices de la création. Word et l’application Document l’affichent donc avec les mêmes polices si elles sont disponibles."
+    },
+    {
+      "text": "Les aplats de couleur et les filets près du texte deviennent des trames de fond de cellule, des panneaux et des bordures de paragraphe qui suivent le texte. Les images restent en place."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Les dégradés, icônes, graphiques, effets et autres formes deviennent des images placées derrière le texte. Un texte pivoté ou déformé devient une image et n’est plus modifiable."
+    },
+    {
+      "text": "Word réorganise le texte comme dans un document : le contenu de deux zones de texte côte à côte peut se retrouver sur une même ligne, et une image peut s’éloigner du texte qu’elle illustrait."
+    },
+    {
+      "text": "Les graisses autres que normal et gras, comme Light ou Black, sont ramenées à l’une de ces deux valeurs. Les polices ne sont pas incorporées au fichier."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Présentations et sites web",
+      "list": [
+        {
+          "text": "Pour une présentation `.glad`, l’option proposée est **Documents (Word)** : le tableau obtenu contient, pour chaque diapositive, son image, son numéro et les notes du présentateur."
+        },
+        {
+          "text": "L’export au format Word n’est pas disponible pour les sites web, les écrans d’application ni les vidéos."
+        }
+      ]
+    }
+  ],
+  "related": [
+    "convert/glad-to-pdf",
+    "convert/glad-to-pptx",
+    "convert/pptx-to-docx",
+    "formats/glad",
+    "formats/docx"
+  ]
+}

@@ -68,6 +68,11 @@
       "text": "Berkas DOCX, DOCM, DOTX, dan DOTM yang dienkripsi oleh Word 2007 atau yang lebih baru, atau oleh LibreOffice, didekripsi di browser setelah Anda memasukkan kata sandi. Kata sandi tetap berlaku saat disimpan; skema enkripsi lain ditolak. Tinjau › Lindungi Dokumen membatasi pengeditan pada perubahan terlacak, komentar, atau pengisian formulir, atau hanya mengizinkan pembacaan. Anda dapat menetapkan kata sandi untuk mengubah dokumen dan menghapus nama penulis serta organisasi dari berkas."
     },
     {
+      "glyph": "shield-check",
+      "title": "Periksa dan hapus data tersembunyi",
+      "text": "**File › Periksa dokumen…** menampilkan isi berkas selain teks: penulis dan properti lainnya, komentar, perubahan yang dilacak, teks tersembunyi, variabel dokumen, XML kustom, lokasi yang tersimpan dalam foto, serta tautan ke berkas lain. Sebelum berbagi, centang yang ingin dihapus, lalu tekan Hapus. Perubahan yang dilacak akan diterima, bukan dibuang."
+    },
+    {
       "glyph": "file-code",
       "title": "Markdown, HTML, dan teks sebagai dokumen",
       "text": "Buka Markdown, HTML, atau teks biasa dengan File › Buka dengan › Dokumen untuk mengeditnya seperti dokumen Word. Simpan menulis berkas dalam formatnya sendiri; halaman HTML ditulis kembali sebagai HTML semantik sederhana."

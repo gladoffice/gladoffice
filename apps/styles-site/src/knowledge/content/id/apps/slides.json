@@ -81,6 +81,11 @@
       "text": "Tambahkan komentar pada slide dan cari atau ganti teks di seluruh presentasi. Bilah alat gambar memiliki **Hapus latar belakang**, dengan opsi Hapus sekali klik yang memisahkan subjek melalui U²-Net. Model AI ini berjalan di perangkat Anda (sekitar 5 MB, diunduh sekali dari situs GladOffice sendiri). **Edit gambar** membuka [aplikasi Gambar](apps/image) di atas slide."
     },
     {
+      "glyph": "shield-check",
+      "title": "Periksa dan hapus data tersembunyi",
+      "text": "**File › Periksa dokumen…** menampilkan isi berkas PowerPoint selain slide: penulis dan properti lainnya, komentar, slide tersembunyi, catatan pembicara, XML kustom, serta lokasi yang tersimpan dalam foto. Sebelum mengirim presentasi, pilih bagian yang ingin dihapus, lalu tekan Hapus. Slide tersembunyi hanya dihapus jika Anda mencentangnya."
+    },
+    {
       "glyph": "image-off",
       "title": "Gambar tertaut tetap tidak dimuat",
       "text": "Membuka presentasi tidak memuat apa pun dari situs lain, bahkan gambar atau video yang hanya ditautkan."

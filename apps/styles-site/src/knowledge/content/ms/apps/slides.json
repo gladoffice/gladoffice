@@ -81,6 +81,11 @@
       "text": "Tambah komen pada slaid dan cari atau ganti teks di seluruh persembahan. Bar alat imej mempunyai **Alih keluar latar belakang**, dengan pilihan Alih keluar dengan sekali klik yang mengesan subjek menggunakan U²-Net, model AI pada peranti anda (kira-kira 5 MB, dimuat turun sekali daripada laman GladOffice). **Sunting imej** membuka [apl Imej](apps/image) di hadapan slaid."
     },
     {
+      "glyph": "shield-check",
+      "title": "Periksa dan buang data tersembunyi",
+      "text": "**Fail › Periksa dokumen…** menyenaraikan kandungan fail PowerPoint selain slaid: nama pengarang dan sifat lain, komen, slaid tersembunyi, nota pembentang, XML tersuai serta lokasi yang tersimpan dalam foto. Sebelum menghantar persembahan, pilih perkara yang hendak dibuang dan tekan Alih keluar. Slaid tersembunyi hanya dipadamkan jika anda menandakannya."
+    },
+    {
       "glyph": "image-off",
       "title": "Gambar berpaut kekal tidak dimuatkan",
       "text": "Membuka persembahan tidak memuatkan apa-apa dari laman lain, termasuk gambar atau video yang hanya dipautkannya."

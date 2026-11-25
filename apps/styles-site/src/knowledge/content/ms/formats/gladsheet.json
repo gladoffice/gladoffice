@@ -1,0 +1,132 @@
+{
+  "title": "GLADSHEET: format hamparan GladOffice untuk git | GladOffice",
+  "description": "Dalam .gladsheet, git boleh membandingkan dan menggabungkan teks buku kerja GladOffice. Lihat isinya, buka percuma dalam pelayar, simpan sebagai XLSX atau CSV.",
+  "h1": "GLADSHEET",
+  "name": "Hamparan GladOffice",
+  "lead": "GLADSHEET ialah format aplikasi Hamparan GladOffice bagi buku kerja yang anda simpan dalam git. Kandungannya sama seperti dalam fail Excel tetapi ditulis sebagai teks. Di bawah setiap baris helaian, satu baris teks mewakili satu sel. Jika satu sel berubah, hanya satu baris teks berubah, dan suntingan dua orang boleh digabungkan.",
+  "facts": [
+    {
+      "label": "Sambungan",
+      "value": "`.gladsheet`, sama ada fail ZIP atau folder yang mengandungi fail yang sama"
+    },
+    {
+      "label": "Jenis media",
+      "value": "`application/vnd.gladoffice.spreadsheet+zip`"
+    },
+    {
+      "label": "Dicipta oleh",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Jenis fail",
+      "value": "Pakej ZIP yang mengandungi fail teks: satu fail untuk setiap helaian dengan satu sel pada setiap baris, satu fail untuk setiap format sel, serta nama yang ditakrifkan. Gambar dalam buku kerja turut disertakan."
+    },
+    {
+      "label": "Versi",
+      "value": "Skema 1"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Apakah fail GLADSHEET?",
+      "paragraphs": [
+        "Fail `.gladsheet` ialah buku kerja Excel yang ditulis dalam bentuk yang boleh dikendalikan oleh git. [Aplikasi Hamparan](apps/sheet) membuka fail ini, membolehkan anda menyuntingnya seperti fail [XLSX](formats/xlsx) dan menyimpannya semula sebagai `.gladsheet`. Tiada apa-apa yang hilang: data Excel yang tidak dapat dinyatakan sebagai teks dikekalkan dalam bentuk asalnya.",
+        "Setiap baris mempunyai ID pendek. Apabila buku kerja disimpan, ID baris dan helaian yang belum dipadamkan dikekalkan. Menyunting satu sel hanya mengubah satu baris teks dalam git. Menyisipkan satu baris helaian pula menambah satu blok baris teks tanpa mengubah formula di bawahnya."
+      ]
+    },
+    {
+      "h2": "Kandungannya",
+      "list": [
+        {
+          "text": "`mimetype` dahulu, kemudian `workbook.json` yang mengandungi `format` dan `schema`."
+        },
+        {
+          "text": "Satu fail teks untuk setiap helaian. Setiap baris helaian diwakili oleh satu blok, dan setiap sel yang tidak kosong ditulis pada satu baris teks berserta nilai atau formulanya."
+        },
+        {
+          "text": "Satu fail untuk setiap format sel, dinamakan mengikut kandungannya, satu baris teks bagi setiap nama yang ditakrifkan dan satu salinan setiap gambar dalam folder `media`."
+        },
+        {
+          "text": "Hasil formula, tarikh simpan dan pembilang yang berubah setiap kali anda menyimpan tidak ditulis ke dalam fail. Jadi, menyimpan buku kerja yang sama dua kali menghasilkan fail yang sama. Hasil formula dikira semula apabila buku kerja dibuka."
+        }
+      ]
+    },
+    {
+      "h2": "Menyimpan buku kerja dalam git",
+      "paragraphs": [
+        "Dalam Simpan Sebagai, simpan buku kerja sebagai **Hamparan GladOffice (.gladsheet)**. Untuk menyimpannya sebagai folder supaya git boleh menjejaki setiap fail, pilih **Folder hamparan GladOffice (.gladsheet)** dalam Chrome, Edge atau aplikasi desktop. Selepas itu, setiap kali anda menyimpan, hanya fail yang berubah ditulis semula. Folder `.git` tidak diubah.",
+        "git boleh menggabungkan perubahan tanpa alat tambahan. Suntingan pada sel berlainan, helaian baharu, format baharu, malah sisipan baris pada satu cabang dan suntingan sel pada cabang lain boleh digabungkan tanpa konflik. Jika kedua-dua cabang mengubah baris teks yang sama, git menunjukkan konflik dalam fail teks tersebut, seperti dalam kod sumber. Selesaikan konflik pada baris berkenaan supaya buku kerja boleh dibuka semula."
+      ]
+    },
+    {
+      "h2": "Semakan selepas penggabungan",
+      "paragraphs": [
+        "Sesetengah penggabungan tidak mencetuskan konflik dalam git tetapi perlu disemak: kedua-dua cabang menyisipkan atau memadamkan baris dalam helaian yang sama, atau satu cabang memindahkan baris sementara cabang lain menulis formula yang merujuk kepada baris tersebut mengikut nombor. Apabila anda menyimpan selepas memindahkan baris atau menulis formula seperti ini, aplikasi merekodkan nota ringkas. Jadi, kes ini dapat dikenal pasti daripada fail sahaja.",
+        "Apabila aplikasi Hamparan membuka buku kerja hasil penggabungan dan menemui kes sedemikian, mesej ini dipaparkan: “Buku kerja ini telah digabungkan dalam git. Semak baris dan formula berikut:” Aplikasi menyenaraikan sehingga lapan sel dan menyatakan bilangan sel yang selebihnya. Semak sel tersebut, betulkan kesilapan dan simpan. Sel akan ditandai sebagai telah disemak. Di luar aplikasi, `gladoffice gladsheet check` menyenaraikan sel yang sama."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Membuka dan menyimpan fail atau folder `.gladsheet`, menyemak buku kerja hasil penggabungan dan menyimpannya sebagai XLSX, CSV atau format hamparan lain."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Mengekalkan semua kandungan",
+      "Boleh dibuka dalam",
+      "Sesuai untuk"
+    ],
+    "rows": [
+      {
+        "label": "GLADSHEET",
+        "cells": [
+          "Ya",
+          "GladOffice",
+          "Menyimpan buku kerja dalam git"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "Ya",
+          "Excel dan kebanyakan aplikasi hamparan",
+          "Berkongsi buku kerja untuk disunting"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Nilai daripada satu helaian",
+          "Mana-mana aplikasi hamparan atau penyunting teks",
+          "Memindahkan data antara program"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Bolehkah saya membuka fail .gladsheet dalam Excel?",
+      "a": "Bukan secara langsung. Buka dalam GladOffice dan simpan sebagai XLSX. Fail Excel mengandungi semua kandungan fail `.gladsheet` dan Excel mengira hasil formula apabila fail dibuka."
+    },
+    {
+      "q": "Adakah saya memerlukan alat khas untuk menggabungkan perubahan?",
+      "a": "Tidak. git boleh menggabungkan fail `.gladsheet` tanpa alat tambahan. Anda tidak perlu memasang pemacu penggabungan atau mengubah sebarang tetapan git."
+    },
+    {
+      "q": "Mengapakah aplikasi meminta saya menyemak beberapa sel selepas penggabungan?",
+      "a": "Kedua-dua cabang memindahkan baris dalam satu helaian, atau satu cabang menulis formula yang merujuk kepada baris yang dipindahkan pada cabang lain. git berjaya menggabungkan baris teks, tetapi rujukan formula atau julat mungkin tersasar satu baris. Aplikasi menyenaraikan sel berkenaan. Setelah anda menyemaknya, simpan buku kerja supaya notis tidak muncul lagi."
+    },
+    {
+      "q": "Adakah semakan mengesan perubahan yang saya buat sendiri dalam fail teks?",
+      "a": "Tidak. Hanya penyimpanan melalui GladOffice atau perintah `gladoffice` menghasilkan nota yang digunakan untuk semakan. Oleh itu, hasil penggabungan suntingan manual tidak disemak."
+    }
+  ],
+  "related": [
+    "formats/xlsx",
+    "formats/gladdoc",
+    "formats/csv"
+  ]
+}

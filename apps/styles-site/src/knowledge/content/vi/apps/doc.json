@@ -68,6 +68,11 @@
       "text": "Tệp DOCX, DOCM, DOTX và DOTM được Word 2007 trở lên hoặc LibreOffice mã hóa sẽ được giải mã trong trình duyệt sau khi bạn nhập mật khẩu. Tệp giữ mật khẩu khi lưu. Các kiểu mã hóa khác không được hỗ trợ. Xem lại › Bảo vệ tài liệu có thể chỉ cho phép theo dõi thay đổi, nhận xét, điền biểu mẫu hoặc đọc; đặt mật khẩu chỉnh sửa; và xóa thông tin tác giả, tổ chức khỏi tệp."
     },
     {
+      "glyph": "shield-check",
+      "title": "Kiểm tra và xóa dữ liệu ẩn",
+      "text": "**Tệp › Kiểm tra tài liệu…** liệt kê những gì tệp chứa ngoài phần văn bản: tên tác giả và các thuộc tính khác, chú thích, các thay đổi đã được theo dõi, văn bản ẩn, biến tài liệu, XML tùy chỉnh, vị trí ghi trong ảnh và liên kết đến các tệp khác. Đánh dấu những mục cần bỏ rồi nhấn Xóa trước khi chia sẻ. Các thay đổi được theo dõi sẽ được chấp nhận chứ không bị hủy."
+    },
+    {
       "glyph": "file-code",
       "title": "Markdown, HTML và văn bản dưới dạng tài liệu",
       "text": "Mở tệp Markdown, HTML hoặc văn bản thuần qua Tệp › Mở bằng › Tài liệu để chỉnh sửa như tài liệu Word. Lưu ghi lại tệp theo định dạng gốc; trang HTML được ghi lại thành HTML thuần có ngữ nghĩa."

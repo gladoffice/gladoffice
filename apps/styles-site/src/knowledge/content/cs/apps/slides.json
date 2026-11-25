@@ -81,6 +81,11 @@
       "text": "Přidávejte komentáře ke snímkům, hledejte a nahrazujte text v celé prezentaci. Panel obrázku má příkaz **Odstranit pozadí**, jehož volba Odstranit jedním kliknutím rozpozná motiv pomocí U²-Net, modelu AI běžícího na vašem zařízení (asi 5 MB se jednou stáhne z webu GladOffice). **Upravit obrázek** otevře [editor obrázků](apps/image) nad snímkem."
     },
     {
+      "glyph": "shield-check",
+      "title": "Kontrola a odstranění skrytých dat",
+      "text": "**Soubor › Zkontrolovat dokument…** ukáže, co soubor aplikace PowerPoint obsahuje kromě snímků: údaje o autorovi a další vlastnosti, komentáře, skryté snímky, poznámky přednášejícího, vlastní XML a údaje o poloze ve fotografiích. Před odesláním prezentace zaškrtněte položky k odstranění a klikněte na Odebrat. Skrytý snímek se odstraní jen tehdy, když ho zaškrtnete."
+    },
+    {
       "glyph": "image-off",
       "title": "Odkazované obrázky zůstávají nenačtené",
       "text": "Otevření prezentace nenačítá nic z jiného webu, ani obrázky či videa, na které pouze odkazuje."

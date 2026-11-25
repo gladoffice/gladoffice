@@ -68,6 +68,11 @@
       "text": "Pliki DOCX, DOCM, DOTX i DOTM zaszyfrowane w Word 2007 lub nowszym albo w LibreOffice są odszyfrowywane w przeglądarce po wpisaniu hasła i zachowują je po zapisie. Inne metody szyfrowania nie są obsługiwane. Recenzja › Chroń dokument pozwala ograniczyć pracę do zmian śledzonych, komentowania, wypełniania formularzy lub odczytu, ustawić hasło do modyfikacji oraz usunąć dane autora i organizacji z pliku."
     },
     {
+      "glyph": "shield-check",
+      "title": "Sprawdzanie i usuwanie ukrytych danych",
+      "text": "**Plik › Inspekcja dokumentu…** pokazuje, co oprócz tekstu zawiera plik: dane autora i inne właściwości, komentarze, śledzone zmiany, ukryty tekst, zmienne dokumentu, niestandardowy kod XML, informacje o lokalizacji zapisane w zdjęciach i łącza do innych plików. Zanim udostępnisz dokument, zaznacz elementy do usunięcia i kliknij Usuń. Śledzone zmiany zostaną zaakceptowane, a nie odrzucone."
+    },
+    {
       "glyph": "file-code",
       "title": "Markdown, HTML i tekst jako dokumenty",
       "text": "Otwórz plik Markdown, HTML lub zwykły tekst przez Plik › Otwórz w edytorze › Dokument, aby edytować go jak dokument Word. Polecenie Zapisz zachowuje format pliku; strona HTML jest zapisywana jako prosty, semantyczny HTML."

@@ -68,6 +68,11 @@
       "text": "DOCX-, DOCM-, DOTX- und DOTM-Dateien, die mit Word ab 2007 oder mit LibreOffice verschlüsselt wurden, werden nach Eingabe des Kennworts im Browser entschlüsselt. Beim Speichern bleibt das Kennwort erhalten. Andere Verschlüsselungsverfahren werden abgelehnt. Unter Überprüfen › Dokument schützen beschränken Sie die Bearbeitung auf nachverfolgte Änderungen, Kommentare, das Ausfüllen von Formularen oder stellen Sie das Dokument auf „Schreibgeschützt“. Sie können ein Änderungskennwort festlegen und Autor sowie Organisation aus der Datei entfernen."
     },
     {
+      "glyph": "shield-check",
+      "title": "Verborgene Daten prüfen und entfernen",
+      "text": "**Datei › Dokument prüfen…** zeigt, was die Datei neben dem Text enthält: Angaben zum Autor und weitere Eigenschaften, Kommentare, nachverfolgte Änderungen, ausgeblendeten Text, Dokumentvariablen, benutzerdefiniertes XML, Standortdaten in Fotos und Verknüpfungen zu anderen Dateien. Wählen Sie vor der Freigabe aus, was entfernt werden soll, und klicken Sie auf Entfernen. Nachverfolgte Änderungen werden angenommen, nicht verworfen."
+    },
+    {
       "glyph": "file-code",
       "title": "Markdown, HTML und Text als Dokumente",
       "text": "Öffnen Sie eine Markdown-, HTML- oder Klartextdatei mit Datei › Öffnen mit › Dokument, um sie wie ein Word-Dokument zu bearbeiten. Speichern schreibt die Datei in ihrem eigenen Format zurück. Eine HTML-Seite wird als schlichtes, semantisches HTML zurückgeschrieben."

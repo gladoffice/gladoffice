@@ -1,0 +1,70 @@
+{
+  "title": "Xuất thiết kế GladOffice ra Word DOCX, sửa được chữ | GladOffice",
+  "description": "Đổi báo cáo, bản tóm tắt hoặc hóa đơn .glad thành Word có văn bản sửa được, giữ phông chữ và khổ trang của thiết kế. Miễn phí trên trình duyệt, không tải lên.",
+  "h1": "Xuất thiết kế ra Word",
+  "lead": "Xuất thiết kế `.glad` như báo cáo, bản tóm tắt hoặc hóa đơn ra tệp `.docx` có văn bản chỉnh sửa được trong Word, LibreOffice hoặc ứng dụng Tài liệu.",
+  "app": "design",
+  "why": {
+    "h2": "Tại sao nên xuất thiết kế ra Word?",
+    "text": "Nhiều văn phòng dùng Word để chỉnh sửa và duyệt văn bản. Sau khi bạn dàn trang, khách hàng hoặc đồng nghiệp có thể cần sửa câu chữ. Với PDF, họ chỉ đọc được; với tệp Word, họ có thể viết lại."
+  },
+  "steps": [
+    {
+      "title": "Mở thiết kế",
+      "text": "Nhấn **Mở Thiết kế** trên trang này, sau đó chọn Tệp › Mở rồi chọn tệp `.glad`."
+    },
+    {
+      "title": "Chọn Word",
+      "text": "Chọn Tệp › Xuất thiết kế hoặc nhấn **Xuất**, rồi chọn **Word** (Tài liệu có thể chỉnh sửa). Nếu bạn không chọn **Trang hiện tại**, ứng dụng sẽ xuất tất cả các trang."
+    },
+    {
+      "title": "Xuất",
+      "text": "Nhấn **Xuất**. Ứng dụng tải phông chữ của thiết kế trước, sau đó hiển thị tiến độ theo từng trang. Cuối cùng, bạn chọn nơi lưu tệp `.docx`."
+    }
+  ],
+  "kept": [
+    {
+      "text": "Văn bản được xuất thành đoạn văn, danh sách và bảng chứa văn bản, tất cả đều sửa được. Từng phần văn bản giữ nguyên họ phông chữ, cỡ chữ, màu, kiểu đậm, nghiêng, gạch chân và liên kết."
+    },
+    {
+      "text": "Các trang giữ nguyên khổ của thiết kế: thiết kế A4 cho trang A4, còn thiết kế US Letter cho trang khổ Letter."
+    },
+    {
+      "text": "Tài liệu ghi tên các họ phông chữ của thiết kế. Nếu có sẵn các phông đó, Word và ứng dụng Tài liệu sẽ dùng chúng để hiển thị văn bản."
+    },
+    {
+      "text": "Các mảng màu đồng nhất và đường kẻ mảnh cạnh văn bản trở thành màu nền ô, mảng màu và đường viền đoạn văn, di chuyển cùng văn bản. Hình ảnh vẫn nằm ở vị trí cũ."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Các vùng chuyển màu, biểu tượng, biểu đồ, hiệu ứng và các hình dạng khác trở thành hình ảnh phía sau văn bản. Chữ đã xoay hoặc làm biến dạng cũng trở thành hình ảnh nên không thể sửa phần chữ."
+    },
+    {
+      "text": "Word dàn lại văn bản theo bố cục tài liệu. Vì vậy, các hộp văn bản đặt cạnh nhau trên cùng một dòng có thể nhập thành một dòng, còn hình ảnh có thể xê dịch khỏi phần văn bản đi kèm."
+    },
+    {
+      "text": "Các độ đậm khác như Light hoặc Black được quy về một trong hai mức: thường hoặc đậm. Phông chữ không được nhúng vào tệp."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Bản trình bày và trang web",
+      "list": [
+        {
+          "text": "Với bản trình bày `.glad`, tùy chọn xuất là **Tài liệu phát tay (Word)**: một bảng gồm hình ảnh, số thứ tự và ghi chú của diễn giả cho từng trang chiếu."
+        },
+        {
+          "text": "Không thể xuất trang web, màn hình ứng dụng hoặc video ra Word."
+        }
+      ]
+    }
+  ],
+  "related": [
+    "convert/glad-to-pdf",
+    "convert/glad-to-pptx",
+    "convert/pptx-to-docx",
+    "formats/glad",
+    "formats/docx"
+  ]
+}

@@ -81,6 +81,11 @@
       "text": "Laissez des commentaires sur les diapositives et recherchez ou remplacez du texte dans toute la présentation. La barre d’outils de l’image propose **Supprimer l’arrière-plan** : la suppression en un clic repère le sujet avec U²-Net, modèle d’IA exécuté sur votre appareil (environ 5 Mo téléchargés une fois depuis le site de GladOffice). **Modifier l’image** ouvre l’[application Image](apps/image) par-dessus la diapositive."
     },
     {
+      "glyph": "shield-check",
+      "title": "Inspecter et supprimer les données masquées",
+      "text": "**Fichier › Inspecter le document…** affiche ce que contient le fichier PowerPoint en plus des diapositives : le nom de l’auteur et d’autres propriétés, les commentaires, les diapositives masquées, les notes du présentateur, le XML personnalisé et les données de localisation des photos. Avant de transmettre la présentation, cochez les éléments à retirer et cliquez sur Supprimer. Une diapositive masquée n’est supprimée que si vous la cochez."
+    },
+    {
       "glyph": "image-off",
       "title": "Les images liées ne sont pas chargées",
       "text": "L’ouverture ne charge rien depuis d’autres sites, pas même les images ou vidéos simplement liées."

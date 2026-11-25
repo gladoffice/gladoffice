@@ -1,0 +1,132 @@
+{
+  "title": "GLADSHEET : le format de classeur adapté à git | GladOffice",
+  "description": "Classeur texte GladOffice, un .gladsheet se compare et se fusionne avec git. Explorez-le gratuitement dans le navigateur et enregistrez-le en XLSX ou CSV.",
+  "h1": "GLADSHEET",
+  "name": "Classeur GladOffice",
+  "lead": "GLADSHEET est un format de l’application Tableur de GladOffice pour les classeurs suivis dans git. Le contenu est le même que dans un fichier Excel, mais il est écrit sous forme de texte. Sous chaque ligne du tableau figure une ligne de texte par cellule : modifier une cellule change une ligne de texte, et les modifications de deux personnes peuvent être fusionnées.",
+  "facts": [
+    {
+      "label": "Extension",
+      "value": "`.gladsheet` : une archive ZIP ou un dossier contenant les mêmes fichiers"
+    },
+    {
+      "label": "Type de média",
+      "value": "`application/vnd.gladoffice.spreadsheet+zip`"
+    },
+    {
+      "label": "Créé par",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Type de fichier",
+      "value": "Archive ZIP de fichiers texte : un fichier par feuille avec une cellule par ligne, un fichier par format de cellule, les noms définis et les images du classeur"
+    },
+    {
+      "label": "Version",
+      "value": "Schéma 1"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Qu’est-ce qu’un fichier GLADSHEET ?",
+      "paragraphs": [
+        "Un fichier `.gladsheet` est un classeur Excel écrit de façon à pouvoir être suivi par git. L’[application Tableur](apps/sheet) permet de l’ouvrir, de le modifier comme un fichier [XLSX](formats/xlsx) et de le réenregistrer en `.gladsheet`. Rien ne se perd : les éléments qu’Excel stocke et que le texte ne peut pas représenter sont conservés tels quels.",
+        "Chaque ligne du tableau a un identifiant court. L’enregistrement conserve les identifiants des lignes et des feuilles encore présentes. Modifier une cellule ne change donc qu’une ligne dans git ; insérer une ligne dans le tableau ajoute un bloc de texte sans modifier les formules qui suivent."
+      ]
+    },
+    {
+      "h2": "Ce qu’il contient",
+      "list": [
+        {
+          "text": "D’abord `mimetype`, puis `workbook.json` avec `format` et `schema`."
+        },
+        {
+          "text": "Un fichier texte par feuille : un bloc par ligne du tableau et, dans ce bloc, une ligne par cellule non vide, avec sa valeur ou sa formule."
+        },
+        {
+          "text": "Un fichier par format de cellule, nommé d’après son contenu, une ligne par nom défini et un seul exemplaire de chaque image dans le dossier `media`."
+        },
+        {
+          "text": "Ni résultats de formule, ni date d’enregistrement, ni compteurs qui changeraient à chaque enregistrement : enregistrer deux fois le même classeur donne les mêmes fichiers. Les résultats sont recalculés à l’ouverture du classeur."
+        }
+      ]
+    },
+    {
+      "h2": "Suivre un classeur dans git",
+      "paragraphs": [
+        "Dans Enregistrer sous, choisissez **Classeur GladOffice (.gladsheet)**. Pour obtenir un dossier dont git peut suivre chaque fichier, choisissez **Dossier de classeur GladOffice (.gladsheet)** dans Chrome, Edge ou l’application de bureau. Par la suite, chaque enregistrement ne réécrit que les fichiers modifiés et ne touche pas au dossier `.git`.",
+        "La fusion ne nécessite que git. Les modifications de cellules différentes, les nouvelles feuilles et les nouveaux formats se fusionnent sans conflit. Il en va de même si une branche insère une ligne et l’autre modifie une cellule. Si les deux branches modifient la même ligne de texte, git signale un conflit dans le fichier, comme pour du code source. Réglez le conflit sur les lignes concernées pour pouvoir rouvrir le classeur."
+      ]
+    },
+    {
+      "h2": "Vérifier une fusion",
+      "paragraphs": [
+        "Même si git ne signale aucun conflit, certaines fusions doivent être vérifiées. C’est le cas si les deux branches ont inséré ou supprimé des lignes dans la même feuille, ou si l’une a déplacé des lignes alors que l’autre a ajouté une formule qui les désigne par leur numéro. L’enregistrement d’un déplacement de lignes ou d’une telle formule ajoute une courte note. Les fichiers suffisent donc pour repérer ces cas.",
+        "À l’ouverture d’un classeur fusionné qui présente l’un de ces cas, l’application Tableur indique : « Ce classeur a été fusionné dans git. Vérifiez les lignes et les formules suivantes : » Elle liste jusqu’à huit cellules, puis indique combien il en reste. Vérifiez-les, corrigez les erreurs et enregistrez : les cellules seront marquées comme vérifiées. En dehors de l’application, `gladoffice gladsheet check` indique les mêmes cellules."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Ouvre et enregistre les fichiers et dossiers `.gladsheet`, vérifie les classeurs fusionnés et les enregistre en XLSX, en CSV ou dans d’autres formats de tableur."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Format",
+      "Conserve tout",
+      "S’ouvre dans",
+      "Idéal pour"
+    ],
+    "rows": [
+      {
+        "label": "GLADSHEET",
+        "cells": [
+          "Oui",
+          "GladOffice",
+          "Suivre un classeur dans git"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "Oui",
+          "Excel et la plupart des tableurs",
+          "Partager un classeur à modifier"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "Valeurs d’une seule feuille",
+          "Tout tableur ou éditeur de texte",
+          "Transférer des données entre logiciels"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Puis-je ouvrir un fichier .gladsheet dans Excel ?",
+      "a": "Pas directement. Ouvrez-le dans GladOffice et enregistrez-le en XLSX. Le fichier Excel conserve tout le contenu du fichier `.gladsheet`, et Excel recalcule les formules à l’ouverture."
+    },
+    {
+      "q": "Faut-il un outil de fusion particulier ?",
+      "a": "Non. git suffit pour fusionner les fichiers `.gladsheet`. Il n’y a ni pilote de fusion à installer ni réglage de git à modifier."
+    },
+    {
+      "q": "Pourquoi l’application me demande-t-elle de vérifier des cellules après une fusion ?",
+      "a": "Les deux branches ont déplacé des lignes d’une feuille, ou une formule a été écrite pour des lignes déplacées dans l’autre branche. git a fusionné le texte, mais une formule ou une plage peut maintenant être décalée d’une ligne. L’application indique les cellules concernées. Vérifiez-les puis enregistrez : le message ne s’affichera plus."
+    },
+    {
+      "q": "La vérification détecte-t-elle les modifications manuelles des fichiers texte ?",
+      "a": "Non. Les notes nécessaires à la vérification ne sont écrites que lors d’un enregistrement dans GladOffice ou avec la commande `gladoffice`. Une fusion portant sur des modifications manuelles n’est donc pas vérifiée."
+    }
+  ],
+  "related": [
+    "formats/xlsx",
+    "formats/gladdoc",
+    "formats/csv"
+  ]
+}

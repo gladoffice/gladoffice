@@ -81,6 +81,11 @@
       "text": "Plaats opmerkingen op dia's en zoek of vervang tekst in de hele presentatie. In de werkbalk van een afbeelding staat **Achtergrond verwijderen**. De optie In één klik verwijderen vindt het onderwerp met U²-Net, een AI-model dat op je apparaat draait (ongeveer 5 MB, eenmalig gedownload van de eigen site van GladOffice). **Afbeelding bewerken** opent de [app Afbeelding](apps/image) over de dia."
     },
     {
+      "glyph": "shield-check",
+      "title": "Verborgen gegevens controleren en verwijderen",
+      "text": "**Bestand › Document controleren…** laat zien wat het PowerPoint-bestand behalve dia’s bevat: de auteur en andere eigenschappen, opmerkingen, verborgen dia’s, sprekersnotities, aangepaste XML en locatiegegevens in foto’s. Vink aan wat je wilt verwijderen en klik op Verwijderen voordat je de presentatie verstuurt. Een verborgen dia wordt alleen verwijderd als je die aanvinkt."
+    },
+    {
       "glyph": "image-off",
       "title": "Gekoppelde afbeeldingen blijven ongeladen",
       "text": "Bij het openen van een presentatie wordt niets van een andere site geladen, zelfs geen afbeeldingen of video's waarnaar alleen wordt verwezen."

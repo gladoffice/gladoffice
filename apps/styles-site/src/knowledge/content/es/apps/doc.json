@@ -68,6 +68,11 @@
       "text": "Los archivos DOCX, DOCM, DOTX y DOTM cifrados con Word 2007 o posterior o con LibreOffice se descifran en el navegador al introducir la contraseña y la conservan al guardarlos. No se admiten otros métodos de cifrado. Revisar › Proteger documento permite limitar la edición a cambios con seguimiento, comentarios, cumplimentación de formularios o solo lectura, establecer una contraseña de modificación y eliminar del archivo el autor y la organización."
     },
     {
+      "glyph": "shield-check",
+      "title": "Inspeccionar y quitar datos ocultos",
+      "text": "**Archivo › Inspeccionar documento…** muestra qué contiene el archivo además del texto: el autor y otras propiedades, comentarios, cambios registrados, texto oculto, variables del documento, XML personalizado, datos de ubicación de las fotos y vínculos a otros archivos. Antes de compartirlo, marca lo que quieras quitar y pulsa Quitar. Los cambios registrados se aceptan, no se pierden."
+    },
+    {
       "glyph": "file-code",
       "title": "Markdown, HTML y texto como documentos",
       "text": "Abre un archivo Markdown, HTML o de texto sin formato con Archivo › Abrir con › Documento para editarlo como un documento Word. Guardar lo escribe en su formato original; una página HTML se guarda como HTML sencillo y semántico."

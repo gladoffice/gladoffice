@@ -68,6 +68,11 @@
       "text": "DOCX-, DOCM-, DOTX- en DOTM-bestanden die zijn versleuteld met Word 2007 of nieuwer of met LibreOffice, worden na invoer van het wachtwoord in je browser ontsleuteld en behouden het wachtwoord bij het opslaan. Andere versleutelingsmethoden worden geweigerd. Met Controleren › Document beveiligen beperk je bewerkingen tot bijgehouden wijzigingen, opmerkingen, formulieren invullen of alleen lezen. Je kunt ook een wachtwoord voor wijzigen instellen en de auteur en organisatie uit het bestand verwijderen."
     },
     {
+      "glyph": "shield-check",
+      "title": "Verborgen gegevens controleren en verwijderen",
+      "text": "**Bestand › Document controleren…** laat zien wat het bestand behalve tekst bevat: de auteur en andere eigenschappen, opmerkingen, bijgehouden wijzigingen, verborgen tekst, documentvariabelen, aangepaste XML, locatiegegevens in foto’s en koppelingen naar andere bestanden. Vink aan wat je wilt verwijderen en klik op Verwijderen voordat je het bestand deelt. Bijgehouden wijzigingen worden geaccepteerd en gaan dus niet verloren."
+    },
+    {
       "glyph": "file-code",
       "title": "Markdown, HTML en tekst als documenten",
       "text": "Open een Markdown-, HTML- of tekstbestand via Bestand › Openen met › Document om het als Word-document te bewerken. Opslaan schrijft het terug in het eigen formaat; een HTML-pagina komt terug als eenvoudige, semantische HTML."

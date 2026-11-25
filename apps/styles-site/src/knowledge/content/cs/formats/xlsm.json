@@ -38,7 +38,7 @@
       "h2": "Jak GladOffice pracuje s XLSM",
       "paragraphs": [
         "Aplikace Tabulka otevírá soubor `.xlsm` a ukládá ho jako `.xlsm`. Projekt maker zachovává přesně, jak je, takže makra při opětovném otevření v Excelu stále fungují. GladOffice je nikdy nespouští.",
-        "Soubor › Uložit jako… nabízí nejprve `.xlsm`, pak CSV, TSV a JSON, které zachovávají jen hodnoty aktivního listu, a poté `.xls` a `.ods` přes převodník dokumentů. Uložení `.xlsm` jako `.xlsx` nyní není k dispozici."
+        "Soubor › Uložit jako… nabízí nejprve `.xlsm`, potom `.xlsx` bez maker. Následují CSV, TSV a JSON, které zachovají pouze hodnoty aktivního listu, a nakonec `.xls` a `.ods` prostřednictvím převodníku dokumentů. Makra zachovají pouze formáty `.xlsm` a `.gladsheet`. U všech ostatních typů se před uložením v dialogu Uložit jako zobrazí zpráva: „Makra se v tomto formátu neukládají.“"
       ]
     },
     {

@@ -36,7 +36,7 @@
     {
       "h2": "Jak GladOffice pracuje s PPTM",
       "paragraphs": [
-        "Aplikace [Prezentace](apps/slides) otevírá PPTM jako PPTX. Karta zachovává název `.pptm` a Uložit i Uložit jako zachovávají typ s podporou maker, takže prezentace nikdy není přeznačena na `.pptx`."
+        "Aplikace [Prezentace](apps/slides) otevírá PPTM stejně jako PPTX, ale nikdy nespouští jeho makra. Na kartě zůstává název s příponou `.pptm` a příkazy Uložit a Uložit jako zachovávají typ s podporou maker. Prezentace se tedy nikdy jen nepřejmenuje na `.pptx`. Pokud v dialogu Uložit jako vyberete `.pptx` nebo jiný typ než PPTM, makra se vynechají. Před uložením se zobrazí zpráva: „Makra se v tomto formátu neukládají.“"
       ]
     }
   ],

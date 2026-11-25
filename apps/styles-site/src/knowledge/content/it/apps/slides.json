@@ -81,6 +81,11 @@
       "text": "Inserisci commenti nelle diapositive e cerca o sostituisci testo in tutta la presentazione. La barra degli strumenti di un’immagine offre **Rimuovi sfondo**, la cui Rimozione con un clic individua il soggetto con U²-Net, un modello AI che funziona sul tuo dispositivo (circa 5 MB, scaricati una volta dal sito di GladOffice), e **Modifica immagine**, che apre l’[app Immagine](apps/image) sopra la diapositiva."
     },
     {
+      "glyph": "shield-check",
+      "title": "Controllare e rimuovere i dati nascosti",
+      "text": "**File › Controlla documento…** elenca ciò che il file PowerPoint contiene oltre alle diapositive: autore e altre proprietà, commenti, diapositive nascoste, note del relatore, XML personalizzato e dati di posizione nelle foto. Prima di inviare la presentazione, seleziona gli elementi da eliminare e premi Rimuovi. Una diapositiva nascosta viene eliminata solo se la selezioni."
+    },
+    {
       "glyph": "image-off",
       "title": "Le immagini collegate non vengono caricate",
       "text": "L'apertura di una presentazione non carica nulla da altri siti, nemmeno immagini o video solo collegati."

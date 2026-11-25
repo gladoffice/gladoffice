@@ -71,6 +71,11 @@
       "text": "Proteksi Lembar, Proteksi Buku Kerja, dan Izinkan Edit Rentang tersedia di tab Tinjau, bersama catatan dan komentar."
     },
     {
+      "glyph": "shield-check",
+      "title": "Periksa dan hapus data tersembunyi",
+      "text": "**File › Periksa dokumen…** menampilkan isi buku kerja selain sel yang terlihat: penulis dan properti lainnya, komentar, lembar tersembunyi, sel dalam baris dan kolom tersembunyi, tautan ke buku kerja lain, XML kustom, serta lokasi yang tersimpan dalam foto. Sebelum mengirim buku kerja, pilih yang ingin dihapus, lalu tekan Hapus. Lembar tersembunyi hanya dihapus jika Anda mencentangnya."
+    },
+    {
       "glyph": "image-minus",
       "title": "Gambar dan penghapusan latar belakang",
       "text": "Sisipkan gambar, ikon, kotak centang, kotak teks, tautan, persamaan, dan simbol. Klik kanan gambar lalu pilih **Hapus latar belakang**. **Hapus sekali klik** mendeteksi subjek dengan U²-Net, model AI yang berjalan di perangkat Anda; **Menurut warna** menghapus warna yang Anda pilih. Model berukuran sekitar 5 MB diunduh sekali dari situs GladOffice sendiri, lalu disimpan untuk penggunaan luring. **Edit gambar** membuka gambar di [aplikasi Gambar](apps/image)."

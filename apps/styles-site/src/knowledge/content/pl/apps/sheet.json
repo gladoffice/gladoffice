@@ -71,6 +71,11 @@
       "text": "Chroń arkusz, Chroń skoroszyt i Zezwalaj na edytowanie zakresów są na karcie Recenzja wraz z notatkami i komentarzami."
     },
     {
+      "glyph": "shield-check",
+      "title": "Sprawdzanie i usuwanie ukrytych danych",
+      "text": "**Plik › Inspekcja dokumentu…** pokazuje, co oprócz widocznych komórek zawiera skoroszyt: dane autora i inne właściwości, komentarze, ukryte arkusze, komórki w ukrytych wierszach i kolumnach, łącza do innych skoroszytów, niestandardowy kod XML i informacje o lokalizacji zapisane w zdjęciach. Przed wysłaniem skoroszytu zaznacz elementy do usunięcia i kliknij Usuń. Ukryty arkusz zostanie usunięty tylko wtedy, gdy go zaznaczysz."
+    },
+    {
       "glyph": "image-minus",
       "title": "Obrazy i usuwanie tła",
       "text": "Wstawiaj obrazy, ikony, pola wyboru, pola tekstowe, linki, równania i symbole. Kliknij obraz prawym przyciskiem i wybierz **Usuń tło**. Opcja **Usuń jednym kliknięciem** wykrywa obiekt za pomocą modelu AI U²-Net na urządzeniu, a **Według koloru** usuwa wybrany kolor. Model (około 5 MB) pobiera się raz z witryny GladOffice i pozostaje dostępny offline. **Edytuj obraz** otwiera go w [aplikacji Obraz](apps/image)."

@@ -1,0 +1,70 @@
+{
+  "title": "GladOffice-ontwerp als Word-DOCX: bewerkbare tekst | GladOffice",
+  "description": "Zet een .glad-rapport, briefing of factuur om naar Word met bewerkbare tekst, dezelfde lettertypen en paginagrootte. Gratis in je browser, zonder upload.",
+  "h1": "Een ontwerp exporteren naar Word",
+  "lead": "Exporteer een `.glad`-ontwerp, zoals een rapport, briefing of factuur, als een `.docx`-bestand waarvan je de tekst kunt bewerken in Word, LibreOffice of de app Document.",
+  "app": "design",
+  "why": {
+    "h2": "Waarom een ontwerp naar Word exporteren?",
+    "text": "Op veel kantoren wordt tekst in Word bewerkt en nagekeken. Een klant of collega wil misschien nog iets herschrijven nadat je de opmaak hebt afgerond. Een PDF is dan alleen om te lezen; in een Word-bestand kan de tekst nog worden aangepast."
+  },
+  "steps": [
+    {
+      "title": "Open je ontwerp",
+      "text": "Klik op deze pagina op **Ontwerp openen**, kies Bestand › Openen en selecteer het `.glad`-bestand."
+    },
+    {
+      "title": "Kies Word",
+      "text": "Kies Bestand › Ontwerp exporteren of klik op **Exporteren** en kies **Word** (bewerkbaar document). Alle pagina’s worden geëxporteerd, tenzij je **Huidige pagina** kiest."
+    },
+    {
+      "title": "Exporteren",
+      "text": "Klik op **Exporteren**. Eerst worden de lettertypen van het ontwerp geladen. Daarna zie je per pagina de voortgang en kies je waar je het `.docx`-bestand wilt opslaan."
+    }
+  ],
+  "kept": [
+    {
+      "text": "De tekst blijft bewerkbaar in alinea’s, lijsten en tabellen. Elk tekstfragment behoudt de lettertypefamilie, grootte, kleur, opmaak (vet, cursief of onderstreept) en koppelingen."
+    },
+    {
+      "text": "De pagina’s houden de afmetingen van het ontwerp: een A4-ontwerp levert A4-pagina’s op en een ontwerp in US Letter levert Letter-pagina’s op."
+    },
+    {
+      "text": "Het document vermeldt de namen van de lettertypefamilies van het ontwerp. Zijn die lettertypen beschikbaar, dan gebruiken Word en de app Document ze ook."
+    },
+    {
+      "text": "Effen kleurvlakken en dunne lijnen naast de tekst worden omgezet in celarcering, vlakken en alinearanden die met de tekst meebewegen. Afbeeldingen blijven op hun plek."
+    }
+  ],
+  "changes": [
+    {
+      "text": "Kleurverlopen, pictogrammen, grafieken, effecten en andere vormen worden afbeeldingen achter de tekst. Gedraaide of vervormde tekst wordt een afbeelding en is niet meer bewerkbaar."
+    },
+    {
+      "text": "Word deelt de tekst opnieuw in als doorlopende tekst. Tekstvakken die naast elkaar op één regel staan, kunnen zo één regel tekst worden en afbeeldingen kunnen verschuiven ten opzichte van de bijbehorende tekst."
+    },
+    {
+      "text": "Andere letterdikten dan normaal en vet, zoals Light of Black, worden omgezet naar een van die twee. De lettertypen worden niet in het bestand ingesloten."
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Presentaties en websites",
+      "list": [
+        {
+          "text": "Voor een `.glad`-presentatie is er in plaats daarvan **Hand-outs (Word)**: een tabel met van elke dia de afbeelding, het nummer en de sprekersnotities."
+        },
+        {
+          "text": "Websites, appschermen en video’s kun je niet naar Word exporteren."
+        }
+      ]
+    }
+  ],
+  "related": [
+    "convert/glad-to-pdf",
+    "convert/glad-to-pptx",
+    "convert/pptx-to-docx",
+    "formats/glad",
+    "formats/docx"
+  ]
+}

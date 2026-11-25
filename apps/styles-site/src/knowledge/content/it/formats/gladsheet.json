@@ -1,0 +1,132 @@
+{
+  "title": "GLADSHEET: i fogli di calcolo di GladOffice in git | GladOffice",
+  "description": "Un .gladsheet è una cartella di lavoro GladOffice in testo che git può confrontare e unire. Esplorala gratis nel browser e salvala in XLSX o CSV.",
+  "h1": "GLADSHEET",
+  "name": "Foglio di calcolo GladOffice",
+  "lead": "GLADSHEET è un formato dell’app Foglio di calcolo di GladOffice per le cartelle di lavoro gestite con git. Contiene gli stessi dati di un file Excel, sotto forma di testo. Per ogni riga del foglio c’è una riga di testo per cella: la modifica di una cella cambia una sola riga di testo e le modifiche di due persone si possono unire.",
+  "facts": [
+    {
+      "label": "Estensione",
+      "value": "`.gladsheet`, un file ZIP o una cartella con gli stessi file"
+    },
+    {
+      "label": "Tipo di media",
+      "value": "`application/vnd.gladoffice.spreadsheet+zip`"
+    },
+    {
+      "label": "Creato da",
+      "value": "GladOffice"
+    },
+    {
+      "label": "Tipo di file",
+      "value": "Pacchetto ZIP di file di testo: un file per foglio con una cella per riga, un file per ogni formato di cella, i nomi definiti e le immagini della cartella di lavoro"
+    },
+    {
+      "label": "Versione",
+      "value": "Schema 1"
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Cos’è un file GLADSHEET",
+      "paragraphs": [
+        "Un file `.gladsheet` è una cartella di lavoro Excel scritta in modo che git possa gestirla. L’[app Foglio di calcolo](apps/sheet) la apre, la modifica come un file [XLSX](formats/xlsx) e la salva di nuovo in formato `.gladsheet`. Nulla va perso: i dati di Excel che non si possono esprimere in testo restano intatti.",
+        "Ogni riga del foglio ha un breve identificativo. Il salvataggio conserva gli identificativi delle righe e dei fogli ancora presenti. Così, modificare una cella cambia una sola riga in git e inserire una riga nel foglio aggiunge un blocco di righe di testo senza cambiare le formule sottostanti."
+      ]
+    },
+    {
+      "h2": "Cosa contiene",
+      "list": [
+        {
+          "text": "Prima `mimetype`, poi `workbook.json` con `format` e `schema`."
+        },
+        {
+          "text": "Un file di testo per ogni foglio: un blocco per ogni riga del foglio, una riga di testo per ogni cella non vuota con il suo valore o la sua formula."
+        },
+        {
+          "text": "Un file per ogni formato di cella, con un nome che dipende dal contenuto; una riga per ogni nome definito; una sola copia di ogni immagine nella cartella `media`."
+        },
+        {
+          "text": "Non vengono scritti risultati delle formule, date di salvataggio o contatori che cambiano a ogni salvataggio. Salvare due volte la stessa cartella di lavoro produce quindi file identici. I risultati vengono ricalcolati all’apertura."
+        }
+      ]
+    },
+    {
+      "h2": "Gestire la cartella di lavoro con git",
+      "paragraphs": [
+        "In Salva con nome, scegli **Foglio di calcolo GladOffice (.gladsheet)** per salvare la cartella di lavoro. Per conservarla in una cartella di cui git possa seguire i singoli file, scegli **Cartella di un foglio di calcolo GladOffice (.gladsheet)** in Chrome, Edge o nell’app desktop. Ai salvataggi successivi vengono riscritti solo i file modificati, senza toccare la cartella `.git`.",
+        "Per l’unione basta git. Si possono unire senza conflitti modifiche a celle diverse, nuovi fogli, nuovi formati o anche una riga inserita da una parte e una cella modificata dall’altra. Se entrambe le parti modificano la stessa riga di testo, git segnala un conflitto nel file, come nel codice sorgente. Risolvi il conflitto in quelle righe per poter riaprire la cartella di lavoro."
+      ]
+    },
+    {
+      "h2": "Il controllo dopo un’unione",
+      "paragraphs": [
+        "Alcune unioni che per git non presentano conflitti richiedono un controllo: per esempio, entrambi i rami hanno inserito o eliminato righe nello stesso foglio, oppure un ramo ha spostato righe a cui una nuova formula nell’altro ramo fa riferimento per numero. Quando sposta righe o scrive una formula di questo tipo, ogni salvataggio lascia una breve nota. Bastano così i file per riconoscere questi casi.",
+        "Quando l’app Foglio di calcolo apre una cartella di lavoro unita in uno di questi casi, avvisa: «Questa cartella di lavoro è stata unita in git. Controlla queste righe e formule:». Elenca al massimo otto celle e indica quante altre ce ne sono. Controllale, correggi gli errori e salva per contrassegnarle come verificate. Fuori dall’app, `gladoffice gladsheet check` indica le stesse celle."
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "app": "sheet",
+      "text": "Apre e salva file e cartelle `.gladsheet`, li controlla dopo un’unione e li salva in XLSX, CSV e negli altri formati di foglio di calcolo."
+    }
+  ],
+  "compare": {
+    "columns": [
+      "Formato",
+      "Conserva tutto",
+      "Si apre in",
+      "Ideale per"
+    ],
+    "rows": [
+      {
+        "label": "GLADSHEET",
+        "cells": [
+          "Sì",
+          "GladOffice",
+          "Gestire una cartella di lavoro con git"
+        ]
+      },
+      {
+        "label": "XLSX",
+        "cells": [
+          "Sì",
+          "Excel e la maggior parte delle app per fogli di calcolo",
+          "Condividere una cartella di lavoro da modificare"
+        ]
+      },
+      {
+        "label": "CSV",
+        "cells": [
+          "I valori di un solo foglio",
+          "Qualsiasi app per fogli di calcolo o editor di testo",
+          "Trasferire dati tra programmi"
+        ]
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Posso aprire un file .gladsheet in Excel?",
+      "a": "Non direttamente. Aprilo in GladOffice e salvalo in XLSX. Il file Excel conserva tutto il contenuto del file `.gladsheet` ed Excel ricalcola i risultati delle formule all’apertura."
+    },
+    {
+      "q": "Serve uno strumento di unione particolare?",
+      "a": "No. Per unire i file `.gladsheet` basta git: non devi installare un driver di unione né cambiare le impostazioni di git."
+    },
+    {
+      "q": "Perché dopo un’unione l’app mi chiede di controllare alcune celle?",
+      "a": "Entrambi i rami hanno spostato righe di uno stesso foglio, oppure una formula scritta in un ramo fa riferimento a righe spostate nell’altro. Git ha unito le righe di testo, ma una formula o un intervallo potrebbe ora puntare una riga più in alto o più in basso. L’app indica le celle da controllare. Una volta verificate, salva: l’avviso non comparirà più."
+    },
+    {
+      "q": "Il controllo rileva le modifiche che faccio a mano nei file di testo?",
+      "a": "No. Le note usate dal controllo vengono scritte solo salvando da GladOffice o con il comando `gladoffice`. Un’unione che riguarda modifiche manuali non viene quindi controllata."
+    }
+  ],
+  "related": [
+    "formats/xlsx",
+    "formats/gladdoc",
+    "formats/csv"
+  ]
+}

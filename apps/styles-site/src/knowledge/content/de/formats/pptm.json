@@ -36,7 +36,7 @@
     {
       "h2": "Wie GladOffice PPTM behandelt",
       "paragraphs": [
-        "Die [App Präsentation](apps/slides) öffnet PPTM wie PPTX. Der Tab behält den `.pptm`-Namen, und Speichern sowie Speichern unter… behalten den makrofähigen Typ bei. Die Präsentation wird daher nie als `.pptx` umetikettiert."
+        "Die [App Präsentation](apps/slides) öffnet eine PPTM-Datei wie eine PPTX-Datei, führt ihre Makros aber nie aus. Im Tab bleibt der Dateiname mit `.pptm` erhalten. Speichern und Speichern unter behalten den makrofähigen Dateityp bei. Die Präsentation wird also nie einfach in `.pptx` umbenannt. Wählen Sie im Dialog Speichern unter dagegen `.pptx` oder einen anderen Typ als PPTM, entfallen die Makros. Vor dem Speichern erscheint die Meldung: „Makros werden in diesem Format nicht gespeichert.“"
       ]
     }
   ],
