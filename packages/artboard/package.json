@@ -45,6 +45,7 @@
     "./restyle/*": "./src/restyle/*.ts",
     "./search/*": "./src/search/*.ts",
     "./sound/*": "./src/sound/*.ts",
+    "./stage/*": "./src/stage/*.ts",
     "./utils/*": "./src/utils/*.ts",
     "./video/*": "./src/video/*.ts",
     "./reset.css": "./src/reset.css",

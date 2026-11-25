@@ -121,11 +121,16 @@ type Stage = StripStage | ModelStage | RoadStage
   `camera` are), on `document.json` and on page files, never in `app`. The JSON Schema
   (`tools/gen-glad-schema.ts`, `glad-schema-values.ts`) describes it. The reader cleans it
   with `sanitizeStage` (`stage/sanitize.ts`): an unknown `kind` drops the stage; numbers are
-  clamped into their ranges; a strip's `assets` keep only SVG markup that the SVG sanitizer
-  passes (no script, no outside reference), at most 2 MB in all; a model's `src` follows the
-  3D model element's rules (a GLB data URL whose buffers and pictures are inside it); a road's
-  `field` goes through `sanitizeField`; items over 400 and stops whose id is not a stop are
-  dropped; a `poster` that is not a PNG, JPEG or WebP data URL is dropped.
+  clamped into their ranges; a strip's `assets` keep only SVG markup that passes
+  `safeStageSvg` (a string gate, so the CLI reads it too: no script, event handler, foreign
+  content, `@import` or reference outside the asset but `#id` and picture data URLs), at most
+  2 MB in all; a model's `src` follows the 3D model element's rules (a GLB data URL whose
+  buffers and pictures are inside it); a road's `field` goes through `sanitizeField`; items
+  over 400 and entries and items whose stop is not a slide of the deck (hidden ones included:
+  a hidden slide keeps its entry for when it shows again) or a section of the page are dropped
+  (`stageStopIds`), on reading and on saving (`pruneStage`); a `poster` that is not a PNG,
+  JPEG or WebP data URL is dropped. Templates: `tools/stage-check.ts` (run by `validate.mjs`)
+  refuses a stage that `sanitizeStage` would change.
 
 ## 2. The engine
 
