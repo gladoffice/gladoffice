@@ -36,32 +36,132 @@ parts along`, `whole-part reads above the engine's allocation limit are refused`
 workbook epoch`, `YEARFRAC truncates times and uses actual/actual`, `1904 formula
 durations display negatives and rounded zero`.
 - **Formula results the corpus checks (2026-11-24, found by the value-fidelity harness,
-  `tools/sheets-fidelity`):** in live recalculation (Univer)
-  - `TEXT` in a 1904 workbook formats a calendar-date pattern in the workbook's epoch
-    (17816.6 under `d-m-y` is `11-10-52`, not 1900's `10-10-48`); time-only and elapsed
-    patterns keep the serial's magnitude, as the grid does. A logical value is formatted
-    as the text `TRUE` or `FALSE`, so a text section applies (`TEXT(TRUE, ";;;-@-")` is
-    `-TRUE-`), and the result is text.
+  `tools/sheets-fidelity`; extended 2026-11-25):** in live recalculation (Univer), with the
+  editor's patches (`apps/sheets/src/renderer/formula-functions.ts`, `formula-excel-fixes.ts`,
+  `formula-extra-functions.ts`, `formula-3d-reference.ts`; the harness installs the same ones)
+  - `TEXT` formats with the grid's own formatter (`formatCellValue` of
+    `@gladoffice/sheets-core/number-format`), in the workbook's date system and with spaces
+    where the grid lays out padding, whether the format is a literal or a cell: in a 1904
+    workbook 17816.6 under `d-m-y` is `11-10-52`, not 1900's `10-10-48`; time-only and
+    elapsed patterns keep the serial's magnitude. A logical value is formatted as the text
+    `TRUE` or `FALSE`, so a text section applies (`TEXT(TRUE, ";;;-@-")` is `-TRUE-`); an
+    empty format gives empty text. The formatter shows Excel's one-letter `a/p` (`A/P`)
+    marker on a 12-hour clock (`hh:mm:ss a/p` of 14:35:27 is `02:35:27 p`), in the grid too.
+  - `WEEKNUM(date, 21)` and `ISOWEEKNUM` are the ISO 8601 week (Monday weeks, week 1 holds
+    4 January): 2016-01-04 is week 1, 2015-12-28 week 53 (Univer counted up to 54).
+  - `AGGREGATE` skips hidden rows for the options that say so (1, 3, 5, 7; the editor loads
+    a hidden row as hidden), nested `SUBTOTAL`/`AGGREGATE` for 0 to 3, and errors for 2, 3,
+    6 and 7, also in function 3 (`COUNTA`, which counted error cells).
+  - `CEILING.MATH`, `FLOOR.MATH`, `CEILING.PRECISE`, `FLOOR.PRECISE` and `ISO.CEILING` (which
+    Univer lacked; `CEILING.PRECISE`'s rule) round to a multiple of |significance| whose count
+    Excel reads to 15 significant digits: `CEILING.MATH(0.1, 0.0999999999999996)` is one
+    multiple, 0.0999999999999996, not two. A negative number rounds toward zero, or away
+    from it with a non-zero mode (`CEILING.MATH`) / toward −∞ unless the mode is non-zero
+    (`FLOOR.MATH`).
+  - `MINIFS` and `MAXIFS` stored as `_xlfn.MINIFS` are computed: such a file names a
+    function Excel 2019 and 365 know; a `#NAME?` cached by an older Excel (tdf167019.xlsx,
+    Excel 16.0300) is what that version showed, not today's Excel.
+  - `FORMULATEXT` of a cell the editor shows at its cached value (an array master, a
+    function Univer lacks) answers the file's formula, from the formula index the formula
+    bar reads (`indexedFormulaText`); Univer answered `#N/A`.
+  - A reference past the sheet's grid (Univer sizes a sheet to its data, at least A1:Z1000)
+    reads an empty cell, as anywhere in Excel's 1,048,576 × 16,384 cells: `=AB1+1` on a
+    26-column sheet is 1 (Univer answered `#NAME?`).
   - a 3D reference used as a function argument, `SUM(Sheet1:Sheet4!C1)` or
     `SUM('Jan:Mar'!A1:B2)`, reads that cell or range on every sheet from the first named
     to the last in tab order (Univer read only the first sheet). The formula text, the
     formula bar and the file keep the 3D form; only the engine reads the expansion. A 3D
     reference anywhere else (`=Sheet1:Sheet3!A1`, `SUM(Sheet1:Sheet3!A1*2)`) is left to
-    the engine, as Excel answers `#VALUE!` there.
+    the engine, as Excel answers `#VALUE!` there. A union argument of a function that
+    reads all its references alike (`SUM`, `COUNT`, `AVERAGE`, `MIN`, `MAX`, `PRODUCT`,
+    `SUMSQ`, the deviations and variances…), `SUM((B2:B3,C4:C5))`, reads as its parts the
+    same way, nested unions and reference-returning calls (`INDEX`, `OFFSET`, `INDIRECT`,
+    `IF`, `CHOOSE`, `IFS`, `SWITCH`, `XLOOKUP`) included; a union with any other part
+    (`COUNT((F25, F26%))`) or of any other function (`RANK`, `AREAS`) is left to the engine.
+  - Functions Univer lacks, computed here: `GETPIVOTDATA` from the file's PivotTable (the
+    definition's row and column lines say which output cell holds the data field for the
+    field/item pairs, matched without regard to case; no pair is the grand total; a field,
+    item or data field the table does not show is `#REF!`); `INFO` for "directory" (the
+    file's folder), "numfile" (the sheets), "origin" (`$A:$A$1`), "recalc" (`Automatic` or
+    `Manual`), "release" (`16.0`) and "system" (`pcdos`, `mac` on a Mac), `#N/A` for the
+    memory types Excel retired and for "osversion"; `GROUPBY(row_fields, values, function,
+    [field_headers], [total_depth], [sort_order], [filter_array])` with the function given
+    by name (`_xleta.SUM` in the file): one row per distinct key, keys ascending (sort order
+    −1 descending), a `Total` row unless total depth is 0 (at the top when negative), the
+    header row detected when field headers is omitted (text over a number); `SUM`,
+    `AVERAGE`, `COUNT`, `COUNTA`, `MAX`, `MIN`, `PRODUCT`, `MEDIAN`, `STDEV.S`, `STDEV.P`,
+    `VAR.S`, `VAR.P`, `PERCENTOF`, `CONCAT`, `ARRAYTOTEXT`.
+  - Functions whose value comes from outside the workbook are never computed, by design:
+    `CUBEVALUE`, `CUBEMEMBER`, `CUBEMEMBERPROPERTY`, `CUBESET`, `CUBESETCOUNT`,
+    `CUBERANKEDMEMBER`, `CUBEKPIMEMBER` (an OLAP connection), `WEBSERVICE` (the network: no
+    third-party request is ever made) and `RTD` (a COM server). A formula that calls one
+    keeps the file's value, an error value included (Excel without the connection shows its
+    last value), on open and through every later edit and recalculation, Univer's and the
+    overlay's alike; dependents compute from it. With no value in the file it answers
+    Excel's error for a missing source: `#N/A`, `#VALUE!` for `WEBSERVICE`.
 
   Acceptance (unit, `apps/sheets/tests/text-function.test.ts`):
   `TEXT formats calendar dates in the workbook epoch`,
   `TEXT formats logical values as TRUE and FALSE text`;
+  (`packages/sheets-core/tests/number-format.test.ts`):
+  `shows the one-letter a/p marker on a 12-hour clock (DateFormatTests.xlsx)`;
+  (`apps/sheets/tests/formula-excel-functions.test.ts`):
+  `TEXT formats with the grid formatter in the workbook epoch`,
+  `WEEKNUM with return type 21 is the ISO week`,
+  `AGGREGATE COUNTA skips error values when the option ignores them`,
+  `AGGREGATE skips hidden rows and nested subtotals as its option says`,
+  `rounding reads the quotient to 15 significant digits`,
+  `CEILING.MATH, FLOOR.MATH and ISO.CEILING match Excel`,
+  `FORMULATEXT of a cell kept at its cached value answers the file formula`,
+  `a reference past the sheet grid reads an empty cell`,
+  `GETPIVOTDATA reads the PivotTable value for the data field and items`,
+  `INFO answers the types that mean something offline`,
+  `CUBE functions, WEBSERVICE and RTD answer the error Excel gives for a missing source`,
+  `GROUPBY groups the rows, totals them and reads the function by name`,
+  `groupBy sorts descending, shows headers and leaves out the total on request`;
+  (`apps/sheets/tests/unsupported-function-cache.test.ts`):
+  `an outside-source formula keeps the file value, an error value included`,
+  `an edit elsewhere never replaces an outside-source value`;
   (`apps/sheets/tests/formula-3d-reference.test.ts`):
   `a 3D reference argument expands to one argument per sheet in tab order`,
   `references that are not 3D arguments are left alone`,
+  `a union argument of SUM reads as one argument per reference`,
+  `a union that is not all references, or not an argument of such a function, is left alone`,
   `SUM over a 3D reference adds the cell on every sheet`.
-  Not fixed here: IronCalc (the CLI and the recalculation overlay) still answers
-  `#VALUE!` for 3D references and for `OFFSET` with a negative height or width, `#REF!`
-  for `INDIRECT` of a defined name, and formats `TEXT` in 1900 dates; each is in
-  `ironcalc_base`, which is not vendored (TODO.md). `TEXT`'s `a/p` marker and negative
-  elapsed times (`[h]:mm` of -3.14) follow the grid's formatter (`numfmt`), so they are
-  fixed with the grid's display.
+
+  Not fixed here, each with its reason (the cells keep the file's value until an input
+  changes, through the cached-value fallback):
+  - `FORECAST.ETS` and its `.CONFINT`, `.SEASONALITY` and `.STAT` family keep the cached
+    value (a function the engine lacks): Excel fits the AAA exponential smoothing with an
+    undocumented parameter search, and a textbook fit (Holt's, least squares) differs from
+    Excel's cached forecasts in the third digit (tdf131380.xlsx), so computing would show a
+    wrong number where the cache is right.
+  - Implicit intersection of legacy formulas: a formula a pre-365 Excel stored without
+    array entry reads a range where one value is expected at the formula's own row
+    (`IF('Data Dump'!A:A=A2,…)`, `INDIRECT("ScoreNames")` of a name over a table column);
+    Univer evaluates it as a dynamic array (forum-mso-en4-134670.xlsx, tablerefsnamed.xlsx).
+    Fixing it needs Excel's per-parameter value/reference classes for every function.
+  - The spill reference `F5#`, the intersection operator (a space), `@` on a range and a
+    sheet name holding `!` (`'!"'!A1`) are not read by Univer's lexer; the fixtures are
+    Excel's own operator tests (SimpleSpillOperatorFixture.xlsx, DynamicArrayFixture.xlsx,
+    UnionSpillIntersectionOperatorTest.xlsx, full-range.xlsx).
+  - Lotus transition formula evaluation (`<sheetPr transitionEvaluation="1">`, text counts
+    as 0, `INDIRECT("Allo!C3..J14")` Lotus ranges): corn2.xlsx, acceleweflock.xlsx.
+  - `MODE` among values that tie only in binary (2.8/0.1 is 27.999999999999996 in Excel,
+    28 in Univer's decimal arithmetic): AGGREGATE(13, …) in functions-excel-2010.xlsx.
+  - `TEXT` with Apache POI's exotic fraction and lowercase-exponent codes (`|#_#/#|`,
+    `|#e-#|`, about 520 cells of NumberFormatTests.xlsx and NumberFormatApproxTests.xlsx)
+    and a second elapsed token in one section (`[h]` twice): numfmt, the grid's formatter,
+    renders them otherwise, in the grid as in `TEXT`.
+  - `FORMULATEXT` of a dynamic-array formula: the reader writes `_xlfn.ANCHORARRAY(F2)` and
+    `_xlfn.SINGLE(x)` back as `F2#` and `@x` without the spaces and `@` Excel shows
+    (`=A42#+ H5#` reads `=A42#+H5#`).
+  - IronCalc (the CLI and the recalculation overlay) still answers `#VALUE!` for 3D
+    references and for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
+    of a defined name, and formats `TEXT` in 1900 dates; each is in `ironcalc_base`, which
+    is not vendored (TODO.md). It lacks `AGGREGATE`, `FORECAST.ETS` and its family,
+    `GETPIVOTDATA`, `GROUPBY` and the outside-source functions; a CLI `sheet read` or
+    `sheet apply` that recalculates them answers `#NAME?` (TODO.md).
 
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline

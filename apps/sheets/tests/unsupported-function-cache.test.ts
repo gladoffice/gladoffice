@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { installSupportedFunctionProbe } from '../src/renderer/function-registry-probe'
 import {
   engineResultKeepsCache,
+  formulaCellKeepsCache,
   formulaKeepsCache,
   hasUsableCachedValue,
   recalcResultKeepsCache,
@@ -211,5 +212,32 @@ describe('recalcResultKeepsCache', () => {
     // Engine failures still keep the cache regardless of edits.
     expect(recalcResultKeepsCache('#NAME?', 'FOO(A1)', 1, true)).toBe(true)
     expect(recalcResultKeepsCache('#ERROR!', undefined, 1, true)).toBe(true)
+  })
+})
+
+describe('outside-source functions', () => {
+  // Pivot3.xlsx, Sheet1!D4 (#N/A without the OLAP connection); Connection.xlsx; the WEBSERVICE
+  // and RTD files of the corpus
+  const cube = '=CUBEVALUE("xlextdat9 Adventure Works DW Adventure Works",$A4,D$1)'
+
+  it('an outside-source formula keeps the file value, an error value included', () => {
+    expect(formulaCellKeepsCache({ formula: cube, value: '#N/A' })).toBe(true)
+    expect(formulaCellKeepsCache({ formula: cube, value: 351 })).toBe(true)
+    expect(formulaCellKeepsCache({ formula: '=WEBSERVICE(A1)', value: '<xml/>' })).toBe(true)
+    expect(formulaCellKeepsCache({ formula: '=RTD("prog.id",,"x")*2', value: 4 })).toBe(true)
+    expect(
+      formulaCellKeepsCache({ formula: '=IFERROR(_xlfn.CUBEMEMBER("c","m"),0)', value: 0 }),
+    ).toBe(true)
+    // nothing in the file: the engine answers Excel's error for the missing source
+    expect(formulaCellKeepsCache({ formula: cube, value: null })).toBe(false)
+    // a text that only names the function is no call
+    expect(formulaCellKeepsCache({ formula: '="CUBEVALUE"&A1', value: '#N/A' })).toBe(false)
+  })
+
+  it('an edit elsewhere never replaces an outside-source value', () => {
+    expect(recalcResultKeepsCache('#N/A', cube, 351, true)).toBe(true)
+    expect(recalcResultKeepsCache('#VALUE!', '=WEBSERVICE(A1)', '<xml/>', true)).toBe(true)
+    expect(recalcResultKeepsCache('#N/A', cube, '#N/A', true)).toBe(true)
+    expect(recalcResultKeepsCache('#N/A', cube, null, true)).toBe(false)
   })
 })

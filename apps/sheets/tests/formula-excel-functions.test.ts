@@ -1,0 +1,350 @@
+// SPDX-License-Identifier: Apache-2.0
+// Functions whose live results differed from Excel's, fixed in the editor's Univer patch layer.
+// Fixture values are cells of the Sheets corpus with the results Excel cached
+// (tools/sheets-fidelity); each case names its file and cell.
+import {
+  parsePivotDefinition,
+  type PivotDefinition,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
+import { describe, expect, it } from 'vitest'
+
+import { installFormulaExcelFixes, roundToMultiple } from '../src/renderer/formula-excel-fixes'
+import { groupBy, installExtraFunctions } from '../src/renderer/formula-extra-functions'
+import { installDateFunctions } from '../src/renderer/formula-functions'
+import { computeWorkbook } from './helpers/univer-formulas'
+
+/** Each formula in a column of its own sheet next to `cells`; the results in order. */
+async function results(
+  formulas: readonly string[],
+  cells: Record<string, unknown> = {},
+  options: {
+    hiddenRows?: number[]
+    date1904?: boolean
+    kept?: (sheetId: string, row: number, column: number) => string | undefined
+    pivots?: readonly PivotDefinition[]
+    path?: string
+  } = {},
+): Promise<unknown[]> {
+  const sheet: Record<string, unknown> = { ...cells }
+  formulas.forEach((formula, index) => (sheet[`Z${index + 1}`] = formula))
+  const book = await computeWorkbook(
+    { Sheet1: { cells: sheet, hiddenRows: options.hiddenRows ?? [] } },
+    (runtime) => [
+      installDateFunctions(runtime, () => options.date1904 === true),
+      installFormulaExcelFixes(runtime, options.kept),
+      installExtraFunctions(runtime, {
+        path: () => options.path ?? null,
+        pivots: () => options.pivots ?? [],
+      }),
+    ],
+  )
+  try {
+    return formulas.map((_, index) => book.value('Sheet1', `Z${index + 1}`))
+  } finally {
+    book.dispose()
+  }
+}
+
+describe('TEXT', () => {
+  it('TEXT formats with the grid formatter in the workbook epoch', async () => {
+    // DateFormatTests.xlsx (1904), Tests!A2, A11, A17, A30, A43, A45: =TEXT(C, B)
+    const cells = {
+      C1: 17816.607951388887,
+      C2: 36191.170208437499,
+      B1: 'd-m-y',
+      B2: 'hh:mm:ss a/p',
+      B3: 'H:M:S.00 a/p',
+      B4: 'd \\d\\a\\y\\s h',
+    }
+    expect(
+      await results(
+        ['=TEXT(C1,B1)', '=TEXT(C1,B2)', '=TEXT(C1,B3)', '=TEXT(C2,B2)', '=TEXT(C1,B4)'],
+        cells,
+        { date1904: true },
+      ),
+    ).toEqual(['11-10-52', '02:35:27 p', '2:35:27.00 p', '04:05:06 a', '11 days 14'])
+  }, 30_000)
+})
+
+describe('WEEKNUM', () => {
+  it('WEEKNUM with return type 21 is the ISO week', async () => {
+    // forum-mso-de-104083.xlsx, Matrix Abgänge!D2, D988, D989: =WEEKNUM(A, 21)
+    expect(
+      await results(['=WEEKNUM(A1,21)', '=WEEKNUM(A2,21)', '=WEEKNUM(A3,21)', '=WEEKNUM(A3)'], {
+        A1: 42009,
+        A2: 42366,
+        A3: 42373,
+      }),
+    ).toEqual([2, 53, 1, 2])
+  }, 30_000)
+})
+
+// functions-excel-2010.xlsx, Sheet2: C1:F11 with row 6 hidden; C10, E10 and F10 are nested
+// AGGREGATEs and C11, E11, F11 SUBTOTALs, which the options up to 3 skip.
+const aggregateData: Record<string, unknown> = {
+  C1: 15,
+  D1: 8,
+  E1: 15,
+  C2: 77,
+  D2: 65,
+  E2: 77,
+  C3: 30,
+  D3: 60,
+  E3: '=K3',
+  K3: 30,
+  C4: 28,
+  D4: 63,
+  E4: 28,
+  C5: 31,
+  D5: 53,
+  E5: '=1/0',
+  C6: 96,
+  D6: 71,
+  E6: 12,
+  C7: 77,
+  D7: 55,
+  E7: 77,
+  C8: 53,
+  D8: 83,
+  E8: 53,
+  C9: 34,
+  D9: -500,
+  E9: 34,
+  C10: '=AGGREGATE(1,4,D1:D11)',
+  D10: 91,
+  E10: '=AGGREGATE(1,4,D2:D11)',
+  C11: '=SUBTOTAL(4,D1:D11)',
+  D11: 89,
+  E11: '=SUBTOTAL(4,D1:D11)',
+}
+
+describe('AGGREGATE', () => {
+  it('AGGREGATE COUNTA skips error values when the option ignores them', async () => {
+    // Sheet2!E20 and E24: =AGGREGATE(3, 2, E1:E11) and =AGGREGATE(3, 6, E1:E11)
+    expect(
+      await results(
+        [
+          '=AGGREGATE(3,2,E1:E11)',
+          '=AGGREGATE(3,6,E1:E11)',
+          '=AGGREGATE(3,0,E1:E11)',
+          '=AGGREGATE(3,3,E1:E11)',
+        ],
+        aggregateData,
+        { hiddenRows: [5] },
+      ),
+    ).toEqual([8, 10, 9, 7])
+  }, 30_000)
+
+  it('AGGREGATE skips hidden rows and nested subtotals as its option says', async () => {
+    // Sheet2!C17, C19, D19, P17, R19
+    expect(
+      await results(
+        [
+          '=AGGREGATE(1,0,C1:C11)',
+          '=AGGREGATE(1,1,C1:C11)',
+          '=AGGREGATE(2,1,C1:C11)',
+          '=AGGREGATE(14,0,C1:C11,2)',
+          '=AGGREGATE(16,1,C1:C11,0.4)',
+        ],
+        aggregateData,
+        { hiddenRows: [5] },
+      ),
+    ).toEqual([49, 43.125, 8, 77, 30.8])
+  }, 30_000)
+})
+
+describe('CEILING.MATH, FLOOR.MATH and ISO.CEILING', () => {
+  it('rounding reads the quotient to 15 significant digits', () => {
+    // FloorCeilingMath.xlsx, CEILING,FALSE!S20 and FLOOR,FALSE!O20
+    expect(roundToMultiple('ceiling', 0.1, 0.0999999999999996)).toBe(0.0999999999999996)
+    expect(roundToMultiple('floor', -1.1, 0.0999999999999996)).toBe(-1.0999999999999956)
+    // CEILING,TRUE!O20: mode 1 rounds a negative number away from zero
+    expect(roundToMultiple('ceiling', -1.1, 0.0999999999999996, 1)).toBe(-1.0999999999999956)
+    expect(roundToMultiple('ceiling', 1.0000000000001, 1)).toBe(2)
+  })
+
+  it('CEILING.MATH, FLOOR.MATH and ISO.CEILING match Excel', async () => {
+    // ceiling-floor.xlsx, Sheet1!C34:D37; functions-excel-2010.xlsx, Sheet1!B10
+    expect(
+      await results(
+        [
+          '=CEILING.MATH(-23.5)',
+          '=CEILING.MATH(-23.5,1,1)',
+          '=FLOOR.MATH(-23.5)',
+          '=FLOOR.MATH(-23.5,1,1)',
+          '=ISO.CEILING(23.5)',
+          '=ISO.CEILING(-23.5)',
+          '=ISO.CEILING(23.5,0)',
+          '=ISO.CEILING(-23.5,-1)',
+          '=ISO.CEILING(2,2/15)',
+          '=CEILING.MATH(0.1,A1,FALSE)',
+        ],
+        { A1: 0.0999999999999996 },
+      ),
+    ).toEqual([-23, -24, -24, -23, 24, -23, 0, -23, 2, 0.0999999999999996])
+  }, 30_000)
+})
+
+describe('FORMULATEXT', () => {
+  it('FORMULATEXT of a cell kept at its cached value answers the file formula', async () => {
+    // SimpleSpillOperatorFixture.xlsx, SimpleSpillOperator!B1: =FORMULATEXT(B2), B2 an array master
+    const kept = (sheetId: string, row: number, column: number) =>
+      sheetId === 'Sheet1' && row === 1 && column === 1 ? '=SORT(A2:A5)' : undefined
+    expect(
+      await results(
+        ['=FORMULATEXT(B2)', '=FORMULATEXT(C2)', '=FORMULATEXT(D2)'],
+        {
+          B2: 1,
+          C2: 2,
+          D2: '=C2+1',
+        },
+        { kept },
+      ),
+    ).toEqual(['=SORT(A2:A5)', '#N/A', '=C2+1'])
+  }, 30_000)
+})
+
+describe('references past the grid', () => {
+  it('a reference past the sheet grid reads an empty cell', async () => {
+    // formula.issue.xlsx, Sheet1!J14 names Q22 past its last used column
+    expect(
+      await results(['=AB1+1', '=A500+1', '=ISBLANK(AZ9)', '=IF(OR(Q900="",Q900="US"),"US","x")']),
+    ).toEqual([1, 1, true, 'US'])
+  }, 30_000)
+})
+
+// 54436.xlsx: a PivotTable at A8:B11 over Sheet1!A1:C6 (Category, Question, Score)
+const PIVOT_TABLE =
+  '<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" name="PivotTable2" cacheId="30" dataCaption="Values" outline="1" outlineData="1"><location ref="A8:B11" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/><pivotFields count="3"><pivotField axis="axisRow" showAll="0"><items count="3"><item x="0"/><item x="1"/><item t="default"/></items></pivotField><pivotField showAll="0"/><pivotField dataField="1" showAll="0"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><rowItems count="3"><i><x/></i><i><x v="1"/></i><i t="grand"><x/></i></rowItems><colItems count="1"><i/></colItems><dataFields count="1"><dataField name="Sum of Score" fld="2" baseField="0" baseItem="0"/></dataFields></pivotTableDefinition>'
+const PIVOT_CACHE =
+  '<pivotCacheDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" recordCount="5"><cacheSource type="worksheet"><worksheetSource ref="A1:C6" sheet="Sheet1"/></cacheSource><cacheFields count="3"><cacheField name="Category" numFmtId="0"><sharedItems count="2"><s v="Category 1"/><s v="Category 2"/></sharedItems></cacheField><cacheField name="Question" numFmtId="0"><sharedItems/></cacheField><cacheField name="Score" numFmtId="0"><sharedItems containsNumber="1" minValue="1" maxValue="5"/></cacheField></cacheFields></pivotCacheDefinition>'
+
+describe('GETPIVOTDATA', () => {
+  it('GETPIVOTDATA reads the PivotTable value for the data field and items', async () => {
+    const pivots = [parsePivotDefinition(PIVOT_TABLE, PIVOT_CACHE)]
+    const output = {
+      A8: 'Row Labels',
+      B8: 'Sum of Score',
+      A9: 'Category 1',
+      B9: 3,
+      A10: 'Category 2',
+      B10: 12,
+      A11: 'Grand Total',
+      B11: 15,
+    }
+    // Sheet1!A14: =GETPIVOTDATA("Sum of Score",A8, "Category", "Category 1") caches 3
+    expect(
+      await results(
+        [
+          '=GETPIVOTDATA("Sum of Score",A8, "Category", "Category 1")',
+          '=GETPIVOTDATA("Score",B10,"category","CATEGORY 2")',
+          '=GETPIVOTDATA("Sum of Score",A8)',
+          '=GETPIVOTDATA("Sum of Score",A8,"Category","Category 3")',
+          '=GETPIVOTDATA("Sum of Score",D1)',
+        ],
+        output,
+        { pivots },
+      ),
+    ).toEqual([3, 12, 15, '#REF!', '#REF!'])
+  }, 30_000)
+})
+
+describe('INFO', () => {
+  it('INFO answers the types that mean something offline', async () => {
+    // issue.3658.xlsx, Sheet1!A4: =INFO("SYSTEM") caches pcdos
+    const answers = await results(
+      [
+        '=INFO("system")',
+        '=INFO("RELEASE")',
+        '=INFO("recalc")',
+        '=INFO("directory")',
+        '=INFO("numfile")',
+        '=INFO("osversion")',
+        '=INFO("nonsense")',
+      ],
+      {},
+      { path: '/home/user/books/Budget.xlsx' },
+    )
+    expect(['pcdos', 'mac']).toContain(answers[0])
+    expect(answers.slice(1)).toEqual([
+      '16.0',
+      'Automatic',
+      '/home/user/books/',
+      1,
+      '#N/A',
+      '#VALUE!',
+    ])
+  }, 30_000)
+})
+
+describe('outside-source functions', () => {
+  it('CUBE functions, WEBSERVICE and RTD answer the error Excel gives for a missing source', async () => {
+    expect(
+      await results([
+        '=CUBEVALUE("conn","[Measures].[x]")',
+        '=CUBEMEMBER("conn","[a]")',
+        '=WEBSERVICE("https://example.com")',
+        '=RTD("prog.id",,"topic")',
+      ]),
+    ).toEqual(['#N/A', '#N/A', '#VALUE!', '#N/A'])
+  }, 30_000)
+})
+
+describe('GROUPBY', () => {
+  it('GROUPBY groups the rows, totals them and reads the function by name', async () => {
+    // excel-groupby-one.xlsx, 'Basic formula'!E3: =GROUPBY(B2:B32, C2:C32, _xleta.SUM) over a
+    // header row, as stored in the file
+    const cells: Record<string, unknown> = {
+      B2: 'Project type',
+      C2: 'Revenue',
+      B3: 'Design',
+      C3: 60000,
+      B4: 'Marketing',
+      C4: 20000,
+      B5: 'Design',
+      C5: 445000,
+      B6: 'Build',
+      C6: 1000,
+      // the spilled cells live in the engine's runtime data, so each is read through INDEX
+      ...Object.fromEntries(
+        [1, 2, 3, 4].flatMap((row) => [
+          [`E${row}`, `=INDEX(GROUPBY(B2:B6, C2:C6, _xleta.SUM),${row},1)`],
+          [`F${row}`, `=INDEX(GROUPBY(B2:B6, C2:C6, _xleta.SUM),${row},2)`],
+        ]),
+      ),
+    }
+    const book = await computeWorkbook({ Sheet1: { cells } }, (runtime) => [
+      installExtraFunctions(runtime, { path: () => null, pivots: () => [] }),
+    ])
+    try {
+      const rows = [1, 2, 3, 4].map((row) => [
+        book.value('Sheet1', `E${row}`),
+        book.value('Sheet1', `F${row}`),
+      ])
+      expect(rows).toEqual([
+        ['Build', 1000],
+        ['Design', 505000],
+        ['Marketing', 20000],
+        ['Total', 526000],
+      ])
+    } finally {
+      book.dispose()
+    }
+  }, 30_000)
+
+  it('groupBy sorts descending, shows headers and leaves out the total on request', () => {
+    const keys = [['Type'], ['b'], ['a'], ['b']]
+    const values = [['Amount'], [1], [2], [3]]
+    expect(groupBy(keys, values, 'SUM', { headers: 3, totalDepth: 0, sortOrder: -1 })).toEqual([
+      ['Type', 'Amount'],
+      ['b', 4],
+      ['a', 2],
+    ])
+    expect(groupBy(keys, values, 'COUNT', { headers: 1 })).toEqual([
+      ['a', 1],
+      ['b', 2],
+      ['Total', 3],
+    ])
+    expect(groupBy(keys, values, 'NOSUCH')).toBe('#VALUE!')
+  })
+})

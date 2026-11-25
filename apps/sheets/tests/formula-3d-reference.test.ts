@@ -16,6 +16,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   expandSheetRangeReferences,
+  flattenUnionArguments,
   installSheetRangeReferences,
 } from '../src/renderer/formula-3d-reference'
 
@@ -49,6 +50,36 @@ describe('expandSheetRangeReferences', () => {
       "=SUM('My Sheet'!A1)",
     ])
       expect(expandSheetRangeReferences(formula, sheets)).toBe(formula)
+  })
+})
+
+describe('flattenUnionArguments', () => {
+  it('a union argument of SUM reads as one argument per reference', () => {
+    // tdf136364.xlsx, Sheet1!E1 and E2; UnionSpillIntersectionOperatorTest.xlsx, Sheet1!F69..F107
+    expect(flattenUnionArguments('=SUM((B2:B3,C4:C5,D6:D7))')).toBe('=SUM(B2:B3,C4:C5,D6:D7)')
+    expect(flattenUnionArguments('=SUM((B2,C4,D6))')).toBe('=SUM(B2,C4,D6)')
+    expect(flattenUnionArguments('=SUM((F25, (F25,F26)))')).toBe('=SUM(F25,F25,F26)')
+    expect(flattenUnionArguments('=SUM(((F25,F26),F26))')).toBe('=SUM(F25,F26,F26)')
+    expect(flattenUnionArguments('=SUM((F25, IF(TRUE,F26,F27)))')).toBe(
+      '=SUM(F25,IF(TRUE,F26,F27))',
+    )
+    expect(flattenUnionArguments("=1+MAX(('My Sheet'!A1:A3, Sheet2!$B$2))")).toBe(
+      "=1+MAX('My Sheet'!A1:A3,Sheet2!$B$2)",
+    )
+    expect(flattenUnionArguments('=IF(A1,SUM((B2,C4)),0)')).toBe('=IF(A1,SUM(B2,C4),0)')
+  })
+
+  it('a union that is not all references, or not an argument of such a function, is left alone', () => {
+    for (const formula of [
+      '=COUNT((F25, F26%))',
+      '=RANK(A1,(B1,B2,B3),1)',
+      '=AREAS((F25, F26))',
+      '=SUM((1+2))',
+      '=SUM((A1))',
+      '="SUM((A1,B1))"',
+      '=SUM((F31#, H31))',
+    ])
+      expect(flattenUnionArguments(formula)).toBe(formula)
   })
 })
 

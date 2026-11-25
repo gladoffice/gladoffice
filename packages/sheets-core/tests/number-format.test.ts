@@ -100,6 +100,14 @@ describe('excelNumberText', () => {
     expect(formatCellValue('[$-F400]h:mm:ss\\ AM/PM', 0.625)).toBe('3:00:00 PM')
   })
 
+  it('shows the one-letter a/p marker on a 12-hour clock (DateFormatTests.xlsx)', () => {
+    // Tests!A11, A17, A30: =TEXT(C, "hh:mm:ss a/p") and similar
+    expect(formatCellValue('hh:mm:ss a/p', 17816.607951388887)).toBe('02:35:27 p')
+    expect(formatCellValue('H:M:S.00 a/p', 17816.607951388887)).toBe('2:35:27.00 p')
+    expect(formatCellValue('hh:mm:ss A/P', 36191.170208437499)).toBe('04:05:06 A')
+    expect(formatCellValue('h "a/p" a/p', 0.75)).toBe('6 a/p p')
+  })
+
   it('applies the 1904 shift before the corrections', () => {
     expect(formatCellValue('[$-411]ggge', 45440 - 1462, { date1904: true })).toBe('令和6')
   })

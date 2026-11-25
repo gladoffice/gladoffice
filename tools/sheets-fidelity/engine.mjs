@@ -21,7 +21,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import init, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
-import { displayText } from '@gladoffice/sheets-core/display-text'
+import { displayText } from './sheets-core.mjs'
 import { compareFormula, functionsOf, summarizeFormulas } from './score.mjs'
 import { buildEditorBundle } from './univer.mjs'
 
@@ -149,7 +149,27 @@ async function loadEditor() {
  * shows the file's cached values, so its formulas are not compared. The grid's text is the editor's
  * (`editorText`) of what the editor shows.
  */
-async function editorStage({ editor, book, sheets, date1904, formulaCells, models }) {
+/** The XML of each PivotTable part of a sheet and of its cache, for GETPIVOTDATA. */
+function pivotParts(bytes, sheet) {
+  const pivots = (sheet.pivotTables ?? []).filter((pivot) => pivot.cachePath)
+  if (!pivots.length) return []
+  try {
+    const names = pivots.flatMap((pivot) => [pivot.path, pivot.cachePath])
+    const text = new Map(
+      engine
+        .read_entries(bytes, names)
+        .map((entry) => [entry.name, Buffer.from(entry.bytes).toString('utf8')]),
+    )
+    return pivots.map((pivot) => ({
+      table: text.get(pivot.path),
+      cache: text.get(pivot.cachePath),
+    }))
+  } catch {
+    return []
+  }
+}
+
+async function editorStage({ editor, book, bytes, sheets, date1904, formulaCells, models }) {
   const key = (sheet, row, column) => `${sheet}\u0000${row}\u0000${column}`
   const capped = formulaCells.length > options.maxFormulas
   const toCompare = capped ? formulaCells.slice(0, options.maxFormulas) : formulaCells
@@ -172,6 +192,8 @@ async function editorStage({ editor, book, sheets, date1904, formulaCells, model
         const entry = grid.sheets[index]
         return {
           name: sheet.name,
+          hiddenRows: entry.hiddenRows ?? [],
+          pivots: pivotParts(bytes, sheet),
           cells: models.get(entry).map((cell) => ({
             ...cell,
             names: cell.formula ? names.get(key(sheet.name, cell.row, cell.column)) : undefined,
@@ -360,6 +382,8 @@ async function stages() {
           sheet.name,
         )
         const rowStyles = new Map((read.rows ?? []).map((row) => [row.row, row.styleIndex]))
+        // AGGREGATE and SUBTOTAL skip hidden rows
+        for (const row of read.rows ?? []) if (row.hidden) (entry.hiddenRows ??= []).push(row.row)
         for (const cell of read.cells) {
           const style = cell.styleIndex ?? rowStyles.get(cell.row) ?? columnStyles.get(cell.column)
           const code = style === undefined ? undefined : book.styles?.[style]?.numberFormat
@@ -397,7 +421,7 @@ async function stages() {
   flushGrid()
 
   if (options.engine === 'univer') {
-    await editorStage({ editor, book, sheets, date1904, formulaCells, models })
+    await editorStage({ editor, book, bytes, sheets, date1904, formulaCells, models })
     flush()
     flushGrid()
     return

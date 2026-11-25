@@ -113,14 +113,53 @@ export function formatPattern(
       }
     }
   }
+  const meridiem = singleLetterMeridiem(pattern)
   try {
-    return numfmt.format(hostLocalePattern(pattern), value, {
+    const text = numfmt.format(hostLocalePattern(meridiem?.pattern ?? pattern), value, {
       nbsp: options.nbsp === true,
       throws: false,
+    })
+    if (!meridiem) return text
+    let index = 0
+    return text.replace(MERIDIEM_MARK, (_, half: string) => {
+      const [a, p] = meridiem.letters[index++] ?? ['a', 'p']
+      return half === 'AM' ? a : p
     })
   } catch {
     return null
   }
+}
+
+const MERIDIEM_MARK = /\u0001(AM|PM)\u0002/g
+
+/**
+ * Excel's one-letter `a/p` (`A/P`) marker: the hours run 1 to 12 and the marker shows `a` or `p`
+ * in the case written. numfmt knows only AM/PM, so each marker becomes AM/PM between two
+ * control characters that mark it in the text. Null when the pattern has no such marker.
+ */
+function singleLetterMeridiem(
+  pattern: string,
+): { pattern: string; letters: [string, string][] } | null {
+  if (!/a\/p/i.test(pattern)) return null
+  const letters: [string, string][] = []
+  let out = ''
+  for (let index = 0; index < pattern.length; index += 1) {
+    const character = pattern[index]!
+    if (character === '"' || character === '[') {
+      const close = pattern.indexOf(character === '"' ? '"' : ']', index + 1)
+      const end = close === -1 ? pattern.length : close + 1
+      out += pattern.slice(index, end)
+      index = end - 1
+    } else if (character === '\\' || character === '_' || character === '*') {
+      out += pattern.slice(index, index + 2)
+      index += 1
+    } else if (/^a\/p$/i.test(pattern.slice(index, index + 3))) {
+      letters.push([character, pattern[index + 2]!])
+      out += '"\u0001"AM/PM"\u0002"'
+      index += 2
+    } else out += character
+  }
+  return letters.length ? { pattern: out, letters } : null
 }
 
 const formatInfoCache = new Map<string, { type: string; maxDecimals: number; scale: number }>()
