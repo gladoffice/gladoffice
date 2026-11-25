@@ -79,6 +79,9 @@ function posFromAnchor(view: Editor['view'], anchor: LineAnchor): number | undef
 }
 
 /** w:bookmarkStart names in a block's original XML */
+/** how far below a page boundary the next block may start and still take that page turn */
+const NEXT_BLOCK_SLACK_PX = 24
+
 const BOOKMARK_NAME_RE = /<w:bookmarkStart\b[^>]*\bw:name="([^"]+)"/g
 
 /** What the print view's page-gap build reads from mountPagination and its pass. */
@@ -478,11 +481,25 @@ export function buildPrintPageGaps(
     // split floating table: the boundary is one of its row cuts, so the
     // page turn is an in-table gap of the float; the anchor paragraph
     // below it shares that top and must not take a block gap
+    // the block this page turn starts: the one whose top is the boundary or, when the
+    // boundary lies below the last line of the block containing it (the space before a
+    // paragraph that opens with a page break, prison-population-*), the next block
+    const startBlockAt = (y: number): number => {
+      const exact = blockIndex.firstAtTop(y)
+      if (exact >= 0) return exact
+      const held = blockIndex.containing(y, (bb) => !!bb.el)
+      if (!held?.el || held.el.querySelector('tr')) return -1
+      const cut = y - held.top - (held.spaceBeforePx ?? 0)
+      if (nextLineAnchor(held.el, cut, factor, lineRectsOf)) return -1
+      const k = blocks.indexOf(held)
+      const next = blocks.findIndex((bb, j) => j > k && !!bb.el)
+      return next >= 0 && blocks[next].top - y < NEXT_BLOCK_SLACK_PX ? next : -1
+    }
     const fsplit = floatSplits.find((f) => f.cutYs.some((y) => Math.abs(y - slice.start) < 0.5))
     const fsBlock = fsplit
       ? blocks[blockIndex.firstAtTop(fsplit.blockTop, (bb) => !!bb.el && !!bb.floatTable)]
       : undefined
-    const i = fsBlock ? -1 : blockIndex.firstAtTop(slice.start)
+    const i = fsBlock ? -1 : startBlockAt(slice.start)
     if (i >= 0 && blocks[i].el) {
       // footnotes sit at the paper bottom (Word): shift past the padding
       if (notes && pad > 0) notes.style.top = `${5 + pad}px`

@@ -24,6 +24,7 @@ import { corpusFiles, CorpusTimeout, noteProgress, withTimeout } from '../corpus
 import { readDocx } from './docx.mjs'
 import { checkFontconfig, writeFontconfig } from './fonts.mjs'
 import { convertToPdf, pdfFonts, pdfPages, pdfWords, renderPages, run } from './lo.mjs'
+import { readWordReference, wordReferenceDir } from './word-ref.mjs'
 import { captureDocument, openInEditor, waitSettled } from './ours.mjs'
 import { readResults, writeReport } from './report.mjs'
 import { runFolder, TMP } from './paths.mjs'
@@ -52,6 +53,9 @@ output
   --no-report         do not write summary.md and worst.html at the end
   --worst N           files in worst.html (default 40)
 run
+  --word-pdfs DIR     Word's own PDFs (manifest.tsv, log.tsv, word-ref.mjs): the reference for
+                      every file Word converted, LibreOffice for the others (default
+                      DOCS_FIDELITY_WORD_PDFS, else the newest fixtures/corpus/word-pdf/*; none: off)
   --url URL           the web app (default http://127.0.0.1:4179/)
   --workers N         files at a time, each with its own browser (default 1)
   --timeout S         seconds per file (default 240)
@@ -78,6 +82,7 @@ const { values: args, positionals } = parseArgs({
     'no-report': { type: 'boolean', default: false },
     worst: { type: 'string', default: '40' },
     url: { type: 'string', default: 'http://127.0.0.1:4179/' },
+    'word-pdfs': { type: 'string' },
     workers: { type: 'string', default: '1' },
     timeout: { type: 'string', default: '240' },
     dpi: { type: 'string', default: '96' },
@@ -110,6 +115,10 @@ process.env.TMPDIR ??= join(homedir(), '.cache/gladoffice-e2e-tmp')
 mkdirSync(process.env.TMPDIR, { recursive: true })
 mkdirSync(join(OUT, 'images'), { recursive: true })
 process.env.CORPUS_PROGRESS ??= join(OUT, 'progress.txt')
+
+/** Word's PDFs, when the run compares against Word (--word-pdfs) */
+const WORD_DIR = wordReferenceDir(args['word-pdfs'], ROOT)
+const wordRef = WORD_DIR ? readWordReference(resolve(WORD_DIR)) : null
 
 /** the fontconfig file soffice runs with (fonts.mjs), written by main() */
 let fontconfig = null
@@ -251,16 +260,27 @@ async function processFile(row, worker, signal) {
       result.wordPages = docx.wordPages
       result.wordSource = 'markers'
     }
-    if (docx.copy) result.loDeletionsHidden = true
+    const word = wordRef?.pdfFor(row.path) ?? null
+    if (word) {
+      // Word's own PDF is the reference: loPages, loFonts and the pictures are Word's then
+      result.ref = 'word'
+      if (word.print) result.refPrinted = true
+    } else if (docx.copy) result.loDeletionsHidden = true
     try {
-      const pdf = await convertToPdf(docx.copy ?? row.abs, join(work, 'lo'), {
-        profile: worker.profile,
-        timeout: Math.min(150_000, TIMEOUT_MS),
-        signal,
-        fontconfig,
-      })
+      const pdf =
+        word?.pdf ??
+        (await convertToPdf(docx.copy ?? row.abs, join(work, 'lo'), {
+          profile: worker.profile,
+          timeout: Math.min(150_000, TIMEOUT_MS),
+          signal,
+          fontconfig,
+        }))
       result.loFonts = await pdfFonts(pdf, signal).catch(() => undefined)
       result.loPages = await pdfPages(pdf, signal)
+      if (word) {
+        result.wordPages = result.loPages
+        result.wordSource = 'pdf'
+      }
       const last = Math.min(result.loPages, MAX_PAGES)
       reference = {
         pngs: await renderPages(pdf, join(work, 'lo'), { dpi: DPI, last, signal }),
@@ -340,11 +360,16 @@ async function processFile(row, worker, signal) {
               }
             : { n: i + 1, missing: reference.pngs[i] ? 'ours' : 'LibreOffice' },
         )
-        const refWords = reference.pages.flatMap((p, page) => p.words.map((w) => ({ ...w, page })))
-        result.text = textScores(
-          refWords,
-          ours.words.filter((w) => w.page < compared),
-        )
+        // a printed Word PDF keeps the layout but not the text encoding: no word comparison
+        if (!result.refPrinted) {
+          const refWords = reference.pages.flatMap((p, page) =>
+            p.words.map((w) => ({ ...w, page })),
+          )
+          result.text = textScores(
+            refWords,
+            ours.words.filter((w) => w.page < compared),
+          )
+        }
         const both = pages.filter(Boolean)
         const worst = both.length ? both.reduce((a, b) => (b.layout < a.layout ? b : a)) : null
         if (
@@ -479,6 +504,11 @@ async function main() {
   })
   console.log(
     `${all.length} selected, ${all.length - todo.length} already in ${join(OUT, 'results.jsonl')}, ${todo.length} to run`,
+  )
+  console.log(
+    wordRef
+      ? `reference: Word's PDFs from ${WORD_DIR} (${wordRef.size} files), LibreOffice for the rest`
+      : 'reference: LibreOffice (no Word PDFs)',
   )
   const controllers = new Set()
   const stop = () => {

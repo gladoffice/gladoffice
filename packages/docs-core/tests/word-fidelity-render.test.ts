@@ -1,0 +1,162 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/docs-word-fidelity.md: how the canvas draws the display models the engine
+// builds for Word constructs the fidelity review found wrong.
+import { afterEach, expect, it } from 'vitest'
+import { Editor } from '@tiptap/core'
+import type { Block, ChartDisplay, DiagramDisplay } from '@gladoffice/docx-engine'
+import { editorExtensions } from '../src/editor/extensions'
+import { blocksToPmDoc } from '../src/editor/convert'
+
+;(globalThis as { ClipboardEvent?: unknown }).ClipboardEvent ??= class extends Event {}
+
+const editors: Editor[] = []
+afterEach(() => {
+  for (const e of editors.splice(0)) e.destroy()
+  document.body.replaceChildren()
+})
+
+function render(blocks: Block[]): HTMLElement {
+  const element = document.body.appendChild(document.createElement('div'))
+  const e = new Editor({ element, extensions: editorExtensions })
+  editors.push(e)
+  e.commands.setContent(blocksToPmDoc(blocks) as never)
+  return e.view.dom
+}
+
+const TEXT = 'Lorem ipsum dolor sit amet.'
+
+function smartArt(diagram: Partial<DiagramDisplay>): Block {
+  return {
+    type: 'passthrough',
+    label: 'SmartArt',
+    docxIndex: 0,
+    previewText: `${TEXT}\nNunc`,
+    strayRuns: [{ text: TEXT }],
+    diagramDisplay: {
+      widthPx: 218,
+      heightPx: 118,
+      shapes: [{ xPx: 0, yPx: 0, wPx: 100, hPx: 50, fillHex: '808080', texts: ['Nunc'] }],
+      offsetXEmu: 3657600,
+      offsetYEmu: 55245,
+      ...diagram,
+    },
+  } as Block
+}
+
+it('a square-wrapped SmartArt floats beside its paragraph text', () => {
+  const dom = render([smartArt({ wrapSide: 'right', wrapEdgePx: 0, wrapGapPx: 12 })])
+  const block = dom.querySelector('.doc-protected-textboxes.doc-protected-wrapside')!
+  expect(block).not.toBeNull()
+  const side = block.querySelector<HTMLElement>(':scope > .doc-textbox-side')!
+  expect(side.style.float).toBe('right')
+  expect(side.querySelector('.doc-diagram')).not.toBeNull()
+  // the float comes first so the text lines wrap beside it
+  const stray = block.querySelector(':scope > .doc-textbox-stray')!
+  expect(stray.textContent).toBe(TEXT)
+  expect(side.compareDocumentPosition(stray) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+it('a wrapNone SmartArt overlays its paragraph text, which keeps its line', () => {
+  const dom = render([smartArt({ floating: true })])
+  const block = dom.querySelector('.doc-protected-floating.doc-protected-floating-stray')!
+  expect(block).not.toBeNull()
+  expect(block.querySelector('.doc-textbox-stray')?.textContent).toBe(TEXT)
+  const diagram = block.querySelector<HTMLElement>('.doc-diagram')!
+  expect(diagram.style.position).toBe('absolute')
+  expect(diagram.style.left).toBe('384px')
+})
+
+it('a paragraph holding only a SET field is an empty line, not a chip', () => {
+  const dom = render([
+    {
+      type: 'passthrough',
+      label: 'Field (SET)',
+      docxIndex: 0,
+      previewText: '99',
+      fieldDisplay: { kind: 'text', left: '' },
+    } as Block,
+  ])
+  const field = dom.querySelector('.doc-protected-field .doc-field-text')!
+  expect(field).not.toBeNull()
+  expect(field.textContent).toBe('')
+  expect(field.querySelector('br')).not.toBeNull()
+})
+
+function chart(extra: Partial<Block>, display: Partial<ChartDisplay> = {}): Block {
+  return {
+    type: 'passthrough',
+    label: 'Chart',
+    docxIndex: 0,
+    previewText: '',
+    chartDisplay: {
+      partPath: 'word/charts/chart1.xml',
+      kind: 'bar',
+      categories: ['a', 'b'],
+      series: [{ name: 's', values: [1, 2] }],
+      widthPx: 320,
+      heightPx: 240,
+      ...display,
+    },
+    ...extra,
+  } as Block
+}
+
+it('an anchored chart beside its paragraph text floats to its column side', () => {
+  const dom = render([
+    chart(
+      { strayRuns: [{ text: TEXT }] },
+      { offsetXEmu: 2415540, offsetYEmu: 1487170, wrapSide: 'right', wrapEdgePx: -74 },
+    ),
+  ])
+  const block = dom.querySelector('.doc-protected-textboxes.doc-protected-wrapside')!
+  expect(block).not.toBeNull()
+  const side = block.querySelector<HTMLElement>(':scope > .doc-textbox-side')!
+  expect(side.style.float).toBe('right')
+  expect(side.querySelector('.doc-chart-canvas')).not.toBeNull()
+  expect(block.querySelector(':scope > .doc-textbox-stray')?.textContent).toBe(TEXT)
+})
+
+it('an inline chart is left-aligned unless its paragraph is centred or right-aligned', () => {
+  const left = render([chart({})]).querySelector('.doc-protected-chart')!
+  expect(left.className).not.toMatch(/doc-chart-align-/)
+  const centred = render([chart({ imageAlign: 'center' })]).querySelector('.doc-protected-chart')!
+  expect(centred.classList.contains('doc-chart-align-center')).toBe(true)
+})
+
+it('a chart draws its chart-space fill and title colour', () => {
+  const dom = render([
+    chart({}, { title: 'Chart Title', frameFill: '404040', titleColor: 'FFFFFF' }),
+  ])
+  const frame = dom.querySelector<HTMLElement>('.doc-chart-frame')!
+  expect(frame.style.background).toMatch(/rgb\(64, 64, 64\)|#404040/)
+  expect(dom.querySelector<HTMLElement>('.doc-chart-title')!.style.color).toMatch(
+    /rgb\(255, 255, 255\)|#ffffff/i,
+  )
+})
+
+it('a whole-paragraph revision and a deleted paragraph mark are marked for the Markup views', () => {
+  // 22-accept-across: "Two." is deleted with its mark (a block deletion); "Four." keeps its
+  // text but loses its mark, so the final views join it to "Five eight."
+  const del = { kind: 'del', author: 'A' } as const
+  const dom = render([
+    { type: 'paragraph', docxIndex: 0, runs: [{ text: 'One.' }] } as Block,
+    { type: 'paragraph', docxIndex: 1, runs: [{ text: 'Two.' }], blockRevision: del } as Block,
+    {
+      type: 'paragraph',
+      docxIndex: 2,
+      runs: [{ text: 'Four.' }],
+      paraMarkDel: { author: 'A' },
+    } as Block,
+    { type: 'paragraph', docxIndex: 3, runs: [{ text: 'Five eight.' }] } as Block,
+    {
+      type: 'paragraph',
+      docxIndex: 4,
+      runs: [{ text: 'New.' }],
+      blockRevision: { kind: 'ins', author: 'A' },
+    } as Block,
+  ])
+  const paras = [...dom.querySelectorAll('p')]
+  expect(
+    paras.map((p) => p.className.match(/doc-block-\w+|doc-para-mark-del/g)?.join(' ') ?? ''),
+  ).toEqual(['', 'doc-block-del', 'doc-para-mark-del', '', 'doc-block-ins'])
+})

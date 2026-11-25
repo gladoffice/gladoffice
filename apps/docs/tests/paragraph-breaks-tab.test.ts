@@ -22,6 +22,7 @@ import {
   directParaFlags,
   effectiveParaFlags,
   paraPaginationMeta,
+  tableBreakBefore,
 } from '@gladoffice/docs-core/editor/para-flags'
 import { applyBlockMeta } from '@gladoffice/docs-core/pagination-measure'
 import type { BlockBox } from '@gladoffice/docs-core/pagination-types'
@@ -342,5 +343,62 @@ describe('contextualSpacing round-trips like the other flags', () => {
       parsed.blocks[0].format,
     )
     expect(merged).toContain('<w:contextualSpacing/>')
+  })
+})
+
+describe('page break before in a table cell (docs-word-fidelity 4)', () => {
+  const cellTable = (pPr: string, text: string) =>
+    `<w:tbl><w:tblGrid><w:gridCol w:w="4000"/><w:gridCol w:w="4000"/></w:tblGrid><w:tr>` +
+    `<w:tc>${p(pPr, text)}</w:tc><w:tc>${p('', 'right')}</w:tc></w:tr></w:tbl>`
+
+  it('a table breaks before itself when its first cell paragraph has pageBreakBefore, direct or from its style', async () => {
+    const extraStylesXml =
+      '<w:style w:type="paragraph" w:styleId="NewPageBreak"><w:name w:val="NewPageBreak"/>' +
+      '<w:pPr><w:pageBreakBefore/></w:pPr></w:style>'
+    const parsed = await parseDocx(
+      await buildDocx({
+        extraStylesXml,
+        bodyXml:
+          p('', 'intro') +
+          cellTable('<w:pStyle w:val="NewPageBreak"/>', 'styled') +
+          p('', 'gap') +
+          cellTable('<w:pageBreakBefore/>', 'direct') +
+          cellTable('', 'plain') +
+          `<w:tbl><w:tblGrid><w:gridCol w:w="4000"/><w:gridCol w:w="4000"/></w:tblGrid><w:tr>` +
+          `<w:tc>${p('', 'first')}</w:tc><w:tc>${p('<w:pageBreakBefore/>', 'later cell')}</w:tc></w:tr></w:tbl>`,
+      }),
+    )
+    const styleOf = (id: string | undefined) => (id ? parsed.styles.get(id) : undefined)?.display
+    const tables = parsed.blocks.filter((b) => b.type === 'table')
+    expect(tables.map((t) => tableBreakBefore(t.table, styleOf))).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ])
+  })
+})
+
+describe('page break before a picture paragraph (docs-word-fidelity 4)', () => {
+  it('a page break before an inline picture with no text breaks the page before the picture', async () => {
+    const bytes = await buildDocx({
+      withImage: true,
+      bodyXml:
+        p('', 'one') +
+        '<w:p><w:r><w:br w:type="page"/></w:r><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="914400"/>' +
+        '<wp:docPr id="1" name="Picture 1"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+        '<pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="p.png"/><pic:cNvPicPr/></pic:nvPicPr>' +
+        '<pic:blipFill><a:blip r:embed="rId10"/></pic:blipFill><pic:spPr/></pic:pic>' +
+        '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>' +
+        p('', 'two'),
+    })
+    const parsed = await parseDocx(bytes)
+    const pic = parsed.blocks.find((b) => b.type === 'image')!
+    expect(pic).toBeDefined()
+    expect(paraPaginationMeta(pic.format, undefined, pic.type !== 'paragraph')?.breakBefore).toBe(
+      true,
+    )
+    // a text paragraph's direct flag stays with its element's class
+    expect(paraPaginationMeta({ pageBreakBefore: true }, undefined)).toBeUndefined()
   })
 })

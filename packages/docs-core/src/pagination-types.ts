@@ -30,6 +30,10 @@ export interface BlockBox {
    *  lineBoxes offsets); the engine turns the page there and the text before
    *  stays on the current page like Word */
   innerBreaks?: number[]
+  /** mid-paragraph column breaks (w:br type=column with text on both sides): Y of
+   *  the line after each break, like innerBreaks; the engine moves to the next
+   *  column there (the next page from the last column) and the text before stays */
+  innerColBreaks?: number[]
   /** zero-height break carrier (floating-textbox anchor): the break survives a blank page */
   breakForce?: boolean
   /** block contains a column break (w:br type=column): force a column change after it (new page on last column) */
@@ -541,6 +545,9 @@ export interface PageNoteItem {
   fontSizePt?: number
   /** resolved note font as a CSS family stack (run font over the style chain) */
   fontFamily?: string
+  /** resolved paragraph indents (px): left, and the first line relative to it (hanging < 0) */
+  indentLeftPx?: number
+  indentFirstLinePx?: number
   /** rich display runs (one group per paragraph); omitted for unformatted footnotes, rendering falls back to plain text */
   richParas?: Array<
     Array<{

@@ -36,6 +36,7 @@ import { parseArgs } from 'node:util'
 import { CORPUS_ROOT, matches } from '../../corpus/fetch.mjs'
 import { TMP } from '../paths.mjs'
 import { docxRows, fileId, parseManifest, stratifiedSample } from '../select.mjs'
+import { lastLogRows as lastRows } from '../word-ref.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const KIT_COLUMNS = ['id', 'path', 'sha256', 'bytes', 'file', 'pdf']
@@ -114,11 +115,7 @@ export function buildKit(rows, { corpusDir, outDir, force = false }) {
 }
 
 /** log.tsv as a map of id to its last row (a retry appends a row). */
-export function lastLogRows(text) {
-  const last = new Map()
-  for (const row of tsv(text)) last.set(row.id, row)
-  return last
-}
+export const lastLogRows = (text) => lastRows(tsv(text))
 
 /**
  * The reference folder's name from env.txt: `word-<Office product year>-<Word build>`,

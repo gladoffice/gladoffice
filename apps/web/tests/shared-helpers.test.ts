@@ -222,4 +222,25 @@ describe("PDF's idle part", () => {
     expect(sharedLibraryChunk('/repo/apps/pdf/src/app/render/pageMirror.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/packages/fonts/src/index.ts')).not.toBe('pdf-idle')
   })
+
+  it('Docs keeps the chart preview drawing with its print parts, out of its first open', () => {
+    for (const file of [
+      'apps/docs/src/web/pdf-export/render.ts',
+      'packages/docs-core/src/editor/protected-render/chart-svg.ts',
+      'packages/docs-core/src/editor/protected-render/chart-axes.ts',
+      'packages/docs-core/src/editor/protected-render/chart-plots.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('docs-print')
+    // the chart block's markup and editing stay with the canvas
+    expect(
+      sharedLibraryChunk('/repo/packages/docs-core/src/editor/protected-render/chart.ts'),
+    ).toBeUndefined()
+    // the node view loads the drawing on use, never statically
+    const nodeView = readFileSync(
+      resolve(repo, 'packages/docs-core/src/editor/extensions/protected-node.ts'),
+      'utf8',
+    )
+    expect(nodeView).toMatch(/import\('\.\.\/protected-render\/chart-svg'\)/)
+    expect(nodeView).not.toMatch(/^import[^\n]*chart-svg/m)
+  })
 })

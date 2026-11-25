@@ -162,7 +162,8 @@ test('distance boxes hand focus on: Tab reaches the next box and a body click le
 test('edits and deletes footnotes through the Svelte note list', async ({ page }, testInfo) => {
   const { frame, content } = await openDocument(page, true)
   const notes = frame.locator('.page-wrap .page-notes:not(.page-endnotes)')
-  await expect(notes.locator('.page-note-text')).toHaveText('Original note')
+  // the last page's notes draw each entry in its note style, its reference mark included
+  await expect(notes.locator('.page-note-text')).toHaveText('1Original note')
   const row = notes.locator('.page-note')
   await expect(row).toHaveCount(1)
   await row.hover()
@@ -172,7 +173,7 @@ test('edits and deletes footnotes through the Svelte note list', async ({ page }
   const dialog = frame.getByRole('dialog', { name: 'Edit footnote', exact: true })
   await dialog.getByRole('textbox').fill('Revised note')
   await dialog.getByRole('button', { name: 'OK', exact: true }).click()
-  await expect(notes.locator('.page-note-text')).toHaveText('Revised note')
+  await expect(notes.locator('.page-note-text')).toHaveText('1Revised note')
   let saved = await saveDownload(page, testInfo, 'edited-note.docx')
   let parsed = await parseDocx(saved.bytes)
   expect(parsed.footnotes?.find((note) => note.id === '1')?.text).toBe('Revised note')

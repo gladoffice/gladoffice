@@ -12,12 +12,8 @@ import { blocksToPmDoc } from '../src/editor/convert'
 import { wordArtSvgMarkup } from '../src/editor/hf-dom'
 import { revisionDisplayState } from '../src/editor/marks'
 import { pageBorderStyleOf } from '../src/editor/pagination-gaps'
-import {
-  drawChartSvg,
-  renderChartSpec,
-  renderTextboxSpec,
-  textboxBoxStyle,
-} from '../src/editor/protected-render'
+import { renderChartSpec, renderTextboxSpec, textboxBoxStyle } from '../src/editor/protected-render'
+import { drawChartSvg } from '../src/editor/protected-render/chart-svg'
 import {
   buildDocx,
   CHART_PARAGRAPH_XML,

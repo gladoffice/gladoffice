@@ -165,6 +165,8 @@ describe('shape box-model mapping', () => {
     expect(shapeWrapOf(box({ behind: true }))).toBe('behind')
     expect(shapeWrapOf(box({ wrapSide: 'left' }))).toBe('square-left')
     expect(shapeWrapOf(box({ wrapSide: 'right' }))).toBe('square-right')
+    // a centred square box (wp:align center) is Word's plain Square, not a side
+    expect(shapeWrapOf(box({ wrapSide: 'right', wrapCentered: true }))).toBeNull()
     expect(shapeWrapOf(box({ bandBottomPx: 40 }))).toBe('topBottom')
     expect(shapeWrapOf(box({ floating: true }))).toBe('front')
     expect(shapeWrapOf(box())).toBeNull()

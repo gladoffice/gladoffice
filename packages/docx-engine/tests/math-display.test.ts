@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Display and inline OMML (docs/spec/docs-word-fidelity.md, section 6; corpus tdf130907,
+ * WC023-Table-4-Row-Image-After-Delete-1-Row).
+ */
+import { describe, expect, it } from 'vitest'
+import { parseDocx } from '../src/index'
+import { buildDocx } from './helpers/build-docx'
+
+const OMATH = '<m:oMath><m:r><m:t>A=πr</m:t></m:r></m:oMath>'
+const mathPara = (jc?: string) =>
+  `<w:p><m:oMathPara>${jc ? `<m:oMathParaPr><m:jc m:val="${jc}"/></m:oMathParaPr>` : ''}${OMATH}</m:oMathPara></w:p>`
+
+describe('OMML display and inline equations', () => {
+  it("oMathPara jc sets the display equation's alignment", async () => {
+    const jcs = ['left', 'right', 'center', 'centerGroup', undefined]
+    const parsed = await parseDocx(await buildDocx({ bodyXml: jcs.map(mathPara).join('') }))
+    const aligns = parsed.blocks
+      .filter((b) => b.formulaDisplay)
+      .map((b) => b.formulaDisplay!.align ?? 'center')
+    expect(aligns).toEqual(['left', 'right', 'center', 'center', 'center'])
+  })
+
+  it('a bare oMath next to text in its paragraph is an inline run', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:p>${OMATH}<w:r><w:t xml:space="preserve"> </w:t></w:r></w:p>`,
+      }),
+    )
+    const block = parsed.blocks[0]
+    expect(block.type).toBe('paragraph')
+    expect(block.formulaDisplay).toBeUndefined()
+    expect(block.runs?.find((r) => r.math)?.math?.omml).toBe(OMATH)
+  })
+
+  it('a display equation inside a table cell is kept', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml:
+          '<w:tbl><w:tblGrid><w:gridCol w:w="3000"/></w:tblGrid><w:tr><w:tc>' +
+          `${mathPara()}</w:tc></w:tr></w:tbl><w:p/>`,
+      }),
+    )
+    const cell = parsed.blocks[0].table!.rows[0][0]
+    const runs = cell.richParas?.[0]?.runs ?? []
+    expect(runs.find((r) => r.math)?.math?.omml).toBe(OMATH)
+    // Word centres a display equation (centerGroup) in its cell
+    expect(cell.richParas?.[0]?.align).toBe('center')
+  })
+})

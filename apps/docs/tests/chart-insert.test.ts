@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx, type ChartDisplay, type NewChart } from '@gladoffice/docx-engine'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -43,8 +43,10 @@ describe('chart insertion from the editor', () => {
         },
       })
       .run()
-    // the freshly inserted chart renders its SVG immediately
-    expect(editor.view.dom.querySelector('.doc-chart-svg, svg')).toBeTruthy()
+    // the freshly inserted chart draws its SVG as soon as the drawing has loaded
+    await vi.waitFor(() =>
+      expect(editor.view.dom.querySelector('.doc-chart-svg, svg')).toBeTruthy(),
+    )
 
     const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
     expect(plan.saveBlocks.some((b) => b.kind === 'chart')).toBe(true)

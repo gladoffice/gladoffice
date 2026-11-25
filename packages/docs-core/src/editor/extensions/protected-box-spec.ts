@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { DiagramDisplay, TextboxDisplay } from '@gladoffice/docx-engine'
-import { renderTextboxSpec } from '../protected-render'
+import type { ChartDisplay, DiagramDisplay, TextboxDisplay } from '@gladoffice/docx-engine'
+import { renderChartSpec, renderTextboxSpec } from '../protected-render'
 import { quarterTurnInsetPx } from '../image-rotation'
 import type { DomSpec } from './block-attrs'
 import { EMU_PER_PX } from './pictures'
@@ -104,6 +104,29 @@ export function diagramSpecOf(diagram: DiagramDisplay): DomSpec {
  *  the float (and its exclusion) there — above it Word would clamp the box
  *  onto the page, which the flow cannot express */
 export function sideWrappedBoxSpec(box: TextboxDisplay): DomSpec {
+  return sideWrappedDrawingSpec(box, renderTextboxSpec(box))
+}
+
+/** an anchored chart over its paragraph's text (wrapNone) at its anchor offsets */
+export function anchoredChartSpec(chart: ChartDisplay): DomSpec {
+  const spec = renderChartSpec(chart)
+  if (!chart.floating) return spec
+  const px = (emu: number | undefined) => `${((emu ?? 0) / EMU_PER_PX).toFixed(1)}px`
+  return [
+    'div',
+    {
+      class: 'doc-chart-anchored',
+      style: `position:absolute;left:${px(chart.offsetXEmu)};top:${px(chart.offsetYEmu)}`,
+    },
+    spec,
+  ]
+}
+
+/** a square-wrapped box, SmartArt or chart floated to its column side beside the text */
+export function sideWrappedDrawingSpec(
+  box: Pick<TextboxDisplay, 'offsetYEmu' | 'wrapSide' | 'wrapEdgePx' | 'wrapGapPx'>,
+  content: DomSpec,
+): DomSpec {
   const px = (v: number) => `${v.toFixed(1)}px`
   const top = px(Math.max(0, (box.offsetYEmu ?? 0) / EMU_PER_PX))
   const edge = px(box.wrapEdgePx ?? 0)
@@ -114,7 +137,7 @@ export function sideWrappedBoxSpec(box: TextboxDisplay): DomSpec {
   return [
     'div',
     { class: 'doc-textbox-side', style: `float:${box.wrapSide};margin:${margin}${shape}` },
-    renderTextboxSpec(box),
+    content,
   ]
 }
 

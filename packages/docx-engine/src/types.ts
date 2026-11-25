@@ -880,6 +880,22 @@ export const TOTAL_PAGES_MARK = '\uE000'
 /** Placeholder for PAGE fields in headers/footers; a private-use character so literal '#' text in the part can never be mistaken for the field position */
 export const PAGE_MARK = '\uE001'
 
+/** paint of a VML WordArt string stretched to its shape box (textpath fitshape) */
+export interface WordArtPaint {
+  text: string
+  fontFamily?: string
+  bold?: boolean
+  italic?: boolean
+  /** letter fill, hex without '#' */
+  colorHex: string
+  /** fill opacity 0..1 (0 = no fill) */
+  opacity: number
+  /** letter outline, hex without '#'; absent = no outline */
+  strokeHex?: string
+  /** outline width in CSS px */
+  strokeWidthPx?: number
+}
+
 /** display-only image in a header/footer part (logos etc.; saving preserves the part's bytes) */
 export interface HfImage {
   dataUrl: string
@@ -913,14 +929,7 @@ export interface HfImage {
    * v:textpath WordArt (text watermark): the renderer stretches the string's
    * glyph ink to the box like Word's fitshape; dataUrl is empty
    */
-  wordArt?: {
-    text: string
-    fontFamily?: string
-    bold?: boolean
-    italic?: boolean
-    colorHex: string
-    opacity: number
-  }
+  wordArt?: WordArtPaint
   /** w:jc of the containing paragraph (inline images follow paragraph alignment) */
   align?: 'left' | 'center' | 'right'
   /** index (in the part's paras) of the layout-table row whose cell holds the
@@ -983,6 +992,8 @@ export interface NoteInfo {
     lineRule?: 'auto' | 'atLeast' | 'exact'
     lineRawTwips?: number
   }
+  /** direct w:ind of the first note paragraph (twips; hanging = negative first line) */
+  indent?: { leftTwips?: number; firstLineTwips?: number }
 }
 
 /** display-only run of a field result: the Run subset the passthrough renderer paints */
@@ -1055,6 +1066,8 @@ export interface FormulaDisplay {
   omml?: string
   /** LaTeX source recovered by ommlToLatex; enables full re-editing (absent = token edits only) */
   latex?: string
+  /** m:oMathParaPr/m:jc left or right (absent = centred, Word's centerGroup default) */
+  align?: 'left' | 'right'
 }
 
 /** One axis of an embedded chart (c:catAx / c:valAx / c:dateAx) */
@@ -1096,7 +1109,7 @@ export interface ChartSeries {
  * part; the chart structure stays untouched. The embedded workbook is NOT
  * updated, so Word's "Edit Data" sheet will still show the pre-edit numbers.
  */
-export interface ChartDisplay {
+export interface ChartDisplay extends AnchorPlacement {
   /** zip path of the chart part this model was read from */
   partPath: string
   kind: 'bar' | 'line' | 'pie' | 'area' | 'scatter' | 'bubble' | 'radar' | 'other'
@@ -1125,6 +1138,8 @@ export interface ChartDisplay {
   }
   /** title text size in pt (c:title rich text sz); absent = renderer default */
   titleFontPt?: number
+  /** title text color (c:title rich text solid fill), hex without '#'; absent = renderer default */
+  titleColor?: string
   /** legend text size in pt (c:legend/c:txPr sz); absent = renderer default */
   legendFontPt?: number
   /** legend position (c:legend/c:legendPos); absent = no c:legend element */
@@ -1133,6 +1148,8 @@ export interface ChartDisplay {
   noLegend?: boolean
   /** chart-area border color (c:chartSpace/c:spPr/a:ln), hex without '#'; absent = no border */
   frameLine?: string
+  /** chart-area fill (c:chartSpace/c:spPr solid fill), hex without '#'; absent = the paper */
+  frameFill?: string
   /** bottom (x) and left (y) axes as classified by c:axPos; absent = not in the part */
   xAxis?: ChartAxis
   yAxis?: ChartAxis
@@ -1176,15 +1193,24 @@ export interface DiagramShape {
 }
 
 /** SmartArt display-only degrade from diagrams/drawingN.xml (Word's resolved layout) */
-export interface DiagramDisplay {
-  widthPx: number
-  heightPx: number
-  shapes: DiagramShape[]
-  /** anchored-drawing offset of the diagram's own wp:anchor (EMU) */
+/** Where an anchored SmartArt or chart sits relative to its anchor paragraph */
+export interface AnchorPlacement {
+  /** anchored-drawing offset of the drawing's own wp:anchor (EMU) */
   offsetXEmu?: number
   offsetYEmu?: number
   /** wrapNone/behind/front anchor (or sharing a paragraph with other drawings): leaves the flow like Word */
   floating?: boolean
+  /** square-wrapped anchor beside the anchor paragraph's text: floats to this
+   *  column side (edge distance and text clearance as on TextboxDisplay) */
+  wrapSide?: 'left' | 'right'
+  wrapEdgePx?: number
+  wrapGapPx?: number
+}
+
+export interface DiagramDisplay extends AnchorPlacement {
+  widthPx: number
+  heightPx: number
+  shapes: DiagramShape[]
   /** drawing-canvas display (lockedCanvas): text renders at its raw font size
    *  and overflows the scaled child geometry instead of clipping (LO behavior) */
   canvas?: boolean
@@ -1775,6 +1801,9 @@ export interface TextboxDisplay {
    * This field is display-only; it is never written to OOXML.
    */
   wordArtId?: string
+  /** floating VML WordArt (fitshape textpath, e.g. a body watermark): the box draws the
+   *  string stretched to its size instead of its paragraphs, display-only */
+  wordArt?: WordArtPaint
   /** text outline of imported VML WordArt (v:textpath strokecolor), display-only */
   textOutline?: { colorHex: string; widthPx: number }
   /** single-line content (WordArt strings never wrap) */
@@ -1855,6 +1884,8 @@ export interface TextboxDisplay {
   wrapSide?: 'left' | 'right'
   wrapEdgePx?: number
   wrapGapPx?: number
+  /** the side-wrapped box is centred (wp:align center): Word's Square wrap, not a side */
+  wrapCentered?: true
   /** band reserved only to keep a following table below the box: empty paragraphs
    *  before that table still sit beside the box (inside the band) like Word */
   bandBeside?: boolean
@@ -1869,6 +1900,10 @@ export interface TextboxDisplay {
   fillImageDataUrl?: string
   /** tile the picture fill (a:tile) instead of stretching it */
   fillTile?: boolean
+  /** line/connector shape: its a:ln w in CSS px (absent = the default stroke) */
+  lineWidthPx?: number
+  /** line/connector shape: its a:prstDash val (lgDash, sysDot…), display-only */
+  lineDash?: string
   /** straight connector with a real vertical extent: drawn corner-to-corner
    *  instead of as a level rule (flips pick the diagonal) */
   lineDiag?: boolean
@@ -2015,6 +2050,8 @@ export interface TableCondFormat {
   bold?: boolean
   italic?: boolean
   color?: string
+  /** explicit w:color w:val="auto": clears a colour inherited through basedOn */
+  colorAuto?: true
   sizeHalfPoints?: number
   caps?: 'all' | 'small' | 'none'
   /** Latin-slot font (w:rFonts ascii/hAnsi, theme refs resolved) */

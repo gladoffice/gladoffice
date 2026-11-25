@@ -370,10 +370,9 @@ const paraMarkDelPluginKey = new PluginKey('paraMarkDel')
 
 /**
  * A paragraph whose mark is a tracked deletion and whose inline content is all
- * deleted leaves no trace in Word's All Markup view (the text lives in a margin
- * balloon); collapse it so pagination matches. Partially deleted paragraphs
- * (Word joins them into the next one) keep their height — approximate, but the
- * remaining text still occupies a line either way.
+ * deleted leaves no trace in Word's balloon and final views; collapse it so
+ * pagination matches. A paragraph that keeps visible text joins the next one in
+ * the final views (Simple and No Markup), which the stylesheet lays out inline.
  */
 export const ParaMarkDelExtension = Extension.create({
   name: 'paraMarkDel',
@@ -384,6 +383,15 @@ export const ParaMarkDelExtension = Extension.create({
         build(doc) {
           const decos: Decoration[] = []
           doc.forEach((node, offset) => {
+            // a whole paragraph (or table) inserted or deleted: the views show or hide it
+            // like its text (docs-word-fidelity.md, 10)
+            const block = (node.attrs?.blockRevision as { kind?: string } | null)?.kind
+            if (block === 'del' || block === 'ins') {
+              decos.push(
+                Decoration.node(offset, offset + node.nodeSize, { class: `doc-block-${block}` }),
+              )
+              return
+            }
             if (!node.attrs?.paraMarkDel) return
             let visible = false
             node.forEach((child) => {
@@ -397,7 +405,7 @@ export const ParaMarkDelExtension = Extension.create({
           })
           return decos
         },
-        needsRecompute: (node) => !!node.attrs?.paraMarkDel,
+        needsRecompute: (node) => !!node.attrs?.paraMarkDel || !!node.attrs?.blockRevision,
       }),
     ]
   },

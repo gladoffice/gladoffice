@@ -1,0 +1,323 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Docs: showing Word files faithfully
+
+How the Docs editor shows constructs of real Word files that a 500-file render comparison
+against LibreOffice (`tools/docs-fidelity`, run `s500`, 2026-11-24) found wrong. Word is the
+reference; LibreOffice only where it agrees with Word. Each rule names its tests; the fixtures
+are small hand-written XML, never corpus files.
+
+## 1. Body text next to an anchored SmartArt or chart
+
+A paragraph whose runs hold an anchored SmartArt (`dgm:relIds`) **and** text keeps the text
+(display only, like the text beside an anchored text box: the block stays protected and saves
+byte-identical). The text is laid out as the paragraph's own lines with its indent, alignment
+and style. The diagram sits at its anchor (`wp:positionH`/`wp:positionV` offsets):
+
+- `wp:wrapNone` (or behind text without a wrap): it floats over the text at its offset.
+- `wp:wrapSquare`/`wrapTight`/`wrapThrough` in a single-column section: it floats to the
+  column side with less room, at its edge distance and vertical offset, and the text wraps
+  beside it, as in Word.
+- otherwise (`wrapTopAndBottom`, multi-column): the text comes first, the diagram below it.
+
+A paragraph whose only content is the SmartArt renders as before. Charts: section 8.
+
+Tests:
+
+- `packages/docx-engine/tests/anchored-drawing-text.test.ts`: `an anchored SmartArt keeps the
+  paragraph text as stray runs`, `an anchored SmartArt alone in its paragraph floats at its
+  anchor offset`, `a SmartArt without text beside it renders as before`
+- `packages/docs-core/tests/word-fidelity-render.test.ts`: `a square-wrapped SmartArt floats
+  beside its paragraph text`, `a wrapNone SmartArt overlays its paragraph text, which keeps
+  its line`
+
+## 2. Fields: SET and SYMBOL
+
+- `SET name value` defines a bookmark value and shows nothing, in Word and LibreOffice alike.
+  Its cached result is not drawn.
+- `SYMBOL code \f font` shows the character `code` (decimal, or hex with `\h`/`0x`) in `font`
+  (`\s size` in points), like Word. A Symbol-font private-use code (`F020`-`F0FF`) maps as the
+  `w:sym` element does.
+
+- A paragraph whose only field result is empty (a lone SET) is an empty line, not a chip.
+
+Tests:
+
+- `packages/docx-engine/tests/fields-set-symbol.test.ts`: `SET field shows no result`,
+  `SYMBOL field renders its character in its font`
+- `packages/docs-core/tests/word-fidelity-render.test.ts`: `a paragraph holding only a SET
+  field is an empty line, not a chip`
+
+## 3. Watermarks
+
+Word's text watermark is a VML WordArt shape (`v:shape` with a `v:textpath string`, shapetype
+136 "plain text", `fitshape`): the string's glyphs are stretched to fill the shape box.
+
+- **Paint.** The shape's paint follows VML's defaults, in any header and in the body:
+  - fill: `filled="f"` paints no fill; otherwise `fillcolor`, else the `v:fill color`, else VML's
+    default white. `v:fill opacity` (or `o:opacity`) is the fill opacity.
+  - a picture fill (`v:fill r:id`, or `type` tile/frame/pattern) cannot be shown: the letters keep
+    the shape's `fillcolor` (default white) and, when the shape has no outline, fall back to a light
+    silver fill. A picture fill never paints the letters solid black.
+  - outline: VML strokes default on (`stroked` absent): `strokecolor` (or `v:stroke color`), else
+    black, `strokeweight` (or `v:stroke weight`), else 0.75 pt. `stroked="f"` or
+    `v:stroke on="f"` draws none. A picture stroke (`v:stroke r:id`) draws the plain outline.
+  - the textpath style gives the font family, bold and italic; `rotation` turns the box about its
+    centre.
+- **In the body.** A floating (`position:absolute`) shapetype-136 / `fitshape` WordArt shape in the
+  body, also inside a run-level or block-level `w:sdt` of the Watermarks gallery, is drawn as the
+  same stretched WordArt at its own position: `mso-position-horizontal` and
+  `mso-position-vertical` keywords (`left`/`center`/`right`, `top`/`center`/`bottom`) resolve
+  against the margin box or the page (`-relative`), the `rotation` applies, and a negative
+  `z-index` puts it behind the text. It is display-only and takes no room in the flow. Inline
+  WordArt keeps the plain-text approximation.
+
+Tests:
+
+- `packages/docx-engine/tests/watermark-paint.test.ts`:
+  - `a header watermark without fillcolor paints VML's default white with a black outline`
+  - `a picture-filled header watermark never paints solid black`
+  - `stroked="f" and v:stroke on="f" draw no outline`
+  - `a body watermark in a Watermarks sdt floats centred on the margin box, rotated and behind the text`
+- `packages/docs-core/tests/textbox-wordart.test.ts`:
+  - `a WordArt textbox renders the stretched SVG string instead of its paragraphs`
+  - `the WordArt SVG carries the outline and fill opacity`
+
+## 4. Page, column and section breaks
+
+- **Page break before, in a table.** `w:pageBreakBefore` on the first paragraph of a table's
+  first cell (set directly or through the paragraph's style) breaks the page before the whole
+  table, as Word does (`tdf89377`). A page break before set on any other cell paragraph is
+  ignored, like a `w:br w:type="page"` inside a cell.
+- **Page break before a picture.** A paragraph that holds only a page break and then an inline
+  picture (`[w:br w:type="page"][w:drawing]`, no text) starts the picture on the next page
+  (`tdf112342`). The engine models it as the picture block's `pageBreakBefore`; pagination reads
+  that flag from the parsed block, since the picture's element has no paragraph attributes.
+- **Column break inside a paragraph.** A `w:br w:type="column"` with text before and after it
+  splits the paragraph: the text before stays in its column, the text after opens the next
+  column (the next page from the last column, or in a one-column section), as Word does
+  (`tdf166553`, `tdf153964_numberingAfterBreak14`). Only a column break with no text after it
+  moves the next paragraph; one with no text before it moves the whole paragraph
+  (`docs-columns.md`).
+- **A section without `w:type` starts a new page** (next page is the default), also when the
+  sections before it hold no content and a continuous section sits between them: the
+  block-less leading sections keep page 1 and the section opens page 2 (`fdo81380`).
+
+Tests:
+
+- `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a table breaks before itself when its first
+cell paragraph has pageBreakBefore, direct or from its style`
+- `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a page break before an inline picture with no
+text breaks the page before the picture`
+- `apps/docs/tests/pagination-column-breaks.test.ts`: `a column break inside a paragraph moves
+the text after it to the next column`, `from the last column the column break turns the page`,
+  `in a single-column section the column break turns the page`, `measureBlocks reports a column
+break with text on both sides as an inner cut, not a break after the paragraph`
+- `apps/docs/tests/pagination-section-starts.test.ts`: `a final section without a type after a
+continuous section starts a new page`, `continuous sections all the way keep the first content
+on page 1`
+
+- **A paragraph that opens with a page break gets its page gap.** When its line holds tab runs
+  bigger than its text (prison-population-*), the page turn falls in the few pixels above the
+  paragraph's measured top, below the last line of the paragraph before; the canvas then built
+  no gap at all ("no line anchor at page boundary") and drew every page as one sheet. The turn
+  now opens at the next block when it lies past the last line of the block holding it (within
+  24 px).
+
+Tests (`e2e/web/docs-pagination.spec.ts`): `a paragraph opening with a page break below tab-stop
+rows still gets its page gap`
+
+## 5. Footnotes
+
+- **Style.** A note entry is laid out with its paragraph's style (`w:pStyle`, usually
+  `FootnoteText`), else Normal: its size, line spacing, space before/after and indents
+  (`w:ind` left, hanging or first line; a direct `w:ind` on the note paragraph wins). A
+  style without its own font takes the document default font (`w:rPrDefault`), as in Word,
+  not the editor's fallback face. The entry text is black (`auto`), like Word.
+- **Character styles.** A note run's `w:rStyle` applies to that run (the `Hyperlink` style
+  inside a note is blue and underlined); the run's own properties win over its style.
+- **Place.** Footnotes sit inside the text area, at its bottom: the separator row and the
+  entries end at the bottom margin line, on every page, the document's last page included.
+  The separator is Word's: a black rule 2 in long (clamped to the column).
+- **Tracked deletions.** A note whose text is a tracked deletion (`w:delText`, its reference
+  deleted with it) is not an empty entry: its text is shown struck through, as Word's
+  markup view does; the note's editable text holds the live text only.
+
+Tests:
+
+- `packages/docx-engine/tests/note-styles.test.ts`:
+  `a note run takes its character style (Hyperlink is underlined and blue)`,
+  `a run's own properties win over its character style`,
+  `a note keeps the direct indent of its paragraph`,
+  `a tracked-deleted note keeps its text, struck through`
+- `packages/docs-core/tests/note-style.test.ts`:
+  `the note style's hanging indent is resolved`,
+  `a direct note indent wins over the style`,
+  `a note style without a font takes the document default font`
+- `apps/docs/tests/note-indent.test.ts`: `a note entry draws its hanging indent`
+- `apps/docs/tests/last-page-footnotes.test.ts`:
+  `the last page's footnote area ends at the bottom margin line`,
+  `the anchored footnote area draws each entry in its own style`
+
+## 6. OMML equations
+
+- **Display or inline.** An `m:oMathPara` is a display equation, and so is a paragraph
+  whose only content is a bare `m:oMath`. A bare `m:oMath` next to any text of its
+  paragraph, even a space, is inline: it flows with that text.
+- **Alignment.** A display equation is placed by `m:oMathParaPr/m:jc`: `left` and
+  `right` as given, `center` and `centerGroup` (the default) centred; the paragraph's own
+  `w:jc` does not move it.
+- **Everywhere.** A display equation inside a table cell (or another nested paragraph) is
+  kept and drawn as math, aligned by its `m:jc`.
+
+Tests:
+
+- `packages/docx-engine/tests/math-display.test.ts`:
+  `oMathPara jc sets the display equation's alignment`,
+  `a bare oMath next to text in its paragraph is an inline run`,
+  `a display equation inside a table cell is kept`
+- `apps/docs/tests/math-display-align.test.ts`:
+  `a display equation is drawn at its m:jc alignment`,
+  `a display equation inside a table cell is drawn as math`
+
+## 7. Drawing shapes
+
+DrawingML shapes, groups and canvases (`wp:anchor` / `wp:inline` with `wps`, `wpg`, `wpc`) and
+their VML twins, as Word draws them.
+
+- **Hidden drawings.** A drawing whose `wp:docPr` has `hidden="1"` (or `true`) is not drawn, in the
+  body or a header/footer, inline or anchored; its XML is kept and saved back unchanged.
+- **Aligned anchors.** `wp:align` in `wp:positionH` (`left`/`center`/`right`, and `inside`/`outside`
+  as left/right on a page without mirrored margins) places an anchored text box or shape like a
+  picture: against the margin box, the page, or (single-column section) the column. An in-column
+  square-wrapped box aligned this way floats at that place, the body text flowing on its wider
+  side.
+- **Line width and dash.** A line or connector shape draws its own `a:ln w` and `a:prstDash`
+  (Word's patterns in line widths: `dash` 4-3, `lgDash` 8-3, `sysDash` 3-1, `dot` 1-3, `sysDot`
+  1-1 and the dash-dot mixes), in the `a:ln` colour (scheme colours included) before the style's
+  `a:lnRef`. A box thinner than its stroke grows about the line's centre so the stroke is not cut,
+  and a line no taller than its stroke is drawn level.
+- **Groups and canvases.** Children of a group (`wpg:wgp`, nested `wpg:grpSp`) map through each
+  group's `chOff`/`chExt` onto its `off`/`ext`, sizes included (mapped from the child's own `a:ext`,
+  never from a rounded pixel size). A drawing canvas (`wpc:wpc`) places its shapes and
+  pictures at their own offset and size inside the canvas (never stretched to the canvas extent),
+  over the canvas background (`wpc:bg` fill, `wpc:whole` outline); an inline canvas keeps its own
+  height in the flow. A straight line with no width (a vertical connector) is drawn as a level line
+  turned a quarter, centred on the line.
+- **Drawings in table cells.** A picture anchored in a table cell with `layoutInCell="1"` is laid
+  out in the cell: its page- and margin-relative offsets measure from the cell's paragraph and
+  column, not from the page. With `layoutInCell="0"` it keeps the page frame.
+
+Tests (`packages/docx-engine/tests/drawing-shapes-fidelity.test.ts`):
+
+- `a hidden anchored shape is not drawn`
+- `a hidden inline picture is not drawn but is kept for save`
+- `a centred square-wrapped text box floats at the column centre` (it keeps Word's plain Square
+  wrap in the Wrap Text control: `apps/docs/tests/floating-z-order.test.ts`, `shapeWrapOf reads
+  the mode out of the box fields`)
+- `a thick long-dashed connector keeps its width, dash and own colour`
+- `packages/docs-core/tests/textbox-wordart.test.ts`: `a line shape draws its own width and Word dash pattern`
+- `a vertical line in a group is drawn as a level line turned a quarter at its place`
+- `canvas children sit at their own offsets over the canvas background`
+- `an inline canvas draws its picture at the picture own size and offset`
+- `a layoutInCell picture measures its margin-relative offset from the cell`
+- `children of a group with tiny child units keep their mapped size`
+
+## 8. Charts
+
+- An anchored chart (`wp:anchor`) that shares its paragraph with plain text (no field) keeps
+  the text as the paragraph's own lines, like a SmartArt (section 1): it floats to its column
+  side beside the text (square or tight wrap), over it (`wrapNone`), or below it. The text is
+  no longer drawn as a caption under the plot; a caption field (SEQ) still is.
+- An inline chart sits where its paragraph's alignment puts it: left by default, centred or
+  right for `w:jc` (direct, else the paragraph style's). The chip border is hover chrome only.
+- The chart-space fill (`c:chartSpace/c:spPr` solid fill, theme colours and `lumMod`/`lumOff`
+  applied) fills the chart area, and the title takes its text colour.
+
+Not yet: 3-D charts (`c:bar3DChart`, `c:view3D`) draw as 2-D; a lone anchored chart without
+text keeps its flow place; series and axis text colours inside the plot.
+
+Tests:
+
+- `packages/docx-engine/tests/anchored-drawing-text.test.ts`: `an anchored chart keeps the
+  paragraph text and floats at its anchor offset`, `a chart-space fill and title colour are
+  read`, `an inline chart follows its paragraph alignment`
+- `packages/docs-core/tests/word-fidelity-render.test.ts`: `an anchored chart beside its
+  paragraph text floats to its column side`, `an inline chart is left-aligned unless its
+  paragraph is centred or right-aligned`, `a chart draws its chart-space fill and title colour`
+
+## 9. Multi-column sections, floating tables and table rows
+
+- **A floating table shown in flow keeps its X.** A `w:tblpPr` table that the editor renders in
+  the text flow (no room for text beside it, or taller than a page) still starts at its numeric
+  `w:tblpX`: from the paper edge for `w:horzAnchor="page"`, else from the text column. It may
+  reach into the left margin (never past the paper edge), and the distance it moves left is
+  added to its spill allowance on the right, so a table wider than the text column keeps its
+  `w:tblW` as Word does (`tdf109053`).
+
+Tests (`apps/docs/tests/float-table-page-x.test.ts`):
+
+- `a wide floating table anchored to the page starts at its tblpX and keeps its width`
+- `a margin-anchored floating table in flow moves by its tblpX`
+- `a table without tblpPr keeps its plain width cap`
+
+- **Conditional table formatting through `basedOn`.** A table style's conditional format
+  (`w:tblStylePr` first/last row or column) can turn its base style's bold off (`w:b w:val="0"`)
+  and its colour back to automatic (`w:color w:val="auto"`); the derived style's cells then show
+  plain automatic-colour text, as in Word. A row in bold white instead wraps to more lines and
+  moves the table (`Rec2013_033`, "Table GA No Header" based on "Table GA Header Row").
+
+Tests (`packages/docx-engine/tests/table-style-cond-off.test.ts`):
+
+- `a derived table style turns its base style first-row bold and colour back off`
+
+- **Not: clipping a merged cell over exact-height rows.** Word's PDF of `tdf128959` shows the
+  merged cell's text running past its three exact 17 pt rows and the row continuing on the next
+  page; clipping it (tried 2026-11-25) left the page count wrong. Open: split such a row across
+  the page like Word.
+
+- **Tab-only runs do not size a line.** Like a run of spaces, a run holding only tabs leaves the
+  line height to the text around it, whatever its own font size (Word's PDF of
+  `prison-population-monthly-july-2013`: 8 pt rows between 12 pt tab runs are 9.2 pt lines, so
+  49 rows fit page 1; we drew 11 pt lines and needed six pages for Word's four). Checked against
+  the full 500-file Word run before it was kept (owner decision, 2026-11-25).
+
+Tests (`apps/docs/tests/paragraph-strut-size.test.ts`): `tab-only runs do not size the strut`
+
+## 10. Tracked paragraph revisions in the Markup views
+
+Word opens a document with tracked changes in Simple Markup, which shows the text as if every
+change were accepted (No Markup likewise; Original as if every change were rejected).
+
+- A paragraph inserted or deleted as a whole (its runs and its paragraph mark, which the engine
+  reads as `blockRevision`) looks like inserted or deleted text in All Markup, is hidden in the
+  final views when deleted and in Original when inserted (`22-accept-across`: "Two." was shown).
+- A paragraph whose mark is deleted but whose text stays joins the next paragraph in the final
+  views: its text and the next paragraph's text run on in one line (`22-accept-across`:
+  "Four.Five eight.", `CZ002-Multi-Paragraphs-Mod`: "Video.When.You.To."). List items keep their
+  own lines. One whose text is all deleted as well leaves no trace (`RP045`).
+- Approximation: the joined line keeps each part's own run formatting and takes the flow's
+  paragraph spacing; Word gives the joined paragraph the properties of the last paragraph mark.
+
+Tests:
+
+- `packages/docs-core/tests/word-fidelity-render.test.ts`: `a whole-paragraph revision and a
+  deleted paragraph mark are marked for the Markup views`
+- `apps/docs/tests/track-changes-views-css.test.ts`: `the final views hide deleted paragraphs
+  and show inserted ones as plain text`, `a paragraph whose mark is deleted runs on into the
+  next one in the final views`
+
+## Budgets
+
+The fixes above add about 6 KB Brotli to Docs' first open. To stay inside its budget, the chart
+preview's SVG drawing (`chart-svg.ts`, `chart-axes.ts`, `chart-plots.ts` in docs-core's
+protected-render) no longer loads with the opening: a chart block renders its frame, title,
+data grid and a canvas of the plot's height at once, and draws the plot when the drawing has
+loaded. The drawing shares one chunk, `docs-print`, with Docs' print and export parts, which
+the opened editor fetches while idle anyway (owner, 2026-11-25; apps/web/config/shared-helpers.ts,
+`docsPrintParts`). No new chunk, no budget raised.
+
+Tests: `apps/web/tests/shared-helpers.test.ts`: `Docs keeps the chart preview drawing with its
+print parts, out of its first open`; the chart render tests wait for the plot
+(`apps/docs/tests/chart-edit.test.ts`, `chart-insert.test.ts`, `chart-caption-render.test.ts`).
+

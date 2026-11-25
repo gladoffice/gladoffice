@@ -8,9 +8,9 @@ import { parseCustGeom } from '@gladoffice/pptx-engine/custgeom'
 import { parseChartPartXml } from './chart'
 import { findInkRuns, stripInkRuns } from './ink'
 import { isMetafileMime, isTiffMime, metafileToDataUrl, tiffToDataUrlAsync } from './image-decoders'
-import { ommlFragmentsOf, ommlToLatex, ommlToMathML } from './math'
+import { displayMathAlign, ommlFragmentsOf, ommlToLatex, ommlToMathML } from './math'
 import { splitXmlChildren } from './generate'
-import { NOTE_PART_PATH, parseNotesXml } from './notes'
+import { NOTE_PART_PATH, parseNotesXml, type NoteCharStyles } from './notes'
 import { scanBody, type BodyElement } from './scan'
 import {
   hfReferenceRId,
@@ -29,6 +29,13 @@ import { DEFAULT_THEME_COLORS, THEME_PART_PATH, readThemeColors, readThemeFonts 
 import { PAGE_MARK, TOTAL_PAGES_MARK } from './types'
 import { assertZipWithinLimits, loadDocxZip } from './zip-load'
 import { altChunkToDocx, hasAltChunkHtmlConverter } from './alt-chunk'
+import { isHiddenDrawing, stripHiddenDrawings } from './hidden-drawings'
+import {
+  canvasBackgroundBox,
+  cellAnchoredRuns,
+  scaleGroupChildBox,
+  turnVerticalLine,
+} from './drawing-canvas'
 import type {
   Block,
   ChartDisplay,
@@ -102,6 +109,8 @@ import {
   normalizeImageZOrders,
 } from './parse-block-passes'
 import { eqFieldToOmml } from './eq-field'
+import { inlineComputedFieldResults } from './computed-fields'
+import { placeAnchoredDrawing, sideWrapOf } from './drawing-side-wrap'
 import {
   applyTocEntryNumbers,
   fieldDisplayOf,
@@ -131,7 +140,6 @@ import {
   IDENTITY_CTM,
   LINE_PRSTS,
   LINE_PRSTS_RE,
-  DEFAULT_WRAP_DIST_EMU,
   MIN_WRAP_SLIVER_EMU,
   colorNodeHex,
   composeGroupCtm,
@@ -369,8 +377,8 @@ export async function parseDocx(
   const protection = await parseProtection(zip)
   const writeProtection = await parseWriteProtection(zip)
   const removePersonalInfo = await parseRemovePersonalInfo(zip)
-  const footnotes = await parseNotesPart(zip, 'footnote')
-  const endnotes = await parseNotesPart(zip, 'endnote')
+  const footnotes = await parseNotesPart(zip, 'footnote', styles)
+  const endnotes = await parseNotesPart(zip, 'endnote', styles)
   const sources = await parseSources(zip)
   // a damaged docProps/custom.xml must not keep the document from opening
   const zoteroDocumentData = await readZoteroDocumentData(zip).catch(() => '')
@@ -938,10 +946,13 @@ async function buildBlock(
   // aidocs-ink runs are parsed separately into ParsedDoc.inks and re-emitted
   // from the save options; hide them from detection so an annotated text
   // paragraph stays an editable paragraph instead of a protected drawing.
-  const detect = stripInkRuns(
-    xml.includes('<mc:Fallback')
-      ? xml.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
-      : xml,
+  // Drawings Word hides (wp:docPr hidden) are not drawn either.
+  const detect = stripHiddenDrawings(
+    stripInkRuns(
+      xml.includes('<mc:Fallback')
+        ? xml.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
+        : xml,
+    ),
   )
 
   // Paragraph: certain constructs are protected as whole passthrough blocks.
@@ -1066,9 +1077,10 @@ async function buildBlock(
   // display equations (oMathPara / math-only paragraphs) stay protected as a
   // whole; paragraphs mixing math with plain text fall through to
   // buildTextParagraph, where each m:oMath becomes an atomic inline math run
+  // Word: a bare m:oMath next to text (even a space) is inline, not a display block
   if (
     detect.includes('<m:oMath') &&
-    (detect.includes('<m:oMathPara') || plainText(detect).trim() === '')
+    (detect.includes('<m:oMathPara') || plainText(detect) === '')
   ) {
     const tokens = mathTokens(detect)
     const omml = ommlFragmentsOf(detect).join('')
@@ -1076,6 +1088,7 @@ async function buildBlock(
     // plain runs keeps the flat token strip so the surrounding text stays visible
     const mathml = plainText(detect).trim() === '' ? ommlToMathML(omml) : ''
     const latex = omml ? ommlToLatex(omml) : null
+    const align = displayMathAlign(detect)
     return {
       ...base,
       type: 'passthrough',
@@ -1086,6 +1099,7 @@ async function buildBlock(
         ...(mathml ? { mathml } : {}),
         ...(omml ? { omml } : {}),
         ...(latex ? { latex } : {}),
+        ...(align && align !== 'center' ? { align } : {}),
       },
     }
   }
@@ -1292,8 +1306,18 @@ async function buildBlock(
       // no drawable chart model (missing part, cache-less series): the caption
       // field paragraph renders as it did before charts took this branch
       if (isChart && !chartDisplay && hasFields) return fieldPassthrough()
+      const frags = topLevelDrawings(detect)
+      const strayText = plainText(stripTextboxes(detect)).trim()
+      // an anchored chart beside plain paragraph text (tdf170215): the text keeps
+      // its lines next to the chart instead of becoming a caption under it
+      const chartStray =
+        !!chartDisplay &&
+        !hasFields &&
+        strayText !== '' &&
+        frags.length === 1 &&
+        !!drawingAnchorMeta(frags[0]).anchored
       const caption =
-        chartDisplay && plainText(stripTextboxes(detect)).trim() !== ''
+        chartDisplay && strayText !== '' && !chartStray
           ? fieldDisplayOf(xml, ctx.styles)
           : undefined
       if (caption?.kind === 'text') {
@@ -1305,7 +1329,6 @@ async function buildBlock(
       // the diagram may share its paragraph with other anchored drawings
       // (photos, gallery shapes): extract those too, each at its own anchor,
       // instead of silently dropping everything but the diagram
-      const frags = topLevelDrawings(detect)
       let siblingBoxes: TextboxDisplay[] = []
       if (!isChart && frags.length > 1) {
         if (diagramDisplay) {
@@ -1325,15 +1348,48 @@ async function buildBlock(
           docOffset: el.start,
         })
       }
+      // the paragraph's own text beside the diagram (DB007-Abstract, tdf143455) or
+      // chart: Word lays it out as the paragraph's lines while the drawing sits at
+      // its anchor; it rides along as display-only stray runs instead of vanishing
+      const placed = chartStray ? chartDisplay : diagramDisplay
+      const stray = placed && strayText !== '' ? strayParaRuns(detect, ctx) : null
+      const anchorLine = stray?.runs.length ? strayAnchorLine(xml, ctx) : undefined
+      if (placed && stray?.runs.length && frags.length === 1) {
+        placeAnchoredDrawing(placed, drawingAnchorMeta(frags[0]), ctx.sectionAt?.(el.start))
+      }
+      // an inline or wrapped chart follows its paragraph's alignment (left by default)
+      const jc =
+        tagAttr(xml, 'w:jc', 'w:val') ??
+        ctx.styles.get(tagAttr(xml, 'w:pStyle', 'w:val') ?? '')?.display?.align
+      const chartAlign = !chartDisplay
+        ? undefined
+        : jc === 'center'
+          ? 'center'
+          : jc === 'right' || jc === 'end'
+            ? 'right'
+            : undefined
       return {
         ...base,
         type: 'passthrough',
         label: isChart ? 'Chart' : 'SmartArt',
         ...(chartDisplay ? { chartDisplay, previewText: chartDisplay.title ?? '' } : {}),
         ...(caption?.kind === 'text' ? { fieldDisplay: caption } : {}),
-        ...(diagramText ? { previewText: diagramText } : {}),
+        ...(diagramText || stray?.runs.length
+          ? { previewText: [stray ? strayText : '', diagramText].filter(Boolean).join('\n') }
+          : {}),
         ...(diagramDisplay ? { diagramDisplay } : {}),
         ...(siblingBoxes.length > 0 ? { textboxes: siblingBoxes } : {}),
+        ...(chartAlign ? { imageAlign: chartAlign } : {}),
+        ...(stray?.runs.length
+          ? {
+              strayRuns: stray.runs,
+              ...(stray.styleId ? { strayStyleId: stray.styleId } : {}),
+              ...(stray.indent ? { strayIndent: stray.indent } : {}),
+              ...(stray.align ? { strayAlign: stray.align } : {}),
+              ...(stray.list ? { strayList: stray.list } : {}),
+              ...(anchorLine ? { anchorLine } : {}),
+            }
+          : {}),
       }
     }
     // drawing canvas (lockedCanvas): scaled child geometry + raw-size text
@@ -1358,7 +1414,8 @@ async function buildBlock(
         }
       }
     }
-    const image = await extractImage(detect, ctx)
+    // a drawing canvas places its pictures at their own offsets: box route
+    const image = detect.includes('<wpc:wpc') ? null : await extractImage(detect, ctx)
     // wps shapes would vanish on the plain-paragraph and single-image paths:
     // paragraphs carrying them prefer the box-extraction route below
     const hasWsp = detect.includes('<wps:wsp')
@@ -1570,7 +1627,9 @@ async function buildBlock(
     }
   }
 
-  return buildTextParagraph(base, xml, ctx, false, el.start, zoteroField)
+  // hidden drawings ride along unseen in the runs, so an edit saves them back
+  const hiddenDrawings = /<w:drawing[\s>]/.test(xml) && !/<w:drawing[\s>]/.test(detect)
+  return buildTextParagraph(base, xml, ctx, hiddenDrawings, el.start, zoteroField)
 }
 
 type ZoteroFieldPart = NonNullable<Run['zoteroFieldPart']>
@@ -2395,7 +2454,22 @@ function applyVmlMsoPosition(box: TextboxDisplay, style: string, sect: SectionSe
   }
   const posV = /mso-position-vertical:(\w+)/.exec(style)?.[1]
   const numericV = posV === undefined || posV === 'absolute'
-  if ((relV === 'page' || relV === 'margin') && numericV) {
+  const hEmu = box.heightPx !== undefined ? box.heightPx * EMU_PER_PX : undefined
+  if (
+    (relV === 'page' || relV === 'margin') &&
+    (posV === 'top' || posV === 'center' || posV === 'bottom') &&
+    hEmu !== undefined
+  ) {
+    // keyword alignment within the margin box or the page, measured from the margin top
+    const originY = relV === 'page' ? -sect.marginTop * EMU_PER_TWIP : 0
+    const spanH =
+      (relV === 'page' ? sect.pageHeight : sect.pageHeight - sect.marginTop - sect.marginBottom) *
+      EMU_PER_TWIP
+    const at = posV === 'top' ? 0 : posV === 'bottom' ? spanH - hEmu : (spanH - hEmu) / 2
+    box.offsetYEmu = Math.round(originY + at)
+    box.pageRelV = true
+    box.pageRelVFrom = relV
+  } else if ((relV === 'page' || relV === 'margin') && numericV) {
     if (relV === 'page') {
       box.offsetYEmu = Math.round((box.offsetYEmu ?? 0) - sect.marginTop * EMU_PER_TWIP)
     }
@@ -2777,36 +2851,9 @@ function extractTextboxes(
     // in-column wrapSquare box: Word flows the body text beside it (from the
     // anchor paragraph on) instead of stacking it into the flow — a CSS float
     // on the side with less room, when the other side keeps a usable column
-    if (
-      box.wrapSides &&
-      !box.floating &&
-      !grouped &&
-      sect &&
-      sect.columns <= 1 &&
-      meta.relV !== 'page' &&
-      meta.relV !== 'margin' &&
-      meta.alignH !== 'center'
-    ) {
-      const colWEmu = (sect.pageWidth - sect.marginLeft - sect.marginRight) * EMU_PER_TWIP
+    if (box.wrapSides && !box.floating && !grouped) {
       const wEmu = box.widthPx !== undefined ? box.widthPx * EMU_PER_PX : meta.extentXEmu
-      if (wEmu !== undefined && wEmu > 0) {
-        const xEmu =
-          meta.alignH === 'right'
-            ? colWEmu - wEmu
-            : meta.alignH === 'left'
-              ? 0
-              : (box.offsetXEmu ?? 0)
-        const distL = meta.distLEmu ?? DEFAULT_WRAP_DIST_EMU
-        const distR = meta.distREmu ?? DEFAULT_WRAP_DIST_EMU
-        const leftGap = xEmu - distL
-        const rightGap = colWEmu - xEmu - wEmu - distR
-        const side = leftGap >= rightGap ? 'right' : 'left'
-        if ((side === 'right' ? leftGap : rightGap) >= MIN_WRAP_SLIVER_EMU) {
-          box.wrapSide = side
-          box.wrapEdgePx = (side === 'right' ? colWEmu - xEmu - wEmu : xEmu) / EMU_PER_PX
-          box.wrapGapPx = (side === 'right' ? distL : distR) / EMU_PER_PX
-        }
-      }
+      Object.assign(box, sideWrapOf({ ...meta, offsetXEmu: box.offsetXEmu }, wEmu, sect))
     }
   }
 
@@ -2906,15 +2953,12 @@ function extractTextboxes(
         const y = parseInt(off['y'] ?? '', 10)
         if (Number.isFinite(x)) box.offsetXEmu = Math.round(ctm.tx + x * ctm.sx)
         if (Number.isFinite(y)) box.offsetYEmu = Math.round(ctm.ty + y * ctm.sy)
-        if (ctm.sx !== 1 && box.widthPx) box.widthPx = Math.round(box.widthPx * ctm.sx)
-        if (ctm.sy !== 1) {
-          if (box.heightPx) box.heightPx = Math.round(box.heightPx * ctm.sy)
-          if (box.minHeightPx) box.minHeightPx = Math.round(box.minHeightPx * ctm.sy)
-        }
+        scaleGroupChildBox(box, findChild(xfrm ?? {}, 'a:ext'), ctm)
         // grouped shapes place absolutely at their mapped offset like Word
         box.floating = true
         if (inlineExtentPx > 0) box.inlineExtentPx = inlineExtentPx
       }
+      turnVerticalLine(box)
       applyAnchor(box, meta, pagePos, ctm !== null)
       out.push(box)
     }
@@ -2969,7 +3013,17 @@ function extractTextboxes(
         const name = nameOf(node)
         if (name === 'wps:wsp') pushShape(node, ctm, groupFill, nested)
         if (name === 'pic:pic' && opts?.pictures && ctm) pushPic(node, ctm)
-        if (name === 'wpg:wgp' || name === 'wpg:grpSp') {
+        if (name === 'wpc:wpc' && !ctm) {
+          // drawing canvas: children sit at their own offsets in the canvas,
+          // over its background (spec docs-word-fidelity 7)
+          const bg = canvasBackgroundBox(node, meta, ctx.themeColors)
+          if (bg) {
+            if (inlineExtentPx > 0) bg.inlineExtentPx = inlineExtentPx
+            applyAnchor(bg, meta, pagePos, true)
+            out.push(bg)
+          }
+          walkShapes(childrenOf(node), IDENTITY_CTM, groupFill, nested)
+        } else if (name === 'wpg:wgp' || name === 'wpg:grpSp') {
           const fill =
             colorNodeHex(
               findChild(findChild(node, 'wpg:grpSpPr') ?? {}, 'a:solidFill'),
@@ -2994,6 +3048,7 @@ function extractTextboxes(
       opts?.pictures &&
       wspCount === 0 &&
       frag.includes('<pic:pic') &&
+      !frag.includes('<wpc:wpc') &&
       (meta.anchored || !xml.includes('<wp:anchor'))
     ) {
       const rId =
@@ -3190,6 +3245,8 @@ function extractTextboxes(
       if (contents.length === 0) {
         const wordArt = vmlWordArtBox(shape)
         if (wordArt) {
+          // a stretched (watermark) WordArt resolves its mso-position keywords
+          if (wordArt.wordArt && !scale) placeVmlBox(wordArt, style, scale, origin)
           out.push(wordArt)
           return
         }
@@ -3765,7 +3822,7 @@ const RESULT_FORMAT_SKIP = new Set([
 function fieldResultRuns(xml: string, ctx: BuildContext, visible: string): FieldRun[] | null {
   let parsed: XNode[]
   try {
-    parsed = xmlParser.parse(stripTextboxes(xml)) as XNode[]
+    parsed = xmlParser.parse(stripTextboxes(inlineComputedFieldResults(xml))) as XNode[]
   } catch {
     return null
   }
@@ -4239,9 +4296,13 @@ function extractRuns(
         walk(childrenOf(node), link, next)
       } else if (name === 'w:r') {
         handleRun(node, link, rev)
+      } else if (name === 'm:oMathPara') {
+        // a display equation in a cell, textbox or mixed paragraph: its m:oMath zones
+        walk(childrenOf(node), link, rev)
       } else if (name === 'm:oMath') {
         // atomic inline formula; the raw fragment saves verbatim on regeneration
-        const omml = mathFragments[mathIndex++]
+        // (callers without the paragraph's source text get the parsed fragment)
+        const omml = mathFragments[mathIndex++] ?? serializeXNode(node)
         if (omml) pushRun({ text: mathTokens(omml).join(''), math: { omml } }, rev)
       } else if (name === 'w:hyperlink') {
         const attrs = attrsOf(node)
@@ -4399,8 +4460,9 @@ function buildRun(
     // Word wraps modern drawings in mc:AlternateContent (Choice + VML twin)
     const choice = findChild(findChild(rNode, 'mc:AlternateContent') ?? {}, 'mc:Choice')
     const drawing = findChild(rNode, 'w:drawing') ?? (choice && findChild(choice, 'w:drawing'))
-    if (drawing) {
-      const drawingXml = serializeXNode(drawing)
+    const drawingXml = drawing ? serializeXNode(drawing) : ''
+    // a hidden drawing rides along unseen (kept for save, not drawn)
+    if (drawing && !isHiddenDrawing(drawingXml)) {
       const rId = /<a:blip[^>]*r:(?:embed|link)\s*=\s*["']([^"']+)["']/.exec(drawingXml)?.[1]
       const dataUrl = rId ? mediaByRid.get(rId) : undefined
       if (dataUrl) {
@@ -5319,12 +5381,15 @@ function applyTableStyleDisplay(
       if (cell.fill === undefined) {
         cell.fill = conds.find((c) => c?.fill)?.fill ?? bandFill ?? ts.fill ?? undefined
       }
-      const bold = conds.some((c) => c?.bold) || ts.wholeTable?.bold
+      // the first condition that sets bold (on or off) or an automatic colour wins
+      const boldCond = conds.find((c) => c?.bold !== undefined)
+      const bold = boldCond ? boldCond.bold : ts.wholeTable?.bold
       if (bold) {
         cell.styleBold = true
         if (cell.bold === undefined) cell.bold = true
       }
-      const color = conds.find((c) => c?.color)?.color ?? ts.wholeTable?.color
+      const colorCond = conds.find((c) => c?.color || c?.colorAuto)
+      const color = colorCond ? colorCond.color : ts.wholeTable?.color
       if (color) {
         cell.styleColor = color
         if (!cell.color) cell.color = color
@@ -5502,7 +5567,12 @@ function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: nu
           ilvl: cellRef.ilvl,
         }
       : undefined
-    const runs = extractRuns(p, ctx, [], [], true)
+    const runs = cellAnchoredRuns(extractRuns(p, ctx, [], [], true))
+    const mathPara = findChild(p, 'm:oMathPara')
+    const mathAlign =
+      mathPara && runs.every((r) => r.math || !r.text.trim())
+        ? (displayMathAlign(serializeXNode(mathPara)) ?? 'center')
+        : undefined
     const format = inheritStyleBreakFlags(
       withCharIndents(
         extractParaFormat(pPr ?? {}, ctx.themeColors),
@@ -5525,6 +5595,8 @@ function extractCell(tc: XNode, ctx: BuildContext, depth: number, docOffset?: nu
     const markSz = cellRef ? emptyParaSizeHalfPoints(p, pPr, true) : undefined
     richParas.push({
       ...format,
+      // Word aligns a display equation by its m:jc, never by the paragraph's w:jc
+      ...(mathAlign ? { align: mathAlign } : {}),
       ...(cellStyleId ? { styleId: cellStyleId } : {}),
       ...(emptySz ? { emptyRunSizeHalfPoints: emptySz } : {}),
       ...(emptyFont ? { emptyRunFontFamily: emptyFont } : {}),
@@ -5644,7 +5716,7 @@ async function hfImages(zip: JSZip, partPath: string, partXml: string): Promise<
   }
   for (const m of partXml.matchAll(/<w:drawing[\s>][\s\S]*?<\/w:drawing>/g)) {
     const frag = m[0]
-    if (fallbackDup(m.index!)) continue
+    if (fallbackDup(m.index!) || isHiddenDrawing(frag)) continue
     if (!/<wp:anchor[\s>]/.test(frag) && onCellRun(m.index!)) continue
     if (/<wp:anchor[\s>]/.test(frag) && frag.includes('<wpg:wgp')) {
       const children = await hfGroupPictures(zip, rels, frag, partPath)
@@ -7022,10 +7094,14 @@ function readVmlInset(textbox: XNode, box: HfTextBox): void {
   ]
 }
 
-async function parseNotesPart(zip: JSZip, kind: 'footnote' | 'endnote'): Promise<NoteInfo[]> {
+async function parseNotesPart(
+  zip: JSZip,
+  kind: 'footnote' | 'endnote',
+  styles: NoteCharStyles,
+): Promise<NoteInfo[]> {
   const file = zip.file(NOTE_PART_PATH[kind])
   if (!file) return []
-  return parseNotesXml(await file.async('string'), kind)
+  return parseNotesXml(await file.async('string'), kind, styles)
 }
 
 async function parseSources(zip: JSZip): Promise<SourceInfo[]> {

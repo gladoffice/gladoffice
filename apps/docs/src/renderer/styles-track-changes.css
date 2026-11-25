@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Whole-paragraph revisions and deleted paragraph marks in the Markup views
+   (docs/spec/docs-word-fidelity.md, 10); loaded right after styles.css. */
+
+/* All Markup: an inserted or deleted paragraph looks like inserted or deleted text */
+.doc-block-ins {
+  color: var(--docs-paper-rev-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--docs-paper-rev-ink);
+}
+
+.doc-block-del {
+  color: var(--docs-paper-rev-ink);
+  text-decoration: line-through;
+  text-decoration-color: var(--docs-paper-rev-ink);
+  opacity: 0.72;
+}
+
+/* Simple and No Markup show the text as accepted, Original as rejected */
+.rev-display-none .doc-block-ins,
+.rev-display-simple .doc-block-ins,
+.rev-display-original .doc-block-del {
+  color: inherit;
+  text-decoration: none;
+  opacity: 1;
+}
+
+.rev-display-none .doc-block-del,
+.rev-display-simple .doc-block-del,
+.rev-balloon .doc-block-del,
+.rev-display-original .doc-block-ins,
+.rev-display-none .doc-para-del-collapse,
+.rev-display-simple .doc-para-del-collapse {
+  display: none;
+}
+
+/* a paragraph whose mark is deleted joins the next paragraph in the final views:
+   its text and the next paragraph's run on in one line (22-accept-across); list
+   items keep their own lines (their markers need a block box) */
+.rev-display-none :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-del:not(.doc-para-del-collapse),
+.rev-display-simple :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-del:not(.doc-para-del-collapse),
+.rev-display-none
+  :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-del:not(.doc-para-del-collapse)
+  + :is(p, h1, h2, h3, h4, h5, h6),
+.rev-display-simple
+  :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-del:not(.doc-para-del-collapse)
+  + :is(p, h1, h2, h3, h4, h5, h6) {
+  display: inline;
+}

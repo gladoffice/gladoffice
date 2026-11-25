@@ -7,9 +7,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import {
   CHART_TITLE_ROW_PX,
   chartTitleRowPx,
-  drawChartSvg,
   renderChartSpec,
 } from '@gladoffice/docs-core/editor/protected-render'
+import { drawChartSvg } from '@gladoffice/docs-core/editor/protected-render/chart-svg'
 
 function draw(chart: ChartDisplay): HTMLElement {
   const dom = document.createElement('div')

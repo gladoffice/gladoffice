@@ -1,3 +1,4 @@
+// Modified by GladOffice.
 /**
  * Character formatting that reaches the screen only through styles.xml or the
  * w14 extension namespace: w14:textOutline strokes (run and character style),
@@ -129,7 +130,9 @@ describe('table style firstRow run formatting', () => {
       sizeHalfPoints: 32,
       charSpacingTwips: 20,
     })
-    expect(firstRow?.bold).toBeUndefined()
+    // w:b w:val="0" turns bold off explicitly (a style based on a bold header row needs it;
+    // docs-word-fidelity.md 9, Rec2013_033)
+    expect(firstRow?.bold).toBe(false)
     expect(doc.blocks[0].table?.repeatHeaderRows).toEqual([true, true, false])
   })
 })

@@ -562,6 +562,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get endnotesAreaTop() {
       return panels.endnotesAreaTop
     },
+    get footnotesArea() {
+      return panels.footnotesArea
+    },
     get sources() {
       return panels.sources
     },

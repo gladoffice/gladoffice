@@ -3,7 +3,7 @@
 /** chart + caption in one paragraph: plot on top, caption text under it, caption not field-editable */
 import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   buildDocx,
   CHART_PARAGRAPH_XML,
@@ -40,7 +40,8 @@ describe('chart caption rendering', () => {
     })
     const chart = editor.view.dom.querySelector<HTMLElement>('.doc-protected-chart')
     expect(chart).toBeTruthy()
-    expect(chart!.querySelector('.doc-chart-svg')).toBeTruthy()
+    // the drawing loads on first use (docs-print chunk)
+    await vi.waitFor(() => expect(chart!.querySelector('.doc-chart-svg')).toBeTruthy())
     const caption = chart!.querySelector<HTMLElement>('.doc-chart-caption .doc-field-text')
     expect(caption?.textContent).toBe('Figure 1: Filler comparison')
     expect(chart!.querySelector('.doc-chart')!.compareDocumentPosition(caption!) & 4).toBeTruthy()

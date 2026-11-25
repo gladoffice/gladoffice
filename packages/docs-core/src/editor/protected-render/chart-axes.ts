@@ -9,13 +9,12 @@ import {
   SVG_NS,
   niceStep,
   type ChartGeom,
-  drawMarker,
   PT_TO_PX,
   wrapChartText,
   chartTextStyle,
   formatDataLabel,
+  formatAxisValue,
 } from './chart'
-import { formatAxisValue } from './chart-plots'
 
 /** axis lines: value axis at the plot edge, category axis on the zero line */
 export function drawAxisLines(
@@ -381,5 +380,63 @@ export function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom):
         }
       }
     })
+  }
+}
+
+/** c:marker/c:size default (5pt) in px */
+const MARKER_PX = (5 * 96) / 72
+
+/** Office's automatic marker symbol sequence by series index */
+const MARKER_SHAPES = ['diamond', 'square', 'triangle', 'x', 'star', 'circle', 'plus', 'dash']
+
+export function drawMarker(svg: Element, x: number, y: number, s: number, color: string): void {
+  const h = MARKER_PX / 2
+  const shape = MARKER_SHAPES[s % MARKER_SHAPES.length]
+  const line = (x1: number, y1: number, x2: number, y2: number) =>
+    svgEl(svg, 'line', {
+      x1: String(x1),
+      y1: String(y1),
+      x2: String(x2),
+      y2: String(y2),
+      stroke: color,
+      'stroke-width': '1.5',
+    })
+  if (shape === 'square') {
+    svgEl(svg, 'rect', {
+      x: String(x - h),
+      y: String(y - h),
+      width: String(MARKER_PX),
+      height: String(MARKER_PX),
+      fill: color,
+    })
+  } else if (shape === 'diamond') {
+    svgEl(svg, 'polygon', {
+      points: `${x},${y - h} ${x + h},${y} ${x},${y + h} ${x - h},${y}`,
+      fill: color,
+    })
+  } else if (shape === 'triangle') {
+    svgEl(svg, 'polygon', {
+      points: `${x},${y - h} ${x + h},${y + h} ${x - h},${y + h}`,
+      fill: color,
+    })
+  } else if (shape === 'circle') {
+    svgEl(svg, 'circle', { cx: String(x), cy: String(y), r: String(h), fill: color })
+  } else if (shape === 'dash') {
+    svgEl(svg, 'rect', {
+      x: String(x - h),
+      y: String(y - 1.5),
+      width: String(MARKER_PX),
+      height: '3',
+      fill: color,
+    })
+  } else {
+    if (shape !== 'plus') {
+      line(x - h, y - h, x + h, y + h)
+      line(x - h, y + h, x + h, y - h)
+    }
+    if (shape !== 'x') {
+      line(x - h, y, x + h, y)
+      line(x, y - h, x, y + h)
+    }
   }
 }

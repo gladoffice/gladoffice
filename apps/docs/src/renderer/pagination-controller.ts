@@ -68,6 +68,7 @@ import {
 } from '@gladoffice/docs-core/editor/pagination-fast-path'
 import { twipsToPx } from './units'
 import { buildPrintPageGaps } from './pagination-print-gaps'
+import { lastPageFootnoteAreaOf } from './last-page-footnotes'
 import { applyBlockPatches, applyLayoutSpecs } from './pagination-block-patches'
 import { publishPageDebug } from './pagination-debug'
 import type { PaginationContext } from './pagination-context'
@@ -128,6 +129,7 @@ export function mountPagination(context: PaginationContext): () => void {
     comments,
     marginHandlersRef,
     setEndnotesAreaTop,
+    setFootnotesArea,
     setGapNoteIds,
     setHfMeasureEpoch,
     setLayoutFields,
@@ -801,6 +803,29 @@ export function mountPagination(context: PaginationContext): () => void {
         pm.style.removeProperty('min-height')
         pm.style.removeProperty('height')
       }
+      // the last page's footnotes end at its bottom margin line (no gap below it)
+      const lastPaperBottom =
+        sheetBottom ?? (slices.length === 1 && lastSec ? twipsToPx(lastSec.pageHeight) : null)
+      const pmBox = pm.getBoundingClientRect()
+      const wrapBox = (pm.closest('.page-wrap') ?? pm).getBoundingClientRect()
+      setFootnotesArea?.(
+        viewMode === 'print' && !readMode && lastSec && lastPaperBottom !== null
+          ? lastPageFootnoteAreaOf({
+              pageNotes: pageFootnotesOf(blocks, slices),
+              slices,
+              secList,
+              section,
+              hfHs,
+              singleHfPx,
+              mirrorMargins,
+              paperTop:
+                (pmBox.top - wrapBox.top) / factor +
+                lastPaperBottom -
+                twipsToPx(lastSec.pageHeight),
+              paperLeft: (pmBox.left - wrapBox.left) / factor + pageLeftOf(lastSec),
+            })
+          : null,
+      )
       // endnote area: Word puts it right after the last body line, not at the page
       // bottom — anchor it to the flow end measured in the final display state
       setEndnotesAreaTop(

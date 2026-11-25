@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import type { HfImage, HfTextBox, SectionSettings } from '@gladoffice/docx-engine'
+import type { HfImage, HfTextBox, SectionSettings, WordArtPaint } from '@gladoffice/docx-engine'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /** page (paper) geometry a floating header image positions against, px */
@@ -130,19 +130,25 @@ export function hfFloatTransform(
 }
 
 let inkCtx: CanvasRenderingContext2D | null | undefined
+
+/** a document colour as an SVG paint: hex only, anything else falls back */
+const svgHex = (hex: string | undefined, fallback: string): string =>
+  /^[0-9a-fA-F]{6}$/.test(hex ?? '') ? `#${hex}` : fallback
+
 /**
- * WordArt watermark as inline SVG: the string's glyph ink box (canvas
- * measureText) is stretched onto the shape box, which is how Word's
- * textpath fitshape draws it (tall narrow "DRAFT" across a wide box).
- * Empty when the environment cannot measure text.
+ * WordArt string stretched onto a w x h box: the string's glyph ink box
+ * (canvas measureText) is scaled to the box, which is how Word's textpath
+ * fitshape draws it (tall narrow "DRAFT" across a wide box). Attributes of
+ * the <svg> and its <text>; null when the environment cannot measure text.
  */
-export function wordArtSvgMarkup(img: HfImage): string {
-  const wa = img.wordArt
-  const w = img.widthPx ?? 0
-  const h = img.heightPx ?? 0
-  if (!wa || w <= 0 || h <= 0) return ''
+export function wordArtSvgParts(
+  wa: WordArtPaint,
+  w: number,
+  h: number,
+): { svg: Record<string, string>; text: Record<string, string> } | null {
+  if (w <= 0 || h <= 0) return null
   if (inkCtx === undefined) inkCtx = document.createElement('canvas').getContext('2d')
-  if (!inkCtx || typeof inkCtx.measureText !== 'function') return ''
+  if (!inkCtx || typeof inkCtx.measureText !== 'function') return null
   const family = wa.fontFamily ? `"${wa.fontFamily.replace(/"/g, '')}", sans-serif` : 'sans-serif'
   const weight = wa.bold ? 'bold' : 'normal'
   const styleKw = wa.italic ? 'italic' : 'normal'
@@ -152,13 +158,43 @@ export function wordArtSvgMarkup(img: HfImage): string {
   const inkW = left + (m.actualBoundingBoxRight ?? m.width)
   const ascent = m.actualBoundingBoxAscent ?? 0
   const inkH = ascent + (m.actualBoundingBoxDescent ?? 0)
-  if (!(inkW > 0) || !(inkH > 0)) return ''
+  if (!(inkW > 0) || !(inkH > 0)) return null
   const r = (v: number) => Math.round(v * 1000) / 1000
+  return {
+    svg: { width: String(w), height: String(h), viewBox: `0 0 ${w} ${h}` },
+    text: {
+      transform: `scale(${r(w / inkW)} ${r(h / inkH)}) translate(${r(left)} ${r(ascent)})`,
+      'font-family': family,
+      'font-size': '100',
+      'font-weight': weight,
+      'font-style': styleKw,
+      fill: svgHex(wa.colorHex, '#c0c0c0'),
+      'fill-opacity': String(Math.max(0, Math.min(1, Number(wa.opacity) || 0))),
+      // the VML outline keeps its page width whatever the stretch
+      ...(wa.strokeHex
+        ? {
+            stroke: svgHex(wa.strokeHex, '#000000'),
+            'stroke-width': String(Math.max(0, Number(wa.strokeWidthPx) || 1)),
+            'vector-effect': 'non-scaling-stroke',
+          }
+        : {}),
+      'xml:space': 'preserve',
+    },
+  }
+}
+
+/** WordArt watermark as inline SVG markup (wordArtSvgParts); empty when text cannot be measured */
+export function wordArtSvgMarkup(img: HfImage): string {
+  const wa = img.wordArt
+  const parts = wa ? wordArtSvgParts(wa, img.widthPx ?? 0, img.heightPx ?? 0) : null
+  if (!wa || !parts) return ''
+  const attrs = (a: Record<string, string>) =>
+    Object.entries(a)
+      .map(([k, v]) => ` ${k}="${escapeMarkup(v)}"`)
+      .join('')
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
-    `<text transform="scale(${r(w / inkW)} ${r(h / inkH)}) translate(${r(left)} ${r(ascent)})"` +
-    ` font-family=${JSON.stringify(escapeMarkup(family))} font-size="100" font-weight="${weight}" font-style="${styleKw}"` +
-    ` fill="#${wa.colorHex}" fill-opacity="${wa.opacity}" xml:space="preserve">${escapeMarkup(wa.text)}</text></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg"${attrs(parts.svg)}>` +
+    `<text${attrs(parts.text)}>${escapeMarkup(wa.text)}</text></svg>`
   )
 }
 

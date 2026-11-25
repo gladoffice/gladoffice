@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { Editor } from '@tiptap/core'
 import { parseDocx, patchChartPartXml, saveDocx } from '@gladoffice/docx-engine'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { buildChartDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -24,8 +24,9 @@ describe('embedded chart editing', () => {
     const chart = editor.view.dom.querySelector('.doc-protected-chart') as HTMLElement
     expect(chart).toBeTruthy()
     expect(chart.querySelector('.doc-chart-title')?.textContent).toBe('销售统计')
-    // 6 slots - 1 gap; the part has no c:legend, so no legend swatches
-    expect(chart.querySelectorAll('.doc-chart-svg rect').length).toBe(5)
+    // 6 slots - 1 gap; the part has no c:legend, so no legend swatches. The drawing loads
+    // on first use (docs-print chunk), so the plot arrives a moment after the block
+    await vi.waitFor(() => expect(chart.querySelectorAll('.doc-chart-svg rect').length).toBe(5))
     expect(chart.querySelectorAll('.doc-chart-cat').length).toBe(3)
     expect(chart.querySelectorAll('.doc-chart-val').length).toBe(5)
     expect(chart.querySelectorAll('.doc-chart-gap').length).toBe(1)

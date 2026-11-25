@@ -102,6 +102,8 @@ export function parseChartPartXml(
   const legendFontPt = textProps(findChild(findChild(chart, 'c:legend') ?? {}, 'c:txPr')).fontPt
   const dataLabels = dataLabelsOf(plot, theme)
   const frameLine = lineHex(findChild(space, 'c:spPr'), theme, DEFAULT_FRAME_LINE)
+  // chart-area fill (CU008: a dark theme fill under light text)
+  const frameFill = solidFillHex(findChild(space, 'c:spPr'), theme)
   const axes = axesOf(plotArea, theme)
   const dTable = findChild(plotArea, 'c:dTable')
   const tableLine = dTable
@@ -171,7 +173,8 @@ export function parseChartPartXml(
   if (series.length === 0) return null
 
   const palette = chartPalette(chartStyleVal(space), theme)
-  const titleFontPt = textProps(findChild(chart, 'c:title')).fontPt
+  const titleProps = textProps(findChild(chart, 'c:title'), theme)
+  const titleFontPt = titleProps.fontPt
   let title = chartTitle(chart)
   // Office names a single-series chart's auto title after the series
   if (title === 'Chart Title' && series.length === 1 && series[0].name) title = series[0].name
@@ -188,10 +191,12 @@ export function parseChartPartXml(
     ...(legendPos ? { legendPos } : { noLegend: true }),
     ...(legendFontPt !== undefined ? { legendFontPt } : {}),
     ...(frameLine ? { frameLine } : {}),
+    ...(frameFill ? { frameFill } : {}),
     ...axes,
     ...(dataTable ? { dataTable } : {}),
     ...(title !== undefined ? { title } : {}),
     ...(titleFontPt !== undefined ? { titleFontPt } : {}),
+    ...(titleProps.color ? { titleColor: titleProps.color } : {}),
     categories,
     series,
     ...(palette ? { palette } : {}),

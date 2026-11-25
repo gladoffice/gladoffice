@@ -24,6 +24,7 @@ import { untrack } from 'svelte'
 import { revisionDisplayState } from '@gladoffice/docs-core/editor/extensions'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentPanelsLate } from './document-panels.svelte'
+import type { FootnoteArea } from './last-page-footnotes'
 
 type SetStateAction<T> = T | ((previous: T) => T)
 
@@ -320,6 +321,11 @@ export function createDocumentPanes(st: DocumentState, late: DocumentPanelsLate)
       typeof value === 'function'
         ? (value as (previous: number | null) => number | null)(endnotesAreaTop)
         : value
+  }
+
+  let footnotesArea = $state.raw<FootnoteArea | null>(null)
+  const setFootnotesArea = (value: FootnoteArea | null): void => {
+    footnotesArea = value
   }
 
   let notesDirty = $state.raw(false)
@@ -652,6 +658,10 @@ export function createDocumentPanes(st: DocumentState, late: DocumentPanelsLate)
       return endnotesAreaTop
     },
     setEndnotesAreaTop,
+    get footnotesArea() {
+      return footnotesArea
+    },
+    setFootnotesArea,
     get notesDirty() {
       return notesDirty
     },
