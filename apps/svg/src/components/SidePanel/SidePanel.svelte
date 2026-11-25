@@ -30,6 +30,7 @@
   <button
     class="side-panel-toggle"
     type="button"
+    data-command="svg.inspector.toggle"
     aria-expanded={open}
     aria-controls={bodyId}
     onclick={() => {

@@ -24,6 +24,7 @@
     aria-pressed={ed.layersOpen}
     aria-controls={layersId}
     onclick={() => (ed.layersOpen = !ed.layersOpen)}
+    data-command="image.layers.toggle"
     data-pe-layers-toggle>{ed.t('layers')}</button
   >
 </div>

@@ -5,7 +5,8 @@ import { resolve } from 'node:path'
 import { fireEvent } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { rect } from './bones/testing'
+import { commandlessControls, type GuardException } from '@gladoffice/ui/command-search'
+import { bone, makeProject, rect } from './bones/testing'
 import { source } from './command-search'
 import { mountApp, stubCanvasLayout } from './hooks/test/app-testing'
 
@@ -42,7 +43,45 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
+/** buttons that are deliberately no command, each with its reason */
+const GUARD_ALLOW: GuardException[] = [
+  {
+    selector: '[data-view-tool="zoom"]',
+    reason: 'a menu button: its menu’s Zoom in and Zoom out are the commands',
+  },
+  {
+    selector: '.layer-name, .layer-toggle',
+    reason: 'a layer row’s own controls (name, hide, lock): rows of the Layers list, one per layer',
+  },
+]
+
 describe('command search', () => {
+  it('svg: every visible button has a command id', async () => {
+    // the guard (docs/spec/command-search.md, Acceptance): a button added without an id fails,
+    // on every tab of the side panel (Properties, Layers, Bones, Swatches)
+    const { view, editor } = await mount()
+    // a skeleton and a swatch, so the Bones and the Swatches tabs are there to be read
+    editor.document.replaceProject(
+      {
+        ...makeProject({
+          bones: [bone('root', null, 0, 0, 0, 40), bone('arm', 'root', 40, 0, 0, 30)],
+          nodes: [rect('a', { x: 10, y: 10 }, 'root')],
+        }),
+        swatches: [{ id: 'brand', color: '#ff0000' }],
+      },
+      true,
+    )
+    flushSync()
+    expect(commandlessControls(view.container, GUARD_ALLOW), 'the default tab').toEqual([])
+    const tabs = [...view.container.querySelectorAll<HTMLElement>('.panel-tabs [role="tab"]')]
+    expect(tabs.length).toBe(4)
+    for (const tab of tabs) {
+      await fireEvent.click(tab)
+      flushSync()
+      expect(commandlessControls(view.container, GUARD_ALLOW), tab.textContent ?? '').toEqual([])
+    }
+  })
+
   it('svg: every searchable command can be located in the UI', async () => {
     const { search, view } = await mount()
     const commands = await search.commands()
@@ -83,7 +122,9 @@ describe('command search', () => {
     // every alias is a command id (the library button needs the shell's picker, the Swatches
     // tab a document with swatches: neither is in this mount)
     const conditional = ['svg.library', 'svg.panel.swatches']
-    expect(aliasKeys().filter((key) => !ids.includes(key) && !conditional.includes(key))).toEqual([])
+    expect(aliasKeys().filter((key) => !ids.includes(key) && !conditional.includes(key))).toEqual(
+      [],
+    )
   })
 
   it('svg: the commands Run can activate', async () => {
@@ -125,9 +166,21 @@ describe('command search', () => {
       'svg.edit.ungroup',
       'svg.edit.union',
       'svg.export',
+      'svg.inspector.toggle',
+      'svg.keyframe.fillColor',
+      'svg.keyframe.opacity',
+      'svg.keyframe.rotation',
+      'svg.keyframe.scaleX',
+      'svg.keyframe.scaleY',
+      'svg.keyframe.x',
+      'svg.keyframe.y',
+      'svg.mode.animate',
+      'svg.mode.design',
       'svg.panel.bones',
       'svg.panel.layers',
       'svg.panel.properties',
+      'svg.shadow.toggle',
+      'svg.stroke.toggle',
       'svg.timeline.autoKey',
       'svg.timeline.loop',
       'svg.timeline.play',
@@ -158,9 +211,10 @@ describe('command search', () => {
     for (const command of direct) {
       const element = await search.reveal(command.id)
       flushSync()
-      expect(element?.matches('button, a[href], [role^="menuitem"], [role="tab"]'), command.id).toBe(
-        true,
-      )
+      expect(
+        element?.matches('button, a[href], [role^="menuitem"], [role="tab"]'),
+        command.id,
+      ).toBe(true)
     }
   })
 
@@ -225,7 +279,9 @@ describe('command search', () => {
     const before = editor.document.project
     view.container.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!.click()
     const field = await vi.waitFor(() => {
-      const found = document.querySelector<HTMLInputElement>('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+      const found = document.querySelector<HTMLInputElement>(
+        '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+      )
       if (!found) throw new Error('no search field')
       return found
     }, LOAD)

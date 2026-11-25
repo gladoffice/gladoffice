@@ -86,6 +86,12 @@ class UiState {
   /** the Export dialog's settings the AI asked for, taken when the dialog opens */
   exportPreset = $state.raw<ExportPreset | null>(null)
   /**
+   * The format the Export dialog starts on, as a command search entry "Export as <format>"
+   * asked (docs/spec/command-search.md, Save as and export types): a tile's id, taken once
+   * when the dialog opens, as the person's own pick of that tile would
+   */
+  exportFormat = $state<string | null>(null)
+  /**
    * a document of its own the Export dialog exports while it is open, in place of the open
    * one (one living picture: docs/spec/living-photo.md, 5); cleared when the dialog closes
    */
@@ -165,6 +171,7 @@ class UiState {
     this.chartData = null
     this.living = null
     this.exportPreset = null
+    this.exportFormat = null
     this.exportDoc = null
     this.macros = false
   }

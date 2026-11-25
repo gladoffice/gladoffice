@@ -423,6 +423,7 @@
     <section class="property-section paint-section" aria-labelledby="{uid}-background">
       <h2 id="{uid}-background">{t('props.background')}</h2>
       <ColorPicker
+        command="svg.paint.background"
         label={t('props.background')}
         kinds={['none', 'solid']}
         paint={hasBackground(project.background)
@@ -531,6 +532,7 @@
                 ? t(`props.boolean${BOOLEAN_KEYS[mode]}`)
                 : t('props.booleanDisabled')}
               aria-label={t(`menu.edit.${mode}`)}
+              data-command={`svg.edit.${mode}`}
               onclick={() => void booleanSelection(editor, mode)}
               ><Icon name={`boolean${BOOLEAN_KEYS[mode]}`} /></button
             >
@@ -597,6 +599,7 @@
         <h2 id="fill-properties-heading">{t('props.fill')}</h2>
         <div class="animatable-property-row">
           <ColorPicker
+            command="svg.paint.fill"
             label={t('props.fill')}
             paint={first.fill}
             box={paintBox}
@@ -619,6 +622,7 @@
           <button
             class={['section-toggle', stroke && 'is-on']}
             type="button"
+            data-command="svg.stroke.toggle"
             aria-label={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
             title={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
             onclick={() =>
@@ -631,6 +635,7 @@
         {#if stroke}
           <div class="animatable-property-row">
             <ColorPicker
+              command="svg.paint.stroke"
               label={t('props.stroke')}
               paint={stroke.paint}
               box={paintBox}

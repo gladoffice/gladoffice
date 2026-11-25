@@ -235,12 +235,14 @@ export function currentTabFormat(tab: Tab): SaveFormat | undefined {
 /**
  * Save the tab. `format` (a Save As format id) is chosen without the type dialog and
  * `signal` closes a "ready to save" prompt: both for the workspace control
- * (docs/spec/agent-rpc.md, Workspace control).
+ * (docs/spec/agent-rpc.md, Workspace control). `preselect` (a format id) only starts the type
+ * dialog on that type, as a command search entry "Save as <type>" asks (docs/spec/shell.md,
+ * Save as type); an id the tab does not offer leaves the dialog on the file's own type.
  */
 export async function saveTab(
   tab: Tab,
   saveAs = false,
-  options: { format?: string; signal?: AbortSignal; agent?: boolean } = {},
+  options: { format?: string; preselect?: string; signal?: AbortSignal; agent?: boolean } = {},
 ): Promise<boolean> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning) return false
   // a linked tab's Save writes back into its host (docs/spec/shell.md, Linked tabs)
@@ -265,7 +267,12 @@ export async function saveTab(
     const format = options.format
       ? tab.saveFormats?.find((entry) => entry.id === options.format)
       : viewer || needsSaveFormatChoice(saveAs, tab.saveFormats)
-        ? await askSaveFormat(tab.title, tab.saveFormats!, current, tab.kind)
+        ? await askSaveFormat(
+            tab.title,
+            tab.saveFormats!,
+            tab.saveFormats!.find((entry) => entry.id === options.preselect) ?? current,
+            tab.kind,
+          )
         : undefined
     // waits for a recovery capture in flight
     await tab.recovery.pause()

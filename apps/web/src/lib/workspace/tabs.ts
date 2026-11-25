@@ -29,6 +29,7 @@ import {
   scheduleSession,
   workspace,
 } from './state.svelte'
+import type { SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
 import type { ShellToEditor } from '../../protocol'
 import { askClose, askConfirm } from '../dialogs.svelte'
 import { captureTab, saveTab } from './save'
@@ -40,6 +41,7 @@ import { messageForError } from '../error-message'
 import { notify } from '../notices.svelte'
 import { openFile } from './open'
 import { recordEditorUse } from '../../editor-use'
+import { saveTypeChoices } from '../../save-format-label'
 import { refreshRecent } from './recent'
 import { saveBeforeClose } from '../../recovery'
 import { ui } from '../ui.svelte'
@@ -214,7 +216,16 @@ export function fileMenuState(
     ...(isViewer(tab.kind) ? {} : { versionHistory: t('versionHistoryMenu') }),
     // a package folder: the desktop app only, never a browser (shell.md, New and Open with)
     ...(platform.app === 'desktop' ? { openFolder: t('openFolderMenu') } : {}),
+    // the types Save As lists, as the command search's "Save as <type>" entries
+    // (docs/spec/command-search.md, Save as and export types); a viewer has no search
+    ...(isViewer(tab.kind) ? {} : saveTypesOffer(tab)),
   }
+}
+
+/** `{ saveTypes }` for a tab whose Save As asks for a type, else nothing. */
+function saveTypesOffer(tab: Tab): { saveTypes?: SaveTypeChoice[] } {
+  const saveTypes = saveTypeChoices(tab.kind, tab.saveFormats)
+  return saveTypes ? { saveTypes } : {}
 }
 
 /** File › Open with: the tab's document in another editor of its format, remembered. */

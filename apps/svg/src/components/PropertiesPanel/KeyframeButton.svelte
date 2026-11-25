@@ -16,6 +16,7 @@
     class={['keyframe-toggle', active ? 'is-on' : animated ? 'is-animated' : 'is-off']}
     type="button"
     {disabled}
+    data-command={`svg.keyframe.${property}`}
     aria-label={t('props.setKeyframe', { property: propertyLabel })}
     aria-pressed={active}
     title={disabled

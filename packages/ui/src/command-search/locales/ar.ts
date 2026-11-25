@@ -11,4 +11,5 @@ export default {
   unavailable: 'غير متاح هنا الآن',
   runCommand: 'تنفيذ الأمر',
   quickAccess: 'الوصول السريع',
+  saveAsType: 'Save as {format}',
 } satisfies Record<keyof typeof en, string>

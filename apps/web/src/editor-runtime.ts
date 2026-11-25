@@ -310,6 +310,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         openWith: data.openWith,
         ...(data.versionHistory ? { versionHistory: data.versionHistory } : {}),
         ...(data.openFolder ? { openFolder: data.openFolder } : {}),
+        ...(data.saveTypes ? { saveTypes: data.saveTypes } : {}),
       }
     } else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {
@@ -516,6 +517,11 @@ window.addEventListener('gladoffice-save-request', (event) => {
   })
 })
 window.addEventListener('gladoffice-open-request', () => send({ type: 'command', command: 'open' }))
+// A command search entry "Save as <type>": Save As, its type list starting on that type
+window.addEventListener('gladoffice-save-as-request', (event) => {
+  const format = (event as CustomEvent<{ format?: string } | null>).detail?.format
+  send({ type: 'command', command: 'save-as', ...(format ? { format } : {}) })
+})
 // File › Rename… of the shared File menu: the shell renames the tab (shell.md, Tabs › Names)
 window.addEventListener('gladoffice-rename-request', () =>
   send({ type: 'command', command: 'rename' }),

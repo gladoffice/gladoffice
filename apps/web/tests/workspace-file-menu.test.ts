@@ -3,7 +3,7 @@
 // File › New, New from template and Open with (docs/spec/shell.md, Shared editor File menu ›
 // New and Open with): what the shell makes of them, and what it tells the File menu.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
 
 const f = vi.hoisted(() => ({
   settings: {
@@ -314,4 +314,41 @@ it('the File menu offers Open folder… only in the desktop app', async () => {
   )
   context.request!('open-folder')
   await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
+})
+
+it('the shell offers the Save As types of an editor that writes more than one', async () => {
+  // docs/spec/command-search.md, Save as and export types: the File menu hands the search the
+  // names the Save As dialog shows, in the interface language and in English
+  const formats: SaveFormat[] = [
+    { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
+    { id: 'gladdoc_folder', extensions: ['gladdoc'], mimeType: 'application/zip', folder: true },
+    { id: 'unknowable', extensions: ['xyz'], mimeType: 'application/x-xyz' },
+  ]
+  const many = workspace.createTab('docs', csv)
+  await workspace.mountInPage(many, document.createElement('div'), async () => ({
+    mountEditor: async (): Promise<EditorHandle> => ({
+      save: async () => csv,
+      saveFormats: () => formats,
+      dispose: vi.fn(),
+    }),
+  }))
+  // `t` is the key here: the label is the key's string in the interface language
+  expect(workspace.fileMenuState(many).saveTypes).toEqual([
+    { id: 'docx', label: 'saveFormat_docx', labelEn: 'Word Document (.docx)' },
+    // a folder type stays only where the platform writes folders (not in this test's platform)
+    { id: 'unknowable', label: '.xyz' },
+  ])
+  // one type, or none: Save As asks nothing, so there is nothing to list
+  const one = workspace.createTab('docs', csv)
+  await workspace.mountInPage(one, document.createElement('div'), async () => ({
+    mountEditor: async (): Promise<EditorHandle> => ({
+      save: async () => csv,
+      saveFormats: () => [formats[0]!],
+      dispose: vi.fn(),
+    }),
+  }))
+  expect(workspace.fileMenuState(one)).not.toHaveProperty('saveTypes')
+  const none = workspace.createTab('code', csv)
+  await mount(none)
+  expect(workspace.fileMenuState(none)).not.toHaveProperty('saveTypes')
 })

@@ -6,8 +6,10 @@
 // from the live shortcut list and context menu. Loaded on use from the quick-access group;
 // Ctrl/⌘K opens it too (it replaced the design editor's Commands palette).
 import {
+  commandSelector,
   domSource,
   isShown,
+  waitForElement,
   type CommandSearchSource,
   type SearchCommand,
 } from '@gladoffice/ui/command-search'
@@ -16,8 +18,11 @@ import { t } from '../i18n'
 import { en } from '../i18n/en'
 import { locale } from '../i18n/locale.svelte'
 import { editor } from '../store/editorStore.svelte'
+import { isVideo } from '../video/model'
 import { elementItems, pageItems } from './canvas/contextMenu'
+import { exportTiles, type FormatTile } from './dialogs/export-formats'
 import { shortcutGroups } from './dialogs/shortcut-groups'
+import { ui } from './uiState.svelte'
 
 /** drawn controls that are no command of their own: the canvas, rows and tiles of lists */
 const SKIP = [
@@ -77,6 +82,20 @@ function more(root: Element | null | undefined): SearchCommand[] {
           shortcut: t(keys),
           place: 'shortcut',
         })
+  // the slide list's own keys (PowerPoint's rail keys, PagesBar.svelte): a deck has no control
+  // for the next and previous slide, so the keys are the commands
+  if (resolveKind(editor.doc) === 'deck' && !editor.masterView)
+    for (const [label, key] of [
+      ['Previous page', 'PageUp'],
+      ['Next page', 'PageDown'],
+    ] as const)
+      add(out, {
+        id: `shortcut.${label}`,
+        name: t(label),
+        path: [],
+        shortcut: key,
+        place: 'shortcut',
+      })
   for (const item of editor.selectedElements.length ? elementItems() : pageItems())
     if (typeof item === 'object' && 'label' in item)
       add(out, {
@@ -90,8 +109,55 @@ function more(root: Element | null | undefined): SearchCommand[] {
   return out
 }
 
-/** The adapter for the artboard editor whose top bar (the File row) is `bar()`. */
-export function source(context: { bar: () => HTMLElement | undefined }): CommandSearchSource {
+/** a tile's command id: the tile's own `data-command` (ExportFormats.svelte) */
+const exportId = (tile: FormatTile) =>
+  tile.id === 'docx' ? 'dialog.export.docx' : `export.${tile.id}`
+
+/**
+ * The Export dialog's formats as entries "Export as <format>" while the dialog is closed
+ * (command-search.md, Save as and export types); open, its tiles are drawn controls the generic
+ * adapter reads, and `domSource` keeps the first of an id.
+ */
+function exportEntries(root: Element | null | undefined, toPptx: boolean): SearchCommand[] {
+  const file = root?.querySelector('.gladoffice-file-menu-trigger')?.textContent?.trim() ?? ''
+  const row = isVideo(editor.doc) ? t('Export video') : t('Export design')
+  return exportTiles(resolveKind(editor.doc), isVideo(editor.doc), toPptx).map((tile) => {
+    const name = t('Export as {format}', { format: t(tile.title) })
+    const nameEn = en['Export as {format}'].replace('{format}', tile.title)
+    return {
+      id: exportId(tile),
+      name,
+      ...(nameEn === name ? {} : { nameEn }),
+      path: [file, row],
+      place: 'panel' as const,
+      direct: true,
+    }
+  })
+}
+
+/**
+ * Shows an "Export as <format>" entry: the Export dialog opens on that format (`ui.exportFormat`)
+ * and its tile is the control; null for any other id.
+ */
+async function revealExport(id: string, toPptx: boolean): Promise<Element | null> {
+  const tile = exportTiles(resolveKind(editor.doc), isVideo(editor.doc), toPptx).find(
+    (candidate) => exportId(candidate) === id,
+  )
+  if (!tile) return null
+  ui.exportFormat = tile.id
+  ui.dialog = 'export'
+  // the dialog loads when first shown
+  return waitForElement(() => document.querySelector(commandSelector(id)), 10_000)
+}
+
+/**
+ * The adapter for the artboard editor whose top bar (the File row) is `bar()`; `toPptx`: the
+ * host writes PowerPoint (a tile of the Export dialog).
+ */
+export function source(context: {
+  bar: () => HTMLElement | undefined
+  toPptx: () => boolean
+}): CommandSearchSource {
   const root = () => context.bar()?.closest('.gladoffice-artboard')
   return domSource({
     editor: 'artboard',
@@ -102,6 +168,7 @@ export function source(context: { bar: () => HTMLElement | undefined }): Command
         : [[Object.fromEntries(Object.keys(en).map((key) => [key, t(key)])), en]],
     noRun: DESTRUCTIVE,
     skip: SKIP,
-    more: () => more(root()),
+    more: () => [...more(root()), ...exportEntries(root(), context.toPptx())],
+    reveal: (id) => revealExport(id, context.toPptx()),
   })
 }
