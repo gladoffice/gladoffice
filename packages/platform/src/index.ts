@@ -31,7 +31,6 @@ export { mimeTypeForName } from './browser'
 export {
   appCommand,
   desktopBridgeChannel,
-  desktopFontReader,
   isTauri,
   onDesktopOpen,
   onUpdateStatus,

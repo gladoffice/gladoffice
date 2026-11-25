@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { desktopFontReader } from '@gladoffice/platform'
+import { desktopFontReader } from '@gladoffice/platform/desktop-fonts'
 import { deviceFontFile, grantedDeviceFonts, normaliseName, pickLocalFontFace } from './device'
 import { faceCount, faceIndexOf, faceStyle, nameString } from './sfnt'
 

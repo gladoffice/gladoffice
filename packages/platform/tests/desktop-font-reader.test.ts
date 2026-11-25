@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The desktop app's installed font files (docs/spec/font-embedding.md, section 8).
 import { afterEach, describe, expect, it } from 'vitest'
-import { desktopFontReader } from '../src/tauri'
+import { desktopFontReader } from '../src/desktop-fonts'
 
 const g = globalThis as Record<string, unknown>
 afterEach(() => {
