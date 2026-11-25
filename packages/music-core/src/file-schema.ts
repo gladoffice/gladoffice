@@ -12,7 +12,12 @@ import { PRESET_NAMES, TRACK_CLEFS } from './model'
 const object = (
   properties: Record<string, unknown>,
   required: string[] = Object.keys(properties),
-): Record<string, unknown> => ({ type: 'object', required, additionalProperties: false, properties })
+): Record<string, unknown> => ({
+  type: 'object',
+  required,
+  additionalProperties: false,
+  properties,
+})
 const number = { type: 'number' }
 const text = (maxLength: number) => ({ type: 'string', maxLength })
 const id = { type: 'string', pattern: '^[A-Za-z0-9_-]{1,40}$' }
@@ -111,7 +116,7 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
     ...(id_ ? { $id: id_ } : {}),
     title: `GladOffice music score (.gladmusic, schema ${FILE_SCHEMA})`,
     description:
-      'A .gladmusic file (https://gladoffice.com/agents.md): a song or score as UTF-8 JSON whose sections hold one object per bar, with each track\'s notes, the chord symbols and the accompaniment patterns as compact text strings. This schema checks the envelope of a file of minor version 0; the strings follow the grammar of docs/format/gladmusic.md.',
+      "A .gladmusic file (https://gladoffice.com/agents.md): a song or score as UTF-8 JSON whose sections hold one object per bar, with each track's notes, the chord symbols and the accompaniment patterns as compact text strings. This schema checks the envelope of a file of minor version 0; the strings follow the grammar of docs/format/gladmusic.md.",
     ...object(
       {
         format: { const: 'gladmusic' },
@@ -123,10 +128,7 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
           key: text(20),
           timeSig: {
             type: 'array',
-            prefixItems: [
-              { type: 'integer', minimum: 1, maximum: 16 },
-              { enum: [2, 4, 8] },
-            ],
+            prefixItems: [{ type: 'integer', minimum: 1, maximum: 16 }, { enum: [2, 4, 8] }],
             items: false,
             minItems: 2,
           },

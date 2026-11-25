@@ -90,7 +90,7 @@ export function refuseNewerInPlace(doc: MusicDoc, input: string, output: string)
       undefined,
       {
         reason: 'invalid_file',
-        suggestion: 'write the result to another file with --out (this version\'s format)',
+        suggestion: "write the result to another file with --out (this version's format)",
       },
     )
 }

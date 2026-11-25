@@ -254,7 +254,10 @@ const sectionSchema = z.strictObject({
 })
 
 const trackSchema = z.strictObject({
-  id: id.refine((value) => value !== BAR_KEY, `"${BAR_KEY}" is the bar string's key, not a track id`),
+  id: id.refine(
+    (value) => value !== BAR_KEY,
+    `"${BAR_KEY}" is the bar string's key, not a track id`,
+  ),
   name: z.string().max(80),
   kind: z.enum(['notes', 'auto']),
   role: z.enum(['pad', 'arp', 'bass', 'drums']).optional(),

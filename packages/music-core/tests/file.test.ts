@@ -27,7 +27,10 @@ describe('gladmusic file', () => {
       expect(() => parseMusicFile(JSON.stringify(file))).toThrow(MusicFileError)
       expect(() => parseMusicFile(JSON.stringify(file))).toThrow(message)
     }
-    rejectText((f) => (f.schema = 5), /made by a newer GladOffice \(file schema 5; this version reads 2\)/)
+    rejectText(
+      (f) => (f.schema = 5),
+      /made by a newer GladOffice \(file schema 5; this version reads 2\)/,
+    )
     rejectText((f) => (f.schema = 1), /unsupported schema version 1 \(this app reads 2\)/)
     rejectText((f) => (f.format = 'other'), /not a \.gladmusic file/)
     reject(
@@ -39,7 +42,10 @@ describe('gladmusic file', () => {
       /two dots on whole to 16th/,
     )
     reject((d) => (d.sections[1].bars[0].notes.melody[0].pitch = 128), /pitch/)
-    reject((d) => (d.sections[1].bars[0].notes.pad = []), /sections\[1\]\.bars\[0\]\.pad: "" is not a pattern/)
+    reject(
+      (d) => (d.sections[1].bars[0].notes.pad = []),
+      /sections\[1\]\.bars\[0\]\.pad: "" is not a pattern/,
+    )
     rejectText((f) => (f.sections[1].extra = 1), /extra|Unrecognized/i)
     reject((d) => (d.sections[1].bars[0].chords[0].beat = 5), /past the bar/)
     reject((d) => (d.form = ['nope']), /unknown section "nope"/)

@@ -59,7 +59,10 @@ describe('gladmusic versions', () => {
     }
     at((f) => (f.lyricsFont = 'Serif'), 'lyricsFont: unknown field')
     at((f) => (f.tracks[0].colour = 'red'), 'tracks[0].colour: unknown field')
-    at((f) => (f.sections[1].bars[0].hologram = ''), 'sections[1].bars[0].hologram: "hologram" is not a track')
+    at(
+      (f) => (f.sections[1].bars[0].hologram = ''),
+      'sections[1].bars[0].hologram: "hologram" is not a track',
+    )
     at((f) => (f.sections[1].bars[0].melody += ';glow=2'), /"glow" is not a mark/)
     at((f) => (f.sections[1].bars[0].bar += ' swing=0.6'), /"swing" is not a bar mark/)
     at((f) => (f.tracks[3].pattern += ' groove=late'), /"groove" is not a field of a arp pattern/)
@@ -67,7 +70,9 @@ describe('gladmusic versions', () => {
   })
 
   it("the JSON Schema accepts every library piece and the spec's examples and refuses a broken envelope", () => {
-    const validate = new Ajv2020({ strict: true }).compile(gladmusicSchema('https://x/gladmusic.json'))
+    const validate = new Ajv2020({ strict: true }).compile(
+      gladmusicSchema('https://x/gladmusic.json'),
+    )
     const folder = join(import.meta.dirname, '..', '..', 'music-library', 'library', 'pieces')
     const files = readdirSync(folder).filter((name) => name.endsWith('.gladmusic'))
     expect(files.length).toBeGreaterThan(1500)
@@ -124,7 +129,12 @@ describe('gladmusic versions', () => {
       git('commit', '-qam', 'track')
       // a bar at the end of section "a" and one inside it
       git('checkout', '-q', 'main')
-      write(apply(base, [{ op: 'add_bar', section: 'a' }, { op: 'add_bar', section: 'a', at: 3 }]))
+      write(
+        apply(base, [
+          { op: 'add_bar', section: 'a' },
+          { op: 'add_bar', section: 'a', at: 3 },
+        ]),
+      )
       git('commit', '-qam', 'bars')
       git('merge', '-q', '--no-edit', 'track')
       const merged = parseMusicFile(readFileSync(join(dir, 'song.gladmusic')))

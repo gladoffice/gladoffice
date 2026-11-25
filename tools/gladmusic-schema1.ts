@@ -66,7 +66,7 @@ function section(raw: unknown, s: number, order: string[]): Json {
 }
 
 /** A schema 1 file's JSON as schema 2's (the layout aside); a schema 2 file as it is. */
-export function schema2Json(text: string): Json {
+function schema2Json(text: string): Json {
   const raw: unknown = JSON.parse(text.replace(/^﻿/, ''))
   if (!isRecord(raw) || raw.format !== 'gladmusic') throw new Error('not a .gladmusic file')
   if (raw.schema === 2) return raw
@@ -74,7 +74,10 @@ export function schema2Json(text: string): Json {
   if (!Array.isArray(raw.tracks) || !Array.isArray(raw.sections))
     throw new Error('tracks and sections must be arrays')
   const order = raw.tracks.map((t) => String((t as Json).id))
-  if (order.includes('bar')) throw new Error('a track named "bar": rename it first (schema 2 keeps "bar" for the bar string)')
+  if (order.includes('bar'))
+    throw new Error(
+      'a track named "bar": rename it first (schema 2 keeps "bar" for the bar string)',
+    )
   return Object.fromEntries(
     Object.entries(raw).map(([key, value]) => [
       key,

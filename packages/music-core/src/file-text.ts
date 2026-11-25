@@ -908,7 +908,10 @@ export function readMusicFileText(input: string): { doc: MusicDoc; minor: number
   if (!Array.isArray(tracks)) throw new MusicFileError('expected an array', 'tracks')
   tracks.forEach((t, i) => {
     if (isRecord(t) && t.id === BAR_KEY)
-      throw new MusicFileError(`"${BAR_KEY}" is the bar string's key, not a track id`, `tracks[${i}].id`)
+      throw new MusicFileError(
+        `"${BAR_KEY}" is the bar string's key, not a track id`,
+        `tracks[${i}].id`,
+      )
   })
   const kinds = new Map(tracks.filter(isRecord).map((t) => [String(t.id), t.kind]))
   const { format, schema, meta, global, seed, form, master, ...unknown } = rest

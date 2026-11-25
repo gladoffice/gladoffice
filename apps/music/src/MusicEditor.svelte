@@ -74,12 +74,7 @@
     type BarRange,
     type BarSelection,
   } from './loop'
-  import {
-    READ_ONLY,
-    sameAddress,
-    type Address,
-    type MusicController,
-  } from './controller.svelte'
+  import { READ_ONLY, sameAddress, type Address, type MusicController } from './controller.svelte'
   import { lyricStart, sungNotes, type LyricField } from './lyrics'
   import LyricsField from './LyricsField.svelte'
   import { setHairpin, toggleSlur, type MarkOp, type MarkTarget } from './marks'

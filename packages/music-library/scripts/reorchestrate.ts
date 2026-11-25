@@ -9,13 +9,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { Worker } from 'node:worker_threads'
-import {
-  arrange,
-  checkScore,
-  encodeWav,
-  serialize,
-  type MusicDoc,
-} from '@gladoffice/music-core'
+import { arrange, checkScore, encodeWav, serialize, type MusicDoc } from '@gladoffice/music-core'
 import type { LibraryCatalog, LibraryPiece } from '../src/catalog'
 import { instrumentsOf, readOutsideScore } from './import-core'
 import {

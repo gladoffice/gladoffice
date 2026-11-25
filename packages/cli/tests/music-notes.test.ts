@@ -30,27 +30,31 @@ function rewriteOps(text: string): unknown[] {
 const library = musicLibraryDir(env)
 
 describe('music set_bar_notes', () => {
-  it.skipIf(!library)("music_apply set_bar_notes round-trips the library pieces' bars", async () => {
-    const dir = tempDir()
-    const pieces = join(library!, 'pieces')
-    // every 100th piece: songs, classical piano and orchestra (the whole library passes in
-    // music-core; this runs the command line end to end)
-    const files = readdirSync(pieces)
-      .filter((f) => f.endsWith('.gladmusic'))
-      .sort()
-      .filter((_, i) => i % 100 === 0)
-    expect(files.length).toBeGreaterThan(5)
-    for (const file of files) {
-      const path = join(dir, file)
-      copyFileSync(join(pieces, file), path)
-      const before = (await cli(['music', 'read', path], dir)).json().detail.text as string
-      const ops = rewriteOps(before)
-      const opsFile = join(dir, 'ops.json')
-      writeFileSync(opsFile, JSON.stringify(ops))
-      const r = await cli(['music', 'apply', path, '--ops', opsFile], dir)
-      expect(r.code, `${file}: ${r.stdout}`).toBe(0)
-      const after = (await cli(['music', 'read', path], dir)).json().detail.text as string
-      expect(after, file).toBe(before)
-    }
-  }, 300_000)
+  it.skipIf(!library)(
+    "music_apply set_bar_notes round-trips the library pieces' bars",
+    async () => {
+      const dir = tempDir()
+      const pieces = join(library!, 'pieces')
+      // every 100th piece: songs, classical piano and orchestra (the whole library passes in
+      // music-core; this runs the command line end to end)
+      const files = readdirSync(pieces)
+        .filter((f) => f.endsWith('.gladmusic'))
+        .sort()
+        .filter((_, i) => i % 100 === 0)
+      expect(files.length).toBeGreaterThan(5)
+      for (const file of files) {
+        const path = join(dir, file)
+        copyFileSync(join(pieces, file), path)
+        const before = (await cli(['music', 'read', path], dir)).json().detail.text as string
+        const ops = rewriteOps(before)
+        const opsFile = join(dir, 'ops.json')
+        writeFileSync(opsFile, JSON.stringify(ops))
+        const r = await cli(['music', 'apply', path, '--ops', opsFile], dir)
+        expect(r.code, `${file}: ${r.stdout}`).toBe(0)
+        const after = (await cli(['music', 'read', path], dir)).json().detail.text as string
+        expect(after, file).toBe(before)
+      }
+    },
+    300_000,
+  )
 })
