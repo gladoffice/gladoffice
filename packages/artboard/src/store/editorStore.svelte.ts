@@ -373,8 +373,8 @@ class EditorStore {
 
   // ───────────────────────── document lifecycle
 
-  /** the name a new document was made with (the shell's "Untitled …"); a template taken
-   * whole renames a document that still has it */
+  /** the name a new document was made with (the shell's "Untitled …"): a document that
+   * still has it reports a new name of its own as a real one */
   untitledName = UNTITLED_DESIGN
 
   loadDoc(doc: ArtboardDocument) {

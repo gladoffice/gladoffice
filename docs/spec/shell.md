@@ -544,13 +544,9 @@ playing and an effect sound make the editor audible` (`packages/artboard/src/med
     it with the format's extension (`fileNameFor`). An editor's own title reports
     (`onTitle`) no longer rename a tab the user named. A new document keeps its
     "Untitled …" against its editor's reports until the editor reports a real name
-    (`onTitle(title, true)`, the `title` message's `named`): an untitled design, deck,
-    website or video that takes a template in place, from a Templates panel tile or from
-    the template library the panel opens, takes the template's name, as a template opened
-    from Home does. Tests: `an untitled tab takes a real name its editor reports and keeps
-its own otherwise` (`apps/web/tests/workspace-rename.test.ts`), `an untitled design that
-takes a template in place reports its name as a real one` (`packages/artboard/src/mount.test.ts`),
-    `a template chosen for an empty design applies in place` (E2E, `e2e/web/libraries.spec.ts`).
+    (`onTitle(title, true)`, the `title` message's `named`: the user named the document
+    inside the editor). Tests: `an untitled tab takes a real name its editor reports and
+keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`).
     The name is kept with the session.
     On disk (`platform.files.rename`):
     - a file the browser holds a handle to is renamed in place with
@@ -578,6 +574,56 @@ name` (`packages/platform/tests/platform.test.ts`). Acceptance (Chromium,
 closes`, `File › Rename renames the tab`, `Close tabs to the right closes only those`,
     `Close all tabs closes every tab and shows Home`,
     `the artboard top bar has no name field`.
+
+  - **Names never come from a template** (owner decision, 2026-11-25). In Slides, Design,
+    Website & App and Video a template gives a document its content, never its name:
+    - a new document from a template (Home's gallery and its "Use this template", a
+      `#/templates/<id>` link, the workspace control's `document_new` with a template,
+      the Templates panel's New file) is "Untitled …" of the template's kind, in the
+      interface language, as a blank document of that kind is: "Untitled presentation",
+      "Untitled design", "Untitled website" (sites and apps) or "Untitled video"
+      (`untitled_slides`, `untitled_design`, `untitled_web`, `untitled_movie`, chosen by
+      `templateEditor`; there is no numbering);
+    - a template taken in place by an empty document (a Templates panel tile, the template
+      library the panel opens) and every apply to a document with content (Apply to every
+      slide or page, Apply to this slide or page, Replace the whole design) leaves the
+      name as it was.
+
+    Tests: `a document made from a template keeps the untitled name`, `a template from
+Home is named as a blank of its kind in the interface language`, `the Templates panel's
+New file opens an untitled document` (`apps/web/tests/workspace-rename.test.ts`),
+    `replacing the whole design keeps the name`, `New file opens the template as a new
+document and leaves this one unchanged`
+    (`packages/artboard/src/components/panels/templates.test.ts`), `an untitled design that
+takes a template in place keeps its name` (`packages/artboard/src/mount.test.ts`), `taking a template never renames the
+document` (`packages/artboard/src/utils/take-template.test.ts`), `a template chosen for
+an empty design applies in place and keeps the untitled name` (E2E,
+    `e2e/web/libraries.spec.ts`), `a template from Home keeps the untitled name and the
+first save suggests its title`, `in German a template link is untitled and a renamed
+document saves under its name` (E2E, `e2e/web/tab-names.spec.ts`).
+  - **First save suggests the first page's title** (owner decision, 2026-11-25). While a
+    Slides, Design, Website & App or Video document still has its kind's default name
+    (the tab's `named` and `renamed` flags are both false and it was not opened from a
+    file, `fromFile`: never a comparison with the "Untitled …" text, so it holds in every
+    language and after a language switch), its first save suggests a name taken from the
+    first page's (a video's first scene's) title, as Word takes a document's first line:
+    the text element whose role or placeholder is `title`, else the page's largest text
+    (the top-most of equals). The editor reports that text with the capture
+    (`EditorCapture.firstTitle`, user saves only); the shell trims it, joins its
+    whitespace, drops characters a file name cannot hold and keeps at most 60 characters
+    (`firstSaveStem`), and uses it as the save picker's `suggestedName`, the desktop save
+    dialog's name or the download's name. A page without text suggests the tab's
+    "Untitled …". Only the suggestion changes: the document is not renamed until the
+    file is written under the name the user chose. A document the user renamed (the tab,
+    File › Rename…, the document's own name) suggests that name; a document opened from
+    a file is saved under the file's own name. Tests: `the first save suggests the first
+page's title`, `a page without text suggests the untitled name`, `a renamed document's
+first save suggests its own name`, `an opened file is saved under its own name`, `the
+first save suggests the title in German and Chinese and a renamed document keeps its
+name` (`apps/web/tests/workspace-rename.test.ts`), `the suggested name is trimmed, on one
+line, without characters a file name cannot hold and at most 60 characters`
+    (`apps/web/tests/doc-name.test.ts`), `the first page's title is its title element,
+else its largest text, else the top-most` (`packages/artboard/src/utils/first-title.test.ts`).
 
   - **Page title and tooltip** (owner decision, 2026-11-10). The browser's title is
     "_name_ · GladOffice _Kind_", after a "• " while unsaved; Home keeps the app's own
@@ -1432,7 +1478,8 @@ before showing labels` (`apps/web/tests/components/template-shelf.test.ts`),
     (`#/templates/<id>`), named after the template and marked as opening a dialog; it has no hover caption and no separate
     preview button. A plain click on it, or Enter or Space on it, opens the template's preview
     (every page, its facts and **Use this template**); only Use this
-    template opens the template as a new design. The card consumes its activation
+    template opens the template as a new design, named "Untitled …" of the template's kind,
+    never after the template (Header › Tabs › Names never come from a template). The card consumes its activation
     key so the same Enter cannot also choose Use this template in the new preview.
     The preview takes keyboard focus while open and returns it when closed;
     a later Enter in the preview still uses the template. Acceptance: `the preview

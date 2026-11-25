@@ -40,6 +40,7 @@ export {
   closeAllTabs,
   retryTab,
   createTab,
+  createTemplateTab,
   downloadCaption,
 } from './workspace/tabs'
 export { type EditorModule, mountInPage } from './workspace/editor'

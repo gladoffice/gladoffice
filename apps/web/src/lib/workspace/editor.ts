@@ -47,7 +47,8 @@ import { captureEditor } from '../../capture-editor'
 import { focusWithoutRing } from '../../focus-guard'
 import { createEditorAgentEndpoint } from '../../agent-endpoint'
 import { currentLang, t } from '../../i18n/runtime.svelte'
-import { editorKinds, fileKind, isViewer, kindForFile } from '../../file-kind'
+import { editorKinds, fileKind, isViewer, kindForFile, tileKind } from '../../file-kind'
+import type { ShellKey } from '../../i18n/en'
 import { errorDetails } from '@gladoffice/platform/error-report'
 import { errorDetailsCopied } from '../bug-report'
 import { messageForError } from '../error-message'
@@ -169,6 +170,15 @@ function receive(tab: Tab, data: EditorToShell): void {
     const created = createTab(kind, data.file, undefined, !data.background)
     // A derived copy exists nowhere yet: closing it asks to save (a viewer never edits it).
     if (data.file && !isViewer(kind)) created.dirty = true
+    // a template's New file: "Untitled …" of its kind, as a new document from Home
+    // (shell.md, Names never come from a template); its first save asks where
+    if (data.file && data.untitled) {
+      created.title = t(`untitled_${tileKind(kind, created.docKind)}` as ShellKey)
+      created.named = false
+      created.fromFile = false
+      created.openedAs = undefined
+      created.saveAsFirst = true
+    }
   } else if (data.type === 'open-linked' || data.type === 'linked-saved') {
     void linkedTabs().then((linked) => linked.receive(tab, data))
   } else if (data.type === 'compare-formats') {
@@ -308,7 +318,8 @@ function initialize(tab: Tab, port: MessagePort): void {
       lang: currentLang(),
       ...(tab.template && !tab.file ? { template: tab.template } : {}),
       ...(tab.template && tab.templateLang && !tab.file ? { templateLang: tab.templateLang } : {}),
-      ...(tab.blank && !tab.file && !tab.template ? { blank: tab.blank } : {}),
+      // a template's tab: the blank's name is the document's (shell.md, Names never come…)
+      ...(tab.blank && !tab.file ? { blank: tab.blank } : {}),
       ...(tab.sources?.length && !tab.file ? { sources: tab.sources } : {}),
       ai: ai.available,
       aiPictures: ai.pictures,
@@ -456,6 +467,7 @@ export async function mountInPage(
           kind: tab.kind,
           file,
           ...(options?.background ? { background: true } : {}),
+          ...(options?.untitled ? { untitled: true } : {}),
         }),
       // the SVG Vector editor's Assets button (svg-editor.md, SVG assets)
       ...(tab.kind === 'svg' ? { pickSvgAsset: () => pickSvgAsset(tab.id) } : {}),

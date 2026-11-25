@@ -240,7 +240,8 @@ describe('mountEditor', () => {
     handle.dispose()
   })
 
-  it('an untitled design that takes a template in place reports its name as a real one', async () => {
+  it('an untitled design that takes a template in place keeps its name', async () => {
+    // docs/spec/shell.md, Names never come from a template (owner decision, 2026-11-25)
     const template: Template = {
       id: 'sewn-moments',
       name: 'Six Moments Sewn',
@@ -258,24 +259,68 @@ describe('mountEditor', () => {
       load: async () => template,
     }
     // through the template library the Templates panel opened
-    const ctx = context({ blank: { width: 800, height: 600, name: 'Untitled design' }, templates })
+    const ctx = context({
+      blank: { width: 800, height: 600, name: 'Unbenanntes Design' },
+      templates,
+    })
     const handle = await mountEditor(container(), ctx)
     // a blank's own name is no real name: the shell keeps its "Untitled …"
-    expect(ctx.onTitle).toHaveBeenLastCalledWith('Untitled design')
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('Unbenanntes Design')
     await handle.insertLibraryItem!({ library: 'templates', id: template.id, lang: 'en' })
     flushSync()
-    expect(editor.doc.name).toBe('Six Moments Sewn')
-    expect(ctx.onTitle).toHaveBeenLastCalledWith('Six Moments Sewn', true)
+    expect(editor.doc.pages[0]!.elements.map((e) => (e as { text?: string }).text)).toEqual([
+      'Sewn',
+    ])
+    expect(editor.doc.name).toBe('Unbenanntes Design')
+    expect(ctx.onTitle).not.toHaveBeenCalledWith('Six Moments Sewn', true)
     handle.dispose()
 
     // through a Templates panel tile (the same path)
-    const tile = context({ blank: { width: 800, height: 600, name: 'Untitled design' }, templates })
+    const tile = context({
+      blank: { width: 800, height: 600, name: 'Unbenanntes Design' },
+      templates,
+    })
     const again = await mountEditor(container(), tile)
     const { useLibraryTemplate } = await import('./components/panels/templates')
     await useLibraryTemplate(template, templates.load)
     flushSync()
-    expect(tile.onTitle).toHaveBeenLastCalledWith('Six Moments Sewn', true)
+    expect(editor.doc.name).toBe('Unbenanntes Design')
+    expect(tile.onTitle).toHaveBeenLastCalledWith('Unbenanntes Design')
     again.dispose()
+  })
+
+  it('a document made from a template keeps the untitled name', async () => {
+    // docs/spec/shell.md, Names never come from a template: the shell's "Untitled …" of the
+    // template's kind comes as the blank's name
+    const template: Template = {
+      id: 'deck-t',
+      name: 'Pitch template',
+      category: 'presentation',
+      tags: [],
+      width: 1920,
+      height: 1080,
+      palette: ['#000'],
+      pages: [{ id: 'p1', background: '#fff', elements: [createText({ text: 'Pitch' })] }],
+    }
+    const templates = {
+      index: [template],
+      loadCategory: async () => [template],
+      load: async () => template,
+    }
+    const ctx = context({
+      template: 'deck-t',
+      templates,
+      blank: { width: 1920, height: 1080, name: '未命名演示文稿' },
+    })
+    const handle = await mountEditor(container(), ctx)
+    expect(editor.doc.name).toBe('未命名演示文稿')
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('未命名演示文稿')
+    // the first save brings the first page's title for the shell's suggestion
+    const saved = await handle.save()
+    expect(saved).toMatchObject({ name: '未命名演示文稿.glad', firstTitle: 'Pitch' })
+    // a recovery capture does not
+    expect(await handle.save({ background: true })).not.toHaveProperty('firstTitle')
+    handle.dispose()
   })
 
   it('creates a design from a template id', async () => {
@@ -297,7 +342,8 @@ describe('mountEditor', () => {
     const handle = await mountEditor(container(), ctx)
     // the library applies a translation for the reader's language when it has one
     expect(load).toHaveBeenCalledWith('poster-x', 'en')
-    expect(ctx.onTitle).toHaveBeenLastCalledWith('Sale poster')
+    // never the template's name (docs/spec/shell.md, Names never come from a template)
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('Untitled design')
     expect(editor.doc.width).toBe(300)
     // a copy: new ids, the template data stays untouched
     expect(editor.doc.pages[0].id).not.toBe('p1')
@@ -352,7 +398,9 @@ describe('mountEditor', () => {
     const handle = await mountEditor(container(), ctx)
     // the template's language, not the interface's (docs/spec/shell.md, Preview language)
     expect(load).toHaveBeenCalledWith('poster-y', 'fr')
-    expect(ctx.onTitle).toHaveBeenLastCalledWith('Affiche')
+    expect(editor.doc.pages[0]!.elements.map((e) => (e as { text?: string }).text)).toEqual([
+      'SOLDES',
+    ])
     handle.dispose()
   })
 

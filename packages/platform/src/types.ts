@@ -130,8 +130,10 @@ export interface EditorContext {
   /**
    * Open a new, unsaved document the editor derived from this one (e.g. a resized copy).
    * `background`: an AI output opens without taking the user away from the conversation.
+   * `untitled`: a new document that is "Untitled …" of its kind, never the file's name (a
+   * template's New file; docs/spec/shell.md, Names never come from a template).
    */
-  openNew?(file: OfficeFile, options?: { background?: boolean }): void
+  openNew?(file: OfficeFile, options?: { background?: boolean; untitled?: boolean }): void
   /**
    * Whether the shell opens a file of this name and type in one of its editors or viewers,
    * judged without its bytes (an archive entry or an email attachment offers Open only then).
@@ -285,6 +287,12 @@ export interface EditorCapture extends OfficeFile {
    * show once the file is written; the editor's own status may not outlive the save.
    */
   notices?: string[]
+  /**
+   * A user save of a Slides, Design, Website & App or Video document: its first page's
+   * title text, which the shell suggests as the name while the document still has its
+   * default one (docs/spec/shell.md, First save suggests the first page's title).
+   */
+  firstTitle?: string
 }
 
 /** A file type an editor can write on Save As (docs/spec/shell.md, Save as type). */

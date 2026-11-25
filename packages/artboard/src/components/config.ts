@@ -47,9 +47,14 @@ export interface EditorConfig {
   openLibrary?: (library: LibraryId, options?: LibraryOpenOptions) => void
   /**
    * open a brand-new document the editor derived from the open one (e.g. "create
-   * resized copies"). The copies feature is hidden when absent.
+   * resized copies"). The copies feature is hidden when absent. `untitled`: a template's
+   * New file, which the shell names "Untitled …" of its kind (shell.md, Names never come
+   * from a template).
    */
-  onCreateDocument?: (doc: ArtboardDocument) => void | Promise<void>
+  onCreateDocument?: (
+    doc: ArtboardDocument,
+    options?: { untitled?: boolean },
+  ) => void | Promise<void>
   /**
    * ask the user's AI provider (Website & App "Generate semantic code"); the button is
    * hidden without it, and by the host's AI gate until a provider is configured

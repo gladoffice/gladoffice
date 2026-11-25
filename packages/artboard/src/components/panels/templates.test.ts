@@ -114,6 +114,32 @@ it('a deck with content is asked whether to keep it', async () => {
   ])
 })
 
+it('replacing the whole design keeps the name', async () => {
+  // docs/spec/shell.md, Names never come from a template (owner decision, 2026-11-25)
+  for (const choice of ['keep', 'keep-page', 'design'] as const) {
+    const doc = deckWithContent()
+    editor.mapDocument((d) => void (d.name = 'Board meeting'), { noHistory: true })
+    const applying = chooseAndApply({ ...presentation(), name: 'Pitch template' })
+    finishDialog(choice)
+    await applying
+    expect(editor.doc.name).toBe('Board meeting')
+    expect(editor.doc).not.toBe(doc)
+  }
+  // an empty untitled deck takes the template whole without asking, and its name stays
+  editor.loadDoc({
+    ...createDocument({ width: 1920, height: 1080, name: 'Unbenannte Präsentation' }),
+    kind: 'deck',
+  })
+  editor.untitledName = 'Unbenannte Präsentation'
+  await chooseAndApply({ ...presentation(), name: 'Pitch template' })
+  expect(editor.doc.pages[0]!.elements.map((e) => (e.type === 'text' ? e.text : ''))).toEqual([
+    'Sample title',
+    'Sample body',
+  ])
+  expect(editor.doc.name).toBe('Unbenannte Präsentation')
+  editor.untitledName = 'Untitled design'
+})
+
 it('applying a template is one undo step', async () => {
   const doc = deckWithContent()
   const before = editor.doc
@@ -437,7 +463,11 @@ it('New file opens the template as a new document and leaves this one unchanged'
   designWithContent()
   const before = editor.doc
   const opened: ArtboardDocument[] = []
-  const applying = chooseAndApply(posterTemplate(), undefined, (doc) => void opened.push(doc))
+  const options: unknown[] = []
+  const applying = chooseAndApply(posterTemplate(), undefined, (doc, open) => {
+    opened.push(doc)
+    options.push(open)
+  })
   const ids = overlays.dialog?.choices.map((c) => c.id) ?? []
   // right below the choice that replaces the whole design
   expect(ids.slice(-2)).toEqual(['design', 'new'])
@@ -448,6 +478,9 @@ it('New file opens the template as a new document and leaves this one unchanged'
   expect(opened).toHaveLength(1)
   expect(opened[0]!.template).toBe(posterTemplate().id)
   expect(opened[0]!.pages[0]!.background).toBe('#fdf6e3')
+  // "Untitled …", never the template's name (docs/spec/shell.md, Names never come from a template)
+  expect(opened[0]!.name).toBe(editor.untitledName)
+  expect(options).toEqual([{ untitled: true }])
 
   // in a deck, below the deck's whole-replace choice; without a host, no New file
   const deck = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }

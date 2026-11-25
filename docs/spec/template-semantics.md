@@ -1246,7 +1246,10 @@ Website & App share it.
   App, Video) the dialog's last choice, directly below the one that replaces the whole
   document, opens the template as a new document in a new tab, as New from template makes
   it (`docFromTemplate`, through the host's `openNew`), in the language chosen in the
-  dialog; the open document is left as it is. A video template's library music is
+  dialog; the open document is left as it is. The new tab is "Untitled …" of its kind,
+  never the template's name, and its first save suggests its first page's title
+  (shell.md, Names never come from a template; owner decision, 2026-11-25). Applying a
+  template in any of these ways never renames the document. A video template's library music is
   rendered into the new file first. Without a host that opens new documents the choice
   is not offered. Tests: `New file opens the template as a new document and leaves this
 one unchanged` (`packages/artboard/src/components/panels/templates.test.ts`).

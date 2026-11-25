@@ -139,14 +139,19 @@ test('a sound effects library sound inserts into a slide', async ({ page }) => {
   await expect(elements(frame, 'media')).toHaveCount(0)
 })
 
-test('a template chosen for an empty design applies in place', async ({ page }) => {
+test('a template chosen for an empty design applies in place and keeps the untitled name', async ({
+  page,
+}) => {
   const frame = await newDesign(page, 'New Design')
+  const title = (await page.locator('.tab[aria-selected="true"] .tab-title').textContent())!
   await openTemplateLibrary(frame)
   const name = await useFirstTemplate(page)
   // no question: the editor takes the template whole, as its Templates panel does
   await expect(page.locator('#library-use-dialog')).toBeHidden()
   await expect(page.locator('.tab')).toHaveCount(1)
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText(name)
+  // never the template's name (docs/spec/shell.md, Names never come from a template)
+  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(title)
+  expect(title).not.toBe(name)
   await editor(page, 'design')
 })
 
