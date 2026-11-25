@@ -1362,7 +1362,10 @@ unavailable, needing a browser, naming Chrome`. (`packages/cli/tests/office-page
 module per editor importing shared chunks`, `office pages leave out pdf.js, other languages'
 hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs` (the CLI decodes a `.gladdoc` to docx and a `.gladsheet` to xlsx before the page opens it), `the Sheets engine worker on the office page is the engine without its save tasks` (the page opens an xlsx and exports its PDF: the CSV open, the save plan and the Office compatibility repair that Sheets runs in its engine worker are modules that refuse there), `office pages ship each metric-compatible face once, as
 WOFF2`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay
-within 21 MB`.
+within 21.5 MB` (21 MB until 2026-11-25; owner decision: +13 KB from Document properties
+Info (doc-info read/write), which the page may need for PDF metadata; stubbing risks
+silently dropping Info; npm download size impact negligible. Further growth must first find
+savings, not another raise).
 
 #### SVG drawings (`exports/svg-routes.ts`; agent Alpha pack, 2026-11-18)
 
