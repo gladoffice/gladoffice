@@ -30,6 +30,7 @@ import {
   ENGINE_GZIP,
   FIRST_OPEN_MS,
   middleClickOpeningErrors,
+  packageFolderOpeningErrors,
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
   preloadErrors,
@@ -189,6 +190,23 @@ test('Sheets first open excludes the shape gallery and draw mode', () => {
     }
     assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
   }
+})
+
+test('the package-folder code is in no first open', () => {
+  const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
+  const preload = { opening: { email: ['assets/index-ab12.js'] } }
+  assert.deepEqual(
+    packageFolderOpeningErrors(preload, report('packages/platform/src/platform.ts')),
+    [],
+  )
+  for (const module of [
+    'packages/platform/src/package-folder.ts',
+    'packages/platform/src/tauri-folder.ts',
+  ])
+    assert.match(
+      packageFolderOpeningErrors(preload, report(module)).join(),
+      /email first open holds the package-folder code/,
+    )
 })
 
 test('the middle-click chunk is in no first open', () => {

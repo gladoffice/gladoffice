@@ -3,8 +3,7 @@
 // paragraph the editor regenerates takes the w14:paraId of the paragraph it replaces, as long as
 // no other paragraph of the saved body has that id, and a save gives every body paragraph
 // without one a new id, as Word does.
-import { sha256 } from '@noble/hashes/sha2.js'
-import { bytesToHex } from '@noble/hashes/utils.js'
+import { loadSha256Hex } from './sha256-hex'
 
 const PARA_ID = /^<w:p\b[^>]*?\sw14:paraId="([0-9A-Fa-f]{8})"/
 const W14_URI = 'http://schemas.microsoft.com/office/word/2010/wordml'
@@ -64,7 +63,11 @@ function declareW14(xml: string): string {
  * digits, above 0 and below 0x80000000, unique among the part's ids and `reserved` (the
  * comments'). Each is derived from the paragraph's place and XML, so a save is repeatable.
  */
-export function assignParaIds(documentXml: string, reserved: Iterable<string> = []): string {
+export async function assignParaIds(
+  documentXml: string,
+  reserved: Iterable<string> = [],
+): Promise<string> {
+  const sha256Hex = await loadSha256Hex()
   const used = new Set<string>([...reserved].map((id) => id.toUpperCase()))
   for (const m of documentXml.matchAll(/\sw14:paraId="([0-9A-Fa-f]{8})"/g))
     used.add(m[1]!.toUpperCase())
@@ -79,7 +82,7 @@ export function assignParaIds(documentXml: string, reserved: Iterable<string> = 
     let seed = `${n}|${tag}`
     let id = ''
     do {
-      seed = bytesToHex(sha256(new TextEncoder().encode(seed)))
+      seed = sha256Hex(new TextEncoder().encode(seed))
       id = (parseInt(seed.slice(0, 8), 16) & 0x7fffffff).toString(16).toUpperCase().padStart(8, '0')
     } while (id === '00000000' || used.has(id))
     used.add(id)
