@@ -14,16 +14,11 @@ import {
   flaglessPattern,
   gladSchema,
 } from '../../../packages/artboard/src/export/glad-schema'
-<<<<<<< HEAD
-=======
 import {
   gladJsonEntries,
   readGladEntries,
   writeGlad,
 } from '@gladoffice/artboard/export/glad-package'
-import { checkDesign } from '../../../packages/artboard/src/agent/validate'
-import { SHAPES } from '../../../packages/artboard/src/data/shapes'
->>>>>>> feat/glad6-web
 import { docKindFor } from '../../../packages/artboard/src/utils/pages'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
