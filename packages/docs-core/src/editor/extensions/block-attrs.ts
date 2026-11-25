@@ -151,6 +151,9 @@ export function isSpaceOnlyParagraph(node: {
   return textOnly
 }
 
+/** a run of spaces or tabs only: Word ignores its size for the line (styles.css .doc-ws-run) */
+const WHITESPACE_RUN_RE = /^[ \t\u00a0\u3000]+$/
+
 /** Max explicit run size (half-points, plus size uniformity) when *every* text child declares one, else null.
  *  Any run inheriting the body size keeps the inherited strut (conservative: never shrinks a line Word would keep tall). */
 export function explicitStrutHalfPoints(node: {
@@ -163,8 +166,9 @@ export function explicitStrutHalfPoints(node: {
   node.descendants((child) => {
     if (inherited) return false
     if (!child.isText) return true
-    // space-only runs never size a line (Word probe 2026-09-11)
-    if (SPACE_ONLY_RE.test(child.text ?? '')) return false
+    // space- and tab-only runs never size a line (Word probe 2026-09-11; Word's PDF of
+    // prison-population-monthly-*: 12 pt tab runs leave 8 pt rows at 9.2 pt)
+    if (WHITESPACE_RUN_RE.test(child.text ?? '')) return false
     const sz = child.marks.find((m) => m.type.name === 'docTextStyle')?.attrs.sizeHalfPoints as
       number | null | undefined
     if (sz == null) inherited = true

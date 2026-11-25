@@ -272,6 +272,14 @@ Tests (`apps/docs/tests/merged-cell-clip.test.ts`):
 - `a merged cell over exact-height rows clips at their summed height`
 - `a merged cell spanning a row that is not exact grows as before`
 
+- **Tab-only runs do not size a line.** Like a run of spaces, a run holding only tabs leaves the
+  line height to the text around it, whatever its own font size (Word's PDF of
+  `prison-population-monthly-july-2013`: 8 pt rows between 12 pt tab runs are 9.2 pt lines, so
+  49 rows fit page 1; we drew 11 pt lines and needed six pages for Word's four). Checked against
+  the full 500-file Word run before it was kept (owner decision, 2026-11-25).
+
+Tests (`apps/docs/tests/paragraph-strut-size.test.ts`): `tab-only runs do not size the strut`
+
 ## 10. Tracked paragraph revisions in the Markup views
 
 Word opens a document with tracked changes in Simple Markup, which shows the text as if every

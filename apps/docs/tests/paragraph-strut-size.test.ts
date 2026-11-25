@@ -71,6 +71,19 @@ describe('paragraph strut font-size from run sizes', () => {
     editor.destroy()
   })
 
+  // prison-population-monthly-*: 8 pt text between 12 pt tab runs; Word's PDF rows are
+  // 9.2 pt lines, so a tab-only run sizes the line no more than a space run does
+  it('tab-only runs do not size the strut', () => {
+    const editor = editorWith([
+      {
+        type: 'docParagraph',
+        content: [sized('Bedford', 16), sized('\t', 24), sized('322', 16), sized('\t ', 24)],
+      },
+    ])
+    expect(pFontSize(editor)).toBe('8pt')
+    editor.destroy()
+  })
+
   // Word probe 2026-09-11: space runs never size a line (a 2pt, 4pt or 17pt
   // space paragraph measures exactly like an 11pt text line)
   it('space-only runs do not size the strut', () => {
