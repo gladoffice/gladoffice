@@ -6,14 +6,7 @@
 import type { EngineTaskContext } from '@gladoffice/xlsx-wasm'
 import type { ArchiveEntry, BytesEntry, CsvOpenResult, SheetRows } from '@gladoffice/xlsx-wasm'
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
-
-/** Hex SHA-256 of the bytes, the workbook's identity in the controller. */
-export async function sha256Hex(bytes: Uint8Array): Promise<string> {
-  const digest = new Uint8Array(
-    await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>),
-  )
-  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')
-}
+import { sha256Hex } from './sha256'
 
 /** How a text file opens: its kind, its sheet's name and the UI language's legacy charset. */
 export interface TextOpenOptions {
