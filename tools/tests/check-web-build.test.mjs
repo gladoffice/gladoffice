@@ -179,6 +179,18 @@ test('Sheets first open excludes the workbook visuals', () => {
   assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
 })
 
+test('Sheets first open excludes the shape gallery and draw mode', () => {
+  for (const module of ['apps/sheets/src/renderer/shape-draw.ts', 'packages/ui/src/shape-library.ts']) {
+    const build = {
+      ...report([]),
+      firstOpen: { sheets: ['assets/sheets.js'] },
+      sizes: [{ file: 'assets/sheets.js', brotli: 1024 }],
+      modules: { 'assets/sheets.js': [module] },
+    }
+    assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
+  }
+})
+
 test('the middle-click chunk is in no first open', () => {
   assert.deepEqual(
     middleClickOpeningErrors({ opening: { image: ['assets/FileMenu-ab12CD34.js'] } }),
@@ -260,6 +272,7 @@ test('Docs first open holds none of the parts it loads on use', () => {
     'apps/docs/src/web-svelte/FontDialog.svelte',
     'apps/docs/src/web-svelte/NavigationPane.svelte',
     'node_modules/react/index.js',
+    'node_modules/marked/lib/marked.esm.js',
     'packages/pptx-engine/src/generate.ts',
     'packages/templates/scripts/detect-lang.mjs',
   ])
@@ -328,6 +341,20 @@ test('Docs first open excludes the font subsetter and its WASM', () => {
   assert.match(checkModuleGraph(build).join(), /font subsetter entered Docs first open/)
   build.firstOpen.docs = ['assets/docs.js']
   build.modules['assets/docs.js'] = ['apps/docs/src/web/mount.ts']
+  assert.deepEqual(checkModuleGraph(build), [])
+})
+
+test('Docs first open excludes the SHA-256 code of a save', () => {
+  const build = {
+    ...report([]),
+    firstOpen: { docs: ['assets/docs.js', 'assets/sha2.js'] },
+    modules: {
+      'assets/docs.js': ['apps/docs/src/web/mount.ts'],
+      'assets/sha2.js': ['node_modules/@noble/hashes/utils.js', 'node_modules/@noble/hashes/sha2.js'],
+    },
+  }
+  assert.match(checkModuleGraph(build).join(), /SHA-256 code of a save entered Docs first open/)
+  build.firstOpen.docs = ['assets/docs.js']
   assert.deepEqual(checkModuleGraph(build), [])
 })
 

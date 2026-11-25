@@ -42,17 +42,17 @@ export function slidesCssErrors(preload, sizeOf) {
 /**
  * What Docs loads on use, never at its opening (editors.md, Docs, First open; quality.md,
  * Budgets): the picture decoders, the ribbon tabs but Home, the dialogs, the side panels,
- * React, the pptx writer and the language detector of the exports.
+ * React, the Markdown parser of a paste, the pptx writer and the language detector of the exports.
  */
 const docsOnUse =
-  /packages\/docx-engine\/src\/(?:metafile|tiff)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\/|apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab|Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel)\.svelte$|node_modules\/react\/|packages\/pptx-engine\/src\/generate\.ts$|packages\/(?:templates\/scripts|artboard\/src\/template-rules)\/detect-lang\.mjs$/
+  /packages\/docx-engine\/src\/(?:metafile|tiff)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\/|apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab|Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel)\.svelte$|node_modules\/(?:react|marked)\/|packages\/pptx-engine\/src\/generate\.ts$|packages\/(?:templates\/scripts|artboard\/src\/template-rules)\/detect-lang\.mjs$/
 
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
 const docsOtherLanguage =
   /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
 
 const sheetsDeferred =
-  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|apps\/sheets\/src\/renderer\/(?:plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|print-html|print-visuals|table-export|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
+  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|packages\/ui\/src\/shape-library\.ts$|apps\/sheets\/src\/renderer\/(?:shape-draw|plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|print-html|print-visuals|table-export|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /**
  * Each static-assets Worker's folder (`dist`, `dist-styles`, `dist-knowledge`): Cloudflare
@@ -131,6 +131,8 @@ export function checkModuleGraph(report) {
         errors.push(`A part Docs loads on use entered Docs first open: ${id}`)
       if (path.endsWith('packages/pdf-text/src/subset.ts'))
         errors.push(`The font subsetter entered Docs first open: ${id}`)
+      if (path.endsWith('node_modules/@noble/hashes/sha2.js'))
+        errors.push(`The SHA-256 code of a save entered Docs first open: ${id}`)
     }
   }
   for (const [chunk, modules] of Object.entries(report.modules)) {

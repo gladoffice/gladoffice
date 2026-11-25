@@ -46,9 +46,9 @@ describe('inline equation paste', () => {
     expect(attrs?.omml).toBe('')
   })
 
-  it('Docs Markdown paste ignores inline equation markup carried by inline HTML', () => {
+  it('Docs Markdown paste ignores inline equation markup carried by inline HTML', async () => {
     const target = editor()
-    const html = markdownPasteHtml(
+    const html = await markdownPasteHtml(
       `# Title\n\nText <span data-inline-math="1" mathml="${payload}">x</span>\n`,
     )
     expect(html).toBeTruthy()

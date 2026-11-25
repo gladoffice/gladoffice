@@ -40,29 +40,29 @@ describe('looksLikeMarkdown', () => {
 })
 
 describe('markdownPasteHtml', () => {
-  it('converts headings, emphasis, lists, and code fences', () => {
-    const html = markdownPasteHtml('## Title\n\nSome **bold** text.\n\n- one\n- two')
+  it('converts headings, emphasis, lists, and code fences', async () => {
+    const html = await markdownPasteHtml('## Title\n\nSome **bold** text.\n\n- one\n- two')
     expect(html).toContain('<h2>')
     expect(html).toContain('<strong>bold</strong>')
     expect(html).toContain('<ul>')
     expect(html).toContain('<li>one</li>')
-    const fenced = markdownPasteHtml('```\nlet x = 1\n```')
+    const fenced = await markdownPasteHtml('```\nlet x = 1\n```')
     expect(fenced).toContain('<pre><code>')
   })
 
-  it('normalizes Windows line endings before conversion', () => {
-    const html = markdownPasteHtml('# A\r\n\r\n- x\r\n- y')
+  it('normalizes Windows line endings before conversion', async () => {
+    const html = await markdownPasteHtml('# A\r\n\r\n- x\r\n- y')
     expect(html).toContain('<h1>')
     expect(html).toContain('<li>y</li>')
   })
 
-  it('returns null for plain prose so the literal paste path runs', () => {
-    expect(markdownPasteHtml('Just an ordinary sentence.')).toBeNull()
-    expect(markdownPasteHtml('Line one.\nLine two.')).toBeNull()
+  it('returns null for plain prose so the literal paste path runs', async () => {
+    expect(await markdownPasteHtml('Just an ordinary sentence.')).toBeNull()
+    expect(await markdownPasteHtml('Line one.\nLine two.')).toBeNull()
   })
 
-  it('converts GFM tables', () => {
-    const html = markdownPasteHtml('| A | B |\n| --- | --- |\n| 1 | 2 |')
+  it('converts GFM tables', async () => {
+    const html = await markdownPasteHtml('| A | B |\n| --- | --- |\n| 1 | 2 |')
     expect(html).toContain('<table>')
     expect(html).toContain('<td>1</td>')
   })
@@ -76,7 +76,7 @@ describe('markdownPasteHtmlOffThread', () => {
       '# A\r\n\r\n- x\r\n- y',
       'Just an ordinary sentence.',
     ])
-      expect(await markdownPasteHtmlOffThread(text)).toBe(markdownPasteHtml(text))
+      expect(await markdownPasteHtmlOffThread(text)).toBe(await markdownPasteHtml(text))
   })
 
   it('a paste over the limits stays literal text', async () => {
