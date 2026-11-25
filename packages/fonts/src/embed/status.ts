@@ -15,7 +15,7 @@ import {
 } from '../device'
 import { deviceFaceFile, hasNativeFontReader } from '../device-faces'
 import { HOSTED, MATH_FAMILY } from '../hosted'
-import { metricCompatible } from '../metric-compatible'
+import { substituteFor } from '../substitution'
 import { isGenericFamily } from '../picker'
 
 /**
@@ -41,9 +41,16 @@ const ORDER: readonly EmbedStatus[] = [
 const OFFICE_STAND_INS =
   /^(aptos|calibri|cambria|segoe ui|consolas|century gothic|verdana|tahoma|georgia|garamond|trebuchet ms|impact|lucida handwriting|berlin sans fb|palatino linotype|book antiqua)\b/
 
-/** An Office family drawn with a stand-in, never embedded under its own name. */
+/**
+ * An Office family drawn with a stand-in, never embedded under its own name: a
+ * metric-compatible face (the substitution notice's `sameWidths`, fonts.md), or one of
+ * the stand-ins above. Asked only for a family this device does not hold.
+ */
 function officeStandIn(family: string): boolean {
-  return !!metricCompatible(family) || OFFICE_STAND_INS.test(normaliseName(family))
+  return (
+    !!substituteFor(family, { own: () => false })?.sameWidths ||
+    OFFICE_STAND_INS.test(normaliseName(family))
+  )
 }
 
 /** Generic CSS families, emoji fonts and math fonts: never listed, never embedded. */
