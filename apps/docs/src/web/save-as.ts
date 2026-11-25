@@ -28,6 +28,7 @@ const extensions: Record<DocsFormat, string[]> = {
   doc: ['doc'],
   odt: ['odt'],
   rtf: ['rtf'],
+  gladdoc: ['gladdoc'],
   txt: ['txt'],
   md: ['md', 'markdown'],
   html: ['html', 'htm'],
@@ -37,6 +38,7 @@ const order: DocsFormat[] = [
   'docm',
   'dotx',
   'dotm',
+  'gladdoc',
   'doc',
   'odt',
   'rtf',
@@ -44,11 +46,14 @@ const order: DocsFormat[] = [
   'md',
   'html',
 ]
+/** Save as type's folder form of `.gladdoc`, encoded as `gladdoc` (docs/spec/gladdoc.md) */
+export const GLADDOC_FOLDER = 'gladdoc_folder'
 const textFormats = new Set<DocsFormat>(['txt', 'md', 'html'])
 const macroFormats = new Set<DocsFormat>(['docm', 'dotm'])
 
 /**
- * The Save As list of a document in `source`: the four Word families always, the
+ * The Save As list of a document in `source`: the four Word families and `.gladdoc` (a
+ * file, and a folder where the shell can write one: docs/spec/gladdoc.md) always, the
  * converter formats while the converter can write them, and the text formats, which
  * are copies unless they are the source's own.
  */
@@ -58,7 +63,7 @@ export function docsSaveFormats(
 ): SaveFormat[] {
   return order
     .filter((format) => !isDocsLegacy(format) || format === source || options.canExport?.(format))
-    .map((format) => {
+    .flatMap((format): SaveFormat[] => {
       const notice =
         format === source
           ? undefined
@@ -69,15 +74,24 @@ export function docsSaveFormats(
               : options.macros && !macroFormats.has(format)
                 ? 'macros'
                 : undefined
-      return {
+      // a converter or text type drops the macros too: its own notice, then the macros
+      // caution (docs/spec/conversions.md, 11)
+      const alsoMacros =
+        options.macros && (notice === 'lossy' || notice === 'converter') && format !== source
+      const entry: SaveFormat = {
         id: format,
         extensions: [...extensions[format]],
         mimeType: docsMimeType(format),
         ...(notice ? { notice } : {}),
+        ...(alsoMacros ? { macros: true as const } : {}),
         // a text type cannot hold the whole document: it is written as a copy and the tab
         // keeps its own (docs/spec/shell.md, Save as type › A lossy Save As writes a copy)
         ...(format !== source && textFormats.has(format) ? { export: true as const } : {}),
       }
+      // the same package as a folder; the shell offers it only where it can write folders
+      return format === 'gladdoc'
+        ? [entry, { ...entry, id: GLADDOC_FOLDER, extensions: ['gladdoc'], folder: true }]
+        : [entry]
     })
 }
 
@@ -95,7 +109,7 @@ export const DOCS_EXPORT_FORMATS: readonly (SaveFormat & { id: DocsExportFormat 
 /** The file name in another format: the known document extension is replaced. */
 export function savedName(name: string, format: DocsFormat): string {
   return (
-    name.replace(/\.(?:docx|docm|dotx|dotm|doc|odt|rtf|txt|md|markdown|html?)$/i, '') +
+    name.replace(/\.(?:docx|docm|dotx|dotm|gladdoc|doc|odt|rtf|txt|md|markdown|html?)$/i, '') +
     `.${extensions[format][0]}`
   )
 }
@@ -123,6 +137,11 @@ export async function encodeDocsAs(
   input: Pick<DocsEncodeInput, 'title'> & Partial<DocsEncodeInput>,
 ): Promise<DocsEncoded> {
   if (isDocsFamily(target)) return repackage(await input.docx!(), target)
+  if (target === 'gladdoc') {
+    // the codec loads only now (docs/spec/gladdoc.md)
+    const { docxToGladdocBytes } = await import('./gladdoc-format')
+    return { bytes: docxToGladdocBytes(await input.docx!()), diagnostics: [] }
+  }
   if (isDocsLegacy(target)) {
     const docx = await repackage(await input.docx!(), 'docx')
     const converted = await input.convert!(target, docx.bytes)
@@ -192,51 +211,28 @@ function plainText(document: JSONContent): DocsEncoded {
   }
 }
 
-const VBA_PROJECT = 'http://schemas.microsoft.com/office/2006/relationships/vbaProject'
-const VBA_CONTENT = 'application/vnd.ms-office.vbaProject'
-
 /**
  * A Word package as another family: the main content type changes, and a family
- * without macros loses the VBA project, its relationships and content types.
+ * without macros loses the VBA project, its relationships and content types (the one
+ * `dropMacros` Sheets and the CLI use too, docs/spec/gladsheet.md, Macros).
  */
-async function repackage(bytes: Uint8Array, target: DocsFamily): Promise<DocsEncoded> {
+async function repackage(source: Uint8Array, target: DocsFamily): Promise<DocsEncoded> {
+  const diagnostics: MarkdownDiagnostic[] = []
+  let bytes = source
+  if (!macroFormats.has(target)) {
+    const { dropMacros, hasMacros } = await import('@gladoffice/ooxml-repair')
+    if (hasMacros(source)) {
+      bytes = await dropMacros(source)
+      diagnostics.push({ code: 'macros-removed', path: 'word/vbaProject.bin', severity: 'warning' })
+    }
+  }
   const zip = await JSZip.loadAsync(bytes)
   const types = await xmlPart(zip, '[Content_Types].xml')
   const overrides = [...types.document.getElementsByTagNameNS('*', 'Override')]
   const main = overrides.find((node) => node.getAttribute('PartName') === '/word/document.xml')
   if (!main) throw new DocsFormatError('The document has no main part.', 'appDocsInvalidPackage')
-  let changed = main.getAttribute('ContentType') !== docsMainContentType(target)
+  const changed = main.getAttribute('ContentType') !== docsMainContentType(target)
   main.setAttribute('ContentType', docsMainContentType(target))
-  const diagnostics: MarkdownDiagnostic[] = []
-  // a package without document relationships has no VBA project to drop
-  if (!macroFormats.has(target) && zip.file('word/_rels/document.xml.rels')) {
-    const rels = await xmlPart(zip, 'word/_rels/document.xml.rels')
-    const removed = new Set<string>()
-    for (const relationship of [...rels.document.getElementsByTagNameNS('*', 'Relationship')]) {
-      if (relationship.getAttribute('Type') !== VBA_PROJECT) continue
-      const part = resolvePart('word/', relationship.getAttribute('Target') ?? '')
-      relationship.remove()
-      removed.add(part)
-      const partRels = part.replace(/([^/]+)$/, '_rels/$1.rels')
-      if (zip.file(partRels)) {
-        const nested = await xmlPart(zip, partRels)
-        for (const child of nested.document.getElementsByTagNameNS('*', 'Relationship'))
-          removed.add(resolvePart(part.replace(/[^/]+$/, ''), child.getAttribute('Target') ?? ''))
-        removed.add(partRels)
-      }
-    }
-    if (removed.size) {
-      changed = true
-      for (const part of removed) zip.remove(part)
-      for (const node of overrides)
-        if (removed.has((node.getAttribute('PartName') ?? '').replace(/^\//, ''))) node.remove()
-      const binaries = Object.keys(zip.files).some((name) => /\.bin$/i.test(name))
-      for (const node of [...types.document.getElementsByTagNameNS('*', 'Default')])
-        if (node.getAttribute('ContentType') === VBA_CONTENT && !binaries) node.remove()
-      zip.file('word/_rels/document.xml.rels', rels.serialize())
-      diagnostics.push({ code: 'macros-removed', path: 'word/vbaProject.bin', severity: 'warning' })
-    }
-  }
   if (!changed) return { bytes, diagnostics }
   zip.file('[Content_Types].xml', types.serialize())
   return {
@@ -259,14 +255,4 @@ async function xmlPart(zip: JSZip, path: string) {
     serialize: () =>
       prolog + new XMLSerializer().serializeToString(document).replace(/^<\?xml[^>]*\?>\s*/, ''),
   }
-}
-
-function resolvePart(base: string, target: string): string {
-  const parts = (target.startsWith('/') ? target.slice(1) : base + target).split('/')
-  const resolved: string[] = []
-  for (const part of parts) {
-    if (part === '..') resolved.pop()
-    else if (part && part !== '.') resolved.push(part)
-  }
-  return resolved.join('/')
 }

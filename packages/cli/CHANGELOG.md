@@ -29,6 +29,10 @@
 
 ### Added
 
+- Optimized SVG: `svg export --format optimized` and `convert`/`export` of an .svg `--to svg` write a smaller plain SVG through SVGO, without the editor model; `--svgo` (MCP `svgo` on `convert` and `export`) takes the Export dialog's options as JSON or a JSON file, and an unknown option is refused.
+- `docs read` lists each block's stable `id` (its `w14:paraId`), and every docs op takes `{ "id": "…" }` as a target; a save gives paragraphs without an id one.
+- `docs check` reports `fake_heading` (a bold or enlarged body line standing in for a heading) with a `setHeadingLevel` fix in `suggest` and the block's `blockId`; `sheet check` reports `mixed_types` and `text_numbers`.
+- `--fail-on error|warning|info` on every checker: exit code 5 when a finding reaches the level, `detail.fail_on` and `detail.failed` in the result.
 - MCP results carry the envelope as `structuredContent`; the envelope is always the first content block (a partial batch's summary follows it).
 - `capabilities.experimental.gladoffice = { api, features }` in MCP `initialize`; `api` and `features` in `gladoffice --version --json` and in `guide` without arguments.
 - `dry_run` (CLI `--dry-run`) on `slides_replace`, `design_apply_template` and `design_write`.
@@ -38,6 +42,10 @@
 - `tts` (MCP `tts`): speech from text to a WAV, with `--voice`, `--speed`, `--lang` and `--captions` (SRT, VTT or ASS); the `tts` op in `audio_apply` and `design_apply`.
 - Design ops: the `draw-on` animation effect; `duck` and `rate` on audio clips; caption `words` (`addCaption`, `setCaption`, `setCaptions` cues) and `setCaptionStyle` `readColor` / `unreadColor`; `setFilm.loudness`; `setNotes`.
 - The guide resource `gladoffice://guide/design/video-explainer`.
+- `.gladdoc`, a Word document kept in git: `convert <file.docx> --to gladdoc` (`--folder` for the folder form, MCP `convert.folder`) and back; `convert <file> <output>` takes the format from the output; `docs read`, `docs apply` and `docs check` take a `.gladdoc` file or folder; `gladdoc check` names each issue after a git merge.
+- `.gladsheet`, an Excel workbook kept in git: `convert <file.xlsx> --to gladsheet` (`--folder` for the folder form) and back (`--to xlsx`, formulas calculated by the engine); `sheet read`, `sheet apply` and `sheet check` (MCP `sheet_read`, `sheet_apply`, `sheet_check`) take a `.gladsheet` file or folder, and `apply` writes it back in its form with its row ids; `gladsheet check [--reviewed]` names each issue after a git merge, including the rows and formulas to review.
+- A `.gladsheet` made from an `.xlsm` keeps its macros: `convert` writes it to `.xlsm` with them and to `.xlsx` without them (`detail.macros_removed`); an `.xlsx` never holds a VBA project.
+- Macro-enabled files convert as their family's file: `.docm` to `docx` and every docx target, `.xlsm` to `xlsx` and every xlsx target, `.pptm` to `pptx` and every pptx target; `gladdoc` and `gladsheet` keep the macros, a `.gladdoc` with macros converts to `docm`, and every route that drops them says `detail.macros_removed` with the new warning `macros_removed`. Macros are never run.
 - The guide topic `video-recipes` (`guide design video-recipes`, MCP `guide("design", "video-recipes")`, the resource `gladoffice://guide/design/video-recipes`): the video recipes with numbers and the light field section, split from `video-motion`, which keeps the core rules.
 - Design ops on a video: `addLightField`, `setLightField` and `keyLightField` (the light field element: glowing strands, dust and glows in 3D, keyframed); the `video-motion` guide's Light fields section.
 - The warning `opacity_scale` when image `setLayer.opacity` (a percent) is between 0 and 1.

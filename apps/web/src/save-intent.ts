@@ -23,14 +23,19 @@ export function currentSaveFormat(
 }
 
 const token = /^[a-z0-9][a-z0-9+-]{0,15}$/
+/** a format id may also name a variant (`gladdoc_folder`) */
+const idToken = /^[a-z0-9][a-z0-9+_-]{0,23}$/
 const notices = new Set(['macros', 'lossy', 'converter'])
-/** An editor frame's format list, or undefined when any entry is malformed. */
-export function saveFormatList(value: unknown): SaveFormat[] | undefined {
+/**
+ * An editor frame's format list, or undefined when any entry is malformed. A folder format
+ * stays only where the platform can write folders (`folders`; docs/spec/gladdoc.md).
+ */
+export function saveFormatList(value: unknown, folders = false): SaveFormat[] | undefined {
   if (!Array.isArray(value) || !value.length || value.length > 32) return undefined
   const valid = value.every(
     (format: Partial<SaveFormat>) =>
       typeof format?.id === 'string' &&
-      token.test(format.id) &&
+      idToken.test(format.id) &&
       Array.isArray(format.extensions) &&
       format.extensions.length > 0 &&
       format.extensions.every(
@@ -38,15 +43,21 @@ export function saveFormatList(value: unknown): SaveFormat[] | undefined {
       ) &&
       typeof format.mimeType === 'string' &&
       (format.notice === undefined || notices.has(format.notice)) &&
-      (format.export === undefined || format.export === true),
+      (format.macros === undefined || format.macros === true) &&
+      (format.export === undefined || format.export === true) &&
+      (format.folder === undefined || format.folder === true),
   )
   return valid
-    ? value.map(({ id, extensions, mimeType, notice, export: copy }: SaveFormat) => ({
-        id,
-        extensions: [...extensions],
-        mimeType,
-        ...(notice ? { notice } : {}),
-        ...(copy ? { export: copy } : {}),
-      }))
+    ? value
+        .filter((format: SaveFormat) => folders || !format.folder)
+        .map(({ id, extensions, mimeType, notice, macros, export: copy, folder }: SaveFormat) => ({
+          id,
+          extensions: [...extensions],
+          mimeType,
+          ...(notice ? { notice } : {}),
+          ...(macros ? { macros } : {}),
+          ...(copy ? { export: copy } : {}),
+          ...(folder ? { folder } : {}),
+        }))
     : undefined
 }

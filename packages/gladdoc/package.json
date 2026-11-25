@@ -1,0 +1,28 @@
+{
+  "name": "@gladoffice/gladdoc",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "The .gladdoc codec: a Word package as git-friendly text (one block per line, ids, one file per entity) and back",
+  "exports": {
+    ".": "./src/index.ts",
+    "./sniff": "./src/sniff.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/gladformat": "*",
+    "@gladoffice/ooxml-repair": "*",
+    "@gladoffice/platform": "*"
+  },
+  "devDependencies": {
+    "@gladoffice/docs-core": "*",
+    "@gladoffice/docx-engine": "*",
+    "fflate": "^0.8.3",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

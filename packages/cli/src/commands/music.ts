@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { BATCH_OPTIONS } from '../batch'
 import type { CommandDef } from '../registry'
+import { FAIL_ON_OPTION } from '../check'
 import { LIBRARY_SORTS } from '@gladoffice/music-library/sort'
 
 export const MUSIC_STYLES = ['pop', 'ballad', 'ambient', 'piano'] as const
@@ -13,6 +14,7 @@ export const musicCommand: CommandDef = {
   usage:
     'music read <file.gladmusic> [--section id] [--timeline] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | music conform [file.gladmusic] --anchors <file|-> [--pulse s] [--tempo bpm] [--apply] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords "C G | Am F"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--tail] [--no-accompaniment] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]',
   options: [
+    FAIL_ON_OPTION,
     {
       name: 'section',
       value: 'id',

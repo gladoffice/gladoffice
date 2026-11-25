@@ -298,6 +298,8 @@ export async function saveTab(
       {
         saveAs: saveAs || tab.saveAsFirst || !!changedFormat,
         ...(target ? { extensions: target.extensions } : {}),
+        // a package written as a folder (docs/spec/gladdoc.md, Folder form)
+        ...(target?.folder ? { folder: true } : {}),
         onPick: () => choosing(true),
         onWrite: () => choosing(false),
       },

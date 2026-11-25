@@ -13,8 +13,8 @@
  * removed; a type, unit or exit code changed; a bound tightened; an input that becomes
  * required; an op that now needs the app. Additive (an "Added" line): anything new that
  * nothing has to send. A name moved to aliases (an op whose new name lists the old one, a
- * field the field aliases map) is neither. Exits 1 with the reasons when the CHANGELOG or
- * `api` does not say what the change needs.
+ * field the field aliases map) and a changed usage or description text are neither. Exits 1
+ * with the reasons when the CHANGELOG or `api` does not say what the change needs.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
@@ -111,7 +111,8 @@ export function classify(prev, next) {
       kind = change.to < change.from ? 'additive' : 'breaking'
     else if (leaf === 'maximum' || leaf === 'maxItems')
       kind = change.to > change.from ? 'additive' : 'breaking'
-    else if (leaf === 'group') kind = 'neutral'
+    // help text: a usage or description that names a new option is no change to a caller
+    else if (leaf === 'group' || leaf === 'usage' || leaf === 'description') kind = 'neutral'
     else kind = 'breaking'
     return { ...change, class: kind }
   })

@@ -440,6 +440,7 @@ export default {
   errorUnsupported: 'Ta przeglądarka nie obsługuje tej akcji.',
   errorWrongExtension:
     'Wybierz nazwę pliku kończącą się na .{extension}. Zmiana rozszerzenia nie konwertuje pliku.',
+  errorNotAPackage: '„{name}” nie jest folderem dokumentu GladOffice.',
   starFile: 'Oznacz „{name}” gwiazdką',
   unstarFile: 'Usuń gwiazdkę z „{name}”',
   removeRecent: 'Usuń „{name}” z listy',
@@ -630,6 +631,10 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'Zapis ABC (.abc)',
   saveFormat_glad: 'Projekt GladOffice (.glad)',
+  saveFormat_gladdoc: 'Dokument GladOffice (.gladdoc)',
+  saveFormat_gladdoc_folder: 'Folder dokumentu GladOffice (.gladdoc)',
+  saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
+  saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
   saveFormat_lottie: 'Animacja Lottie (.json)',
   saveFormat_dotlottie: 'Animacja dotLottie (.lottie)',
   saveFormat_svg_optimized: 'Zoptymalizowany obraz SVG (.svg)',
@@ -701,6 +706,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Historia wersji',
   versionHistoryMenu: 'Historia wersji…',
+  openFolderMenu: 'Otwórz folder…',
   versionsNone:
     'Nie ma jeszcze żadnych wersji. Przy każdym zapisie tego dokumentu jego wersja zostaje zachowana na tym urządzeniu.',
   versionPreview: 'Podgląd',

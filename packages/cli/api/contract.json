@@ -14,6 +14,7 @@
         "bitrate": "value",
         "bits": "value",
         "dry-run": "switch",
+        "fail-on": "value",
         "force": "switch",
         "format": "value",
         "labels": "switch",
@@ -45,6 +46,7 @@
         "dither": "switch",
         "end": "value",
         "exact": "switch",
+        "folder": "switch",
         "force": "switch",
         "fps": "value",
         "html-format": "value",
@@ -60,6 +62,7 @@
         "sheet": "value",
         "srt": "switch",
         "start": "value",
+        "svgo": "value",
         "time": "value",
         "to": "value"
       },
@@ -90,6 +93,7 @@
         "content": "value",
         "design-md": "value",
         "dry-run": "switch",
+        "fail-on": "value",
         "force": "switch",
         "kind": "value",
         "limit": "value",
@@ -112,6 +116,7 @@
         "author": "value",
         "comments": "switch",
         "dry-run": "switch",
+        "fail-on": "value",
         "fields": "switch",
         "force": "switch",
         "full": "switch",
@@ -156,6 +161,7 @@
         "dither": "switch",
         "end": "value",
         "exact": "switch",
+        "folder": "switch",
         "force": "switch",
         "fps": "value",
         "grid": "switch",
@@ -177,6 +183,7 @@
         "sheet": "value",
         "srt": "switch",
         "start": "value",
+        "svgo": "value",
         "tile": "value",
         "time": "value",
         "to": "value",
@@ -191,6 +198,18 @@
         "part": "value"
       },
       "usage": "font read <file> [--part <part>] [--offset n] [--limit n]"
+    },
+    "gladdoc": {
+      "options": {
+        "fail-on": "value"
+      },
+      "usage": "gladdoc check <file.gladdoc|folder> [--fail-on error|warning|info]"
+    },
+    "gladsheet": {
+      "options": {
+        "reviewed": "switch"
+      },
+      "usage": "gladsheet check <file.gladsheet|folder> [--reviewed]"
     },
     "guide": {
       "options": {
@@ -265,6 +284,7 @@
         "chords": "value",
         "dry-run": "switch",
         "end": "value",
+        "fail-on": "value",
         "force": "switch",
         "format": "value",
         "instrument": "value",
@@ -352,6 +372,7 @@
         "cells": "value",
         "cols": "value",
         "dry-run": "switch",
+        "fail-on": "value",
         "force": "switch",
         "formats": "switch",
         "max-rows": "value",
@@ -377,6 +398,7 @@
       "options": {
         "brief": "value",
         "dry-run": "switch",
+        "fail-on": "value",
         "force": "switch",
         "full": "switch",
         "layouts": "switch",
@@ -406,10 +428,11 @@
         "ops": "value",
         "out": "value",
         "scale": "value",
+        "svgo": "value",
         "time": "value",
         "width": "value"
       },
-      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|gif|mp4|webm|frames --out <file|folder> [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force]"
+      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force]"
     },
     "text": {
       "options": {
@@ -919,6 +942,7 @@
     "defined_name_broken",
     "empty-form",
     "empty_heading",
+    "fake_heading",
     "field_not_evaluated",
     "floating",
     "formula_error",
@@ -932,6 +956,7 @@
     "media_size",
     "missing_image",
     "missing_sheet_ref",
+    "mixed_types",
     "motion_camera_kinds",
     "motion_camera_repeat",
     "motion_crossfade",
@@ -975,6 +1000,7 @@
     "schema",
     "silent",
     "slur-open",
+    "text_numbers",
     "toc_stale",
     "trailing-silence",
     "triangles",
@@ -22693,6 +22719,9 @@
           },
           "type": "array"
         },
+        "folder": {
+          "type": "boolean"
+        },
         "force": {
           "type": "boolean"
         },
@@ -22734,6 +22763,9 @@
         },
         "srt": {
           "type": "boolean"
+        },
+        "svgo": {
+          "type": "string"
         },
         "to": {
           "type": "string"
@@ -24881,6 +24913,7 @@
     "images_missing",
     "lengthened",
     "lottie_export",
+    "macros_removed",
     "music_deviations",
     "music_missing",
     "native_host_failed",

@@ -447,6 +447,10 @@ export const zh = {
   appOpened: '已打开{name}——单元格编辑用 ⌘S保存回文件。',
   appOpenFailed: '无法打开工作簿。',
   appCsvCut: '仅打开了此文件的一部分：每个工作表最多容纳1,048,576行和16,384列。',
+  appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetReview:
+    'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
+  appGladsheetReviewMore: '{cells} and {n} more',
   appPageSetupNeedsFile: '请先打开XLSX文件——页面设置会保存进文件。',
   appPageSetupRecorded: '{note}——⌘S保存。',
   appOrientationPortrait: '打印方向：纵向',

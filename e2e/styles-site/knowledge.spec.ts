@@ -513,11 +513,13 @@ test('the formats index filters by name, extension and category', async ({ page,
   const shown = page.locator('.rel li:visible')
   const all = await page.locator('.rel li').count()
   await expect(shown).toHaveCount(all)
-  // by extension, with another spelling and a dot
+  // by extension, with another spelling and a dot: JPG by its spelling `jpeg`, and JPEG XL,
+  // whose name holds the word
   await search.fill('.jpeg')
-  await expect(shown).toHaveCount(1)
-  await expect(shown.first().locator('a')).toHaveAttribute('href', '/formats/jpg')
-  await expect(page.locator('.ffilter-count')).toHaveText(`1 of ${all} formats`)
+  await expect(shown).toHaveCount(2)
+  await expect(page.locator('.rel li:visible a[href="/formats/jpg"]')).toHaveCount(1)
+  await expect(page.locator('.rel li:visible a[href="/formats/jxl"]')).toHaveCount(1)
+  await expect(page.locator('.ffilter-count')).toHaveText(`2 of ${all} formats`)
   // by name
   await search.fill('office open xml')
   expect(await shown.count()).toBeGreaterThanOrEqual(2)

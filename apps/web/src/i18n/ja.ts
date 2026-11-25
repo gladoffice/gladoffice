@@ -441,6 +441,7 @@ export default {
   errorUnsupported: 'このブラウザーはこの操作に対応していません。',
   errorWrongExtension:
     'ファイル名は.{extension}で終わるようにしてください。拡張子を変更してもファイルは変換されません。',
+  errorNotAPackage: '「{name}」はGladOffice文書フォルダーではありません。',
   starFile: '「{name}」にスターを付ける',
   unstarFile: '「{name}」のスターを外す',
   removeRecent: '「{name}」をリストから削除',
@@ -627,6 +628,10 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'ABC記譜法(.abc)',
   saveFormat_glad: 'GladOfficeデザイン(.glad)',
+  saveFormat_gladdoc: 'GladOffice文書(.gladdoc)',
+  saveFormat_gladdoc_folder: 'GladOffice文書フォルダー(.gladdoc)',
+  saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
+  saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
   saveFormat_lottie: 'Lottieアニメーション(.json)',
   saveFormat_dotlottie: 'dotLottieアニメーション(.lottie)',
   saveFormat_svg_optimized: '最適化SVG(.svg)',
@@ -698,6 +703,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'バージョン履歴',
   versionHistoryMenu: 'バージョン履歴…',
+  openFolderMenu: 'フォルダーを開く…',
   versionsNone:
     'バージョンはまだありません。この文書を保存するたびに、このデバイスにバージョンが1つ保存されます。',
   versionPreview: 'プレビュー',

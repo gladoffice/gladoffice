@@ -432,6 +432,7 @@ export default {
     'แท็บ GladOffice อื่นกำลังบล็อกการอัปเดตพื้นที่จัดเก็บ ปิดแท็บนั้นแล้วลองอีกครั้ง',
   errorUnsupported: 'เบราว์เซอร์นี้ไม่รองรับการดำเนินการนี้',
   errorWrongExtension: 'เลือกชื่อไฟล์ที่ลงท้ายด้วย .{extension} การเปลี่ยนนามสกุลไม่ได้แปลงไฟล์',
+  errorNotAPackage: '“{name}” ไม่ใช่โฟลเดอร์เอกสาร GladOffice',
   starFile: 'ติดดาว “{name}”',
   unstarFile: 'นำดาวออกจาก “{name}”',
   removeRecent: 'นำ “{name}” ออกจากรายการ',
@@ -611,6 +612,10 @@ export default {
   saveFormat_midi: 'MIDI (.midi)',
   saveFormat_abc: 'สัญกรณ์ ABC (.abc)',
   saveFormat_glad: 'ดีไซน์ GladOffice (.glad)',
+  saveFormat_gladdoc: 'เอกสาร GladOffice (.gladdoc)',
+  saveFormat_gladdoc_folder: 'โฟลเดอร์เอกสาร GladOffice (.gladdoc)',
+  saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
+  saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
   saveFormat_lottie: 'ภาพเคลื่อนไหว Lottie (.json)',
   saveFormat_dotlottie: 'ภาพเคลื่อนไหว dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG แบบลดขนาดไฟล์ (.svg)',
@@ -682,6 +687,7 @@ export default {
   // Version history (docs/spec/version-history.md)
   versionHistory: 'ประวัติเวอร์ชัน',
   versionHistoryMenu: 'ประวัติเวอร์ชัน…',
+  openFolderMenu: 'เปิดโฟลเดอร์…',
   versionsNone:
     'ยังไม่มีเวอร์ชัน ทุกครั้งที่บันทึกเอกสารนี้ ระบบจะเก็บเวอร์ชันหนึ่งไว้ในอุปกรณ์นี้',
   versionPreview: 'แสดงตัวอย่าง',

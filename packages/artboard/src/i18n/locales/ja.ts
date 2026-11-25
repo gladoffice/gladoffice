@@ -248,6 +248,7 @@ export default {
   'Smaller file': 'ファイルが小さい',
   'Print & multi-page': '印刷・複数ページ',
   'Re-editable .glad': '再編集できる.glad',
+  'Macros are not saved in this format.': 'Macros are not saved in this format.',
   Insert: '挿入',
   Edit: '編集',
   Arrange: '配置',

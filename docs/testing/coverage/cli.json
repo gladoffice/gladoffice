@@ -419,6 +419,25 @@
       "note": "the verbs are mapped as cli.docs.<verb>"
     },
     {
+      "id": "cli.gladdoc",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/gladdoc.ts",
+      "tests": [
+        "packages/cli/tests/gladdoc.test.ts › gladdoc check names a conflict marker"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.gladsheet",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/gladsheet.ts",
+      "tests": [
+        "packages/cli/tests/gladsheet.test.ts › gladsheet check names a conflict marker",
+        "packages/cli/tests/gladsheet.test.ts › gladsheet check reports a review issue and --reviewed clears it"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "cli.docs.apply",
       "surface": "command",
       "defined": "packages/cli/src/commands/docs-run.ts",

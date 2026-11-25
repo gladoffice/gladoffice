@@ -9,6 +9,7 @@ export type PlatformErrorCode =
   | 'unsupported'
   | 'wrong-extension'
   | 'io-error'
+  | 'not-a-package'
 
 export class PlatformError extends Error {
   /** What the code's text needs: `extension` (wrong-extension), `detail` (io-error). */

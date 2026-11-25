@@ -37,7 +37,7 @@ Inputs are still validated against the full schema when they run.
   `addNumberInput {page, name?, label?, value?, step?, min?, max?, x?, y?, width?, height?, id?}`
   (the name defaults to the first free `input1`, `input2`, …; the label to the name; the
   value to 0; a deck's input gets a 24 px font) and `addResult {page, formula, decimals?,
-  prefix?, suffix?, x?, y?, width?, height?, id?}` (text style fields as a text box's; no
+prefix?, suffix?, x?, y?, width?, height?, id?}` (text style fields as a text box's; no
   `text`), and `setInteractive {id, set}` for the fields of either (name, label, value,
   step, min, max, a null bound removing it; formula, decimals, prefix, suffix). A bad or
   taken name, `min` above `max` or a value outside them, and a broken formula are refused,
@@ -49,10 +49,10 @@ Inputs are still validated against the full schema when they run.
   correct `.glad`; `design read` shows an input's name, label, value, step and bounds
   (`input`) and a result's `calc` beside its current text. Each batch is one undo step.
   `guide design elements` documents them. Acceptance (`packages/artboard/src/agent/
-  interactive-ops.test.ts`): `addNumberInput and addResult add the two elements`,
+interactive-ops.test.ts`): `addNumberInput and addResult add the two elements`,
   `setInteractive edits both and refuses a broken formula or a taken name`, `an
-  interactive batch is one undo step`, `the elements guide documents number inputs and
-  results`.
+interactive batch is one undo step`, `the elements guide documents number inputs and
+results`.
 
 ## In-app agent (BYOK)
 
@@ -1332,13 +1332,13 @@ also ships without Node as a standalone installer and inside the desktop app, an
     `--blank WxH`. Like `create` and `convert`, it refuses an existing output without
     `--force`: exit 2, `output_exists`, the message naming `--force`, the file untouched
     (`design create refuses an existing file without --force, with exit 2 and
-    output_exists`, `packages/cli/tests/design.test.ts`; a script that ignores the exit
+output_exists`, `packages/cli/tests/design.test.ts`; a script that ignores the exit
     code goes on with the older file).
     `read` includes canonical `paragraphs` when a text element has run overrides.
   - **The file** (owner decisions, 2026-11-23): every command and MCP tool that reads a
     `.glad` (`design *`, `info`, `render`, `convert`, the `design_*` tools) reads the ZIP
     package with `readGlad`, and every one that writes one (`design create|apply|
-    apply-template|write`, `convert … --to glad`) writes it with `writeGlad`
+apply-template|write`, `convert … --to glad`) writes it with `writeGlad`
     ([editors/design.md](editors/design.md) › The .glad file). A plain JSON file, a schema 3
     one or any other malformed file is `invalid_file`, "`<file>` is not a valid .glad
     design: `<reason>`"; a file made by a newer GladOffice is `invalid_file` with the
@@ -1349,10 +1349,10 @@ also ships without Node as a standalone installer and inside the desktop app, an
     `.glad` under an Office name is named for what it is ("is a GladOffice design (.glad)")
     and `info` describes a renamed one as a design. Tests
     (`packages/cli/tests/design-glad.test.ts`): `design create writes a package whose
-    first entry is the stored mimetype`, `design apply saves pictures under media and reads
-    them back as data URLs`, `design read, info and render refuse a plain JSON .glad as not a
-    valid design`, `a design from a newer GladOffice is refused with its sentence and never
-    rewritten`, `info names a .glad saved under an Office name as the design it is`.
+first entry is the stored mimetype`, `design apply saves pictures under media and reads
+them back as data URLs`, `design read, info and render refuse a plain JSON .glad as not a
+valid design`, `a design from a newer GladOffice is refused with its sentence and never
+rewritten`, `info names a .glad saved under an Office name as the design it is`.
     `setText` replaces content in the base style and removes those overrides;
     `setRichText` takes paragraphs of styled runs and updates both the runs and the
     plain-text mirror through the artboard text helpers. Its typed schema is shared
@@ -1613,7 +1613,7 @@ overlaps no other text`, `packages/pipelines/tests/layout-audit.test.ts`).
   (`says a file is empty, plain text, cut off or a legacy OLE file`; a main part under
   another name, which the package relationship officeDocument names and its content type
   types, is one: `opens a Word document whose main part is not word/document.xml, found
-  through _rels/.rels`), or another kind
+through _rels/.rels`), or another kind
   than the command reads or the extension says, with the tools for it
   (`names the kind of a file given to the wrong tools, or under the wrong extension`).
   `info` of a file whose extension is not an Office one or .pdf but whose bytes are (a
@@ -1636,6 +1636,81 @@ file by its bytes when its extension says another kind`). The package limits are
   config folder (`gladofficeConfigDir`; `GLADOFFICE_CONFIG_DIR` overrides it, as for the skill
   ledger). `GLADOFFICE_AUDIT_LOG` moves or disables it
   (`defaults under the gladoffice config folder and honours GLADOFFICE_AUDIT_LOG`).
+- **Stable Docs targets.** `docs read` lists each block's `id` (its `w14:paraId`) and every
+  docs op takes `{ id }` as a target, in the CLI, over MCP and in the app's `apply_ops`;
+  a save gives paragraphs without an id one, as Word does
+  ([agent-editors.md](agent-editors.md#docs-block-ids-owner-decision-2026-11-24)).
+
+### Checks for scripts and CI (owner decision, 2026-11-24)
+
+- **`--fail-on <level>`.** Every checker command (`docs check`, `sheet check`,
+  `slides check`, `slides audit`, `design check`, `music check`, `audio check`,
+  `model3d check`, `gladdoc check`) takes `--fail-on error|warning|info`. With it, the
+  command prints its findings as always and exits 5 when one of them is at that level or
+  above (`error` counts errors only; `warning` errors and warnings; `info` any finding),
+  so a CI step fails on them; `detail.fail_on` holds the level and `detail.failed` whether
+  it tripped. Without it a checker exits 0 with its findings (agent-connector.md, Results
+  and errors). Another value is `invalid_argument`; the option on a verb that is not a
+  check (`docs read --fail-on error`) is `invalid_argument` too, before anything runs. Over
+  MCP the tools keep their result (the agent reads `counts`); the option is the command
+  line's. `gladdoc check` already refuses a package with errors (exit 2, `invalid_file`);
+  `--fail-on warning` makes its repaired-on-read warnings exit 5.
+- **`docs check` `fake_heading`** (info). A body paragraph that looks like a heading but
+  is not one, so it is missing from the navigation pane, the table of contents and a
+  screen reader's heading list. All of these hold:
+  - a top-level paragraph (not a list item, a table cell, a text box or a heading), in
+    the default paragraph style or a body style (Normal, Body Text, Text Body, Standard);
+  - short and on one line: at most 80 characters and 12 words, at least one letter, no
+    line break or tab (a header row typed with tabs), not ending in `.`, `,`, `;` or `:`
+    (or their CJK forms; a line ending in a colon is a label leading into what follows);
+  - emphasised as a whole: every character bold, or its text at least 1.3 times the
+    body size (the commonest size of body paragraph text), or both;
+  - set apart: no shading, border, frame or drop cap (a callout), and not the last block;
+  - placed as a heading: the next non-empty block is a body paragraph or list item that
+    is not itself such a line (a line before a table or picture is a caption).
+    A bold lead-in ("**Note:** the rest of the paragraph"), a bold whole sentence and a
+    shaded callout are not reported. The issue carries the block's id as `blockId` when it
+    has one and `suggest`, a `setHeadingLevel` op on it (by id, else by index): the largest size among the document's fake
+    headings is level 1, the next 2, and so on (at most 6), bold-only lines one level below
+    the smallest enlarged one. The document's heading style for that level is applied, as
+    the op does. Measured 2026-11-24: in the 32 repository fixtures it names 12 lines, all
+    set as headings by hand (section labels, enlarged titles, an official document's
+    masthead and title); in the first 400 files of the external Word corpus
+    (`tmp/office-corpus/`) 14 lines in 8 files, one of them a bold sentence without a full
+    stop.
+- **The header row** of a sheet, for the two checks below: its first row with two filled
+  cells (title rows above it are skipped), or its first filled row when no row has two.
+- **`sheet check` `mixed_types`** (warning). A numeric column with stray text: under a
+  text header, the column's numbers (dates and formula results that are numbers included)
+  and the text cells between its first and last number whose row holds other data (a
+  section label has its row to itself; a sub-header above the numbers and footnotes below
+  them are not data). Reported when that is at least 5 cells, the text at least 5 % of
+  them and fewer than the numbers. A text column with some numbers in it (codes, ids) is
+  not reported. One issue per column, naming the text cells.
+- **`sheet check` `text_numbers`** (warning). Text cells (not formulas) below the header
+  row that a CSV import would read as numbers (`isNumericCell`: a plain decimal;
+  leading-zero codes like `007`, a `+` sign and integers past 15 digits stay text, as
+  they are deliberate), unless the cell is formatted as Text (`@`) or has the quote
+  prefix, Excel's own ways of saying "keep as text". One issue per sheet, listing the
+  cells. It is Excel's own "number stored as text" rule, so ids typed as text without a
+  leading zero are reported too.
+  Measured 2026-11-24 on the first 300 files of the external Excel corpus: `mixed_types`
+  16 columns in 9 files, most of them real (`<5`, `n/a`, `Insufficient(2)`, `40,26` with a
+  decimal comma), the rest section labels in a tax table and a pivot table's `Q1`;
+  `text_numbers` in 9 files (years typed as text, ids and figures stored as text).
+
+Acceptance:
+
+- `--fail-on exits 5 when a finding reaches the level, and 0 below it` (`packages/cli/tests/check-fail-on.test.ts`)
+- `--fail-on is refused with an unknown level or on a verb that is not a check` (same file)
+- `every checker command offers --fail-on` (same file)
+- `fake_heading flags bold and enlarged body lines before body text` (`packages/cli/tests/docs-fake-heading.test.ts`)
+- `fake_heading leaves bold lead-ins, sentences, callouts, captions, list items and table cells alone` (same file)
+- `fake_heading's suggested op makes the line a heading` (same file)
+- `fake_heading finds only the lines typed as headings in the repository's fixtures` (same file)
+- `mixed_types names a numeric column with text in it` (`packages/cli/tests/sheet-data-checks.test.ts`)
+- `mixed_types leaves headers, blanks, layout columns and short columns alone` (same file)
+- `text_numbers lists numbers stored as text but not codes, Text-formatted or quote-prefixed cells` (same file)
 
 ## Authoring prompts (development time)
 

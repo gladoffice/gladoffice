@@ -543,6 +543,7 @@ export function docExtras(doc: OpenDocument): DocExtras {
         return null
       },
     },
+    paraIdOf: doc.mods.blockIds.paraIdLookup(doc.parsed.blocks),
   }
 }
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { parseDocx, saveDocx } from '../src/index'
 import { scanBody } from '../src/scan'
@@ -111,7 +113,7 @@ describe('opaque body regions', () => {
 
     expect(xml).toContain('<!--TOP-->')
     expect(xml).toContain('<!--NESTED-->')
-    expect(/<w:p>[^]*<!--NESTED-->[^]*<\/w:p>/.test(xml)).toBe(true)
+    expect(/<w:p\b[^>]*>[^]*<!--NESTED-->[^]*<\/w:p>/.test(xml)).toBe(true)
   })
 
   it('CDATA inside w:t is run text, not opaque decoration: no duplication or hoisting', async () => {

@@ -32,6 +32,9 @@ extension. Choosing the current format is the same-format Save As above.
   docm and dotm; saving a document with macros as docx or dotx removes the VBA parts
   and their relationships, and the chooser says so before saving (Word's warning).
   A package without document relationships has no VBA project and converts as is.
+  The converter and text types (doc, odt, rtf, txt, md, html) drop the macros too: their
+  own notice is followed by the macros caution (`SaveFormat.macros`; conversions.md, 11).
+  `.gladdoc` keeps them ([gladdoc.md](gladdoc.md), Macros).
 - txt, md and html are lossy: the chooser says so before saving, and the details
   (unsupported marks, nodes, merged cells, images) appear as format conversion notes
   after saving. Unlike a same-format text session, a cross-format conversion never
@@ -43,6 +46,8 @@ extension. Choosing the current format is the same-format Save As above.
   standalone semantic page; txt is the text of each block (table cells separated by
   tabs), UTF-8, without tracked deletions.
 - doc, odt and rtf go through the converter from the current DOCX.
+- gladdoc (always listed, full fidelity) is encoded from the current DOCX by the
+  `@gladoffice/gladdoc` codec, loaded on demand ([gladdoc.md](gladdoc.md)).
 
 Capture requests without a format, and every background capture, use the current
 source format. A save acknowledgement whose extension is not the session's format is
@@ -130,6 +135,7 @@ Acceptance criteria:
 - `Docs legacy converter consumer retains diagnostics and guards source identity`
 - `Docs save formats list OOXML, text and converter formats with their notices`
 - `Docs encodes OOXML targets by content type and drops macros only for docx and dotx`
+- `Docs save formats add the macros caution to the converter and text types of a document with macros`
 - `Docs encodes txt, md and html targets from a rich document without refusing`
 - `Docs browser entry saves in a chosen format and ignores a relabeled acknowledgement`
 - `Docs Save As in another format returns its conversion notes with the capture`

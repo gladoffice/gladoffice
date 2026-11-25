@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { parseTwips } from '../lengths'
 import type { Target, Op, OpDef } from '../ops'
+import { targetIdList } from '../block-ids'
 
 // ---- validation ----
 
@@ -78,6 +79,10 @@ function validateTarget(target: unknown, where: string): string | null {
   ) {
     return `${where}: blockIndexes must be an array of non-negative integers`
   }
+  if (tg.id !== undefined) {
+    const ids = targetIdList(tg.id)
+    if ('error' in ids) return `${where}: ${ids.error}`
+  }
   if (tg.range !== undefined) {
     const r = tg.range as { from?: unknown; to?: unknown } | null
     if (!r || typeof r.from !== 'number' || typeof r.to !== 'number' || r.from > r.to) {
@@ -87,6 +92,7 @@ function validateTarget(target: unknown, where: string): string | null {
   const hasCondition =
     tg.nodeType !== undefined ||
     tg.headingLevel !== undefined ||
+    tg.id !== undefined ||
     typeof tg.containsText === 'string' ||
     (Array.isArray(tg.blockIndexes) && tg.blockIndexes.length > 0) ||
     tg.scope === 'selection' ||

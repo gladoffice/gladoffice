@@ -543,6 +543,13 @@
     onHtmlFormat={pickHtmlFormat}
   />
 
+  {#if ui.macros && (format === 'gladoffice' || format === 'pptx')}
+    <!-- a .pptm's VBA project stays only in its own type (docs/spec/conversions.md, 11) -->
+    <p class="macros-note" role="status" data-export-macros>
+      {t('Macros are not saved in this format.')}
+    </p>
+  {/if}
+
   {#if format === 'html'}
     <ExportHtmlOptions
       bind:kind
@@ -670,5 +677,11 @@
   .spaced,
   .pages-row {
     margin-top: 0.75rem;
+  }
+
+  .macros-note {
+    margin: 0.75rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--color-ink-600);
   }
 </style>

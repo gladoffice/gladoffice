@@ -1,0 +1,212 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Formula results where Univer's engine differs from Excel, fixed in live recalculation
+ * (docs/spec/editors/spreadsheet.md, Formula results the corpus checks). Each executor replaces
+ * Univer's own under the same name; the reference bound is a patch of Univer's reference class.
+ *
+ * - CEILING.MATH, FLOOR.MATH, CEILING.PRECISE and ISO.CEILING round to a multiple of the
+ *   significance whose quotient Excel reads to 15 significant digits: 0.1 over a significance of
+ *   0.0999999999999996 is one multiple, not two.
+ * - AGGREGATE's COUNTA (function 3) skips error values when the option says so (2, 3, 6, 7).
+ * - FORMULATEXT of a cell whose formula the editor shows as its cached value (a function Univer
+ *   lacks, an array master) answers the file's formula, not #N/A.
+ * - A reference past the sheet's grid (Univer sizes it to the data) is a reference, as anywhere in
+ *   Excel's 1,048,576 x 16,384 cells; Univer answered #NAME?.
+ */
+import {
+  BaseFunction,
+  BaseReferenceObject,
+  ErrorType,
+  ErrorValueObject,
+  functionLookup,
+  functionMath,
+  IFunctionService,
+  NumberValueObject,
+  StringValueObject,
+  type ArrayValueObject,
+  type BaseValueObject,
+} from '@univerjs/engine-formula'
+
+import { builtin, elementwise, firstValue, type Builtin } from './formula-functions'
+import type { UniverRuntime } from './univer-state'
+
+/** Excel's last row and column index (0-based). */
+const LAST_ROW = 1_048_575
+const LAST_COLUMN = 16_383
+
+/// The number of significances in a magnitude, read to 15 significant digits when that makes it
+/// whole (Excel's quotient), else as computed.
+function multiples(magnitude: number, significance: number): number {
+  const quotient = magnitude / significance
+  const read = Number(quotient.toPrecision(15))
+  return Number.isInteger(read) ? read : quotient
+}
+
+type Rounding = 'ceiling' | 'floor'
+
+/**
+ * `number` rounded to a multiple of |significance|: up (ceiling) or down (floor) for a positive
+ * number; for a negative one toward zero or away from it as Excel's mode says (CEILING.MATH: mode
+ * 0 toward +∞; FLOOR.MATH: mode 0 toward −∞).
+ */
+export function roundToMultiple(
+  rounding: Rounding,
+  number: number,
+  significance: number,
+  mode = 0,
+): number {
+  if (number === 0 || significance === 0) return 0
+  const step = Math.abs(significance)
+  const count = multiples(Math.abs(number), step)
+  if (number > 0) return (rounding === 'ceiling' ? Math.ceil(count) : Math.floor(count)) * step
+  const awayFromZero = rounding === 'ceiling' ? mode !== 0 : mode === 0
+  return -(awayFromZero ? Math.ceil(count) : Math.floor(count)) * step
+}
+
+const toNumber = (value: BaseValueObject): BaseValueObject =>
+  value.isString() ? (value as StringValueObject).convertToNumberObjectValue() : value
+
+class RoundToMultiple extends BaseFunction {
+  override minParams = 1
+  constructor(
+    name: string,
+    private readonly rounding: Rounding,
+    withMode: boolean,
+  ) {
+    super(name)
+    this.maxParams = withMode ? 3 : 2
+  }
+
+  override calculate(
+    number: BaseValueObject,
+    significance?: BaseValueObject,
+    mode?: BaseValueObject,
+  ): BaseValueObject {
+    const args = [number, significance ?? NumberValueObject.create(1)]
+    if (this.maxParams === 3) args.push(mode ?? NumberValueObject.create(0))
+    for (const arg of args) if (arg.isError()) return arg
+    return elementwise(args, (...values) => {
+      const numbers = values.map(toNumber)
+      const error = numbers.find((value) => value.isError())
+      if (error) return error
+      const [n, s, m] = numbers.map((value) => (value.isNull() ? 0 : +value.getValue()))
+      return NumberValueObject.create(roundToMultiple(this.rounding, n!, s!, m ?? 0))
+    })
+  }
+}
+
+const BuiltinAggregate = builtin(functionMath, 'AGGREGATE')
+
+/// A reference whose iteration reads error cells as empty: AGGREGATE's COUNTA then skips them.
+function withoutErrors(reference: BaseValueObject): BaseValueObject {
+  return new Proxy(reference, {
+    get(target, property, receiver) {
+      if (property === 'iterator')
+        return (
+          callback: (value: BaseValueObject | null, row: number, column: number) => unknown,
+        ) =>
+          (target as unknown as BaseReferenceObject).iterator(
+            (value, row, column) =>
+              callback(value?.isError() ? null : (value ?? null), row, column) as boolean,
+          )
+      const value = Reflect.get(target, property, receiver)
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+  })
+}
+
+const scalar = (value: BaseValueObject): BaseValueObject | null =>
+  value.isArray() ? null : firstValue(value)
+
+class AggregateCountaSkipsErrors extends BuiltinAggregate {
+  override calculate(
+    functionNum: BaseValueObject,
+    options: BaseValueObject,
+    ...refs: BaseValueObject[]
+  ): BaseValueObject {
+    const fn = scalar(functionNum)
+    const option = scalar(options)
+    const ignoresErrors =
+      fn !== null &&
+      option !== null &&
+      Math.floor(+fn.getValue()) === 3 &&
+      [2, 3, 6, 7].includes(Math.floor(+option.getValue()))
+    const references = ignoresErrors
+      ? refs.map((ref) => (ref.isReferenceObject?.() ? withoutErrors(ref) : ref))
+      : refs
+    return super.calculate(functionNum, options, ...references) as BaseValueObject
+  }
+}
+
+/** The formula text of a cell the editor installed as its cached value, by sheet id and position. */
+type KeptFormulaText = (sheetId: string, row: number, column: number) => string | undefined
+
+const BuiltinFormulatext = builtin(functionLookup, 'FORMULATEXT')
+
+class FormulatextOfKeptCells extends BuiltinFormulatext {
+  constructor(
+    name: string,
+    private readonly kept: KeptFormulaText,
+  ) {
+    super(name)
+  }
+
+  override calculate(reference: BaseValueObject): BaseValueObject {
+    const result = super.calculate(reference) as BaseValueObject
+    if (!reference.isReferenceObject?.()) return result
+    const ref = reference as unknown as BaseReferenceObject
+    const sheetId = ref.getSheetId()
+    const { startRow, startColumn } = ref.getRangePosition()
+    const text = (row: number, column: number, value: BaseValueObject): BaseValueObject => {
+      if (!value.isError() || `${value.getValue()}` !== ErrorType.NA) return value
+      const formula = this.kept(sheetId, startRow + row, startColumn + column)
+      if (!formula) return value
+      return StringValueObject.create(formula.startsWith('=') ? formula : `=${formula}`)
+    }
+    if (!result.isArray()) return text(0, 0, result)
+    return (result as ArrayValueObject).mapValue((value, row, column) => text(row, column, value))
+  }
+}
+
+export function installFormulaExcelFixes(
+  runtime: UniverRuntime,
+  keptFormulaText: KeptFormulaText = () => undefined,
+): { dispose(): void } {
+  const service = runtime.univer.__getInjector().get(IFunctionService)
+  const executors: BaseFunction[] = [
+    new RoundToMultiple('CEILING.MATH', 'ceiling', true),
+    new RoundToMultiple('FLOOR.MATH', 'floor', true),
+    new RoundToMultiple('CEILING.PRECISE', 'ceiling', false),
+    new RoundToMultiple('ISO.CEILING', 'ceiling', false),
+    new RoundToMultiple('FLOOR.PRECISE', 'floor', false),
+    new AggregateCountaSkipsErrors('AGGREGATE'),
+    new FormulatextOfKeptCells('FORMULATEXT', keptFormulaText),
+  ]
+  const lists = [
+    ...(functionMath as [Builtin, string][]),
+    ...(functionLookup as [Builtin, string][]),
+  ]
+  const originals = executors.flatMap((executor) => {
+    const Original = lists.find(([, name]) => name === executor.name)?.[0]
+    return Original ? [new Original(String(executor.name))] : []
+  })
+  service.registerExecutors(...executors)
+  // the builtins land on the engine plugin's ready, which may come later
+  const timer = setTimeout(() => service.registerExecutors(...executors), 0)
+
+  const prototype = BaseReferenceObject.prototype
+  const isExceedRange = Object.getOwnPropertyDescriptor(prototype, 'isExceedRange')
+  prototype.isExceedRange = function (this: BaseReferenceObject) {
+    const { startRow, endRow, startColumn, endColumn } = this.getRangePosition()
+    return startRow < 0 || startColumn < 0 || endRow > LAST_ROW || endColumn > LAST_COLUMN
+  }
+  return {
+    dispose() {
+      clearTimeout(timer)
+      if (isExceedRange) Object.defineProperty(prototype, 'isExceedRange', isExceedRange)
+      // ISO.CEILING is not Univer's
+      service.unregisterExecutors('ISO.CEILING' as never)
+      service.registerExecutors(...originals)
+    },
+  }
+}

@@ -10,7 +10,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'info',
     readOnly: true,
     description:
-      "Metadata and a structure summary of a document (docx, xlsx, pptx, pdf, md, html, csv, .glad, .gladmusic, .svg): page or slide count, sheets, block count, size; a song's tempo, key, bars and tracks; a drawing's size, layers, bones and tracks. Runs locally.",
+      "Metadata and a structure summary of a document (docx, xlsx, pptx, pdf, md, html, csv, .glad, .gladdoc file or folder, .gladmusic, .svg): page or slide count, sheets, block count, size; a .gladdoc's ids, media and whether it verifies; a song's tempo, key, bars and tracks; a drawing's size, layers, bones and tracks. Runs locally.",
     positionals: [{ key: 'file', description: 'path of the document' }],
     options: ['password'],
   },
@@ -32,6 +32,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       'out',
       'force',
+      { key: 'folder', kind: 'boolean', description: 'gladdoc, gladsheet: the folder form' },
       'password',
       'sheet',
       // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
@@ -178,7 +179,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Structure and text of a .docx as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows.',
+      'Structure and text of a .docx (or .gladdoc) as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       'range',
@@ -199,7 +200,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'docs',
     verb: 'apply',
     description:
-      'Edit a .docx with a batch of ops, listed in guide("docs"): read guide("docs", <group>) for their fields first. ' +
+      'Edit a .docx (or .gladdoc, written back in its form) with a batch of ops, listed in guide("docs"): read guide("docs", <group>) for their fields first. ' +
       READ_THEN_APPLY +
       'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
@@ -209,7 +210,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         kind: OPS_JSON,
         typed: 'docs-ops',
         description:
-          'JSON array of ops, every entry with "op"; target is { "blockIndexes": [n] } or { "nodeType": "heading"|"paragraph"|"listItem"|"image"|"table", "headingLevel"? }',
+          'JSON array of ops, every entry with "op"; target is { "id": "<block id from docs_read>" } (stable across edits), { "blockIndexes": [n] } or { "nodeType": "heading"|"paragraph"|"listItem"|"image"|"table", "headingLevel"? }',
         required: true,
       },
       'track',
@@ -225,7 +226,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, empty headings; one finding per issue.',
+      'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, empty headings, bold or large body lines standing in for headings; on a .gladdoc first its files (a merge conflict marker, with file and line); one finding per issue.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
   },
   {
@@ -289,7 +290,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Cells of one worksheet as raw values (0.25, date serials) with formulas by A1 address, plus sheet features (panes, filter, charts, tables). Defaults to the active sheet and up to 500x100 cells (the result says when truncated). stats: counts and the sheet list; formats: styling, column widths, row heights; where: only cells of one kind.',
+      'Cells of one worksheet of an .xlsx (or .gladsheet) as raw values (0.25, date serials) with formulas by A1 address, plus sheet features (panes, filter, charts, tables). Defaults to the active sheet and up to 500x100 cells (the result says when truncated). stats: counts and the sheet list; formats: styling, column widths, row heights; where: only cells of one kind.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
     options: ['sheet', 'range', 'cols', 'max-rows', 'where', 'stats', 'formats'],
   },
@@ -298,7 +299,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'sheet',
     verb: 'apply',
     description:
-      'Edit an .xlsx: cells sets values, formulas and styles by address; ops runs the workbook DSL (formatting, charts, images, tables, filters, validation, page setup, protection, names, sheets), listed in guide("sheets"): read guide("sheets", <group>) for their fields first. Give exactly one of cells or ops. ' +
+      'Edit an .xlsx (or .gladsheet, written back in its form): cells sets values, formulas and styles by address; ops runs the workbook DSL (formatting, charts, images, tables, filters, validation, page setup, protection, names, sheets), listed in guide("sheets"): read guide("sheets", <group>) for their fields first. Give exactly one of cells or ops. ' +
       READ_THEN_APPLY +
       'Ops run in order, each seeing the previous result; structural ops (rows, columns, sheets) need their own batch.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
@@ -328,7 +329,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Consistency checks on an .xlsx: formula errors, formulas not evaluated, missing sheet references, broken defined names, chart references, number overflow; one finding per issue.',
+      'Consistency checks on an .xlsx: formula errors, formulas not evaluated, missing sheet references, broken defined names, chart references, number overflow, columns mixing numbers and text, numbers stored as text; on a .gladsheet first its files (a merge conflict marker with file and line, rows and formulas to review after a git merge); one finding per issue.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
   },
   {

@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import JSZip from 'jszip'
 import { paragraphRevisionXml, readParagraphRevision } from './block-revision-xml'
+import { assignParaIds, paraIdKeeper } from './para-id'
 import {
   applyImageWrap,
   generateParagraphXml,
@@ -1519,6 +1520,7 @@ export async function saveDocx(
   }
 
   const parts: string[] = [...detachedOpaque]
+  const keepParaId = paraIdKeeper(documentXml, elements, finalBlocks)
   for (let i = 0; i < finalBlocks.length; i++) {
     const fb = finalBlocks[i]
     let xml: string
@@ -1531,6 +1533,7 @@ export async function saveDocx(
     } else if (fb.kind === 'generated') {
       if (fb.docxIndex !== undefined) fbDocxIndex = fb.docxIndex
       xml = generateParagraphXml({ ...fb.block, runs: embedInlinePictures(fb.block.runs) }, genCtx)
+      xml = keepParaId(xml, fb.docxIndex)
       // If the original paragraph was inside a w:sdt shell, re-wrap it
       if (fb.block.sdtShell) {
         xml = fb.block.sdtShell.openXml + xml + fb.block.sdtShell.closeXml
@@ -1665,6 +1668,12 @@ export async function saveDocx(
   if (options.pageColor !== undefined) {
     newDocumentXml = applyPageColor(newDocumentXml, options.pageColor)
   }
+
+  // every body paragraph has an id once the body is written, as after Word's first save
+  newDocumentXml = assignParaIds(
+    newDocumentXml,
+    (options.comments ?? parsed.comments).flatMap((c) => (c.paraId ? [c.paraId] : [])),
+  )
 
   // note ids follow the references (LibreOffice pairs by id rank), and a part whose notes
   // did not change keeps its bytes (docs/spec/docs-source-roundtrip.md, Writer hygiene)

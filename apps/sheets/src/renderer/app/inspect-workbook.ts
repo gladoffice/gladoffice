@@ -7,6 +7,24 @@ import { ILayoutService } from '@univerjs/ui'
 import type { WorkbookFile } from '../../shared/desktop-api'
 import { t } from '../i18n/locale'
 
+/** The review notice names at most this many cells, then how many more. */
+const REVIEW_SHOWN = 8
+/** It stays long enough to read the cells (an info toast's own time is 4 s). */
+const REVIEW_NOTICE_MS = 20_000
+
+/**
+ * The notice a merged `.gladsheet` opens with (docs/spec/gladsheet.md, The check on open):
+ * the cells and rows its check names, at most eight, then "and N more".
+ */
+export function gladsheetReviewNotice(cells: readonly string[]): string {
+  const shown = cells.slice(0, REVIEW_SHOWN).join(', ')
+  const listed =
+    cells.length > REVIEW_SHOWN
+      ? t('appGladsheetReviewMore', { cells: shown, n: cells.length - REVIEW_SHOWN })
+      : shown
+  return t('appGladsheetReview', { cells: listed })
+}
+
 export interface InspectWorkbookDeps {
   readonly univerRef: RefObject<UniverRuntime | null>
   readonly workbookOpeningRef: RefObject<boolean>
@@ -76,6 +94,12 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
       setMessage(t('appOpened', { name: selected.name }))
       // a CSV larger than a sheet: say what was left out, as Excel does
       if (selected.truncatedRows || selected.truncatedColumns) showToast(t('appCsvCut'), 'error')
+      // a merged .gladsheet: what a person should check before saving marks it reviewed
+      if (selected.reviewCells?.length) {
+        const notice = gladsheetReviewNotice(selected.reviewCells)
+        setMessage(notice)
+        showToast(notice, 'info', undefined, { duration: REVIEW_NOTICE_MS })
+      }
     } catch (error: unknown) {
       setMessage(error instanceof Error ? error.message : t('appOpenFailed'))
       finishOpening()

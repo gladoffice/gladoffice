@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: Apache-2.0
+// Paragraph ids (docs/spec/gladdoc.md, Engine; docs/spec/agent-editors.md, Docs block ids): the
+// paragraph the editor regenerates takes the w14:paraId of the paragraph it replaces, as long as
+// no other paragraph of the saved body has that id, and a save gives every body paragraph
+// without one a new id, as Word does.
+import { sha256 } from '@noble/hashes/sha2.js'
+import { bytesToHex } from '@noble/hashes/utils.js'
+
+const PARA_ID = /^<w:p\b[^>]*?\sw14:paraId="([0-9A-Fa-f]{8})"/
+const W14_URI = 'http://schemas.microsoft.com/office/word/2010/wordml'
+const MC_URI = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+const MARKUP = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<w:p(?=[\s>/])[^>]*>/g
+
+/** the w14:paraId of the first paragraph of an element's XML (inside an sdt or a table, too) */
+export function paraIdOf(xml: string): string | undefined {
+  const at = xml.search(/<w:p[\s>/]/)
+  return at < 0 ? undefined : PARA_ID.exec(xml.slice(at))?.[1]
+}
+
+/**
+ * A function that gives a regenerated paragraph (`<w:p>…`) the w14:paraId of the original
+ * element `docxIndex`; ids of the paragraphs kept as they are, and ids given once, are not
+ * given again.
+ */
+export function paraIdKeeper(
+  documentXml: string,
+  elements: readonly { start: number; end: number }[],
+  finalBlocks: readonly { kind: string; docxIndex?: number }[],
+): (xml: string, docxIndex: number | undefined) => string {
+  const slice = (i: number) => {
+    const el = elements[i]
+    return el ? documentXml.slice(el.start, el.end) : ''
+  }
+  const used = new Set<string>()
+  for (const fb of finalBlocks)
+    if (fb.kind === 'original' && fb.docxIndex !== undefined)
+      for (const m of slice(fb.docxIndex).matchAll(/\sw14:paraId="([0-9A-Fa-f]{8})"/g))
+        used.add(m[1]!.toUpperCase())
+  return (xml, docxIndex) => {
+    if (docxIndex === undefined || !/^<w:p[\s>]/.test(xml) || PARA_ID.test(xml)) return xml
+    const id = paraIdOf(slice(docxIndex))?.toUpperCase()
+    if (!id || used.has(id)) return xml
+    used.add(id)
+    return `<w:p w14:paraId="${id}"` + xml.slice(4)
+  }
+}
+
+/** the w14 and mc namespaces on the part's root, with w14 in mc:Ignorable (Word 2007 skips it) */
+function declareW14(xml: string): string {
+  return xml.replace(/<w:document\b[^>]*?(\/?)>/, (root, close: string) => {
+    let attrs = root.slice('<w:document'.length, root.length - 1 - close.length)
+    if (!/\sxmlns:w14=/.test(attrs)) attrs += ` xmlns:w14="${W14_URI}"`
+    if (!/\sxmlns:mc=/.test(attrs)) attrs += ` xmlns:mc="${MC_URI}"`
+    const ignorable = /\smc:Ignorable="([^"]*)"/.exec(attrs)
+    if (!ignorable) attrs += ' mc:Ignorable="w14"'
+    else if (!ignorable[1]!.split(/\s+/).includes('w14'))
+      attrs = attrs.replace(ignorable[0], ` mc:Ignorable="${`${ignorable[1]} w14`.trim()}"`)
+    return `<w:document${attrs}${close}>`
+  })
+}
+
+/**
+ * Gives every paragraph of the main document part that has no w14:paraId one: 8 upper-case hex
+ * digits, above 0 and below 0x80000000, unique among the part's ids and `reserved` (the
+ * comments'). Each is derived from the paragraph's place and XML, so a save is repeatable.
+ */
+export function assignParaIds(documentXml: string, reserved: Iterable<string> = []): string {
+  const used = new Set<string>([...reserved].map((id) => id.toUpperCase()))
+  for (const m of documentXml.matchAll(/\sw14:paraId="([0-9A-Fa-f]{8})"/g))
+    used.add(m[1]!.toUpperCase())
+  let n = 0
+  let missing = 0
+  // comments, CDATA and processing instructions are left as they are
+  const out = documentXml.replace(MARKUP, (tag) => {
+    if (!tag.startsWith('<w:p')) return tag
+    n++
+    if (/\sw14:paraId=/.test(tag)) return tag
+    missing++
+    let seed = `${n}|${tag}`
+    let id = ''
+    do {
+      seed = bytesToHex(sha256(new TextEncoder().encode(seed)))
+      id = (parseInt(seed.slice(0, 8), 16) & 0x7fffffff).toString(16).toUpperCase().padStart(8, '0')
+    } while (id === '00000000' || used.has(id))
+    used.add(id)
+    return `<w:p w14:paraId="${id}"${tag.slice(4)}`
+  })
+  return missing ? declareW14(out) : out
+}

@@ -184,3 +184,4 @@ export {
 } from './list-markers'
 
 export { previewFontSettings } from './font-settings'
+export { paraIdOf } from './para-id'

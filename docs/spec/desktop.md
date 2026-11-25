@@ -335,7 +335,12 @@ Windows SmartScreen warns about an unsigned installer it has not seen often: "Wi
 protected your PC". To install: click **More info**, check that the app is GladOffice,
 then **Run anyway**. The installer installs for the current user only and needs no
 administrator rights. The download page and README say this next to the Windows link.
-Signing is an owner decision (TODO.md).
+Windows signing (owner decision, 2026-11-25; not set up yet, TODO.md › Alpha): the app is
+published as an MSIX through the Microsoft Store, which Microsoft signs at no cost, and the
+exe and msi downloaded outside the Store are signed through SignPath Foundation (free for
+open source, from GitHub Actions). Their publisher shows as "SignPath Foundation", and the
+attribution line SignPath requires goes into README and NOTICE when it is set up. Until then
+the installer stays unsigned as above.
 
 ### Cross-building the Windows installer on Linux
 

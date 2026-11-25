@@ -60,7 +60,8 @@ Part of [editors.md](../editors.md).
   `Docs first open holds no other language's dictionaries`,
   `Docs first open excludes the font subsetter and its WASM`,
   `Docs first open excludes the SHA-256 code of a save`.
-- **Acceptance:**
+- **`.gladdoc`** (owner decision, 2026-11-24, Alpha): a git-friendly native format, a codec
+  at the package boundary; Save as type, folder form, CLI and MCP ([gladdoc.md](../gladdoc.md)).- **Acceptance:**
   - `docx opens, edits and saves; untouched parts stay byte-identical`
   - `a saved <file> passes the Office schema check`: the last step of every save is the
     Office compatibility repair (architecture.md, Office compatibility on save)

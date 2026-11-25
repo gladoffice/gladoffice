@@ -179,6 +179,12 @@ function zipFormat(bytes: Uint8Array): MagicFormat {
   // a .glad package (docs/spec/editors/design.md, The .glad file; zip-head.ts reads its kind)
   if (mimetype === 'application/vnd.gladoffice.design+zip')
     return format('glad', 'GladOffice design')
+  // a .gladdoc package (docs/spec/gladdoc.md), which Docs opens by its bytes
+  if (mimetype === 'application/vnd.gladoffice.document+zip')
+    return format('gladdoc', 'GladOffice document')
+  // a .gladsheet package (docs/spec/gladsheet.md), which Sheets opens by its bytes
+  if (mimetype === 'application/vnd.gladoffice.spreadsheet+zip')
+    return format('gladsheet', 'GladOffice spreadsheet')
   const od = /^application\/vnd\.oasis\.opendocument\.(text|spreadsheet|presentation)$/.exec(
     mimetype ?? '',
   )

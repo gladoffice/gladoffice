@@ -4,6 +4,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import JSZip from 'jszip'
+import { strFromU8, unzipSync } from 'fflate'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import {
@@ -140,6 +141,43 @@ test('docx saves as dotx with the template content type and reopens', async ({ p
   await expect(reopened.locator('.editor-scroll .tiptap').first()).toContainText(PROBE)
 })
 
+test('docx saves as .gladdoc and the tab reopens on it; a .gladdoc opens and saves with its ids', async ({
+  page,
+}, info) => {
+  // the package read with a plain ZIP reader: `mimetype` first, the body as text lines
+  const body = (bytes: Uint8Array) => {
+    const entries = unzipSync(bytes)
+    expect(Object.keys(entries)[0]).toBe('mimetype')
+    expect(strFromU8(entries.mimetype!)).toBe('application/vnd.gladoffice.document+zip')
+    return strFromU8(entries['text/document.gdt']!)
+  }
+  await typedDocument(page)
+  const saved = await saveDownload(page, info, 'Formats.gladdoc', 'gladdoc')
+  expect(saved.download.suggestedFilename()).toBe('Formats.gladdoc')
+  expect(body(saved.bytes)).toContain(PROBE)
+  // a full-fidelity format: the tab now edits the saved file
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Formats.gladdoc')
+  const reopened = await editor(page, 'docs')
+  const content = reopened.locator('.editor-scroll .tiptap').first()
+  await expect(content).toContainText(PROBE)
+  // an edit saves as .gladdoc again, keeping the paragraph's id
+  const ids = (bytes: Uint8Array) =>
+    body(bytes)
+      .split('\n')
+      .flatMap((line) => /^([0-9a-z]{8}) /.exec(line)?.[1] ?? [])
+  await content.press('End')
+  await content.pressSequentially(' more')
+  const download = page.waitForEvent('download')
+  await fileMenuItem(page, /^Save(?! As)/)
+  const again = await download
+  expect(again.suggestedFilename()).toBe('Formats.gladdoc')
+  const path = info.outputPath('Formats-again.gladdoc')
+  await again.saveAs(path)
+  const bytes = new Uint8Array(await readFile(path))
+  expect(ids(bytes)).toEqual(ids(saved.bytes))
+  expect(body(bytes)).toContain('more')
+})
+
 test('the Save as type chooser cancels cleanly and names what a format loses', async ({ page }) => {
   const frame = await typedDocument(page)
   await frame.locator('.gladoffice-file-menu-trigger').click()
@@ -151,6 +189,10 @@ test('the Save as type chooser cancels cleanly and names what a format loses', a
   await pickMenu(chooser, 'txt')
   await expect(chooser.locator('.save-format-notice')).toContainText('formatting')
   // doc, odt and rtf are listed only when the converter can write them here
+  // the .gladdoc folder only where the browser can write folders (docs/spec/gladdoc.md)
+  const folders = (await page.evaluate(() => 'showDirectoryPicker' in window))
+    ? ['GladOffice Document Folder (.gladdoc)']
+    : []
   const converted = (await converterAvailable(page))
     ? ['Word 97–2003 Document (.doc)', 'OpenDocument Text (.odt)', 'Rich Text Format (.rtf)']
     : []
@@ -161,6 +203,8 @@ test('the Save as type chooser cancels cleanly and names what a format loses', a
       'Word Macro-Enabled Document (.docm)',
       'Word Template (.dotx)',
       'Word Macro-Enabled Template (.dotm)',
+      'GladOffice Document (.gladdoc)',
+      ...folders,
       ...converted,
       'Plain Text (.txt)',
       'Markdown (.md)',

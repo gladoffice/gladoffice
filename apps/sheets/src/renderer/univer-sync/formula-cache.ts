@@ -3,7 +3,7 @@
 import { CellValueType } from '@univerjs/core'
 import { functionDate } from '@univerjs/engine-formula'
 import { usesLocaleDependentFunction, containsUnresolvedNames } from '../formula-closure'
-import { extractFunctionNames } from '../formula-functions'
+import { extractFunctionNames } from '@gladoffice/sheets-core/formula-functions'
 
 /// Formulas that use defined names (or external refs) recalculate as #NAME?
 /// or blank while the engine races the name installation on open — Excel
@@ -54,6 +54,8 @@ export function recalcResultKeepsCache(
   date1904 = false,
 ): boolean {
   if (engineResultKeepsCache(formatted, formulaText)) return true
+  if (formulaText && cached !== null && cached !== undefined && callsOutsideSource(formulaText))
+    return true
   // The sidecar engine (IronCalc) only knows the 1900 date system.
   if (
     date1904 &&
@@ -156,9 +158,33 @@ export function formulaCellKeepsCache(cell: {
   readonly value?: string | number | boolean | null | undefined
 }): boolean {
   if (!cell.formula) return false
+  // Excel's own answer without the connection is the file's last value, an error one included.
+  if (cell.value !== null && cell.value !== undefined && callsOutsideSource(cell.formula))
+    return true
   const usable = hasUsableCachedValue(cell.value)
   if (cell.arrayRef && usable) return true
   return formulaKeepsCache(cell.formula, usable)
+}
+
+/// Functions whose value comes from outside the workbook and is never computed here by design:
+/// an OLAP connection (CUBE*), the network (WEBSERVICE: no third-party requests) or a COM server
+/// (RTD). A formula calling one keeps the file's value, whatever it is, through every edit.
+export const OUTSIDE_SOURCE_FUNCTIONS = new Set([
+  'CUBEKPIMEMBER',
+  'CUBEMEMBER',
+  'CUBEMEMBERPROPERTY',
+  'CUBERANKEDMEMBER',
+  'CUBESET',
+  'CUBESETCOUNT',
+  'CUBEVALUE',
+  'RTD',
+  'WEBSERVICE',
+])
+
+function callsOutsideSource(formula: string): boolean {
+  return /CUBE|RTD|WEBSERVICE/i.test(formula)
+    ? extractFunctionNames(formula).some((name) => OUTSIDE_SOURCE_FUNCTIONS.has(name))
+    : false
 }
 
 /// A cached value worth keeping: present and not an error literal. An

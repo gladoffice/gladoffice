@@ -546,6 +546,7 @@ export const ru = {
   appDocsInvalidPackage: 'Этот файл Word повреждён или не является файлом Word.',
   appDocsConversionFailed: 'Не удалось преобразовать документ. Подробности: {details}',
   appDocsConverterBadOutput: 'Конвертер документов не вернул пригодный файл {format}.',
+  appDocsGladdocInvalid: 'Не удалось прочитать этот документ GladOffice: {details}',
   appCopyErrorDetails: 'Сообщить в GitHub',
   appExportNoPages: 'В предпросмотре страниц нет страниц для экспорта.',
   appDocsFileTooLarge: 'Файл слишком велик для открытия здесь (не более {limit} МБ).',

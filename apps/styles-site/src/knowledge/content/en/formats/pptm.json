@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.pptm`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.slides"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.slides"]
     },
     {
       "label": "Media type",
@@ -23,16 +21,12 @@
     {
       "label": "Made by",
       "value": "Microsoft",
-      "src": [
-        "general: Office Open XML macro-enabled formats, Microsoft documentation"
-      ]
+      "src": ["general: Office Open XML macro-enabled formats, Microsoft documentation"]
     },
     {
       "label": "First released",
       "value": "2007, with PowerPoint 2007",
-      "src": [
-        "general: macro-enabled Office formats introduced with Office 2007"
-      ]
+      "src": ["general: macro-enabled Office formats introduced with Office 2007"]
     },
     {
       "label": "Kind of file",
@@ -48,14 +42,12 @@
       "paragraphs": [
         "Since PowerPoint 2007, a deck that contains macros must be saved as PPTM, and a plain [PPTX](formats/pptx) cannot hold them. The slides, masters and media are stored the same way in both. The macros sit in an extra part, `ppt/vbaProject.bin`."
       ],
-      "src": [
-        "general: macro-enabled Office formats, ECMA-376 and Microsoft [MS-OVBA]"
-      ]
+      "src": ["general: macro-enabled Office formats, ECMA-376 and Microsoft [MS-OVBA]"]
     },
     {
       "h2": "How GladOffice handles PPTM",
       "paragraphs": [
-        "The [Presentation app](apps/slides) opens a PPTM like a PPTX. The tab keeps the `.pptm` name, and Save and Save As keep the macro-enabled type, so the deck is never relabelled as `.pptx`."
+        "The [Presentation app](apps/slides) opens a PPTM like a PPTX and never runs its macros. The tab keeps the `.pptm` name, and Save and Save As keep the macro-enabled type, so the deck is never relabelled as `.pptx`. Save As `.pptx` and the other types leave the macros out, and the dialog says \"Macros are not saved in this format.\" before it saves."
       ],
       "src": [
         "apps/web/src/file-kind.ts editors.slides (pptm keeps its macros)",
@@ -76,37 +68,22 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Holds macros",
-      "Opens as"
-    ],
+    "columns": ["Format", "Holds macros", "Opens as"],
     "rows": [
       {
         "label": "PPTM",
-        "cells": [
-          "Yes",
-          "A presentation"
-        ]
+        "cells": ["Yes", "A presentation"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "No",
-          "A presentation"
-        ]
+        "cells": ["No", "A presentation"]
       },
       {
         "label": "PPSX",
-        "cells": [
-          "No",
-          "A slide show"
-        ]
+        "cells": ["No", "A slide show"]
       }
     ],
-    "src": [
-      "general: PowerPoint file types, Microsoft documentation"
-    ]
+    "src": ["general: PowerPoint file types, Microsoft documentation"]
   },
   "faq": [
     {

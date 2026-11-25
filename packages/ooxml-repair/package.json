@@ -6,7 +6,9 @@
   "type": "module",
   "description": "Office compatibility repair: the last step of every docx, xlsx and pptx save fixes what makes Word, Excel or PowerPoint refuse a file",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./has-macros": "./src/has-macros.ts",
+    "./order.json": "./src/order.json"
   },
   "scripts": {
     "generate": "node tools/gen-order.mjs",

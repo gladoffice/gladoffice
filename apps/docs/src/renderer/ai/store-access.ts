@@ -15,6 +15,7 @@ import { applyResolvedPageSetup, describeSection } from '@gladoffice/docs-core/a
 import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
 import { protectedNoteMarkBlock } from '@gladoffice/docs-core/ai/note-ops'
 import { type AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
+import { paraIdLookup, type ParaIdLookup } from '@gladoffice/docs-core/ai/block-ids'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { THEME_COLOR_PRESETS, THEME_FONT_PRESETS, THEME_PRESETS } from '../design-ribbon-model'
 import {
@@ -35,6 +36,16 @@ import {
   type DocsStoreAuthority,
   type DocsStoreSnapshot,
 } from './document-stores'
+
+/** one id lookup per parsed file: a save or reload parses again and gets its own */
+const paraIdLookups = new WeakMap<object, ParaIdLookup>()
+const noIds: ParaIdLookup = () => undefined
+function paraIdsOf(blocks: Parameters<typeof paraIdLookup>[0] | undefined): ParaIdLookup {
+  if (!blocks) return noIds
+  let lookup = paraIdLookups.get(blocks)
+  if (!lookup) paraIdLookups.set(blocks, (lookup = paraIdLookup(blocks)))
+  return lookup
+}
 
 export interface DocsAgentStorePort extends DocsStoreAuthority {
   read(): DocsAgentReads
@@ -249,6 +260,8 @@ function accesses(
       },
     },
     extras: {
+      // apply_ops { id } targets: the opened file's paragraph ids (agent-editors.md, Docs block ids)
+      paraIdOf: (docxIndex) => paraIdsOf(file.doc?.parsed.blocks)(docxIndex),
       // A mode of the editor, not a document store: it switches at once, outside the
       // run's undo group, like Review › Track Changes (docs/spec/docs-shared-agent.md).
       ...(getTrackMode
