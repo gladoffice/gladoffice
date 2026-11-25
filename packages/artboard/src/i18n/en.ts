@@ -2992,6 +2992,16 @@ export const en = {
   'Category|document properties': 'Category|document properties',
   'Comments|document properties': 'Comments|document properties',
   'Company|document properties': 'Company|document properties',
+  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
+  'Stage|continuous stage': 'Stage|continuous stage',
+  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
+  'Platformer|stage kind': 'Platformer|stage kind',
+  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
+  '3D object|stage kind': '3D object|stage kind',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
+  'Depth road|stage kind': 'Depth road|stage kind',
+  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
+  'Sections are the stops|website stage': 'Sections are the stops|website stage',
 }
 
 export type MessageKey = keyof typeof en

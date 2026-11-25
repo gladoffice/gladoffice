@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: Apache-2.0
+// The render hook every stage kind implements (docs/spec/slides-stage.md, 2.2). Hosts never
+// import a kind directly: they load it with `loadStageKind`.
+import type { Stage } from '../types-stage'
+import type { Track } from './track'
+
+export interface StageFrame {
+  /** the frame (slide or viewport), CSS px */
+  width: number
+  height: number
+  /** edit: the canvas, locked; show: Present and exports that play; still: one picture */
+  mode: 'edit' | 'show' | 'still'
+  /** prefers-reduced-motion: the layer draws stops only */
+  reduced: boolean
+  /** phones and thumbnails (docs/spec/slides-stage.md, 2.6) */
+  light: boolean
+}
+
+export interface StageLayer {
+  /** the assets the layer needs are loaded */
+  ready: Promise<void>
+  /** draw the stage at driver t; `moving` while the driver changes (the hero walks) */
+  draw(t: number, moving?: boolean): void
+  resize(width: number, height: number): void
+  /** the stage was edited */
+  update(stage: Stage, track: Track): void
+  destroy(): void
+}
+
+/** how one stop's content shows at a driver value (Slides only) */
+export interface PlaneShot {
+  index: number
+  /** CSS transform of that stop's content, relative to the frame */
+  transform: string
+  opacity: number
+  /** stacking order, larger in front */
+  z: number
+}
+
+export interface StageKindModule {
+  /** put the layer's own DOM into `host`, filling it, pointer-events none */
+  mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame): StageLayer
+  /** a picture of the stage at t, a PNG or SVG data URL */
+  still(
+    stage: Stage,
+    track: Track,
+    t: number,
+    size: { width: number; height: number },
+  ): Promise<string>
+  /** which stops' contents show at t and how (2.4) */
+  planes(track: Track, t: number): PlaneShot[]
+}
+
+/** the stop indices around t: the one at or before it and the next (a and b of a move) */
+export function between(track: Track, t: number): [number, number] {
+  const last = Math.max(0, track.stops.length - 1)
+  const a = Math.min(last, Math.max(0, Math.floor(t)))
+  return [a, Math.min(last, a + 1)]
+}

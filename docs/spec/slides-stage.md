@@ -1,0 +1,604 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# The continuous stage
+
+Owner approval, 2026-11-25 (Alpha): a scene behind a whole deck, or behind a whole website
+page, in which every slide (or section) is a **camera stop**. Going to the next slide moves
+the camera from one stop to the next; scrolling a website moves it continuously. The slide's
+own elements stay ordinary elements, edited as today. Three kinds:
+
+| Kind    | Name in the UI | The scene                                                                                       | The move between stops                                                     |
+| ------- | -------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `strip` | Platformer     | a long side-scrolling world with parallax layers, tiles and props from the SVG asset library    | the camera scrolls sideways; a hero walks and jumps over what lies between |
+| `model` | 3D object      | one decorative 3D model (glTF) on every stop, posed per stop                                    | the pose interpolates: straight, spin 360, bounce, burst and reassemble    |
+| `road`  | Depth road     | a road receding into the distance, drawn with the light field; slides stand on it as billboards | the camera flies forward along the road to the next billboard              |
+
+Code: `packages/artboard/src/stage/` (the engine, framework-free), `stage/<kind>/` (each kind),
+`components/stage/` (the Stage mode UI). The types are in `packages/artboard/src/types-stage.ts`.
+"Stage" in this spec always means the continuous stage; the video preview's stage
+(`video/stage-*.ts`) and the show's `components/show/stage.ts` are unrelated.
+
+## 1. The model
+
+```ts
+type StageKind = 'strip' | 'model' | 'road'
+
+interface StageStop {
+  gap?: number // world distance from the previous stop (strip: px, road: units); absent: the kind's default
+  duration?: number // ms of the move that arrives at this stop, 300–6000; absent: the kind's default
+  ease?: string // an easing id of the motion engine (`easing()`); absent: the kind's default
+  motion?: 'straight' | 'spin' | 'bounce' | 'burst' // model: how the pose travels here; absent: straight
+  pose?: ModelPose // model: the object's pose at this stop; absent: the previous stop's
+  poster?: string // model: a PNG data URL of the object at this pose (as a 3D model's poster)
+  posterOf?: string // model: the pose key the poster was drawn for; another key: stale
+  bend?: number // road: the billboard's sideways place, -1 … 1 of the road's half width; absent 0
+}
+
+interface StageBase {
+  kind: StageKind
+  stops?: Record<string, StageStop> // by stop id; ids that are no longer stops are dropped on save
+  seed?: number // for anything seeded (scattered props, dust); absent: the document's motion seed
+}
+
+interface StripStage extends StageBase {
+  kind: 'strip'
+  theme: string // a terrain theme (`stage/strip/themes.ts`): sky, far, mid and near layers, ground tiles
+  ground?: number // the ground line, a share of the frame's height from the top, 0.5–0.95; absent 0.84
+  scale?: number // page px per art pixel of pixel assets, a whole number 2–8; absent 4
+  hero?: StripHero | null // a rigged character; absent: the theme's; null: none
+  items?: StripItem[] // at most 400
+  assets?: Record<string, string> // library asset id → its SVG, every asset the stage draws (self-contained)
+}
+
+interface StripHero {
+  asset: string // an id in `assets`: a humanoid-v1 character (or a pixel one with frame clips)
+  height?: number // px on the frame; absent 22 % of the frame's height
+  /**
+   * humanoid-v1: the bone matrices (`[a, b, c, d, e, f]` per bone) of each frame the hero
+   * plays, sampled from the rig's `walk` and `jump` motions when the hero is chosen:
+   * `walk-0` … `walk-7`, `jump-crouch`, `jump-up`, `jump-down`, `land`, `idle`
+   */
+  frames?: Record<string, Record<string, number[]>>
+}
+
+interface StripItem {
+  id: string
+  stop: string // the stop it belongs to: it moves with that stop when slides are reordered
+  dx: number // px from that stop's frame's left edge to the item's left edge (may be negative or past the frame)
+  role: 'coin' | 'block' | 'hazard' | 'step' | 'gap' | 'prop'
+  asset?: string // an id in `assets`; absent: the theme's piece for the role
+  w?: number // px; absent: the asset's size at `scale`
+  h?: number
+  y?: number // px above the ground line (coins, floating blocks); absent 0
+  layer?: 'far' | 'mid' | 'near' | 'front' // props only; absent 'near'
+}
+
+interface ModelStage extends StageBase {
+  kind: 'model'
+  src: string // the GLB, `data:model/gltf-binary;base64,…` (as a 3D model element's)
+  bounds: { center: [number, number, number]; radius: number } // read with glbBounds
+  name?: string
+}
+
+interface ModelPose {
+  x: number // the centre of the object's bounding sphere on the frame, px
+  y: number
+  size: number // the sphere's diameter on the frame, px
+  rx: number // degrees, applied X then Y then Z, about the sphere's centre
+  ry: number
+  rz: number
+}
+
+interface RoadStage extends StageBase {
+  kind: 'road'
+  theme: string // a road theme (`stage/road/themes.ts`): the light field of the scenery, colours, fog
+  field?: LightField // replaces the theme's field (docs/spec/video.md, 14); its camera is the road's
+  width?: number // the road's half width in units; absent: the frame's width
+}
+
+type Stage = StripStage | ModelStage | RoadStage
+```
+
+- **Where it lives.** A deck's stage is `ArtboardDocument.stage`. A website page's stage is
+  `Page.stage` (each page of a site scrolls on its own). Designs, apps and videos have none in
+  Alpha; the reader drops one there.
+- **Stops.** The host lists its stops in order: a deck its slides that are not hidden, by
+  page id; a website page its sections (`role: 'section'` groups, top to bottom), by element
+  id. Everything about the move that **arrives** at a stop is that stop's (as a PowerPoint
+  transition is the arriving slide's). A new slide or section is a stop at once, with the
+  defaults: the stage extends by itself. A stop that leaves (a deleted slide) takes its
+  `stops` entry and its strip items with it.
+- **Defaults per kind:**
+
+  | Kind    | `gap`       | `duration` | `ease`   |
+  | ------- | ----------- | ---------- | -------- |
+  | `strip` | frame width | 1600 ms    | `glide`  |
+  | `model` | (unused)    | 1400 ms    | `settle` |
+  | `road`  | 3000 units  | 1500 ms    | `glide`  |
+
+- **The file** (`.glad` schema 6, minor 0; unreleased, so no migration). `stage` is a core
+  field of the open format (it is part of what the document shows, as `transition` and
+  `camera` are), on `document.json` and on page files, never in `app`. The JSON Schema
+  (`tools/gen-glad-schema.ts`, `glad-schema-values.ts`) describes it. The reader cleans it
+  with `sanitizeStage` (`stage/sanitize.ts`): an unknown `kind` drops the stage; numbers are
+  clamped into their ranges; a strip's `assets` keep only SVG markup that the SVG sanitizer
+  passes (no script, no outside reference), at most 2 MB in all; a model's `src` follows the
+  3D model element's rules (a GLB data URL whose buffers and pictures are inside it); a road's
+  `field` goes through `sanitizeField`; items over 400 and stops whose id is not a stop are
+  dropped; a `poster` that is not a PNG, JPEG or WebP data URL is dropped.
+
+## 2. The engine
+
+Framework-free and Node-safe except where it says DOM. Every host (the editor, Present, the
+presenter view, thumbnails, the exports, the website runtime) uses the same functions, so
+the same driver value draws the same picture everywhere.
+
+### 2.1 The driver
+
+The camera is a function of one number, the **driver** `t`: a float stop position. `t = 2`
+is the third stop at rest; `t = 2.5` is halfway along the move from the third stop to the
+fourth, in **eased** progress.
+
+- **Slides:** `t` is the slide index plus the transition's progress: going from stop `a` to
+  stop `b` over `moveDuration(track, a, b)` ms, `t = a + (b − a) · ease(elapsed / duration)`
+  (`moveT`). Going back plays the same move backwards (`t` falls). A jump of more than one
+  stop (a slide number typed, Home, End, a link) is one move straight over the distance with
+  the arriving stop's duration and ease, at most 1.6 times its duration.
+- **Websites:** `t` is scroll progress over the page's sections (`scrollT`): with `top[i]`
+  the scroll position at which section `i`'s top reaches the viewport's top (clamped to the
+  page's scroll range), `t = i + (scroll − top[i]) / (top[i+1] − top[i])` between two
+  sections, eased by the arriving stop's ease within the segment; before the first section
+  0, past the last section's top the last index.
+- **Nothing in the engine knows slides or sections:** it sees `StageStopRef[]` (an id per
+  stop) and `t`.
+
+```ts
+// stage/track.ts
+interface StageStopRef {
+  id: string
+}
+interface TrackStop {
+  id: string
+  index: number
+  at: number
+  gap: number
+  duration: number
+  ease: string
+  stop: StageStop
+}
+interface Track {
+  kind: StageKind
+  width: number
+  height: number
+  stops: TrackStop[]
+  length: number
+}
+function stageTrack(
+  stage: Stage,
+  refs: StageStopRef[],
+  frame: { width: number; height: number },
+): Track
+// `at`: the stop's world position (strip: px along x; road: units along −z; model: the index)
+
+// stage/driver.ts
+function moveDuration(track: Track, from: number, to: number): number
+function moveT(track: Track, from: number, to: number, elapsed: number): number // eased t
+function scrollT(track: Track, scroll: number, tops: number[]): number
+function worldAt(track: Track, t: number): number // the camera's world position at t (strip x, road z)
+```
+
+### 2.2 The render hook
+
+A kind is a lazily loaded module with one interface. Hosts never import a kind directly:
+`loadStageKind(kind)` (`stage/load.ts`) imports `stage/<kind>/index.ts` on first use.
+
+```ts
+// stage/kind.ts
+interface StageFrame {
+  width: number // the frame (slide or viewport) in CSS px
+  height: number
+  mode: 'edit' | 'show' | 'still' // edit: the canvas, locked; show: Present and exports that play; still: one picture
+  reduced: boolean // prefers-reduced-motion: the layer draws stops only (a cut)
+  light: boolean // phones and thumbnails: the light mode (2.6)
+}
+
+interface StageLayer {
+  ready: Promise<void> // the assets the layer needs are loaded (a still waits for it)
+  draw(t: number, moving?: boolean): void // moving: the driver is changing (the hero walks)
+  resize(width: number, height: number): void
+  update(stage: Stage, track: Track): void // the stage was edited
+  destroy(): void
+}
+
+interface PlaneShot {
+  index: number // a stop whose content shows at this t
+  transform: string // CSS transform of that stop's content, relative to the frame
+  opacity: number
+  z: number // stacking order, larger in front
+}
+
+interface StageKindModule {
+  mount(host: HTMLElement, stage: Stage, track: Track, frame: StageFrame): StageLayer
+  /** a picture of the stage at t (thumbnails, PPTX, PDF, PNG, the website's stills), PNG data URL */
+  still(
+    stage: Stage,
+    track: Track,
+    t: number,
+    size: { width: number; height: number },
+  ): Promise<string>
+  /** Slides only: which stops' contents show at t and how (2.4); a website's sections scroll in flow */
+  planes(track: Track, t: number): PlaneShot[]
+}
+```
+
+- `mount` puts the layer's own DOM (SVG, canvas, `<img>`) into `host`, filling it,
+  `pointer-events: none`. The host sizes `host` to the frame and stacks it (2.3).
+- The layer draws only on `draw`; it runs no clock of its own, except a model layer's
+  WebGL frame for the current `t` and a hero's idle breathing in `show` mode, both paused when
+  the page is hidden.
+- `still` never needs the editor: it runs in the exports, the thumbnail renderer and the
+  website export (a strip's still is SVG made without a canvas, so the CLI can make it too).
+  Stills are cached by the stage's content hash, `t` and size for the session.
+
+### 2.3 Layers in a frame
+
+From back to front: the page's `background` fill (the stage's sky shows through a
+transparent or absent background; a template's slides with a stage have no fill), the
+page's `backgroundImage`, **the stage layer**, the slide's elements, grain. In
+`PageRenderer.svelte` the stage layer is a `StageBackdrop` (loaded with `import()` only when
+the document has a stage) between `BackgroundImageLayer` and the elements. It takes a
+`StageShot` prop (`{ stage, track, t, mode }`) that the host passes; without one nothing of
+the stage loads.
+
+- **Page mode (the canvas):** the current slide's stop at rest, `mode: 'edit'`, locked: it
+  takes no pointer events and cannot be selected (except the model kind's object, 4.2).
+- **Thumbnails** (the rail, the sorter, the gallery, Home): `mode: 'still'`, light; each
+  thumbnail shows its own stop.
+- **Present, the presenter view's current slide, the audience window:** `mode: 'show'`
+  (2.4). The next-slide preview is a still.
+
+### 2.4 Playing a move (Slides)
+
+When a deck has a stage, the stage's move **is** the slide transition: a slide's own
+`transition` is not played (it is kept, and comes back when the stage is removed), and the
+Animate panel says "The stage moves between slides" instead of the transition picker.
+
+`playStageMove(view, from, to)` (`stage/play.ts`, DOM) runs one `requestAnimationFrame`
+loop: each frame it computes `t = moveT(...)`, calls `layer.draw(t, true)` and lays out the
+stops' contents by `planes(track, t)`: the host renders the page of every `PlaneShot`
+(`PageRenderer`, as Morph renders the old slide) in a frame-sized box with its `transform`,
+`opacity` and `z`. When the move ends it draws `t = to`, unmounts the other planes and the
+arriving slide's builds start (automatic steps, then clicks), as after a transition.
+
+| Kind    | `planes` at t between stops a and b                                                                                                                                                                                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `strip` | each slide's content is fixed to its stop in the world: `translateX(at[i] − worldAt(t))`, opacity 1; the slides in view (a and b)                                                                                                                                                          |
+| `model` | the leaving slide fades out over the first 40 % of the move, the arriving one fades in over the last 40 % (no translation)                                                                                                                                                                 |
+| `road`  | billboards in perspective: a frame-sized box with `perspective: D` (`D = height / (2 · tan(fov / 2))`, fov 42°) holds stop i at `translate3d(x_i − camX, 0, −(at[i] − camZ))`; up to three stops ahead, each fading with its distance; a passed one fades out before the camera reaches it |
+
+- **Present and the audience window** play the move; the presenter view's current slide
+  plays it in step with the audience window, from the same key or click (as transitions do
+  today). Going back plays the move backwards; the arriving slide shows finished.
+- **Reduced motion** (the reader's setting, or Motion set to Reduced in the show): a cut,
+  `t` goes straight to `to`; the hero stands.
+- **Preview transition** (Stage mode's button, and the Animate panel's Preview on a deck
+  with a stage): plays the move from the current slide to the next on the canvas, in place of
+  the editing view, then gives the canvas back at the current slide (Escape stops it).
+
+### 2.5 Websites
+
+A website page with a stage shows the stage as a fixed backdrop behind its sections (a
+`position: sticky` box the size of the viewport at the top of the page, the page's content
+over it). The sections scroll in their flow; only the camera follows the scroll. `planes` is
+not used.
+
+- **The scroll runtime** (`stage/site/runtime.ts`, our own, no third-party code): reads the
+  sections' tops at load and on resize (`ResizeObserver`), maps the scroll to `t` with
+  `scrollT` once per frame on scroll (a passive listener and one `requestAnimationFrame`),
+  and calls `layer.draw(t, moving)`, `moving` while the scroll changed in the last 150 ms.
+  Where the browser has CSS scroll-driven animations (`CSS.supports('animation-timeline:
+scroll()')`), the parts that are linear in the world position (a strip's parallax layers
+  and ground) are CSS animations on a `scroll()` timeline with a keyframe at each section's
+  offset, so they move on the compositor; the runtime draws the rest (the hero, coins, the
+  model, the light field). Without JavaScript the backdrop is each section's still (below).
+- **Reduced motion:** no runtime drawing: the backdrop shows the still of the section in
+  view, switched as each section's top passes the middle of the viewport (a plain cut).
+- **Phones** (a viewport 640 px wide or narrower, or `pointer: coarse` and no hover): the
+  light mode (2.6).
+- **Breakpoints:** the stage is the viewport's size at each of the site's breakpoints
+  (desktop, tablet, phone; docs/spec/auto-layout.md); a strip keeps its ground line as a share
+  of the height, a road and a model scale by the viewport's height.
+- **Editor (Website & App):** Stage mode with the page's sections as the stops (4.5).
+
+### 2.6 The light mode
+
+Thumbnails, phones and the website on a coarse pointer: a strip drops its far layer's
+parallax (it stands still) and draws the hero at 12 frames a second; a road draws its light
+field with a third of the strands and specks and no bloom, and no billboard past the next
+one; a model draws at device pixel ratio 1 and plays `burst` as `straight`.
+
+## 3. The kinds
+
+### 3.1 Platformer strip (`strip`)
+
+- **World.** x in frame px; stop i's frame spans `[at[i], at[i] + width]`, `at[0] = 0`,
+  `at[i] = at[i−1] + gap[i]`. The world runs from `−width` to `at[last] + 2 · width`, so
+  nothing ends in view. The camera's frame at `t` starts at `worldAt(t)`.
+- **Layers and parallax.** `sky` (fixed), `far` (moves at 0.15 of the camera), `mid` (0.45),
+  `near` (1: the ground, the tiles, the items, the hero's lane) and `front` (1.25, props
+  only, never over the middle half of the frame's height). A theme gives each layer its
+  pieces: wrap-x tiles repeated across, pieces scattered from the stage's seed.
+- **Themes.** At least three in Alpha, all from our own SVG library's pixel platformer set
+  (`tiles-pf-*`, palette `meadow-24`, docs/spec/svg-asset-library.md 15): `meadow` (day
+  hills), `dusk` (evening, warm sky) and `cave` (dark rock, glowing pieces). A theme is data
+  (`stage/strip/themes.ts`): its library asset ids per layer and role, the sky gradient and
+  its default hero. Choosing a theme copies the SVGs it draws into `assets`, so the file
+  needs no library to open.
+- **Ground.** At `ground` × height, tiled with the theme's ground top and fill pieces at
+  `scale`. A `step` raises the ground to `h` over `[x, x + w]`; a `gap` removes it over
+  `[x, x + w]` (the hero jumps it; nothing falls).
+- **Items.** World x is `at[stop] + dx`. Pixel pieces are drawn at whole multiples of their
+  grid (`image-rendering: pixelated`); every asset is drawn as an image (`<image>` in the
+  layer's SVG, a data URL), never inlined as markup.
+- **Coins** show until the hero passes their middle, then pop (scale 1 → 1.4, opacity 1 → 0
+  over the next `0.3 × heroHeight` px of travel) and stay gone while the hero is past them; going
+  back brings them back. All of it is a function of the hero's x: no state.
+- **The hero** stands at the frame's middle (`worldAt(t) + width / 2`), feet on the ground
+  under it. Its `height` defaults to 22 % of the frame's height. It is an original rigged
+  character of our SVG library (`people-*` on the `humanoid-v1` rig, side view; about 155
+  ship the walk poses). Choosing a hero samples the rig's `walk` motion (1000 ms, mirrored)
+  into 8 frames and its `jump` motion (crouch, push, flight, land) into 4, plus `idle`, as
+  bone matrices (`hero.frames`, `stage/strip/hero.ts`, the same forward kinematics as
+  `tools/svg-assets/lib/pose.mjs`, moved into a shared module rather than copied); the
+  drawing makes one picture per frame from the asset's SVG with each bone group's matrix,
+  cached, so neither the editor nor the runtime needs the rig library. A pixel character
+  (`people-pf-*`, `rig: "frames"`) plays its own `walk`, `jump` and `idle` clips instead.
+  Never a copy of a known game's character, item or level (the library's not-like rule).
+- **Walk.** While the driver moves, the walk cycle's phase is the distance walked over the
+  stride (`0.9 × heroHeight` a cycle), so the feet never slide, whatever the speed; at rest the
+  hero stands (`idle`).
+- **Auto-jump** (`stage/strip/jump.ts`, pure). From the items, the hero's height `H` and the
+  ground: every `block`, `hazard`, `gap`, `step` edge and `coin` within reach makes a jump
+  arc over `[x0, x1]`, where `x0 = left − 0.6H`, `x1 = right + 0.6H` (a step up lands on
+  the step at `left + 0.6H`; a step down takes off at its right edge). The arc's top is the
+  highest obstacle under it plus a clearance of `0.25H` (a coin: its middle at the hero's
+  chest, `0.6H` above the feet), above the higher of its two ends; the height along it is
+  `base(x) + apex · 4s(1 − s)`, `s = (x − x0)/(x1 − x0)`, `base` the ground line eased
+  between the two ends. Arcs that overlap merge into one arc over both. The pose is `jump`
+  while rising, `fall` (or `jump`) while falling. Nothing is keyed by hand: moving an item
+  moves its jump.
+- **Editor.** 4.3.
+
+### 3.2 3D object across slides (`model`)
+
+- **The object.** One GLB (our model library or the user's file, as Insert › 3D model takes
+  them), drawn over the stage's frame behind the slide's elements, from a fixed camera
+  (fov 30°, looking down −z). A pose puts the bounding sphere's centre at `(x, y)` on the
+  frame with the diameter `size` (the object's depth follows from the size), turned by
+  `rx, ry, rz`.
+- **Between stops** (`stage/model/motion.ts`, pure: `poseAt(track, t) → ModelPose & { burst: number }`):
+  - `straight`: the position and size interpolate by the eased progress; the rotation by
+    slerp of the two quaternions;
+  - `spin`: as straight, plus one whole turn about the vertical axis;
+  - `bounce`: as straight, the path arcing up by `0.35 × frame height` (`sin(πp)`), landing
+    with a squash (scale y 0.9, x 1.05) over the last 12 %;
+  - `burst`: the meshes fly apart from the centre in the first half (each mesh along its
+    centre's direction, `1.5 × radius` at the peak, turning by a seeded amount) and come back
+    together at the new pose in the second half (`burst` 0 → 1 → 0).
+- **Drawing.** Every still (the canvas at rest, thumbnails, exports) is the stop's
+  `poster`, drawn by scene3d-core's `renderPicture` at the pose, stored without an undo step
+  and redrawn when stale (`posterOf` ≠ the pose key), exactly as a 3D model element's poster
+  (docs/spec/scene3d-embed.md). The move plays live on one WebGL canvas
+  (`stage/model/live.ts`, three.js through `@gladoffice/scene3d-core/embed`).
+- **Available in Alpha without `FEATURE_3D`.** The model kind and the 3D model element's
+  insert, poster, turn and PowerPoint parts are in Slides and Website & App whatever the
+  switch says; the 3D editor, Edit in 3D editor, and the model library's own editor-side
+  parts stay behind `FEATURE_3D`. The model library browser (`pickModel`) is offered in the
+  stage's picker. three.js loads only when a document has a 3D object or a 3D model element
+  is inserted (the budgets of scene3d-embed.md hold).
+- **Editor.** 4.4.
+
+### 3.3 Depth road (`road`)
+
+- **World.** Billboard i stands at `z = −at[i]` (`at[0] = 0`, `at[i] = at[i−1] + gap[i]`)
+  and `x_i = bend_i × width`. At rest at stop i the camera is at `(x_i, 0, −at[i] + D)`, so
+  the billboard fills the frame exactly. Between stops it travels along a smooth curve
+  through the stops (Catmull-Rom in x against z), turning gently to follow it (yaw at most
+  8°).
+- **Scenery.** A light field (docs/spec/video.md, 14) whose camera follows the road's
+  camera: themes are recipes of its `grid` and `tunnel` forms, dust and glows (`neon`: a
+  grid tunnel in magenta and cyan; `sunset`: a grid floor and a low sun glow; `night`: strand
+  tunnel with dust). Drawn by `lightfield/draw.ts` on a canvas the frame's size (at most
+  2048 a side). A road built on the CSS 3D perspective motion of feat/template-3d where
+  that applies.
+- **Billboards.** In `show` mode the host lays out the slides by `planes` (2.4); in `edit`
+  mode the backdrop draws the next three billboards ahead as thumbnails (still pictures of
+  those slides) on the road, so the page mode shows where the road goes.
+- **Editor.** 4.6.
+
+## 4. The editor
+
+### 4.1 Two modes
+
+- **Stage** (a toggle button in the status bar next to Slide Sorter, `data-command="panel.status.stage"`,
+  and View › Stage): switches between **Page mode** (the default; slides are edited as today,
+  the stage shows behind them, locked) and **Stage mode**. On a deck without a stage, Stage
+  opens the kind chooser: Platformer, 3D object, Depth road (each with a still preview), and
+  None.
+- **Stage mode:**
+  - the canvas shows the current stop with the stage editable: the slide's elements dimmed
+    (40 %) and locked;
+  - a **ribbon** along the bottom (in place of the speaker notes pane) shows the whole stage
+    as a strip of still pictures, with a marker for each slide's stop (numbered as in the
+    rail); clicking a marker goes to that slide; dragging the space between two markers
+    changes the arriving stop's `gap` (strip and road);
+  - between two markers, a **transition chip** shows the arriving stop's motion and
+    duration and opens the transition panel: duration, ease and, for a model, the motion;
+  - a side panel for the kind (4.3–4.6), and the **Preview transition** button (2.4);
+  - Done (or the toggle, or Escape) goes back to Page mode.
+- Every stage edit is one undo step (`editor.mapDocument`), as for any document change.
+- **Templates** ship with their stage; a user mostly edits text. A template file
+  (`packages/templates/templates/<slug>.json`, its own format, not a `.glad`) carries a deck's
+  `stage` at its top level and a website page's on that page, its `stops` keyed by the
+  template's page and section ids; `docFromTemplate` copies it, the template schema
+  (`packages/templates/schema/template.json`) and `validate.mjs` check it with
+  `sanitizeStage`. Six deck templates (two per kind) and three website templates (one per
+  kind) ship in Alpha. Acceptance: `a template with a stage opens with its stage and stops`.
+
+### 4.2 Page mode details
+
+- The stage is drawn behind the slide's elements at the current stop. Clicking on it
+  selects nothing (the click goes through to the page, as on the background).
+- **Model kind:** the object is the exception: it can be selected on any slide (a hit test
+  on its sphere), showing the rotate and move gizmo; dragging the gizmo sets **this slide's**
+  pose (one undo step). Escape clears the selection.
+
+### 4.3 Platformer (Stage mode)
+
+- **Palette** (the side panel): Tiles, Props and Hazards from the theme and the library
+  (searchable), Coins; drag one onto the canvas or the ribbon to place it (it belongs to the
+  stop whose frame it was dropped in); drag a placed one to move it, Delete to remove it.
+- **Hero picker:** the library's rigged characters with walk poses, and None.
+- **Terrain theme** select, and the ground line height.
+
+### 4.4 3D object (Stage mode)
+
+- **Model:** From the model library, or a file; Replace.
+- **Pose** of the current stop with the gizmo (rotate rings, a move handle, a scale handle)
+  and numbers (x, y, size, rx, ry, rz); **Same as previous**.
+- **Transition panel:** straight, spin 360, bounce, burst and reassemble; duration.
+
+### 4.5 Website & App (Stage mode)
+
+The same mode on a website page: the stops are the page's sections in order, the ribbon
+shows them as markers, and the kinds' panels are the same. Preview transition scrolls the
+canvas from the current section to the next one. App screens have no stage in Alpha.
+
+### 4.6 Depth road (Stage mode)
+
+- **Route map:** a top-down view of the road with each stop a dot; dragging a dot sideways
+  sets its `bend`, along the road its `gap`.
+- **Scenery theme** select.
+
+## 5. Output and fallbacks
+
+| Output                        | The stage                                                                                                                                                                                       |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Canvas, thumbnails, sorter    | 2.3                                                                                                                                                                                             |
+| Present, presenter view       | 2.4                                                                                                                                                                                             |
+| PNG, JPEG, PDF, print, SVG    | each slide's stop as a still behind its elements                                                                                                                                                |
+| HTML and website export       | the deck plays its moves with the stage runtime (below); every slide's still is an `<img>` behind it, the first paint and the fallback without JavaScript; reduced motion: the stills and a cut |
+| Video export (MP4, WebM, GIF) | each slide's time shows its stop at rest; the move between two slides is the transition's time, drawn frame by frame with `layer.draw(t)` and `planes`                                          |
+| PowerPoint                    | below                                                                                                                                                                                           |
+
+- **The stage runtime** of an exported deck or site: `js/stage-<kind>.js`, one
+  self-contained module per kind built with the worker pipeline (`?worker&url`, as the 3D
+  model viewer), written only when the document has a stage of that kind; a single HTML file
+  inlines it. No three.js except in `stage-model.js`; no GSAP, no third-party animation code.
+  Its data is the stage (with stills by reference to `assets/`) in a
+  `<script type="application/json" id="gladoffice-stage">`. Budgets (Brotli):
+  `stage-strip.js` ≤ 24 KiB, `stage-road.js` ≤ 40 KiB, `stage-model.js` ≤ 200 KiB.
+- **PowerPoint:** every slide gets its stop's still as its background picture
+  (`p:bg` blip fill) and the transition that maps: a strip `push` from the right (from the
+  left going back is PowerPoint's own), a road `zoom` (in), a model none: the object becomes a
+  3D model (`am3d:model3d`, docs/spec/pptx-3d.md) on every slide, named `!!stage-object` so that
+  PowerPoint's **Morph** (written as each slide's transition) moves it between its poses, with
+  the stop's poster as its fallback picture. The export notice names what does not map (the
+  hero's walk, bounce, burst, the road's flight).
+- **The CLI** (`gladoffice convert`, `render`): a strip's stills are made in Node (SVG); a
+  model's stored posters are used; a road needs a canvas, so without the browser bridge its
+  stills are left out with a notice.
+
+## 6. AI, the CLI and MCP
+
+The design op catalog (`packages/artboard/src/agent/design-ops.ts`, group `stage`), on decks
+and website pages (`page` names the website page; a deck ignores it):
+
+| Op                | Fields                                                                                                          | Does                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `setStage`        | `kind` (`strip`, `model`, `road`, or `null` to remove), `theme?`, `hero?`, `ground?`, `src?`, `field?`, `page?` | adds, replaces or removes the stage; a model's `src` is a GLB data URL |
+| `setStageStop`    | `stop` (a slide's page id or a section's element id), `gap?`, `duration?`, `ease?`, `motion?`, `pose?`, `bend?` | sets the move arriving at a stop and its pose; `null` clears a field   |
+| `addStageItem`    | `stop`, `dx`, `role`, `asset?`, `w?`, `h?`, `y?`, `layer?`, `id?`                                               | places a strip item                                                    |
+| `setStageItem`    | `id` and the fields to change                                                                                   | moves or resizes an item                                               |
+| `removeStageItem` | `id`                                                                                                            | removes an item                                                        |
+
+`design read` shows the stage: its kind, theme, stops (gap, duration, motion, pose) and items
+by stop. The CLI and the MCP server take the same ops (`design apply`); the guide gets a
+**stage** topic with one recipe per kind. Every op is one undo step in the app.
+
+## 7. Budgets
+
+- Nothing of `stage/` but its types is in the initial shell or in any first open
+  (`tools/check-web-build.mjs`, `stageLazyErrors`): `StageBackdrop`, `stage/play.ts`, the
+  kinds and `components/stage/` load with `import()` when a document has a stage or Stage
+  mode opens. The first-open budgets (`firstOpenMs` in `kindBuild`) are unchanged.
+- The runtimes' budgets: 5.
+
+## 8. Acceptance
+
+Engine (`packages/artboard/src/stage/*.test.ts`):
+
+- `the track puts each stop at the sum of the gaps before it, with each kind's defaults`
+- `a new slide is a stop at once and a deleted one takes its stop and items with it`
+- `moveT eases t from one stop to the next over the arriving stop's duration and back`
+- `a jump of several stops is one move at most 1.6 times the arriving duration`
+- `scrollT maps a page's scroll to t over its sections' tops`
+- `reduced motion cuts: t goes straight to the arriving stop`
+- `sanitizeStage clamps numbers, drops unknown kinds, stray stops, foreign assets and outside references`
+- `a stage saves to .glad as a core field and opens with its stops and items`
+- `the JSON Schema accepts a file with a stage and the reader opens it`
+- `the stage modules are imported only on use`
+
+Platformer (`stage/strip/*.test.ts`):
+
+- `the hero's feet never slide: the walk phase is the distance over the stride`
+- `the hero jumps each block, hazard and gap with the clearance and lands past it`
+- `a step makes the hero jump up onto it and down off it`
+- `overlapping jumps merge into one arc`
+- `a coin pops when the hero passes it and comes back going back`
+- `parallax layers move at their factors of the camera`
+- `a strip's still is SVG made without a canvas`
+- `choosing a theme copies the SVGs it draws into the stage`
+
+3D object (`stage/model/*.test.ts`):
+
+- `straight interpolates the position and size and slerps the rotation`
+- `spin adds one turn, bounce arcs and lands, burst flies apart and comes back`
+- `a stop without a pose takes the previous stop's`
+- `a stale stop poster is redrawn without an undo step`
+- `the 3D model element and the 3D object are offered in Slides with FEATURE_3D off`
+- `the 3D editor and Edit in 3D editor stay behind FEATURE_3D`
+
+Depth road (`stage/road/*.test.ts`):
+
+- `at rest the camera stands where the billboard fills the frame`
+- `the camera flies along a smooth curve through the bends`
+- `billboards ahead fade with distance and a passed one fades before the camera reaches it`
+- `the light field's camera follows the road's`
+
+Editor (`components/stage/*.test.ts`):
+
+- `Stage switches between Page mode and Stage mode`
+- `a deck without a stage offers the three kinds`
+- `the ribbon shows a marker per slide and dragging between two sets the gap`
+- `a stage edit is one undo step`
+- `in Page mode the stage is locked and a click goes through to the page`
+- `the 3D object is posed per slide with the gizmo in Page mode`
+- `Preview transition plays the move to the next slide and gives the canvas back`
+
+Exports and ops:
+
+- `a deck with a stage exports to pptx with each stop's still as the slide background and its transition`
+- `a model stage exports a 3D model on every slide with Morph`
+- `the HTML export writes the stage runtime for its kind only and stills behind every slide`
+- `stage ops set the stage, its stops and items and undo as one step` (`agent/stage-ops.test.ts`)
+- `every stage op is in the CLI and MCP catalogs` (catalog parity)
+- `the stage runtimes stay within their budgets` (`tools/tests/check-web-build-lazy.test.mjs`)
+
+E2E (`e2e/web/slides-stage.spec.ts`, Chromium; Firefox and WebKit at the end of the block):
+
+- `a platformer stage plays in Present: the hero walks to the next stop`
+- `Stage mode places a coin and the preview jumps it`
+- `a 3D object stage poses per slide and exports to pptx`
+- `a depth road deck exports to HTML and the next slide flies in`
+- `an exported website's stage follows the scroll at desktop, tablet and phone widths` (`e2e/web/site-stage.spec.ts`)

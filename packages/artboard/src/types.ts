@@ -24,6 +24,7 @@ import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
 export type { AudioClip, CaptionCue, CaptionStyle, Captions, MusicTrim } from './types-video'
 import type { LightFieldElement } from './types-lightfield'
+import type { Stage } from './types-stage'
 export type * from './types-lightfield'
 import type { ImageFilters, ImageRecolor, ImageZoom, LivingImage } from './types-image'
 export * from './types-image'
@@ -1554,6 +1555,8 @@ export interface Page extends Grainy, Extensible {
   /** the page as a container of its sections (websites; docs/spec/auto-layout.md) */
   autoLayout?: AutoLayout
   responsive?: Responsive
+  /** a website page's continuous stage, its sections the stops (docs/spec/slides-stage.md) */
+  stage?: Stage
 }
 
 /** PowerPoint's colour scheme slots */
@@ -1643,6 +1646,8 @@ export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc
   /** both colour schemes by role (docs/spec/editors.md, Light and dark colours); absent:
    * worked out from the document's own colours when needed */
   colorScheme?: ColorScheme
+  /** the deck's continuous stage (docs/spec/slides-stage.md); decks only */
+  stage?: Stage
   createdAt: number
   updatedAt: number
 }

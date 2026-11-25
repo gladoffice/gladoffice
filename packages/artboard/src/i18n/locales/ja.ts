@@ -2963,4 +2963,14 @@ export default {
   'Category|document properties': '分類',
   'Comments|document properties': 'コメント',
   'Company|document properties': '会社名',
+  // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
+  'Stage|continuous stage': 'Stage',
+  // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
+  'Platformer|stage kind': 'Platformer',
+  // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
+  '3D object|stage kind': '3D object',
+  // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
+  'Depth road|stage kind': 'Depth road',
+  // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
+  'Sections are the stops|website stage': 'Sections are the stops',
 } satisfies Record<MessageKey, string>
