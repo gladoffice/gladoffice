@@ -560,4 +560,12 @@ export const ar = {
   appFontEmbedStarDetails:
     'تسمح بعض الخطوط بالتضمين للعرض فقط، وبعضها لا يسمح به إطلاقًا. قد يفتح Word وPowerPoint الملف للقراءة فقط أو لا يستخدمان الخط.',
   appFontEmbedSubset: 'الأحرف المستخدمة فقط',
+  appDocInfo: 'معلومات',
+  appDocInfoTitle: 'العنوان',
+  appDocInfoAuthor: 'الكاتب',
+  appDocInfoSubject: 'الموضوع',
+  appDocInfoKeywords: 'الكلمات الأساسية',
+  appDocInfoCategory: 'الفئة',
+  appDocInfoComments: 'التعليقات',
+  appDocInfoCompany: 'الشركة',
 } satisfies Record<keyof typeof zh, string>

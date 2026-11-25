@@ -2913,4 +2913,12 @@ export default {
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'تسمح بعض الخطوط بالتضمين للعرض فقط، وبعضها لا يسمح به إطلاقًا. قد يفتح Word وPowerPoint الملف للقراءة فقط أو لا يستخدمان الخط.',
   'Only the characters used': 'الأحرف المستخدمة فقط',
+  'Info|document properties': 'معلومات',
+  'Title|document properties': 'العنوان',
+  'Author|document properties': 'الكاتب',
+  'Subject|document properties': 'الموضوع',
+  'Keywords|document properties': 'الكلمات الأساسية',
+  'Category|document properties': 'الفئة',
+  'Comments|document properties': 'التعليقات',
+  'Company|document properties': 'الشركة',
 } satisfies Record<MessageKey, string>

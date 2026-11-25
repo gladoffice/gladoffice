@@ -2955,4 +2955,12 @@ export default {
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Một số phông chữ chỉ cho phép nhúng để xem hoặc không cho phép nhúng. Khi đó, Word và PowerPoint có thể mở tệp ở chế độ chỉ đọc hoặc không dùng phông chữ đó.',
   'Only the characters used': 'Chỉ những ký tự đã dùng',
+  'Info|document properties': 'Thông tin',
+  'Title|document properties': 'Tiêu đề',
+  'Author|document properties': 'Tác giả',
+  'Subject|document properties': 'Chủ đề',
+  'Keywords|document properties': 'Từ khóa',
+  'Category|document properties': 'Thể loại',
+  'Comments|document properties': 'Chú thích',
+  'Company|document properties': 'Công ty',
 } satisfies Record<MessageKey, string>

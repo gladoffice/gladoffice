@@ -3,7 +3,7 @@
 // formulas expanded, near references relative, cached results aside), cell formats resolved to
 // named records, defined names, and every other part kept (XML canonical, binaries by hash).
 // Derived data is dropped: shared strings, calcChain, dimension, spans, selection, window
-// geometry, app.xml, modified time.
+// geometry, app.xml (all but Company, Manager and HyperlinkBase), modified time.
 import {
   attr,
   dec,
@@ -41,6 +41,8 @@ const WORKSHEET = 'http://schemas.openxmlformats.org/officeDocument/2006/relatio
 const REL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const WORKSHEET_CT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml'
 const DROP_CORE = new Set(['dcterms:modified', 'cp:lastModifiedBy', 'cp:revision'])
+/** what a person types into app.xml (docs/spec/document-info.md); the rest of it is derived */
+const KEEP_APP = new Set(['Company', 'Manager', 'HyperlinkBase'])
 const VIEW_NOISE = new Set(['tabSelected', 'topLeftCell'])
 const WINDOW_NOISE = new Set([
   'xWindow',
@@ -198,8 +200,13 @@ export function readXlsx(xlsx: Uint8Array, cache: boolean, taken: Map<string, st
   // the other parts: XML canonical, the rest by hash
   const binary = new Map<string, string>()
   const media = new Map<string, Uint8Array>()
-  const app = rootRels.find((r) => shortOf(r.type) === 'extended-properties')
-  if (app) handled.add(resolveTarget('', app.target))
+  const appRel = rootRels.find((r) => shortOf(r.type) === 'extended-properties')
+  const appPart = appRel && resolveTarget('', appRel.target)
+  if (appPart) handled.add(appPart)
+  // app.xml stays only for what a person typed (Company, Manager, HyperlinkBase)
+  const appKept = appPart ? typedAppXml(pkg.get(appPart), appPart) : undefined
+  if (appKept) parts.set(appPart!, appKept)
+  const app = appKept ? undefined : appRel
   for (const [p, data] of [...pkg].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
     if (handled.has(p)) continue
     if (p === '_rels/.rels') {
@@ -276,6 +283,18 @@ export function relsXml(rels: Rel[]): string {
     attrs: [['xmlns', 'http://schemas.openxmlformats.org/package/2006/relationships']],
     kids,
   })
+}
+
+/** app.xml with only the fields a person types, canonical; none when it has none of them */
+function typedAppXml(data: Uint8Array | undefined, path: string): string | undefined {
+  if (!data) return undefined
+  try {
+    const root = parseXml(dec(data), path)
+    root.kids = kidsEl(root).filter((k) => KEEP_APP.has(k.name) && textOf(k) !== '')
+    return root.kids.length ? prettyXml(root) : undefined
+  } catch {
+    return undefined
+  }
 }
 
 const vText = (c: XEl | undefined): string | undefined => (c ? textOf(c) : undefined)

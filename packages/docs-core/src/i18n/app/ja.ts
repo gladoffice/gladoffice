@@ -598,4 +598,12 @@ export const ja = {
   appFontEmbedStarDetails:
     'フォントによっては、閲覧用にしか埋め込めないものや、埋め込み自体ができないものがあります。その場合、WordやPowerPointはファイルを読み取り専用で開くか、そのフォントを使用しないことがあります。',
   appFontEmbedSubset: '使用されている文字のみ',
+  appDocInfo: '情報',
+  appDocInfoTitle: 'タイトル',
+  appDocInfoAuthor: '作成者',
+  appDocInfoSubject: 'サブタイトル',
+  appDocInfoKeywords: 'キーワード',
+  appDocInfoCategory: '分類',
+  appDocInfoComments: 'コメント',
+  appDocInfoCompany: '会社名',
 } satisfies Record<keyof typeof zh, string>

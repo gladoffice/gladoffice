@@ -2955,4 +2955,12 @@ export default {
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'フォントによっては、閲覧用にしか埋め込めないものや、埋め込み自体ができないものがあります。その場合、WordやPowerPointはファイルを読み取り専用で開くか、そのフォントを使用しないことがあります。',
   'Only the characters used': '使用されている文字のみ',
+  'Info|document properties': '情報',
+  'Title|document properties': 'タイトル',
+  'Author|document properties': '作成者',
+  'Subject|document properties': 'サブタイトル',
+  'Keywords|document properties': 'キーワード',
+  'Category|document properties': '分類',
+  'Comments|document properties': 'コメント',
+  'Company|document properties': '会社名',
 } satisfies Record<MessageKey, string>

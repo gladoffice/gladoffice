@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- File › Document properties… (docs/spec/font-embedding.md, 2): one dialog frame for every
-     editor that has it (Docs, the artboard; Sheets later). It holds sections, each a heading
-     and the host's content (Fonts now; Info later), with OK and Cancel: OK calls every
+     editor that has it (Docs, Sheets, the artboard). It holds sections, each a heading
+     and the host's content (Info, then Fonts), with OK and Cancel: OK calls every
      section's `commit`, Cancel and Escape commit nothing. Each host gives the sections in its
      own strings and loads this on use, never in its first open. -->
 <script module lang="ts">

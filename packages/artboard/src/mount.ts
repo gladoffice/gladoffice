@@ -516,12 +516,17 @@ export async function mountEditor(
       }
     : context.toPptx
   // every PowerPoint write embeds the fonts the document's setting chooses (font-embedding.md)
+  // and carries the document's Info (document-info.md; the same bytes when the file holds it)
   const toPptx: EditorConfig['toPptx'] = writePptx
     ? async (doc) => {
-        const written = await writePptx(doc)
-        if (!doc.fonts) return written
-        const { pptxWithFonts } = await import('./fonts/embedding')
-        return { ...written, bytes: await pptxWithFonts(written.bytes, doc) }
+        let written = await writePptx(doc)
+        if (doc.fonts) {
+          const { pptxWithFonts } = await import('./fonts/embedding')
+          written = { ...written, bytes: await pptxWithFonts(written.bytes, doc) }
+        }
+        if (!doc.info) return written
+        const { writeDocInfo } = await import('@gladoffice/ooxml-repair/doc-info-write')
+        return { ...written, bytes: await writeDocInfo(written.bytes, 'pptx', doc.info) }
       }
     : undefined
   /** the document as a .glad file, with the faces its setting chooses */
@@ -728,6 +733,10 @@ export async function mountEditor(
     },
     fontEmbedding: () =>
       import('./fonts/embedding').then(({ fontEmbedState }) => fontEmbedState(editor)),
+    // Inspect document's Edit… (docs/spec/document-info.md, Editors)
+    documentProperties() {
+      ui.dialog = 'document-properties'
+    },
     saved(file) {
       fileId = file.id
       fileName = file.name

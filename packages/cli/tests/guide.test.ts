@@ -118,9 +118,10 @@ describe('op catalogs', () => {
     const callable = Object.entries(OP_DOCS)
       .filter(([n, d]) => (d.aiCallable !== false || FILE_OPS[n]) && !d.pending)
       .map(([n]) => n)
-    // and a DESIGN.md, which the CLI turns into applyTheme (stylepick.md 8.1)
+    // and a DESIGN.md, which the CLI turns into applyTheme (stylepick.md 8.1), and the file's
+    // Info, which slides apply writes (document-info.md)
     expect(detail.ops.map((e: { op: string }) => e.op).sort()).toEqual(
-      [...callable, 'importDesignMd'].sort(),
+      [...callable, 'importDesignMd', 'setDocumentInfo'].sort(),
     )
     const one = await run(['guide', 'slides', 'setText'])
     expect(one.code).toBe(0)

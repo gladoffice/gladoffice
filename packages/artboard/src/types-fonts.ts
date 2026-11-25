@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { FaceStyle } from '@gladoffice/platform/font-embed'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 
 /** One embedded face of a `.glad` file: a static single-face TrueType or OpenType file. */
 export interface DocFontFile {
@@ -27,4 +28,10 @@ export interface DocFonts {
 export interface FontsDoc {
   /** embedded fonts (schema 5); absent: no embedding */
   fonts?: DocFonts
+}
+
+/** Document properties › Info (docs/spec/document-info.md; schema 5), its fields with a value. */
+export interface InfoDoc {
+  /** title, author and, in a deck, subject, keywords, company, category and comments */
+  info?: DocInfo
 }

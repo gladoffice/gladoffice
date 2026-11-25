@@ -2999,4 +2999,12 @@ export default {
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Sesetengah fon hanya boleh dibenamkan untuk paparan, manakala yang lain langsung tidak boleh dibenamkan. Word dan PowerPoint mungkin membuka fail dalam mod baca sahaja atau tidak menggunakan fon itu.',
   'Only the characters used': 'Aksara yang digunakan sahaja',
+  'Info|document properties': 'Maklumat',
+  'Title|document properties': 'Tajuk',
+  'Author|document properties': 'Pengarang',
+  'Subject|document properties': 'Subjek',
+  'Keywords|document properties': 'Kata kunci',
+  'Category|document properties': 'Kategori',
+  'Comments|document properties': 'Komen',
+  'Company|document properties': 'Syarikat',
 } satisfies Record<MessageKey, string>

@@ -761,4 +761,5 @@ export default {
   hiddenDataPictureMetadata: 'Metadata obrázků',
   hiddenDataExternalLinks: 'Odkazy na jiné soubory',
   hiddenDataMacros: 'Makra',
+  hiddenDataEditProperties: 'Upravit…',
 } satisfies ShellStrings

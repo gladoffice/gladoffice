@@ -577,4 +577,12 @@ export const ru = {
   appFontEmbedStarDetails:
     'Некоторые шрифты можно внедрять только для просмотра, а некоторые нельзя внедрять совсем. В таких случаях Word и PowerPoint могут открыть файл только для чтения или не использовать шрифт.',
   appFontEmbedSubset: 'Только используемые символы',
+  appDocInfo: 'Сведения',
+  appDocInfoTitle: 'Название',
+  appDocInfoAuthor: 'Автор',
+  appDocInfoSubject: 'Тема',
+  appDocInfoKeywords: 'Ключевые слова',
+  appDocInfoCategory: 'Категории',
+  appDocInfoComments: 'Примечания',
+  appDocInfoCompany: 'Организация',
 } satisfies Record<keyof typeof zh, string>

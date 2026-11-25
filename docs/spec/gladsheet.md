@@ -27,7 +27,7 @@ productised); the public reference for readers and writers is
   `media/<sha256-16>.<ext>` (the `.glad` rule).
 - **No counters, no derived data** in the files: no shared-string table, style indices,
   `sheetId`, `rId`, `localSheetId`, `calcChain`, `dimension`, `spans`, selection, scroll,
-  `tabSelected`, window geometry, modified time or `app.xml` statistics; they are rebuilt on
+  `tabSelected`, window geometry, modified time or `app.xml` statistics (its typed `Company`, `Manager` and `HyperlinkBase` stay, document-info.md); they are rebuilt on
   export. **Cached formula results are not stored**; an optional derived sidecar
   `cache/<sid>.tsv` carries them (written only when asked, never needed to open the file).
 - **Formulas**: shared formulas are expanded to one formula per cell; a same-sheet reference
@@ -46,12 +46,12 @@ the previous version on save), strict fields plus `extensions`, and a ZIP form a
 identical folder form (writing a folder writes only changed files and never touches
 dot-files).
 
-| | |
-| --- | --- |
-| Extension | `.gladsheet` (a ZIP file, or a folder conventionally named `<name>.gladsheet`) |
-| Media type | `application/vnd.gladoffice.spreadsheet+zip` (the `mimetype` entry) |
-| `kind` entry | none: a `.gladsheet` has one kind, and `mimetype` identifies it |
-| Version | `"schema": 1` in `workbook.json` (`"format": "gladsheet"`) |
+|              |                                                                                |
+| ------------ | ------------------------------------------------------------------------------ |
+| Extension    | `.gladsheet` (a ZIP file, or a folder conventionally named `<name>.gladsheet`) |
+| Media type   | `application/vnd.gladoffice.spreadsheet+zip` (the `mimetype` entry)            |
+| `kind` entry | none: a `.gladsheet` has one kind, and `mimetype` identifies it                |
+| Version      | `"schema": 1` in `workbook.json` (`"format": "gladsheet"`)                     |
 
 The media type follows `.gladdoc`'s full word (`…document+zip`); the proof of concept's
 `…sheet+zip` and its `kind` entry are not used.
@@ -105,9 +105,9 @@ The writer (with `previous`):
 **`checkGladsheet(files)`** reads only the files, never git:
 
 - two or more `move` marks of a sheet → `review` issue "both branches inserted or deleted
-  rows of sheet *S*", naming the inserted rows by their current numbers;
+  rows of sheet _S_", naming the inserted rows by their current numbers;
 - a `refs` mark whose `after` is not S's single current move mark → `review` issue "written
-  against an older row layout of *S*", naming each cell (`Summary!B2`), name or line;
+  against an older row layout of _S_", naming each cell (`Summary!B2`), name or line;
 - plus every structural reason a file is refused or repaired (as `checkGladdoc`): the
   mimetype, `workbook.json`'s fields and schema, conflict markers (file and line), the `.gst`
   grammar, duplicate row ids (repaired on read: a warning), a style name without a file, a

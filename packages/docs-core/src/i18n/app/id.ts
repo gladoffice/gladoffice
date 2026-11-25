@@ -574,4 +574,12 @@ export const id = {
   appFontEmbedStarDetails:
     'Beberapa font hanya boleh disematkan untuk ditampilkan, dan ada yang tidak boleh disematkan sama sekali. Word dan PowerPoint mungkin membuka file dalam mode baca saja atau tidak menggunakan font tersebut.',
   appFontEmbedSubset: 'Hanya karakter yang digunakan',
+  appDocInfo: 'Info',
+  appDocInfoTitle: 'Judul',
+  appDocInfoAuthor: 'Penulis',
+  appDocInfoSubject: 'Subjek',
+  appDocInfoKeywords: 'Kata Kunci',
+  appDocInfoCategory: 'Kategori',
+  appDocInfoComments: 'Komentar',
+  appDocInfoCompany: 'Perusahaan',
 } satisfies Record<keyof typeof zh, string>

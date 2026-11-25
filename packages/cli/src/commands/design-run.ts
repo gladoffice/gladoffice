@@ -59,6 +59,8 @@ import { designMdDesign, designMdError, readDesignMd } from '../formats/design-m
 import { outsideApp } from '../surface'
 import { designFieldFailure } from '../formats/design-batch'
 import { fillMediaLengths } from '@gladoffice/artboard/media/probe'
+import { docInfoPatch, patchedInfo, withoutDocInfo } from '../formats/doc-info'
+import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 
 const VERBS = [
   'read',
@@ -147,7 +149,12 @@ async function read(
   if (flagBool(args, 'json'))
     return {
       summary: head,
-      detail: { ...summary, fonts: await fontsField(await serializeDesign(doc), 'glad') },
+      detail: {
+        ...summary,
+        fonts: await fontsField(await serializeDesign(doc), 'glad'),
+        // the document's Info (docs/spec/document-info.md, CLI and MCP)
+        info: cleanDocInfo(doc.info ?? {}),
+      },
     }
   return { summary: [head, ...outline(summary.pages), ...videoOutline(summary)].join('\n') }
 }
@@ -190,7 +197,15 @@ async function apply(
     outcome: result,
     applied,
     done,
-  } = await runApplyBatch(args, ops, (some) => attemptDesignOps(doc, some, ctx), designSuggestion)
+  } = await runApplyBatch(
+    args,
+    ops,
+    // setDocumentInfo is the file's, set below (doc-info.ts)
+    (some) => withoutDocInfo(some, (rest) => attemptDesignOps(doc, rest, ctx)),
+    designSuggestion,
+  )
+  const info = docInfoPatch(ops)
+  if (info) result.doc = { ...result.doc, info: patchedInfo(doc.info, info) }
   const issues = checkDesign(result.doc)
   const errors = issues.filter((i) => i.level === 'error')
   const check = {
@@ -198,7 +213,13 @@ async function apply(
     warnings: issues.length - errors.length,
     ...(issues.length ? { first: issues.slice(0, 5).map((i) => i.message) } : {}),
   }
-  const detail = { ops: ops.length, ...aliasedDetail(aliased), records: result.records, check }
+  const detail = {
+    ops: ops.length,
+    ...aliasedDetail(aliased),
+    records: result.records,
+    check,
+    ...(info ? { info: result.doc.info } : {}),
+  }
   if (flagBool(args, 'dry-run')) {
     return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
   }

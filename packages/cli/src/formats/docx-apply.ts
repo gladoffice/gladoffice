@@ -21,6 +21,7 @@ import {
   fieldSpanName,
 } from './docx-access'
 import { docsCatalog, docsToolName } from './docx-catalog'
+import { DOC_INFO_OP, docInfoError } from './doc-info'
 
 export interface DocOpResult {
   index: number
@@ -153,6 +154,11 @@ export async function applyDocOps(
       const r = await insertImage(doc, op, opts, tool === 'insert_picture')
       if (r.error) rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
+    } else if (name === DOC_INFO_OP) {
+      // the file's Info: docs apply writes it into the saved docx (doc-info.ts)
+      const error = docInfoError(op)
+      if (error) rejected(error)
+      else results.push({ index, op: name, output: "the file's Info is set on save" })
     } else if (name === 'importDesignMd') {
       const r = importDesignMdDocx(doc, op.markdown)
       if (r.error) rejected(r.error)

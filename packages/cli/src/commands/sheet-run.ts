@@ -15,7 +15,15 @@ import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
 import { patchToStyleEdit, runWorkbookDsl, type DslOutcome } from '../formats/xlsx-dsl'
 import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { hasGatewayPayloads, type GatewayPayloads } from '../formats/xlsx-gateway-ops'
-import { readInput, resolveInput, resolveOutput } from '../fs'
+import { readInput, resolveInput, resolveOutput, writeOutput } from '../fs'
+import {
+  docInfoFailures,
+  docInfoPatch,
+  isDocInfoOp,
+  patchedInfo,
+  withInfoPatch,
+} from '../formats/doc-info'
+import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import {
   isGladsheetPath,
   readGladsheet,
@@ -121,9 +129,15 @@ async function read(
     stats,
   }
   // a .gladsheet stores no cached values: the engine calculates them for the read
-  const { rows, formulas, ...data } = await withSheetFile(path, (xlsx) => readSheet(xlsx, options), {
-    computed: true,
-  })
+  const { rows, formulas, info, ...data } = await withSheetFile(
+    path,
+    async (xlsx) => ({
+      ...(await readSheet(xlsx, options)),
+      // the file's Info (docs/spec/document-info.md, CLI and MCP)
+      info: readDocInfo(readInput(xlsx)),
+    }),
+    { computed: true },
+  )
   const filled = rows.filter((r) => r.some((v) => v !== null)).length
   const head = `${basename(path)} · ${data.sheet}!${data.range}`
   const summary = data.stats
@@ -134,6 +148,7 @@ async function read(
   const detail: Record<string, unknown> = {
     ...(where || data.stats ? {} : { rows, formulas }),
     ...data,
+    info,
     units:
       'rows are 0-based row order within the range; formulas and formats keyed by A1 address; features describe the sheet (merges and hyperlinks: the range)',
   }
@@ -269,6 +284,7 @@ async function applyOps(
   const source = readFileSync(input.xlsx)
   const mode = batchMode(args)
   const { outcome: r, failures, applied } = await runBatch(source, ops, mode, args, ctx, input.xlsx)
+  const info = docInfoPatch(ops)
   const counts = batchCounts(ops.length, applied, failures.length)
   const detail: Record<string, unknown> = {
     ...aliasedDetail(aliased),
@@ -299,13 +315,17 @@ async function applyOps(
     input,
     output,
     flagString(args, 'out'),
-    (target) =>
-      writeWorkbook(source, r.edits, target, {
+    async (target) => {
+      const written = await writeWorkbook(source, r.edits, target, {
         plan: r.sheetPlan,
         structuralOps: r.structuralOps,
         renames: r.renames,
         gateway: r.gateway,
-      }),
+      })
+      // setDocumentInfo: its fields over the Info the file had (doc-info.ts)
+      if (info) writeOutput(target, await withInfoPatch(readInput(target), 'xlsx', info, source))
+      return written
+    },
   )
   return batchResult(
     {
@@ -316,6 +336,7 @@ async function applyOps(
         formulas: w.formulas,
         cached_values: w.cachedValues,
         ...(gladsheet ? { gladsheet } : {}),
+        ...(info ? { info: patchedInfo(readDocInfo(source), info) } : {}),
       },
       ...writeWarnings(w),
     },
@@ -349,7 +370,14 @@ async function runBatch(
   const failures: OpFailure[] = []
   // the DSL's own error per dropped op: its detail (sheets, supported, …) and hints are the contract
   const dropped: CliError[] = []
-  let pending = ops.map((op, index) => ({ op, index }))
+  // setDocumentInfo is not the DSL's: checked here, applied as the file is written (doc-info.ts)
+  let pending = ops.flatMap((op, index) => (isDocInfoOp(op) ? [] : [{ op, index }]))
+  const infoFailures = docInfoFailures(ops)
+  for (const f of infoFailures) {
+    failures.push(f)
+    dropped.push(new CliError(EXIT.usage, f.message, { failures: [f] }, { reason: f.code }))
+  }
+  const infoApplied = ops.length - pending.length - infoFailures.length
   const manyRejected = () => `${failures.length} ops rejected, nothing written; `
   // the DSL's own error for the lowest index dropped, with every failure and the counts
   const refusal = (prefix: string) => {
@@ -393,7 +421,7 @@ async function runBatch(
         ),
       )
       pending = pending.filter((_, i) => i !== f.index)
-      if (!pending.length)
+      if (!pending.length && !infoApplied)
         throw refusal(
           mode === 'strict' && failures.length > 1 ? manyRejected() : 'no ops were applied: ',
         )
@@ -402,7 +430,10 @@ async function runBatch(
     // strict ran on as best-effort so every rejection is found; it writes nothing
     if (mode === 'strict' && failures.length)
       throw refusal(failures.length > 1 ? manyRejected() : '')
-    return { outcome, failures, applied: pending.length }
+    const applied = pending.length + infoApplied
+    if (!applied) throw refusal('no ops were applied: ')
+    failures.sort((a, b) => a.index - b.index)
+    return { outcome, failures, applied }
   }
 }
 
