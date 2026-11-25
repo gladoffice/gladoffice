@@ -360,7 +360,7 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | `group`      | `children` (a list of elements, at most 64 groups deep) | `autoLayout` |
 | `table`      | `columns` (widths above 0), `rows` (each with a `height`) | `cells` in each row, `fontFamily`, `fontSize`, `color`, `padding`, `borderColor`, `borderWidth` |
 | `chart`      | `chart: {type, categories, series}` (at least one series) | `legend` and the chart's other options |
-| `media`      | `kind` (`video` or `audio`), `src` (the file, from the package), `mimeType` | `poster`, `loop`, `volume`, `music` (a library piece and its edited score as a `.gladmusic` file) |
+| `media`      | `kind` (`video` or `audio`), `src` (the file, from the package), `mimeType` | `poster`, `loop`, `volume`, `music` (a library piece, its score as a `.gladmusic` file, `edited: true` when edited in GladOffice) |
 | `embed`      | `kind` (`iframe` or `snippet`), `code` (the embed code a site gives) | the rest is filled from the code |
 | `form`       | `control`, `label` | ([docs/spec/editors/website-app.md](../spec/editors/website-app.md)) |
 | `model3d`    | `src` (a GLB file, from the package), `camera` (`azimuth`, `elevation`, `distance`, `fov`, `target`) | `poster` ([docs/spec/scene3d-embed.md](../spec/scene3d-embed.md)) |
@@ -511,6 +511,12 @@ post 1080 × 1080.
 - **Sound.** A video's `audio` is a list of clips `{id, track: "music" | "sfx" | "voice",
   src, name, start, duration, offset?, volume?, fadeIn?, fadeOut?, loop?, …}`, times in
   milliseconds on the video's clock; `src` is a built-in sound's id or the audio file.
+  Music from GladOffice's music library also has `piece` (the library piece's id, for
+  provenance) and `score`: the piece's `.gladmusic` score as it was when the music was
+  added, a `media/<16 hex>.gladmusic` file (Media, above), which every clip of the piece
+  shares. GladOffice plays `src`, and renders the music again (for a new trim, say) from
+  `score`, never from the library's piece as it is now, so the music in a file stays as
+  it was when it was added. A score is about 19 KB, 2–3 KB in the package (deflated).
 - **Captions.** A video's `captions` is `{cues: [{id, start, end, text, words?}],
   style?}`, times in milliseconds, each cue at least 200 ms and at most 500 characters.
 

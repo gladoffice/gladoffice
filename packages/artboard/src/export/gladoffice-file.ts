@@ -219,14 +219,14 @@ function sanitizeMedia(el: MediaElement) {
   }
   const music = el.music as unknown
   if (music !== undefined) {
-    const m = music as { piece?: unknown; name?: unknown; score?: unknown; trim?: unknown }
+    const m = music as Partial<Record<'piece' | 'name' | 'score' | 'edited' | 'trim', unknown>>
     if (!music || typeof music !== 'object' || typeof m.name !== 'string') delete el.music
     else
       el.music = {
         ...(typeof m.piece === 'string' ? { piece: m.piece } : {}),
         name: m.name,
         ...(typeof m.score === 'string' && GLAD_MUSIC_SCORE.test(m.score)
-          ? { score: m.score }
+          ? { score: m.score, ...(m.edited === true ? { edited: true as const } : {}) }
           : {}),
         ...(isMusicTrim(m.trim)
           ? {

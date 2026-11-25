@@ -11,6 +11,7 @@ import { createDocument, createImage, createShape, createText } from '../utils/f
 import { createMedia } from '../media/media'
 import type { ArtboardDocument } from '../types'
 import { checkDesign } from '../agent/validate'
+import { scoreDataUrl } from '../media/backgroundMusic'
 
 // the decode and the round-trip encode, counted (the real functions run)
 vi.mock('@gladoffice/platform/base64', async (original) => {
@@ -20,6 +21,7 @@ vi.mock('@gladoffice/platform/base64', async (original) => {
 
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+const MP3 = 'data:audio/mpeg;base64,SUQzBAAAAAAA'
 const SVG = `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg"/>')}`
 
 function pictureDoc(): ArtboardDocument {
@@ -86,6 +88,35 @@ describe('.glad package', () => {
     expect(json).not.toContain('data:')
     expect(json.match(/"media\/[0-9a-f]{16}\.png"/g)).toHaveLength(2)
     expect(await readGlad(bytes)).toEqual(parseGladOfficeFile(serializeDoc(doc)))
+  })
+
+  it('two clips of one piece share one stored score', async () => {
+    // a background music's score and two music clips' (docs/spec/video.md, 1, Score snapshot)
+    const score = scoreDataUrl('{"format": "gladmusic", "schema": 2}\n')
+    const clip = (id: string, start: number) => ({
+      ...{ id, track: 'music' as const, src: MP3, name: 'Theme', start, duration: 1000 },
+      ...{ piece: 'theme-01', score },
+    })
+    const doc: ArtboardDocument = {
+      ...createDocument({ name: 'Clip', width: 100, height: 100 }),
+      kind: 'video',
+      audio: [clip('a', 0), clip('b', 1000), { ...clip('c', 2000), score: 'data:text/plain,x' }],
+    }
+    const music = createMedia({ kind: 'audio', src: MP3, mimeType: 'audio/mpeg', name: 'm' })
+    music.music = { piece: 'theme-01', name: 'Theme', score, edited: true }
+    doc.pages[0]!.elements = [music]
+    const bytes = await writeGlad(doc)
+    const files = unzipSync(bytes)
+    const scores = Object.keys(files).filter((name) => name.endsWith('.gladmusic'))
+    expect(scores).toHaveLength(1)
+    expect(entriesOf(bytes).find((e) => e.name === scores[0])!.stored).toBe(false)
+    const audio = JSON.parse(strFromU8(files['document.json']!)).audio
+    expect(audio.slice(0, 2).map((c: { score: string }) => c.score)).toEqual([scores[0], scores[0]])
+    const back = await readGlad(bytes)
+    expect(back.audio!.map((c) => c.score)).toEqual([score, score, undefined])
+    // a malformed score is dropped and its clip kept; the background music keeps its own
+    expect(back.audio![2]).toMatchObject({ id: 'c', piece: 'theme-01' })
+    expect((back.pages[0]!.elements[0] as typeof music).music).toEqual(music.music)
   })
 
   it('compressed media are stored, others deflated', async () => {

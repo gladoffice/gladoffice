@@ -351,6 +351,13 @@ describe('gladoffice design: video', () => {
       beatsPerBar: 3,
     })
     expect(jingle!.src).toMatch(/^data:audio\/mpeg;base64,/)
+    // the template names the piece by its id; the document made from it stores the score
+    expect(template.audio[0]).not.toHaveProperty('score')
+    expect(jingle!.score).toBe(
+      `data:application/vnd.gladoffice.music+json;base64,${readFileSync(
+        join(import.meta.dirname, '../../music-library/library/pieces/game-jingles-08.gladmusic'),
+      ).toString('base64')}`,
+    )
     expect(doc.captions?.cues.map((c) => c.text)).toEqual(['Good morning'])
     expect(doc.pages[0]!.elements[0]!.time).toEqual({ start: 500 })
     // apply-template on an empty video renders it too
@@ -361,6 +368,44 @@ describe('gladoffice design: video', () => {
     expect(taken.audio?.find((c) => c.piece === 'game-jingles-08')?.src).toMatch(
       /^data:audio\/mpeg/,
     )
+  }, 120_000)
+
+  it("the CLI's addAudioClip and template music store the score", async () => {
+    const libraryText = readFileSync(
+      join(import.meta.dirname, '../../music-library/library/pieces/game-jingles-08.gladmusic'),
+      'utf8',
+    )
+    const asUrl = (text: string) =>
+      `data:application/vnd.gladoffice.music+json;base64,${Buffer.from(text).toString('base64')}`
+    const { file } = await newVideo(tempDir())
+    const r = await apply(file, [
+      { op: 'addAudioClip', piece: 'game-jingles-08', id: 'a', duration: 2000 },
+      { op: 'addAudioClip', piece: 'game-jingles-08', id: 'b', start: 2000, duration: 2000 },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    // two clips of one piece share one stored score: one media file, named by its bytes
+    const entries = unzipSync(new Uint8Array(readFileSync(file)))
+    const scores = Object.keys(entries).filter((n) => n.endsWith('.gladmusic'))
+    expect(scores).toHaveLength(1)
+    expect(strFromU8(entries[scores[0]!]!)).toBe(libraryText)
+    const json = JSON.parse(strFromU8(entries['document.json']!))
+    expect(json.audio.map((c: { score?: string }) => c.score)).toEqual([scores[0], scores[0]])
+    const doc = (await readGladFile(file)) as ArtboardDocument
+    expect(doc.audio!.map((c) => [c.piece, c.score])).toEqual([
+      ['game-jingles-08', asUrl(libraryText)],
+      ['game-jingles-08', asUrl(libraryText)],
+    ])
+    // a piece the document already stores renders its stored score, whatever the library holds
+    const older = libraryText.replace(/"title": *"[^"]*"/, '"title": "The jingle as it was"')
+    expect(older).not.toBe(libraryText)
+    doc.audio = doc.audio!.map((c) => ({ ...c, score: asUrl(older) }))
+    writeFileSync(file, await serializeDesign(doc))
+    const again = await apply(file, [
+      { op: 'addAudioClip', piece: 'game-jingles-08', id: 'c', start: 4000, duration: 1000 },
+    ])
+    expect(again.code, again.stdout).toBe(0)
+    const added = ((await readGladFile(file)) as ArtboardDocument).audio!.find((c) => c.id === 'c')
+    expect(added).toMatchObject({ name: 'The jingle as it was', score: asUrl(older) })
   }, 120_000)
 
   it("apply-template puts a template's sound file into the video with its bytes", async () => {

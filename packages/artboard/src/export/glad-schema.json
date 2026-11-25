@@ -9,7 +9,21 @@
     "audio": {
       "type": "array",
       "items": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "score": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^data:application\\/vnd\\.gladoffice\\.music\\+json;base64,[A-Za-z0-9+/]*={0,2}$"
+              },
+              {
+                "type": "string",
+                "pattern": "^media/[0-9a-f]{16}\\.(gladmusic)$"
+              }
+            ]
+          }
+        }
       },
       "minItems": 1,
       "maxItems": 64
@@ -7993,7 +8007,7 @@
                 "type": "string"
               },
               "music": {
-                "description": "background music's piece, name, edited score and trim",
+                "description": "background music's piece, name, score (the library's when added, or edited) and trim",
                 "type": "object",
                 "required": ["name"],
                 "properties": {
@@ -8002,6 +8016,9 @@
                   },
                   "name": {
                     "type": "string"
+                  },
+                  "edited": {
+                    "const": true
                   },
                   "score": {
                     "anyOf": [

@@ -3,17 +3,15 @@
  * Edit in the Music editor (docs/spec/image-editor.md, Linked tab; editors.md, Background
  * music): the page's background music, its stored score or else its library piece, opened
  * in a linked Music tab whose Save renders the score into the clip with Apply's own render
- * and the stored trim and fades, and stores the score in `music.score`, in one undo step,
+ * and the stored trim and fades, and stores the score in `music.score` (`edited`), in one undo step,
  * keeping the element's volume, loop and effect. Loaded when first used.
  */
 import type { EditorContext } from '@gladoffice/platform'
 import { readMusicText } from '@gladoffice/music-core/file-text'
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { CanvasElement, MediaElement } from '../types'
-import { backgroundMusicScore, renderMusicClip } from './backgroundMusic'
+import { GLADMUSIC_MIME, backgroundMusicScore, renderMusicClip } from './backgroundMusic'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
-
-const MUSIC_FILE = 'application/vnd.gladoffice.music+json'
 
 /** the background music `id` on whichever page holds it now */
 function clipById(id: string): MediaElement | undefined {
@@ -37,7 +35,7 @@ export async function openLinkedMusic(
       id: crypto.randomUUID(),
       name: `${name}.gladmusic`,
       bytes,
-      mimeType: MUSIC_FILE,
+      mimeType: GLADMUSIC_MIME,
       lastModified: Date.now(),
     },
     {
@@ -54,7 +52,7 @@ export async function openLinkedMusic(
         } finally {
           player.dispose()
         }
-        const score = bytesToDataUrl(file.bytes, MUSIC_FILE)
+        const score = bytesToDataUrl(file.bytes, GLADMUSIC_MIME)
         if (!clipById(id)) return 'gone'
         // the clip, the score it was rendered from and its trim change together, one undo step
         editor.mapDocument((draft) => {
@@ -63,7 +61,7 @@ export async function openLinkedMusic(
             if (target?.type === 'media' && target.music) {
               target.src = clip.src
               target.mimeType = clip.mimeType
-              target.music = { ...target.music, score, trim: clip.trim }
+              target.music = { ...target.music, score, edited: true, trim: clip.trim }
             }
           }
         })

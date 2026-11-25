@@ -5,7 +5,7 @@
  * the page. Pure, so the dialog and the tests share it.
  */
 import type { MusicDoc } from '@gladoffice/music-core'
-import { toBase64 } from '@gladoffice/platform/base64'
+import { bytesToDataUrl, toBase64 } from '@gladoffice/platform/base64'
 import { setPlaysWithSlide, nextOrder } from '../animation/effects'
 import { decodeDataUrl } from '../export/html/assets'
 import type { CanvasElement, MediaElement, MusicTrim } from '../types'
@@ -120,11 +120,22 @@ export async function renderMusicClip(
 /** What marks a clip as the page's background music, and where it came from. */
 export type MusicSource = NonNullable<MediaElement['music']>
 
+/** the `.gladmusic` file's media type, which a stored score's data URL carries */
+export const GLADMUSIC_MIME = 'application/vnd.gladoffice.music+json'
+
+/** a score's `.gladmusic` text as the document stores it (docs/spec/video.md, 1, Score snapshot) */
+export const scoreDataUrl = (text: string): string =>
+  bytesToDataUrl(new TextEncoder().encode(text), GLADMUSIC_MIME)
+
 /**
- * The score of a page's background music, the one place that reads it: the edited score
- * stored with the document, else the library piece it came from; null for an upload.
+ * The score of library music in a document, the one place that reads it (a page's
+ * background music, a video's music clip): the score stored with the document (the
+ * library's as it was when the music was added, or as edited), else the library piece it
+ * came from by its id; null for an upload.
  */
-export async function backgroundMusicScore(music: MusicSource): Promise<Uint8Array | null> {
+export async function backgroundMusicScore(
+  music: Pick<MusicSource, 'score' | 'piece'>,
+): Promise<Uint8Array | null> {
   const stored = music.score ? decodeDataUrl(music.score) : null
   if (stored) return stored.bytes
   if (!music.piece) return null

@@ -24,6 +24,7 @@ import {
 } from './glad-schema-values'
 import { APP_DOC_VALUES, APP_PAGE_VALUES, DOC_VALUES, PAGE_VALUES } from './glad-schema-doc'
 import { TYPE_VALUES } from './glad-schema-types'
+import { MUSIC_SCORE_URL } from '../video/model'
 
 /**
  * the major version (`schema`) of the `.glad` files this version reads and writes; a file
@@ -56,9 +57,8 @@ export const GLAD_EMBED_KINDS = ['iframe', 'snippet'] as const
 /** a file inside the package (`media/<first 16 hex of its SHA-256>.<ext>`, glad-package.ts) */
 const MEDIA_PATH = mediaPath()
 export const GLAD_MEDIA_SRC = /^(data:(audio|video)\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,|blob:)/i
-/** background music's edited score: the `.gladmusic` file as a data URL (an optional field) */
-export const GLAD_MUSIC_SCORE =
-  /^data:application\/vnd\.gladoffice\.music\+json;base64,[A-Za-z0-9+/]*={0,2}$/
+/** a stored music score: the `.gladmusic` file as a data URL (an optional field) */
+export const GLAD_MUSIC_SCORE = MUSIC_SCORE_URL
 
 export { flaglessPattern }
 
@@ -248,12 +248,14 @@ export function gladSchema(id?: string): Record<string, unknown> {
               },
               mimeType: { type: 'string' },
               music: {
-                description: "background music's piece, name, edited score and trim",
+                description:
+                  "background music's piece, name, score (the library's when added, or edited) and trim",
                 type: 'object',
                 required: ['name'],
                 properties: {
                   piece: { type: 'string' },
                   name: { type: 'string' },
+                  edited: { const: true },
                   score: {
                     anyOf: [
                       { type: 'string', pattern: flaglessPattern(GLAD_MUSIC_SCORE) },

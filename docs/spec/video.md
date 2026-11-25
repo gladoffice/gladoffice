@@ -155,6 +155,8 @@ every start`, `PowerPoint gets at steps as a chain`.
     loop?: boolean
     /** background music from the library: the piece's id (as `MediaElement.music`) */
     piece?: string
+    /** the piece's score when it was added: a `.gladmusic` data URL (Score snapshot) */
+    score?: string
     /** a music clip dips while a voice clip plays (section 4, Ducking); music lane only */
     duck?: { amount: number; attack: number; release: number }
     /** played this many times as fast, its pitch following (0.25 to 4, absent 1; section 4) */
@@ -167,6 +169,41 @@ every start`, `PowerPoint gets at steps as a chain`.
   A page's background music (`MediaElement.music`), effect sounds (`ElementAnimation.sound`,
   `Page.transitionSound`) and media elements keep working in a video document and are
   heard in the preview and the export.
+
+- **Score snapshot** (owner decision, 2026-11-25). Music in a document stays as it was
+  when it was added, whatever later happens to the music library or the app:
+  - **Adding library music stores its score in the document**: the piece's `.gladmusic`
+    file, byte for byte as the library had it, as `AudioClip.score` (the Music lane, the
+    in-app agent's and the CLI's `addAudioClip`, a template's music when a document is made
+    from it) and as `MediaElement.music.score` (Add background music). Both are data URLs
+    of `application/vnd.gladoffice.music+json`, which a `.glad` package keeps as a file
+    `media/<hash>.gladmusic` (docs/format/glad.md, Media), so every clip of one piece
+    shares one stored score. `piece` stays as the provenance (the library piece it came
+    from). A background music score edited in the Music editor replaces it and is marked
+    `music.edited: true` (the dialog says "(edited)").
+  - **Playing and exporting** use the clip's own audio (`src`, the MP3 rendered when it
+    was added), as before; whatever renders the music again (Add background music reopened
+    with the page's music, Edit in Music, a template's music, the CLI) renders the stored
+    score, and the library piece by its id only when the clip has no score (a template, a
+    file written before this change). The sounds the score names do not
+    drift either: music/synthesizer.md, Frozen sounds.
+  - **Templates do not store scores**: a template's music stays `{piece, src: ""}`, so the
+    template library stays small and follows library updates; the snapshot is taken when
+    a document is made from the template (template-semantics.md, Sound and captions). The
+    template schema has no `score`.
+  - **Size** (measured 2026-11-25 over the 1,505 library pieces): a score is 18.6 KB raw
+    at the median (mean 28.0 KB, 90th percentile 37.9 KB, largest 1.36 MB) and 2.4 KB
+    deflated in the package (mean 3.0 KB, 90th percentile 4.0 KB, largest 86 KB); the
+    clip's MP3 is far larger (192 kbit/s, 1.44 MB a minute), so the snapshot adds well under 1 %
+    to a video with music. The editor holds it as base64 (a third more) while the
+    document is open.
+  - Acceptance (`video/template-music.test.ts`, `components/dialogs/BackgroundMusicDialog.test.ts`,
+    `agent/video-audio.test.ts`, `export/glad-package.test.ts`,
+    `packages/cli/tests/design-video.test.ts`): `adding library music stores its score in
+the document`, `a document plays its stored score after the library piece changes`, `a
+template refers to library music by id and a document made from it stores the score`,
+    `two clips of one piece share one stored score`, `the CLI's addAudioClip and template
+music store the score`.
 
 - **Schema.** `.glad` stays schema 3; `kind: "video"`, `time` and `audio` are optional
   fields (`export/glad-schema.ts`). An older build opens a video document as a design.
