@@ -11,6 +11,8 @@ import { officeAssets } from '../src/exports/office'
 interface PageFile {
   path?: string
   text?: string
+  /** a worker module's sources (office-page.mjs) */
+  inputs?: Record<string, unknown>
 }
 
 const here = join(import.meta.dirname, '..')
@@ -65,6 +67,23 @@ describe('office page modules', () => {
       ),
     ).toEqual([])
     expect([...files.keys()].filter((name) => /pdf\.worker|markup-worker/.test(name))).toEqual([])
+  })
+
+  it('the Sheets engine worker on the office page is the engine without its save tasks', () => {
+    const worker = [...files.entries()].find(([name]) => /engine\.worker\.js$/.test(name))
+    expect(worker, 'the Sheets engine worker').toBeDefined()
+    const sources = Object.keys(worker![1].inputs ?? {})
+    expect(sources.some((p) => /xlsx-wasm[\\/]src[\\/]host\.ts$/.test(p))).toBe(true)
+    // the CSV open, the save plan and the repair are never run by the export; only the hash
+    // the opening asks for is left (office-page.mjs)
+    expect(
+      sources.filter((p) =>
+        /engine-tasks\.ts|save-plan|archive-source|ooxml-repair|csv-import|json-table|xlsx-core/.test(
+          p,
+        ),
+      ),
+    ).toEqual([])
+    expect(sources.some((p) => /sheets[\\/]src[\\/]web[\\/]sha256\.ts$/.test(p))).toBe(true)
   })
 
   it('office pages ship each metric-compatible face once, as WOFF2', () => {

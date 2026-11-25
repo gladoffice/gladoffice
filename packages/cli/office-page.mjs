@@ -59,6 +59,13 @@ const GIT_FORMATS = {
   gladsheet: { dir: /[\\/]sheets[\\/]src[\\/]web$/, names: ['openGladsheet', 'encodeGladsheet'] },
 }
 const GIT_FORMAT = /^\.\/(gladdoc|gladsheet)-format$/
+/**
+ * What Sheets runs in its engine worker besides the engine (apps/sheets/src/web/engine-tasks.ts):
+ * the CSV open, the save plan and the Office compatibility repair. The page opens an xlsx and
+ * exports its PDF, so its engine worker has only the hash its opening asks for
+ * (docs/spec/conversions.md).
+ */
+const SHEETS_ENGINE_WORKER = /[\\/]sheets[\\/]src[\\/]web[\\/]engine\.worker\.ts$/
 
 /**
  * The build-time feature switches (docs/spec/architecture.md, Feature switches), as the CLI
@@ -241,7 +248,7 @@ function bundle(entry, files, format) {
     },
   }
 
-  /** pdf.js, text recognition and the .gladdoc and .gladsheet codecs: modules that refuse, and no worker or core files */
+  /** pdf.js, text recognition and the .gladdoc and .gladsheet codecs: modules that refuse, and no worker or core files; Sheets' engine worker without its save tasks */
   const noPdfjs = {
     name: 'no-pdfjs',
     setup(b) {
@@ -258,6 +265,17 @@ function bundle(entry, files, format) {
           `const refuse = () => { throw new Error(".${args.path} is decoded before this page") }`,
           ...GIT_FORMATS[args.path].names.map((name) => `export const ${name} = refuse`),
         ].join('\n'),
+        loader: 'js',
+      }))
+      b.onResolve({ filter: /^\.\/engine-tasks$/ }, (args) =>
+        SHEETS_ENGINE_WORKER.test(args.importer)
+          ? { path: args.resolveDir, namespace: 'export-engine-tasks' }
+          : undefined,
+      )
+      b.onLoad({ filter: /.*/, namespace: 'export-engine-tasks' }, (args) => ({
+        contents:
+          "import { sha256Hex } from './sha256'\nexport const sheetsTasks = { digest: (_context, bytes) => sha256Hex(bytes) }",
+        resolveDir: args.path,
         loader: 'js',
       }))
       b.onLoad({ filter: /.*/, namespace: 'no-ocr' }, () => ({
