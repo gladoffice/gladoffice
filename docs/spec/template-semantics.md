@@ -972,6 +972,10 @@ top level, after `pages`:
     so a saved video stays self-contained; the CLI reads it from the template library's
     `assets/img/`. A file that cannot be fetched leaves the clip out, as a piece that cannot
     be rendered ("The music could not be added."; the CLI warns `music_missing`).
+  - **Reverted** (owner decision, 2026-11-25, after listening): `story-tidewater-album-release-g35048`
+    plays the library piece `light-electronic-06` "Kites of Glass" again, as before SR2 D05 (the
+    clip of 20.357 s at volume 0.7 with a 1.6 s fade out); SR2's MP3 for it is unpinned from
+    `packs.json` and stays only inside its pack.
   - **Import** of a delivery of re-scored templates (a `master.wav` and the `.glad` per
     template): `packages/templates/tools/import-sound.mjs`, one command a batch
     (`tools/README-sound-import.md`; tool tests `replaces every old clip with the one sound
