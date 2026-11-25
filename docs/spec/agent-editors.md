@@ -970,8 +970,11 @@ fonts lists the families`).
 
 - **`info`** on a `.glad` gives its kind, name, size and page count, as for the other
   formats (2026-10-28, MCP test pass). The CLI and the MCP tools read and write the `.glad`
-  package (2026-11-23; [ai.md](ai.md) › Outside agents: CLI and MCP › The file,
-  [editors/design.md](editors/design.md) › The .glad file).
+  package (2026-11-23; schema 6 from 2026-11-25; [ai.md](ai.md) › Outside agents: CLI and
+  MCP › The file, [editors/design.md](editors/design.md) › The .glad file). A file of a
+  newer minor is a `newer_minor` warning on `info`, `design_read` and every design verb and
+  a warning issue of `design_check`, and is never written back in place; each value the
+  reader reset is a `value_reset` warning issue of `design_check`.
 
 ### Slides charts and tables for outside agents (deck spec and slides ops)
 
