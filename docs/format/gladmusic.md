@@ -1,12 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# The `.gladmusic` format (schema 1, preview)
+# The `.gladmusic` format (schema 2, preview)
 
 A `.gladmusic` file is a song or score made in the GladOffice Music & Scores app. It is
 UTF-8 JSON: a small envelope for the structure (meta, global settings, play order,
 tracks, master, sections) in which the notes, chord symbols, bar marks and accompaniment
-patterns are compact text, **one string per bar**. Any JSON tool opens it, and a change
-to one bar is a one-line diff.
+patterns are compact text. A section is a list of **bars**, and a bar is an object that
+holds one string per track playing in it and its own bar string. Any JSON tool opens it,
+a change to one track in one bar is a one-line diff, and two people who add a bar and a
+track on two git branches get a file that merges and opens.
 
 **Status: preview.** The format may change before GladOffice 1.0, and no backward
 compatibility is promised until then ([README.md](README.md)).
@@ -16,8 +18,9 @@ compatibility is promised until then ([README.md](README.md)).
 | Extension     | `.gladmusic`                             |
 | Media type    | `application/vnd.gladoffice.music+json`  |
 | Encoding      | UTF-8 JSON (a leading byte order mark is ignored) |
-| Version field | `"schema": 1`                            |
-| Reader        | `parseMusicFile` (`packages/music-core/src/file.ts`) |
+| Version field | `"schema": 2` (this version is 2.0; Versions and extensions) |
+| JSON Schema   | [gladoffice.com/schema/gladmusic.json](https://gladoffice.com/schema/gladmusic.json) (pinned: [gladmusic-2.json](https://gladoffice.com/schema/gladmusic-2.json)) |
+| Reader        | `readMusicFile` / `parseMusicFile` (`packages/music-core/src/file.ts`) |
 | Writer        | `serializeText` / `writeMusicText` (`packages/music-core/src/file-text.ts`) |
 
 The specification the code follows is
@@ -25,12 +28,17 @@ The specification the code follows is
 each field of the score is in [docs/spec/music/score-model.md](../spec/music/score-model.md).
 This page describes the file for someone who writes a reader or a writer.
 
+The strings in it (event strings, bar strings, pattern strings, below) are also the
+notation GladOffice's AI tools read and write: `gladoffice music read` and MCP
+`music_read` print them, and the `set_bar_notes` operation takes them. One notation
+everywhere.
+
 ## A minimal file
 
 ```json
 {
   "format": "gladmusic",
-  "schema": 1,
+  "schema": 2,
   "meta": {"title": "Hello"},
   "global": {"bpm": 100, "key": "C major", "timeSig": [4, 4]},
   "seed": 1,
@@ -49,13 +57,11 @@ This page describes the file for someone who writes a reader or a writer.
       "id": "a",
       "name": "A",
       "bars": [
-        "C"
-      ],
-      "notes": {
-        "melody": [
-          "C4/4 E4/4 G4/4 C5/4"
-        ]
-      }
+        {
+          "melody": "C4/4 E4/4 G4/4 C5/4",
+          "bar": "C"
+        }
+      ]
     }
   ]
 }
@@ -72,8 +78,9 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | Key        | Value |
 | ---------- | ----- |
 | `format`   | always `"gladmusic"` |
-| `schema`   | always `1` |
-| `meta`     | `title` (string), optional `composer`, optional `source` (where a library piece was transcribed from: `url`, `edition?`, `license` `"CC0"` or `"public-domain"`, `deviations` (a list), `others?`, `record?`) |
+| `schema`   | the major version, `2` |
+| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice 2.0 writes none |
+| `meta`     | `title` (string; the file's own, never taken from the file name), optional `composer`, optional `source` (where a library piece was transcribed from: `url`, `edition?`, `license` `"CC0"` or `"public-domain"`, `deviations` (a list), `others?`, `record?`) |
 | `global`   | `bpm` (number), `key` (`"D major"`, `"B minor"`), `timeSig` (`[upper, lower]`, upper 1 to 16, lower 2, 4 or 8) |
 | `seed`     | an integer 0 to 4294967295; every random value of a render derives from it, so a file sounds the same everywhere |
 | `form`     | section ids in play order (1 to 256 entries); a section may repeat |
@@ -86,7 +93,7 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 
 | Key          | Value |
 | ------------ | ----- |
-| `id`         | 1 to 40 letters, digits, `-` or `_`; unique |
+| `id`         | 1 to 40 letters, digits, `-` or `_`; unique; never `bar` (a bar object's key for its bar string) |
 | `name`       | up to 80 characters |
 | `kind`       | `"notes"` (written notes) or `"auto"` (plays a pattern from the chord symbols) |
 | `role`       | auto tracks only, required there: `pad`, `arp`, `bass` or `drums` |
@@ -101,16 +108,24 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | Key           | Value |
 | ------------- | ----- |
 | `id`, `name`  | as a track's |
-| `bars`        | one bar string per bar (below); their number is the section's bar count |
-| `notes`       | per notes track id, one event string per bar, or `null` where the bar does not hold the track (a full-bar rest); `""` is a bar that holds the track with no events. A track no bar of the section holds is left out |
-| `barPatterns` | optional; per auto track id, one pattern string per bar, or `null` where the bar does not override the track's pattern |
 | `patterns`    | optional; per auto track id, the section's own pattern string (`"silent"` silences the track in the section) |
 | `mix`         | optional; per track id, `gainDb` (−24 to +12, added to the track's level), `mute: true`, `cutTails: true` |
 | `cutTails`    | optional `true`: sound still ringing from earlier bars stops at the section's start |
+| `bars`        | 1 to 4096 bar objects (below), one per bar, in order |
 | `extensions`  | optional; data of other programs, kept verbatim and never interpreted |
 
-Each list in `notes` and `barPatterns` has exactly as many entries as `bars`. A pattern
-override of a bar wins over the section's, which wins over the track's.
+### Bars
+
+A bar object's keys are track ids and `bar`:
+
+| Key            | Value |
+| -------------- | ----- |
+| a notes track's id | the track's event string for the bar (below); `""` is a bar that holds the track with no events. A track the bar does not hold is left out: a full-bar rest |
+| an auto track's id | a pattern string (below) that replaces the track's pattern in this bar only; left out, the section's pattern plays, or else the track's |
+| `bar`          | the bar string (below): key, tempo and meter changes, chord symbols, repeats and jumps; `""` when the bar has none. GladOffice always writes it; a reader takes an absent `bar` as `""` |
+
+Any other key is refused (`sections[0].bars[2].flute: "flute" is not a track`). A bar
+override wins over the section's pattern, which wins over the track's.
 
 ## Bar strings
 
@@ -134,7 +149,9 @@ in this order: the changes at the bar's start, the chord symbols, the marks at i
 
 A token that is none of the marks is a chord symbol. A chord lasts until the next one,
 across bar lines. A symbol that reads as a flag, or holds a character that bare text
-cannot hold, is braced: `{coda}`, `{N.C. 2}@3`.
+cannot hold (such as `=`), is braced: `{coda}`, `{N.C. 2}@3`. An unbraced `name=value`
+token whose name is not a mark above is refused (a newer minor version's mark: Versions
+and extensions).
 
 ## Event strings
 
@@ -260,8 +277,8 @@ decimals.
 
 ## Pattern strings
 
-An auto track's pattern (the track's `pattern`, a section's `patterns`, a bar's
-`barPatterns`) is its role, then its fields as `name=value` separated by one space.
+An auto track's pattern (the track's `pattern`, a section's `patterns`, a bar's override
+under the track's id) is its role, then its fields as `name=value` separated by one space.
 `silent` silences the track there. Pitches are MIDI numbers (0 to 127); lists are
 comma-separated. Every field of the role is required except `pitch`; another field is
 refused.
@@ -288,7 +305,7 @@ A pattern must fit its track's role.
 ```json
 {
   "format": "gladmusic",
-  "schema": 1,
+  "schema": 2,
   "meta": {"title": "Harbour Song", "composer": "A. Writer"},
   "global": {"bpm": 96, "key": "G major", "timeSig": [4, 4]},
   "seed": 42,
@@ -309,47 +326,48 @@ A pattern must fit its track's role.
     {
       "id": "verse",
       "name": "Verse",
+      "mix": {"pad": {"gainDb": -6}},
       "bars": [
-        "G",
-        "C D@3",
-        "Em",
-        "D repeatEnd=2"
-      ],
-      "notes": {
-        "voice": [
-          "D4/4;mp;(1;lyric=Down B4/4;lyric=by A4/4;lyric=the G4/4;1);lyric=sea",
-          "E4/8;3:2/8 G4/8 A4/8 B4/4 A4/2",
-          "G4/2.;hairpin=cresc r/4",
-          "A4/1;fermata;hairpin=end v2: D4/2 F#4/2"
-        ]
-      },
-      "barPatterns": {
-        "kick": [
-          "silent",
-          null,
-          null,
-          null
-        ]
-      },
-      "mix": {"pad": {"gainDb": -6}}
+        {
+          "voice": "D4/4;mp;(1;lyric=Down B4/4;lyric=by A4/4;lyric=the G4/4;1);lyric=sea",
+          "kick": "silent",
+          "bar": "G"
+        },
+        {
+          "voice": "E4/8;3:2/8 G4/8 A4/8 B4/4 A4/2",
+          "bar": "C D@3"
+        },
+        {
+          "voice": "G4/2.;hairpin=cresc r/4",
+          "bar": "Em"
+        },
+        {
+          "voice": "A4/1;fermata;hairpin=end v2: D4/2 F#4/2",
+          "bar": "D repeatEnd=2"
+        }
+      ]
     },
     {
       "id": "chorus",
       "name": "Chorus",
       "bars": [
-        "C",
-        "G/B",
-        "Am7",
-        "D7 fine"
-      ],
-      "notes": {
-        "voice": [
-          "E5/4;accent;f D5/8 C5/8 B4/4 C5/4",
-          "D5/2~ D5/8 B4/8 G4/4",
-          "C5/4.@0.8 B4/8 A4/4 G4/4",
-          "F#4/2;staccato r/2"
-        ]
-      }
+        {
+          "voice": "E5/4;accent;f D5/8 C5/8 B4/4 C5/4",
+          "bar": "C"
+        },
+        {
+          "voice": "D5/2~ D5/8 B4/8 G4/4",
+          "bar": "G/B"
+        },
+        {
+          "voice": "C5/4.@0.8 B4/8 A4/4 G4/4",
+          "bar": "Am7"
+        },
+        {
+          "voice": "F#4/2;staccato r/2",
+          "bar": "D7 fine"
+        }
+      ]
     }
   ],
   "extensions": {"com.example.rehearsal": {"lastPractised": "2026-11-20"}}
@@ -362,8 +380,8 @@ A pattern must fit its track's role.
 - The verse's first bar sets mp, starts slur 1 and carries one lyric syllable a note; bar 2
   starts with a triplet of eighths; bar 3 starts a crescendo; bar 4 ends it on a held A
   with a fermata, voice 2 below it, and `repeatEnd=2` plays the verse twice.
-- The kick is silent in the verse's first bar (`barPatterns`), and the pad is 6 dB
-  quieter in the verse (`mix`).
+- The kick is silent in the verse's first bar (`"kick": "silent"` in that bar), and the
+  pad is 6 dB quieter in the verse (`mix`).
 - In the chorus, `D5/2~` ties into the next D5, `@0.8` plays a note at 80 % velocity,
   and `G/B` is a slash chord.
 - `extensions` carries another program's data (here a practice log's date): GladOffice
@@ -372,12 +390,14 @@ A pattern must fit its track's role.
 ## Layout
 
 A writer may lay the JSON out as it likes; GladOffice writes one fixed layout, so that a
-file saved twice is the same bytes and a change to one bar is a one-line diff:
+file saved twice is the same bytes, a change to one bar is a one-line diff, and git merges
+changes to different bars and tracks:
 
-- keys in the order of the tables above;
-- an object or array that fits in 96 characters on one line;
-- every element of an array of objects on its own line, and every bar string on its own
-  line;
+- keys in the order of the tables above; in a bar object, the tracks in the order of
+  `tracks`, then `bar`, always written;
+- an object or array that fits in 96 characters on one line, except a bar object, which is
+  always opened: one key per line, each string on its line however long;
+- every element of an array of objects on its own line;
 - two-space indentation and a final newline;
 - empty containers that mean the same as none (a bar's empty chord list, an empty
   `patterns` or section `mix`, an empty slur) left out;
@@ -385,14 +405,46 @@ file saved twice is the same bytes and a change to one bar is a one-line diff:
   the rest but with its numbers exactly as JSON writes them (not rounded); an empty `{}`
   is kept.
 
-Reading a file that GladOffice wrote and writing it again gives the same bytes.
+Reading a file that GladOffice wrote and writing it again gives the same bytes. Because
+`bar` closes every bar object, adding a track adds one line to each bar it plays in and
+changes no line, and adding a bar adds lines between two bars (at a section's end it also
+turns the last `}` into `},`): git merges a branch that added a bar with one that added a
+track without a conflict, and the merged file opens (the new bar lacks the new track: a
+full-bar rest there).
+
+### Git
+
+Keep the file's line ends as GladOffice writes them (LF) and let git diff it as text. A
+`.gitattributes` line for a repository of scores:
+
+```text
+*.gladmusic text eol=lf diff
+```
+
+The title is in `meta.title`; nothing is taken from the file name, so renaming or moving a
+file changes none of its bytes.
 
 ## Versions and extensions
 
-There is one version, `"schema": 1`. A reader refuses a file whose `schema` is anything
-else ("unsupported schema version … (this app reads 1)"), so a newer file is never opened
-and saved back with what this version does not know dropped. A new field always comes with
-a new `schema`; it never goes into `extensions`.
+`schema` is the major version and the optional `minor` the minor one; this version is 2.0
+(`"schema": 2`, no `minor`). Following the rule of [README.md](README.md) (Versions and
+extensions):
+
+- A file of a **newer major** version (`"schema": 3`) is refused: "made by a newer
+  GladOffice (file schema 3; this version reads 2). Update GladOffice to open it." An older
+  or unknown `schema` is refused too ("unsupported schema version 1 (this app reads 2)").
+- A file of the same major and a **newer minor** version (`"schema": 2, "minor": 1`) opens:
+  keys this version does not define and marks its grammar does not have (an unknown `;mark`
+  or `;name=value` in an event string, an unknown `name=value` in a bar string, an unknown
+  field of a pattern) are ignored. GladOffice says the file was made by a newer GladOffice
+  and opens it **read-only until you save a copy with Save As**, so the original is never
+  saved back without what this version did not understand. The command line reads, checks,
+  renders and exports such a file, and refuses to write it back in place.
+- At the same or an older minor version, a key or mark the format does not define is an
+  error, as below.
+
+A new field or mark of the format raises `minor` when an older reader may safely open the
+file without it, and `schema` when it may not; it never goes into `extensions`.
 
 A key the format does not define is refused, and the error names its path
 (`sections[1].extra: unknown field`). The one
@@ -403,18 +455,22 @@ check or export reads it; a duplicated track or section takes a copy of it, and 
 MIDI, ABC and the clipboard do not carry it. Name the keys inside it so they will not
 clash with another program's (the worked example uses `"com.example.rehearsal"`).
 
+Schema 1, the preview before 2.0, kept per-track lists parallel to the bars; GladOffice
+does not read it. `bun tools/gladmusic-schema1.ts <file or folder>` in the GladOffice
+repository converts a schema 1 file.
+
 ## Validation
 
-The strict gate, `parseMusicFile(bytes | text)`, refuses with `MusicFileError` naming the
-place of the error in the score model (`sections[0].bars[3].notes.melody[2].dur`), or, for
-a grammar error, the bar's string in the file (`sections[0].notes.melody[3]`) and the
-token. It refuses:
+The strict gate, `readMusicFile(bytes | text)` (or `parseMusicFile`, the score alone),
+refuses with `MusicFileError` naming the place of the error in the score model
+(`sections[0].bars[3].notes.melody[2].dur`), or, for a grammar error, the string in the
+file (`sections[0].bars[3].melody`) and the token. It refuses:
 
 - text that does not follow the grammar, unknown keys outside `extensions`, wrong types, an unknown `format`,
-  a `schema` other than 1;
-- duplicate track or section ids, `form` naming an unknown section, track ids in `notes`
-  that are not notes tracks, ids in `barPatterns`, `patterns` that are not auto tracks,
-  and ids in a section's `mix` that are not tracks;
+  a `schema` other than 2 (Versions and extensions);
+- duplicate track or section ids, a track named `bar`, `form` naming an unknown section, a
+  bar object key that is neither a track nor `bar`, ids in a section's `patterns` that are
+  not auto tracks, and ids in a section's `mix` that are not tracks;
 - a pattern that does not fit its track's role, a notes track with a `role` or `pattern`,
   an auto track without them or with a `clef`, and a parameter name the preset does not
   have;
@@ -439,6 +495,7 @@ From the command line, `gladoffice music check song.gladmusic --json` runs both
 read by the real reader in `packages/music-core/tests/format-doc.test.ts`, so they cannot
 drift from the code.
 
-There is no JSON Schema for `.gladmusic`: the structure is in the bar, event and pattern
-strings, which a JSON Schema could only check as strings. The grammar above and the gate
-are the definition.
+The [JSON Schema](https://gladoffice.com/schema/gladmusic.json) (2020-12) checks the
+envelope: its keys, their types and ranges, and that every bar is an object of strings.
+The strings inside are the grammar's, which the schema only checks as strings; the grammar
+above and the gate are the definition.

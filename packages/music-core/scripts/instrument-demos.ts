@@ -76,7 +76,7 @@ function familyDoc(family: string, voices: Record<string, Voice>): MusicDoc {
   ])
   return {
     format: 'gladmusic',
-    schema: 1,
+    schema: 2,
     meta: { title: `Instrument demo: ${family}` },
     global: { bpm: 96, key: 'C major', timeSig: [4, 4] },
     seed: 1,

@@ -292,7 +292,7 @@ function assemble(
   }
   const doc: MusicDoc = {
     format: 'gladmusic',
-    schema: 1,
+    schema: 2,
     meta: { title, ...(tune.composer ? { composer: tune.composer.slice(0, 200) } : {}) },
     global: { bpm, key, timeSig },
     seed: 1,

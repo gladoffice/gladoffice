@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The JSON Schema (2020-12) of the `.gladmusic` envelope (docs/format/gladmusic.md;
+ * format-ops.md, File format › Versions), published at gladoffice.com/schema/gladmusic.json
+ * and gladmusic-2.json. It checks the structure, keys, types and ranges; the bar, event
+ * and pattern strings are checked by the grammar and the strict gate (`readMusicFile`).
+ */
+import { MAX_BARS, MAX_FORM, MAX_SECTIONS, MAX_TRACKS } from './file'
+import { BAR_KEY, FILE_SCHEMA } from './file-text'
+import { PRESET_NAMES, TRACK_CLEFS } from './model'
+
+const object = (
+  properties: Record<string, unknown>,
+  required: string[] = Object.keys(properties),
+): Record<string, unknown> => ({ type: 'object', required, additionalProperties: false, properties })
+const number = { type: 'number' }
+const text = (maxLength: number) => ({ type: 'string', maxLength })
+const id = { type: 'string', pattern: '^[A-Za-z0-9_-]{1,40}$' }
+const extensions = {
+  type: 'object',
+  description: "another program's data, kept verbatim and never interpreted",
+}
+const license = { enum: ['CC0', 'public-domain'] }
+
+/** The schema, with `id` as its `$id` (the address it is published at). */
+export function gladmusicSchema(id_?: string): Record<string, unknown> {
+  const source = object(
+    {
+      url: text(2000),
+      edition: text(400),
+      license,
+      deviations: {
+        type: 'array',
+        items: object(
+          {
+            kind: { enum: ['dropped', 'approximated', 'repaired', 'differs', 'corrected'] },
+            part: text(200),
+            measure: { type: 'integer', minimum: 0 },
+            what: text(400),
+            explained: text(1000),
+          },
+          ['kind', 'what'],
+        ),
+      },
+      others: {
+        type: 'array',
+        maxItems: 16,
+        items: object({ url: text(2000), edition: text(400), license }, ['url', 'license']),
+      },
+      record: text(2000),
+    },
+    ['url', 'license', 'deviations'],
+  )
+  const track = object(
+    {
+      id: { ...id, not: { const: BAR_KEY } },
+      name: text(80),
+      kind: { enum: ['notes', 'auto'] },
+      role: { enum: ['pad', 'arp', 'bass', 'drums'] },
+      pattern: { type: 'string', description: 'a pattern string (docs/format/gladmusic.md)' },
+      instrument: object({
+        preset: { enum: [...PRESET_NAMES] },
+        params: { type: 'object', additionalProperties: number },
+      }),
+      mix: object({
+        gainDb: number,
+        pan: number,
+        reverbSend: number,
+        mute: { type: 'boolean' },
+        solo: { type: 'boolean' },
+      }),
+      clef: { enum: [...TRACK_CLEFS] },
+      extensions,
+    },
+    ['id', 'name', 'kind', 'instrument', 'mix'],
+  )
+  const section = object(
+    {
+      id,
+      name: text(80),
+      patterns: { type: 'object', additionalProperties: { type: 'string' } },
+      mix: {
+        type: 'object',
+        additionalProperties: object(
+          {
+            gainDb: { type: 'number', minimum: -24, maximum: 12 },
+            mute: { const: true },
+            cutTails: { const: true },
+          },
+          [],
+        ),
+      },
+      cutTails: { const: true },
+      bars: {
+        type: 'array',
+        minItems: 1,
+        maxItems: MAX_BARS,
+        items: {
+          type: 'object',
+          description: `a bar: per track id the track's event or pattern string, and "${BAR_KEY}", the bar string`,
+          propertyNames: { pattern: '^[A-Za-z0-9_-]{1,40}$' },
+          additionalProperties: { type: 'string' },
+        },
+      },
+      extensions,
+    },
+    ['id', 'name', 'bars'],
+  )
+  return {
+    $schema: 'https://json-schema.org/draft/2020-12/schema',
+    ...(id_ ? { $id: id_ } : {}),
+    title: `GladOffice music score (.gladmusic, schema ${FILE_SCHEMA})`,
+    description:
+      'A .gladmusic file (https://gladoffice.com/agents.md): a song or score as UTF-8 JSON whose sections hold one object per bar, with each track\'s notes, the chord symbols and the accompaniment patterns as compact text strings. This schema checks the envelope of a file of minor version 0; the strings follow the grammar of docs/format/gladmusic.md.',
+    ...object(
+      {
+        format: { const: 'gladmusic' },
+        schema: { const: FILE_SCHEMA },
+        minor: { type: 'integer', minimum: 0 },
+        meta: object({ title: text(200), composer: text(200), source }, ['title']),
+        global: object({
+          bpm: number,
+          key: text(20),
+          timeSig: {
+            type: 'array',
+            prefixItems: [
+              { type: 'integer', minimum: 1, maximum: 16 },
+              { enum: [2, 4, 8] },
+            ],
+            items: false,
+            minItems: 2,
+          },
+        }),
+        seed: { type: 'integer', minimum: 0, maximum: 0xffffffff },
+        form: { type: 'array', minItems: 1, maxItems: MAX_FORM, items: id },
+        tracks: { type: 'array', minItems: 1, maxItems: MAX_TRACKS, items: track },
+        master: object(
+          {
+            reverb: object({ decay: number, preDelayMs: number, damping: number, wet: number }),
+            driveDb: number,
+            gainDb: number,
+            limiter: { type: 'boolean' },
+            compression: number,
+          },
+          ['reverb', 'driveDb', 'gainDb', 'limiter'],
+        ),
+        sections: { type: 'array', minItems: 1, maxItems: MAX_SECTIONS, items: section },
+        extensions,
+      },
+      ['format', 'schema', 'meta', 'global', 'seed', 'form', 'tracks', 'master', 'sections'],
+    ),
+  }
+}

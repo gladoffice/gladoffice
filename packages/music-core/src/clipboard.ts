@@ -296,7 +296,7 @@ export function clipScore(
 ): MusicDoc {
   const doc: MusicDoc = {
     format: 'gladmusic',
-    schema: 1,
+    schema: 2,
     meta: { title: 'Clipboard' },
     global: { bpm, key, timeSig: [timeSig[0], timeSig[1]] },
     seed: 1,

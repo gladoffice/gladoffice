@@ -4,7 +4,14 @@
  * the score `readMusicText` reads, and `serialize`, which writes with `writeMusicText`.
  */
 import { z } from 'zod'
-import { FILE_SCHEMA, MusicFileError, readMusicText, writeMusicText } from './file-text'
+import {
+  BAR_KEY,
+  FILE_MINOR,
+  FILE_SCHEMA,
+  MusicFileError,
+  readMusicFileText,
+  writeMusicText,
+} from './file-text'
 import { sectionMixFields } from './section-mix'
 import {
   ARTICULATIONS,
@@ -247,7 +254,7 @@ const sectionSchema = z.strictObject({
 })
 
 const trackSchema = z.strictObject({
-  id,
+  id: id.refine((value) => value !== BAR_KEY, `"${BAR_KEY}" is the bar string's key, not a track id`),
   name: z.string().max(80),
   kind: z.enum(['notes', 'auto']),
   role: z.enum(['pad', 'arp', 'bass', 'drums']).optional(),
@@ -331,20 +338,54 @@ const pathText = (path: readonly PropertyKey[]) =>
     '',
   )
 
-/** The strict gate: a valid score, or `MusicFileError` with the path in the score model. */
-export function parseMusicFile(input: Uint8Array | string): MusicDoc {
+/** A file made by a newer GladOffice of the same major version: its version. */
+export interface NewerFile {
+  schema: number
+  minor: number
+}
+
+/**
+ * The strict gate: a valid score, or `MusicFileError` with the path in the score model.
+ * `newer` is set for a file of a newer minor version, read with what this version does not
+ * know ignored: the editor opens it read-only (format-ops.md, File format › Versions).
+ */
+export function readMusicFile(input: Uint8Array | string): {
+  doc: MusicDoc
+  newer: NewerFile | null
+} {
   const text =
     typeof input === 'string' ? input : new TextDecoder('utf-8', { fatal: true }).decode(input)
-  const parsed = musicDocSchema.safeParse(readMusicText(text))
-  if (!parsed.success) {
-    const issue = parsed.error.issues[0]!
+  const { doc: raw, minor } = readMusicFileText(text)
+  const lenient = minor > FILE_MINOR
+  for (;;) {
+    const parsed = musicDocSchema.safeParse(raw)
+    if (parsed.success) {
+      const doc = parsed.data as MusicDoc
+      validateReferences(doc)
+      return { doc, newer: lenient ? { schema: FILE_SCHEMA, minor } : null }
+    }
+    const issues = parsed.error.issues
+    // a newer minor's field: dropped, then the score is checked again
+    const unknown = lenient && issues.find((i) => i.code === 'unrecognized_keys')
+    if (unknown && unknown.code === 'unrecognized_keys') {
+      const issue = unknown
+      const holder = issue.path.reduce<unknown>(
+        (value, key) => (value as Record<PropertyKey, unknown>)[key],
+        raw,
+      ) as Record<string, unknown>
+      for (const key of issue.keys) delete holder[key]
+      continue
+    }
+    const issue = issues[0]!
     if (issue.code === 'unrecognized_keys')
       throw new MusicFileError('unknown field', pathText([...issue.path, issue.keys[0]!]))
     throw new MusicFileError(issue.message, pathText(issue.path))
   }
-  const doc = parsed.data as MusicDoc
-  validateReferences(doc)
-  return doc
+}
+
+/** The strict gate's score (`readMusicFile`), a newer minor version's included. */
+export function parseMusicFile(input: Uint8Array | string): MusicDoc {
+  return readMusicFile(input).doc
 }
 
 /** Tuplet groups close exactly; grace notes are notes, untied and outside a group's count. */

@@ -13,6 +13,7 @@ import {
   gladSchema,
   type GladSchema,
 } from '../../../packages/artboard/src/export/glad-schema'
+import { gladmusicSchema } from '../../../packages/music-core/src/file-schema'
 import { sitePagePath } from '../src/site-links'
 import { headTags, hreflang, OG_IMAGE, SITE_PAGES, siteLangs } from './site-pages'
 import { sitemapIndexXml } from './sitemap-index'
@@ -30,6 +31,9 @@ export const gladSchemaFile = (siteUrl: string, file: string): Record<string, un
     siteUrl + file,
     Number(/glad-(\d+)\.json$/.exec(file)?.[1] ?? GLAD_SCHEMA_VERSION) as GladSchema,
   )
+
+/** the `.gladmusic` envelope's schema: the current version, and pinned to schema 2 */
+export const GLADMUSIC_SCHEMA_FILES = ['schema/gladmusic.json', 'schema/gladmusic-2.json']
 
 /** what the home page says about the app to search engines (schema.org) */
 export function siteJsonLd(siteUrl: string): Record<string, unknown> {
@@ -129,6 +133,12 @@ export function siteMetaFiles(siteUrl: string): Record<string, string> {
       GLAD_SCHEMA_FILES.map((file) => [
         file,
         `${JSON.stringify(gladSchemaFile(siteUrl, file), null, 2)}\n`,
+      ]),
+    ),
+    ...Object.fromEntries(
+      GLADMUSIC_SCHEMA_FILES.map((file) => [
+        file,
+        `${JSON.stringify(gladmusicSchema(siteUrl + file), null, 2)}\n`,
       ]),
     ),
   }

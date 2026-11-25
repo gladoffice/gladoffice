@@ -29,7 +29,16 @@ import {
 } from './model'
 import { parseKey, pitchName } from './theory'
 
-export const FILE_SCHEMA = 1
+/** The file's major version (format-ops.md, File format › Versions). */
+export const FILE_SCHEMA = 2
+/** The minor version this app writes and reads in full; a file's absent `minor` is 0. */
+export const FILE_MINOR = 0
+
+/**
+ * Reading a file of a newer minor version: unknown keys and marks are skipped instead of
+ * refused. Set only while `readMusicFileText` reads such a file (reading is synchronous).
+ */
+let lenient = false
 
 export class MusicFileError extends Error {
   constructor(
@@ -296,7 +305,10 @@ function readMark(e: NoteEvent, mark: string): void {
       return
   }
   const eq = mark.indexOf('=')
-  if (eq < 0) fail(`"${mark}" is not a mark`)
+  if (eq < 0) {
+    if (lenient) return
+    fail(`"${mark}" is not a mark`)
+  }
   const name = mark.slice(0, eq)
   const value = mark.slice(eq + 1)
   // verse 1 is `lyric=` only: `lyric1=` would not write back the same
@@ -350,7 +362,7 @@ function readMark(e: NoteEvent, mark: string): void {
       })
       return
   }
-  fail(`"${name}" is not a mark`)
+  if (!lenient) fail(`"${name}" is not a mark`)
 }
 
 function readOrnament(value: string): Ornament {
@@ -436,6 +448,11 @@ export function readBar(line: string): BarMarks {
       continue
     }
     const mark = /^(key|timeSig|partial|tempo|ramp|tempoAt|ending|repeatEnd|jump)=(.*)$/.exec(token)
+    // bare text holds no "=": an unknown name=value is a mark of a newer version
+    if (!mark && !token.startsWith('{') && token.includes('=')) {
+      if (lenient) continue
+      fail(`"${token.slice(0, token.indexOf('='))}" is not a bar mark`)
+    }
     if (!mark) {
       let beat = '1'
       const symbol = token.startsWith('{')
@@ -559,15 +576,16 @@ export function readPattern(line: string): AutoPattern | null {
     default:
       return fail(`"${role}" is not a pattern (silent, pad, arp, bass or drums)`)
   }
-  for (const name of fields.keys()) fail(`"${name}" is not a field of a ${role} pattern`)
+  if (!lenient)
+    for (const name of fields.keys()) fail(`"${name}" is not a field of a ${role} pattern`)
   return pattern
 }
 
 // ── the envelope ──────────────────────────────────────────────────────
 
-/** Arrays written one element per line whatever their length. */
-class Lines {
-  constructor(readonly items: (string | null)[]) {}
+/** A bar object: always opened, one key per line, each string on its line. */
+class BarObject {
+  constructor(readonly entries: [string, string][]) {}
 }
 
 /** An `extensions` object: written as it is, its numbers as JSON writes them. */
@@ -589,39 +607,22 @@ function byTracks<T>(record: Record<string, T>, order: string[]): [string, T][] 
 const nonEmpty = (record: object | undefined): record is object =>
   !!record && Object.keys(record).length > 0
 
+/** The key of a bar object that holds the bar string; never a track id. */
+export const BAR_KEY = 'bar'
+
+/** A bar: its tracks' strings in the track order, then its bar string, always written. */
+function barValue(bar: Bar, key: string, order: string[]): BarObject {
+  const strings: Record<string, string> = {}
+  for (const [id, events] of Object.entries(bar.notes)) strings[id] = writeEvents(events, key)
+  for (const [id, p] of Object.entries(bar.patterns ?? {})) strings[id] = writePattern(p)
+  return new BarObject([...byTracks(strings, order), [BAR_KEY, writeBar(bar)]])
+}
+
 function sectionValue(doc: MusicDoc, s: Section, order: string[]): Record<string, unknown> {
   const contexts = sectionContexts(doc, s)
-  const notes = new Map<string, (string | null)[]>()
-  const patterns = new Map<string, (string | null)[]>()
-  for (const id of order) {
-    notes.set(id, [])
-    patterns.set(id, [])
-  }
-  s.bars.forEach((bar, b) => {
-    for (const [id, events] of byTracks(bar.notes, order)) {
-      if (!notes.has(id)) notes.set(id, [])
-      notes.get(id)![b] = writeEvents(events, contexts[b]!.key)
-    }
-    if (nonEmpty(bar.patterns))
-      for (const [id, p] of byTracks(bar.patterns, order)) {
-        if (!patterns.has(id)) patterns.set(id, [])
-        patterns.get(id)![b] = writePattern(p)
-      }
-  })
-  const lines = (map: Map<string, (string | null)[]>) => {
-    const out: Record<string, Lines> = {}
-    for (const [id, list] of map)
-      if (list.length)
-        out[id] = new Lines(s.bars.map((_, b) => (list[b] === undefined ? null : list[b]!)))
-    return out
-  }
-  const barPatterns = lines(patterns)
   return {
     id: s.id,
     name: s.name,
-    bars: new Lines(s.bars.map(writeBar)),
-    notes: lines(notes),
-    ...(nonEmpty(barPatterns) ? { barPatterns } : {}),
     ...(nonEmpty(s.patterns)
       ? {
           patterns: Object.fromEntries(
@@ -644,6 +645,7 @@ function sectionValue(doc: MusicDoc, s: Section, order: string[]): Record<string
         }
       : {}),
     ...(s.cutTails ? { cutTails: s.cutTails } : {}),
+    bars: s.bars.map((bar, b) => barValue(bar, contexts[b]!.key, order)),
     ...verbatim(s.extensions),
   }
 }
@@ -748,7 +750,6 @@ const WIDTH = 96
 /** One line; `exact` writes numbers as JSON writes them (an `extensions` object). */
 function inline(value: unknown, exact = false): string {
   if (typeof value === 'number' && !exact) return num(value)
-  if (value instanceof Lines) return inline(value.items)
   if (value instanceof Verbatim) return inline(value.value, true)
   if (Array.isArray(value)) return `[${value.map((v) => inline(v, exact)).join(', ')}]`
   if (value && typeof value === 'object')
@@ -759,36 +760,38 @@ function inline(value: unknown, exact = false): string {
   return JSON.stringify(value)
 }
 
-const holdsLines = (value: unknown): boolean =>
-  value instanceof Lines ||
+/** Whether the value holds bar objects, which always open up. */
+const holdsBars = (value: unknown): boolean =>
+  value instanceof BarObject ||
+  (Array.isArray(value) && value.some(holdsBars)) ||
   (!!value &&
     typeof value === 'object' &&
-    !Array.isArray(value) &&
-    Object.values(value).some(holdsLines)) ||
-  (Array.isArray(value) && value.some(holdsLines))
+    !(value instanceof Verbatim) &&
+    Object.values(value).some(holdsBars))
 
 /**
  * Objects that fit in 96 characters on one line; an array's elements each on a line of
- * its own (bar strings always), elements holding bar strings opened up.
+ * its own; a bar object one key per line, and what holds one opened up.
  */
 function pretty(value: unknown, indent: string, prefix: number, exact = false): string {
   if (value instanceof Verbatim) return pretty(value.value, indent, prefix, true)
   if (!value || typeof value !== 'object') return inline(value, exact)
-  const lines = holdsLines(value)
-  if (!lines) {
+  const inner = `${indent}  `
+  if (value instanceof BarObject)
+    return `{\n${value.entries.map(([k, v]) => `${inner}${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n')}\n${indent}}`
+  const bars = holdsBars(value)
+  if (!bars) {
     const flat = inline(value, exact)
     if (flat.length + indent.length + prefix <= WIDTH) return flat
   }
-  const inner = `${indent}  `
-  const items = value instanceof Lines ? value.items : value
-  if (Array.isArray(items)) {
-    if (!items.length) return '[]'
-    const rows = items.map(
-      (v) => inner + (holdsLines(v) ? pretty(v, inner, 0, exact) : inline(v, exact)),
+  if (Array.isArray(value)) {
+    if (!value.length) return '[]'
+    const rows = value.map(
+      (v) => inner + (holdsBars(v) ? pretty(v, inner, 0, exact) : inline(v, exact)),
     )
     return `[\n${rows.join(',\n')}\n${indent}]`
   }
-  const rows = Object.entries(items)
+  const rows = Object.entries(value)
     .filter(([, v]) => v !== undefined)
     .map(([k, v]) => {
       const key = `${JSON.stringify(k)}: `
@@ -797,7 +800,7 @@ function pretty(value: unknown, indent: string, prefix: number, exact = false): 
   return rows.length ? `{\n${rows.join(',\n')}\n${indent}}` : '{}'
 }
 
-/** The file's text: the envelope in its fixed order, one string per bar, a final newline. */
+/** The file's text: the envelope in its fixed order, a bar object per bar, a final newline. */
 export function writeMusicText(doc: MusicDoc): string {
   return `${pretty(envelope(doc), '', 0)}\n`
 }
@@ -819,52 +822,44 @@ function at<T>(path: string, value: unknown, read: (line: string) => T): T {
   }
 }
 
-function readLines(value: unknown, path: string, count: number): Record<string, (string | null)[]> {
-  if (value === undefined) return {}
-  if (!isRecord(value)) throw new MusicFileError('expected an object of per-bar strings', path)
-  for (const [id, list] of Object.entries(value)) {
-    if (!Array.isArray(list) || list.length !== count)
-      throw new MusicFileError(`expected ${count} entries, one per bar`, `${path}.${id}`)
+/** One bar object: its bar string, each notes track's events, each auto track's override. */
+function readBarObject(raw: unknown, path: string, kinds: Map<string, unknown>): Bar {
+  if (!isRecord(raw))
+    throw new MusicFileError('expected a bar object of a string per track and "bar"', path)
+  const marks = raw[BAR_KEY] === undefined ? {} : at(`${path}.${BAR_KEY}`, raw[BAR_KEY], readBar)
+  const { chords, repeatEnd, fine, toCoda, jump, ...start } = marks
+  const notes: Record<string, NoteEvent[]> = {}
+  let overrides: PatternOverrides | undefined
+  for (const [id, value] of Object.entries(raw)) {
+    if (id === BAR_KEY) continue
+    const kind = kinds.get(id)
+    if (kind === 'notes') notes[id] = at(`${path}.${id}`, value, readEvents)
+    else if (kind === 'auto') (overrides ??= {})[id] = at(`${path}.${id}`, value, readPattern)
+    else if (!lenient) throw new MusicFileError(`"${id}" is not a track`, `${path}.${id}`)
   }
-  return value as Record<string, (string | null)[]>
+  return {
+    ...start,
+    ...(chords ? { chords } : {}),
+    notes,
+    ...(overrides ? { patterns: overrides } : {}),
+    ...(repeatEnd !== undefined ? { repeatEnd } : {}),
+    ...(fine ? { fine } : {}),
+    ...(toCoda ? { toCoda } : {}),
+    ...(jump ? { jump } : {}),
+  }
 }
 
-function readSection(raw: unknown, s: number): Section {
+function readSection(raw: unknown, s: number, kinds: Map<string, unknown>): Section {
   const path = `sections[${s}]`
   if (!isRecord(raw)) throw new MusicFileError('expected a section object', path)
-  const { bars, notes, barPatterns, patterns, ...rest } = raw
+  const { bars, patterns, ...rest } = raw
   if (!Array.isArray(bars))
-    throw new MusicFileError('expected an array of bar strings', `${path}.bars`)
-  const noteLines = readLines(notes, `${path}.notes`, bars.length)
-  const patternLines = readLines(barPatterns, `${path}.barPatterns`, bars.length)
-  const section = {
-    id: rest.id,
-    name: rest.name,
-    bars: bars.map((line, b): Bar => {
-      const marks = at(`${path}.bars[${b}]`, line, readBar)
-      const { chords, repeatEnd, fine, toCoda, jump, ...start } = marks
-      const barNotes: Record<string, NoteEvent[]> = {}
-      for (const [id, list] of Object.entries(noteLines))
-        if (list[b] !== null) barNotes[id] = at(`${path}.notes.${id}[${b}]`, list[b], readEvents)
-      let overrides: PatternOverrides | undefined
-      for (const [id, list] of Object.entries(patternLines))
-        if (list[b] !== null)
-          (overrides ??= {})[id] = at(`${path}.barPatterns.${id}[${b}]`, list[b], readPattern)
-      return {
-        ...start,
-        ...(chords ? { chords } : {}),
-        notes: barNotes,
-        ...(overrides ? { patterns: overrides } : {}),
-        ...(repeatEnd !== undefined ? { repeatEnd } : {}),
-        ...(fine ? { fine } : {}),
-        ...(toCoda ? { toCoda } : {}),
-        ...(jump ? { jump } : {}),
-      }
-    }),
-    ...(patterns !== undefined ? { patterns: readOverrides(patterns, `${path}.patterns`) } : {}),
+    throw new MusicFileError('expected an array of bar objects', `${path}.bars`)
+  return {
     ...rest,
-  }
-  return section as Section
+    bars: bars.map((bar, b) => readBarObject(bar, `${path}.bars[${b}]`, kinds)),
+    ...(patterns !== undefined ? { patterns: readOverrides(patterns, `${path}.patterns`) } : {}),
+  } as Section
 }
 
 function readOverrides(value: unknown, path: string): PatternOverrides {
@@ -874,42 +869,74 @@ function readOverrides(value: unknown, path: string): PatternOverrides {
   )
 }
 
+/** The version a file states: refused unless this app opens it (format-ops.md, Versions). */
+function fileVersion(raw: Record<string, unknown>): number {
+  const { schema, minor } = raw
+  if (typeof schema === 'number' && schema > FILE_SCHEMA)
+    throw new MusicFileError(
+      `made by a newer GladOffice (file schema ${schema}; this version reads ${FILE_SCHEMA}). Update GladOffice to open it.`,
+      'schema',
+    )
+  if (schema !== FILE_SCHEMA)
+    throw new MusicFileError(
+      `unsupported schema version ${JSON.stringify(schema)} (this app reads ${FILE_SCHEMA})`,
+      'schema',
+    )
+  if (minor === undefined) return 0
+  if (typeof minor !== 'number' || !Number.isInteger(minor) || minor < 0)
+    throw new MusicFileError('expected a whole number, 0 or more', 'minor')
+  return minor
+}
+
 /**
- * The score in a `.gladmusic` text, read by the grammar but not yet through the strict
- * gate (`parseMusicFile`): for a file this app wrote, such as a library piece.
+ * The score in a `.gladmusic` text and the file's minor version, read by the grammar but
+ * not yet through the strict gate (`readMusicFile`, file.ts). A minor above `FILE_MINOR`
+ * is read with unknown keys of bars and unknown marks skipped (format-ops.md, Versions).
  */
-export function readMusicText(input: string): MusicDoc {
+export function readMusicFileText(input: string): { doc: MusicDoc; minor: number } {
   let raw: unknown
   try {
-    raw = JSON.parse(input.replace(/^\uFEFF/, ''))
+    raw = JSON.parse(input.replace(/^﻿/, ''))
   } catch (error) {
     throw new MusicFileError(`not JSON (${(error as Error).message})`, '')
   }
   if (!isRecord(raw) || raw.format !== 'gladmusic')
     throw new MusicFileError('not a .gladmusic file ("format" must be "gladmusic")', 'format')
-  if (raw.schema !== FILE_SCHEMA)
-    throw new MusicFileError(
-      `unsupported schema version ${JSON.stringify(raw.schema)} (this app reads ${FILE_SCHEMA})`,
-      'schema',
-    )
-  const { sections, tracks, ...rest } = raw
+  const minor = fileVersion(raw)
+  const { sections, tracks, minor: _minor, ...rest } = raw
   if (!Array.isArray(sections)) throw new MusicFileError('expected an array', 'sections')
   if (!Array.isArray(tracks)) throw new MusicFileError('expected an array', 'tracks')
+  tracks.forEach((t, i) => {
+    if (isRecord(t) && t.id === BAR_KEY)
+      throw new MusicFileError(`"${BAR_KEY}" is the bar string's key, not a track id`, `tracks[${i}].id`)
+  })
+  const kinds = new Map(tracks.filter(isRecord).map((t) => [String(t.id), t.kind]))
   const { format, schema, meta, global, seed, form, master, ...unknown } = rest
-  return {
-    format,
-    schema,
-    meta,
-    global,
-    seed,
-    sections: sections.map(readSection),
-    form,
-    tracks: tracks.map((t, i) =>
-      isRecord(t) && t.pattern !== undefined
-        ? { ...t, pattern: at(`tracks[${i}].pattern`, t.pattern, readPattern) }
-        : t,
-    ),
-    master,
-    ...unknown,
-  } as MusicDoc
+  lenient = minor > FILE_MINOR
+  try {
+    const doc = {
+      format,
+      schema,
+      meta,
+      global,
+      seed,
+      sections: sections.map((section, s) => readSection(section, s, kinds)),
+      form,
+      tracks: tracks.map((t, i) =>
+        isRecord(t) && t.pattern !== undefined
+          ? { ...t, pattern: at(`tracks[${i}].pattern`, t.pattern, readPattern) }
+          : t,
+      ),
+      master,
+      ...unknown,
+    } as MusicDoc
+    return { doc, minor }
+  } finally {
+    lenient = false
+  }
+}
+
+/** The score in a `.gladmusic` text, without the strict gate (`parseMusicFile`). */
+export function readMusicText(input: string): MusicDoc {
+  return readMusicFileText(input).doc
 }

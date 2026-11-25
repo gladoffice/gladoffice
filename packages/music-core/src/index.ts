@@ -8,6 +8,8 @@ export {
   MAX_TRACKS,
   MusicFileError,
   parseMusicFile,
+  readMusicFile,
+  type NewerFile,
   serialize,
   serializeText,
   validateReferences,

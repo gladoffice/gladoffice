@@ -19,8 +19,8 @@ and synthesizer: `@gladoffice/music-core`; editor: `apps/music`. Scores are CC0 
 - `library/`: what is served: `pieces/`, `catalog.json`, `search.json`, `i18n/`, `LICENSE-CONTENT`.
 - `classical/`: per classical piece its meta and repair record. `composers/`: composer registry and names.
 - `translations/<lang>.json`: translated piece names and descriptions (zh, fr, es, ja, ko).
-- `scripts/`: import, classical, re-orchestration, re-balance, track names, translations, composers;
-  `compact-format.ts`, the one-off conversion of every `.gladmusic` to the compact format.
+- `scripts/`: import, classical, re-orchestration, re-balance, track names, translations, composers.
+  A schema 1 `.gladmusic` (an outside delivery) is converted by `tools/gladmusic-schema1.ts`.
 - `REORCHESTRATION.md`, `REBALANCE.md`, `TRACK-NAMES.md`, `reports/`: records of those runs.
 - `src/`: data, search, preview, the view; `tests/`: unit tests.
 

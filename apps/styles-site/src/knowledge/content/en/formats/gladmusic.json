@@ -62,7 +62,7 @@
           ]
         },
         {
-          "text": "Sections of bars and a play order, so a chorus can be written once and played several times.",
+          "text": "Sections of bars and a play order, so a chorus can be written once and played several times. Each bar holds the notes of every track playing in it, so a bar added by one person and a track added by another merge in git into a file that opens.",
           "src": [
             "docs/spec/music.md › Score model"
           ]
@@ -193,7 +193,7 @@
     },
     {
       "q": "Will an older GladOffice open my file?",
-      "a": "Every file says which version of the format it uses. An app that does not know that version refuses the file with an unsupported version message instead of opening it wrongly.",
+      "a": "Every file says which version of the format it uses. A file of a newer major version is refused with a message to update GladOffice. A file of a newer minor version opens read-only, with what the older app does not know left out, until you save a copy with Save As, so the original is never saved back with anything lost.",
       "src": [
         "docs/spec/music/format-ops.md › File format"
       ]

@@ -126,7 +126,7 @@ const n = (
 function score(bars: Bar[]): MusicDoc {
   return {
     format: 'gladmusic',
-    schema: 1,
+    schema: 2,
     meta: { title: 'Format feature test' },
     global: { bpm: 120, key: 'C major', timeSig: [4, 4] },
     seed: 1,
