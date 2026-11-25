@@ -2065,6 +2065,12 @@ rows I1–I4 and W1). Every new worker and module loads on use, never in the fir
   formulas (measured in Chromium, 2026-11-24): by at most 2 levels a channel where the result
   is opaque and 5 where it is at least half opaque, more only where it is nearly transparent
   (where the colour barely shows); the alpha by at most 1.
+- **The bottom layer is copied.** Flattening Normal layers (`flatten`, `flattenBox` in
+  `src/pixels.ts`: the canvas, export, an opened picture) copies the bottom visible layer when
+  it is at full opacity instead of blending it over nothing, a pixel at a time; the layers
+  above blend as before. Only the colour under a fully clear pixel may differ, which never
+  shows. A one-layer photo's open, preview redraws and filter OK no longer spend seconds there
+  (measured on an 8000 × 6000 JPEG, 2026-11-25).
 - **Filters in a worker.** The Filter dialog's preview and its OK, the rows applied at once
   (Find edges) and Ctrl/⌘+Alt+F run the filter's pixel map (`def.render`, a pure function of
   the pixels) in a filter worker (`src/filters/filter.worker.ts`, one a run,
@@ -2096,7 +2102,8 @@ Acceptance:
 
 - `the canvas composites every blend mode as the formulas do, within the browser's rounding`
   (`tests/native-blend.test.ts`, Chromium through Playwright)
-- `composite draws plain blended layers on one canvas and keeps masks, styles and adjustments on the formulas` (`tests/native-blend.test.ts`)
+- `composite draws plain blended layers on one canvas and keeps masks, styles and adjustments on the formulas`,
+  `the bottom layer at full opacity is copied, not blended, and the layers above blend as before` (`tests/native-blend.test.ts`)
 - `a filter previews in its worker, newest values winning, and Cancel terminates it`,
   `OK runs the filter in its worker with its share done; Cancel records no step`,
   `a filter without a worker runs on the page` (`tests/filter-worker.test.ts`)

@@ -7,7 +7,7 @@ import { chromium, type Browser } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { composite } from '../src/layers/composite'
 import { nativeCanvas } from '../src/layers/native-blend'
-import { BLEND_MODES, type BlendMode, type Layer, type Pixels } from '../src/pixels'
+import { BLEND_MODES, blank, flatten, flattenBox, over, type BlendMode, type Layer, type Pixels } from '../src/pixels'
 
 const W = 24
 const H = 16
@@ -81,6 +81,26 @@ describe('blend modes on the canvas', () => {
     })
     expect(Object.keys(worst)).toHaveLength(16)
   }, 60_000)
+})
+
+describe('Normal layers', () => {
+  it('the bottom layer at full opacity is copied, not blended, and the layers above blend as before', () => {
+    const below = noise(11)
+    const above = noise(12)
+    // the reference: every layer blended over a blank picture
+    const want = blank(W, H)
+    over(want, below, 1)
+    over(want, above, 0.7)
+    const layers = [layer(1, below), layer(2, above, { opacity: 0.7 })]
+    for (const got of [flatten(layers, W, H), flattenBox(layers, W, [0, 0, W, H])])
+      for (let i = 0; i < W * H * 4; i += 4) {
+        // a clear pixel's colour does not count
+        if (!want.data[i + 3]) continue
+        expect([...got.data.subarray(i, i + 4)], `pixel ${i / 4}`).toEqual([...want.data.subarray(i, i + 4)])
+      }
+    // a single opaque layer: its very pixels
+    expect(flatten([layer(1, below)], W, H).data).toEqual(below.data)
+  })
 })
 
 describe('composite and the canvas', () => {
