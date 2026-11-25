@@ -7,7 +7,11 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
-import type { CommandSearchSource } from '@gladoffice/ui/command-search'
+import {
+  commandlessControls,
+  type CommandSearchSource,
+  type GuardException,
+} from '@gladoffice/ui/command-search'
 import { open, ramp, setup, soundFile, ui } from './harness'
 
 setup()
@@ -84,6 +88,8 @@ const DIRECT: string[] = [
   'transport.stop',
 ]
 const CLICKABLE = 'button, a[href], [role^="menuitem"], input[type="checkbox"]'
+/** buttons that are deliberately no command, each with its reason */
+const GUARD_ALLOW: GuardException[] = []
 
 async function openSearch() {
   adapter = undefined
@@ -91,10 +97,17 @@ async function openSearch() {
   await open(soundFile([left, left.slice()]))
   ui.host.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!.click()
   await vi.waitFor(
-    () => expect(ui.host.querySelector('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')).toBeTruthy(),
+    () =>
+      expect(
+        ui.host.querySelector(
+          '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+        ),
+      ).toBeTruthy(),
     { timeout: 10000 },
   )
-  return ui.host.querySelector<HTMLInputElement>('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')!
+  return ui.host.querySelector<HTMLInputElement>(
+    '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+  )!
 }
 
 const press = (target: Element, key: string) => {
@@ -144,6 +157,12 @@ describe('Audio command search', () => {
       expect(control.getAttribute('data-command'), control.outerHTML).toBeTruthy()
     expect(aliasIds.length).toBeGreaterThan(10)
     for (const id of aliasIds) expect(ids, id).toContain(id)
+  }, 60000)
+
+  it('audio: every visible button has a command id', async () => {
+    // the guard (docs/spec/command-search.md, Acceptance): a button added without an id fails
+    press(await openSearch(), 'Escape')
+    expect(commandlessControls(ui.host, GUARD_ALLOW)).toEqual([])
   }, 60000)
 
   it('audio: a command of a folded group is shown in the More menu', async () => {

@@ -3,4 +3,10 @@
 // adapters). An adapter is loaded on use, so none of this is in a first open.
 export type { CommandSearchSource, SearchCommand } from './types'
 export { commandSelector, isShown, waitForElement } from './reveal'
-export { domSource, drawnOffscreen, type DomSourceOptions } from './dom'
+export {
+  commandlessControls,
+  domSource,
+  drawnOffscreen,
+  type DomSourceOptions,
+  type GuardException,
+} from './dom'

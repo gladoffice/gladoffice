@@ -11,4 +11,5 @@ export default {
   unavailable: 'Hiện không dùng được ở đây',
   runCommand: 'Chạy lệnh',
   quickAccess: 'Truy cập nhanh',
+  saveAsType: 'Save as {format}',
 } satisfies Record<keyof typeof en, string>

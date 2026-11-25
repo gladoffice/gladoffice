@@ -179,7 +179,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (data.command === 'new' || data.command === 'new-from-template')
       void fileMenuNew(tab, data.command === 'new-from-template')
     else if (data.command === 'save' || data.command === 'save-as')
-      void saveTab(tab, data.command === 'save-as')
+      void saveTab(tab, data.command === 'save-as', data.format ? { preselect: data.format } : {})
     else if (data.command === 'open') void openFiles()
     else if (data.command === 'open-folder') void openFolder()
     else if (data.command === 'palette') ui.paletteOpen = true

@@ -56,11 +56,17 @@ it('New, New from template and Open with reach the shell from an editor frame', 
         { kind: 'code', label: 'Code & Text', current: true },
         { kind: 'docs', label: 'Document', current: false },
       ],
+      // the Save As types, for the command search (command-search.md, Save as and export types)
+      saveTypes: [
+        { id: 'docx', label: 'Word Document (.docx)', labelEn: 'Word Document (.docx)' },
+        { id: 'md', label: 'Markdown (.md)', labelEn: 'Markdown (.md)' },
+      ],
     })
     await vi.waitFor(() => expect(globalThis.gladofficeFileMenu?.fromTemplate).toBe(true))
     const offer = globalThis.gladofficeFileMenu!
     expect(offer.openWith.map((choice) => choice.kind)).toEqual(['code', 'docs'])
     expect(offer.versionHistory).toBe('Version history…')
+    expect(offer.saveTypes?.map((type) => type.id)).toEqual(['docx', 'md'])
     // a browser keeps Ctrl+N: the key is the app's only
     expect(offer.app).toBe(false)
 
@@ -71,6 +77,10 @@ it('New, New from template and Open with reach the shell from an editor frame', 
     )
     // File › Version history… (docs/spec/version-history.md)
     window.dispatchEvent(new CustomEvent('gladoffice-version-history-request'))
+    // a search entry "Save as <type>": the shell opens Save As on that type
+    window.dispatchEvent(
+      new CustomEvent('gladoffice-save-as-request', { detail: { format: 'md' } }),
+    )
     // an editor that is not one of the format's is never asked for
     window.dispatchEvent(new CustomEvent('gladoffice-open-with-request', { detail: { kind: 'x' } }))
     await vi.waitFor(() =>
@@ -79,6 +89,7 @@ it('New, New from template and Open with reach the shell from an editor frame', 
         { type: 'command', command: 'new-from-template' },
         { type: 'open-with', kind: 'docs' },
         { type: 'command', command: 'version-history' },
+        { type: 'command', command: 'save-as', format: 'md' },
       ]),
     )
     // the editor's compare: its formats once mounted, and the version the shell hands it

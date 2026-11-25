@@ -17,7 +17,7 @@ import type { RecentSort } from '../../recent-order'
 import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
-import { autosave, restoredFrom } from './save'
+import { autosave, restoredFrom, saveTab } from './save'
 import {
   beginRename,
   createTab,
@@ -401,6 +401,13 @@ export function startWorkspace(): void {
   })
   // File › Open folder… in an editor in this page (the desktop app; shell.md)
   window.addEventListener('gladoffice-open-folder-request', () => void openFolder())
+  // A command search entry "Save as <type>" in an editor in this page: Save As on that type
+  // (command-search.md, Save as and export types; an editor in a frame sends the command)
+  window.addEventListener('gladoffice-save-as-request', (event) => {
+    const tab = activeTab()
+    const format = (event as CustomEvent<{ format?: string } | null>).detail?.format
+    if (tab) void saveTab(tab, true, format ? { preselect: format } : {})
+  })
   // File › Version history… in an editor in this page (docs/spec/version-history.md)
   window.addEventListener('gladoffice-version-history-request', () => {
     const tab = activeTab()

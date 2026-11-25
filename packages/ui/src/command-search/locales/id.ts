@@ -11,4 +11,5 @@ export default {
   unavailable: 'Saat ini tidak tersedia di sini',
   runCommand: 'Jalankan perintah',
   quickAccess: 'Akses cepat',
+  saveAsType: 'Save as {format}',
 } satisfies Record<keyof typeof en, string>

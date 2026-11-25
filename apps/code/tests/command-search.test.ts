@@ -4,7 +4,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
-import type { CommandSearchSource } from '@gladoffice/ui/command-search'
+import {
+  commandlessControls,
+  type CommandSearchSource,
+  type GuardException,
+} from '@gladoffice/ui/command-search'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { mountEditor } from '../src/index'
@@ -43,14 +47,21 @@ async function open() {
   const button = host.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!
   button.click()
   await vi.waitFor(
-    () => expect(host.querySelector('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')).toBeTruthy(),
+    () =>
+      expect(
+        host.querySelector(
+          '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+        ),
+      ).toBeTruthy(),
     { timeout: 10000 },
   )
   return {
     host,
     handle,
     button,
-    field: host.querySelector<HTMLInputElement>('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')!,
+    field: host.querySelector<HTMLInputElement>(
+      '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+    )!,
   }
 }
 
@@ -102,6 +113,9 @@ const aliasIds = [
   ).matchAll(/^\s*'([^']+)':/gm),
 ].map((match) => match[1]!)
 
+/** buttons that are deliberately no command, each with its reason */
+const GUARD_ALLOW: GuardException[] = []
+
 describe('Code & Text command search', () => {
   it('code: every searchable command can be located in the UI', async () => {
     const { host, handle, field } = await open()
@@ -131,6 +145,15 @@ describe('Code & Text command search', () => {
     expect(fileRows).toContain('file.exportEpub')
     expect(aliasIds.length).toBeGreaterThan(10)
     for (const id of aliasIds) expect([...ids, ...fileRows], id).toContain(id)
+    handle.dispose()
+  }, 30000)
+
+  it('code: every visible button has a command id', async () => {
+    // the guard (docs/spec/command-search.md, Acceptance): a button added without an id fails
+    const { host, handle, field } = await open()
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    flushSync()
+    expect(commandlessControls(host, GUARD_ALLOW)).toEqual([])
     handle.dispose()
   }, 30000)
 
