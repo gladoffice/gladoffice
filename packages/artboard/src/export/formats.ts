@@ -46,7 +46,7 @@ export function pptxSaveFormats(
             id: 'pptx',
             extensions: ['pptx'],
             mimeType: PPTX_MIME,
-            fonts: true,
+            fonts: true as const,
             ...(macros ? { notice: 'macros' as const } : {}),
           },
         ]

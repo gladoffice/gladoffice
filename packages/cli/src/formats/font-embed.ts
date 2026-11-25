@@ -7,6 +7,9 @@
  * the faces it already embeds and its stored setting. The status logic and the faces come
  * from `@gladoffice/fonts/embed`; the writers are the formats' own (WRITERS below).
  */
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import JSZip from 'jszip'
 import { parseFontTable, readEmbeddedFonts } from '@gladoffice/docx-engine'
 import type {
@@ -19,7 +22,40 @@ import type {
   StoredFace,
 } from '@gladoffice/platform/font-embed'
 import type { CommandContext } from '../registry'
+import { hostedFontsDir, subsetWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
+
+let localFiles = false
+/**
+ * The font core, reading the GladOffice fonts and the subsetter from disk: it fetches
+ * `hosted/<slug>/<file>` and `harfbuzz-subset.wasm` by URL, and Node's fetch has no
+ * `file:` URLs (in a bundle those URLs do not even point at the files). Other URLs go to
+ * Node's own fetch.
+ */
+async function fontCore() {
+  if (!localFiles) {
+    localFiles = true
+    const fetchUrl = globalThis.fetch
+    globalThis.fetch = async (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+      if (!url.startsWith('file:')) return fetchUrl(input, init)
+      const path = fileURLToPath(url)
+      const hosted = /[/\\]hosted[/\\]([^/\\]+)[/\\]([^/\\]+)$/.exec(path)
+      const dir = hostedFontsDir()
+      const local = path.endsWith('harfbuzz-subset.wasm')
+        ? subsetWasmPath()
+        : hosted && dir
+          ? join(dir, hosted[1]!, hosted[2]!)
+          : path
+      try {
+        return new Response(await readFile(local ?? path))
+      } catch {
+        return new Response(null, { status: 404 })
+      }
+    }
+  }
+  return import('@gladoffice/fonts/embed')
+}
 
 /** the formats that carry embedded fonts; a .gladdoc is embedded through its docx */
 export type FontTarget = 'docx' | 'pptx' | 'glad'
@@ -70,7 +106,7 @@ export async function fontsField(bytes: Uint8Array, target: FontTarget): Promise
   const embedded = new Set(file.embedded.map((family) => family.toLowerCase()))
   const isEmbedded = (family: string) => embedded.has(family.toLowerCase())
   try {
-    const { fontEmbedRows } = await import('@gladoffice/fonts/embed')
+    const { fontEmbedRows } = await fontCore()
     const rows = await fontEmbedRows(file.uses, file.stored)
     return {
       setting: file.setting,
@@ -111,7 +147,7 @@ export async function embedFontsInto(
   ctx: Pick<CommandContext, 'warn'>,
 ): Promise<EmbedOutcome> {
   const file = await readFileFonts(bytes, target)
-  const { embedFaces } = await import('@gladoffice/fonts/embed')
+  const { embedFaces } = await fontCore()
   const { faces, kept } = await embedFaces(file.uses, file.stored, setting)
   const write = await writer(target)
   const out = await write(bytes, faces, setting)
