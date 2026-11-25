@@ -15,6 +15,10 @@ Desktop keeps a single row, 32px tall since the status bar icons and zoom group
 zoom, navigation, Word Count and protected tracking callbacks remain unchanged.
 The document viewport may become shorter to accommodate the phone status rows;
 this changes no document content, saved preferences or export geometry.
+However short it gets, the document viewport never draws over the status bar: its
+room to scroll past the last page is at most a quarter of its width (140px on a
+desktop), so on a 320 × 568 phone with the font notice the viewport's padding still
+fits (2026-11-25).
 
 The failing production regression at en/390 reports the Word Count button at
 x79.15..125.08 clipped by `status-left`, while the view/zoom strip starts near

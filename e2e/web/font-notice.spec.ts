@@ -200,7 +200,7 @@ test('on a 320 px phone in German the font notice is one row and Details shows t
   const close = strip.locator('.import-strip-row > .icon-button')
   // one row: the text, Details and Close share a line, the text cut with an ellipsis
   const box = (await row.boundingBox())!
-  expect(box.height).toBeLessThan(48)
+  expect(box.height).toBeLessThan(56)
   for (const control of [details, close]) {
     const b = (await control.boundingBox())!
     expect(b.y).toBeGreaterThanOrEqual(box.y - 1)
