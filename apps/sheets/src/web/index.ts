@@ -62,6 +62,7 @@ export async function mountEditor(
   // The Svelte frame first: Univer starts inside it, and its key listeners must
   // precede Univer's. React then runs the controller and the panels that stay React.
   const frame = mountChrome(container, lang, context.platform.app !== undefined)
+  frame.chrome.docInfo = bridge.docInfo
   // The island runtime announces a switch as `gladoffice-lang-changed`; once its
   // dictionaries have loaded, this and the React LocaleProvider switch in one task.
   const stopLang = onLanguageReady((next) => {
@@ -98,6 +99,8 @@ export async function mountEditor(
       : {}),
     save: bridge.save,
     saveFormats: bridge.saveFormats,
+    // Inspect document's Edit… (docs/spec/document-info.md, Editors)
+    documentProperties: () => frame.chrome.openDialog({ kind: 'document-properties' }),
     // the workspace control's history and exports, as the QAT and File › Export run them
     ...sheetsControlHooks(
       () => frame.chrome.actions,

@@ -17,6 +17,7 @@ import { getLang, t } from '../renderer/i18n/locale'
 import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
 import { GLADSHEET_MIMETYPE, isGladsheetPackage } from '@gladoffice/platform/zip-head'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import type { DelimitedFormat } from '../renderer/csv-export'
 import {
   CONVERTED_TYPES,
@@ -314,6 +315,8 @@ export async function createSheetsBridge(
   let capturedFrom: Uint8Array | undefined
   /** The last capture's repair: undefined `changed` when the package needed none. */
   let lastRepair: { from: Uint8Array; changed: Uint8Array | undefined } | undefined
+  /** the Info chosen in this session; null = the workbook's own (docs/spec/document-info.md) */
+  let chosenInfo: DocInfo | null = null
   /** The bytes a split save started from, until its last phase. */
   let splitSaveOriginal: Uint8Array | undefined
   const open = async ({ file, csv, review }: Source, isNew = false): Promise<Session> => {
@@ -774,6 +777,11 @@ export async function createSheetsBridge(
         const { dropMacros } = await import('@gladoffice/ooxml-repair')
         repaired = await dropMacros(repaired)
       }
+      // the Info chosen in this session, after the repair (docs/spec/document-info.md, Editors)
+      if (chosenInfo) {
+        const { writeDocInfo } = await import('@gladoffice/ooxml-repair/doc-info-write')
+        repaired = await writeDocInfo(repaired, 'xlsx', chosenInfo)
+      }
       const file = { ...captured, bytes: repaired }
       const name = `${file.name.replace(/\.[^.]+$/, '')}.${target}`
       if (target === 'gladsheet') {
@@ -812,6 +820,16 @@ export async function createSheetsBridge(
         mimeType: CONVERTED_TYPES[target],
         lastModified: Date.now(),
       }
+    },
+    // File › Document properties' Info (docs/spec/document-info.md, Editors)
+    docInfo: {
+      read: async (): Promise<DocInfo> =>
+        chosenInfo ??
+        (await import('@gladoffice/ooxml-repair/doc-info')).readDocInfo(current.file.bytes),
+      choose(info: DocInfo): void {
+        chosenInfo = info
+        context.onDirty(true)
+      },
     },
     saveFormats: () =>
       sheetsSaveFormats(current.file.name, writable, hasMacros(current.file.bytes)),

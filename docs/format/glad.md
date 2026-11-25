@@ -226,7 +226,7 @@ and a half times its minified size).
 
 | Field         | Required | Meaning |
 | ------------- | -------- | ------- |
-| `schema`      | yes | `5` for a document with `fonts`, else `4` |
+| `schema`      | yes | `5` for a document with `fonts` or `info`, else `4` |
 | `name`        | yes | the document's name |
 | `width`, `height` | yes | the page size in px, both above 0 |
 | `pages`       | yes | at least one page (below); a video's pages are its scenes |
@@ -250,6 +250,7 @@ and a half times its minified size).
 | `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
 | `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form` |
 | `fonts`       | no | embedded fonts (schema 5): `embed`, `subset` and `files` (Embedded fonts, below) |
+| `info`        | no | Document properties › Info (schema 5): `title`, `author`, `subject`, `keywords`, `category`, `comments`, `company`, each a non-empty string ([docs/spec/document-info.md](../spec/document-info.md)) |
 | `extensions`  | no | data of other programs, kept verbatim and never interpreted (Versions and extensions, below) |
 
 ### Embedded fonts
@@ -610,8 +611,8 @@ bytes, with the final newline):
 
 ## Versions and extensions
 
-`schema` is 5. Schema 5 adds the document's `fonts` (Embedded fonts, above); GladOffice
-writes 5 only for a document with `fonts` and 4 otherwise, so a file without embedded fonts
+`schema` is 5. Schema 5 adds the document's `fonts` (Embedded fonts, above) and `info`; GladOffice
+writes 5 only for a document with `fonts` or `info` and 4 otherwise, so a file without them
 still opens in a reader of schema 4, and it reads both. A reader refuses a file with a newer
 schema as a whole, so a file is never opened with fields it does not know dropped and then
 saved back without them: GladOffice says "This design was made with a newer GladOffice

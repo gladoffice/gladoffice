@@ -202,6 +202,38 @@ beforeEach(() => {
 })
 
 describe('saving through the shell', () => {
+  it('a save writes the chosen Info and leaves an unchanged file as it was', async () => {
+    // a workbook package whose core.xml names a title (docs/spec/document-info.md)
+    const zip = new JSZip()
+    zip.file(
+      '_rels/.rels',
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>',
+    )
+    zip.file(
+      'docProps/core.xml',
+      '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Budget</dc:title></cp:coreProperties>',
+    )
+    zip.file(
+      '[Content_Types].xml',
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>',
+    )
+    const bytes = await zip.generateAsync({ type: 'uint8array' })
+    worker.planned = bytes
+    const { bridge, onDirty } = await mount({ file: { ...book(), bytes } })
+    const { readDocInfo } = await import('@gladoffice/ooxml-repair/doc-info')
+    expect(await bridge.docInfo.read()).toEqual({ title: 'Budget' })
+    // no choice: the save is as before
+    const plain = (await bridge.save()).bytes
+    expect(readDocInfo(plain)).toEqual({ title: 'Budget' })
+    onDirty.mockClear()
+    bridge.docInfo.choose({ title: 'Budget 2027', company: 'Acme' })
+    expect(onDirty).toHaveBeenCalledWith(true)
+    expect(await bridge.docInfo.read()).toEqual({ title: 'Budget 2027', company: 'Acme' })
+    const saved = (await bridge.save()).bytes
+    expect(readDocInfo(saved)).toEqual({ title: 'Budget 2027', company: 'Acme' })
+    bridge.dispose()
+  })
+
   it('an ordinary workbook Save keeps the original file name', async () => {
     const { bridge } = await mount({ file: book('Template.xltx') })
     expect((await bridge.save()).name).toBe('Template.xltx')
@@ -520,7 +552,15 @@ describe('the office converter', () => {
     const ids = async (converter: Converter) =>
       (await mount({ converter })).bridge.saveFormats().map((format) => format.id)
     const glad = ['gladsheet', 'gladsheet_folder']
-    expect(await ids(fakeConverter())).toEqual(['xlsx', ...glad, 'json', 'csv', 'tsv', 'xls', 'ods'])
+    expect(await ids(fakeConverter())).toEqual([
+      'xlsx',
+      ...glad,
+      'json',
+      'csv',
+      'tsv',
+      'xls',
+      'ods',
+    ])
     expect(await ids(fakeConverter({ writes: ['ods'] }))).toEqual([
       'xlsx',
       ...glad,

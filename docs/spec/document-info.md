@@ -53,8 +53,8 @@ changed by it.
   setting, font-embedding.md 1). The save writes it after the Office repair and before font
   embedding; `.gladdoc` carries `docProps/` through its codec (Company included).
 - **Sheets** (xlsx and variants, `.gladsheet`): File › **Document properties…**
-  (`data-command="file.document-properties"`, after Inspect document… where the shell offers it,
-  else after Version history…) opens a dialog with the Info section only. Info is read from the
+  (`data-command="file.document-properties"`, the last row, after Print…) opens a dialog
+  (`dialog.document-properties`) with the Info section only. Info is read from the
   workbook as opened; a change is kept by the bridge, marks the workbook unsaved (not an undo
   step) and is written by every package save after the Office repair. `.gladsheet` keeps
   `app.xml`'s `Company`, `Manager` and `HyperlinkBase` (the values a person types) as its
