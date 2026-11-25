@@ -2712,7 +2712,6 @@ export default {
     'Заменить субтитры, пересекающиеся с закадровым голосом?',
   'Narration could not be generated.': 'Не удалось создать закадровый голос.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'В видео может быть не более 64 аудиоклипов.',
   'Add scene': 'Добавить сцену',
   'Zoom timeline in': 'Увеличить временную шкалу',
   'Zoom timeline out': 'Уменьшить временную шкалу',

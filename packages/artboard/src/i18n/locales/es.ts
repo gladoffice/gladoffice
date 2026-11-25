@@ -2738,7 +2738,6 @@ export default {
     '¿Reemplazar los subtítulos que se solapan con la narración?',
   'Narration could not be generated.': 'No se pudo generar la narración.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Un vídeo admite como máximo 64 clips de audio.',
   'Add scene': 'Añadir escena',
   'Zoom timeline in': 'Acercar la línea de tiempo',
   'Zoom timeline out': 'Alejar la línea de tiempo',

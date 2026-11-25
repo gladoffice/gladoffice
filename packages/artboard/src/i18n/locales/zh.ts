@@ -2590,7 +2590,6 @@ export default {
   'Replace the captions under the narration?': '替换与旁白重叠的字幕？',
   'Narration could not be generated.': '无法生成旁白。',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': '一个视频最多包含64个音频片段。',
   'Add scene': '添加场景',
   'Zoom timeline in': '放大时间轴',
   'Zoom timeline out': '缩小时间轴',

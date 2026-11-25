@@ -2722,7 +2722,6 @@ export default {
     'Ondertitels die overlappen met de voice-over vervangen?',
   'Narration could not be generated.': 'De voice-over kon niet worden gegenereerd.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Een video bevat maximaal 64 audioclips.',
   'Add scene': 'Scène toevoegen',
   'Zoom timeline in': 'Inzoomen op tijdlijn',
   'Zoom timeline out': 'Uitzoomen op tijdlijn',

@@ -485,6 +485,37 @@ packages/music-core/scripts/sfx-meta.ts`): for each sound its length (s), peak o
 - A batch of 250 sound ops as above applies in a few seconds (measured in
   `packages/audio-core/tests/sound.test.ts`, reported there).
 
+### Synthesized clips in a video
+
+Owner decision (2026-11-25): a video keeps a recipe's sound as a clip of its own
+(`AudioClip.synth {recipe, params?, seed, gainDb, pan?}` on the Sound effects lane,
+docs/spec/video.md, 1, Synthesized sound effects), so a template scores its events with no
+recorded audio and every sound stays editable. The clip is rendered, not stored:
+
+- **Render.** `renderSynthClip(synth, rate)` (`@gladoffice/audio-core/sound-clip`):
+  `renderSynth(recipe, params, rate, seed)`, scaled so its peak is `gainDb` dBFS, then on
+  two channels by the Pan law above (centred: one channel, heard on both). The preview,
+  the video export (app and CLI), HyperFrames and Remotion (a WAV file each) call it; each
+  distinct sound is rendered once per preview or export.
+- **From an op.** `synthClipFromOp(op)` (same module, pure) takes an `insertSynth` op
+  `{recipe, params?, seed?, gainDb?, pan?, at, align?, name?}` and gives
+  `{start, duration, synth, name}`: the sound rendered at 48 kHz as the op would be, its
+  onset, peak (Alignment, above) or end on `at` seconds, `start` and `duration` whole ms
+  (a start before 0 starts at 0 with `offset` the ms dropped, the only time it is given), the seed `seedOf(op)` (Seed,
+  above), `gainDb` -6, `name` the op's or the recipe's English name. `vary`, `reverbSend`,
+  `mode` and `track` are refused: a clip keeps no variation, no reverb tail and no track
+  of the Audio editor.
+- **Checks.** A file's synth clip is kept only when `insertSynth` would take its recipe and
+  params (the same table and checks, `@gladoffice/music-core/sfx-synth-check`), with
+  `seed` a whole number 0 or more and `gainDb` (-60 to 12) and `pan` (-1 to 1) in the
+  ranges of the op's schema (`validAudioSynth`, `@gladoffice/audio-core/synth-clip`, light:
+  no synthesizer).
+
+Acceptance (audio-core `sound-clip.test.ts`): `synthClipFromOp places the onset, the peak
+or the end on at`, `synthClipFromOp refuses vary and reverbSend`, `renderSynthClip peaks
+at gainDb and pans by the Pan law`; (music-core `sfx-synth.test.ts`) `the synth check
+takes what renderSynth takes`.
+
 Acceptance (test names): `each recipe renders the same samples for the same params and seed`
 (music-core), `each recipe takes only its own params and names the range`, `a note name or
 MIDI string is a frequency`, `a recipe peaks at exactly 1 before gain`, `the built-ins'

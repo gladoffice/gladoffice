@@ -2687,7 +2687,6 @@ export default {
   'Replace the captions under the narration?': 'Thay phụ đề trùng với lời thuyết minh?',
   'Narration could not be generated.': 'Không thể tạo lời thuyết minh.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Một video chứa tối đa 64 đoạn âm thanh.',
   'Add scene': 'Thêm cảnh',
   'Zoom timeline in': 'Phóng to dòng thời gian',
   'Zoom timeline out': 'Thu nhỏ dòng thời gian',

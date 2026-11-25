@@ -2691,7 +2691,6 @@ export default {
   'Replace the captions under the narration?': 'नैरेशन से ओवरलैप होने वाले कैप्शन बदलें?',
   'Narration could not be generated.': 'नैरेशन नहीं बनाया जा सका।',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'एक वीडियो में अधिकतम 64 ऑडियो क्लिप हो सकती हैं।',
   'Add scene': 'दृश्य जोड़ें',
   'Zoom timeline in': 'टाइमलाइन में ज़ूम इन',
   'Zoom timeline out': 'टाइमलाइन में ज़ूम आउट',

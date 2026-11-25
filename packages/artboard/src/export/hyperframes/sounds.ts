@@ -5,7 +5,9 @@
 // The list is the video export's (export/video/audio-plan.ts), so both exports agree on
 // what sounds when; a video element's own sound stays on its clip (write.ts).
 import type { Timeline } from '../../animation/timeline'
-import type { ArtboardDocument, MediaElement } from '../../types'
+import type { ArtboardDocument, AudioSynth, MediaElement } from '../../types'
+import { renderSynthClip } from '@gladoffice/audio-core/sound-clip'
+import { writeWav } from '@gladoffice/audio-core/wav'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
 import { decodeDataUrl } from '../html/assets'
@@ -13,8 +15,10 @@ import { planAudio } from '../video/audio-plan'
 import type { VideoPlan } from '../video/plan'
 
 interface CompositionSound {
-  /** a built-in sound's id, or audio bytes as a data URL */
+  /** a built-in sound's id, audio bytes as a data URL, or a synthesized clip's sound key */
   src: string
+  /** a synthesized clip's sound (docs/spec/video.md, 1) */
+  synth?: AudioSynth
   name: string
   /** ms on the video's clock */
   start: number
@@ -80,6 +84,7 @@ export function compositionSounds(doc: ArtboardDocument, plan: VideoPlan): Compo
     const track = s.role === 'track' ? (LANES[s.lane ?? 'music'] ?? 1) : s.role === 'music' ? 1 : 2
     out.push({
       src: s.src,
+      ...(s.synth ? { synth: s.synth } : {}),
       name: s.name,
       start: s.start,
       ...(s.duration !== undefined
@@ -97,20 +102,28 @@ export function compositionSounds(doc: ArtboardDocument, plan: VideoPlan): Compo
   return out.sort((a, b) => a.start - b.start)
 }
 
+/** the rate a synthesized clip's WAV is written at */
+const SYNTH_RATE = 48_000
+
 /**
  * The file each sound source is stored in (`media/…`), each source once: a built-in sound
- * as its WAV, a carried file as its path (`fileFor`), audio bytes as `media/sound-n.ext`;
- * null for a source that is none of these. Adds the files to `media`.
+ * as its WAV, a synthesized clip's sound (`synth`, by its key) as `media/synth-n.wav`, a
+ * carried file as its path (`fileFor`), audio bytes as `media/sound-n.ext`; null for a
+ * source that is none of these. Adds the files to `media`.
  */
 export function soundFiles(
   media: Map<string, Uint8Array>,
   fileFor: (url: string) => string,
-): (src: string) => string | null {
+): (src: string, synth?: AudioSynth) => string | null {
   const bySrc = new Map<string, string>()
-  return (src) => {
+  let synths = 0
+  return (src, synth) => {
     let path = bySrc.get(src)
     if (path) return path
-    if (isSfxId(src)) {
+    if (synth) {
+      path = `media/synth-${++synths}.wav`
+      media.set(path, writeWav(renderSynthClip(synth, SYNTH_RATE), SYNTH_RATE))
+    } else if (isSfxId(src)) {
       path = `media/${src}.wav`
       media.set(path, sfxWav(src))
     } else {

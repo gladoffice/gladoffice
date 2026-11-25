@@ -160,10 +160,10 @@ function setAudio(d: ArtboardDocument, next: Pick<ArtboardDocument, 'audio'>): v
 
 /**
  * add a clip to the document's audio lanes, fitted to the limits (clips.ts `addClip`);
- * false when the video is full (64 clips) or the clip starts at the 30-minute end
+ * false when the clip starts at the 30-minute end
  */
 export function addAudioClip(clip: AudioClip): boolean {
-  if (refusal(editor.doc, clip.start)) return false
+  if (refusal(clip.start)) return false
   editor.mapDocument((d) => setAudio(d, addClip(d, clip)))
   return true
 }

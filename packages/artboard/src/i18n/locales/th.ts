@@ -2651,7 +2651,6 @@ export default {
   'Replace the captions under the narration?': 'แทนที่คำบรรยายที่ทับซ้อนกับเสียงบรรยายหรือไม่',
   'Narration could not be generated.': 'สร้างเสียงบรรยายไม่ได้',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'วิดีโอมีคลิปเสียงได้สูงสุด 64 คลิป',
   'Add scene': 'เพิ่มฉาก',
   'Zoom timeline in': 'ซูมเข้าไทม์ไลน์',
   'Zoom timeline out': 'ซูมออกไทม์ไลน์',

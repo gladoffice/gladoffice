@@ -2737,7 +2737,6 @@ export default {
     'Sostituire i sottotitoli che si sovrappongono alla voce narrante?',
   'Narration could not be generated.': 'Impossibile generare la voce narrante.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Un video contiene al massimo 64 clip audio.',
   'Add scene': 'Aggiungi scena',
   'Zoom timeline in': 'Ingrandisci timeline',
   'Zoom timeline out': 'Riduci timeline',

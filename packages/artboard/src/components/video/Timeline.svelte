@@ -265,7 +265,7 @@
         at: Math.round(timeline.playhead),
         end: length,
       })
-      const reason = !made.ok ? made.reason : addAudioClip(made.clip) ? null : 'too-many'
+      const reason = !made.ok ? made.reason : addAudioClip(made.clip) ? null : 'past-end'
       if (reason) toast(t(CLIP_REFUSALS[reason]))
       return true
     }

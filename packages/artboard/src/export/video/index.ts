@@ -127,6 +127,8 @@ async function audioJob(
   const { sources, skipped } = await readSources(sounds, {
     decode: decodeAudio,
     sfx: (id, rate) => renderSfx(id, rate),
+    synth: async (s, rate) =>
+      (await import('@gladoffice/audio-core/sound-clip')).renderSynthClip(s, rate),
   })
   const playing = sounds.filter((s) => sources.has(sourceKey(s)))
   if (!playing.length) return { job: null, skipped }

@@ -2628,7 +2628,6 @@ export default {
   'Replace the captions under the narration?': 'להחליף את הכתוביות החופפות לקריינות?',
   'Narration could not be generated.': 'לא ניתן היה ליצור את הקריינות.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'סרטון יכול להכיל עד 64 קליפי אודיו.',
   'Add scene': 'הוספת סצנה',
   'Zoom timeline in': 'הגדלה בציר הזמן',
   'Zoom timeline out': 'הקטנה בציר הזמן',
