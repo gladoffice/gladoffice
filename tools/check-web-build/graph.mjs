@@ -259,6 +259,7 @@ export function packageFolderOpeningErrors(preload, report) {
 /**
  * What the SVG editor loads on use, never at its opening (svg-editor.md, Export and Inspector
  * tabs): the Embed fonts list, and the inspector tabs other than Properties.
+ * @type {[RegExp, string][]}
  */
 const svgOnUse = [
   [/apps\/svg\/src\/utils\/font-embed-keys\.ts$/, 'the font embedding list'],
@@ -273,7 +274,8 @@ export function svgFontEmbedOpeningErrors(preload, report) {
   for (const file of new Set(preload.opening?.svg ?? []))
     for (const id of report.modules?.[file] ?? [])
       for (const [pattern, what] of svgOnUse)
-        if (pattern.test(id.replaceAll('\\', '/'))) errors.push(`SVG first open holds ${what}: ${id}`)
+        if (pattern.test(id.replaceAll('\\', '/')))
+          errors.push(`SVG first open holds ${what}: ${id}`)
   return errors
 }
 
@@ -293,7 +295,10 @@ export function platformEntryErrors(report) {
   const errors = []
   for (const [chunk, modules] of Object.entries(report.modules ?? {})) {
     const ids = modules.map((id) => id.replaceAll('\\', '/'))
-    if (chunk.startsWith('worker:') || !ids.some((id) => id.endsWith('packages/platform/src/index.ts')))
+    if (
+      chunk.startsWith('worker:') ||
+      !ids.some((id) => id.endsWith('packages/platform/src/index.ts'))
+    )
       continue
     for (const id of ids)
       if (id.endsWith('packages/platform/src/agent-rpc.ts'))

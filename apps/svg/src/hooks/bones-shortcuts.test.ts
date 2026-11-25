@@ -56,13 +56,14 @@ describe('Bone tool and bone shortcuts', { timeout: 30_000 }, () => {
     expect(editor.selection.selectedBoneId).toBeNull()
   })
 
-  it('has a Bones tab beside Layers', () => {
+  it('has a Bones tab beside Layers', async () => {
     const { view } = setup(twoBones())
     const tabs = view.getAllByRole('tab')
     expect(tabs.map((tab) => tab.textContent)).toEqual(['Properties', 'Layers', 'Bones'])
     tabs[2].click()
     flushSync()
-    expect(view.getByRole('tree', { name: 'Bone tree' })).toBeTruthy()
+    // the Bones tab loads when it is first shown (svg-editor.md, Inspector tabs)
+    expect(await view.findByRole('tree', { name: 'Bone tree' })).toBeTruthy()
   })
 
   it('View › Show bones is checked by default and hides the overlay', () => {

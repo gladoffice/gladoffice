@@ -55,12 +55,20 @@ function key(tab: Tab, init: KeyboardEventInit): KeyboardEvent {
   return event
 }
 
-/** Selects the topmost layer in the Layers panel and deletes it with the Delete key. */
-function deleteTopLayer(tab: Tab): void {
+/**
+ * Selects the topmost layer in the Layers panel and deletes it with the Delete key; the
+ * Layers tab loads when it is first shown (svg-editor.md, Inspector tabs).
+ */
+async function deleteTopLayer(tab: Tab): Promise<void> {
   const tabs = tab.host.querySelectorAll<HTMLButtonElement>('.panel-tab')
   tabs[1]!.click()
   flushSync()
-  tab.host.querySelector<HTMLElement>('.layer-row')!.click()
+  const row = await vi.waitFor(() => {
+    const found = tab.host.querySelector<HTMLElement>('.layer-row')
+    if (!found) throw new Error('the Layers tab is still loading')
+    return found
+  })
+  row.click()
   flushSync()
   key(tab, { key: 'Delete' })
 }
@@ -82,7 +90,7 @@ describe('SVG editor', () => {
     expect(tab.context.onTitle).toHaveBeenCalledWith('drawing.svg')
     expect((await savedProject(tab)).rootIds).toHaveLength(2)
 
-    deleteTopLayer(tab)
+    await deleteTopLayer(tab)
     expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
     const saved = await tab.handle.save()
     expect(saved).toMatchObject({
@@ -109,7 +117,7 @@ describe('SVG editor', () => {
     const tab = await open(file)
     expect(await tab.handle.save()).toBe(file)
     // an edit undone is no edit
-    deleteTopLayer(tab)
+    await deleteTopLayer(tab)
     undo(tab)
     expect(await tab.handle.save()).toBe(file)
     tab.handle.dispose()
@@ -154,7 +162,7 @@ describe('SVG editor', () => {
     expect(tab.host.querySelector('.timeline-dock')).not.toBeNull()
 
     // deleting the scratch layer forces a fresh save
-    deleteTopLayer(tab)
+    await deleteTopLayer(tab)
     const saved = new TextDecoder().decode((await tab.handle.save()).bytes)
     // browsers play it through CSS animations
     expect(saved).toContain('@keyframes')
@@ -177,10 +185,10 @@ describe('SVG editor', () => {
 
   it('a background recovery capture does not replace the pending save receipt', async () => {
     const tab = await open(svgFile(SOURCE))
-    deleteTopLayer(tab)
+    await deleteTopLayer(tab)
     const saving = await tab.handle.save()
     // typed while the shell writes, then captured for recovery
-    deleteTopLayer(tab)
+    await deleteTopLayer(tab)
     await tab.handle.save({ background: true })
     tab.handle.saved?.(saving)
     expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
@@ -195,13 +203,13 @@ describe('SVG editor', () => {
     const first = await open(svgFile(SOURCE, 'one.svg'))
     const second = await open(svgFile(SOURCE, 'two.svg'))
 
-    deleteTopLayer(first)
+    await deleteTopLayer(first)
     expect((await savedProject(first)).rootIds).toHaveLength(1)
     expect((await savedProject(second)).rootIds).toHaveLength(2)
     expect(second.context.onDirty).not.toHaveBeenCalled()
 
-    deleteTopLayer(second)
-    deleteTopLayer(second)
+    await deleteTopLayer(second)
+    await deleteTopLayer(second)
     expect((await savedProject(second)).rootIds).toHaveLength(0)
 
     // undo in the first tab leaves the second alone
@@ -272,7 +280,7 @@ describe('SVG editor', () => {
     const states = () => [saveButton!.disabled, undoButton!.disabled, redoButton!.disabled]
     expect(states()).toEqual([true, true, true])
 
-    deleteTopLayer(tab)
+    await deleteTopLayer(tab)
     expect(states()).toEqual([false, false, true])
     undoButton!.click()
     flushSync()
