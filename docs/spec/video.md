@@ -537,6 +537,26 @@ both marked`); the selected clip's volume, fades and loop are in a small
   sounds (preview on hover button) and takes an upload, Voice records from the microphone
   (permission asked only on Record; MediaRecorder; a count-in of 3 while the video plays
   muted from the playhead) or takes an upload.
+  - **Many clips** (owner decision 2026-11-25: a template's Sound effects lane holds up to
+    about 411 synthesized clips). Only the clips within half a view's width of the tracks'
+    visible range are drawn, so mounting, scrolling, zooming and dragging stay quick. A
+    clip is at least 12 px wide at any zoom; under 30 px its trim edges are left out (it
+    moves; Alt+arrows trim it), and a shorter clip lies over a longer one, so each keeps a
+    part to click. Shift, Ctrl or ⌘+click adds a clip to the selection or takes it out; a
+    drag over empty lane space draws a box that selects the clips it touches on the lanes
+    it crosses (with Shift, Ctrl or ⌘, added to the selection); a click there clears it.
+    The selected clips move together (the pressed one snaps, none goes before 0), Delete
+    (or the popover's Delete) removes them all, and the popover, on the clip picked last
+    and saying how many are selected, sets the Volume of all. Each is one undo step.
+    Acceptance (`components/video/AudioLanes-many.test.ts`, `AudioLanes.test.ts`,
+    `drag.test.ts`, `Timeline.test.ts`, E2E `e2e/web/video-audio.spec.ts`): `only the clips
+near the visible range are drawn`, `a 20 ms clip is at least 12 px wide and keeps its own
+click beside a neighbour`, `Shift or Ctrl-click adds a clip to the selection and takes it
+out`, `a box drag over empty lane space selects the clips it touches`, `the selected clips
+move together in one undo step`, `Delete removes every selected clip in one undo step`, `the
+popover's volume sets every selected clip in one undo step`, `a box drag starts on a
+vertical move too`, `a clip deleted or undone away leaves the selection`, `a box drag over
+the Sound effects lane and Delete remove those clips` (E2E).
   - **One place for sound** (owner decision 2026-11-14, V-N7). In a video document sound
     is added on these lanes only, so every sound added is a lane clip and behaves the
     same: the lanes' `+` is the one entry. Elements › "Insert audio" and "Add background

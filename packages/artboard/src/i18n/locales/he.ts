@@ -2800,6 +2800,7 @@ export default {
   'Choose from image library': 'בחירה מספריית התמונות',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'הנמכת צלילי הרקע בזמן דיבור',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': 'מידת ההנמכה (dB)',
   'Attack (ms)': 'זמן הנמכה (ms)',
   'Release (ms)': 'זמן חזרה לעוצמה המקורית (ms)',

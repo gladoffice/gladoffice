@@ -2890,6 +2890,7 @@ export const en = {
   'Choose from image library': 'Choose from image library',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Duck under voice',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': 'Duck (dB)',
   'Attack (ms)': 'Attack (ms)',
   'Release (ms)': 'Release (ms)',

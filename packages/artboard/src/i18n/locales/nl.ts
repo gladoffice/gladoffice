@@ -2896,6 +2896,7 @@ export default {
   'Choose from image library': 'Kiezen uit afbeeldingenbibliotheek',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Volume verlagen bij spraak',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': 'Volumeverlaging (dB)',
   'Attack (ms)': 'Aanspreektijd (ms)',
   'Release (ms)': 'Hersteltijd (ms)',

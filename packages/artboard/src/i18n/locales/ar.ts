@@ -2818,6 +2818,7 @@ export default {
   'Choose from image library': 'اختيار من مكتبة الصور',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'خفض صوت الخلفية عند الكلام',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': 'مقدار الخفض (dB)',
   'Attack (ms)': 'زمن خفض الصوت (ms)',
   'Release (ms)': 'زمن استعادة مستوى الصوت (ms)',

@@ -52,3 +52,38 @@ it('a drag shows the time it sets beside the pointer until it is released', () =
     globalThis.requestAnimationFrame = raf
   }
 })
+
+it('a box drag starts on a vertical move too', () => {
+  const raf = globalThis.requestAnimationFrame
+  globalThis.requestAnimationFrame = (f: FrameRequestCallback) => (f(0), 1)
+  try {
+    const lane = document.createElement('div')
+    document.body.append(lane)
+    const ev = (type: string, clientY: number) => {
+      const e = new MouseEvent(type, { clientX: 0, clientY, bubbles: true })
+      Object.defineProperty(e, 'pointerId', { value: 1 })
+      return e
+    }
+    const seen: number[] = []
+    let moved: boolean | null = null
+    drag(down(lane), {
+      edits: false,
+      both: true,
+      move: (_, e) => void seen.push(e.clientY),
+      end: (m) => void (moved = m),
+    })
+    lane.dispatchEvent(ev('pointermove', 30))
+    lane.dispatchEvent(ev('pointerup', 30))
+    expect(seen.at(-1)).toBe(30)
+    expect(moved).toBe(true)
+    // without `both` a vertical move is still a click
+    const clicks: boolean[] = []
+    drag(down(lane), { edits: false, move: () => {}, end: (m) => void clicks.push(m) })
+    lane.dispatchEvent(ev('pointermove', 30))
+    lane.dispatchEvent(ev('pointerup', 30))
+    expect(clicks).toEqual([false])
+    lane.remove()
+  } finally {
+    globalThis.requestAnimationFrame = raf
+  }
+})
