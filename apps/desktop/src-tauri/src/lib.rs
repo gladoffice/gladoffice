@@ -47,6 +47,8 @@ mod bridge_server;
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod documents;
 mod fetch;
+// device font bytes (docs/spec/font-embedding.md, 8. Device font bytes)
+mod fonts;
 mod keychain;
 mod storage;
 mod usercontent;
@@ -674,7 +676,8 @@ pub fn run() {
             agents::agent_send,
             agents::agent_stop,
             agents::agent_settings_get,
-            agents::agent_settings_set
+            agents::agent_settings_set,
+            fonts::font_file
         ])
         .setup(|app| {
             // the app's own settings (local agents, granted paths) are never a document

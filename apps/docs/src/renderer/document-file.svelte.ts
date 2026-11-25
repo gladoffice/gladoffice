@@ -387,6 +387,8 @@ export function createDocumentFile(
         removePersonalInfoDirty: panels.removePersonalInfoDirty,
         setRemovePersonalInfo,
         setRemovePersonalInfoDirty,
+        fontEmbedding: panels.fontEmbedding,
+        setFontEmbedding: panels.setFontEmbedding,
         onWriteProtectionLoaded: (wp) => {
           protectionActions.invalidate()
           setModifyUnlocked(!wp?.hash)

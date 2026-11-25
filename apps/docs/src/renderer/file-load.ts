@@ -315,6 +315,7 @@ export async function loadFile(
     ctx.setWriteProtectionDirty(false)
     ctx.setRemovePersonalInfo(parsed.removePersonalInfo)
     ctx.setRemovePersonalInfoDirty(false)
+    ctx.setFontEmbedding?.(null)
     ctx.onWriteProtectionLoaded(parsed.writeProtection)
     ctx.setCompareResult(null)
     ctx.dirtyRef.current = false
