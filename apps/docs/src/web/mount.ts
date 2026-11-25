@@ -64,7 +64,8 @@ import {
   type MarkdownDiagnostic,
 } from '../renderer/markdown-files'
 import { MARKUP_LIMITS } from '@gladoffice/markdown-docx/off-thread'
-import { readDocxPartBase64, setAltChunkHtmlConverter } from '@gladoffice/docx-engine'
+import { readDocxPartBase64 } from '@gladoffice/docx-engine'
+import { setDocsAltChunkHtmlConverter } from '../renderer/parse-off-thread'
 import { htmlToDocxBytes } from '../renderer/html-import'
 import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
@@ -152,8 +153,8 @@ export async function mountEditor(
   }
   try {
     // HTML w:altChunk parts show through the HTML import (docs/spec/docs-alt-chunks.md)
-    setAltChunkHtmlConverter((html) => htmlToDocxBytes(html, { unmergeCells: true }))
-    cleanups.push(() => setAltChunkHtmlConverter(null))
+    setDocsAltChunkHtmlConverter((html) => htmlToDocxBytes(html, { unmergeCells: true }))
+    cleanups.push(() => setDocsAltChunkHtmlConverter(null))
     const mime = docsMimeType(sourceFormat)
     const markdownFile = sourceFormat === 'md'
     const textFile = markdownFile || sourceFormat === 'txt' || sourceFormat === 'html'

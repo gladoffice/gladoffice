@@ -142,12 +142,12 @@ the shell page, so a parse on any of their page threads freezes the whole window
 | xlsx, xlsm, xltx                        | the Rust engine (`packages/xlsx-wasm`) in a dedicated worker                                                                                     | 128 MiB input, 64 MiB an entry, 256 MiB expanded, 10,000 entries, actual inflated lengths checked; a 180 s timeout kills the worker; streaming mode past 250,000 cells                                                                                                                                                                                                                                                                |
 | csv, tsv                                | `decodeCsvBuffer` on the page, then the engine's `open_csv` in the worker                                                                        | row and column caps in the engine (`MAX_CSV_ROWS`, `MAX_CSV_COLUMNS`); no size cap before decoding                                                                                                                                                                                                                                                                                                                                    |
 | xls, ods, xlsb, doc, odt, rtf, ppt, odp | LibreOffice WASM in a hidden frame (`packages/office-convert`), calamine for xlsb                                                                | a "stopped responding" quiet timeout                                                                                                                                                                                                                                                                                                                                                                                                  |
-| pptx, pptm, ppsx, potx                  | `importPptx` (`@gladoffice/pptx-artboard`, over `pptx-engine`) on the Slides page thread                                                         | zip-gate as for docx; groups nest at most 64 deep with a shared descendant budget; no timeout                                                                                                                                                                                                                                                                                                                                         |
+| pptx, pptm, ppsx, potx                  | `importPptx` (`@gladoffice/pptx-artboard`, over `pptx-engine`) on the Slides page thread, yielding after each slide with its progress            | zip-gate as for docx; groups nest at most 64 deep with a shared descendant budget; no timeout                                                                                                                                                                                                                                                                                                                                         |
 | pdf                                     | PDFium WASM (`apps/pdf/src/engine/pdfium`) on the PDF page thread                                                                                | password and security errors have their own dialogs, others an error dialog; render size capped per page (`MAX_RASTER_PIXELS`); the text layer's own reader (`text/pdfdoc`) inflates a FlateDecode stream to at most 64 MiB, else reads it as unreadable (acceptance `a FlateDecode stream that inflates past 64 MB reads as unreadable, never held whole`); a 200 MiB warning only; no worker, no timeout                            |
 | md, html (Docs)                         | `importMarkdownFile` / `importHtml` (Tiptap, marked) on the Docs page thread                                                                     | raw HTML in Markdown refused; HTML parsed detached (no scripts, no requests); no size cap, no timeout                                                                                                                                                                                                                                                                                                                                 |
 | md, txt, code (Code & Text)             | `decodeText`, CodeMirror, `marked` + DOMPurify preview on the shell page                                                                         | non-text refused; the preview is a sandboxed frame with a CSP; no size cap                                                                                                                                                                                                                                                                                                                                                            |
-| .glad                                   | `readGlad` + `parseGladOfficeFile` (`packages/artboard`) on the Design/Slides page thread                                                        | `unzipCapped` (20,000 entries, 1 GiB an entry, 2 GiB in all; the stored `mimetype` first); hand-written schema check, unknown fields dropped; groups nest at most 64 deep                                                                                                                                                                                                                                                                                                                                                        |
-| .gladmusic, MusicXML, .mxl, MIDI, ABC   | `@gladoffice/music-core` on the shell page                                                                                                       | zod schema and reference checks; MusicXML refuses DTDs and entities, nests at most 100 tags; .mxl through zip-gate; MIDI at most 64 tracks, 4,096 bars and 200,000 notes                                                                                                                                                                                                                                                              |
+| .glad                                   | `readGlad` + `parseGladOfficeFile` (`packages/artboard`) on the Design/Slides page thread                                                        | `unzipCapped` (20,000 entries, 1 GiB an entry, 2 GiB in all; the stored `mimetype` first); hand-written schema check, unknown fields dropped; groups nest at most 64 deep                                                                                                                                                                                                                                                             |
+| .gladmusic, MusicXML, .mxl, MIDI, ABC   | `@gladoffice/music-core` on the shell page; MusicXML, .mxl, MIDI and ABC in a short-lived Worker                                                 | zod schema and reference checks; MusicXML refuses DTDs and entities, nests at most 100 tags; .mxl through zip-gate; MIDI at most 64 tracks, 4,096 bars and 200,000 notes                                                                                                                                                                                                                                                              |
 
 The CLI and MCP server use the same engines behind their own zip directory check
 (`packages/cli/src/limits.ts`) and upload caps. Besides the declared sizes it inflates
@@ -330,7 +330,14 @@ refused`, `an HTML page nested too deeply is refused before parsing`, `normal Ma
 parses to the same document off the page`
 (`packages/markdown-docx/tests/off-thread.test.ts`, `apps/docs/tests/markup-limits.test.ts`);
 `a timed worker answers, times out, restarts and falls back inline`, `the time limit
-starts when the worker has loaded` (`packages/platform/tests/timed-worker.test.ts`); `a paste over the limits stays literal
+starts when the worker has loaded` (`packages/platform/tests/timed-worker.test.ts`). The
+same timed worker carries long work too (2026-11-24): a call may move buffers instead of
+copying them (a transfer list on the request and on the answer), report progress, be
+cancelled by an `AbortSignal` (the worker is terminated and the calls queued behind it go
+to a fresh one, unless they moved buffers into the old one) and run with no time limit
+(only the 60 s load allowance applies). Acceptance: `a timed worker transfers buffers both
+ways`, `a timed worker reports progress`, `an aborted call stops the worker and the other
+calls go on`, `a call with no time limit is never stopped` (same file); `a paste over the limits stays literal
 text`, `the preview of normal Markdown is the same from worker tokens`
 (`apps/code/tests/preview.test.ts`, `apps/docs/tests/markdown-paste.test.ts`); `a Markdown
 preview past the time limit says so and the window keeps responding`, `a Markdown file
@@ -1373,10 +1380,16 @@ SVG`.
   `fromBase64`, bytes become a `data:` URL with `bytesToDataUrl`, and a blob or file becomes
   one with `blobToDataUrl` (`@gladoffice/platform/base64`; the browser's `FileReader`, which
   rejects with the reader's error). Callers that must not fail keep their own fallback
-  around it (a dropped or pasted picture that cannot be read is skipped). Acceptance:
-  `bytesToDataUrl writes the type and the base64 of the bytes`, `blobToDataUrl resolves with
-the reader's data URL`, `blobToDataUrl rejects with the reader's error`
-  (`packages/platform/tests/base64.test.ts`).
+  around it (a dropped or pasted picture that cannot be read is skipped). These run on every
+  `.glad` open and save, `.pptx` import and picture insert, so they are linear and cheap
+  (2026-11-24): the engine's own `Uint8Array.fromBase64` and `toBase64` where it has them,
+  otherwise one preallocated array filled in a plain loop (no callback per byte); `blobOf`
+  decodes a base64 `data:` URL the same way, and a percent-encoded one as the UTF-8 text it
+  is. Acceptance: `bytesToDataUrl writes the type and the base64 of the bytes`, `blobToDataUrl
+  resolves with the reader's data URL`, `blobToDataUrl rejects with the reader's error`,
+  `uses the engine's own base64 methods where it has them`, `decodes like Node without them,
+  and refuses text that is not base64`, `blobOf reads base64 and percent-encoded data URLs
+  byte for byte` (`packages/platform/tests/base64.test.ts`).
 - **Markup escaping has one helper.** Text written into HTML, SVG or XML, as element content
   or as a quoted attribute value, goes through `escapeMarkup` (`@gladoffice/platform/escape`):
   `&`, `<`, `>`, `"` and `'` become `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&#39;` (the
@@ -1591,12 +1604,22 @@ What survives when the browser crashes, the tab is discarded or the connection d
 & Text, Music) uses the shell's one recovery path (shell.md › Recovery); no editor keeps
 drafts of its own.
 
-- **Recovery copies.** An edit reports `dirty`; 1.2 s later the shell asks the editor for
-  a background capture and writes it to IndexedDB (`gladoffice-browser-v1`, store
-  `autosaves`), as the editor would save it. Dirty tabs are captured again every 15 s and
-  whenever the page is hidden (`visibilitychange`), so a tab the browser discards or a
+- **Recovery copies.** An edit reports `dirty`; once input has rested the shell asks the
+  editor for a background capture, in idle time, and writes it to IndexedDB
+  (`gladoffice-browser-v1`, store `autosaves`), as the editor would save it. Input rests
+  after 3 s with no key pressed and no pointer held down, in the shell page and in every
+  editor frame (the shell listens on each same-origin frame's window; an edit report counts
+  as input too, so an editor whose events the shell cannot see still delays it). The
+  capture then runs in an idle callback (`requestIdleCallback` with a 1 s timeout, else a
+  short timer). A capture never waits for rest more than 15 s: under continuous typing or a
+  long drag it runs anyway 15 s after it was first wanted, so at most 15 s of edits are
+  only in memory, as before (audit 2026-11-24: a capture right after typing in a 19.8 MB
+  .docx was a 1.1 s long task, so it no longer runs 1.2 s into a pause). Dirty tabs are
+  captured again every 15 s, through the same wait, and whenever the page is hidden
+  (`visibilitychange`, at once, without the wait), so a tab the browser discards or a
   phone kills in the background has a copy of everything typed before it was hidden. A
-  new document gets its first copy 1.8 s after it mounts. After the first copy the shell
+  new document gets its first copy once input rests, 1.8 s after it mounts at the earliest.
+  After the first copy the shell
   asks once for persistent storage. Every editor reports each edit (Docs also each change
   of a setting outside the text: page colour, sections, header and footer, styles…), so
   the 15 s capture skips a tab with no edit since its last copy: a large PDF or workbook
@@ -1608,7 +1631,7 @@ drafts of its own.
 - **Crash or kill.** No `beforeunload` work is needed: the tab list (`shell.session`)
   and the copies are already stored. On the next start each tab comes back, unsaved
   when its copy differs from its saved file; copies no tab claims are offered in one
-  notice. At most the last 1.2 s of edits (15 s in the cases below) are lost.
+  notice. At most the last 15 s of edits are lost (more in the cases below).
 - **Deferred captures.** A background capture waits while it would interrupt the user:
   Sheets while a cell is being edited or a pointer is down, Slides only while a pointer is
   down (a drag), Docs while a header, footer or text box is edited in place, Image while a
@@ -1647,8 +1670,11 @@ drafts of its own.
   Home's install hint add one line: "Safari keeps unsaved copies for 7 days; install the
   app to keep them" (the hint's line goes when the hint is hidden).
 - Acceptance (unit, `apps/web/tests/workspace-recovery.test.ts`): `an edit gets a
-recovery copy within two seconds`, `a hidden page writes the recovery copy at once`,
-  `edits after the first are still copied every 15 seconds`, `a tab with no edit since
+recovery copy once input rests 3 seconds`, `typing keeps the recovery copy waiting`, `a
+held pointer keeps the recovery copy waiting`, `the 15 second capture waits for input to
+rest too`, `a hidden page writes the recovery copy at once`,
+  `edits after the first are still copied every 15 seconds` (continuous typing, the upper
+  bound), `a tab with no edit since
 its last copy is not captured again`, `a hidden page captures an unsaved tab even
 without a new edit`, `an unsaved new document comes back after a crash`, `a recovery
 copy that cannot be written is reported once and the tab stays unsaved`, `in Safari the
@@ -1657,7 +1683,10 @@ restore notices say copies last 7 days unless installed`; with the existing Reco
 stays open` (`packages/artboard/src/mount.test.ts`), `Slides waits only for a pointer
 gesture, not for a focused text box` (`apps/web/tests/capture-state.test.ts`), `every
 Docs setting change is reported as an edit` (`apps/docs/tests/settings-edits.test.ts`),
-  `only Safari outside the installed app keeps copies for 7 days` (`apps/web/tests/install.test.ts`).
+  `only Safari outside the installed app keeps copies for 7 days` (`apps/web/tests/install.test.ts`),
+  `input in an editor frame counts, and a release outside the window ends a held pointer`,
+  `a wait for input to rest ends at its limit under continuous input`
+  (`apps/web/tests/idle.test.ts`).
 - Acceptance (E2E, Chromium, `e2e/web/data-safety.spec.ts`): `<kind>: an unsaved edit
 survives a browser crash` for Sheets, Slides, Design, PDF, Code & Text and Music (the
   page closes without `beforeunload`; a new page in the same profile restores the tab

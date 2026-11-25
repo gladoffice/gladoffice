@@ -62,9 +62,42 @@ function mapStrings(value: unknown, map: (text: string) => string): unknown {
   return out
 }
 
+/** A `data:` URL's medium as the package holds it. */
+interface PackedMedia {
+  type: string
+  name: string
+  bytes: Uint8Array
+}
+
+/**
+ * The media of one document's last write, by their base64: a recovery copy or save of a
+ * document whose media did not change decodes, re-encodes and hashes none of them again
+ * (docs/spec/editors/design.md, Media). Each write replaces its contents with the media of
+ * the document it wrote, so it holds no bytes of a medium the document lost.
+ */
+export type GladMediaCache = Map<string, PackedMedia>
+
+/** The medium of a data URL, or undefined when the URL stays inline. */
+async function pack(url: string): Promise<{ base64: string; packed: PackedMedia } | undefined> {
+  const match = DATA_URL.exec(url)
+  const ext = match && EXT_OF.get(match[1]!)
+  if (!ext) return undefined
+  const bytes = fromBase64(match![2]!)
+  // only a URL that comes back exactly leaves the JSON
+  if (!bytes || toBase64(bytes) !== match![2]) return undefined
+  return {
+    base64: match![2]!,
+    packed: { type: match![1]!, name: await mediaName(bytes, ext), bytes },
+  }
+}
+
 /** The entries of the document's package: `mimetype`, `kind` when it has one, its
- * `document.json` and every embedded file once under `media/`. */
-export async function gladEntries(doc: ArtboardDocument): Promise<PackageFiles> {
+ * `document.json` and every embedded file once under `media/`. `cache` (one per document)
+ * spares unchanged media. */
+export async function gladEntries(
+  doc: ArtboardDocument,
+  cache?: GladMediaCache,
+): Promise<PackageFiles> {
   const encode = (text: string) => new TextEncoder().encode(text)
   const entries: PackageFiles = new Map([['mimetype', encode(GLADOFFICE_MIME)]])
   if (typeof doc.kind === 'string' && (GLAD_DOC_KINDS as readonly string[]).includes(doc.kind))
@@ -74,23 +107,33 @@ export async function gladEntries(doc: ArtboardDocument): Promise<PackageFiles> 
   mapStrings(object, (text) => (text.startsWith('data:') && urls.add(text), text))
   // each data URL once; only a URL that comes back exactly leaves the JSON
   const paths = new Map<string, string>()
+  const kept: GladMediaCache = new Map()
   for (const url of urls) {
     const match = DATA_URL.exec(url)
-    const ext = match && EXT_OF.get(match[1]!)
-    const bytes = ext ? fromBase64(match![2]!) : undefined
-    if (!ext || !bytes || toBase64(bytes) !== match![2]) continue
-    const name = await mediaName(bytes, ext)
-    paths.set(url, name)
-    if (!entries.has(name)) entries.set(name, bytes)
+    const known = match ? cache?.get(match[2]!) : undefined
+    const found =
+      known && known.type === match![1] ? { base64: match![2]!, packed: known } : await pack(url)
+    if (!found) continue
+    const { base64, packed } = found
+    kept.set(base64, packed)
+    paths.set(url, packed.name)
+    if (!entries.has(packed.name)) entries.set(packed.name, packed.bytes)
+  }
+  if (cache) {
+    cache.clear()
+    for (const [base64, packed] of kept) cache.set(base64, packed)
   }
   const json = paths.size ? mapStrings(object, (text) => paths.get(text) ?? text) : object
   entries.set('document.json', encode(formatGladJson(json)))
   return entries
 }
 
-/** The document as a `.glad` package. */
-export async function writeGlad(doc: ArtboardDocument): Promise<Uint8Array> {
-  return packPackage(await gladEntries(doc))
+/** The document as a `.glad` package; `cache` (one per document) spares unchanged media. */
+export async function writeGlad(
+  doc: ArtboardDocument,
+  cache?: GladMediaCache,
+): Promise<Uint8Array> {
+  return packPackage(await gladEntries(doc, cache))
 }
 
 /** Read a document from a package's entries (a ZIP's or a folder's); throws "Not a valid

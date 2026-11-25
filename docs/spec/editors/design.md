@@ -532,7 +532,14 @@ merge into a broken file`
   `data:<type>;base64,<data>` URL into `media/` when `<type>` is in the table of
   `glad-package.ts` (one extension per type, so the URL comes back exactly) and the base64
   is canonical; any other `data:` URL stays inline in `document.json`, which the reader
-  also accepts. The reader turns every string that is exactly the path of an entry under
+  also accepts. The editor passes `writeGlad` a media cache of its own (one per open
+  document): each moved data URL's decoded bytes and `media/` name, by its base64, so
+  a recovery copy or save of a document whose media did not change decodes, re-encodes
+  and hashes none of them again. Each write keeps only the media of the document it wrote,
+  so a picture removed from the document leaves the cache with that write (acceptance:
+  `a second write of an unchanged document decodes and hashes no medium again`,
+  `the media cache keeps only the media of the last write`,
+  `packages/artboard/src/export/glad-package.test.ts`). The reader turns every string that is exactly the path of an entry under
   `media/` back into that `data:` URL before the document is checked, so the document's
   checks (a video plays only from inside the file, a picture's source, a GLB) apply
   unchanged. A `media/` path with no entry stays a plain string, and the checks then

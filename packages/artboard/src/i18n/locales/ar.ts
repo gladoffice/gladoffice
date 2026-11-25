@@ -1560,6 +1560,7 @@ export default {
     'جارٍ تنزيل محوّل العروض التقديمية… {percent}',
   'Starting the presentation converter…': 'جارٍ تشغيل محوّل العروض التقديمية…',
   'Converting the presentation… {percent}': 'جارٍ تحويل العرض التقديمي… {percent}',
+  'Opening slide {n} of {count}…': 'جارٍ فتح الشريحة {n} من {count}…',
   'The presentation conversion was cancelled.': 'تم إلغاء تحويل العرض التقديمي.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'يتطلب فتح ملفات .ppt و.odp محوّل ملفات المكتب، وهو غير متوفر هنا.',

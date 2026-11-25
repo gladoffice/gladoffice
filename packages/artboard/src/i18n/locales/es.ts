@@ -1575,6 +1575,7 @@ export default {
     'Descargando el convertidor de presentaciones… {percent}',
   'Starting the presentation converter…': 'Iniciando el convertidor de presentaciones…',
   'Converting the presentation… {percent}': 'Convirtiendo la presentación… {percent}',
+  'Opening slide {n} of {count}…': 'Abriendo la diapositiva {n} de {count}…',
   'The presentation conversion was cancelled.': 'Se canceló la conversión de la presentación.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Abrir archivos .ppt y .odp requiere el convertidor de documentos, que no está disponible aquí.',

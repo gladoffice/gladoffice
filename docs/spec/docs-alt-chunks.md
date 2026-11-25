@@ -7,8 +7,12 @@ A Word body can import another file with `w:altChunk`: a relationship of type
 content when it opens the document. Report generators use it to drop HTML into a
 document. The docx engine already expands `.docx` chunks and decodes MHT; it
 expands HTML and MHT chunks only where the host installs a converter
-(`setAltChunkHtmlConverter`), and the parse worker hands such documents back to the
-UI thread, where it is installed.
+(`setAltChunkHtmlConverter`). The HTML import needs the page's DOM, so the parse
+worker installs a converter that sends each chunk's HTML to the page and parses the
+docx bytes the page returns: the document is parsed once, in the worker, and only the
+HTML conversion runs on the UI thread. The Docs entry installs its converter with
+`setDocsAltChunkHtmlConverter` (`apps/docs/src/renderer/parse-off-thread.ts`), which
+serves both the worker and an inline parse.
 
 ## Showing the chunk
 
@@ -52,3 +56,4 @@ Acceptance criteria:
 - `deleting an altChunk block materializes the rest of the chunk`
 - `a materialized altChunk list keeps its numbering`
 - `Docs browser entry shows an HTML altChunk`
+- `an HTML altChunk document is parsed once, in the worker`

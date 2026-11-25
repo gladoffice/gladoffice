@@ -81,9 +81,9 @@ export async function mountEditor(
   if (original) {
     try {
       if (/\.(musicxml|mxl|midi?|abc)$/i.test(original.name)) {
-        // the converters and File › Import's Worker load on use (quality.md, Budgets)
-        const { importScore } = await import('./import-score')
-        const result = await importScore(original)
+        // the converters load on use, in the import Worker (quality.md, Budgets)
+        const { importInWorker } = await import('./import-score')
+        const result = await importInWorker(original)
         doc = result.doc
         initialReport = result.report
         initialMix = result.mix

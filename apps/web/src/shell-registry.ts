@@ -853,7 +853,9 @@ export const kindBuild = {
     source: '/apps/audio/src/index.ts',
     mount: 'page',
     // 860 -> 865 ms: command search (button, key handler, command ids; owner-allowed 2026-11-20)
-    firstOpenMs: 865,
+    // 865 -> 870 ms: the shell's recovery-copy input-rest gate (idle.ts, about 0.25 KiB in the
+    // workspace chunk every page editor loads; quality.md, Recovery copies; 2026-11-25)
+    firstOpenMs: 870,
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
   },

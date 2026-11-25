@@ -75,7 +75,11 @@ async function convertPresentation(
 }
 
 /** A .pptx as a deck; metafiles are drawn by the Docs engine's converter. */
-async function fromPptx(bytes: Uint8Array, name: string): Promise<PptxImport> {
+async function fromPptx(
+  bytes: Uint8Array,
+  name: string,
+  progress?: (n: number, count: number) => void,
+): Promise<PptxImport> {
   const [
     { importPptx, createFontDecodeWorker, createPptxSaveWorker },
     { pptxSaver },
@@ -95,6 +99,7 @@ async function fromPptx(bytes: Uint8Array, name: string): Promise<PptxImport> {
     name,
     rasterize: rasterizeMetafile,
     decodeFonts: decodeFontsOffPage(createFontDecodeWorker),
+    ...(progress ? { progress } : {}),
   })
   // decoration kinds where the inference is sure, so a visual style can restyle the deck
   fillDeco(doc)

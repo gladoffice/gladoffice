@@ -22,7 +22,7 @@ import { docTextLength, docWeight, openTierFor } from './large-document'
 import { blocksHaveRevisions } from '@gladoffice/docs-core/editor/revision-view'
 import { docStyleCss, whenDocCssFontsLoad } from './doc-style-css'
 import { setNoteNumFmts } from '@gladoffice/docs-core/note-format'
-import { blocksToPmDoc, pmDocOptions, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { pmDocOptions, pmDocSource, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { TABLE_TRAILING_SKIP, setLazyMediaHashes } from '@gladoffice/docs-core/editor/extensions'
 import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
 import { setContentPhased, type PhasedContentHost } from '@gladoffice/docs-core/phased-content'
@@ -233,7 +233,7 @@ export async function loadFile(
     applyDocLayoutSettings(ctx.editor, parsed)
     setContentPhased(
       phasedHostFor(ctx, isCurrent),
-      withModel3d(parsed, blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed))),
+      withModel3d(parsed, pmDocSource(parsed.blocks, readSections(parsed), pmDocOptions(parsed))),
     )
     resetEditorHistory(ctx.editor)
     if (tier !== 'readOnly') focusDocumentStart(ctx.editor)
