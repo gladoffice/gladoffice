@@ -1949,8 +1949,6 @@ th.cell-rev-del {
   background: var(--surface);
   display: flex;
   flex-direction: column;
-  /* a short viewport (a phone with a notice strip) scrolls the pane, never clips its
-     controls (docs-navigation-ui.md) */
   overflow: hidden auto;
 }
 
@@ -2101,10 +2099,7 @@ th.cell-rev-del {
   /* classic (non-overlay) scrollbars change clientWidth as they come and go,
      which would make the zoom auto-refit oscillate — reserve the gutter */
   scrollbar-gutter: stable;
-  /* the room past the last page is capped by the width: a flex item cannot shrink below
-     its padding, so on a short phone a fixed 140px drew the page over the status bar
-     (docs-status-responsive-ui.md) */
-  padding: 26px 24px min(140px, 25%);
+  padding: 26px 24px min(140px, 25%); /* capped: a short phone (docs-status-responsive-ui.md) */
 }
 
 .editor-scroll.image-drop-target .doc-page {
@@ -2749,8 +2744,6 @@ th.cell-rev-del {
   background: var(--surface);
   display: flex;
   flex-direction: column;
-  /* a short viewport (a phone with a notice strip) scrolls the pane, never clips its
-     controls (docs-navigation-ui.md) */
   overflow: hidden auto;
 }
 
