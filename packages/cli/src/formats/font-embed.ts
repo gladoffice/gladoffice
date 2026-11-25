@@ -58,7 +58,7 @@ async function fontCore() {
 }
 
 /** the formats that carry embedded fonts; a .gladdoc is embedded through its docx */
-export type FontTarget = 'docx' | 'pptx' | 'glad'
+type FontTarget = 'docx' | 'pptx' | 'glad'
 
 const TARGETS: Record<string, FontTarget> = {
   docx: 'docx',
@@ -75,7 +75,7 @@ export function fontTarget(extension: string): FontTarget | undefined {
 }
 
 /** What a saved file says about its fonts. */
-export interface FileFonts {
+interface FileFonts {
   uses: FontUse[]
   stored: StoredFace[]
   setting: FontEmbedSetting
@@ -84,7 +84,7 @@ export interface FileFonts {
 }
 
 /** The `fonts` field of a read: each family's status, whether it is embedded now, the setting. */
-export interface FontsField {
+interface FontsField {
   setting: FontEmbedSetting
   families: { family: string; status: EmbedStatus | 'unknown'; embedded: boolean }[]
   /** why the statuses could not be worked out (the families are still listed) */
@@ -130,7 +130,7 @@ export async function fontsField(bytes: Uint8Array, target: FontTarget): Promise
 }
 
 /** The families a save embedded, and those that stay names. */
-export interface EmbedOutcome {
+interface EmbedOutcome {
   bytes: Uint8Array
   embedded: string[]
   kept: KeptFamily[]

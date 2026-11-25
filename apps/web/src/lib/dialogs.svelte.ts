@@ -28,7 +28,7 @@ export const dialogs = $state<{
 }>({})
 
 /** The Save As dialog's Embed fonts row: the editor's list, read when first shown. */
-export interface SaveFontsRequest {
+interface SaveFontsRequest {
   read(): Promise<FontEmbedState | undefined>
   /** set once the dialog asks; `none`: the editor gave no list (the row stays hidden) */
   status?: 'reading' | 'ready' | 'none'

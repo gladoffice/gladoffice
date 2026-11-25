@@ -16,7 +16,7 @@ import { embedDocxFonts, readDocxFontEmbedding } from '@gladoffice/docs-core/fon
 import { docxFontUses } from '@gladoffice/docs-core/font-embed/docx-font-uses'
 import { unzipSync } from 'fflate'
 
-export interface OpenedFontEmbedding {
+interface OpenedFontEmbedding {
   setting: FontEmbedSetting
   stored: StoredFace[]
 }
