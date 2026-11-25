@@ -126,3 +126,21 @@ it('PDF Find searches real text again after query, option and document changes',
   await search();
   expect(view.queryByTestId('find-bar')).toBeNull();
 });
+
+it('PDF Find shows no count while a search has found nothing yet', async () => {
+  await documentStore.getState().openBytes({
+    name: 'subset-fonts.pdf',
+    bytes: new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf')),
+  });
+  vi.useFakeTimers();
+  const view = render();
+  const input = view.getByTestId('find-input');
+  flushSync(() => fireEvent.input(input, { target: { value: 'zebra' } }));
+  // the debounce has passed and the search runs: no verdict yet
+  await vi.advanceTimersByTimeAsync(150);
+  flushSync();
+  expect(view.getByTestId('find-count')).toHaveTextContent(/^$/);
+  await vi.runAllTimersAsync();
+  flushSync();
+  expect(view.getByTestId('find-count')).toHaveTextContent('No matches');
+});

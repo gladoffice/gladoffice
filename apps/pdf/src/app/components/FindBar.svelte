@@ -19,6 +19,9 @@
   const current = $derived(annotation.current.findCurrent);
   const revision = $derived(document.current.revision);
 
+  /** A search is running and has found nothing yet: no "No matches" before its end. */
+  let searching = $state(false);
+
   // Re-run the search when the query, options or document change.
   $effect(() => {
     const text = query;
@@ -45,6 +48,9 @@
       lastShown = performance.now();
     };
     const timer = setTimeout(() => {
+      // the last query's hits go; the count stays empty until this search finds one or ends
+      searching = true;
+      st.setFindHits([], -1);
       void searchDocument(doc, text, options, {
         signal: controller.signal,
         page: (index) => searchPageHits(doc, index, text, options),
@@ -59,11 +65,15 @@
         .catch((error: unknown) => {
           // the document was replaced or closed under the search: the next one starts over
           if (!doc.isDisposed) console.error('search failed', error);
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) searching = false;
         });
     }, 150);
     return () => {
       clearTimeout(timer);
       controller.abort();
+      searching = false;
     };
   });
 
@@ -93,7 +103,7 @@
     <span class="find-count" data-testid="find-count"
       >{hits.length
         ? t('find.count', { current: current + 1, total: hits.length })
-        : query
+        : query && !searching
           ? t('find.none')
           : ''}</span
     >

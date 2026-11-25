@@ -63,14 +63,16 @@ else the UI language, and remembers a choice` (`tests/app/svelte-dialogs.test.ts
 - **Search keeps the window responsive.** Search (the search bar) searches one page at a
   time and gives the thread back between pages (`yieldToMain`), so typing and scrolling go
   on during a search of a long document. Its hits show as they are found, page by page, and
-  the first one is shown as soon as it is found. The next keystroke, an option change or a
+  the first one is shown as soon as it is found; until a search finds one or ends, the
+  count is empty, never "No matches". The next keystroke, an option change or a
   new document stops the search in progress; its later pages are never searched. A page's
   text is loaded once for the search and every hit's rectangles (loading it again for each
   hit made a search of 160 text pages take about 60 s in Node; once, about 3 s). Pages are
   searched in the PDFium worker's copy (below, PDFium off the page thread).
   Acceptance: `searchDocument gives the thread back between pages and streams the hits`,
   `searchDocument stops at the next page once aborted`, `searchPage reads a page's text
-once for all its hits` (`tests/engine/search-document.test.ts`).
+once for all its hits` (`tests/engine/search-document.test.ts`), `PDF Find shows no
+count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`).
 - **PDFium off the page thread** (worker audit 2026-11-24, P1 to P5). The PDF editor runs
   in a same-origin frame, so a long PDFium call froze the whole window: a page render took
   30 to 300 ms, and every operation re-rendered the visible pages and thumbnails.
