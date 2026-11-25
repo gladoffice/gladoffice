@@ -30,6 +30,7 @@ import {
   createTab,
   fileMenuNew,
   fileMenuState,
+  openInspectDocument,
   openVersionHistory,
   openWith,
   stopLoading,
@@ -190,6 +191,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     else if (data.command === 'rename') beginRename(tab)
     else if (data.command === 'leave-editor') focusTopBar()
     else if (data.command === 'version-history') openVersionHistory(tab)
+    else if (data.command === 'inspect-document') openInspectDocument(tab)
   }
 }
 

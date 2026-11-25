@@ -38,6 +38,14 @@
       },
       "usage": "calendar read <file> [--part <part>] [--offset n] [--limit n]"
     },
+    "clean": {
+      "options": {
+        "force": "switch",
+        "out": "value",
+        "remove": "value"
+      },
+      "usage": "clean <file.docx|xlsx|pptx> --remove <ids|defaults|all> [--out <path>] [--force]"
+    },
     "convert": {
       "options": {
         "bitrate": "value",
@@ -243,6 +251,10 @@
         "password": "value"
       },
       "usage": "info <file> [--password <pw>]"
+    },
+    "inspect": {
+      "options": {},
+      "usage": "inspect <file.docx|xlsx|pptx> [--json]"
     },
     "live": {
       "options": {
@@ -22704,6 +22716,28 @@
         }
       }
     },
+    "clean": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "file": {
+          "required": true,
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "out": {
+          "type": "string"
+        },
+        "remove": {
+          "required": true,
+          "type": "string"
+        }
+      }
+    },
     "convert": {
       "annotations": {
         "openWorldHint": false,
@@ -23721,6 +23755,18 @@
           "type": "string"
         },
         "password": {
+          "type": "string"
+        }
+      }
+    },
+    "inspect": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "params": {
+        "file": {
+          "required": true,
           "type": "string"
         }
       }

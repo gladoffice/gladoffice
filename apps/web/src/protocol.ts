@@ -107,6 +107,7 @@ export type ShellToEditor =
       versionHistory?: string
       openFolder?: string
       saveTypes?: SaveTypeChoice[]
+      inspectDocument?: string
     }
   | { type: 'dispose' }
   /** an item a library in insert mode chose for this tab (docs/spec/libraries.md, 5) */
@@ -191,6 +192,8 @@ export type EditorToShell =
         | 'version-history'
         /** File › Open folder… (the desktop app; shell.md, New and Open with) */
         | 'open-folder'
+        /** File › Inspect document… (docs/spec/office-hidden-data.md, Editors) */
+        | 'inspect-document'
       /** `save-as` from a command search entry "Save as <type>": the dialog starts on this type id */
       format?: string
     }

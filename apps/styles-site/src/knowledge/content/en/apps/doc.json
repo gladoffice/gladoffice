@@ -122,6 +122,15 @@
       ]
     },
     {
+      "glyph": "shield-check",
+      "title": "Inspect and remove hidden data",
+      "text": "**File › Inspect document…** lists what a file carries besides its text: the author and other properties, comments, tracked changes, hidden text, document variables, custom XML, the location in photos and links to other files. Tick what goes and press Remove before you share; tracked changes are accepted, not lost.",
+      "src": [
+        "docs/spec/office-hidden-data.md",
+        "packages/ooxml-repair/src/hidden-data/types.ts HIDDEN_DATA_CATEGORIES"
+      ]
+    },
+    {
       "glyph": "file-code",
       "title": "Markdown, HTML and text as documents",
       "text": "Open a Markdown, HTML or plain text file with File › Open with › Document to edit it like a Word document. Save writes the file back in its own format; an HTML page comes back as plain, semantic HTML.",

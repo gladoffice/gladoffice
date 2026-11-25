@@ -5,5 +5,5 @@
     "types": ["node"],
     "noUncheckedIndexedAccess": true
   },
-  "include": ["src", "tests", "vitest.config.ts"]
+  "include": ["src", "tests", "tools/*.ts", "vitest.config.ts"]
 }

@@ -48,6 +48,11 @@ export interface FileMenuOffer {
    * (an editor that writes more than one)
    */
   saveTypes?: SaveTypeChoice[]
+  /**
+   * File › Inspect document… in the interface language, for a tab whose file is a Word, Excel
+   * or PowerPoint package (docs/spec/office-hidden-data.md, Editors); the shell's dialog
+   */
+  inspectDocument?: string
 }
 
 declare global {

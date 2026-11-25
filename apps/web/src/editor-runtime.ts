@@ -311,6 +311,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         ...(data.versionHistory ? { versionHistory: data.versionHistory } : {}),
         ...(data.openFolder ? { openFolder: data.openFolder } : {}),
         ...(data.saveTypes ? { saveTypes: data.saveTypes } : {}),
+        ...(data.inspectDocument ? { inspectDocument: data.inspectDocument } : {}),
       }
     } else if (data.type === 'print') requestPrint()
     else if (data.type === 'focus') {
@@ -533,6 +534,10 @@ window.addEventListener('gladoffice-version-history-request', () =>
 // File › Open folder…, in the desktop app: the shell picks and opens it (shell.md)
 window.addEventListener('gladoffice-open-folder-request', () =>
   send({ type: 'command', command: 'open-folder' }),
+)
+// File › Inspect document…: the shell's dialog (docs/spec/office-hidden-data.md, Editors)
+window.addEventListener('gladoffice-inspect-document-request', () =>
+  send({ type: 'command', command: 'inspect-document' }),
 )
 // File › New without a kind: a new document like this one (docs/spec/shell.md)
 window.addEventListener('gladoffice-new-request', (event) => {
