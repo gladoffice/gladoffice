@@ -1419,10 +1419,9 @@ export interface MediaElement extends ElementBase {
   volume?: number
   /**
    * the page's background music (docs/spec/editors.md, Background music): the library
-   * piece's id, or none for an upload, the name it was applied under, its score (a
-   * `.gladmusic` data URL: the library's as it was when the music was added, or as edited
-   * in the Music editor, then `edited`), which wins over the piece, and the trim and fades
-   * baked into the clip (docs/spec/video.md, 1, Score snapshot)
+   * piece's id, or none for an upload, the name it was applied under, its `.gladmusic` score
+   * (the library's when added, video.md 1, Score snapshot; or edited in Music, `edited`),
+   * which wins over the piece, and the trim and fades baked into the clip
    */
   music?: { piece?: string; name: string; score?: string; edited?: true; trim?: MusicTrim }
   /** the source's length, ms, measured when it was added (docs/spec/video.md, 11) */
