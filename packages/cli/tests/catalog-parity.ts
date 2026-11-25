@@ -22,6 +22,7 @@ import { createBlankProject } from '@gladoffice/svg/model/factories'
 import { audioTools } from '@gladoffice/audio/agent/surface'
 import { defaultRegistry } from '../src/cli'
 import { designOpCatalog } from '../src/formats/design'
+import { DOC_INFO_OP } from '../src/formats/doc-info'
 import { textOpCatalog } from '../src/formats/text'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
@@ -256,8 +257,11 @@ export function describeCatalogParity(): void {
       expect(text.map((v) => (v.properties!.op!.enum as string[])[0])).toEqual(
         textOpCatalog().ops.map((o) => o.op),
       )
+      // but setDocumentInfo, which design apply writes into the file (docs/spec/document-info.md)
       expect(ops(artboardTools().common, 'design_apply').properties!.op!.enum).toEqual(
-        designOpCatalog().ops.map((o) => o.op),
+        designOpCatalog()
+          .ops.map((o) => o.op)
+          .filter((op) => op !== DOC_INFO_OP),
       )
     })
   })

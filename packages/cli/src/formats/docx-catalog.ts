@@ -10,6 +10,7 @@ import {
   type OpEntry,
 } from '../op-catalog'
 import { DESIGN_MD_NOTE } from './design-md'
+import { DOC_INFO_OP, docInfoEntry } from './doc-info'
 import { docsModules } from './docx'
 
 const CONTENT_OPS = [
@@ -220,6 +221,8 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
     note: DESIGN_MD_NOTE,
     schema: designMd,
   })
+  // the file's Info (docs/spec/document-info.md, CLI and MCP)
+  content.push(docInfoEntry('content'))
   const groups = [
     {
       name: 'block',
@@ -230,7 +233,7 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
       name: 'content',
       summary:
         'new content, pictures, text boxes, charts, header/footer, page setup, watermark, styles, comments, tracked changes, footnotes',
-      ops: [...CONTENT_OPS.map(camelCase), 'importDesignMd'],
+      ops: [...CONTENT_OPS.map(camelCase), 'importDesignMd', DOC_INFO_OP],
     },
   ]
   return {
