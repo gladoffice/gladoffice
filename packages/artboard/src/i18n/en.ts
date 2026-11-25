@@ -2994,6 +2994,18 @@ export const en = {
   'Company|document properties': 'Company|document properties',
   // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
   'Stage|continuous stage': 'Stage|continuous stage',
+  'Stage mode': 'Stage mode',
+  'Choose a stage': 'Choose a stage',
+  'None|stage kind': 'None|stage kind',
+  'Preview transition': 'Preview transition',
+  'Stage ribbon': 'Stage ribbon',
+  'Go to stop {n}': 'Go to stop {n}',
+  'Drag to change the distance': 'Drag to change the distance',
+  'Transition to stop {n}': 'Transition to stop {n}',
+  'Straight|stage motion': 'Straight|stage motion',
+  'Spin 360|stage motion': 'Spin 360|stage motion',
+  'Bounce|stage motion': 'Bounce|stage motion',
+  'Burst and reassemble|stage motion': 'Burst and reassemble|stage motion',
   // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
   'Platformer|stage kind': 'Platformer|stage kind',
   // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)

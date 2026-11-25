@@ -3001,6 +3001,18 @@ export default {
   'Company|document properties': 'Perusahaan',
   // ── continuous stage: Stage mode shell and ribbon (docs/spec/slides-stage.md, 4.1)
   'Stage|continuous stage': 'Stage',
+  'Stage mode': 'Stage mode',
+  'Choose a stage': 'Choose a stage',
+  'None|stage kind': 'None',
+  'Preview transition': 'Preview transition',
+  'Stage ribbon': 'Stage ribbon',
+  'Go to stop {n}': 'Go to stop {n}',
+  'Drag to change the distance': 'Drag to change the distance',
+  'Transition to stop {n}': 'Transition to stop {n}',
+  'Straight|stage motion': 'Straight',
+  'Spin 360|stage motion': 'Spin 360',
+  'Bounce|stage motion': 'Bounce',
+  'Burst and reassemble|stage motion': 'Burst and reassemble',
   // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
   'Platformer|stage kind': 'Platformer',
   // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)

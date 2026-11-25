@@ -432,21 +432,28 @@ offers only the theme's style`.
 ### 4.1 Two modes
 
 - **Stage** (a toggle button in the status bar next to Slide Sorter, `data-command="panel.status.stage"`,
-  and View › Stage): switches between **Page mode** (the default; slides are edited as today,
-  the stage shows behind them, locked) and **Stage mode**. On a deck without a stage, Stage
-  opens the kind chooser: Platformer, 3D object, Depth road (each with a still preview), and
-  None.
+  on decks and website pages, never on app screens; the artboard editors have no View menu, so
+  command search finds it by that id and its aliases): switches between **Page mode** (the
+  default; slides are edited as today, the stage shows behind them, locked) and **Stage
+  mode**. On a deck without a stage, Stage opens the kind chooser: Platformer, 3D object,
+  Depth road (each with a still preview), and None. Platformer sets a strip with the theme
+  `meadow`, Depth road a road with the theme `neon`; 3D object sets nothing and shows its
+  panel, whose model picker sets the stage (4.4); None goes back to Page mode.
 - **Stage mode:**
   - the canvas shows the current stop with the stage editable: the slide's elements dimmed
     (40 %) and locked;
-  - a **ribbon** along the bottom (in place of the speaker notes pane) shows the whole stage
-    as a strip of still pictures, with a marker for each slide's stop (numbered as in the
-    rail); clicking a marker goes to that slide; dragging the space between two markers
-    changes the arriving stop's `gap` (strip and road);
+  - a **ribbon** along the bottom (in place of the speaker notes pane; on a website above
+    the pages bar) shows the whole stage as a strip of still pictures, with a marker for each
+    slide's stop (numbered as in the rail); clicking a marker goes to that slide; dragging the
+    space between two markers changes the arriving stop's `gap` (strip and road; a quarter
+    to ten times the kind's default, one undo step per drag). A default gap is 120 px on the
+    ribbon; a model's stops are evenly spaced;
   - between two markers, a **transition chip** shows the arriving stop's motion and
     duration and opens the transition panel: duration, ease and, for a model, the motion;
   - a side panel for the kind (4.3–4.6), and the **Preview transition** button (2.4);
-  - Done (or the toggle, or Escape) goes back to Page mode.
+  - Done (or the toggle, or Escape) goes back to Page mode; Escape during Preview transition
+    stops the preview and stays in Stage mode. Slide Sorter, Outline view and Slide Master
+    leave Stage mode.
 - Every stage edit is one undo step (`editor.mapDocument`), as for any document change.
 - **Templates** ship with their stage; a user mostly edits text. A template file
   (`packages/templates/templates/<slug>.json`, its own format, not a `.glad`) carries a deck's

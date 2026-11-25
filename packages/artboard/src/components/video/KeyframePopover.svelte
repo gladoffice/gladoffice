@@ -13,6 +13,7 @@
   import { deleteKeyframe, editKeyframe, moveKeyframeTo } from '../../video/ops'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { clock } from './state.svelte'
+  import { EASINGS } from '../../animation/easing-labels'
 
   /**
    * A keyframe's popover on the timeline (docs/spec/video.md, 3, Keyframe lane): its time on
@@ -62,20 +63,6 @@
   ]
   const SIDES = ['Top', 'Right', 'Bottom', 'Left'] as const
 
-  /** the named easings of the Animate panel (animation/easing.ts), Linear first: no `ease` */
-  const EASINGS: { id: string; label: string }[] = [
-    { id: '', label: 'Linear|easing' },
-    { id: 'settle', label: 'Settle|easing' },
-    { id: 'reveal', label: 'Reveal|easing' },
-    { id: 'glide', label: 'Glide|easing' },
-    { id: 'leave', label: 'Leave|easing' },
-    { id: 'overshoot', label: 'Overshoot|easing' },
-    { id: 'ink', label: 'Ink|easing' },
-    { id: 'classic', label: 'Classic|easing' },
-    { id: 'spring-gentle', label: 'Gentle spring|easing' },
-    { id: 'spring-bouncy', label: 'Bouncy spring|easing' },
-    { id: 'spring-snappy', label: 'Snappy spring|easing' },
-  ]
   const ease = $derived(lane?.keyframe.ease === 'linear' ? '' : (lane?.keyframe.ease ?? ''))
 
   /** a shown number, to a hundredth */
