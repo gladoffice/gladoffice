@@ -225,6 +225,11 @@ draws correctly anywhere without any tooling.
   fails (`materials`, error), and a pair of the present materials whose base colours are
   under 30 CIE L* apart warns (`material-spread`, warning, like `value-spread`). Not for
   other styles. Existing assets are judged by it as they are; none is changed for it here.
+  Six library figures that keep all four swatch ids (reusing one material's swatch for
+  another) are known exceptions until their swatches are renamed in a redraw round: for
+  them `materials` is a warning (`MATERIALS_KNOWN` in `tools/svg-assets/lib/craft.mjs`):
+  `people-bard`, `people-blacksmith`, `people-duelist`, `people-dwarf-warrior`,
+  `people-elder-king` and `people-frost-giant`, each `-shaded-game`.
 
 ## 4. Styles
 
@@ -1221,7 +1226,7 @@ is checked in well under a second` (`packages/artboard/src/utils/winding.test.ts
 covers one of them`, `pieces of one style join when nothing painted between them covers
 the later one`, `a shape that cannot join keeps its place, as does every element that is
 not a shape`, `overlapping pieces of a layered paint never join, apart ones do`
-(`packages/templates/tools/lib/merge-by-style.test.mjs`).
+  (`packages/templates/tools/lib/merge-by-style.test.mjs`).
 - **Figures as the library draws them** (figure round, owner, 2026-11-22; it replaces the
   hair-over-the-face check of the same day, which tested hair against skin only). Every
   library asset group of a template is drawn at rest (motion left out) and compared, pixel
@@ -1367,7 +1372,7 @@ tools/complete-palettes.mjs`).
 darkened, just before it`, `the shadow follows the figure sideways and stays on the
 ground when it jumps`, `a figure with nothing under its feet gets a floor line across
 the scene`, `a figure that does not stand gets nothing, and a second run adds nothing`,
-`a figure whose shadow ids are taken gets none, and the writer never copies an existing
+    `a figure whose shadow ids are taken gets none, and the writer never copies an existing
 element`, `the writer inserts exactly the added shadows`
     (`packages/templates/src/ground-contact.test.ts`).
 

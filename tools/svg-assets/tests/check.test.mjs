@@ -688,7 +688,7 @@ test('shaded-game warns on a flat value spread', () => {
 })
 
 /** A shaded-game tile whose swatches are the given `[id, base]` pairs, each used once. */
-function materialTile(pairs, style = 'shaded-game') {
+function materialTile(pairs, style = 'shaded-game', id = `symbols-tile-${style}`) {
   const swatches = pairs.map(([id, color]) => ({
     id,
     color,
@@ -702,7 +702,7 @@ function materialTile(pairs, style = 'shaded-game') {
     .join('')
   return checkAsset(
     asset({
-      id: `symbols-tile-${style}`,
+      id,
       category: 'symbols',
       style,
       view: 'icon',
@@ -710,7 +710,7 @@ function materialTile(pairs, style = 'shaded-game') {
       swatches,
       body,
     }),
-    `symbols-tile-${style}.svg`,
+    `${id}.svg`,
   )
 }
 const SKIN = ['skin', '#FFD9C0']
@@ -733,6 +733,16 @@ test('a shaded-game figure with skin, cloth, leather and metal all four fails (m
   assert.ok(!rules(materialTile([SKIN, CLOTH, METAL, ['accent', '#E47869']])).includes('materials'))
   // the rule is shaded-game's: a flat-cut figure with all four is not measured
   assert.ok(!rules(materialTile([SKIN, CLOTH, LEATHER, METAL], 'flat-cut')).includes('materials'))
+})
+
+test('the six known figures with all four materials warn instead of failing (materials)', () => {
+  const known = materialTile(
+    [SKIN, CLOTH, LEATHER, METAL],
+    'shaded-game',
+    'people-bard-shaded-game',
+  )
+  assert.ok(!known.errors.some((e) => e.rule === 'materials'))
+  assert.ok(known.warnings.some((w) => w.rule === 'materials'))
 })
 
 test('the materials present on a shaded-game figure warn when two bases are under 30 L* apart (material-spread)', () => {
@@ -1174,7 +1184,11 @@ test('a part position may be blank only when the asset declares start: "empty"',
 
 const PLANE_FILE = 'vehicles-test-plane-flat-cut.svg'
 /** A hand-made aircraft: a fuselage on a strut and wheel (its gear); `gearY` lifts the gear. */
-const PLANE = ({ gearHint = 'scaleY 1..0.1 (retract)', bodyHint = 'rotate -2..2', gearY = 0 } = {}) =>
+const PLANE = ({
+  gearHint = 'scaleY 1..0.1 (retract)',
+  bodyHint = 'rotate -2..2',
+  gearY = 0,
+} = {}) =>
   asset({
     id: 'vehicles-test-plane-flat-cut',
     category: 'vehicles',
@@ -1202,15 +1216,26 @@ test('an aircraft may leave the ground only in a part position its hints declare
   const retracted = PLANE({ gearY: 120 })
   const position = { partPosition: true, moved: ['landing-gear'] }
   assert.deepEqual(errs(retracted, position), [])
-  for (const hint of ['rotate 0..90 retract into bay', 'translateY -40..0 (take-off)', 'flight', 'lift off'])
+  for (const hint of [
+    'rotate 0..90 retract into bay',
+    'translateY -40..0 (take-off)',
+    'flight',
+    'lift off',
+  ])
     assert.deepEqual(errs(PLANE({ gearHint: hint, gearY: 120 }), position), [], hint)
   // Strict everywhere else: the setup, an undeclared bone, a hint without the words.
   assert.ok(errs(retracted).includes('ground'))
   assert.ok(errs(retracted, { partPosition: true }).includes('ground'))
   assert.ok(errs(retracted, { partPosition: true, moved: ['body'] }).includes('ground'))
-  assert.ok(errs(PLANE({ gearHint: 'scaleY 1..0.1 (fold)', gearY: 120 }), position).includes('ground'))
-  const shelf = PLANE({ gearY: 120 }).replace('"category":"vehicles"', '"category":"objects"').replaceAll('vehicles-test-plane', 'objects-test-plane')
-  assert.ok(rules(checkAsset(shelf, 'objects-test-plane-flat-cut.svg', position)).includes('ground'))
+  assert.ok(
+    errs(PLANE({ gearHint: 'scaleY 1..0.1 (fold)', gearY: 120 }), position).includes('ground'),
+  )
+  const shelf = PLANE({ gearY: 120 })
+    .replace('"category":"vehicles"', '"category":"objects"')
+    .replaceAll('vehicles-test-plane', 'objects-test-plane')
+  assert.ok(
+    rules(checkAsset(shelf, 'objects-test-plane-flat-cut.svg', position)).includes('ground'),
+  )
   // Posing: a taxi bounce plants the gear; a take-off carries it.
   const meta = (bodyHint) => metaOf(PLANE({ bodyHint }))
   const hub = [500, 420]
