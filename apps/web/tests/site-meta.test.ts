@@ -331,7 +331,9 @@ describe('.glad JSON Schema', () => {
       ['a page without id', withPage({ id: 1 })],
       ['a page without background', withPage({ background: null })],
       ['an unknown page field', withPage({ sparkle: 1 })],
-      ['an unknown element type', element({ type: 'video' })],
+      // an unknown type is kept (glad.md, Element types added later); its base
+      // fields are still checked
+      ['an unknown element type with a text width', element({ type: 'video', width: '1' })],
       ['an element without x', element({ type: 'text', x: undefined })],
       ['an element at infinity', element({ type: 'text', x: '__inf__' })],
       ['a group without children', element({ type: 'group' })],
