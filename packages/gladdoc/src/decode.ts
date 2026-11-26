@@ -2,7 +2,8 @@
 // .gladdoc entries -> docx: the blocks back to OOXML, symbols back to integers, relationships
 // and content types rebuilt. Refuses what checkGladdoc calls an error.
 import { decodeBlock, newStats, type Cx } from './blocks'
-import { checkGladdoc, readChecked } from './check'
+import { lfEntries } from '@gladoffice/gladformat'
+import { checkStructure, isTextEntry, readChecked } from './check'
 import { type PartMeta } from './document'
 import { errorOf, GladdocError } from './errors'
 import { CONTAINERS, parseBlocks, type Blk } from './gdt'
@@ -21,7 +22,18 @@ import {
   type Rel,
 } from './opc'
 import { buildOutCtx, denormalize } from './symbolic'
-import { XML_DECL, attr, el, kidsEl, parseXml, serializeXml, setAttr, walk, type XEl } from './xml'
+import {
+  XML_DECL,
+  attr,
+  declareNamespaces,
+  el,
+  kidsEl,
+  parseXml,
+  serializeXml,
+  setAttr,
+  walk,
+  type XEl,
+} from './xml'
 import type { GladdocFiles } from './index'
 
 const CT_DEFAULTS: [string, string][] = [
@@ -31,8 +43,19 @@ const CT_DEFAULTS: [string, string][] = [
 
 /** Decode .gladdoc entries to a docx. Throws GladdocError on the first error checkGladdoc finds. */
 export function gladdocToDocx(files: GladdocFiles): Uint8Array {
-  const issue = checkGladdoc(files).find((i) => i.severity === 'error')
+  const issue = checkStructure(files).find((i) => i.severity === 'error')
   if (issue) throw errorOf(issue)
+  return decodeChecked(files)
+}
+
+/**
+ * The docx of entries whose structure checkStructure found sound. It still refuses what only
+ * decoding sees (a prefix no namespace is declared for, a relationship type nobody defined),
+ * so checkGladdoc runs it too: a file that checks decodes.
+ */
+export function decodeChecked(entries: GladdocFiles): Uint8Array {
+  // a checkout may have given the text files CRLF line ends: they read as LF
+  const files = lfEntries(entries, isTextEntry)
   const doc = readChecked(files)
   const text = (n: string) => {
     const v = files.get(n)
@@ -163,6 +186,8 @@ export function gladdocToDocx(files: GladdocFiles): Uint8Array {
       cexRoot.kids.push(el('w15:commentEx', a))
     }
   }
+  // a prefix the markup uses without a declaration (r: for a hyperlink in a hand-written file)
+  for (const [n, root] of parts) declareNamespaces(root, n)
   return assemble(files, doc.relTypes ?? {}, parts)
 }
 

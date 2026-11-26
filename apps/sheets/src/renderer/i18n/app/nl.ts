@@ -523,6 +523,8 @@ export const nl = {
   appCsvCut:
     'Slechts een deel van dit bestand is geopend: een blad kan maximaal 1.048.576 rijen en 16.384 kolommen bevatten.',
   appGladsheetInvalid: 'Deze GladOffice-spreadsheet kan niet worden gelezen: {details}',
+  appGladsheetNewer:
+    'Spreadsheet uit een nieuwere versie van GladOffice. Alleen-lezen geopend. Sla een kopie op via ‘Opslaan als’.',
   appGladsheetReview:
     'Deze werkmap is in git samengevoegd. Controleer deze rijen en formules: {cells}. Bij het opslaan van de werkmap worden ze als gecontroleerd gemarkeerd.',
   appGladsheetReviewMore: '{cells} en nog {n}',

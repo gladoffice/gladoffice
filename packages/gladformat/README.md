@@ -19,7 +19,13 @@ imports it from here and never keeps its own.
 - OPC: `relsPathOf`, `ownerOfRels`, `resolveTarget`, `relativeTarget`, `parseRels`,
   `buildRels`, `shortOf`.
 - Text: `enc`, `dec`, `sha256`, `stableJson`, `safePath`, `isObj`, `CONFLICT_LINE`,
-  `conflictLines(files, isText)`, `MEDIA_ENTRY`, `mediaName(data, ext)`, `badMedia(files)`.
+  `conflictLines(files, isText)`, `MEDIA_ENTRY`, `mediaName(data, ext)`, `badMedia(files)`,
+  `lfEntries(files, isText)` (the text entries with CRLF line ends read as LF).
+- Version: `readVersion(envelope, mine, noun, fail)`, the forward-compatibility rule the formats
+  share (`"schema"` is the major and an optional `"minor"` counts additions: a higher major is
+  refused, a higher minor opens with unknown envelope fields ignored and the file read-only,
+  an unknown field at the reader's own minor stays an error) and `newerMinorNotice`
+  (docs/spec/gladdoc.md, one forward-compatibility rule).
 
 ## Tests
 

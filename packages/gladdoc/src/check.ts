@@ -2,16 +2,25 @@
 // checkGladdoc: every reason a .gladdoc is refused (or repaired on read), with the entry and
 // line: the mimetype, document.json's fields and schema, git conflict markers, the `.gdt`
 // grammar, duplicate block ids, missing raw/ and media/ entries, media hashes.
-import { badMedia, conflictLines, safePath } from '@gladoffice/gladformat'
-import { readDocumentJson, type GladdocDocument } from './document'
+import {
+  badMedia,
+  conflictLines,
+  lfEntries,
+  newerMinorNotice,
+  safePath,
+} from '@gladoffice/gladformat'
+import { decodeChecked } from './decode'
+import { isNewerMinor, readDocumentJson, type GladdocDocument } from './document'
 import { GladdocError, type GladdocIssue } from './errors'
+import { GLADDOC_MINOR, GLADDOC_SCHEMA } from './fields'
 import { parseBlocks, type Blk } from './gdt'
 import { linesToItems } from './inline'
 import { MIMETYPE } from './known'
 import { dec } from './opc'
 import type { GladdocFiles } from './index'
 
-const TEXT_ENTRY = /\.(gdt|json|xml|txt|rels)$|^mimetype$/
+/** an entry of text (a checkout may have given it CRLF line ends: `lfEntries`); media are binary */
+export const isTextEntry = (name: string): boolean => /\.(gdt|json|xml|txt|rels)$|^mimetype$/.test(name)
 const RAW_REF = /(?:[ {]x=|⟦x:)([0-9a-f]{16})/g
 const MEDIA_REF = /media\/[0-9a-f]{16}\.[a-z0-9]{1,10}/g
 
@@ -22,7 +31,21 @@ export function readChecked(files: GladdocFiles): GladdocDocument {
   return readDocumentJson(dec(j))
 }
 
-export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
+/** Whether the entries are of a newer minor than this reader's: they open read-only. */
+export function hasNewerMinor(files: GladdocFiles): boolean {
+  try {
+    return isNewerMinor(readChecked(files))
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Every reason the entries are refused or repaired that the files themselves show: what
+ * decoding needs to start. checkGladdoc adds what only decoding finds.
+ */
+export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
+  const files = lfEntries(entries, isTextEntry)
   const issues: GladdocIssue[] = []
   const error = (code: GladdocIssue['code'], path: string, message: string, line?: number) =>
     issues.push({ code, path, message, severity: 'error', ...(line ? { line } : {}) })
@@ -32,7 +55,7 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
   for (const name of files.keys())
     if (!safePath(name)) error('zip', name, 'an entry name that leaves the document')
   // conflict markers first: they explain every other error in a merged file
-  for (const [name, line] of conflictLines(files, (n) => TEXT_ENTRY.test(n)))
+  for (const [name, line] of conflictLines(files, isTextEntry))
     error('conflict', name, 'a git conflict marker: resolve the conflict, then check again', line)
   if (issues.some((i) => i.code === 'conflict')) return issues
   let doc: GladdocDocument | undefined
@@ -43,6 +66,13 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
     error(g.code ?? 'field', g.path ?? 'document.json', g.detail ?? g.message)
   }
   if (!doc) return issues
+  if (isNewerMinor(doc))
+    issues.push({
+      code: 'newer-minor',
+      path: 'document.json',
+      message: newerMinorNotice(doc.minor!, { schema: GLADDOC_SCHEMA, minor: GLADDOC_MINOR }),
+      severity: 'warning',
+    })
   const gdt: string[] = []
   for (const m of doc.parts) {
     if (m.file && !files.has(m.file))
@@ -101,5 +131,27 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
       if (!files.has(m[0])) error('missing', name, `no entry ${m[0]}`)
   }
   for (const name of badMedia(files)) error('media', name, `${name} does not match its contents`)
+  return issues
+}
+
+/**
+ * The issues of a .gladdoc: its structure, and then the decoding itself when the structure
+ * is sound, so a file this finds no error in decodes to a package Word can open.
+ */
+export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
+  const issues = checkStructure(files)
+  if (issues.some((i) => i.severity === 'error')) return issues
+  try {
+    decodeChecked(files)
+  } catch (e) {
+    if (!(e instanceof GladdocError)) throw e
+    issues.push({
+      code: e.code,
+      path: e.path ?? 'document.json',
+      message: e.detail,
+      severity: 'error',
+      ...(e.line ? { line: e.line } : {}),
+    })
+  }
   return issues
 }

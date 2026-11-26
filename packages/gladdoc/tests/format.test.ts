@@ -13,12 +13,15 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
+import { compareDocx } from './compare'
 import {
   GLADDOC_MIMETYPE,
+  GLADDOC_MINOR,
   GladdocError,
   checkGladdoc,
   docxToGladdoc,
   gladdocToDocx,
+  hasNewerMinor,
   isGladdocZip,
   packGladdoc,
   unpackGladdoc,
@@ -207,6 +210,40 @@ describe('the two forms', () => {
   })
 })
 
+describe('line ends', () => {
+  it('a package whose text entries have CRLF line ends decodes to the same docx and checks clean', () => {
+    for (const name of ['02-lists.docx', '13-comments.docx', '06-images-inline.docx']) {
+      const lf = docxToGladdoc(fixture(name))
+      const crlf: GladdocFiles = new Map(
+        [...lf].map(([k, v]) => [
+          k,
+          /\.(gdt|json|xml|txt|rels)$|^mimetype$/.test(k)
+            ? strToU8(strFromU8(v).replace(/\n/g, '\r\n'))
+            : v,
+        ]),
+      )
+      expect(checkGladdoc(crlf), name).toEqual([])
+      expect(gladdocToDocx(crlf), name).toEqual(gladdocToDocx(lf))
+      // a save over them carries the ids and writes LF again
+      const again = docxToGladdoc(gladdocToDocx(crlf), { previous: crlf })
+      const texts = (f: GladdocFiles) => Object.fromEntries([...f].map(([k, v]) => [k, strFromU8(v)]))
+      expect(texts(again), name).toEqual(texts(lf))
+    }
+  })
+
+  it('a conflict marker is found whatever the line ends', () => {
+    const lf = docxToGladdoc(fixture('13-comments.docx'))
+    const lines = text(lf, 'text/document.gdt').split('\n')
+    lines.splice(5, 0, '<<<<<<< HEAD', lines[5]!, '=======', lines[5]!, '>>>>>>> other')
+    const crlf = withText(lf, 'text/document.gdt', () => lines.join('\r\n'))
+    expect(checkGladdoc(crlf).map((i) => [i.code, i.line])).toEqual([
+      ['conflict', 6],
+      ['conflict', 8],
+      ['conflict', 10],
+    ])
+  })
+})
+
 describe('refusals', () => {
   const files = docxToGladdoc(fixture('13-comments.docx'))
 
@@ -224,6 +261,51 @@ describe('refusals', () => {
   it('a newer schema is refused', () => {
     const bad = withText(files, 'document.json', (s) => s.replace('"schema": 1', '"schema": 2'))
     expect(expectRefused(bad, 'schema', 'document.json').message).toContain('newer')
+  })
+
+  it('a minor newer than the reader\'s opens with unknown fields ignored, read-only', () => {
+    expect(GLADDOC_MINOR).toBe(0)
+    expect(JSON.parse(text(files, 'document.json')).minor).toBe(0)
+    expect(hasNewerMinor(files)).toBe(false)
+    const newer = withText(files, 'document.json', (s) =>
+      s
+        .replace('"minor": 0,', '"minor": 1,\n  "colour": "red",')
+        .replace('"kind": "text",', '"kind": "text",\n      "shade": 1,'),
+    )
+    expect(hasNewerMinor(newer)).toBe(true)
+    // no error: the unknown fields are ignored; a warning says the file is read-only
+    const issues = checkGladdoc(newer)
+    expect(issues.filter((i) => i.severity === 'error')).toEqual([])
+    expect(issues).toEqual([
+      expect.objectContaining({
+        code: 'newer-minor',
+        severity: 'warning',
+        path: 'document.json',
+        message: expect.stringContaining('made by a newer GladOffice'),
+      }),
+    ])
+    // it decodes to the document the fields it knows say, and a copy is written at minor 0
+    expect(compareDocx(gladdocToDocx(newer), gladdocToDocx(files)).diffs).toEqual([])
+    const copy = docxToGladdoc(gladdocToDocx(newer), { previous: newer })
+    expect(JSON.parse(text(copy, 'document.json'))).toMatchObject({ schema: 1, minor: 0 })
+    expect(text(copy, 'document.json')).not.toContain('colour')
+    expect(hasNewerMinor(copy)).toBe(false)
+  })
+
+  it('an unknown field at the reader\'s own minor stays an error, and a newer schema is refused', () => {
+    // minor 0 is this reader's minor; a file with no minor is minor 0 as well
+    const bare = withText(files, 'document.json', (s) => s.replace('  "minor": 0,\n', ''))
+    expect(hasNewerMinor(bare)).toBe(false)
+    const bad = withText(bare, 'document.json', (s) =>
+      s.replace('"format": "gladdoc",', '"format": "gladdoc",\n  "colour": "red",'),
+    )
+    expectRefused(bad, 'field', 'document.json')
+    const major = withText(files, 'document.json', (s) =>
+      s.replace('"schema": 1,\n  "minor": 0', '"schema": 2,\n  "minor": 0'),
+    )
+    expect(expectRefused(major, 'schema', 'document.json').message).toContain('newer GladOffice')
+    const odd = withText(files, 'document.json', (s) => s.replace('"minor": 0', '"minor": -1'))
+    expect(expectRefused(odd, 'field', 'document.json').message).toContain('minor')
   })
 
   it('a file with conflict markers is refused with the file and line', () => {

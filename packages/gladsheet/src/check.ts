@@ -2,20 +2,31 @@
 // checkGladsheet: every reason a .gladsheet is refused (or repaired on read), with the entry and
 // line, and the review issues of its layout marks: rows of one sheet moved on two branches, and
 // references written against an older row layout. It reads only the files, never git.
-import { badMedia, conflictLines, safePath, dec } from '@gladoffice/gladformat'
+import { badMedia, conflictLines, dec, lfEntries, safePath } from '@gladoffice/gladformat'
 import { rowRanges } from './a1'
 import { GladsheetError, type GladsheetIssue } from './errors'
-import { filesToWorkbook } from './files'
+import { filesToWorkbook, isTextEntry } from './files'
+import { isNewerMinor, readWorkbookJson } from './workbook'
 import { cellName, currentMove, readMarks } from './marks'
 import { isRow, rowsOf, type Sheet } from './model'
 import { GLADSHEET_MIMETYPE } from './sniff'
 import { quoteSheet } from './a1'
 import type { GladsheetFiles } from './index'
 
-const TEXT_ENTRY = /\.(gst|json|xml|txt|rels|tsv)$|^mimetype$/
 const MAX_CELLS = 50
 
-export function checkGladsheet(files: GladsheetFiles): GladsheetIssue[] {
+/** Whether the entries are of a newer minor than this reader's: they open read-only. */
+export function hasNewerMinor(files: GladsheetFiles): boolean {
+  try {
+    return isNewerMinor(readWorkbookJson(dec(files.get('workbook.json') ?? new Uint8Array())))
+  } catch {
+    return false
+  }
+}
+
+export function checkGladsheet(entries: GladsheetFiles): GladsheetIssue[] {
+  // a checkout may have given the text files CRLF line ends: read them as LF
+  const files = lfEntries(entries, isTextEntry)
   const issues: GladsheetIssue[] = []
   const error = (code: GladsheetIssue['code'], path: string, message: string, line?: number) =>
     issues.push({ code, severity: 'error', path, message, ...(line ? { line } : {}) })
@@ -25,7 +36,7 @@ export function checkGladsheet(files: GladsheetFiles): GladsheetIssue[] {
   for (const name of files.keys())
     if (!safePath(name)) error('zip', name, 'an entry name that leaves the workbook')
   // conflict markers first: they explain every other error in a merged file
-  for (const [name, line] of conflictLines(files, (n) => TEXT_ENTRY.test(n)))
+  for (const [name, line] of conflictLines(files, isTextEntry))
     error('conflict', name, 'a git conflict marker: resolve the conflict, then check again', line)
   if (issues.some((i) => i.code === 'conflict')) return issues
   for (const name of badMedia(files)) error('media', name, `${name} does not match its contents`)

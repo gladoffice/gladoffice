@@ -482,6 +482,8 @@ export const en = {
   appCsvCut:
     'Only part of this file was opened: a sheet holds at most 1,048,576 rows and 16,384 columns.',
   appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
+  appGladsheetNewer:
+    'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
   appGladsheetReview:
     'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
   appGladsheetReviewMore: '{cells} and {n} more',

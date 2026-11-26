@@ -27,8 +27,11 @@
     },
     {
       "label": "Version",
-      "value": "Schema 1",
-      "src": ["packages/gladdoc/src/document.ts GLADDOC_SCHEMA"]
+      "value": "Schema 1, minor 0. A file made by a newer minor opens read-only",
+      "src": [
+        "packages/gladdoc/src/fields.ts GLADDOC_SCHEMA, GLADDOC_MINOR",
+        "docs/spec/gladdoc.md (One forward-compatibility rule)"
+      ]
     },
     {
       "label": "Specification",
@@ -74,11 +77,14 @@
       "h2": "Keeping it in git",
       "paragraphs": [
         "Save the document as **GladOffice Document (.gladdoc)** in Save As. To keep it as a folder that git tracks file by file, choose **GladOffice Document Folder (.gladdoc)** in Chrome, Edge or the desktop app; later saves write only the files that changed and never touch `.git`.",
-        "Plain git merges it. If two edits touch the same line, git marks a conflict in the text file as it does in code; fix the lines and the document opens again."
+        "Plain git merges it. If two edits touch the same line, git marks a conflict in the text file as it does in code; fix the lines and the document opens again.",
+        "The folder's name is not stored inside it, so renaming it changes no file. A `.gitattributes` line keeps the text files with LF line ends on every machine, and a folder that Windows gave CRLF still opens."
       ],
       "src": [
         "docs/spec/gladdoc.md › Docs editor (Save As, Folder form)",
-        "docs/spec/gladdoc.md (Plain git, no merge driver)"
+        "docs/spec/gladdoc.md (Plain git, no merge driver)",
+        "docs/spec/gladdoc.md (The name is not the file's; Line ends)",
+        "docs/format/gladdoc.md › Git (the .gitattributes line)"
       ]
     }
   ],

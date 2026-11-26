@@ -549,6 +549,8 @@ export const pl = {
   appDocsConversionFailed: 'Nie można przekonwertować dokumentu. Szczegóły: {details}',
   appDocsConverterBadOutput: 'Konwerter dokumentów nie zwrócił użytecznego pliku {format}.',
   appDocsGladdocInvalid: 'Nie można odczytać tego dokumentu GladOffice: {details}',
+  appDocsGladdocNewer:
+    'Dokument z nowszej wersji GladOffice otwarto tylko do odczytu. Zapisz kopię poleceniem „Zapisz jako”.',
   appCopyErrorDetails: 'Zgłoś na GitHub',
   appExportNoPages: 'Podgląd stron nie zawiera stron do wyeksportowania.',
   appDocsFileTooLarge: 'Plik jest za duży, aby go tu otworzyć (limit: {limit} MB).',

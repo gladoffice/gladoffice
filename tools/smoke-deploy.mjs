@@ -320,6 +320,8 @@ const CHECKS = {
       ['llms.txt', /^text\/plain/],
       ['agents.md', /^text\/markdown/],
       ['schema/glad.json', /^application\/schema\+json/],
+      ['schema/gladdoc.json', /^application\/schema\+json/],
+      ['schema/gladsheet.json', /^application\/schema\+json/],
       ['manifest.webmanifest', /manifest\+json|json/],
       ['robots.txt', /^text\/plain/],
       ['sitemap.xml', /xml/],

@@ -91,6 +91,42 @@ export async function readPackageFolder(dir: PackageDirectory): Promise<PackageF
 const sameBytes = (a: Uint8Array, b: Uint8Array) =>
   a.length === b.length && a.every((value, index) => value === b[index])
 
+/** the entries a package writes as text, which a checkout or an editor may give CRLF line ends */
+const TEXT_ENTRY = /\.(?:gdt|gst|json|txt|xml|rels|tsv)$|^mimetype$/
+
+/** a file whose every line ends CRLF (and that has a line end) */
+function isCrlf(bytes: Uint8Array): boolean {
+  let lines = 0
+  for (let at = 0; at < bytes.length; at++)
+    if (bytes[at] === 10) {
+      if (bytes[at - 1] !== 13) return false
+      lines++
+    }
+  return lines > 0
+}
+
+/**
+ * What to write over the file `old` holds, or undefined when nothing: the packages write LF,
+ * and a checkout (`core.autocrlf`, `text eol=crlf`) may have given a text file CRLF line ends.
+ * A text file whose only difference is its line ends is not written again, and one that
+ * changes keeps its CRLF, so a save shows the lines it changed and not every line.
+ */
+export function keepLineEnds(
+  name: string,
+  old: Uint8Array,
+  bytes: Uint8Array,
+): Uint8Array | undefined {
+  if (sameBytes(old, bytes)) return undefined
+  if (!TEXT_ENTRY.test(name) || !isCrlf(old)) return bytes
+  const out: number[] = []
+  for (let at = 0; at < bytes.length; at++) {
+    if (bytes[at] === 10 && bytes[at - 1] !== 13) out.push(13)
+    out.push(bytes[at]!)
+  }
+  const crlf = Uint8Array.from(out)
+  return sameBytes(old, crlf) ? undefined : crlf
+}
+
 /**
  * Write the entries into the folder: only those whose bytes differ from what is there; then
  * remove the files (and the folders left empty) that are not entries, never a dot-file or
@@ -120,8 +156,10 @@ export async function writePackageFolder(
         await folder.remove(name)
         present.delete(name)
       }
-      if (present.get(name) === 'file' && sameBytes(await folder.read(name), bytes)) continue
-      await folder.write(name, bytes)
+      const out =
+        present.get(name) === 'file' ? keepLineEnds(name, await folder.read(name), bytes) : bytes
+      if (!out) continue
+      await folder.write(name, out)
       written.push(path)
     }
     const subfolders = new Set(
