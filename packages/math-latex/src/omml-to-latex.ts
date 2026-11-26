@@ -547,4 +547,3 @@ function equationArray(n: El): string {
   const env = children(n, 'm:e').some((row) => deepText(row).includes('&')) ? 'aligned' : 'gathered'
   return `\\begin{${env}}${rows}\\end{${env}}`
 }
-
