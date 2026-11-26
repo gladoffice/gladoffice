@@ -297,14 +297,17 @@ describe('.glad JSON Schema', () => {
     }
   })
 
-  withTemplates('the schema accepts real templates as .glad files, as the reader does', async () => {
-    expect(sample.length).toBeGreaterThanOrEqual(45)
-    for (const name of sample) {
-      const file = templateFile(name)
-      expect(validate(file), `${name}: ${errors}`).toBe(true)
-      expect(await opens(file), name).toBe(true)
-    }
-  })
+  withTemplates(
+    'the schema accepts real templates as .glad files, as the reader does',
+    async () => {
+      expect(sample.length).toBeGreaterThanOrEqual(45)
+      for (const name of sample) {
+        const file = templateFile(name)
+        expect(validate(file), `${name}: ${errors}`).toBe(true)
+        expect(await opens(file), name).toBe(true)
+      }
+    },
+  )
 
   withTemplates('the schema rejects broken files, as the reader does', async () => {
     const good = templateFile(sample[0]!)
