@@ -29,7 +29,6 @@ import {
   OPERAND_STOPS,
   SPACE_COMMANDS,
   SYMBOLS,
-  type MathFont,
 } from './symbols'
 
 function inverse(
@@ -549,4 +548,3 @@ function equationArray(n: El): string {
   return `\\begin{${env}}${rows}\\end{${env}}`
 }
 
-export type { MathFont }

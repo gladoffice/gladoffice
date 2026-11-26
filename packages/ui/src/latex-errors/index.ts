@@ -3,7 +3,7 @@
 // (docs/spec/equations.md, Error messages): one lazy dictionary for Docs, Slides and Sheets.
 import { en } from './locales/en'
 
-export type LatexErrorStrings = Record<keyof typeof en, string>
+type LatexErrorStrings = Record<keyof typeof en, string>
 
 export { en as latexErrorsEn }
 

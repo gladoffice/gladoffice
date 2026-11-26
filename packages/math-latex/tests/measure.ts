@@ -9,13 +9,13 @@
 import { XMLValidator } from 'fast-xml-parser'
 import type { CorpusCase } from './corpus'
 
-export interface Converters {
+interface Converters {
   latexToOmml(latex: string): string
   ommlToMathML(omml: string): string
   ommlToLatex(omml: string): string | null
 }
 
-export interface CaseResult {
+interface CaseResult {
   latex: string
   group: string
   parses: boolean
