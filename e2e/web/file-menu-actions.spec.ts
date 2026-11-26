@@ -69,7 +69,8 @@ const artboardShared: Target['entries'] = {
   'New from template…': { dialog: /CATEGORIES/ },
   'Open…': { chooser: true },
   Save: { download: true, name: /\.glad$/, magic: glad },
-  'Save As…': { download: true, name: /\.glad$/, magic: glad },
+  // Save As asks the type and whether to embed fonts (font-embedding.md)
+  'Save As…': { types: { glad: { name: /\.glad$/, magic: glad } } },
   'Rename…': { rename: true },
   'Version history…': { dialog: /^Version history/ },
   'Print…': { dialog: /^Print/, confirm: /^Print$/, then: 'print', slow: true },
@@ -156,6 +157,8 @@ const targets: Record<string, Target> = {
           txt: { name: 'Untitled.txt', magic: '' },
           md: { name: 'Untitled.md', magic: '' },
           html: { name: 'Untitled.html', magic: html },
+          // the git-friendly Word format (gladdoc.md)
+          gladdoc: { name: 'Untitled.gladdoc', magic: zip },
         },
       },
       'Rename…': { rename: true },
@@ -202,6 +205,8 @@ const targets: Record<string, Target> = {
           // the converter's formats, offered while it can write them here
           xls: { name: 'Untitled spreadsheet.xls', magic: ole, slow: true },
           ods: { name: 'Untitled spreadsheet.ods', magic: zip, slow: true },
+          // the git-friendly Excel format (gladsheet.md)
+          gladsheet: { name: 'Untitled spreadsheet.gladsheet', magic: zip },
         },
       },
       'Rename…': { rename: true },
@@ -604,6 +609,12 @@ async function openSession(page: Page, target: Target): Promise<Session> {
     void c.setFiles([]).catch(() => {})
   })
   await fallbackFileApis(page)
+  // the folder forms (.glad, .gladdoc, .gladsheet) open the browser's folder picker, which
+  // no test can answer; Save As offers them only where folders can be written, and
+  // glad-folder.spec.ts covers them
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'showDirectoryPicker', { value: undefined, configurable: true }),
+  )
   // Print opens the browser's dialog; count the calls instead, in every frame
   await page.addInitScript(() => {
     window.print = () => {
