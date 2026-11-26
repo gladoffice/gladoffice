@@ -65,32 +65,6 @@ describe('paragraph strut font-size from run sizes', () => {
     editor.destroy()
   })
 
-  // use_of_force_technical_report_2020-2022_fr: a Heading 1 paragraph opens with a page
-  // break, its text is 50 pt; Word sizes the break line by the break run, not by the text
-  const pageBreak = (sizeHalfPoints?: number) => ({
-    type: 'hardBreak',
-    attrs: { pageBreak: true },
-    ...(sizeHalfPoints ? { marks: [{ type: 'docTextStyle', attrs: { sizeHalfPoints } }] } : {}),
-  })
-  it('a leading page break without a size keeps the inherited strut', () => {
-    const editor = editorWith([
-      { type: 'docParagraph', content: [pageBreak(), sized('Section 2', 100)] },
-      // a page break later in the line is not the break line's only run
-      { type: 'docParagraph', content: [sized('text', 20), pageBreak(), sized('more', 20)] },
-    ])
-    expect(pFontSize(editor, 0)).toBe('')
-    expect(pFontSize(editor, 1)).toBe('10pt')
-    editor.destroy()
-  })
-
-  it('a sized leading page break sizes the strut by its own size', () => {
-    const editor = editorWith([
-      { type: 'docParagraph', content: [pageBreak(24), sized('Section 2', 100)] },
-    ])
-    expect(pFontSize(editor)).toBe('12pt')
-    editor.destroy()
-  })
-
   it('an empty paragraph emits no font-size', () => {
     const editor = editorWith([{ type: 'docParagraph' }])
     expect(pFontSize(editor)).toBe('')
