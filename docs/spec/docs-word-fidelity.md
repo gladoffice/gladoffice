@@ -391,6 +391,19 @@ Tests (`apps/docs/tests/merged-cell-exact-rows.test.ts`):
 
 Tests (`apps/docs/tests/paragraph-strut-size.test.ts`): `tab-only runs do not size the strut`
 
+- **Autofit min-content words in their paragraph style's font.** An autofit table's column
+  grows to its widest unbreakable word; that word is measured in the font, size and weight
+  its run inherits from the cell paragraph's style (basedOn chain resolved) before the
+  document defaults. Measured at the 10 pt default instead of a 9 pt "Table text" style,
+  every column of `Rec2013_035`'s table 5 seemed too narrow, the growth was reclaimed from
+  the widest column and the table came out about 50 px taller than Word's, which draws its
+  saved grid.
+
+Tests (`apps/docs/tests/table-autofit-style-size.test.ts`):
+
+- `a cell word is measured at its paragraph style size`
+- `a run's own size still wins over its paragraph style`
+
 ## 10. Tracked paragraph revisions in the Markup views
 
 Word opens a document with tracked changes in Simple Markup, which shows the text as if every

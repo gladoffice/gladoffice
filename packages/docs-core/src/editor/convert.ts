@@ -53,18 +53,35 @@ export interface PmDocOptions {
 export interface RunDefaults {
   sizeHalfPoints?: number
   font?: string
+  /** paragraph styles' run properties (basedOn resolved) by styleId, for runs inheriting them */
+  paraStyles?: ReadonlyMap<string, StyleRun>
+}
+
+/** the run properties a paragraph style hands its runs */
+export interface StyleRun {
+  sizeHalfPoints?: number
+  font?: string
+  fontAscii?: string
+  bold?: boolean
+  italic?: boolean
 }
 
 export function pmDocOptions(parsed: {
   compatibilityMode?: number
   docDefaults?: { sizeHalfPoints?: number; asciiFont?: string }
+  styles?: ReadonlyMap<string, { type: string; display?: StyleRun }>
 }): PmDocOptions {
   const { sizeHalfPoints, asciiFont } = parsed.docDefaults ?? {}
+  const paraStyles = new Map<string, StyleRun>()
+  for (const [id, style] of parsed.styles ?? []) {
+    if (style.type === 'paragraph' && style.display) paraStyles.set(id, style.display)
+  }
   return {
     legacyTableIndent: (parsed.compatibilityMode ?? 0) < 15,
     defaultRun: {
       ...(sizeHalfPoints ? { sizeHalfPoints } : {}),
       ...(asciiFont ? { font: asciiFont } : {}),
+      ...(paraStyles.size ? { paraStyles } : {}),
     },
   }
 }
