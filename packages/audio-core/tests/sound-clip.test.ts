@@ -101,3 +101,13 @@ describe('synthesized clip ranges', () => {
       )
   })
 })
+
+describe('synthesized clips a file holds', () => {
+  it('a clip whose parameters its recipe refuses renders as silence', () => {
+    const [mono] = renderSynthClip(
+      { recipe: 'impact', params: { frq: 80 }, seed: 1, gainDb: -6 },
+      RATE,
+    )
+    expect(mono).toEqual(new Float32Array(1))
+  })
+})

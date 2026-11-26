@@ -200,9 +200,13 @@ every start`, `PowerPoint gets at steps as a chain`.
   `volume`, fades, `rate` and `loop` work as for any clip; `name` is what its maker called
   it, else the recipe's English name. Each distinct sound (recipe, params, seed, gain,
   pan) is rendered once per preview or export. The reader keeps a synth clip only when
-  its recipe exists, each parameter is one the recipe takes and in its range (the checks
-  `insertSynth` makes), `seed` is a whole number 0 or more, `gainDb` from -60 to 12 and
-  `pan` from -1 to 1; otherwise the clip is dropped, as any malformed clip.
+  its recipe exists, `params` is an object, `seed` is a whole number 0 or more, `gainDb`
+  from -60 to 12 and `pan` from -1 to 1 (`validSynthShape`,
+  `@gladoffice/music-core/sfx-synth-shape`, small enough for Design's and Slides' first
+  open); otherwise the clip is dropped, as any malformed clip. Each parameter's range (the
+  checks `insertSynth` makes, `validAudioSynth`) is checked where the sound is rendered,
+  with the recipe tables: a sound whose parameters its recipe refuses plays as silence. The
+  template validator's test checks every template's parameters in full.
   `synthClipFromOp(op)` (`@gladoffice/audio-core/sound-clip`, pure) turns an `insertSynth`
   op `{recipe, params?, seed?, gainDb?, pan?, at, align?, name?}` into the clip's
   `{start, duration, synth, name}` with the op's placement rules (`align` onset, peak or
@@ -224,7 +228,7 @@ synth clip renders its recipe at its peak and pan`, `the preview plays a synth c
 export reads a synth clip once for every clip that sounds it`, `HyperFrames writes a synth
 clip as a WAV`, `a template's synth clips come with fresh ids`, `design read shows scene
 lengths, element times, motions with absolute starts and audio clips without bytes`,
-    `synthClipFromOp places the onset, the peak or the end on at`, `synthClipFromOp refuses
+    `a clip whose parameters its recipe refuses renders as silence`, `synthClipFromOp places the onset, the peak or the end on at`, `synthClipFromOp refuses
 vary and reverbSend`, `411 synth clips schedule and mix within the budget`.
 - **Score snapshot** (owner decision, 2026-11-25). Music in a document stays as it was
   when it was added, whatever later happens to the music library or the app:

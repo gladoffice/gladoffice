@@ -2,7 +2,7 @@
 // The video document (docs/spec/video.md, 1): scenes and their lengths, element times and
 // audio clips. Pure helpers shared by the file reader, the export plan and the engine.
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
-import { validAudioSynth } from '@gladoffice/music-core/sfx-synth-check'
+import { validSynthShape } from '@gladoffice/music-core/sfx-synth-shape'
 import { isFontFamilyName, isPlainColor } from '../text/runs'
 import type {
   ArtboardDocument,
@@ -164,7 +164,7 @@ const validClipSrc = (v: unknown): boolean =>
  * source of its own (docs/spec/video.md, 1, Synthesized sound effects)
  */
 const validSynthClip = (c: Record<string, unknown>): boolean =>
-  c.track === 'sfx' && c.src === '' && c.piece === undefined && validAudioSynth(c.synth)
+  c.track === 'sfx' && c.src === '' && c.piece === undefined && validSynthShape(c.synth)
 
 /** a well-formed audio clip from a file (docs/spec/video.md, Audio tracks) */
 export function validAudioClip(v: unknown): v is AudioClip {

@@ -8,15 +8,19 @@
 import { OpError } from '@gladoffice/platform/op-catalog'
 import { peakFrame } from '@gladoffice/music-core/sfx-measure'
 import { renderSynth } from '@gladoffice/music-core/sfx-synth'
+import { validSynthParams } from '@gladoffice/music-core/sfx-synth-check'
 import type { Channels } from './model'
 import { panned, seedOf } from './sound-shape'
 import { inSynthRange, type AudioSynth, type SynthRecipe } from './synth-clip'
 
 /**
  * The clip's sound at `rate`: the recipe rendered with its seed, its peak at `gainDb` dBFS;
- * one channel when centred, else two by the Pan law (sound-effects.md, Placement fields).
+ * one channel when centred, else two by the Pan law (sound-effects.md, Placement fields);
+ * one silent sample when the recipe refuses its parameters.
  */
 export function renderSynthClip(synth: AudioSynth, rate: number): Channels {
+  // a file's reader checks only the shape: parameters its recipe refuses sound as silence
+  if (!validSynthParams(synth.recipe, synth.params)) return [new Float32Array(1)]
   const mono = renderSynth(synth.recipe, synth.params ?? {}, rate, synth.seed)
   const gain = 10 ** (synth.gainDb / 20)
   for (let i = 0; i < mono.length; i++) mono[i] = mono[i]! * gain

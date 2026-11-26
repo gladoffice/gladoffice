@@ -42,9 +42,11 @@ describe('synthesized clips', () => {
     expect(validAudioClip({ ...HIT, synth: { ...centred, params: undefined } })).toBe(true)
     const bad = (synth: unknown, more: Partial<AudioClip> = {}) =>
       validAudioClip({ ...HIT, ...more, synth })
-    // the recipe's own checks: a parameter it does not take, a value out of range
-    expect(bad({ ...HIT.synth, params: { frq: 80 } })).toBe(false)
-    expect(bad({ ...HIT.synth, params: { freq: 50_000 } })).toBe(false)
+    // the reader checks the shape only (it loads no recipe tables): a parameter the recipe
+    // does not take, or a value out of range, keeps the clip and renders as silence
+    expect(bad({ ...HIT.synth, params: { frq: 80 } })).toBe(true)
+    expect(bad({ ...HIT.synth, params: { freq: 50_000 } })).toBe(true)
+    expect(bad({ ...HIT.synth, params: [] })).toBe(false)
     expect(bad({ ...HIT.synth, recipe: 'laser' })).toBe(false)
     expect(bad({ ...HIT.synth, seed: -1 })).toBe(false)
     expect(bad({ ...HIT.synth, seed: 1.5 })).toBe(false)
