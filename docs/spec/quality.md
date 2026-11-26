@@ -1189,8 +1189,10 @@ library controls are links to the library route that handle only a plain click`
 - **svelte-check.** Plain svelte-check on TypeScript 6 is the check, locally and in CI.
   `bun run typecheck:fast` is the local opt-in (`tools/typecheck-fast.mjs`): the same
   `typecheck` scripts, each `svelte-check` run with `--tsgo-experimental-api`, about 2.5 times
-  faster, never in CI (its API is experimental and it needs the files inside the tsconfig's
-  root); revisit it with TypeScript 7.1. Acceptance (`tools/tests/typecheck-fast.test.mjs`):
+  faster on a quiet machine, never in CI (its API is experimental and it needs the files inside
+  the tsconfig's root: with svelte-check 4.7.6 `apps/sheets` reports three errors in
+  `packages/fonts` and `packages/ui` that plain svelte-check does not, and the other 29
+  workspaces agree with it); revisit it with TypeScript 7.1. Acceptance (`tools/tests/typecheck-fast.test.mjs`):
   `the fast typecheck adds the tsgo flag to svelte-check and leaves the other commands alone`.
 - **Lint.** `bun run lint` is Oxlint for TypeScript and JavaScript (`.oxlintrc.json`: the
   rules ESLint's recommended and typescript-eslint's recommended sets gave, the React hooks
