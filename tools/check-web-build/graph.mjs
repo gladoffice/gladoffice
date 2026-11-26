@@ -21,8 +21,11 @@ export const SHEETS_FIRST_OPEN_BROTLI = 1665 * 1024
 // owner rule, coordinator 2026-11-26: math-latex converters (947.5 → 956.5 KiB: the OMML
 // readers grew from 5.7 to 9.4 KB Brotli, in the page and in the parse worker; the LaTeX
 // parser loads after the opening; measured 978,847 B, the 8.4 KiB over rounded up to 9).
+// coordinator 2026-11-26: batch37 merge composition (Word r3 style CSS, gladdoc/gladsheet
+// version notice) on top of math-latex (956.5 → 958 KiB: measured 980,525 B, rounded up, no
+// more headroom).
 // Lowered again when parse.ts stops computing LaTeX at open (TODO.md).
-export const DOCS_FIRST_OPEN_BROTLI = 956.5 * 1024
+export const DOCS_FIRST_OPEN_BROTLI = 958 * 1024
 /**
  * quality.md (Budgets): the CSS of the artboard editor's opening (Slides, Design, Website &
  * App), `editor-preload.json` → `opening.slides`, Brotli: the measured size plus about 3 %.
