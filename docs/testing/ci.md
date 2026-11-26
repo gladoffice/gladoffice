@@ -71,7 +71,7 @@ The push tier's wall clock is `web.yml`: setup, build, one E2E shard, the report
 | ------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------ |
 | the guards (licenses, format, theme, core-env, file-size, skill-version, binaries, english, imports, layers, cycles, fixtures) | 41 s in all   | about 1 min              |
 | `check:duplicates`                                                                                                             | 148 s         | 3-4 min                  |
-| `lint` with no cache / with a warm cache                                                                                       | 445 s / 34 s  | 1-10 min                 |
+| `lint` (Oxlint 3-5 s, then ESLint on the `.svelte` files) with no cache / with a warm cache                                    | 140 s / 30 s  | 1-5 min                  |
 | `typecheck:all`                                                                                                                | 750 s         | 13-17 min                |
 | `check:dead-code`                                                                                                              | 178 s         | 4-6 min                  |
 | MP3 `cargo test`                                                                                                               | 15 s (built)  | 1-2 min                  |

@@ -62,7 +62,7 @@ class LivingSession {
       const masks = url
         ? await unpackMasks(url)
         : await this.pixels(el).then((p) => emptyMasks(p.w, p.h))
-      if (this.#loading === loading) {
+      if (this.#loading === loading!) {
         this.masks = masks
         this.dirty = null
         this.hasWater = anyIn(masks, 0)
