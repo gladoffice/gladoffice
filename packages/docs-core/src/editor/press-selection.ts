@@ -26,8 +26,16 @@ function writeSelectionToPage(view: EditorView): void {
       at(page.focusNode, page.focusOffset) === sel.head
     )
       return
-    const anchor = view.domAtPos(sel.anchor)
-    const head = view.domAtPos(sel.head)
+    // in a text node where one touches the position, as ProseMirror places it (Go To
+    // targets at a paragraph start are read from the text, not from the paragraph element)
+    const textAt = (pos: number) => {
+      const after = view.domAtPos(pos, 1)
+      if (after.node.nodeType === Node.TEXT_NODE) return after
+      const before = view.domAtPos(pos, -1)
+      return before.node.nodeType === Node.TEXT_NODE ? before : after
+    }
+    const anchor = textAt(sel.anchor)
+    const head = textAt(sel.head)
     page.setBaseAndExtent(anchor.node, anchor.offset, head.node, head.offset)
     // the page now holds the editor's own selection: nothing new to read from it
     ;(
