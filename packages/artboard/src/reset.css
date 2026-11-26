@@ -1,15 +1,17 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* The artboard editor's reset: elements start bare and take their look from component
    CSS. Every rule is scoped under .gladoffice-artboard (the root itself stands for `html`),
-   so the host page is untouched (src/styles.test.ts). */
+   so the host page is untouched (src/styles.test.ts), and the scope is in `:where()`, so
+   the reset weighs nothing: a shared component's own class (command search's popover, a
+   menu) wins over it, and looks as it does in every other editor. */
 
 /* No default spacing or borders; sizes include padding and border. A border needs only
    a width to show, in the text colour. */
-.gladoffice-artboard *,
-.gladoffice-artboard ::after,
-.gladoffice-artboard ::before,
-.gladoffice-artboard ::backdrop,
-.gladoffice-artboard ::file-selector-button {
+:where(.gladoffice-artboard) *,
+:where(.gladoffice-artboard) ::after,
+:where(.gladoffice-artboard) ::before,
+:where(.gladoffice-artboard) ::backdrop,
+:where(.gladoffice-artboard) ::file-selector-button {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -29,42 +31,42 @@
 }
 
 /* Text-level elements inherit instead of shouting. */
-.gladoffice-artboard hr {
+:where(.gladoffice-artboard) hr {
   height: 0;
   color: inherit;
   border-top-width: 1px;
 }
 
-.gladoffice-artboard abbr:where([title]) {
+:where(.gladoffice-artboard) abbr:where([title]) {
   -webkit-text-decoration: underline dotted;
   text-decoration: underline dotted;
 }
 
-.gladoffice-artboard h1,
-.gladoffice-artboard h2,
-.gladoffice-artboard h3,
-.gladoffice-artboard h4,
-.gladoffice-artboard h5,
-.gladoffice-artboard h6 {
+:where(.gladoffice-artboard) h1,
+:where(.gladoffice-artboard) h2,
+:where(.gladoffice-artboard) h3,
+:where(.gladoffice-artboard) h4,
+:where(.gladoffice-artboard) h5,
+:where(.gladoffice-artboard) h6 {
   font-size: inherit;
   font-weight: inherit;
 }
 
-.gladoffice-artboard a {
+:where(.gladoffice-artboard) a {
   color: inherit;
   -webkit-text-decoration: inherit;
   text-decoration: inherit;
 }
 
-.gladoffice-artboard b,
-.gladoffice-artboard strong {
+:where(.gladoffice-artboard) b,
+:where(.gladoffice-artboard) strong {
   font-weight: bolder;
 }
 
-.gladoffice-artboard code,
-.gladoffice-artboard kbd,
-.gladoffice-artboard samp,
-.gladoffice-artboard pre {
+:where(.gladoffice-artboard) code,
+:where(.gladoffice-artboard) kbd,
+:where(.gladoffice-artboard) samp,
+:where(.gladoffice-artboard) pre {
   font-family:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
     monospace;
@@ -73,78 +75,78 @@
   font-size: 1em;
 }
 
-.gladoffice-artboard small {
+:where(.gladoffice-artboard) small {
   font-size: 80%;
 }
 
 /* Raised and lowered text keeps the line box as it is. */
-.gladoffice-artboard sub,
-.gladoffice-artboard sup {
+:where(.gladoffice-artboard) sub,
+:where(.gladoffice-artboard) sup {
   font-size: 75%;
   line-height: 0;
   position: relative;
   vertical-align: baseline;
 }
 
-.gladoffice-artboard sub {
+:where(.gladoffice-artboard) sub {
   bottom: -0.25em;
 }
 
-.gladoffice-artboard sup {
+:where(.gladoffice-artboard) sup {
   top: -0.5em;
 }
 
 /* Tables: collapsed borders that take the surrounding colour, no inherited indent. */
-.gladoffice-artboard table {
+:where(.gladoffice-artboard) table {
   text-indent: 0;
   border-color: inherit;
   border-collapse: collapse;
 }
 
-.gladoffice-artboard :-moz-focusring:where(:not(iframe)) {
+:where(.gladoffice-artboard) :-moz-focusring:where(:not(iframe)) {
   outline: auto;
 }
 
-.gladoffice-artboard progress {
+:where(.gladoffice-artboard) progress {
   vertical-align: baseline;
 }
 
-.gladoffice-artboard summary {
+:where(.gladoffice-artboard) summary {
   display: list-item;
 }
 
-.gladoffice-artboard ol,
-.gladoffice-artboard ul,
-.gladoffice-artboard menu {
+:where(.gladoffice-artboard) ol,
+:where(.gladoffice-artboard) ul,
+:where(.gladoffice-artboard) menu {
   list-style: none;
 }
 
 /* Pictures and other embedded content are blocks, and pictures never overflow. */
-.gladoffice-artboard img,
-.gladoffice-artboard svg,
-.gladoffice-artboard video,
-.gladoffice-artboard canvas,
-.gladoffice-artboard audio,
-.gladoffice-artboard iframe,
-.gladoffice-artboard embed,
-.gladoffice-artboard object {
+:where(.gladoffice-artboard) img,
+:where(.gladoffice-artboard) svg,
+:where(.gladoffice-artboard) video,
+:where(.gladoffice-artboard) canvas,
+:where(.gladoffice-artboard) audio,
+:where(.gladoffice-artboard) iframe,
+:where(.gladoffice-artboard) embed,
+:where(.gladoffice-artboard) object {
   display: block;
   vertical-align: middle;
 }
 
-.gladoffice-artboard img,
-.gladoffice-artboard video {
+:where(.gladoffice-artboard) img,
+:where(.gladoffice-artboard) video {
   max-width: 100%;
   height: auto;
 }
 
 /* Controls look like the text around them until a component styles them. */
-.gladoffice-artboard button,
-.gladoffice-artboard input,
-.gladoffice-artboard select,
-.gladoffice-artboard optgroup,
-.gladoffice-artboard textarea,
-.gladoffice-artboard ::file-selector-button {
+:where(.gladoffice-artboard) button,
+:where(.gladoffice-artboard) input,
+:where(.gladoffice-artboard) select,
+:where(.gladoffice-artboard) optgroup,
+:where(.gladoffice-artboard) textarea,
+:where(.gladoffice-artboard) ::file-selector-button {
   font: inherit;
   font-feature-settings: inherit;
   font-variation-settings: inherit;
@@ -155,85 +157,85 @@
   opacity: 1;
 }
 
-.gladoffice-artboard :where(select:is([multiple], [size])) optgroup {
+:where(.gladoffice-artboard) :where(select:is([multiple], [size])) optgroup {
   font-weight: bolder;
 }
 
-.gladoffice-artboard :where(select:is([multiple], [size])) optgroup option {
+:where(.gladoffice-artboard) :where(select:is([multiple], [size])) optgroup option {
   padding-inline-start: 20px;
 }
 
-.gladoffice-artboard ::file-selector-button {
+:where(.gladoffice-artboard) ::file-selector-button {
   margin-inline-end: 4px;
 }
 
 /* Placeholders: half the text colour. Safari before 17 crashes on color-mix() with
    currentcolor, hence the feature test. */
-.gladoffice-artboard ::placeholder {
+:where(.gladoffice-artboard) ::placeholder {
   opacity: 1;
 }
 
 @supports (not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px) {
-  .gladoffice-artboard ::placeholder {
+  :where(.gladoffice-artboard) ::placeholder {
     color: color-mix(in oklab, currentcolor 50%, transparent);
   }
 }
 
-.gladoffice-artboard textarea {
+:where(.gladoffice-artboard) textarea {
   resize: vertical;
 }
 
-.gladoffice-artboard ::-webkit-search-decoration {
+:where(.gladoffice-artboard) ::-webkit-search-decoration {
   -webkit-appearance: none;
 }
 
 /* Date and time fields: the same height empty or filled, alignable, no extra padding. */
-.gladoffice-artboard ::-webkit-date-and-time-value {
+:where(.gladoffice-artboard) ::-webkit-date-and-time-value {
   min-height: 1lh;
   text-align: inherit;
 }
 
-.gladoffice-artboard ::-webkit-datetime-edit {
+:where(.gladoffice-artboard) ::-webkit-datetime-edit {
   display: inline-flex;
 }
 
-.gladoffice-artboard ::-webkit-datetime-edit-fields-wrapper {
+:where(.gladoffice-artboard) ::-webkit-datetime-edit-fields-wrapper {
   padding: 0;
 }
 
-.gladoffice-artboard ::-webkit-datetime-edit,
-.gladoffice-artboard ::-webkit-datetime-edit-year-field,
-.gladoffice-artboard ::-webkit-datetime-edit-month-field,
-.gladoffice-artboard ::-webkit-datetime-edit-day-field,
-.gladoffice-artboard ::-webkit-datetime-edit-hour-field,
-.gladoffice-artboard ::-webkit-datetime-edit-minute-field,
-.gladoffice-artboard ::-webkit-datetime-edit-second-field,
-.gladoffice-artboard ::-webkit-datetime-edit-millisecond-field,
-.gladoffice-artboard ::-webkit-datetime-edit-meridiem-field {
+:where(.gladoffice-artboard) ::-webkit-datetime-edit,
+:where(.gladoffice-artboard) ::-webkit-datetime-edit-year-field,
+:where(.gladoffice-artboard) ::-webkit-datetime-edit-month-field,
+:where(.gladoffice-artboard) ::-webkit-datetime-edit-day-field,
+:where(.gladoffice-artboard) ::-webkit-datetime-edit-hour-field,
+:where(.gladoffice-artboard) ::-webkit-datetime-edit-minute-field,
+:where(.gladoffice-artboard) ::-webkit-datetime-edit-second-field,
+:where(.gladoffice-artboard) ::-webkit-datetime-edit-millisecond-field,
+:where(.gladoffice-artboard) ::-webkit-datetime-edit-meridiem-field {
   padding-block: 0;
 }
 
-.gladoffice-artboard ::-webkit-calendar-picker-indicator {
+:where(.gladoffice-artboard) ::-webkit-calendar-picker-indicator {
   line-height: 1;
 }
 
-.gladoffice-artboard :-moz-ui-invalid {
+:where(.gladoffice-artboard) :-moz-ui-invalid {
   box-shadow: none;
 }
 
-.gladoffice-artboard button,
-.gladoffice-artboard input:where([type='button'], [type='reset'], [type='submit']),
-.gladoffice-artboard ::file-selector-button {
+:where(.gladoffice-artboard) button,
+:where(.gladoffice-artboard) input:where([type='button'], [type='reset'], [type='submit']),
+:where(.gladoffice-artboard) ::file-selector-button {
   appearance: button;
 }
 
-.gladoffice-artboard ::-webkit-inner-spin-button,
-.gladoffice-artboard ::-webkit-outer-spin-button {
+:where(.gladoffice-artboard) ::-webkit-inner-spin-button,
+:where(.gladoffice-artboard) ::-webkit-outer-spin-button {
   height: auto;
 }
 
 /* The hidden attribute always hides (except hidden="until-found", which the browser
    reveals for find-in-page). */
-.gladoffice-artboard [hidden]:where(:not([hidden='until-found'])) {
+:where(.gladoffice-artboard) [hidden]:where(:not([hidden='until-found'])) {
   display: none !important;
 }

@@ -1,0 +1,58 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The spotlight (spotlight.ts; docs/spec/command-search.md, The spotlight): the box is the
+   cut-out around the control, its ring is the border, the scrim is its shadow spread over
+   the whole window. Tokens only. */
+
+.gladoffice-spotlight {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 2px solid var(--spotlight-ring);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  box-shadow: 0 0 0 200vmax var(--spotlight-scrim);
+  color: inherit;
+  pointer-events: none;
+  z-index: 2147483647;
+  animation: gladoffice-spotlight-in 150ms ease-out;
+  transition: opacity 250ms ease-in;
+}
+/* the pulse: a second ring that grows and fades, twice */
+.gladoffice-spotlight::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--spotlight-ring);
+  border-radius: inherit;
+  opacity: 0;
+  animation: gladoffice-spotlight-pulse 700ms ease-out 2;
+}
+.gladoffice-spotlight.is-leaving {
+  opacity: 0;
+}
+@keyframes gladoffice-spotlight-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gladoffice-spotlight-pulse {
+  from {
+    inset: -2px;
+    opacity: 1;
+  }
+  to {
+    inset: -12px;
+    opacity: 0;
+  }
+}
+/* no pulse and no fade: a steady ring and scrim */
+@media (prefers-reduced-motion: reduce) {
+  .gladoffice-spotlight,
+  .gladoffice-spotlight::after {
+    animation: none;
+    transition: none;
+  }
+}
