@@ -2911,7 +2911,7 @@ export default {
   'Choose from image library': 'Aus Bildbibliothek wählen',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Bei Sprache absenken',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': '{count} Clips ausgewählt',
   'Duck (dB)': 'Absenkung (dB)',
   'Attack (ms)': 'Ansprechzeit (ms)',
   'Release (ms)': 'Rücklaufzeit (ms)',

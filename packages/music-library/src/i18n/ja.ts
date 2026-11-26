@@ -32,7 +32,7 @@ export default {
   styles: 'ジャンル',
   allMusic: 'すべての曲',
   collection_classical: 'クラシックの名曲',
-  'collection_video-score': 'Video scores',
+  'collection_video-score': '映像用BGM',
   'style_classical:baroque': 'バロック（約1600–1750年）',
   'style_classical:classical-era': '古典派（約1750–1820年）',
   'style_classical:romantic': 'ロマン派（約1820–1910年）',

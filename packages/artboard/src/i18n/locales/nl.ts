@@ -2672,7 +2672,7 @@ export default {
     'De muziek start met de pagina in ‘Presenteren’ en op de geëxporteerde site.',
   'Rendering…': 'Renderen…',
   'The music could not be added.': 'De muziek kan niet worden toegevoegd.',
-  'Handouts (Word)': 'Handouts (Word)',
+  'Handouts (Word)': 'Hand-outs (Word)',
   'Slides with their notes': 'Dia’s met hun notities',
   Word: 'Word',
   'Editable document (.docx)': 'Bewerkbaar document (.docx)',
@@ -2897,7 +2897,7 @@ export default {
   'Choose from image library': 'Kiezen uit afbeeldingenbibliotheek',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Volume verlagen bij spraak',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': '{count} clips geselecteerd',
   'Duck (dB)': 'Volumeverlaging (dB)',
   'Attack (ms)': 'Aanspreektijd (ms)',
   'Release (ms)': 'Hersteltijd (ms)',

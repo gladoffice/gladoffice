@@ -32,7 +32,7 @@ export default {
   styles: 'Стили',
   allMusic: 'Вся музыка',
   collection_classical: 'Классические шедевры',
-  'collection_video-score': 'Video scores',
+  'collection_video-score': 'Музыка для видео',
   'style_classical:baroque': 'Барокко (ок. 1600–1750)',
   'style_classical:classical-era': 'Классицизм (ок. 1750–1820)',
   'style_classical:romantic': 'Романтизм (ок. 1820–1910)',
