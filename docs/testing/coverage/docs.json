@@ -2002,6 +2002,17 @@
       "manual": true
     },
     {
+      "id": "dialog.autocorrect-latexMath",
+      "label": "LaTeX equations",
+      "surface": "dialog",
+      "defined": "apps/docs/src/web-svelte/AutoCorrect.svelte",
+      "tests": [
+        "apps/docs/tests/autocorrect.test.ts › typing the closing $ turns $…$ into an inline equation",
+        "apps/docs/tests/autocorrect.test.ts › the rule follows its AutoCorrect switch"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "dialog.shortcuts-filter",
       "label": "Search shortcuts",
       "surface": "dialog",
@@ -7771,6 +7782,17 @@
       "manual": true
     },
     {
+      "id": "file.equation",
+      "label": "Insert Equation",
+      "surface": "menu",
+      "defined": "apps/docs/src/renderer/document-commands.ts:127",
+      "tests": [
+        "apps/docs/tests/document-commands.test.ts › Alt+= opens Insert Equation",
+        "apps/docs/tests/equation-insert.test.ts › inserts a display equation that renders native MathML in the editor"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "home.paste-menu",
       "surface": "ribbon",
       "defined": "apps/docs/src/web-svelte/Clipboard.svelte",
@@ -8016,6 +8038,16 @@
       "tests": [
         "apps/web/tests/skip-link.test.ts › F6 in the editor goes to the open tab, F6 in the top bar goes to the editor",
         "packages/ui/tests/region-keys.test.ts › every editor's shortcuts list has the F6 row"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.equation",
+      "label": "Insert Equation",
+      "surface": "shortcut",
+      "defined": "apps/docs/src/renderer/shortcuts.ts:181",
+      "tests": [
+        "apps/docs/tests/document-commands.test.ts › Alt+= opens Insert Equation"
       ],
       "status": "covered"
     }
