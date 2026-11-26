@@ -2,9 +2,9 @@
 // A video's sound and caption records (types.ts re-exports them): audio clips and captions.
 
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-import type { AudioSynth } from '@gladoffice/audio-core/synth-clip'
+import type { AudioSynth } from '@gladoffice/music-core/sfx-synth-check'
 
-export type { AudioSynth, SynthRecipe } from '@gladoffice/audio-core/synth-clip'
+export type { AudioSynth, SynthRecipe } from '@gladoffice/music-core/sfx-synth-check'
 
 /** a sound on a video's audio lanes, on the video's clock (docs/spec/video.md, Audio tracks) */
 export interface AudioClip {

@@ -6,6 +6,8 @@ import { peakFrame } from '@gladoffice/music-core/sfx-measure'
 import { renderSynth } from '@gladoffice/music-core/sfx-synth'
 import { renderSynthClip, synthClipFromOp } from '../src/sound-clip'
 import { seedOf } from '../src/sound-shape'
+import { SOUND_OPS } from '../src/ops-sound'
+import { SYNTH_RANGES } from '../src/synth-clip'
 import { peak } from './helpers'
 
 const RATE = 48_000
@@ -84,5 +86,15 @@ describe('synthesized clips', () => {
     expect(peak(left!) / peak(right!)).toBeCloseTo(Math.SQRT2 * Math.cos((1.5 * Math.PI) / 4), 5)
     const hard = renderSynthClip({ ...synth, pan: -1 }, RATE)
     expect(peak(hard[1]!)).toBe(0)
+  })
+})
+
+describe('synthesized clip ranges', () => {
+  it("a clip's gain and pan ranges are insertSynth's", () => {
+    const fields = SOUND_OPS.insertSynth.fields
+    for (const key of ['gainDb', 'pan'] as const)
+      expect({ minimum: fields[key]?.minimum, maximum: fields[key]?.maximum }).toEqual(
+        SYNTH_RANGES[key],
+      )
   })
 })

@@ -2,7 +2,7 @@
 // The video document (docs/spec/video.md, 1): scenes and their lengths, element times and
 // audio clips. Pure helpers shared by the file reader, the export plan and the engine.
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
-import { validAudioSynth } from '@gladoffice/audio-core/synth-clip'
+import { validAudioSynth } from '@gladoffice/music-core/sfx-synth-check'
 import { isFontFamilyName, isPlainColor } from '../text/runs'
 import type {
   ArtboardDocument,
