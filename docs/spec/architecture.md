@@ -2190,7 +2190,7 @@ release versions and keep their own numbers.
   own cases leave to `ribbon-actions/`, and `shared/desktop-api.ts` re-exports its wire
   schemas from `shared/desktop-api/`. Importers and test mocks keep using the old paths.
 - `packages/docs-core` imports no UI framework, no app code and only the React-free
-  subpaths of `@gladoffice/ui` (ESLint `no-restricted-imports` and
+  subpaths of `@gladoffice/ui` (Oxlint `no-restricted-imports` and
   `packages/docs-core/tests/boundary.test.ts`).
 - A package whose code can reach users (the web build, the style site's pages, the desktop
   app, the CLI) is a `dependency`; a build or test tool is a `devDependency`, even in an

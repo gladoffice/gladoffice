@@ -30,11 +30,15 @@ can:
 - `ci.yml` › `checks`: `bun run licenses`, `cargo deny check licenses` (spreadsheet engine),
   `format:check`, `check:theme-colors`, `check:core-env`, `check:file-size`,
   `check:duplicates`, `check:skill-version`, `check:binaries`, `check:english-comments`,
-  `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `lint`, the committed docx fixtures
+  `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `lint` (Oxlint for
+  TypeScript and JavaScript, then ESLint for every `.svelte` file), the committed docx fixtures
   against their generator, `check:dead-code`. The changed-file checks compare with the pull
-  request's base (`HEAD^1` of its merge commit) or the push's `before`.
+  request's base (`HEAD^1` of its merge commit) or the push's `before`; locally `format:check`
+  measures from the merge base with `next`.
 - `ci.yml` › `typecheck`: `typecheck:all`, in a job of its own as it is the longest check
-  (one workspace after another).
+  (one workspace after another): the plain `tsc` checks on TypeScript 7 (`tools/tsgo.mjs`),
+  svelte-check and the two `.mjs` tool checks on TypeScript 6. `bun run typecheck:fast`
+  (svelte-check on the experimental tsgo API) is for local use only and is not in CI.
 - `ci.yml` › `test` ×4: `test:all` (every workspace, cutout and the web unit tests) split into
   four shards by `node tools/ci/test-shard.mjs <i>/4`, which reads test:all's commands from
   the root `package.json` and spreads them by their measured durations; shard 1 also runs the
@@ -352,7 +356,7 @@ bun run test:affected            # prints the checks and the E2E specs the chang
 bun run test:affected -- --run   # runs the unit checks
 
 # the push tier's checks and unit tests (ci.yml)
-FORMAT_BASE_REF=next bun run format:check
+bun run format:check             # the files changed since the merge base with next, and the working tree's
 bun run licenses && bun run check:theme-colors && bun run check:core-env && bun run check:file-size \
   && bun run check:skill-version && bun run check:binaries && bun run check:english-comments \
   && bun run check:shortcut-notation && bun run check:imports && bun run check:layers && bun run check:cycles && bun run check:duplicates

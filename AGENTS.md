@@ -77,6 +77,8 @@ bun run dev                     # Vite dev server (the user's own, usually :4173
 bun run build:web               # static build into dist/
 node tools/check-web-build.mjs  # bundle graph and initial-JS budget
 bun run typecheck:all
+bun run lint                    # Oxlint for TS and JS, then ESLint for every .svelte file
+bun run format:check            # Prettier on the files your change touches
 bun run check:dead-code         # knip: unused files, exports and dependencies (knip.ts)
 bun run test:affected           # the unit tests, typechecks, checks and E2E specs your change needs (vs next; -- --run runs them)
 bun run test:all
@@ -109,6 +111,8 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
   (no hard-coded `/`, no Linux-only binaries).
 - Temporary job files (renders, scans, extracts, comparisons) go under `../tmp/<job>/`
   next to the checkout, never in new top-level folders; remove them when the job is merged.
+- `bun run lint` and `bun run format:check` must pass before a merge into `next`.
+  The lint configuration covers every `.svelte` file by pattern; never list folders by hand.
 
 ## The easiest pitfalls
 

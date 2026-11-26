@@ -110,8 +110,10 @@ shape daily work:
   100,000 files), templates on a
   Pages project (tmpl0.gladoffice.com, then tmpl1, tmpl2… when one fills its 20,000 files); later
   Tauri builds as nsis, dmg and deb (no AppImage, no rpm), with templates bundled.
-- **Tooling:** Bun is the package manager (2026-10-11); ESLint and Prettier stay,
-  with caches (Biome cannot check Svelte templates or format Markdown yet).
+- **Tooling:** Bun is the package manager (2026-10-11); Prettier stays, with caches (Biome
+  cannot check Svelte templates or format Markdown yet). Lint is Oxlint for TypeScript and
+  JavaScript and ESLint for the `.svelte` files; the plain `tsc` checks run on TypeScript 7 and
+  svelte-check on TypeScript 6 (2026-11-26; docs/spec/quality.md, Type checking and lint).
 - **Never released**, so renamed formats, settings keys and providers are not
   migrated (`.oab` → `.glad`, `aidocs.*` → `gladoffice-docs.*`, the retired hosted
   AI provider).

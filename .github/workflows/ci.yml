@@ -126,14 +126,16 @@ jobs:
       - name: Check the feature coverage map
         run: bun run check:coverage-map
 
-      # ESLint's content-keyed cache: a run lints only the files that changed since the
-      # cache's run; a new eslint config or dependency starts it afresh
+      # ESLint's content-keyed cache (it reads the .svelte files only; Oxlint, which reads the
+      # TypeScript and JavaScript, takes about a second and needs none): a run lints only the
+      # files that changed since the cache's run; a new eslint config or dependency starts it afresh
       - name: Lint cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules/.cache/eslint
           key: eslint-${{ hashFiles('bun.lock', 'eslint.config.*') }}-${{ github.sha }}
           restore-keys: eslint-${{ hashFiles('bun.lock', 'eslint.config.*') }}-
+      # Oxlint for TypeScript and JavaScript, then ESLint for every .svelte file
       - name: Lint
         run: bun run lint
 
@@ -166,7 +168,8 @@ jobs:
         with:
           build: 'true'
           packs: fonts
-      # every workspace and the tools (typecheck:all lists cutout too)
+      # every workspace and the tools (typecheck:all lists cutout too): TypeScript 7 for the plain
+      # tsc checks, TypeScript 6 for svelte-check and the two .mjs tool checks
       - name: Typecheck
         run: bun run typecheck:all
 
