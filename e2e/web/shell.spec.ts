@@ -708,10 +708,11 @@ test("the preview's language list redraws the template and opens it in that lang
   await expect(page.locator('html')).toHaveAttribute('lang', /^en/)
   await expect(page).toHaveURL(new RegExp(`#/templates/${id}$`))
   await page.getByRole('button', { name: 'Use this template' }).click()
-  await expect(page.locator('.tab.design[aria-selected="true"]')).toContainText(
-    '迪耶普国际风筝节海报',
-    { timeout: 20_000 },
-  )
+  // the document is in Chinese, but its name is the interface's "Untitled …" (shell.md, Names
+  // never come from a template)
+  const frame = await editor(page, 'design')
+  await expect(frame.locator('body')).toContainText(/[\u4e00-\u9fff]{2}/, { timeout: 20_000 })
+  await expect(page.locator('.tab.design[aria-selected="true"]')).toContainText('Untitled design')
 })
 
 test("a template card opens its preview at the template's address, and Back closes it", async ({
