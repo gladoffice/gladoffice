@@ -2,7 +2,10 @@
 // The 3D object playing a move (docs/spec/slides-stage.md, 3.2): one WebGL canvas that draws
 // the pose of each draw call, lit and toned as posters are (`@gladoffice/scene3d-core/embed`'s
 // camera, core's model reader). A burst moves each mesh along its centre's direction and turns
-// it about its own centre. three.js loads with this module only (`import()` in layer.ts).
+// it about its own centre. three.js loads with this module only (`import()` in layer.ts). The
+// GLB is read with three's plain GLTFLoader, as the website 3D viewer reads it: this module is
+// in an exported page's stage runtime, where no decoder files are written, so a compressed
+// model fails here and its posters stand in (docs/spec/slides-stage.md, 5).
 import {
   Box3,
   DirectionalLight,
@@ -11,6 +14,7 @@ import {
   Matrix4,
   Mesh,
   NeutralToneMapping,
+  PerspectiveCamera,
   Quaternion,
   SRGBColorSpace,
   Scene,
@@ -18,9 +22,9 @@ import {
   WebGLRenderer,
   type Object3D,
 } from 'three'
-import { glbBytes } from '@gladoffice/scene3d-core/embed'
-import { threeCamera } from '@gladoffice/scene3d-core/embed/draw'
-import { disposeObject, loadModel } from '@gladoffice/scene3d-core/io'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { glbBytes, orbitEye } from '@gladoffice/scene3d-core/embed'
+import { disposeObject } from '@gladoffice/scene3d-core/io/dispose'
 import type { ModelStage } from '../../types-stage'
 import { BURST_DISTANCE, burstTurns, type MovingPose } from './motion'
 import { poseMatrix, STAGE_CAMERA } from './pose'
@@ -73,6 +77,16 @@ function partsOf(object: Object3D, stage: ModelStage, seed: number): Part[] {
 
 const IDENTITY = new Quaternion()
 
+/** the stage's fixed camera in a frame of `aspect`, with the poster's near and far planes */
+function camera(aspect: number): PerspectiveCamera {
+  const c = STAGE_CAMERA
+  const view = new PerspectiveCamera(c.fov, aspect, c.distance / 100, c.distance * 100)
+  view.position.set(...orbitEye(c))
+  view.lookAt(...c.target)
+  view.updateMatrixWorld(true)
+  return view
+}
+
 /** A live view of the stage's object filling `host`. */
 export async function stageLive(
   host: HTMLElement,
@@ -90,7 +104,7 @@ export async function stageLive(
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
   let object: Object3D
   try {
-    object = (await loadModel(glb, 'model.glb', { renderer })).object
+    object = (await new GLTFLoader().parseAsync(glb.slice().buffer, '')).scene
   } catch (error) {
     renderer.dispose()
     throw error
@@ -134,7 +148,7 @@ export async function stageLive(
           .add(part.centre)
           .addScaledVector(part.away, pose.burst)
       }
-      const view = threeCamera(STAGE_CAMERA, w / h)
+      const view = camera(w / h)
       view.add(key)
       scene.add(view)
       renderer.render(scene, view)

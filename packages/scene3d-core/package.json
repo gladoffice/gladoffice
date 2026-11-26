@@ -7,6 +7,7 @@
   "description": "The 3D core on three.js: model readers and writers, the shared view, the scene document and its operations, recipes, rendering (docs/spec/scene3d.md)",
   "exports": {
     "./io": "./src/io/index.ts",
+    "./io/dispose": "./src/io/dispose.ts",
     "./view": "./src/view/index.ts",
     "./view/rig": "./src/view/rig.ts",
     "./doc": "./src/doc/index.ts",
