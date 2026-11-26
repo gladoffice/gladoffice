@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Moods (docs/spec/music-library.md, Moods).
 import { readFileSync, readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { LibraryCatalog, LibrarySearchData, LibraryTerms } from '../src/catalog'
 import { withSearchTags } from '../src/catalog'
@@ -11,11 +12,13 @@ import { buildSearchIndex, searchPieces } from '../src/search'
 import { en } from '../src/strings'
 import { TAGS } from '../src/tags'
 import { decodeLibraryView } from '../src/url'
-import { withTags } from '../scripts/library-files'
+import { readIndex, withTags } from '../scripts/library-files'
 
 const at = (path: string) => new URL(`../library/${path}`, import.meta.url)
 const read = <T>(path: string) => JSON.parse(readFileSync(at(path), 'utf8')) as T
 const catalog = read<LibraryCatalog>('catalog.json')
+/** the main library and its shards (Served files, `video/`), as the agent search reads them */
+const library = readIndex(fileURLToPath(at(''))).catalog
 
 /** the 98 words of the first catalogue (2026-11-19) */
 const OLD_WORDS =
@@ -32,9 +35,9 @@ describe('moods', () => {
     for (const word of Object.keys(MOOD_ALIASES)) expect(MOODS).not.toContain(word)
     expect(MOODS.length).toBeGreaterThanOrEqual(30)
     expect(MOODS.length).toBeLessThanOrEqual(45)
-    const used = new Set(catalog.pieces.flatMap((piece) => piece.moods))
+    const used = new Set(library.pieces.flatMap((piece) => piece.moods))
     expect([...used].sort()).toEqual([...MOODS].sort())
-    for (const piece of catalog.pieces) expect(piece.moods.length).toBeGreaterThan(0)
+    for (const piece of library.pieces) expect(piece.moods.length).toBeGreaterThan(0)
     const classical = new URL('../classical/', import.meta.url)
     for (const name of readdirSync(classical)) {
       if (!name.endsWith('.json') || name.endsWith('.repairs.json')) continue
@@ -93,7 +96,7 @@ describe('moods', () => {
       async (url) => new Response(readFileSync(at(url.split('/library/')[1]!))),
     )
     const found = await queryLibrary(files, 'en', { mood: ['Serene'], limit: 2000 })
-    expect(found.total).toBe(catalog.pieces.filter((p) => p.moods.includes('calm')).length)
+    expect(found.total).toBe(library.pieces.filter((p) => p.moods.includes('calm')).length)
     const tagged = await queryLibrary(files, 'en', { mood: ['wintry'], limit: 2000 })
     expect(tagged.total).toBeGreaterThan(0)
     for (const entry of tagged.pieces) expect(entry.tags).toContain('winter')

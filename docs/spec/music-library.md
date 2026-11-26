@@ -343,7 +343,9 @@ list and count do not change when the shard loads. A search covers both; there a
 style cell reads `{category} › {style}` with Video scores as the category, so it is told apart
 from the genre's own pieces. The agent search and the background music picker cover both and
 return `collection: "video-score"` for these pieces; `collection` takes `video-score` to find
-only them. Home's piece count is the main catalogue's, the count of All music.
+only them; without a query or filter the agent search lists them after the main library.
+Home's piece count is the main catalogue's, the count of All music; the view's title counts
+the whole library (`1,506 of 1,707 pieces` in All music).
 
 Styles with the same name share their translated label, but remain distinct values.
 Outside the nested desktop navigation, style labels include the parent category when
@@ -455,7 +457,9 @@ dist-music, else beside the template files`, `apps/web/tests/template-site.test.
 - The shard's catalogue loads only when the view needs it: Video scores is chosen (also from
   an address, `style=video-score`), a search is typed, or a filter is chosen (the entry's count
   then follows them); until then the entry shows the main catalogue's `pieces` count. Once it
-  is in, its search data and names load with the main ones, when they are needed. The agent
+  is in, its search data and names load with the main ones, when they are needed (while it
+  loads, the main ones wait for it rather than load twice). A shard that cannot be read leaves
+  the view on the main library, which still loads its search data and names. The agent
   search (and so the background music picker) reads the main files and the shard's.
 - **Lookup by id.** `LibraryFiles.find(id)` (`src/files.ts`) is the one way a piece id becomes
   its catalogue entry: the main catalogue first, the shard's only when the id is not there.
@@ -1072,6 +1076,7 @@ Video scores shard (`packages/music-library/tests/shard.test.ts`):
 - `the agent search covers the shard and tells video scores apart by collection`
 - `Video scores is a category of its own, its shard loaded when chosen`
 - `browsing leaves video scores to their category; a search finds them with the category in the style`
+- `a shard that cannot be read leaves the main library searchable`
 
 Translations (`packages/music-library/tests/translations.test.ts`):
 

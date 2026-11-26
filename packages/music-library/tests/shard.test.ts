@@ -51,11 +51,12 @@ const shardFiles: Record<string, unknown> = {
 }
 
 /** the package's files with the shard; `fetched` lists the paths asked for */
-function library() {
+function library(shardFails = false) {
   const fetched: string[] = []
   const files = new LibraryFiles(async (url) => {
     const path = decodeURIComponent(url.split('/library/')[1]!)
     fetched.push(path)
+    if (shardFails && path.startsWith('video/')) return new Response('', { status: 503 })
     if (path in shardFiles) return new Response(JSON.stringify(shardFiles[path]))
     const own = path.replace(/^pieces\/video-score-\d+/, `pieces/${source.id}`)
     return new Response(read(own))
@@ -113,8 +114,8 @@ describe('video scores shard', () => {
 })
 
 describe('video scores in the view', () => {
-  async function mount(params = '') {
-    const { files, shardLoaded } = library()
+  async function mount(params = '', shardFails = false) {
+    const { files, fetched, shardLoaded } = library(shardFails)
     const onParamsChange = vi.fn()
     const view = render(MusicLibrary, {
       props: {
@@ -128,7 +129,7 @@ describe('video scores in the view', () => {
       },
     })
     await waitFor(() => expect(document.querySelector('.ml-rows')).toBeTruthy())
-    return { ...view, onParamsChange, shardLoaded }
+    return { ...view, onParamsChange, fetched, shardLoaded }
   }
   const rows = () => [...document.querySelectorAll<HTMLElement>('.ml-rows > li')]
   const names = () => rows().map((row) => row.querySelector('.ml-name-text')!.textContent)
@@ -171,5 +172,16 @@ describe('video scores in the view', () => {
     await waitFor(() => expect(names()).toEqual(['Zephyrine Opening', 'Zephyrine Finale']))
     expect(rows()[0]!.querySelector('.ml-col-style')!.textContent).toBe('Video scores › Cinematic')
     expect(count('All music')).toBe('2')
+  })
+
+  it('a shard that cannot be read leaves the main library searchable', async () => {
+    const { fetched } = await mount('', true)
+    await fireEvent.input(document.querySelector('input[type=search]')!, {
+      target: { value: source.name },
+    })
+    await waitFor(() => expect(names()).toContain(source.name))
+    expect(names()).not.toContain('Zephyrine Opening')
+    // its descriptions and tags still load for the search
+    await waitFor(() => expect(fetched).toContain('search.json'))
   })
 })

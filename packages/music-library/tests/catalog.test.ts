@@ -47,15 +47,17 @@ describe('library files', () => {
     const files = new LibraryFiles(
       async (url) => new Response(readFileSync(at(url.split('/library/')[1]!))),
     )
-    const found = await queryLibrary(files, 'en', { limit: expected.length })
-    expect(found.total).toBe(expected.length)
-    expect(found.pieces.map((piece) => piece.id)).toEqual(expected.map((piece) => piece.id))
+    // the agent search covers the shards too, their pieces after the main library's
+    const all = [...expected, ...shards.flatMap((shard) => shard.catalog.pieces)]
+    const found = await queryLibrary(files, 'en', { limit: all.length })
+    expect(found.total).toBe(all.length)
+    expect(found.pieces.map((piece) => piece.id)).toEqual(all.map((piece) => piece.id))
     expect(found.pieces[0]!.styleName).toBe('Baroque (c. 1600–1750)')
     const human = await queryLibrary(files, 'en', { author: ['not-ai'], query: 'Pachelbel' })
     expect(human.pieces.map((piece) => piece.id)).toEqual(['classical-pachelbel-canon'])
-    const filtered = await queryLibrary(files, 'en', { style: ['other'], limit: expected.length })
+    const filtered = await queryLibrary(files, 'en', { style: ['other'], limit: all.length })
     expect(filtered.pieces.map((piece) => piece.id)).toEqual(
-      expected
+      all
         .filter(
           (piece) => catalog.styles.find((style) => style.id === piece.style)!.group === 'other',
         )
@@ -175,11 +177,16 @@ describe('library files', () => {
   }, 300_000)
 
   it('the catalogue leaves the tags to search.json, and the agent search reads them from there', async () => {
-    const search = JSON.parse(readFileSync(at('search.json'), 'utf8')) as LibrarySearchData
-    for (const piece of catalog.pieces) expect(piece.tags, piece.id).toBeUndefined()
-    const ids = new Set(catalog.pieces.map((piece) => piece.id))
-    const tagged = Object.entries(search.tags ?? {})
-    expect(tagged.length).toBeGreaterThan(catalog.pieces.length / 2)
+    const read = (path: string) => JSON.parse(readFileSync(at(path), 'utf8')) as LibrarySearchData
+    const all = [catalog, ...shards.map((shard) => shard.catalog)]
+    const pieces = all.flatMap((c) => c.pieces)
+    for (const piece of pieces) expect(piece.tags, piece.id).toBeUndefined()
+    const ids = new Set(pieces.map((piece) => piece.id))
+    // the main search data and the shards': the agent search reads both
+    const tagged = ['', ...shards.map((shard) => shard.path)].flatMap((path) =>
+      Object.entries(read(`${path}search.json`).tags ?? {}),
+    )
+    expect(tagged.length).toBeGreaterThan(pieces.length / 2)
     for (const [id, tags] of tagged) {
       expect(ids.has(id), id).toBe(true)
       expect(tags.length, id).toBeGreaterThan(0)
