@@ -178,6 +178,7 @@ export const ARTBOARD_LAYERS = {
     './style-previews',
     './motion-showcase',
     './pptx-saver',
+    './pptx/embed-fonts',
     './stylepicker/types',
     './gallery/galleryUrl',
     './search/lexicon-shards.mjs',
