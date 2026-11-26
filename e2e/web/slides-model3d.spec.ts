@@ -3,17 +3,9 @@
 // to PowerPoint and open it again. The model is the 3D core's own test cube.
 import { expect, test, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
-import {
-  fallbackFileApis,
-  feature3d,
-  feature3dOff,
-  openFile,
-  repoRoot,
-  saveDownload,
-} from './helpers'
+import { fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
 
-// makes or edits 3D content: only with the 3D editor (scene3d.md, Feature switch)
-test.skip(!feature3d, feature3dOff)
+// the 3D model element is in Slides without the 3D switch (scene3d-embed.md, Without the 3D switch)
 
 const cube = resolve(repoRoot, 'packages/scene3d-core/tests/fixtures/box-meshopt.glb')
 
