@@ -15,7 +15,7 @@ import {
   parseMarkdownOffThread,
 } from '@gladoffice/markdown-docx/off-thread'
 import { blocksToPmDoc, pmDocOptions, type PmNode } from '@gladoffice/docs-core/editor/convert'
-import { inlineEquationNodeJson } from '@gladoffice/docs-core/editor/equation'
+import { inlineEquationNodeJson, latexParserReady } from '@gladoffice/docs-core/editor/equation'
 import type { MarkdownBlockMetadata, MarkdownContainer } from './markdown-metadata'
 import { builtInStyleId, type StyleMap } from './style-gallery'
 import { fromBase64 } from '@gladoffice/platform/base64'
@@ -360,6 +360,8 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
   if (bytes.length > MARKUP_LIMITS.maxChars) return failed([diagnostic(FILE_TOO_LARGE, '')])
   const decoded = await decodeAnyText(bytes)
   if (!decoded) return failed([diagnostic('invalid-encoding', '')])
+  // $LaTeX$ becomes equations with the parser, which loads just after the editor
+  await latexParserReady
   const diagnostics: MarkdownDiagnostic[] = []
   const frontmatter =
     // the blank lines after it belong to it, so a save keeps them exactly

@@ -4,7 +4,7 @@
      pipeline, rendered natively by the browser). Inserting rasterises the MathML
      to a transparent PNG for the picture pipeline. -->
 <script lang="ts" module>
-  import { latexToMathML } from '@gladoffice/math-latex'
+  import { latexToMathML } from '@gladoffice/math-latex/parse'
   import { latexErrorText } from '@gladoffice/ui/svelte/latex-error'
   import { MATH_STACK, mathPictureCss, useMathFont } from '@gladoffice/fonts'
 

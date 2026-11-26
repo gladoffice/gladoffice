@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { latexToOmml, ommlToLatex, ommlToMathML } from '../src/index'
+import { ommlToLatex, ommlToMathML } from '../src/index'
+import { latexToOmml } from '../src/parse'
 
 /** small Word-style OMML, written by hand the way Word writes it */
 const W_RPR =

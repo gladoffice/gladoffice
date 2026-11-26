@@ -7,13 +7,8 @@
  * @gladoffice/math-latex (docs/spec/equations.md); this module keeps the paragraph-level
  * helpers and re-exports them under their old names.
  */
-export {
-  LatexError,
-  latexToOmml,
-  ommlFragmentsOf,
-  ommlToLatex,
-  ommlToMathML,
-} from '@gladoffice/math-latex'
+export { LatexError, ommlFragmentsOf, ommlToLatex, ommlToMathML } from '@gladoffice/math-latex'
+export { latexToOmml } from '@gladoffice/math-latex/parse'
 
 /**
  * Alignment of a display equation (the first m:oMathParaPr/m:jc): left/right as given,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { format } from '@gladoffice/i18n'
-import { latexToOmml } from '@gladoffice/math-latex'
+import { latexToOmml } from '@gladoffice/math-latex/parse'
 import { latexErrorMessage, latexErrorsEn } from '../src/latex-errors/index'
 
 /** one formula for each LatexError code */

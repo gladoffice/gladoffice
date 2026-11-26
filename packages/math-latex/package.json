@@ -6,7 +6,8 @@
   "license": "Apache-2.0",
   "description": "Equations: LaTeX to OMML, OMML to LaTeX and OMML to MathML Core, shared by Docs, Slides, Sheets, the AI ops and the CLI",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./parse": "./src/parse.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

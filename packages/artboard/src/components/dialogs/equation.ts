@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Insert › Equation (docs/spec/editors.md, Equations): LaTeX through the Docs pipeline
 // (LaTeX → OMML → MathML), drawn by the browser and kept as a transparent picture.
-import { latexToMathML } from '@gladoffice/math-latex'
+import { latexToMathML } from '@gladoffice/math-latex/parse'
 import { MATH_STACK, mathPictureCss } from '@gladoffice/fonts'
 import { canvasAtTwice } from '../../utils/canvasAtTwice'
 

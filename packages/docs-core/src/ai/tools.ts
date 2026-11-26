@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { latexParserLoaded, latexParserReady } from '../editor/equation'
 import type { Editor } from '@tiptap/core'
 import { DocsHostUnavailableError } from '../host'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
@@ -123,6 +124,24 @@ export function executeTool(
   extras?: AiDocExtras,
   notes?: AiNotesAccess,
 ): ToolExecution | Promise<ToolExecution> {
+  // a formula needs the LaTeX parser, which loads just after the editor (equations.md)
+  if (!latexParserLoaded() && JSON.stringify(call.input ?? '').includes('formula'))
+    return latexParserReady.then(() =>
+      executeTool(
+        editor,
+        call,
+        numIds,
+        track,
+        signal,
+        frozen,
+        comments,
+        hf,
+        writer,
+        pageSetup,
+        extras,
+        notes,
+      ),
+    )
   // a DESIGN.md as the theme: the host's import, its parser loaded on use (stylepick.md 8.1)
   if (call.name === 'apply_ops' && hasDesignMdOp(call.input.ops))
     return importDesignMdOps(call.input, extras?.design).then(

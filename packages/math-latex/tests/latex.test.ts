@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { LatexError, latexToMathML, latexToOmml } from '../src/index'
+import { LatexError } from '../src/index'
+import { latexToMathML, latexToOmml } from '../src/parse'
 
 const omml = (latex: string) => latexToOmml(latex)
 

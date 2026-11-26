@@ -15,7 +15,7 @@ import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/p
 import { keymap } from '@tiptap/pm/keymap'
 import { closeHistory } from '@tiptap/pm/history'
 import { autocorrectEnabled, type AutocorrectRule } from '../autocorrect-pref'
-import { inlineEquationNodeJson } from './equation'
+import { inlineEquationNodeJson, latexParserLoaded } from './equation'
 
 export interface AutocorrectListHooks {
   /** numId for a typed "- " / "* " bullet (document definition or a new one) */
@@ -291,7 +291,8 @@ const latexMath: Rule = (ctx) => {
   if (ctx.text !== '$') return null
   const { state, $from } = ctx
   const mathType = state.schema.nodes.docInlineMath
-  if (!mathType || insideProtected($from)) return null
+  // the parser loads just after the editor; until then a $ is only a $
+  if (!mathType || insideProtected($from) || !latexParserLoaded()) return null
   const found = dollarMath(ctx.before)
   if (!found) return null
   const start = $from.start() + found.open

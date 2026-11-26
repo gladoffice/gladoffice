@@ -715,6 +715,7 @@
         "@gladoffice/docx-engine": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/markdown-docx": "*",
+        "@gladoffice/math-latex": "*",
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-render": "*",

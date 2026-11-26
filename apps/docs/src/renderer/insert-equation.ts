@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import { latexToMathML } from '@gladoffice/math-latex'
+import { latexToMathML } from '@gladoffice/math-latex/parse'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { equationBlockJson, inlineEquationNodeJson } from '@gladoffice/docs-core/editor/equation'
 /** Built-in equation library (the common preset set for the "Insert Equation" dropdown) */
