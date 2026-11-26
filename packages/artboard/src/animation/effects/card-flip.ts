@@ -11,7 +11,9 @@ export const cardFlip: MotionEffect = {
   params: { axis: 'y', from: 90, depth: 4 },
   keyframes: ({ box, params }) => {
     const turn = params.axis === 'x' ? 'rx' : 'ry'
-    const pz = Math.round(Number(params.depth) * Math.max(box.width, box.height, 1))
+    // a multiple of the card's size (4 when the parameter is not a positive number)
+    const depth = Number(params.depth)
+    const pz = Math.round((depth > 0 ? depth : 4) * Math.max(box.width, box.height, 1))
     return [
       { o: 0, [turn]: Number(params.from) || 90, pz, opacity: 0 },
       { o: 0.3, opacity: 1 },

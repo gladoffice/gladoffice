@@ -2963,7 +2963,13 @@ export default {
   'Company|document properties': '会社名',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'より新しいバージョンのGladOfficeが必要',
-  'Change effect': 'Change effect',
-  Hinge: 'Hinge',
-  '3D turn': '3D turn',
+  'Change effect': 'エフェクトを変更',
+  Hinge: '回転の支点',
+  '3D turn': '3D回転',
+  'Insert light field': '光の軌跡を挿入',
+  Ribbons: 'リボン',
+  Vortex: '渦巻き',
+  Tunnel: 'トンネル',
+  Orbit: '軌道',
+  Dust: '光の粒',
 } satisfies Record<MessageKey, string>

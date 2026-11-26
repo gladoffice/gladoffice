@@ -102,7 +102,7 @@ export default {
     'lancer depuis le début, depuis la diapo actuelle, diaporama personnalisé, démarrer le diaporama, f5',
   'panel.tab.templates': 'modèles, galerie de modèles, thèmes prédéfinis, point de départ',
   'panel.tab.elements':
-    'insérer des éléments, formes, lignes, flèches, tableaux, grille, icônes, symboles, code qr, graphiques, smartart, diagrammes, équations, vidéo, audio, musique de fond, effets sonores, capture d’écran vidéo, banque d’images, illustrations, bibliothèque svg, zoom de diapositive, zoom de section, zoom de résumé, contrôles de formulaire, résultat calculé',
+    'insérer des éléments, formes, lignes, flèches, tableaux, grille, icônes, symboles, code qr, graphiques, smartart, diagrammes, équations, vidéo, audio, musique de fond, effets sonores, capture d’écran vidéo, banque d’images, illustrations, bibliothèque svg, zoom de diapositive, zoom de section, zoom de résumé, contrôles de formulaire, résultat calculé, champ lumineux, lueur, lumière, lumière ambiante, fond de bannière principale',
   'panel.tab.text':
     'titre, sous-titre, corps de texte, paragraphe, typographie, numéro de diapositive, numéro de page, en-tête, pied de page, wordart, associations de polices',
   'panel.tab.uploads':

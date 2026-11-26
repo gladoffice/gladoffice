@@ -2999,7 +2999,13 @@ export default {
   'Company|document properties': 'Perusahaan',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Perlu versi GladOffice yang lebih baru',
-  'Change effect': 'Change effect',
-  Hinge: 'Hinge',
-  '3D turn': '3D turn',
+  'Change effect': 'Ganti efek',
+  Hinge: 'Titik putar',
+  '3D turn': 'Putaran 3D',
+  'Insert light field': 'Sisipkan jejak cahaya',
+  Ribbons: 'Pita',
+  Vortex: 'Pusaran',
+  Tunnel: 'Terowongan',
+  Orbit: 'Orbit',
+  Dust: 'Debu bercahaya',
 } satisfies Record<MessageKey, string>

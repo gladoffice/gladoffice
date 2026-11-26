@@ -2902,7 +2902,13 @@ export default {
   'Company|document properties': 'חברה',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'נדרשת גרסה חדשה יותר של GladOffice',
-  'Change effect': 'Change effect',
-  Hinge: 'Hinge',
-  '3D turn': '3D turn',
+  'Change effect': 'החלפת אפקט',
+  Hinge: 'נקודת סיבוב',
+  '3D turn': 'סיבוב תלת־ממדי',
+  'Insert light field': 'הוספת שדה אור',
+  Ribbons: 'סרטי אור',
+  Vortex: 'מערבולת',
+  Tunnel: 'מנהרה',
+  Orbit: 'מסלול הקפה',
+  Dust: 'אבק זוהר',
 } satisfies Record<MessageKey, string>

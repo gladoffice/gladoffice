@@ -2975,7 +2975,13 @@ export default {
   'Company|document properties': 'Společnost',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Vyžaduje novější verzi GladOffice',
-  'Change effect': 'Change effect',
-  Hinge: 'Hinge',
-  '3D turn': '3D turn',
+  'Change effect': 'Změnit efekt',
+  Hinge: 'Bod otáčení',
+  '3D turn': '3D otočení',
+  'Insert light field': 'Vložit světelné stopy',
+  Ribbons: 'Stuhy',
+  Vortex: 'Vír',
+  Tunnel: 'Tunel',
+  Orbit: 'Oběžná dráha',
+  Dust: 'Světelný prach',
 } satisfies Record<MessageKey, string>

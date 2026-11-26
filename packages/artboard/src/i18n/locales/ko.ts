@@ -2961,7 +2961,13 @@ export default {
   'Company|document properties': '회사',
   // Forward-compatible design elements
   'Needs a newer GladOffice': '더 최신 버전의 GladOffice 필요',
-  'Change effect': 'Change effect',
-  Hinge: 'Hinge',
-  '3D turn': '3D turn',
+  'Change effect': '효과 변경',
+  Hinge: '회전 기준점',
+  '3D turn': '3D 회전',
+  'Insert light field': '빛의 궤적 삽입',
+  Ribbons: '리본',
+  Vortex: '소용돌이',
+  Tunnel: '터널',
+  Orbit: '궤도',
+  Dust: '빛 입자',
 } satisfies Record<MessageKey, string>

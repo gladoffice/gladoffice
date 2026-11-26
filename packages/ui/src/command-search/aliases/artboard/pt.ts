@@ -98,7 +98,7 @@ export default {
   'panel.tab.templates':
     'biblioteca de modelos, galeria de layouts, modelos prontos, design predefinido',
   'panel.tab.elements':
-    'inserir elementos, formas, setas, tabela, grade, ícones, símbolos, código QR, gráficos, SmartArt, equação, incorporar, vídeo, áudio, música de fundo, efeitos sonoros, gravação de tela, banco de imagens, SVG, ilustrações, zoom de slide, zoom de seção, zoom de resumo, campos de formulário, resultado de cálculo',
+    'inserir elementos, formas, setas, tabela, grade, ícones, símbolos, código QR, gráficos, SmartArt, equação, incorporar, vídeo, áudio, música de fundo, efeitos sonoros, gravação de tela, banco de imagens, SVG, ilustrações, zoom de slide, zoom de seção, zoom de resumo, campos de formulário, resultado de cálculo, campo de luz, brilho, luz, luz ambiente, fundo da seção hero',
   'panel.tab.text':
     'inserir texto, título, subtítulo, corpo do texto, parágrafo, tipografia, número do slide, número da página, cabeçalho, rodapé, WordArt, pares de fontes',
   'panel.tab.uploads':

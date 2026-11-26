@@ -2926,7 +2926,13 @@ export default {
   'Company|document properties': 'บริษัท',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'ต้องใช้ GladOffice เวอร์ชันใหม่กว่า',
-  'Change effect': 'Change effect',
-  Hinge: 'Hinge',
-  '3D turn': '3D turn',
+  'Change effect': 'เปลี่ยนเอฟเฟกต์',
+  Hinge: 'จุดหมุน',
+  '3D turn': 'หมุน 3D',
+  'Insert light field': 'แทรกริ้วแสง',
+  Ribbons: 'ริบบิ้น',
+  Vortex: 'เกลียวแสง',
+  Tunnel: 'อุโมงค์',
+  Orbit: 'วงโคจร',
+  Dust: 'ละอองแสง',
 } satisfies Record<MessageKey, string>

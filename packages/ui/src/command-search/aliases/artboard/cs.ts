@@ -89,7 +89,7 @@ export default {
     'spustit od začátku, spustit od aktuálního snímku, vlastní prezentace, f5',
   'panel.tab.templates': 'knihovna šablon, předlohy, přednastavená rozložení, návrhy',
   'panel.tab.elements':
-    'vložit tvar, šipka, tabulka, ikona, qr kód, graf, diagram, rovnice, video, zvuk, hudba na pozadí, zvukové efekty, záznam obrazovky, fotobanka, ilustrace svg, formulářový prvek',
+    'vložit tvar, šipka, tabulka, ikona, qr kód, graf, diagram, rovnice, video, zvuk, hudba na pozadí, zvukové efekty, záznam obrazovky, fotobanka, ilustrace svg, formulářový prvek, světelné stopy, záře, světlo, okolní světlo, pozadí úvodní sekce',
   'panel.tab.text':
     'nadpis, podnadpis, text odstavce, typografie, číslo snímku, číslo stránky, záhlaví, zápatí, wordart',
   'panel.tab.uploads':
