@@ -10,7 +10,7 @@ import { findInkRuns, stripInkRuns } from './ink'
 import { isMetafileMime, isTiffMime, metafileToDataUrl, tiffToDataUrlAsync } from './image-decoders'
 import { displayMathAlign, ommlFragmentsOf, ommlToLatex, ommlToMathML } from './math'
 import { splitXmlChildren } from './generate'
-import { NOTE_PART_PATH, parseNotesXml, type NoteCharStyles } from './notes'
+import { NOTE_PART_PATH, noteSeparatorPara, parseNotesXml, type NoteCharStyles } from './notes'
 import { scanBody, type BodyElement } from './scan'
 import {
   hfReferenceRId,
@@ -380,6 +380,9 @@ export async function parseDocx(
   const removePersonalInfo = await parseRemovePersonalInfo(zip)
   const footnotes = await parseNotesPart(zip, 'footnote', styles)
   const endnotes = await parseNotesPart(zip, 'endnote', styles)
+  const footnoteSeparator = noteSeparatorPara(
+    (await zip.file(NOTE_PART_PATH.footnote)?.async('string')) ?? '',
+  )
   const sources = await parseSources(zip)
   // a damaged docProps/custom.xml must not keep the document from opening
   const zoteroDocumentData = await readZoteroDocumentData(zip).catch(() => '')
@@ -592,6 +595,7 @@ export async function parseDocx(
     removePersonalInfo,
     footnotes,
     endnotes,
+    ...(footnoteSeparator ? { footnoteSeparator } : {}),
     ...(footnoteProps ? { footnoteProps } : {}),
     ...(endnoteProps ? { endnoteProps } : {}),
     noteNumbers: Object.fromEntries(noteNumbers),
@@ -6162,6 +6166,7 @@ async function parseLayoutSettings(zip: JSZip): Promise<{
   compressPunctuation?: boolean
   adjustLineHeightInTable?: boolean
   indentNotNumberingTabStop?: boolean
+  splitPgBreakAndParaMark?: boolean
 }> {
   const file = zip.file('word/settings.xml')
   if (!file) return {}
@@ -6177,6 +6182,7 @@ async function parseLayoutSettings(zip: JSZip): Promise<{
     ...(xmlFlagOn(xml, 'w:doNotUseIndentAsNumberingTabStop')
       ? { indentNotNumberingTabStop: true }
       : {}),
+    ...(xmlFlagOn(xml, 'w:splitPgBreakAndParaMark') ? { splitPgBreakAndParaMark: true } : {}),
   }
 }
 
