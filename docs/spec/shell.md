@@ -2004,6 +2004,14 @@ is fetched once`.
       unmetered only, low priority, after 10 s idle, paused by user activity (`the idle
 preload fetches the on-use parts of open editors first`, `an editor's on-use files
 are prefetched for offline use and not part of its opening`).
+    - A worker script is an emitted file that the build puts on every list whose code
+      names it. One that an editor starts only on use is listed with its reason
+      (`workersOnUse` in its `kindBuild` entry) and is one of its on-use parts, never part
+      of its opening: the PowerPoint save worker of Slides and Design starts with the first
+      save of a .pptx, and the embedded-font worker when an opened deck has embedded fonts,
+      although the PowerPoint capability that names both is in their openings (2026-11-26:
+      Slides' modelled first open 8,425 → 6,596 ms; `a worker an editor starts on use is
+not part of its opening`, `tools/tests/check-web-build.test.mjs`).
     - Low priority, a few files at a time. Typing, clicking, scrolling or dragging, in
       the shell or in an editor's frame, restarts the 10 s; while it runs no further
       file starts. Opening an editor aborts the speculative fetches its opening does not

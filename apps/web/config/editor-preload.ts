@@ -6,12 +6,23 @@ import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './chunk-graph'
 import { chunksFor } from './bundle-files'
 import { editorSources } from './build-env'
-import { kindBuild, type AfterOpenRule, type KindBuild } from '../src/shell-registry'
+import {
+  kindBuild,
+  type AfterOpenRule,
+  type KindBuild,
+  type WorkerOnUseRule,
+} from '../src/shell-registry'
 
 /** each kind's likely parts after its opening (src/shell-registry.ts, `likelyAfterOpen`) */
 const likelyAfterOpen: Record<string, AfterOpenRule[]> = Object.fromEntries(
   Object.entries(kindBuild as Record<string, KindBuild>).flatMap(([kind, build]) =>
     build.likelyAfterOpen ? [[kind, build.likelyAfterOpen]] : [],
+  ),
+)
+/** each kind's worker scripts started on use (src/shell-registry.ts, `workersOnUse`) */
+const workersOnUse: Record<string, WorkerOnUseRule[]> = Object.fromEntries(
+  Object.entries(kindBuild as Record<string, KindBuild>).flatMap(([kind, build]) =>
+    build.workersOnUse ? [[kind, build.workersOnUse]] : [],
   ),
 )
 /** each kind's parts loaded on first use (src/shell-registry.ts, `onUseAfterOpen`) */
@@ -170,6 +181,17 @@ export function editorPreload(
         if (!files.includes(worker) && entry.code.includes(`"${worker.split('/').pop()}"`))
           files.push(worker)
     }
+  }
+  // A worker its editor starts only on use (`workersOnUse`, src/shell-registry.ts) leaves the
+  // opening for the on-use parts: the offline list keeps it.
+  for (const [kind, rules] of Object.entries(workersOnUse)) {
+    const onUse = (file: string) => rules.some(({ worker }) => worker.test(file))
+    for (const files of [openingAssets[kind]!, firstOpenAssets[kind]!])
+      for (const file of files.filter(onUse)) {
+        files.splice(files.indexOf(file), 1)
+        const parts = (onUseAssets[kind] ??= [])
+        if (!likelyAssets[kind]?.includes(file) && !parts.includes(file)) parts.push(file)
+      }
   }
   // A worker's own lazy chunks are emitted assets as well, named only in the worker's code.
   // Sheets' engine worker loads its CSV import, save plan and repair on first use, which
