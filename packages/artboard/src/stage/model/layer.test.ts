@@ -11,9 +11,12 @@ import type { ModelStage } from '../../types-stage'
 import { createDocument, createPage } from '../../utils/factory'
 import { setStageStop, stageOf, stageStops } from '../edit'
 import { stageTrack } from '../track'
-import { kind } from './index'
+import { loadStageKind } from '../load'
 import { poseKey } from './pose'
 import { refreshStagePosters } from './refresh'
+
+// the kind as the editor loads it: with its stale-poster redrawing (an export's runtime has none)
+const kind = await loadStageKind('model')
 
 const drawn = vi.hoisted(() => ({ count: 0 }))
 vi.mock('@gladoffice/scene3d-core/embed/draw', () => ({

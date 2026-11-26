@@ -23,6 +23,7 @@ import { mediabunnyWithoutNode } from './config/mediabunny-without-node'
 import { dracoGltfOnly } from './config/draco-gltf-only'
 import { webBoundary } from './config/web-boundary'
 import { captureWorkerGraph } from './config/capture-worker-graph'
+import { selfContainedWorkers, STAGE_RUNTIMES } from './config/self-contained-workers'
 import { retireServiceWorkerInDev } from './config/retire-service-worker-in-dev'
 import { productionPreviewHeaders } from './config/production-preview-headers'
 import { staticOutput } from './config/static-output'
@@ -183,7 +184,14 @@ export default defineConfig(({ command }) => ({
   },
   worker: {
     format: 'es',
-    plugins: () => [pdfResolve(), mediabunnyWithoutNode(), webBoundary(), captureWorkerGraph()],
+    plugins: () => [
+      pdfResolve(),
+      mediabunnyWithoutNode(),
+      webBoundary(),
+      // the stage runtimes of exported decks and websites are one file each
+      selfContainedWorkers(STAGE_RUNTIMES),
+      captureWorkerGraph(),
+    ],
   },
   build: {
     outDir,

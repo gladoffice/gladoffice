@@ -8,6 +8,15 @@ import type { Track } from '../track'
 import { poseAt } from './motion'
 import type { StageLive } from './live'
 
+/**
+ * The editor's redrawing of stale stop posters (`./refresh`), given by `loadStageKind`: an
+ * exported page's runtime never draws posters, so it carries none of the editor's code.
+ */
+let staleRefresh: ((stage: ModelStage, track: Track) => void) | null = null
+export function setStaleRefresh(refresh: (stage: ModelStage, track: Track) => void): void {
+  staleRefresh = refresh
+}
+
 const nearest = (track: Track, t: number) =>
   Math.min(Math.max(0, track.stops.length - 1), Math.max(0, Math.round(t)))
 
@@ -38,8 +47,7 @@ export function mountModelLayer(
   }
 
   const refresh = () => {
-    if (frame.mode === 'edit')
-      void import('./refresh').then((m) => m.refreshStagePosters(stage, track))
+    if (frame.mode === 'edit') staleRefresh?.(stage, track)
   }
 
   let live: StageLive | null = null

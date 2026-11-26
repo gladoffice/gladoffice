@@ -5,7 +5,14 @@ import type { StageKindModule } from './kind'
 
 const loaders: Record<StageKind, () => Promise<{ kind: StageKindModule }>> = {
   strip: () => import('./strip/index'),
-  model: () => import('./model/index'),
+  // the editor redraws stale posters; the exported runtime (site/model.ts) does not
+  model: () =>
+    Promise.all([import('./model/index'), import('./model/layer'), import('./model/refresh')]).then(
+      ([kind, layer, refresh]) => {
+        layer.setStaleRefresh((stage, track) => void refresh.refreshStagePosters(stage, track))
+        return kind
+      },
+    ),
   road: () => import('./road/index'),
 }
 
