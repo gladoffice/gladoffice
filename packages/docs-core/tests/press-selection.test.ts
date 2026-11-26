@@ -108,6 +108,8 @@ it('a focus no press caused writes the editor selection back to the page', () =>
   document.getSelection()!.collapse(second, 2)
   editor.view.dom.dispatchEvent(new FocusEvent('focus'))
   expect(pageSelection(editor)).toEqual([1, end])
+  // written where ProseMirror places it: in the text, not at the paragraph element
+  expect(document.getSelection()!.anchorNode?.nodeType).toBe(3) // a text node
   expect(editor.state.selection.from).toBe(1)
   expect(editor.state.selection.to).toBe(end)
 })
