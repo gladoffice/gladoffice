@@ -22,7 +22,7 @@ async function withTempo(clip: AudioClip): Promise<AudioClip> {
 }
 
 function add(clip: AudioClip): void {
-  if (!addAudioClip(clip)) toast(t('A video holds at most 64 audio clips.'))
+  if (!addAudioClip(clip)) toast(t(CLIP_REFUSALS['past-end']))
 }
 
 /**

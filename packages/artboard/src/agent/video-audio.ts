@@ -28,13 +28,13 @@ export async function libraryPieceAudio(
     import('@gladoffice/music/audio-encode'),
   ])
   const files = new LibraryFiles()
-  // the piece is fetched beside the catalog, not after it
+  // the piece is fetched beside its entry, not after it (a video score's from its shard)
   const stored = score ? decodeDataUrl(score) : null
-  const [catalog, text] = await Promise.all([
-    files.catalog(),
+  const [found, text] = await Promise.all([
+    files.find(id),
     stored ? new TextDecoder().decode(stored.bytes) : files.piece(id),
   ])
-  const meta = catalog.pieces.find((p) => p.id === id)
+  const meta = found?.piece
   if (!meta && !stored) throw new Error(`no music library piece "${id}"`)
   const doc = readMusicText(text)
   const player = new PreviewPlayer()

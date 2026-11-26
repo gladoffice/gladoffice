@@ -32,6 +32,7 @@ export default {
   styles: 'Estilos',
   allMusic: 'Todas as músicas',
   collection_classical: 'Obras-primas clássicas',
+  'collection_video-score': 'Video scores',
   'style_classical:baroque': 'Barroco (c. 1600–1750)',
   'style_classical:classical-era': 'Período clássico (c. 1750–1820)',
   'style_classical:romantic': 'Romantismo (c. 1820–1910)',

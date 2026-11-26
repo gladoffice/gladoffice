@@ -44,6 +44,7 @@
   },
   "devDependencies": {
     "@gladoffice/artboard": "*",
+    "@gladoffice/audio-core": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/stylepick": "*",

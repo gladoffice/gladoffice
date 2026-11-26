@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A video template's music on its way (docs/spec/video.md, 1, Templates with sound and
 // captions): from the moment the template is applied until its clips join the document (a
-// library piece rendered, a sound file fetched), the Music lane shows each clip at its place
+// library piece rendered), the Music lane shows each clip at its place
 // as loading, and an export waits for them. Light: in every first open, nothing but state.
 import type { ArtboardDocument, AudioClip } from '../types'
 

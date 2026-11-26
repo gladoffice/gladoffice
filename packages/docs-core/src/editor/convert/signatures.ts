@@ -45,6 +45,7 @@ export function normalizedRuns(runs: Run[]): unknown[] {
           r.refField ?? null,
           r.instrField ?? null,
           r.zoteroFieldPart ?? null,
+          r.fldCodeXml ?? null,
           r.fldBeginXml ?? null,
           r.fldDirty ?? null,
           r.sdtCheckboxXml ?? null,

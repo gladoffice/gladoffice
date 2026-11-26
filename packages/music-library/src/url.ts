@@ -43,7 +43,11 @@ type LibraryValues = Record<'style' | Exclude<ListFacet, 'tempo' | 'length'>, Se
 export function libraryValues(catalog: LibraryCatalog): LibraryValues {
   const styles = styleMap(catalog)
   const values: LibraryValues = {
-    style: new Set(catalog.styles.flatMap((s) => [s.id, s.group, ...(s.region ? [s.region] : [])])),
+    style: new Set([
+      ...catalog.styles.flatMap((s) => [s.id, s.group, ...(s.region ? [s.region] : [])]),
+      // a collection served in a shard is a left-column entry (Video scores)
+      ...(catalog.shards ?? []).map((shard) => shard.collection),
+    ]),
     mood: new Set(),
     use: new Set(),
     // the tags are in search.json, which loads later: the vocabulary's are known

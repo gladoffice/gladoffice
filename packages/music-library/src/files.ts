@@ -7,8 +7,14 @@
  * own `templates/`). Dev servers and unit tests read the package's own `library/` (a
  * `/@fs/` URL under a dev server). The one place a build turns a library file into a URL.
  */
-import type { LibraryCatalog, LibraryNames, LibrarySearchData, LibraryTerms } from './catalog'
-import { pieceFile } from './catalog'
+import type {
+  LibraryCatalog,
+  LibraryNames,
+  LibraryPiece,
+  LibrarySearchData,
+  LibraryTerms,
+} from './catalog'
+import { pieceFile, withShardSearch, withShards } from './catalog'
 
 // a variable, not a literal: the bundler must not resolve the folder as assets
 const PACKAGE_FILES = '../library/'
@@ -27,6 +33,10 @@ export function musicLibraryUrl(path: string): string {
 }
 
 export type Fetcher = (url: string) => Promise<Response>
+/** `shards`: the main files joined with the shards' (Served files, `video/`) */
+export interface Scope {
+  shards?: boolean
+}
 
 /** What the library reads; tests and the agent tools may give their own fetch. */
 export class LibraryFiles {
@@ -47,15 +57,68 @@ export class LibraryFiles {
     return request
   }
 
-  catalog(): Promise<LibraryCatalog> {
-    return this.json('catalog.json')
+  /** the shards' own catalogues, those the main catalogue names */
+  private shards(): Promise<{ path: string; catalog: LibraryCatalog }[]> {
+    return this.catalog().then((main) =>
+      Promise.all(
+        (main.shards ?? []).map(async ({ path }) => ({
+          path,
+          catalog: await this.json<LibraryCatalog>(`${path}catalog.json`),
+        })),
+      ),
+    )
   }
-  search(): Promise<LibrarySearchData> {
-    return this.json('search.json')
+
+  /** `catalog.json`; with `shards`, joined with the shards' (Served files, Lookup by id) */
+  catalog(scope: Scope = {}): Promise<LibraryCatalog> {
+    if (!scope.shards) return this.json('catalog.json')
+    return Promise.all([this.catalog(), this.shards()]).then(([main, shards]) =>
+      withShards(
+        main,
+        shards.map((shard) => shard.catalog),
+      ),
+    )
+  }
+  search(scope: Scope = {}): Promise<LibrarySearchData> {
+    const main = this.json<LibrarySearchData>('search.json')
+    if (!scope.shards) return main
+    return Promise.all([
+      main,
+      this.shards().then((shards) =>
+        Promise.all(shards.map(({ path }) => this.json<LibrarySearchData>(`${path}search.json`))),
+      ),
+    ]).then(([data, shards]) => withShardSearch(data, shards))
   }
   /** names and descriptions in `lang`, or null when the library has none in it */
-  names(lang: string, langs: readonly string[]): Promise<LibraryNames | null> {
-    return langs.includes(lang) ? this.json(`i18n/${lang}.json`) : Promise.resolve(null)
+  async names(
+    lang: string,
+    langs: readonly string[],
+    scope: Scope = {},
+  ): Promise<LibraryNames | null> {
+    const file = (path: string, has: readonly string[]) =>
+      has.includes(lang) ? this.json<LibraryNames>(`${path}i18n/${lang}.json`) : null
+    const main = await file('', scope.shards ? (await this.catalog()).nameLangs : langs)
+    if (!scope.shards) return main
+    const own = await Promise.all(
+      (await this.shards()).map(({ path, catalog }) => file(path, catalog.nameLangs)),
+    )
+    const all = [main, ...own].filter((names) => names !== null)
+    return all.length
+      ? { license: all[0]!.license, pieces: Object.assign({}, ...all.map((n) => n.pieces)) }
+      : null
+  }
+  /**
+   * The one lookup of a piece id (Served files, Lookup by id): its entry and the catalogue
+   * it is in, the main one first, the shards' only when the id is not there.
+   */
+  async find(id: string): Promise<{ catalog: LibraryCatalog; piece: LibraryPiece } | undefined> {
+    const main = await this.catalog()
+    const piece = main.pieces.find((entry) => entry.id === id)
+    if (piece) return { catalog: main, piece }
+    if (!main.shards?.length) return undefined
+    const all = await this.catalog({ shards: true })
+    const found = all.pieces.find((entry) => entry.id === id)
+    return found && { catalog: all, piece: found }
   }
   /** a language's search words and tag labels, or null when the library has none in it */
   terms(lang: string): Promise<LibraryTerms | null> {

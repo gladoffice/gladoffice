@@ -19,7 +19,7 @@ import { uid } from '../../utils/id'
 import {
   clampSceneLength,
   clampTime,
-  MAX_CLIPS,
+  CLIPS_GUARD,
   sanitizeMediaClip,
   sceneLength,
   VIDEO_MAX,
@@ -364,7 +364,7 @@ export function compositionDocument(m: MeasuredComposition): {
     // a sound played faster or slower is an audio element, which keeps its rate (video.md, 11)
     const rated = n.media?.rate !== undefined && n.media.rate !== 1
     if (n.kind === 'audio' && !rated) {
-      if (!n.src || audio.length >= MAX_CLIPS) continue
+      if (!n.src || audio.length >= CLIPS_GUARD) continue
       const start = n.time?.start ?? 0
       const duration = Math.max(100, (n.time?.duration ?? length - start) || 100)
       audio.push({
@@ -498,7 +498,7 @@ export function compositionDocument(m: MeasuredComposition): {
 /**
  * `doc` with an imported composition's scene added after page `after` (one change): its
  * elements fitted to the document's size, its audio clips moved to the scene's start on
- * the video's clock (at most 64 clips in all)
+ * the video's clock (the first 10,000 clips in all: CLIPS_GUARD)
  */
 export function withImportedScene(
   doc: ArtboardDocument,
@@ -521,7 +521,7 @@ export function withImportedScene(
   const at = Math.min(Math.max(-1, after), doc.pages.length - 1) + 1
   const start = doc.pages.slice(0, at).reduce((sum, p) => sum + sceneLength(p), 0)
   const clips = (imported.audio ?? []).map((c) => ({ ...c, id: uid(), start: c.start + start }))
-  const audio = [...(doc.audio ?? []), ...clips].slice(0, MAX_CLIPS)
+  const audio = [...(doc.audio ?? []), ...clips].slice(0, CLIPS_GUARD)
   return {
     ...doc,
     pages: [...doc.pages.slice(0, at), scene, ...doc.pages.slice(at)],

@@ -29,6 +29,7 @@
 
 ### Added
 
+- Zotero, EndNote, Mendeley and Citavi citations (docs/spec/docs-citation-fields.md): `docs read --fields` lists each citation once with its whole result, `docs apply` edits keep every citation's field code and the plugin's document properties, and `docs check` gives the new note `plugin_citations` (how many, from which plugins; refresh them in Word).
 - `design apply` ops `addLightField` and `setLightField` take `field.speed` (0.25 to 4, default 1; `null` removes it in `setLightField`): how fast the light field's own clock runs, so its keys, flows and turns run faster or slower together; `design read` lists it when it is not 1. Card flip's `params.depth` (1-10, default 4: the perspective as a multiple of the card's longer side) is a plain animation param, named in `guide design animation`.
 - `sheet apply` (and `sheet write`) keep the result a workbook stores for a formula the local engine cannot compute (an engine error, a 3D reference, another workbook, a 1904 workbook, `DOLLAR`/`NUMBERSTRING`) instead of replacing it with an error or clearing it; the new warnings `stored_value_kept` and `stale_kept_value` (when the batch changed cells the formula reads) list those cells.
 - `design apply` takes `addModel3d` whatever the 3D switch says: the 3D model element is in Slides and Website & App in Alpha (docs/spec/slides-stage.md, 3.2).

@@ -12,24 +12,46 @@ export const LIBRARY_BUDGETS = {
   terms: 16 * 1024,
 }
 
-/** The budget of a file below `library/`, or undefined for a piece file. */
+/**
+ * The budget of a file below `library/`, or undefined for a piece file. A shard's files
+ * (`video/catalog.json`, `video/search.json`, `video/i18n/<lang>.json`) have the same ceilings.
+ */
 export function libraryBudget(path) {
-  if (path === 'catalog.json') return LIBRARY_BUDGETS.catalog
-  if (path === 'search.json') return LIBRARY_BUDGETS.search
-  if (/^i18n\/[\w-]+\.json$/.test(path)) return LIBRARY_BUDGETS.names
+  if (/^(?:[\w-]+\/)?catalog\.json$/.test(path)) return LIBRARY_BUDGETS.catalog
+  if (/^(?:[\w-]+\/)?search\.json$/.test(path)) return LIBRARY_BUDGETS.search
+  if (/^(?:[\w-]+\/)?i18n\/[\w-]+\.json$/.test(path)) return LIBRARY_BUDGETS.names
   if (/^terms\/[\w-]+\.json$/.test(path)) return LIBRARY_BUDGETS.terms
   return undefined
 }
 
 /**
+ * A library folder's catalogue: its piece ids, the shards' included, and the shards' folders
+ * (Served files, `video/`), or null when it has no catalogue. `read(path)` gives a file's
+ * JSON below the folder, or undefined when it is missing.
+ */
+export function libraryCatalogs(read) {
+  const main = read('catalog.json')
+  if (!main) return null
+  const shards = (main.shards ?? []).map((shard) => shard.path)
+  const pieces = [main, ...shards.map((path) => read(`${path}catalog.json`))].flatMap(
+    (catalog) => catalog?.pieces.map((piece) => piece.id) ?? [],
+  )
+  return { pieces, shards }
+}
+
+/**
  * What a build's music library folder lacks or carries over budget: `files` as
  * `{ path, brotli }` below it (Brotli measured for the index files only), `pieces` the
- * catalogue's piece ids, or null when it has no catalogue.
+ * catalogue's piece ids (the shards' too), or null when it has no catalogue, and `shards`
+ * the shards' folders the catalogue names.
  */
-export function musicLibraryErrors(files, pieces) {
+export function musicLibraryErrors(files, pieces, shards = []) {
   if (!pieces) return ['Missing the music library (catalog.json in dist-music/, or in music/ beside the template files)']
   const errors = []
   const present = new Set(files.map((file) => file.path))
+  for (const path of shards)
+    if (!present.has(`${path}catalog.json`))
+      errors.push(`The music library misses its shard ${path}catalog.json`)
   const missing = pieces.filter((id) => !present.has(`pieces/${id}.gladmusic`))
   if (missing.length)
     errors.push(`The music library misses ${missing.length} piece files, such as ${missing[0]}`)

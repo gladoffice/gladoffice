@@ -160,10 +160,10 @@ function setAudio(d: ArtboardDocument, next: Pick<ArtboardDocument, 'audio'>): v
 
 /**
  * add a clip to the document's audio lanes, fitted to the limits (clips.ts `addClip`);
- * false when the video is full (64 clips) or the clip starts at the 30-minute end
+ * false when the clip starts at the 30-minute end
  */
 export function addAudioClip(clip: AudioClip): boolean {
-  if (refusal(editor.doc, clip.start)) return false
+  if (refusal(clip.start)) return false
   editor.mapDocument((d) => setAudio(d, addClip(d, clip)))
   return true
 }
@@ -187,6 +187,27 @@ export function setAudioClip(id: string, patch: ClipPatch): void {
 /** remove a clip */
 export function removeAudioClip(id: string): void {
   editor.mapDocument((d) => setAudio(d, removeClip(d, id)))
+}
+
+/** change several clips in one undo step (a multi-selection's move or volume) */
+export function setAudioClips(patches: readonly (readonly [string, ClipPatch])[]): void {
+  editor.mapDocument((d) =>
+    setAudio(
+      d,
+      patches.reduce<ArtboardDocument>((doc, [id, patch]) => updateClip(doc, id, patch), d),
+    ),
+  )
+}
+
+/** remove several clips in one undo step */
+export function removeAudioClips(ids: Iterable<string>): void {
+  const drop = [...ids]
+  editor.mapDocument((d) =>
+    setAudio(
+      d,
+      drop.reduce<ArtboardDocument>((doc, id) => removeClip(doc, id), d),
+    ),
+  )
 }
 
 // ── captions (docs/spec/video.md, 10): each change one undo step, through captions.ts

@@ -32,6 +32,7 @@ export default {
   styles: 'Stijlen',
   allMusic: 'Alle muziek',
   collection_classical: 'Klassieke meesterwerken',
+  'collection_video-score': 'Video scores',
   'style_classical:baroque': 'Barok (ca. 1600–1750)',
   'style_classical:classical-era': 'Klassieke periode (ca. 1750–1820)',
   'style_classical:romantic': 'Romantiek (ca. 1820–1910)',

@@ -31,6 +31,13 @@ describe('gladformat', () => {
     ).toThrowError(MyError)
   })
 
+  it('a literal CR LF in text and attributes reads as XML end-of-line handling says', () => {
+    // XML 1.0 2.11: CR LF and a lone CR are a line feed; 3.3.3: a literal white-space
+    // character in an attribute value is a space. A character reference keeps its CR.
+    const x = parseXml('<a b="1\r\n2\r3\t4"><c>x\r\ny\rz &#13;</c></a>')
+    expect(serializeXml(x)).toBe('<a b="1 2 3 4"><c>x\ny\nz &#13;</c></a>')
+  })
+
   it('packs deterministically with the mimetype first and reads the ZIP back', () => {
     const files = new Map([
       ['b.txt', enc('b')],

@@ -10,7 +10,7 @@
     LibraryStyle,
     LibraryTerms,
   } from './catalog'
-  import { STYLE_GROUPS, withSearchTags } from './catalog'
+  import { SHARDS, STYLE_GROUPS, isShardPiece, withSearchTags } from './catalog'
   import { facetCounts, filterPieces, resolveStyles, type Facet, type Selection } from './facets'
   import { LibraryFiles } from './files'
   import type { ComposerNames } from './composers'
@@ -67,8 +67,13 @@
   const PAGE = 60
 
   let dialog = $state<HTMLDialogElement>()
-  /** `catalog.json` as served, without the pieces' tags */
+  /** `catalog.json` as served, without the pieces' tags; joined with the shards' once needed */
   let plain = $state.raw<LibraryCatalog | null>(null)
+  /** whether `plain` (and the search data and names that follow it) holds the shards' pieces */
+  let joined = $state(false)
+  let searchJoined = false
+  /** the shards could not be read: the view goes on with the main library */
+  let shardsFailed = $state(false)
   /** `search.json`: descriptions and tags (Served files) */
   let searchData = $state.raw<LibrarySearchData | null>(null)
   /** the catalogue, its pieces with their tags once `search.json` is in */
@@ -132,15 +137,20 @@
       if (current === lang) strings = loaded
     })
   })
+  // (the shards' names join them once the shards are in; until then the names stay)
+  let namesLang = ''
   $effect(() => {
     const current = lang
     const langs = plain?.nameLangs
-    if (!langs) return
-    names = null
+    const shards = joined
+    if (!langs || needShards) return
+    if (namesLang !== current) names = null
     void files
-      .names(current, langs)
+      .names(current, langs, { shards })
       .then((file) => {
-        if (current === lang) names = file?.pieces ?? null
+        if (current !== lang) return
+        names = file?.pieces ?? null
+        namesLang = current
       })
       .catch(() => undefined)
   })
@@ -164,10 +174,17 @@
   })
   // descriptions and tags load with the first search, the Games filter or a chosen tag
   $effect(() => {
-    if (searchData || !(query.trim() || openFacet === 'tag' || selection.tag.length)) return
+    const shards = joined
+    // the shards' search data comes with the main one once the shards are in
+    if ((searchData && searchJoined === shards) || needShards) return
+    if (!(query.trim() || openFacet === 'tag' || selection.tag.length)) return
     void files
-      .search()
-      .then((data) => (searchData = data))
+      .search({ shards })
+      .then((data) => {
+        if (shards !== joined) return
+        searchData = data
+        searchJoined = shards
+      })
       .catch(() => undefined)
   })
 
@@ -182,8 +199,13 @@
   const styles = $derived(new Map((catalog?.styles ?? []).map((style) => [style.id, style])))
   const styleName = (style: LibraryStyle | undefined, qualified = true) =>
     style ? shownStyle(strings, style, qualified ? (catalog?.styles ?? []) : []) : ''
-  const rowStyleName = (piece: LibraryPiece) =>
-    styleName(styles.get(piece.style), !scope || !!query.trim())
+  const rowStyleName = (piece: LibraryPiece) => {
+    const name = styleName(styles.get(piece.style), !scope || !!query.trim())
+    // a video score outside its own entry names its collection (Collections, Video scores)
+    return isShardPiece(piece) && scope !== piece.collection
+      ? t('stylePath', { category: t(`collection_${piece.collection!}`), style: name })
+      : name
+  }
   const valueLabel = (facet: Exclude<Facet, 'style' | 'collection'>, value: string): string => {
     if (facet === 'loop') return t('loopsOnly')
     if (facet === 'author') return value === 'not-ai' ? t('author_not-ai') : value
@@ -212,22 +234,56 @@
     const byId = new Map(catalog.pieces.map((piece) => [piece.id, piece]))
     return searchPieces(index, query).map((id) => byId.get(id)!)
   })
+  /** the left column's choice when it is a collection served in a shard (Video scores) */
+  const shardScope = $derived(scope && scope in SHARDS ? scope : null)
+  // browsing (no search) leaves a shard's pieces to their own entry (Collections, Video scores)
+  const browsed = $derived(index ? searched : searched.filter((piece) => !isShardPiece(piece)))
+  const listed = $derived(shardScope ? searched : browsed)
   const chosen = $derived<Selection>({
     ...selection,
-    ...(scope && catalog ? { style: resolveStyles(catalog, [scope]) } : {}),
+    ...(scope && catalog
+      ? shardScope
+        ? { collection: [shardScope] }
+        : { style: resolveStyles(catalog, [scope]) }
+      : {}),
   })
   const shown = $derived(
     catalog
-      ? sortPieces(catalog, filterPieces(catalog, chosen, searched), sort, lang, names, composers)
+      ? sortPieces(catalog, filterPieces(catalog, chosen, listed), sort, lang, names, composers)
       : [],
   )
   // the left column's counts follow the search and filters, not its own choice
   const unscoped = $derived<Selection>({ ...chosen, style: [], collection: [] })
   const styleCounts = $derived(
-    catalog ? facetCounts(catalog, unscoped, 'style', searched) : new Map(),
+    catalog ? facetCounts(catalog, unscoped, 'style', browsed) : new Map(),
   )
   const sum = (ids: string[]) => ids.reduce((total, id) => total + (styleCounts.get(id) ?? 0), 0)
   const filtered = $derived(Object.values(selection).some((values) => values.length))
+  /** the shards are needed: their entry is chosen, a search is typed or a filter chosen */
+  const needShards = $derived(
+    !!plain?.shards?.length &&
+      !joined &&
+      !shardsFailed &&
+      (!!shardScope || !!query.trim() || filtered),
+  )
+  $effect(() => {
+    if (!needShards) return
+    void files
+      .catalog({ shards: true })
+      .then((loaded) => {
+        plain = loaded
+        joined = true
+      })
+      // without the shards the main library still searches and names its pieces
+      .catch(() => (shardsFailed = true))
+  })
+  /** every piece of the library, the shards' too, before they load */
+  const total = $derived(
+    plain
+      ? plain.pieces.filter((piece) => !isShardPiece(piece)).length +
+          (plain.shards ?? []).reduce((n, shard) => n + shard.pieces, 0)
+      : 0,
+  )
 
   /** the left column's entries: All music, groups, regions inside World, styles */
   const nav = $derived.by(() => {
@@ -269,6 +325,19 @@
         })
       }
     }
+    // the collections served in shards, after Classical masterpieces (Video scores)
+    const shardCounts = facetCounts(catalog, unscoped, 'collection', searched)
+    const after = entries.findIndex((entry, i) => i > 0 && !entry.level && entry.id !== 'classical')
+    entries.splice(
+      after < 0 ? entries.length : after,
+      0,
+      ...(catalog.shards ?? []).map((shard) => ({
+        id: shard.collection as string,
+        label: t(`collection_${shard.collection}`),
+        level: 0,
+        count: joined ? (shardCounts.get(shard.collection) ?? 0) : shard.pieces,
+      })),
+    )
     return entries
   })
 
@@ -277,7 +346,7 @@
     facet: Exclude<Facet, 'style' | 'collection'>,
   ): { value: string; count: number }[] {
     if (!catalog) return []
-    const counts = facetCounts(catalog, chosen, facet, searched)
+    const counts = facetCounts(catalog, chosen, facet, listed)
     // the Games filter lists game scenes and genres; other tags come from searches and links
     if (facet === 'tag')
       for (const value of counts.keys()) if (!isGameTag(value)) counts.delete(value)
@@ -318,7 +387,8 @@
     sort,
   })
   const address = $derived(encodeLibraryView(view))
-  const known = $derived(plain ? libraryValues(plain) : undefined)
+  // an address's values are checked once the shards it needs are in
+  const known = $derived(plain && !needShards ? libraryValues(plain) : undefined)
   function applyView(next: LibraryView): void {
     query = next.q
     scope = next.style
@@ -490,7 +560,7 @@
         <span class="ml-count" aria-live="polite"
           >{t('pieceCount', {
             n: number.format(shown.length),
-            total: number.format(catalog.pieces.length),
+            total: number.format(total),
           })}</span
         >
       {/if}

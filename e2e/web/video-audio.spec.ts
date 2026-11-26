@@ -181,3 +181,28 @@ test.describe('Record', () => {
     await expect(voice.locator('[data-clip]')).toHaveAttribute('data-clip-start', '0')
   })
 })
+
+test('a box drag over the Sound effects lane and Delete remove those clips', async ({ page }) => {
+  const frame = await newVideo(page)
+  const sfx = lane(frame, 'sfx')
+  for (const n of [1, 2]) {
+    await sfx.locator('[data-add-clip]').click()
+    const menu = frame.locator('[data-add-clip-menu="sfx"]')
+    await menu.locator('[data-add-sound="whoosh"] [data-add-sound-choose]').click()
+    await expect(menu).toHaveCount(0)
+    await expect(sfx.locator('[data-clip]')).toHaveCount(n)
+  }
+  // from empty lane space right of the clips back over them (video.md, 3, Many clips)
+  const track = await sfx.locator('.lane-track').boundingBox()
+  if (!track) throw new Error('no Sound effects track')
+  const y = track.y + track.height / 2
+  await page.mouse.move(track.x + 600, y + 4)
+  await page.mouse.down()
+  await page.mouse.move(track.x + 300, y, { steps: 4 })
+  await page.mouse.move(track.x + 2, y - 4, { steps: 4 })
+  await page.mouse.up()
+  await expect(sfx.locator('[data-clip][aria-pressed="true"]')).toHaveCount(2)
+  await expect(frame.locator('[data-clip-count]')).toContainText('2')
+  await page.keyboard.press('Delete')
+  await expect(sfx.locator('[data-clip]')).toHaveCount(0)
+})

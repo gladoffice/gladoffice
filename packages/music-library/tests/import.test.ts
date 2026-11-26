@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The import's rules (docs/spec/music-library.md, Import) on small scores.
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   newScore,
@@ -22,8 +25,12 @@ import {
   renameDuplicates,
   secondsOf,
   bpmOf,
+  shardKept,
   styleEntry,
 } from '../scripts/import-core'
+import { readIndex, writeIndex } from '../scripts/library-files'
+import { libraryBudget } from '../scripts/budgets.mjs'
+import type { LibraryCatalog } from '../src/catalog'
 
 const quarter = (pitch: number | null): NoteEvent => ({ pitch, dur: { base: 4 } })
 
@@ -327,5 +334,170 @@ describe('import', () => {
       ['lofi-01', 'Song', 'Opus 5.5'],
     ])
     expect(authors).toEqual(['GPT 6.2 Astra max', 'Opus 5.5'])
+  })
+
+  it('import writes a video score into the shard and checks it against the main library and the shard', () => {
+    const video = {
+      ...meta,
+      id: 'video-score-001',
+      name: 'Opening Titles',
+      collection: 'video-score',
+    }
+    const good = text(score(otherTune, ['Dm', 'G', 'Em', 'A']))
+    expect(gateReason(ok, video, good)).toHaveProperty('doc')
+    expect(gateReason(ok, { ...video, collection: 'trailers' }, good)).toEqual({
+      reason: 'unknown collection trailers',
+    })
+    const lofi = { id: 'lofi', name: 'Lo-fi', group: 'background' }
+    const docs = new Map<string, MusicDoc>([
+      ['lofi-01', score(tune)],
+      ['video-score-001', score(otherTune, ['Dm', 'G', 'Em', 'A'], 'Opening Titles')],
+    ])
+    const entry = pieceEntry(docs.get('video-score-001')!, video, 1, 90)
+    expect(entry).toMatchObject({ id: 'video-score-001', style: 'lofi', collection: 'video-score' })
+    const index = {
+      catalog: {
+        authors: ['GPT 6.2 Astra max', 'GPT 6.2 Astra xhigh'],
+        styles: [styleEntry(lofi)],
+        pieces: [pieceEntry(docs.get('lofi-01')!, meta, 0, 100), entry],
+      },
+      descriptions: { 'lofi-01': 'A song.', 'video-score-001': 'Titles.' },
+    }
+    const author = 'GPT 6.2 Astra xhigh'
+    const added = (id: string, doc: MusicDoc, name = id) => ({
+      meta: { ...video, id, name, description: 'New.' },
+      doc,
+      author,
+    })
+    const definitions = new Map([['lofi', lofi]])
+    const result = addPieces(
+      index,
+      (id) => docs.get(id)!,
+      [
+        // too close to a main piece of its style, and to a video score of its style
+        added('video-score-002', score(tune.map((pitch) => pitch + 2))),
+        added(
+          'video-score-003',
+          score(
+            otherTune.map((pitch) => pitch - 3),
+            ['Dm', 'G', 'Em', 'A'],
+          ),
+        ),
+        added(
+          'video-score-004',
+          score(
+            [67, 64, 72, 60, 65, 69, 62, 71, 74, 67, 60, 64, 69, 65, 72, 62],
+            ['F', 'C', 'G7', 'C'],
+          ),
+          'Hop',
+        ),
+      ],
+      definitions,
+    )
+    expect(result.dropped.map((entry) => [entry.id, entry.like])).toEqual([
+      ['video-score-002', 'lofi-01'],
+      ['video-score-003', 'video-score-001'],
+    ])
+    expect(result.catalog.pieces.find((piece) => piece.id === 'video-score-004')).toMatchObject({
+      collection: 'video-score',
+    })
+    // a name the main library or the shard has is refused
+    for (const name of ['song', 'Opening titles '])
+      expect(() =>
+        addPieces(
+          index,
+          (id) => docs.get(id)!,
+          [
+            added(
+              'video-score-005',
+              score(
+                [67, 64, 72, 60, 65, 69, 62, 71, 74, 67, 60, 64, 69, 65, 72, 62],
+                ['Bb', 'Eb', 'F', 'Gm'],
+              ),
+              name,
+            ),
+          ],
+          definitions,
+        ),
+      ).toThrow(/is taken/)
+
+    // the shard's files beside the main ones, and read back as one library
+    const library = mkdtempSync(join(tmpdir(), 'gladoffice-shard-'))
+    try {
+      const sizes = writeIndex(result.catalog, result.descriptions, library)
+      const read = (path: string) => JSON.parse(readFileSync(join(library, path), 'utf8'))
+      const main = read('catalog.json') as LibraryCatalog
+      const shard = read('video/catalog.json') as LibraryCatalog
+      expect(main.pieces.map((piece) => piece.id)).toEqual(['lofi-01'])
+      expect(main.authors).toEqual(['GPT 6.2 Astra max'])
+      expect(main.shards).toEqual([{ collection: 'video-score', path: 'video/', pieces: 2 }])
+      expect(shard.pieces.map((piece) => piece.id)).toEqual(['video-score-004', 'video-score-001'])
+      expect(shard.authors).toEqual([author])
+      expect(shard.styles).toEqual([])
+      expect(Object.keys(read('search.json').descriptions)).toEqual(['lofi-01'])
+      expect(read('video/search.json').descriptions).toEqual({
+        'video-score-004': 'New.',
+        'video-score-001': 'Titles.',
+      })
+      expect(sizes.shards.map((s) => s.path)).toEqual(['video/'])
+      for (const path of ['video/catalog.json', 'video/search.json', 'video/i18n/fr.json'])
+        expect(libraryBudget(path), path).toBe(libraryBudget(path.slice('video/'.length)))
+      const back = readIndex(library)
+      expect(back.descriptions).toEqual(result.descriptions)
+      const byId = (c: Pick<LibraryCatalog, 'authors' | 'pieces'>) =>
+        Object.fromEntries(
+          c.pieces.map(({ tags: _, ...p }) => [p.id, { ...p, author: c.authors[p.author] }]),
+        )
+      expect(byId(back.catalog)).toEqual(byId(result.catalog))
+      // a library without video scores has no shard folder and no `shards`
+      writeIndex(
+        { ...result.catalog, pieces: result.catalog.pieces.filter((p) => !p.collection) },
+        result.descriptions,
+        library,
+      )
+      expect(read('catalog.json').shards).toBeUndefined()
+      expect(() => read('video/catalog.json')).toThrow()
+    } finally {
+      rmSync(library, { recursive: true, force: true })
+    }
+  })
+
+  it("a full import keeps the shard's pieces its jobs do not have", () => {
+    const lofi = { id: 'lofi', name: 'Lo-fi', group: 'background' }
+    const shardPiece = pieceEntry(
+      score(otherTune, undefined, 'Opening Titles'),
+      { ...meta, id: 'video-score-001', name: 'Opening Titles', collection: 'video-score' },
+      1,
+      90,
+    )
+    const index = {
+      catalog: {
+        authors: ['GPT 6.2 Astra max', 'GPT 6.2 Astra xhigh'],
+        styles: [styleEntry(lofi)],
+        pieces: [
+          pieceEntry(score(tune), meta, 0, 100),
+          shardPiece,
+          { ...shardPiece, id: 'video-score-002', name: 'Closing Titles' },
+        ],
+      },
+      descriptions: {
+        'lofi-01': 'A song.',
+        'video-score-001': 'Titles.',
+        'video-score-002': 'End.',
+      },
+    }
+    // the source has lofi-01 and video-score-002 again: only video-score-001 is kept as it is
+    const kept = shardKept(index, new Set(['lofi-01', 'video-score-002']))
+    expect(kept).toEqual([
+      { piece: shardPiece, author: 'GPT 6.2 Astra xhigh', description: 'Titles.' },
+    ])
+    // a kept piece's name is reserved: the source piece with it is renamed
+    const renames = renameDuplicates(
+      [{ id: 'lofi-07', name: 'opening titles' }],
+      kept.map(({ piece }) => piece.name),
+    )
+    expect(renames).toEqual([
+      { id: 'lofi-07', from: 'opening titles', to: expect.stringMatching(/^opening titles \w+$/) },
+    ])
   })
 })

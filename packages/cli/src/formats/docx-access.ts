@@ -302,7 +302,11 @@ export function listFields(doc: OpenDocument): FieldSummary[] {
       const ref = node.marks.find((m) => m.type.name === 'refField')
       const mark = instr ?? ref
       if (!mark) return true
-      if (prev && prev.end === pos && prev.mark.eq(mark)) {
+      // a citation's runs (docs-citation-fields.md) share a field id but not their part
+      const sameField =
+        prev?.mark.eq(mark) ||
+        (mark.attrs.fieldId != null && prev?.mark.attrs.fieldId === mark.attrs.fieldId)
+      if (prev && prev.end === pos && sameField) {
         prev.field.result += node.text ?? ''
         prev.end += node.nodeSize
         return true

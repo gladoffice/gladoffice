@@ -119,10 +119,11 @@ describe('track names after re-orchestration', () => {
       .split('\n')
       .filter((line) => /^\| [a-z0-9-]+-\d+ +\|/.test(line))
       .map((line) => line.split(/(?<!\\)\|/).map((cell) => cell.trim().replace(/\\\|/g, '|')))
-    expect(rows).toHaveLength(1088)
+    // 1,088 tracks in 657 pieces (2026-11-02), then 8 in 8 Video scores (2026-11-26)
+    expect(rows).toHaveLength(1096)
     const byPiece = new Map<string, string[][]>()
     for (const row of rows) byPiece.set(row[1]!, [...(byPiece.get(row[1]!) ?? []), row])
-    expect(byPiece.size).toBe(657)
+    expect(byPiece.size).toBe(665)
     for (const [id, renamed] of byPiece) {
       const text = readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`), 'utf8')
       // M1 (2026-11-19) replaced these pieces with new ones written at their final instruments:

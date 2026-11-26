@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { libraryPieces } from './library-pieces.mjs'
 import { VIDEO_CATEGORIES } from './validate-core.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -49,7 +50,7 @@ let options
 /** the checker's options: the library pieces' tempos and the template pictures' sizes */
 function checkOptions() {
   if (options) return options
-  const pieces = existsSync(CATALOG) ? JSON.parse(readFileSync(CATALOG, 'utf8')).pieces : []
+  const pieces = libraryPieces(CATALOG)
   /** @type {Record<string, { aspect?: number }>} */
   const pictures = existsSync(LIBRARY) ? JSON.parse(readFileSync(LIBRARY, 'utf8')).pictures : {}
   options = {
