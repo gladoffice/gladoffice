@@ -3839,12 +3839,16 @@
             "type": "string"
           },
           "dx": {
+            "maximum": 1000000,
+            "minimum": -1000000,
             "required": true,
             "type": "number",
             "unit": "px"
           },
           "h": {
-            "type": "number"
+            "maximum": 50000,
+            "type": "number",
+            "unit": "px"
           },
           "id": {
             "type": "string"
@@ -3887,9 +3891,13 @@
             "type": "string"
           },
           "w": {
-            "type": "number"
+            "maximum": 50000,
+            "type": "number",
+            "unit": "px"
           },
           "y": {
+            "maximum": 50000,
+            "minimum": -50000,
             "type": "number",
             "unit": "px"
           }
@@ -7094,18 +7102,22 @@
             ]
           },
           "dx": {
+            "maximum": 1000000,
+            "minimum": -1000000,
             "type": "number",
             "unit": "px"
           },
           "h": {
             "anyOf": [
               {
+                "maximum": 50000,
                 "type": "number"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "unit": "px"
           },
           "id": {
             "required": true,
@@ -7156,18 +7168,27 @@
           "w": {
             "anyOf": [
               {
+                "maximum": 50000,
                 "type": "number"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "unit": "px"
           },
           "y": {
-            "type": [
-              "number",
-              "null"
-            ]
+            "anyOf": [
+              {
+                "maximum": 50000,
+                "minimum": -50000,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
           }
         },
         "group": "stage"
@@ -7184,7 +7205,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "unit": "fraction"
           },
           "duration": {
             "anyOf": [
@@ -7250,26 +7272,37 @@
               {
                 "properties": {
                   "rx": {
+                    "maximum": 3600,
+                    "minimum": -3600,
                     "required": true,
                     "type": "number"
                   },
                   "ry": {
+                    "maximum": 3600,
+                    "minimum": -3600,
                     "required": true,
                     "type": "number"
                   },
                   "rz": {
+                    "maximum": 3600,
+                    "minimum": -3600,
                     "required": true,
                     "type": "number"
                   },
                   "size": {
+                    "maximum": 50000,
                     "required": true,
                     "type": "number"
                   },
                   "x": {
+                    "maximum": 50000,
+                    "minimum": -50000,
                     "required": true,
                     "type": "number"
                   },
                   "y": {
+                    "maximum": 50000,
+                    "minimum": -50000,
                     "required": true,
                     "type": "number"
                   }

@@ -11,7 +11,7 @@ import type { MaskPlan } from '../../animation/pieces'
 import type { BlendMode } from '../../animation/clip-shape'
 import { videoAt, type VideoPlan } from './plan'
 import { layerTint } from './tint'
-import { stageScene, type StageUnder } from './stage'
+import { stageScene, type StageUnder } from './stage-frames'
 import type { PlaneShot } from '../../stage/kind'
 
 /** a 2D affine matrix as canvas `setTransform(a, b, c, d, e, f)` takes it */

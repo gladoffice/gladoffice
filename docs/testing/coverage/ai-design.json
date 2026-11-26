@@ -649,6 +649,53 @@
       "note": "registered only for a video document (registerVideoOps)"
     },
     {
+      "id": "op.addStageItem",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/stage-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/stage-ops.test.ts › stage ops set the stage, its stops and items and undo as one step",
+        "packages/artboard/src/agent/stage-ops.test.ts › the ops refuse what the stage cannot hold"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.removeStageItem",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/stage-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/stage-ops.test.ts › stage ops set the stage, its stops and items and undo as one step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setStage",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/stage-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/stage-ops.test.ts › stage ops set the stage, its stops and items and undo as one step",
+        "packages/artboard/src/agent/stage-ops.test.ts › a website page's stage takes its sections as the stops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setStageItem",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/stage-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/stage-ops.test.ts › stage ops set the stage, its stops and items and undo as one step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setStageStop",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/stage-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/stage-ops.test.ts › stage ops set the stage, its stops and items and undo as one step"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setModel3dCamera",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/model3d-ops.ts",

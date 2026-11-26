@@ -42,7 +42,8 @@ const ALLOW = (
 describe('guide completeness', () => {
   it('every numeric op field documents its unit and range', async () => {
     const offenders = []
-    for (const domain of DOMAINS) offenders.push(...catalogOffenders(await loadCatalog(domain), ALLOW))
+    for (const domain of DOMAINS)
+      offenders.push(...catalogOffenders(await loadCatalog(domain), ALLOW))
     expect(offenders.length, offenderReport(offenders)).toBe(0)
   }, 120_000)
 
@@ -77,12 +78,18 @@ describe('guide completeness', () => {
               ),
             )
           } catch {
-            problems.push(`${domain} ${entry.op} example ${i + 1}: not JSON: ${example.slice(0, 80)}`)
+            problems.push(
+              `${domain} ${entry.op} example ${i + 1}: not JSON: ${example.slice(0, 80)}`,
+            )
             continue
           }
-          writeFileSync(join(dir, 'example.json'), JSON.stringify(Array.isArray(parsed) ? parsed : [parsed]))
+          writeFileSync(
+            join(dir, 'example.json'),
+            JSON.stringify(Array.isArray(parsed) ? parsed : [parsed]),
+          )
+          const file = fixture.groupFiles?.[entry.group ?? ''] ?? fixture.file
           const r = await cli(
-            [fixture.command, 'apply', fixture.file, '--ops', 'example.json', '--dry-run', '--json'],
+            [fixture.command, 'apply', file, '--ops', 'example.json', '--dry-run', '--json'],
             dir,
           )
           if (r.code !== 0) {
@@ -92,12 +99,15 @@ describe('guide completeness', () => {
               why = j.message + (j.detail?.failures ? ` ${JSON.stringify(j.detail.failures)}` : '')
             } catch {}
             problems.push(
-              `${domain} ${entry.op} example ${i + 1} (${fixture.command} apply ${fixture.file}): ${why.slice(0, 300)}`,
+              `${domain} ${entry.op} example ${i + 1} (${fixture.command} apply ${file}): ${why.slice(0, 300)}`,
             )
           }
         }
       }
     }
-    expect(problems.length, `${problems.length} guide example problems:\n${problems.join('\n')}`).toBe(0)
+    expect(
+      problems.length,
+      `${problems.length} guide example problems:\n${problems.join('\n')}`,
+    ).toBe(0)
   }, 600_000)
 })
