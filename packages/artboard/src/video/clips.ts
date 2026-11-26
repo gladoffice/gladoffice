@@ -7,17 +7,16 @@ import { isSfxId, sfxInfo, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { ArtboardDocument, AudioClip } from '../types'
 import { uid } from '../utils/id'
 import { forEachElement } from '../utils/pages'
-import { CLIP_MAX_BYTES, MAX_CLIPS, VIDEO_MAX, fitMix, fitTempo } from './model'
+import { CLIP_MAX_BYTES, VIDEO_MAX, fitMix, fitTempo } from './model'
 
 export type AudioLane = AudioClip['track']
 
-/** why a clip cannot be added: too large, one too many, not audio, no room before 30 minutes */
-export type ClipRefusal = 'too-big' | 'too-many' | 'not-audio' | 'past-end'
+/** why a clip cannot be added: too large, not audio, no room before 30 minutes */
+export type ClipRefusal = 'too-big' | 'not-audio' | 'past-end'
 
 /** what a refusal says (English; the caller translates it) */
 export const CLIP_REFUSALS: Record<ClipRefusal, string> = {
   'too-big': 'An audio clip can be at most 50 MB.',
-  'too-many': 'A video holds at most 64 audio clips.',
   'not-audio': 'This file is not audio that can be played.',
   'past-end': 'There is no room after the playhead: a video is at most 30 minutes long.',
 }
@@ -72,9 +71,8 @@ export function fitClip(clip: AudioClip): AudioClip {
   return out
 }
 
-/** why `doc` cannot take one more clip starting at `at`, or null when it can */
-export function refusal(doc: Pick<ArtboardDocument, 'audio'>, at: number): ClipRefusal | null {
-  if ((doc.audio?.length ?? 0) >= MAX_CLIPS) return 'too-many'
+/** why a clip cannot start at `at`, or null when it can */
+export function refusal(at: number): ClipRefusal | null {
   if (!(at < VIDEO_MAX - CLIP_MIN)) return 'past-end'
   return null
 }
@@ -104,7 +102,7 @@ function made(
   c: Omit<AudioClip, 'id' | 'start' | 'duration'> & { at: number; ms: number },
 ): ClipResult {
   const { at, ms, ...rest } = c
-  const reason = refusal(doc, Math.max(0, at))
+  const reason = refusal(Math.max(0, at))
   if (reason) return { ok: false, reason }
   return { ok: true, clip: fitClip({ id: uid(), ...rest, start: at, duration: ms }) }
 }
@@ -224,9 +222,9 @@ export function clipFromPiece(
   })
 }
 
-/** `doc` with `clip` added (fitted to the limits); `doc` itself past the 64th clip */
+/** `doc` with `clip` added (fitted to the limits); `doc` itself when it starts at the 30-minute end */
 export function addClip<D extends ArtboardDocument>(doc: D, clip: AudioClip): D {
-  if (refusal(doc, clip.start)) return doc
+  if (refusal(clip.start)) return doc
   return { ...doc, audio: [...(doc.audio ?? []), fitClip(clip)] }
 }
 

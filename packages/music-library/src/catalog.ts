@@ -6,9 +6,23 @@
 
 export const STYLE_GROUPS = ['classical', 'background', 'other', 'game', 'world'] as const
 export type StyleGroup = (typeof STYLE_GROUPS)[number]
-/** `classical` also identifies the public-domain imports for agent searches and Author. */
-export const COLLECTIONS = ['classical'] as const
+/**
+ * `classical` also identifies the public-domain imports for agent searches and Author;
+ * `video-score` the soundtracks of the video templates (Collections, Video scores).
+ */
+export const COLLECTIONS = ['classical', 'video-score'] as const
 export type Collection = (typeof COLLECTIONS)[number]
+/** The collections served in a shard of their own, each its folder below `library/`. */
+export const SHARDS: Partial<Record<Collection, string>> = { 'video-score': 'video/' }
+
+/** A shard the main catalogue names (Served files, `video/`). */
+export interface LibraryShardRef {
+  collection: Collection
+  /** its folder below `library/`, with a trailing slash */
+  path: string
+  /** how many pieces it holds */
+  pieces: number
+}
 
 export interface LibraryStyle {
   id: string
@@ -50,7 +64,10 @@ export interface LibraryPiece {
   meter: string
   /** the size of `pieces/<id>.gladmusic` */
   bytes: number
-  /** `classical`: a public-domain or CC0 classical import (Classical masterpieces) */
+  /**
+   * `classical`: a public-domain or CC0 classical import (Classical masterpieces);
+   * `video-score`: a soundtrack of the video templates, served in its shard (Video scores)
+   */
   collection?: Collection
   /** Worldwide public familiarity, 0–100; absent means 0 (generated originals). */
   popularity?: number
@@ -63,7 +80,9 @@ export interface LibraryCatalog {
   authors: string[]
   /** the languages with an `i18n/<lang>.json` of names and descriptions */
   nameLangs: string[]
-  /** in display order: by group, then region, then name */
+  /** the shards beside the main files; absent when there is none, and in a shard's own file */
+  shards?: LibraryShardRef[]
+  /** in display order: by group, then region, then name; empty in a shard's file */
   styles: LibraryStyle[]
   /** category display order: collections first, then style display order and English name */
   pieces: LibraryPiece[]
@@ -89,6 +108,39 @@ export function withSearchTags(
     pieces: catalog.pieces.map((piece) =>
       tags[piece.id] ? { ...piece, tags: tags[piece.id] } : piece,
     ),
+  }
+}
+
+/** A piece of a collection served in a shard. */
+export const isShardPiece = (piece: Pick<LibraryPiece, 'collection'>): boolean =>
+  !!piece.collection && piece.collection in SHARDS
+
+/** The main catalogue joined with its shards' (each shard's authors added after its own). */
+export function withShards(
+  main: LibraryCatalog,
+  shards: readonly Pick<LibraryCatalog, 'authors' | 'nameLangs' | 'pieces'>[],
+): LibraryCatalog {
+  const authors = [...main.authors]
+  const pieces = [...main.pieces]
+  for (const shard of shards)
+    for (const piece of shard.pieces) {
+      const name = shard.authors[piece.author]!
+      const at = authors.indexOf(name)
+      pieces.push({ ...piece, author: at >= 0 ? at : authors.push(name) - 1 })
+    }
+  const nameLangs = [...new Set([main.nameLangs, ...shards.map((s) => s.nameLangs)].flat())]
+  return { ...main, authors, nameLangs, pieces }
+}
+
+/** The main search data joined with its shards'. */
+export function withShardSearch(
+  main: LibrarySearchData,
+  shards: readonly LibrarySearchData[],
+): LibrarySearchData {
+  return {
+    license: main.license,
+    descriptions: Object.assign({}, main.descriptions, ...shards.map((s) => s.descriptions)),
+    tags: Object.assign({}, main.tags, ...shards.map((s) => s.tags)),
   }
 }
 

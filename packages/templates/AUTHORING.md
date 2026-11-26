@@ -801,6 +801,16 @@ phrase of 1-5 words at a time, a headline with a subline only on a living end ca
 turns in at least half the shots; cross, then land; never freeze the end. Recipes 23-27 build
 them.
 
+### Sound: library pieces and synthesized effects
+
+- **Music is a library piece, effects are clips** (owner decision, 2026-11-25;
+  docs/spec/template-semantics.md, Sound and captions). A template's music is one or more
+  `music` clips naming a music-library piece (`piece`, `src` `""`, with `offset`,
+  `duration`, `volume` and fades); a score written for this film joins the library first as
+  a video score. Each sound effect is its own `sfx` clip: a synthesized recipe (`synth`)
+  or a built-in sound id. Never an MP3, WAV or any other recorded audio file, and never one
+  pre-mixed track of music and effects: the validator refuses it.
+
 ### Timing: absolute starts on the beat
 
 - **`at` on every automatic step.** `at` is ms on the scene's clock at which the step starts

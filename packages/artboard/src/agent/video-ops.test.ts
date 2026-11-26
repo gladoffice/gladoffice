@@ -193,6 +193,17 @@ describe('video ops', () => {
     const one = describeDesign(video(), 1).video as { scenes: unknown[]; length: number }
     expect(one.scenes).toHaveLength(1)
     expect(one.length).toBe(9000)
+    // a synthesized clip shows its sound
+    const synth = { recipe: 'tick' as const, seed: 2, gainDb: -6 }
+    const withSynth = {
+      ...video(),
+      audio: [
+        { id: 't', track: 'sfx' as const, src: '', name: 'Tick', start: 0, duration: 40, synth },
+      ],
+    }
+    expect((describeDesign(withSynth).video as { audio: { sfx: unknown[] } }).audio.sfx).toEqual([
+      { id: 't', lane: 'sfx', name: 'Tick', start: 0, duration: 40, synth },
+    ])
     // a design shows no timeline
     expect(describeDesign(createDocument({ width: 100, height: 100 })).video).toBeUndefined()
   })

@@ -106,29 +106,6 @@ describe("a video template's library music", () => {
     expect(pieces(editor.doc)).toEqual(['jingle-b'])
   })
 
-  it("a template's sound file joins the apply with its bytes, fetched without the music library", async () => {
-    const url = 'https://tmpl0.test/img/reel.mp3'
-    const bytes = new Uint8Array([0x49, 0x44, 0x33, 4])
-    const fetchFile = vi.fn(async () => new Response(bytes))
-    vi.stubGlobal('fetch', fetchFile)
-    try {
-      const template = reel('a', 'unused')
-      template.audio = [{ id: 's', track: 'music', src: url, name: 'Score', start: 0, duration: 4000 }]
-      const music = templateMusicFor(editor.doc, template)
-      editor.mapDocument((d) => takeTemplate(d, template))
-      // no piece renderer: a piece would fail the test
-      await addTemplateMusic(music, { token: templateApplied(), base: editor.doc }, () =>
-        Promise.reject(new Error('the music library was asked')),
-      )
-      expect(fetchFile).toHaveBeenCalledWith(url)
-      expect(editor.doc.audio?.map((c) => c.src)).toEqual(['data:audio/mpeg;base64,SUQzBA=='])
-      editor.undo()
-      expect(editor.doc.audio ?? []).toEqual([])
-    } finally {
-      vi.unstubAllGlobals()
-    }
-  })
-
   it('joins after a sync without an undo step replaced the applied state', async () => {
     const done = apply(reel('a', 'jingle-a'))
     // text measured after the first draw: a new state, no undo step

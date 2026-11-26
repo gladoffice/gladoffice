@@ -1249,6 +1249,7 @@
       "version": "0.1.0",
       "devDependencies": {
         "@gladoffice/artboard": "*",
+        "@gladoffice/audio-core": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/stylepick": "*",

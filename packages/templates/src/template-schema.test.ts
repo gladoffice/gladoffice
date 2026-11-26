@@ -142,6 +142,7 @@ const AUDIO_KEYS = [
   'pieceStart',
   'duck',
   'rate',
+  'synth',
 ] as const
 const CUE_KEYS = ['id', 'start', 'end', 'text', 'words'] as const
 const CAPTION_STYLE_KEYS = [

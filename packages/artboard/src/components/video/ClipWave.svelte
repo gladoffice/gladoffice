@@ -15,7 +15,7 @@
 
   $effect(() => {
     let alive = true
-    void clipSamples(clip.src).then((s) => {
+    void clipSamples(clip).then((s) => {
       if (alive) samples = s
     })
     return () => {

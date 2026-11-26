@@ -88,15 +88,17 @@ test('Classical masterpieces filters every period and opens a ready-encoded scor
 }) => {
   const badge = page.locator('.create-slot:has(.create-card.music) .card-templates')
   await expect(badge).toHaveText(/^[\d,]+ pieces$/)
-  const total = (await badge.textContent())!.replace(/ pieces$/, '')
   await page
     .locator('.create-slot:has(.create-card.music)')
     .getByRole('button', { name: /pieces$/ })
     .click()
   const library = page.locator('dialog.music-library')
   const nav = library.locator('nav')
-  await nav.getByRole('link', { name: /^Classical masterpieces/ }).click()
   const count = library.locator('.ml-count')
+  // "N of M pieces": M counts the whole library, the video scores' shard too
+  await expect(count).toHaveText(/^[\d,]+ of [\d,]+ pieces$/)
+  const total = (await count.textContent())!.split(' of ')[1]!.replace(/ pieces$/, '')
+  await nav.getByRole('link', { name: /^Classical masterpieces/ }).click()
   await expect(count).toHaveText(`232 of ${total} pieces`)
   for (const [name, pieces] of [
     ['Baroque (c. 1600–1750)', 32],
@@ -198,7 +200,8 @@ test('the music library searches, filters, previews and opens a piece', async ({
   await expect(page).toHaveURL(/#\/music-library$/)
   const count = library.locator('.ml-count')
   await expect(count).toHaveText(/^1,\d{3} of 1,\d{3} pieces$/)
-  const total = (await count.textContent())!.split(' of ')[0]
+  // All music lists the main library (Home's count); "of" counts the video scores too
+  const [total, whole] = (await count.textContent())!.replace(/ pieces$/, '').split(' of ')
   expect(homeTotal).toBe(total)
   // the catalogue only, until a search
   expect(fetched.some((path) => path.endsWith('/music/catalog.json'))).toBe(true)
@@ -214,7 +217,7 @@ test('the music library searches, filters, previews and opens a piece', async ({
     .getByRole('link', { name: /^Classical masterpieces/ })
     .click()
   await expect(rows).toHaveCount(60)
-  await expect(count).toHaveText(`232 of ${total} pieces`)
+  await expect(count).toHaveText(`232 of ${whole} pieces`)
   await library
     .locator('nav')
     .getByRole('link', { name: /^All music/ })

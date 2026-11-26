@@ -23,7 +23,7 @@ export type { AssetBone, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } fr
 import type { AudioClip, Captions, MusicTrim } from './types-video'
 import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
-export type { AudioClip, CaptionCue, CaptionStyle, Captions, MusicTrim } from './types-video'
+export type * from './types-video'
 import type { LightFieldElement } from './types-lightfield'
 import type { Stage } from './types-stage'
 export type * from './types-lightfield'
@@ -1608,7 +1608,7 @@ export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc
   /** Custom Slide Shows: named runs of some of the slides, in an order of their own */
   customShows?: CustomShow[]
   kind?: DocKind
-  /** a video's audio clips, at most 64 (docs/spec/video.md, Audio tracks) */
+  /** a video's audio clips, any number (docs/spec/video.md, Audio tracks) */
   audio?: AudioClip[]
   /** a video's captions, at most 2000 cues (docs/spec/video.md, 10) */
   captions?: Captions

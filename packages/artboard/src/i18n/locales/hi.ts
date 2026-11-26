@@ -2692,7 +2692,6 @@ export default {
   'Replace the captions under the narration?': 'नैरेशन से ओवरलैप होने वाले कैप्शन बदलें?',
   'Narration could not be generated.': 'नैरेशन नहीं बनाया जा सका।',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'एक वीडियो में अधिकतम 64 ऑडियो क्लिप हो सकती हैं।',
   'Add scene': 'दृश्य जोड़ें',
   'Zoom timeline in': 'टाइमलाइन में ज़ूम इन',
   'Zoom timeline out': 'टाइमलाइन में ज़ूम आउट',
@@ -2868,6 +2867,7 @@ export default {
   'Choose from image library': 'इमेज लाइब्रेरी से चुनें',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'बोलते समय पृष्ठभूमि की आवाज़ घटाएँ',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': 'आवाज़ में कमी (dB)',
   'Attack (ms)': 'आवाज़ घटने का समय (ms)',
   'Release (ms)': 'आवाज़ बहाल होने का समय (ms)',

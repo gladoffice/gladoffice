@@ -6,6 +6,7 @@ import { renderSfx, type SfxId } from '../src/sfx/index'
 import { peakFrame } from '../src/sfx/measure'
 import { SFX_META } from '../src/sfx/meta'
 import { pitchHz, renderSynth, SYNTH_PARAM_NAMES, SYNTH_RECIPES } from '../src/sfx/synth'
+import { validSynthParams } from '../src/sfx/synth-check'
 import { hash32 } from '../src/synth/prng'
 import { META_RATE, soundMeta } from '../scripts/sfx-meta'
 
@@ -94,6 +95,32 @@ describe('insertSynth recipes', () => {
     // the op schema lists every name some recipe takes
     expect(SYNTH_PARAM_NAMES).toContain('noiseLevel')
     expect(new Set(SYNTH_PARAM_NAMES).size).toBe(SYNTH_PARAM_NAMES.length)
+  })
+
+  it('the synth check takes what renderSynth takes', () => {
+    const cases: [string, Record<string, unknown>][] = [
+      ['tone', {}],
+      ['tone', { freq: 'A4', toFreq: 220, curve: 'smooth', harmonics: [1, 0.5] }],
+      ['noise', { filter: 'low', q: 4 }],
+      ['pluck', { partials: [[1, 1, 0.2]] }],
+      ['bell', { ratios: [1, 2.7], amps: [1, 0.5] }],
+      ['impact', { noiseLevel: 2 }],
+      ['tick', { decay: 0.01 }],
+      ['tone', { frq: 400 }],
+      ['tone', { decay: 40 }],
+      ['noise', { filter: 'notch' }],
+      ['bell', { ratios: [1, 99] }],
+      ['pluck', { partials: [[1, 1]] }],
+      ['tone', { freq: 'H9' }],
+      ['tine', {}],
+    ]
+    for (const [recipe, params] of cases) {
+      const renders = errorOf(() => renderSynth(recipe, params, 8000)) === ''
+      expect(validSynthParams(recipe, params), `${recipe} ${JSON.stringify(params)}`).toBe(renders)
+    }
+    expect(validSynthParams('tone', undefined)).toBe(true)
+    expect(validSynthParams('tone', 'loud')).toBe(false)
+    expect(validSynthParams('tone', [1])).toBe(false)
   })
 
   it('a note name or MIDI string is a frequency', () => {

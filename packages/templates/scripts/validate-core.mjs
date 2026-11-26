@@ -15,8 +15,9 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { ASSET_LIMITS, checkAsset, loadAssets, soundFileProblems } from './assets-core.mjs'
-import { assetName, forEachPictureSource } from './picture-sources.mjs'
+import { ASSET_LIMITS, checkAsset, loadAssets } from './assets-core.mjs'
+import { libraryPieces } from './library-pieces.mjs'
+import { forEachPictureSource } from './picture-sources.mjs'
 import { readAliases, readIdMap, readLooks, readStyles } from './style-names.mjs'
 import { readOccasions } from './occasion-names.mjs'
 import { readUses } from './use-names.mjs'
@@ -375,6 +376,29 @@ export function colorSchemeProblems(t) {
 /** the gallery categories whose templates open as videos (docs/spec/video.md, 1, Templates) */
 export const VIDEO_CATEGORIES = ['video', 'mobile-video', 'social-story']
 const TRACKS = ['music', 'sfx', 'voice']
+/** no product limit on clips; this only stops a corrupt file (video.md, 1, Audio tracks) */
+const CLIP_GUARD = 10_000
+/** a recorded sound file in src: templates never carry one (owner decision, 2026-11-25) */
+const RECORDED = /^asset:.*\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i
+const RECIPES = ['tone', 'noise', 'pluck', 'bell', 'impact', 'tick']
+
+/**
+ * A synthesized sound's shape (`AudioClip.synth`): the recipe, `params` an object, `seed` a
+ * whole number ≥ 0, `gainDb` -60 to 12, `pan` -1 to 1. Each parameter's own range is checked
+ * by the catalogue test against music-core's recipe checks (`every synthesized effect of a
+ * template is a valid recipe`).
+ */
+function synthProblems(synth) {
+  if (!isObject(synth)) return ['a synth object']
+  const bad = []
+  if (!RECIPES.includes(synth.recipe)) bad.push(`a recipe of ${RECIPES.join(', ')}`)
+  if (synth.params !== undefined && !isObject(synth.params)) bad.push('params an object')
+  if (!(Number.isInteger(synth.seed) && synth.seed >= 0)) bad.push('seed a whole number ≥ 0')
+  if (!(finite(synth.gainDb) && synth.gainDb >= -60 && synth.gainDb <= 12)) bad.push('gainDb -60 to 12')
+  if (synth.pan !== undefined && !(finite(synth.pan) && synth.pan >= -1 && synth.pan <= 1))
+    bad.push('pan -1 to 1')
+  return bad
+}
 const finite = (v) => typeof v === 'number' && Number.isFinite(v)
 const nonNegative = (v) => finite(v) && v >= 0
 
@@ -388,17 +412,16 @@ function soundCatalog() {
   const catalog = join(root, 'music-library', 'library', 'catalog.json')
   return {
     SFX: new Set([...ids.matchAll(/\bid: '([a-z0-9-]+)'/g)].map((m) => m[1])),
-    PIECES: existsSync(catalog)
-      ? new Set(JSON.parse(readFileSync(catalog, 'utf8')).pieces.map((p) => p.id))
-      : null,
+    PIECES: existsSync(catalog) ? new Set(libraryPieces(catalog).map((p) => p.id)) : null,
   }
 }
 let sounds = null
 
 /**
  * A video template's sound and captions (template-semantics.md, Sound and captions): only on
- * the video categories; clips by a built-in sound's id, a library piece's id (`src` "") or
- * one sound file (`asset:<file>.mp3`), never bytes or another address; cues in order, not overlapping, at least 200 ms long.
+ * the video categories; clips by a built-in sound's id, a library piece's id (`src` "") or a
+ * synthesized recipe on the sfx lane (`synth`, `src` ""), never recorded audio, bytes or an
+ * address; cues in order, not overlapping, at least 200 ms long.
  */
 export function soundProblems(t, cat = {}) {
   const out = []
@@ -412,11 +435,10 @@ export function soundProblems(t, cat = {}) {
   const fonts = cat.FONTS
   sounds ??= soundCatalog()
   if (t.audio !== undefined) {
-    if (!Array.isArray(t.audio) || t.audio.length > 64)
-      out.push('audio must be an array of at most 64 clips')
+    if (!Array.isArray(t.audio) || t.audio.length > CLIP_GUARD)
+      out.push(`audio must be an array (at most ${CLIP_GUARD} clips, a guard against corrupt files)`)
     else {
       const ids = new Set()
-      let files = 0
       t.audio.forEach((c, i) => {
         const at = `audio[${i}]${isObject(c) && typeof c.id === 'string' ? ` "${c.id}"` : ''}`
         if (!isObject(c)) return void out.push(`${at} must be an object`)
@@ -432,16 +454,17 @@ export function soundProblems(t, cat = {}) {
         if (c.volume !== undefined && !(finite(c.volume) && c.volume >= 0 && c.volume <= 1))
           bad.push('volume 0 to 1')
         if (c.loop !== undefined && typeof c.loop !== 'boolean') bad.push('loop true or false')
-        const file = assetName(c.src)
-        if (c.piece !== undefined) {
+        if (typeof c.src === 'string' && RECORDED.test(c.src))
+          bad.push('no recorded audio (music is a library piece, effects synthesized or built in)')
+        else if (c.synth !== undefined) {
+          if (c.track !== 'sfx') bad.push('track sfx for a synthesized sound')
+          if (c.src !== '') bad.push('src "" with a synth')
+          if (c.piece !== undefined) bad.push('no piece with a synth')
+          bad.push(...synthProblems(c.synth))
+        } else if (c.piece !== undefined) {
           if (c.src !== '') bad.push('src "" with a piece (no bytes: the piece is rendered on use)')
           if (typeof c.piece !== 'string' || (sounds.PIECES && !sounds.PIECES.has(c.piece)))
             bad.push(`a music library piece id (unknown "${c.piece}")`)
-        } else if (file !== undefined) {
-          // the template's own sound, a file beside its pictures (Sound file)
-          files++
-          if (c.track !== 'music') bad.push('track music for a sound file')
-          bad.push(...soundFileProblems(file, cat.ASSETS))
         } else if (!sounds.SFX.has(c.src))
           bad.push(
             typeof c.src === 'string' && /^(data|asset|https?|blob):/i.test(c.src)
@@ -450,7 +473,6 @@ export function soundProblems(t, cat = {}) {
           )
         if (bad.length) out.push(`${at} needs ${bad.join(', ')}`)
       })
-      if (files > 1) out.push(`audio: at most one sound file a template (${files})`)
     }
   }
   const cap = t.captions
