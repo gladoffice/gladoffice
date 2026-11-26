@@ -325,6 +325,27 @@ export function noteLineHeightPx(
   return computeLineHeight(naturalH, style?.lineRule, style?.lineRawTwips, docGrid)
 }
 
+/**
+ * Height (px) of the footnote separator paragraph: Word reserves its line, in its own
+ * style (Normal when it names none) with its spacing, above the notes of every page.
+ * Undefined when the document declares no separator (FOOTNOTE_SEPARATOR_H applies).
+ */
+export function noteSeparatorPx(
+  parsed: NoteStyleSource & {
+    footnoteSeparator?: {
+      styleId?: string
+      spacing?: Parameters<typeof resolveNoteStyle>[2]
+    }
+  },
+  docGrid: DocGrid | undefined,
+): number | undefined {
+  const sep = parsed.footnoteSeparator
+  if (!sep) return undefined
+  const style = resolveNoteStyle(parsed, sep.styleId, sep.spacing)
+  const spacing = ((style.spaceBeforeTwips ?? 0) + (style.spaceAfterTwips ?? 0)) / 15
+  return noteLineHeightPx(docGrid, style) + spacing
+}
+
 /** noteLineHeightPx of the default (styleless, 10pt) note model */
 export function footnoteLineHeightPx(docGrid: DocGrid | undefined): number {
   return noteLineHeightPx(docGrid)

@@ -469,7 +469,7 @@ export function mountPagination(context: PaginationContext): () => void {
       const s = secList
         ? sliceWithLineSplit(
             blocks,
-            colGeomsFor(sectionGeoms(secList, hfHs!)),
+            colGeomsFor(sectionGeoms(secList, hfHs!), secList),
             flowH,
             factor,
             blockMetaOf,

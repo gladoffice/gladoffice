@@ -158,7 +158,9 @@ node tools/docs-fidelity/report.mjs s500 --worst 60
 `--help` lists every option. The ones that matter: `--url` (another build), `--workers N`
 (files at a time, each with its own Chromium; default 1), `--timeout S` (per file, default
 240), `--max-pages N` (pages compared per file, default 30; more are counted only),
-`--confidence high|medium|any`, `--images worst|all|none`, `--keep-work`, `--nice N`
+`--confidence high|medium|any`, `--images worst|all|none`, `--keep-work` (also keeps
+`ours-words.json`, our words with their page, and `page-debug.json`, the editor's
+`window.__pageDebug`, to find the first page where a long file parts from Word's), `--nice N`
 (default 10: the run and every child it starts, soffice and Chromium included, run niced).
 
 - **Resumable.** A file already in `results.jsonl` is skipped, so the same command carries on

@@ -102,6 +102,12 @@ Tests:
 - **A section without `w:type` starts a new page** (next page is the default), also when the
   sections before it hold no content and a continuous section sits between them: the
   block-less leading sections keep page 1 and the section opens page 2 (`fdo81380`).
+- **Page break, then the section break, in one paragraph.** With the compat setting
+  `w:splitPgBreakAndParaMark`, the paragraph mark after a trailing page break moves to the
+  next page. When that paragraph holds a next-page section break, the section ends on that
+  page, which stays blank, and the next section opens one page later (`Rec2013_023`: blank
+  page iv after the contents). Without the setting the page break and the section start
+  turn a single page (`testchartoleobjectembeddings`).
 
 Tests:
 
@@ -115,7 +121,10 @@ the text after it to the next column`, `from the last column the column break tu
 break with text on both sides as an inner cut, not a break after the paragraph`
 - `apps/docs/tests/pagination-section-starts.test.ts`: `a final section without a type after a
 continuous section starts a new page`, `continuous sections all the way keep the first content
-on page 1`
+on page 1`, `with splitPgBreakAndParaMark the paragraph mark takes a page of its own`,
+  `without the setting the break and the section start turn one page`
+- `packages/docx-engine/tests/split-page-break-mark.test.ts`: `the splitPgBreakAndParaMark
+compat flag is read from the settings`
 
 - **A paragraph that opens with a page break gets its page gap.** When its line holds tab runs
   bigger than its text (prison-population-*), the page turn falls in the few pixels above the
@@ -139,6 +148,18 @@ rows still gets its page gap`
 - **Place.** Footnotes sit inside the text area, at its bottom: the separator row and the
   entries end at the bottom margin line, on every page, the document's last page included.
   The separator is Word's: a black rule 2 in long (clamped to the column).
+- **Separator line.** A page with footnotes reserves the separator entry's paragraph
+  (`w:footnote w:type="separator"` in footnotes.xml) above them: one line in its style
+  (Normal when it names none) with its spacing, its direct `w:spacing` winning. Word writes
+  a single line without spacing (about 18 px in Calibri 11); a separator paragraph with no
+  properties takes Normal's line and space after (`use_of_force_technical_report`: 12 pt,
+  1.15 lines and 10 pt after, about 35 px). Without a separator entry the page reserves the
+  fixed 16 px strip. The drawn rule stays at the top of the notes; the rest of the
+  reservation is blank space above it.
+- **Empty notes.** A note whose paragraph holds no text and no number mark still takes its
+  line (and its spacing) at the page bottom, as in Word; it is reserved and drawn like any
+  other entry (`tdf90810short`: the line moves the last empty body paragraph of page 1 to
+  page 2).
 - **Tracked deletions.** A note whose text is a tracked deletion (`w:delText`, its reference
   deleted with it) is not an empty entry: its text is shown struck through, as Word's
   markup view does; the note's editable text holds the live text only.
@@ -154,7 +175,14 @@ Tests:
   `the note style's hanging indent is resolved`,
   `a direct note indent wins over the style`,
   `a note style without a font takes the document default font`
-- `apps/docs/tests/note-indent.test.ts`: `a note entry draws its hanging indent`
+- `packages/docx-engine/tests/note-separator.test.ts`: `the separator paragraph keeps its
+style and direct spacing`, `a separator paragraph without properties takes Normal`
+- `packages/docs-core/tests/note-style.test.ts`: `the separator line is sized by its
+paragraph: Normal with its spacing, or its direct spacing`
+- `apps/docs/tests/footnote-separator.test.ts`: `the page reserves the separator line of the
+document, not a fixed strip`
+- `apps/docs/tests/note-indent.test.ts`: `a note entry draws its hanging indent`,
+  `an empty note entry keeps its line`
 - `apps/docs/tests/last-page-footnotes.test.ts`:
   `the last page's footnote area ends at the bottom margin line`,
   `the anchored footnote area draws each entry in its own style`
@@ -306,6 +334,22 @@ Tests:
 - `apps/docs/tests/track-changes-views-css.test.ts`: `the final views hide deleted paragraphs
   and show inserted ones as plain text`, `a paragraph whose mark is deleted runs on into the
   next one in the final views`
+
+## 11. Table of contents entries
+
+- **Indent.** A TOC entry whose level style (`TOC1`…`TOC9`, or one named `toc N`) is defined
+  in the document indents by that style's own `w:ind` only. The em ladder of the renderer
+  (1.5em per level) stands in for Word's built-in TOC styles when the document does not
+  define them; it is never added on top of a defined style's indent
+  (`correctional_services_race_and_identity_based_data_analyses_`: level 3 drew 32 px +
+  3em, the contents grew one page).
+- **Leader.** A title that reaches the page number keeps its line with no leader dots, as
+  in Word; the dots take only the space left between the title and the number.
+
+Tests:
+
+- `apps/docs/tests/doc-style-css-char-format.test.ts`: `a defined TOC style indents by its
+own w:ind, without the level ladder`
 
 ## Budgets
 

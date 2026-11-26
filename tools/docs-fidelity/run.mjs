@@ -316,6 +316,15 @@ async function processFile(row, worker, signal) {
         signal,
       })
       lap('capture', t)
+      // the words per page and the pagination pass (window.__pageDebug), to find where
+      // a long file first parts from Word's pages
+      if (args['keep-work']) {
+        writeFileSync(join(work, 'ours-words.json'), JSON.stringify(ours.words))
+        const debug = await session.frame
+          .evaluate(() => JSON.stringify(window.__pageDebug ?? null))
+          .catch(() => 'null')
+        writeFileSync(join(work, 'page-debug.json'), debug)
+      }
       result.ourPages = ours.statusPages ?? ours.pages
       if (ours.statusPages !== null && ours.statusPages !== ours.pages)
         result.pageFrames = ours.pages

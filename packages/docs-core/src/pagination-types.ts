@@ -314,6 +314,13 @@ export interface SectionGeom {
    *  contentHeight is the page's side-margin width (fill extent) and
    *  contentWidth the body height (line length) */
   vertical?: TextFlowDirection
+  /** the footnote separator line a page with notes reserves (px, noteSeparatorPx);
+   *  FOOTNOTE_SEPARATOR_H when absent */
+  noteSepPx?: number
+  /** the previous section's break paragraph ends in a page break whose mark moves on
+   *  (settings w:splitPgBreakAndParaMark): that mark ends the previous section on a page
+   *  of its own, so this section opens one page later (closingBreakMarks) */
+  markPageBefore?: boolean
 }
 
 /** A split declared-height row needs its DOM stretched: target total height for the row */

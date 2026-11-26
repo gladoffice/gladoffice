@@ -112,6 +112,20 @@ export function parseNotesXml(xml: string, kind: NoteKind, styles?: NoteCharStyl
   })
 }
 
+/**
+ * The footnote separator entry's paragraph (w:type="separator"): its style and direct
+ * spacing size the line Word reserves above the notes. Undefined without a separator.
+ */
+export function noteSeparatorPara(
+  xml: string,
+): { styleId?: string; spacing?: NoteInfo['spacing'] } | undefined {
+  const entry = /<w:footnote\b[^>]*w:type="separator"[^>]*>([\s\S]*?)<\/w:footnote>/.exec(xml)?.[1]
+  if (entry === undefined) return undefined
+  const styleId = /<w:pStyle w:val="([^"]+)"/.exec(entry)?.[1]
+  const spacing = noteDirectSpacing(entry)
+  return { ...(styleId ? { styleId } : {}), ...(spacing ? { spacing } : {}) }
+}
+
 /** direct w:spacing attrs of the first note paragraph (they override the style chain) */
 function noteDirectSpacing(entryXml: string): NoteInfo['spacing'] {
   const pPr = /<w:pPr>[\s\S]*?<\/w:pPr>/.exec(entryXml)?.[0]

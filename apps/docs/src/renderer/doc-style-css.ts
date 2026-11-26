@@ -1100,17 +1100,15 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     rules.push(`.doc-page ${s}.ctx-sp:has(+ ${s}) { margin-bottom:0 !important }`)
     rules.push(`.doc-page ${s} + ${s}.ctx-sp { margin-top:0 !important }`)
   }
-  // a defined Hyperlink character style paints its links (colour, underline or
-  // none); the .doc-link default only stands in when the document has none.
-  // Word's print layout hides that style's colour and underline on TOC field
-  // entries (TOC \h wraps them in w:hyperlink with the style): the entry keeps
-  // the TOC paragraph's ink while the style's face/size still apply.
-  const tocScopes = [
-    '.doc-toc-line',
-    ...[...parsed.styles.values()]
-      .filter((s) => s.type === 'paragraph' && tocLevelOf(s.styleId, parsed.styles) !== null)
-      .map((s) => `[data-style="${CSS.escape(s.styleId)}"]`),
-  ].join(',')
+  // a defined TOC style indents by its own w:ind (margin rule above), not the em ladder too
+  const tocStyles = [...parsed.styles.values()]
+    .filter((s) => s.type === 'paragraph' && tocLevelOf(s.styleId, parsed.styles) !== null)
+    .map((s) => `[data-style="${CSS.escape(s.styleId)}"]`)
+  const ladderOff = `.doc-toc-line > span:first-child { padding-left:0 }`
+  if (tocStyles.length > 0) rules.push(`.doc-page :is(${tocStyles.join(',')}) ${ladderOff}`)
+  // a defined Hyperlink character style paints its links (.doc-link stands in without one);
+  // Word's print layout hides its colour and underline on TOC (\h) entries.
+  const tocScopes = ['.doc-toc-line', ...tocStyles].join(',')
   for (const info of parsed.styles.values()) {
     if (info.type !== 'character' || !isHyperlinkStyle(info)) continue
     const h = `[data-style="${CSS.escape(info.styleId)}"]`

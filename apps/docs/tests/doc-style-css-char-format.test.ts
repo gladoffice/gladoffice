@@ -83,6 +83,23 @@ describe('docStyleCss character formatting from styles.xml', () => {
     expect(css).not.toContain('[data-style="Body"]) [data-style="a3"]')
   })
 
+  // a TOC level style the document defines indents through its own w:ind (the style margin);
+  // the 1.5em level ladder only stands in for Word's built-in TOC styles
+  it('a defined TOC style indents by its own w:ind, without the level ladder', () => {
+    const styles = new Map<string, StyleInfo>()
+    styles.set('TOC3', {
+      styleId: 'TOC3',
+      name: 'toc 3',
+      type: 'paragraph',
+      display: { indentLeftTwips: 480 },
+    } as StyleInfo)
+    const css = docStyleCss({ styles, docDefaults: {}, blocks: [] } as unknown as ParsedDocFull)
+    expect(css).toContain('[data-style="TOC3"]:not(')
+    expect(css).toContain(
+      '.doc-page :is([data-style="TOC3"]) .doc-toc-line > span:first-child { padding-left:0 }',
+    )
+  })
+
   it('applies header-row caps and font to the first row and the leading tblHeader rows', () => {
     const tableDisplay: TableStyleDisplay = {
       firstRow: { caps: 'all', color: '4F81BD', fontAscii: 'Cambria', charSpacingTwips: 20 },

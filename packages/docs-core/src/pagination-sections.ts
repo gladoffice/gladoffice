@@ -755,6 +755,27 @@ export function verticalTextSpecs(
   return specs
 }
 
+/**
+ * Marks each section whose previous section's break paragraph ends in a page break (no text
+ * after it) as opening one page later: with w:splitPgBreakAndParaMark Word moves that
+ * paragraph's mark, and the section break with it, to a page of its own
+ * (docs-word-fidelity.md, section 4). `paragraphXml` gives a block's XML by docxIndex.
+ */
+export function markPagesBefore(
+  geoms: SectionGeom[],
+  sections: SectionInfo[],
+  paragraphXml: (docxIndex: number) => string | undefined,
+): void {
+  for (let i = 1; i < geoms.length && i < sections.length; i++) {
+    const xml = paragraphXml(sections[i - 1].lastBlockIndex) ?? ''
+    const brs = [...xml.matchAll(/<w:br\b[^>]*w:type="page"[^>]*\/>/g)]
+    const last = brs.at(-1)
+    if (!last) continue
+    const after = xml.slice((last.index ?? 0) + last[0].length)
+    if (!/<w:t(?:\s[^>]*)?>[^<]*\S/.test(after)) geoms[i].markPageBefore = true
+  }
+}
+
 /** SectionInfo[] → pagination geometry
  *  - continuous with unchanged page geometry: no forced break (content flows on the same page)
  *  - continuous with changed page geometry (width/height change, e.g. landscape → portrait): forced break

@@ -4,8 +4,10 @@
  * a next-page section, also after block-less leading sections.
  */
 import { describe, expect, it } from 'vitest'
+import type { SectionInfo } from '@gladoffice/docx-engine'
 import {
   computeSectionedSlicesF2,
+  markPagesBefore,
   type BlockBox,
   type SectionGeom,
 } from '@gladoffice/docs-core/pagination'
@@ -41,5 +43,59 @@ describe('next-page section after block-less leading sections', () => {
     ]
     const slices = computeSectionedSlicesF2([block(0, 20, { section: 2 })], geoms, 20)
     expect(slices).toHaveLength(1)
+  })
+})
+
+describe('a page break ending the paragraph that closes a section', () => {
+  it('with splitPgBreakAndParaMark the paragraph mark takes a page of its own', () => {
+    // Rec2013_023: the contents section ends in "…<w:br w:type="page"/>" + sectPr;
+    // Word moves the mark (and the section break) to the next page, a blank
+    // page iv, and the next section opens one page later
+    const geoms: SectionGeom[] = [
+      { contentHeight: 200, forceBreak: true },
+      { contentHeight: 200, forceBreak: true },
+    ]
+    const sections = [{ lastBlockIndex: 3 }, { lastBlockIndex: 9 }] as unknown as SectionInfo[]
+    const xml = '<w:p><w:pPr><w:sectPr/></w:pPr><w:r><w:br w:type="page"/></w:r></w:p>'
+    markPagesBefore(geoms, sections, (i) => (i === 3 ? xml : undefined))
+    expect(geoms[1].markPageBefore).toBe(true)
+    // the break paragraph is a zero-height chip: only the contents line is measured
+    const slices = computeSectionedSlicesF2(
+      [block(0, 20, { section: 0 }), block(20, 20, { section: 1 })],
+      geoms,
+      40,
+    )
+    expect(slices.map((s) => [s.start, s.section])).toEqual([
+      [0, 0],
+      [20, 0],
+      [20, 1],
+    ])
+  })
+
+  it('without the setting the break and the section start turn one page', () => {
+    const geoms: SectionGeom[] = [
+      { contentHeight: 200, forceBreak: true },
+      { contentHeight: 200, forceBreak: true },
+    ]
+    const slices = computeSectionedSlicesF2(
+      [block(0, 20, { section: 0, breakAfter: true }), block(20, 20, { section: 1 })],
+      geoms,
+      40,
+    )
+    expect(slices.map((s) => [s.start, s.section])).toEqual([
+      [0, 0],
+      [20, 1],
+    ])
+  })
+
+  it('text after the last page break keeps the mark on its line', () => {
+    const geoms: SectionGeom[] = [
+      { contentHeight: 200, forceBreak: true },
+      { contentHeight: 200, forceBreak: true },
+    ]
+    const sections = [{ lastBlockIndex: 0 }, { lastBlockIndex: 1 }] as unknown as SectionInfo[]
+    const xml = '<w:p><w:r><w:br w:type="page"/></w:r><w:r><w:t>after</w:t></w:r></w:p>'
+    markPagesBefore(geoms, sections, () => xml)
+    expect(geoms[1].markPageBefore).toBeUndefined()
   })
 })
