@@ -3,6 +3,8 @@
 // plans the video, picks the encoder, and runs the frames in a worker (the page renders
 // each page's layers when the worker asks) or, where a worker cannot, on the page.
 // Loaded only when a video or GIF is exported.
+import { pageShot } from '../../stage/shot'
+import { stagePicture } from './stage'
 import type { ArtboardDocument } from '../../types'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { drawableDocument } from '../../media/unknown-appearance'
@@ -148,6 +150,7 @@ function transfers(page: CapturedPage): Transferable[] {
   const add = (p: Picture | null | undefined) => {
     if (p?.image instanceof ImageBitmap) out.push(p.image)
   }
+  add(page.backdrop)
   for (const l of page.layers) {
     add(l.picture)
     for (const p of l.boil?.values() ?? []) add(p)
@@ -245,6 +248,9 @@ export async function exportVideo(
           clicks: planned.clicks,
           video: isVideo(doc),
           times: pageFrames(plan, i, opts.fps),
+          // a deck's stage is drawn frame by frame under its fill-less pages (stage.ts); a
+          // website page shows its first section's still (slides-stage.md, 5)
+          ...(plan.stage ? { backdrop: true } : { stage: pageShot(doc, page, 'still') }),
         }),
       )
       sessions.set(i, s)
@@ -256,6 +262,12 @@ export async function exportVideo(
     page: async (i) => (await session(i)).page,
     sample: (i, layer, local) => session(i).then((s) => serial(() => s.sample(layer, local))),
     artwork: (i, id, ms) => session(i).then((s) => s.artwork(id, ms)),
+    ...(plan.stage
+      ? {
+          stage: (t: number) =>
+            serial(() => stagePicture(plan.stage!, t, job.placements[0]!.scale)),
+        }
+      : {}),
     release: (i) => {
       const s = sessions.get(i)
       sessions.delete(i)
@@ -362,6 +374,22 @@ function inWorker(
       }, 2000)
     }
     hooks.signal?.addEventListener('abort', onAbort)
+    /** a picture the worker asked for, moved to it */
+    const answer = (id: number, picture: Promise<Picture | null>) =>
+      picture.then(
+        (p) =>
+          post(
+            { type: 'sampled', id, picture: p },
+            p?.image instanceof ImageBitmap ? [p.image] : [],
+          ),
+        (err) =>
+          post({
+            type: 'sampled',
+            id,
+            picture: null,
+            message: err instanceof Error ? err.message : String(err),
+          }),
+      )
     worker.onmessage = (e: MessageEvent<FromWorker>) => {
       const msg = e.data
       started = true
@@ -375,51 +403,11 @@ function inWorker(
               message: err instanceof Error ? err.message : String(err),
             }),
         )
-      else if (msg.type === 'sample')
-        source.sample(msg.index, msg.layer, msg.local).then(
-          (picture) =>
-            post(
-              { type: 'sampled', id: msg.id, picture },
-              picture?.image instanceof ImageBitmap ? [picture.image] : [],
-            ),
-          (err) =>
-            post({
-              type: 'sampled',
-              id: msg.id,
-              picture: null,
-              message: err instanceof Error ? err.message : String(err),
-            }),
-        )
+      else if (msg.type === 'sample') answer(msg.id, source.sample(msg.index, msg.layer, msg.local))
       else if (msg.type === 'artwork')
-        source.artwork!(msg.index, msg.element, msg.ms).then(
-          (picture) =>
-            post(
-              { type: 'sampled', id: msg.id, picture },
-              picture?.image instanceof ImageBitmap ? [picture.image] : [],
-            ),
-          (err) =>
-            post({
-              type: 'sampled',
-              id: msg.id,
-              picture: null,
-              message: err instanceof Error ? err.message : String(err),
-            }),
-        )
-      else if (msg.type === 'caption')
-        source.caption!(msg.cue, msg.read).then(
-          (picture) =>
-            post(
-              { type: 'sampled', id: msg.id, picture },
-              picture?.image instanceof ImageBitmap ? [picture.image] : [],
-            ),
-          (err) =>
-            post({
-              type: 'sampled',
-              id: msg.id,
-              picture: null,
-              message: err instanceof Error ? err.message : String(err),
-            }),
-        )
+        answer(msg.id, source.artwork!(msg.index, msg.element, msg.ms))
+      else if (msg.type === 'caption') answer(msg.id, source.caption!(msg.cue, msg.read))
+      else if (msg.type === 'stage') answer(msg.id, source.stage!(msg.t))
       else if (msg.type === 'release') source.release(msg.index)
       else if (msg.type === 'progress') hooks.onProgress(msg.done, msg.total, false)
       else if (msg.type === 'note') note(msg.note)

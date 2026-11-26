@@ -14,6 +14,7 @@ import { clipSettings, isVideo } from '../../video/model'
 import { isResult } from '../../calc/model'
 import { calcModule } from '../../calc/load'
 import { sanitizeField } from '../../lightfield/params'
+import type { StageShot } from '../../stage/shot'
 
 /** the element's layer name, or a readable stand-in */
 function layerName(el: CanvasElement): string {
@@ -104,12 +105,20 @@ export function renderPageMarkup(
   pageIndex: number,
   hrefFor: (pageId: string, via?: string) => string | null,
   fileFor: (url: string) => string = (url) => url,
+  /** the continuous stage behind the page, its still made (docs/spec/slides-stage.md, 5) */
+  stage?: StageShot,
 ): string {
   const page = doc.pages[pageIndex]
   const host = document.createElement('div')
   const app = mount(PageRenderer, {
     target: host,
-    props: { page, width: doc.width, height: pageHeight(doc, page), number: pageIndex + 1 },
+    props: {
+      page,
+      width: doc.width,
+      height: pageHeight(doc, page),
+      number: pageIndex + 1,
+      stage,
+    },
   })
   flushSync()
   const tpl = document.createElement('template')

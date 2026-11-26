@@ -54,6 +54,11 @@ declare global {
       pageIndex: number,
       opts?: { roles?: boolean; deco?: boolean },
     ) => Promise<void>
+    /**
+     * a template's stage at driver `t` with the slides laid out by the kind's planes, as
+     * Present shows a move (a website page: its stage alone); `pageIndex` the website page
+     */
+    __renderStage: (tpl: Template, t: number, pageIndex?: number) => Promise<void>
     __measure: () => MeasureItem[]
     /**
      * every text's drawn box ([x, y, width, height]) and the ink of each of its lines (the
@@ -109,6 +114,87 @@ window.__critique = async (t, opts = {}) => {
   return { output: JSON.stringify({ issues }), images }
 }
 
+/** a template as the document it opens as, its kind from its category */
+const asDoc = async (t: Template) => {
+  const { docKindFor } = await import('../../src/utils/pages')
+  return { ...t, kind: docKindFor(t.category) } as unknown as ArtboardDocument
+}
+
+/** the page's stage shot with its still made, or undefined without a stage */
+async function stageShotOf(t: Template, pageIndex: number) {
+  if (!t.stage && !t.pages[pageIndex]!.stage) return undefined
+  const { pageShot } = await import('../../src/stage/shot')
+  const { withStill } = await import('../../src/stage/still')
+  const shot = pageShot(await asDoc(t), t.pages[pageIndex]!, 'still')
+  return shot && withStill(shot, { width: t.width, height: t.height })
+}
+
+window.__renderStage = async (t, driver, pageIndex = 0) => {
+  const doc = await asDoc(t)
+  const { pageShot } = await import('../../src/stage/shot')
+  const { shotTrack, withStill } = await import('../../src/stage/still')
+  const { loadStageKind } = await import('../../src/stage/load')
+  const StagePlanes = (await import('../../src/components/show/StagePlanes.svelte')).default
+  const rest = pageShot(doc, doc.pages[pageIndex]!, 'still')
+  if (!rest) throw new Error(`${t.id} has no stage`)
+  const size = { width: t.width, height: t.height }
+  const shot = await withStill({ ...rest, t: driver }, size)
+  const kind = await loadStageKind(shot.stage.kind)
+  const track = shotTrack(shot, size)
+  const site = doc.kind === 'site'
+  const planes = site ? [] : kind.planes(track, driver)
+  // the frame's fill: the page the move leaves (a website: its page), under the stage, as
+  // Present paints it
+  const a = Math.max(0, Math.min(shot.stops.length - 1, Math.floor(driver)))
+  const under = site
+    ? doc.pages[pageIndex]!
+    : (doc.pages.find((p) => p.id === shot.stops[a]?.id) ?? doc.pages[pageIndex]!)
+  const { fillToCss } = await import('../../src/utils/fills')
+  if (rendered) void unmount(rendered)
+  root.innerHTML = `<div id="artboard-page" style="width:${t.width}px;height:${t.height}px;position:relative;overflow:hidden"><img alt="" src="${shot.still}" style="position:absolute;inset:0;width:100%;height:100%"></div>`
+  const frame = document.getElementById('artboard-page')!
+  frame.style.background = fillToCss(under.background)
+  if (site) {
+    // a website: the page's content scrolled to where the driver puts it, over the backdrop
+    const page = doc.pages[pageIndex]!
+    const { pageHeight } = await import('../../src/utils/pages')
+    const { scrollT } = await import('../../src/stage/driver')
+    const height = pageHeight(doc, page)
+    const max = Math.max(0, height - t.height)
+    const tops = shot.stops.map((s) =>
+      Math.min(max, page.elements.find((el) => el.id === s.id)?.y ?? 0),
+    )
+    // the scroll whose t is the driver (scrollT eases within a segment): bisection
+    let lo = 0
+    let hi = max
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2
+      if (scrollT(track, mid, tops) < driver) lo = mid
+      else hi = mid
+    }
+    const content = document.createElement('div')
+    content.style.cssText = `position:absolute;left:0;top:${-hi}px`
+    frame.append(content)
+    rendered = mount(PageRenderer, {
+      target: content,
+      props: {
+        page: { ...page, background: 'transparent', backgroundImage: undefined },
+        width: t.width,
+        height,
+      },
+    })
+  } else
+    rendered = mount(StagePlanes, {
+      target: frame,
+      props: { doc, stops: shot.stops, planes, kind: shot.stage.kind },
+    })
+  flushSync()
+  await ensureDocumentFonts(t)
+  await document.fonts.ready
+  await Promise.all([...document.images].map((img) => img.decode().catch(() => undefined)))
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+}
+
 const root = document.getElementById('root')!
 let current: Template | null = null
 let currentPage = 0
@@ -121,9 +207,11 @@ window.__renderPage = async (t, pageIndex, opts = {}) => {
   const height = t.pages[pageIndex].height ?? t.height
   if (rendered) void unmount(rendered)
   root.innerHTML = `<div id="artboard-page" style="width:${t.width}px;height:${height}px;position:relative;overflow:hidden"></div>`
+  // a template's continuous stage behind the page, at the page's stop (slides-stage.md, 4.1)
+  const stage = await stageShotOf(t, pageIndex)
   rendered = mount(PageRenderer, {
     target: document.getElementById('artboard-page')!,
-    props: { page: t.pages[pageIndex], width: t.width, height },
+    props: { page: t.pages[pageIndex], width: t.width, height, stage },
   })
   flushSync()
   // fonts.check() is true while no @font-face matches yet, so first wait for the

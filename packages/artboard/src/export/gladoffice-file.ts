@@ -53,11 +53,12 @@ import { sanitizeLiving } from '../animation/living'
 import { ANIMATION_EFFECTS } from '../template-rules/animation-effects.mjs'
 import { sanitizeModel3d } from '../model3d/glad'
 import { sanitizeLightFields } from '../lightfield/glad'
+import { prunedStages, sanitizeStages } from './glad-stage'
 import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
 import { GLAD_DOC_KINDS, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } from './glad-schema'
 import { sanitizeChart } from './glad-chart'
-import { GLAD_TRANSITIONS } from './glad-transitions'
+import { GLAD_TRANSITIONS, validCamera } from './glad-transitions'
 import { checkSchemaAndFields, dropStrays, elementProblem, isFiniteNumber } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
 import { isDefaultFonts, sanitizeFonts } from './glad-fonts'
@@ -88,6 +89,7 @@ export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
   const { createdAt: _created, updatedAt: _updated, fonts, info, ...rest } = doc
   return omitDefaults({
     ...rest,
+    ...prunedStages(doc),
     ...(isDefaultFonts(fonts) ? {} : { fonts }),
     ...(isEmptyInfo(info) ? {} : { info: cleanDocInfo(info!) }),
     schema: GLAD_SCHEMA_VERSION,
@@ -178,8 +180,6 @@ const ROLES = new Set<string>(['title', 'subtitle', 'body', 'body2', 'heading', 
 const KINDS = new Set<string>(GLAD_DOC_KINDS)
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])
-const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
-const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
 const TRANSITIONS = GLAD_TRANSITIONS
 
 /** an effect's malformed sound is dropped, the effect kept (docs/spec/sound-effects.md, Model) */
@@ -223,20 +223,6 @@ function validAnimation(v: unknown): boolean {
 
 /** a depth from −1 (far) to 1 (near), or null (fixed) */
 const validDepth = (v: unknown) => v === null || (isFiniteNumber(v) && v >= -1 && v <= 1)
-
-/** a page camera (docs/spec/motion.md, 5.1) */
-function validCamera(v: unknown): boolean {
-  const c = v as Record<string, unknown> | null
-  return (
-    typeof c === 'object' &&
-    c !== null &&
-    CAMERA_MOVES.has(c.move as string) &&
-    (c.amount === undefined || (isFiniteNumber(c.amount) && c.amount >= 0 && c.amount <= 0.1)) &&
-    (c.duration === undefined ||
-      (isFiniteNumber(c.duration) && c.duration >= 0 && c.duration <= 120000)) &&
-    (c.direction === undefined || CAMERA_DIRECTIONS.has(c.direction as string))
-  )
-}
 
 /** the document's motion record: its seed and what auto-animate chose */
 function sanitizeMotion(raw: Record<string, unknown>) {
@@ -1030,6 +1016,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     })
     if (!ok || !masters.length) delete raw.masters
   }
+  sanitizeStages(doc) // the deck's or website pages' stages (docs/spec/slides-stage.md, 1)
   for (const page of [...doc.pages, ...(doc.masters ?? []).map((m) => m.page)]) {
     const p = page as unknown as Record<string, unknown>
     if (!validFill(p.background)) p.background = '#ffffff'

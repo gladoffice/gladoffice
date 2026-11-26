@@ -13,7 +13,7 @@ import { serviceWorkerSource } from './service-worker'
 import { converterFolders } from './convert-files'
 import { writeOfflinePlan } from './offline-plan'
 import { chunksFor, walk } from './bundle-files'
-import { moduleProvenance, workerModuleGraph } from './capture-worker-graph'
+import { moduleProvenance, workerImportGraph, workerModuleGraph } from './capture-worker-graph'
 import { editorPreload } from './editor-preload'
 import { writeAssetSites, writeLastFiles } from './asset-sites'
 import { writeLicenses } from './licenses-output'
@@ -203,6 +203,8 @@ export function staticOutput(): Plugin {
         firstOpen: firstOpenAssets,
         sizes,
         modules: moduleGraph,
+        // the chunks each worker chunk loads (tools/check-web-build: a stage runtime loads none)
+        workerImports: workerImportGraph,
       }
       writeFileSync(resolve(outDir, 'gladoffice-build.json'), JSON.stringify(report, null, 2))
       if (report.initialJavaScriptBrotli > 150 * 1024)

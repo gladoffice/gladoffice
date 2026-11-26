@@ -3,7 +3,7 @@
 // drawer can look at its joints: every bone group gets the matrix that carries its bone
 // from the setup pose to the pose, down the chain.
 
-import { IDENTITY, multiply, rotateAbout, translate } from './geometry.mjs'
+import { boneMatrices, multiply, translate, withMatrices } from '../../../packages/artboard/src/rig/pose.ts'
 import { groundShift } from './joints.mjs'
 import { RIGS, boneTree } from './rig.mjs'
 
@@ -88,30 +88,8 @@ export function poseValues(meta, poseId) {
 
 /** The matrix of each bone in a pose: D = D(parent) · rotation about its own pivot. */
 export function poseMatrices(meta, values) {
-  const tree = boneTree(meta)
-  const ground = typeof meta.ground === 'number' ? meta.ground : null
-  const out = {}
-  const visit = (id) => {
-    if (out[id]) return out[id]
-    const b = tree[id]
-    let m = b.parent && tree[b.parent] ? visit(b.parent) : IDENTITY
-    const shift = values[`${id}.x`]
-    const lift = values[`${id}.y`]
-    if ((typeof shift === 'number' || typeof lift === 'number') && ground !== null) {
-      const leg = ground - b.pivot[1]
-      m = multiply(m, translate((shift ?? 0) * leg, (lift ?? 0) * leg))
-    }
-    const deg = values[id]
-    if (typeof deg === 'number' && deg !== 0)
-      m = multiply(m, rotateAbout(deg, b.pivot[0], b.pivot[1]))
-    out[id] = m
-    return m
-  }
-  for (const id of Object.keys(tree)) visit(id)
-  return out
+  return boneMatrices(boneTree(meta), typeof meta.ground === 'number' ? meta.ground : null, values)
 }
-
-const fmt = (n) => String(Math.round(n * 10000) / 10000)
 
 /**
  * The asset's text with each bone group transformed into the pose; with the asset's
@@ -128,14 +106,4 @@ export function posedSvg(text, meta, poseId, shapes = null) {
   return withMatrices(text, matrices)
 }
 
-/** The asset's text with each bone group that moves given its matrix as a transform. */
-export function withMatrices(text, matrices) {
-  return text.replace(
-    /<g(\s[^>]*?)data-gladoffice-bone="([^"]+)"([^>]*)>/g,
-    (whole, before, bone, after) => {
-      const m = matrices[bone]
-      if (!m) return whole
-      return `<g${before}data-gladoffice-bone="${bone}"${after} transform="matrix(${m.map(fmt).join(' ')})">`
-    },
-  )
-}
+export { withMatrices }

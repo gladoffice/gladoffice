@@ -66,6 +66,7 @@ const TEMPLATE_KEYS = [
   'tr',
   'thumb',
   'artwork',
+  'stage',
 ] as const
 const I18N_KEYS = ['name', 'tags', 'description', 'source'] as const
 const PAGE_KEYS = [
@@ -88,6 +89,7 @@ const PAGE_KEYS = [
   'autoLayout',
   'responsive',
   'grain',
+  'stage',
 ] as const
 const ELEMENT_KEYS = [
   'type',

@@ -28,6 +28,7 @@ export const DOC_FIELDS: readonly string[] = [
   'schema',
   'sections',
   'site',
+  'stage',
   'template',
   'theme',
   'updatedAt',
@@ -52,6 +53,7 @@ export const PAGE_FIELDS: readonly string[] = [
   'notes',
   'responsive',
   'role',
+  'stage',
   'transition',
   'transitionSound',
 ]

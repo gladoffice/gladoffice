@@ -12,6 +12,7 @@ import { forEachElement } from '../utils/pages'
 import { livingStills } from '../animation/living-still'
 import { FEATURE_LIVING } from '@gladoffice/platform/features'
 import { pictureFonts, type PictureFont } from '@gladoffice/fonts/picture'
+import type { StageShot } from '../stage/shot'
 
 export { pictureFonts }
 
@@ -45,6 +46,8 @@ interface RasterizeOptions {
    * that each font file is fetched once; by default each page makes its own
    */
   fonts?: (node: Element) => Promise<PictureFont>
+  /** the continuous stage behind the page (`pageShot`): its still is drawn behind the elements */
+  stage?: StageShot
 }
 
 // Never modern-screenshot's backgroundColor: it is set on the page's own node with
@@ -87,7 +90,10 @@ export async function mountRenderedPage(
   width: number,
   height: number,
   number?: number,
+  stage?: StageShot,
 ): Promise<{ node: HTMLElement; dispose(): void }> {
+  // the stage's still made first, so the page draws it as it mounts (slides-stage.md, 5)
+  const shot = stage && (await (await import('../stage/still')).withStill(stage, { width, height }))
   // a chart draws once its renderer is there: load it before the page renders
   if (hasChart(page.elements)) await loadChartRenderer()
   // a living picture's still is drawn first, so the page shows it at once (living-photo.md)
@@ -116,7 +122,7 @@ export async function mountRenderedPage(
   document.body.appendChild(container)
   const app = mount(PageRenderer, {
     target: container,
-    props: { page: drawn, width, height, number },
+    props: { page: drawn, width, height, number, stage: shot },
     context: new Map([[STILL, true]]),
   })
   const dispose = () => {
@@ -161,8 +167,9 @@ export async function withRenderedPage<T>(
   height: number,
   capture: (node: HTMLElement) => Promise<T>,
   number?: number,
+  stage?: StageShot,
 ): Promise<T> {
-  const { node, dispose } = await mountRenderedPage(page, width, height, number)
+  const { node, dispose } = await mountRenderedPage(page, width, height, number, stage)
   try {
     return await capture(node)
   } finally {
@@ -184,6 +191,7 @@ export async function rasterizePage(
     height,
     async (node) => encode(await domToCanvas(node, await captureOptions(node, opts)), opts),
     opts.number,
+    opts.stage,
   )
 }
 
@@ -201,6 +209,7 @@ export async function rasterizePageToCanvas(
     height,
     async (node) => domToCanvas(node, await captureOptions(node, opts)),
     opts.number,
+    opts.stage,
   )
 }
 
@@ -218,5 +227,6 @@ export async function rasterizePageToDataUrl(
     height,
     async (node) => domToPng(node, await captureOptions(node, opts)),
     opts.number,
+    opts.stage,
   )
 }

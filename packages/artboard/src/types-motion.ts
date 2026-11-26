@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The document's motion records (types.ts re-exports them): the motion seed and policy,
-// and a video's film post.
+// a video's film post and the page camera.
 
 /** what auto-animate chose for the document, and its motion seed (docs/spec/motion.md, 1.9) */
 export interface DocMotion {
@@ -64,4 +64,17 @@ export interface FilmBloom {
   gain?: number
   /** the gain keyframed on the film's clock (ms), at most 64; with keys `gain` is not used */
   keys?: { at: number; value: number; ease?: string }[]
+}
+
+/** a page camera move (docs/spec/motion.md, 5.1): the elements move by their depth */
+export interface PageCamera {
+  /** `push-in`, `pull-out` and `depth-parallax`: docs/spec/motion.md, 9.7 */
+  move: 'drift' | 'push-in' | 'pull-out' | 'depth-parallax'
+  /** the move of a layer at depth ±1, as a share of the page width (0.01); push-in and
+   * pull-out: the page plane's scale change (0.05, 0.06) */
+  amount?: number
+  /** ms; default: the automatic sequence plus 4 s, or the page's own time */
+  duration?: number
+  /** which way the camera travels; default: chosen from the document's seed */
+  direction?: 'right' | 'left' | 'up' | 'down'
 }

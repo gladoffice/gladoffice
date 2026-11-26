@@ -270,10 +270,25 @@ export function validateTemplate(t, fname, cat, notes = []) {
   if (t.film !== undefined && !VIDEO_CATEGORIES.includes(t.category))
     errors.push('film: only templates of the video categories carry film settings')
   else errors.push(...filmProblems(t.film))
+  errors.push(...stageProblems(t))
   let assetBytes = 0
   for (const name of usedAssets) assetBytes += cat.ASSETS?.files.get(name)?.bytes ?? 0
   if (assetBytes > ASSET_LIMITS.templateBytes)
     errors.push(`template assets total ${assetBytes} bytes > ${ASSET_LIMITS.templateBytes}`)
+  return errors
+}
+
+/**
+ * Where a template's continuous stage may be (docs/spec/slides-stage.md, 4.1): a deck's at
+ * its top level, a website's on its pages; tools/stage-check.ts checks the stage itself
+ */
+export function stageProblems(t) {
+  const errors = []
+  if (t.stage !== undefined && t.category !== 'presentation')
+    errors.push('stage: only presentation templates carry a stage at the top level')
+  for (const page of t.pages ?? [])
+    if (page?.stage !== undefined && t.category !== 'website')
+      errors.push(`page ${page.id}: stage: only website pages carry a stage`)
   return errors
 }
 

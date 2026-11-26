@@ -68,6 +68,11 @@ class UiState {
   sorter = $state(false)
   /** Outline view: every slide's text in place of the canvas */
   outline = $state(false)
+  /**
+   * Stage mode (docs/spec/slides-stage.md, 4.1): the continuous stage editable on the canvas,
+   * its ribbon in place of the speaker notes; false is Page mode
+   */
+  stage = $state(false)
   /** Reading View: the show in the window, not full screen */
   reading = $state(false)
   /** New Comment asked the comments pane to focus its box */
@@ -161,6 +166,7 @@ class UiState {
     this.presenter = false
     this.sorter = false
     this.outline = false
+    this.stage = false
     this.reading = false
     this.commentFocus = false
     this.ruler = false

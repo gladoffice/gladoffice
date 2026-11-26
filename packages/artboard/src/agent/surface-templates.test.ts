@@ -560,8 +560,9 @@ describe('artboard agent template tools', () => {
     // 39,290 with setGrain and setSiteSettings, design_apply's repeat of the guide-first rule
     // dropped (the system prompt and the guide tool state it) (2026-11-19); 39,642 with the
     // people-set rule in svg_asset_search (owner, 2026-11-21), then 39,287 with the input
-    // fields' repeats of their schemas and of the tool text dropped (2026-11-22).
-    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_300)
+    // fields' repeats of their schemas and of the tool text dropped (2026-11-22); 39,312 with
+    // addModel3d offered without the 3D switch (owner approval, 2026-11-25, slides-stage.md 3.2).
+    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_320)
   })
 })
 

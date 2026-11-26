@@ -13,8 +13,8 @@ import type { UnknownElement } from './types-unknown'
 import type { Extensible } from './types-extensions'
 import type { FontsDoc, InfoDoc } from './types-fonts'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-import type { DocMotion, FilmSettings } from './types-motion'
-export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy } from './types-motion'
+import type { DocMotion, FilmSettings, PageCamera } from './types-motion'
+export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy, PageCamera } from './types-motion'
 import type { Grainy } from './textures/grain'
 export type { Grain } from './textures/grain'
 import type { SiteDoc } from './site/settings'
@@ -25,6 +25,7 @@ import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
 export type { AudioClip, CaptionCue, CaptionStyle, Captions, MusicTrim } from './types-video'
 import type { LightFieldElement } from './types-lightfield'
+import type { Stage } from './types-stage'
 export type * from './types-lightfield'
 import type { ImageFilters, ImageRecolor, ImageZoom, LivingImage } from './types-image'
 export * from './types-image'
@@ -406,19 +407,6 @@ export type EffectSound = SfxId | ImportedSound
 export interface ImportedSound {
   name: string
   src: string
-}
-
-/** a page camera move (docs/spec/motion.md, 5.1): the elements move by their depth */
-export interface PageCamera {
-  /** `push-in`, `pull-out` and `depth-parallax`: docs/spec/motion.md, 9.7 */
-  move: 'drift' | 'push-in' | 'pull-out' | 'depth-parallax'
-  /** the move of a layer at depth ±1, as a share of the page width (0.01); push-in and
-   * pull-out: the page plane's scale change (0.05, 0.06) */
-  amount?: number
-  /** ms; default: the automatic sequence plus 4 s, or the page's own time */
-  duration?: number
-  /** which way the camera travels; default: chosen from the document's seed */
-  direction?: 'right' | 'left' | 'up' | 'down'
 }
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */
@@ -1554,6 +1542,8 @@ export interface Page extends Grainy, Extensible {
   /** the page as a container of its sections (websites; docs/spec/auto-layout.md) */
   autoLayout?: AutoLayout
   responsive?: Responsive
+  /** a website page's continuous stage, its sections the stops (docs/spec/slides-stage.md) */
+  stage?: Stage
 }
 
 /** PowerPoint's colour scheme slots */
@@ -1643,6 +1633,8 @@ export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc
   /** both colour schemes by role (docs/spec/editors.md, Light and dark colours); absent:
    * worked out from the document's own colours when needed */
   colorScheme?: ColorScheme
+  /** the deck's continuous stage (docs/spec/slides-stage.md); decks only */
+  stage?: Stage
   createdAt: number
   updatedAt: number
 }
@@ -1734,4 +1726,5 @@ export interface Template extends TemplateMeta {
   captions?: Captions
   /** a video template's film look and motion blur (docs/spec/motion/film-post.md) */
   film?: FilmSettings
+  stage?: Stage // a deck template's continuous stage (docs/spec/slides-stage.md, 4.1)
 }

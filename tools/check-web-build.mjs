@@ -65,6 +65,7 @@ import {
   videoFirstOpenErrors,
   viewerChecks,
 } from './check-web-build/viewers.mjs'
+import { stageLazyErrors, stageRuntimeChecks } from './check-web-build/stage.mjs'
 import {
   converterErrors,
   fontsInSiteErrors,
@@ -133,6 +134,11 @@ export {
   slidesConversionErrors,
   pdfPictureDecoderErrors,
 } from './check-web-build/pictures.mjs'
+export {
+  STAGE_RUNTIME_BROTLI,
+  stageLazyErrors,
+  stageRuntimeChecks,
+} from './check-web-build/stage.mjs'
 export {
   VIEWER_FIRST_OPEN_BROTLI,
   model3dLazyErrors,
@@ -215,6 +221,15 @@ async function main() {
   errors.push(...decoderErrors(report))
   errors.push(...model3dLazyErrors(report))
   errors.push(...lightfieldLazyErrors(report))
+  // the continuous stage (docs/spec/slides-stage.md, 7)
+  errors.push(...stageLazyErrors(report))
+  const stageRuntimes = stageRuntimeChecks(report)
+  errors.push(...stageRuntimes.errors)
+  console.log(
+    `Stage runtimes (exported decks and websites only): ${Object.entries(stageRuntimes.sizes)
+      .map(([kind, bytes]) => `${kind} ${(bytes / 1024).toFixed(1)} KiB`)
+      .join(', ')} Brotli.`,
+  )
   errors.push(...designMdErrors(report))
   const viewer3d = model3dViewerChecks(report)
   errors.push(...viewer3d.errors)

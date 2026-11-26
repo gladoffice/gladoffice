@@ -1691,6 +1691,27 @@ Chevron bands are `chevron-right` (or `arrow-right`) shapes 6-12 px apart; a gra
 band is one `pill` with a gradient fill and dividers, or adjacent `rect`s stepping through
 a ramp. Mark the timeline page `"role": "timeline"` (decks).
 
+## Continuous stage (decks and websites)
+
+A deck or a website page may carry a continuous stage (docs/spec/slides-stage.md): one scene
+behind every slide or section, the camera moving from stop to stop. A deck's `stage` is a
+top-level field of the template; a website page's is a field of that page. Stops are keyed by
+the deck's page ids or the page's section ids (`role: "section"` groups), in `stage.stops`.
+Check with `bun tools/stage-check.ts <slug>` (the reader must keep the stage unchanged).
+
+- **Kinds:** `strip` (platformer: `theme`, `hero`, `items`, `assets`), `model` (a 3D object posed
+  per stop: `src` GLB data URL, `bounds`, each stop's `pose` and `motion`), `road` (billboards
+  on a light-field road: `theme`, each stop's `bend` and `gap`). Spec section 1 has every field.
+- **Let the stage show.** A deck page with a stage has `"background": "transparent"` (a website
+  page may keep a calm page colour: it is painted under the stage); section groups have no
+  `background` field at all, and no full-bleed picture or band covers the stage. Text sits where the stage is calm
+  (a road's dark centre band, a strip's sky above the ground line, the side of the frame the 3D
+  object leaves free), with the contrast the text rules ask for; a card behind text is fine.
+- **The move is the transition.** Pages of a deck with a stage have no `transition`.
+- **Review the moves too:** `node tools/render.mjs <slug>` shows each page at its stop;
+  `node tools/render.mjs <slug> --stage-t 0.5,1.5,2.5` draws frames between stops (a website:
+  add `--pages n`). Look at both.
+
 ## Recipes & common gotchas (learned from real authoring)
 
 - **Overflow — the hard limit vs the comfort margin.** The validator only fails when

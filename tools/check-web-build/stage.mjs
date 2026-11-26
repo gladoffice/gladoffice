@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: Apache-2.0
+// The continuous stage's budgets (docs/spec/slides-stage.md, 5 and 7).
+import { lazyErrors } from './viewers.mjs'
+
+/**
+ * Nothing of the stage but its types enters the initial shell or a first open: the kinds,
+ * the engine's drawing and moves, StageBackdrop, the show's and Stage mode's components and
+ * the website runtimes load with `import()`. The file's reader and writer (`sanitize.ts`,
+ * `edit.ts`), the hosts' shot (`shot.ts`) and the names (`names.ts`) are the exceptions.
+ */
+const stageLazyModule =
+  /packages\/artboard\/src\/(?:stage\/(?!(?:sanitize|edit|shot|names)\.ts$)|components\/stage\/|components\/canvas\/StageBackdrop\.svelte|components\/show\/Stage(?:Show|Planes)\.svelte|agent\/stage-ops\.ts$)/
+
+/** Errors for any part of the stage loaded on use in the shell or a first open */
+export const stageLazyErrors = (report) =>
+  lazyErrors(report, stageLazyModule, 'the continuous stage')
+
+/** each kind's runtime of an exported deck or website, Brotli */
+export const STAGE_RUNTIME_BROTLI = { strip: 24 * 1024, road: 40 * 1024, model: 200 * 1024 }
+
+/**
+ * The stage runtimes (`js/stage-<kind>.js`): each one chunk of the worker pipeline
+ * (`?worker&url`) that loads no other chunk (`workerImports`, the build report), never a
+ * page chunk, within its budget; `sizes` for the summary.
+ */
+export function stageRuntimeChecks(report) {
+  const errors = []
+  const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli ?? 0]))
+  const sizes = {}
+  for (const [kind, budget] of Object.entries(STAGE_RUNTIME_BROTLI)) {
+    const entry = new RegExp(`packages/artboard/src/stage/site/${kind}\\.ts$`)
+    const chunks = Object.entries(report.modules ?? {}).filter(([, modules]) =>
+      modules.some((id) => entry.test(id.replaceAll('\\', '/'))),
+    )
+    if (!chunks.length) errors.push(`No chunk of the ${kind} stage runtime was built`)
+    if (chunks.length > 1)
+      errors.push(`The ${kind} stage runtime is in ${chunks.length} chunks; it must be one file`)
+    let bytes = 0
+    for (const [chunk, modules] of chunks) {
+      // three.js only in the 3D object's runtime
+      if (
+        kind !== 'model' &&
+        modules.some((id) => /node_modules\/three\//.test(id.replaceAll('\\', '/')))
+      )
+        errors.push(`The ${kind} stage runtime holds three.js; only stage-model.js may`)
+      // one self-contained file: an exported page loads it alone (no chunk of its own to fetch)
+      const loads = report.workerImports?.[chunk] ?? []
+      if (loads.length)
+        errors.push(
+          `The ${kind} stage runtime ${chunk} loads other chunks (${loads.join(', ')}); it must be one self-contained file`,
+        )
+      if (!chunk.startsWith('worker:')) {
+        errors.push(`${chunk} bundles the ${kind} stage runtime; it must be a file of its own`)
+        continue
+      }
+      bytes += size.get(chunk.replace(/^worker:/, '')) ?? 0
+    }
+    sizes[kind] = bytes
+    if (bytes > budget)
+      errors.push(
+        `The ${kind} stage runtime is ${(bytes / 1024).toFixed(1)} KiB Brotli, over its budget of ${budget / 1024} KiB.`,
+      )
+  }
+  return { errors, sizes }
+}

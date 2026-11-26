@@ -6,6 +6,7 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { pageHeight, pxPerInch } from '../utils/pages'
 import { pdfFonts } from '../fonts/pdf-faces'
 import { pictureFonts } from '@gladoffice/fonts/picture'
+import { pageShot } from '../stage/shot'
 
 /** the longest PDF page side, in points: 200 in, the PDF limit */
 const MAX_PAGE_PT = 14400
@@ -105,6 +106,7 @@ export async function exportPdf(
         }
       },
       i + 1,
+      pageShot(doc, page, 'still'),
     )
     const out = pdf.addPage([w * ptPerPx, h * ptPerPx])
     const picture = await pdf.embedJpg(jpeg)

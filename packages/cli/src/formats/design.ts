@@ -24,6 +24,7 @@ import {
   type PageSummary,
 } from '@gladoffice/artboard/agent/design-ops'
 import { registerVideoOps } from '@gladoffice/artboard/agent/video-ops'
+import { registerStageOps } from '@gladoffice/artboard/agent/stage-ops'
 import { loadCatalog, validateDocument } from '@gladoffice/templates/validate-core'
 import { SCRIPTS } from '@gladoffice/fonts/scripts'
 import { SHAPES } from '@gladoffice/artboard/data/shapes'
@@ -54,6 +55,8 @@ import { readPackageFolder, writePackageFolder } from '../package-folder'
 
 // the video ops (docs/spec/video.md, 6): the CLI takes every kind, so they are always in its catalog
 registerVideoOps()
+// the continuous stage's ops (docs/spec/slides-stage.md, 6), for decks and websites
+registerStageOps()
 
 export type { ArtboardDocument }
 export { applyDesignOps, describeDesign, newErrors }

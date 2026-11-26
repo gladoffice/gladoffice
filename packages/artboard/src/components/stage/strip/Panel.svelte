@@ -1,0 +1,300 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { t } from '../../../i18n'
+  import type { MessageKey } from '../../../i18n/en'
+  import { editor } from '../../../store/editorStore.svelte'
+  import type { StageTarget } from '../../../stage/edit'
+  import { assetUrl } from '../../../stage/strip/assets'
+  import { stripTheme, STRIP_THEMES } from '../../../stage/strip/themes'
+  import { groundShare } from '../../../stage/strip/world'
+  import type { SvgAsset } from '../../../host/capabilities'
+  import {
+    PIECE_MIME,
+    PIECE_NAMES,
+    placePiece,
+    setGround,
+    setHero,
+    setTheme,
+    stripOf,
+    type PalettePiece,
+  } from './actions'
+  import { libraryAssets, readAsset, searchPieces } from './library'
+  import Overlay from './Overlay.svelte'
+
+  /**
+   * The strip stage's side panel in Stage mode (docs/spec/slides-stage.md, 4.3): the terrain
+   * theme, the ground line, the hero (of the theme's style only) and a palette of the theme's
+   * tiles, props, hazards and coins and the library's pieces of its style, dragged onto the
+   * canvas (or clicked) to place them in the current stop. Each edit is one undo step.
+   */
+  let { target, stop }: { target: StageTarget; stop: string | undefined } = $props()
+
+  const THEME_NAMES: Record<string, MessageKey> = {
+    meadow: 'Meadow|platformer theme',
+    cave: 'Cave|platformer theme',
+    park: 'Park|platformer theme',
+    toytown: 'Toytown|platformer theme',
+  }
+
+  const stage = $derived(stripOf(editor.doc, target))
+  const theme = $derived(stripTheme(stage?.theme))
+  const heroId = $derived(stage?.hero === null ? null : (stage?.hero?.asset ?? theme.hero))
+
+  /** pictures of library assets not in the stage yet (heroes, search results), and names */
+  let pictures = $state<Record<string, string>>({})
+  let names = $state<Record<string, string>>({})
+  const requested = new Set<string>()
+  const picture = (id: string): string | undefined => {
+    const svg = stage?.assets?.[id]
+    return svg ? assetUrl(svg) : pictures[id]
+  }
+  $effect(() => {
+    void libraryAssets().then((list) => {
+      names = Object.fromEntries(list.map((a) => [a.id, a.name]))
+    })
+  })
+
+  let query = $state('')
+  let found = $state<SvgAsset[]>([])
+  $effect(() => {
+    const q = query.trim()
+    const style = theme.style
+    if (!q) return void (found = [])
+    let live = true
+    void searchPieces(q, style).then((hits) => {
+      if (live) found = hits
+    })
+    return () => {
+      live = false
+    }
+  })
+
+  const sections = $derived<{ name: MessageKey; pieces: PalettePiece[] }[]>([
+    {
+      name: 'Tiles|platformer palette',
+      pieces: [
+        ...theme.pieces.block.map((asset) => ({ role: 'block' as const, asset })),
+        { role: 'step' },
+        { role: 'gap' },
+      ],
+    },
+    {
+      name: 'Props|platformer palette',
+      pieces: [
+        ...theme.pieces.prop.map((asset) => ({ role: 'prop' as const, asset })),
+        ...found.map((a) => ({ role: 'prop' as const, asset: a.id })),
+      ],
+    },
+    { name: 'Hazards|platformer palette', pieces: theme.pieces.hazard.map((asset) => ({ role: 'hazard', asset })) },
+    { name: 'Coins|platformer palette', pieces: theme.pieces.coin.map((asset) => ({ role: 'coin', asset })) },
+  ])
+
+  // the pictures the panel shows that the stage does not hold yet
+  $effect(() => {
+    const wanted = [...theme.heroes, ...sections.flatMap((s) => s.pieces.map((p) => p.asset))]
+    for (const id of wanted) {
+      if (!id || stage?.assets?.[id] || requested.has(id)) continue
+      requested.add(id)
+      void readAsset(id).then((text) => {
+        if (text) pictures[id] = assetUrl(text)
+      })
+    }
+  })
+
+  const pieceName = (piece: PalettePiece) =>
+    (piece.asset && names[piece.asset]) || t(PIECE_NAMES[piece.role])
+
+  const dragStart = (piece: PalettePiece) => (e: DragEvent) => {
+    e.dataTransfer?.setData(PIECE_MIME, JSON.stringify(piece))
+    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'copy'
+  }
+  /** a click places the piece on the ground, to the right of the hero */
+  const place = (piece: PalettePiece) => {
+    if (!stop) return
+    const { width, height } = editor.doc
+    void placePiece(target, stop, piece, { x: width * 0.72, y: height * 0.7 }, height)
+  }
+</script>
+
+<div class="stage-panel strip-panel" data-stage-panel="strip" data-stop={stop} data-page={target.page}>
+  {#if stage}
+    <label class="field">
+      <span class="section">{t('Terrain|platformer stage')}</span>
+      <select
+        class="artboard-select"
+        data-strip-theme
+        value={theme.id}
+        onchange={(e) => void setTheme(target, e.currentTarget.value)}
+      >
+        {#each STRIP_THEMES as option (option.id)}
+          <option value={option.id}>{t(THEME_NAMES[option.id] ?? 'Platformer|stage kind')}</option>
+        {/each}
+      </select>
+    </label>
+
+    <label class="field">
+      <span class="section">{t('Ground line|platformer stage')}</span>
+      <input
+        type="range"
+        class="artboard-range"
+        data-strip-ground
+        min="50"
+        max="95"
+        step="1"
+        value={Math.round(groundShare(stage) * 100)}
+        onchange={(e) => setGround(target, Number(e.currentTarget.value) / 100)}
+      />
+    </label>
+
+    <div class="section">{t('Hero|platformer stage')}</div>
+    <div class="grid heroes">
+      <button
+        type="button"
+        class="tile none"
+        data-strip-hero="none"
+        aria-pressed={heroId === null}
+        onclick={() => void setHero(target, null)}>{t('None')}</button
+      >
+      {#each theme.heroes as id (id)}
+        {@const src = picture(id)}
+        <button
+          type="button"
+          class="tile"
+          data-strip-hero={id}
+          aria-pressed={heroId === id}
+          aria-label={names[id] ?? t('Hero|platformer stage')}
+          title={names[id]}
+          onclick={() => void setHero(target, id)}
+        >
+          {#if src}<img {src} alt="" class:pixel={theme.style === 'pixel'} />{/if}
+        </button>
+      {/each}
+    </div>
+
+    <input class="search" type="search" placeholder={t('Search')} aria-label={t('Search')} bind:value={query} />
+    {#each sections as section (section.name)}
+      <div class="section">{t(section.name)}</div>
+      <div class="grid">
+        {#each section.pieces as piece (`${piece.role}:${piece.asset ?? ''}`)}
+          {@const src = (piece.asset && picture(piece.asset)) || undefined}
+          <button
+            type="button"
+            class="tile"
+            draggable="true"
+            data-strip-piece={piece.role}
+            data-asset={piece.asset}
+            title={pieceName(piece)}
+            aria-label={pieceName(piece)}
+            ondragstart={dragStart(piece)}
+            onclick={() => place(piece)}
+          >
+            {#if src}
+              <img {src} alt="" draggable="false" class:pixel={theme.style === 'pixel'} />
+            {:else if !piece.asset}
+              <span class="glyph" data-role={piece.role}></span>
+            {/if}
+          </button>
+        {/each}
+      </div>
+    {/each}
+    <p class="hint">{t('Drag a piece onto the slide to place it.|platformer palette')}</p>
+    <Overlay {target} {stop} />
+  {/if}
+</div>
+
+<style>
+  .strip-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+    padding-bottom: 1rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .section {
+    margin-top: 0.25rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: var(--color-ink-400);
+    text-transform: uppercase;
+  }
+
+  .search {
+    height: 2rem;
+    border: 1px solid var(--color-ink-200);
+    border-radius: 0.375rem;
+    padding-inline: 0.5rem;
+    background: var(--color-surface);
+    color: var(--color-ink-700);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .tile {
+    display: flex;
+    aspect-ratio: 1;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid var(--color-ink-200);
+    border-radius: 0.375rem;
+    background: var(--color-ink-50);
+    padding: 0.25rem;
+    color: var(--color-ink-600);
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .tile:hover {
+    border-color: var(--color-brand-600);
+  }
+
+  .tile[aria-pressed='true'] {
+    border-color: var(--color-brand-600);
+    background: var(--color-brand-50);
+  }
+
+  .tile img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .tile img.pixel {
+    image-rendering: pixelated;
+  }
+
+  /* a step: a raised block of ground; a gap: a hole in it */
+  .glyph {
+    width: 70%;
+    height: 40%;
+    border-bottom: 3px solid var(--color-ink-500);
+  }
+
+  .glyph[data-role='step'] {
+    border: 2px solid var(--color-ink-500);
+    border-bottom-width: 3px;
+    background: var(--color-ink-200);
+  }
+
+  .glyph[data-role='gap'] {
+    border-bottom-style: dashed;
+  }
+
+  .hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-ink-500);
+  }
+</style>

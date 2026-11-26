@@ -505,6 +505,527 @@
       },
       "additionalProperties": false
     },
+    "stage": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "theme"],
+          "properties": {
+            "kind": {
+              "const": "strip"
+            },
+            "theme": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stops": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "gap": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "duration": {
+                    "type": "number",
+                    "minimum": 300,
+                    "maximum": 6000
+                  },
+                  "ease": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "settle",
+                          "reveal",
+                          "glide",
+                          "leave",
+                          "linear",
+                          "overshoot",
+                          "ink",
+                          "classic",
+                          "spring-gentle",
+                          "spring-bouncy",
+                          "spring-snappy",
+                          "on-twos",
+                          "on-threes",
+                          "flicker"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^(steps|cubic-bezier|spring|back|elastic)\\(.*\\)$"
+                      }
+                    ]
+                  },
+                  "motion": {
+                    "enum": ["straight", "spin", "bounce", "burst"]
+                  },
+                  "pose": {
+                    "type": "object",
+                    "required": ["x", "y", "size", "rx", "ry", "rz"],
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": -50000,
+                        "maximum": 50000
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -50000,
+                        "maximum": 50000
+                      },
+                      "size": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 50000
+                      },
+                      "rx": {
+                        "type": "number",
+                        "minimum": -3600,
+                        "maximum": 3600
+                      },
+                      "ry": {
+                        "type": "number",
+                        "minimum": -3600,
+                        "maximum": 3600
+                      },
+                      "rz": {
+                        "type": "number",
+                        "minimum": -3600,
+                        "maximum": 3600
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "poster": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^data:image\\/(png|jpeg|webp);base64,"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^media/[0-9a-f]{16}\\.(png|jpg|webp)$"
+                      }
+                    ]
+                  },
+                  "posterOf": {
+                    "type": "string"
+                  },
+                  "bend": {
+                    "type": "number",
+                    "minimum": -1,
+                    "maximum": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "ground": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 0.95
+            },
+            "scale": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 8
+            },
+            "hero": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "required": ["asset"],
+                  "properties": {
+                    "asset": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "height": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 5000
+                    },
+                    "frames": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "array",
+                          "items": {
+                            "type": "number",
+                            "minimum": -1.7976931348623157e308,
+                            "maximum": 1.7976931348623157e308
+                          },
+                          "minItems": 6,
+                          "maxItems": 6
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "stop", "dx", "role"],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "stop": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dx": {
+                    "type": "number",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  },
+                  "role": {
+                    "enum": ["coin", "block", "hazard", "step", "gap", "prop"]
+                  },
+                  "asset": {
+                    "type": "string"
+                  },
+                  "w": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50000
+                  },
+                  "h": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 50000
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": -50000,
+                    "maximum": 50000
+                  },
+                  "layer": {
+                    "enum": ["far", "mid", "near", "front"]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "maxItems": 400
+            },
+            "assets": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "<svg[\\s>]"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "src", "bounds"],
+          "properties": {
+            "kind": {
+              "const": "model"
+            },
+            "src": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^data:model\\/gltf-binary;base64,"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^media/[0-9a-f]{16}\\.(glb)$"
+                }
+              ]
+            },
+            "bounds": {
+              "type": "object",
+              "required": ["center", "radius"],
+              "properties": {
+                "center": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": -1.7976931348623157e308,
+                    "maximum": 1.7976931348623157e308
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "radius": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1.7976931348623157e308
+                }
+              }
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "stops": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "gap": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "duration": {
+                    "type": "number",
+                    "minimum": 300,
+                    "maximum": 6000
+                  },
+                  "ease": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "settle",
+                          "reveal",
+                          "glide",
+                          "leave",
+                          "linear",
+                          "overshoot",
+                          "ink",
+                          "classic",
+                          "spring-gentle",
+                          "spring-bouncy",
+                          "spring-snappy",
+                          "on-twos",
+                          "on-threes",
+                          "flicker"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^(steps|cubic-bezier|spring|back|elastic)\\(.*\\)$"
+                      }
+                    ]
+                  },
+                  "motion": {
+                    "enum": ["straight", "spin", "bounce", "burst"]
+                  },
+                  "pose": {
+                    "type": "object",
+                    "required": ["x", "y", "size", "rx", "ry", "rz"],
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": -50000,
+                        "maximum": 50000
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -50000,
+                        "maximum": 50000
+                      },
+                      "size": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 50000
+                      },
+                      "rx": {
+                        "type": "number",
+                        "minimum": -3600,
+                        "maximum": 3600
+                      },
+                      "ry": {
+                        "type": "number",
+                        "minimum": -3600,
+                        "maximum": 3600
+                      },
+                      "rz": {
+                        "type": "number",
+                        "minimum": -3600,
+                        "maximum": 3600
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "poster": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^data:image\\/(png|jpeg|webp);base64,"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^media/[0-9a-f]{16}\\.(png|jpg|webp)$"
+                      }
+                    ]
+                  },
+                  "posterOf": {
+                    "type": "string"
+                  },
+                  "bend": {
+                    "type": "number",
+                    "minimum": -1,
+                    "maximum": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "theme"],
+          "properties": {
+            "kind": {
+              "const": "road"
+            },
+            "theme": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stops": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "gap": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "duration": {
+                    "type": "number",
+                    "minimum": 300,
+                    "maximum": 6000
+                  },
+                  "ease": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "settle",
+                          "reveal",
+                          "glide",
+                          "leave",
+                          "linear",
+                          "overshoot",
+                          "ink",
+                          "classic",
+                          "spring-gentle",
+                          "spring-bouncy",
+                          "spring-snappy",
+                          "on-twos",
+                          "on-threes",
+                          "flicker"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^(steps|cubic-bezier|spring|back|elastic)\\(.*\\)$"
+                      }
+                    ]
+                  },
+                  "motion": {
+                    "enum": ["straight", "spin", "bounce", "burst"]
+                  },
+                  "pose": {
+                    "type": "object",
+                    "required": ["x", "y", "size", "rx", "ry", "rz"],
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": -50000,
+                        "maximum": 50000
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -50000,
+                        "maximum": 50000
+                      },
+                      "size": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 50000
+                      },
+                      "rx": {
+                        "type": "number",
+                        "minimum": -3600,
+                        "maximum": 3600
+                      },
+                      "ry": {
+                        "type": "number",
+                        "minimum": -3600,
+                        "maximum": 3600
+                      },
+                      "rz": {
+                        "type": "number",
+                        "minimum": -3600,
+                        "maximum": 3600
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "poster": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^data:image\\/(png|jpeg|webp);base64,"
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^media/[0-9a-f]{16}\\.(png|jpg|webp)$"
+                      }
+                    ]
+                  },
+                  "posterOf": {
+                    "type": "string"
+                  },
+                  "bend": {
+                    "type": "number",
+                    "minimum": -1,
+                    "maximum": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "field": {
+              "type": "object"
+            },
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
     "theme": {
       "type": "object",
       "required": ["colors", "fonts"],
@@ -3160,6 +3681,527 @@
           },
           "additionalProperties": false,
           "minProperties": 1
+        },
+        "stage": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": ["kind", "theme"],
+              "properties": {
+                "kind": {
+                  "const": "strip"
+                },
+                "theme": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "stops": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "gap": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 300,
+                        "maximum": 6000
+                      },
+                      "ease": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "settle",
+                              "reveal",
+                              "glide",
+                              "leave",
+                              "linear",
+                              "overshoot",
+                              "ink",
+                              "classic",
+                              "spring-gentle",
+                              "spring-bouncy",
+                              "spring-snappy",
+                              "on-twos",
+                              "on-threes",
+                              "flicker"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^(steps|cubic-bezier|spring|back|elastic)\\(.*\\)$"
+                          }
+                        ]
+                      },
+                      "motion": {
+                        "enum": ["straight", "spin", "bounce", "burst"]
+                      },
+                      "pose": {
+                        "type": "object",
+                        "required": ["x", "y", "size", "rx", "ry", "rz"],
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": -50000,
+                            "maximum": 50000
+                          },
+                          "y": {
+                            "type": "number",
+                            "minimum": -50000,
+                            "maximum": 50000
+                          },
+                          "size": {
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 50000
+                          },
+                          "rx": {
+                            "type": "number",
+                            "minimum": -3600,
+                            "maximum": 3600
+                          },
+                          "ry": {
+                            "type": "number",
+                            "minimum": -3600,
+                            "maximum": 3600
+                          },
+                          "rz": {
+                            "type": "number",
+                            "minimum": -3600,
+                            "maximum": 3600
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "poster": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^data:image\\/(png|jpeg|webp);base64,"
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^media/[0-9a-f]{16}\\.(png|jpg|webp)$"
+                          }
+                        ]
+                      },
+                      "posterOf": {
+                        "type": "string"
+                      },
+                      "bend": {
+                        "type": "number",
+                        "minimum": -1,
+                        "maximum": 1
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "seed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                },
+                "ground": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 0.95
+                },
+                "scale": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 8
+                },
+                "hero": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "required": ["asset"],
+                      "properties": {
+                        "asset": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "height": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 5000
+                        },
+                        "frames": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "array",
+                              "items": {
+                                "type": "number",
+                                "minimum": -1.7976931348623157e308,
+                                "maximum": 1.7976931348623157e308
+                              },
+                              "minItems": 6,
+                              "maxItems": 6
+                            }
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "stop", "dx", "role"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "stop": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "dx": {
+                        "type": "number",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      "role": {
+                        "enum": ["coin", "block", "hazard", "step", "gap", "prop"]
+                      },
+                      "asset": {
+                        "type": "string"
+                      },
+                      "w": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 50000
+                      },
+                      "h": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "maximum": 50000
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -50000,
+                        "maximum": 50000
+                      },
+                      "layer": {
+                        "enum": ["far", "mid", "near", "front"]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "maxItems": 400
+                },
+                "assets": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "<svg[\\s>]"
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": ["kind", "src", "bounds"],
+              "properties": {
+                "kind": {
+                  "const": "model"
+                },
+                "src": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^data:model\\/gltf-binary;base64,"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^media/[0-9a-f]{16}\\.(glb)$"
+                    }
+                  ]
+                },
+                "bounds": {
+                  "type": "object",
+                  "required": ["center", "radius"],
+                  "properties": {
+                    "center": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": -1.7976931348623157e308,
+                        "maximum": 1.7976931348623157e308
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "radius": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1.7976931348623157e308
+                    }
+                  }
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "stops": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "gap": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 300,
+                        "maximum": 6000
+                      },
+                      "ease": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "settle",
+                              "reveal",
+                              "glide",
+                              "leave",
+                              "linear",
+                              "overshoot",
+                              "ink",
+                              "classic",
+                              "spring-gentle",
+                              "spring-bouncy",
+                              "spring-snappy",
+                              "on-twos",
+                              "on-threes",
+                              "flicker"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^(steps|cubic-bezier|spring|back|elastic)\\(.*\\)$"
+                          }
+                        ]
+                      },
+                      "motion": {
+                        "enum": ["straight", "spin", "bounce", "burst"]
+                      },
+                      "pose": {
+                        "type": "object",
+                        "required": ["x", "y", "size", "rx", "ry", "rz"],
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": -50000,
+                            "maximum": 50000
+                          },
+                          "y": {
+                            "type": "number",
+                            "minimum": -50000,
+                            "maximum": 50000
+                          },
+                          "size": {
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 50000
+                          },
+                          "rx": {
+                            "type": "number",
+                            "minimum": -3600,
+                            "maximum": 3600
+                          },
+                          "ry": {
+                            "type": "number",
+                            "minimum": -3600,
+                            "maximum": 3600
+                          },
+                          "rz": {
+                            "type": "number",
+                            "minimum": -3600,
+                            "maximum": 3600
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "poster": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^data:image\\/(png|jpeg|webp);base64,"
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^media/[0-9a-f]{16}\\.(png|jpg|webp)$"
+                          }
+                        ]
+                      },
+                      "posterOf": {
+                        "type": "string"
+                      },
+                      "bend": {
+                        "type": "number",
+                        "minimum": -1,
+                        "maximum": 1
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "seed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": ["kind", "theme"],
+              "properties": {
+                "kind": {
+                  "const": "road"
+                },
+                "theme": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "stops": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "gap": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "duration": {
+                        "type": "number",
+                        "minimum": 300,
+                        "maximum": 6000
+                      },
+                      "ease": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "settle",
+                              "reveal",
+                              "glide",
+                              "leave",
+                              "linear",
+                              "overshoot",
+                              "ink",
+                              "classic",
+                              "spring-gentle",
+                              "spring-bouncy",
+                              "spring-snappy",
+                              "on-twos",
+                              "on-threes",
+                              "flicker"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^(steps|cubic-bezier|spring|back|elastic)\\(.*\\)$"
+                          }
+                        ]
+                      },
+                      "motion": {
+                        "enum": ["straight", "spin", "bounce", "burst"]
+                      },
+                      "pose": {
+                        "type": "object",
+                        "required": ["x", "y", "size", "rx", "ry", "rz"],
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": -50000,
+                            "maximum": 50000
+                          },
+                          "y": {
+                            "type": "number",
+                            "minimum": -50000,
+                            "maximum": 50000
+                          },
+                          "size": {
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 50000
+                          },
+                          "rx": {
+                            "type": "number",
+                            "minimum": -3600,
+                            "maximum": 3600
+                          },
+                          "ry": {
+                            "type": "number",
+                            "minimum": -3600,
+                            "maximum": 3600
+                          },
+                          "rz": {
+                            "type": "number",
+                            "minimum": -3600,
+                            "maximum": 3600
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "poster": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^data:image\\/(png|jpeg|webp);base64,"
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^media/[0-9a-f]{16}\\.(png|jpg|webp)$"
+                          }
+                        ]
+                      },
+                      "posterOf": {
+                        "type": "string"
+                      },
+                      "bend": {
+                        "type": "number",
+                        "minimum": -1,
+                        "maximum": 1
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "seed": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                },
+                "field": {
+                  "type": "object"
+                },
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
         },
         "transition": {
           "type": "object",

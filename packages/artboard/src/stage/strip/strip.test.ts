@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment node
+import { describe, expect, it } from 'vitest'
+import { stageTrack } from '../track'
+import { assetMeta } from './assets'
+import { chooseHero, chooseTheme } from './choose'
+import { kind, stripStill } from './index'
+import { hasLibrary, readLibraryAsset, STOPS, FRAME, themedStage } from './testing'
+import { ofStyle, STRIP_THEMES, stripTheme, themeAssetIds } from './themes'
+import { layerShift, PARALLAX, stripScene, stripShot } from './world'
+
+describe.skipIf(!hasLibrary)('the platformer stage', () => {
+  it("every theme's hero and world assets share one style", async () => {
+    for (const theme of STRIP_THEMES) {
+      for (const id of [...themeAssetIds(theme), ...theme.heroes]) {
+        expect(ofStyle(id, theme.style), `${theme.id}: ${id}`).toBe(true)
+        const svg = await readLibraryAsset(id)
+        expect(svg, `${theme.id}: ${id} is in the library`).toBeDefined()
+        expect(assetMeta(svg!).style, `${theme.id}: ${id}`).toBe(theme.style)
+      }
+      expect(theme.heroes).toContain(theme.hero)
+    }
+  })
+
+  it("the hero picker offers only the theme's style", async () => {
+    for (const theme of STRIP_THEMES)
+      for (const id of theme.heroes) {
+        const meta = assetMeta((await readLibraryAsset(id))!)
+        expect(meta.style).toBe(theme.style)
+        if (theme.style === 'pixel')
+          expect(Object.keys(meta.pixel?.frames?.clips ?? {})).toEqual(
+            expect.arrayContaining(['walk', 'jump', 'idle']),
+          )
+        else {
+          expect(meta.rig).toBe('humanoid-v1')
+          expect(meta.view).toBe('side')
+        }
+      }
+    // a hero of another style is refused
+    const { stage } = await themedStage('meadow')
+    const refused = await chooseHero(stage, 'people-backpacker-flat-cut', readLibraryAsset)
+    expect(refused.hero!.asset).toBe(stripTheme('meadow').hero)
+    const picked = await chooseHero(stage, 'people-pf-knight-teal-pixel', readLibraryAsset)
+    expect(picked.hero!.asset).toBe('people-pf-knight-teal-pixel')
+    expect(picked.assets!['people-pf-knight-teal-pixel']).toBeDefined()
+    expect(picked.assets![stripTheme('meadow').hero]).toBeUndefined()
+  })
+
+  it('choosing a theme copies the SVGs it draws into the stage', async () => {
+    const park = await chooseTheme(undefined, 'park', readLibraryAsset)
+    const theme = stripTheme('park')
+    expect(Object.keys(park.assets!).sort()).toEqual([...themeAssetIds(theme), theme.hero].sort())
+    for (const svg of Object.values(park.assets!)) expect(svg).toMatch(/^<svg/)
+    // a humanoid hero's frames are sampled when it is chosen
+    expect(Object.keys(park.hero!.frames!)).toEqual(
+      expect.arrayContaining(['walk-0', 'walk-7', 'jump-crouch', 'jump-up', 'jump-down', 'land', 'idle']),
+    )
+    expect(park.hero!.frames!['walk-0']!['thigh-l']).toHaveLength(6)
+    // another theme: its own pieces and hero, nothing left of the first
+    const cave = await chooseTheme({ ...park, items: [{ id: 'i', stop: 's1', dx: 0, role: 'block', asset: 'objects-toolbox-flat-cut' }] }, 'cave', readLibraryAsset)
+    expect(Object.keys(cave.assets!).every((id) => id.endsWith('-pixel'))).toBe(true)
+    expect(cave.hero!.asset).toBe(stripTheme('cave').hero)
+    expect(cave.items![0]!.asset).toBeUndefined()
+    expect(cave.scale).toBe(6)
+  })
+
+  it('parallax layers move at their factors of the camera', async () => {
+    const { stage, track } = await themedStage('park')
+    const scene = stripScene(stage, track)
+    for (const t of [0, 0.5, 1, 1.75]) {
+      const { camX } = stripShot(scene, t, 0)
+      expect(layerShift('sky', camX)).toBeCloseTo(0)
+      for (const layer of ['far', 'mid', 'near', 'front'] as const)
+        expect(layerShift(layer, camX)).toBeCloseTo(-camX * PARALLAX[layer])
+      // the light mode's far layer stands still
+      expect(layerShift('far', camX, true)).toBe(0)
+      const svg = stripStill(stage, track, t, FRAME)
+      const shifts = [...svg.matchAll(/<g transform="translate\(([-\d.]+) 0\)">/g)].map((m) => Number(m[1]))
+      expect(shifts).toEqual(
+        (['far', 'mid', 'near', 'front'] as const).map((l) => Math.round(-camX * PARALLAX[l] * 100) / 100 || 0),
+      )
+    }
+    expect(PARALLAX).toEqual({ sky: 0, far: 0.15, mid: 0.45, near: 1, front: 1.25 })
+  })
+
+  it("a strip's still is SVG made without a canvas", async () => {
+    // this file runs in Node: no document, no canvas
+    expect(typeof document).toBe('undefined')
+    for (const theme of STRIP_THEMES) {
+      const { stage, track } = await themedStage(theme.id)
+      const url = await kind.still(stage, track, 0.5, { width: 960, height: 540 })
+      expect(url).toMatch(/^data:image\/svg\+xml/)
+      const svg = decodeURIComponent(url.slice(url.indexOf(',') + 1))
+      expect(svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="0 0 1920 1080" width="960" height="540"/)
+      // every asset drawn as an image, never inlined; the hero mid-way, pixel art pixelated
+      expect(svg).not.toMatch(/<g[^>]*data-gladoffice-bone/)
+      expect(svg).toMatch(/<image data-hero=""/)
+      if (theme.style === 'pixel') expect(svg).toContain('image-rendering:pixelated')
+    }
+    // the same stage, t and size: the same picture
+    const { stage, track } = await themedStage('meadow')
+    expect(await kind.still(stage, track, 1, FRAME)).toBe(await kind.still(stage, track, 1, FRAME))
+  })
+
+  it('the planes fix each slide to its stop in the world', () => {
+    const track = stageTrack({ kind: 'strip', theme: 'meadow' }, STOPS, FRAME)
+    expect(kind.planes(track, 0)).toEqual([{ index: 0, transform: 'translateX(0px)', opacity: 1, z: 1 }])
+    expect(kind.planes(track, 0.25)).toEqual([
+      { index: 0, transform: 'translateX(-480px)', opacity: 1, z: 1 },
+      { index: 1, transform: 'translateX(1440px)', opacity: 1, z: 2 },
+    ])
+  })
+})

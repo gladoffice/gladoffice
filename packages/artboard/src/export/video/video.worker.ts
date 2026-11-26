@@ -20,6 +20,8 @@ export type FromWorker =
   | { type: 'sample'; id: number; index: number; layer: number; local: number }
   /** an SVG editor picture `element` at `ms` on its clock (answered with `sampled`) */
   | { type: 'artwork'; id: number; index: number; element: string; ms: number }
+  /** a deck's stage at driver `t` (answered with `sampled`) */
+  | { type: 'stage'; id: number; t: number }
   /** a caption's picture (answered with `sampled`) */
   | { type: 'caption'; id: number; cue: number; read?: number }
   | { type: 'release'; index: number }
@@ -82,6 +84,12 @@ async function start(job: VideoJob, choice: Exclude<ExportChoice, { kind: 'recor
             scope.postMessage({ type: 'artwork', id, index, element, ms })
           }),
         release: (index) => scope.postMessage({ type: 'release', index }),
+        stage: (t) =>
+          new Promise<Picture | null>((resolve, reject) => {
+            const id = nextSample++
+            samples.set(id, { resolve, reject })
+            scope.postMessage({ type: 'stage', id, t })
+          }),
         caption: (cue, read) =>
           new Promise<Picture | null>((resolve, reject) => {
             const id = nextSample++

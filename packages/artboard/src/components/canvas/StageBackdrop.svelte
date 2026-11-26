@@ -1,0 +1,141 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import type { StageShot } from '../../stage/shot'
+  import type { StageKindModule, StageLayer } from '../../stage/kind'
+  import type { Track } from '../../stage/track'
+  import { loadStageKind } from '../../stage/load'
+  import { shotTrack, stageStill } from '../../stage/still'
+  import { setRoadFaces } from '../../stage/road/faces'
+
+  /**
+   * The continuous stage behind a page's elements (docs/spec/slides-stage.md, 2.3): the kind's
+   * still in `still` mode, its live layer at the shot's t otherwise. Loaded with `import()`
+   * only when a host gives PageRenderer a shot; locked, it takes no pointer events.
+   */
+  let {
+    shot,
+    width,
+    height,
+    onlayer,
+  }: {
+    shot: StageShot
+    width: number
+    height: number
+    /** the live layer once mounted (Present drives its moves) */
+    onlayer?: (layer: StageLayer, kind: StageKindModule, track: Track) => void
+  } = $props()
+
+  const frame = $derived(shot.frame ?? { width, height })
+  // primitives: a new shot with the same mode and kind keeps the mounted layer
+  const shotMode = $derived(shot.mode)
+  const shotLight = $derived(!!shot.light)
+  const shotKind = $derived(shot.stage.kind)
+  const track = $derived(shotTrack(shot, frame))
+  let still = $state<string | undefined>()
+  let host = $state<HTMLElement>()
+  let layer: StageLayer | undefined
+
+  // still mode: the cached picture at t
+  $effect(() => {
+    if (shot.mode !== 'still' || shot.still) return
+    let live = true
+    stageStill(shot, frame).then(
+      (src) => live && (still = src),
+      () => {},
+    )
+    return () => {
+      live = false
+    }
+  })
+
+  // edit and show: the kind's layer, mounted once per kind and frame mode
+  $effect(() => {
+    const el = host
+    const mode = shotMode
+    const light = shotLight
+    const kindName = shotKind
+    if (!el || mode === 'still') return
+    let live = true
+    const reduced =
+      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    void loadStageKind(kindName).then((kind) => {
+      if (!live) return
+      const { width: w, height: h } = untrack(() => frame)
+      const t = untrack(() => track)
+      layer = kind.mount(
+        el,
+        untrack(() => shot.stage),
+        t,
+        {
+          width: w,
+          height: h,
+          mode,
+          reduced,
+          light: !!light,
+        },
+      )
+      layer.draw(untrack(() => shot.t))
+      // a road in edit mode draws the slides ahead as billboards (3.3)
+      const faces = untrack(() => shot.faces)
+      if (faces) setRoadFaces(layer, faces)
+      onlayer?.(layer, kind, t)
+    })
+    return () => {
+      live = false
+      layer?.destroy()
+      layer = undefined
+    }
+  })
+
+  // an edit of the stage or its stops, a new size, a new t
+  $effect(() => {
+    const t = track
+    const stage = shot.stage
+    layer?.update(stage, t)
+  })
+  // read before the layer is there, so each effect runs again when its value changes
+  $effect(() => {
+    const { width: w, height: h } = frame
+    layer?.resize(w, h)
+  })
+  $effect(() => {
+    const t = shot.t
+    layer?.draw(t)
+  })
+  // the slides changed: the billboards are asked for anew
+  $effect(() => {
+    const faces = shot.faces
+    if (layer && faces) setRoadFaces(layer, faces)
+  })
+</script>
+
+<div
+  class="stage-backdrop"
+  data-stage={shot.stage.kind}
+  aria-hidden="true"
+  style:width="{frame.width}px"
+  style:height="{frame.height}px"
+  bind:this={host}
+>
+  {#if shot.mode === 'still' && (shot.still ?? still)}
+    <img class="stage-still" alt="" src={shot.still ?? still} draggable="false" />
+  {/if}
+</div>
+
+<style>
+  .stage-backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .stage-still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>

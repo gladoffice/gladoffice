@@ -25,6 +25,9 @@
   import { CalcLive, fieldKey, provideCalcLive } from '../../calc/live.svelte'
   import { EscapeLock, fullScreenLeft, showEscapeDown, showEscapeUp } from '../show/escape-lock'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
+  import type StageShow from '../show/StageShow.svelte'
+  import { pageShot } from '../../stage/shot'
+  import { fillToCss } from '../../utils/fills'
   import InkLayer from '../show/InkLayer.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
   import { showSession, showSounds, showTimeline } from '../show/stage'
@@ -71,6 +74,14 @@
   const long = $derived(ph / doc.width > (size.h / size.w) * 1.6)
   const scale = $derived(long ? size.w / doc.width : Math.min(size.w / doc.width, size.h / ph))
   const hasBuilds = $derived(buildTimeline(page).clicks.length > 0)
+  /**
+   * a deck's continuous stage: its move replaces the slide transition, the slide's builds
+   * start once it has arrived (docs/spec/slides-stage.md, 2.4)
+   */
+  const staged = $derived(!!doc.stage && doc.kind === 'deck')
+  let stageShow = $state<StageShow>()
+  let arrival: Promise<void> | null = null
+  let stageMoving = $state(false)
 
   /**
    * the motion level, read when the show starts: the document's motion policy, else the
@@ -177,6 +188,12 @@
     if (next !== index) lastViewed = index
     nav = how
     zooming = false
+    if (staged && stageShow && next !== index) {
+      morphFrom = null
+      const done = (arrival = stageShow.move(index, next))
+      stageMoving = true
+      void done.then(() => arrival === done && (stageMoving = false))
+    }
     index = next
   }
   /** follow a zoom: into its slide (or its section's first), coming back when it returns */
@@ -371,8 +388,12 @@
         tick()
       } else {
         p.reset()
-        soundSteps(timeline.auto)
-        void p.playAuto().then(() => tick(Math.max(0, (wait ?? 0) - (Date.now() - appeared))))
+        // with a stage, the builds start once the camera has arrived
+        void (arrival ?? Promise.resolve()).then(() => {
+          if (stopped) return
+          soundSteps(timeline.auto)
+          void p.playAuto().then(() => tick(Math.max(0, (wait ?? 0) - (Date.now() - appeared))))
+        })
       }
       return () => {
         stopped = true
@@ -432,66 +453,90 @@
   onclick={onClick}
   oncontextmenu={onMenu}
 >
-  {#key page.id}
+  {#if staged}
+    <!-- the stage behind the slides, one layer for the whole show (slides-stage.md, 2.4) -->
     <div
-      class="artboard-tr"
-      style:position="relative"
+      class="stage-frame"
       style:width="{doc.width * scale}px"
       style:height="{ph * scale}px"
-      style:animation={zooming
-        ? transitionAnimation('zoom', 700, motion)
-        : page.transition && nav === 'forward' && !(page.transition.effect === 'morph' && morphFrom)
-          ? transitionAnimation(
-              page.transition.effect,
-              page.transition.duration,
-              motion,
-              `${documentSeed(doc)}:${page.id}:${show}`,
-              page.transition.params,
-            )
-          : undefined}
+      style:background={fillToCss(page.background)}
     >
-      {#if morphFrom && page.transition?.effect === 'morph' && nav === 'forward'}
-        {@const from = morphFrom}
-        {@const kept = new Set(morphPairs(from, page).map((m) => m.from.id))}
-        <!-- Morph: the old slide's other elements fade out under the new one -->
+      {#await import('../show/StageShow.svelte') then { default: Stage }}
+        <Stage bind:this={stageShow} {doc} {index} {scale} reduced={motion !== 'full'} />
+      {/await}
+      {@render slide()}
+    </div>
+  {:else}
+    {@render slide()}
+  {/if}
+  {#snippet slide()}
+    {#key page.id}
+      <div
+        class="artboard-tr"
+        style:position="relative"
+        style:width="{doc.width * scale}px"
+        style:height="{ph * scale}px"
+        style:visibility={stageMoving ? 'hidden' : undefined}
+        style:animation={zooming && !staged
+          ? transitionAnimation('zoom', 700, motion)
+          : page.transition &&
+              !staged &&
+              nav === 'forward' &&
+              !(page.transition.effect === 'morph' && morphFrom)
+            ? transitionAnimation(
+                page.transition.effect,
+                page.transition.duration,
+                motion,
+                `${documentSeed(doc)}:${page.id}:${show}`,
+                page.transition.params,
+              )
+            : undefined}
+      >
+        {#if morphFrom && page.transition?.effect === 'morph' && nav === 'forward'}
+          {@const from = morphFrom}
+          {@const kept = new Set(morphPairs(from, page).map((m) => m.from.id))}
+          <!-- Morph: the old slide's other elements fade out under the new one -->
+          <div
+            data-morph-from
+            aria-hidden="true"
+            style:position="absolute"
+            style:inset="0"
+            style:transform="scale({scale})"
+            style:transform-origin="0 0"
+            style:animation="artboard-tr-dissolve {page.transition.duration}ms ease-in reverse both"
+          >
+            <PageRenderer
+              page={{
+                ...from,
+                background: 'transparent',
+                backgroundImage: undefined,
+                elements: from.elements.filter((e) => !kept.has(e.id)),
+              }}
+              width={doc.width}
+              height={ph}
+            />
+          </div>
+        {/if}
+        <!-- positioned, so it paints over a Morph's fading layer -->
         <div
-          data-morph-from
-          aria-hidden="true"
-          style:position="absolute"
-          style:inset="0"
+          bind:this={pageNode}
+          style:position="relative"
           style:transform="scale({scale})"
           style:transform-origin="0 0"
-          style:animation="artboard-tr-dissolve {page.transition.duration}ms ease-in reverse both"
         >
           <PageRenderer
-            page={{
-              ...from,
-              background: 'transparent',
-              backgroundImage: undefined,
-              elements: from.elements.filter((e) => !kept.has(e.id)),
-            }}
+            page={staged
+              ? { ...page, background: 'transparent', backgroundImage: undefined }
+              : page}
             width={doc.width}
             height={ph}
+            number={Math.min(index, count - 1) + 1}
           />
         </div>
-      {/if}
-      <!-- positioned, so it paints over a Morph's fading layer -->
-      <div
-        bind:this={pageNode}
-        style:position="relative"
-        style:transform="scale({scale})"
-        style:transform-origin="0 0"
-      >
-        <PageRenderer
-          {page}
-          width={doc.width}
-          height={ph}
-          number={Math.min(index, count - 1) + 1}
-        />
+        <InkLayer {tools} page={page.id} width={doc.width} height={ph} interactive />
       </div>
-      <InkLayer {tools} page={page.id} width={doc.width} height={ph} interactive />
-    </div>
-  {/key}
+    {/key}
+  {/snippet}
 
   {#if rehearsing}
     <!-- Rehearse Timings: this slide's time so far -->
@@ -624,6 +669,7 @@
             height={pageHeight(doc, p)}
             targetWidth={200}
             number={i + 1}
+            stage={pageShot(doc, p, 'still', true)}
           />
           <span class="thumb-number">{i + 1}</span>
         </button>
@@ -644,6 +690,10 @@
     user-select: none;
     align-items: center;
     overflow: hidden;
+  }
+
+  .stage-frame {
+    position: relative;
   }
 
   .long {

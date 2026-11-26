@@ -94,6 +94,8 @@ export default {
   'panel.status.Outline view': 'outline, text outline',
   'panel.status.Reading View': 'read mode',
   'panel.status.Slide Sorter': 'sort slides, grid view, rearrange slides, overview',
+  'panel.status.stage':
+    'stage mode, continuous stage, platformer, 3d object, depth road, scene behind slides, camera move',
   'shortcuts.list': 'hotkeys, keys, keyboard, help',
   'zoom.fit-page': 'fit to screen, whole page, fit to window',
   'zoom.level': 'zoom percent, magnification, 100%',

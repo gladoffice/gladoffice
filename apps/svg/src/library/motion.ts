@@ -10,10 +10,11 @@ import { flattenPathData } from '../engine/flatten'
 import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
 import { applyMatrix, invertMatrix, matrixForTransform, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
-import type { AnimatableProperty, AssetInfo, Keyframe, NodeId, Project, Vec2 } from '../model/types'
+import type { AnimatableProperty, Keyframe, NodeId, Project, Vec2 } from '../model/types'
 import { isTrackOf, newTrack } from '../store/track-commands'
 import { applyClip, clipsFor } from './clips'
-import { MOTIONS, RIGS, type Motion, type MotionKey, type PoseValues, type Rig } from './index'
+import { cycleKeys, motionAt, type CycleKey } from '@gladoffice/artboard/rig'
+import { MOTIONS, RIGS, type Motion, type PoseValues, type Rig } from './index'
 
 export interface MotionEntry {
   id: string
@@ -52,112 +53,6 @@ export function rootTravel(project: Project): ((timeMs: number) => number) | nul
   const x = (timeMs: number) => boneWorldMatrices(project, poseAt(project, timeMs)).get(root)!.e
   const start = x(0)
   return (timeMs) => x(timeMs) - start
-}
-
-interface CycleKey {
-  time: number
-  values: PoseValues
-  contact: Set<string>
-  ease: NonNullable<MotionKey['ease']>
-}
-
-/** `-l` and `-r` swapped, also in a `<bone>.y` name. */
-const mirrorId = (id: string) =>
-  id.replace(
-    /-([lr])(\.y)?$/,
-    (_, side: string, lift = '') => `-${side === 'l' ? 'r' : 'l'}${lift}`,
-  )
-
-function keyValues(rig: Rig, asset: AssetInfo, key: MotionKey): PoseValues {
-  const front = asset.view === 'front'
-  let values: PoseValues = {}
-  const pose = key.pose ? rig.poses[key.pose] : undefined
-  if (pose) {
-    values = { ...(front && pose.bonesFront ? pose.bonesFront : pose.bones) }
-    for (const lift of ['hips.x', 'hips.y', 'body.x', 'body.y'] as const)
-      if (pose[lift] !== undefined) values[lift] = pose[lift]!
-    values = { ...values, ...(asset.poses?.[key.pose!] ?? {}) }
-  }
-  return { ...values, ...((front && key.valuesFront) || key.values || {}) }
-}
-
-/** The keys of one cycle, the mirrored half added. */
-function cycleKeys(motion: Motion, rig: Rig, asset: AssetInfo): CycleKey[] {
-  const keys = motion.keys.map((key) => ({
-    time: key.time,
-    values: keyValues(rig, asset, key),
-    contact: new Set(key.contact ?? []),
-    ease: key.ease ?? 'smooth',
-  }))
-  if (!motion.mirror) return keys
-  const half = motion.duration / 2
-  return [
-    ...keys,
-    ...keys.map((key) => ({
-      ...key,
-      time: key.time + half,
-      values: Object.fromEntries(Object.entries(key.values).map(([id, v]) => [mirrorId(id), v])),
-      contact: new Set([...key.contact].map(mirrorId)),
-    })),
-  ]
-}
-
-/** The motion at `time` (ms from its start): its values and the feet planted. */
-function motionAt(
-  keys: CycleKey[],
-  motion: Motion,
-  names: string[],
-  time: number,
-): { values: PoseValues; contact: Set<string> } {
-  const count = keys.length
-  const key = (index: number) =>
-    motion.loop
-      ? {
-          ...keys[((index % count) + count) % count],
-          time:
-            keys[((index % count) + count) % count].time +
-            Math.floor(index / count) * motion.duration,
-        }
-      : keys[Math.min(count - 1, Math.max(0, index))]
-  let t = time
-  if (motion.loop) {
-    t = ((t % motion.duration) + motion.duration) % motion.duration
-    // a time a rounding error short of the next cycle is its start
-    if (t > motion.duration - 1e-6) t = 0
-  } else if (t >= keys[count - 1].time)
-    return { values: keys[count - 1].values, contact: keys[count - 1].contact }
-  else if (t <= keys[0].time) return { values: keys[0].values, contact: keys[0].contact }
-  // a time a rounding error short of a key is at that key
-  let index = 0
-  while (index < count - 1 && keys[index + 1].time <= t + 1e-6) index += 1
-  const from = key(index)
-  const to = key(index + 1)
-  const span = to.time - from.time
-  const u = span > 0 ? Math.max(0, (t - from.time) / span) : 0
-  const contact =
-    u < 1e-9 ? from.contact : new Set([...from.contact].filter((foot) => to.contact.has(foot)))
-  const before = key(index - 1).values
-  const after = key(index + 2).values
-  const values: PoseValues = {}
-  for (const name of names) {
-    const v0 = from.values[name] ?? 0
-    const v1 = to.values[name] ?? 0
-    if (from.ease === 'hold') values[name] = v0
-    else if (from.ease === 'linear') values[name] = v0 + (v1 - v0) * u
-    else if (from.ease === 'inOut') values[name] = v0 + (v1 - v0) * u * u * (3 - 2 * u)
-    else {
-      // Catmull-Rom through the neighbouring keys (a once motion's ends repeat themselves).
-      const vp = motion.loop || index > 0 ? (before[name] ?? 0) : v0
-      const vn = motion.loop || index + 2 < count ? (after[name] ?? 0) : v1
-      values[name] =
-        0.5 *
-        (2 * v0 +
-          (-vp + v1) * u +
-          (2 * vp - 5 * v0 + 4 * v1 - vn) * u * u +
-          (-vp + 3 * v0 - 3 * v1 + vn) * u * u * u)
-    }
-  }
-  return { values, contact }
 }
 
 /**
