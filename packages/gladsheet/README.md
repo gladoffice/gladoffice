@@ -31,7 +31,8 @@ Two exports: `.` (`src/index.ts`), and `./sniff` (`src/sniff.ts`: `isGladsheetZi
 'review', path, line?, message, sheet?, cells? }`; `cells` are A1 references
   (`Summary!B2`, `Orders!7:8`), names or lines, for a notice. A save that moves a sheet's rows
   and writes references into it marks those cells too, so after a merge of two moves the check
-  names the exact formulas that may be a row off.
+  names the exact formulas that may be a row off. Text entries read as LF whatever their line
+  ends.
 - `GladsheetError` (`code`, `path`, `line`, `detail`), `GladsheetErrorCode`, `GLADSHEET_SCHEMA`,
   `GladsheetFiles` (`Map<string, Uint8Array>` by entry path, the same for both forms).
 

@@ -7,6 +7,7 @@ import {
   conflictLines,
   enc,
   mediaName,
+  lfEntries,
   packForm,
   parseXml,
   prettyXml,
@@ -66,5 +67,24 @@ describe('gladformat', () => {
     expect(stableJson({ a: 1, b: [1, 2], c: { d: 'e' } })).toBe(
       '{\n  "a": 1,\n  "b": [1, 2],\n  "c": {\n    "d": "e"\n  }\n}',
     )
+  })
+})
+
+describe('line ends', () => {
+  it('CRLF text entries read as LF; binary entries and LF entries are the same objects', () => {
+    const text = enc('a\r\nb\r\n')
+    const lf = enc('a\nb\n')
+    const bin = new Uint8Array([0, 13, 10, 255])
+    const files = new Map([
+      ['sheets/x.gst', text],
+      ['mimetype', lf],
+      ['media/0123456789abcdef.png', bin],
+    ])
+    const out = lfEntries(files, (n) => !n.startsWith('media/'))
+    expect(Array.from(out.get('sheets/x.gst')!)).toEqual(Array.from(lf))
+    expect(out.get('mimetype')).toBe(lf)
+    expect(out.get('media/0123456789abcdef.png')).toBe(bin)
+    // nothing to change: the same map
+    expect(lfEntries(out, (n) => !n.startsWith('media/'))).toBe(out)
   })
 })

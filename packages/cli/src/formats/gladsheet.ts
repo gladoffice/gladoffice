@@ -57,7 +57,7 @@ export function gladsheetXlsx(source: GladsheetSource, abs: string): Uint8Array 
 /** Whether an output path names a `.gladsheet`. */
 export const isGladsheetPath = (path: string) => isPackagePath(path, '.gladsheet')
 
-/** The workbook's name in a `.gladsheet` at `abs`: its file name without the extension. */
+/** The file name a decoded copy of the `.gladsheet` at `abs` gets: its name without the extension. */
 const workbookName = (abs: string) => basename(abs.replace(/[\\/]+$/, ''), '.gladsheet')
 
 /** `fn` with a temporary folder, removed afterwards. */
@@ -119,7 +119,6 @@ export async function writeGladsheet(
   try {
     files = xlsxToGladsheet(xlsx, {
       previous: options.previous,
-      name: workbookName(abs),
       ...(options.reviewed ? { reviewed: true } : {}),
     })
   } catch (err) {

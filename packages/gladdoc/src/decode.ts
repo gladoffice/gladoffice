@@ -2,7 +2,8 @@
 // .gladdoc entries -> docx: the blocks back to OOXML, symbols back to integers, relationships
 // and content types rebuilt. Refuses what checkGladdoc calls an error.
 import { decodeBlock, newStats, type Cx } from './blocks'
-import { checkStructure, readChecked } from './check'
+import { lfEntries } from '@gladoffice/gladformat'
+import { checkStructure, isTextEntry, readChecked } from './check'
 import { type PartMeta } from './document'
 import { errorOf, GladdocError } from './errors'
 import { CONTAINERS, parseBlocks, type Blk } from './gdt'
@@ -52,7 +53,9 @@ export function gladdocToDocx(files: GladdocFiles): Uint8Array {
  * decoding sees (a prefix no namespace is declared for, a relationship type nobody defined),
  * so checkGladdoc runs it too: a file that checks decodes.
  */
-export function decodeChecked(files: GladdocFiles): Uint8Array {
+export function decodeChecked(entries: GladdocFiles): Uint8Array {
+  // a checkout may have given the text files CRLF line ends: they read as LF
+  const files = lfEntries(entries, isTextEntry)
   const doc = readChecked(files)
   const text = (n: string) => {
     const v = files.get(n)

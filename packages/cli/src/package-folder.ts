@@ -18,6 +18,7 @@ import {
   statSync,
 } from 'node:fs'
 import { basename, dirname, extname, join, sep } from 'node:path'
+import { keepLineEnds } from '@gladoffice/platform/package-folder'
 import { assertNotOpen } from './open-files'
 import { readInput, realizedPath, writeChecked, writeOutput } from './fs'
 import { CliError, EXIT } from './result'
@@ -69,9 +70,6 @@ export function readPackageFolder(dir: string): PackageEntries {
   return entries
 }
 
-const same = (a: Uint8Array, b: Uint8Array) =>
-  a.byteLength === b.byteLength && Buffer.from(a).equals(Buffer.from(b))
-
 /** Remove `dir` and its parents up to `root` while they are empty. */
 function pruneEmpty(dir: string, root: string): void {
   while (dir.length > root.length && dir.startsWith(root + sep)) {
@@ -104,10 +102,12 @@ export async function writePackageFolder(
   const removed: string[] = []
   for (const [name, bytes] of entries) {
     const before = old.get(name)
-    if (before && same(before, bytes)) continue
+    // a text file a checkout gave CRLF line ends is not written again for that alone
+    const out = before ? keepLineEnds(name, before, bytes) : bytes
+    if (!out) continue
     const path = join(dir, ...name.split('/'))
     mkdirSync(dirname(path), { recursive: true })
-    writeOutput(path, bytes)
+    writeOutput(path, out)
     written.push(name)
   }
   for (const name of old.keys()) {

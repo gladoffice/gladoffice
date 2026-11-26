@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // .gladsheet in the CLI (docs/spec/gladsheet.md, CLI and MCP; acceptance names).
-import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { join, resolve } from 'node:path'
 import { isGladsheetZip, unpackGladsheet } from '@gladoffice/gladsheet'
 import { unzipSync } from 'fflate'
@@ -52,7 +60,7 @@ describe('gladoffice and .gladsheet', () => {
     const c = await run(['convert', XLSX, zip, '--json'])
     expect(c.code, c.stderr).toBe(0)
     expect(isGladsheetZip(new Uint8Array(readFileSync(zip)))).toBe(true)
-    // --to and --out say the same (the name, in workbook.json, from the file name)
+    // --to and --out say the same
     mkdirSync(join(dir, 'b'))
     const zip2 = join(dir, 'b', 'budget.gladsheet')
     expect((await run(['convert', XLSX, '--to', 'gladsheet', '--out', zip2])).code).toBe(0)
@@ -173,6 +181,23 @@ describe('gladoffice and .gladsheet', () => {
     expect((await cells(out)).rows[8]![1]).toBe(2)
     const name = changed[0]!
     expect(rowIds(gstFiles(out).get(name)!)).toEqual(rowIds(after.get(name)!))
+  })
+
+  it('the name is never taken from the file or folder name: renaming changes no byte', async () => {
+    const dir = tempDir()
+    const one = join(dir, 'one.gladsheet')
+    const two = join(dir, 'two.gladsheet')
+    expect((await run(['convert', XLSX, `${one}/`])).code).toBe(0)
+    expect((await run(['convert', XLSX, `${two}/`])).code).toBe(0)
+    expect(readPackageFolder(one)).toEqual(readPackageFolder(two))
+    expect(JSON.parse(readFileSync(join(one, 'workbook.json'), 'utf-8')).name).toBeUndefined()
+    const before = readPackageFolder(one)
+    const renamed = join(dir, 'renamed.gladsheet')
+    renameSync(one, renamed)
+    const again = await run(['convert', XLSX, `${renamed}/`, '--force', '--json'])
+    expect(again.code, again.stderr).toBe(0)
+    expect(again.json().detail.gladsheet.written).toEqual([])
+    expect(readPackageFolder(renamed)).toEqual(before)
   })
 
   it('gladsheet check names a conflict marker', async () => {

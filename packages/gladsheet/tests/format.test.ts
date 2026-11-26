@@ -50,6 +50,29 @@ describe('the strict reader', () => {
     expect(e.message).toMatch(/newer GladOffice \(schema 2; this version reads 1\)/)
   })
 
+  it('a file whose text entries have CRLF line ends reads as the same workbook', () => {
+    const f = book()
+    const crlf = new Map(
+      [...f].map(([k, v]) => [
+        k,
+        /\.(gst|json|xml|txt|rels)$|^mimetype$/.test(k) || k.startsWith('parts/')
+          ? enc(dec(v).replace(/\n/g, '\r\n'))
+          : v,
+      ]),
+    )
+    expect(checkGladsheet(crlf)).toEqual([])
+    expect(gladsheetToXlsx(crlf)).toEqual(gladsheetToXlsx(f))
+    // a save over them carries the ids and writes LF again
+    const again = xlsxToGladsheet(gladsheetToXlsx(crlf), { previous: crlf })
+    const texts = (g: GladsheetFiles) => Object.fromEntries([...g].map(([k, v]) => [k, dec(v)]))
+    expect(texts(again)).toEqual(texts(f))
+    // a conflict marker is found whatever the line ends
+    const p = ordersPath(f)
+    const marked = new Map(crlf)
+    marked.set(p, enc(dec(crlf.get(p)!).replace('\r\n', '\r\n=======\r\n')))
+    expect(checkGladsheet(marked).map((i) => i.code)).toContain('conflict')
+  })
+
   it('a file with conflict markers is refused with the file and line', () => {
     const f0 = book()
     const p = ordersPath(f0)

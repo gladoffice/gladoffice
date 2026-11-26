@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // .gladdoc in the CLI (docs/spec/gladdoc.md, CLI and MCP; acceptance names).
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { isGladdocZip, unpackGladdoc } from '@gladoffice/gladdoc'
 import { describe, expect, it } from 'vitest'
@@ -35,7 +35,7 @@ describe('gladoffice and .gladdoc', () => {
     const c = await run(['convert', DOCX, zip, '--json'])
     expect(c.code, c.stderr).toBe(0)
     expect(isGladdocZip(new Uint8Array(readFileSync(zip)))).toBe(true)
-    // --to and --out say the same (the name, in document.json, from the file name)
+    // --to and --out say the same
     mkdirSync(join(dir, 'b'))
     const zip2 = join(dir, 'b', 'lists.gladdoc')
     expect((await run(['convert', DOCX, '--to', 'gladdoc', '--out', zip2])).code).toBe(0)
@@ -114,6 +114,58 @@ describe('gladoffice and .gladdoc', () => {
     const [oldLines, newLines] = [before, after].map((m) => m.get(changed[0]!)!.split('\n'))
     expect(newLines!.filter((line, i) => line !== oldLines![i])).toHaveLength(1)
     expect(ids(newLines!.join('\n'))).toEqual(ids(oldLines!.join('\n')))
+  })
+
+  it('the name is never taken from the file or folder name: renaming changes no byte', async () => {
+    const dir = tempDir()
+    const one = join(dir, 'one.gladdoc')
+    const two = join(dir, 'two.gladdoc')
+    expect((await run(['convert', DOCX, `${one}/`])).code).toBe(0)
+    expect((await run(['convert', DOCX, `${two}/`])).code).toBe(0)
+    expect(readPackageFolder(one)).toEqual(readPackageFolder(two))
+    expect(JSON.parse(readFileSync(join(one, 'document.json'), 'utf-8')).name).toBeUndefined()
+    // a rename and a save that changes nothing leave every file as it was
+    const before = readPackageFolder(one)
+    const renamed = join(dir, 'renamed.gladdoc')
+    renameSync(one, renamed)
+    const again = await run(['convert', DOCX, `${renamed}/`, '--force', '--json'])
+    expect(again.code, again.stderr).toBe(0)
+    expect(again.json().detail.gladdoc.written).toEqual([])
+    expect(readPackageFolder(renamed)).toEqual(before)
+  })
+
+  it('a folder a checkout gave CRLF line ends is read, left alone by a save that changes nothing, and keeps them', async () => {
+    const dir = tempDir()
+    const folder = join(dir, 'crlf.gladdoc')
+    expect((await run(['convert', DOCX, `${folder}/`])).code).toBe(0)
+    for (const [name, bytes] of readPackageFolder(folder))
+      if (/\.(gdt|json|xml|txt|rels)$|^mimetype$/.test(name))
+        writeFileSync(
+          join(folder, ...name.split('/')),
+          Buffer.from(bytes).toString('utf-8').replace(/\n/g, '\r\n'),
+        )
+    expect((await run(['gladdoc', 'check', folder])).code).toBe(0)
+    const texts = await blockTexts(DOCX)
+    expect(await blockTexts(folder)).toEqual(texts)
+    // the same document written again changes no file
+    const again = await run(['convert', DOCX, `${folder}/`, '--force', '--json'])
+    expect(again.code, again.stderr).toBe(0)
+    expect(again.json().detail.gladdoc.written).toEqual([])
+    // an edit writes the one text file it changes, and it is still CRLF throughout
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'findReplace', find: 'Fire extinguishers in date', replace: 'Fire extinguishers in-date' },
+      ]),
+    )
+    const r = await run(['docs', 'apply', folder, '--ops', ops, '--json'])
+    expect(r.code, r.stderr).toBe(0)
+    const [written] = r.json().detail.gladdoc.written as string[]
+    expect(r.json().detail.gladdoc.written).toHaveLength(1)
+    const text = readFileSync(join(folder, ...written!.split('/')), 'utf-8')
+    expect(text).toContain('Fire extinguishers in-date')
+    expect(text.replace(/\r\n/g, '')).not.toContain('\n')
   })
 
   it('gladdoc check names a conflict marker', async () => {

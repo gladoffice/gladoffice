@@ -2,7 +2,7 @@
 // checkGladdoc: every reason a .gladdoc is refused (or repaired on read), with the entry and
 // line: the mimetype, document.json's fields and schema, git conflict markers, the `.gdt`
 // grammar, duplicate block ids, missing raw/ and media/ entries, media hashes.
-import { badMedia, conflictLines, safePath } from '@gladoffice/gladformat'
+import { badMedia, conflictLines, lfEntries, safePath } from '@gladoffice/gladformat'
 import { decodeChecked } from './decode'
 import { readDocumentJson, type GladdocDocument } from './document'
 import { GladdocError, type GladdocIssue } from './errors'
@@ -12,7 +12,8 @@ import { MIMETYPE } from './known'
 import { dec } from './opc'
 import type { GladdocFiles } from './index'
 
-const TEXT_ENTRY = /\.(gdt|json|xml|txt|rels)$|^mimetype$/
+/** an entry of text (a checkout may have given it CRLF line ends: `lfEntries`); media are binary */
+export const isTextEntry = (name: string): boolean => /\.(gdt|json|xml|txt|rels)$|^mimetype$/.test(name)
 const RAW_REF = /(?:[ {]x=|⟦x:)([0-9a-f]{16})/g
 const MEDIA_REF = /media\/[0-9a-f]{16}\.[a-z0-9]{1,10}/g
 
@@ -27,7 +28,8 @@ export function readChecked(files: GladdocFiles): GladdocDocument {
  * Every reason the entries are refused or repaired that the files themselves show: what
  * decoding needs to start. checkGladdoc adds what only decoding finds.
  */
-export function checkStructure(files: GladdocFiles): GladdocIssue[] {
+export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
+  const files = lfEntries(entries, isTextEntry)
   const issues: GladdocIssue[] = []
   const error = (code: GladdocIssue['code'], path: string, message: string, line?: number) =>
     issues.push({ code, path, message, severity: 'error', ...(line ? { line } : {}) })
@@ -37,7 +39,7 @@ export function checkStructure(files: GladdocFiles): GladdocIssue[] {
   for (const name of files.keys())
     if (!safePath(name)) error('zip', name, 'an entry name that leaves the document')
   // conflict markers first: they explain every other error in a merged file
-  for (const [name, line] of conflictLines(files, (n) => TEXT_ENTRY.test(n)))
+  for (const [name, line] of conflictLines(files, isTextEntry))
     error('conflict', name, 'a git conflict marker: resolve the conflict, then check again', line)
   if (issues.some((i) => i.code === 'conflict')) return issues
   let doc: GladdocDocument | undefined

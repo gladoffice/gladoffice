@@ -86,7 +86,22 @@ fine). The decoder declares, on the root of each part, every prefix its markup u
 declares, from `KNOWN_NAMESPACES` (the prefixes Word writes, in `known.ts`, listed in
 docs/format/gladdoc.md, Namespaces), before it allocates the relationships; a link then gets
 its `r:id` and its relationship. A prefix the table does not know is an error that names it
-(`xml`, path `document.json`), found by `checkGladdoc` as well as by `gladdocToDocx`.
+(`xml`, path `document.json`), found by `checkGladdoc` as well as by `gladdocToDocx`. Text
+entries read as LF whatever their line ends (a checkout may have converted them).
+
+**The name is not the file's** (2026-11-25): `document.json`'s `name` is a label for programs
+that have one (`docxToGladdoc`'s `name` option, carried from the previous version). The CLI no
+longer derives it from the file or folder name, so renaming a file or folder changes no byte.
+
+**Line ends in git** (2026-11-25). The writer writes LF. The format page's Git section gives the
+`.gitattributes` that keeps the text files LF on every machine and leaves binaries alone:
+
+```gitattributes
+**/*.gladdoc/** text=auto eol=lf
+```
+
+A checkout that converted them to CRLF anyway reads, checks and decodes as the LF folder does,
+and `writePackageFolder` does not rewrite a file for that alone (Package folders).
 
 ## Docs editor
 
@@ -167,7 +182,11 @@ Shared by `.gladdoc` and `.glad` (any ZIP whose first entry is a stored `mimetyp
   its `/` path, dot-files and dot-folders skipped.
 - `writePackageFolder(dir, files): Promise<{ written: string[]; removed: string[] }>`:
   writes the entries whose bytes differ from what is there, then removes files (and
-  folders left empty) that are not entries, never a dot-file or dot-folder.
+  folders left empty) that are not entries, never a dot-file or dot-folder. **Line ends**
+  (2026-11-25, `keepLineEnds`; the CLI's folder writer uses it too): a text entry (`.gdt`,
+  `.gst`, `.json`, `.txt`, `.xml`, `.rels`, `.tsv`, `mimetype`) that a checkout gave CRLF line
+  ends and that differs from the new bytes only in them is not written; one that does change is
+  written with CRLF again, so a save shows the lines it changed and never rewrites every line.
 - `packPackage(files)` / `unpackPackage(bytes)`: the ZIP form of the entries
   (`mimetype` first and stored) and back, within the platform's ZIP limits.
 - `packageMimetype(files)`: the media type the `mimetype` entry names.
@@ -184,7 +203,8 @@ alignment stays as the second safety.
 ## CLI and MCP
 
 - `gladoffice convert in.docx out.gladdoc` (ZIP), `--folder` or an output path ending in `/`
-  for the folder form; `gladoffice convert in.gladdoc out.docx` (file or folder).
+  for the folder form; `gladoffice convert in.gladdoc out.docx` (file or folder). The output's
+  name is never written into the file (`name` above).
 - `docs read` / `docs apply` and the MCP tools `docs_read`, `docs_apply`, `docs_check` and
   `convert` accept a `.gladdoc` file or folder; `docs apply` writes back in the same form,
   carrying ids.
@@ -241,9 +261,13 @@ Docs and shell: `a .gladdoc opens in Docs`, `Save As .gladdoc reopens the tab on
 file`, `saving a .gladdoc carries the ids of the opened file`, `the .gladdoc codec is not in
 any first-open chunk`, `a .gladdoc folder opens and saves only changed files` (platform
 package-folder tests with an in-memory directory), `a folder save never writes into a
-folder that is not a package`, `a misnamed .gladdoc opens in Docs by its mimetype`.
+folder that is not a package`, `a misnamed .gladdoc opens in Docs by its mimetype`, `a text file
+given CRLF line ends by a checkout is left as it is, and one that changes keeps them`
+(`packages/platform/tests/package-folder.test.ts`).
 
-CLI: `convert docx to gladdoc and back`, `convert to a gladdoc folder`, `docs read and apply
+CLI: `the name is never taken from the file or folder name: renaming changes no byte`, `a
+folder a checkout gave CRLF line ends is read, left alone by a save that changes nothing, and
+keeps them`, `convert docx to gladdoc and back`, `convert to a gladdoc folder`, `docs read and apply
 accept a gladdoc file and folder`, `gladdoc check names a conflict marker`, `info describes a
 gladdoc file and folder`, `info says a gladdoc with a conflict marker does not verify`.
 

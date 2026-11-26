@@ -387,7 +387,8 @@ own. It is a ZIP file, or the same entries as a folder (`--folder`, or an output
 (`--to docx`, or any target of a .docx). `docs read`, `docs apply` and `docs check` take a
 `.gladdoc` file or folder as they take a .docx; `apply` writes it back in its form, keeps
 the ids of unchanged blocks and, in a folder, writes only the files that changed (a `.git`
-inside stays). Merges are plain git: resolve a conflict in the `.gdt` lines, then run
+inside stays). The output's name is never written into the file, so renaming it changes no
+byte. Merges are plain git: resolve a conflict in the `.gdt` lines, then run
 `gladoffice gladdoc check`, which names each issue with its file and line and exits
 non-zero while one is left.
 

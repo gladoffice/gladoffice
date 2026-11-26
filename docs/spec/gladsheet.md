@@ -39,12 +39,25 @@ productised); the public reference for readers and writers is
 
 ## Conventions shared with `.glad` and `.gladdoc`
 
-Pretty deterministic text (same workbook, same bytes; LF; no BOM; ZIP entries dated
-1980-01-01), stable random ids and no global counters (ids derived from the sheet name and the
-row on first import, so two people importing one xlsx get the same files; carried over from
-the previous version on save), strict fields plus `extensions`, and a ZIP form and an
+Pretty deterministic text (same workbook, same bytes; LF, a reader accepts CRLF; no BOM; ZIP
+entries dated 1980-01-01), stable random ids and no global counters (ids derived from the sheet
+name and the row on first import, so two people importing one xlsx get the same files; carried
+over from the previous version on save), strict fields plus `extensions`, and a ZIP form and an
 identical folder form (writing a folder writes only changed files and never touches
 dot-files).
+
+**Line ends and names** (2026-11-25). Every text entry reads as LF whatever its line ends (a
+checkout with `core.autocrlf` may convert a folder: `lfEntries`); a folder writer leaves a CRLF
+file alone when only its line ends differ and keeps CRLF in a file it changes (gladdoc.md,
+`writePackageFolder`). `workbook.json`'s `name` is a label for programs that have one
+(`xlsxToGladsheet`'s `name` option, carried from the previous version); the CLI no longer derives
+it from the file or folder name, so renaming a file or folder changes no byte. The format page
+gives the `.gitattributes` that keeps the text files LF on every machine and leaves binaries
+alone:
+
+```gitattributes
+**/*.gladsheet/** text=auto eol=lf
+```
 
 |              |                                                                                |
 | ------------ | ------------------------------------------------------------------------------ |
@@ -224,6 +237,7 @@ Unit (`packages/gladsheet/tests`):
 `the ZIP and the folder form hold the same entries`,
 `an unknown field in workbook.json is refused with its path`,
 `a newer schema is refused`,
+`a file whose text entries have CRLF line ends reads as the same workbook`,
 `a save that moves rows and writes a reference into the sheet marks the cell too`,
 `a save that moves rows and rewrites a formula of the sheet itself marks that cell`,
 `a file with conflict markers is refused with the file and line`,
@@ -255,7 +269,8 @@ most eight cells, then how many more`; E2E `e2e/web/sheets-gladsheet.spec.ts`),
 `a .gladsheet opens in Sheets (docs/spec/gladsheet.md)` (`apps/web/tests/file-kind.test.ts`),
 `a dropped .gladsheet folder opens as its ZIP form` (`packages/platform/tests/platform-folders.test.ts`).
 
-CLI: `convert xlsx to gladsheet and back`, `convert to a gladsheet folder`, `sheet read and
+CLI: `the name is never taken from the file or folder name: renaming changes no byte`,
+`convert xlsx to gladsheet and back`, `convert to a gladsheet folder`, `sheet read and
 apply accept a gladsheet file and folder`, `gladsheet check names a conflict marker`,
 `gladsheet check reports a review issue and --reviewed clears it`,
 `a gladsheet with macros converts to xlsm with them and to xlsx without them`.

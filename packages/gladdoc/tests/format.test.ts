@@ -207,6 +207,40 @@ describe('the two forms', () => {
   })
 })
 
+describe('line ends', () => {
+  it('a package whose text entries have CRLF line ends decodes to the same docx and checks clean', () => {
+    for (const name of ['02-lists.docx', '13-comments.docx', '06-images-inline.docx']) {
+      const lf = docxToGladdoc(fixture(name))
+      const crlf: GladdocFiles = new Map(
+        [...lf].map(([k, v]) => [
+          k,
+          /\.(gdt|json|xml|txt|rels)$|^mimetype$/.test(k)
+            ? strToU8(strFromU8(v).replace(/\n/g, '\r\n'))
+            : v,
+        ]),
+      )
+      expect(checkGladdoc(crlf), name).toEqual([])
+      expect(gladdocToDocx(crlf), name).toEqual(gladdocToDocx(lf))
+      // a save over them carries the ids and writes LF again
+      const again = docxToGladdoc(gladdocToDocx(crlf), { previous: crlf })
+      const texts = (f: GladdocFiles) => Object.fromEntries([...f].map(([k, v]) => [k, strFromU8(v)]))
+      expect(texts(again), name).toEqual(texts(lf))
+    }
+  })
+
+  it('a conflict marker is found whatever the line ends', () => {
+    const lf = docxToGladdoc(fixture('13-comments.docx'))
+    const lines = text(lf, 'text/document.gdt').split('\n')
+    lines.splice(5, 0, '<<<<<<< HEAD', lines[5]!, '=======', lines[5]!, '>>>>>>> other')
+    const crlf = withText(lf, 'text/document.gdt', () => lines.join('\r\n'))
+    expect(checkGladdoc(crlf).map((i) => [i.code, i.line])).toEqual([
+      ['conflict', 6],
+      ['conflict', 8],
+      ['conflict', 10],
+    ])
+  })
+})
+
 describe('refusals', () => {
   const files = docxToGladdoc(fixture('13-comments.docx'))
 

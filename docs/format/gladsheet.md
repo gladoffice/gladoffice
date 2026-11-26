@@ -67,8 +67,12 @@ entry and 512 MiB in all.
 files. Reading either gives the same entries. A writer writes only the files that changed and
 removes the entries the new workbook no longer has; it never touches dot-files such as `.git`.
 
-**Text.** Every text entry is UTF-8 with LF line ends and no byte order mark. The same
-workbook always gives the same bytes: nothing of the save (no time, no counter) is stored.
+**Text.** Every text entry is UTF-8 with LF line ends and no byte order mark; a reader accepts
+CRLF. The same workbook always gives the same bytes: nothing of the save (no time, no counter)
+is stored. A folder that a checkout gave CRLF line ends (`core.autocrlf`, `text eol=crlf`) is
+read as it is; a save that changes nothing does not write it again, and a text file that does
+change keeps its CRLF, so the save shows the lines it changed and not every line. To keep LF
+on every machine, see [Keeping a workbook in git](#keeping-a-workbook-in-git).
 
 ## workbook.json
 
@@ -79,7 +83,7 @@ it.
 | -------------- | -------- | ------- |
 | `format`       | yes | `"gladsheet"` |
 | `schema`       | yes | `1` |
-| `name`         | no  | the workbook's name |
+| `name`         | no  | a label for people, set by a program that has one. GladOffice never takes it from the file or folder name (renaming a file or a folder changes no byte of it) and keeps what the file has |
 | `workbookPart` | yes | where the main part lives in the xlsx: `xl/workbook.xml` (its shell is `parts/xl/workbook.xml`) |
 | `defaultStyle` | no  | the style name of the default cell format; a cell in it has no style on its line |
 | `activeSheet`  | no  | the id of the sheet the workbook opens on, when it is not the first |
@@ -440,8 +444,20 @@ reads.
 
 Save the workbook as a `.gladsheet` folder (Sheets: Save as, "GladOffice Spreadsheet Folder";
 the command line: `gladoffice convert book.xlsx book.gladsheet --folder`) inside a repository
-and commit it as any other files. No merge driver, attributes or git configuration are
-needed. After a merge:
+and commit it as any other files. No merge driver or git configuration is needed. Nothing
+about the file depends on its name (`workbook.json` has no name taken from the file or
+folder), so renaming a `.gladsheet` folder is a rename in git and nothing else.
+
+Keep the text files LF on every machine with a `.gitattributes` in the repository
+(`text=auto` leaves the pictures and any other binary alone):
+
+```gitattributes
+**/*.gladsheet/** text=auto eol=lf
+```
+
+A reader accepts CRLF, and a save into a folder that has CRLF keeps it (see Text), but with
+the attribute a checkout on Windows never changes the line ends in the first place. After a
+merge:
 
 - A conflict leaves markers in a `.gst`, `names.txt` or another text file; the reader refuses
   the file with the file and line. Resolve it in the lines (a cell line is one cell, a row

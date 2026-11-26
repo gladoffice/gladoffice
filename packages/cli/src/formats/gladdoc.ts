@@ -4,7 +4,6 @@
  * docx bytes for the docx path, and docx bytes encoded back in the form asked, with the
  * files the document held before as `previous` so surviving blocks keep their ids.
  */
-import { basename } from 'node:path'
 import {
   docxToGladdoc,
   gladdocToDocx,
@@ -67,10 +66,9 @@ export async function writeGladdoc(
   docx: Uint8Array,
   options: { form: PackageForm; previous?: GladdocFiles },
 ): Promise<Record<string, unknown>> {
-  const name = basename(abs.replace(/[\\/]+$/, ''), '.gladdoc')
   let files: GladdocFiles
   try {
-    files = docxToGladdoc(docx, { previous: options.previous, name })
+    files = docxToGladdoc(docx, { previous: options.previous })
   } catch (err) {
     return codecError(err, abs)
   }

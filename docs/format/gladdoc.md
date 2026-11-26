@@ -67,7 +67,10 @@ dot-files such as `.git`.
 
 **Text.** Every text entry is UTF-8 with LF line ends and no byte order mark (a reader
 accepts CRLF). The same document always gives the same bytes: nothing of the save (no time,
-no counter) is stored.
+no counter) is stored. A folder that a checkout gave CRLF line ends (`core.autocrlf`, `text
+eol=crlf`) is read as it is; a save that changes nothing does not write it again, and a text
+file that does change keeps its CRLF, so the save shows the lines it changed and not every
+line. To keep LF on every machine, see [Git](#git).
 
 ## document.json
 
@@ -77,7 +80,7 @@ Pretty JSON, two-space indent, one array element per line.
 | ------------ | -------- | ------- |
 | `format`     | yes | `"gladdoc"` |
 | `schema`     | yes | `1` |
-| `name`       | no  | the document's name |
+| `name`       | no  | a label for people, set by a program that has one. GladOffice never takes it from the file or folder name (renaming a file or a folder changes no byte of it) and keeps what the file has |
 | `wrap`       | no  | `true` (the default) when the writer put a long paragraph one sentence per line; a reader accepts both |
 | `parts`      | yes | the package parts the codec reads, and where each one is (below) |
 | `relTypes`   | no  | short relationship names to their type URIs, for the names a reader does not know (`officeDocument`, `styles`, `numbering`, `settings`, `webSettings`, `fontTable`, `theme`, `comments`, `commentsExtended`, `footnotes`, `endnotes`, `header`, `footer`, `hyperlink`, `image`, `core-properties` and `extended-properties` are known) |
@@ -447,6 +450,19 @@ lines and two insertions at the same place conflict, as git conflicts on any tex
 with conflict markers is refused with the file and the line; resolve the conflict in the
 `.gdt` lines, then check the file. After a merge two blocks may have the same id: the
 reader gives the later one a new id and says so (a warning).
+
+Nothing about the file depends on its name: `document.json` has no name taken from the file
+or folder, so renaming a `.gladdoc` folder is a rename in git and nothing else.
+
+Keep the text files LF on every machine with a `.gitattributes` in the repository
+(`text=auto` leaves the pictures and any other binary alone):
+
+```gitattributes
+**/*.gladdoc/** text=auto eol=lf
+```
+
+A reader accepts CRLF, and a save into a folder that has CRLF keeps it (see Text), but with
+the attribute a checkout on Windows never changes the line ends in the first place.
 
 ## Validation
 

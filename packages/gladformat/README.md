@@ -19,7 +19,8 @@ imports it from here and never keeps its own.
 - OPC: `relsPathOf`, `ownerOfRels`, `resolveTarget`, `relativeTarget`, `parseRels`,
   `buildRels`, `shortOf`.
 - Text: `enc`, `dec`, `sha256`, `stableJson`, `safePath`, `isObj`, `CONFLICT_LINE`,
-  `conflictLines(files, isText)`, `MEDIA_ENTRY`, `mediaName(data, ext)`, `badMedia(files)`.
+  `conflictLines(files, isText)`, `MEDIA_ENTRY`, `mediaName(data, ext)`, `badMedia(files)`,
+  `lfEntries(files, isText)` (the text entries with CRLF line ends read as LF).
 
 ## Tests
 
