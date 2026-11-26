@@ -986,8 +986,8 @@ Acceptance (`packages/templates/src/sound-validate.test.ts`): `the validator acc
 and captions on video templates only`, `the validator rejects bytes in a template's audio`,
 `the validator rejects malformed clips and cues`, `the validator rejects recorded audio files
 in a template's audio`, `the validator accepts synthesized effects on the sfx lane only`,
-`the validator takes more than 64 clips`; (`packages/templates/src/catalog.test.ts`) `every
-synthesized effect of a template is a valid recipe`.
+`the validator takes more than 64 clips`, `every synthesized effect of a template is a valid
+recipe` (audio-core's `validAudioSynth`, the file reader's check).
 
 ### Design templates from video templates (owner decisions, 2026-11-15 and 2026-11-16)
 

@@ -3,6 +3,7 @@
 // captions).
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { validAudioSynth } from '@gladoffice/audio-core/synth-clip'
 import { describe, expect, it } from 'vitest'
 import { loadCatalog, soundProblems, validateTemplate } from '../scripts/validate-core.mjs'
 
@@ -141,5 +142,22 @@ describe('sound and captions in templates', () => {
     const cat = loadCatalog()
     const audio = Array.from({ length: 411 }, (_, i) => ({ ...SYNTH, id: `s${i}`, start: i * 50 }))
     expect(soundProblems({ category: 'video', audio }, cat)).toEqual([])
+  })
+
+  it('every synthesized effect of a template is a valid recipe', () => {
+    let seen = 0
+    const bad: string[] = []
+    for (const file of readdirSync(dir).filter((f) => /^(video|mobile-video|story)-.*\.json$/.test(f))) {
+      const text = readFileSync(join(dir, file), 'utf8')
+      if (!text.includes('"synth"')) continue
+      const t = JSON.parse(text) as { audio?: { id: string; synth?: unknown }[] }
+      for (const clip of t.audio ?? [])
+        if (clip.synth !== undefined) {
+          seen++
+          if (!validAudioSynth(clip.synth)) bad.push(`${file} ${clip.id}`)
+        }
+    }
+    expect(bad).toEqual([])
+    expect(seen).toBeGreaterThan(0)
   })
 })
