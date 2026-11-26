@@ -213,15 +213,18 @@ draws correctly anywhere without any tooling.
   every element and gradient stop that names it; the colours and every binding stay, so
   recolouring by swatch (above) works as before. A template that recoloured the old id would
   need the new one; none did for these three.
-  **The rule conflict, for the owner.** The drawing package's rule 15 asks skin, cloth, leather
-  and metal to differ by at least 30 L*, and its body-fill range is L* 8–95. Four materials
-  30 apart need 90 L*; the range gives 87 (about 86 once each base keeps its shade and light
-  tones inside it), so the closest pair can be 28 or 29 at best, and every
-  shaded-game delivery that kept all four swatch ids made one material look like another
-  (cloth as leather, metal as horn) to meet it. A later version of the rule should say either
-  a closest pair of 28 L* for four materials, or at most three of the four on a figure; the
-  checker does not measure rule 15 (`value-spread` is per material), so nothing here changes
-  until the owner decides.
+  **Drawing rule 15: at most three of the four materials** (owner decision, 2026-11-26). The
+  drawing package's rule 15 asked skin, cloth, leather and metal to differ by at least 30 L*,
+  and its body-fill range is L* 8–95. Four materials 30 apart need 90 L*; the range gives 87
+  (about 86 once each base keeps its shade and light tones inside it), so the closest pair
+  could be 28 or 29 at best, and every shaded-game delivery that kept all four swatch ids
+  made one material look like another (cloth as leather, metal as horn) to meet it. The rule
+  is now: **a shaded-game figure has at most three of the swatches `skin`, `cloth`, `leather`
+  and `metal`**, and the base colours of those present differ pairwise by at least 30 L*
+  (the 30 L* minimum is kept). The checker measures both: a figure with all four swatch ids
+  fails (`materials`, error), and a pair of the present materials whose base colours are
+  under 30 CIE L* apart warns (`material-spread`, warning, like `value-spread`). Not for
+  other styles. Existing assets are judged by it as they are; none is changed for it here.
 
 ## 4. Styles
 
@@ -279,7 +282,9 @@ an edge. Stroke widths are in viewBox units (longer side 1000).
   stroke (checker `shaded-outline`: four or more dark strokes, or dark underlays just
   larger than three or more parts, warn; a dark edge made by gradients alone is judged on the
   sheet). A clear value spread: a material's lightest and darkest tones differ by at least
-  30 L* (`value-spread` warning), so the figure is not washed out. Each gradient stop names a
+  30 L* (`value-spread` warning), so the figure is not washed out, and a figure has at most
+  three of the materials skin, cloth, leather and metal, 30 L* apart (section 3, `materials`
+  and `material-spread`). Each gradient stop names a
   swatch tone. The package carries the style's golden asset to compare against. Characters heroic, 6–7 heads tall (owner, 2026-11-17); creatures with
   readable silhouettes. Do: one light direction for every part, shading drawn per part so
   it rotates with the part, rim light on the far side. Don't: blur, filters, glows,
@@ -885,7 +890,9 @@ parts on the required bones, extra bones' ids and parents, poses known, sizes, m
 one decimal, the ground line, the scale class and range, a humanoid's drawn height against
 2 mm per unit, the style's stroke rules (mono-line one width, flat-cut no outline on
 filled shapes beyond three widths, no gradients outside shaded-game and the two Kenney set
-styles; the `humaaans` and `open-peeps` set styles follow flat-cut's), padding (section 5),
+styles; the `humaaans` and `open-peeps` set styles follow flat-cut's; a shaded-game figure
+with all four of the swatches skin, cloth, leather and metal, `materials`, section 3),
+padding (section 5),
 exposed joint caps (section 6, 300° or more), parts below the ground in a shipped pose
 (section 6, Poses); from the asset-craft study (section 6, Construction): a foot or paw
 off the ground in the setup pose (`foot-ground`), a humanoid limb drawn bent the wrong way
@@ -902,7 +909,7 @@ contact foot off the ground in a shipped pose (`contact`), a quadruped leg bent 
 way (`bend-side`), leg length against hip height (`leg-fit`), a limb's child drawn after
 its parent (`limb-order`), an uncovered wrist, ankle, paw or tail joint
 (`joint-disc`), a grip outside the hand (`prop-grip`), a tone that does not ramp
-(`tone-ramp`), far limbs not darker (`far-tone`; not for the set styles, section 4), a ring or open joint in the `sweep`
+(`tone-ramp`), two of a shaded-game figure's skin, cloth, leather and metal under 30 L* apart (`material-spread`, section 3), far limbs not darker (`far-tone`; not for the set styles, section 4), a ring or open joint in the `sweep`
 pose (`rom-sweep`); from the joint audit: a held prop hung from a body bone
 (`held-prop-on-body`), a ring at a bent joint (`wide-joint-disc`, `hem-on-joint`).
 
@@ -1826,6 +1833,8 @@ pixel tile at a whole scale`.
 - `a gradient shared by two bones fails (gradient-scope)`
 - `a held prop whose grip is outside the hand warns (prop-grip)`
 - `a shade tone lighter than its base warns, in perceived lightness (tone-ramp)`
+- `a shaded-game figure with skin, cloth, leather and metal all four fails (materials)`
+- `the materials present on a shaded-game figure warn when two bases are under 30 L* apart (material-spread)`
 - `far limbs no darker than the near ones warn in a side view (far-tone)`
 - `skin-consistency and skin-blob flag a second skin and thumb patches`
 - `vehicle-view wants round wheels on one ground line`

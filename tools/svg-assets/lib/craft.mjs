@@ -37,6 +37,11 @@ const SOFT_PART =
   /(^|-)(light|glow|beam|steam|smoke|mist|fog|haze|shine|highlight|sparkle|liquid)(-|$)/
 /** Shaded-game: the least L* between a material's lightest and darkest tone. */
 const VALUE_SPREAD = 30
+/** Shaded-game drawing rule 15 (owner, 2026-11-26): a figure has at most three of these
+ * materials (swatch ids), and the base colours of those present differ by at least
+ * MATERIAL_SPREAD L*. */
+const MATERIALS = ['skin', 'cloth', 'leather', 'metal']
+const MATERIAL_SPREAD = 30
 /** How far a foot's lowest point may sit from the ground (setup and contact poses). */
 const GROUND_SLACK = 3
 /** A limb drawn bent less than this (degrees) is straight, whichever way it bends. */
@@ -356,6 +361,27 @@ export function checkCraft({ m, shapes, error, warn, box }) {
           `${s.id}'s tones span ${spread.toFixed(0)} L*; shaded-game needs at least ${VALUE_SPREAD} between the light and the shade of a material`,
         )
     }
+
+    // Drawing rule 15: at most three of skin, cloth, leather and metal (four 30 L* apart do
+    // not fit the body-fill range L* 8-95), 30 L* apart between the base colours present.
+    const present = (Array.isArray(m.swatches) ? m.swatches : []).filter((s) =>
+      MATERIALS.includes(s?.id),
+    )
+    if (present.length === MATERIALS.length)
+      error(
+        'materials',
+        `the figure has all four of ${MATERIALS.join(', ')}; a shaded-game figure has at most three of them (four cannot be ${MATERIAL_SPREAD} L* apart in the body-fill range); name the fourth for what it holds (horn, jerkin) or draw it in one of the others`,
+      )
+    const based = present.filter((s) => /^#[0-9a-f]{6}$/i.test(s.color ?? ''))
+    for (const [i, a] of based.entries())
+      for (const b of based.slice(i + 1)) {
+        const gap = Math.abs(lightness(a.color) - lightness(b.color))
+        if (gap < MATERIAL_SPREAD)
+          warn(
+            'material-spread',
+            `${a.id} (${a.color}) and ${b.id} (${b.color}) are ${gap.toFixed(0)} L* apart; shaded-game needs at least ${MATERIAL_SPREAD} between the materials ${MATERIALS.join(', ')} on one figure`,
+          )
+      }
   }
 
   // Hands and shoulders (owner, 2026-11-17, the "looks long-armed" review): hand size against
