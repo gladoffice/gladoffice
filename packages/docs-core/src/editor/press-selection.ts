@@ -1,42 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Extension } from '@tiptap/core'
-import { AllSelection, Plugin, TextSelection } from '@tiptap/pm/state'
+import { Plugin, TextSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
-
-/** a focus this soon after a press is the press's (a touch focuses on release) */
-const PRESS_FOCUS_MS = 1000
-
-/**
- * Focus coming back without a press (a dialog closing, Tab, a script): put the editor's
- * selection back on the page at once. While the editor was not focused ProseMirror redrew
- * nodes (a late pagination pass's page gaps) without writing its selection to the page, so
- * the page selection may be collapsed or moved; ProseMirror restores it only 20 ms after the
- * focus, and a page read before that would take the stale one into the state.
- */
-function writeSelectionToPage(view: EditorView): void {
-  const sel = view.state.selection
-  if (!(sel instanceof TextSelection || sel instanceof AllSelection)) return
-  const page = view.dom.ownerDocument.getSelection()
-  if (!page) return
-  try {
-    const at = (node: Node | null, offset: number) =>
-      node && view.dom.contains(node) ? view.posAtDOM(node, offset) : -1
-    if (
-      at(page.anchorNode, page.anchorOffset) === sel.anchor &&
-      at(page.focusNode, page.focusOffset) === sel.head
-    )
-      return
-    const anchor = view.domAtPos(sel.anchor)
-    const head = view.domAtPos(sel.head)
-    page.setBaseAndExtent(anchor.node, anchor.offset, head.node, head.offset)
-    // the page now holds the editor's own selection: nothing new to read from it
-    ;(
-      view as unknown as { domObserver?: { setCurSelection?: () => void } }
-    ).domObserver?.setCurSelection?.()
-  } catch {
-    // positions the page cannot hold: ProseMirror's own restore follows
-  }
-}
 
 /**
  * Keep the caret a mouse press places when that press also focuses the editor.
@@ -45,8 +10,6 @@ function writeSelectionToPage(view: EditorView): void {
  * 20 ms later unless it has read a newer one from the page by then. Firefox reports a
  * press's selection only when the button is released, so a press that focuses the
  * editor, or follows a focus whose restore has not run yet, lands at the old caret.
- * A focus no press caused writes the editor's selection to the page at once instead
- * (writeSelectionToPage).
  */
 export const PressSelectionSync = Extension.create({
   name: 'pressSelectionSync',
@@ -70,21 +33,14 @@ export const PressSelectionSync = Extension.create({
         view.state.tr.setSelection(TextSelection.create(doc, hit.pos)).setMeta('pointer', true),
       )
     }
-    // when the last press began: a focus that follows it is the press's own
-    let pressedAt = -Infinity
     return [
       new Plugin({
         props: {
           handleDOMEvents: {
-            pointerdown() {
-              pressedAt = Date.now()
-              return false
-            },
-            focus(view) {
+            focus() {
               restorePending = true
               clearTimeout(restoreTimer)
               restoreTimer = setTimeout(() => (restorePending = false), 40)
-              if (Date.now() - pressedAt > PRESS_FOCUS_MS) writeSelectionToPage(view)
               return false
             },
             mousedown(view, event) {
