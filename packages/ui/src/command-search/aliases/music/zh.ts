@@ -54,4 +54,13 @@ export default {
   'zoom.level': '缩放比例，倍率，缩放百分比',
   'zoom.in': '放大视图，拉近',
   'zoom.out': '缩小视图，拉远',
+  'music.barMenu.addBarAfter': '在后面插入小节, 右侧添加小节, 在当前小节后新增',
+  'music.barMenu.addBarBefore': '在前面插入小节, 左侧添加小节, 在当前小节前新增',
+  'music.barMenu.duplicateBar': '复制小节, 重复小节, 再加一个相同小节',
+  'music.barMenu.editChord': '编辑和弦, 修改和弦标记, 更换和弦',
+  'music.barMenu.pasteAsNewBars': '粘贴为新小节, 插入复制的小节, 粘贴小节',
+  'music.panelSheet': '乐曲设置, 歌曲设置, 音轨面板, 调音台',
+  'music.track.mute': '音轨静音, 关闭音轨声音, 不播放此音轨',
+  'music.track.settings': '音轨设置, 乐器, 音量, 声像, 左右平衡, 混响, 音轨效果',
+  'music.track.solo': '独奏, 只听这条音轨, 单独播放, 音轨Solo',
 }

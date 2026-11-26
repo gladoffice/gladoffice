@@ -5,7 +5,6 @@ import { fromBase64 } from '@gladoffice/platform/base64'
 import { expect, it } from 'vitest'
 import type { ArtboardDocument, AudioClip, CaptionCue } from '../types'
 import { createDocument } from '../utils/factory'
-import { MAX_CLIPS } from './model'
 import { addNarration, overlappingCues, type NarrationCue } from './narration'
 
 const video = (extra: Partial<ArtboardDocument> = {}): ArtboardDocument => ({
@@ -89,8 +88,8 @@ it('addNarration replaces overlapping captions', () => {
   expect(made.doc.captions!.style).toEqual({ position: 'top' })
 })
 
-it('addNarration refuses a full video and changes nothing', () => {
-  const audio: AudioClip[] = Array.from({ length: MAX_CLIPS }, (_, i) => ({
+it('addNarration adds to a video of many clips', () => {
+  const audio: AudioClip[] = Array.from({ length: 200 }, (_, i) => ({
     id: `c${i}`,
     track: 'sfx',
     src: 'pop',
@@ -98,8 +97,7 @@ it('addNarration refuses a full video and changes nothing', () => {
     start: 0,
     duration: 150,
   }))
-  const doc = video({ audio })
-  expect(addNarration(doc, { speech, at: 0, name: 'n', cues })).toEqual({ refusal: 'too-many' })
-  expect(doc.audio).toHaveLength(MAX_CLIPS)
-  expect(doc.captions).toBeUndefined()
+  const made = addNarration(video({ audio }), { speech, at: 0, name: 'n', cues })
+  if ('refusal' in made) throw new Error(made.refusal)
+  expect(made.doc.audio).toHaveLength(201)
 })

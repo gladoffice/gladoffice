@@ -32,6 +32,7 @@ export default {
   styles: 'แนวเพลง',
   allMusic: 'เพลงทั้งหมด',
   collection_classical: 'ผลงานคลาสสิกชั้นเยี่ยม',
+  'collection_video-score': 'เพลงประกอบวิดีโอ',
   'style_classical:baroque': 'บาโรก (ราว ค.ศ. 1600–1750)',
   'style_classical:classical-era': 'ยุคคลาสสิก (ราว ค.ศ. 1750–1820)',
   'style_classical:romantic': 'โรแมนติก (ราว ค.ศ. 1820–1910)',

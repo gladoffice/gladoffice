@@ -145,7 +145,7 @@ export async function openMusicPiece(
 ): Promise<void> {
   try {
     const files = await library
-    const piece = (await files.catalog()).pieces.find((entry) => entry.id === id)
+    const piece = (await files.find(id))?.piece
     if (!piece) throw new Error(id)
     await openLibraryPiece({ name: piece.name, text: await files.piece(id) })
   } catch {

@@ -38,7 +38,7 @@
           "text": "Judul, komposer, tempo, nada dasar, dan tanda birama."
         },
         {
-          "text": "Bagian berisi birama dan urutan pemutaran, sehingga chorus cukup ditulis sekali lalu diputar beberapa kali."
+          "text": "Birama dikelompokkan menjadi bagian-bagian yang urutan pemutarannya dapat diatur, sehingga refrein cukup ditulis sekali untuk dimainkan beberapa kali. Tiap birama memuat not dari semua trek yang berbunyi di birama itu. Jika satu orang menambahkan birama dan orang lain menambahkan trek, hasil penggabungannya di git tetap bisa dibuka."
         },
         {
           "text": "Trek not beserta notnya, dan trek pengiring (pad, arpegio, bas, drum) yang mengikuti simbol akor."
@@ -127,7 +127,7 @@
     },
     {
       "q": "Apakah GladOffice versi lama dapat membuka berkas saya?",
-      "a": "Setiap berkas mencantumkan versi format yang dipakai. Jika aplikasi tidak mengenali versi itu, aplikasi menolak berkas dan menampilkan pesan bahwa versinya tidak didukung, bukan membukanya secara keliru."
+      "a": "Tiap berkas mencantumkan versi formatnya. Jika versi mayornya lebih baru, berkas tidak dibuka dan Anda diminta memperbarui GladOffice. Jika hanya versi minornya yang lebih baru, berkas dibuka dalam mode hanya baca tanpa bagian yang tidak dikenali aplikasi lama. Gunakan Simpan Sebagai untuk menyimpan salinan agar berkas asli tidak tertimpa oleh versi yang kehilangan bagian tersebut."
     }
   ],
   "related": [

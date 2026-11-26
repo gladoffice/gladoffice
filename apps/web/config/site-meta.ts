@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Machine-readable site metadata (docs/spec/architecture.md, Site metadata): the
- * home page's JSON-LD, the sitemaps and the `.glad` JSON Schema, all made at build time
- * from the code they describe. `llms.txt` and `agents.md` are plain files in `public/`.
+ * home page's JSON-LD, the sitemaps and the JSON Schemas of `.glad`, `.gladdoc` and
+ * `.gladsheet`, all made at build time from the code they describe. `llms.txt` and `agents.md`
+ * are plain files in `public/`.
  */
 import type { Plugin } from 'vite'
 // relative: the config bundle externalizes workspace packages, and Node cannot load their .ts
@@ -10,6 +11,11 @@ import { LANGS } from '../../../packages/i18n/src/index'
 // the schema as data (tools/gen-glad-schema.ts): its code reaches packages Node cannot load
 import GLAD_SCHEMA from '../../../packages/artboard/src/export/glad-schema.json'
 import { gladmusicSchema } from '../../../packages/music-core/src/file-schema'
+// no imports of their own: Node loads them as they are
+import { GLADDOC_SCHEMA } from '../../../packages/gladdoc/src/fields'
+import { gladdocSchema } from '../../../packages/gladdoc/src/schema'
+import { GLADSHEET_SCHEMA } from '../../../packages/gladsheet/src/fields'
+import { gladsheetSchema } from '../../../packages/gladsheet/src/schema'
 import { sitePagePath } from '../src/site-links'
 import { headTags, hreflang, OG_IMAGE, SITE_PAGES, siteLangs } from './site-pages'
 import { sitemapIndexXml } from './sitemap-index'
@@ -29,6 +35,20 @@ export function gladSchemaFile(siteUrl: string, file: string): Record<string, un
 
 /** the `.gladmusic` envelope's schema: the current version, and pinned to schema 2 */
 export const GLADMUSIC_SCHEMA_FILES = ['schema/gladmusic.json', 'schema/gladmusic-2.json']
+
+/** the envelope schemas of the git-friendly formats: the current file and one pinned to the version */
+const ENVELOPE_SCHEMAS = [
+  ['gladdoc', GLADDOC_SCHEMA, gladdocSchema],
+  ['gladsheet', GLADSHEET_SCHEMA, gladsheetSchema],
+] as const
+export const ENVELOPE_SCHEMA_FILES = ENVELOPE_SCHEMAS.flatMap(([name, version]) => [
+  `schema/${name}.json`,
+  `schema/${name}-${version}.json`,
+])
+
+/** the schema a published envelope file holds */
+export const envelopeSchemaFile = (siteUrl: string, file: string): Record<string, unknown> =>
+  ENVELOPE_SCHEMAS.find(([name]) => file.startsWith(`schema/${name}`))![2](siteUrl + file)
 
 /** what the home page says about the app to search engines (schema.org) */
 export function siteJsonLd(siteUrl: string): Record<string, unknown> {
@@ -134,6 +154,12 @@ export function siteMetaFiles(siteUrl: string): Record<string, string> {
       GLADMUSIC_SCHEMA_FILES.map((file) => [
         file,
         `${JSON.stringify(gladmusicSchema(siteUrl + file), null, 2)}\n`,
+      ]),
+    ),
+    ...Object.fromEntries(
+      ENVELOPE_SCHEMA_FILES.map((file) => [
+        file,
+        `${JSON.stringify(envelopeSchemaFile(siteUrl, file), null, 2)}\n`,
       ]),
     ),
   }

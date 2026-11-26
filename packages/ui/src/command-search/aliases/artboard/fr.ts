@@ -115,4 +115,28 @@ export default {
     'ordre des calques, pile de calques, liste des objets, volet de sélection, masquer un calque, verrouiller un calque',
   'panel.tab.comments':
     'ajouter un commentaire, nouveau commentaire, révision, remarques, discussion',
+  'dialog.export.docx': 'word, docx, document modifiable, fichier texte à modifier',
+  'export.gif': 'gif animé, animation en boucle, image animée',
+  'export.gladoffice': 'projet gladoffice, fichier glad, fichier source, création modifiable',
+  'export.handouts':
+    'support de présentation, notes du présentateur, diapositives et notes, document word',
+  'export.html': 'page web, site internet, exporter en html',
+  'export.hyperframes': 'hyperframes, composition vidéo html, vidéo pour développeurs',
+  'export.jpeg': 'jpg, photo, image compressée, réduire le poids',
+  'export.pdf': 'imprimer en pdf, document multipage, acrobat',
+  'export.png': 'image fixe, fond transparent, image sans fond, png',
+  'export.pptx': 'powerpoint, diaporama, diapositives, présentation pptx',
+  'export.remotion': 'remotion, projet vidéo react, vidéo en react',
+  'export.svg': 'dessin vectoriel, vecteur, illustration modifiable, svg',
+  'export.video': 'vidéo mp4, vidéo webm, enregistrer un film, séquence animée',
+  'file.bulk': 'création en série, publipostage, variantes, importer un csv, partir d’un tableur',
+  'file.export': 'télécharger, enregistrer sous, convertir, publier',
+  'file.print': 'imprimante, imprimer sur papier, impression pdf',
+  'file.resize':
+    'redimensionner, dimensions de page, proportions, format de la page, taille du canevas',
+  'file.saveAsTemplate': 'mes modèles, créer un modèle, réutiliser cette création',
+  'file.siteSettings':
+    'titre du site, description du site, image de partage, favicon, langue du site, référencement, métadonnées',
+  'panel.status.stage':
+    'mode scène, scène continue, jeu de plateformes, objet 3D, parcours en profondeur, décor derrière les diapositives, mouvement de caméra',
 }

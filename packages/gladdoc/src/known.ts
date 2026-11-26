@@ -28,6 +28,41 @@ export const KNOWN_REL_TYPES: Readonly<Record<string, string>> = {
   'extended-properties': OD + 'extended-properties',
 }
 
+/**
+ * Namespace declarations a reader adds to a part whose root does not declare a prefix its
+ * markup uses (a hand-written file, docs/format/gladdoc.md, Namespaces): the prefixes Word
+ * writes, with the URIs Word writes for them.
+ */
+export const KNOWN_NAMESPACES: Readonly<Record<string, string>> = {
+  w: 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
+  r: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+  w14: 'http://schemas.microsoft.com/office/word/2010/wordml',
+  w15: 'http://schemas.microsoft.com/office/word/2012/wordml',
+  w16: 'http://schemas.microsoft.com/office/word/2018/wordml',
+  w16cex: 'http://schemas.microsoft.com/office/word/2018/wordml/cex',
+  w16cid: 'http://schemas.microsoft.com/office/word/2016/wordml/cid',
+  w16du: 'http://schemas.microsoft.com/office/word/2023/wordml/word16du',
+  w16sdtdh: 'http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash',
+  w16se: 'http://schemas.microsoft.com/office/word/2015/wordml/symex',
+  wp: 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing',
+  wp14: 'http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing',
+  wpc: 'http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas',
+  wpg: 'http://schemas.microsoft.com/office/word/2010/wordprocessingGroup',
+  wpi: 'http://schemas.microsoft.com/office/word/2010/wordprocessingInk',
+  wps: 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape',
+  wne: 'http://schemas.microsoft.com/office/word/2006/wordml',
+  a: 'http://schemas.openxmlformats.org/drawingml/2006/main',
+  a14: 'http://schemas.microsoft.com/office/drawing/2010/main',
+  pic: 'http://schemas.openxmlformats.org/drawingml/2006/picture',
+  c: 'http://schemas.openxmlformats.org/drawingml/2006/chart',
+  dgm: 'http://schemas.openxmlformats.org/drawingml/2006/diagram',
+  m: 'http://schemas.openxmlformats.org/officeDocument/2006/math',
+  mc: 'http://schemas.openxmlformats.org/markup-compatibility/2006',
+  o: 'urn:schemas-microsoft-com:office:office',
+  v: 'urn:schemas-microsoft-com:vml',
+  w10: 'urn:schemas-microsoft-com:office:word',
+}
+
 const WML = 'application/vnd.openxmlformats-officedocument.wordprocessingml.'
 
 /** content types of the parts a decoder adds an Override for when none is given */

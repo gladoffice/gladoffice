@@ -184,6 +184,11 @@ html {
   --checker-a: #dddddd;
   --checker-b: #ffffff;
   --color-bg-overlay: rgb(0 0 0 / 50%);
+  /* command search's spotlight (docs/spec/command-search.md, The spotlight): the scrim around
+     the shown control, the same in both themes, and its ring, the brand blue (never the error
+     red, nor a kind colour) */
+  --spotlight-scrim: rgb(0 0 0 / 45%);
+  --spotlight-ring: #3276cd;
   /* a mark drawn straight on a picture (the style site's card star): a dark edge and a light
      halo, the same in both themes, since the picture under it does not change with them */
   --on-picture-edge: rgb(12 12 16 / 88%);
@@ -382,6 +387,7 @@ html {
 }
 
 [data-theme='dark'] {
+  --spotlight-ring: #4a9eff;
   --surface: #1e1e1e;
   --surface-subtle: #2a2a2a;
   --chrome-bg: #252525;
@@ -533,6 +539,7 @@ html {
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) {
+    --spotlight-ring: #4a9eff;
     --surface: #1e1e1e;
     --surface-subtle: #2a2a2a;
     --chrome-bg: #252525;

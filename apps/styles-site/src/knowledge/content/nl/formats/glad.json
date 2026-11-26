@@ -19,11 +19,11 @@
     },
     {
       "label": "Bestandstype",
-      "value": "Een ZIP-pakket met het document als JSON en de bijbehorende afbeeldingen, audio en video"
+      "value": "Een ZIP-archief of een map met het document en elke afzonderlijke pagina in JSON, samen met de bijbehorende afbeeldingen, audio en video"
     },
     {
       "label": "Versie",
-      "value": "Schema 4"
+      "value": "Schema 6"
     },
     {
       "label": "Specificatie",
@@ -42,10 +42,10 @@
       "h2": "Wat zit erin?",
       "list": [
         {
-          "text": "`document.json`: `schema` (altijd 4), `name`, `width`, `height` en `kind`."
+          "text": "In `document.json` staan `schema` (6), `name`, `width`, `height`, `kind` en `pages`, dat de volgorde van de pagina’s vastlegt."
         },
         {
-          "text": "`pages`, elk met een eigen achtergrond, formaat en elementen: tekst, afbeeldingen, vormen, lijnen, groepen, tabellen, grafieken, video en audio, ingesloten inhoud en formulierbesturingselementen."
+          "text": "De map `pages` bevat voor elke pagina een bestand met de achtergrond, het formaat en de elementen van die pagina: tekst, afbeeldingen, vormen, lijnen, groepen, tabellen, grafieken, video, audio, ingesloten inhoud en formulierbesturingselementen."
         },
         {
           "text": "Afbeeldingen, video en audio staan elk maar één keer in de map `media` in het bestand en nooit als link naar een andere site. Lettertypen worden met hun familienaam aangeduid en niet ingesloten."
@@ -126,11 +126,11 @@
     },
     {
       "q": "Kan ik een .glad-bestand openen als ZIP-bestand?",
-      "a": "Ja. Met elk ZIP-programma kun je `document.json` en de map `media` in het bestand bekijken. GladOffice slaat een ontwerp echter niet op met een andere extensie: de naam wijzigen is niet hetzelfde als het formaat omzetten."
+      "a": "Ja. Met elk ZIP-programma kun je het bestand `document.json` en de mappen `pages` en `media` in het archief bekijken. GladOffice slaat een ontwerp niet op met een andere extensie: door een bestand een andere naam te geven verander je het formaat niet."
     },
     {
       "q": "Kan ik een .glad-ontwerp bijhouden in git?",
-      "a": "Ja. Sla het ontwerp op als map of voer `gladoffice design unpack` uit. De map bevat dezelfde bestanden als het ZIP-archief. Elke afbeelding heeft een eigen bestand en in `document.json` staat elk veld op een aparte regel. Zo laat git zien wat er is veranderd en voegt het wijzigingen op verschillende pagina’s samen. In [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) lees je hoe dat werkt."
+      "a": "Ja. Sla het ontwerp op als map of voer `gladoffice design unpack` uit. De map bevat dezelfde bestanden als het ZIP-archief. Elke pagina heeft een eigen bestand en dat geldt ook voor elke afbeelding. In de JSON-bestanden staat elk veld op een aparte regel. Zo laat Git zien wat er is veranderd. Als je een pagina verplaatst, verandert er maar één regel. Wijzigingen op verschillende pagina’s kun je samenvoegen. In [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) lees je hoe dat werkt."
     }
   ],
   "related": [

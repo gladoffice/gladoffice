@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The module graph rules of quality.md (Budgets) and the patterns and budgets they share, split out of
 // tools/check-web-build.mjs.
+import { kindBuild } from '../../apps/web/src/shell-registry.ts'
 
 const banned =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
@@ -162,10 +163,10 @@ export function checkModuleGraph(report) {
  * editor-preload.json (architecture.md, Build and hosting): every file exists, its recorded
  * size is the file's (the shell's download progress counts against it), and an editor's
  * opening files are among its prefetched ones, and so are its likely and on-use files
- * (shell.md, No editor before the first open), which its opening does not download.
- * `sizeOf` gives a file's size, or undefined.
+ * (shell.md, No editor before the first open), which its opening does not download, nor a
+ * worker it starts only on use (`workersOnUse`). `sizeOf` gives a file's size, or undefined.
  */
-export function preloadErrors(preload, sizeOf) {
+export function preloadErrors(preload, sizeOf, workersOnUse = WORKERS_ON_USE) {
   const errors = []
   for (const [kind, files] of Object.entries(preload.editors))
     for (const file of files) {
@@ -190,8 +191,20 @@ export function preloadErrors(preload, sizeOf) {
           errors.push(`The ${name} list of ${kind} names ${file}, which its prefetch does not list`)
         else if (preload.opening?.[kind]?.includes(file))
           errors.push(`The ${name} list of ${kind} names ${file}, which its opening downloads`)
+  // a worker an editor starts only on use is never part of its opening
+  for (const [kind, rules] of Object.entries(workersOnUse))
+    for (const file of preload.opening?.[kind] ?? [])
+      if (rules.some(({ worker }) => worker.test(file)))
+        errors.push(`The opening of ${kind} downloads ${file}, a worker it starts only on use`)
   return errors
 }
+
+/** each kind's workers started on use (`workersOnUse`, apps/web/src/shell-registry.ts) */
+export const WORKERS_ON_USE = Object.fromEntries(
+  Object.entries(kindBuild).flatMap(([kind, build]) =>
+    'workersOnUse' in build ? [[kind, build.workersOnUse]] : [],
+  ),
+)
 
 /**
  * the 3D editor's own code: in no chunk of a build with 3D off (architecture.md, Feature

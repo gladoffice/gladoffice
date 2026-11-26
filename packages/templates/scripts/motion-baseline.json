@@ -1,65 +1,829 @@
 {
-  "version": 1,
-  "templates": {
-    "mobile-video-hollis-grill-route-g3351": {
-      "hash": "b5abf7e0da9c3441",
-      "fails": []
-    },
-    "mobile-video-salt-tongue-storm-jacket-g7270": {
-      "hash": "344e6722b5202c10",
-      "fails": []
-    },
-    "story-merri-flats-team-table-g5205": {
-      "hash": "95d2d1441d7582d6",
-      "fails": []
-    },
-    "story-northstar-cool-horizon-g9024": {
-      "hash": "8b1f58056582f039",
-      "fails": []
-    },
-    "video-ferro-light-launch-g34337": {
-      "hash": "37738c1bff3af26d",
-      "fails": []
-    },
-    "video-golden-coast-journey-g34339": {
-      "hash": "5b85d9b13e24959b",
-      "fails": []
-    },
-    "video-heating-bill-explainer-g34336": {
-      "hash": "58c27a13ee491866",
-      "fails": []
-    },
-    "video-kit-repair-open-day-g8495": {
-      "hash": "4d347afc0766a9ef",
-      "fails": []
-    },
-    "video-larch-street-house-tour-g34334": {
-      "hash": "99b665ea8b4be988",
-      "fails": []
-    },
-    "video-northvale-water-report-g34338": {
-      "hash": "e375a221ba74c6cf",
-      "fails": []
-    },
-    "video-our-family-day-nz-g10709": {
-      "hash": "6b2888ae35dbc865",
-      "fails": []
-    },
-    "video-pan-and-pantry-channel-intro-g34331": {
-      "hash": "497f222aae729960",
-      "fails": []
-    },
-    "video-riverside-night-market-recap-g34333": {
-      "hash": "60b87831f5732370",
-      "fails": []
-    },
-    "video-teacher-retirement-tribute-g34335": {
-      "hash": "39cc547dccf4c2d3",
-      "fails": []
-    },
-    "video-tern-daypack-promo-g34332": {
-      "hash": "2a933a2ed8679828",
-      "fails": []
-    }
+ "version": 1,
+ "templates": {
+  "mobile-video-30-day-plank-challenge-g35326": {
+   "hash": "5ee9a057d9d5f688",
+   "fails": []
+  },
+  "mobile-video-bike-repair-tips-g35067": {
+   "hash": "f64bed47203660c2",
+   "fails": []
+  },
+  "mobile-video-breathe-box-method-g35020": {
+   "hash": "e5ad8ebad2577b51",
+   "fails": []
+  },
+  "mobile-video-crumb-bakery-new-loaf-g35017": {
+   "hash": "42bb9667d2018914",
+   "fails": []
+  },
+  "mobile-video-dew-serum-launch-g35005": {
+   "hash": "11946d40b7957fc0",
+   "fails": []
+  },
+  "mobile-video-dog-walker-services-g35069": {
+   "hash": "5baa7709bc03bb52",
+   "fails": []
+  },
+  "mobile-video-episode-42-clip-g35318": {
+   "hash": "05abb0c21e453648",
+   "fails": []
+  },
+  "mobile-video-harbour-hotel-hiring-g35012": {
+   "hash": "ee6ac9a63d3765a6",
+   "fails": []
+  },
+  "mobile-video-harbour-market-saturday-g35056": {
+   "hash": "98bf3b0a9c3bb4b1",
+   "fails": []
+  },
+  "mobile-video-hello-baby-announcement-g35045": {
+   "hash": "dc3c609477bdd8bc",
+   "fails": []
+  },
+  "mobile-video-holiday-gift-guide-g35365": {
+   "hash": "4e554e5e93b8a9f0",
+   "fails": []
+  },
+  "mobile-video-hollis-grill-route-g3351": {
+   "hash": "f9b33742332f66f3",
+   "fails": []
+  },
+  "mobile-video-how-a-solar-eclipse-lines-up-g35231": {
+   "hash": "5aa58e862c660bf3",
+   "fails": []
+  },
+  "mobile-video-how-your-ear-hears-g35223": {
+   "hash": "77012e54ee7849aa",
+   "fails": []
+  },
+  "mobile-video-just-listed-canal-flat-g35015": {
+   "hash": "b29bb74109a1885e",
+   "fails": []
+  },
+  "mobile-video-kiln-and-clay-mugs-g35024": {
+   "hash": "ada5f7601f31f0a3",
+   "fails": []
+  },
+  "mobile-video-library-storytime-g35077": {
+   "hash": "3ce25c5c4e235a16",
+   "fails": []
+  },
+  "mobile-video-meet-biscuit-adoption-g35034": {
+   "hash": "88061e2437c4091b",
+   "fails": []
+  },
+  "mobile-video-new-stylist-salon-g35044": {
+   "hash": "82f1bc1af5f2d7ac",
+   "fails": []
+  },
+  "mobile-video-new-term-piano-lessons-g35057": {
+   "hash": "510706e2092cf06d",
+   "fails": []
+  },
+  "mobile-video-noodle-bar-opening-g35032": {
+   "hash": "f5dabba86764c595",
+   "fails": []
+  },
+  "mobile-video-open-studio-artist-g35068": {
+   "hash": "9e38bc2deffa48f6",
+   "fails": []
+  },
+  "mobile-video-pixel-village-news-g35370": {
+   "hash": "99118743ec7e72a6",
+   "fails": []
+  },
+  "mobile-video-plant-shop-loyalty-g35058": {
+   "hash": "f2eb4b17f1e2fc1d",
+   "fails": []
+  },
+  "mobile-video-recipe-shakshuka-g35070": {
+   "hash": "f4f6133f709bcc57",
+   "fails": []
+  },
+  "mobile-video-repot-in-four-steps-g35008": {
+   "hash": "5e89b90292041b9f",
+   "fails": []
+  },
+  "mobile-video-roundup-savings-feature-g35043": {
+   "hash": "99a1ab1ed1f6875a",
+   "fails": []
+  },
+  "mobile-video-salt-tongue-storm-jacket-g7270": {
+   "hash": "bab01274ecd7d0ef",
+   "fails": []
+  },
+  "mobile-video-solid-liquid-gas-g35215": {
+   "hash": "8628cfb318baeb35",
+   "fails": []
+  },
+  "mobile-video-still-room-yoga-move-g35003": {
+   "hash": "9278032ac9f5f78e",
+   "fails": []
+  },
+  "mobile-video-streak-habit-app-g35031": {
+   "hash": "9a2b234a8dd302e4",
+   "fails": []
+  },
+  "mobile-video-studio-nine-hiit-class-g35033": {
+   "hash": "27beb80cec9991f1",
+   "fails": []
+  },
+  "mobile-video-sunflower-secret-angle-g35239": {
+   "hash": "9f87356028568373",
+   "fails": []
+  },
+  "mobile-video-tidy-closet-tips-g35055": {
+   "hash": "c6a2edcfc2780029",
+   "fails": []
+  },
+  "mobile-video-were-engaged-g35310": {
+   "hash": "cdbd0262b818aaa5",
+   "fails": []
+  },
+  "mobile-video-why-a-straw-looks-bent-g35207": {
+   "hash": "f7614ceaa2ee7f93",
+   "fails": []
+  },
+  "mobile-video-winter-greetings-g35046": {
+   "hash": "68c159352833ff63",
+   "fails": []
+  },
+  "story-bears-sixth-birthday-g35006": {
+   "hash": "3b47e5cf751a854d",
+   "fails": []
+  },
+  "story-black-friday-3-days-left-g35303": {
+   "hash": "14a3e87ba01c01ad",
+   "fails": []
+  },
+  "story-cyber-monday-sale-g35363": {
+   "hash": "2f6f568c3836de01",
+   "fails": []
+  },
+  "story-flash-sale-sneakers-g35071": {
+   "hash": "35c985f6e9e7d8c4",
+   "fails": []
+  },
+  "story-free-webinar-cash-flow-basics-g35247": {
+   "hash": "499518cb91912aa1",
+   "fails": []
+  },
+  "story-give-blood-this-friday-g35021": {
+   "hash": "f060cf8e3b1e3d04",
+   "fails": []
+  },
+  "story-grandparents-day-g35082": {
+   "hash": "e8b2535b9c55ecd8",
+   "fails": []
+  },
+  "story-happy-hour-five-to-seven-g35271": {
+   "hash": "c1707c2a1815e4be",
+   "fails": []
+  },
+  "story-harbour-lights-festival-lineup-g35047": {
+   "hash": "bc903e6dcfcd9c28",
+   "fails": []
+  },
+  "story-hush-headphones-drop-g35009": {
+   "hash": "0c00fee189aa4168",
+   "fails": []
+  },
+  "story-last-minute-deal-lakes-weekend-g35279": {
+   "hash": "e6aa150826ce1280",
+   "fails": []
+  },
+  "story-level-up-celebration-g35369": {
+   "hash": "692069ad572f0001",
+   "fails": []
+  },
+  "story-linen-and-loom-sale-g35036": {
+   "hash": "990828fab43a3abb",
+   "fails": []
+  },
+  "story-live-tonight-at-8-g35319": {
+   "hash": "948b5a76f9ac7f55",
+   "fails": []
+  },
+  "story-match-day-saturday-3pm-g35327": {
+   "hash": "378008970ecc9cc8",
+   "fails": []
+  },
+  "story-merri-flats-team-table-g5205": {
+   "hash": "7011e50aa502cfdf",
+   "fails": []
+  },
+  "story-midsummer-supper-club-g35059": {
+   "hash": "0369260c1b1ae1ed",
+   "fails": []
+  },
+  "story-new-year-hours-notice-g35060": {
+   "hash": "f7b7db71dd295429",
+   "fails": []
+  },
+  "story-northstar-cool-horizon-g9024": {
+   "hash": "95ab71646bc445e0",
+   "fails": []
+  },
+  "story-open-air-cinema-night-g35018": {
+   "hash": "dfa92c4e735040eb",
+   "fails": []
+  },
+  "story-open-house-sunday-g35287": {
+   "hash": "6b71780b332a0473",
+   "fails": []
+  },
+  "story-thank-you-for-coming-g35311": {
+   "hash": "fc9bbf7dc3da315b",
+   "fails": []
+  },
+  "story-thursday-jazz-night-g35035": {
+   "hash": "99191a182beae56f",
+   "fails": []
+  },
+  "story-tidewater-album-release-g35048": {
+   "hash": "4a09ea2309cf738c",
+   "fails": []
+  },
+  "story-valentines-dinner-for-two-g35343": {
+   "hash": "dbfb53c10c474304",
+   "fails": []
+  },
+  "story-volunteer-call-beach-g35072": {
+   "hash": "5ea4ef2bf0b7db6a",
+   "fails": []
+  },
+  "video-16-weeks-first-marathon-g35321": {
+   "hash": "a6458dcc7bed3454",
+   "fails": []
+  },
+  "video-acids-bases-ph-scale-g35214": {
+   "hash": "cff1389221b5d827",
+   "fails": []
+  },
+  "video-alpine-hut-weekend-g35063": {
+   "hash": "380ca2b3de4436e1",
+   "fails": []
+  },
+  "video-ana-and-joe-save-the-date-g35007": {
+   "hash": "5c81036d1f072fc8",
+   "fails": []
+  },
+  "video-bench-notes-tech-reviews-g35313": {
+   "hash": "d270f6818f27be25",
+   "fails": []
+  },
+  "video-birch-shelf-modules-launch-g35042": {
+   "hash": "cc121314e6489bdd",
+   "fails": []
+  },
+  "video-bookshop-year-in-books-g35065": {
+   "hash": "87d7cd121ecbc8c0",
+   "fails": []
+  },
+  "video-brassmoor-barbers-g35337": {
+   "hash": "853bb9382418b21e",
+   "fails": []
+  },
+  "video-cargo-bike-share-howto-g35002": {
+   "hash": "ecd2387e847975c5",
+   "fails": []
+  },
+  "video-childrens-ward-appeal-year-g35253": {
+   "hash": "a62dc0cb46a9f422",
+   "fails": []
+  },
+  "video-christmas-market-opens-g35333": {
+   "hash": "9c6f6091a5d9ea7b",
+   "fails": []
+  },
+  "video-city-cycling-count-g35041": {
+   "hash": "cbc728cb5d37c4e7",
+   "fails": []
+  },
+  "video-class-of-2027-graduation-g35028": {
+   "hash": "405d7c46cb8b25a7",
+   "fails": []
+  },
+  "video-club-awards-night-g35324": {
+   "hash": "fdb819a22823d57f",
+   "fails": []
+  },
+  "video-come-warm-our-new-home-g35306": {
+   "hash": "2228cf681dff416b",
+   "fails": []
+  },
+  "video-comedy-night-the-anchor-g35331": {
+   "hash": "c2613372ea1dfce8",
+   "fails": []
+  },
+  "video-common-ground-design-day-g35011": {
+   "hash": "09d2c1655ada75cf",
+   "fails": []
+  },
+  "video-common-room-coworking-open-day-g35039": {
+   "hash": "9634c83239acb03b",
+   "fails": []
+  },
+  "video-community-choir-concert-g35064": {
+   "hash": "f64a5fc2969d68e9",
+   "fails": []
+  },
+  "video-corvane-automatic-watch-g35296": {
+   "hash": "e0048dbd45af0bad",
+   "fails": []
+  },
+  "video-customer-story-hearth-bakery-g35243": {
+   "hash": "b587d1fa1527bdd6",
+   "fails": []
+  },
+  "video-eastside-library-year-g35010": {
+   "hash": "168ad1f186740f1b",
+   "fails": []
+  },
+  "video-ember-trail-stove-launch-g35030": {
+   "hash": "a9bafab1be0812d8",
+   "fails": []
+  },
+  "video-espresso-grinder-launch-g35066": {
+   "hash": "1cc3855870b93b85",
+   "fails": []
+  },
+  "video-ferro-light-launch-g34337": {
+   "hash": "a235fd8595ba8e9e",
+   "fails": []
+  },
+  "video-fieldnote-app-update-g35049": {
+   "hash": "8cab8c866a38fb0a",
+   "fails": []
+  },
+  "video-first-visit-fernlow-dental-g35248": {
+   "hash": "dfbf8445131284b8",
+   "fails": []
+  },
+  "video-five-papers-tax-return-g35244": {
+   "hash": "a00ae7fa3a8075ed",
+   "fails": []
+  },
+  "video-flu-jabs-are-in-g35250": {
+   "hash": "2ef798f8af8844b8",
+   "fails": []
+  },
+  "video-food-bank-year-48000-meals-g35269": {
+   "hash": "9c098f08e20d3781",
+   "fails": []
+  },
+  "video-fresh-roast-every-month-g35267": {
+   "hash": "7333152673c3de58",
+   "fails": []
+  },
+  "video-from-dna-to-protein-g35219": {
+   "hash": "cad910f613e806b1",
+   "fails": []
+  },
+  "video-glass-and-light-exhibition-g35027": {
+   "hash": "aee809f3eb898056",
+   "fails": []
+  },
+  "video-glen-runners-year-review-g35019": {
+   "hash": "7909c0718fc8db63",
+   "fails": []
+  },
+  "video-golden-coast-journey-g34339": {
+   "hash": "6274b02cbf2011d5",
+   "fails": []
+  },
+  "video-halden-and-co-25-years-g35355": {
+   "hash": "613ff78caff9bbb6",
+   "fails": []
+  },
+  "video-handful-helpers-launch-g35372": {
+   "hash": "b66fad2bc9cd7fcc",
+   "fails": []
+  },
+  "video-happy-thanksgiving-dinner-g35360": {
+   "hash": "2d29286a1664fee5",
+   "fails": []
+  },
+  "video-harbourside-language-school-g35023": {
+   "hash": "8b424b408a163b98",
+   "fails": []
+  },
+  "video-heating-bill-explainer-g34336": {
+   "hash": "28fe4fcb09bbb388",
+   "fails": []
+  },
+  "video-hillside-shelter-year-g35029": {
+   "hash": "449b050fd27213ea",
+   "fails": []
+  },
+  "video-holiday-opening-hours-g35364": {
+   "hash": "17d578f7e62125b3",
+   "fails": []
+  },
+  "video-how-a-battery-stores-energy-g35211": {
+   "hash": "0f34b170c17584cc",
+   "fails": []
+  },
+  "video-how-a-heat-pump-works-g35050": {
+   "hash": "8c127811ebf35a82",
+   "fails": []
+  },
+  "video-how-a-microwave-heats-food-g35233": {
+   "hash": "2a1fd2beaeb17fb6",
+   "fails": []
+  },
+  "video-how-a-nerve-sends-a-signal-g35222": {
+   "hash": "4c5dd73793d3d282",
+   "fails": []
+  },
+  "video-how-a-qr-code-stores-data-g35236": {
+   "hash": "4bc625433ea5a5f7",
+   "fails": []
+  },
+  "video-how-a-rainbow-forms-g35200": {
+   "hash": "808f6451d26979f1",
+   "fails": []
+  },
+  "video-how-a-seed-knows-up-g35221": {
+   "hash": "3a8d8911b24c7e8b",
+   "fails": []
+  },
+  "video-how-a-vaccine-trains-your-body-g35217": {
+   "hash": "c09846d15ebc53b4",
+   "fails": []
+  },
+  "video-how-a-volcano-erupts-g35227": {
+   "hash": "3d05fa3c7bf3dca9",
+   "fails": []
+  },
+  "video-how-a-wing-lifts-a-plane-g35205": {
+   "hash": "9e6de04f97ad1fca",
+   "fails": []
+  },
+  "video-how-an-electric-motor-spins-g35206": {
+   "hash": "4f1ea409c9ef592a",
+   "fails": []
+  },
+  "video-how-bees-make-honey-g35038": {
+   "hash": "db91f97ed69225ea",
+   "fails": []
+  },
+  "video-how-digestion-works-g35366": {
+   "hash": "aa64e009b0961b40",
+   "fails": []
+  },
+  "video-how-ev-charging-works-g35075": {
+   "hash": "dde2408d9e3dc9af",
+   "fails": []
+  },
+  "video-how-gps-finds-you-g35232": {
+   "hash": "b572349004c7588e",
+   "fails": []
+  },
+  "video-how-iron-rusts-g35213": {
+   "hash": "407a07a6a4a5e331",
+   "fails": []
+  },
+  "video-how-leaves-make-food-g35218": {
+   "hash": "85ceb6e71453a535",
+   "fails": []
+  },
+  "video-how-noise-cancelling-works-g35237": {
+   "hash": "b73626cfb9e8d8bb",
+   "fails": []
+  },
+  "video-how-rain-becomes-tap-water-g35062": {
+   "hash": "0ef46f1ac37bc2f1",
+   "fails": []
+  },
+  "video-how-recycling-gets-sorted-g35014": {
+   "hash": "0fb88a8b547f680c",
+   "fails": []
+  },
+  "video-how-savings-grow-g35026": {
+   "hash": "0e57426da29eea77",
+   "fails": []
+  },
+  "video-how-soap-lifts-grease-g35210": {
+   "hash": "9347577615f4c454",
+   "fails": []
+  },
+  "video-how-sound-travels-g35203": {
+   "hash": "d6aec71d98a0879e",
+   "fails": []
+  },
+  "video-how-the-greenhouse-effect-works-g35230": {
+   "hash": "fe9afe6eab69ccc7",
+   "fails": []
+  },
+  "video-how-tides-work-g35228": {
+   "hash": "89d33f6864118342",
+   "fails": []
+  },
+  "video-how-wifi-carries-a-photo-g35238": {
+   "hash": "55645636bc6ec5fe",
+   "fails": []
+  },
+  "video-how-you-breathe-g35220": {
+   "hash": "945e6c32ef5864ae",
+   "fails": []
+  },
+  "video-how-your-eye-focuses-g35202": {
+   "hash": "99e2390ddb474bea",
+   "fails": []
+  },
+  "video-how-your-heart-pumps-g35216": {
+   "hash": "55d1e707c3befc7b",
+   "fails": []
+  },
+  "video-how-your-immune-system-fights-a-cold-g35367": {
+   "hash": "a6e8a1922add9eff",
+   "fails": []
+  },
+  "video-inkmoth-4-2-release-notes-g35354": {
+   "hash": "77f972d3feefb49d",
+   "fails": []
+  },
+  "video-its-ok-to-talk-g35251": {
+   "hash": "ee949a12f3cd5290",
+   "fails": []
+  },
+  "video-keyring-two-step-setup-g35037": {
+   "hash": "2ce0d59658797fbb",
+   "fails": []
+  },
+  "video-kit-repair-open-day-g8495": {
+   "hash": "41df928cbd85f485",
+   "fails": []
+  },
+  "video-kitchen-before-and-after-g35281": {
+   "hash": "3ba1a17c975f8781",
+   "fails": []
+  },
+  "video-lantern-festival-by-the-river-g35332": {
+   "hash": "ee004a49e403065f",
+   "fails": []
+  },
+  "video-lantern-keep-launch-trailer-g35312": {
+   "hash": "72837753a9233038",
+   "fails": []
+  },
+  "video-larch-street-house-tour-g34334": {
+   "hash": "4a85cc370dc3f08e",
+   "fails": []
+  },
+  "video-larkmoor-open-day-g35256": {
+   "hash": "124ad065af201ecb",
+   "fails": []
+  },
+  "video-ledgerline-snap-a-receipt-g35240": {
+   "hash": "d9dd9a10b79fc677",
+   "fails": []
+  },
+  "video-lisbon-long-weekend-g35016": {
+   "hash": "a7c8acc6936662c3",
+   "fails": []
+  },
+  "video-long-table-podcast-trailer-g35040": {
+   "hash": "ece51ec76cdc7bb5",
+   "fails": []
+  },
+  "video-lunar-new-year-2027-g35301": {
+   "hash": "0cf68c853942ccc2",
+   "fails": []
+  },
+  "video-meet-us-at-stand-b14-g35245": {
+   "hash": "6b8979c2944cbd59",
+   "fails": []
+  },
+  "video-mias-first-year-g35308": {
+   "hash": "04ed4cfd34b4ed76",
+   "fails": []
+  },
+  "video-mothers-day-petal-and-stem-g35338": {
+   "hash": "16de2faa81103fc7",
+   "fails": []
+  },
+  "video-moving-day-in-five-steps-g35282": {
+   "hash": "ff758b6c49085246",
+   "fails": []
+  },
+  "video-new-years-eve-party-g35341": {
+   "hash": "8ad368d46d77cdd9",
+   "fails": []
+  },
+  "video-northfield-all-hands-2027-g35242": {
+   "hash": "16524be7c7496046",
+   "fails": []
+  },
+  "video-northvale-water-report-g34338": {
+   "hash": "c3300fd9b120f158",
+   "fails": []
+  },
+  "video-norvane-2-e-bike-g35297": {
+   "hash": "e2f01deaea7f672e",
+   "fails": []
+  },
+  "video-old-mill-wedding-venue-g35051": {
+   "hash": "7204467243d3f1a4",
+   "fails": []
+  },
+  "video-our-family-day-nz-g10709": {
+   "hash": "e9bcaa637dc398c2",
+   "fails": []
+  },
+  "video-pan-and-pantry-channel-intro-g34331": {
+   "hash": "3587c7b1902080ed",
+   "fails": []
+  },
+  "video-parcel-tracking-app-g35061": {
+   "hash": "2f9acd70cd1994c4",
+   "fails": []
+  },
+  "video-pixel-countdown-outro-g35371": {
+   "hash": "c6ccf77310854243",
+   "fails": []
+  },
+  "video-pixel-platformer-intro-g35368": {
+   "hash": "5e11b3c9fd194533",
+   "fails": []
+  },
+  "video-plant-a-tree-weekend-g35290": {
+   "hash": "525f78a255b04208",
+   "fails": []
+  },
+  "video-pythagoras-in-moving-squares-g35234": {
+   "hash": "50768089dfc1f97c",
+   "fails": []
+  },
+  "video-q3-results-studio-g35022": {
+   "hash": "9a40b39aaf0e0695",
+   "fails": []
+  },
+  "video-quill-newsletter-app-g35025": {
+   "hash": "bebc073cdd343a1d",
+   "fails": []
+  },
+  "video-remembering-ruth-g35309": {
+   "hash": "85175d47250e1887",
+   "fails": []
+  },
+  "video-revise-smarter-spaced-repetition-g35261": {
+   "hash": "9971085ba8925a5d",
+   "fails": []
+  },
+  "video-riverside-5k-charity-run-g35052": {
+   "hash": "4e5cce0ed3cb5eb4",
+   "fails": []
+  },
+  "video-riverside-night-market-recap-g34333": {
+   "hash": "eb2978312af47d24",
+   "fails": []
+  },
+  "video-salt-and-fig-eau-de-parfum-g35300": {
+   "hash": "4a1986662fc1645b",
+   "fails": []
+  },
+  "video-sam-turns-50-g35304": {
+   "hash": "8f3a5776485b7a93",
+   "fails": []
+  },
+  "video-shiftboard-rota-app-g35001": {
+   "hash": "2c61ed278242b194",
+   "fails": []
+  },
+  "video-snow-school-opens-december-g35274": {
+   "hash": "65590c2bd302124f",
+   "fails": []
+  },
+  "video-solar-on-your-roof-explained-g35280": {
+   "hash": "ae177d678a38d5a0",
+   "fails": []
+  },
+  "video-spot-the-phishing-email-g35356": {
+   "hash": "6d992b2e89db1530",
+   "fails": []
+  },
+  "video-sunrise-balloon-flights-g35276": {
+   "hash": "8bdea6e3010714bc",
+   "fails": []
+  },
+  "video-sunrise-granola-launch-g35054": {
+   "hash": "a77c31058d231bf7",
+   "fails": []
+  },
+  "video-tally-invoices-app-g35013": {
+   "hash": "48746f19aa817869",
+   "fails": []
+  },
+  "video-teacher-retirement-tribute-g34335": {
+   "hash": "8f1dd9dc2f196d4a",
+   "fails": []
+  },
+  "video-team-intro-studio-g35053": {
+   "hash": "398c3090d5399876",
+   "fails": []
+  },
+  "video-tern-daypack-promo-g34332": {
+   "hash": "701e57b28cf85c04",
+   "fails": []
+  },
+  "video-the-glass-house-new-play-g35328": {
+   "hash": "40b8e0ec0d6a5493",
+   "fails": []
+  },
+  "video-the-phases-of-the-moon-g35225": {
+   "hash": "0ecfcb7fb2b58d7a",
+   "fails": []
+  },
+  "video-the-solar-system-in-30-seconds-g35362": {
+   "hash": "441fa4b11c126b56",
+   "fails": []
+  },
+  "video-the-water-cycle-g35361": {
+   "hash": "2ee31bd800a8f2f1",
+   "fails": []
+  },
+  "video-thermo-set-it-once-g35283": {
+   "hash": "6b35346be383ed6a",
+   "fails": []
+  },
+  "video-tide-line-cleanup-appeal-g35004": {
+   "hash": "3bb274c930a93c91",
+   "fails": []
+  },
+  "video-toyshop-holiday-catalogue-g35299": {
+   "hash": "06dd8b3c033ba4a6",
+   "fails": []
+  },
+  "video-twenty-five-years-of-us-g35305": {
+   "hash": "2710ec5ba428f213",
+   "fails": []
+  },
+  "video-watercolour-basics-course-g35260": {
+   "hash": "309df57e96fe02b0",
+   "fails": []
+  },
+  "video-welcome-to-day-one-g35352": {
+   "hash": "f16f2fd883a687bf",
+   "fails": []
+  },
+  "video-what-burns-in-a-candle-g35208": {
+   "hash": "4e9a04be4eb89dd9",
+   "fails": []
+  },
+  "video-what-one-home-throws-away-g35347": {
+   "hash": "78b96ca0a474f483",
+   "fails": []
+  },
+  "video-whats-coming-in-2027-g35353": {
+   "hash": "c31f416683631637",
+   "fails": []
+  },
+  "video-where-pi-comes-from-g35235": {
+   "hash": "2c538bfc33c05f94",
+   "fails": []
+  },
+  "video-why-bread-rises-g35212": {
+   "hash": "0ec3e317298e8083",
+   "fails": []
+  },
+  "video-why-ice-floats-g35209": {
+   "hash": "c0578edd363be2b6",
+   "fails": []
+  },
+  "video-why-stars-twinkle-g35229": {
+   "hash": "25636f8df3d6a16c",
+   "fails": []
+  },
+  "video-why-steel-ships-float-g35204": {
+   "hash": "1396382688f246c9",
+   "fails": []
+  },
+  "video-why-the-ground-shakes-g35226": {
+   "hash": "5b34c3d31082de56",
+   "fails": []
+  },
+  "video-why-the-sky-is-blue-g35201": {
+   "hash": "542d860dee775c78",
+   "fails": []
+  },
+  "video-why-we-have-seasons-g35224": {
+   "hash": "393b177d2b1e8bdf",
+   "fails": []
+  },
+  "video-winter-car-check-g35336": {
+   "hash": "a3de2c25b6ee0be9",
+   "fails": []
+  },
+  "video-wood-fired-oven-is-lit-g35265": {
+   "hash": "f4304f1c00a4f49a",
+   "fails": []
+  },
+  "video-year-end-thank-you-g35357": {
+   "hash": "86711632bae5824a",
+   "fails": []
   }
+ }
 }

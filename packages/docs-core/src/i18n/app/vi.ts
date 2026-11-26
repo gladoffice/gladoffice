@@ -538,6 +538,8 @@ export const vi = {
   appDocsConversionFailed: 'Không thể chuyển đổi tài liệu. Chi tiết: {details}',
   appDocsConverterBadOutput: 'Trình chuyển đổi tài liệu không trả về tệp {format} dùng được.',
   appDocsGladdocInvalid: 'Không thể đọc tài liệu GladOffice này: {details}',
+  appDocsGladdocNewer:
+    'Tài liệu từ bản GladOffice mới hơn được mở ở chế độ chỉ đọc. Chọn “Lưu dưới dạng” để lưu bản sao.',
   appCopyErrorDetails: 'Báo lỗi trên GitHub',
   appExportNoPages: 'Bản xem trước trang không có trang nào để xuất.',
   appDocsFileTooLarge: 'Tệp quá lớn để mở ở đây (giới hạn {limit} MB).',

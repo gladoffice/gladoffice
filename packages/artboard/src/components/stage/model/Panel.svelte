@@ -212,10 +212,6 @@
   .action:hover:not(:disabled) {
     background: var(--color-ink-100);
   }
-  .action:disabled {
-    cursor: default;
-    opacity: 0.6;
-  }
   .action[aria-pressed='true'] {
     border-color: var(--color-brand-600);
   }

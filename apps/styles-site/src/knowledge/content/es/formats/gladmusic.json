@@ -38,7 +38,7 @@
           "text": "Título, compositor, tempo, tonalidad y compás."
         },
         {
-          "text": "Secciones de compases y orden de reproducción, para escribir un estribillo una vez y tocarlo varias."
+          "text": "Secciones de compases y un orden de reproducción para escribir un estribillo una sola vez y tocarlo varias veces. Cada compás contiene las notas de todas las pistas que suenan en él. Así, si una persona añade un compás y otra añade una pista, Git combina los cambios en un archivo que se puede abrir."
         },
         {
           "text": "Pistas de notas con sus notas y pistas de acompañamiento (colchón armónico, arpegio, bajo, batería) que tocan según los símbolos de acordes."
@@ -127,7 +127,7 @@
     },
     {
       "q": "¿Una versión antigua de GladOffice abrirá mi archivo?",
-      "a": "Cada archivo indica qué versión del formato utiliza. Si una aplicación no reconoce esa versión, rechaza el archivo y te indica que la versión no es compatible, en lugar de abrirlo mal."
+      "a": "Cada archivo indica qué versión del formato utiliza. Si corresponde a una versión principal más reciente, GladOffice no lo abre y te pide que actualices la aplicación. Si solo es más reciente la versión secundaria, se abre en modo de solo lectura y se omiten los elementos que la aplicación antigua no reconoce. Para guardar, usa Guardar como y crea una copia; así el original se conserva sin perder datos."
     }
   ],
   "related": [

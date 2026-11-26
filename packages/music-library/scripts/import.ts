@@ -27,6 +27,7 @@ import {
   nearDuplicates,
   pieceEntry,
   renameDuplicates,
+  shardKept,
   sortStyles,
   styleEntry,
   type AddedPiece,
@@ -35,7 +36,7 @@ import {
   type StyleDefinition,
 } from './import-core'
 import { addClassical } from './classical'
-import { readIndex, writeIndex } from './library-files'
+import { readIndex, writeIndex, type IndexSizes } from './library-files'
 import { PACKAGE, SOURCES } from './names'
 
 const DEFAULT_SOURCE = SOURCES
@@ -126,12 +127,25 @@ function add(source: string, jobs: string[]): void {
   console.log(
     `Library: ${result.catalog.pieces.length} pieces, ${result.catalog.styles.length} styles; catalog.json ${kib(sizes.catalog.brotli)} Brotli, search.json ${kib(sizes.search.brotli)} Brotli.`,
   )
-  if (
-    failing.length ||
-    sizes.catalog.brotli > LIBRARY_BUDGETS.catalog ||
-    sizes.search.brotli > LIBRARY_BUDGETS.search
+  reportShards(sizes)
+  if (failing.length || overBudget(sizes)) process.exitCode = 1
+}
+
+function reportShards(sizes: IndexSizes): void {
+  for (const shard of sizes.shards)
+    console.log(
+      `Shard ${shard.path}: ${shard.pieces} pieces; catalog.json ${kib(shard.catalog.brotli)} Brotli, search.json ${kib(shard.search.brotli)} Brotli.`,
+    )
+}
+
+/** Whether a catalogue, search data or names file, a shard's too, is over its budget. */
+function overBudget(sizes: IndexSizes): boolean {
+  return [sizes, ...sizes.shards].some(
+    (folder) =>
+      folder.catalog.brotli > LIBRARY_BUDGETS.catalog ||
+      folder.search.brotli > LIBRARY_BUDGETS.search ||
+      folder.names.some((names) => names.brotli > LIBRARY_BUDGETS.names),
   )
-    process.exitCode = 1
 }
 
 function main(): void {
@@ -153,18 +167,33 @@ function main(): void {
   const droppedIds = new Set(dropped.map((entry) => entry.id))
   const kept = passed.filter(({ meta }) => !droppedIds.has(meta.id))
 
+  // the shard's pieces the source does not have stay (Video scores)
+  const library = join(PACKAGE, 'library')
+  const shard = existsSync(join(library, 'catalog.json'))
+    ? shardKept(readIndex(library), new Set(kept.map(({ meta }) => meta.id))).map((entry) => ({
+        ...entry,
+        bytes: readFileSync(join(library, pieceFile(entry.piece.id))),
+      }))
+    : []
+
   // 4. duplicate names
-  const renames = renameDuplicates(kept.map(({ meta }) => ({ id: meta.id, name: meta.name })))
+  const renames = renameDuplicates(
+    kept.map(({ meta }) => ({ id: meta.id, name: meta.name })),
+    shard.map(({ piece }) => piece.name),
+  )
   const renamed = new Map(renames.map((entry) => [entry.id, entry.to]))
 
   // 5. the files
-  const library = join(PACKAGE, 'library')
   // Preserve the score dedication beside the generated files.
   rmSync(join(library, 'pieces'), { recursive: true, force: true })
   mkdirSync(join(library, 'pieces'), { recursive: true })
-  const authors = [...new Set(kept.map(({ author }) => author))].sort()
+  const authors = [
+    ...new Set([...kept.map(({ author }) => author), ...shard.map(({ author }) => author)]),
+  ].sort()
   const styles = sortStyles(
-    [...new Set(kept.map(({ meta }) => meta.style))].map((id) => styleEntry(definitions.get(id)!)),
+    [
+      ...new Set([...kept.map(({ meta }) => meta.style), ...shard.map(({ piece }) => piece.style)]),
+    ].map((id) => styleEntry(definitions.get(id)!)),
   )
   const pieces: LibraryPiece[] = []
   const descriptions: Record<string, string> = {}
@@ -185,6 +214,12 @@ function main(): void {
     pieces.push(entry)
     descriptions[meta.id] = meta.description.trim()
   }
+  const imported = pieces.length
+  for (const { piece, author, description, bytes } of shard) {
+    writeFileSync(join(library, pieceFile(piece.id)), bytes)
+    pieces.push({ ...piece, author: authors.indexOf(author) })
+    descriptions[piece.id] = description
+  }
   writeIndex({ authors, styles, pieces }, descriptions, library)
   // the restored public-domain pieces (Classical pieces)
   const classical = addClassical()
@@ -194,7 +229,7 @@ function main(): void {
   // the report
   console.log(`Source: ${source}`)
   console.log(
-    `Imported ${pieces.length}; dropped ${failing.length} failing, ${dropped.length} near-duplicates; renamed ${renames.length}.`,
+    `Imported ${imported}; kept ${shard.length} shard pieces; dropped ${failing.length} failing, ${dropped.length} near-duplicates; renamed ${renames.length}.`,
   )
   console.log(`Classical: ${classical.join(', ') || 'none'}`)
   for (const note of notes) console.log(`  note ${note}`)
@@ -226,10 +261,10 @@ function main(): void {
   const searchBrotli = sizes.search.brotli
   const namesSizes = sizes.names.map((n) => `${n.lang} ${n.pieces} (${kib(n.brotli)})`)
   console.log(
-    `\nSizes: pieces ${(pieceBytes / 1024 / 1024).toFixed(1)} MiB (${(pieceGzip / 1024 / 1024).toFixed(2)} MiB gzip, ${kib(pieceGzip / pieces.length)} each on average); catalog.json ${kib(sizes.catalog.raw)}, ${kib(catalogBrotli)} Brotli (budget ${kib(LIBRARY_BUDGETS.catalog)}); search.json ${kib(sizes.search.raw)}, ${kib(searchBrotli)} Brotli (budget ${kib(LIBRARY_BUDGETS.search)}); names ${namesSizes.join(', ') || 'none yet'}.`,
+    `\nSizes: pieces ${(pieceBytes / 1024 / 1024).toFixed(1)} MiB (${(pieceGzip / 1024 / 1024).toFixed(2)} MiB gzip, ${kib(pieceGzip / imported)} each on average); catalog.json ${kib(sizes.catalog.raw)}, ${kib(catalogBrotli)} Brotli (budget ${kib(LIBRARY_BUDGETS.catalog)}); search.json ${kib(sizes.search.raw)}, ${kib(searchBrotli)} Brotli (budget ${kib(LIBRARY_BUDGETS.search)}); names ${namesSizes.join(', ') || 'none yet'}.`,
   )
-  if (catalogBrotli > LIBRARY_BUDGETS.catalog || searchBrotli > LIBRARY_BUDGETS.search)
-    process.exitCode = 1
+  reportShards(sizes)
+  if (overBudget(sizes)) process.exitCode = 1
 }
 
 main()

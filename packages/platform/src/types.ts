@@ -178,7 +178,8 @@ export interface EditorContext {
   onImportReport?(summary: ImportSummary): void
   /**
    * The opened file must not be saved over: the tab's first Save asks where, as Save As
-   * does (a `.gladmusic` of a newer minor version, opened read-only; docs/spec/shell.md).
+   * does (a `.gladmusic`, `.gladdoc` or `.gladsheet` of a newer minor version, opened
+   * read-only; docs/spec/shell.md).
    */
   onSaveAsFirst?(): void
   /**

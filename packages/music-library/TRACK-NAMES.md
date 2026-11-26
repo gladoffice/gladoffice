@@ -1105,3 +1105,18 @@ do named parts ("Kushaura —", "Kendang pulse / kick"), rhythm patterns ("Son c
 | warm-acoustic-19        | hat         | Brushed hat                       | Shaker         | shaker        | hat, brushed                   |
 | warm-acoustic-20        | kick        | Soft kick                         | Cajón          | cajon         | kick                           |
 | warm-acoustic-20        | hat         | Brushed hat                       | Shaker         | shaker        | hat, brushed                   |
+
+## Video scores (2026-11-26)
+
+The same pass (`bun scripts/track-names.ts --write`) over the 201 Video scores after their import: 8 tracks renamed in 8 pieces; no other piece changed.
+
+| Piece           | Track  | Old name                                     | New name    | Preset      | Words the preset does not play |
+| --------------- | ------ | -------------------------------------------- | ----------- | ----------- | ------------------------------ |
+| video-score-002 | steel  | Rim \| softened steel guitar                 | Guitar      | steelGuitar | rim                            |
+| video-score-003 | melody | Quiet side of a square                       | Piano       | piano       | square                         |
+| video-score-073 | melody | String lights \| celesta                     | Celesta     | celesta     | string                         |
+| video-score-141 | bass   | Tram ride / soft low answer                  | Double bass | doubleBass  | ride                           |
+| video-score-148 | snare  | Snare                                        | Clap        | clap        | snare                          |
+| video-score-154 | melody | Felted plunky upright kitchen theme          | Piano       | piano       | upright                        |
+| video-score-167 | bass   | Syncopated finger bass recorded by synthesis | Bass        | fingerBass  | synthesis                      |
+| video-score-201 | melody | Prints \| close upright piano                | Piano       | piano       | upright                        |

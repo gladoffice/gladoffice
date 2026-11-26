@@ -54,4 +54,13 @@ export default {
   'zoom.level': '확대 비율, 배율, 줌, 100%',
   'zoom.in': '확대, 화면 확대, 크게 보기, 줌인',
   'zoom.out': '축소, 화면 축소, 작게 보기, 줌아웃',
+  'music.barMenu.addBarAfter': '뒤에 마디 추가, 다음 마디 삽입, 오른쪽에 새 마디',
+  'music.barMenu.addBarBefore': '앞에 마디 추가, 이전 마디 삽입, 왼쪽에 새 마디',
+  'music.barMenu.duplicateBar': '마디 복제, 같은 마디 반복, 마디 복사',
+  'music.barMenu.editChord': '코드 수정, 코드 기호 편집, 화음 바꾸기',
+  'music.barMenu.pasteAsNewBars': '마디 붙여넣기, 복사한 마디 삽입, 새 마디로 붙여넣기',
+  'music.panelSheet': '곡 설정, 트랙 목록, 믹서 열기, 설정 패널',
+  'music.track.mute': '트랙 음소거, 트랙 소리 끄기, 뮤트',
+  'music.track.settings': '트랙 설정, 악기 변경, 볼륨, 좌우 밸런스, 팬, 리버브, 이펙트',
+  'music.track.solo': '솔로, 이 트랙만 듣기, 트랙 단독 재생',
 }

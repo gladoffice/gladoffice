@@ -8,7 +8,7 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import { DOCUMENT_FIELDS, PART_FIELDS } from '../src/document'
 import { BLOCK_ATTRS } from '../src/gdt'
 import { ATOMS, RUN_KEYS } from '../src/inline'
-import { KNOWN_REL_TYPES, MIMETYPE } from '../src/known'
+import { KNOWN_NAMESPACES, KNOWN_REL_TYPES, MIMETYPE } from '../src/known'
 import {
   checkGladdoc,
   docxToGladdoc,
@@ -124,5 +124,23 @@ describe('docs/format/gladdoc.md', () => {
     expect(table('| Atom | Meaning').map((r) => code(r[0]!)[0])).toEqual([...ATOMS])
     const relRow = table('## document.json').find((r) => r[0] === '`relTypes`')!
     expect(code(relRow[2]!).sort()).toEqual(Object.keys(KNOWN_REL_TYPES).sort())
+    // the prefixes a reader declares when a part's root does not
+    expect(
+      Object.fromEntries(table('| Prefix | Namespace').map((r) => [code(r[0]!)[0], code(r[1]!)[0]])),
+    ).toEqual(KNOWN_NAMESPACES)
+  })
+
+  it('says what the writer publishes and how to keep the files LF in git', () => {
+    expect(workedJson).toContain('"minor": 0')
+    expect(page).toContain('gladoffice.com/schema/gladdoc.json')
+    expect(page).toContain('gladoffice.com/schema/gladdoc-1.json')
+    expect(fenced('gitattributes')).toEqual(['**/*.gladdoc/** text=auto eol=lf\n'])
+    // the writer's own envelope has what the page's tables list, minor 0 included
+    const docx = new Uint8Array(
+      readFileSync(new URL('../../../fixtures/docs/13-comments.docx', import.meta.url)),
+    )
+    const written = JSON.parse(strFromU8(docxToGladdoc(docx).get('document.json')!))
+    expect(Object.keys(written)).toEqual(['format', 'schema', 'minor', 'wrap', 'parts', 'relTypes'])
+    expect(written).toMatchObject({ schema: 1, minor: 0 })
   })
 })

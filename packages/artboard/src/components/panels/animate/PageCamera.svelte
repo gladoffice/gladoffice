@@ -38,6 +38,8 @@
   type="button"
   aria-pressed={!camera}
   data-camera="none"
+  data-command="panel.animate.camera.none"
+  data-picker
   onclick={() => setCamera(null)}
   class="none-choice"
   class:on={!camera}>{t('None')}</button

@@ -55,4 +55,13 @@ export default {
   'zoom.level': 'ズーム倍率, 表示倍率, 拡大率',
   'zoom.in': '拡大表示, ズームイン, 大きく表示',
   'zoom.out': '縮小表示, ズームアウト, 小さく表示',
+  'music.barMenu.addBarAfter': '後ろに小節を追加, 次に小節を挿入, 右に小節を追加',
+  'music.barMenu.addBarBefore': '前に小節を追加, 手前に小節を挿入, 左に小節を追加',
+  'music.barMenu.duplicateBar': '小節を複製, 小節をコピー, 同じ小節を繰り返す',
+  'music.barMenu.editChord': 'コードを編集, コードネームを変更, 和音を変える, コード記号',
+  'music.barMenu.pasteAsNewBars': '新しい小節として貼り付け, コピーした小節を挿入, 小節をペースト',
+  'music.panelSheet': '曲の設定, トラック一覧, ミキサー, 設定パネル',
+  'music.track.mute': 'トラックをミュート, 消音, このトラックの音を消す',
+  'music.track.settings': 'トラック設定, 楽器, 音量, パン, 左右バランス, リバーブ, エフェクト',
+  'music.track.solo': 'ソロ, このトラックだけ再生, 単独で試聴',
 }

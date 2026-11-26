@@ -2734,7 +2734,6 @@ export default {
   'Replace the captions under the narration?': 'Untertitel im Bereich der Sprachausgabe ersetzen?',
   'Narration could not be generated.': 'Die Sprachausgabe konnte nicht erzeugt werden.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Ein Video enthält höchstens 64 Audioclips.',
   'Add scene': 'Szene hinzufügen',
   'Zoom timeline in': 'Zeitleiste vergrößern',
   'Zoom timeline out': 'Zeitleiste verkleinern',
@@ -2910,6 +2909,7 @@ export default {
   'Choose from image library': 'Aus Bildbibliothek wählen',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Bei Sprache absenken',
+  '{count} clips selected': '{count} Clips ausgewählt',
   'Duck (dB)': 'Absenkung (dB)',
   'Attack (ms)': 'Ansprechzeit (ms)',
   'Release (ms)': 'Rücklaufzeit (ms)',

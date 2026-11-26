@@ -2878,6 +2878,8 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
       `<w:r><w:instrText xml:space="preserve"> ${escapeXmlText(run.instrField)} </w:instrText></w:r>` +
       '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
     const endXml = '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
+    // a citation's code goes back as it was read (citation-fields.ts)
+    const codeXml = run.fldCodeXml ?? '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' + instrXml
     if (run.zoteroFieldPart && run.zoteroFieldPart !== 'single') {
       const cachedXml = generateRunXml(
         {
@@ -2885,12 +2887,11 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
           instrField: undefined,
           zoteroFieldId: undefined,
           zoteroFieldPart: undefined,
+          fldCodeXml: undefined,
         },
         insideLink,
       )
-      if (run.zoteroFieldPart === 'begin') {
-        return '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' + instrXml + cachedXml
-      }
+      if (run.zoteroFieldPart === 'begin') return codeXml + cachedXml
       if (run.zoteroFieldPart === 'end') return cachedXml + endXml
       return cachedXml
     }
@@ -2920,6 +2921,16 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
             { ...run, text: plain, instrField: undefined, fldBeginXml: undefined },
             insideLink,
           ),
+      )
+    }
+    if (run.fldCodeXml) {
+      return (
+        run.fldCodeXml +
+        generateRunXml(
+          { ...run, instrField: undefined, fldDirty: undefined, fldCodeXml: undefined },
+          insideLink,
+        ) +
+        endXml
       )
     }
     return (

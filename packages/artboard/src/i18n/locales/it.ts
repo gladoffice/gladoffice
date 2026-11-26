@@ -2736,7 +2736,6 @@ export default {
     'Sostituire i sottotitoli che si sovrappongono alla voce narrante?',
   'Narration could not be generated.': 'Impossibile generare la voce narrante.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Un video contiene al massimo 64 clip audio.',
   'Add scene': 'Aggiungi scena',
   'Zoom timeline in': 'Ingrandisci timeline',
   'Zoom timeline out': 'Riduci timeline',
@@ -2913,6 +2912,7 @@ export default {
   'Choose from image library': 'Scegli dalla libreria di immagini',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Attenua l’audio durante il parlato',
+  '{count} clips selected': '{count} clip selezionate',
   'Duck (dB)': 'Attenuazione (dB)',
   'Attack (ms)': 'Attacco (ms)',
   'Release (ms)': 'Rilascio (ms)',

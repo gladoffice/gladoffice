@@ -2718,7 +2718,6 @@ export default {
   'Replace the captions under the narration?': 'Ganti takarir yang tumpang tindih dengan narasi?',
   'Narration could not be generated.': 'Narasi tidak dapat dibuat.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Sebuah video memuat maksimal 64 klip audio.',
   'Add scene': 'Tambah adegan',
   'Zoom timeline in': 'Perbesar linimasa',
   'Zoom timeline out': 'Perkecil linimasa',
@@ -2893,6 +2892,7 @@ export default {
   'Choose from image library': 'Pilih dari pustaka gambar',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Turunkan volume latar saat ada yang bicara',
+  '{count} clips selected': '{count} klip dipilih',
   'Duck (dB)': 'Pengurangan volume (dB)',
   'Attack (ms)': 'Waktu penurunan volume (ms)',
   'Release (ms)': 'Waktu pemulihan (ms)',

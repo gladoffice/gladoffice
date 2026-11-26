@@ -87,7 +87,7 @@
       "h2": "Batasan",
       "list": [
         {
-          "text": "Maksimal 64 klip suara, masing-masing maksimal 50 MB."
+          "text": "Jumlah klip suara tidak dibatasi; ukuran tiap klip maksimal 50 MB."
         },
         {
           "text": "Tiga jalur suara tetap; jalur tidak dapat ditambah, diganti nama, atau diurutkan ulang."

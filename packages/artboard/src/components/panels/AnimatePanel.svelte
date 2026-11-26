@@ -314,6 +314,7 @@
       <button
         type="button"
         data-add-animation
+        data-command="panel.animate.Add animation"
         aria-pressed={adding}
         onclick={() => {
           adding = !adding
@@ -374,6 +375,7 @@
       <button
         type="button"
         data-change-effect
+        data-command="panel.animate.Change effect"
         aria-expanded={changing}
         onclick={() => (changing = !changing)}
         class="add-animation change-effect"
@@ -416,6 +418,7 @@
           <button
             type="button"
             onclick={() => previewOnCanvas(withSimulatedScroll(timeline, editor.doc.height), true)}
+            data-command="panel.animate.Preview page"
             class="preview-page"
           >
             <Icon icon={Play} size={12} />

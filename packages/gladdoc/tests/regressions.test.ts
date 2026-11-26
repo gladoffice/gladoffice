@@ -3,7 +3,14 @@
 // test is one fix, without a corpus file.
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { docxToGladdoc, gladdocToDocx } from '../src/index'
+import { parseDocx } from '@gladoffice/docx-engine'
+import {
+  checkGladdoc,
+  docxToGladdoc,
+  gladdocToDocx,
+  type GladdocFiles,
+} from '../src/index'
+import { MIMETYPE } from '../src/known'
 import { compareDocx } from './compare'
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
@@ -94,5 +101,80 @@ describe('found by the Word corpus', () => {
     const files = docxToGladdoc(d)
     expect(strFromU8(files.get('text/document.gdt')!)).toContain('| 2012The end')
     expect(compareDocx(d, gladdocToDocx(files)).diffs).toEqual([])
+  })
+})
+
+/** a hand-written .gladdoc: the root declares only what its author thought of */
+function handWritten(gdt: string, extra: Record<string, string> = {}, rootAttrs = ''): GladdocFiles {
+  const json = JSON.stringify({
+    format: 'gladdoc',
+    schema: 1,
+    parts: [
+      {
+        part: 'word/document.xml',
+        kind: 'text',
+        file: 'text/document.gdt',
+        root: { name: 'w:document', attrs: [['xmlns:w', W], ...JSON.parse(`[${rootAttrs}]`)] },
+      },
+    ],
+  })
+  return new Map(
+    Object.entries({
+      mimetype: MIMETYPE,
+      'document.json': json,
+      'text/document.gdt': `#gdt 1\n#part word/document.xml\n#body\n${gdt}\n`,
+      ...extra,
+    }).map(([k, v]) => [k, strToU8(v)]),
+  )
+}
+
+describe('a hand-written file is decoded to a package Word can open', () => {
+  // docs/format/gladdoc.md, Namespaces: the reader declares what the markup uses
+  const LINK = '00000001 p | Hello [link](https://example.com) and **bold**.'
+
+  it('a root that declares only w gets r, and the hyperlink its relationship', async () => {
+    const files = handWritten(LINK)
+    expect(checkGladdoc(files)).toEqual([])
+    const docx = gladdocToDocx(files)
+    const xml = documentXml(docx)
+    expect(xml).toContain(`xmlns:r="${R}"`)
+    const id = /<w:hyperlink r:id="([^"]+)"/.exec(xml)![1]!
+    expect(id).toMatch(/^rId\d+$/)
+    expect(relsXml(docx)).toMatch(
+      new RegExp(`Id="${id}"[^>]*Target="https://example.com"[^>]*TargetMode="External"`),
+    )
+    expect((await parseDocx(docx)).blocks.map((b) => JSON.stringify(b)).join()).toContain('link')
+  })
+
+  it('every prefix the part uses is declared, from the table the reader knows', () => {
+    const raw = '<w:r><w:rPr><w14:glow w14:rad="1"/></w:rPr><w:t>x</w:t></w:r>'
+    const files = handWritten('00000001 p | ⟦x:0123456789abcdef⟧', {
+      'raw/0123456789abcdef.xml': raw,
+    })
+    expect(checkGladdoc(files)).toEqual([])
+    expect(documentXml(gladdocToDocx(files))).toContain(
+      'xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"',
+    )
+  })
+
+  it('a prefix with no known namespace is an error that names it, for check and for decoding', () => {
+    const files = handWritten('00000001 p | ⟦x:0123456789abcdef⟧', {
+      'raw/0123456789abcdef.xml': '<w:r><foo:mark/></w:r>',
+    })
+    const issues = checkGladdoc(files)
+    expect(issues).toHaveLength(1)
+    expect(issues[0]).toMatchObject({ code: 'xml', severity: 'error', path: 'document.json' })
+    expect(issues[0]!.message).toContain('"foo"')
+    expect(() => gladdocToDocx(files)).toThrowError(/"foo"/)
+  })
+
+  it('a prefix the root declares itself is left as it is', () => {
+    const files = handWritten(
+      '00000001 p | ⟦x:0123456789abcdef⟧',
+      { 'raw/0123456789abcdef.xml': '<w:r><foo:mark/></w:r>' },
+      '["xmlns:foo", "urn:example:foo"]',
+    )
+    expect(checkGladdoc(files)).toEqual([])
+    expect(documentXml(gladdocToDocx(files))).toContain('xmlns:foo="urn:example:foo"')
   })
 })

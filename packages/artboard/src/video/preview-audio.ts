@@ -2,12 +2,14 @@
 // Sound in the timeline's preview (docs/spec/video.md, 3, Playhead and preview): the
 // document's audio clips scheduled with Web Audio from the playhead, each a buffer source
 // with a gain for its volume and fades. No mixing here: the export mixes
-// (export/video/audio-mix.ts). Sources are decoded once and kept: the waveforms read them too.
+// (export/video/audio-mix.ts). Sources are decoded (a synthesized clip's rendered) once and
+// kept: the waveforms read them too.
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
+import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import type { AudioClip } from '../types'
 import { dataUrlBytes } from '../sound/sounds'
 import { duckEnvelope, duckGain } from './duck'
-import { validRate } from './model'
+import { clipSource, validRate } from './model'
 
 /** a clip's source decoded: its channels and their rate */
 export interface ClipSamples {
@@ -15,17 +17,28 @@ export interface ClipSamples {
   rate: number
 }
 
-/** the rate built-in sounds are rendered at */
+/** the rate built-in and synthesized sounds are rendered at */
 const SFX_RATE = 48_000
 
 const decoded = new Map<string, Promise<ClipSamples | null>>()
 
-/** a clip's source (a built-in sound's id or a data URL), decoded once; null when it cannot be */
-export function clipSamples(src: string): Promise<ClipSamples | null> {
-  let found = decoded.get(src)
+/**
+ * a clip's source (a built-in sound's id, a data URL or a synthesized sound), decoded or
+ * rendered once for every clip that plays it (`clipSource`); null when it cannot be
+ */
+export function clipSamples(clip: Pick<AudioClip, 'src' | 'synth'>): Promise<ClipSamples | null> {
+  const { src, synth } = clip
+  const key = clipSource(clip)
+  let found = decoded.get(key)
   if (!found) {
     found = (async (): Promise<ClipSamples | null> => {
       try {
+        if (synth) {
+          const { renderSynthClip } = await import('@gladoffice/audio-core/sound-clip')
+          // one render is a few ms to a few tens: the page draws between them
+          await yieldToMain()
+          return { channels: renderSynthClip(synth, SFX_RATE), rate: SFX_RATE }
+        }
         if (isSfxId(src)) {
           const { renderSfx } = await import('@gladoffice/music-core/sfx')
           return { channels: [renderSfx(src, SFX_RATE)], rate: SFX_RATE }
@@ -44,7 +57,7 @@ export function clipSamples(src: string): Promise<ClipSamples | null> {
         return null
       }
     })()
-    decoded.set(src, found)
+    decoded.set(key, found)
   }
   return found
 }
@@ -65,25 +78,24 @@ interface ClipPart {
 
 /**
  * What plays from `from` (ms on the video's clock) on: each clip's stretches still to come,
- * a looped clip's source repeated to fill it (`length`: the source's ms, by `src`). A clip
+ * a looped clip's source repeated to fill it (`length`: the clip's source's ms). A clip
  * already playing starts part way in.
  */
 export function clipParts(
   clips: readonly AudioClip[],
   from: number,
-  length: (src: string) => number | undefined,
+  length: (clip: AudioClip) => number | undefined,
 ): ClipPart[] {
   const out: ClipPart[] = []
   for (const clip of clips) {
     const end = clip.start + clip.duration
     if (end <= from) continue
     const offset = clip.offset ?? 0
-    const source = length(clip.src)
+    const source = length(clip)
     // a clip at a rate: the source's ms go by `rate` times as fast as the video's
     const rate = clipRate(clip)
     // a looped clip repeats what follows its offset; else it plays once
-    const period =
-      clip.loop && source && source - offset > 0 ? (source - offset) / rate : Infinity
+    const period = clip.loop && source && source - offset > 0 ? (source - offset) / rate : Infinity
     let at = clip.start
     while (at < end) {
       const stop = Math.min(end, at + period)
@@ -166,20 +178,40 @@ export function previewAudio() {
     const c = ctx
     if (c.state === 'suspended') void c.resume().catch(() => undefined)
     const sources = new Map<string, ClipSamples | null>()
-    for (const clip of clips) sources.set(clip.src, await clipSamples(clip.src))
-    // stopped or started again while decoding
-    if (mine !== run) return
-    // the playhead went on while the sources were decoded
-    const from = playhead + (performance.now() - asked)
-    const length = (src: string) => {
-      const s = sources.get(src)
+    const length = (clip: AudioClip) => {
+      const s = sources.get(clipSource(clip))
       return s ? (s.channels[0]!.length / s.rate) * 1000 : undefined
     }
+    // in the order they start, each scheduled as soon as its source is ready: a video of
+    // hundreds of synthesized sounds starts playing at once, the later ones rendered while
+    // the first play (docs/spec/video.md, 1, Synthesized sound effects)
+    const order = [...clips].sort((a, b) => a.start - b.start)
+    for (const clip of order) {
+      // over before the playhead gets past the decoding: nothing to read
+      if (clip.start + clip.duration <= playhead + (performance.now() - asked)) continue
+      const key = clipSource(clip)
+      if (!sources.has(key)) sources.set(key, await clipSamples(clip))
+      // stopped or started again while decoding
+      if (mine !== run) return
+      // the playhead went on while the sources were decoded
+      const from = playhead + (performance.now() - asked)
+      schedule(c, clip, from, sources, length, all)
+    }
+  }
+  /** `clip`'s stretches from `from` on the context's clock, its source in `sources` */
+  function schedule(
+    c: AudioContext,
+    clip: AudioClip,
+    from: number,
+    sources: ReadonlyMap<string, ClipSamples | null>,
+    length: (clip: AudioClip) => number | undefined,
+    all: readonly AudioClip[],
+  ) {
     const now = c.currentTime
     // a music clip's duck under the voice (docs/spec/video.md, 4, Ducking)
-    const ducks = new Map(clips.map((clip) => [clip, duckEnvelope(clip, all)]))
-    for (const part of clipParts(clips, from, length)) {
-      const samples = sources.get(part.clip.src)
+    const duck = duckEnvelope(clip, all)
+    for (const part of clipParts([clip], from, length)) {
+      const samples = sources.get(clipSource(part.clip))
       if (!samples) continue
       const source = c.createBufferSource()
       source.buffer = bufferOf(c, samples)
@@ -203,7 +235,6 @@ export function previewAudio() {
       if (rate !== 1) source.playbackRate.value = rate
       const gains = [gain]
       let out: AudioNode = source.connect(gain)
-      const duck = ducks.get(part.clip) ?? []
       if (duck.length) {
         const dip = c.createGain()
         const first = from + part.when

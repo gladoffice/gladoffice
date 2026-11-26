@@ -2737,7 +2737,6 @@ export default {
     '¿Reemplazar los subtítulos que se solapan con la narración?',
   'Narration could not be generated.': 'No se pudo generar la narración.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Un vídeo admite como máximo 64 clips de audio.',
   'Add scene': 'Añadir escena',
   'Zoom timeline in': 'Acercar la línea de tiempo',
   'Zoom timeline out': 'Alejar la línea de tiempo',
@@ -2913,6 +2912,7 @@ export default {
   'Choose from image library': 'Elegir de la biblioteca de imágenes',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Atenuar cuando hay voz',
+  '{count} clips selected': '{count} clips seleccionados',
   'Duck (dB)': 'Atenuación (dB)',
   'Attack (ms)': 'Ataque (ms)',
   'Release (ms)': 'Recuperación (ms)',

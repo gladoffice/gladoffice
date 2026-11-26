@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // .gladsheet in the CLI (docs/spec/gladsheet.md, CLI and MCP; acceptance names).
-import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { join, resolve } from 'node:path'
 import { isGladsheetZip, unpackGladsheet } from '@gladoffice/gladsheet'
 import { unzipSync } from 'fflate'
@@ -52,7 +60,7 @@ describe('gladoffice and .gladsheet', () => {
     const c = await run(['convert', XLSX, zip, '--json'])
     expect(c.code, c.stderr).toBe(0)
     expect(isGladsheetZip(new Uint8Array(readFileSync(zip)))).toBe(true)
-    // --to and --out say the same (the name, in workbook.json, from the file name)
+    // --to and --out say the same
     mkdirSync(join(dir, 'b'))
     const zip2 = join(dir, 'b', 'budget.gladsheet')
     expect((await run(['convert', XLSX, '--to', 'gladsheet', '--out', zip2])).code).toBe(0)
@@ -173,6 +181,58 @@ describe('gladoffice and .gladsheet', () => {
     expect((await cells(out)).rows[8]![1]).toBe(2)
     const name = changed[0]!
     expect(rowIds(gstFiles(out).get(name)!)).toEqual(rowIds(after.get(name)!))
+  })
+
+  it('the name is never taken from the file or folder name: renaming changes no byte', async () => {
+    const dir = tempDir()
+    const one = join(dir, 'one.gladsheet')
+    const two = join(dir, 'two.gladsheet')
+    expect((await run(['convert', XLSX, `${one}/`])).code).toBe(0)
+    expect((await run(['convert', XLSX, `${two}/`])).code).toBe(0)
+    expect(readPackageFolder(one)).toEqual(readPackageFolder(two))
+    expect(JSON.parse(readFileSync(join(one, 'workbook.json'), 'utf-8')).name).toBeUndefined()
+    const before = readPackageFolder(one)
+    const renamed = join(dir, 'renamed.gladsheet')
+    renameSync(one, renamed)
+    const again = await run(['convert', XLSX, `${renamed}/`, '--force', '--json'])
+    expect(again.code, again.stderr).toBe(0)
+    expect(again.json().detail.gladsheet.written).toEqual([])
+    expect(readPackageFolder(renamed)).toEqual(before)
+  })
+
+  it('a gladsheet of a newer minor opens read-only: check warns and no write goes over it', async () => {
+    const dir = tempDir()
+    const folder = join(dir, 'newer.gladsheet')
+    expect((await run(['convert', XLSX, `${folder}/`])).code).toBe(0)
+    const json = join(folder, 'workbook.json')
+    writeFileSync(
+      json,
+      readFileSync(json, 'utf-8').replace('"minor": 0,', '"minor": 1,\n  "colour": "red",'),
+    )
+    const snapshot = readPackageFolder(folder)
+    const check = await run(['gladsheet', 'check', folder])
+    expect(check.code, check.stderr).toBe(0)
+    expect(check.stdout).toContain('made by a newer GladOffice')
+    // it reads, and an edit in place or a conversion over it is refused and changes nothing
+    const cellsFile = join(dir, 'cells.json')
+    writeFileSync(cellsFile, JSON.stringify([{ cell: 'B9', value: 2 }]))
+    const refused = await run(['sheet', 'apply', folder, '--cells', cellsFile, '--json'])
+    expect(refused.code).toBe(2)
+    expect(refused.stdout + refused.stderr).toContain('newer GladOffice')
+    expect((await run(['convert', XLSX, `${folder}/`, '--force'])).code).toBe(2)
+    expect((await run(['gladsheet', 'check', folder, '--reviewed'])).code).toBe(2)
+    expect(readPackageFolder(folder)).toEqual(snapshot)
+    expect((await cells(folder)).rows.length).toBeGreaterThan(0)
+    // a copy elsewhere is the Save As, at minor 0
+    const copy = join(dir, 'copy.gladsheet')
+    const saved = await run(['sheet', 'apply', folder, '--cells', cellsFile, '--out', copy, '--json'])
+    expect(saved.code, saved.stderr).toBe(0)
+    const copied = unpackGladsheet(new Uint8Array(readFileSync(copy)))
+    expect(JSON.parse(Buffer.from(copied.get('workbook.json')!).toString('utf-8'))).toMatchObject({
+      schema: 1,
+      minor: 0,
+    })
+    expect((await cells(copy)).rows[8]![1]).toBe(2)
   })
 
   it('gladsheet check names a conflict marker', async () => {

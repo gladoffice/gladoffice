@@ -135,7 +135,7 @@
       "h2": "Limits",
       "list": [
         {
-          "text": "At most 64 sound clips, each at most 50 MB.",
+          "text": "Any number of sound clips, each at most 50 MB.",
           "src": ["docs/spec/video.md › 1. The document (Audio tracks)"]
         },
         {

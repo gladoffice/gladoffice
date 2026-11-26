@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { Block, FieldDisplay } from '@gladoffice/docx-engine'
+import { CITATION_FIELD_RE, type Block, type FieldDisplay } from '@gladoffice/docx-engine'
 import { excerpt, PLACEHOLDER, type IssueDraft } from '../check'
 import { headerFooterState, listComments, listRevisions, type OpenDocument } from './docx'
-import { blockFieldSpans, fieldSpanName } from './docx-access'
+import { blockFieldSpans, fieldSpanName, listFields } from './docx-access'
 import { checkFakeHeadings } from './docx-fake-heading'
 
 export const DOCS_CHECKS = [
@@ -19,6 +19,7 @@ export const DOCS_CHECKS = [
   'unresolved_placeholder',
   'pending_revisions',
   'unresolved_comments',
+  'plugin_citations',
 ] as const
 
 const LIST_CAP = 20
@@ -107,7 +108,52 @@ export function checkDocument(doc: OpenDocument): IssueDraft[] {
       message: `${open.length} comment thread(s) unresolved; \`gladoffice docs read --comments\` lists them`,
     })
   }
+  checkCitations(doc, issues)
   return issues
+}
+
+const PLUGINS: Array<[RegExp, string]> = [
+  [/ZOTERO_/i, 'Zotero'],
+  [/EN\.(?:CITE|REFLIST)/i, 'EndNote'],
+  [/Mendeley|CSL_CITATION/i, 'Mendeley'],
+  [/CITAVI/i, 'Citavi'],
+  [/PAPERS2_/i, 'Papers'],
+  [/RW\.CITE/i, 'RefWorks'],
+]
+
+/**
+ * Reference-manager citations are kept with their data, but only the plugin refreshes them
+ * (docs/spec/docs-citation-fields.md): one note per document, counted per plugin. A
+ * bibliography's paragraphs are one field.
+ */
+function checkCitations(doc: OpenDocument, issues: IssueDraft[]): void {
+  const counts = new Map<string, number>()
+  let first: number | undefined
+  let prev: { instr: string; blockIndex: number } | undefined
+  for (const f of listFields(doc)) {
+    if (!CITATION_FIELD_RE.test(f.instr)) {
+      prev = undefined
+      continue
+    }
+    const continued =
+      prev?.instr === f.instr &&
+      f.blockIndex === prev.blockIndex + 1 &&
+      /BIBL|REFLIST|Bibliography/i.test(f.instr)
+    prev = f
+    if (continued) continue
+    first ??= f.blockIndex
+    const name = PLUGINS.find(([re]) => re.test(f.instr))?.[1] ?? 'a reference manager'
+    counts.set(name, (counts.get(name) ?? 0) + 1)
+  }
+  if (first === undefined) return
+  const total = [...counts.values()].reduce((a, b) => a + b, 0)
+  issues.push({
+    code: 'plugin_citations',
+    level: 'info',
+    path: `block[${first}]`,
+    blockIndex: first,
+    message: `${total} citation or bibliography field(s) from ${[...counts].map(([k, n]) => `${k} (${n})`).join(', ')}; GladOffice keeps them and their data but does not refresh them: refresh them in Word with the plugin after editing`,
+  })
 }
 
 /**

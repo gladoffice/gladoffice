@@ -2698,7 +2698,6 @@ export default {
     'Nahradit titulky, které se překrývají s hlasovým komentářem?',
   'Narration could not be generated.': 'Hlasový komentář se nepodařilo vygenerovat.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Video může obsahovat nejvýše 64 zvukových klipů.',
   'Add scene': 'Přidat scénu',
   'Zoom timeline in': 'Přiblížit časovou osu',
   'Zoom timeline out': 'Oddálit časovou osu',
@@ -2871,6 +2870,7 @@ export default {
   'Choose from image library': 'Vybrat z knihovny obrázků',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Ztlumit podkres při řeči',
+  '{count} clips selected': 'Vybrané klipy: {count}',
   'Duck (dB)': 'Ztlumení (dB)',
   'Attack (ms)': 'Doba náběhu (ms)',
   'Release (ms)': 'Doba návratu (ms)',

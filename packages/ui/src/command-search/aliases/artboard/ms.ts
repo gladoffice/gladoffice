@@ -108,4 +108,26 @@ export default {
   'panel.tab.layers':
     'lapisan, susunan, timbunan objek, senarai objek, anak tetingkap pilihan, sembunyi, tunjuk, kunci',
   'panel.tab.comments': 'ulasan baharu, tambah komen, semak, maklum balas, perbincangan, ulasan',
+  'dialog.export.docx': 'dokumen Word, DOCX, simpan dalam Word, dokumen boleh sunting',
+  'export.gif': 'GIF animasi, gambar bergerak, animasi berulang, gelung',
+  'export.gladoffice': 'projek GladOffice, fail .glad, fail reka bentuk, sumber boleh sunting',
+  'export.handouts': 'edaran Word, nota pembentang, slaid dan nota, bahan edaran',
+  'export.html': 'laman web, halaman web, eksport HTML',
+  'export.hyperframes': 'HyperFrames, gubahan video HTML, projek video untuk pembangun',
+  'export.jpeg': 'gambar JPEG, foto JPG, kecilkan saiz gambar, foto dimampatkan',
+  'export.pdf': 'eksport PDF, dokumen berbilang halaman, sedia cetak, Acrobat',
+  'export.png': 'imej PNG, imej lutsinar, latar belakang lutsinar, imej pegun',
+  'export.pptx': 'PowerPoint, PPTX, slaid pembentangan, simpan ke PowerPoint',
+  'export.remotion': 'Remotion, projek video React, bina video dengan React',
+  'export.svg': 'lukisan vektor, grafik SVG, vektor boleh sunting',
+  'export.video': 'eksport video, MP4, WebM, filem, animasi',
+  'file.bulk': 'cipta secara pukal, hamparan, import CSV, cantum mel, variasi reka bentuk',
+  'file.export': 'eksport, muat turun, simpan sebagai, tukar format, terbitkan',
+  'file.print': 'cetak, pencetak, cetak ke PDF, cetak pada kertas',
+  'file.resize': 'ubah saiz, dimensi halaman, nisbah aspek, saiz kanvas',
+  'file.saveAsTemplate': 'simpan sebagai templat, templat saya, guna semula reka bentuk',
+  'file.siteSettings':
+    'tetapan laman, tajuk laman, perihalan, imej perkongsian, favicon, bahasa laman, SEO',
+  'panel.status.stage':
+    'mod pentas, pentas berterusan, latar slaid, objek 3D, gerakan kamera, laluan 3D, permainan platform',
 }

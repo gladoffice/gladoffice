@@ -190,7 +190,7 @@ describe('Audio command search', () => {
     press(field, 'Enter')
     const reverb = () => ui.host.querySelector<HTMLElement>('[data-command="effect.reverb"]')
     await vi.waitFor(() => expect(document.activeElement).toBe(reverb()))
-    expect(reverb()!.classList.contains('gladoffice-command-search-pulse')).toBe(true)
+    expect(reverb()!.hasAttribute('data-spotlight')).toBe(true)
     // the Effects menu is open on it; no effect's dialog opened
     expect(
       ui.host.querySelector('[data-command="menu.effects"]')!.getAttribute('aria-expanded'),

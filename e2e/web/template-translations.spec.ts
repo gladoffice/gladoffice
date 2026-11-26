@@ -52,8 +52,10 @@ test.describe('a French reader', () => {
     await expect(
       frame.locator('.artboard-page-shell [data-el-type="text"]').filter({ hasText: body }),
     ).toHaveCount(1, { timeout: 30_000 })
+    // the document is named the interface's "Untitled …" of its kind, never after the template
+    // (shell.md, Names never come from a template)
     await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toContainText(
-      template.i18n.fr.name,
+      'Design sans titre',
     )
   })
 })

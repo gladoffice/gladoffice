@@ -5,7 +5,29 @@ import MiniSearch from 'minisearch'
 import type { TemplateMeta } from '../types'
 import { CJK_RE, foldDiacritics } from './lexicon-shards.mjs'
 import { QUERY_STOPWORDS, queryExpansion, type Lexicon, type Slot } from './expand'
+import {
+  CJK_CODE_LENGTH,
+  CJK_CODED_RE,
+  FIELDS,
+  Stager,
+  codeCjk,
+  indexTokens,
+  toIndexed,
+  tokenize,
+  wordLength,
+  type IndexedTemplate,
+  type Packed,
+  type Postings,
+  type SearchExtra,
+  type SearchResources,
+  type StageReply,
+  type StageRequest,
+  type StagedCjk,
+  type StagedWords,
+} from './stage'
 export { foldDiacritics } from './lexicon-shards.mjs'
+export { indexTokens, isCodedCjk, tokenize, wordLength } from './stage'
+export type { SearchResources } from './stage'
 
 /**
  * One search engine for everywhere templates are searched (web gallery and the
@@ -21,197 +43,6 @@ export { foldDiacritics } from './lexicon-shards.mjs'
  *   AB BC CD) and plain words for everything else. Queries tokenize the same
  *   way, which makes substring-style CJK search behave naturally.
  */
-
-function cjkTokens(run: string): string[] {
-  const tokens: string[] = []
-  for (let i = 0; i < run.length; i++) {
-    tokens.push(run[i])
-    if (i + 1 < run.length) tokens.push(run.slice(i, i + 2))
-  }
-  return tokens
-}
-
-// Thai, Lao, Myanmar and Khmer write without spaces between words
-const SEA_RE = /[฀-໿က-႟ក-៿]/
-const SEA_RUN_RE = /([฀-໿က-႟ក-៿]+)/
-
-const segmenters = new Map<string, Intl.Segmenter | null>()
-function seaWords(run: string): string[] {
-  const lang = /[฀-๿]/.test(run) ? 'th' : /[຀-໿]/.test(run) ? 'lo' : /[က-႟]/.test(run) ? 'my' : 'km'
-  if (!segmenters.has(lang))
-    segmenters.set(
-      lang,
-      typeof Intl.Segmenter === 'function'
-        ? new Intl.Segmenter(lang, { granularity: 'word' })
-        : null,
-    )
-  const seg = segmenters.get(lang)
-  if (!seg) return cjkTokens(run) // no segmenter: unigrams + bigrams still match substrings
-  return [...seg.segment(run)].filter((s) => s.isWordLike).map((s) => s.segment)
-}
-
-const CJK_SPLIT_RE = /([぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+)/
-
-/** the words of a run without CJK, appended to `tokens` */
-function otherTokens(part: string, tokens: string[]) {
-  for (const sub of part.split(SEA_RUN_RE)) {
-    if (!sub) continue
-    if (SEA_RE.test(sub)) tokens.push(...seaWords(sub))
-    else
-      tokens.push(
-        ...foldDiacritics(sub.toLowerCase())
-          .split(/[\s\-–—_,.;:!?'"()[\]{}/\\|@#$%^&*+=<>~`\x80-\x9f]+/)
-          .filter(Boolean),
-      )
-  }
-}
-
-export function tokenize(text: string): string[] {
-  const tokens: string[] = []
-  // split into CJK runs and non-CJK runs
-  for (const part of text.split(CJK_SPLIT_RE)) {
-    if (!part) continue
-    if (CJK_RE.test(part)) tokens.push(...cjkTokens(part))
-    else otherTokens(part, tokens)
-  }
-  return tokens
-}
-
-/** a CJK bigram (`cjkTokens`) as a number; a unigram is its character code */
-const cjkPairKey = (run: string, i: number) =>
-  0x10000 * (run.charCodeAt(i) + 1) + run.charCodeAt(i + 1)
-
-/**
- * `tokenize` for an index without CJK words (`quickIndex`): the words without CJK, and
- * how many different CJK words there are, counted by their character codes without
- * making a string of each.
- */
-function wordsBesideCjk(text: string): { words: string[]; cjk: number } {
-  const words: string[] = []
-  let cjk: Set<number> | undefined
-  for (const part of text.split(CJK_SPLIT_RE)) {
-    if (!part) continue
-    if (!CJK_RE.test(part)) {
-      otherTokens(part, words)
-      continue
-    }
-    cjk ??= new Set()
-    for (let i = 0; i < part.length; i++) {
-      cjk.add(part.charCodeAt(i))
-      if (i + 1 < part.length) cjk.add(cjkPairKey(part, i))
-    }
-  }
-  return { words, cjk: cjk?.size ?? 0 }
-}
-
-/**
- * The index stores each CJK character as four C1 control characters (U+0080–U+009F,
- * which `tokenize` never leaves in a word): its offset from U+3040 in base 32. The
- * radix tree compares a key's first character with every child of a node in turn, and
- * the thousands of different CJK characters that start the catalogue's unigrams and
- * bigrams made the root node thousands of children wide: indexing took seconds, three
- * times longer in Safari (JavaScriptCore), which also allocates a string for each
- * non-Latin-1 character it compares. Coded, no node has more than 32 CJK children.
- * Lengths are four times the characters', so the prefix-match weight (length over
- * length plus 0.3 x distance) is unchanged.
- */
-const CJK_CODE_LENGTH = 4
-const CJK_CODED_RE = /^[\x80-\x9f]/
-
-function codeCjk(token: string): string {
-  if (!CJK_RE.test(token[0]!)) return token
-  let out = ''
-  for (let i = 0; i < token.length; i++) {
-    const o = token.charCodeAt(i) - 0x3040
-    out += String.fromCharCode(
-      0x80 + ((o >> 15) & 31),
-      0x80 + ((o >> 10) & 31),
-      0x80 + ((o >> 5) & 31),
-      0x80 + (o & 31),
-    )
-  }
-  return out
-}
-
-/** the index's tokens: `tokenize`, with CJK words coded */
-export const indexTokens = (text: string): string[] => tokenize(text).map(codeCjk)
-
-/** whether an index token is a coded CJK word (`indexTokens`) */
-export const isCodedCjk = (term: string): boolean => CJK_CODED_RE.test(term)
-
-/** characters of the word a token stands for */
-export const wordLength = (term: string) =>
-  CJK_CODED_RE.test(term) ? term.length / CJK_CODE_LENGTH : term.length
-
-interface SearchExtra {
-  /** descriptions in every locale (stored as word bags) */
-  d?: string[]
-  /** i18n tags (all locales) */
-  t?: string[]
-  /** on-canvas text excerpt (≤200 chars) */
-  x?: string
-  /** derived English facet keywords */
-  f?: string[]
-  /** English names of its styles and looks (template-semantics.md, Styles and looks) */
-  s?: string[]
-  /** English names of its use cases (template-semantics.md, Uses) */
-  u?: string[]
-}
-
-export interface SearchResources {
-  extras?: Record<string, SearchExtra>
-  /** category id → synonyms in many languages */
-  categoryTerms?: Record<string, string[]>
-  /** concept (English) → terms in many languages */
-  lexicon?: Record<string, string[]>
-  /** style id → its English keywords and tag words, searched with a low weight */
-  styleWords?: Record<string, string>
-}
-
-interface IndexedTemplate {
-  id: string
-  names: string
-  tagsText: string
-  category: string
-  facets: string
-  styles: string
-  uses: string
-  styleWords: string
-  descriptions: string
-  text: string
-  author: string
-}
-
-function toIndexed(
-  meta: TemplateMeta,
-  extra?: SearchExtra,
-  styleWords?: Record<string, string>,
-): IndexedTemplate {
-  const names = [meta.name]
-  const tags = [...meta.tags]
-  const descriptions = [meta.description ?? '']
-  for (const loc of Object.values(meta.i18n ?? {})) {
-    if (loc.name) names.push(loc.name)
-    if (loc.tags) tags.push(...loc.tags)
-    if (loc.description) descriptions.push(loc.description)
-  }
-  if (extra?.t) tags.push(...extra.t)
-  if (extra?.d) descriptions.push(...extra.d)
-  return {
-    id: meta.id,
-    names: names.join(' '),
-    tagsText: tags.join(' '),
-    category: meta.category.replace(/-/g, ' '),
-    facets: (extra?.f ?? []).join(' '),
-    styles: (extra?.s ?? []).join(' '),
-    uses: (extra?.u ?? []).join(' '),
-    // one line per style, so a phrase never spans two of them
-    styleWords: (meta.styles ?? []).flatMap((id) => styleWords?.[id] ?? []).join('\n'),
-    descriptions: descriptions.join(' '),
-    text: extra?.x ?? '',
-    author: meta.author ?? '',
-  }
-}
 
 // ── multilingual query expansion (expand.ts) ────────────────────────────────
 type Query = string | { combineWith: 'AND' | 'OR'; queries: Query[]; fuzzy?: false }
@@ -233,18 +64,6 @@ const slotQuery = (part: Slot, fields?: string[]): Query => ({
   ...(fields ? { fields } : {}),
 })
 
-const FIELDS = [
-  'names',
-  'tagsText',
-  'category',
-  'facets',
-  'styles',
-  'uses',
-  'styleWords',
-  'descriptions',
-  'text',
-  'author',
-]
 /**
  * What a query word naming a style searches: everything but the other styles' words, where a
  * botanical style's "botanical watercolor" would pass for the watercolor style
@@ -275,7 +94,7 @@ const lowerCase = (term: string) => term.toLowerCase()
  */
 function createIndex(resources?: SearchResources, cjk = true) {
   return new MiniSearch<IndexedTemplate>({
-    fields: FIELDS,
+    fields: [...FIELDS],
     storeFields: ['id'],
     // left out, CJK words need no code
     tokenize: cjk ? indexTokens : tokenize,
@@ -425,40 +244,52 @@ function memoizeTerms(mini: MiniSearch<IndexedTemplate>): () => void {
   }
 }
 
-const CJK_RUN_RE = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+/g
-
-/** a field's coded CJK words, as `indexTokens` gives them, in the same order */
-const cjkIndexTokens = (text: string): string[] =>
-  (text.match(CJK_RUN_RE) ?? []).flatMap((run) => cjkTokens(run).map(codeCjk))
-
-/**
- * A word's occurrences until it is first looked up: (document, field, count) triples in
- * the order MiniSearch would add them (`quickIndex`).
- */
-type Postings = number[]
-
 /** the data MiniSearch would hold for a word: fields and documents in the same order */
 function termData(postings: Postings): TermData {
   const data: TermData = new Map()
-  for (let i = 0; i < postings.length; i += 3) {
-    let docs = data.get(postings[i + 1]!)
-    if (!docs) data.set(postings[i + 1]!, (docs = new Map()))
-    docs.set(postings[i]!, postings[i + 2]!)
-  }
+  for (const part of Array.isArray(postings) ? postings : [postings])
+    for (let i = 0; i < part.length; i += 3) {
+      let docs = data.get(part[i + 1]!)
+      if (!docs) data.set(part[i + 1]!, (docs = new Map()))
+      docs.set(part[i]!, part[i + 2]!)
+    }
   return data
+}
+
+/**
+ * Adds a packed part's keys to `lists` in its order, each with its occurrences: a key
+ * already there (from an earlier part, so earlier documents) gets them after its own, as
+ * one more piece of its list; `added` is told each new key.
+ */
+function addPart<K>(
+  lists: Map<K, Postings>,
+  { keys, postings, offsets }: Packed<K>,
+  added?: (key: K) => void,
+) {
+  for (let k = 0; k < keys.length; k++) {
+    const key = keys[k]!
+    const more = postings.subarray(offsets[k]!, offsets[k + 1]!)
+    const list = lists.get(key)
+    if (!list) {
+      lists.set(key, more)
+      added?.(key)
+    } else if (Array.isArray(list)) list.push(more)
+    else lists.set(key, [list, more])
+  }
 }
 
 /**
  * Indexes like `MiniSearch.add`, into the same index, at a fraction of the cost
  * (`lazyTemplateSearch`). MiniSearch adds each occurrence of a word on its own: a walk
  * down the radix tree and three map updates, 3.2 million times for the catalogue, with
- * a set of each field's words to count them. Here a field's words are counted in one
- * map, each word's occurrences are appended to a plain list (`Postings`), and the words go
- * into the tree only once all documents are in (`finish`), in the order they first
- * occurred, which gives the tree the same shape. A word's data is built from its list
- * when a search first looks it up, with its fields and documents in MiniSearch's order:
- * a search reads a handful of words, never most of the 2.9 million (word, field,
- * document) entries.
+ * a set of each field's words to count them. Here the documents' words are staged
+ * (`Stager`, stage.ts: each word's occurrences in a plain list, `Postings`), on the main
+ * thread or in Web Workers, a part of the catalogue each; the parts are joined in
+ * document order, and the words go into the tree only once all documents are in
+ * (`addWords`), in the order they first occurred, which gives the tree the same shape. A
+ * word's data is built from its list when a search first looks it up, with its fields
+ * and documents in MiniSearch's order: a search reads a handful of words, never most of
+ * the 2.9 million (word, field, document) entries.
  *
  * With the multilingual data loaded (`cjkBeside`), the coded CJK words are kept in a hash
  * map beside the tree and only ever looked up whole: they are one or two characters,
@@ -470,8 +301,6 @@ function termData(postings: Postings): TermData {
 function quickIndex(mini: MiniSearch<IndexedTemplate>, cjkBeside: boolean) {
   const inner = mini as unknown as MiniSearchInternals
   const tree = inner._index
-  /** words without CJK, until `finish` */
-  const staged = new Map<string, Postings>()
   /** CJK words by their number (`cjkPairKey`) */
   const cjk = new Map<number, Postings>()
   /** a CJK character → the bigrams it starts */
@@ -495,71 +324,52 @@ function quickIndex(mini: MiniSearch<IndexedTemplate>, cjkBeside: boolean) {
     )
   const built = new WeakMap<Postings, TermData>()
   const data = (value: TermData | Postings | undefined) => {
-    if (!Array.isArray(value)) return value
+    if (!value || value instanceof Map) return value
     let out = built.get(value)
     if (!out) built.set(value, (out = termData(value)))
     return out
   }
-  const occur = (list: Postings, doc: number, field: number, count: number) => {
-    const n = list.length
-    if (n && list[n - 3] === doc && list[n - 2] === field) list[n - 1] += count
-    else list.push(doc, field, count)
-  }
   return {
-    /** `MiniSearch.add`, its words kept aside until `finish` */
-    add(doc: IndexedTemplate) {
-      const id = inner.addDocumentId(doc.id)
-      inner.saveStoredFields(id, doc)
-      for (const field of FIELDS) {
-        const fieldId = inner._fieldIds[field]!
-        const { words, cjk } = wordsBesideCjk(doc[field as keyof IndexedTemplate])
-        // `otherTokens` lowercases every word that has case: each is its own term
-        // (`processTerm`), and a word already in this field ends its list
-        let different = cjk
-        for (const word of words) {
-          let list = staged.get(word)
-          if (!list) staged.set(word, (list = []))
-          const n = list.length
-          if (n && list[n - 3] === id && list[n - 2] === fieldId) list[n - 1]++
-          else {
-            list.push(id, fieldId, 1)
-            different++
-          }
+    /**
+     * Adds the documents (`ids`, numbered from 0) and their words without CJK, staged in
+     * `parts` in document order, then puts the words into the tree.
+     */
+    addWords(ids: string[], parts: StagedWords[]) {
+      const staged = new Map<string, Postings>()
+      let doc = 0
+      for (const part of parts) {
+        for (let at = 0; at < part.lengths.length; at += FIELDS.length, doc++) {
+          const id = inner.addDocumentId(ids[doc]!)
+          inner.saveStoredFields(id, { id: ids[doc]! } as IndexedTemplate)
+          for (let field = 0; field < FIELDS.length; field++)
+            inner.addFieldLength(id, field, inner._documentCount - 1, part.lengths[at + field]!)
         }
-        inner.addFieldLength(id, fieldId, inner._documentCount - 1, different)
+        addPart(staged, part)
       }
-    },
-    /** puts the words into the tree, once every document is added */
-    finish() {
       for (const [term, list] of staged) tree.set(term, list)
-      staged.clear()
     },
     /**
-     * Adds the CJK words of a document (by its number) to an index built without them:
-     * the same words, occurrences and order as the full index would hold.
+     * Adds the CJK words of every document to an index built without them, staged in
+     * `parts` in document order: the same words, occurrences and order as the full index
+     * would hold.
      */
-    addCjk(doc: IndexedTemplate, id: number) {
-      for (const field of FIELDS) {
-        const fieldId = inner._fieldIds[field]!
-        const text = doc[field as keyof IndexedTemplate]
-        if (!cjkBeside) {
-          for (const term of cjkIndexTokens(text)) inner.addTerm(fieldId, id, term)
+    addCjk(parts: StagedCjk[]) {
+      for (const part of parts) {
+        if (cjkBeside) {
+          addPart(cjk, part, (key) => {
+            if (key < 0x10000) return
+            const first = Math.floor(key / 0x10000) - 1
+            bigrams.set(first, [...(bigrams.get(first) ?? []), key])
+          })
           continue
         }
-        // the words of `cjkTokens`, in its order, by their numbers
-        const add = (key: number, first?: number) => {
-          let list = cjk.get(key)
-          if (!list) {
-            cjk.set(key, (list = []))
-            if (first !== undefined) bigrams.set(first, [...(bigrams.get(first) ?? []), key])
-          }
-          occur(list, id, fieldId, 1)
+        const { keys, postings, offsets } = part
+        for (let k = 0; k < keys.length; k++) {
+          const term = cjkWord(keys[k]!)
+          for (let i = offsets[k]!; i < offsets[k + 1]!; i += 3)
+            for (let n = 0; n < postings[i + 2]!; n++)
+              inner.addTerm(postings[i + 1]!, postings[i]!, term)
         }
-        for (const [run] of text.matchAll(CJK_RUN_RE))
-          for (let i = 0; i < run.length; i++) {
-            add(run.charCodeAt(i))
-            if (i + 1 < run.length) add(cjkPairKey(run, i), run.charCodeAt(i))
-          }
       }
     },
     /** builds a word's data when a search looks it up; after `memoizeTerms` */
@@ -728,49 +538,169 @@ const nextTask = () =>
   })
 
 /**
- * Same engine, indexed when a query needs it: `prepare` indexes in slices of time that
- * yield to the event loop, since building the full multilingual index takes a second or
- * more, which would freeze typing on the main thread. The index starts without the CJK
- * words (half of the catalogue's); the first query with CJK adds them, and the index then
- * answers every query. `search` without `prepare` indexes synchronously.
+ * Stages a catalogue's words off the main thread, a part of it each, in document order:
+ * the words without CJK, then the CJK words. Null when it stages none.
+ */
+export type StageOffThread = (
+  metas: TemplateMeta[],
+  resources: SearchResources,
+) => { words: Promise<StagedWords[]>; cjk: Promise<StagedCjk[]> } | null
+
+/** templates a staging worker takes at least: below it a worker's start costs more than it saves */
+const WORKER_TEMPLATES = 1500
+/** staging workers at most, beside the main thread */
+const MAX_WORKERS = 8
+
+/** the catalogue in `count` parts of consecutive documents, each with its own search data */
+export function stageRequests(
+  metas: TemplateMeta[],
+  resources: SearchResources,
+  count: number,
+): StageRequest[] {
+  const size = Math.ceil(metas.length / count)
+  const requests: StageRequest[] = []
+  for (let start = 0; start < metas.length; start += size) {
+    const part = metas.slice(start, start + size)
+    const extras: Record<string, SearchExtra> = {}
+    for (const { id } of part) {
+      const extra = resources.extras?.[id]
+      if (extra) extras[id] = extra
+    }
+    requests.push({ metas: part, extras, styleWords: resources.styleWords ?? {}, start })
+  }
+  return requests
+}
+
+/** one staging worker's two answers; it ends after the second */
+function stageWorker(request: StageRequest) {
+  const worker = new Worker(new URL('./stage.worker.ts', import.meta.url), {
+    type: 'module',
+    name: 'template-search',
+  })
+  const failed = new Promise<never>((_, reject) => {
+    worker.onerror = (event) => {
+      event.preventDefault()
+      worker.terminate()
+      reject(new Error(`Template search worker: ${event.message}`))
+    }
+  })
+  const answer = <T>(pick: (reply: StageReply) => T | undefined) =>
+    Promise.race([
+      failed,
+      new Promise<T>((resolve) =>
+        worker.addEventListener('message', ({ data }: MessageEvent<StageReply>) => {
+          const value = pick(data)
+          if (value) resolve(value)
+        }),
+      ),
+    ])
+  const words = answer((reply) => ('words' in reply ? reply.words : undefined))
+  const cjk = answer((reply) => ('cjk' in reply ? reply.cjk : undefined))
+  void cjk.then(
+    () => worker.terminate(),
+    () => undefined,
+  )
+  worker.postMessage(request)
+  return { words, cjk }
+}
+
+/**
+ * Web Workers stage the catalogue's words (`StageOffThread`), up to `MAX_WORKERS`, each
+ * at least `WORKER_TEMPLATES`: the main thread stays free, and on a machine with free
+ * cores the parts are staged at once. None outside a browser page.
+ */
+const stageInWorkers: StageOffThread = (metas, resources) => {
+  if (typeof Worker !== 'function' || typeof document === 'undefined') return null
+  const count = Math.min(
+    MAX_WORKERS,
+    Math.max(1, (navigator.hardwareConcurrency || 2) - 1),
+    Math.floor(metas.length / WORKER_TEMPLATES),
+  )
+  if (count < 1) return null
+  const parts = stageRequests(metas, resources, count).map(stageWorker)
+  return {
+    words: Promise.all(parts.map((part) => part.words)),
+    cjk: Promise.all(parts.map((part) => part.cjk)),
+  }
+}
+
+/**
+ * Same engine, indexed when a query needs it: `prepare` stages the catalogue's words in
+ * Web Workers (`stageInWorkers`), or on the main thread in slices of time that yield to
+ * the event loop, since building the full multilingual index takes a second or more,
+ * which would freeze typing. The index starts without the CJK words (half of the
+ * catalogue's); the first query with CJK adds them, and the index then answers every
+ * query. `search` without `prepare` indexes synchronously.
  */
 export function lazyTemplateSearch(
   metas: TemplateMeta[],
   resources?: SearchResources,
+  offThread: StageOffThread = stageInWorkers,
 ): TemplateSearch {
-  const docs = metas.map((m) => toIndexed(m, resources?.extras?.[m.id], resources?.styleWords))
+  const ids = metas.map((meta) => meta.id)
+  let docs: IndexedTemplate[] | undefined
+  const doc = (i: number) =>
+    (docs ??= metas.map((m) => toIndexed(m, resources?.extras?.[m.id], resources?.styleWords)))[i]!
   const mini = createIndex(resources, false)
   const quick = quickIndex(mini, !!resources)
-  let forget: (() => void) | undefined
-  // documents whose words without CJK, and whose CJK words, are indexed
+  const stager = new Stager()
+  // documents staged on this thread, for words without CJK and for CJK words
   let words = 0
   let cjkWords = 0
-  const addWords = (to: number) => {
-    for (; words < to; words++) quick.add(docs[words]!)
-    if (words === docs.length && !forget) {
-      quick.finish()
-      forget = memoizeTerms(mini)
-      quick.lookUp()
-    }
+  /** set once the words without CJK are in the index */
+  let forget: (() => void) | undefined
+  let cjkIn = false
+  const putWords = (parts: StagedWords[]) => {
+    quick.addWords(ids, parts)
+    forget = memoizeTerms(mini)
+    quick.lookUp()
   }
-  const addCjk = (to: number) => {
-    for (; cjkWords < to; cjkWords++) quick.addCjk(docs[cjkWords]!, cjkWords)
+  const putCjk = (parts: StagedCjk[]) => {
+    quick.addCjk(parts)
+    cjkIn = true
     // a CJK word looked up before was not indexed yet
-    if (cjkWords === docs.length) forget!()
+    forget!()
+  }
+  const stageWords = (to: number) => {
+    for (; words < to; words++) stager.add(doc(words), words)
+    if (words === metas.length && !forget) putWords([stager.packWords()])
+  }
+  const stageCjk = (to: number) => {
+    for (; cjkWords < to; cjkWords++) stager.cjk(doc(cjkWords), cjkWords)
+    if (cjkWords === metas.length && !cjkIn) putCjk([stager.packCjk()])
   }
   const index: Indexes = (cjk) => {
-    addWords(docs.length)
-    if (cjk && cjkWords < docs.length) addCjk(docs.length)
+    if (!forget) stageWords(metas.length)
+    if (cjk && !cjkIn) stageCjk(metas.length)
     return mini
   }
+  let off: ReturnType<StageOffThread> | undefined
   const prepare = async (query: string) => {
     const cjk = CJK_RE.test(query)
-    while (words < docs.length || (cjk && cjkWords < docs.length)) {
+    if (off === undefined) {
+      off = resources ? offThread(metas, resources) : null
+      // a part that fails is staged here instead (below)
+      void off?.words.catch(() => undefined)
+      void off?.cjk.catch(() => undefined)
+    }
+    if (off) {
+      try {
+        const parts = await off.words
+        if (!forget) putWords(parts)
+        if (!cjk) return
+        const cjkParts = await off.cjk
+        if (!cjkIn) putCjk(cjkParts)
+        return
+      } catch {
+        off = null
+      }
+    }
+    while (!forget || (cjk && !cjkIn)) {
       await nextTask()
       const end = performance.now() + SLICE_MS
       do {
-        if (words < docs.length) addWords(words + 1)
-        else if (cjk && cjkWords < docs.length) addCjk(cjkWords + 1)
+        if (!forget) stageWords(words + 1)
+        else if (cjk && !cjkIn) stageCjk(cjkWords + 1)
         else break
       } while (performance.now() < end)
     }

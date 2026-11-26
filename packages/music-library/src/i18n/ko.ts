@@ -32,6 +32,7 @@ export default {
   styles: '스타일',
   allMusic: '전체 음악',
   collection_classical: '클래식 명곡',
+  'collection_video-score': '영상 배경음악',
   'style_classical:baroque': '바로크 시대(약 1600–1750년)',
   'style_classical:classical-era': '고전주의 시대(약 1750–1820년)',
   'style_classical:romantic': '낭만주의 시대(약 1820–1910년)',

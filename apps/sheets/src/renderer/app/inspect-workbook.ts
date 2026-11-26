@@ -94,12 +94,15 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
       setMessage(t('appOpened', { name: selected.name }))
       // a CSV larger than a sheet: say what was left out, as Excel does
       if (selected.truncatedRows || selected.truncatedColumns) showToast(t('appCsvCut'), 'error')
-      // a merged .gladsheet: what a person should check before saving marks it reviewed
-      if (selected.reviewCells?.length) {
-        const notice = gladsheetReviewNotice(selected.reviewCells)
-        setMessage(notice)
+      // a newer GladOffice's .gladsheet opens read-only until Save As (shell.md); a merged
+      // one names what a person should check before saving marks it reviewed
+      const notices = [
+        ...(selected.newerMinor ? [t('appGladsheetNewer')] : []),
+        ...(selected.reviewCells?.length ? [gladsheetReviewNotice(selected.reviewCells)] : []),
+      ]
+      if (notices.length) setMessage(notices.join(' '))
+      for (const notice of notices)
         showToast(notice, 'info', undefined, { duration: REVIEW_NOTICE_MS })
-      }
     } catch (error: unknown) {
       setMessage(error instanceof Error ? error.message : t('appOpenFailed'))
       finishOpening()

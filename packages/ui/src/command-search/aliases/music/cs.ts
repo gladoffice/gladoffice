@@ -55,4 +55,13 @@ export default {
   'zoom.level': 'měřítko zobrazení, procenta přiblížení, zvětšení, 100 %',
   'zoom.in': 'přiblížit, zvětšit zobrazení, zvětšit náhled',
   'zoom.out': 'oddálit, zmenšit zobrazení, zmenšit náhled',
+  'music.barMenu.addBarAfter': 'vložit takt za, další takt vpravo, přidat následující takt',
+  'music.barMenu.addBarBefore': 'vložit takt před, nový takt vlevo, přidat předchozí takt',
+  'music.barMenu.duplicateBar': 'duplikovat takt, zkopírovat takt, zopakovat takt',
+  'music.barMenu.editChord': 'upravit akord, změnit akordovou značku, označení akordu',
+  'music.barMenu.pasteAsNewBars': 'vložit jako nové takty, vložit zkopírované takty, schránka',
+  'music.panelSheet': 'nastavení skladby, panel stop, mixážní pult, mixér',
+  'music.track.mute': 'ztlumit stopu, vypnout zvuk stopy, mute',
+  'music.track.settings': 'nastavení stopy, nástroj, hlasitost, panorama, vyvážení, dozvuk, efekty',
+  'music.track.solo': 'poslouchat jen tuto stopu, izolovat stopu, sólo',
 }

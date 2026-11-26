@@ -5,6 +5,7 @@
 import type {
   ArtboardDocument,
   AudioClip,
+  AudioSynth,
   CanvasElement,
   EffectSound,
   ElementTime,
@@ -12,7 +13,7 @@ import type {
 } from '../../types'
 import type { Step } from '../../animation/timeline'
 import { documentSounds, isEffectSound } from '../../sound/sounds'
-import { clipSettings, isVideo, validRate } from '../../video/model'
+import { clipSettings, clipSource, isVideo, validRate } from '../../video/model'
 import { duckEnvelope, type DuckPoints } from '../../video/duck'
 import type { VideoPlan } from './plan'
 
@@ -22,8 +23,13 @@ export interface PlannedSound {
   role: 'effect' | 'transition' | 'music' | 'media' | 'track'
   /** what the notice calls it when it cannot be read */
   name: string
-  /** a built-in sound's id (`@gladoffice/music-core/sfx`), or the audio as a data or blob URL */
+  /**
+   * a built-in sound's id (`@gladoffice/music-core/sfx`), the audio as a data or blob URL,
+   * or a synthesized clip's sound key (`clipSource`)
+   */
   src: string
+  /** a synthesized clip's sound (docs/spec/video.md, 1), rendered by `src` once */
+  synth?: AudioSynth
   /** ms on the video's clock when it starts */
   start: number
   /** ms played; absent: the source once, to its end */
@@ -204,7 +210,8 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
         sound({
           role: 'track',
           name: c.name,
-          src: c.src,
+          src: clipSource(c),
+          ...(c.synth ? { synth: c.synth } : {}),
           start: c.start,
           duration: c.duration,
           offset: c.offset ?? 0,

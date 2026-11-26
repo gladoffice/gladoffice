@@ -58,4 +58,16 @@ export default {
   'zoom.level': 'tahap zum, peratus zum, pembesaran',
   'zoom.in': 'zum masuk, besarkan paparan, tambah zum',
   'zoom.out': 'zum keluar, kecilkan paparan, kurangkan zum',
+  'music.barMenu.addBarAfter':
+    'tambah bar selepas ini, sisip bar di kanan, bar baharu selepas bar ini',
+  'music.barMenu.addBarBefore':
+    'tambah bar sebelum ini, sisip bar di kiri, bar baharu sebelum bar ini',
+  'music.barMenu.duplicateBar': 'gandakan bar, salin bar, ulang bar ini',
+  'music.barMenu.editChord': 'sunting kord, tukar kord, ubah simbol kord',
+  'music.barMenu.pasteAsNewBars': 'tampal sebagai bar baharu, sisip bar yang disalin, tampal bar',
+  'music.panelSheet': 'tetapan lagu, senarai trek, panel pengadun, pengadun audio',
+  'music.track.mute': 'senyapkan trek, bisukan trek, matikan bunyi trek, mute',
+  'music.track.settings':
+    'tetapan trek, alat muzik, kelantangan, imbangan stereo, pan, gema, kesan audio',
+  'music.track.solo': 'solo, mainkan trek ini sahaja, dengar satu trek',
 }

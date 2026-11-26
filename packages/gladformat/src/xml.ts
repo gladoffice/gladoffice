@@ -18,6 +18,10 @@ export type XNode = XEl | XText
 export const XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 
 const ENT: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
+/** XML 1.0 2.11: a literal CR LF or lone CR is a line feed (a character reference keeps its CR) */
+const eol = (s: string): string => (s.includes('\r') ? s.replace(/\r\n?/g, '\n') : s)
+/** XML 1.0 3.3.3: a literal white-space character in an attribute value is a space */
+const attrValue = (s: string): string => decode(eol(s).replace(/[\t\n]/g, ' '))
 function decode(s: string): string {
   if (!s.includes('&')) return s
   return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|[a-z]+);/g, (m, e: string) => {
@@ -64,14 +68,14 @@ export function parseXml(src: string, where = 'xml', onError: XmlFail = plainFai
     const lt = src.indexOf('<', i)
     if (lt < 0) break
     if (lt > i && stack.length)
-      stack[stack.length - 1]!.kids.push({ t: 'tx', s: decode(src.slice(i, lt)) })
+      stack[stack.length - 1]!.kids.push({ t: 'tx', s: decode(eol(src.slice(i, lt))) })
     i = lt
     if (src.startsWith('<?', i)) i = until(i, '?>') + 2
     else if (src.startsWith('<!--', i)) i = until(i, '-->') + 3
     else if (src.startsWith('<![CDATA[', i)) {
       const e = until(i, ']]>')
       if (!stack.length) fail('text outside the root element')
-      stack[stack.length - 1]!.kids.push({ t: 'tx', s: src.slice(i + 9, e) })
+      stack[stack.length - 1]!.kids.push({ t: 'tx', s: eol(src.slice(i + 9, e)) })
       i = e + 3
     } else if (src.startsWith('<!', i)) i = until(i, '>') + 1
     else if (src[i + 1] === '/') {
@@ -103,7 +107,7 @@ export function parseXml(src: string, where = 'xml', onError: XmlFail = plainFai
         const q = src[k]
         if (q !== '"' && q !== "'") fail(`attribute ${an} is not quoted`)
         const e = until(k + 1, q!)
-        attrs.push([an, decode(src.slice(k + 1, e))])
+        attrs.push([an, attrValue(src.slice(k + 1, e))])
         j = e + 1
       }
       const el: XEl = { t: 'el', name, attrs, kids: [] }

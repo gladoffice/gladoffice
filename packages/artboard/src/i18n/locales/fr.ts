@@ -2743,7 +2743,6 @@ export default {
     'Remplacer les sous-titres qui chevauchent la voix off ?',
   'Narration could not be generated.': 'La voix off n’a pas pu être générée.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Une vidéo contient au maximum 64 clips audio.',
   'Add scene': 'Ajouter une scène',
   'Zoom timeline in': 'Zoom avant sur la timeline',
   'Zoom timeline out': 'Zoom arrière sur la timeline',
@@ -2920,6 +2919,7 @@ export default {
   'Choose from image library': 'Choisir dans la bibliothèque d’images',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Atténuer le fond sonore pendant la parole',
+  '{count} clips selected': '{count} clips sélectionnés',
   'Duck (dB)': 'Atténuation (dB)',
   'Attack (ms)': 'Attaque (ms)',
   'Release (ms)': 'Relâchement (ms)',

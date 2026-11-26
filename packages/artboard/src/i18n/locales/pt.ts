@@ -2726,7 +2726,6 @@ export default {
     'Substituir as legendas que se sobrepõem à narração?',
   'Narration could not be generated.': 'Não foi possível gerar a narração.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Um vídeo comporta no máximo 64 clipes de áudio.',
   'Add scene': 'Adicionar cena',
   'Zoom timeline in': 'Aumentar zoom da linha do tempo',
   'Zoom timeline out': 'Diminuir zoom da linha do tempo',
@@ -2902,6 +2901,7 @@ export default {
   'Choose from image library': 'Escolher da biblioteca de imagens',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Reduzir o volume durante a fala',
+  '{count} clips selected': '{count} clipes selecionados',
   'Duck (dB)': 'Redução de volume (dB)',
   'Attack (ms)': 'Ataque (ms)',
   'Release (ms)': 'Recuperação (ms)',

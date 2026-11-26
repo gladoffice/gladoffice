@@ -54,4 +54,14 @@ export default {
   'zoom.level': 'zoompercentage, schaalfactor, vergroting',
   'zoom.in': 'inzoomen, weergave vergroten, dichterbij',
   'zoom.out': 'uitzoomen, weergave verkleinen, verder weg',
+  'music.barMenu.addBarAfter': 'maat erna invoegen, nieuwe maat rechts, volgende maat toevoegen',
+  'music.barMenu.addBarBefore':
+    'maat ervoor invoegen, nieuwe maat links, voorgaande maat toevoegen',
+  'music.barMenu.duplicateBar': 'maat dupliceren, maat kopiëren, maat herhalen',
+  'music.barMenu.editChord': 'akkoord wijzigen, akkoordsymbool bewerken, akkoordnaam',
+  'music.barMenu.pasteAsNewBars': 'als nieuwe maten plakken, gekopieerde maten invoegen, klembord',
+  'music.panelSheet': 'nummerinstellingen, sporenpaneel, mengpaneel, mixer',
+  'music.track.mute': 'spoor dempen, geluid van spoor uitzetten, mute',
+  'music.track.settings': 'spoorinstellingen, instrument, volume, panning, balans, galm, effecten',
+  'music.track.solo': 'alleen dit spoor afspelen, spoor isoleren, solo',
 }

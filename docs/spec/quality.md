@@ -668,7 +668,8 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
     cost bytes, not round trips.
   - **transfer**: the Brotli bytes (`gladoffice-build.json` → `sizes`) of every file on the
     path, `editor-preload.json` included. Files of one level share the bandwidth, so the total
-    counts, not the largest.
+    counts, not the largest. A worker script the editor starts only on use is not on the
+    path (`workersOnUse`, shell.md, Idle preload of the main editors).
   - **js**: the uncompressed JavaScript on the path (`editor-preload.json` → `sizes`), for the
     parse and compile cost on a mid-range phone. CSS and WebAssembly count as bytes only
     (WebAssembly compiles while it streams).

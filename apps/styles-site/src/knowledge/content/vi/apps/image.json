@@ -174,7 +174,7 @@
           "text": "Safari không có bộ mã hóa WebP, nên Lưu dưới dạng không liệt kê WebP. WebP đã chỉnh sửa sẽ được lưu thành PNG bên cạnh tệp gốc."
         },
         {
-          "text": "JPEG XL chỉ mở ở trình duyệt giải mã được, hiện nay là Safari."
+          "text": "Chỉ những trình duyệt giải mã được JPEG XL mới mở được định dạng này. Hiện các phiên bản mới của Safari, Chrome và Firefox đều hỗ trợ định dạng này."
         },
         {
           "text": "Lấp đầy bằng AI và Xóa chỉ với một lần nhấp chạy trên card đồ họa qua WebGPU nếu trình duyệt có hỗ trợ. Nếu không, chúng chạy qua WebAssembly, chậm hơn."

@@ -2,7 +2,15 @@
 // The workbook as .gladsheet entries and back: workbook.json, sheets/<sid>.gst,
 // styles/<name>.txt, names.txt, media.txt, cache/<sid>.tsv, parts/ and media/. The reader is
 // strict: every refusal is a GladsheetError with the entry and the line.
-import { CONFLICT_LINE, MEDIA_ENTRY, dec, enc, safePath } from '@gladoffice/gladformat'
+import {
+  CONFLICT_LINE,
+  MEDIA_ENTRY,
+  dec,
+  enc,
+  lfEntries,
+  newerMinorNotice,
+  safePath,
+} from '@gladoffice/gladformat'
 import { splitAddr } from './a1'
 import { GladsheetError, type GladsheetIssue } from './errors'
 import { REL_BASE, kvEmit, kvParse, readSheetText, sheetText } from './gst'
@@ -10,8 +18,18 @@ import { relsXml } from './read-xlsx'
 import type { DefinedName, Sheet, Workbook } from './model'
 import { GLADSHEET_MIMETYPE } from './sniff'
 import { recordOfFile, styleFileText } from './styles'
-import { GLADSHEET_SCHEMA, readWorkbookJson, workbookJsonText } from './workbook'
+import {
+  GLADSHEET_MINOR,
+  GLADSHEET_SCHEMA,
+  isNewerMinor,
+  readWorkbookJson,
+  workbookJsonText,
+} from './workbook'
 import type { GladsheetFiles } from './index'
+
+/** an entry of text (a checkout may have given it CRLF line ends: `lfEntries`); media are binary */
+export const isTextEntry = (name: string): boolean =>
+  /\.(gst|json|xml|txt|rels|tsv)$|^mimetype$/.test(name) || name.startsWith('parts/')
 
 const SHEET_ENTRY = /^sheets\/([a-km-z2-9]{6})\.gst$/
 const STYLE_ENTRY = /^styles\/([0-9a-f]{6,64})\.txt$/
@@ -107,6 +125,7 @@ export function workbookToFiles(wb: Workbook, withCache: boolean): GladsheetFile
     workbookJsonText({
       format: 'gladsheet',
       schema: GLADSHEET_SCHEMA,
+      minor: GLADSHEET_MINOR,
       ...(wb.name ? { name: wb.name } : {}),
       workbookPart: wb.workbookPart,
       ...(wb.defaultStyle ? { defaultStyle: wb.defaultStyle } : {}),
@@ -148,7 +167,8 @@ interface ReadFiles {
 }
 
 /** Read the entries strictly; throws GladsheetError on the first refusal. */
-export function filesToWorkbook(files: GladsheetFiles): ReadFiles {
+export function filesToWorkbook(entries: GladsheetFiles): ReadFiles {
+  const files = lfEntries(entries, isTextEntry)
   const text = (n: string) => dec(files.get(n)!)
   const mt = files.get('mimetype')
   if (!mt || dec(mt).trim() !== GLADSHEET_MIMETYPE)
@@ -163,6 +183,13 @@ export function filesToWorkbook(files: GladsheetFiles): ReadFiles {
     throw new GladsheetError('missing', 'no workbook.json', 'workbook.json')
   const meta = readWorkbookJson(text('workbook.json'))
   const warnings: GladsheetIssue[] = []
+  if (isNewerMinor(meta))
+    warnings.push({
+      code: 'newer-minor',
+      severity: 'warning',
+      path: 'workbook.json',
+      message: newerMinorNotice(meta.minor!, { schema: GLADSHEET_SCHEMA, minor: GLADSHEET_MINOR }),
+    })
   const styles = new Map<string, string>()
   for (const n of files.keys()) {
     const m = STYLE_ENTRY.exec(n)

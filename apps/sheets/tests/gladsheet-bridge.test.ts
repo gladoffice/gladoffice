@@ -43,9 +43,15 @@ vi.mock('@gladoffice/gladsheet', async (importOriginal) => {
         ),
       ),
     unpackGladsheet: (zip: Uint8Array) => new Map(Object.entries(unzipSync(zip))),
-    gladsheetToXlsx: (files: Files) => files.get('book.xlsx')!,
+    // a real .gladsheet (its workbook.json) goes through the real codec
+    gladsheetToXlsx: (files: Files) =>
+      files.has('workbook.json') ? real.gladsheetToXlsx(files) : files.get('book.xlsx')!,
     checkGladsheet: (files: Files): GladsheetIssue[] =>
-      files.has('issues.json') ? JSON.parse(strFromU8(files.get('issues.json')!)) : [],
+      files.has('workbook.json')
+        ? real.checkGladsheet(files)
+        : files.has('issues.json')
+          ? JSON.parse(strFromU8(files.get('issues.json')!))
+          : [],
     // a stand-in: a first import names its rows "fresh"; a save carries the previous ids
     xlsxToGladsheet: (
       xlsx: Uint8Array,
@@ -130,7 +136,7 @@ const book = (name = 'Book.xlsx'): OfficeFile => ({
 })
 const ids = (bytes: Uint8Array) => strFromU8(unzipSync(bytes)['ids.txt']!)
 
-async function mount(file: OfficeFile) {
+async function mount(file: OfficeFile, onSaveAsFirst = vi.fn()) {
   const bridge = await createSheetsBridge(
     {
       file,
@@ -138,6 +144,7 @@ async function mount(file: OfficeFile) {
       lang: 'en',
       onDirty: vi.fn(),
       onTitle: vi.fn(),
+      onSaveAsFirst,
       exportFile: vi.fn(),
     } as never,
     { converter: async () => Promise.reject(new Error('no converter')) },
@@ -277,6 +284,36 @@ describe('.gladsheet in Sheets (docs/spec/gladsheet.md)', () => {
     expect(metadata.reviewCells).toEqual(['Summary!B2', 'Summary!B3', 'Orders!7:8', 'Totals'])
     bridge.dispose()
   })
+
+  // docs/spec/shell.md, A file that must not be saved over
+  it('a .gladsheet of a newer minor opens read-only until Save As', async () => {
+    const real =
+      await vi.importActual<typeof import('@gladoffice/gladsheet')>('@gladoffice/gladsheet')
+    const xlsx = new Uint8Array(
+      readFileSync(join(__dirname, '../fixtures/compatibility-basic.xlsx')),
+    )
+    const realFile = (newer: boolean): OfficeFile => {
+      const files = real.xlsxToGladsheet(xlsx)
+      if (newer) {
+        // a newer GladOffice's minor, with an envelope field this reader does not know
+        const json = strFromU8(files.get('workbook.json')!)
+        const changed = json.replace('"minor": 0,', '"minor": 1,\n  "colour": "red",')
+        expect(changed).not.toBe(json)
+        files.set('workbook.json', strToU8(changed))
+      }
+      return { ...gladsheet(), bytes: real.packGladsheet(files) }
+    }
+    const onSaveAsFirst = vi.fn()
+    const newer = await mount(realFile(true), onSaveAsFirst)
+    expect(newer.metadata.newerMinor).toBe(true)
+    expect(onSaveAsFirst).toHaveBeenCalledOnce()
+    newer.bridge.dispose()
+    const plain = vi.fn()
+    const current = await mount(realFile(false), plain)
+    expect(current.metadata.newerMinor).toBeUndefined()
+    expect(plain).not.toHaveBeenCalled()
+    current.bridge.dispose()
+  })
 })
 
 describe('macros (docs/spec/gladsheet.md, Macros)', () => {
@@ -370,6 +407,43 @@ describe('the review notice', () => {
       'This workbook was merged in git. Check these rows and formulas: Summary!B2. Saving the workbook marks them as reviewed.'
     expect(setMessage).toHaveBeenLastCalledWith(notice)
     expect(showToast).toHaveBeenCalledWith(notice, 'info', undefined, { duration: 20_000 })
+    vi.doUnmock('@gladoffice/ui/toast-bus')
+  })
+
+  it('a newer GladOffice’s workbook opens with its notice, before the review notice', async () => {
+    vi.resetModules()
+    const showToast = vi.fn()
+    vi.doMock('@gladoffice/ui/toast-bus', () => ({ showToast }))
+    const { inspectWorkbook } = await import('../src/renderer/app/inspect-workbook')
+    ;(await import('../src/renderer/i18n/locale')).setModuleLang('en')
+    const newer =
+      'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.'
+    const review =
+      'This workbook was merged in git. Check these rows and formulas: Summary!B2. Saving the workbook marks them as reviewed.'
+    const opened = async (selected: Record<string, unknown>) => {
+      ;(window as any).desktopApi = { selectWorkbook: async () => selected }
+      const setMessage = vi.fn()
+      showToast.mockClear()
+      await inspectWorkbook({
+        univerRef: { current: null },
+        workbookOpeningRef: { current: false },
+        setOpeningWorkbook: vi.fn(),
+        setMessage,
+        openLazyWorkbook: async () => true,
+        setNeedsSave: vi.fn(),
+      }).handleInspectWorkbook()
+      return { setMessage, toasts: showToast.mock.calls.map((call) => call[0]) }
+    }
+    const alone = await opened({ name: 'Budget.gladsheet', newerMinor: true })
+    expect(alone.setMessage).toHaveBeenLastCalledWith(newer)
+    expect(alone.toasts).toEqual([newer])
+    const both = await opened({
+      name: 'Budget.gladsheet',
+      newerMinor: true,
+      reviewCells: ['Summary!B2'],
+    })
+    expect(both.setMessage).toHaveBeenLastCalledWith(`${newer} ${review}`)
+    expect(both.toasts).toEqual([newer, review])
     vi.doUnmock('@gladoffice/ui/toast-bus')
   })
 })

@@ -32,6 +32,7 @@ export default {
   styles: 'Styly',
   allMusic: 'Veškerá hudba',
   collection_classical: 'Klasická mistrovská díla',
+  'collection_video-score': 'Hudba k videím',
   'style_classical:baroque': 'Baroko (cca 1600–1750)',
   'style_classical:classical-era': 'Klasicismus (cca 1750–1820)',
   'style_classical:romantic': 'Romantismus (cca 1820–1910)',

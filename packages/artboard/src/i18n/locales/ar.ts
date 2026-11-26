@@ -2645,7 +2645,6 @@ export default {
     'هل تريد استبدال الترجمات المتداخلة مع التعليق الصوتي؟',
   'Narration could not be generated.': 'تعذّر إنشاء التعليق الصوتي.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'يتّسع الفيديو لـ 64 مقطعًا صوتيًا كحد أقصى.',
   'Add scene': 'إضافة مشهد',
   'Zoom timeline in': 'تكبير الخط الزمني',
   'Zoom timeline out': 'تصغير الخط الزمني',
@@ -2819,6 +2818,7 @@ export default {
   'Choose from image library': 'اختيار من مكتبة الصور',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'خفض صوت الخلفية عند الكلام',
+  '{count} clips selected': 'المقاطع المحددة: {count}',
   'Duck (dB)': 'مقدار الخفض (dB)',
   'Attack (ms)': 'زمن خفض الصوت (ms)',
   'Release (ms)': 'زمن استعادة مستوى الصوت (ms)',

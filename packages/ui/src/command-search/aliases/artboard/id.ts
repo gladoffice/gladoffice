@@ -104,4 +104,29 @@ export default {
   'panel.tab.layers':
     'lapisan, tumpukan objek, daftar objek, panel pilihan, sembunyikan lapisan, kunci lapisan',
   'panel.tab.comments': 'komentar, tambah komentar, anotasi, masukan, diskusi',
+  'dialog.export.docx': 'dokumen Word, DOCX, simpan ke Word, dokumen yang bisa diedit',
+  'export.gif': 'GIF animasi, gambar bergerak, animasi berulang, loop',
+  'export.gladoffice': 'proyek GladOffice, berkas .glad, berkas desain, sumber yang bisa diedit',
+  'export.handouts':
+    'materi peserta, handout, slide dan catatan, catatan pembicara, ekspor ke Word',
+  'export.html': 'halaman web, situs web, ekspor HTML',
+  'export.hyperframes': 'HyperFrames, komposisi video HTML, proyek video untuk pengembang',
+  'export.jpeg': 'gambar JPEG, foto JPG, kompres foto, gambar ukuran kecil',
+  'export.pdf': 'ekspor PDF, siap cetak, dokumen banyak halaman, Acrobat',
+  'export.png': 'gambar PNG, gambar transparan, tanpa latar, gambar diam',
+  'export.pptx': 'PowerPoint, PPTX, slide presentasi, simpan ke PowerPoint',
+  'export.remotion': 'Remotion, proyek video React, buat video dengan React',
+  'export.svg': 'gambar vektor, SVG, ilustrasi yang bisa diedit',
+  'export.video': 'ekspor video, MP4, WebM, film, animasi',
+  'file.bulk':
+    'buat massal, buat dari spreadsheet, impor CSV, surat massal, mail merge, variasi desain',
+  'file.export': 'ekspor, unduh, simpan sebagai, konversi format, terbitkan',
+  'file.print': 'cetak, printer, cetak ke PDF, cetak di kertas',
+  'file.resize': 'ubah ukuran, dimensi halaman, rasio aspek, ukuran kanvas',
+  'file.saveAsTemplate':
+    'simpan sebagai templat, templat saya, gunakan ulang desain, jadikan templat',
+  'file.siteSettings':
+    'pengaturan situs, judul situs, deskripsi halaman, gambar pratinjau, favicon, bahasa situs, SEO',
+  'panel.status.stage':
+    'mode panggung, panggung berkelanjutan, latar slide, objek 3D, gerak kamera, jalur kedalaman, game platformer',
 }

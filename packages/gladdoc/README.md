@@ -24,10 +24,16 @@ synchronous.
   sorted entries, dated 1980-01-01). `unpackGladdoc` caps entry count and sizes
   (`@gladoffice/zip-gate`'s limits).
 - `isGladdocZip(bytes)`: the stored `mimetype`, read from the local header.
-- `checkGladdoc(files)`: `GladdocIssue[]` (code, path, line, message, severity).
+- `checkGladdoc(files)`: `GladdocIssue[]` (code, path, line, message, severity): the
+  structure, then, when it is sound, the decoding itself, so a file that checks decodes.
+  `hasNewerMinor(files)`: the file is of a newer `minor` than this reader's (it opens with
+  unknown envelope fields ignored, and is read-only: a `newer-minor` warning).
+- `gladdocSchema(id)` (`src/schema.ts`): the JSON Schema of `document.json`, from the tables
+  of `src/fields.ts` (no imports, so the site build loads it), published by
+  `apps/web/config/site-meta.ts`.
 - `GladdocError` (`code`, `path`, `line`, `detail`); `GladdocFiles`, a
   `Map<string, Uint8Array>` by entry path, the same for both forms; `GLADDOC_MIMETYPE`;
-  `GLADDOC_SCHEMA`.
+  `GLADDOC_SCHEMA`, `GLADDOC_MINOR`.
 
 ## Layout
 
@@ -36,7 +42,9 @@ synchronous.
   carried from the previous version.
 - `src/blocks.ts` (paragraphs, tables, raw), `inline.ts` (runs, links, atoms, sentences),
   `gdt.ts` (block lines), `canon.ts` (the canonical form every block is verified against).
-- `src/document.ts` (document.json, strict), `check.ts`, `container.ts`, `opc.ts`
+- `src/document.ts` (document.json, strict; a newer minor opens with unknown fields
+  ignored), `fields.ts` (its tables and `GLADDOC_SCHEMA`, `GLADDOC_MINOR`), `schema.ts`,
+  `check.ts`, `container.ts`, `opc.ts`
   (Word's id shapes and the capped ZIP reader with GladdocErrors), `xml.ts` (the XML reader
   with GladdocErrors), `known.ts`, `errors.ts`. The XML, ZIP, relationship, JSON and path
   helpers themselves are [`@gladoffice/gladformat`](../gladformat/README.md)'s.
@@ -50,8 +58,9 @@ synchronous.
 
 `bun run --filter @gladoffice/gladdoc test` and `bun run --filter @gladoffice/gladdoc
 typecheck`: every repo sample docx round-trips (parts and the Docs engine's model),
-determinism, refusals, the two forms, a fuzz of the inline codec, the format page's
-examples and tables. The git merge scenarios and the one-word edit through the real Docs
+determinism, refusals, the minor rule, hand-written files (the namespaces a reader declares),
+the two forms, a fuzz of the inline codec, the JSON Schema against the reader, the format
+page's examples and tables. The git merge scenarios and the one-word edit through the real Docs
 engine save are in `packages/cli/tests/gladdoc-merge.test.ts`.
 
 ## Rules

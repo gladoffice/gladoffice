@@ -14,7 +14,7 @@ import {
   removeClip,
   updateClip,
 } from './clips'
-import { CLIP_MAX_BYTES, MAX_CLIPS, VIDEO_MAX, validAudioClip } from './model'
+import { CLIP_MAX_BYTES, VIDEO_MAX, validAudioClip } from './model'
 
 const WAV = 'data:audio/wav;base64,UklGRg=='
 const video = (audio?: AudioClip[]): ArtboardDocument => ({
@@ -55,16 +55,11 @@ describe('making clips', () => {
     expect(validAudioClip(made.clip)).toBe(true)
   })
 
-  it('a clip over 50 MB, past the 64th or not audio is refused with a reason', () => {
+  it('a clip over 50 MB or not audio is refused with a reason', () => {
     const big = `data:audio/wav;base64,${'A'.repeat(Math.ceil((CLIP_MAX_BYTES * 4) / 3) + 8)}`
     expect(
       clipFromAudio(video(), { lane: 'music', name: 'x', src: big, seconds: 1, at: 0 }),
     ).toEqual({ ok: false, reason: 'too-big' })
-    const full = video(Array.from({ length: MAX_CLIPS }, (_, i) => clip({ id: `c${i}` })))
-    expect(clipFromAudio(full, { lane: 'sfx', name: 'x', src: WAV, seconds: 1, at: 0 })).toEqual({
-      ok: false,
-      reason: 'too-many',
-    })
     expect(
       clipFromAudio(video(), {
         lane: 'sfx',
@@ -204,14 +199,17 @@ describe('making clips', () => {
 })
 
 describe('changing clips', () => {
-  it('addClip appends a clip, and refuses one past the 64th', () => {
+  it('a video takes more than 64 clips', () => {
     const doc = video()
     const next = addClip(doc, clip())
     expect(next).not.toBe(doc)
     expect(next.audio).toEqual([clip()])
     expect(doc.audio).toBeUndefined()
-    const full = video(Array.from({ length: MAX_CLIPS }, (_, i) => clip({ id: `c${i}` })))
-    expect(addClip(full, clip({ id: 'more' }))).toBe(full)
+    const many = video(Array.from({ length: 500 }, (_, i) => clip({ id: `c${i}` })))
+    expect(addClip(many, clip({ id: 'more' })).audio).toHaveLength(501)
+    expect(
+      clipFromAudio(many, { lane: 'sfx', name: 'x', src: WAV, seconds: 1, at: 0 }),
+    ).toMatchObject({ ok: true })
   })
 
   it('updateClip moves and trims within the limits, removeClip takes it out', () => {

@@ -32,6 +32,7 @@ export default {
   styles: 'Style',
   allMusic: 'Wszystkie utwory',
   collection_classical: 'Arcydzieła muzyki klasycznej',
+  'collection_video-score': 'Muzyka do filmów',
   'style_classical:baroque': 'Barok (ok. 1600–1750)',
   'style_classical:classical-era': 'Klasycyzm (ok. 1750–1820)',
   'style_classical:romantic': 'Romantyzm (ok. 1820–1910)',

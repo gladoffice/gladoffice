@@ -1657,8 +1657,13 @@ function crossParagraphZoteroFields(
 ): Map<number, ZoteroFieldParagraph> {
   const result = new Map<number, ZoteroFieldParagraph>()
   let nextId = 1
-  let active: { depth: number; instruction: string; paragraphStarts: number[] } | undefined
+  let active:
+    | { depth: number; instruction: string; paragraphStarts: number[]; plain: boolean }
+    | undefined
   const tokenRe = /<w:fldChar\b[^>]*>|<w:instrText\b[^>]*>[\s\S]*?<\/w:instrText>/g
+  // a paragraph built as something else than text (a picture, a section break, a text box)
+  // would lose its part of the field: such a span stays on the protected path
+  const special = /<w:(?:drawing|pict|object|sectPr|txbxContent)\b|<mc:AlternateContent\b|<m:oMath/
 
   for (const el of bodyElements) {
     if (el.name !== 'w:p') {
@@ -1666,7 +1671,11 @@ function crossParagraphZoteroFields(
       continue
     }
     const xml = documentXml.slice(el.start, el.end)
-    if (active) active.paragraphStarts.push(el.start)
+    const plain = !special.test(xml)
+    if (active) {
+      active.paragraphStarts.push(el.start)
+      if (!plain) active.plain = false
+    }
 
     for (const match of xml.matchAll(tokenRe)) {
       const token = match[0]
@@ -1679,13 +1688,17 @@ function crossParagraphZoteroFields(
       const fieldType = /\bw:fldCharType\s*=\s*["'](begin|separate|end)["']/.exec(token)?.[1]
       if (fieldType === 'begin') {
         if (active) active.depth++
-        else active = { depth: 1, instruction: '', paragraphStarts: [el.start] }
+        else active = { depth: 1, instruction: '', paragraphStarts: [el.start], plain }
       } else if (fieldType === 'end' && active) {
         active.depth--
         if (active.depth === 0) {
           const paragraphs = [...new Set(active.paragraphStarts)]
           const instruction = active.instruction.trim()
-          if (paragraphs.length > 1 && ZOTERO_INLINE_FIELD_RE.test(instruction)) {
+          if (
+            paragraphs.length > 1 &&
+            active.plain &&
+            ZOTERO_INLINE_FIELD_RE.test(instruction)
+          ) {
             const id = nextId++
             paragraphs.forEach((start, index) => {
               const part: ZoteroFieldPart =
@@ -3922,6 +3935,8 @@ function extractRuns(
   let fieldCachedRuns: Run[] = []
   let fieldBeginRun: XNode | null = null
   let fieldDirty = false
+  // the runs of the open field's code, begin through separate (a citation keeps them as read)
+  let fieldCode: string[] | null = null
   const eqField = (instr: string) => (/^\s*EQ\b/i.test(instr) ? eqFieldToOmml(instr) : null)
   // formatting of the field result: the first cached run, else the field code's rPr
   const resultFormat = (): Partial<Run> => {
@@ -3976,6 +3991,7 @@ function extractRuns(
           instrField: (zoteroField?.instruction ?? fieldInstr).trim(),
           zoteroFieldId: id,
           zoteroFieldPart: runPart,
+          ...(fieldCode && fieldSeparated ? { fldCodeXml: fieldCode.join('') } : {}),
         },
         rev,
       )
@@ -3995,6 +4011,7 @@ function extractRuns(
       return
     }
     const fldChar = findChild(node, 'w:fldChar')
+    if (fieldDepth > 0 && !fieldSeparated) fieldCode?.push(serializeXNode(node))
     if (fldChar) {
       const type = attrsOf(fldChar)['w:fldCharType']
       if (type === 'begin') {
@@ -4006,6 +4023,7 @@ function extractRuns(
           fieldCachedRuns = []
           fieldBeginRun = node
           fieldDirty = /^(?:true|1)$/.test(String(attrsOf(fldChar)['w:dirty'] ?? ''))
+          fieldCode = [serializeXNode(node)]
         }
       } else if (type === 'separate') {
         if (fieldDepth === 1) fieldSeparated = true
@@ -4103,6 +4121,7 @@ function extractRuns(
           fieldCached = ''
           fieldCachedRuns = []
           fieldBeginRun = null
+          fieldCode = null
         }
       }
       return
@@ -5210,7 +5229,7 @@ function extractTableModel(
     }
   }
   if (rows.length === 0) return undefined
-  applyTableStyleDisplay(rows, findChild(tbl, 'w:tblPr'), ctx)
+  applyTableStyleDisplay(rows, findChild(tbl, 'w:tblPr'), ctx, rowHeightsTwips)
   // w:gridBefore/w:gridAfter offset rows within the grid: placeholder cells keep
   // the offset visible (inserted after style banding so real cells keep their look)
   if (rowEdges.some((e) => e.before > 0 || e.after > 0)) {
@@ -5346,6 +5365,7 @@ function applyTableStyleDisplay(
   rows: TableCell[][],
   tblPr: XNode | undefined,
   ctx: BuildContext,
+  rowHeights: Array<number | null> = [],
 ): void {
   if (!tblPr) return
   const styleId = attrsOf(findChild(tblPr, 'w:tblStyle') ?? {})['w:val']
@@ -5374,22 +5394,48 @@ function applyTableStyleDisplay(
     const isFirst = firstRowOn && r === 0
     const isLast = lastRowOn && r === rows.length - 1
     const bandRow = firstRowOn ? r - 1 : r
-    const bandFill =
-      hBandOn && bandRow >= 0
-        ? Math.floor(bandRow / bandSize) % 2 === 0
-          ? ts.band1Fill
-          : ts.band2Fill
-        : undefined
+    const oddBand = Math.floor(bandRow / bandSize) % 2 === 0
+    const inBand = hBandOn && bandRow >= 0
+    const bandFill = inBand ? (oddBand ? ts.band1Fill : ts.band2Fill) : undefined
+    // a row with its own w:trHeight keeps its height: Word's PDFs show no band rule added
+    // to it (Rec2013_023, Rec2017_006), while free rows grow by it (Rec2013_005)
+    const bandBorders =
+      inBand && rowHeights[r] == null ? (oddBand ? ts.band1Borders : ts.band2Borders) : undefined
+    const bandTop = bandRow % bandSize === 0
+    const bandBottom = bandRow % bandSize === bandSize - 1 || r === rows.length - 1
     let col = 0
     for (const cell of row) {
       const span = cell.colSpan ?? 1
+      const left = col === 0
+      const right = col + span === totalCols
       // Word's conditional-format precedence: rows beat columns, all beat bands/whole-table
       const conds = [
         isFirst ? ts.firstRow : undefined,
         isLast ? ts.lastRow : undefined,
-        firstColOn && col === 0 ? ts.firstCol : undefined,
-        lastColOn && col + span === totalCols ? ts.lastCol : undefined,
+        firstColOn && left ? ts.firstCol : undefined,
+        lastColOn && right ? ts.lastCol : undefined,
       ]
+      // Modified by GladOffice: a row band's w:tcBorders border its cells (edges outside,
+      // inside rules between them; docs-word-fidelity.md 9)
+      const regions: Array<[TableBorders | undefined, boolean, boolean, boolean, boolean]> = [
+        [bandBorders, bandTop, bandBottom, left, right],
+      ]
+      const sides: Array<['top' | 'bottom' | 'left' | 'right', number, 'insideH' | 'insideV']> = [
+        ['top', 1, 'insideH'],
+        ['bottom', 2, 'insideH'],
+        ['left', 3, 'insideV'],
+        ['right', 4, 'insideV'],
+      ]
+      for (const [side, edgeAt, inside] of sides) {
+        if (cell.borders?.[side]) continue
+        for (const region of regions) {
+          const b = region[0]
+          const line = b && (region[edgeAt] ? b[side] : b[inside])
+          if (!line) continue
+          cell.borders = { ...cell.borders, [side]: line }
+          break
+        }
+      }
       col += span
       if (cell.fill === undefined) {
         cell.fill = conds.find((c) => c?.fill)?.fill ?? bandFill ?? ts.fill ?? undefined

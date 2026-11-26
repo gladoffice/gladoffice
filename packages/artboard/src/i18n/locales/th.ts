@@ -2651,7 +2651,6 @@ export default {
   'Replace the captions under the narration?': 'แทนที่คำบรรยายที่ทับซ้อนกับเสียงบรรยายหรือไม่',
   'Narration could not be generated.': 'สร้างเสียงบรรยายไม่ได้',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'วิดีโอมีคลิปเสียงได้สูงสุด 64 คลิป',
   'Add scene': 'เพิ่มฉาก',
   'Zoom timeline in': 'ซูมเข้าไทม์ไลน์',
   'Zoom timeline out': 'ซูมออกไทม์ไลน์',
@@ -2825,6 +2824,7 @@ export default {
   'Choose from image library': 'เลือกจากคลังรูปภาพ',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'ลดเสียงพื้นหลังเมื่อมีเสียงพูด',
+  '{count} clips selected': 'เลือกแล้ว {count} คลิป',
   'Duck (dB)': 'ระดับการลดเสียง (dB)',
   'Attack (ms)': 'ระยะเวลาลดเสียง (ms)',
   'Release (ms)': 'ระยะเวลาคืนระดับเสียง (ms)',

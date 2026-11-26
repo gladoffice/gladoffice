@@ -55,4 +55,17 @@ export default {
   'zoom.level': 'nível de zoom, escala de exibição, 100%',
   'zoom.in': 'aproximar, aumentar zoom, ampliar visualização',
   'zoom.out': 'afastar, diminuir zoom, reduzir visualização',
+  'music.barMenu.addBarAfter':
+    'inserir compasso depois, novo compasso à direita, adicionar próximo compasso',
+  'music.barMenu.addBarBefore':
+    'inserir compasso antes, novo compasso à esquerda, adicionar compasso anterior',
+  'music.barMenu.duplicateBar': 'duplicar compasso, copiar compasso, repetir compasso',
+  'music.barMenu.editChord': 'editar acorde, alterar cifra, símbolo de acorde',
+  'music.barMenu.pasteAsNewBars':
+    'colar como novos compassos, inserir compassos copiados, área de transferência',
+  'music.panelSheet': 'configurações da música, painel de faixas, mesa de som, mixer',
+  'music.track.mute': 'silenciar faixa, desativar som da faixa, mute',
+  'music.track.settings':
+    'configurações da faixa, instrumento, volume, panorama, balanço, reverberação, efeitos',
+  'music.track.solo': 'ouvir só esta faixa, isolar faixa, solo',
 }

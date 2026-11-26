@@ -546,6 +546,8 @@ export const ms = {
   appDocsConverterBadOutput:
     'Penukar dokumen tidak memulangkan fail {format} yang boleh digunakan.',
   appDocsGladdocInvalid: 'Dokumen GladOffice ini tidak dapat dibaca: {details}',
+  appDocsGladdocNewer:
+    'Dokumen ini dicipta dengan versi GladOffice yang lebih baharu dan dibuka dalam mod baca sahaja. Simpan salinan dengan “Simpan Sebagai”.',
   appCopyErrorDetails: 'Laporkan di GitHub',
   appExportNoPages: 'Pratonton halaman tidak mempunyai halaman untuk dieksport.',
   appDocsFileTooLarge: 'Fail terlalu besar untuk dibuka di sini (had {limit} MB).',

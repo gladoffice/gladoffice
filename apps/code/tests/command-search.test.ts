@@ -166,7 +166,7 @@ describe('Code & Text command search', () => {
     )
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     await vi.waitFor(() => expect(document.activeElement).toBe(wrap))
-    expect(wrap.classList.contains('gladoffice-command-search-pulse')).toBe(true)
+    expect(wrap.hasAttribute('data-spotlight')).toBe(true)
     expect(wrap.getAttribute('aria-pressed')).toBe('false')
     handle.dispose()
   })

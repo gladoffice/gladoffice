@@ -32,6 +32,7 @@ export default {
   styles: 'शैलियाँ',
   allMusic: 'सभी धुनें',
   collection_classical: 'शास्त्रीय उत्कृष्ट कृतियाँ',
+  'collection_video-score': 'वीडियो का पार्श्व संगीत',
   'style_classical:baroque': 'बारोक काल (लगभग 1600–1750)',
   'style_classical:classical-era': 'शास्त्रीय काल (लगभग 1750–1820)',
   'style_classical:romantic': 'रोमांटिक काल (लगभग 1820–1910)',

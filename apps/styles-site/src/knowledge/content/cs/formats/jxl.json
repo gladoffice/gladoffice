@@ -3,7 +3,7 @@
   "description": "JPEG XL je novější formát s menšími soubory než JPG a umí bezeztrátově přebalit JPG. Zjistěte, které prohlížeče ho otevřou a jak uložit JXL jako JPG nebo PNG.",
   "h1": "JPEG XL",
   "name": "Obrázek ve formátu JPEG XL",
-  "lead": "JPEG XL je obrazový formát výboru JPEG, který má nahradit JPG. Při stejné kvalitě dává menší soubory, ale zatím je umí zobrazit jen málo prohlížečů.",
+  "lead": "JPEG XL je obrazový formát výboru JPEG, který má nahradit JPG. Při stejné kvalitě vytváří menší soubory. Aktuální verze prohlížečů Safari, Chrome a Firefox takové obrázky zobrazí, ale mnoho jiných programů to zatím neumí.",
   "facts": [
     {
       "label": "Přípona",
@@ -35,17 +35,17 @@
       "h2": "Co je soubor JPEG XL",
       "paragraphs": [
         "JPEG XL umožňuje ztrátovou kompresi pro fotografie i bezeztrátovou pro snímky obrazovky a grafiku. Podporuje průhlednost, animace, široký barevný gamut a vysokou barevnou hloubku. Lze do něj také přebalit existující JPG a zmenšit ho asi o pětinu. Původní JPG lze poté obnovit do zcela shodné podoby.",
-        "Na začátku souboru jsou buď dva bajty typické pro tento formát, nebo v případě souboru s metadaty hlavička bloku ISO s označením JXL. Podpora se zatím liší: Safari formát JPEG XL zobrazí, Chrome, Edge a Firefox ho ve výchozím nastavení nezobrazí."
+        "Na začátku souboru jsou buď dva bajty typické pro tento formát, nebo v případě souboru s metadaty hlavička bloku ISO s označením JXL. Na počítačích zobrazuje obrázky JPEG XL Safari od verze 17, Chrome od verze 155 a Firefox od verze 158. Mnoho jiných programů je stále neumí otevřít."
       ]
     },
     {
       "h2": "Jak aplikace Obrázek pracuje s JPEG XL",
       "list": [
         {
-          "text": "Otevře soubor JPEG XL, pokud ho prohlížeč umí dekódovat. Použije při tom dekodér prohlížeče. V současnosti je to možné v Safari."
+          "text": "Aplikace otevře obrázek JPEG XL pomocí dekodéru prohlížeče, pokud prohlížeč tento formát podporuje. Na počítačích to umí Safari od verze 17, Chrome od verze 155 a Firefox od verze 158."
         },
         {
-          "text": "V ostatních prohlížečích se soubor neotevře a aplikace oznámí: „Tento prohlížeč neumí otevřít obrázky JPEG XL. Otevřete obrázek v Safari.“"
+          "text": "V ostatních prohlížečích se soubor neotevře a aplikace oznámí: „Tento prohlížeč neumí otevřít obrázky JPEG XL. Otevřete obrázek v novější verzi prohlížeče Safari, Chrome nebo Firefox.“"
         },
         {
           "text": "GladOffice neobsahuje vlastní dekodér JPEG XL, aby aplikace zůstala malá."
@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "V Safari otevře obrázek JPEG XL a uloží ho ve formátu JPEG, PNG, AVIF nebo v jiném obrazovém formátu, který vaše další programy dokážou přečíst."
+      "text": "V aktuálních verzích prohlížečů Safari, Chrome a Firefox otevře obrázek JPEG XL a uloží ho ve formátu JPEG, PNG, AVIF nebo v jiném obrazovém formátu, který vaše další programy dokážou přečíst."
     }
   ],
   "compare": {
@@ -78,7 +78,7 @@
         "cells": [
           "Menší než JPG",
           "Ano",
-          "Safari a některé grafické programy"
+          "Safari, Chrome, Firefox a některé grafické programy"
         ]
       },
       {

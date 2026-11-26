@@ -26,7 +26,7 @@
         }
       },
       "minItems": 1,
-      "maxItems": 64
+      "maxItems": 10000
     },
     "captions": {
       "type": "object",

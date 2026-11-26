@@ -1,28 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 // A video template's sound and captions (docs/spec/video.md, 1, Templates with sound and
 // captions): copied with fresh ids into the video made from it, as New from template needs
-// them at once (every design's first open: light, nothing but these copies). Its library
-// music is rendered, and its sound file fetched, on use (video/template-music.ts, through
-// components/video/template-music.ts).
+// them at once (every design's first open: light, nothing but these copies): its built-in
+// and synthesized sound effects. Its library music is rendered on use
+// (video/template-music.ts, through components/video/template-music.ts).
 import type { ArtboardDocument, AudioClip, Captions, Template } from '../types'
 import { uid } from './id'
 import { docKindFor } from './pages'
 
 type Sound = Pick<Template, 'category' | 'audio' | 'captions'>
 
-/**
- * what a template's clip takes on use: library music it names by `piece`, with no bytes of
- * its own, or its sound file (template-semantics.md, Sound file): `asset:<file>` as authored,
- * the file's URL once loaded (resolveAssetRefs)
- */
-const libraryMusic = (c: AudioClip) =>
-  (!!c.piece && !c.src) || /^(asset|https?|file):/i.test(c.src)
+/** what a template's clip takes on use: library music it names by `piece`, with no bytes of its own */
+const libraryMusic = (c: AudioClip) => !!c.piece && !c.src
 
 const isVideoTemplate = (t: Sound) => docKindFor(t.category) === 'video'
 
 /**
- * What a video made from `t` takes at once: its built-in sounds (fresh ids) and its
- * captions (fresh cue ids); nothing from a template of another category.
+ * What a video made from `t` takes at once: its built-in and synthesized sounds (fresh ids)
+ * and its captions (fresh cue ids); nothing from a template of another category.
  */
 export function templateSound(t: Sound): { audio?: AudioClip[]; captions?: Captions } {
   if (!isVideoTemplate(t)) return {}
@@ -38,10 +33,7 @@ export function templateSound(t: Sound): { audio?: AudioClip[]; captions?: Capti
   return { ...(audio.length ? { audio } : {}), ...(captions ? { captions } : {}) }
 }
 
-/**
- * the template's library music and sound file, fresh ids, still to be rendered or fetched
- * (video/template-music.ts)
- */
+/** the template's library music, fresh ids, still to be rendered (video/template-music.ts) */
 export function templateMusic(t: Sound): AudioClip[] {
   if (!isVideoTemplate(t)) return []
   return (t.audio ?? []).filter(libraryMusic).map((c) => ({ ...structuredClone(c), id: uid() }))

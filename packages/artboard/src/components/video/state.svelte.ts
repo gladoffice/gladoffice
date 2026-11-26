@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The timeline's view state (docs/spec/video.md, 3): the playhead on the video's clock,
 // playing, the preview stage, zoom, snapping, the beat grid, the panel's fold, the selected
-// clip. None of it is saved in the document; the fold, the zoom, snapping and the beat
+// clips. None of it is saved in the document; the fold, the zoom, snapping and the beat
 // grid's toggle are kept in this browser.
 import { beatGrid, beatTargets } from '../../video/beats'
 import type { PaneSize } from '../panels/paneSize'
@@ -27,7 +27,6 @@ const FOLD_KEY = 'artboard:timeline-collapsed'
 const ZOOM_KEY = 'artboard:timeline-zoom'
 const BEATS_KEY = 'artboard:timeline-beats'
 const SNAP_KEY = 'artboard:timeline-snap'
-
 
 const clampZoom = (z: number) =>
   Number.isFinite(z) ? Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)) : ZOOM_DEFAULT
@@ -80,8 +79,32 @@ class TimelineState {
   reach = $state(0)
   collapsed = $state(readLocalPref(FOLD_KEY) === '1')
   height = $state(TIMELINE.default)
-  /** the audio clip selected (its popover, Delete) */
-  clip = $state<string | null>(null)
+  #clip = $state<string | null>(null)
+  /** the audio clips selected (they move, delete and take a volume together) */
+  picked = $state.raw<ReadonlySet<string>>(new Set())
+  /** the audio clip whose popover shows, one of `picked`; setting it picks it alone */
+  get clip(): string | null {
+    return this.#clip
+  }
+  set clip(id: string | null) {
+    this.pick(id ? [id] : [], id)
+  }
+  /** pick `ids`, the popover on `clip` (picked too) */
+  pick(ids: Iterable<string>, clip: string | null) {
+    const next = new Set(ids)
+    if (clip) next.add(clip)
+    this.picked = next
+    this.#clip = clip
+  }
+  /** only the clips `have` (the document's) stay picked */
+  keep(have: ReadonlySet<string>) {
+    if (![...this.picked].some((id) => !have.has(id))) return
+    const clip = this.#clip && have.has(this.#clip) ? this.#clip : null
+    this.pick(
+      [...this.picked].filter((id) => have.has(id)),
+      clip,
+    )
+  }
   /** the video's length, ms, which playing stops at (the panel keeps it current) */
   length = $state(0)
   /** the time a drag sets (ms on the video's clock) and the pointer, while it goes (drag.ts) */
