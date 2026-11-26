@@ -138,6 +138,27 @@ on page 1`
 Tests (`e2e/web/docs-pagination.spec.ts`): `a paragraph opening with a page break below tab-stop
 rows still gets its page gap`
 
+- **The line after a page break inside a paragraph gets its page gap, whatever its runs.**
+  Pagination turns the page at the ink top of the first text after the break (the
+  `innerBreaks` of `measureBlocks`), but the canvas looked the line up by the top of its
+  highest run: a tab run bigger than the text (prison-population-monthly-*) or a superscript
+  (`fdo65655`, `fdo64238_a`) sits a few pixels higher, no line matched, no gap was built and
+  pages drew as one sheet. The gap build first asks for the text after a page or column break
+  whose ink top is the boundary (`breakLineAnchor`), then for a line start at the boundary.
+- **Every page the pagination made gets a frame.** A page turn that no line starts at or below
+  (the blank bottom of a table row, a picture the cut crosses: `WC023-Table-4-Row-Image-*`,
+  `Rec2013_035`, `Rec2017_006`, `testchartoleobjectembeddings`; the last pixel of a final
+  empty paragraph: `equation-1`) built no gap, so the canvas drew fewer page frames than the
+  status bar counts. It now gets a zero-height cut marker at its Y (the row or paragraph
+  element plus the cut's offset in it, `LineAnchor.dy`), like an in-row cut across several
+  cells. Where pages break is not changed here.
+
+Tests: `apps/docs/tests/pagination-break-anchor.test.ts`: `anchors the text after a page break
+whose ink top is the cut, below a taller run on the same line`, `finds no break anchor when no
+break's text starts at the cut`; `apps/docs/tests/pagination-gaps.test.ts`: `marks a page turn
+no line starts at by its Y below the element top`; `e2e/web/docs-pagination.spec.ts`: `a page
+break before a line that opens with a superscript still gets its page gap`
+
 ## 5. Footnotes
 
 - **Style.** A note entry is laid out with its paragraph's style (`w:pStyle`, usually

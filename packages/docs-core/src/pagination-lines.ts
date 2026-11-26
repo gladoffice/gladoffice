@@ -28,6 +28,7 @@ export {
   createLineRectsCache,
   lineBreakBoundaries,
   anchorElement,
+  breakLineAnchor,
   lineStartAnchor,
   nextLineAnchor,
   singleCutCell,
