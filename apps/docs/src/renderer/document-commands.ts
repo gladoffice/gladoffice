@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { IS_MAC } from '@gladoffice/i18n'
 import { createCommandRegistry, type DocsCommandRegistry } from '@gladoffice/docs-core/commands'
 import { SHORTCUTS } from './shortcuts'
 import { t } from '@gladoffice/docs-core/i18n/locale'
@@ -19,6 +20,9 @@ interface DocumentActions {
   zoom(direction: -1 | 0 | 1): void
   canIndent(): boolean
   hangingIndent(direction: -1 | 1): boolean | void
+  /** Insert › Equation (docs/spec/equations.md, Typing LaTeX in Docs) */
+  insertEquation?(): void
+  canInsertEquation?(): boolean
 }
 
 /** File launchers and browser keys share the same capabilities in either UI. */
@@ -117,6 +121,22 @@ export function createDocumentCommands(actions: DocumentActions): DocsCommandReg
       enabled: actions.hasDocument,
       run: () => actions.zoom(direction),
     })),
+    ...(actions.insertEquation
+      ? [
+          {
+            id: 'equation',
+            labelKey: 'appInsertEquation' as const,
+            // Word's keys: Alt+=, and ⌃= in Word for Mac (⌥= types ≠ there)
+            shortcuts: [
+              IS_MAC
+                ? { code: 'Equal', modifier: 'control' as const }
+                : { code: 'Equal', alt: true },
+            ],
+            enabled: () => actions.canInsertEquation?.() ?? true,
+            run: actions.insertEquation,
+          },
+        ]
+      : []),
     ...(
       [
         ['hanging-indent', 'appScHangingIndent', 'BracketRight', 1],

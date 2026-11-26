@@ -29,9 +29,17 @@ Two exports: `.` (`src/index.ts`), and `./sniff` (`src/sniff.ts`: `isGladsheetZi
 - `isGladsheetZip(bytes)`, `GLADSHEET_MIMETYPE` (`application/vnd.gladoffice.spreadsheet+zip`).
 - `checkGladsheet(files): GladsheetIssue[]`: `{ code, severity: 'error' | 'warning' |
 'review', path, line?, message, sheet?, cells? }`; `cells` are A1 references
-  (`Summary!B2`, `Orders!7:8`), names or lines, for a notice.
+  (`Summary!B2`, `Orders!7:8`), names or lines, for a notice. A save that moves a sheet's rows
+  and writes references into it marks those cells too, so after a merge of two moves the check
+  names the exact formulas that may be a row off. Text entries read as LF whatever their line
+  ends. `hasNewerMinor(files)`: the file is of a newer `minor` than this reader's (it opens
+  with unknown envelope fields ignored, and is read-only: a `newer-minor` warning).
+- `gladsheetSchema(id)` (`src/schema.ts`): the JSON Schema of `workbook.json`, from the table
+  of `src/fields.ts` (no imports, so the site build loads it), published by
+  `apps/web/config/site-meta.ts`.
 - `GladsheetError` (`code`, `path`, `line`, `detail`), `GladsheetErrorCode`, `GLADSHEET_SCHEMA`,
-  `GladsheetFiles` (`Map<string, Uint8Array>` by entry path, the same for both forms).
+  `GLADSHEET_MINOR`, `GladsheetFiles` (`Map<string, Uint8Array>` by entry path, the same for
+  both forms).
 
 ## Layout
 
@@ -43,7 +51,8 @@ Two exports: `.` (`src/index.ts`), and `./sniff` (`src/sniff.ts`: `isGladsheetZi
   references, positional references; `a1.ts`: addresses.
 - `src/carry.ts`: ids from the previous files (LCS, similarity); `ids.ts`: the id alphabet.
 - `src/marks.ts`: layout marks (writing, reading); `check.ts`: `checkGladsheet`.
-- `src/workbook.ts` (workbook.json, strict), `container.ts`, `sniff.ts`, `errors.ts`, `xml.ts`
+- `src/workbook.ts` (workbook.json, strict; a newer minor opens with unknown fields ignored),
+  `fields.ts` (its table and `GLADSHEET_SCHEMA`, `GLADSHEET_MINOR`), `schema.ts`, `container.ts`, `sniff.ts`, `errors.ts`, `xml.ts`
   (`@gladoffice/gladformat`'s XML with GladsheetErrors).
 - `tests/compare.ts`: an independent reading of an xlsx (cells, formats, names, parts) that a
   round trip must keep; `book.ts`: small workbooks written as XML; `git.ts`: a plain git merge

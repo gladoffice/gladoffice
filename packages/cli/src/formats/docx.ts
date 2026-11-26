@@ -84,6 +84,10 @@ export async function docsModules() {
     import('@gladoffice/docs-core/ai/table-ops'),
     import('@gladoffice/docs-core/ai/block-ids'),
   ])
+  // <formula> and $LaTeX$ build equations with the LaTeX parser, which loads on its own
+  await (
+    await import('@gladoffice/docs-core/editor/equation')
+  ).latexParserReady
   locale.setModuleLang('en')
   return {
     Editor,

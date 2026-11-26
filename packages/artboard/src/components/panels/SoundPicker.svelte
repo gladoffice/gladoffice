@@ -16,9 +16,12 @@
   let {
     value,
     onChange,
+    command,
   }: {
     value: EffectSound | undefined
     onChange: (sound: EffectSound | undefined) => void
+    /** the start of its controls' coverage ids, as `data-command` (`<command>.Sound`) */
+    command?: string
   } = $props()
 
   /** the option an imported sound shows as */
@@ -44,6 +47,8 @@
       <span class="sound-label">{t('Sound')}</span>
       <select
         data-sound
+        data-command={command && `${command}.Sound`}
+        aria-label={t('Sound')}
         title={credit || undefined}
         class="sound artboard-select"
         value={selected}
@@ -65,6 +70,7 @@
     <button
       type="button"
       data-sound-preview
+      data-command={command && `${command}.Play sound`}
       aria-label={t('Play sound')}
       title={t('Play sound')}
       disabled={value === undefined}

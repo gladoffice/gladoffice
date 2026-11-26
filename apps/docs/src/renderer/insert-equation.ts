@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import { latexToOmml, ommlToMathML } from '@gladoffice/docx-engine'
+import { latexToMathML } from '@gladoffice/math-latex/parse'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { equationBlockJson, inlineEquationNodeJson } from '@gladoffice/docs-core/editor/equation'
 /** Built-in equation library (the common preset set for the "Insert Equation" dropdown) */
@@ -58,12 +58,5 @@ export interface MathEditTarget {
   kind: 'inline' | 'block'
 }
 
-export function equationPreview(latex: string): { mathml: string } | { error: string } | null {
-  if (!latex.trim()) return null
-  try {
-    const mathml = ommlToMathML(`<m:oMath>${latexToOmml(latex)}</m:oMath>`)
-    return mathml ? { mathml } : { error: '' }
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : String(error) }
-  }
-}
+/** the preview's MathML, or the error that stops it (said with latexErrorText); null for nothing typed */
+export const equationPreview = latexToMathML

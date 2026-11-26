@@ -69,6 +69,7 @@
     "@gladoffice/fonts": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/living-photo": "*",
+    "@gladoffice/math-latex": "*",
     "@gladoffice/music": "*",
     "@gladoffice/music-core": "*",
     "@gladoffice/music-library": "*",

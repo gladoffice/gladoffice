@@ -3,7 +3,7 @@
   "description": "JPEG XL is nieuwer en kleiner dan JPG en kan een JPG zonder verlies opnieuw verpakken. Lees welke browsers JXL openen en hoe je het opslaat als JPG of PNG.",
   "h1": "JPEG XL",
   "name": "JPEG XL-afbeelding",
-  "lead": "JPEG XL is een afbeeldingsformaat van de JPEG-commissie, bedoeld als opvolger van JPG. De bestanden zijn kleiner bij dezelfde kwaliteit, maar nog weinig browsers kunnen ze weergeven.",
+  "lead": "JPEG XL is een afbeeldingsformaat van de JPEG-commissie, bedoeld als opvolger van JPG. De bestanden zijn kleiner bij dezelfde kwaliteit. De huidige versies van Safari, Chrome en Firefox kunnen deze afbeeldingen weergeven, maar veel andere programma’s nog niet.",
   "facts": [
     {
       "label": "Extensie",
@@ -35,17 +35,17 @@
       "h2": "Wat is een JPEG XL-bestand?",
       "paragraphs": [
         "JPEG XL kan foto’s met kwaliteitsverlies comprimeren en schermafbeeldingen of illustraties zonder verlies. Het ondersteunt transparantie, animatie, een breed kleurbereik en hoge bitdiepten. Je kunt ook een bestaande JPG opnieuw verpakken, zodat het bestand ongeveer een vijfde kleiner wordt. Daaruit kun je de oorspronkelijke JPG exact herstellen.",
-        "Het bestand begint met twee kenmerkende bytes of, wanneer het metadata bevat, met de kop van een ISO-box waarin JXL staat. De ondersteuning verschilt nog per browser: Safari toont JPEG XL, maar Chrome, Edge en Firefox doen dat standaard niet."
+        "Het bestand begint met twee kenmerkende bytes of, als het metadata bevat, met de kop van een ISO-box die JXL als formaat aangeeft. Op de desktop geeft Safari JPEG XL weer sinds versie 17, Chrome sinds versie 155 en Firefox sinds versie 158. Veel andere programma’s kunnen het formaat nog niet openen."
       ]
     },
     {
       "h2": "Wat doet de app Afbeelding met JPEG XL?",
       "list": [
         {
-          "text": "De app opent een JPEG XL als de browser het formaat kan decoderen en gebruikt daarvoor de decoder van die browser. Op dit moment kan dat in Safari."
+          "text": "De app opent JPEG XL met de decoder van de browser als die het formaat ondersteunt. Op de desktop kan dat in Safari vanaf versie 17, Chrome vanaf versie 155 en Firefox vanaf versie 158."
         },
         {
-          "text": "In andere browsers wordt het bestand niet geopend en meldt de app: “Deze browser kan geen JPEG XL-afbeeldingen openen. Open de afbeelding in Safari.”"
+          "text": "In andere browsers gaat het bestand niet open en meldt de app: “Deze browser kan JPEG XL-afbeeldingen niet openen. Open de afbeelding in een recente versie van Safari, Chrome of Firefox.”"
         },
         {
           "text": "GladOffice levert geen eigen JPEG XL-decoder mee, zodat de app klein blijft."
@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Opent JPEG XL in Safari en slaat de afbeelding op als JPEG, PNG, AVIF of een ander afbeeldingsformaat dat je andere programma’s kunnen lezen."
+      "text": "Opent JPEG XL in de huidige versies van Safari, Chrome en Firefox en slaat de afbeelding op als JPEG, PNG, AVIF of in een ander formaat dat je andere programma’s kunnen lezen."
     }
   ],
   "compare": {
@@ -78,7 +78,7 @@
         "cells": [
           "Kleiner dan JPG",
           "Ja",
-          "Safari en sommige beeldbewerkingsprogramma’s"
+          "Safari, Chrome, Firefox en enkele fotoprogramma’s"
         ]
       },
       {

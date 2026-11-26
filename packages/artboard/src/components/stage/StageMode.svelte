@@ -238,11 +238,6 @@
     background-color: var(--color-ink-100);
   }
 
-  .btn:disabled {
-    cursor: default;
-    opacity: 0.5;
-  }
-
   .btn.primary {
     flex: 0 0 auto;
     padding-inline: 0.875rem;

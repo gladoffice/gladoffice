@@ -174,7 +174,7 @@
           "text": "O Safari não tem codificador WebP, por isso o formato não aparece em Salvar Como. Se você editar um WebP nesse navegador, a imagem será salva como PNG ao lado do original."
         },
         {
-          "text": "JPEG XL só abre onde o navegador o decodifica, o que hoje significa Safari."
+          "text": "Só é possível abrir imagens JPEG XL se o navegador conseguir decodificá-las. As versões atuais do Safari, do Chrome e do Firefox já fazem isso."
         },
         {
           "text": "O preenchimento por IA e a opção Remover com um clique usam a placa de vídeo via WebGPU quando o navegador oferece suporte. Nos demais casos, usam WebAssembly, que é mais lento."

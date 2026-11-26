@@ -179,7 +179,8 @@ export function writeMarks(
       lines: [],
     }
   }
-  const moved = new Set<string>()
+  // the sheets this save moved, with the move mark it wrote
+  const moved = new Map<string, string>()
   for (const sh of wb.sheets) {
     let ms = [...(old.get(sh.id) ?? [])]
     const p = prevById.get(sh.id)
@@ -195,7 +196,6 @@ export function writeMarks(
     const now = rowsOf(sh).filter(isRow)
     const ids = new Set(now.map((r) => r.id))
     if (!now.some((r) => before.has(r.id) && before.get(r.id) !== r.num)) continue
-    moved.add(sh.id)
     const moves = ms
       .filter((m) => m.kind === 'move')
       .map((m) => m.id)
@@ -203,16 +203,20 @@ export function writeMarks(
     const m = fresh(sh.id, 'move', moves.length ? moves : ['start'])
     m.rows = now.filter((r) => !before.has(r.id)).map((r) => r.id)
     m.deleted = [...before.keys()].filter((id) => !ids.has(id)).length
+    moved.set(sh.id, m.id)
     marks.set(sh.id, flagged(ms) ? [...ms, m] : [m])
   }
-  // positional references written by this save into sheets it did not move
-  const targets = wb.sheets.filter(
-    (s) => prevById.has(s.id) && !moved.has(s.id) && s.raw === undefined,
-  )
+  // positional references this save wrote into a sheet, one it moved as well as one it did not:
+  // another branch may have moved the same rows, and then these are the cells a row off. They
+  // are written against the layout of this save (the move mark it wrote, or the current one).
+  const targets = wb.sheets.filter((s) => prevById.has(s.id) && s.raw === undefined)
   const refs = new Map<string, Mark>()
   const refOf = (sid: string) => {
     let m = refs.get(sid)
-    if (!m) refs.set(sid, (m = fresh(sid, 'refs', [currentMove(marks.get(sid) ?? []) ?? 'start'])))
+    if (!m) {
+      const layout = moved.get(sid) ?? currentMove(marks.get(sid) ?? []) ?? 'start'
+      refs.set(sid, (m = fresh(sid, 'refs', [layout])))
+    }
     return m
   }
   for (const t of wb.sheets) {

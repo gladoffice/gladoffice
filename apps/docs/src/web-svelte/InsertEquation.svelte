@@ -2,6 +2,7 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import { latexErrorText } from '@gladoffice/ui/svelte/latex-error'
   import { untrack } from 'svelte'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { equationBlockJson, inlineEquationNodeJson } from '@gladoffice/docs-core/editor/equation'
@@ -86,7 +87,7 @@
   <div class="equation-preview">
     {#if preview === null}<span class="equation-preview-hint">{t('appLatexPreviewHint')}</span>
     {:else if 'error' in preview}<span class="equation-preview-error"
-        >{preview.error || t('appPreviewUnavailable')}</span
+        >{latexErrorText(preview.error, latex, lang)}</span
       >
     {:else}<span>{@html trustedHtml(preview.mathml)}</span>{/if}
   </div>

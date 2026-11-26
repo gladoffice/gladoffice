@@ -233,6 +233,7 @@ export const id = {
   appAcSymbols: 'Simbol: (c) (r) (tm) … pecahan dan panah',
   appAcOrdinals: 'Ordinal (1st) sebagai superskrip',
   appAcCapitalize: 'Kapitalkan huruf pertama kalimat',
+  appAcLatexMath: 'Ganti LaTeX yang diapit tanda $ ($x^2$) dengan persamaan',
   appAcRestore: 'Pulihkan Pengaturan Bawaan',
   appAcUndoHint: 'Backspace tepat setelah koreksi akan membatalkannya.',
   appAcPasteHeading: 'Tempel',
@@ -435,7 +436,6 @@ export const id = {
   appInsertEquation: 'Sisipkan Persamaan',
   appLatexPlaceholder: 'mis. x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}',
   appLatexPreviewHint: 'Ketik LaTeX untuk melihat pratinjau',
-  appPreviewUnavailable: 'Tidak dapat membuat pratinjau',
   appInlineEquationToggle: 'Persamaan sebaris (disisipkan di kursor, mengalir dengan teks)',
   appInsertNewEquation: 'π Sisipkan Persamaan Baru (LaTeX)…',
   appEqCircleArea: 'Luas Lingkaran',
@@ -543,6 +543,8 @@ export const id = {
   appDocsConverterBadOutput:
     'Konverter dokumen tidak mengembalikan file {format} yang dapat digunakan.',
   appDocsGladdocInvalid: 'Dokumen GladOffice ini tidak dapat dibaca: {details}',
+  appDocsGladdocNewer:
+    'Dokumen ini dibuat dengan GladOffice versi lebih baru dan dibuka dalam mode hanya baca. Simpan salinan dengan “Simpan Sebagai”.',
   appCopyErrorDetails: 'Laporkan di GitHub',
   appExportNoPages: 'Pratinjau halaman tidak memiliki halaman untuk diekspor.',
   appDocsFileTooLarge: 'File terlalu besar untuk dibuka di sini (batas {limit} MB).',

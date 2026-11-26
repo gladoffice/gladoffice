@@ -242,6 +242,7 @@ export const nl = {
   appAcSymbols: 'Symbolen: (c) (r) (tm) … breuken en pijlen',
   appAcOrdinals: 'Rangtelwoorden (1st) in superscript',
   appAcCapitalize: 'Eerste letter van zinnen als hoofdletter',
+  appAcLatexMath: 'LaTeX tussen $-tekens ($x^2$) vervangen door een vergelijking',
   appAcRestore: 'Standaardwaarden herstellen',
   appAcUndoHint: 'Backspace direct na een correctie maakt deze ongedaan.',
   appAcPasteHeading: 'Plakken',
@@ -444,7 +445,6 @@ export const nl = {
   appInsertEquation: 'Vergelijking invoegen',
   appLatexPlaceholder: 'bijv. x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}',
   appLatexPreviewHint: 'Typ LaTeX om een voorbeeld te zien',
-  appPreviewUnavailable: 'Kan geen voorbeeld genereren',
   appInlineEquationToggle: 'Inline vergelijking (ingevoegd bij de cursor, loopt mee met de tekst)',
   appInsertNewEquation: 'π Nieuwe vergelijking invoegen (LaTeX)…',
   appEqCircleArea: 'Oppervlakte van een cirkel',
@@ -554,6 +554,8 @@ export const nl = {
   appDocsConverterBadOutput:
     'De documentconverter heeft geen bruikbaar {format}-bestand geretourneerd.',
   appDocsGladdocInvalid: 'Dit GladOffice-document kan niet worden gelezen: {details}',
+  appDocsGladdocNewer:
+    'Document uit een nieuwere versie van GladOffice. Alleen-lezen geopend. Sla een kopie op via ‘Opslaan als’.',
   appCopyErrorDetails: 'Melden op GitHub',
   appExportNoPages: 'Het paginavoorbeeld bevat geen pagina’s om te exporteren.',
   appDocsFileTooLarge: 'Dit bestand is te groot om hier te openen (maximaal {limit} MB).',

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Command search (docs/spec/command-search.md): the popover, its rows, the note and the
-   pulse on a revealed control. Put into the document once by the search's own code
+/* Command search (docs/spec/command-search.md): the popover, its rows and the note (the
+   spotlight on a shown control is spotlight.css). Put into the document once by the search's own code
    (`stylesOnce`), so it costs no stylesheet request; tokens only. */
 
 .gladoffice-command-search {
@@ -126,21 +126,4 @@
   box-shadow: var(--shadow-menu);
   color: var(--text);
   font: 400 var(--text-md) / 1.35 var(--font-ui);
-}
-
-/* the revealed control: an accent outline that pulses three times over 1.5 s */
-.gladoffice-command-search-pulse.gladoffice-command-search-pulse {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  animation: gladoffice-command-search-pulse 0.5s ease-in-out 3;
-}
-@keyframes gladoffice-command-search-pulse {
-  50% {
-    outline-color: transparent;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gladoffice-command-search-pulse.gladoffice-command-search-pulse {
-    animation: none;
-  }
 }

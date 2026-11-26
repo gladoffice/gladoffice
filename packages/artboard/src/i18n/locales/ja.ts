@@ -1524,8 +1524,6 @@ export default {
   'The AI reply had no HTML file.': 'AIの返信にHTMLファイルがありませんでした。',
   Gray: 'グレー',
   'Dark red': '暗い赤',
-  'This formula cannot be read. Check the LaTeX.':
-    'この数式を読み取れません。LaTeXを確認してください。',
   'Could not draw the equation': '数式を描画できませんでした',
   Hue: '色相',
   'Saturation {s}%, brightness {v}%': '彩度{s}%、明度{v}%',
@@ -2859,7 +2857,7 @@ export default {
   'Choose from image library': '画像ライブラリから選択',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': '声に合わせて音量を下げる',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': '{count}個のクリップを選択中',
   'Duck (dB)': '減衰量（dB）',
   'Attack (ms)': 'アタック（ms）',
   'Release (ms)': 'リリース（ms）',

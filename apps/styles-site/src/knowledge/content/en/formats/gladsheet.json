@@ -30,8 +30,11 @@
     },
     {
       "label": "Version",
-      "value": "Schema 1",
-      "src": ["packages/gladsheet/src/workbook.ts GLADSHEET_SCHEMA"]
+      "value": "Schema 1, minor 0. A file made by a newer minor opens read-only",
+      "src": [
+        "packages/gladsheet/src/fields.ts GLADSHEET_SCHEMA, GLADSHEET_MINOR",
+        "docs/spec/gladsheet.md (One forward-compatibility rule)"
+      ]
     }
   ],
   "sections": [
@@ -72,18 +75,21 @@
       "h2": "Keeping it in git",
       "paragraphs": [
         "Save the workbook as **GladOffice Spreadsheet (.gladsheet)** in Save As. To keep it as a folder that git tracks file by file, choose **GladOffice Spreadsheet Folder (.gladsheet)** in Chrome, Edge or the desktop app; each later save rewrites just the changed files and leaves the `.git` folder alone.",
-        "Plain git merges it. Edits of different cells, new sheets, new formats and a row inserted on one side while a cell is edited on the other merge cleanly. When both sides change the same line, git shows a conflict in that text file, just as in source code; resolve those lines and the workbook opens again."
+        "Plain git merges it. Edits of different cells, new sheets, new formats and a row inserted on one side while a cell is edited on the other merge cleanly. When both sides change the same line, git shows a conflict in that text file, just as in source code; resolve those lines and the workbook opens again.",
+        "Nothing inside the folder depends on its name, so renaming it changes no file. One `.gitattributes` line keeps the sheet files on LF line ends everywhere, and the workbook still opens if Windows changed them to CRLF."
       ],
       "src": [
         "docs/spec/gladsheet.md › Sheets editor (Save As, Folder form)",
-        "docs/spec/gladsheet.md › Merges and the check (no driver)"
+        "docs/spec/gladsheet.md › Merges and the check (no driver)",
+        "docs/spec/gladsheet.md (Line ends and names)",
+        "docs/format/gladsheet.md › Keeping a workbook in git (the .gitattributes line)"
       ]
     },
     {
       "h2": "The check after a merge",
       "paragraphs": [
         "Some merges look clean to git but need a person: both branches inserted or deleted rows of the same sheet, or one branch moved rows while the other wrote a formula that points at those rows by number. Each save writes a small note when it moves rows or writes such a formula, so these cases can be found in the files alone.",
-        "When the Spreadsheet app opens a merged workbook with such a case, it says: “This workbook was merged in git. Check these rows and formulas:” and names the cells, at most eight and then how many more. Check them, fix what is wrong and save: the save marks them as reviewed. Outside the app, `gladoffice gladsheet check` names the same cells."
+        "When the Spreadsheet app opens a merged workbook with such a case, it says: “This workbook was merged in git. Check these rows and formulas:” and names the cells, at most eight and then how many more. Check them, fix what is wrong and save: the save marks them as reviewed. Outside the app, `gladoffice gladsheet check` names the same cells. When two branches moved the same rows, the cells are exact: every formula either branch wrote into those rows is named, so you can look at that formula and not at the whole sheet."
       ],
       "src": [
         "docs/spec/gladsheet.md › Merges and the check (no driver) (Layout marks, checkGladsheet)",

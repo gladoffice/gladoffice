@@ -7447,6 +7447,16 @@
       "status": "covered"
     },
     {
+      "id": "panel.templates.Search templates",
+      "label": "Search templates",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/TemplatesPanel.svelte",
+      "tests": [
+        "e2e/web/apply-template-language.spec.ts › Replace the whole design brings the template's text in the chosen language"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "dialog.remove-background.apply",
       "label": "Remove background (apply)",
       "surface": "dialog",

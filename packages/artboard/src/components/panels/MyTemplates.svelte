@@ -51,6 +51,7 @@
       bind:value={name}
       placeholder={editor.doc.name}
       aria-label={t('Template name')}
+      data-command="panel.templates.Template name"
       class="name"
     />
     <button
@@ -59,6 +60,7 @@
       title={t('Save this presentation’s design as one of your templates')}
       disabled={!!editor.masterView}
       onclick={save}
+      data-command="panel.templates.Save as template"
       class="save"
     >
       <Icon icon={BookmarkPlus} size={13} />

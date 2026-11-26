@@ -4,17 +4,23 @@
  * docx bytes for the docx path, and docx bytes encoded back in the form asked, with the
  * files the document held before as `previous` so surviving blocks keep their ids.
  */
-import { basename } from 'node:path'
 import {
   docxToGladdoc,
   gladdocToDocx,
   GladdocError,
+  hasNewerMinor,
   packGladdoc,
   unpackGladdoc,
   type GladdocFiles,
 } from '@gladoffice/gladdoc'
 import { readInput } from '../fs'
-import { isPackagePath, packageError, readPackage, writePackage } from '../package-folder'
+import {
+  isPackagePath,
+  packageError,
+  readOnlyPackage,
+  readPackage,
+  writePackage,
+} from '../package-folder'
 import { packageForm, type PackageForm } from '../sniff'
 
 /** A `.gladdoc` read from disk: its form and its entries. */
@@ -67,10 +73,12 @@ export async function writeGladdoc(
   docx: Uint8Array,
   options: { form: PackageForm; previous?: GladdocFiles },
 ): Promise<Record<string, unknown>> {
-  const name = basename(abs.replace(/[\\/]+$/, ''), '.gladdoc')
+  // a file of a newer minor is read-only: a copy goes to another path
+  const existing = readGladdoc(abs)
+  if (existing && hasNewerMinor(existing.files)) throw readOnlyPackage(abs)
   let files: GladdocFiles
   try {
-    files = docxToGladdoc(docx, { previous: options.previous, name })
+    files = docxToGladdoc(docx, { previous: options.previous })
   } catch (err) {
     return codecError(err, abs)
   }

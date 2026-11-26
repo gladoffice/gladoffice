@@ -34,7 +34,7 @@ import {
 import { outputForm } from '../package-folder'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
-import { checkResult } from '../check'
+import { checkResult, type IssueDraft } from '../check'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { batchCounts, batchMode, batchResult, failedBatch, rejectedBatch } from '../batch'
 import { opSuggestion } from '../op-errors'
@@ -134,21 +134,16 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
   // a .gladdoc is checked as a package first (a merge left a conflict marker): those issues
   // come alone, as its docx cannot be read until they are fixed
   const gladdoc = readGladdoc(path)
-  const issues = gladdoc ? checkGladdoc(gladdoc.files) : []
-  if (issues.some((i) => i.severity === 'error'))
-    return checkResult(
-      path,
-      issues.map((i) => ({
-        code: `gladdoc_${i.code}`,
-        level: i.severity,
-        path: `${i.path}${i.line ? `:${i.line}` : ''}`,
-        message: i.message,
-      })),
-      DOCS_CHECKS,
-    )
+  const own: IssueDraft[] = (gladdoc ? checkGladdoc(gladdoc.files) : []).map((i) => ({
+    code: `gladdoc_${i.code}`,
+    level: i.severity,
+    path: `${i.path}${i.line ? `:${i.line}` : ''}`,
+    message: i.message,
+  }))
+  if (own.some((i) => i.level === 'error')) return checkResult(path, own, DOCS_CHECKS)
   const doc = await openDocument(gladdoc ? gladdocDocx(gladdoc, path) : readInput(path))
   try {
-    return checkResult(path, checkDocument(doc), DOCS_CHECKS)
+    return checkResult(path, [...own, ...checkDocument(doc)], DOCS_CHECKS)
   } finally {
     closeDocument(doc)
   }

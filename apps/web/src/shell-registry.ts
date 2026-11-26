@@ -675,6 +675,19 @@ export interface KindBuild {
    * a kind with `likelyAfterOpen`. Written to `editor-preload.json` → `onUse`.
    */
   onUseAfterOpen?: AfterOpenRule[]
+  /**
+   * Worker scripts that code of its opening names but starts only on use (a worker script
+   * is an emitted file, put on every list whose code names it, config/editor-preload.ts):
+   * kept in its offline list and its on-use parts, never in its opening (docs/spec/shell.md,
+   * Idle preload of the main editors). Each a pattern of the worker's file name, with why.
+   */
+  workersOnUse?: WorkerOnUseRule[]
+}
+
+/** a worker script an editor starts on use: the pattern of its file name, and why */
+export interface WorkerOnUseRule {
+  worker: RegExp
+  why: string
 }
 
 /** a lazy part an opened editor fetches while idle: the module path that marks it, and why */
@@ -682,6 +695,23 @@ export interface AfterOpenRule {
   module: RegExp
   why: string
 }
+
+/**
+ * the PowerPoint workers of the artboard editor (`workersOnUse`; packages/pptx-artboard/src/
+ * workers.ts): the PowerPoint capability that names them is in Design's and Slides' openings,
+ * but the save worker starts with the first save of a .pptx and the font worker when an
+ * opened deck has embedded fonts
+ */
+const pptxWorkers: WorkerOnUseRule[] = [
+  {
+    worker: /(?:^|\/)pptxSave\.worker-[^/]+\.js$/,
+    why: 'saves a deck onto its .pptx, from the first save',
+  },
+  {
+    worker: /(?:^|\/)fontDecode\.worker-[^/]+\.js$/,
+    why: "decodes an opened deck's embedded fonts",
+  },
+]
 
 /**
  * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
@@ -791,6 +821,7 @@ export const kindBuild = {
       ...pdfOutput,
     ],
     onUseAfterOpen: artboardOnUse,
+    workersOnUse: pptxWorkers,
   },
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
@@ -819,6 +850,7 @@ export const kindBuild = {
       ...pdfOutput,
     ],
     onUseAfterOpen: artboardOnUse,
+    workersOnUse: pptxWorkers,
   },
   // Code & Text saves plain text, which needs nothing more
   code: {

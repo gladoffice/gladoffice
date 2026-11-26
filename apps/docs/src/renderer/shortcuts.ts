@@ -177,6 +177,8 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   { id: 'field-time', group: 'insert', labelKey: 'ribbonFieldTime', keys: '⌥⇧T' },
   { id: 'nbsp', group: 'insert', labelKey: 'appScNbsp', keys: '⇧⌘␣' },
   { id: 'nb-hyphen', group: 'insert', labelKey: 'appScNbHyphen', keys: '⇧⌘-' },
+  // Word's own: Alt+= on Windows, ⌃= in Word for Mac (docs/spec/equations.md, Typing LaTeX)
+  { id: 'equation', group: 'insert', labelKey: 'appInsertEquation', keys: '⌃=', win: 'Alt+=' },
 
   // ---- Review & tools ----
   { id: 'track-changes', group: 'review', labelKey: 'ribbonTrackChanges', keys: '⇧⌘E' },

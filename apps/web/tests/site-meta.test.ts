@@ -33,8 +33,10 @@ import {
 import { SITE_DICTIONARIES } from '../site'
 import { sitePagePath, type SitePage } from '../src/site-links'
 import {
+  ENVELOPE_SCHEMA_FILES,
   GLAD_SCHEMA_FILES,
   GLADMUSIC_SCHEMA_FILES,
+  envelopeSchemaFile,
   gladSchemaFile,
   jsonLdScript,
   siteJsonLd,
@@ -151,7 +153,7 @@ describe('sitemap', () => {
     const rules = parseStaticHeaders(readFileSync(resolve('public/_headers'), 'utf8'))
     expect(headersForPath(rules, '/llms.txt')['Content-Type']).toBe('text/plain; charset=utf-8')
     expect(headersForPath(rules, '/agents.md')['Content-Type']).toBe('text/markdown; charset=utf-8')
-    for (const file of GLAD_SCHEMA_FILES)
+    for (const file of [...GLAD_SCHEMA_FILES, ...ENVELOPE_SCHEMA_FILES])
       expect(headersForPath(rules, `/${file}`)['Content-Type']).toBe('application/schema+json')
   })
 })
@@ -227,6 +229,28 @@ const opens = async (files: GladFiles) => {
 }
 
 const CAMERA = { azimuth: 0, elevation: 0, distance: 3, fov: 45, target: [0, 0, 0] }
+
+describe('the .gladdoc and .gladsheet JSON Schemas', () => {
+  it('are published as the current schema and one pinned to its version, each with its own address', () => {
+    expect(ENVELOPE_SCHEMA_FILES).toEqual([
+      'schema/gladdoc.json',
+      'schema/gladdoc-1.json',
+      'schema/gladsheet.json',
+      'schema/gladsheet-1.json',
+    ])
+    const files = siteMetaFiles(SITE)
+    for (const file of ENVELOPE_SCHEMA_FILES) {
+      const published = JSON.parse(files[file]!)
+      expect(published.$id).toBe(SITE + file)
+      expect(published).toEqual(envelopeSchemaFile(SITE, file))
+      expect(new Ajv2020({ strict: true }).compile(published)).toBeTypeOf('function')
+    }
+    expect(JSON.parse(files['schema/gladdoc.json']!).properties.format).toEqual({ const: 'gladdoc' })
+    expect(JSON.parse(files['schema/gladsheet-1.json']!).properties.format).toEqual({
+      const: 'gladsheet',
+    })
+  })
+})
 
 describe('.glad JSON Schema', () => {
   const ajv = new Ajv2020({ strict: true, allowUnionTypes: true })

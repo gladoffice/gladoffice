@@ -649,7 +649,7 @@ describe('gladoffice convert docx → md', () => {
     const r = await run(['convert', docx, '--to', 'md', '--out', join(dir, 'out.md'), '--json'])
     expect(r.code).toBe(0)
     const out = readFileSync(join(dir, 'out.md'), 'utf-8')
-    // Word's equation round trip normalizes the LaTeX (mc^2 → m{c}^{2})
+    // Word's equation round trip keeps the LaTeX readable (mc^2, spaces around =)
     expect(out).toMatch(/\$E = m\{?c\}?\^\{?2\}?\$ we get energy/)
     expect(out).toMatch(/\$\$\s*\\frac\{a\}\{b\}\s*= c\s*\$\$/)
     expect(out).toMatch(/\$\\text\{("|&quot;|“)q("|&quot;|”)\}\$ end/)

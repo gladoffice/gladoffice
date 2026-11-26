@@ -19,11 +19,11 @@
     },
     {
       "label": "Type de fichier",
-      "value": "Une archive ZIP contenant le document au format JSON ainsi que ses images, ses fichiers audio et ses vidéos"
+      "value": "Une archive ZIP ou un dossier contenant le document et chaque page au format JSON, ainsi que les images, les fichiers audio et les vidéos"
     },
     {
       "label": "Version",
-      "value": "Schéma 4"
+      "value": "Schéma 6"
     },
     {
       "label": "Spécification",
@@ -42,10 +42,10 @@
       "h2": "Ce qu’il contient",
       "list": [
         {
-          "text": "`document.json` : `schema` (toujours 4), `name`, `width`, `height` et `kind`."
+          "text": "Le fichier `document.json` contient les champs `schema` (6), `name`, `width`, `height`, `kind` et `pages`. Ce dernier donne l’ordre des pages."
         },
         {
-          "text": "`pages` contient les pages, chacune avec son arrière-plan, ses dimensions et ses éléments : texte, images, formes, lignes, groupes, tableaux, graphiques, vidéos, sons, contenus intégrés et contrôles de formulaire."
+          "text": "Le dossier `pages` contient un fichier par page, avec son arrière-plan, ses dimensions et ses éléments : texte, images, formes, lignes, groupes, tableaux, graphiques, vidéos, sons, contenus intégrés et contrôles de formulaire."
         },
         {
           "text": "Les images, vidéos et sons sont stockés dans le dossier `media` du fichier. Chaque élément n’y figure qu’une fois et aucun n’est stocké sous forme de lien vers un autre site. Les polices sont désignées par le nom de leur famille et ne sont pas incorporées."
@@ -126,11 +126,11 @@
     },
     {
       "q": "Puis-je ouvrir un fichier .glad comme une archive ZIP ?",
-      "a": "Oui. N’importe quel outil ZIP permet de voir `document.json` et le dossier `media` qu’il contient. En revanche, GladOffice n’enregistre pas les créations sous une autre extension : renommer un fichier ne le convertit pas."
+      "a": "Oui. N’importe quel outil ZIP permet de voir le fichier `document.json` et les dossiers `pages` et `media` de l’archive. GladOffice n’enregistre toutefois pas une création sous une autre extension : renommer un fichier ne le convertit pas."
     },
     {
       "q": "Puis-je conserver une création .glad dans git ?",
-      "a": "Oui. Enregistrez-la sous forme de dossier ou exécutez `gladoffice design unpack`. Le dossier contient les mêmes fichiers que l’archive ZIP, avec un fichier par image. Dans `document.json`, chaque champ occupe une ligne. Vous pouvez ainsi voir les changements dans git et fusionner les modifications apportées à des pages différentes. La procédure est décrite dans [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
+      "a": "Oui. Enregistrez la création sous forme de dossier ou exécutez `gladoffice design unpack`. Le dossier contient les mêmes fichiers que l’archive ZIP, avec un fichier par page et par image et un champ par ligne pour les données structurées. Git montre ainsi ce qui a changé : déplacer une page ne modifie qu’une ligne et les modifications apportées à des pages différentes peuvent être fusionnées. Voir [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [

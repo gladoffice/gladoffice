@@ -2083,6 +2083,9 @@ export interface TableStyleDisplay {
   band1Fill?: string
   /** even-band row shading (band2Horz) */
   band2Fill?: string
+  /** odd / even row band cell borders (band1Horz / band2Horz w:tcBorders) */
+  band1Borders?: TableBorders
+  band2Borders?: TableBorders
   /** rows per horizontal band (style-level w:tblStyleRowBandSize) */
   rowBandSize?: number
   /** style-level table borders (w:tblPr w:tblBorders); fallback when the document level has none */

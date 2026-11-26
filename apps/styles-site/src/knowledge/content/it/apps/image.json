@@ -174,7 +174,7 @@
           "text": "Safari non ha un codificatore WebP, quindi Salva con nome non propone WebP. Se modifichi un WebP, viene salvato come PNG accanto al file originale."
         },
         {
-          "text": "JPEG XL si apre solo dove il browser lo decodifica, oggi in Safari."
+          "text": "Puoi aprire un’immagine JPEG XL solo se il browser sa decodificarla. Oggi è possibile con le versioni attuali di Safari, Chrome e Firefox."
         },
         {
           "text": "Riempimento con IA e Rimuovi con un clic funzionano sulla scheda grafica tramite WebGPU nei browser che lo supportano. Negli altri usano WebAssembly, che è più lento."

@@ -248,6 +248,7 @@ export const ja = {
   appAcSymbols: '記号：(c) (r) (tm) … 分数と矢印',
   appAcOrdinals: '序数(1st)を上付き文字に',
   appAcCapitalize: '文の先頭文字を大文字にする',
+  appAcLatexMath: '$で囲んだLaTeX（$x^2$）を数式に置換',
   appAcRestore: '既定値に戻す',
   appAcUndoHint: '修正直後にBackspaceを押すと元に戻ります。',
   appAcPasteHeading: '貼り付け',
@@ -456,7 +457,6 @@ export const ja = {
   appInsertEquation: '数式の挿入',
   appLatexPlaceholder: '例: x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}',
   appLatexPreviewHint: 'LaTeXを入力するとプレビューが表示されます',
-  appPreviewUnavailable: 'プレビューを生成できません',
   appInlineEquationToggle: 'インライン数式(カーソル位置に挿入し、文字列と一緒に移動)',
   appInsertNewEquation: 'π 新しい数式の挿入(LaTeX)…',
   appEqCircleArea: '円の面積',
@@ -567,6 +567,8 @@ export const ja = {
   appDocsConverterBadOutput:
     'ドキュメントコンバーターが使用可能な{format}ファイルを返しませんでした。',
   appDocsGladdocInvalid: 'このGladOffice文書を読み込めませんでした。詳細：{details}',
+  appDocsGladdocNewer:
+    'この文書はより新しいバージョンのGladOfficeで作成されたため、読み取り専用で開きました。コピーを保存するには「名前を付けて保存」を選んでください。',
   appCopyErrorDetails: 'GitHubで報告',
   appExportNoPages: 'ページプレビューにエクスポートできるページがありません。',
   appDocsFileTooLarge: 'ファイルが大きすぎて開けません（上限{limit}MB）。',

@@ -191,7 +191,7 @@ it(
       expect(document.activeElement?.getAttribute('data-command')).toBe('image.rotate'),
     )
     const target = document.activeElement!
-    expect(target.classList.contains('gladoffice-command-search-pulse')).toBe(true)
+    expect(target.hasAttribute('data-spotlight')).toBe(true)
     expect(
       view.row.querySelector('.gladoffice-menubar-button')?.getAttribute('aria-expanded'),
     ).toBe('true')
@@ -202,7 +202,7 @@ it(
     view.type('bold')
     view.rows()[0]!.querySelector<HTMLElement>('.gladoffice-command-search-path')!.click()
     await until(() => expect(document.activeElement).toBe(view.bold))
-    expect(view.bold.classList.contains('gladoffice-command-search-pulse')).toBe(true)
+    expect(view.bold.hasAttribute('data-spotlight')).toBe(true)
     expect(view.ran.bold).not.toHaveBeenCalled()
 
     // a File menu row: the File menu opens on it
@@ -389,28 +389,21 @@ it('Control-Command-U opens the search on macOS; Option-Q does not', () => {
 })
 
 it(
-  'the reveal pulses with an accent outline and respects reduced motion',
+  'every shown command is spotlit: a scrim with a cut-out and a ring, over a File menu row too',
   { timeout: 30_000 },
   async () => {
     const view = editor()
     await view.open()
-    const style = [...document.head.querySelectorAll('style')]
-      .map((node) => node.textContent)
-      .join('\n')
-    expect(style).toMatch(
-      /\.gladoffice-command-search-pulse[^{]*\{[^}]*outline: 2px solid var\(--accent\)/,
-    )
-    expect(style).toMatch(
-      /prefers-reduced-motion: reduce\)\s*\{\s*\.gladoffice-command-search-pulse[^{]*\{\s*animation: none/,
-    )
     view.type('bold')
     keyDown(view.field()!, { key: 'Enter' })
-    await until(() =>
-      expect(view.bold.classList.contains('gladoffice-command-search-pulse')).toBe(true),
-    )
-    // the outline goes after about 1.5 s
-    await new Promise((done) => setTimeout(done, 1600))
-    expect(view.bold.classList.contains('gladoffice-command-search-pulse')).toBe(false)
+    await until(() => expect(view.bold.hasAttribute('data-spotlight')).toBe(true))
+    const ring = document.querySelector<HTMLElement>('.gladoffice-spotlight')!
+    expect(ring.getAttribute('popover')).toBe('manual')
+    expect(document.activeElement).toBe(view.bold)
+    // it ends after about 2 s and a fade
+    await new Promise((done) => setTimeout(done, 2400))
+    expect(view.bold.hasAttribute('data-spotlight')).toBe(false)
+    expect(document.querySelector('.gladoffice-spotlight')).toBeNull()
   },
 )
 
@@ -434,7 +427,7 @@ it(
     await until(() => expect(view.ran.bold).toHaveBeenCalledOnce(), WAIT)
     // the control ran with the focus back where the person was working
     expect(focusAtRun).toEqual([text])
-    expect(view.bold.classList.contains('gladoffice-command-search-pulse')).toBe(false)
+    expect(view.bold.hasAttribute('data-spotlight')).toBe(false)
 
     // Shift+Enter on a menu row: the menu and its submenu open and the row's own click runs
     text.focus()
@@ -473,7 +466,7 @@ it(
       () => expect(document.activeElement?.getAttribute('data-command')).toBe('image.crop'),
       WAIT,
     )
-    expect(document.activeElement!.classList.contains('gladoffice-command-search-pulse')).toBe(true)
+    expect(document.activeElement!.hasAttribute('data-spotlight')).toBe(true)
   },
 )
 
@@ -561,7 +554,7 @@ it(
     await until(() =>
       expect(document.activeElement?.getAttribute('data-command')).toBe('file-menu.saveAs'),
     )
-    expect(document.activeElement!.classList.contains('gladoffice-command-search-pulse')).toBe(true)
+    expect(document.activeElement!.hasAttribute('data-spotlight')).toBe(true)
     expect(
       view.row.querySelector('.gladoffice-file-menu-trigger')?.getAttribute('aria-expanded'),
     ).toBe('true')

@@ -48,6 +48,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [responsive-web.md](responsive-web.md)         | Responsive website export: sections to flow, nav, motion (prototype)                                              |
 | [stylepick.md](stylepick.md)                   | Visual styles: catalogue, picker, restyling documents and templates                                               |
 | [i18n.md](i18n.md)                             | Languages, live switching, glossary, translation process                                                          |
+| [equations.md](equations.md)                   | Equations: the LaTeX subset, LaTeX ↔ OMML ↔ MathML, Word’s look, errors, typing $…$ in Docs                       |
 | [fonts.md](fonts.md)                           | Device and GladOffice fonts, one catalogue and picker, embedding                                                  |
 | [font-embedding.md](font-embedding.md)         | Fonts embedded on save: docx, pptx, .gladdoc, .glad, SVG list                                                     |
 | [ai.md](ai.md)                                 | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts                                                 |

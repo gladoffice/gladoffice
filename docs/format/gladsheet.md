@@ -16,7 +16,8 @@ compatibility is promised until then ([README.md](README.md)).
 | Extension       | `.gladsheet` (a ZIP file, or a folder conventionally named `<name>.gladsheet`) |
 | Media type      | `application/vnd.gladoffice.spreadsheet+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
-| Version field   | `"schema": 1` in `workbook.json` |
+| Version field   | `"schema": 1` and an optional `"minor"` in `workbook.json` (this version: schema 1, minor 0) |
+| JSON Schema     | [gladoffice.com/schema/gladsheet.json](https://gladoffice.com/schema/gladsheet.json) (this version, pinned: [gladsheet-1.json](https://gladoffice.com/schema/gladsheet-1.json)) |
 | Reader, writer  | `gladsheetToXlsx`, `xlsxToGladsheet` (`packages/gladsheet/src/decode.ts`, `encode.ts`) |
 | The two forms   | `packGladsheet`, `unpackGladsheet`, `isGladsheetZip` (`packages/gladsheet/src/container.ts`) |
 | Checker         | `checkGladsheet` (`packages/gladsheet/src/check.ts`) |
@@ -67,8 +68,12 @@ entry and 512 MiB in all.
 files. Reading either gives the same entries. A writer writes only the files that changed and
 removes the entries the new workbook no longer has; it never touches dot-files such as `.git`.
 
-**Text.** Every text entry is UTF-8 with LF line ends and no byte order mark. The same
-workbook always gives the same bytes: nothing of the save (no time, no counter) is stored.
+**Text.** Every text entry is UTF-8 with LF line ends and no byte order mark; a reader accepts
+CRLF. The same workbook always gives the same bytes: nothing of the save (no time, no counter)
+is stored. A folder that a checkout gave CRLF line ends (`core.autocrlf`, `text eol=crlf`) is
+read as it is; a save that changes nothing does not write it again, and a text file that does
+change keeps its CRLF, so the save shows the lines it changed and not every line. To keep LF
+on every machine, see [Keeping a workbook in git](#keeping-a-workbook-in-git).
 
 ## workbook.json
 
@@ -78,8 +83,9 @@ it.
 | Field          | Required | Meaning |
 | -------------- | -------- | ------- |
 | `format`       | yes | `"gladsheet"` |
-| `schema`       | yes | `1` |
-| `name`         | no  | the workbook's name |
+| `schema`       | yes | `1`: the major version |
+| `minor`        | no  | the additions within `schema` the file uses, a whole number (0 when absent); GladOffice writes `0`. A reader that has a lower minor still opens the file, read-only ([Versions and extensions](#versions-and-extensions)) |
+| `name`         | no  | a label for people, set by a program that has one. GladOffice never takes it from the file or folder name (renaming a file or a folder changes no byte of it) and keeps what the file has |
 | `workbookPart` | yes | where the main part lives in the xlsx: `xl/workbook.xml` (its shell is `parts/xl/workbook.xml`) |
 | `defaultStyle` | no  | the style name of the default cell format; a cell in it has no style on its line |
 | `activeSheet`  | no  | the id of the sheet the workbook opens on, when it is not the first |
@@ -226,6 +232,7 @@ An order book after a save that inserted a row, and a summary sheet. `workbook.j
 {
   "format": "gladsheet",
   "schema": 1,
+  "minor": 0,
   "name": "Order book",
   "workbookPart": "xl/workbook.xml",
   "defaultStyle": "be1cb0",
@@ -335,10 +342,19 @@ move after start
 rows zdkhit
 ```
 
+`marks/3zja6m/hz7cbm.txt`:
+
+```mark
+refs after vfpknv
+cell 6bme9k s97ik9 B
+```
+
 - Row 4 (`zdkhit`) was inserted: in `git diff` it is one added row block. The amount formulas
   (`=B@*C@`) and the total (`=SUM(D@-3:D@-1)`, that is `=SUM(D3:D5)` in row 6) did not change.
 - The summary's `=Orders!D6` refers to the total by row number; the save that inserted the row
-  rewrote it, and wrote the `move` mark (below).
+  rewrote it, and wrote the `move` mark and, against that mark, a `refs` mark that names the
+  formula's cell (`cell 6bme9k s97ik9 B`: the Summary sheet, the row `s97ik9`, column B)
+  (below).
 - Three formats, each a file; the bold header and the money format are on the cell lines.
 - `extensions` carries another program's data, kept and written back unchanged.
 
@@ -353,7 +369,9 @@ it on the other all merge cleanly and correctly. Two things a text merge cannot 
    row off.
 2. **One branch moved rows of a sheet, and the other wrote something that points into that
    sheet by row number**: a formula on another sheet, a formula with a far or `$` row, a merged
-   range, a conditional-format or validation range, a defined name.
+   range, a conditional-format or validation range, a defined name. This includes the
+   branch that moved the rows itself: the formulas its save rewrote for the move are right in
+   its own layout, and a row off once the other branch's moves are merged in.
 
 The writer records both in the file, as **layout marks**: small files under
 `marks/<sid>/<id>.txt`, one directory per sheet, a random id each, so two branches add
@@ -372,14 +390,17 @@ different files and git never conflicts on them.
 A save (with the files it replaces) that changes the row number of any row that survives
 (appending below the last row is not a move) removes the sheet's marks and writes one `move`
 mark that names the move mark it replaces. A save that writes a positional reference into a
-sheet it did not move writes one `refs` mark against the sheet's current move mark, folding in
-the `refs` marks with the same `after`. A save of values only writes no mark; a first import
-writes none.
+sheet (a formula it adds or changes, a merged range or `#x` line, a defined name) writes one
+`refs` mark for that sheet: against the sheet's current move mark, folding in the `refs` marks
+with the same `after`, or, when the same save moved the sheet, against the `move` mark it just
+wrote. A save of values only writes no mark; a first import writes none.
 
 **`checkGladsheet`** reads only the files, never git. Two `move` marks of a sheet mean both
 branches moved its rows: a review issue naming the inserted rows (`Orders!4:4`). A `refs` mark
 whose `after` is not the sheet's single current move mark was written against an older row
-layout: a review issue naming each cell (`Summary!B1`), name and line. Marks the check reports
+layout: a review issue naming each cell (`Summary!B1`), name and line. After a merge of two
+branches that both moved the sheet, that is every cell either save wrote into it, so the check
+names the exact formulas that may be a row off and not only the sheet. Marks the check reports
 are kept by later saves until a save is told the person reviewed them; then they collapse into
 one fresh `move after start`.
 
@@ -414,20 +435,53 @@ not survive; encrypted workbooks cannot be read.
 
 ## Versions and extensions
 
-`schema` is 1. A reader refuses a file with a newer schema as a whole ("this workbook was made
-with a newer GladOffice (schema N; this version reads 1)"). A new field always comes with a new
-`schema`. A field of `workbook.json` that schema 1 does not define is refused with its path
-(`unknown field "colour"`); so are a `#sheet` key, a line or a value the grammar does not
-have, with the file and line. The one place for other data is `extensions` in
-`workbook.json`: an object GladOffice keeps verbatim, writes back when it saves and never
-reads.
+`schema` is the major version and `minor` counts the additions within it. This version is
+schema 1, minor 0; a file without `minor` is minor 0. The rule is the one all the formats
+share ([README.md](README.md)):
+
+- **A higher `schema`** is refused as a whole ("this workbook was made with a newer GladOffice
+  (schema N; this version reads 1)"), so a file is never opened with what the reader does not
+  know dropped and then saved back without it. A change to the text grammar or to what a field
+  means is a new `schema`.
+- **The same `schema` and a higher `minor`** opens. The reader ignores the fields of
+  `workbook.json` that it does not know, and `checkGladsheet` says so with a `newer-minor`
+  warning ("made by a newer GladOffice …"). The file is read-only until Save As: Sheets shows
+  the notice and its Save writes nothing over the file; Save As writes a copy at the reader's
+  minor, without what the reader ignored; the command line refuses to write over it (`sheet
+  apply` without `--out`, `convert … --force`, `gladsheet check --reviewed`). A minor adds only
+  fields to `workbook.json` and new entries; the `.gst` text and every other entry mean the
+  same at every minor.
+- **At the reader's own minor or lower**, a field of `workbook.json` that this version does
+  not define is refused with its path (`unknown field "colour"`). So are a `#sheet` key, a
+  line or a value the grammar does not have, with the file and line, at every minor.
+
+The one place for other data is `extensions` in `workbook.json`: an object GladOffice keeps
+verbatim, writes back when it saves and never reads.
+
+The JSON Schema of `workbook.json`,
+[gladoffice.com/schema/gladsheet.json](https://gladoffice.com/schema/gladsheet.json), is
+generated from the reader's own table (`packages/gladsheet/src/schema.ts`). It describes the
+fields of this version's minor: it rejects what the reader refuses, and a field a newer minor
+added.
 
 ## Keeping a workbook in git
 
 Save the workbook as a `.gladsheet` folder (Sheets: Save as, "GladOffice Spreadsheet Folder";
 the command line: `gladoffice convert book.xlsx book.gladsheet --folder`) inside a repository
-and commit it as any other files. No merge driver, attributes or git configuration are
-needed. After a merge:
+and commit it as any other files. No merge driver or git configuration is needed. Nothing
+about the file depends on its name (`workbook.json` has no name taken from the file or
+folder), so renaming a `.gladsheet` folder is a rename in git and nothing else.
+
+Keep the text files LF on every machine with a `.gitattributes` in the repository
+(`text=auto` leaves the pictures and any other binary alone):
+
+```gitattributes
+**/*.gladsheet/** text=auto eol=lf
+```
+
+A reader accepts CRLF, and a save into a folder that has CRLF keeps it (see Text), but with
+the attribute a checkout on Windows never changes the line ends in the first place. After a
+merge:
 
 - A conflict leaves markers in a `.gst`, `names.txt` or another text file; the reader refuses
   the file with the file and line. Resolve it in the lines (a cell line is one cell, a row
@@ -461,6 +515,7 @@ calculate needs the values.
   | `xml` | error | an XML entry that is not well-formed |
   | `duplicate-id` | warning | a row id used twice in a sheet |
   | `sheet-order` | warning | two sheets with the same `order` |
+  | `newer-minor` | warning | a `minor` newer than the reader's: unknown fields are ignored and the file is read-only |
   | `rows-moved` | review | both branches moved rows of a sheet |
   | `stale-refs` | review | references written against an older row layout |
 

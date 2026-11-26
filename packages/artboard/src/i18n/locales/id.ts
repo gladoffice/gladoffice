@@ -1528,8 +1528,6 @@ export default {
   'The AI reply had no HTML file.': 'Balasan AI tidak berisi file HTML.',
   Gray: 'Abu-abu',
   'Dark red': 'Merah tua',
-  'This formula cannot be read. Check the LaTeX.':
-    'Rumus ini tidak dapat dibaca. Periksa LaTeX-nya.',
   'Could not draw the equation': 'Tidak dapat menggambar persamaan',
   Hue: 'Rona',
   'Saturation {s}%, brightness {v}%': 'Saturasi {s}%, kecerahan {v}%',
@@ -2894,7 +2892,7 @@ export default {
   'Choose from image library': 'Pilih dari pustaka gambar',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Turunkan volume latar saat ada yang bicara',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': '{count} klip dipilih',
   'Duck (dB)': 'Pengurangan volume (dB)',
   'Attack (ms)': 'Waktu penurunan volume (ms)',
   'Release (ms)': 'Waktu pemulihan (ms)',

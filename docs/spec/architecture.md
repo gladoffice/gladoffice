@@ -1837,6 +1837,14 @@ the picture site`, `a picture's name gives its picture site`).
     types and ranges of the optional ones as the reader accepts them. The reader stays more
     lenient (it resets or drops a malformed optional value and the design check names it;
     editors/design.md, Resets are named).
+  - **The `.gladdoc` and `.gladsheet` JSON Schemas** of the envelopes (`document.json`,
+    `workbook.json`): `schema/gladdoc.json`, `schema/gladdoc-1.json`, `schema/gladsheet.json`,
+    `schema/gladsheet-1.json` (`application/schema+json`, JSON Schema 2020-12), generated at build time
+    by `gladdocSchema()` and `gladsheetSchema()` (`packages/gladdoc/src/schema.ts`,
+    `packages/gladsheet/src/schema.ts`, from the tables in each package's `fields.ts`, which has no
+    imports so the site build can load it). They describe the fields of the reader's minor: a field
+    a newer minor added is rejected by the schema and still opens, read-only
+    (docs/spec/gladdoc.md, one forward-compatibility rule).
   - **JSON-LD** in the home page's head (`index.html` only; the app has one address for
     every language): a `WebApplication` with name, url, description,
     `applicationCategory: BusinessApplication`, `operatingSystem: "Any (web browser)"`, a

@@ -1,10 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
+import { latexToOmml } from '@gladoffice/math-latex/parse'
 import {
   applySectionSettings,
   buildChartWorkbookXlsxBase64,
   generateTableModelXml,
-  latexToOmml,
   nextNoteId,
   ommlToLatex,
   parseDocx,

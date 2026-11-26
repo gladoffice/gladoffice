@@ -174,7 +174,7 @@
           "text": "Safari没有WebP编码器，因此“另存为”不提供WebP选项。在Safari中编辑过的WebP会在原文件旁另存为PNG。"
         },
         {
-          "text": "JPEG XL仅可在具备解码能力的浏览器中打开，目前是Safari。"
+          "text": "只有浏览器能解码JPEG XL时，才能打开这种图片。目前支持的浏览器有新版Safari、Chrome和Firefox。"
         },
         {
           "text": "浏览器支持WebGPU时，AI填充和一键去背景会在显卡上运行；不支持时改用WebAssembly，速度较慢。"

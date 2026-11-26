@@ -448,6 +448,8 @@ export const zh = {
   appOpenFailed: '无法打开工作簿。',
   appCsvCut: '仅打开了此文件的一部分：每个工作表最多容纳1,048,576行和16,384列。',
   appGladsheetInvalid: '无法读取此GladOffice工作簿：{details}',
+  appGladsheetNewer:
+    '此工作簿由较新版本的GladOffice创建，已在只读模式下打开。请选择“另存为”保存副本。',
   appGladsheetReview:
     '此工作簿已通过git合并。请检查以下行和公式：{cells}。保存工作簿后，这些项目将标记为已检查。',
   appGladsheetReviewMore: '{cells}及其他{n}处',

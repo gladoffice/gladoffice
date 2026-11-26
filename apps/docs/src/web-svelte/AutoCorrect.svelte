@@ -33,6 +33,7 @@
     symbols: 'appAcSymbols',
     ordinals: 'appAcOrdinals',
     capitalize: 'appAcCapitalize',
+    latexMath: 'appAcLatexMath',
   }
   function toggle(rule: AutocorrectRule, on: boolean) {
     setAutocorrectPref(rule, on)

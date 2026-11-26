@@ -53,6 +53,24 @@ export function stableJson(v: unknown, ind = ''): string {
 /** `media/<first 16 hex digits of the SHA-256>.<ext>`: the `.glad` rule for binaries */
 export const MEDIA_ENTRY = /^media\/([0-9a-f]{16})\.[a-z0-9]{1,10}$/
 
+/**
+ * The entries with CRLF line ends read as LF in every entry `isText` names: a checkout with
+ * `core.autocrlf`, or an editor, may convert the text files of a folder (docs/format, Keeping
+ * it in git). The same map when nothing has CRLF.
+ */
+export function lfEntries(
+  files: Map<string, Uint8Array>,
+  isText: (name: string) => boolean,
+): Map<string, Uint8Array> {
+  let out: Map<string, Uint8Array> | undefined
+  for (const [name, data] of files) {
+    if (!isText(name) || !data.includes(13)) continue
+    out ??= new Map(files)
+    out.set(name, enc(dec(data).replace(/\r\n/g, '\n')))
+  }
+  return out ?? files
+}
+
 /** the media entry name of `data` */
 export const mediaName = (data: Uint8Array, ext: string): string =>
   `media/${sha256(data).slice(0, 16)}.${ext}`

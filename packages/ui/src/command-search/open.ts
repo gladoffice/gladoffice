@@ -7,6 +7,7 @@ import { format, isLang } from '@gladoffice/i18n'
 import { installPopoverDismiss } from '../popover-dismiss'
 import { dropdownOf } from '../menu-position'
 import { scrollIntoViewGently } from '../scroll-into-view'
+import { spotlight } from '../spotlight'
 import { stylesOnce } from '../styles-once'
 import css from './command-search.css?inline'
 import CommandSearch from './CommandSearch.svelte'
@@ -188,24 +189,29 @@ async function revealShared(group: Element, id: string): Promise<Element | null>
   return quick ?? revealFileMenuRow(group, shownRow(id))
 }
 
-const PULSE = 'gladoffice-command-search-pulse'
-
 /**
- * Brings a revealed control into view, gives it the focus and pulses it for about 1.5 s
- * (a steady outline with reduced motion, command-search.css). Waits a frame first, so a menu
+ * Brings a revealed control into view, gives it the focus and spotlights it for about 2 s
+ * (spotlight.ts; docs/spec/command-search.md, The spotlight). Waits a frame first, so a menu
  * that has just opened has placed itself and moved its own focus.
  */
 export async function highlight(element: Element): Promise<void> {
   await frame()
   const target = element as HTMLElement
+  // a panel or sheet that has just opened may still slide in or grow as its parts load: the
+  // target is scrolled to once its place holds still (three frames, at most about 0.6 s)
+  let last = ''
+  for (let still = 0, tries = 0; still < 3 && tries < 40; tries++) {
+    const box = target.getBoundingClientRect()
+    const now = `${box.left},${box.top},${box.width},${box.height}`
+    still = now === last ? still + 1 : 0
+    last = now
+    await frame()
+  }
   scrollIntoViewGently(target, { block: 'nearest', inline: 'nearest' })
   target.focus?.({ preventScroll: true })
-  // a field drawn by its label or button (a colour well) pulses there
+  // a field drawn by its label or button (a colour well) is spotlit there
   const shown = (target.matches('input') && target.closest<HTMLElement>('label, button')) || target
-  shown.classList.remove(PULSE)
-  void shown.offsetWidth
-  shown.classList.add(PULSE)
-  setTimeout(() => shown.classList.remove(PULSE), 1500)
+  spotlight(shown)
 }
 
 let lastNote: HTMLElement | null = null

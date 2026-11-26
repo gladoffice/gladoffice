@@ -1519,7 +1519,6 @@ export default {
   'The AI reply had no HTML file.': 'תגובת ה-AI לא כללה קובץ HTML.',
   Gray: 'אפור',
   'Dark red': 'אדום כהה',
-  'This formula cannot be read. Check the LaTeX.': 'לא ניתן לקרוא את הנוסחה הזו. בדוק את ה-LaTeX.',
   'Could not draw the equation': 'לא ניתן היה לצייר את המשוואה',
   Hue: 'גוון',
   'Saturation {s}%, brightness {v}%': 'רוויה {s}%, בהירות {v}%',
@@ -2801,7 +2800,7 @@ export default {
   'Choose from image library': 'בחירה מספריית התמונות',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'הנמכת צלילי הרקע בזמן דיבור',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': 'נבחרו {count} קטעים',
   'Duck (dB)': 'מידת ההנמכה (dB)',
   'Attack (ms)': 'זמן הנמכה (ms)',
   'Release (ms)': 'זמן חזרה לעוצמה המקורית (ms)',

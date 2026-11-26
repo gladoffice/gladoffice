@@ -22,6 +22,8 @@ interface OpenedGladsheet {
   xlsx: Uint8Array
   /** the cells, rows and names of the check's review issues (`Summary!B2`), each once */
   review: string[]
+  /** a newer GladOffice made it (same schema, higher minor): read-only until Save As */
+  newer: boolean
 }
 
 /**
@@ -37,7 +39,11 @@ export function openGladsheet(bytes: Uint8Array): OpenedGladsheet {
     const review = issues
       .filter((issue) => issue.severity === 'review')
       .flatMap((issue) => (issue.cells?.length ? issue.cells : issue.sheet ? [issue.sheet] : []))
-    return { xlsx: gladsheetToXlsx(files), review: [...new Set(review)] }
+    return {
+      xlsx: gladsheetToXlsx(files),
+      review: [...new Set(review)],
+      newer: issues.some((issue) => issue.code === 'newer-minor'),
+    }
   } catch (error) {
     throw worded(error)
   }
@@ -55,7 +61,10 @@ export function encodeGladsheet(
 ): Uint8Array {
   try {
     return packGladsheet(
-      xlsxToGladsheet(xlsx, { ...(previous ? { previous: unpackGladsheet(previous) } : {}), reviewed }),
+      xlsxToGladsheet(xlsx, {
+        ...(previous ? { previous: unpackGladsheet(previous) } : {}),
+        reviewed,
+      }),
     )
   } catch (error) {
     throw worded(error)

@@ -238,6 +238,7 @@ export const es = {
   appAcSymbols: 'Símbolos: (c) (r) (tm) … fracciones y flechas',
   appAcOrdinals: 'Ordinales (1st) en superíndice',
   appAcCapitalize: 'Poner en mayúscula la primera letra de una oración',
+  appAcLatexMath: 'Reemplazar el código LaTeX entre signos $ ($x^2$) por una ecuación',
   appAcRestore: 'Restaurar valores predeterminados',
   appAcUndoHint: 'Pulsa Retroceso justo después de una corrección para deshacerla.',
   appAcPasteHeading: 'Pegar',
@@ -440,7 +441,6 @@ export const es = {
   appInsertEquation: 'Insertar ecuación',
   appLatexPlaceholder: 'p. ej., x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}',
   appLatexPreviewHint: 'Escribe LaTeX para ver una vista previa',
-  appPreviewUnavailable: 'No se puede generar la vista previa',
   appInlineEquationToggle: 'Ecuación en línea (se inserta en el cursor y fluye con el texto)',
   appInsertNewEquation: 'π Insertar nueva ecuación (LaTeX)…',
   appEqCircleArea: 'Área del círculo',
@@ -548,6 +548,8 @@ export const es = {
   appDocsConverterBadOutput:
     'El convertidor de documentos no devolvió un archivo {format} utilizable.',
   appDocsGladdocInvalid: 'No se pudo leer este documento de GladOffice: {details}',
+  appDocsGladdocNewer:
+    'Documento creado con una versión más reciente de GladOffice. Solo lectura. «Guardar como» permite guardar una copia.',
   appCopyErrorDetails: 'Informar en GitHub',
   appExportNoPages: 'La vista previa de páginas no tiene páginas que exportar.',
   appDocsFileTooLarge: 'El archivo es demasiado grande para abrirlo aquí (límite: {limit} MB).',

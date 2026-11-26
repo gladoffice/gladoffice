@@ -19,11 +19,11 @@
     },
     {
       "label": "파일 종류",
-      "value": "문서를 JSON 형식으로 저장하고 이미지, 오디오, 동영상을 함께 담은 ZIP 패키지"
+      "value": "문서와 각 페이지를 JSON으로 저장하고 이미지, 오디오, 동영상을 함께 담은 ZIP 패키지 또는 폴더"
     },
     {
       "label": "버전",
-      "value": "스키마 4"
+      "value": "스키마 6"
     },
     {
       "label": "규격",
@@ -42,10 +42,10 @@
       "h2": "파일에 들어 있는 내용",
       "list": [
         {
-          "text": "`document.json`: `schema`(항상 4), `name`, `width`, `height`, `kind`."
+          "text": "`document.json`: `schema`(6), `name`, `width`, `height`, `kind`, 그리고 페이지 순서를 나타내는 `pages`."
         },
         {
-          "text": "`pages`의 각 페이지에는 배경, 크기, 요소가 들어 있습니다. 요소에는 텍스트, 이미지, 도형, 선, 그룹, 표, 차트, 동영상, 오디오, 삽입 콘텐츠, 양식 컨트롤이 있습니다."
+          "text": "`pages` 폴더에는 페이지마다 파일이 하나씩 있습니다. 각 파일에는 페이지의 배경과 크기, 텍스트, 이미지, 도형, 선, 그룹, 표, 차트, 동영상, 오디오, 삽입 콘텐츠, 양식 컨트롤 등의 요소가 들어 있습니다."
         },
         {
           "text": "이미지, 동영상, 오디오는 파일의 `media` 폴더에 항목마다 한 번만 저장되며, 다른 사이트의 링크로 저장되는 일은 없습니다. 글꼴은 포함되지 않고 글꼴 패밀리 이름으로 지정됩니다."
@@ -126,11 +126,11 @@
     },
     {
       "q": ".glad 파일을 ZIP으로 열 수 있나요?",
-      "a": "네. 어떤 ZIP 도구를 써도 파일 안의 `document.json`과 `media` 폴더를 볼 수 있습니다. 다만 GladOffice는 다른 확장자로 디자인을 저장하지 않습니다. 이름 변경은 변환이 아니기 때문입니다."
+      "a": "네. 어떤 ZIP 도구로든 안에 있는 `document.json` 파일과 `pages`, `media` 폴더를 볼 수 있습니다. 다만 확장자를 바꾼다고 형식이 변환되지는 않으므로 GladOffice에서는 디자인을 다른 확장자로 저장할 수 없습니다."
     },
     {
       "q": ".glad 디자인을 git으로 관리할 수 있나요?",
-      "a": "네. 디자인을 폴더로 저장하거나 `gladoffice design unpack`을 실행하세요. 폴더에는 ZIP 안에 있던 것과 같은 파일이 들어 있습니다. 그림마다 별도 파일이 있고, `document.json`에는 필드마다 한 줄씩 기록됩니다. 그러면 git으로 무엇이 바뀌었는지 확인하고 서로 다른 페이지를 편집한 내용을 병합할 수 있습니다. 방법은 [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)에서 확인하세요."
+      "a": "네. 폴더로 저장하거나 `gladoffice design unpack`을 실행하세요. 폴더에는 ZIP과 같은 파일이 들어 있습니다. 페이지와 그림은 각각 별도 파일로 저장되며 필드는 한 줄에 하나씩 기록됩니다. 그래서 Git에서 변경 사항을 볼 수 있고, 페이지를 옮겨도 한 줄만 바뀌며, 서로 다른 페이지의 작업을 병합할 수 있습니다. 자세한 방법은 [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)를 참고하세요."
     }
   ],
   "related": [

@@ -2,7 +2,8 @@
 // Insert > Equation renders the typed LaTeX as MathML with {@html}: markup in the
 // input must arrive escaped.
 import { expect, it } from 'vitest'
-import { latexToOmml, ommlToMathML } from '@gladoffice/docx-engine/math'
+import { ommlToMathML } from '@gladoffice/math-latex'
+import { latexToOmml } from '@gladoffice/math-latex/parse'
 
 it('typed LaTeX never reaches the equation preview as markup', () => {
   for (const latex of [

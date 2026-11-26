@@ -19,11 +19,11 @@
     },
     {
       "label": "Loại tệp",
-      "value": "Gói ZIP chứa tài liệu ở định dạng JSON cùng hình ảnh, âm thanh và video của tài liệu"
+      "value": "Gói ZIP hoặc thư mục chứa tài liệu và từng trang ở dạng JSON, cùng hình ảnh, âm thanh và video"
     },
     {
       "label": "Phiên bản",
-      "value": "Lược đồ 4"
+      "value": "Lược đồ 6"
     },
     {
       "label": "Đặc tả",
@@ -42,10 +42,10 @@
       "h2": "Bên trong có gì?",
       "list": [
         {
-          "text": "`document.json` chứa `schema` (luôn là 4), `name`, `width`, `height` và `kind`."
+          "text": "`document.json` chứa `schema` (6), `name`, `width`, `height`, `kind` và `pages`, danh sách xác định thứ tự các trang."
         },
         {
-          "text": "`pages` chứa các trang. Mỗi trang có nền, kích thước và các phần tử riêng: văn bản, hình ảnh, hình dạng, đường, nhóm, bảng, biểu đồ, video, âm thanh, nội dung nhúng và điều khiển biểu mẫu."
+          "text": "Mỗi trang là một tệp trong thư mục `pages`, có nền, kích thước và các phần tử riêng: văn bản, hình ảnh, hình dạng, đường, nhóm, bảng, biểu đồ, video, âm thanh, nội dung nhúng và các điều khiển biểu mẫu."
         },
         {
           "text": "Hình ảnh, video và âm thanh nằm trong thư mục `media` của tệp. Mỗi mục chỉ được lưu một lần, không bao giờ dưới dạng liên kết đến trang web khác. Phông chữ được ghi bằng tên họ phông chứ không nhúng vào tệp."
@@ -126,11 +126,11 @@
     },
     {
       "q": "Tôi có thể mở tệp .glad dưới dạng ZIP không?",
-      "a": "Có. Bất kỳ công cụ ZIP nào cũng hiển thị `document.json` và thư mục `media` bên trong. Tuy nhiên, GladOffice không lưu thiết kế với phần mở rộng khác, vì đổi tên tệp không phải là chuyển đổi định dạng."
+      "a": "Có. Bất kỳ công cụ ZIP nào cũng cho bạn thấy tệp `document.json` và hai thư mục `pages`, `media` bên trong. GladOffice không lưu thiết kế với phần mở rộng khác, vì đổi tên tệp không phải là chuyển đổi định dạng."
     },
     {
       "q": "Tôi có thể lưu thiết kế .glad trong git không?",
-      "a": "Có. Hãy lưu thiết kế dưới dạng thư mục hoặc chạy `gladoffice design unpack`. Thư mục chứa các tệp giống như trong gói ZIP: mỗi ảnh là một tệp riêng, còn `document.json` có mỗi trường trên một dòng. Nhờ đó, git cho bạn thấy những gì đã thay đổi và hợp nhất các chỉnh sửa trên những trang khác nhau. Xem hướng dẫn tại [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
+      "a": "Có. Hãy lưu thiết kế dưới dạng thư mục hoặc chạy `gladoffice design unpack`. Thư mục chứa đúng các tệp như trong gói ZIP: mỗi trang và mỗi ảnh là một tệp riêng, dữ liệu được ghi mỗi trường một dòng. Nhờ vậy, Git hiển thị những gì đã thay đổi: di chuyển một trang chỉ làm thay đổi một dòng và bạn có thể hợp nhất các chỉnh sửa trên những trang khác nhau. Xem hướng dẫn tại [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [

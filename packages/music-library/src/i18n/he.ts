@@ -32,7 +32,7 @@ export default {
   styles: 'סגנונות',
   allMusic: 'כל המוזיקה',
   collection_classical: 'יצירות מופת קלאסיות',
-  'collection_video-score': 'Video scores',
+  'collection_video-score': 'פסקולים לסרטונים',
   'style_classical:baroque': 'בארוק (בערך 1600–1750)',
   'style_classical:classical-era': 'התקופה הקלאסית (בערך 1750–1820)',
   'style_classical:romantic': 'התקופה הרומנטית (בערך 1820–1910)',

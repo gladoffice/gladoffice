@@ -19,11 +19,11 @@
     },
     {
       "label": "Jenis berkas",
-      "value": "Paket ZIP yang berisi dokumen dalam format JSON beserta gambar, audio, dan videonya"
+      "value": "Paket ZIP atau folder yang berisi dokumen dan tiap halaman dalam format JSON, beserta gambar, audio, dan videonya"
     },
     {
       "label": "Versi",
-      "value": "Skema 4"
+      "value": "Skema 6"
     },
     {
       "label": "Spesifikasi",
@@ -42,10 +42,10 @@
       "h2": "Isi berkas",
       "list": [
         {
-          "text": "`document.json` memuat `schema` (selalu 4), `name`, `width`, `height`, dan `kind`."
+          "text": "`document.json` memuat `schema` (6), `name`, `width`, `height`, `kind`, dan `pages` yang menentukan urutan halaman."
         },
         {
-          "text": "`pages` berisi halaman. Setiap halaman memiliki latar belakang, ukuran, dan elemen sendiri: teks, gambar, bentuk, garis, grup, tabel, bagan, video, audio, konten sematan, dan kontrol formulir."
+          "text": "Di folder `pages`, tiap halaman memiliki berkas sendiri yang memuat latar belakang, ukuran, dan elemennya: teks, gambar, bentuk, garis, grup, tabel, bagan, video dan audio, konten sematan, serta kontrol formulir."
         },
         {
           "text": "Gambar, video, dan audio tersimpan di folder `media` di dalam berkas. Masing-masing hanya disimpan sekali dan tidak pernah disimpan sebagai tautan ke situs lain. Font dicatat dengan nama keluarga font, bukan disematkan."
@@ -126,11 +126,11 @@
     },
     {
       "q": "Bisakah saya membuka berkas .glad sebagai ZIP?",
-      "a": "Bisa. Alat ZIP apa pun akan menampilkan `document.json` dan folder `media` di dalam berkas. Namun, GladOffice tidak akan menyimpan desain dengan ekstensi lain karena mengganti nama berkas tidak mengonversi formatnya."
+      "a": "Bisa. Alat ZIP apa pun dapat menampilkan `document.json` serta folder `pages` dan `media` di dalamnya. Namun, GladOffice tidak akan menyimpan desain dengan ekstensi lain karena mengganti nama berkas tidak mengubah formatnya."
     },
     {
       "q": "Bisakah saya menyimpan desain .glad di git?",
-      "a": "Bisa. Simpan desain sebagai folder atau jalankan `gladoffice design unpack`. Isi folder sama dengan isi berkas ZIP. Setiap gambar disimpan sebagai berkas terpisah, dan `document.json` memuat satu bidang per baris. Dengan begitu, git dapat menunjukkan apa yang berubah dan menggabungkan suntingan pada halaman yang berbeda. Caranya dijelaskan di [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
+      "a": "Bisa. Simpan desain sebagai folder atau jalankan `gladoffice design unpack`. Isi folder sama dengan isi ZIP: tiap halaman dan tiap gambar memiliki berkas sendiri, dan tiap bidang ditulis pada baris tersendiri. Git dapat menunjukkan apa yang berubah: memindahkan halaman hanya mengubah satu baris, dan suntingan pada halaman yang berbeda bisa digabungkan. Caranya dijelaskan di [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [

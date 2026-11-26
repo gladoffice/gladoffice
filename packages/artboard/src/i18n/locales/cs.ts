@@ -1527,8 +1527,6 @@ export default {
   'The AI reply had no HTML file.': 'Odpověď AI neobsahovala soubor HTML.',
   Gray: 'Šedá',
   'Dark red': 'Tmavě červená',
-  'This formula cannot be read. Check the LaTeX.':
-    'Tento vzorec nelze přečíst. Zkontrolujte LaTeX.',
   'Could not draw the equation': 'Rovnici se nepodařilo vykreslit',
   Hue: 'Odstín',
   'Saturation {s}%, brightness {v}%': 'Sytost {s} %, jas {v} %',
@@ -2872,7 +2870,7 @@ export default {
   'Choose from image library': 'Vybrat z knihovny obrázků',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Ztlumit podkres při řeči',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': 'Vybrané klipy: {count}',
   'Duck (dB)': 'Ztlumení (dB)',
   'Attack (ms)': 'Doba náběhu (ms)',
   'Release (ms)': 'Doba návratu (ms)',

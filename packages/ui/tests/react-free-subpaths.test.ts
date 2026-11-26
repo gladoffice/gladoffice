@@ -3,7 +3,7 @@
 // subpaths; the root barrel exports React components. Every exported .ts and
 // .svelte subpath, and everything it imports inside this package, must stay
 // clear of React and of the barrel.
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -24,6 +24,8 @@ function specifiers(code: string): string[] {
 function resolveLocal(from: string, spec: string): string {
   // a stylesheet imported as text (`?inline`) is the stylesheet file
   const base = resolve(dirname(from), spec.replace(/\?inline$/, ''))
+  // a rune module (`./x.svelte` for x.svelte.ts)
+  if (base.endsWith('.svelte') && existsSync(`${base}.ts`)) return `${base}.ts`
   return /\.(?:svelte|ts|css)$/.test(base) ? base : `${base}.ts`
 }
 

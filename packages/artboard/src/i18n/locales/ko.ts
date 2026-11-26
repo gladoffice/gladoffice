@@ -1524,8 +1524,6 @@ export default {
   'The AI reply had no HTML file.': 'AI 응답에 HTML 파일이 없습니다.',
   Gray: '회색',
   'Dark red': '진한 빨강',
-  'This formula cannot be read. Check the LaTeX.':
-    '이 수식을 읽을 수 없습니다. LaTeX를 확인하세요.',
   'Could not draw the equation': '수식을 그릴 수 없습니다',
   Hue: '색조',
   'Saturation {s}%, brightness {v}%': '채도 {s}%, 명도 {v}%',
@@ -2858,7 +2856,7 @@ export default {
   'Choose from image library': '이미지 라이브러리에서 선택',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': '음성이 나올 때 배경음 줄이기',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': '클립 {count}개 선택됨',
   'Duck (dB)': '음량 감소 (dB)',
   'Attack (ms)': '어택 (ms)',
   'Release (ms)': '릴리스 (ms)',

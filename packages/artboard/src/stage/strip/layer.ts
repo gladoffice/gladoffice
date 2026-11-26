@@ -7,6 +7,7 @@ import type { Stage, StripStage } from '../../types-stage'
 import type { Track } from '../track'
 import { heroAttrs, layerContent, popTransform, skyMarkup, StripIds } from './render'
 import { layerShift, stripScene, stripShot, type Piece, type StripScene } from './world'
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
 
 const SVG = 'http://www.w3.org/2000/svg'
 const LAYERS = ['far', 'mid', 'near', 'front'] as const
@@ -36,7 +37,10 @@ export function mountStrip(
   const defs = svg()
   defs.style.cssText = 'position:absolute;width:0;height:0'
   const sky = svg()
-  const layers = Object.fromEntries(LAYERS.map((name) => [name, svg()])) as Record<(typeof LAYERS)[number], SVGSVGElement>
+  const layers = Object.fromEntries(LAYERS.map((name) => [name, svg()])) as Record<
+    (typeof LAYERS)[number],
+    SVGSVGElement
+  >
   host.append(root)
 
   let scene: StripScene
@@ -51,15 +55,17 @@ export function mountStrip(
     const ids = new StripIds(prefix)
     const box = `0 0 ${scene.W} ${scene.H}`
     sky.setAttribute('viewBox', box)
-    sky.innerHTML = skyMarkup(scene, ids)
+    sky.innerHTML = trustedHtml(skyMarkup(scene, ids))
     groups = {}
     for (const name of LAYERS) {
       const el = layers[name]
       el.setAttribute('viewBox', box)
-      el.innerHTML = `<g data-layer="${name}">${layerContent(scene, name, ids)}${name === 'near' ? '<image data-hero="" preserveAspectRatio="none"/>' : ''}</g>`
+      el.innerHTML = trustedHtml(
+        `<g data-layer="${name}">${layerContent(scene, name, ids)}${name === 'near' ? '<image data-hero="" preserveAspectRatio="none"/>' : ''}</g>`,
+      )
       groups[name] = el.firstElementChild as SVGGElement
     }
-    defs.innerHTML = `<defs>${ids.defs()}</defs>`
+    defs.innerHTML = trustedHtml(`<defs>${ids.defs()}</defs>`)
     hero = layers.near.querySelector('[data-hero]')
     const byId = new Map(scene.layers.near.filter((p) => p.coin).map((p) => [p.coin!, p]))
     coins = [...layers.near.querySelectorAll<SVGGElement>('[data-coin]')].map((el) => ({
@@ -75,7 +81,10 @@ export function mountStrip(
     lastT = t
     const shot = stripShot(scene, t, dir)
     for (const name of LAYERS)
-      groups[name]!.setAttribute('transform', `translate(${layerShift(name, shot.camX, frame.light)} 0)`)
+      groups[name]!.setAttribute(
+        'transform',
+        `translate(${layerShift(name, shot.camX, frame.light)} 0)`,
+      )
     for (const { el, piece } of coins) {
       const pop = shot.coins[piece.coin!]!
       el.setAttribute('transform', popTransform(piece, pop))

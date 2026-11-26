@@ -6,6 +6,7 @@ import {
   editorHelpers,
   docsPrintParts,
   hiddenData,
+  latexParser,
   lightfieldEdit,
   middleClick,
   opCatalog,
@@ -52,6 +53,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (lightfieldEdit.test(path)) return 'lightfield-edit'
   // PDF's idle part: the font subsetter with the PDFium worker's client (config/shared-helpers.ts)
   if (pdfIdle.test(path)) return 'pdf-idle'
+  // the LaTeX parser, loaded after Docs opens and by the equation dialogs (config/shared-helpers.ts)
+  if (latexParser.test(path)) return 'latex-parser'
   // Inspect document, one chunk on first use (config/shared-helpers.ts)
   if (hiddenData.test(path)) return 'hidden-data'
   // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)

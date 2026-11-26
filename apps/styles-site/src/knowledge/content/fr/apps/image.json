@@ -174,7 +174,7 @@
           "text": "Safari n’a pas d’encodeur WebP. Enregistrer sous ne propose donc pas ce format dans Safari. Si vous modifiez un WebP, il est enregistré en PNG à côté de l’original."
         },
         {
-          "text": "JPEG XL ne s’ouvre que si le navigateur le décode, soit actuellement Safari."
+          "text": "Une image JPEG XL ne s’ouvre que si le navigateur sait la décoder, comme le font les versions actuelles de Safari, Chrome et Firefox."
         },
         {
           "text": "Remplissage par IA et Supprimer en un clic utilisent la carte graphique via WebGPU si le navigateur le prend en charge. Sinon, ils passent par WebAssembly, plus lent."

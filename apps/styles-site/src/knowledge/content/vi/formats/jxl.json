@@ -3,7 +3,7 @@
   "description": "JPEG XL là định dạng ảnh mới, nhỏ hơn JPG và có thể đóng gói lại JPG mà không mất dữ liệu. Xem trình duyệt nào mở được và cách lưu JXL thành JPG hoặc PNG.",
   "h1": "JPEG XL",
   "name": "Ảnh JPEG XL",
-  "lead": "JPEG XL là định dạng ảnh do ủy ban JPEG phát triển để thay thế JPG. Với cùng chất lượng ảnh, tệp nhỏ hơn, nhưng hiện vẫn ít trình duyệt hiển thị được.",
+  "lead": "JPEG XL là định dạng ảnh do ủy ban JPEG phát triển để thay thế JPG. Với cùng chất lượng ảnh, tệp sẽ nhỏ hơn. Các phiên bản hiện tại của Safari, Chrome và Firefox đều hiển thị được ảnh JPEG XL, nhưng nhiều chương trình khác vẫn chưa làm được.",
   "facts": [
     {
       "label": "Phần mở rộng",
@@ -35,17 +35,17 @@
       "h2": "Tệp JPEG XL là gì?",
       "paragraphs": [
         "JPEG XL có thể nén mất dữ liệu cho ảnh chụp hoặc nén không mất dữ liệu cho ảnh chụp màn hình và tranh. Định dạng này hỗ trợ độ trong suốt, ảnh động, dải màu rộng và độ sâu bit cao. Nó cũng có thể đóng gói lại một tệp JPG sẵn có để giảm khoảng một phần năm dung lượng, rồi khôi phục đúng tệp JPG ban đầu.",
-        "Tệp bắt đầu bằng hai byte riêng của định dạng hoặc, nếu chứa siêu dữ liệu, bằng phần đầu của một khối ISO có ghi JXL. Mức hỗ trợ còn tùy trình duyệt: Safari hiển thị được JPEG XL, còn Chrome, Edge và Firefox mặc định không mở được."
+        "Tệp bắt đầu bằng hai byte riêng của định dạng hoặc, nếu có siêu dữ liệu, bằng phần đầu của một khối ISO có ghi JXL. Trên máy tính, Safari hiển thị được JPEG XL từ phiên bản 17, Chrome từ phiên bản 155 và Firefox từ phiên bản 158; nhiều chương trình khác vẫn chưa mở được."
       ]
     },
     {
       "h2": "Ứng dụng Hình ảnh làm gì với JPEG XL?",
       "list": [
         {
-          "text": "Nếu trình duyệt giải mã được JPEG XL, ứng dụng dùng chính bộ giải mã đó để mở tệp. Hiện có thể mở theo cách này trong Safari."
+          "text": "Nếu trình duyệt giải mã được JPEG XL, ứng dụng dùng chính bộ giải mã đó để mở ảnh. Trên máy tính, bạn có thể dùng Safari 17, Chrome 155, Firefox 158 hoặc các phiên bản mới hơn của những trình duyệt này."
         },
         {
-          "text": "Ở trình duyệt khác, tệp không mở được và ứng dụng thông báo: “Trình duyệt này không mở được ảnh JPEG XL. Hãy mở ảnh trong Safari.”"
+          "text": "Nếu trình duyệt không hỗ trợ định dạng này, tệp không mở được và ứng dụng thông báo: “Trình duyệt này không thể mở hình ảnh JPEG XL. Hãy mở hình ảnh bằng phiên bản gần đây của Safari, Chrome hoặc Firefox.”"
         },
         {
           "text": "GladOffice không kèm bộ giải mã JPEG XL riêng nên ứng dụng vẫn gọn nhẹ."
@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Mở JPEG XL trong Safari và lưu dưới dạng JPEG, PNG, AVIF hoặc một định dạng ảnh khác mà các chương trình của bạn đọc được."
+      "text": "Mở JPEG XL trong các phiên bản hiện tại của Safari, Chrome và Firefox rồi lưu thành JPEG, PNG, AVIF hoặc một định dạng ảnh khác mà các chương trình của bạn đọc được."
     }
   ],
   "compare": {
@@ -78,7 +78,7 @@
         "cells": [
           "Nhỏ hơn JPG",
           "Có",
-          "Safari và một số phần mềm xử lý ảnh"
+          "Safari, Chrome, Firefox và một số phần mềm xử lý ảnh"
         ]
       },
       {

@@ -99,4 +99,26 @@ export default {
   'panel.tab.layers':
     'pořadí vrstev, seznam objektů, podokno výběru, skrýt vrstvu, zamknout vrstvu',
   'panel.tab.comments': 'přidat komentář, nový komentář, připomínka, diskuse',
+  'dialog.export.docx': 'word, docx, upravitelný dokument, dokument pro word',
+  'export.gif': 'animovaný gif, obrázek ve smyčce, animace',
+  'export.gladoffice': 'soubor projektu, glad, upravitelný návrh, zdrojový soubor',
+  'export.handouts': 'podklady, snímky s poznámkami, poznámky přednášejícího, word, docx',
+  'export.html': 'webová stránka, web, internetová stránka, html',
+  'export.hyperframes': 'hyperframes, video v html, videokompozice, pro vývojáře',
+  'export.jpeg': 'jpeg, jpg, fotka, komprimovaný obrázek, menší soubor',
+  'export.pdf': 'pdf, vícestránkový dokument, pro tisk, acrobat',
+  'export.png': 'png, obrázek, statický snímek, průhledné pozadí',
+  'export.pptx': 'powerpoint, pptx, snímky, prezentace',
+  'export.remotion': 'remotion, react, videoprojekt, pro vývojáře',
+  'export.svg': 'svg, vektorová kresba, upravitelná grafika, vektory',
+  'export.video': 'video, mp4, webm, film, animace',
+  'file.bulk': 'hromadné vytvoření, hromadná korespondence, varianty z tabulky, csv',
+  'file.export': 'exportovat, stáhnout, uložit jako, převést, publikovat',
+  'file.print': 'tisk, tiskárna, vytisknout na papír, tisk do pdf',
+  'file.resize': 'změnit velikost, rozměry stránky, poměr stran, formát stránky, velikost plátna',
+  'file.saveAsTemplate': 'uložit jako šablonu, moje šablony, znovu použít návrh',
+  'file.siteSettings':
+    'nastavení webu, název stránky, popis, náhledový obrázek, favicon, jazyk, seo',
+  'panel.status.stage':
+    'režim scény, souvislá scéna, pohyb kamery, scéna za snímky, 3d objekty, plošinovka',
 }

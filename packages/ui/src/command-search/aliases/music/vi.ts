@@ -55,4 +55,14 @@ export default {
   'zoom.level': 'mức thu phóng, tỷ lệ thu phóng, độ phóng đại, zoom 100%',
   'zoom.in': 'phóng to, tăng mức thu phóng, xem lớn hơn',
   'zoom.out': 'thu nhỏ, giảm mức thu phóng, xem nhỏ hơn',
+  'music.barMenu.addBarAfter': 'chèn ô nhịp phía sau, thêm ô nhịp bên phải, ô nhịp mới sau ô này',
+  'music.barMenu.addBarBefore':
+    'chèn ô nhịp phía trước, thêm ô nhịp bên trái, ô nhịp mới trước ô này',
+  'music.barMenu.duplicateBar': 'nhân đôi ô nhịp, sao chép ô nhịp, lặp lại ô nhịp',
+  'music.barMenu.editChord': 'sửa hợp âm, đổi ký hiệu hợp âm, thay hợp âm',
+  'music.barMenu.pasteAsNewBars': 'dán thành ô nhịp mới, chèn ô nhịp đã sao chép, dán ô nhịp',
+  'music.panelSheet': 'cài đặt bài nhạc, bảng rãnh, bàn trộn âm, thiết lập bài hát',
+  'music.track.mute': 'tắt tiếng rãnh, tắt âm, không phát rãnh này',
+  'music.track.settings': 'cài đặt rãnh, nhạc cụ, âm lượng, vị trí trái phải, độ vang, hiệu ứng',
+  'music.track.solo': 'chỉ nghe rãnh này, phát riêng, solo, nghe riêng một rãnh',
 }

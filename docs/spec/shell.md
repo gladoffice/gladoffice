@@ -2004,6 +2004,14 @@ is fetched once`.
       unmetered only, low priority, after 10 s idle, paused by user activity (`the idle
 preload fetches the on-use parts of open editors first`, `an editor's on-use files
 are prefetched for offline use and not part of its opening`).
+    - A worker script is an emitted file that the build puts on every list whose code
+      names it. One that an editor starts only on use is listed with its reason
+      (`workersOnUse` in its `kindBuild` entry) and is one of its on-use parts, never part
+      of its opening: the PowerPoint save worker of Slides and Design starts with the first
+      save of a .pptx, and the embedded-font worker when an opened deck has embedded fonts,
+      although the PowerPoint capability that names both is in their openings (2026-11-26:
+      Slides' modelled first open 8,425 → 6,596 ms; `a worker an editor starts on use is
+not part of its opening`, `tools/tests/check-web-build.test.mjs`).
     - Low priority, a few files at a time. Typing, clicking, scrolling or dragging, in
       the shell or in an editor's frame, restarts the 10 s; while it runs no further
       file starts. Opening an editor aborts the speculative fetches its opening does not
@@ -2570,6 +2578,16 @@ the other editor after Discard opens the saved file, not the discarded edit`.
   A PowerPoint file Slides rebuilds (`.pptx`, and a `.ppt` or `.odp` it keeps as
   itself) asks where on its first save, suggesting its own name, unless the tab was
   just reopened on it after a cross-format Save As (Save as type).
+- **A file that must not be saved over** (a `.gladdoc`, `.gladsheet` or `.gladmusic` made by
+  a newer GladOffice: same `schema`, higher `minor`; docs/format) opens read-only until Save As:
+  the editor shows its own notice and calls `EditorContext.onSaveAsFirst()` once as it
+  opens; a frame sends `{ type: 'save-as-first' }`. The shell then makes the tab's first
+  Save a Save As (`saveAsFirst`), under the same condition as a PowerPoint import report:
+  not in a tab just reopened on the file the user picked after a cross-format Save As.
+  Acceptance: `an editor that reports save-as-first makes the first Save a Save As`,
+  `a tab reopened after a cross-format Save As ignores save-as-first`
+  (`apps/web/tests/workspace-save-as.test.ts`), `an editor frame sends save-as-first to
+the shell` (`apps/web/tests/editor-runtime-save-as-first.test.ts`).
 
 ## Linked tabs (owner, 2026-11-11)
 

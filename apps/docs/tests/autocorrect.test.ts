@@ -206,6 +206,78 @@ describe('autocorrect: Backspace reverts the last correction', () => {
   })
 })
 
+describe('autocorrect: LaTeX equations (docs/spec/equations.md, Typing LaTeX in Docs)', () => {
+  const mathNodes = (editor: Editor) => {
+    const found: string[] = []
+    editor.state.doc.descendants((node) => {
+      if (node.type.name === 'docInlineMath') found.push(String(node.attrs.latex))
+    })
+    return found
+  }
+
+  it('typing the closing $ turns $…$ into an inline equation', async () => {
+    const editor = await createEditor()
+    type(editor, 'Area $\\pi r^2$ here')
+    expect(mathNodes(editor)).toEqual(['\\pi r^2'])
+    expect(text(editor)).toBe('Area  here')
+    const omml = firstBlock(editor).child(1).attrs.omml as string
+    expect(omml).toContain('<m:sSup>')
+  })
+
+  it('prices and escaped dollars stay text', async () => {
+    const editor = await createEditor()
+    type(editor, 'It costs $5 and $10, or $5,$ or US$3$ or \\$x$ or $ x$ or $x $.')
+    expect(mathNodes(editor)).toEqual([])
+    expect(text(editor)).toBe('It costs $5 and $10, or $5,$ or US$3$ or \\$x$ or $ x$ or $x $.')
+  })
+
+  it('LaTeX the parser cannot read stays text', async () => {
+    const editor = await createEditor()
+    type(editor, 'see $\\foo{x}$')
+    expect(mathNodes(editor)).toEqual([])
+    expect(text(editor)).toBe('see $\\foo{x}$')
+  })
+
+  it('no equation in code, links or URLs', async () => {
+    const editor = await createEditor()
+    type(editor, 'go to https://example.com/$a$ now')
+    expect(mathNodes(editor)).toEqual([])
+    const coded = await createEditor()
+    coded.commands.setMark('docTextStyle', { font: 'Consolas' })
+    type(coded, 'let $a$')
+    expect(mathNodes(coded), 'code').toEqual([])
+    // a link over the text the $ would close
+    const linked = await createEditor()
+    type(linked, 'see $a')
+    const end = linked.state.selection.from
+    linked
+      .chain()
+      .setTextSelection({ from: end - 2, to: end })
+      .setMark('link', { href: 'https://example.com' })
+      .setTextSelection(end)
+      .run()
+    type(linked, '$')
+    expect(mathNodes(linked), 'link').toEqual([])
+  })
+
+  it('Backspace right after gives back the typed text', async () => {
+    const editor = await createEditor()
+    type(editor, 'x $a^2$')
+    expect(mathNodes(editor)).toEqual(['a^2'])
+    expect(backspace(editor)).toBe(true)
+    expect(mathNodes(editor)).toEqual([])
+    expect(text(editor)).toBe('x $a^2$')
+  })
+
+  it('the rule follows its AutoCorrect switch', async () => {
+    setAutocorrectPref('latexMath', false)
+    const editor = await createEditor()
+    type(editor, '$a^2$')
+    expect(mathNodes(editor)).toEqual([])
+    expect(text(editor)).toBe('$a^2$')
+  })
+})
+
 describe('pruneUnreferencedNumbering', () => {
   it('keeps definitions referenced anywhere in the document (nested too) and drops the rest', () => {
     const pending = {

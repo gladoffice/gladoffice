@@ -1513,7 +1513,6 @@ export default {
   'The AI reply had no HTML file.': 'AI的回复中没有HTML文件。',
   Gray: '灰色',
   'Dark red': '深红色',
-  'This formula cannot be read. Check the LaTeX.': '无法读取此公式。请检查LaTeX。',
   'Could not draw the equation': '无法绘制公式',
   Hue: '色相',
   'Saturation {s}%, brightness {v}%': '饱和度{s}%，亮度{v}%',
@@ -2762,7 +2761,7 @@ export default {
   'Choose from image library': '从图片库选择',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': '有人声时压低背景音',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': '已选中{count}个片段',
   'Duck (dB)': '压低幅度（dB）',
   'Attack (ms)': '启动时间（ms）',
   'Release (ms)': '恢复时间（ms）',

@@ -1521,7 +1521,6 @@ export default {
   'The AI reply had no HTML file.': 'لم يتضمن ردّ الذكاء الاصطناعي ملف HTML.',
   Gray: 'رمادي',
   'Dark red': 'أحمر داكن',
-  'This formula cannot be read. Check the LaTeX.': 'تعذّرت قراءة هذه الصيغة. تحقق من LaTeX.',
   'Could not draw the equation': 'تعذّر رسم المعادلة',
   Hue: 'تدرج اللون',
   'Saturation {s}%, brightness {v}%': 'التشبع {s}%، السطوع {v}%',
@@ -2819,7 +2818,7 @@ export default {
   'Choose from image library': 'اختيار من مكتبة الصور',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'خفض صوت الخلفية عند الكلام',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': 'المقاطع المحددة: {count}',
   'Duck (dB)': 'مقدار الخفض (dB)',
   'Attack (ms)': 'زمن خفض الصوت (ms)',
   'Release (ms)': 'زمن استعادة مستوى الصوت (ms)',

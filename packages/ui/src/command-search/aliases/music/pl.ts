@@ -54,4 +54,15 @@ export default {
   'zoom.level': 'stopień powiększenia, skala widoku, zoom 100%',
   'zoom.in': 'powiększ widok, przybliż, zwiększ powiększenie',
   'zoom.out': 'pomniejsz widok, oddal, zmniejsz powiększenie',
+  'music.barMenu.addBarAfter': 'wstaw takt za bieżącym, nowy takt po prawej, dodaj następny takt',
+  'music.barMenu.addBarBefore':
+    'wstaw takt przed bieżącym, nowy takt po lewej, dodaj poprzedni takt',
+  'music.barMenu.duplicateBar': 'powiel takt, skopiuj takt, powtórz takt',
+  'music.barMenu.editChord': 'zmień akord, edytuj symbol akordu, oznaczenie akordu',
+  'music.barMenu.pasteAsNewBars': 'wklej jako nowe takty, wstaw skopiowane takty, schowek',
+  'music.panelSheet': 'ustawienia utworu, panel ścieżek, mikser',
+  'music.track.mute': 'wycisz ścieżkę, wyłącz dźwięk ścieżki, mute',
+  'music.track.settings':
+    'ustawienia ścieżki, instrument, głośność, panorama, balans, pogłos, efekty',
+  'music.track.solo': 'tylko ta ścieżka, odsłuch solo, odtwórz osobno',
 }

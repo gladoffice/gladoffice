@@ -80,6 +80,7 @@
     "./svelte/component-props": "./src/svelte/component-props.svelte.ts",
     "./svelte/lazy-part": "./src/svelte/lazy-part.svelte.ts",
     "./svelte/reactive-strings": "./src/svelte/reactive-strings.svelte.ts",
+    "./svelte/latex-error": "./src/svelte/latex-error.svelte.ts",
     "./svelte/menu": "./src/svelte/menu.ts",
     "./symbol-fonts": "./src/symbol-fonts.ts",
     "./toast-bus": "./src/toast-bus.ts",
@@ -114,6 +115,7 @@
     }
   },
   "devDependencies": {
+    "@gladoffice/math-latex": "*",
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@types/react": "^19.2.14",
     "jsdom": "^28.1.0",

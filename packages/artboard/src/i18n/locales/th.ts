@@ -1520,7 +1520,6 @@ export default {
   'The AI reply had no HTML file.': 'คำตอบจาก AI ไม่มีไฟล์ HTML',
   Gray: 'สีเทา',
   'Dark red': 'สีแดงเข้ม',
-  'This formula cannot be read. Check the LaTeX.': 'ไม่สามารถอ่านสูตรนี้ได้ ตรวจสอบ LaTeX',
   'Could not draw the equation': 'ไม่สามารถวาดสมการได้',
   Hue: 'เฉดสี',
   'Saturation {s}%, brightness {v}%': 'ความอิ่มตัว {s}% ความสว่าง {v}%',
@@ -2825,7 +2824,7 @@ export default {
   'Choose from image library': 'เลือกจากคลังรูปภาพ',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'ลดเสียงพื้นหลังเมื่อมีเสียงพูด',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': 'เลือกแล้ว {count} คลิป',
   'Duck (dB)': 'ระดับการลดเสียง (dB)',
   'Attack (ms)': 'ระยะเวลาลดเสียง (ms)',
   'Release (ms)': 'ระยะเวลาคืนระดับเสียง (ms)',

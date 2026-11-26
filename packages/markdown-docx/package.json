@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@gladoffice/docx-engine": "*",
+    "@gladoffice/math-latex": "*",
     "@gladoffice/platform": "*",
     "@tiptap/core": "3.31.0",
     "@tiptap/extension-image": "3.31.0",

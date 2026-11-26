@@ -107,6 +107,45 @@ describe('package folders', () => {
     expect([...(await readPackageFolder(dir)).keys()].sort()).toEqual([...second.keys()].sort())
   })
 
+  it('a text file given CRLF line ends by a checkout is left as it is, and one that changes keeps them', async () => {
+    const dir = new MemoryDirectory()
+    const png = strToU8('a\r\nb')
+    const first = files({
+      mimetype: DOC,
+      'document.json': '{\n  "a": 1\n}\n',
+      'text/body.gdt': 'one\ntwo\n',
+    })
+    first.set('media/0123456789abcdef.png', png)
+    await writePackageFolder(dir, first)
+    // git on Windows (core.autocrlf, or text eol=crlf) wrote the text files with CRLF
+    const crlf = (text: string) => strToU8(text.replace(/\n/g, '\r\n'))
+    await dir.write('document.json', crlf('{\n  "a": 1\n}\n'))
+    await (await dir.directory('text')).write('body.gdt', crlf('one\ntwo\n'))
+    dir.reset()
+    // the same package: nothing is written, though the bytes differ in their line ends
+    expect(await writePackageFolder(dir, first)).toEqual({ written: [], removed: [] })
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+    // one line changed: that file is written, still CRLF, and nothing else
+    const next = new Map(first)
+    next.set('text/body.gdt', strToU8('one\ntwo changed\n'))
+    expect(await writePackageFolder(dir, next)).toEqual({ written: ['text/body.gdt'], removed: [] })
+    expect(strFromU8(await (await dir.directory('text')).read('body.gdt'))).toBe(
+      'one\r\ntwo changed\r\n',
+    )
+    expect(strFromU8(await dir.read('document.json'))).toBe('{\r\n  "a": 1\r\n}\r\n')
+    // an LF file stays LF, and a binary entry is written exactly as given
+    const mixed = new Map(next)
+    mixed.set('media/0123456789abcdef.png', strToU8('a\nb'))
+    await writePackageFolder(dir, mixed)
+    expect(strFromU8(await (await dir.directory('media')).read('0123456789abcdef.png'))).toBe('a\nb')
+    const lf = new MemoryDirectory()
+    await writePackageFolder(lf, first)
+    await writePackageFolder(lf, next)
+    expect(strFromU8(await (await lf.directory('text')).read('body.gdt'))).toBe(
+      'one\ntwo changed\n',
+    )
+  })
+
   it('the ZIP form puts mimetype first and stored, and unpacks to the same entries', () => {
     const entries = files({ 'b.txt': 'b', mimetype: DOC, 'a/c.json': '{}' })
     const zip = packPackage(entries)

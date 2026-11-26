@@ -87,7 +87,7 @@
       "h2": "Ograniczenia",
       "list": [
         {
-          "text": "Najwyżej 64 klipy dźwiękowe, każdy do 50 MB."
+          "text": "Dowolna liczba klipów dźwiękowych, każdy o rozmiarze do 50 MB."
         },
         {
           "text": "Trzy stałe tory dźwięku; nie można dodawać torów, zmieniać ich nazw ani kolejności."

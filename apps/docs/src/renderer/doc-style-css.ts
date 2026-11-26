@@ -45,6 +45,7 @@ import {
   darkPageColor,
 } from '@gladoffice/docs-core/editor/dark-page'
 import { fillInk } from '@gladoffice/docs-core/editor/shading-ink'
+import { chainReachesDefault, styleRunDecls } from './doc-style-run-css'
 import { textOutlineDecl } from '@gladoffice/docs-core/editor/text-outline'
 import { textAlignDecl } from '@gladoffice/docs-core/editor/text-effects'
 import {
@@ -853,6 +854,7 @@ export function docStyleCss(parsed: ParsedDocFull): string {
       }
     }
   }
+  const normalDisplay = defaultParaDisplay(parsed)
   for (const info of parsed.styles.values()) {
     const d = info.display
     if (!d) continue
@@ -864,16 +866,9 @@ export function docStyleCss(parsed: ParsedDocFull): string {
       // a defined heading style without w:sz is body-sized, not the built-in 16pt
       decls.push('font-size:inherit')
     }
-    if (d.color === 'auto') decls.push('color:var(--docs-paper-ink)')
-    else if (d.color) {
-      decls.push(`color:#${d.color}`)
-      darkDecls.push(`color:${darkPageColor(d.color)}`)
-    }
-    // explicit off (w:val="0") must out-rule an inherited on from .doc-page defaults
-    if (d.bold) decls.push('font-weight:600')
-    else if (d.bold === false) decls.push('font-weight:400')
-    if (d.italic) decls.push('font-style:italic')
-    else if (d.italic === false) decls.push('font-style:normal')
+    const run = styleRunDecls(parsed.styles, info, d, normalDisplay, parsed.docDefaults)
+    decls.push(...run.decls)
+    darkDecls.push(...run.darkDecls)
     if (d.underline || d.strike) {
       decls.push(
         `text-decoration:${[d.underline && 'underline', d.strike && 'line-through'].filter(Boolean).join(' ')}`,
@@ -1136,16 +1131,4 @@ export function docStyleCss(parsed: ParsedDocFull): string {
   }
   if (darkRules.length > 0) rules.push(`@media screen {\n${darkRules.join('\n')}\n}`)
   return rules.join('\n')
-}
-
-/** the style's w:basedOn chain ends at the default paragraph style (it inherits Normal) */
-function chainReachesDefault(styles: Map<string, StyleInfo>, info: StyleInfo): boolean {
-  const seen = new Set<string>()
-  let cur: StyleInfo | undefined = info
-  while (cur && !seen.has(cur.styleId)) {
-    if (cur.isDefault) return true
-    seen.add(cur.styleId)
-    cur = cur.basedOn ? styles.get(cur.basedOn) : undefined
-  }
-  return false
 }

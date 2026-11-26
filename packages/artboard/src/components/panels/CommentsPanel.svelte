@@ -73,6 +73,7 @@
         placeholder={t('Your name')}
         aria-label={t('Your name')}
         data-comment-author
+        data-command="panel.comments.Your name"
         class="comment-author"
       />
     {/if}
@@ -95,6 +96,7 @@
     <button
       type="button"
       data-comment-post
+      data-command="panel.comments.Post"
       disabled={!text.trim() || !author.trim()}
       onclick={post}
       class="comment-post">{t('Post')}</button

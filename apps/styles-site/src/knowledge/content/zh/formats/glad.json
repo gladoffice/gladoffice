@@ -19,11 +19,11 @@
     },
     {
       "label": "文件类型",
-      "value": "ZIP压缩包，内含JSON格式的文档及其图片、音频和视频"
+      "value": "ZIP压缩包或文件夹：文档和每个页面都以JSON格式保存，图片、音频和视频也一并存放"
     },
     {
       "label": "版本",
-      "value": "结构版本4"
+      "value": "结构版本6"
     },
     {
       "label": "规范",
@@ -42,10 +42,10 @@
       "h2": "文件内部有什么",
       "list": [
         {
-          "text": "`document.json`包含`schema`（始终为4）、`name`、`width`、`height`和`kind`。"
+          "text": "`document.json`包含`schema`（6）、`name`、`width`、`height`、`kind`以及记录页面顺序的`pages`。"
         },
         {
-          "text": "`pages`记录各个页面。每页都有自己的背景、尺寸和元素；元素包括文本、图片、形状、线条、组、表格、图表、视频、音频、嵌入内容和表单控件。"
+          "text": "`pages`文件夹中每页对应一个文件，记录该页的背景、尺寸和元素：文本、图片、形状、线条、组、表格、图表、视频、音频、嵌入内容和表单控件。"
         },
         {
           "text": "图片、视频和音频保存在文件内的`media`文件夹中，每项只存一份，不会存成指向其他网站的链接。字体按字体族名称指定，不嵌入文件。"
@@ -126,11 +126,11 @@
     },
     {
       "q": "可以把.glad文件当作ZIP压缩包打开吗？",
-      "a": "可以。任何ZIP工具都能查看其中的`document.json`和`media`文件夹，但GladOffice不会用其他扩展名保存设计，因为重命名不等于转换。"
+      "a": "可以。任何ZIP工具都能查看其中的`document.json`文件以及`pages`和`media`文件夹，但GladOffice不会用其他扩展名保存设计，因为重命名不等于转换格式。"
     },
     {
       "q": "可以用git管理.glad设计文件吗？",
-      "a": "可以。将设计另存为文件夹，或运行`gladoffice design unpack`。文件夹里的文件与ZIP包里的相同，每张图片都是独立文件，`document.json`里每个字段占一行。这样，git就能显示改动，并合并对不同页面的修改。具体做法见[docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)。"
+      "a": "可以。将设计另存为文件夹，或运行`gladoffice design unpack`。文件夹里的文件和ZIP包中的相同，每个页面、每张图片都是独立文件，数据按每行一个字段写入。这样，Git就能显示具体改动：移动页面只改一行，不同页面上的修改也能合并。具体做法见[docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)。"
     }
   ],
   "related": [

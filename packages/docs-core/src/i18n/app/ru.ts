@@ -236,6 +236,7 @@ export const ru = {
   appAcSymbols: 'Символы: (c) (r) (tm) … дроби и стрелки',
   appAcOrdinals: 'Порядковые (1st) надстрочным знаком',
   appAcCapitalize: 'Делать первые буквы предложений прописными',
+  appAcLatexMath: 'Заменять код LaTeX между знаками $ ($x^2$) формулой',
   appAcRestore: 'Восстановить по умолчанию',
   appAcUndoHint: 'Backspace сразу после замены отменяет её.',
   appAcPasteHeading: 'Вставка',
@@ -438,7 +439,6 @@ export const ru = {
   appInsertEquation: 'Вставить формулу',
   appLatexPlaceholder: 'например, x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}',
   appLatexPreviewHint: 'Введите LaTeX, чтобы увидеть предварительный просмотр',
-  appPreviewUnavailable: 'Не удалось создать предварительный просмотр',
   appInlineEquationToggle:
     'Формула в строке (вставляется у курсора и перемещается вместе с текстом)',
   appInsertNewEquation: 'π Вставить новую формулу (LaTeX)…',
@@ -546,6 +546,8 @@ export const ru = {
   appDocsConversionFailed: 'Не удалось преобразовать документ. Подробности: {details}',
   appDocsConverterBadOutput: 'Конвертер документов не вернул пригодный файл {format}.',
   appDocsGladdocInvalid: 'Не удалось прочитать этот документ GladOffice: {details}',
+  appDocsGladdocNewer:
+    'Документ из более новой версии GladOffice открыт только для чтения. Чтобы сохранить копию, выберите «Сохранить как».',
   appCopyErrorDetails: 'Сообщить в GitHub',
   appExportNoPages: 'В предпросмотре страниц нет страниц для экспорта.',
   appDocsFileTooLarge: 'Файл слишком велик для открытия здесь (не более {limit} МБ).',

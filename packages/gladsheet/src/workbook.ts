@@ -1,16 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // workbook.json: the envelope of a .gladsheet (docs/format/gladsheet.md, workbook.json). Strict:
-// an unknown field is refused with its path, a newer schema is refused; `extensions` is kept
-// verbatim. It holds nothing a save changes, so concurrent saves never conflict on it.
-import { isObj, safePath, stableJson } from '@gladoffice/gladformat'
+// an unknown field is refused with its path, a newer schema is refused, a newer minor of the
+// same schema opens with the fields it does not know ignored (`@gladoffice/gladformat`'s
+// version rule); `extensions` is kept verbatim. It holds nothing a save changes, so concurrent
+// saves never conflict on it.
+import { isObj, readVersion, safePath, stableJson } from '@gladoffice/gladformat'
 import { GladsheetError } from './errors'
+import { GLADSHEET_MINOR, GLADSHEET_SCHEMA, WORKBOOK_FIELDS } from './fields'
 import { ID } from './ids'
 
-export const GLADSHEET_SCHEMA = 1
+export { GLADSHEET_MINOR, GLADSHEET_SCHEMA, WORKBOOK_FIELDS }
 
 interface WorkbookJson {
   format: 'gladsheet'
   schema: number
+  /** the additions within `schema` the file uses; absent is 0 */
+  minor?: number
   /** the workbook's name */
   name?: string
   /** where the main part lives in the xlsx (`xl/workbook.xml`) */
@@ -23,23 +28,18 @@ interface WorkbookJson {
   extensions?: Record<string, unknown>
 }
 
-/** the fields of workbook.json, in the order the writer emits them */
-export const WORKBOOK_FIELDS = [
-  'format',
-  'schema',
-  'name',
-  'workbookPart',
-  'defaultStyle',
-  'activeSheet',
-  'extensions',
-] as const
-
 const PATH = 'workbook.json'
 const fail = (code: 'field' | 'schema', msg: string): never => {
   throw new GladsheetError(code, msg, PATH)
 }
 
-/** Parse and check workbook.json. */
+/** Whether a workbook is of a newer minor than this reader's: it opens read-only. */
+export const isNewerMinor = (w: WorkbookJson): boolean => (w.minor ?? 0) > GLADSHEET_MINOR
+
+/**
+ * Parse and check workbook.json. A file of a newer minor opens with the fields this reader does
+ * not know left out; at its own minor or lower an unknown field is an error with its path.
+ */
 export function readWorkbookJson(text: string): WorkbookJson {
   let v: unknown
   try {
@@ -49,15 +49,12 @@ export function readWorkbookJson(text: string): WorkbookJson {
   }
   if (!isObj(v)) return fail('field', 'not a JSON object')
   if (v.format !== 'gladsheet') fail('field', 'format is not "gladsheet"')
-  if (typeof v.schema !== 'number') fail('field', 'schema is not a number')
-  if ((v.schema as number) > GLADSHEET_SCHEMA)
-    fail(
-      'schema',
-      `this workbook was made with a newer GladOffice (schema ${v.schema}; this version reads ${GLADSHEET_SCHEMA})`,
-    )
-  if (v.schema !== GLADSHEET_SCHEMA) fail('schema', `schema is not ${GLADSHEET_SCHEMA}`)
+  const newer = readVersion(v, { schema: GLADSHEET_SCHEMA, minor: GLADSHEET_MINOR }, 'workbook', fail)
   for (const k of Object.keys(v))
-    if (!(WORKBOOK_FIELDS as readonly string[]).includes(k)) fail('field', `unknown field "${k}"`)
+    if (!(WORKBOOK_FIELDS as readonly string[]).includes(k)) {
+      if (!newer) fail('field', `unknown field "${k}"`)
+      delete v[k]
+    }
   if (v.name !== undefined && typeof v.name !== 'string') fail('field', 'name is not a string')
   if (typeof v.workbookPart !== 'string' || !safePath(v.workbookPart))
     fail('field', 'workbookPart is not a part name')

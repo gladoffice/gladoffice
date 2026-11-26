@@ -230,6 +230,7 @@ export const vi = {
   appAcSymbols: 'Ký hiệu: (c) (r) (tm) … phân số và mũi tên',
   appAcOrdinals: 'Số thứ tự (1st) dùng chỉ số trên',
   appAcCapitalize: 'Viết hoa chữ cái đầu câu',
+  appAcLatexMath: 'Thay mã LaTeX giữa hai dấu $ ($x^2$) bằng phương trình',
   appAcRestore: 'Khôi phục mặc định',
   appAcUndoHint: 'Nhấn Backspace ngay sau khi sửa để hoàn tác sửa đổi đó.',
   appAcPasteHeading: 'Dán',
@@ -432,7 +433,6 @@ export const vi = {
   appInsertEquation: 'Chèn phương trình',
   appLatexPlaceholder: 'ví dụ: x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}',
   appLatexPreviewHint: 'Nhập mã LaTeX để xem trước',
-  appPreviewUnavailable: 'Không thể tạo bản xem trước',
   appInlineEquationToggle:
     'Phương trình cùng dòng (chèn tại vị trí con trỏ, hiển thị cùng văn bản)',
   appInsertNewEquation: 'π Chèn phương trình mới (LaTeX)…',
@@ -538,6 +538,8 @@ export const vi = {
   appDocsConversionFailed: 'Không thể chuyển đổi tài liệu. Chi tiết: {details}',
   appDocsConverterBadOutput: 'Trình chuyển đổi tài liệu không trả về tệp {format} dùng được.',
   appDocsGladdocInvalid: 'Không thể đọc tài liệu GladOffice này: {details}',
+  appDocsGladdocNewer:
+    'Tài liệu từ bản GladOffice mới hơn được mở ở chế độ chỉ đọc. Chọn “Lưu dưới dạng” để lưu bản sao.',
   appCopyErrorDetails: 'Báo lỗi trên GitHub',
   appExportNoPages: 'Bản xem trước trang không có trang nào để xuất.',
   appDocsFileTooLarge: 'Tệp quá lớn để mở ở đây (giới hạn {limit} MB).',

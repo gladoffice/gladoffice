@@ -1536,8 +1536,6 @@ export default {
   'The AI reply had no HTML file.': 'La réponse de l’IA ne contenait aucun fichier HTML.',
   Gray: 'Gris',
   'Dark red': 'Rouge foncé',
-  'This formula cannot be read. Check the LaTeX.':
-    'Cette formule est illisible. Vérifiez le code LaTeX.',
   'Could not draw the equation': 'Impossible de dessiner l’équation',
   Hue: 'Teinte',
   'Saturation {s}%, brightness {v}%': 'Saturation {s} %, luminosité {v} %',
@@ -2921,7 +2919,7 @@ export default {
   'Choose from image library': 'Choisir dans la bibliothèque d’images',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Atténuer le fond sonore pendant la parole',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': '{count} clips sélectionnés',
   'Duck (dB)': 'Atténuation (dB)',
   'Attack (ms)': 'Attaque (ms)',
   'Release (ms)': 'Relâchement (ms)',

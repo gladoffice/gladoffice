@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { decodeEntities } from './parse-xml-text'
 import { escapeXmlText } from './xml-utils'
 
@@ -11,8 +13,13 @@ import { escapeXmlText } from './xml-utils'
  *   hyperlinks, images, and fields are all preserved)
  * - Changed paragraphs get a minimal w:t replacement: only the w:t outside the common
  *   prefix/suffix are rewritten, other run bytes stay untouched
- * - If the paragraph count changed, or a changed paragraph has no w:t to anchor to,
- *   returns null and the caller falls back to rebuilding the whole entry
+ * - If the paragraph count changed, the new paragraphs are matched to the old ones in
+ *   order (equal texts first, the rest pairwise; the first stays the first): matched ones
+ *   are kept or patched as above, a new one without a match is a plain paragraph, so a
+ *   citation field in an untouched paragraph survives (docs-citation-fields.md, Notes)
+ * - If a changed paragraph has no w:t to anchor to (same count), or the entry holds
+ *   more than paragraphs (a table) while the count changed, returns null and the
+ *   caller falls back to rebuilding the whole entry
  *
  * stripFirstParaLeadingSpace: footnote/endnote first paragraphs start with a
  * self-reference mark + space run, which the plain-text model drops; when enabled,
@@ -32,7 +39,10 @@ export function patchParagraphTexts(
   )
   if (oldParaTexts.join('\n') === newText) return entryXml
   const newParaTexts = newText.split('\n')
-  if (newParaTexts.length !== paras.length) return null
+  if (newParaTexts.length !== paras.length) {
+    const out = realignParagraphs(entryXml, paras, oldParaTexts, newParaTexts, opts)
+    return out !== null && textsOf(out, opts).join('\n') === newText ? out : null
+  }
 
   let out = ''
   let cursor = 0
@@ -52,12 +62,72 @@ export function patchParagraphTexts(
   out += entryXml.slice(cursor)
 
   // Self-check: re-extracted text must match the target, otherwise abandon the surgical patch
-  const check = paragraphSlices(out).map((p, i) =>
+  return textsOf(out, opts).join('\n') === newText ? out : null
+}
+
+function textsOf(xml: string, opts: { stripFirstParaLeadingSpace?: boolean }): string[] {
+  return paragraphSlices(xml).map((p, i) =>
     i === 0 && opts.stripFirstParaLeadingSpace
       ? decodedTextOf(p.xml).replace(/^\s+/, '')
       : decodedTextOf(p.xml),
   )
-  return check.join('\n') === newText ? out : null
+}
+
+/**
+ * The entry with `newTexts` as its paragraphs when their number changed: the first new
+ * paragraph is the old first one (it carries the note's reference mark), the rest are
+ * matched in order (the longest run of equal texts, the paragraphs between paired off).
+ */
+function realignParagraphs(
+  entryXml: string,
+  paras: ParaSlice[],
+  oldTexts: string[],
+  newTexts: string[],
+  opts: { stripFirstParaLeadingSpace?: boolean },
+): string | null {
+  // only paragraphs (and white space) between the first and the last: no table to lose
+  for (let i = 1; i < paras.length; i++)
+    if (entryXml.slice(paras[i - 1].end, paras[i].start).trim()) return null
+  const n = oldTexts.length
+  const m = newTexts.length
+  // longest common subsequence of equal texts over old[1..] and new[1..]
+  const lcs = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0))
+  for (let i = n - 1; i >= 1; i--)
+    for (let j = m - 1; j >= 1; j--)
+      lcs[i][j] =
+        oldTexts[i] === newTexts[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1])
+  const matches: Array<[number, number]> = [[0, 0]]
+  for (let i = 1, j = 1; i < n && j < m; ) {
+    if (oldTexts[i] === newTexts[j]) matches.push([i++, j++])
+    else if (lcs[i + 1][j] >= lcs[i][j + 1]) i++
+    else j++
+  }
+  matches.push([n, m])
+  const source = new Array<number>(m).fill(-1)
+  for (let k = 0; k < matches.length - 1; k++) {
+    const [oi, nj] = matches[k]
+    if (nj < m) source[nj] = oi
+    // the unmatched paragraphs up to the next match pair off in order
+    const [oEnd, nEnd] = matches[k + 1]
+    for (let i = oi + 1, j = nj + 1; i < oEnd && j < nEnd; i++, j++) source[j] = i
+  }
+  const paragraph = (k: number): string => {
+    const text = newTexts[k]
+    const from = source[k]
+    if (from >= 0) {
+      if (oldTexts[from] === text) return paras[from].xml
+      const skipLeading = from === 0 && opts.stripFirstParaLeadingSpace === true
+      const patched = patchOneParagraph(paras[from].xml, text, skipLeading)
+      if (patched !== null) return patched
+      if (from === 0) return ''
+    }
+    return text === ''
+      ? '<w:p/>'
+      : `<w:p><w:r><w:t xml:space="preserve">${escapeXmlText(text)}</w:t></w:r></w:p>`
+  }
+  const body = newTexts.map((_, k) => paragraph(k))
+  if (body[0] === '') return null
+  return entryXml.slice(0, paras[0].start) + body.join('') + entryXml.slice(paras[n - 1].end)
 }
 
 interface ParaSlice {

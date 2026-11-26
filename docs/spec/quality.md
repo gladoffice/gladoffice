@@ -668,7 +668,8 @@ keeps only its packs` (`tools/tests/packs.test.mjs`).
     cost bytes, not round trips.
   - **transfer**: the Brotli bytes (`gladoffice-build.json` → `sizes`) of every file on the
     path, `editor-preload.json` included. Files of one level share the bandwidth, so the total
-    counts, not the largest.
+    counts, not the largest. A worker script the editor starts only on use is not on the
+    path (`workersOnUse`, shell.md, Idle preload of the main editors).
   - **js**: the uncompressed JavaScript on the path (`editor-preload.json` → `sizes`), for the
     parse and compile cost on a mid-range phone. CSS and WebAssembly count as bytes only
     (WebAssembly compiles while it streams).
@@ -786,8 +787,11 @@ what the importing chunk already loaded and keeps the imported chunk's own`;
     their Brotli size.
 
 - Docs first open: the JavaScript and CSS of `firstOpen.docs` (`gladoffice-build.json`) is
-  at most 947.5 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size plus about 3 %; 946 KiB
-  until command search's button, key and ribbon command ids, owner, 2026-11-20).
+  at most 958 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size plus about 3 %; 946 KiB
+  until command search's button, key and ribbon command ids, owner, 2026-11-20; 947.5 KiB
+  until the math-latex converters, 2026-11-26; 956.5 KiB until batch37's merge composition,
+  Word r3 style CSS and the gladdoc/gladsheet version notice, measured 980,525 B,
+  coordinator, 2026-11-26; lowered again when `parse.ts` stops computing LaTeX at open).
   On 2026-11-10 loading other languages' dictionaries on demand took it from 1,595,340 B
   to 1,173,083 B. On 2026-11-12 loading on use what the opening does not show took it
   from 1,177,966 B (1,150.4 KiB, 64 requests) to 940,170 B (918.1 KiB, 57 requests).

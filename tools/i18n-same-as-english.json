@@ -1921,7 +1921,6 @@
   "packages/artboard/src/i18n/locales|Grain": ["fr"],
   "packages/artboard/src/i18n/locales|H": ["fr", "de", "nl"],
   "packages/artboard/src/i18n/locales|Halftone": ["id", "ms"],
-  "packages/artboard/src/i18n/locales|Handouts (Word)": ["nl"],
   "packages/artboard/src/i18n/locales|Hei / Gothic": [
     "de",
     "es",

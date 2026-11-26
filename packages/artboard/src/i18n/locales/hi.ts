@@ -1528,7 +1528,6 @@ export default {
   'The AI reply had no HTML file.': 'AI के उत्तर में कोई HTML फ़ाइल नहीं थी।',
   Gray: 'स्लेटी',
   'Dark red': 'गहरा लाल',
-  'This formula cannot be read. Check the LaTeX.': 'यह सूत्र पढ़ा नहीं जा सकता। LaTeX जाँचें।',
   'Could not draw the equation': 'समीकरण नहीं बनाया जा सका',
   Hue: 'रंगत',
   'Saturation {s}%, brightness {v}%': 'संतृप्ति {s}%, चमक {v}%',
@@ -2867,7 +2866,7 @@ export default {
   'Choose from image library': 'इमेज लाइब्रेरी से चुनें',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'बोलते समय पृष्ठभूमि की आवाज़ घटाएँ',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': '{count} क्लिप चुने गए',
   'Duck (dB)': 'आवाज़ में कमी (dB)',
   'Attack (ms)': 'आवाज़ घटने का समय (ms)',
   'Release (ms)': 'आवाज़ बहाल होने का समय (ms)',

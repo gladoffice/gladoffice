@@ -414,6 +414,7 @@ function tableStyleDisplayOf(
     const type = attrsOf(cond)['w:type']
     const tcPr = findChild(cond, 'w:tcPr')
     const fill = shdFill(tcPr)
+    const condBorders = mergedBorderLinesOf(tcPr, 'w:tcBorders', true)
     if (type === 'firstRow' || type === 'firstCol' || type === 'lastCol' || type === 'lastRow') {
       const rPr = findChild(cond, 'w:rPr')
       const fmt: TableCondFormat = {}
@@ -440,10 +441,12 @@ function tableStyleDisplayOf(
         if (!Number.isNaN(spc)) fmt.charSpacingTwips = spc
       }
       if (Object.keys(fmt).length > 0) display[type] = fmt
-    } else if (type === 'band1Horz' && fill) {
-      display.band1Fill = fill
-    } else if (type === 'band2Horz' && fill) {
-      display.band2Fill = fill
+    } else if (type === 'band1Horz') {
+      if (fill) display.band1Fill = fill
+      if (condBorders) display.band1Borders = condBorders
+    } else if (type === 'band2Horz') {
+      if (fill) display.band2Fill = fill
+      if (condBorders) display.band2Borders = condBorders
     }
   }
   const styleTblPr = findChild(styleNode, 'w:tblPr')

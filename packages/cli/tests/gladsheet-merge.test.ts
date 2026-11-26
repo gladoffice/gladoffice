@@ -141,13 +141,23 @@ interface Scenario {
    * corruptions of positional text)
    */
   expect: 'clean' | 'conflict' | 'may' | 'review'
+  /** review: a cell the review issues must name (a formula that may be a row off) */
+  names?: string
 }
-const S = (id: string, a: Op[], b: Op[], both: Op[] | undefined, expect: Scenario['expect']) => ({
+const S = (
+  id: string,
+  a: Op[],
+  b: Op[],
+  both: Op[] | undefined,
+  expect: Scenario['expect'],
+  names?: string,
+): Scenario => ({
   id,
   a,
   b,
   both,
   expect,
+  ...(names ? { names } : {}),
 })
 const chart = (sheet: string, dataRange: string, title: string, anchorCell: string): Op => ({
   op: 'add_chart',
@@ -361,6 +371,16 @@ const SCENARIOS: Scenario[] = [
     ],
     'may',
   ),
+  // the format review's scenario: one branch inserts a row, the other inserts one lower down
+  // and writes a formula that points into the sheet in the same save; the check names the cell
+  S(
+    's29',
+    [ins(100)],
+    [ins(250), formula('Summary', 'D9', total(LAST + 1))],
+    [ins(100), ins(251), formula('Summary', 'D9', total(LAST + 2))],
+    'review',
+    'Summary!D9',
+  ),
   S('s26', [cfA], [cfB], [cfA, cfB], 'may'),
   S('s27', [dvA], [dvB], [dvA, dvB], 'may'),
   S('s28', [note], [link], [note, link], 'may'),
@@ -482,6 +502,8 @@ function wrong(s: Scenario, r: Outcome): string[] {
       out.push(`${s.id}: a review issue on a clean merge: ${r.review.join('; ')}`)
   }
   if (s.expect === 'review' && !r.review.length) out.push(`${s.id}: no review issue`)
+  if (s.names && !r.review.some((m) => m.includes(s.names!)))
+    out.push(`${s.id}: no review issue names ${s.names}: ${r.review.join('; ')}`)
   if (s.expect === 'may' && r.differs.length && !r.review.length)
     out.push(`${s.id}: silently differs (${r.differs.join(', ')})`)
   return out

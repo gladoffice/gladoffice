@@ -36,9 +36,12 @@ usually spans paragraphs. The engine's pattern is `CITATION_FIELD_RE`
   citation in a table cell shows the same way; one in a footnote or endnote shows as the
   note's text.
 - **Notes.** A note is edited as text (docs-references-ui.md); its save patches the text
-  of the note's own paragraphs, so a citation's code in the note stays as it was. An edit
-  that changes the number of paragraphs of a note rebuilds the note as plain text, which
-  drops its citations: a known gap of the Alpha (the note editor's, not the citations').
+  of the note's own paragraphs, so a citation's code in the note stays as it was. That
+  holds when the edit adds, removes or splits paragraphs too: the new paragraph texts are
+  matched to the old ones in order, a paragraph whose text is unchanged keeps its XML, a
+  changed one is patched in place (its fields and formatting stay), and only a paragraph
+  with no old counterpart is written as plain text. The note's first paragraph (the one
+  with the note's number mark) is always the old first paragraph, patched.
 - **Save, nothing edited.** The parts keep their bytes, as for any unedited block
   (docs-source-roundtrip.md).
 - **Save after an edit.** A regenerated paragraph writes each citation's code exactly as
@@ -85,7 +88,11 @@ and the entries between them are ordinary editable paragraphs inside the field's
   - `a citation without a separate character stays a protected block`
   - `a bibliography ending in a paragraph with a picture saves unchanged`
   - `an EndNote citation keeps its link to the reference list`
-- `packages/docx-engine/tests/citation-notes.test.ts`: `editing the text of a note with a citation keeps its field code`
+- `packages/docx-engine/tests/citation-notes.test.ts`: `editing the text of a note with a citation keeps its field code`,
+  `adding a paragraph to a note keeps its citations byte for byte`,
+  `deleting a paragraph of a note keeps its citations byte for byte`,
+  `splitting a note paragraph after a citation keeps the citation`
+- `packages/cli/tests/docs-citations.test.ts`: `a note whose paragraph count changes keeps its citations through docx and .gladdoc`
 - `packages/gladformat/tests/gladformat.test.ts`: `a literal CR LF in text and attributes reads as XML end-of-line handling says`
 - `packages/cli/tests/docs-citations.test.ts`:
   - `docs read lists plugin citations and docs apply keeps their codes`

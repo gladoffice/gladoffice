@@ -102,9 +102,10 @@ and the page is a bug. The pages are kept honest by tests that read every exampl
 them through GladOffice's own readers. The behaviour behind each field is specified in
 [docs/spec/](../spec/README.md), which the pages link to.
 
-The `.glad` page links to the JSON Schema GladOffice publishes for `document.json`, which
-is generated from the reader's own tables. The `.gladmusic` page links to the JSON Schema
-of its envelope; the strings inside follow the grammar the page gives.
+The `.glad` and `.gladdoc` pages link to the JSON Schema GladOffice publishes for
+`document.json`, and the `.gladsheet` page to the one for `workbook.json`; each is generated
+from the reader's own tables. The `.gladmusic` page links to the JSON Schema of its
+envelope; the strings inside follow the grammar the page gives.
 
 For an AI agent that makes files for a person to open, the shorter guide
 [gladoffice.com/agents.md](https://gladoffice.com/agents.md) (`apps/web/public/agents.md`)
