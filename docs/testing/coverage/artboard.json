@@ -985,6 +985,23 @@
       "min": 1
     },
     {
+      "id": "lightfield",
+      "files": [
+        "packages/artboard/src/lightfield/LightFieldControls.svelte"
+      ],
+      "pattern": "['\"](lightfield\\.[\\w. ]+)['\"]",
+      "min": 5
+    },
+    {
+      "id": "lightfield.presets",
+      "files": [
+        "packages/artboard/src/lightfield/presets.ts"
+      ],
+      "pattern": "\\bid: '([a-z]+)'",
+      "prefix": "lightfield.preset.",
+      "min": 5
+    },
+    {
       "id": "model3d",
       "files": [
         "packages/artboard/src/model3d/Model3dControls.svelte"
@@ -4958,6 +4975,17 @@
       "status": "covered"
     },
     {
+      "id": "panel.elements.Insert light field",
+      "label": "Insert light field",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/elements-insert.test.ts › Insert light field adds a page-sized light field at the bottom, selected, in one undo step",
+        "packages/artboard/src/components/command-search.test.ts › Insert light field is a command-search row in the Elements panel"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "panel.elements.Insert table",
       "label": "Insert table",
       "surface": "panel",
@@ -6692,6 +6720,106 @@
       "tests": [
         "e2e/web/shell.spec.ts › a template link opens its preview",
         "e2e/web/shell.spec.ts › a gallery card's preview returns to the gallery on Back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.Light field",
+      "label": "Light field",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › the button of the field's preset is pressed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.preset.ribbons",
+      "label": "Ribbons",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › the button of the field's preset is pressed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.preset.vortex",
+      "label": "Vortex",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › the button of the field's preset is pressed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.preset.tunnel",
+      "label": "Tunnel",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › the button of the field's preset is pressed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.preset.orbit",
+      "label": "Orbit",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › the button of the field's preset is pressed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.preset.dust",
+      "label": "Dust",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › the button of the field's preset is pressed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.color.1",
+      "label": "First color",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › a preset, a colour, speed and brightness are each one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.color.2",
+      "label": "Second color",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › a preset, a colour, speed and brightness are each one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.Speed",
+      "label": "Speed",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › a preset, a colour, speed and brightness are each one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.Brightness",
+      "label": "Brightness",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › a preset, a colour, speed and brightness are each one undo step"
       ],
       "status": "covered"
     },

@@ -70,6 +70,32 @@ describe('sanitizeField', () => {
 })
 
 describe('keys', () => {
+  it("speed multiplies the field's clock, clamps to 0.25 to 4 and defaults to 1", () => {
+    for (const [speed, expected] of [
+      [undefined, 1],
+      [-2, 0.25],
+      [1.5, 1.5],
+      [8, 4],
+    ] as const) {
+      const field = sanitizeField({
+        speed,
+        layers: [{ kind: 'dust' }],
+        keys: {
+          exposure: [
+            { at: 0, value: 0 },
+            { at: 1000, value: 1 },
+          ],
+          speed: [{ at: 0, value: 1 }],
+        },
+      })!
+      const at = fieldAt(field, 200)
+      expect(at.seconds).toBeCloseTo(0.2 * expected)
+      expect(at.exposure).toBeCloseTo(at.seconds)
+      expect(field.speed).toBe(speed === undefined ? undefined : expected)
+      expect(field.keys).not.toHaveProperty('speed')
+    }
+  })
+
   it('a keyframed number eases between its keys and holds outside them', () => {
     const keys = [
       { at: 1000, value: 0 },

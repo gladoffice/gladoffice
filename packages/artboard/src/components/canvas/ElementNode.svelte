@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { CanvasElement, ImageElement, ShapeElement, TextElement } from '../../types'
   import { unknownAppearance } from '../../media/unknown-appearance'
+  import { takesHits } from './hits'
   import ElementNode from './ElementNode.svelte'
   import ImageBody from './ImageBody.svelte'
   import LineBody from './LineBody.svelte'
@@ -118,6 +119,7 @@
   <div
     data-el-id={el.id}
     data-el-type={el.type}
+    style:pointer-events={takesHits(el) ? undefined : 'none'}
     data-locked={el.locked || undefined}
     data-link-page={el.link && 'page' in el.link ? el.link.page : undefined}
     data-link-url={el.link && 'url' in el.link ? el.link.url : undefined}

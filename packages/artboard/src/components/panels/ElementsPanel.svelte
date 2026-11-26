@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
+  import { pageHeight } from '../../utils/pages'
   import { createTable } from '../../utils/table'
   import { createChart, CHART_TYPES } from '../../chart/data'
   import { CHART_TYPE_UI } from '../../chart/types-ui'
@@ -29,6 +30,7 @@
     Images,
     ListMusic,
     MonitorUp,
+    Orbit,
     Music,
     Shapes,
     Table,
@@ -94,6 +96,13 @@
     const width = Math.round(Math.min(240 * k * cols, doc.width * 0.8))
     const height = Math.round(Math.min(64 * k * rows, doc.height * 0.8))
     insertElements([createTable({ rows, cols, width, height, fontSize: Math.round(24 * k) })])
+  }
+
+  const addLightField = async () => {
+    const { createLightField } = await import('../../lightfield/insert')
+    insertElements([
+      createLightField({ width: editor.doc.width, height: pageHeight(editor.doc, editor.page) }),
+    ])
   }
 
   const addChart = (type: ChartType) => {
@@ -351,6 +360,16 @@
       }}
     />
   </div>
+  {@render sectionLabel(t('Light field'))}
+  <button
+    type="button"
+    class="insert-embed"
+    data-insert-lightfield
+    data-command="panel.elements.Insert light field"
+    onclick={addLightField}
+  >
+    <Icon icon={Orbit} size={16} />{t('Insert light field')}
+  </button>
   {#if FEATURE_3D}
     <!-- Insert › 3D model only with the 3D switch on (docs/spec/scene3d.md, Feature switch) -->
     {#await import('../../model3d/InsertModel3d.svelte') then insert}

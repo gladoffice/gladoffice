@@ -282,3 +282,30 @@ it("the Equation dialog's Cancel inserts nothing and keeps the selection's equat
   expect(ui.dialog).toBe(null)
   expect(elements()).toHaveLength(0)
 })
+
+it('Insert light field adds a page-sized light field at the bottom, selected, in one undo step', async () => {
+  const doc = sectionedDeck()
+  const page = doc.pages[0]!
+  page.height = 1320
+  const title = page.elements[0]!
+  title.x = 0
+  title.y = 0
+  const { click } = await open(doc)
+  const before = editor.past.length
+  await click('panel.elements.Insert light field')
+  await vi.waitFor(() => expect(elements()).toHaveLength(2))
+  const field = elements()[0]!
+  expect(field).toMatchObject({
+    type: 'lightfield',
+    x: 0,
+    y: 0,
+    width: 1920,
+    height: 1320,
+    field: { layers: [{ kind: 'strands', form: 'ribbon', colors: ['#f0a868', '#6c9cff'] }] },
+  })
+  expect(elements()[1]!.id).toBe(title.id)
+  expect(editor.selection).toEqual([field.id])
+  expect(editor.past).toHaveLength(before + 1)
+  editor.undo()
+  expect(elements().map((el) => el.id)).toEqual([title.id])
+})
