@@ -454,8 +454,49 @@ turns a page address into a player address.
 
 The video's light field (docs/spec/video.md, 14: `type: 'lightfield'`, glowing strands, dust
 and glows in 3D, data only, drawn on Canvas 2D) as a glowing hero or cover ground in the
-other kinds: the same element, the same field, the same drawing. A template, a paste or a
-file brings one; adding one stays the video ops' (no new menu, control or op here).
+other kinds: the same element, the same field, the same drawing. A template, a paste, a
+file or the Elements panel (below) brings one; the video ops add one too.
+
+- **Editing** (owner-approved fix, 2026-11-26, after a UX probe found a light field with no
+  controls and no way to add one). Selecting a light field (alone) puts a **Light field**
+  button (lucide `Orbit`, the icon of its layer row) in the context toolbar, as the 3D
+  model's controls sit there; it opens a small popover built from the toolbar's own parts
+  (`Popover`, `SliderRow`, native colour inputs as the Animate panel's `color` parameter),
+  loaded on first use with the light field's code (`lightfield/LightFieldControls.svelte`,
+  not in any first open):
+  - **Presets**, five buttons: Ribbons, Vortex, Tunnel, Orbit, Dust (`lightfield/presets.ts`).
+    A preset replaces the field's layers, camera, blend, bloom and keys, and keeps its
+    seed, background, `exposure` (Brightness), `speed` and the **two colours**, so a preset
+    changes the form and leaves the palette. Each preset stays within the cost caps below
+    (at most about 9 000 strand points and 3 000 specks), is its own `sanitizeField` result
+    and draws something at its `still` moment. The button of the preset whose layers (kinds
+    and forms) the field has is pressed.
+  - **Colours**, two colour inputs (First color, Second color): a layer's `colors` are
+    `[first, second]`; read from the first layer (`colors[0]`, `colors[1]` or `colors[0]`,
+    else the kind's default), written to every layer (a glow takes the first), so a
+    three-colour gradient from a file becomes two when the user picks a colour.
+  - **Speed** (`field.speed`, 25–400 %, step 5; video.md 14, Speed) and **Brightness**
+    (`field.exposure`, 0–300 %, step 5, 100 % the default).
+    Every change is one undo step (a slider's whole drag is one) and the picture on the canvas
+    follows (its poster is redrawn without a step of its own, as before). Nothing else is added:
+    no per-layer editing; the AI and the CLI keep `setLightField` for that.
+- **Insert light field** (Elements panel, its own **Light field** section in every artboard
+  editor: `data-insert-lightfield`, command `panel.elements.Light field`, so command search
+  finds it): adds a light field the size of the page with the Ribbons preset in two warm and
+  cool colours, selects it and so offers the Light field button at once. It is added to the
+  **bottom of the page's stack**, as is a pasted or duplicated light field and one the
+  Elements panel inserts (`editor.addElements`: light fields go first, in their order, the
+  other elements keep going on top): a glow on top of the text covered it.
+- **Decorative grounds take no canvas hits.** A light field a template marks `deco: 'ground'`
+  (the full-page glow behind a title) is skipped by clicks, drags and the marquee on the
+  canvas (`pointer-events: none` on its box; `takesHits`), so the empty slide is empty again;
+  it is selected from the Layers list as any element, and its handles and the toolbar then
+  work. A light field with no `deco` (one the Elements panel inserted) takes hits as any
+  element.
+- **Names.** A template gives its light field no `name`; the Layers list shows "Light
+  field" in the UI language. (A stored English `name`, "Threshold light" in
+  `thessaloniki-shelter-friends-astra150`, stayed English in German and Japanese: a
+  template's translations never covered it.)
 
 - **Where it plays.** Live, its clock 0 when the page shows: in Present and the presenter
   view (both windows; `provideLiveLightFields`, given the show's motion level), on the editing
@@ -506,4 +547,16 @@ page with a light field carries its field and the runtime; one without carries n
 when it comes into view and draws the still under reduced motion`;
 (`tools/tests/lightfield-runtime.test.mjs`) `the runtime is built from the current sources`;
 E2E (`e2e/web/slides-lightfield.spec.ts`, Chromium): `a light field
-animates in Present and in the exported website`.
+animates in Present and in the exported website`; editing (`lightfield/presets.test.ts`)
+`every preset is a safe field within the cost caps and draws at its still moment`, `a preset
+keeps the seed, brightness, speed and the two colours`, `colours are read from the first layer
+and written to every layer`; (`lightfield/LightFieldControls.test.ts`) `a preset, a colour,
+speed and brightness are each one undo step`, `the button of the field's preset is pressed`;
+(`store/lightfield-stack.test.ts`) `a new, pasted or duplicated light field goes to the bottom
+of the page and other elements to the top`; (`components/canvas/hits.test.ts`) `a light field
+marked as a ground takes no canvas hits and one without deco does`; (`components/panels/elements-insert.test.ts`)
+`Insert light field adds a page-sized light field at the bottom, selected, in one undo step`;
+(`packages/templates/src/lightfield-names.test.ts`) `no template light field carries a
+hard-coded name`; E2E (`e2e/web/slides-lightfield-edit.spec.ts`, Chromium): `a light field's
+preset, colour, speed and brightness edit and undo, and Insert light field adds one at the
+bottom`.

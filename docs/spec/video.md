@@ -1181,8 +1181,9 @@ loads only when a composition is opened`.
   `inset` a clip `[top, right, bottom, left]` in % of the box, each 0–100, as
   MotionFrame's `inset`, `brightness` and `saturate` 0–4 (the element's own grade, rest 1;
   motion/film-post.md, 11.4), and an easing id) kept in `params.kf` as JSON; shown in the
-  Animate panel with its duration only. The HyperFrames import, templates and the AI write
-  it. A keyframe's easing eases the segment that starts at it (as in CSS); a property a
+  Animate panel with its duration, delay and sound, and, for a step with a 3D turn, Turn,
+  Depth and Hinge (motion/custom-motion-extras.md, 12.13). The HyperFrames import, templates
+  and the AI write it. A keyframe's easing eases the segment that starts at it (as in CSS); a property a
   keyframe leaves out is interpolated between the keyframes naming it (numbers linearly,
   `inset` per side) and is at rest at the run's ends where none names it there (`blur` 0,
   skew 0, `inset` 0 0 0 0); its first frame shows before it plays and its last stays after
@@ -2559,12 +2560,15 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
 - **The element.** `LightFieldElement` (`type: 'lightfield'`, `types-lightfield.ts`): a box
   like any element (selected, moved, resized, rotated, timed, animated) holding a `field`:
   `layers` (at most 8), a `camera`, `bloom`, `exposure`, `flash`, a `background` colour
-  (absent: see-through), a `blend` (`light` or `ink`, below), a `seed`, a `still` moment
-  and `keys`. Only the video ops add one (Behind `FEATURE_VIDEO`, as Video). A deck, a
-  design, a website or an app holds one from a template, a paste or a file and plays it live
+  (absent: see-through), a `blend` (`light` or `ink`, below), a `seed`, a `still` moment,
+  a `speed` (below) and `keys`. The video ops add one, and since 2026-11-26 the Elements
+  panel's Insert light field does in every artboard editor (editors/design-objects.md,
+  Light fields). A deck, a
+  design, a website or an app holds one from a template, a paste, a file or that panel and plays it live
   in Present, the presenter view, the Animate panel's page preview and the exported HTML,
   and shows its picture everywhere else (editors/design-objects.md, Light fields; owner
-  request, 2026-11-25). Its name in the UI: "Light field" (the only new string).
+  request, 2026-11-25). Its name in the UI: "Light field" (a template gives its layer no `name`, so the layers
+  list shows that name in the UI language).
 - **Layers.** `strands` (`count` strands of `points` points, drawn as lines), `dust`
   (`count` seeded specks) and `glow` (a soft round light at a point). A strands layer's
   `form` is one of five formulas (`lightfield/forms.ts`), each a pure function of the
@@ -2639,6 +2643,16 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   and a `roll`; up is +y. World units: from the default camera (0, 0, 1400, looking at the
   origin, fov 42) one unit at the origin is one pixel of a 1080 pixel high frame, at any
   element size (the drawing scales with the box's height).
+- **Speed** (`field.speed`, 0.25–4, absent 1; owner-approved fix, 2026-11-26, for the light
+  field panel's Speed): how fast the field's own clock runs against the element's. `fieldAt`
+  (`lightfield/params.ts`) takes the element's ms, multiplies it by `speed` and works out
+  everything from that field time: the keys' `at`, the strands' `flow`, the layers' `turn`,
+  the dust's flow, wind and trails (a trail looks back that many field seconds, so
+  `fieldAtClock` takes field time and does not scale it again) and the `still` moment, which
+  is on the element's clock like every other ms. Every renderer reads the field through
+  `fieldAt`, so the preview, the editing picture, Present, the HTML export and the video
+  export agree. It does not key (a keyed speed would make time run backwards); `sanitizeField`
+  clamps it, `setLightField` and `addLightField` take it.
 - **Keys.** Every number but `count`, `points` and `seed` keyframes: `keys` maps a path
   (`camera.z`, `bloom`, `exposure`, `flash`, `layers.<n>.<number>`) to keys `{ at, value,
 ease? }`, `at` in ms on the element's clock (from its `time.start`, else its group's,
@@ -2751,7 +2765,10 @@ depth of field`, `depth of field draws out-of-focus light on two smaller layers,
 once`; (`lightfield/dof.test.ts`) `the circle of confusion is 0 at the focus and grows away from
 it, faster in front`, `a piece between two blur classes is split by weight, and only near the
 middle`, `an out-of-focus speck becomes a bokeh sprite that keeps its light`;
-(`lightfield/params.test.ts`) `the camera focus and aperture key, clamp and default to all sharp`;
+(`lightfield/params.test.ts`) `the camera focus and aperture key, clamp and default to all sharp`,
+`speed multiplies the field's clock, clamps to 0.25 to 4 and defaults to 1`;
+(`lightfield/draw.test.ts`) `a field at speed 2 draws at ms exactly as speed 1 at twice the ms,
+trails included`; (`agent/video-lightfield.test.ts`) `addLightField and setLightField take speed`;
 (`video/stage-lightfield.test.ts`) `the preview stage draws a light field at the
 element's clock over its box`, `the preview stage samples a light field's targets before
 drawing it`, `the preview stage hides the element's picture while its canvas is over it`;
