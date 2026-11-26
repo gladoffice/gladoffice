@@ -114,7 +114,10 @@
   // 'this' with nothing of this size in the loaded scope shows all sizes
   const sizeShown = $derived(size === 'this' && !sizeMatches ? 'all' : size)
   const sizes = $derived(templateSizes(templates))
-  const categories = $derived(catalogCategories({ index: summaries }))
+  // ties in the catalogue's category order, as the gallery lists them (catalogCategories)
+  const categories = $derived(
+    catalogCategories({ index: summaries, categories: library?.categories }),
+  )
   const webCategories = $derived(
     catalogCategories({ index: summaries, categories: ['website', 'mobile-app'] })
       .map((value) => ({ value, count: summaries.filter((m) => m.category === value).length }))
