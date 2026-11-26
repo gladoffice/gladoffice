@@ -639,6 +639,8 @@ export async function mountEditor(
         if (!controller.adoptSavedFile(file, { clean, receipt: capture.receipt })) return
         captures.clear()
         session.adoptSaved(file)
+        // the saved file was written by this version
+        newerGladdoc = false
         lastTitle = file.name
         context.onTitle(file.name)
         flushSync()
@@ -777,8 +779,9 @@ export async function mountEditor(
           ? capture.file
           : remember(capture.file, { receipt, markdownReceipt: capture.receipt })
       }
-      // A clean OOXML archive is never regenerated, including unknown XML parts.
-      if (!controller.hasUnsavedChanges && session.file) {
+      // A clean OOXML archive is never regenerated, including unknown XML parts; a newer
+      // GladOffice's .gladdoc is, so its Save As copy is of this version (gladdoc.md)
+      if (!controller.hasUnsavedChanges && session.file && !newerGladdoc) {
         const receipt = controller.captureSaveReceipt()
         if (receipt) {
           const file = session.makeFile(session.file.bytes)

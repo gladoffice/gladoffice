@@ -128,7 +128,9 @@ and `writePackageFolder` does not rewrite a file for that alone (Package folders
   copy." (`appDocsGladdocNewer`) and tells the shell (`EditorContext.onSaveAsFirst`, the frame
   message `save-as-first`, shell.md), which makes the tab's first Save a Save As, as it does for
   a file that was rebuilt on import. The Save As writes a copy at minor 0 with the ids
-  carried; what the reader ignored is not in it. The file itself is never written.
+  carried, edited or not (Docs re-encodes the document instead of copying the opened bytes, as
+  it does for a clean file of its own minor); what the reader ignored is not in it. The file
+  itself is never written.
 - **Save.** A tab whose format is `gladdoc` saves `.gladdoc`: the editor's docx bytes are
   encoded with the bytes it opened (or last saved) as `previous`, so an edit changes only the
   lines it touched and no ids.
@@ -298,12 +300,11 @@ package-folder tests with an in-memory directory), `a folder save never writes i
 folder that is not a package`, `a misnamed .gladdoc opens in Docs by its mimetype`, `a text file
 given CRLF line ends by a checkout is left as it is, and one that changes keeps them`
 (`packages/platform/tests/package-folder.test.ts`), `a .gladdoc of a newer minor opens read-only
-with a notice` and `a .gladdoc of this minor asks for no Save As` (`apps/docs/tests/native-web-entry.test.ts`),
+with a notice`, `an unedited .gladdoc of a newer minor saves as a copy of this minor` and `a
+.gladdoc of this minor asks for no Save As` (`apps/docs/tests/native-web-entry.test.ts`),
 `an editor that reports save-as-first makes the first Save a Save As`, `a tab reopened after a
 cross-format Save As ignores save-as-first` (`apps/web/tests/workspace-save-as.test.ts`) and `an
 editor frame sends save-as-first to the shell` (`apps/web/tests/editor-runtime-save-as-first.test.ts`).
-A Save As of an unedited newer file writes the opened bytes (Docs never re-encodes a clean
-document), so that copy is still of the newer minor; an edited document is written at minor 0.
 
 CLI: `the name is never taken from the file or folder name: renaming changes no byte`, `a
 gladdoc of a newer minor opens read-only: check warns, info says so, no write goes over it`, `a

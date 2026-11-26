@@ -1863,7 +1863,7 @@ it('a .gladdoc of a newer minor opens read-only with a notice', async () => {
   expect(onSaveAsFirst).toHaveBeenCalledOnce()
   await vi.waitFor(() => expect(bridge()!.getStatus()).toBe(translate('en', 'appDocsGladdocNewer')))
   // an edited document's Save As .gladdoc writes it at this reader's minor, with the
-  // opened file's ids (a clean one writes the opened bytes, which lose nothing)
+  // opened file's ids
   append(editor, ' Edited.')
   const capture = await handle.save({ format: 'gladdoc' })
   const { unpackGladdoc } = await import('@gladoffice/gladdoc')
@@ -1872,6 +1872,18 @@ it('a .gladdoc of a newer minor opens read-only with a notice', async () => {
   expect(saved).not.toContain('colour')
   const ids = async (bytes: Uint8Array) => (await bodyLines(bytes)).map((line) => line.slice(0, 8))
   expect(await ids(capture.bytes)).toEqual(await ids((await gladdocFile(true)).bytes))
+})
+
+it('an unedited .gladdoc of a newer minor saves as a copy of this minor', async () => {
+  const newer = await gladdocFile(true)
+  const { handle } = await open(newer)
+  await editorReady()
+  const capture = await handle.save({ format: 'gladdoc' })
+  const { unpackGladdoc } = await import('@gladoffice/gladdoc')
+  const saved = new TextDecoder().decode(unpackGladdoc(capture.bytes).get('document.json'))
+  expect(saved).toContain('"minor": 0,')
+  const ids = async (bytes: Uint8Array) => (await bodyLines(bytes)).map((line) => line.slice(0, 8))
+  expect(await ids(capture.bytes)).toEqual(await ids(newer.bytes))
 })
 
 it('a .gladdoc of this minor asks for no Save As', async () => {
