@@ -278,6 +278,15 @@ export function tableModelToPmNode(
       return at
     })
   })
+  // rows where a merged cell from a row above ends, holding a cell of their own (tables.ts vMergeEnd)
+  const mergeEnds = new Set<number>()
+  model.rows.forEach((row, r) =>
+    row.forEach((_, c) => {
+      const span = cellRowSpan(model, r, c, positions)
+      const end = r + span - 1
+      if (span > 1 && model.rows[end].some((cell) => cell.vMerge !== 'continue')) mergeEnds.add(end)
+    }),
+  )
   // 1 px = 15 twips (96dpi); use real values when absolute grid widths exist, fall back to percentage approximation otherwise.
   // No px floor on real grids: form grids hold dozens of sliver columns that only sit inside spanned cells
   const widthPx = model.colWidthsTwips
@@ -382,6 +391,7 @@ export function tableModelToPmNode(
         cantSplitEdited: false,
         rawTrPr: model.rawTrPrs?.[rowIndex] ?? null,
         rowRevision: model.rowRevisions?.[rowIndex] ?? null,
+        vMergeEnd: mergeEnds.has(rowIndex),
       },
       content: row.flatMap((cell, cellIndex) => {
         if (cell.vMerge === 'continue') return []

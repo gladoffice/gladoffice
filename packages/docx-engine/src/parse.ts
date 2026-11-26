@@ -5185,6 +5185,9 @@ function extractTableModel(
       cells.push(cell)
       tcws.push(tcw)
     }
+    // w:tblPrEx: the row's own table cell margins; a cell's w:tcMar side still wins
+    const exMar = cellMarginsOf(findChild(findChild(tr, 'w:tblPrEx') ?? {}, 'w:tblCellMar'))
+    if (exMar) for (const c of cells) c.cellMarTwips = { ...exMar, ...c.cellMarTwips }
     if (cells.length > 0) {
       rows.push(cells)
       rowTcws.push(tcws)

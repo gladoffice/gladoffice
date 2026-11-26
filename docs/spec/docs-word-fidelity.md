@@ -303,10 +303,50 @@ Tests (`packages/docx-engine/tests/table-style-cond-off.test.ts`):
 
 - `a derived table style turns its base style first-row bold and colour back off`
 
-- **Not: clipping a merged cell over exact-height rows.** Word's PDF of `tdf128959` shows the
-  merged cell's text running past its three exact 17 pt rows and the row continuing on the next
-  page; clipping it (tried 2026-11-25) left the page count wrong. Open: split such a row across
-  the page like Word.
+- **A vMerge group breaks between its rows.** A page break may fall between any two rows of a
+  vertically merged group (`w:vMerge`); the merged cell's text runs on with the continuation rows
+  on the next page (Word's PDF of `Weekly_Schedule`). The lines of a merged cell below the row
+  that opens it belong to the rows they lie in: when that first row splits, it ends at its own
+  bottom and is never stretched to hold them.
+
+Tests (`apps/docs/tests/table-row-split-merged.test.ts`):
+
+- `a merged cell line below its first row does not lengthen that row`
+- `a split row opening a vMerge group ends at its own bottom; the group runs on`
+
+- **A row's own cell margins.** A row's table property exception (`w:tblPrEx/w:tblCellMar`)
+  replaces the table's cell margins for the cells of that row; a cell's own `w:tcMar` side still
+  wins (`tdf164907_rowHeightAtLeast`: the body rows reset the table's 284-twip top and bottom
+  margins to 0, so each 850-twip "at least" row holds its line and the table fits one page).
+
+Tests (`packages/docx-engine/tests/row-cell-margin-exception.test.ts`):
+
+- `a row exception overrides the table cell margins of its cells`
+
+- **`w:noWrap` in a fixed-layout table.** In a table with `w:tblLayout w:type="fixed"` a cell
+  wraps at its column like any cell, `w:noWrap` or not (Word's PDF of
+  `technical_dictionary_es_client_outcomes_22-23_fr`: 21 tall rows need five pages, not two). An
+  autofit table keeps a `w:noWrap` cell on one line (`media-expenditure-by-campaign`, `tdf149649`);
+  Word wraps it only when the widened table cannot fit the page (`054_contextual_documentation`),
+  which is open.
+
+Tests (`apps/docs/tests/table-cell-nowrap-width.test.ts`):
+
+- `a noWrap cell of a fixed-layout table wraps at its column`
+- `a noWrap cell of an autofit table keeps its text on one line`
+
+- **A merged cell over exact-height rows grows the group's last row.** When the text of a
+  vertically merged cell is taller than the exact-height rows it spans, Word keeps every row of
+  the group at its height except the last, which grows to hold the rest of the text; nothing is
+  clipped. The grown last row then moves to the next page whole when it does not fit
+  (`tdf128959`: three 17 pt rows hold a four-line merged cell; Word's PDF draws two lines in rows
+  1-2 at the foot of page 1 and lines 3-4 in row 3 at the top of page 2). Clipping the merged cell
+  at the rows' summed height (tried 2026-11-25) hid line 4 and left the page count wrong.
+
+Tests (`apps/docs/tests/merged-cell-exact-rows.test.ts`):
+
+- `the last exact row of a merged group takes the merged cell's extra height`
+- `rows of a merged group that are not exact keep their declared height`
 
 - **Tab-only runs do not size a line.** Like a run of spaces, a run holding only tabs leaves the
   line height to the text around it, whatever its own font size (Word's PDF of
