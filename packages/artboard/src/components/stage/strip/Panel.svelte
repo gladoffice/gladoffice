@@ -121,7 +121,7 @@
     <label class="field">
       <span class="section">{t('Terrain|platformer stage')}</span>
       <select
-        class="select"
+        class="artboard-select"
         data-strip-theme
         value={theme.id}
         onchange={(e) => void setTheme(target, e.currentTarget.value)}
@@ -136,6 +136,7 @@
       <span class="section">{t('Ground line|platformer stage')}</span>
       <input
         type="range"
+        class="artboard-range"
         data-strip-ground
         min="50"
         max="95"
@@ -225,7 +226,6 @@
     text-transform: uppercase;
   }
 
-  .select,
   .search {
     height: 2rem;
     border: 1px solid var(--color-ink-200);
@@ -233,10 +233,6 @@
     padding-inline: 0.5rem;
     background: var(--color-surface);
     color: var(--color-ink-700);
-  }
-
-  .select {
-    cursor: pointer;
   }
 
   .grid {
