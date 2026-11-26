@@ -29,12 +29,16 @@
   let button = $state<HTMLButtonElement>()
   let picker = $state<ReturnType<typeof loadFontPicker>>()
   let drop = $state<HTMLDivElement>()
-  /** Above the button when there is more room there, as the colour popover. */
-  let above = $state(false)
 
   /** The picker's list, and the whole picker with its search field before it has loaded. */
   const LIST_HEIGHT = 280
   const PICKER_HEIGHT = LIST_HEIGHT + 60
+  /** Above the button when there is more room there, as the colour popover. */
+  let above = $derived(
+    open && drop && button
+      ? popoverPlacement(button, drop, Math.max(drop.scrollHeight, PICKER_HEIGHT)).above
+      : false,
+  )
 
   const pickerT = (source: string, params?: Record<string, string | number>) => {
     const key = PICKER_KEYS[source]
@@ -47,13 +51,6 @@
       () => (open = false),
       () => [wrap],
     )
-  })
-
-  $effect.pre(() => {
-    above =
-      open && !!drop && !!button
-        ? popoverPlacement(button, drop, Math.max(drop.scrollHeight, PICKER_HEIGHT)).above
-        : false
   })
 
   function close() {
