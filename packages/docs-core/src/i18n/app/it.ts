@@ -551,7 +551,7 @@ export const it = {
     'Il convertitore di documenti non ha restituito un file {format} utilizzabile.',
   appDocsGladdocInvalid: 'Impossibile leggere questo documento GladOffice: {details}',
   appDocsGladdocNewer:
-    'This document was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    'Documento creato con una versione più recente di GladOffice, aperto in sola lettura. Salva una copia con «Salva con nome».',
   appCopyErrorDetails: 'Segnala su GitHub',
   appExportNoPages: 'L’anteprima delle pagine non contiene pagine da esportare.',
   appDocsFileTooLarge: 'Il file è troppo grande per essere aperto qui (limite: {limit} MB).',

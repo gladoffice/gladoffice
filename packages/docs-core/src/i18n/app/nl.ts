@@ -555,7 +555,7 @@ export const nl = {
     'De documentconverter heeft geen bruikbaar {format}-bestand geretourneerd.',
   appDocsGladdocInvalid: 'Dit GladOffice-document kan niet worden gelezen: {details}',
   appDocsGladdocNewer:
-    'This document was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    'Document uit een nieuwere versie van GladOffice. Alleen-lezen geopend. Sla een kopie op via ‘Opslaan als’.',
   appCopyErrorDetails: 'Melden op GitHub',
   appExportNoPages: 'Het paginavoorbeeld bevat geen pagina’s om te exporteren.',
   appDocsFileTooLarge: 'Dit bestand is te groot om hier te openen (maximaal {limit} MB).',

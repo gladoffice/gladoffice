@@ -541,7 +541,7 @@ export const hi = {
   appDocsConverterBadOutput: 'दस्तावेज़ कन्वर्टर ने उपयोग के योग्य {format} फ़ाइल नहीं लौटाई।',
   appDocsGladdocInvalid: 'यह GladOffice दस्तावेज़ पढ़ा नहीं जा सका: {details}',
   appDocsGladdocNewer:
-    'This document was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    'GladOffice के नए संस्करण में बना दस्तावेज़ केवल पढ़ने के लिए खुला है। कॉपी सहेजने के लिए “इस रूप में सहेजें” चुनें।',
   appCopyErrorDetails: 'GitHub पर रिपोर्ट करें',
   appExportNoPages: 'पेज पूर्वावलोकन में निर्यात करने के लिए कोई पेज नहीं है।',
   appDocsFileTooLarge: 'फ़ाइल यहाँ खोलने के लिए बहुत बड़ी है (सीमा: {limit} MB)।',

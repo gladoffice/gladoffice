@@ -544,7 +544,7 @@ export const id = {
     'Konverter dokumen tidak mengembalikan file {format} yang dapat digunakan.',
   appDocsGladdocInvalid: 'Dokumen GladOffice ini tidak dapat dibaca: {details}',
   appDocsGladdocNewer:
-    'This document was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    'Dokumen ini dibuat dengan GladOffice versi lebih baru dan dibuka dalam mode hanya baca. Simpan salinan dengan “Simpan Sebagai”.',
   appCopyErrorDetails: 'Laporkan di GitHub',
   appExportNoPages: 'Pratinjau halaman tidak memiliki halaman untuk diekspor.',
   appDocsFileTooLarge: 'File terlalu besar untuk dibuka di sini (batas {limit} MB).',

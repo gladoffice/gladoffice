@@ -497,7 +497,7 @@ export const id = {
     'Hanya sebagian file ini yang dibuka: satu sheet dapat memuat maksimal 1.048.576 baris dan 16.384 kolom.',
   appGladsheetInvalid: 'Spreadsheet GladOffice ini tidak dapat dibaca: {details}',
   appGladsheetNewer:
-    'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    'Spreadsheet ini dibuat dengan GladOffice versi lebih baru dan dibuka dalam mode hanya baca. Simpan salinan dengan “Simpan Sebagai”.',
   appGladsheetReview:
     'Buku kerja ini telah digabungkan di git. Periksa baris dan rumus berikut: {cells}. Saat Anda menyimpan buku kerja, item tersebut akan ditandai sebagai sudah diperiksa.',
   appGladsheetReviewMore: '{cells} dan {n} lainnya',

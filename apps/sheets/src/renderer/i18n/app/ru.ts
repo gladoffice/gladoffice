@@ -510,7 +510,7 @@ export const ru = {
   appCsvCut: 'Открыта только часть файла: лист вмещает не более 1 048 576 строк и 16 384 столбцов.',
   appGladsheetInvalid: 'Не удалось прочитать книгу GladOffice: {details}',
   appGladsheetNewer:
-    'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    'Книга из более новой версии GladOffice открыта только для чтения. Чтобы сохранить копию, выберите «Сохранить как».',
   appGladsheetReview:
     'Эта книга получена в результате слияния в git. Проверьте следующие строки и формулы: {cells}. При сохранении книги они будут отмечены как проверенные.',
   appGladsheetReviewMore: '{cells} и ещё {n}',

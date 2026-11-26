@@ -541,7 +541,7 @@ export const cs = {
   appDocsConverterBadOutput: 'Převodník dokumentů nevrátil použitelný soubor {format}.',
   appDocsGladdocInvalid: 'Tento dokument GladOffice se nepodařilo přečíst: {details}',
   appDocsGladdocNewer:
-    'This document was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    'Dokument z novější verze GladOffice se otevře jen pro čtení. Kopii uložíte volbou „Uložit jako“.',
   appCopyErrorDetails: 'Nahlásit na GitHubu',
   appExportNoPages: 'Náhled stránek neobsahuje žádné stránky k exportu.',
   appDocsFileTooLarge: 'Soubor je příliš velký pro otevření zde (limit: {limit} MB).',

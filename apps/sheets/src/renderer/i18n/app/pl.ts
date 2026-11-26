@@ -519,7 +519,7 @@ export const pl = {
     'Otwarto tylko część tego pliku: arkusz może zawierać najwyżej 1 048 576 wierszy i 16 384 kolumny.',
   appGladsheetInvalid: 'Nie można odczytać tego skoroszytu GladOffice: {details}',
   appGladsheetNewer:
-    'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    'Skoroszyt z nowszej wersji GladOffice otwarto tylko do odczytu. Zapisz kopię poleceniem „Zapisz jako”.',
   appGladsheetReview:
     'Ten skoroszyt został scalony w systemie git. Sprawdź te wiersze i formuły: {cells}. Zapisanie skoroszytu oznaczy je jako sprawdzone.',
   appGladsheetReviewMore: '{cells} i jeszcze {n}',

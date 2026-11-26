@@ -527,7 +527,7 @@ export const it = {
     'È stata aperta solo una parte di questo file: un foglio può contenere al massimo 1.048.576 righe e 16.384 colonne.',
   appGladsheetInvalid: 'Impossibile leggere questo foglio di calcolo GladOffice: {details}',
   appGladsheetNewer:
-    'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    'Foglio di calcolo creato con una versione più recente di GladOffice, aperto in sola lettura. Salva una copia con «Salva con nome».',
   appGladsheetReview:
     'Questa cartella di lavoro è stata unita in git. Verifica queste righe e formule: {cells}. Salva la cartella di lavoro per contrassegnarle come verificate.',
   appGladsheetReviewMore: '{cells} e {n} in più',

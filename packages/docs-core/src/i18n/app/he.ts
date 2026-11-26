@@ -528,7 +528,7 @@ export const he = {
   appDocsConverterBadOutput: 'ממיר המסמכים לא החזיר קובץ {format} שמיש.',
   appDocsGladdocInvalid: 'לא ניתן לקרוא את מסמך GladOffice הזה: {details}',
   appDocsGladdocNewer:
-    'This document was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    'המסמך נוצר בגרסה חדשה יותר של GladOffice ונפתח לקריאה בלבד. לשמירת עותק, בחרו ”שמירה בשם“.',
   appCopyErrorDetails: 'דיווח ב-GitHub',
   appExportNoPages: 'בתצוגה המקדימה של העמודים אין עמודים לייצוא.',
   appDocsFileTooLarge: 'הקובץ גדול מדי לפתיחה כאן (המגבלה: {limit} MB).',

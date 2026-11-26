@@ -546,7 +546,7 @@ export const zh = {
   appDocsConverterBadOutput: '文档转换器没有返回可用的{format}文件。',
   appDocsGladdocInvalid: '无法读取此GladOffice文档：{details}',
   appDocsGladdocNewer:
-    'This document was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    '此文档由较新版本的GladOffice创建，已在只读模式下打开。请选择“另存为”保存副本。',
   appCopyErrorDetails: '在GitHub上报告',
   appExportNoPages: '页面预览中没有可导出的页面。',
   appDocsFileTooLarge: '文件过大，无法在此打开（上限为{limit}MB）。',

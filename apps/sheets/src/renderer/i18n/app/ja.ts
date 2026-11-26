@@ -522,7 +522,7 @@ export const ja = {
   appCsvCut: 'ファイルの一部のみを開きました。シートの上限は1,048,576行、16,384列です。',
   appGladsheetInvalid: 'このGladOfficeブックを読み込めません：{details}',
   appGladsheetNewer:
-    'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    'このブックはより新しいバージョンのGladOfficeで作成されたため、読み取り専用で開きました。コピーを保存するには「名前を付けて保存」を選んでください。',
   appGladsheetReview:
     'このブックはgitでマージされました。次の行と数式を確認してください：{cells}。ブックを保存すると、これらの項目が確認済みになります。',
   appGladsheetReviewMore: '{cells}ほか{n}件',

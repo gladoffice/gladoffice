@@ -528,7 +528,7 @@ export const es = {
     'Solo se abrió parte de este archivo: una hoja admite como máximo 1.048.576 filas y 16.384 columnas.',
   appGladsheetInvalid: 'No se puede leer este libro de GladOffice: {details}',
   appGladsheetNewer:
-    'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    'Libro creado con una versión más reciente de GladOffice. Solo lectura. «Guardar como» permite guardar una copia.',
   appGladsheetReview:
     'Este libro se combinó en git. Revisa estas filas y fórmulas: {cells}. Al guardar el libro, se marcan como revisadas.',
   appGladsheetReviewMore: '{cells} y {n} más',

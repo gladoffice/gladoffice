@@ -534,7 +534,7 @@ export const de = {
     'Nur ein Teil dieser Datei wurde geöffnet: Ein Blatt fasst höchstens 1.048.576 Zeilen und 16.384 Spalten.',
   appGladsheetInvalid: 'Diese GladOffice-Arbeitsmappe kann nicht gelesen werden: {details}',
   appGladsheetNewer:
-    'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    'Arbeitsmappe aus neuerer GladOffice-Version schreibgeschützt geöffnet. Kopie mit „Speichern unter“ sichern.',
   appGladsheetReview:
     'Diese Arbeitsmappe wurde in git zusammengeführt. Prüfen Sie diese Zeilen und Formeln: {cells}. Beim Speichern der Arbeitsmappe werden sie als geprüft markiert.',
   appGladsheetReviewMore: '{cells} und {n} weitere',

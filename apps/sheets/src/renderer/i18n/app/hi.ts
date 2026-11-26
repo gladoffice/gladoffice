@@ -498,7 +498,7 @@ export const hi = {
     'इस फ़ाइल का केवल एक हिस्सा खोला गया: एक शीट में अधिकतम 10,48,576 पंक्तियाँ और 16,384 स्तंभ हो सकते हैं।',
   appGladsheetInvalid: 'यह GladOffice स्प्रेडशीट पढ़ी नहीं जा सकी: {details}',
   appGladsheetNewer:
-    'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
+    'GladOffice के नए संस्करण में बनी स्प्रेडशीट केवल पढ़ने के लिए खुली है। कॉपी सहेजने के लिए “इस रूप में सहेजें” चुनें।',
   appGladsheetReview:
     'इस कार्यपुस्तिका को git में मर्ज किया गया है। इन पंक्तियों और सूत्रों की जाँच करें: {cells}। कार्यपुस्तिका सहेजने पर इनकी जाँच पूरी मानी जाएगी।',
   appGladsheetReviewMore: '{cells} और {n} अन्य',
