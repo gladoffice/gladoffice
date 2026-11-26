@@ -33,7 +33,10 @@ export const CAMERA_PARAMS = {
   aperture: [0, 200, 0],
 } as const satisfies Record<string, Range>
 
-/** the field's own numbers */
+/** The field's playback rate is constant, so it has no key path. */
+export const FIELD_SPEED = [0.25, 4, 1] as const
+
+/** the field's keyable numbers */
 export const FIELD_PARAMS = {
   bloom: [0, 4, 1],
   exposure: [0, 8, 1],
@@ -205,13 +208,13 @@ export interface ResolvedField {
   exposure: number
   flash: number
   layers: ResolvedLayer[]
-  /** seconds on the element's clock */
+  /** seconds on the field's clock */
   seconds: number
   /** the field resolved (what a flow's clock and a trail's earlier moment read) */
   field: LightField
 }
 
-const DEFAULT_COLORS: Record<FieldLayer['kind'], string[]> = {
+export const DEFAULT_COLORS: Record<FieldLayer['kind'], string[]> = {
   strands: ['#30d6ff', '#6260ff', '#ff4eac', '#ffb256'],
   dust: ['#cfe3ff'],
   glow: ['#ffffff'],
@@ -310,6 +313,7 @@ export function sanitizeField(raw: unknown): LightField | null {
   capCounts(layers)
   const out: LightField = { layers }
   if (isNum(r.seed)) out.seed = Math.round(Math.abs(r.seed)) % 2 ** 32
+  if (isNum(r.speed)) out.speed = clampTo(FIELD_SPEED, r.speed)
   if (isNum(r.still)) out.still = Math.max(0, Math.min(3_600_000, r.still))
   if (typeof r.background === 'string' && HEX.test(r.background))
     out.background = r.background.toLowerCase()
@@ -386,6 +390,11 @@ function resolveLayer(l: FieldLayer): ResolvedLayer {
  * number at its value then (keys on paths the field no longer has are ignored).
  */
 export function fieldAt(field: LightField, ms: number): ResolvedField {
+  return fieldAtClock(field, ms * (field.speed ?? FIELD_SPEED[2]))
+}
+
+/** Resolves a moment already on the field's clock, including the earlier end of a trail. */
+export function fieldAtClock(field: LightField, fieldMs: number): ResolvedField {
   const camera = Object.fromEntries(
     Object.entries(CAMERA_PARAMS).map(([k, r]) => [
       k,
@@ -400,13 +409,13 @@ export function fieldAt(field: LightField, ms: number): ResolvedField {
     exposure: field.exposure ?? FIELD_PARAMS.exposure[2],
     flash: field.flash ?? FIELD_PARAMS.flash[2],
     layers: field.layers.slice(0, MAX_LAYERS).map(resolveLayer),
-    seconds: Math.max(0, ms) / 1000,
+    seconds: Math.max(0, fieldMs) / 1000,
     field,
     ...(field.background ? { background: field.background } : {}),
   }
   for (const [path, keys] of Object.entries(field.keys ?? {})) {
     if (!keys.length) continue
-    const v = keyValue(keys, ms)
+    const v = keyValue(keys, fieldMs)
     const parts = path.split('.')
     if (parts.length === 1 && Object.hasOwn(FIELD_PARAMS, path))
       (out as unknown as Record<string, number>)[path] = v

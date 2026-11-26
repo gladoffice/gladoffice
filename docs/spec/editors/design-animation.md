@@ -117,10 +117,35 @@ with a name, a one-line description, a live preview and its parameters.
   one at a time, stopped when the pointer or focus leaves or
   the pane closes. Picking an entry applies it to the selection (one undo step), records
   it as recent and previews it on the canvas as before.
+- **Where the picker sits** (owner-approved fix, 2026-11-26; the list is about 120 names
+  tall, and Duration, the parameters and Preview used to sit under all of it): with an
+  effect being edited, the panel is, top to bottom: the element's effects, Add animation,
+  Starts, Sequence, **Duration and Delay, Sound, the effect's parameters and Preview**, then
+  a **Change effect** button (`data-change-effect`, `aria-expanded`) that opens the search
+  box and the grouped list below it. The list is not drawn while it is folded; it folds
+  again after a pick and when another element or another effect of the element is
+  selected. With nothing chosen yet, or while Add animation is pressed, the picker is open
+  at once, as before, and there are no parameters.
+- **Custom motion in the list** (owner-approved fix, 2026-11-26): picking Custom motion
+  (`keyframes`) from the list made an empty step and replaced the element's entrance, since
+  its keyframes come from a template, an import, the video's keyframe lane or the AI. The
+  list therefore offers it only while the effect being edited is itself a Custom motion
+  step (so it shows as the current one); never for a new effect, for Add animation or for
+  an element whose step is another effect.
+- **Names by content** (owner-approved fix, 2026-11-26): the list of an element's effects
+  and the page's list name a Custom motion step by what its keyframes do
+  (`animation/step-name.ts`): a step with a 3D turn (an `rx` or `ry` other than 0, 12.13 of
+  motion/custom-motion-extras.md) is **3D turn**, any other is Custom motion; its kind is
+  Entrance when its opacity starts at 0.1 or less and ends at 0.9 or more, Exit when it
+  starts at 0.9 or more and ends at 0.1 or less, else Emphasis. A template's turning-in
+  title reads "Entrance: 3D turn", not "Emphasis: Custom motion". Every other effect keeps
+  its registry kind and its label.
 - **Parameters** of the selected effect: Duration and Delay, Sequence for text boxes with
   several paragraphs, then the row's parameters (direction first). A parameter equal to
   the registry default is removed from `params`; every change is one undo step and
-  previews the effect on the canvas.
+  previews the effect on the canvas. A Custom motion step with a 3D turn shows **Turn**,
+  **Depth** and **Hinge** as its parameters (motion/custom-motion-extras.md 12.13), and
+  Card flip adds **Depth** (its perspective, a multiple of the card's size, default 4).
 - **Page transitions:** the same picker over the transition rows (no trigger): each entry
   is a thumbnail of two pages, the new one standing at 45 % of the transition, which plays
   in full on hover or focus; then Duration, the transition's own options (motion/build-flagships.md 9.20:
@@ -160,7 +185,10 @@ offer no click`, `print documents show a note instead of the list`, `the picker 
 only effects that allow the chosen trigger`, `the category comes from the template, else
 the document kind`, `search matches the UI language and English`, `recent effects come
 first`, `search, preview, apply, change a parameter and undo` (E2E), `the transitions
-picker previews and applies a transition` (E2E).
+picker previews and applies a transition` (E2E); (`AnimatePanel-3d.test.ts`) `the
+parameters and Preview sit above the folded list`, `Change effect opens the list and a pick
+folds it`, `Custom motion is offered only to a Custom motion step`, `the list names a 3D
+entrance by its content`.
 
 ### Auto-animate (Design and Slides)
 

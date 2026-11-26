@@ -2993,4 +2993,13 @@ export default {
   'Company|document properties': 'Организация',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Нужна более новая версия GladOffice',
+  'Change effect': 'Сменить эффект',
+  Hinge: 'Точка вращения',
+  '3D turn': '3D-поворот',
+  'Insert light field': 'Вставить световые шлейфы',
+  Ribbons: 'Световые ленты',
+  Vortex: 'Вихрь',
+  Tunnel: 'Туннель',
+  Orbit: 'Орбита',
+  Dust: 'Светящаяся пыль',
 } satisfies Record<MessageKey, string>

@@ -6,7 +6,8 @@ import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { embedLiveContext } from '../embed/preview.svelte'
 import type { LightFieldElement } from '../types'
-import { lightFieldUi, liveLightFieldsContext } from './live.svelte'
+import { createPage } from '../utils/factory'
+import { lightFieldUi, liveLightFieldsContext, previewFieldsMs } from './live.svelte'
 import LightFieldBody from './LightFieldBody.svelte'
 
 const played = vi.hoisted(() => ({
@@ -92,4 +93,13 @@ describe('a live light field', () => {
     const elsewhere = show()
     expect(elsewhere.querySelector('[data-lightfield-live]')).toBeNull()
   })
+})
+
+it('the page preview gives a slower field time to finish its keys', () => {
+  const field = el()
+  field.field.speed = 0.5
+  field.field.keys = { exposure: [{ at: 2400, value: 1 }] }
+  const page = createPage()
+  page.elements = [field]
+  expect(previewFieldsMs(page)).toBe(5800)
 })

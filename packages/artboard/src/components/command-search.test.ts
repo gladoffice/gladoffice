@@ -467,3 +467,14 @@ describe('the aliases', () => {
     for (const key of keys) expect(listed, key).toContain(key)
   })
 })
+
+it('Insert light field is a command-search row in the Elements panel', async () => {
+  const search = await open('deck', [], [])
+  editor.activePanel = 'elements'
+  await settle()
+  const id = 'panel.elements.Insert light field'
+  expect(await search.commands()).toContainEqual(
+    expect.objectContaining({ id, name: 'Insert light field' }),
+  )
+  expect((await search.reveal(id))?.hasAttribute('data-insert-lightfield')).toBe(true)
+})

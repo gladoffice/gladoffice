@@ -87,7 +87,7 @@ export default {
     'phát từ đầu, phát từ trang chiếu hiện tại, trình chiếu tùy chỉnh, bắt đầu trình chiếu, F5',
   'panel.tab.templates': 'mẫu thiết kế, thư viện mẫu, mẫu có sẵn, chọn mẫu',
   'panel.tab.elements':
-    'chèn thành phần, hình dạng, đường kẻ, mũi tên, bảng, lưới, biểu tượng, ký hiệu, mã QR, biểu đồ, SmartArt, sơ đồ, phương trình, nhúng, video, âm thanh, nhạc nền, hiệu ứng âm thanh, quay màn hình, thư viện ảnh, ảnh stock, thư viện SVG, hình minh họa, thu phóng trang chiếu, thu phóng phần, thu phóng tóm tắt, trường biểu mẫu, kết quả tính toán',
+    'chèn thành phần, hình dạng, đường kẻ, mũi tên, bảng, lưới, biểu tượng, ký hiệu, mã QR, biểu đồ, SmartArt, sơ đồ, phương trình, nhúng, video, âm thanh, nhạc nền, hiệu ứng âm thanh, quay màn hình, thư viện ảnh, ảnh stock, thư viện SVG, hình minh họa, thu phóng trang chiếu, thu phóng phần, thu phóng tóm tắt, trường biểu mẫu, kết quả tính toán, vệt sáng, phát sáng, ánh sáng, ánh sáng môi trường, nền banner đầu trang',
   'panel.tab.text':
     'tiêu đề, tiêu đề phụ, nội dung chữ, đoạn văn, kiểu chữ, số trang chiếu, số trang, đầu trang, chân trang, WordArt, phối phông chữ',
   'panel.tab.uploads': 'tải tệp lên, nhập ảnh, nhập video, nhập âm thanh, tệp của tôi, phương tiện',

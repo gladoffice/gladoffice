@@ -39,6 +39,7 @@
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
   import { clickedBox, drawnBox } from './drawShape'
+  import { takesHits } from './hits'
   import { viewportCursor } from './cursor'
   import { inkShape, touchesInk, type Pen } from '../../utils/ink'
   import CanvasOverlays from './CanvasOverlays.svelte'
@@ -415,25 +416,24 @@
   }
 
   const beginMarquee = (e: PointerEvent) => {
-    const additive = e.shiftKey
     const start = { x: e.clientX, y: e.clientY }
-    const baseSelection = additive ? editor.selection : []
-    if (!additive) editor.clearSelection()
+    const baseSelection = e.shiftKey ? editor.selection : []
+    if (!e.shiftKey) editor.clearSelection()
 
     startDrag(e, {
       onMove: (_dx, _dy, ev) => {
-        const rect = {
+        marquee = {
           x: Math.min(start.x, ev.clientX),
           y: Math.min(start.y, ev.clientY),
           width: Math.abs(ev.clientX - start.x),
           height: Math.abs(ev.clientY - start.y),
         }
-        marquee = rect
-        const p1 = toPagePoint(rect.x, rect.y)
-        const p2 = toPagePoint(rect.x + rect.width, rect.y + rect.height)
+        const p1 = toPagePoint(marquee.x, marquee.y)
+        const p2 = toPagePoint(marquee.x + marquee.width, marquee.y + marquee.height)
         const pageRect = { x: p1.x, y: p1.y, width: p2.x - p1.x, height: p2.y - p1.y }
         const hit = editor.page.elements
-          .filter((el) => !el.hidden && !el.locked && rectsIntersect(pageRect, elementAabb(el)))
+          .filter((el) => !el.hidden && !el.locked && takesHits(el))
+          .filter((el) => rectsIntersect(pageRect, elementAabb(el)))
           .map((el) => el.id)
         editor.select([...new Set([...baseSelection, ...hit])])
       },

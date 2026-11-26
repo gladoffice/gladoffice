@@ -47,7 +47,7 @@ export function previewFieldsMs(page: Page): number {
   forEachElement(page, (el) => {
     if (el.type !== 'lightfield') return
     const last = Object.values(el.field.keys ?? {}).flatMap((keys) => keys.map((k) => k.at))
-    ms = Math.max(ms, Math.max(0, ...last) + 1000)
+    ms = Math.max(ms, Math.max(0, ...last) / (el.field.speed ?? 1) + 1000)
   })
   return Math.min(PREVIEW_MAX, ms)
 }

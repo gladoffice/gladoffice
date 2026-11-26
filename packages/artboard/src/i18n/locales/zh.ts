@@ -2865,4 +2865,13 @@ export default {
   'Company|document properties': '公司',
   // Forward-compatible design elements
   'Needs a newer GladOffice': '需要更高版本的GladOffice',
+  'Change effect': '更换效果',
+  Hinge: '旋转支点',
+  '3D turn': '3D旋转',
+  'Insert light field': '插入光场',
+  Ribbons: '光带',
+  Vortex: '漩涡',
+  Tunnel: '隧道',
+  Orbit: '轨道',
+  Dust: '微光粒子',
 } satisfies Record<MessageKey, string>

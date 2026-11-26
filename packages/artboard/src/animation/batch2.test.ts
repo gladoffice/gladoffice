@@ -162,6 +162,22 @@ describe('orders', () => {
     expect(x.kf![0]!.rx).toBe(90)
     expect(EFFECTS['card-flip']!.pptx).toEqual({ effect: 'flipIn', lossy: true })
   })
+
+  it("card-flip's depth sets its perspective as a multiple of the card's size", () => {
+    for (const [width, height] of [
+      [401, 50],
+      [50, 401],
+    ]) {
+      const card = createShape({ width, height })
+      const flip = compileEffect(
+        { effect: 'card-flip', duration: 700, params: { depth: 2.5 } },
+        card,
+        CTX,
+      )
+      expect(flip.kf![0]!.pz).toBe(1003)
+      expect(flip.kf!.at(-1)!.pz).toBe(1003)
+    }
+  })
 })
 
 describe('particles and ambient', () => {

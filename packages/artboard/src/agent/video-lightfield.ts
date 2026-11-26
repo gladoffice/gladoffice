@@ -13,6 +13,7 @@ import {
   CAMERA_PARAMS,
   DUST_SHAPES,
   FIELD_PARAMS,
+  FIELD_SPEED,
   LAYER_KINDS,
   LAYER_PARAMS,
   MAX_COLORS,
@@ -241,6 +242,7 @@ const fieldShape = (patch: boolean) => {
     seed: opt(
       z.number().int().min(0).describe('0 or more: the seed of every random choice (default 1)'),
     ),
+    speed: opt(number(FIELD_SPEED, 'times', 'how fast the field clock runs (default 1)')),
     still: opt(
       z.number().min(0).describe("ms on its clock the element's picture shows (default 0)"),
     ),
@@ -295,7 +297,7 @@ export const LIGHTFIELD_SCHEMAS = {
       field: z
         .object({ ...fieldShape(false), layers: layersSchema })
         .strict()
-        .describe('the light field: layers, camera, bloom, exposure, flash, keys'),
+        .describe('the light field: layers, camera, bloom, exposure, flash, speed, keys'),
     })
     .strict()
     .describe(

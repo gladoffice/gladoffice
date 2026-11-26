@@ -3515,6 +3515,11 @@
                 "minimum": 0,
                 "type": "integer"
               },
+              "speed": {
+                "maximum": 4,
+                "minimum": 0.25,
+                "type": "number"
+              },
               "still": {
                 "minimum": 0,
                 "type": "number"
@@ -6429,6 +6434,18 @@
                     "maximum": 9007199254740991,
                     "minimum": 0,
                     "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "speed": {
+                "anyOf": [
+                  {
+                    "maximum": 4,
+                    "minimum": 0.25,
+                    "type": "number"
                   },
                   {
                     "type": "null"

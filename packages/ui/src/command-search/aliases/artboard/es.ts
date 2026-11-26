@@ -100,7 +100,7 @@ export default {
     'iniciar desde el principio, desde la diapositiva actual, pase personalizado, presentar, f5',
   'panel.tab.templates': 'diseños prediseñados, biblioteca de plantillas, modelos, galería',
   'panel.tab.elements':
-    'insertar forma, figuras, flechas, tabla, iconos, código qr, gráfico, diagrama, ecuación, video, audio, música de fondo, efectos de sonido, grabar pantalla, banco de imágenes, ilustraciones svg, controles de formulario',
+    'insertar forma, figuras, flechas, tabla, iconos, código qr, gráfico, diagrama, ecuación, video, audio, música de fondo, efectos de sonido, grabar pantalla, banco de imágenes, ilustraciones svg, controles de formulario, campo de luz, resplandor, luz, luz ambiental, fondo de la sección principal',
   'panel.tab.text':
     'título, subtítulo, cuerpo de texto, tipografía, número de diapositiva, número de página, encabezado, pie de página, wordart, combinar fuentes',
   'panel.tab.uploads':

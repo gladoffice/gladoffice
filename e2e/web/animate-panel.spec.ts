@@ -42,7 +42,7 @@ test('search, preview, apply, change a parameter and undo', async ({ page }) => 
   const distance = panel.locator('[data-param="distance"]')
   await distance.locator('input[type="range"]').fill('60')
   await expect(distance).toContainText('60 px')
-  await panel.locator('[data-motion-description]').click()
+  await panel.locator('[data-trigger] .stack-label').click()
   await page.keyboard.press('ControlOrMeta+z')
   await expect(distance).toContainText('24 px')
   await expect(effects.first()).toContainText('Entrance: Rise')
@@ -76,7 +76,7 @@ test("Draw on's Direction, Start and End set the step's params", async ({ page }
   await params.locator('[data-param="from"] input[type="range"]').fill('0.2')
   await expect(params.locator('[data-param="from"]')).toContainText('20 %')
   // one undo puts Start back, the next the direction
-  await panel.locator('[data-motion-description]').click()
+  await panel.locator('[data-trigger] .stack-label').click()
   await page.keyboard.press('ControlOrMeta+z')
   await expect(params.locator('[data-param="from"]')).toContainText('0 %')
   await page.keyboard.press('ControlOrMeta+z')

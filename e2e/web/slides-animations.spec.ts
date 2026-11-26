@@ -61,6 +61,8 @@ test('a motion path from the gallery saves as a PowerPoint path', async ({ page 
   await insertSlideShape(frame, 'rect')
   await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()
   const panel = frame.locator('[data-animate-selection]')
+  await panel.locator('[data-pick-path="right"]').click()
+  await panel.locator('[data-change-effect]').click()
   await panel.locator('[data-pick-path="diagonal"]').click()
   await expect(panel.locator('[data-effects] li')).toHaveCount(1)
   await expect(panel.locator('[data-effects] li').first()).toContainText('Motion path')

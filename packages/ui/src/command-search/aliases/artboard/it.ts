@@ -95,7 +95,7 @@ export default {
     'avvia presentazione, dalla prima diapositiva, dalla diapositiva corrente, presentazione personalizzata, F5',
   'panel.tab.templates': 'galleria modelli, modelli di partenza, design predefiniti, layout pronti',
   'panel.tab.elements':
-    'inserisci elementi, forme, linee, frecce, tabelle, griglia, icone, simboli, codice QR, grafici, SmartArt, diagrammi, equazioni, video, audio, musica di sottofondo, effetti sonori, registrazione schermo, libreria immagini, foto stock, libreria SVG, illustrazioni, zoom diapositive, zoom sezione, zoom riepilogo, controlli modulo, risultato calcolato',
+    'inserisci elementi, forme, linee, frecce, tabelle, griglia, icone, simboli, codice QR, grafici, SmartArt, diagrammi, equazioni, video, audio, musica di sottofondo, effetti sonori, registrazione schermo, libreria immagini, foto stock, libreria SVG, illustrazioni, zoom diapositive, zoom sezione, zoom riepilogo, controlli modulo, risultato calcolato, campo luminoso, bagliore, luce, luce ambientale, sfondo della sezione hero',
   'panel.tab.text':
     'titolo, sottotitolo, corpo del testo, paragrafo, tipografia, numero diapositiva, numero di pagina, intestazione, piè di pagina, WordArt, abbinamenti di font',
   'panel.tab.uploads':

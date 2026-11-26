@@ -6,6 +6,7 @@ import {
   editorHelpers,
   docsPrintParts,
   hiddenData,
+  lightfieldEdit,
   middleClick,
   opCatalog,
   pdfIdle,
@@ -47,6 +48,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (commandSearch.test(path)) return 'command-search'
   // version history, one chunk on first save or first open (config/shared-helpers.ts)
   if (versionHistory.test(path)) return 'version-history'
+  // the light field's popover, presets and insert: one chunk on first use (config/shared-helpers.ts)
+  if (lightfieldEdit.test(path)) return 'lightfield-edit'
   // PDF's idle part: the font subsetter with the PDFium worker's client (config/shared-helpers.ts)
   if (pdfIdle.test(path)) return 'pdf-idle'
   // Inspect document, one chunk on first use (config/shared-helpers.ts)

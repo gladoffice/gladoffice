@@ -1305,6 +1305,7 @@ export const en = {
   Exit: 'Exit',
   Media: 'Media',
   'Add animation': 'Add animation',
+  'Change effect': 'Change effect',
   'Pick the effect to add.': 'Pick the effect to add.',
   // ── slide show tools
   Pen: 'Pen',
@@ -1805,6 +1806,7 @@ export const en = {
   'From the nearest edge': 'From the nearest edge',
   Height: 'Height',
   Turn: 'Turn',
+  Hinge: 'Hinge',
   'Squash pop': 'Squash pop',
   'Pops up, squashing and stretching like a cartoon.':
     'Pops up, squashing and stretching like a cartoon.',
@@ -2483,6 +2485,7 @@ export const en = {
   'Glow up': 'Glow up',
   'Brightens with a glow, a level at a time.': 'Brightens with a glow, a level at a time.',
   'Custom motion': 'Custom motion',
+  '3D turn': '3D turn',
   'Plays its own keyframes: moves, scales, turns and fades.':
     'Plays its own keyframes: moves, scales, turns and fades.',
   Level: 'Level',
@@ -2701,6 +2704,12 @@ export const en = {
   '3D models': '3D models',
   '3D model': '3D model',
   'Light field': 'Light field',
+  'Insert light field': 'Insert light field',
+  Ribbons: 'Ribbons',
+  Vortex: 'Vortex',
+  Tunnel: 'Tunnel',
+  Orbit: 'Orbit',
+  Dust: 'Dust',
   'Insert 3D model': 'Insert 3D model',
   'Turn|3D model': 'Turn|3D model',
   'View|3D model': 'View|3D model',

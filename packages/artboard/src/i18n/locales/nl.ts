@@ -3005,4 +3005,13 @@ export default {
   'Company|document properties': 'Bedrijf',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Nieuwere GladOffice-versie vereist',
+  'Change effect': 'Ander effect kiezen',
+  Hinge: 'Draaipunt',
+  '3D turn': '3D-draai',
+  'Insert light field': 'Lichtveld invoegen',
+  Ribbons: 'Linten',
+  Vortex: 'Werveling',
+  Tunnel: 'Tunnel',
+  Orbit: 'Omloopbaan',
+  Dust: 'Lichtdeeltjes',
 } satisfies Record<MessageKey, string>

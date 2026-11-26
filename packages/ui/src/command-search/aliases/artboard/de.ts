@@ -93,7 +93,7 @@ export default {
     'präsentation starten, ab erster folie, ab aktueller folie, zielgruppenpräsentation, F5',
   'panel.tab.templates': 'vorlagenbibliothek, layouts, musterdesigns, designvorlagen',
   'panel.tab.elements':
-    'elemente einfügen, formen, pfeile, tabelle, raster, icons, symbole, QR-Code, diagramme, SmartArt, formel, einbettung, video, audio, hintergrundmusik, soundeffekte, bildschirmaufnahme, bildbibliothek, SVG, illustrationen, folienzoom, abschnittszoom, übersichtszoom, formularfelder, berechnungsergebnis',
+    'elemente einfügen, formen, pfeile, tabelle, raster, icons, symbole, QR-Code, diagramme, SmartArt, formel, einbettung, video, audio, hintergrundmusik, soundeffekte, bildschirmaufnahme, bildbibliothek, SVG, illustrationen, folienzoom, abschnittszoom, übersichtszoom, formularfelder, berechnungsergebnis, lichtfeld, leuchten, licht, umgebungslicht, hero-hintergrund',
   'panel.tab.text':
     'text einfügen, überschrift, titel, untertitel, fließtext, absatz, typografie, foliennummer, seitenzahl, kopfzeile, fußzeile, WordArt, schriftkombinationen',
   'panel.tab.uploads': 'hochladen, bilder importieren, eigene dateien, fotos, medien, video, audio',

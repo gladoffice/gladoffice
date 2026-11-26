@@ -2973,4 +2973,13 @@ export default {
   'Company|document properties': 'कंपनी',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'GladOffice का नया वर्शन चाहिए',
+  'Change effect': 'प्रभाव बदलें',
+  Hinge: 'धुरी',
+  '3D turn': '3D घुमाव',
+  'Insert light field': 'रोशनी की लकीरें डालें',
+  Ribbons: 'रिबन',
+  Vortex: 'भँवर',
+  Tunnel: 'सुरंग',
+  Orbit: 'परिक्रमा पथ',
+  Dust: 'चमकती धूल',
 } satisfies Record<MessageKey, string>

@@ -2966,4 +2966,13 @@ export default {
   'Company|document properties': 'Công ty',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Cần phiên bản GladOffice mới hơn',
+  'Change effect': 'Đổi hiệu ứng',
+  Hinge: 'Điểm xoay',
+  '3D turn': 'Xoay 3D',
+  'Insert light field': 'Chèn vệt sáng',
+  Ribbons: 'Dải lụa',
+  Vortex: 'Xoáy',
+  Tunnel: 'Đường hầm',
+  Orbit: 'Quỹ đạo',
+  Dust: 'Bụi sáng',
 } satisfies Record<MessageKey, string>

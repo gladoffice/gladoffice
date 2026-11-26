@@ -3018,4 +3018,13 @@ export default {
   'Company|document properties': 'Firma',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Neuere GladOffice-Version erforderlich',
+  'Change effect': 'Effekt ändern',
+  Hinge: 'Drehpunkt',
+  '3D turn': '3D-Drehung',
+  'Insert light field': 'Lichtfeld einfügen',
+  Ribbons: 'Lichtbänder',
+  Vortex: 'Wirbel',
+  Tunnel: 'Tunnel',
+  Orbit: 'Umlaufbahn',
+  Dust: 'Staubpartikel',
 } satisfies Record<MessageKey, string>

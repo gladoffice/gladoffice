@@ -3006,4 +3006,13 @@ export default {
   'Company|document properties': 'Firma',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Wymaga nowszej wersji GladOffice',
+  'Change effect': 'Zmień efekt',
+  Hinge: 'Punkt obrotu',
+  '3D turn': 'Obrót 3D',
+  'Insert light field': 'Wstaw świetlne smugi',
+  Ribbons: 'Wstęgi',
+  Vortex: 'Wir',
+  Tunnel: 'Tunel',
+  Orbit: 'Orbita',
+  Dust: 'Świetlisty pył',
 } satisfies Record<MessageKey, string>

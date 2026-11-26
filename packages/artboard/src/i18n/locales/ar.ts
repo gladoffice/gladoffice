@@ -2924,4 +2924,13 @@ export default {
   'Company|document properties': 'الشركة',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'يتطلب إصدارًا أحدث من GladOffice',
+  'Change effect': 'تغيير التأثير',
+  Hinge: 'نقطة الارتكاز',
+  '3D turn': 'دوران ثلاثي الأبعاد',
+  'Insert light field': 'إدراج مسارات ضوئية',
+  Ribbons: 'شرائط ضوئية',
+  Vortex: 'دوامة',
+  Tunnel: 'نفق',
+  Orbit: 'مدار',
+  Dust: 'غبار مضيء',
 } satisfies Record<MessageKey, string>
