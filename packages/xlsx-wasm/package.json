@@ -16,7 +16,7 @@
     "build": "node scripts/build.mjs",
     "build:profiles": "node scripts/build.mjs --all",
     "profile": "node scripts/profile.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "test": "vitest run --config vitest.config.ts",
     "test:rust": "cargo test --manifest-path ../../apps/sheets/native/xlsx-engine/Cargo.toml --lib",
     "test:browser": "node scripts/smoke-browser.mjs",

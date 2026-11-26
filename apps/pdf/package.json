@@ -15,7 +15,7 @@
     "./pdfium": "./src/engine/pdfium/module.ts"
   },
   "scripts": {
-    "typecheck": "svelte-check --tsconfig ./tsconfig.json && tsc --noEmit -p tsconfig.json",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json && node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest"
   },

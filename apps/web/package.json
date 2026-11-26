@@ -9,7 +9,7 @@
     "dev": "vite --config vite.config.ts",
     "build": "node scripts/build.mjs",
     "preview": "vite preview --config vite.config.ts",
-    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc -p ../../e2e/web/tsconfig.json",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && node ../../tools/tsgo.mjs -p ../../e2e/web/tsconfig.json",
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {

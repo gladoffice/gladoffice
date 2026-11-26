@@ -22,7 +22,7 @@
     "./label-parts": "./src/label-parts.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.encoders.json",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit && node ../../tools/tsgo.mjs --noEmit -p tsconfig.encoders.json",
     "test": "vitest run"
   },
   "dependencies": {

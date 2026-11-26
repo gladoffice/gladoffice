@@ -9,7 +9,7 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
   },

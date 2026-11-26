@@ -10,7 +10,7 @@
     "./scenes": "./src/scenes.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
   "devDependencies": {

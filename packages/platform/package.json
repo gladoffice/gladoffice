@@ -50,7 +50,7 @@
     "./tauri-agent-host": "./src/tauri-agent-host.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "test": "vitest run",
     "test:browser": "playwright test --config tests/browser/playwright.config.ts"
   },

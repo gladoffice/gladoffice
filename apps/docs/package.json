@@ -6,7 +6,7 @@
   "private": true,
   "description": "AI-native streaming docx editor with paragraph-patch save",
   "scripts": {
-    "typecheck": "svelte-check --tsconfig ./tsconfig.json && tsc --noEmit",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json && node ../../tools/tsgo.mjs --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
   },

@@ -10,7 +10,7 @@
     "./sniff": "./src/sniff.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "test": "vitest run"
   },
   "dependencies": {

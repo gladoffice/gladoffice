@@ -23,7 +23,7 @@
     "./file-text": "./src/file-text.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "test": "vitest run"
   },
   "dependencies": {

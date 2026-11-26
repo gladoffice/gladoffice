@@ -13,7 +13,7 @@
     "./ocr-languages": "./src/ocr-languages.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
   },

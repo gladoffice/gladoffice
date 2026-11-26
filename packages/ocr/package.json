@@ -10,7 +10,7 @@
     "./browser-assets": "./src/browser-assets.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit",
     "test": "vitest run"
   },
   "dependencies": {

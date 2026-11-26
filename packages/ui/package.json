@@ -98,7 +98,7 @@
     "./dialog-frame-styles": "./src/dialog-frame-styles.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run"
   },
   "peerDependencies": {

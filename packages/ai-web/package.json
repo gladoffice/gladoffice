@@ -25,7 +25,7 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "node ../../tools/tsgo.mjs --noEmit"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
