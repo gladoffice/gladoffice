@@ -9,21 +9,15 @@ export const CARD_FLIP_AXES = [
   { value: 'x', label: 'Horizontal axis' },
 ]
 
-export const CUSTOM_MOTION: CatalogueRow = {
-  id: 'keyframes',
-  group: 'emphasis',
-  label: 'Custom motion',
-  description: 'Plays its own keyframes: moves, scales, turns and fades.',
-}
-
 export const TURN_DEFAULTS = { depth: KEYFRAME_REST.perspective, hinge: HINGES[0].value }
 
-export function turnRow(hinge: string): CatalogueRow {
+/** the Custom motion row (`base`) with a 3D turn's own parameters, named 3D turn */
+export function turnRow(base: CatalogueRow, hinge: string): CatalogueRow {
   const options = HINGES.some((o) => o.value === hinge)
     ? HINGES
     : [...HINGES, { value: hinge, label: 'Custom' }]
   return {
-    ...CUSTOM_MOTION,
+    ...base,
     label: '3D turn',
     params: [
       angle('turn', 'Turn', 5, 360),

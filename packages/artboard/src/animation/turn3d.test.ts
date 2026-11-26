@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
+import { effectRow } from './catalogue'
 import { turnRow } from './catalogue-turn'
 import { parseKeyframes } from './effects/keyframes'
 import { isTurn, turnValues, withDepth, withHinge, withTurn } from './turn3d'
@@ -48,7 +49,7 @@ it('Depth writes perspective on every keyframe and the rest removes it', () => {
 
 it('Hinge writes origin and the centre removes it; an unknown origin is kept as Custom', () => {
   const hingeOptions = (value: string) => {
-    const p = turnRow(value).params!.find((p) => p.key === 'hinge')!
+    const p = turnRow(effectRow('keyframes')!, value).params!.find((p) => p.key === 'hinge')!
     return p.control === 'choice' ? p.options : []
   }
   const custom = turnValues({ ...params, origin: '  50.0  -40 ' }).hinge

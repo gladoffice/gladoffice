@@ -35,7 +35,7 @@ import {
   toggle,
 } from './catalogue-params'
 import { CAMERA_ROWS } from './catalogue-camera'
-import { CARD_FLIP_AXES, CUSTOM_MOTION } from './catalogue-turn'
+import { CARD_FLIP_AXES } from './catalogue-turn'
 
 export { CAMERA_ROWS }
 
@@ -387,8 +387,13 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
 
   // emphasis
   row('pulse', 'emphasis', 'Pulse', 'Grows a little and back.'),
-  // The panel offers Turn, Depth and Hinge when the step's own keyframes turn.
-  CUSTOM_MOTION,
+  // its keyframes come from an import or the AI; with a 3D turn the panel adds Turn, Depth, Hinge
+  row(
+    'keyframes',
+    'emphasis',
+    'Custom motion',
+    'Plays its own keyframes: moves, scales, turns and fades.',
+  ),
   row('spin', 'emphasis', 'Spin', 'Turns around once.'),
   row('grow', 'emphasis', 'Grow/Shrink', 'Grows larger, then returns to its size.'),
   row('teeter', 'emphasis', 'Teeter', 'Rocks from side to side.'),

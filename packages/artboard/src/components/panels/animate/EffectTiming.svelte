@@ -41,7 +41,7 @@
   const turn = $derived(
     anim.effect === 'keyframes' && isTurn(anim.params?.kf) ? turnValues(anim.params) : undefined,
   )
-  const paramRow = $derived(turn ? turnRow(turn.hinge) : row)
+  const paramRow = $derived(turn && row ? turnRow(row, turn.hinge) : row)
 </script>
 
 <div class="timing">
