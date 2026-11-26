@@ -17,7 +17,7 @@ import {
 } from '@gladoffice/docx-engine'
 import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from '../active-editor'
 import { inlineToRuns, runsToInline, textboxParaSignature, type PmNode as PmJson } from '../convert'
-import { inlineMathML } from '../equation'
+import { formulaLatex, inlineMathML } from '../equation'
 import { textboxBoxStyle, textboxIsFilled } from '../protected-render'
 import { textboxSubExtensions } from './inline-nodes'
 import { textboxBandBottom, textboxBandTop, protectedDomSpec } from './protected-node'
@@ -305,8 +305,9 @@ export function wireFormulaLatexEdit(
   getNode: () => PmNode,
   getPos: () => number | undefined,
 ): (() => void) | null {
+  // a file's formula has its LaTeX read on click (docs/spec/equations.md, 2)
   const formula = getNode().attrs.formulaDisplay as FormulaDisplay | null
-  if (!formula?.latex) return null
+  if (!formula?.latex && !formula?.omml) return null
   const host = dom.querySelector('.doc-formula-wrap') ?? dom
   const button = document.createElement('button')
   button.className = 'doc-formula-edit'
@@ -321,7 +322,7 @@ export function wireFormulaLatexEdit(
     e.preventDefault()
     e.stopPropagation()
     const pos = getPos()
-    const latex = (getNode().attrs.formulaDisplay as FormulaDisplay | null)?.latex
+    const latex = formulaLatex(getNode().attrs.formulaDisplay as FormulaDisplay | null)
     if (typeof pos === 'number' && latex) {
       window.dispatchEvent(
         new CustomEvent('ai-docs-edit-inline-math', {

@@ -29,7 +29,7 @@ import {
 } from '../inline-rule'
 import { dkBackground } from '../dark-page'
 import { fillInk } from '../shading-ink'
-import { inlineMathML } from '../equation'
+import { inlineMathLatex, inlineMathML } from '../equation'
 import { heldMath, tagCopiedMath } from '../math-clipboard'
 import {
   BoldMark,
@@ -456,8 +456,8 @@ export const DocInlineMath = Node.create({
       }
       render()
       dom.addEventListener('dblclick', () => {
-        // only editor-created formulas carry LaTeX and can be re-edited
-        const latex = currentNode.attrs.latex
+        // the LaTeX it was typed with, or read from a file's OMML (docs/spec/equations.md, 2)
+        const latex = inlineMathLatex(currentNode.attrs)
         const pos = (getPos as () => number | undefined)()
         if (latex && typeof pos === 'number') {
           window.dispatchEvent(
@@ -485,8 +485,8 @@ function inlineMathDomAttrs(node: { attrs: Record<string, unknown> }): Record<st
     'data-inline-math': '1',
     ...(node.attrs.clip ? { 'data-math-clip': String(node.attrs.clip) } : {}),
     class: 'doc-inline-math',
-    title: node.attrs.latex
-      ? t('editorEquationEditHint', { latex: String(node.attrs.latex) })
+    title: inlineMathLatex(node.attrs)
+      ? t('editorEquationEditHint', { latex: String(inlineMathLatex(node.attrs)) })
       : t('editorEquation'),
   }
 }

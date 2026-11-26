@@ -47,4 +47,31 @@ describe('OMML display and inline equations', () => {
     // Word centres a display equation (centerGroup) in its cell
     expect(cell.richParas?.[0]?.align).toBe('center')
   })
+
+  it('an opened display equation reads no LaTeX', async () => {
+    const parsed = await parseDocx(await buildDocx({ bodyXml: mathPara() }))
+    const formula = parsed.blocks[0].formulaDisplay!
+    // the LaTeX is read from the OMML on demand (docs/spec/equations.md, 2)
+    expect(formula.omml).toBe(OMATH)
+    expect(formula.latex).toBeUndefined()
+  })
+
+  it("a display equation takes its paragraph style's size", async () => {
+    const big =
+      '<w:style w:type="paragraph" w:styleId="Big"><w:name w:val="Big"/>' +
+      '<w:rPr><w:sz w:val="36"/></w:rPr></w:style>'
+    const parsed = await parseDocx(
+      await buildDocx({
+        extraStylesXml: big,
+        bodyXml:
+          `<w:p><w:pPr><w:pStyle w:val="Big"/></w:pPr><m:oMathPara>${OMATH}</m:oMathPara></w:p>` +
+          mathPara(),
+      }),
+    )
+    const sizes = parsed.blocks.map((b) => b.formulaDisplay?.sizeHalfPoints)
+    // Big's 18 pt, then Normal's (the test styles' default)
+    expect(sizes[0]).toBe(36)
+    expect(sizes[1]).toBeGreaterThan(0)
+    expect(sizes[1]).not.toBe(36)
+  })
 })

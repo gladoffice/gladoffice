@@ -61,7 +61,14 @@ as `a/b`, unknown n-ary characters through `\mathop`, unknown accents and group
 characters through `\overset` / `\underset`, structures without a LaTeX name (`m:box`,
 unknown elements) as their content. Only a fragment that is not OMML, or more than one
 formula, gives none. Docs uses it for re-editing a formula from a file, `docs read` for
-`$LaTeX$`, the AI's document text and Markdown export.
+`$LaTeX$`, the AI's document text, copying and Markdown export.
+
+Opening a file reads no LaTeX: a formula from a file keeps only its OMML (`formulaDisplay`
+and inline equations carry `latex` only when the editor made them), and the LaTeX is read
+from the OMML when something asks for it (`formulaLatex`, `inlineMathLatex` in
+`docs-core/editor/equation`). The reader loads with the LaTeX parser, after Docs opens; the
+CLI awaits it. Until it has arrived, a double-click on a file's formula and its tooltip
+wait for it.
 
 ## 3. Drawing equations (OMML → MathML)
 
@@ -76,7 +83,10 @@ MathML Core, with Word's look where Core leaves a choice:
 - An equation array aligns its rows at their `&` marks (right, then left, as amsmath);
   rows without marks are centred. Matrix columns follow `m:mcJc`.
 - The equation's size is the size most of its runs ask for (`w:rPr/w:sz`), so a display
-  equation drawn at 18 pt in Word is 18 pt here; without one it is the paragraph's size.
+  equation drawn at 18 pt in Word is 18 pt here; without one it is the paragraph's size, as
+  in Word: its style's size, else Normal's, else the document default
+  (`formulaDisplay.sizeHalfPoints`, set when the file is read). A display equation the
+  editor inserted is drawn at 12 pt until the document is read again (then at Normal's size).
 - Delimiters (`m:d`) stretch unless `m:grow` is off; a bracket typed in a run does not.
 
 ## 4. Error messages
@@ -129,6 +139,12 @@ null for what is not one formula`,
 array aligns its rows at the & marks`, `the equation takes the size of its runs`,
   `n-ary limits below move to the side inline`, `draws a linear fraction as a slash and a
 box as its content`.
+- `packages/docx-engine/tests/math-display.test.ts`: `an opened display equation reads no
+LaTeX`, `a display equation takes its paragraph style's size`.
+- `packages/docs-core/tests/equation-latex.test.ts`: `a formula from a file gives its LaTeX
+on demand`, `an editor-made formula keeps the LaTeX it was typed with`.
+- `apps/docs/tests/math-display-align.test.ts`: `a display equation is drawn at its
+paragraph's size`.
 - `packages/ui/tests/latex-errors.test.ts`: `every LaTeX error code has a message with its
 place`, `counts characters as the user sees them, and falls back without a place`.
 - `packages/artboard/src/components/dialogs/EquationDialog.test.ts`: `a formula the parser

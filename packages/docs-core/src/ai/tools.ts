@@ -124,8 +124,9 @@ export function executeTool(
   extras?: AiDocExtras,
   notes?: AiNotesAccess,
 ): ToolExecution | Promise<ToolExecution> {
-  // a formula needs the LaTeX parser, which loads just after the editor (equations.md)
-  if (!latexParserLoaded() && JSON.stringify(call.input ?? '').includes('formula'))
+  // formulas are built and read with the LaTeX parser, which loads just after the editor
+  // (equations.md 2): a tool call that comes first waits for it
+  if (!latexParserLoaded())
     return latexParserReady.then(() =>
       executeTool(
         editor,

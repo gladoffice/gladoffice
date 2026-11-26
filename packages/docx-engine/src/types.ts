@@ -1067,8 +1067,10 @@ export interface FormulaDisplay {
   mathml?: string
   /** the paragraph's <m:oMath> fragments, so token edits can re-derive mathml */
   omml?: string
-  /** LaTeX source recovered by ommlToLatex; enables full re-editing (absent = token edits only) */
+  /** the LaTeX it was made from (equations the editor made); a file's is read from omml on demand */
   latex?: string
+  /** its paragraph's size (half-points), for an equation whose runs give none */
+  sizeHalfPoints?: number
   /** m:oMathParaPr/m:jc left or right (absent = centred, Word's centerGroup default) */
   align?: 'left' | 'right'
 }

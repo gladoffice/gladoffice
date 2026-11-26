@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { CITATION_FIELD_RE, ommlToLatex, type Run } from '@gladoffice/docx-engine'
+import { CITATION_FIELD_RE, type Run } from '@gladoffice/docx-engine'
 import { charScaleEm, textHasComplexScript, wordKerns } from '../../line-metrics'
 import { inlineMathML } from '../equation'
 import { charScaleXAttr } from '../text-effects'
@@ -16,8 +16,8 @@ export function runsToInline(runs: Run[]): PmNode[] {
         attrs: {
           omml: run.math.omml,
           mathml: inlineMathML(run.math.omml),
-          // recovered LaTeX makes parsed formulas re-editable; null = atom only
-          latex: ommlToLatex(run.math.omml),
+          // a file's formula has its LaTeX read from the OMML on demand (equations.md, 2)
+          latex: null,
           text: run.text,
         },
       })

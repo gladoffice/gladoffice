@@ -28,6 +28,25 @@ function latexToOmml(latex: string): string {
 }
 
 /**
+ * A formula's LaTeX (docs/spec/equations.md, 2): the LaTeX the editor made it from, else
+ * read from its OMML; null while the reader is loading or when the OMML has no LaTeX form.
+ */
+function latexOf(latex: unknown, omml: unknown): string | null {
+  if (typeof latex === 'string' && latex) return latex
+  if (!parser || typeof omml !== 'string' || !omml) return null
+  return parser.ommlToLatex(omml)
+}
+
+/** a display equation's LaTeX (`formulaDisplay`) */
+export const formulaLatex = (
+  formula: { latex?: string | null; omml?: string | null } | null | undefined,
+): string | null => latexOf(formula?.latex, formula?.omml)
+
+/** an inline equation's LaTeX (`docInlineMath` attributes) */
+export const inlineMathLatex = (attrs: Record<string, unknown> | null | undefined): string | null =>
+  latexOf(attrs?.latex, attrs?.omml)
+
+/**
  * Protected display-equation block built from LaTeX (throws on syntax outside
  * the supported subset). Shared by the insert dialog/gallery and the AI
  * <formula> tag; genXml carries the OMML through the save path.

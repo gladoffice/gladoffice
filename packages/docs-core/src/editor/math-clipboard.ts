@@ -6,6 +6,7 @@
  * tab's sessionStorage, which every same-origin editor frame of the tab shares and only
  * our own code writes. A paste restores an equation only from a token of the latest copy.
  */
+import { inlineMathLatex } from './equation'
 import { Fragment, Slice, type Node as PmNode } from '@tiptap/pm/model'
 
 const KEY = 'gladoffice-math-clipboard'
@@ -69,7 +70,7 @@ export function tagCopiedMath(slice: Slice): Slice {
     const id = token()
     held[id] = {
       omml: String(node.attrs.omml),
-      latex: (node.attrs.latex as string | null) ?? null,
+      latex: inlineMathLatex(node.attrs),
       text: String(node.attrs.text ?? ''),
     }
     return node.type.create({ ...node.attrs, clip: id }, null, node.marks)

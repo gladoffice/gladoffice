@@ -8,6 +8,9 @@ import type { LatexError } from './errors'
 import { parseLatex } from './latex-parser'
 import { ommlToMathML } from './omml-to-mathml'
 
+/** OMML → LaTeX, which Docs reads on demand: it loads with the parser */
+export { ommlToLatex } from './omml-to-latex'
+
 /**
  * Strip the math delimiters people paste with their LaTeX ($…$, $$…$$, \(…\), \[…\]);
  * returns the formula and the offset of its first character in `latex`.

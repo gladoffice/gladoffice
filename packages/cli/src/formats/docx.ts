@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { clipText } from '../preview'
+import { formulaLatexOf } from './formula-latex'
 import type { Editor } from '@tiptap/core'
 import {
   buildBlankDocx,
@@ -382,8 +383,13 @@ function readableText(node: DocNode): string {
     return rows.join('\n')
   }
   if (node.type.name === 'docProtected') {
-    const formula = node.attrs.formulaDisplay as { tokens?: string[]; latex?: string } | null
-    if (formula?.latex) return `$$${formula.latex}$$`
+    const formula = node.attrs.formulaDisplay as {
+      tokens?: string[]
+      latex?: string
+      omml?: string
+    } | null
+    const latex = formulaLatexOf(formula)
+    if (latex) return `$$${latex}$$`
     if (formula?.tokens?.length) return formula.tokens.join(' ')
     return String(node.attrs.previewText ?? '').trim()
   }
@@ -393,7 +399,7 @@ function readableText(node: DocNode): string {
     if (child.isText) text += child.text ?? ''
     else if (child.type.name === 'hardBreak') text += '\n'
     else if (child.type.name === 'docInlineMath') {
-      const latex = String(child.attrs.latex ?? '') || String(child.attrs.text ?? '')
+      const latex = formulaLatexOf(child.attrs) || String(child.attrs.text ?? '')
       if (latex) text += `$${latex}$`
     } else text += child.textContent
   })
