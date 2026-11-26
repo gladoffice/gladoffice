@@ -2723,7 +2723,6 @@ export default {
     'Ondertitels die overlappen met de voice-over vervangen?',
   'Narration could not be generated.': 'De voice-over kon niet worden gegenereerd.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': 'Een video bevat maximaal 64 audioclips.',
   'Add scene': 'Scène toevoegen',
   'Zoom timeline in': 'Inzoomen op tijdlijn',
   'Zoom timeline out': 'Uitzoomen op tijdlijn',
@@ -2898,6 +2897,7 @@ export default {
   'Choose from image library': 'Kiezen uit afbeeldingenbibliotheek',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Volume verlagen bij spraak',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': 'Volumeverlaging (dB)',
   'Attack (ms)': 'Aanspreektijd (ms)',
   'Release (ms)': 'Hersteltijd (ms)',

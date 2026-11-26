@@ -5,8 +5,9 @@
  * from and the guide prints, so the two cannot disagree.
  */
 
-export const SYNTH_RECIPES = ['tone', 'noise', 'pluck', 'bell', 'impact', 'tick'] as const
-export type SynthRecipe = (typeof SYNTH_RECIPES)[number]
+import { SYNTH_RECIPES, type SynthRecipe } from './synth-shape'
+
+export { SYNTH_RECIPES, type SynthRecipe } from './synth-shape'
 
 export const SYNTH_CURVES = ['linear', 'exp', 'smooth'] as const
 export const SYNTH_FILTERS = ['band', 'low', 'high'] as const

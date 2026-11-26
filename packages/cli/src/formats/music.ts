@@ -656,9 +656,10 @@ export async function libraryPiece(
   id: string,
 ): Promise<{ text: string; doc: MusicDoc; entry: LibraryPiece }> {
   const { files } = await libraryFiles(env)
-  const catalog = await files.catalog()
-  const ids = catalog.pieces.map((p) => p.id)
-  if (!PIECE_ID.test(id) || !ids.includes(id)) {
+  // the main catalogue, else the shards' (docs/spec/music-library.md, Lookup by id)
+  const found = PIECE_ID.test(id) ? await files.find(id) : undefined
+  if (!found) {
+    const ids = (await files.catalog({ shards: true })).pieces.map((p) => p.id)
     const guess = didYouMean(id, ids)
     throw new CliError(EXIT.usage, `no music library piece "${id}"`, undefined, {
       reason: 'target_not_found',
@@ -668,8 +669,7 @@ export async function libraryPiece(
     })
   }
   const text = await files.piece(id)
-  const entry = catalog.pieces.find((p) => p.id === id)!
-  return { text, doc: parseMusic(text, `library piece ${id}`), entry }
+  return { text, doc: parseMusic(text, `library piece ${id}`), entry: found.piece }
 }
 
 // ── interchange ────────────────────────────────────────────────────────

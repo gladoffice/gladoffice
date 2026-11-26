@@ -180,7 +180,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     },
     async openMusicPiece(id, show) {
       const files = await musicLibraryFiles()
-      const piece = (await files.catalog()).pieces.find((entry) => entry.id === id)
+      const piece = (await files.find(id))?.piece
       if (!piece)
         throw new ControlError(
           'invalid',

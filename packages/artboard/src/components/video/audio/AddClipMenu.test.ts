@@ -7,7 +7,6 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../../store/editorStore.svelte'
 import type { AudioClip } from '../../../types'
 import { createDocument } from '../../../utils/factory'
-import { MAX_CLIPS } from '../../../video/model'
 import AddClipMenu from './AddClipMenu.svelte'
 
 vi.mock('../../../sound/player', () => ({ previewSound: vi.fn() }))
@@ -43,9 +42,9 @@ it('a built-in sound added on the Sound effects lane is a clip at the playhead',
   menu.unmount()
 })
 
-it('a full video says why the clip cannot be added', async () => {
+it('a video of many clips still takes a sound', async () => {
   loadVideo(
-    Array.from({ length: MAX_CLIPS }, (_, i) => ({
+    Array.from({ length: 100 }, (_, i) => ({
       id: `c${i}`,
       track: 'sfx' as const,
       src: 'pop',
@@ -58,8 +57,7 @@ it('a full video says why the clip cannot be added', async () => {
   const menu = render(AddClipMenu, { lane: 'sfx', at: 0, add, onclose: vi.fn() })
   flushSync()
   await fireEvent.click(menu.container.querySelector('[data-add-sound-choose]')!)
-  expect(add).not.toHaveBeenCalled()
-  expect(menu.getByRole('alert').textContent).toContain('at most 64')
+  expect(add).toHaveBeenCalled()
   menu.unmount()
 })
 

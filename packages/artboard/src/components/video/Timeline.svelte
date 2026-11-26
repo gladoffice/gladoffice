@@ -220,8 +220,8 @@
   })
   // a clip deleted or undone away is not selected
   $effect(() => {
-    if (timeline.clip && !editor.doc.audio?.some((c) => c.id === timeline.clip))
-      timeline.clip = null
+    const have = new Set(editor.doc.audio?.map((c) => c.id))
+    untrack(() => timeline.keep(have))
   })
 
   const toggle = () => (timeline.playing ? timeline.pause() : timeline.play())
@@ -265,7 +265,7 @@
         at: Math.round(timeline.playhead),
         end: length,
       })
-      const reason = !made.ok ? made.reason : addAudioClip(made.clip) ? null : 'too-many'
+      const reason = !made.ok ? made.reason : addAudioClip(made.clip) ? null : 'past-end'
       if (reason) toast(t(CLIP_REFUSALS[reason]))
       return true
     }

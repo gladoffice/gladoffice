@@ -17,7 +17,6 @@ import { VIDEO_EXPLAINER_GUIDE } from './video-explainer-guide'
 import type { ArtboardDocument, AudioClip, Page } from '../types'
 import {
   AUDIO_TRACKS,
-  MAX_CLIPS,
   RATE_MAX,
   RATE_MIN,
   SCENE_MAX,
@@ -248,7 +247,6 @@ export function audioRequests(
 /** why clips.ts refused a clip, as the op says it */
 const REFUSED: Record<ClipRefusal, string> = {
   'too-big': 'the audio is over 50 MB',
-  'too-many': `a video holds at most ${MAX_CLIPS} audio clips`,
   'not-audio': 'the source is not audio',
   'past-end': 'the clip would start at the 30-minute end',
 }
@@ -486,6 +484,7 @@ function clipSummary(c: AudioClip) {
     ...(c.bpm !== undefined ? { bpm: c.bpm } : {}),
     ...(c.beatsPerBar !== undefined ? { beatsPerBar: c.beatsPerBar } : {}),
     ...(isSfxId(c.src) ? { sound: c.src } : {}),
+    ...(c.synth ? { synth: c.synth } : {}),
   }
 }
 

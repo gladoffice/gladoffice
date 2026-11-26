@@ -15,7 +15,8 @@ import {
   type MusicDoc,
 } from '@gladoffice/music-core'
 import type { LibraryCatalog, LibraryPiece, LibraryStyle, StyleGroup } from '../src/catalog'
-import { CLASSICAL_PERIODS, STYLE_GROUPS } from '../src/catalog'
+import { CLASSICAL_PERIODS, SHARDS, STYLE_GROUPS, isShardPiece } from '../src/catalog'
+import type { Collection } from '../src/catalog'
 import { moodTags, pieceMoods } from '../src/moods'
 import { PLACELESS_WORLD_STYLES, STYLE_PLACES, slug } from '../src/places'
 
@@ -32,6 +33,8 @@ export interface PieceMeta {
   popularity?: number
   loopable?: boolean
   instruments?: string[]
+  /** `video-score`: a soundtrack of the video templates, written into its shard (Video scores) */
+  collection?: string
 }
 export interface PieceReport {
   ok?: boolean
@@ -70,6 +73,8 @@ export function gateReason(
   const clipped = report.clippedSamples ?? report.level?.clippedSamples
   if (clipped !== 0) return { reason: `clipped samples: ${clipped}` }
   if (!meta?.name?.trim()) return { reason: 'no name' }
+  if (meta.collection !== undefined && !(meta.collection in SHARDS))
+    return { reason: `unknown collection ${meta.collection}` }
   if (text === undefined) return { reason: 'no score' }
   let doc: MusicDoc
   try {
@@ -232,11 +237,14 @@ const nameKey = (name: string) => name.trim().toLowerCase()
 /**
  * Names compared trimmed and ignoring case, in id order: a later piece whose name is taken
  * gets the first free `<name> <word>`, the words tried from a start its id's hash gives.
+ * A reserved name is taken from the start.
  */
 export function renameDuplicates(
   pieces: readonly { id: string; name: string }[],
+  /** names other pieces keep as they are (a full import's kept shard, Video scores) */
+  reserved: readonly string[] = [],
 ): { id: string; from: string; to: string }[] {
-  const taken = new Set<string>()
+  const taken = new Set<string>(reserved.map(nameKey))
   const renames: { id: string; from: string; to: string }[] = []
   const sorted = [...pieces].sort((a, b) => a.id.localeCompare(b.id))
   // every original name is reserved first, so a new title never takes a later piece's
@@ -360,8 +368,30 @@ export function pieceEntry(
     bytes,
     ...(collectionOf(doc)
       ? { collection: collectionOf(doc), popularity: meta.popularity ?? 0 }
-      : {}),
+      : meta.collection
+        ? { collection: meta.collection as Collection }
+        : {}),
   }
+}
+
+/**
+ * A full import keeps the shard (Video scores): the shard pieces of `index` whose ids the
+ * source's jobs (`ids`) do not have, each with its author's name and description.
+ */
+export function shardKept(
+  index: {
+    catalog: Pick<LibraryCatalog, 'authors' | 'pieces'>
+    descriptions: Record<string, string>
+  },
+  ids: ReadonlySet<string>,
+): { piece: LibraryPiece; author: string; description: string }[] {
+  return index.catalog.pieces
+    .filter((piece) => isShardPiece(piece) && !ids.has(piece.id))
+    .map((piece) => ({
+      piece,
+      author: index.catalog.authors[piece.author]!,
+      description: index.descriptions[piece.id] ?? '',
+    }))
 }
 
 /** A piece of a job that passed the gate, with its author's name. */

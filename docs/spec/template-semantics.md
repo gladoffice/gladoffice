@@ -937,60 +937,46 @@ top level, after `pages`:
 }
 ```
 
-- **`audio`**: at most 64 clips, each with a unique non-empty `id`, `track` `music`, `sfx`
+- **`audio`**: any number of clips (no product limit; the validator stops at 10,000 as a
+  guard against a corrupt file), each with a unique non-empty `id`, `track` `music`, `sfx`
   or `voice`, a `name`, `start` (ms, ≥ 0) and `duration` (ms, > 0), and optional `offset`
-  (ms, ≥ 0), `volume` (0 to 1), `fadeIn` and `fadeOut` (ms, ≥ 0) and `loop`. Its source is
-  either a built-in sound's id in `src` (`packages/music-core/src/sfx/ids.ts`) or a music
-  library piece: `piece` its id (`packages/music-library/library/catalog.json`) and `src`
-  `""`; or the template's own **sound file** (below). No bytes: a data URL, an address
-  or any other `asset:` in `src` is an error.
+  (ms, ≥ 0), `volume` (0 to 1), `fadeIn` and `fadeOut` (ms, ≥ 0), `rate` and `loop`. Its
+  source is one of three, never bytes:
+  - a music library piece: `piece` its id (the library's catalogue, video scores included)
+    and `src` `""`;
+  - a built-in sound's id in `src` (`packages/music-core/src/sfx/ids.ts`);
+  - a **synthesized sound** on the `sfx` lane: `synth` holds one recipe as data
+    (`{ recipe, params?, seed, gainDb, pan? }`, video.md, 1, Audio tracks; the recipes and
+    their ranges in sound-effects.md, Recipes) and `src` is `""`.
   A clip has no `score`: a template names library music by its id only, so it follows
   library updates; a document made from it stores the score (video.md, 1, Score snapshot).
-- **Sound file** (owner decision, 2026-11-21): a template may carry its own pre-mixed sound
-  (a composed score with its sound effects, mastered to about -16.8 LUFS) as one file
-  beside its pictures, never as bytes in the JSON: one `music` clip whose `src` is
-  `asset:<file>.mp3` (no `piece`), its other fields as any clip's. The file lives in the
-  pictures' folder, `assets/img/` (name a lowercase slug, by convention the template's id:
-  `<id>.mp3`), so it travels as a picture does: in the `img` pack (`bun run assets:pack`),
-  copied with the pictures into the template site's `img/` or onto the picture site its
-  name gives, and resolved by `pictureUrl` (`resolveAssetRefs` points the clip at it, and
-  drops the clip when the file cannot be named). It is not a picture: it has no record in
-  `assets/manifest.json` or the image library. It is GladOffice's own work (composed and
-  synthesized with our tools); a sound from elsewhere follows assets-sources.md.
-  - **Format: MP3**, LAME VBR V2, 44.1 kHz stereo (`ffmpeg -i mix.wav -c:a libmp3lame
-    -q:a 2 -ar 44100 <id>.mp3`): on the Ferro Light mix (2026-11-21) it kept the master's
-    -16.8 LUFS within 0.1 LU at 610 KB for 24 s, where CBR 160 and 192 kbps cut the bright
-    top and lost 0.6 and 0.4 LU. A mix V2 cannot keep (loudness more than 0.1 LU off the
-    master, or a true peak above -2 dBTP) is encoded at V0 instead (`-q:a 0`), when that
-    passes and stays under the cap (coordinator decision, 2026-11-21: SR2's brightest mix
-    lost 0.2 LU at V2 and none at V0, 586 KB for 18 s). Every browser's `decodeAudioData` and `<audio>` decode
-    MP3 (Opus in WebM or Ogg is not decoded by every Safari the app supports), the app's own
-    music already reaches documents as MP3 (library pieces, `music render`), and the MP4
-    export decodes every clip and encodes AAC (or Opus) from the samples, so the stored codec
-    never reaches an export. About 25 KB a second: a 30-second film is about 750 KB.
-  - **Applying** a template takes the file as it takes library music (video.md, 1): fetched
-    on use, only when the template has one (nothing in any first open), and put into the
-    document as an ordinary clip whose `src` is the file's bytes as a `data:audio/mpeg` URL,
-    so a saved video stays self-contained; the CLI reads it from the template library's
-    `assets/img/`. A file that cannot be fetched leaves the clip out, as a piece that cannot
-    be rendered ("The music could not be added."; the CLI warns `music_missing`).
-  - **Reverted** (owner decision, 2026-11-25, after listening): `story-tidewater-album-release-g35048`
-    plays the library piece `light-electronic-06` "Kites of Glass" again, as before SR2 D05 (the
-    clip of 20.357 s at volume 0.7 with a 1.6 s fade out); SR2's MP3 for it is unpinned from
-    `packs.json` and stays only inside its pack.
-  - **Import** of a delivery of re-scored templates (a `master.wav` and the `.glad` per
-    template): `packages/templates/tools/import-sound.mjs`, one command a batch
-    (`tools/README-sound-import.md`; tool tests `replaces every old clip with the one sound
-file, changing nothing else in the file`, `a film made from the template is untouched whatever
-its ids; a moved element is not`, `an encoding passes within 0.1 LU, -2 dBTP and the size cap;
-V2 is tried before V0`, `tools/import-sound.test.mjs`). It holds a template whose film
-differs from the template outside the audio, whose MP3 drifts more than 0.1 LU from the master
-or peaks above -2 dBTP, or that fails the sound checks or makes its translations staler.
-  - **Checks** (`soundProblems`): at most one sound file a template, on the music lane; the
-    name a slug ending `.mp3`; the file in `assets/img/` (when the catalogue holds the
-    pictures), an MP3 (an ID3 tag or an MPEG audio frame first) of at most
-    `ASSET_LIMITS.soundBytes` (1,500,000 bytes, about 60 s). It does not count towards the
-    template's picture total (`templateBytes`). A template without one works as before.
+- **Music and effects only from our own sources** (owner decision, 2026-11-25, reversing
+  the sound file of 2026-11-21): a template's music is music-library pieces (clips naming
+  a piece id, with their cut, volume and fades) and its sound effects are clips on the
+  `sfx` lane (synthesized recipes or built-in sounds). No template stores recorded audio:
+  an MP3, M4A, WAV, Ogg or any other `asset:` file, a data URL or an address in `src` is
+  an error, so every sound in a template stays editable (each effect its own clip) and
+  can be swapped for another piece. A score composed for one film enters the music
+  library as a video score (music-library.md, Video scores) and the template names it.
+  - **SR2 split** (2026-11-25): the 206 templates whose audio the SR1, SR2 and two own
+    imports of 2026-11-21 had replaced by one mixed `asset:<id>.mp3` were rebuilt from
+    the deliveries' parts: the score (`score.gladmusic`, the development JSON read with the
+    music-core reader of 3e0c913d07^ and written as schema 2) joined the
+    library as a video score, the template's music lane plays it (split where the mix had a
+    deliberate silence, faded where the mix faded) and each effect of `sfx-only-ops.json`
+    is one `synth` clip at the place its op put it. Five keep their effects but not their
+    SR2 score (owner decisions, 2026-11-25): `story-tidewater-album-release-g35048` plays
+    `light-electronic-06` "Kites of Glass" again (as before SR2 D05: 20.357 s at volume 0.7,
+    a 1.6 s fade out), `video-how-a-battery-stores-energy-g35211` the new piece
+    `light-electronic-21` "Tines Over Still Water" cut to the film, and
+    `video-how-soap-lifts-grease-g35210` (its score did not convert),
+    `video-how-a-vaccine-trains-your-body-g35217`
+    and `video-kitchen-before-and-after-g35281` their pieces of before SR2. Ferro Light's effects
+    (an Opus demo's, not Dot's) were rebuilt from the generator its session log kept, as its
+    scratch folder was gone; the reverb sends of five of its sounds are dropped (a clip
+    carries no reverb tail), as Handful's one. The MP3s in the packs
+    `img-20261121sr1-01.tar`, `img-20261121ta-01.tar`, `img-20261122fcm-01.tar` and
+    `img-20261121sr2*-01.tar` are no longer used (asset cleanup).
 - **`captions`**: `cues`, each with a unique `id`, `start` and `end` (ms, `end` at least
   200 ms after `start`, cues in order and not overlapping) and `text` (at most 500
   characters, `\n` breaks a line); `style` optional, as video.md, 10 has it (`font` a
@@ -1003,12 +989,10 @@ or peaks above -2 dBTP, or that fails the sound checks or makes its translations
 
 Acceptance (`packages/templates/src/sound-validate.test.ts`): `the validator accepts sound
 and captions on video templates only`, `the validator rejects bytes in a template's audio`,
-`the validator rejects malformed clips and cues`, `the validator accepts one sound file on the music lane`, `the validator rejects
-a missing, misnamed, second or oversized sound file`; (`packages/templates/src/assets-runtime.test.ts`)
-`a template's sound file points at its picture URL`; (`packages/artboard/src/utils/template-sound.test.ts`)
-`a template's sound file is taken with its bytes, as library music is`;
-(`packages/cli/tests/design-video.test.ts`) `apply-template puts a template's sound file
-into the video with its bytes`.
+`the validator rejects malformed clips and cues`, `the validator rejects recorded audio files
+in a template's audio`, `the validator accepts synthesized effects on the sfx lane only`,
+`the validator takes more than 64 clips`, `every synthesized effect of a template is a valid
+recipe` (audio-core's `validAudioSynth`, the file reader's check).
 
 ### Design templates from video templates (owner decisions, 2026-11-15 and 2026-11-16)
 

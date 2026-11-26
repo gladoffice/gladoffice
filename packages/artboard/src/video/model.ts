@@ -2,6 +2,7 @@
 // The video document (docs/spec/video.md, 1): scenes and their lengths, element times and
 // audio clips. Pure helpers shared by the file reader, the export plan and the engine.
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
+import { validSynthShape } from '@gladoffice/music-core/sfx-synth-shape'
 import { isFontFamilyName, isPlainColor } from '../text/runs'
 import type {
   ArtboardDocument,
@@ -28,8 +29,11 @@ export const SCENE_MAX = 600_000
 export const VIDEO_MAX = 30 * 60_000
 /** the shortest time an element shows, ms */
 export const TIME_MIN = 100
-/** the most audio clips a video holds */
-export const MAX_CLIPS = 64
+/**
+ * the most audio clips a file or an imported composition is read with: a guard against
+ * corrupt files, not a limit (a video holds any number of clips, docs/spec/video.md, 1)
+ */
+export const CLIPS_GUARD = 10_000
 /** the largest audio a clip carries, bytes */
 export const CLIP_MAX_BYTES = 50 * 1024 * 1024
 export const AUDIO_TRACKS = ['music', 'sfx', 'voice'] as const
@@ -155,6 +159,13 @@ export const MUSIC_SCORE_URL =
 const validClipSrc = (v: unknown): boolean =>
   isSfxId(v) || (typeof v === 'string' && AUDIO_DATA.test(v) && dataBytes(v) <= CLIP_MAX_BYTES)
 
+/**
+ * a synthesized clip's sound, as `insertSynth` takes it, on the Sound effects lane with no
+ * source of its own (docs/spec/video.md, 1, Synthesized sound effects)
+ */
+const validSynthClip = (c: Record<string, unknown>): boolean =>
+  c.track === 'sfx' && c.src === '' && c.piece === undefined && validSynthShape(c.synth)
+
 /** a well-formed audio clip from a file (docs/spec/video.md, Audio tracks) */
 export function validAudioClip(v: unknown): v is AudioClip {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return false
@@ -165,7 +176,7 @@ export function validAudioClip(v: unknown): v is AudioClip {
     typeof c.id === 'string' &&
     !!c.id &&
     (AUDIO_TRACKS as readonly unknown[]).includes(c.track) &&
-    validClipSrc(c.src) &&
+    (c.synth === undefined ? validClipSrc(c.src) : validSynthClip(c)) &&
     typeof c.name === 'string' &&
     nonNegative(c.start) &&
     finite(c.duration) &&
@@ -177,6 +188,17 @@ export function validAudioClip(v: unknown): v is AudioClip {
     optional('loop', (x) => typeof x === 'boolean') &&
     optional('piece', (x) => typeof x === 'string' && !!x)
   )
+}
+
+/**
+ * what a clip plays, as one key: its `src`, or for a synthesized clip its sound (recipe,
+ * seed, gain, pan and params, in a fixed order), so each distinct sound is rendered once
+ */
+export function clipSource(clip: Pick<AudioClip, 'src' | 'synth'>): string {
+  const s = clip.synth
+  if (!s) return clip.src
+  const params = s.params ?? {}
+  return `synth:${s.recipe}:${s.seed}:${s.gainDb}:${s.pan ?? 0}:${JSON.stringify(params, Object.keys(params).sort())}`
 }
 
 /** a music clip's tempo (docs/spec/video.md, 3, Beat grid): beats a minute, beats in a bar */
@@ -242,13 +264,13 @@ function fitScore<C extends AudioClip>(clip: C): C {
 
 /**
  * a file's audio clips: the well-formed ones (a malformed tempo, duck, rate or score
- * dropped, the clip kept), at most 64; undefined when none is left
+ * dropped, the clip kept), the first 10,000 (CLIPS_GUARD); undefined when none is left
  */
 export function sanitizeAudio(v: unknown): AudioClip[] | undefined {
   if (!Array.isArray(v)) return undefined
   const clips = v
     .filter(validAudioClip)
-    .slice(0, MAX_CLIPS)
+    .slice(0, CLIPS_GUARD)
     .map((c) => fitScore(fitMix(fitTempo(c))))
   return clips.length ? clips : undefined
 }

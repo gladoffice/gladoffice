@@ -4,14 +4,16 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { expect, it } from 'vitest'
 import ContextToolbar from '../components/toolbar/ContextToolbar.svelte'
 import { editor } from '../store/editorStore.svelte'
+import { luminance } from '../utils/color'
 import { createDocument } from '../utils/factory'
 import type { LightFieldElement } from '../types-lightfield'
 import { createLightField } from './insert'
 import { colorsOf, FIELD_PRESETS, presetOf } from './presets'
 
-async function open() {
+async function open(background?: string) {
   const doc = createDocument({ width: 1280, height: 720 })
   const el = createLightField(doc)
+  if (background) doc.pages[0]!.background = background
   doc.pages[0]!.elements = [el]
   editor.loadDoc(doc)
   editor.select([el.id])
@@ -72,4 +74,28 @@ it("the button of the field's preset is pressed", async () => {
     expect(bar.getByRole('button', { pressed: true }).textContent?.trim()).toBe(label)
   }
   bar.unmount()
+})
+
+it('Dust on a light page is inked and darker, and one on a dark page is as before', async () => {
+  for (const [background, inked] of [
+    ['#ffffff', true],
+    ['#101828', false],
+  ] as const) {
+    const bar = await open(background)
+    await fireEvent.click(bar.getByRole('button', { name: 'Dust' }))
+    expect(presetOf(field())).toBe('dust')
+    if (inked) {
+      expect(field().blend).toBe('ink')
+      const [first, second] = colorsOf(field())
+      expect(luminance(first)).toBeLessThan(luminance('#f0a868'))
+      expect(luminance(second)).toBeLessThan(luminance('#6c9cff'))
+    } else {
+      expect(field()).not.toHaveProperty('blend')
+      expect(colorsOf(field())).toEqual(['#f0a868', '#6c9cff'])
+    }
+    editor.undo()
+    expect(presetOf(field())).toBe('ribbons')
+    expect(field()).not.toHaveProperty('blend')
+    bar.unmount()
+  }
 })
