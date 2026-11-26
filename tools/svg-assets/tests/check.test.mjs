@@ -687,6 +687,86 @@ test('shaded-game warns on a flat value spread', () => {
   assert.ok(!r.warnings.some((w) => w.rule === 'shaded-outline'))
 })
 
+/** A shaded-game tile whose swatches are the given `[id, base]` pairs, each used once. */
+function materialTile(pairs, style = 'shaded-game', id = `symbols-tile-${style}`) {
+  const swatches = pairs.map(([id, color]) => ({
+    id,
+    color,
+    tones: { shade: '#101010', light: '#F0F0F0' },
+  }))
+  const body = pairs
+    .map(
+      ([id, color], i) =>
+        `<circle cx="${150 + i * 200}" cy="500" r="60" fill="${color}" data-gladoffice-swatch="${id}"/>`,
+    )
+    .join('')
+  return checkAsset(
+    asset({
+      id,
+      category: 'symbols',
+      style,
+      view: 'icon',
+      size: null,
+      swatches,
+      body,
+    }),
+    `${id}.svg`,
+  )
+}
+const SKIN = ['skin', '#FFD9C0']
+const CLOTH = ['cloth', '#27334D']
+const LEATHER = ['leather', '#6E4A2E']
+const METAL = ['metal', '#808080']
+
+test('a shaded-game figure with skin, cloth, leather and metal all four fails (materials)', () => {
+  const four = materialTile([SKIN, CLOTH, LEATHER, METAL])
+  assert.ok(rules(four).includes('materials'))
+  assert.match(four.errors.find((e) => e.rule === 'materials').message, /at most three/)
+  // three of the four is allowed, whichever three, and so are other swatch ids beside them
+  for (const three of [
+    [SKIN, CLOTH, METAL],
+    [SKIN, LEATHER, METAL],
+    [CLOTH, LEATHER, METAL],
+    [SKIN, CLOTH, LEATHER],
+  ])
+    assert.ok(!rules(materialTile(three)).includes('materials'))
+  assert.ok(!rules(materialTile([SKIN, CLOTH, METAL, ['accent', '#E47869']])).includes('materials'))
+  // the rule is shaded-game's: a flat-cut figure with all four is not measured
+  assert.ok(!rules(materialTile([SKIN, CLOTH, LEATHER, METAL], 'flat-cut')).includes('materials'))
+})
+
+test('the six known figures with all four materials warn instead of failing (materials)', () => {
+  const known = materialTile(
+    [SKIN, CLOTH, LEATHER, METAL],
+    'shaded-game',
+    'people-bard-shaded-game',
+  )
+  assert.ok(!known.errors.some((e) => e.rule === 'materials'))
+  assert.ok(known.warnings.some((w) => w.rule === 'materials'))
+})
+
+test('the materials present on a shaded-game figure warn when two bases are under 30 L* apart (material-spread)', () => {
+  const spread = (r) => r.warnings.filter((w) => w.rule === 'material-spread')
+  // skin 88, metal 54, cloth 21 (L*): every pair is at least 30 apart
+  const apart = materialTile([SKIN, CLOTH, METAL])
+  assert.deepEqual(spread(apart), [])
+  const gap = (a, b) => Math.abs(lightness(a[1]) - lightness(b[1]))
+  assert.ok(gap(SKIN, METAL) >= 30 && gap(METAL, CLOTH) >= 30)
+  // leather (35) beside cloth (21) reads as the same material; each present pair is judged
+  assert.ok(gap(LEATHER, CLOTH) < 30)
+  const close = spread(materialTile([SKIN, CLOTH, LEATHER]))
+  assert.equal(close.length, 1)
+  assert.match(close[0].message, /cloth/)
+  assert.match(close[0].message, /leather/)
+  assert.match(close[0].message, /30/)
+  // a material that is absent has no pair: two materials 30 apart pass whatever the rest
+  assert.deepEqual(spread(materialTile([SKIN, CLOTH, ['accent', '#E47869']])), [])
+  // not measured in other styles
+  assert.deepEqual(spread(materialTile([SKIN, CLOTH, LEATHER], 'flat-cut')), [])
+  // four materials still get each pair judged (the error is added to the warnings)
+  assert.ok(spread(materialTile([SKIN, CLOTH, LEATHER, METAL])).length >= 1)
+})
+
 test('a character-large or character-small humanoid fills the box instead of 2 mm per unit', () => {
   // The fixture person is 784 units tall: a giant must fill the box (at least 800).
   const giant = withMeta((m) => (m.size = { class: 'character-large', height: 3900 }))
@@ -1104,7 +1184,11 @@ test('a part position may be blank only when the asset declares start: "empty"',
 
 const PLANE_FILE = 'vehicles-test-plane-flat-cut.svg'
 /** A hand-made aircraft: a fuselage on a strut and wheel (its gear); `gearY` lifts the gear. */
-const PLANE = ({ gearHint = 'scaleY 1..0.1 (retract)', bodyHint = 'rotate -2..2', gearY = 0 } = {}) =>
+const PLANE = ({
+  gearHint = 'scaleY 1..0.1 (retract)',
+  bodyHint = 'rotate -2..2',
+  gearY = 0,
+} = {}) =>
   asset({
     id: 'vehicles-test-plane-flat-cut',
     category: 'vehicles',
@@ -1132,15 +1216,26 @@ test('an aircraft may leave the ground only in a part position its hints declare
   const retracted = PLANE({ gearY: 120 })
   const position = { partPosition: true, moved: ['landing-gear'] }
   assert.deepEqual(errs(retracted, position), [])
-  for (const hint of ['rotate 0..90 retract into bay', 'translateY -40..0 (take-off)', 'flight', 'lift off'])
+  for (const hint of [
+    'rotate 0..90 retract into bay',
+    'translateY -40..0 (take-off)',
+    'flight',
+    'lift off',
+  ])
     assert.deepEqual(errs(PLANE({ gearHint: hint, gearY: 120 }), position), [], hint)
   // Strict everywhere else: the setup, an undeclared bone, a hint without the words.
   assert.ok(errs(retracted).includes('ground'))
   assert.ok(errs(retracted, { partPosition: true }).includes('ground'))
   assert.ok(errs(retracted, { partPosition: true, moved: ['body'] }).includes('ground'))
-  assert.ok(errs(PLANE({ gearHint: 'scaleY 1..0.1 (fold)', gearY: 120 }), position).includes('ground'))
-  const shelf = PLANE({ gearY: 120 }).replace('"category":"vehicles"', '"category":"objects"').replaceAll('vehicles-test-plane', 'objects-test-plane')
-  assert.ok(rules(checkAsset(shelf, 'objects-test-plane-flat-cut.svg', position)).includes('ground'))
+  assert.ok(
+    errs(PLANE({ gearHint: 'scaleY 1..0.1 (fold)', gearY: 120 }), position).includes('ground'),
+  )
+  const shelf = PLANE({ gearY: 120 })
+    .replace('"category":"vehicles"', '"category":"objects"')
+    .replaceAll('vehicles-test-plane', 'objects-test-plane')
+  assert.ok(
+    rules(checkAsset(shelf, 'objects-test-plane-flat-cut.svg', position)).includes('ground'),
+  )
   // Posing: a taxi bounce plants the gear; a take-off carries it.
   const meta = (bodyHint) => metaOf(PLANE({ bodyHint }))
   const hub = [500, 420]

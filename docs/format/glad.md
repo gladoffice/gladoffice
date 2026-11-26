@@ -265,8 +265,10 @@ times its minified size).
 | `sections`    | no | a deck's sections, in order: `{id, name, start}` (`start` is the page id of its first slide) |
 | `stage`       | no | a deck's continuous stage: its `kind` (`strip`, `model` or `road`), its `stops` keyed by page id, its items and settings; an unknown kind drops it ([docs/spec/slides-stage.md](../spec/slides-stage.md), 1) |
 | `theme`       | no | a deck's theme: `colors` (the twelve PowerPoint slots `dk1` … `folHlink` as `#rrggbb`) and `fonts` (`major`, `minor`) |
+| `defaultShape`| no | the look new shapes take: `fill`, `stroke`, `strokeWidth`, `strokeStyle`, `shadow` |
+| `guides`      | no | ruler guides: `{orient: "v" \| "h", pos}` |
 | `customShows` | no | named runs of slides: `{id, name, pages}` (page ids) |
-| `audio`       | no | a video's sound clips, at most 64 (Animation and time, below) |
+| `audio`       | no | a video's sound clips, any number (Animation and time, below) |
 | `captions`    | no | a video's captions, at most 2000 cues (below) |
 | `film`        | no | a video's motion blur, grade and grain ([docs/spec/motion/film-post.md](../spec/motion/film-post.md)) |
 | `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
@@ -536,7 +538,12 @@ post 1080 × 1080.
   children unless a child has its own.
 - **Sound.** A video's `audio` is a list of clips `{id, track: "music" | "sfx" | "voice",
   src, name, start, duration, offset?, volume?, fadeIn?, fadeOut?, loop?, …}`, times in
-  milliseconds on the video's clock; `src` is a built-in sound's id or the audio file.
+  milliseconds on the video's clock; `src` is a built-in sound's id or the audio file. A
+  synthesized sound effect has `src` `""` and `synth: {recipe, params?, seed, gainDb,
+  pan?}` (a recipe of [sound-effects.md](../spec/sound-effects.md), Recipes: `tone`,
+  `noise`, `pluck`, `bell`, `impact` or `tick`, each parameter in its range, else it plays as silence; `seed` a
+  whole number, `gainDb` the peak from -60 to 12 dBFS, `pan` from -1 to 1), on the `sfx`
+  track only; GladOffice renders it when it plays. A malformed clip is dropped.
   Music from GladOffice's music library also has `piece` (the library piece's id, for
   provenance) and `score`: the piece's `.gladmusic` score as it was when the music was
   added, a `media/<16 hex>.gladmusic` file (Media, above), which every clip of the piece

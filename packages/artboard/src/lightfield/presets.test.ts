@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
 import type { LightField } from '../types-lightfield'
+import { contrastRatio, luminance, mixColors } from '../utils/color'
 import { draw } from './draw-recorder.test-support'
 import { createLightField } from './insert'
-import { fieldAt, sanitizeField } from './params'
+import { fieldAt, INK_ALPHA, sanitizeField } from './params'
 import { applyPreset, colorsOf, FIELD_PRESETS, presetOf, withColors } from './presets'
 
 it('every preset is a safe field within the cost caps and draws at its still moment', () => {
@@ -58,6 +59,44 @@ it('a preset keeps the seed, brightness, speed and the two colours', () => {
     })
     expect(presetOf(applied)).toBe(preset.id)
   }
+})
+
+it('Dust on a pale ground is inked and its colours darkened to 3:1, on a dark ground and for the other presets nothing changes', () => {
+  const { field } = createLightField({ width: 720, height: 480 })
+  const original = colorsOf(field)
+  expect(original).toEqual(['#f0a868', '#6c9cff'])
+  // a speck at ink's alpha cap over the ground
+  const seen = (color: string, ground: string) =>
+    contrastRatio(mixColors(ground, color, INK_ALPHA), ground)
+  for (const ground of ['#ffffff', '#f4efe6', '#ffde59', '#9a9a9a']) {
+    const dust = applyPreset(field, 'dust', ground)
+    expect(dust.blend).toBe('ink')
+    expect(presetOf(dust)).toBe('dust')
+    const colors = colorsOf(dust)
+    for (const [i, color] of colors.entries()) {
+      expect(seen(color, ground)).toBeGreaterThanOrEqual(3)
+      expect(luminance(color)).toBeLessThan(luminance(original[i]!))
+    }
+    for (const layer of dust.layers) expect(layer.colors).toEqual(colors)
+  }
+  // colours that already read are kept
+  const navy = withColors(field, ['#10243f', '#3b1f5c'])
+  expect(colorsOf(applyPreset(navy, 'dust', '#ffffff'))).toEqual(['#10243f', '#3b1f5c'])
+  // a dark, a mid-dark or an unknown ground: as before, light blend, colours kept
+  for (const ground of ['#0b0f1a', '#5271ff', '#2a2a2a', 'var(--page)', undefined]) {
+    const dust = applyPreset(field, 'dust', ground)
+    expect(dust).toEqual(applyPreset(field, 'dust'))
+    expect(dust).not.toHaveProperty('blend')
+    expect(colorsOf(dust)).toEqual(original)
+  }
+  // the other presets leave a pale ground alone
+  for (const { id } of FIELD_PRESETS.filter((p) => p.id !== 'dust'))
+    expect(applyPreset(field, id, '#ffffff')).toEqual(applyPreset(field, id))
+  // the field's own ground wins over the page's
+  expect(applyPreset({ ...field, background: '#101828' }, 'dust', '#ffffff')).not.toHaveProperty(
+    'blend',
+  )
+  expect(applyPreset({ ...field, background: '#ffffff' }, 'dust', '#000000').blend).toBe('ink')
 })
 
 it('colours are read from the first layer and written to every layer', () => {

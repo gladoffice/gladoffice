@@ -3,7 +3,7 @@
 // The audio rows of the timeline (docs/spec/video.md, 3, Audio rows): a clip's drag and
 // trim, its keys, and its settings popover (volume, fades, loop, Delete).
 import { fireEvent, render } from '@testing-library/svelte'
-import { flushSync } from 'svelte'
+import { flushSync, tick } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { AudioClip } from '../../types'
@@ -215,5 +215,180 @@ it('only a Music clip shows Duck under voice', async () => {
   const pop = view.container.querySelector<HTMLElement>('[data-clip-popover]')!
   expect(pop.querySelector('[data-clip-duck]')).toBeNull()
   expect(pop.querySelector('[data-clip-speed]')).toBeTruthy()
+  view.unmount()
+})
+
+// ── many clips (video.md, 3, Audio rows, Many clips)
+
+const sfx = (id: string, start: number, duration = 200): AudioClip => ({
+  id,
+  track: 'sfx',
+  name: id,
+  src: '',
+  start,
+  duration,
+})
+
+/** the clips on their lanes at 100 px a second, each lane's track 40 px high from y 0 */
+function several(clips: AudioClip[]) {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
+  doc.pages[0]!.advanceAfter = 10_000
+  doc.audio = structuredClone(clips)
+  editor.loadDoc(doc)
+  timeline.snap = false
+  timeline.setZoom(100)
+  timeline.clip = null
+  const props = () => ({
+    lanes: audioLanes(editor.doc),
+    px: (ms: number) => ms / 10,
+    label: 168,
+    ends: [10_000],
+    onAddClip: vi.fn(),
+  })
+  const view = render(AudioLanes, props())
+  flushSync()
+  // no layout in jsdom: Music, Sound effects and Voice tracks are rows 40 px high at x 0
+  const order = ['music', 'sfx', 'voice']
+  for (const lane of view.container.querySelectorAll<HTMLElement>('[data-audio-lane]')) {
+    const top = order.indexOf(lane.dataset.audioLane!) * 40
+    const track = lane.querySelector<HTMLElement>('.lane-track')!
+    track.getBoundingClientRect = () => new DOMRect(0, top, 1000, 40)
+  }
+  const refresh = () => view.rerender(props())
+  const el = (id: string) => view.container.querySelector<HTMLElement>(`[data-clip="${id}"]`)!
+  const track = (lane: string) =>
+    view.container.querySelector<HTMLElement>(`[data-audio-lane="${lane}"] .lane-track`)!
+  return { view, refresh, el, track }
+}
+
+const byId = (id: string) => editor.doc.audio?.find((c) => c.id === id)
+const picked = () => [...timeline.picked].sort()
+
+async function click(el: HTMLElement, mods: Partial<PointerEventInit> = {}, x = 0) {
+  await fireEvent.pointerDown(el, { button: 0, pointerId: 9, clientX: x, ...mods })
+  await fireEvent.pointerUp(el, { pointerId: 9, clientX: x, ...mods })
+  flushSync()
+}
+
+it('a 20 ms clip is at least 12 px wide and keeps its own click beside a neighbour', async () => {
+  const { view, el } = several([sfx('a', 1000, 20), sfx('b', 1030, 20), sfx('long', 0, 3000)])
+  expect(el('a').style.width).toBe('12px')
+  expect(el('b').style.width).toBe('12px')
+  // too narrow for its edges: a press anywhere on it moves it
+  expect(el('a').querySelector('[data-clip-trim]')).toBeNull()
+  expect(el('long').querySelector('[data-clip-trim]')).toBeTruthy()
+  // a shorter clip lies over a longer one, a later one over an earlier one of its length
+  const order = [...view.container.querySelectorAll<HTMLElement>('[data-clip]')].map(
+    (n) => n.dataset.clip,
+  )
+  expect(order).toEqual(['long', 'a', 'b'])
+  await click(el('b'))
+  expect(timeline.clip).toBe('b')
+  await click(el('a'))
+  expect(timeline.clip).toBe('a')
+  view.unmount()
+})
+
+it('Shift or Ctrl-click adds a clip to the selection and takes it out', async () => {
+  const { view, el } = several([sfx('a', 1000), sfx('b', 2000), sfx('c', 3000)])
+  await click(el('a'))
+  expect(picked()).toEqual(['a'])
+  await click(el('b'), { shiftKey: true })
+  expect(picked()).toEqual(['a', 'b'])
+  expect(timeline.clip).toBe('b')
+  expect(el('a').getAttribute('aria-pressed')).toBe('true')
+  await click(el('a'), { ctrlKey: true })
+  expect(picked()).toEqual(['b'])
+  await click(el('c'), { metaKey: true })
+  expect(picked()).toEqual(['b', 'c'])
+  // a plain click picks that clip alone
+  await click(el('b'))
+  expect(picked()).toEqual(['b'])
+  view.unmount()
+})
+
+it('a box drag over empty lane space selects the clips it touches', async () => {
+  const music = { ...sfx('m', 1500, 1000), track: 'music' as const }
+  const { view, track } = several([sfx('s1', 1000), sfx('s2', 2000), sfx('s3', 5000), music])
+  const box = async (x0: number, x1: number, mods: Partial<PointerEventInit> = {}) => {
+    const t = track('sfx')
+    await fireEvent.pointerDown(t, { button: 0, pointerId: 4, clientX: x0, clientY: 50, ...mods })
+    await fireEvent.pointerMove(t, { pointerId: 4, clientX: x1, clientY: 70, ...mods })
+    flushSync()
+    await fireEvent.pointerUp(t, { pointerId: 4, clientX: x1, clientY: 70, ...mods })
+    flushSync()
+  }
+  // 90 to 250 px on the Sound effects lane: 0.9 s to 2.5 s, not the Music clip above
+  await box(90, 250)
+  expect(picked()).toEqual(['s1', 's2'])
+  expect(view.container.querySelector('[data-lane-box]')).toBeNull()
+  // with Shift, added to the selection
+  await box(480, 520, { shiftKey: true })
+  expect(picked()).toEqual(['s1', 's2', 's3'])
+  // the earliest takes the popover and the keys: Delete removes them all
+  await tick()
+  expect(timeline.clip).toBe('s1')
+  expect(document.activeElement?.getAttribute('data-clip')).toBe('s1')
+  // a click on empty lane space clears it
+  await click(track('sfx'), {}, 700)
+  expect(picked()).toEqual([])
+  expect(editor.past.length).toBe(0)
+  view.unmount()
+})
+
+it('the selected clips move together in one undo step', async () => {
+  const { view, el } = several([sfx('a', 1000), sfx('b', 2000), sfx('c', 300)])
+  await click(el('a'))
+  await click(el('b'), { shiftKey: true })
+  await fireEvent.pointerDown(el('a'), { button: 0, pointerId: 1, clientX: 100 })
+  await fireEvent.pointerMove(el('a'), { pointerId: 1, clientX: 150 })
+  await fireEvent.pointerUp(el('a'), { pointerId: 1, clientX: 150 })
+  expect([byId('a')!.start, byId('b')!.start, byId('c')!.start]).toEqual([1500, 2500, 300])
+  expect(picked()).toEqual(['a', 'b'])
+  editor.undo()
+  expect([byId('a')!.start, byId('b')!.start]).toEqual([1000, 2000])
+  // none goes before 0: the group stops when its first clip reaches it
+  await fireEvent.pointerDown(el('b'), { button: 0, pointerId: 2, clientX: 300 })
+  await fireEvent.pointerMove(el('b'), { pointerId: 2, clientX: 0 })
+  await fireEvent.pointerUp(el('b'), { pointerId: 2, clientX: 0 })
+  expect([byId('a')!.start, byId('b')!.start]).toEqual([0, 1000])
+  view.unmount()
+})
+
+it('Delete removes every selected clip in one undo step', async () => {
+  const { view, refresh, el } = several([sfx('a', 1000), sfx('b', 2000), sfx('c', 3000)])
+  await click(el('a'))
+  await click(el('c'), { shiftKey: true })
+  await fireEvent.keyDown(el('c'), { key: 'Delete' })
+  expect(editor.doc.audio!.map((c) => c.id)).toEqual(['b'])
+  expect(picked()).toEqual([])
+  editor.undo()
+  expect(editor.doc.audio!.map((c) => c.id).sort()).toEqual(['a', 'b', 'c'])
+  // the popover's Delete too
+  await refresh()
+  await click(el('a'))
+  await click(el('b'), { shiftKey: true })
+  const pop = view.container.querySelector<HTMLElement>('[data-clip-popover]')!
+  await fireEvent.click(pop.querySelector<HTMLButtonElement>('[data-clip-delete]')!)
+  expect(editor.doc.audio!.map((c) => c.id)).toEqual(['c'])
+  editor.undo()
+  expect(editor.doc.audio!.length).toBe(3)
+  view.unmount()
+})
+
+it("the popover's volume sets every selected clip in one undo step", async () => {
+  const { view, el } = several([sfx('a', 1000), sfx('b', 2000), sfx('c', 3000)])
+  await click(el('a'))
+  await click(el('b'), { shiftKey: true })
+  const pop = view.container.querySelector<HTMLElement>('[data-clip-popover]')!
+  expect(pop.querySelector('[data-clip-count]')!.textContent).toContain('2')
+  const steps = editor.past.length
+  const volume = pop.querySelector<HTMLInputElement>('input[aria-label="Volume"]')!
+  volume.value = '40'
+  await fireEvent.change(volume)
+  expect([byId('a')!.volume, byId('b')!.volume, byId('c')!.volume]).toEqual([0.4, 0.4, undefined])
+  expect(editor.past.length - steps).toBe(1)
+  editor.undo()
+  expect([byId('a')!.volume, byId('b')!.volume]).toEqual([undefined, undefined])
   view.unmount()
 })

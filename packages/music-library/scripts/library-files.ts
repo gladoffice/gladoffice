@@ -1,18 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Writes the library's index files (docs/spec/music-library.md, Served files): the
- * catalogue, the search data and the names files of the current translations. The import
- * and `translations.ts apply` both end here.
+ * catalogue, the search data and the names files of the current translations, the main
+ * library's and each shard's (`video/`). The import and `translations.ts apply` both end here.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import {
   COLLECTIONS,
+  SHARDS,
+  isShardPiece,
+  type Collection,
   type LibraryCatalog,
   type LibraryPiece,
   type LibrarySearchData,
+  type LibraryShardRef,
+  type LibraryStyle,
   withSearchTags,
+  withShardSearch,
+  withShards,
 } from '../src/catalog'
 import { moodTags, pieceMoods } from '../src/moods'
 import { pieceTags } from '../src/tags'
@@ -45,10 +52,18 @@ function linesObject(
 export const brotli = (bytes: Uint8Array | string) =>
   brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length
 
-export interface IndexSizes {
-  catalog: { raw: number; brotli: number }
-  search: { raw: number; brotli: number }
+interface Size {
+  raw: number
+  brotli: number
+}
+interface FolderSizes {
+  catalog: Size
+  search: Size
   names: { lang: string; pieces: number; brotli: number }[]
+}
+export interface IndexSizes extends FolderSizes {
+  /** each shard's files (Served files, `video/`) */
+  shards: (FolderSizes & LibraryShardRef)[]
 }
 
 /**
@@ -66,12 +81,70 @@ export function withTags(piece: LibraryPiece): LibraryPiece {
   return entry as unknown as LibraryPiece
 }
 
+const size = (text: string): Size => ({ raw: Buffer.byteLength(text), brotli: brotli(text) })
+
+/**
+ * One folder's `catalog.json`, `search.json` and `i18n/<lang>.json`: `pieces` in display
+ * order with their tags, their authors (names) listed in sort order.
+ */
+function writeFolder(
+  folder: string,
+  pieces: { piece: LibraryPiece; author: string }[],
+  styles: LibraryStyle[],
+  descriptions: Record<string, string>,
+  shards: LibraryShardRef[] = [],
+): FolderSizes {
+  mkdirSync(folder, { recursive: true })
+  const authors = [...new Set(pieces.map(({ author }) => author))].sort()
+  const names = namesFiles(
+    new Map(
+      pieces.map(({ piece }) => [
+        piece.id,
+        { name: piece.name, description: descriptions[piece.id] ?? '' },
+      ]),
+    ),
+  )
+  const catalogText = linesJson(
+    {
+      license: LICENSE,
+      version: 1,
+      authors,
+      nameLangs: [...names.keys()],
+      ...(shards.length ? { shards } : {}),
+      styles,
+    },
+    'pieces',
+    // the tags go to search.json (Served files)
+    pieces.map(({ piece: { tags: _, ...piece }, author }) => ({
+      ...piece,
+      author: authors.indexOf(author),
+    })),
+  )
+  writeFileSync(join(folder, 'catalog.json'), catalogText)
+  const ordered: Record<string, string> = {}
+  for (const { piece } of pieces) ordered[piece.id] = descriptions[piece.id] ?? ''
+  const tags: Record<string, string[]> = {}
+  for (const { piece } of pieces) if (piece.tags) tags[piece.id] = piece.tags
+  const searchText = `${JSON.stringify({ license: LICENSE }).slice(0, -1)},"descriptions":${linesBlock(ordered)},"tags":${linesBlock(tags)}}\n`
+  writeFileSync(join(folder, 'search.json'), searchText)
+  rmSync(join(folder, 'i18n'), { recursive: true, force: true })
+  if (names.size) mkdirSync(join(folder, 'i18n'))
+  const sizes: FolderSizes = { catalog: size(catalogText), search: size(searchText), names: [] }
+  for (const [lang, file] of names) {
+    const text = linesObject({ license: LICENSE }, 'pieces', file.pieces)
+    writeFileSync(join(folder, 'i18n', `${lang}.json`), text)
+    sizes.names.push({ lang, pieces: Object.keys(file.pieces).length, brotli: brotli(text) })
+  }
+  return sizes
+}
+
 /**
  * `catalog.json`, `search.json`, `i18n/<lang>.json` and `terms/<lang>.json` under `library`
- * for the pieces of `catalog` (its `nameLangs` replaced by the languages written).
+ * for the pieces of `catalog` (its `nameLangs` replaced by the languages written); the
+ * pieces of a shard's collection go to the shard's folder instead (Served files, `video/`).
  */
 export function writeIndex(
-  catalog: Omit<LibraryCatalog, 'nameLangs' | 'license' | 'version'>,
+  catalog: Omit<LibraryCatalog, 'nameLangs' | 'license' | 'version' | 'shards'>,
   descriptions: Record<string, string>,
   library = join(PACKAGE, 'library'),
 ): IndexSizes {
@@ -87,55 +160,41 @@ export function writeIndex(
         a.name.localeCompare(b.name, 'en') ||
         a.id.localeCompare(b.id),
     )
-  const names = namesFiles(
-    new Map(
-      pieces.map((piece) => [
-        piece.id,
-        { name: piece.name, description: descriptions[piece.id] ?? '' },
-      ]),
-    ),
-  )
-  const catalogText = linesJson(
-    {
-      license: LICENSE,
-      version: 1,
-      authors: catalog.authors,
-      nameLangs: [...names.keys()],
-      styles: catalog.styles,
-    },
-    'pieces',
-    // the tags go to search.json (Served files)
-    pieces.map(({ tags: _, ...piece }) => piece),
-  )
-  writeFileSync(join(library, 'catalog.json'), catalogText)
-  const ordered: Record<string, string> = {}
-  for (const piece of pieces) ordered[piece.id] = descriptions[piece.id] ?? ''
-  const tags: Record<string, string[]> = {}
-  for (const piece of pieces) if (piece.tags) tags[piece.id] = piece.tags
-  const searchText = `${JSON.stringify({ license: LICENSE }).slice(0, -1)},"descriptions":${linesBlock(ordered)},"tags":${linesBlock(tags)}}\n`
-  writeFileSync(join(library, 'search.json'), searchText)
+    .map((piece) => ({ piece, author: catalog.authors[piece.author]! }))
+  const shards: LibraryShardRef[] = []
+  const shardSizes: IndexSizes['shards'] = []
+  for (const [collection, path] of Object.entries(SHARDS) as [Collection, string][]) {
+    const own = pieces.filter(({ piece }) => piece.collection === collection)
+    rmSync(join(library, path), { recursive: true, force: true })
+    if (!own.length) continue
+    const ref = { collection, path, pieces: own.length }
+    shards.push(ref)
+    shardSizes.push({ ...ref, ...writeFolder(join(library, path), own, [], descriptions) })
+  }
+  const main = pieces.filter(({ piece }) => !isShardPiece(piece))
+  const sizes = writeFolder(library, main, catalog.styles, descriptions, shards)
   writeTerms(library)
-  rmSync(join(library, 'i18n'), { recursive: true, force: true })
-  if (names.size) mkdirSync(join(library, 'i18n'))
-  const sizes: IndexSizes = {
-    catalog: { raw: Buffer.byteLength(catalogText), brotli: brotli(catalogText) },
-    search: { raw: Buffer.byteLength(searchText), brotli: brotli(searchText) },
-    names: [],
-  }
-  for (const [lang, file] of names) {
-    const text = linesObject({ license: LICENSE }, 'pieces', file.pieces)
-    writeFileSync(join(library, 'i18n', `${lang}.json`), text)
-    sizes.names.push({ lang, pieces: Object.keys(file.pieces).length, brotli: brotli(text) })
-  }
-  return sizes
+  return { ...sizes, shards: shardSizes }
 }
 
-/** The library's catalogue (each piece with its tags) and descriptions as written last. */
+/**
+ * The library's catalogue (each piece with its tags) and descriptions as written last, the
+ * shards' pieces joined in (`writeIndex` splits them out again).
+ */
 export function readIndex(library = join(PACKAGE, 'library')): {
   catalog: LibraryCatalog
   descriptions: Record<string, string>
 } {
-  const catalog = JSON.parse(readFileSync(join(library, 'catalog.json'), 'utf8')) as LibraryCatalog
-  const search = JSON.parse(readFileSync(join(library, 'search.json'), 'utf8')) as LibrarySearchData
+  const read = <T>(path: string) => JSON.parse(readFileSync(join(library, path), 'utf8')) as T
+  const main = read<LibraryCatalog>('catalog.json')
+  const paths = (main.shards ?? []).map((shard) => shard.path)
+  const catalog = withShards(
+    main,
+    paths.map((path) => read<LibraryCatalog>(`${path}catalog.json`)),
+  )
+  const search = withShardSearch(
+    read<LibrarySearchData>('search.json'),
+    paths.map((path) => read<LibrarySearchData>(`${path}search.json`)),
+  )
   return { catalog: withSearchTags(catalog, search), descriptions: search.descriptions }
 }

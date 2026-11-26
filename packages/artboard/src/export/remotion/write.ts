@@ -328,7 +328,7 @@ export function writeRemotion(doc: ArtboardDocument, opts: ProjectOptions): Proj
   const plan = planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: PER_PAGE })
   const fileOfSound = soundFiles(media, fileFor)
   const sounds = compositionSounds(doc, plan).flatMap((s) => {
-    const src = fileOfSound(s.src)
+    const src = fileOfSound(s.src, s.synth)
     return src ? [{ ...s, src }] : []
   })
   const fonts = opts.fonts ?? new Map<string, Uint8Array>()

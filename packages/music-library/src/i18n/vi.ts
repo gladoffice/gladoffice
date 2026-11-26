@@ -32,6 +32,7 @@ export default {
   styles: 'Thể loại',
   allMusic: 'Tất cả nhạc',
   collection_classical: 'Kiệt tác cổ điển',
+  'collection_video-score': 'Video scores',
   'style_classical:baroque': 'Baroque (khoảng 1600–1750)',
   'style_classical:classical-era': 'Thời kỳ Cổ điển (khoảng 1750–1820)',
   'style_classical:romantic': 'Lãng mạn (khoảng 1820–1910)',

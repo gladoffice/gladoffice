@@ -2591,7 +2591,6 @@ export default {
   'Replace the captions under the narration?': '替换与旁白重叠的字幕？',
   'Narration could not be generated.': '无法生成旁白。',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.': '一个视频最多包含64个音频片段。',
   'Add scene': '添加场景',
   'Zoom timeline in': '放大时间轴',
   'Zoom timeline out': '缩小时间轴',
@@ -2763,6 +2762,7 @@ export default {
   'Choose from image library': '从图片库选择',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': '有人声时压低背景音',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': '压低幅度（dB）',
   'Attack (ms)': '启动时间（ms）',
   'Release (ms)': '恢复时间（ms）',

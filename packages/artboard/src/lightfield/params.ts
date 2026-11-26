@@ -184,6 +184,8 @@ export const DUST_SHAPES = ['sphere', 'shell', 'disc', 'burst'] as const
 export const LAYER_KINDS = ['strands', 'dust', 'glow'] as const
 /** how a field's light is laid down (`light` adds up and blooms; `ink` for a pale ground) */
 export const BLENDS = ['light', 'ink'] as const
+/** ink (a pale ground): the most alpha a piece is drawn with, so glass stays see-through */
+export const INK_ALPHA = 0.6
 
 /** a layer's numbers with its kind's defaults filled in (what the drawing reads) */
 export type ResolvedLayer = Required<Pick<FieldLayer, LayerParam>> & {
