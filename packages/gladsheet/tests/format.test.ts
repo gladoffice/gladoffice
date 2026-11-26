@@ -4,6 +4,7 @@ import { strToU8, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { encodeFormula, fromRelative, shiftFormula } from '../src/formula'
 import {
+  GLADSHEET_MINOR,
   GladsheetError,
   checkGladsheet,
   gladsheetToXlsx,
@@ -48,6 +49,41 @@ describe('the strict reader', () => {
     const e = refusal(edit(book(), 'workbook.json', (s) => s.replace('"schema": 1', '"schema": 2')))
     expect(e.code).toBe('schema')
     expect(e.message).toMatch(/newer GladOffice \(schema 2; this version reads 1\)/)
+  })
+
+  it('a minor newer than the reader\'s opens with unknown fields ignored, with a warning', () => {
+    expect(GLADSHEET_MINOR).toBe(0)
+    expect(JSON.parse(dec(book().get('workbook.json')!)).minor).toBe(0)
+    expect(checkGladsheet(book())).toEqual([])
+    const newer = edit(book(), 'workbook.json', (s) =>
+      s.replace('"minor": 0,', '"minor": 1,\n  "colour": "red",'),
+    )
+    expect(checkGladsheet(newer)).toEqual([
+      expect.objectContaining({
+        code: 'newer-minor',
+        severity: 'warning',
+        path: 'workbook.json',
+        message: expect.stringContaining('made by a newer GladOffice'),
+      }),
+    ])
+    // it decodes to the workbook the fields it knows say; a copy is written at minor 0
+    expect(gladsheetToXlsx(newer)).toEqual(gladsheetToXlsx(book()))
+    const copy = xlsxToGladsheet(gladsheetToXlsx(newer), { previous: newer })
+    expect(JSON.parse(dec(copy.get('workbook.json')!))).toMatchObject({ schema: 1, minor: 0 })
+    expect(dec(copy.get('workbook.json')!)).not.toContain('colour')
+    expect(checkGladsheet(copy)).toEqual([])
+  })
+
+  it('an unknown field at the reader\'s own minor stays an error; a bad minor is a field error', () => {
+    const noMinor = edit(book(), 'workbook.json', (s) => s.replace('  "minor": 0,\n', ''))
+    expect(checkGladsheet(noMinor)).toEqual([])
+    const bad = edit(noMinor, 'workbook.json', (s) =>
+      s.replace('"schema": 1,', '"schema": 1,\n  "colour": "red",'),
+    )
+    expect(refusal(bad).message).toBe('workbook.json: unknown field "colour"')
+    const odd = edit(book(), 'workbook.json', (s) => s.replace('"minor": 0', '"minor": "one"'))
+    expect(refusal(odd)).toMatchObject({ code: 'field', path: 'workbook.json' })
+    expect(refusal(odd).message).toContain('minor')
   })
 
   it('a file whose text entries have CRLF line ends reads as the same workbook', () => {

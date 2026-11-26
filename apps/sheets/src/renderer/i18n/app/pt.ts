@@ -531,6 +531,8 @@ export const pt = {
   appCsvCut:
     'Apenas parte deste arquivo foi aberta: uma planilha comporta no máximo 1.048.576 linhas e 16.384 colunas.',
   appGladsheetInvalid: 'Não foi possível ler esta planilha do GladOffice: {details}',
+  appGladsheetNewer:
+    'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
   appGladsheetReview:
     'Esta pasta de trabalho foi mesclada no git. Revise estas linhas e fórmulas: {cells}. Ao salvar a pasta de trabalho, elas serão marcadas como revisadas.',
   appGladsheetReviewMore: '{cells} e mais {n}',

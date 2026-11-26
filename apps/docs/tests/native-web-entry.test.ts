@@ -226,8 +226,8 @@ async function docx(): Promise<OfficeFile> {
     bytes: await zip.generateAsync({ type: 'uint8array' }),
   }
 }
-async function open(file?: OfficeFile, sessionId?: string) {
-  const ctx = context(file ?? (await docx()))
+async function open(file?: OfficeFile, sessionId?: string, extra: Partial<EditorContext> = {}) {
+  const ctx = { ...context(file ?? (await docx())), ...extra }
   if (sessionId) ctx.agentSessionId = sessionId
   const target = document.body.appendChild(document.createElement('div'))
   const handle = await mountEditor(target, ctx)
@@ -1758,15 +1758,23 @@ it('Docs browser entry rejects the open when the password dialog is cancelled', 
 
 // .gladdoc, the git-friendly Docs format (docs/spec/gladdoc.md)
 const GLADDOC_MIME = 'application/vnd.gladoffice.document+zip'
-async function gladdocFile(): Promise<OfficeFile> {
+async function gladdocFile(newer = false): Promise<OfficeFile> {
   const { docxToGladdoc, packGladdoc } = await import('@gladoffice/gladdoc')
   const source = await docx()
+  const files = docxToGladdoc(source.bytes)
+  if (newer) {
+    // a newer GladOffice's minor, with an envelope field this reader does not know
+    const json = new TextDecoder().decode(files.get('document.json'))
+    const changed = json.replace('"minor": 0,', '"minor": 1,\n  "colour": "red",')
+    expect(changed).not.toBe(json)
+    files.set('document.json', new TextEncoder().encode(changed))
+  }
   return {
     id: 'gladdoc-source',
     name: 'Source.gladdoc',
     mimeType: GLADDOC_MIME,
     lastModified: 1,
-    bytes: packGladdoc(docxToGladdoc(source.bytes)),
+    bytes: packGladdoc(files),
   }
 }
 /** the block lines of a .gladdoc's body: `<id> <kind> | <text>` */
@@ -1845,4 +1853,31 @@ it('Save As .gladdoc reopens the tab on the saved file', async () => {
   )
   // the folder form encodes the same way; the platform writes it as a folder
   expect((await reopened.handle.save({ format: 'gladdoc_folder' })).name).toBe('Source.gladdoc')
+})
+
+it('a .gladdoc of a newer minor opens read-only with a notice', async () => {
+  // docs/spec/shell.md, A file that must not be saved over
+  const onSaveAsFirst = vi.fn()
+  const { handle } = await open(await gladdocFile(true), undefined, { onSaveAsFirst })
+  const editor = await editorReady()
+  expect(onSaveAsFirst).toHaveBeenCalledOnce()
+  await vi.waitFor(() => expect(bridge()!.getStatus()).toBe(translate('en', 'appDocsGladdocNewer')))
+  // an edited document's Save As .gladdoc writes it at this reader's minor, with the
+  // opened file's ids (a clean one writes the opened bytes, which lose nothing)
+  append(editor, ' Edited.')
+  const capture = await handle.save({ format: 'gladdoc' })
+  const { unpackGladdoc } = await import('@gladoffice/gladdoc')
+  const saved = new TextDecoder().decode(unpackGladdoc(capture.bytes).get('document.json'))
+  expect(saved).toContain('"minor": 0,')
+  expect(saved).not.toContain('colour')
+  const ids = async (bytes: Uint8Array) => (await bodyLines(bytes)).map((line) => line.slice(0, 8))
+  expect(await ids(capture.bytes)).toEqual(await ids((await gladdocFile(true)).bytes))
+})
+
+it('a .gladdoc of this minor asks for no Save As', async () => {
+  const onSaveAsFirst = vi.fn()
+  await open(await gladdocFile(), undefined, { onSaveAsFirst })
+  await editorReady()
+  expect(onSaveAsFirst).not.toHaveBeenCalled()
+  expect(bridge()!.getStatus()).not.toBe(translate('en', 'appDocsGladdocNewer'))
 })

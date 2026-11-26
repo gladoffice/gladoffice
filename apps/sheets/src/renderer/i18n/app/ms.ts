@@ -496,6 +496,8 @@ export const ms = {
   appCsvCut:
     'Hanya sebahagian fail ini dibuka: satu helaian boleh memuatkan maksimum 1,048,576 baris dan 16,384 lajur.',
   appGladsheetInvalid: 'Hamparan GladOffice ini tidak dapat dibaca: {details}',
+  appGladsheetNewer:
+    'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
   appGladsheetReview:
     'Buku kerja ini telah digabungkan dalam git. Semak baris dan formula berikut: {cells}. Apabila anda menyimpan buku kerja, item tersebut akan ditandakan sebagai telah disemak.',
   appGladsheetReviewMore: '{cells} dan {n} lagi',

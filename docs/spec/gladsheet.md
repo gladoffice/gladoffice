@@ -46,6 +46,16 @@ over from the previous version on save), strict fields plus `extensions`, and a 
 identical folder form (writing a folder writes only changed files and never touches
 dot-files).
 
+**One forward-compatibility rule** (owner decision, 2026-11-25, shared with `.gladdoc`,
+[gladdoc.md](gladdoc.md) and [../format/README.md](../format/README.md), Versions and extensions;
+`readVersion` in `@gladoffice/gladformat`): `"schema": <major>` and an optional `"minor": <n>`. A
+higher major is refused; the same major with a higher minor opens with the `workbook.json` fields
+it does not know ignored and is **read-only until Save As** (the editor says "made by a newer
+GladOffice", the CLI never writes over it); an unknown field at the reader's own minor or lower
+stays an error. A minor adds only fields of `workbook.json` and new entries; a change to the
+`.gst` text or to what a field means is a new major. GladOffice publishes minor 0 and writes
+`"minor": 0`.
+
 **Line ends and names** (2026-11-25). Every text entry reads as LF whatever its line ends (a
 checkout with `core.autocrlf` may convert a folder: `lfEntries`); a folder writer leaves a CRLF
 file alone when only its line ends differ and keeps CRLF in a file it changes (gladdoc.md,
@@ -64,7 +74,7 @@ alone:
 | Extension    | `.gladsheet` (a ZIP file, or a folder conventionally named `<name>.gladsheet`) |
 | Media type   | `application/vnd.gladoffice.spreadsheet+zip` (the `mimetype` entry)            |
 | `kind` entry | none: a `.gladsheet` has one kind, and `mimetype` identifies it                |
-| Version      | `"schema": 1` in `workbook.json` (`"format": "gladsheet"`)                     |
+| Version      | `"schema": 1`, `"minor": 0` in `workbook.json` (`"format": "gladsheet"`)       |
 
 The media type follows `.gladdoc`'s full word (`…document+zip`); the proof of concept's
 `…sheet+zip` and its `kind` entry are not used.
@@ -129,7 +139,8 @@ The writer (with `previous`):
 - plus every structural reason a file is refused or repaired (as `checkGladdoc`): the
   mimetype, `workbook.json`'s fields and schema, conflict markers (file and line), the `.gst`
   grammar, duplicate row ids (repaired on read: a warning), a style name without a file, a
-  sheet order tie (a warning), missing `parts/` and `media/` entries, media hashes.
+  sheet order tie (a warning), a `minor` newer than the reader's (`newer-minor`, a warning),
+  missing `parts/` and `media/` entries, media hashes.
 
 Issues have a severity: `error` (refused), `warning` (repaired on read), `review` (the file
 opens; a person should check the named rows and formulas). A hand edit writes no marks, so the
@@ -163,7 +174,9 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
 - `checkGladsheet(files): GladsheetIssue[]` — above. An issue is
   `{ code, severity: 'error' | 'warning' | 'review', path, line?, message, sheet?, cells? }`;
   `cells` are A1 references (`Orders!A7:H8`, `Summary!B2`) or names for the notice.
-- `GladsheetError` (`code`, `path`, `line`, `detail`), `GLADSHEET_SCHEMA`;
+- `hasNewerMinor(files)` — whether the file is of a newer minor (read-only); `checkGladsheet`
+  also returns the `newer-minor` warning.
+- `GladsheetError` (`code`, `path`, `line`, `detail`), `GLADSHEET_SCHEMA`, `GLADSHEET_MINOR`;
   `GladsheetFiles = Map<string, Uint8Array>`. Every function is synchronous.
 
 ## Sheets editor
@@ -185,6 +198,13 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
   controls. Saving the workbook marks them as reviewed (the editor's save passes
   `reviewed: true`; a recovery copy passes `false`, so a restored copy still shows the
   notice). UI strings English first, translated later.
+- **A file of a newer minor** (2026-11-25; the shared rule above) opens: the editor shows the
+  notice "This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a
+  copy." (`appGladsheetNewer`, before the review notice when both apply) and tells the shell
+  (`EditorContext.onSaveAsFirst`, the frame message `save-as-first`, shell.md), which makes the
+  tab's first Save a Save As ([gladdoc.md](gladdoc.md), Docs editor). The Save As writes a copy at
+  minor 0 with the ids carried; what the reader ignored is not in it. The file itself is never
+  written.
 - **Save.** A tab whose format is `gladsheet` saves `.gladsheet`, encoded with the files it
   opened (or last saved) as `previous`: a one-cell edit changes one line and no ids.
 - **Save As.** Save as type lists "GladOffice Spreadsheet (.gladsheet)" always (full
@@ -223,6 +243,12 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
   `--reviewed` (after a person checked the named cells) rewrites the file with the marks
   collapsed and exits 0 when no error is left. `sheet check` on a `.gladsheet` reports the
   package's issues first.
+- **A file of a newer minor is read-only for the CLI** (2026-11-25): `gladsheet check` and `sheet
+  check` print the `newer-minor` warning (exit 0), `sheet read` and every conversion out of it
+  work, and every write over it (`sheet apply` in place, `convert … --force` onto it,
+  `gladsheet check --reviewed`, the MCP tools the same) is refused with the code `output_exists`
+  and "write a copy with --out <path> (Save As), or update GladOffice"; `--out` another path
+  writes the copy at minor 0. The output's name is never written into the file (`name` above).
 - The sheets guide says what `.gladsheet` is for (a workbook kept in git) and how to merge
   (plain git; a conflict is resolved in the `.gst` lines, then `gladsheet check`).
 
@@ -237,6 +263,8 @@ Unit (`packages/gladsheet/tests`):
 `the ZIP and the folder form hold the same entries`,
 `an unknown field in workbook.json is refused with its path`,
 `a newer schema is refused`,
+`a minor newer than the reader's opens with unknown fields ignored, with a warning`,
+`an unknown field at the reader's own minor stays an error; a bad minor is a field error`,
 `a file whose text entries have CRLF line ends reads as the same workbook`,
 `a save that moves rows and writes a reference into the sheet marks the cell too`,
 `a save that moves rows and rewrites a formula of the sheet itself marks that cell`,
@@ -267,9 +295,13 @@ saved file`, `saving a .gladsheet carries the row ids of the opened file`, `open
 most eight cells, then how many more`; E2E `e2e/web/sheets-gladsheet.spec.ts`),
 `the .gladsheet codec is not in any first-open chunk` (`tools/tests/check-web-build.test.mjs`),
 `a .gladsheet opens in Sheets (docs/spec/gladsheet.md)` (`apps/web/tests/file-kind.test.ts`),
-`a dropped .gladsheet folder opens as its ZIP form` (`packages/platform/tests/platform-folders.test.ts`).
+`a dropped .gladsheet folder opens as its ZIP form` (`packages/platform/tests/platform-folders.test.ts`),
+`a .gladsheet of a newer minor opens read-only until Save As` and `a newer GladOffice's workbook
+opens with its notice, before the review notice` (`apps/sheets/tests/gladsheet-bridge.test.ts`; the
+shell side is in gladdoc.md, Acceptance).
 
-CLI: `the name is never taken from the file or folder name: renaming changes no byte`,
+CLI: `the name is never taken from the file or folder name: renaming changes no byte`, `a
+gladsheet of a newer minor opens read-only: check warns and no write goes over it`,
 `convert xlsx to gladsheet and back`, `convert to a gladsheet folder`, `sheet read and
 apply accept a gladsheet file and folder`, `gladsheet check names a conflict marker`,
 `gladsheet check reports a review issue and --reviewed clears it`,

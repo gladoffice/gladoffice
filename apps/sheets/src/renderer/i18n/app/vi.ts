@@ -489,6 +489,8 @@ export const vi = {
   appCsvCut:
     'Chỉ mở được một phần tệp này: mỗi trang tính chứa tối đa 1.048.576 hàng và 16.384 cột.',
   appGladsheetInvalid: 'Không thể đọc bảng tính GladOffice này: {details}',
+  appGladsheetNewer:
+    'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
   appGladsheetReview:
     'Sổ làm việc này đã được hợp nhất trong git. Hãy kiểm tra các hàng và công thức sau: {cells}. Khi lưu sổ làm việc, các mục này sẽ được đánh dấu là đã kiểm tra.',
   appGladsheetReviewMore: '{cells} và {n} mục khác',

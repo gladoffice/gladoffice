@@ -454,6 +454,8 @@ export const he = {
   appOpenFailed: 'לא ניתן לפתוח את חוברת העבודה.',
   appCsvCut: 'רק חלק מהקובץ נפתח: גיליון יכול להכיל לכל היותר 1,048,576 שורות ו-16,384 עמודות.',
   appGladsheetInvalid: 'לא ניתן לקרוא את הגיליון האלקטרוני הזה של GladOffice: {details}',
+  appGladsheetNewer:
+    'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
   appGladsheetReview:
     'חוברת עבודה זו מוזגה ב־git. יש לבדוק את השורות והנוסחאות הבאות: {cells}. שמירת חוברת העבודה תסמן שהן נבדקו.',
   appGladsheetReviewMore: '{cells} ועוד {n} פריטים',

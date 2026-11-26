@@ -32,9 +32,11 @@ Two exports: `.` (`src/index.ts`), and `./sniff` (`src/sniff.ts`: `isGladsheetZi
   (`Summary!B2`, `Orders!7:8`), names or lines, for a notice. A save that moves a sheet's rows
   and writes references into it marks those cells too, so after a merge of two moves the check
   names the exact formulas that may be a row off. Text entries read as LF whatever their line
-  ends.
+  ends. `hasNewerMinor(files)`: the file is of a newer `minor` than this reader's (it opens
+  with unknown envelope fields ignored, and is read-only: a `newer-minor` warning).
 - `GladsheetError` (`code`, `path`, `line`, `detail`), `GladsheetErrorCode`, `GLADSHEET_SCHEMA`,
-  `GladsheetFiles` (`Map<string, Uint8Array>` by entry path, the same for both forms).
+  `GLADSHEET_MINOR`, `GladsheetFiles` (`Map<string, Uint8Array>` by entry path, the same for
+  both forms).
 
 ## Layout
 
@@ -46,7 +48,8 @@ Two exports: `.` (`src/index.ts`), and `./sniff` (`src/sniff.ts`: `isGladsheetZi
   references, positional references; `a1.ts`: addresses.
 - `src/carry.ts`: ids from the previous files (LCS, similarity); `ids.ts`: the id alphabet.
 - `src/marks.ts`: layout marks (writing, reading); `check.ts`: `checkGladsheet`.
-- `src/workbook.ts` (workbook.json, strict), `container.ts`, `sniff.ts`, `errors.ts`, `xml.ts`
+- `src/workbook.ts` (workbook.json, strict; a newer minor opens with unknown fields ignored),
+  `fields.ts` (its table and `GLADSHEET_SCHEMA`, `GLADSHEET_MINOR`), `container.ts`, `sniff.ts`, `errors.ts`, `xml.ts`
   (`@gladoffice/gladformat`'s XML with GladsheetErrors).
 - `tests/compare.ts`: an independent reading of an xlsx (cells, formats, names, parts) that a
   round trip must keep; `book.ts`: small workbooks written as XML; `git.ts`: a plain git merge

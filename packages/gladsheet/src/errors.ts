@@ -8,7 +8,8 @@
  * xlsx cannot be read), `field` and `schema` (workbook.json), `conflict` (a git conflict
  * marker), `syntax` (a line the grammar does not allow), `missing` (an entry the workbook refers
  * to), `media` (bytes that do not match the name), `xml`; warnings `duplicate-id` and
- * `sheet-order` (repaired on read); review `rows-moved` and `stale-refs` (layout marks).
+ * `sheet-order` (repaired on read) and `newer-minor` (a minor newer than this reader's: unknown
+ * fields are ignored and the file is read-only); review `rows-moved` and `stale-refs` (layout marks).
  */
 export const GLADSHEET_ISSUE_CODES = [
   'not-gladsheet',
@@ -23,6 +24,7 @@ export const GLADSHEET_ISSUE_CODES = [
   'xml',
   'duplicate-id',
   'sheet-order',
+  'newer-minor',
   'rows-moved',
   'stale-refs',
 ] as const

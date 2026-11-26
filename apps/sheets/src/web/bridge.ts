@@ -100,8 +100,8 @@ async function importable(
   // writes a .gladsheet again); the codec loads only now (docs/spec/gladsheet.md)
   if (isGladsheet(file)) {
     const { openGladsheet } = await import('./gladsheet-format')
-    const { xlsx, review } = openGladsheet(file.bytes)
-    return { file: { ...file, bytes: xlsx }, review }
+    const { xlsx, review, newer } = openGladsheet(file.bytes)
+    return { file: { ...file, bytes: xlsx }, review, ...(newer ? { newer } : {}) }
   }
   if (isConvertedFormat(extension)) {
     const converted = await toXlsx(file.bytes, extension)
@@ -152,6 +152,8 @@ interface Source {
   csv?: CsvSource | undefined
   /** a merged .gladsheet's cells to review (docs/spec/gladsheet.md, The check on open) */
   review?: string[]
+  /** a newer GladOffice's .gladsheet: read-only until Save As (docs/spec/shell.md) */
+  newer?: boolean
 }
 
 type Session = {
@@ -322,7 +324,7 @@ export async function createSheetsBridge(
   let chosenInfo: DocInfo | null = null
   /** The bytes a split save started from, until its last phase. */
   let splitSaveOriginal: Uint8Array | undefined
-  const open = async ({ file, csv, review }: Source, isNew = false): Promise<Session> => {
+  const open = async ({ file, csv, review, newer }: Source, isNew = false): Promise<Session> => {
     let raw: Record<string, unknown>
     let sha256: string
     if (csv) {
@@ -346,6 +348,7 @@ export async function createSheetsBridge(
       ;[raw, sha256] = await Promise.all([opening, digest])
     }
     if (review?.length) raw = { ...raw, reviewCells: review }
+    if (newer) raw = { ...raw, newerMinor: true }
     const metadata = await workbookMetadata(raw, file, isNew, sha256)
     const session = {
       file,
@@ -652,6 +655,8 @@ export async function createSheetsBridge(
     },
   })
   context.onTitle(current.file.name)
+  // a newer GladOffice's file is never saved over: the first Save is a Save As
+  if (current.metadata.newerMinor) context.onSaveAsFirst?.()
   // fonts the cells name that draw in another face, for the shell's notice (fonts.md);
   // a new workbook and a CSV carry the app's own fonts
   if (context.onFontReport && context.file?.bytes.byteLength && !current.csv) {

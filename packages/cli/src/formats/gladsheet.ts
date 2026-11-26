@@ -12,6 +12,7 @@ import {
   checkGladsheet,
   gladsheetToXlsx,
   GladsheetError,
+  hasNewerMinor,
   packGladsheet,
   unpackGladsheet,
   xlsxToGladsheet,
@@ -19,7 +20,13 @@ import {
   type GladsheetIssue,
 } from '@gladoffice/gladsheet'
 import { writeOutput } from '../fs'
-import { isPackagePath, packageError, readPackage, writePackage } from '../package-folder'
+import {
+  isPackagePath,
+  packageError,
+  readOnlyPackage,
+  readPackage,
+  writePackage,
+} from '../package-folder'
 import { packageForm, type PackageForm } from '../sniff'
 
 /** A `.gladsheet` read from disk: its form and its entries. */
@@ -115,6 +122,9 @@ export async function writeGladsheet(
   xlsx: Uint8Array,
   options: { form: PackageForm; previous?: GladsheetFiles; reviewed?: boolean },
 ): Promise<Record<string, unknown>> {
+  // a file of a newer minor is read-only: a copy goes to another path
+  const existing = readGladsheet(abs)
+  if (existing && hasNewerMinor(existing.files)) throw readOnlyPackage(abs)
   let files: GladsheetFiles
   try {
     files = xlsxToGladsheet(xlsx, {

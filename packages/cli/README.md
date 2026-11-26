@@ -390,7 +390,9 @@ the ids of unchanged blocks and, in a folder, writes only the files that changed
 inside stays). The output's name is never written into the file, so renaming it changes no
 byte. Merges are plain git: resolve a conflict in the `.gdt` lines, then run
 `gladoffice gladdoc check`, which names each issue with its file and line and exits
-non-zero while one is left.
+non-zero while one is left. A file made by a newer GladOffice (a higher `minor`) reads, checks
+(a `newer-minor` warning) and converts, but is read-only: `apply` and `convert --force` refuse to
+write over it (`output_exists`); `--out <path>` writes the copy. `info` says `read_only`.
 
 ### Workbooks in git (`.gladsheet`)
 
@@ -410,7 +412,8 @@ plain git, with no driver or settings: resolve a conflict in the `.gst` lines, t
 `gladoffice gladsheet check`. It names each issue with its file and line or its cells:
 errors (the file is refused) and `review` issues (both branches moved rows of a sheet, or a
 formula was written against rows the other branch moved: every formula either save wrote
-into the moved rows is named) exit non-zero; warnings (repaired on read) alone exit 0. Once a person has checked the named rows and formulas,
+into the moved rows is named) exit non-zero; warnings (repaired on read, or a `newer-minor`
+file, which is read-only like a `.gladdoc` of a newer minor) alone exit 0. Once a person has checked the named rows and formulas,
 `gladsheet check --reviewed` rewrites the file with the marks collapsed. `sheet check` on
 a `.gladsheet` lists the package's issues first.
 

@@ -3,7 +3,13 @@
 import { newStats, encodeBlock, type Cx, type Headings, type Stats } from './blocks'
 import { lfEntries, stableJson } from '@gladoffice/gladformat'
 import { isTextEntry } from './check'
-import { readDocumentJson, type GladdocDocument, type PartMeta } from './document'
+import {
+  GLADDOC_MINOR,
+  GLADDOC_SCHEMA,
+  readDocumentJson,
+  type GladdocDocument,
+  type PartMeta,
+} from './document'
 import { GladdocError } from './errors'
 import { blkToLines, parseBlocks, type AttrV, type Blk } from './gdt'
 import { RawStore } from './inline'
@@ -282,7 +288,8 @@ function encodeWithStats(
   const name = options.name ?? prev.doc?.name
   const doc: GladdocDocument = {
     format: 'gladdoc',
-    schema: 1,
+    schema: GLADDOC_SCHEMA,
+    minor: GLADDOC_MINOR,
     ...(name ? { name } : {}),
     wrap,
     parts: metas,

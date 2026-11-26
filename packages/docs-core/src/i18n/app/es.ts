@@ -548,6 +548,8 @@ export const es = {
   appDocsConverterBadOutput:
     'El convertidor de documentos no devolvió un archivo {format} utilizable.',
   appDocsGladdocInvalid: 'No se pudo leer este documento de GladOffice: {details}',
+  appDocsGladdocNewer:
+    'This document was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
   appCopyErrorDetails: 'Informar en GitHub',
   appExportNoPages: 'La vista previa de páginas no tiene páginas que exportar.',
   appDocsFileTooLarge: 'El archivo es demasiado grande para abrirlo aquí (límite: {limit} MB).',

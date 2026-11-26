@@ -534,6 +534,8 @@ export const th = {
   appDocsConversionFailed: 'ไม่สามารถแปลงเอกสารได้ รายละเอียด: {details}',
   appDocsConverterBadOutput: 'ตัวแปลงเอกสารไม่ได้ส่งคืนไฟล์ {format} ที่ใช้งานได้',
   appDocsGladdocInvalid: 'ไม่สามารถอ่านเอกสาร GladOffice นี้ได้ รายละเอียด: {details}',
+  appDocsGladdocNewer:
+    'This document was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
   appCopyErrorDetails: 'รายงานบน GitHub',
   appExportNoPages: 'ตัวอย่างหน้าไม่มีหน้าให้ส่งออก',
   appDocsFileTooLarge: 'ไฟล์นี้ใหญ่เกินกว่าจะเปิดที่นี่ (จำกัด {limit} MB)',

@@ -117,6 +117,13 @@ describe('docs/format/gladsheet.md', () => {
     ])
   })
 
+  it('says what the writer publishes and how to keep the files LF in git', () => {
+    expect(block('workbook.json', worked)).toContain('"minor": 0')
+    expect([...page.matchAll(/```gitattributes\n([\s\S]*?)```/g)].map((m) => m[1])).toEqual([
+      '**/*.gladsheet/** text=auto eol=lf\n',
+    ])
+  })
+
   it('the tables match the code', () => {
     expect(page).toContain('`' + GLADSHEET_MIMETYPE + '`')
     expect(table('## workbook.json').map((r) => code(r[0]!)[0])).toEqual([...WORKBOOK_FIELDS])

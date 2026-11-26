@@ -8,9 +8,11 @@ import {
   enc,
   mediaName,
   lfEntries,
+  newerMinorNotice,
   packForm,
   parseXml,
   prettyXml,
+  readVersion,
   readZip,
   relativeTarget,
   resolveTarget,
@@ -66,6 +68,46 @@ describe('gladformat', () => {
     expect(relativeTarget('xl/worksheets/sheet1.xml', 'xl/media/a.png')).toBe('../media/a.png')
     expect(stableJson({ a: 1, b: [1, 2], c: { d: 'e' } })).toBe(
       '{\n  "a": 1,\n  "b": [1, 2],\n  "c": {\n    "d": "e"\n  }\n}',
+    )
+  })
+})
+
+describe('the version rule the formats share', () => {
+  const mine = { schema: 2, minor: 3 }
+  const fail = (code: 'field' | 'schema', message: string): never => {
+    throw new Error(`${code}: ${message}`)
+  }
+  const read = (v: Record<string, unknown>) => readVersion(v, mine, 'document', fail)
+
+  it('the same schema and a minor up to the reader\'s opens as it is; no minor is 0', () => {
+    expect(read({ schema: 2 })).toBe(false)
+    expect(read({ schema: 2, minor: 0 })).toBe(false)
+    expect(read({ schema: 2, minor: 3 })).toBe(false)
+  })
+
+  it('the same schema and a higher minor is newer: the reader ignores unknown fields and the file is read-only', () => {
+    expect(read({ schema: 2, minor: 4 })).toBe(true)
+  })
+
+  it('a higher schema is refused as a newer GladOffice, a lower one as not read', () => {
+    expect(() => read({ schema: 3 })).toThrowError(
+      'schema: this document was made with a newer GladOffice (schema 3; this version reads 2)',
+    )
+    expect(() => read({ schema: 3, minor: 0 })).toThrowError(/newer GladOffice/)
+    expect(() => read({ schema: 1 })).toThrowError('schema: schema is not 2')
+  })
+
+  it('a schema or minor that is not a whole number is a field error', () => {
+    expect(() => read({ schema: '2' })).toThrowError('field: schema is not a number')
+    expect(() => read({ schema: 2.5 })).toThrowError('field: schema is not a number')
+    expect(() => read({ schema: 2, minor: -1 })).toThrowError(/field: minor is not/)
+    expect(() => read({ schema: 2, minor: 1.5 })).toThrowError(/field: minor is not/)
+    expect(() => read({ schema: 2, minor: '1' })).toThrowError(/field: minor is not/)
+  })
+
+  it('the notice says what a newer minor means', () => {
+    expect(newerMinorNotice(4, mine)).toBe(
+      'made by a newer GladOffice (schema 2, minor 4; this version reads minor 3): fields it does not know are ignored, so the file opens read-only: use Save As for a copy',
     )
   })
 })

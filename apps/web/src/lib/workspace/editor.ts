@@ -195,7 +195,9 @@ function receive(tab: Tab, data: EditorToShell): void {
     // user just picked where it goes (a tab reopened after a cross-format Save As)
     if (tab.file && !tab.reopenedOnSave) tab.saveAsFirst = true
   } else if (data.type === 'save-as-first') {
-    if (tab.file) tab.saveAsFirst = true
+    // a newer GladOffice's file opens read-only: never saved over, as an import report;
+    // a tab reopened after a Save As holds the copy the user just picked
+    if (tab.file && !tab.reopenedOnSave) tab.saveAsFirst = true
   } else if (data.type === 'font-report') {
     tab.fontReport = data.fonts
   } else if (data.type === 'open-library') {

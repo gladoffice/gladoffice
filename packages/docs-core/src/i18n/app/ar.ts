@@ -530,6 +530,8 @@ export const ar = {
   appDocsConversionFailed: 'تعذّر تحويل المستند. التفاصيل: {details}',
   appDocsConverterBadOutput: 'لم يُرجع محوّل المستندات ملف {format} قابلًا للاستخدام.',
   appDocsGladdocInvalid: 'تعذّرت قراءة مستند GladOffice هذا: {details}',
+  appDocsGladdocNewer:
+    'This document was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
   appCopyErrorDetails: 'الإبلاغ على GitHub',
   appExportNoPages: 'لا توجد صفحات في معاينة الصفحات لتصديرها.',
   appDocsFileTooLarge: 'الملف أكبر من حد الفتح هنا ({limit} م.ب).',

@@ -25,6 +25,8 @@ export type GladdocErrorCode =
   | 'xml'
   /** a block id used twice (repaired on read: a warning) */
   | 'duplicate-id'
+  /** a `minor` newer than this reader's (a warning): unknown fields are ignored, the file is read-only */
+  | 'newer-minor'
 
 export interface GladdocIssue {
   code: GladdocErrorCode

@@ -120,6 +120,21 @@ export async function writePackageFolder(
   return { written, removed }
 }
 
+/**
+ * The refusal to write over a package of a newer minor (docs/format/README.md, Versions and
+ * extensions): this version ignored fields of it, and saving would lose them.
+ */
+export const readOnlyPackage = (abs: string): CliError =>
+  new CliError(
+    EXIT.file,
+    `${basename(abs.replace(/[\\/]+$/, ''))} was made by a newer GladOffice and is read-only: this version never writes over it`,
+    undefined,
+    {
+      reason: 'output_exists',
+      suggestion: 'write a copy with --out <path> (Save As), or update GladOffice',
+    },
+  )
+
 /** Whether an output path names a package of this extension (`.gladdoc`, `.gladsheet`). */
 export const isPackagePath = (path: string, ext: string) =>
   extname(path.replace(/[\\/]+$/, '')).toLowerCase() === ext

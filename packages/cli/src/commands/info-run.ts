@@ -97,12 +97,14 @@ async function describe(
  * ids, media and whether it verifies; the body's blocks as for a docx once it does.
  */
 async function describeGladdoc(path: string, named: string) {
-  const { checkGladdoc } = await import('@gladoffice/gladdoc')
+  const { checkGladdoc, hasNewerMinor } = await import('@gladoffice/gladdoc')
   const { gladdocDocx, readGladdoc } = await import('../formats/gladdoc')
   const source = readGladdoc(path)!
   const { files, form } = source
   const issues = checkGladdoc(files)
   const errors = issues.filter((i) => i.severity === 'error').length
+  // a file of a newer minor opens read-only: the CLI never writes over it (docs/format/README.md)
+  const readOnly = hasNewerMinor(files)
   let blockIds = 0
   let media = 0
   let mediaBytes = 0
@@ -126,7 +128,7 @@ async function describeGladdoc(path: string, named: string) {
   const docx = errors ? undefined : await describeDocx(gladdocDocx(source, path))
   const headline = errors
     ? `does not verify: ${errors} error(s); gladoffice gladdoc check names them`
-    : `${docx!.headline}, ${media} media; verifies`
+    : `${docx!.headline}, ${media} media; verifies${readOnly ? '; made by a newer GladOffice, read-only' : ''}`
   const stat = statSync(path)
   const detail = {
     path,
@@ -144,6 +146,7 @@ async function describeGladdoc(path: string, named: string) {
     media,
     media_bytes: mediaBytes,
     verifies: !errors,
+    ...(readOnly ? { read_only: true } : {}),
     errors,
     warnings: issues.length - errors,
   }

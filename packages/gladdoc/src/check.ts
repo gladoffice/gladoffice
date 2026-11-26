@@ -2,10 +2,17 @@
 // checkGladdoc: every reason a .gladdoc is refused (or repaired on read), with the entry and
 // line: the mimetype, document.json's fields and schema, git conflict markers, the `.gdt`
 // grammar, duplicate block ids, missing raw/ and media/ entries, media hashes.
-import { badMedia, conflictLines, lfEntries, safePath } from '@gladoffice/gladformat'
+import {
+  badMedia,
+  conflictLines,
+  lfEntries,
+  newerMinorNotice,
+  safePath,
+} from '@gladoffice/gladformat'
 import { decodeChecked } from './decode'
-import { readDocumentJson, type GladdocDocument } from './document'
+import { isNewerMinor, readDocumentJson, type GladdocDocument } from './document'
 import { GladdocError, type GladdocIssue } from './errors'
+import { GLADDOC_MINOR, GLADDOC_SCHEMA } from './fields'
 import { parseBlocks, type Blk } from './gdt'
 import { linesToItems } from './inline'
 import { MIMETYPE } from './known'
@@ -22,6 +29,15 @@ export function readChecked(files: GladdocFiles): GladdocDocument {
   const j = files.get('document.json')
   if (!j) throw new GladdocError('missing', 'no document.json', 'document.json')
   return readDocumentJson(dec(j))
+}
+
+/** Whether the entries are of a newer minor than this reader's: they open read-only. */
+export function hasNewerMinor(files: GladdocFiles): boolean {
+  try {
+    return isNewerMinor(readChecked(files))
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -50,6 +66,13 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
     error(g.code ?? 'field', g.path ?? 'document.json', g.detail ?? g.message)
   }
   if (!doc) return issues
+  if (isNewerMinor(doc))
+    issues.push({
+      code: 'newer-minor',
+      path: 'document.json',
+      message: newerMinorNotice(doc.minor!, { schema: GLADDOC_SCHEMA, minor: GLADDOC_MINOR }),
+      severity: 'warning',
+    })
   const gdt: string[] = []
   for (const m of doc.parts) {
     if (m.file && !files.has(m.file))

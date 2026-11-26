@@ -499,6 +499,8 @@ export const ko = {
   appOpenFailed: '통합 문서를 열 수 없습니다.',
   appCsvCut: '파일의 일부만 열었습니다. 시트에는 최대 1,048,576행과 16,384열을 담을 수 있습니다.',
   appGladsheetInvalid: '이 GladOffice 통합 문서를 읽을 수 없습니다: {details}',
+  appGladsheetNewer:
+    'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
   appGladsheetReview:
     '이 통합 문서는 git에서 병합되었습니다. 다음 행과 수식을 확인하세요: {cells}. 통합 문서를 저장하면 해당 항목이 검토 완료로 표시됩니다.',
   appGladsheetReviewMore: '{cells} 외 {n}건',

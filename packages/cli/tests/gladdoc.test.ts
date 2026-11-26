@@ -168,6 +168,47 @@ describe('gladoffice and .gladdoc', () => {
     expect(text.replace(/\r\n/g, '')).not.toContain('\n')
   })
 
+  it('a gladdoc of a newer minor opens read-only: check warns, info says so, no write goes over it', async () => {
+    const dir = tempDir()
+    const folder = join(dir, 'newer.gladdoc')
+    expect((await run(['convert', DOCX, `${folder}/`])).code).toBe(0)
+    const json = join(folder, 'document.json')
+    writeFileSync(
+      json,
+      readFileSync(json, 'utf-8').replace('"minor": 0,', '"minor": 1,\n  "colour": "red",'),
+    )
+    const snapshot = readPackageFolder(folder)
+    const check = await run(['gladdoc', 'check', folder])
+    expect(check.code, check.stderr).toBe(0)
+    expect(check.stdout).toContain('made by a newer GladOffice')
+    const info = (await run(['info', folder, '--json'])).json()
+    expect(info.detail).toMatchObject({ verifies: true, read_only: true })
+    expect(info.summary).toContain('read-only')
+    // an edit in place, and a conversion over it, are refused and change nothing
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'findReplace', find: 'Fire extinguishers in date', replace: 'Fire extinguishers in-date' },
+      ]),
+    )
+    const refused = await run(['docs', 'apply', folder, '--ops', ops, '--json'])
+    expect(refused.code).toBe(2)
+    expect(refused.stdout + refused.stderr).toContain('newer GladOffice')
+    expect((await run(['convert', DOCX, `${folder}/`, '--force'])).code).toBe(2)
+    expect(readPackageFolder(folder)).toEqual(snapshot)
+    // a copy elsewhere is the Save As: it opens, carries the ids and is minor 0
+    const copy = join(dir, 'copy.gladdoc')
+    const saved = await run(['docs', 'apply', folder, '--ops', ops, '--out', copy, '--json'])
+    expect(saved.code, saved.stderr).toBe(0)
+    const copied = unpackGladdoc(new Uint8Array(readFileSync(copy)))
+    expect(JSON.parse(Buffer.from(copied.get('document.json')!).toString('utf-8'))).toMatchObject({
+      schema: 1,
+      minor: 0,
+    })
+    expect((await blockTexts(copy)).includes('Fire extinguishers in-date')).toBe(true)
+  })
+
   it('gladdoc check names a conflict marker', async () => {
     const dir = tempDir()
     const folder = join(dir, 'doc.gladdoc')

@@ -567,6 +567,8 @@ export const ja = {
   appDocsConverterBadOutput:
     'ドキュメントコンバーターが使用可能な{format}ファイルを返しませんでした。',
   appDocsGladdocInvalid: 'このGladOffice文書を読み込めませんでした。詳細：{details}',
+  appDocsGladdocNewer:
+    'This document was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
   appCopyErrorDetails: 'GitHubで報告',
   appExportNoPages: 'ページプレビューにエクスポートできるページがありません。',
   appDocsFileTooLarge: 'ファイルが大きすぎて開けません（上限{limit}MB）。',

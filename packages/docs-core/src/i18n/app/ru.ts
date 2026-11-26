@@ -546,6 +546,8 @@ export const ru = {
   appDocsConversionFailed: 'Не удалось преобразовать документ. Подробности: {details}',
   appDocsConverterBadOutput: 'Конвертер документов не вернул пригодный файл {format}.',
   appDocsGladdocInvalid: 'Не удалось прочитать этот документ GladOffice: {details}',
+  appDocsGladdocNewer:
+    'This document was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
   appCopyErrorDetails: 'Сообщить в GitHub',
   appExportNoPages: 'В предпросмотре страниц нет страниц для экспорта.',
   appDocsFileTooLarge: 'Файл слишком велик для открытия здесь (не более {limit} МБ).',

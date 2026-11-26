@@ -16,7 +16,7 @@ compatibility is promised until then ([README.md](README.md)).
 | Extension       | `.gladsheet` (a ZIP file, or a folder conventionally named `<name>.gladsheet`) |
 | Media type      | `application/vnd.gladoffice.spreadsheet+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
-| Version field   | `"schema": 1` in `workbook.json` |
+| Version field   | `"schema": 1` and an optional `"minor"` in `workbook.json` (this version: schema 1, minor 0) |
 | Reader, writer  | `gladsheetToXlsx`, `xlsxToGladsheet` (`packages/gladsheet/src/decode.ts`, `encode.ts`) |
 | The two forms   | `packGladsheet`, `unpackGladsheet`, `isGladsheetZip` (`packages/gladsheet/src/container.ts`) |
 | Checker         | `checkGladsheet` (`packages/gladsheet/src/check.ts`) |
@@ -82,7 +82,8 @@ it.
 | Field          | Required | Meaning |
 | -------------- | -------- | ------- |
 | `format`       | yes | `"gladsheet"` |
-| `schema`       | yes | `1` |
+| `schema`       | yes | `1`: the major version |
+| `minor`        | no  | the additions within `schema` the file uses, a whole number (0 when absent); GladOffice writes `0`. A reader that has a lower minor still opens the file, read-only ([Versions and extensions](#versions-and-extensions)) |
 | `name`         | no  | a label for people, set by a program that has one. GladOffice never takes it from the file or folder name (renaming a file or a folder changes no byte of it) and keeps what the file has |
 | `workbookPart` | yes | where the main part lives in the xlsx: `xl/workbook.xml` (its shell is `parts/xl/workbook.xml`) |
 | `defaultStyle` | no  | the style name of the default cell format; a cell in it has no style on its line |
@@ -230,6 +231,7 @@ An order book after a save that inserted a row, and a summary sheet. `workbook.j
 {
   "format": "gladsheet",
   "schema": 1,
+  "minor": 0,
   "name": "Order book",
   "workbookPart": "xl/workbook.xml",
   "defaultStyle": "be1cb0",
@@ -432,13 +434,28 @@ not survive; encrypted workbooks cannot be read.
 
 ## Versions and extensions
 
-`schema` is 1. A reader refuses a file with a newer schema as a whole ("this workbook was made
-with a newer GladOffice (schema N; this version reads 1)"). A new field always comes with a new
-`schema`. A field of `workbook.json` that schema 1 does not define is refused with its path
-(`unknown field "colour"`); so are a `#sheet` key, a line or a value the grammar does not
-have, with the file and line. The one place for other data is `extensions` in
-`workbook.json`: an object GladOffice keeps verbatim, writes back when it saves and never
-reads.
+`schema` is the major version and `minor` counts the additions within it. This version is
+schema 1, minor 0; a file without `minor` is minor 0. The rule is the one all the formats
+share ([README.md](README.md)):
+
+- **A higher `schema`** is refused as a whole ("this workbook was made with a newer GladOffice
+  (schema N; this version reads 1)"), so a file is never opened with what the reader does not
+  know dropped and then saved back without it. A change to the text grammar or to what a field
+  means is a new `schema`.
+- **The same `schema` and a higher `minor`** opens. The reader ignores the fields of
+  `workbook.json` that it does not know, and `checkGladsheet` says so with a `newer-minor`
+  warning ("made by a newer GladOffice …"). The file is read-only until Save As: Sheets shows
+  the notice and its Save writes nothing over the file; Save As writes a copy at the reader's
+  minor, without what the reader ignored; the command line refuses to write over it (`sheet
+  apply` without `--out`, `convert … --force`, `gladsheet check --reviewed`). A minor adds only
+  fields to `workbook.json` and new entries; the `.gst` text and every other entry mean the
+  same at every minor.
+- **At the reader's own minor or lower**, a field of `workbook.json` that this version does
+  not define is refused with its path (`unknown field "colour"`). So are a `#sheet` key, a
+  line or a value the grammar does not have, with the file and line, at every minor.
+
+The one place for other data is `extensions` in `workbook.json`: an object GladOffice keeps
+verbatim, writes back when it saves and never reads.
 
 ## Keeping a workbook in git
 
@@ -491,6 +508,7 @@ calculate needs the values.
   | `xml` | error | an XML entry that is not well-formed |
   | `duplicate-id` | warning | a row id used twice in a sheet |
   | `sheet-order` | warning | two sheets with the same `order` |
+  | `newer-minor` | warning | a `minor` newer than the reader's: unknown fields are ignored and the file is read-only |
   | `rows-moved` | review | both branches moved rows of a sheet |
   | `stale-refs` | review | references written against an older row layout |
 

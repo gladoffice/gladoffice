@@ -17,7 +17,7 @@ compatibility is promised until then ([README.md](README.md)).
 | Extension       | `.gladdoc` (a ZIP file, or a folder conventionally named `<name>.gladdoc`) |
 | Media type      | `application/vnd.gladoffice.document+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
-| Version field   | `"schema": 1` in `document.json`         |
+| Version field   | `"schema": 1` and an optional `"minor"` in `document.json` (this version: schema 1, minor 0) |
 | Reader, writer  | `gladdocToDocx`, `docxToGladdoc` (`packages/gladdoc/src/decode.ts`, `encode.ts`) |
 | The two forms   | `packGladdoc`, `unpackGladdoc`, `isGladdocZip` (`packages/gladdoc/src/container.ts`) |
 | Checker         | `checkGladdoc` (`packages/gladdoc/src/check.ts`) |
@@ -79,7 +79,8 @@ Pretty JSON, two-space indent, one array element per line.
 | Field        | Required | Meaning |
 | ------------ | -------- | ------- |
 | `format`     | yes | `"gladdoc"` |
-| `schema`     | yes | `1` |
+| `schema`     | yes | `1`: the major version |
+| `minor`      | no  | the additions within `schema` the file uses, a whole number (0 when absent); GladOffice writes `0`. A reader that has a lower minor still opens the file, read-only ([Versions and extensions](#versions-and-extensions)) |
 | `name`       | no  | a label for people, set by a program that has one. GladOffice never takes it from the file or folder name (renaming a file or a folder changes no byte of it) and keeps what the file has |
 | `wrap`       | no  | `true` (the default) when the writer put a long paragraph one sentence per line; a reader accepts both |
 | `parts`      | yes | the package parts the codec reads, and where each one is (below) |
@@ -351,6 +352,7 @@ A report with a heading, a paragraph with a link and a footnote, a comment and a
 {
   "format": "gladdoc",
   "schema": 1,
+  "minor": 0,
   "name": "Quarterly report",
   "wrap": true,
   "parts": [
@@ -429,15 +431,28 @@ A report with a heading, a paragraph with a link and a footnote, a comment and a
 
 ## Versions and extensions
 
-`schema` is 1. A reader refuses a file with a newer schema as a whole ("this document was
-made with a newer GladOffice (schema N; this version reads 1)"), so a file is never opened
-with what the reader does not know dropped and then saved back without it. A new field
-always comes with a new `schema`.
+`schema` is the major version and `minor` counts the additions within it. This version is
+schema 1, minor 0; a file without `minor` is minor 0. The rule is the one all the formats
+share ([README.md](README.md)):
 
-A field of `document.json` or of an entry of `parts` that schema 1 does not define is
-refused, with its path (`unknown field "parts[2].shade"`). So are a block kind, an
-attribute, a run key or an atom the grammar does not have, with the file and line. The one
-place for other data is `extensions` in `document.json`: an object GladOffice keeps
+- **A higher `schema`** is refused as a whole ("this document was made with a newer
+  GladOffice (schema N; this version reads 1)"), so a file is never opened with what the
+  reader does not know dropped and then saved back without it. A change to the text grammar
+  or to what a field means is a new `schema`.
+- **The same `schema` and a higher `minor`** opens. The reader ignores the fields of
+  `document.json` and of its `parts` entries that it does not know, and `checkGladdoc` says
+  so with a `newer-minor` warning ("made by a newer GladOffice …"). The file is read-only
+  until Save As: Docs shows the notice and its Save writes nothing over the file; Save As
+  writes a copy at the reader's minor, without what the reader ignored; the command line
+  refuses to write over it (`docs apply` without `--out`, `convert … --force`). A minor adds
+  only fields to those two objects and new entries; the `.gdt` text and every other entry
+  mean the same at every minor.
+- **At the reader's own minor or lower**, a field of `document.json` or of an entry of
+  `parts` that this version does not define is refused, with its path (`unknown field
+  "parts[2].shade"`). So are a block kind, an attribute, a run key or an atom the grammar
+  does not have, with the file and line, at every minor.
+
+The one place for other data is `extensions` in `document.json`: an object GladOffice keeps
 verbatim, writes back when it saves and never reads.
 
 ## Git
@@ -468,11 +483,11 @@ the attribute a checkout on Windows never changes the line ends in the first pla
 
 - **`checkGladdoc(files)`** returns every issue with its code, entry and line: the
   `mimetype`, document.json's fields and schema, conflict markers, the `.gdt` grammar,
-  duplicate block ids (a warning), missing `raw/` and `media/` entries, and media whose
-  bytes do not match their names. When the structure is sound it decodes the file as well,
-  so what only decoding finds (a namespace prefix nothing declares, a relationship type nobody
-  defined) is an error here too: a file that checks decodes. `gladdocToDocx` refuses a file
-  with an error.
+  duplicate block ids (a warning), a `minor` newer than the reader's (`newer-minor`, a
+  warning), missing `raw/` and `media/` entries, and media whose bytes do not match their
+  names. When the structure is sound it decodes the file as well, so what only decoding
+  finds (a namespace prefix nothing declares, a relationship type nobody defined) is an
+  error here too: a file that checks decodes. `gladdocToDocx` refuses a file with an error.
 - **The command line.** `gladoffice gladdoc check <path>` runs the same check on a file or
   a folder; `gladoffice convert in.gladdoc out.docx` decodes it.
 - **These examples.** The examples on this page are read by the real reader in

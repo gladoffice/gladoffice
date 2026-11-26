@@ -13,12 +13,15 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
+import { compareDocx } from './compare'
 import {
   GLADDOC_MIMETYPE,
+  GLADDOC_MINOR,
   GladdocError,
   checkGladdoc,
   docxToGladdoc,
   gladdocToDocx,
+  hasNewerMinor,
   isGladdocZip,
   packGladdoc,
   unpackGladdoc,
@@ -258,6 +261,51 @@ describe('refusals', () => {
   it('a newer schema is refused', () => {
     const bad = withText(files, 'document.json', (s) => s.replace('"schema": 1', '"schema": 2'))
     expect(expectRefused(bad, 'schema', 'document.json').message).toContain('newer')
+  })
+
+  it('a minor newer than the reader\'s opens with unknown fields ignored, read-only', () => {
+    expect(GLADDOC_MINOR).toBe(0)
+    expect(JSON.parse(text(files, 'document.json')).minor).toBe(0)
+    expect(hasNewerMinor(files)).toBe(false)
+    const newer = withText(files, 'document.json', (s) =>
+      s
+        .replace('"minor": 0,', '"minor": 1,\n  "colour": "red",')
+        .replace('"kind": "text",', '"kind": "text",\n      "shade": 1,'),
+    )
+    expect(hasNewerMinor(newer)).toBe(true)
+    // no error: the unknown fields are ignored; a warning says the file is read-only
+    const issues = checkGladdoc(newer)
+    expect(issues.filter((i) => i.severity === 'error')).toEqual([])
+    expect(issues).toEqual([
+      expect.objectContaining({
+        code: 'newer-minor',
+        severity: 'warning',
+        path: 'document.json',
+        message: expect.stringContaining('made by a newer GladOffice'),
+      }),
+    ])
+    // it decodes to the document the fields it knows say, and a copy is written at minor 0
+    expect(compareDocx(gladdocToDocx(newer), gladdocToDocx(files)).diffs).toEqual([])
+    const copy = docxToGladdoc(gladdocToDocx(newer), { previous: newer })
+    expect(JSON.parse(text(copy, 'document.json'))).toMatchObject({ schema: 1, minor: 0 })
+    expect(text(copy, 'document.json')).not.toContain('colour')
+    expect(hasNewerMinor(copy)).toBe(false)
+  })
+
+  it('an unknown field at the reader\'s own minor stays an error, and a newer schema is refused', () => {
+    // minor 0 is this reader's minor; a file with no minor is minor 0 as well
+    const bare = withText(files, 'document.json', (s) => s.replace('  "minor": 0,\n', ''))
+    expect(hasNewerMinor(bare)).toBe(false)
+    const bad = withText(bare, 'document.json', (s) =>
+      s.replace('"format": "gladdoc",', '"format": "gladdoc",\n  "colour": "red",'),
+    )
+    expectRefused(bad, 'field', 'document.json')
+    const major = withText(files, 'document.json', (s) =>
+      s.replace('"schema": 1,\n  "minor": 0', '"schema": 2,\n  "minor": 0'),
+    )
+    expect(expectRefused(major, 'schema', 'document.json').message).toContain('newer GladOffice')
+    const odd = withText(files, 'document.json', (s) => s.replace('"minor": 0', '"minor": -1'))
+    expect(expectRefused(odd, 'field', 'document.json').message).toContain('minor')
   })
 
   it('a file with conflict markers is refused with the file and line', () => {

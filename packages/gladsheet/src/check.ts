@@ -6,6 +6,7 @@ import { badMedia, conflictLines, dec, lfEntries, safePath } from '@gladoffice/g
 import { rowRanges } from './a1'
 import { GladsheetError, type GladsheetIssue } from './errors'
 import { filesToWorkbook, isTextEntry } from './files'
+import { isNewerMinor, readWorkbookJson } from './workbook'
 import { cellName, currentMove, readMarks } from './marks'
 import { isRow, rowsOf, type Sheet } from './model'
 import { GLADSHEET_MIMETYPE } from './sniff'
@@ -13,6 +14,15 @@ import { quoteSheet } from './a1'
 import type { GladsheetFiles } from './index'
 
 const MAX_CELLS = 50
+
+/** Whether the entries are of a newer minor than this reader's: they open read-only. */
+export function hasNewerMinor(files: GladsheetFiles): boolean {
+  try {
+    return isNewerMinor(readWorkbookJson(dec(files.get('workbook.json') ?? new Uint8Array())))
+  } catch {
+    return false
+  }
+}
 
 export function checkGladsheet(entries: GladsheetFiles): GladsheetIssue[] {
   // a checkout may have given the text files CRLF line ends: read them as LF
