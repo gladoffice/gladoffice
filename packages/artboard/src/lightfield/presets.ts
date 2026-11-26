@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { FieldCamera, FieldLayer, LightField } from '../types-lightfield'
-import { DEFAULT_COLORS, sanitizeField } from './params'
+import { contrastRatio, mixColors, parseColor } from '../utils/color'
+import { DEFAULT_COLORS, INK_ALPHA, sanitizeField } from './params'
 
 type Pair = [string, string]
 
@@ -160,16 +161,35 @@ export const FIELD_PRESETS = [
 
 type PresetId = (typeof FIELD_PRESETS)[number]['id']
 
-export function applyPreset(field: LightField, id: PresetId): LightField {
+/** Minimum contrast of a dust speck at the ink alpha cap against its ground. */
+const INK_CONTRAST = 3
+
+function inkColor(color: string, ground: string): string {
+  let ink = color
+  for (let step = 1; step <= 20; step++) {
+    if (contrastRatio(mixColors(ground, ink, INK_ALPHA), ground) >= INK_CONTRAST) break
+    ink = mixColors(color, '#000000', step / 20)
+  }
+  return ink
+}
+
+/** Apply the preset using the field's colours, darkening Dust for ink on a pale ground. */
+export function applyPreset(field: LightField, id: PresetId, ground?: string): LightField {
   const preset = FIELD_PRESETS.find((p) => p.id === id)!
   const { seed, background, speed, exposure } = field
-  return sanitizeField({
-    ...withColors(preset.field, colorsOf(field)),
-    seed,
-    background,
-    speed,
-    exposure,
-  })!
+  const backdrop = background ?? ground
+  const result: LightField = { ...preset.field, seed, background, speed, exposure }
+  const colors = colorsOf(field)
+  if (
+    id === 'dust' &&
+    backdrop &&
+    parseColor(backdrop) &&
+    contrastRatio(backdrop, '#ffffff') < INK_CONTRAST
+  ) {
+    result.blend = 'ink'
+    for (const [i, color] of colors.entries()) colors[i] = inkColor(color, backdrop)
+  }
+  return sanitizeField(withColors(result, colors))!
 }
 
 export function presetOf(field: LightField): PresetId | undefined {

@@ -10,7 +10,7 @@
 import type { LightField } from '../types-lightfield'
 // from ui itself, not utils/color: the exported runtime (runtime.ts) bundles this file
 import { parseColor } from '@gladoffice/ui/color'
-import { fieldAt, type ResolvedField, type ResolvedLayer } from './params'
+import { fieldAt, INK_ALPHA, type ResolvedField, type ResolvedLayer } from './params'
 import { layerSeeds, placer, strandPoints } from './forms'
 import { depthOfField, type DepthOfField } from './dof'
 import { drawSpecks } from './specks'
@@ -29,8 +29,6 @@ const CHUNKS = 28
 const ALPHA_STEPS = 16
 /** a camera distance: the depth at which widths and fades are as written */
 const REST = 1400
-/** ink (a pale ground): the most alpha a piece is drawn with, so glass stays see-through */
-const INK_ALPHA = 0.6
 
 const defaultMake: MakeCanvas = (w, h) => {
   if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h)

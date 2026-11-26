@@ -9,11 +9,15 @@
   import { t } from '../i18n'
   import { editor } from '../store/editorStore.svelte'
   import type { LightFieldElement } from '../types-lightfield'
+  import { fillColor } from '../utils/recolor'
   import { applyPreset, colorsOf, FIELD_PRESETS, presetOf, withColors } from './presets'
 
   let { el }: { el: LightFieldElement } = $props()
   const preset = $derived(presetOf(el.field))
   const colors = $derived(colorsOf(el.field))
+  const ground = $derived(
+    editor.page.backgroundImage ? undefined : (fillColor(editor.page.background) ?? undefined),
+  )
   const speed = $derived(Math.round((el.field.speed ?? 1) * 100))
   const brightness = $derived(Math.round((el.field.exposure ?? 1) * 100))
   const swatches = [
@@ -70,7 +74,7 @@
             data-command="lightfield.preset.{id}"
             onclick={() =>
               edit((element) => {
-                element.field = applyPreset(element.field, id)
+                element.field = applyPreset(element.field, id, ground)
               })}>{t(label)}</button
           >
         {/each}
