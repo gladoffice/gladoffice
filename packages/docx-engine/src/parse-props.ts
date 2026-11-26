@@ -20,6 +20,7 @@ import {
   plainText,
   stripHash,
 } from './parse-xml-text'
+import { CITATION_FIELD_RE, citationFieldSpans } from './citation-fields'
 import type {
   Block,
   CellBorders,
@@ -373,8 +374,9 @@ export function fieldCharsBalanced(xml: string): boolean {
   return depth === 0
 }
 
-/** Zotero Word fields. Their cached result is the visible citation/bibliography text. */
-export const ZOTERO_INLINE_FIELD_RE = /^\s*(?:ADDIN\s+)?(?:ZOTERO_|CSL_)(?:ITEM|BIBL|TEMP)\b/i
+/** Zotero Word fields, and the other reference managers' (citation-fields.ts). Their cached
+ * result is the visible citation/bibliography text. */
+export const ZOTERO_INLINE_FIELD_RE = CITATION_FIELD_RE
 
 /** HYPERLINK "url" (optional \o "tip"): the only field form folded into an editable link run;
  * any other switch (\l bookmark, \t frame...) keeps the protected-passthrough path */
@@ -403,8 +405,13 @@ export function onlyXeFields(xml: string): boolean {
     (m) => /\bw:instr="([^"]*)"/.exec(m[1])?.[1],
   )
   if (simple.some((instr) => instr === undefined)) return false
-  const instrs = xml.match(/<w:instrText[^>]*>[\s\S]*?<\/w:instrText>/g) ?? []
-  if (instrs.length === 0 && simple.length === 0) return false
+  // a citation's code (split over many runs, a nested EN.CITE.DATA) is kept whole on its
+  // result runs (citation-fields.ts): only the other fields' instructions are checked
+  const citations = citationFieldSpans(xml)
+  let rest = xml
+  for (const c of [...citations].reverse()) rest = rest.slice(0, c.start) + rest.slice(c.end)
+  const instrs = rest.match(/<w:instrText[^>]*>[\s\S]*?<\/w:instrText>/g) ?? []
+  if (instrs.length === 0 && simple.length === 0 && citations.length === 0) return false
   if (!fieldCharsBalanced(xml)) return false
   const simpleOk = simple.every((raw) => {
     const text = decodeEntities(raw!)
@@ -421,7 +428,6 @@ export function onlyXeFields(xml: string): boolean {
     return (
       /^\s*XE[\s"]/.test(text) ||
       /^\s*REF\s/.test(text) ||
-      ZOTERO_INLINE_FIELD_RE.test(text) ||
       SIMPLE_INLINE_FIELD_RE.test(text) ||
       convertibleHyperlink(text) !== null
     )
