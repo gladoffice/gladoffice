@@ -91,7 +91,10 @@ describe('synthesized clips', () => {
 
 describe('synthesized clip ranges', () => {
   it("a clip's gain and pan ranges are insertSynth's", () => {
-    const fields = SOUND_OPS.insertSynth.fields
+    const fields = SOUND_OPS.insertSynth.fields as unknown as Record<
+      string,
+      { minimum?: number; maximum?: number } | undefined
+    >
     for (const key of ['gainDb', 'pan'] as const)
       expect({ minimum: fields[key]?.minimum, maximum: fields[key]?.maximum }).toEqual(
         SYNTH_RANGES[key],
