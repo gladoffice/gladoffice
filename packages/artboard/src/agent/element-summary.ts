@@ -60,6 +60,7 @@ export interface ElementSummary {
   camera?: unknown
   /** a light field's layers: their kinds and forms ("strands ribbon", "dust sphere", "glow") */
   layers?: string[]
+  speed?: number
   /** a number input (docs/spec/ai.md, Interactive elements): its name, label and value */
   input?: { name: string; label: string; value: string; step: number; min?: number; max?: number }
   /** a calculated result's formula and format; its `text` is the value over the defaults */
@@ -161,6 +162,7 @@ export function summarize(el: CanvasElement): ElementSummary {
       out.camera = el.camera
       break
     case 'lightfield':
+      if (el.field.speed !== undefined && el.field.speed !== 1) out.speed = el.field.speed
       // its layers' kinds and forms, short (video.md, 14): the numbers are read with the op
       out.layers = el.field.layers.map((l) =>
         l.kind === 'glow'

@@ -4,6 +4,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { ArtboardDocument, LightFieldElement } from '../types'
 import { createDocument, createShape, createText } from '../utils/factory'
+import { summarize } from './element-summary'
 import { motionCheck } from '../video/motion-check'
 import { critiqueDesign, estimateLayouter } from './critic'
 import { applyDesignOps, designOpCatalogBody } from './design-ops'
@@ -37,6 +38,20 @@ const fieldOf = (doc: ArtboardDocument, id = 'lf') =>
 const RIBBON = { layers: [{ kind: 'strands', form: 'ribbon', count: 90 }] }
 
 describe('light field ops', () => {
+  it('addLightField and setLightField take speed', () => {
+    const { doc } = run(video(), [
+      { op: 'addLightField', page: 0, id: 'lf', field: { ...RIBBON, speed: 2 } },
+    ])
+    expect(fieldOf(doc).field.speed).toBe(2)
+    expect(summarize(fieldOf(doc))).toMatchObject({ speed: 2 })
+    const patch = (speed: number | null) => ({ op: 'setLightField', id: 'lf', field: { speed } })
+    const slow = run(doc, [patch(0.25)]).doc
+    expect(fieldOf(slow).field.speed).toBe(0.25)
+    expect(fieldOf(run(slow, [patch(null)]).doc).field).not.toHaveProperty('speed')
+    expect(summarize(fieldOf(run(slow, [patch(1)]).doc))).not.toHaveProperty('speed')
+    expect(refused(doc, patch(5))?.error).toMatch(/speed/)
+  })
+
   it('addLightField adds a light field filling the scene', () => {
     const { doc, records } = run(video(), [
       { op: 'addLightField', page: 0, id: 'lf', field: { ...RIBBON, bloom: 2, seed: 7 } },

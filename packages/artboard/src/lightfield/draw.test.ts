@@ -2,52 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import { fnv1a } from '../animation/random'
 import type { LightField } from '../types-lightfield'
-import { drawField, type AnyCanvas, type Ctx2D } from './draw'
+import { draw, made } from './draw-recorder.test-support'
 import { sanitizeField } from './params'
-
-/** where the contexts write: the log of the draw under way (scratch canvases are kept between draws) */
-let log: string[] = []
-const num = (v: unknown) =>
-  typeof v === 'number'
-    ? v.toFixed(2)
-    : typeof v === 'object'
-      ? `[${(v as { id?: string }).id}]`
-      : String(v)
-
-/** a 2D context that writes down every call and every property set */
-function recorder(name: string) {
-  const target: Record<string, unknown> = {}
-  const gradient = () => ({
-    addColorStop: (o: number, c: string) => log.push(`${name}.stop ${o} ${c}`),
-  })
-  return new Proxy(target, {
-    get(t, key: string) {
-      if (key in t) return t[key]
-      if (key === 'createLinearGradient' || key === 'createRadialGradient')
-        return (...a: number[]) => (log.push(`${name}.${key} ${a.map(num)}`), gradient())
-      return (...a: unknown[]) => log.push(`${name}.${key} ${a.map(num)}`)
-    },
-    set(t, key: string, value) {
-      t[key] = value
-      log.push(`${name}.${key}=${typeof value === 'object' ? 'gradient' : String(value)}`)
-      return true
-    },
-  }) as unknown as Ctx2D
-}
-
-let made = 0
-const make = (width: number, height: number) => {
-  const id = `c${made++}`
-  const ctx = recorder(id)
-  return { id, width, height, getContext: () => ctx } as unknown as AnyCanvas
-}
-
-/** the calls drawing `field` at `ms` on a `w` × `h` output make */
-function draw(field: LightField, ms: number, w = 320, h = 180) {
-  log = []
-  drawField(recorder('out'), field, ms, w, h, make)
-  return log
-}
 
 const FIELD: LightField = {
   seed: 9,
@@ -66,6 +22,20 @@ const FIELD: LightField = {
 }
 
 describe('drawField', () => {
+  it('a field at speed 2 draws at ms exactly as speed 1 at twice the ms, trails included', () => {
+    const field: LightField = {
+      ...FIELD,
+      layers: [...FIELD.layers, { kind: 'dust', count: 90, curl: 500, trail: 0.16, turn: 12 }],
+    }
+    const frame = (speed: number, ms: number) => {
+      const calls = draw({ ...field, speed }, ms)
+      expect(calls.some((call) => call.includes('.putImageData'))).toBe(true)
+      return fnv1a(calls.join('\n'))
+    }
+    expect(frame(2, 400)).toBe(frame(1, 800))
+    expect(frame(1, 400)).not.toBe(frame(1, 800))
+  })
+
   it('the same moment draws the same frame', () => {
     const fixed = (ms: number) => fnv1a(draw(FIELD, ms).join('\n'))
     const a = fixed(700)

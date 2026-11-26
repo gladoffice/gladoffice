@@ -196,6 +196,11 @@
       </button>
     {/if}
 
+    {#if single && first.type === 'lightfield'}
+      {#await import('../../lightfield/LightFieldControls.svelte') then c}
+        <c.default el={first} />
+      {/await}
+    {/if}
     <div class="actions">
       {#if canFormat}
         {#if !els.some((el) => el.type === 'form')}<LinkPopover {els} {ids} />{/if}

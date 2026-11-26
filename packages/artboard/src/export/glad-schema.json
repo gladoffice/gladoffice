@@ -8368,7 +8368,7 @@
             }
           },
           "then": {
-            "description": "a light field (docs/spec/video.md, 14): field is {layers, camera?, bloom?, exposure?, flash?, background?, seed?, still?, keys?}, its numbers clamped to their ranges; a field with no layer drops the element; poster its picture",
+            "description": "a light field (docs/spec/video.md, 14): field is {layers, camera?, bloom?, exposure?, flash?, background?, seed?, still?, speed?, keys?}, speed scales the field clock (0.25 to 4, default 1); its numbers clamped to their ranges; a field with no layer drops the element; poster its picture",
             "required": ["field"],
             "properties": {
               "field": {

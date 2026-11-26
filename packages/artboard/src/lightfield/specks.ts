@@ -8,7 +8,7 @@
  * a stroke a trail; docs/spec/video.md, 14, Cost).
  */
 import type { AnyCanvas, Ctx2D, MakeCanvas } from './draw'
-import { fieldAt, type ResolvedField, type ResolvedLayer } from './params'
+import { fieldAtClock, type ResolvedField, type ResolvedLayer } from './params'
 import { layerSeeds, placer, type LayerSeeds } from './forms'
 import { flowClock, flowPaths, knotsFor, pathAt } from './flow'
 import { convergePoint, rankByX, sampleKey, speckConverge, type FieldSamples } from './targets'
@@ -275,7 +275,11 @@ export function drawSpecks(
   const now = speckPlaces(f, index, samples)
   const trail = layer.trail > 0
   const then = trail
-    ? speckPlaces(fieldAt(f.field, Math.max(0, f.seconds - layer.trail) * 1000), index, samples)
+    ? speckPlaces(
+        fieldAtClock(f.field, Math.max(0, f.seconds - layer.trail) * 1000),
+        index,
+        samples,
+      )
     : null
   const base = layer.alpha * f.exposure
   const t = f.seconds
