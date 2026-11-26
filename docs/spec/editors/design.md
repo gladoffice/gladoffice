@@ -324,13 +324,35 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
         for a first Chinese search and 5.8 s for a Latin one. Budget: a first search answers
         within about 1 s of CPU time on an idle machine in any script, and the first CJK
         search costs at most about 1.5 times the first Latin one.
+    - **Staged in Web Workers** (coordinator, 2026-11-26: a first All search took about 21 s
+      under the E2E load). The catalogue's words are counted off the main thread
+      (`stageInWorkers`, `stage.worker.ts`): up to four workers, each at least 1,500
+      templates and one core fewer than the machine has, each a part of consecutive
+      templates with their search data. A worker answers its words without CJK first,
+      then its CJK words; the main thread joins the parts in document order (a word's
+      lists one after the other, the words in the order they first occurred), so the index
+      is the one the main thread would build, and only puts the words into the tree. A
+      query without CJK waits for the first answers only. The main thread stays free for
+      typing and the gallery, and on a machine with free cores the parts are counted at
+      once; a loaded machine gives each worker its share of the cores, where the slices
+      of one thread had one share. A catalogue under 1,500 templates (a category), a page
+      without workers (Node, the CLI, unit tests) or a worker that fails stages on the main
+      thread in slices, as before. The first search in All is measured with `node tools/measure-template-search.mjs
+      <preview URL>` (the gallery's cards drawn, then a word typed; median of three runs).
+      Acceptance: `workers stage the words, in parts, and
+the index answers like the full one`, `a worker that fails leaves the index to the
+main thread`, `the CJK words follow when only the words without CJK came from the
+workers` (`packages/artboard/src/search/templateSearch.test.ts`), `staged in parts as
+the workers stage it, the index answers like the full index`
+      (`packages/templates/src/search.multilingual.test.ts`).
     - Rejected (2026-11-10): an index built in advance and shipped with the search data
       (each category's words with their per-document counts) is 5,793 KiB Brotli over
       all categories against the 3,730 KiB of today's search files, Presentation's alone
       1,424 KiB, over its 1,024 KiB ceiling, and turning it into the index's maps still
       cost 2.3–2.7 s, the maps being most of the cost; indexing each template's words
-      once instead of each occurrence leaves 2.9 of 3.3 million entries; a Web Worker
-      would only move the same work, and building it before the search would fetch the
+      once instead of each occurrence leaves 2.9 of 3.3 million entries; a single Web
+      Worker would only move the same work (several count their parts at once: above), and
+      building it before the search would fetch the
       search data on opening the gallery, which Template library forbids (quality.md).
     - The lexicon shards a search needs (UI language, query's writing systems) are
       fetched while the catalogue's search data loads and its index builds.

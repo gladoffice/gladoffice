@@ -8,8 +8,25 @@ import {
   foldDiacritics,
   indexTokens,
   lazyTemplateSearch,
+  stageRequests,
   tokenize,
+  type StageOffThread,
 } from './templateSearch'
+import { Stager, stageRequest, type StageReply } from './stage'
+
+/** `stageInWorkers` in `count` parts on this thread, through copies as messages make them */
+const stagedInParts =
+  (count: number): StageOffThread =>
+  (metas, resources) => {
+    const replies = stageRequests(metas, resources, count).map((request) => {
+      const got: StageReply[] = []
+      stageRequest(structuredClone(request), (answer) => got.push(structuredClone(answer)))
+      return got
+    })
+    const pick = <T>(key: 'words' | 'cjk') =>
+      Promise.resolve(replies.map((got) => got.find((reply) => key in reply)![key as never] as T))
+    return { words: pick('words'), cjk: pick('cjk') }
+  }
 
 describe('tokenize', () => {
   it('folds Latin/Greek/Cyrillic diacritics', () => {
@@ -304,6 +321,47 @@ describe('lazyTemplateSearch', () => {
       const lazy = lazyTemplateSearch(metas, resources)
       expect(lazy.search('港口')).toEqual(full.search('港口'))
       expect(lazy.search('harbour')).toEqual(full.search('harbour'))
+    })
+
+    // docs/spec/editors/design.md, Templates › search index: staged in Web Workers
+    it('workers stage the words, in parts, and the index answers like the full one', async () => {
+      const stage = vi.spyOn(Stager.prototype, 'add')
+      for (const parts of [1, 3]) {
+        const lazy = lazyTemplateSearch(metas, resources, stagedInParts(parts))
+        for (const q of [...queries, 'ライト']) {
+          await lazy.prepare(q)
+          expect(lazy.search(q), q).toEqual(full.search(q))
+          expect(lazy.unknownWords(q), q).toEqual(full.unknownWords(q))
+        }
+      }
+      // each document staged once, in its part, and never again by the index itself
+      expect(stage).toHaveBeenCalledTimes(2 * 4)
+      stage.mockRestore()
+    })
+
+    it('a worker that fails leaves the index to the main thread', async () => {
+      const failing: StageOffThread = () => ({
+        words: Promise.reject(new Error('no worker')),
+        cjk: Promise.reject(new Error('no worker')),
+      })
+      const lazy = lazyTemplateSearch(metas, resources, failing)
+      for (const q of ['night', '港口']) {
+        await lazy.prepare(q)
+        expect(lazy.search(q), q).toEqual(full.search(q))
+      }
+    })
+
+    it('the CJK words follow when only the words without CJK came from the workers', async () => {
+      const staged = stagedInParts(2)
+      const wordsOnly: StageOffThread = (all, res) => ({
+        words: staged(all, res)!.words,
+        cjk: Promise.reject(new Error('no worker')),
+      })
+      const lazy = lazyTemplateSearch(metas, resources, wordsOnly)
+      for (const q of ['night', '夜', 'tea 茶']) {
+        await lazy.prepare(q)
+        expect(lazy.search(q), q).toEqual(full.search(q))
+      }
     })
   })
 
