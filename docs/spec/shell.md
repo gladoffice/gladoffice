@@ -1544,6 +1544,17 @@ preview's language list redraws the template and opens it in that language`
     multilingual search data (`packages/templates`), which starts loading when the box
     takes focus, so words in any interface language find templates. Acceptance:
     `the Home template search opens the gallery with its results` (`e2e/web/shell.spec.ts`).
+  - **Search by id.** The gallery's and the editor's template searches find a template by
+    its id (owner request, 2026-11-25), in every interface language and scope, All
+    included: when the words, trimmed and lower-cased, are a template's id, or a pasted
+    template link (`…#/templates/<id>`), that template is the result. A g-number (`g35211`:
+    alone, or ending a partial id such as `battery-stores-energy-g35211`) finds the
+    templates whose id ends in `-g35211`; among other words it comes first, before their
+    results. A one-word query that names a template is answered from the catalogue's index
+    (`searchCatalog`), without the word search's data. Acceptance: `searching a template id
+shows that template first`, `searching its g-number finds it`, `a pasted template link
+finds its template` (`packages/artboard/src/gallery/catalogSearch.test.ts`); `the gallery
+finds a template by its id in All and in its category` (`e2e/web/gallery-id-search.spec.ts`).
   - **Links.** `#/templates/<id>` opens Home with that template's preview (every page,
     its facts and Use this template); `#/templates` opens the gallery and
     `#/templates?category=<id>` the gallery on that category. The open gallery shows its
