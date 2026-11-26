@@ -52,7 +52,8 @@ function packageFiles() {
   const files = [{ path: join(root, 'package.json'), isRoot: true }]
   for (const group of ['apps', 'packages']) {
     for (const entry of readdirSync(join(root, group), { withFileTypes: true })) {
-      if (entry.isDirectory()) files.push({ path: join(root, group, entry.name, 'package.json') })
+      if (entry.isDirectory())
+        files.push({ path: join(root, group, entry.name, 'package.json'), isRoot: false })
     }
   }
   return files
