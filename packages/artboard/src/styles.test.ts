@@ -26,7 +26,7 @@ describe('the artboard stylesheet', () => {
       if (rule.parent?.type === 'atrule' && /keyframes$/.test((rule.parent as postcss.AtRule).name))
         return
       for (const sel of rule.selectors)
-        if (!sel.startsWith('.gladoffice-artboard')) outside.push(sel)
+        if (!/^(\.gladoffice-artboard|:where\(\.gladoffice-artboard\))/.test(sel)) outside.push(sel)
     })
     const globals: string[] = []
     root.walkAtRules((at) => {
@@ -36,5 +36,18 @@ describe('the artboard stylesheet', () => {
     })
     expect(outside).toEqual([])
     expect(globals).toEqual([])
+  })
+
+  // docs/spec/command-search.md, The popover: the command search popover, a shared
+  // component with one class per part, was drawn bare in the artboard (no padding, no
+  // border) because the reset's `.gladoffice-artboard *` outweighed it
+  it('the reset weighs nothing, so a shared component keeps its own look', () => {
+    const heavy: string[] = []
+    postcss.parse(read('reset.css')).walkRules((rule) => {
+      for (const sel of rule.selectors)
+        if (sel !== '.gladoffice-artboard' && !sel.startsWith(':where(.gladoffice-artboard) '))
+          heavy.push(sel)
+    })
+    expect(heavy).toEqual([])
   })
 })

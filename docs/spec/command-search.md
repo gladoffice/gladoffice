@@ -83,11 +83,11 @@ Acting on a row closes the popover and reveals the command where it lives, then
 highlights it:
 
 - **Menu bar rows** (the SVG family's `MenuBar`, the File menu): the menu opens, any
-  submenu on the way opens, the row takes the focus and pulses.
+  submenu on the way opens, the row takes the focus and is spotlit (The spotlight, below).
 - **Toolbar buttons**: the button is scrolled into view; a button folded into a toolbar's
-  More (…) menu opens that menu first and the row there pulses. The button takes the focus.
+  More (…) menu opens that menu first and the row there is spotlit. The button takes the focus.
 - **Ribbon controls** (Docs, Sheets, PDF): the ribbon switches to the tab that holds the
-  control (a collapsed ribbon shows it), then the control takes the focus and pulses.
+  control (a collapsed ribbon shows it), then the control takes the focus and is spotlit.
 - **Artboard top bar and panels**: as toolbar buttons. The artboard lists what it draws now
   (the top bar, the context toolbar for what is selected, the side panel's tabs and an open
   panel, the page strip, the speaker notes, a video's timeline, the status bar), each control
@@ -152,7 +152,7 @@ Export dialog already show, so "word", "markdown" or "folder" finds its type.
   (`gladoffice-save-as-request`, `detail: { format }`; an editor frame passes it on as the
   `save-as` command with `format`), and the shell opens **the same Save As dialog**, its
   "Save as type" list on that type instead of the file's own (`saveTab(tab, true, { preselect
-  })`; shell.md › Save as type). One path: nothing is saved until the person confirms the
+})`; shell.md › Save as type). One path: nothing is saved until the person confirms the
   dialog and the file picker, an unknown type leaves the dialog on the file's own, and the
   File menu stays shut. This is the one extension of the Run rule: Run is the control's click,
   plus the type the entry names.
@@ -178,11 +178,35 @@ Keyboard shortcuts list shows "Search commands" with both keys. Acceptance: `Ctr
 the command search, as the button does (it was the Commands palette)`
 (`packages/artboard/src/components/command-search.test.ts`).
 
-A field drawn by its label or button (a colour well) pulses on that label or button.
-The pulse: a 2 px outline in the editor's accent (`--accent`) with a 2 px offset, three
-soft pulses over about 1.5 s; with reduced motion it is a steady outline for 1.5 s.
 The note is a small `role="status"` bubble under the button for about 3 s, drawn by the
 search's own code in every editor (the editors' toast hosts differ).
+
+### The spotlight (owner, 2026-11-26)
+
+A thin outline on the control was easy to miss, and a File menu row showed nothing. Every
+shown command is now spotlit, by one shared implementation (`spotlight`,
+`packages/ui/src/spotlight.ts`, its styles put in once by `stylesOnce`) that every editor's
+search uses for every kind of target: a ribbon or toolbar button, a File menu or other
+dropdown row (the menu is opened first, then the row inside it is spotlit), a dialog's
+control, and a side panel's contents.
+
+- **Scrim with a cut-out:** a translucent dark scrim over the whole editor
+  (`--spotlight-scrim`, 45 % black, the same in the light and dark themes), with a rounded
+  cut-out 4 px around the target. A field drawn by its label or button (a colour well) is
+  spotlit on that label or button.
+- **Ring:** a 2 px ring in `--spotlight-ring` (the brand blue in both themes; never the
+  error red, and not a kind colour, which is red for Slides) around the cut-out, pulsing
+  outwards twice.
+- **Time:** about 2 s, then it fades out. It ends at once on any pointer down, key press,
+  wheel or touch scroll, or window resize. The scrim takes no pointer events, so a click
+  on the target works at once; the target keeps the keyboard focus.
+- **Reduced motion:** no pulse and no fade: a steady ring and scrim for the same 2 s.
+- **Follows the target:** its place is read every frame while it shows, so a layout shift
+  (a menu placing itself, a panel opening, a smooth scroll) moves it with the target; a
+  target that leaves the document ends it.
+- It is in the top layer (`popover="manual"`, shown after any open menu or dialog), so it
+  is drawn over menus and dialogs; one spotlight at a time.
+- The target carries `data-spotlight` while it is spotlit (for tests).
 
 ## The index and the adapters
 
@@ -228,10 +252,9 @@ search's own code in every editor (the editors' toast hosts differ).
   registry; PDF draws each tab component. Their command menus are opened in the copy and
   their rows read; menus whose rows are values stay closed. `idOf` names a row whose siblings
   share a `data-command` and differ by `data-value`.
-- **A closed panel or popover** (the artboard's side panels, Position, Line height; Music's
-  panel tabs; Image's Transform): its opener is the command, made findable by what it holds
-  through its aliases ("align left" finds Position), so its contents are not typed into the
-  adapter.
+- **A closed panel or popover** (Position, Line height; Music's panel tabs; Image's
+  Transform): its opener is the command, made findable by what it holds through its aliases
+  ("align left" finds Position), so its contents are not typed into the adapter.
 - **Menu buttons' rows** (owner, 2026-11-23): a menu button whose menu's rows are the
   commands, not the button (a image editor rail group with more than one tool, the zoom
   group's Zoom in the image editor and SVG Vector) carries `aria-haspopup="menu"` and no
@@ -243,8 +266,8 @@ search's own code in every editor (the editors' toast hosts differ).
   chooses the tool (it becomes the group's shown tool, Zoom's mode is set) and closes the
   menu. A group of one tool stays a command button of its own, with Run. E2E:
   `image: a rail group's tools and Zoom's modes are the commands, and Run leaves no menu
-  open` (`command-search-image.spec.ts`), `svg: Zoom's modes are the commands, and Run on
-  Zoom out leaves its menu closed` (`command-search-svg.spec.ts`).
+open` (`command-search-image.spec.ts`), `svg: Zoom's modes are the commands, and Run on
+Zoom out leaves its menu closed` (`command-search-svg.spec.ts`).
 - Lower-level helpers (`menuBarCommands`, `revealMenuBarRow`, `revealInToolbar`,
   `revealFileMenuRow`, `revealOpenerRow`) serve `domSource`; adapters use `domSource`, `drawnOffscreen`,
   `commandSelector`, `isShown` and `waitForElement` (`@gladoffice/ui/command-search`).
@@ -292,7 +315,8 @@ shortcut-only keys (Audio's Home, End, ← →, Esc; Code's text keys) are not c
 page thumbnail menu (`pages-menu.*`) and picture menu (`image-menu.*`) are `ActionMenu`
 entries built inside their components and are not listed (they need a model both the menu
 and the adapter read, and a reveal that opens the Pages panel and the menu on a page or an
-image); the 3D picture group (3D is off) is not listed.
+image); the 3D picture group (3D is off) is not listed. The spotlight covers the editor
+frame, not the shell's tab bar above it.
 
 ## Search quality
 
@@ -346,26 +370,35 @@ Unit and component tests:
 - `Alt+Q opens the search on Windows and Linux; AltGr+Q and Alt+Shift+Q do not` (nor from a
   modal dialog)
 - `Control-Command-U opens the search on macOS; Option-Q does not`
-- `the reveal pulses with an accent outline and respects reduced motion`
+- `every shown command is spotlit: a scrim with a cut-out and a ring, over a File menu row too`
+  (`packages/ui/tests/command-search.test.ts`)
+- `the spotlight draws a scrim with a cut-out and an accent ring around the target, and lets clicks through`,
+  `the spotlight lasts about 2 s, then fades out`, `the spotlight ends at once on <event>`
+  (pointer down, key, wheel, resize), `with reduced motion the spotlight is steady for the same
+time and ends without a fade`, `the spotlight follows the target when the layout moves it, and
+one spotlight shows at a time` (`packages/ui/tests/spotlight.test.ts`)
+- `the reset weighs nothing, so a shared component keeps its own look`
+  (`packages/artboard/src/styles.test.ts`: the popover was drawn bare in the artboard
+  editors, whose reset outweighed its classes)
 - `the generic adapter lists drawn controls and menu rows with their names, places and Run` and
   `the generic adapter reveals a menu row, a drawn control, and nothing for an unknown id`,
   `a menu button's rows are the commands: reveal opens its menu with ArrowDown and returns
-  the row` (`packages/ui/tests/command-search-dom.test.ts`); `image: a menu button is no
-  command; its rows are, and Run chooses one and closes the menu`
+the row` (`packages/ui/tests/command-search-dom.test.ts`); `image: a menu button is no
+command; its rows are, and Run chooses one and closes the menu`
   (`packages/image-editor/tests/command-search.test.ts`); `Zoom is a menu button, no command;
-  Run on Zoom out chooses the Zoom tool zooming out and closes its menu`
+Run on Zoom out chooses the Zoom tool zooming out and closes its menu`
   (`apps/svg/src/command-search.test.ts`)
 - `every alias key is a command id and the alias files have no empty entries`
   (`packages/ui/tests/command-search-aliases.test.ts`)
 - `a Save as type entry is made for each type the shell offers, with its names, path and
-  aliases`, `a type is listed only when the shell offers it: none for an editor with one
-  type`, `showing a Save as type entry opens File › Save As and Run asks the shell for that
-  type` (`packages/ui/tests/command-search.test.ts`); `the shell offers the Save As types of
-  an editor that writes more than one` (`apps/web/tests/workspace-file-menu.test.ts`); `Save
-  As starts its type list on the type a search entry asked for`
+aliases`, `a type is listed only when the shell offers it: none for an editor with one
+type`, `showing a Save as type entry opens File › Save As and Run asks the shell for that
+type` (`packages/ui/tests/command-search.test.ts`); `the shell offers the Save As types of
+an editor that writes more than one` (`apps/web/tests/workspace-file-menu.test.ts`); `Save
+As starts its type list on the type a search entry asked for`
   (`apps/web/tests/workspace-save-as.test.ts`); `the artboard lists the Export dialog's
-  formats and showing one opens the dialog on it`, `the File menu's rows carry their command
-  ids, so the search finds them` (`packages/artboard/src/components/command-search.test.ts`)
+formats and showing one opens the dialog on it`, `the File menu's rows carry their command
+ids, so the search finds them` (`packages/artboard/src/components/command-search.test.ts`)
 - `commandlessControls lists the shown named buttons and menu items without a command id`
   (`packages/ui/tests/command-search-dom.test.ts`)
 - **The guard**, per editor (`<editor>: every visible button has a command id`, in each
@@ -388,4 +421,8 @@ End to end (`e2e/web/command-search-<editor>.spec.ts`, one file per editor; the 
 four modes in `command-search-artboard.spec.ts`; run in the final run): `<editor>: search, Enter and the target is
 highlighted` for each editor: open with the button and with the key,
 type a query, press Enter, the target is visible, focused and carries the highlight, and
-nothing ran (the document is unchanged).
+nothing ran (the document is unchanged). The spotlight
+(`e2e/web/command-search-spotlight.spec.ts`):
+
+- `the popover looks the same in Docs and Design` (padding, border, field and row metrics)
+- `a File menu row is spotlit inside its open menu`

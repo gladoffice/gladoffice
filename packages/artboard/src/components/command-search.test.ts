@@ -449,7 +449,7 @@ describe('the search button and Ctrl/⌘K', () => {
     flushSync()
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     await vi.waitFor(() =>
-      expect(cmd('toolbar.page.Add page')!.classList).toContain('gladoffice-command-search-pulse'),
+      expect(cmd('toolbar.page.Add page')!.hasAttribute('data-spotlight')).toBe(true),
     )
     expect(document.activeElement).toBe(cmd('toolbar.page.Add page'))
     expect(editor.doc.pages.length).toBe(pages)
