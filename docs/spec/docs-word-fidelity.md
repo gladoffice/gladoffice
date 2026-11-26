@@ -123,6 +123,17 @@ Tests:
   page, which stays blank, and the next section opens one page later (`Rec2013_023`: blank
   page iv after the contents). Without the setting the page break and the section start
   turn a single page (`testchartoleobjectembeddings`).
+- **A section-break paragraph holding only a page break still turns the page.** The paragraph
+  that closes a section with no text but a page-type `w:br` keeps its section boundary and its
+  break: the content after it starts the next page, also when the next section is continuous
+  (`use_of_force_technical_report_2020-2022_fr`: "Section 6 : Résumé et conclusions" stands
+  alone on its page in Word; the break paragraph closing that section was drawn as the empty
+  section strip and the summary ran on under the heading).
+
+Tests: `packages/docx-engine/tests/sectbreak-page-break.test.ts`: `a section-break paragraph
+holding a page break keeps the break`; `apps/docs/tests/sectbreak-page-break-measure.test.ts`:
+`a section-break strip holding a page break turns the page after it`, `an empty section-break
+strip stays out of the flow`
 - **The break line of a leading page break is as tall as the break's own run.** A paragraph
   that opens with a page break keeps the break's line on the page before; Word sizes that
   line by the break run (its own size, else the paragraph style's), not by the bigger text
