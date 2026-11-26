@@ -137,6 +137,8 @@ export interface ResolvedAudio {
   /** a library piece's tempo (docs/spec/video.md, 3, Beat grid) */
   bpm?: number
   beatsPerBar?: number
+  /** a library piece's score as it rendered, a `.gladmusic` data URL (video.md, 1, Score snapshot) */
+  score?: string
 }
 
 /** what a video's `tts` op asks the host to say (video-speech.ts) */

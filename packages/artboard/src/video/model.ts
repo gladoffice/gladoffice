@@ -147,6 +147,10 @@ const dataBytes = (src: string): number => {
 /** audio bytes a clip may carry: a data URL of audio, base64 */
 const AUDIO_DATA = /^data:audio\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,/i
 
+/** a music score as a document stores it: the `.gladmusic` file as a data URL (video.md, 1, Score snapshot) */
+export const MUSIC_SCORE_URL =
+  /^data:application\/vnd\.gladoffice\.music\+json;base64,[A-Za-z0-9+/]*={0,2}$/
+
 /** a clip's source: a built-in sound's id, or audio bytes as a data URL of at most 50 MB */
 const validClipSrc = (v: unknown): boolean =>
   isSfxId(v) || (typeof v === 'string' && AUDIO_DATA.test(v) && dataBytes(v) <= CLIP_MAX_BYTES)
@@ -225,16 +229,27 @@ export function fitMix<C extends AudioClip>(clip: C): C {
   } as C
 }
 
+/** `clip` without a malformed score snapshot (the clip itself when it has none or a good one) */
+function fitScore<C extends AudioClip>(clip: C): C {
+  if (
+    clip.score === undefined ||
+    (typeof clip.score === 'string' && MUSIC_SCORE_URL.test(clip.score))
+  )
+    return clip
+  const { score: _malformed, ...rest } = clip
+  return rest as C
+}
+
 /**
- * a file's audio clips: the well-formed ones (a malformed tempo, duck or rate dropped, the
- * clip kept), at most 64; undefined when none is left
+ * a file's audio clips: the well-formed ones (a malformed tempo, duck, rate or score
+ * dropped, the clip kept), at most 64; undefined when none is left
  */
 export function sanitizeAudio(v: unknown): AudioClip[] | undefined {
   if (!Array.isArray(v)) return undefined
   const clips = v
     .filter(validAudioClip)
     .slice(0, MAX_CLIPS)
-    .map((c) => fitMix(fitTempo(c)))
+    .map((c) => fitScore(fitMix(fitTempo(c))))
   return clips.length ? clips : undefined
 }
 

@@ -127,6 +127,8 @@ it('saving back the score is one undoable change', async () => {
     piece: 'canon',
     name: 'Canon in D',
     score: `${SCORE}${btoa(writeMusicText(newScore('edited')))}`,
+    // the dialog says "(edited)" for it (docs/spec/video.md, 1, Score snapshot)
+    edited: true,
   })
   expect(clipNow()!.music?.trim).toBeDefined()
   editor.undo()

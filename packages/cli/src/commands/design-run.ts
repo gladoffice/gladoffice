@@ -277,7 +277,7 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     // a video's subtitle files, read into their setCaptions ops (docs/spec/video.md, 10)
     ops = readSubtitleFiles(ops, ctx)
     // a video's audio files and library pieces, read before the batch runs
-    const audio = await readAudioSources(ops, ctx)
+    const audio = await readAudioSources(ops, ctx, doc)
     // a field the op's schema does not name is refused, not dropped
     const unknownField = designFieldFailure(ops)
     if (unknownField) return { failure: unknownField }

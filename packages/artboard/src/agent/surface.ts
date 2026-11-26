@@ -131,11 +131,8 @@ export interface ArtboardSurfaceOptions {
    * a music library piece rendered to audio for a video's addAudioClip (docs/spec/video.md,
    * 6); replaced in tests. Default: the library and synthesizer the background music picker uses.
    */
-  piece?: (id: string) => Promise<ResolvedAudio>
+  piece?: (id: string, score?: string) => Promise<ResolvedAudio>
 }
-
-/** a library piece rendered as the background music picker renders it, loaded on use */
-const renderPiece = (id: string) => import('./video-audio').then((m) => m.libraryPieceAudio(id))
 
 /** the export_video formats and the Export dialog's choices (docs/spec/video.md, 6) */
 const EXPORT_FORMATS = ['mp4', 'webm', 'gif', 'hyperframes'] as const
@@ -480,7 +477,7 @@ export function createArtboardAgentSurface(
   const library = options.templates
   const decider = options.decide ?? userDecider
   const marks = options.annotate ?? annotations
-  const piece = options.piece ?? renderPiece
+  const piece = options.piece
   const runs = new Map<string, RunSteps>()
   /** the document a review round may put back, by run (design_check snapshot and restore) */
   const snapshots = new Map<string, ArtboardDocument>()
@@ -1060,7 +1057,7 @@ export function createArtboardAgentSurface(
           let context: OpContext = {}
           if (video()) {
             const { videoContext } = await import('./video-host')
-            const read = await videoContext(input.ops as unknown[], run.signal, piece)
+            const read = await videoContext(input.ops as unknown[], run, piece, store.documentNow)
             if (read === 'stopped')
               return rejected(
                 { applied: false, error: 'the run was stopped: nothing changed' },

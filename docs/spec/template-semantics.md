@@ -944,6 +944,8 @@ top level, after `pages`:
   library piece: `piece` its id (`packages/music-library/library/catalog.json`) and `src`
   `""`; or the template's own **sound file** (below). No bytes: a data URL, an address
   or any other `asset:` in `src` is an error.
+  A clip has no `score`: a template names library music by its id only, so it follows
+  library updates; a document made from it stores the score (video.md, 1, Score snapshot).
 - **Sound file** (owner decision, 2026-11-21): a template may carry its own pre-mixed sound
   (a composed score with its sound effects, mastered to about -16.8 LUFS) as one file
   beside its pictures, never as bytes in the JSON: one `music` clip whose `src` is

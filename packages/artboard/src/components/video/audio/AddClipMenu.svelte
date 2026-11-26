@@ -83,7 +83,7 @@
   function musicClip(m: {
     src: string
     mimeType: string
-    source: { piece?: string; name: string }
+    source: { piece?: string; name: string; score?: string }
     options: { volume: number; loop: boolean; start: number }
     seconds: number
   }) {
@@ -91,6 +91,7 @@
       src: m.src,
       name: m.source.name,
       ...(m.source.piece ? { piece: m.source.piece } : {}),
+      ...(m.source.piece && m.source.score ? { score: m.source.score } : {}),
       seconds: m.seconds,
       volume: m.options.volume,
       loop: m.options.loop,

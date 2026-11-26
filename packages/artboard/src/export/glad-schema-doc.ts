@@ -8,7 +8,7 @@
 import { DESIGN_ITEMS, SCHEME_ROLES } from '../types'
 import { PAGE_ROLES } from '../roles'
 import { THEME_SLOTS } from '../utils/theme'
-import { MAX_CLIPS } from '../video/model'
+import { MAX_CLIPS, MUSIC_SCORE_URL } from '../video/model'
 import { FACE_STYLES } from '@gladoffice/platform/font-embed'
 import { DOC_INFO_FIELDS } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
@@ -96,7 +96,11 @@ export const DOC_VALUES: Record<string, Schema> = {
   id: str,
   createdAt: finite,
   updatedAt: finite,
-  audio: list(object, { minItems: 1, maxItems: MAX_CLIPS }),
+  // a clip's score snapshot (docs/spec/video.md, 1): the `.gladmusic` file, shared in media/
+  audio: list(obj({ score: dataOr(MUSIC_SCORE_URL, ['gladmusic']) }), {
+    minItems: 1,
+    maxItems: MAX_CLIPS,
+  }),
   captions: obj({
     cues: list(
       obj({ id: { type: 'string', minLength: 1 }, start: finite, end: finite, text: str }, [

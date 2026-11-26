@@ -6,6 +6,7 @@ import { toBase64 } from '@gladoffice/platform/base64'
 import { isSfxId, sfxInfo, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { ArtboardDocument, AudioClip } from '../types'
 import { uid } from '../utils/id'
+import { forEachElement } from '../utils/pages'
 import { CLIP_MAX_BYTES, MAX_CLIPS, VIDEO_MAX, fitMix, fitTempo } from './model'
 
 export type AudioLane = AudioClip['track']
@@ -159,9 +160,29 @@ export function clipFromSound(
 }
 
 /**
+ * The score `doc` already stores for library piece `piece` (docs/spec/video.md, 1, Score
+ * snapshot): a music clip's, else a page's background music's unless it was edited; music
+ * added again of a piece the document has plays the same score, whatever the library holds now.
+ */
+export function storedScore(
+  doc: Pick<ArtboardDocument, 'audio' | 'pages'>,
+  piece: string,
+): string | undefined {
+  const clip = doc.audio?.find((c) => c.piece === piece && c.score)
+  if (clip) return clip.score
+  let found: string | undefined
+  for (const page of doc.pages)
+    forEachElement(page, (el) => {
+      const m = el.type === 'media' ? el.music : undefined
+      if (!found && m?.piece === piece && m.score && !m.edited) found = m.score
+    })
+  return found
+}
+
+/**
  * A music clip as the background music picker makes it: the piece rendered, trimmed and
  * faded into `src` (`seconds` long), its volume and loop, the library piece's id and tempo
- * when it came from the library, and where `src` begins in the piece (`pieceStart`). It ends with the video (`end`, ms, the video's length): a
+ * and score when it came from the library, and where `src` begins in the piece (`pieceStart`). It ends with the video (`end`, ms, the video's length): a
  * looped clip fills the video from `at` to `end`, a longer piece is cut there with a short
  * fade.
  */
@@ -171,6 +192,8 @@ export function clipFromPiece(
     src: string
     name: string
     piece?: string
+    /** the piece's score as the library had it (a `.gladmusic` data URL; video.md, 1, Score snapshot) */
+    score?: string
     seconds: number
     volume: number
     loop: boolean
@@ -194,6 +217,7 @@ export function clipFromPiece(
     volume: m.volume,
     loop: m.loop,
     ...(m.piece ? { piece: m.piece } : {}),
+    ...(m.piece && m.score ? { score: m.score } : {}),
     ...(m.bpm !== undefined ? { bpm: m.bpm } : {}),
     ...(m.beatsPerBar !== undefined ? { beatsPerBar: m.beatsPerBar } : {}),
     ...(m.pieceStart ? { pieceStart: Math.round(m.pieceStart) } : {}),

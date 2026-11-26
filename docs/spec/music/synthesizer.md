@@ -314,6 +314,35 @@ cello): violin 5.20 / 22.7 → 3.16 / 11.7, viola 11.29 / 57.7 → 4.29 / 15.2, 
 violin recordings) 6.51 / 30.1 → 4.50 / 18.0. Without vibrato the
 violin scores 3.10 / 11.5: the vibrato costs 0.05 dB.
 
+### Frozen sounds
+
+(Owner decision, 2026-11-25.) A document keeps the score of its library music
+([video.md](../video.md), 3, Score snapshot), and the app renders that score again (a new
+trim, Edit in Music, the CLI), so the sounds a score names must not drift between app
+versions:
+
+- **Once released, an instrument id (a preset name) and a built-in sound effect id
+  (`@gladoffice/music-core/sfx`) never change their sound.** An improvement gets a new id
+  or a version suffix (`violin2`, `whoosh-v2`), and the old one is kept and stays playable
+  (in the file format, the op catalog and the renderer; a menu may hide it). Before this
+  rule, presets were rewritten in place (Realism, above); from Alpha on they are not.
+- Shared parts of the chain (mixing, reverb, master) follow the same rule: a change that
+  would alter how an existing score sounds is a new option or a new default for new
+  scores, never a change of an existing one.
+- `packages/music-core/tests/sound-fingerprints.test.ts` renders every preset (one note in
+  the middle of its range, a drum its own note, held 0.4 s at 22 050 Hz, default
+  parameters, seed 1) and every sound effect id (its whole render at 22 050 Hz, the rate of
+  its file), and compares a fingerprint of each (length; RMS in eight windows, dB to 0.1;
+  the spectral centroid of a 1024-sample frame at each quarter, Hz) with the committed
+  baseline `tests/fixtures/sound-fingerprints.json`, within 0.02 s, 0.75 dB and 4 %; a
+  window quieter than −70 dB is not compared. A difference fails with this rule's text.
+  Its rendering takes about 4 s (2026-11-25).
+- The baseline is written by `bun packages/music-core/tools/sound-fingerprint.ts --update`,
+  **only for a new id or version**: it adds the ids it lacks and refuses when a released id's
+  sound changed or an id is gone. Editing the baseline by hand is an owner decision.
+- Acceptance: `instrument and sound-effect fingerprints match the released baseline`, `a
+changed sound fails with the rule` (`tests/sound-fingerprints.test.ts`).
+
 ### Incremental rendering
 
 `MusicRenderer` (in `music-core`, used by the editor's Worker) keeps rendered segments

@@ -174,7 +174,8 @@ const typesMatch: [
   Same<(typeof ELEMENT_KEYS)[number], Exclude<keyof CanvasElement, 'extensions'>>,
   Same<(typeof MOTION_KEYS)[number], keyof DocMotion>,
   Same<(typeof SCHEME_KEYS)[number], keyof ColorScheme>,
-  Same<(typeof AUDIO_KEYS)[number], keyof AudioClip>,
+  // a template names library music by its id and never stores its score (video.md, 1, Score snapshot)
+  Same<(typeof AUDIO_KEYS)[number], Exclude<keyof AudioClip, 'score'>>,
   Same<(typeof CUE_KEYS)[number], keyof CaptionCue>,
   Same<(typeof CAPTION_STYLE_KEYS)[number], keyof CaptionStyle>,
   Same<(typeof FILM_KEYS)[number], keyof FilmSettings>,

@@ -23,6 +23,7 @@
     mp3DataUrl,
     MUSIC_MIME,
     renderMusicClip,
+    scoreDataUrl,
     shapeSamples,
     shapesSamples,
     type MusicOptions,
@@ -134,7 +135,7 @@
       ? pick.piece.name
       : pick.kind === 'upload'
         ? pick.name
-        : pick.music.score
+        : pick.music.edited
           ? t('{name} (edited)', { name: pick.music.name })
           : pick.music.name
 
@@ -189,7 +190,9 @@
       // the synthesizer's progress, for the status line (shell.md, Long actions)
       const progressive = { render: (doc: MusicDoc) => player.render(doc, (d) => (done = d)) }
       const { trim, ...bytes } = await renderMusicClip(readMusicText(score), o, progressive)
-      return { ...bytes, source: { ...record, trim }, seconds: trim.end - trim.start }
+      // the score goes with the music as it is now (docs/spec/video.md, 1, Score snapshot)
+      const source = { ...record, score: record.score ?? scoreDataUrl(score), trim }
+      return { ...bytes, source, seconds: trim.end - trim.start }
     }
     const source = { name: pick.name }
     if (!shapesSamples(o, pick.buffer.duration))

@@ -10,14 +10,24 @@ import type { OpFailure } from '@gladoffice/platform/op-catalog'
 import type { OpContext, ResolvedAudio, ResolvedSpeech } from './op-common'
 import { audioRequests } from './video-ops'
 import { speechRequests } from './video-speech'
+import type { ArtboardDocument } from '../types'
+import { storedScore } from '../video/clips'
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
-/** the batch's audio and speech, a failure naming the op, or `stopped` when the run stopped */
+/** a library piece rendered as the background music picker renders it, loaded on use */
+const renderPiece = (id: string, score?: string) =>
+  import('./video-audio').then((m) => m.libraryPieceAudio(id, undefined, score))
+
+/**
+ * the batch's audio and speech, a failure naming the op, or `stopped` when the run stopped;
+ * `piece` renders a music piece (default: the library's, with `doc`'s stored score of it)
+ */
 export async function videoContext(
   ops: readonly unknown[],
-  signal: AbortSignal,
-  piece: (id: string) => Promise<ResolvedAudio>,
+  { signal }: { signal: AbortSignal },
+  piece: (id: string, score?: string) => Promise<ResolvedAudio> = renderPiece,
+  doc?: Pick<ArtboardDocument, 'audio' | 'pages'>,
 ): Promise<Required<Pick<OpContext, 'audio' | 'speech'>> | { failure: OpFailure } | 'stopped'> {
   const audio = new Map<string, ResolvedAudio>()
   for (const request of audioRequests(ops)) {
@@ -33,7 +43,9 @@ export async function videoContext(
       return failure('a file path is read by the CLI only: in the app give sound or piece')
     if (audio.has(request.key)) continue
     try {
-      audio.set(request.key, await piece(request.piece!))
+      // a piece the video already stores renders its stored score (video.md, 1, Score snapshot)
+      const id = request.piece!
+      audio.set(request.key, await piece(id, doc && storedScore(doc, id)))
     } catch (error) {
       return failure(message(error))
     }

@@ -283,9 +283,11 @@ page settings) opens a dialog that gives the page a piece of music to play under
   about 6 MB (WAV would be about 42 MB). MP3 plays in every browser, in the exported
   site and in PowerPoint. Applying again on a page that has
   background music replaces that clip. The element keeps `music`
-  (`{ piece?: string; name: string; score?: string; trim?: MusicTrim }`: the library
-  piece's id, or the file's name, the edited score below, and for a library piece the
-  trim and fades Apply baked in), which marks it as background music. `trim` is
+  (`{ piece?: string; name: string; score?: string; edited?: true; trim?: MusicTrim }`:
+  the library piece's id, or the file's name, the piece's score (stored when the piece is
+  applied, the library's file as it was then, [video.md](../video.md), 1, Score snapshot;
+  or the edited score below, then `edited`), and for a library piece the trim and fades
+  Apply baked in), which marks it as background music. `trim` is
   `{ start, end, fadeIn, fadeOut, length }` in seconds, `length` the whole piece's; volume
   and Loop need no copy there, since they are the element's own `volume` and `loop` and
   nothing re-renders them.
@@ -301,7 +303,7 @@ music shows its progress as a percentage`.
 - **Reopening the dialog** on a page whose music is a library piece with a stored `trim`
   shows that music chosen, with its trim, fades, volume and Loop; Apply then renders its
   score (the stored one first, as below) with the options as they are now. The chosen
-  name reads "{name} (edited)" while the music has a stored score; choosing another piece
+  name reads "{name} (edited)" while the music has an edited score (`edited`); choosing another piece
   or a file shows that one's plain name. Without a stored `trim` (an upload, whose clip
   is already cut, or a clip made before 2026-11-12) the dialog opens with nothing chosen,
   as before. A video's Music lane opens it with nothing chosen too ([video.md](../video.md),
@@ -319,7 +321,7 @@ music shows its progress as a percentage`.
   a short piece, cut, fade, encode) with the stored `trim`, so only the music changes;
   a clip without a stored `trim` (made before 2026-11-12) is saved back whole, as Apply
   of an untrimmed piece would be. Save writes the clamped `trim` back with the new
-  `length`. It stores the score itself in `music.score`, a
+  `length`. It stores the score itself in `music.score` (with `edited: true`), a
   `data:application/vnd.gladoffice.music+json;base64,…` URL (the `.gladmusic` file's
   bytes), carried inside the element the way the clip's own bytes are; clip, score and
   `trim` change in one undo step, so Undo brings back all three together.

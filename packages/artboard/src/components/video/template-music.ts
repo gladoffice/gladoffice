@@ -16,8 +16,8 @@ import { toast } from '../overlays.svelte'
 type Render = Parameters<typeof renderTemplateMusic>[1]
 
 /** a library piece as the background music picker renders it, the music library loaded on use */
-const libraryPiece: Render = async (piece) =>
-  (await import('../../agent/video-audio')).libraryPieceAudio(piece)
+const libraryPiece: Render = async (piece, score) =>
+  (await import('../../agent/video-audio')).libraryPieceAudio(piece, undefined, score)
 
 /** a template's sound file (an MP3 beside its pictures) as a data URL the document keeps */
 async function soundFile(url: string): Promise<string> {
