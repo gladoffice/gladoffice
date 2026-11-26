@@ -58,7 +58,10 @@ export function addTileSeams(results) {
   const seams = checkTileSeams(results.filter((r) => r.pixel).map((r) => r.pixel))
   for (const r of results) {
     const found = r.pixel && seams.get(r.pixel.id)
-    if (found) (r.errors.push(...found.errors), r.warnings.push(...found.warnings))
+    if (found) {
+      r.errors.push(...found.errors)
+      r.warnings.push(...found.warnings)
+    }
   }
   return results
 }
@@ -110,7 +113,10 @@ function main(argv) {
   const report = take('--report')
   const pose = take('--pose')
   const part = take('--part')
-  const moved = take('--moved')?.split(',').map((id) => id.trim()) ?? []
+  const moved =
+    take('--moved')
+      ?.split(',')
+      .map((id) => id.trim()) ?? []
   const out = take('--out')
   if (!args.length) {
     console.error(

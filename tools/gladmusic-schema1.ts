@@ -67,7 +67,7 @@ function section(raw: unknown, s: number, order: string[]): Json {
 
 /** A schema 1 file's JSON as schema 2's (the layout aside); a schema 2 file as it is. */
 function schema2Json(text: string): Json {
-  const raw: unknown = JSON.parse(text.replace(/^﻿/, ''))
+  const raw: unknown = JSON.parse(text.replace(/^\uFEFF/, ''))
   if (!isRecord(raw) || raw.format !== 'gladmusic') throw new Error('not a .gladmusic file')
   if (raw.schema === 2) return raw
   if (raw.schema !== 1) throw new Error(`schema ${JSON.stringify(raw.schema)}: not 1 or 2`)

@@ -185,8 +185,15 @@ function sideways(kf: unknown): unknown {
   const list = typeof kf === 'string' ? (JSON.parse(kf) as Record<string, unknown>[]) : kf
   if (!Array.isArray(list)) return kf
   const out = list.map((k) => {
-    const { y, rotate, skewX, skewY, rx, ry, ...rest } = k as Record<string, unknown>
-    ;(void y, rotate, skewX, skewY, rx, ry)
+    const {
+      y: _y,
+      rotate: _rotate,
+      skewX: _skewX,
+      skewY: _skewY,
+      rx: _rx,
+      ry: _ry,
+      ...rest
+    } = k as Record<string, unknown>
     return rest
   })
   return typeof kf === 'string' ? JSON.stringify(out) : out

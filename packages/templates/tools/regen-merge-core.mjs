@@ -17,21 +17,6 @@ const idsOf = (a) => {
   return ids.includes(null) || new Set(ids).size !== ids.length ? null : ids
 }
 
-/** `items` (ids) in the order of `order`, the others after the item they follow in `items` */
-const orderLike = (items, order) => {
-  const rank = new Map(order.map((id, i) => [id, i]))
-  const placed = items.filter((id) => rank.has(id)).sort((a, b) => rank.get(a) - rank.get(b))
-  for (let i = 0; i < items.length; i++) {
-    if (rank.has(items[i])) continue
-    const prev = items
-      .slice(0, i)
-      .reverse()
-      .find((id) => placed.includes(id))
-    placed.splice(prev === undefined ? 0 : placed.indexOf(prev) + 1, 0, items[i])
-  }
-  return placed
-}
-
 /**
  * The values to change in `current`: `edits` ({ path, value }, value undefined to delete a key)
  * where the regeneration changed a value the repository left as generated, or where both

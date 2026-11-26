@@ -7,7 +7,7 @@
 // Shift adds to the selection, Alt subtracts, a plain stroke replaces it.
 import type { Pixels } from '../pixels'
 import type { SelectMode } from '../selection'
-import type { ToolFactory, ToolHandler, ToolPointer } from './context'
+import type { ToolFactory, ToolHandler } from './context'
 import { QuickSelectOptions } from './select2/options.svelte'
 import Options from './select2/QuickSelectOptions.svelte'
 
@@ -57,7 +57,10 @@ export const quickSelect: ToolFactory = (ctx) => {
     for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
         // the pixel's centre within the brush; a brush smaller than a pixel takes the one under it
-        if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 > radius * radius && !(x === Math.floor(cx) && y === Math.floor(cy)))
+        if (
+          (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 > radius * radius &&
+          !(x === Math.floor(cx) && y === Math.floor(cy))
+        )
           continue
         const q = y * width + x
         if (r.painted[q]) continue
@@ -74,7 +77,8 @@ export const quickSelect: ToolFactory = (ctx) => {
     const mean = [0, 1, 2, 3].map((c) => r.sum[c]! / r.n)
     let variance = 0
     for (let c = 0; c < 4; c++) variance += Math.max(0, r.squares[c]! / r.n - mean[c]! ** 2)
-    const limit = Math.min(MAX_THRESHOLD, Math.max(MIN_THRESHOLD, SPREAD * Math.sqrt(variance))) ** 2
+    const limit =
+      Math.min(MAX_THRESHOLD, Math.max(MIN_THRESHOLD, SPREAD * Math.sqrt(variance))) ** 2
     const near = (q: number) => {
       const i = q * 4
       const dr = data[i]! - mean[0]!
@@ -170,7 +174,8 @@ export const quickSelect: ToolFactory = (ctx) => {
     move(p) {
       if (!run || !p.buttons) return
       // the moves are gathered and painted once a frame (Off the page)
-      for (const point of p.points.length ? p.points : [p]) run.pending.push({ x: point.x, y: point.y })
+      for (const point of p.points.length ? p.points : [p])
+        run.pending.push({ x: point.x, y: point.y })
       if (!run.frame) run.frame = requestAnimationFrame(paint)
     },
     up() {
