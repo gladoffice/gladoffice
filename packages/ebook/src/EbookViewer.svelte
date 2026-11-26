@@ -282,6 +282,7 @@
       event.preventDefault()
       openExternal((event as CustomEvent).detail.href_)
     })
+    // eslint-disable-next-line svelte/no-dom-manipulating -- Foliate owns the view in this host.
     host.append(element)
     void (async () => {
       await element.open(book)

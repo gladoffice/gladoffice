@@ -12,7 +12,6 @@
   import { uiLang } from '@gladoffice/i18n/lazy-strings'
   import { soundLabelsIn } from '@gladoffice/artboard/sound/label-names'
   import {
-    SFX,
     SFX_CATEGORIES,
     sfxInfo,
     type SfxCategory,

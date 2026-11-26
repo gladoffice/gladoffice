@@ -48,7 +48,6 @@
 
 <!-- an auto popover: Escape and a press outside close it (docs/spec/quality.md, Web
      platform); the score's shortcuts never see the keys typed here -->
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   class="music-popover gladoffice-dialog"
   popover="auto"

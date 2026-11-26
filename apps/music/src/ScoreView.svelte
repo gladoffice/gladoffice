@@ -6,7 +6,6 @@
     TICKS_PER_WHOLE,
     arrange,
     diatonicStep,
-    notesTracks,
     pitchName,
     type ChordSlot,
     type Duration,
@@ -1120,7 +1119,6 @@
       />
     {:else}
       <!-- the Song tab's Title field is the keyboard route; a double click is a shortcut -->
-      <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
       <h1 class="music-title" ondblclick={() => (renaming = true)}>
         {controller.doc.meta.title}
       </h1>

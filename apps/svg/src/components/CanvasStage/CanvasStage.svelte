@@ -469,7 +469,6 @@
     {/await}
 
     <!-- the shared zoom group, loaded after the editor's first open (svg-editor.md, Zoom) -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="zoom-controls"
       role="group"

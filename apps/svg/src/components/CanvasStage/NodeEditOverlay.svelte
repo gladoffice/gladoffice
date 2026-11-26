@@ -1,4 +1,3 @@
-<!-- SPDX-License-Identifier: Apache-2.0 -->
 <!--
   @component
   Anchors, handles and the path outline of every edited path, drawn in world
@@ -56,7 +55,7 @@
 
 <script lang="ts">
   import { getEditor } from '../../store/editor.svelte'
-  const editor = getEditor()
+  getEditor()
   let {
     paths,
     selected,
@@ -75,6 +74,8 @@
   const handleHit = $derived((coarse ? 22 : 10) / zoom)
   const segmentHit = $derived((coarse ? 44 : 16) / zoom)
 </script>
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 

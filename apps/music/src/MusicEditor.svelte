@@ -263,12 +263,6 @@
   }
 
   const track = () => controller.track
-  /** set_note on every selected event (or only the first) */
-  function eachSelected(build: (a: Address) => Record<string, unknown>, onlyFirst = false): void {
-    const list = onlyFirst ? selected.slice(0, 1) : selected
-    if (!list.length) return
-    apply(list.map((a) => ({ ...a, track: track(), ...build(a) })))
-  }
 
   /** The palette's input value and voice; entered notes sound unless turned off. */
   let inputDur = $state<Duration>({ base: 4 })
@@ -1271,7 +1265,7 @@
 
 <svelte:window onkeydown={historyKeydown} onkeydowncapture={zoomKeydown} />
 
-<!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   class="gladoffice-music gladoffice-form"
   class:listening
@@ -1467,9 +1461,9 @@
           >{t(
             statusMessage.key,
             statusMessage.params,
-          )}{#if statusMessage.progress !== undefined}{' '}{percent(
+          )}{#if statusMessage.progress !== undefined}{` ${percent(
               statusMessage.progress,
-            )}{/if}{#if statusMessage.error !== undefined && canCopyEditorError()}
+            )}`}{/if}{#if statusMessage.error !== undefined && canCopyEditorError()}
             {@const failed = statusMessage}<button
               type="button"
               class="music-tool"

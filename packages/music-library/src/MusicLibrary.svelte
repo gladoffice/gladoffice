@@ -189,7 +189,9 @@
     if (facet === 'author') return value === 'not-ai' ? t('author_not-ai') : value
     // a tag's label is the first word of its terms, the interface language's first
     if (facet === 'tag')
-      return [...terms].reverse().find((file) => file?.[`tag_${value}`])?.[`tag_${value}`]?.[0] ?? value
+      return (
+        [...terms].reverse().find((file) => file?.[`tag_${value}`])?.[`tag_${value}`]?.[0] ?? value
+      )
     return label(strings, `${facet}_${value}`, value)
   }
 
@@ -277,7 +279,8 @@
     if (!catalog) return []
     const counts = facetCounts(catalog, chosen, facet, searched)
     // the Games filter lists game scenes and genres; other tags come from searches and links
-    if (facet === 'tag') for (const value of counts.keys()) if (!isGameTag(value)) counts.delete(value)
+    if (facet === 'tag')
+      for (const value of counts.keys()) if (!isGameTag(value)) counts.delete(value)
     for (const value of selection[facet]) if (!counts.has(value)) counts.set(value, 0)
     const order = [...TAGS.keys()]
     return [...counts]
@@ -470,7 +473,6 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <dialog
   class="gladoffice-dialog music-library"
   aria-labelledby="music-library-title"
@@ -493,7 +495,8 @@
         >
       {/if}
     </div>
-    <button data-close
+    <button
+      data-close
       type="button"
       class="gladoffice-dialog-close"
       aria-label={t('close')}

@@ -37,7 +37,6 @@
     'svg-assets': () => t('librarySvgAssets'),
     sounds: () => t('librarySounds'),
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the three views' props differ
   let views = $state<Partial<Record<OverlayLibrary, Component<any>>>>({})
   let dialog = $state<HTMLDialogElement>()
   /** the item being fetched: its card shows busy, the others wait */
@@ -156,7 +155,6 @@
 </script>
 
 <!-- Escape closes it from the keyboard; the backdrop click is the pointer's way out -->
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
 <dialog
   id="library-dialog"
   class="shell-dialog gladoffice-dialog gallery-dialog library-dialog"
