@@ -108,4 +108,26 @@ export default {
   'panel.tab.layers':
     'lagenpaneel, objectenlijst, laagstructuur, selectievenster, laag verbergen, laag vergrendelen',
   'panel.tab.comments': 'opmerking plaatsen, reactie toevoegen, feedback, bespreking',
+  'dialog.export.docx': 'word, docx, word-document, bewerkbaar document',
+  'export.gif': 'bewegende gif, animatie, herhalend beeld, gifje',
+  'export.gladoffice': 'projectbestand, glad, bewerkbaar ontwerp, bronbestand',
+  'export.handouts': 'hand-outs, dia’s met notities, sprekersnotities, word, docx',
+  'export.html': 'webpagina, website, html, internetpagina',
+  'export.hyperframes': 'hyperframes, html-video, videocompositie, ontwikkelaar',
+  'export.jpeg': 'jpeg, jpg, foto, gecomprimeerde afbeelding, kleiner bestand',
+  'export.pdf': 'pdf, afdrukbestand, document met meerdere pagina’s, acrobat',
+  'export.png': 'png, afbeelding, stilstaand beeld, transparante achtergrond',
+  'export.pptx': 'powerpoint, pptx, dia’s, diavoorstelling',
+  'export.remotion': 'remotion, react, videoproject, ontwikkelaar',
+  'export.svg': 'svg, vectorafbeelding, bewerkbare tekening, vectorbestand',
+  'export.video': 'video, mp4, webm, film, animatie',
+  'file.bulk': 'in bulk maken, afdruk samenvoegen, varianten uit spreadsheet, csv, reeks ontwerpen',
+  'file.export': 'exporteren, downloaden, opslaan als, converteren, publiceren',
+  'file.print': 'afdrukken, printen, printer, papier, afdrukken naar pdf',
+  'file.resize': 'formaat wijzigen, paginaformaat, afmetingen, beeldverhouding, canvasgrootte',
+  'file.saveAsTemplate': 'opslaan als sjabloon, mijn sjablonen, ontwerp hergebruiken',
+  'file.siteSettings':
+    'website-instellingen, paginatitel, beschrijving, deelafbeelding, favicon, taal, seo',
+  'panel.status.stage':
+    'podiummodus, doorlopend podium, camerabeweging, scène achter de dia’s, 3d-objecten, platformspel',
 }
