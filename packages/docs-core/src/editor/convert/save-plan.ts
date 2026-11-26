@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import {
+  CITATION_FIELD_RE,
   patchFieldParagraphXml,
   applyImageWrap,
   applyImageZOrder,
@@ -78,7 +79,8 @@ export interface SavePlan {
   totalOriginal: number
 }
 
-const ZOTERO_FIELD_INSTR_RE = /^\s*(?:ADDIN\s+)?(?:ZOTERO_|CSL_)/i
+/** Zotero's fields and the other reference managers' (docs-citation-fields.md) */
+const ZOTERO_FIELD_INSTR_RE = CITATION_FIELD_RE
 type ZoteroFieldPart = 'single' | 'begin' | 'inside' | 'end'
 interface ZoteroTextRef {
   blockIndex: number
