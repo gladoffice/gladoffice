@@ -37,6 +37,21 @@ const SOFT_PART =
   /(^|-)(light|glow|beam|steam|smoke|mist|fog|haze|shine|highlight|sparkle|liquid)(-|$)/
 /** Shaded-game: the least L* between a material's lightest and darkest tone. */
 const VALUE_SPREAD = 30
+/** Shaded-game drawing rule 15 (owner, 2026-11-26): a figure has at most three of these
+ * materials (swatch ids), and the base colours of those present differ by at least
+ * MATERIAL_SPREAD L*. */
+const MATERIALS = ['skin', 'cloth', 'leather', 'metal']
+const MATERIAL_SPREAD = 30
+/**
+ * Figures drawn before rule 15 changed (2026-11-26) that keep all four material swatch ids,
+ * one reused for another: `materials` warns for them until a redraw round renames the swatch
+ * (docs/spec/svg-asset-library.md, Drawing rule 15).
+ */
+const MATERIALS_KNOWN = new Set(
+  ['bard', 'blacksmith', 'duelist', 'dwarf-warrior', 'elder-king', 'frost-giant'].map(
+    (name) => `people-${name}-shaded-game`,
+  ),
+)
 /** How far a foot's lowest point may sit from the ground (setup and contact poses). */
 const GROUND_SLACK = 3
 /** A limb drawn bent less than this (degrees) is straight, whichever way it bends. */
@@ -356,6 +371,27 @@ export function checkCraft({ m, shapes, error, warn, box }) {
           `${s.id}'s tones span ${spread.toFixed(0)} L*; shaded-game needs at least ${VALUE_SPREAD} between the light and the shade of a material`,
         )
     }
+
+    // Drawing rule 15: at most three of skin, cloth, leather and metal (four 30 L* apart do
+    // not fit the body-fill range L* 8-95), 30 L* apart between the base colours present.
+    const present = (Array.isArray(m.swatches) ? m.swatches : []).filter((s) =>
+      MATERIALS.includes(s?.id),
+    )
+    if (present.length === MATERIALS.length)
+      (MATERIALS_KNOWN.has(m.id) ? warn : error)(
+        'materials',
+        `the figure has all four of ${MATERIALS.join(', ')}; a shaded-game figure has at most three of them (four cannot be ${MATERIAL_SPREAD} L* apart in the body-fill range); name the fourth for what it holds (horn, jerkin) or draw it in one of the others`,
+      )
+    const based = present.filter((s) => /^#[0-9a-f]{6}$/i.test(s.color ?? ''))
+    for (const [i, a] of based.entries())
+      for (const b of based.slice(i + 1)) {
+        const gap = Math.abs(lightness(a.color) - lightness(b.color))
+        if (gap < MATERIAL_SPREAD)
+          warn(
+            'material-spread',
+            `${a.id} (${a.color}) and ${b.id} (${b.color}) are ${gap.toFixed(0)} L* apart; shaded-game needs at least ${MATERIAL_SPREAD} between the materials ${MATERIALS.join(', ')} on one figure`,
+          )
+      }
   }
 
   // Hands and shoulders (owner, 2026-11-17, the "looks long-armed" review): hand size against
@@ -579,8 +615,7 @@ function densify(points, step) {
 function cartoonOutline(shapes, box) {
   // P4 (layered scene sets): a fill edge lying on the viewBox border is where the picture is cut
   // off, not a part edge, so it needs no outline (a full-bleed sky, wall or floor band).
-  const onBorder = (px, py) =>
-    !!box && (px <= 1 || py <= 1 || px >= box[0] - 1 || py >= box[1] - 1)
+  const onBorder = (px, py) => !!box && (px <= 1 || py <= 1 || px >= box[0] - 1 || py >= box[1] - 1)
   const paintOf = (el, name) => {
     for (let p = el; p; p = p.parent) if (p.attrs?.has(name)) return p.attrs.get(name)
     return undefined

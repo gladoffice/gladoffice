@@ -295,7 +295,7 @@ const MIN_TEXT_CONTRAST = 3
 const OPAQUE_ENOUGH = 0.6
 
 /** average of a fill as one opaque color (gradients: mean of their stops) */
-function fillColor(fill: Fill): string | null {
+export function fillColor(fill: Fill): string | null {
   if (isGradient(fill)) {
     const cs = fill.stops.map((s) => parseColor(s.color)).filter((c) => !!c)
     if (!cs.length) return null
