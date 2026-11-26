@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
  * shards (`shards[].path`, the video scores: docs/spec/music-library.md, Served files); an
  * empty list when there is no catalogue.
  * @param {string} catalog
- * @returns {{ id: string, bpm?: number, meter?: string }[]}
+ * @returns {{ id: string, bpm: number, meter?: string }[]}
  */
 export function libraryPieces(catalog) {
   if (!existsSync(catalog)) return []
