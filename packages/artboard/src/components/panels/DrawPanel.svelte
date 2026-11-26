@@ -53,6 +53,7 @@
       <button
         type="button"
         data-pen={i}
+        data-command="panel.draw.pen.{i}"
         aria-pressed={active === i}
         title={t(pen.kind === 'pen' ? 'Pen' : 'Highlighter')}
         aria-label={t(pen.kind === 'pen' ? 'Pen' : 'Highlighter')}

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Command search's spotlight (docs/spec/command-search.md, The spotlight): the popover looks
-// the same in every editor, and a shown command is spotlit (a File menu row inside its open
-// menu too).
+// Command search's spotlight and its narrow screens (docs/spec/command-search.md, The
+// spotlight; Narrow screens; Artboard side panels): the popover looks the same in every
+// editor, a shown command is spotlit (a File menu row inside its open menu too), a closed side
+// panel's control is found and its panel opens, and on a phone or a tablet whatever folds or
+// scrolls a command is opened and scrolled before it is spotlit.
 import { expect, test, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, type EditorRoot } from './helpers'
 import { expectSpotlight } from './helpers/command-search'
@@ -80,3 +82,60 @@ test('a File menu row is spotlit inside its open menu', async ({ page }) => {
   await expect(root.getByRole('menu', { name: 'File' })).toBeVisible()
   await expectShown(root, 'file-menu.saveAs')
 })
+
+test("Design: a closed side panel's control is found, its panel opens and it is spotlit", async ({
+  page,
+}) => {
+  test.slow()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const root = await open(page, 'design', 'design')
+  await root.locator('[data-command="panel.content.Close panel"]').click()
+  await show(page, root, 'eraser', 'Eraser')
+  await expect(root.locator('[data-command="panel.tab.draw"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expectShown(root, 'panel.draw.Eraser')
+  // a click goes straight through the scrim to the control, and ends the spotlight
+  await show(page, root, 'pen', 'Pen')
+  const pen = root.locator('[data-command="panel.draw.pen.0"]')
+  await expectSpotlight(pen)
+  await pen.click()
+  await expect(pen).toHaveAttribute('aria-pressed', 'true')
+  await expect(root.locator('.gladoffice-spotlight')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  // a control of another closed panel
+  await show(page, root, 'icon set', 'Icon set')
+  await expectShown(root, 'panel.icons.Icon set')
+})
+
+for (const [size, width, height] of [
+  ['phone', 390, 844],
+  ['tablet', 820, 1180],
+] as const) {
+  test(`${size}: Docs: a folded command is opened, scrolled into view and spotlit`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    const root = await open(page, 'docs', 'docs')
+    // the far end of Home and another tab's control
+    await show(page, root, 'styles pane', 'Styles Pane')
+    await expectShown(root, 'home.styles-pane')
+    await show(page, root, 'page color', 'Page Color')
+    await expectShown(root, 'design.pagecolor')
+  })
+
+  test(`${size}: Slides: a folded command is opened, scrolled into view and spotlit`, async ({
+    page,
+  }) => {
+    test.slow()
+    await page.setViewportSize({ width, height })
+    const root = await open(page, 'slides', 'slides')
+    // the last control of the Animate panel: its sheet (phone) or panel opens and scrolls
+    await show(page, root, 'rehearse timings', 'Rehearse timings')
+    await expectShown(root, 'panel.animate.Rehearse timings')
+    // the top bar's Export
+    await show(page, root, 'export', 'Export')
+    await expectShown(root, 'toolbar.top.Export')
+  })
+}
