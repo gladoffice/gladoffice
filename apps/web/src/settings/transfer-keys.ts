@@ -112,6 +112,8 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   'shell.thumbnails',
   // dismissed font notices, by this device's file ids (docs/spec/fonts.md, Font substitution notice)
   'shell.fontNotices',
+  // whether this browser was already asked for persistent storage (mobile.md)
+  'gladoffice-persist-asked',
   'pdfTextEditor.charcodeStrategy',
   'docs-ai-rewrite-ack',
   // exported web pages' own, and the style and Knowledge sites', not the app's
