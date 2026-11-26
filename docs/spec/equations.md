@@ -6,6 +6,10 @@ One converter package, `packages/math-latex` (`@gladoffice/math-latex`, Apache-2
 Word's OMML, OMML back into LaTeX, and OMML into MathML Core that the browser draws. Docs,
 Slides, Sheets, the AI ops, the CLI and the Markdown converter all go through it; the
 upstream engine `docx-engine` re-exports it from `math.ts` (owner request, 2026-11-26).
+The LaTeX parser is its own entry (`@gladoffice/math-latex/parse`): Docs starts loading it
+right after the editor opens, so its first open only carries the OMML readers;
+AutoCorrect waits for it, and a Markdown import, an AI tool call with a formula and the CLI
+await it.
 No third-party math library (KaTeX, MathJax, temml) takes part. (Markdown previews that
 are not Word equations, Code & Text's and the CLI's Markdown → HTML, keep their KaTeX.)
 

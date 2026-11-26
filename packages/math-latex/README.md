@@ -8,7 +8,8 @@ use it; `@gladoffice/docx-engine/math` re-exports it. No third-party math librar
 
 ## Public API
 
-One entry, `.` (`src/index.ts`):
+Two entries: `.` (`src/index.ts`) reads OMML; `./parse` (`src/parse.ts`) is the LaTeX parser,
+kept apart so that showing equations never loads it (Docs loads it after opening).
 
 - `latexToOmml(latex)`: the children of `<m:oMath>`; throws `LatexError` (`code`, `detail`,
   `pos`) for LaTeX it cannot read. Takes off pasted `$…$`, `$$…$$`, `\(…\)`, `\[…\]`.
