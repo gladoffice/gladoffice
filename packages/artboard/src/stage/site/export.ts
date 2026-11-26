@@ -21,6 +21,8 @@ const STAGE_CSS =
   '.gladoffice-stage-live [data-stage-still]{display:none}' +
   '.gladoffice-stage-live [data-artboard-page]{background:transparent!important}' +
   '.gladoffice-stage-backdrop{position:sticky;top:0;height:100vh;margin-bottom:-100vh;z-index:-1;overflow:hidden;pointer-events:none}' +
+  // a website page's fill goes under its stage (the backdrop carries it), its page box clear
+  '.gladoffice-stage-backdrop~* [data-artboard-page],.gladoffice-stage-backdrop~[data-artboard-page]{background:transparent!important}' +
   '.gladoffice-stage-backdrop>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}'
 
 /** JSON safe inside a script element */
@@ -131,7 +133,9 @@ export async function withStage(
         }
       }
       const data: StageData = { host: 'site', stage, stops: rest.stops, ...size, stills }
-      const backdrop = `<div class="gladoffice-stage-backdrop" aria-hidden="true"><img alt="" src="${stills[0]}"></div>`
+      // the page's fill under the stage (page fill, stage, content, as in the editor)
+      const fill = fillToCss(page.background).replace(/"/g, '&quot;')
+      const backdrop = `<div class="gladoffice-stage-backdrop" aria-hidden="true" style="background:${fill}"><img alt="" src="${stills[0]}"></div>`
       if (merged) {
         // the page's backdrop and data first in its root; each kind's runtime once at the end
         const root = new RegExp(`<section id="html-page-${i + 1}"[^>]*>`, 'i').exec(html)

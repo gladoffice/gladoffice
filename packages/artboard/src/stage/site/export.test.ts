@@ -128,6 +128,31 @@ describe('the stage in the HTML export', () => {
     expect([...out.keys()]).toContain('js/stage-road.js')
   })
 
+  it("a website page's own fill is painted under its stage, never over it", async () => {
+    const doc = { ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const }
+    const sections = [0, 1].map((i) => ({ ...createShape(), role: 'section' as const, y: i * 900 }))
+    doc.pages = [{ ...createPage('#e6edf0'), elements: sections, height: 1800 }]
+    doc.pages[0]!.stage = { kind: 'road', theme: 'neon' }
+    const files = new Map<string, string | Uint8Array>([
+      [
+        'index.html',
+        '<!doctype html><html><head></head><body><div class="artboard-frame"><div class="al-page" data-artboard-page style="background:#e6edf0"></div></div></body></html>',
+      ],
+    ])
+    const out = await withStage(files, doc, 'site', false, ['index.html'], script)
+    document.documentElement.innerHTML = (out.get('index.html') as string).replace(
+      /^<!doctype html>/i,
+      '',
+    )
+    // page fill, then the stage, then the content: the backdrop carries the fill, the page
+    // box over the stage is see-through
+    const backdrop = document.querySelector<HTMLElement>('.gladoffice-stage-backdrop')!
+    expect(getComputedStyle(backdrop).backgroundColor).toBe('rgb(230, 237, 240)')
+    const pageBox = document.querySelector<HTMLElement>('[data-artboard-page]')!
+    expect(getComputedStyle(pageBox).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    document.documentElement.innerHTML = '<head></head><body></body>'
+  })
+
   it("a single file of a multi-page website gets each page's stage and each kind's runtime once", async () => {
     const doc = { ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const }
     const page = (kind: 'road' | 'strip') => {
