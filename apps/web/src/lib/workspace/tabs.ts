@@ -500,12 +500,14 @@ export function createTab(
  * (docs/spec/shell.md, Names never come from a template).
  */
 export function createTemplateTab(
-  meta: { id: string; category: string; width: number; height: number },
+  meta: { id: string; category: string; width?: number; height?: number },
   activateOnCreate = true,
   templateLang?: string,
 ): Tab {
   const name = t(`untitled_${templateEditor(meta.category)}`)
-  const blank = { width: meta.width, height: meta.height, name }
+  // the editor takes the template's own size and reads only the name here; a library index
+  // entry (a deep link, the control API) carries no size
+  const blank = { width: meta.width ?? 0, height: meta.height ?? 0, name }
   return createTab('design', undefined, undefined, activateOnCreate, meta.id, blank, templateLang)
 }
 

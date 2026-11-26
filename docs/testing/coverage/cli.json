@@ -373,7 +373,7 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/design-run.ts",
       "tests": [
-        "packages/cli/tests/design-folder.test.ts › pack and unpack round-trip to the same bytes",
+        "packages/cli/tests/design-folder.test.ts › pack then unpack is byte-identical with the pages/ files",
         "packages/cli/tests/design-folder.test.ts › pack refuses a folder without the mimetype file",
         "packages/cli/tests/design-folder.test.ts › pack refuses an existing output without --force",
         "packages/cli/tests/design-folder.test.ts › pack and unpack refuse a broken document and write nothing"
@@ -417,7 +417,7 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/design-run.ts",
       "tests": [
-        "packages/cli/tests/design-folder.test.ts › pack and unpack round-trip to the same bytes",
+        "packages/cli/tests/design-folder.test.ts › pack then unpack is byte-identical with the pages/ files",
         "packages/cli/tests/design-folder.test.ts › unpack refuses a folder that holds other files",
         "packages/cli/tests/design-folder.test.ts › unpack updates a .glad folder in place and keeps its dot-files",
         "packages/cli/tests/design-folder.test.ts › pack and unpack refuse a broken document and write nothing"
