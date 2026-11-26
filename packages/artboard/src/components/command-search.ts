@@ -22,6 +22,8 @@ import { isVideo } from '../video/model'
 import { elementItems, pageItems } from './canvas/contextMenu'
 import { exportTiles, type FormatTile } from './dialogs/export-formats'
 import { shortcutGroups } from './dialogs/shortcut-groups'
+import { PANEL_COMMANDS } from './panels/commands'
+import { shownTabs } from './panels/tabs'
 import { ui } from './uiState.svelte'
 
 /** drawn controls that are no command of their own: the canvas, rows and tiles of lists */
@@ -57,12 +59,14 @@ const plain = (name: string) =>
     .toLowerCase()
 
 /** Shortcut-only and right-click-only commands: the rows no drawn control has. */
-function more(root: Element | null | undefined): SearchCommand[] {
-  const names = new Set(
-    [...(root?.querySelectorAll<HTMLElement>('[data-command]') ?? [])]
+function more(root: Element | null | undefined, panels: readonly SearchCommand[]): SearchCommand[] {
+  const names = new Set([
+    ...[...(root?.querySelectorAll<HTMLElement>('[data-command]') ?? [])]
       .filter(isShown)
       .map((el) => plain(el.getAttribute('aria-label') || el.title || el.textContent || '')),
-  )
+    // a closed panel's control (the Draw panel's Eraser) is its key's command too
+    ...panels.map((command) => plain(command.name)),
+  ])
   const english = new Map(Object.keys(en).map((key) => [t(key), key.split('|')[0]!]))
   const add = (out: SearchCommand[], command: SearchCommand) => {
     if (names.has(plain(command.name))) return
@@ -151,6 +155,42 @@ async function revealExport(id: string, toPptx: boolean): Promise<Element | null
 }
 
 /**
+ * The closed side panels' commands, from their list (panels/commands.ts; command-search.md,
+ * Artboard side panels): nothing is drawn to read them. The open panel is read as drawn.
+ */
+function closedPanels(): SearchCommand[] {
+  const tabs = new Map(shownTabs().map((tab) => [tab.id, t(tab.label)]))
+  return PANEL_COMMANDS.filter(
+    (command) =>
+      tabs.has(command.panel) && command.panel !== editor.activePanel && command.when?.() !== false,
+  ).map((command) => {
+    const key = typeof command.label === 'function' ? command.label() : command.label
+    const name = t(key)
+    return {
+      id: command.id,
+      name,
+      ...(name === key ? {} : { nameEn: key }),
+      path: [tabs.get(command.panel)!],
+      place: 'panel' as const,
+    }
+  })
+}
+
+/**
+ * Shows a closed panel's command: its panel opens (on a phone its sheet, on that tab), and its
+ * control is given back once drawn; null when its panel does not draw it now.
+ */
+async function revealInPanel(root: Element | null | undefined, id: string) {
+  const command = PANEL_COMMANDS.find((entry) => entry.id === id)
+  if (!command || !root) return null
+  editor.activePanel = command.panel
+  // the panel's part loads when it is first shown; then its control is there or not
+  const body = await waitForElement(() => root.querySelector('.panel-region .body > *'), 10_000)
+  if (!body) return null
+  return waitForElement(() => [...root.querySelectorAll(commandSelector(id))].find(isShown))
+}
+
+/**
  * The adapter for the artboard editor whose top bar (the File row) is `bar()`; `toPptx`: the
  * host writes PowerPoint (a tile of the Export dialog).
  */
@@ -168,7 +208,11 @@ export function source(context: {
         : [[Object.fromEntries(Object.keys(en).map((key) => [key, t(key)])), en]],
     noRun: DESTRUCTIVE,
     skip: SKIP,
-    more: () => [...more(root()), ...exportEntries(root(), context.toPptx())],
-    reveal: (id) => revealExport(id, context.toPptx()),
+    more: () => {
+      const panels = closedPanels()
+      return [...panels, ...more(root(), panels), ...exportEntries(root(), context.toPptx())]
+    },
+    reveal: (id) =>
+      id.startsWith('panel.') ? revealInPanel(root(), id) : revealExport(id, context.toPptx()),
   })
 }

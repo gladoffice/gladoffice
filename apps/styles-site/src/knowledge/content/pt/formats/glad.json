@@ -19,11 +19,11 @@
     },
     {
       "label": "Tipo de arquivo",
-      "value": "Um pacote ZIP com o documento em JSON e suas imagens, áudios e vídeos"
+      "value": "Um arquivo ZIP ou uma pasta com o documento e cada página em JSON, além das imagens e dos arquivos de áudio e vídeo"
     },
     {
       "label": "Versão",
-      "value": "Esquema 4"
+      "value": "Esquema 6"
     },
     {
       "label": "Especificação",
@@ -42,10 +42,10 @@
       "h2": "Conteúdo do arquivo",
       "list": [
         {
-          "text": "O arquivo `document.json` contém `schema` (sempre 4), `name`, `width`, `height` e `kind`."
+          "text": "O arquivo `document.json` contém `schema` (6), `name`, `width`, `height`, `kind` e `pages`, que define a ordem das páginas."
         },
         {
-          "text": "`pages` contém as páginas, cada uma com seu fundo, tamanho e elementos: texto, imagens, formas, linhas, grupos, tabelas, gráficos, vídeo e áudio, conteúdo incorporado e controles de formulário."
+          "text": "A pasta `pages` tem um arquivo por página, com seu fundo, tamanho e elementos: texto, imagens, formas, linhas, grupos, tabelas, gráficos, vídeo e áudio, conteúdo incorporado e controles de formulário."
         },
         {
           "text": "Imagens, vídeos e áudios são armazenados na pasta `media` do arquivo. Cada item é armazenado uma única vez, nunca como link para outro site. As fontes são identificadas pela família e não são incorporadas."
@@ -126,11 +126,11 @@
     },
     {
       "q": "Posso abrir um arquivo .glad como ZIP?",
-      "a": "Sim. Qualquer ferramenta de ZIP mostra o arquivo `document.json` e a pasta `media` dentro do pacote. O GladOffice não salva um design com outra extensão, pois mudar o nome do arquivo não o converte."
+      "a": "Sim. Qualquer programa que abra arquivos ZIP mostra o arquivo `document.json` e as pastas `pages` e `media` dentro do pacote. O GladOffice não salva um design com outra extensão, pois mudar o nome do arquivo não o converte."
     },
     {
       "q": "Posso manter um design .glad no git?",
-      "a": "Sim. Salve o design como pasta ou execute `gladoffice design unpack`. A pasta contém os mesmos arquivos que o ZIP, cada imagem fica em um arquivo separado e, em `document.json`, cada campo ocupa uma linha. Assim, o git mostra o que mudou e mescla as alterações feitas em páginas diferentes. Veja como em [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
+      "a": "Sim. Salve o design como pasta ou execute `gladoffice design unpack`. A pasta contém os mesmos arquivos que o ZIP. Cada página e cada imagem ficam em arquivos separados, e cada campo do JSON ocupa uma linha. Assim, o Git mostra o que mudou: mover uma página altera só uma linha, e é possível mesclar alterações feitas em páginas diferentes. Veja como em [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [

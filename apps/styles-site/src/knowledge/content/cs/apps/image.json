@@ -174,7 +174,7 @@
           "text": "Safari nemá kodér WebP, takže v tomto prohlížeči volba Uložit jako formát WebP nenabízí. WebP upravený v Safari se uloží jako PNG vedle původního souboru."
         },
         {
-          "text": "JPEG XL se otevře jen tam, kde jej prohlížeč dekóduje, což dnes znamená Safari."
+          "text": "Obrázek JPEG XL otevřete jen v prohlížeči, který tento formát umí dekódovat. Patří mezi ně aktuální verze prohlížečů Safari, Chrome a Firefox."
         },
         {
           "text": "Pokud prohlížeč podporuje WebGPU, Výplň pomocí AI a Odstranit jedním kliknutím běží na grafické kartě. Jinak využívají pomalejší WebAssembly."

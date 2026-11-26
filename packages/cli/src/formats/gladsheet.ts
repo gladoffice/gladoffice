@@ -12,6 +12,7 @@ import {
   checkGladsheet,
   gladsheetToXlsx,
   GladsheetError,
+  hasNewerMinor,
   packGladsheet,
   unpackGladsheet,
   xlsxToGladsheet,
@@ -19,7 +20,13 @@ import {
   type GladsheetIssue,
 } from '@gladoffice/gladsheet'
 import { writeOutput } from '../fs'
-import { isPackagePath, packageError, readPackage, writePackage } from '../package-folder'
+import {
+  isPackagePath,
+  packageError,
+  readOnlyPackage,
+  readPackage,
+  writePackage,
+} from '../package-folder'
 import { packageForm, type PackageForm } from '../sniff'
 
 /** A `.gladsheet` read from disk: its form and its entries. */
@@ -57,7 +64,7 @@ export function gladsheetXlsx(source: GladsheetSource, abs: string): Uint8Array 
 /** Whether an output path names a `.gladsheet`. */
 export const isGladsheetPath = (path: string) => isPackagePath(path, '.gladsheet')
 
-/** The workbook's name in a `.gladsheet` at `abs`: its file name without the extension. */
+/** The file name a decoded copy of the `.gladsheet` at `abs` gets: its name without the extension. */
 const workbookName = (abs: string) => basename(abs.replace(/[\\/]+$/, ''), '.gladsheet')
 
 /** `fn` with a temporary folder, removed afterwards. */
@@ -115,11 +122,13 @@ export async function writeGladsheet(
   xlsx: Uint8Array,
   options: { form: PackageForm; previous?: GladsheetFiles; reviewed?: boolean },
 ): Promise<Record<string, unknown>> {
+  // a file of a newer minor is read-only: a copy goes to another path
+  const existing = readGladsheet(abs)
+  if (existing && hasNewerMinor(existing.files)) throw readOnlyPackage(abs)
   let files: GladsheetFiles
   try {
     files = xlsxToGladsheet(xlsx, {
       previous: options.previous,
-      name: workbookName(abs),
       ...(options.reviewed ? { reviewed: true } : {}),
     })
   } catch (err) {

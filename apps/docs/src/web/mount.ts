@@ -334,13 +334,18 @@ export async function mountEditor(
       importedDiagnostics = result.diagnostics
     }
     // a .gladdoc opens as the Word package it holds; the codec loads only now (gladdoc.md)
+    let newerGladdoc = false
     if (context.file && sourceFormat === 'gladdoc') {
       const { gladdocToDocxBytes } = await import('./gladdoc-format')
       try {
-        editingBytes = gladdocToDocxBytes(context.file.bytes)
+        const opened = gladdocToDocxBytes(context.file.bytes)
+        editingBytes = opened.docx
+        newerGladdoc = opened.newer
       } catch (error) {
         throw localized(error)
       }
+      // a newer GladOffice's file is never saved over: the first Save is a Save As
+      if (newerGladdoc) context.onSaveAsFirst?.()
     }
     // Word families keep macros only as data; Save As says when a format drops them.
     const macros =
@@ -434,6 +439,11 @@ export async function mountEditor(
       if (disposed || !opening) return
       opening = false
       if (failure === null) {
+        if (newerGladdoc)
+          void waitUntilReady().then(
+            () => controller?.setStatus(translate(currentLanguage, 'appDocsGladdocNewer')),
+            () => {},
+          )
         if (isDocsLegacy(sourceFormat) && importedDiagnostics.length)
           void waitUntilReady().then(
             () => reportFormat(importedDiagnostics),
@@ -629,6 +639,8 @@ export async function mountEditor(
         if (!controller.adoptSavedFile(file, { clean, receipt: capture.receipt })) return
         captures.clear()
         session.adoptSaved(file)
+        // the saved file was written by this version
+        newerGladdoc = false
         lastTitle = file.name
         context.onTitle(file.name)
         flushSync()
@@ -767,8 +779,9 @@ export async function mountEditor(
           ? capture.file
           : remember(capture.file, { receipt, markdownReceipt: capture.receipt })
       }
-      // A clean OOXML archive is never regenerated, including unknown XML parts.
-      if (!controller.hasUnsavedChanges && session.file) {
+      // A clean OOXML archive is never regenerated, including unknown XML parts; a newer
+      // GladOffice's .gladdoc is, so its Save As copy is of this version (gladdoc.md)
+      if (!controller.hasUnsavedChanges && session.file && !newerGladdoc) {
         const receipt = controller.captureSaveReceipt()
         if (receipt) {
           const file = session.makeFile(session.file.bytes)

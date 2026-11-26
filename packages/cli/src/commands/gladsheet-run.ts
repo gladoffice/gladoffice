@@ -50,7 +50,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   if (!failing.length)
     return {
       summary: [
-        `${basename(path)}: ${issues.length ? `${issues.length} warning(s), repaired on read` : 'no issues'}${rewritten ? '; the review marks are cleared' : ''}`,
+        `${basename(path)}: ${issues.length ? `${issues.length} warning(s)` : 'no issues'}${rewritten ? '; the review marks are cleared' : ''}`,
         ...lines,
       ].join('\n'),
       ...(rewritten ? { outputPath: path } : {}),

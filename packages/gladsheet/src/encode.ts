@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // xlsxToGladsheet: an Excel package to .gladsheet entries, carrying ids from the previous files
 // and writing layout marks (docs/spec/gladsheet.md).
+import { lfEntries } from '@gladoffice/gladformat'
 import { assignRowIds, assignSheetIds } from './carry'
-import { filesToWorkbook, workbookToFiles } from './files'
+import { filesToWorkbook, isTextEntry, workbookToFiles } from './files'
 import { writeMarks } from './marks'
 import type { Sheet, Workbook } from './model'
 import { readXlsx } from './read-xlsx'
@@ -22,9 +23,11 @@ export interface EncodeOptions {
 /** Encode an xlsx as .gladsheet entries. Throws GladsheetError('xlsx') when it is not an xlsx. */
 export function xlsxToGladsheet(xlsx: Uint8Array, options: EncodeOptions = {}): GladsheetFiles {
   let prev: Workbook | undefined
-  if (options.previous)
+  // previous files a checkout gave CRLF line ends are read as LF
+  const previous = options.previous && lfEntries(options.previous, isTextEntry)
+  if (previous)
     try {
-      prev = filesToWorkbook(options.previous).wb
+      prev = filesToWorkbook(previous).wb
     } catch {
       // previous files that do not read give no ids (a first import)
     }
@@ -48,6 +51,6 @@ export function xlsxToGladsheet(xlsx: Uint8Array, options: EncodeOptions = {}): 
   // style files are never removed by the writer: a merge can only add them
   if (prev) for (const [n, rec] of prev.styles) if (!wb.styles.has(n)) wb.styles.set(n, rec)
   const files = workbookToFiles(wb, !!options.cache)
-  if (prev && options.previous) writeMarks(files, wb, prev, options.previous, !!options.reviewed)
+  if (prev && previous) writeMarks(files, wb, prev, previous, !!options.reviewed)
   return files
 }

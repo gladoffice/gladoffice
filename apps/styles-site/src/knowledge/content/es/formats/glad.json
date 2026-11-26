@@ -19,11 +19,11 @@
     },
     {
       "label": "Tipo de archivo",
-      "value": "Un paquete ZIP que contiene el documento en formato JSON, con sus imágenes, audio y vídeo"
+      "value": "Un paquete ZIP o una carpeta con el documento y cada página en formato JSON, además de las imágenes, el audio y el vídeo"
     },
     {
       "label": "Versión",
-      "value": "Esquema 4"
+      "value": "Esquema 6"
     },
     {
       "label": "Especificación",
@@ -42,10 +42,10 @@
       "h2": "Qué contiene",
       "list": [
         {
-          "text": "`document.json`: `schema` (siempre 4), `name`, `width`, `height` y `kind`."
+          "text": "`document.json`: `schema` (6), `name`, `width`, `height`, `kind` y `pages`, que indica el orden de las páginas."
         },
         {
-          "text": "`pages` contiene las páginas, cada una con su fondo, tamaño y elementos: texto, imágenes, formas, líneas, grupos, tablas, gráficos, vídeo y audio, contenido incrustado y controles de formulario."
+          "text": "La carpeta `pages` contiene un archivo por página, con su fondo, tamaño y elementos: texto, imágenes, formas, líneas, grupos, tablas, gráficos, vídeo, audio, contenido incrustado y controles de formulario."
         },
         {
           "text": "Las imágenes, el vídeo y el audio se guardan en la carpeta `media` del archivo. Cada elemento se guarda una sola vez y nunca como enlace a otro sitio web. Las fuentes se identifican por el nombre de su familia y no se incrustan."
@@ -126,11 +126,11 @@
     },
     {
       "q": "¿Puedo abrir un archivo .glad como ZIP?",
-      "a": "Sí. Cualquier herramienta para archivos ZIP muestra el archivo `document.json` y la carpeta `media` que contiene. GladOffice no guarda diseños con otra extensión: cambiar el nombre de un archivo no lo convierte."
+      "a": "Sí. Con cualquier herramienta para archivos ZIP puedes ver `document.json` y las carpetas `pages` y `media` que contiene. GladOffice no guarda diseños con otra extensión: cambiar el nombre de un archivo no lo convierte a otro formato."
     },
     {
       "q": "¿Puedo guardar un diseño .glad en git?",
-      "a": "Sí. Guárdalo como carpeta o ejecuta `gladoffice design unpack`. La carpeta contiene los mismos archivos que el ZIP, cada imagen tiene su propio archivo y en `document.json` hay un campo por línea. Así, git muestra qué ha cambiado y fusiona los cambios en páginas distintas. En [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) se explica cómo hacerlo."
+      "a": "Sí. Guárdalo como carpeta o ejecuta `gladoffice design unpack`. La carpeta contiene los mismos archivos que el ZIP, con un archivo por página y otro por imagen y un campo por línea. Así, Git muestra qué ha cambiado: mover una página solo modifica una línea y los cambios en páginas distintas se pueden fusionar. En [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md) se explica cómo."
     }
   ],
   "related": [

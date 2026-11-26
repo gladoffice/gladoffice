@@ -38,7 +38,7 @@
           "text": "Tajuk, penggubah, tempo, tonaliti dan tanda masa."
         },
         {
-          "text": "Bahagian bar dan urutan main, supaya korus boleh ditulis sekali dan dimainkan beberapa kali."
+          "text": "Bar dikumpulkan mengikut bahagian, dengan urutan main yang membolehkan korus ditulis sekali dan dimainkan beberapa kali. Setiap bar menyimpan not bagi semua trek yang berbunyi dalam bar itu. Jika seseorang menambah bar dan orang lain menambah trek, perubahan mereka boleh digabungkan dalam git dan fail yang terhasil tetap boleh dibuka."
         },
         {
           "text": "Trek not dengan notnya, serta trek iringan (pad, arpeggio, bes, dram) yang dimainkan daripada simbol kord."
@@ -127,7 +127,7 @@
     },
     {
       "q": "Adakah GladOffice lama boleh membuka fail saya?",
-      "a": "Setiap fail menyatakan versi format yang digunakannya. Jika aplikasi tidak mengenali versi itu, aplikasi menolak fail dan memaklumkan bahawa versi tersebut tidak disokong, bukannya membuka fail secara salah."
+      "a": "Setiap fail menyatakan versi format yang digunakannya. Jika versi utamanya lebih baharu, fail tidak dibuka dan anda diminta mengemas kini GladOffice. Jika hanya versi kecilnya yang lebih baharu, fail dibuka untuk bacaan sahaja tanpa bahagian yang tidak dikenali oleh aplikasi lama. Gunakan Simpan Sebagai untuk menyimpan salinan supaya fail asal tidak ditulis ganti dengan kandungan yang tidak lengkap."
     }
   ],
   "related": [

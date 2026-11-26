@@ -25,6 +25,11 @@ reference for readers and writers is [docs/format/gladdoc.md](../format/gladdoc.
   ids and picture names are regenerated on export; `docProps` modified time, last modified by,
   revision and statistics, `rsid*`, `w14:textId` and `proofErr` are dropped (the declared
   normalisations, format page).
+- XML is read as every XML reader reads it (`@gladoffice/gladformat`): a literal CR LF or
+  lone CR is a line feed and a literal tab or line feed in an attribute value is a space, so
+  what Word wrote with CR LF line ends (the base64 of an EndNote citation's `w:fldData`)
+  comes back as the text Word reads, not with an added CR
+  (`a literal CR LF in text and attributes reads as XML end-of-line handling says`).
 
 ## Conventions shared with `.glad`
 
@@ -37,6 +42,15 @@ The `.gladdoc` container follows the conventions decided for `.glad` (2026-11-24
   and position, so two people importing the same docx get the same ids.
 - **Strict fields plus `extensions`.** `document.json` refuses an unknown field with its path
   and a newer `schema`; `extensions` (reverse-domain keys) is kept verbatim.
+- **One forward-compatibility rule** (owner decision, 2026-11-25, shared with `.gladsheet`,
+  [../format/README.md](../format/README.md), Versions and extensions; `readVersion` in
+  `@gladoffice/gladformat`): `"schema": <major>` and an optional `"minor": <n>`. A higher major is
+  refused; the same major with a higher minor opens with the envelope fields it does not know
+  ignored and is **read-only until Save As** (the editor says "made by a newer GladOffice", the
+  CLI never writes over it); an unknown field at the reader's own minor or lower stays an
+  error. A minor adds only fields of `document.json` (and of its `parts` entries) and new
+  entries; a change to the `.gdt` text or to what a field means is a new major. GladOffice
+  publishes minor 0 and writes `"minor": 0`.
 - **ZIP and an identical unpacked folder form.** The folder holds exactly the entries of the
   ZIP, `mimetype` included. Reading either gives the same entries; writing a folder writes only
   changed files and removes entries the new document no longer has (never dot-files such as
@@ -47,7 +61,7 @@ The `.gladdoc` container follows the conventions decided for `.glad` (2026-11-24
 | Extension    | `.gladdoc` (a ZIP file, or a folder conventionally named `<name>.gladdoc`) |
 | Media type   | `application/vnd.gladoffice.document+zip` (the `mimetype` entry)           |
 | `kind` entry | none: a `.gladdoc` has one kind, and `mimetype` identifies it              |
-| Version      | `"schema": 1` in `document.json` (`"format": "gladdoc"`)                   |
+| Version      | `"schema": 1`, `"minor": 0` in `document.json` (`"format": "gladdoc"`)     |
 
 The media type follows `.glad`'s `application/vnd.gladoffice.design+zip`; the proof of
 concept's `…doc+zip` is not used.
@@ -68,13 +82,45 @@ function. ZIP through `fflate` with the limits of `@gladoffice/zip-gate` for unt
   `GLADDOC_MIMETYPE` it is also the light subpath `@gladoffice/gladdoc/sniff`, which does not
   load the codec (for the shell's and the CLI's file sniffing).
 - `checkGladdoc(files): GladdocIssue[]` — strict fields, schema, conflict markers (with file
-  and line), duplicate ids, missing `raw/` and `media/` entries, media hashes.
+  and line), duplicate ids, missing `raw/` and `media/` entries, media hashes, and a `newer-minor`
+  warning; when the structure is sound it also decodes the file (`decodeChecked`), so what only
+  decoding finds (a namespace prefix nothing declares, a relationship type nobody defined) is an
+  error here too and **a file that checks decodes**. `hasNewerMinor(files)` says whether the file
+  is of a newer minor (read-only).
+- `gladdocSchema(id)` (`schema.ts`, from the tables in `fields.ts`) — the JSON Schema of
+  `document.json`, published at `gladoffice.com/schema/gladdoc.json` and `gladdoc-1.json`
+  (`apps/web/config/site-meta.ts`, with `.glad`'s; Site metadata in architecture.md). It describes
+  the fields of the reader's minor.
 - `GladdocFiles` is a `Map<string, Uint8Array>` keyed by the entry path.
 
 Errors are typed (`GladdocError` with a `code`, the path and line, and the bare `detail`);
 the shell and the CLI word them. Every function is synchronous (SHA-256 through
-`@gladoffice/platform/sha256`). The package also exports `GLADDOC_MIMETYPE` and
-`GLADDOC_SCHEMA`.
+`@gladoffice/platform/sha256`). The package also exports `GLADDOC_MIMETYPE`, `GLADDOC_SCHEMA`
+and `GLADDOC_MINOR`.
+
+**Namespaces on decoding** (2026-11-25, from the format review: a hand-written file whose root
+declared only `xmlns:w` but had a link decoded to `r:id="@hyperlink!…"` with no `r:` namespace and
+no relationship, and Word and LibreOffice could not open it while `gladdoc check` said it was
+fine). The decoder declares, on the root of each part, every prefix its markup uses and nothing
+declares, from `KNOWN_NAMESPACES` (the prefixes Word writes, in `known.ts`, listed in
+docs/format/gladdoc.md, Namespaces), before it allocates the relationships; a link then gets
+its `r:id` and its relationship. A prefix the table does not know is an error that names it
+(`xml`, path `document.json`), found by `checkGladdoc` as well as by `gladdocToDocx`. Text
+entries read as LF whatever their line ends (a checkout may have converted them).
+
+**The name is not the file's** (2026-11-25): `document.json`'s `name` is a label for programs
+that have one (`docxToGladdoc`'s `name` option, carried from the previous version). The CLI no
+longer derives it from the file or folder name, so renaming a file or folder changes no byte.
+
+**Line ends in git** (2026-11-25). The writer writes LF. The format page's Git section gives the
+`.gitattributes` that keeps the text files LF on every machine and leaves binaries alone:
+
+```gitattributes
+**/*.gladdoc/** text=auto eol=lf
+```
+
+A checkout that converted them to CRLF anyway reads, checks and decodes as the LF folder does,
+and `writePackageFolder` does not rewrite a file for that alone (Package folders).
 
 ## Docs editor
 
@@ -82,6 +128,14 @@ the shell and the CLI word them. Every function is synchronous (SHA-256 through
   type). The editor decodes it to docx bytes and opens those; the tab's format is `gladdoc`.
   The codec is a lazy module: it loads only when a `.gladdoc` is opened or saved, and no
   first-open budget changes (`node tools/check-web-build.mjs`).
+- **A file of a newer minor** (2026-11-25; the shared rule above) opens: the editor shows the
+  notice "This document was made by a newer GladOffice. It opens read-only: use Save As to keep a
+  copy." (`appDocsGladdocNewer`) and tells the shell (`EditorContext.onSaveAsFirst`, the frame
+  message `save-as-first`, shell.md), which makes the tab's first Save a Save As, as it does for
+  a file that was rebuilt on import. The Save As writes a copy at minor 0 with the ids
+  carried, edited or not (Docs re-encodes the document instead of copying the opened bytes, as
+  it does for a clean file of its own minor); what the reader ignored is not in it. The file
+  itself is never written.
 - **Save.** A tab whose format is `gladdoc` saves `.gladdoc`: the editor's docx bytes are
   encoded with the bytes it opened (or last saved) as `previous`, so an edit changes only the
   lines it touched and no ids.
@@ -155,7 +209,11 @@ Shared by `.gladdoc` and `.glad` (any ZIP whose first entry is a stored `mimetyp
   its `/` path, dot-files and dot-folders skipped.
 - `writePackageFolder(dir, files): Promise<{ written: string[]; removed: string[] }>`:
   writes the entries whose bytes differ from what is there, then removes files (and
-  folders left empty) that are not entries, never a dot-file or dot-folder.
+  folders left empty) that are not entries, never a dot-file or dot-folder. **Line ends**
+  (2026-11-25, `keepLineEnds`; the CLI's folder writer uses it too): a text entry (`.gdt`,
+  `.gst`, `.json`, `.txt`, `.xml`, `.rels`, `.tsv`, `mimetype`) that a checkout gave CRLF line
+  ends and that differs from the new bytes only in them is not written; one that does change is
+  written with CRLF again, so a save shows the lines it changed and never rewrites every line.
 - `packPackage(files)` / `unpackPackage(bytes)`: the ZIP form of the entries
   (`mimetype` first and stored) and back, within the platform's ZIP limits.
 - `packageMimetype(files)`: the media type the `mimetype` entry names.
@@ -172,7 +230,14 @@ alignment stays as the second safety.
 ## CLI and MCP
 
 - `gladoffice convert in.docx out.gladdoc` (ZIP), `--folder` or an output path ending in `/`
-  for the folder form; `gladoffice convert in.gladdoc out.docx` (file or folder).
+  for the folder form; `gladoffice convert in.gladdoc out.docx` (file or folder). The output's
+  name is never written into the file (`name` above).
+- **A file of a newer minor is read-only for the CLI** (2026-11-25): `gladdoc check` and
+  `docs check` print the `newer-minor` warning (exit 0), `info` says `read_only: true`, `docs
+  read` and every conversion out of it work, and every write over it (`docs apply` in place,
+  `convert … --force` onto it, the MCP tools the same) is refused with the code `output_exists`
+  and "write a copy with --out <path> (Save As), or update GladOffice"; `--out` another path
+  writes the copy at minor 0.
 - `docs read` / `docs apply` and the MCP tools `docs_read`, `docs_apply`, `docs_check` and
   `convert` accept a `.gladdoc` file or folder; `docs apply` writes back in the same form,
   carrying ids.
@@ -203,6 +268,8 @@ Unit (`packages/gladdoc/tests`):
 `the ZIP and the folder form hold the same entries`,
 `an unknown field in document.json is refused with its path`,
 `a newer schema is refused`,
+`a minor newer than the reader's opens with unknown fields ignored, read-only`,
+`an unknown field at the reader's own minor stays an error, and a newer schema is refused`,
 `a file with conflict markers is refused with the file and line`,
 `the inline codec under 4,000 random paragraphs is exact or raw, never wrong`, and the
 corpus regressions (`tests/regressions.test.ts`). In `packages/cli/tests/gladdoc-merge.test.ts`, because
@@ -215,17 +282,39 @@ round-trips` (the external corpus at `tmp/office-corpus/`, its `MANIFEST.tsv`; n
 is absent; a table per feature flag; too slow for the unit run, so a fix it leads to gets a
 small synthetic test in `tests/regressions.test.ts`).
 
+Namespaces (`packages/gladdoc/tests/regressions.test.ts`, with the format review's hand-written
+file): `a root that declares only w gets r, and the hyperlink its relationship`, `every prefix
+the part uses is declared, from the table the reader knows`, `a prefix with no known namespace
+is an error that names it, for check and for decoding`, `a prefix the root declares itself is
+left as it is`.
+
+Schema (`packages/gladdoc/tests/schema.test.ts`, with Ajv): `the .gladdoc JSON Schema accepts
+the envelopes the writer makes and the minimal one`, `rejects what the reader refuses`, `a field
+of a newer minor is the one thing the schema rejects and the reader opens`; the published files
+`are published as the current schema and one pinned to its version, each with its own address`
+(`apps/web/tests/site-meta.test.ts`).
+
 Format page (`packages/gladdoc/tests/format-doc.test.ts`, as `.gladmusic`'s page is tested
 in its package): `docs/format/gladdoc.md`'s examples open with the real reader and its tables
-match the code.
+(including the namespace prefixes) match the code.
 
 Docs and shell: `a .gladdoc opens in Docs`, `Save As .gladdoc reopens the tab on the saved
 file`, `saving a .gladdoc carries the ids of the opened file`, `the .gladdoc codec is not in
 any first-open chunk`, `a .gladdoc folder opens and saves only changed files` (platform
 package-folder tests with an in-memory directory), `a folder save never writes into a
-folder that is not a package`, `a misnamed .gladdoc opens in Docs by its mimetype`.
+folder that is not a package`, `a misnamed .gladdoc opens in Docs by its mimetype`, `a text file
+given CRLF line ends by a checkout is left as it is, and one that changes keeps them`
+(`packages/platform/tests/package-folder.test.ts`), `a .gladdoc of a newer minor opens read-only
+with a notice`, `an unedited .gladdoc of a newer minor saves as a copy of this minor` and `a
+.gladdoc of this minor asks for no Save As` (`apps/docs/tests/native-web-entry.test.ts`),
+`an editor that reports save-as-first makes the first Save a Save As`, `a tab reopened after a
+cross-format Save As ignores save-as-first` (`apps/web/tests/workspace-save-as.test.ts`) and `an
+editor frame sends save-as-first to the shell` (`apps/web/tests/editor-runtime-save-as-first.test.ts`).
 
-CLI: `convert docx to gladdoc and back`, `convert to a gladdoc folder`, `docs read and apply
+CLI: `the name is never taken from the file or folder name: renaming changes no byte`, `a
+gladdoc of a newer minor opens read-only: check warns, info says so, no write goes over it`, `a
+folder a checkout gave CRLF line ends is read, left alone by a save that changes nothing, and
+keeps them`, `convert docx to gladdoc and back`, `convert to a gladdoc folder`, `docs read and apply
 accept a gladdoc file and folder`, `gladdoc check names a conflict marker`, `info describes a
 gladdoc file and folder`, `info says a gladdoc with a conflict marker does not verify`.
 

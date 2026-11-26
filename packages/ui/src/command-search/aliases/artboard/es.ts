@@ -111,4 +111,26 @@ export default {
   'panel.tab.layers':
     'panel de capas, orden de capas, lista de objetos, selección, ocultar capa, mostrar capa, bloquear capa',
   'panel.tab.comments': 'agregar comentario, dejar un comentario, revisión, conversación, notas',
+  'dialog.export.docx': 'word, docx, documento editable, exportar a Word',
+  'export.gif': 'gif, imagen animada, animación en bucle',
+  'export.gladoffice': 'glad, archivo de proyecto, diseño editable, archivo fuente',
+  'export.handouts': 'apuntes en Word, notas del orador, diapositivas con notas, docx',
+  'export.html': 'html, página web, sitio web, guardar como web',
+  'export.hyperframes': 'hyperframes, vídeo en HTML, composición HTML, vídeo programable',
+  'export.jpeg': 'jpg, jpeg, foto, imagen comprimida, reducir tamaño',
+  'export.pdf': 'pdf, documento para imprimir, varias páginas, acrobat',
+  'export.png': 'png, imagen fija, fondo transparente, guardar imagen',
+  'export.pptx': 'powerpoint, pptx, diapositivas, presentación editable',
+  'export.remotion': 'remotion, vídeo en React, proyecto de vídeo, composición React',
+  'export.svg': 'svg, dibujo vectorial, vector editable',
+  'export.video': 'mp4, webm, guardar vídeo, película, animación',
+  'file.bulk': 'crear en lote, generar variantes, hoja de cálculo, csv, combinar correspondencia',
+  'file.export': 'descargar, guardar en otro formato, convertir, publicar',
+  'file.print': 'imprimir, impresora, papel, guardar en PDF',
+  'file.resize': 'cambiar tamaño, dimensiones, tamaño del lienzo, relación de aspecto',
+  'file.saveAsTemplate': 'mis plantillas, reutilizar diseño, crear plantilla, guardar estilo',
+  'file.siteSettings':
+    'ajustes del sitio, título y descripción, imagen al compartir, favicon, idioma, seo',
+  'panel.status.stage':
+    'escenario continuo, modo escenario, fondo de diapositivas, objetos 3D, movimiento de cámara, camino en perspectiva, juego de plataformas',
 }

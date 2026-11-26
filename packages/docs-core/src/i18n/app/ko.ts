@@ -563,6 +563,8 @@ export const ko = {
   appDocsConversionFailed: '문서를 변환할 수 없습니다. 세부 정보: {details}',
   appDocsConverterBadOutput: '문서 변환기가 사용할 수 있는 {format} 파일을 반환하지 않았습니다.',
   appDocsGladdocInvalid: '이 GladOffice 문서를 읽을 수 없습니다. 세부 정보: {details}',
+  appDocsGladdocNewer:
+    '이 문서는 더 최신 버전의 GladOffice에서 만들어져 읽기 전용으로 열립니다. ‘다른 이름으로 저장’을 선택해 사본을 저장하세요.',
   appCopyErrorDetails: 'GitHub에 문제 보고',
   appExportNoPages: '페이지 미리 보기에 내보낼 페이지가 없습니다.',
   appDocsFileTooLarge: '파일이 너무 커서 열 수 없습니다(최대 {limit}MB).',

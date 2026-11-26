@@ -5,6 +5,7 @@ import {
   docxToGladdoc,
   GladdocError,
   gladdocToDocx,
+  hasNewerMinor,
   packGladdoc,
   unpackGladdoc,
 } from '@gladoffice/gladdoc'
@@ -19,10 +20,14 @@ function worded(error: unknown): unknown {
   )
 }
 
-/** The Word package a `.gladdoc` (its ZIP form) holds. */
-export function gladdocToDocxBytes(bytes: Uint8Array): Uint8Array {
+/**
+ * The Word package a `.gladdoc` (its ZIP form) holds. `newer`: a newer GladOffice made it
+ * (same schema, higher minor), so it opens read-only until Save As (docs/spec/shell.md).
+ */
+export function gladdocToDocxBytes(bytes: Uint8Array): { docx: Uint8Array; newer: boolean } {
   try {
-    return gladdocToDocx(unpackGladdoc(bytes))
+    const files = unpackGladdoc(bytes)
+    return { docx: gladdocToDocx(files), newer: hasNewerMinor(files) }
   } catch (error) {
     throw worded(error)
   }

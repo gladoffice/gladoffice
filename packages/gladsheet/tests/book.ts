@@ -120,7 +120,8 @@ export function orders(o: OrdersOptions = {}): Book {
   }
   const last = r - 1
   cells[`C${r + 1}`] = 'Total'
-  cells[`D${r + 1}`] = { v: `=SUM(D3:D${last})`, s: 2 }
+  // a row inserted before the first item moves the start of the range, as Excel rewrites it
+  cells[`D${r + 1}`] = { v: `=SUM(D${ins.has(1) ? 4 : 3}:D${last})`, s: 2 }
   const sheets: Book['sheets'] = [
     { name: 'Orders', cells },
     {

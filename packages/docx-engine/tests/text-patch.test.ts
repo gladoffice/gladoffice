@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { parseDocx, saveDocx, type SaveBlock } from '../src/index'
@@ -46,9 +48,15 @@ describe('patchParagraphTexts', () => {
     expect(out).toContain('&lt;A&amp;B&gt;')
   })
 
-  it('returns null when the paragraph count changes (caller falls back to a rebuild)', () => {
-    expect(patchParagraphTexts(COMMENT, '只剩一段')).toBeNull()
-    expect(patchParagraphTexts(COMMENT, '一\n二\n三')).toBeNull()
+  it('a changed paragraph count keeps the paragraphs it can match (docs-citation-fields.md)', () => {
+    // one paragraph left: the first, patched; the link paragraph goes
+    const one = patchParagraphTexts(COMMENT, '只剩一段')!
+    expect(one).toContain('<w:comment w:id="1" w:author="甲">')
+    expect(one).not.toContain('链接')
+    // a paragraph added after the link: both old paragraphs kept byte for byte
+    const three = patchParagraphTexts(COMMENT, '前缀红色加粗后缀\n链接\n三')!
+    expect(three).toContain(COMMENT.slice(COMMENT.indexOf('<w:p>'), COMMENT.indexOf('</w:comment>')))
+    expect(three).toContain('<w:t xml:space="preserve">三</w:t>')
   })
 
   it('treats the footnote first-paragraph self-reference space as an immutable prefix', () => {

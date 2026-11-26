@@ -104,4 +104,26 @@ export default {
     'ebenenliste, stapelreihenfolge, auswahlbereich, objekte ausblenden, objekte sperren',
   'panel.tab.comments':
     'kommentieren, neuen kommentar schreiben, feedback, besprechung, anmerkungen',
+  'dialog.export.docx': 'word, docx, word-dokument, bearbeitbares dokument',
+  'export.gif': 'gif, animiertes bild, endlosschleife, animation',
+  'export.gladoffice': 'glad, projektdatei, entwurfsdatei, bearbeitbares original',
+  'export.handouts': 'handzettel, folien mit notizen, vortragsnotizen, word, docx',
+  'export.html': 'html, webseite, website, internetseite',
+  'export.hyperframes': 'hyperframes, html-video, videokomposition, entwickler',
+  'export.jpeg': 'jpeg, jpg, foto, bild komprimieren, kleine bilddatei',
+  'export.pdf': 'pdf, druckdatei, mehrseitiges dokument, acrobat',
+  'export.png': 'png, bild, standbild, transparenter hintergrund',
+  'export.pptx': 'powerpoint, pptx, folien, präsentation',
+  'export.remotion': 'remotion, react, videoprojekt, entwickler',
+  'export.svg': 'svg, vektorgrafik, bearbeitbare zeichnung, vektordatei',
+  'export.video': 'video speichern, film exportieren, mp4, webm, animation',
+  'file.bulk': 'stapelerstellung, serienbrief, csv, varianten aus tabelle',
+  'file.export': 'exportieren, herunterladen, speichern unter, umwandeln, veröffentlichen',
+  'file.print': 'drucken, drucker, papier, als pdf drucken',
+  'file.resize': 'größe ändern, seitenformat, abmessungen, seitenverhältnis, arbeitsfläche',
+  'file.saveAsTemplate': 'als vorlage speichern, eigene vorlagen, design wiederverwenden',
+  'file.siteSettings':
+    'website-einstellungen, seitentitel, beschreibung, vorschaubild, favicon, sprache, seo',
+  'panel.status.stage':
+    'bühnenmodus, durchgehende bühne, kamerafahrt, szene hinter den folien, 3d-objekte, jump ’n’ run',
 }

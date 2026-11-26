@@ -56,4 +56,15 @@ export default {
   'zoom.level': 'zoomstufe, zoomfaktor, vergrößerung, 100%',
   'zoom.in': 'heranzoomen, ansicht vergrößern, größer anzeigen',
   'zoom.out': 'herauszoomen, ansicht verkleinern, kleiner anzeigen',
+  'music.barMenu.addBarAfter': 'takt danach einfügen, neuer takt rechts, takt anhängen',
+  'music.barMenu.addBarBefore': 'takt davor einfügen, neuer takt links, takt voranstellen',
+  'music.barMenu.duplicateBar': 'takt duplizieren, takt kopieren, takt wiederholen',
+  'music.barMenu.editChord': 'akkord ändern, akkordsymbol bearbeiten, akkordbezeichnung',
+  'music.barMenu.pasteAsNewBars':
+    'kopierte takte einfügen, als neue takte einsetzen, zwischenablage',
+  'music.panelSheet': 'songeinstellungen, spuren, mischpult, mixer',
+  'music.track.mute': 'spur stummschalten, spur ausschalten, mute',
+  'music.track.settings':
+    'spureinstellungen, instrument, lautstärke, panorama, balance, hall, effekte',
+  'music.track.solo': 'nur diese spur hören, spur solo, spur isolieren',
 }

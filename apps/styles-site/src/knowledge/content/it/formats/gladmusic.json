@@ -38,7 +38,7 @@
           "text": "Titolo, compositore, tempo, tonalità e indicazione di tempo."
         },
         {
-          "text": "Sezioni di battute e ordine di esecuzione, così un ritornello può essere scritto una volta e suonato più volte."
+          "text": "Le battute sono raggruppate in sezioni con un ordine di esecuzione: puoi scrivere il ritornello una volta e suonarlo più volte. Ogni battuta contiene le note di tutte le tracce che vi suonano. Se una persona aggiunge una battuta e un’altra aggiunge una traccia, git unisce le modifiche in un file che puoi aprire normalmente."
         },
         {
           "text": "Tracce di note e tracce di accompagnamento (Pad, Arpeggio, Linea di basso, Batteria) che suonano in base alle sigle degli accordi."
@@ -127,7 +127,7 @@
     },
     {
       "q": "Una vecchia versione di GladOffice aprirà il mio file?",
-      "a": "Ogni file indica la versione del formato che usa. Se un’app non riconosce la versione, rifiuta il file e segnala che la versione non è supportata, invece di aprirlo in modo errato."
+      "a": "Ogni file indica la versione del formato che usa. Se la versione principale è più recente, il file non si apre e un messaggio invita ad aggiornare GladOffice. Se è più recente solo la versione secondaria, il file si apre in sola lettura, senza gli elementi che la vecchia app non riconosce. Per modificarlo, salva una copia con «Salva con nome». Così non rischi di sovrascrivere l’originale perdendo dati."
     }
   ],
   "related": [

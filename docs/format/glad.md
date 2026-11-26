@@ -265,8 +265,6 @@ times its minified size).
 | `sections`    | no | a deck's sections, in order: `{id, name, start}` (`start` is the page id of its first slide) |
 | `stage`       | no | a deck's continuous stage: its `kind` (`strip`, `model` or `road`), its `stops` keyed by page id, its items and settings; an unknown kind drops it ([docs/spec/slides-stage.md](../spec/slides-stage.md), 1) |
 | `theme`       | no | a deck's theme: `colors` (the twelve PowerPoint slots `dk1` … `folHlink` as `#rrggbb`) and `fonts` (`major`, `minor`) |
-| `defaultShape`| no | the look new shapes take: `fill`, `stroke`, `strokeWidth`, `strokeStyle`, `shadow` |
-| `guides`      | no | ruler guides: `{orient: "v" \| "h", pos}` |
 | `customShows` | no | named runs of slides: `{id, name, pages}` (page ids) |
 | `audio`       | no | a video's sound clips, any number (Animation and time, below) |
 | `captions`    | no | a video's captions, at most 2000 cues (below) |

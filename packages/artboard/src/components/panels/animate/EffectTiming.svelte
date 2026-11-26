@@ -49,6 +49,7 @@
     <NumberField
       width={48}
       label={t('Duration')}
+      command="panel.animate.effect.Duration"
       suffix="ms"
       min={1}
       max={20000}
@@ -60,6 +61,7 @@
   <NumberField
     width={48}
     label={t('Delay')}
+    command="panel.animate.effect.Delay"
     suffix="ms"
     min={0}
     max={10000}
@@ -69,7 +71,7 @@
   />
 </div>
 {#if (anim.trigger === 'auto' || anim.trigger === 'click') && (sounds || anim.sound)}
-  <SoundPicker value={anim.sound} onChange={onSound} />
+  <SoundPicker value={anim.sound} onChange={onSound} command="panel.animate.effect" />
 {/if}
 {#if paramRow?.params?.length}
   {#await motion then m}
@@ -82,7 +84,7 @@
     />
   {/await}
 {/if}
-<button type="button" onclick={onPreview} class="preview">
+<button type="button" onclick={onPreview} data-command="panel.animate.Preview" class="preview">
   <Icon icon={Play} size={13} />
   {t('Preview')}
 </button>

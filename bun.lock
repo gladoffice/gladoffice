@@ -662,6 +662,7 @@
         "@gladoffice/zip-gate": "*",
         "@modelcontextprotocol/sdk": "1.32.2",
         "@tiptap/core": "3.31.0",
+        "@tiptap/pm": "3.31.0",
         "@types/node": "^24.10.1",
         "esbuild": "^0.25.12",
         "fflate": "0.8.3",
@@ -835,6 +836,7 @@
       "devDependencies": {
         "@gladoffice/docs-core": "*",
         "@gladoffice/docx-engine": "*",
+        "ajv": "8.20.0",
         "fflate": "^0.8.3",
         "typescript": "^5.9.3",
         "vitest": "^4.1.12",
@@ -861,6 +863,7 @@
         "@gladoffice/platform": "*",
       },
       "devDependencies": {
+        "ajv": "8.20.0",
         "fflate": "^0.8.3",
         "typescript": "^5.9.3",
         "vitest": "^4.1.12",

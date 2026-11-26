@@ -32,7 +32,7 @@ import {
   positionDecl,
   textEffectDecls,
 } from './text-effects'
-import { symbolGlyph, symbolPuaChar } from '@gladoffice/docx-engine'
+import { CITATION_FIELD_RE, symbolGlyph, symbolPuaChar } from '@gladoffice/docx-engine'
 import { symbolFontCovers } from '../font-check'
 
 /**
@@ -415,12 +415,15 @@ export const InstrFieldMark = Mark.create({
   addAttributes() {
     // beginXml: preserved w:fldChar begin run (form-field ffData) for verbatim write-back
     // fieldId/fieldPart are runtime-only and keep cross-paragraph Zotero fields addressable.
+    // code: a citation field's code as read (EndNote's EN.CITE.DATA record...), written back
+    // as it was; rendered so a copy pasted in the editor keeps it
     return {
       instr: { default: '' },
       beginXml: { default: null },
       dirty: { default: false },
       fieldId: { default: null, rendered: false },
       fieldPart: { default: null, rendered: false },
+      code: { default: null },
     }
   },
   parseHTML() {
@@ -428,9 +431,7 @@ export const InstrFieldMark = Mark.create({
   },
   renderHTML({ mark }) {
     const instruction = String(mark.attrs.instr)
-    const zoteroClass = /^\s*(?:ADDIN\s+)?(?:ZOTERO_|CSL_)/i.test(instruction)
-      ? ' zotero-ref-field'
-      : ''
+    const zoteroClass = CITATION_FIELD_RE.test(instruction) ? ' zotero-ref-field' : ''
     return [
       'span',
       {

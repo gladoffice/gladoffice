@@ -1321,1397 +1321,1170 @@
    "description": "满怀向往的钢琴主题经小提琴独奏和竖琴逐层铺展，达到全乐团齐奏的高潮，再落入温暖的大调。",
    "source": "4f109c450cb0"
   },
+  "cinematic-o1": {
+   "name": "温室向光",
+   "description": "弦乐渐强，竖琴与定音鼓相伴，明亮的圆号主题节节攀升，为新品亮相、视频和游戏增添昂扬气息。",
+   "source": "dfade44ddb28"
+  },
   "classical-adam-o-holy-night": {
    "name": "圣善夜（Cantique de Noël）",
-   "description": "圣善夜，为人声与钢琴而作；完整单曲；来源：Ed. Léon Grus；Mutopia Mutopia-2005/12/09-640；人声与钢琴（公有领域）。",
-   "source": "25e23518b008",
-   "nameSource": "7e5dcfde42dd"
+   "description": "亚当的这首圣诞颂歌由钢琴独奏，以明快流畅的步调在C大调中展开。适合为节日幻灯片和节庆聚会配乐。",
+   "source": "04076c1801b5"
   },
   "classical-bach-air": {
-   "name": "G弦上的咏叹调 — 第3号管弦乐组曲，BWV1068：第2乐章",
-   "description": "第3号管弦乐组曲，BWV1068，第2乐章咏叹调（G弦上的咏叹调），为弦乐与通奏低音而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–19小节（共19小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 4013426；Orchestal Suite no. 3 II. Aria Johann Sebastian Bach；原始压缩包路径mxl/1/54/QmbyR9Gxk1jZ4mXd5dqdZhjUzYNq7HgA82EhEeG7YLeqao.mxl；源文件小节序号1–19（共19小节）（CC0）。",
-   "source": "026f29a19a4b",
-   "nameSource": "905a4d924003"
+   "name": "G弦上的咏叹调 — 第3号管弦乐组曲，BWV 1068，第2乐章",
+   "description": "这首选自管弦乐组曲的D大调咏叹调由小提琴、中提琴和大提琴合奏。节拍极缓，音色宁静明朗，适合为幻灯片配乐，也适合长时间学习时聆听。",
+   "source": "c018b56baff3"
   },
   "classical-bach-brandenburg-3-1": {
-   "name": "第3号勃兰登堡协奏曲，BWV1048：第1乐章",
-   "description": "第3号勃兰登堡协奏曲，BWV1048：第1乐章，为弦乐与通奏低音而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–137小节（共223小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 3508116；Bwv1048: Brandenburg Concerto III in G major - all strings version；原始压缩包路径mxl/8/19/QmQfigGcf1JGd3nyj9CpqNPM3pPgQcfac4e8B1KRYu1Yx7.mxl；源文件小节序号1–137（共223小节）（CC0）。",
-   "source": "4598f6027f97",
-   "nameSource": "7a17d33f9dec"
+   "name": "第3号勃兰登堡协奏曲，BWV 1048，第1乐章",
+   "description": "协奏曲的首乐章以G大调写成，由小提琴、中提琴、大提琴和低音提琴合奏。明快的二拍子让视频片头更有动感。",
+   "source": "87c967daeb36"
   },
   "classical-bach-brandenburg-5": {
-   "name": "第5号勃兰登堡协奏曲，BWV1050：第1乐章",
-   "description": "第5号勃兰登堡协奏曲，BWV1050：第1乐章快板，为长笛、小提琴、羽管键琴、弦乐与通奏低音而作；来源：PDMX单曲5859127（CC0）。",
-   "source": "521e7381266e",
-   "nameSource": "f5f7c94ce849"
+   "name": "第5号勃兰登堡协奏曲，BWV 1050，第1乐章",
+   "description": "这首明快的D大调协奏曲一开场，长笛和大键琴便与弦乐合奏。这段流畅的Allegro长九分多钟，适合为较长的视频或活动配乐。",
+   "source": "6a98bf11d72a"
   },
   "classical-bach-cello-suite-1": {
-   "name": "第1号无伴奏大提琴组曲，BWV1007：第1乐章前奏曲",
-   "description": "第1号无伴奏大提琴组曲，BWV1007：第1乐章前奏曲，为大提琴而作；采用bwv1007.mid；来源：Schirmer，1916；Mutopia Mutopia-2018/01/19-517；大提琴；MIDI文件bwv1007.mid；转换时在每个乐谱音乐表达式前加上\\unfoldRepeats；源音符文本未更改（公有领域）。",
-   "source": "501118754051",
-   "nameSource": "f155cfb43eff"
+   "name": "第1号无伴奏大提琴组曲，BWV 1007，第1乐章前奏曲",
+   "description": "大提琴独奏的G大调前奏曲以流畅的中速为组曲开篇。明快的琴声适合做幻灯片或学习时的背景配乐。",
+   "source": "d38223c9e593"
   },
   "classical-bach-cello-suite-3": {
-   "name": "第3号无伴奏大提琴组曲，BWV1009：第1乐章前奏曲",
-   "description": "第3号无伴奏大提琴组曲，BWV1009：第1乐章前奏曲，为大提琴而作；采用cellosuite3.mid；来源：Bach Gesellschaft；Mutopia Mutopia-2018/01/29-890；大提琴；MIDI文件cellosuite3.mid；转换时在每个乐谱音乐表达式前加上\\unfoldRepeats；源音符文本未更改（公有领域）。",
-   "source": "4f50055d6ac9",
-   "nameSource": "7a8223bfba38"
+   "name": "第3号无伴奏大提琴组曲，BWV 1009，第1乐章前奏曲",
+   "description": "这部C大调组曲以轻快的大提琴独奏前奏曲开篇。活泼的三拍子为游戏或视频带来富有活力的开场。",
+   "source": "9eeb952d168d"
   },
   "classical-bach-chaconne": {
-   "name": "恰空 — 第2号无伴奏小提琴组曲，BWV1004",
-   "description": "第2号无伴奏小提琴组曲，BWV1004：恰空，为小提琴独奏而作；第5乐章恰空；来源：PDMX单曲5495876（CC0）。",
-   "source": "0d2b1757897f",
-   "nameSource": "6bb7594e0a17"
+   "name": "恰空舞曲 — 第2号无伴奏小提琴组曲，BWV 1004",
+   "description": "这首D小调恰空舞曲由小提琴独奏，以缓慢的三拍子展开。乐曲长近十三分钟，适合为视频中较长的沉思片段配乐，也可在学习时聆听。",
+   "source": "240701cb8060"
   },
   "classical-bach-concerto-d-minor": {
-   "name": "D小调羽管键琴协奏曲，BWV1052：第1乐章",
-   "description": "羽管键琴协奏曲，BWV1052：第1乐章快板，为羽管键琴、弦乐与通奏低音而作；来源：PDMX单曲5994893（CC0）。",
-   "source": "04973d19a990",
-   "nameSource": "c6e2004073e9"
+   "name": "D小调大键琴协奏曲，BWV 1052，第1乐章",
+   "description": "大键琴与弦乐以流畅的二二拍Allegro为这首D小调协奏曲开篇。平稳向前的律动适合游戏中引人沉思的场景。",
+   "source": "089fee5e9b93"
   },
   "classical-bach-double-violin-1": {
-   "name": "双小提琴协奏曲，BWV1043：第1乐章活泼的快板",
-   "description": "双小提琴协奏曲，BWV1043：第1乐章活泼的快板，为2把小提琴、弦乐与通奏低音而作；来源：Bach Gesellschaft zu Leipzig，1874；Mutopia-2015/09/02-3；双小提琴与弦乐队：2把小提琴、中提琴、大提琴（公有领域）。",
-   "source": "11ed6605e264",
-   "nameSource": "8c695e0232d4"
+   "name": "双小提琴协奏曲，BWV 1043，第1乐章Vivace",
+   "description": "在这首D小调协奏曲的首乐章中，两把独奏小提琴共同领奏，中提琴与大提琴相伴。这段流畅的Vivace能为引人深思的动画增添动感。",
+   "source": "00f70da48ff0"
   },
   "classical-bach-double-violin-2": {
-   "name": "双小提琴协奏曲，BWV1043：第2乐章不太慢的广板",
-   "description": "双小提琴协奏曲，BWV1043：第2乐章不太慢的广板，为2把小提琴、弦乐与通奏低音而作；采用score-1.mid；来源：Bach Gesellschaft zu Leipzig，1874；Mutopia Mutopia-2015/09/02-3；双小提琴与弦乐队：2把小提琴、中提琴、大提琴；MIDI文件score-1.mid（公有领域）。",
-   "source": "436b5b3874e7",
-   "nameSource": "8cd0352680b9"
+   "name": "双小提琴协奏曲，BWV 1043，第2乐章Largo ma non tanto",
+   "description": "两把独奏小提琴与中提琴、大提琴合奏，赋予这段缓慢的协奏曲乐章明快的F大调色彩。轻柔的12/8拍微微摇曳，适合为幻灯片或活动营造平静的氛围。",
+   "source": "656a1496e360"
   },
   "classical-bach-french-suite-gigue": {
-   "name": "第5号法国组曲，BWV816：第7曲吉格舞曲",
-   "description": "第5号法国组曲，BWV816：吉格舞曲，为羽管键琴而作；第7乐章吉格舞曲；来源：PDMX单曲130203（CC0）。",
-   "source": "ffedeac424c0",
-   "nameSource": "8d88d98671dc"
+   "name": "第5号法国组曲，BWV 816，第7曲吉格舞曲",
+   "description": "大键琴独奏的G大调吉格舞曲带着轻盈起伏的6/8拍。明快的舞曲节奏适合动画，也能为游戏场景增添动感。",
+   "source": "c092bc798688"
   },
   "classical-bach-goldberg-aria": {
-   "name": "哥德堡变奏曲，BWV988：咏叹调",
-   "description": "哥德堡变奏曲，BWV988：咏叹调，为羽管键琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–32小节（共32小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 15911；Aria；原始压缩包路径mxl/16/36/QmYpM523edZUV5ZBdpHhot2ffTYd9BCEKDetKW8cFC89sw.mxl；源文件小节序号1–32（共32小节）（CC0）。",
-   "source": "418efac7d361",
-   "nameSource": "9365c6d9f84c"
+   "name": "哥德堡变奏曲，BWV 988 — 咏叹调",
+   "description": "《哥德堡变奏曲》的这首G大调咏叹调由钢琴独奏，三拍子轻柔起伏。平静明朗的琴声适合学习或冥想。",
+   "source": "1c2f5158050f"
   },
   "classical-bach-invention-1": {
-   "name": "C大调第1号二部创意曲，BWV772",
-   "description": "C大调第1号二部创意曲，BWV772，为键盘乐器而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–22小节（共22小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5390729；Johann Sebastian Bach - Invención n.º 1；原始压缩包路径mxl/8/13/QmQcwH92jceTmK4gKB3RigzBUh3mzz8vyVdH9jb36sC4Ko.mxl；源文件小节序号1–22（共22小节）（CC0）。",
-   "source": "b9a83aefbb7b",
-   "nameSource": "a1be3de2d091"
+   "name": "C大调第1号二部创意曲，BWV 772",
+   "description": "这首短小的C大调大键琴创意曲中，两条流畅的旋律线相互交织。节拍明快均匀，适合动画短片或幻灯片。",
+   "source": "7bd7b93af69d"
   },
   "classical-bach-invention-13": {
-   "name": "A小调第13号创意曲，BWV784",
-   "description": "A小调第13号创意曲，BWV784，为羽管键琴而作；来源：PDMX单曲125471（公有领域）。",
-   "source": "02a613ca3b71",
-   "nameSource": "7a6059bbe52e"
+   "name": "A小调第13号二部创意曲，BWV 784",
+   "description": "这首A小调创意曲由大键琴独奏，舒缓流畅。琴声引人沉思，适合学习时聆听，也能为游戏中安静的片刻配乐。",
+   "source": "0904638a2f13"
   },
   "classical-bach-invention-4": {
-   "name": "D小调第4号创意曲，BWV775",
-   "description": "D小调第4号创意曲，BWV775，为羽管键琴而作；来源：PDMX单曲158775（公有领域）。",
-   "source": "4e0979818f15",
-   "nameSource": "dd0611701071"
+   "name": "D小调第4号二部创意曲，BWV 775",
+   "description": "这首短小的D小调大键琴创意曲随3/8拍轻盈起伏。用在动画或视频短片中，能营造引人沉思的氛围。",
+   "source": "4958444e5dc2"
   },
   "classical-bach-invention-8": {
-   "name": "F大调第8号二部创意曲，BWV779",
-   "description": "F大调第8号二部创意曲，BWV779，为键盘乐器而作；完整单曲；来源：Bach-Gesellschaft；Mutopia Mutopia-2008/06/15-61；羽管键琴与钢琴（公有领域）。",
-   "source": "2bc1af4b8a9e",
-   "nameSource": "dbca0c206f75"
+   "name": "F大调第8号二部创意曲，BWV 779",
+   "description": "钢琴独奏的两个声部在这首明快的F大调创意曲中并行。流畅的三拍子适合儿童视频和游戏。",
+   "source": "cd16a8448b63"
   },
   "classical-bach-little-fugue": {
-   "name": "小赋格 — G小调赋格，BWV578",
-   "description": "G小调小赋格，BWV578，为管风琴而作；完整赋格；来源：PDMX单曲4793595（CC0）。",
-   "source": "b48837853504",
-   "nameSource": "cd3cc6e6429e"
+   "name": "小赋格 — G小调赋格曲，BWV 578",
+   "description": "这首G小调风琴赋格曲中，各声部从容交织。琴声引人沉思，适合安静学习，也适合游戏中静静思索的一幕。",
+   "source": "1a79b0acf87a"
   },
   "classical-bach-passacaglia": {
-   "name": "C小调帕萨卡利亚与赋格，BWV582",
-   "description": "C小调帕萨卡利亚与赋格，BWV582，为管风琴而作；完整作品；来源：PDMX单曲4820047（CC0）。",
-   "source": "73a328054843",
-   "nameSource": "06e530399de6"
+   "name": "C小调帕萨卡利亚舞曲与赋格曲，BWV 582",
+   "description": "C小调帕萨卡利亚舞曲之后接入赋格曲，两段均由风琴独奏。乐曲从容展开，时长近十三分钟，适合为视频中较长的沉思场景配乐。",
+   "source": "11282404d3d0"
   },
   "classical-bach-prelude-cello-2": {
-   "name": "第2号无伴奏大提琴组曲，BWV1008：第1乐章前奏曲",
-   "description": "第2号无伴奏大提琴组曲，BWV1008：第1乐章前奏曲，为大提琴独奏而作；来源：PDMX单曲4430776（CC0）。",
-   "source": "327def18d584",
-   "nameSource": "d9ba58da8611"
+   "name": "第2号无伴奏大提琴组曲，BWV 1008，第1乐章前奏曲",
+   "description": "大提琴独奏以一首缓慢的三拍子前奏曲为这部D小调组曲开篇。沉思的意境适合视频的收尾画面。",
+   "source": "eb106a4e2549"
   },
   "classical-bach-sheep-safely-graze": {
-   "name": "羊儿可以安心吃草 — 康塔塔，BWV208：第9曲",
-   "description": "狩猎康塔塔，BWV208：第9曲羊儿可以安心吃草，为女高音、竖笛与通奏低音而作；完整保留BWV208第9曲的源MIDI，配器为2支长笛、女高音与通奏低音，未手动更改音符或反复；来源：Breitkopf & Härtel，1881；Mutopia Mutopia-2011/10/25-1794；2支长笛、女高音与通奏低音（公有领域）。",
-   "source": "a07c7776f699",
-   "nameSource": "b7bc2dd52207"
+   "name": "羊儿可以安心吃草 — 狩猎康塔塔，BWV 208，第9曲",
+   "description": "在《狩猎康塔塔》的这个降B大调乐章中，长笛、大键琴与合唱彼此呼应。节拍舒缓，音色明朗，适合为冥想或活动营造宁静的氛围。",
+   "source": "c6e7da797fc3"
   },
   "classical-bach-toccata-dminor": {
-   "name": "D小调托卡塔与赋格，BWV565：托卡塔",
-   "description": "D小调托卡塔与赋格，BWV565：托卡塔，为管风琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–29小节（共143小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5640206；J S Bach Toccata and Fugue in D Minor BWV 565；原始压缩包路径mxl/0/30/QmaLUdodH3JBhTCD8xKUGwsJ4QKEfDYb5oo4iUahe4m23Z.mxl；源文件小节序号1–29（共143小节）（CC0）。",
-   "source": "511f9be7e51e",
-   "nameSource": "af0dffb70d87"
+   "name": "D小调托卡塔与赋格曲，BWV 565 — 托卡塔",
+   "description": "开篇的托卡塔由风琴独奏，在D小调中从容展开。沉思的氛围为游戏片头或预告片定下基调。",
+   "source": "c9807c0e861d"
   },
   "classical-bach-violin-partita-3": {
-   "name": "第3号无伴奏小提琴组曲，BWV1006：第1乐章前奏曲",
-   "description": "第3号无伴奏小提琴组曲，BWV1006：第1乐章前奏曲，为小提琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–138小节（共404小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5654326；Solo Violin Partita No. 3 in E Major - J. S. Bach BWV 1006；原始压缩包路径mxl/8/20/QmQFpmt7hVyjSY1HFD1KS3yAGhPmFmZSNcvQmtA4D67vDb.mxl；源文件小节序号1–138（共404小节）（CC0）。",
-   "source": "699074daf3b1",
-   "nameSource": "3f0b8c033b1e"
+   "name": "第3号无伴奏小提琴组曲，BWV 1006，第1乐章前奏曲",
+   "description": "小提琴独奏以一首快速的E大调三拍子前奏曲为组曲开篇。琴声明快而富有活力，适合游戏或动画视频的片头。",
+   "source": "435e5e25c63c"
   },
   "classical-bach-wtc1-prelude-1": {
-   "name": "C大调前奏曲 — 平均律钢琴曲集第1卷，BWV846",
-   "description": "平均律钢琴曲集第1卷：C大调前奏曲，BWV846，为键盘乐器而作；完整单曲；来源：版本不详；Mutopia Mutopia-2011/09/12-5；羽管键琴与钢琴（公有领域）。",
-   "source": "d9a94bb865d2",
-   "nameSource": "06a9bf952154"
+   "name": "C大调前奏曲 — 平均律钢琴曲集第1卷，BWV 846",
+   "description": "柔和的节拍贯穿这首C大调钢琴独奏前奏曲。平静明朗的琴声适合做学习或冥想时的背景配乐，不会喧宾夺主。",
+   "source": "3e1b574f5d3b"
   },
   "classical-bach-wtc1-prelude-2": {
-   "name": "C小调前奏曲 — 平均律钢琴曲集第1卷，BWV847",
-   "description": "平均律钢琴曲集第1卷：C小调前奏曲，BWV847，为键盘乐器而作；完整单曲；来源：Breitkopf & Hartel，1866；Mutopia Mutopia-2006/07/02-550；羽管键琴与钢琴（公有领域）。",
-   "source": "76ecd70d3d82",
-   "nameSource": "7772c3713b80"
+   "name": "C小调前奏曲 — 平均律钢琴曲集第1卷，BWV 847",
+   "description": "轻快的四拍子推动这首C小调钢琴独奏前奏曲向前发展。乐曲充满活力，色调偏暗，适合节奏紧凑的动画或游戏预告片。",
+   "source": "081986b4771c"
   },
   "classical-bach-wtc1-prelude-6": {
-   "name": "D小调前奏曲 — 平均律钢琴曲集第1卷，BWV851",
-   "description": "平均律钢琴曲集第1卷：D小调前奏曲，BWV851，为键盘乐器而作；完整单曲；来源：Breitkopf & Hartel，1866；Mutopia Mutopia-2006/07/02-538；羽管键琴与钢琴（公有领域）。",
-   "source": "e5647789b513",
-   "nameSource": "1590ea392fa8"
+   "name": "D小调前奏曲 — 平均律钢琴曲集第1卷，BWV 851",
+   "description": "巴赫的这首D小调钢琴独奏前奏曲短小而从容。平静、引人沉思的琴声适合学习，也适合动画中的安静场景。",
+   "source": "091546066ca0"
   },
   "classical-beethoven-appassionata-1": {
-   "name": "热情奏鸣曲 — 第23号钢琴奏鸣曲，作品57：第1乐章",
-   "description": "第23号钢琴奏鸣曲（热情），作品57：第1乐章，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–268小节（共742小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 3542271；Piano Sonata No.23（L.v.Beethoven Op.57）；原始压缩包路径mxl/17/20/QmZFLf5bdHQkpcHu9U8VLs88MC6uJaN8MLwU3GKj77ySgb.mxl；源文件小节序号1–268（共742小节）（CC0）。",
-   "source": "2cd6e7cd7306",
-   "nameSource": "1a71d6affe99"
+   "name": "热情奏鸣曲 — 第23号钢琴奏鸣曲，作品57，第1乐章",
+   "description": "快速的12/8拍推动着这部F小调钢琴奏鸣曲的首乐章。它能为引人沉思的游戏场景或预告片增添紧迫感。",
+   "source": "bd8ae3eb8930"
   },
   "classical-beethoven-egmont": {
    "name": "埃格蒙特序曲，作品84",
-   "description": "埃格蒙特，作品84：序曲，为管弦乐队而作；完整单曲；来源：Breitkopf and Hartel；Mutopia Mutopia-2015/09/03-547；管弦乐队：长笛、双簧管、单簧管、大管、圆号、小号、定音鼓、小提琴、中提琴、大提琴与低音提琴（公有领域）。",
-   "source": "70415989b4d3",
-   "nameSource": "9fc9a0c57cf7"
+   "description": "弦乐、木管、圆号和定音鼓使这首F小调管弦乐序曲的音响开阔。轻快的三拍子为预告片或视频片头增添推进感。",
+   "source": "29279611a654"
   },
   "classical-beethoven-emperor-2": {
-   "name": "皇帝协奏曲 — 第5号钢琴协奏曲，作品73：第2乐章",
-   "description": "第5号钢琴协奏曲（皇帝），作品73：第2乐章，为钢琴与管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–83小节（共83小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 4205196；Beethoven - Piano Concerto No. 5 in E-flat Major Op. 73 Emperor: II；原始压缩包路径mxl/9/5/QmR6ezJ8wcD8QLcuDF5AEDvWEgo8ZPsvLXyz2utomZQntc.mxl；源文件小节序号1–83（共83小节）（CC0）。",
-   "source": "ee53efb7292c",
-   "nameSource": "ebd92234114f"
+   "name": "皇帝协奏曲 — 第5号钢琴协奏曲，作品73，第2乐章",
+   "description": "在协奏曲这段缓慢的B大调乐章中，钢琴与弦乐、长笛、单簧管和圆号合奏。明朗安宁的乐声适合做冥想或学习时的轻柔背景配乐。",
+   "source": "edd9361c4c48"
   },
   "classical-beethoven-farewell": {
-   "name": "告别奏鸣曲 — 第26号钢琴奏鸣曲，作品81a：第1乐章",
-   "description": "第26号钢琴奏鸣曲（告别），作品81a：第1乐章告别，为钢琴而作；来源：PDMX单曲2367891（公有领域）。",
-   "source": "a93f27c70377",
-   "nameSource": "23e1c82a6400"
+   "name": "告别奏鸣曲 — 第26号钢琴奏鸣曲，作品81a，第1乐章",
+   "description": "奏鸣曲一开场，独奏钢琴就踏着快速的二拍子活泼向前。明快的降E大调适合充满活力的游戏场景或视频片尾。",
+   "source": "06733840ca68"
   },
   "classical-beethoven-fur-elise": {
-   "name": "致爱丽丝，WoO59",
-   "description": "致爱丽丝，WoO59，为钢琴而作；完整单曲；来源：Breitkopf & Härtel，1888；Mutopia Mutopia-2015/08/18-931；钢琴；转换时在每个乐谱音乐表达式前加上\\unfoldRepeats；源音符文本未更改（公有领域）。",
-   "source": "a68e5ea83c7f",
-   "nameSource": "79bae07264cf"
+   "name": "致爱丽丝，WoO 59",
+   "description": "这是一首柔和的A小调钢琴独奏小品，3/8拍轻盈起伏。引人沉思的琴声适合安静学习，也适合为幻灯片配乐。",
+   "source": "1ebffd2fe909"
   },
   "classical-beethoven-moonlight-1": {
-   "name": "月光奏鸣曲 — 第14号钢琴奏鸣曲，作品27之2：第1乐章",
-   "description": "第14号钢琴奏鸣曲（月光），作品27之2：第1乐章，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–69小节（共69小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 1639956；Sonata No.14 Moonlight Beethoven；源谱全部69小节；统一速度为每分钟54拍；mxl/12/36/QmUpwoWPt5QUso95Nt8icKKmm1VQjYUJdbP1QxWQCSX4mL.mxl（公有领域）。",
-   "source": "2ee5811971ed",
-   "nameSource": "f99093582338"
+   "name": "月光奏鸣曲 — 第14号钢琴奏鸣曲，作品27之2，第1乐章",
+   "description": "这部升C小调钢琴奏鸣曲的首乐章舒缓从容。缓慢的节拍与沉思的氛围不扰人学习，也能让视频安静收尾。",
+   "source": "64c99edfca65"
   },
   "classical-beethoven-moonlight-3": {
-   "name": "月光奏鸣曲 — 第14号钢琴奏鸣曲，作品27之2：第3乐章",
-   "description": "第14号钢琴奏鸣曲（月光），作品27之2：第3乐章，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–202小节（共202小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5221671；3rd Mov. Op.27 No.2 Sonate No.14 Moonlight Beethoven；原始压缩包路径mxl/3/7/Qmd8nfVoRXZckQi5XMygRbKDmLRSa4PZif38hSyGCFif7X.mxl；源文件小节序号1–202（共202小节）（CC0）。",
-   "source": "703316ad1f6f",
-   "nameSource": "9528199a7945"
+   "name": "月光奏鸣曲 — 第14号钢琴奏鸣曲，作品27之2，第3乐章",
+   "description": "钢琴独奏飞快地奏出这部升C小调奏鸣曲的第三乐章。急切的步调与严肃的气氛适合节奏紧凑的动画或游戏预告片。",
+   "source": "8beea73495de"
   },
   "classical-beethoven-pathetique-1": {
-   "name": "悲怆奏鸣曲 — 第8号钢琴奏鸣曲，作品13：第1乐章",
-   "description": "第8号钢琴奏鸣曲（悲怆），作品13：第1乐章，为钢琴而作；完整单曲；来源：G. Schirmer1894年版与Berners1908年版；Mutopia Mutopia-2009/09/13-299；钢琴（公有领域）。",
-   "source": "f8ab9f10ebce",
-   "nameSource": "bdb5cdead768"
+   "name": "悲怆奏鸣曲 — 第8号钢琴奏鸣曲，作品13，第1乐章",
+   "description": "这部C小调奏鸣曲的首乐章由钢琴独奏，气氛暗沉，却有强烈的推进感。适合富有戏剧性的预告片或游戏场景。",
+   "source": "9a96e2bb2f8b"
   },
   "classical-beethoven-pathetique-2": {
-   "name": "悲怆奏鸣曲 — 第8号钢琴奏鸣曲，作品13：第2乐章",
-   "description": "第8号钢琴奏鸣曲（悲怆），作品13：第2乐章，为钢琴而作；完整单曲；来源：Berners，1908（编者A. Winterberger）；Peters，1910；Mutopia Mutopia-2011/10/25-295；钢琴（公有领域）。",
-   "source": "a8715fa17af5",
-   "nameSource": "c04f59954faa"
+   "name": "悲怆奏鸣曲 — 第8号钢琴奏鸣曲，作品13，第2乐章",
+   "description": "第二乐章由钢琴独奏，温柔的降A大调旋律随缓慢的二拍子展开。适合为活动或幻灯片营造平静的氛围。",
+   "source": "83c4ce993f4a"
   },
   "classical-beethoven-pathetique-rondo": {
-   "name": "悲怆奏鸣曲 — 第8号钢琴奏鸣曲，作品13：第3乐章回旋曲",
-   "description": "第8号钢琴奏鸣曲，作品13：第3乐章回旋曲，为钢琴而作；来源：Berners，1908（编者A. Winterberger）；Mutopia-2013/01/08-296；钢琴（公有领域）。",
-   "source": "2d1ed25ebddc",
-   "nameSource": "bc606bd896ce"
+   "name": "悲怆奏鸣曲 — 第8号钢琴奏鸣曲，作品13，第3乐章回旋曲",
+   "description": "在这首轻快的C小调钢琴回旋曲中，听者可以循着反复出现的主题一路听下去。紧凑的节拍适合动画和游戏。",
+   "source": "85d730b8bc04"
   },
   "classical-beethoven-sonata-1": {
-   "name": "第1号钢琴奏鸣曲，作品2之1：第1乐章快板",
-   "description": "第1号钢琴奏鸣曲，作品2之1：第1乐章快板，为钢琴而作；来源：PDMX单曲6115101（CC0）。",
-   "source": "beb3440d25b9",
-   "nameSource": "cdd1cb431788"
+   "name": "第1号钢琴奏鸣曲，作品2之1，第1乐章Allegro",
+   "description": "贝多芬的第一首钢琴奏鸣曲以轻快的F小调Allegro开篇。二拍子不断向前，能为引人深思的游戏场景或动画增添动感。",
+   "source": "aedc22da9178"
   },
   "classical-beethoven-sonata-19": {
-   "name": "第19号钢琴奏鸣曲，作品49之1：第1乐章行板",
-   "description": "第19号钢琴奏鸣曲，作品49之1：第1乐章行板，为钢琴而作；来源：Breitkopf & Hartel（1862-1865）；Mutopia-2017/07/06-912；钢琴（公有领域）。",
-   "source": "34d9ed4fb80a",
-   "nameSource": "550d6cc5b8b9"
+   "name": "第19号钢琴奏鸣曲，作品49之1，第1乐章Andante",
+   "description": "在这部G小调奏鸣曲开篇的Andante中，钢琴独奏如步行般从容。流畅的节奏适合引人深思的播客片段，也适合学习时聆听。",
+   "source": "4846d69c5f23"
   },
   "classical-beethoven-sonata-20": {
-   "name": "第20号钢琴奏鸣曲，作品49之2：第1乐章不太快的快板",
-   "description": "第20号钢琴奏鸣曲，作品49之2：第1乐章不太快的快板，为钢琴而作；来源：Breitkopf & Hartel（1862-1865）；Mutopia-2006/06/05-776；钢琴（公有领域）。",
-   "source": "261ba97a6430",
-   "nameSource": "03d991d57357"
+   "name": "第20号钢琴奏鸣曲，作品49之2，第1乐章Allegro ma non troppo",
+   "description": "这部钢琴奏鸣曲以明快的G大调开篇，速度为不太快的快板。活泼的二拍子让动画或游戏过程更显欢快。",
+   "source": "55db24cf8e72"
   },
   "classical-beethoven-symphony-5-1": {
-   "name": "命运交响曲 — 第5号交响曲，作品67：第1乐章",
-   "description": "第5号交响曲，作品67：第1乐章，为管弦乐队而作；完整单曲；来源：Breitkopf and Härtel（1862-1865）；Mutopia Mutopia-2017/11/05-941；管弦乐队（公有领域）。",
-   "source": "61371917e648",
-   "nameSource": "50bbe07cbc11"
+   "name": "命运交响曲 — 第5号交响曲，作品67，第1乐章",
+   "description": "弦乐、木管、圆号与定音鼓共同推进这段C小调交响曲的开篇。快速的二拍子为预告片蓄势，也能为活动带来戏剧性的开场。",
+   "source": "9ae2924695cc"
   },
   "classical-beethoven-symphony-6-1": {
-   "name": "田园交响曲 — 第6号交响曲，作品68：第1乐章",
-   "description": "第6号交响曲（田园），作品68：第1乐章，为管弦乐队而作；完整保留所列乐章及音符、休止符、节奏和速度的XML，排除全部歌词和谱面文字，使CC0乐谱与采用CC-BY-SA的分析文字分开；来源：OpenScore Orchestra / Hauptstimme；Beethoven_Op.68_1.mxl；仅保留CC0乐谱层，排除文字注释层（CC0）。",
-   "source": "df5bc56c7207",
-   "nameSource": "ed31d2672477"
+   "name": "田园交响曲 — 第6号交响曲，作品68，第1乐章",
+   "description": "管弦乐以明快的F大调开场，弦乐与长笛、单簧管和圆号相伴。活泼的田园气息适合风景视频或幻灯片。",
+   "source": "b7ce6a1cd25d"
   },
   "classical-beethoven-symphony-7-2": {
-   "name": "第7号交响曲，作品92：第2乐章小快板",
-   "description": "第7号交响曲，作品92：第2乐章小快板，为管弦乐队而作；完整单曲；来源：Litolff Verlag；Mutopia Mutopia-2005/08/21-595；管弦乐队：长笛、双簧管、单簧管、大管、圆号、小号、定音鼓、小提琴、中提琴、大提琴与低音提琴（公有领域）。",
-   "source": "2e7d736711ec",
-   "nameSource": "88161be2b922"
+   "name": "第7号交响曲，作品92，第2乐章Allegretto",
+   "description": "贝多芬第七交响曲的Allegretto由管弦乐队演奏，在A小调中稳步前行。平静的二拍子适合学习，也适合视频结尾引人沉思的一幕。",
+   "source": "fcfab2636a8d"
   },
   "classical-beethoven-symphony-9-4": {
-   "name": "欢乐颂 — 第9号交响曲，作品125：第4乐章",
-   "description": "第9号交响曲，作品125：第4乐章欢乐颂选段，为独唱、合唱与管弦乐队而作；完整保留第4乐章及音符、休止符、节奏和速度的XML，排除全部歌词和谱面文字，使CC0乐谱与采用CC-BY-SA的分析文字分开，采用的是整个第4乐章，并非重新拼成的主题节选；来源：OpenScore Orchestra / Hauptstimme；Beethoven_Op.125_4.mxl；仅保留CC0乐谱层，排除文字注释层（CC0）。",
-   "source": "3d309f7f8915",
-   "nameSource": "67e485a550a6"
+   "name": "欢乐颂 — 第9号交响曲，作品125，第4乐章",
+   "description": "这里呈现的是贝多芬第九交响曲的完整终乐章，包括《欢乐颂》，由合唱与管弦乐队共同演绎。音乐充满活力、气势开阔，适合收尾段落或大型活动。",
+   "source": "4dca21f28c7d"
   },
   "classical-beethoven-tempest-3": {
-   "name": "暴风雨奏鸣曲 — 第17号钢琴奏鸣曲，作品31之2：第3乐章",
-   "description": "第17号钢琴奏鸣曲（暴风雨），作品31之2：第3乐章，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–400小节（共400小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 6360575；Beethoven - Sonata Op. 31 No. 17 - 3rd Movement - Tempest；原始压缩包路径mxl/4/16/QmeDASLRDvYVeroFT8dJHMQJMGCDgzy9DRSem6y6M8jSrT.mxl；源文件小节序号1–400（共400小节）（CC0）。",
-   "source": "8204ae05fe79",
-   "nameSource": "9278d5aba565"
+   "name": "暴风雨奏鸣曲 — 第17号钢琴奏鸣曲，作品31之2，第3乐章",
+   "description": "流畅的3/8拍贯穿这部D小调钢琴奏鸣曲的第三乐章。引人沉思的旋律适合为动画片段配乐，也适合学习时聆听。",
+   "source": "5b3c9d961074"
   },
   "classical-beethoven-violin-concerto": {
-   "name": "小提琴协奏曲，作品61：第1乐章",
-   "description": "小提琴协奏曲，作品61：第1乐章不太快的快板，为小提琴与管弦乐队而作；来源：PDMX单曲4062681（CC0）。",
-   "source": "cab419a43a65",
-   "nameSource": "ec43a60d2f51"
+   "name": "小提琴协奏曲，作品61，第1乐章",
+   "description": "这版协奏曲乐章由小提琴独奏领衔，与管弦乐队和合唱一同奏响明快的D大调。流畅的步调适合较长的幻灯片放映或活动。",
+   "source": "c255ac747d58"
   },
   "classical-beethoven-waldstein-1": {
-   "name": "黎明奏鸣曲 — 第21号钢琴奏鸣曲，作品53：第1乐章",
-   "description": "第21号钢琴奏鸣曲（瓦尔德施坦因，通称黎明），作品53：第1乐章，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–309小节（共881小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5185876；Piano Sonata No.21（L.v.Beethoven Op.53）；原始压缩包路径mxl/13/11/QmVb9T1n9B6A1FYZhFUV72GicGkZm4JN4d7Fq7fiKWpHUS.mxl；源文件小节序号1–309（共881小节）（CC0）。",
-   "source": "5a6feee10e72",
-   "nameSource": "4b3118b47b82"
+   "name": "黎明奏鸣曲 — 第21号钢琴奏鸣曲，作品53，第1乐章",
+   "description": "在这部奏鸣曲的首乐章中，钢琴独奏轻快向前。明快的C大调充满活力，适合气氛昂扬的预告片或节奏紧凑的游戏。",
+   "source": "9cd311373bd1"
   },
   "classical-bizet-carmen-habanera": {
-   "name": "哈巴涅拉 — 卡门",
-   "description": "卡门：哈巴涅拉，为人声与管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–120小节（共120小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 1832781；Habanera；原始压缩包路径mxl/17/20/QmZFxSv65McvcJmNtoihmwwUecvZSwyaPkxT6TPckLgiPP.mxl；源文件小节序号1–120（共120小节）（公有领域）。",
-   "source": "4d438326b4a8",
-   "nameSource": "3e6356dae294"
+   "name": "哈巴涅拉舞曲 — 卡门",
+   "description": "合唱与管弦乐队以轻轻摇曳的二拍子演绎这首D小调哈巴涅拉舞曲。从容的舞曲节奏适合引人沉思的视频或广告。",
+   "source": "05410dceeeb1"
   },
   "classical-borodin-nocturne": {
-   "name": "夜曲 — 第2号弦乐四重奏：第3乐章",
-   "description": "第2号弦乐四重奏：第3乐章夜曲，为2把小提琴、中提琴与大提琴而作；来源：scores/Borodin,_Alexander/String_Quartet_No.2/sq10675759.mxl（CC0）。",
-   "source": "75124a61d863",
-   "nameSource": "4773cd467299"
+   "name": "夜曲 — 第2号弦乐四重奏，第3乐章",
+   "description": "两把小提琴与中提琴、大提琴合奏这首弦乐四重奏夜曲，步调轻柔。明朗的A大调琴声与缓缓摇曳的三拍子适合幻灯片或安静的活动。",
+   "source": "532abe3bbfe0"
   },
   "classical-brahms-hungarian-dance-5": {
-   "name": "第5号匈牙利舞曲，WoO1",
-   "description": "匈牙利舞曲，WoO1：第5首（钢琴四手联弹原版），为钢琴四手联弹而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–110小节（共110小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 4712421；Hungarian Dance No. 5 in F minor；原始压缩包路径mxl/5/34/QmfNdH4KtqmK36J8E3oQ6n38Y12apY6bmgaYUC3QDwfXgs.mxl；源文件小节序号1–110（共110小节）（CC0）。",
-   "source": "5f54d1d093b1",
-   "nameSource": "82d7d5aae2e4"
+   "name": "第5号匈牙利舞曲，WoO 1",
+   "description": "两位演奏者共用一架钢琴，弹奏这首升F小调匈牙利舞曲。轻快的二拍子为动画或广告短片增添活泼的动感。",
+   "source": "acced37d4346"
   },
   "classical-brahms-intermezzo-op118-2": {
    "name": "A大调间奏曲，作品118之2",
-   "description": "A大调间奏曲，作品118之2，为钢琴而作；完整单曲；来源：N. Simrock，1892；Mutopia Mutopia-2013/03/23-535；钢琴（公有领域）。",
-   "source": "190c4ddadb08",
-   "nameSource": "7452c3c77ed3"
+   "description": "这首A大调钢琴间奏曲从容舒展，随着三拍子轻轻摇曳。明快流畅的琴声适合做学习或幻灯片的背景配乐。",
+   "source": "f79c31d14908"
   },
   "classical-brahms-lullaby": {
-   "name": "摇篮曲，作品49之4",
-   "description": "摇篮曲，作品49之4，为人声与钢琴而作；取源文件按顺序计数的第1–19小节（共19小节），已核对保留小节的XML，确认未更改；来源：OpenScore Lieder；scores/Brahms,_Johannes/5_Lieder,_Op.49/4_Wiegenlied/lc5701612.mxl；源文件小节序号1–19（共19小节）（CC0）。",
-   "source": "84f3f645d387",
-   "nameSource": "2154911b9586"
+   "name": "摇篮曲 — 作品49之4",
+   "description": "合唱与钢琴赋予这首降E大调摇篮曲温暖、舒缓的音色。轻柔摇曳的三拍子适合睡前视频或安静的儿童动画。",
+   "source": "6c6cca39a974"
   },
   "classical-brahms-symphony-3-3": {
-   "name": "第3号交响曲，作品90：第3乐章稍快的小快板",
-   "description": "第3号交响曲，作品90：第3乐章稍快的小快板，为管弦乐队而作；完整保留所列乐章及音符、休止符、节奏和速度的XML，排除全部歌词和谱面文字，使CC0乐谱与采用CC-BY-SA的分析文字分开；来源：OpenScore Orchestra / Hauptstimme；Brahms_Op.90_3.mxl；仅保留CC0乐谱层，排除文字注释层（CC0）。",
-   "source": "7406a1eea333",
-   "nameSource": "7c6a17007408"
+   "name": "第3号交响曲，作品90，第3乐章Poco allegretto",
+   "description": "长笛、单簧管、圆号和弦乐奏响勃拉姆斯第三交响曲的第三乐章。轻盈起伏的3/8拍与引人沉思的C小调适合视频的收尾画面。",
+   "source": "cc89701dc19e"
   },
   "classical-brahms-waltz-op39-15": {
    "name": "圆舞曲，作品39之15",
-   "description": "16首圆舞曲，作品39：第15首，为钢琴四手联弹而作；取原始PDF第21页的第二声部（secondo）与第22页的第一声部（primo），各页顶部4行完整的第15首乐谱，以Poppler按3600px渲染整页，再裁取纵向0–55.5%的完整乐章区域，排除第16首，仅在确认小节数相等后合并完整的单声部OMR文件，XML解析后逐字节保留原始音符XML；来源：IMSLP147080；Breitkopf&Härtel1926–27 J.B.46，编者Mandyczewski（1929年逝世）；四手联弹原版，完整第15首（公有领域）。",
-   "source": "f1b1b82b266b",
-   "nameSource": "321cf7426177"
+   "description": "这首明快的A大调圆舞曲由钢琴四手联弹，轻松摇曳的三拍子适合简短的幻灯片放映或聚会。",
+   "source": "a824e0591a8b"
   },
   "classical-burgmuller-arabesque": {
-   "name": "阿拉伯风格曲，作品100之2",
-   "description": "25首简易练习曲，作品100：第2首阿拉伯风格曲，为钢琴而作；来源：PDMX单曲5849868（CC0）。",
-   "source": "066734bb7aec",
-   "nameSource": "759660fb540e"
+   "name": "阿拉伯风格曲 — 作品100之2",
+   "description": "这首短小的钢琴练习曲把轻快的二拍子与略带沉思意味的A小调色彩融为一体。它适合节奏紧凑的游戏片段或动画短片。",
+   "source": "783f0e37bf36"
   },
   "classical-burgmuller-ballade": {
-   "name": "叙事曲，作品100之15",
-   "description": "25首简易练习曲，作品100：第15首叙事曲，为钢琴而作；来源：Collection Litolff，19世纪；Mutopia-2013/01/12-227；钢琴（公有领域）。",
-   "source": "3df65f171638",
-   "nameSource": "40d21848d544"
+   "name": "叙事曲 — 作品100之15",
+   "description": "这首C小调钢琴叙事曲随着3/8拍轻盈起伏。琴声若有所思，适合游戏或动画视频中的沉思场景。",
+   "source": "d6d9403d15c9"
   },
   "classical-burgmuller-pastorale": {
-   "name": "牧歌，作品100之3",
-   "description": "25首简易练习曲，作品100：第3首牧歌，为钢琴而作；来源：PDMX单曲6403205（CC0）。",
-   "source": "6c927067c1e7",
-   "nameSource": "2ea79e59e2db"
+   "name": "牧歌 — 作品100之3",
+   "description": "轻轻摇曳的6/8拍贯穿这首G大调钢琴牧歌。明朗轻松的步调适合儿童视频，也适合安静学习。",
+   "source": "abbe58c3e77a"
   },
   "classical-chopin-aeolian-harp": {
-   "name": "竖琴练习曲，作品25之1",
-   "description": "风鸣琴练习曲（竖琴练习曲），作品25之1，为钢琴而作；完整单曲；来源：Peters，Herrmann Scholtz，1900b；Mutopia Mutopia-2013/03/23-489；钢琴（公有领域）。",
-   "source": "5563938c28ee",
-   "nameSource": "04097f7009f8"
+   "name": "牧童练习曲 — 作品25之1",
+   "description": "这首降A大调钢琴独奏练习曲以中速流畅展开，为幻灯片或动画带来明快而稳定的节拍。",
+   "source": "88402d83c9c1"
   },
   "classical-chopin-ballade-1": {
    "name": "第1号叙事曲，作品23",
-   "description": "第1号叙事曲，作品23，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–262小节（共262小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 2182146；Chopin - Ballade no. 1 in G minor Op. 23；原始压缩包路径mxl/11/10/QmTAKD3Srv4x1ukkkJQDy5nkbpmP7aQKDbn2GoDdff76Hs.mxl；源文件小节序号1–262（共262小节）（CC0）。",
-   "source": "bdf068556b9a",
-   "nameSource": "415cb2309b29"
+   "description": "肖邦的G小调钢琴叙事曲既有向前的冲劲，又带有沉思意味。乐曲长近九分钟，足以为较长的游戏或视频片段配乐。",
+   "source": "8a7de8481664"
   },
   "classical-chopin-ballade-3": {
    "name": "第3号叙事曲，作品47",
-   "description": "第3号叙事曲，作品47，为钢琴而作；完整叙事曲；来源：PDMX单曲1098976（CC0）。",
-   "source": "b39b6a60d300",
-   "nameSource": "2d6dfb2eea3c"
+   "description": "轻盈起伏的6/8拍贯穿这首降A大调钢琴独奏叙事曲。明快流畅的律动适合动画或视频片尾字幕。",
+   "source": "520b5cc41fb4"
   },
   "classical-chopin-ballade-4": {
    "name": "第4号叙事曲，作品52",
-   "description": "第4号叙事曲，作品52，为钢琴而作；完整叙事曲；来源：PDMX单曲4216686（CC0）。",
-   "source": "dee13d405de3",
-   "nameSource": "ebd17436c28c"
+   "description": "这首F小调钢琴独奏叙事曲随6/8拍从容展开。琴声绵延十多分钟，适合在学习时静听，也适合为引人沉思的视频配乐。",
+   "source": "9a138fba8171"
   },
   "classical-chopin-black-keys": {
-   "name": "黑键练习曲，作品10之5",
-   "description": "黑键练习曲，作品10之5，为钢琴而作；完整单曲；来源：Peters，Herrmann Scholtz，1900b；Mutopia Mutopia-2007/02/11-926；钢琴（公有领域）。",
-   "source": "6bf6c7c0e4bd",
-   "nameSource": "2e8cf511b664"
+   "name": "黑键练习曲 — 作品10之5",
+   "description": "轻盈快速的二拍子让这首降G大调钢琴练习曲显得格外轻巧。明快的音色适合俏皮的动画或广告短片。",
+   "source": "e32e38a77d70"
   },
   "classical-chopin-etude-ocean": {
-   "name": "大海练习曲，作品25之12",
-   "description": "C小调练习曲（大海），作品25之12，为钢琴而作；第12首热情的甚快板；来源：PDMX单曲3884596（CC0）。",
-   "source": "3cc68bd5ea7b",
-   "nameSource": "6ad81367263c"
+   "name": "大海练习曲 — 作品25之12",
+   "description": "这首C小调钢琴练习曲标注为“很快、热烈的快板”，乐曲随急促的节拍向前推进。偏暗的色调既为游戏预告片增添紧迫感，也带来一丝沉思意味。",
+   "source": "6728784c35d5"
   },
   "classical-chopin-etude-waterfall": {
-   "name": "瀑布练习曲，作品10之1",
-   "description": "C大调练习曲（瀑布），作品10之1，为钢琴而作；第1首快板；来源：PDMX单曲6040694（CC0）。",
-   "source": "77ed86f151b3",
-   "nameSource": "2d28b5a79ce4"
+   "name": "瀑布练习曲 — 作品10之1",
+   "description": "这首明快的C大调钢琴独奏练习曲以每分钟176拍飞速前进，为节奏紧凑的动画或游戏增添活力。",
+   "source": "b43b9c3d778c"
   },
   "classical-chopin-fantasie-impromptu": {
    "name": "幻想即兴曲，作品66",
-   "description": "幻想即兴曲，作品66，为钢琴而作；完整单曲；来源：Herrmann Scholtz（1845-1918）；Mutopia Mutopia-2009/09/05-1693；钢琴（公有领域）。",
-   "source": "df2691b12f03",
-   "nameSource": "cd8501f7f160"
+   "description": "这首钢琴独奏即兴曲将飞驰的节拍与升C小调的沉思气息融为一体。适合既需动感又引人深思的游戏或动画场景。",
+   "source": "5ee8dc67706d"
   },
   "classical-chopin-funeral-march": {
-   "name": "葬礼进行曲 — 第2号钢琴奏鸣曲，作品35：第3乐章",
-   "description": "第2号钢琴奏鸣曲，作品35：第3乐章葬礼进行曲，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–85小节（共85小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 4527441；Frederic chopin piano sonata 2 op35 3 funeral march；原始压缩包路径mxl/6/36/QmNpeCoTD31owiERoqLHH5WkVv6GyJESZ15HrYuhevfJHV.mxl；源文件小节序号1–85（共85小节）（CC0）。",
-   "source": "1115ad6b2be8",
-   "nameSource": "ea17b320b3df"
+   "name": "葬礼进行曲 — 第2号钢琴奏鸣曲，作品35，第3乐章",
+   "description": "肖邦第二钢琴奏鸣曲的第三乐章是一首降B小调葬礼进行曲。坚定的步伐与庄严的气氛适合追思活动，也适合引人沉思的视频结尾。",
+   "source": "36c63b3343f0"
   },
   "classical-chopin-grande-valse-brillante": {
    "name": "华丽大圆舞曲，作品18",
-   "description": "华丽大圆舞曲，作品18，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–311小节（共311小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5833250；Grande Valse Brillante Op. 18 Analysis；原始压缩包路径mxl/9/8/QmR9uamCGLTop6GLTVCsVF9Cp3CNkC4G3HbTVrbWn5YB1S.mxl；源文件小节序号1–311（共311小节）（CC0）。",
-   "source": "8068391caade",
-   "nameSource": "42aa6d70ce24"
+   "description": "这首降E大调钢琴圆舞曲随快速的三拍子旋转向前。明快的舞曲节奏为活动或动画场景增添节庆气氛。",
+   "source": "16cf8706f2fd"
   },
   "classical-chopin-heroic-polonaise": {
-   "name": "英雄波兰舞曲，作品53",
-   "description": "英雄波兰舞曲，作品53，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–181小节（共181小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 6189746；Polonaise Heroic in A flat Major；原始压缩包路径mxl/7/54/QmPy4hMrAEkCY9X6LaR7EKn4PhhccY5Va2XchRnTEGQpc3.mxl；源文件小节序号1–181（共181小节）（CC0）。",
-   "source": "d1518790f8b7",
-   "nameSource": "b433057fb4ff"
+   "name": "英雄波兰舞曲 — 作品53",
+   "description": "这是一首庄重的降A大调钢琴独奏波兰舞曲，流畅的三拍子适合仪式入场或活动中的幻灯片放映。",
+   "source": "27361550d6e4"
   },
   "classical-chopin-minute-waltz": {
    "name": "小狗圆舞曲，作品64之1",
-   "description": "一分钟圆舞曲（小狗圆舞曲），作品64之1，为钢琴而作；完整单曲；来源：Edition Peters；Mutopia Mutopia-2015/01/17-483；钢琴；转换时上游MIDI乐谱已使用applyMusic #unfold-repeats；保留原始MIDI（公有领域）。",
-   "source": "1fc37cd3b669",
-   "nameSource": "a24e2075238e"
+   "description": "这首降D大调钢琴圆舞曲时长一分半钟，旋风般的轻快舞步能为儿童动画或俏皮的广告增添动感。",
+   "source": "31312a687d1a"
   },
   "classical-chopin-nocturne-15-2": {
    "name": "升F大调夜曲，作品15之2",
-   "description": "升F大调夜曲，作品15之2，为钢琴而作；第2首小广板；来源：PDMX单曲6047021（CC0）。",
-   "source": "3f453a6f0ba9",
-   "nameSource": "c3bfbe28faae"
+   "description": "这首升F大调钢琴夜曲随缓慢的二拍子展开。柔和的步调与明朗的音色能衬托幻灯片演示，又不会盖过讲者的声音。",
+   "source": "a3bc13e10fa4"
   },
   "classical-chopin-nocturne-27-2": {
    "name": "降D大调夜曲，作品27之2",
-   "description": "降D大调夜曲，作品27之2，为钢琴而作；第2首持续的慢板；来源：PDMX单曲4910730（CC0）。",
-   "source": "283e09374fb9",
-   "nameSource": "db9197a0aafb"
+   "description": "这首降D大调钢琴夜曲随6/8拍缓缓摇曳，显得从容自在。平静明朗的琴声适合做聚会或学习时的轻柔背景配乐。",
+   "source": "797756ac87a6"
   },
   "classical-chopin-nocturne-72-1": {
    "name": "E小调夜曲，作品72之1",
-   "description": "E小调夜曲，作品72之1，为钢琴而作；完整夜曲；来源：PDMX单曲5037212（CC0）。",
-   "source": "35d56d4a67a4",
-   "nameSource": "6038e807189a"
+   "description": "这首宁静的E小调钢琴独奏夜曲以从容的四拍子展开，适合深夜学习或视频的最后一幕。",
+   "source": "782f8fd45cee"
   },
   "classical-chopin-nocturne-op48-1": {
    "name": "C小调夜曲，作品48之1",
-   "description": "C小调夜曲，作品48之1，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–77小节（共77小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 1978851；Chopin Nocturne in C Minor（piano solo）；原始压缩包路径mxl/10/57/QmSZFKxakgyQWpRDACiPuLP3h3RKsVYRSFZQfeUwmrcCef.mxl；源文件小节序号1–77（共77小节）（CC0）。",
-   "source": "cf3c8d562cc2",
-   "nameSource": "c0bab941073a"
+   "description": "这首C小调钢琴夜曲徐徐展开，时长近五分钟。缓慢的节拍让人在宁静的游戏场景或引人深思的预告片中有时间沉思。",
+   "source": "e05fe2b25a35"
   },
   "classical-chopin-nocturne-op9-1": {
    "name": "降B小调夜曲，作品9之1",
-   "description": "降B小调夜曲，作品9之1，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–86小节（共86小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 3705461；Nocturne（F.Chopin Op.9. No.1）；原始压缩包路径mxl/1/3/Qmb4mZdUo5xKRvq6GdCM9c3WRqi5txGt6CjzeyNRsfDXHh.mxl；源文件小节序号1–86（共86小节）（CC0）。",
-   "source": "9e3e75f7361e",
-   "nameSource": "d980eb9601b0"
+   "description": "这首降B小调钢琴独奏夜曲随着宽舒的6/4拍摇曳。流畅的步调与内省的气氛适合幻灯片，也适合安静学习时聆听。",
+   "source": "e5649e1d74a2"
   },
   "classical-chopin-nocturne-op9-2": {
    "name": "降E大调夜曲，作品9之2",
-   "description": "降E大调夜曲，作品9之2，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–35小节（共35小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 2208476；Nocturne No. 2 Opus 9（Chopin）；原始压缩包路径mxl/3/4/Qmd5ipEVB79GcLu47C1xmjg69dBwXjffA4YPFCe3oHLKyc.mxl；源文件小节序号1–35（共35小节）（公有领域）。",
-   "source": "fc6f20137d77",
-   "nameSource": "29a21b1f51d8"
+   "description": "这首降E大调钢琴夜曲随12/8拍轻柔起伏。从容的步调与明朗的音色适合为学习或晚间的幻灯片放映营造平静的氛围。",
+   "source": "e705c1df447e"
   },
   "classical-chopin-nocturne-posth-csharp": {
-   "name": "升C小调夜曲，B.49（极富表情的慢板）",
-   "description": "升C小调夜曲，B.49（极富表情的慢板），为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–65小节（共65小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5615774；Nocturne No.20 in C-Sharp minor B.49；原始压缩包路径mxl/4/48/QmevtbMwT7dND1tbJCW3WPcHBN14SLcug26pNEUkUkyANp.mxl；源文件小节序号1–65（共65小节）（CC0）。",
-   "source": "93da217a64d3",
-   "nameSource": "ee03ccddfedf"
+   "name": "升C小调夜曲，B. 49（Lento con gran espressione）",
+   "description": "这首升C小调夜曲由钢琴独奏，速度缓慢，富有表情。安静的四拍子适合视频收尾，让人有余暇回味。",
+   "source": "ed4943dfcc37"
   },
   "classical-chopin-prelude-20": {
    "name": "C小调前奏曲，作品28之20",
-   "description": "C小调前奏曲，作品28之20，为钢琴而作；第20首广板；来源：PDMX单曲1098156（CC0）。",
-   "source": "6c0a377c5830",
-   "nameSource": "328b62163778"
+   "description": "这首短小的C小调钢琴前奏曲每分钟仅40拍，节奏宽舒，引人沉思，适合让视频安静收尾。",
+   "source": "9c2e9040235e"
   },
   "classical-chopin-prelude-6": {
    "name": "B小调前奏曲，作品28之6",
-   "description": "B小调前奏曲，作品28之6，为钢琴而作；第6首很慢的慢板；来源：Edition Peters；Mutopia-2015/01/17-469；钢琴（公有领域）。",
-   "source": "d89fcc8f1da0",
-   "nameSource": "c0302cb5c4c7"
+   "description": "每小节缓慢的三拍让这首B小调钢琴前奏曲轻轻摇曳。琴声适合引人沉思的游戏场景，也适合安静学习时聆听。",
+   "source": "d69a95aac383"
   },
   "classical-chopin-prelude-7": {
    "name": "A大调前奏曲，作品28之7",
-   "description": "A大调前奏曲，作品28之7，为钢琴而作；第7首小行板；来源：PDMX单曲6264321；完整的A大调原谱（CC0）。",
-   "source": "4a0820d735b4",
-   "nameSource": "b1fb6a026d3b"
+   "description": "这首明快的A大调钢琴前奏曲带着轻盈自在的三拍子。乐曲只有三十多秒，适合简短的幻灯片放映或视频收尾。",
+   "source": "d1fe1ef04e93"
   },
   "classical-chopin-prelude-e-minor": {
    "name": "E小调前奏曲，作品28之4",
-   "description": "E小调前奏曲，作品28之4，为钢琴而作；完整单曲；来源：Peters，1879；Mutopia Mutopia-2016/10/28-468；钢琴（公有领域）。",
-   "source": "987e60b6ce0d",
-   "nameSource": "6bc2870d954c"
+   "description": "这首E小调钢琴独奏前奏曲以缓慢的二拍子展开，带有沉思意味，适合衬托播客的结束语。",
+   "source": "5b7ebfe8590a"
   },
   "classical-chopin-raindrop": {
-   "name": "雨滴前奏曲，作品28之15",
-   "description": "雨滴前奏曲，作品28之15，为钢琴而作；完整单曲；来源：Edition Peters；Mutopia Mutopia-2015/01/16-471；钢琴（公有领域）。",
-   "source": "5c12329b9b4a",
-   "nameSource": "948f5c83bc96"
+   "name": "雨滴前奏曲 — 作品28之15",
+   "description": "这首降D大调钢琴前奏曲流畅舒展，四拍子从容自在。四分多钟的明快琴声适合做学习或幻灯片的背景配乐。",
+   "source": "f094804f6e49"
   },
   "classical-chopin-revolutionary": {
-   "name": "革命练习曲，作品10之12",
-   "description": "革命练习曲，作品10之12，为钢琴而作；完整单曲；来源：Peters，Herrmann Scholtz，1900b；Mutopia Mutopia-2018/05/15-743；钢琴（公有领域）。",
-   "source": "1cd59606bc93",
-   "nameSource": "a22c21475438"
+   "name": "革命练习曲 — 作品10之12",
+   "description": "快速的四拍子推动这首C小调钢琴独奏练习曲向前发展。乐曲充满活力，气氛严肃，适合游戏片段或富有戏剧性的预告片。",
+   "source": "92fffc77b9f7"
   },
   "classical-chopin-scherzo-2": {
    "name": "第2号谐谑曲，作品31",
-   "description": "第2号谐谑曲，作品31，为钢琴而作；完整谐谑曲；来源：PDMX单曲3989841（CC0）。",
-   "source": "c57867322c08",
-   "nameSource": "b9796453e0de"
+   "description": "这首降B小调钢琴谐谑曲随快速的三拍子疾驰。乐曲长八分半钟，适合为较长的沉思类游戏场景配乐。",
+   "source": "6a4e00316622"
   },
   "classical-chopin-tristesse": {
-   "name": "离别练习曲，作品10之3",
-   "description": "离别练习曲，作品10之3，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–78小节（共78小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 6075555；Frédéric Chopin: Étude in E major Op.10 No.3 Tristesse；原始压缩包路径mxl/16/25/QmYiTeBkrGxGFdPLnMQHeZev6pE2VpEH7zuqDXerHEviv7.mxl；源文件小节序号1–78（共78小节）（CC0）。",
-   "source": "5a725d653e15",
-   "nameSource": "6af875a6d356"
+   "name": "离别练习曲 — 作品10之3",
+   "description": "这首E大调钢琴练习曲以极慢的速度奏出二拍子。平静明朗的琴声适合幻灯片或温柔的视频片尾。",
+   "source": "7dd191485c4b"
   },
   "classical-chopin-waltz-69-2": {
    "name": "B小调圆舞曲，作品69之2",
-   "description": "B小调圆舞曲，作品69之2，为钢琴而作；第2首中板；来源：PDMX单曲1652096（CC0）。",
-   "source": "cd816baac94b",
-   "nameSource": "5c9971f3c3ed"
+   "description": "活泼的舞曲节奏贯穿这首B小调钢琴圆舞曲。引人沉思的气氛适合配在视频的片尾字幕下。",
+   "source": "3d1a3acac7eb"
   },
   "classical-chopin-waltz-aminor": {
-   "name": "A小调圆舞曲，B.150",
-   "description": "A小调圆舞曲，B.150，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–57小节（共57小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5551642；Waltz A Minor（W/Live Recording）Opus Posth. B. 150 - F.F. Chopin；原始压缩包路径mxl/3/29/QmdKexEC1RtbrJmgpxrcWmFau7mp4q3EqCBHfB7KRVfNH9.mxl；源文件小节序号1–57（共57小节）（CC0）。",
-   "source": "72042ffa34ab",
-   "nameSource": "0b3fa81eb4ce"
+   "name": "A小调圆舞曲，B. 150",
+   "description": "这首A小调钢琴圆舞曲轻松摇曳，带着沉思的气息。流畅的三拍子适合为幻灯片轻柔地伴奏。",
+   "source": "e325c9aaea75"
   },
   "classical-chopin-waltz-op64-2": {
    "name": "升C小调圆舞曲，作品64之2",
-   "description": "升C小调圆舞曲，作品64之2，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–194小节（共194小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 6110150；Waltz in C Minor Op 64 No 2；原始压缩包路径mxl/10/16/QmSDGxRMt2LhJv5veNu9WtNDKmq86NWPtfp8Pehi4rs2Xt.mxl；源文件小节序号1–194（共194小节）（CC0）。",
-   "source": "fa7710369503",
-   "nameSource": "73aa06082bc3"
+   "description": "这首升C小调钢琴圆舞曲飞快回旋，又透着一丝沉思意味。轻快的三拍子为动画或游戏场景增添动感。",
+   "source": "15ee6669480c"
   },
   "classical-chopin-winter-wind": {
-   "name": "冬风练习曲，作品25之11",
-   "description": "冬风练习曲，作品25之11，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–96小节（共96小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 6033733；Frédéric Chopin: Étude in A minor Op.25 No.11 Winter Wind；原始压缩包路径mxl/2/21/QmcgjQVzWTS3bA51emSjoVANNB8B6uCZ6mQMA5qG7jbKWD.mxl；源文件小节序号1–96（共96小节）（CC0）。",
-   "source": "85c3ded96799",
-   "nameSource": "225fc878ba0d"
+   "name": "冬风练习曲 — 作品25之11",
+   "description": "这首A小调钢琴练习曲的二拍子富有推动力。轻快的步调能为预告片蓄势，偏暗的色调则适合游戏中引人沉思的场景。",
+   "source": "69915d899185"
   },
   "classical-clementi-sonatina-36-1": {
-   "name": "C大调小奏鸣曲，作品36之1：第1乐章",
-   "description": "C大调小奏鸣曲，作品36之1：第1乐章快板，为钢琴而作；来源：PianoXML曲集；乐谱版权字段与署名均注明公有领域；仓库另采用MIT许可证（公有领域）。",
-   "source": "e696c9b2378e",
-   "nameSource": "fc63eb0d08e0"
+   "name": "C大调小奏鸣曲，作品36之1，第1乐章",
+   "description": "这首C大调钢琴小奏鸣曲以明快的Allegro开篇。快速的二拍子适合为儿童动画或游戏增添活力。",
+   "source": "0b7756cb0a5b"
   },
   "classical-clementi-sonatina-36-2": {
-   "name": "G大调小奏鸣曲，作品36之2：第1乐章",
-   "description": "G大调小奏鸣曲，作品36之2：第1乐章小快板，为钢琴而作；来源：PianoXML曲集；乐谱版权字段与署名均注明公有领域；仓库另采用MIT许可证（公有领域）。",
-   "source": "01cce5afea8d",
-   "nameSource": "1dcf421dff3b"
+   "name": "G大调小奏鸣曲，作品36之2，第1乐章",
+   "description": "这首G大调钢琴小奏鸣曲以轻盈起伏的2/4拍Allegretto开篇。明朗流畅的步调适合儿童视频或课堂幻灯片。",
+   "source": "cde0e4cefd2a"
   },
   "classical-clementi-sonatina-36-3": {
-   "name": "C大调小奏鸣曲，作品36之3：第1乐章",
-   "description": "C大调小奏鸣曲，作品36之3：第1乐章，为钢琴而作；第1乐章标记为精神饱满地；来源：PianoXML曲集；乐谱版权字段与署名均注明公有领域；仓库另采用MIT许可证（公有领域）。",
-   "source": "e9fe2a5ab54b",
-   "nameSource": "1013a1b47228"
+   "name": "C大调小奏鸣曲，作品36之3，第1乐章",
+   "description": "这首C大调钢琴小奏鸣曲的首乐章标注为Spiritoso，以从容的四拍子展开。明快的琴声适合学习时聆听，也适合儿童游戏。",
+   "source": "f922047712c5"
   },
   "classical-crosby-knapp-assurance": {
    "name": "有福的确据",
-   "description": "有福的确据，为混声四部合唱而作；完整的原版圣诗曲调；来源：www.cyberhymnal.org；Mutopia-2008/01/13-1225；混声四部合唱（公有领域）。",
-   "source": "d4355c409ee9",
-   "nameSource": "e4d2e0fdac41"
+   "description": "这是四声部赞美诗曲调的D大调钢琴版。轻轻摇曳的9/8拍带来温暖、从容的听感，适合聚会或幻灯片。",
+   "source": "cc8b15eda705"
   },
   "classical-czerny-299-1": {
    "name": "钢琴快速练习曲，作品299之1",
-   "description": "钢琴快速练习曲，作品299：第1首，为钢琴而作；第1首快板；来源：PDMX单曲5982316（CC0）。",
-   "source": "951902d98b42",
-   "nameSource": "49b7b7509992"
+   "description": "车尔尼这套钢琴练习曲的第一首是明快的C大调Allegro。流畅的四拍子适合为动画配乐，也适合学习时聆听。",
+   "source": "00bd3aff9eea"
   },
   "classical-debussy-arabesque-1": {
-   "name": "阿拉伯风格曲第1首",
-   "description": "2首阿拉伯风格曲：第1首，为钢琴而作；完整单曲；来源：Durand et Fils（1904）；Mutopia Mutopia-2011/10/25-1777；钢琴（公有领域）。",
-   "source": "0c0d0dbfdd15",
-   "nameSource": "1102b749a4ae"
+   "name": "第1号阿拉伯风格曲",
+   "description": "德彪西的两首钢琴阿拉伯风格曲中，第一首以活泼的步调在E大调中展开。明快而富有活力的琴声适合动画片段或幻灯片。",
+   "source": "ab979d7c4ef7"
   },
   "classical-debussy-arabesque-2": {
-   "name": "阿拉伯风格曲第2首",
-   "description": "2首阿拉伯风格曲：第2首，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第108–217小节（共217小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5804230；2 Arabesques（C.Debussy）；原始压缩包路径mxl/9/13/QmRczuVSw9nbQcTGLehCXm2w2cAXYnMjztKHvLpHjQsDDb.mxl；源文件小节序号108–217（共217小节）（CC0）。",
-   "source": "a630a06e39b4",
-   "nameSource": "4a160b88947f"
+   "name": "第2号阿拉伯风格曲",
+   "description": "这首G大调乐曲是第二首钢琴阿拉伯风格曲，轻快的四拍子适合明朗的游戏场景或欢快的视频。",
+   "source": "bd9f51ec64dc"
   },
   "classical-debussy-boat": {
-   "name": "在小舟上 — 小组曲：第1曲",
-   "description": "小组曲：第1曲在小舟上，为钢琴四手联弹而作；来源：PDMX单曲5260998；完整的钢琴四手联弹原作乐章（CC0）。",
-   "source": "0a247ce9952d",
-   "nameSource": "78ce897b52da"
+   "name": "小舟 — 小组曲，第1曲",
+   "description": "组曲以一首G大调乐曲开场，由两人在一架钢琴上四手联弹。明快摇曳的6/8拍适合旅行Vlog或一组幻灯片。",
+   "source": "647e6674f06f"
   },
   "classical-debussy-clair-de-lune": {
-   "name": "月光 — 贝加莫组曲：第3曲",
-   "description": "贝加莫组曲：第3曲月光，为钢琴而作；完整单曲；来源：E. Fromont（1905）；Mutopia Mutopia-2010/12/21-1778；钢琴（公有领域）。",
-   "source": "58fbcf92022f",
-   "nameSource": "e13aa1e53f05"
+   "name": "月光 — 贝加莫组曲，第3曲",
+   "description": "德彪西这部组曲的第三曲是一首平静的降D大调钢琴曲。缓缓摇曳的9/8拍适合做学习或晚间活动的轻柔背景配乐。",
+   "source": "fe8711ba77f2"
   },
   "classical-debussy-doctor-gradus": {
-   "name": "练习曲博士 — 儿童园地：第1首",
-   "description": "儿童园地：第1首练习曲博士，为钢琴而作；来源：PDMX单曲29514（CC0）。",
-   "source": "e56d0998fa9d",
-   "nameSource": "d13f6beef687"
+   "name": "练习曲博士 — 儿童园地，第1首",
+   "description": "这段C大调钢琴独奏为《儿童园地》开篇。明快流畅的四拍子适合儿童游戏或动画视频。",
+   "source": "7e8c7da91d00"
   },
   "classical-debussy-girl-flaxen-hair": {
-   "name": "亚麻色头发的少女 — 前奏曲第1集：第8首",
-   "description": "前奏曲第1集：第8首亚麻色头发的少女，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–39小节（共39小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5125937；Debussy - La fille aux cheveux de lin；原始压缩包路径mxl/15/25/QmXiANoF15wqxY1T8hka5xUpgtC7ZNWWHciJ5qJe9mEgXf.mxl；源文件小节序号1–39（共39小节）（CC0）。",
-   "source": "66685f07ad17",
-   "nameSource": "c58b94d6fd80"
+   "name": "亚麻色头发的少女 — 前奏曲第1集，第8首",
+   "description": "这首钢琴独奏前奏曲随三拍子轻柔起伏。舒缓的步调与明朗的降G大调琴声适合做学习或冥想时的平静背景配乐。",
+   "source": "4525e84c24e5"
   },
   "classical-debussy-little-shepherd": {
-   "name": "小牧童 — 儿童园地：第5首",
-   "description": "儿童园地：第5首小牧童，为钢琴而作；来源：PDMX单曲29517（CC0）。",
-   "source": "25c872496622",
-   "nameSource": "854408b9c1b6"
+   "name": "小牧童 — 儿童园地，第5首",
+   "description": "在《儿童园地》这首明朗的A大调乐曲中，钢琴以每分钟40拍缓缓前行。适合儿童游戏或动画中的安静场景。",
+   "source": "4e919a4c4603"
   },
   "classical-debussy-reverie": {
-   "name": "梦，L.68",
-   "description": "梦，L.68，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–101小节（共101小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 2749626；Debussy Rêverie（Piano solo）；原始压缩包路径mxl/4/8/Qme9Mjr7ESP67pjnBHjfiXJhnvXeZUYucorTLQnwsNmNCP.mxl；源文件小节序号1–101（共101小节）（CC0）。",
-   "source": "b6f73d034d6d",
-   "nameSource": "a43314d38257"
+   "name": "梦幻曲，L. 68",
+   "description": "这首F大调钢琴独奏仿佛一场白日梦，随着从容的四拍子流畅展开。明朗的琴声适合做幻灯片或学习时的背景配乐。",
+   "source": "fb352933a66c"
   },
   "classical-debussy-sunken-cathedral": {
-   "name": "沉没的教堂 — 前奏曲第1集：第10首",
-   "description": "前奏曲第1集：第10首沉没的教堂，为钢琴而作；来源：PDMX单曲6305197（CC0）。",
-   "source": "7885238e24d2",
-   "nameSource": "51af4c415d21"
+   "name": "沉没的教堂 — 前奏曲第1集，第10首",
+   "description": "这首C大调钢琴前奏曲随宽舒的6/4拍流畅展开。乐曲长近六分钟，适合为较长的动画场景或一组幻灯片配乐。",
+   "source": "f208ec5ccc8c"
   },
   "classical-delibes-flower-duet": {
    "name": "花之二重唱 — 拉克美",
-   "description": "拉克美：花之二重唱，为2个人声声部与管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–111小节（共111小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5642661；Viens Mallika...Sous le dôme épais（Flower Duet from Lakmé）；原始压缩包路径mxl/10/5/QmS6VgzDPx1RhuMczfn2UAkbdb4mTpMT7x9FhzYU4ydcny.mxl；源文件小节序号1–111（共111小节）（CC0）。",
-   "source": "e2407cc8c666",
-   "nameSource": "1dedbac8b9c9"
+   "description": "长笛、单簧管、圆号与弦乐将《拉克美》中的声乐二重唱化作器乐曲。轻柔的步调与明朗的B大调音色适合招待会或视频蒙太奇。",
+   "source": "7155e0bf2d63"
   },
   "classical-delibes-sylvia-pizzicati": {
    "name": "拨弦曲 — 希尔维娅",
-   "description": "希尔维娅：拨弦曲（舞蹈变奏），为管弦乐队而作；完整的第3幕第20曲舞蹈变奏（拨弦曲）；来源：PDMX单曲6291139（CC0）。",
-   "source": "2786227351a5",
-   "nameSource": "3c5e38c76fed"
+   "description": "弦乐的拨奏让这首管弦乐舞曲步态轻盈。从容的速度与明快的降E大调色彩适合儿童游戏和动画。",
+   "source": "b361b1bdd24d"
   },
   "classical-dvorak-american-1": {
-   "name": "美国四重奏 — 第12号弦乐四重奏，作品96：第1乐章",
-   "description": "弦乐四重奏（美国），作品96：第1乐章，为弦乐四重奏而作；取源文件按顺序计数的第1–178小节（共853小节），已核对保留小节的XML，确认未更改；来源：OpenScore StringQuartets；scores/Dvořák,_Antonín/String_Quartet_No.12,_Op.96_(“American”)/sq8885439.mxl；源文件小节序号1–178（共853小节）（CC0）。",
-   "source": "add61ac95e40",
-   "nameSource": "1c72b037bab1"
+   "name": "美国四重奏 — 第12号弦乐四重奏，作品96，第1乐章",
+   "description": "两把小提琴与中提琴、大提琴合奏，以明快流畅的乐章为这部F大调四重奏开篇。八分多钟的乐曲可为Vlog或学习提供背景配乐。",
+   "source": "06e2127fc9ef"
   },
   "classical-dvorak-mother-taught": {
-   "name": "母亲教我的歌 — 吉卜赛之歌，作品55：第4首",
-   "description": "吉卜赛之歌，作品55：第4首母亲教我的歌，为人声与钢琴而作；来源：The University Society，1904；Mutopia-2006/12/18-584；人声与钢琴（公有领域）。",
-   "source": "2bd25279f3a6",
-   "nameSource": "df5179d66154"
+   "name": "母亲教我的歌 — 吉卜赛之歌，作品55，第4首",
+   "description": "德沃夏克的这首D大调歌曲在这里由钢琴独奏，以轻盈起伏的6/8拍展开。明快流畅的琴声适合片尾字幕或照片幻灯片。",
+   "source": "2fc8722d8385"
   },
   "classical-dvorak-new-world-2": {
-   "name": "自新大陆交响曲 — 第9号交响曲，作品95：第2乐章广板",
-   "description": "第9号交响曲（自新大陆），作品95：第2乐章广板，为管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–127小节（共127小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 1509871；Symphony 9 in E minor Op. 95 From the New World Movement 2（Antonin Dvorak）；原始压缩包路径mxl/7/24/QmPHP97a7i9e2GnRnZGrr4paPXL7K7stXMP1UBuwKK1svs.mxl；源文件小节序号1–127（共127小节）（公有领域）。",
-   "source": "07d4e61c8707",
-   "nameSource": "19870c5ef335"
+   "name": "自新大陆交响曲 — 第9号交响曲，作品95，第2乐章Largo",
+   "description": "这段降D大调管弦乐Largo由木管、铜管、定音鼓和弦乐徐徐奏出。从容的节奏适合视频中引人沉思的片段，或活动中的幻灯片放映。",
+   "source": "aa47c9663fb0"
   },
   "classical-dykes-eternal-father": {
-   "name": "为航海者代祷（MELITA）",
-   "description": "为航海者代祷（MELITA），为混声四部合唱与管风琴而作；完整的原版圣诗曲调；来源：www.cyberhymnal.org；Mutopia-2008/01/13-1260；混声四部合唱（公有领域）。",
-   "source": "e158741852fe",
-   "nameSource": "02cdf42d8a11"
+   "name": "永恒的天父（MELITA）",
+   "description": "这版钢琴曲以C大调奏出赞美诗曲调MELITA，每秒一拍。平静稳定的节拍能让视频温柔收尾。",
+   "source": "4169a4a1afa3"
   },
   "classical-dykes-holy-holy": {
    "name": "圣哉，圣哉，圣哉（NICAEA）",
-   "description": "圣哉，圣哉，圣哉（NICAEA），为混声四部合唱与管风琴而作；完整的原版圣诗曲调；来源：www.cyberhymnal.org；Mutopia-2008/02/19-1284；混声四部合唱（公有领域）。",
-   "source": "4dc609194026",
-   "nameSource": "f59aa8c4cbe4"
+   "description": "这版赞美诗曲调NICAEA由钢琴独奏。缓慢的四拍子与清澈的D大调琴声，适合为礼拜中的幻灯片放映营造安宁的氛围。",
+   "source": "26ac8f63cac5"
   },
   "classical-elgar-salut-amour": {
    "name": "爱的礼赞，作品12",
-   "description": "爱的礼赞，作品12的钢琴版，原作为小提琴与钢琴而作；保留完整源乐段，取源文件按顺序计数的第1–100小节（共100小节），保留部分的音符XML未更改，仅在乐段边界复制沿用的属性；来源：钢琴版（Edward Elgar，Schott B.2042，1901年扫描本/1899年目录记录）；PDMX v9 / MuseScore 5008111；Salut d'amour Edward Elgar Love's Greeting；压缩包路径mxl/6/34/QmNNEw95ndQ6v6hcAffQnp1pNB4WwjCn3u9qtsxXREG8DZ.mxl；源文件小节序号1–100（共100小节）（CC0）。",
-   "source": "7397e4adcc57",
-   "nameSource": "52fb76d576b1"
+   "description": "埃尔加原为小提琴与钢琴所写的这首作品，在这个钢琴独奏版本中随二拍子轻柔起伏。温暖的E大调琴声适合招待会或幻灯片。",
+   "source": "25b6ee0e637e"
   },
   "classical-elvey-crown-him": {
    "name": "拥戴主为王（DIADEMATA）",
-   "description": "拥戴主为王（DIADEMATA），为混声四部合唱与管风琴而作；完整的原版圣诗曲调；来源：Book of Common Praise，1908，第367首；Mutopia-2005/01/18-524；混声四部合唱（公有领域）。",
-   "source": "92ddcb75a0d3",
-   "nameSource": "f66d1110c8b6"
+   "description": "在这版明快的降E大调钢琴曲中，赞美诗曲调DIADEMATA轻快向前。乐曲不足四十秒，适合为活动或视频带来活泼的收尾。",
+   "source": "13734ddf572c"
   },
   "classical-faure-apres-un-reve": {
    "name": "梦后，作品7之1",
-   "description": "梦后，作品7之1，为人声与钢琴而作；取源文件按顺序计数的第1–48小节（共48小节），已核对保留小节的XML，确认未更改；来源：OpenScore Lieder；scores/Fauré,_Gabriel/3_Songs,_Op.7/1_Après_un_rêve/lc6810863.mxl；源文件小节序号1–48（共48小节）（CC0）。",
-   "source": "144243fda63d",
-   "nameSource": "8210669887b0"
+   "description": "合唱与钢琴以缓缓摇曳的3/4拍演绎福雷的这首歌曲。沉思的C小调气氛适合安静的游戏场景或视频的收尾画面。",
+   "source": "cf2153be552b"
   },
   "classical-faure-pavane": {
    "name": "帕凡舞曲，作品50",
-   "description": "帕凡舞曲，作品50，为管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–105小节（共105小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 1890381；Pavane in F Minor Op. 50；原始压缩包路径mxl/9/33/QmRnYXiRR7pMMgMom9YrEibvhRK7cVDrYWKRsgo3kKo5qD.mxl；源文件小节序号1–105（共105小节）（公有领域）。",
-   "source": "d3ce78b0b1d5",
-   "nameSource": "7c952d823ab2"
+   "description": "长笛、单簧管、圆号和弦乐共同演奏这首庄重的升F小调管弦乐舞曲。流畅的步调为幻灯片或活动增添沉思气氛。",
+   "source": "1dc0794f1651"
   },
   "classical-glinka-ruslan": {
    "name": "鲁斯兰与柳德米拉序曲",
-   "description": "鲁斯兰与柳德米拉：序曲，为管弦乐队而作；来源：PDMX单曲5744913（CC0）。",
-   "source": "066f19bf4af2",
-   "nameSource": "5300ab73a60e"
+   "description": "木管、铜管、弦乐与定音鼓在这首D大调管弦乐序曲中疾驰。明快的二二拍让游戏预告片或动画片头有个充满活力的开场。",
+   "source": "0385ff42e8e0"
   },
   "classical-gounod-ave-maria": {
-   "name": "圣母颂（冥想曲）",
-   "description": "圣母颂（据巴赫第1首前奏曲所作的冥想曲），为人声与钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–41小节（共41小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 4809685；Ave Maria；原始压缩包路径mxl/17/49/QmZVhfXtqtjgk9W4G6R83wRyycvtZcGuLi5oo8S83iEfV3.mxl；源文件小节序号1–41（共41小节）（CC0）。",
-   "source": "89723998d49a",
-   "nameSource": "691151ffdd3e"
+   "name": "圣母颂（Méditation）",
+   "description": "古诺根据巴赫的第一首前奏曲写成这首冥想曲，此处由大提琴与钢琴合奏。从容的节拍与温暖的G大调音色适合安静的聚会或引导式冥想。",
+   "source": "dfe2d493553e"
   },
   "classical-grieg-anitra": {
-   "name": "阿尼特拉之舞 — 培尔·金特第1组曲，作品46：第3曲",
-   "description": "培尔·金特第1组曲，作品46：第3曲阿尼特拉之舞，为管弦乐队而作；采用anitrasdance.mid；来源：Kunkel Brothers 1891，1893，Best National Music Co. 188?；Mutopia Mutopia-2014/02/25-281；弦乐合奏：小提琴、中提琴、大提琴、低音提琴与三角铁；MIDI文件anitrasdance.mid；转换时在每个乐谱音乐表达式前加上\\unfoldRepeats；源音符文本未更改（公有领域）。",
-   "source": "9bea3bc28e5c",
-   "nameSource": "704d142ddde6"
+   "name": "阿尼特拉之舞 — 培尔·金特第1组曲，作品46，第3曲",
+   "description": "弦乐与铃音赋予这首A小调舞曲轻快的3/4拍舞步。乐曲兼具活力与沉思意味，适合动画或游戏场景。",
+   "source": "737e1f08cca0"
   },
   "classical-grieg-arietta": {
    "name": "小咏叹调 — 抒情小品，作品12之1",
-   "description": "抒情小品，作品12：第1首小咏叹调，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–23小节（共23小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5595942；Arietta from Lyric Pieces. Op. 12 No. 1 by Edvard Grieg；原始压缩包路径mxl/0/42/QmasAcd9tbsewBQFVVbZNZGg35JCV94UF42JFrqCNngLdM.mxl；源文件小节序号1–23（共23小节）（CC0）。",
-   "source": "75951aff8561",
-   "nameSource": "d178d31d7727"
+   "description": "这首降E大调小咏叹调由钢琴独奏，随从容的二拍子流畅展开。在不到半分钟的时间里，它便能为幻灯片带来明快的收尾。",
+   "source": "1cdc9e56d906"
   },
   "classical-grieg-ases-death": {
-   "name": "奥塞之死 — 培尔·金特第1组曲，作品46：第2曲",
-   "description": "培尔·金特第1组曲，作品46：第2曲奥塞之死，为弦乐而作；采用aasesdeath.mid；来源：Kunkel Brothers 1891；Mutopia Mutopia-2014/03/24-247；弦乐四重奏：小提琴、中提琴、大提琴与低音提琴；MIDI文件aasesdeath.mid（公有领域）。",
-   "source": "1a0b66df3dee",
-   "nameSource": "b26d61096da3"
+   "name": "奥丝之死 — 培尔·金特第1组曲，作品46，第2曲",
+   "description": "小提琴、中提琴、大提琴与低音提琴缓缓奏出这部组曲的B小调乐章。沉郁的气氛适合引人沉思的场景或视频结尾。",
+   "source": "bd9fc7ed90ae"
   },
   "classical-grieg-butterfly": {
    "name": "蝴蝶 — 抒情小品，作品43之1",
-   "description": "抒情小品，作品43：第1首蝴蝶，为钢琴而作；来源：PDMX单曲5194291（CC0）。",
-   "source": "85c3d7a4f631",
-   "nameSource": "984d1c63bd15"
+   "description": "格里格的这首A大调钢琴小品步调轻快，仿佛翩然飞舞。明快而富有活力的琴声适合儿童游戏或简短的动画场景。",
+   "source": "e05f7a428041"
   },
   "classical-grieg-morning": {
-   "name": "晨景 — 培尔·金特第1组曲，作品46：第1曲",
-   "description": "培尔·金特第1组曲，作品46：第1曲晨景（钢琴版），原配器为管弦乐队；完整保留现成编码，字节未变，未修正音符、休止符、反复、速度或记号；来源：Noctave的CC0编码；钢琴版（Edvard Grieg，G. Schirmer，版号14300，1900 / 版权年份1899；编者Louis Oesterle（1932年逝世））（CC0）。",
-   "source": "a85cd72ed65d",
-   "nameSource": "cbd12fb542de"
+   "name": "晨景 — 培尔·金特第1组曲，作品46，第1曲",
+   "description": "这部组曲原由管弦乐演奏的开篇，在钢琴独奏版中随6/8拍轻轻摇曳。明快的E大调气氛适合Vlog或动画的开场镜头。",
+   "source": "931d55d6d218"
   },
   "classical-grieg-mountain-king": {
-   "name": "山魔王的宫殿 — 培尔·金特第1组曲，作品46：第4曲",
-   "description": "培尔·金特第1组曲，作品46：第4曲山魔王的宫殿（钢琴版），原配器为管弦乐队；完整保留作曲家钢琴版的上游MIDI，原始LilyPond和MIDI均未更改，未编辑音符、反复或速度；来源：钢琴版（Edvard Grieg，作曲家钢琴版，Peters 1888；University Society1918年重印本，1888）；Mutopia1888，公有领域；The University Society 1918，来源IMSLP00581；作曲家钢琴版（公有领域）。",
-   "source": "09ffeee50bba",
-   "nameSource": "47bb285c61cd"
+   "name": "在山魔王的宫殿中 — 培尔·金特第1组曲，作品46，第4曲",
+   "description": "格里格将《培尔·金特》第一组曲的第四曲改为钢琴独奏。轻快的四拍子不断向前，暗沉的B小调琴声适合游戏片段或预告片。",
+   "source": "9163715c5006"
   },
   "classical-grieg-wedding-troldhaugen": {
    "name": "特罗尔德豪根的婚礼日 — 抒情小品，作品65之6",
-   "description": "抒情小品，作品65：第6首特罗尔豪根的婚礼日，为钢琴而作；完整保留源MIDI和原作钢琴配器，采用Schirmer1903年版，编者Oesterle于1932年去世，未手动更改音符或反复；来源：Schirmer，1903；Mutopia Mutopia-2006/06/17-781；钢琴；Louis Oesterle（1854–1932）（公有领域）。",
-   "source": "e594eb3d0dff",
-   "nameSource": "704a5e05a02f"
+   "description": "这首活泼的钢琴曲选自格里格的《抒情小品》，明快的D大调琴声随着富有弹性的四拍子起伏。喜庆的气氛适合婚礼幻灯片或婚宴。",
+   "source": "f72a2fca4a24"
   },
   "classical-gruber-silent-night": {
    "name": "平安夜",
-   "description": "平安夜，为人声与吉他而作；完整单曲；来源：http://www.mutopiaproject.org/ftp/GruberFX/altenoten.jpg；Mutopia Mutopia-2013/01/06-81；女高音、女低音与吉他；转换时在每个乐谱音乐表达式前加上\\unfoldRepeats；源音符文本未更改（公有领域）。",
-   "source": "62b795ff2249",
-   "nameSource": "6fcc95f2a85f"
+   "description": "合唱与尼龙弦吉他让这首传统歌曲随6/8拍轻轻摇曳。乐曲时长26秒，恰好适合为视频的收尾镜头配乐。",
+   "source": "aabd4b77c176"
   },
   "classical-handel-hallelujah": {
-   "name": "哈利路亚合唱 — 弥赛亚，HWV56",
-   "description": "弥赛亚，HWV56：哈利路亚，为合唱与管弦乐队而作；完整的哈利路亚合唱，采用ZIP中的combined-score.mid，未作更改，原始combined-score.ly不含可选的单簧管或长号教学改编版；来源：Mutopia459,2015-01-17，combined-score.mid；原版混声四部合唱与管弦乐队；制谱者未注明所用版本（公有领域）。",
-   "source": "5adb71587654",
-   "nameSource": "dfff45df3d99"
+   "name": "哈利路亚合唱 — 弥赛亚，HWV 56",
+   "description": "合唱与弦乐、小号、定音鼓共同奏响《弥赛亚》中的这段D大调合唱，声音明亮饱满。轻快的四拍子适合庆祝活动或视频的终场。",
+   "source": "81097a4d882c"
   },
   "classical-handel-largo": {
-   "name": "绿树成荫 — 赛尔斯，HWV40",
-   "description": "薛西斯，HWV40：绿树成荫，为人声、弦乐与通奏低音而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–52小节（共52小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 2002091；Aria Ombra mai fu from HWV 40 Xerxes by G. F. Handel；原始压缩包路径mxl/16/31/QmYmr8jte3jnVBmH9si9HXGvnLYKJHfdzgmbqHRc6DKsdA.mxl；源文件小节序号1–52（共52小节）（CC0）。",
-   "source": "27398201513b",
-   "nameSource": "9b3514288197"
+   "name": "绿树成荫 — 塞尔斯，HWV 40",
+   "description": "《塞尔斯》的这首F大调咏叹调由合唱与弦乐演绎，随三拍子从容展开。它适合做学习或冥想时的平静背景配乐。",
+   "source": "ec765a3d9b74"
   },
   "classical-handel-sarabande": {
-   "name": "萨拉班德舞曲 — D小调键盘组曲，HWV437",
-   "description": "D小调键盘组曲，HWV437：萨拉班德舞曲，为羽管键琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–48小节（共48小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 94144；SARABAND - Georg Friedrich Händel；原始压缩包路径mxl/5/10/QmfAAF8YAg35iLTwv88Z81QDJd8J7D5KX6fSeGFHhqCfS7.mxl；源文件小节序号1–48（共48小节）（CC0）。",
-   "source": "50852610cef7",
-   "nameSource": "f1b4ece6ef82"
+   "name": "萨拉班德舞曲 — D小调键盘组曲，HWV 437",
+   "description": "大键琴独奏以流畅的三拍子奏出这首D小调萨拉班德舞曲。引人沉思的气氛适合安静的游戏场景，也适合长时间学习时聆听。",
+   "source": "20d04f9aeed9"
   },
   "classical-handel-zadok": {
-   "name": "祭司撒督，HWV258",
-   "description": "祭司撒督，HWV258，为合唱与管弦乐队而作；完整颂歌；来源：PDMX单曲1248731（CC0）。",
-   "source": "c30908679ba4",
-   "nameSource": "0d9796b1f9ca"
+   "name": "祭司撒督，HWV 258",
+   "description": "这首流畅的D大调颂歌由合唱与管弦乐队演绎，小号和定音鼓让明亮的合唱声更显厚重。它适合活动开场或视频片头。",
+   "source": "bee687527ed7"
   },
   "classical-haydn-emperor-2": {
-   "name": "皇帝四重奏 — 弦乐四重奏，作品76之3：第2乐章",
-   "description": "弦乐四重奏（皇帝），作品76之3：第2乐章，为弦乐四重奏而作；取源文件按顺序计数的第129–237小节（共531小节），已核对保留小节的XML，确认未更改；来源：OpenScore StringQuartets；scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III77,_Op.76_No.3/sq20428156.mxl；源文件小节序号129–237（共531小节）（CC0）。",
-   "source": "97feb0065d85",
-   "nameSource": "d2c40d9d1c0e"
+   "name": "皇帝四重奏 — 弦乐四重奏，作品76之3，第2乐章",
+   "description": "海顿《皇帝四重奏》的第二乐章将明快的G大调音色与从容的二拍子融为一体。流畅的弦乐适合做幻灯片或学习时的背景配乐。",
+   "source": "4fd9b322194b"
   },
   "classical-holst-jupiter": {
-   "name": "木星 — 行星组曲，作品32：第4乐章",
-   "description": "行星组曲，作品32：第4乐章木星，为管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–409小节（共409小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 4837348；ã Gustav Holst - Planets ã 4. Jupiter l The Bringer of Jollity；原始压缩包路径mxl/4/7/Qme8PzsdjKy1dharMNWMK6pf95g6obt4UNd7TA6GSUhZFC.mxl；源文件小节序号1–409（共409小节）（CC0）。",
-   "source": "74b7afa1600a",
-   "nameSource": "a6395bd2ea59"
+   "name": "木星，欢乐使者 — 行星组曲，作品32，第4乐章",
+   "description": "在《行星组曲》的第四乐章中，铜管、弦乐、竖琴和钟琴让乐队的音响更为丰满。明快的C大调乐声与轻快的步调为预告片或游戏增添活力。",
+   "source": "61611ae17cea"
   },
   "classical-johnson-dill-pickles": {
    "name": "Dill Pickles Rag",
-   "description": "Dill Pickles Rag，为钢琴而作；完整的钢琴拉格泰姆原作；来源：PDMX单曲20932（CC0）。",
-   "source": "221a6efd7db0",
-   "nameSource": "1cc80d9c9136"
+   "description": "这首两分钟的钢琴独奏拉格泰姆以欢快的G大调写成，二拍子轻盈起伏。轻松而富有弹性的律动适合儿童动画或俏皮的游戏。",
+   "source": "4b50388cd5cb"
   },
   "classical-joplin-easy-winners": {
    "name": "轻松的赢家",
-   "description": "轻松的赢家，为钢琴而作；完整的钢琴拉格泰姆原作；来源：原版复制本；Mutopia-2013/01/08-352；钢琴（公有领域）。",
-   "source": "01eb29d31f52",
-   "nameSource": "bedc428bc209"
+   "description": "这首降A大调钢琴独奏拉格泰姆不慌不忙，二拍子轻松自在。它适合做Vlog或学习时的欢快背景配乐。",
+   "source": "95f2caa84e8b"
   },
   "classical-joplin-elite": {
    "name": "切分音精华",
-   "description": "切分音精华，为钢琴而作；完整的钢琴拉格泰姆原作；来源：John Stark & Son；Mutopia-2008/09/19-1540；钢琴（公有领域）。",
-   "source": "4a13065c4f60",
-   "nameSource": "4096622b1f1c"
+   "description": "这首F大调钢琴拉格泰姆步调悠闲，切分节奏却使琴声轻盈而富有弹性。它适合轻松的Vlog或需要欢快背景配乐的广告。",
+   "source": "1cf7ba330c01"
   },
   "classical-joplin-entertainer": {
    "name": "演艺人",
-   "description": "演艺人，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–92小节（共92小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 1341366；The Entertainer；原始压缩包路径mxl/5/27/QmfJ9kKExnxAoh69DMVttznStQaR5HRBAtqSocxW6u9ncx.mxl；源文件小节序号1–92（共92小节）（公有领域）。",
-   "source": "45e91d78092e",
-   "nameSource": "82c5acd2e98e"
+   "description": "这首C大调钢琴独奏随着轻盈起伏的二拍子从容展开。明快的气氛适合儿童视频和动画。",
+   "source": "ec4d1cfc8fb5"
   },
   "classical-joplin-maple-leaf": {
    "name": "枫叶拉格泰姆",
-   "description": "枫叶拉格泰姆，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–85小节（共85小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 145724；Maple Leaf Rag（Scott Joplin）；原始压缩包路径mxl/8/25/QmQivFenf7PzC4UiXgYbzx3G11yvQaCXWeuwvTDMMpr6Nk.mxl；源文件小节序号1–85（共85小节）（公有领域）。",
-   "source": "8a9ad23b05da",
-   "nameSource": "bffdabc0ae7b"
+   "description": "这是一首轻快的降A大调钢琴独奏拉格泰姆。明快跳跃的二拍子适合节奏紧凑的动画，也能让游戏场景更有活力。",
+   "source": "df4306ff066f"
   },
   "classical-joplin-original": {
    "name": "Original Rags",
-   "description": "Original Rags，为钢琴而作；完整的1899年钢琴谱；来源：版本不详；Mutopia-2013/01/08-345；钢琴（公有领域）。",
-   "source": "9927c9b62511",
-   "nameSource": "ccd20c650cf7"
+   "description": "这首G大调钢琴独奏拉格泰姆轻松自在，二拍子清晰可辨。明朗的气氛适合衬托Vlog旁白，也适合做活动的背景配乐。",
+   "source": "b5addb8e8462"
   },
   "classical-joplin-peacherine": {
    "name": "Peacherine Rag",
-   "description": "Peacherine Rag，为钢琴而作；完整的钢琴拉格泰姆原作；来源：原版复制本（1901）；Mutopia-2007/10/29-335；钢琴（公有领域）。",
-   "source": "0af0e81c27ca",
-   "nameSource": "b338ed8645d5"
+   "description": "这首降E大调钢琴拉格泰姆以每分钟80拍轻松摇曳。明快流畅的节奏适合轻松的动画或游戏。",
+   "source": "e525d95abf26"
   },
   "classical-joplin-pineapple": {
    "name": "菠萝拉格泰姆",
-   "description": "菠萝拉格泰姆，为钢琴而作；完整的钢琴拉格泰姆原作；来源：PDMX单曲332671（公有领域）。",
-   "source": "d71b18a9ec57",
-   "nameSource": "ba260b3b6c0c"
+   "description": "这首欢快的降B大调钢琴独奏拉格泰姆以2/4拍稳稳跳动。乐曲略短于三分钟，适合做动画或活动的活泼背景配乐。",
+   "source": "cc350c255912"
   },
   "classical-joplin-solace": {
    "name": "安慰",
-   "description": "安慰，为钢琴而作；完整钢琴原作；来源：原始手稿（1909）；Mutopia-2015/01/25-482；钢琴（公有领域）。",
-   "source": "2d58e26583b2",
-   "nameSource": "08d839c22d62"
+   "description": "这首平静的C大调钢琴独奏有着轻柔的二拍子。从容的步调与明朗的音色适合衬托播客人声或Vlog旁白。",
+   "source": "23dacf6cfc82"
   },
   "classical-kuhlau-sonatina-20-1": {
-   "name": "C大调小奏鸣曲，作品20之1：第1乐章",
-   "description": "C大调小奏鸣曲，作品20之1：第1乐章快板，为钢琴而作；来源：PDMX单曲6091038（CC0）。",
-   "source": "af52d71541db",
-   "nameSource": "f9db03bd9827"
+   "name": "C大调小奏鸣曲，作品20之1，第1乐章",
+   "description": "这首C大调钢琴小奏鸣曲以快速的Allegro开篇。明快的音色与富有活力的四拍子适合儿童游戏或节奏紧凑的动画。",
+   "source": "e1894a06c766"
   },
   "classical-liliuokalani-aloha": {
    "name": "夏威夷骊歌",
-   "description": "夏威夷骊歌，为人声与钢琴而作；完整的历史歌曲谱本；来源：scores/Liliuokalani,_Queen_of_the_Hawaiian_Islands/_/Aloha_Oe/lc6650166.mxl（CC0）。",
-   "source": "fae40245a29e",
-   "nameSource": "ec629bcfbb85"
+   "description": "这是一首由合唱与钢琴演绎的降A大调歌曲，旋律流畅。明快的音色与从容的步调适合结尾的几张幻灯片，或长约一分钟的视频片尾。",
+   "source": "b5e3a5ae309b"
   },
   "classical-liszt-hungarian-rhapsody-2": {
-   "name": "第2号匈牙利狂想曲，S.244/2",
-   "description": "第2号匈牙利狂想曲，S.244/2，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–463小节（共463小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 2577171；Liszt- Hungarian Rhapsody No. 2；原始压缩包路径mxl/6/51/QmNW7Bo6DVVF1HUYxRJsnFD2zbE71p6fCaE4ZqhZgkSYP8.mxl；源文件小节序号1–463（共463小节）（公有领域）。",
-   "source": "c80804969cb6",
-   "nameSource": "5298b70c46f6"
+   "name": "第2号匈牙利狂想曲，S. 244/2",
+   "description": "这首升C小调钢琴独奏狂想曲在沉思的气氛中保持着向前推进的二拍子。它能为较长的游戏片段或动画增添活力。",
+   "source": "b1dc0330e0e7"
   },
   "classical-liszt-la-campanella": {
-   "name": "钟 — 帕格尼尼大练习曲，S.141：第3首",
-   "description": "帕格尼尼大练习曲，S.141：第3首钟，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–144小节（共144小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 6225893；Franz Liszt: Grandes études de Paganini No.3 in G-sharp minor La Campanella；原始压缩包路径mxl/7/7/QmP8Ko6ikJcRsyjuZbf9pVsMFUktLng8vZ5VuBijCgUEUf.mxl；源文件小节序号1–144（共144小节）（CC0）。",
-   "source": "dd8f1db83805",
-   "nameSource": "2a5d4e522c73"
+   "name": "钟 — 帕格尼尼大练习曲，S. 141，第3首",
+   "description": "这首流畅的钢琴独奏练习曲是李斯特《帕格尼尼大练习曲》的第三首。轻盈起伏的6/8拍与引人沉思的升G小调适合动画或安静的游戏场景。",
+   "source": "ff186061d637"
   },
   "classical-liszt-liebestraum-3": {
-   "name": "爱之梦第3首，S.541",
-   "description": "爱之梦，S.541：第3首，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–88小节（共88小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 1578986；Liebesträume No. 3；原始压缩包路径mxl/0/10/QmaAG3NLLT2ifXM5xTxJDTZYrzF7ZMUnxkuUikVLLb6VyR.mxl；源文件小节序号1–88（共88小节）（CC0）。",
-   "source": "788261e46efd",
-   "nameSource": "a08def5bca56"
+   "name": "爱之梦第3首，S. 541",
+   "description": "李斯特《爱之梦》的第三首是浪漫主义时期的降A大调钢琴独奏曲。明快的音色与大幅起伏的6/4拍为活动或幻灯片增添活力。",
+   "source": "434d010e289e"
   },
   "classical-macdowell-wild-rose": {
-   "name": "致野玫瑰 — 森林素描，作品51：第1首",
-   "description": "森林素描，作品51：第1首致野玫瑰，为钢琴而作；来源：PDMX单曲5876486（CC0）。",
-   "source": "727aefc309c9",
-   "nameSource": "c831cf3cd98a"
+   "name": "致野玫瑰 — 森林素描，作品51，第1首",
+   "description": "麦克道威尔的《森林素描》以一首短小的A大调钢琴小品开篇。轻柔流动的二拍子适合做冥想或幻灯片的明快背景配乐。",
+   "source": "ec62545d7940"
   },
   "classical-mason-joy-world": {
    "name": "普世欢腾（ANTIOCH）",
-   "description": "普世欢腾（ANTIOCH，1836年），由Lowell Mason于1836年作曲，为人声而作；完整单曲；来源：www.cyberhymnal.org；Mutopia Mutopia-2008/01/13-1223；混声四部合唱（公有领域）。",
-   "source": "edeafabd4e01",
-   "nameSource": "bf38e6a5e46a"
+   "description": "这段简短的四声部无伴奏合唱采用ANTIOCH曲调。明快的D大调音色与平静的步调适合活动或儿童视频开场。",
+   "source": "628ba47cfaf3"
   },
   "classical-mendelssohn-italian": {
-   "name": "意大利交响曲 — 第4号交响曲，作品90：第1乐章",
-   "description": "第4号交响曲（意大利），作品90：第1乐章活泼的快板（钢琴版），原配器为管弦乐队；来源：钢琴版（Julius Rietz，C. F. Peters版号6042，约1875年）；PDMX 3023201；完整第1乐章，共586小节（CC0）。",
-   "source": "71ae6c16d47e",
-   "nameSource": "f2f2b4c590cc"
+   "name": "意大利交响曲 — 第4号交响曲，作品90，第1乐章",
+   "description": "门德尔松的《意大利交响曲》以活泼的快板开篇，此处由钢琴独奏。快速起伏的6/8拍与明朗的A大调音色适合为较长的视频或游戏片段配乐。",
+   "source": "1363142de36a"
   },
   "classical-mendelssohn-venetian-gondola": {
    "name": "威尼斯船歌 — 无词歌，作品19b之6",
-   "description": "无词歌，作品19b：第6首威尼斯船歌，为钢琴而作；第6首持续的行板；来源：PDMX单曲5367027（CC0）。",
-   "source": "23ee146bee54",
-   "nameSource": "f0b31d423193"
+   "description": "这首无词的威尼斯船歌由钢琴独奏，随6/8拍轻轻摇曳。G小调旋律起伏间带着沉思意味，适合安静的视频片段或学习时聆听。",
+   "source": "d8a835b31388"
   },
   "classical-mendelssohn-wedding-march": {
    "name": "婚礼进行曲 — 仲夏夜之梦，作品61",
-   "description": "仲夏夜之梦，作品61：婚礼进行曲（钢琴版），原配器为管弦乐队；完整保留现成编码，字节未变，未修正音符、休止符、反复、速度或记号；来源：Noctave的CC0编码；钢琴版（Felix Mendelssohn，Breitkopf & Härtel，版号6819/7253，约1850年作曲家钢琴版的重印本）（CC0）。",
-   "source": "6001e031b553",
-   "nameSource": "94a9df59a493"
+   "description": "在这首管弦乐婚礼进行曲的钢琴版中，明快的C大调乐声与稳健的步伐相应，适合婚礼队伍行进或仪式收尾。",
+   "source": "4dff76592a5d"
   },
   "classical-monk-abide": {
    "name": "与我同住（EVENTIDE）",
-   "description": "与我同住（EVENTIDE），为混声四部合唱与管风琴而作；完整的原版圣诗曲调；来源：PDMX 5415813；完整的1861年降E大调混声四部圣诗原谱，含编码末尾的空小节（CC0）。",
-   "source": "56ccaedb4106",
-   "nameSource": "5691c1789d93"
+   "description": "这首简短的降E大调赞美诗曲调由四声部合唱演绎。明快均匀的节奏适合为活动或视频带来温柔的收尾。",
+   "source": "0158d338acb0"
   },
   "classical-mozart-alla-turca-variations": {
-   "name": "第11号钢琴奏鸣曲，K.331：第1乐章优雅的行板与变奏",
-   "description": "第11号钢琴奏鸣曲，K.331：第1乐章优雅的行板与变奏，为钢琴而作；来源：Mutopia 614–620，完整主题与6段变奏；Breitkopf & Härtel Leipzig；已出版的K.331原作第1乐章（公有领域）。",
-   "source": "4e55a2f39ae3",
-   "nameSource": "08a88f6ebfa3"
+   "name": "第11号钢琴奏鸣曲，K. 331，第1乐章Andante grazioso与变奏",
+   "description": "在这部奏鸣曲的首乐章中，优雅的A大调钢琴主题衍生出六段变奏。轻轻摇曳的6/8拍适合为学习或幻灯片营造从容的氛围。",
+   "source": "4fa3ec7c3954"
   },
   "classical-mozart-ave-verum": {
-   "name": "圣体颂，K.618",
-   "description": "圣体颂，K.618，为合唱、弦乐与管风琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–46小节（共46小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 3313146；Mozart: Ave Verum Corpus K. 618；原始压缩包路径mxl/2/43/QmcSozJ8xenR5xdnLbxbxi5FZvxr5EWLG7KK8R5XJGbHGH.mxl；源文件小节序号1–46（共46小节）（CC0）。",
-   "source": "7e9b5e8d9b52",
-   "nameSource": "905b671ddfea"
+   "name": "圣体颂，K. 618",
+   "description": "在这首D大调合唱曲中，合唱、弦乐与风琴以从容的步调一同前行。明快流畅的乐声适合冥想或活动中静思的片刻。",
+   "source": "6f230253abb5"
   },
   "classical-mozart-clarinet-concerto-2": {
-   "name": "单簧管协奏曲，K.622：第2乐章柔板",
-   "description": "单簧管协奏曲，K.622：第2乐章柔板，为单簧管与管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–98小节（共98小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5486316；Clarinet Concerto in A major K.622 - II. Adagio；原始压缩包路径mxl/1/47/QmbUn1kSCXgwKEBqk8w4AjF6X1yUnNfzzLEedyvE4HAGUN.mxl；源文件小节序号1–98（共98小节）（CC0）。",
-   "source": "1ad6ac3b3f3f",
-   "nameSource": "857500df1b0b"
+   "name": "单簧管协奏曲，K. 622，第2乐章Adagio",
+   "description": "在协奏曲的这段D大调乐章中，独奏单簧管随缓慢的三拍子唱出舒展的旋律。长笛、圆号和弦乐使平静的音响更加丰满，适合冥想或幻灯片。",
+   "source": "451ee2d8c1d7"
   },
   "classical-mozart-clarinet-quintet": {
-   "name": "单簧管五重奏，K.581：第1乐章快板",
-   "description": "单簧管五重奏，K.581：第1乐章快板，为单簧管、2把小提琴、中提琴与大提琴而作；来源：Breitkopf und Härtel（1883）；Mutopia-2008/06/09-337；单簧管、2把小提琴、中提琴与大提琴（公有领域）。",
-   "source": "f895bd9575a9",
-   "nameSource": "f24a3d46bdc5"
+   "name": "单簧管五重奏，K. 581，第1乐章Allegro",
+   "description": "单簧管与两把小提琴、中提琴和大提琴合奏，以Allegro为这部五重奏开篇。轻快的步调与明朗的A大调音色为游戏或聚会增添活力。",
+   "source": "3209a4c670c4"
   },
   "classical-mozart-eine-kleine-1": {
-   "name": "弦乐小夜曲，K.525：第1乐章",
-   "description": "弦乐小夜曲，K.525：第1乐章，为弦乐而作；完整单曲；来源：http://www.imslp.org/；Mutopia Mutopia-2007/01/01-900；弦乐四重奏：小提琴、中提琴，以及大提琴或低音提琴（公有领域）。",
-   "source": "33e99c606a52",
-   "nameSource": "79084c922ee7"
+   "name": "G大调弦乐小夜曲，K. 525，第1乐章",
+   "description": "小提琴、中提琴与大提琴以轻快的步调奏出这个明朗的G大调首乐章。这段弦乐四重奏适合为活动或动画视频带来活泼的开场。",
+   "source": "316e32a625ec"
   },
   "classical-mozart-eine-kleine-2": {
-   "name": "弦乐小夜曲，K.525：第2乐章浪漫曲",
-   "description": "弦乐小夜曲，K.525：第2乐章浪漫曲，为弦乐而作；采用MozartWA-KV525-mov-02.mid；来源：Breitkopf & Härtel，1883；Mutopia Mutopia-2018/08/04-2230；管弦乐队：小提琴、中提琴与大提琴；MIDI文件MozartWA-KV525-mov-02.mid；转换时在每个乐谱音乐表达式前加上\\unfoldRepeats；源音符文本未更改（公有领域）。",
-   "source": "2e32d0418733",
-   "nameSource": "d67cc5bc1115"
+   "name": "G大调弦乐小夜曲，K. 525，第2乐章浪漫曲",
+   "description": "这首温柔的浪漫曲以C大调写成，由小提琴、中提琴和大提琴从容奏出。琴声为幻灯片添上几分暖意，也适合做学习时的安静背景配乐。",
+   "source": "f6487c7c67e9"
   },
   "classical-mozart-figaro-overture": {
-   "name": "费加罗的婚礼序曲，K.492",
-   "description": "费加罗的婚礼，K.492：序曲，为管弦乐队而作；来源：PDMX单曲6288887（CC0）。",
-   "source": "7b929669af0b",
-   "nameSource": "291e1d9daf22"
+   "name": "费加罗的婚礼序曲，K. 492",
+   "description": "弦乐、木管、铜管和定音鼓在这首明快的D大调序曲中飞快向前。快速的节拍让动画片段或游戏片头有个活泼的开场。",
+   "source": "60e162762cd1"
   },
   "classical-mozart-k310": {
-   "name": "第8号钢琴奏鸣曲，K.310：第1乐章庄严的快板",
-   "description": "第8号钢琴奏鸣曲，K.310：第1乐章庄严的快板，为钢琴而作；来源：PDMX单曲5979450（CC0）。",
-   "source": "831baf7b5972",
-   "nameSource": "92d50f055704"
+   "name": "第8号钢琴奏鸣曲，K. 310，第1乐章Allegro maestoso",
+   "description": "这部A小调钢琴奏鸣曲以庄严的Allegro开篇。轻快的节拍与沉思的气氛适合需要推动力又不失严肃感的预告片。",
+   "source": "c66eaddcae34"
   },
   "classical-mozart-k397": {
-   "name": "D小调幻想曲，K.397",
-   "description": "D小调幻想曲，K.397，为钢琴而作；完整单曲；来源：《Mozart Album: Zongorára》Budapest: Zeneműkiadó Vállalat，1951；Mutopia Mutopia-2015/07/09-2034；钢琴；转换时在每个乐谱音乐表达式前加上\\unfoldRepeats；源音符文本未更改（公有领域）。",
-   "source": "9cc600e42a8e",
-   "nameSource": "8608d3066f5c"
+   "name": "D小调幻想曲，K. 397",
+   "description": "钢琴独奏以从容的步调奏出这首D小调幻想曲。平静而引人沉思的气氛为学习或动画中的安静场景留出思考的空间。",
+   "source": "ed525af33d92"
   },
   "classical-mozart-k545-1": {
-   "name": "简易奏鸣曲 — 第16号钢琴奏鸣曲，K.545：第1乐章",
-   "description": "第16号钢琴奏鸣曲，K.545：第1乐章，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–73小节（共73小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 539；Mozart - Piano Sonata No. 16 - Allegro；原始压缩包路径mxl/15/9/QmXaLndsVZvGL5n1saWern2cbW1Ze1kEKpeUofRBBmhT1D.mxl；源文件小节序号1–73（共73小节）（CC0）。",
-   "source": "0f139faa4cb4",
-   "nameSource": "7afcc6336350"
+   "name": "简易奏鸣曲 — 第16号钢琴奏鸣曲，K. 545，第1乐章",
+   "description": "这部钢琴奏鸣曲以活泼的步调在C大调中开篇。明快的四拍子适合儿童游戏或俏皮的动画场景。",
+   "source": "f7950ffdf39d"
   },
   "classical-mozart-k545-andante": {
-   "name": "简易奏鸣曲 — 第16号钢琴奏鸣曲，K.545：第2乐章行板",
-   "description": "第16号钢琴奏鸣曲，K.545：第2乐章行板，为钢琴而作；来源：PDMX单曲5959617（CC0）。",
-   "source": "ba5595efb91d",
-   "nameSource": "e354c863d8a8"
+   "name": "简易奏鸣曲 — 第16号钢琴奏鸣曲，K. 545，第2乐章Andante",
+   "description": "这部钢琴奏鸣曲的第二乐章是一段温柔的G大调Andante。缓缓摇曳的三拍子适合衬托播客旁白，也适合为幻灯片配乐。",
+   "source": "6c29d8c22e32"
   },
   "classical-mozart-magic-flute-queen": {
-   "name": "夜后咏叹调 — 魔笛，K.620",
-   "description": "魔笛，K.620：复仇的火焰在我心中燃烧，为女高音与管弦乐队而作；采用MF14-ArieScore.mid；来源：J. L. Peters 1875，C. F. Peters 18??，Lee & Walker 1870，North & Co. 1879；Mutopia Mutopia-2013/03/24-266；管弦乐队：长笛、大管、圆号、小提琴、中提琴、大提琴、低音提琴与人声（女高音）；MIDI文件MF14-ArieScore.mid（公有领域）。",
-   "source": "511ec74f70d0",
-   "nameSource": "b47532b7af6e"
+   "name": "夜后咏叹调 — 魔笛，K. 620",
+   "description": "这版咏叹调由合唱、钢琴与木管、弦乐、铜管和定音鼓共同演绎。D小调的四拍子不断推进，为预告片或游戏场景增添紧张感。",
+   "source": "d6213a956186"
   },
   "classical-mozart-piano-concerto-21-2": {
-   "name": "艾尔维拉·麦迪根 — 第21号钢琴协奏曲，K.467：第2乐章行板",
-   "description": "第21号钢琴协奏曲，K.467：第2乐章行板，为钢琴与管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–104小节（共104小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5173092；Mozart: Piano Concerto No. 21 in C Major K. 467 - II. Andante；原始压缩包路径mxl/16/35/QmYoSb5q8XUyPXGaizifu1QRsVLToY1aCQV5gDrMUa99vw.mxl；源文件小节序号1–104（共104小节）（CC0）。",
-   "source": "474b01df62be",
-   "nameSource": "7e263a4103f3"
+   "name": "鸳鸯恋 — 第21号钢琴协奏曲，K. 467，第2乐章Andante",
+   "description": "钢琴独奏与弦乐、长笛、单簧管和圆号合奏这部协奏曲的F大调Andante。平静的步调与明快的音色适合幻灯片或活动中的安静片刻。",
+   "source": "67456593156f"
   },
   "classical-mozart-piano-concerto-23-2": {
-   "name": "第23号钢琴协奏曲，K.488：第2乐章柔板",
-   "description": "第23号钢琴协奏曲，K.488：第2乐章柔板，为钢琴与管弦乐队而作；采用MozartWA-KV488-midi-2-andante.mid；来源：Wolfgang Amadeus Mozart's Werke；Breitkopf and Härtel，1879；Mutopia Mutopia-2019/01/21-2229；管弦乐队：长笛、单簧管、大管、圆号、钢琴、小提琴、中提琴、大提琴与低音提琴；MIDI文件MozartWA-KV488-midi-2-andante.mid（公有领域）。",
-   "source": "482e6ef7cca6",
-   "nameSource": "3bf8c05b666c"
+   "name": "第23号钢琴协奏曲，K. 488，第2乐章Adagio",
+   "description": "钢琴与管弦乐队随6/8拍缓缓摇曳，奏出这部协奏曲的升F小调Adagio。沉思的气氛适合学习时聆听或为视频的结尾配乐。",
+   "source": "8f6ecf545cf2"
   },
   "classical-mozart-requiem-lacrimosa": {
-   "name": "落泪之日 — 安魂曲，K.626",
-   "description": "安魂曲，K.626：落泪之日（叙斯迈尔续成版），为合唱与管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–30小节（共30小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 2918781；Requiem in D Minor K. 626 III. Sequentia: Lacrimosa By W. A. Mozart；原始压缩包路径mxl/16/54/QmYyNzGvQ3GLKXeE3DBMyDYvPhotZHY8N6SBGTCW6UCiAY.mxl；源文件小节序号1–30（共30小节）（公有领域）。",
-   "source": "d61757e3460f",
-   "nameSource": "c9a60f556b5c"
+   "name": "落泪之日 — 安魂曲，K. 626",
+   "description": "合唱、风琴与管弦乐队让《安魂曲》的这个D小调乐章显得庄严肃穆。缓慢的12/8拍适合活动中静思的片刻或视频的结尾。",
+   "source": "f0eae2a4dd5f"
   },
   "classical-mozart-rondo-alla-turca": {
-   "name": "土耳其进行曲 — 第11号钢琴奏鸣曲，K.331：第3乐章",
-   "description": "第11号钢琴奏鸣曲，K.331，第3乐章土耳其风格回旋曲（土耳其进行曲），为钢琴而作；完整单曲；来源：IMSLP；Mutopia Mutopia-2015/08/13-108；钢琴；转换时在每个乐谱音乐表达式前加上\\unfoldRepeats；源音符文本未更改（公有领域）。",
-   "source": "3eb1a52e6a3c",
-   "nameSource": "22ea0b0271ef"
+   "name": "土耳其进行曲 — 第11号钢琴奏鸣曲，K. 331，第3乐章",
+   "description": "反复出现的主题串起这首土耳其风格的A小调钢琴回旋曲。稳定从容的二拍子适合学习，也适合安静的游戏片段。",
+   "source": "f6112a208cd0"
   },
   "classical-mozart-symphony-25": {
-   "name": "第25号交响曲，K.183：第1乐章有活力的快板",
-   "description": "第25号交响曲，K.183：第1乐章有活力的快板，为管弦乐队而作；来源：Breitkopf and Hartel（1880）；Mutopia-2008/04/16-1380；管弦乐队：双簧管、圆号、小提琴、中提琴、大提琴与低音提琴（公有领域）。",
-   "source": "ce9ffa04c6ec",
-   "nameSource": "da6eacf0f79e"
+   "name": "第25号交响曲，K. 183，第1乐章Allegro con brio",
+   "description": "单簧管、圆号和弦乐让这部交响曲的首乐章染上暗沉的G小调色彩。充满活力的Allegro为游戏片头或预告片增添紧迫感。",
+   "source": "19d20b42e2c0"
   },
   "classical-mozart-symphony-40-1": {
-   "name": "第40号交响曲，K.550：第1乐章",
-   "description": "第40号交响曲，K.550：第1乐章，为管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–299小节（共299小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 1898076；Mozart Symphony No. 40 - I - Allegro molto；原始压缩包路径mxl/4/11/QmebfX6jV6E3r8pFKgNenTBxffNFJ6Z2Lriwy12MqfkK4A.mxl；源文件小节序号1–299（共299小节）（CC0）。",
-   "source": "d2d0ce6a7521",
-   "nameSource": "62c65f030e80"
+   "name": "第40号交响曲，K. 550，第1乐章",
+   "description": "快速的二拍子推动着这段G小调交响曲乐章，长笛、单簧管、圆号与弦乐一同演奏。它能为预告片或紧张的游戏场景注入躁动不安的能量。",
+   "source": "137dfa91b800"
   },
   "classical-mozart-symphony-41-4": {
-   "name": "朱庇特交响曲 — 第41号交响曲，K.551：第4乐章",
-   "description": "第41号交响曲（朱庇特），K.551：第4乐章，为管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第502–925小节（共925小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 4861738；Mozart Symphony No. 41 Jupiter；原始压缩包路径mxl/16/25/QmYifrY2fp8q3ioxu2mnssCoLjrY9LtVCC4NtFWmFsPmM8.mxl；源文件小节序号502–925（共925小节）（CC0）。",
-   "source": "15895f85199b",
-   "nameSource": "535aaed52d9b"
+   "name": "朱庇特交响曲 — 第41号交响曲，K. 551，第4乐章",
+   "description": "这版交响曲终乐章在弦乐、木管、铜管和定音鼓之外加入了合唱。明快的音色与快速的节拍适合视频的收尾段落或活动的结尾。",
+   "source": "0af32feae513"
   },
   "classical-mozart-twinkle-variations": {
-   "name": "小星星变奏曲，K.265",
-   "description": "以《啊，妈妈，我要告诉你》为主题的12段变奏曲（小星星变奏曲），K.265，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–325小节（共325小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 6281151；Mozart's Twelve Variations on Ah vous dirai-je Maman K.265/300e；原始压缩包路径mxl/17/49/QmZVQFm2Uk8r1SLDZSLrQwVBgKAjT1uEecBEu5JaiTS4G8.mxl；源文件小节序号1–325（共325小节）（CC0）。",
-   "source": "a542aded3c2c",
-   "nameSource": "54cc31291f01"
+   "name": "小星星变奏曲 — K. 265",
+   "description": "钢琴围绕《小星星》的曲调奏出十二段变奏。明快的C大调琴声与活泼的二拍子为儿童游戏或动画增添童趣。",
+   "source": "1ad9bbe456ae"
   },
   "classical-mussorgsky-great-gate": {
    "name": "基辅大门 — 图画展览会",
-   "description": "图画展览会：基辅大门（钢琴原版），为钢琴而作；保留完整源乐段，取源文件按顺序计数的第754–927小节（共927小节），保留部分的音符XML未更改，仅在乐段边界复制沿用的属性；来源：PDMX v9 / MuseScore 5952494；Pictures at an Exhibition；压缩包路径mxl/11/49/QmTV1L2x37h7VPCZNdqXCuAJq2ykz61ZxfpmnWUoWG8qLF.mxl；源文件小节序号754–927（共927小节）（CC0）。",
-   "source": "5b5af37c62ef",
-   "nameSource": "314392993783"
+   "description": "《图画展览会》的终曲原为钢琴独奏而写，强劲的二拍子让降E大调旋律迈着明快的步伐向前。适合为最后一张幻灯片或活动的结尾配乐。",
+   "source": "92fd7b853cd8"
   },
   "classical-mussorgsky-promenade": {
    "name": "漫步 — 图画展览会",
-   "description": "图画展览会：开篇漫步（钢琴原版），为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–24小节（共24小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5842273；Mussorgsky - Promenade；原始压缩包路径mxl/4/46/QmeuSz4HZeVJRVVXDSX76KvuCgxJ7yh8qECmVmxtADpVwc.mxl；源文件小节序号1–24（共24小节）（CC0）。",
-   "source": "6492286c9934",
-   "nameSource": "7fb4fcc6f046"
+   "description": "开篇的《漫步》每小节五拍，节奏如同漫步时的步伐。降B大调钢琴独奏的明快音色适合为视频或幻灯片演示开场。",
+   "source": "d1a167e0d702"
   },
   "classical-offenbach-barcarolle": {
    "name": "船歌 — 霍夫曼的故事",
-   "description": "霍夫曼的故事：船歌（钢琴版），原配器为人声与管弦乐队；完整保留现成编码，字节未变，未修正音符、休止符、反复、速度或记号；来源：Noctave的CC0编码；钢琴版（Renaud de Vilbac，Choudens，A.C.5163，1881）（CC0）。",
-   "source": "747d23be3e9e",
-   "nameSource": "a309560d53b8"
+   "description": "奥芬巴赫原为人声与管弦乐队所写的船歌，此处由钢琴独奏，随6/8拍轻轻摇曳。明朗的D大调旋律适合做幻灯片或学习时的平静背景配乐。",
+   "source": "4ea5ae40f742"
   },
   "classical-offenbach-can-can": {
-   "name": "康康舞曲 — 天堂与地狱：地狱加洛普",
-   "description": "天堂与地狱：康康舞曲（地狱加洛普，钢琴版），原配器为管弦乐队；完整保留116小节的现成编码，字节未变，含引子、加洛普、康康主题与八度结尾，保留源谱全部反复与分次结尾；来源：Noctave的CC0编码；钢琴版（佚名，1862）；Paris: Heugel et Cie，au Ménestrel，版号H.3781，第28首，第80–83页（CC0）。",
-   "source": "af2cf643d213",
-   "nameSource": "c2572a3102df"
+   "name": "康康舞曲 — 地狱中的奥菲欧，地狱加洛普舞曲",
+   "description": "这首管弦乐加洛普舞曲的钢琴版由引子转入轻快的康康舞曲，最后以八度音收尾。明快的二拍子富有推动力，适合游戏和动画。",
+   "source": "64eaac835fb4"
   },
   "classical-okano-momiji": {
    "name": "红叶",
-   "description": "红叶，为齐唱而作；1911年学校歌曲的原始旋律；来源：Toshihiko Kawano于2025年据冈野1911年齐唱旋律制作的CC0谱本；保留原始LilyPond压缩包；通过选取原始旋律变量排除歌词（CC0）。",
-   "source": "89d174d10bab",
-   "nameSource": "a7fb0e4f908d"
+   "description": "电钢琴奏出这首在学校传唱的F大调歌曲。明快流畅的琴声适合儿童动画或简短的幻灯片放映。",
+   "source": "25a881fc811e"
   },
   "classical-pachelbel-canon": {
    "name": "D大调卡农",
-   "description": "D大调卡农，为3把小提琴和固定低音而作，并以羽管键琴演奏通奏低音，取自采用CC0的Bonds版和属于公有领域的Seiffert版，修正之处已对照柏林所藏手稿核对，第1小提琴声部由钢琴演奏。",
-   "source": "c4a4a9242608",
-   "nameSource": "d626fd46e709"
+   "description": "在这首巴洛克时期的卡农中，钢琴担任第一小提琴声部，与小提琴、大提琴和大键琴合奏。反复的低音为柔情的旋律提供稳定的节拍，适合活动或幻灯片。",
+   "source": "0a3ae9c431ed"
   },
   "classical-paganini-caprice-24": {
    "name": "第24号随想曲，作品1",
-   "description": "24首随想曲，作品1：第24首，为小提琴独奏而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–158小节（共158小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 92367；Caprice No. 24；原始压缩包路径mxl/7/54/QmPyAUiofP2nrBNruBiLetYPkAPhvWhDkPQXw1gs54J3jf.mxl；源文件小节序号1–158（共158小节）（公有领域）。",
-   "source": "7966d885218f",
-   "nameSource": "79f588891e5b"
+   "description": "小提琴独奏以疾速奏出这首A小调随想曲。快速的二拍子为游戏或预告片增添活力，小调色彩则带来一丝沉思意味。",
+   "source": "1ec35389a2d9"
   },
   "classical-petzold-minuet-g": {
-   "name": "G大调小步舞曲，BWV Anh.114",
-   "description": "G大调小步舞曲，BWV Anh.114，过去曾归于巴赫名下，为键盘乐器而作；完整单曲；来源：Bach-Gesellschaft；Mutopia Mutopia-2017/01/19-75；羽管键琴、钢琴与古钢琴（公有领域）。",
-   "source": "b98a0ee76d6d",
-   "nameSource": "f85d2caa11e0"
+   "name": "G大调小步舞曲，BWV Anh. 114",
+   "description": "这首明快的巴洛克时期钢琴小步舞曲以轻快的三拍子展开。活泼的G大调舞曲节奏适合儿童视频和动画。",
+   "source": "c0b364deee79"
   },
   "classical-petzold-minuet-gminor": {
-   "name": "G小调小步舞曲，BWV Anh.115",
-   "description": "G小调小步舞曲，BWV Anh.115，过去曾归于巴赫名下，为键盘乐器而作；完整单曲；来源：Bach-Gesellschaft；Mutopia Mutopia-2015/08/21-76；羽管键琴、钢琴与古钢琴（公有领域）。",
-   "source": "518a813a2edf",
-   "nameSource": "8620bbf5001e"
+   "name": "G小调小步舞曲，BWV Anh. 115",
+   "description": "这首钢琴小步舞曲保持着轻快的3/4拍舞步。G小调的沉思意味适合既需动感又引人深思的游戏或视频场景。",
+   "source": "5d9116d3e1b3"
   },
   "classical-puccini-e-lucevan": {
    "name": "今夜星光灿烂 — 托斯卡",
-   "description": "托斯卡：今夜星光灿烂，为男高音与管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–33小节（共33小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5934019；E lucevan le stelle（from Tosca）；原始压缩包路径mxl/12/34/QmUNffoAWtKUNdsqvufANfU6MmfYoUaqTdu33y6EY1QPCD.mxl；源文件小节序号1–33（共33小节）（CC0）。",
-   "source": "84a68382bc3a",
-   "nameSource": "a62abe8743c0"
+   "description": "《托斯卡》的这首男高音咏叹调在管弦乐版中融入了竖琴、弦乐和木管等音色。缓慢的B小调节拍适合引人沉思的视频结尾。",
+   "source": "1fc00eda60db"
   },
   "classical-puccini-nessun-dorma": {
    "name": "今夜无人入睡 — 图兰朵",
-   "description": "图兰朵：今夜无人入睡，为男高音与管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–35小节（共35小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 6322749；Nessun dorma（from Turandot）；原始压缩包路径mxl/15/38/QmXqHXmJDdF5kZ96iMHNQZesZiSPSevVEHbGQZ6EbLGA15.mxl；源文件小节序号1–35（共35小节）（CC0）。",
-   "source": "9df1b58c3c03",
-   "nameSource": "86ca300d6e50"
+   "description": "《图兰朵》的这首男高音咏叹调在这个版本中加入合唱、钢片琴、竖琴和弦乐，管弦乐色彩明亮。从容的步调适合活动或视频收尾。",
+   "source": "e90554058cf9"
   },
   "classical-purcell-dido-lament": {
-   "name": "狄多的哀歌 — 狄多与埃涅阿斯，Z.626",
-   "description": "狄多与埃涅阿斯，Z.626：当我长眠地下，为女高音、弦乐与通奏低音而作；狄多的哀歌；来源：PDMX单曲4202251（CC0）。",
-   "source": "91f07291eae1",
-   "nameSource": "b7c552f23c28"
+   "name": "狄多的哀歌 — 狄多与埃涅阿斯，Z. 626",
+   "description": "合唱与小提琴、中提琴、大提琴共同演绎这首巴洛克时期的G小调哀歌。坚定的三拍子让沉思的气氛贯穿游戏或视频的最后一幕。",
+   "source": "078e4b1ba319"
   },
   "classical-rachmaninoff-prelude-csharp": {
-   "name": "升C小调前奏曲，作品3之2",
-   "description": "升C小调前奏曲，作品3之2，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–62小节（共62小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 6177451；Sergei Rachmaninoff: Prelude Op.3 No.2 in C-sharp minor；原始压缩包路径mxl/10/47/QmSUDHGgsU29t731Aar6xWBZnkp2QLrs6mPQWMk8uPsiNh.mxl；源文件小节序号1–62（共62小节）（CC0）。",
-   "source": "bd068d040f4b",
-   "nameSource": "9fe4c68240dc"
+   "name": "钟声 — 升C小调前奏曲，作品3之2",
+   "description": "这首钢琴独奏前奏曲将快速的节拍与升C小调沉郁的色彩结合起来。它能为引人沉思的游戏场景或预告片增添活力。",
+   "source": "c7092558dac1"
   },
   "classical-ravel-pavane": {
    "name": "悼念公主的帕凡舞曲",
-   "description": "悼念公主的帕凡舞曲（钢琴原版），为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–72小节（共72小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 4810274；Maurice Ravel - Pavane pour une infante défunte M. 19；原始压缩包路径mxl/15/20/QmXFuVoxG3zw7YHrEG68RWmj3xTkTd7foh8UWiNecWD43r.mxl；源文件小节序号1–72（共72小节）（CC0）。",
-   "source": "7dff4c23bae8",
-   "nameSource": "683f89866831"
+   "description": "这首帕凡舞曲为钢琴独奏而写，G大调的舞步从容舒展。平静明朗的气氛适合安静学习，也适合视频的最后几分钟。",
+   "source": "2ef9d1af6053"
   },
   "classical-redner-bethlehem": {
-   "name": "美哉小城，小伯利恒（ST. LOUIS）",
-   "description": "美哉小城，小伯利恒（ST. LOUIS），为人声与钢琴而作；完整单曲；来源：www.cyberhymnal.org；Mutopia Mutopia-2008/02/19-1292；混声四部合唱（公有领域）。",
-   "source": "0a8e75ecd044",
-   "nameSource": "cdf9d0ac1974"
+   "name": "小伯利恒（ST. LOUIS）",
+   "description": "这首温柔的F大调颂歌仅用合唱演绎。缓慢均匀的节拍适合为活动或儿童幻灯片放映营造平静的氛围。",
+   "source": "c9f5070f67bd"
   },
   "classical-rimsky-capriccio": {
-   "name": "西班牙随想曲，作品34：第1乐章晨歌",
-   "description": "西班牙随想曲，作品34：第1乐章晨歌，为管弦乐队而作；来源：PDMX单曲5802537（CC0）。",
-   "source": "c99373914a0b",
-   "nameSource": "ff8a47ac4a39"
+   "name": "西班牙随想曲，作品34，第1乐章晨歌",
+   "description": "木管、铜管、弦乐和打击乐让开篇的晨歌呈现出明快的管弦乐音色。轻快的2/4拍适合为活动或动画带来活泼的开场。",
+   "source": "b1e6a3065522"
   },
   "classical-rimsky-scheherazade": {
-   "name": "天方夜谭，作品35：第1乐章",
-   "description": "天方夜谭，作品35：第1乐章（钢琴版），原配器为管弦乐队；保留完整源乐段，取源文件按顺序计数的第1–232小节（共232小节），保留部分的音符XML未更改，仅在乐段边界复制沿用的属性；来源：钢琴版（Paul Gilson，Belaieff，版号2214，约1900年，1900）；PDMX v9 / MuseScore 175132；Rimsky-Korsakov Scheherazade - Part I（Piano solo）；压缩包路径mxl/8/51/QmQW7qSXUB4JMpgwBeTckbMPeKvctpN51UeUVRBbt6diAN.mxl；源文件小节序号1–232（共232小节）（CC0）。",
-   "source": "7a4863ff1563",
-   "nameSource": "b3503066d159"
+   "name": "天方夜谭，作品35，第1乐章",
+   "description": "《天方夜谭》的首乐章在这里改由钢琴独奏。E小调的琴声随着缓慢的节拍绵延近半小时，适合做学习时引人沉思的背景配乐。",
+   "source": "196f14da498e"
   },
   "classical-rossini-barber-overture": {
    "name": "塞维利亚的理发师序曲",
-   "description": "塞维利亚的理发师：序曲，为管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–265小节（共265小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 2540876；The Barber of Seville Overture；原始压缩包路径mxl/17/44/QmZt6md73THDa2KnKq7uMKdecAVwYT7p8SLq7Wbh4Hvzkx.mxl；源文件小节序号1–265（共265小节）（CC0）。",
-   "source": "53cbf3fd0ed2",
-   "nameSource": "708e1df9194d"
+   "description": "长笛、单簧管、铜管与弦乐为这首明快的E大调管弦乐序曲各添一笔音色。快速的步调适合游戏或儿童动画的开场。",
+   "source": "9461227a5ab5"
   },
   "classical-rossini-william-tell": {
-   "name": "威廉·退尔序曲：终段",
-   "description": "威廉·退尔：序曲终段，为管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第226–453小节（共453小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 2522981；William Tell Overture；原始压缩包路径mxl/12/6/QmU7w88CbWwWirfa2fBPmK4AvtWUp7YxE4ZQdDvyME6o43.mxl；源文件小节序号226–453（共453小节）（CC0）。",
-   "source": "5dc462371162",
-   "nameSource": "217a6d5b905f"
+   "name": "威廉·退尔序曲，终曲",
+   "description": "这首管弦乐序曲的终曲随二拍子疾驰，合奏中有小号、弦乐和定音鼓。明快的E大调富有推动力，适合游戏或预告片中的动作场面。",
+   "source": "d4f504fc9c91"
   },
   "classical-saint-saens-danse-macabre": {
    "name": "骷髅之舞，作品40",
-   "description": "骷髅之舞，作品40，为管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–477小节（共477小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5917154；Saint-Saëns - Danse Macabre Op. 40；原始压缩包路径mxl/15/7/QmX8oVe72VH9p23s5CgRA7cKpFHFLrWrzxnbtxQENvvDNN.mxl；源文件小节序号1–477（共477小节）（CC0）。",
-   "source": "d95d166de6fc",
-   "nameSource": "b406b01b0537"
+   "description": "小提琴与木琴为这首快速的G小调管弦乐舞曲增添色彩。回旋的三拍子能为动画或游戏预告片注入阴森诡异的活力。",
+   "source": "ef2a1a488c03"
   },
   "classical-saint-saens-swan": {
-   "name": "天鹅 — 动物狂欢节：第13曲",
-   "description": "动物狂欢节：第13曲天鹅，为大提琴与2架钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–28小节（共28小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 1752116；The Swan；原始压缩包路径mxl/14/13/QmWcCzfn3WgUTS7GN9xQn4utZwtpzEw9K4toXxRhEbTDEF.mxl；源文件小节序号1–28（共28小节）（CC0）。",
-   "source": "b37c762b53df",
-   "nameSource": "45b1ec773a51"
+   "name": "天鹅 — 动物狂欢节，第13曲",
+   "description": "《动物狂欢节》的这段G大调乐章由大提琴与钢琴以轻柔的步调奏出。宽舒的6/4拍适合冥想或安静的幻灯片放映。",
+   "source": "fa3e1957a252"
   },
   "classical-satie-gnossienne-1": {
    "name": "第1号玄秘曲",
-   "description": "第1号玄秘曲，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–11小节（共11小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 6113833；Gnossienne No. 1；原始压缩包路径mxl/13/17/QmVeE1aDqUrQejS65Eswo3mKcktLRsGwtuA47TC5sSofKE.mxl；源文件小节序号1–11（共11小节）（CC0）。",
-   "source": "b825c69e4a09",
-   "nameSource": "ee133ef11e2e"
+   "description": "这首F小调玄秘曲由钢琴独奏，以中速流畅展开。在不到半分钟的时间里，它能为播客或视频带来引人沉思的开场。",
+   "source": "a7566f9c17ee"
   },
   "classical-satie-gnossienne-3": {
    "name": "第3号玄秘曲",
-   "description": "第3号玄秘曲，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–54小节（共54小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 3138556；Erik Satie - Gnossienne No.3；原始压缩包路径mxl/11/26/QmTjtmaXgH4Xr81Xkdgs4YFRTwvuoXcoGagyjmez2pkuEJ.mxl；源文件小节序号1–54（共54小节）（CC0）。",
-   "source": "1c3002b91927",
-   "nameSource": "5801aebb73e0"
+   "description": "钢琴缓慢而稳定的节拍，赋予这首A小调玄秘曲沉思的气氛。琴声适合安静地衬托播客旁白，或游戏中引人深思的场景。",
+   "source": "b6f0bdb21df4"
   },
   "classical-satie-gymnopedie-1": {
    "name": "第1号裸体舞曲",
-   "description": "第1号裸体舞曲，为钢琴而作；完整单曲；来源：Dover Edition；Mutopia Mutopia-2014/12/14-37；钢琴；转换时在每个乐谱音乐表达式前加上\\unfoldRepeats；源音符文本未更改（公有领域）。",
-   "source": "1d1b019ea22d",
-   "nameSource": "c1c6a30dfd97"
+   "description": "这版萨蒂第一号裸体舞曲由钢琴与合唱演绎。缓缓摇曳的三拍子与明朗的D大调色彩适合冥想或节奏舒缓的幻灯片放映。",
+   "source": "997ea0eaed70"
   },
   "classical-satie-gymnopedie-2": {
    "name": "第2号裸体舞曲",
-   "description": "第2号裸体舞曲，为钢琴而作；完整单曲；来源：Dover Edition；Mutopia Mutopia-2012/12/23-38；钢琴（公有领域）。",
-   "source": "326b7fb957b7",
-   "nameSource": "413bac6975ea"
+   "description": "第二号裸体舞曲由钢琴与合唱在C大调中共同演绎。悠闲的三拍子有助于为播客或学习营造平静的氛围。",
+   "source": "5d4b7da929cf"
   },
   "classical-satie-gymnopedie-3": {
    "name": "第3号裸体舞曲",
-   "description": "第3号裸体舞曲，为钢琴而作；完整单曲；来源：Dover Edition；Mutopia Mutopia-2012/12/23-39；钢琴（公有领域）。",
-   "source": "a82e477600e5",
-   "nameSource": "cc4475ad5b25"
+   "description": "钢琴与合唱在萨蒂的第三号裸体舞曲中随着三拍子缓缓摇曳。引人沉思的A小调音色适合冥想或视频收尾。",
+   "source": "f7a7eb4b8732"
   },
   "classical-schubert-an-die-musik": {
-   "name": "致音乐，D.547",
-   "description": "致音乐，D.547，为人声与钢琴而作；完整歌曲，采用1827年出版的第2版；来源：C.F. Peters（Band I）；Mutopia-2007/09/07-1001；Peters出版的歌曲版本，非1817年作曲家手稿（公有领域）。",
-   "source": "08a32661c7b7",
-   "nameSource": "65c084302b53"
+   "name": "致音乐，D. 547",
+   "description": "在这首D大调歌曲中，单簧管在钢琴伴奏下吹奏原本由人声演唱的旋律。旋律明快从容，适合做幻灯片的轻柔背景配乐。",
+   "source": "4a9b26944662"
   },
   "classical-schubert-ave-maria": {
-   "name": "圣母颂 — 艾伦之歌第3首，D.839",
-   "description": "艾伦之歌第3首（圣母颂），D.839，为人声与钢琴而作；取源文件按顺序计数的第1–17小节（共17小节），已核对保留小节的XML，确认未更改；来源：OpenScore Lieder；scores/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/lc6389103.mxl；源文件小节序号1–17（共17小节）（CC0）。",
-   "source": "9c1b95478be6",
-   "nameSource": "dfc21f31f7a6"
+   "name": "圣母颂 — 艾伦之歌第3首，D. 839",
+   "description": "合唱与钢琴赋予这首降B大调《圣母颂》平静明亮的音色。缓慢的节拍为活动中静思的片刻或冥想留出空间。",
+   "source": "19c889e48635"
   },
   "classical-schubert-death-maiden-2": {
-   "name": "死神与少女 — 第14号弦乐四重奏，D.810：第2乐章",
-   "description": "弦乐四重奏（死神与少女），D.810：第2乐章，为弦乐四重奏而作；取源文件按顺序计数的第342–521小节（共1445小节），已核对保留小节的XML，确认未更改；来源：OpenScore StringQuartets；scores/Schubert,_Franz/String_Quartet_in_D_minor,_D.810,_No.14_(“Death_and_the_Maiden”)/sq7397765.mxl；源文件小节序号342–521（共1445小节）（CC0）。",
-   "source": "1daee571c03c",
-   "nameSource": "a457a81d8966"
+   "name": "死神与少女 — 第14号弦乐四重奏，D. 810，第2乐章",
+   "description": "这部弦乐四重奏的第二乐章以G小调写成，二拍子流畅向前。沉思的气氛适合较长的视频场景，也适合安静学习时聆听。",
+   "source": "f73b8c4ce616"
   },
   "classical-schubert-erlkonig": {
-   "name": "魔王，D.328",
-   "description": "魔王，D.328，为人声与钢琴而作；取源文件按顺序计数的第1–148小节（共148小节），已核对保留小节的XML，确认未更改；来源：OpenScore Lieder；scores/Schubert,_Franz/_/Der_Erlkönig,_D.328/lc29062370.mxl；源文件小节序号1–148（共148小节）（CC0）。",
-   "source": "431190b6e7b0",
-   "nameSource": "f9aa3d80b62c"
+   "name": "魔王，D. 328",
+   "description": "在这首快速的G小调歌曲改编曲中，单簧管在钢琴伴奏上奏出旋律。急切的步调为预告片或动画场景增添推动力。",
+   "source": "01a3292de818"
   },
   "classical-schubert-heidenroslein": {
-   "name": "野玫瑰，D.257",
-   "description": "野玫瑰，D.257，为人声与钢琴而作；取源文件按顺序计数的第1–16小节（共16小节），已核对保留小节的XML，确认未更改；来源：OpenScore Lieder；scores/Schubert,_Franz/Op.3/3_Heidenröslein,_D.257/lc30321236.mxl；源文件小节序号1–16（共16小节）（CC0）。",
-   "source": "bc0e631bba67",
-   "nameSource": "90dfdfd458a1"
+   "name": "野玫瑰，D. 257",
+   "description": "这首短小的G大调歌曲由合唱与钢琴演绎，二拍子轻柔。明朗从容的气氛适合幻灯片或安静的视频场景。",
+   "source": "ad8bdcf39bf0"
   },
   "classical-schubert-impromptu-142-3": {
-   "name": "罗莎蒙德变奏曲 — 即兴曲，D.935，作品142之3",
-   "description": "即兴曲，D.935，作品142之3（罗莎蒙德变奏曲），为钢琴而作；第3首行板与变奏；来源：Breitkopf & Härtel，1888；Mutopia-2009/11/01-1721；钢琴（公有领域）。",
-   "source": "26d201fb8d71",
-   "nameSource": "f6d308206951"
+   "name": "罗莎蒙德变奏曲 — 即兴曲，D. 935，作品142之3",
+   "description": "这首降B大调钢琴独奏即兴曲围绕《罗莎蒙德》的主题奏出一系列变奏。从容的Andante节拍适合做幻灯片或学习时的明快背景配乐。",
+   "source": "67b4a70071c6"
   },
   "classical-schubert-impromptu-90-4": {
-   "name": "即兴曲，D.899，作品90之4",
-   "description": "即兴曲，D.899，作品90之4，为钢琴而作；第4首小快板；来源：Breitkopf & Härtel，1888；Mutopia-2008/09/28-1552；钢琴（公有领域）。",
-   "source": "3d38964624cf",
-   "nameSource": "cc0a3ac91b1e"
+   "name": "即兴曲，D. 899，作品90之4",
+   "description": "轻快的Allegretto让这首降A大调钢琴即兴曲步态轻盈。明快而富有活力的节拍适合生动的游戏片段或动画。",
+   "source": "53b47c129568"
   },
   "classical-schubert-impromptu-op90-2": {
-   "name": "即兴曲，D.899，作品90之2",
-   "description": "即兴曲，D.899，作品90之2，为钢琴而作；完整单曲；来源：Breitkopf & Härtel，1888；Mutopia Mutopia-2008/09/28-1551；钢琴（公有领域）。",
-   "source": "f02809eed094",
-   "nameSource": "ff02db2800f7"
+   "name": "即兴曲，D. 899，作品90之2",
+   "description": "这首钢琴独奏即兴曲随三拍子快速前行，C大调琴声明快。快速的节拍适合衬托游戏或动画中的动作场面。",
+   "source": "af2f07e4b14b"
   },
   "classical-schubert-impromptu-op90-3": {
-   "name": "即兴曲，D.899，作品90之3",
-   "description": "即兴曲，D.899，作品90之3，为钢琴而作；完整单曲；来源：Breitkopf & Härtel，1888；Mutopia Mutopia-2015/11/26-1193；钢琴（公有领域）。",
-   "source": "a8b55777a43b",
-   "nameSource": "8c1becdc4f25"
+   "name": "即兴曲，D. 899，作品90之3",
+   "description": "这首降G大调钢琴独奏即兴曲带着稳定的四拍子。明快的活力贯穿将近六分钟的乐曲，足以为较长的幻灯片放映或视频配乐。",
+   "source": "570e7d008a19"
   },
   "classical-schubert-lindenbaum": {
-   "name": "菩提树 — 冬之旅，D.911：第5首",
-   "description": "冬之旅，D.911：第5首菩提树，为人声与钢琴而作；来源：scores/Schubert,_Franz/Winterreise,_D.911/05_Der_Lindenbaum/lc5016466.mxl（CC0）。",
-   "source": "477de8e00d4b",
-   "nameSource": "68abc5e99afe"
+   "name": "菩提树 — 冬之旅，D. 911，第5首",
+   "description": "《冬之旅》的第五首歌曲由合唱与钢琴演绎，随三拍子从容前行。轻柔摇曳的节奏与明朗的E大调音色适合做幻灯片或学习时的平静背景配乐。",
+   "source": "f3a4dd28c768"
   },
   "classical-schubert-military-march": {
-   "name": "第1号军队进行曲，D.733",
-   "description": "3首军队进行曲，D.733：第1首，为钢琴四手联弹而作；D大调第1首；来源：Breitkopf & Härtel；Mutopia-2008/09/28-1545；钢琴（公有领域）。",
-   "source": "73e0d7713406",
-   "nameSource": "e6bff0e4f601"
+   "name": "第1号军队进行曲，D. 733",
+   "description": "钢琴四手联弹让这首D大调军队进行曲的步伐明快利落。清晰的二拍子适合活动入场或动画中的行进场景。",
+   "source": "5910d6da6bad"
   },
   "classical-schubert-moment-musical-3": {
-   "name": "音乐瞬间第3首，D.780",
-   "description": "音乐瞬间，D.780：第3首，为钢琴而作；完整单曲；来源：Sauer & Leidersdorf，Wien，1827；Mutopia Mutopia-2007/08/11-1023；钢琴（公有领域）。",
-   "source": "929e938f0d9c",
-   "nameSource": "279ab5f2a90d"
+   "name": "音乐瞬间第3首，D. 780",
+   "description": "在这首F小调小品中，钢琴与合唱随流畅的二拍子一同前行。沉思的气氛适合Vlog或游戏中较为安静的片段。",
+   "source": "5830bca53619"
   },
   "classical-schubert-serenade-d889": {
-   "name": "小夜曲，D.889（听，听，云雀）",
-   "description": "小夜曲，D.889（听，听，云雀），为人声与钢琴而作；完整歌曲；来源：scores/Schubert,_Franz/_/Ständchen,_D.889/lc5133353.mxl（CC0）。",
-   "source": "d655d874710c",
-   "nameSource": "8c447a97d1c3"
+   "name": "小夜曲，D. 889（听，听，云雀）",
+   "description": "这首明快的C大调小夜曲由合唱与钢琴演绎，轻盈起伏的6/8拍能自然地为视频或动画开场。",
+   "source": "21878ca78110"
   },
   "classical-schubert-standchen": {
-   "name": "小夜曲 — 天鹅之歌，D.957：第4首",
-   "description": "天鹅之歌，D.957：第4首小夜曲，为人声与钢琴而作；取源文件按顺序计数的第1–59小节（共59小节），已核对保留小节的XML，确认未更改；来源：OpenScore Lieder；scores/Schubert,_Franz/Schwanengesang,_D.957/04_Ständchen/lc5004835.mxl；源文件小节序号1–59（共59小节）（CC0）。",
-   "source": "35213ebffe67",
-   "nameSource": "1877536cbf05"
+   "name": "小夜曲 — 天鹅之歌，D. 957，第4首",
+   "description": "这首选自《天鹅之歌》的D小调小夜曲由合唱与钢琴演绎，三拍子舒缓。轻柔摇曳的节奏适合引人沉思的幻灯片或活动中的安静片刻。",
+   "source": "35f66e401745"
   },
   "classical-schubert-unfinished-1": {
-   "name": "未完成交响曲 — 第8号交响曲，D.759：第1乐章",
-   "description": "第8号交响曲（未完成），D.759：第1乐章，为管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–467小节（共467小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5126660；Schubert - Symphony No.8. Mvt.1. D.759. {Professional production full score.} Unfinished.；原始压缩包路径mxl/11/38/QmTq3bKr49pDFmUytpNXrhZYMzRvEFhpKbAtpRSdLkj24m.mxl；源文件小节序号1–467（共467小节）（CC0）。",
-   "source": "b3dd8f10672a",
-   "nameSource": "0b96de9b7147"
+   "name": "未完成交响曲 — 第8号交响曲，D. 759，第1乐章",
+   "description": "弦乐、木管、铜管、定音鼓与合唱汇聚在这部B小调交响曲的首乐章中。流畅的三拍子适合视频或游戏中较长的沉思场景。",
+   "source": "33154b58688e"
   },
   "classical-schumann-foreign-lands": {
-   "name": "异国和异国的人们 — 童年情景，作品15：第1首",
-   "description": "童年情景，作品15：第1首异国和异国的人们，为钢琴而作；完整单曲；来源：Leichte Stucke，1900；Mutopia Mutopia-2006/01/01-354；钢琴；转换时在每个乐谱音乐表达式前加上\\unfoldRepeats；源音符文本未更改（公有领域）。",
-   "source": "526ced3f7cab",
-   "nameSource": "faf253652c09"
+   "name": "异国和异国人民 — 童年情景，作品15，第1首",
+   "description": "《童年情景》以一首温柔的G大调钢琴小品开篇。乐曲短小，二拍子轻松自在，适合为儿童视频带来明快的开场。",
+   "source": "f7345ae572c9"
   },
   "classical-schumann-happy-farmer": {
-   "name": "快乐的农夫 — 少年钢琴曲集，作品68：第10首",
-   "description": "少年钢琴曲集，作品68：第10首快乐的农夫，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–21小节（共21小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5860770；Schumann - Album for the Young Op. 68 No. 10 The Merry Peasant；原始压缩包路径mxl/15/23/QmXhXHMhzkHYQujVGM8aTMzrHDh4XDGtt1gHtAB7bzSedP.mxl；源文件小节序号1–21（共21小节）（CC0）。",
-   "source": "586ed54a71cd",
-   "nameSource": "ce2cea708b86"
+   "name": "快乐的农夫 — 少年钢琴曲集，作品68，第10首",
+   "description": "这首短小的F大调钢琴曲迈着欢快的四拍子步伐前行。它适合儿童游戏或动画视频的开场。",
+   "source": "9ecba25793ff"
   },
   "classical-schumann-melodie": {
-   "name": "旋律 — 少年钢琴曲集，作品68：第1首",
-   "description": "少年钢琴曲集，作品68：第1首旋律，为钢琴而作；来源：PDMX单曲5837129（CC0）。",
-   "source": "63523d48906c",
-   "nameSource": "ee79a76bdfaf"
+   "name": "旋律 — 少年钢琴曲集，作品68，第1首",
+   "description": "流畅的C大调钢琴旋律为舒曼的《少年钢琴曲集》开篇。乐曲略短于一分钟，适合为幻灯片或儿童视频带来明快的开场。",
+   "source": "ba5a8a48dc0c"
   },
   "classical-schumann-traumerei": {
-   "name": "梦幻曲 — 童年情景，作品15：第7首",
-   "description": "童年情景，作品15：第7首梦幻曲，为钢琴而作；完整单曲；来源：Leichte Stucke，1900；Mutopia Mutopia-2005/12/27-504；钢琴；转换时在每个乐谱音乐表达式前加上\\unfoldRepeats；源音符文本未更改（公有领域）。",
-   "source": "803b70f8f7ea",
-   "nameSource": "babf2e79e008"
+   "name": "梦幻曲 — 童年情景，作品15，第7首",
+   "description": "《童年情景》的这首F大调钢琴小品以缓慢均匀的步调展开。平静明朗的音色适合冥想或安静学习。",
+   "source": "54b02d5ac907"
   },
   "classical-schumann-widmung": {
-   "name": "献词 — 桃金娘，作品25：第1首",
-   "description": "桃金娘，作品25：第1首献词，为人声与钢琴而作；第1首献词，采用歌曲原版；来源：scores/Schumann,_Robert/Myrthen,_Op.25/01_Widmung/lc6885211.mxl（CC0）。",
-   "source": "e45ff29e050b",
-   "nameSource": "b8ac6f22a5cb"
+   "name": "献词 — 桃金娘，作品25，第1首",
+   "description": "《桃金娘》的第一首歌曲由合唱与钢琴在降A大调中共同演绎。明快的音色与富有活力的三拍子适合活动或气氛欢快的幻灯片放映。",
+   "source": "27129ed3c24e"
   },
   "classical-schumann-wild-rider": {
-   "name": "勇敢的骑士 — 少年钢琴曲集，作品68：第8首",
-   "description": "少年钢琴曲集，作品68：第8首勇敢的骑士，为钢琴而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–27小节（共27小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5926036；Schumann - Album for the Young Op. 68 No. 8 The Rough Rider；原始压缩包路径mxl/4/53/QmeXMHJephGkxhaJ3pN4PftMJbTNqVuX5o8DfHN6byquDm.mxl；源文件小节序号1–27（共27小节）（CC0）。",
-   "source": "0b67370827e6",
-   "nameSource": "e7f91954223c"
+   "name": "勇敢的骑士 — 少年钢琴曲集，作品68，第8首",
+   "description": "轻盈起伏的6/8拍推动这首短小的A小调钢琴曲向前发展。沉思的气氛适合儿童游戏或动画中较为安静的场景。",
+   "source": "815de7fc5225"
   },
   "classical-smart-angels-realms": {
    "name": "荣耀天军（REGENT SQUARE）",
-   "description": "荣耀天军（REGENT SQUARE），为混声四部合唱与管风琴而作；圣诗曲调REGENT SQUARE；来源：www.cyberhymnal.org；Mutopia-2008/02/19-1288；混声四部合唱（公有领域）。",
-   "source": "ddd5f4aec2fc",
-   "nameSource": "eaf026098f98"
+   "description": "钢琴以降B大调独奏赞美诗曲调REGENT SQUARE。缓慢稳定的节拍适合为活动或幻灯片营造平静明朗的氛围。",
+   "source": "7c5515e48235"
   },
   "classical-smetana-comedians": {
    "name": "丑角之舞 — 被出卖的新嫁娘",
-   "description": "被出卖的新嫁娘：丑角之舞，为管弦乐队而作；第3幕斯科奇纳舞曲（丑角之舞）；来源：丑角之舞的管弦乐原作；据SNKLHU1953年重印本（版号H.1100）制成并奉献至公有领域的MuseScore谱本；原作至迟于1866年首版，并非1953年改编版（公有领域）。",
-   "source": "bb3d5bbd0435",
-   "nameSource": "663c315d7426"
+   "description": "在这首选自《被出卖的新嫁娘》的明快管弦乐舞曲中，笛子、长笛与铜管、弦乐和鼓组合奏。轻快的二拍子适合喜剧动画或活泼的游戏场景。",
+   "source": "4c959a36ce56"
   },
   "classical-sousa-liberty-bell": {
    "name": "自由钟进行曲",
-   "description": "自由钟进行曲（钢琴版），原配器为管乐队；完整的管乐队进行曲原作；钢琴版由John Philip Sousa于1893年编写，由The John Church Company于1893年出版；来源：The John Church Company；Mutopia-2005/11/09-625；钢琴（公有领域）。",
-   "source": "75b6e2d52b7f",
-   "nameSource": "19825d3043bb"
+   "description": "苏萨这首管乐队进行曲的钢琴版以快速起伏的6/8拍带出明快的气氛。轻快的步调适合活动入场或动画视频的开场。",
+   "source": "0cfdc060488f"
   },
   "classical-strauss-radetzky": {
    "name": "拉德茨基进行曲，作品228",
-   "description": "拉德茨基进行曲，作品228（作曲家钢琴版），原配器为管弦乐队；完整保留现成编码，字节未变，未修正音符、休止符、反复、速度或记号；来源：Noctave的CC0编码；钢琴版（Johann Strauss I，Tobias Haslinger，T.H.10996，1848）（CC0）。",
-   "source": "3b652bb15b02",
-   "nameSource": "f079ee527c44"
+   "description": "老施特劳斯亲自改编的这首管弦乐进行曲钢琴版以D大调写成，四拍子步伐稳定。明快的琴声适合为活动或视频收尾。",
+   "source": "9bb0a71cf5d7"
   },
   "classical-strauss2-thunder": {
-   "name": "雷电波尔卡，作品324",
-   "description": "雷电波尔卡，作品324（钢琴版），原配器为管弦乐队；完整波尔卡；采用Johann Strauss II的钢琴版，C. M. Cady1878年版；来源：C. M. Cady，1878年出版；Mutopia-2005/10/17-610；钢琴（公有领域）。",
-   "source": "8da94e8d7b84",
-   "nameSource": "acce940c15e6"
+   "name": "雷电波尔卡 — 作品324",
+   "description": "这首管弦乐波尔卡的钢琴版以G大调写成，节奏轻盈跳跃。快速的二拍子适合儿童游戏和活泼的动画。",
+   "source": "56798b3f1fd3"
   },
   "classical-tarrega-lagrima": {
-   "name": "泪",
-   "description": "泪，为吉他而作；完整的吉他原作；来源：PDMX单曲1946316（CC0）。",
-   "source": "bfa83a3ac3f3",
-   "nameSource": "8850c1036520"
+   "name": "泪滴",
+   "description": "这首90秒的尼龙弦吉他独奏以E大调写成，三拍子轻盈起伏。明朗从容的琴声适合幻灯片或视频收尾。",
+   "source": "301dbe3de6a5"
   },
   "classical-tarrega-recuerdos": {
    "name": "阿尔罕布拉宫的回忆",
-   "description": "阿尔罕布拉宫的回忆，为吉他而作；完整的吉他原作；来源：PDMX单曲2925681（公有领域）。",
-   "source": "dd01f31243e8",
-   "nameSource": "39ae51eb78e9"
+   "description": "尼龙弦吉他独奏在A小调中营造出沉思的气氛。轻柔摇曳的三拍子适合做学习或播客的安静背景配乐。",
+   "source": "d02b2b78e5b8"
   },
   "classical-tchaikovsky-flowers": {
    "name": "花之圆舞曲 — 胡桃夹子组曲，作品71a",
-   "description": "胡桃夹子组曲，作品71a：花之圆舞曲（钢琴版），原配器为管弦乐队；保留完整源乐段，取源文件按顺序计数的第1–339小节（共339小节），保留部分的音符XML未更改，仅在乐段边界复制沿用的属性；来源：钢琴版（Eduard Langer，Jurgenson版号17670，约1892年）；PDMX v9 / MuseScore 1460071；Tchaikovsky Waltz of the Flowers from The Nutcracker（Piano 4 hands）；压缩包路径mxl/0/12/QmaBEqUAYrb8T967PxcF6T2fDMvEfhqjxPGrZf86mH4czy.mxl；源文件小节序号1–339（共339小节）（CC0）。",
-   "source": "0ee78e031b2a",
-   "nameSource": "1b7648cf1271"
+   "description": "两人在一架钢琴上四手联弹，以明快的D大调奏出《胡桃夹子组曲》的这首圆舞曲。快速回旋的三拍子适合舞蹈动画和儿童游戏。",
+   "source": "cb457bf08d64"
   },
   "classical-tchaikovsky-old-french": {
    "name": "古老的法国歌曲 — 儿童曲集，作品39之16",
-   "description": "儿童曲集，作品39：第16首古老的法国歌曲，为钢琴而作；来源：PDMX单曲6307777（CC0）。",
-   "source": "8a84c7b29528",
-   "nameSource": "e7cfb4f696af"
+   "description": "这首短小的G小调歌曲由钢琴独奏，每小节两拍，旋律流畅。乐曲略短于半分钟，适合给儿童视频一个引人沉思的结尾。",
+   "source": "f5ea34b8ebf2"
   },
   "classical-tchaikovsky-piano-concerto-1": {
-   "name": "第1号钢琴协奏曲，作品23：第1乐章（开头）",
-   "description": "第1号钢琴协奏曲，作品23：第1乐章开头（双钢琴版），原配器为钢琴与管弦乐队；保留完整源乐段，取源文件按顺序计数的第1–111小节（共674小节），保留部分的音符XML未更改，仅在乐段边界复制沿用的属性；来源：钢琴版（Pyotr Ilyich Tchaikovsky，Rahter，版号2920，约1890年，双钢琴，1890）；PDMX v9 / MuseScore 5364293；Tchaikovsky Piano Concerto No. 1 1st Mvmt（arr. for 2 pianos）；压缩包路径mxl/12/39/QmUQwaxp8sn7nWnmYRAu1iVtY7tfV7kSBgrV4DNcUr5eEr.mxl；源文件小节序号1–111（共674小节）（CC0）。",
-   "source": "636d18d5d4de",
-   "nameSource": "cd8bd9e1826b"
+   "name": "第1号钢琴协奏曲，作品23，第1乐章（开头）",
+   "description": "两架钢琴共同奏出这部协奏曲第一乐章的开头。流畅的三拍子与明朗的降D大调琴声能为幻灯片或活动带来亲切的开场。",
+   "source": "dea3adfa0697"
   },
   "classical-tchaikovsky-romeo-juliet": {
    "name": "罗密欧与朱丽叶幻想序曲（1880年版）",
-   "description": "罗密欧与朱丽叶幻想序曲（1880年版），为管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–522小节（共522小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 909136；Romeo and Juliet Fantasy Overture Tchaikovsky；原始压缩包路径mxl/16/15/QmYdftQP6M1aj96hVS1dBNS3BABRYEffKEhqAbSecWPjMt.mxl；源文件小节序号1–522（共522小节）（公有领域）。",
-   "source": "9dd606b79a37",
-   "nameSource": "aafcf87156c9"
+   "description": "在这首升F小调幻想序曲中，竖琴和定音鼓与弦乐、木管、铜管共同演奏。轻快的节拍与沉思的气氛适合较长的游戏场景或预告片。",
+   "source": "4e1129e9fc84"
   },
   "classical-tchaikovsky-sleeping-beauty": {
    "name": "睡美人圆舞曲 — 睡美人，作品66之6",
-   "description": "睡美人，作品66：第6曲圆舞曲（钢琴版），原配器为管弦乐队；保留完整源乐段，取源文件按顺序计数的第1–300小节（共300小节），保留部分的音符XML未更改，仅在乐段边界复制沿用的属性；来源：钢琴版（Sergei Rachmaninoff，Jurgenson 17025a，1891）；PDMX v9 / MuseScore 4014186；Sleeping Beauty；压缩包路径mxl/2/42/QmcsZVheVtcaFM4mn9qVLAW9Vh3D8tTG4r54452M6vFWvg.mxl；源文件小节序号1–300（共300小节）（CC0）。",
-   "source": "75bc5fd7391d",
-   "nameSource": "2a7188cc59cc"
+   "description": "《睡美人》的这首管弦乐圆舞曲在钢琴上轻快地旋转起来。降B大调中回旋的三拍子适合动画里的舞蹈或气氛活泼的活动。",
+   "source": "417329d466f2"
   },
   "classical-turpin-harlem": {
    "name": "哈莱姆拉格泰姆",
-   "description": "哈莱姆拉格泰姆，为钢琴而作；完整的钢琴拉格泰姆原作；来源：Jos. Stern & Co.；Mutopia-2015/01/17-443；钢琴（公有领域）。",
-   "source": "5fe87a2d0458",
-   "nameSource": "21226f10024d"
+   "description": "这首C大调钢琴拉格泰姆以从容的步调奏出二拍子。它适合做播客或轻松游戏的欢快背景配乐。",
+   "source": "85c099e468ff"
   },
   "classical-verdi-rigoletto": {
    "name": "女人善变 — 弄臣",
-   "description": "弄臣：女人善变，为男高音与管弦乐队而作；保留源乐章或乐曲全段，取源文件按顺序计数的第1–89小节（共89小节），保留部分的音符XML均未更改，仅在乐段起始复制沿用的源属性；来源：PDMX v9 / MuseScore 5664313；La donna è mobile（from Rigoletto）；原始压缩包路径mxl/11/9/QmTa8epLaUjVkEcV7ZzYbazW6fxEgvwLMC5AuG5uqBKyJ6.mxl；源文件小节序号1–89（共89小节）（CC0）。",
-   "source": "8149f3e489a4",
-   "nameSource": "91d6e4243aa5"
+   "description": "威尔第这首男高音咏叹调的器乐版由木管、铜管与弦乐合奏。B大调的3/8拍轻松摇曳，适合轻快的动画或活动视频。",
+   "source": "809f00e22c9e"
   },
   "classical-verdi-traviata-brindisi": {
-   "name": "饮酒歌 — 茶花女：让我们举杯畅饮",
-   "description": "茶花女：饮酒歌（钢琴改编版），原配器为人声与管弦乐队；完整的开场饮酒歌，包含全部193小节与钢琴的2行谱表，未编辑源乐谱；来源：Calcografía de la《Nueva Biblioteca Musical Económica》，1857-1869；钢琴改编版（N. Toledo，1857–1869）；Alberto Corella；Mutopia-2008/01/13-1215；LilyPond2.26.0事件→MusicXML（公有领域）。",
-   "source": "e8165447742d",
-   "nameSource": "697d70b13946"
+   "name": "饮酒歌 — 茶花女，让我们举杯畅饮",
+   "description": "《茶花女》中的《饮酒歌》在这版降B大调钢琴改编曲中轻轻摇曳。明快的三拍子适合招待会或活动视频。",
+   "source": "f93d80175322"
   },
   "classical-wade-adeste-fideles": {
    "name": "齐来，宗主信徒（Adeste fideles）",
-   "description": "齐来，宗主信徒，为人声而作；完整单曲；来源：Cantus Diversi，1751；Mutopia Mutopia-2014/08/05-367；混声四部合唱（公有领域）。",
-   "source": "42109e47bc9e",
-   "nameSource": "3d4b3e13bb0c"
+   "description": "四声部合唱以明快的A大调唱出这首传统颂歌。轻快均匀的节拍适合为活动或幻灯片带来一段44秒的活泼开场。",
+   "source": "81a5d1c0f138"
   },
   "classical-wagner-valkyries": {
    "name": "女武神的骑行 — 女武神",
-   "description": "女武神：女武神的骑行（钢琴版），原配器为管弦乐队；保留完整源乐段，取源文件按顺序计数的第1–172小节（共172小节），保留部分的音符XML未更改，仅在乐段边界复制沿用的属性；来源：钢琴版（Carl Tausig，Schott版号17279-18500，至迟于1871年出版）；PDMX v9 / MuseScore 944826；Wagner Ride of the Valkyries（Piano solo）；压缩包路径mxl/6/48/QmNvwJ9vARcx8XgrVn7ev45WSt3Rj2Qyx7AvqSUSrGLRRw.mxl；源文件小节序号1–172（共172小节）（CC0）。",
-   "source": "bd819067d897",
-   "nameSource": "a91666b91fe7"
+   "description": "富有推动力的9/8拍贯穿这首B小调钢琴曲，改编自瓦格纳的管弦乐作品。躁动的活力适合游戏片段或预告片。",
+   "source": "e90d3d0a047b"
   },
   "classical-willis-midnight-clear": {
-   "name": "夜半歌声（CAROL）",
-   "description": "夜半歌声（CAROL），为人声而作；完整单曲；来源：www.cyberhymnal.org；Mutopia Mutopia-2008/01/13-1231；混声四部合唱（公有领域）。",
-   "source": "8766dee8587a",
-   "nameSource": "e6a61876e16f"
+   "name": "午夜歌声（CAROL）",
+   "description": "这首简短的四声部合唱颂歌以降B大调写成，随6/8拍轻轻摇曳。平静明朗的歌声适合活动或儿童视频收尾。",
+   "source": "05c9d89ee3b8"
   },
   "corporate-01": {
    "name": "门廊灯下的交谈",
@@ -2817,6 +2590,11 @@
    "name": "玻璃中庭",
    "description": "明亮上口的钢琴乐句叠在闷音拨奏的脉动、流动的贝斯和逐渐展开的弦乐上，适合产品发布和企业演示。",
    "source": "6adbaa8d656f"
+  },
+  "corporate-o1": {
+   "name": "门阶上的早晨",
+   "description": "电钢琴和尼龙弦吉他踩着放松的律动，轮番奏出轻快明朗的乐句，副歌里又添入柔和的合唱，适合活动、播客和广告。",
+   "source": "c92892189722"
   },
   "country-bluegrass-01": {
    "name": "纽扣盒之晨",
@@ -5688,6 +5466,11 @@
    "description": "飘逸的正弦波风琴旋律与高音区水滴般的拨弦声穿过柔和的和声，适合幻灯片、活动和广告。",
    "source": "967326d3ec22"
   },
+  "light-electronic-21": {
+   "name": "静水上空的琴音",
+   "description": "柔和的电钢琴旋律浮动在玻璃般清透的拨弦声、浑圆的贝斯和轻缓的节拍之上，适合宁静的活动影片、预告片与冥想。",
+   "source": "95d1914d2fc3"
+  },
   "light-electronic-f1": {
    "name": "玻璃升降梯",
    "description": "明亮的利底亚调式合成器琶音、柔和的四拍底鼓和清澈的方波主旋律，构成适合产品演示的轻盈循环乐。",
@@ -5802,6 +5585,11 @@
    "name": "二手毛衣",
    "description": "带颗粒感的摇摆重拍嘻哈衬着闷音电钢琴九和弦，加上疏朗惆怅的颤音琴乐句，适合学习、视频日志和安静的幻灯片。",
    "source": "2776d1c382d3"
+  },
+  "lofi-o1": {
+   "name": "雾窗速写",
+   "description": "柔和的钢琴让下行乐句在鼓刷声与温暖的贝斯上轻轻飘落，适合静心学习、沉思与冥想。",
+   "source": "6dc620c7049d"
   },
   "mariachi-01": {
    "name": "窗边毛线",
@@ -7587,6 +7375,1011 @@
    "name": "口袋彩纸",
    "description": "清亮如口哨的长笛乐句搭配闷音吉他、跳跃的贝斯与拍手声，后段升调，适合视频日志和揭晓时刻。",
    "source": "c7e67057ef6b"
+  },
+  "video-score-001": {
+   "name": "再撑四秒",
+   "description": "干净利落的电钢琴音型踏着指弹贝斯的切分节奏，柔和的弦乐相伴，从E小调转向更明亮的G大调收尾，速度为119 BPM；适合锻炼短片、健身宣传与挑战视频。",
+   "source": "cd8451187f9a"
+  },
+  "video-score-002": {
+   "name": "再拧一圈",
+   "description": "干脆的马林巴动机下衬柔和的钢弦吉他与指弹贝斯，在长短变化的小节中从B小调走向D大调，速度为127 BPM；适合操作示范、工坊教程与创客视频。",
+   "source": "e2e2aac0833d"
+  },
+  "video-score-003": {
+   "name": "转角间的静默",
+   "description": "毡音钢琴在安静的弦乐铺底双音上勾出小小的F大调起伏，远处的颤音琴到后段才应答，速度为60 BPM；适合呼吸练习、正念短片和舒缓的讲解视频。",
+   "source": "6a95c95d03f0"
+  },
+  "video-score-004": {
+   "name": "揉过八十回",
+   "description": "尤克里里以弱起带出F大调音型，低音提琴短步跟进，电钢琴和轻摇的沙锤相伴，速度为90 BPM；适合烘焙美食短片、小店宣传和晨间日常视频。",
+   "source": "a6dbee647a93"
+  },
+  "video-score-005": {
+   "name": "玻璃杯里的弯月",
+   "description": "柔和的电钢琴与竖琴在缓慢铺开的音色上交替奏出降D大调音型，全曲不用鼓，速度为124 BPM；适合美妆护肤新品发布、产品亮相和风格清爽的社交广告。",
+   "source": "3aeee8b50f8d"
+  },
+  "video-score-006": {
+   "name": "前面还有个水洼",
+   "description": "尤克里里领奏A大调旋律，马林巴在低音提琴的短促步点上应答，乐句轻巧而长短不一，速度为120 BPM；适合宠物护理、本地服务短片、生活视频和亲切的宣传片。",
+   "source": "74dd425d0f48"
+  },
+  "video-score-007": {
+   "name": "屋里还有人",
+   "description": "低音区的单簧管在柔和的电键盘与几乎不动的大提琴声上勾出C小调旋律，速度为80 BPM；适合为播客片段、访谈和朗诵视频铺一层安静的暗流。",
+   "source": "de3a1911c2ea"
+  },
+  "video-score-008": {
+   "name": "下一层的铃声",
+   "description": "颤音琴在温润的电钢琴伴奏与指弹贝斯上奏出A大调乐句，句间留下短暂空隙，速度为116 BPM；适合酒店服务与招聘视频、酒店宣传和团队介绍。",
+   "source": "1e8ee624a1e4"
+  },
+  "video-score-009": {
+   "name": "码头开市",
+   "description": "曼陀林领起明快的C大调旋律，手风琴轻声回应，低音区的马林巴托住根音，速度为110 BPM；适合集市与美食短片、周末活动和旅行视频日记。",
+   "source": "ec5672a05021"
+  },
+  "video-score-010": {
+   "name": "小小的绕行",
+   "description": "八音盒绕着柔和的C大调音型打转，尼龙弦吉他与中提琴温柔衬托，速度为92 BPM；适合报喜添丁、分享家庭喜讯、制作纪念相册和温馨的儿童视频。",
+   "source": "0442bb4513a3"
+  },
+  "video-score-011": {
+   "name": "五人的礼物缎带",
+   "description": "降B大调的钢片琴旋律中，三个音的动机反复出现，下衬尼龙弦吉他和弦与低音提琴，速度为112 BPM；适合节日礼物指南、圣诞商店宣传和应季短片。",
+   "source": "d29d780555df"
+  },
+  "video-score-012": {
+   "name": "从后院进来吧",
+   "description": "清音电吉他在G大调中展开抓耳的短句，稳稳的指弹贝斯、落在反拍的电钢琴和轻轻的拍手声相伴，速度为100 BPM；适合烧烤与派对请柬、夏日宣传和社交短片。",
+   "source": "582b84bd4596"
+  },
+  "video-score-013": {
+   "name": "光缺了一角",
+   "description": "轻柔的竖琴片段浮在低沉的弦乐铺底上，长笛简短作答，调性游走于C小调和降E大调之间，速度为69 BPM；适合天文与科学讲解、纪录片和课程。",
+   "source": "96ba3e93df0b"
+  },
+  "video-score-014": {
+   "name": "压力与讯号",
+   "description": "颤音琴奏出简短的F大调动机，毡音钢琴与大提琴以半速律动相伴，标记速度为152 BPM；适合科学与解剖讲解、课程和教学视频。",
+   "source": "32c3c530f157"
+  },
+  "video-score-015": {
+   "name": "水面之上的窗",
+   "description": "降D大调的颤音琴旋律下，有低沉的低音提琴和轻柔铺开的电钢琴和弦，速度为117 BPM；适合房源展示、室内导览和舒缓的生活方式宣传片。",
+   "source": "c9f3a3139926"
+  },
+  "video-score-016": {
+   "name": "再上一层釉",
+   "description": "安静的清音吉他在低音区的中提琴上轻奏，电钢琴偶尔点出几音，D小调渐渐透出F大调的明亮，速度为97 BPM；适合手工制品宣传、创作视频日记和手艺视频。",
+   "source": "679aa0ca5e17"
+  },
+  "video-score-017": {
+   "name": "书页深处",
+   "description": "八音盒与竖琴分享同一个C大调动机，底下是轻柔低回的钢琴，速度为105 BPM；适合讲故事、儿童视频、图书宣传和睡前动画。",
+   "source": "a75fa588b489"
+  },
+  "video-score-018": {
+   "name": "四只爪子的家",
+   "description": "长笛的G大调旋律下衬尼龙弦吉他轻巧的上扫和零星的低音提琴步点，中途短暂转入小调，速度为84 BPM；适合领养倡议、宠物与公益视频。",
+   "source": "891dbd56dcbf"
+  },
+  "video-score-019": {
+   "name": "镜前那把椅子",
+   "description": "颤音琴循着E大调的律动上行，简短的尼龙弦吉他和弦与轻柔的击弦贝斯相伴，速度为110 BPM；适合理发美容宣传、时尚短片和预约广告。",
+   "source": "b8edb1e8ec17"
+  },
+  "video-score-020": {
+   "name": "沿着一排琴键",
+   "description": "低音区的电钢琴与轻柔的大提琴从G大调出发，经过E小调，以Gmaj7和弦收尾，速度为110 BPM；适合音乐学校宣传、课程和舒缓的通知视频。",
+   "source": "18a9b2ff4b5a"
+  },
+  "video-score-021": {
+   "name": "墨色、汤香与霓虹",
+   "description": "电钢琴零星奏出Amaj7和弦，与反拍的清音吉他和行走的指弹贝斯交织，速度为113 BPM；适合餐厅开业、美食短片和城市夜游视频日记。",
+   "source": "e2943d12e798"
+  },
+  "video-score-022": {
+   "name": "调色盘上的天气",
+   "description": "毡音钢琴和节制的大提琴奏出D小调，尺八偶尔以带气息的短句回应，速度为84 BPM；适合艺术与画廊宣传、工作室视频日记和沉思风格的相册。",
+   "source": "e908fa8717b3"
+  },
+  "video-score-023": {
+   "name": "小信使的街巷",
+   "description": "干脆的方波音色在紧凑的调频贝斯和反拍芯片拨弦音上奏出降B大调旋律，速度为142 BPM；适合像素游戏、村庄场景、复古公告和社交短片。",
+   "source": "1ab88c24af9d"
+  },
+  "video-score-024": {
+   "name": "每来一次，添一片叶",
+   "description": "马林巴奏出降B大调音型，尤克里里快速变换和弦，低音区的指弹贝斯稳稳相托，速度为116 BPM；适合应用宣传、零售与园艺店短片和欢快的产品演示。",
+   "source": "59d2337c8ffd"
+  },
+  "video-score-025": {
+   "name": "汤匙与炭火",
+   "description": "乌德琴拨弄短小的A小调动机，手风琴与贝斯轻声相伴，不用打击乐，速度为89 BPM；适合烹饪、食谱视频、美食视频日记和厨房教程。",
+   "source": "19d7f37d1356"
+  },
+  "video-score-026": {
+   "name": "给根留点地方",
+   "description": "尼龙弦吉他沿A大调音型上行，单簧管轻轻跟随，大提琴拉出长音，速度为95 BPM；适合园艺指南、植物养护教程和家居视频日记。",
+   "source": "a8a73dd047b0"
+  },
+  "video-score-027": {
+   "name": "只差这一点",
+   "description": "柔和的芯片拨弦音在温暖的电钢琴和短促的调频贝斯上勾出降A大调音型，速度为115 BPM；适合金融科技与应用功能宣传、产品演示和讲解幻灯片。",
+   "source": "198c196168b3"
+  },
+  "video-score-028": {
+   "name": "潮水转向的地方",
+   "description": "暗沉的低音钢琴、细小的竖琴音型与短暂涌动的大提琴织成C小调，途经降A与降E大调时微微一亮，速度为97 BPM；适合图书预告、氛围浓郁的故事和海岸影片。",
+   "source": "908efe077264"
+  },
+  "video-score-029": {
+   "name": "温度的曲线",
+   "description": "颤音琴沿降E大调旋律上行，圆号温和应答，大提琴以短促的根音相托，速度为120 BPM；适合科学讲解、课堂视频和课程。",
+   "source": "aa58308319c3"
+  },
+  "video-score-030": {
+   "name": "铺开一室静意",
+   "description": "贴近耳畔的竖琴音型由低音区电钢琴稳住，奈伊笛偶尔以透气的音色作答，全曲为降E大调，速度为73 BPM；适合瑜伽和身心健康工作室、宁静的通知与舒缓的照片短片。",
+   "source": "98f08ca688c7"
+  },
+  "video-score-031": {
+   "name": "再扣一环",
+   "description": "钢片琴的轻敲与竖琴双音浮在尼龙弦吉他柔和的低音上，由B小调落入安定的D大调，速度为100 BPM；适合应用宣传、习惯养成与效率视频和温和的产品演示。",
+   "source": "7e65c548feb6"
+  },
+  "video-score-032": {
+   "name": "再踩一圈",
+   "description": "错拍进入的锯齿波主音在编程调频贝斯和干脆的底鼓上奏出四音的升F小调动机，随音乐推进，节奏细分得越来越密，速度为122 BPM；适合高强度间歇训练和健身房宣传、锻炼短片与体育集锦。",
+   "source": "6ee23a021c7e"
+  },
+  "video-score-033": {
+   "name": "一粒接着一粒",
+   "description": "音色干净的日本筝将G大调动机化作上行旋律，长笛在浑圆的指弹贝斯上应答，速度为80 BPM；适合数学与自然讲解、课程和纪录片。",
+   "source": "eaee8f2641c6"
+  },
+  "video-score-034": {
+   "name": "留一处折痕",
+   "description": "钢片琴在短小的E大调动机间留出空隙，由轻声的清音吉他与克制的中提琴回应，速度为86 BPM；适合居家窍门教程、收纳视频和生活视频日记。",
+   "source": "a66a9d488ecb"
+  },
+  "video-score-035": {
+   "name": "一串灯下",
+   "description": "降D大调的细小竖琴音型配上柔和的钢片琴与弓奏大提琴，乐句间留有清晰的停顿，速度为72 BPM；适合订婚结婚喜讯、浪漫照片短片和冬日问候。",
+   "source": "60dcd4b34b29"
+  },
+  "video-score-036": {
+   "name": "换个角度看",
+   "description": "干脆的日本筝音型在温暖的弦乐长音上响起，柔和的长笛以双音回应，全曲为降E大调，速度为92 BPM；适合物理与光学讲解、课程和课堂幻灯片。",
+   "source": "d61b6656c1e8"
+  },
+  "video-score-037": {
+   "name": "窗前知更鸟",
+   "description": "长笛沿A大调旋律上行，尤克里里奏着分解和弦，大提琴持续拉着根音，不用鼓，速度为92 BPM；适合冬日问候、节日商店贺卡和应季社交帖子。",
+   "source": "61a1285d48d5"
+  },
+  "video-score-038": {
+   "name": "六岁那层糖霜",
+   "description": "音色圆润的马林巴引出D大调动机，尼龙弦吉他双音与指弹贝斯相伴，速度为92 BPM；适合儿童生日请柬、儿童动画和派对视频。",
+   "source": "860f22c072dd"
+  },
+  "video-score-039": {
+   "name": "柜台上的小票",
+   "description": "电钢琴围绕紧凑的B小调音型展开，方波音色轻声回应，调频贝斯奏出短音，重音前后留有停顿，速度为121 BPM；适合促销倒计时、零售广告与限时动态。",
+   "source": "a607d1adbd72"
+  },
+  "video-score-040": {
+   "name": "篮中三件",
+   "description": "钢鼓奏出灵巧的A大调动机，电钢琴在短促的击弦贝斯音型上作答，速度为100 BPM；适合线上促销、商店宣传和轻快的产品故事。",
+   "source": "f658dba01a95"
+  },
+  "video-score-041": {
+   "name": "一屏绿光",
+   "description": "短促的方波主音在调频贝斯与电钢琴短击和弦上奏出一声声上行的E小调呼唤，速度为147 BPM；适合街机风促销广告、像素游戏和快节奏的社交动态。",
+   "source": "8e9636a114e0"
+  },
+  "video-score-042": {
+   "name": "流动的余额",
+   "description": "羽管键琴轻轻拨响，轻盈的弦乐与紧凑的指弹贝斯烘托出E小调，速度为115 BPM；适合金融与商业网络研讨会、讲解幻灯片和课程宣传。",
+   "source": "dc6a9bc2ce02"
+  },
+  "video-score-043": {
+   "name": "空出一个位置",
+   "description": "日本筝奏起小巧的G大调动机，弦乐组拉出长音，长笛隔一阵轻声应答，速度为106 BPM；适合社区通知、慈善活动和温和的行动倡议。",
+   "source": "3468569fafc2"
+  },
+  "video-score-044": {
+   "name": "温柔装订",
+   "description": "这首D大调室内小品以钢琴动机、尼龙弦吉他的低音与和弦、低音区中提琴起笔，渐渐舒展为轻柔的圆舞曲，速度为99 BPM；适合家庭回忆、问候和相册。",
+   "source": "c02626951a39"
+  },
+  "video-score-045": {
+   "name": "临窗五点",
+   "description": "这段F大调酒廊配乐由颤音琴领奏，尼龙弦吉他以双音勾勒和弦，低音提琴踏着反拍行进，速度为81 BPM；适合酒吧与夜生活宣传、下班后的活动和轻松的社交帖子。",
+   "source": "5ec1c95e4633"
+  },
+  "video-score-046": {
+   "name": "夜色里的四号码头",
+   "description": "紧凑的升F小调合成拨弦音对上圆润的调频贝斯与清音吉他的短句应答，速度为122 BPM；适合音乐节阵容、夜间活动和演出预告。",
+   "source": "d1daf392fb89"
+  },
+  "video-score-047": {
+   "name": "街声渐远",
+   "description": "电钢琴在纤薄的锯齿波与反复的调频贝斯上奏出简短的E小调音型，声部渐次退去，归于宁静，速度为112 BPM；适合音响与科技新品发布和简洁利落的广告。",
+   "source": "e54859f264f0"
+  },
+  "video-score-048": {
+   "name": "湖畔纸票",
+   "description": "尼龙弦吉他领起G大调旋律，长笛在制音的低音提琴上以短短的弧线作答，速度为102 BPM；适合旅游优惠、周末度假宣传和户外视频日记。",
+   "source": "e4520e967363"
+  },
+  "video-score-049": {
+   "name": "又添一颗星",
+   "description": "柔和的方波主音在C大调旋律里轻快跳跃，马林巴应答，调频贝斯奏出短音型，速度为147 BPM；适合像素游戏、升级与生日庆祝和儿童短片。",
+   "source": "688912d53f4c"
+  },
+  "video-score-050": {
+   "name": "双手织出的布边",
+   "description": "尼龙弦吉他、低音提琴与中提琴在D大调中从开放五度起步，渐渐织成快速交错的节奏，速度为133 BPM；适合家居与纺织品促销、手工宣传和商店短动态。",
+   "source": "170a22d16d17"
+  },
+  "video-score-051": {
+   "name": "八点的载波",
+   "description": "短促的方波主音在低沉的调频脉冲与电钢琴的简化和弦上奏出A小调音型，速度为106 BPM；适合直播预告、复古倒计时与夜间动态。",
+   "source": "02bbd45fca74"
+  },
+  "video-score-052": {
+   "name": "周六三点见",
+   "description": "铜管在A小调里吹出短促的号声，闷音电吉他回应，击弦贝斯带出紧凑的节拍，速度为107 BPM；适合比赛日宣传、体育俱乐部活动和赛程预告。",
+   "source": "7363237897bf"
+  },
+  "video-score-053": {
+   "name": "各就各位",
+   "description": "清音吉他奏出抓耳的G大调旋律，反拍电钢琴、闷音指弹贝斯和轻鼓点相伴，速度为122 BPM；适合俱乐部招募、团队运动短片和社区活动。",
+   "source": "c2add6009e44"
+  },
+  "video-score-054": {
+   "name": "折页菜单",
+   "description": "羽管键琴奏起F大调音型，单簧管轻声应答，大提琴在几处点出根音，速度为114 BPM；适合晚宴活动、菜单揭晓和雅致的美食宣传。",
+   "source": "7e95c1dc89a0"
+  },
+  "video-score-055": {
+   "name": "九点回来",
+   "description": "八音盒抛出问句，手风琴以柔和的和弦在指弹贝斯上回应，E大调的乐句疏朗而摇曳，速度为114 BPM；适合假日营业时间通知、新年商店帖子和节庆贺卡。",
+   "source": "20c54f748ec5"
+  },
+  "video-score-056": {
+   "name": "凉意从边缘散开",
+   "description": "短促的钢鼓应答与反相的拨弦音交错，下方有柔和的低八度支撑，全曲为D小调，速度为107 BPM；适合上门服务广告、夏日宣传和产品短广告。",
+   "source": "f6b4b2854560"
+  },
+  "video-score-057": {
+   "name": "九点的草坪",
+   "description": "室内乐编制的手风琴、尼龙弦吉他与克制的低音提琴从A小调出发，安静地落在C大调上，速度为127 BPM；适合露天电影之夜、夏日活动和怀旧宣传。",
+   "source": "d01b86e4f51e"
+  },
+  "video-score-058": {
+   "name": "门垫上的钥匙串",
+   "description": "尼龙弦吉他奏出上行的E大调音型，电钢琴轻奏双音，远处传来单簧管的回应，速度为104 BPM；适合看房活动、家居导览和亲切的本地宣传。",
+   "source": "03f2015e16fd"
+  },
+  "video-score-059": {
+   "name": "园会散场后",
+   "description": "尼龙弦吉他在柔和的电钢琴与安静的大提琴低音上重拾一段E大调短句，速度为109 BPM；适合感谢卡、派对回顾和温馨的照片集锦。",
+   "source": "accda3cff344"
+  },
+  "video-score-060": {
+   "name": "星期四的弱起",
+   "description": "这段降B大调爵士小合奏由近处的萨克斯弱起、轻轻扬起的钢琴和弦和行走低音提琴组成，速度为138 BPM；适合爵士之夜、现场音乐宣传和酒吧活动。",
+   "source": "358570d715fd"
+  },
+  "video-score-061": {
+   "name": "双人桌已备好",
+   "description": "尼龙弦吉他稍迟奏出降E大调乐句，手风琴轻奏双音，中提琴晚些时候才作答，速度为76 BPM；适合情人节晚餐、浪漫餐厅宣传和约会请柬。",
+   "source": "5b55340f8810"
+  },
+  "video-score-062": {
+   "name": "潮上卵石滩",
+   "description": "曼陀林奏起D大调音型，配以柔和的电钢琴、短促的低音提琴和轻鼓点，速度为104 BPM；适合志愿者招募、环保倡议和沿海社区视频。",
+   "source": "5920af601141"
+  },
+  "video-score-063": {
+   "name": "一条长长的线",
+   "description": "尼龙弦吉他沿A大调旋律上行，低音区的颤音琴在调频贝斯短音与轻鼓点上作答，速度为105 BPM；适合跑步与训练计划、耐力故事和励志体育视频。",
+   "source": "505b2f76b712"
+  },
+  "video-score-064": {
+   "name": "三色一把尺",
+   "description": "钢片琴奏起D大调音型，单簧管柔声回应，竖琴轻拨低音区的短促根音，不用打击乐，速度为130 BPM；适合化学与科学讲解、课堂视频和课程。",
+   "source": "a524c39d9df0"
+  },
+  "video-score-065": {
+   "name": "从石堆到餐桌",
+   "description": "D大调的尼龙弦吉他奏出开阔的音型，大提琴在低音区相伴，长笛偶尔加入，临近高处时按谱静下来，速度为92 BPM；适合徒步与山间旅行影片、户外视频日记和度假宣传。",
+   "source": "24b1c44c7ebd"
+  },
+  "video-score-066": {
+   "name": "两个人的一张纸",
+   "description": "降B大调的钢琴主题稍迟入场，底下是安静的尼龙弦吉他双音，柔和的颤音琴接住乐句中的音符，速度为88 BPM；适合婚期预告、婚礼影片和浪漫请柬。",
+   "source": "fa6540b1c9fa"
+  },
+  "video-score-067": {
+   "name": "工作台的边角",
+   "description": "闷音马林巴在短促的调频贝斯与暗色铺底音色上勾出C小调音型，速度为93 BPM；适合科技评测、频道预告和数码产品视频。",
+   "source": "96ce9eb030e5"
+  },
+  "video-score-068": {
+   "name": "一轨三格",
+   "description": "这段G大调室内民谣由写定的曼陀林音型、安静的手风琴应答和轻柔的弓奏低音组成，速度为109 BPM；适合家具家居新品发布、产品影片与设计宣传。",
+   "source": "c951443bf230"
+  },
+  "video-score-069": {
+   "name": "一街翻过许多页",
+   "description": "电钢琴引出降B大调音型，单簧管接话，低音提琴在根音和五度音之间行进，速度为116 BPM；适合年度回顾报告、小店宣传和数据幻灯片。",
+   "source": "289c8b1e352f"
+  },
+  "video-score-070": {
+   "name": "黄铜招牌柱",
+   "description": "萨克斯在双音爵士吉他和弦与行走低音提琴上吹出降B大调乐句，全曲没有打击乐，速度为92 BPM；适合理发店与男士理容宣传、城市视频日记和小商家广告。",
+   "source": "bc1faffa41ab"
+  },
+  "video-score-071": {
+   "name": "五段短途",
+   "description": "颤音琴在指拨的尤克里里双音与低音提琴步点上勾画出降B大调的行进路线，速度为93 BPM；适合操作讲解、市政服务和应用操作演示。",
+   "source": "11c220f1ac92"
+  },
+  "video-score-072": {
+   "name": "腾块地方玩",
+   "description": "高音区的八音盒奏出A大调旋律，尤克里里轻奏双音，大提琴收敛相伴，速度为128 BPM；适合慈善呼吁、儿童公益项目和温暖的募捐视频。",
+   "source": "190727fea27f"
+  },
+  "video-score-073": {
+   "name": "灯下的小木屋",
+   "description": "钢片琴在大提琴、低音区的手风琴与竖琴上方勾出降E大调音型，速度为108 BPM；适合圣诞集市、冬季活动和节庆宣传。",
+   "source": "f7b60ae6f1fd"
+  },
+  "video-score-074": {
+   "name": "辐条与信号灯",
+   "description": "柔和的曼陀林在圆润的低音提琴上奏出A大调旋律，中提琴以短句作答，速度为96 BPM；适合市政数据报告、交通动态和城市信息图。",
+   "source": "2ae92e6095a7"
+  },
+  "video-score-075": {
+   "name": "岁月入框",
+   "description": "近处的钢琴奏出C大调主题，弓奏中提琴铺上和声，尼龙弦吉他点缀短句，临近结尾愈发温暖，速度为96 BPM；适合毕业影片、年鉴开场和回忆集锦。",
+   "source": "4951e7f75f2e"
+  },
+  "video-score-076": {
+   "name": "空着的领奖台",
+   "description": "钢琴在降E大调中发出呼唤，圆号接过旋律，中提琴配上和声，低音提琴和竖琴只在几处落笔，速度为136 BPM；适合颁奖之夜、晚会和庆典开场。",
+   "source": "2f1051bdb553"
+  },
+  "video-score-077": {
+   "name": "为你留一盏灯",
+   "description": "竖琴在降A大调中轻声作答，近处有电钢琴的音符和安静的大提琴低音，速度为87 BPM；适合乔迁请柬、温馨家居视频和轻柔问候。",
+   "source": "947f1783807a"
+  },
+  "video-score-078": {
+   "name": "一支话筒三位笑匠",
+   "description": "这首降A大调俱乐部三重奏用单簧管短句、干脆的电钢琴和弦与短促的行走贝斯彼此应和，速度为101 BPM；适合喜剧之夜、酒馆活动和轻松诙谐的宣传片。",
+   "source": "36fda286f498"
+  },
+  "video-score-079": {
+   "name": "一屋子小点子",
+   "description": "清音电吉他在低沉的调频贝斯上奏出上行的G大调主题，马林巴短短回应，速度为107 BPM；适合会议宣传、演讲嘉宾介绍和创意活动广告。",
+   "source": "7d8c18e0d177"
+  },
+  "video-score-080": {
+   "name": "让窗开着",
+   "description": "颤音琴的短小乐思与错落的闷音吉他双音、切分的指弹贝斯相映，全曲为降E大调，速度为110 BPM；适合办公空间与开放日宣传、办公室导览和创业公司广告。",
+   "source": "a6259ed687e5"
+  },
+  "video-score-081": {
+   "name": "一起迎来的春天",
+   "description": "无词合唱在钢琴上方逐个声部叠出D大调和弦，以轻盈起伏的三拍子行进，速度为105 BPM；适合合唱团与音乐会宣传、春季活动和社区视频。",
+   "source": "3c9ab4c699ed"
+  },
+  "video-score-082": {
+   "name": "腕间摆轮",
+   "description": "明亮的电钢琴奏出微颤的C小调音型，清音吉他紧凑作答，大提琴以短音支撑，速度为128 BPM；适合奢侈品与腕表发布、机械产品影片和风格利落的预告。",
+   "source": "4b217f729721"
+  },
+  "video-score-083": {
+   "name": "头炉四个面包",
+   "description": "近处的尼龙弦吉他展现A大调音型，颤音琴轻轻着色，指弹贝斯克制相伴，速度为117 BPM；适合客户故事、用户推荐和小企业软件视频。",
+   "source": "842bb793dbba"
+  },
+  "video-score-084": {
+   "name": "阅览室的账簿",
+   "description": "颤音琴在降E大调中点出音型，钢琴应答，低音提琴独立铺底，渐渐转入温和的三连音律动，速度为84 BPM；适合年度报告、社区动态和数据幻灯片。",
+   "source": "3b121ba998bd"
+  },
+  "video-score-085": {
+   "name": "翻过那道山脊",
+   "description": "稀疏的G大调曼陀林音型下衬安静的大提琴三度音程，口琴让结尾一下开阔起来，速度为109 BPM；适合户外装备发布、露营视频日记和步道影片。",
+   "source": "3f0b0c1c85fa"
+  },
+  "video-score-086": {
+   "name": "刚好一份",
+   "description": "温暖的G小调颤音琴与近处的尼龙弦吉他互答，底下的贝斯奏着短音，速度为108 BPM；适合咖啡与厨房电器发布、产品影片和咖啡馆宣传。",
+   "source": "604b7f0ed796"
+  },
+  "video-score-087": {
+   "name": "余烬熔光",
+   "description": "D小调的电钢琴和拨弦音浮在铺底音色、贝斯与轻巧的架子鼓上，整曲围绕开场的一记重音展开，速度为125 BPM；适合产品预告、厨具发布和节奏大胆的宣传剪辑。",
+   "source": "c941eb5759a1"
+  },
+  "video-score-088": {
+   "name": "墨迹连成线",
+   "description": "科拉琴拨出升F小调音型，钢琴双音与柔和的调频贝斯低声应答，随后转入明亮的A大调，速度为123 BPM；适合应用更新、功能短片和效率工具演示。",
+   "source": "65c0bf57acc5"
+  },
+  "video-score-089": {
+   "name": "慢慢喘口气",
+   "description": "柔和的E大调尼龙弦吉他配上钢片琴的简短回应与大提琴的低音，长短不一的小节从容展开，速度为103 BPM；适合诊所迎宾、医疗健康讲解和舒缓的服务视频。",
+   "source": "6d31e8779c4c"
+  },
+  "video-score-090": {
+   "name": "指间纸页",
+   "description": "低音区的电钢琴摸索着降B大调和弦，低音提琴按拍律动，单簧管收敛作答，速度为108 BPM；适合财务提醒、会计服务宣传和清单讲解。",
+   "source": "50ada9606c68"
+  },
+  "video-score-091": {
+   "name": "门前落叶",
+   "description": "柔和的颤音琴在指弹贝斯的根音与五度音上勾出F大调音型，长笛偶尔回应，速度为120 BPM；适合秋季宣传、本地健康通知与商店应季视频。",
+   "source": "4b82d9cdbc48"
+  },
+  "video-score-092": {
+   "name": "把冬日迎进来",
+   "description": "降E大调的钢琴下衬音区更低的管风琴应答与轻声的指弹贝斯，小调的阴影渐渐化为暖意，速度为72 BPM；适合慈善报告、冬日募捐和社区成效视频。",
+   "source": "04df583ba9cd"
+  },
+  "video-score-093": {
+   "name": "每月一磨",
+   "description": "这段温暖的F大调酒廊配乐中，电钢琴铺开和弦，单簧管以音程作答，低音提琴轻轻拨弦，速度为92 BPM；适合咖啡与订阅服务宣传、咖啡馆短片和晨间视频日记。",
+   "source": "033e05745c25"
+  },
+  "video-score-094": {
+   "name": "图解接力",
+   "description": "钢鼓的音符由电钢琴双音与合成贝斯的短延音轻轻托住，全曲为A小调，不用循环鼓点，速度为107 BPM；适合生物与科学讲解、课程和课堂视频。",
+   "source": "86a3e53ef891"
+  },
+  "video-score-095": {
+   "name": "缝隙间的光",
+   "description": "颤音琴在柔和的弦乐铺底与低音区竖琴上回应A小调音型，高音区留出长长的空隙，速度为92 BPM；适合博物馆与展览开幕、艺术影片和雅致的宣传片。",
+   "source": "84260f5a4f0b"
+  },
+  "video-score-096": {
+   "name": "接棒的步频",
+   "description": "清音吉他在律动的指弹贝斯上奏出A大调短小的跑句，电钢琴干脆应答，速度为132 BPM；适合俱乐部年度回顾、跑步与体育赛事集锦和赛季精彩瞬间。",
+   "source": "4b1b324d2823"
+  },
+  "video-score-097": {
+   "name": "三枚邮戳",
+   "description": "曼陀林在D大调中向上呼唤，长笛以长音作答，低音提琴点出短音，速度为100 BPM；适合旅游宣传、地中海旅行和夏日视频日记。",
+   "source": "c9678a00e784"
+  },
+  "video-score-098": {
+   "name": "木纹犹在",
+   "description": "干净的D大调尼龙弦吉他配以低音区大提琴和零星的单簧管应答，乐句以两个八分音符为一组，速度为80 BPM；适合公司周年庆、手艺商家的创业史和里程碑时间线。",
+   "source": "7cb946097445"
+  },
+  "video-score-099": {
+   "name": "五色房间",
+   "description": "马林巴在铺底音色、拨弦音、指弹贝斯和轻巧的架子鼓上奏出C大调五声音阶旋律，乐句快速切换，速度为120 BPM；适合应用发布、吉祥物宣传和简短的产品演示。",
+   "source": "e891d1733c59"
+  },
+  "video-score-100": {
+   "name": "再添一副碗筷",
+   "description": "这段D大调室内配乐用柔和的单簧管、分开奏出的竖琴音符和大提琴低音相衬，速度为76 BPM；适合感恩节问候、家庭晚餐请柬和秋季视频。",
+   "source": "f94a267df3eb"
+  },
+  "video-score-101": {
+   "name": "小课堂，大词汇",
+   "description": "马林巴在清音吉他双音与低调的指弹贝斯上奏出A大调音型，速度为120 BPM；适合学校招生、课程宣传和教育视频。",
+   "source": "2a087e203a9e"
+  },
+  "video-score-102": {
+   "name": "把暖意留住",
+   "description": "马林巴接过轻盈的E大调音型，单簧管在低音区作答，指弹贝斯只点到为止，速度为104 BPM；适合居家窍门讲解、节能建议和公共信息视频。",
+   "source": "5e2ddb575fae"
+  },
+  "video-score-103": {
+   "name": "为它留一扇门",
+   "description": "这首C大调室内乐由钢琴奏出音型，竖琴低声细拨双音，大提琴轻轻擦奏铺底，主题再现时更显轻盈，速度为92 BPM；适合动物收容所与慈善机构回顾、年报和温暖的呼吁。",
+   "source": "7ce058e2616c"
+  },
+  "video-score-104": {
+   "name": "晨光初照的窗",
+   "description": "这段D大调冬日配乐以温暖的钢琴为主，柔和的颤音琴映照高声部的音程，低音提琴疏疏点缀，短暂掠过E小调，速度为96 BPM；适合假日营业通知、冬季商店帖子和应季贺卡。",
+   "source": "fb955c981bc5"
+  },
+  "video-score-105": {
+   "name": "热量接棒",
+   "description": "清晰利落的马林巴在浑圆的电钢琴与指弹贝斯脉动上奏出升F小调，再向A大调舒展开来，速度为95 BPM；适合家庭能源讲解、技术操作教程和课程。",
+   "source": "1bded1b5736b"
+  },
+  "video-score-106": {
+   "name": "热的转身",
+   "description": "G小调的颤音琴音型浮在温暖的圆号与大提琴上，短小而变动的小节在结尾轻轻渐慢，速度为98 BPM；适合厨房科学与物理讲解、课程和课堂视频。",
+   "source": "9dbc3bed7ecb"
+  },
+  "video-score-107": {
+   "name": "暖流一周",
+   "description": "竖琴拨出紧凑的G大调主题，电钢琴用断开的音符应答，指弹贝斯零星点出根音，速度为96 BPM；适合生物与解剖讲解、课程和健康教育。",
+   "source": "41224d881f89"
+  },
+  "video-score-108": {
+   "name": "读懂方格",
+   "description": "模拟合成器的拨弦音在安静的铺底音色上奏出E小调切分旋律，转折处间或吹来尺八的气声，速度为124 BPM；适合技术讲解、数据与编程课程和产品演示。",
+   "source": "9759f13d8175"
+  },
+  "video-score-109": {
+   "name": "水里的太阳",
+   "description": "长笛沿着E大调旋律行进，竖琴在弓奏大提琴上方以短句回应，速度为88 BPM；适合天气与光学讲解、自然课程和舒缓的纪录片。",
+   "source": "548de5d30bee"
+  },
+  "video-score-110": {
+   "name": "两条向光的路",
+   "description": "古筝在均匀的短小节中奏起A大调音型，长笛轻声作答，大提琴奏出短促的根音，速度为103 BPM；适合植物学与园艺讲解、自然课程和纪录片。",
+   "source": "6b76765f3d9a"
+  },
+  "video-score-111": {
+   "name": "重压之纹",
+   "description": "这段D小调室内配乐以低沉的低音提琴为底，中提琴带动和声转折，马林巴点缀其上，短暂扬起至降B和C大调，速度为108 BPM；适合地球科学讲解、自然纪录片和课程。",
+   "source": "ad93d653d67e"
+  },
+  "video-score-112": {
+   "name": "流线习作",
+   "description": "电钢琴引出D大调旋律，马林巴用八分音符把它收紧，再由大提琴与成对的高音弦乐托着舒展开来，全曲不用鼓，速度为80 BPM；适合物理与飞行原理讲解、课程和纪录片。",
+   "source": "cfdfea464ab3"
+  },
+  "video-score-113": {
+   "name": "半圈之差",
+   "description": "短促的方波主音与错落应答的吉他在低调的调频贝斯上轮流奏出B小调动机，速度为126 BPM；适合物理与工程讲解、创客课程和STEM视频。",
+   "source": "d5ec61aa8453"
+  },
+  "video-score-114": {
+   "name": "花瓣间的飞行",
+   "description": "尤克里里在长短不一的开头几小节里奏出C大调音型，电钢琴圆润的音符与指弹贝斯短音相伴，速度为110 BPM；适合自然讲解、儿童科学与园艺视频。",
+   "source": "ab3f1d1ccaf9"
+  },
+  "video-score-115": {
+   "name": "一口食物的旅程",
+   "description": "马林巴在安静的弦乐组上勾勒C大调音型，竹笛偶尔吹出高音，全曲不用鼓，速度为92 BPM；适合生物与营养讲解、课程和课堂视频。",
+   "source": "62d8c4a2f54d"
+  },
+  "video-score-116": {
+   "name": "直通回路",
+   "description": "A大调的电钢琴音型浮在空灵的铺底音色与收敛的调频贝斯上，谱中留有短暂休止，速度为100 BPM；适合电动汽车与能源讲解、技术演示和交通视频。",
+   "source": "b13330d1a3ec"
+  },
+  "video-score-117": {
+   "name": "此刻，在圆圈之间",
+   "description": "八音盒的升F小调音型与盖那笛透气的应答、清音吉他低低的拨弦声相伴，速度为102 BPM；适合导航与技术讲解、太空课程和纪录片。",
+   "source": "2daf37e95a01"
+  },
+  "video-score-118": {
+   "name": "耐心的金属",
+   "description": "近处的大提琴奏出D小调五度音程，托住闷音马林巴，日本筝则以更干脆的音色应答，途中经过C大调与G小调，速度为97 BPM；适合化学讲解、课程和课堂视频。",
+   "source": "23d64c7748eb"
+  },
+  "video-score-119": {
+   "name": "借来的一点碳",
+   "description": "长笛的G大调旋律向上攀升，底下交织着错落的科拉琴对位声部与平稳的大提琴，速度为88 BPM；适合植物学与生物讲解、自然纪录片和课程。",
+   "source": "ed3b479eb367"
+  },
+  "video-score-120": {
+   "name": "里与外的声音",
+   "description": "制音钢琴在F大调中与铺底音色的短双音、偶尔作答的长笛相伴，每逢半小节的停顿便安静等候，速度为88 BPM；适合音频与技术讲解、课程和舒缓的产品视频。",
+   "source": "900530caa592"
+  },
+  "video-score-121": {
+   "name": "从云端到杯中",
+   "description": "马林巴的G大调音型与尼龙弦吉他的下行答句交替，下衬指弹贝斯、铺底音色和轻鼓点，速度为120 BPM；适合公用事业与环境讲解、原理课程和公益视频。",
+   "source": "b56b754d36f8"
+  },
+  "video-score-122": {
+   "name": "转一圈又回来",
+   "description": "B小调的日本筝主题以不均匀的分组展开，清音吉他短短相衬，调频贝斯稀疏点缀，速度为100 BPM；适合回收与环保讲解、市政资讯和流程视频。",
+   "source": "ac9bb6ff4318"
+  },
+  "video-score-123": {
+   "name": "滚动的结余",
+   "description": "电钢琴以八分音符在F大调中画出弧线，竖琴回应，指弹贝斯轻声相伴，速度为111 BPM；适合财务与储蓄讲解、银行宣传和数据幻灯片。",
+   "source": "f76617299ebc"
+  },
+  "video-score-124": {
+   "name": "笔记本里的共鸣",
+   "description": "轻盈的G大调马林巴音型在低音提琴与弦乐铺底上应和尼龙弦吉他的双音，速度为84 BPM；适合声学与物理讲解、课程和课堂视频。",
+   "source": "192220c52641"
+  },
+  "video-score-125": {
+   "name": "你我之间的空气",
+   "description": "柔和的F大调单簧管在安静的低音提琴上方响起，钢片琴以分开的音符应答，后半段的间隔拉得更长，速度为120 BPM；适合气候与科学讲解、纪录片和课程。",
+   "source": "1563f46a0423"
+  },
+  "video-score-126": {
+   "name": "月亮的尺度",
+   "description": "尼龙弦吉他领起D大调乐句，竖琴映着它作答，指弹贝斯随之起伏，速度为109 BPM；适合海洋与地球科学讲解、海岸影片和课程。",
+   "source": "f9dca1bee0c3"
+  },
+  "video-score-127": {
+   "name": "隔着两块屏幕",
+   "description": "闷音拨弦声在写定的调频贝斯声部与缓缓铺开的底音上奏起A小调旋律，主奏间或隐去，速度为122 BPM；适合网络与技术讲解、数据课程和产品演示。",
+   "source": "ba082e9aa22c"
+  },
+  "video-score-128": {
+   "name": "腾出一口气",
+   "description": "近处的颤音琴随呼吸般松散的节奏起伏，单簧管轻声回应，低音提琴低低相托，全曲为F大调，速度为90 BPM；适合生物与健康讲解、课程和宁静的教学视频。",
+   "source": "41f3cd2ba91e"
+  },
+  "video-score-129": {
+   "name": "远处的数字",
+   "description": "柔和的单簧管引出F大调主题，电钢琴奏着小音程，中提琴收敛相伴，乐思在长短变化的小节里发展，速度为120 BPM；适合光学与生物讲解、健康课程和课堂视频。",
+   "source": "9ae2468bc6ea"
+  },
+  "video-score-130": {
+   "name": "双环同脉",
+   "description": "钢片琴在尼龙弦吉他的双音节奏上奏出G小调音型，中提琴偶尔拉出较长的音，速度为108 BPM；适合解剖与健康讲解、生物课程和课堂视频。",
+   "source": "f0389ae9b226"
+  },
+  "video-score-131": {
+   "name": "一扇窗，远与近",
+   "description": "低调的八音盒在柔和的中提琴与闷音指弹贝斯上勾出D小调音型，高音区留有长长的空白，结尾转向明亮，速度为108 BPM；适合健康与生物讲解、课程和医疗视频。",
+   "source": "1dbf07ca97c2"
+  },
+  "video-score-132": {
+   "name": "先落墨，再着色",
+   "description": "竖琴勾出D小调音型，马林巴在音域集中的弦乐铺底上回应，速度为82 BPM；适合创作软件更新说明、功能演示和设计工具视频。",
+   "source": "6a618b78f8d4"
+  },
+  "video-score-133": {
+   "name": "留一个回答的位置",
+   "description": "钢琴的A小调旋律向下行进，遇上尼龙弦吉他的回应又向上扬起，底下是低沉的中提琴，速度为88 BPM；适合心理健康信息、支持倡议和引人沉思的故事。",
+   "source": "696878fc80e7"
+  },
+  "video-score-134": {
+   "name": "钥匙再转一圈",
+   "description": "电钢琴引出B小调音型，竖琴轻声相伴，低音铺底收在窄窄的音域中，结尾转入舒展的D大调，速度为100 BPM；适合软件教程、安全操作指南和应用演示。",
+   "source": "fbd10c4190cd"
+  },
+  "video-score-135": {
+   "name": "收好最后一针",
+   "description": "D大调的尼龙弦吉他搭配收敛的科拉琴对位旋律与指弹贝斯，主旋律一路变换音区，速度为100 BPM；适合维修与手工工作坊、社区活动和可持续发展宣传。",
+   "source": "4ecb77efd570"
+  },
+  "video-score-136": {
+   "name": "河上灯影",
+   "description": "古筝在极轻的低音提琴上奏出安静的G大调动机，与柔和的竹笛短句交替应答，速度为90 BPM；适合灯会、农历新年活动和夜间活动请柬。",
+   "source": "65329c831004"
+  },
+  "video-score-137": {
+   "name": "石隙微光",
+   "description": "大提琴的开放五度托住圆号的B小调音型，竖琴在其间点点闪光，速度为112 BPM；适合奇幻游戏预告、冒险开场和剧情过场动画。",
+   "source": "e551318c9cb8"
+  },
+  "video-score-138": {
+   "name": "穿过落叶松林",
+   "description": "这段G大调室内配乐中，钢琴在单簧管低音与中提琴铺成的底色上回旋，基本速度为102 BPM，行进中略有快慢；适合房产导览、中介房源展示和舒缓的看房视频。",
+   "source": "90eff89de27d"
+  },
+  "video-score-139": {
+   "name": "穿过校园庭院",
+   "description": "近处的G大调竖琴有大提琴轻轻相托，长笛偶尔送来带着气息的应答，速度为84 BPM；适合大学开放日、学校招生和校园导览。",
+   "source": "e87e6869199b"
+  },
+  "video-score-140": {
+   "name": "纸页各归其位",
+   "description": "E大调的电钢琴配以马林巴轻柔的回应与调频贝斯，摇曳着经过几个小调小节，最后安定下来，速度为115 BPM；适合记账与金融科技应用宣传、产品演示和讲解幻灯片。",
+   "source": "47f0cb07373a"
+  },
+  "video-score-141": {
+   "name": "走过彩釉砖",
+   "description": "尼龙弦吉他拨开E小调的分解五度，曼陀林以下行乐句应答，低音提琴柔声呼应，速度为92 BPM；适合城市短途游与旅游优惠、葡萄牙风情视频日记和旅游宣传。",
+   "source": "f2fb5f565280"
+  },
+  "video-score-142": {
+   "name": "这把椅子空着",
+   "description": "温暖的金属簧片电钢琴、轻声的指弹贝斯与低音区应答的尼龙弦吉他轮流接过上行的F大调音型，全曲不用鼓，速度为104 BPM；适合播客预告、访谈节目和对谈视频。",
+   "source": "352a065f6655"
+  },
+  "video-score-143": {
+   "name": "满纸红光",
+   "description": "低音区的古筝勾出G大调轮廓，二胡以轻柔的长音相衬，竹笛在较高音区间隔作答，速度为123 BPM；适合农历新年问候、春节活动和节庆贺卡。",
+   "source": "2a7d2bada42b"
+  },
+  "video-score-144": {
+   "name": "展道上的图册",
+   "description": "颤音琴在低音区指弹贝斯与稍迟落在反拍上的清音吉他之间点出D大调音型，律动不张扬，速度为124 BPM；适合展会请柬、B2B宣传和产品展示。",
+   "source": "87ea1ec85e9a"
+  },
+  "video-score-145": {
+   "name": "一天多一点",
+   "description": "这首D大调摇篮曲以钢片琴、细细写就的竖琴琶音与低音弦乐长音相伴，每个乐句都更添暖意，速度为77 BPM；适合宝宝成长纪念、周岁留念和睡前视频。",
+   "source": "2953002be44e"
+  },
+  "video-score-146": {
+   "name": "花束的折纸",
+   "description": "毡音钢琴、竖琴和克制的中提琴共同铺开降B大调乐句，速度为87 BPM；适合母亲节与花店宣传、春日礼物和温柔问候。",
+   "source": "b4cd4739b72b"
+  },
+  "video-score-147": {
+   "name": "牛皮纸包的行程",
+   "description": "尼龙弦吉他奏出上行的D大调动机，单簧管的短短回声落在轻轻行进的指弹贝斯上，速度为105 BPM；适合搬家与上门服务宣传、流程说明视频和本地广告。",
+   "source": "f1d098a6a976"
+  },
+  "video-score-148": {
+   "name": "午夜前的指针",
+   "description": "这段升F小调屋顶舞曲从一声轻响渐次展开，超级锯齿波、铺底音色、底鼓、拍手和踩镲叠在调频贝斯、电钢琴与木块打击声之上，速度为120 BPM；适合跨年派对、倒计时和夜生活宣传。",
+   "source": "6b5284c86bc0"
+  },
+  "video-score-149": {
+   "name": "一室指南针",
+   "description": "钢琴主旋律绕着降E大调音型回旋，单簧管轻声回应，贝斯轻轻打着节拍，速度为80 BPM；适合公司全员大会开场、启动会和内部演示文稿。",
+   "source": "0aff6c817a91"
+  },
+  "video-score-150": {
+   "name": "江河流到水龙头",
+   "description": "日本筝以短小起伏的E小调答句映衬清音吉他与克制的指弹贝斯，最后解决到G大调，速度为110 BPM；适合年度报告、公共服务数据和信息图视频。",
+   "source": "d1edb65b1fc9"
+  },
+  "video-score-151": {
+   "name": "辐条上的电流",
+   "description": "钢棒吉他的短小音型与电钢琴切分和弦踏着干脆的E小调调频贝斯线前行，速度为109 BPM；适合电动自行车与数码产品发布、城市夜景宣传和产品影片。",
+   "source": "4b0de2c93367"
+  },
+  "video-score-152": {
+   "name": "一叶横过磨坊池",
+   "description": "温暖的钢琴沿A大调乐句上行，尼龙弦吉他疏疏点出音符，低音提琴奏短促的根音，小节轻轻摇曳，速度为112 BPM；适合婚礼场地宣传、浪漫影片和活动推广。",
+   "source": "996cc319e9b6"
+  },
+  "video-score-153": {
+   "name": "撑开书页",
+   "description": "科拉琴衬出稍迟出现的D大调旋律，钢棒吉他有节制地奏着双音，长笛到后段才加入，速度为92 BPM；适合家庭影片、片头和相册视频。",
+   "source": "79e342293d7c"
+  },
+  "video-score-154": {
+   "name": "晚餐的弱起",
+   "description": "近处的毡音钢琴在轻轻交替的低音提琴上奏起C大调厨房小动机，单簧管只以几个音回应，速度为101 BPM；适合烹饪频道片头、食谱视频和美食视频日记。",
+   "source": "f5afaef4669a"
+  },
+  "video-score-155": {
+   "name": "一扫即发",
+   "description": "颤音琴奏出B小调音型，清音吉他闷声应答，调频贝斯疏疏点缀，速度为116 BPM；适合软件产品影片、物流演示和仪表盘演示。",
+   "source": "0f8bd3029120"
+  },
+  "video-score-156": {
+   "name": "今天最后一趟",
+   "description": "滤波后的方波脉冲在稀疏的八音盒回声与圆润的超低音线上发出D小调呼唤，速度为124 BPM；适合像素风片尾、结束画面、复古游戏场景和倒计时。",
+   "source": "5001dc2ca287"
+  },
+  "video-score-157": {
+   "name": "再跳一格",
+   "description": "闷音方波旋律围绕上跳的C大调动机展开，调频贝斯逐音行进，拨弦声轻轻回响，速度为129 BPM；适合像素平台跳跃游戏、游戏频道片头和复古开场。",
+   "source": "d85c3c7ad69f"
+  },
+  "video-score-158": {
+   "name": "留给后人的树荫",
+   "description": "尼龙弦吉他引出逐渐舒展的G大调旋律，长笛吹出轻盈的对句，大提琴稳稳相伴，速度为88 BPM；适合志愿者招募、植树和环保活动。",
+   "source": "8ed40ee2a68c"
+  },
+  "video-score-159": {
+   "name": "三步，再走四步",
+   "description": "木琴领起回旋的E大调短句，单簧管勾出纤细的音程，低音提琴相托，小节长短伸缩自如，速度为120 BPM；适合数学与几何讲解、课程和课堂视频。",
+   "source": "802e8b385392"
+  },
+  "video-score-160": {
+   "name": "石墨画的季度",
+   "description": "羽管键琴的降B大调音型由错拍的和弦应答，指弹贝斯轻声相托，高音区的钢片琴偶尔短短回应；适合季度业绩、商业报告和数据幻灯片。",
+   "source": "fc5ff48fe563"
+  },
+  "video-score-161": {
+   "name": "信终于有人读",
+   "description": "电钢琴以降B大调问候，尼龙弦吉他用和弦应答，指弹贝斯疏疏点缀，八分音符时而两个一组，时而三个一组，速度为100 BPM；适合应用发布、创作者工具和软件演示。",
+   "source": "3afc94166850"
+  },
+  "video-score-162": {
+   "name": "每个清晨的花园",
+   "description": "这段缓慢的D大调室内配乐中，钢琴在低沉的开放五度上升起又回落，中提琴着色，竖琴轻轻间隔点缀，速度为56 BPM；适合追思与纪念视频、致敬短片和宁静的相册。",
+   "source": "56afdca78582"
+  },
+  "video-score-163": {
+   "name": "两次温习之间",
+   "description": "电钢琴的C小调乐思在低调的大提琴与疏落的竖琴声中回响，又回到原貌，速度为80 BPM；适合学习方法讲解、复习视频和学习内容。",
+   "source": "54e6bd812602"
+  },
+  "video-score-164": {
+   "name": "丝带汇成河",
+   "description": "断奏马林巴在富有弹性的低音提琴上发展出降B大调的接力呼唤，民谣小提琴温暖应答，速度为122 BPM；适合慈善跑、筹款回顾和社区体育活动。",
+   "source": "7d12fce2b042"
+  },
+  "video-score-165": {
+   "name": "沿码头亮起的灯",
+   "description": "小钢鼓奏出上行的降E大调呼唤，尤克里里扫出反拍，低音提琴点出重音，速度为119 BPM；适合夜市与街头美食回顾、夏季活动和节庆集锦。",
+   "source": "56494e277c00"
+  },
+  "video-score-166": {
+   "name": "盐痕与静默的雪松",
+   "description": "钢片琴在升C小调中轻轻响起，配以交替奏响的尼龙弦吉他和安静的大提琴低音，谱中留有空拍，速度为79 BPM；适合香水与奢侈品发布、美妆宣传和雅致的产品影片。",
+   "source": "64395299371e"
+  },
+  "video-score-167": {
+   "name": "五十岁的另一面",
+   "description": "这段降B大调放克律动以金属簧片电钢琴短音、游走的指弹贝斯与清音吉他轻轻的切奏相衬，速度为96 BPM；适合生日派对请柬、复古庆典和派对视频。",
+   "source": "fbe860c54802"
+  },
+  "video-score-168": {
+   "name": "一周井井有条",
+   "description": "闷音电钢琴在弦乐铺底的短双音上回应B小调音型，琵琶间或接上一小句，速度为117 BPM；适合日程与团队协作应用、软件教程和产品演示。",
+   "source": "ded59ecd1a5f"
+  },
+  "video-score-169": {
+   "name": "三道雪线",
+   "description": "曼陀林沿升F小调旋律行进，克制的弦乐铺底相衬，单簧管安静应答，速度为120 BPM；适合滑雪学校、冬季度假村和山地运动宣传。",
+   "source": "3656a134405a"
+  },
+  "video-score-170": {
+   "name": "从屋顶到室内",
+   "description": "F大调的颤音琴音型配上反拍的闷音吉他与低沉的铺底音色，随光而行，速度为107 BPM；适合太阳能与可再生能源讲解、安装服务宣传和原理视频。",
+   "source": "988c5a2aa5f6"
+  },
+  "video-score-171": {
+   "name": "循着线索",
+   "description": "钢琴在D小调中轻声发问，短促的马林巴音符与低音弓弦旋律作答，渐渐走向F大调，速度为106 BPM；适合安全意识培训、警示讲解和员工视频。",
+   "source": "ae931270a76b"
+  },
+  "video-score-172": {
+   "name": "第一缕暖风",
+   "description": "电钢琴从B小调的色彩中引出D大调乐句，竖琴填入空隙，大提琴在低音区相伴，标记速度虽为128 BPM，听来却很放松；适合日出与旅行影片、探险体验和风光视频日记。",
+   "source": "1832d99653f2"
+  },
+  "video-score-173": {
+   "name": "第一口早餐",
+   "description": "马林巴奏出A大调音型，尤克里里以简化和弦应答，指弹贝斯干脆地点出根音，节拍多为五拍和六拍一组，速度为106 BPM；适合早餐与食品发布、杂货店宣传和晨间视频。",
+   "source": "233926565ae0"
+  },
+  "video-score-174": {
+   "name": "到手就记账",
+   "description": "这段E小调律动中，电钢琴配上指弹贝斯短促的根音与向前推动的弱起，闷音吉他在反拍切奏，速度为87 BPM；适合开票与金融科技应用发布、自由职业者工具和产品演示。",
+   "source": "b5337fd47c69"
+  },
+  "video-score-175": {
+   "name": "14号房的余响",
+   "description": "这段降B大调室内配乐用主音与五度音为钢琴伴奏，小号轻轻绕出旋律，低音区的无词合唱相衬，速度为84 BPM；适合退休致敬、告别仪式和学校庆典。",
+   "source": "03cc9611e501"
+  },
+  "video-score-176": {
+   "name": "展开一扇颜色",
+   "description": "日本筝引出F大调音型，温暖的电钢琴在略带摇摆的指弹贝斯上作答，编排疏朗，不作循环，速度为112 BPM；适合团队介绍、工作室自述短片和招聘视频。",
+   "source": "01fb95ac8a1b"
+  },
+  "video-score-177": {
+   "name": "帆布与黄铜",
+   "description": "干脆的电键盘在低沉的调频贝斯上引出F小调音型，马林巴间或作答，速度为124 BPM；适合产品宣传、小品牌发布和网店广告。",
+   "source": "a6fada6ba993"
+  },
+  "video-score-178": {
+   "name": "细如发丝的裂缝",
+   "description": "这段G小调悬疑室内乐由中提琴、大提琴和闷音钢琴以半速律动奏出长和弦，标记速度为158 BPM，在短小节里逐渐收紧；适合舞台剧与剧情宣传、惊悚片预告和紧张的揭晓场面。",
+   "source": "7a87dbbe015b"
+  },
+  "video-score-179": {
+   "name": "光的斜切面",
+   "description": "竖琴引出D小调音型，盖那笛以长音回应，大提琴缓缓换音，调性借来F大调的明亮，速度为96 BPM；适合天文讲解、夜空课程和纪录片。",
+   "source": "4fdacae45049"
+  },
+  "video-score-180": {
+   "name": "光走了很久",
+   "description": "八音盒在隐约的弦乐与居中的贝斯上勾出E小调轮廓，临近结尾将音型反向奏出，速度为112 BPM；适合太空与天文讲解、科学短片和课程。",
+   "source": "a30d23a8dc1b"
+  },
+  "video-score-181": {
+   "name": "水洼渐渐不见",
+   "description": "这段降B大调主题以轮廓清晰的颤音琴、舒展的竖琴应答与收敛的大提琴低音相衬，五拍和七拍交替，速度为85 BPM；适合天气与地球科学讲解、自然课程和纪录片。",
+   "source": "b20da455443b"
+  },
+  "video-score-182": {
+   "name": "房间醒了",
+   "description": "八音盒的D大调短音型在极轻的中提琴与低音提琴上方闪烁，最后落在悠长的终止式上，速度为117 BPM；适合智能家居与应用宣传、冬日产品演示和温馨的讲解视频。",
+   "source": "f5f1b16ad325"
+  },
+  "video-score-183": {
+   "name": "海留下的东西",
+   "description": "科拉琴奏起G小调旋律，口琴以低沉的长音应答，低音提琴相托，速度为104 BPM；适合海岸保护与环保呼吁、慈善筹款和冬季倡议。",
+   "source": "c67e37cfcf19"
+  },
+  "video-score-184": {
+   "name": "铁皮轨道与纸缎带",
+   "description": "钢片琴领奏F大调曲调，单簧管在低处级进，大提琴音色清澈，速度为128 BPM；适合玩具店与节日商品目录、圣诞宣传和儿童视频。",
+   "source": "81aa1455dc49"
+  },
+  "video-score-185": {
+   "name": "两折一根线",
+   "description": "钢琴在安静的中提琴与低沉的低音提琴上勾出G大调音型，乐句分别长两拍、四拍和六拍，速度为72 BPM；适合周年纪念照片短片、爱情故事和家庭回忆。",
+   "source": "13ae1dc1b9d5"
+  },
+  "video-score-186": {
+   "name": "纸、颜料与光",
+   "description": "G大调的毡音钢琴配上尼龙弦吉他的开放五度，单簧管偶尔回应，全曲不用鼓，速度为120 BPM；适合艺术课程预告、绘画教程和创意课程。",
+   "source": "523137a31daf"
+  },
+  "video-score-187": {
+   "name": "第一天走一走",
+   "description": "马林巴踏着B大调步点，在低音区的指弹贝斯与柔和的电吉他上行进，长笛到后段才轻轻加入，速度为113 BPM；适合入职与迎新影片、人力资源视频和团队介绍。",
+   "source": "04c5aa37403a"
+  },
+  "video-score-188": {
+   "name": "余火遇上空气",
+   "description": "八音盒以D小调起笔，依次经过降B大调、G小调和F大调，竖琴以短音点亮旋律，中提琴在低处相伴，速度为80 BPM；适合化学讲解、科学课程和宁静的教学影片。",
+   "source": "897939ff7192"
+  },
+  "video-score-189": {
+   "name": "下次购物之前",
+   "description": "尼龙弦吉他引出D小调乐思，马林巴以短句呼应，大提琴克制相伴，速度为76 BPM；适合公众意识宣传、数据影片和可持续发展讲解。",
+   "source": "555105503967"
+  },
+  "video-score-190": {
+   "name": "小步走过一年",
+   "description": "温暖的钢片琴奏出短小的E大调音型，指弹贝斯点出根音，马林巴以短句应答，速度为102 BPM；适合产品路线图、版本预告和软件更新。",
+   "source": "7bdcdf1cad17"
+  },
+  "video-score-191": {
+   "name": "线条之轮",
+   "description": "这段D小调室内配乐以大提琴为轴，单簧管绕行，尼龙弦吉他拨出简化和弦，标记速度为160 BPM，听来却像半速；适合数学讲解、几何课程和课堂视频。",
+   "source": "4e74670cbd96"
+  },
+  "video-score-192": {
+   "name": "一小时，十二道刻痕",
+   "description": "D大调的曼陀林动机渐露棱角，钢琴短音与温暖的低音提琴相衬，速度为90 BPM；适合烘焙与食品科学讲解、烹饪课程和厨房视频。",
+   "source": "e8980d1b47f4"
+  },
+  "video-score-193": {
+   "name": "间隙之中",
+   "description": "钢片琴由F小调开场转入降A大调，竖琴以反向进行的短句相衬，中提琴柔声相伴，速度为73 BPM；适合科学讲解、冬季课程和舒缓的教学视频。",
+   "source": "d6634f27d090"
+  },
+  "video-score-194": {
+   "name": "光一片片到来",
+   "description": "钢片琴在A小调中轻声回响，低音区的中提琴疏疏点缀，电钢琴简短应答，速度为68 BPM；适合天文讲解、夜空视频和宁静的纪录片。",
+   "source": "c6c1dc54a2be"
+  },
+  "video-score-195": {
+   "name": "漆线之下",
+   "description": "科拉琴奏出下行的D大调主题，中提琴轻声作答，贝斯用手指拨奏，中段偏向B小调，速度为95 BPM；适合物理讲解、航海课程和课堂视频。",
+   "source": "8bd99f3e132d"
+  },
+  "video-score-196": {
+   "name": "石下的一道线",
+   "description": "近处的日本筝在低音区电钢琴与疏落的中提琴上展开E小调音型，短暂点出B7和弦，速度为79 BPM；适合地球科学与地质讲解、纪录片和课程。",
+   "source": "34d037b6342b"
+  },
+  "video-score-197": {
+   "name": "光转弯的地方",
+   "description": "竖琴引出F大调音型，单簧管以更柔和的音色回应，大提琴在铺底音色上缓缓变换根音，结尾渐暖，速度为80 BPM；适合光与大气现象讲解、科学课程和纪录片。",
+   "source": "5a93861a0762"
+  },
+  "video-score-198": {
+   "name": "斜光拉长时",
+   "description": "马林巴的D大调短音型配上钢棒吉他柔和的拨弦，低音提琴独立铺底，速度为120 BPM；适合地理与天文讲解、四季课程和课堂视频。",
+   "source": "48ba86817ca0"
+  },
+  "video-score-199": {
+   "name": "越过霜线",
+   "description": "电钢琴在窄窄的音域中展开F小调乐思，清音吉他奏出双音，单簧管稍迟轻声加入，调性偏向降D和降E大调，速度为98 BPM；适合汽车维修保养宣传、冬季优惠和本地广告。",
+   "source": "8d11c716a28c"
+  },
+  "video-score-200": {
+   "name": "拱门透出的热气",
+   "description": "曼陀林奏出E大调音型，手风琴轻声应答，低音提琴逐级行进，起先小节不对称，随后两两成对，速度为128 BPM；适合披萨店与餐厅宣传、美食短片和夜间视频日记。",
+   "source": "36d233a35a61"
+  },
+  "video-score-201": {
+   "name": "墙上钉着六张相片",
+   "description": "近处的立式钢琴奏出D大调音型，尼龙弦吉他轻扫，大提琴克制相伴，乐句一点点连成长段，速度为93 BPM；适合年终致谢、团队回顾和企业问候。",
+   "source": "b04eac859ac3"
   },
   "vietnamese-01": {
    "name": "水上丝绸",

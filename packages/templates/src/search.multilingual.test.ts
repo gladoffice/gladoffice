@@ -8,7 +8,10 @@ import {
   buildTemplateSearch,
   indexTokens,
   lazyTemplateSearch,
+  stageRequests,
+  type StageOffThread,
 } from '@gladoffice/artboard/search/templateSearch'
+import { stageRequest, type StageReply } from '@gladoffice/artboard/search/stage'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
 import { readAliases, readStyleNames } from '../scripts/style-names.mjs'
 import { readOccasionNames } from '../scripts/occasion-names.mjs'
@@ -215,6 +218,31 @@ describe('the search index (real catalog)', () => {
           expect(lazy.search(q), q).toEqual(engine.search(q))
           expect(lazy.unknownWords(q), q).toEqual(engine.unknownWords(q))
         }
+      }
+    },
+  )
+
+  it(
+    'staged in parts as the workers stage it, the index answers like the full index',
+    { timeout: 180_000 }, // indexes the whole catalogue; slow on a loaded machine
+    async () => {
+      const resources = { ...TEST_SEARCH, categoryTerms: CATEGORY_SYNONYMS }
+      // `stageInWorkers` on this thread, in four parts, through copies as messages make them
+      const inParts: StageOffThread = (metas, res) => {
+        const replies = stageRequests(metas, res, 4).map((request) => {
+          const got: StageReply[] = []
+          stageRequest(structuredClone(request), (answer) => got.push(structuredClone(answer)))
+          return got
+        })
+        const pick = (key: 'words' | 'cjk') =>
+          Promise.resolve(replies.map((got) => got.find((reply) => key in reply)![key as never]))
+        return { words: pick('words'), cjk: pick('cjk') }
+      }
+      const lazy = lazyTemplateSearch(index, resources, inParts)
+      for (const q of ['resume', 'pos', 'weding invitaton', '海报', 'ポスター', '婚礼邀请']) {
+        await lazy.prepare(q)
+        expect(lazy.search(q), q).toEqual(engine.search(q))
+        expect(lazy.unknownWords(q), q).toEqual(engine.unknownWords(q))
       }
     },
   )

@@ -58,4 +58,14 @@ export default {
   'zoom.level': 'niveau de zoom, facteur de zoom, pourcentage de zoom, zoom 100 %',
   'zoom.in': 'zoom avant, agrandir la vue, augmenter le zoom',
   'zoom.out': 'zoom arrière, réduire la vue, diminuer le zoom',
+  'music.barMenu.addBarAfter': 'insérer une mesure après, ajouter à droite, mesure suivante',
+  'music.barMenu.addBarBefore': 'insérer une mesure avant, ajouter à gauche, mesure précédente',
+  'music.barMenu.duplicateBar': 'copier la mesure, répéter la mesure, dupliquer une mesure',
+  'music.barMenu.editChord': 'modifier l’accord, changer le chiffrage, symbole d’accord',
+  'music.barMenu.pasteAsNewBars': 'coller des mesures, insérer les mesures copiées, presse-papiers',
+  'music.panelSheet': 'réglages du morceau, panneau des pistes, table de mixage',
+  'music.track.mute': 'couper le son de la piste, mettre la piste en sourdine, mute',
+  'music.track.settings':
+    'instrument de la piste, volume, panoramique, balance, réverbération, effets, mixage',
+  'music.track.solo': 'écouter la piste seule, isoler la piste, solo',
 }

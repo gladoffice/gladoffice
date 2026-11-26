@@ -19,11 +19,11 @@
     },
     {
       "label": "Dateityp",
-      "value": "Ein ZIP-Archiv mit dem Dokument im JSON-Format sowie den zugehörigen Bildern, Audio- und Videodateien"
+      "value": "ZIP-Archiv oder Ordner mit dem Dokument und jeder einzelnen Seite im JSON-Format sowie den zugehörigen Bildern, Audio- und Videodateien"
     },
     {
       "label": "Version",
-      "value": "Schema 4"
+      "value": "Schema 6"
     },
     {
       "label": "Spezifikation",
@@ -42,10 +42,10 @@
       "h2": "Inhalt der Datei",
       "list": [
         {
-          "text": "`document.json`: `schema` (immer 4), `name`, `width`, `height` und `kind`."
+          "text": "`document.json`: `schema` (6), `name`, `width`, `height`, `kind` und `pages` für die Reihenfolge der Seiten."
         },
         {
-          "text": "`pages`: Jede Seite hat ihren eigenen Hintergrund, ihre Größe und ihre Elemente: Text, Bilder, Formen, Linien, Gruppen, Tabellen, Diagramme, Video- und Audioinhalte, eingebettete Inhalte und Formularsteuerelemente."
+          "text": "Für jede Seite liegt im Ordner `pages` eine Datei mit Hintergrund, Größe und Elementen der Seite: Text, Bilder, Formen, Linien, Gruppen, Tabellen, Diagramme, Video, Audio, eingebettete Inhalte und Formularsteuerelemente."
         },
         {
           "text": "Im Ordner `media` der Datei liegt jede Bild-, Video- und Audiodatei genau einmal, nie als Link auf eine andere Website. Schriftarten sind mit dem Namen ihrer Schriftfamilie angegeben und nicht eingebettet."
@@ -126,11 +126,11 @@
     },
     {
       "q": "Kann ich eine .glad-Datei als ZIP-Archiv öffnen?",
-      "a": "Ja. Jedes ZIP-Programm zeigt die Datei `document.json` und den Ordner `media` im Archiv an. GladOffice speichert ein Design aber nicht unter einer anderen Dateierweiterung, denn durch Umbenennen wird es nicht konvertiert."
+      "a": "Ja. Jedes ZIP-Programm zeigt die Datei `document.json` und die Ordner `pages` und `media` im Archiv an. GladOffice speichert ein Design aber nicht mit einer anderen Dateiendung: Durch Umbenennen ändert sich das Format nicht."
     },
     {
       "q": "Kann ich einen .glad-Entwurf in git verwalten?",
-      "a": "Ja. Speichern Sie den Entwurf als Ordner oder führen Sie `gladoffice design unpack` aus. Der Ordner enthält dieselben Dateien wie das ZIP-Archiv. Jedes Bild liegt in einer eigenen Datei, in `document.json` steht jedes Feld in einer eigenen Zeile. So zeigt git die Änderungen an und führt Änderungen an verschiedenen Seiten zusammen. Wie das geht, steht in [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
+      "a": "Ja. Speichern Sie das Design als Ordner oder führen Sie `gladoffice design unpack` aus. Der Ordner enthält dieselben Dateien wie das ZIP-Archiv: Jede Seite und jedes Bild haben eine eigene Datei. In den JSON-Dateien steht jedes Feld in einer eigenen Zeile. So zeigt Git, was sich geändert hat. Wenn Sie eine Seite verschieben, ändert sich nur eine Zeile. Änderungen an verschiedenen Seiten lassen sich zusammenführen. Wie das geht, steht in [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [

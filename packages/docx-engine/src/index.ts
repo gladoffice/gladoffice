@@ -155,6 +155,7 @@ export {
 } from './ink'
 export { bibliographyLine, citationText, parseSourcesXml } from './sources'
 export { parseZoteroDocumentDataXml, patchZoteroDocumentDataXml } from './zotero-doc-props'
+export { CITATION_FIELD_RE } from './citation-fields'
 export { readThemeColors, readThemeFonts } from './theme'
 export {
   DEFAULT_SPIN_COUNT,

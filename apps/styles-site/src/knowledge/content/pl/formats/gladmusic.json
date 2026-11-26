@@ -38,7 +38,7 @@
           "text": "Tytuł, kompozytora, tempo, tonację i metrum."
         },
         {
-          "text": "Sekcje taktów i kolejność odtwarzania, dzięki czemu refren można zapisać raz i odtwarzać wielokrotnie."
+          "text": "Takty są pogrupowane w sekcje o ustalonej kolejności odtwarzania. Dzięki temu refren wystarczy zapisać raz, żeby odtworzyć go wielokrotnie. Każdy takt zawiera nuty wszystkich ścieżek, które w nim grają. Gdy jedna osoba doda takt, a druga ścieżkę, Git scali obie zmiany. Powstały plik nadal będzie można otworzyć."
         },
         {
           "text": "Ścieżki nutowe z nutami oraz ścieżki akompaniamentu (podkład, arpeggio, bas, perkusja) grające na podstawie symboli akordów."
@@ -127,7 +127,7 @@
     },
     {
       "q": "Czy starszy GladOffice otworzy mój plik?",
-      "a": "Każdy plik podaje wersję formatu, której używa. Jeśli aplikacja jej nie zna, zamiast nieprawidłowo otworzyć plik, odmawia jego otwarcia i wyświetla komunikat o nieobsługiwanej wersji."
+      "a": "Każdy plik zawiera informację o wersji formatu. Jeśli główny numer wersji jest wyższy, plik się nie otworzy i zobaczysz komunikat z prośbą o aktualizację GladOffice. Jeśli wyższy jest tylko numer wersji podrzędnej, plik otworzy się w trybie tylko do odczytu, z pominięciem elementów, których starsza aplikacja nie rozpoznaje. Aby go edytować, zapisz kopię poleceniem „Zapisz jako”. W ten sposób nie nadpiszesz oryginału plikiem z brakującymi danymi."
     }
   ],
   "related": [

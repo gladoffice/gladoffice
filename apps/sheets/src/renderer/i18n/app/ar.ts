@@ -474,6 +474,8 @@ export const ar = {
   appOpenFailed: 'يتعذر فتح المصنف.',
   appCsvCut: 'تم فتح جزء من هذا الملف فقط: تتسع الورقة لما يصل إلى 1,048,576 صفًا و16,384 عمودًا.',
   appGladsheetInvalid: 'تعذّرت قراءة جدول بيانات GladOffice هذا: {details}',
+  appGladsheetNewer:
+    'أُنشئ جدول البيانات هذا بإصدار أحدث من GladOffice. يُفتح للقراءة فقط. استخدم «حفظ باسم» لحفظ نسخة.',
   appGladsheetReview:
     'دُمج هذا المصنف في git. راجع هذه الصفوف والصيغ: {cells}. عند حفظ المصنف، ستُوضع علامة تفيد بمراجعتها.',
   appGladsheetReviewMore: '{cells} و{n} من العناصر الأخرى',

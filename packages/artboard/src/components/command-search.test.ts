@@ -16,6 +16,7 @@ import type { ArtboardDocument, CanvasElement } from '../types'
 import { commandlessControls, type GuardException } from '../../../ui/tests/command-guard'
 import { source } from './command-search'
 import { loadLazyParts } from './lazy-parts'
+import { PANEL_COMMANDS } from './panels/commands'
 import { closeEditor, cmd, openEditor, stubBrowser } from './test-editor'
 import { ui } from './uiState.svelte'
 
@@ -38,6 +39,9 @@ const settle = async () => {
 /** a press outside, which closes an open popover (Popover.svelte) and nothing else */
 const pressOutside = () =>
   document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+
+/** side panel commands that a state the list does not follow may leave undrawn */
+const STATEFUL = new Set(PANEL_COMMANDS.filter((c) => c.stateful).map((c) => c.id))
 
 /** every id listed in any mode and state, for the aliases */
 const listed = new Set<string>()
@@ -150,10 +154,13 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
     )
       expect(ids, element.outerHTML.slice(0, 120)).toContain(element.dataset.command)
 
-  // showing each one gives back its control, connected and carrying its id
+  // showing each one gives back its control, connected and carrying its id (a closed side
+  // panel's opens its panel; one its list marks stateful may not be drawn now)
+  const panel = editor.activePanel
   for (const command of commands) {
     if (command.place === 'shortcut' || command.place === 'context') continue
     const element = await search.reveal(command.id)
+    if (!element && STATEFUL.has(command.id)) continue
     expect(element?.isConnected, `${command.id} is shown`).toBe(true)
     expect(element!.getAttribute('data-command'), command.id).toBe(command.id)
     pressOutside()
@@ -162,6 +169,8 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
     // nothing ran: the selection is as it was
     expect(editor.selection, command.id).toEqual(select)
   }
+  editor.activePanel = panel
+  await settle()
   return commands
 }
 
@@ -449,7 +458,7 @@ describe('the search button and Ctrl/⌘K', () => {
     flushSync()
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     await vi.waitFor(() =>
-      expect(cmd('toolbar.page.Add page')!.classList).toContain('gladoffice-command-search-pulse'),
+      expect(cmd('toolbar.page.Add page')!.hasAttribute('data-spotlight')).toBe(true),
     )
     expect(document.activeElement).toBe(cmd('toolbar.page.Add page'))
     expect(editor.doc.pages.length).toBe(pages)
@@ -479,4 +488,28 @@ it('Insert light field is a command-search row in the Elements panel', async () 
     expect.objectContaining({ id, name: 'Insert light field' }),
   )
   expect((await search.reveal(id))?.hasAttribute('data-insert-lightfield')).toBe(true)
+})
+
+it("a closed side panel's controls are listed from its list and showing one opens its panel", async () => {
+  const search = await open('deck', [], [])
+  editor.activePanel = null
+  await settle()
+  const commands = await search.commands()
+  // nothing was drawn to read them
+  expect(document.querySelector('[data-side-panel]')).toBeNull()
+  for (const [id, panel] of [
+    ['panel.draw.Eraser', 'Draw'],
+    ['panel.animate.Rehearse timings', 'Animate'],
+    ['panel.icons.Icon set', 'Elements'],
+    ['panel.elements.Slide Zoom', 'Elements'],
+  ])
+    expect(commands, id).toContainEqual(
+      expect.objectContaining({ id, place: 'panel', path: [panel] }),
+    )
+  // another kind's controls and library items are not listed
+  expect(commands.map((command) => command.id)).not.toContain('panel.elements.form.text')
+  expect(commands.map((command) => command.id)).not.toContain('panel.templates.apply')
+  const eraser = await search.reveal('panel.draw.Eraser')
+  expect(editor.activePanel).toBe('draw')
+  expect(eraser?.closest('[data-side-panel]')).not.toBeNull()
 })

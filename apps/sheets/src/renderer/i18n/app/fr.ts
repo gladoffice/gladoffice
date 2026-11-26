@@ -548,6 +548,8 @@ export const fr = {
   appCsvCut:
     'Seule une partie de ce fichier a été ouverte : une feuille peut contenir au maximum 1 048 576 lignes et 16 384 colonnes.',
   appGladsheetInvalid: 'Impossible de lire ce classeur GladOffice : {details}',
+  appGladsheetNewer:
+    'Classeur créé avec une version plus récente de GladOffice. Ouvert en lecture seule. Gardez une copie avec « Enregistrer sous ».',
   appGladsheetReview:
     'Ce classeur a été fusionné avec git. Vérifiez les lignes et les formules suivantes : {cells}. Enregistrez le classeur pour les marquer comme vérifiées.',
   appGladsheetReviewMore: '{cells} et {n} de plus',

@@ -32,7 +32,7 @@ export default {
   styles: 'Gaya muzik',
   allMusic: 'Semua muzik',
   collection_classical: 'Karya agung klasik',
-  'collection_video-score': 'Video scores',
+  'collection_video-score': 'Muzik latar video',
   'style_classical:baroque': 'Barok (sekitar 1600–1750)',
   'style_classical:classical-era': 'Era Klasik (sekitar 1750–1820)',
   'style_classical:romantic': 'Romantik (sekitar 1820–1910)',

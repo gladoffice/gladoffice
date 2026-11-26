@@ -32,7 +32,7 @@ export default {
   styles: 'الأنماط',
   allMusic: 'كل الموسيقى',
   collection_classical: 'روائع الموسيقى الكلاسيكية',
-  'collection_video-score': 'Video scores',
+  'collection_video-score': 'موسيقى للفيديو',
   'style_classical:baroque': 'الباروك (نحو 1600–1750)',
   'style_classical:classical-era': 'العصر الكلاسيكي (نحو 1750–1820)',
   'style_classical:romantic': 'العصر الرومانسي (نحو 1820–1910)',

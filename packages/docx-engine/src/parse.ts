@@ -1657,8 +1657,13 @@ function crossParagraphZoteroFields(
 ): Map<number, ZoteroFieldParagraph> {
   const result = new Map<number, ZoteroFieldParagraph>()
   let nextId = 1
-  let active: { depth: number; instruction: string; paragraphStarts: number[] } | undefined
+  let active:
+    | { depth: number; instruction: string; paragraphStarts: number[]; plain: boolean }
+    | undefined
   const tokenRe = /<w:fldChar\b[^>]*>|<w:instrText\b[^>]*>[\s\S]*?<\/w:instrText>/g
+  // a paragraph built as something else than text (a picture, a section break, a text box)
+  // would lose its part of the field: such a span stays on the protected path
+  const special = /<w:(?:drawing|pict|object|sectPr|txbxContent)\b|<mc:AlternateContent\b|<m:oMath/
 
   for (const el of bodyElements) {
     if (el.name !== 'w:p') {
@@ -1666,7 +1671,11 @@ function crossParagraphZoteroFields(
       continue
     }
     const xml = documentXml.slice(el.start, el.end)
-    if (active) active.paragraphStarts.push(el.start)
+    const plain = !special.test(xml)
+    if (active) {
+      active.paragraphStarts.push(el.start)
+      if (!plain) active.plain = false
+    }
 
     for (const match of xml.matchAll(tokenRe)) {
       const token = match[0]
@@ -1679,13 +1688,17 @@ function crossParagraphZoteroFields(
       const fieldType = /\bw:fldCharType\s*=\s*["'](begin|separate|end)["']/.exec(token)?.[1]
       if (fieldType === 'begin') {
         if (active) active.depth++
-        else active = { depth: 1, instruction: '', paragraphStarts: [el.start] }
+        else active = { depth: 1, instruction: '', paragraphStarts: [el.start], plain }
       } else if (fieldType === 'end' && active) {
         active.depth--
         if (active.depth === 0) {
           const paragraphs = [...new Set(active.paragraphStarts)]
           const instruction = active.instruction.trim()
-          if (paragraphs.length > 1 && ZOTERO_INLINE_FIELD_RE.test(instruction)) {
+          if (
+            paragraphs.length > 1 &&
+            active.plain &&
+            ZOTERO_INLINE_FIELD_RE.test(instruction)
+          ) {
             const id = nextId++
             paragraphs.forEach((start, index) => {
               const part: ZoteroFieldPart =
@@ -3922,6 +3935,8 @@ function extractRuns(
   let fieldCachedRuns: Run[] = []
   let fieldBeginRun: XNode | null = null
   let fieldDirty = false
+  // the runs of the open field's code, begin through separate (a citation keeps them as read)
+  let fieldCode: string[] | null = null
   const eqField = (instr: string) => (/^\s*EQ\b/i.test(instr) ? eqFieldToOmml(instr) : null)
   // formatting of the field result: the first cached run, else the field code's rPr
   const resultFormat = (): Partial<Run> => {
@@ -3976,6 +3991,7 @@ function extractRuns(
           instrField: (zoteroField?.instruction ?? fieldInstr).trim(),
           zoteroFieldId: id,
           zoteroFieldPart: runPart,
+          ...(fieldCode && fieldSeparated ? { fldCodeXml: fieldCode.join('') } : {}),
         },
         rev,
       )
@@ -3995,6 +4011,7 @@ function extractRuns(
       return
     }
     const fldChar = findChild(node, 'w:fldChar')
+    if (fieldDepth > 0 && !fieldSeparated) fieldCode?.push(serializeXNode(node))
     if (fldChar) {
       const type = attrsOf(fldChar)['w:fldCharType']
       if (type === 'begin') {
@@ -4006,6 +4023,7 @@ function extractRuns(
           fieldCachedRuns = []
           fieldBeginRun = node
           fieldDirty = /^(?:true|1)$/.test(String(attrsOf(fldChar)['w:dirty'] ?? ''))
+          fieldCode = [serializeXNode(node)]
         }
       } else if (type === 'separate') {
         if (fieldDepth === 1) fieldSeparated = true
@@ -4103,6 +4121,7 @@ function extractRuns(
           fieldCached = ''
           fieldCachedRuns = []
           fieldBeginRun = null
+          fieldCode = null
         }
       }
       return

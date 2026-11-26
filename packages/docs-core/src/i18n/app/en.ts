@@ -535,6 +535,8 @@ export const en = {
   appDocsConversionFailed: 'The document could not be converted. Details: {details}',
   appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
   appDocsGladdocInvalid: 'This GladOffice document cannot be read: {details}',
+  appDocsGladdocNewer:
+    'This document was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',
   appCopyErrorDetails: 'Report on GitHub',
   appExportNoPages: 'The page preview has no pages to export.',
   appDocsFileTooLarge: 'This file is too large to open here (the limit is {limit} MB).',

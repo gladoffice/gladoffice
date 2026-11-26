@@ -3,7 +3,7 @@
   "description": "JPEG XL es un formato de imagen nuevo que ocupa menos que JPG. Reempaqueta JPG sin pérdida. Mira qué navegadores lo abren y cómo guardar JXL como JPG o PNG.",
   "h1": "JPEG XL",
   "name": "Imagen JPEG XL",
-  "lead": "JPEG XL es un formato de imagen del comité JPEG concebido para sustituir al JPG. Produce archivos más pequeños con la misma calidad, pero todavía son pocos los navegadores que pueden mostrarlos.",
+  "lead": "JPEG XL es un formato de imagen del comité JPEG concebido para sustituir al JPG. Produce archivos más pequeños con la misma calidad. Las versiones actuales de Safari, Chrome y Firefox lo muestran, pero muchos otros programas aún no lo hacen.",
   "facts": [
     {
       "label": "Extensión",
@@ -35,17 +35,17 @@
       "h2": "Qué es un archivo JPEG XL",
       "paragraphs": [
         "Un JPEG XL puede usar compresión con pérdida para fotografías o sin pérdida para capturas de pantalla e ilustraciones. Admite transparencia, animación, gamas de colores amplias y altas profundidades de bits. También puede reempaquetar un JPG para que ocupe alrededor de una quinta parte menos. Así se puede recuperar exactamente el mismo JPG.",
-        "El archivo empieza por dos bytes propios del formato o, si contiene metadatos, por una cabecera de caja ISO que identifica el formato como JXL. La compatibilidad aún varía: Safari muestra JPEG XL, mientras que Chrome, Edge y Firefox no lo hacen de forma predeterminada."
+        "El archivo empieza por dos bytes propios del formato o, si contiene metadatos, por una cabecera de caja ISO que lo identifica como JXL. En equipos de escritorio, Safari muestra JPEG XL desde la versión 17, Chrome desde la 155 y Firefox desde la 158; muchos otros programas aún no pueden abrirlo."
       ]
     },
     {
       "h2": "Qué hace la aplicación Imagen con los archivos JPEG XL",
       "list": [
         {
-          "text": "Abre el archivo JPEG XL con el decodificador del navegador si este admite el formato. Actualmente es el caso de Safari."
+          "text": "Abre las imágenes JPEG XL con el descodificador del navegador si este admite el formato. En equipos de escritorio, esto incluye Safari 17, Chrome 155 y Firefox 158, así como sus versiones posteriores."
         },
         {
-          "text": "En los demás navegadores, el archivo no se abre y la aplicación indica: «Este navegador no puede abrir imágenes JPEG XL. Abre la imagen en Safari»."
+          "text": "En los demás navegadores, el archivo no se abre y la aplicación indica: «Este navegador no puede abrir imágenes JPEG XL. Abre la imagen en una versión reciente de Safari, Chrome o Firefox.»"
         },
         {
           "text": "GladOffice no incluye un decodificador JPEG XL propio, por lo que la aplicación sigue ocupando poco espacio."
@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Abre JPEG XL en Safari y guarda la imagen como JPEG, PNG, AVIF o en otro formato que tus demás programas puedan leer."
+      "text": "Abre JPEG XL en las versiones actuales de Safari, Chrome y Firefox y guarda la imagen como JPEG, PNG, AVIF o en otro formato que tus demás programas puedan leer."
     }
   ],
   "compare": {
@@ -78,7 +78,7 @@
         "cells": [
           "Menor que el de un JPG",
           "Sí",
-          "Safari y algunos programas de imagen"
+          "Safari, Chrome, Firefox y algunos programas de imagen"
         ]
       },
       {

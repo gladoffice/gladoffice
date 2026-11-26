@@ -26,8 +26,8 @@ const cases: Case[] = [
     card: 'design',
     frame: 'design',
     button: ['Export', 'toolbar.top.Export'],
-    // a side panel's tab, found by what its panel holds (its aliases)
-    key: ['insert table', 'panel.tab.elements'],
+    // a control in a closed side panel: its panel opens (command-search.md, Artboard side panels)
+    key: ['insert table', 'panel.elements.Insert table'],
   },
   {
     name: 'Slides',

@@ -19,11 +19,11 @@
     },
     {
       "label": "Jenis fail",
-      "value": "Pakej ZIP yang mengandungi dokumen dalam bentuk JSON bersama imej, audio dan videonya"
+      "value": "Pakej ZIP atau folder yang menyimpan dokumen dan setiap halaman dalam bentuk JSON, berserta imej, audio dan videonya"
     },
     {
       "label": "Versi",
-      "value": "Skema 4"
+      "value": "Skema 6"
     },
     {
       "label": "Spesifikasi",
@@ -42,10 +42,10 @@
       "h2": "Kandungan fail",
       "list": [
         {
-          "text": "`document.json` mengandungi `schema` (sentiasa 4), `name`, `width`, `height` dan `kind`."
+          "text": "`document.json` mengandungi `schema` (6), `name`, `width`, `height`, `kind` dan `pages` yang menentukan susunan halaman."
         },
         {
-          "text": "`pages` mengandungi halaman. Setiap halaman mempunyai latar, saiz dan elemen tersendiri: teks, imej, bentuk, garisan, kumpulan, jadual, carta, video, audio, kandungan terbenam dan kawalan borang."
+          "text": "Folder `pages` mengandungi satu fail bagi setiap halaman. Setiap fail menyimpan latar belakang, saiz dan elemen halaman tersebut: teks, imej, bentuk, garisan, kumpulan, jadual, carta, video dan audio, kandungan terbenam serta kawalan borang."
         },
         {
           "text": "Imej, video dan audio disimpan dalam folder `media` di dalam fail. Setiap item disimpan sekali sahaja dan tidak pernah disimpan sebagai pautan ke laman lain. Fon dirujuk mengikut nama keluarga fon, tetapi tidak dibenamkan dalam fail."
@@ -126,11 +126,11 @@
     },
     {
       "q": "Bolehkah saya membuka fail .glad sebagai ZIP?",
-      "a": "Ya. Mana-mana alat ZIP boleh memaparkan `document.json` dan folder `media` di dalamnya. Namun, GladOffice tidak akan menyimpan reka bentuk dengan sambungan lain kerana menukar nama fail bukan bererti menukar formatnya."
+      "a": "Ya. Anda boleh melihat `document.json` serta folder `pages` dan `media` di dalamnya dengan sebarang alat ZIP. Namun, GladOffice tidak akan menyimpan reka bentuk dengan sambungan lain kerana menukar nama fail tidak menukar formatnya."
     },
     {
       "q": "Bolehkah saya menyimpan reka bentuk .glad dalam git?",
-      "a": "Ya. Simpan reka bentuk sebagai folder atau jalankan `gladoffice design unpack`. Fail di dalam folder itu sama dengan fail di dalam ZIP. Setiap gambar disimpan dalam fail tersendiri dan `document.json` mengandungi satu medan pada setiap baris. Dengan cara ini, git dapat menunjukkan perkara yang berubah dan menggabungkan suntingan pada halaman yang berlainan. Caranya diterangkan dalam [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
+      "a": "Ya. Simpan reka bentuk sebagai folder atau jalankan `gladoffice design unpack`. Kandungan folder sama dengan kandungan ZIP: setiap halaman dan setiap gambar disimpan dalam fail tersendiri, dengan satu medan pada setiap baris. Git menunjukkan perkara yang berubah: mengalihkan satu halaman hanya mengubah satu baris dan suntingan pada halaman yang berlainan boleh digabungkan. Caranya diterangkan dalam [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [

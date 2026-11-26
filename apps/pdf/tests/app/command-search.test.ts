@@ -319,9 +319,7 @@ describe('PDF command search', () => {
     // with no document, Zoom is disabled: its menu cannot open, so Zoom itself is shown
     const zoom = () =>
       view.container.querySelector<HTMLElement>('[data-command="ribbon.home.zoom"]');
-    await vi.waitFor(() =>
-      expect(zoom()?.classList.contains('gladoffice-command-search-pulse')).toBe(true),
-    );
+    await vi.waitFor(() => expect(zoom()?.hasAttribute('data-spotlight')).toBe(true));
     expect(viewStore.getState().tab).toBe('home');
     expect(viewStore.getState().ribbonCollapsed).toBe(false);
     expect(viewStore.getState().zoomMode).toBe(before);

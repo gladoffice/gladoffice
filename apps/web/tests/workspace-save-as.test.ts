@@ -558,6 +558,39 @@ it('a tab reopened after a cross-format Save As saves in place', async () => {
   })
 })
 
+// docs/spec/shell.md, A file that must not be saved over (a newer GladOffice's .gladdoc)
+const newerLoader = () => async () => ({
+  mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+    contexts.push(context)
+    context.onSaveAsFirst?.()
+    return { save, saveFormats: () => formats, dispose: vi.fn() }
+  },
+})
+
+it('an editor that reports save-as-first makes the first Save a Save As', async () => {
+  const tab = workspace.createTab('docs', source)
+  await workspace.mountInPage(tab, document.createElement('div'), newerLoader())
+  expect(tab.saveAsFirst).toBe(true)
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
+    ...phases,
+    saveAs: true,
+  })
+  expect(tab.saveAsFirst).toBe(false)
+})
+
+it('a tab reopened after a cross-format Save As ignores save-as-first', async () => {
+  const tab = workspace.createTab('docs', source)
+  tab.reopenedOnSave = true
+  await workspace.mountInPage(tab, document.createElement('div'), newerLoader())
+  expect(tab.saveAsFirst).toBe(false)
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
+    ...phases,
+    saveAs: false,
+  })
+})
+
 it('an editor-selected format uses Save As and reopens the saved tab', async () => {
   const tab = await mounted()
   save.mockResolvedValueOnce({

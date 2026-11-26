@@ -2860,7 +2860,7 @@ export default {
   'Choose from image library': 'Chọn từ thư viện ảnh',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Giảm âm lượng nền khi có giọng nói',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': 'Đã chọn {count} đoạn',
   'Duck (dB)': 'Mức giảm âm lượng (dB)',
   'Attack (ms)': 'Thời gian giảm âm lượng (ms)',
   'Release (ms)': 'Thời gian phục hồi âm lượng (ms)',
