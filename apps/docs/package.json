@@ -45,6 +45,7 @@
     "@gladoffice/fonts": "*",
     "@gladoffice/gladdoc": "*",
     "@gladoffice/markdown-docx": "*",
+    "@gladoffice/math-latex": "*",
     "@gladoffice/office-convert": "*",
     "@gladoffice/ooxml-repair": "*",
     "@gladoffice/pdf-text": "*",

@@ -1532,8 +1532,6 @@ export default {
   'The AI reply had no HTML file.': 'La risposta dell’AI non conteneva alcun file HTML.',
   Gray: 'Grigio',
   'Dark red': 'Rosso scuro',
-  'This formula cannot be read. Check the LaTeX.':
-    'Impossibile leggere questa formula. Controlla il LaTeX.',
   'Could not draw the equation': 'Impossibile disegnare l’equazione',
   Hue: 'Tonalità',
   'Saturation {s}%, brightness {v}%': 'Saturazione {s}%, luminosità {v}%',

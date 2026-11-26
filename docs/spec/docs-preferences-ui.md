@@ -23,11 +23,11 @@ command names, suffixes and the platform-specific displayed chord, ignores surro
 and shows the existing empty-state message. Search text and focus survive a live
 language change.
 
-AutoCorrect preserves its six switches (smart quotes, dashes, automatic lists,
-symbols, ordinals and sentence capitalization), the three foreign-paste modes
+AutoCorrect preserves its seven switches (smart quotes, dashes, automatic lists,
+symbols, ordinals, sentence capitalization and LaTeX equations, equations.md 5), the three foreign-paste modes
 (source formatting, merged formatting and text only), and Restore Defaults. Every
 selection applies immediately through the existing persisted preferences; closing
-with Escape does not roll it back. Restore Defaults restores the six factory
+with Escape does not roll it back. Restore Defaults restores the seven factory
 values and source-format paste mode.
 
 All three dialogs retain the existing translated strings for all 21 languages.

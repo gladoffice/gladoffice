@@ -8,11 +8,11 @@ import {
   TABLE_HEADER_FILL,
   buildBlankDocx,
   generateTableModelXml,
-  latexToOmml,
   mathParagraphXml,
   parseDocx,
   saveDocx,
 } from '@gladoffice/docx-engine'
+import { latexToOmml } from '@gladoffice/math-latex/parse'
 import type {
   GeneratedBlock,
   NewImage,

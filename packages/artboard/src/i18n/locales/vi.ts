@@ -1523,8 +1523,6 @@ export default {
   'The AI reply had no HTML file.': 'Phản hồi của AI không có tệp HTML.',
   Gray: 'Xám',
   'Dark red': 'Đỏ sẫm',
-  'This formula cannot be read. Check the LaTeX.':
-    'Không đọc được công thức này. Hãy kiểm tra mã LaTeX.',
   'Could not draw the equation': 'Không thể vẽ phương trình',
   Hue: 'Sắc độ',
   'Saturation {s}%, brightness {v}%': 'Độ bão hòa {s}%, độ sáng {v}%',

@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { LatexError } from '../src/index'
+import { latexToMathML, latexToOmml } from '../src/parse'
+
+const omml = (latex: string) => latexToOmml(latex)
+
+function errorOf(latex: string): LatexError {
+  try {
+    latexToOmml(latex)
+  } catch (e) {
+    if (e instanceof LatexError) return e
+    throw e
+  }
+  throw new Error(`no error for ${latex}`)
+}
+
+describe('latexToOmml', () => {
+  it('a big operator takes its operand up to the next relation', () => {
+    const xml = omml(String.raw`\sum_{i=1}^{n} a_i b_i = c`)
+    expect(xml).toMatch(
+      /<m:nary>.*<m:e><m:sSub>.*<\/m:sSub><m:sSub>.*<\/m:sSub><\/m:e><\/m:nary><m:r><m:t xml:space="preserve">=c</,
+    )
+    // brackets keep a + inside the operand
+    expect(omml(String.raw`\int (x + 1) dx`)).toMatch(
+      /<m:e><m:r><m:t xml:space="preserve">\(x\+1\)dx<\/m:t><\/m:r><\/m:e>/,
+    )
+  })
+
+  it('a function takes its argument and its brackets', () => {
+    expect(omml(String.raw`\sin x + 1`)).toBe(
+      '<m:func><m:fName><m:r><m:rPr><m:sty m:val="p"/></m:rPr><m:t xml:space="preserve">sin</m:t></m:r></m:fName>' +
+        '<m:e><m:r><m:t xml:space="preserve">x</m:t></m:r></m:e></m:func><m:r><m:t xml:space="preserve">+1</m:t></m:r>',
+    )
+    expect(omml(String.raw`\log(1+x)`)).toContain(
+      '<m:e><m:r><m:t xml:space="preserve">(1+x)</m:t></m:r></m:e>',
+    )
+    expect(omml(String.raw`\lim_{x \to 0} f`)).toContain('<m:fName><m:limLow><m:e>')
+    // a name with nothing after it is just the name
+    expect(omml(String.raw`\max = 3`)).not.toContain('<m:func>')
+  })
+
+  it('fonts are OMML script and style on plain letters', () => {
+    expect(omml(String.raw`\mathbb{R}`)).toBe(
+      '<m:r><m:rPr><m:scr m:val="double-struck"/><m:sty m:val="p"/></m:rPr><m:t xml:space="preserve">R</m:t></m:r>',
+    )
+    expect(omml(String.raw`\mathbf{v}`)).toContain('<m:sty m:val="b"/>')
+    expect(omml(String.raw`\text{if }x`)).toContain(
+      '<m:rPr><m:nor/></m:rPr><m:t xml:space="preserve">if </m:t>',
+    )
+    // a font marks only what it changes: the digit in \mathrm{H_2O} stays plain
+    expect(omml(String.raw`\mathrm{H_2O}`)).toContain(
+      '<m:sub><m:r><m:t xml:space="preserve">2</m:t></m:r></m:sub>',
+    )
+  })
+
+  it('aligned rows keep their & marks in an equation array', () => {
+    const xml = omml(String.raw`\begin{aligned} a &= b \\ &= c \end{aligned}`)
+    expect(xml).toBe(
+      '<m:eqArr><m:e><m:r><m:t xml:space="preserve">a&amp;=b</m:t></m:r></m:e>' +
+        '<m:e><m:r><m:t xml:space="preserve">&amp;=c</m:t></m:r></m:e></m:eqArr>',
+    )
+    expect(omml(String.raw`a \\ b`)).toMatch(/^<m:eqArr>/)
+  })
+
+  it('matrix rows all have the same number of cells', () => {
+    const xml = omml(String.raw`\begin{pmatrix} 1 & 2 \\ 3 \end{pmatrix}`)
+    expect(xml).toContain('<m:count m:val="2"/>')
+    expect(xml.match(/<m:mr>/g)).toHaveLength(2)
+    expect(xml.match(/<m:e>/g)!.length).toBe(5) // the delimiter's m:e and four cells
+  })
+
+  it('pasted math delimiters are taken off', () => {
+    for (const wrapped of ['$x^2$', '$$x^2$$', '\\(x^2\\)', '\\[x^2\\]'])
+      expect(omml(wrapped)).toBe(omml('x^2'))
+  })
+
+  it('an error says what is wrong and where', () => {
+    const unknown = errorOf(String.raw`a + \foo{b}`)
+    expect(unknown).toMatchObject({ code: 'unknown-command', pos: 4, detail: '\\foo' })
+    expect(unknown.message).toBe('Unsupported command: \\foo (at character 5)')
+    expect(errorOf('{x + y')).toMatchObject({ code: 'missing-close-brace', pos: 0 })
+    expect(errorOf('x}')).toMatchObject({ code: 'unexpected-close-brace', pos: 1 })
+    expect(errorOf(String.raw`\left( x`)).toMatchObject({ code: 'missing-right', pos: 0 })
+    expect(errorOf(String.raw`x \right)`)).toMatchObject({ code: 'unexpected-right', pos: 2 })
+    expect(errorOf(String.raw`\begin{foo} x \end{foo}`)).toMatchObject({
+      code: 'unknown-environment',
+      detail: 'foo',
+    })
+    expect(errorOf(String.raw`\begin{matrix} x`)).toMatchObject({
+      code: 'missing-end',
+      detail: 'matrix',
+    })
+    expect(errorOf(String.raw`\frac{1}`)).toMatchObject({
+      code: 'missing-argument',
+      detail: '\\frac',
+    })
+    expect(errorOf(String.raw`\left\foo x \right)`)).toMatchObject({
+      code: 'bad-delimiter',
+      pos: 5,
+    })
+    // offsets stay in the caller's text when delimiters are taken off
+    expect(errorOf(String.raw`$\foo$`)).toMatchObject({ code: 'unknown-command', pos: 1 })
+  })
+
+  it('latexToMathML gives the MathML or the error', () => {
+    expect(latexToMathML('  ')).toBeNull()
+    expect(latexToMathML('x^2')).toEqual({ mathml: expect.stringContaining('<msup>') })
+    const bad = latexToMathML(String.raw`\foo`)
+    expect(bad && 'error' in bad && bad.error).toBeInstanceOf(LatexError)
+  })
+})

@@ -1,6 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import {
-  latexToOmml,
   mathParagraphXml,
   mathTokensOf,
   ommlFragmentsOf,
@@ -10,6 +11,7 @@ import {
   patchMathTokens,
   saveDocx,
 } from '../src/index'
+import { latexToOmml } from '@gladoffice/math-latex/parse'
 import { buildDocx } from './helpers/build-docx'
 
 const FRACTION_OMATH =
@@ -110,7 +112,8 @@ describe('latexToOmml', () => {
     const omml = latexToOmml('\\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}')
     expect(omml).toContain('<m:m>')
     expect(omml.match(/<m:mr>/g)).toHaveLength(2)
-    expect(omml).toContain('m:begChr m:val="("')
+    // parentheses are m:d's default delimiters
+    expect(omml).toMatch(/^<m:d><m:e><m:m>/)
   })
 
   it('maps greek letters and functions', () => {
@@ -183,15 +186,15 @@ describe('ommlToLatex', () => {
       '<m:e><m:r><m:rPr><m:sty m:val="i"/></m:rPr><m:t>x</m:t></m:r></m:e>' +
       '<m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>' +
       '<m:r><m:t>+1=0</m:t></m:r></m:oMath>'
-    expect(ommlToLatex(omml)).toBe('{x}^{2}+1=0')
+    expect(ommlToLatex(omml)).toBe('x^2 + 1 = 0')
   })
 
-  it('returns null for structures outside the subset', () => {
+  it('returns null for more than one formula', () => {
     expect(
       ommlToLatex(
         '<m:oMath><m:sPre><m:sub><m:r><m:t>a</m:t></m:r></m:sub><m:e><m:r><m:t>X</m:t></m:r></m:e></m:sPre></m:oMath>',
       ),
-    ).toBeNull()
+    ).toBe('{}_a^{}X')
     expect(
       ommlToLatex(`<m:oMath>${latexToOmml('a')}</m:oMath><m:oMath>${latexToOmml('b')}</m:oMath>`),
     ).toBeNull()

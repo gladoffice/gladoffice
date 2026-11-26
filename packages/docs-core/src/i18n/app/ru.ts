@@ -236,6 +236,7 @@ export const ru = {
   appAcSymbols: 'Символы: (c) (r) (tm) … дроби и стрелки',
   appAcOrdinals: 'Порядковые (1st) надстрочным знаком',
   appAcCapitalize: 'Делать первые буквы предложений прописными',
+  appAcLatexMath: 'Заменять код LaTeX между знаками $ ($x^2$) формулой',
   appAcRestore: 'Восстановить по умолчанию',
   appAcUndoHint: 'Backspace сразу после замены отменяет её.',
   appAcPasteHeading: 'Вставка',
@@ -438,7 +439,6 @@ export const ru = {
   appInsertEquation: 'Вставить формулу',
   appLatexPlaceholder: 'например, x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}',
   appLatexPreviewHint: 'Введите LaTeX, чтобы увидеть предварительный просмотр',
-  appPreviewUnavailable: 'Не удалось создать предварительный просмотр',
   appInlineEquationToggle:
     'Формула в строке (вставляется у курсора и перемещается вместе с текстом)',
   appInsertNewEquation: 'π Вставить новую формулу (LaTeX)…',

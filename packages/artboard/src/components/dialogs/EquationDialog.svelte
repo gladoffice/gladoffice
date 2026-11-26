@@ -4,7 +4,9 @@
   import { untrack } from 'svelte'
   import { useMathFont } from '@gladoffice/fonts'
   import { editor, findElement } from '../../store/editorStore.svelte'
+  import { latexErrorText } from '@gladoffice/ui/svelte/latex-error'
   import { t } from '../../i18n'
+  import { locale } from '../../i18n/locale.svelte'
   import { createImage } from '../../utils/factory'
   import { insertElements } from '../actions'
   import { errorToast } from '../overlays.svelte'
@@ -112,8 +114,8 @@
       {#if preview === null}
         <span class="hint">{t('The formula shows here as you type.')}</span>
       {:else if 'error' in preview}
-        <!-- the parser's own message is English: the UI says it in its language -->
-        <span class="parse-error">{t('This formula cannot be read. Check the LaTeX.')}</span>
+        <!-- the parser's own message is English: the UI says it, and where, in its language -->
+        <span class="parse-error">{latexErrorText(preview.error, latex, locale.current)}</span>
       {:else}
         <span
           bind:this={previewNode}

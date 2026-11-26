@@ -15,6 +15,7 @@ import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/p
 import { keymap } from '@tiptap/pm/keymap'
 import { closeHistory } from '@tiptap/pm/history'
 import { autocorrectEnabled, type AutocorrectRule } from '../autocorrect-pref'
+import { inlineEquationNodeJson, latexParserLoaded } from './equation'
 
 export interface AutocorrectListHooks {
   /** numId for a typed "- " / "* " bullet (document definition or a new one) */
@@ -261,8 +262,66 @@ const capitalize: Rule = (ctx) => {
   return insertTyped(tr, ctx, ctx.from)
 }
 
+// ---- LaTeX equations: $…$ (docs/spec/equations.md, Typing LaTeX in Docs) ----
+
+/** code, by its paragraph or character style or a monospace face */
+const CODE_LOOK = /code|source|verbatim|preformat|mono|courier|consolas|menlo/i
+
+/**
+ * The LaTeX of a `$…$` the typed closing `$` would complete, and where its opening `$` is
+ * in `before`; null for prices, escaped dollars, spaced dollars and URLs.
+ */
+export function dollarMath(before: string): { open: number; latex: string } | null {
+  const open = before.lastIndexOf('$')
+  if (open < 0) return null
+  const latex = before.slice(open + 1)
+  if (latex === '' || latex.length > 500 || latex.includes('\ufffc')) return null
+  // "$ x$", "$x $" and an escaped closing "\$" are not math
+  if (/^\s|\s$|\\$/.test(latex)) return null
+  // "US$5", "a$b", "\$5", "$$"
+  if (/[\p{L}\p{N}\\$]/u.test(before[open - 1] ?? '')) return null
+  // "$5,$" and "$5 and $": a number needs something mathematical
+  if (/^\d/.test(latex) && !/[\\^_=+\-*/(){}]/.test(latex)) return null
+  const word = before.slice(0, open).split(/\s/).pop()! + latex
+  if (/:\/\/|www\./i.test(word)) return null
+  return { open, latex }
+}
+
+const latexMath: Rule = (ctx) => {
+  if (ctx.text !== '$') return null
+  const { state, $from } = ctx
+  const mathType = state.schema.nodes.docInlineMath
+  // the parser loads just after the editor; until then a $ is only a $
+  if (!mathType || insideProtected($from) || !latexParserLoaded()) return null
+  const found = dollarMath(ctx.before)
+  if (!found) return null
+  const start = $from.start() + found.open
+  if (CODE_LOOK.test(String($from.parent.attrs.styleId ?? ''))) return null
+  const link = state.schema.marks.link
+  if (link && state.doc.rangeHasMark(start, ctx.from, link)) return null
+  let code = false
+  state.doc.nodesBetween(start, ctx.from, (node) => {
+    for (const mark of node.marks)
+      if (
+        mark.type.name === 'docTextStyle' &&
+        CODE_LOOK.test(`${mark.attrs.styleId ?? ''} ${mark.attrs.font ?? ''}`)
+      )
+        code = true
+  })
+  if (code) return null
+  let node
+  try {
+    node = state.schema.nodeFromJSON(inlineEquationNodeJson(found.latex))
+  } catch {
+    // not LaTeX the parser reads: the $ is typed as it is
+    return null
+  }
+  return state.tr.replaceWith(start, ctx.from, node)
+}
+
 // autoLists must see the bare prefix before the other space rules touch it
 const RULES: Array<[AutocorrectRule, Rule]> = [
+  ['latexMath', latexMath],
   ['autoLists', autoLists],
   ['symbols', symbols],
   ['ordinals', ordinals],

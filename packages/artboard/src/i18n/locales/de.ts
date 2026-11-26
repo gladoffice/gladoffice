@@ -1531,8 +1531,6 @@ export default {
   'The AI reply had no HTML file.': 'Die KI-Antwort enthielt keine HTML-Datei.',
   Gray: 'Grau',
   'Dark red': 'Dunkelrot',
-  'This formula cannot be read. Check the LaTeX.':
-    'Diese Formel kann nicht gelesen werden. Überprüfen Sie das LaTeX.',
   'Could not draw the equation': 'Die Formel konnte nicht gezeichnet werden',
   Hue: 'Farbton',
   'Saturation {s}%, brightness {v}%': 'Sättigung {s} %, Helligkeit {v} %',

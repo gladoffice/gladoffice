@@ -41,7 +41,7 @@ it('a formula the parser rejects says so in the UI language, not the parser’s'
   expect(parsed).toHaveProperty('error')
   await openDialog(bad)
   const shown = document.querySelector('[data-equation-preview]')!.textContent!.trim()
-  expect(shown).toBe('This formula cannot be read. Check the LaTeX.')
+  expect(shown).toBe('“{” at character 9 is never closed.')
 })
 
 it('an equation that cannot be drawn says so and keeps the dialog open', async () => {

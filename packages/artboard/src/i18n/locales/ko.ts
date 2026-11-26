@@ -1524,8 +1524,6 @@ export default {
   'The AI reply had no HTML file.': 'AI 응답에 HTML 파일이 없습니다.',
   Gray: '회색',
   'Dark red': '진한 빨강',
-  'This formula cannot be read. Check the LaTeX.':
-    '이 수식을 읽을 수 없습니다. LaTeX를 확인하세요.',
   'Could not draw the equation': '수식을 그릴 수 없습니다',
   Hue: '색조',
   'Saturation {s}%, brightness {v}%': '채도 {s}%, 명도 {v}%',

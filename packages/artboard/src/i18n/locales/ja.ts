@@ -1524,8 +1524,6 @@ export default {
   'The AI reply had no HTML file.': 'AIの返信にHTMLファイルがありませんでした。',
   Gray: 'グレー',
   'Dark red': '暗い赤',
-  'This formula cannot be read. Check the LaTeX.':
-    'この数式を読み取れません。LaTeXを確認してください。',
   'Could not draw the equation': '数式を描画できませんでした',
   Hue: '色相',
   'Saturation {s}%, brightness {v}%': '彩度{s}%、明度{v}%',

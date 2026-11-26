@@ -1527,8 +1527,6 @@ export default {
   'The AI reply had no HTML file.': 'Odpověď AI neobsahovala soubor HTML.',
   Gray: 'Šedá',
   'Dark red': 'Tmavě červená',
-  'This formula cannot be read. Check the LaTeX.':
-    'Tento vzorec nelze přečíst. Zkontrolujte LaTeX.',
   'Could not draw the equation': 'Rovnici se nepodařilo vykreslit',
   Hue: 'Odstín',
   'Saturation {s}%, brightness {v}%': 'Sytost {s} %, jas {v} %',

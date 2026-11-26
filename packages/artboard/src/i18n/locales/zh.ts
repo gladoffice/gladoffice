@@ -1513,7 +1513,6 @@ export default {
   'The AI reply had no HTML file.': 'AI的回复中没有HTML文件。',
   Gray: '灰色',
   'Dark red': '深红色',
-  'This formula cannot be read. Check the LaTeX.': '无法读取此公式。请检查LaTeX。',
   'Could not draw the equation': '无法绘制公式',
   Hue: '色相',
   'Saturation {s}%, brightness {v}%': '饱和度{s}%，亮度{v}%',

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Insert › Equation (docs/spec/editors.md, Equations): LaTeX through the Docs pipeline
 // (LaTeX → OMML → MathML), drawn by the browser and kept as a transparent picture.
-import { latexToOmml, ommlToMathML } from '@gladoffice/docx-engine/math'
+import { latexToMathML } from '@gladoffice/math-latex/parse'
 import { MATH_STACK, mathPictureCss } from '@gladoffice/fonts'
 import { canvasAtTwice } from '../../utils/canvasAtTwice'
 
@@ -22,17 +22,12 @@ export const MATH_PX = 40
 export const MATH_PAD = 6
 
 /** the formula as MathML, or what is wrong with it; null for nothing typed */
-export function mathml(latex: string): { mathml: string } | { error: string } | null {
-  if (!latex.trim()) return null
-  try {
-    const out = ommlToMathML(`<m:oMath>${latexToOmml(latex)}</m:oMath>`)
-    // the browser's own `math { font-family: math }` would skip MATH_FONT
-    return out
-      ? { mathml: out.replace(/<math(?=[\s>])/g, '<math style="font-family:inherit"') }
-      : { error: latex }
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : String(error) }
-  }
+export function mathml(latex: string): ReturnType<typeof latexToMathML> {
+  const out = latexToMathML(latex)
+  // the browser's own `math { font-family: math }` would skip MATH_FONT
+  return out && 'mathml' in out
+    ? { mathml: out.mathml.replace(/<math(?=[\s>])/g, '<math style="font-family:inherit"') }
+    : out
 }
 
 /**

@@ -1,8 +1,31 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { latexToOmml, mathParagraphXml, mathTokensOf, ommlToMathML } from '@gladoffice/docx-engine'
+import { mathParagraphXml, mathTokensOf, ommlToMathML } from '@gladoffice/docx-engine'
 import { t } from '../i18n/locale'
 import type { PmNode } from './convert'
+
+type LatexParser = typeof import('@gladoffice/math-latex/parse')
+let parser: LatexParser | null = null
+
+/**
+ * The LaTeX parser loads right after the editor, outside Docs' first open
+ * (docs/spec/equations.md, The LaTeX subset): building an equation from LaTeX needs it.
+ * Callers that can run before it has arrived (opening a Markdown file, an AI tool call,
+ * the CLI) await this first; AutoCorrect simply waits for it.
+ */
+export const latexParserReady: Promise<void> = import('@gladoffice/math-latex/parse').then(
+  (module) => {
+    parser = module
+  },
+)
+
+/** whether equations can be built from LaTeX yet */
+export const latexParserLoaded = (): boolean => parser !== null
+
+function latexToOmml(latex: string): string {
+  if (!parser) throw new Error('The LaTeX reader is still loading. Try again in a moment.')
+  return parser.latexToOmml(latex)
+}
 
 /**
  * Protected display-equation block built from LaTeX (throws on syntax outside
