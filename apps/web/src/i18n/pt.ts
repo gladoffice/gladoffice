@@ -44,7 +44,7 @@ export default {
   label_pdf: 'PDF',
   action_docs: 'Novo documento',
   action_sheets: 'Nova planilha',
-  action_slides: 'Nova apresentação',
+  action_slides: 'Novos slides',
   action_pdf: 'Novo PDF',
   openPdf: 'Abrir PDF',
   description_docs: 'Relatórios, cartas, artigos e mais, compatíveis com Word',

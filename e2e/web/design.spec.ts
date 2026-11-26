@@ -86,7 +86,7 @@ test('a new deck saves as Untitled presentation.glad', async ({ page }, testInfo
 
 test('a .glad file reopens in the editor its kind names', async ({ page }, testInfo) => {
   for (const [button, kind, name] of [
-    ['New presentation', 'slides', 'Talk.glad'],
+    ['New Slides', 'slides', 'Talk.glad'],
     ['New Design', 'design', 'Poster.glad'],
   ] as const) {
     await page.getByRole('link', { name: homeCardName(button) }).click()

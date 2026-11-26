@@ -346,7 +346,7 @@ test('home is an immediately useful suite without accounts or external requests'
   for (const name of [
     'New Doc',
     'New Sheet',
-    'New presentation',
+    'New Slides',
     'New PDF',
     'New Text',
     'New Score',
