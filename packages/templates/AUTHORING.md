@@ -1689,8 +1689,9 @@ Check with `bun tools/stage-check.ts <slug>` (the reader must keep the stage unc
 - **Kinds:** `strip` (platformer: `theme`, `hero`, `items`, `assets`), `model` (a 3D object posed
   per stop: `src` GLB data URL, `bounds`, each stop's `pose` and `motion`), `road` (billboards
   on a light-field road: `theme`, each stop's `bend` and `gap`). Spec section 1 has every field.
-- **Let the stage show.** Pages (decks) and sections (websites) with a stage have `"background":
-  "transparent"`; no full-bleed picture or band covers it. Text sits where the stage is calm
+- **Let the stage show.** A deck page with a stage has `"background": "transparent"` (a website
+  page may keep a calm page colour: it is painted under the stage); section groups have no
+  `background` field at all, and no full-bleed picture or band covers the stage. Text sits where the stage is calm
   (a road's dark centre band, a strip's sky above the ground line, the side of the frame the 3D
   object leaves free), with the contrast the text rules ask for; a card behind text is fine.
 - **The move is the transition.** Pages of a deck with a stage have no `transition`.
