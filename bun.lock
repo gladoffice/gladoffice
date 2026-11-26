@@ -994,7 +994,7 @@
         "fast-xml-parser": "^5.3.4",
       },
       "devDependencies": {
-        "typescript": "^5.9.3",
+        "typescript": "~6.0.3",
         "vitest": "^4.1.12",
       },
     },
