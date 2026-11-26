@@ -2903,7 +2903,7 @@ export default {
   'Choose from image library': 'Escolher da biblioteca de imagens',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Reduzir o volume durante a fala',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': '{count} clipes selecionados',
   'Duck (dB)': 'Redução de volume (dB)',
   'Attack (ms)': 'Ataque (ms)',
   'Release (ms)': 'Recuperação (ms)',

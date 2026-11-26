@@ -2894,7 +2894,7 @@ export default {
   'Choose from image library': 'Pilih dari pustaka gambar',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Turunkan volume latar saat ada yang bicara',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': '{count} klip dipilih',
   'Duck (dB)': 'Pengurangan volume (dB)',
   'Attack (ms)': 'Waktu penurunan volume (ms)',
   'Release (ms)': 'Waktu pemulihan (ms)',

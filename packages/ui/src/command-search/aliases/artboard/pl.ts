@@ -100,4 +100,27 @@ export default {
   'panel.tab.layers':
     'kolejność warstw, stos warstw, lista obiektów, okienko zaznaczenia, ukryj warstwę, zablokuj warstwę',
   'panel.tab.comments': 'dodaj komentarz, nowy komentarz, recenzja, uwagi, dyskusja',
+  'dialog.export.docx': 'word, docx, dokument do edycji, dokument programu word',
+  'export.gif': 'animowany gif, animacja, zapętlenie, ruchomy obraz',
+  'export.gladoffice': 'plik projektu, glad, projekt do edycji, plik źródłowy',
+  'export.handouts': 'materiały informacyjne, slajdy z notatkami, notatki prelegenta, word, docx',
+  'export.html': 'strona internetowa, witryna, strona www, html',
+  'export.hyperframes': 'hyperframes, wideo w html, kompozycja wideo, dla programistów',
+  'export.jpeg': 'jpeg, jpg, zdjęcie, skompresowany obraz, mniejszy plik',
+  'export.pdf': 'pdf, dokument wielostronicowy, do druku, acrobat',
+  'export.png': 'png, obraz, nieruchomy kadr, przezroczyste tło',
+  'export.pptx': 'powerpoint, pptx, slajdy, prezentacja',
+  'export.remotion': 'remotion, react, projekt wideo, dla programistów',
+  'export.svg': 'svg, grafika wektorowa, rysunek do edycji, wektory',
+  'export.video': 'wideo, mp4, webm, film, animacja',
+  'file.bulk': 'tworzenie zbiorcze, korespondencja seryjna, warianty z arkusza, csv',
+  'file.export': 'eksportuj, pobierz, zapisz jako, konwertuj, opublikuj',
+  'file.print': 'drukuj, drukarka, wydruk na papierze, drukuj do pdf',
+  'file.resize': 'zmień rozmiar, wymiary strony, proporcje, format strony, rozmiar płótna',
+  'file.saveAsTemplate':
+    'zapisz jako szablon, moje szablony, własny szablon, użyj projektu ponownie',
+  'file.siteSettings':
+    'ustawienia witryny, tytuł strony, opis, obraz podglądu, favicon, język, seo',
+  'panel.status.stage':
+    'tryb sceny, ciągła scena, ruch kamery, scena za slajdami, obiekty 3D, droga w perspektywie, platformówka',
 }

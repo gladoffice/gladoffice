@@ -32,7 +32,7 @@ export default {
   styles: 'Estilos',
   allMusic: 'Toda la música',
   collection_classical: 'Obras maestras clásicas',
-  'collection_video-score': 'Video scores',
+  'collection_video-score': 'Bandas sonoras para vídeo',
   'style_classical:baroque': 'Barroco (c. 1600–1750)',
   'style_classical:classical-era': 'Clasicismo (c. 1750–1820)',
   'style_classical:romantic': 'Romanticismo (c. 1820–1910)',

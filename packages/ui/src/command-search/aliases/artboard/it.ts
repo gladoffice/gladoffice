@@ -106,4 +106,26 @@ export default {
   'panel.tab.layers':
     'ordine livelli, elenco oggetti, riquadro selezione, nascondi, mostra, blocca',
   'panel.tab.comments': 'commento, aggiungi commento, annotazione, osservazioni, revisione',
+  'dialog.export.docx': 'word, docx, documento modificabile, documento di word',
+  'export.gif': 'gif animata, immagine animata, animazione in loop',
+  'export.gladoffice': 'file di progetto, glad, progetto modificabile, file sorgente',
+  'export.handouts': 'stampati, diapositive con note, note del relatore, word, docx',
+  'export.html': 'pagina web, sito internet, sito web, html',
+  'export.hyperframes': 'hyperframes, video html, composizione video, sviluppo web',
+  'export.jpeg': 'jpeg, jpg, foto, immagine compressa, file più piccolo',
+  'export.pdf': 'pdf, documento multipagina, stampa, acrobat',
+  'export.png': 'png, immagine, fotogramma, sfondo trasparente',
+  'export.pptx': 'powerpoint, pptx, diapositive, presentazione',
+  'export.remotion': 'remotion, react, progetto video, sviluppatore',
+  'export.svg': 'svg, grafica vettoriale, disegno modificabile, vettore',
+  'export.video': 'video, mp4, webm, filmato, animazione',
+  'file.bulk': 'creazione in serie, stampa unione, varianti, foglio di calcolo, csv',
+  'file.export': 'esporta, scarica, salva come, converti, pubblica',
+  'file.print': 'stampa, stampante, carta, stampa in pdf',
+  'file.resize': 'ridimensiona, dimensioni pagina, proporzioni, formato pagina, dimensioni tela',
+  'file.saveAsTemplate': 'salva come modello, modelli personali, riusa progetto',
+  'file.siteSettings':
+    'impostazioni sito, titolo, descrizione, immagine di condivisione, favicon, lingua, seo',
+  'panel.status.stage':
+    'modalità palco, scena continua, movimento di camera, movimento della telecamera, scena dietro le diapositive, oggetti 3d, gioco a piattaforme',
 }

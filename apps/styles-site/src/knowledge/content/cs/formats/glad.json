@@ -19,11 +19,11 @@
     },
     {
       "label": "Typ souboru",
-      "value": "Balíček ZIP s dokumentem ve formátu JSON a s jeho obrázky, zvukem a videem"
+      "value": "Archiv ZIP nebo složka s dokumentem a jednotlivými stránkami ve formátu JSON a s příslušnými obrázky, zvukem a videem"
     },
     {
       "label": "Verze",
-      "value": "Schéma 4"
+      "value": "Schéma 6"
     },
     {
       "label": "Specifikace",
@@ -42,10 +42,10 @@
       "h2": "Co najdete uvnitř",
       "list": [
         {
-          "text": "`document.json`: `schema` (vždy 4), `name`, `width`, `height` a `kind`."
+          "text": "V souboru `document.json` najdete pole `schema` (6), `name`, `width`, `height`, `kind` a `pages`, které určuje pořadí stránek."
         },
         {
-          "text": "`pages` obsahuje stránky. Každá má své pozadí, rozměry a prvky: text, obrázky, tvary, čáry, skupiny, tabulky, grafy, video a zvuk, vložený obsah a ovládací prvky formulářů."
+          "text": "Ve složce `pages` má každá stránka vlastní soubor. Ten obsahuje její pozadí, rozměry a prvky: text, obrázky, tvary, čáry, skupiny, tabulky, grafy, video, zvuk, vložený obsah a ovládací prvky formulářů."
         },
         {
           "text": "Obrázky, video a zvuk jsou uloženy ve složce `media` uvnitř souboru, vždy pouze jednou a nikdy jako odkazy na jiný web. Písma nejsou vložena, uvádí se jen název rodiny."
@@ -126,11 +126,11 @@
     },
     {
       "q": "Mohu soubor .glad otevřít jako ZIP?",
-      "a": "Ano. V libovolném nástroji pro práci se ZIP můžete uvnitř zobrazit soubor `document.json` a složku `media`. GladOffice však neuloží návrh s jinou příponou, protože přejmenování souboru není převod."
+      "a": "Ano. V libovolném programu pro práci s archivy ZIP uvidíte uvnitř soubor `document.json` a složky `pages` a `media`. GladOffice však neuloží návrh s jinou příponou: přejmenováním souboru jeho formát nezměníte."
     },
     {
       "q": "Mohu návrh .glad uchovávat v systému git?",
-      "a": "Ano. Uložte ho jako složku nebo spusťte příkaz `gladoffice design unpack`. Složka obsahuje stejné soubory jako archiv ZIP. Každý obrázek má vlastní soubor a v `document.json` je každé pole na samostatném řádku. Systém git pak ukáže, co se změnilo, a sloučí změny na různých stránkách. Postup najdete v [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
+      "a": "Ano. Uložte návrh jako složku nebo spusťte příkaz `gladoffice design unpack`. Složka obsahuje stejné soubory jako archiv ZIP. Každá stránka i každý obrázek mají vlastní soubor a v souborech JSON je každé pole na samostatném řádku. Git tak ukáže, co se změnilo. Přesunutí stránky změní jediný řádek a změny na různých stránkách lze sloučit. Postup najdete v [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [

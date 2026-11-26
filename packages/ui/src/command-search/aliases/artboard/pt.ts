@@ -109,4 +109,26 @@ export default {
   'panel.tab.layers':
     'lista de camadas, ordem das camadas, painel de seleção, ocultar objeto, bloquear camada',
   'panel.tab.comments': 'comentar, adicionar comentário, revisão, feedback, anotações',
+  'dialog.export.docx': 'word, docx, documento editável, documento do word',
+  'export.gif': 'gif animado, animação, repetir em loop, imagem animada',
+  'export.gladoffice': 'arquivo de projeto, glad, design editável, arquivo-fonte',
+  'export.handouts': 'folhetos, slides com anotações, notas do apresentador, word, docx',
+  'export.html': 'página da web, site, html, página de internet',
+  'export.hyperframes': 'hyperframes, vídeo em html, composição de vídeo, desenvolvedor',
+  'export.jpeg': 'jpeg, jpg, foto, imagem compactada, arquivo menor',
+  'export.pdf': 'pdf, documento para impressão, várias páginas, acrobat',
+  'export.png': 'png, imagem sem fundo, imagem estática, fundo transparente',
+  'export.pptx': 'powerpoint, pptx, apresentação de slides, slides',
+  'export.remotion': 'remotion, projeto de vídeo, react, desenvolvedor',
+  'export.svg': 'svg, desenho vetorial, vetor editável, gráfico vetorial',
+  'export.video': 'vídeo, mp4, webm, filme, animação',
+  'file.bulk': 'criar em lote, mala direta, gerar variações, planilha, csv',
+  'file.export': 'exportar, baixar, salvar como, converter, publicar',
+  'file.print': 'imprimir, impressora, papel, imprimir em pdf',
+  'file.resize': 'redimensionar, alterar tamanho da página, dimensões, proporção, tamanho da tela',
+  'file.saveAsTemplate': 'salvar como modelo, meus modelos, reutilizar design',
+  'file.siteSettings':
+    'configurações do site, título, descrição, imagem de compartilhamento, favicon, idioma, seo',
+  'panel.status.stage':
+    'modo palco, palco contínuo, movimento de câmera, cenário atrás dos slides, objetos 3D, caminho em perspectiva, jogo de plataforma',
 }

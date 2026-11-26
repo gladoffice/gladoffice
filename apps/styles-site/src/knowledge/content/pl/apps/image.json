@@ -174,7 +174,7 @@
           "text": "Safari nie ma kodera WebP, więc polecenie Zapisz jako nie oferuje tam tego formatu. Edytowany plik WebP jest zapisywany jako PNG obok oryginału."
         },
         {
-          "text": "JPEG XL otwiera się tylko tam, gdzie przeglądarka go dekoduje, czyli obecnie w Safari."
+          "text": "Obraz JPEG XL można otworzyć tylko wtedy, gdy przeglądarka potrafi go zdekodować. Obsługują go aktualne wersje przeglądarek Safari, Chrome i Firefox."
         },
         {
           "text": "Wypełnianie z użyciem AI i polecenie Usuń jednym kliknięciem działają na karcie graficznej przez WebGPU, jeśli przeglądarka je obsługuje. W przeciwnym razie korzystają z wolniejszego WebAssembly."

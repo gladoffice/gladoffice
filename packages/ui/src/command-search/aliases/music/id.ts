@@ -54,4 +54,17 @@ export default {
   'zoom.level': 'tingkat pembesaran, skala tampilan, persentase zoom, 100%',
   'zoom.in': 'perbesar, perbesar tampilan, zoom in',
   'zoom.out': 'perkecil, perkecil tampilan, zoom out',
+  'music.barMenu.addBarAfter':
+    'tambah birama sesudahnya, sisipkan birama di kanan, birama baru setelah ini',
+  'music.barMenu.addBarBefore':
+    'tambah birama sebelumnya, sisipkan birama di kiri, birama baru sebelum ini',
+  'music.barMenu.duplicateBar': 'gandakan birama, salin birama, ulangi birama',
+  'music.barMenu.editChord': 'edit akor, ganti akor, ubah simbol akor',
+  'music.barMenu.pasteAsNewBars':
+    'tempel sebagai birama baru, sisipkan birama salinan, tempel birama',
+  'music.panelSheet': 'pengaturan lagu, daftar trek, panel mixer, mixer audio',
+  'music.track.mute': 'senyapkan trek, matikan suara trek, mute',
+  'music.track.settings':
+    'pengaturan trek, instrumen, volume, pan, keseimbangan stereo, reverb, efek',
+  'music.track.solo': 'solo, putar trek ini saja, dengarkan satu trek',
 }

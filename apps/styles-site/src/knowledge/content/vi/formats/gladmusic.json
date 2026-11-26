@@ -38,7 +38,7 @@
           "text": "Tiêu đề, nhà soạn nhạc, nhịp độ, điệu tính và số chỉ nhịp."
         },
         {
-          "text": "Các phần gồm ô nhịp và thứ tự phát, để điệp khúc viết một lần nhưng phát nhiều lần."
+          "text": "Các ô nhịp được nhóm thành từng đoạn và có thứ tự phát, nên bạn chỉ cần viết điệp khúc một lần để phát nhiều lần. Mỗi ô nhịp chứa các nốt của tất cả các rãnh phát âm thanh trong ô nhịp đó. Vì vậy, nếu một người thêm ô nhịp và người khác thêm rãnh, git có thể hợp nhất các thay đổi thành một tệp vẫn mở được."
         },
         {
           "text": "Rãnh nốt cùng các nốt, rãnh đệm (âm nền, hợp âm rải, bè trầm, trống) phát theo ký hiệu hợp âm."
@@ -127,7 +127,7 @@
     },
     {
       "q": "GladOffice cũ có mở tệp của tôi không?",
-      "a": "Mỗi tệp đều ghi phiên bản định dạng đang dùng. Nếu ứng dụng không nhận ra phiên bản đó, ứng dụng sẽ từ chối mở và thông báo phiên bản không được hỗ trợ, thay vì mở sai nội dung."
+      "a": "Mỗi tệp ghi rõ phiên bản định dạng đang dùng. Nếu phiên bản chính của tệp mới hơn, ứng dụng sẽ từ chối mở và nhắc bạn cập nhật GladOffice. Nếu chỉ phiên bản phụ mới hơn, ứng dụng cũ sẽ mở tệp ở chế độ chỉ đọc và bỏ qua những phần không nhận ra. Bạn phải dùng Lưu thành để lưu một bản sao, nên tệp gốc không bị ghi đè bằng bản thiếu nội dung."
     }
   ],
   "related": [

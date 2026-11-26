@@ -97,4 +97,27 @@ export default {
     'アニメーション, 動きを付ける, トランジション, 登場効果, フェード, 自動アニメーション',
   'panel.tab.layers': 'レイヤー, 重ね順, オブジェクト一覧, 選択ウィンドウ, 非表示, ロック',
   'panel.tab.comments': 'コメント, コメントを追加, レビュー, フィードバック, 注釈',
+  'dialog.export.docx': 'Wordで開く, ワード文書, DOCX, 編集できる文書',
+  'export.gif': 'GIFアニメ, 動く画像, ループアニメ, アニメーションGIF',
+  'export.gladoffice': 'GladOffice形式, プロジェクトファイル, .glad, 編集用データ, 元ファイル',
+  'export.handouts': '配布資料, スライドとノート, 発表者ノート, Wordに書き出す',
+  'export.html': 'ウェブページ, ホームページ, サイト, HTMLで保存',
+  'export.hyperframes': 'HyperFrames, HTML動画, 動画コンポジション, 開発者向け動画',
+  'export.jpeg': 'JPEG画像, JPG, 写真で保存, 画像を軽くする',
+  'export.pdf': 'PDFで保存, 印刷用PDF, 複数ページ, Acrobat',
+  'export.png': 'PNG画像, 透過PNG, 背景透過, 静止画',
+  'export.pptx': 'PowerPoint, パワポ, PPTX, スライド, プレゼン資料',
+  'export.remotion': 'Remotion, React動画, 動画プロジェクト, Reactで編集',
+  'export.svg': 'SVG画像, ベクター, ベクターデータ, 編集できる図',
+  'export.video': '動画を書き出す, MP4, WebM, ムービー, アニメーション',
+  'file.bulk': '一括作成, 差し込み印刷, 表から作成, CSV取り込み, バリエーション',
+  'file.export': '書き出し, エクスポート, ダウンロード, 形式変換, 別形式で保存',
+  'file.print': '印刷, プリント, プリンター, 用紙, PDF印刷',
+  'file.resize': 'サイズ変更, リサイズ, 縦横比, キャンバスサイズ, ページ寸法',
+  'file.saveAsTemplate':
+    'テンプレートに登録, 自分のテンプレート, ひな形として保存, デザインを再利用',
+  'file.siteSettings':
+    'サイト設定, ページタイトル, サイトの説明, 共有画像, ファビコン, 表示言語, SEO',
+  'panel.status.stage':
+    'ステージモード, 連続ステージ, スライドの背景, カメラ移動, 3Dオブジェクト, 奥行き, 横スクロールアクション',
 }

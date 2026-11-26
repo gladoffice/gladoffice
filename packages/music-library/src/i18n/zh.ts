@@ -32,7 +32,7 @@ export default {
   styles: '风格',
   allMusic: '全部音乐',
   collection_classical: '古典名曲',
-  'collection_video-score': 'Video scores',
+  'collection_video-score': '视频配乐',
   'style_classical:baroque': '巴洛克时期（约1600–1750年）',
   'style_classical:classical-era': '古典主义时期（约1750–1820年）',
   'style_classical:romantic': '浪漫主义时期（约1820–1910年）',

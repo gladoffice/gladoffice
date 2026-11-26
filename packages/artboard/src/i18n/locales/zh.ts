@@ -2762,7 +2762,7 @@ export default {
   'Choose from image library': '从图片库选择',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': '有人声时压低背景音',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': '已选中{count}个片段',
   'Duck (dB)': '压低幅度（dB）',
   'Attack (ms)': '启动时间（ms）',
   'Release (ms)': '恢复时间（ms）',

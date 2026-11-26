@@ -38,7 +38,7 @@
           "text": "De titel, componist, het tempo, de toonsoort en maatsoort."
         },
         {
-          "text": "Secties van maten en een speelvolgorde, zodat een refrein één keer kan worden geschreven en meerdere keren gespeeld."
+          "text": "Maten zijn gegroepeerd in secties met een afspeelvolgorde. Zo hoef je een refrein maar één keer te schrijven om het meerdere keren te laten spelen. Elke maat bevat de noten van alle sporen die in die maat klinken. Voegt de een een maat toe en de ander een spoor, dan voegt git de wijzigingen samen tot een bestand dat je gewoon kunt openen."
         },
         {
           "text": "Notensporen met hun noten en begeleidingssporen (pad, arpeggio, bas, drums) die op basis van de akkoordsymbolen spelen."
@@ -127,7 +127,7 @@
     },
     {
       "q": "Opent een oudere GladOffice mijn bestand?",
-      "a": "Elk bestand vermeldt welke versie van het formaat het gebruikt. Kent een app die versie niet, dan weigert de app het bestand met de melding dat de versie niet wordt ondersteund, in plaats van het verkeerd te openen."
+      "a": "Elk bestand vermeldt welke versie van het formaat het gebruikt. Is het hoofdversienummer hoger, dan opent het bestand niet en krijg je de melding dat je GladOffice moet bijwerken. Is alleen het subversienummer hoger, dan kun je het bestand alleen lezen. Onderdelen die de oudere app niet kent, worden weggelaten. Wil je het bestand bewerken, sla dan een kopie op met ‘Opslaan als’. Zo wordt het origineel niet overschreven met een versie waarin iets ontbreekt."
     }
   ],
   "related": [

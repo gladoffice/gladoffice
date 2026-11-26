@@ -38,7 +38,7 @@
           "text": "Titel, Komponist, Tempo, Tonart und Taktart."
         },
         {
-          "text": "Taktabschnitte und eine Abspielreihenfolge, damit ein Refrain einmal notiert und mehrfach gespielt werden kann."
+          "text": "Takte sind in Abschnitte mit einer festgelegten Abspielreihenfolge gegliedert. So können Sie einen Refrain einmal notieren und mehrfach abspielen. Jeder Takt enthält die Noten aller Spuren, die in diesem Takt spielen. Fügt eine Person einen Takt und eine andere eine Spur hinzu, kann git beides zusammenführen. Die Datei lässt sich danach öffnen."
         },
         {
           "text": "Notenspuren mit ihren Noten und Begleitspuren (Fläche, Arpeggio, Bass, Schlagzeug), die anhand der Akkordsymbole spielen."
@@ -127,7 +127,7 @@
     },
     {
       "q": "Öffnet eine ältere GladOffice-Version meine Datei?",
-      "a": "Jede Datei gibt an, welche Formatversion sie verwendet. Kennt eine App die Version nicht, weist sie die Datei mit einem Hinweis auf die nicht unterstützte Version zurück, statt sie fehlerhaft zu öffnen."
+      "a": "In jeder Datei steht, welche Formatversion sie verwendet. Bei einer neueren Hauptversion öffnet GladOffice die Datei nicht und fordert Sie auf, die App zu aktualisieren. Bei einer neueren Nebenversion öffnet sich die Datei schreibgeschützt. Was die ältere App nicht kennt, lässt sie aus. Zum Bearbeiten speichern Sie mit „Speichern unter“ eine Kopie. So wird das Original nicht unvollständig überschrieben."
     }
   ],
   "related": [

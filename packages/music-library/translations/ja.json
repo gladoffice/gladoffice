@@ -1321,1397 +1321,1170 @@
    "description": "憧れを帯びたピアノの主題に独奏バイオリンとハープが加わり、オーケストラ全体で頂点に達した後、温かな長調に落ち着きます。",
    "source": "4f109c450cb0"
   },
+  "cinematic-o1": {
+   "name": "ガラスの天井を越えて",
+   "description": "膨らむ弦の響きとハープ、ティンパニを背に、明るいホルンの主題がせり上がり、新製品のお披露目や映像、ゲームを盛り上げる。",
+   "source": "dfade44ddb28"
+  },
   "classical-adam-o-holy-night": {
-   "name": "さやかに星はきらめき",
-   "description": "さやかに星はきらめき。編成：歌、ピアノ。該当曲全体を収録。出典：Ed. Léon Grus；Mutopia Mutopia-2005/12/09-640；歌とピアノ（パブリックドメイン）。",
-   "source": "25e23518b008",
-   "nameSource": "7e5dcfde42dd"
+   "name": "さやかに星はきらめき（Cantique de Noël）",
+   "description": "アダンのクリスマス・キャロルを、ピアノ独奏が明るいハ長調で流れるように奏でる。クリスマスのスライドショーや季節の集まりによく合う。",
+   "source": "04076c1801b5"
   },
   "classical-bach-air": {
-   "name": "G線上のアリア — 管弦楽組曲第3番BWV1068第2曲",
-   "description": "管弦楽組曲第3番BWV 1068―第2曲アリア。編成：弦楽、通奏低音。原資料の楽章・曲全体（全19小節中の通し番号1-19）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 4013426；Orchestal Suite no. 3 II. Aria Johann Sebastian Bach；原アーカイブmxl/1/54/QmbyR9Gxk1jZ4mXd5dqdZhjUzYNq7HgA82EhEeG7YLeqao.mxl；原資料の全19小節中の通し番号1-19（CC0）。",
-   "source": "026f29a19a4b",
-   "nameSource": "905a4d924003"
+   "name": "G線上のアリア — 管弦楽組曲第3番、BWV1068、第2曲",
+   "description": "管弦楽組曲のニ長調のアリアを、バイオリン、ヴィオラ、チェロが奏でる。とてもゆっくりした拍と静かな明るさが、スライドショーや長時間の勉強に合う。",
+   "source": "c018b56baff3"
   },
   "classical-bach-brandenburg-3-1": {
-   "name": "ブランデンブルク協奏曲第3番BWV1048 — 第1楽章",
-   "description": "ブランデンブルク協奏曲第3番BWV 1048―第1楽章。編成：弦楽、通奏低音。原資料の楽章・曲全体（全223小節中の通し番号1-137）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 3508116；Bwv1048: Brandenburg Concerto III in G major - all strings version；原アーカイブmxl/8/19/QmQfigGcf1JGd3nyj9CpqNPM3pPgQcfac4e8B1KRYu1Yx7.mxl；原資料の全223小節中の通し番号1-137（CC0）。",
-   "source": "4598f6027f97",
-   "nameSource": "7a17d33f9dec"
+   "name": "ブランデンブルク協奏曲第3番、BWV1048、第1楽章",
+   "description": "この協奏曲の冒頭楽章では、バイオリン、ヴィオラ、チェロ、コントラバスがト長調で響き合う。明るい二拍子が動画のイントロに動きを生む。",
+   "source": "87c967daeb36"
   },
   "classical-bach-brandenburg-5": {
-   "name": "ブランデンブルク協奏曲第5番BWV1050 — 第1楽章",
-   "description": "ブランデンブルク協奏曲第5番BWV 1050―第1楽章。編成：フルート、ヴァイオリン、チェンバロ、弦楽、通奏低音。第1楽章アレグロ。出典：PDMX個別楽譜5859127（CC0）。",
-   "source": "521e7381266e",
-   "nameSource": "f5f7c94ce849"
+   "name": "ブランデンブルク協奏曲第5番、BWV1050、第1楽章",
+   "description": "協奏曲の冒頭を飾る明るいニ長調の楽章で、弦楽器にフルートとチェンバロが加わる。九分余りにわたって流れるように続くAllegroは、長めの動画やイベントのBGMに向く。",
+   "source": "6a98bf11d72a"
   },
   "classical-bach-cello-suite-1": {
-   "name": "無伴奏チェロ組曲第1番BWV1007 — 第1曲プレリュード",
-   "description": "無伴奏チェロ組曲第1番BWV 1007―第1曲プレリュード。編成：チェロ。MIDIファイルbwv1007.mid。出典：Schirmer, 1916；Mutopia Mutopia-2018/01/19-517；チェロ；MIDIファイルbwv1007.mid；変換：各スコアの音楽式の先頭に\\unfoldRepeatsを付加、原資料の音符テキストに変更なし（パブリックドメイン）。",
-   "source": "501118754051",
-   "nameSource": "f155cfb43eff"
+   "name": "無伴奏チェロ組曲第1番、BWV1007、第1曲前奏曲",
+   "description": "組曲の幕を開けるト長調の前奏曲を、チェロ独奏が中庸のテンポで流れるように奏でる。明るい音色がスライドショーや勉強の時間に自然に溶け込む。",
+   "source": "d38223c9e593"
   },
   "classical-bach-cello-suite-3": {
-   "name": "無伴奏チェロ組曲第3番BWV1009 — 第1曲プレリュード",
-   "description": "無伴奏チェロ組曲第3番BWV 1009―第1曲プレリュード。編成：チェロ。MIDIファイルcellosuite3.mid。出典：Bach Gesellschaft；Mutopia Mutopia-2018/01/29-890；チェロ；MIDIファイルcellosuite3.mid；変換：各スコアの音楽式の先頭に\\unfoldRepeatsを付加、原資料の音符テキストに変更なし（パブリックドメイン）。",
-   "source": "4f50055d6ac9",
-   "nameSource": "7a8223bfba38"
+   "name": "無伴奏チェロ組曲第3番、BWV1009、第1曲前奏曲",
+   "description": "ハ長調の組曲を、チェロ独奏の軽快な前奏曲が開く。生き生きとした三拍子で、ゲームや動画をエネルギッシュに始められる。",
+   "source": "9eeb952d168d"
   },
   "classical-bach-chaconne": {
-   "name": "シャコンヌ — 無伴奏ヴァイオリン・パルティータ第2番BWV1004",
-   "description": "無伴奏ヴァイオリン・パルティータ第2番BWV 1004―シャコンヌ。編成：ヴァイオリン独奏。第5曲シャコンヌ。出典：PDMX個別楽譜5495876（CC0）。",
-   "source": "0d2b1757897f",
-   "nameSource": "6bb7594e0a17"
+   "name": "シャコンヌ — 無伴奏バイオリン・パルティータ第2番、BWV1004",
+   "description": "バイオリン独奏のためのニ短調のシャコンヌが、ゆったりとした三拍子で展開する。十三分近くあり、動画の内省的な長いシーンを支えたり、勉強の時間に寄り添ったりする。",
+   "source": "240701cb8060"
   },
   "classical-bach-concerto-d-minor": {
-   "name": "チェンバロ協奏曲ニ短調BWV1052 — 第1楽章",
-   "description": "チェンバロ協奏曲BWV 1052―第1楽章。編成：チェンバロ、弦楽、通奏低音。第1楽章アレグロ。出典：PDMX個別楽譜5994893（CC0）。",
-   "source": "04973d19a990",
-   "nameSource": "c6e2004073e9"
+   "name": "チェンバロ協奏曲ニ短調、BWV1052、第1楽章",
+   "description": "チェンバロと弦楽器が、流れるような二分の二拍子のAllegroでニ短調の協奏曲を始める。一定の速さで進む音楽が、物思いに沈むゲームの場面に合う。",
+   "source": "089fee5e9b93"
   },
   "classical-bach-double-violin-1": {
-   "name": "2つのヴァイオリンのための協奏曲BWV1043 — 第1楽章ヴィヴァーチェ",
-   "description": "2つのヴァイオリンのための協奏曲BWV 1043―第1楽章ヴィヴァーチェ。編成：ヴァイオリン2挺、弦楽、通奏低音。第1楽章ヴィヴァーチェ。出典：Bach Gesellschaft zu Leipzig, 1874；Mutopia-2015/09/02-3；ヴァイオリン二重奏と弦楽合奏：ヴァイオリン2挺、ヴィオラ、チェロ（パブリックドメイン）。",
-   "source": "11ed6605e264",
-   "nameSource": "8c695e0232d4"
+   "name": "2つのバイオリンのための協奏曲、BWV1043、第1楽章Vivace",
+   "description": "ニ短調の協奏曲の冒頭で二挺の独奏バイオリンが主役を分け合い、ヴィオラとチェロが寄り添う。流れるようなVivaceが、物思いを誘うアニメーションに動きを添える。",
+   "source": "00f70da48ff0"
   },
   "classical-bach-double-violin-2": {
-   "name": "2つのヴァイオリンのための協奏曲BWV1043 — 第2楽章ラルゴ・マ・ノン・タント",
-   "description": "2つのヴァイオリンのための協奏曲BWV 1043―第2楽章ラルゴ・マ・ノン・タント。編成：ヴァイオリン2挺、弦楽、通奏低音。MIDIファイルscore-1.mid。出典：Bach Gesellschaft zu Leipzig, 1874；Mutopia Mutopia-2015/09/02-3；ヴァイオリン二重奏と弦楽合奏：ヴァイオリン2挺、ヴィオラ、チェロ；MIDIファイルscore-1.mid（パブリックドメイン）。",
-   "source": "436b5b3874e7",
-   "nameSource": "8cd0352680b9"
+   "name": "2つのバイオリンのための協奏曲、BWV1043、第2楽章Largo ma non tanto",
+   "description": "二挺の独奏バイオリンとヴィオラ、チェロが、協奏曲の緩徐楽章を明るいヘ長調で奏でる。穏やかに揺れる12/8拍子が、スライドやイベントの落ち着いたBGMになる。",
+   "source": "656a1496e360"
   },
   "classical-bach-french-suite-gigue": {
-   "name": "フランス組曲第5番BWV816 — 第7曲ジーグ",
-   "description": "フランス組曲第5番BWV 816―ジーグ。編成：チェンバロ。第7曲ジーグ。出典：PDMX個別楽譜130203（CC0）。",
-   "source": "ffedeac424c0",
-   "nameSource": "8d88d98671dc"
+   "name": "フランス組曲第5番、BWV816、第7曲ジーグ",
+   "description": "チェンバロ独奏が、弾むような6/8拍子でト長調のジーグを奏でる。明るい舞曲のリズムはアニメーションによく合い、ゲームの場面にも動きを添える。",
+   "source": "c092bc798688"
   },
   "classical-bach-goldberg-aria": {
-   "name": "ゴルトベルク変奏曲BWV 988―アリア",
-   "description": "ゴルトベルク変奏曲BWV 988―アリア。編成：チェンバロ。原資料の楽章・曲全体（全32小節中の通し番号1-32）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 15911；Aria；原アーカイブmxl/16/36/QmYpM523edZUV5ZBdpHhot2ffTYd9BCEKDetKW8cFC89sw.mxl；原資料の全32小節中の通し番号1-32（CC0）。",
-   "source": "418efac7d361",
-   "nameSource": "9365c6d9f84c"
+   "name": "ゴルトベルク変奏曲、BWV988 — アリア",
+   "description": "ピアノ独奏で聴く「ゴルトベルク変奏曲」のアリアは、穏やかな三拍子のト長調の曲。落ち着いた明るさが、勉強や瞑想に合う。",
+   "source": "1c2f5158050f"
   },
   "classical-bach-invention-1": {
-   "name": "2声のインヴェンション第1番ハ長調BWV 772",
-   "description": "2声のインヴェンション第1番ハ長調BWV 772。編成：鍵盤楽器。原資料の楽章・曲全体（全22小節中の通し番号1-22）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5390729；Johann Sebastian Bach - Invención n.º 1；原アーカイブmxl/8/13/QmQcwH92jceTmK4gKB3RigzBUh3mzz8vyVdH9jb36sC4Ko.mxl；原資料の全22小節中の通し番号1-22（CC0）。",
-   "source": "b9a83aefbb7b",
-   "nameSource": "a1be3de2d091"
+   "name": "2声のインヴェンション第1番ハ長調、BWV772",
+   "description": "チェンバロのための短いハ長調のインヴェンションで、二つの旋律が流れるように絡み合う。明るく均一な拍が、短いアニメーションやスライドショーに合う。",
+   "source": "7bd7b93af69d"
   },
   "classical-bach-invention-13": {
-   "name": "インヴェンション第13番イ短調BWV 784",
-   "description": "インヴェンション第13番イ短調BWV 784。編成：チェンバロ。第13番イ短調。出典：PDMX個別楽譜125471（パブリックドメイン）。",
-   "source": "02a613ca3b71",
-   "nameSource": "7a6059bbe52e"
+   "name": "インヴェンション第13番イ短調、BWV784",
+   "description": "チェンバロ独奏のためのイ短調のインヴェンションが、ゆとりのある速さで流れていく。内省的な雰囲気で、勉強やゲームの静かなひとときに自然に寄り添う。",
+   "source": "0904638a2f13"
   },
   "classical-bach-invention-4": {
-   "name": "インヴェンション第4番ニ短調BWV 775",
-   "description": "インヴェンション第4番ニ短調BWV 775。編成：チェンバロ。第4番ニ短調。出典：PDMX個別楽譜158775（パブリックドメイン）。",
-   "source": "4e0979818f15",
-   "nameSource": "dd0611701071"
+   "name": "インヴェンション第4番ニ短調、BWV775",
+   "description": "チェンバロのための短いニ短調のインヴェンションが、3/8拍子に乗って軽やかに弾む。短いアニメーションや動画に、物思いを誘う雰囲気を添える。",
+   "source": "4958444e5dc2"
   },
   "classical-bach-invention-8": {
-   "name": "2声のインヴェンション第8番ヘ長調BWV 779",
-   "description": "2声のインヴェンション第8番ヘ長調BWV 779。編成：鍵盤楽器。該当曲全体を収録。出典：Bach-Gesellschaft；Mutopia Mutopia-2008/06/15-61；チェンバロ、ピアノ（パブリックドメイン）。",
-   "source": "2bc1af4b8a9e",
-   "nameSource": "dbca0c206f75"
+   "name": "2声のインヴェンション第8番ヘ長調、BWV779",
+   "description": "明るいヘ長調のインヴェンションをピアノ独奏で奏で、二つの旋律がともに進む。流れるような三拍子が、子ども向けの動画やゲームに合う。",
+   "source": "cd16a8448b63"
   },
   "classical-bach-little-fugue": {
-   "name": "小フーガ — フーガト短調BWV578",
-   "description": "フーガト短調BWV 578「小フーガ」。編成：オルガン。フーガ全曲を収録。出典：PDMX個別楽譜4793595（CC0）。",
-   "source": "b48837853504",
-   "nameSource": "cd3cc6e6429e"
+   "name": "小フーガ — フーガト短調、BWV578",
+   "description": "ト短調のオルガンのフーガで、幾つもの声部がゆったりと絡み合う。内省的な雰囲気は、静かに勉強したいときやゲームで思いにふける場面に合う。",
+   "source": "1a79b0acf87a"
   },
   "classical-bach-passacaglia": {
-   "name": "パッサカリアとフーガハ短調BWV 582",
-   "description": "パッサカリアとフーガハ短調BWV 582。編成：オルガン。作品全体を収録。出典：PDMX個別楽譜4820047（CC0）。",
-   "source": "73a328054843",
-   "nameSource": "06e530399de6"
+   "name": "パッサカリアとフーガハ短調、BWV582",
+   "description": "ハ短調のパッサカリアからフーガへと続き、どちらもオルガン独奏で奏でられる。十三分近くにわたるゆったりした歩みが、動画で物思いを描く長い場面に合う。",
+   "source": "11282404d3d0"
   },
   "classical-bach-prelude-cello-2": {
-   "name": "無伴奏チェロ組曲第2番BWV1008 — 第1曲プレリュード",
-   "description": "無伴奏チェロ組曲第2番BWV 1008―プレリュード。編成：チェロ独奏。第1曲プレリュード。出典：PDMX個別楽譜4430776（CC0）。",
-   "source": "327def18d584",
-   "nameSource": "d9ba58da8611"
+   "name": "無伴奏チェロ組曲第2番、BWV1008、第1曲前奏曲",
+   "description": "チェロが独奏するゆっくりとした三拍子の前奏曲で、ニ短調の組曲が始まる。内省的な曲調が動画の締めくくりに合う。",
+   "source": "eb106a4e2549"
   },
   "classical-bach-sheep-safely-graze": {
-   "name": "羊は安らかに草を食み — カンタータBWV208第9曲",
-   "description": "狩のカンタータBWV 208―第9曲羊は安らかに草を食み。編成：ソプラノ、リコーダー、通奏低音。BWV208第9曲の原資料MIDI全体を収録、フルート2本・ソプラノ・通奏低音で、音符や反復の手修正なし。出典：Breitkopf & Härtel, 1881；Mutopia Mutopia-2011/10/25-1794；フルート2本、ソプラノ、通奏低音（パブリックドメイン）。",
-   "source": "a07c7776f699",
-   "nameSource": "b7bc2dd52207"
+   "name": "羊は安らかに草を食み — カンタータBWV208、第9曲",
+   "description": "「狩のカンタータ」の変ロ長調の一曲を、フルート、クワイア、チェンバロがともに奏でる。ゆっくりした拍と明るい音色で、瞑想やイベントに穏やかな雰囲気をもたらす。",
+   "source": "c6e7da797fc3"
   },
   "classical-bach-toccata-dminor": {
-   "name": "トッカータとフーガニ短調BWV 565―トッカータ",
-   "description": "トッカータとフーガニ短調BWV 565―トッカータ。編成：オルガン。原資料の楽章・曲全体（全143小節中の通し番号1-29）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5640206；J S Bach Toccata and Fugue in D Minor BWV 565；原アーカイブmxl/0/30/QmaLUdodH3JBhTCD8xKUGwsJ4QKEfDYb5oo4iUahe4m23Z.mxl；原資料の全143小節中の通し番号1-29（CC0）。",
-   "source": "511f9be7e51e",
-   "nameSource": "af0dffb70d87"
+   "name": "トッカータとフーガニ短調、BWV565 — トッカータ",
+   "description": "冒頭を飾るオルガン独奏のトッカータが、ニ短調でじっくりと歩みを進める。内省的な曲調が、ゲームのイントロや予告編の雰囲気をつくる。",
+   "source": "c9807c0e861d"
   },
   "classical-bach-violin-partita-3": {
-   "name": "無伴奏ヴァイオリン・パルティータ第3番BWV1006 — 第1曲プレリュード",
-   "description": "無伴奏ヴァイオリン・パルティータ第3番BWV 1006―第1曲プレリュード。編成：ヴァイオリン。原資料の楽章・曲全体（全404小節中の通し番号1-138）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5654326；Solo Violin Partita No. 3 in E Major - J. S. Bach BWV 1006；原アーカイブmxl/8/20/QmQFpmt7hVyjSY1HFD1KS3yAGhPmFmZSNcvQmtA4D67vDb.mxl；原資料の全404小節中の通し番号1-138（CC0）。",
-   "source": "699074daf3b1",
-   "nameSource": "3f0b8c033b1e"
+   "name": "無伴奏バイオリン・パルティータ第3番、BWV1006、第1曲前奏曲",
+   "description": "バイオリン独奏による三拍子の速いホ長調の前奏曲で、パルティータが幕を開ける。明るくエネルギッシュな響きは、ゲームやアニメーション動画の冒頭に合う。",
+   "source": "435e5e25c63c"
   },
   "classical-bach-wtc1-prelude-1": {
-   "name": "前奏曲ハ長調 — 平均律クラヴィーア曲集第1巻BWV846",
-   "description": "平均律クラヴィーア曲集第1巻―前奏曲ハ長調BWV 846。編成：鍵盤楽器。該当曲全体を収録。出典：不明；Mutopia Mutopia-2011/09/12-5；チェンバロ、ピアノ（パブリックドメイン）。",
-   "source": "d9a94bb865d2",
-   "nameSource": "06a9bf952154"
+   "name": "前奏曲ハ長調 — 平均律クラヴィーア曲集第1巻、BWV846",
+   "description": "ピアノ独奏のためのハ長調の前奏曲に、穏やかな拍が一貫して流れる。落ち着いた明るい響きは、勉強や瞑想を妨げないBGMになる。",
+   "source": "3e1b574f5d3b"
   },
   "classical-bach-wtc1-prelude-2": {
-   "name": "前奏曲ハ短調 — 平均律クラヴィーア曲集第1巻BWV847",
-   "description": "平均律クラヴィーア曲集第1巻―前奏曲ハ短調BWV 847。編成：鍵盤楽器。該当曲全体を収録。出典：Breitkopf & Hartel, 1866；Mutopia Mutopia-2006/07/02-550；チェンバロ、ピアノ（パブリックドメイン）。",
-   "source": "76ecd70d3d82",
-   "nameSource": "7772c3713b80"
+   "name": "前奏曲ハ短調 — 平均律クラヴィーア曲集第1巻、BWV847",
+   "description": "ピアノ独奏のためのハ短調の前奏曲を、軽快な四拍子が駆り立てる。勢いのある演奏と陰りのある響きが、展開の速いアニメーションやゲームの予告編に合う。",
+   "source": "081986b4771c"
   },
   "classical-bach-wtc1-prelude-6": {
-   "name": "前奏曲ニ短調 — 平均律クラヴィーア曲集第1巻BWV851",
-   "description": "平均律クラヴィーア曲集第1巻―前奏曲ニ短調BWV 851。編成：鍵盤楽器。該当曲全体を収録。出典：Breitkopf & Hartel, 1866；Mutopia Mutopia-2006/07/02-538；チェンバロ、ピアノ（パブリックドメイン）。",
-   "source": "e5647789b513",
-   "nameSource": "1590ea392fa8"
+   "name": "前奏曲ニ短調 — 平均律クラヴィーア曲集第1巻、BWV851",
+   "description": "バッハの短いニ短調の前奏曲を、ピアノ独奏がゆったりと奏でる。落ち着いた内省的な曲調が、勉強やアニメーションの静かな場面に合う。",
+   "source": "091546066ca0"
   },
   "classical-beethoven-appassionata-1": {
-   "name": "熱情ソナタ — ピアノソナタ第23番作品57第1楽章",
-   "description": "ピアノソナタ第23番「熱情」作品57―第1楽章。編成：ピアノ。原資料の楽章・曲全体（全742小節中の通し番号1-268）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 3542271；Piano Sonata No.23 (L.v.Beethoven Op.57)；原アーカイブmxl/17/20/QmZFLf5bdHQkpcHu9U8VLs88MC6uJaN8MLwU3GKj77ySgb.mxl；原資料の全742小節中の通し番号1-268（CC0）。",
-   "source": "2cd6e7cd7306",
-   "nameSource": "1a71d6affe99"
+   "name": "熱情 — ピアノソナタ第23番、作品57、第1楽章",
+   "description": "ヘ短調のピアノソナタの冒頭楽章を、速い12/8拍子が駆り立てる。内省的なゲームの場面や予告編に切迫感を与える。",
+   "source": "bd8ae3eb8930"
   },
   "classical-beethoven-egmont": {
-   "name": "エグモント序曲 作品84",
-   "description": "エグモント作品84―序曲。編成：管弦楽。該当曲全体を収録。出典：Breitkopf and Hartel；Mutopia Mutopia-2015/09/03-547；管弦楽：フルート、オーボエ、クラリネット、ファゴット、ホルン、トランペット、ティンパニ、ヴァイオリン、ヴィオラ、チェロ、バス（パブリックドメイン）。",
-   "source": "70415989b4d3",
-   "nameSource": "9fc9a0c57cf7"
+   "name": "エグモント序曲、作品84",
+   "description": "弦楽器、木管楽器、ホルン、ティンパニが、ヘ短調の管弦楽の序曲に広がりのある響きを与える。きびきびした三拍子が、予告編や動画のイントロに勢いをつける。",
+   "source": "29279611a654"
   },
   "classical-beethoven-emperor-2": {
-   "name": "皇帝 — ピアノ協奏曲第5番作品73第2楽章",
-   "description": "ピアノ協奏曲第5番「皇帝」作品73―第2楽章。編成：ピアノ、管弦楽。原資料の楽章・曲全体（全83小節中の通し番号1-83）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 4205196；Beethoven - Piano Concerto No. 5 in E-flat Major Op. 73 Emperor: II；原アーカイブmxl/9/5/QmR6ezJ8wcD8QLcuDF5AEDvWEgo8ZPsvLXyz2utomZQntc.mxl；原資料の全83小節中の通し番号1-83（CC0）。",
-   "source": "ee53efb7292c",
-   "nameSource": "ebd92234114f"
+   "name": "皇帝 — ピアノ協奏曲第5番、作品73、第2楽章",
+   "description": "協奏曲のロ長調の緩徐楽章で、ピアノ、弦楽器、フルート、クラリネット、ホルンが響き合う。明るく穏やかな曲調が、瞑想や勉強の優しいBGMになる。",
+   "source": "edd9361c4c48"
   },
   "classical-beethoven-farewell": {
-   "name": "告別ソナタ — ピアノソナタ第26番作品81a第1楽章",
-   "description": "ピアノソナタ第26番「告別」作品81a―第1楽章。編成：ピアノ。第1楽章告別。出典：PDMX個別楽譜2367891（パブリックドメイン）。",
-   "source": "a93f27c70377",
-   "nameSource": "23e1c82a6400"
+   "name": "告別 — ピアノソナタ第26番、作品81a、第1楽章",
+   "description": "ピアノ独奏によるソナタの冒頭が、速い二拍子で弾むように進む。変ホ長調の明るい響きは、活気あるゲームの場面や動画のアウトロに合う。",
+   "source": "06733840ca68"
   },
   "classical-beethoven-fur-elise": {
-   "name": "エリーゼのためにWoO 59",
-   "description": "エリーゼのためにWoO 59。編成：ピアノ。該当曲全体を収録。出典：Breitkopf & Härtel, 1888；Mutopia Mutopia-2015/08/18-931；ピアノ；変換：各スコアの音楽式の先頭に\\unfoldRepeatsを付加、原資料の音符テキストに変更なし（パブリックドメイン）。",
-   "source": "a68e5ea83c7f",
-   "nameSource": "79bae07264cf"
+   "name": "エリーゼのために、WoO59",
+   "description": "ピアノ独奏のための優しいイ短調の小品で、3/8拍子が軽やかに揺れる。内省的な雰囲気が、勉強やスライドショーに静かに寄り添う。",
+   "source": "1ebffd2fe909"
   },
   "classical-beethoven-moonlight-1": {
-   "name": "月光ソナタ — ピアノソナタ第14番作品27-2第1楽章",
-   "description": "ピアノソナタ第14番「月光」作品27-2―第1楽章。編成：ピアノ。原資料の楽章・曲全体（全69小節中の通し番号1-69）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 1639956；Sonata No.14 Moonlight Beethoven；原資料の全69小節；全体を通して54 BPM；mxl/12/36/QmUpwoWPt5QUso95Nt8icKKmm1VQjYUJdbP1QxWQCSX4mL.mxl（パブリックドメイン）。",
-   "source": "2ee5811971ed",
-   "nameSource": "f99093582338"
+   "name": "月光 — ピアノソナタ第14番、作品27-2、第1楽章",
+   "description": "嬰ハ短調のピアノソナタの冒頭楽章は、じっくりと時間をかけて進む。遅い拍と物思いにふけるような曲調が、勉強や動画の静かな結びにゆとりを生む。",
+   "source": "64c99edfca65"
   },
   "classical-beethoven-moonlight-3": {
-   "name": "月光ソナタ — ピアノソナタ第14番作品27-2第3楽章",
-   "description": "ピアノソナタ第14番「月光」作品27-2―第3楽章。編成：ピアノ。原資料の楽章・曲全体（全202小節中の通し番号1-202）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5221671；3rd Mov. Op.27 No.2 Sonate No.14 Moonlight Beethoven；原アーカイブmxl/3/7/Qmd8nfVoRXZckQi5XMygRbKDmLRSa4PZif38hSyGCFif7X.mxl；原資料の全202小節中の通し番号1-202（CC0）。",
-   "source": "703316ad1f6f",
-   "nameSource": "9528199a7945"
+   "name": "月光 — ピアノソナタ第14番、作品27-2、第3楽章",
+   "description": "嬰ハ短調のソナタの第三楽章を、ピアノ独奏が一気に駆け抜ける。切迫したテンポと真剣な表情が、展開の速いアニメーションやゲームの予告編に合う。",
+   "source": "8beea73495de"
   },
   "classical-beethoven-pathetique-1": {
-   "name": "悲愴ソナタ — ピアノソナタ第8番作品13第1楽章",
-   "description": "ピアノソナタ第8番「悲愴」作品13―第1楽章。編成：ピアノ。該当曲全体を収録。出典：G. Schirmer 1894およびBerners 1908；Mutopia Mutopia-2009/09/13-299；ピアノ（パブリックドメイン）。",
-   "source": "f8ab9f10ebce",
-   "nameSource": "bdb5cdead768"
+   "name": "悲愴 — ピアノソナタ第8番、作品13、第1楽章",
+   "description": "ハ短調のソナタの冒頭で、ピアノ独奏が暗い雰囲気と強い推進力を併せ持つ楽章を奏でる。劇的な予告編やゲームの場面に合う。",
+   "source": "9a96e2bb2f8b"
   },
   "classical-beethoven-pathetique-2": {
-   "name": "悲愴ソナタ — ピアノソナタ第8番作品13第2楽章",
-   "description": "ピアノソナタ第8番「悲愴」作品13―第2楽章。編成：ピアノ。該当曲全体を収録。出典：Berners, 1908 (A. Winterberger校訂)；Peters, 1910；Mutopia Mutopia-2011/10/25-295；ピアノ（パブリックドメイン）。",
-   "source": "a8715fa17af5",
-   "nameSource": "c04f59954faa"
+   "name": "悲愴 — ピアノソナタ第8番、作品13、第2楽章",
+   "description": "ピアノ独奏の優しい第二楽章は、ゆったりとした二拍子で、変イ長調の温かな響きが広がる。イベントやスライドショーに落ち着いた雰囲気をもたらす。",
+   "source": "83c4ce993f4a"
   },
   "classical-beethoven-pathetique-rondo": {
-   "name": "悲愴ソナタ — ピアノソナタ第8番作品13第3楽章ロンド",
-   "description": "ピアノソナタ第8番作品13―第3楽章ロンド。編成：ピアノ。第3楽章ロンド。出典：Berners, 1908 (A. Winterberger校訂)；Mutopia-2013/01/08-296；ピアノ（パブリックドメイン）。",
-   "source": "2d1ed25ebddc",
-   "nameSource": "bc606bd896ce"
+   "name": "悲愴 — ピアノソナタ第8番、作品13、第3楽章ロンド",
+   "description": "ハ短調のピアノのロンドでは、軽快に進むなかで主題が繰り返し戻り、耳を導く。速い拍は、アニメーションやゲームに合う。",
+   "source": "85d730b8bc04"
   },
   "classical-beethoven-sonata-1": {
-   "name": "ピアノソナタ第1番作品2-1 — 第1楽章アレグロ",
-   "description": "ピアノソナタ第1番作品2-1―第1楽章アレグロ。編成：ピアノ。第1楽章アレグロ。出典：PDMX個別楽譜6115101（CC0）。",
-   "source": "beb3440d25b9",
-   "nameSource": "cdd1cb431788"
+   "name": "ピアノソナタ第1番、作品2-1、第1楽章Allegro",
+   "description": "ベートーヴェンの最初のピアノソナタは、きびきびしたヘ短調のAllegroで始まる。二拍子のリズムが、物思いを描くゲームの場面やアニメーションに動きを与える。",
+   "source": "aedc22da9178"
   },
   "classical-beethoven-sonata-19": {
-   "name": "ピアノソナタ第19番作品49-1 — 第1楽章アンダンテ",
-   "description": "ピアノソナタ第19番作品49-1―第1楽章アンダンテ。編成：ピアノ。第1楽章アンダンテ。出典：Breitkopf & Hartel (1862-1865)；Mutopia-2017/07/06-912；ピアノ（パブリックドメイン）。",
-   "source": "34d9ed4fb80a",
-   "nameSource": "550d6cc5b8b9"
+   "name": "ピアノソナタ第19番、作品49-1、第1楽章Andante",
+   "description": "ト短調のソナタの冒頭のAndanteを、ピアノ独奏が歩くような速さで奏でる。流れるようなリズムが、じっくり考えるポッドキャストの一節や勉強の時間に合う。",
+   "source": "4846d69c5f23"
   },
   "classical-beethoven-sonata-20": {
-   "name": "ピアノソナタ第20番作品49-2 — 第1楽章アレグロ・マ・ノン・トロッポ",
-   "description": "ピアノソナタ第20番作品49-2―第1楽章アレグロ・マ・ノン・トロッポ。編成：ピアノ。第1楽章アレグロ・マ・ノン・トロッポ。出典：Breitkopf & Hartel (1862-1865)；Mutopia-2006/06/05-776；ピアノ（パブリックドメイン）。",
-   "source": "261ba97a6430",
-   "nameSource": "03d991d57357"
+   "name": "ピアノソナタ第20番、作品49-2、第1楽章Allegro ma non troppo",
+   "description": "このピアノソナタは、明るいト長調のアレグロ・マ・ノン・トロッポで始まる。生き生きとした二拍子が、アニメーションやゲームプレイを陽気に彩る。",
+   "source": "55db24cf8e72"
   },
   "classical-beethoven-symphony-5-1": {
-   "name": "運命 — 交響曲第5番作品67第1楽章",
-   "description": "交響曲第5番作品67―第1楽章。編成：管弦楽。該当曲全体を収録。出典：Breitkopf and Härtel (1862-1865)；Mutopia Mutopia-2017/11/05-941；管弦楽（パブリックドメイン）。",
-   "source": "61371917e648",
-   "nameSource": "50bbe07cbc11"
+   "name": "運命 — 交響曲第5番、作品67、第1楽章",
+   "description": "弦楽器、木管楽器、ホルン、ティンパニが、ハ短調の交響曲の冒頭を力強く奏でる。速い二拍子が予告編に勢いを与え、イベントの始まりを劇的に演出する。",
+   "source": "9ae2924695cc"
   },
   "classical-beethoven-symphony-6-1": {
-   "name": "田園 — 交響曲第6番作品68第1楽章",
-   "description": "交響曲第6番「田園」作品68―第1楽章。編成：管弦楽。記載の楽章全体を収録し、音符・休符・リズム・テンポのXMLをそのまま保持、CC0の楽譜をCC-BY-SAの分析と分離するため、歌詞と譜表上の文字をすべて除外。出典：OpenScore Orchestra / Hauptstimme；Beethoven_Op.68_1.mxl；CC0の楽譜層のみを使用し、文字の注釈層を除外（CC0）。",
-   "source": "df5bc56c7207",
-   "nameSource": "ed31d2672477"
+   "name": "田園 — 交響曲第6番、作品68、第1楽章",
+   "description": "明るいヘ長調で始まる管弦楽の楽章で、弦楽器にフルート、クラリネット、ホルンが加わる。生き生きとした田園風の曲調が、風景動画やスライドショーに合う。",
+   "source": "b7ce6a1cd25d"
   },
   "classical-beethoven-symphony-7-2": {
-   "name": "交響曲第7番作品92 — 第2楽章アレグレット",
-   "description": "交響曲第7番作品92―第2楽章アレグレット。編成：管弦楽。該当曲全体を収録。出典：Litolff Verlag；Mutopia Mutopia-2005/08/21-595；管弦楽：フルート、オーボエ、クラリネット、ファゴット、ホルン、トランペット、ティンパニ、ヴァイオリン、ヴィオラ、チェロ、バス（パブリックドメイン）。",
-   "source": "2e7d736711ec",
-   "nameSource": "88161be2b922"
+   "name": "交響曲第7番、作品92、第2楽章Allegretto",
+   "description": "ベートーヴェンの交響曲第七番のAllegrettoでは、管弦楽がイ短調で一定の速さを保って進む。落ち着いた二拍子が、勉強や動画の内省的なラストシーンに合う。",
+   "source": "fcfab2636a8d"
   },
   "classical-beethoven-symphony-9-4": {
-   "name": "歓喜の歌 — 交響曲第9番作品125第4楽章",
-   "description": "交響曲第9番作品125―第4楽章歓喜の歌の部分。編成：独唱、合唱、管弦楽。記載の楽章全体を収録し、音符・休符・リズム・テンポのXMLをそのまま保持、CC0の楽譜をCC-BY-SAの分析と分離するため、歌詞と譜表上の文字をすべて除外し、新たに組み合わせた主題の抜粋ではなく第4楽章全体を収録。出典：OpenScore Orchestra / Hauptstimme；Beethoven_Op.125_4.mxl；CC0の楽譜層のみを使用し、文字の注釈層を除外（CC0）。",
-   "source": "3d309f7f8915",
-   "nameSource": "67e485a550a6"
+   "name": "歓喜の歌 — 交響曲第9番、作品125、第4楽章",
+   "description": "ベートーヴェンの交響曲第九番から、「歓喜の歌」を含む終楽章全体をクワイアと管弦楽が奏でる。力強くスケールの大きな音楽は、締めくくりの場面や大規模なイベントに合う。",
+   "source": "4dca21f28c7d"
   },
   "classical-beethoven-tempest-3": {
-   "name": "テンペスト — ピアノソナタ第17番作品31-2第3楽章",
-   "description": "ピアノソナタ第17番「テンペスト」作品31-2―第3楽章。編成：ピアノ。原資料の楽章・曲全体（全400小節中の通し番号1-400）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 6360575；Beethoven - Sonata Op. 31 No. 17 - 3rd Movement - Tempest；原アーカイブmxl/4/16/QmeDASLRDvYVeroFT8dJHMQJMGCDgzy9DRSem6y6M8jSrT.mxl；原資料の全400小節中の通し番号1-400（CC0）。",
-   "source": "8204ae05fe79",
-   "nameSource": "9278d5aba565"
+   "name": "テンペスト — ピアノソナタ第17番、作品31-2、第3楽章",
+   "description": "ニ短調のピアノソナタの第三楽章は、流れるような3/8拍子で進む。物思いを誘う曲調は、アニメーションの一場面や勉強中のBGMに合う。",
+   "source": "5b3c9d961074"
   },
   "classical-beethoven-violin-concerto": {
-   "name": "ヴァイオリン協奏曲作品61 — 第1楽章",
-   "description": "ヴァイオリン協奏曲作品61―第1楽章。編成：ヴァイオリン、管弦楽。第1楽章アレグロ・マ・ノン・トロッポ。出典：PDMX個別楽譜4062681（CC0）。",
-   "source": "cab419a43a65",
-   "nameSource": "ec43a60d2f51"
+   "name": "バイオリン協奏曲、作品61、第1楽章",
+   "description": "明るいニ長調の協奏曲の一楽章を、独奏バイオリンを主役に、管弦楽とクワイアを伴う編成で奏でる。流れるようなテンポが、長めのスライドショーやイベントに合う。",
+   "source": "c255ac747d58"
   },
   "classical-beethoven-waldstein-1": {
-   "name": "ワルトシュタイン — ピアノソナタ第21番作品53第1楽章",
-   "description": "ピアノソナタ第21番「ワルトシュタイン」作品53―第1楽章。編成：ピアノ。原資料の楽章・曲全体（全881小節中の通し番号1-309）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5185876；Piano Sonata No.21 (L.v.Beethoven Op.53)；原アーカイブmxl/13/11/QmVb9T1n9B6A1FYZhFUV72GicGkZm4JN4d7Fq7fiKWpHUS.mxl；原資料の全881小節中の通し番号1-309（CC0）。",
-   "source": "5a6feee10e72",
-   "nameSource": "4b3118b47b82"
+   "name": "ワルトシュタイン — ピアノソナタ第21番、作品53、第1楽章",
+   "description": "ソナタの冒頭楽章で、ピアノ独奏がきびきびとした速さで突き進む。ハ長調の明るいエネルギーが、軽快な予告編や展開の速いゲームに合う。",
+   "source": "9cd311373bd1"
   },
   "classical-bizet-carmen-habanera": {
    "name": "ハバネラ — カルメン",
-   "description": "カルメン―ハバネラ。編成：歌、管弦楽。原資料の楽章・曲全体（全120小節中の通し番号1-120）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 1832781；Habanera；原アーカイブmxl/17/20/QmZFxSv65McvcJmNtoihmwwUecvZSwyaPkxT6TPckLgiPP.mxl；原資料の全120小節中の通し番号1-120（パブリックドメイン）。",
-   "source": "4d438326b4a8",
-   "nameSource": "3e6356dae294"
+   "description": "クワイアと管弦楽によるニ短調のハバネラが、二拍子で優しく揺れる。ゆったりした舞曲のリズムが、物思いを誘う動画や広告に合う。",
+   "source": "05410dceeeb1"
   },
   "classical-borodin-nocturne": {
-   "name": "ノクターン — 弦楽四重奏曲第2番第3楽章",
-   "description": "弦楽四重奏曲第2番―第3楽章ノクターン。編成：ヴァイオリン2挺、ヴィオラ、チェロ。第3楽章ノクターン。出典：scores/Borodin,_Alexander/String_Quartet_No.2/sq10675759.mxl（CC0）。",
-   "source": "75124a61d863",
-   "nameSource": "4773cd467299"
+   "name": "夜想曲 — 弦楽四重奏曲第2番、第3楽章",
+   "description": "弦楽四重奏曲の夜想曲を、二挺のバイオリン、ヴィオラ、チェロが穏やかな速さで奏でる。イ長調の明るい響きとゆっくり揺れる三拍子が、スライドショーや静かなイベントに合う。",
+   "source": "532abe3bbfe0"
   },
   "classical-brahms-hungarian-dance-5": {
-   "name": "ハンガリー舞曲第5番WoO 1",
-   "description": "ハンガリー舞曲集WoO 1―第5番（原曲のピアノ連弾版）。編成：ピアノ4手連弾。原資料の楽章・曲全体（全110小節中の通し番号1-110）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 4712421；Hungarian Dance No. 5 in F minor；原アーカイブmxl/5/34/QmfNdH4KtqmK36J8E3oQ6n38Y12apY6bmgaYUC3QDwfXgs.mxl；原資料の全110小節中の通し番号1-110（CC0）。",
-   "source": "5f54d1d093b1",
-   "nameSource": "82d7d5aae2e4"
+   "name": "ハンガリー舞曲第5番、WoO1",
+   "description": "嬰ヘ短調のハンガリー舞曲を、二人が一台のピアノで連弾する。きびきびした二拍子が、短いアニメーションや広告に生き生きとした動きを添える。",
+   "source": "acced37d4346"
   },
   "classical-brahms-intermezzo-op118-2": {
-   "name": "間奏曲イ長調作品118-2",
-   "description": "間奏曲イ長調作品118-2。編成：ピアノ。該当曲全体を収録。出典：N. Simrock, 1892；Mutopia Mutopia-2013/03/23-535；ピアノ（パブリックドメイン）。",
-   "source": "190c4ddadb08",
-   "nameSource": "7452c3c77ed3"
+   "name": "間奏曲イ長調、作品118-2",
+   "description": "イ長調のピアノの間奏曲が、ゆったりとした三拍子に乗って優しく揺れる。明るく流れるような曲調が、勉強やスライドのBGMに自然になじむ。",
+   "source": "f79c31d14908"
   },
   "classical-brahms-lullaby": {
    "name": "子守歌 — 作品49-4",
-   "description": "子守歌作品49-4。編成：歌、ピアノ。原資料の全19小節中、通し番号1-19を収録し、採用した小節XMLに変更がないことを確認。出典：OpenScore Lieder；scores/Brahms,_Johannes/5_Lieder,_Op.49/4_Wiegenlied/lc5701612.mxl；原資料の全19小節中の通し番号1-19（CC0）。",
-   "source": "84f3f645d387",
-   "nameSource": "2154911b9586"
+   "description": "変ホ長調の子守歌を、クワイアとピアノが温かくゆったりと奏でる。穏やかに揺れる三拍子が、おやすみ前の動画や静かな子ども向けアニメーションに合う。",
+   "source": "6c6cca39a974"
   },
   "classical-brahms-symphony-3-3": {
-   "name": "交響曲第3番作品90 — 第3楽章ポコ・アレグレット",
-   "description": "交響曲第3番作品90―第3楽章ポコ・アレグレット。編成：管弦楽。記載の楽章全体を収録し、音符・休符・リズム・テンポのXMLをそのまま保持、CC0の楽譜をCC-BY-SAの分析と分離するため、歌詞と譜表上の文字をすべて除外。出典：OpenScore Orchestra / Hauptstimme；Brahms_Op.90_3.mxl；CC0の楽譜層のみを使用し、文字の注釈層を除外（CC0）。",
-   "source": "7406a1eea333",
-   "nameSource": "7c6a17007408"
+   "name": "交響曲第3番、作品90、第3楽章Poco allegretto",
+   "description": "ブラームスの交響曲第三番の第三楽章を、フルート、クラリネット、ホルンと弦楽器が奏でる。揺れるような3/8拍子と内省的なハ短調の響きが、動画のラストシーンに合う。",
+   "source": "cc89701dc19e"
   },
   "classical-brahms-waltz-op39-15": {
-   "name": "ワルツ作品39-15",
-   "description": "16のワルツ作品39―第15番。編成：ピアノ4手連弾。原PDFの21ページ（セコンド）と22ページ（プリモ）の、それぞれ上部4段にある第15番全体を収録、Popplerで全ページを3600pxで描画し、楽章全体をy0–55.5%でピクセル切り抜き、第16番は除外し、単一パートのOMRファイルを小節数の一致を確認してから無修正のまま結合、XML解析後も生の音符XMLをバイト単位で保持。出典：IMSLP147080；Breitkopf&Härtel 1926–27 J.B.46、Mandyczewski校訂（1929年没）；原曲の4手版、第15番全体（パブリックドメイン）。",
-   "source": "f1b1b82b266b",
-   "nameSource": "321cf7426177"
+   "name": "愛のワルツ — ワルツ、作品39-15",
+   "description": "ピアノ連弾のための明るいイ長調のワルツで、ゆったりと弾む三拍子が短いスライドショーや集まりに合う。",
+   "source": "a824e0591a8b"
   },
   "classical-burgmuller-arabesque": {
    "name": "アラベスク — 作品100-2",
-   "description": "25のやさしい練習曲作品100―第2番アラベスク。編成：ピアノ。第2番アラベスク。出典：PDMX個別楽譜5849868（CC0）。",
-   "source": "066734bb7aec",
-   "nameSource": "759660fb540e"
+   "description": "短いピアノの練習曲で、軽快な二拍子にイ短調の物思わしげな響きが重なる。ゲームの展開の速い場面や短いアニメーションに合う。",
+   "source": "783f0e37bf36"
   },
   "classical-burgmuller-ballade": {
    "name": "バラード — 作品100-15",
-   "description": "25のやさしい練習曲作品100―第15番バラード。編成：ピアノ。第15番バラード。出典：Collection Litolff、19世紀；Mutopia-2013/01/12-227；ピアノ（パブリックドメイン）。",
-   "source": "3df65f171638",
-   "nameSource": "40d21848d544"
+   "description": "ハ短調のピアノのバラードが、軽やかに弾む3/8拍子で進む。思いにふけるような曲調が、ゲームやアニメーション動画の内省的な場面に合う。",
+   "source": "d6d9403d15c9"
   },
   "classical-burgmuller-pastorale": {
    "name": "牧歌 — 作品100-3",
-   "description": "25のやさしい練習曲作品100―第3番牧歌。編成：ピアノ。第3番牧歌。出典：PDMX個別楽譜6403205（CC0）。",
-   "source": "6c927067c1e7",
-   "nameSource": "2ea79e59e2db"
+   "description": "ト長調のピアノ曲「牧歌」を、穏やかに揺れる6/8拍子が貫く。明るくのびやかな運びが、子ども向け動画や静かな勉強の時間に合う。",
+   "source": "abbe58c3e77a"
   },
   "classical-chopin-aeolian-harp": {
-   "name": "エオリアン・ハープ — 練習曲作品25-1",
-   "description": "練習曲「エオリアン・ハープ」作品25-1。編成：ピアノ。該当曲全体を収録。出典：Peters, Herrmann Scholtz, 1900b；Mutopia Mutopia-2013/03/23-489；ピアノ（パブリックドメイン）。",
-   "source": "5563938c28ee",
-   "nameSource": "04097f7009f8"
+   "name": "エオリアン・ハープ — 練習曲、作品25-1",
+   "description": "変イ長調のピアノ独奏の練習曲がほどよい速さで流れ、明るく安定した拍をスライドショーやアニメーションに添える。",
+   "source": "88402d83c9c1"
   },
   "classical-chopin-ballade-1": {
-   "name": "バラード第1番作品23",
-   "description": "バラード第1番作品23。編成：ピアノ。原資料の楽章・曲全体（全262小節中の通し番号1-262）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 2182146；Chopin - Ballade no. 1 in G minor Op. 23；原アーカイブmxl/11/10/QmTAKD3Srv4x1ukkkJQDy5nkbpmP7aQKDbn2GoDdff76Hs.mxl；原資料の全262小節中の通し番号1-262（CC0）。",
-   "source": "bdf068556b9a",
-   "nameSource": "415cb2309b29"
+   "name": "バラード第1番、作品23",
+   "description": "ショパンのト短調のピアノのバラードには、前に進む勢いと内省的な一面がある。九分近い長さがあり、ゲームや動画の長めのシーンを支えられる。",
+   "source": "8a7de8481664"
   },
   "classical-chopin-ballade-3": {
-   "name": "バラード第3番作品47",
-   "description": "バラード第3番作品47。編成：ピアノ。バラード全曲を収録。出典：PDMX個別楽譜1098976（CC0）。",
-   "source": "b39b6a60d300",
-   "nameSource": "2d6dfb2eea3c"
+   "name": "バラード第3番、作品47",
+   "description": "変イ長調のピアノ独奏のバラードが、軽やかに弾む6/8拍子に乗って進む。明るく流れるような動きが、アニメーションや動画のエンドクレジットに合う。",
+   "source": "520b5cc41fb4"
   },
   "classical-chopin-ballade-4": {
-   "name": "バラード第4番作品52",
-   "description": "バラード第4番作品52。編成：ピアノ。バラード全曲を収録。出典：PDMX個別楽譜4216686（CC0）。",
-   "source": "dee13d405de3",
-   "nameSource": "ebd17436c28c"
+   "name": "バラード第4番、作品52",
+   "description": "ピアノ独奏のためのヘ短調のバラードが、ゆったりとした6/8拍子で展開する。十分を超える思索的な音楽が、勉強や内省的な動画に寄り添う。",
+   "source": "9a138fba8171"
   },
   "classical-chopin-black-keys": {
-   "name": "黒鍵 — 練習曲作品10-5",
-   "description": "練習曲「黒鍵」作品10-5。編成：ピアノ。該当曲全体を収録。出典：Peters, Herrmann Scholtz, 1900b；Mutopia Mutopia-2007/02/11-926；ピアノ（パブリックドメイン）。",
-   "source": "6bf6c7c0e4bd",
-   "nameSource": "2e8cf511b664"
+   "name": "黒鍵 — 練習曲、作品10-5",
+   "description": "軽やかで速い二拍子が、変ト長調のピアノの練習曲を弾ませる。明るい音色は、遊び心のあるアニメーションや短い広告に合う。",
+   "source": "e32e38a77d70"
   },
   "classical-chopin-etude-ocean": {
-   "name": "大洋 — 練習曲作品25-12",
-   "description": "練習曲ハ短調作品25-12「大洋」。編成：ピアノ。第12番モルト・アレグロ・コン・フォーコ。出典：PDMX個別楽譜3884596（CC0）。",
-   "source": "3cc68bd5ea7b",
-   "nameSource": "6ad81367263c"
+   "name": "大洋 — 練習曲、作品25-12",
+   "description": "「モルト・アレグロ・コン・フォーコ」と指定されたハ短調のピアノの練習曲が、燃え立つような速さで進む。暗い曲調が、ゲームの予告編に切迫感と内省的な表情を与える。",
+   "source": "6728784c35d5"
   },
   "classical-chopin-etude-waterfall": {
-   "name": "滝 — 練習曲作品10-1",
-   "description": "練習曲ハ長調作品10-1「滝」。編成：ピアノ。第1番アレグロ。出典：PDMX個別楽譜6040694（CC0）。",
-   "source": "77ed86f151b3",
-   "nameSource": "2d28b5a79ce4"
+   "name": "滝 — 練習曲、作品10-1",
+   "description": "明るいハ長調のピアノ独奏の練習曲が毎分176拍で駆け抜け、展開の速いアニメーションやゲームプレイに勢いを与える。",
+   "source": "b43b9c3d778c"
   },
   "classical-chopin-fantasie-impromptu": {
-   "name": "幻想即興曲作品66",
-   "description": "幻想即興曲作品66。編成：ピアノ。該当曲全体を収録。出典：Herrmann Scholtz (1845-1918)；Mutopia Mutopia-2009/09/05-1693；ピアノ（パブリックドメイン）。",
-   "source": "df2691b12f03",
-   "nameSource": "cd8501f7f160"
+   "name": "幻想即興曲、作品66",
+   "description": "ピアノ独奏のための即興曲で、疾走する拍と物思わしげな嬰ハ短調の響きが重なる。動きと内省の両方を伝えたいゲームやアニメーションの場面に合う。",
+   "source": "5ee8dc67706d"
   },
   "classical-chopin-funeral-march": {
-   "name": "葬送行進曲 — ピアノソナタ第2番作品35第3楽章",
-   "description": "ピアノソナタ第2番作品35―第3楽章葬送行進曲。編成：ピアノ。原資料の楽章・曲全体（全85小節中の通し番号1-85）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 4527441；Frederic chopin piano sonata 2 op35 3 funeral march；原アーカイブmxl/6/36/QmNpeCoTD31owiERoqLHH5WkVv6GyJESZ15HrYuhevfJHV.mxl；原資料の全85小節中の通し番号1-85（CC0）。",
-   "source": "1115ad6b2be8",
-   "nameSource": "ea17b320b3df"
+   "name": "葬送行進曲 — ピアノソナタ第2番、作品35、第3楽章",
+   "description": "ショパンのピアノソナタ第二番の第三楽章は、変ロ短調の葬送行進曲。確かな足取りと厳かな曲調が、追悼のイベントや内省的な動画の結びに合う。",
+   "source": "36c63b3343f0"
   },
   "classical-chopin-grande-valse-brillante": {
-   "name": "華麗なる大円舞曲作品18",
-   "description": "華麗なる大円舞曲作品18。編成：ピアノ。原資料の楽章・曲全体（全311小節中の通し番号1-311）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5833250；Grande Valse Brillante Op. 18 Analysis；原アーカイブmxl/9/8/QmR9uamCGLTop6GLTVCsVF9Cp3CNkC4G3HbTVrbWn5YB1S.mxl；原資料の全311小節中の通し番号1-311（CC0）。",
-   "source": "8068391caade",
-   "nameSource": "42aa6d70ce24"
+   "name": "華麗なる大円舞曲、作品18",
+   "description": "変ホ長調のピアノのワルツが、速い三拍子で颯爽と進む。明るい舞曲のリズムが、イベントやアニメーションの場面に祝祭感をもたらす。",
+   "source": "16cf8706f2fd"
   },
   "classical-chopin-heroic-polonaise": {
    "name": "英雄ポロネーズ — 作品53",
-   "description": "英雄ポロネーズ作品53。編成：ピアノ。原資料の楽章・曲全体（全181小節中の通し番号1-181）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 6189746；Polonaise Heroic in A flat Major；原アーカイブmxl/7/54/QmPy4hMrAEkCY9X6LaR7EKn4PhhccY5Va2XchRnTEGQpc3.mxl；原資料の全181小節中の通し番号1-181（CC0）。",
-   "source": "d1518790f8b7",
-   "nameSource": "b433057fb4ff"
+   "description": "ピアノ独奏のための堂々とした変イ長調のポロネーズで、流れるような三拍子が式典の入場やイベントのスライドショーに合う。",
+   "source": "27361550d6e4"
   },
   "classical-chopin-minute-waltz": {
-   "name": "小犬のワルツ作品64-1",
-   "description": "小犬のワルツ作品64-1。編成：ピアノ。該当曲全体を収録。出典：Edition Peters；Mutopia Mutopia-2015/01/17-483；ピアノ；変換：上流のMIDIスコアがすでにapplyMusic #unfold-repeatsを使用しているため、元のMIDIを保持（パブリックドメイン）。",
-   "source": "1fc37cd3b669",
-   "nameSource": "a24e2075238e"
+   "name": "小犬のワルツ、作品64-1",
+   "description": "一分半の間、旋風のように駆ける変ニ長調のピアノのワルツで、子ども向けアニメーションや遊び心のある広告に明るい舞曲のリズムを添える。",
+   "source": "31312a687d1a"
   },
   "classical-chopin-nocturne-15-2": {
-   "name": "ノクターン嬰ヘ長調作品15-2",
-   "description": "ノクターン嬰ヘ長調作品15-2。編成：ピアノ。第2番ラルゲット。出典：PDMX個別楽譜6047021（CC0）。",
-   "source": "3f453a6f0ba9",
-   "nameSource": "c3bfbe28faae"
+   "name": "夜想曲嬰ヘ長調、作品15-2",
+   "description": "嬰ヘ長調のピアノの夜想曲が、ゆっくりとした二拍子で進む。穏やかなテンポと明るい音色は、スライドを使った発表でも話し手の声を邪魔しない。",
+   "source": "a3bc13e10fa4"
   },
   "classical-chopin-nocturne-27-2": {
-   "name": "ノクターン変ニ長調作品27-2",
-   "description": "ノクターン変ニ長調作品27-2。編成：ピアノ。第2番レント・ソステヌート。出典：PDMX個別楽譜4910730（CC0）。",
-   "source": "283e09374fb9",
-   "nameSource": "db9197a0aafb"
+   "name": "夜想曲変ニ長調、作品27-2",
+   "description": "変ニ長調のピアノの夜想曲が6/8拍子でゆっくりと揺れ、くつろいだ雰囲気をつくる。落ち着いた明るい響きは、集まりや勉強の時間の優しいBGMになる。",
+   "source": "797756ac87a6"
   },
   "classical-chopin-nocturne-72-1": {
-   "name": "ノクターンホ短調作品72-1",
-   "description": "ノクターンホ短調作品72-1。編成：ピアノ。ノクターン全曲を収録。出典：PDMX個別楽譜5037212（CC0）。",
-   "source": "35d56d4a67a4",
-   "nameSource": "6038e807189a"
+   "name": "夜想曲ホ短調、作品72-1",
+   "description": "ピアノ独奏のための静かなホ短調の夜想曲で、ゆったりと刻まれる四拍子が夜更けの勉強や動画のラストシーンに合う。",
+   "source": "782f8fd45cee"
   },
   "classical-chopin-nocturne-op48-1": {
-   "name": "ノクターンハ短調作品48-1",
-   "description": "ノクターンハ短調作品48-1。編成：ピアノ。原資料の楽章・曲全体（全77小節中の通し番号1-77）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 1978851；Chopin Nocturne in C Minor (piano solo)；原アーカイブmxl/10/57/QmSZFKxakgyQWpRDACiPuLP3h3RKsVYRSFZQfeUwmrcCef.mxl；原資料の全77小節中の通し番号1-77（CC0）。",
-   "source": "cf3c8d562cc2",
-   "nameSource": "c0bab941073a"
+   "name": "夜想曲ハ短調、作品48-1",
+   "description": "ハ短調のピアノの夜想曲が、五分近くかけてゆっくりと展開する。ゆったりとした拍が、ゲームの静かな場面や思索的な予告編で、聴く人に思いを巡らす時間を与える。",
+   "source": "e05fe2b25a35"
   },
   "classical-chopin-nocturne-op9-1": {
-   "name": "ノクターン変ロ短調作品9-1",
-   "description": "ノクターン変ロ短調作品9-1。編成：ピアノ。原資料の楽章・曲全体（全86小節中の通し番号1-86）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 3705461；Nocturne (F.Chopin Op.9. No.1)；原アーカイブmxl/1/3/Qmb4mZdUo5xKRvq6GdCM9c3WRqi5txGt6CjzeyNRsfDXHh.mxl；原資料の全86小節中の通し番号1-86（CC0）。",
-   "source": "9e3e75f7361e",
-   "nameSource": "d980eb9601b0"
+   "name": "夜想曲変ロ短調、作品9-1",
+   "description": "ピアノ独奏のための変ロ短調の夜想曲が、6/4拍子で大きく揺れる。流れるようなテンポと内省的な雰囲気が、スライドショーや静かな勉強のひとときに合う。",
+   "source": "e5649e1d74a2"
   },
   "classical-chopin-nocturne-op9-2": {
-   "name": "ノクターン変ホ長調作品9-2",
-   "description": "ノクターン変ホ長調作品9-2。編成：ピアノ。原資料の楽章・曲全体（全35小節中の通し番号1-35）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 2208476；Nocturne No. 2 Opus 9 (Chopin)；原アーカイブmxl/3/4/Qmd5ipEVB79GcLu47C1xmjg69dBwXjffA4YPFCe3oHLKyc.mxl；原資料の全35小節中の通し番号1-35（パブリックドメイン）。",
-   "source": "fc6f20137d77",
-   "nameSource": "29a21b1f51d8"
+   "name": "夜想曲変ホ長調、作品9-2",
+   "description": "変ホ長調のピアノの夜想曲が、12/8拍子に乗って優しく揺れる。ゆったりしたテンポと明るい音色が、勉強や夜のスライドショーの落ち着いたBGMになる。",
+   "source": "e705c1df447e"
   },
   "classical-chopin-nocturne-posth-csharp": {
-   "name": "ノクターン嬰ハ短調B. 49（レント・コン・グラン・エスプレッシオーネ）",
-   "description": "ノクターン嬰ハ短調B. 49（レント・コン・グラン・エスプレッシオーネ）。編成：ピアノ。原資料の楽章・曲全体（全65小節中の通し番号1-65）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5615774；Nocturne No.20 in C-Sharp minor B.49；原アーカイブmxl/4/48/QmevtbMwT7dND1tbJCW3WPcHBN14SLcug26pNEUkUkyANp.mxl；原資料の全65小節中の通し番号1-65（CC0）。",
-   "source": "93da217a64d3",
-   "nameSource": "ee03ccddfedf"
+   "name": "夜想曲嬰ハ短調、B.49（Lento con gran espressione）",
+   "description": "ピアノ独奏のための嬰ハ短調の夜想曲で、ゆっくりと表情豊かに奏でられる。静かな四拍子が、動画の結びに思いを巡らす余韻を残す。",
+   "source": "ed4943dfcc37"
   },
   "classical-chopin-prelude-20": {
-   "name": "前奏曲ハ短調作品28-20",
-   "description": "前奏曲ハ短調作品28-20。編成：ピアノ。第20番ラルゴ。出典：PDMX個別楽譜1098156（CC0）。",
-   "source": "6c0a377c5830",
-   "nameSource": "328b62163778"
+   "name": "前奏曲ハ短調、作品28-20",
+   "description": "毎分わずか40拍で進む短いハ短調のピアノの前奏曲は、ゆったりと物思いにふけるような趣があり、動画の静かな結びに合う。",
+   "source": "9c2e9040235e"
   },
   "classical-chopin-prelude-6": {
-   "name": "前奏曲ロ短調作品28-6",
-   "description": "前奏曲ロ短調作品28-6。編成：ピアノ。第6番レント・アッサイ。出典：Edition Peters；Mutopia-2015/01/17-469；ピアノ（パブリックドメイン）。",
-   "source": "d89fcc8f1da0",
-   "nameSource": "c0302cb5c4c7"
+   "name": "前奏曲ロ短調、作品28-6",
+   "description": "ロ短調のピアノの前奏曲を、ゆっくり刻む三拍子が優しく揺らす。物思いにふけるゲームの場面や、静かに勉強したいひとときに合う。",
+   "source": "d69a95aac383"
   },
   "classical-chopin-prelude-7": {
-   "name": "前奏曲イ長調作品28-7",
-   "description": "前奏曲イ長調作品28-7。編成：ピアノ。第7番アンダンティーノ。出典：PDMX個別楽譜6264321；イ長調の原曲の楽譜全体（CC0）。",
-   "source": "4a0820d735b4",
-   "nameSource": "b1fb6a026d3b"
+   "name": "前奏曲イ長調、作品28-7",
+   "description": "明るいイ長調のピアノの前奏曲が、三拍子に乗ってのびやかに揺れる。三十秒余りの小品で、短いスライドショーや動画の締めくくりに合う。",
+   "source": "d1fe1ef04e93"
   },
   "classical-chopin-prelude-e-minor": {
-   "name": "前奏曲ホ短調作品28-4",
-   "description": "前奏曲ホ短調作品28-4。編成：ピアノ。該当曲全体を収録。出典：Peters, 1879；Mutopia Mutopia-2016/10/28-468；ピアノ（パブリックドメイン）。",
-   "source": "987e60b6ce0d",
-   "nameSource": "6bc2870d954c"
+   "name": "前奏曲ホ短調、作品28-4",
+   "description": "ピアノ独奏のためのホ短調の前奏曲がゆっくりとした二拍子で進み、内省的な曲調がポッドキャストの締めくくりの言葉に寄り添う。",
+   "source": "5b7ebfe8590a"
   },
   "classical-chopin-raindrop": {
-   "name": "雨だれ — 前奏曲作品28-15",
-   "description": "前奏曲「雨だれ」作品28-15。編成：ピアノ。該当曲全体を収録。出典：Edition Peters；Mutopia Mutopia-2015/01/16-471；ピアノ（パブリックドメイン）。",
-   "source": "5c12329b9b4a",
-   "nameSource": "948f5c83bc96"
+   "name": "雨だれ — 前奏曲、作品28-15",
+   "description": "変ニ長調のピアノの前奏曲が、ゆったりとした四拍子で流れる。四分を超える明るい音楽で、勉強やスライドのBGMに向く。",
+   "source": "f094804f6e49"
   },
   "classical-chopin-revolutionary": {
-   "name": "革命 — 練習曲作品10-12",
-   "description": "練習曲「革命」作品10-12。編成：ピアノ。該当曲全体を収録。出典：Peters, Herrmann Scholtz, 1900b；Mutopia Mutopia-2018/05/15-743；ピアノ（パブリックドメイン）。",
-   "source": "1cd59606bc93",
-   "nameSource": "a22c21475438"
+   "name": "革命 — 練習曲、作品10-12",
+   "description": "ピアノ独奏のためのハ短調の練習曲を、速い四拍子が駆り立てる。エネルギッシュで真剣な曲調は、ゲームの一場面や劇的な予告編に合う。",
+   "source": "92fffc77b9f7"
   },
   "classical-chopin-scherzo-2": {
-   "name": "スケルツォ第2番作品31",
-   "description": "スケルツォ第2番作品31。編成：ピアノ。スケルツォ全曲を収録。出典：PDMX個別楽譜3989841（CC0）。",
-   "source": "c57867322c08",
-   "nameSource": "b9796453e0de"
+   "name": "スケルツォ第2番、作品31",
+   "description": "変ロ短調のピアノのスケルツォが、速い三拍子に乗って一気に進む。八分半の長さがあり、ゲームの内省的な場面を長く支えられる。",
+   "source": "6a4e00316622"
   },
   "classical-chopin-tristesse": {
-   "name": "別れの曲 — 練習曲作品10-3",
-   "description": "練習曲「別れの曲」作品10-3。編成：ピアノ。原資料の楽章・曲全体（全78小節中の通し番号1-78）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 6075555；Frédéric Chopin: Étude in E major Op.10 No.3 Tristesse；原アーカイブmxl/16/25/QmYiTeBkrGxGFdPLnMQHeZev6pE2VpEH7zuqDXerHEviv7.mxl；原資料の全78小節中の通し番号1-78（CC0）。",
-   "source": "5a725d653e15",
-   "nameSource": "6af875a6d356"
+   "name": "別れの曲 — 練習曲、作品10-3",
+   "description": "ホ長調のピアノの練習曲が、きわめてゆっくりとした二拍子で進む。落ち着いた明るい響きが、スライドショーや動画の優しいアウトロに合う。",
+   "source": "7dd191485c4b"
   },
   "classical-chopin-waltz-69-2": {
-   "name": "ワルツロ短調作品69-2",
-   "description": "ワルツロ短調作品69-2。編成：ピアノ。第2番モデラート。出典：PDMX個別楽譜1652096（CC0）。",
-   "source": "cd816baac94b",
-   "nameSource": "5c9971f3c3ed"
+   "name": "ワルツロ短調、作品69-2",
+   "description": "ロ短調のピアノのワルツを、生き生きとした舞曲のリズムが貫く。物思いを誘う曲調は、動画のエンドクレジットに合う。",
+   "source": "3d1a3acac7eb"
   },
   "classical-chopin-waltz-aminor": {
-   "name": "ワルツイ短調B. 150",
-   "description": "ワルツイ短調B. 150。編成：ピアノ。原資料の楽章・曲全体（全57小節中の通し番号1-57）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5551642；Waltz A Minor (W/Live Recording) Opus Posth. B. 150 - F.F. Chopin；原アーカイブmxl/3/29/QmdKexEC1RtbrJmgpxrcWmFau7mp4q3EqCBHfB7KRVfNH9.mxl；原資料の全57小節中の通し番号1-57（CC0）。",
-   "source": "72042ffa34ab",
-   "nameSource": "0b3fa81eb4ce"
+   "name": "ワルツイ短調、B.150",
+   "description": "イ短調のピアノのワルツが、物思いにふけるような雰囲気でゆったりと揺れる。流れるような三拍子が、スライドに優しく寄り添う。",
+   "source": "e325c9aaea75"
   },
   "classical-chopin-waltz-op64-2": {
-   "name": "ワルツ嬰ハ短調作品64-2",
-   "description": "ワルツ嬰ハ短調作品64-2。編成：ピアノ。原資料の楽章・曲全体（全194小節中の通し番号1-194）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 6110150；Waltz in C Minor Op 64 No 2；原アーカイブmxl/10/16/QmSDGxRMt2LhJv5veNu9WtNDKmq86NWPtfp8Pehi4rs2Xt.mxl；原資料の全194小節中の通し番号1-194（CC0）。",
-   "source": "fa7710369503",
-   "nameSource": "73aa06082bc3"
+   "name": "ワルツ嬰ハ短調、作品64-2",
+   "description": "速いテンポでくるくると舞う嬰ハ短調のピアノのワルツに、物思わしげな表情がのぞく。きびきびした三拍子が、アニメーションやゲームの場面に動きを添える。",
+   "source": "15ee6669480c"
   },
   "classical-chopin-winter-wind": {
-   "name": "木枯らし — 練習曲作品25-11",
-   "description": "練習曲「木枯らし」作品25-11。編成：ピアノ。原資料の楽章・曲全体（全96小節中の通し番号1-96）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 6033733；Frédéric Chopin: Étude in A minor Op.25 No.11 Winter Wind；原アーカイブmxl/2/21/QmcgjQVzWTS3bA51emSjoVANNB8B6uCZ6mQMA5qG7jbKWD.mxl；原資料の全96小節中の通し番号1-96（CC0）。",
-   "source": "85c3ded96799",
-   "nameSource": "225fc878ba0d"
+   "name": "木枯らし — 練習曲、作品25-11",
+   "description": "イ短調のピアノの練習曲を、二拍子のリズムが力強く前に押し出す。速いテンポが予告編に勢いを与え、暗めの音色はゲームの内省的な場面に合う。",
+   "source": "69915d899185"
   },
   "classical-clementi-sonatina-36-1": {
-   "name": "ソナチネハ長調作品36-1 — 第1楽章",
-   "description": "ソナチネハ長調作品36-1―第1楽章。編成：ピアノ。第1番、第1楽章アレグロ。出典：PianoXML anthology；楽譜の権利欄とクレジットはPublic Domain、リポジトリには加えてMITライセンスが適用（パブリックドメイン）。",
-   "source": "e696c9b2378e",
-   "nameSource": "fc63eb0d08e0"
+   "name": "ソナチネハ長調、作品36-1、第1楽章",
+   "description": "ハ長調のピアノのソナチネは、明るいAllegroで始まる。速い二拍子が、子ども向けのアニメーションやゲームを生き生きと彩る。",
+   "source": "0b7756cb0a5b"
   },
   "classical-clementi-sonatina-36-2": {
-   "name": "ソナチネト長調作品36-2 — 第1楽章",
-   "description": "ソナチネト長調作品36-2―第1楽章。編成：ピアノ。第2番、第1楽章アレグレット。出典：PianoXML anthology；楽譜の権利欄とクレジットはPublic Domain、リポジトリには加えてMITライセンスが適用（パブリックドメイン）。",
-   "source": "01cce5afea8d",
-   "nameSource": "1dcf421dff3b"
+   "name": "ソナチネト長調、作品36-2、第1楽章",
+   "description": "ト長調のピアノのソナチネが、2/4拍子で軽やかに弾むAllegrettoで始まる。明るく流れるような運びが、子ども向けの動画や授業のスライドショーに合う。",
+   "source": "cde0e4cefd2a"
   },
   "classical-clementi-sonatina-36-3": {
-   "name": "ソナチネハ長調作品36-3 — 第1楽章",
-   "description": "ソナチネハ長調作品36-3―第1楽章。編成：ピアノ。第3番、第1楽章スピリトーソ。出典：PianoXML anthology；楽譜の権利欄とクレジットはPublic Domain、リポジトリには加えてMITライセンスが適用（パブリックドメイン）。",
-   "source": "e9fe2a5ab54b",
-   "nameSource": "1013a1b47228"
+   "name": "ソナチネハ長調、作品36-3、第1楽章",
+   "description": "ハ長調のピアノのソナチネの冒頭楽章はSpiritosoの指定で、ゆったりとした四拍子で進む。明るい曲調が、勉強や子ども向けのゲームに合う。",
+   "source": "f922047712c5"
   },
   "classical-crosby-knapp-assurance": {
-   "name": "つみとがをゆるされ",
-   "description": "つみとがをゆるされ。編成：混声4部（SATB）。賛美歌の原曲全体を収録。出典：www.cyberhymnal.org；Mutopia-2008/01/13-1225；声楽（SATB）（パブリックドメイン）。",
-   "source": "d4355c409ee9",
-   "nameSource": "e4d2e0fdac41"
+   "name": "罪とがをゆるされ",
+   "description": "四声の賛美歌の旋律を、ここではニ長調のピアノで奏でる。優しく揺れる9/8拍子が、集まりやスライドショーに温かくゆったりとした雰囲気を添える。",
+   "source": "cc8b15eda705"
   },
   "classical-czerny-299-1": {
-   "name": "40番練習曲 — 作品299第1番",
-   "description": "40番練習曲作品299―第1番。編成：ピアノ。第1番アレグロ。出典：PDMX個別楽譜5982316（CC0）。",
-   "source": "951902d98b42",
-   "nameSource": "49b7b7509992"
+   "name": "40番練習曲、作品299、第1番",
+   "description": "ツェルニーのピアノ練習曲集の最初の曲は、明るいハ長調のAllegro。流れるような四拍子が、アニメーションや勉強のBGMに合う。",
+   "source": "00bd3aff9eea"
   },
   "classical-debussy-arabesque-1": {
    "name": "アラベスク第1番",
-   "description": "2つのアラベスク―第1番。編成：ピアノ。該当曲全体を収録。出典：Durand et Fils (1904)；Mutopia Mutopia-2011/10/25-1777；ピアノ（パブリックドメイン）。",
-   "source": "0c0d0dbfdd15",
-   "nameSource": "1102b749a4ae"
+   "description": "ドビュッシーがピアノのために書いた二つのアラベスクのうち、最初の曲はホ長調で軽快に進む。明るいエネルギーが、アニメーションの一場面やスライドショーに合う。",
+   "source": "ab979d7c4ef7"
   },
   "classical-debussy-arabesque-2": {
    "name": "アラベスク第2番",
-   "description": "2つのアラベスク―第2番。編成：ピアノ。原資料の楽章・曲全体（全217小節中の通し番号108-217）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5804230；2 Arabesques (C.Debussy)；原アーカイブmxl/9/13/QmRczuVSw9nbQcTGLehCXm2w2cAXYnMjztKHvLpHjQsDDb.mxl；原資料の全217小節中の通し番号108-217（CC0）。",
-   "source": "a630a06e39b4",
-   "nameSource": "4a160b88947f"
+   "description": "ピアノのためのアラベスク第二番はト長調で、きびきびした四拍子が、ゲームの明るい場面や軽快な動画を支える。",
+   "source": "bd9f51ec64dc"
   },
   "classical-debussy-boat": {
-   "name": "小舟にて — 小組曲第1曲",
-   "description": "小組曲―第1曲小舟にて。編成：ピアノ4手連弾。第1曲小舟にて。出典：PDMX個別楽譜5260998；原曲のピアノ連弾の楽章全体（CC0）。",
-   "source": "0a247ce9952d",
-   "nameSource": "78ce897b52da"
+   "name": "小舟にて — 小組曲、第1曲",
+   "description": "ト長調で組曲の幕を開ける一曲を、一台のピアノで連弾する。明るく揺れる6/8拍子が、旅行Vlogや一連のスライドに合う。",
+   "source": "647e6674f06f"
   },
   "classical-debussy-clair-de-lune": {
-   "name": "月の光 — ベルガマスク組曲第3曲",
-   "description": "ベルガマスク組曲―第3曲月の光。編成：ピアノ。該当曲全体を収録。出典：E. Fromont (1905)；Mutopia Mutopia-2010/12/21-1778；ピアノ（パブリックドメイン）。",
-   "source": "58fbcf92022f",
-   "nameSource": "e13aa1e53f05"
+   "name": "月の光 — ベルガマスク組曲、第3曲",
+   "description": "ドビュッシーの組曲の第三曲は、変ニ長調の落ち着いたピアノ曲。ゆっくりと揺れる9/8拍子が、勉強や夜のイベントに優しいBGMを添える。",
+   "source": "fe8711ba77f2"
   },
   "classical-debussy-doctor-gradus": {
-   "name": "グラドゥス・アド・パルナッスム博士 — 子供の領分第1曲",
-   "description": "子供の領分―第1曲グラドゥス・アド・パルナッスム博士。編成：ピアノ。第1曲グラドゥス・アド・パルナッスム博士。出典：PDMX個別楽譜29514（CC0）。",
-   "source": "e56d0998fa9d",
-   "nameSource": "d13f6beef687"
+   "name": "グラドゥス・アド・パルナッスム博士 — 子供の領分、第1曲",
+   "description": "「子供の領分」は、ハ長調のピアノ独奏曲で幕を開ける。明るく流れるような四拍子が、子ども向けのゲームやアニメーション動画に合う。",
+   "source": "7e8c7da91d00"
   },
   "classical-debussy-girl-flaxen-hair": {
-   "name": "亜麻色の髪の乙女 — 前奏曲集第1巻第8曲",
-   "description": "前奏曲集第1巻―第8曲亜麻色の髪の乙女。編成：ピアノ。原資料の楽章・曲全体（全39小節中の通し番号1-39）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5125937；Debussy - La fille aux cheveux de lin；原アーカイブmxl/15/25/QmXiANoF15wqxY1T8hka5xUpgtC7ZNWWHciJ5qJe9mEgXf.mxl；原資料の全39小節中の通し番号1-39（CC0）。",
-   "source": "66685f07ad17",
-   "nameSource": "c58b94d6fd80"
+   "name": "亜麻色の髪の乙女 — 前奏曲集第1巻、第8曲",
+   "description": "ピアノ独奏の前奏曲が、三拍子に乗って優しく揺れる。ゆっくりしたテンポと明るい変ト長調の響きが、勉強や瞑想の落ち着いたBGMになる。",
+   "source": "4525e84c24e5"
   },
   "classical-debussy-little-shepherd": {
-   "name": "小さな羊飼い — 子供の領分第5曲",
-   "description": "子供の領分―第5曲小さな羊飼い。編成：ピアノ。第5曲小さな羊飼い。出典：PDMX個別楽譜29517（CC0）。",
-   "source": "25c872496622",
-   "nameSource": "854408b9c1b6"
+   "name": "小さな羊飼い — 子供の領分、第5曲",
+   "description": "「子供の領分」の明るいイ長調の一曲を、ピアノが毎分40拍でゆったりと奏でる。子ども向けゲームやアニメーションの静かな場面に合う。",
+   "source": "4e919a4c4603"
   },
   "classical-debussy-reverie": {
-   "name": "夢想L. 68",
-   "description": "夢想L. 68。編成：ピアノ。原資料の楽章・曲全体（全101小節中の通し番号1-101）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 2749626；Debussy Rêverie (Piano solo)；原アーカイブmxl/4/8/Qme9Mjr7ESP67pjnBHjfiXJhnvXeZUYucorTLQnwsNmNCP.mxl；原資料の全101小節中の通し番号1-101（CC0）。",
-   "source": "b6f73d034d6d",
-   "nameSource": "a43314d38257"
+   "name": "夢、L.68",
+   "description": "夢想を音にしたようなヘ長調のピアノ独奏曲が、ゆったりとした四拍子で流れる。スライドショーや勉強の時間に明るいBGMを添える。",
+   "source": "fb352933a66c"
   },
   "classical-debussy-sunken-cathedral": {
-   "name": "沈める寺 — 前奏曲集第1巻第10曲",
-   "description": "前奏曲集第1巻―第10曲沈める寺。編成：ピアノ。第10曲沈める寺。出典：PDMX個別楽譜6305197（CC0）。",
-   "source": "7885238e24d2",
-   "nameSource": "51af4c415d21"
+   "name": "沈める寺 — 前奏曲集第1巻、第10曲",
+   "description": "ハ長調のピアノの前奏曲が、大きく拍を取る6/4拍子で流れていく。六分近い長さがあり、アニメーションの長い場面や一連のスライドを支える。",
+   "source": "f208ec5ccc8c"
   },
   "classical-delibes-flower-duet": {
    "name": "花の二重唱 — ラクメ",
-   "description": "ラクメ―花の二重唱。編成：2声、管弦楽。原資料の楽章・曲全体（全111小節中の通し番号1-111）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5642661；Viens Mallika...Sous le dôme épais (Flower Duet from Lakmé)；原アーカイブmxl/10/5/QmS6VgzDPx1RhuMczfn2UAkbdb4mTpMT7x9FhzYU4ydcny.mxl；原資料の全111小節中の通し番号1-111（CC0）。",
-   "source": "e2407cc8c666",
-   "nameSource": "1dedbac8b9c9"
+   "description": "「ラクメ」の二重唱を、フルート、クラリネット、ホルンと弦楽器が器楽曲として奏でる。穏やかなテンポとロ長調の明るい響きが、レセプションや動画のモンタージュに合う。",
+   "source": "7155e0bf2d63"
   },
   "classical-delibes-sylvia-pizzicati": {
    "name": "ピッツィカート — シルヴィア",
-   "description": "シルヴィア―ピッツィカート（舞踊変奏曲）。編成：管弦楽。第3幕第20曲舞踊変奏曲（ピッツィカート）全体を収録。出典：PDMX個別楽譜6291139（CC0）。",
-   "source": "2786227351a5",
-   "nameSource": "3c5e38c76fed"
+   "description": "弦をはじく音が、管弦楽の舞曲に軽やかな足取りを与える。ゆったりしたテンポと変ホ長調の明るい曲調が、子ども向けゲームやアニメーションに合う。",
+   "source": "b361b1bdd24d"
   },
   "classical-dvorak-american-1": {
-   "name": "アメリカ — 弦楽四重奏曲第12番作品96第1楽章",
-   "description": "弦楽四重奏曲「アメリカ」作品96―第1楽章。編成：弦楽四重奏。原資料の全853小節中、通し番号1-178を収録し、採用した小節XMLに変更がないことを確認。出典：OpenScore StringQuartets；scores/Dvořák,_Antonín/String_Quartet_No.12,_Op.96_(“American”)/sq8885439.mxl；原資料の全853小節中の通し番号1-178（CC0）。",
-   "source": "add61ac95e40",
-   "nameSource": "1c72b037bab1"
+   "name": "アメリカ — 弦楽四重奏曲第12番、作品96、第1楽章",
+   "description": "二挺のバイオリン、ヴィオラ、チェロが、ヘ長調の四重奏曲の冒頭を明るく流れるように奏でる。八分を超える長さがあり、Vlogや勉強のBGMに向く。",
+   "source": "06e2127fc9ef"
   },
   "classical-dvorak-mother-taught": {
-   "name": "我が母の教え給いし歌 — ジプシー歌曲集作品55第4曲",
-   "description": "ジプシー歌曲集作品55―第4曲我が母の教え給いし歌。編成：歌、ピアノ。第4曲我が母の教え給いし歌。出典：The University Society, 1904；Mutopia-2006/12/18-584；歌とピアノ（パブリックドメイン）。",
-   "source": "2bd25279f3a6",
-   "nameSource": "df5179d66154"
+   "name": "わが母の教えたまいし歌 — ジプシー歌曲集、作品55、第4曲",
+   "description": "ドヴォルザークのニ長調の歌曲を、軽やかに揺れる6/8拍子に乗せてピアノ独奏で奏でる。明るく流れるような曲調が、エンドクレジットや写真のスライドショーに合う。",
+   "source": "2fc8722d8385"
   },
   "classical-dvorak-new-world-2": {
-   "name": "新世界より — 交響曲第9番作品95第2楽章ラルゴ",
-   "description": "交響曲第9番「新世界より」作品95―第2楽章ラルゴ。編成：管弦楽。原資料の楽章・曲全体（全127小節中の通し番号1-127）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 1509871；Symphony 9 in E minor Op. 95 From the New World Movement 2 (Antonin Dvorak)；原アーカイブmxl/7/24/QmPHP97a7i9e2GnRnZGrr4paPXL7K7stXMP1UBuwKK1svs.mxl；原資料の全127小節中の通し番号1-127（パブリックドメイン）。",
-   "source": "07d4e61c8707",
-   "nameSource": "19870c5ef335"
+   "name": "新世界より — 交響曲第9番、作品95、第2楽章Largo",
+   "description": "管弦楽のLargoが変ニ長調でゆっくりと展開し、木管楽器、金管楽器、ティンパニ、弦楽器が響き合う。落ち着いたテンポは、動画の内省的な場面やイベントのスライドショーを支える。",
+   "source": "aa47c9663fb0"
   },
   "classical-dykes-eternal-father": {
-   "name": "父なるみ神はいとつよきみ神（MELITA）",
-   "description": "父なるみ神はいとつよきみ神（MELITA）。編成：混声4部（SATB）、オルガン。賛美歌の原曲全体を収録。出典：www.cyberhymnal.org；Mutopia-2008/01/13-1260；声楽（SATB）（パブリックドメイン）。",
-   "source": "e158741852fe",
-   "nameSource": "02cdf42d8a11"
+   "name": "父なるみ神は（MELITA）",
+   "description": "賛美歌の旋律「メリータ」を、ピアノがハ長調で一秒に一拍の速さで奏でる。落ち着いた一定の拍が、動画を穏やかに締めくくる。",
+   "source": "4169a4a1afa3"
   },
   "classical-dykes-holy-holy": {
    "name": "聖なる聖なる聖なるかな（NICAEA）",
-   "description": "聖なる聖なる聖なるかな（NICAEA）。編成：混声4部（SATB）、オルガン。賛美歌の原曲全体を収録。出典：www.cyberhymnal.org；Mutopia-2008/02/19-1284；声楽（SATB）（パブリックドメイン）。",
-   "source": "4dc609194026",
-   "nameSource": "f59aa8c4cbe4"
+   "description": "賛美歌の旋律「ニケア」を、ここではピアノ独奏で奏でる。ゆっくりした四拍子と澄んだニ長調の響きが、礼拝のスライドに静かに寄り添う。",
+   "source": "26ac8f63cac5"
   },
   "classical-elgar-salut-amour": {
-   "name": "愛の挨拶 作品12",
-   "description": "愛の挨拶作品12（原曲はヴァイオリンとピアノ）―ピアノ版（Edward Elgar、Schott B.2042、1901年のスキャン／1899年の目録記載）。編成：ヴァイオリン、ピアノ。原資料の該当区間全体（全100小節中の通し番号1-100）を収録し、採用した音符XMLは変更せず、引き継ぐ属性は区間の境界にのみコピー。出典：ピアノ版（Edward Elgar、Schott B.2042、1901年のスキャン／1899年の目録記載）；PDMX v9 / MuseScore 5008111；Salut d'amour Edward Elgar Love's Greeting；アーカイブmxl/6/34/QmNNEw95ndQ6v6hcAffQnp1pNB4WwjCn3u9qtsxXREG8DZ.mxl；原資料の全100小節中の通し番号1-100（CC0）。",
-   "source": "7397e4adcc57",
-   "nameSource": "52fb76d576b1"
+   "name": "愛の挨拶、作品12",
+   "description": "エルガーのバイオリンとピアノのための曲をピアノ独奏で奏で、二拍子が優しく揺れる。ホ長調の温かな響きが、レセプションやスライドショーに合う。",
+   "source": "25b6ee0e637e"
   },
   "classical-elvey-crown-him": {
    "name": "小羊をばほめたたうる（DIADEMATA）",
-   "description": "小羊をばほめたたうる（DIADEMATA）。編成：混声4部（SATB）、オルガン。賛美歌の原曲全体を収録。出典：Book of Common Praise、1908年、第367番；Mutopia-2005/01/18-524；声楽（SATB）（パブリックドメイン）。",
-   "source": "92ddcb75a0d3",
-   "nameSource": "f66d1110c8b6"
+   "description": "賛美歌の旋律「ディアデマータ」を、ピアノが明るい変ホ長調で軽快に奏でる。四十秒に満たない小品で、イベントや動画を生き生きと締めくくる。",
+   "source": "13734ddf572c"
   },
   "classical-faure-apres-un-reve": {
-   "name": "夢のあとに作品7-1",
-   "description": "夢のあとに作品7-1。編成：歌、ピアノ。原資料の全48小節中、通し番号1-48を収録し、採用した小節XMLに変更がないことを確認。出典：OpenScore Lieder；scores/Fauré,_Gabriel/3_Songs,_Op.7/1_Après_un_rêve/lc6810863.mxl；原資料の全48小節中の通し番号1-48（CC0）。",
-   "source": "144243fda63d",
-   "nameSource": "8210669887b0"
+   "name": "夢のあとに、作品7-1",
+   "description": "フォーレの歌曲を、クワイアとピアノがゆっくりと揺れる3/4拍子で奏でる。ハ短調の内省的な曲調が、ゲームの静かな場面や動画の締めくくりに合う。",
+   "source": "cf2153be552b"
   },
   "classical-faure-pavane": {
-   "name": "パヴァーヌ作品50",
-   "description": "パヴァーヌ作品50。編成：管弦楽。原資料の楽章・曲全体（全105小節中の通し番号1-105）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 1890381；Pavane in F Minor Op. 50；原アーカイブmxl/9/33/QmRnYXiRR7pMMgMom9YrEibvhRK7cVDrYWKRsgo3kKo5qD.mxl；原資料の全105小節中の通し番号1-105（パブリックドメイン）。",
-   "source": "d3ce78b0b1d5",
-   "nameSource": "7c952d823ab2"
+   "name": "パヴァーヌ、作品50",
+   "description": "フルート、クラリネット、ホルンと弦楽器が、嬰ヘ短調の堂々とした管弦楽の舞曲を奏でる。流れるようなテンポが、スライドショーやイベントに内省的な雰囲気をもたらす。",
+   "source": "1dc0794f1651"
   },
   "classical-glinka-ruslan": {
-   "name": "ルスランとリュドミラ序曲",
-   "description": "ルスランとリュドミラ―序曲。編成：管弦楽。序曲。出典：PDMX個別楽譜5744913（CC0）。",
-   "source": "066f19bf4af2",
-   "nameSource": "5300ab73a60e"
+   "name": "「ルスランとリュドミラ」序曲",
+   "description": "ニ長調の管弦楽の序曲を、木管楽器、金管楽器、弦楽器、ティンパニが一気に駆け抜ける。明るい二分の二拍子が、ゲームの予告編やアニメーションの冒頭に弾みをつける。",
+   "source": "0385ff42e8e0"
   },
   "classical-gounod-ave-maria": {
    "name": "アヴェ・マリア（瞑想曲）",
-   "description": "アヴェ・マリア（バッハの最初の前奏曲による瞑想曲）。編成：歌、ピアノ。原資料の楽章・曲全体（全41小節中の通し番号1-41）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 4809685；Ave Maria；原アーカイブmxl/17/49/QmZVhfXtqtjgk9W4G6R83wRyycvtZcGuLi5oo8S83iEfV3.mxl；原資料の全41小節中の通し番号1-41（CC0）。",
-   "source": "89723998d49a",
-   "nameSource": "691151ffdd3e"
+   "description": "バッハの最初の前奏曲をもとにしたグノーの瞑想曲を、チェロとピアノが奏でる。ゆったりした拍とト長調の温かな響きが、静かな集まりやガイド付き瞑想に合う。",
+   "source": "dfe2d493553e"
   },
   "classical-grieg-anitra": {
-   "name": "アニトラの踊り — ペール・ギュント第1組曲作品46第3曲",
-   "description": "ペール・ギュント第1組曲作品46―第3曲アニトラの踊り。編成：管弦楽。MIDIファイルanitrasdance.mid。出典：Kunkel Brothers 1891, 1893, Best National Music Co. 188?；Mutopia Mutopia-2014/02/25-281；弦楽合奏：ヴァイオリン、ヴィオラ、チェロ、コントラバス、トライアングル；MIDIファイルanitrasdance.mid；変換：各スコアの音楽式の先頭に\\unfoldRepeatsを付加、原資料の音符テキストに変更なし（パブリックドメイン）。",
-   "source": "9bea3bc28e5c",
-   "nameSource": "704d142ddde6"
+   "name": "アニトラの踊り — ペール・ギュント第1組曲、作品46、第3曲",
+   "description": "弦楽器とベルが、イ短調の踊りに3/4拍子の軽快な足取りを与える。勢いのなかに内省的な表情を見せる曲調が、アニメーションやゲームの場面に合う。",
+   "source": "737e1f08cca0"
   },
   "classical-grieg-arietta": {
-   "name": "アリエッタ — 抒情小曲集作品12-1",
-   "description": "抒情小曲集作品12-1「アリエッタ」。編成：ピアノ。原資料の楽章・曲全体（全23小節中の通し番号1-23）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5595942；Arietta from Lyric Pieces. Op. 12 No. 1 by Edvard Grieg；原アーカイブmxl/0/42/QmasAcd9tbsewBQFVVbZNZGg35JCV94UF42JFrqCNngLdM.mxl；原資料の全23小節中の通し番号1-23（CC0）。",
-   "source": "75951aff8561",
-   "nameSource": "d178d31d7727"
+   "name": "アリエッタ — 抒情小曲集、作品12-1",
+   "description": "ピアノ独奏のための変ホ長調のアリエッタが、ゆったりとした二拍子で流れる。三十秒足らずで、スライドショーを明るく締めくくる。",
+   "source": "1cdc9e56d906"
   },
   "classical-grieg-ases-death": {
-   "name": "オーセの死 — ペール・ギュント第1組曲作品46第2曲",
-   "description": "ペール・ギュント第1組曲作品46―第2曲オーセの死。編成：弦楽。MIDIファイルaasesdeath.mid。出典：Kunkel Brothers 1891；Mutopia Mutopia-2014/03/24-247；弦楽四重奏：ヴァイオリン、ヴィオラ、チェロ、コントラバス；MIDIファイルaasesdeath.mid（パブリックドメイン）。",
-   "source": "1a0b66df3dee",
-   "nameSource": "b26d61096da3"
+   "name": "オーセの死 — ペール・ギュント第1組曲、作品46、第2曲",
+   "description": "組曲のロ短調の一曲を、バイオリン、ヴィオラ、チェロ、コントラバスがゆっくりと奏でる。沈んだ曲調が、内省的な場面や動画の結びに合う。",
+   "source": "bd9fc7ed90ae"
   },
   "classical-grieg-butterfly": {
-   "name": "蝶々 — 抒情小曲集作品43-1",
-   "description": "抒情小曲集作品43―第1曲蝶々。編成：ピアノ。第1曲蝶々。出典：PDMX個別楽譜5194291（CC0）。",
-   "source": "85c3d7a4f631",
-   "nameSource": "984d1c63bd15"
+   "name": "蝶々 — 抒情小曲集、作品43-1",
+   "description": "グリーグのイ長調のピアノ小品が、すばやくひらひらと舞うように進む。明るいエネルギーが、子ども向けのゲームや短いアニメーションの場面に合う。",
+   "source": "e05f7a428041"
   },
   "classical-grieg-morning": {
-   "name": "朝 — ペール・ギュント第1組曲作品46第1曲",
-   "description": "ペール・ギュント第1組曲作品46―第1曲朝―ピアノ版（Edvard Grieg、G. Schirmer、版番号14300、1900年／著作権1899年、Louis Oesterle校訂［1932年没］）。編成：管弦楽。完成済みの符号化データ全体をバイト単位で変更せず収録し、音符・休符・反復・テンポ・記号の修正なし。出典：NoctaveのCC0符号化データ；ピアノ版（Edvard Grieg、G. Schirmer、版番号14300、1900年／著作権1899年；Louis Oesterle校訂［1932年没］）（CC0）。",
-   "source": "a85cd72ed65d",
-   "nameSource": "cbd12fb542de"
+   "name": "朝 — ペール・ギュント第1組曲、作品46、第1曲",
+   "description": "管弦楽の組曲の冒頭を飾る曲を、軽やかに揺れる6/8拍子に乗せてピアノ独奏で奏でる。ホ長調の明るい曲調が、Vlogやアニメーションの最初のカットに合う。",
+   "source": "931d55d6d218"
   },
   "classical-grieg-mountain-king": {
-   "name": "山の魔王の宮殿にて — ペール・ギュント第1組曲作品46第4曲",
-   "description": "ペール・ギュント第1組曲作品46―第4曲山の魔王の宮殿にて―ピアノ版（Edvard Grieg、作曲者によるピアノ版、Peters 1888、University Society再版1918、1888）。編成：管弦楽。作曲者によるピアノ版の上流MIDI全体を収録し、元のLilyPondとMIDIを変更せず保持、音符・反復・テンポの編集なし。出典：ピアノ版（Edvard Grieg、作曲者によるピアノ版、Peters 1888；University Society再版1918、1888）；Mutopia1888, Public Domain；The University Society 1918, 原資料IMSLP00581；作曲者によるピアノ版（パブリックドメイン）。",
-   "source": "09ffeee50bba",
-   "nameSource": "47bb285c61cd"
+   "name": "山の魔王の宮殿にて — ペール・ギュント第1組曲、作品46、第4曲",
+   "description": "グリーグが「ペール・ギュント」第一組曲の第四曲をピアノ独奏用に編曲している。きびきびした四拍子と暗いロ短調の響きが、ゲームの一場面や予告編に合う。",
+   "source": "9163715c5006"
   },
   "classical-grieg-wedding-troldhaugen": {
-   "name": "トロルハウゲンの婚礼の日 — 抒情小曲集作品65-6",
-   "description": "抒情小曲集作品65-6「トロルドハウゲンの婚礼の日」。編成：ピアノ。原資料MIDI全体を原曲のピアノ編成で収録、Schirmerの1903年版、Oesterleは1932年没で、音符や反復の手修正なし。出典：Schirmer, 1903；Mutopia Mutopia-2006/06/17-781；ピアノ；Louis Oesterle (1854–1932)（パブリックドメイン）。",
-   "source": "e594eb3d0dff",
-   "nameSource": "704a5e05a02f"
+   "name": "トロルドハウゲンの婚礼の日 — 抒情小曲集、作品65-6",
+   "description": "グリーグの「抒情小曲集」の生き生きとしたピアノ曲で、明るいニ長調の響きが弾む四拍子に乗る。祝いの気分に満ちた曲調は、結婚式のスライドショーや披露宴に合う。",
+   "source": "f72a2fca4a24"
   },
   "classical-gruber-silent-night": {
    "name": "きよしこの夜",
-   "description": "きよしこの夜。編成：声楽、ギター。該当曲全体を収録。出典：http://www.mutopiaproject.org/ftp/GruberFX/altenoten.jpg；Mutopia Mutopia-2013/01/06-81；声楽（SA）とギター；変換：各スコアの音楽式の先頭に\\unfoldRepeatsを付加、原資料の音符テキストに変更なし（パブリックドメイン）。",
-   "source": "62b795ff2249",
-   "nameSource": "6fcc95f2a85f"
+   "description": "伝統的な歌をクワイアとナイロン弦ギターが奏で、6/8拍子が優しく揺れる。長さは26秒で、動画のラストカットにすっきり収まる。",
+   "source": "aabd4b77c176"
   },
   "classical-handel-hallelujah": {
-   "name": "ハレルヤ・コーラス — メサイアHWV56",
-   "description": "メサイアHWV 56―ハレルヤ。編成：合唱、管弦楽。ハレルヤ合唱全体を収録、ZIP内のcombined-score.midを無修正で使用し、任意のクラリネット・トロンボーン学習用編曲は原資料combined-score.lyに含まれない。出典：Mutopia459,2015-01-17, combined-score.mid；原曲の混声4部（SATB）合唱と管弦楽；浄書者による原典版の記載なし（パブリックドメイン）。",
-   "source": "5adb71587654",
-   "nameSource": "dfff45df3d99"
+   "name": "ハレルヤ・コーラス — メサイア、HWV56",
+   "description": "「メサイア」のニ長調の合唱を、クワイア、弦楽器、トランペット、ティンパニが明るく豊かに響かせる。きびきびした四拍子が、お祝いのイベントや動画のフィナーレに合う。",
+   "source": "81097a4d882c"
   },
   "classical-handel-largo": {
-   "name": "オンブラ・マイ・フ（ラルゴ） — セルセHWV40",
-   "description": "セルセHWV 40―オンブラ・マイ・フ。編成：歌、弦楽、通奏低音。原資料の楽章・曲全体（全52小節中の通し番号1-52）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 2002091；Aria Ombra mai fu from HWV 40 Xerxes by G. F. Handel；原アーカイブmxl/16/31/QmYmr8jte3jnVBmH9si9HXGvnLYKJHfdzgmbqHRc6DKsdA.mxl；原資料の全52小節中の通し番号1-52（CC0）。",
-   "source": "27398201513b",
-   "nameSource": "9b3514288197"
+   "name": "オンブラ・マイ・フ — セルセ、HWV40",
+   "description": "「セルセ」のヘ長調のアリアを、クワイアと弦楽器がゆったりとした三拍子で奏でる。勉強や瞑想の落ち着いたBGMになる。",
+   "source": "ec765a3d9b74"
   },
   "classical-handel-sarabande": {
-   "name": "サラバンド — 鍵盤組曲ニ短調HWV437",
-   "description": "鍵盤組曲ニ短調HWV 437―サラバンド。編成：チェンバロ。原資料の楽章・曲全体（全48小節中の通し番号1-48）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 94144；SARABAND - Georg Friedrich Händel；原アーカイブmxl/5/10/QmfAAF8YAg35iLTwv88Z81QDJd8J7D5KX6fSeGFHhqCfS7.mxl；原資料の全48小節中の通し番号1-48（CC0）。",
-   "source": "50852610cef7",
-   "nameSource": "f1b4ece6ef82"
+   "name": "サラバンド — 鍵盤組曲ニ短調、HWV437",
+   "description": "ニ短調のサラバンドを、チェンバロ独奏が流れるような三拍子で奏でる。内省的な雰囲気が、ゲームの静かな場面や長時間の勉強に合う。",
+   "source": "20d04f9aeed9"
   },
   "classical-handel-zadok": {
-   "name": "司祭ザドクHWV 258",
-   "description": "司祭ザドクHWV 258。編成：合唱、管弦楽。アンセム全曲を収録。出典：PDMX個別楽譜1248731（CC0）。",
-   "source": "c30908679ba4",
-   "nameSource": "0d9796b1f9ca"
+   "name": "司祭ザドク、HWV258",
+   "description": "クワイアと管弦楽のための流れるようなニ長調のアンセムで、トランペットとティンパニが明るい合唱の響きに厚みを加える。イベントの幕開けや動画のイントロに合う。",
+   "source": "bee687527ed7"
   },
   "classical-haydn-emperor-2": {
-   "name": "皇帝 — 弦楽四重奏曲作品76-3第2楽章",
-   "description": "弦楽四重奏曲「皇帝」作品76-3―第2楽章。編成：弦楽四重奏。原資料の全531小節中、通し番号129-237を収録し、採用した小節XMLに変更がないことを確認。出典：OpenScore StringQuartets；scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III77,_Op.76_No.3/sq20428156.mxl；原資料の全531小節中の通し番号129-237（CC0）。",
-   "source": "97feb0065d85",
-   "nameSource": "d2c40d9d1c0e"
+   "name": "皇帝 — 弦楽四重奏曲、作品76-3、第2楽章",
+   "description": "ハイドンの弦楽四重奏曲「皇帝」の第二楽章では、ト長調の明るい響きがゆったりとした二拍子に乗る。流れるような弦の音色は、スライドショーや勉強のBGMに合う。",
+   "source": "4fd9b322194b"
   },
   "classical-holst-jupiter": {
-   "name": "木星 — 惑星作品32第4曲",
-   "description": "惑星作品32―第4曲木星。編成：管弦楽。原資料の楽章・曲全体（全409小節中の通し番号1-409）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 4837348；ã Gustav Holst - Planets ã 4. Jupiter l The Bringer of Jollity；原アーカイブmxl/4/7/Qme8PzsdjKy1dharMNWMK6pf95g6obt4UNd7TA6GSUhZFC.mxl；原資料の全409小節中の通し番号1-409（CC0）。",
-   "source": "74b7afa1600a",
-   "nameSource": "a6395bd2ea59"
+   "name": "木星 — 惑星、作品32、第4曲",
+   "description": "「惑星」の第四曲では、金管楽器、弦楽器、ハープ、グロッケンシュピールが管弦楽の響きを豊かに彩る。ハ長調の明るい音色と軽快なテンポが、予告編やゲームに勢いを与える。",
+   "source": "61611ae17cea"
   },
   "classical-johnson-dill-pickles": {
    "name": "ディル・ピクルス・ラグ",
-   "description": "ディル・ピクルス・ラグ。編成：ピアノ。ピアノ原曲のラグ全曲を収録。出典：PDMX個別楽譜20932（CC0）。",
-   "source": "221a6efd7db0",
-   "nameSource": "1cc80d9c9136"
+   "description": "ピアノ独奏のための二分ほどのラグで、ト長調の陽気な響きが軽快な二拍子に乗る。軽やかな弾みが、子ども向けアニメーションや遊び心のあるゲームに合う。",
+   "source": "4b50388cd5cb"
   },
   "classical-joplin-easy-winners": {
    "name": "イージー・ウィナーズ",
-   "description": "イージー・ウィナーズ。編成：ピアノ。ピアノ原曲のラグ全曲を収録。出典：初版の複製；Mutopia-2013/01/08-352；ピアノ（パブリックドメイン）。",
-   "source": "01eb29d31f52",
-   "nameSource": "bedc428bc209"
+   "description": "ピアノ独奏のラグが、変イ長調のくつろいだ二拍子に乗ってのんびりと進む。Vlogや勉強の時間に陽気なBGMを添える。",
+   "source": "95f2caa84e8b"
   },
   "classical-joplin-elite": {
    "name": "エリート・シンコペーションズ",
-   "description": "エリート・シンコペーションズ。編成：ピアノ。ピアノ原曲のラグ全曲を収録。出典：John Stark & Son；Mutopia-2008/09/19-1540；ピアノ（パブリックドメイン）。",
-   "source": "4a13065c4f60",
-   "nameSource": "4096622b1f1c"
+   "description": "ヘ長調のピアノのラグは、ゆったりとしたテンポのなかでもシンコペーションで軽やかに弾む。くつろいだ雰囲気のVlogや、陽気なBGMが欲しい広告に合う。",
+   "source": "1cf7ba330c01"
   },
   "classical-joplin-entertainer": {
    "name": "エンターテイナー",
-   "description": "エンターテイナー。編成：ピアノ。原資料の楽章・曲全体（全92小節中の通し番号1-92）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 1341366；The Entertainer；原アーカイブmxl/5/27/QmfJ9kKExnxAoh69DMVttznStQaR5HRBAtqSocxW6u9ncx.mxl；原資料の全92小節中の通し番号1-92（パブリックドメイン）。",
-   "source": "45e91d78092e",
-   "nameSource": "82c5acd2e98e"
+   "description": "ハ長調のピアノ独奏曲が、軽やかに弾む二拍子でのびのびと進む。明るい曲調が、子ども向け動画やアニメーションに合う。",
+   "source": "ec4d1cfc8fb5"
   },
   "classical-joplin-maple-leaf": {
    "name": "メイプル・リーフ・ラグ",
-   "description": "メイプル・リーフ・ラグ。編成：ピアノ。原資料の楽章・曲全体（全85小節中の通し番号1-85）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 145724；Maple Leaf Rag (Scott Joplin)；原アーカイブmxl/8/25/QmQivFenf7PzC4UiXgYbzx3G11yvQaCXWeuwvTDMMpr6Nk.mxl；原資料の全85小節中の通し番号1-85（パブリックドメイン）。",
-   "source": "8a9ad23b05da",
-   "nameSource": "bffdabc0ae7b"
+   "description": "ピアノ独奏のための軽快な変イ長調のラグ。明るく弾む二拍子が、展開の速いアニメーションを支え、ゲームの場面に弾みをつける。",
+   "source": "df4306ff066f"
   },
   "classical-joplin-original": {
    "name": "オリジナル・ラグ",
-   "description": "オリジナル・ラグ。編成：ピアノ。1899年のピアノ譜全体を収録。出典：不明；Mutopia-2013/01/08-345；ピアノ（パブリックドメイン）。",
-   "source": "9927c9b62511",
-   "nameSource": "ccd20c650cf7"
+   "description": "ピアノ独奏のためのくつろいだト長調のラグで、二拍子のリズムがはっきりと聞こえる。陽気な曲調が、VlogのナレーションやイベントのBGMに合う。",
+   "source": "b5addb8e8462"
   },
   "classical-joplin-peacherine": {
    "name": "ピーチェリン・ラグ",
-   "description": "ピーチェリン・ラグ。編成：ピアノ。ピアノ原曲のラグ全曲を収録。出典：初版（1901年）の複製；Mutopia-2007/10/29-335；ピアノ（パブリックドメイン）。",
-   "source": "0af0e81c27ca",
-   "nameSource": "b338ed8645d5"
+   "description": "変ホ長調のピアノのラグが、毎分80拍でのびやかに弾む。明るく流れるようなリズムが、軽いテンポで進むアニメーションやゲームに合う。",
+   "source": "e525d95abf26"
   },
   "classical-joplin-pineapple": {
    "name": "パイナップル・ラグ",
-   "description": "パイナップル・ラグ。編成：ピアノ。ピアノ原曲のラグ全曲を収録。出典：PDMX個別楽譜332671（パブリックドメイン）。",
-   "source": "d71b18a9ec57",
-   "nameSource": "ba260b3b6c0c"
+   "description": "ピアノ独奏のための陽気な変ロ長調のラグが、2/4拍子で規則正しく弾む。三分に少し満たない長さで、アニメーションやイベントの生き生きとしたBGMになる。",
+   "source": "cc350c255912"
   },
   "classical-joplin-solace": {
    "name": "ソラス",
-   "description": "ソラス。編成：ピアノ。ピアノ原曲全体を収録。出典：原手稿（1909）；Mutopia-2015/01/25-482；ピアノ（パブリックドメイン）。",
-   "source": "2d58e26583b2",
-   "nameSource": "08d839c22d62"
+   "description": "優しい二拍子が流れる、ハ長調の落ち着いたピアノ独奏曲。ゆったりとしたテンポと明るい音色が、ポッドキャストの語りやVlogのナレーションを邪魔しない。",
+   "source": "23dacf6cfc82"
   },
   "classical-kuhlau-sonatina-20-1": {
-   "name": "ソナチネハ長調作品20-1 — 第1楽章",
-   "description": "ソナチネハ長調作品20-1―第1楽章。編成：ピアノ。第1番、第1楽章アレグロ。出典：PDMX個別楽譜6091038（CC0）。",
-   "source": "af52d71541db",
-   "nameSource": "f9db03bd9827"
+   "name": "ソナチネハ長調、作品20-1、第1楽章",
+   "description": "ハ長調のピアノのソナチネは、速いAllegroで始まる。明るい響きとエネルギッシュな四拍子が、子ども向けのゲームや展開の速いアニメーションに合う。",
+   "source": "e1894a06c766"
   },
   "classical-liliuokalani-aloha": {
    "name": "アロハ・オエ",
-   "description": "アロハ・オエ。編成：歌、ピアノ。歴史的な歌曲の楽譜全体を収録。出典：scores/Liliuokalani,_Queen_of_the_Hawaiian_Islands/_/Aloha_Oe/lc6650166.mxl（CC0）。",
-   "source": "fae40245a29e",
-   "nameSource": "ec629bcfbb85"
+   "description": "クワイアとピアノによる、流れるような変イ長調の歌。明るい響きとゆったりしたテンポが、締めくくりのスライドや、動画の一分ほどのアウトロに合う。",
+   "source": "b5e3a5ae309b"
   },
   "classical-liszt-hungarian-rhapsody-2": {
-   "name": "ハンガリー狂詩曲第2番S. 244/2",
-   "description": "ハンガリー狂詩曲第2番S. 244/2。編成：ピアノ。原資料の楽章・曲全体（全463小節中の通し番号1-463）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 2577171；Liszt- Hungarian Rhapsody No. 2；原アーカイブmxl/6/51/QmNW7Bo6DVVF1HUYxRJsnFD2zbE71p6fCaE4ZqhZgkSYP8.mxl；原資料の全463小節中の通し番号1-463（パブリックドメイン）。",
-   "source": "c80804969cb6",
-   "nameSource": "5298b70c46f6"
+   "name": "ハンガリー狂詩曲第2番、S.244/2",
+   "description": "嬰ハ短調のピアノ独奏の狂詩曲で、内省的な曲調と力強く前に進む二拍子が同居する。ゲームの長めの場面やアニメーションに勢いを与える。",
+   "source": "b1dc0330e0e7"
   },
   "classical-liszt-la-campanella": {
-   "name": "ラ・カンパネラ — パガニーニ大練習曲S.141第3番",
-   "description": "パガニーニ大練習曲S. 141―第3番ラ・カンパネラ。編成：ピアノ。原資料の楽章・曲全体（全144小節中の通し番号1-144）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 6225893；Franz Liszt: Grandes études de Paganini No.3 in G-sharp minor La Campanella；原アーカイブmxl/7/7/QmP8Ko6ikJcRsyjuZbf9pVsMFUktLng8vZ5VuBijCgUEUf.mxl；原資料の全144小節中の通し番号1-144（CC0）。",
-   "source": "dd8f1db83805",
-   "nameSource": "2a5d4e522c73"
+   "name": "ラ・カンパネラ — パガニーニ大練習曲、S.141、第3番",
+   "description": "リストの「パガニーニ大練習曲」の第三曲は、ピアノ独奏のための流れるような練習曲。軽やかに揺れる6/8拍子と嬰ト短調の内省的な曲調が、アニメーションやゲームの静かな場面に合う。",
+   "source": "ff186061d637"
   },
   "classical-liszt-liebestraum-3": {
-   "name": "愛の夢第3番S.541",
-   "description": "愛の夢S. 541―第3番。編成：ピアノ。原資料の楽章・曲全体（全88小節中の通し番号1-88）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 1578986；Liebesträume No. 3；原アーカイブmxl/0/10/QmaAG3NLLT2ifXM5xTxJDTZYrzF7ZMUnxkuUikVLLb6VyR.mxl；原資料の全88小節中の通し番号1-88（CC0）。",
-   "source": "788261e46efd",
-   "nameSource": "a08def5bca56"
+   "name": "愛の夢第3番、S.541",
+   "description": "リストの「愛の夢」の第三曲は、変イ長調のロマン派のピアノ独奏曲。明るい響きと大きくうねる6/4拍子が、イベントやスライドショーに勢いを与える。",
+   "source": "434d010e289e"
   },
   "classical-macdowell-wild-rose": {
-   "name": "野ばらに寄す — 森のスケッチ作品51第1曲",
-   "description": "森のスケッチ作品51―第1曲野ばらに寄す。編成：ピアノ。第1曲野ばらに寄す。出典：PDMX個別楽譜5876486（CC0）。",
-   "source": "727aefc309c9",
-   "nameSource": "c831cf3cd98a"
+   "name": "野ばらに寄す — 森のスケッチ、作品51、第1曲",
+   "description": "マクダウェルの「森のスケッチ」は、イ長調の短いピアノ小品で始まる。優しく流れる二拍子が、瞑想やスライドショーの明るいBGMになる。",
+   "source": "ec62545d7940"
   },
   "classical-mason-joy-world": {
    "name": "もろびとこぞりて（ANTIOCH）",
-   "description": "もろびとこぞりて（ANTIOCH、Lowell Mason 1836）。編成：声楽。該当曲全体を収録。出典：www.cyberhymnal.org；Mutopia Mutopia-2008/01/13-1223；声楽（SATB）（パブリックドメイン）。",
-   "source": "edeafabd4e01",
-   "nameSource": "bf38e6a5e46a"
+   "description": "賛美歌の旋律「アンティオキア」を、無伴奏の四声のクワイアで歌う短い一曲。ニ長調の明るい響きと落ち着いたテンポが、イベントや子ども向け動画の冒頭に合う。",
+   "source": "628ba47cfaf3"
   },
   "classical-mendelssohn-italian": {
-   "name": "イタリア — 交響曲第4番作品90第1楽章",
-   "description": "交響曲第4番「イタリア」作品90―第1楽章―ピアノ版（Julius Rietz、C. F. Peters、版番号6042、1875年頃）。編成：管弦楽。第1楽章アレグロ・ヴィヴァーチェ。出典：ピアノ版（Julius Rietz、C. F. Peters、版番号6042、1875年頃）；PDMX 3023201；第1楽章全体、586小節（CC0）。",
-   "source": "71ae6c16d47e",
-   "nameSource": "f2f2b4c590cc"
+   "name": "イタリア — 交響曲第4番、作品90、第1楽章",
+   "description": "メンデルスゾーンの交響曲「イタリア」の冒頭のアレグロ・ヴィヴァーチェを、ピアノ独奏で奏でる。軽やかに弾む速い6/8拍子とイ長調の明るい響きが、動画やゲームの長めの場面を支える。",
+   "source": "1363142de36a"
   },
   "classical-mendelssohn-venetian-gondola": {
-   "name": "ヴェネツィアの舟歌 — 無言歌集作品19b-6",
-   "description": "無言歌集作品19b―第6曲ヴェネツィアの舟歌。編成：ピアノ。第6番アンダンテ・ソステヌート。出典：PDMX個別楽譜5367027（CC0）。",
-   "source": "23ee146bee54",
-   "nameSource": "f0b31d423193"
+   "name": "ヴェネツィアの舟歌 — 無言歌集、作品19b-6",
+   "description": "ピアノ独奏の言葉のない舟歌が、6/8拍子に乗って優しく揺れる。ト短調の物思わしげなリズムが、動画の静かな場面や勉強の時間に合う。",
+   "source": "d8a835b31388"
   },
   "classical-mendelssohn-wedding-march": {
-   "name": "結婚行進曲 — 真夏の夜の夢作品61",
-   "description": "夏の夜の夢作品61―結婚行進曲―ピアノ版（Felix Mendelssohn、Breitkopf & Härtel、版番号6819/7253、作曲者によるピアノ版の1850年頃の再版）。編成：管弦楽。完成済みの符号化データ全体をバイト単位で変更せず収録し、音符・休符・反復・テンポ・記号の修正なし。出典：NoctaveのCC0符号化データ；ピアノ版（Felix Mendelssohn、Breitkopf & Härtel、版番号6819/7253、作曲者によるピアノ版の1850年頃の再版）（CC0）。",
-   "source": "6001e031b553",
-   "nameSource": "94a9df59a493"
+   "name": "結婚行進曲 — 真夏の夜の夢、作品61",
+   "description": "管弦楽の結婚行進曲をピアノで奏でるこの版は、ハ長調の明るい響きとしっかりした足取りが、結婚式の行列や式の締めくくりに合う。",
+   "source": "4dff76592a5d"
   },
   "classical-monk-abide": {
    "name": "日暮れてやみはせまり（EVENTIDE）",
-   "description": "日暮れてやみはせまり（EVENTIDE）。編成：混声4部（SATB）、オルガン。賛美歌の原曲全体を収録。出典：PDMX 5415813；変ホ長調の原曲の混声4部（SATB）賛美歌全体、1861年、末尾に符号化された空小節を含む（CC0）。",
-   "source": "56ccaedb4106",
-   "nameSource": "5691c1789d93"
+   "description": "変ホ長調の短い賛美歌の旋律を、四声のクワイアが歌う。明るくよどみなく流れる音楽が、イベントや動画を優しく締めくくる。",
+   "source": "0158d338acb0"
   },
   "classical-mozart-alla-turca-variations": {
-   "name": "ピアノソナタ第11番K.331 — 第1楽章アンダンテ・グラツィオーソと変奏",
-   "description": "ピアノソナタ第11番K. 331―第1楽章アンダンテ・グラツィオーソと変奏。編成：ピアノ。第1楽章アンダンテ・グラツィオーソと変奏。出典：Mutopia 614–620, 主題と6つの変奏すべて；Breitkopf & Härtel Leipzig；出版された原曲K.331の第1楽章（パブリックドメイン）。",
-   "source": "4e55a2f39ae3",
-   "nameSource": "08a88f6ebfa3"
+   "name": "ピアノソナタ第11番、K.331、第1楽章Andante graziosoと変奏",
+   "description": "ソナタの冒頭楽章で、イ長調の優美なピアノの主題が六つの変奏へと展開する。穏やかに揺れる6/8拍子が、勉強やスライドのゆったりとしたBGMになる。",
+   "source": "4fa3ec7c3954"
   },
   "classical-mozart-ave-verum": {
-   "name": "アヴェ・ヴェルム・コルプスK. 618",
-   "description": "アヴェ・ヴェルム・コルプスK. 618。編成：合唱、弦楽、オルガン。原資料の楽章・曲全体（全46小節中の通し番号1-46）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 3313146；Mozart: Ave Verum Corpus K. 618；原アーカイブmxl/2/43/QmcSozJ8xenR5xdnLbxbxi5FZvxr5EWLG7KK8R5XJGbHGH.mxl；原資料の全46小節中の通し番号1-46（CC0）。",
-   "source": "7e9b5e8d9b52",
-   "nameSource": "905b671ddfea"
+   "name": "アヴェ・ヴェルム・コルプス、K.618",
+   "description": "ニ長調の合唱曲を、クワイア、弦楽器、オルガンがゆったりと歩調を合わせて奏でる。明るく流れるような響きが、瞑想やイベントで思いを巡らすひとときに合う。",
+   "source": "6f230253abb5"
   },
   "classical-mozart-clarinet-concerto-2": {
-   "name": "クラリネット協奏曲K.622 — 第2楽章アダージョ",
-   "description": "クラリネット協奏曲K. 622―第2楽章アダージョ。編成：クラリネット、管弦楽。原資料の楽章・曲全体（全98小節中の通し番号1-98）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5486316；Clarinet Concerto in A major K.622 - II. Adagio；原アーカイブmxl/1/47/QmbUn1kSCXgwKEBqk8w4AjF6X1yUnNfzzLEedyvE4HAGUN.mxl；原資料の全98小節中の通し番号1-98（CC0）。",
-   "source": "1ad6ac3b3f3f",
-   "nameSource": "857500df1b0b"
+   "name": "クラリネット協奏曲、K.622、第2楽章Adagio",
+   "description": "協奏曲のこのニ長調の楽章で、独奏クラリネットがゆったりした三拍子に乗ってのびのびと歌う。フルート、ホルンと弦楽器が響きに丸みを添え、瞑想やスライドに合う落ち着いた音楽になる。",
+   "source": "451ee2d8c1d7"
   },
   "classical-mozart-clarinet-quintet": {
-   "name": "クラリネット五重奏曲K.581 — 第1楽章アレグロ",
-   "description": "クラリネット五重奏曲K. 581―第1楽章アレグロ。編成：クラリネット、ヴァイオリン2挺、ヴィオラ、チェロ。第1楽章アレグロ。出典：Breitkopf und Härtel (1883)；Mutopia-2008/06/09-337；クラリネット、ヴァイオリン2挺、ヴィオラ、チェロ（パブリックドメイン）。",
-   "source": "f895bd9575a9",
-   "nameSource": "f24a3d46bdc5"
+   "name": "クラリネット五重奏曲、K.581、第1楽章Allegro",
+   "description": "五重奏曲の冒頭のAllegroを、クラリネットが二挺のバイオリン、ヴィオラ、チェロと奏でる。軽快なテンポとイ長調の明るい響きが、ゲームや集まりに活気をもたらす。",
+   "source": "3209a4c670c4"
   },
   "classical-mozart-eine-kleine-1": {
-   "name": "アイネ・クライネ・ナハトムジークK.525 — 第1楽章",
-   "description": "アイネ・クライネ・ナハトムジークK. 525―第1楽章。編成：弦楽。該当曲全体を収録。出典：http://www.imslp.org/；Mutopia Mutopia-2007/01/01-900；弦楽四重奏：ヴァイオリン、ヴィオラ、チェロまたはコントラバス（パブリックドメイン）。",
-   "source": "33e99c606a52",
-   "nameSource": "79084c922ee7"
+   "name": "アイネ・クライネ・ナハトムジーク、K.525、第1楽章",
+   "description": "明るいト長調の冒頭楽章で、バイオリン、ヴィオラ、チェロがきびきびとテンポを刻む。弦楽四重奏の響きが、イベントやアニメーション動画の冒頭を生き生きと彩る。",
+   "source": "316e32a625ec"
   },
   "classical-mozart-eine-kleine-2": {
-   "name": "アイネ・クライネ・ナハトムジークK.525 — 第2楽章ロマンツェ",
-   "description": "アイネ・クライネ・ナハトムジークK. 525―第2楽章ロマンツェ。編成：弦楽。MIDIファイルMozartWA-KV525-mov-02.mid。出典：Breitkopf & Härtel, 1883；Mutopia Mutopia-2018/08/04-2230；管弦楽：ヴァイオリン、ヴィオラ、チェロ；MIDIファイルMozartWA-KV525-mov-02.mid；変換：各スコアの音楽式の先頭に\\unfoldRepeatsを付加、原資料の音符テキストに変更なし（パブリックドメイン）。",
-   "source": "2e32d0418733",
-   "nameSource": "d67cc5bc1115"
+   "name": "アイネ・クライネ・ナハトムジーク、K.525、第2楽章ロマンツェ",
+   "description": "バイオリン、ヴィオラ、チェロによる優しいロマンツェが、ハ長調でゆったりと進む。スライドショーにほのかな温もりを添え、勉強の静かなBGMにもなる。",
+   "source": "f6487c7c67e9"
   },
   "classical-mozart-figaro-overture": {
-   "name": "フィガロの結婚序曲K.492",
-   "description": "フィガロの結婚K. 492―序曲。編成：管弦楽。序曲。出典：PDMX個別楽譜6288887（CC0）。",
-   "source": "7b929669af0b",
-   "nameSource": "291e1d9daf22"
+   "name": "「フィガロの結婚」序曲、K.492",
+   "description": "弦楽器、木管楽器、金管楽器、ティンパニが、明るいニ長調の序曲を駆け抜ける。速い拍が、アニメーションの一場面やゲームのイントロに弾みをつける。",
+   "source": "60e162762cd1"
   },
   "classical-mozart-k310": {
-   "name": "ピアノソナタ第8番K.310 — 第1楽章アレグロ・マエストーソ",
-   "description": "ピアノソナタ第8番K. 310―第1楽章アレグロ・マエストーソ。編成：ピアノ。第1楽章アレグロ・マエストーソ。出典：PDMX個別楽譜5979450（CC0）。",
-   "source": "831baf7b5972",
-   "nameSource": "92d50f055704"
+   "name": "ピアノソナタ第8番、K.310、第1楽章Allegro maestoso",
+   "description": "イ短調のピアノソナタは、堂々としたAllegroで始まる。きびきびした拍と内省的な曲調が、勢いと真剣な表情を求める予告編に合う。",
+   "source": "c66eaddcae34"
   },
   "classical-mozart-k397": {
-   "name": "幻想曲ニ短調K. 397",
-   "description": "幻想曲ニ短調K. 397。編成：ピアノ。該当曲全体を収録。出典：'Mozart Album: Zongorára' Budapest: Zeneműkiadó Vállalat, 1951；Mutopia Mutopia-2015/07/09-2034；ピアノ；変換：各スコアの音楽式の先頭に\\unfoldRepeatsを付加、原資料の音符テキストに変更なし（パブリックドメイン）。",
-   "source": "9cc600e42a8e",
-   "nameSource": "8608d3066f5c"
+   "name": "幻想曲ニ短調、K.397",
+   "description": "ニ短調の幻想曲を、ピアノ独奏がゆったりとした速さで奏でる。落ち着いた内省的な曲調で、勉強中やアニメーションの静かな場面に思いを巡らす余地が生まれる。",
+   "source": "ed525af33d92"
   },
   "classical-mozart-k545-1": {
-   "name": "ピアノソナタ第16番K.545 — 第1楽章",
-   "description": "ピアノソナタ第16番K. 545―第1楽章。編成：ピアノ。原資料の楽章・曲全体（全73小節中の通し番号1-73）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 539；Mozart - Piano Sonata No. 16 - Allegro；原アーカイブmxl/15/9/QmXaLndsVZvGL5n1saWern2cbW1Ze1kEKpeUofRBBmhT1D.mxl；原資料の全73小節中の通し番号1-73（CC0）。",
-   "source": "0f139faa4cb4",
-   "nameSource": "7afcc6336350"
+   "name": "ピアノソナタ第16番、K.545、第1楽章",
+   "description": "このピアノソナタの冒頭では、ハ長調の音楽が生き生きとしたテンポで進む。明るい四拍子が、子ども向けゲームや遊び心のあるアニメーションの場面に合う。",
+   "source": "f7950ffdf39d"
   },
   "classical-mozart-k545-andante": {
-   "name": "ピアノソナタ第16番K.545 — 第2楽章アンダンテ",
-   "description": "ピアノソナタ第16番K. 545―第2楽章アンダンテ。編成：ピアノ。第2楽章アンダンテ。出典：PDMX個別楽譜5959617（CC0）。",
-   "source": "ba5595efb91d",
-   "nameSource": "e354c863d8a8"
+   "name": "ピアノソナタ第16番、K.545、第2楽章Andante",
+   "description": "このピアノソナタの第二楽章は、優しいト長調のAndante。ゆっくりと揺れる三拍子が、ポッドキャストのナレーションやスライドショーに自然に寄り添う。",
+   "source": "6c29d8c22e32"
   },
   "classical-mozart-magic-flute-queen": {
-   "name": "夜の女王のアリア — 魔笛K.620",
-   "description": "魔笛K. 620―復讐の炎は地獄のように我が心に燃え。編成：ソプラノ、管弦楽。MIDIファイルMF14-ArieScore.mid。出典：J. L. Peters 1875, C. F. Peters 18??, Lee & Walker 1870, North & Co. 1879；Mutopia Mutopia-2013/03/24-266；管弦楽：フルート、ファゴット、ホルン、ヴァイオリン、ヴィオラ、チェロ、コントラバス、声楽（ソプラノ）；MIDIファイルMF14-ArieScore.mid（パブリックドメイン）。",
-   "source": "511ec74f70d0",
-   "nameSource": "b47532b7af6e"
+   "name": "夜の女王のアリア — 魔笛、K.620",
+   "description": "このアリアでは、木管楽器、弦楽器、金管楽器、ティンパニにクワイアとピアノが加わる。ニ短調の力強い四拍子が、予告編やゲームの場面に緊張感を与える。",
+   "source": "d6213a956186"
   },
   "classical-mozart-piano-concerto-21-2": {
-   "name": "ピアノ協奏曲第21番K.467 — 第2楽章アンダンテ",
-   "description": "ピアノ協奏曲第21番K. 467―第2楽章アンダンテ。編成：ピアノ、管弦楽。原資料の楽章・曲全体（全104小節中の通し番号1-104）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5173092；Mozart: Piano Concerto No. 21 in C Major K. 467 - II. Andante；原アーカイブmxl/16/35/QmYoSb5q8XUyPXGaizifu1QRsVLToY1aCQV5gDrMUa99vw.mxl；原資料の全104小節中の通し番号1-104（CC0）。",
-   "source": "474b01df62be",
-   "nameSource": "7e263a4103f3"
+   "name": "ピアノ協奏曲第21番、K.467、第2楽章Andante",
+   "description": "この協奏曲のヘ長調のAndanteを、独奏ピアノ、弦楽器、フルート、クラリネット、ホルンが奏でる。落ち着いたテンポと明るい響きが、スライドショーやイベントの静かなひとときに合う。",
+   "source": "67456593156f"
   },
   "classical-mozart-piano-concerto-23-2": {
-   "name": "ピアノ協奏曲第23番K.488 — 第2楽章アダージョ",
-   "description": "ピアノ協奏曲第23番K. 488―第2楽章アダージョ。編成：ピアノ、管弦楽。MIDIファイルMozartWA-KV488-midi-2-andante.mid。出典：Wolfgang Amadeus Mozart's Werke；Breitkopf and Härtel, 1879；Mutopia Mutopia-2019/01/21-2229；管弦楽：フルート、クラリネット、ファゴット、ホルン、ピアノ、ヴァイオリン、ヴィオラ、チェロ、バス；MIDIファイルMozartWA-KV488-midi-2-andante.mid（パブリックドメイン）。",
-   "source": "482e6ef7cca6",
-   "nameSource": "3bf8c05b666c"
+   "name": "ピアノ協奏曲第23番、K.488、第2楽章Adagio",
+   "description": "協奏曲の嬰ヘ短調のAdagioで、ピアノと管弦楽がゆっくりと揺れる6/8拍子に乗って進む。内省的な曲調が、勉強の時間や動画の締めくくりに合う。",
+   "source": "8f6ecf545cf2"
   },
   "classical-mozart-requiem-lacrimosa": {
-   "name": "ラクリモサ — レクイエムK.626",
-   "description": "レクイエムK. 626―ラクリモサ（ジュスマイヤー補筆版）。編成：合唱、管弦楽。原資料の楽章・曲全体（全30小節中の通し番号1-30）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 2918781；Requiem in D Minor K. 626 III. Sequentia: Lacrimosa By W. A. Mozart；原アーカイブmxl/16/54/QmYyNzGvQ3GLKXeE3DBMyDYvPhotZHY8N6SBGTCW6UCiAY.mxl；原資料の全30小節中の通し番号1-30（パブリックドメイン）。",
-   "source": "d61757e3460f",
-   "nameSource": "c9a60f556b5c"
+   "name": "涙の日 — レクイエム、K.626",
+   "description": "クワイア、オルガン、管弦楽が、レクイエムのニ短調の楽章に厳かな響きを与える。ゆっくりとした12/8拍子が、イベントで思いを巡らす時間や動画の結びに合う。",
+   "source": "f0eae2a4dd5f"
   },
   "classical-mozart-rondo-alla-turca": {
-   "name": "トルコ行進曲 — ピアノソナタ第11番K.331第3楽章",
-   "description": "ピアノソナタ第11番K. 331―第3楽章トルコ行進曲。編成：ピアノ。該当曲全体を収録。出典：IMSLP；Mutopia Mutopia-2015/08/13-108；ピアノ；変換：各スコアの音楽式の先頭に\\unfoldRepeatsを付加、原資料の音符テキストに変更なし（パブリックドメイン）。",
-   "source": "3eb1a52e6a3c",
-   "nameSource": "22ea0b0271ef"
+   "name": "トルコ行進曲 — ピアノソナタ第11番、K.331、第3楽章",
+   "description": "イ短調のトルコ風のピアノのロンドを、繰り返し戻ってくる主題が形づくる。ゆったりとした一定の二拍子が、勉強やゲームの静かな場面に合う。",
+   "source": "f6112a208cd0"
   },
   "classical-mozart-symphony-25": {
-   "name": "交響曲第25番K.183 — 第1楽章アレグロ・コン・ブリオ",
-   "description": "交響曲第25番K. 183―第1楽章アレグロ・コン・ブリオ。編成：管弦楽。第1楽章アレグロ・コン・ブリオ。出典：Breitkopf and Hartel (1880)；Mutopia-2008/04/16-1380；管弦楽：オーボエ、ホルン、ヴァイオリン、ヴィオラ、チェロ、バス（パブリックドメイン）。",
-   "source": "ce9ffa04c6ec",
-   "nameSource": "da6eacf0f79e"
+   "name": "交響曲第25番、K.183、第1楽章Allegro con brio",
+   "description": "クラリネット、ホルン、弦楽器が、交響曲の冒頭楽章を暗いト短調の音色で彩る。活気あふれるAllegroが、ゲームのイントロや予告編に切迫感をもたらす。",
+   "source": "19d20b42e2c0"
   },
   "classical-mozart-symphony-40-1": {
-   "name": "交響曲第40番K.550 — 第1楽章",
-   "description": "交響曲第40番K. 550―第1楽章。編成：管弦楽。原資料の楽章・曲全体（全299小節中の通し番号1-299）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 1898076；Mozart Symphony No. 40 - I - Allegro molto；原アーカイブmxl/4/11/QmebfX6jV6E3r8pFKgNenTBxffNFJ6Z2Lriwy12MqfkK4A.mxl；原資料の全299小節中の通し番号1-299（CC0）。",
-   "source": "d2d0ce6a7521",
-   "nameSource": "62c65f030e80"
+   "name": "交響曲第40番、K.550、第1楽章",
+   "description": "フルート、クラリネット、ホルンと弦楽器が奏でるト短調の交響曲の楽章を、速い二拍子が駆り立てる。予告編やゲームの緊迫した場面に、気の休まらないような勢いを与える。",
+   "source": "137dfa91b800"
   },
   "classical-mozart-symphony-41-4": {
-   "name": "ジュピター — 交響曲第41番K.551第4楽章",
-   "description": "交響曲第41番「ジュピター」K. 551―第4楽章。編成：管弦楽。原資料の楽章・曲全体（全925小節中の通し番号502-925）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 4861738；Mozart Symphony No. 41 Jupiter；原アーカイブmxl/16/25/QmYifrY2fp8q3ioxu2mnssCoLjrY9LtVCC4NtFWmFsPmM8.mxl；原資料の全925小節中の通し番号502-925（CC0）。",
-   "source": "15895f85199b",
-   "nameSource": "535aaed52d9b"
+   "name": "ジュピター — 交響曲第41番、K.551、第4楽章",
+   "description": "交響曲の終楽章を、弦楽器、木管楽器、金管楽器、ティンパニにクワイアを加えた編成で奏でる。明るい響きと速い拍が、動画やイベントのフィナーレに合う。",
+   "source": "0af32feae513"
   },
   "classical-mozart-twinkle-variations": {
-   "name": "きらきら星変奏曲K.265",
-   "description": "きらきら星による12の変奏曲K. 265。編成：ピアノ。原資料の楽章・曲全体（全325小節中の通し番号1-325）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 6281151；Mozart's Twelve Variations on Ah vous dirai-je Maman K.265/300e；原アーカイブmxl/17/49/QmZVQFm2Uk8r1SLDZSLrQwVBgKAjT1uEecBEu5JaiTS4G8.mxl；原資料の全325小節中の通し番号1-325（CC0）。",
-   "source": "a542aded3c2c",
-   "nameSource": "54cc31291f01"
+   "name": "きらきら星変奏曲 — K.265",
+   "description": "「きらきら星」の旋律が、ピアノによる十二の変奏で姿を変える。ハ長調の明るい響きと生き生きとした二拍子が、子ども向けのゲームやアニメーションに遊び心を添える。",
+   "source": "1ad9bbe456ae"
   },
   "classical-mussorgsky-great-gate": {
    "name": "キエフの大門 — 展覧会の絵",
-   "description": "展覧会の絵―キエフの大門（ピアノ原曲）。編成：ピアノ。原資料の該当区間全体（全927小節中の通し番号754-927）を収録し、採用した音符XMLは変更せず、引き継ぐ属性は区間の境界にのみコピー。出典：PDMX v9 / MuseScore 5952494；Pictures at an Exhibition；アーカイブmxl/11/49/QmTV1L2x37h7VPCZNdqXCuAJq2ykz61ZxfpmnWUoWG8qLF.mxl；原資料の全927小節中の通し番号754-927（CC0）。",
-   "source": "5b5af37c62ef",
-   "nameSource": "314392993783"
+   "description": "「展覧会の絵」の終曲を原曲のピアノ独奏で聴くと、力強い二拍子が変ホ長調の明るい足取りを生み出す。最後のスライドやイベントの締めくくりに合う。",
+   "source": "92fd7b853cd8"
   },
   "classical-mussorgsky-promenade": {
    "name": "プロムナード — 展覧会の絵",
-   "description": "展覧会の絵―冒頭のプロムナード（ピアノ原曲）。編成：ピアノ。原資料の楽章・曲全体（全24小節中の通し番号1-24）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5842273；Mussorgsky - Promenade；原アーカイブmxl/4/46/QmeuSz4HZeVJRVVXDSX76KvuCgxJ7yh8qECmVmxtADpVwc.mxl；原資料の全24小節中の通し番号1-24（CC0）。",
-   "source": "6492286c9934",
-   "nameSource": "7fb4fcc6f046"
+   "description": "冒頭のプロムナードは、一小節に五つの拍を刻んで歩くように進む。変ロ長調のピアノ独奏の明るい響きが、動画やスライドを使った発表の冒頭に合う。",
+   "source": "d1a167e0d702"
   },
   "classical-offenbach-barcarolle": {
    "name": "舟歌 — ホフマン物語",
-   "description": "ホフマン物語―舟歌―ピアノ版（Renaud de Vilbac、Choudens、A.C.5163、1881）。編成：声楽、管弦楽。完成済みの符号化データ全体をバイト単位で変更せず収録し、音符・休符・反復・テンポ・記号の修正なし。出典：NoctaveのCC0符号化データ；ピアノ版（Renaud de Vilbac、Choudens、A.C.5163、1881）（CC0）。",
-   "source": "747d23be3e9e",
-   "nameSource": "a309560d53b8"
+   "description": "オッフェンバックの歌声と管弦楽のための舟歌が、ピアノ独奏で6/8拍子に乗って優しく揺れる。ニ長調の明るい旋律が、スライドや勉強の落ち着いたBGMになる。",
+   "source": "4ea5ae40f742"
   },
   "classical-offenbach-can-can": {
-   "name": "カンカン — 天国と地獄「地獄のギャロップ」",
-   "description": "天国と地獄―地獄のギャロップ（カンカン）―ピアノ版（編曲者不詳、1862）。編成：管弦楽。完成済みの全116小節の符号化データをバイト単位で変更せず収録、導入部・ギャロップ・カンカンの主題・オクターヴの終結部を含み、原資料の反復・反復括弧をすべて保持。出典：NoctaveのCC0符号化データ；ピアノ版（編曲者不詳、1862）；Paris：Heugel et Cie, au Ménestrel、版番号H.3781、第28番、80–83ページ（CC0）。",
-   "source": "af2cf643d213",
-   "nameSource": "c2572a3102df"
+   "name": "カンカン — 天国と地獄、地獄のギャロップ",
+   "description": "管弦楽のギャロップのピアノ版で、序奏から軽快なカンカンへと進み、オクターヴで締めくくる。明るく勢いのある二拍子が、ゲームやアニメーションに合う。",
+   "source": "64eaac835fb4"
   },
   "classical-okano-momiji": {
-   "name": "紅葉",
-   "description": "紅葉。編成：斉唱。1911年の原曲の唱歌旋律を収録。出典：Toshihiko Kawano、2025年、岡野による1911年の斉唱旋律のCC0浄書；元のLilyPondアーカイブを保持し、原曲の旋律変数を選ぶことで歌詞を除外（CC0）。",
-   "source": "89d174d10bab",
-   "nameSource": "a7fb0e4f908d"
+   "name": "紅葉（もみじ）",
+   "description": "ヘ長調の唱歌の旋律を、エレピが奏でる。明るく流れるような曲調が、子ども向けアニメーションや短いスライドショーに合う。",
+   "source": "25a881fc811e"
   },
   "classical-pachelbel-canon": {
-   "name": "カノン ニ長調",
-   "description": "3つのヴァイオリンと反復低音のためのニ長調のカノンで、チェンバロによる通奏低音を伴い、CC0のBonds版とパブリックドメインのSeiffert版に基づき、修正箇所はベルリン所蔵の写本と照合済みで、第1ヴァイオリンのパートはピアノで演奏しています。",
-   "source": "c4a4a9242608",
-   "nameSource": "d626fd46e709"
+   "name": "カノン、ニ長調",
+   "description": "バロックのカノンでピアノが第一バイオリンのパートを受け持ち、バイオリン、チェロ、チェンバロがともに奏でる。繰り返される低音が優しい音楽を一定の拍で支え、イベントやスライドに合う。",
+   "source": "0a3ae9c431ed"
   },
   "classical-paganini-caprice-24": {
-   "name": "カプリース第24番作品1",
-   "description": "24の奇想曲作品1―第24番。編成：ヴァイオリン独奏。原資料の楽章・曲全体（全158小節中の通し番号1-158）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 92367；Caprice No. 24；原アーカイブmxl/7/54/QmPyAUiofP2nrBNruBiLetYPkAPhvWhDkPQXw1gs54J3jf.mxl；原資料の全158小節中の通し番号1-158（パブリックドメイン）。",
-   "source": "7966d885218f",
-   "nameSource": "79f588891e5b"
+   "name": "カプリース第24番、作品1",
+   "description": "イ短調のカプリースを、バイオリン独奏が速いテンポで奏でる。速い二拍子がゲームや予告編に勢いをもたらす一方、短調の響きが物思わしげな表情を添える。",
+   "source": "1ec35389a2d9"
   },
   "classical-petzold-minuet-g": {
-   "name": "メヌエットト長調BWV Anh.114",
-   "description": "メヌエットト長調BWV Anh. 114（かつてバッハ作とされた曲）。編成：鍵盤楽器。該当曲全体を収録。出典：Bach-Gesellschaft；Mutopia Mutopia-2017/01/19-75；チェンバロ、ピアノ、クラヴィコード（パブリックドメイン）。",
-   "source": "b98a0ee76d6d",
-   "nameSource": "f85d2caa11e0"
+   "name": "メヌエットト長調、BWV Anh.114",
+   "description": "ピアノによる明るいバロックのメヌエットが、軽快な三拍子で進む。ト長調の生き生きとした舞曲のリズムが、子ども向けの動画やアニメーションに合う。",
+   "source": "c0b364deee79"
   },
   "classical-petzold-minuet-gminor": {
-   "name": "メヌエットト短調BWV Anh.115",
-   "description": "メヌエットト短調BWV Anh. 115（かつてバッハ作とされた曲）。編成：鍵盤楽器。該当曲全体を収録。出典：Bach-Gesellschaft；Mutopia Mutopia-2015/08/21-76；チェンバロ、ピアノ、クラヴィコード（パブリックドメイン）。",
-   "source": "518a813a2edf",
-   "nameSource": "8620bbf5001e"
+   "name": "メヌエットト短調、BWV Anh.115",
+   "description": "ピアノのメヌエットが、3/4拍子で軽快な舞曲のステップを刻む。物思わしげなト短調の響きが、内省と動きの両方を描くゲームや動画の場面に合う。",
+   "source": "5d9116d3e1b3"
   },
   "classical-puccini-e-lucevan": {
    "name": "星は光りぬ — トスカ",
-   "description": "トスカ―星は光りぬ。編成：テノール、管弦楽。原資料の楽章・曲全体（全33小節中の通し番号1-33）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5934019；E lucevan le stelle (from Tosca)；原アーカイブmxl/12/34/QmUNffoAWtKUNdsqvufANfU6MmfYoUaqTdu33y6EY1QPCD.mxl；原資料の全33小節中の通し番号1-33（CC0）。",
-   "source": "84a68382bc3a",
-   "nameSource": "a62abe8743c0"
+   "description": "「トスカ」のテノールのアリアを管弦楽版で奏で、ハープ、弦楽器、木管楽器などの音色が響く。ロ短調のゆっくりした拍が、動画の内省的な締めくくりに合う。",
+   "source": "1fc00eda60db"
   },
   "classical-puccini-nessun-dorma": {
    "name": "誰も寝てはならぬ — トゥーランドット",
-   "description": "トゥーランドット―誰も寝てはならぬ。編成：テノール、管弦楽。原資料の楽章・曲全体（全35小節中の通し番号1-35）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 6322749；Nessun dorma (from Turandot)；原アーカイブmxl/15/38/QmXqHXmJDdF5kZ96iMHNQZesZiSPSevVEHbGQZ6EbLGA15.mxl；原資料の全35小節中の通し番号1-35（CC0）。",
-   "source": "9df1b58c3c03",
-   "nameSource": "86ca300d6e50"
+   "description": "「トゥーランドット」のテノールのアリアを、クワイア、チェレスタ、ハープ、弦楽器が明るい管弦楽の響きで彩る。ゆったりしたテンポが、イベントや動画の結びに合う。",
+   "source": "e90554058cf9"
   },
   "classical-purcell-dido-lament": {
-   "name": "ディドの嘆き — ディドとエネアスZ.626",
-   "description": "ディドとエネアスZ.626―私が地に伏す時。編成：ソプラノ、弦楽、通奏低音。ディドの嘆き。出典：PDMX個別楽譜4202251（CC0）。",
-   "source": "91f07291eae1",
-   "nameSource": "b7c552f23c28"
+   "name": "ディドの嘆き — ディドとエネアス、Z.626",
+   "description": "バロックのト短調の嘆きの歌を、クワイア、バイオリン、ヴィオラ、チェロが奏でる。しっかりした三拍子が、ゲームや動画のラストシーンを内省的な雰囲気で包む。",
+   "source": "078e4b1ba319"
   },
   "classical-rachmaninoff-prelude-csharp": {
-   "name": "前奏曲嬰ハ短調作品3-2",
-   "description": "前奏曲嬰ハ短調作品3-2。編成：ピアノ。原資料の楽章・曲全体（全62小節中の通し番号1-62）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 6177451；Sergei Rachmaninoff: Prelude Op.3 No.2 in C-sharp minor；原アーカイブmxl/10/47/QmSUDHGgsU29t731Aar6xWBZnkp2QLrs6mPQWMk8uPsiNh.mxl；原資料の全62小節中の通し番号1-62（CC0）。",
-   "source": "bd068d040f4b",
-   "nameSource": "9fe4c68240dc"
+   "name": "鐘 — 前奏曲嬰ハ短調、作品3-2",
+   "description": "ピアノ独奏のための前奏曲で、速い拍と嬰ハ短調の沈んだ響きが重なる。ゲームの内省的な場面や予告編にエネルギーを与える。",
+   "source": "c7092558dac1"
   },
   "classical-ravel-pavane": {
    "name": "亡き王女のためのパヴァーヌ",
-   "description": "亡き王女のためのパヴァーヌ（ピアノ原曲）。編成：ピアノ。原資料の楽章・曲全体（全72小節中の通し番号1-72）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 4810274；Maurice Ravel - Pavane pour une infante défunte M. 19；原アーカイブmxl/15/20/QmXFuVoxG3zw7YHrEG68RWmj3xTkTd7foh8UWiNecWD43r.mxl；原資料の全72小節中の通し番号1-72（CC0）。",
-   "source": "7dff4c23bae8",
-   "nameSource": "683f89866831"
+   "description": "ピアノ独奏のために書かれたパヴァーヌが、ト長調でゆったりと舞うように進む。落ち着いた明るい曲調が、静かに勉強する時間や動画の最後の数分に合う。",
+   "source": "2ef9d1af6053"
   },
   "classical-redner-bethlehem": {
    "name": "ああベツレヘムよ（ST. LOUIS）",
-   "description": "ああベツレヘムよ（ST. LOUIS）。編成：声楽、ピアノ。該当曲全体を収録。出典：www.cyberhymnal.org；Mutopia Mutopia-2008/02/19-1292；声楽（SATB）（パブリックドメイン）。",
-   "source": "0a8e75ecd044",
-   "nameSource": "cdf9d0ac1974"
+   "description": "優しいヘ長調のキャロルを、クワイアが無伴奏で歌う。ゆっくりとした均一な拍が、イベントや子ども向けのスライドショーに穏やかに寄り添う。",
+   "source": "c9f5070f67bd"
   },
   "classical-rimsky-capriccio": {
-   "name": "スペイン奇想曲作品34 — 第1楽章アルボラーダ",
-   "description": "スペイン奇想曲作品34―第1楽章アルボラーダ。編成：管弦楽。第1楽章アルボラーダ。出典：PDMX個別楽譜5802537（CC0）。",
-   "source": "c99373914a0b",
-   "nameSource": "ff8a47ac4a39"
+   "name": "スペイン奇想曲、作品34、第1楽章アルボラーダ",
+   "description": "木管楽器、金管楽器、弦楽器、打楽器が、冒頭のアルボラーダを明るい管弦楽の響きで彩る。きびきびした2/4拍子が、イベントやアニメーションの始まりに活気をもたらす。",
+   "source": "b1e6a3065522"
   },
   "classical-rimsky-scheherazade": {
-   "name": "シェエラザード作品35 — 第1楽章",
-   "description": "シェエラザード作品35―第1楽章―ピアノ版（Paul Gilson、Belaieff、版番号2214、1900年頃、1900）。編成：管弦楽。原資料の該当区間全体（全232小節中の通し番号1-232）を収録し、採用した音符XMLは変更せず、引き継ぐ属性は区間の境界にのみコピー。出典：ピアノ版（Paul Gilson、Belaieff、版番号2214、1900年頃、1900）；PDMX v9 / MuseScore 175132；Rimsky-Korsakov Scheherazade - Part I (Piano solo)；アーカイブmxl/8/51/QmQW7qSXUB4JMpgwBeTckbMPeKvctpN51UeUVRBbt6diAN.mxl；原資料の全232小節中の通し番号1-232（CC0）。",
-   "source": "7a4863ff1563",
-   "nameSource": "b3503066d159"
+   "name": "シェエラザード、作品35、第1楽章",
+   "description": "「シェエラザード」の冒頭楽章を、管弦楽に代わってピアノ独奏が奏でる。ホ短調の遅い拍が三十分近く続き、じっくり勉強する時間の内省的なBGMになる。",
+   "source": "196f14da498e"
   },
   "classical-rossini-barber-overture": {
-   "name": "セビリアの理髪師序曲",
-   "description": "セビリャの理髪師―序曲。編成：管弦楽。原資料の楽章・曲全体（全265小節中の通し番号1-265）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 2540876；The Barber of Seville Overture；原アーカイブmxl/17/44/QmZt6md73THDa2KnKq7uMKdecAVwYT7p8SLq7Wbh4Hvzkx.mxl；原資料の全265小節中の通し番号1-265（CC0）。",
-   "source": "53cbf3fd0ed2",
-   "nameSource": "708e1df9194d"
+   "name": "「セビリアの理髪師」序曲",
+   "description": "フルート、クラリネット、金管楽器、弦楽器が、明るいホ長調の管弦楽の序曲をそれぞれの音色で彩る。速いテンポが、ゲームや子ども向けアニメーションの冒頭に合う。",
+   "source": "9461227a5ab5"
   },
   "classical-rossini-william-tell": {
-   "name": "ウィリアム・テル序曲 — 終結部",
-   "description": "ウィリアム・テル―序曲終結部。編成：管弦楽。原資料の楽章・曲全体（全453小節中の通し番号226-453）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 2522981；William Tell Overture；原アーカイブmxl/12/6/QmU7w88CbWwWirfa2fBPmK4AvtWUp7YxE4ZQdDvyME6o43.mxl；原資料の全453小節中の通し番号226-453（CC0）。",
-   "source": "5dc462371162",
-   "nameSource": "217a6d5b905f"
+   "name": "ウィリアム・テル序曲、フィナーレ",
+   "description": "管弦楽の序曲のフィナーレで、トランペット、弦楽器、ティンパニを含む合奏が二拍子で駆け抜ける。ホ長調の明るい推進力が、ゲームや予告編のアクションに合う。",
+   "source": "d4f504fc9c91"
   },
   "classical-saint-saens-danse-macabre": {
-   "name": "死の舞踏作品40",
-   "description": "死の舞踏作品40。編成：管弦楽。原資料の楽章・曲全体（全477小節中の通し番号1-477）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5917154；Saint-Saëns - Danse Macabre Op. 40；原アーカイブmxl/15/7/QmX8oVe72VH9p23s5CgRA7cKpFHFLrWrzxnbtxQENvvDNN.mxl；原資料の全477小節中の通し番号1-477（CC0）。",
-   "source": "d95d166de6fc",
-   "nameSource": "b406b01b0537"
+   "name": "死の舞踏、作品40",
+   "description": "バイオリンとシロフォンが、速いト短調の管弦楽の舞曲に彩りを添える。渦を巻くような三拍子が、アニメーションやゲームの予告編に不気味な勢いを与える。",
+   "source": "ef2a1a488c03"
   },
   "classical-saint-saens-swan": {
-   "name": "白鳥 — 動物の謝肉祭第13曲",
-   "description": "動物の謝肉祭―第13曲白鳥。編成：チェロ、2台のピアノ。原資料の楽章・曲全体（全28小節中の通し番号1-28）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 1752116；The Swan；原アーカイブmxl/14/13/QmWcCzfn3WgUTS7GN9xQn4utZwtpzEw9K4toXxRhEbTDEF.mxl；原資料の全28小節中の通し番号1-28（CC0）。",
-   "source": "b37c762b53df",
-   "nameSource": "45b1ec773a51"
+   "name": "白鳥 — 動物の謝肉祭、第13曲",
+   "description": "「動物の謝肉祭」のト長調の一曲を、チェロとピアノが穏やかに奏でる。ゆったりとした6/4拍子が、瞑想や静かなスライドショーにゆとりを生む。",
+   "source": "fa3e1957a252"
   },
   "classical-satie-gnossienne-1": {
    "name": "グノシエンヌ第1番",
-   "description": "グノシエンヌ第1番。編成：ピアノ。原資料の楽章・曲全体（全11小節中の通し番号1-11）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 6113833；Gnossienne No. 1；原アーカイブmxl/13/17/QmVeE1aDqUrQejS65Eswo3mKcktLRsGwtuA47TC5sSofKE.mxl；原資料の全11小節中の通し番号1-11（CC0）。",
-   "source": "b825c69e4a09",
-   "nameSource": "ee133ef11e2e"
+   "description": "ピアノ独奏のためのヘ短調のグノシエンヌが、ほどよい速さで流れる。三十秒足らずの長さで、ポッドキャストや動画を内省的な雰囲気で始められる。",
+   "source": "a7566f9c17ee"
   },
   "classical-satie-gnossienne-3": {
    "name": "グノシエンヌ第3番",
-   "description": "グノシエンヌ第3番。編成：ピアノ。原資料の楽章・曲全体（全54小節中の通し番号1-54）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 3138556；Erik Satie - Gnossienne No.3；原アーカイブmxl/11/26/QmTjtmaXgH4Xr81Xkdgs4YFRTwvuoXcoGagyjmez2pkuEJ.mxl；原資料の全54小節中の通し番号1-54（CC0）。",
-   "source": "1c3002b91927",
-   "nameSource": "5801aebb73e0"
+   "description": "ピアノがゆっくりと一定の拍を刻み、イ短調のグノシエンヌに思索的な表情を与える。ポッドキャストのナレーションや物思いにふけるゲームの場面に静かに寄り添う。",
+   "source": "b6f0bdb21df4"
   },
   "classical-satie-gymnopedie-1": {
    "name": "ジムノペディ第1番",
-   "description": "ジムノペディ第1番。編成：ピアノ。該当曲全体を収録。出典：Dover Edition；Mutopia Mutopia-2014/12/14-37；ピアノ；変換：各スコアの音楽式の先頭に\\unfoldRepeatsを付加、原資料の音符テキストに変更なし（パブリックドメイン）。",
-   "source": "1d1b019ea22d",
-   "nameSource": "c1c6a30dfd97"
+   "description": "サティの最初のジムノペディを、ピアノとクワイアがともに奏でる。ゆっくりと揺れる三拍子とニ長調の明るい響きが、瞑想や穏やかに進むスライドショーに合う。",
+   "source": "997ea0eaed70"
   },
   "classical-satie-gymnopedie-2": {
    "name": "ジムノペディ第2番",
-   "description": "ジムノペディ第2番。編成：ピアノ。該当曲全体を収録。出典：Dover Edition；Mutopia Mutopia-2012/12/23-38；ピアノ（パブリックドメイン）。",
-   "source": "326b7fb957b7",
-   "nameSource": "413bac6975ea"
+   "description": "ジムノペディ第二番では、ピアノとクワイアがハ長調で響き合う。ゆったりした三拍子が、ポッドキャストや勉強の時間に落ち着いた雰囲気をもたらす。",
+   "source": "5d4b7da929cf"
   },
   "classical-satie-gymnopedie-3": {
    "name": "ジムノペディ第3番",
-   "description": "ジムノペディ第3番。編成：ピアノ。該当曲全体を収録。出典：Dover Edition；Mutopia Mutopia-2012/12/23-39；ピアノ（パブリックドメイン）。",
-   "source": "a82e477600e5",
-   "nameSource": "cc4475ad5b25"
+   "description": "サティのジムノペディ第三番を、ピアノとクワイアがゆっくりと揺れる三拍子で奏でる。内省的なイ短調の響きが、瞑想や動画の締めくくりに合う。",
+   "source": "f7a7eb4b8732"
   },
   "classical-schubert-an-die-musik": {
-   "name": "音楽に寄せてD. 547",
-   "description": "音楽に寄せてD. 547。編成：歌、ピアノ。歌曲全曲、第2稿（1827年出版）を収録。出典：C.F. Peters (Band I)；Mutopia-2007/09/07-1001；1817年の自筆譜ではなく、出版されたPetersの歌曲版（パブリックドメイン）。",
-   "source": "08a32661c7b7",
-   "nameSource": "65c084302b53"
+   "name": "音楽に寄せて、D.547",
+   "description": "ニ長調の歌曲で、ピアノの伴奏に乗ってクラリネットが歌の旋律を受け持つ。明るくゆったりとした流れが、スライドショーの優しいBGMになる。",
+   "source": "4a9b26944662"
   },
   "classical-schubert-ave-maria": {
-   "name": "アヴェ・マリア — エレンの歌第3番D.839",
-   "description": "エレンの歌第3番「アヴェ・マリア」D. 839。編成：歌、ピアノ。原資料の全17小節中、通し番号1-17を収録し、採用した小節XMLに変更がないことを確認。出典：OpenScore Lieder；scores/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/lc6389103.mxl；原資料の全17小節中の通し番号1-17（CC0）。",
-   "source": "9c1b95478be6",
-   "nameSource": "dfc21f31f7a6"
+   "name": "アヴェ・マリア — エレンの歌第3番、D.839",
+   "description": "変ロ長調の「アヴェ・マリア」を、クワイアとピアノが穏やかに輝くような音で奏でる。ゆっくりとした拍が、イベントや瞑想の時間に思いを巡らす余地を残す。",
+   "source": "19c889e48635"
   },
   "classical-schubert-death-maiden-2": {
-   "name": "死と乙女 — 弦楽四重奏曲第14番D.810第2楽章",
-   "description": "弦楽四重奏曲「死と乙女」D. 810―第2楽章。編成：弦楽四重奏。原資料の全1445小節中、通し番号342-521を収録し、採用した小節XMLに変更がないことを確認。出典：OpenScore StringQuartets；scores/Schubert,_Franz/String_Quartet_in_D_minor,_D.810,_No.14_(“Death_and_the_Maiden”)/sq7397765.mxl；原資料の全1445小節中の通し番号342-521（CC0）。",
-   "source": "1daee571c03c",
-   "nameSource": "a457a81d8966"
+   "name": "死と乙女 — 弦楽四重奏曲第14番、D.810、第2楽章",
+   "description": "弦楽四重奏曲の第二楽章が、流れるような二拍子に乗ってト短調で展開する。内省的な雰囲気が、動画の長い場面や静かに勉強したいひとときに合う。",
+   "source": "f73b8c4ce616"
   },
   "classical-schubert-erlkonig": {
-   "name": "魔王D. 328",
-   "description": "魔王D. 328。編成：歌、ピアノ。原資料の全148小節中、通し番号1-148を収録し、採用した小節XMLに変更がないことを確認。出典：OpenScore Lieder；scores/Schubert,_Franz/_/Der_Erlkönig,_D.328/lc29062370.mxl；原資料の全148小節中の通し番号1-148（CC0）。",
-   "source": "431190b6e7b0",
-   "nameSource": "f9aa3d80b62c"
+   "name": "魔王、D.328",
+   "description": "ト短調の速い歌曲を編曲したもので、ピアノに乗せてクラリネットが旋律を奏でる。切迫したテンポが、予告編やアニメーションの場面に勢いを与える。",
+   "source": "01a3292de818"
   },
   "classical-schubert-heidenroslein": {
-   "name": "野ばらD. 257",
-   "description": "野ばらD. 257。編成：歌、ピアノ。原資料の全16小節中、通し番号1-16を収録し、採用した小節XMLに変更がないことを確認。出典：OpenScore Lieder；scores/Schubert,_Franz/Op.3/3_Heidenröslein,_D.257/lc30321236.mxl；原資料の全16小節中の通し番号1-16（CC0）。",
-   "source": "bc0e631bba67",
-   "nameSource": "90dfdfd458a1"
+   "name": "野ばら、D.257",
+   "description": "クワイアとピアノのための短いト長調の歌で、優しい二拍子が流れる。明るくゆったりとした曲調が、スライドショーや動画の静かな場面に合う。",
+   "source": "ad8bdcf39bf0"
   },
   "classical-schubert-impromptu-142-3": {
-   "name": "ロザムンデ変奏曲 — 即興曲D.935（作品142-3）",
-   "description": "即興曲D. 935作品142-3（ロザムンデ変奏曲）。編成：ピアノ。第3番アンダンテと変奏。出典：Breitkopf & Härtel, 1888；Mutopia-2009/11/01-1721；ピアノ（パブリックドメイン）。",
-   "source": "26d201fb8d71",
-   "nameSource": "f6d308206951"
+   "name": "ロザムンデ変奏曲 — 即興曲、D.935、作品142-3",
+   "description": "ピアノ独奏の即興曲で、「ロザムンデ」の主題が変ロ長調の変奏を重ねて姿を変える。ゆったりとしたAndanteの拍が、スライドや勉強の明るいBGMになる。",
+   "source": "67b4a70071c6"
   },
   "classical-schubert-impromptu-90-4": {
-   "name": "即興曲D.899（作品90-4）",
-   "description": "即興曲D. 899作品90-4。編成：ピアノ。第4番アレグレット。出典：Breitkopf & Härtel, 1888；Mutopia-2008/09/28-1552；ピアノ（パブリックドメイン）。",
-   "source": "3d38964624cf",
-   "nameSource": "cc0a3ac91b1e"
+   "name": "即興曲、D.899、作品90-4",
+   "description": "軽快なAllegrettoが、変イ長調のピアノの即興曲に弾みをつける。明るくエネルギッシュな拍が、ゲームの活気ある場面やアニメーションに合う。",
+   "source": "53b47c129568"
   },
   "classical-schubert-impromptu-op90-2": {
-   "name": "即興曲D.899（作品90-2）",
-   "description": "即興曲D. 899作品90-2。編成：ピアノ。該当曲全体を収録。出典：Breitkopf & Härtel, 1888；Mutopia Mutopia-2008/09/28-1551；ピアノ（パブリックドメイン）。",
-   "source": "f02809eed094",
-   "nameSource": "ff02db2800f7"
+   "name": "即興曲、D.899、作品90-2",
+   "description": "ピアノ独奏の即興曲が、明るいハ長調の響きとともに速い三拍子で進む。軽快な拍が、ゲームやアニメーションのアクションを支える。",
+   "source": "af2f07e4b14b"
   },
   "classical-schubert-impromptu-op90-3": {
-   "name": "即興曲D.899（作品90-3）",
-   "description": "即興曲D. 899作品90-3。編成：ピアノ。該当曲全体を収録。出典：Breitkopf & Härtel, 1888；Mutopia Mutopia-2015/11/26-1193；ピアノ（パブリックドメイン）。",
-   "source": "a8b55777a43b",
-   "nameSource": "8c1becdc4f25"
+   "name": "即興曲、D.899、作品90-3",
+   "description": "変ト長調のピアノ独奏の即興曲が、安定した四拍子を刻む。明るいエネルギーが六分近く続き、長めのスライドショーや動画を支えるのに向く。",
+   "source": "570e7d008a19"
   },
   "classical-schubert-lindenbaum": {
-   "name": "菩提樹 — 冬の旅D.911第5曲",
-   "description": "冬の旅D. 911―第5曲菩提樹。編成：歌、ピアノ。第5曲菩提樹。出典：scores/Schubert,_Franz/Winterreise,_D.911/05_Der_Lindenbaum/lc5016466.mxl（CC0）。",
-   "source": "477de8e00d4b",
-   "nameSource": "68abc5e99afe"
+   "name": "菩提樹 — 冬の旅、D.911、第5曲",
+   "description": "「冬の旅」の第五曲では、クワイアとピアノがゆったりとした三拍子で進む。優しい揺れとホ長調の明るい響きが、スライドや勉強の落ち着いたBGMになる。",
+   "source": "f3a4dd28c768"
   },
   "classical-schubert-military-march": {
-   "name": "軍隊行進曲第1番D.733",
-   "description": "3つの軍隊行進曲D. 733―第1番。編成：ピアノ4手連弾。第1番ニ長調。出典：Breitkopf & Härtel；Mutopia-2008/09/28-1545；ピアノ（パブリックドメイン）。",
-   "source": "73e0d7713406",
-   "nameSource": "e6bff0e4f601"
+   "name": "軍隊行進曲第1番、D.733",
+   "description": "一台のピアノでの連弾が、ニ長調の軍隊行進曲に明るくきびきびした足取りを与える。明快な二拍子が、イベントでの入場やアニメーションの行進の場面に合う。",
+   "source": "5910d6da6bad"
   },
   "classical-schubert-moment-musical-3": {
-   "name": "楽興の時第3番D.780",
-   "description": "楽興の時D. 780―第3番。編成：ピアノ。該当曲全体を収録。出典：Sauer & Leidersdorf, Wien, 1827；Mutopia Mutopia-2007/08/11-1023；ピアノ（パブリックドメイン）。",
-   "source": "929e938f0d9c",
-   "nameSource": "279ab5f2a90d"
+   "name": "楽興の時第3番、D.780",
+   "description": "ヘ短調の小品で、ピアノとクワイアが流れるような二拍子を奏でる。内省的な雰囲気が、Vlogやゲームの静かな場面に合う。",
+   "source": "5830bca53619"
   },
   "classical-schubert-serenade-d889": {
-   "name": "セレナードD. 889「聞け、聞け、ひばりを」",
-   "description": "セレナードD. 889「聞け、聞け、ひばりを」。編成：歌、ピアノ。歌曲全曲を収録。出典：scores/Schubert,_Franz/_/Ständchen,_D.889/lc5133353.mxl（CC0）。",
-   "source": "d655d874710c",
-   "nameSource": "8c447a97d1c3"
+   "name": "セレナーデ、D.889（Horch, horch! die Lerch）",
+   "description": "クワイアとピアノによる明るいハ長調のセレナーデで、軽やかに揺れる6/8拍子が動画やアニメーションの冒頭に自然になじむ。",
+   "source": "21878ca78110"
   },
   "classical-schubert-standchen": {
-   "name": "セレナード — 白鳥の歌D.957第4曲",
-   "description": "白鳥の歌D. 957―第4曲セレナード。編成：歌、ピアノ。原資料の全59小節中、通し番号1-59を収録し、採用した小節XMLに変更がないことを確認。出典：OpenScore Lieder；scores/Schubert,_Franz/Schwanengesang,_D.957/04_Ständchen/lc5004835.mxl；原資料の全59小節中の通し番号1-59（CC0）。",
-   "source": "35213ebffe67",
-   "nameSource": "1877536cbf05"
+   "name": "セレナーデ — 白鳥の歌、D.957、第4曲",
+   "description": "「白鳥の歌」のニ短調のセレナーデでは、クワイアとピアノがゆっくりした三拍子で響き合う。優しい揺れが、内省的なスライドショーやイベントの静かなひとときに合う。",
+   "source": "35f66e401745"
   },
   "classical-schubert-unfinished-1": {
-   "name": "未完成 — 交響曲第8番D.759第1楽章",
-   "description": "交響曲第8番「未完成」D. 759―第1楽章。編成：管弦楽。原資料の楽章・曲全体（全467小節中の通し番号1-467）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5126660；Schubert - Symphony No.8. Mvt.1. D.759. {Professional production full score.} Unfinished.；原アーカイブmxl/11/38/QmTq3bKr49pDFmUytpNXrhZYMzRvEFhpKbAtpRSdLkj24m.mxl；原資料の全467小節中の通し番号1-467（CC0）。",
-   "source": "b3dd8f10672a",
-   "nameSource": "0b96de9b7147"
+   "name": "未完成 — 交響曲第8番、D.759、第1楽章",
+   "description": "ロ短調の交響曲の冒頭楽章で、弦楽器、木管楽器、金管楽器、ティンパニ、クワイアが響き合う。流れるような三拍子が、動画やゲームの内省的な長い場面に合う。",
+   "source": "33154b58688e"
   },
   "classical-schumann-foreign-lands": {
-   "name": "見知らぬ国と人々 — 子供の情景作品15第1曲",
-   "description": "子供の情景作品15―第1曲見知らぬ国と人々。編成：ピアノ。該当曲全体を収録。出典：Leichte Stucke, 1900；Mutopia Mutopia-2006/01/01-354；ピアノ；変換：各スコアの音楽式の先頭に\\unfoldRepeatsを付加、原資料の音符テキストに変更なし（パブリックドメイン）。",
-   "source": "526ced3f7cab",
-   "nameSource": "faf253652c09"
+   "name": "見知らぬ国と人々について — 子供の情景、作品15、第1曲",
+   "description": "「子供の情景」は、優しいト長調のピアノ小品で幕を開ける。ゆったりした二拍子で短くまとまっており、子ども向け動画の明るいイントロになる。",
+   "source": "f7345ae572c9"
   },
   "classical-schumann-happy-farmer": {
-   "name": "楽しき農夫 — 子供のためのアルバム作品68第10曲",
-   "description": "子供のためのアルバム作品68―第10曲楽しき農夫。編成：ピアノ。原資料の楽章・曲全体（全21小節中の通し番号1-21）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5860770；Schumann - Album for the Young Op. 68 No. 10 The Merry Peasant；原アーカイブmxl/15/23/QmXhXHMhzkHYQujVGM8aTMzrHDh4XDGtt1gHtAB7bzSedP.mxl；原資料の全21小節中の通し番号1-21（CC0）。",
-   "source": "586ed54a71cd",
-   "nameSource": "ce2cea708b86"
+   "name": "楽しき農夫 — 子供のためのアルバム、作品68、第10曲",
+   "description": "短いヘ長調のピアノ曲が、陽気な四拍子で歩を進める。子ども向けゲームやアニメーション動画の冒頭に合う。",
+   "source": "9ecba25793ff"
   },
   "classical-schumann-melodie": {
-   "name": "メロディー — 子供のためのアルバム作品68第1曲",
-   "description": "子供のためのアルバム作品68―第1曲メロディー。編成：ピアノ。第1曲メロディー。出典：PDMX個別楽譜5837129（CC0）。",
-   "source": "63523d48906c",
-   "nameSource": "ee79a76bdfaf"
+   "name": "メロディー — 子供のためのアルバム、作品68、第1曲",
+   "description": "シューマンの「子供のためのアルバム」は、流れるようなハ長調のピアノの旋律で始まる。一分に少し満たない長さで、スライドショーや子ども向け動画を明るく開く。",
+   "source": "ba5a8a48dc0c"
   },
   "classical-schumann-traumerei": {
-   "name": "トロイメライ — 子供の情景作品15第7曲",
-   "description": "子供の情景作品15―第7曲トロイメライ。編成：ピアノ。該当曲全体を収録。出典：Leichte Stucke, 1900；Mutopia Mutopia-2005/12/27-504；ピアノ；変換：各スコアの音楽式の先頭に\\unfoldRepeatsを付加、原資料の音符テキストに変更なし（パブリックドメイン）。",
-   "source": "803b70f8f7ea",
-   "nameSource": "babf2e79e008"
+   "name": "トロイメライ — 子供の情景、作品15、第7曲",
+   "description": "「子供の情景」のヘ長調のピアノ小品が、ゆっくりと一定のテンポで進む。落ち着いた明るい音色が、瞑想や静かな勉強の時間に合う。",
+   "source": "54b02d5ac907"
   },
   "classical-schumann-widmung": {
-   "name": "献呈 — ミルテの花作品25第1曲",
-   "description": "ミルテの花作品25―第1曲献呈。編成：歌、ピアノ。第1曲献呈、原曲の歌曲を収録。出典：scores/Schumann,_Robert/Myrthen,_Op.25/01_Widmung/lc6885211.mxl（CC0）。",
-   "source": "e45ff29e050b",
-   "nameSource": "b8ac6f22a5cb"
+   "name": "献呈 — ミルテの花、作品25、第1曲",
+   "description": "「ミルテの花」の冒頭の歌を、クワイアとピアノが変イ長調で奏でる。明るい響きとエネルギッシュな三拍子が、イベントや軽快なスライドショーに合う。",
+   "source": "27129ed3c24e"
   },
   "classical-schumann-wild-rider": {
-   "name": "乱暴な騎手 — 子供のためのアルバム作品68第8曲",
-   "description": "子供のためのアルバム作品68―第8曲勇ましい騎手。編成：ピアノ。原資料の楽章・曲全体（全27小節中の通し番号1-27）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5926036；Schumann - Album for the Young Op. 68 No. 8 The Rough Rider；原アーカイブmxl/4/53/QmeXMHJephGkxhaJ3pN4PftMJbTNqVuX5o8DfHN6byquDm.mxl；原資料の全27小節中の通し番号1-27（CC0）。",
-   "source": "0b67370827e6",
-   "nameSource": "e7f91954223c"
+   "name": "勇ましい騎士 — 子供のためのアルバム、作品68、第8曲",
+   "description": "イ短調の短いピアノ曲が、軽やかに弾む6/8拍子に乗って進む。内省的な曲調が、子ども向けゲームやアニメーションの静かな場面に合う。",
+   "source": "815de7fc5225"
   },
   "classical-smart-angels-realms": {
-   "name": "天なる使いよ地をめぐり行き（REGENT SQUARE）",
-   "description": "天なる使いよ地をめぐり行き（REGENT SQUARE）。編成：混声4部（SATB）、オルガン。賛美歌曲調REGENT SQUARE。出典：www.cyberhymnal.org；Mutopia-2008/02/19-1288；声楽（SATB）（パブリックドメイン）。",
-   "source": "ddd5f4aec2fc",
-   "nameSource": "eaf026098f98"
+   "name": "天なるみ使いは（REGENT SQUARE）",
+   "description": "賛美歌の旋律「リージェント・スクエア」を、変ロ長調のピアノ独奏で奏でる。ゆっくりとした一定の拍が、イベントやスライドショーに落ち着いた明るい伴奏を添える。",
+   "source": "7c5515e48235"
   },
   "classical-smetana-comedians": {
    "name": "道化師の踊り — 売られた花嫁",
-   "description": "売られた花嫁―道化師の踊り。編成：管弦楽。第3幕スコチナー（道化師の踊り）。出典：原曲の管弦楽版「道化師の踊り」；SNKLHUの1953年再版（版番号H.1100）に基づくMuseScore浄書で、パブリックドメインに提供；原曲は1866年までに初出版、1953年の編曲ではない（パブリックドメイン）。",
-   "source": "bb3d5bbd0435",
-   "nameSource": "663c315d7426"
+   "description": "「売られた花嫁」の明るい管弦楽の舞曲で、笛子とフルートが金管楽器、弦楽器、ドラムに加わる。きびきびした二拍子が、コミカルなアニメーションやゲームの活気ある場面に合う。",
+   "source": "4c959a36ce56"
   },
   "classical-sousa-liberty-bell": {
    "name": "自由の鐘",
-   "description": "自由の鐘―ピアノ版（John Philip Sousa、The John Church Company、1893、1893）。編成：吹奏楽。原曲の吹奏楽行進曲全体を収録。出典：The John Church Company；Mutopia-2005/11/09-625；ピアノ（パブリックドメイン）。",
-   "source": "75b6e2d52b7f",
-   "nameSource": "19825d3043bb"
+   "description": "スーザの吹奏楽の行進曲をピアノで奏で、速く弾む6/8拍子が曲に明るい勢いを与える。軽快なテンポが、イベントの入場やアニメーション動画の冒頭に合う。",
+   "source": "0cfdc060488f"
   },
   "classical-strauss-radetzky": {
-   "name": "ラデツキー行進曲作品228",
-   "description": "ラデツキー行進曲作品228―作曲者によるピアノ版―ピアノ版（Johann Strauss I、Tobias Haslinger、T.H.10996、1848）。編成：管弦楽。完成済みの符号化データ全体をバイト単位で変更せず収録し、音符・休符・反復・テンポ・記号の修正なし。出典：NoctaveのCC0符号化データ；ピアノ版（Johann Strauss I、Tobias Haslinger、T.H.10996、1848）（CC0）。",
-   "source": "3b652bb15b02",
-   "nameSource": "f079ee527c44"
+   "name": "ラデツキー行進曲、作品228",
+   "description": "シュトラウス一世自身がピアノ用に編曲した管弦楽の行進曲で、ニ長調の安定した四拍子で歩を進める。イベントや動画を明るく締めくくる。",
+   "source": "9bb0a71cf5d7"
   },
   "classical-strauss2-thunder": {
-   "name": "雷鳴と電光 — ポルカ作品324",
-   "description": "雷鳴と電光作品324―ピアノ版（Johann Strauss II、C. M. Cady、1878、1878）。編成：管弦楽。ポルカ全曲を収録。出典：C. M. Cady、1878年出版；Mutopia-2005/10/17-610；ピアノ（パブリックドメイン）。",
-   "source": "8da94e8d7b84",
-   "nameSource": "acce940c15e6"
+   "name": "雷鳴と電光 — ポルカ、作品324",
+   "description": "管弦楽のポルカをピアノで奏で、ト長調の音楽が軽やかに弾む。速い二拍子が、子ども向けゲームや活気あるアニメーションに合う。",
+   "source": "56798b3f1fd3"
   },
   "classical-tarrega-lagrima": {
-   "name": "ラグリマ",
-   "description": "ラグリマ。編成：ギター。ギター原曲全体を収録。出典：PDMX個別楽譜1946316（CC0）。",
-   "source": "bfa83a3ac3f3",
-   "nameSource": "8850c1036520"
+   "name": "ラグリマ（涙）",
+   "description": "ナイロン弦ギターが独奏する90秒の小品で、ホ長調の三拍子が軽やかに揺れる。明るくゆったりとした響きが、スライドや動画の結びに合う。",
+   "source": "301dbe3de6a5"
   },
   "classical-tarrega-recuerdos": {
    "name": "アルハンブラの思い出",
-   "description": "アルハンブラの思い出。編成：ギター。ギター原曲全体を収録。出典：PDMX個別楽譜2925681（パブリックドメイン）。",
-   "source": "dd01f31243e8",
-   "nameSource": "39ae51eb78e9"
+   "description": "ナイロン弦ギターの独奏が、イ短調の内省的な雰囲気をつくる。優しく揺れる三拍子が、勉強やポッドキャストの静かなBGMになる。",
+   "source": "d02b2b78e5b8"
   },
   "classical-tchaikovsky-flowers": {
-   "name": "花のワルツ — くるみ割り人形組曲作品71a",
-   "description": "くるみ割り人形組曲作品71a―花のワルツ―ピアノ版（Eduard Langer、Jurgenson、版番号17670、1892年頃）。編成：管弦楽。原資料の該当区間全体（全339小節中の通し番号1-339）を収録し、採用した音符XMLは変更せず、引き継ぐ属性は区間の境界にのみコピー。出典：ピアノ版（Eduard Langer、Jurgenson、版番号17670、1892年頃）；PDMX v9 / MuseScore 1460071；Tchaikovsky Waltz of the Flowers from The Nutcracker (Piano 4 hands)；アーカイブmxl/0/12/QmaBEqUAYrb8T967PxcF6T2fDMvEfhqjxPGrZf86mH4czy.mxl；原資料の全339小節中の通し番号1-339（CC0）。",
-   "source": "0ee78e031b2a",
-   "nameSource": "1b7648cf1271"
+   "name": "花のワルツ — 組曲「くるみ割り人形」、作品71a",
+   "description": "組曲「くるみ割り人形」のワルツを、一台のピアノでの連弾が明るいニ長調で響かせる。大きく舞うような速い三拍子が、ダンスのアニメーションや子ども向けゲームに合う。",
+   "source": "cb457bf08d64"
   },
   "classical-tchaikovsky-old-french": {
-   "name": "古いフランスの歌 — 子供のアルバム作品39-16",
-   "description": "子供のアルバム作品39―第16曲古いフランスの歌。編成：ピアノ。第16曲古いフランスの歌。出典：PDMX個別楽譜6307777（CC0）。",
-   "source": "8a84c7b29528",
-   "nameSource": "e7cfb4f696af"
+   "name": "古いフランスの歌 — 子供のアルバム、作品39-16",
+   "description": "ピアノ独奏のための短いト短調の歌が、二拍子に乗って流れる。三十秒に少し満たない長さで、子ども向け動画を内省的な雰囲気で締めくくる。",
+   "source": "f5ea34b8ebf2"
   },
   "classical-tchaikovsky-piano-concerto-1": {
-   "name": "ピアノ協奏曲第1番作品23 — 第1楽章冒頭",
-   "description": "ピアノ協奏曲第1番作品23―第1楽章冒頭部分―ピアノ版（Pyotr Ilyich Tchaikovsky、Rahter、版番号2920、1890年頃、2台ピアノ、1890）。編成：ピアノ、管弦楽。原資料の該当区間全体（全674小節中の通し番号1-111）を収録し、採用した音符XMLは変更せず、引き継ぐ属性は区間の境界にのみコピー。出典：ピアノ版（Pyotr Ilyich Tchaikovsky、Rahter、版番号2920、1890年頃、2台ピアノ、1890）；PDMX v9 / MuseScore 5364293；Tchaikovsky Piano Concerto No. 1 1st Mvmt (arr. for 2 pianos)；アーカイブmxl/12/39/QmUQwaxp8sn7nWnmYRAu1iVtY7tfV7kSBgrV4DNcUr5eEr.mxl；原資料の全674小節中の通し番号1-111（CC0）。",
-   "source": "636d18d5d4de",
-   "nameSource": "cd8bd9e1826b"
+   "name": "ピアノ協奏曲第1番、作品23、第1楽章冒頭",
+   "description": "協奏曲の第一楽章の冒頭を、二台のピアノがともに奏でる。流れるような三拍子と変ニ長調の明るい響きが、スライドショーやイベントの冒頭を温かい雰囲気で包む。",
+   "source": "dea3adfa0697"
   },
   "classical-tchaikovsky-romeo-juliet": {
-   "name": "幻想序曲ロメオとジュリエット（1880年版）",
-   "description": "幻想序曲ロメオとジュリエット（1880年版）。編成：管弦楽。原資料の楽章・曲全体（全522小節中の通し番号1-522）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 909136；Romeo and Juliet Fantasy Overture Tchaikovsky；原アーカイブmxl/16/15/QmYdftQP6M1aj96hVS1dBNS3BABRYEffKEhqAbSecWPjMt.mxl；原資料の全522小節中の通し番号1-522（パブリックドメイン）。",
-   "source": "9dd606b79a37",
-   "nameSource": "aafcf87156c9"
+   "name": "幻想序曲「ロメオとジュリエット」（1880年版）",
+   "description": "嬰ヘ短調の幻想序曲で、ハープとティンパニが弦楽器、木管楽器、金管楽器に加わる。きびきびした拍と内省的な曲調が、ゲームの長い場面や予告編に合う。",
+   "source": "4e1129e9fc84"
   },
   "classical-tchaikovsky-sleeping-beauty": {
-   "name": "眠れる森の美女のワルツ — 作品66第6曲",
-   "description": "眠れる森の美女作品66―第6曲ワルツ―ピアノ版（Sergei Rachmaninoff、Jurgenson 17025a、1891）。編成：管弦楽。原資料の該当区間全体（全300小節中の通し番号1-300）を収録し、採用した音符XMLは変更せず、引き継ぐ属性は区間の境界にのみコピー。出典：ピアノ版（Sergei Rachmaninoff、Jurgenson 17025a、1891）；PDMX v9 / MuseScore 4014186；Sleeping Beauty；アーカイブmxl/2/42/QmcsZVheVtcaFM4mn9qVLAW9Vh3D8tTG4r54452M6vFWvg.mxl；原資料の全300小節中の通し番号1-300（CC0）。",
-   "source": "75bc5fd7391d",
-   "nameSource": "2a7188cc59cc"
+   "name": "眠れる森の美女のワルツ — 眠れる森の美女、作品66、第6曲",
+   "description": "「眠れる森の美女」の管弦楽のワルツを、ピアノが軽快に奏でる。変ロ長調のくるくると舞う三拍子が、アニメーションの踊りや活気あるイベントに合う。",
+   "source": "417329d466f2"
   },
   "classical-turpin-harlem": {
    "name": "ハーレム・ラグ",
-   "description": "ハーレム・ラグ。編成：ピアノ。ピアノ原曲のラグ全曲を収録。出典：Jos. Stern & Co.；Mutopia-2015/01/17-443；ピアノ（パブリックドメイン）。",
-   "source": "5fe87a2d0458",
-   "nameSource": "21226f10024d"
+   "description": "ハ長調のピアノのラグが、ゆったりとした速さで二拍子を刻む。ポッドキャストや気軽に楽しむゲームの陽気なBGMになる。",
+   "source": "85c099e468ff"
   },
   "classical-verdi-rigoletto": {
    "name": "女心の歌 — リゴレット",
-   "description": "リゴレット―女心の歌。編成：テノール、管弦楽。原資料の楽章・曲全体（全89小節中の通し番号1-89）を収録し、採用した音符XMLはすべて変更せず、区間冒頭に原資料から引き継ぐ属性のみをコピー。出典：PDMX v9 / MuseScore 5664313；La donna è mobile (from Rigoletto)；原アーカイブmxl/11/9/QmTa8epLaUjVkEcV7ZzYbazW6fxEgvwLMC5AuG5uqBKyJ6.mxl；原資料の全89小節中の通し番号1-89（CC0）。",
-   "source": "8149f3e489a4",
-   "nameSource": "91d6e4243aa5"
+   "description": "ヴェルディのテノールのアリアを器楽版で奏で、木管楽器と金管楽器が弦楽器と響き合う。ロ長調ののびやかに揺れる3/8拍子が、軽いタッチのアニメーションやイベント動画に合う。",
+   "source": "809f00e22c9e"
   },
   "classical-verdi-traviata-brindisi": {
-   "name": "乾杯の歌 — 椿姫",
-   "description": "椿姫―乾杯の歌―ピアノ編曲版（N. Toledo、1857–1869）。編成：声楽、管弦楽。導入部の乾杯の歌全体、全193小節・ピアノの両譜表を収録し、原資料の音楽に編集なし。出典：Calcografía de la 'Nueva Biblioteca Musical Económica', 1857-1869；ピアノ編曲版（N. Toledo、1857–1869）；Alberto Corella；Mutopia-2008/01/13-1215；LilyPond 2.26.0のイベントをMusicXMLに変換（パブリックドメイン）。",
-   "source": "e8165447742d",
-   "nameSource": "697d70b13946"
+   "name": "乾杯の歌 — 椿姫、Libiamo ne' lieti calici",
+   "description": "「椿姫」の「乾杯の歌」を変ロ長調のピアノ編曲で奏で、音楽が優しく揺れる。明るい三拍子が、レセプションやイベントの動画に合う。",
+   "source": "f93d80175322"
   },
   "classical-wade-adeste-fideles": {
    "name": "神の御子は今宵しも（Adeste fideles）",
-   "description": "神の御子は今宵しも。編成：声楽。該当曲全体を収録。出典：Cantus Diversi, 1751；Mutopia Mutopia-2014/08/05-367；声楽（SATB）（パブリックドメイン）。",
-   "source": "42109e47bc9e",
-   "nameSource": "3d4b3e13bb0c"
+   "description": "伝統的なキャロルを、四声のクワイアがイ長調で明るく響かせる。きびきびした均一な拍が、イベントやスライドショーに活気ある44秒のイントロを添える。",
+   "source": "81a5d1c0f138"
   },
   "classical-wagner-valkyries": {
    "name": "ワルキューレの騎行 — ワルキューレ",
-   "description": "ワルキューレ―ワルキューレの騎行―ピアノ版（Carl Tausig、Schott、版番号17279-18500、1871年までに出版）。編成：管弦楽。原資料の該当区間全体（全172小節中の通し番号1-172）を収録し、採用した音符XMLは変更せず、引き継ぐ属性は区間の境界にのみコピー。出典：ピアノ版（Carl Tausig、Schott、版番号17279-18500、1871年までに出版）；PDMX v9 / MuseScore 944826；Wagner Ride of the Valkyries (Piano solo)；アーカイブmxl/6/48/QmNvwJ9vARcx8XgrVn7ev45WSt3Rj2Qyx7AvqSUSrGLRRw.mxl；原資料の全172小節中の通し番号1-172（CC0）。",
-   "source": "bd819067d897",
-   "nameSource": "a91666b91fe7"
+   "description": "ワーグナーの管弦楽曲をロ短調のピアノ編曲で奏で、力強い9/8拍子が音楽を前に進める。落ち着く間のない勢いが、ゲームの一場面や予告編に合う。",
+   "source": "e90d3d0a047b"
   },
   "classical-willis-midnight-clear": {
    "name": "天なる神には（CAROL）",
-   "description": "天なる神には（CAROL）。編成：声楽。該当曲全体を収録。出典：www.cyberhymnal.org；Mutopia Mutopia-2008/01/13-1231；声楽（SATB）（パブリックドメイン）。",
-   "source": "8766dee8587a",
-   "nameSource": "e6a61876e16f"
+   "description": "四声のクワイアによる短いキャロルが、変ロ長調の6/8拍子で優しく揺れる。落ち着いた明るい響きが、イベントや子ども向け動画の締めくくりに合う。",
+   "source": "05c9d89ee3b8"
   },
   "corporate-01": {
    "name": "玄関灯の語らい",
@@ -2817,6 +2590,11 @@
    "name": "ガラスの吹き抜け",
    "description": "音を抑えたプラックの刻み、動きのあるベース、広がる弦に明るいピアノのフックが乗り、新製品の発表や企業プレゼンに合います。",
    "source": "6adbaa8d656f"
+  },
+  "corporate-o1": {
+   "name": "玄関先の朝日",
+   "description": "ゆったりとしたリズムに乗せてエレピとナイロン弦ギターが陽気なフレーズを交わし、サビでは柔らかなコーラスが加わる、イベントやポッドキャスト、広告向けの曲。",
+   "source": "c92892189722"
   },
   "country-bluegrass-01": {
    "name": "ボタン箱の朝",
@@ -5688,6 +5466,11 @@
    "description": "浮遊するサイン波のオルガンの旋律と高く滴るプラック音が優しい和声を漂い、スライドやイベント、広告に合います。",
    "source": "967326d3ec22"
   },
+  "light-electronic-21": {
+   "name": "静かな水面のエレピ",
+   "description": "ガラスのようなプラック音、丸いベース、穏やかな拍動の上を柔らかなエレピの旋律が漂い、静かなイベント映像や予告編、瞑想に寄り添う。",
+   "source": "95d1914d2fc3"
+  },
   "light-electronic-f1": {
    "name": "ガラスの昇降機",
    "description": "明るいリディア旋法のシンセの分散和音、柔らかな四つ打ち、澄んだ矩形波のリードが響く、製品デモ向けの軽やかなループ曲です。",
@@ -5802,6 +5585,11 @@
    "name": "古着のセーター",
    "description": "ざらついたスイングのブーンバップにくぐもったエレピのナインスコードと切ないビブラフォンのまばらなフックを重ねた、勉強やVlog、静かなスライドに合う曲です。",
    "source": "2776d1c382d3"
+  },
+  "lofi-o1": {
+   "name": "曇り窓のスケッチ",
+   "description": "ブラシで奏でるドラムと温かなベースの上を、柔らかなピアノの下降フレーズが漂い、静かに勉強する時間や物思い、瞑想に合う。",
+   "source": "6dc620c7049d"
   },
   "mariachi-01": {
    "name": "窓辺のウール",
@@ -7587,6 +7375,1011 @@
    "name": "ポケットから紙吹雪",
    "description": "ミュートギター、弾むベース、手拍子に口笛のような明るいフルートのフックを乗せ、終盤の転調で盛り上げる、Vlogやお披露目向けの曲です。",
    "source": "c7e67057ef6b"
+  },
+  "video-score-001": {
+   "name": "あと四秒だけ",
+   "description": "シンコペーションを刻む指弾きベースに乾いたエレピと柔らかな弦が乗り、119BPMのホ短調から明るいト長調で結ぶ、運動クリップやフィットネスの宣伝、チャレンジ動画向けの曲。",
+   "source": "cd8451187f9a"
+  },
+  "video-score-002": {
+   "name": "もうひと回し",
+   "description": "柔らかなスチール弦ギターと指弾きベースに乾いたマリンバの動機が乗り、127BPMで短い小節の長さを変えながらロ短調からニ長調へ向かう、手順紹介や工房の講習、ものづくりの動画向けの曲。",
+   "source": "e2e2aac0833d"
+  },
+  "video-score-003": {
+   "name": "角を曲がるまでの静けさ",
+   "description": "フェルトピアノが静かな弦のパッドの二和音に小さなヘ長調の旋律を描き、後半は遠くのヴィブラフォンが応える、呼吸法やマインドフルネス、穏やかな解説に合う60BPMの曲。",
+   "source": "6a95c95d03f0"
+  },
+  "video-score-004": {
+   "name": "八十回こねたパン",
+   "description": "ヘ長調の旋律にウクレレが弱起で入り、コントラバスの短い歩みとエレピ、軽いシェイカーが寄り添う、パンや料理のリール、小さな店の宣伝、朝のVlogに合う90BPMの曲。",
+   "source": "a6dbee647a93"
+  },
+  "video-score-005": {
+   "name": "グラスに浮かぶ曲線",
+   "description": "ゆっくり動くパッドに乗せて、柔らかなエレピとハープが変ニ長調のフレーズを交わす、ドラムを使わない124BPMの曲で、美容・スキンケアの新商品発表や製品のお披露目、すっきりしたSNS広告に合う。",
+   "source": "3aeee8b50f8d"
+  },
+  "video-score-006": {
+   "name": "もうひとつ水たまり",
+   "description": "ウクレレのイ長調の旋律にマリンバが答え、短く歩むコントラバスとともに長さの違う軽快なフレーズを奏でる、ペットケアや地域サービスのリール、Vlog、親しみやすい宣伝に合う120BPMの曲。",
+   "source": "74dd425d0f48"
+  },
+  "video-score-007": {
+   "name": "あの家には誰かいる",
+   "description": "柔らかな電子鍵盤とほとんど動かないチェロを背に、低音のクラリネットがハ短調の旋律を奏でる80BPMの曲で、ポッドキャストの抜粋やインタビュー、朗読動画に静かに流れる。",
+   "source": "de3a1911c2ea"
+  },
+  "video-score-008": {
+   "name": "次の階のベル",
+   "description": "まろやかなエレピの伴奏と指弾きベースに、短い間を置きながらヴィブラフォンがイ長調のフレーズを重ねる、接客業や採用の動画、ホテルの宣伝、チーム紹介に合う116BPMの曲。",
+   "source": "1e8ee624a1e4"
+  },
+  "video-score-009": {
+   "name": "波止場の店開き",
+   "description": "マンドリンが明るいハ長調の旋律を弾き始め、静かなアコーディオンの返しとマリンバの低い根音が続く110BPMの曲で、市場や料理のリール、週末のイベント、旅のVlogに合う。",
+   "source": "ec5672a05021"
+  },
+  "video-score-010": {
+   "name": "小さな星の軌道",
+   "description": "ナイロン弦ギターとそっと包み込むヴィオラに乗せ、オルゴールが柔らかなハ長調の音型を繰り返す、出産や家族のお知らせ、記念のスライドショー、優しい子ども向け動画に合う92BPMの曲。",
+   "source": "0442bb4513a3"
+  },
+  "video-score-011": {
+   "name": "五人ぶんのリボン",
+   "description": "ナイロン弦ギターの伴奏とコントラバスに、チェレスタが三音の動機を繰り返す変ロ長調の旋律を重ねる、年末のギフトガイドやクリスマスの店舗広告、季節のリールに合う112BPMの曲。",
+   "source": "d29d780555df"
+  },
+  "video-score-012": {
+   "name": "裏庭からおいで",
+   "description": "指弾きベースのグルーヴと裏拍のエレピ、静かな手拍子の上でクリーンなエレキギターがト長調のフックを広げる、バーベキューやパーティーの招待、夏の宣伝、SNS動画向けの100BPMの曲。",
+   "source": "582b84bd4596"
+  },
+  "video-score-013": {
+   "name": "光の途切れるところ",
+   "description": "低い弦のパッドに柔らかなハープの断片と短いフルートの返しが浮かび、69BPMでハ短調と変ホ長調を行き来する、天文・科学の解説や記録映像、授業向けの曲。",
+   "source": "96ba3e93df0b"
+  },
+  "video-score-014": {
+   "name": "圧力から信号へ",
+   "description": "ハーフタイムで進むフェルトピアノとチェロに短いヴィブラフォンの動機を重ねたヘ長調の曲で、表記上は152BPM、科学・解剖学の解説や授業、教育動画に合う。",
+   "source": "32c3c530f157"
+  },
+  "video-score-015": {
+   "name": "水辺を望む窓",
+   "description": "低く響くコントラバスと柔らかなエレピの和音にヴィブラフォンが重なる変ニ長調、117BPMの曲で、物件紹介や室内ツアー、穏やかな暮らしの宣伝に合う。",
+   "source": "c9f3a3139926"
+  },
+  "video-score-016": {
+   "name": "釉薬をもうひと塗り",
+   "description": "低いヴィオラに静かなクリーンギターを重ね、ときおりエレピを添えながらニ短調から明るいヘ長調へ向かう、手作り品の宣伝や作り手のVlog、工芸動画向けの97BPMの曲。",
+   "source": "679aa0ca5e17"
+  },
+  "video-score-017": {
+   "name": "ページのあいだで",
+   "description": "柔らかく低いピアノを背にオルゴールとハープがハ長調の動機を分け合う、読み聞かせや子ども向け動画、本の宣伝、おやすみ前のアニメに合う105BPMの曲。",
+   "source": "a75fa588b489"
+  },
+  "video-score-018": {
+   "name": "四つの足で家路へ",
+   "description": "ナイロン弦ギターが軽くアップストロークを刻み、時折入るコントラバスの上でフルートがト長調から一瞬短調に寄る、里親募集やペット、慈善活動の動画向けの84BPMの曲。",
+   "source": "891dbd56dcbf"
+  },
+  "video-score-019": {
+   "name": "鏡の前の特等席",
+   "description": "短く切るナイロン弦ギターの和音と柔らかなスラップベースの上でヴィブラフォンが上昇するホ長調のグルーヴで、110BPMのテンポが美容室や美容商品の宣伝、ファッションのリール、予約広告に合う。",
+   "source": "b8edb1e8ec17"
+  },
+  "video-score-020": {
+   "name": "鍵盤の端から端まで",
+   "description": "低音域のエレピと柔らかなチェロが110BPMでト長調からホ短調を通ってGmaj7に落ち着く、音楽教室の宣伝やレッスン、落ち着いたお知らせに合う曲。",
+   "source": "18a9b2ff4b5a"
+  },
+  "video-score-021": {
+   "name": "墨とだしとネオン",
+   "description": "まばらに響くAmaj7のエレピ、裏拍のクリーンギター、指弾きのウォーキングベースによる113BPMの曲で、レストランの開店告知や料理のリール、夜の街のVlogに合う。",
+   "source": "e2943d12e798"
+  },
+  "video-score-022": {
+   "name": "パレットの空模様",
+   "description": "フェルトピアノと控えめなチェロが84BPMのニ短調を奏で、時折、息の混じった尺八が答える、アートやギャラリーの宣伝、アトリエのVlog、物思いを誘うスライドショー向けの曲。",
+   "source": "e908fa8717b3"
+  },
+  "video-score-023": {
+   "name": "配達人の小道",
+   "description": "引き締まったFMベースと裏拍で弾けるチップ音を背に乾いた矩形波が変ロ長調の旋律を奏でる、ドット絵ゲームや村の場面、レトロな告知、SNS動画向けの142BPMの曲。",
+   "source": "1ab88c24af9d"
+  },
+  "video-score-024": {
+   "name": "訪ねるたびにひと葉",
+   "description": "低い指弾きベースに変ロ長調のマリンバと素早いウクレレの和音が重なる、アプリの宣伝や小売店・園芸店のリール、陽気な製品デモに合う116BPMの曲。",
+   "source": "59d2337c8ffd"
+  },
+  "video-score-025": {
+   "name": "さじと熾火",
+   "description": "ウードがイ短調の小さな動機をつま弾き、静かなアコーディオンと柔らかなベースが支える、打楽器のない89BPMの曲で、調理やレシピの動画、食のVlog、台所の手ほどきに合う。",
+   "source": "19d7f37d1356"
+  },
+  "video-score-026": {
+   "name": "根を張る場所",
+   "description": "控えめなクラリネットが寄り添い、チェロが音を伸ばす中、ナイロン弦ギターがイ長調の旋律を上っていく、園芸の手引きや植物の育て方、暮らしのVlogに合う95BPMの曲。",
+   "source": "a8a73dd047b0"
+  },
+  "video-score-027": {
+   "name": "ほんの少しの違い",
+   "description": "温かなエレピと短いFMベースの上で、柔らかいプラック系のチップ音が変イ長調の音型を奏でる、フィンテックやアプリ機能の紹介、製品デモ、解説スライド向けの115BPMの曲。",
+   "source": "198c196168b3"
+  },
+  "video-score-028": {
+   "name": "潮目の向こう",
+   "description": "暗い低音ピアノにハープの細かな音型とチェロの短い流れが重なり、ハ短調から束の間、変イ長調と変ホ長調へ明るく転じる、書籍の予告や陰影のある物語、海辺の映像向けの97BPMの曲。",
+   "source": "908efe077264"
+  },
+  "video-score-029": {
+   "name": "温度を結ぶ線",
+   "description": "ヴィブラフォンが変ホ長調の旋律を上り、穏やかなホルンの返しとチェロの短い根音が続く、科学解説や教室用動画、授業に合う120BPMの曲。",
+   "source": "aa58308319c3"
+  },
+  "video-score-030": {
+   "name": "マットを広げたら",
+   "description": "間近に響くハープの音型を低いエレピが支え、時折、息を含んだネイが答える変ホ長調、73BPMの曲で、ヨガやウェルネスのスタジオ、穏やかな告知、ゆったりした写真映像に合う。",
+   "source": "98f08ca688c7"
+  },
+  "video-score-031": {
+   "name": "つながる輪がひとつ",
+   "description": "柔らかなナイロン弦ギターの低音にチェレスタの打音とハープの二和音を重ね、ロ短調からニ長調に落ち着く、アプリの宣伝や習慣づくり・仕事術の動画、穏やかな製品デモに合う100BPMの曲。",
+   "source": "7e65c548feb6"
+  },
+  "video-score-032": {
+   "name": "あと一周の鼓動",
+   "description": "ずらして入るノコギリ波のリードが嬰ヘ短調の四音を奏で、打ち込みのFMベースと乾いたキックの上で刻みを細かくしていく、HIITやジムの宣伝、運動クリップ、スポーツのリール向けの122BPMの曲。",
+   "source": "6ee23a021c7e"
+  },
+  "video-score-033": {
+   "name": "種からまた種へ",
+   "description": "乾いた箏がト長調の動機を上昇する旋律へ育て、丸い指弾きベースの上でフルートが答える、数学・自然の解説や授業、ドキュメンタリー向けの80BPMの曲。",
+   "source": "eaee8f2641c6"
+  },
+  "video-score-034": {
+   "name": "たたむための余白",
+   "description": "チェレスタが間を空けてホ長調の短い動機を奏で、静かなクリーンギターと控えめなヴィオラが答える、暮らしの知恵や片付けの動画、ライフスタイルVlogに合う86BPMの曲。",
+   "source": "a66a9d488ecb"
+  },
+  "video-score-035": {
+   "name": "電飾の灯の下で",
+   "description": "変ニ長調の小さなハープの音型に柔らかなチェレスタと弓弾きのチェロが重なり、ところどころに静寂が訪れる、婚約・結婚の報告やロマンチックな写真映像、冬の挨拶に合う72BPMの曲。",
+   "source": "60dcd4b34b29"
+  },
+  "video-score-036": {
+   "name": "角度を変えてみれば",
+   "description": "温かく伸びる弦の上で短く切った箏の音型に柔らかなフルートの二和音が答える、物理・光学の解説や授業、教室のスライド向けの変ホ長調、92BPMの曲。",
+   "source": "d61b6656c1e8"
+  },
+  "video-score-037": {
+   "name": "窓辺のコマドリ",
+   "description": "ウクレレの分散和音とチェロが伸ばす根音に乗り、フルートがイ長調の旋律を上る、ドラムを使わない92BPMの曲で、冬の挨拶や店のホリデーカード、季節のSNS投稿に合う。",
+   "source": "61a1285d48d5"
+  },
+  "video-score-038": {
+   "name": "六歳の砂糖衣",
+   "description": "丸みのあるマリンバがニ長調の動機を弾き始め、指弾きベースの上でナイロン弦ギターの二和音と重なる、子どもの誕生会の招待やアニメ、パーティー動画向けの92BPMの曲。",
+   "source": "860f22c072dd"
+  },
+  "video-score-039": {
+   "name": "カウンターの刷りたて",
+   "description": "エレピがロ短調の小さな音型を展開し、かすかな矩形波の返しと短いFMベースが区切りの前後で間を取る、セールのカウントダウンや小売広告、宣伝用ストーリーに合う121BPMの曲。",
+   "source": "a607d1adbd72"
+  },
+  "video-score-040": {
+   "name": "かごに三つ",
+   "description": "スラップベースの短い音型に乗って、身軽なスティールパンが奏でるイ長調の動機にエレピが答える、ネット販売や店の宣伝、弾むような商品ストーリーに合う100BPMの曲。",
+   "source": "f658dba01a95"
+  },
+  "video-score-041": {
+   "name": "画面を走る緑",
+   "description": "歯切れのよい矩形波のリードが、FMベースと短く刺すエレピの上でホ短調の呼びかけをせり上げる、アーケード風のセール広告やドット絵ゲーム、速い展開のSNSストーリー向けの147BPMの曲。",
+   "source": "8e9636a114e0"
+  },
+  "video-score-042": {
+   "name": "動いていく残高",
+   "description": "薄く漂う弦と引き締まった指弾きベースの上でチェンバロの弦が柔らかに弾ける、金融・ビジネスのウェビナーや解説スライド、講座の宣伝に合うホ短調、115BPMの曲。",
+   "source": "dc6a9bc2ce02"
+  },
+  "video-score-043": {
+   "name": "もう少し詰めて",
+   "description": "箏がト長調の小さな動機を奏で始め、弦楽合奏の持続音と間を置くフルートの返しが続く、地域のお知らせや慈善イベント、優しく参加を呼びかける場面に合う106BPMの曲。",
+   "source": "3468569fafc2"
+  },
+  "video-score-044": {
+   "name": "そっと綴じた日々",
+   "description": "ピアノの動機にナイロン弦ギターの低音と和音、低いヴィオラが重なって優しいワルツへ開くニ長調、99BPMの小さな室内楽で、家族の思い出や挨拶、写真アルバムに合う。",
+   "source": "c02626951a39"
+  },
+  "video-score-045": {
+   "name": "窓辺の五つの灯",
+   "description": "ナイロン弦ギターの二音のシェル・ボイシングと裏拍を歩くコントラバスにヴィブラフォンの動機が乗るヘ長調、81BPMのラウンジ曲で、バーやナイトスポットの宣伝、仕事帰りのイベント、くつろいだSNS投稿に合う。",
+   "source": "5ec1c95e4633"
+  },
+  "video-score-046": {
+   "name": "夜更けの四番埠頭",
+   "description": "短い嬰ヘ短調のシンセプラックに丸いFMベースとクリーンギターの短い返しが絡む、フェスの出演者発表や夜のイベント、ライブ告知に合う122BPMの曲。",
+   "source": "d1daf392fb89"
+  },
+  "video-score-047": {
+   "name": "遠ざかる街路",
+   "description": "ホ短調の短いエレピの音型の下で、薄いノコギリ波と反復するFMベースが静けさへと消えていく、音響機器やテック製品の発売、洗練された広告向けの112BPMの曲。",
+   "source": "e54859f264f0"
+  },
+  "video-score-048": {
+   "name": "湖畔の紙の切符",
+   "description": "ナイロン弦ギターがト長調の旋律を奏で始め、音を抑えたコントラバスの上をフルートが短い弧を描いて答える、旅行のお得情報や週末旅行の宣伝、アウトドアVlogに合う102BPMの曲。",
+   "source": "e4520e967363"
+  },
+  "video-score-049": {
+   "name": "星をもうひとつ取ったら",
+   "description": "柔らかな矩形波のリードがハ長調の旋律を跳ね回り、マリンバの返しと短いFMベースが続く、ドット絵ゲームやレベルアップ・誕生日のお祝い、子ども向け動画に合う147BPMの曲。",
+   "source": "688912d53f4c"
+  },
+  "video-score-050": {
+   "name": "両手で織る布の耳",
+   "description": "ナイロン弦ギターとコントラバス、ヴィオラが奏でる開放的な五度がニ長調の素早いリズムを織り上げる、生活雑貨や布製品の販売、工芸の宣伝、店の短いストーリー向けの133BPMの曲。",
+   "source": "170a22d16d17"
+  },
+  "video-score-051": {
+   "name": "八時の搬送波",
+   "description": "低く脈打つFM音とエレピのシェル・ボイシングに、歯切れのよい矩形波のリードがイ短調の音型を重ねる、生配信の告知やレトロなカウントダウン、夜のストーリー向けの106BPMの曲。",
+   "source": "02bbd45fca74"
+  },
+  "video-score-052": {
+   "name": "土曜三時のキックオフ",
+   "description": "イ短調の短い金管の呼びかけにミュートしたエレキギターが答え、引き締まったスラップベースが脈を刻む、試合当日の宣伝やクラブ行事、対戦日程の告知に合う107BPMの曲。",
+   "source": "7363237897bf"
+  },
+  "video-score-053": {
+   "name": "さあ、持ち場へ",
+   "description": "ト長調のクリーンギターのフックに裏拍のエレピ、音を抑えた指弾きベース、軽いドラムを合わせた122BPMの曲で、部員募集やチームスポーツのリール、地域の催しに合う。",
+   "source": "c2add6009e44"
+  },
+  "video-score-054": {
+   "name": "折りたたんだ献立表",
+   "description": "チェンバロがヘ長調の音型を奏で始め、静かなクラリネットの返しと要所のチェロの根音が続く、ディナーイベントやメニュー発表、上品な食の宣伝向けの114BPMの曲。",
+   "source": "7e95c1dc89a0"
+  },
+  "video-score-055": {
+   "name": "九時にまたここで",
+   "description": "指弾きベースの上でオルゴールの問いに柔らかなアコーディオンの和音が答える、音数を絞った軽やかなホ長調、114BPMの曲で、祝日の営業時間案内や新年の店舗投稿、季節のカードに合う。",
+   "source": "20c54f748ec5"
+  },
+  "video-score-056": {
+   "name": "熱の引いた縁",
+   "description": "逆位相のプラック音と柔らかな一オクターブ下の低音に、短く切ったスティールパンの返しが重なる、家庭向けサービスの広告や夏の宣伝、短い商品CM向けのニ短調、107BPMの曲。",
+   "source": "f6b4b2854560"
+  },
+  "video-score-057": {
+   "name": "夜九時の芝生",
+   "description": "アコーディオン、ナイロン弦ギター、控えめなコントラバスの室内楽がイ短調で始まり、静かなハ長調で結ぶ、屋外上映会や夏のイベント、懐かしさを誘う宣伝向けの127BPMの曲。",
+   "source": "d01b86e4f51e"
+  },
+  "video-score-058": {
+   "name": "マットの上の鍵束",
+   "description": "ナイロン弦ギターが上昇するホ長調の音型を奏で、静かなエレピの二和音と遠くのクラリネットが応える、物件内覧やルームツアー、親しみやすい地域の宣伝に合う104BPMの曲。",
+   "source": "03f2015e16fd"
+  },
+  "video-score-059": {
+   "name": "庭の宴のあと",
+   "description": "柔らかなエレピと静かなチェロの低音に、ナイロン弦ギターがホ長調の短いフレーズを思い返すように重ねる、お礼状やパーティーの振り返り、穏やかな写真モンタージュ向けの109BPMの曲。",
+   "source": "accda3cff344"
+  },
+  "video-score-060": {
+   "name": "木曜日のアウフタクト",
+   "description": "間近で聞こえるサックスの弱起、浮き立つピアノの和音、コントラバスのウォーキングベースによる変ロ長調、138BPMの小編成曲で、ジャズの夕べやライブの宣伝、バーの催しに合う。",
+   "source": "358570d715fd"
+  },
+  "video-score-061": {
+   "name": "ふたりぶんの食卓",
+   "description": "ナイロン弦ギターが少し遅れて変ホ長調のフレーズを始め、柔らかなアコーディオンの二和音に遅れてヴィオラが応える、バレンタインディナーやロマンチックなレストランの宣伝、デートの招待向けの76BPMの曲。",
+   "source": "5b55340f8810"
+  },
+  "video-score-062": {
+   "name": "小石の浜と潮騒",
+   "description": "マンドリンで始まるニ長調の音型に柔らかなエレピ、短いコントラバス、軽いドラムが加わる、ボランティア募集や環境キャンペーン、海辺の地域動画に合う104BPMの曲。",
+   "source": "5920af601141"
+  },
+  "video-score-063": {
+   "name": "長く伸びる一本道",
+   "description": "短いFMベースと軽いドラムに乗り、ナイロン弦ギターが上るイ長調の旋律に低いヴィブラフォンが応える、ランニングや練習計画、持久力を描く物語、意欲を高めるスポーツ動画向けの105BPMの曲。",
+   "source": "505b2f76b712"
+  },
+  "video-score-064": {
+   "name": "定規に三色",
+   "description": "チェレスタがニ長調の音型を弾き始め、柔らかなクラリネットの返しとハープの短く低い根音が続く、打楽器を使わない130BPMの曲で、化学・科学の解説や教室用動画、授業に合う。",
+   "source": "a524c39d9df0"
+  },
+  "video-score-065": {
+   "name": "ケルンから食卓へ",
+   "description": "ニ長調の開放的なナイロン弦ギターに低いチェロと時折フルートが寄り添い、頂きの手前でふっと音が静まる、ハイキングや山旅の映像、アウトドアVlog、休暇旅行の宣伝向けの92BPMの曲。",
+   "source": "24b1c44c7ebd"
+  },
+  "video-score-066": {
+   "name": "ふたりに届く一枚",
+   "description": "静かなナイロン弦ギターの二和音に遅れて変ロ長調のピアノ主題が入り、柔らかなヴィブラフォンが旋律の音を拾う、挙式日のお知らせや結婚式の映像、ロマンチックな招待状に合う88BPMの曲。",
+   "source": "fa6540b1c9fa"
+  },
+  "video-score-067": {
+   "name": "作業台の余白",
+   "description": "短いFMベースと暗いパッドの上で、響きを抑えたマリンバがハ短調の音型を縁取る、テック製品のレビューやチャンネルの予告、ガジェット動画向けの93BPMの曲。",
+   "source": "96ce9eb030e5"
+  },
+  "video-score-068": {
+   "name": "一本のレールに三つの箱",
+   "description": "書き譜のマンドリンの音型に静かなアコーディオンの返しと軽い弓弾きのベースが絡む、ト長調、109BPMの室内フォークで、家具や生活雑貨の発売、製品映像、デザインの宣伝に合う。",
+   "source": "c951443bf230"
+  },
+  "video-score-069": {
+   "name": "一筋の通りに幾ページ",
+   "description": "エレピが変ロ長調の音型を提示し、クラリネットが応え、コントラバスが根音と五度を刻む、一年の振り返りや個人商店の宣伝、データのスライド向けの116BPMの曲。",
+   "source": "289c8b1e352f"
+  },
+  "video-score-070": {
+   "name": "真鍮のサインポール",
+   "description": "ジャズギターの二音の和音とコントラバスのウォーキングベースに乗ってサックスが変ロ長調の旋律を奏でる、打楽器のない92BPMの曲で、理容室や身だしなみ用品の宣伝、街のVlog、小規模事業者の広告に合う。",
+   "source": "bc1faffa41ab"
+  },
+  "video-score-071": {
+   "name": "五つの小さな旅",
+   "description": "指で弾くウクレレの二和音とコントラバスの低い歩みに乗ってヴィブラフォンが変ロ長調の道筋を描く、手順の解説や市民サービス、アプリの操作案内に合う93BPMの曲。",
+   "source": "11c220f1ac92"
+  },
+  "video-score-072": {
+   "name": "子どもたちの遊び場",
+   "description": "高音のオルゴールがイ長調の旋律を奏で、柔らかなウクレレの二和音と控えめなチェロが支える、慈善活動の呼びかけや子どもの支援、温かな募金動画向けの128BPMの曲。",
+   "source": "190727fea27f"
+  },
+  "video-score-073": {
+   "name": "山小屋に灯る窓",
+   "description": "チェロ、低いアコーディオン、ハープに乗せてチェレスタが変ホ長調の音型をなぞる、クリスマスマーケットや冬の行事、華やかな季節の宣伝に合う108BPMの曲。",
+   "source": "f7b60ae6f1fd"
+  },
+  "video-score-074": {
+   "name": "スポークと信号灯",
+   "description": "丸みのあるコントラバスに柔らかなマンドリンとヴィオラの小さな返しが重なるト長調、96BPMの曲で、自治体のデータ報告や交通情報、都市のインフォグラフィックに合う。",
+   "source": "2ae92e6095a7"
+  },
+  "video-score-075": {
+   "name": "額縁に収まる年月",
+   "description": "間近なピアノが奏でるハ長調の主題に弓弾きのヴィオラの和声と短いナイロン弦ギターが重なり、終わりに向け温かさが増す、卒業映像や卒業アルバムの導入、思い出のモンタージュ向けの96BPMの曲。",
+   "source": "4951e7f75f2e"
+  },
+  "video-score-076": {
+   "name": "空いたままの台座",
+   "description": "ピアノの変ホ長調の呼びかけをホルンが受け、ヴィオラの和声と控えめなコントラバス、ハープが彩る、授賞式や祝賀会、お祝いのイベントの開幕に合う136BPMの曲。",
+   "source": "2f1051bdb553"
+  },
+  "video-score-077": {
+   "name": "灯しておいた明かり",
+   "description": "変イ長調のハープが短く答え、間近なエレピの響きと静かな低音チェロが寄り添う、新居のお披露目の招待や温かな家庭の動画、優しい挨拶に合う87BPMの曲。",
+   "source": "947f1783807a"
+  },
+  "video-score-078": {
+   "name": "ひとつのマイクに三人",
+   "description": "短いクラリネットのフレーズ、乾いたエレピの和音、歯切れのよいウォーキングベースによる変イ長調、101BPMのクラブトリオで、コメディの夕べやパブの催し、気軽な宣伝に合う。",
+   "source": "36fda286f498"
+  },
+  "video-score-079": {
+   "name": "小さな発想の集う部屋",
+   "description": "低いFMベースを背に、クリーンなエレキギターが上昇するト長調の主題を奏で、マリンバが短く応える、カンファレンスの宣伝や登壇者の紹介、創作イベントの広告向けの107BPMの曲。",
+   "source": "7d8c18e0d177"
+  },
+  "video-score-080": {
+   "name": "窓を開けたままで",
+   "description": "ずらして入るミュートギターの二和音とシンコペーションを刻む指弾きベースに、短いヴィブラフォンの音型が重なる、仕事場や一般公開日の宣伝、オフィスツアー、スタートアップの広告に合う変ホ長調、110BPMの曲。",
+   "source": "a6259ed687e5"
+  },
+  "video-score-081": {
+   "name": "ともに迎える春",
+   "description": "軽やかな三拍子のピアノを背に、歌詞のない合唱がパートごとにニ長調の和音を積み上げる、合唱団や演奏会の宣伝、春の行事、地域の動画に合う105BPMの曲。",
+   "source": "3c9ab4c699ed"
+  },
+  "video-score-082": {
+   "name": "時計のてんぷ",
+   "description": "明るいエレピが小刻みに揺れるハ短調の音型を奏で、クリーンギターの短い返しとチェロの短音が支える、高級品や時計の発売、機械製品の映像、洗練された予告に合う128BPMの曲。",
+   "source": "4b217f729721"
+  },
+  "video-score-083": {
+   "name": "最初に焼けた四つのパン",
+   "description": "間近なナイロン弦ギターが奏でるイ長調の音型を柔らかなヴィブラフォンが彩り、控えめな指弾きベースが支える、導入事例やお客様の声、小規模事業向けソフトの動画に合う117BPMの曲。",
+   "source": "842bb793dbba"
+  },
+  "video-score-084": {
+   "name": "閲覧室の台帳",
+   "description": "ヴィブラフォンが変ホ長調の音型を刻み、ピアノの返しと独立して動くコントラバスの低音から穏やかな三連符のグルーヴへ移る、年次報告や地域の近況、データのスライド向けの84BPMの曲。",
+   "source": "3b121ba998bd"
+  },
+  "video-score-085": {
+   "name": "尾根を越えたら",
+   "description": "静かなチェロの三度の上でマンドリンがト長調の音型をまばらに奏で、終盤にハーモニカが視界を開く、アウトドア用品の発売やキャンプのVlog、トレイルの映像に合う109BPMの曲。",
+   "source": "3f0b0c1c85fa"
+  },
+  "video-score-086": {
+   "name": "量り取るひとさじ",
+   "description": "短いベースの支えの上で、温かなヴィブラフォンと間近なナイロン弦ギターの返しが響くト短調、108BPMの曲で、コーヒーやキッチン家電の発売、製品映像、カフェの宣伝に合う。",
+   "source": "604b7f0ed796"
+  },
+  "video-score-087": {
+   "name": "とろける熾火",
+   "description": "重い一撃で始まり、パッドとベース、軽いドラムセットにエレピとプラック音を重ねるニ短調、125BPMの曲で、製品の予告や調理器具の発売、力強く切り替わる宣伝映像に合う。",
+   "source": "c941eb5759a1"
+  },
+  "video-score-088": {
+   "name": "インクで結ぶリンク",
+   "description": "コラがつま弾く嬰ヘ短調の音型に控えめなピアノの二和音と柔らかなFMベースが答え、イ長調へ明るく転じる、アプリの更新告知や機能紹介リール、仕事効率化のデモ向けの123BPMの曲。",
+   "source": "65c0bf57acc5"
+  },
+  "video-score-089": {
+   "name": "ひと息つける場所",
+   "description": "柔らかなナイロン弦ギターとチェレスタの短い返しを低いチェロが支え、長さの違う小節をゆったり進むホ長調、103BPMの曲で、クリニックの歓迎映像や医療の解説、落ち着いたサービス紹介に合う。",
+   "source": "6d31e8779c4c"
+  },
+  "video-score-090": {
+   "name": "指先でめくる紙",
+   "description": "脈打つコントラバスと控えめなクラリネットの返しの間を、低いエレピが変ロ長調の和音を探るように進む、お金まわりのリマインダーや会計の宣伝、チェックリストの解説に合う108BPMの曲。",
+   "source": "50ada9606c68"
+  },
+  "video-score-091": {
+   "name": "戸口に積もる葉",
+   "description": "根音と五度を刻む指弾きベースに乗って柔らかなヴィブラフォンがヘ長調の音型を描き、ときどきフルートが応える、秋の宣伝や地域の健康案内、季節の店舗動画向けの120BPMの曲。",
+   "source": "4b82d9cdbc48"
+  },
+  "video-score-092": {
+   "name": "冬を迎え入れて",
+   "description": "変ホ長調のピアノに低いオルガンの返しと静かな指弾きベースが寄り添い、短調の陰りが温かさに変わる、慈善活動の報告や冬の支援の呼びかけ、活動が地域に及ぼす効果を伝える動画に合う72BPMの曲。",
+   "source": "04df583ba9cd"
+  },
+  "video-score-093": {
+   "name": "毎月の挽きたて",
+   "description": "エレピの和音に音程を変えながら答えるクラリネットとピチカートのコントラバスを合わせた、ヘ長調、92BPMの温かなラウンジ曲で、コーヒーや定期便の宣伝、カフェのリール、朝のVlogに合う。",
+   "source": "033e05745c25"
+  },
+  "video-score-094": {
+   "name": "挿絵でつなぐリレー",
+   "description": "エレピの二和音と短く音を伸ばすシンセベースがスティールパンを包む、ドラムループを使わないイ短調、107BPMの曲で、生物・科学の解説や授業、教室用動画に合う。",
+   "source": "86a3e53ef891"
+  },
+  "video-score-095": {
+   "name": "余白に差す光",
+   "description": "柔らかな弦のパッドと低いハープの上でヴィブラフォンがイ短調の音型に答え、高音域に長い余白を残す、美術館や展覧会の開幕、アート映像、上品な宣伝に合う92BPMの曲。",
+   "source": "84260f5a4f0b"
+  },
+  "video-score-096": {
+   "name": "リレーの足並み",
+   "description": "脈打つ指弾きベースに乗ってクリーンギターがイ長調の短い駆け上がりを聴かせ、乾いたエレピが応える、クラブの年間報告やランニング・スポーツの振り返り、シーズンの名場面に合う132BPMの曲。",
+   "source": "4b1b324d2823"
+  },
+  "video-score-097": {
+   "name": "三つの消印",
+   "description": "ニ長調で上昇するマンドリンの呼びかけに長いフルートの返しと短いコントラバスが続く、旅行の宣伝や地中海ツアー、夏のVlogに合う100BPMの曲。",
+   "source": "c9678a00e784"
+  },
+  "video-score-098": {
+   "name": "木目に刻む歳月",
+   "description": "乾いたナイロン弦ギターが低いチェロとまばらなクラリネットの返しに乗り、八分音符ふたつ分の短いまとまりで進む、創業記念や工芸の店の歩み、節目をたどる年表向けのニ長調、80BPMの曲。",
+   "source": "7cb946097445"
+  },
+  "video-score-099": {
+   "name": "五色の部屋めぐり",
+   "description": "ハ長調の五音音階をマリンバが奏で、パッド、プラック音、指弾きベース、軽いドラムセットの上でフレーズが素早く切り替わる、アプリの公開やマスコットの宣伝、短い製品デモに合う120BPMの曲。",
+   "source": "e891d1733c59"
+  },
+  "video-score-100": {
+   "name": "もうひと席どうぞ",
+   "description": "柔らかなクラリネットに細かく分けたハープの音と低音を支えるチェロが寄り添うニ長調、76BPMの室内楽で、感謝祭の挨拶や家族の夕食会の招待、秋の動画に合う。",
+   "source": "f94a267df3eb"
+  },
+  "video-score-101": {
+   "name": "小さな教室の大きな言葉",
+   "description": "控えめな指弾きベースの上でマリンバがイ長調の音型を提示し、クリーンギターの二和音が重なる、生徒募集や講座の宣伝、教育動画向けの120BPMの曲。",
+   "source": "2a087e203a9e"
+  },
+  "video-score-102": {
+   "name": "ぬくもりを逃がさずに",
+   "description": "軽やかなホ長調の音型にマリンバが答え、それに低めのクラリネットが応え、指弾きベースが控えめに入る、暮らしの知恵や省エネの助言、公共案内の動画向けの104BPMの曲。",
+   "source": "5e2ddb575fae"
+  },
+  "video-score-103": {
+   "name": "扉は開けたまま",
+   "description": "ハープの繊細な低い二和音とそっと弓を当てたチェロを背に、ピアノの音型がより軽いフレーズになって戻るハ長調、92BPMの室内楽で、動物保護施設や慈善団体の活動の振り返り、年次報告、温かな支援の呼びかけに合う。",
+   "source": "7ce058e2616c"
+  },
+  "video-score-104": {
+   "name": "窓にさす朝一番の光",
+   "description": "温かなピアノの高音の動きを柔らかなヴィブラフォンが映し、まばらなコントラバスの上で一瞬ホ短調が顔を出す、祝日の営業時間案内や冬の店舗投稿、季節のカードに合うニ長調、96BPMの曲。",
+   "source": "fb955c981bc5"
+  },
+  "video-score-105": {
+   "name": "熱のバトン",
+   "description": "丸いエレピと脈打つ指弾きベースの上で、粒立ちのよいマリンバが嬰ヘ短調からイ長調へ開いていく、家庭のエネルギーの解説や技術の手引き、授業に合う95BPMの曲。",
+   "source": "1bded1b5736b"
+  },
+  "video-score-106": {
+   "name": "熱の向きをたどって",
+   "description": "温かなホルンとチェロにヴィブラフォンの音型を重ね、長さの異なる短い小節を経て最後はゆっくり速度を落とす、料理の科学や物理の解説、授業、教室用動画に合うト短調、98BPMの曲。",
+   "source": "9dbc3bed7ecb"
+  },
+  "video-score-107": {
+   "name": "ぬくもりの回路",
+   "description": "ハープがト長調の小さな主題をつま弾き、間を空けたエレピの返しと指弾きベースのまばらな根音が続く、生物・解剖学の解説や授業、健康教育に合う96BPMの曲。",
+   "source": "41224d881f89"
+  },
+  "video-score-108": {
+   "name": "ます目を読み解く",
+   "description": "静かなパッドの上をアナログシンセのプラック音がシンコペーションで進み、節目ごとに尺八の息が聞こえる、技術の解説やデータ・プログラミングの授業、製品デモに合うホ短調、124BPMの曲。",
+   "source": "9759f13d8175"
+  },
+  "video-score-109": {
+   "name": "水の中の太陽",
+   "description": "弓弾きのチェロに乗ってフルートがホ長調の旋律を進み、ハープが短く答える、気象・光学の解説や自然の授業、穏やかなドキュメンタリーに合う88BPMの曲。",
+   "source": "548de5d30bee"
+  },
+  "video-score-110": {
+   "name": "光へ向かうふたつの道",
+   "description": "古筝がイ長調の音型を奏で始め、フルートの小さな返しとチェロの短い根音が等しい長さの短い小節に収まる、植物学・園芸の解説や自然の授業、記録映像に合う103BPMの曲。",
+   "source": "6b76765f3d9a"
+  },
+  "video-score-111": {
+   "name": "圧力の等高線",
+   "description": "低いコントラバスにヴィオラが和声の向きを変え、マリンバが表面を彩って束の間変ロ長調とハ長調へ上る、地学の解説や自然ドキュメンタリー、授業向けのニ短調、108BPMの室内楽。",
+   "source": "ad93d653d67e"
+  },
+  "video-score-112": {
+   "name": "流線のスケッチ",
+   "description": "エレピが弾き始めたニ長調の旋律がマリンバの八分音符に凝縮され、チェロと二声の高音弦の上でほどける、ドラムを使わない80BPMの曲で、物理や飛行の解説、授業、記録映像に合う。",
+   "source": "cfdfea464ab3"
+  },
+  "video-score-113": {
+   "name": "くるりと半回転",
+   "description": "控えめなFMベースの上で歯切れのよい矩形波のリードとずれて入るギターがロ短調の動機を交わす、物理・工学の解説やものづくりの授業、STEM動画に合う126BPMの曲。",
+   "source": "d5ec61aa8453"
+  },
+  "video-score-114": {
+   "name": "花びらのあいだを飛んで",
+   "description": "長さのそろわない小節で始まり、ウクレレのハ長調の音型に丸いエレピと短い指弾きベースが重なる、自然の解説や子ども向け科学、園芸の動画に合う110BPMの曲。",
+   "source": "ab3f1d1ccaf9"
+  },
+  "video-score-115": {
+   "name": "ひと口から始まる旅",
+   "description": "静かな弦楽合奏に乗せてマリンバがハ長調の音型を描き、ときおり笛子の高音が響く、ドラムを使わない92BPMの曲で、生物・栄養の解説や授業、教室用動画に合う。",
+   "source": "62d8c4a2f54d"
+  },
+  "video-score-116": {
+   "name": "まっすぐにつながる",
+   "description": "空気を含むパッドと控えめなFMベースにイ長調のエレピが重なり、短い休符を挟んで進む、電気自動車やエネルギーの解説、技術デモ、交通の動画向けの100BPMの曲。",
+   "source": "b13330d1a3ec"
+  },
+  "video-score-117": {
+   "name": "いくつもの円のあいだ",
+   "description": "嬰ヘ短調のオルゴールの音型に息を含んだケーナの返しと低くつま弾くクリーンギターが重なる、測位や技術の解説、宇宙の授業、ドキュメンタリーに合う102BPMの曲。",
+   "source": "2daf37e95a01"
+  },
+  "video-score-118": {
+   "name": "時を待つ金属",
+   "description": "間近に響くチェロの五度に、音を抑えたマリンバとひときわ乾いた箏の返しが重なり、ニ短調からハ長調とト短調をたどる、化学の解説や授業、教室用動画に合う97BPMの曲。",
+   "source": "23d64c7748eb"
+  },
+  "video-score-119": {
+   "name": "借りものの炭素",
+   "description": "ずれて入るコラの対旋律と安定したチェロに乗ってフルートがト長調の旋律を上る、植物学・生物の解説や自然ドキュメンタリー、授業に合う88BPMの曲。",
+   "source": "ed3b479eb367"
+  },
+  "video-score-120": {
+   "name": "外側と内側",
+   "description": "響きを抑えたヘ長調のピアノにパッドの短い二和音と時折返すフルートが加わり、半小節ずつ休みを置く、音響・技術の解説や授業、落ち着いた製品動画に合う88BPMの曲。",
+   "source": "900530caa592"
+  },
+  "video-score-121": {
+   "name": "雲からコップへ",
+   "description": "指弾きベースとパッド、軽いドラムに乗せ、マリンバのト長調の音型と下降するナイロン弦ギターの返しが交互に響く、公共インフラ・環境の解説や仕組みを学ぶ授業、公共サービスの動画に合う120BPMの曲。",
+   "source": "b56b754d36f8"
+  },
+  "video-score-122": {
+   "name": "めぐって、またここに",
+   "description": "ロ短調の箏の主題をクリーンギターの短音とまばらなFMベースが支え、不均等な拍のまとまりで進む、リサイクル・環境の解説や自治体の案内、工程紹介の動画向けの100BPMの曲。",
+   "source": "ac9bb6ff4318"
+  },
+  "video-score-123": {
+   "name": "繰り越す残高",
+   "description": "エレピの八分音符がヘ長調の弧を描き、ハープの返しと静かな指弾きベースが続く、金融・貯蓄の解説や銀行の宣伝、データのスライドに合う111BPMの曲。",
+   "source": "f76617299ebc"
+  },
+  "video-score-124": {
+   "name": "ノートに残る響き",
+   "description": "コントラバスと弦のパッドの上でナイロン弦ギターの二和音に軽いマリンバがト長調の音型で答える、音響学・物理の解説や授業、教室用動画に合う84BPMの曲。",
+   "source": "192220c52641"
+  },
+  "video-score-125": {
+   "name": "ふたりのあいだの空気",
+   "description": "静かなコントラバスの上で柔らかなヘ長調のクラリネットにチェレスタがぽつぽつと答え、後半は間隔がさらに広がる、気候・科学の解説や記録映像、授業に合う120BPMの曲。",
+   "source": "1563f46a0423"
+  },
+  "video-score-126": {
+   "name": "月の物差し",
+   "description": "ナイロン弦ギターが導くニ長調のフレーズをハープの返しが映し、指弾きベースが上がり下がりする、海洋・地学の解説や海辺の映像、授業向けの109BPMの曲。",
+   "source": "f9dca1bee0c3"
+  },
+  "video-score-127": {
+   "name": "画面ふたつを隔てて",
+   "description": "書き譜のFMベースとゆっくりしたパッドに乗って、音を抑えたプラック音がイ短調の旋律を始め、ところどころで主旋律が途切れる、ネットワーク・技術の解説やデータの授業、製品デモに合う122BPMの曲。",
+   "source": "ba082e9aa22c"
+  },
+  "video-score-128": {
+   "name": "空気の通り道",
+   "description": "間近なヴィブラフォンがゆるい呼吸のリズムで響き、静かなクラリネットの返しと低いコントラバスが続く、生物・健康の解説や授業、穏やかな教育動画に合うヘ長調、90BPMの曲。",
+   "source": "41f3cd2ba91e"
+  },
+  "video-score-129": {
+   "name": "遠くの数字",
+   "description": "柔らかなクラリネットがヘ長調の主題を始め、音程の狭いエレピと控えめなヴィオラを伴って小節の長さを変えながら発展する、光学・生物の解説や保健の授業、教室用動画に合う120BPMの曲。",
+   "source": "9ae2468bc6ea"
+  },
+  "video-score-130": {
+   "name": "ふたつの輪、ひとつの脈",
+   "description": "二音でリズムを刻むナイロン弦ギターにチェレスタがト短調の音型を重ね、時折ヴィオラが長く響く、解剖学・健康の解説や生物の授業、教室用動画に合う108BPMの曲。",
+   "source": "f0389ae9b226"
+  },
+  "video-score-131": {
+   "name": "窓に寄って、窓を引いて",
+   "description": "柔らかなヴィオラと音を抑えた指弾きベースに控えめなオルゴールがニ短調の音型を描き、高音域に長い間を置いて明るく結ぶ、健康・生物の解説や授業、医療動画に合う108BPMの曲。",
+   "source": "1dbf07ca97c2"
+  },
+  "video-score-132": {
+   "name": "墨のあとに色が咲く",
+   "description": "幅の狭い弦のパッドの上でハープがニ短調の音型を描き、マリンバが答える、制作ソフトの更新案内や機能デモ、デザインツールの動画に合う82BPMの曲。",
+   "source": "6a618b78f8d4"
+  },
+  "video-score-133": {
+   "name": "答えを待つ余白",
+   "description": "低いヴィオラの上でイ短調のピアノの旋律が下り、ナイロン弦ギターの返しと出会って上向く、心の健康を伝えるメッセージや支援キャンペーン、内省的な物語に合う88BPMの曲。",
+   "source": "696878fc80e7"
+  },
+  "video-score-134": {
+   "name": "二度目の鍵の音",
+   "description": "エレピが控えめなハープと音域を絞った低いパッドにロ短調の音型を重ね、最後にニ長調へ解けていく、ソフトのチュートリアルやセキュリティの手引き、アプリの操作案内に合う100BPMの曲。",
+   "source": "fbd10c4190cd"
+  },
+  "video-score-135": {
+   "name": "仕上げのひと針",
+   "description": "ニ長調のナイロン弦ギターが音域を変えながら旋律を紡ぎ、控えめなコラの対旋律と指弾きベースが寄り添う、修理・手芸のワークショップや地域行事、持続可能な暮らしの宣伝向けの100BPMの曲。",
+   "source": "4ecb77efd570"
+  },
+  "video-score-136": {
+   "name": "川面を流れる灯籠",
+   "description": "ごく軽いコントラバスの上で古筝の静かなト長調の動機と柔らかな笛子のフレーズが応答する、灯籠祭りや旧正月の催し、夜の集いの招待に合う90BPMの曲。",
+   "source": "65329c831004"
+  },
+  "video-score-137": {
+   "name": "石のすき間に灯る光",
+   "description": "チェロの開放的な五度がロ短調のホルンの音型を支え、ハープが光を拾うように鳴る、ファンタジーゲームの予告や冒険の導入、物語のカットシーンに合う112BPMの曲。",
+   "source": "e551318c9cb8"
+  },
+  "video-score-138": {
+   "name": "カラマツを抜けて",
+   "description": "低いクラリネットとヴィオラの土台にピアノが旋回し、テンポがわずかに変わるト長調、102BPMの室内楽で、物件ツアーや不動産の掲載情報、穏やかな内覧動画に合う。",
+   "source": "90eff89de27d"
+  },
+  "video-score-139": {
+   "name": "中庭を横切って",
+   "description": "間近に響くト長調のハープをチェロが軽く支え、ときおり空気を含んだフルートが答える、大学の一般公開や入学案内、キャンパスツアーに合う84BPMの曲。",
+   "source": "e87e6869199b"
+  },
+  "video-score-140": {
+   "name": "書類のおさまる場所",
+   "description": "ホ長調のエレピに柔らかなマリンバの返しとFMベースが重なり、短調の小節を揺れながら抜けて落ち着く、帳簿・フィンテックアプリの宣伝や製品デモ、解説スライド向けの115BPMの曲。",
+   "source": "47f0cb07373a"
+  },
+  "video-score-141": {
+   "name": "釉をかけたタイル道",
+   "description": "ホ短調の五度を分けて弾くナイロン弦ギターに、下行するマンドリンと柔らかなコントラバスの返しが続く、都市の小旅行や旅行特典、ポルトガル風のVlog、観光の宣伝に合う92BPMの曲。",
+   "source": "f2fb5f565280"
+  },
+  "video-score-142": {
+   "name": "席をひとつ空けて",
+   "description": "温かな金属棒を鳴らすエレピ、控えめな指弾きベース、低いナイロン弦ギターの返しが上昇するヘ長調の音型を交わす、ドラムのない104BPMの曲で、ポッドキャストの予告やインタビュー番組、対談動画に合う。",
+   "source": "352a065f6655"
+  },
+  "video-score-143": {
+   "name": "一枚の紅い光",
+   "description": "低い古筝がト長調の旋律を奏で始め、二胡が軽く音を伸ばす間を縫って高い笛子が応える、旧正月の挨拶や春節の催し、お祝いのカードに合う123BPMの曲。",
+   "source": "2a7d2bada42b"
+  },
+  "video-score-144": {
+   "name": "インクと通路と地図帳",
+   "description": "低い指弾きベースと少し遅れる裏拍のクリーンギターが作る控えめなグルーヴにヴィブラフォンがニ長調の音型を刻む、見本市の招待やB2Bの宣伝、製品展示に合う124BPMの曲。",
+   "source": "87ea1ec85e9a"
+  },
+  "video-score-145": {
+   "name": "日ごとに少しずつ",
+   "description": "チェレスタと手書き譜のハープのアルペジオ、低い弦の持続音がフレーズごとに温かみを増すニ長調、77BPMの子守歌で、赤ちゃんの成長記録や初めての誕生日の記念、おやすみ前の動画に合う。",
+   "source": "2953002be44e"
+  },
+  "video-score-146": {
+   "name": "花を包むひと折り",
+   "description": "フェルトピアノとハープ、控えめなヴィオラが変ロ長調のフレーズを奏でる、母の日や花屋の宣伝、春の贈り物、優しい挨拶に合う87BPMの曲。",
+   "source": "b4cd4739b72b"
+  },
+  "video-score-147": {
+   "name": "包み紙色の道",
+   "description": "穏やかに動く指弾きベースに乗ってナイロン弦ギターがニ長調の動機を上り、クラリネットが短くこだまする、引っ越しや家庭向けサービスの宣伝、仕組みの解説動画、地域広告に合う105BPMの曲。",
+   "source": "f1d098a6a976"
+  },
+  "video-score-148": {
+   "name": "針が重なる真夜中に",
+   "description": "ひとつのクリックからFMベース、エレピ、ウッドブロックにスーパーソー、パッド、キック、クラップ、ハイハットを積み上げる嬰ヘ短調、120BPMの屋上グルーヴで、大みそかのパーティーやカウントダウン、ナイトスポットの宣伝に合う。",
+   "source": "6b5284c86bc0"
+  },
+  "video-score-149": {
+   "name": "一室の羅針盤",
+   "description": "静かなクラリネットの返しと軽く脈打つベースに乗せ、ピアノのリードが変ホ長調の音型を繰り返す、全社会議の導入やキックオフ会議、社内プレゼン向けの80BPMの曲。",
+   "source": "0aff6c817a91"
+  },
+  "video-score-150": {
+   "name": "川から蛇口まで",
+   "description": "クリーンギターと控えめな指弾きベースに箏が波打つようなホ短調の短い返しを重ね、ト長調に落ち着く、年次報告や公共サービスのデータ、インフォグラフィックの動画に合う110BPMの曲。",
+   "source": "d1edb65b1fc9"
+  },
+  "video-score-151": {
+   "name": "車輪に走る電圧",
+   "description": "乾いたホ短調のFMベースにスティールギターの短い音型とシンコペーションを刻むエレピの和音が乗る、電動自転車やガジェットの発売、夜の街の宣伝、製品映像向けの109BPMの曲。",
+   "source": "4b0de2c93367"
+  },
+  "video-score-152": {
+   "name": "水車池を渡る木の葉",
+   "description": "穏やかに傾くような小節で温かなピアノがイ長調のフレーズを上り、間を置くナイロン弦ギターとコントラバスの短い根音が寄り添う、結婚式場やロマンチックな映像、イベントの宣伝に合う112BPMの曲。",
+   "source": "996cc319e9b6"
+  },
+  "video-score-153": {
+   "name": "開いたままのページ",
+   "description": "少し遅れて始まるニ長調の旋律をコラが縁取り、抑えたスティールギターの二和音と遅れて入るフルートが彩る、家族の映像やタイトルシーケンス、写真アルバム動画向けの92BPMの曲。",
+   "source": "79e342293d7c"
+  },
+  "video-score-154": {
+   "name": "裏拍から始まる食卓",
+   "description": "交互に軽く刻むコントラバスに、間近なフェルトピアノが台所を思わせる短いハ長調の動機を乗せ、クラリネットが小さく答える、料理チャンネルの導入やレシピ動画、食のVlogに合う101BPMの曲。",
+   "source": "f5afaef4669a"
+  },
+  "video-score-155": {
+   "name": "読み取って送信",
+   "description": "ロ短調のヴィブラフォンの音型に音を抑えたクリーンギターが応え、まばらなFMベースが支える、ソフトの製品映像や物流・ダッシュボードのデモに合う116BPMの曲。",
+   "source": "0f8bd3029120"
+  },
+  "video-score-156": {
+   "name": "本日の最終便",
+   "description": "まばらなオルゴールのこだまと丸いサブベースにフィルターをかけた矩形波がニ短調の呼びかけを重ねる、ドット絵のエンディングや終了画面、レトロゲームの場面、カウントダウン向けの124BPMの曲。",
+   "source": "5001dc2ca287"
+  },
+  "video-score-157": {
+   "name": "あとひとマスのジャンプ",
+   "description": "跳ね上がるハ長調の動機を音を抑えた矩形波で奏で、一音ずつ進むFMベースとつま弾くようなこだまが重なる、ドット絵のジャンプアクションやゲームチャンネルの導入、レトロなオープニングに合う129BPMの曲。",
+   "source": "d85c3c7ad69f"
+  },
+  "video-score-158": {
+   "name": "あとに残す木陰",
+   "description": "ナイロン弦ギターで始まるト長調の旋律が少しずつ開き、息の混じった短いフルートの対旋律と安定したチェロが寄り添う、ボランティア募集や植樹、環境イベントに合う88BPMの曲。",
+   "source": "8ed40ee2a68c"
+  },
+  "video-score-159": {
+   "name": "三歩、四歩、また三歩",
+   "description": "木琴が繰り返すホ長調の音型に、細い響きのクラリネットの音程と低いコントラバスが重なり、小節の長さが伸び縮みする、数学・幾何の解説や授業、教室用動画に合う120BPMの曲。",
+   "source": "802e8b385392"
+  },
+  "video-score-160": {
+   "name": "鉛筆で綴る四半期",
+   "description": "静かな指弾きベースの上で変ロ長調のチェンバロの音型にタイミングをずらした和音が答え、高いチェレスタが短く返す、四半期決算や事業報告、データのスライド向けの曲。",
+   "source": "fc5ff48fe563"
+  },
+  "video-score-161": {
+   "name": "読み手に届いた手紙",
+   "description": "変ロ長調のエレピの挨拶にナイロン弦ギターの和音が答え、まばらな指弾きベースを背に八分音符をふたつ、みっつと束ねて進む、アプリの公開やクリエイター向けツール、ソフトのデモに合う100BPMの曲。",
+   "source": "3afc94166850"
+  },
+  "video-score-162": {
+   "name": "毎朝、庭で",
+   "description": "低く開いた五度の上をピアノが上って戻り、ヴィオラの音色と間を置く軽やかなハープを添えたニ長調、56BPMのゆるやかな室内楽で、追悼や回想の映像、献辞、静かな写真アルバムに合う。",
+   "source": "56afdca78582"
+  },
+  "video-score-163": {
+   "name": "復習と復習のあいだ",
+   "description": "控えめなチェロと大きく間を空けたハープに乗せて、ハ短調のエレピの音型がこだまし、もとの姿に戻る、勉強法の解説や復習動画、学習教材向けの80BPMの曲。",
+   "source": "54e6bd812602"
+  },
+  "video-score-164": {
+   "name": "リボンを渡し、川を越え",
+   "description": "弾むコントラバスに乗ってスタッカートのマリンバが変ロ長調の呼びかけをリレーし、温かなフィドルが答える、チャリティーランや募金活動の振り返り、地域のスポーツ行事に合う122BPMの曲。",
+   "source": "7d12fce2b042"
+  },
+  "video-score-165": {
+   "name": "埠頭に連なる明かり",
+   "description": "小ぶりなスティールパンの変ホ長調の呼びかけが上昇し、裏拍のウクレレのストロークとコントラバスのアクセントが続く、夜市や屋台の振り返り、夏の行事、お祝いのモンタージュ向けの119BPMの曲。",
+   "source": "56494e277c00"
+  },
+  "video-score-166": {
+   "name": "潮の名残と杉の静寂",
+   "description": "嬰ハ短調の小さなチェレスタの音とナイロン弦ギターが交互に響き、低く静かなチェロの上に空白の拍を置く、香水や高級品の発売、美容の宣伝、上品な製品映像に合う79BPMの曲。",
+   "source": "64395299371e"
+  },
+  "video-score-167": {
+   "name": "五十歳のB面",
+   "description": "金属棒を鳴らすエレピの短音、動く指弾きベース、静かに刻むクリーンギターによる変ロ長調、96BPMの小粋なファンクで、誕生会の招待やレトロなお祝い、パーティー動画に合う。",
+   "source": "fbe860c54802"
+  },
+  "video-score-168": {
+   "name": "一週間を整えて",
+   "description": "弦のパッドの短い二和音に乗せ、音を抑えたエレピがロ短調の音型に答え、琵琶が短く返す、予定管理やチーム用アプリ、ソフトの操作解説、製品デモに合う117BPMの曲。",
+   "source": "ded59ecd1a5f"
+  },
+  "video-score-169": {
+   "name": "雪面に三本の跡",
+   "description": "控えめな弦のパッドと静かなクラリネットの返しに乗り、マンドリンが嬰ヘ短調の旋律をたどる、スキースクールや冬のリゾート、山のスポーツの宣伝に合う120BPMの曲。",
+   "source": "3656a134405a"
+  },
+  "video-score-170": {
+   "name": "屋根から部屋へ",
+   "description": "ヘ長調のヴィブラフォンの音型に、裏拍を刻むミュートギターと光を追うような低いパッドが重なる、太陽光・再生可能エネルギーの解説や施工会社の宣伝、仕組みを紹介する動画向けの107BPMの曲。",
+   "source": "988c5a2aa5f6"
+  },
+  "video-score-171": {
+   "name": "手がかりをたどって",
+   "description": "静かなニ短調のピアノの問いにマリンバの短音と低い弓弾きの旋律が答え、ヘ長調に向かう、セキュリティ意識を高める研修や注意喚起の解説、社内動画に合う106BPMの曲。",
+   "source": "ae931270a76b"
+  },
+  "video-score-172": {
+   "name": "初めての暖気",
+   "description": "ロ短調の色合いからニ長調のエレピの旋律が開き、合間のハープと低いチェロが寄り添う、表記上は128BPMながらくつろいだ曲で、日の出や旅の映像、冒険体験、風景のVlogに合う。",
+   "source": "1832d99653f2"
+  },
+  "video-score-173": {
+   "name": "朝のひとさじ目",
+   "description": "マリンバがイ長調の音型を奏で、ウクレレのシェル・ボイシングと指弾きベースの乾いた根音が答え、主に五拍と六拍で進む、朝食・食品の新商品や食料品の宣伝、朝の動画向けの106BPMの曲。",
+   "source": "233926565ae0"
+  },
+  "video-score-174": {
+   "name": "届いたばかりの帳簿",
+   "description": "エレピに短い根音と前へ押し出す弱起の指弾きベース、歯切れのよいミュートギターの裏拍が絡むホ短調、87BPMのグルーヴで、請求書作成・フィンテックアプリの公開やフリーランス向けツール、製品デモに合う。",
+   "source": "b5337fd47c69"
+  },
+  "video-score-175": {
+   "name": "14号室に残る響き",
+   "description": "主音と五度の伴奏を持つピアノに、軽やかにたなびくトランペットと低音の歌詞のない合唱が重なる変ロ長調、84BPMの室内楽で、退職記念や送別、学校のお祝いに合う。",
+   "source": "03cc9611e501"
+  },
+  "video-score-176": {
+   "name": "扇をひらけば色が舞う",
+   "description": "前のめりな指弾きベースの上で箏がヘ長調の音型を弾き始め、温かなエレピが応える、音数を絞ってループを使わない112BPMの曲で、チーム紹介やスタジオの紹介映像、採用動画に合う。",
+   "source": "01fb95ac8a1b"
+  },
+  "video-score-177": {
+   "name": "帆布と真鍮",
+   "description": "低いFMベースを背に乾いた電子鍵盤がヘ短調の音型を始め、マリンバがまばらに答える、製品広告や小さなブランドの立ち上げ、ネットショップの宣伝向けの124BPMの曲。",
+   "source": "a6fada6ba993"
+  },
+  "video-score-178": {
+   "name": "髪の毛ほどのひび",
+   "description": "ヴィオラ、チェロ、音を抑えたピアノが表記上158BPMのハーフタイムで長い和音を奏で、短い小節で緊張を高めるト短調の室内楽で、演劇やドラマの告知、スリラーの予告、緊迫した種明かしに合う。",
+   "source": "7a87dbbe015b"
+  },
+  "video-score-179": {
+   "name": "光を削いだ斜面",
+   "description": "ハープが始めるニ短調の音型にケーナが伸ばす音とゆっくり変わるチェロが答え、ヘ長調の明るさを借りる、天文の解説や夜空の授業、ドキュメンタリーに合う96BPMの曲。",
+   "source": "4fdacae45049"
+  },
+  "video-score-180": {
+   "name": "長い光の旅",
+   "description": "覆いをかけたような弦と中央に据えたベースに乗せ、オルゴールがホ短調の音型を奏で、最後にその形を反転させる、宇宙・天文の解説や科学の短編、授業向けの112BPMの曲。",
+   "source": "a30d23a8dc1b"
+  },
+  "video-score-181": {
+   "name": "水たまりの行方",
+   "description": "輪郭のはっきりしたヴィブラフォンと音域を広く使うハープの返し、控えめな低いチェロが五拍と七拍を交互にたどる、気象・地学の解説や自然の授業、記録映像向けの変ロ長調、85BPMの曲。",
+   "source": "b20da455443b"
+  },
+  "video-score-182": {
+   "name": "部屋が目を覚ます",
+   "description": "ごく静かなヴィオラとコントラバスの上でニ長調のオルゴールの短い音型がきらめき、長い終止で結ぶ、スマートホームやアプリの宣伝、冬の製品デモ、温かな解説向けの117BPMの曲。",
+   "source": "f5f1b16ad325"
+  },
+  "video-score-183": {
+   "name": "海の置き土産",
+   "description": "コラが奏で始めたト短調の旋律にハーモニカの低い持続音が答え、コントラバスが支える、海岸・環境保護の呼びかけや慈善募金、冬のキャンペーンに合う104BPMの曲。",
+   "source": "c67e37cfcf19"
+  },
+  "video-score-184": {
+   "name": "ブリキの線路と紙リボン",
+   "description": "チェレスタが導くヘ長調の旋律を、低めの音域で歩むクラリネットと澄んだチェロが支える、おもちゃ屋やホリデー向けのカタログ、クリスマスの宣伝、子ども向け動画に合う128BPMの曲。",
+   "source": "81aa1455dc49"
+  },
+  "video-score-185": {
+   "name": "ふたつの折り目、一本の糸",
+   "description": "静かなヴィオラと低いコントラバスに乗って、ピアノがト長調の音型を二拍、四拍、六拍のフレーズでなぞる、記念日の写真映像や恋の物語、家族の思い出に合う72BPMの曲。",
+   "source": "13ae1dc1b9d5"
+  },
+  "video-score-186": {
+   "name": "紙と絵の具と光",
+   "description": "フェルトピアノとナイロン弦ギターの開放的な五度にときどきクラリネットが応える、ドラムのないト長調、120BPMの曲で、美術講座の予告や絵画の手ほどき、創作の授業に合う。",
+   "source": "523137a31daf"
+  },
+  "video-score-187": {
+   "name": "初日の散歩道",
+   "description": "低い指弾きベースと柔らかなエレキギターの上でマリンバがロ長調の旋律を歩み、後半に控えめなフルートが加わる、新人研修や歓迎映像、人事関連の動画、チーム紹介に合う113BPMの曲。",
+   "source": "04c5aa37403a"
+  },
+  "video-score-188": {
+   "name": "熾火が吸い込む空気",
+   "description": "ニ短調のオルゴールの主題が変ロ長調、ト短調、ヘ長調をたどり、ハープの短いきらめきと低いヴィオラが彩る、化学の解説や科学の授業、静かな教育映像向けの80BPMの曲。",
+   "source": "897939ff7192"
+  },
+  "video-score-189": {
+   "name": "次の買い物の前に",
+   "description": "ナイロン弦ギターで始まるニ短調の主題をマリンバが短く映し、控えめなチェロが支える、啓発キャンペーンやデータを見せる映像、持続可能性の解説に合う76BPMの曲。",
+   "source": "555105503967"
+  },
+  "video-score-190": {
+   "name": "小さな歩みの一年",
+   "description": "指弾きベースの根音に、ホ長調のチェレスタの温かな短い音型とマリンバの短い返しが重なる、製品ロードマップやリリース予告、ソフトの更新案内向けの102BPMの曲。",
+   "source": "7bdcdf1cad17"
+  },
+  "video-score-191": {
+   "name": "線をつむぐ車輪",
+   "description": "チェロを軸にクラリネットの旋律が巡り、ナイロン弦ギターがシェル・ボイシングをつま弾くニ短調の室内楽で、表記上は160BPMながらハーフタイムで進み、数学の解説や幾何の授業、教室用動画に合う。",
+   "source": "4e74670cbd96"
+  },
+  "video-score-192": {
+   "name": "一時間と十二の目盛り",
+   "description": "ニ長調のマンドリンの動機がそっと輪郭を際立たせ、短いピアノの支えと温かなコントラバスが続く、製菓・食品科学の解説や料理の授業、キッチン動画に合う90BPMの曲。",
+   "source": "e8980d1b47f4"
+  },
+  "video-score-193": {
+   "name": "ふたつの音のすき間",
+   "description": "ヘ短調の出だしから変イ長調のチェレスタに移り、反対方向に動くハープの断片と柔らかなヴィオラが重なる、科学の解説や冬の授業、穏やかな教育動画に合う73BPMの曲。",
+   "source": "d6634f27d090"
+  },
+  "video-score-194": {
+   "name": "ひとかけずつ届く光",
+   "description": "イ短調のチェレスタの柔らかな反響に、まばらな低いヴィオラとエレピの短い返しを添えた、天文の解説や夜空の動画、穏やかなドキュメンタリーに合う68BPMの曲。",
+   "source": "c6c1dc54a2be"
+  },
+  "video-score-195": {
+   "name": "塗られた線の下",
+   "description": "コラが奏でるニ長調の下降主題に軽いヴィオラの返しと指でつま弾くベースが続き、中ほどでロ短調に傾く、物理の解説や海事の授業、教室用動画に合う95BPMの曲。",
+   "source": "8bd99f3e132d"
+  },
+  "video-score-196": {
+   "name": "岩の下を走る線",
+   "description": "低いエレピとまばらなヴィオラを背に、間近に響く箏がホ短調の音型をたどり、一瞬B7を挟む、地学・地質学の解説やドキュメンタリー、授業に合う79BPMの曲。",
+   "source": "34d037b6342b"
+  },
+  "video-score-197": {
+   "name": "向きを変える光",
+   "description": "ハープが始めたヘ長調の音型に柔らかなクラリネットが応え、パッドを背にチェロが根音をゆっくり移しながら温かく結ぶ、光や大気の解説、科学の授業、記録映像に合う80BPMの曲。",
+   "source": "5a93861a0762"
+  },
+  "video-score-198": {
+   "name": "遠くへ伸びる角度",
+   "description": "ニ長調のマリンバの短い音型に柔らかくつま弾くスティールギターが重なり、独立したコントラバスの低音が支える、地理・天文の解説や季節の授業、教室用動画に合う120BPMの曲。",
+   "source": "48ba86817ca0"
+  },
+  "video-score-199": {
+   "name": "霜の境界を越えて",
+   "description": "音域を絞ったヘ短調のエレピにクリーンギターの二和音と遅れて入る静かなクラリネットが重なり、変ニ長調と変ホ長調に傾く、整備工場や自動車サービスの宣伝、冬の特典、地域広告に合う98BPMの曲。",
+   "source": "8d11c716a28c"
+  },
+  "video-score-200": {
+   "name": "アーチをくぐる熱気",
+   "description": "マンドリンのホ長調の音型に静かなアコーディオンが答え、コントラバスが順に音階を歩み、不均等な小節から二つ一組の小節へ移る、ピザ店・レストランの宣伝や料理のリール、夕方のVlogに合う128BPMの曲。",
+   "source": "36d233a35a61"
+  },
+  "video-score-201": {
+   "name": "ピンで留めた六枚の写真",
+   "description": "間近なアップライトピアノがニ長調の音型を奏で、軽くなでるようなナイロン弦ギターと控えめなチェロが長いまとまりを少しずつ組み上げる、年末のお礼やチームの振り返り、企業の挨拶に合う93BPMの曲。",
+   "source": "b04eac859ac3"
   },
   "vietnamese-01": {
    "name": "水面の絹",

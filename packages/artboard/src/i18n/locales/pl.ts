@@ -2900,7 +2900,7 @@ export default {
   'Choose from image library': 'Wybierz z biblioteki obrazów',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Ściszaj tło podczas mowy',
-  '{count} clips selected': '{count} clips selected',
+  '{count} clips selected': 'Zaznaczone klipy: {count}',
   'Duck (dB)': 'Ściszenie (dB)',
   'Attack (ms)': 'Czas ataku (ms)',
   'Release (ms)': 'Czas powrotu (ms)',

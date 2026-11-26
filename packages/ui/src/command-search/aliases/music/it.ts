@@ -55,4 +55,16 @@ export default {
   'zoom.level': 'livello di zoom, percentuale di zoom, ingrandimento, 100%',
   'zoom.in': 'aumenta zoom, ingrandisci, zoom avanti',
   'zoom.out': 'riduci zoom, rimpicciolisci, zoom indietro',
+  'music.barMenu.addBarAfter':
+    'inserisci battuta dopo, nuova battuta a destra, aggiungi battuta successiva',
+  'music.barMenu.addBarBefore':
+    'inserisci battuta prima, nuova battuta a sinistra, aggiungi battuta precedente',
+  'music.barMenu.duplicateBar': 'duplica battuta, copia battuta, ripeti battuta',
+  'music.barMenu.editChord': 'modifica accordo, cambia sigla dell’accordo, simbolo di accordo',
+  'music.barMenu.pasteAsNewBars': 'incolla come nuove battute, inserisci battute copiate, appunti',
+  'music.panelSheet': 'impostazioni brano, pannello tracce, mixer',
+  'music.track.mute': 'silenzia traccia, disattiva audio traccia, mute',
+  'music.track.settings':
+    'impostazioni traccia, strumento, volume, pan, bilanciamento, riverbero, effetti',
+  'music.track.solo': 'ascolta solo questa traccia, isola traccia, traccia in solo',
 }
