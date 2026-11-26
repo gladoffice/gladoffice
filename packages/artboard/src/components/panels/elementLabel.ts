@@ -21,6 +21,7 @@ import { isResult } from '../../calc/model'
 
 const ICONS: Record<CanvasElement['type'], IconNode> = {
   text: Type,
+  unknown: Shapes,
   image: ImageIcon,
   shape: Shapes,
   line: Minus,
@@ -44,6 +45,7 @@ export function labelOf(el: CanvasElement): string {
     if (!text) return t('Text')
     return text.length > 24 ? `${text.slice(0, 24)}…` : text
   }
+  if (el.type === 'unknown') return el.originalType
   if (el.type === 'shape') return t(shapeById(el.shapeId).name)
   if (el.type === 'image') return t('Image')
   if (el.type === 'line') return t('Line')

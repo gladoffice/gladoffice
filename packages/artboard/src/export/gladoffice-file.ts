@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
+import { isPoster } from './glad-unknown'
 import { sanitizeLayout } from '../layout/sanitize'
 import { sanitizeForm, sanitizeResult } from '../form/glad'
 import {
@@ -12,7 +13,6 @@ import {
   STROKE_KINDS,
   STROKE_PARAMS,
   DESIGN_ITEMS,
-  FORM_CONTROLS,
   SCHEME_ROLES,
   TEXTURE_KINDS,
   type ArtboardDocument,
@@ -32,7 +32,6 @@ import {
   sanitizeParagraphs,
 } from '../text/runs'
 import { validStretch } from '../utils/crop'
-import { MAX_GROUP_DEPTH } from '../utils/group-depth'
 import { isShapeId } from '../data/shapes'
 import { NUMBER_STYLES } from '../text/list'
 import { cleanVariation, isFontStretch } from '../text/axes'
@@ -43,7 +42,6 @@ import { keepSite } from '../site/settings'
 import { SHADOW_ALIGNS } from '../utils/shadow'
 import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
-import { CHART_TYPES } from '../chart/data'
 import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
@@ -53,22 +51,14 @@ import { refreshEmbed } from '../embed/embed'
 import { sanitizeSlot } from '../media/slot'
 import { sanitizeLiving } from '../animation/living'
 import { ANIMATION_EFFECTS } from '../template-rules/animation-effects.mjs'
-import { model3dProblem, sanitizeModel3d } from '../model3d/glad'
+import { sanitizeModel3d } from '../model3d/glad'
 import { sanitizeLightFields } from '../lightfield/glad'
 import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
-import {
-  GLAD_DOC_KINDS,
-  GLAD_SCHEMA_VERSION,
-  GLAD_ELEMENT_TYPES,
-  GLAD_EMBED_KINDS,
-  GLAD_MEDIA_KINDS,
-  GLAD_MEDIA_SRC,
-  GLAD_MUSIC_SCORE,
-} from './glad-schema'
+import { GLAD_DOC_KINDS, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } from './glad-schema'
 import { sanitizeChart } from './glad-chart'
 import { GLAD_TRANSITIONS } from './glad-transitions'
-import { checkSchemaAndFields, dropStrays } from './glad-strict'
+import { checkSchemaAndFields, dropStrays, elementProblem, isFiniteNumber } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
 import { isDefaultFonts, sanitizeFonts } from './glad-fonts'
 import { isEmptyInfo, sanitizeInfo } from './glad-info'
@@ -108,81 +98,6 @@ export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
  * reads back): a round trip through the reader's checks without a package. */
 export function serializeDoc(doc: ArtboardDocument): string {
   return formatGladJson(documentObject(doc))
-}
-
-// the reader's gate, which the published JSON Schema is made from (glad-schema.ts)
-const ELEMENT_TYPES = new Set<string>(GLAD_ELEMENT_TYPES)
-const MEDIA_KINDS = new Set<unknown>(GLAD_MEDIA_KINDS)
-const EMBED_KINDS = new Set<unknown>(GLAD_EMBED_KINDS)
-const FORM_KINDS = new Set<unknown>(FORM_CONTROLS)
-
-function isFiniteNumber(v: unknown): v is number {
-  return typeof v === 'number' && Number.isFinite(v)
-}
-
-function isValidElement(el: unknown): boolean {
-  return elementProblem(el) === null
-}
-
-/** What makes an element unreadable, in words for the person opening the file; null when it reads. */
-function elementProblem(el: unknown, depth = 0): string | null {
-  if (typeof el !== 'object' || el === null) return 'is not an object'
-  const e = el as Record<string, unknown>
-  if (typeof e.type !== 'string' || !ELEMENT_TYPES.has(e.type)) return 'has no known type'
-  if (
-    !isFiniteNumber(e.x) ||
-    !isFiniteNumber(e.y) ||
-    !isFiniteNumber(e.width) ||
-    !isFiniteNumber(e.height)
-  ) {
-    return 'has no position or size'
-  }
-  if (e.type === 'group') {
-    // deeper nesting is refused before anything recurses into it (a stack overflow)
-    if (depth >= MAX_GROUP_DEPTH) return `nests groups more than ${MAX_GROUP_DEPTH} deep`
-    if (!Array.isArray(e.children)) return 'has no children'
-    for (const child of e.children) {
-      const problem = elementProblem(child, depth + 1)
-      if (problem) return `holds an element that ${problem}`
-    }
-    return null
-  }
-  if (e.type === 'table')
-    return Array.isArray(e.columns) &&
-      e.columns.length > 0 &&
-      e.columns.every((w) => isFiniteNumber(w) && w > 0) &&
-      Array.isArray(e.rows) &&
-      e.rows.length > 0 &&
-      e.rows.every((r) => isFiniteNumber((r as { height?: unknown })?.height))
-      ? null
-      : 'has no readable columns and rows'
-  if (e.type === 'media') {
-    if (!MEDIA_KINDS.has(e.kind)) return 'has no known kind'
-    if (typeof e.src !== 'string' || !GLAD_MEDIA_SRC.test(e.src))
-      return 'plays from outside the file; a design file carries its own video and audio and never loads a remote address'
-    return typeof e.mimeType === 'string' ? null : 'has no media type'
-  }
-  if (e.type === 'embed') {
-    if (!EMBED_KINDS.has(e.kind)) return 'has no known kind'
-    return typeof e.code === 'string' ? null : 'has no embed code'
-  }
-  if (e.type === 'model3d') return model3dProblem(e)
-  if (e.type === 'form')
-    return FORM_KINDS.has(e.control) && typeof e.label === 'string'
-      ? null
-      : 'is not a known form control with a label'
-  if (e.type === 'chart') {
-    const c = e.chart as Record<string, unknown> | undefined
-    return !!c &&
-      typeof c === 'object' &&
-      CHART_TYPE_SET.has(c.type as string) &&
-      Array.isArray(c.categories) &&
-      Array.isArray(c.series) &&
-      c.series.length > 0
-      ? null
-      : 'has no readable chart data'
-  }
-  return null
 }
 
 /** background music's trim: five finite numbers, start before end within length, fades not negative */
@@ -256,7 +171,6 @@ function sanitizeEmbed(el: EmbedElement) {
   delete el.aspect
 }
 
-const CHART_TYPE_SET = new Set<string>(CHART_TYPES)
 const ICON_LIBRARY_SET = new Set<string>(ICON_LIBRARIES)
 const ICON_WEIGHT_SET = new Set<string>(ICON_WEIGHTS)
 
@@ -533,6 +447,12 @@ function safeImageSrc(src: unknown): boolean {
 function sanitizeBasics(el: CanvasElement) {
   const e = el as unknown as Record<string, unknown>
   // auto layout and breakpoints (docs/spec/auto-layout.md)
+  if (
+    el.poster !== undefined &&
+    !isPoster(el.poster) &&
+    !['media', 'lightfield', 'model3d'].includes(el.type)
+  )
+    delete el.poster
   sanitizeLayout(e, el.type === 'group' ? 'group' : 'element')
   const { element: base, line, shape, image, text } = GLAD_DEFAULTS
   if (!isFiniteNumber(e.rotation)) e.rotation = base.rotation
@@ -1105,7 +1025,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         (typeof page.background === 'string' ||
           (typeof page.background === 'object' && page.background !== null)) &&
         Array.isArray(page.elements) &&
-        (page.elements as unknown[]).every((el) => isValidElement(el))
+        (page.elements as unknown[]).every((el) => elementProblem(el) === null)
       )
     })
     if (!ok || !masters.length) delete raw.masters

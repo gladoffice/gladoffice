@@ -1024,6 +1024,7 @@
     "triangles",
     "unknown-chord",
     "unknown-key",
+    "unknown_element",
     "unresolved_comments",
     "unresolved_placeholder",
     "value_reset",

@@ -3005,4 +3005,6 @@ export default {
   'Category|document properties': 'Kategori',
   'Comments|document properties': 'Komen',
   'Company|document properties': 'Syarikat',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': 'Perlu versi GladOffice yang lebih baharu',
 } satisfies Record<MessageKey, string>

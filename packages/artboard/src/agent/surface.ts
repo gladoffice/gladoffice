@@ -58,7 +58,7 @@ import { DESIGN_RULES } from './design-rules'
 import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
 import { fitScriptFonts } from './script-fonts'
-import { locate, type OpContext, type ResolvedAudio } from './op-common'
+import { imageTarget, locate, type OpContext, type ResolvedAudio } from './op-common'
 import { designCheck, templatePictures } from './design-check'
 import { pageTexts } from './design-review'
 import { critiqueDesign, estimateLayouter } from './critic'
@@ -808,10 +808,9 @@ export function createArtboardAgentSurface(
             : 8
           let frame: { page: Page; el: ImageElement } | undefined
           if (input.id !== undefined) {
-            const hit = locate(doc, String(input.id))
-            if (!hit || hit.el.type !== 'image')
-              return rejected({ error: `no image element "${String(input.id)}"` }, 'Rejected')
-            frame = { page: hit.page, el: hit.el }
+            const hit = imageTarget(doc, String(input.id))
+            if (typeof hit === 'string') return rejected({ error: hit }, 'Rejected')
+            frame = hit
           }
           if (!query && !frame) return rejected({ error: 'give query or id' }, 'Rejected')
           const exclude = picturesShown(doc)
@@ -846,9 +845,8 @@ export function createArtboardAgentSurface(
             return rejected({ error: 'The picture library is not available here.' }, 'Unavailable')
           const id = String(input.id ?? '')
           const name = String(input.name ?? '')
-          const target = locate(store.documentNow, id)
-          if (!target || target.el.type !== 'image')
-            return rejected({ error: `no image element "${id}"` }, 'Rejected')
+          const target = imageTarget(store.documentNow, id)
+          if (typeof target === 'string') return rejected({ error: target }, 'Rejected')
           const stopped = () =>
             rejected({ applied: false, error: 'the run was stopped: nothing changed' }, 'Stopped')
           const [found] = await lib.search(name, { n: 1 })
@@ -872,8 +870,8 @@ export function createArtboardAgentSurface(
           }
           // a Stop while the picture loaded, or the frame gone meanwhile: nothing to replace
           if (run.signal.aborted) return stopped()
-          if (locate(store.documentNow, id)?.el.type !== 'image')
-            return rejected({ error: `no image element "${id}"` }, 'Rejected')
+          const current = imageTarget(store.documentNow, id)
+          if (typeof current === 'string') return rejected({ error: current }, 'Rejected')
           const next = produce(store.doc, (draft) => {
             const el = locate(draft as ArtboardDocument, id)?.el
             if (el?.type !== 'image') return
@@ -924,8 +922,8 @@ export function createArtboardAgentSurface(
               'Rejected',
             )
           const frameId = input.id === undefined ? undefined : String(input.id)
-          if (frameId !== undefined && locate(store.documentNow, frameId)?.el.type !== 'image')
-            return rejected({ error: `no image element "${frameId}"` }, 'Rejected')
+          const target = frameId === undefined ? undefined : imageTarget(store.documentNow, frameId)
+          if (typeof target === 'string') return rejected({ error: target }, 'Rejected')
           let picture: { src: string; aspect: number }
           try {
             const { svgAssetPicture } = await import('../media/svgAssets')
@@ -940,8 +938,8 @@ export function createArtboardAgentSurface(
           if (run.signal.aborted) return stopped()
           const { src, aspect } = picture
           if (frameId !== undefined) {
-            if (locate(store.documentNow, frameId)?.el.type !== 'image')
-              return rejected({ error: `no image element "${frameId}"` }, 'Rejected')
+            const current = imageTarget(store.documentNow, frameId)
+            if (typeof current === 'string') return rejected({ error: current }, 'Rejected')
             const next = produce(store.doc, (draft) => {
               const el = locate(draft as ArtboardDocument, frameId)?.el
               if (el?.type !== 'image') return

@@ -2973,4 +2973,6 @@ export default {
   'Category|document properties': 'Kategorie',
   'Comments|document properties': 'Komentáře',
   'Company|document properties': 'Společnost',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': 'Vyžaduje novější verzi GladOffice',
 } satisfies Record<MessageKey, string>

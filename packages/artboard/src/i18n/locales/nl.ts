@@ -3000,4 +3000,6 @@ export default {
   'Category|document properties': 'Categorie',
   'Comments|document properties': 'Opmerkingen',
   'Company|document properties': 'Bedrijf',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': 'Nieuwere GladOffice-versie vereist',
 } satisfies Record<MessageKey, string>

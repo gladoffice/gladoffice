@@ -79,9 +79,8 @@ export function extractAssets(doc: ArtboardDocument): {
         if (el.poster) el.poster = file(el.poster)
       }
       // a 3D model is its poster on a website; the GLB is not written (scene3d-embed.md)
-      if (el.type === 'model3d' && el.poster) el.poster = file(el.poster)
-      // a light field is its poster outside a video (video.md, 14)
-      if (el.type === 'lightfield' && el.poster) el.poster = file(el.poster)
+      if ((el.type === 'model3d' || el.type === 'lightfield' || el.type === 'unknown') && el.poster)
+        el.poster = file(el.poster)
     }
   }
   for (const page of out.pages) visit(page.elements)

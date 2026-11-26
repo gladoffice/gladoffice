@@ -2988,4 +2988,6 @@ export default {
   'Category|document properties': 'Категории',
   'Comments|document properties': 'Примечания',
   'Company|document properties': 'Организация',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': 'Нужна более новая версия GladOffice',
 } satisfies Record<MessageKey, string>

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { editsOnlyUnknownBox } from '../types-unknown'
 import { z } from 'zod'
 import {
   didYouMean,
@@ -344,7 +345,6 @@ const COMMON_KEYS: SettableKey[] = [
   ...COMPOSITE_KEYS,
 ]
 const TEXT_STYLE_KEYS = Object.keys(textStyle) as SettableKey[]
-/** what each element type takes besides the common fields */
 /** each element type's own keys; a type with none has no entry */
 const TYPE_KEYS: Partial<Record<CanvasElement['type'], SettableKey[]>> = {
   text: [
@@ -1015,7 +1015,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       return { op: op.op, page: page.id, created: el.id }
     }
     case 'updateElement': {
-      const { el } = element(doc, op.id)
+      const { el } = element(doc, op.id, editsOnlyUnknownBox(op.set))
       const set = settable.safeParse(op.set)
       if (!set.success) {
         const issue = set.error.issues[0]!
@@ -1029,7 +1029,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       return { op: op.op, id: el.id }
     }
     case 'removeElement': {
-      const { el, list } = element(doc, op.id)
+      const { el, list } = element(doc, op.id, true)
       list.splice(list.indexOf(el), 1)
       return { op: op.op, id: el.id }
     }
@@ -1066,7 +1066,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       return { op: op.op, id: el.id }
     }
     case 'move': {
-      const { el, list, page } = element(doc, op.id)
+      const { el, list, page } = element(doc, op.id, true)
       if (op.x === undefined && op.y === undefined && op.dx === undefined && op.dy === undefined) {
         throw new OpError('give x/y or dx/dy')
       }
@@ -1084,7 +1084,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       return { op: op.op, id: el.id }
     }
     case 'resize': {
-      const { el } = element(doc, op.id)
+      const { el } = element(doc, op.id, true)
       if (op.width === undefined && op.height === undefined)
         throw new OpError('give width and/or height')
       if (op.width !== undefined) el.width = op.width

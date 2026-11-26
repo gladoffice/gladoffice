@@ -2961,4 +2961,6 @@ export default {
   'Category|document properties': 'Thể loại',
   'Comments|document properties': 'Chú thích',
   'Company|document properties': 'Công ty',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': 'Cần phiên bản GladOffice mới hơn',
 } satisfies Record<MessageKey, string>

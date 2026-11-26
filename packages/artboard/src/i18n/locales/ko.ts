@@ -2959,4 +2959,6 @@ export default {
   'Category|document properties': '범주',
   'Comments|document properties': '메모',
   'Company|document properties': '회사',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': '더 최신 버전의 GladOffice 필요',
 } satisfies Record<MessageKey, string>

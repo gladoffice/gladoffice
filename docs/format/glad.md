@@ -330,12 +330,13 @@ Every element has these fields:
 
 | Field      | Required | Meaning |
 | ---------- | -------- | ------- |
-| `type`     | yes | `text`, `image`, `shape`, `line`, `group`, `table`, `chart`, `media`, `embed`, `form`, `model3d` or `lightfield` |
+| `type`     | yes | a string. Known types are `text`, `image`, `shape`, `line`, `group`, `table`, `chart`, `media`, `embed`, `form`, `model3d` or `lightfield` |
 | `x`, `y`, `width`, `height` | yes | its box in px from the page's top left (in a group, from the group's) |
 | `id`       | written | a string, unique in the document |
 | `rotation` | default | degrees clockwise around the centre; 0 |
 | `opacity`  | default | 0 to 1; 1 |
 | `name`     | no | a label in the Layers panel |
+| `poster`   | no | a static picture of the element, stored like other pictures under `media/` |
 | `link`     | no | `{page: "<page id>"}` or `{url: "https://…"}` (also `mailto:` and `tel:`) |
 | `animation`, `animations` | no | the element's first effect, and further effects (Animation and time, below) |
 | `time`     | no | when it shows on a video scene's clock (below) |
@@ -366,11 +367,12 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | `model3d`    | `src` (a GLB file, from the package), `camera` (`azimuth`, `elevation`, `distance`, `fov`, `target`) | `poster` ([docs/spec/scene3d-embed.md](../spec/scene3d-embed.md)) |
 | `lightfield` | `field` with 1 to 8 `layers` | `poster` ([docs/spec/video.md](../spec/video.md), 14) |
 
-An element that misses a required field, or has no known `type`, makes the whole file
-refused with the page and the element named ("Not a valid .glad design file: page 2,
-element "logo" (image) has no position or size"). A field a document, page or element may
-not have is refused too, with its file and path ("Not a valid .glad design file: unknown
-field pages/intro.json: elements[3].note; another tool's data belongs in "extensions""); put
+An element that misses a required field, or whose `type` is not a string, makes the whole
+file refused with the page and the element named ("Not a valid .glad design file: page 2,
+element "logo" (image) has no position or size"). A field a document, page or element of a
+known type may not have is refused too, with its file and path ("Not a valid .glad design
+file: unknown field pages/intro.json: elements[3].note; another tool's data belongs in
+"extensions""); put
 data of your own in `extensions` (Versions and extensions, below). A malformed value of a
 known optional field is reset to its default, or dropped, and the file still opens;
 objects inside a field (an animation, a chart, a table cell) keep that rule for their own
@@ -383,6 +385,28 @@ type, which give every field's meaning) into
 `packages/artboard/src/export/glad-fields.ts` (`DOC_FIELDS`, `PAGE_FIELDS`,
 `ELEMENT_FIELDS` per type); the tables above list the document's and the page's fields
 and the fields every element type shares, with GladOffice's own fields moved into `app`.
+
+### Element types added later
+
+An element type added in a later version MUST carry a `poster`: a static picture of the
+element. A reader that knows the type keeps the poster and draws the element itself. A
+reader that does not know the type, at any minor version, does not drop the element:
+
+- It draws the `poster` fitted into the element's box, or, without a poster, a neutral box
+  labelled "Needs a newer GladOffice". The box still needs finite `x`, `y`, `width` and
+  `height` (inside a group too); every other field of such an element is opaque.
+- The element can be selected, moved, resized, rotated, copied, duplicated, reordered,
+  renamed, locked, hidden and deleted; its content cannot be edited.
+- Saving, Save As included, writes the element back as it was read, in its original key
+  order, with the `media/` files its fields refer to by path; only the common fields the
+  person changed (position, size, rotation, opacity, name, locked, hidden) differ. Only the
+  `poster` becomes a data URL in memory.
+- Exports (PNG, PDF, PPTX, HTML, SVG, video) draw the poster or the box.
+- `gladoffice design check` warns (`unknown_element`) and never fails on it.
+
+The type name `code` is reserved for a future sandboxed canvas element (planned for Beta).
+It is not implemented: a reader treats it like any unknown type, and a writer must not use
+the name for anything else.
 
 ### App fields
 
@@ -712,13 +736,16 @@ rule, the same for all four GladOffice formats, is in
   it." Another major is refused too ("Not a valid .glad design file: schema is not 6");
   nothing was released before schema 6.
 - A file of schema 6 and a higher minor opens: the reader drops the fields it does not
-  know, at every level and inside `app`, says that the file was made by a newer GladOffice,
-  and keeps the file read-only: GladOffice never saves onto it (Save asks for a new file),
-  so the newer data in it is never lost. `gladoffice design check` lists the fields it
+  know (except inside an element of an unknown type), at every level and inside `app`,
+  says that the file was made by a newer GladOffice, and keeps the file read-only:
+  GladOffice never saves onto it (Save asks for a new file), so the newer data in it is
+  never lost. `gladoffice design check` lists the fields it
   dropped, and the command line refuses to write such a file in place.
+- A later minor may add element types; a reader keeps them (Element types added later,
+  above).
 - In a file of minor 0, a field schema 6 does not define on the document, a page (master
-  pages included) or an element, or inside an `app` object, is refused, and the error
-  names its file and path.
+  pages included) or an element of a known type, or inside an `app` object, is refused, and
+  the error names its file and path.
 
 The one exception is `extensions` on the document, a page or an element: a JSON object
 (anything else is refused) whose contents GladOffice keeps verbatim, writes back when it

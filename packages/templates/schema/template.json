@@ -367,6 +367,7 @@
         "height": { "$ref": "#/$defs/number" },
         "rotation": { "$ref": "#/$defs/number" },
         "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "poster": { "type": "string" },
         "locked": { "type": "boolean" },
         "hidden": { "type": "boolean" },
         "master": { "type": "boolean" },

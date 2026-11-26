@@ -15,6 +15,10 @@ import { createChart } from '../chart/data'
 import { createImage, createPage } from '../utils/factory'
 import { svgDataUrl } from '../media/artwork'
 import { serveOwnOrigin } from '../../../fonts/tests/helpers'
+import { exportPptx } from '@gladoffice/pptx-artboard'
+import { strFromU8, unzipSync } from 'fflate'
+import { parseGladOfficeFile } from './gladoffice-file'
+import { withStills } from './pptx-file'
 import { withRenderedPage } from './rasterize'
 
 // the chart layout arrives late, as a lazily loaded chunk does
@@ -31,6 +35,27 @@ afterEach(() => {
   vi.unstubAllGlobals()
   mediaUi.playing = null
   document.body.replaceChildren()
+})
+
+it('an unknown element is drawn by the PDF, PNG and PPTX exports', async () => {
+  const doc = parseGladOfficeFile(
+    JSON.stringify({
+      schema: 6,
+      name: 'Future',
+      width: 800,
+      height: 600,
+      pages: [
+        { id: 'p', elements: [{ id: 'u', type: 'code', x: 20, y: 40, width: 300, height: 80 }] },
+      ],
+    }),
+  )
+  const label = 'Needs a newer GladOffice'
+  await withRenderedPage(doc.pages[0]!, 800, 600, async (node) => {
+    expect(node.textContent).toContain(label)
+    expect(node.querySelector('[data-el-type="shape"]')).not.toBeNull()
+  })
+  const pptx = await exportPptx(await withStills(doc))
+  expect(strFromU8(unzipSync(pptx.bytes)['ppt/slides/slide1.xml']!)).toContain(label)
 })
 
 it('a page exported before its chart renderer loaded still has its chart', async () => {

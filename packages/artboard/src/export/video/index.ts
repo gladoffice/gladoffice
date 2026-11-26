@@ -5,6 +5,8 @@
 // Loaded only when a video or GIF is exported.
 import type { ArtboardDocument } from '../../types'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
+import { drawableDocument } from '../../media/unknown-appearance'
+import { t } from '../../i18n'
 import { pageHeight } from '../../utils/pages'
 import { isVideo } from '../../video/model'
 import { pictureFonts } from '../rasterize'
@@ -162,6 +164,7 @@ export async function exportVideo(
   opts: VideoExportOptions,
   hooks: VideoExportHooks,
 ): Promise<VideoExportResult> {
+  doc = drawableDocument(doc, t('Needs a newer GladOffice'))
   const plan = planVideo(doc, { pages: opts.pages, perPage: opts.perPage })
   if (!plan.pages.length) throw new Error('There are no pages to export')
   const size = outputSize(doc.width, doc.height, opts.resolution)

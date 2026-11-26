@@ -2924,4 +2924,6 @@ export default {
   'Category|document properties': 'ประเภท',
   'Comments|document properties': 'ข้อคิดเห็น',
   'Company|document properties': 'บริษัท',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': 'ต้องใช้ GladOffice เวอร์ชันใหม่กว่า',
 } satisfies Record<MessageKey, string>

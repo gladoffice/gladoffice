@@ -407,6 +407,24 @@ leftover files and old-layout deliveries are converted once with
 `node tools/migrate-glad6.mjs <file or folder>` (never part of the app). `.glad` is the file of the four artboard kinds (Design, Slides, Website & App,
 Video).
 
+- **Element types added later** (docs/format/glad.md, Element types added later). A new
+  element type must carry a `poster`. The editor and every export draw the poster of an
+  element whose type this version does not know, or a neutral box labelled "Needs a newer
+  GladOffice", also inside groups. The element can be selected, moved, resized, rotated,
+  duplicated, copied and pasted, reordered, locked, hidden, renamed and deleted; its content
+  has no editor and no formatting controls, and a content edit through the AI or the command
+  line reports the unknown type. Saving keeps the original JSON in its key order, with the
+  media files it refers to, changing only the common fields the person changed; an unknown
+  type alone leaves the file editable. The type name `code` is reserved (not implemented).
+  - `an unknown element type shows its poster and survives a save`
+  - `an unknown element without a poster shows the newer-version placeholder`
+  - `an unknown element can be moved and deleted but not edited`
+  - `a future element can be selected and copied without entering a content editor`
+  - `design check warns about an unknown element`
+  - `an element of an unknown type is accepted at any minor version`
+  - `any element may carry a poster and a reader keeps it`
+  - `the JSON Schema accepts an element of an unknown type and keeps known types strict`
+  - `an unknown element is drawn by the PDF, PNG and PPTX exports`
 - **A ZIP package**, written by `writeGlad` and read by `readGlad`
   (`packages/artboard/src/export/glad-package.ts`, loaded only when a file is saved or
   opened), in this order:
@@ -593,7 +611,7 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   checks (a video plays only from inside the file, a picture's source, a GLB) apply
   unchanged. A `media/` path with no entry stays a plain string, and the checks then
   clear or refuse it as any other foreign source.
-- **Strict fields** (owner decision, 2026-11-24). A document, page or element has
+- **Strict fields** (owner decision, 2026-11-24). A document, page or known element has
   only the fields this version knows: those of the model's types (`ArtboardDocument`,
   `Page`, each element type), listed in `packages/artboard/src/export/glad-fields.ts`, which
   `bun run gen:glad-fields` writes from `packages/artboard/src/types.ts` (a test keeps it

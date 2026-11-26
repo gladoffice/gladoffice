@@ -2961,4 +2961,6 @@ export default {
   'Category|document properties': '分類',
   'Comments|document properties': 'コメント',
   'Company|document properties': '会社名',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': 'より新しいバージョンのGladOfficeが必要',
 } satisfies Record<MessageKey, string>

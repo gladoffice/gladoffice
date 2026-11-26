@@ -2860,4 +2860,6 @@ export default {
   'Category|document properties': '类别',
   'Comments|document properties': '备注',
   'Company|document properties': '公司',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': '需要更高版本的GladOffice',
 } satisfies Record<MessageKey, string>

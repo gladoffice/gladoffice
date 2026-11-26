@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "GladOffice document (.glad, schema 6)",
-  "description": "The JSON files of a .glad package (a ZIP or a folder: a stored mimetype entry first, then document.json, pages/<name>.json and media/ files; https://gladoffice.com/agents.md): a design, presentation, website, app or video made in GladOffice. The root describes document.json, whose pages list names each page's file in order; #/$defs/page describes a page file. A document, page or element has only the fields this schema names (GladOffice's own in an app object, another tool's data in an extensions object, kept verbatim). GladOffice still opens a file with a malformed optional value: it resets the value to its default or drops it, and gladoffice design check names it.",
+  "description": "The JSON files of a .glad package (a ZIP or a folder: a stored mimetype entry first, then document.json, pages/<name>.json and media/ files; https://gladoffice.com/agents.md): a design, presentation, website, app or video made in GladOffice. The root describes document.json, whose pages list names each page's file in order; #/$defs/page describes a page file. A document, page or known element has only the fields this schema names (GladOffice's own in an app object, another tool's data in an extensions object, kept verbatim). GladOffice still opens a file with a malformed optional value: it resets the value to its default or drops it, and gladoffice design check names it.",
   "type": "object",
   "required": ["schema", "name", "width", "height", "pages"],
   "unevaluatedProperties": false,
@@ -857,6 +857,18 @@
   "$defs": {
     "element-id": {
       "type": "string"
+    },
+    "element-poster": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[dD][aA][tT][aA]:[iI][mM][aA][gG][eE]\\/([pP][nN][gG]|[jJ][pP][eE][gG]|[wW][eE][bB][pP]|[gG][iI][fF]|[aA][vV][iI][fF]|[sS][vV][gG]\\+[xX][mM][lL]);[bB][aA][sS][eE]64,"
+        },
+        {
+          "type": "string",
+          "pattern": "^media/[0-9a-f]{16}\\.(png|jpg|webp|gif|avif|svg)$"
+        }
+      ]
     },
     "element-name": {
       "type": "string"
@@ -3403,20 +3415,7 @@
       "unevaluatedProperties": false,
       "properties": {
         "type": {
-          "enum": [
-            "text",
-            "image",
-            "shape",
-            "line",
-            "group",
-            "table",
-            "chart",
-            "media",
-            "embed",
-            "form",
-            "model3d",
-            "lightfield"
-          ]
+          "type": "string"
         },
         "x": {
           "type": "number",
@@ -3440,6 +3439,185 @@
         }
       },
       "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "enum": [
+                    "text",
+                    "image",
+                    "shape",
+                    "line",
+                    "group",
+                    "table",
+                    "chart",
+                    "media",
+                    "embed",
+                    "form",
+                    "model3d",
+                    "lightfield"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "animation": {
+                "$ref": "#/$defs/element-animation"
+              },
+              "animations": {
+                "$ref": "#/$defs/element-animations"
+              },
+              "blend": {
+                "$ref": "#/$defs/element-blend"
+              },
+              "chrome": {
+                "$ref": "#/$defs/element-chrome"
+              },
+              "clipShape": {
+                "$ref": "#/$defs/element-clipShape"
+              },
+              "depth": {
+                "$ref": "#/$defs/element-depth"
+              },
+              "extensions": {
+                "type": "object"
+              },
+              "height": true,
+              "hidden": {
+                "$ref": "#/$defs/element-hidden"
+              },
+              "id": {
+                "$ref": "#/$defs/element-id"
+              },
+              "layout": {
+                "$ref": "#/$defs/element-layout"
+              },
+              "link": {
+                "$ref": "#/$defs/element-link"
+              },
+              "locked": {
+                "$ref": "#/$defs/element-locked"
+              },
+              "master": {
+                "$ref": "#/$defs/element-master"
+              },
+              "motionBlur": {
+                "$ref": "#/$defs/element-motionBlur"
+              },
+              "name": {
+                "$ref": "#/$defs/element-name"
+              },
+              "opacity": {
+                "$ref": "#/$defs/element-opacity"
+              },
+              "poster": {
+                "$ref": "#/$defs/element-poster"
+              },
+              "responsive": {
+                "$ref": "#/$defs/element-responsive"
+              },
+              "rotation": {
+                "$ref": "#/$defs/element-rotation"
+              },
+              "time": {
+                "$ref": "#/$defs/element-time"
+              },
+              "width": true,
+              "x": true,
+              "y": true,
+              "app": {
+                "type": "object",
+                "properties": {
+                  "custom": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z]{1,32}$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 64,
+                    "uniqueItems": true
+                  },
+                  "deco": {
+                    "enum": [
+                      "ground",
+                      "accent",
+                      "card",
+                      "divider",
+                      "border",
+                      "ornament-line",
+                      "connector",
+                      "ornament",
+                      "texture",
+                      "drawing"
+                    ]
+                  },
+                  "ornamentKind": {
+                    "enum": ["corner", "divider", "sticker", "edge", "frame"]
+                  },
+                  "role": {
+                    "enum": [
+                      "title",
+                      "subtitle",
+                      "eyebrow",
+                      "heading",
+                      "body",
+                      "list",
+                      "quote",
+                      "attribution",
+                      "stat",
+                      "stat-label",
+                      "date",
+                      "time",
+                      "location",
+                      "cta",
+                      "caption",
+                      "label",
+                      "nav",
+                      "brand",
+                      "contact",
+                      "footer",
+                      "price",
+                      "name",
+                      "role-title",
+                      "page-number",
+                      "blank",
+                      "picture",
+                      "logo",
+                      "icon",
+                      "chart",
+                      "table",
+                      "video",
+                      "qr",
+                      "collection",
+                      "item",
+                      "section"
+                    ]
+                  },
+                  "section": {
+                    "enum": [
+                      "nav",
+                      "hero",
+                      "features",
+                      "gallery",
+                      "testimonial",
+                      "pricing",
+                      "team",
+                      "faq",
+                      "cta",
+                      "contact",
+                      "footer"
+                    ]
+                  }
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        },
         {
           "if": {
             "properties": {
@@ -3643,6 +3821,9 @@
               "opacity": {
                 "$ref": "#/$defs/element-opacity"
               },
+              "poster": {
+                "$ref": "#/$defs/element-poster"
+              },
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
               },
@@ -3838,6 +4019,9 @@
               },
               "opacity": {
                 "$ref": "#/$defs/element-opacity"
+              },
+              "poster": {
+                "$ref": "#/$defs/element-poster"
               },
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
@@ -4079,6 +4263,9 @@
               },
               "placeholder": {
                 "type": "string"
+              },
+              "poster": {
+                "$ref": "#/$defs/element-poster"
               },
               "radius": {
                 "type": "number",
@@ -4365,6 +4552,9 @@
                 },
                 "minItems": 2,
                 "maxItems": 2
+              },
+              "poster": {
+                "$ref": "#/$defs/element-poster"
               },
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
@@ -4883,6 +5073,9 @@
               },
               "opacity": {
                 "$ref": "#/$defs/element-opacity"
+              },
+              "poster": {
+                "$ref": "#/$defs/element-poster"
               },
               "radius": {
                 "anyOf": [
@@ -5489,6 +5682,9 @@
               },
               "opacity": {
                 "$ref": "#/$defs/element-opacity"
+              },
+              "poster": {
+                "$ref": "#/$defs/element-poster"
               },
               "responsive": {
                 "$ref": "#/$defs/element-responsive"
@@ -6498,6 +6694,9 @@
                 "type": "string",
                 "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\\-\\s]{1,20000}$"
               },
+              "poster": {
+                "$ref": "#/$defs/element-poster"
+              },
               "reflection": {
                 "$ref": "#/$defs/element-reflection"
               },
@@ -6919,6 +7118,9 @@
                 "type": "number",
                 "minimum": 0,
                 "maximum": 1.7976931348623157e308
+              },
+              "poster": {
+                "$ref": "#/$defs/element-poster"
               },
               "pptxStyle": {
                 "type": "object"
@@ -7731,6 +7933,9 @@
               },
               "placeholder": {
                 "enum": ["title", "subtitle", "body", "body2", "heading", "heading2"]
+              },
+              "poster": {
+                "$ref": "#/$defs/element-poster"
               },
               "responsive": {
                 "$ref": "#/$defs/element-responsive"

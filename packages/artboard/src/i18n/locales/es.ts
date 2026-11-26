@@ -3018,4 +3018,6 @@ export default {
   'Category|document properties': 'Categoría',
   'Comments|document properties': 'Comentarios',
   'Company|document properties': 'Compañía',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': 'Requiere una versión más reciente de GladOffice',
 } satisfies Record<MessageKey, string>

@@ -8,6 +8,7 @@
  * the building blocks, the fields every element has and the elements' `app` fields; each
  * type's own fields are glad-schema-types.ts, the document's and page's glad-schema-doc.ts.
  */
+import { POSTER_DATA } from './glad-unknown'
 import { DECO_KINDS, ICON_LIBRARIES, ICON_WEIGHTS, ORNAMENT_KINDS, TEXTURE_KINDS } from '../types'
 import { SHADOW_ALIGNS } from '../utils/shadow'
 import { ELEMENT_ROLES, SECTION_KINDS } from '../roles'
@@ -307,6 +308,7 @@ export const responsive = {
 
 export const ELEMENT_VALUES: Fields = {
   id: str,
+  poster: dataOr(POSTER_DATA, ['png', 'jpg', 'webp', 'gif', 'avif', 'svg']),
   name: str,
   rotation: finite,
   opacity: range(0, 1),

@@ -3016,4 +3016,6 @@ export default {
   'Category|document properties': 'Categoria',
   'Comments|document properties': 'Commenti',
   'Company|document properties': 'Azienda',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': 'Serve una versione più recente di GladOffice',
 } satisfies Record<MessageKey, string>

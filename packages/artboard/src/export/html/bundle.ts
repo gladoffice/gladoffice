@@ -12,7 +12,8 @@ import { boundLoops, endlessMotion } from '../../animation/bounded'
 import { documentSeed } from '../../animation/random'
 import { revealPlan } from '../../animation/reveal'
 import { stillPolicy } from '../../animation/reduce'
-import { textIn } from '../../i18n'
+import { drawableDocument } from '../../media/unknown-appearance'
+import { t, textIn } from '../../i18n'
 import { collectFonts, embeddedFontCss, type ExportFonts } from '../../fonts/embed'
 import type { ArtboardDocument, CanvasElement, ColorScheme, DocKind, Page } from '../../types'
 import { overrideAt } from '../../layout/breakpoints'
@@ -179,6 +180,7 @@ export function buildHtmlFiles(
   /** a website's or app's two colour schemes (docs/spec/editors.md, Light and dark colours) */
   scheme?: SchemeExport,
 ): Map<string, string | Uint8Array> {
+  source = drawableDocument(source, t('Needs a newer GladOffice'))
   const { doc, files: assets, fileFor } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
   const fonts = usedFonts(doc)

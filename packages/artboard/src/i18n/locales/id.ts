@@ -2997,4 +2997,6 @@ export default {
   'Category|document properties': 'Kategori',
   'Comments|document properties': 'Komentar',
   'Company|document properties': 'Perusahaan',
+  // Forward-compatible design elements
+  'Needs a newer GladOffice': 'Perlu versi GladOffice yang lebih baru',
 } satisfies Record<MessageKey, string>

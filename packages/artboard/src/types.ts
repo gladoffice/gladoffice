@@ -9,6 +9,7 @@
 import type { ElementRole, PageRole, SectionKind } from './roles'
 import type { EasingId } from './animation/easing'
 import type { ElementComposite } from './animation/clip-shape'
+import type { UnknownElement } from './types-unknown'
 import type { Extensible } from './types-extensions'
 import type { FontsDoc, InfoDoc } from './types-fonts'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
@@ -640,6 +641,8 @@ export interface ElementBase extends ElementComposite, Extensible {
   rotation: number
   /** 0..1 */
   opacity: number
+  /** Static picture for readers that cannot draw the element. */
+  poster?: string
   locked?: boolean
   hidden?: boolean
   /** drawn by a PowerPoint slide master or layout: Hide background graphics hides it */
@@ -1412,8 +1415,6 @@ export interface MediaElement extends ElementBase {
   /** the media bytes, as a data or blob URL */
   src: string
   mimeType: string
-  /** shown while it is not playing */
-  poster?: string
   loop?: boolean
   /** 0 to 1 */
   volume?: number
@@ -1486,8 +1487,6 @@ export interface Model3dElement extends ElementBase {
   camera: Model3dCamera
   /** the model's bounding sphere, metres */
   bounds: { center: [number, number, number]; radius: number }
-  /** a transparent PNG drawn from `camera`: what every page shows where WebGL is not running */
-  poster?: string
   /** the view the poster was drawn for (`posterKey`); another view: the poster is stale */
   posterOf?: string
   /** 16 numbers, column-major: the GLB's coordinates to the scene (PowerPoint's am3d:trans) */
@@ -1503,6 +1502,7 @@ export interface Model3dElement extends ElementBase {
 }
 
 export type CanvasElement =
+  | UnknownElement
   | MediaElement
   | LightFieldElement
   | EmbedElement
