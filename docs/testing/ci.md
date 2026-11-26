@@ -79,6 +79,14 @@ The push tier's wall clock is `web.yml`: setup, build, one E2E shard, the report
 | `test:all`, `VITEST_MAX_WORKERS=4`: its first 12 of 59 commands                                                                | 658 s         |                          |
 | sheets compatibility gate                                                                                                      | 0.7 s         | under 1 min              |
 
+`typecheck:all` after the move to TypeScript 7 for the plain `tsc` checks (2026-11-26, nice 10): the
+45 plain checks took 229 s wall and 459 s CPU on TypeScript 7 against 1,091 s and 1,181 s on
+TypeScript 6, one right after the other at load 20-45; on a quiet machine the research run
+measured 32 s and 150 s against 289 s and 534 s (TypeScript 5.9: 278 s and 540 s). The
+whole of `typecheck:all` took 1,006 s wall and 2,011 s CPU at load 10-13 (TypeScript 5.9.3 on the
+same tip: 3,858 s and 3,544 s at load 24-60). The 30 svelte-check checks stay on TypeScript 6
+and are most of what is left; `bun run typecheck:fast` runs them in 345 s (local only).
+
 How the E2E share was chosen: Playwright keeps a spec file in one shard (the config is not
 `fullyParallel`), so a shard lasts at least as long as its longest file. The only complete
 per-test timing of today's push set is the Firefox run of 2026-11-17 (`../tmp/xb-e2e-2/`,
