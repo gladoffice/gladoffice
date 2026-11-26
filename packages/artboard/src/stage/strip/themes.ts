@@ -249,13 +249,14 @@ export const STRIP_THEMES: StripTheme[] = [
     far: {
       asset: 'nature-sky-day-layer-mid-rounded-cartoon',
       height: 0.36,
-      lift: 0.06,
+      // down to the ground, so no sky shows between its hills and the grass
+      lift: -0.01,
       mirror: true,
     },
     mid: {
       asset: 'buildings-park-layer-mid-rounded-cartoon',
       height: 0.32,
-      lift: -0.09,
+      lift: -0.105,
       mirror: true,
     },
     scatter: [
