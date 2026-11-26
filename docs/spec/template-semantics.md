@@ -969,9 +969,10 @@ top level, after `pages`:
     `light-electronic-21` "Tines Over Still Water" cut to the film, and
     `video-how-soap-lifts-grease-g35210` (its score did not convert),
     `video-how-a-vaccine-trains-your-body-g35217`
-    and `video-kitchen-before-and-after-g35281` their pieces of before SR2. Ferro Light's effect
-    ops were lost with their scratch folder, so it keeps its five built-in sounds of before
-    its re-score beside its video score. The MP3s in the packs
+    and `video-kitchen-before-and-after-g35281` their pieces of before SR2. Ferro Light's effects
+    (an Opus demo's, not Dot's) were rebuilt from the generator its session log kept, as its
+    scratch folder was gone; the reverb sends of five of its sounds are dropped (a clip
+    carries no reverb tail), as Handful's one. The MP3s in the packs
     `img-20261121sr1-01.tar`, `img-20261121ta-01.tar`, `img-20261122fcm-01.tar` and
     `img-20261121sr2*-01.tar` are no longer used (asset cleanup).
 - **`captions`**: `cues`, each with a unique `id`, `start` and `end` (ms, `end` at least
