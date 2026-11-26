@@ -118,7 +118,7 @@ test("a Home template count opens the gallery on its editor's entry with the sam
     const shown = new Intl.NumberFormat('en').format(n)
     const link = page
       .locator(`.create-slot:has(.create-card.${id})`)
-      .getByRole('link', { name: `See ${shown} ${name} templates`, exact: true })
+      .getByRole('link', { name: `${shown} templates: see the ${name} templates`, exact: true })
     await expect(link).toHaveText(`${shown} templates`)
     await expect(link).toHaveAttribute('href', `#/templates?category=${entry}`)
     await link.click()

@@ -13,8 +13,10 @@ const summary = decodeSummary(
 )
 const counts = new Map<string, number>()
 for (const meta of summary) counts.set(meta.category, (counts.get(meta.category) ?? 0) + 1)
+// by count, ties in the catalogue's own category order, as the app sorts them (catalogCategories)
+const rank = (id: string) => TEMPLATE_CATEGORIES.findIndex((category) => category.id === id)
 const ordered = (categories: readonly string[]) =>
-  [...categories].sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0))
+  [...categories].sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || rank(a) - rank(b))
 const labels = (categories: readonly string[]) =>
   categories.map(
     (id) => TEMPLATE_CATEGORIES.find((category) => category.id === id)!.label.split('|')[0],
