@@ -5927,10 +5927,10 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 
 /* a page break ending a paragraph has no line of its own either: the paragraph
    mark sits on the last text line, and the next page starts with the next
-   paragraph. The phantom line after it (directly, or after the run-mark span
-   holding the break) would charge one more line to the page-bottom fit */
+   paragraph. The phantom line after it (directly, or after the run marks, such
+   as <em><span>, holding the break) would charge one more line to the page-bottom fit */
 .doc-page br.doc-page-br + br.ProseMirror-trailingBreak,
-.doc-page span:has(br.doc-page-br:last-child) + br.ProseMirror-trailingBreak {
+.doc-page :not(br):has(br.doc-page-br:last-child) + br.ProseMirror-trailingBreak {
   display: none;
 }
 

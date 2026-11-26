@@ -102,6 +102,10 @@ Tests:
 - **A section without `w:type` starts a new page** (next page is the default), also when the
   sections before it hold no content and a continuous section sits between them: the
   block-less leading sections keep page 1 and the section opens page 2 (`fdo81380`).
+- **A paragraph ending in a page break has one line**, also when run marks nest around the
+  break (`<em><span><br></span></em>`, an italic run): the editor's phantom line after it is
+  hidden, so a break-only paragraph at the bottom of a cover fits there as in Word instead of
+  opening a blank page (`policing_ara_technical_report_2025_fr`).
 - **Page break, then the section break, in one paragraph.** With the compat setting
   `w:splitPgBreakAndParaMark`, the paragraph mark after a trailing page break moves to the
   next page. When that paragraph holds a next-page section break, the section ends on that
@@ -122,9 +126,12 @@ break with text on both sides as an inner cut, not a break after the paragraph`
 - `apps/docs/tests/pagination-section-starts.test.ts`: `a final section without a type after a
 continuous section starts a new page`, `continuous sections all the way keep the first content
 on page 1`, `with splitPgBreakAndParaMark the paragraph mark takes a page of its own`,
-  `without the setting the break and the section start turn one page`
+  `without the setting the break and the section start turn one page`, `text after the last
+page break keeps the mark on its line`
 - `packages/docx-engine/tests/split-page-break-mark.test.ts`: `the splitPgBreakAndParaMark
 compat flag is read from the settings`
+- `apps/docs/tests/page-break-phantom-css.test.ts`: `the phantom line after a page break inside
+nested run marks is hidden`
 
 - **A paragraph that opens with a page break gets its page gap.** When its line holds tab runs
   bigger than its text (prison-population-*), the page turn falls in the few pixels above the
