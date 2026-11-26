@@ -9,22 +9,14 @@
  * writes them back.
  */
 
+import { decodeEntities } from './parse-xml-text'
+
 /** The instruction of a citation or bibliography field of a reference manager. */
 export const CITATION_FIELD_RE =
   /^\s*(?:ADDIN\s+)?(?:(?:ZOTERO_|CSL_)(?:ITEM|BIBL|TEMP)\b|CSL_CITATION\b|EN\.CITE\b|EN\.REFLIST\b|Mendeley\s|CITAVI|PAPERS2_|RW\.CITE)/i
 
 const TOKEN_RE =
   /<w:fldChar\b[^>]*?\bw:fldCharType=["'](begin|separate|end)["'][^>]*>|<w:instrText\b[^>]*?(?:\/>|>([\s\S]*?)<\/w:instrText>)/g
-
-const decode = (text: string) =>
-  text
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&#x([0-9a-f]+);/gi, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
-    .replace(/&amp;/g, '&')
 
 /**
  * The code of every outermost citation field whose separate character lies in `xml` (a
@@ -37,7 +29,7 @@ export function citationFieldSpans(xml: string): Array<{ instr: string; start: n
   let field: { instr: string; begin: number; separated: boolean } | null = null
   for (const m of xml.matchAll(TOKEN_RE)) {
     if (m[1] === undefined) {
-      if (field && depth === 1 && !field.separated) field.instr += decode(m[2] ?? '')
+      if (field && depth === 1 && !field.separated) field.instr += decodeEntities(m[2] ?? '')
       continue
     }
     if (m[1] === 'begin') {
