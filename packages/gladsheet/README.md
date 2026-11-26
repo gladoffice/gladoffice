@@ -29,7 +29,9 @@ Two exports: `.` (`src/index.ts`), and `./sniff` (`src/sniff.ts`: `isGladsheetZi
 - `isGladsheetZip(bytes)`, `GLADSHEET_MIMETYPE` (`application/vnd.gladoffice.spreadsheet+zip`).
 - `checkGladsheet(files): GladsheetIssue[]`: `{ code, severity: 'error' | 'warning' |
 'review', path, line?, message, sheet?, cells? }`; `cells` are A1 references
-  (`Summary!B2`, `Orders!7:8`), names or lines, for a notice.
+  (`Summary!B2`, `Orders!7:8`), names or lines, for a notice. A save that moves a sheet's rows
+  and writes references into it marks those cells too, so after a merge of two moves the check
+  names the exact formulas that may be a row off.
 - `GladsheetError` (`code`, `path`, `line`, `detail`), `GladsheetErrorCode`, `GLADSHEET_SCHEMA`,
   `GladsheetFiles` (`Map<string, Uint8Array>` by entry path, the same for both forms).
 

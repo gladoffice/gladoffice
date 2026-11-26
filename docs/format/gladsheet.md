@@ -335,10 +335,19 @@ move after start
 rows zdkhit
 ```
 
+`marks/3zja6m/hz7cbm.txt`:
+
+```mark
+refs after vfpknv
+cell 6bme9k s97ik9 B
+```
+
 - Row 4 (`zdkhit`) was inserted: in `git diff` it is one added row block. The amount formulas
   (`=B@*C@`) and the total (`=SUM(D@-3:D@-1)`, that is `=SUM(D3:D5)` in row 6) did not change.
 - The summary's `=Orders!D6` refers to the total by row number; the save that inserted the row
-  rewrote it, and wrote the `move` mark (below).
+  rewrote it, and wrote the `move` mark and, against that mark, a `refs` mark that names the
+  formula's cell (`cell 6bme9k s97ik9 B`: the Summary sheet, the row `s97ik9`, column B)
+  (below).
 - Three formats, each a file; the bold header and the money format are on the cell lines.
 - `extensions` carries another program's data, kept and written back unchanged.
 
@@ -353,7 +362,9 @@ it on the other all merge cleanly and correctly. Two things a text merge cannot 
    row off.
 2. **One branch moved rows of a sheet, and the other wrote something that points into that
    sheet by row number**: a formula on another sheet, a formula with a far or `$` row, a merged
-   range, a conditional-format or validation range, a defined name.
+   range, a conditional-format or validation range, a defined name. This includes the
+   branch that moved the rows itself: the formulas its save rewrote for the move are right in
+   its own layout, and a row off once the other branch's moves are merged in.
 
 The writer records both in the file, as **layout marks**: small files under
 `marks/<sid>/<id>.txt`, one directory per sheet, a random id each, so two branches add
@@ -372,14 +383,17 @@ different files and git never conflicts on them.
 A save (with the files it replaces) that changes the row number of any row that survives
 (appending below the last row is not a move) removes the sheet's marks and writes one `move`
 mark that names the move mark it replaces. A save that writes a positional reference into a
-sheet it did not move writes one `refs` mark against the sheet's current move mark, folding in
-the `refs` marks with the same `after`. A save of values only writes no mark; a first import
-writes none.
+sheet (a formula it adds or changes, a merged range or `#x` line, a defined name) writes one
+`refs` mark for that sheet: against the sheet's current move mark, folding in the `refs` marks
+with the same `after`, or, when the same save moved the sheet, against the `move` mark it just
+wrote. A save of values only writes no mark; a first import writes none.
 
 **`checkGladsheet`** reads only the files, never git. Two `move` marks of a sheet mean both
 branches moved its rows: a review issue naming the inserted rows (`Orders!4:4`). A `refs` mark
 whose `after` is not the sheet's single current move mark was written against an older row
-layout: a review issue naming each cell (`Summary!B1`), name and line. Marks the check reports
+layout: a review issue naming each cell (`Summary!B1`), name and line. After a merge of two
+branches that both moved the sheet, that is every cell either save wrote into it, so the check
+names the exact formulas that may be a row off and not only the sheet. Marks the check reports
 are kept by later saves until a save is told the person reviewed them; then they collapse into
 one fresh `move after start`.
 

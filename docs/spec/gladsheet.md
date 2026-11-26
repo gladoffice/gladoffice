@@ -95,9 +95,13 @@ The writer (with `previous`):
   when none).
 - A save that adds or changes a formula with a positional reference into S (a reference to S
   from another sheet, or on S a row reference that is not `@`-relative), a merged range or
-  `#x` line of S, or a defined name pointing into S, and does not move S, writes one `refs`
-  mark against S's current move mark, folding in (and removing) the `refs` marks of S with the
-  same `after`. Edits of values only write no mark.
+  `#x` line of S, or a defined name pointing into S, writes one `refs` mark against S's
+  current move mark, folding in (and removing) the `refs` marks of S with the same `after`. **When
+  the same save moves S**, the `refs` mark is written against the `move` mark the save just wrote
+  (2026-11-25, from the format review): the formulas it rewrote for the move are right in its own
+  layout, so one branch alone raises nothing, but after a merge with a branch that moved S too
+  the mark is against an older layout and the check names those cells (`Summary!C2`: the formula
+  that said `=Orders!D9`) instead of only the sheet. Edits of values only write no mark.
 - Marks of a sheet that a check flags are kept as they are (so the next save does not hide
   the finding) until the save is told `reviewed`; then they collapse into one fresh `move`
   mark. A removed sheet's marks go with it. A first import writes no marks.
@@ -107,7 +111,8 @@ The writer (with `previous`):
 - two or more `move` marks of a sheet → `review` issue "both branches inserted or deleted
   rows of sheet _S_", naming the inserted rows by their current numbers;
 - a `refs` mark whose `after` is not S's single current move mark → `review` issue "written
-  against an older row layout of _S_", naming each cell (`Summary!B2`), name or line;
+  against an older row layout of _S_", naming each cell (`Summary!B2`), name or line (after a
+  merge of two moves of S, every cell either save wrote into it);
 - plus every structural reason a file is refused or repaired (as `checkGladdoc`): the
   mimetype, `workbook.json`'s fields and schema, conflict markers (file and line), the `.gst`
   grammar, duplicate row ids (repaired on read: a warning), a style name without a file, a
@@ -219,6 +224,8 @@ Unit (`packages/gladsheet/tests`):
 `the ZIP and the folder form hold the same entries`,
 `an unknown field in workbook.json is refused with its path`,
 `a newer schema is refused`,
+`a save that moves rows and writes a reference into the sheet marks the cell too`,
+`a save that moves rows and rewrites a formula of the sheet itself marks that cell`,
 `a file with conflict markers is refused with the file and line`,
 `a style name without a file is an error`,
 `near-relative formulas decode to the original text`,
@@ -228,7 +235,10 @@ Unit (`packages/gladsheet/tests`):
 `reviewed collapses the marks`.
 In `packages/cli/tests/gladsheet-merge.test.ts` (real CLI edits through the engine, a
 temporary repository, skipped without `git`):
-`git merge of two branches merges cleanly where the proof of concept merged, every clean merge reopens valid, and every silent corruption is a review issue`,
+`git merge of two branches merges cleanly where the proof of concept merged, every clean merge reopens valid, and every silent corruption is a review issue`
+(scenario s29 is the format review's: one branch inserts a row, the other inserts one lower down
+and writes a formula pointing into the sheet in the same save; a review issue must name the
+cell, `Summary!D9`),
 `a one-cell edit through the engine changes one line and no ids`.
 The Excel corpus sweep is a tool, `packages/gladsheet/tools/excel-corpus.ts` (`tmp/office-corpus`,
 `confidence=high` xlsx, read-only; a table per feature flag); a fix it leads to gets a small

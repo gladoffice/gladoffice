@@ -64,6 +64,7 @@ const workedEntries = () =>
         'styles/037e2e.txt',
         'names.txt',
         'marks/3zja6m/vfpknv.txt',
+        'marks/3zja6m/hz7cbm.txt',
       ].map((e) => [e, block(e, worked)]),
     ),
   )
@@ -109,8 +110,10 @@ describe('docs/format/gladsheet.md', () => {
   it('a second move mark of the worked example is a review issue naming the rows', () => {
     const f = workedEntries()
     f.set('marks/3zja6m/q7w8e9.txt', strToU8('move after start\nrows dumjs9\n'))
+    // and the formula the first save rewrote for its move, named by its cell, may be a row off
     expect(checkGladsheet(f)).toMatchObject([
       { code: 'rows-moved', severity: 'review', sheet: 'Orders', cells: ['Orders!3:4'] },
+      { code: 'stale-refs', severity: 'review', sheet: 'Orders', cells: ['Summary!B1'] },
     ])
   })
 
