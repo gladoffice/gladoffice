@@ -32,13 +32,13 @@ export async function openTemplate(
 }
 
 /** what a probe reads: an attribute, or `style:<property>` for an inline style */
-export interface Probe {
+interface Probe {
   selector: string
   read: string
   /** the nth match of `selector` (default the first) */
   index?: number
 }
-export type ProbeRow = Record<string, string | null>
+type ProbeRow = Record<string, string | null>
 
 /**
  * Records `probes` on every animation frame of `target` until the next `startProbes` there;

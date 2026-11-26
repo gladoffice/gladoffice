@@ -9,7 +9,7 @@ import { setStage, setStageStop, stageOf, stageStops, type StageTarget } from '.
 import { stageTrack, type Track } from '../../../stage/track'
 import { stopPoses } from '../../../stage/model/motion'
 
-export interface StageObject {
+interface StageObject {
   stage: ModelStage
   track: Track
   /** the stop's index on the track */

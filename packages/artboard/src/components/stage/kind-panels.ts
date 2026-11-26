@@ -5,7 +5,7 @@ import type { Component } from 'svelte'
 import type { StageKind } from '../../types-stage'
 import type { StageTarget } from '../../stage/edit'
 
-export type StagePanel = Component<{ target: StageTarget; stop: string | undefined }>
+type StagePanel = Component<{ target: StageTarget; stop: string | undefined }>
 
 export const stagePanels: Record<StageKind, () => Promise<{ default: StagePanel }>> = {
   strip: () => import('./strip/Panel.svelte'),
