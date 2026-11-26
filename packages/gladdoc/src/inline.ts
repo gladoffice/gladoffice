@@ -189,8 +189,7 @@ const atomKind = (s: string) => (s.includes(':') ? s.slice(0, s.indexOf(':')) : 
 /** atoms that are not runs: they carry no run state */
 const NOSTATE = /^(x:|bm:|\/bm:|cm:|\/cm:)/
 const impliedOf = (it: Item): string | null =>
-  (it.k === 'a' ? IMPLIED_BY_ATOM[atomKind(it.s)] : null) ??
-  (it.link ? 'Hyperlink' : null)
+  (it.k === 'a' ? IMPLIED_BY_ATOM[atomKind(it.s)] : null) ?? (it.link ? 'Hyperlink' : null)
 
 /** the state as written: an implied character style is left out, its absence is `rs=` */
 function declared(it: Item): State {
