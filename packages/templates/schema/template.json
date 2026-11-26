@@ -113,9 +113,9 @@
       }
     },
     "audio": {
-      "description": "a video template's sound (template-semantics.md, Sound and captions)",
+      "description": "a video template's sound (template-semantics.md, Sound and captions); no product limit on clips, 10,000 guards against a corrupt file",
       "type": "array",
-      "maxItems": 64,
+      "maxItems": 10000,
       "items": { "$ref": "#/$defs/audioClip" }
     },
     "film": {
@@ -239,6 +239,19 @@
         "fadeOut": { "type": "number", "minimum": 0 },
         "loop": { "type": "boolean" },
         "piece": { "description": "a music library piece's id", "type": "string" },
+        "synth": {
+          "description": "a synthesized sound effect, sfx lane only, src \"\" (docs/spec/sound-effects.md, Recipes; each parameter's range is checked by the validator's test)",
+          "type": "object",
+          "required": ["recipe", "seed", "gainDb"],
+          "additionalProperties": false,
+          "properties": {
+            "recipe": { "enum": ["tone", "noise", "pluck", "bell", "impact", "tick"] },
+            "params": { "type": "object" },
+            "seed": { "type": "integer", "minimum": 0 },
+            "gainDb": { "type": "number", "minimum": -60, "maximum": 12 },
+            "pan": { "type": "number", "minimum": -1, "maximum": 1 }
+          }
+        },
         "bpm": { "type": "number", "minimum": 20, "maximum": 300 },
         "beatsPerBar": { "type": "integer", "minimum": 1, "maximum": 16 },
         "pieceStart": {
