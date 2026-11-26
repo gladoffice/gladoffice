@@ -141,8 +141,8 @@ Two fields PowerPoint decks need most, both optional and absent by default
   (`cropX`, `cropY`, `cropScale`) applies. Everything draws through `cropGeometry`, so
   the canvas and every export agree. Cropping the picture in the editor goes back to
   cover-fit.
-- `serializeDoc` writes schema 4 and `parseGladOfficeFile` reads only schema 4 (earlier
-  schemas never shipped; the package around it: design.md, The .glad file). Unknown values are dropped. Groups nest at most 64 deep, the
+- The reader reads only schema 6 (earlier schemas never shipped; the package around the
+  model: design.md, The .glad file). Unknown values are dropped. Groups nest at most 64 deep, the
   cap PowerPoint import keeps: grouping does not nest deeper, and a deeper file is not a
   design file, refused before anything recurses into it (it overflowed the stack).
 - A refused file says why: the error reads "Not a valid .glad design file: " and names
@@ -206,17 +206,48 @@ until a provider is configured`.
   pictures (a logo) stay. Video and audio are left out, and notes, comments, hidden flags
   and layout references are dropped. The template's palette is the deck's colours. The
   theme is not stored: the pages carry their colours and fonts by value.
-- **Storage:** with the user's other editor data, in the host's settings store
-  (`platform.settings`, IndexedDB; key `artboard.my-templates`), at most 30 templates,
-  newest first. Without a store they last the session.
+- **The template file** (owner decision, 2026-11-25): Save as template also writes the
+  template as a file, so clearing the browser's data never loses it. The file is a
+  `.glad` deck of the template's pages (the same stripping as above), named
+  `<template name> template.glad`, written through the editor's export path
+  (`saveExport`: the save picker, the desktop app's dialog, or a download). Closing the
+  picker writes no file; the browser copy is kept either way. No `.potx`: the export path
+  writes one file whose bytes are made before the picker opens, so a second format would
+  need a dialog of its own (and the PowerPoint writer for a deck of empty frames); Export
+  › PowerPoint of a deck made from the template is the way to PowerPoint.
+- **Storage:** a browser copy of each template, with the user's other editor data, in the
+  host's settings store (`platform.settings`, IndexedDB; key `artboard.my-templates`), at
+  most 30 templates, newest first; it is a cache of the files. Without a store they last
+  the session. Export settings includes the key (`apps/web/src/settings/transfer-keys.ts`).
 - **Using one:** "My templates" heads the Slides Templates panel; a tile applies its
   template through the same choices as a library template (Apply to every slide or this
   slide keeping the content, add its pages, or use its sample content), and its × button
-  deletes it. The File menu's Save as template saves under the deck's name.
+  deletes the browser copy (never the file). The File menu's Save as template saves under
+  the deck's name.
+- **Open template file…** (a button under the save row): picks a `.glad` deck (Slides
+  has no other "apply a design from a file" path, so `.pptx` and `.potx` are not offered)
+  and applies it through the same choices as a library template; it also goes first in
+  My templates. The template is the file's deck, through the same stripping as Save as
+  template, named after the deck in the file; a file saved from My templates keeps its
+  template's id, so opening it again replaces its browser copy instead of adding a second
+  one. A file that is not a readable `.glad` deck (a design, a website, a broken file)
+  shows "Could not load template" and changes nothing.
+- **The note:** under the buttons a one-line hint in the panel's small-hint style says
+  "Kept in this browser. Save also writes a template file." The desktop app hides it:
+  its storage is the app's own and is never cleared with a browser's data
+  (`EditorConfig.desktop`, from `Platform.app`).
+- **Persistent storage** (docs/spec/mobile.md, Keep local copies): the web app asks the
+  browser once to keep its data the first time it stores the user's data, so the
+  template cache, settings, recent files and recovery copies are kept when space runs low.
 - **Acceptance** (`packages/artboard/src/components/panels/myTemplates.test.ts`):
   `a deck becomes a template of its visible slides without media, notes or comments`,
   `my templates are stored newest first and deleted by id`, `my templates head the Slides
-Templates panel and apply like library templates`.
+Templates panel and apply like library templates`, `save as template writes a template
+file and keeps a cached copy`, `open template file applies it like a library template and
+adds it to My templates`, `a file that is not a deck is refused`, `the browser note is
+hidden in the desktop app`; `the web app asks for persistent storage`
+  (`packages/platform/tests/mobile.test.ts`); E2E `save as template, clear the browser
+copy, open the template file and apply it` (`e2e/web/my-templates-file.spec.ts`).
 
 ### PowerPoint keys, font sizes and theme colours (Slides)
 

@@ -2,12 +2,20 @@
 // The .glad folder form from the CLI (docs/spec/ai.md, The folder form;
 // docs/spec/editors/design.md, The folder form): pack, unpack, and every design command
 // taking a folder where it takes a .glad, writing back in the form it read.
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { isGladPackage } from '@gladoffice/platform/zip-head'
+import { GLAD_MIMETYPE, isGladPackage } from '@gladoffice/platform/zip-head'
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
@@ -48,7 +56,7 @@ async function unpacked(dir: string): Promise<{ file: string; folder: string }> 
 }
 
 describe('design pack and unpack', () => {
-  it('pack and unpack round-trip to the same bytes', async () => {
+  it('pack then unpack is byte-identical with the pages/ files', async () => {
     const dir = tempDir()
     const { file, folder } = await unpacked(dir)
     expect(files(folder)).toEqual([
@@ -56,11 +64,21 @@ describe('design pack and unpack', () => {
       'kind',
       expect.stringMatching(/^media\/[0-9a-f]{16}\.png$/),
       'mimetype',
+      expect.stringMatching(/^pages\/[A-Za-z0-9_-]+\.json$/),
     ])
     const packed = join(dir, 'packed.glad')
     const r = await run(['design', 'pack', folder, packed, '--json'])
     expect(r.code, r.stdout).toBe(0)
     expect(Buffer.compare(readFileSync(packed), readFileSync(file))).toBe(0)
+    // and back: the packed file unpacks to the same files with the same bytes
+    const again = join(dir, 'again.glad')
+    expect((await run(['design', 'unpack', packed, again])).code).toBe(0)
+    expect(files(again)).toEqual(files(folder))
+    for (const name of files(folder))
+      expect(
+        Buffer.compare(readFileSync(join(again, name)), readFileSync(join(folder, name))),
+        name,
+      ).toBe(0)
   })
 
   it('pack refuses a folder without the mimetype file', async () => {
@@ -104,13 +122,19 @@ describe('design pack and unpack', () => {
     expect((await run(['design', 'apply', file, '--ops', ops, '--json'])).code).toBe(0)
     const r = await run(['design', 'unpack', file, folder, '--json'])
     expect(r.code, r.stdout).toBe(0)
-    expect(files(folder)).toEqual(['.gitattributes', 'document.json', 'kind', 'mimetype'])
+    expect(files(folder)).toEqual([
+      '.gitattributes',
+      'document.json',
+      'kind',
+      'mimetype',
+      expect.stringMatching(/^pages\//),
+    ])
   })
 
   it('pack and unpack refuse a broken document and write nothing', async () => {
     const dir = tempDir()
     const { folder } = await unpacked(dir)
-    writeFileSync(join(folder, 'document.json'), '{"schema": 4, "pages": "no"')
+    writeFileSync(join(folder, 'document.json'), '{"schema": 6, "pages": "no"')
     const out = join(dir, 'broken.glad')
     const p = await run(['design', 'pack', folder, out, '--json'])
     expect(p.json()).toMatchObject({ code: 'invalid_file' })
@@ -218,5 +242,148 @@ describe('the design commands take a .glad folder', () => {
       await client.close()
       disposeContext(ctx)
     }
+  })
+})
+
+/** every file of a folder with its bytes and modification time */
+const snapshot = (folder: string) =>
+  files(folder).map((name) => [
+    name,
+    readFileSync(join(folder, name)).toString('base64'),
+    statSync(join(folder, name)).mtimeMs,
+  ])
+
+/**
+ * A hand-written schema 6 folder (docs/spec/editors/design.md, The .glad file): document.json
+ * with the page order, and the one page in pages/p1.json.
+ */
+function handWritten(
+  dir: string,
+  page: Record<string, unknown>,
+  more: Record<string, unknown> = {},
+): string {
+  const folder = join(dir, 'hand.glad')
+  mkdirSync(join(folder, 'pages'), { recursive: true })
+  writeFileSync(join(folder, 'mimetype'), GLAD_MIMETYPE)
+  writeFileSync(
+    join(folder, 'document.json'),
+    JSON.stringify({ schema: 6, name: 'Hand', width: 400, height: 300, pages: ['p1'], ...more }),
+  )
+  writeFileSync(join(folder, 'pages', 'p1.json'), JSON.stringify({ id: 'p1', ...page }))
+  return folder
+}
+
+const TEXT = { id: 't1', type: 'text', x: 20, y: 20, width: 200, height: 60, text: 'Hi' }
+
+describe('schema 6 from the CLI', () => {
+  it('design check warns about an unknown element', async () => {
+    const dir = tempDir()
+    const source = handWritten(dir, { elements: [{ ...TEXT, type: 'code', future: 42 }] })
+    const file = join(dir, 'future.glad')
+    expect((await run(['design', 'pack', source, file])).code).toBe(0)
+    const check = await run(['design', 'check', file, '--json'])
+    expect(check.code, check.stdout).toBe(0)
+    expect(check.json().detail.issues).toContainEqual(
+      expect.objectContaining({
+        level: 'warning',
+        code: 'unknown_element',
+        path: 'page 0',
+        message: expect.stringMatching(/t1.*code.*newer GladOffice/),
+      }),
+    )
+    const read = await run(['design', 'read', file, '--json'])
+    expect(read.json().detail.pages[0].elements[0]).toMatchObject({
+      id: 't1',
+      type: 'unknown',
+      originalType: 'code',
+    })
+  })
+
+  it('check warns on reset values', async () => {
+    const dir = tempDir()
+    const folder = handWritten(dir, {
+      elements: [{ ...TEXT, fontSize: 'huge', opacity: 7, color: 42 }],
+    })
+    const r = await run(['design', 'check', folder, '--json'])
+    const resets = r.json().detail.issues.filter((i: { code: string }) => i.code === 'value_reset')
+    expect(resets.map((i: { message: string }) => i.message)).toEqual(
+      expect.arrayContaining([
+        'pages/p1.json: elements[0].fontSize: "huge" was reset to 24',
+        'pages/p1.json: elements[0].opacity: 7 was reset to 1',
+        'pages/p1.json: elements[0].color: 42 was reset to "#000000"',
+      ]),
+    )
+    for (const issue of resets) expect(issue).toMatchObject({ level: 'warning', path: 'page 0' })
+    // read names them too, as one warning
+    const read = await run(['design', 'read', folder, '--json'])
+    expect(read.json().warnings).toEqual([
+      expect.objectContaining({ code: 'value_reset', message: expect.stringContaining('3 ') }),
+    ])
+  })
+
+  it('check warns on a newer minor and an in-place write is refused while --out works', async () => {
+    const dir = tempDir()
+    const folder = handWritten(
+      dir,
+      { elements: [{ ...TEXT, sparkle: 3 }] },
+      { minor: 1, slideTimeline: [] },
+    )
+    const check = await run(['design', 'check', folder, '--json'])
+    const newer = check.json().detail.issues.find((i: { code: string }) => i.code === 'newer_minor')
+    expect(newer).toMatchObject({ level: 'warning', path: 'document' })
+    expect(newer.message).toContain('schema 6.1; this version reads 6.0')
+    expect(newer.message).toContain('document.json: slideTimeline')
+    expect(newer.message).toContain('pages/p1.json: elements[0].sparkle')
+    for (const argv of [
+      ['design', 'read', folder, '--json'],
+      ['info', folder, '--json'],
+    ]) {
+      const r = await run(argv)
+      expect(r.code, r.stdout).toBe(0)
+      expect(r.json().warnings.map((w: { code: string }) => w.code)).toContain('newer_minor')
+    }
+    const before = snapshot(folder)
+    const ops = join(dir, 'page.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'addPage' }]))
+    const content = join(dir, 'content.json')
+    writeFileSync(content, JSON.stringify({ pages: [{ role: 'title', title: 'Hello' }] }))
+    for (const argv of [
+      ['design', 'apply', folder, '--ops', ops, '--json'],
+      ['design', 'apply', folder, '--ops', ops, '--out', folder, '--force', '--json'],
+      ['design', 'write', folder, '--content', content, '--json'],
+    ]) {
+      const r = await run(argv)
+      expect(r.json(), argv.join(' ')).toMatchObject({ code: 'unsupported' })
+      expect(r.json().suggestion).toContain('--out')
+    }
+    expect(snapshot(folder)).toEqual(before)
+    const out = join(dir, 'copy.glad')
+    const r = await run(['design', 'apply', folder, '--ops', ops, '--out', out, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    // a folder from a folder, written as schema 6.0: no minor, the dropped fields gone
+    const written = JSON.parse(readFileSync(join(out, 'document.json'), 'utf8'))
+    expect(written).toMatchObject({ schema: 6 })
+    expect(written).not.toHaveProperty('minor')
+    expect(written).not.toHaveProperty('slideTimeline')
+    expect(written.pages).toHaveLength(2)
+    const again = await run(['design', 'check', out, '--json'])
+    expect(again.json().detail.issues.map((i: { code: string }) => i.code)).not.toContain(
+      'newer_minor',
+    )
+  })
+
+  it('a renamed folder is written back unchanged: the name is never the folder name', async () => {
+    const dir = tempDir()
+    const { folder } = await unpacked(dir)
+    const name = (await run(['design', 'read', folder, '--json'])).json().detail.name
+    const renamed = join(dir, 'Another name.glad')
+    renameSync(folder, renamed)
+    const before = snapshot(renamed)
+    const ops = join(dir, 'same.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'updateElement', id: 'pic', set: { opacity: 1 } }]))
+    const r = await run(['design', 'apply', renamed, '--ops', ops, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    expect(snapshot(renamed)).toEqual(before)
+    expect((await run(['design', 'read', renamed, '--json'])).json().detail.name).toBe(name)
   })
 })

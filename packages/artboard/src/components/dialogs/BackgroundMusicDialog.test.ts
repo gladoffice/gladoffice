@@ -42,6 +42,7 @@ import { createDocument } from '../../utils/factory'
 import {
   backgroundMusicElement,
   isBackgroundMusic,
+  scoreDataUrl,
   type MusicSource,
 } from '../../media/backgroundMusic'
 import BackgroundMusicDialog from './BackgroundMusicDialog.svelte'
@@ -71,8 +72,14 @@ function dialogOn(source: MusicSource) {
   return { field, chosen }
 }
 
-it('the dialog shows the suffixed name when a score is stored and the plain name otherwise', async () => {
-  const edited = dialogOn({ piece: 'canon', name: 'Canon in D', score: SCORE, trim: TRIM })
+it('the dialog shows the suffixed name when a score was edited and the plain name otherwise', async () => {
+  const edited = dialogOn({
+    piece: 'canon',
+    name: 'Canon in D',
+    score: SCORE,
+    edited: true,
+    trim: TRIM,
+  })
   expect(edited.chosen()).toBe('Canon in D (edited)')
   // it reopens with the music's own trim, fades and volume
   expect(edited.field('start')).toBe('2')
@@ -93,10 +100,46 @@ it('the dialog shows the suffixed name when a score is stored and the plain name
 
   const plain = dialogOn({ piece: 'canon', name: 'Canon in D', trim: TRIM })
   expect(plain.chosen()).toBe('Canon in D')
+  document.body.replaceChildren()
+  // a score stored when the piece was added is not an edit
+  const kept = dialogOn({ piece: 'canon', name: 'Canon in D', score: SCORE, trim: TRIM })
+  expect(kept.chosen()).toBe('Canon in D')
+})
+
+it('adding library music stores its score in the document', async () => {
+  const { chosen } = dialogOn({ piece: 'canon', name: 'Canon in D', trim: TRIM })
+  const choose = await vi.waitFor(() => {
+    const button = document.querySelector<HTMLButtonElement>('[data-music-choose]')
+    if (!button) throw new Error('no library list yet')
+    return button
+  })
+  await fireEvent.click(choose)
+  expect(chosen()).toBe('Rain')
+  await fireEvent.click(document.querySelector('[data-music-apply]')!)
+  await vi.waitFor(() =>
+    expect((editor.page.elements.find(isBackgroundMusic) as MediaElement).music?.piece).toBe(
+      'rain',
+    ),
+  )
+  const music = (editor.page.elements.find(isBackgroundMusic) as MediaElement).music!
+  // the library's file as it is now, byte for byte, not marked as edited
+  expect(music.score).toBe(scoreDataUrl(writeMusicText(newScore('rain'))))
+  expect(music.edited).toBeUndefined()
+})
+
+it('a document plays its stored score after the library piece changes', async () => {
+  // the page's music stored its score when it was added; the library's canon is another now
+  dialogOn({ piece: 'canon', name: 'Canon in D', score: SCORE, trim: TRIM })
+  render.mockClear()
+  await fireEvent.click(document.querySelector('[data-music-apply]')!)
+  await vi.waitFor(() =>
+    expect(render).toHaveBeenCalledWith(newScore('edited'), expect.any(Function)),
+  )
+  expect(render).not.toHaveBeenCalledWith(newScore('canon'), expect.any(Function))
 })
 
 it("applying the page's own music again renders its edited score and keeps it", async () => {
-  dialogOn({ piece: 'canon', name: 'Canon in D', score: SCORE, trim: TRIM })
+  dialogOn({ piece: 'canon', name: 'Canon in D', score: SCORE, edited: true, trim: TRIM })
   await fireEvent.click(document.querySelector('[data-music-apply]')!)
   await vi.waitFor(() =>
     expect(render).toHaveBeenCalledWith(newScore('edited'), expect.any(Function)),
@@ -107,7 +150,13 @@ it("applying the page's own music again renders its edited score and keeps it", 
     ),
   )
   const now = editor.page.elements.find(isBackgroundMusic)!
-  expect(now.music).toEqual({ piece: 'canon', name: 'Canon in D', score: SCORE, trim: TRIM })
+  expect(now.music).toEqual({
+    piece: 'canon',
+    name: 'Canon in D',
+    score: SCORE,
+    edited: true,
+    trim: TRIM,
+  })
   expect(now.volume).toBe(0.5)
 })
 

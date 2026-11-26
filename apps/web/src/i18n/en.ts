@@ -48,7 +48,7 @@ export const en = {
   label_pdf: 'PDF',
   action_docs: 'New Doc',
   action_sheets: 'New Sheet',
-  action_slides: 'New presentation',
+  action_slides: 'New Slides',
   action_pdf: 'New PDF',
   openPdf: 'Open PDF',
   description_docs: 'Reports, letters, papers and more, Word-compatible',
@@ -437,6 +437,9 @@ export const en = {
   importStripLabelFrom: 'About this {format} file',
   importImported: 'Imported from PowerPoint. Some things look a little different.',
   importImportedFrom: 'Imported from {format}. Some things look a little different.',
+  importNewer:
+    'This file was made by a newer version of GladOffice. What this version does not know is not shown, and the file stays as it is: Save As keeps a copy.',
+  importNewerLabel: 'About this file from a newer version',
   importDetails: 'Details',
   importHideDetails: 'Hide details',
   fontNoticeLabel: 'Fonts in this document',

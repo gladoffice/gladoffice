@@ -278,30 +278,8 @@ export function shapeBox(element) {
 
 // Matrices are [a, b, c, d, e, f] as in SVG's matrix().
 
-export const IDENTITY = [1, 0, 0, 1, 0, 0]
-
-export function multiply(m, n) {
-  return [
-    m[0] * n[0] + m[2] * n[1],
-    m[1] * n[0] + m[3] * n[1],
-    m[0] * n[2] + m[2] * n[3],
-    m[1] * n[2] + m[3] * n[3],
-    m[0] * n[4] + m[2] * n[5] + m[4],
-    m[1] * n[4] + m[3] * n[5] + m[5],
-  ]
-}
-
-/** Rotation by `deg` (clockwise on screen, as SVG) about the point (px, py). */
-export function rotateAbout(deg, px, py) {
-  const r = (deg * Math.PI) / 180
-  const cos = Math.cos(r)
-  const sin = Math.sin(r)
-  return [cos, sin, -sin, cos, px - cos * px + sin * py, py - sin * px - cos * py]
-}
-
-export function translate(tx, ty) {
-  return [1, 0, 0, 1, tx, ty]
-}
+// The matrix maths of posing is one copy, the rigs' own.
+export { IDENTITY, multiply, rotateAbout, translate } from '../../../packages/artboard/src/rig/pose.ts'
 
 export function applyMatrix(m, x, y) {
   return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]

@@ -27,6 +27,7 @@ import { uid } from '../utils/id'
 import { clamp } from '../utils/geometry'
 import type { SnapLine } from '../utils/snapping'
 import { clonePageWithNewIds, resizeDocument, resizePageContent } from '../utils/resize'
+import { stackAdded } from './stack'
 import { copiedSlides, copySlides, type CopiedSlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { recordHandEdit } from '../utils/custom'
@@ -373,8 +374,8 @@ class EditorStore {
 
   // ───────────────────────── document lifecycle
 
-  /** the name a new document was made with (the shell's "Untitled …"); a template taken
-   * whole renames a document that still has it */
+  /** the name a new document was made with (the shell's "Untitled …"): a document that
+   * still has it reports a new name of its own as a real one */
   untitledName = UNTITLED_DESIGN
 
   loadDoc(doc: ArtboardDocument) {
@@ -578,11 +579,10 @@ class EditorStore {
   // ───────────────────────── elements
 
   addElements(els: CanvasElement[], opts?: { select?: boolean; pageIndex?: number }) {
-    const pageIndex = opts?.pageIndex ?? this.pageIndex
     this.#mutate((d) => {
-      const page = d.pages[pageIndex]
-      page.elements.push(...els)
-      this.placeAdded?.(page, page.elements.slice(-els.length), d)
+      const page = d.pages[opts?.pageIndex ?? this.pageIndex]
+      const added = stackAdded(page.elements, els)
+      this.placeAdded?.(page, added, d)
     })
     if (opts?.select !== false) this.selection = els.map((e) => e.id)
   }

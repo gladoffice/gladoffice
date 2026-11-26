@@ -63,6 +63,9 @@ export function appendNoteRuns(
     row.style.boxSizing = 'border-box'
     const span = document.createElement('span')
     span.textContent = it.text
+    // an empty note paragraph still has its line in Word (an empty inline span
+    // makes no line box: the entry would reserve its spacing only)
+    if (it.noRefMark && !it.text.trim()) span.style.cssText = 'display:block;min-height:1lh'
     row.append(span)
   }
 }

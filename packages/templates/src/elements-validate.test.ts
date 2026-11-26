@@ -76,7 +76,7 @@ const text = (fontFamily: string, value = 'Quarterly results') => ({
 })
 
 const doc = (elements: unknown[], kind?: string) => ({
-  schema: 4,
+  schema: 6,
   name: 'Elements',
   width: 1920,
   height: 1080,

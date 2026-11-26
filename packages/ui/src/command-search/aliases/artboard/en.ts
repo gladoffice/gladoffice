@@ -94,6 +94,8 @@ export default {
   'panel.status.Outline view': 'outline, text outline',
   'panel.status.Reading View': 'read mode',
   'panel.status.Slide Sorter': 'sort slides, grid view, rearrange slides, overview',
+  'panel.status.stage':
+    'stage mode, continuous stage, platformer, 3d object, depth road, scene behind slides, camera move',
   'shortcuts.list': 'hotkeys, keys, keyboard, help',
   'zoom.fit-page': 'fit to screen, whole page, fit to window',
   'zoom.level': 'zoom percent, magnification, 100%',
@@ -133,7 +135,7 @@ export default {
     'from beginning, from current slide, custom slide show, custom show, start show, slideshow, present, f5',
   'panel.tab.templates': 'layouts, starter, designs, presets, start, open template library',
   'panel.tab.elements':
-    'insert, shapes, lines, arrows, table, insert table, grid, icons, symbols, qr code, charts, graph, smartart, diagram, equation, math, embed, video, audio, background music, sound effects, screen recording, image library, stock photos, svg library, illustrations, slide zoom, section zoom, summary zoom, form controls, calculated result',
+    'insert, shapes, lines, arrows, table, insert table, grid, icons, symbols, qr code, charts, graph, smartart, diagram, equation, math, embed, video, audio, background music, sound effects, screen recording, image library, stock photos, svg library, illustrations, slide zoom, section zoom, summary zoom, form controls, calculated result, light field, glow, light, ambient, hero background',
   'panel.tab.text':
     'heading, title, subheading, body text, paragraph, typography, slide number, page number, header, footer, wordart, font combinations',
   'panel.tab.uploads':

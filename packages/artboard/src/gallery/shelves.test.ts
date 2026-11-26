@@ -44,33 +44,26 @@ describe('pickShelf', () => {
       pickShelf(index, { category: 'presentation', count: 4, locale: 'zh' }).map((x) => x.id),
     ).toEqual(['b', 'd', 'a', 'c'])
   })
-  it("pools take tiers in order: featured, artwork, ready to edit; new before old; the visitor's language before any", () => {
-    const old = { author: 'Opus 4.8 max O' }
+  it("pools take tiers in order: featured, artwork, ready to edit; the visitor's language before any", () => {
     const tiers = [
       m('t01', { lang: 'zh', photos: 3 }),
       m('t02', { lang: 'zh', images: 1 }),
       m('t03', { lang: 'zh' }),
-      m('t04', { lang: 'zh', photos: 3, ...old }),
-      m('t05', { lang: 'zh', images: 1, ...old }),
-      m('t06', { lang: 'zh', ...old }),
-      m('t07', { lang: 'en', photos: 3 }),
-      m('t08', { lang: 'und', images: 1 }),
-      m('t09', { lang: 'fr' }),
-      m('t10', { lang: 'en', photos: 3, ...old }),
-      m('t11', { lang: 'ja', images: 1, ...old }),
-      m('t12', { lang: 'en', ...old }),
-      m('t13', { lang: 'zh', photos: 3 }),
-      m('t14', { lang: 'en', photos: 1, author: 'GPT 6 Astra max' }),
+      m('t04', { lang: 'en', photos: 3 }),
+      m('t05', { lang: 'und', images: 1 }),
+      m('t06', { lang: 'fr' }),
+      m('t07', { lang: 'zh', photos: 3 }),
+      m('t08', { lang: 'en', photos: 1, author: 'GPT 6 Astra max' }),
     ]
-    const curated = ['t01', 't04', 't07', 't10']
+    const curated = ['t01', 't04']
     const out = pickShelf([...tiers].reverse(), {
       category: 'presentation',
       count: 20,
       locale: 'zh-TW',
       curated,
     }).map((x) => x.id)
-    expect(out.slice(0, 12)).toEqual(tiers.slice(0, 12).map((t) => t.id))
-    expect(out.slice(12).sort()).toEqual(['t13', 't14'])
+    expect(out.slice(0, 6)).toEqual(tiers.slice(0, 6).map((t) => t.id))
+    expect(out.slice(6).sort()).toEqual(['t07', 't08'])
     // the pool stops at its size, from the top tier down
     expect(
       pickShelf(tiers, { category: 'presentation', count: 3, locale: 'zh', curated }).map(

@@ -90,11 +90,12 @@ describe('file routing', () => {
     expect(gladKind(json)).toBeUndefined()
   })
   it('a deck without a kind entry opens in Slides once its document.json is read', async () => {
-    // a package another tool wrote: mimetype first, then only document.json
-    const doc = { schema: 4, id: 'd', name: 'Deck', width: 1920, height: 1080, pages: [page] }
+    // a package another tool wrote: mimetype first, then only document.json and its page
+    const doc = { schema: 6, id: 'd', name: 'Deck', width: 1920, height: 1080, pages: [page.id] }
     const bytes = zipSync({
       mimetype: [strToU8('application/vnd.gladoffice.design+zip'), { level: 0 }],
       'document.json': strToU8(JSON.stringify({ ...doc, kind: 'deck' })),
+      [`pages/${page.id}.json`]: strToU8(JSON.stringify(page)),
     })
     expect(gladKind(bytes)).toBeUndefined()
     await learnGladKind(bytes)

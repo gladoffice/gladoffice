@@ -158,7 +158,7 @@ test('render shows the AI a slide', async ({ page }) => {
       stop_reason: 'tool_use',
     }
   })
-  const slides = await newDocument(page, 'New presentation', 'slides')
+  const slides = await newDocument(page, 'New Slides', 'slides')
   await expect(slides.locator('.artboard-viewport [data-artboard-page]').first()).toBeVisible()
   const { text, images } = await render(page, requests)
   expect(text).toContain('page 0')
@@ -248,6 +248,7 @@ test('render shows the AI a Markdown preview', async ({ page }) => {
   )
   await editor(page, 'code')
   const { text, images } = await render(page, requests)
-  expect(text).toContain('Rendered the preview in view')
+  // the preview's top, drawn on the content origin (2026-11-24)
+  expect(text).toContain('Rendered the top of the preview')
   await expectPicture(page, images[0]!)
 })

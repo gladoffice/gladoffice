@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import {
+  type SliceOutputs,
+  computeSectionedSlicesF2,
+  planRowSplit,
+  type BlockBox,
+  type TableRowBox,
+} from '@gladoffice/docs-core/pagination'
+
+/** n lines of `pitch` px from `top`, one child, `perPara` lines per paragraph */
+const linesOf = (n: number, pitch: number, perPara: number, top = 0) => ({
+  lines: Array.from({ length: n }, (_, i): [number, number] => [
+    top + i * pitch,
+    top + (i + 1) * pitch,
+  ]),
+  childOf: Array.from({ length: n }, () => 0),
+  paraOf: Array.from({ length: n }, (_, i) => Math.floor(i / perPara)),
+  alignDy: 0,
+  alignFrac: 0,
+})
+const table = (rows: TableRowBox[]): BlockBox => ({
+  top: 0,
+  height: rows.reduce((s, r) => s + r.height, 0),
+  tableRows: rows,
+  modernTableHeaders: true,
+})
+const page = [{ contentHeight: 200, forceBreak: false }]
+
+describe('table rows with a vertically merged cell (docs-word-fidelity.md §9)', () => {
+  it('a merged cell line below its first row does not lengthen that row', () => {
+    // row 0 is 100px: cell 0 holds 5 lines of its own; cell 1 opens a vMerge group
+    // whose 8 lines run on through rows 1-2 (lines 5-7 lie below row 0)
+    const row: TableRowBox = {
+      height: 100,
+      contentBottom: 160,
+      cells: [linesOf(5, 20, 5), linesOf(8, 20, 8)],
+    }
+    // 60px of room: the row splits, and its last fragment ends at the row's own
+    // bottom, not at the merged cell's last line
+    const plan = planRowSplit(row, 60, 200, () => 200)
+    expect(plan).toMatchObject({ lastFragment: 40, target: 100 })
+  })
+
+  it('a split row opening a vMerge group ends at its own bottom; the group runs on', () => {
+    // a 120px row, then a 100px row whose cell 1 opens a merged cell of 9 lines
+    // (to 180px: through the 60px row below). 80px of room: the row splits, its
+    // continuation is 20px on page 2 and the next row follows it there; no row
+    // is stretched to hold the merged cell's later lines (Word: Weekly_Schedule)
+    const rows: TableRowBox[] = [
+      { height: 120 },
+      { height: 100, contentBottom: 180, cells: [linesOf(5, 20, 1), linesOf(9, 20, 1)] },
+      { height: 60, contentBottom: 60, cutYs: [20, 40] },
+    ]
+    const out: SliceOutputs = { rowFills: [], rowSplits: [] }
+    const slices = computeSectionedSlicesF2([table(rows)], page, 280, out)
+    expect(out.rowFills).toEqual([])
+    expect(slices.map((s) => [s.start, s.end])).toEqual([
+      [0, 200],
+      [200, 280],
+    ])
+  })
+})

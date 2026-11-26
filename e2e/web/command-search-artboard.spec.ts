@@ -102,6 +102,11 @@ for (const item of cases)
     await page.keyboard.press(KEY)
     await find(page, root, item.key)
 
+    if (item.frame === 'slides') {
+      await root.locator('[data-command="quick.search"]').click()
+      await find(page, root, ['light field', 'panel.tab.elements'])
+    }
+
     // nothing ran: nothing to undo, and the pages are as they were
     await expect(undo).toBeDisabled()
     expect(await root.locator('[data-command="panel.status.Pages"]').innerText()).toBe(pages)

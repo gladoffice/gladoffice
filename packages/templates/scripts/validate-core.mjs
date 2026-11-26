@@ -123,14 +123,9 @@ export const AUTHOR_NO_EFFORT = new Set(/** @type {string[]} */ (['Claude Fable 
  * The one author format (AUTHORING.md, File & identity): `<model> <effort>`, words separated
  * by single spaces, no commas, semicolons, brackets or hyphens; GPT models as
  * `GPT <version> <Name>` (`GPT 6 Astra xhigh`, `GPT 6.1 Sol max`). Returns why `author` breaks
- * it, or null. An `unknown` effort passes here; scripts/validate.mjs warns about it. A template
- * made before the move ends with ` O` (AUTHOR_OLD_BEFORE).
+ * it, or null. An `unknown` effort passes here; scripts/validate.mjs warns about it.
  */
-/** templates made before this time (the move into this project) end their author with ` O` */
-export const AUTHOR_OLD_BEFORE = '2026-10-08T18:42:00Z'
-
 export function authorProblem(author) {
-  if (author.endsWith(' O')) author = author.slice(0, -2)
   if (/[,;()[\]{}\-_]/.test(author) || /\s{2,}|^\s|\s$/.test(author))
     return 'use "<model> <effort>" with single spaces and no punctuation, e.g. "GPT 6 Astra xhigh"'
   if (/^gpt\b/i.test(author) && !/^GPT \d+(\.\d+)? [A-Z][a-z]+ /.test(`${author} `))
@@ -168,14 +163,6 @@ export function validateTemplate(t, fname, cat, notes = []) {
   else if (t.author !== undefined) {
     const problem = authorProblem(t.author)
     if (problem) errors.push(`author "${t.author}": ${problem}`)
-    else if (
-      !created &&
-      typeof t.created === 'string' &&
-      t.created < AUTHOR_OLD_BEFORE !== t.author.endsWith(' O')
-    )
-      errors.push(
-        `author "${t.author}": the old mark " O" belongs exactly on templates created before ${AUTHOR_OLD_BEFORE}`,
-      )
   }
   if (!Array.isArray(t.tags) || t.tags.length < 3) errors.push('at least 3 tags required')
   if (t.styles !== undefined) {
@@ -284,10 +271,25 @@ export function validateTemplate(t, fname, cat, notes = []) {
   if (t.film !== undefined && !VIDEO_CATEGORIES.includes(t.category))
     errors.push('film: only templates of the video categories carry film settings')
   else errors.push(...filmProblems(t.film))
+  errors.push(...stageProblems(t))
   let assetBytes = 0
   for (const name of usedAssets) assetBytes += cat.ASSETS?.files.get(name)?.bytes ?? 0
   if (assetBytes > ASSET_LIMITS.templateBytes)
     errors.push(`template assets total ${assetBytes} bytes > ${ASSET_LIMITS.templateBytes}`)
+  return errors
+}
+
+/**
+ * Where a template's continuous stage may be (docs/spec/slides-stage.md, 4.1): a deck's at
+ * its top level, a website's on its pages; tools/stage-check.ts checks the stage itself
+ */
+export function stageProblems(t) {
+  const errors = []
+  if (t.stage !== undefined && t.category !== 'presentation')
+    errors.push('stage: only presentation templates carry a stage at the top level')
+  for (const page of t.pages ?? [])
+    if (page?.stage !== undefined && t.category !== 'website')
+      errors.push(`page ${page.id}: stage: only website pages carry a stage`)
   return errors
 }
 

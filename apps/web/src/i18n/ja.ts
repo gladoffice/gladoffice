@@ -44,7 +44,7 @@ export default {
   label_pdf: 'PDF',
   action_docs: '新しいドキュメント',
   action_sheets: '新しいシート',
-  action_slides: '新しいプレゼンテーション',
+  action_slides: '新しいプレゼン',
   action_pdf: '新しいPDF',
   openPdf: 'PDFを開く',
   description_docs: 'レポート、手紙、論文など、Word互換',
@@ -391,6 +391,9 @@ export default {
   importStripLabelFrom: 'この{format}ファイルについて',
   importImported: 'PowerPointから読み込みました。一部の表示が少し異なる場合があります。',
   importImportedFrom: '{format}から読み込みました。一部の表示が少し異なる場合があります。',
+  importNewer:
+    'このファイルは、より新しいバージョンのGladOfficeで作成されました。現在のバージョンで対応している内容のみ表示されます。元のファイルはそのままに、「名前を付けて保存」でコピーを保存できます。',
+  importNewerLabel: 'より新しいバージョンで作成されたこのファイルについて',
   importDetails: '詳細',
   importHideDetails: '詳細を非表示',
   fontNoticeLabel: 'この文書のフォント',

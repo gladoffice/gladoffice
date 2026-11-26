@@ -602,13 +602,10 @@ describe('the gallery filters', () => {
     )
   })
 
-  it('the model filter chooses authors, All old and All new, and marks the one its choice equals', async () => {
-    const authored = [
-      'Opus 4.8 max O',
-      'Fable 5 high O',
-      'GPT 6 Astra xhigh',
-      'Opus 5.5 xhigh',
-    ].map((author, i) => ({ ...meta(String(i), [], []), author }))
+  it('the model filter chooses authors and searches them', async () => {
+    const authored = ['Opus 4.8 max', 'Fable 5 high', 'GPT 6 Astra xhigh', 'Opus 5.5 xhigh'].map(
+      (author, i) => ({ ...meta(String(i), [], []), author }),
+    )
     render(GalleryHost, {
       library: { ...library, index: authored, loadCategory: async () => authored },
       onPreview: vi.fn(),
@@ -618,29 +615,16 @@ describe('the gallery filters', () => {
     expect(screen.queryByRole('combobox', { name: 'Made with' })).toBeNull()
     await fireEvent.click(screen.getByRole('button', { name: 'Made with' }))
     const panel = await screen.findByRole('dialog', { name: 'Made with' })
-    const old = within(panel).getByRole('button', { name: 'All old' })
-    const fresh = within(panel).getByRole('button', { name: 'All new' })
-    const pressed = () => [old.getAttribute('aria-pressed'), fresh.getAttribute('aria-pressed')]
-    expect(pressed()).toEqual(['false', 'false'])
     // newest model names first, each with its count
     expect(
       [...panel.querySelectorAll<HTMLElement>('[data-model]')].map((row) => row.dataset.model),
-    ).toEqual(['Opus 5.5 xhigh', 'Opus 4.8 max O', 'GPT 6 Astra xhigh', 'Fable 5 high O'])
+    ).toEqual(['Opus 5.5 xhigh', 'Opus 4.8 max', 'GPT 6 Astra xhigh', 'Fable 5 high'])
     const address = () => screen.getByTestId('address').textContent
-    await fireEvent.click(old)
+    await fireEvent.click(panel.querySelector<HTMLInputElement>('[data-model="Opus 4.8 max"] input')!)
+    await waitFor(() => expect(count()).toBe('1 template'))
+    expect(address()).toBe('model=Opus+4.8+max')
+    await fireEvent.click(panel.querySelector<HTMLInputElement>('[data-model="Fable 5 high"] input')!)
     await waitFor(() => expect(count()).toBe('2 templates'))
-    expect(address()).toBe('model=Fable+5+high+O&model=Opus+4.8+max+O')
-    expect(pressed()).toEqual(['true', 'false'])
-    await fireEvent.click(fresh)
-    await waitFor(() => expect(count()).toBe('2 templates'))
-    expect(address()).toBe('model=GPT+6+Astra+xhigh&model=Opus+5.5+xhigh')
-    expect(pressed()).toEqual(['false', 'true'])
-    // one more author: neither set
-    await fireEvent.click(
-      panel.querySelector<HTMLInputElement>('[data-model="Opus 4.8 max O"] input')!,
-    )
-    await waitFor(() => expect(count()).toBe('3 templates'))
-    expect(pressed()).toEqual(['false', 'false'])
     // the search box narrows the list
     await fireEvent.input(within(panel).getByRole('searchbox'), { target: { value: 'gpt' } })
     expect([...panel.querySelectorAll('[data-model]')].length).toBe(1)
@@ -652,23 +636,4 @@ describe('the gallery filters', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Made with' })).toBeNull())
   })
 
-  it('the model filter hides All old or All new when no author in scope is old or new', async () => {
-    const authored = ['GPT 6 Astra xhigh', 'Opus 5.5 xhigh'].map((author, i) => ({
-      ...meta(String(i), [], []),
-      author,
-    }))
-    render(GalleryHost, {
-      library: { ...library, index: authored, loadCategory: async () => authored },
-      onPreview: vi.fn(),
-      filters: GALLERY_DEFAULTS,
-    })
-    await waitFor(() => expect(count()).toBe('2 templates'))
-    await fireEvent.click(screen.getByRole('button', { name: 'Made with' }))
-    const panel = await screen.findByRole('dialog', { name: 'Made with' })
-    expect(within(panel).queryByRole('button', { name: 'All old' })).toBeNull()
-    expect(within(panel).getByRole('button', { name: 'All new' })).not.toHaveProperty(
-      'disabled',
-      true,
-    )
-  })
 })

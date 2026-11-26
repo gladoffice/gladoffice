@@ -27,6 +27,8 @@ const f = vi.hoisted(() => ({
   },
   askClose: vi.fn(async (): Promise<string> => 'discard'),
   notify: vi.fn(),
+  /** the interface language's strings; none: the key itself */
+  strings: {} as Record<string, string>,
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
@@ -43,7 +45,7 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
 vi.mock('../src/i18n/runtime.svelte', () => ({
   t: (key: string, params?: Record<string, string>) =>
-    key === 'copyName' ? `${params!.name} (copy)` : key,
+    key === 'copyName' ? `${params!.name} (copy)` : (f.strings[key] ?? key),
   currentLang: () => 'en',
 }))
 vi.mock('../src/prefetch', () => ({
@@ -83,6 +85,7 @@ beforeEach(async () => {
   vi.clearAllMocks()
   contexts = []
   renamed = []
+  f.strings = {}
   vi.stubGlobal(
     '$state',
     Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
@@ -145,7 +148,7 @@ it('an untitled tab takes a real name its editor reports and keeps its own other
   // a blank's own title report leaves the tab's "Untitled …" in the interface language
   contexts[0]!.onTitle('Untitled document')
   expect(tab.title).toBe(untitled)
-  // a template taken in place names the document: the tab takes it, and later reports
+  // the user named the document in the editor: the tab takes it, and later reports
   contexts[0]!.onTitle('Six Moments Sewn', true)
   expect(tab.title).toBe('Six Moments Sewn')
   expect(tab.named).toBe(true)
@@ -256,4 +259,133 @@ it('files the system hands over open in their editors', async () => {
   await workspace.openFromSystem(handles as never)
   expect(workspace.workspace.tabs).toHaveLength(2)
   expect(f.notify.mock.lastCall![1]).toBe(true)
+})
+
+// Names never come from a template; the first save suggests the first page's title
+// (docs/spec/shell.md, owner decisions 2026-11-25)
+
+/** a design tab mounted with an editor whose captures bring `firstTitle` */
+async function designTab(tab: ReturnType<typeof workspace.createTab>, firstTitle = '') {
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+      contexts.push(context)
+      return {
+        save: async () => ({
+          id: tab.file?.id ?? 'new-design',
+          name: tab.file?.name ?? 'Untitled design.glad',
+          bytes: new Uint8Array([80, 75]),
+          mimeType: 'application/x-gladoffice',
+          lastModified: 1,
+          firstTitle,
+        }),
+        rename: (name) => renamed.push(name),
+        dispose: vi.fn(),
+      }
+    },
+  }))
+  expect(tab.mounted).toBe(true)
+  return tab
+}
+const savedName = (call = 0) => (f.files.save.mock.calls[call]![0] as OfficeFile).name
+const meta = (id: string, category: string) => ({ id, category, width: 1920, height: 1080 })
+
+it('a document made from a template keeps the untitled name', async () => {
+  const tab = await designTab(workspace.createTemplateTab(meta('pitch', 'presentation')), 'Pitch')
+  expect(tab.title).toBe('untitled_slides')
+  expect(tab.named).toBe(false)
+  // the editor makes the document with that name, not the template's
+  expect(tab.blank).toMatchObject({ name: 'untitled_slides' })
+  // its own report of the template's name is no real name
+  contexts[0]!.onTitle('Pitch template')
+  expect(tab.title).toBe('untitled_slides')
+})
+
+it('a template from Home is named as a blank of its kind in the interface language', async () => {
+  f.strings = (await import('../src/i18n/de')).default
+  const names = (['presentation', 'poster', 'website', 'mobile-app', 'video'] as const).map(
+    (category) => workspace.createTemplateTab(meta(category, category), false).title,
+  )
+  expect(names).toEqual([
+    'Unbenannte Präsentation',
+    'Unbenanntes Design',
+    'Unbenannte Website',
+    'Unbenannte Website',
+    'Unbenanntes Video',
+  ])
+  f.strings = (await import('../src/i18n/zh')).default
+  expect(workspace.createTemplateTab(meta('deck', 'presentation'), false).title).toBe(
+    '未命名演示文稿',
+  )
+})
+
+it("the first save suggests the first page's title", async () => {
+  const tab = await designTab(
+    workspace.createTemplateTab(meta('poster', 'poster')),
+    '  Spring: launch /\n plan  ',
+  )
+  await workspace.saveTab(tab)
+  expect(savedName()).toBe('Spring launch plan.glad')
+  expect(f.files.save.mock.calls[0]![0]).not.toHaveProperty('firstTitle')
+  // the document is named by the file the user chose; the next save keeps it
+  expect(tab.named).toBe(true)
+  await workspace.saveTab(tab)
+  expect(savedName(1)).toBe('Spring launch plan.glad')
+})
+
+it('a page without text suggests the untitled name', async () => {
+  const tab = await designTab(workspace.createTemplateTab(meta('site', 'website')), '')
+  await workspace.saveTab(tab)
+  expect(savedName()).toBe('untitled_web.glad')
+})
+
+it("a renamed document's first save suggests its own name", async () => {
+  const tab = await designTab(workspace.createTemplateTab(meta('pitch', 'presentation')), 'Pitch')
+  await workspace.renameTab(tab, 'Board deck')
+  await workspace.saveTab(tab)
+  expect(savedName()).toBe('Board deck.glad')
+})
+
+it('an opened file is saved under its own name', async () => {
+  const file: OfficeFile = { ...source, id: 'poster', name: 'Poster.glad' }
+  const tab = await designTab(workspace.createTab('design', file), 'A big headline')
+  await workspace.saveTab(tab)
+  expect(savedName()).toBe('Poster.glad')
+})
+
+it('the first save suggests the title in German and Chinese and a renamed document keeps its name', async () => {
+  f.strings = (await import('../src/i18n/de')).default
+  const deck = await designTab(
+    workspace.createTemplateTab(meta('pitch', 'presentation')),
+    'Frühjahrsplan',
+  )
+  const blank = await designTab(workspace.createTemplateTab(meta('poster', 'poster')), '')
+  const named = await designTab(workspace.createTemplateTab(meta('site', 'website')), 'Startseite')
+  await workspace.renameTab(named, 'Mein Laden')
+  // the interface changes language meanwhile: the default name is a flag, not a text
+  f.strings = (await import('../src/i18n/zh')).default
+  await workspace.saveTab(deck)
+  await workspace.saveTab(blank)
+  await workspace.saveTab(named)
+  expect([savedName(0), savedName(1), savedName(2)]).toEqual([
+    'Frühjahrsplan.glad',
+    'Unbenanntes Design.glad',
+    'Mein Laden.glad',
+  ])
+  const video = await designTab(workspace.createTemplateTab(meta('clip', 'video')), '')
+  const site = await designTab(workspace.createTemplateTab(meta('shop', 'website')), '春季新品')
+  await workspace.saveTab(video)
+  await workspace.saveTab(site)
+  expect([savedName(3), savedName(4)]).toEqual(['未命名视频.glad', '春季新品.glad'])
+})
+
+it("the Templates panel's New file opens an untitled document", async () => {
+  const tab = await designTab(workspace.createTemplateTab(meta('poster', 'poster')))
+  contexts[0]!.openNew!(
+    { ...source, id: 'from-template', name: 'Garden Party Poster.glad' },
+    { untitled: true },
+  )
+  const created = workspace.workspace.tabs.find((other) => other.file?.id === 'from-template')!
+  expect(created).not.toBe(tab)
+  expect(created).toMatchObject({ title: 'untitled_design', named: false, fromFile: false })
+  expect(created.saveAsFirst).toBe(true)
 })

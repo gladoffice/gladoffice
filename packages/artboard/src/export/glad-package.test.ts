@@ -11,6 +11,7 @@ import { createDocument, createImage, createShape, createText } from '../utils/f
 import { createMedia } from '../media/media'
 import type { ArtboardDocument } from '../types'
 import { checkDesign } from '../agent/validate'
+import { scoreDataUrl } from '../media/backgroundMusic'
 
 // the decode and the round-trip encode, counted (the real functions run)
 vi.mock('@gladoffice/platform/base64', async (original) => {
@@ -20,6 +21,7 @@ vi.mock('@gladoffice/platform/base64', async (original) => {
 
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+const MP3 = 'data:audio/mpeg;base64,SUQzBAAAAAAA'
 const SVG = `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg"/>')}`
 
 function pictureDoc(): ArtboardDocument {
@@ -61,12 +63,17 @@ describe('.glad package', () => {
     expect(strFromU8(files.mimetype!)).toBe(GLADOFFICE_MIME)
     expect(isGladPackage(bytes)).toBe(true)
     expect(gladPackageKind(bytes)).toBe('design')
-    expect(JSON.parse(strFromU8(files['document.json']!)).schema).toBe(4)
+    expect(JSON.parse(strFromU8(files['document.json']!)).schema).toBe(6)
   })
 
   it('a document without a kind writes no kind entry', async () => {
     const bytes = await writeGlad(createDocument({ name: 'x', width: 10, height: 10 }))
-    expect(entriesOf(bytes).map((e) => e.name)).toEqual(['mimetype', 'document.json'])
+    const doc = await readGlad(bytes)
+    expect(entriesOf(bytes).map((e) => e.name)).toEqual([
+      'mimetype',
+      'document.json',
+      `pages/${doc.pages[0]!.id}.json`,
+    ])
     expect(gladPackageKind(bytes)).toBeUndefined()
   })
 
@@ -77,10 +84,39 @@ describe('.glad package', () => {
     const media = Object.keys(files).filter((name) => name.startsWith('media/'))
     expect(media).toHaveLength(3)
     for (const name of media) expect(name).toMatch(/^media\/[0-9a-f]{16}\.(png|svg|mp3)$/)
-    const json = strFromU8(files['document.json']!)
+    const json = strFromU8(files[`pages/${doc.pages[0]!.id}.json`]!)
     expect(json).not.toContain('data:')
     expect(json.match(/"media\/[0-9a-f]{16}\.png"/g)).toHaveLength(2)
     expect(await readGlad(bytes)).toEqual(parseGladOfficeFile(serializeDoc(doc)))
+  })
+
+  it('two clips of one piece share one stored score', async () => {
+    // a background music's score and two music clips' (docs/spec/video.md, 1, Score snapshot)
+    const score = scoreDataUrl('{"format": "gladmusic", "schema": 2}\n')
+    const clip = (id: string, start: number) => ({
+      ...{ id, track: 'music' as const, src: MP3, name: 'Theme', start, duration: 1000 },
+      ...{ piece: 'theme-01', score },
+    })
+    const doc: ArtboardDocument = {
+      ...createDocument({ name: 'Clip', width: 100, height: 100 }),
+      kind: 'video',
+      audio: [clip('a', 0), clip('b', 1000), { ...clip('c', 2000), score: 'data:text/plain,x' }],
+    }
+    const music = createMedia({ kind: 'audio', src: MP3, mimeType: 'audio/mpeg', name: 'm' })
+    music.music = { piece: 'theme-01', name: 'Theme', score, edited: true }
+    doc.pages[0]!.elements = [music]
+    const bytes = await writeGlad(doc)
+    const files = unzipSync(bytes)
+    const scores = Object.keys(files).filter((name) => name.endsWith('.gladmusic'))
+    expect(scores).toHaveLength(1)
+    expect(entriesOf(bytes).find((e) => e.name === scores[0])!.stored).toBe(false)
+    const audio = JSON.parse(strFromU8(files['document.json']!)).audio
+    expect(audio.slice(0, 2).map((c: { score: string }) => c.score)).toEqual([scores[0], scores[0]])
+    const back = await readGlad(bytes)
+    expect(back.audio!.map((c) => c.score)).toEqual([score, score, undefined])
+    // a malformed score is dropped and its clip kept; the background music keeps its own
+    expect(back.audio![2]).toMatchObject({ id: 'c', piece: 'theme-01' })
+    expect((back.pages[0]!.elements[0] as typeof music).music).toEqual(music.music)
   })
 
   it('compressed media are stored, others deflated', async () => {
@@ -141,7 +177,7 @@ describe('.glad package', () => {
     expect([...cache.keys()]).toEqual(['SUQzBAAAAAAA'])
   })
 
-  it('refuses a plain JSON file, a zip without the mimetype and schema 3', async () => {
+  it('refuses a plain JSON file, a zip without the mimetype and schema 5', async () => {
     const json = JSON.stringify({ ...createDocument({ name: 'x', width: 1, height: 1 }) })
     await expect(readGlad(new TextEncoder().encode(json))).rejects.toThrow(
       'Not a valid .glad design file: not a GladOffice package',
@@ -152,18 +188,18 @@ describe('.glad package', () => {
       new TextEncoder().encode(GLADOFFICE_MIME),
       { level: 0 },
     ]
-    const schema3 = zipSync({
+    const schema5 = zipSync({
       mimetype,
-      'document.json': new TextEncoder().encode(JSON.stringify({ ...JSON.parse(json), schema: 3 })),
+      'document.json': new TextEncoder().encode(JSON.stringify({ ...JSON.parse(json), schema: 5 })),
     })
-    await expect(readGlad(schema3)).rejects.toThrow('schema is not 4')
+    await expect(readGlad(schema5)).rejects.toThrow('schema is not 6')
     await expect(readGlad(zipSync({ mimetype }))).rejects.toThrow('no document.json')
   })
 
   it('a file made with a newer GladOffice is refused, never opened with fields dropped', async () => {
     const doc = {
       ...createDocument({ name: 'x', width: 1, height: 1 }),
-      schema: 6,
+      schema: 7,
       slideTimeline: [],
     }
     const newer = zipSync({
@@ -171,7 +207,7 @@ describe('.glad package', () => {
       'document.json': new TextEncoder().encode(JSON.stringify(doc)),
     })
     await expect(readGlad(newer)).rejects.toThrow(
-      'This design was made with a newer GladOffice (file schema 6; this version reads 5). Update GladOffice to open it.',
+      'This design was made with a newer GladOffice (file schema 7; this version reads 6). Update GladOffice to open it.',
     )
   })
 

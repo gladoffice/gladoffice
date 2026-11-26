@@ -24,13 +24,14 @@ export function createEditorFileBridge(options: {
         }
       })
     },
-    openNew(file: OfficeFile, open?: { background?: boolean }): void {
+    openNew(file: OfficeFile, open?: { background?: boolean; untitled?: boolean }): void {
       if (disposed) return
       options.send({
         type: 'new-document',
         kind: options.kind,
         file,
         ...(open?.background ? { background: true } : {}),
+        ...(open?.untitled ? { untitled: true } : {}),
       })
     },
     receive(message: ShellToEditor): boolean {

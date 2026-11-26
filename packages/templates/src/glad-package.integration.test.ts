@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest'
 import { docFromTemplate } from '@gladoffice/artboard/utils/factory'
 import { parseGladOfficeFile, serializeDoc } from '@gladoffice/artboard/export/gladoffice-file'
 import { readGlad, writeGlad } from '@gladoffice/artboard/export/glad-package'
+import { newNotes } from '@gladoffice/artboard/export/glad-files'
 import type { Template } from '@gladoffice/artboard/types'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -51,7 +52,10 @@ describe('.glad packages of templates', () => {
     async (_id, template) => {
       const doc = docFromTemplate(JSON.parse(pictures(JSON.stringify(template))) as Template)
       const opened = parseGladOfficeFile(serializeDoc(doc))
-      expect(await readGlad(await writeGlad(opened))).toEqual(opened)
+      // and a file GladOffice wrote has nothing the reader resets (gladoffice design check)
+      const notes = newNotes()
+      expect(await readGlad(await writeGlad(opened), notes)).toEqual(opened)
+      expect(notes.resets).toEqual([])
     },
   )
 })

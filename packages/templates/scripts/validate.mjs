@@ -112,6 +112,19 @@ if (figures.status !== 0) {
   )
 }
 
+// continuous stages as the reader keeps them (docs/spec/slides-stage.md, 4.1): TypeScript, so Bun
+const stages = spawnSync('bun', ['tools/stage-check.ts', ...windingIds], {
+  cwd: join(here, '..'),
+  encoding: 'utf8',
+  maxBuffer: 16 * 1024 * 1024,
+})
+if (stages.status !== 0) {
+  const lines = (stages.stdout ?? '').split('\n').filter(Boolean)
+  errors.push(
+    ...(lines.length ? lines : [`stage-check failed: ${stages.error?.message ?? stages.stderr}`]),
+  )
+}
+
 // Chinese is written in Simplified Chinese (template-semantics.md, Translations)
 for (const t of parsed)
   for (const msg of await chineseScriptProblems(t)) errors.push(`${t.id}.json: ${msg}`)

@@ -1384,8 +1384,12 @@ cross-origin`, `Cache-Control: no-cache`). Templates are public data. CORP was `
     own), and the app fetches them from there exactly as from a template site, relative
     to the page. No build turns templates, pictures or translation shards into modules:
     bundling them as JavaScript peaked at about 11.5 GB of memory. With files, both
-    builds peak at about 6.8 GB under the default 8 GB heap of `apps/web/scripts/build.mjs`
-    (2026-10-15). `check-web-build` fails when a chunk of either build holds template
+    builds peaked at about 6.8 GB under the then default 8 GB heap of
+    `apps/web/scripts/build.mjs` (2026-10-15). By batch37 (2026-11-26) the build peaked at
+    8.66 GB resident and passed at 8 GB, then ran out of the 8 GB heap with the continuous
+    stage's checks merged (8.59 GB resident at 12 GB); the default heap is 12 GB since, and
+    bringing the peak back under 8 GB is a TODO item. A CI runner with 16 GB of memory still
+    fits it. `check-web-build` fails when a chunk of either build holds template
     content (`tools/tests/check-web-build.test.mjs`: `template content in a chunk fails
 the build check`), and when a build without the variable has no `dist/templates/`. Only the deploy build sets the variable. A `dist` without it or
     `GLADOFFICE_FONTS_URL` has about 25,200 files (2026-10-15: 1,174 of the app, 11,674
@@ -1823,13 +1827,16 @@ the picture site`, `a picture's name gives its picture site`).
     frame, ai.md No empty picture frames, nor a remote address), a complete example
     per kind (design, deck, site, app), the shortest file that opens, and how the user
     opens it. For Word, Excel and PowerPoint it says to write standard Office files.
-  - **The `.glad` JSON Schema** of a package's `document.json` (`schema/glad.json`, and `schema/glad-5.json` pinned to
-    the format's version, `schema/glad-4.json` for schema 4 alone; `application/schema+json`), JSON Schema 2020-12, generated at
-    build time by `gladSchema()` (`packages/artboard/src/export/glad-schema.ts`) from the
-    tables `parseGladOfficeFile` uses. It constrains exactly what decides whether a file
-    opens (the reader's gate) and nothing more: the reader resets or drops a malformed
-    optional value instead of refusing the file, so the schema never rejects a file
-    GladOffice opens.
+  - **The `.glad` JSON Schema** of a package's JSON files (`document.json` at its root, a page
+    file `pages/<name>.json` at `#/$defs/page`; `schema/glad.json`, and `schema/glad-6.json`
+    pinned to the format's major version; `application/schema+json`), JSON Schema 2020-12, made
+    by `gladSchema()` (`packages/artboard/src/export/glad-schema.ts`) and kept as data in
+    `glad-schema.json` (`bun run gen:glad-schema`; a test keeps it current), which the build
+    publishes (the schema's code reaches packages Node cannot load with the Vite config), from the
+    tables the reader uses: the fields each level may have, the required ones, and the
+    types and ranges of the optional ones as the reader accepts them. The reader stays more
+    lenient (it resets or drops a malformed optional value and the design check names it;
+    editors/design.md, Resets are named).
   - **JSON-LD** in the home page's head (`index.html` only; the app has one address for
     every language): a `WebApplication` with name, url, description,
     `applicationCategory: BusinessApplication`, `operatingSystem: "Any (web browser)"`, a
@@ -2134,7 +2141,7 @@ Nothing is published to npm yet. When the `gladoffice` package is published, a
 prerelease goes out under the `alpha` or `beta` dist-tag (`npm publish --tag alpha`),
 never under `latest`.
 
-Format and schema versions (`.glad` schema 4, music schema 1), protocol versions
+Format and schema versions (`.glad` schema 6, music schema 1), protocol versions
 (bridge protocol v1) and feature generations ("responsive v2", "motion v3") are not
 release versions and keep their own numbers.
 

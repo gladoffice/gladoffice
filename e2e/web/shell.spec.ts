@@ -40,10 +40,11 @@ test('each create card names its file types in two bubbles, and the template edi
     12 + cards3d,
   )
   await expect(bubble('svg', 'opens')).toHaveAttribute('aria-label', /^\.svg \.lottie \.json /)
-  // the exports first, then the saves (shell.md, Format bubbles)
+  // the exports first, then the saves (shell.md, Format bubbles); Optimized SVG makes .svg an
+  // export too (alsoSaved), listed once, in Export's order
   await expect(bubble('svg', 'savesAndExports')).toHaveAttribute(
     'aria-label',
-    /^\.png \.pdf \.json \.lottie \.mp4 \.webm \.gif \.svg /,
+    /^\.png \.pdf \.svg \.json \.lottie \.mp4 \.webm \.gif /,
   )
   await expect(bubble('movie', 'opens')).toHaveAttribute('aria-label', /^\.glad /)
   await expect(bubble('movie', 'savesAndExports')).toHaveAttribute(
@@ -56,9 +57,9 @@ test('each create card names its file types in two bubbles, and the template edi
       /^\.obj \.stl \.png .* \.glb /,
     )
   else await expect(slot('scene3d')).toHaveCount(0)
-  expect(
-    await bubble('slides', 'opens').evaluate((el) => getComputedStyle(el).cursor),
-  ).toBe('pointer')
+  expect(await bubble('slides', 'opens').evaluate((el) => getComputedStyle(el).cursor)).toBe(
+    'pointer',
+  )
   for (const id of ['slides', 'design', 'web', 'movie'])
     await expect(slot(id).getByRole('link', { name: /templates$/ })).toHaveText(
       /^[\d,]+ templates$/,
@@ -345,7 +346,7 @@ test('home is an immediately useful suite without accounts or external requests'
   for (const name of [
     'New Doc',
     'New Sheet',
-    'New presentation',
+    'New Slides',
     'New PDF',
     'New Text',
     'New Score',
@@ -707,10 +708,11 @@ test("the preview's language list redraws the template and opens it in that lang
   await expect(page.locator('html')).toHaveAttribute('lang', /^en/)
   await expect(page).toHaveURL(new RegExp(`#/templates/${id}$`))
   await page.getByRole('button', { name: 'Use this template' }).click()
-  await expect(page.locator('.tab.design[aria-selected="true"]')).toContainText(
-    '迪耶普国际风筝节海报',
-    { timeout: 20_000 },
-  )
+  // the document is in Chinese, but its name is the interface's "Untitled …" (shell.md, Names
+  // never come from a template)
+  const frame = await editor(page, 'design')
+  await expect(frame.locator('body')).toContainText(/[\u4e00-\u9fff]{2}/, { timeout: 20_000 })
+  await expect(page.locator('.tab.design[aria-selected="true"]')).toContainText('Untitled design')
 })
 
 test("a template card opens its preview at the template's address, and Back closes it", async ({

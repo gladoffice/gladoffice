@@ -23,13 +23,12 @@ import {
   needsFreshSaveGesture,
   needsSaveFormatChoice,
 } from '../../save-intent'
-import { fileNameFor } from '../../doc-name'
+import { fileNameFor, firstSaveStem } from '../../doc-name'
 import { scheduleIdle, whenInputRests } from '../../idle'
 import { isViewer } from '../../file-kind'
 import { messageForError } from '../error-message'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { notify } from '../notices.svelte'
-import { persistentStorageRequest } from '../../recovery'
 import { refreshRecent } from './recent'
 import { reopenTab } from './tabs'
 import { t } from '../../i18n/runtime.svelte'
@@ -109,8 +108,6 @@ export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
   tab.copiedGeneration = tab.generation
 }
 
-const keepStorage = persistentStorageRequest(globalThis.navigator?.storage)
-
 /** @public tests reach it through `typeof import()` */
 export function autosave(tab: Tab): Promise<void> {
   // a viewer never edits its file: nothing to recover (docs/spec/viewers.md)
@@ -154,7 +151,6 @@ async function persistRecovery(tab: Tab): Promise<void> {
     await platform.autosave.put(file)
     tab.recoveryFile = file
     tab.copiedGeneration = generation
-    void keepStorage()
     tab.file = file
     tab.lastAutosaveError = undefined
     scheduleSession()
@@ -355,6 +351,7 @@ export async function saveTab(
     const {
       notices = [],
       saveAsFormat,
+      firstTitle,
       ...file
     } = (await serialize(tab, false, format?.id, options.agent, fonts)) as EditorCapture
     // A loss warning inside the editor can choose another advertised format.
@@ -371,8 +368,16 @@ export async function saveTab(
     // a copy is stored under its own id, never over the tab's file (docs/spec/shell.md)
     const written = copy ? { ...file, id: crypto.randomUUID() } : file
     const saved = await saveWithUserGesture(
-      // a tab the user named saves under its name (docs/spec/shell.md, Tabs › Names)
-      tab.renamed ? { ...written, name: fileNameFor(tab.title, file.name, tab.named) } : written,
+      // a tab the user named saves under its name (docs/spec/shell.md, Tabs › Names); one
+      // still on its default name suggests its first page's title (First save suggests…)
+      tab.renamed
+        ? { ...written, name: fileNameFor(tab.title, file.name, tab.named) }
+        : firstTitle !== undefined && !tab.named && !tab.fromFile
+          ? {
+              ...written,
+              name: fileNameFor(firstSaveStem(firstTitle) || tab.title, file.name, false),
+            }
+          : written,
       {
         saveAs: saveAs || tab.saveAsFirst || !!changedFormat,
         ...(target ? { extensions: target.extensions } : {}),

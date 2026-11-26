@@ -41,7 +41,7 @@ const cases: Case[] = [
     ...artboard,
     open: async (page) => {
       await page.goto('/')
-      await page.getByRole('link', { name: homeCardName('New presentation') }).click()
+      await page.getByRole('link', { name: homeCardName('New Slides') }).click()
       return editor(page, 'slides')
     },
   },

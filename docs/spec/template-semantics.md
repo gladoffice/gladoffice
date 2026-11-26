@@ -948,6 +948,8 @@ top level, after `pages`:
   - a **synthesized sound** on the `sfx` lane: `synth` holds one recipe as data
     (`{ recipe, params?, seed, gainDb, pan? }`, video.md, 1, Audio tracks; the recipes and
     their ranges in sound-effects.md, Recipes) and `src` is `""`.
+  A clip has no `score`: a template names library music by its id only, so it follows
+  library updates; a document made from it stores the score (video.md, 1, Score snapshot).
 - **Music and effects only from our own sources** (owner decision, 2026-11-25, reversing
   the sound file of 2026-11-21): a template's music is music-library pieces (clips naming
   a piece id, with their cut, volume and fades) and its sound effects are clips on the
@@ -1230,7 +1232,10 @@ Website & App share it.
   App, Video) the dialog's last choice, directly below the one that replaces the whole
   document, opens the template as a new document in a new tab, as New from template makes
   it (`docFromTemplate`, through the host's `openNew`), in the language chosen in the
-  dialog; the open document is left as it is. A video template's library music is
+  dialog; the open document is left as it is. The new tab is "Untitled …" of its kind,
+  never the template's name, and its first save suggests its first page's title
+  (shell.md, Names never come from a template; owner decision, 2026-11-25). Applying a
+  template in any of these ways never renames the document. A video template's library music is
   rendered into the new file first. Without a host that opens new documents the choice
   is not offered. Tests: `New file opens the template as a new document and leaves this
 one unchanged` (`packages/artboard/src/components/panels/templates.test.ts`).

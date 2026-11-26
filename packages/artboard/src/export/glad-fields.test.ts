@@ -2,7 +2,7 @@
 // glad-fields.ts is current (docs/spec/editors/design.md, The .glad file, Strict fields).
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { DOC_FIELDS, ELEMENT_FIELDS, PAGE_FIELDS } from './glad-fields'
+import { COMMON_ELEMENT_FIELDS, DOC_FIELDS, ELEMENT_FIELDS, PAGE_FIELDS } from './glad-fields'
 import { GLAD_ELEMENT_TYPES } from './glad-schema'
 
 describe('.glad strict fields', () => {
@@ -15,7 +15,12 @@ describe('.glad strict fields', () => {
       gladFields(): { doc: string[]; page: string[]; elements: Record<string, string[]> }
     }
     // run `bun run gen:glad-fields` when this fails
-    expect({ doc: DOC_FIELDS, page: PAGE_FIELDS, elements: ELEMENT_FIELDS }).toEqual(gladFields())
+    expect({
+      doc: DOC_FIELDS,
+      page: PAGE_FIELDS,
+      common: COMMON_ELEMENT_FIELDS,
+      elements: ELEMENT_FIELDS,
+    }).toEqual(gladFields())
     expect(Object.keys(ELEMENT_FIELDS).sort()).toEqual([...GLAD_ELEMENT_TYPES].sort())
   }, 120_000)
 })

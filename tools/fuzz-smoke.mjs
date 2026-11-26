@@ -777,42 +777,42 @@ function csvMutations() {
 }
 
 function jsonMutations(kind, bytes) {
-  const pkg = kind === 'glad' && unzipSync(bytes) // a .glad: its document.json is mutated
+  // a .glad (schema 6): its document.json and its first page file are mutated
+  const pkg = kind === 'glad' && unzipSync(bytes)
   const arrays = text(`${'['.repeat(1000000)}${']'.repeat(1000000)}`)
   /** @type {[string, Uint8Array][]} */ const out = [[`${kind}-deep-arrays`, arrays]]
   const doc = JSON.parse(new TextDecoder().decode(pkg ? pkg['document.json'] : bytes))
   if (kind === 'glad') {
+    const pagePath = `pages/${doc.pages[0]}.json`
+    const page = JSON.parse(new TextDecoder().decode(pkg[pagePath]))
+    /** the package with these files replaced: [name, the zip] */
+    const glad = (name, files) => [name, zipSync({ ...pkg, ...files })]
+    const packages = []
     // groups nested 100,000 deep (written by hand: JSON.stringify cannot recurse that far)
-    const leaf = { ...doc.pages[0].elements[0], id: 'leaf' }
+    const leaf = { ...page.elements[0], id: 'leaf' }
     const depth = 100000
     const heads = []
     for (let i = depth - 1; i >= 0; i--)
       heads.push(
         `${JSON.stringify({ ...leaf, id: `g${i}`, type: 'group' }).slice(0, -1)},"children":[`,
       )
-    const shell = JSON.stringify({ ...doc, pages: [{ ...doc.pages[0], elements: ['__DEEP__'] }] })
-    const [before, after] = shell.split('"__DEEP__"')
+    const [before, after] = JSON.stringify({ ...page, elements: ['__DEEP__'] }).split('"__DEEP__"')
     const deep = [before, ...heads, JSON.stringify(leaf), ']}'.repeat(depth), after].join('')
-    out.push(['glad-deep-groups', text(deep)])
-    out.push([
-      'glad-many-pages',
-      text(
-        JSON.stringify({
-          ...doc,
-          pages: Array.from({ length: 50000 }, (_, i) => ({ ...doc.pages[0], id: `p${i}` })),
-        }),
-      ),
-    ])
-    out.push([
-      'glad-wrong-types',
-      text(
-        JSON.stringify({
-          ...doc,
-          pages: [{ ...doc.pages[0], elements: [{ type: 'text', id: 1, width: 'x', runs: 5 }] }],
-          size: { width: 1e308, height: -1 },
-        }),
-      ),
-    ])
+    packages.push(glad('glad-deep-groups', { [pagePath]: text(deep) }))
+    // 50,000 pages listed, past the package's entry limit
+    const names = Array.from({ length: 50000 }, (_, i) => `p${i}`)
+    const many = { 'document.json': text(JSON.stringify({ ...doc, pages: names })) }
+    for (const name of names) many[`pages/${name}.json`] = text(JSON.stringify({ ...page, id: name }))
+    packages.push(glad('glad-many-pages', many))
+    packages.push(
+      glad('glad-wrong-types', {
+        'document.json': text(JSON.stringify({ ...doc, size: { width: 1e308, height: -1 } })),
+        [pagePath]: text(
+          JSON.stringify({ ...page, elements: [{ type: 'text', id: 1, width: 'x', runs: 5 }] }),
+        ),
+      }),
+    )
+    return [...out.map(([n, p]) => [n, zipSync({ ...pkg, 'document.json': p })]), ...packages]
   } else {
     out.push(['music-wrong-types', text(JSON.stringify({ ...doc, tracks: 'x', tempo: -1e308 }))])
     const tracks = doc.tracks ?? []

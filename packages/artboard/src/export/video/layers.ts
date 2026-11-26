@@ -12,6 +12,7 @@
 // frame, while that effect plays: the page stays mounted for it until the export lets go.
 // An animated SVG editor picture is a clip whose frames the page draws with the editor's
 // sampler (docs/spec/svg-editor.md, Artwork in Design and Video).
+import type { StageShot } from '../../stage/shot'
 import type { Options } from 'modern-screenshot'
 import type { CanvasElement, ImageElement, MediaElement, Page } from '../../types'
 import type { Timeline } from '../../animation/timeline'
@@ -55,6 +56,8 @@ export interface CapturedPage {
     living?: LivingClip
     lightfield?: LightFieldClip
   }[]
+  /** a stage deck's page (`backdrop`): its own fill and background picture, without elements */
+  backdrop?: Picture | null
 }
 
 /**
@@ -334,6 +337,13 @@ export async function openPage(
      * each layer is captured where it rests on the page at the output size
      */
     times?: number[]
+    /** the continuous stage behind the page, a still (docs/spec/slides-stage.md, 5) */
+    stage?: StageShot
+    /**
+     * a deck with a stage, drawn frame by frame (stage.ts): the page's fill captured on its
+     * own (`CapturedPage.backdrop`), every layer without it
+     */
+    backdrop?: boolean
   },
 ): Promise<PageSession> {
   const clicks = opts.clicks ?? []
@@ -348,7 +358,13 @@ export async function openPage(
     opts.strokes !== false,
   )
   const shot = await import('modern-screenshot')
-  const { node: root, dispose } = await mountRenderedPage(page, width, height, opts.number)
+  const { node: root, dispose } = await mountRenderedPage(
+    page,
+    width,
+    height,
+    opts.number,
+    opts.stage,
+  )
   // the player's hidden state, for the sampled layers
   const hiddenCss = document.createElement('style')
   hiddenCss.textContent = '.artboard-anim-hidden{opacity:0!important}'
@@ -464,6 +480,8 @@ export async function openPage(
       (n): n is HTMLElement => n instanceof HTMLElement && !n.hasAttribute('data-el-id'),
     )
     const background = root.style.background
+    /** the layer the page's background is captured with (-1: its own picture) */
+    const bgLayer = opts.backdrop ? -1 : 0
     /** what the captures clone: the layer `show` last showed (captureFilter) */
     let cloneOnly: (n: Node) => boolean = () => true
     const show = (layer: number) => {
@@ -481,9 +499,9 @@ export async function openPage(
         n.style.clipPath = f.layer === layer ? 'none' : f.clip
       }
       bare(false)
-      root.style.background = layer === 0 ? background : 'transparent'
+      root.style.background = layer === bgLayer ? background : 'transparent'
       for (const n of bgNodes)
-        if (n.isConnected) n.style.visibility = layer === 0 ? 'visible' : 'hidden'
+        if (n.isConnected) n.style.visibility = layer === bgLayer ? 'visible' : 'hidden'
     }
 
     // what each layer's picture covers and at what scale (capture.ts): the frames' draw
@@ -601,6 +619,11 @@ export async function openPage(
       layers.push(pictures)
     }
     for (const [i, l] of layers.entries()) if (l.picture) meta.layers[i]!.rect = l.picture.rect
+    let backdrop: Picture | null | undefined
+    if (opts.backdrop) {
+      show(-1)
+      backdrop = await capture(true)
+    }
 
     const artworks = await openArtwork(page, meta, opts.scale)
     const clipList: CapturedPage['clips'] = artworks.map((a) => a.clip)
@@ -711,7 +734,7 @@ export async function openPage(
       return capture(false, plan.layers[layer]!.rect, plan.layers[layer]!.scale)
     }
     return {
-      page: { meta, layers, clips: clipList },
+      page: { meta, layers, clips: clipList, ...(opts.backdrop ? { backdrop } : {}) },
       async sample(layer, local) {
         const laid = await glyphs(layer, local)
         if (laid !== undefined) return laid

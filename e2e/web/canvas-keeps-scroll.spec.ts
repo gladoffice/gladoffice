@@ -150,7 +150,7 @@ async function addText(page: Page, frame: FrameLocator) {
 }
 
 for (const kind of ['design', 'slides'] as const) {
-  const link = kind === 'design' ? 'New Design' : 'New presentation'
+  const link = kind === 'design' ? 'New Design' : 'New Slides'
   const name = kind === 'design' ? 'Design' : 'Slides'
   test(`${name}: edits after zooming in and scrolling down leave the canvas where it is`, async ({
     page,

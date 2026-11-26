@@ -25,6 +25,7 @@ import { blurScene, type BlurOptions } from './blur'
 import { drawLook, gradedCanvas, grainTile } from './look'
 import { grainCell, type Bloom, type Film } from '../../video/film'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
+import { stagePlanes } from './stage'
 
 export interface VideoJob {
   plan: VideoPlan
@@ -60,6 +61,8 @@ export interface PageSource {
   caption?(cue: number, read?: number): Promise<Picture | null>
   /** an SVG editor picture `id` drawn at `ms` on its own clock (docs/spec/svg-editor.md) */
   artwork?(planIndex: number, id: string, ms: number): Promise<Picture | null>
+  /** a deck's stage at driver `t` over the page's frame (stage.ts `stagePicture`) */
+  stage?(t: number): Promise<Picture | null>
 }
 
 /** a playing clip's frames by time (Mediabunny's decoder), or none when it cannot decode */
@@ -243,6 +246,7 @@ export async function runFrames(
           drawn: {
             meta: captured.meta,
             layers: captured.layers,
+            ...(captured.backdrop ? { backdrop: captured.backdrop } : {}),
             placement: job.placements[i]!,
             clips: new Map(),
             samples: new Map(),
@@ -267,6 +271,7 @@ export async function runFrames(
       for (const p of l.tints?.values() ?? []) close(p.image)
     }
     for (const p of page.drawn.samples?.values() ?? []) close(p?.image)
+    close(page.drawn.backdrop?.image)
     for (const r of page.readers.values()) r?.close()
     loaded.delete(i)
     loading.delete(i)
@@ -283,6 +288,10 @@ export async function runFrames(
     film?.look && film.grain && film.look.grain > 0
       ? grainTile(grainCell(Math.min(job.width, job.height)))
       : null
+  // a deck's stage (stage.ts): its kind's planes, and its picture at the frame's t, kept
+  // while t stays (a slide at rest)
+  const planes = job.plan.stage ? await stagePlanes(job.plan.stage) : undefined
+  let stage = null as { t: number; picture: Picture | null } | null
   // the bloom's code loads only for a film with bloom (11.8)
   const bloom = film?.bloom ? (await import('./bloom')).bloomPass() : null
   /** the scene at `s` ms (inside the video), or null while one of its pages is not loaded */
@@ -290,7 +299,7 @@ export async function runFrames(
     const inside = Math.min(Math.max(0, s), job.plan.duration - 0.001)
     const at = videoAt(job.plan, inside)
     if (!loaded.has(at.current) || (at.previous && !loaded.has(at.previous.index))) return null
-    return frameScene(job.plan, inside, (i) => loaded.get(i)!.input, 1000 / job.fps)
+    return frameScene(job.plan, inside, (i) => loaded.get(i)!.input, 1000 / job.fps, planes)
   }
   const blurLayers = {
     rect: (i: number, layer: number) => loaded.get(i)?.drawn.meta.layers[layer]?.rect,
@@ -314,7 +323,12 @@ export async function runFrames(
       // the next page renders while this one encodes
       if (at.current + 1 < job.plan.pages.length) void load(at.current + 1).catch(() => undefined)
 
-      const scene = frameScene(job.plan, t, (i) => loaded.get(i)!.input, 1000 / job.fps)
+      const scene = frameScene(job.plan, t, (i) => loaded.get(i)!.input, 1000 / job.fps, planes)
+      const under = scene[0]?.under
+      if (under && source.stage && stage?.t !== under.t) {
+        close(stage?.picture?.image)
+        stage = { t: under.t, picture: await source.stage(under.t) }
+      }
       if (film?.blur) blurScene(scene, t, film.blur, sceneAt, blurLayers)
       for (const draw of scene) {
         const page = loaded.get(draw.page)!
@@ -341,7 +355,7 @@ export async function runFrames(
       }
       // with a grade the frame is drawn aside and comes onto the frame through it (look.ts)
       const graded = gradedCanvas(film?.look, scratch)
-      drawFrame(graded?.ctx ?? ctx, scene, (i) => loaded.get(i)!.drawn, scratch)
+      drawFrame(graded?.ctx ?? ctx, scene, (i) => loaded.get(i)!.drawn, scratch, stage?.picture)
       // the bloom before the grade, so the grade takes the glow too (11.8)
       if (bloom) bloom(graded?.ctx ?? ctx, film!.bloom!, t)
       if (film?.look) drawLook(ctx, film.look, n, tile, graded?.canvas)
@@ -356,6 +370,7 @@ export async function runFrames(
     }
   } finally {
     captions?.close()
+    close(stage?.picture?.image)
     for (const i of [...loaded.keys()]) release(i)
     // pages still on their way are let go when they arrive
     for (const [i, p] of loading) void p.then(() => release(i)).catch(() => undefined)

@@ -6,6 +6,10 @@
  */
 import { NEUTRAL_FILTERS } from '../types-image'
 
+import { ELEMENT_FIELDS } from './glad-fields'
+import { openUnknown, saveUnknown } from './glad-unknown'
+import type { UnknownElement } from '../types-unknown'
+
 const TEXT_STYLE = {
   fontFamily: 'Inter',
   fontSize: 24,
@@ -81,6 +85,7 @@ function pagesOf(doc: Json): Json[] {
 
 function stripElement(el: unknown): unknown {
   if (!isObject(el)) return el
+  if (el.type === 'unknown') return saveUnknown(el as unknown as UnknownElement)
   const out: Json = { ...el }
   for (const [key, value] of Object.entries(elementDefaults(el.type)))
     if (sameJson(out[key], value)) delete out[key]
@@ -107,19 +112,22 @@ export function omitDefaults<T extends object>(doc: T): T {
   return out as T
 }
 
-function fillElement(el: unknown, depth: number): void {
+function fillElement(el: unknown, depth: number): unknown {
   // the reader refuses deeper groups before it recurses (gladoffice-file.ts)
-  if (!isObject(el) || depth > 64) return
+  if (!isObject(el) || depth > 64) return el
+  if (typeof el.type === 'string' && !Object.hasOwn(ELEMENT_FIELDS, el.type)) return openUnknown(el)
   for (const [key, value] of Object.entries(elementDefaults(el.type)))
     if (el[key] === undefined) el[key] = copy(value)
-  if (Array.isArray(el.children)) for (const child of el.children) fillElement(child, depth + 1)
+  if (el.type === 'group' && Array.isArray(el.children))
+    el.children = el.children.map((child) => fillElement(child, depth + 1))
+  return el
 }
 
 /** Fill every missing field that has a default back into a parsed document, in place. */
 export function fillDefaults(doc: Json): void {
   for (const page of pagesOf(doc)) {
     if (page.background === undefined) page.background = GLAD_DEFAULTS.page.background
-    if (Array.isArray(page.elements)) for (const el of page.elements) fillElement(el, 0)
+    if (Array.isArray(page.elements)) page.elements = page.elements.map((el) => fillElement(el, 0))
   }
 }
 

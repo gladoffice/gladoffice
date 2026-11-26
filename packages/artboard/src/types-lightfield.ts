@@ -122,7 +122,7 @@ export interface FieldCamera {
   aperture?: number
 }
 
-/** a keyframe of one number: its value `at` ms on the element's clock */
+/** a keyframe of one number: its value `at` ms on the field's clock */
 export interface FieldKey {
   at: number
   value: number
@@ -134,6 +134,8 @@ export interface FieldKey {
 export interface LightField {
   /** the seed of every random choice (absent 1) */
   seed?: number
+  /** field milliseconds per element millisecond, 0.25 to 4 (absent 1) */
+  speed?: number
   /** ms on the element's clock that static exports and the picture show (absent 0) */
   still?: number
   /** a colour under the light (#rrggbb); absent: see-through */
@@ -167,8 +169,6 @@ export interface LightField {
 export interface LightFieldElement extends ElementBase {
   type: 'lightfield'
   field: LightField
-  /** a PNG of the `still` moment, drawn by the editor: what pictures-only exports show */
-  poster?: string
   /** what the poster was drawn from (`lightfield/poster.ts posterKey`); another: stale */
   posterOf?: string
 }

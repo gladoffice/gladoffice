@@ -1201,6 +1201,37 @@ test('a grounded root may leave or rock on the ground only in a part position th
   assert.ok(errs(CRATE({ lift: 400 }), root).includes('bounds'))
 })
 
+/** A hand-made lamp: a base, an arm hinged on it and a shade hinged at the arm's top end. */
+const LAMP = ({ shadePivot = [500, 450] } = {}) =>
+  asset({
+    id: 'objects-test-lamp-flat-cut',
+    rig: 'parts',
+    bones: {
+      base: { parent: null, pivot: [500, 900], hint: 'rest' },
+      arm: { parent: 'base', pivot: [500, 700], hint: 'rotate -126..0 (fold)' },
+      shade: { parent: 'arm', pivot: shadePivot, hint: 'rotate 0..30 (tilt)' },
+    },
+    body:
+      '<g data-gladoffice-bone="base"><rect x="100" y="700" width="800" height="200" fill="#2F6B57" data-gladoffice-swatch="primary"/></g>' +
+      '<g data-gladoffice-bone="arm"><rect x="480" y="450" width="40" height="260" fill="#ADB7D6" data-gladoffice-swatch="secondary"/></g>' +
+      '<g data-gladoffice-bone="shade"><rect x="440" y="390" width="120" height="70" fill="#E47869" data-gladoffice-swatch="accent"/></g>',
+  })
+
+test('in a part position a pivot moves with its bone, so a child of a part at the end of its hint passes (pivot)', () => {
+  const file = 'objects-test-lamp-flat-cut.svg'
+  const errs = (text, options) => rules(checkAsset(text, file, options))
+  const lamp = LAMP()
+  assert.deepEqual(errs(lamp), [])
+  // The arm folds to the end of its hint: the shade's hinge travels with the arm's top end.
+  const folded = partSvg(lamp, metaOf(lamp), { arm: ['rotate', -126] })
+  assert.deepEqual(errs(folded, { partPosition: true, moved: ['arm'] }), [])
+  // A pivot that is not on its parts still fails, in the setup and in the part position.
+  const off = LAMP({ shadePivot: [500, 150] })
+  assert.ok(errs(off).includes('pivot'))
+  const offFolded = partSvg(off, metaOf(off), { arm: ['rotate', -126] })
+  assert.ok(errs(offFolded, { partPosition: true, moved: ['arm'] }).includes('pivot'))
+})
+
 test('a file written by --part passes --part-position; the transform is read, not waved through', () => {
   // The crate's body lifts by its own hint (-10) and its lid opens a little: the copy --part writes.
   const crate = CRATE()

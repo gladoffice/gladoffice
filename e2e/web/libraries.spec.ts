@@ -21,11 +21,11 @@ const elements = (frame: FrameLocator, type: string) =>
 /** a new blank document of a Home card, in the artboard editor */
 async function newDesign(
   page: Page,
-  card: 'New Design' | 'New presentation',
+  card: 'New Design' | 'New Slides',
 ): Promise<FrameLocator> {
   await page.goto('/')
   await page.getByRole('link', { name: homeCardName(card) }).click()
-  return editor(page, card === 'New presentation' ? 'slides' : 'design')
+  return editor(page, card === 'New Slides' ? 'slides' : 'design')
 }
 
 /** the Elements panel, open */
@@ -125,7 +125,7 @@ test('an image library picture inserts into a design as one undo step', async ({
 })
 
 test('a sound effects library sound inserts into a slide', async ({ page }) => {
-  const frame = await newDesign(page, 'New presentation')
+  const frame = await newDesign(page, 'New Slides')
   await elementsPanel(frame)
   await frame.locator('[data-command="panel.elements.Sound effects library"]').click()
   await expect(library(page)).toHaveAttribute('data-library', 'sounds')
@@ -139,14 +139,19 @@ test('a sound effects library sound inserts into a slide', async ({ page }) => {
   await expect(elements(frame, 'media')).toHaveCount(0)
 })
 
-test('a template chosen for an empty design applies in place', async ({ page }) => {
+test('a template chosen for an empty design applies in place and keeps the untitled name', async ({
+  page,
+}) => {
   const frame = await newDesign(page, 'New Design')
+  const title = (await page.locator('.tab[aria-selected="true"] .tab-title').textContent())!
   await openTemplateLibrary(frame)
   const name = await useFirstTemplate(page)
   // no question: the editor takes the template whole, as its Templates panel does
   await expect(page.locator('#library-use-dialog')).toBeHidden()
   await expect(page.locator('.tab')).toHaveCount(1)
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText(name)
+  // never the template's name (docs/spec/shell.md, Names never come from a template)
+  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(title)
+  expect(title).not.toBe(name)
   await editor(page, 'design')
 })
 

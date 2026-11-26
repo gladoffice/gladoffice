@@ -74,7 +74,8 @@ export function visibleCenter(): { x: number; y: number } {
  * element that is already there — repeated inserts cascade instead of stacking.
  */
 function placeNew<T extends CanvasElement>(els: T[]): T[] {
-  if (!els.length) return els
+  // A light field already fills its page, even when the view is zoomed or another field is there.
+  if (!els.length || (els.length === 1 && els[0].type === 'lightfield')) return els
   const box = unionRects(els.map(elementAabb))
   const c = visibleCenter()
   let dx = c.x - (box.x + box.width / 2)

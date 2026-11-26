@@ -90,7 +90,7 @@ export default {
     'od pierwszego slajdu, od bieżącego slajdu, pokaz niestandardowy, rozpocznij pokaz, F5',
   'panel.tab.templates': 'szablony, galeria szablonów, gotowe projekty, układy na start',
   'panel.tab.elements':
-    'wstaw element, kształty, linie, strzałki, tabele, siatka, ikony, symbole, kod QR, wykresy, SmartArt, diagramy, równania, osadzanie, wideo, dźwięk, muzyka w tle, efekty dźwiękowe, nagranie ekranu, bank zdjęć, biblioteka SVG, ilustracje, powiększenie slajdu, powiększenie sekcji, powiększenie podsumowania, kontrolki formularza, wynik obliczeń',
+    'wstaw element, kształty, linie, strzałki, tabele, siatka, ikony, symbole, kod QR, wykresy, SmartArt, diagramy, równania, osadzanie, wideo, dźwięk, muzyka w tle, efekty dźwiękowe, nagranie ekranu, bank zdjęć, biblioteka SVG, ilustracje, powiększenie slajdu, powiększenie sekcji, powiększenie podsumowania, kontrolki formularza, wynik obliczeń, świetlne smugi, poświata, światło, światło otoczenia, tło sekcji hero',
   'panel.tab.text':
     'nagłówek, tytuł, podtytuł, tekst główny, akapit, typografia, numer slajdu, numer strony, nagłówek strony, stopka, WordArt, zestawy czcionek',
   'panel.tab.uploads':

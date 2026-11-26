@@ -328,6 +328,7 @@ function addAudioClip(
             at: start,
             ...(read!.bpm !== undefined ? { bpm: read!.bpm } : {}),
             ...(read!.beatsPerBar !== undefined ? { beatsPerBar: read!.beatsPerBar } : {}),
+            ...(read!.score ? { score: read!.score } : {}),
           })
         : clipFromAudio(doc, { lane: track, name: read!.name, src: read!.src, seconds, at: start }),
   )

@@ -183,8 +183,17 @@ export type EditorToShell =
   | { type: 'dropped-files'; files: File[] }
   /** save an export (a PNG, a zip…) through the shell's platform */
   | { type: 'export'; requestId: string; file: OfficeFile }
-  /** a blank document of a kind, or an unsaved one the editor derived (`file`) */
-  | { type: 'new-document'; kind: EditorKind; file?: OfficeFile; background?: boolean }
+  /**
+   * a blank document of a kind, or an unsaved one the editor derived (`file`); `untitled`: it
+   * keeps the "Untitled …" of its kind, not the file's name (a template's New file)
+   */
+  | {
+      type: 'new-document'
+      kind: EditorKind
+      file?: OfficeFile
+      background?: boolean
+      untitled?: boolean
+    }
   | {
       type: 'command'
       command:

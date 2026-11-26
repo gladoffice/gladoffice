@@ -95,7 +95,7 @@ export default {
     'opsi peragaan slide, mulai dari awal, mulai dari slide saat ini, peragaan kustom, F5',
   'panel.tab.templates': 'templat, galeri templat, desain siap pakai, contoh tata letak',
   'panel.tab.elements':
-    'sisipkan elemen, bentuk, garis, panah, tabel, ikon, kode QR, bagan, diagram, rumus, sematan, video, audio, musik latar, efek suara, rekam layar, stok foto, aset SVG, ilustrasi, zoom slide, kontrol formulir',
+    'sisipkan elemen, bentuk, garis, panah, tabel, ikon, kode QR, bagan, diagram, rumus, sematan, video, audio, musik latar, efek suara, rekam layar, stok foto, aset SVG, ilustrasi, zoom slide, kontrol formulir, jejak cahaya, pendar, cahaya, cahaya ambien, latar belakang hero',
   'panel.tab.text':
     'judul, subjudul, isi teks, paragraf, tipografi, nomor slide, nomor halaman, header, footer, WordArt, pasangan font',
   'panel.tab.uploads': 'unggah berkas, file saya, unggah gambar, unggah video, impor media',

@@ -86,7 +86,7 @@ test('a new deck saves as Untitled presentation.glad', async ({ page }, testInfo
 
 test('a .glad file reopens in the editor its kind names', async ({ page }, testInfo) => {
   for (const [button, kind, name] of [
-    ['New presentation', 'slides', 'Talk.glad'],
+    ['New Slides', 'slides', 'Talk.glad'],
     ['New Design', 'design', 'Poster.glad'],
   ] as const) {
     await page.getByRole('link', { name: homeCardName(button) }).click()
@@ -624,10 +624,11 @@ test('a deck shows a slide rail and speaker notes, and notes survive save', asyn
   await expect.poll(() => popup.isClosed()).toBe(true)
 })
 
-test('a design made from a template is named after it', async ({ page }) => {
+// a template never names the document (shell.md, Names never come from a template)
+test('a design made from a template is named Untitled in its kind', async ({ page }) => {
   await useTemplate(page.locator('.templates-section').getByTestId('template-card').first())
   await designReady(page)
-  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).not.toHaveText(/^Untitled/)
+  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(/^Untitled /)
 })
 
 test('a deck exports as PowerPoint', async ({ page }, testInfo) => {

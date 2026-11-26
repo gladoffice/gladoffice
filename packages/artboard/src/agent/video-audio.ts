@@ -7,12 +7,21 @@
 import { readMusicText } from '@gladoffice/music-core/file-text'
 import type { AudioClip } from '../types'
 import { toBase64 } from '@gladoffice/platform/base64'
-import { MUSIC_MIME, stereo } from '../media/backgroundMusic'
+import { MUSIC_MIME, scoreDataUrl, stereo } from '../media/backgroundMusic'
+import { decodeDataUrl } from '../export/html/assets'
 import { tempoOf } from '../video/beats'
 import type { ResolvedAudio } from './op-common'
 
-/** piece `id` as MP3, whole or only its first `seconds` */
-export async function libraryPieceAudio(id: string, seconds?: number): Promise<ResolvedAudio> {
+/**
+ * piece `id` as MP3, whole or only its first `seconds`, with the score it rendered: the
+ * document's stored `score` when it has one (docs/spec/video.md, 1, Score snapshot), else
+ * the library's piece as it is now
+ */
+export async function libraryPieceAudio(
+  id: string,
+  seconds?: number,
+  score?: string,
+): Promise<ResolvedAudio> {
   const [{ LibraryFiles }, { PreviewPlayer }, { encodeAudio }] = await Promise.all([
     import('@gladoffice/music-library/files'),
     import('@gladoffice/music-library/view'),
@@ -20,9 +29,13 @@ export async function libraryPieceAudio(id: string, seconds?: number): Promise<R
   ])
   const files = new LibraryFiles()
   // the piece is fetched beside its entry, not after it (a video score's from its shard)
-  const [found, text] = await Promise.all([files.find(id), files.piece(id)])
-  if (!found) throw new Error(`no music library piece "${id}"`)
-  const meta = found.piece
+  const stored = score ? decodeDataUrl(score) : null
+  const [found, text] = await Promise.all([
+    files.find(id),
+    stored ? new TextDecoder().decode(stored.bytes) : files.piece(id),
+  ])
+  const meta = found?.piece
+  if (!meta && !stored) throw new Error(`no music library piece "${id}"`)
   const doc = readMusicText(text)
   const player = new PreviewPlayer()
   try {
@@ -30,9 +43,11 @@ export async function libraryPieceAudio(id: string, seconds?: number): Promise<R
     const bytes = await encodeAudio(stereo([left, right], sampleRate), 'mp3')
     return {
       src: `data:${MUSIC_MIME};base64,${toBase64(bytes)}`,
-      name: meta.name,
+      // a piece gone from the library keeps the title its score gives
+      name: meta?.name ?? (doc.meta.title || id),
       duration: Math.round((left.length / sampleRate) * 1000),
-      ...tempoOf(meta),
+      ...(meta ? tempoOf(meta) : {}),
+      score: stored ? score! : scoreDataUrl(text),
     }
   } finally {
     player.dispose()
@@ -55,5 +70,5 @@ export function pieceSeconds(clips: readonly AudioClip[], piece: string): number
 /** a template's library pieces, each rendered only as far as its clips in `music` play */
 export const templatePieceAudio =
   (music: readonly AudioClip[]) =>
-  (piece: string): Promise<ResolvedAudio> =>
-    libraryPieceAudio(piece, pieceSeconds(music, piece))
+  (piece: string, score?: string): Promise<ResolvedAudio> =>
+    libraryPieceAudio(piece, pieceSeconds(music, piece), score)

@@ -105,7 +105,8 @@ describe('a video template with sound and captions', () => {
       duration: 20000,
     }))
     const { clips, failed } = await renderTemplateMusic(music, render)
-    expect(render).toHaveBeenCalledWith('classical-bach-air')
+    // a template's clip has no stored score: the library's piece renders
+    expect(render).toHaveBeenCalledWith('classical-bach-air', undefined)
     expect(failed).toBe(0)
     // the clip as the template places it, with the rendered bytes and the piece kept
     expect(clips).toEqual([

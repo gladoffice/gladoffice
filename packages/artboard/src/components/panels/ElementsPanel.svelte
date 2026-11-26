@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
+  import { pageHeight } from '../../utils/pages'
   import { createTable } from '../../utils/table'
   import { createChart, CHART_TYPES } from '../../chart/data'
   import { CHART_TYPE_UI } from '../../chart/types-ui'
@@ -29,12 +30,14 @@
     Images,
     ListMusic,
     MonitorUp,
+    Orbit,
     Music,
     Shapes,
     Table,
   } from 'lucide'
   import EmbedDialog from './EmbedDialog.svelte'
-  import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
+  import { FEATURE_SVG } from '@gladoffice/platform/features'
+  import { offersModel3d } from '../../model3d/host'
   import { getEditorConfig } from '../config'
   import { createEmbed, embedSize, type ParsedEmbed } from '../../embed/embed'
   import { canRecordScreen, startScreenRecording } from '../../media/screenRecording'
@@ -94,6 +97,13 @@
     const width = Math.round(Math.min(240 * k * cols, doc.width * 0.8))
     const height = Math.round(Math.min(64 * k * rows, doc.height * 0.8))
     insertElements([createTable({ rows, cols, width, height, fontSize: Math.round(24 * k) })])
+  }
+
+  const addLightField = async () => {
+    const { createLightField } = await import('../../lightfield/insert')
+    insertElements([
+      createLightField({ width: editor.doc.width, height: pageHeight(editor.doc, editor.page) }),
+    ])
   }
 
   const addChart = (type: ChartType) => {
@@ -351,8 +361,22 @@
       }}
     />
   </div>
-  {#if FEATURE_3D}
-    <!-- Insert › 3D model only with the 3D switch on (docs/spec/scene3d.md, Feature switch) -->
+  {@render sectionLabel(t('Light field'))}
+  <div class="pairs">
+    <button
+      type="button"
+      class="insert-embed"
+      data-insert-lightfield
+      data-command="panel.elements.Insert light field"
+      onclick={addLightField}
+    >
+      <Icon icon={Orbit} size={16} />
+      {t('Insert light field')}
+    </button>
+  </div>
+  {#if offersModel3d(editor.doc)}
+    <!-- Insert › 3D model: Slides and Website & App, Design with the 3D switch on
+      (docs/spec/slides-stage.md, 3.2) -->
     {#await import('../../model3d/InsertModel3d.svelte') then insert}
       {@render sectionLabel(t('3D models'))}
       <insert.default />

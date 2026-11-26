@@ -12,8 +12,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function newDocument(page: Page, kind: 'Design' | 'Website' | 'Slides') {
-  // Home's card for Slides says New presentation (the presentation wording)
-  const card = kind === 'Slides' ? 'New presentation' : `New ${kind}`
+  const card = `New ${kind}`
   await page.getByRole('link', { name: homeCardName(card) }).click()
   return editor(page, kind === 'Slides' ? 'slides' : 'design')
 }

@@ -45,7 +45,7 @@ export function putHomeLayout(layout: string | null): void {
 
 /** the player's motion levels, `system` storing nothing (motion/principles.md, 1.5) */
 export const MOTION_LEVELS = ['system', 'full', 'reduced', 'off'] as const
-type MotionChoice = (typeof MOTION_LEVELS)[number]
+export type MotionChoice = (typeof MOTION_LEVELS)[number]
 
 /** The Motion choice as the player reads it (`motionLevel()` in the artboard package). */
 export const readMotion = (): MotionChoice => storedMotion() ?? 'system'

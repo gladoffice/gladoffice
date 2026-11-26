@@ -10,7 +10,7 @@ import { findInkRuns, stripInkRuns } from './ink'
 import { isMetafileMime, isTiffMime, metafileToDataUrl, tiffToDataUrlAsync } from './image-decoders'
 import { displayMathAlign, ommlFragmentsOf, ommlToLatex, ommlToMathML } from './math'
 import { splitXmlChildren } from './generate'
-import { NOTE_PART_PATH, parseNotesXml, type NoteCharStyles } from './notes'
+import { NOTE_PART_PATH, noteSeparatorPara, parseNotesXml, type NoteCharStyles } from './notes'
 import { scanBody, type BodyElement } from './scan'
 import {
   hfReferenceRId,
@@ -111,6 +111,7 @@ import {
 import { eqFieldToOmml } from './eq-field'
 import { inlineComputedFieldResults } from './computed-fields'
 import { placeAnchoredDrawing, sideWrapOf } from './drawing-side-wrap'
+import { layoutDiagramFrames } from './diagram-frames'
 import {
   applyTocEntryNumbers,
   fieldDisplayOf,
@@ -379,6 +380,9 @@ export async function parseDocx(
   const removePersonalInfo = await parseRemovePersonalInfo(zip)
   const footnotes = await parseNotesPart(zip, 'footnote', styles)
   const endnotes = await parseNotesPart(zip, 'endnote', styles)
+  const footnoteSeparator = noteSeparatorPara(
+    (await zip.file(NOTE_PART_PATH.footnote)?.async('string')) ?? '',
+  )
   const sources = await parseSources(zip)
   // a damaged docProps/custom.xml must not keep the document from opening
   const zoteroDocumentData = await readZoteroDocumentData(zip).catch(() => '')
@@ -591,6 +595,7 @@ export async function parseDocx(
     removePersonalInfo,
     footnotes,
     endnotes,
+    ...(footnoteSeparator ? { footnoteSeparator } : {}),
     ...(footnoteProps ? { footnoteProps } : {}),
     ...(endnoteProps ? { endnoteProps } : {}),
     noteNumbers: Object.fromEntries(noteNumbers),
@@ -1325,7 +1330,12 @@ async function buildBlock(
         if (runs) caption.runs = runs
       }
       const diagramText = isChart ? null : await extractDiagramText(detect, ctx)
-      const diagramDisplay = isChart ? null : await extractDiagramDrawing(detect, ctx)
+      const diagramDisplay = isChart
+        ? null
+        : ((await extractDiagramDrawing(detect, ctx)) ??
+          (strayText === ''
+            ? await inlineDiagramFrames(frags, ctx, ctx.sectionAt?.(el.start))
+            : null))
       // the diagram may share its paragraph with other anchored drawings
       // (photos, gallery shapes): extract those too, each at its own anchor,
       // instead of silently dropping everything but the diagram
@@ -5179,6 +5189,9 @@ function extractTableModel(
       cells.push(cell)
       tcws.push(tcw)
     }
+    // w:tblPrEx: the row's own table cell margins; a cell's w:tcMar side still wins
+    const exMar = cellMarginsOf(findChild(findChild(tr, 'w:tblPrEx') ?? {}, 'w:tblCellMar'))
+    if (exMar) for (const c of cells) c.cellMarTwips = { ...exMar, ...c.cellMarTwips }
     if (cells.length > 0) {
       rows.push(cells)
       rowTcws.push(tcws)
@@ -6153,6 +6166,7 @@ async function parseLayoutSettings(zip: JSZip): Promise<{
   compressPunctuation?: boolean
   adjustLineHeightInTable?: boolean
   indentNotNumberingTabStop?: boolean
+  splitPgBreakAndParaMark?: boolean
 }> {
   const file = zip.file('word/settings.xml')
   if (!file) return {}
@@ -6168,6 +6182,7 @@ async function parseLayoutSettings(zip: JSZip): Promise<{
     ...(xmlFlagOn(xml, 'w:doNotUseIndentAsNumberingTabStop')
       ? { indentNotNumberingTabStop: true }
       : {}),
+    ...(xmlFlagOn(xml, 'w:splitPgBreakAndParaMark') ? { splitPgBreakAndParaMark: true } : {}),
   }
 }
 
@@ -7756,6 +7771,37 @@ async function extractDiagramText(xml: string, ctx: BuildContext): Promise<strin
   // isolated points (no tree info) keep file order
   for (const [id, t] of ptTexts) if (!seen.has(id)) texts.push(t)
   return texts.length > 0 ? texts.join('\n') : null
+}
+
+/**
+ * SmartArt without Word's drawing part: every inline diagram of the paragraph as a frame of its
+ * extent with its node texts, on lines at the section's text column (diagram-frames.ts). Null
+ * when a diagram is anchored or none has a usable extent.
+ */
+async function inlineDiagramFrames(
+  frags: string[],
+  ctx: BuildContext,
+  section: SectionSettings | undefined,
+): Promise<DiagramDisplay | null> {
+  const diagrams = frags.filter((f) => f.includes('r:dm='))
+  if (diagrams.length === 0 || diagrams.some((f) => drawingAnchorMeta(f).anchored)) return null
+  const frames = []
+  for (const frag of diagrams) {
+    const extent = /<wp:extent[^>]*\/?>/.exec(frag)?.[0] ?? ''
+    const cx = parseInt(/\bcx\s*=\s*["'](\d+)["']/.exec(extent)?.[1] ?? '', 10)
+    const cy = parseInt(/\bcy\s*=\s*["'](\d+)["']/.exec(extent)?.[1] ?? '', 10)
+    if (!(cx > 0) || !(cy > 0)) return null
+    const text = await extractDiagramText(frag, ctx)
+    frames.push({
+      wPx: Math.round(cx / EMU_PER_PX),
+      hPx: Math.round(cy / EMU_PER_PX),
+      texts: text ? text.split('\n') : [],
+    })
+  }
+  const columnPx = section
+    ? (section.pageWidth - section.marginLeft - section.marginRight) / 15
+    : Infinity
+  return layoutDiagramFrames(frames, columnPx)
 }
 
 /**

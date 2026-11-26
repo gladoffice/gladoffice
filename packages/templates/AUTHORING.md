@@ -38,12 +38,11 @@ later change to them). Never write or edit `colorScheme.map` by hand.
     template (owner decision, 2026-11-18).
   - The video templates of the owner-approved Fable video run (2026-11-19) carry the author
     `Claude Fable 5.2`, alone, without an effort (listed in `AUTHOR_NO_EFFORT`).
-  - Templates made before 2026-10-08 20:42 (Europe/Paris; `created` before
-    `2026-10-08T18:42:00Z`, when the design editor's templates moved into this project) end
-    with ` O` (old, original: made without the design rules of TASTE.md):
-    `Opus 4.8 max O`. Later templates never do (owner decision, 2026-10-29). The validator
-    checks both directions. Acceptance (`src/author-format.test.ts`): `accepts the old mark
-after the effort`, `requires the old mark exactly on templates made before the move`.
+  - No author carries the old mark ` O` (once: templates made before 2026-10-08, without the
+    design rules of TASTE.md). The old templates were polished or kept and lost the mark
+    (owner decision, 2026-11-25: `Opus 4.8 max O` became `Opus 4.8 max`); the validator
+    rejects it like any other word after the effort. Acceptance (`src/author-format.test.ts`):
+    `rejects the old mark " O"`.
 
 ## Top-level schema
 
@@ -856,7 +855,8 @@ drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
   as one (a camera).
 - **Extras** (docs/spec/motion/custom-motion-extras.md): `params.origin` (`"x y"` in % of the
   box) is the pivot (`"0 100"` a lid's hinge, `"50 -40"` a swing's hook); `rx`, `ry`, `sx`,
-  `sy` keyframes flip and squash; `params.add: true` with `noise` (px), `noiseTurn` (degrees),
+  `sy` keyframes flip and squash, and `perspective` (px 200-20000, rest 1600) is the depth a
+  turn is drawn in (600-900 for a card flip or a tilted entrance close to the eye); `params.add: true` with `noise` (px), `noiseTurn` (degrees),
   `noiseHz` adds a seeded handheld drift on top of the other steps (an end card that stays
   alive); a `path` with `params.orient: true` (and `facing`) faces its flight; eases
   `spring(ζ,ω)`, `back(s)`, `elastic(n)` for the few landings that bounce.
@@ -869,6 +869,19 @@ drifts and parallax. `params.kf` is JSON text of a list of 1-64 keyframes:
   `clipShape` (the same shapes). `blend` (`screen` for light leaks and glows, `multiply` for
   duotones, `overlay`, `soft-light` …) goes on an element, not a group, and never inside a
   clipped or animated group (the validator warns).
+- **3D moments in decks** (custom-motion-extras.md 12.5): a card flip, a tilted entrance or a
+  title turning in is a Custom motion step on the ordinary text, picture or shape, e.g.
+  `{"effect":"keyframes","duration":900,"trigger":"auto","order":2,"params":{"kf":"[{\"offset\":0,\"ry\":-75,\"perspective\":800,\"opacity\":0,\"ease\":\"settle\"},{\"offset\":0.35,\"opacity\":1},{\"offset\":1,\"ry\":0,\"perspective\":800}]","origin":"0 50"}}`;
+  depth parallax is the page camera's `depth-parallax` on the elements' `depth`. PowerPoint
+  plays them flat. A few strong moments a deck, never on every element.
+- **Light fields in decks, designs and websites** (docs/spec/editors/design-objects.md, Light
+  fields): a `lightfield` element (its `field` as in docs/spec/video.md 14) is a glowing
+  hero or cover ground that plays live in Present and the exported HTML from when the page
+  shows, and is its `still` moment in PowerPoint, PDF and thumbnails. Give it the whole page
+  (its box clips the light with a hard edge), put it above the grounds and below the text,
+  set `still` to the settled moment, keep strands `count × points` at most about 9 000 and
+  dust at most about 3 000 (it draws live, full screen), one a page on two or three pages.
+  No `poster`: the editor draws it.
 - **One entrance per element.** A second entrance waits at its first frame, which is usually
   invisible: the element disappears until that entrance starts. (A `light-sweep` after a
   `blur-in` hid a product for a second.) Do the extra motion with keyframes, or put the second
@@ -1687,6 +1700,27 @@ year or icon, labels and short notes, and arrows (`arrow-curved`, line caps) bet
 Chevron bands are `chevron-right` (or `arrow-right`) shapes 6-12 px apart; a gradient year
 band is one `pill` with a gradient fill and dividers, or adjacent `rect`s stepping through
 a ramp. Mark the timeline page `"role": "timeline"` (decks).
+
+## Continuous stage (decks and websites)
+
+A deck or a website page may carry a continuous stage (docs/spec/slides-stage.md): one scene
+behind every slide or section, the camera moving from stop to stop. A deck's `stage` is a
+top-level field of the template; a website page's is a field of that page. Stops are keyed by
+the deck's page ids or the page's section ids (`role: "section"` groups), in `stage.stops`.
+Check with `bun tools/stage-check.ts <slug>` (the reader must keep the stage unchanged).
+
+- **Kinds:** `strip` (platformer: `theme`, `hero`, `items`, `assets`), `model` (a 3D object posed
+  per stop: `src` GLB data URL, `bounds`, each stop's `pose` and `motion`), `road` (billboards
+  on a light-field road: `theme`, each stop's `bend` and `gap`). Spec section 1 has every field.
+- **Let the stage show.** A deck page with a stage has `"background": "transparent"` (a website
+  page may keep a calm page colour: it is painted under the stage); section groups have no
+  `background` field at all, and no full-bleed picture or band covers the stage. Text sits where the stage is calm
+  (a road's dark centre band, a strip's sky above the ground line, the side of the frame the 3D
+  object leaves free), with the contrast the text rules ask for; a card behind text is fine.
+- **The move is the transition.** Pages of a deck with a stage have no `transition`.
+- **Review the moves too:** `node tools/render.mjs <slug>` shows each page at its stop;
+  `node tools/render.mjs <slug> --stage-t 0.5,1.5,2.5` draws frames between stops (a website:
+  add `--pages n`). Look at both.
 
 ## Recipes & common gotchas (learned from real authoring)
 

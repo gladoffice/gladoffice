@@ -2233,7 +2233,7 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "apps/sheets/tests/workbook-transactions.test.ts › shifts columns on insert_cols and delete_cols",
-        "packages/cli/tests/xlsx-recalculation.test.ts › clears coordinate-dependent unsupported caches after inserting columns"
+        "packages/cli/tests/xlsx-recalculation.test.ts › reports coordinate-dependent kept results as stale after inserting columns"
       ],
       "status": "covered"
     },

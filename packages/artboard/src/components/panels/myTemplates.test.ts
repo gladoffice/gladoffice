@@ -8,6 +8,8 @@ import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument, CanvasElement, ImageElement, MediaElement } from '../../types'
 import { createDocument, createImage, createPage, createText } from '../../utils/factory'
+import { docFromTemplate } from '../../utils/factory'
+import { readGlad, writeGlad } from '../../export/glad-package'
 import { finishDialog } from '../overlays.svelte'
 import {
   deleteMyTemplate,
@@ -170,23 +172,102 @@ describe('my templates', () => {
     expect(myTemplates.list[0]!.name).toBe(`T${MAX_MY_TEMPLATES + 1}`)
   })
 
-  it('my templates head the Slides Templates panel and apply like library templates', async () => {
+  /** the editor on a deck with the Templates panel open; `exported` hears its exports */
+  async function panel(app?: 'desktop') {
     const host = document.body.appendChild(document.createElement('div'))
+    const exported: { name: string; bytes: Uint8Array }[] = []
     const handle = await mountEditor(host, {
-      platform: { settings: storage },
+      platform: { settings: storage, ...(app ? { app } : {}) },
       lang: 'en',
       onDirty: vi.fn(),
       onTitle: vi.fn(),
       request: vi.fn(),
+      exportFile: async (file: { name: string; bytes: Uint8Array }) => {
+        exported.push(file)
+        return true
+      },
     } as unknown as ArtboardEditorContext & { platform: Platform })
     dispose = () => handle.dispose()
     editor.loadDoc(sampleDeck())
     editor.activePanel = 'templates'
     flushSync()
+    await vi.waitFor(() => expect(host.querySelector('[data-my-templates]')).not.toBeNull())
     const button = (label: string) =>
       [...host.querySelectorAll<HTMLButtonElement>('button')].find(
         (b) => b.getAttribute('aria-label') === label || b.textContent?.trim() === label,
       )
+    return { host, button, exported }
+  }
+
+  /** a deck's template as the file Save as template writes */
+  const templateFile = async (name: string, kind: 'deck' | 'design' = 'deck') => {
+    const doc = docFromTemplate(templateFromDeck(sampleDeck(), name))
+    return new File([(await writeGlad({ ...doc, kind })) as BlobPart], `${name} template.glad`)
+  }
+
+  it('save as template writes a template file and keeps a cached copy', async () => {
+    const { button, exported } = await panel()
+    button('Save as template')!.click()
+    await vi.waitFor(() => expect(exported).toHaveLength(1))
+    const [cached] = stored.get('artboard.my-templates') as { id: string; name: string }[]
+    expect(cached!.name).toBe('Quarterly review')
+    expect(exported[0]!.name).toBe('Quarterly review template.glad')
+    const doc = await readGlad(exported[0]!.bytes)
+    expect(doc).toMatchObject({ kind: 'deck', name: 'Quarterly review', template: cached!.id })
+    // the visible slides, a picture as an empty frame, no media or notes
+    expect(doc.pages).toHaveLength(2)
+    const els = all(doc.pages[0]!.elements)
+    expect(els.some((el) => el.type === 'media')).toBe(false)
+    expect(doc.pages[0]!.notes).toBeUndefined()
+    expect(els.filter((el): el is ImageElement => el.type === 'image').map((el) => el.src)).toEqual(
+      ['', 'data:image/png;base64,iVBORw0KGgo='],
+    )
+  })
+
+  it('open template file applies it like a library template and adds it to My templates', async () => {
+    const { applyTemplateFile } = await import('./myTemplates.svelte')
+    await panel()
+    const file = await templateFile('Brand')
+    const pages = editor.doc.pages.length
+    const applying = applyTemplateFile(storage, file)
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Add as new pages'))
+    finishDialog('add')
+    await applying
+    expect(editor.doc.pages.length).toBe(pages + 2)
+    expect(myTemplates.list.map((tpl) => tpl.name)).toEqual(['Brand'])
+    expect(stored.get('artboard.my-templates')).toHaveLength(1)
+    // the same file again replaces its browser copy
+    const again = applyTemplateFile(storage, file)
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Add as new pages'))
+    finishDialog(null)
+    await again
+    expect(myTemplates.list).toHaveLength(1)
+  })
+
+  it('a file that is not a deck is refused', async () => {
+    const { applyTemplateFile } = await import('./myTemplates.svelte')
+    await panel()
+    const pages = editor.doc.pages.length
+    await applyTemplateFile(storage, await templateFile('Poster', 'design'))
+    await applyTemplateFile(storage, new File(['not a zip'], 'broken.glad'))
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Could not load template'))
+    expect(editor.doc.pages.length).toBe(pages)
+    expect(myTemplates.list).toEqual([])
+  })
+
+  it('the browser note is hidden in the desktop app', async () => {
+    const web = await panel()
+    expect(web.host.querySelector('[data-my-templates-note]')).not.toBeNull()
+    expect(web.button('Open template file…')).toBeDefined()
+    dispose?.()
+    document.body.replaceChildren()
+    const desktop = await panel('desktop')
+    expect(desktop.button('Open template file…')).toBeDefined()
+    expect(desktop.host.querySelector('[data-my-templates-note]')).toBeNull()
+  })
+
+  it('my templates head the Slides Templates panel and apply like library templates', async () => {
+    const { host, button } = await panel()
     button('Save as template')!.click()
     await vi.waitFor(() => expect(stored.get('artboard.my-templates')).toHaveLength(1))
     flushSync()

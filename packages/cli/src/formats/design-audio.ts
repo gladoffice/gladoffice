@@ -3,7 +3,7 @@
  * The audio a video's addAudioClip ops name (docs/spec/video.md, 6), read before the batch
  * runs: a local audio file (its length measured for WAV; other formats take the op's
  * duration), or a music library piece rendered to MP3 by the CLI's synthesizer
- * (`music render`). Built-in sounds need nothing.
+ * (`music render`), with its score (video.md, 1, Score snapshot). Built-in sounds need nothing.
  */
 import { readFileSync, statSync } from 'node:fs'
 import { basename, extname, isAbsolute, resolve } from 'node:path'
@@ -15,7 +15,9 @@ import { tempoOf } from '@gladoffice/artboard/video/beats'
 import { renderTemplateMusic } from '@gladoffice/artboard/video/template-music'
 import { CLIP_MAX_BYTES } from '@gladoffice/artboard/video/model'
 import { assertAllowed, type PathContext } from '../fs'
-import { libraryPiece, renderMusic } from './music'
+import { storedScore } from '@gladoffice/artboard/video/clips'
+import { scoreDataUrl } from '@gladoffice/artboard/media/backgroundMusic'
+import { libraryPiece, parseMusic, renderMusic } from './music'
 
 const MIME: Record<string, string> = {
   mp3: 'audio/mpeg',
@@ -65,22 +67,46 @@ function readFile(path: string, ctx: PathContext): ResolvedAudio {
   }
 }
 
-async function readPiece(id: string, env: NodeJS.ProcessEnv): Promise<ResolvedAudio> {
-  const { doc, entry } = await libraryPiece(env, id)
+/**
+ * piece `id` rendered to MP3 with the score it rendered: `score` (the document's stored one,
+ * docs/spec/video.md, 1, Score snapshot) when given, else the library's piece as it is now
+ */
+async function readPiece(
+  id: string,
+  env: NodeJS.ProcessEnv,
+  score?: string,
+): Promise<ResolvedAudio> {
+  const stored = score && Buffer.from(score.slice(score.indexOf(',') + 1), 'base64').toString()
+  const { text, doc, entry } = stored
+    ? {
+        text: stored,
+        doc: parseMusic(stored, `the stored score of ${id}`),
+        // the tempo from the catalogue while the library still has the piece
+        entry: await libraryPiece(env, id).then(
+          (p) => p.entry,
+          () => undefined,
+        ),
+      }
+    : await libraryPiece(env, id)
   const { bytes, detail } = await renderMusic(doc, 'mp3', {})
   return {
     src: `data:audio/mpeg;base64,${Buffer.from(bytes).toString('base64')}`,
     name: doc.meta.title || id,
     duration: Math.round(Number(detail.seconds) * 1000),
     // the beat grid's tempo (docs/spec/video.md, 3)
-    ...tempoOf(entry),
+    ...(entry ? tempoOf(entry) : {}),
+    score: score ?? scoreDataUrl(text),
   }
 }
 
-/** every file and piece the batch's addAudioClip ops name, by `file:<path>` or `piece:<id>` */
+/**
+ * every file and piece the batch's addAudioClip ops name, by `file:<path>` or `piece:<id>`;
+ * a piece `doc` already stores renders its stored score
+ */
 export async function readAudioSources(
   ops: readonly unknown[],
   ctx: PathContext,
+  doc?: Pick<ArtboardDocument, 'audio' | 'pages'>,
 ): Promise<Map<string, ResolvedAudio>> {
   const out = new Map<string, ResolvedAudio>()
   for (const request of audioRequests(ops)) {
@@ -89,7 +115,7 @@ export async function readAudioSources(
       out.set(
         request.key,
         request.piece !== undefined
-          ? await readPiece(request.piece, ctx.env)
+          ? await readPiece(request.piece, ctx.env, doc && storedScore(doc, request.piece))
           : readFile(request.file!, ctx),
       )
     } catch (err) {
@@ -110,7 +136,7 @@ export async function addTemplateMusic(
   env: NodeJS.ProcessEnv,
 ): Promise<string[]> {
   if (!music.length) return []
-  const { clips } = await renderTemplateMusic(music, (id) => readPiece(id, env))
+  const { clips } = await renderTemplateMusic(music, (id, score) => readPiece(id, env, score))
   if (clips.length) doc.audio = [...(doc.audio ?? []), ...clips]
   const rendered = new Set(clips.map((c) => c.id))
   return music.filter((c) => !rendered.has(c.id)).map((c) => c.piece ?? c.name)

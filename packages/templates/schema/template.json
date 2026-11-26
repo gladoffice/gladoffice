@@ -118,6 +118,12 @@
       "maxItems": 10000,
       "items": { "$ref": "#/$defs/audioClip" }
     },
+    "stage": {
+      "description": "a deck's continuous stage, its stops keyed by page id (docs/spec/slides-stage.md, 4.1); checked whole by tools/stage-check.ts",
+      "type": "object",
+      "required": ["kind"],
+      "properties": { "kind": { "enum": ["strip", "model", "road"] } }
+    },
     "film": {
       "description": "a video template's motion blur, grade and grain (docs/spec/motion/film-post.md)",
       "type": "object",
@@ -339,6 +345,12 @@
         "custom": { "description": "the user's own edits, never in a template", "not": {} },
         "advanceAfter": { "type": "number", "minimum": 0 },
         "camera": { "description": "docs/spec/motion.md, 5.1", "type": "object" },
+        "stage": {
+          "description": "a website page's continuous stage, its stops keyed by section id (docs/spec/slides-stage.md, 4.1)",
+          "type": "object",
+          "required": ["kind"],
+          "properties": { "kind": { "enum": ["strip", "model", "road"] } }
+        },
         "comments": { "type": "array" },
         "backgroundImage": { "type": "object" },
         "notes": { "type": "string" },
@@ -380,6 +392,7 @@
         "height": { "$ref": "#/$defs/number" },
         "rotation": { "$ref": "#/$defs/number" },
         "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "poster": { "type": "string" },
         "locked": { "type": "boolean" },
         "hidden": { "type": "boolean" },
         "master": { "type": "boolean" },

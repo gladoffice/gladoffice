@@ -250,6 +250,7 @@ const RUN: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
     'panel.status.Reading View',
     'panel.status.Slide Master',
     'panel.status.Slide Sorter',
+    'panel.status.stage',
     'toolbar.page.Add page',
     'toolbar.page.Duplicate page',
     'toolbar.top.Present',
@@ -265,6 +266,7 @@ const RUN: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
     'responsive.width.Tablet',
     'pages.Add page',
     'panel.status.Present',
+    'panel.status.stage',
     'toolbar.page.Add page',
     'toolbar.page.Duplicate page',
     'toolbar.top.Present',
@@ -466,4 +468,15 @@ describe('the aliases', () => {
     expect(keys.length).toBeGreaterThan(0)
     for (const key of keys) expect(listed, key).toContain(key)
   })
+})
+
+it('Insert light field is a command-search row in the Elements panel', async () => {
+  const search = await open('deck', [], [])
+  editor.activePanel = 'elements'
+  await settle()
+  const id = 'panel.elements.Insert light field'
+  expect(await search.commands()).toContainEqual(
+    expect.objectContaining({ id, name: 'Insert light field' }),
+  )
+  expect((await search.reveal(id))?.hasAttribute('data-insert-lightfield')).toBe(true)
 })

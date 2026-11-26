@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* w:tblLayout fixed: a w:noWrap cell still wraps at its column (Word; docs-word-fidelity.md §9).
+   The cell's inline nowrap gives way to the editor's own white-space */
+.doc-table[data-fixed-layout] > tbody > tr > :is(td, th) {
+  white-space: inherit !important;
+}

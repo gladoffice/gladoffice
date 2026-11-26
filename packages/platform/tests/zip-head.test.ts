@@ -36,7 +36,7 @@ describe('.glad sniffing', () => {
     expect(isGladPackage(pptx)).toBe(false)
     const deflated = zipSync({ mimetype: [strToU8(MIME), { level: 9 }] })
     expect(isGladPackage(deflated)).toBe(false)
-    expect(isGladPackage(strToU8('{"schema":4}'))).toBe(false)
+    expect(isGladPackage(strToU8('{"schema":6}'))).toBe(false)
     // sizes in the local header: a mimetype behind a data descriptor is refused
     const described = zipSync({ mimetype: stored(MIME) })
     described[6] = described[6]! | 8

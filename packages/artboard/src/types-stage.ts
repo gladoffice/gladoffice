@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: Apache-2.0
+// The continuous stage: a scene behind a whole deck or website page, with a camera stop per
+// slide or section (docs/spec/slides-stage.md, 1).
+import type { LightField } from './types-lightfield'
+
+export type StageKind = 'strip' | 'model' | 'road'
+
+/** how a model's pose travels to a stop (docs/spec/slides-stage.md, 3.2) */
+export type StageMotion = 'straight' | 'spin' | 'bounce' | 'burst'
+
+/** a 3D object's pose at a stop: its bounding sphere on the frame and its turn */
+export interface ModelPose {
+  /** the sphere's centre on the frame, px */
+  x: number
+  y: number
+  /** the sphere's diameter on the frame, px */
+  size: number
+  /** degrees, applied X then Y then Z about the sphere's centre */
+  rx: number
+  ry: number
+  rz: number
+}
+
+/** everything about the move that arrives at a stop, and the stop's own pose */
+export interface StageStop {
+  /** world distance from the previous stop (strip: px, road: units); absent: the kind's default */
+  gap?: number
+  /** ms of the move arriving here, 300–6000; absent: the kind's default */
+  duration?: number
+  /** an easing id of the motion engine; absent: the kind's default */
+  ease?: string
+  /** model: how the pose travels here; absent: straight */
+  motion?: StageMotion
+  /** model: the object's pose here; absent: the previous stop's */
+  pose?: ModelPose
+  /** model: a PNG data URL of the object at this pose */
+  poster?: string
+  /** model: the pose key the poster was drawn for */
+  posterOf?: string
+  /** road: the billboard's sideways place, -1 … 1 of the road's half width; absent 0 */
+  bend?: number
+}
+
+interface StageBase {
+  kind: StageKind
+  /** by stop id (a slide's page id, a section's element id) */
+  stops?: Record<string, StageStop>
+  /** absent: the document's motion seed */
+  seed?: number
+}
+
+export interface StripHero {
+  /** an id in the stage's `assets` */
+  asset: string
+  /** px on the frame; absent: 22 % of the frame's height */
+  height?: number
+  /** humanoid-v1: bone matrices `[a, b, c, d, e, f]` by bone, per frame (`walk-0`…, `idle`) */
+  frames?: Record<string, Record<string, number[]>>
+}
+
+export type StripRole = 'coin' | 'block' | 'hazard' | 'step' | 'gap' | 'prop'
+export type StripLayer = 'far' | 'mid' | 'near' | 'front'
+
+export interface StripItem {
+  id: string
+  /** the stop it belongs to */
+  stop: string
+  /** px from that stop's frame's left edge to the item's left edge */
+  dx: number
+  role: StripRole
+  /** an id in the stage's `assets`; absent: the theme's piece for the role */
+  asset?: string
+  w?: number
+  h?: number
+  /** px above the ground line; absent 0 */
+  y?: number
+  /** props only; absent 'near' */
+  layer?: StripLayer
+}
+
+export interface StripStage extends StageBase {
+  kind: 'strip'
+  /** a terrain theme id (`stage/strip/themes.ts`) */
+  theme: string
+  /** the ground line, a share of the frame's height from the top, 0.5–0.95; absent 0.84 */
+  ground?: number
+  /** page px per art pixel of pixel assets, a whole number 2–8; absent 4 */
+  scale?: number
+  /** absent: the theme's hero; null: none */
+  hero?: StripHero | null
+  /** at most 400 */
+  items?: StripItem[]
+  /** library asset id → its SVG: every asset the stage draws */
+  assets?: Record<string, string>
+}
+
+export interface ModelStage extends StageBase {
+  kind: 'model'
+  /** the GLB, `data:model/gltf-binary;base64,…` */
+  src: string
+  bounds: { center: [number, number, number]; radius: number }
+  name?: string
+}
+
+export interface RoadStage extends StageBase {
+  kind: 'road'
+  /** a road theme id (`stage/road/themes.ts`) */
+  theme: string
+  /** replaces the theme's light field; its camera is the road's */
+  field?: LightField
+  /** the road's half width in units; absent: the frame's width */
+  width?: number
+}
+
+export type Stage = StripStage | ModelStage | RoadStage

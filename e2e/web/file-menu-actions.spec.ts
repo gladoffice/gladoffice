@@ -69,10 +69,13 @@ const artboardShared: Target['entries'] = {
   'New from template…': { dialog: /CATEGORIES/ },
   'Open…': { chooser: true },
   Save: { download: true, name: /\.glad$/, magic: glad },
-  'Save As…': { download: true, name: /\.glad$/, magic: glad },
+  // Save As asks the type and whether to embed fonts (font-embedding.md)
+  'Save As…': { types: { glad: { name: /\.glad$/, magic: glad } } },
   'Rename…': { rename: true },
   'Version history…': { dialog: /^Version history/ },
   'Print…': { dialog: /^Print/, confirm: /^Print$/, then: 'print', slow: true },
+  // the Info and the fonts the file embeds (docs/spec/document-info.md)
+  'Document properties…': { dialog: /^Document properties/ },
 }
 const artboardFormats = (stem: string): Record<string, File & { slow?: boolean }> => ({
   PowerPoint: { name: `${stem}.pptx`, magic: zip, slow: true },
@@ -154,10 +157,13 @@ const targets: Record<string, Target> = {
           txt: { name: 'Untitled.txt', magic: '' },
           md: { name: 'Untitled.md', magic: '' },
           html: { name: 'Untitled.html', magic: html },
+          // the git-friendly Word format (gladdoc.md)
+          gladdoc: { name: 'Untitled.gladdoc', magic: zip },
         },
       },
       'Rename…': { rename: true },
       'Version history…': { dialog: /^Version history/ },
+      'Document properties…': { dialog: /^Document properties/ },
       Print: { dialog: /^Print/, confirm: /^Print$/, then: 'print' },
       'Export PDF': { download: true, name: 'Untitled.pdf', magic: pdf, slow: true },
       'Export Pages as Images…': {
@@ -199,10 +205,13 @@ const targets: Record<string, Target> = {
           // the converter's formats, offered while it can write them here
           xls: { name: 'Untitled spreadsheet.xls', magic: ole, slow: true },
           ods: { name: 'Untitled spreadsheet.ods', magic: zip, slow: true },
+          // the git-friendly Excel format (gladsheet.md)
+          gladsheet: { name: 'Untitled spreadsheet.gladsheet', magic: zip },
         },
       },
       'Rename…': { rename: true },
       'Version history…': { dialog: /^Version history/ },
+      'Document properties…': { dialog: /^Document properties/ },
       'Export PDF…': { download: true, name: 'Untitled spreadsheet.pdf', magic: pdf, slow: true },
       'Export CSV…': {
         download: true,
@@ -226,7 +235,7 @@ const targets: Record<string, Target> = {
     },
   },
   slides: {
-    open: { link: /: New presentation$/ },
+    open: { link: /: New Slides$/ },
     entries: {
       ...artboardShared,
       'Export design': { exportFormats: artboardFormats('Untitled presentation') },
@@ -600,6 +609,12 @@ async function openSession(page: Page, target: Target): Promise<Session> {
     void c.setFiles([]).catch(() => {})
   })
   await fallbackFileApis(page)
+  // the folder forms (.glad, .gladdoc, .gladsheet) open the browser's folder picker, which
+  // no test can answer; Save As offers them only where folders can be written, and
+  // glad-folder.spec.ts covers them
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'showDirectoryPicker', { value: undefined, configurable: true }),
+  )
   // Print opens the browser's dialog; count the calls instead, in every frame
   await page.addInitScript(() => {
     window.print = () => {

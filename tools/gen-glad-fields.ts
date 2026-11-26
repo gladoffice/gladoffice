@@ -17,6 +17,7 @@ export const OUT = `${root}packages/artboard/src/export/glad-fields.ts`
 export function gladFields(): {
   doc: string[]
   page: string[]
+  common: string[]
   elements: Record<string, string[]>
 } {
   const program = ts.createProgram([source], { strict: true, skipLibCheck: true, noEmit: true })
@@ -38,13 +39,19 @@ export function gladFields(): {
   const elements: Record<string, string[]> = {}
   for (const member of (exported('CanvasElement') as ts.UnionType).types) {
     const tag = checker.getTypeOfSymbol(checker.getPropertyOfType(member, 'type')!)
-    elements[(tag as ts.StringLiteralType).value] = names(member)
+    const type = (tag as ts.StringLiteralType).value
+    if (type !== 'unknown') elements[type] = names(member)
   }
-  return { doc: names(exported('ArtboardDocument')), page: names(exported('Page')), elements }
+  return {
+    doc: names(exported('ArtboardDocument')),
+    page: names(exported('Page')),
+    common: names(exported('ElementBase')),
+    elements,
+  }
 }
 
 export function gladFieldsSource(): string {
-  const { doc, page, elements } = gladFields()
+  const { doc, page, common, elements } = gladFields()
   const list = (fields: string[]) => `[${fields.map((f) => `'${f}'`).join(', ')}]`
   return [
     '// SPDX-License-Identifier: Apache-2.0',
@@ -54,6 +61,7 @@ export function gladFieldsSource(): string {
     '',
     `export const DOC_FIELDS: readonly string[] = ${list(doc)}`,
     `export const PAGE_FIELDS: readonly string[] = ${list(page)}`,
+    `export const COMMON_ELEMENT_FIELDS: readonly string[] = ${list(common)}`,
     'export const ELEMENT_FIELDS: Readonly<Record<string, readonly string[]>> = {',
     ...Object.keys(elements)
       .sort()

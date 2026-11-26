@@ -26,6 +26,13 @@ export interface AudioClip {
   loop?: boolean
   /** background music from the library: the piece's id (as `MediaElement.music`) */
   piece?: string
+  /**
+   * the piece's score as it was when the music was added, the library's `.gladmusic` file
+   * as a data URL (a `media/<hash>.gladmusic` file in the package, shared by every clip of
+   * the piece): what renders it again, never the library's current piece (video.md, 1,
+   * Score snapshot); a template never carries it
+   */
+  score?: string
   /** the music's tempo, beats a minute (20–300): the timeline's beat grid (docs/spec/video.md, 3) */
   bpm?: number
   /** beats in a bar (1–16, absent 4): the meter's numerator */

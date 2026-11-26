@@ -96,7 +96,7 @@ export default {
   'panel.tab.templates':
     'sjabloonbibliotheek, sjabloon zoeken, kant-en-klaar ontwerp, vooraf ingestelde indelingen',
   'panel.tab.elements':
-    'vormen invoegen, lijnen tekenen, tabel invoegen, pictogrammen, QR-code, grafiek invoegen, SmartArt, diagram, formule invoegen, media insluiten, video invoegen, audio invoegen, achtergrondmuziek, geluidseffecten, schermopname, beeldbank, SVG-bibliotheek, illustraties, diazoom, sectiezoom, overzichtszoom, formulierelementen, berekend resultaat',
+    'vormen invoegen, lijnen tekenen, tabel invoegen, pictogrammen, QR-code, grafiek invoegen, SmartArt, diagram, formule invoegen, media insluiten, video invoegen, audio invoegen, achtergrondmuziek, geluidseffecten, schermopname, beeldbank, SVG-bibliotheek, illustraties, diazoom, sectiezoom, overzichtszoom, formulierelementen, berekend resultaat, lichtveld, gloed, licht, omgevingslicht, hero-achtergrond',
   'panel.tab.text':
     'titel toevoegen, subtitel, hoofdtekst, tekst opmaken, dianummer, paginanummer, koptekst, voettekst, WordArt, lettertypen combineren',
   'panel.tab.uploads':

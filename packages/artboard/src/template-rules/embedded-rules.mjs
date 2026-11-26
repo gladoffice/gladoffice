@@ -27,3 +27,18 @@ export function lightFieldErrors(errors, el, where) {
     errors.push(`${where}: lightfield layer kind must be strands, dust or glow`)
   if (!embedded(el.poster)) errors.push(`${where}: lightfield poster must be an embedded picture`)
 }
+
+/** Check an embedded clip and its optional picture. */
+export function mediaErrors(errors, el, where) {
+  if (el.kind !== 'video' && el.kind !== 'audio')
+    errors.push(`${where}: media kind must be video or audio`)
+  if (typeof el.src !== 'string' || !/^(?:data|blob):/.test(el.src))
+    errors.push(`${where}: media src must be a data or blob URL`)
+  if (typeof el.mimeType !== 'string') errors.push(`${where}: mimeType must be a string`)
+  if (
+    el.poster !== undefined &&
+    !(typeof el.poster === 'string' && /^data:image\/(png|jpeg|webp|gif);/i.test(el.poster))
+  )
+    errors.push(`${where}: media poster must be an embedded picture`)
+  if (el.fit !== undefined && el.fit !== 'cover') errors.push(`${where}: media fit must be cover`)
+}

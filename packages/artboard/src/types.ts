@@ -9,11 +9,12 @@
 import type { ElementRole, PageRole, SectionKind } from './roles'
 import type { EasingId } from './animation/easing'
 import type { ElementComposite } from './animation/clip-shape'
+import type { UnknownElement } from './types-unknown'
 import type { Extensible } from './types-extensions'
 import type { FontsDoc, InfoDoc } from './types-fonts'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-import type { DocMotion, FilmSettings } from './types-motion'
-export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy } from './types-motion'
+import type { DocMotion, FilmSettings, PageCamera } from './types-motion'
+export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy, PageCamera } from './types-motion'
 import type { Grainy } from './textures/grain'
 export type { Grain } from './textures/grain'
 import type { SiteDoc } from './site/settings'
@@ -24,6 +25,7 @@ import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
 export type * from './types-video'
 import type { LightFieldElement } from './types-lightfield'
+import type { Stage } from './types-stage'
 export type * from './types-lightfield'
 import type { ImageFilters, ImageRecolor, ImageZoom, LivingImage } from './types-image'
 export * from './types-image'
@@ -407,19 +409,6 @@ export interface ImportedSound {
   src: string
 }
 
-/** a page camera move (docs/spec/motion.md, 5.1): the elements move by their depth */
-export interface PageCamera {
-  /** `push-in`, `pull-out` and `depth-parallax`: docs/spec/motion.md, 9.7 */
-  move: 'drift' | 'push-in' | 'pull-out' | 'depth-parallax'
-  /** the move of a layer at depth ±1, as a share of the page width (0.01); push-in and
-   * pull-out: the page plane's scale change (0.05, 0.06) */
-  amount?: number
-  /** ms; default: the automatic sequence plus 4 s, or the page's own time */
-  duration?: number
-  /** which way the camera travels; default: chosen from the document's seed */
-  direction?: 'right' | 'left' | 'up' | 'down'
-}
-
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */
 export type TransitionEffect =
   | 'fade'
@@ -640,6 +629,8 @@ export interface ElementBase extends ElementComposite, Extensible {
   rotation: number
   /** 0..1 */
   opacity: number
+  /** Static picture for readers that cannot draw the element. */
+  poster?: string
   locked?: boolean
   hidden?: boolean
   /** drawn by a PowerPoint slide master or layout: Hide background graphics hides it */
@@ -1412,18 +1403,16 @@ export interface MediaElement extends ElementBase {
   /** the media bytes, as a data or blob URL */
   src: string
   mimeType: string
-  /** shown while it is not playing */
-  poster?: string
   loop?: boolean
   /** 0 to 1 */
   volume?: number
   /**
    * the page's background music (docs/spec/editors.md, Background music): the library
-   * piece's id, or none for an upload, the name it was applied under, the score as
-   * edited in the Music editor (a `.gladmusic` data URL), which wins over the piece, and
-   * the trim and fades baked into the clip
+   * piece's id, or none for an upload, the name it was applied under, its `.gladmusic` score
+   * (the library's when added, video.md 1, Score snapshot; or edited in Music, `edited`),
+   * which wins over the piece, and the trim and fades baked into the clip
    */
-  music?: { piece?: string; name: string; score?: string; trim?: MusicTrim }
+  music?: { piece?: string; name: string; score?: string; edited?: true; trim?: MusicTrim }
   /** the source's length, ms, measured when it was added (docs/spec/video.md, 11) */
   duration?: number
   /** a video document's clip settings (docs/spec/video.md, 11); other kinds keep and ignore it */
@@ -1486,8 +1475,6 @@ export interface Model3dElement extends ElementBase {
   camera: Model3dCamera
   /** the model's bounding sphere, metres */
   bounds: { center: [number, number, number]; radius: number }
-  /** a transparent PNG drawn from `camera`: what every page shows where WebGL is not running */
-  poster?: string
   /** the view the poster was drawn for (`posterKey`); another view: the poster is stale */
   posterOf?: string
   /** 16 numbers, column-major: the GLB's coordinates to the scene (PowerPoint's am3d:trans) */
@@ -1503,6 +1490,7 @@ export interface Model3dElement extends ElementBase {
 }
 
 export type CanvasElement =
+  | UnknownElement
   | MediaElement
   | LightFieldElement
   | EmbedElement
@@ -1554,6 +1542,8 @@ export interface Page extends Grainy, Extensible {
   /** the page as a container of its sections (websites; docs/spec/auto-layout.md) */
   autoLayout?: AutoLayout
   responsive?: Responsive
+  /** a website page's continuous stage, its sections the stops (docs/spec/slides-stage.md) */
+  stage?: Stage
 }
 
 /** PowerPoint's colour scheme slots */
@@ -1596,7 +1586,7 @@ export interface DocDesign {
 }
 
 export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc {
-  schema: 4 | 5 // the .glad file's schema version; 5 has `fonts` or `info` (glad-schema.ts)
+  schema: 6 // the .glad file's schema version (GLAD_SCHEMA_VERSION, glad-schema.ts)
   id: string
   name: string
   width: number
@@ -1643,6 +1633,8 @@ export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc
   /** both colour schemes by role (docs/spec/editors.md, Light and dark colours); absent:
    * worked out from the document's own colours when needed */
   colorScheme?: ColorScheme
+  /** the deck's continuous stage (docs/spec/slides-stage.md); decks only */
+  stage?: Stage
   createdAt: number
   updatedAt: number
 }
@@ -1734,4 +1726,5 @@ export interface Template extends TemplateMeta {
   captions?: Captions
   /** a video template's film look and motion blur (docs/spec/motion/film-post.md) */
   film?: FilmSettings
+  stage?: Stage // a deck template's continuous stage (docs/spec/slides-stage.md, 4.1)
 }

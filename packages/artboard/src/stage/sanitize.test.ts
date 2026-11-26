@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { safeStageSvg, sanitizeStage } from './sanitize'
+
+const SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#3a5"/></svg>'
+// a GLB with an empty JSON chunk `{}` padded to 4 bytes
+const glb = () => {
+  const json = new TextEncoder().encode('{}  ')
+  const bytes = new Uint8Array(20 + json.length)
+  const view = new DataView(bytes.buffer)
+  view.setUint32(0, 0x46546c67, true)
+  view.setUint32(4, 2, true)
+  view.setUint32(8, bytes.length, true)
+  view.setUint32(12, json.length, true)
+  view.setUint32(16, 0x4e4f534a, true)
+  bytes.set(json, 20)
+  return 'data:model/gltf-binary;base64,' + btoa(String.fromCharCode(...bytes))
+}
+
+describe('sanitizeStage', () => {
+  it('sanitizeStage clamps numbers, drops unknown kinds, stray stops, foreign assets and outside references', () => {
+    expect(sanitizeStage({ kind: 'carousel', theme: 'x' })).toBeNull()
+    expect(sanitizeStage(null)).toBeNull()
+    expect(sanitizeStage({ kind: 'strip' })).toBeNull() // no theme
+
+    const strip = sanitizeStage(
+      {
+        kind: 'strip',
+        theme: 'meadow',
+        ground: 2,
+        scale: 3.6,
+        seed: -7.2,
+        stops: {
+          a: { gap: -5, duration: 50, ease: 'nope', bend: 3, poster: 'https://x/y.png', zzz: 1 },
+          gone: { gap: 10 },
+        },
+        hero: {
+          asset: 'hero',
+          height: 1e9,
+          frames: { idle: { body: [1, 0, 0, 1, 0, 0], arm: [1] } },
+        },
+        items: [
+          { id: 'i1', stop: 'a', dx: 10, role: 'coin', asset: 'coin', y: 40 },
+          { id: 'i2', stop: 'gone', dx: 0, role: 'block' },
+          { id: 'i3', stop: 'a', dx: 'x', role: 'block' },
+          { id: 'i4', stop: 'a', dx: 0, role: 'lava' },
+          { id: 'i5', stop: 'a', dx: 0, role: 'prop', layer: 'front', asset: 'evil', w: -4 },
+        ],
+        assets: {
+          coin: SVG,
+          hero: SVG,
+          evil: '<svg><script>alert(1)</script></svg>',
+          far: '<svg><image href="https://example.com/a.png"/></svg>',
+          handler: '<svg onload="x()"></svg>',
+        },
+      },
+      [{ id: 'a' }],
+    )!
+    expect(strip.kind).toBe('strip')
+    if (strip.kind !== 'strip') return
+    expect(strip.ground).toBe(0.95)
+    expect(strip.scale).toBe(4)
+    expect(strip.seed).toBe(7)
+    expect(Object.keys(strip.stops!)).toEqual(['a'])
+    expect(strip.stops!.a).toEqual({ gap: 0, duration: 300, bend: 1 })
+    expect(Object.keys(strip.assets!).sort()).toEqual(['coin', 'hero'])
+    expect(strip.hero).toEqual({
+      asset: 'hero',
+      height: 5000,
+      frames: { idle: { body: [1, 0, 0, 1, 0, 0] } },
+    })
+    expect(strip.items!.map((i) => i.id)).toEqual(['i1', 'i5'])
+    // an asset that is not in `assets` falls back to the theme's piece; a bad size is dropped
+    expect(strip.items![1]).toEqual({ id: 'i5', stop: 'a', dx: 0, role: 'prop', layer: 'front' })
+
+    // over 400 items: the rest are dropped
+    const many = sanitizeStage({
+      kind: 'strip',
+      theme: 'meadow',
+      items: Array.from({ length: 450 }, (_, i) => ({
+        id: `c${i}`,
+        stop: 's',
+        dx: i,
+        role: 'coin',
+      })),
+    })!
+    expect(many.kind === 'strip' && many.items!.length).toBe(400)
+
+    expect(sanitizeStage({ kind: 'model', src: 'https://x/y.glb', bounds: {} })).toBeNull()
+    const model = sanitizeStage({
+      kind: 'model',
+      src: glb(),
+      bounds: { center: [0, 0], radius: 1 },
+      stops: {
+        a: {
+          motion: 'spin',
+          pose: { x: 1, y: 2, size: -3, rx: 0, ry: 0, rz: 9999 },
+          poster: 'data:image/png;base64,AAAA',
+          posterOf: 'k',
+        },
+        b: { motion: 'wobble', pose: { x: 'no' } },
+      },
+    })!
+    expect(model.kind === 'model' && model.bounds).toEqual({ center: [0, 0, 0], radius: 1 })
+    expect(model.stops!.a).toEqual({
+      motion: 'spin',
+      pose: { x: 1, y: 2, size: 1, rx: 0, ry: 0, rz: 3600 },
+      poster: 'data:image/png;base64,AAAA',
+      posterOf: 'k',
+    })
+    expect(model.stops!.b).toEqual({})
+
+    const road = sanitizeStage({ kind: 'road', theme: 'neon', field: { layers: [] }, width: -1 })!
+    expect(road).toEqual({ kind: 'road', theme: 'neon' })
+  })
+
+  it('an SVG asset passes only without script, handlers or outside references', () => {
+    expect(safeStageSvg(SVG)).toBe(true)
+    expect(
+      safeStageSvg('<svg><use href="#a"/><image href="data:image/png;base64,AA"/></svg>'),
+    ).toBe(true)
+    expect(safeStageSvg('<svg><foreignObject/></svg>')).toBe(false)
+    expect(safeStageSvg('<svg><a href="javascript:x()"/></svg>')).toBe(false)
+    expect(safeStageSvg('<svg style="background:url(http://x/y)"/>')).toBe(false)
+    expect(safeStageSvg('<svg><style>@import "x.css";</style></svg>')).toBe(false)
+    expect(safeStageSvg('not svg')).toBe(false)
+  })
+})

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { OfficeFile } from '@gladoffice/platform'
-import { requestPersistentStorage } from '@gladoffice/platform/mobile'
 
 /** Coalesces snapshots and orders saves/discards after in-flight local writes. */
 export class RecoveryQueue {
@@ -76,26 +75,4 @@ export function hasRecoveryChanges(
   recovery: OfficeFile | undefined,
 ): boolean {
   return !!recovery && (!original || !sameContent(original, recovery))
-}
-
-type PersistentStorage = Pick<StorageManager, 'persisted' | 'persist'>
-
-/**
- * Ask the browser, once, to keep recovery copies and recent files when space runs
- * low. Called after the first recovery copy, so a visitor who edits nothing is
- * never asked (Firefox shows a prompt). Not while something is full screen: Firefox
- * leaves full screen for any permission request, which would end a slide show; a
- * later copy asks instead.
- */
-export function persistentStorageRequest(
-  storage: PersistentStorage | undefined,
-  fullScreen: () => boolean = () => !!globalThis.document?.fullscreenElement,
-) {
-  let asked = false
-  return async (): Promise<void> => {
-    if (asked || !storage?.persist || fullScreen()) return
-    asked = true
-    // Best effort: a refusal leaves storage "best-effort" as before.
-    await requestPersistentStorage(storage)
-  }
 }

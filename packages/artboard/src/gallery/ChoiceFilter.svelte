@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import type { Snippet } from 'svelte'
   import { t } from '../i18n'
   import { foldDiacritics } from '../search/templateSearch'
   import FilterPopover from './FilterPopover.svelte'
@@ -22,7 +21,6 @@
     failed = false,
     selected = $bindable([]),
     onOpen,
-    header,
     search,
   }: {
     /** the button's and the list's name, translated */
@@ -40,8 +38,6 @@
     selected?: string[]
     /** the popover opened (the host loads the names) */
     onOpen?: () => void
-    /** the host's controls above the list */
-    header?: Snippet
     /** the choices a search shows; by default those whose name holds it */
     search?: (choices: UseChoice[], query: string) => UseChoice[]
   } = $props()
@@ -87,7 +83,6 @@
   {footer}
 >
   <div class="search-row">
-    {@render header?.()}
     <input
       type="search"
       bind:value={query}

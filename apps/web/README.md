@@ -9,7 +9,7 @@ The homepage is the working office suite. It opens directly into file creation, 
 From the repository root, after installing the pinned dependencies and building the spreadsheet WASM package:
 
 - `bun run --filter @gladoffice/web dev` starts the browser development server.
-- `bun run --filter @gladoffice/web build` writes the root static `dist/`. Its portable Node wrapper allocates an 8 GiB heap for the full office-engine bundle; set `GLADOFFICE_BUILD_HEAP_MB` to adjust it.
+- `bun run --filter @gladoffice/web build` writes the root static `dist/`. Its portable Node wrapper allocates a 12 GiB heap for the full office-engine bundle (8 GiB until 2026-11-26); set `GLADOFFICE_BUILD_HEAP_MB` to adjust it.
 - `bun run --filter @gladoffice/web preview` serves the built distribution locally.
 - `bun run --filter @gladoffice/web test` checks file routing and recovery ordering.
 - `bun run --filter @gladoffice/web typecheck` checks the shell and its typed platform/editor boundary.

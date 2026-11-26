@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { Page } from '../../types'
   import PageRenderer from './PageRenderer.svelte'
+  import type { StageShot } from '../../stage/shot'
   import { provideSlotHints, provideStillMedia } from '../../media/playing.svelte'
   import { pageAbove } from '../../utils/geometry'
   import { flushSync, untrack } from 'svelte'
@@ -19,6 +20,7 @@
     number,
     defer = false,
     hints = false,
+    stage,
   }: {
     page: Page
     width: number
@@ -33,6 +35,8 @@
     defer?: boolean
     /** an empty slot keeps its icon and label (the template preview's page; video.md, 11) */
     hints?: boolean
+    /** the continuous stage behind the page, a light still (docs/spec/slides-stage.md, 2.3) */
+    stage?: StageShot
   } = $props()
 
   const scale = $derived(targetWidth / width)
@@ -92,6 +96,6 @@
     style:contain="strict"
     style:visibility={drawn === Infinity ? undefined : 'hidden'}
   >
-    {#if drawn > 0}<PageRenderer page={drawnPage} {width} {height} {number} />{/if}
+    {#if drawn > 0}<PageRenderer page={drawnPage} {width} {height} {number} {stage} />{/if}
   </div>
 </div>

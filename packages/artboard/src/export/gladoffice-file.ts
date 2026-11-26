@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
+import { isPoster } from './glad-unknown'
 import { sanitizeLayout } from '../layout/sanitize'
 import { sanitizeForm, sanitizeResult } from '../form/glad'
 import {
@@ -12,7 +13,6 @@ import {
   STROKE_KINDS,
   STROKE_PARAMS,
   DESIGN_ITEMS,
-  FORM_CONTROLS,
   SCHEME_ROLES,
   TEXTURE_KINDS,
   type ArtboardDocument,
@@ -32,7 +32,6 @@ import {
   sanitizeParagraphs,
 } from '../text/runs'
 import { validStretch } from '../utils/crop'
-import { MAX_GROUP_DEPTH } from '../utils/group-depth'
 import { isShapeId } from '../data/shapes'
 import { NUMBER_STYLES } from '../text/list'
 import { cleanVariation, isFontStretch } from '../text/axes'
@@ -43,7 +42,6 @@ import { keepSite } from '../site/settings'
 import { SHADOW_ALIGNS } from '../utils/shadow'
 import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
-import { CHART_TYPES } from '../chart/data'
 import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
@@ -53,24 +51,20 @@ import { refreshEmbed } from '../embed/embed'
 import { sanitizeSlot } from '../media/slot'
 import { sanitizeLiving } from '../animation/living'
 import { ANIMATION_EFFECTS } from '../template-rules/animation-effects.mjs'
-import { model3dProblem, sanitizeModel3d } from '../model3d/glad'
+import { sanitizeModel3d } from '../model3d/glad'
 import { sanitizeLightFields } from '../lightfield/glad'
+import { prunedStages, sanitizeStages } from './glad-stage'
 import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
-import {
-  GLAD_DOC_KINDS,
-  GLAD_ELEMENT_TYPES,
-  GLAD_EMBED_KINDS,
-  GLAD_MEDIA_KINDS,
-  GLAD_MEDIA_SRC,
-  GLAD_MUSIC_SCORE,
-} from './glad-schema'
+import { GLAD_DOC_KINDS, GLAD_SCHEMA_VERSION, GLAD_MUSIC_SCORE } from './glad-schema'
 import { sanitizeChart } from './glad-chart'
-import { checkSchemaAndFields } from './glad-strict'
+import { GLAD_TRANSITIONS, validCamera } from './glad-transitions'
+import { checkSchemaAndFields, dropStrays, elementProblem, isFiniteNumber } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
 import { isDefaultFonts, sanitizeFonts } from './glad-fonts'
 import { isEmptyInfo, sanitizeInfo } from './glad-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
+import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
 import { formatGladJson } from './glad-json'
 
 const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
@@ -82,104 +76,30 @@ const PAGE_ROLE_SET = new Set<unknown>(PAGE_ROLES)
 const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
 
 /**
- * A `.glad` package's `document.json` (docs/spec/editors/design.md, The .glad file): the
- * document model, schema 4 (5 with embedded fonts), without the fields equal to their
- * default (glad-defaults.ts).
- * The package around it is glad-package.ts.
+ * A `.glad` document as the model holds it (docs/spec/editors/design.md, The .glad file),
+ * schema 6, without the fields equal to their default (glad-defaults.ts), and its checks.
+ * The package's files (`document.json`, `pages/<name>.json`, the `app` objects) are
+ * glad-files.ts; the package around them is glad-package.ts.
  */
 
-/** The document as `document.json` holds it: without its defaults and without the in-memory
- * times (`createdAt`, `updatedAt`), which would make every save of two branches differ; schema
- * 5 only for a document with `fonts` or `info` (docs/spec/font-embedding.md, 5;
- * document-info.md), so every other file still opens in a reader of schema 4. */
+/** The document as its package holds it, before the files are split: without its defaults
+ * and without the in-memory times (`createdAt`, `updatedAt`), which would make every save of
+ * two branches differ. */
 export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
   const { createdAt: _created, updatedAt: _updated, fonts, info, ...rest } = doc
-  const five = {
+  return omitDefaults({
+    ...rest,
+    ...prunedStages(doc),
     ...(isDefaultFonts(fonts) ? {} : { fonts }),
     ...(isEmptyInfo(info) ? {} : { info: cleanDocInfo(info!) }),
-  }
-  return omitDefaults({ ...rest, ...five, schema: Object.keys(five).length ? 5 : 4 })
+    schema: GLAD_SCHEMA_VERSION,
+  })
 }
 
-/** Serialize a document for saving, laid out for git (glad-json.ts): an unchanged document
- * gives the same text. */
+/** The document as the model's JSON text, every page inline (what `parseGladOfficeFile`
+ * reads back): a round trip through the reader's checks without a package. */
 export function serializeDoc(doc: ArtboardDocument): string {
   return formatGladJson(documentObject(doc))
-}
-
-// the reader's gate, which the published JSON Schema is made from (glad-schema.ts)
-const ELEMENT_TYPES = new Set<string>(GLAD_ELEMENT_TYPES)
-const MEDIA_KINDS = new Set<unknown>(GLAD_MEDIA_KINDS)
-const EMBED_KINDS = new Set<unknown>(GLAD_EMBED_KINDS)
-const FORM_KINDS = new Set<unknown>(FORM_CONTROLS)
-
-function isFiniteNumber(v: unknown): v is number {
-  return typeof v === 'number' && Number.isFinite(v)
-}
-
-function isValidElement(el: unknown): boolean {
-  return elementProblem(el) === null
-}
-
-/** What makes an element unreadable, in words for the person opening the file; null when it reads. */
-function elementProblem(el: unknown, depth = 0): string | null {
-  if (typeof el !== 'object' || el === null) return 'is not an object'
-  const e = el as Record<string, unknown>
-  if (typeof e.type !== 'string' || !ELEMENT_TYPES.has(e.type)) return 'has no known type'
-  if (
-    !isFiniteNumber(e.x) ||
-    !isFiniteNumber(e.y) ||
-    !isFiniteNumber(e.width) ||
-    !isFiniteNumber(e.height)
-  ) {
-    return 'has no position or size'
-  }
-  if (e.type === 'group') {
-    // deeper nesting is refused before anything recurses into it (a stack overflow)
-    if (depth >= MAX_GROUP_DEPTH) return `nests groups more than ${MAX_GROUP_DEPTH} deep`
-    if (!Array.isArray(e.children)) return 'has no children'
-    for (const child of e.children) {
-      const problem = elementProblem(child, depth + 1)
-      if (problem) return `holds an element that ${problem}`
-    }
-    return null
-  }
-  if (e.type === 'table')
-    return Array.isArray(e.columns) &&
-      e.columns.length > 0 &&
-      e.columns.every((w) => isFiniteNumber(w) && w > 0) &&
-      Array.isArray(e.rows) &&
-      e.rows.length > 0 &&
-      e.rows.every((r) => isFiniteNumber((r as { height?: unknown })?.height))
-      ? null
-      : 'has no readable columns and rows'
-  if (e.type === 'media') {
-    if (!MEDIA_KINDS.has(e.kind)) return 'has no known kind'
-    if (typeof e.src !== 'string' || !GLAD_MEDIA_SRC.test(e.src))
-      return 'plays from outside the file; a design file carries its own video and audio and never loads a remote address'
-    return typeof e.mimeType === 'string' ? null : 'has no media type'
-  }
-  if (e.type === 'embed') {
-    if (!EMBED_KINDS.has(e.kind)) return 'has no known kind'
-    return typeof e.code === 'string' ? null : 'has no embed code'
-  }
-  if (e.type === 'model3d') return model3dProblem(e)
-  if (e.type === 'form')
-    return FORM_KINDS.has(e.control) && typeof e.label === 'string'
-      ? null
-      : 'is not a known form control with a label'
-  if (e.type === 'chart') {
-    const c = e.chart as Record<string, unknown> | undefined
-    return !!c &&
-      typeof c === 'object' &&
-      CHART_TYPE_SET.has(c.type as string) &&
-      Array.isArray(c.categories) &&
-      Array.isArray(c.series) &&
-      c.series.length > 0
-      ? null
-      : 'has no readable chart data'
-  }
-  return null
 }
 
 /** background music's trim: five finite numbers, start before end within length, fades not negative */
@@ -216,14 +136,14 @@ function sanitizeMedia(el: MediaElement) {
   }
   const music = el.music as unknown
   if (music !== undefined) {
-    const m = music as { piece?: unknown; name?: unknown; score?: unknown; trim?: unknown }
+    const m = music as Partial<Record<'piece' | 'name' | 'score' | 'edited' | 'trim', unknown>>
     if (!music || typeof music !== 'object' || typeof m.name !== 'string') delete el.music
     else
       el.music = {
         ...(typeof m.piece === 'string' ? { piece: m.piece } : {}),
         name: m.name,
         ...(typeof m.score === 'string' && GLAD_MUSIC_SCORE.test(m.score)
-          ? { score: m.score }
+          ? { score: m.score, ...(m.edited === true ? { edited: true as const } : {}) }
           : {}),
         ...(isMusicTrim(m.trim)
           ? {
@@ -253,7 +173,6 @@ function sanitizeEmbed(el: EmbedElement) {
   delete el.aspect
 }
 
-const CHART_TYPE_SET = new Set<string>(CHART_TYPES)
 const ICON_LIBRARY_SET = new Set<string>(ICON_LIBRARIES)
 const ICON_WEIGHT_SET = new Set<string>(ICON_WEIGHTS)
 
@@ -261,53 +180,7 @@ const ROLES = new Set<string>(['title', 'subtitle', 'body', 'body2', 'heading', 
 const KINDS = new Set<string>(GLAD_DOC_KINDS)
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])
-const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
-const CAMERA_MOVES = new Set(['drift', 'push-in', 'pull-out', 'depth-parallax'])
-const TRANSITIONS = new Set([
-  'fade',
-  'push',
-  'zoom',
-  'wipe',
-  'split',
-  'circle',
-  'cover',
-  'uncover',
-  'dissolve',
-  'random',
-  'morph',
-  // batch 1 (docs/spec/motion.md, 9.7)
-  'parallax-push',
-  'brush-wipe',
-  'plate-slide',
-  'eraser-wipe',
-  'grid-push',
-  // the kitsch family's
-  'checkerboard',
-  'blinds-tr',
-  'newsflash',
-  // batch 2 (docs/spec/motion.md, 2.11)
-  'zoom-through',
-  'page-curl',
-  'curtains',
-  'ripple',
-  'gallery',
-  'conveyor',
-  'cube',
-  'press',
-  'pop-up-page',
-  'ink-wipe',
-  'torn-paper',
-  'seam',
-  'shutter',
-  'pixel-dissolve',
-  'scroll-roll',
-  'whip-pan',
-  // batch 3 (docs/spec/motion.md, 9.12)
-  'shared-axis',
-  'container-transform',
-  'fade-through',
-  'film-burn',
-])
+const TRANSITIONS = GLAD_TRANSITIONS
 
 /** an effect's malformed sound is dropped, the effect kept (docs/spec/sound-effects.md, Model) */
 function dropBadSound(v: unknown) {
@@ -350,20 +223,6 @@ function validAnimation(v: unknown): boolean {
 
 /** a depth from −1 (far) to 1 (near), or null (fixed) */
 const validDepth = (v: unknown) => v === null || (isFiniteNumber(v) && v >= -1 && v <= 1)
-
-/** a page camera (docs/spec/motion.md, 5.1) */
-function validCamera(v: unknown): boolean {
-  const c = v as Record<string, unknown> | null
-  return (
-    typeof c === 'object' &&
-    c !== null &&
-    CAMERA_MOVES.has(c.move as string) &&
-    (c.amount === undefined || (isFiniteNumber(c.amount) && c.amount >= 0 && c.amount <= 0.1)) &&
-    (c.duration === undefined ||
-      (isFiniteNumber(c.duration) && c.duration >= 0 && c.duration <= 120000)) &&
-    (c.direction === undefined || CAMERA_DIRECTIONS.has(c.direction as string))
-  )
-}
 
 /** the document's motion record: its seed and what auto-animate chose */
 function sanitizeMotion(raw: Record<string, unknown>) {
@@ -574,6 +433,12 @@ function safeImageSrc(src: unknown): boolean {
 function sanitizeBasics(el: CanvasElement) {
   const e = el as unknown as Record<string, unknown>
   // auto layout and breakpoints (docs/spec/auto-layout.md)
+  if (
+    el.poster !== undefined &&
+    !isPoster(el.poster) &&
+    !['media', 'lightfield', 'model3d'].includes(el.type)
+  )
+    delete el.poster
   sanitizeLayout(e, el.type === 'group' ? 'group' : 'element')
   const { element: base, line, shape, image, text } = GLAD_DEFAULTS
   if (!isFiniteNumber(e.rotation)) e.rotation = base.rotation
@@ -1146,11 +1011,12 @@ function sanitizeExtras(doc: ArtboardDocument) {
         (typeof page.background === 'string' ||
           (typeof page.background === 'object' && page.background !== null)) &&
         Array.isArray(page.elements) &&
-        (page.elements as unknown[]).every((el) => isValidElement(el))
+        (page.elements as unknown[]).every((el) => elementProblem(el) === null)
       )
     })
     if (!ok || !masters.length) delete raw.masters
   }
+  sanitizeStages(doc) // the deck's or website pages' stages (docs/spec/slides-stage.md, 1)
   for (const page of [...doc.pages, ...(doc.masters ?? []).map((m) => m.page)]) {
     const p = page as unknown as Record<string, unknown>
     if (!validFill(p.background)) p.background = '#ffffff'
@@ -1206,25 +1072,41 @@ function sanitizeExtras(doc: ArtboardDocument) {
   }
 }
 
-/** Parse + validate a .glad package's `document.json`. Throws on anything malformed. */
+/** Parse + validate a document as the model holds it, as JSON text (every page inline, the
+ * `app` fields flat: what glad-files.ts assembles from a package). Throws on anything malformed. */
 export function parseGladOfficeFile(text: string): ArtboardDocument {
-  /** The refusal names what is wrong, so the person (or the AI) opening it knows why. */
-  const fail = (reason: string): never => {
-    throw new Error(`Not a valid .glad design file: ${reason}`)
-  }
-
   let raw: unknown
   try {
     raw = JSON.parse(text)
   } catch {
-    fail('not JSON')
+    throw new Error('Not a valid .glad design file: not JSON')
   }
+  return parseGladModel(raw)
+}
+
+/** How `parseGladModel` reports: what it reset (`notes`), and a path's place for the person. */
+export interface GladModelOptions {
+  notes?: GladReadNotes
+  where?: (path: string) => string
+  /** a newer minor's file: the fields the model does not know are dropped, not refused */
+  newer?: boolean
+}
+
+/** Validate a parsed document as the model holds it, in place; throws on anything malformed. */
+export function parseGladModel(raw: unknown, options: GladModelOptions = {}): ArtboardDocument {
+  /** The refusal names what is wrong, so the person (or the AI) opening it knows why. */
+  const fail = (reason: string): never => {
+    throw new Error(`Not a valid .glad design file: ${reason}`)
+  }
+  const where = options.where ?? ((path: string) => path)
 
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail('not a JSON object')
   const d = raw as Record<string, unknown>
 
-  // a newer schema is refused whole; a schema holds only its known fields (glad-strict.ts)
-  checkSchemaAndFields(d, fail)
+  // a newer minor's fields this version does not know are dropped (glad-strict.ts)
+  if (options.newer) options.notes?.ignored?.push(...dropStrays(d).map(where))
+  // another schema is refused whole; the model holds only its known fields (glad-strict.ts)
+  checkSchemaAndFields(d, fail, where)
   // the fields the writer left out as defaults come back first (glad-defaults.ts)
   fillDefaults(d)
   if (typeof d.name !== 'string') fail('no name')
@@ -1252,9 +1134,12 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
   })
 
   const doc = raw as ArtboardDocument
+  // what the checks below reset or drop is named in the notes (`gladoffice design check`)
+  const before = options.notes?.resets ? structuredClone(d) : undefined
   sanitizeExtras(doc)
   sanitizeFonts(d)
   sanitizeInfo(d)
+  if (before) options.notes!.resets!.push(...resetsOf(nestApp(before), nestApp(d)).map(where))
   // not written (documentObject): kept when another tool wrote them, else 0
   return {
     ...doc,

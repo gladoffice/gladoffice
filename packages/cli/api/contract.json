@@ -1006,6 +1006,7 @@
     "motion_text_size",
     "motion_text_stack",
     "motion_transition_kinds",
+    "newer_minor",
     "no_camera",
     "no_light",
     "number_overflow",
@@ -1023,8 +1024,10 @@
     "triangles",
     "unknown-chord",
     "unknown-key",
+    "unknown_element",
     "unresolved_comments",
     "unresolved_placeholder",
+    "value_reset",
     "video_audio",
     "video_caption",
     "video_caption_fast",
@@ -3512,6 +3515,11 @@
                 "minimum": 0,
                 "type": "integer"
               },
+              "speed": {
+                "maximum": 4,
+                "minimum": 0.25,
+                "type": "number"
+              },
               "still": {
                 "minimum": 0,
                 "type": "number"
@@ -3561,6 +3569,63 @@
           }
         },
         "group": "video"
+      },
+      "addModel3d": {
+        "fields": {
+          "height": {
+            "type": "number",
+            "unit": "px"
+          },
+          "id": {
+            "type": "string"
+          },
+          "index": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer",
+            "unit": "0-based"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "src": {
+            "required": true,
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "front",
+              "left",
+              "top",
+              "threeQuarter"
+            ],
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "unit": "px"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "elements"
       },
       "addNumberInput": {
         "fields": {
@@ -3767,6 +3832,77 @@
           }
         },
         "group": "document"
+      },
+      "addStageItem": {
+        "fields": {
+          "asset": {
+            "type": "string"
+          },
+          "dx": {
+            "maximum": 1000000,
+            "minimum": -1000000,
+            "required": true,
+            "type": "number",
+            "unit": "px"
+          },
+          "h": {
+            "maximum": 50000,
+            "type": "number",
+            "unit": "px"
+          },
+          "id": {
+            "type": "string"
+          },
+          "layer": {
+            "enum": [
+              "far",
+              "mid",
+              "near",
+              "front"
+            ],
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "role": {
+            "enum": [
+              "coin",
+              "block",
+              "hazard",
+              "step",
+              "gap",
+              "prop"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "stop": {
+            "required": true,
+            "type": "string"
+          },
+          "w": {
+            "maximum": 50000,
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "maximum": 50000,
+            "minimum": -50000,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "stage"
       },
       "addTable": {
         "fields": {
@@ -4444,6 +4580,27 @@
           }
         },
         "group": "document"
+      },
+      "removeStageItem": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "group": "stage"
       },
       "renameDocument": {
         "fields": {
@@ -6432,6 +6589,18 @@
                   }
                 ]
               },
+              "speed": {
+                "anyOf": [
+                  {
+                    "maximum": 4,
+                    "minimum": 0.25,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "still": {
                 "anyOf": [
                   {
@@ -6870,6 +7039,287 @@
           }
         },
         "group": "pages"
+      },
+      "setStage": {
+        "fields": {
+          "field": {
+            "type": "object"
+          },
+          "ground": {
+            "maximum": 0.95,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "hero": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "strip",
+                  "model",
+                  "road"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "src": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "string"
+          }
+        },
+        "group": "stage"
+      },
+      "setStageItem": {
+        "fields": {
+          "asset": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dx": {
+            "maximum": 1000000,
+            "minimum": -1000000,
+            "type": "number",
+            "unit": "px"
+          },
+          "h": {
+            "anyOf": [
+              {
+                "maximum": 50000,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "layer": {
+            "anyOf": [
+              {
+                "enum": [
+                  "far",
+                  "mid",
+                  "near",
+                  "front"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "role": {
+            "enum": [
+              "coin",
+              "block",
+              "hazard",
+              "step",
+              "gap",
+              "prop"
+            ],
+            "type": "string"
+          },
+          "stop": {
+            "type": "string"
+          },
+          "w": {
+            "anyOf": [
+              {
+                "maximum": 50000,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "maximum": 50000,
+                "minimum": -50000,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
+          }
+        },
+        "group": "stage"
+      },
+      "setStageStop": {
+        "fields": {
+          "bend": {
+            "anyOf": [
+              {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "fraction"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "maximum": 6000,
+                "minimum": 300,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "ms"
+          },
+          "ease": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gap": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "px"
+          },
+          "motion": {
+            "anyOf": [
+              {
+                "enum": [
+                  "straight",
+                  "spin",
+                  "bounce",
+                  "burst"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "pose": {
+            "anyOf": [
+              {
+                "properties": {
+                  "rx": {
+                    "maximum": 3600,
+                    "minimum": -3600,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "ry": {
+                    "maximum": 3600,
+                    "minimum": -3600,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "rz": {
+                    "maximum": 3600,
+                    "minimum": -3600,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "size": {
+                    "maximum": 50000,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "x": {
+                    "maximum": 50000,
+                    "minimum": -50000,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "y": {
+                    "maximum": 50000,
+                    "minimum": -50000,
+                    "required": true,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stop": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "stage"
       },
       "setTableCell": {
         "fields": {
@@ -25085,6 +25535,7 @@
     "music_deviations",
     "music_missing",
     "native_host_failed",
+    "newer_minor",
     "no_captions",
     "not_marked_saved",
     "op_no_change",
@@ -25100,10 +25551,13 @@
     "scaled_down",
     "silent_render",
     "sound_skipped",
+    "stale_kept_value",
+    "stored_value_kept",
     "svg_import",
     "temporary_install",
     "theme_colors_flattened",
     "unresolved_placeholder",
+    "value_reset",
     "video_fallback"
   ]
 }

@@ -12,6 +12,7 @@
   import { pageHeight, showOrder, stepShown } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
+  import { pageShot } from '../../stage/shot'
   import { toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
@@ -334,7 +335,13 @@
           <!-- a picture of the next slide (with the typed values): its inputs take no typing -->
           <div class="next-frame" inert style:width="260px" style:height="{height * scale}px">
             <div style:transform="scale({scale})" style:transform-origin="top left">
-              <PageRenderer page={next} width={show.doc.width} {height} number={nextIndex + 1} />
+              <PageRenderer
+                page={next}
+                width={show.doc.width}
+                {height}
+                number={nextIndex + 1}
+                stage={pageShot(show.doc, next, 'still')}
+              />
             </div>
           </div>
         {:else}
@@ -398,6 +405,7 @@
           height={pageHeight(show.doc, p)}
           targetWidth={96}
           number={i + 1}
+          stage={pageShot(show.doc, p, 'still', true)}
         />
       </button>
     {/each}

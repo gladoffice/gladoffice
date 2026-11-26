@@ -7,6 +7,7 @@ import type { Editor } from '@tiptap/core'
 import type { HeaderFooter, HfImage, SectionInfo, SectionSettings } from '@gladoffice/docx-engine'
 import {
   anchorElement,
+  breakLineAnchor,
   lineStartAnchor,
   nextLineAnchor,
   type LineAnchor,
@@ -490,7 +491,11 @@ export function buildPrintPageGaps(
       const held = blockIndex.containing(y, (bb) => !!bb.el)
       if (!held?.el || held.el.querySelector('tr')) return -1
       const cut = y - held.top - (held.spaceBeforePx ?? 0)
-      if (nextLineAnchor(held.el, cut, factor, lineRectsOf)) return -1
+      if (
+        breakLineAnchor(held.el, cut, factor) ||
+        nextLineAnchor(held.el, cut, factor, lineRectsOf)
+      )
+        return -1
       const k = blocks.indexOf(held)
       const next = blocks.findIndex((bb, j) => j > k && !!bb.el)
       return next >= 0 && blocks[next].top - y < NEXT_BLOCK_SLACK_PX ? next : -1
@@ -555,6 +560,7 @@ export function buildPrintPageGaps(
       const elTop = b.el.getBoundingClientRect().top
       let matched = false
       let cutRow: Element | null = null
+      let cutRowOff = 0
       for (const tr of Array.from(b.el.querySelectorAll('tr')).filter(
         (r) => !r.closest('.doc-nested-table') && !r.classList.contains('page-repeat-header'),
       )) {
@@ -562,7 +568,10 @@ export function buildPrintPageGaps(
         const gapsAbove = gapRects.reduce((s, g) => (g.top <= trTop ? s + g.height : s), 0)
         const off = (trTop - elTop - gapsAbove) / factor
         // last real row starting at/above the cut = the row the cut falls inside
-        if (!tr.classList.contains('page-gap') && off <= cutOff + 0.5) cutRow = tr
+        if (!tr.classList.contains('page-gap') && off <= cutOff + 0.5) {
+          cutRow = tr
+          cutRowOff = off
+        }
         if (Math.abs(off - cutOff) < 1.5) {
           matched = true
           try {
@@ -648,7 +657,16 @@ export function buildPrintPageGaps(
       if (!matched) {
         // in-row cut point (page break between a cell's lines): anchor at the first line after it
         const anchor = nextLineAnchor(b.el, cutOff, factor, lineRectsOf)
-        if (anchor == null) return
+        if (anchor == null) {
+          // no line starts below the cut in this row (blank row bottom, a picture the
+          // cut crosses): mark the page turn at its Y so the page still gets its frame
+          overlayCutAnchors.push(
+            cutRow
+              ? { node: cutRow, charOffset: 0, dy: cutOff - cutRowOff }
+              : { node: b.el, charOffset: 0, dy: cutOff },
+          )
+          return
+        }
         // anchors inside the read-only nested-table NodeView have no distinct PM
         // position (posAtDOM collapses them all to the node start): overlay markers
         if (anchorElement(anchor)?.closest('.doc-nested-table')) {
@@ -684,14 +702,18 @@ export function buildPrintPageGaps(
       }
       return
     }
+    // the text a page break opens (its ink top can sit below its line's taller runs);
     // fallback: font-load reflow can leave lineStartAnchor's exact-offset match
     // just outside tolerance; the first line after the cut still gets the gap
     const anchor =
+      breakLineAnchor(b.el, cutOff, factor) ??
       lineStartAnchor(b.el, cutOff, factor, lineRectsOf) ??
       nextLineAnchor(b.el, cutOff, factor, lineRectsOf)
     const pos = anchor ? posFromAnchor(editor.view, anchor) : undefined
     if (pos == null) {
-      console.warn('[pagination] no line anchor at page boundary', slice.start)
+      // no line starts at or below the cut (the tail of a last empty paragraph, a
+      // picture the cut crosses): mark the page turn at its Y, like an in-row cut
+      overlayCutAnchors.push({ node: b.el, charOffset: 0, dy: cutOff })
       return
     }
     // fold the block's offset from the paper edge (page margin + indent) into negative margins so the gap spans exactly the paper width

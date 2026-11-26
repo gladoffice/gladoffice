@@ -218,6 +218,46 @@ and resend. MCP `*_apply` tools take `mode: "strict" | "best-effort"`, and the o
 `set_cell`) or an alias is accepted; the answer lists it in `detail.aliased` with the
 canonical name.
 
+### Formula engine limits (`sheet read`, `sheet apply`)
+
+`sheet read` (for a formula with no stored result), `convert --to csv` and `sheet apply`
+(for the formulas it writes, and to refresh the stored results of the others) calculate
+with a small local engine, IronCalc 0.7.1. It does not implement everything Excel does. A
+`.gladsheet` stores no results, so the engine calculates every formula in it. Excel and the
+GladOffice Sheets editor use their own engines, and the editor computes most of the cases
+below, so the same file shows the right result there (the file is marked to recalculate on
+open).
+
+| Case | What the engine answers |
+| ---- | ---------------------------- |
+| A 3D reference as an argument, `=SUM(Sheet1:Sheet3!B2)` | `#VALUE!` |
+| `OFFSET` with a negative height or width, `=SUM(OFFSET(B5,0,0,-2,1))` | `#VALUE!` |
+| `INDIRECT` of a defined name, `=SUM(INDIRECT("Sales"))` (an address text such as `"Sheet1!A1:A9"` works) | `#REF!` |
+| `TEXT` and the date functions in a workbook that uses the 1904 date system | dates in the 1900 system (`TEXT(17816.6,"d-m-y")` is `10-10-48`, Excel shows `11-10-52`) |
+| A reference to another workbook whose sheet name needs quotes, `='[1]Price list'!A1` | `#REF!`; the values the file keeps for that workbook are not used, so `IFERROR(…,0)` and `IF(ISERROR(…),0,…)` over it answer their error branch |
+| `AGGREGATE`, `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD` | not implemented: `#NAME?` |
+
+`sheet apply` replaces a result the file stores only with one the engine computes. A
+formula the batch did not write keeps the result Excel stored when the engine answers an
+error for it (`#VALUE!`, `#REF!`, `#NAME?`, …) or when it is one of the cases above that
+answer without an error (a 3D reference, another workbook, any formula of a 1904
+workbook, and the locale-bound `DOLLAR` and `NUMBERSTRING`); the
+`stored_value_kept` warning lists those cells with the reason. `OFFSET` and `INDIRECT`
+are caught only through their error, so `IFERROR(OFFSET(…),0)` still stores 0. When the batch changed
+cells such a formula reads, the kept result may be out of date: it is still kept, and the
+`stale_kept_value` warning lists it; Excel and GladOffice recalculate it on open. A
+formula the engine cannot calculate that has no stored result (or stores an error) is
+written without one when the batch changed cells it reads, and listed in the
+`formulas_not_cached` warning; a formula the batch
+writes is never stored as `#NAME?`. `sheet read` shows the engine's answer only for a
+formula with no stored result.
+
+The Sheets editor computes these itself, except the `FORECAST.ETS` functions, the `CUBE`
+functions, `WEBSERVICE`, `RTD` and references to another workbook, which depend on an
+outside source or an undocumented fit: for them it shows the result stored in the file. The
+gaps are in IronCalc itself; this table shrinks when the CLI moves to an IronCalc release
+that has the fixes.
+
 ### Music (`.gladmusic`)
 
 `.gladmusic` is the GladOffice music editor's score: sections of bars, notes
@@ -289,11 +329,18 @@ undoable step per batch.
 ### Designs (`.glad`)
 
 `.glad` is the project the GladOffice Design, Website & App, Slides and Video
-editors save: a ZIP package around one JSON document (the format: `docs/format/glad.md`). The same
+editors save: a ZIP package (schema 6) with `document.json`, a JSON file per page under `pages/`
+and the media under `media/` (the format: `docs/format/glad.md`). The same
 package can be a folder of its entries, the form to keep in git: every design command, `info`,
 `render`, `convert`, `export` and the `design_*` tools take a `.glad` folder where they take a
 `.glad` file and write a folder back as a folder (only its changed files); `design unpack` and
-`design pack` turn one form into the other. `design apply` takes a JSON array of ops, run in order on one
+`design pack` turn one form into the other. An element of a type this version does not
+know is kept as it is and reported by `design check` as an `unknown_element` warning. A file
+from a newer GladOffice of the same major (a higher `minor`) opens with the fields this
+version does not know left out, with a `newer_minor` warning, and is never written back in place: `apply`, `apply-template` and
+`write` refuse (`unsupported`) unless `--out` names another path. A malformed value the reader
+reset is a `value_reset` warning (`design check` lists each with its file and path). The
+document's name is its own field, never the file's or folder's name. `design apply` takes a JSON array of ops, run in order on one
 copy of the document (strict by default: one rejected op writes nothing; `--mode best-effort`):
 
 | Op              | Fields                                                                                                                                |

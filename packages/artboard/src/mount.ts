@@ -29,6 +29,7 @@ import { isGladPackage } from '@gladoffice/platform/zip-head'
 import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
 import type { GladMediaCache } from './export/glad-package'
+import type { GladReadNotes } from './export/glad-files'
 import { locale, setLang, t } from './i18n'
 import { htmlLang } from '@gladoffice/i18n'
 import { exportSettingsFor } from '@gladoffice/platform/export-settings'
@@ -37,7 +38,14 @@ import type { ArtboardDocument, AudioClip, DocKind } from './types'
 import { templateApplied, templateMusic } from './utils/template-sound'
 import { startTemplateMusic } from './components/template-taken'
 import { templateMusicReady } from './components/template-music-wait.svelte'
-import { createDocument, docFromTemplate, UNTITLED_DESIGN } from './utils/factory'
+import {
+  createDocument,
+  docFromTemplate,
+  gladofficeFileName,
+  UNTITLED_DESIGN,
+} from './utils/factory'
+import { firstPageTitle } from './utils/first-title'
+export { gladofficeFileName }
 import { pageHeight } from './utils/pages'
 import { resolveKind } from './export/html/kind'
 import {
@@ -183,8 +191,10 @@ export interface ArtboardEditorContext extends EditorContext {
    * hidden without it
    */
   pickLibraryModel?: () => Promise<{ name: string; bytes: Uint8Array } | null>
-  /** When `file` and `template` are absent: size, name and kind of the blank design */
-  /** a new blank's size, name and kind, and the style it starts in (editors.md, Start blank in a style) */
+  /**
+   * a new blank's size, name and kind, and the style it starts in (editors.md, Start blank in
+   * a style); with `template`, only its name, the shell's "Untitled …" of the template's kind
+   */
   blank?: { width: number; height: number; name?: string; kind?: DocKind; style?: string }
 }
 
@@ -199,12 +209,6 @@ export interface ArtboardEditorHandle extends EditorHandle {
 const DEFAULT_BLANK: NonNullable<ArtboardEditorContext['blank']> = { width: 1080, height: 1080 }
 
 let active: { dispose: () => void } | null = null
-
-/** File name for a design title: the `.glad` extension is added once. */
-export function gladofficeFileName(title: string): string {
-  const cleaned = title.replace(/[/\\?%*:|"<>]/g, '').trim() || UNTITLED_DESIGN
-  return /\.glad$/i.test(cleaned) ? cleaned : `${cleaned}.glad`
-}
 
 /** a plain copy of the store's document (no state proxies) */
 const plain = (doc: ArtboardDocument): ArtboardDocument => JSON.parse(JSON.stringify(doc))
@@ -438,7 +442,11 @@ async function openDesign(
 ): Promise<{ doc: ArtboardDocument; music?: AudioClip[] }> {
   if (context.file) {
     const { readGlad } = await import('./export/glad-package')
-    const doc = await readGlad(context.file.bytes)
+    // no `resets` in the notes: naming them clones the document (design.md, Forward safety)
+    const notes: GladReadNotes = { ignored: [] }
+    const doc = await readGlad(context.file.bytes, notes)
+    // a newer minor's file opens read-only: the shell makes its first save a Save As
+    if (notes.newer) context.onImportReport?.({ compat: [], items: [], newer: notes.newer })
     // the file's own fonts, before anything draws (docs/spec/font-embedding.md, 5)
     await adoptFileFonts(doc)
     // a file saved before decoration kinds existed gets the sure ones
@@ -452,11 +460,12 @@ async function openDesign(
       context.template,
       context.templateLang ?? context.lang,
     )
+    const doc = docFromTemplate(await inlineTemplateImages(template, fetch, missingPictures))
+    // the shell's "Untitled …" of its kind, never the template's name (shell.md, Names never
+    // come from a template)
+    doc.name = context.blank?.name ?? UNTITLED_DESIGN
     // a video template's library music is rendered once the editor is up (video.md, 1)
-    return {
-      doc: docFromTemplate(await inlineTemplateImages(template, fetch, missingPictures)),
-      music: templateMusic(template),
-    }
+    return { doc, music: templateMusic(template) }
   }
   const blank = context.blank ?? DEFAULT_BLANK
   const doc = createDocument(blank)
@@ -495,8 +504,7 @@ export async function mountEditor(
   await documentFontsLoaded(doc)
 
   active?.dispose()
-  editor.untitledName =
-    (!context.file && !context.template && context.blank?.name) || UNTITLED_DESIGN
+  editor.untitledName = (!context.file && context.blank?.name) || UNTITLED_DESIGN
 
   // report the title and the unsaved state when they change (the editor reports often)
   // a PowerPoint file saves as PowerPoint, onto the file it came from (spec: Saving)
@@ -555,14 +563,17 @@ export async function mountEditor(
       ? (library, options) => context.openLibrary?.(library, options)
       : undefined,
     onCreateDocument: context.openNew
-      ? async (copy) =>
-          context.openNew?.({
-            id: crypto.randomUUID(),
-            name: gladofficeFileName(copy.name),
-            bytes: await (await import('./export/glad-package')).writeGlad(copy),
-            mimeType: GLADOFFICE_MIME,
-            lastModified: Date.now(),
-          })
+      ? async (copy, options) =>
+          context.openNew?.(
+            {
+              id: crypto.randomUUID(),
+              name: gladofficeFileName(copy.name),
+              bytes: await (await import('./export/glad-package')).writeGlad(copy),
+              mimeType: GLADOFFICE_MIME,
+              lastModified: Date.now(),
+            },
+            options?.untitled ? { untitled: true } : undefined,
+          )
       : undefined,
     askAi: context.askAi,
     toPptx,
@@ -585,11 +596,12 @@ export async function mountEditor(
           })
       : undefined,
     storage: context.platform?.settings,
+    desktop: context.platform?.app === 'desktop',
     onTitle: (title) => {
       // a PowerPoint file keeps its extension in the tab, like every opened file
       if (pptx) title = `${title}${/\.\w+$/.exec(fileName ?? '')?.[0] ?? '.pptx'}`
       if (title === lastTitle) return
-      // an untitled document that took a name (a template taken in place) has a real one now
+      // an untitled document the user named in the editor has a real name now
       if (lastTitle === editor.untitledName) context.onTitle(title, true)
       else context.onTitle(title)
       lastTitle = title
@@ -689,6 +701,10 @@ export async function mountEditor(
         (await import('./fonts/embedding')).setFontEmbedSetting(editor, options.fonts)
       const captured = editor.doc.updatedAt
       const background = !!options?.background
+      // a user save brings page 1's title, which the shell suggests while the document is
+      // untitled (docs/spec/shell.md, First save suggests the first page's title)
+      const titled =
+        background || options?.agent ? {} : { firstTitle: firstPageTitle(editor.documentNow) }
       if (source) {
         // with the slides, also while Slide Master view is open
         const { bytes, skipped } = await savePptx!(plain(editor.documentNow))
@@ -719,7 +735,14 @@ export async function mountEditor(
         const name = options?.format ? `${stem}.${options.format}` : fileName!
         // a .pptx never holds a VBA project
         const kept = format === 'pptx' ? await macroFree(bytes) : bytes
-        return { id: fileId, name, bytes: kept, mimeType: pptxType(name), lastModified: Date.now() }
+        return {
+          id: fileId,
+          name,
+          bytes: kept,
+          mimeType: pptxType(name),
+          lastModified: Date.now(),
+          ...titled,
+        }
       }
       const bytes = await gladBytes(editor.documentNow)
       settle(captured, background)
@@ -729,6 +752,7 @@ export async function mountEditor(
         bytes,
         mimeType: GLADOFFICE_MIME,
         lastModified: Date.now(),
+        ...titled,
       }
     },
     saveFormats() {

@@ -130,6 +130,18 @@ export const versionHistory =
   /\/apps\/web\/src\/(?:versions\/(?:store|actions)\.ts|components\/VersionHistoryDialog\.svelte)(?:\?|$)/
 
 /**
+ * The light field's editing parts (docs/spec/editors/design-objects.md, Light fields): the
+ * toolbar's popover, its presets and the page-sized field the Elements panel inserts, as ONE
+ * lazy chunk, `lightfield-edit`, loaded when a light field is selected or inserted; in no
+ * first open. Without this the presets, which both the popover and the insert load, would be
+ * a chunk of their own beside each of them: three requests instead of one. Only these three
+ * modules: what they import (the toolbar's slider and popover, the field's numbers) stays
+ * where it is.
+ */
+export const lightfieldEdit =
+  /\/packages\/artboard\/src\/lightfield\/(?:LightFieldControls\.svelte|presets\.ts|insert\.ts)(?:\?|$)/
+
+/**
  * Inspect document (docs/spec/office-hidden-data.md, Editors): the shell's dialog and the
  * hidden-data core as ONE lazy chunk, `hidden-data`, loaded by the first File › Inspect
  * document…; in no first open and not in the shell's initial JavaScript. Without this the core

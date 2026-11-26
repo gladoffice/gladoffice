@@ -2304,6 +2304,8 @@ export interface ParsedDoc {
   comments: CommentInfo[]
   /** footnotes from word/footnotes.xml (separators excluded), file order */
   footnotes: NoteInfo[]
+  /** the footnote separator paragraph's style and direct spacing (its line sits above the notes) */
+  footnoteSeparator?: { styleId?: string; spacing?: NoteInfo['spacing'] }
   /** endnotes from word/endnotes.xml (separators excluded), file order */
   endnotes: NoteInfo[]
   /** effective document-wide footnote properties (settings.xml overlaid by the final sectPr) */
@@ -2369,6 +2371,8 @@ export interface ParsedDoc {
   adjustLineHeightInTable?: boolean
   /** settings.xml w:compat <w:doNotUseIndentAsNumberingTabStop/> — the tab after a list marker runs to the next tab stop, never to the hanging indent */
   indentNotNumberingTabStop?: boolean
+  /** settings.xml w:compat <w:splitPgBreakAndParaMark/> — the paragraph mark after a trailing page break moves to the next page */
+  splitPgBreakAndParaMark?: boolean
   /** settings.xml w:defaultTabStop in twips (absent = Word's 720); 0 = zero-width default tabs */
   defaultTabStopTwips?: number
   /** first-page header/footer parts (w:type="first"), null when absent */

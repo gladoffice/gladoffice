@@ -7,7 +7,6 @@
 // first (apps/web/src/artboard-island.ts; docs/spec/architecture.md, Artboard capabilities).
 import type { agentPanelErrorKey } from '@gladoffice/ai-web/agent-panel'
 import type { EditorContext } from '@gladoffice/platform'
-import { FEATURE_3D } from '@gladoffice/platform/features'
 import type { SemanticRequest } from './export/semantic'
 import { pptx, templates } from './host/capabilities'
 import { loadPicture, officeRepaired, toPptx, withStills } from './export/pptx-file'
@@ -31,18 +30,16 @@ export async function mountEditor(
     canConvertFromPptx: async (to) =>
       (await import('@gladoffice/office-convert')).available('pptx', to),
     convertFromPptx: (bytes, to, options) => convertPresentation(bytes, 'pptx', to, options),
-    // the 3D editor's model library over the editor, in its theme (scene3d-embed.md); none
-    // with the 3D switch off (scene3d.md, Feature switch)
-    pickLibraryModel: FEATURE_3D
-      ? () =>
-          import('./mount').then(({ pickFromLibrary }) =>
-            pickFromLibrary({
-              lang: context.lang,
-              target: container.querySelector<HTMLElement>('.gladoffice-artboard') ?? container,
-              accent: 'var(--color-brand-600)',
-            }),
-          )
-      : undefined,
+    // the 3D editor's model library over the editor, in its theme (scene3d-embed.md); also
+    // with the 3D switch off, for the 3D model element and the 3D object (slides-stage.md, 3.2)
+    pickLibraryModel: () =>
+      import('./mount').then(({ pickFromLibrary }) =>
+        pickFromLibrary({
+          lang: context.lang,
+          target: container.querySelector<HTMLElement>('.gladoffice-artboard') ?? container,
+          accent: 'var(--color-brand-600)',
+        }),
+      ),
   })
 }
 

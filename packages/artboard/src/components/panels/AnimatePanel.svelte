@@ -1,13 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
-  import { ArrowDown, ArrowUp, Play, Plus, Trash2 } from 'lucide'
+  import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Play, Plus, Trash2 } from 'lucide'
   import { ANIMATION_CSS } from '../../animation/keyframes'
   import { isVideo } from '../../video/model'
   import {
     CATEGORY_TRIGGERS,
     camerasFor,
-    effectLabelKey,
     effectRow,
     effectsFor,
     motionCategory,
@@ -26,6 +25,8 @@
     setEffects,
     type AnimationKind,
   } from '../../animation/effects'
+  import { stepName } from '../../animation/step-name'
+  import { isTurn, setTurnParam } from '../../animation/turn3d'
   import type { ParamValue } from '../../animation/registry'
   import { buildTimeline, listedSteps, moveStep, pageContext } from '../../animation/timeline'
   import { withSimulatedScroll } from '../../animation/scroll'
@@ -60,7 +61,6 @@
   // the picker, the parameters and the previews load when the panel first shows
   const motionUi = import('./motion')
 
-  const effectLabel = (effect: AnimationEffect) => t(effectLabelKey(effect))
   const KIND_LABEL: Record<AnimationKind, string> = {
     entrance: 'Entrance',
     emphasis: 'Emphasis',
@@ -81,11 +81,10 @@
     return t('Shape')
   }
   /** an effect as the lists show it: its kind and its name */
-  const effectName = (effect: AnimationEffect) =>
-    t('{kind}: {effect}', {
-      kind: t(KIND_LABEL[animationKind(effect)]),
-      effect: effectLabel(effect),
-    })
+  function effectName(step: Pick<ElementAnimation, 'effect' | 'params'>) {
+    const { kind, label } = stepName(step)
+    return t('{kind}: {effect}', { kind: t(KIND_LABEL[kind]), effect: t(label) })
+  }
 
   // ── scope: what the document is for (its template's category, else its kind)
   const templates = (() => {
@@ -134,6 +133,7 @@
   const list = $derived(ids.length ? effectsOf(findElement(page, ids[0]) ?? {}) : [])
   let current = $state(0)
   let adding = $state(false)
+  let changing = $state(false)
   let trigger = $state<Trigger>('auto')
   const at = $derived(Math.min(current, Math.max(0, list.length - 1)))
   const anim = $derived(list[at] as ElementAnimation | undefined)
@@ -144,6 +144,14 @@
     void selected
     current = 0
     adding = false
+    changing = false
+  })
+  const editedEffect = $derived(anim?.effect)
+  $effect(() => {
+    void at
+    void editedEffect
+    void adding
+    changing = false
   })
   // the picker lists the edited effect's trigger
   $effect(() => {
@@ -157,7 +165,11 @@
       : []),
   ])
   const listTrigger = $derived(offered.includes(trigger) ? trigger : (offered[0] ?? 'auto'))
-  const rows = $derived(effectsFor({ category, trigger: listTrigger, types }))
+  const rows = $derived(
+    effectsFor({ category, trigger: listTrigger, types }).filter(
+      (r) => r.id !== 'keyframes' || (!adding && editedEffect === 'keyframes'),
+    ),
+  )
 
   /** change the effects of every selected element */
   const editEffects = (fn: (effects: ElementAnimation[], el: CanvasElement) => void) =>
@@ -168,6 +180,7 @@
     })
 
   const pick = (picked: CatalogueRow, path?: string) => {
+    changing = false
     const effect = picked.id as AnimationEffect
     const fresh = (order: number) => freshEffect(effect, order, listTrigger, path)
     if (adding || !list.length) {
@@ -209,6 +222,7 @@
       else e.sound = sound
     })
   const remove = (i: number) => {
+    changing = false
     editEffects((effects) => effects.splice(i, 1))
     current = Math.max(0, i - 1)
   }
@@ -222,6 +236,16 @@
     editEffects((effects) => {
       const e = effects[at]
       if (!e) return
+      if (editedEffect === 'keyframes' || e.effect === 'keyframes') {
+        if (
+          e.effect === editedEffect &&
+          isTurn(e.params?.kf) &&
+          (key === 'turn' || key === 'depth' || key === 'hinge')
+        ) {
+          e.params = setTurnParam(e.params, key, value)
+        }
+        return
+      }
       const params = { ...e.params }
       if (value === undefined) delete params[key]
       else params[key] = value
@@ -255,7 +279,9 @@
   {@html trustedHtml(`<style>${ANIMATION_CSS}</style>`)}
 </svelte:head>
 
-{#if ids.length}
+{#if types.includes('unknown')}
+  <p>{t('Needs a newer GladOffice')}</p>
+{:else if ids.length}
   <div class="animate-selection" data-animate-selection>
     {#if list.length}
       <!-- the element's effects in play order on it; the highlighted one is edited below -->
@@ -272,7 +298,7 @@
               }}
               class="effect-name"
             >
-              <span class="step-number">{i + 1}.</span>{effectName(a.effect)}
+              <span class="step-number">{i + 1}.</span>{effectName(a)}
             </button>
             <button
               type="button"
@@ -304,29 +330,15 @@
 
     {#if category === 'print' && !list.length}
       <PrintNote onShowAnyway={() => (anyway = true)} />
-    {:else}
-      {#if offered.length > 1}
-        <div class="stack" data-trigger>
-          <span class="stack-label">{t('Starts')}</span>
-          <Segmented
-            value={listTrigger}
-            onChange={setTrigger}
-            options={offered.map((v) => ({ value: v, label: t(triggerLabel(v, category)) }))}
-          />
-        </div>
-      {/if}
-
-      {#await motionUi then m}
-        <m.MotionPicker
-          mode="effect"
-          {rows}
-          value={adding ? undefined : anim?.effect}
-          path={adding ? undefined : anim?.path}
-          paths={PATHS}
-          sample={(r, path) => m.effectSample(r, undefined, path ? samplePath(path) : undefined)}
-          onPick={pick}
+    {:else if offered.length > 1}
+      <div class="stack" data-trigger>
+        <span class="stack-label">{t('Starts')}</span>
+        <Segmented
+          value={listTrigger}
+          onChange={setTrigger}
+          options={offered.map((v) => ({ value: v, label: t(triggerLabel(v, category)) }))}
         />
-      {/await}
+      </div>
     {/if}
 
     {#if anim && !adding}
@@ -359,9 +371,33 @@
         onParam={setParam}
         onPreview={() => preview(ids, anim)}
       />
-    {:else if adding}
+      <button
+        type="button"
+        data-change-effect
+        aria-expanded={changing}
+        onclick={() => (changing = !changing)}
+        class="add-animation change-effect"
+      >
+        <Icon icon={changing ? ChevronDown : ChevronRight} size={13} />
+        {t('Change effect')}
+      </button>
+    {/if}
+    {#if (category !== 'print' || list.length) && (!anim || adding || changing)}
+      {#await motionUi then m}
+        <m.MotionPicker
+          mode="effect"
+          {rows}
+          value={adding ? undefined : anim?.effect}
+          path={adding ? undefined : anim?.path}
+          paths={PATHS}
+          sample={(r, path) => m.effectSample(r, undefined, path ? samplePath(path) : undefined)}
+          onPick={pick}
+        />
+      {/await}
+    {/if}
+    {#if adding}
       <p class="hint">{t('Pick the effect to add.')}</p>
-    {:else if category !== 'print'}
+    {:else if !anim && category !== 'print'}
       <p class="hint">{t('Pick an effect to animate the selection.')}</p>
     {/if}
   </div>
@@ -379,7 +415,7 @@
         {#if steps.length > 0}
           <button
             type="button"
-            onclick={() => previewOnCanvas(withSimulatedScroll(timeline, editor.doc.height))}
+            onclick={() => previewOnCanvas(withSimulatedScroll(timeline, editor.doc.height), true)}
             class="preview-page"
           >
             <Icon icon={Play} size={12} />
@@ -395,12 +431,13 @@
         <ol class="effects">
           {#each steps as s, i (`${s.id}:${s.index ?? 0}`)}
             {@const el = findElement(page, s.id)}
+            {@const step = el && effectsOf(el)[s.index ?? 0]}
             <li class="step">
               <button type="button" onclick={() => editor.select([s.id])} class="step-name">
                 <!-- inline: spaces between these would show -->
                 <span class="step-number">{i + 1}.</span>{el ? label(el) : s.id}<span
                   class="step-effect"
-                  >· {effectName(s.effect)}{s.click ? ` · ${t('On click')}` : ''}</span
+                  >· {effectName(step ?? s)}{s.click ? ` · ${t('On click')}` : ''}</span
                 >
               </button>
               <button
@@ -549,6 +586,11 @@
     padding-inline: 0.75rem;
     padding-block: 0.375rem;
     font-weight: 600;
+  }
+
+  .change-effect {
+    color: var(--color-ink-500);
+    font-weight: 500;
   }
 
   .page-motion :global(.none-choice) {

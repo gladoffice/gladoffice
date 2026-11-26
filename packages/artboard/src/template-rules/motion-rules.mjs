@@ -70,6 +70,8 @@ const KEYFRAME_LIMITS = {
   // custom-motion-extras.md, 12.5
   rx: [-3600, 3600],
   ry: [-3600, 3600],
+  // the depth the turn is drawn in (custom-motion-extras.md, 12.5)
+  perspective: [200, 20000],
   sx: [0, 100],
   sy: [0, 100],
   // an element's own grade (docs/spec/motion/film-post.md, 11.4)

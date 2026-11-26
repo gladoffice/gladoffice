@@ -58,7 +58,7 @@ import { DESIGN_RULES } from './design-rules'
 import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
 import { fitScriptFonts } from './script-fonts'
-import { locate, type OpContext, type ResolvedAudio } from './op-common'
+import { imageTarget, locate, type OpContext, type ResolvedAudio } from './op-common'
 import { designCheck, templatePictures } from './design-check'
 import { pageTexts } from './design-review'
 import { critiqueDesign, estimateLayouter } from './critic'
@@ -131,11 +131,8 @@ export interface ArtboardSurfaceOptions {
    * a music library piece rendered to audio for a video's addAudioClip (docs/spec/video.md,
    * 6); replaced in tests. Default: the library and synthesizer the background music picker uses.
    */
-  piece?: (id: string) => Promise<ResolvedAudio>
+  piece?: (id: string, score?: string) => Promise<ResolvedAudio>
 }
-
-/** a library piece rendered as the background music picker renders it, loaded on use */
-const renderPiece = (id: string) => import('./video-audio').then((m) => m.libraryPieceAudio(id))
 
 /** the export_video formats and the Export dialog's choices (docs/spec/video.md, 6) */
 const EXPORT_FORMATS = ['mp4', 'webm', 'gif', 'hyperframes'] as const
@@ -480,7 +477,7 @@ export function createArtboardAgentSurface(
   const library = options.templates
   const decider = options.decide ?? userDecider
   const marks = options.annotate ?? annotations
-  const piece = options.piece ?? renderPiece
+  const piece = options.piece
   const runs = new Map<string, RunSteps>()
   /** the document a review round may put back, by run (design_check snapshot and restore) */
   const snapshots = new Map<string, ArtboardDocument>()
@@ -811,10 +808,9 @@ export function createArtboardAgentSurface(
             : 8
           let frame: { page: Page; el: ImageElement } | undefined
           if (input.id !== undefined) {
-            const hit = locate(doc, String(input.id))
-            if (!hit || hit.el.type !== 'image')
-              return rejected({ error: `no image element "${String(input.id)}"` }, 'Rejected')
-            frame = { page: hit.page, el: hit.el }
+            const hit = imageTarget(doc, String(input.id))
+            if (typeof hit === 'string') return rejected({ error: hit }, 'Rejected')
+            frame = hit
           }
           if (!query && !frame) return rejected({ error: 'give query or id' }, 'Rejected')
           const exclude = picturesShown(doc)
@@ -849,9 +845,8 @@ export function createArtboardAgentSurface(
             return rejected({ error: 'The picture library is not available here.' }, 'Unavailable')
           const id = String(input.id ?? '')
           const name = String(input.name ?? '')
-          const target = locate(store.documentNow, id)
-          if (!target || target.el.type !== 'image')
-            return rejected({ error: `no image element "${id}"` }, 'Rejected')
+          const target = imageTarget(store.documentNow, id)
+          if (typeof target === 'string') return rejected({ error: target }, 'Rejected')
           const stopped = () =>
             rejected({ applied: false, error: 'the run was stopped: nothing changed' }, 'Stopped')
           const [found] = await lib.search(name, { n: 1 })
@@ -875,8 +870,8 @@ export function createArtboardAgentSurface(
           }
           // a Stop while the picture loaded, or the frame gone meanwhile: nothing to replace
           if (run.signal.aborted) return stopped()
-          if (locate(store.documentNow, id)?.el.type !== 'image')
-            return rejected({ error: `no image element "${id}"` }, 'Rejected')
+          const current = imageTarget(store.documentNow, id)
+          if (typeof current === 'string') return rejected({ error: current }, 'Rejected')
           const next = produce(store.doc, (draft) => {
             const el = locate(draft as ArtboardDocument, id)?.el
             if (el?.type !== 'image') return
@@ -927,8 +922,8 @@ export function createArtboardAgentSurface(
               'Rejected',
             )
           const frameId = input.id === undefined ? undefined : String(input.id)
-          if (frameId !== undefined && locate(store.documentNow, frameId)?.el.type !== 'image')
-            return rejected({ error: `no image element "${frameId}"` }, 'Rejected')
+          const target = frameId === undefined ? undefined : imageTarget(store.documentNow, frameId)
+          if (typeof target === 'string') return rejected({ error: target }, 'Rejected')
           let picture: { src: string; aspect: number }
           try {
             const { svgAssetPicture } = await import('../media/svgAssets')
@@ -943,8 +938,8 @@ export function createArtboardAgentSurface(
           if (run.signal.aborted) return stopped()
           const { src, aspect } = picture
           if (frameId !== undefined) {
-            if (locate(store.documentNow, frameId)?.el.type !== 'image')
-              return rejected({ error: `no image element "${frameId}"` }, 'Rejected')
+            const current = imageTarget(store.documentNow, frameId)
+            if (typeof current === 'string') return rejected({ error: current }, 'Rejected')
             const next = produce(store.doc, (draft) => {
               const el = locate(draft as ArtboardDocument, frameId)?.el
               if (el?.type !== 'image') return
@@ -1060,7 +1055,7 @@ export function createArtboardAgentSurface(
           let context: OpContext = {}
           if (video()) {
             const { videoContext } = await import('./video-host')
-            const read = await videoContext(input.ops as unknown[], run.signal, piece)
+            const read = await videoContext(input.ops as unknown[], run, piece, store.documentNow)
             if (read === 'stopped')
               return rejected(
                 { applied: false, error: 'the run was stopped: nothing changed' },
@@ -1300,9 +1295,7 @@ export function createArtboardAgentSurface(
             // a video's library music from the template joins once rendered, as with New
             // from template (docs/spec/video.md, 1)
             const music = templateMusicFor(doc, template)
-            const next = produce(doc, (d) =>
-              takeTemplate(d as ArtboardDocument, template, store.untitledName),
-            )
+            const next = produce(doc, (d) => takeTemplate(d as ArtboardDocument, template))
             edit(run.id, () => install(next))
             videoTemplateTaken(music, { token: templateApplied(), base: store.doc })
             store.setPageIndex(0)

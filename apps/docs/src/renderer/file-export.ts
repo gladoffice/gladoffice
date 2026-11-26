@@ -20,7 +20,7 @@ import type {
 } from './file-actions'
 import { fileLifecycle } from './file-load'
 
-const SOURCE_SUFFIX = /\.(?:docx|docm|dotx|dotm|md|markdown|txt|html?|doc|odt|rtf)$/i
+const SOURCE_SUFFIX = /\.(?:docx|docm|dotx|dotm|gladdoc|md|markdown|txt|html?|doc|odt|rtf)$/i
 const fileStem = (name: string) => name.replace(SOURCE_SUFFIX, '')
 
 /** One export's owner: false once the editor closed or another document replaced this one. */

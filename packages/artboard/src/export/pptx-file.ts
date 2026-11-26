@@ -6,6 +6,8 @@
  * itself comes through the host's capability (host/capabilities.ts).
  */
 import { toBase64 } from '@gladoffice/platform/base64'
+import { drawableDocument } from '../media/unknown-appearance'
+import { t } from '../i18n'
 import { pptx } from '../host/capabilities'
 import type { ArtboardDocument } from '../types'
 
@@ -26,7 +28,9 @@ export async function toPptx(doc: ArtboardDocument) {
   ])
   const previous = pictures
   pictures = new Map()
-  const { bytes, notice } = await exportPptx(await withStills(withShaderStills(doc)), {
+  // a continuous stage: each slide's still and the transition that maps (slides-stage.md, 5)
+  const staged = doc.stage ? await (await import('../stage/pptx')).withStagePptx(doc) : doc
+  const { bytes, notice } = await exportPptx(await withStills(withShaderStills(staged)), {
     loadImage: (src) => {
       const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src)
       pictures.set(src, picture)
@@ -51,7 +55,10 @@ export async function withStills(doc: ArtboardDocument): Promise<ArtboardDocumen
   ])
   // PowerPoint has no picture filters: a filtered picture goes with them drawn in
   // (docs/spec/pptx-mapping.md, Export)
-  const filtered = await withBakedFilters(doc, bakeFilterInBrowser)
+  const filtered = await withBakedFilters(
+    drawableDocument(doc, t('Needs a newer GladOffice')),
+    bakeFilterInBrowser,
+  )
   return withArtworkStills(filtered, (still) => {
     let png = stillPngs.get(still)
     if (!png) {

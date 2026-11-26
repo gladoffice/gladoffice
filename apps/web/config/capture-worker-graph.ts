@@ -6,6 +6,9 @@ import { repoRoot } from './build-env'
 /** the modules of each worker chunk (`worker:<file>`), for the notices (static-output.ts) */
 export const workerModuleGraph: Record<string, string[]> = {}
 
+/** the chunks each worker chunk imports, statically or with `import()` (a stage runtime: none) */
+export const workerImportGraph: Record<string, string[]> = {}
+
 export function moduleProvenance(id: string): string {
   const source = id.split('\0').join('')
   if (isAbsolute(source)) return relative(repoRoot, source)
@@ -17,10 +20,11 @@ export function captureWorkerGraph(): Plugin {
     name: 'gladoffice-worker-provenance',
     generateBundle(_options, bundle) {
       for (const entry of Object.values(bundle)) {
-        if (entry.type === 'chunk')
-          workerModuleGraph[`worker:${entry.fileName}`] = Object.keys(entry.modules).map(
-            moduleProvenance,
-          )
+        if (entry.type !== 'chunk') continue
+        workerModuleGraph[`worker:${entry.fileName}`] = Object.keys(entry.modules).map(
+          moduleProvenance,
+        )
+        workerImportGraph[`worker:${entry.fileName}`] = [...entry.imports, ...entry.dynamicImports]
       }
     },
   }

@@ -11,8 +11,15 @@ import { isGladPackage } from '@gladoffice/platform/zip-head'
 import { packPackage, unpackPackage, type PackageFiles } from '@gladoffice/platform/package-folder'
 import type { ArtboardDocument } from '../types'
 import { GLADOFFICE_MIME } from './formats'
-import { documentObject, parseGladOfficeFile } from './gladoffice-file'
-import { formatGladJson } from './glad-json'
+import { documentObject, parseGladModel } from './gladoffice-file'
+import {
+  assemblePackage,
+  nestApp,
+  newNotes,
+  packageJson,
+  type GladReadNotes,
+} from './glad-files'
+import { isOpaque, isPoster, opaqueElement, type OpaqueJson } from './glad-unknown'
 import { GLAD_DOC_KINDS } from './glad-schema'
 import { docFontsOf } from './glad-fonts'
 import type { EmbedFace, FontEmbedSetting } from '@gladoffice/platform/font-embed'
@@ -47,8 +54,8 @@ const TYPE_OF = new Map(GLAD_MEDIA.map(([type, ext]) => [ext, type]))
 
 /** a whole string that is a base64 `data:` URL */
 const DATA_URL = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]*={0,2})$/
-/** a whole JSON string that is a media path */
-const MEDIA_STRING = /"(media\/[0-9a-f]{16}\.([a-z0-9]{1,10}))"/g
+/** a string that is a media path */
+const MEDIA_PATH = /^media\/[0-9a-f]{16}\.[a-z0-9]{1,10}$/
 
 async function mediaName(bytes: Uint8Array, ext: string): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as BufferSource))
@@ -57,13 +64,24 @@ async function mediaName(bytes: Uint8Array, ext: string): Promise<string> {
 }
 
 /** every string of a JSON value through `map` (keys stay), as a new value */
-function mapStrings(value: unknown, map: (text: string) => string): unknown {
+function mapStrings(
+  value: unknown,
+  map: (text: string) => string,
+  unknownElement?: (el: OpaqueJson) => void,
+): unknown {
   if (typeof value === 'string') return map(value)
-  if (Array.isArray(value)) return value.map((item) => mapStrings(item, map))
+  if (Array.isArray(value)) return value.map((item) => mapStrings(item, map, unknownElement))
   if (!value || typeof value !== 'object') return value
-  const out: Record<string, unknown> = {}
-  for (const [key, item] of Object.entries(value)) out[key] = mapStrings(item, map)
-  return out
+  if (isOpaque(value)) {
+    unknownElement?.(value)
+    const { poster } = value
+    return typeof poster === 'string' && (isPoster(poster) || MEDIA_PATH.test(poster))
+      ? { ...value, poster: map(poster) }
+      : value
+  }
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [key, mapStrings(item, map, unknownElement)]),
+  )
 }
 
 /** A `data:` URL's medium as the package holds it. */
@@ -108,7 +126,14 @@ export async function gladEntries(
     entries.set('kind', encode(doc.kind))
   const object = documentObject(doc)
   const urls = new Set<string>()
-  mapStrings(object, (text) => (text.startsWith('data:') && urls.add(text), text))
+  mapStrings(
+    object,
+    (text) => (text.startsWith('data:') && urls.add(text), text),
+    (el) => {
+      for (const [path, base64] of Object.entries(el[opaqueElement].media ?? {}))
+        if (!entries.has(path)) entries.set(path, fromBase64(base64))
+    },
+  )
   // each data URL once; only a URL that comes back exactly leaves the JSON
   const paths = new Map<string, string>()
   const kept: GladMediaCache = new Map()
@@ -128,8 +153,17 @@ export async function gladEntries(
     for (const [base64, packed] of kept) cache.set(base64, packed)
   }
   const json = paths.size ? mapStrings(object, (text) => paths.get(text) ?? text) : object
-  entries.set('document.json', encode(formatGladJson(json)))
+  for (const [path, text] of packageJson(nestApp(json as Record<string, unknown>)))
+    entries.set(path, encode(text))
   return entries
+}
+
+/**
+ * The package's JSON entries of a document, media left inline as `data:` URLs (which the
+ * reader accepts): what a test or a tool writes without hashing, as laid-out text.
+ */
+export function gladJsonEntries(doc: ArtboardDocument): Map<string, string> {
+  return packageJson(nestApp(documentObject(doc)))
 }
 
 /** The document as a `.glad` package; `cache` (one per document) spares unchanged media. */
@@ -140,31 +174,59 @@ export async function writeGlad(
   return packPackage(await gladEntries(doc, cache))
 }
 
-/** Read a document from a package's entries (a ZIP's or a folder's); throws "Not a valid
- * .glad design file: …" on anything malformed. */
-export async function readGladEntries(entries: PackageFiles): Promise<ArtboardDocument> {
+/**
+ * Read a document from a package's entries (a ZIP's or a folder's); throws "Not a valid
+ * .glad design file: …" on anything malformed. `notes` (`newNotes()`) learns what the reader
+ * reset, and whether the file is a newer minor's (which opens read-only).
+ */
+export async function readGladEntries(
+  entries: PackageFiles,
+  notes?: GladReadNotes,
+): Promise<ArtboardDocument> {
   const fail = (reason: string): never => {
     throw new Error(`Not a valid .glad design file: ${reason}`)
   }
-  const document = entries.get('document.json')
-  if (!document) fail('no document.json')
-  const json = new TextDecoder().decode(document)
+  const decoder = new TextDecoder()
+  const text = (path: string) => {
+    const bytes = entries.get(path)
+    return bytes && decoder.decode(bytes)
+  }
+  const found = notes ?? newNotes()
+  const { doc, where } = assemblePackage(text, entries.keys(), fail, found)
   // a file is named by its hash: one whose bytes do not match was changed or swapped
-  for (const path of new Set(Array.from(json.matchAll(MEDIA_STRING), (m) => m[1]!))) {
+  const used = new Set<string>()
+  const fileAt = (value: string) => {
+    if (!MEDIA_PATH.test(value)) return undefined
+    used.add(value)
+    return entries.get(value)
+  }
+  const inline = mapStrings(
+    doc,
+    (value) => {
+      const file = fileAt(value)
+      const type = file && TYPE_OF.get(value.slice(value.lastIndexOf('.') + 1))
+      return type ? `data:${type};base64,${toBase64(file)}` : value
+    },
+    (el) => {
+      const { poster: _poster, ...payload } = el[opaqueElement].original
+      mapStrings(payload, (value) => {
+        const file = fileAt(value)
+        if (file) (el[opaqueElement].media ??= {})[value] = toBase64(file)
+        return value
+      })
+    },
+  )
+  for (const path of used) {
     const file = entries.get(path)
     if (file && (await mediaName(file, path.slice(path.lastIndexOf('.') + 1))) !== path)
       fail(`${path} does not match its contents`)
   }
-  const text = json.replace(MEDIA_STRING, (whole, path: string, ext: string) => {
-    const file = entries.get(path)
-    const type = TYPE_OF.get(ext)
-    return file && type ? `"data:${type};base64,${toBase64(file)}"` : whole
-  })
-  return parseGladOfficeFile(text)
+  return parseGladModel(inline, { notes, where, newer: !!found.newer })
 }
 
-/** Read a `.glad` package; throws "Not a valid .glad design file: …" on anything malformed. */
-export async function readGlad(bytes: Uint8Array): Promise<ArtboardDocument> {
+/** Read a `.glad` package; throws "Not a valid .glad design file: …" on anything malformed.
+ * `notes` as for `readGladEntries`. */
+export async function readGlad(bytes: Uint8Array, notes?: GladReadNotes): Promise<ArtboardDocument> {
   const fail = (reason: string): never => {
     throw new Error(`Not a valid .glad design file: ${reason}`)
   }
@@ -175,7 +237,7 @@ export async function readGlad(bytes: Uint8Array): Promise<ArtboardDocument> {
   } catch (error) {
     fail(error instanceof Error ? error.message : 'not a readable zip')
   }
-  return readGladEntries(entries)
+  return readGladEntries(entries, notes)
 }
 
 /**

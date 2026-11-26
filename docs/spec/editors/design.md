@@ -398,13 +398,33 @@ recording behind for the next document`. Its CSS is scoped under `.gladoffice-ar
   - `fonts load only from our origin`
   - `AI design generation produces a schema-valid document (mocked provider)`
 
-### The .glad file (schema 4 and 5)
+### The .glad file (schema 6)
 
-Owner decisions, 2026-11-23, before the first public release. Nothing was released with
-the earlier plain-JSON `.glad` (schema 3), so the reader does not read it: one format,
-everywhere. `.glad` is the file of the four artboard kinds (Design, Slides, Website & App,
+Owner decisions, 2026-11-23 and 2026-11-25, before the first public release. Nothing was
+released with an earlier `.glad` (the plain JSON of schema 3, the single `document.json` of
+schemas 4 and 5), so the reader reads schema 6 only: one format, everywhere. Our own
+leftover files and old-layout deliveries are converted once with
+`node tools/migrate-glad6.mjs <file or folder>` (never part of the app). `.glad` is the file of the four artboard kinds (Design, Slides, Website & App,
 Video).
 
+- **Element types added later** (docs/format/glad.md, Element types added later). A new
+  element type must carry a `poster`. The editor and every export draw the poster of an
+  element whose type this version does not know, or a neutral box labelled "Needs a newer
+  GladOffice", also inside groups. The element can be selected, moved, resized, rotated,
+  duplicated, copied and pasted, reordered, locked, hidden, renamed and deleted; its content
+  has no editor and no formatting controls, and a content edit through the AI or the command
+  line reports the unknown type. Saving keeps the original JSON in its key order, with the
+  media files it refers to, changing only the common fields the person changed; an unknown
+  type alone leaves the file editable. The type name `code` is reserved (not implemented).
+  - `an unknown element type shows its poster and survives a save`
+  - `an unknown element without a poster shows the newer-version placeholder`
+  - `an unknown element can be moved and deleted but not edited`
+  - `a future element can be selected and copied without entering a content editor`
+  - `design check warns about an unknown element`
+  - `an element of an unknown type is accepted at any minor version`
+  - `any element may carry a poster and a reader keeps it`
+  - `the JSON Schema accepts an element of an unknown type and keeps known types strict`
+  - `an unknown element is drawn by the PDF, PNG and PPTX exports`
 - **A ZIP package**, written by `writeGlad` and read by `readGlad`
   (`packages/artboard/src/export/glad-package.ts`, loaded only when a file is saved or
   opened), in this order:
@@ -424,10 +444,14 @@ Video).
      ignores it; `document.json` is the truth: for a package without the entry (another
      tool wrote it) the shell reads `document.json`'s `kind` before it routes the file, and
      Recent files redraws the tile once read (`learnGladKind`, its unzip loaded only then).
-  3. `document.json`, deflated: the document, `schema: 4` (`5` for a document with embedded
-     fonts, `fonts`; [font-embedding.md](../font-embedding.md), 5), laid out for git (Layout,
-     below), defaults left out (below), every embedded file a `media/…` path.
-  4. `media/<first 16 hex of the SHA-256 of the bytes>.<ext>`, one per distinct embedded
+  3. `document.json`, deflated: the document's own fields, `schema: 6`, and `pages`, the
+     page order as a list of page file names (Pages apart from their order, below), laid out
+     for git (Layout, below), defaults left out (below), every embedded file a `media/…`
+     path.
+  4. `media/<…>` and `pages/<name>.json` by name (the entries after `kind` are written in
+     name order): each page, deflated, laid out and with its defaults left out as
+     `document.json` is.
+     `media/<first 16 hex of the SHA-256 of the bytes>.<ext>`, one per distinct embedded
      file (picture, audio, video, 3D model, music score), deduplicated by hash, in name
      order (so a folder's files zip to the same bytes, The folder form, below). A format that is already compressed (WebP, JPEG, PNG, GIF, AVIF, MP3, M4A,
      AAC, Ogg, Opus, FLAC, MP4, WebM, QuickTime) is stored; the others (SVG, WAV, GLB,
@@ -442,21 +466,61 @@ Video).
      shell routes to Video under a `.glad` name (typed `text/html` or `application/zip`) is
      told apart by these bytes: a package with this `mimetype` is never imported as one. Every entry has the same fixed
      date (1980-01-01), so an unchanged document saves to the same bytes.
+- **Pages apart from their order** (owner decision, 2026-11-25, schema 6; the format
+  review found that moving slide 7 to 3 rewrote 2651 lines of `document.json` and that
+  moving a page conflicted with any edit inside it). `document.json` holds the document's
+  own fields and `pages`, the page file names in page order, one a line; each page lives in
+  `pages/<name>.json` (`packageJson`, `assemblePackage`,
+  `packages/artboard/src/export/glad-files.ts`). Moving a page changes one or two lines of
+  `document.json` and no page file; editing a page changes only its file; adding a page adds
+  a line and a file. A page's file is named after its id when the id is 1 to 64 of
+  `A-Z a-z 0-9 _ -` starting with a letter or digit and no earlier page took that name
+  ignoring case (case-insensitive file systems); otherwise `page-` and the 8 hex digits of
+  the FNV-1a hash of its id (`-2`, `-3` … on a clash), so the name follows the page wherever
+  it moves. The page's `id` is inside its file and stays the page's id. Masters' pages stay
+  inline in `document.json` (they are not reordered). The reader refuses a list that is not
+  page file names, a name listed twice (ignoring case), a listed file that is missing and a
+  file under `pages/` the list does not name (a merge that kept one side of the list: never
+  dropped unseen), each with the file named. In memory the model is unchanged: one
+  `ArtboardDocument` with every page inline. Acceptance (`glad-files.test.ts`,
+  `glad-git.test.ts`):
+  - `document.json lists the pages and each page is its own file pages/<id>.json`
+  - `moving a page changes at most two lines of document.json and no page file`
+  - `editing a page changes only its file`
+  - `a page id that is not a file name gets a hashed file name that follows the page`
+  - `a page file the list does not name, a missing one, or a name listed twice is refused`
+  - `git merges a branch that moves a page with one that edits that page`
+- **App fields** (owner decision, 2026-11-25, schema 6). GladOffice's own bookkeeping sits
+  in an `app` object at its level, apart from the core fields another program needs to draw
+  the document (`APP_FIELDS`, `packages/artboard/src/export/glad-schema.ts`): on the
+  document `defaultShape`, `design`, `guides`, `motion`, `ramps`, `template`; on a page
+  `custom`, `role`; on an element `custom`, `deco`, `ornamentKind`, `role`, `section` and,
+  on the types that have them, `assetId`, `assetPack`, `generated`, `picture`,
+  `pictureOrigin`, `slot`. They round-trip unchanged; in memory they stay flat (`nestApp` on
+  write, lifted on read). One of them outside `app`, or anything else inside it, is refused
+  with its file and path. Acceptance: `GladOffice's own fields are written in app objects
+  and read back`, `an app field outside app, or an unknown field inside it, is refused with
+  its file and path`.
+- **The name is the document's** (owner decision, 2026-11-25). `name` is a field of
+  `document.json`, set by the user (Rename) or by the tool that made the file; it is never
+  taken from the file's or the folder's name, and no entry's name carries it, so renaming a
+  `.glad` folder or file changes no byte inside it. Acceptance: `renaming the document
+  changes one line, and no file name carries the name`.
 - **Git-friendly** (owner decision, 2026-11-24, Alpha; the research behind it is the
   `.gladdoc` proof of concept: stable random ids, no global counters, one item per line).
   A `.glad` kept in git diffs by lines and merges with plain `git merge` when two people
   change different things. The same document always saves to the same bytes.
   - **Layout** (`formatGladJson`, `packages/artboard/src/export/glad-json.ts`, through the shared
     `formatJsonLines` of `@gladoffice/platform/json-lines`):
-    `document.json` is UTF-8 with LF line ends, two spaces of indent, no trailing
+    `document.json` and each page file are UTF-8 with LF line ends, two spaces of indent, no trailing
     whitespace and a final newline. Keys come in one fixed order at every level: `schema`,
     `id`, `type`, `kind`, `name`, `x`, `y`, `width`, `height` first, the rest in code-point
-    order, then `extensions`, `masters`, `page`, `pages`, `elements`, `children` (the long
-    lists last); the contents of `extensions` keep their own order. An object or a list is
+    order, then `app`, `extensions`, `masters`, `page`, `pages`, `elements`, `children` (the
+    long lists last); the contents of `extensions` keep their own order. An object or a list is
     written on one line (`{"width": 333, "height": 333}`, `", "` and `": "` between its
     parts) when that line, indent included, is at most 120 characters and holds no list of
     pages or elements; otherwise a field (an item) per line. The document, every page
-    (master pages too) and the lists `pages`, `masters`, `elements` and `children` are
+    (its file, and master pages) and the lists `pages`, `masters`, `elements` and `children` are
     always a field or an item per line, so adding an element adds lines and changing a
     field changes that line only. Numbers are JSON's shortest text that reads back to the
     same number (`JSON.stringify`); the writer rounds nothing (the model's edits round as
@@ -486,8 +550,8 @@ merge into a broken file`
     - `a clean merge always reads with the real reader`
 - **The folder form** (owner decision, 2026-11-24). The same package can be a folder: a
   folder (GladOffice names it `<name>.glad`) whose files are exactly the package's entries,
-  `mimetype`, `kind` (when the document has one), `document.json` and `media/<hash>.<ext>`,
-  with the same bytes. It is the form to keep in git: each picture is a file of its own and
+  `mimetype`, `kind` (when the document has one), `document.json`, `media/<hash>.<ext>` and
+  `pages/<name>.json`, with the same bytes. It is the form to keep in git: each picture is a file of its own and
   `document.json` diffs by lines.
   - **One folder IO for every package** (owner direction, 2026-11-24): the `.glad` folder
     uses `@gladoffice/platform/package-folder` ([gladdoc.md](../gladdoc.md), Package
@@ -547,13 +611,15 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   checks (a video plays only from inside the file, a picture's source, a GLB) apply
   unchanged. A `media/` path with no entry stays a plain string, and the checks then
   clear or refuse it as any other foreign source.
-- **Strict fields** (owner decision, 2026-11-24). A schema 4 document, page or element has
+- **Strict fields** (owner decision, 2026-11-24). A document, page or known element has
   only the fields this version knows: those of the model's types (`ArtboardDocument`,
   `Page`, each element type), listed in `packages/artboard/src/export/glad-fields.ts`, which
   `bun run gen:glad-fields` writes from `packages/artboard/src/types.ts` (a test keeps it
-  current). Any other field is refused with its path, as the newer schema is: "Not a valid
-  .glad design file: unknown field pages[0].elements[3].note; another tool's data belongs in
-  "extensions"" (`glad-strict.ts`, the reader, the CLI and the MCP tools alike); the design
+  current), its `app` fields inside `app` (App fields, above). Any other field is refused
+  with its file and path: "Not a valid .glad design file: unknown field pages/intro.json:
+  elements[3].note; another tool's data belongs in "extensions"" (`glad-files.ts` and
+  `glad-strict.ts`, the reader, the CLI and the MCP tools alike), except in a file of a newer
+  minor version (Forward safety, below); the design
   check (`checkDesign`: `gladoffice design check`, the MCP `design_check` and every design
   write) names such a field as an error, so a tool never writes a file the reader refuses. A new field
   always comes with a new schema. The exception is `extensions`, allowed at document, page
@@ -571,25 +637,52 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   first, and the checks reset a malformed one to the same value, so there is one source
   for both. Optional fields keep their own rule (absent means unset). Position and size,
   ids and the document's own fields are always written.
-- **Forward safety** (owner direction, 2026-11-23). Later versions will add fields (an
-  animated presentation's slide timelines, pause points, segment notes); a version that
-  reads only some of a file must never open it and drop the rest on the next save. So
-  `document.json` always carries `schema`, a later format that adds meaning raises it,
-  and a reader that meets a schema newer than its own refuses the whole file with
-  "This design was made with a newer GladOffice (file schema N; this version reads 5).
-  Update GladOffice to open it." (the open error, the CLI's and the MCP tools' error).
-  It is not opened read-only: a refusal is simpler and loses nothing. An older schema
-  is "Not a valid .glad design file: schema is not 4 or 5". A field this version does not
-  know in a file of its schema (`fonts` in a schema 4 file too) is refused (Strict fields, above): a new field always comes with a
-  new schema.
-- **The published JSON Schema** (`gladSchema()`, `/schema/glad.json` and `/schema/glad-5.json` for schema 4 and 5,
-  `/schema/glad-4.json` for schema 4 alone;
-  architecture.md, Site metadata) describes `document.json`: a video, audio or 3D model's
-  `src` is a `media/<16 hex>.<ext>` path or a `data:` URL.
+- **Forward safety** (owner direction, 2026-11-23; minor versions, owner decision,
+  2026-11-25; the rule of all four formats is docs/format/README.md, Versions and
+  extensions). Later versions will add fields (an animated presentation's slide timelines,
+  pause points, segment notes); a version that reads only some of a file must never open it
+  and drop the rest on the next save. The version is `schema` (major, 6) and `minor`
+  (absent: 0; GladOffice writes it only above 0; this version knows minor 0,
+  `GLAD_SCHEMA_VERSION` and `GLAD_MINOR` in `glad-schema.ts`).
+  - A higher major is refused whole: "This design was made with a newer GladOffice (file
+    schema N; this version reads 6). Update GladOffice to open it." (the open error, the
+    CLI's and the MCP tools' error). Another major is "Not a valid .glad design file: schema
+    is not 6".
+  - The same major and a higher minor opens: the reader drops the fields it does not know
+    at every level (`app` included) instead of refusing them and reports them
+    (`GladReadNotes.newer` and `.ignored`, `readGlad(bytes, notes)`). The app shows the
+    import strip's notice "This file was made by a newer version of GladOffice…" and keeps
+    the file read-only: the tab's first save is a Save As (`saveAsFirst`), so the file
+    itself is never written and its newer data never silently dropped. The CLI and the MCP
+    tools say the same (a warning on read and check) and refuse to write such a file in
+    place: their result goes to another path.
+  - The same or a lower minor: an unknown field is an error (Strict fields, above).
+  - Acceptance: `a newer minor opens with the fields it does not know dropped and says so`
+    (`glad-files.test.ts`), `a file made with a newer GladOffice is refused, never opened
+    with fields dropped` (`glad-package.test.ts`), `a file of a newer minor reports newer to
+    the shell, which keeps it read-only` (`mount.test.ts`: the editor sends
+    `ImportSummary.newer` through `onImportReport`), `a file of a newer version shows its
+    notice with nothing to list` (`apps/web/tests/import-report.test.ts`: the strip's
+    headline `importNewer`, no Details button).
+- **Resets are named** (owner decision, 2026-11-25). The reader still opens a file with a
+  malformed optional value (`fontSize: "huge"`, `opacity: 7`): it resets the value to its
+  default or drops it. With `notes` it lists each reset with its file and path
+  ("pages/intro.json: elements[0].fontSize: "huge" was reset to 24"; `resetsOf`, a
+  comparison of the document before and after the checks, written in the file's shape), and
+  `gladoffice design check` and the MCP `design_check` report each as a warning. A file
+  GladOffice wrote resets nothing. Acceptance: `the reader names each value it resets or
+  drops in its notes`, and `read(write(doc)) equals doc for templates of every kind` with no
+  reset.
+- **The published JSON Schema** (`gladSchema()`, `/schema/glad.json` and
+  `/schema/glad-6.json`; architecture.md, Site metadata) describes `document.json` at its
+  root and a page file at `#/$defs/page`, with the `app` objects: a video, audio or 3D
+  model's `src` is a `media/<16 hex>.<ext>` path or a `data:` URL. The optional fields have
+  their types and ranges, as the reader's checks accept them, so a value the reader would
+  reset fails the schema (the reader stays lenient and names it, Resets are named, above).
 - **Limits** (quality.md, Malformed files): the package is read through `unzipCapped`, at
   most 20 000 entries, 1 GiB an entry, 2 GiB in all; a file that is not a ZIP, has no
   `mimetype` entry with this type first, or has no `document.json` is refused as "Not a
-  valid .glad design file: …", as are a schema other than 4 or 5 and the checks of the document.
+  valid .glad design file: …", as are a schema other than 6 and the checks of the document.
 - **The repository's own design data stays text** (owner decision, 2026-11-23). The
   template library (`packages/templates/templates/*.json`, its shards and catalog) is not
   `.glad` and keeps its JSON format, its pictures named by `asset:` and served from the
@@ -608,7 +701,7 @@ Chromium holds mimetype, kind, document.json and media and reopens from Recent` 
   - `the writer leaves out defaults and the reader fills them back`
   - `read(write(doc)) equals doc for every element type`
   - `read(write(doc)) equals doc for templates of every kind`
-  - `refuses a plain JSON file, a zip without the mimetype and schema 3`
+  - `refuses a plain JSON file, a zip without the mimetype and schema 5`
   - `a file made with a newer GladOffice is refused, never opened with fields dropped`
   - `an unknown field is refused with its path, at document, page and element level`
   - `extensions round-trip verbatim at document, page and element level`
@@ -639,9 +732,9 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
     overrides merge, an override equal to the base is dropped, empty runs go (an empty
     paragraph keeps one empty run), and `paragraphs` is omitted when no run has an
     override. Plain text is therefore stored exactly as before.
-- **Reading files:** runs arrived with schema 2; `.glad` files are schema 4 only
-  (`serializeDoc` writes `document.json`, `parseGladOfficeFile` reads nothing else: The
-  .glad file, above).
+- **Reading files:** runs arrived with schema 2; `.glad` files are schema 6 only (The
+  .glad file, above; `serializeDoc` and `parseGladOfficeFile` are the model's JSON with
+  every page inline, for round trips without a package).
   Malformed run overrides are dropped. If the runs do not join to `text` (an outside tool
   rewrote `text`), the runs are discarded and `text` wins. Template runs set at most a
   font family, weight and width (a display face for the digits, a bolder word) and a
@@ -649,7 +742,7 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   template paragraphs at most an alignment and a right-to-left direction (`rtl`, which also
   reaches PowerPoint exports); a translation replaces the whole text and drops its runs,
   except a link on words the translation carries unchanged;
-  `docFromTemplate` makes a schema 4 document. The template validator accepts templates
+  `docFromTemplate` makes a schema 6 document. The template validator accepts templates
   at schema 1 (plain) and 2 (with runs) and checks run fonts, colours, sizes and script
   coverage, and that the runs join to `text`.
 - **Editing:**

@@ -1,6 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { BookOpen, GalleryHorizontal, LayoutGrid, ListTree, PanelsTopLeft, Play } from 'lucide'
+  import {
+    BookOpen,
+    GalleryHorizontal,
+    LayoutGrid,
+    ListTree,
+    Mountain,
+    PanelsTopLeft,
+    Play,
+  } from 'lucide'
   import { platformShortcuts } from '@gladoffice/i18n'
   import { locale } from '../../i18n/locale.svelte'
   import { resolveKind } from '../../export/html/kind'
@@ -19,6 +27,8 @@
   /** Slim footer: page indicator + zoom controls. */
   /** a deck folds its slides (rail, or strip on a phone) for itself; elsewhere the page strip */
   const deck = $derived(resolveKind(editor.doc) === 'deck')
+  /** the continuous stage: a deck's, or a website page's (never an app screen's) */
+  const staged = $derived(deck || resolveKind(editor.doc) === 'site')
   const folded = $derived(deck ? ui.railCollapsed : ui.pagesFolded(isVideo(editor.doc)))
 
   /** a tooltip with its shortcut, in this system's key names: "Fit width (Ctrl+Alt+0)" */
@@ -65,6 +75,7 @@
         active={!!editor.masterView}
         onclick={() => {
           ui.sorter = false
+          ui.stage = false
           if (editor.masterView) editor.closeMasterView()
           else editor.enterMasterView()
         }}
@@ -79,6 +90,7 @@
         active={ui.outline}
         onclick={() => {
           ui.sorter = false
+          ui.stage = false
           ui.outline = !ui.outline
         }}
       >
@@ -100,10 +112,26 @@
         active={ui.sorter}
         onclick={() => {
           ui.outline = false
+          ui.stage = false
           ui.sorter = !ui.sorter
         }}
       >
         <Icon icon={LayoutGrid} size={14} />
+      </IconBtn>
+    {/if}
+    {#if staged && !editor.masterView}
+      <!-- Page mode / Stage mode (docs/spec/slides-stage.md, 4.1): decks and website pages -->
+      <IconBtn
+        label={t('Stage|continuous stage')}
+        data-command="panel.status.stage"
+        active={ui.stage}
+        onclick={() => {
+          ui.sorter = false
+          ui.outline = false
+          ui.stage = !ui.stage
+        }}
+      >
+        <span data-stage-toggle class="icon-hook"><Icon icon={Mountain} size={14} /></span>
       </IconBtn>
     {/if}
   </div>

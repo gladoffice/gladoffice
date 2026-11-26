@@ -285,7 +285,8 @@ the browser; it is not planned while the pictures meet the budget.
 The export belongs to the editor and document generation that started it. The bytes
 are complete before a destination is requested and go through
 `EditorContext.exportFile` when supplied, otherwise `platform.files.export`, named
-`<stem>.pdf`. Closing or replacing the document, or closing the preview, while pages
+`<stem>.pdf`, the stem being the file name without its own extension (any format Docs opens
+or saves, `.gladdoc` included: `Report.gladdoc` exports `Report.pdf`). Closing or replacing the document, or closing the preview, while pages
 render cancels the export before any destination is requested; a result that arrives
 after that is ignored and publishes no status. A cancelled destination reports "PDF
 export canceled" without a fallback. Exports never create save receipts, rename the

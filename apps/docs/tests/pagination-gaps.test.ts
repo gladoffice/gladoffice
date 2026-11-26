@@ -195,6 +195,17 @@ describe('overlay cut markers (read-only nested-table anchors)', () => {
     expect((marks[1] as HTMLElement).style.top).toBe('200px')
   })
 
+  it('marks a page turn no line starts at by its Y below the element top', () => {
+    // a cut in a table row's blank bottom: the row element plus the cut's offset in it
+    const wrap = wrapAt(100)
+    const row = document.createElement('tr')
+    row.getBoundingClientRect = () => rectOf(300)
+    document.body.appendChild(row)
+    syncCutOverlays(wrap, [{ node: row, charOffset: 0, dy: 42 }], 2)
+    const mark = wrap.querySelector('.page-cut-overlay') as HTMLElement
+    expect(mark.style.top).toBe('142px')
+  })
+
   it('rebuild replaces markers; empty anchors remove the layer', () => {
     const wrap = wrapAt(0)
     syncCutOverlays(wrap, [anchorAt(50), anchorAt(60), anchorAt(70)], 1)

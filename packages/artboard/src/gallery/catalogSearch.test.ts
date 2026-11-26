@@ -202,6 +202,66 @@ describe('searchCatalog', () => {
     }
   })
 
+  // docs/spec/shell.md, Home › Templates › Search by id
+  const battery = 'video-how-a-battery-stores-energy-g35211'
+  const idLibrary = () => {
+    const loadSearchResources = vi.fn(async () => ({}))
+    const library: TemplateLibrary = {
+      index: [
+        meta,
+        { id: 'video-battery-basics-g1', category: 'video' },
+        { id: battery, category: 'video' },
+        { id: 'poster-spring-sale-g35211', category: 'poster' },
+      ],
+      loadCategory: async (category) =>
+        category === 'resume'
+          ? [meta]
+          : category === 'video'
+            ? [
+                { ...meta, id: 'video-battery-basics-g1', name: 'Battery basics', category },
+                { ...meta, id: battery, name: 'How a battery stores energy', category },
+              ]
+            : [{ ...meta, id: 'poster-spring-sale-g35211', name: 'Spring sale', category }],
+      load: vi.fn(),
+      loadSearchResources,
+    }
+    return { library, loadSearchResources }
+  }
+
+  it('searching a template id shows that template first', async () => {
+    const { library, loadSearchResources } = idLibrary()
+    for (const query of [battery, `  ${battery.toUpperCase()} `])
+      expect(await searchCatalog(library, query, 'de'), query).toEqual([battery])
+    expect(await searchCatalog(library, battery, 'ja', ['video'])).toEqual([battery])
+    // an id is looked up in the catalogue's index, without the word search's data
+    expect(loadSearchResources).not.toHaveBeenCalled()
+    // outside the scope it finds nothing
+    expect(await searchCatalog(library, battery, 'en', ['resume'])).toEqual([])
+  })
+
+  it('searching its g-number finds it', async () => {
+    const { library } = idLibrary()
+    expect(await searchCatalog(library, 'g35211', 'en', ['video'])).toEqual([battery])
+    expect(await searchCatalog(library, 'G35211', 'en')).toEqual([
+      battery,
+      'poster-spring-sale-g35211',
+    ])
+    expect(await searchCatalog(library, 'battery-stores-energy-g35211', 'en', ['video'])).toEqual([
+      battery,
+    ])
+    // a g-number among words comes first, before the words' own results
+    expect((await searchCatalog(library, 'basics g35211', 'en', ['video']))[0]).toBe(battery)
+    // a number is the whole number: g3521 is another template
+    expect(await searchCatalog(library, 'g3521', 'en', ['video'])).toEqual([])
+  })
+
+  it('a pasted template link finds its template', async () => {
+    const { library } = idLibrary()
+    expect(
+      await searchCatalog(library, `https://gladoffice.com/app/#/templates/${battery}`, 'en'),
+    ).toEqual([battery])
+  })
+
   it('numbered shards preserve phrase, diacritic and unspaced CJK search', async () => {
     const count = 64
     const tables: Record<string, string[]>[] = Array.from({ length: count }, () => ({}))

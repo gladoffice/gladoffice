@@ -5,6 +5,7 @@
   import { pageHeight } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import { provideStillMedia } from '../../media/playing.svelte'
+  import { pageShot, type StageShot } from '../../stage/shot'
 
   /**
    * Printed sheets (docs/spec/editors.md, Print): full slides, notes pages, handouts or
@@ -16,6 +17,7 @@
     options: o,
     sheets,
     first = 0,
+    stills,
   }: {
     doc: ArtboardDocument
     options: PrintOptions
@@ -23,6 +25,8 @@
     sheets: number[][]
     /** how many sheets come before these (the preview shows one at a time) */
     first?: number
+    /** each slide's stage with its still made beforehand, by page index (printing) */
+    stills?: Map<number, StageShot>
   } = $props()
 
   const DPI = 96
@@ -49,7 +53,13 @@
     style:height="{ph * k}px"
   >
     <div style:transform="scale({k})" style:transform-origin="0 0">
-      <PageRenderer {page} width={doc.width} height={ph} number={index + 1} />
+      <PageRenderer
+        {page}
+        width={doc.width}
+        height={ph}
+        number={index + 1}
+        stage={stills?.get(index) ?? pageShot(doc, page, 'still')}
+      />
     </div>
   </div>
 {/snippet}

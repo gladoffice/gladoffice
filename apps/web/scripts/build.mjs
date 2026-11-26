@@ -8,8 +8,8 @@ const require = createRequire(import.meta.url)
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const viteRoot = dirname(require.resolve('vite/package.json'))
 // the full office-engine bundle needs a large heap (templates are files, never modules:
-// docs/spec/architecture.md, Templates)
-const heap = process.env.GLADOFFICE_BUILD_HEAP_MB ?? '8192'
+// docs/spec/architecture.md, Templates): 12 GiB since 2026-11-26, when 8 GiB ran out
+const heap = process.env.GLADOFFICE_BUILD_HEAP_MB ?? '12288'
 const result = spawnSync(
   process.execPath,
   [

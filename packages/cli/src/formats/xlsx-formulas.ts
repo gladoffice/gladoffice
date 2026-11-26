@@ -49,14 +49,19 @@ export function movesValues(
   )
 }
 
+/** A formula cell with the result the file stores for it (an error as its text, `#VALUE!`). */
+export interface StoredFormulaCell extends FormulaCell {
+  stored: Scalar
+}
+
 /** Final coordinates, keyed by original sheet name for replaying the gateway save. */
 export async function storedFormulaCells(
   path: string,
   renames: Record<string, string>,
-): Promise<FormulaCell[]> {
+): Promise<{ cells: StoredFormulaCell[]; date1904: boolean }> {
   const originalNames = new Map(Object.entries(renames).map(([before, after]) => [after, before]))
   return withOpenWorkbook(path, async (client, wb) => {
-    const formulas: FormulaCell[] = []
+    const formulas: StoredFormulaCell[] = []
     for (const sheet of wb.sheets) {
       const deadline = Date.now() + INDEXING_DEADLINE_MS
       let result: FormulaCellsResult
@@ -79,15 +84,16 @@ export async function storedFormulaCells(
             row: cell.row,
             column: cell.column,
             formula: cell.formula,
+            stored: cell.value ?? null,
           })
       }
     }
-    return formulas
+    return { cells: formulas, date1904: wb.date1904 === true }
   })
 }
 
 interface FormulaCellsResult {
-  cells: { row: number; column: number; formula?: string }[]
+  cells: { row: number; column: number; formula?: string; value?: Scalar }[]
   indexingComplete: boolean
   truncated: boolean
 }

@@ -13,7 +13,7 @@ import { fullWidthFindings } from './fill-full-width-core.mjs'
 import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
-import { lightFieldErrors, model3dErrors } from './embedded-rules.mjs'
+import { lightFieldErrors, mediaErrors, model3dErrors } from './embedded-rules.mjs'
 import {
   filmProblems,
   keyframesExtrasProblem,
@@ -750,6 +750,13 @@ const PHOTO_HINTS = [
 
 function checkElement(errors, el, W, H, path, cat) {
   const where = `${path}#${el.id ?? '?'}`
+  if (cat.savedDocument && el.type === 'unknown' && typeof el.originalType === 'string') {
+    cat.warnings.push({
+      code: 'unknown_element',
+      message: `${where}: unknown element type "${el.originalType}" in a file made by a newer GladOffice`,
+    })
+    return
+  }
   checkStyle(errors, el, where)
   checkLayoutFields(errors, el, where, cat)
   if (!el.id) errors.push(`element missing id at ${where}`)
@@ -1113,21 +1120,9 @@ function checkElement(errors, el, W, H, path, cat) {
         }
       break
     }
-    case 'media': {
-      if (el.kind !== 'video' && el.kind !== 'audio')
-        errors.push(`${where}: media kind must be video or audio`)
-      if (typeof el.src !== 'string' || !/^(?:data|blob):/.test(el.src))
-        errors.push(`${where}: media src must be a data or blob URL`)
-      if (typeof el.mimeType !== 'string') errors.push(`${where}: mimeType must be a string`)
-      if (
-        el.poster !== undefined &&
-        !(typeof el.poster === 'string' && /^data:image\/(png|jpeg|webp|gif);/i.test(el.poster))
-      )
-        errors.push(`${where}: media poster must be an embedded picture`)
-      if (el.fit !== undefined && el.fit !== 'cover')
-        errors.push(`${where}: media fit must be cover`)
+    case 'media':
+      mediaErrors(errors, el, where)
       break
-    }
     case 'form': // a form control (website-app.md; a deck's number input): checked above
       break
     case 'model3d': // its GLB and its picture (embedded-rules.mjs)
@@ -1658,9 +1653,8 @@ export function validatePages(
 /** Validate one saved design document (.glad content), separating errors from warnings. */
 export function validateDocument(doc, cat) {
   const errors = []
-  // schema 2 added text runs, schema 3 vertical alignment and hidden slides, schema 4 the
-  // .glad package (an opened file is schema 4); older documents are read as they are
-  if (![1, 2, 3, 4].includes(doc?.schema)) errors.push('schema must be 1, 2, 3 or 4')
+  // the model of a .glad file of schema 6 (docs/format/glad.md), the one this version reads
+  if (doc?.schema !== 6) errors.push('schema must be 6')
   if (typeof doc?.name !== 'string') errors.push('name must be a string')
   if (
     typeof doc?.width !== 'number' ||
@@ -1713,7 +1707,11 @@ export function validateDocument(doc, cat) {
   errors.push(...filmProblems(doc?.film))
   // a document may use device fonts and an imported deck its author's (warnings);
   // only templates are held to the GladOffice fonts
-  const pages = validatePages(doc ?? {}, cat, { minElements: 0, fallbackFonts: true })
+  const pages = validatePages(
+    doc ?? {},
+    { ...cat, savedDocument: true },
+    { minElements: 0, fallbackFonts: true },
+  )
   // a hover that moves a link or a small element (motion.md, 9.31): a warning in a document
   const moving = hoverMotionProblems(doc).map((message) => ({ code: 'motion', message }))
   return { errors: [...errors, ...pages.errors], warnings: [...pages.warnings, ...moving] }

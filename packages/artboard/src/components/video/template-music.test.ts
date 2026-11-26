@@ -44,7 +44,7 @@ const reel = (id: string, piece: string): Template =>
 /** a template taken whole as the Templates panel takes it; its music on its way */
 function apply(template: Template): Promise<void> {
   const music = templateMusicFor(editor.doc, template)
-  editor.mapDocument((d) => takeTemplate(d, template, editor.untitledName))
+  editor.mapDocument((d) => takeTemplate(d, template))
   return addTemplateMusic(music, { token: templateApplied(), base: editor.doc }, render)
 }
 

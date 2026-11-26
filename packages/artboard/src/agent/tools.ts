@@ -8,7 +8,6 @@ import { GENERATED_DESIGN_SCHEMA } from './generate'
 import { TEMPLATE_SEARCH_INPUT } from './templates'
 import { CRITIC_GUIDE, DESIGN_CHECK_INPUT } from './critic'
 import { fontGuide } from './validate'
-import { FEATURE_3D } from '@gladoffice/platform/features'
 
 /**
  * The artboard agent's tools (docs/spec/agent-editors.md). `design_read`,
@@ -46,15 +45,12 @@ let topics: GuideTopic[] | undefined
 let madeFrom: unknown
 let topicsFrom: unknown
 
-/**
- * The in-app `guide` topics: the op groups and the fonts (the design guide is in the prompt);
- * the ops that make 3D content only with `with3d` (docs/spec/scene3d.md, Feature switch).
- */
-export function artboardGuideTopics(with3d = FEATURE_3D): GuideTopic[] {
-  if (topicsFrom !== designOpCatalogBody(with3d)) topics = undefined
-  topicsFrom = designOpCatalogBody(with3d)
+/** The in-app `guide` topics: the op groups and the fonts (the design guide is in the prompt). */
+export function artboardGuideTopics(): GuideTopic[] {
+  if (topicsFrom !== designOpCatalogBody()) topics = undefined
+  topicsFrom = designOpCatalogBody()
   topics ??= [
-    ...designGuideTopics(with3d),
+    ...designGuideTopics(),
     { name: 'fonts', summary: 'the self-hosted font families by script', text: fontGuide },
     { name: 'check', summary: 'design_check issues and fixes', text: () => CRITIC_GUIDE },
   ]
@@ -63,11 +59,10 @@ export function artboardGuideTopics(with3d = FEATURE_3D): GuideTopic[] {
 
 /**
  * Tools for every design (`common`), for presentations (`slides`) and, with a template
- * library, the template tools (docs/spec/ai.md, Content first and template tools); the ops
- * that make 3D content only with `with3d` (docs/spec/scene3d.md, Feature switch).
+ * library, the template tools (docs/spec/ai.md, Content first and template tools).
  */
-export function artboardTools(with3d = FEATURE_3D): ArtboardTools {
-  const catalog = designOpCatalogBody(with3d)
+export function artboardTools(): ArtboardTools {
+  const catalog = designOpCatalogBody()
   if (cache && madeFrom === catalog) return cache
   madeFrom = catalog
   const opsSchema = {
@@ -80,7 +75,7 @@ export function artboardTools(with3d = FEATURE_3D): ArtboardTools {
     description: '0-based page index (default: every page)',
   }
   const common: AgentToolCapability[] = [
-    { tool: guideTool(artboardGuideTopics(with3d)), effect: 'read' },
+    { tool: guideTool(artboardGuideTopics()), effect: 'read' },
     {
       tool: tool(
         'design_read',

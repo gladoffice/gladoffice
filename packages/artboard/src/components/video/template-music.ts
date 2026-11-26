@@ -14,8 +14,8 @@ import { toast } from '../overlays.svelte'
 type Render = Parameters<typeof renderTemplateMusic>[1]
 
 /** a library piece as the background music picker renders it, the music library loaded on use */
-const libraryPiece: Render = async (piece) =>
-  (await import('../../agent/video-audio')).libraryPieceAudio(piece)
+const libraryPiece: Render = async (piece, score) =>
+  (await import('../../agent/video-audio')).libraryPieceAudio(piece, undefined, score)
 
 /** `music` rendered for the editor (by the music library, else `render`) */
 export const editorTemplateMusic = (music: readonly AudioClip[], render: Render = libraryPiece) =>

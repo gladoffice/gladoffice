@@ -60,7 +60,8 @@ From the start of the line to the end:
   title and accessible name "Settings" (`settings`), right after Download & storage, in the
   app only (Home and the editors alike; the static pages, the style site and the Knowledge
   site have none). It is an `<a href>` to `#/settings`, the Settings dialog's address, which
-  an unmodified click opens in place as AI settings does (Settings, below).
+  an unmodified click opens in place with a history entry of its own (`plainClick`,
+  `openSettings`), as the Download button does (Settings › Address, below).
 - the GitHub link (https://github.com/gladoffice/gladoffice), with the GitHub mark and the
   label "GladOffice on GitHub" (`github`).
 - **Narrow bar** (owner decision, 2026-11-20, replacing the GitHub link leaving the bar on
@@ -543,13 +544,9 @@ playing and an effect sound make the editor audible` (`packages/artboard/src/med
     it with the format's extension (`fileNameFor`). An editor's own title reports
     (`onTitle`) no longer rename a tab the user named. A new document keeps its
     "Untitled …" against its editor's reports until the editor reports a real name
-    (`onTitle(title, true)`, the `title` message's `named`): an untitled design, deck,
-    website or video that takes a template in place, from a Templates panel tile or from
-    the template library the panel opens, takes the template's name, as a template opened
-    from Home does. Tests: `an untitled tab takes a real name its editor reports and keeps
-its own otherwise` (`apps/web/tests/workspace-rename.test.ts`), `an untitled design that
-takes a template in place reports its name as a real one` (`packages/artboard/src/mount.test.ts`),
-    `a template chosen for an empty design applies in place` (E2E, `e2e/web/libraries.spec.ts`).
+    (`onTitle(title, true)`, the `title` message's `named`: the user named the document
+    inside the editor). Tests: `an untitled tab takes a real name its editor reports and
+keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`).
     The name is kept with the session.
     On disk (`platform.files.rename`):
     - a file the browser holds a handle to is renamed in place with
@@ -577,6 +574,56 @@ name` (`packages/platform/tests/platform.test.ts`). Acceptance (Chromium,
 closes`, `File › Rename renames the tab`, `Close tabs to the right closes only those`,
     `Close all tabs closes every tab and shows Home`,
     `the artboard top bar has no name field`.
+
+  - **Names never come from a template** (owner decision, 2026-11-25). In Slides, Design,
+    Website & App and Video a template gives a document its content, never its name:
+    - a new document from a template (Home's gallery and its "Use this template", a
+      `#/templates/<id>` link, the workspace control's `document_new` with a template,
+      the Templates panel's New file) is "Untitled …" of the template's kind, in the
+      interface language, as a blank document of that kind is: "Untitled presentation",
+      "Untitled design", "Untitled website" (sites and apps) or "Untitled video"
+      (`untitled_slides`, `untitled_design`, `untitled_web`, `untitled_movie`, chosen by
+      `templateEditor`; there is no numbering);
+    - a template taken in place by an empty document (a Templates panel tile, the template
+      library the panel opens) and every apply to a document with content (Apply to every
+      slide or page, Apply to this slide or page, Replace the whole design) leaves the
+      name as it was.
+
+    Tests: `a document made from a template keeps the untitled name`, `a template from
+Home is named as a blank of its kind in the interface language`, `the Templates panel's
+New file opens an untitled document` (`apps/web/tests/workspace-rename.test.ts`),
+    `replacing the whole design keeps the name`, `New file opens the template as a new
+document and leaves this one unchanged`
+    (`packages/artboard/src/components/panels/templates.test.ts`), `an untitled design that
+takes a template in place keeps its name` (`packages/artboard/src/mount.test.ts`), `taking a template never renames the
+document` (`packages/artboard/src/utils/take-template.test.ts`), `a template chosen for
+an empty design applies in place and keeps the untitled name` (E2E,
+    `e2e/web/libraries.spec.ts`), `a template from Home keeps the untitled name and the
+first save suggests its title`, `in German a template link is untitled and a renamed
+document saves under its name` (E2E, `e2e/web/tab-names.spec.ts`).
+  - **First save suggests the first page's title** (owner decision, 2026-11-25). While a
+    Slides, Design, Website & App or Video document still has its kind's default name
+    (the tab's `named` and `renamed` flags are both false and it was not opened from a
+    file, `fromFile`: never a comparison with the "Untitled …" text, so it holds in every
+    language and after a language switch), its first save suggests a name taken from the
+    first page's (a video's first scene's) title, as Word takes a document's first line:
+    the text element whose role or placeholder is `title`, else the page's largest text
+    (the top-most of equals). The editor reports that text with the capture
+    (`EditorCapture.firstTitle`, user saves only); the shell trims it, joins its
+    whitespace, drops characters a file name cannot hold and keeps at most 60 characters
+    (`firstSaveStem`), and uses it as the save picker's `suggestedName`, the desktop save
+    dialog's name or the download's name. A page without text suggests the tab's
+    "Untitled …". Only the suggestion changes: the document is not renamed until the
+    file is written under the name the user chose. A document the user renamed (the tab,
+    File › Rename…, the document's own name) suggests that name; a document opened from
+    a file is saved under the file's own name. Tests: `the first save suggests the first
+page's title`, `a page without text suggests the untitled name`, `a renamed document's
+first save suggests its own name`, `an opened file is saved under its own name`, `the
+first save suggests the title in German and Chinese and a renamed document keeps its
+name` (`apps/web/tests/workspace-rename.test.ts`), `the suggested name is trimmed, on one
+line, without characters a file name cannot hold and at most 60 characters`
+    (`apps/web/tests/doc-name.test.ts`), `the first page's title is its title element,
+else its largest text, else the top-most` (`packages/artboard/src/utils/first-title.test.ts`).
 
   - **Page title and tooltip** (owner decision, 2026-11-10). The browser's title is
     "_name_ · GladOffice _Kind_", after a "• " while unsaved; Home keeps the app's own
@@ -1318,17 +1365,12 @@ address`.
       component, `ChoiceFilter.svelte`): a search box over the authors, the authors in
       scope as checkboxes with their template counts (the newest model names first; a
       chosen one stays listed at 0), Clear and Done; nothing chosen is every model, and a
-      template matches any chosen author (OR). Above the list, **All old** chooses every
-      author that ends in " O" (the old mark: templates made before 2026-10-08, e.g.
-      "Opus 4.8 max O") and **All new** every author without it; each is pressed
-      (`aria-pressed="true"`) exactly when the choice is that set, and one whose set is
-      empty in scope is not shown at all, never greyed out (owner request, 2026-11-18). Each chosen author is a
-      chip with ✕. Acceptance: `the model filter keeps templates by any chosen author;
+      template matches any chosen author (OR). Each chosen author is a chip with ✕. (The
+      All old and All new choices, for authors with and without the old mark " O", are gone
+      with the mark: owner decision, 2026-11-25.) Acceptance: `the model filter keeps templates by any chosen author;
 none chosen keeps every template`, `lists the authors in scope newest first with
-counts, and keeps chosen ones at 0`, `an author that ends in " O" is old`
-      (`packages/artboard/src/gallery/models.test.ts`), `the model filter chooses authors,
-All old and All new, and marks the one its choice equals`, `the model filter hides
-All old or All new when no author in scope is old or new`
+counts, and keeps chosen ones at 0` (`packages/artboard/src/gallery/models.test.ts`),
+      `the model filter chooses authors and searches them`
       (`packages/artboard/src/gallery/filters.test.ts`).
     - **Tag** (owner request, 2026-10-29): no control of its own; the preview's tag links
       and an address (`tag=<tag>`) choose it. It keeps the templates that have the tag
@@ -1377,17 +1419,16 @@ of a category group is named like the group` (`packages/artboard/src/gallery/Tem
     and the strip shows the pool entry for the visitor's local calendar date. Everyone
     with the same date and language sees the same strip, and it stays the same through
     the day, across reloads, offline and under the service worker; a page open across
-    midnight keeps its cards until it is loaded again. A pool is filled from thirteen
+    midnight keeps its cards until it is loaded again. A pool is filled from seven
     tiers in order until it holds 15 (owner decision, 2026-10-29), for the interface
-    language L (Traditional Chinese uses the Chinese pool): (1) L, featured, new;
-    (2) L, with artwork, new; (3) L, ready to edit (no empty photo frames), new; (4–6) the
-    same three for L, old; (7–9) the same three for any language, new; (10–12) the same
-    three for any language, old; (13) everything else. Featured templates are the
+    language L (Traditional Chinese uses the Chinese pool): (1) L, featured; (2) L, with
+    artwork; (3) L, ready to edit (no empty photo frames); (4–6) the same three for any
+    language; (7) everything else. (Old templates, whose author ended in ` O`, once came
+    after the new ones in each group; the mark is gone since 2026-11-25.) Featured templates are the
     hand-picked ones in `packages/templates/src/featured.json` (all lists empty since
     2026-10-29 by the owner's choice: no template is featured for good; the list keys are
     not trusted, a featured template counts for its own category). With artwork means at
-    least one picture; old means an author ending in ` O`, a template made before
-    2026-10-08 (`packages/templates/AUTHORING.md`). A template sits in the first tier it
+    least one picture. A template sits in the first tier it
     qualifies for, so it appears once; any language includes L's own leftovers and
     templates without a detected language. Within a tier the order is fixed and
     pseudo-random: by the FNV-1a 32-bit hash of the template id, ties by id, so the same
@@ -1405,8 +1446,8 @@ of a category group is named like the group` (`packages/artboard/src/gallery/Tem
 picks`, `the next day moves each category to its next candidate`, `the rotation keeps
 the visitor's language first`, `neighbouring categories are a step apart in their
 rotations`, `hand-picked templates join the rotation`, `the local calendar date sets
-the day`, `pools take tiers in order: featured, artwork, ready to edit; new before old;
-the visitor's language before any`, `within a tier the order follows the id hash, the same
+the day`, `pools take tiers in order: featured, artwork, ready to edit; the visitor's
+language before any`, `within a tier the order follows the id hash, the same
 on every build` (`packages/artboard/src/gallery/shelves.test.ts`), `a pool holds 15
 templates`, `the catalogue build and the shell pick the same pools`
     (`packages/templates/src/shelf-core.test.ts`), `the Home strip starts with
@@ -1430,7 +1471,8 @@ before showing labels` (`apps/web/tests/components/template-shelf.test.ts`),
     (`#/templates/<id>`), named after the template and marked as opening a dialog; it has no hover caption and no separate
     preview button. A plain click on it, or Enter or Space on it, opens the template's preview
     (every page, its facts and **Use this template**); only Use this
-    template opens the template as a new design. The card consumes its activation
+    template opens the template as a new design, named "Untitled …" of the template's kind,
+    never after the template (Header › Tabs › Names never come from a template). The card consumes its activation
     key so the same Enter cannot also choose Use this template in the new preview.
     The preview takes keyboard focus while open and returns it when closed;
     a later Enter in the preview still uses the template. Acceptance: `the preview
@@ -1502,6 +1544,17 @@ preview's language list redraws the template and opens it in that language`
     multilingual search data (`packages/templates`), which starts loading when the box
     takes focus, so words in any interface language find templates. Acceptance:
     `the Home template search opens the gallery with its results` (`e2e/web/shell.spec.ts`).
+  - **Search by id.** The gallery's and the editor's template searches find a template by
+    its id (owner request, 2026-11-25), in every interface language and scope, All
+    included: when the words, trimmed and lower-cased, are a template's id, or a pasted
+    template link (`…#/templates/<id>`), that template is the result. A g-number (`g35211`:
+    alone, or ending a partial id such as `battery-stores-energy-g35211`) finds the
+    templates whose id ends in `-g35211`; among other words it comes first, before their
+    results. A one-word query that names a template is answered from the catalogue's index
+    (`searchCatalog`), without the word search's data. Acceptance: `searching a template id
+shows that template first`, `searching its g-number finds it`, `a pasted template link
+finds its template` (`packages/artboard/src/gallery/catalogSearch.test.ts`); `the gallery
+finds a template by its id in All and in its category` (`e2e/web/gallery-id-search.spec.ts`).
   - **Links.** `#/templates/<id>` opens Home with that template's preview (every page,
     its facts and Use this template); `#/templates` opens the gallery and
     `#/templates?category=<id>` the gallery on that category. The open gallery shows its
@@ -2698,10 +2751,8 @@ shared toast` (`packages/artboard/src/components/overlays.test.ts`).
 ## Settings
 
 The app's own preferences in one dialog (owner decision, 2026-11-20). The top bar's Settings
-button (Header) and its row in the narrow bar's Menu open it; its address is `#/settings`,
-which opens it over what is in front, as `#/ai-settings` does AI settings
-(`followDialogRoute`). It is a shell dialog with the Install dialog's frame and look
-(`shell-dialog gladoffice-dialog`, the title bar with its close button, the content in
+button (Header) and its row in the narrow bar's Menu open it. It is a shell dialog with the
+Install dialog's frame and look (`shell-dialog gladoffice-dialog`, the title bar with its close button, the content in
 `.shell-dialog-body`), titled **Settings**; its code and its strings load only when first
 opened (`SettingsDialog.svelte`; the strings in `apps/web/src/settings/locales/`, English
 with it, other languages fetched when needed). Each choice is stored as soon as it changes,
@@ -2711,16 +2762,16 @@ read the Home choices from `ui`, `apps/web/src/lib/ui.svelte.ts`); without stora
 a change lasts for the visit. A change applies at once, without a reload. Theme and language
 keep their own controls in the top bar.
 
-- **Motion** (owner decision, 2026-11-20): **Follow the system** (the default, nothing
-  stored), **Full motion**, **Reduced motion** or **No motion**: radio buttons for the
-  player's levels (`gladoffice-motion` = `full`, `reduced` or `off`; motion/principles.md,
-  1.5 Reduced motion). By default the system's `prefers-reduced-motion` decides; a choice
-  overrides it. The player reads it each time it plays (`motionLevel()`), so it applies at
-  once.
-- **Links** (web only; the desktop app has no such section): **Open links in a new browser
-  tab on middle click**, a checkbox, off by default (`gladoffice-middle-click` = `browser`
-  when on). Off, the app's rule for middle, Ctrl and ⌘ clicks applies (Home › Links to
-  routes); on, they are the browser's.
+- **Address** (owner decision, 2026-11-25). The dialog's address is `#/settings`
+  (`SETTINGS_ROUTE`, `apps/web/src/lib/ui.svelte.ts`) and works as the Install dialog's
+  does (Install › Address, the same `hashOverlay`): the top bar's gear and the Menu's row
+  are `<a href="#/settings">` links that open it in place on an unmodified primary click
+  (`openSettings`), over whatever is in front, with a history entry of their own, so Back or
+  closing returns to the address it was opened over. Opening the address (a cold load, an
+  edited address, Back or Forward) shows it over Home, and closing it then leaves Home's
+  address. Any other address closes it.
+- **Sections**, in this order (owner decision, 2026-11-25): Home, Links, Comments, Motion,
+  Back up.
 - **Home**:
   - **Show the Home heading**, a checkbox, on by default (`gladoffice-home-heading` =
     `hidden` when off). Off hides Home's heading (the title, the subtitle and the Open
@@ -2733,6 +2784,10 @@ keep their own controls in the top bar.
     hint come back and the cards and sections return to their default order (the layout of
     a first visit, `gladoffice-home-layout` removed). A notice says "Home layout restored."
     with **Undo**, which brings back the layout it replaced.
+- **Links** (web only; the desktop app has no such section): **Open links in a new browser
+  tab on middle click**, a checkbox, off by default (`gladoffice-middle-click` = `browser`
+  when on). Off, the app's rule for middle, Ctrl and ⌘ clicks applies (Home › Links to
+  routes); on, they are the browser's.
 - **Comments** (owner decisions, 2026-11-20; moved after Home and renamed from You / Your name
   on 2026-11-21, as the name is used only there): **Name on comments**, a text field, empty by default
   (`gladoffice-name`; `@gladoffice/ui/user-name`). It is the one name the app puts on what
@@ -2743,6 +2798,14 @@ keep their own controls in the top bar.
   is then written under the new key, and the old keys are no longer written. The Comments
   panel's name box edits the same name, and an open editor follows a change made elsewhere
   (the `storage` event). Names already in documents and exported files stay as they were.
+- **Motion** (owner decisions, 2026-11-20; a dropdown in place of radio buttons on
+  2026-11-25): **Follow the system** (the default, nothing stored), **Full motion**,
+  **Reduced motion** or **No motion**: a native select (the native-controls rule; the shared
+  closed-select look of `gladoffice-form`, the pointer cursor on hover) named by the
+  section's heading, for the player's levels (`gladoffice-motion` = `full`, `reduced` or
+  `off`; motion/principles.md, 1.5 Reduced motion). By default the system's
+  `prefers-reduced-motion` decides; a choice overrides it. The player reads it each time it
+  plays (`motionLevel()`), so it applies at once.
 
 - **Back up** (owner decision, 2026-11-20): **Export settings** and **Import settings…**,
   everything in the code loaded with the dialog (`apps/web/src/settings/transfer.ts`, the
@@ -2800,17 +2863,21 @@ document reaches this one`; (`packages/artboard/src/components/panels/CommentsPa
 `the Comments panel shows and edits the one name`; (`packages/artboard/src/animation/reduce.test.ts`)
 `the app's Motion setting overrides the system's and is read on each play`;
 (`apps/web/tests/components/settings-dialog.test.ts`) `the Settings dialog lists Links and
-Home and applies each change at once`, `the desktop app has no Links section`, `Your name and Motion are stored at
-once and Follow the system stores nothing`, `Restore
+Home and applies each change at once`, `settings sections are Home, Links, Comments, Motion,
+Back up`, `the desktop app has no Links section`, `Name on comments and Motion are stored at
+once and Follow the system stores nothing`, `motion is a select with the same choices`, `Restore
 default Home layout resets the layout and Undo brings it back`;
 (`apps/web/tests/components/home-settings.test.ts`) `hiding the Home heading and the card
 descriptions applies at once`, `hiding card descriptions hides them on every card`, `a
 restored layout reaches Home at once`; (`apps/web/tests/components/header-open.test.ts`)
 `hiding the Home heading shows the top bar's Open button, which opens the file picker`; (`apps/web/tests/components/top-bar.test.ts`) `the Settings button links its
 address after Download & storage and opens in place on a plain click`;
-(`apps/web/tests/components/dialog-routes.test.ts`) `#/settings opens Settings`;
+(`apps/web/tests/components/dialog-routes.test.ts`) `#/settings opens Settings`,
+`settings opens at #/settings and closing returns to the previous route`, `the #/settings
+address opens Settings over Home, and closing it leaves Home`;
 (`e2e/web/settings.spec.ts`) `Settings opens from the top bar and the Menu and its choices
-apply at once and survive a reload`, `a middle click on a Home card opens a new document
+apply at once and survive a reload`, `settings opens at #/settings and closing returns to the
+previous route`, `a middle click on a Home card opens a new document
 in the app unless the browser setting is on`.
 
 ## Version

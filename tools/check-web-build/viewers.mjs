@@ -92,13 +92,14 @@ export const decoderFile =
   /(?:^|\/)(?:draco_decoder|draco_wasm_wrapper|basis_transcoder)[^/]*\.(?:js|wasm)$/
 
 /**
- * The 3D model element of Design and Slides (scene3d-embed.md, Budgets): three.js, core,
- * the 3D editor's model library (apps/scene3d, its catalogue) and the element's drawing,
- * live view, insert, linked-tab and website modules load on use, so none is in
- * the initial shell or in Design's or Slides' first open.
+ * The 3D model element of Design and Slides (scene3d-embed.md, Budgets) and the 3D object
+ * stage (slides-stage.md, 3.2 and 7): three.js, core, the 3D editor's model library
+ * (apps/scene3d, its catalogue), the element's drawing, live view, insert, linked-tab and
+ * website modules and the stage's model kind load on use, so none is in the initial shell
+ * or in Design's or Slides' first open.
  */
 const model3dLazyModule =
-  /node_modules\/three\/|packages\/scene3d-core\/src\/|apps\/scene3d\/src\/|packages\/model-library\/|packages\/artboard\/src\/model3d\/(?:(?:draw|live|insert|linked)\.ts$|site\/)/
+  /node_modules\/three\/|packages\/scene3d-core\/src\/|apps\/scene3d\/src\/|packages\/model-library\/|packages\/artboard\/src\/(?:model3d\/(?:(?:draw|live|insert|linked)\.ts$|site\/)|stage\/model\/)/
 
 const isVideoPanel = (id) =>
   /packages\/artboard\/src\/components\/video\//.test(id.replaceAll('\\', '/'))
@@ -119,7 +120,7 @@ const firstOpens = (report) => [
 ]
 
 /** an error for every module matching `lazy` in a first open: `what` loaded on use entered it */
-function lazyErrors(report, lazy, what) {
+export function lazyErrors(report, lazy, what) {
   const errors = []
   for (const [where, files] of firstOpens(report))
     for (const file of new Set(files))

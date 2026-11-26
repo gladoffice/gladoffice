@@ -26,7 +26,7 @@
   import GalleryFilterChips from './GalleryFilterChips.svelte'
   import { sizeOptions, withSize } from './sizes'
   import { countIds, lookChoices, withLooks, withStyle, withTag } from './looks'
-  import { authorChoices, isOldAuthor, withAuthors } from './models'
+  import { authorChoices, withAuthors } from './models'
   import { countUses, useChoices, withUses } from './uses'
   import type { UseNames } from '../types'
   import { GALLERY_DEFAULTS, galleryHref, type GalleryFilters } from './galleryUrl'
@@ -289,10 +289,6 @@
     ...new Set(index.map((meta) => meta.author).filter((a): a is string => !!a)),
   ])
   const authors = $derived(filters.authors.filter((author) => scopeAuthors.includes(author)))
-  const oldAuthors = $derived(scopeAuthors.filter(isOldAuthor).sort())
-  const newAuthors = $derived(scopeAuthors.filter((author) => !isOldAuthor(author)).sort())
-  const chosenAre = (group: string[]) =>
-    group.length > 0 && [...authors].sort().join('\n') === group.join('\n')
   const byUse = $derived(withUses(tagged, uses, names))
   const byModel = $derived(withAuthors(byUse, authors))
 
@@ -392,9 +388,6 @@
         {choice}
         {setChoice}
         {scopeAuthors}
-        {oldAuthors}
-        {newAuthors}
-        {chosenAre}
         {modelOptions}
         {authors}
         showStyle={!!stylePicker && hasStyles}

@@ -50,7 +50,7 @@ const editors: { kind: IslandKind; open: (page: Page) => Promise<unknown>; dock?
   { kind: 'sheets', open: (page) => newDocument(page, 'New Sheet') },
   // Slides' AI: the shell's agent dock (agent-editors.spec.ts) and, in its frame, Check
   // spelling and Translate slide on the page toolbar
-  { kind: 'slides', open: (page) => newDocument(page, 'New presentation'), dock: true },
+  { kind: 'slides', open: (page) => newDocument(page, 'New Slides'), dock: true },
 ]
 const newDocument = (page: Page, action: string) =>
   page.getByRole('link', { name: homeCardName(action) }).click()

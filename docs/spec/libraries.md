@@ -340,6 +340,6 @@ are rebuilt from the templates`.
 E2E (Chromium, `e2e/web/libraries.spec.ts`): `each library opens at its address from Home`,
 `the template library opens from a design editor's Templates panel`, `an image library
 picture inserts into a design as one undo step`, `a sound effects library sound inserts into
-a slide`, `a template chosen for an empty design applies in place`, `a template chosen for a
+a slide`, `a template chosen for an empty design applies in place and keeps the untitled name`, `a template chosen for a
 design with content asks first`; the existing `library-pickers.spec.ts`, `svg-assets.spec.ts`,
 `music-library*.spec.ts` and the template gallery specs; `visual-diff.spec.ts`.

@@ -1,12 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The gallery's model filter (docs/spec/shell.md, Home › Templates › Gallery filters): the
-// authors ("Made with") of the templates, any of them; an author ending in " O" is old (made
-// before 2026-10-08).
+// authors ("Made with") of the templates, any of them.
 import type { TemplateMeta } from '../types'
 import type { LookChoice } from './looks'
-
-/** Whether an author carries the old mark (" O" at the end). */
-export const isOldAuthor = (author: string) => /\S O$/.test(author)
 
 /** The templates by any of `authors`; every template when none is chosen. */
 export function withAuthors(list: TemplateMeta[], authors: readonly string[]): TemplateMeta[] {

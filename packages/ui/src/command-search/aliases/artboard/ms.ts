@@ -96,7 +96,7 @@ export default {
   'panel.tab.templates':
     'templat, galeri reka bentuk, tataletak siap, pratetap, reka bentuk permulaan',
   'panel.tab.elements':
-    'sisip, bentuk, garis, anak panah, jadual, grid, ikon, simbol, kod QR, carta, graf, SmartArt, rajah, persamaan, benam, video, audio, muzik latar, kesan bunyi, rakaman skrin, pustaka imej, gambar stok, pustaka SVG, ilustrasi, jejak cahaya, zum slaid, zum seksyen, zum ringkasan, kawalan borang, hasil pengiraan',
+    'sisip, bentuk, garis, anak panah, jadual, grid, ikon, simbol, kod QR, carta, graf, SmartArt, rajah, persamaan, benam, video, audio, muzik latar, kesan bunyi, rakaman skrin, pustaka imej, gambar stok, pustaka SVG, ilustrasi, jejak cahaya, zum slaid, zum seksyen, zum ringkasan, kawalan borang, hasil pengiraan, jejak cahaya, pendar, cahaya, cahaya persekitaran, latar belakang bahagian hero',
   'panel.tab.text':
     'tajuk, subtajuk, isi teks, perenggan, tipografi, nombor slaid, nombor halaman, pengepala, pengaki, WordArt, gabungan fon',
   'panel.tab.uploads':

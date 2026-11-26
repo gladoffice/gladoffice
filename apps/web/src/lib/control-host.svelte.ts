@@ -24,6 +24,7 @@ import {
   captureTab,
   closeTab,
   createTab,
+  createTemplateTab,
   currentTabFormat,
   exportFromEditor,
   findTab,
@@ -115,16 +116,15 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       }
       if (template !== undefined) {
         const { templateLibrary } = await import('@gladoffice/templates')
-        if (
-          !templateLibrary.index.some(
-            (meta) => meta.id === template && !hiddenCategory(meta.category),
-          )
+        const meta = templateLibrary.index.find(
+          (meta) => meta.id === template && !hiddenCategory(meta.category),
         )
+        if (!meta)
           throw new ControlError(
             'invalid',
             'There is no template with this id; see templates_search.',
           )
-        return named(createTab('design', undefined, undefined, activate, template))
+        return named(createTemplateTab(meta, activate))
       }
       const category = homeCategories.find((entry) => entry.id === kind)!
       // as Home's cards and design sizes name a new blank (docs/spec/shell.md, Create)

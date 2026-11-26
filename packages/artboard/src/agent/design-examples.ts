@@ -32,6 +32,8 @@ export const DESIGN_OP_EXAMPLES: Partial<Record<string, string[]>> = {
   findReplace: ['{"op":"findReplace","find":"Body","replace":"Copy"}'],
   // content
   fillFields: ['{"op":"fillFields","values":{"Name":"Ada"}}'],
+  // stage
+  setStage: ['{"op":"setStage","kind":"road","theme":"neon"}'],
   // video
   setSceneLength: ['{"op":"setSceneLength","page":0,"length":6000}'],
   addCaption: ['{"op":"addCaption","start":0,"end":2000,"text":"Hello"}'],

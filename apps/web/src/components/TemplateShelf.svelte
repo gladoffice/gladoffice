@@ -46,7 +46,7 @@
   import { notify } from '../lib/notices.svelte'
   import { theme } from '../lib/theme.svelte'
   import { ui } from '../lib/ui.svelte'
-  import { activate, createTab, findTab } from '../lib/workspace.svelte'
+  import { activate, createTemplateTab, findTab } from '../lib/workspace.svelte'
   import {
     galleryEntries,
     hiddenCategory,
@@ -262,7 +262,7 @@
     }
     const make = () => {
       // in the language the preview chose (docs/spec/shell.md, Home › Templates › Preview language)
-      const tab = createTab('design', undefined, undefined, !ownEntry, meta.id, undefined, lang)
+      const tab = createTemplateTab(meta, !ownEntry, lang)
       if (ownEntry) {
         history.replaceState(null, '', `#/${tab.id}`)
         activate(tab.id)

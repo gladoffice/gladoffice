@@ -167,7 +167,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   no list of authors needs extending when a new model draws (owner decision, 2026-11-25: Duet's
   first delivery, FS1, arrived as `Claude`; it was written `Fable 5.2`, `Fable 5.2 + Opus 5.5`
   or, for the bard Opus drew from scratch, `Opus 5.5`, before import; FS3-B01's five, drawn by
-  Opus alone and delivered as `Opus 5.5 medium`, are `Opus 5.5` the same way).
+  Opus alone and delivered as `Opus 5.5 medium`, are `Opus 5.5` the same way, and so are
+  FS1R's 45, FS2's 87 and FS4's 53, of which Duet's 28 FS4B drawings arrived as `Claude`).
 - `start` (optional; owner, 2026-11-18, Dot's R1 report): `"empty"` declares that the
   asset's animation starts from nothing, on purpose: a draw-on, reveal or unrolling asset
   (a check mark drawn on, a cross, an arrow drawn along its arc). Only for `rig: "parts"`,
@@ -422,9 +423,13 @@ children +0.04 to +0.08. The checker warns outside these ranges.
 
 ## 6. Standard rigs
 
-The rig files are `apps/svg/src/library/rigs/humanoid-v1.json` and `quadruped-v1.json`
-(exported as `@gladoffice/svg/library`; the checker reads them by path). They are the
-single source for the checker, the editor's import and the motion library (section 10).
+The rig files are `packages/artboard/src/rig/rigs/humanoid-v1.json` and `quadruped-v1.json`
+(exported as `@gladoffice/artboard/rig/library` and again as `@gladoffice/svg/library`; the
+checker reads them by path). They are the single source for the checker, the editor's import,
+the motion library (section 10) and the platformer stage's hero (slides-stage.md, 3.1). The
+posing maths (motion keys in time, forward kinematics, bone matrices on an asset's text) is one
+module beside them, `packages/artboard/src/rig/pose.ts` (`@gladoffice/artboard/rig`), which the
+checker imports too.
 
 Angles are degrees, clockwise as SVG (y down), measured from +x: 0 points right (the
 facing direction in a side view), 90 down, −90 up. A bone points from its pivot to its
@@ -855,7 +860,9 @@ Part positions (section 2) of a `parts` asset:
   `padding`…); any other transform, on a shape or a group that is no bone group, is still the
   `transform` error, and the file itself (the setup) never carries one (owner decision,
   2026-11-25: the review of Duet's first delivery found `--part … --out` writing a file its own
-  `--part-position` refused). The file's name must still be the asset's id (`[id]`): write each
+  `--part-position` refused). Each bone's pivot is read through the same matrix (its group's,
+  or its nearest ancestor's), so `pivot` finds a child's hinge where its moved parent put it.
+  The file's name must still be the asset's id (`[id]`): write each
   position to its own folder, `--out pos/<position>/<id>.svg`. Every rule applies as usual, except that for an asset
   with `"start": "empty"` the rules that need a drawing are skipped: `empty`, `padding`,
   mono-line's "nothing is stroked" and the unused-swatch warnings. So a blank or nearly
@@ -908,8 +915,8 @@ good drawings only at the wrist, ankle, paw and trunk joints.
 ## 10. Motion library
 
 The motions of each standard rig are one JSON file beside the rig,
-`apps/svg/src/library/motions/<rig>.json` (`@gladoffice/svg/library`, `MOTIONS`), loaded
-with the SVG Vector editor, never in an initial bundle.
+`packages/artboard/src/rig/motions/<rig>.json` (`@gladoffice/svg/library`, `MOTIONS`), loaded
+with the SVG Vector editor or the platformer stage's hero picker, never in an initial bundle.
 
 ```json
 {
@@ -1828,6 +1835,7 @@ pixel tile at a whole scale`.
 - `an aircraft may leave the ground only in a part position its hints declare as take-off, flight or retract`
 - `a grounded root may leave or rock on the ground only in a part position that moves it by its own translateY or rotate hint`
 - `a file written by --part passes --part-position; the transform is read, not waved through`
+- `in a part position a pivot moves with its bone, so a child of a part at the end of its hint passes (pivot)`
 - `a joint hidden at rest but open at the range extremes warns (rom-sweep)`
 
 `tools/svg-assets/tests/joint-audit.test.mjs` (`node --test`; fixtures in

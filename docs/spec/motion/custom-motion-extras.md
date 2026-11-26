@@ -80,6 +80,21 @@ and the HyperFrames writer. The Remotion writer lists what it lists today (13).
   writes them (rx, ry in `transform`, sx, sy in `scale`), the video export draws them (a
   3-D turn flattened, as it draws every turn), `frameCss` writes `sx` and `sy` in `scale` (it
   wrote only `scale` and `squash`) and the HyperFrames writer carries them.
+- `perspective` (owner request, 2026-11-25: 3D moments in decks on ordinary text, pictures
+  and shapes): the distance in px from the viewer to the element's plane that `rx` and `ry`
+  turn in, 200–20000, rest 1600 (the depth every turn had before), interpolated as the other
+  numbers. Small is strong (a card flipping close to the eye at 600), large is nearly flat.
+  It is the frame's own `pz`, so every renderer that draws a turn already reads it: the
+  player and the HTML export write `perspective(<pz>px)` before the turn, as for the built-in
+  3-D effects (card flip, turntable, unfold); the video export draws the turn flattened, so
+  `perspective` changes nothing there; PowerPoint gets the step as a motion path, flat, as
+  every Custom motion step (`pptx: lossy`). It names nothing without `rx` or `ry` and is not
+  additive (an additive step drops it). Only the numbers change: there is no new effect,
+  element or script, and the element stays an ordinary text, picture or shape.
+- A depth parallax is the page camera's (`depth-parallax`, motion.md 9.7) on the elements'
+  depths; a tilted entrance, a title turning in and a card flip are Custom motion steps
+  with `rx`, `ry` and `perspective`; a deck uses them as a few strong moments, not on every
+  element (AUTHORING.md, Motion recipes).
 
 ### 12.6 Custom springs, back and elastic
 
@@ -116,7 +131,11 @@ step turns`, `a pivot keeps its point still under scale and the element's own ro
   `noise is seeded, smooth and starts and ends on the keyframes`, `an additive step adds to
 the element's other steps whatever their order`, `an additive step drops what it cannot add`,
   `a path with orient turns along its tangent`, `keyframes sample rx, ry, sx and sy`,
-  `frameCss writes sx and sy as the player does`, `the guides name the extras`.
+  `frameCss writes sx and sy as the player does`, `the guides name the extras`,
+  `keyframes sample perspective as the frame's pz and the player writes it before the turn`,
+  `an additive step drops perspective`.
+- `packages/templates/src/motion-validate.test.ts`: `the validator checks keyframe
+perspective`.
 - `animation/motion.test.ts`: `spring, back and elastic easings are accepted and shaped`.
 - `animation/player.test.ts`: `an additive step is made after the others of its group`.
 - `packages/templates/src/motion-validate.test.ts`: `the validator checks the Custom motion
@@ -234,3 +253,58 @@ Acceptance (`animation/effects/keyframes-sequence.test.ts`): `a later step on th
 does not override an earlier one before it starts`, `a later step that also moves a new field
 still shows its first frame before it starts`, `the player fills a step in sequence forwards
 only`, `addAnimation warns when a step would show its first frame over an earlier step`.
+
+### 12.13 Editing a 3D turn in the Animate panel (owner-approved fix, 2026-11-26)
+
+A UX probe of two templates (the jar's turn in `presentation-mehrweg-im-viertel-astra40`, the
+light field in `thessaloniki-shelter-friends-astra150`) found a 3D turn that no one could edit:
+the panel showed a Custom motion step's Duration, Delay, Sound and Preview and nothing of its
+angle, depth or hinge.
+
+- **A 3D turn step** is a Custom motion step with at least one keyframe whose `rx` or `ry` is
+  not 0 (`animation/turn3d.ts` `isTurn`). The step may move, scale, fade or tilt as well
+  (the templates' do: `y`, `scale`, `opacity`, `rotate`); the three controls write only
+  `rx`, `ry`, `perspective` and `params.origin`, so everything else stays as written.
+- **Three parameters**, drawn by the panel's own parameter controls (`MotionParams`, so a
+  range is a slider with its number and a choice a select), after Delay and Sound and before
+  Preview, with `data-param` `turn`, `depth` and `hinge`:
+  - **Turn** (°, 5–360, step 1): the largest `|rx|` or `|ry|` of the keyframes. Setting it
+    multiplies every `rx` and `ry` of the step by new ÷ old, so signs, the curve and the
+    other fields stay and the first keyframe's turn becomes the new angle.
+  - **Depth** (px, 300–5000, step 50): the `perspective` the step turns in (small is strong,
+    a card close to the eye; 12.5): the first keyframe that names one, else 1600 (the rest).
+    Setting it writes that `perspective` on every keyframe; 1600, the rest, removes it from
+    all of them.
+  - **Hinge**: the point the turn keeps still, a select of the five points the 3D recipes use,
+    `params.origin` in % of the box: Center `50 50` (the rest: no `origin`), Top `50 0`,
+    Bottom `50 100`, Left `0 50`, Right `100 50`. An `origin` that is none of them
+    (`50 -40`, a hook) shows as one more option, Custom, selected, so nothing is lost by
+    opening the step; picking another point replaces it. These are values of `origin`, not
+    new hinge presets.
+- **One undo step each.** Each change rewrites `params.kf` (and `params.origin` for Hinge) of
+  the edited step in one edit of the selection's effects, as every parameter does, and plays
+  the step on the canvas. The values are the ones the AI and the CLI write with
+  `setAnimation` (`params.kf`, `params.origin`; guide keyframes), so no op is added.
+- **Card flip's Depth**: `card-flip` gets `params.depth` (× the card's longer side, 1–10, step
+  0.5, default 4, shown as `4 ×`): its `pz` is `round(depth × max(width, height, 1))`; the
+  default is the value it always had, so a document without `depth` plays as before. It is a
+  registry default and a catalogue parameter (`animation/catalogue.ts`), listed in the
+  animation guide's notes for the AI (`ANIMATION_NOTES`) and checked by the template
+  validator as any parameter.
+- **Where the code lives**: the three rows and the helpers in `animation/turn3d.ts` (pure,
+  DOM-free: `isTurn`, `turnValues`, `withTurn`, `withDepth`, `withHinge`, `HINGES`) and the row
+  in `animation/catalogue-turn.ts`, drawn by `components/panels/animate/EffectTiming.svelte`;
+  the panel's parameter writer sends these three keys of a Custom motion step to `turn3d.ts`.
+
+Acceptance: `animation/turn3d.test.ts`: `a step with a turn is a 3D turn step; one without is
+not`, `Turn multiplies every rx and ry and keeps signs and the other fields`, `Depth writes
+perspective on every keyframe and the rest removes it`, `Hinge writes origin and the centre
+removes it; an unknown origin is kept as Custom`, `Turn, Depth and Hinge read back what they
+wrote`; `animation/step-name.test.ts`: `a 3D turn step is named 3D turn, any other Custom
+motion`, `its kind follows its opacity: Entrance, Exit or Emphasis`;
+`components/panels/AnimatePanel-3d.test.ts`: `a 3D turn step shows Turn, Depth and Hinge
+before Preview`, `Turn, Depth and Hinge are each one undo step`, `a Custom motion step
+without a turn shows no 3D parameters`, `Card flip's Depth changes its perspective`;
+`animation/batch2.test.ts`: `card-flip's depth sets its perspective as a multiple of the
+card's size`; E2E (`e2e/web/animate-3d.spec.ts`, Chromium): `Turn, Depth and Hinge edit a 3D
+entrance and undo`.

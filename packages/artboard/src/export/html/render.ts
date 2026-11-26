@@ -13,6 +13,8 @@ import { embedExportHtml } from '../../embed/embed'
 import { clipSettings, isVideo } from '../../video/model'
 import { isResult } from '../../calc/model'
 import { calcModule } from '../../calc/load'
+import { sanitizeField } from '../../lightfield/params'
+import type { StageShot } from '../../stage/shot'
 
 /** the element's layer name, or a readable stand-in */
 function layerName(el: CanvasElement): string {
@@ -103,12 +105,20 @@ export function renderPageMarkup(
   pageIndex: number,
   hrefFor: (pageId: string, via?: string) => string | null,
   fileFor: (url: string) => string = (url) => url,
+  /** the continuous stage behind the page, its still made (docs/spec/slides-stage.md, 5) */
+  stage?: StageShot,
 ): string {
   const page = doc.pages[pageIndex]
   const host = document.createElement('div')
   const app = mount(PageRenderer, {
     target: host,
-    props: { page, width: doc.width, height: pageHeight(doc, page), number: pageIndex + 1 },
+    props: {
+      page,
+      width: doc.width,
+      height: pageHeight(doc, page),
+      number: pageIndex + 1,
+      stage,
+    },
   })
   flushSync()
   const tpl = document.createElement('template')
@@ -134,6 +144,13 @@ export function renderPageMarkup(
     if (!el) continue
     node.classList.add('artboard-el', `artboard-${el.type}`)
     node.setAttribute('data-name', layerName(el))
+    // a light field plays from its field (docs/spec/editors/design-objects.md, Light fields):
+    // read again as a file's field is, and written as an attribute value, never as markup
+    const field = el.type === 'lightfield' ? sanitizeField(el.field) : null
+    if (field)
+      node
+        .querySelector(':scope > [data-lightfield]')
+        ?.setAttribute('data-field', JSON.stringify(field))
   }
   // a tiled rectangle (a texture on a frame or section): its tiles are the box's CSS
   // background, which keeps their size when a flow page resizes the box; the SVG keeps the

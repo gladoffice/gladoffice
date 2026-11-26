@@ -48,8 +48,15 @@ export function stageLightFields(
   /** the loading and sampling under way, which a frame render waits for */
   const pending: Promise<unknown>[] = []
 
+  /** the element's own picture under the canvas: hidden while the canvas draws over it */
+  const pictureOf = (canvas: HTMLCanvasElement | undefined) =>
+    canvas?.parentElement?.querySelector<HTMLElement>(':scope > [data-lightfield]') ?? null
+
   const drop = (id: string) => {
-    canvases.get(id)?.remove()
+    const canvas = canvases.get(id)
+    const picture = pictureOf(canvas)
+    if (picture) picture.style.visibility = ''
+    canvas?.remove()
     canvases.delete(id)
     sampled.delete(id)
   }
@@ -103,7 +110,11 @@ export function stageLightFields(
       const samples = samplesOf(el.id, el.field)
       if (samples === null) continue
       const ctx = canvas.getContext('2d')
-      if (ctx) draw!(ctx, el.field, Math.max(0, local - clock), width, height, scratch, samples)
+      if (!ctx) continue
+      draw!(ctx, el.field, Math.max(0, local - clock), width, height, scratch, samples)
+      // a see-through field would show its still moment under every frame
+      const picture = pictureOf(canvas)
+      if (picture) picture.style.visibility = 'hidden'
     }
     for (const id of [...canvases.keys()]) if (!seen.has(id)) drop(id)
   }

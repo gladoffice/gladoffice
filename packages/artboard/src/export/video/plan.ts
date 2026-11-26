@@ -8,6 +8,7 @@ import { buildTimeline, groupEnd, pageContext, type Timeline } from '../../anima
 import { playedTransition } from '../../animation/transition-frame'
 import { documentSeed } from '../../animation/random'
 import { VIDEO_MAX, isVideo, sceneLength } from '../../video/model'
+import { stageMove, stopOf, videoStage, type StageMove, type VideoStage } from './stage-frames'
 
 /** ms between the end of a click build and the next one on a page without its own time */
 export const CLICK_GAP = 1000
@@ -34,6 +35,9 @@ export interface PlannedPage {
   transition?: { effect: string; duration: number; params?: Record<string, unknown> }
   /** the page's compiled timeline (its size and the document's seed, full motion) */
   timeline: Timeline
+  /** a deck with a stage (slides-stage.md, 5): the page's stop, and the move it enters with */
+  stop?: number
+  move?: StageMove
 }
 
 export interface VideoPlan {
@@ -42,6 +46,8 @@ export interface VideoPlan {
   duration: number
   /** what the notice should say: `morph` (played as a fade) */
   notes: string[]
+  /** a deck's continuous stage: its moves are the transitions (slides-stage.md, 5) */
+  stage?: VideoStage
 }
 
 /**
@@ -84,6 +90,7 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
   const seed = documentSeed(doc)
   const notes = new Set<string>()
   const pages: PlannedPage[] = []
+  const stage = videoStage(doc)
   let start = 0
   for (const index of settings.pages) {
     const page = doc.pages[index]
@@ -97,7 +104,14 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
     if (isVideo(doc) && duration <= 0) break
     const planned: PlannedPage = { index, start, duration, clicks, timeline }
     const tr = page.transition
-    if (pages.length && tr && tr.duration > 0) {
+    if (stage) {
+      // the stage's move is the transition; a slide's own is kept but not played
+      const stop = stopOf(stage, page.id)
+      const before = pages.at(-1)?.stop
+      if (stop >= 0) planned.stop = stop
+      const move = before === undefined ? undefined : stageMove(stage, before, stop, duration)
+      if (move) planned.move = move
+    } else if (pages.length && tr && tr.duration > 0) {
       if (tr.effect === 'morph') notes.add('morph')
       planned.transition = {
         // the show's first run picks a random transition from the same seed
@@ -109,7 +123,7 @@ export function planVideo(doc: ArtboardDocument, settings: VideoSettings): Video
     pages.push(planned)
     start += duration
   }
-  return { pages, duration: start, notes: [...notes] }
+  return { pages, duration: start, notes: [...notes], ...(stage ? { stage } : {}) }
 }
 
 /** frames in a video of `plan` at `fps` (at least one) */
@@ -131,6 +145,8 @@ interface VideoMoment {
     local: number
     params?: Record<string, unknown>
   }
+  /** in a stage's move (slides-stage.md, 5): the move and ms into it */
+  move?: StageMove & { local: number }
 }
 
 /** ms before a page's end its last frame before a cut shows (inside its time windows) */
@@ -152,13 +168,19 @@ export function videoAt(plan: Pick<VideoPlan, 'pages'>, t: number, frame = 0): V
     const end = page.start + page.duration
     // where this page's frames stop: the next page's start, or the video's last frame
     const stop = next ? next.start : Math.max(1, Math.round(end / frame)) * frame
-    if (!next?.transition && t + frame >= stop - 1e-6) local = Math.max(local, page.duration - LAST)
+    if (!next?.transition && !next?.move && t + frame >= stop - 1e-6)
+      local = Math.max(local, page.duration - LAST)
   }
   const out: VideoMoment = { current, local }
   const tr = page.transition
   if (tr && current > 0 && local < tr.duration) {
     out.previous = { index: current - 1, local: t - plan.pages[current - 1]!.start }
     out.transition = { ...tr, local }
+  }
+  const move = page.move
+  if (move && current > 0 && local < move.duration) {
+    out.previous = { index: current - 1, local: t - plan.pages[current - 1]!.start }
+    out.move = { ...move, local }
   }
   return out
 }
@@ -170,7 +192,8 @@ export function videoAt(plan: Pick<VideoPlan, 'pages'>, t: number, frame = 0): V
 export function pageFrames(plan: Pick<VideoPlan, 'pages'>, i: number, fps: number): number[] {
   const page = plan.pages[i]
   if (!page) return []
-  const end = page.start + page.duration + (plan.pages[i + 1]?.transition?.duration ?? 0)
+  const next = plan.pages[i + 1]
+  const end = page.start + page.duration + (next?.transition?.duration ?? next?.move?.duration ?? 0)
   const out: number[] = []
   for (let n = Math.max(0, Math.floor((page.start * fps) / 1000)); ; n++) {
     const t = frameTime(n, fps)

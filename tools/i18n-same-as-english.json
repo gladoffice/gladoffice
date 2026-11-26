@@ -2022,6 +2022,7 @@
     "ms"
   ],
   "packages/artboard/src/i18n/locales|Orange": ["fr", "de"],
+  "packages/artboard/src/i18n/locales|Orbit": ["id", "ms"],
   "packages/artboard/src/i18n/locales|Orientation": ["fr"],
   "packages/artboard/src/i18n/locales|Original": ["fr", "de", "es", "pt"],
   "packages/artboard/src/i18n/locales|Overlay": ["id"],
@@ -2125,6 +2126,7 @@
   "packages/artboard/src/i18n/locales|triangle": ["fr"],
   "packages/artboard/src/i18n/locales|Triangle": ["fr"],
   "packages/artboard/src/i18n/locales|Triple": ["fr", "es"],
+  "packages/artboard/src/i18n/locales|Tunnel": ["fr", "de", "it", "nl"],
   "packages/artboard/src/i18n/locales|Uploads": ["de", "nl"],
   "packages/artboard/src/i18n/locales|US Legal": ["de", "nl", "pl", "cs", "th", "vi", "id", "ms"],
   "packages/artboard/src/i18n/locales|US Letter": [
@@ -2143,6 +2145,7 @@
   "packages/artboard/src/i18n/locales|Video": ["de", "it", "nl", "cs", "vi", "id", "ms"],
   "packages/artboard/src/i18n/locales|Vignette": ["de"],
   "packages/artboard/src/i18n/locales|Volume": ["fr", "pt", "it", "nl", "id"],
+  "packages/artboard/src/i18n/locales|Vortex": ["fr"],
   "packages/artboard/src/i18n/locales|Warm": ["de", "nl"],
   "packages/artboard/src/i18n/locales|Water": ["nl"],
   "packages/artboard/src/i18n/locales|Website": ["de", "nl"],

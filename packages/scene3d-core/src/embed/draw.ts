@@ -15,17 +15,26 @@ let last: { glb: Uint8Array; matrix: string; root: Group } | null = null
 const same = (a: Uint8Array, b: Uint8Array) =>
   a === b || (a.length === b.length && a.every((v, i) => v === b[i]))
 
+/**
+ * `object` in a scene root, through `matrix` when there is one. The matrix sits on a group
+ * inside the root: the render adds its lights to the root itself, and a matrix there would
+ * carry them away with the model (a posed stage object drew black).
+ */
+export function posedRoot(object: Object3D, matrix?: number[]): Group {
+  const root = new Group()
+  if (!matrix) return root.add(object)
+  const posed = new Group()
+  posed.matrixAutoUpdate = false
+  posed.matrix.copy(new Matrix4().fromArray(matrix))
+  return root.add(posed.add(object))
+}
+
 /** the model as a group in the element's scene (its matrix applied); kept until another is read */
 async function modelRoot(glb: Uint8Array, matrix?: number[]): Promise<Object3D> {
   const key = matrix?.join(',') ?? ''
   if (last && last.matrix === key && same(last.glb, glb)) return last.root
   const { object } = await loadModel(glb, 'model.glb')
-  const root = new Group()
-  if (matrix) {
-    root.matrixAutoUpdate = false
-    root.matrix.copy(new Matrix4().fromArray(matrix))
-  }
-  root.add(object)
+  const root = posedRoot(object, matrix)
   if (last) disposeObject(last.root)
   last = { glb, matrix: key, root }
   return root

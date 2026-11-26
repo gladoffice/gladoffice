@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: Apache-2.0
+// What a host hands PageRenderer to draw the stage behind a page (docs/spec/slides-stage.md,
+// 2.3). Small and pure: the canvas, the thumbnails and the exports import it on their first
+// open; everything that draws loads with `import()` only when a shot is given.
+import type { ArtboardDocument, Page } from '../types'
+import type { Stage } from '../types-stage'
+import { resolveKind } from '../export/html/kind'
+import { stageOf, stageStops } from './edit'
+import type { StageStopRef } from './track'
+
+export interface StageShot {
+  stage: Stage
+  /** the host's stops in order (the backdrop makes the track) */
+  stops: StageStopRef[]
+  /** the driver */
+  t: number
+  mode: 'edit' | 'show' | 'still'
+  /** thumbnails and phones (2.6) */
+  light?: boolean
+  /** the frame in page px (the design's size); absent: the rendered page's */
+  frame?: { width: number; height: number }
+  /** the picture at `t`, already made (`stageStill`): shown at once, nothing loads */
+  still?: string
+  /** a road on the canvas: a stop's slide as a picture, for the billboards ahead (setRoadFaces) */
+  faces?: (index: number) => Promise<string | null>
+}
+
+/** a road deck's slide pictures, one function per pages array, so a re-render does not ask anew */
+const roadFaces = new WeakMap<Page[], NonNullable<StageShot['faces']>>()
+
+/**
+ * The shot of a page of `doc` at rest: a deck's slide at its stop (a hidden slide shows the
+ * stop before it), a website page at its first section with the viewport as the frame;
+ * undefined without a stage
+ */
+export function pageShot(
+  doc: ArtboardDocument,
+  page: Page,
+  mode: StageShot['mode'],
+  light = false,
+): StageShot | undefined {
+  const site = resolveKind(doc) === 'site'
+  const stage = stageOf(doc, site ? { page: page.id } : {})
+  if (!stage) return undefined
+  const stops = stageStops(doc, site ? { page: page.id } : {})
+  if (!stops.length) return undefined
+  let t = 0
+  if (!site) {
+    const ids = new Set(stops.map((s) => s.id))
+    const at = doc.pages.findIndex((p) => p.id === page.id)
+    if (at < 0) return undefined // a master or layout page has no stop
+    t = Math.max(0, doc.pages.slice(0, at + 1).filter((p) => ids.has(p.id)).length - 1)
+  }
+  return {
+    stage,
+    stops,
+    t,
+    mode,
+    ...(light ? { light } : {}),
+    ...(mode === 'edit' && !site && stage.kind === 'road' ? { faces: facesOf(doc, stops) } : {}),
+    ...(site ? { frame: { width: doc.width, height: doc.height } } : {}),
+  }
+}
+
+function facesOf(doc: ArtboardDocument, stops: StageStopRef[]): NonNullable<StageShot['faces']> {
+  let faces = roadFaces.get(doc.pages)
+  if (!faces) {
+    faces = (i) => import('./road/slide-faces').then((m) => m.slideFace(doc, stops[i]?.id))
+    roadFaces.set(doc.pages, faces)
+  }
+  return faces
+}

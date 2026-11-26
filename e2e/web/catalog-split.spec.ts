@@ -81,9 +81,8 @@ test('a category gallery searches and opens a template without other categories'
   await useTemplate(gallery(page).getByTestId('template-card').first())
   const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
   await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
-  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).not.toHaveText(
-    'Untitled design',
-  )
+  // a template never names the document (shell.md, Names never come from a template)
+  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText('Untitled design')
 })
 
 test('Thai gallery search loads only the required numbered shard', async ({ page }) => {
@@ -288,7 +287,7 @@ for (const kind of ['slides', 'design'] as const) {
     await page.goto('/')
     await page
       .getByRole('link', {
-        name: homeCardName(kind === 'slides' ? 'New presentation' : 'New Design'),
+        name: homeCardName(kind === 'slides' ? 'New Slides' : 'New Design'),
       })
       .click()
     const frame = page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()

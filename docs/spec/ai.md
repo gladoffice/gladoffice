@@ -1339,11 +1339,23 @@ output_exists`, `packages/cli/tests/design.test.ts`; a script that ignores the e
     `.glad` (`design *`, `info`, `render`, `convert`, the `design_*` tools) reads the ZIP
     package with `readGlad`, and every one that writes one (`design create|apply|
 apply-template|write`, `convert … --to glad`) writes it with `writeGlad`
-    ([editors/design.md](editors/design.md) › The .glad file). A plain JSON file, a schema 3
-    one or any other malformed file is `invalid_file`, "`<file>` is not a valid .glad
-    design: `<reason>`"; a file made by a newer GladOffice is `invalid_file` with the
+    ([editors/design.md](editors/design.md) › The .glad file, schema 6: `document.json`
+    and a file per page, `pages/<name>.json`). A plain JSON file, a schema other than 6
+    or any other malformed file is `invalid_file`, "`<file>` is not a valid .glad
+    design: `<reason>`"; a file of a newer major is `invalid_file` with the
     reader's own sentence ("This design was made with a newer GladOffice …"), and nothing is
-    written over a file that could not be read. No tool takes a design as JSON text: an
+    written over a file that could not be read. A file of a newer minor (owner decision,
+    2026-11-25; design.md › Forward safety) opens with the fields this version does not
+    know left out: `design read`, `info` and every other design verb carry a `newer_minor`
+    warning naming the version and those fields, `design check` reports it as a warning
+    issue, and a verb that would write the design back where it read it (`design apply`,
+    `apply-template`, `write`, in place or `--out` to the same path, `--force` or not) is
+    refused with `unsupported` and the suggestion to write to another path; written there
+    it is a schema 6.0 file. Each value the reader reset or dropped (design.md › Resets are
+    named) is a `value_reset` warning issue of `design check` with its file and path
+    ("pages/p1.json: elements[0].fontSize: "huge" was reset to 24"), and one `value_reset`
+    warning with the count on the other verbs. The document's `name` is never taken from
+    the file's or folder's name when an existing design is read or saved. No tool takes a design as JSON text: an
     agent changes a design through ops (`design apply`, `design write`), never by editing
     `document.json`. A template given with `--template <file.json>` stays template JSON. A
     `.glad` under an Office name is named for what it is ("is a GladOffice design (.glad)")
@@ -1372,8 +1384,10 @@ apply-template|write`, `convert … --to glad`) writes it with `writeGlad`
     into a new or empty folder, or updates a `.glad` folder in place (only the changed
     files, its dot-files such as `.git` left, any other file not in the package removed), and refuses any other folder or a
     file. They are command-line verbs only (a git workflow), not MCP tools. Tests
-    (`packages/cli/tests/design-folder.test.ts`): `pack and unpack round-trip to the same
-    bytes`, `pack refuses a folder without the mimetype file`, `pack refuses an existing
+    (`packages/cli/tests/design-folder.test.ts`): `pack then unpack is byte-identical with
+    the pages/ files`, `check warns on reset values`, `check warns on a newer minor and an
+    in-place write is refused while --out works`, `a renamed folder is written back
+    unchanged: the name is never the folder name`, `pack refuses a folder without the mimetype file`, `pack refuses an existing
     output without --force`, `unpack refuses a folder that
     holds other files`, `unpack updates a .glad folder in place and keeps its dot-files`,
     `pack and unpack refuse a broken document and write nothing`, `design read, check and
@@ -1559,19 +1573,42 @@ path goes into a deck with addPicture and into a design as an image src`).
   workbook, including existing formulas dependent on edited values and formulas on
   other sheets. Refresh their stored OOXML values in final row/column positions while
   preserving formulas, styles and unrelated members. The reported `formulas` count
-  remains the number explicitly written by the batch. A formula the local engine
-  cannot evaluate (`#NAME?`, an unknown function, or `#ERROR!`, a reference it cannot
-  parse) loses its stored value only when it is _dirty_: the batch wrote it, or it
-  references, directly or through other formulas, a cell the batch wrote. A formula
-  whose references the CLI cannot follow (defined names, table or external references,
-  `INDIRECT`, `OFFSET`) or that sits in a reference cycle counts as dirty, and so does
-  every such formula when the batch inserts, removes or moves rows or columns or removes a
-  sheet. Every other unsupported formula keeps its stored value untouched and is not
-  reported. Dirty ones are reported in the existing warnings (`uncached`, `unparsed`),
-  and `cached_values` is false when a dirty formula was left without a value (and, as
-  before, when the engine could not run). A sheet with more formula cells than the
+  remains the number explicitly written by the batch. A formula is _dirty_ when the
+  batch wrote it, or it references, directly or through other formulas, a cell the batch
+  wrote. A formula whose references the CLI cannot follow (defined names, table
+  references, `INDIRECT`, `OFFSET`) or that sits in a reference cycle counts as dirty,
+  and so does every formula when the batch inserts, removes or moves rows or columns or
+  removes a sheet; a 3D reference counts on every sheet, and a reference to another
+  workbook names no cell of this one. A formula the local engine cannot evaluate
+  (`#NAME?`, an unknown function, or `#ERROR!`, a reference it cannot parse) that has no
+  stored result to keep (none, or an error) is left without one when it is dirty and
+  untouched otherwise. Dirty ones are reported in the existing warnings (`uncached`,
+  `unparsed`), and `cached_values` is false when a dirty formula was left without a
+  value (and, as before, when the engine could not run). A sheet with more formula cells than the
   engine's formula index holds (100,000) leaves every cache of the batch unrefreshed,
   with a warning.
+- **Stored results the engine cannot compute.** The local engine (IronCalc) is not
+  Excel (`packages/cli/README.md`, Formula engine limits), so a refresh replaces a
+  stored result only where the engine computes a real one, as the Sheets editor's save
+  does (docs/spec/editors/spreadsheet.md, Formula results in the saved file). A formula
+  the batch did not write keeps the result the file holds when that result is not an
+  error and either the engine answers an error (`#VALUE!`, `#REF!`, `#NAME?`, `#ERROR!`,
+  …) or the formula is in a case the engine is known to get wrong: a 3D reference
+  (`Jan:Mar!B2`), a reference to another workbook (`[1]Sheet!A1`), a locale-bound result
+  (`DOLLAR`, `NUMBERSTRING`), a Google Sheets placeholder (`__xludf.`), or any formula of
+  a workbook on the 1904 date system. Such cells are listed in the `stored_value_kept`
+  warning with their reason, the case or the engine's error (at most 10 addresses, then
+  the count). When such a formula is dirty, its stored result may be out of date: it is
+  still kept, never replaced by an error or cleared, and is listed in the
+  `stale_kept_value` warning instead; Excel and the app recalculate it on open (the file
+  is marked to recalculate). `OFFSET` and `INDIRECT` are caught only through their
+  error. Formulas written by the batch are reported as before. Tests: `sheet apply keeps
+  Excel's stored result where the engine cannot compute it`, `sheet apply warns which
+  stored values were kept`, `a kept value whose inputs changed is reported as possibly
+  stale`, `sheet apply keeps the stored results of formulas over another workbook`,
+  `engine gaps: 3D references, other workbooks, locale-bound results and 1904 dates`,
+  `engine gaps: two quoted sheet references are not a 3D reference`, `3D references are
+  followed on every sheet`, `references to another workbook are not cells of this one`.
 - **Sheet ops.** `sheet apply` refuses a field an op does not have, also inside
   objects such as `format`, with the closest field (`did_you_mean`), as `design apply`
   does; `cells` entries and their `style` too. A `cells` style takes the style
@@ -1775,8 +1812,8 @@ The mobile app's are in [mobile.md](mobile.md#acceptance-test-names).
 - `sheet apply keeps caches of unsupported formulas that do not depend on the edits`
 - `sheet apply keeps the workbook's file mode`
 - `sheet apply reports cached values when only independent unsupported formulas remain`
-- `sheet apply clears coordinate-dependent unsupported caches after inserting rows`
-- `sheet apply clears coordinate-dependent unsupported caches after inserting columns`
+- `sheet apply reports coordinate-dependent kept results as stale after inserting rows`
+- `sheet apply reports coordinate-dependent kept results as stale after inserting columns`
 - `edit_chart takes the chart id sheet read lists, and read lists the chart path`
 - `sort_range moves row-local formulas with their rows and refuses cross-row ones`
 - `sheet apply rejects an unknown op field with the closest one`

@@ -155,6 +155,8 @@ every start`, `PowerPoint gets at steps as a chain`.
     loop?: boolean
     /** background music from the library: the piece's id (as `MediaElement.music`) */
     piece?: string
+    /** the piece's score when it was added: a `.gladmusic` data URL (Score snapshot) */
+    score?: string
     /** a music clip dips while a voice clip plays (section 4, Ducking); music lane only */
     duck?: { amount: number; attack: number; release: number }
     /** played this many times as fast, its pitch following (0.25 to 4, absent 1; section 4) */
@@ -224,6 +226,41 @@ clip as a WAV`, `a template's synth clips come with fresh ids`, `design read sho
 lengths, element times, motions with absolute starts and audio clips without bytes`,
     `synthClipFromOp places the onset, the peak or the end on at`, `synthClipFromOp refuses
 vary and reverbSend`, `411 synth clips schedule and mix within the budget`.
+- **Score snapshot** (owner decision, 2026-11-25). Music in a document stays as it was
+  when it was added, whatever later happens to the music library or the app:
+  - **Adding library music stores its score in the document**: the piece's `.gladmusic`
+    file, byte for byte as the library had it, as `AudioClip.score` (the Music lane, the
+    in-app agent's and the CLI's `addAudioClip`, a template's music when a document is made
+    from it) and as `MediaElement.music.score` (Add background music). Both are data URLs
+    of `application/vnd.gladoffice.music+json`, which a `.glad` package keeps as a file
+    `media/<hash>.gladmusic` (docs/format/glad.md, Media), so every clip of one piece
+    shares one stored score. `piece` stays as the provenance (the library piece it came
+    from). A background music score edited in the Music editor replaces it and is marked
+    `music.edited: true` (the dialog says "(edited)").
+  - **Playing and exporting** use the clip's own audio (`src`, the MP3 rendered when it
+    was added), as before; whatever renders the music again (Add background music reopened
+    with the page's music, Edit in Music, a template's music, the CLI) renders the stored
+    score, and the library piece by its id only when the clip has no score (a template, a
+    file written before this change). The sounds the score names do not
+    drift either: music/synthesizer.md, Frozen sounds.
+  - **Templates do not store scores**: a template's music stays `{piece, src: ""}`, so the
+    template library stays small and follows library updates; the snapshot is taken when
+    a document is made from the template (template-semantics.md, Sound and captions). The
+    template schema has no `score`.
+  - **Size** (measured 2026-11-25 over the 1,505 library pieces): a score is 18.6 KB raw
+    at the median (mean 28.0 KB, 90th percentile 37.9 KB, largest 1.36 MB) and 2.4 KB
+    deflated in the package (mean 3.0 KB, 90th percentile 4.0 KB, largest 86 KB); the
+    clip's MP3 is far larger (192 kbit/s, 1.44 MB a minute), so the snapshot adds well under 1 %
+    to a video with music. The editor holds it as base64 (a third more) while the
+    document is open.
+  - Acceptance (`video/template-music.test.ts`, `components/dialogs/BackgroundMusicDialog.test.ts`,
+    `agent/video-audio.test.ts`, `export/glad-package.test.ts`,
+    `packages/cli/tests/design-video.test.ts`): `adding library music stores its score in
+the document`, `a document plays its stored score after the library piece changes`, `a
+template refers to library music by id and a document made from it stores the score`,
+    `two clips of one piece share one stored score`, `the CLI's addAudioClip and template
+music store the score`.
+
 - **Schema.** `.glad` stays schema 3; `kind: "video"`, `time` and `audio` are optional
   fields (`export/glad-schema.ts`). An older build opens a video document as a design.
 - **Text sizes** (owner decision 2026-11-13, V-N1). New text in a video starts readable on a
@@ -318,7 +355,7 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     `templateApplied`, `editor.amendFrom`); the document is then unsaved. Tests: `shows the
 template music clip loading in its lane at once, until it joins`, `an undone apply shows no
 loading music`, `a sync without an undo step keeps the music loading, a new step drops it`
-(`components/template-taken.test.ts`), `a clip that joins while playing is
+    (`components/template-taken.test.ts`), `a clip that joins while playing is
 scheduled from the playhead` (`video/preview-audio.test.ts`), `an export waits for the
 template music and exports it` (`components/dialogs/ExportDialog-motion.test.ts`), `renders a
 library piece only as far as the clip plays` (`agent/video-audio.test.ts`), `renders a library
@@ -332,7 +369,7 @@ piece only as far as it is asked` (`packages/music-library/tests/preview.test.ts
     colour (destructive, so not the filled default: Enter never replaces the video, Escape
     cancels) and "New file", as the other design-based kinds' stacked dialog does
     (`choiceDialog`'s `stacked` option, owner 2026-11-23). Tests: `a video's template
-    dialog stacks Language, Replace and New file` (`components/OverlayHost.test.ts`). The in-app agent's
+dialog stacks Language, Replace and New file` (`components/OverlayHost.test.ts`). The in-app agent's
     `apply_template` and the CLI's `design apply-template` take a template whole into a
     video (`keepsContent` is false for a video; the agent asks before replacing the user's
     video, as for `sampleContent: true`). Tests: `a video's Use this template dialog offers
@@ -1091,10 +1128,10 @@ export is described (no licence text needed for a format).
       CSS `url()`. An embed is drawn as its placeholder card (the editor's, without its
       address), a link keeps its text and loses its address, and any other address that
       is not a file of the zip is removed.
-    Not yet checked by rendering: a video inside an element's clip (the fidelity samples
-    hold none; section 5, Fidelity). Their `hyperframes lint` is not run here (no
-    third-party tool in the repository or CI); a manual check before a release is proposed
-    in TODO.md. Acceptance (`export/hyperframes/write.test.ts`): `the page has the viewport
+      Not yet checked by rendering: a video inside an element's clip (the fidelity samples
+      hold none; section 5, Fidelity). Their `hyperframes lint` is not run here (no
+      third-party tool in the repository or CI); a manual check before a release is proposed
+      in TODO.md. Acceptance (`export/hyperframes/write.test.ts`): `the page has the viewport
 of the document's size and no zoom`, `the root carries the composition contract`, `every
 timed clip has an id, a start, a duration and the clip class`, `a caption cue is an inline
 composition on the captions track`, `a video inside an element's clip is timed inside an
@@ -1179,7 +1216,7 @@ script`; `export/hyperframes/measure-protocol.test.ts`: `a measured composition 
 content origin is checked field by field`, `a request the measuring page takes is a
 cleaned page, a name and notes`; `export/hyperframes/measure.test.ts`: `the measuring page
 lays the composition out in a script-less frame of its own and removes it`;
-`apps/web/tests/usercontent.test.ts`: `the measuring page runs only its measuring script
+    `apps/web/tests/usercontent.test.ts`: `the measuring page runs only its measuring script
 and answers only its parent`; Chromium `e2e/web/hyperframes.spec.ts`: `a composition zip
 is measured on the content origin and its elements land where it placed them`.
   - In the editor: a video document's Uploads panel has **Import HyperFrames
@@ -1216,8 +1253,9 @@ loads only when a composition is opened`.
   `inset` a clip `[top, right, bottom, left]` in % of the box, each 0–100, as
   MotionFrame's `inset`, `brightness` and `saturate` 0–4 (the element's own grade, rest 1;
   motion/film-post.md, 11.4), and an easing id) kept in `params.kf` as JSON; shown in the
-  Animate panel with its duration only. The HyperFrames import, templates and the AI write
-  it. A keyframe's easing eases the segment that starts at it (as in CSS); a property a
+  Animate panel with its duration, delay and sound, and, for a step with a 3D turn, Turn,
+  Depth and Hinge (motion/custom-motion-extras.md, 12.13). The HyperFrames import, templates
+  and the AI write it. A keyframe's easing eases the segment that starts at it (as in CSS); a property a
   keyframe leaves out is interpolated between the keyframes naming it (numbers linearly,
   `inset` per side) and is at rest at the run's ends where none names it there (`blur` 0,
   skew 0, `inset` 0 0 0 0); its first frame shows before it plays and its last stays after
@@ -1233,7 +1271,7 @@ loads only when a composition is opened`.
   it; before 2026-11-21 a skewed step was captured frame by frame, so the eight-scene
   `video-how-your-immune-system-fights-a-cold-g35367` captured about nine layers a frame
   and exported at under 1 frame/s; acceptance `export/video/fields.test.ts`: `a skew is
-  drawn in the layer's matrix after its move and its own rotation, as CSS composes it`),
+drawn in the layer's matrix after its move and its own rotation, as CSS composes it`),
   the HyperFrames writer (`frameCss` writes skew in `transform`, after a 3-D turn,
   as the player does); the Remotion writer lists an element that blurs, skews or clips as
   lost, as it does every motion beyond opacity, position, scale and rotation (13).
@@ -1509,11 +1547,11 @@ initial JS or another kind's first open.
     10-20 s social, 15-45 s promo, 45-120 s explainer; Douyin, Xiaohongshu, TikTok, Reels or
     Shorts mean vertical 9:16; sound on unless silence is asked for; user media is looked at
     before it is described (`video-motion-guide.test.ts`: `holds round 2`).
-  Hero round (owner-approved 2026-11-21; `tmp/openmotion-compare/REPORT.md` and
-  `GAP-MATRIX.md` top-10 items 1-4, 9 and 10, `tmp/hero-experiment/RESULT.md`: a film made
-  by the old guide read as "animated slides"; more look-and-fix rounds lifted it, a one-shot
-  form had no place). The guide aims for a film a stranger stops for, not one that only passes
-  the lint, within its line budget (at most 90 lines with the light field section):
+    Hero round (owner-approved 2026-11-21; `tmp/openmotion-compare/REPORT.md` and
+    `GAP-MATRIX.md` top-10 items 1-4, 9 and 10, `tmp/hero-experiment/RESULT.md`: a film made
+    by the old guide read as "animated slides"; more look-and-fix rounds lifted it, a one-shot
+    form had no place). The guide aims for a film a stranger stops for, not one that only passes
+    the lint, within its line budget (at most 90 lines with the light field section):
   - **story step** (section 1): three story lines that are three different films, one bold,
     one recommended; a form table (cuts between shots, the hero form, an object-to-object
     chain or endless zoom or a frame that rebuilds: what each suits and how many shots) and a
@@ -1556,14 +1594,14 @@ initial JS or another kind's first open.
     of 150 ms or more), the style chosen by the brightness behind, never a full-width bar;
   - **data** (section 11, Chart): one series in the accent, labels on the data and no legend,
     a count-up of 1.2-1.6 s that then holds, the chart as the next shot's ground.
-  The tool-neutral twin carries the same rules; its translations are made again from it
-  (styles-site.md, Prompt). The explainer guide calls a single-shot explainer the hero form
-  for an argument and adds the highlighted series (`video-motion-guide.test.ts`: `holds the
-  hero round`; `motion-check.test.ts`: `a declared hero film is not warned for shot length,
-  camera or transition variety`).
-  Guide v2 round (owner-approved 2026-11-21; `tmp/openmotion-compare/DISSECTION.md` A, from
-  eight OpenMotion films taken apart). The recipes replace older text, so the line budget
-  holds (84 lines, 90 with the light field section):
+    The tool-neutral twin carries the same rules; its translations are made again from it
+    (styles-site.md, Prompt). The explainer guide calls a single-shot explainer the hero form
+    for an argument and adds the highlighted series (`video-motion-guide.test.ts`: `holds the
+hero round`; `motion-check.test.ts`: `a declared hero film is not warned for shot length,
+camera or transition variety`).
+    Guide v2 round (owner-approved 2026-11-21; `tmp/openmotion-compare/DISSECTION.md` A, from
+    eight OpenMotion films taken apart). The recipes replace older text, so the line budget
+    holds (84 lines, 90 with the light field section):
   - **match the circle** (section 6, a caused cut; film 07): one circle has the same centre and
     radius on both sides of each cut while the camera alternates pull and push (0.6-1.6); the
     cut kit is a 2-frame dissolve of the subject only, a 4-frame flash 0.22 → 0.02 and a
@@ -1587,10 +1625,10 @@ initial JS or another kind's first open.
   - **impact over a light ground** (section 3): full white only over a dark ground; over a
     light or cream one the flash peaks at 0.16-0.30 and is gone in about 0.2 s. The impact's
     sound waits for an owner decision.
-  The twin and its translations follow (`video-motion-guide.test.ts`: `holds the v2 round`).
-  Sound round (owner-approved 2026-11-21; the audio proof of concept in
-  `tmp/openmotion-compare/prompt-runs/_gladoffice-audio-poc/stage2-07/RUN.md` 6, 7.5 and 7.6,
-  and `DISSECTION.md` A 8-9), section 3 in the same four lines:
+    The twin and its translations follow (`video-motion-guide.test.ts`: `holds the v2 round`).
+    Sound round (owner-approved 2026-11-21; the audio proof of concept in
+    `tmp/openmotion-compare/prompt-runs/_gladoffice-audio-poc/stage2-07/RUN.md` 6, 7.5 and 7.6,
+    and `DISSECTION.md` A 8-9), section 3 in the same four lines:
   - **the rule** (owner's words): library music or a built-in sound only where it fits really
     well; otherwise the AI composes the score on the anchor table with the music tools and
     builds the effects from the 101 built-in sounds (there is no synthesiser op);
@@ -1610,33 +1648,33 @@ initial JS or another kind's first open.
   - **the impact's sound**: about 80 ms of near-silence (the envelope), then a sub thump on the
     first flash frame falling from 90-100 to 40-48 Hz over 0.3 s (a sub808 note, or `thud`
     pitched 6-12 semitones down).
-  Sound tools update (2026-11-21, sound-effects.md › Placed and synthesized sounds; audio.md
-  › Length, gaps and the loudness ceiling; music/cli-and-acceptance.md › Film timing): the
-  rule's effects are built with `insertSynth` or the built-ins, and the agent's seven steps
-  use the new ops: `music_conform` writes the bars from the anchor table (the rest bar's
-  section with `cutTails`), `music_read` timeline gives the bar starts, `music_render` stops
-  at the score's end, one `audio_apply` over the rendered score places an `insertSynth` per
-  event (overlay, `align` peak into a cut, `pan`, `reverbSend`, `vary`), a `gate` makes the
-  silence, `setLength` the film's length and `loudnessMatch` with `truePeakCeilingDb` −1.5
-  the level in one step. The tool-neutral twin says the same without op names, and its
-  three changed lines are retranslated. Measured on film 07
-  (`tmp/sound-tools/measure/TIMING.md`): 9 commands instead of about 42 calls, digital
-  silence in the gap, −16.8 LUFS at −1.5 dBTP.
-  (`video-motion-guide.test.ts`: `holds the sound round`.)
-  Final pass (coordinator decision with the owner's leave, 2026-11-21; `tmp/final36/
-  FREEZE-STEPS.md` 17-17d): the guide is split, not its cap raised.
+    Sound tools update (2026-11-21, sound-effects.md › Placed and synthesized sounds; audio.md
+    › Length, gaps and the loudness ceiling; music/cli-and-acceptance.md › Film timing): the
+    rule's effects are built with `insertSynth` or the built-ins, and the agent's seven steps
+    use the new ops: `music_conform` writes the bars from the anchor table (the rest bar's
+    section with `cutTails`), `music_read` timeline gives the bar starts, `music_render` stops
+    at the score's end, one `audio_apply` over the rendered score places an `insertSynth` per
+    event (overlay, `align` peak into a cut, `pan`, `reverbSend`, `vary`), a `gate` makes the
+    silence, `setLength` the film's length and `loudnessMatch` with `truePeakCeilingDb` −1.5
+    the level in one step. The tool-neutral twin says the same without op names, and its
+    three changed lines are retranslated. Measured on film 07
+    (`tmp/sound-tools/measure/TIMING.md`): 9 commands instead of about 42 calls, digital
+    silence in the gap, −16.8 LUFS at −1.5 dBTP.
+    (`video-motion-guide.test.ts`: `holds the sound round`.)
+    Final pass (coordinator decision with the owner's leave, 2026-11-21; `tmp/final36/
+FREEZE-STEPS.md` 17-17d): the guide is split, not its cap raised.
   - **Two topics.** `guide design video-motion` (`VIDEO_MOTION_GUIDE`) keeps the core: the
     goal, the story step, the hero form, the shot and anchor table, the frame-check loop,
     the beat map, the sound rule, the impact, easing, density, the transitions principle
     (the caused cuts by name), type, photos and the user's material; at most **90** lines.
     It names the recipes in one line and says to read the one being built. `guide design
-    video-recipes` (`VIDEO_RECIPES_GUIDE`, the same file) holds the recipes with numbers:
+video-recipes` (`VIDEO_RECIPES_GUIDE`, the same file) holds the recipes with numbers:
     10 the caused cuts, 11 the software demo (`cursorPath` for the hand-feel cursor, a
     streamed answer with `text-stream`), 12 a subject that acts (a spin across cuts, the card
     flip, the chart hover tour with `chart-focus`), 13 sound (the seven steps, sound that
     follows the motion), then the light field section; at most **120** lines. Each topic has
     its own cap in `video-motion-guide.test.ts`. It reaches the AI as the CLI's `guide design
-    video-recipes`, the MCP `guide("design", "video-recipes")` and the
+video-recipes`, the MCP `guide("design", "video-recipes")` and the
     `gladoffice://guide/design/video-recipes` resource (the guide tool's topic list names it)
     and as the in-app topic `video-recipes` of a video document.
   - **The twin stays one text** (`VIDEO_MOTION_NEUTRAL_SOURCE`): the core sections, then the
@@ -1660,14 +1698,14 @@ initial JS or another kind's first open.
   - **The final batch's ops in their places**: colour keyframes (`fillColor`, `strokeColor`,
     `stopColors`) and `params.link` in section 4, `text-stream` in section 7 and the demo,
     `cursorPath` in the demo, `chart-focus` in the chart recipe.
-  (`video-motion-guide.test.ts`: `holds the final pass: a core, a recipes topic and the
-  outside AIs' block`, `is a guide topic of a video document only`; `packages/cli/tests/
-  guide.test.ts`: `guide design video-recipes returns the recipes guide`;
-  `packages/cli/tests/mcp.test.ts`, the recipes resource.)
-  Craft round (2026-11-22; `tmp/opuscar-research/REPORT-zh.md` 3.2 items 2-5 and 7, from a
-  study of an outside video handbook whose text is CC BY-NC: the rules are our own wording,
-  nothing of it is copied or translated). Added inside existing lines, both twins, within the
-  same caps (90 and 120 lines):
+    (`video-motion-guide.test.ts`: `holds the final pass: a core, a recipes topic and the
+outside AIs' block`, `is a guide topic of a video document only`; `packages/cli/tests/
+guide.test.ts`: `guide design video-recipes returns the recipes guide`;
+    `packages/cli/tests/mcp.test.ts`, the recipes resource.)
+    Craft round (2026-11-22; `tmp/opuscar-research/REPORT-zh.md` 3.2 items 2-5 and 7, from a
+    study of an outside video handbook whose text is CC BY-NC: the rules are our own wording,
+    nothing of it is copied or translated). Added inside existing lines, both twins, within the
+    same caps (90 and 120 lines):
   - **treatment** (section 1): the three story lines are sketched before the six lines and
     one is picked, because the first idea is usually the obvious one; when the style comes
     with an example film, the new film differs from it in at least four of six points
@@ -1683,12 +1721,12 @@ initial JS or another kind's first open.
     sound";
   - **review** (section 9, the closing check): each key action (a landing, a catch, a
     bounce) is stepped through on a strip of frames every 0.2 s (`render --around <ms>
-    --step 200`; the twin: "a strip of frames every 0.2 s");
+--step 200`; the twin: "a strip of frames every 0.2 s");
   - **acting** (section 12): anticipation, a small move the other way 80-150 ms before a
     jump, throw or strike, and follow-through after the stop, beside the overshoot keys.
-  The idea of renaming the side-car `.srt` of an MP4 with burned-in captions (item 6) waits
-  for a player test and an owner decision. The twin's translations are made again from it
-  (styles-site.md, Prompt) (`video-motion-guide.test.ts`: `holds the craft round`).
+    The idea of renaming the side-car `.srt` of an MP4 with burned-in captions (item 6) waits
+    for a player test and an owner decision. The twin's translations are made again from it
+    (styles-site.md, Prompt) (`video-motion-guide.test.ts`: `holds the craft round`).
 - **Explainer recipe** (video-gaps item 19, 2026-11-18, the rainbow rebuild: a 6 s
   explainer of light through a water drop, one diagram built up under narration).
   `VIDEO_EXPLAINER_GUIDE` (`agent/video-explainer-guide.ts`, English, no imports) is a
@@ -1742,11 +1780,11 @@ of a video document only`, `guide design video-explainer returns the explainer g
   - black stretches of at least 0.5 s (warning: a dark design may be meant) and frozen
     stretches longer than **`--max-freeze`** seconds (1.5, at -60 dB: an exact repeat, a
     stalled capture, never a slow drift) (warning).
-  Failed for delivery defects no design wants (peaks, clipping, a short audio track);
-  warning where a design may mean it (loudness, silence, black, a still frame).
-  (`tools/tests/verify-mp4.test.mjs`: `a matching MP4 passes every check and reports its
-  SHA-256`, `a peaking or clipped mix fails`, `a long silence warns, and the limit is an
-  option`, `black and frozen stretches warn`, `an audio track shorter than the video fails`, `a clip
+    Failed for delivery defects no design wants (peaks, clipping, a short audio track);
+    warning where a design may mean it (loudness, silence, black, a still frame).
+    (`tools/tests/verify-mp4.test.mjs`: `a matching MP4 passes every check and reports its
+SHA-256`, `a peaking or clipped mix fails`, `a long silence warns, and the limit is an
+option`, `black and frozen stretches warn`, `an audio track shorter than the video fails`, `a clip
 with its own sound needs sound, and an Opus mix passes the defaults`.)
 - **A/V sync** (motion round 2, measured by waveform since 2026-11-19):
   `node tools/av-sync.mjs <file.glad|template.json>` prints the video's sound events: every
@@ -1782,11 +1820,11 @@ with its own sound needs sound, and an Opus mix passes the defaults`.)
   twin, so a louder transient of the music within 250 ms can win; an onset found without the
   sound is only as good as the rise it picks. Tooling only (`tools/tests/av-sync.test.mjs`:
   `the event table holds the sound effects, transition sounds and sfx clips on the video's
-  clock`, `onsets found in a mix within a frame of their events`, `sounds under a louder
-  music bed are found by their waveform within a frame`, `a sound shifted by 80 ms is
-  reported 80 ms late`, `a sound missing from the mix is reported not found`, `an MP4 whose
-  sound is late fails the sync check`, `the sound inside a clip is reported not checked, never
-  passed`).
+clock`, `onsets found in a mix within a frame of their events`, `sounds under a louder
+music bed are found by their waveform within a frame`, `a sound shifted by 80 ms is
+reported 80 ms late`, `a sound missing from the mix is reported not found`, `an MP4 whose
+sound is late fails the sync check`, `the sound inside a clip is reported not checked, never
+passed`).
 
 - **Pointers.** The software demo's pointer is our own drawing in two forms, an arrow and a
   hand (96 × 128, white with a dark outline, transparent ground): the SVG assets
@@ -1922,7 +1960,7 @@ sheet`.
     - The motion: each move a quadratic arc whose control point is `bend × d` off the chord's
       middle, perpendicular, the sign alternating move by move (the path passes `bend/2 × d` off
       the chord at its middle), its progress eased `lerp(smootherstep(u), easeOutCubic(u),
-      0.45)` so it slows late; it ends `overshoot` px past the stop along its approach (at most
+0.45)` so it slows late; it ends `overshoot` px past the stop along its approach (at most
       5 % of the move) and eases back onto it within `settle`. A click's scale dips to `press`
       over 90 ms (smoothstep) and comes back as e^(−15 s). It fades in over `fade` when it shows,
       out `fade` after its last stop's hold, and out and in again around a rest longer than
@@ -1948,7 +1986,7 @@ sheet`.
     - Acceptance (`agent/video-cursor.test.ts`, `packages/cli/tests/design-video.test.ts`,
       `packages/cli/tests/guide-completeness.test.ts`): `lands the tip on each stop, not the
 picture corner`, `lands the tip on the page stop when the cursor sits in a moved group`,
-`bends each arc off the chord at mid-move`, `overshoots 5-7 px along the
+      `bends each arc off the chord at mid-move`, `overshoots 5-7 px along the
 approach and settles within 0.35 s`, `dips the scale to 0.85 at 90 ms into a click and comes
 back`, `fades in before the first move and out after the last action, and hides in a long
 rest`, `an appear stop shows it at a new place after a hidden gap`, `counter-scales by
@@ -2595,9 +2633,15 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
 - **The element.** `LightFieldElement` (`type: 'lightfield'`, `types-lightfield.ts`): a box
   like any element (selected, moved, resized, rotated, timed, animated) holding a `field`:
   `layers` (at most 8), a `camera`, `bloom`, `exposure`, `flash`, a `background` colour
-  (absent: see-through), a `blend` (`light` or `ink`, below), a `seed`, a `still` moment
-  and `keys`. Only the video ops add one (Behind `FEATURE_VIDEO`, as Video); another kind that holds one (a pasted element, a file)
-  shows its picture. Its name in the UI: "Light field" (the only new string).
+  (absent: see-through), a `blend` (`light` or `ink`, below), a `seed`, a `still` moment,
+  a `speed` (below) and `keys`. The video ops add one, and since 2026-11-26 the Elements
+  panel's Insert light field does in every artboard editor (editors/design-objects.md,
+  Light fields). A deck, a
+  design, a website or an app holds one from a template, a paste, a file or that panel and plays it live
+  in Present, the presenter view, the Animate panel's page preview and the exported HTML,
+  and shows its picture everywhere else (editors/design-objects.md, Light fields; owner
+  request, 2026-11-25). Its name in the UI: "Light field" (a template gives its layer no `name`, so the layers
+  list shows that name in the UI language).
 - **Layers.** `strands` (`count` strands of `points` points, drawn as lines), `dust`
   (`count` seeded specks) and `glow` (a soft round light at a point). A strands layer's
   `form` is one of five formulas (`lightfield/forms.ts`), each a pure function of the
@@ -2616,7 +2660,7 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   - `grid` (`lightfield/grid.ts`): a straight-line wireframe tube along z with a rectangular
     cross-section, `spread` half its width and `radius` half its height, `length` half its
     length. Of its `count` strands, `freq` rings a 1000 units (`round(2 × length × freq /
-    1000)`, at most `count` − 4) are cross rings (closed rectangles, corners kept) evenly
+1000)`, at most `count` − 4) are cross rings (closed rectangles, corners kept) evenly
     along z; the rest are straight longitudinal lines spread evenly round the rectangle's
     four walls from a corner, by its written size (keyed `spread` and `radius` move the
     walls and their lines with them: the floor keeps its lines as it narrows; 68 strands,
@@ -2627,13 +2671,13 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
     `turn` turn it about z; `amp`, `twist`, `wobble` are not read. Keying `spread` down
     squeezes it into a slit (then key `alpha` down too, about 0.22 + 0.78 × share^0.7, as
     the lines pile up).
-  Every form takes `reveal`, `stagger` (each strand's reveal lags the one before),
-  `gather` (everything drawn into the layer's centre: converge to a point), `blast`
-  (thrown out from it), the layer's centre `x y z` and turn `rx ry rz`. Dust lies in a
-  `sphere`, on a `shell`, on a `disc` or flies out in a `burst` (`blast`), twinkling.
-  Colours: 1 to 8 stops spread over the strands (or specks). A strand's light fades at its
-  ends and close to the camera; its width follows its depth. Every ninth strand is brighter
-  (the "hero" strands of the reference film).
+    Every form takes `reveal`, `stagger` (each strand's reveal lags the one before),
+    `gather` (everything drawn into the layer's centre: converge to a point), `blast`
+    (thrown out from it), the layer's centre `x y z` and turn `rx ry rz`. Dust lies in a
+    `sphere`, on a `shell`, on a `disc` or flies out in a `burst` (`blast`), twinkling.
+    Colours: 1 to 8 stops spread over the strands (or specks). A strand's light fades at its
+    ends and close to the camera; its width follows its depth. Every ninth strand is brighter
+    (the "hero" strands of the reference film).
 - **Sampled targets, converge, flow and trails** (dust; `lightfield/targets.ts`, `flow.ts`,
   `specks.ts`, `sample.ts`). A dust layer's `from` and `to` are descriptions, never code: a
   text (`text`, `font` (absent Inter), `weight`, `size` and `tracking` in units) or a picture
@@ -2672,9 +2716,19 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   and a `roll`; up is +y. World units: from the default camera (0, 0, 1400, looking at the
   origin, fov 42) one unit at the origin is one pixel of a 1080 pixel high frame, at any
   element size (the drawing scales with the box's height).
+- **Speed** (`field.speed`, 0.25–4, absent 1; owner-approved fix, 2026-11-26, for the light
+  field panel's Speed): how fast the field's own clock runs against the element's. `fieldAt`
+  (`lightfield/params.ts`) takes the element's ms, multiplies it by `speed` and works out
+  everything from that field time: the keys' `at`, the strands' `flow`, the layers' `turn`,
+  the dust's flow, wind and trails (a trail looks back that many field seconds, so
+  `fieldAtClock` takes field time and does not scale it again) and the `still` moment, which
+  is on the element's clock like every other ms. Every renderer reads the field through
+  `fieldAt`, so the preview, the editing picture, Present, the HTML export and the video
+  export agree. It does not key (a keyed speed would make time run backwards); `sanitizeField`
+  clamps it, `setLightField` and `addLightField` take it.
 - **Keys.** Every number but `count`, `points` and `seed` keyframes: `keys` maps a path
   (`camera.z`, `bloom`, `exposure`, `flash`, `layers.<n>.<number>`) to keys `{ at, value,
-  ease? }`, `at` in ms on the element's clock (from its `time.start`, else its group's,
+ease? }`, `at` in ms on the element's clock (from its `time.start`, else its group's,
   else the scene's start, as a 3D clip's clock, section 12); between two keys the value
   eases with the first key's `ease` (an easing id of the motion engine, `easing()`), before
   the first and after the last it holds. The element's own effects (entrances, keyframes
@@ -2722,8 +2776,9 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
 - **Safety.** A file's field is read through `sanitizeField` (`lightfield/params.ts`):
   numbers clamped to their ranges, at most 60 000 strand points and 30 000 specks a field,
   8 layers, 64 keys a number, colours `#rrggbb` only; a field with no layer drops the element.
-- **Picture.** Where nothing plays (the editing canvas, decks and designs, PNG, JPEG, PDF,
-  SVG, PPTX, the HTML export's static frame), the element is its `still` moment: the editing
+- **Picture.** Where nothing plays (the editing canvas, thumbnails, PNG, JPEG, PDF, SVG,
+  PPTX, print, the HTML export before its runtime draws and under reduced motion), the
+  element is its `still` moment: the editing
   canvas draws it and stores it as `poster` (a PNG, no undo step, `posterOf` the key it was
   drawn for), as a 3D model's poster; a page drawn without the editor (the CLI's render and
   exports) draws the still moment itself. An export that only takes pictures and finds no
@@ -2732,6 +2787,9 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   loads the drawing with `import()` when the scene shown has a light field, puts a canvas
   over the element (its size on the stage times the device pixel ratio, at most 2048 a side)
   and draws it at the element's clock for the stage's time on every seek and while playing.
+  The element's own picture (`[data-lightfield]`) is hidden from the canvas's first frame
+  until the canvas goes: a see-through field otherwise showed its still moment under every
+  frame (found on a deck, 2026-11-25).
 - **Frame renders** (the CLI's `render --time` and `--every`, the guide's frame-check loop):
   each light field is drawn at its clock for the frame's moment with the stage's drawing
   (`stageLightFields`, waiting with `settled()` for the drawing and its samples), as the
@@ -2743,6 +2801,10 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   on the page; MP4, WebM and GIF alike.
 - **HyperFrames and Remotion exports**: the poster as a picture, listed as left out (it does
   not move there); no script is added.
+- **Decks, designs, websites and apps** (editors/design-objects.md, Light fields): the same
+  drawing, played live from the moment the page shows (`lightfield/play.ts`), in the app and
+  in the exported HTML through a small runtime of our own built from these sources
+  (`lightfield/runtime.ts`), carried only by exports that have a light field.
 - **AI, the CLI and MCP** (the video op group, `agent/video-lightfield.ts`): `addLightField`
   (a page, an optional box, default the whole scene, and the field), `setLightField` (the
   field's fields given replace its own; `camera` merges) and `keyLightField` (one number's
@@ -2758,9 +2820,9 @@ deterministic. Data only: no code in a document, no GSAP, no WebGL, no three.js.
   the grid rush, 68 × 29 points but about 650 strokes as its lines fade with depth: about
   0.15 s; the word-to-word recipe, 30 000 specks flowing with trails, about 0.05 to 0.13 s).
 - **Budgets.** Nothing of the light field's drawing is in any first open: the stage, the
-  export and the element's picture load `lightfield/draw.ts` (with `specks.ts`, `flow.ts`)
-  and `sample.ts` with `import()`
-  (`tools/check-web-build.mjs`).
+  export, the show and the element's picture load `lightfield/draw.ts` (with `specks.ts`,
+  `flow.ts`) and `sample.ts` with `import()`, and the HTML export loads the runtime's text
+  only for a document that has a light field (`tools/check-web-build.mjs`).
 
 Acceptance: (`lightfield/params.test.ts`) `a file's light field is clamped, capped and its
 keys kept to known paths`, `a keyframed number eases between its keys and holds outside them`;
@@ -2776,10 +2838,14 @@ depth of field`, `depth of field draws out-of-focus light on two smaller layers,
 once`; (`lightfield/dof.test.ts`) `the circle of confusion is 0 at the focus and grows away from
 it, faster in front`, `a piece between two blur classes is split by weight, and only near the
 middle`, `an out-of-focus speck becomes a bokeh sprite that keeps its light`;
-(`lightfield/params.test.ts`) `the camera focus and aperture key, clamp and default to all sharp`;
+(`lightfield/params.test.ts`) `the camera focus and aperture key, clamp and default to all sharp`,
+`speed multiplies the field's clock, clamps to 0.25 to 4 and defaults to 1`;
+(`lightfield/draw.test.ts`) `a field at speed 2 draws at ms exactly as speed 1 at twice the ms,
+trails included`; (`agent/video-lightfield.test.ts`) `addLightField and setLightField take speed`;
 (`video/stage-lightfield.test.ts`) `the preview stage draws a light field at the
 element's clock over its box`, `the preview stage samples a light field's targets before
-drawing it`; (`lightfield/targets.test.ts`) `a target is sampled on a jittered grid into exactly
+drawing it`, `the preview stage hides the element's picture while its canvas is over it`;
+(`lightfield/targets.test.ts`) `a target is sampled on a jittered grid into exactly
 n points sorted by x`, `a target is a text or a picture data URL, never a web address`,
 `converge brings each speck onto its target left to right on a closing spiral`, `a dust layer's
 specks lie on their samples of from and converge onto those of to`; (`lightfield/flow.test.ts`)

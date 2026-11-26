@@ -985,6 +985,23 @@
       "min": 1
     },
     {
+      "id": "lightfield",
+      "files": [
+        "packages/artboard/src/lightfield/LightFieldControls.svelte"
+      ],
+      "pattern": "['\"](lightfield\\.[\\w. ]+)['\"]",
+      "min": 5
+    },
+    {
+      "id": "lightfield.presets",
+      "files": [
+        "packages/artboard/src/lightfield/presets.ts"
+      ],
+      "pattern": "\\bid: '([a-z]+)'",
+      "prefix": "lightfield.preset.",
+      "min": 5
+    },
+    {
       "id": "model3d",
       "files": [
         "packages/artboard/src/model3d/Model3dControls.svelte"
@@ -1741,7 +1758,7 @@
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
         "packages/artboard/src/model3d/linked.test.ts › Edit in 3D editor opens the GLB in a linked tab whose Save puts the new GLB back in one undo step",
-        "packages/artboard/src/model3d/switch.test.ts › the 3D model's menu excludes Edit in 3D editor when off and includes it when on"
+        "packages/artboard/src/stage/model/switch.test.ts › the 3D editor and Edit in 3D editor stay behind FEATURE_3D"
       ],
       "status": "covered",
       "note": "via openLinkedModel3d; menu presence checked separately"
@@ -4958,6 +4975,17 @@
       "status": "covered"
     },
     {
+      "id": "panel.elements.Insert light field",
+      "label": "Insert light field",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/elements-insert.test.ts › Insert light field adds a page-sized light field at the bottom, selected, in one undo step",
+        "packages/artboard/src/components/command-search.test.ts › Insert light field is a command-search row in the Elements panel"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "panel.elements.Insert table",
       "label": "Insert table",
       "surface": "panel",
@@ -5144,7 +5172,19 @@
       "defined": "packages/artboard/src/components/panels/MyTemplates.svelte",
       "tests": [
         "e2e/web/narrow-slides-dialogs.spec.ts › Slides phone layouts and my templates apply and remove saved designs",
-        "packages/artboard/src/components/panels/myTemplates.test.ts › a deck becomes a template of its visible slides"
+        "packages/artboard/src/components/panels/myTemplates.test.ts › a deck becomes a template of its visible slides",
+        "packages/artboard/src/components/panels/myTemplates.test.ts › save as template writes a template file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.my-templates.Open template file…",
+      "label": "Open template file…",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/MyTemplates.svelte",
+      "tests": [
+        "e2e/web/my-templates-file.spec.ts › save as template, clear the browser copy, open the template file and apply it",
+        "packages/artboard/src/components/panels/myTemplates.test.ts › open template file applies it like a library template"
       ],
       "status": "covered"
     },
@@ -5245,6 +5285,17 @@
       "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
       "tests": [
         "e2e/web/slides-rail.spec.ts › outline view lists the slides and reading view plays in the window"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.status.Stage|continuous stage",
+      "label": "Stage",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/stage/stage-mode.test.ts › the Stage toggle shows for decks and website pages only",
+        "packages/artboard/src/components/stage/stage-mode.test.ts › Stage switches between Page mode and Stage mode"
       ],
       "status": "covered"
     },
@@ -6617,7 +6668,7 @@
       "surface": "gallery",
       "defined": "packages/artboard/src/gallery/GalleryFilterRow.svelte",
       "tests": [
-        "packages/artboard/src/gallery/filters.test.ts › the model filter chooses authors, All old and All new"
+        "packages/artboard/src/gallery/filters.test.ts › the model filter chooses authors and searches them"
       ],
       "status": "covered"
     },
@@ -6692,6 +6743,106 @@
       "tests": [
         "e2e/web/shell.spec.ts › a template link opens its preview",
         "e2e/web/shell.spec.ts › a gallery card's preview returns to the gallery on Back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.Light field",
+      "label": "Light field",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › the button of the field's preset is pressed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.preset.ribbons",
+      "label": "Ribbons",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › the button of the field's preset is pressed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.preset.vortex",
+      "label": "Vortex",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › the button of the field's preset is pressed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.preset.tunnel",
+      "label": "Tunnel",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › the button of the field's preset is pressed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.preset.orbit",
+      "label": "Orbit",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › the button of the field's preset is pressed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.preset.dust",
+      "label": "Dust",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › the button of the field's preset is pressed"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.color.1",
+      "label": "First color",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › a preset, a colour, speed and brightness are each one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.color.2",
+      "label": "Second color",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › a preset, a colour, speed and brightness are each one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.Speed",
+      "label": "Speed",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › a preset, a colour, speed and brightness are each one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "lightfield.Brightness",
+      "label": "Brightness",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/lightfield/LightFieldControls.svelte",
+      "tests": [
+        "packages/artboard/src/lightfield/LightFieldControls.test.ts › a preset, a colour, speed and brightness are each one undo step"
       ],
       "status": "covered"
     },

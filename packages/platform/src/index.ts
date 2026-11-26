@@ -38,10 +38,17 @@ export {
   windowCommand,
 } from './tauri'
 export type { AppCommand, DesktopBridgeChannel, WindowCommand } from './tauri'
+import { keepWhenStored, persistentStorageRequest } from './mobile'
 import { createPlatform } from './platform'
+import { IndexedDbStorage } from './storage'
 import { isTauri, isTauriFrame, tauriFrameOptions, tauriPlatformOptions } from './tauri'
+// the web asks to keep its data the first time it stores the user's (mobile.md, Keep local copies)
 export const platform = createPlatform(
-  isTauri() ? tauriPlatformOptions() : isTauriFrame() ? tauriFrameOptions() : {},
+  isTauri()
+    ? tauriPlatformOptions()
+    : isTauriFrame()
+      ? tauriFrameOptions()
+      : { storage: keepWhenStored(new IndexedDbStorage(), persistentStorageRequest()) },
 )
 export {
   decodeText,

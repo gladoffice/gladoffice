@@ -283,9 +283,11 @@ page settings) opens a dialog that gives the page a piece of music to play under
   about 6 MB (WAV would be about 42 MB). MP3 plays in every browser, in the exported
   site and in PowerPoint. Applying again on a page that has
   background music replaces that clip. The element keeps `music`
-  (`{ piece?: string; name: string; score?: string; trim?: MusicTrim }`: the library
-  piece's id, or the file's name, the edited score below, and for a library piece the
-  trim and fades Apply baked in), which marks it as background music. `trim` is
+  (`{ piece?: string; name: string; score?: string; edited?: true; trim?: MusicTrim }`:
+  the library piece's id, or the file's name, the piece's score (stored when the piece is
+  applied, the library's file as it was then, [video.md](../video.md), 1, Score snapshot;
+  or the edited score below, then `edited`), and for a library piece the trim and fades
+  Apply baked in), which marks it as background music. `trim` is
   `{ start, end, fadeIn, fadeOut, length }` in seconds, `length` the whole piece's; volume
   and Loop need no copy there, since they are the element's own `volume` and `loop` and
   nothing re-renders them.
@@ -301,7 +303,7 @@ music shows its progress as a percentage`.
 - **Reopening the dialog** on a page whose music is a library piece with a stored `trim`
   shows that music chosen, with its trim, fades, volume and Loop; Apply then renders its
   score (the stored one first, as below) with the options as they are now. The chosen
-  name reads "{name} (edited)" while the music has a stored score; choosing another piece
+  name reads "{name} (edited)" while the music has an edited score (`edited`); choosing another piece
   or a file shows that one's plain name. Without a stored `trim` (an upload, whose clip
   is already cut, or a clip made before 2026-11-12) the dialog opens with nothing chosen,
   as before. A video's Music lane opens it with nothing chosen too ([video.md](../video.md),
@@ -319,7 +321,7 @@ music shows its progress as a percentage`.
   a short piece, cut, fade, encode) with the stored `trim`, so only the music changes;
   a clip without a stored `trim` (made before 2026-11-12) is saved back whole, as Apply
   of an untrimmed piece would be. Save writes the clamped `trim` back with the new
-  `length`. It stores the score itself in `music.score`, a
+  `length`. It stores the score itself in `music.score` (with `edited: true`), a
   `data:application/vnd.gladoffice.music+json;base64,…` URL (the `.gladmusic` file's
   bytes), carried inside the element the way the clip's own bytes are; clip, score and
   `trim` change in one undo step, so Undo brings back all three together.
@@ -447,3 +449,115 @@ turns a page address into a player address.
   `the embed frame runs a previewed snippet with https scripts and no isolation`; `an embed loads nothing until Preview` (E2E,
   Chromium: no request to the embed's host until Preview, then the frame loads, and the
   exported HTML has a lazy iframe in a responsive wrapper).
+
+### Light fields (Slides, Design, Website & App; owner request, 2026-11-25)
+
+The video's light field (docs/spec/video.md, 14: `type: 'lightfield'`, glowing strands, dust
+and glows in 3D, data only, drawn on Canvas 2D) as a glowing hero or cover ground in the
+other kinds: the same element, the same field, the same drawing. A template, a paste, a
+file or the Elements panel (below) brings one; the video ops add one too.
+
+- **Editing** (owner-approved fix, 2026-11-26, after a UX probe found a light field with no
+  controls and no way to add one). Selecting a light field (alone) puts a **Light field**
+  button (lucide `Orbit`, the icon of its layer row) in the context toolbar, as the 3D
+  model's controls sit there; it opens a small popover built from the toolbar's own parts
+  (`Popover`, `SliderRow`, native colour inputs as the Animate panel's `color` parameter),
+  loaded on first use (`lightfield/LightFieldControls.svelte`, `presets.ts` and `insert.ts` are
+  ONE lazy chunk, `lightfield-edit`, in `apps/web/config/shared-helpers.ts`; in no first open,
+  which `node tools/check-web-build.mjs` proves):
+  - **Presets**, five buttons: Ribbons, Vortex, Tunnel, Orbit, Dust (`lightfield/presets.ts`).
+    A preset replaces the field's layers, camera, blend, bloom and keys, and keeps its
+    seed, background, `exposure` (Brightness), `speed` and the **two colours**, so a preset
+    changes the form and leaves the palette. Each preset stays within the cost caps below
+    (at most about 9 000 strand points and 3 000 specks), is its own `sanitizeField` result
+    and draws something at its `still` moment. The button of the preset whose layers (kinds
+    and forms) the field has is pressed.
+  - **Colours**, two colour inputs (First color, Second color): a layer's `colors` are
+    `[first, second]`; read from the first layer (`colors[0]`, `colors[1]` or `colors[0]`,
+    else the kind's default), written to every layer (a glow takes the first), so a
+    three-colour gradient from a file becomes two when the user picks a colour.
+  - **Speed** (`field.speed`, 25–400 %, step 5; video.md 14, Speed) and **Brightness**
+    (`field.exposure`, 0–300 %, step 5, 100 % the default).
+    Every change is one undo step (a slider's whole drag is one) and the picture on the canvas
+    follows (its poster is redrawn without a step of its own, as before). Nothing else is added:
+    no per-layer editing; the AI and the CLI keep `setLightField` for that.
+- **Insert light field** (Elements panel, its own **Light field** section in every artboard
+  editor: `data-insert-lightfield`, command `panel.elements.Light field`, so command search
+  finds it): adds a light field the size of the page with the Ribbons preset in two warm and
+  cool colours, selects it and so offers the Light field button at once. It is added to the
+  **bottom of the page's stack**, as is a pasted or duplicated light field and one the
+  Elements panel inserts (`editor.addElements`: light fields go first, in their order, the
+  other elements keep going on top): a glow on top of the text covered it.
+- **Decorative grounds take no canvas hits.** A light field a template marks `deco: 'ground'`
+  (the full-page glow behind a title) is skipped by clicks, drags and the marquee on the
+  canvas (`pointer-events: none` on its box; `takesHits`), so the empty slide is empty again;
+  it is selected from the Layers list as any element, and its handles and the toolbar then
+  work. A light field with no `deco` (one the Elements panel inserted) takes hits as any
+  element.
+- **Names.** A template gives its light field no `name`; the Layers list shows "Light
+  field" in the UI language. (A stored English `name`, "Threshold light" in
+  `thessaloniki-shelter-friends-astra150`, stayed English in German and Japanese: a
+  template's translations never covered it.)
+
+- **Where it plays.** Live, its clock 0 when the page shows: in Present and the presenter
+  view (both windows; `provideLiveLightFields`, given the show's motion level), on the editing
+  canvas while the Animate panel's page preview runs (the preview lasts at least until the
+  page's light fields have played their keys, at most 8 s), and in the exported HTML deck,
+  page, website and app. Everywhere else (the editing canvas otherwise, thumbnails, the
+  template gallery, PNG, JPEG, PDF, SVG, print, PPTX) it is its `still` moment, as video.md 14
+  Picture says: PowerPoint gets the poster the editor drew, a page drawn without the editor
+  draws the still moment itself.
+- **The live drawing** (`lightfield/play.ts` `playField`): a canvas over the element, sized
+  to the element's box on screen times the device pixel ratio, at most 1280 px a side (a
+  full-screen field stays light; its light is soft), drawn with `drawField` at the moment's
+  ms on every animation frame after its targets are sampled. A frame that takes over 40 ms
+  three times in a row lowers the resolution by a fifth, down to 35 % of it, so a slow
+  machine keeps a smooth show instead of a sharp one. The element's picture stays under the
+  canvas until the first frame is drawn, then is hidden (a see-through field otherwise shows
+  its still moment under every frame). The drawing and the sampler load with `import()` on
+  the first live field. Leaving the page, the end of the preview or of the show stops it.
+- **Reduced motion.** Under a motion level other than full (the viewer's
+  `prefers-reduced-motion`, a website's motion policy) it draws its `still` moment once and
+  never animates.
+- **The HTML export** (`export/html/`): each light field's node carries its field as
+  `data-field` (the field read through `sanitizeField`, written as an attribute value, so a
+  file's text never becomes markup or script), and a page that has one carries the light
+  field runtime once: `lightfield/runtime.ts` (the drawing, the sampler and `playField`,
+  nothing else) bundled into one self-contained script, `lightfield/runtime.gen.js`, made by
+  `tools/build-lightfield-runtime.mjs` and checked in. The export loads its text only for a
+  document that has a light field (a `?raw` import, lazy). On the page it starts each field
+  when its node comes into view (IntersectionObserver) and stops it when it leaves, so a
+  deck's slide starts its light when it is shown and every time it is shown again. Under the
+  export's reduced motion (`MOTION` not full) it draws the still moment once. The website
+  folder carries it in `js/site.js` with the page's other scripts. No third-party code: the
+  runtime is our drawing, about 19 KB gzipped (44 KB minified); the app's font loader is
+  left out of it (the export's fonts are its own `@font-face` rules).
+- **Cost.** Templates keep a field light for live drawing: strands `count × points` at most
+  about 9 000 a field and dust at most about 3 000 specks (AUTHORING.md, 3D moments in
+  decks); the validator's caps are the video's (video.md 14, Safety).
+
+Acceptance (`packages/artboard/src/lightfield/play.test.ts`): `a light field plays from its
+clock's start at the canvas's size, capped at 1280 px`, `the picture under the canvas is
+hidden from the first frame`, `reduced motion draws the still moment once`, `a slow
+drawing lowers the resolution`, `stop ends the loop`; (`lightfield/live.test.ts`) `a light
+field is live in the show and in the page preview, and its picture on the editing canvas`;
+(`components/panels/animate/canvasPreview.test.ts`) `the page preview plays the light fields
+on the canvas until their keys have played`; (`export/html/lightfield.test.ts`) `an exported
+page with a light field carries its field and the runtime; one without carries neither`,
+`a light field's data in the export is sanitized and escaped`, `the runtime starts a field
+when it comes into view and draws the still under reduced motion`;
+(`tools/tests/lightfield-runtime.test.mjs`) `the runtime is built from the current sources`;
+E2E (`e2e/web/slides-lightfield.spec.ts`, Chromium): `a light field
+animates in Present and in the exported website`; editing (`lightfield/presets.test.ts`)
+`every preset is a safe field within the cost caps and draws at its still moment`, `a preset
+keeps the seed, brightness, speed and the two colours`, `colours are read from the first layer
+and written to every layer`; (`lightfield/LightFieldControls.test.ts`) `a preset, a colour,
+speed and brightness are each one undo step`, `the button of the field's preset is pressed`;
+(`store/lightfield-stack.test.ts`) `a new, pasted or duplicated light field goes to the bottom
+of the page and other elements to the top`; (`components/canvas/hits.test.ts`) `a light field
+marked as a ground takes no canvas hits and one without deco does`; (`components/panels/elements-insert.test.ts`)
+`Insert light field adds a page-sized light field at the bottom, selected, in one undo step`;
+(`packages/templates/src/lightfield-names.test.ts`) `no template light field carries a
+hard-coded name`; E2E (`e2e/web/slides-lightfield-edit.spec.ts`, Chromium): `a light field's
+preset, colour, speed and brightness edit and undo, and Insert light field adds one at the
+bottom`.
