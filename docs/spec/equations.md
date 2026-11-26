@@ -6,7 +6,8 @@ One converter package, `packages/math-latex` (`@gladoffice/math-latex`, Apache-2
 Word's OMML, OMML back into LaTeX, and OMML into MathML Core that the browser draws. Docs,
 Slides, Sheets, the AI ops, the CLI and the Markdown converter all go through it; the
 upstream engine `docx-engine` re-exports it from `math.ts` (owner request, 2026-11-26).
-No third-party math library (KaTeX, MathJax, temml) takes part.
+No third-party math library (KaTeX, MathJax, temml) takes part. (Markdown previews that
+are not Word equations, Code & Text's and the CLI's Markdown → HTML, keep their KaTeX.)
 
 ## 1. The LaTeX subset
 
