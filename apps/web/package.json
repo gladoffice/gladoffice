@@ -67,7 +67,7 @@
     "lottie-web": "5.13.0",
     "rollup": "^4.62.2",
     "svelte-check": "^4.7.6",
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "vite": "^7.3.1",
     "vitest": "^4.1.12",
     "wavedrom": "^3.7.0",

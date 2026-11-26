@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@gladoffice/ooxml-repair": "*",
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"

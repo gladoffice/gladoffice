@@ -16,7 +16,7 @@
   "dependencies": {},
   "devDependencies": {
     "jszip": "^3.10.1",
-    "typescript": "^5.9.3",
+    "typescript": "~6.0.3",
     "vitest": "^4.1.12"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."

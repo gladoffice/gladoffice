@@ -5,7 +5,6 @@
   "compilerOptions": {
     "types": ["node"],
     // Pin resolution to this repo's workspace sources (avoids stale types when node_modules links point elsewhere)
-    "baseUrl": ".",
     "paths": {
       "@gladoffice/pptx-engine": ["../pptx-engine/src/index.ts"],
       "@gladoffice/pptx-engine/table-grid": ["../pptx-engine/src/table-grid.ts"],
