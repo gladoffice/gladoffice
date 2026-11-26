@@ -960,6 +960,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/docx-engine": "*",
+        "@gladoffice/math-latex": "*",
         "@gladoffice/platform": "*",
         "@tiptap/core": "3.31.0",
         "@tiptap/extension-image": "3.31.0",
@@ -1180,6 +1181,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/docx-engine": "*",
+        "@gladoffice/math-latex": "*",
         "@gladoffice/pptx-engine": "*",
         "buffer": "^6.0.3",
       },

@@ -3,7 +3,8 @@
 // become live markup: the OMML and MathML converters escape text and attribute
 // values (guard for the inline equation rule in docs/spec/docs-native-clipboard.md).
 import { expect, it } from 'vitest'
-import { latexToOmml, ommlToMathML } from '../src/index'
+import { latexToOmml } from '@gladoffice/math-latex/parse'
+import { ommlToMathML } from '../src/index'
 
 const MARKUP = /<img|<svg|<b>|<w:t>INJECTED/
 

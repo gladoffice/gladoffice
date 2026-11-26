@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@gladoffice/docx-engine": "*",
+    "@gladoffice/math-latex": "*",
     "@gladoffice/pptx-engine": "*",
     "buffer": "^6.0.3"
   },

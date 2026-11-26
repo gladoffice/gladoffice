@@ -2,7 +2,6 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import {
-  latexToOmml,
   mathParagraphXml,
   mathTokensOf,
   ommlFragmentsOf,
@@ -12,6 +11,7 @@ import {
   patchMathTokens,
   saveDocx,
 } from '../src/index'
+import { latexToOmml } from '@gladoffice/math-latex/parse'
 import { buildDocx } from './helpers/build-docx'
 
 const FRACTION_OMATH =

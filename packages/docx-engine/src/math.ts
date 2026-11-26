@@ -5,10 +5,10 @@
  *
  * The converters (LaTeX -> OMML, OMML -> LaTeX, OMML -> MathML) live in
  * @gladoffice/math-latex (docs/spec/equations.md); this module keeps the paragraph-level
- * helpers and re-exports them under their old names.
+ * helpers and re-exports the OMML readers under their old names. LaTeX -> OMML is
+ * `@gladoffice/math-latex/parse` only, so that Docs' first open never carries the parser.
  */
 export { LatexError, ommlFragmentsOf, ommlToLatex, ommlToMathML } from '@gladoffice/math-latex'
-export { latexToOmml } from '@gladoffice/math-latex/parse'
 
 /**
  * Alignment of a display equation (the first m:oMathParaPr/m:jc): left/right as given,
