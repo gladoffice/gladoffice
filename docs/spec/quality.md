@@ -1207,10 +1207,18 @@ library controls are links to the library route that handle only a plain click`
 - **Format.** Prettier stays (`.prettierrc.json`). `bun run format:check` runs it on the
   files a change touches: those changed since the merge base with `next` (`FORMAT_BASE_REF`
   names another base; CI passes the pull request's), and the working tree's. It no longer
-  passes just because the work is committed. Acceptance
-  (`tools/tests/format-changed.test.mjs`): `a committed unformatted file is checked against the
-  default base`, `a formatted change passes`.
+  passes just because the work is committed. Acceptance (`tools/tests/format-changed.test.mjs`):
+  `a committed unformatted file is checked against the default base`,
+  `a formatted change passes, and so does an unformatted file the change does not touch`.
 - **Before a merge into `next`:** `bun run lint` and `bun run format:check` pass.
+- **Re-running the mechanical part.** A branch cut before this change brings `^5.9.3`, a bare
+  `tsc` or unformatted code back in when it merges. `bun run fix:toolchain`
+  (`tools/fix-toolchain.mjs`, idempotent) puts the TypeScript range and the `typecheck`
+  scripts right again, applies Oxlint's safe fixes (`prefer-as-const`, `no-useless-escape`,
+  `no-regex-spaces`) and formats the files the change touches; `bun run lint` then names what a
+  person still has to fix. Acceptance (`tools/tests/fix-toolchain.test.mjs`):
+  `a bare tsc moves to TypeScript 7, a tools check to the TypeScript 6 binary`,
+  `a package.json gets the TypeScript 6 range and its typecheck script fixed, and again changes nothing`.
 
 ## Shortcut display
 

@@ -84,6 +84,9 @@ export default [
       ],
       // Empty catch = deliberate fail-open; other empty blocks still flagged.
       'no-empty': ['error', { allowEmptyCatch: true }],
+      // the scripts are TypeScript: svelte-check and tsc know every identifier, and this rule
+      // takes DOM type names (BlobPart, EventListener) for undefined variables
+      'no-undef': 'off',
       // the editor's lists are keyed where identity matters; static lists render once
       'svelte/require-each-key': 'off',
       // {@html} only injects the presenter's own animation keyframes (artboard-* names)
