@@ -68,13 +68,25 @@ function. ZIP through `fflate` with the limits of `@gladoffice/zip-gate` for unt
   `GLADDOC_MIMETYPE` it is also the light subpath `@gladoffice/gladdoc/sniff`, which does not
   load the codec (for the shell's and the CLI's file sniffing).
 - `checkGladdoc(files): GladdocIssue[]` — strict fields, schema, conflict markers (with file
-  and line), duplicate ids, missing `raw/` and `media/` entries, media hashes.
+  and line), duplicate ids, missing `raw/` and `media/` entries, media hashes; when the
+  structure is sound it also decodes the file (`decodeChecked`), so what only decoding finds (a
+  namespace prefix nothing declares, a relationship type nobody defined) is an error here too
+  and **a file that checks decodes**.
 - `GladdocFiles` is a `Map<string, Uint8Array>` keyed by the entry path.
 
 Errors are typed (`GladdocError` with a `code`, the path and line, and the bare `detail`);
 the shell and the CLI word them. Every function is synchronous (SHA-256 through
 `@gladoffice/platform/sha256`). The package also exports `GLADDOC_MIMETYPE` and
 `GLADDOC_SCHEMA`.
+
+**Namespaces on decoding** (2026-11-25, from the format review: a hand-written file whose root
+declared only `xmlns:w` but had a link decoded to `r:id="@hyperlink!…"` with no `r:` namespace and
+no relationship, and Word and LibreOffice could not open it while `gladdoc check` said it was
+fine). The decoder declares, on the root of each part, every prefix its markup uses and nothing
+declares, from `KNOWN_NAMESPACES` (the prefixes Word writes, in `known.ts`, listed in
+docs/format/gladdoc.md, Namespaces), before it allocates the relationships; a link then gets
+its `r:id` and its relationship. A prefix the table does not know is an error that names it
+(`xml`, path `document.json`), found by `checkGladdoc` as well as by `gladdocToDocx`.
 
 ## Docs editor
 
@@ -215,9 +227,15 @@ round-trips` (the external corpus at `tmp/office-corpus/`, its `MANIFEST.tsv`; n
 is absent; a table per feature flag; too slow for the unit run, so a fix it leads to gets a
 small synthetic test in `tests/regressions.test.ts`).
 
+Namespaces (`packages/gladdoc/tests/regressions.test.ts`, with the format review's hand-written
+file): `a root that declares only w gets r, and the hyperlink its relationship`, `every prefix
+the part uses is declared, from the table the reader knows`, `a prefix with no known namespace
+is an error that names it, for check and for decoding`, `a prefix the root declares itself is
+left as it is`.
+
 Format page (`packages/gladdoc/tests/format-doc.test.ts`, as `.gladmusic`'s page is tested
 in its package): `docs/format/gladdoc.md`'s examples open with the real reader and its tables
-match the code.
+(including the namespace prefixes) match the code.
 
 Docs and shell: `a .gladdoc opens in Docs`, `Save As .gladdoc reopens the tab on the saved
 file`, `saving a .gladdoc carries the ids of the opened file`, `the .gladdoc codec is not in

@@ -24,7 +24,8 @@ synchronous.
   sorted entries, dated 1980-01-01). `unpackGladdoc` caps entry count and sizes
   (`@gladoffice/zip-gate`'s limits).
 - `isGladdocZip(bytes)`: the stored `mimetype`, read from the local header.
-- `checkGladdoc(files)`: `GladdocIssue[]` (code, path, line, message, severity).
+- `checkGladdoc(files)`: `GladdocIssue[]` (code, path, line, message, severity): the
+  structure, then, when it is sound, the decoding itself, so a file that checks decodes.
 - `GladdocError` (`code`, `path`, `line`, `detail`); `GladdocFiles`, a
   `Map<string, Uint8Array>` by entry path, the same for both forms; `GLADDOC_MIMETYPE`;
   `GLADDOC_SCHEMA`.
@@ -50,8 +51,8 @@ synchronous.
 
 `bun run --filter @gladoffice/gladdoc test` and `bun run --filter @gladoffice/gladdoc
 typecheck`: every repo sample docx round-trips (parts and the Docs engine's model),
-determinism, refusals, the two forms, a fuzz of the inline codec, the format page's
-examples and tables. The git merge scenarios and the one-word edit through the real Docs
+determinism, refusals, hand-written files (the namespaces a reader declares), the two forms,
+a fuzz of the inline codec, the format page's examples and tables. The git merge scenarios and the one-word edit through the real Docs
 engine save are in `packages/cli/tests/gladdoc-merge.test.ts`.
 
 ## Rules

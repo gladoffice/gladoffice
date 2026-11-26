@@ -3,6 +3,7 @@
 // line: the mimetype, document.json's fields and schema, git conflict markers, the `.gdt`
 // grammar, duplicate block ids, missing raw/ and media/ entries, media hashes.
 import { badMedia, conflictLines, safePath } from '@gladoffice/gladformat'
+import { decodeChecked } from './decode'
 import { readDocumentJson, type GladdocDocument } from './document'
 import { GladdocError, type GladdocIssue } from './errors'
 import { parseBlocks, type Blk } from './gdt'
@@ -22,7 +23,11 @@ export function readChecked(files: GladdocFiles): GladdocDocument {
   return readDocumentJson(dec(j))
 }
 
-export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
+/**
+ * Every reason the entries are refused or repaired that the files themselves show: what
+ * decoding needs to start. checkGladdoc adds what only decoding finds.
+ */
+export function checkStructure(files: GladdocFiles): GladdocIssue[] {
   const issues: GladdocIssue[] = []
   const error = (code: GladdocIssue['code'], path: string, message: string, line?: number) =>
     issues.push({ code, path, message, severity: 'error', ...(line ? { line } : {}) })
@@ -101,5 +106,27 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
       if (!files.has(m[0])) error('missing', name, `no entry ${m[0]}`)
   }
   for (const name of badMedia(files)) error('media', name, `${name} does not match its contents`)
+  return issues
+}
+
+/**
+ * The issues of a .gladdoc: its structure, and then the decoding itself when the structure
+ * is sound, so a file this finds no error in decodes to a package Word can open.
+ */
+export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
+  const issues = checkStructure(files)
+  if (issues.some((i) => i.severity === 'error')) return issues
+  try {
+    decodeChecked(files)
+  } catch (e) {
+    if (!(e instanceof GladdocError)) throw e
+    issues.push({
+      code: e.code,
+      path: e.path ?? 'document.json',
+      message: e.detail,
+      severity: 'error',
+      ...(e.line ? { line: e.line } : {}),
+    })
+  }
   return issues
 }

@@ -223,8 +223,51 @@ The reader allocates the integers again, in the order Word uses.
 **`rels.txt`** lists the relationships no part refers to, one per line, sorted:
 `<owner part>` TAB `<short type>` TAB `<target>` and, for an external target, TAB `ext`.
 The package's own relationships have an empty owner. A reader adds the main document's
-relationship when there is none, and the comments, footnotes and endnotes relationships
-when those parts exist.
+relationship when there is none, the comments, footnotes and endnotes relationships when
+those parts exist, and the relationship of every link in the text (`[text](https://…)`).
+
+## Namespaces
+
+The `root` of each part in `document.json` declares the namespace prefixes its markup uses.
+A file written by hand may declare only `xmlns:w`: the reader declares, on the root, every
+prefix the part's markup uses and nothing declares, with the URI Word writes for it. A link
+in the text is one such case (it becomes `r:id`, so `r` is declared and the link gets its
+relationship); a raw fragment that uses `w14:` or `wp:` is another. The prefixes it knows:
+
+| Prefix | Namespace |
+| ------ | --------- |
+| `w` | `http://schemas.openxmlformats.org/wordprocessingml/2006/main` |
+| `r` | `http://schemas.openxmlformats.org/officeDocument/2006/relationships` |
+| `w14` | `http://schemas.microsoft.com/office/word/2010/wordml` |
+| `w15` | `http://schemas.microsoft.com/office/word/2012/wordml` |
+| `w16` | `http://schemas.microsoft.com/office/word/2018/wordml` |
+| `w16cex` | `http://schemas.microsoft.com/office/word/2018/wordml/cex` |
+| `w16cid` | `http://schemas.microsoft.com/office/word/2016/wordml/cid` |
+| `w16du` | `http://schemas.microsoft.com/office/word/2023/wordml/word16du` |
+| `w16sdtdh` | `http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash` |
+| `w16se` | `http://schemas.microsoft.com/office/word/2015/wordml/symex` |
+| `wp` | `http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing` |
+| `wp14` | `http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing` |
+| `wpc` | `http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas` |
+| `wpg` | `http://schemas.microsoft.com/office/word/2010/wordprocessingGroup` |
+| `wpi` | `http://schemas.microsoft.com/office/word/2010/wordprocessingInk` |
+| `wps` | `http://schemas.microsoft.com/office/word/2010/wordprocessingShape` |
+| `wne` | `http://schemas.microsoft.com/office/word/2006/wordml` |
+| `a` | `http://schemas.openxmlformats.org/drawingml/2006/main` |
+| `a14` | `http://schemas.microsoft.com/office/drawing/2010/main` |
+| `pic` | `http://schemas.openxmlformats.org/drawingml/2006/picture` |
+| `c` | `http://schemas.openxmlformats.org/drawingml/2006/chart` |
+| `dgm` | `http://schemas.openxmlformats.org/drawingml/2006/diagram` |
+| `m` | `http://schemas.openxmlformats.org/officeDocument/2006/math` |
+| `mc` | `http://schemas.openxmlformats.org/markup-compatibility/2006` |
+| `o` | `urn:schemas-microsoft-com:office:office` |
+| `v` | `urn:schemas-microsoft-com:vml` |
+| `w10` | `urn:schemas-microsoft-com:office:word` |
+
+A prefix that is not in the table must be declared in the part's `root.attrs`. If it is not,
+the file is refused, with the prefix named (`the prefix "foo" is used in word/document.xml
+but no namespace is declared for it`), by `checkGladdoc` and by the decoder alike: a file
+that checks decodes to a package Word opens.
 
 ## What round-trips
 
@@ -293,7 +336,8 @@ not survive; encrypted documents cannot be read.
 ```
 
 With `mimetype`, these are a whole `.gladdoc`: a one-paragraph document whose last word is
-bold. The reader adds the package relationship and the content types.
+bold. The reader adds the package relationship, the content types and the namespace
+declarations the text needs (a link in it declares `xmlns:r` and gets its relationship).
 
 ## A worked example
 
@@ -409,7 +453,10 @@ reader gives the later one a new id and says so (a warning).
 - **`checkGladdoc(files)`** returns every issue with its code, entry and line: the
   `mimetype`, document.json's fields and schema, conflict markers, the `.gdt` grammar,
   duplicate block ids (a warning), missing `raw/` and `media/` entries, and media whose
-  bytes do not match their names. `gladdocToDocx` refuses a file with an error.
+  bytes do not match their names. When the structure is sound it decodes the file as well,
+  so what only decoding finds (a namespace prefix nothing declares, a relationship type nobody
+  defined) is an error here too: a file that checks decodes. `gladdocToDocx` refuses a file
+  with an error.
 - **The command line.** `gladoffice gladdoc check <path>` runs the same check on a file or
   a folder; `gladoffice convert in.gladdoc out.docx` decodes it.
 - **These examples.** The examples on this page are read by the real reader in
