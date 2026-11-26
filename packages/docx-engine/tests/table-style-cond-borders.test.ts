@@ -34,7 +34,11 @@ async function rows(body: string) {
 describe('conditional cell borders of a table style (docs-word-fidelity 9)', () => {
   it('odd and even row bands border their cells', async () => {
     const [, odd, even] = await rows(
-      table([row(cellXml('H1'), cellXml('H2')), row(cellXml('a'), cellXml('b')), row(cellXml('c'), cellXml('d'))]),
+      table([
+        row(cellXml('H1'), cellXml('H2')),
+        row(cellXml('a'), cellXml('b')),
+        row(cellXml('c'), cellXml('d')),
+      ]),
     )
     expect(odd[0].borders?.top).toMatchObject({ style: 'single', szEighths: 8, color: 'AAAAAA' })
     expect(odd[0].borders?.bottom?.color).toBe('AAAAAA')
@@ -44,7 +48,9 @@ describe('conditional cell borders of a table style (docs-word-fidelity 9)', () 
   })
 
   it('a first-row condition borders the header row; its inside rule parts the header cells', async () => {
-    const [header] = await rows(table([row(cellXml('H1'), cellXml('H2')), row(cellXml('a'), cellXml('b'))]))
+    const [header] = await rows(
+      table([row(cellXml('H1'), cellXml('H2')), row(cellXml('a'), cellXml('b'))]),
+    )
     expect(header[0].borders?.top?.color).toBe('FFFFFF')
     expect(header[0].borders?.left?.color).toBe('FFFFFF')
     expect(header[0].borders?.right?.color).toBe('00FF00')

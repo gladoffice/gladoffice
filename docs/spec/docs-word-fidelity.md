@@ -430,6 +430,17 @@ Tests (`packages/docx-engine/tests/table-style-cond-borders.test.ts`):
 - `a first-row condition borders the header row; its inside rule parts the header cells`
 - `a cell's own border wins over the condition`
 
+- **A paragraph style off the Normal chain takes no character format from Normal.** A
+  paragraph style whose `w:basedOn` chain never reaches the default paragraph style inherits
+  the document defaults only, for its colour, size, bold and italic as for its spacing:
+  `Rec2015_018`'s Normal is red ("N-DO NOT USE") and its Body Text, based on nothing, is
+  black in Word; we drew every body paragraph red.
+
+Tests (`apps/docs/tests/doc-style-css-off-normal.test.ts`):
+
+- `a style off the Normal chain resets the colour and size Normal sets`
+- `a style based on Normal keeps inheriting them`
+
 - **Autofit min-content words in their paragraph style's font.** An autofit table's column
   grows to its widest unbreakable word; that word is measured in the font, size and weight
   its run inherits from the cell paragraph's style (basedOn chain resolved) before the
