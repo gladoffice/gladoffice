@@ -119,6 +119,8 @@ describe('docs/format/gladsheet.md', () => {
 
   it('says what the writer publishes and how to keep the files LF in git', () => {
     expect(block('workbook.json', worked)).toContain('"minor": 0')
+    expect(page).toContain('gladoffice.com/schema/gladsheet.json')
+    expect(page).toContain('gladoffice.com/schema/gladsheet-1.json')
     expect([...page.matchAll(/```gitattributes\n([\s\S]*?)```/g)].map((m) => m[1])).toEqual([
       '**/*.gladsheet/** text=auto eol=lf\n',
     ])

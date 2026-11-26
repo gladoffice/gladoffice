@@ -176,6 +176,10 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
   `cells` are A1 references (`Orders!A7:H8`, `Summary!B2`) or names for the notice.
 - `hasNewerMinor(files)` — whether the file is of a newer minor (read-only); `checkGladsheet`
   also returns the `newer-minor` warning.
+- `gladsheetSchema(id)` (`schema.ts`, from the table in `fields.ts`) — the JSON Schema of
+  `workbook.json`, published at `gladoffice.com/schema/gladsheet.json` and `gladsheet-1.json`
+  (`apps/web/config/site-meta.ts`; Site metadata in architecture.md). It describes the fields of
+  the reader's minor.
 - `GladsheetError` (`code`, `path`, `line`, `detail`), `GLADSHEET_SCHEMA`, `GLADSHEET_MINOR`;
   `GladsheetFiles = Map<string, Uint8Array>`. Every function is synchronous.
 
@@ -268,6 +272,11 @@ Unit (`packages/gladsheet/tests`):
 `a file whose text entries have CRLF line ends reads as the same workbook`,
 `a save that moves rows and writes a reference into the sheet marks the cell too`,
 `a save that moves rows and rewrites a formula of the sheet itself marks that cell`,
+`the .gladsheet JSON Schema accepts the envelopes the writer makes and the minimal one`,
+`rejects what the reader refuses`, `a field of a newer minor is the one thing the schema rejects
+and the reader opens` (`tests/schema.test.ts`, with Ajv; the published files `are published as the
+current schema and one pinned to its version, each with its own address`,
+`apps/web/tests/site-meta.test.ts`),
 `a file with conflict markers is refused with the file and line`,
 `a style name without a file is an error`,
 `near-relative formulas decode to the original text`,

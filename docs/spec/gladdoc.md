@@ -82,6 +82,10 @@ function. ZIP through `fflate` with the limits of `@gladoffice/zip-gate` for unt
   decoding finds (a namespace prefix nothing declares, a relationship type nobody defined) is an
   error here too and **a file that checks decodes**. `hasNewerMinor(files)` says whether the file
   is of a newer minor (read-only).
+- `gladdocSchema(id)` (`schema.ts`, from the tables in `fields.ts`) — the JSON Schema of
+  `document.json`, published at `gladoffice.com/schema/gladdoc.json` and `gladdoc-1.json`
+  (`apps/web/config/site-meta.ts`, with `.glad`'s; Site metadata in architecture.md). It describes
+  the fields of the reader's minor.
 - `GladdocFiles` is a `Map<string, Uint8Array>` keyed by the entry path.
 
 Errors are typed (`GladdocError` with a `code`, the path and line, and the bare `detail`);
@@ -276,6 +280,12 @@ file): `a root that declares only w gets r, and the hyperlink its relationship`,
 the part uses is declared, from the table the reader knows`, `a prefix with no known namespace
 is an error that names it, for check and for decoding`, `a prefix the root declares itself is
 left as it is`.
+
+Schema (`packages/gladdoc/tests/schema.test.ts`, with Ajv): `the .gladdoc JSON Schema accepts
+the envelopes the writer makes and the minimal one`, `rejects what the reader refuses`, `a field
+of a newer minor is the one thing the schema rejects and the reader opens`; the published files
+`are published as the current schema and one pinned to its version, each with its own address`
+(`apps/web/tests/site-meta.test.ts`).
 
 Format page (`packages/gladdoc/tests/format-doc.test.ts`, as `.gladmusic`'s page is tested
 in its package): `docs/format/gladdoc.md`'s examples open with the real reader and its tables

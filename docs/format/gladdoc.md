@@ -18,6 +18,7 @@ compatibility is promised until then ([README.md](README.md)).
 | Media type      | `application/vnd.gladoffice.document+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
 | Version field   | `"schema": 1` and an optional `"minor"` in `document.json` (this version: schema 1, minor 0) |
+| JSON Schema     | [gladoffice.com/schema/gladdoc.json](https://gladoffice.com/schema/gladdoc.json) (this version, pinned: [gladdoc-1.json](https://gladoffice.com/schema/gladdoc-1.json)) |
 | Reader, writer  | `gladdocToDocx`, `docxToGladdoc` (`packages/gladdoc/src/decode.ts`, `encode.ts`) |
 | The two forms   | `packGladdoc`, `unpackGladdoc`, `isGladdocZip` (`packages/gladdoc/src/container.ts`) |
 | Checker         | `checkGladdoc` (`packages/gladdoc/src/check.ts`) |
@@ -454,6 +455,11 @@ share ([README.md](README.md)):
 
 The one place for other data is `extensions` in `document.json`: an object GladOffice keeps
 verbatim, writes back when it saves and never reads.
+
+The JSON Schema of `document.json`, [gladoffice.com/schema/gladdoc.json](https://gladoffice.com/schema/gladdoc.json),
+is generated from the reader's own tables (`packages/gladdoc/src/schema.ts`). It describes
+the fields of this version's minor: it rejects what the reader refuses, and a field a newer
+minor added.
 
 ## Git
 

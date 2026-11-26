@@ -17,6 +17,7 @@ compatibility is promised until then ([README.md](README.md)).
 | Media type      | `application/vnd.gladoffice.spreadsheet+zip` (the `mimetype` entry) |
 | Container       | ZIP, or a folder with the same entries |
 | Version field   | `"schema": 1` and an optional `"minor"` in `workbook.json` (this version: schema 1, minor 0) |
+| JSON Schema     | [gladoffice.com/schema/gladsheet.json](https://gladoffice.com/schema/gladsheet.json) (this version, pinned: [gladsheet-1.json](https://gladoffice.com/schema/gladsheet-1.json)) |
 | Reader, writer  | `gladsheetToXlsx`, `xlsxToGladsheet` (`packages/gladsheet/src/decode.ts`, `encode.ts`) |
 | The two forms   | `packGladsheet`, `unpackGladsheet`, `isGladsheetZip` (`packages/gladsheet/src/container.ts`) |
 | Checker         | `checkGladsheet` (`packages/gladsheet/src/check.ts`) |
@@ -456,6 +457,12 @@ share ([README.md](README.md)):
 
 The one place for other data is `extensions` in `workbook.json`: an object GladOffice keeps
 verbatim, writes back when it saves and never reads.
+
+The JSON Schema of `workbook.json`,
+[gladoffice.com/schema/gladsheet.json](https://gladoffice.com/schema/gladsheet.json), is
+generated from the reader's own table (`packages/gladsheet/src/schema.ts`). It describes the
+fields of this version's minor: it rejects what the reader refuses, and a field a newer minor
+added.
 
 ## Keeping a workbook in git
 
