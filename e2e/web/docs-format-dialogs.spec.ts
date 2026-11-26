@@ -94,6 +94,49 @@ test('Docs Font dialog applies both tabs and saves character formatting', async 
   await expect(content.locator('strong, em')).toHaveCount(0)
 })
 
+test('a pagination pass while the Font dialog is open keeps the selection it applies to', async ({
+  page,
+}) => {
+  const { frame, content } = await openDocument(page)
+  type Sel = { from: number; to: number }
+  const selection = () =>
+    content.evaluate((element) => {
+      const win = element.ownerDocument.defaultView as Window & {
+        __gladofficeDocs?: { editor: { state: { selection: Sel } } }
+      }
+      const { from, to } = win.__gladofficeDocs!.editor.state.selection
+      return { from, to }
+    })
+  const selected = await selection()
+  expect(selected.to - selected.from).toBeGreaterThan(10)
+  await content.press('ControlOrMeta+d')
+  const dialog = frame.getByRole('dialog', { name: 'Font', exact: true })
+  await expect(dialog).toBeVisible()
+  // a redraw while the dialog holds focus leaves the page selection collapsed in the text,
+  // and a pagination pass runs late (a font finished loading)
+  await content.evaluate((element) => {
+    const text = element.querySelector('p')!.firstChild!
+    element.ownerDocument.getSelection()!.collapse(text, 3)
+    element.ownerDocument.fonts.dispatchEvent(new Event('loadingdone'))
+  })
+  await page.waitForTimeout(1200)
+  expect(await selection()).toEqual(selected)
+  await dialog.getByRole('combobox', { name: 'Font style', exact: true }).press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(content).toBeFocused()
+  // a page read right after focus returns (a DOM write inside the editor) keeps it too
+  await content.evaluate((element) => element.querySelector('p')!.setAttribute('data-probe', '1'))
+  await page.waitForTimeout(100)
+  // (a page read may turn Ctrl+A's whole-document selection into the same text range)
+  const after = await selection()
+  expect(after.to - after.from).toBeGreaterThanOrEqual('Format target'.length)
+  await content.press('ControlOrMeta+d')
+  await pick(dialog, 'Font style', 'bold')
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(content.locator('strong')).toHaveText('Format target')
+})
+
 test('Docs Paragraph dialog applies both tabs and restores them with one undo', async ({
   page,
 }, testInfo) => {
