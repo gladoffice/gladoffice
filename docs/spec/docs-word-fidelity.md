@@ -123,8 +123,19 @@ Tests:
   page, which stays blank, and the next section opens one page later (`Rec2013_023`: blank
   page iv after the contents). Without the setting the page break and the section start
   turn a single page (`testchartoleobjectembeddings`).
+- **The break line of a leading page break is as tall as the break's own run.** A paragraph
+  that opens with a page break keeps the break's line on the page before; Word sizes that
+  line by the break run (its own size, else the paragraph style's), not by the bigger text
+  after it. So a page break without its own size at the start of a paragraph counts as a run
+  inheriting the paragraph size for the line strut (`use_of_force_technical_report_2020-2022_fr`:
+  the "Section 2" heading's text is 50 pt; its break line is a Heading 1 line that fits page 14,
+  where a 50 pt strut opened a blank page 15). A break line that really does not fit still
+  turns the page as before.
 
 Tests:
+
+- `apps/docs/tests/paragraph-strut-size.test.ts`: `a leading page break without a size keeps
+the inherited strut`, `a sized leading page break sizes the strut by its own size`
 
 - `apps/docs/tests/paragraph-breaks-tab.test.ts`: `a table breaks before itself when its first
 cell paragraph has pageBreakBefore, direct or from its style`
