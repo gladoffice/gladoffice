@@ -17,6 +17,7 @@ import {
   MATRICES,
   NARY,
   NEGATED,
+  OPERAND_STOPS,
   SPACES,
   SYMBOLS,
   TRANSPARENT_ENVS,
@@ -25,11 +26,6 @@ import {
 
 type Run = Extract<MNode, { k: 'r' }>
 
-/** characters that end a big operator's operand (relations, + and −, punctuation) */
-export const OPERAND_STOPS = new Set([
-  ...'=<>+-−±∓,;:≤≥≠≈≡∼≃≅∝→←↔⇒⇐⇔⟹⟸⟺↦∈∉∋⊂⊃⊆⊇⊊⊋≪≫≺≻⪯⪰⊥∥∣⊢⊨≔≜≐⩽⩾',
-  '\u2003',
-])
 /** characters a function name does not take as its argument */
 const NOT_ARGUMENTS = new Set([
   ...OPERAND_STOPS,

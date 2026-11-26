@@ -5,7 +5,6 @@
  * fragment that is not OMML gives null.
  */
 import { unstyleChar } from './alphabets'
-import { OPERAND_STOPS } from './latex-parser'
 import {
   child,
   children,
@@ -27,6 +26,7 @@ import {
   FUNCTIONS,
   MATRICES,
   NARY,
+  OPERAND_STOPS,
   SPACE_COMMANDS,
   SYMBOLS,
   type MathFont,

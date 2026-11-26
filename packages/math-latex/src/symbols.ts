@@ -630,3 +630,9 @@ export const FONTS: Readonly<Record<string, MathFont>> = {
   it: {},
   cal: { scr: 'script', sty: 'p' },
 }
+
+/** characters that end a big operator's operand (relations, + and −, punctuation) */
+export const OPERAND_STOPS = new Set([
+  ...'=<>+-−±∓,;:≤≥≠≈≡∼≃≅∝→←↔⇒⇐⇔⟹⟸⟺↦∈∉∋⊂⊃⊆⊇⊊⊋≪≫≺≻⪯⪰⊥∥∣⊢⊨≔≜≐⩽⩾',
+  '\u2003',
+])
