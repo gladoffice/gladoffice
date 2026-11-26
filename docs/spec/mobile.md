@@ -143,7 +143,7 @@ shell) needs from `@gladoffice/platform`, so the page calls one interface and ea
 brings its own implementation. Opening and saving are the existing `Platform.files`;
 sharing, persistent storage and background work are the subpath
 `@gladoffice/platform/mobile` (`packages/platform/src/mobile.ts`), which nothing in the
-initial bundle imports except the few lines `requestPersistentStorage` needs. None of it
+initial bundle imports except the few lines `keepWhenStored` and `persistentStorageRequest` need. None of it
 adds UI; a control that uses it is specced where it appears.
 
 - **Pick files to open**: `Platform.files.open({ accept, multiple, record })`, as today.
@@ -168,11 +168,28 @@ adds UI; a control that uses it is specced where it appears.
 - **Keep local copies**: `PlatformPersistence.persist()` answers `'persisted'` (it already
   was), `'granted'`, `'denied'` or `'unsupported'`; `estimate()` answers `{ usage, quota }`,
   or undefined where the browser does not tell. Web: `navigator.storage.persisted()`, then
-  `persist()`, a thrown error reading as `'denied'`; `navigator.storage.estimate()`. The
-  shell asks once, after the first recovery copy (`persistentStorageRequest` in
-  `apps/web/src/recovery.ts`, which calls `requestPersistentStorage`). Android app: the
-  WebView's own answer. A future shell: the same, or `'persisted'` when its storage is the
-  app's own.
+  `persist()`, a thrown error reading as `'denied'`; `navigator.storage.estimate()`.
+  **Who asks, and when** (owner decision, 2026-11-25): every web page of the app (the
+  shell and its editor frames) asks once the first time it stores the user's data in its
+  IndexedDB store: a setting, a recent file, a recovery copy, a My templates copy (the
+  platform's web storage, `keepWhenStored` with `persistentStorageRequest` in
+  `packages/platform/src/mobile.ts`). Deleting asks nothing. So a visitor who stores
+  nothing is never asked, and every user who does is, on phones and computers alike. One
+  ask per browser tab: a `sessionStorage` mark is shared by the shell and its same-origin
+  editor frames. Not while something is full screen: Firefox leaves full screen for any
+  permission request, which would end a slide show; a later write asks instead. The desktop
+  app does not ask: its storage is its own.
+  **What browsers do**: it is a request, never a guarantee. Chromium answers at once with no
+  prompt, granting it from how the site is used (installed, bookmarked, much visited, or
+  with notifications allowed) and refusing it otherwise; a later ask may get another answer.
+  Firefox shows a permission prompt; Safari decides on its own, without a prompt. Granted,
+  the data is kept when the device runs low on space; refused, it stays "best effort" and
+  may be evicted then. Either way the user can still clear it (clearing site data, private
+  windows), so the files a user saves stay the only lasting copy. No UI shows the answer.
+  Acceptance: `the web app asks for persistent storage`, `it waits while something is full
+screen and asks once per tab` (`packages/platform/tests/mobile.test.ts`).
+  Android app: the WebView's own answer. A future shell: the same, or `'persisted'` when
+  its storage is the app's own.
 - **Work when backgrounded**: `PlatformBackground.onHidden(flush)` returns an unsubscribe;
   `PlatformBackground.keepAlive(task)` answers the task's result. Web: `onHidden` runs
   `flush` once each time the page hides, on `visibilitychange` to hidden or `pagehide`,

@@ -1625,6 +1625,9 @@ export default {
     'Sla het ontwerp van deze presentatie op om het in andere presentaties te hergebruiken.',
   'Delete template': 'Sjabloon verwijderen',
   'Saved as a template: {name}': 'Opgeslagen als sjabloon: {name}',
+  'Open template file…': 'Sjabloonbestand openen…',
+  'Kept in this browser. Save also writes a template file.':
+    'Opgeslagen in deze browser. ‘Opslaan’ maakt ook een sjabloonbestand aan.',
   'Search 1,500+ icons (English)': 'Doorzoek meer dan 1.500 pictogrammen (Engels)',
   'Icon set': 'Pictogrammenset',
   Lucide: 'Lucide',

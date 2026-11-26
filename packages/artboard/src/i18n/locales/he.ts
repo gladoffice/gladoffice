@@ -1609,6 +1609,9 @@ export default {
     'אפשר לשמור את העיצוב של המצגת הזו לשימוש חוזר במצגות אחרות.',
   'Delete template': 'מחיקת תבנית',
   'Saved as a template: {name}': 'נשמר כתבנית: {name}',
+  'Open template file…': 'פתח קובץ תבנית…',
+  'Kept in this browser. Save also writes a template file.':
+    'נשמרות בדפדפן זה. ״שמירה״ יוצרת גם קובץ תבנית.',
   'Search 1,500+ icons (English)': 'חיפוש ביותר מ-1,500 סמלים (באנגלית)',
   'Icon set': 'ערכת סמלים',
   Lucide: 'Lucide',

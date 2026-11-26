@@ -1619,6 +1619,9 @@ export default {
     'このプレゼンテーションのデザインを保存して、他のプレゼンテーションで再利用できます。',
   'Delete template': 'テンプレートを削除',
   'Saved as a template: {name}': 'テンプレートとして保存しました：{name}',
+  'Open template file…': 'テンプレートファイルを開く…',
+  'Kept in this browser. Save also writes a template file.':
+    'このブラウザーに保存されます。「保存」でテンプレートファイルも作成します。',
   'Search 1,500+ icons (English)': '1,500以上のアイコンを検索（英語）',
   'Icon set': 'アイコンセット',
   Lucide: 'Lucide',

@@ -1,36 +1,43 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { BookmarkPlus, X } from 'lucide'
+  import { BookmarkPlus, FolderOpen, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { getEditorConfig } from '../config'
-  import { toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import TemplateTile from './TemplateTile.svelte'
+  import { pickFile } from '../../export/images'
   import {
+    applyTemplateFile,
     deleteMyTemplate,
     loadMyTemplates,
     myTemplates,
-    saveMyTemplate,
-    templateFromDeck,
+    saveAsTemplate,
   } from './myTemplates.svelte'
 
   /**
-   * My templates (docs/spec/editors.md): the deck's style saved, and the saved ones, drawn
-   * with the page's content when the panel's preview switch says so.
+   * My templates (docs/spec/editors/design-slides-more.md): the deck's style saved (a file
+   * and a browser copy), a template file opened, and the saved ones, drawn with the page's
+   * content when the panel's preview switch says so.
    */
   let { withContent = false }: { withContent?: boolean } = $props()
-  const { storage } = getEditorConfig()
+  const config = getEditorConfig()
+  const { storage } = config
   let name = $state('')
 
   $effect(() => {
     void loadMyTemplates(storage)
   })
 
-  const save = async () => {
-    const template = await saveMyTemplate(storage, templateFromDeck(editor.documentNow, name))
+  const save = () => {
+    const typed = name
     name = ''
-    toast(t('Saved as a template: {name}', { name: template.name }))
+    void saveAsTemplate(config, editor.documentNow, typed)
+  }
+
+  const open = async () => {
+    const file = await pickFile('.glad')
+    if (file) await applyTemplateFile(storage, file, config.onCreateDocument)
   }
 </script>
 
@@ -51,13 +58,28 @@
       aria-label={t('Save as template')}
       title={t('Save this presentation’s design as one of your templates')}
       disabled={!!editor.masterView}
-      onclick={() => void save()}
+      onclick={save}
       class="save"
     >
       <Icon icon={BookmarkPlus} size={13} />
       {t('Save')}
     </button>
   </div>
+  <button
+    type="button"
+    disabled={!!editor.masterView}
+    onclick={() => void open()}
+    class="save open"
+    data-command="panel.templates.openFile"
+  >
+    <Icon icon={FolderOpen} size={13} />
+    {t('Open template file…')}
+  </button>
+  {#if !config.desktop}
+    <p class="hint" data-my-templates-note>
+      {t('Kept in this browser. Save also writes a template file.')}
+    </p>
+  {/if}
   {#if myTemplates.list.length}
     <div class="templates">
       {#each myTemplates.list as template (template.id)}
@@ -153,6 +175,16 @@
     }
   }
 
+  .open {
+    margin-top: 0.375rem;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hint {
+    margin-top: 0.375rem;
+  }
+
   .templates {
     margin-top: 0.5rem;
     display: grid;
@@ -213,6 +245,10 @@
 
   .empty {
     margin-top: 0.5rem;
+  }
+
+  .hint,
+  .empty {
     font-size: 11px;
     line-height: 1.625;
     color: var(--color-ink-400);

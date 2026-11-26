@@ -2,13 +2,15 @@
 import { describe, expect, it, vi } from 'vitest'
 import { PlatformCancelledError } from '../src/errors'
 import {
+  keepWhenStored,
+  persistentStorageRequest,
   requestPersistentStorage,
   storageEstimate,
   webBackground,
   webShare,
   type ShareNavigator,
 } from '../src/mobile'
-import type { OfficeFile } from '../src/types'
+import type { OfficeFile, StorageMutation, TransactionalStorage } from '../src/types'
 
 const file: OfficeFile = {
   id: 'a',
@@ -105,6 +107,94 @@ describe('share', () => {
 })
 
 describe('persistent storage', () => {
+  /** a tab's sessionStorage, shared by the shell and its editor frames */
+  const session = () => {
+    const items = new Map<string, string>()
+    return {
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem: (key: string, value: string) => void items.set(key, value),
+    }
+  }
+  const memory = (): TransactionalStorage & { writes: StorageMutation[][] } => {
+    const writes: StorageMutation[][] = []
+    return {
+      writes,
+      get: async () => undefined,
+      all: async () => [],
+      write: async (mutations) => void writes.push(mutations),
+      update: async (_read, _keysOf, plan) => void writes.push(plan(undefined, [])),
+    }
+  }
+
+  it('the web app asks for persistent storage', async () => {
+    const persist = vi.fn(async () => true)
+    const ask = persistentStorageRequest(
+      { persisted: async () => false, persist },
+      { fullScreen: () => false, session: session() },
+    )
+    const base = memory()
+    const storage = keepWhenStored(base, ask)
+    // deleting stores no user data
+    await storage.write([{ store: 'settings', key: 'a', delete: true }])
+    await vi.waitFor(() => expect(base.writes).toHaveLength(1))
+    expect(persist).not.toHaveBeenCalled()
+    // the first stored setting, recent file or recovery copy asks, once
+    await storage.write([{ store: 'settings', key: 'a', value: { value: 1 } }])
+    await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(1))
+    await storage.update({ store: 'files', key: 'f' }, 'files', () => [
+      { store: 'files', key: 'f', value: 1 },
+    ])
+    await storage.write([{ store: 'autosaves', key: 'b', value: 2 }])
+    expect(persist).toHaveBeenCalledTimes(1)
+    expect(base.writes).toHaveLength(4)
+    // already kept: never asked again
+    const granted = vi.fn(async () => true)
+    await persistentStorageRequest(
+      { persisted: async () => true, persist: granted },
+      { fullScreen: () => false, session: session() },
+    )()
+    expect(granted).not.toHaveBeenCalled()
+    // browsers without the API are fine
+    await expect(persistentStorageRequest(undefined)()).resolves.toBeUndefined()
+  })
+
+  it('it waits while something is full screen and asks once per tab', async () => {
+    const persist = vi.fn(async () => true)
+    const tab = session()
+    let fullScreen = true
+    const shell = persistentStorageRequest(
+      { persisted: async () => false, persist },
+      { fullScreen: () => fullScreen, session: tab },
+    )
+    await shell()
+    expect(persist).not.toHaveBeenCalled()
+    fullScreen = false
+    await shell()
+    expect(persist).toHaveBeenCalledTimes(1)
+    // an editor frame of the same tab has asked already
+    await persistentStorageRequest(
+      { persisted: async () => false, persist },
+      { fullScreen: () => false, session: tab },
+    )()
+    expect(persist).toHaveBeenCalledTimes(1)
+    // without sessionStorage (blocked) each page asks once
+    const blocked = {
+      getItem: () => {
+        throw new Error('blocked')
+      },
+      setItem: () => {
+        throw new Error('blocked')
+      },
+    }
+    const page = persistentStorageRequest(
+      { persisted: async () => false, persist },
+      { fullScreen: () => false, session: blocked },
+    )
+    await page()
+    await page()
+    expect(persist).toHaveBeenCalledTimes(2)
+  })
+
   it('the persist request reports already persisted, granted, denied and unsupported', async () => {
     const persist = vi.fn(async () => true)
     expect(await requestPersistentStorage({ persisted: async () => true, persist })).toBe(

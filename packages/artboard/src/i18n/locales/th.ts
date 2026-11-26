@@ -1610,6 +1610,9 @@ export default {
     'บันทึกการออกแบบงานนำเสนอนี้เพื่อนำไปใช้ซ้ำในงานนำเสนออื่น',
   'Delete template': 'ลบเทมเพลต',
   'Saved as a template: {name}': 'บันทึกเป็นเทมเพลตแล้ว: {name}',
+  'Open template file…': 'เปิดไฟล์เทมเพลต…',
+  'Kept in this browser. Save also writes a template file.':
+    'เก็บในเบราว์เซอร์นี้ ปุ่ม “บันทึก” จะสร้างไฟล์เทมเพลตด้วย',
   'Search 1,500+ icons (English)': 'ค้นหาไอคอนกว่า 1,500 รายการ (ภาษาอังกฤษ)',
   'Icon set': 'ชุดไอคอน',
   Lucide: 'Lucide',

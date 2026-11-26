@@ -69,6 +69,11 @@ export interface EditorConfig {
   onOpenCode?: (name: string, html: string) => void
   /** persistence for the uploads library; uploads last one session without it */
   storage?: EditorStorage
+  /**
+   * the desktop app hosts the editor (`Platform.app`): its storage is the app's own, so
+   * nothing says data lives in the browser (My templates' note)
+   */
+  desktop?: boolean
   /** the unsaved-changes flag changed */
   onDirty?: (dirty: boolean) => void
   /** the design was renamed (also called once on open) */

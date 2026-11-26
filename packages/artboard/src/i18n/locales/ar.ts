@@ -1613,6 +1613,9 @@ export default {
     'احفظ تصميم هذا العرض التقديمي لإعادة استخدامه في عروض تقديمية أخرى.',
   'Delete template': 'حذف القالب',
   'Saved as a template: {name}': 'تم الحفظ كقالب: {name}',
+  'Open template file…': 'فتح ملف قالب…',
+  'Kept in this browser. Save also writes a template file.':
+    'تُحفظ في هذا المتصفح. ينشئ زر «حفظ» ملف قالب أيضًا.',
   'Search 1,500+ icons (English)': 'ابحث في أكثر من 1,500 أيقونة (بالإنجليزية)',
   'Icon set': 'مجموعة الأيقونات',
   Lucide: 'Lucide',

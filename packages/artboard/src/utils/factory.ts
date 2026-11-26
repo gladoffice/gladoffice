@@ -21,6 +21,12 @@ import { templateSound } from './template-sound'
 /** the name of a document made without one */
 export const UNTITLED_DESIGN = 'Untitled design'
 
+/** File name for a design title: the `.glad` extension is added once. */
+export function gladofficeFileName(title: string): string {
+  const cleaned = title.replace(/[/\\?%*:|"<>]/g, '').trim() || UNTITLED_DESIGN
+  return /\.glad$/i.test(cleaned) ? cleaned : `${cleaned}.glad`
+}
+
 export function createDocument(opts: {
   name?: string
   width: number

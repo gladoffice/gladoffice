@@ -5144,7 +5144,19 @@
       "defined": "packages/artboard/src/components/panels/MyTemplates.svelte",
       "tests": [
         "e2e/web/narrow-slides-dialogs.spec.ts › Slides phone layouts and my templates apply and remove saved designs",
-        "packages/artboard/src/components/panels/myTemplates.test.ts › a deck becomes a template of its visible slides"
+        "packages/artboard/src/components/panels/myTemplates.test.ts › a deck becomes a template of its visible slides",
+        "packages/artboard/src/components/panels/myTemplates.test.ts › save as template writes a template file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.my-templates.Open template file…",
+      "label": "Open template file…",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/MyTemplates.svelte",
+      "tests": [
+        "e2e/web/my-templates-file.spec.ts › save as template, clear the browser copy, open the template file and apply it",
+        "packages/artboard/src/components/panels/myTemplates.test.ts › open template file applies it like a library template"
       ],
       "status": "covered"
     },

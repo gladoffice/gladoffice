@@ -1627,6 +1627,9 @@ export default {
     'Zapisz projekt tej prezentacji, aby użyć go ponownie w innych prezentacjach.',
   'Delete template': 'Usuń szablon',
   'Saved as a template: {name}': 'Zapisano jako szablon: {name}',
+  'Open template file…': 'Otwórz plik szablonu…',
+  'Kept in this browser. Save also writes a template file.':
+    'Zapisane w tej przeglądarce. „Zapisz” tworzy też plik szablonu.',
   'Search 1,500+ icons (English)': 'Przeszukaj ponad 1500 ikon (po angielsku)',
   'Icon set': 'Zestaw ikon',
   Lucide: 'Lucide',

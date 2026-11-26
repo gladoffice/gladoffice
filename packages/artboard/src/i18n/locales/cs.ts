@@ -1620,6 +1620,9 @@ export default {
     'Uložte návrh této prezentace pro použití v dalších prezentacích.',
   'Delete template': 'Odstranit šablonu',
   'Saved as a template: {name}': 'Uloženo jako šablona: {name}',
+  'Open template file…': 'Otevřít soubor šablony…',
+  'Kept in this browser. Save also writes a template file.':
+    'Uloženo v tomto prohlížeči. „Uložit“ vytvoří i soubor šablony.',
   'Search 1,500+ icons (English)': 'Hledat mezi 1 500+ ikonami (anglicky)',
   'Icon set': 'Sada ikon',
   Lucide: 'Lucide',

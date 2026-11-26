@@ -1619,6 +1619,9 @@ export default {
     '이 프레젠테이션의 디자인을 저장하여 다른 프레젠테이션에서 다시 사용하세요.',
   'Delete template': '템플릿 삭제',
   'Saved as a template: {name}': '템플릿으로 저장했습니다: {name}',
+  'Open template file…': '템플릿 파일 열기…',
+  'Kept in this browser. Save also writes a template file.':
+    '이 브라우저에 보관됩니다. ‘저장’을 누르면 템플릿 파일도 저장됩니다.',
   'Search 1,500+ icons (English)': '아이콘 1,500개 이상 검색(영어)',
   'Icon set': '아이콘 세트',
   Lucide: 'Lucide',

@@ -1630,6 +1630,9 @@ export default {
     'Guarda el diseño de esta presentación para reutilizarlo en otras presentaciones.',
   'Delete template': 'Eliminar plantilla',
   'Saved as a template: {name}': 'Guardado como plantilla: {name}',
+  'Open template file…': 'Abrir archivo de plantilla…',
+  'Kept in this browser. Save also writes a template file.':
+    'Guardadas en este navegador. «Guardar» también crea un archivo de plantilla.',
   'Search 1,500+ icons (English)': 'Buscar entre más de 1500 iconos (en inglés)',
   'Icon set': 'Conjunto de iconos',
   Lucide: 'Lucide',
