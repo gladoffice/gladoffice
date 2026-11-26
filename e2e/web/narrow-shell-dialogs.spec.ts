@@ -133,6 +133,11 @@ test('Shell phone new designs and save formats remain usable', async ({ page }, 
   await clickReachable(design.locator('.gladoffice-file-menu-trigger'))
   const next = page.waitForEvent('download')
   await clickReachable(design.getByRole('menuitem', { name: /^Save As/ }))
+  // a design asks its type (.glad or a folder) and whether to embed fonts first
+  // (shell.md, Save as type; font-embedding.md)
+  const type = page.locator('#save-format-dialog')
+  await inspectPhoneDialog(type)
+  await clickReachable(type.getByRole('button', { name: 'Save', exact: true }))
   const saved = await next
   const path = info.outputPath('phone.glad')
   await saved.saveAs(path)

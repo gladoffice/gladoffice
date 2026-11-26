@@ -40,10 +40,11 @@ test('each create card names its file types in two bubbles, and the template edi
     12 + cards3d,
   )
   await expect(bubble('svg', 'opens')).toHaveAttribute('aria-label', /^\.svg \.lottie \.json /)
-  // the exports first, then the saves (shell.md, Format bubbles)
+  // the exports first, then the saves (shell.md, Format bubbles); Optimized SVG makes .svg an
+  // export too (alsoSaved), listed once, in Export's order
   await expect(bubble('svg', 'savesAndExports')).toHaveAttribute(
     'aria-label',
-    /^\.png \.pdf \.json \.lottie \.mp4 \.webm \.gif \.svg /,
+    /^\.png \.pdf \.svg \.json \.lottie \.mp4 \.webm \.gif /,
   )
   await expect(bubble('movie', 'opens')).toHaveAttribute('aria-label', /^\.glad /)
   await expect(bubble('movie', 'savesAndExports')).toHaveAttribute(
@@ -56,9 +57,9 @@ test('each create card names its file types in two bubbles, and the template edi
       /^\.obj \.stl \.png .* \.glb /,
     )
   else await expect(slot('scene3d')).toHaveCount(0)
-  expect(
-    await bubble('slides', 'opens').evaluate((el) => getComputedStyle(el).cursor),
-  ).toBe('pointer')
+  expect(await bubble('slides', 'opens').evaluate((el) => getComputedStyle(el).cursor)).toBe(
+    'pointer',
+  )
   for (const id of ['slides', 'design', 'web', 'movie'])
     await expect(slot(id).getByRole('link', { name: /templates$/ })).toHaveText(
       /^[\d,]+ templates$/,

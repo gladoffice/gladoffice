@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SVG Vector effects (docs/spec/svg-effects.md): blur and drop shadow set in Properties ›
-// Effects draw on the canvas and are saved as an SVG filter.
+// Effects draw on the canvas and are saved as an SVG filter (the saved file puts one element on
+// each line, so the patterns allow the line breaks between them).
 import { writeFile } from 'node:fs/promises'
 import { expect, type Locator, test } from '@playwright/test'
 import {
@@ -62,7 +63,7 @@ test('blur and drop shadow from the Effects section show on the canvas and in th
 
   const saved = (await saveDownload(page, testInfo, 'effects-saved.svg')).bytes.toString('utf8')
   expect(saved).toMatch(
-    /<filter id="filter-1"[^>]*><feGaussianBlur stdDeviation="3"\/><feDropShadow dx="6"/,
+    /<filter id="filter-1"[^>]*>\s*<feGaussianBlur stdDeviation="3"\/>\s*<feDropShadow dx="6"/,
   )
   expect(saved).toContain('filter="url(#filter-1)"')
 })
@@ -94,7 +95,7 @@ test('make clipping mask from the Edit menu cuts the canvas and the saved file',
   await expect(svg.locator(`clipPath[id="${clipId}"] ellipse`)).toHaveCount(1)
 
   const saved = (await saveDownload(page, testInfo, 'clip-saved.svg')).bytes.toString('utf8')
-  expect(saved).toMatch(/<clipPath id="clip-1"><ellipse /)
+  expect(saved).toMatch(/<clipPath id="clip-1">\s*<ellipse /)
   expect(saved).toContain('clip-path="url(#clip-1)"')
 })
 

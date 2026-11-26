@@ -73,6 +73,8 @@ const artboardShared: Target['entries'] = {
   'Rename…': { rename: true },
   'Version history…': { dialog: /^Version history/ },
   'Print…': { dialog: /^Print/, confirm: /^Print$/, then: 'print', slow: true },
+  // the Info and the fonts the file embeds (docs/spec/document-info.md)
+  'Document properties…': { dialog: /^Document properties/ },
 }
 const artboardFormats = (stem: string): Record<string, File & { slow?: boolean }> => ({
   PowerPoint: { name: `${stem}.pptx`, magic: zip, slow: true },
@@ -158,6 +160,7 @@ const targets: Record<string, Target> = {
       },
       'Rename…': { rename: true },
       'Version history…': { dialog: /^Version history/ },
+      'Document properties…': { dialog: /^Document properties/ },
       Print: { dialog: /^Print/, confirm: /^Print$/, then: 'print' },
       'Export PDF': { download: true, name: 'Untitled.pdf', magic: pdf, slow: true },
       'Export Pages as Images…': {
@@ -203,6 +206,7 @@ const targets: Record<string, Target> = {
       },
       'Rename…': { rename: true },
       'Version history…': { dialog: /^Version history/ },
+      'Document properties…': { dialog: /^Document properties/ },
       'Export PDF…': { download: true, name: 'Untitled spreadsheet.pdf', magic: pdf, slow: true },
       'Export CSV…': {
         download: true,
