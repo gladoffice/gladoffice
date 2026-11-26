@@ -358,17 +358,21 @@ function cellMaxWordPx(
   if (cell.richParas?.length) {
     for (const para of cell.richParas) {
       const runs: Parameters<typeof maxWordWidthPx>[0] = []
+      // runs inherit their paragraph style before the document defaults
+      const st = para.styleId ? defaults?.paraStyles?.get(para.styleId) : undefined
       for (const r of para.runs) {
         if (!r.text) continue
         // Latin words render in the ascii slot; `font` may be the East Asian face
-        const family = r.fontAscii ?? r.font ?? defaults?.font
-        const size = r.sizeHalfPoints ?? defaults?.sizeHalfPoints
+        const family = r.fontAscii ?? r.font ?? st?.fontAscii ?? st?.font ?? defaults?.font
+        const size = r.sizeHalfPoints ?? st?.sizeHalfPoints ?? defaults?.sizeHalfPoints
+        const bold = r.bold ?? st?.bold
+        const italic = r.italic ?? st?.italic
         runs.push({
           text: r.text,
           ...(family ? { fontFamily: family } : {}),
           ...(size ? { sizeHalfPoints: size } : {}),
-          ...(r.bold ? { bold: true } : {}),
-          ...(r.italic ? { italic: true } : {}),
+          ...(bold ? { bold: true } : {}),
+          ...(italic ? { italic: true } : {}),
         })
       }
       if (!runs.length) continue

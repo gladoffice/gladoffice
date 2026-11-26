@@ -5229,7 +5229,7 @@ function extractTableModel(
     }
   }
   if (rows.length === 0) return undefined
-  applyTableStyleDisplay(rows, findChild(tbl, 'w:tblPr'), ctx)
+  applyTableStyleDisplay(rows, findChild(tbl, 'w:tblPr'), ctx, rowHeightsTwips)
   // w:gridBefore/w:gridAfter offset rows within the grid: placeholder cells keep
   // the offset visible (inserted after style banding so real cells keep their look)
   if (rowEdges.some((e) => e.before > 0 || e.after > 0)) {
@@ -5365,6 +5365,7 @@ function applyTableStyleDisplay(
   rows: TableCell[][],
   tblPr: XNode | undefined,
   ctx: BuildContext,
+  rowHeights: Array<number | null> = [],
 ): void {
   if (!tblPr) return
   const styleId = attrsOf(findChild(tblPr, 'w:tblStyle') ?? {})['w:val']
@@ -5393,22 +5394,48 @@ function applyTableStyleDisplay(
     const isFirst = firstRowOn && r === 0
     const isLast = lastRowOn && r === rows.length - 1
     const bandRow = firstRowOn ? r - 1 : r
-    const bandFill =
-      hBandOn && bandRow >= 0
-        ? Math.floor(bandRow / bandSize) % 2 === 0
-          ? ts.band1Fill
-          : ts.band2Fill
-        : undefined
+    const oddBand = Math.floor(bandRow / bandSize) % 2 === 0
+    const inBand = hBandOn && bandRow >= 0
+    const bandFill = inBand ? (oddBand ? ts.band1Fill : ts.band2Fill) : undefined
+    // a row with its own w:trHeight keeps its height: Word's PDFs show no band rule added
+    // to it (Rec2013_023, Rec2017_006), while free rows grow by it (Rec2013_005)
+    const bandBorders =
+      inBand && rowHeights[r] == null ? (oddBand ? ts.band1Borders : ts.band2Borders) : undefined
+    const bandTop = bandRow % bandSize === 0
+    const bandBottom = bandRow % bandSize === bandSize - 1 || r === rows.length - 1
     let col = 0
     for (const cell of row) {
       const span = cell.colSpan ?? 1
+      const left = col === 0
+      const right = col + span === totalCols
       // Word's conditional-format precedence: rows beat columns, all beat bands/whole-table
       const conds = [
         isFirst ? ts.firstRow : undefined,
         isLast ? ts.lastRow : undefined,
-        firstColOn && col === 0 ? ts.firstCol : undefined,
-        lastColOn && col + span === totalCols ? ts.lastCol : undefined,
+        firstColOn && left ? ts.firstCol : undefined,
+        lastColOn && right ? ts.lastCol : undefined,
       ]
+      // Modified by GladOffice: a row band's w:tcBorders border its cells (edges outside,
+      // inside rules between them; docs-word-fidelity.md 9)
+      const regions: Array<[TableBorders | undefined, boolean, boolean, boolean, boolean]> = [
+        [bandBorders, bandTop, bandBottom, left, right],
+      ]
+      const sides: Array<['top' | 'bottom' | 'left' | 'right', number, 'insideH' | 'insideV']> = [
+        ['top', 1, 'insideH'],
+        ['bottom', 2, 'insideH'],
+        ['left', 3, 'insideV'],
+        ['right', 4, 'insideV'],
+      ]
+      for (const [side, edgeAt, inside] of sides) {
+        if (cell.borders?.[side]) continue
+        for (const region of regions) {
+          const b = region[0]
+          const line = b && (region[edgeAt] ? b[side] : b[inside])
+          if (!line) continue
+          cell.borders = { ...cell.borders, [side]: line }
+          break
+        }
+      }
       col += span
       if (cell.fill === undefined) {
         cell.fill = conds.find((c) => c?.fill)?.fill ?? bandFill ?? ts.fill ?? undefined

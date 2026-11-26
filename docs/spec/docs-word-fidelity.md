@@ -391,6 +391,50 @@ Tests (`apps/docs/tests/merged-cell-exact-rows.test.ts`):
 
 Tests (`apps/docs/tests/paragraph-strut-size.test.ts`): `tab-only runs do not size the strut`
 
+- **Row-band cell borders of a table style.** The `w:tcBorders` of a `w:tblStylePr`
+  `band1Horz` or `band2Horz` condition border the cells of each band like a cell's own
+  `w:tcBorders`: `top`, `bottom`, `left` and `right` on the band's edges, `insideH` and
+  `insideV` between its cells; a cell's own border on a side still wins. Word sizes each row
+  with these borders: `Rec2013_005`'s 716 banded rows each carry a 1 pt white rule (17.04 pt
+  rows in Word's PDF, where we drew 16 pt), two pages over the whole table. A row with its own
+  `w:trHeight` takes no band border: its height already holds the rule in Word's PDFs
+  (`Rec2013_023`'s and `Rec2017_006`'s at-least rows), where adding it ran each file one or
+  two pages long. The first/last
+  row and column conditions' borders are not applied yet: applied the same way they made the
+  single-row note boxes of `Rec2013_033` taller than Word's and the file one page longer
+  (2026-11-26), so their rule is open.
+
+Tests (`packages/docx-engine/tests/table-style-cond-borders.test.ts`):
+
+- `odd and even row bands border their cells`
+- `a band inside rule parts its cells; first-row borders are not applied yet`
+- `a band row with its own height takes no band border`
+- `a cell's own border wins over the condition`
+
+- **A paragraph style off the Normal chain takes no character format from Normal.** A
+  paragraph style whose `w:basedOn` chain never reaches the default paragraph style inherits
+  the document defaults only, for its colour, size, bold and italic as for its spacing:
+  `Rec2015_018`'s Normal is red ("N-DO NOT USE") and its Body Text, based on nothing, is
+  black in Word; we drew every body paragraph red.
+
+Tests (`apps/docs/tests/doc-style-css-off-normal.test.ts`):
+
+- `a style off the Normal chain resets the colour and size Normal sets`
+- `a style based on Normal keeps inheriting them`
+
+- **Autofit min-content words in their paragraph style's font.** An autofit table's column
+  grows to its widest unbreakable word; that word is measured in the font, size and weight
+  its run inherits from the cell paragraph's style (basedOn chain resolved) before the
+  document defaults. Measured at the 10 pt default instead of a 9 pt "Table text" style,
+  every column of `Rec2013_035`'s table 5 seemed too narrow, the growth was reclaimed from
+  the widest column and the table came out about 50 px taller than Word's, which draws its
+  saved grid.
+
+Tests (`apps/docs/tests/table-autofit-style-size.test.ts`):
+
+- `a cell word is measured at its paragraph style size`
+- `a run's own size still wins over its paragraph style`
+
 ## 10. Tracked paragraph revisions in the Markup views
 
 Word opens a document with tracked changes in Simple Markup, which shows the text as if every
