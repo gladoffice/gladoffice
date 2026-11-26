@@ -1321,1397 +1321,1170 @@
    "description": "그리움 어린 피아노 주제가 바이올린 독주와 하프를 거쳐 오케스트라 전체의 절정으로 부풀었다가 따스한 장조로 가라앉는다.",
    "source": "4f109c450cb0"
   },
+  "cinematic-o1": {
+   "name": "유리 온실을 넘어",
+   "description": "밝은 호른 선율이 차오르는 현악기와 하프, 팀파니 위로 솟아올라 제품 공개 장면과 영상, 게임에 활기를 더합니다.",
+   "source": "dfade44ddb28"
+  },
   "classical-adam-o-holy-night": {
    "name": "오 거룩한 밤 (Cantique de Noël)",
-   "description": "오 거룩한 밤. 성악과 피아노; 개별 곡 전곡. 출처: Ed. Léon Grus; Mutopia Mutopia-2005/12/09-640; 성악과 피아노 (퍼블릭 도메인).",
-   "source": "25e23518b008",
-   "nameSource": "7e5dcfde42dd"
+   "description": "피아노 독주로 듣는 아당의 성탄 캐럴로, 다장조 선율이 밝고 유려하게 흐른다. 성탄 슬라이드쇼나 연말 모임에 어울린다.",
+   "source": "04076c1801b5"
   },
   "classical-bach-air": {
-   "name": "G선상의 아리아 — 관현악 모음곡 3번 BWV 1068, 2악장",
-   "description": "관현악 모음곡 3번 BWV 1068 — 2악장 아리아. 현악과 통주저음; 원본 악장/곡 전체; 마디 순번은 총 19마디 중 1–19; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 4013426; Orchestal Suite no. 3 II. Aria Johann Sebastian Bach; 원본 아카이브 mxl/1/54/QmbyR9Gxk1jZ4mXd5dqdZhjUzYNq7HgA82EhEeG7YLeqao.mxl; 원본 총 19마디 중 순번 1–19 (CC0).",
-   "source": "026f29a19a4b",
-   "nameSource": "905a4d924003"
+   "name": "G선상의 아리아 — 관현악 모음곡 3번, BWV 1068, 2악장",
+   "description": "관현악 모음곡의 라장조 아리아를 바이올린, 비올라, 첼로로 들려준다. 아주 느린 박자와 은은하게 밝은 음색이 슬라이드쇼나 오래 공부할 때 어울린다.",
+   "source": "c018b56baff3"
   },
   "classical-bach-brandenburg-3-1": {
-   "name": "브란덴부르크 협주곡 3번 BWV 1048, 1악장",
-   "description": "브란덴부르크 협주곡 3번 BWV 1048 — 1악장. 현악과 통주저음; 원본 악장/곡 전체; 마디 순번은 총 223마디 중 1–137; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 3508116; Bwv1048: Brandenburg Concerto III in G major - all strings version; 원본 아카이브 mxl/8/19/QmQfigGcf1JGd3nyj9CpqNPM3pPgQcfac4e8B1KRYu1Yx7.mxl; 원본 총 223마디 중 순번 1–137 (CC0).",
-   "source": "4598f6027f97",
-   "nameSource": "7a17d33f9dec"
+   "name": "브란덴부르크 협주곡 3번, BWV 1048, 1악장",
+   "description": "협주곡의 첫 악장에서 바이올린, 비올라, 첼로, 콘트라베이스가 사장조로 어우러진다. 밝은 두 박자 리듬이 동영상 인트로에 움직임을 더한다.",
+   "source": "87c967daeb36"
   },
   "classical-bach-brandenburg-5": {
-   "name": "브란덴부르크 협주곡 5번 BWV 1050, 1악장",
-   "description": "브란덴부르크 협주곡 5번 BWV 1050 — 1악장. 플루트, 바이올린, 하프시코드, 현악과 통주저음; 1악장 알레그로. 출처: PDMX 개별 악보 5859127 (CC0).",
-   "source": "521e7381266e",
-   "nameSource": "f5f7c94ce849"
+   "name": "브란덴부르크 협주곡 5번, BWV 1050, 1악장",
+   "description": "플루트와 하프시코드가 현악기와 함께 협주곡의 첫 악장을 밝은 라장조로 연다. 구 분이 조금 넘는 동안 유려하게 흐르는 Allegro여서 긴 동영상이나 행사의 배경 음악으로 어울린다.",
+   "source": "6a98bf11d72a"
   },
   "classical-bach-cello-suite-1": {
-   "name": "무반주 첼로 모음곡 1번 BWV 1007, 1악장 전주곡",
-   "description": "무반주 첼로 모음곡 1번 BWV 1007 — 1악장 전주곡. 첼로; bwv1007.mid. 출처: Schirmer, 1916; Mutopia Mutopia-2018/01/19-517; 첼로; MIDI 파일 bwv1007.mid; 변환: 악보의 각 음악 표현식 앞에 \\unfoldRepeats 추가; 원본 음표 텍스트는 변경하지 않음 (퍼블릭 도메인).",
-   "source": "501118754051",
-   "nameSource": "f155cfb43eff"
+   "name": "무반주 첼로 모음곡 1번, BWV 1007, 1악장 전주곡",
+   "description": "첼로 독주의 사장조 전주곡이 보통 빠르기로 유려하게 흐르며 모음곡을 연다. 밝은 음색이 슬라이드쇼나 공부할 때 편안한 배경 음악이 되어 준다.",
+   "source": "d38223c9e593"
   },
   "classical-bach-cello-suite-3": {
-   "name": "무반주 첼로 모음곡 3번 BWV 1009, 1악장 전주곡",
-   "description": "무반주 첼로 모음곡 3번 BWV 1009 — 1악장 전주곡. 첼로; cellosuite3.mid. 출처: Bach Gesellschaft; Mutopia Mutopia-2018/01/29-890; 첼로; MIDI 파일 cellosuite3.mid; 변환: 악보의 각 음악 표현식 앞에 \\unfoldRepeats 추가; 원본 음표 텍스트는 변경하지 않음 (퍼블릭 도메인).",
-   "source": "4f50055d6ac9",
-   "nameSource": "7a8223bfba38"
+   "name": "무반주 첼로 모음곡 3번, BWV 1009, 1악장 전주곡",
+   "description": "경쾌한 첼로 독주 전주곡으로 시작하는 다장조 모음곡이다. 생동감 있는 세 박자 리듬이 게임이나 동영상에 활기찬 시작을 선사한다.",
+   "source": "9eeb952d168d"
   },
   "classical-bach-chaconne": {
-   "name": "샤콘 — 무반주 바이올린 파르티타 2번 BWV 1004",
-   "description": "무반주 바이올린 파르티타 2번 BWV 1004 — 샤콘. 바이올린 독주; 5악장 샤콘. 출처: PDMX 개별 악보 5495876 (CC0).",
-   "source": "0d2b1757897f",
-   "nameSource": "6bb7594e0a17"
+   "name": "샤콘 — 무반주 바이올린 파르티타 2번, BWV 1004",
+   "description": "바이올린 독주를 위한 라단조 샤콘이 느린 세 박자로 펼쳐진다. 십삼 분에 가까워 긴 동영상 장면을 사색적인 분위기로 이끌거나 공부할 때 곁에 두기 좋다.",
+   "source": "240701cb8060"
   },
   "classical-bach-concerto-d-minor": {
-   "name": "하프시코드 협주곡 라단조 BWV 1052, 1악장",
-   "description": "하프시코드 협주곡 BWV 1052 — 1악장. 하프시코드, 현악과 통주저음; 1악장 알레그로. 출처: PDMX 개별 악보 5994893 (CC0).",
-   "source": "04973d19a990",
-   "nameSource": "c6e2004073e9"
+   "name": "하프시코드 협주곡 라단조, BWV 1052, 1악장",
+   "description": "하프시코드와 현악기가 이분의 이박자로 유려하게 흐르는 Allegro로 라단조 협주곡을 연다. 고르게 이어지는 리듬이 사색적인 게임 장면에 어울린다.",
+   "source": "089fee5e9b93"
   },
   "classical-bach-double-violin-1": {
-   "name": "두 대의 바이올린을 위한 협주곡 BWV 1043, 1악장 비바체",
-   "description": "2대의 바이올린을 위한 협주곡 BWV 1043 — 1악장 비바체. 바이올린 2대, 현악과 통주저음; 1악장 비바체. 출처: Bach Gesellschaft zu Leipzig, 1874; Mutopia-2015/09/02-3; 바이올린 2중주와 현악 오케스트라: 바이올린 2대, 비올라, 첼로 (퍼블릭 도메인).",
-   "source": "11ed6605e264",
-   "nameSource": "8c695e0232d4"
+   "name": "두 대의 바이올린을 위한 협주곡, BWV 1043, 1악장 Vivace",
+   "description": "두 독주 바이올린이 비올라, 첼로와 함께 라단조 협주곡의 첫 악장을 이끈다. 유려하게 흐르는 Vivace가 사색적인 애니메이션에 움직임을 더한다.",
+   "source": "00f70da48ff0"
   },
   "classical-bach-double-violin-2": {
-   "name": "두 대의 바이올린을 위한 협주곡 BWV 1043, 2악장 라르고 마 논 탄토",
-   "description": "2대의 바이올린을 위한 협주곡 BWV 1043 — 2악장 라르고 마 논 탄토. 바이올린 2대, 현악과 통주저음; score-1.mid. 출처: Bach Gesellschaft zu Leipzig, 1874; Mutopia Mutopia-2015/09/02-3; 바이올린 2중주와 현악 오케스트라: 바이올린 2대, 비올라, 첼로; MIDI 파일 score-1.mid (퍼블릭 도메인).",
-   "source": "436b5b3874e7",
-   "nameSource": "8cd0352680b9"
+   "name": "두 대의 바이올린을 위한 협주곡, BWV 1043, 2악장 Largo ma non tanto",
+   "description": "두 독주 바이올린과 비올라, 첼로가 느린 협주곡 악장에서 밝은 바장조의 울림을 빚는다. 부드럽게 일렁이는 12/8박자가 슬라이드나 행사에 차분한 배경 음악을 더한다.",
+   "source": "656a1496e360"
   },
   "classical-bach-french-suite-gigue": {
-   "name": "프랑스 모음곡 5번 BWV 816, 7곡 지그",
-   "description": "프랑스 모음곡 5번 BWV 816 — 지그. 하프시코드; 7곡 지그. 출처: PDMX 개별 악보 130203 (CC0).",
-   "source": "ffedeac424c0",
-   "nameSource": "8d88d98671dc"
+   "name": "프랑스 모음곡 5번, BWV 816, 제7곡 지그",
+   "description": "하프시코드 독주로 듣는 사장조 지그로, 6/8박자가 경쾌하게 출렁인다. 밝은 춤 리듬이 애니메이션에 어울리고 게임 장면에는 움직임을 더한다.",
+   "source": "c092bc798688"
   },
   "classical-bach-goldberg-aria": {
-   "name": "골드베르크 변주곡 BWV 988 — 아리아",
-   "description": "골드베르크 변주곡 BWV 988 — 아리아. 하프시코드; 원본 악장/곡 전체; 마디 순번은 총 32마디 중 1–32; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 15911; Aria; 원본 아카이브 mxl/16/36/QmYpM523edZUV5ZBdpHhot2ffTYd9BCEKDetKW8cFC89sw.mxl; 원본 총 32마디 중 순번 1–32 (CC0).",
-   "source": "418efac7d361",
-   "nameSource": "9365c6d9f84c"
+   "name": "골드베르크 변주곡, BWV 988 — 아리아",
+   "description": "피아노 독주로 듣는 골드베르크 변주곡의 사장조 아리아에 부드러운 세 박자 리듬이 흐른다. 차분하면서도 밝은 분위기가 공부나 명상에 어울린다.",
+   "source": "1c2f5158050f"
   },
   "classical-bach-invention-1": {
-   "name": "2성 인벤션 1번 C장조 BWV 772",
-   "description": "2성 인벤션 1번 C장조 BWV 772. 건반악기; 원본 악장/곡 전체; 마디 순번은 총 22마디 중 1–22; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5390729; Johann Sebastian Bach - Invención n.º 1; 원본 아카이브 mxl/8/13/QmQcwH92jceTmK4gKB3RigzBUh3mzz8vyVdH9jb36sC4Ko.mxl; 원본 총 22마디 중 순번 1–22 (CC0).",
-   "source": "b9a83aefbb7b",
-   "nameSource": "a1be3de2d091"
+   "name": "2성 인벤션 1번 다장조, BWV 772",
+   "description": "하프시코드를 위한 짧은 다장조 인벤션에서 두 성부가 물 흐르듯 서로 얽힌다. 밝고 고른 박자가 짧은 애니메이션이나 슬라이드쇼에 어울린다.",
+   "source": "7bd7b93af69d"
   },
   "classical-bach-invention-13": {
-   "name": "인벤션 13번 A단조 BWV 784",
-   "description": "인벤션 13번 A단조 BWV 784. 하프시코드; 13번 A단조. 출처: PDMX 개별 악보 125471 (퍼블릭 도메인).",
-   "source": "02a613ca3b71",
-   "nameSource": "7a6059bbe52e"
+   "name": "인벤션 13번 가단조, BWV 784",
+   "description": "하프시코드 독주를 위한 가단조 인벤션이 여유로운 속도로 흐른다. 사색적인 분위기여서 공부할 때나 게임 속 조용한 순간에 자연스럽게 어울린다.",
+   "source": "0904638a2f13"
   },
   "classical-bach-invention-4": {
-   "name": "인벤션 4번 D단조 BWV 775",
-   "description": "인벤션 4번 D단조 BWV 775. 하프시코드; 4번 D단조. 출처: PDMX 개별 악보 158775 (퍼블릭 도메인).",
-   "source": "4e0979818f15",
-   "nameSource": "dd0611701071"
+   "name": "인벤션 4번 라단조, BWV 775",
+   "description": "짧은 라단조 하프시코드 인벤션이 경쾌하게 흔들리는 3/8박자를 타고 흐른다. 짧은 애니메이션이나 동영상에 사색적인 분위기를 더한다.",
+   "source": "4958444e5dc2"
   },
   "classical-bach-invention-8": {
-   "name": "2성 인벤션 8번 F장조 BWV 779",
-   "description": "2성 인벤션 8번 F장조 BWV 779. 건반악기; 개별 곡 전곡. 출처: Bach-Gesellschaft; Mutopia Mutopia-2008/06/15-61; 하프시코드, 피아노 (퍼블릭 도메인).",
-   "source": "2bc1af4b8a9e",
-   "nameSource": "dbca0c206f75"
+   "name": "2성 인벤션 8번 바장조, BWV 779",
+   "description": "밝은 바장조 인벤션에서 피아노 한 대로 연주하는 두 성부가 나란히 움직인다. 물 흐르듯 이어지는 세 박자 리듬이 어린이 동영상과 게임에 어울린다.",
+   "source": "cd16a8448b63"
   },
   "classical-bach-little-fugue": {
-   "name": "작은 푸가 — 푸가 사단조 BWV 578",
-   "description": "푸가 G단조 BWV 578 (작은 푸가). 오르간; 푸가 전곡. 출처: PDMX 개별 악보 4793595 (CC0).",
-   "source": "b48837853504",
-   "nameSource": "cd3cc6e6429e"
+   "name": "작은 푸가 — 푸가 사단조, BWV 578",
+   "description": "사단조 오르간 푸가의 여러 성부가 느긋한 속도로 서로 얽히며 흐른다. 사색적인 분위기가 조용히 공부할 때나 생각에 잠기는 게임 장면에 어울린다.",
+   "source": "1a79b0acf87a"
   },
   "classical-bach-passacaglia": {
-   "name": "파사칼리아와 푸가 C단조 BWV 582",
-   "description": "파사칼리아와 푸가 C단조 BWV 582. 오르간; 전곡. 출처: PDMX 개별 악보 4820047 (CC0).",
-   "source": "73a328054843",
-   "nameSource": "06e530399de6"
+   "name": "파사칼리아와 푸가 다단조, BWV 582",
+   "description": "다단조 파사칼리아가 푸가로 이어지며 두 곡 모두 오르간 독주로 연주한다. 십삼 분 가까이 느긋하게 펼쳐져 길고 사색적인 동영상 장면에 어울린다.",
+   "source": "11282404d3d0"
   },
   "classical-bach-prelude-cello-2": {
-   "name": "무반주 첼로 모음곡 2번 BWV 1008, 1악장 전주곡",
-   "description": "무반주 첼로 모음곡 2번 BWV 1008 — 전주곡. 첼로 독주; 1악장 전주곡. 출처: PDMX 개별 악보 4430776 (CC0).",
-   "source": "327def18d584",
-   "nameSource": "d9ba58da8611"
+   "name": "무반주 첼로 모음곡 2번, BWV 1008, 1악장 전주곡",
+   "description": "첼로 한 대가 느린 세 박자의 전주곡으로 라단조 모음곡을 연다. 사색적인 분위기가 동영상의 끝 장면에 어울린다.",
+   "source": "eb106a4e2549"
   },
   "classical-bach-sheep-safely-graze": {
-   "name": "양들은 한가로이 풀을 뜯고 — 칸타타 BWV 208, 9곡",
-   "description": "사냥 칸타타 BWV 208 — 9곡 양들은 한가로이 풀을 뜯고. 소프라노, 리코더와 통주저음; BWV208 9번의 원본 MIDI 전체, 플루트 2대·소프라노·통주저음 편성; 음표와 반복을 수동으로 변경하지 않음. 출처: Breitkopf & Härtel, 1881; Mutopia Mutopia-2011/10/25-1794; 플루트 2대, 소프라노와 통주저음 (퍼블릭 도메인).",
-   "source": "a07c7776f699",
-   "nameSource": "b7bc2dd52207"
+   "name": "양들은 한가로이 풀을 뜯고 — 칸타타, BWV 208, 제9곡",
+   "description": "사냥 칸타타 중 내림나장조로 된 곡으로, 플루트와 합창, 하프시코드가 어우러진다. 느린 박자와 밝은 음색이 명상이나 행사에 평온한 분위기를 더한다.",
+   "source": "c6e7da797fc3"
   },
   "classical-bach-toccata-dminor": {
-   "name": "토카타와 푸가 D단조 BWV 565 — 토카타",
-   "description": "토카타와 푸가 D단조 BWV 565 — 토카타. 오르간; 원본 악장/곡 전체; 마디 순번은 총 143마디 중 1–29; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5640206; J S Bach Toccata and Fugue in D Minor BWV 565; 원본 아카이브 mxl/0/30/QmaLUdodH3JBhTCD8xKUGwsJ4QKEfDYb5oo4iUahe4m23Z.mxl; 원본 총 143마디 중 순번 1–29 (CC0).",
-   "source": "511f9be7e51e",
-   "nameSource": "af0dffb70d87"
+   "name": "토카타와 푸가 라단조, BWV 565 — 토카타",
+   "description": "첫 부분을 이루는 라단조 토카타가 오르간 독주로 서두르지 않고 펼쳐진다. 사색적인 울림이 게임 인트로나 예고편의 분위기를 잡아 준다.",
+   "source": "c9807c0e861d"
   },
   "classical-bach-violin-partita-3": {
-   "name": "무반주 바이올린 파르티타 3번 BWV 1006, 1악장 전주곡",
-   "description": "무반주 바이올린 파르티타 3번 BWV 1006 — 1악장 전주곡. 바이올린; 원본 악장/곡 전체; 마디 순번은 총 404마디 중 1–138; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5654326; Solo Violin Partita No. 3 in E Major - J. S. Bach BWV 1006; 원본 아카이브 mxl/8/20/QmQFpmt7hVyjSY1HFD1KS3yAGhPmFmZSNcvQmtA4D67vDb.mxl; 원본 총 404마디 중 순번 1–138 (CC0).",
-   "source": "699074daf3b1",
-   "nameSource": "3f0b8c033b1e"
+   "name": "무반주 바이올린 파르티타 3번, BWV 1006, 1악장 전주곡",
+   "description": "바이올린 독주가 빠른 세 박자의 마장조 전주곡으로 파르티타를 연다. 밝고 활기찬 소리가 게임이나 애니메이션 동영상의 도입부에 어울린다.",
+   "source": "435e5e25c63c"
   },
   "classical-bach-wtc1-prelude-1": {
-   "name": "전주곡 다장조 — 평균율 클라비어곡집 1권 BWV 846",
-   "description": "평균율 클라비어 1권 — 전주곡 C장조 BWV 846. 건반악기; 개별 곡 전곡. 출처: 미상; Mutopia Mutopia-2011/09/12-5; 하프시코드, 피아노 (퍼블릭 도메인).",
-   "source": "d9a94bb865d2",
-   "nameSource": "06a9bf952154"
+   "name": "전주곡 다장조 — 평균율 클라비어곡집 1권, BWV 846",
+   "description": "피아노 독주로 연주하는 다장조 전주곡에 부드러운 맥박처럼 리듬이 흐른다. 밝고 차분한 소리가 공부나 명상에 방해되지 않는 배경 음악이 되어 준다.",
+   "source": "3e1b574f5d3b"
   },
   "classical-bach-wtc1-prelude-2": {
-   "name": "전주곡 다단조 — 평균율 클라비어곡집 1권 BWV 847",
-   "description": "평균율 클라비어 1권 — 전주곡 C단조 BWV 847. 건반악기; 개별 곡 전곡. 출처: Breitkopf & Hartel, 1866; Mutopia Mutopia-2006/07/02-550; 하프시코드, 피아노 (퍼블릭 도메인).",
-   "source": "76ecd70d3d82",
-   "nameSource": "7772c3713b80"
+   "name": "전주곡 다단조 — 평균율 클라비어곡집 1권, BWV 847",
+   "description": "경쾌한 네 박자 리듬이 피아노 독주를 위한 다단조 전주곡을 힘차게 이끈다. 에너지 넘치면서도 어두운 음색이 빠르게 전개되는 애니메이션이나 게임 예고편에 어울린다.",
+   "source": "081986b4771c"
   },
   "classical-bach-wtc1-prelude-6": {
-   "name": "전주곡 라단조 — 평균율 클라비어곡집 1권 BWV 851",
-   "description": "평균율 클라비어 1권 — 전주곡 D단조 BWV 851. 건반악기; 개별 곡 전곡. 출처: Breitkopf & Hartel, 1866; Mutopia Mutopia-2006/07/02-538; 하프시코드, 피아노 (퍼블릭 도메인).",
-   "source": "e5647789b513",
-   "nameSource": "1590ea392fa8"
+   "name": "전주곡 라단조 — 평균율 클라비어곡집 1권, BWV 851",
+   "description": "바흐의 짧은 라단조 전주곡이 피아노 독주로 여유롭게 흐른다. 차분하고 사색적인 분위기여서 공부할 때나 애니메이션의 조용한 장면에 어울린다.",
+   "source": "091546066ca0"
   },
   "classical-beethoven-appassionata-1": {
-   "name": "열정 소나타 — 피아노 소나타 23번 Op. 57, 1악장",
-   "description": "피아노 소나타 23번 열정 Op. 57 — 1악장. 피아노; 원본 악장/곡 전체; 마디 순번은 총 742마디 중 1–268; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 3542271; Piano Sonata No.23 (L.v.Beethoven Op.57); 원본 아카이브 mxl/17/20/QmZFLf5bdHQkpcHu9U8VLs88MC6uJaN8MLwU3GKj77ySgb.mxl; 원본 총 742마디 중 순번 1–268 (CC0).",
-   "source": "2cd6e7cd7306",
-   "nameSource": "1a71d6affe99"
+   "name": "열정 소나타 — 피아노 소나타 23번, 작품 57, 1악장",
+   "description": "빠른 12/8박자가 바단조 피아노 소나타의 첫 악장을 힘차게 이끈다. 사색적인 게임 장면이나 예고편에 긴박감을 더할 수 있다.",
+   "source": "bd8ae3eb8930"
   },
   "classical-beethoven-egmont": {
-   "name": "에그몬트 서곡 Op. 84",
-   "description": "에그몬트 Op. 84 — 서곡. 관현악; 개별 곡 전곡. 출처: Breitkopf and Hartel; Mutopia Mutopia-2015/09/03-547; 관현악: 플루트, 오보에, 클라리넷, 바순, 호른, 트럼펫, 팀파니, 바이올린, 비올라, 첼로, 베이스 (퍼블릭 도메인).",
-   "source": "70415989b4d3",
-   "nameSource": "9fc9a0c57cf7"
+   "name": "에그몬트 서곡, 작품 84",
+   "description": "현악기와 목관악기, 호른, 팀파니가 바단조 관현악 서곡에 폭넓은 울림을 더한다. 경쾌한 세 박자 리듬이 예고편이나 동영상 인트로에 추진력을 준다.",
+   "source": "29279611a654"
   },
   "classical-beethoven-emperor-2": {
-   "name": "황제 협주곡 — 피아노 협주곡 5번 Op. 73, 2악장",
-   "description": "피아노 협주곡 5번 황제 Op. 73 — 2악장. 피아노와 관현악; 원본 악장/곡 전체; 마디 순번은 총 83마디 중 1–83; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 4205196; Beethoven - Piano Concerto No. 5 in E-flat Major Op. 73 Emperor: II; 원본 아카이브 mxl/9/5/QmR6ezJ8wcD8QLcuDF5AEDvWEgo8ZPsvLXyz2utomZQntc.mxl; 원본 총 83마디 중 순번 1–83 (CC0).",
-   "source": "ee53efb7292c",
-   "nameSource": "ebd92234114f"
+   "name": "황제 협주곡 — 피아노 협주곡 5번, 작품 73, 2악장",
+   "description": "나장조의 느린 협주곡 악장에서 피아노와 현악기, 플루트, 클라리넷, 호른이 어우러진다. 밝고 평온해서 명상이나 공부를 위한 부드러운 배경 음악에 어울린다.",
+   "source": "edd9361c4c48"
   },
   "classical-beethoven-farewell": {
-   "name": "고별 소나타 — 피아노 소나타 26번 Op. 81a, 1악장",
-   "description": "피아노 소나타 26번 고별 Op. 81a — 1악장. 피아노; 1악장 고별. 출처: PDMX 개별 악보 2367891 (퍼블릭 도메인).",
-   "source": "a93f27c70377",
-   "nameSource": "23e1c82a6400"
+   "name": "고별 소나타 — 피아노 소나타 26번, 작품 81a, 1악장",
+   "description": "빠른 두 박자가 피아노 독주로 여는 소나타 첫 악장에 경쾌한 발걸음을 더한다. 밝은 내림마장조의 음색이 활기찬 게임 장면이나 동영상 아웃트로에 어울린다.",
+   "source": "06733840ca68"
   },
   "classical-beethoven-fur-elise": {
-   "name": "엘리제를 위하여 WoO 59",
-   "description": "엘리제를 위하여 WoO 59. 피아노; 개별 곡 전곡. 출처: Breitkopf & Härtel, 1888; Mutopia Mutopia-2015/08/18-931; 피아노; 변환: 악보의 각 음악 표현식 앞에 \\unfoldRepeats 추가; 원본 음표 텍스트는 변경하지 않음 (퍼블릭 도메인).",
-   "source": "a68e5ea83c7f",
-   "nameSource": "79bae07264cf"
+   "name": "엘리제를 위하여, WoO 59",
+   "description": "3/8박자가 살랑이는 부드러운 가단조 피아노 독주곡이다. 사색적인 분위기가 공부할 때나 슬라이드쇼에 조용히 어우러진다.",
+   "source": "1ebffd2fe909"
   },
   "classical-beethoven-moonlight-1": {
-   "name": "월광 소나타 — 피아노 소나타 14번 Op. 27 No. 2, 1악장",
-   "description": "피아노 소나타 14번 월광 Op. 27 No. 2 — 1악장. 피아노; 원본 악장/곡 전체; 마디 순번은 총 69마디 중 1–69; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 1639956; Sonata No.14 Moonlight Beethoven; 원본 69마디 전체; 단일 템포 54 BPM; mxl/12/36/QmUpwoWPt5QUso95Nt8icKKmm1VQjYUJdbP1QxWQCSX4mL.mxl (퍼블릭 도메인).",
-   "source": "2ee5811971ed",
-   "nameSource": "f99093582338"
+   "name": "월광 소나타 — 피아노 소나타 14번, 작품 27의 2, 1악장",
+   "description": "올림다단조 피아노 소나타의 첫 악장이 서두르지 않고 펼쳐진다. 느린 박자와 사색적인 분위기가 공부할 때나 동영상의 조용한 마무리에 어울린다.",
+   "source": "64c99edfca65"
   },
   "classical-beethoven-moonlight-3": {
-   "name": "월광 소나타 — 피아노 소나타 14번 Op. 27 No. 2, 3악장",
-   "description": "피아노 소나타 14번 월광 Op. 27 No. 2 — 3악장. 피아노; 원본 악장/곡 전체; 마디 순번은 총 202마디 중 1–202; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5221671; 3rd Mov. Op.27 No.2 Sonate No.14 Moonlight Beethoven; 원본 아카이브 mxl/3/7/Qmd8nfVoRXZckQi5XMygRbKDmLRSa4PZif38hSyGCFif7X.mxl; 원본 총 202마디 중 순번 1–202 (CC0).",
-   "source": "703316ad1f6f",
-   "nameSource": "9528199a7945"
+   "name": "월광 소나타 — 피아노 소나타 14번, 작품 27의 2, 3악장",
+   "description": "올림다단조 소나타의 셋째 악장에서 독주 피아노가 숨 가쁘게 내달린다. 급박한 속도와 진지한 분위기가 빠르게 전개되는 애니메이션이나 게임 예고편에 어울린다.",
+   "source": "8beea73495de"
   },
   "classical-beethoven-pathetique-1": {
-   "name": "비창 소나타 — 피아노 소나타 8번 Op. 13, 1악장",
-   "description": "피아노 소나타 8번 비창 Op. 13 — 1악장. 피아노; 개별 곡 전곡. 출처: G. Schirmer, 1894 and Berners, 1908; Mutopia Mutopia-2009/09/13-299; 피아노 (퍼블릭 도메인).",
-   "source": "f8ab9f10ebce",
-   "nameSource": "bdb5cdead768"
+   "name": "비창 소나타 — 피아노 소나타 8번, 작품 13, 1악장",
+   "description": "다단조 소나타의 첫 악장에서 피아노 독주가 어두운 분위기와 힘차게 나아가는 흐름을 함께 들려준다. 극적인 예고편이나 게임 장면에 어울린다.",
+   "source": "9a96e2bb2f8b"
   },
   "classical-beethoven-pathetique-2": {
-   "name": "비창 소나타 — 피아노 소나타 8번 Op. 13, 2악장",
-   "description": "피아노 소나타 8번 비창 Op. 13 — 2악장. 피아노; 개별 곡 전곡. 출처: Berners, 1908 (편집: A. Winterberger); Peters, 1910; Mutopia Mutopia-2011/10/25-295; 피아노 (퍼블릭 도메인).",
-   "source": "a8715fa17af5",
-   "nameSource": "c04f59954faa"
+   "name": "비창 소나타 — 피아노 소나타 8번, 작품 13, 2악장",
+   "description": "피아노 독주를 위한 부드러운 둘째 악장으로, 느린 두 박자에 내림가장조의 따스한 음색이 감돈다. 행사나 슬라이드쇼에 차분한 분위기를 더한다.",
+   "source": "83c4ce993f4a"
   },
   "classical-beethoven-pathetique-rondo": {
-   "name": "비창 소나타 — 피아노 소나타 8번 Op. 13, 3악장 론도",
-   "description": "피아노 소나타 8번 Op. 13 — 3악장 론도. 피아노; 3악장 론도. 출처: Berners, 1908 (편집: A. Winterberger); Mutopia-2013/01/08-296; 피아노 (퍼블릭 도메인).",
-   "source": "2d1ed25ebddc",
-   "nameSource": "bc606bd896ce"
+   "name": "비창 소나타 — 피아노 소나타 8번, 작품 13, 3악장 론도",
+   "description": "다단조 피아노 론도에서 주제가 거듭 돌아와 경쾌하게 흐르는 음악을 따라가게 한다. 빠른 박자가 애니메이션과 게임에 잘 어울린다.",
+   "source": "85d730b8bc04"
   },
   "classical-beethoven-sonata-1": {
-   "name": "피아노 소나타 1번 Op. 2 No. 1, 1악장 알레그로",
-   "description": "피아노 소나타 1번 Op. 2 No. 1 — 1악장 알레그로. 피아노; 1악장 알레그로. 출처: PDMX 개별 악보 6115101 (CC0).",
-   "source": "beb3440d25b9",
-   "nameSource": "cdd1cb431788"
+   "name": "피아노 소나타 1번, 작품 2의 1, 1악장 Allegro",
+   "description": "베토벤의 첫 피아노 소나타는 경쾌한 바단조 Allegro로 시작한다. 두 박자 리듬이 사색적인 게임 장면이나 애니메이션에 움직임을 더한다.",
+   "source": "aedc22da9178"
   },
   "classical-beethoven-sonata-19": {
-   "name": "피아노 소나타 19번 Op. 49 No. 1, 1악장 안단테",
-   "description": "피아노 소나타 19번 Op. 49 No. 1 — 1악장 안단테. 피아노; 1악장 안단테. 출처: Breitkopf & Hartel (1862-1865); Mutopia-2017/07/06-912; 피아노 (퍼블릭 도메인).",
-   "source": "34d9ed4fb80a",
-   "nameSource": "550d6cc5b8b9"
+   "name": "피아노 소나타 19번, 작품 49의 1, 1악장 Andante",
+   "description": "사단조 소나타의 첫 악장 Andante에서 피아노 독주가 걸음걸이 같은 속도로 나아간다. 유려한 리듬이 사색적인 팟캐스트 대목이나 공부할 때 어울린다.",
+   "source": "4846d69c5f23"
   },
   "classical-beethoven-sonata-20": {
-   "name": "피아노 소나타 20번 Op. 49 No. 2, 1악장 알레그로 마 논 트로포",
-   "description": "피아노 소나타 20번 Op. 49 No. 2 — 1악장 알레그로 마 논 트로포. 피아노; 1악장 알레그로 마 논 트로포. 출처: Breitkopf & Hartel (1862-1865); Mutopia-2006/06/05-776; 피아노 (퍼블릭 도메인).",
-   "source": "261ba97a6430",
-   "nameSource": "03d991d57357"
+   "name": "피아노 소나타 20번, 작품 49의 2, 1악장 Allegro ma non troppo",
+   "description": "이 피아노 소나타는 밝은 사장조의 알레그로 마 논 트로포로 시작한다. 활기찬 두 박자가 애니메이션이나 게임 플레이에 즐거움을 더한다.",
+   "source": "55db24cf8e72"
   },
   "classical-beethoven-symphony-5-1": {
-   "name": "운명 교향곡 — 교향곡 5번 Op. 67, 1악장",
-   "description": "교향곡 5번 Op. 67 — 1악장. 관현악; 개별 곡 전곡. 출처: Breitkopf and Härtel (1862-1865); Mutopia Mutopia-2017/11/05-941; 관현악 (퍼블릭 도메인).",
-   "source": "61371917e648",
-   "nameSource": "50bbe07cbc11"
+   "name": "운명 교향곡 — 교향곡 5번, 작품 67, 1악장",
+   "description": "현악기와 목관악기, 호른, 팀파니가 다단조 교향곡의 첫 악장을 힘차게 이끈다. 빠른 두 박자가 예고편에 추진력을 주고 행사의 시작을 극적으로 연출한다.",
+   "source": "9ae2924695cc"
   },
   "classical-beethoven-symphony-6-1": {
-   "name": "전원 교향곡 — 교향곡 6번 Op. 68, 1악장",
-   "description": "교향곡 6번 전원 Op. 68 — 1악장. 관현악; 해당 악장 전체, 음표·쉼표·리듬·템포 XML을 그대로 유지; CC0 악보와 CC-BY-SA 분석을 분리하기 위해 가사와 보표의 모든 텍스트 제외. 출처: OpenScore Orchestra / Hauptstimme; Beethoven_Op.68_1.mxl; CC0 악보 레이어만 사용, 텍스트 주석 레이어 제외 (CC0).",
-   "source": "df5bc56c7207",
-   "nameSource": "ed31d2672477"
+   "name": "전원 교향곡 — 교향곡 6번, 작품 68, 1악장",
+   "description": "플루트, 클라리넷, 호른이 현악기와 함께 밝은 바장조로 교향곡을 연다. 활기차고 목가적인 분위기가 풍경 동영상이나 슬라이드쇼에 어울린다.",
+   "source": "b7ce6a1cd25d"
   },
   "classical-beethoven-symphony-7-2": {
-   "name": "교향곡 7번 Op. 92, 2악장 알레그레토",
-   "description": "교향곡 7번 Op. 92 — 2악장 알레그레토. 관현악; 개별 곡 전곡. 출처: Litolff Verlag; Mutopia Mutopia-2005/08/21-595; 관현악: 플루트, 오보에, 클라리넷, 바순, 호른, 트럼펫, 팀파니, 바이올린, 비올라, 첼로, 베이스 (퍼블릭 도메인).",
-   "source": "2e7d736711ec",
-   "nameSource": "88161be2b922"
+   "name": "교향곡 7번, 작품 92, 2악장 Allegretto",
+   "description": "베토벤의 일곱 번째 교향곡 중 Allegretto에서 관현악이 가단조로 한결같은 속도를 유지한다. 차분한 두 박자 리듬이 공부할 때나 동영상의 사색적인 마지막 장면에 어울린다.",
+   "source": "fcfab2636a8d"
   },
   "classical-beethoven-symphony-9-4": {
-   "name": "환희의 송가 — 교향곡 9번 Op. 125, 4악장",
-   "description": "교향곡 9번 Op. 125 — 4악장 환희의 송가 부분. 독창, 합창과 관현악; 해당 악장 전체, 음표·쉼표·리듬·템포 XML을 그대로 유지; CC0 악보와 CC-BY-SA 분석을 분리하기 위해 가사와 보표의 모든 텍스트 제외; 주제를 새로 발췌해 조합한 것이 아닌 4악장 전체. 출처: OpenScore Orchestra / Hauptstimme; Beethoven_Op.125_4.mxl; CC0 악보 레이어만 사용, 텍스트 주석 레이어 제외 (CC0).",
-   "source": "3d309f7f8915",
-   "nameSource": "67e485a550a6"
+   "name": "환희의 송가 — 교향곡 9번, 작품 125, 4악장",
+   "description": "베토벤의 아홉 번째 교향곡에서 합창과 관현악이 어우러지는 피날레 전체를 들을 수 있다. 환희의 송가를 포함한 이 피날레는 활기와 웅장한 울림으로 마무리 장면이나 큰 행사에 어울린다.",
+   "source": "4dca21f28c7d"
   },
   "classical-beethoven-tempest-3": {
-   "name": "템페스트 소나타 — 피아노 소나타 17번 Op. 31 No. 2, 3악장",
-   "description": "피아노 소나타 17번 템페스트 Op. 31 No. 2 — 3악장. 피아노; 원본 악장/곡 전체; 마디 순번은 총 400마디 중 1–400; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 6360575; Beethoven - Sonata Op. 31 No. 17 - 3rd Movement - Tempest; 원본 아카이브 mxl/4/16/QmeDASLRDvYVeroFT8dJHMQJMGCDgzy9DRSem6y6M8jSrT.mxl; 원본 총 400마디 중 순번 1–400 (CC0).",
-   "source": "8204ae05fe79",
-   "nameSource": "9278d5aba565"
+   "name": "템페스트 소나타 — 피아노 소나타 17번, 작품 31의 2, 3악장",
+   "description": "물 흐르듯 이어지는 3/8박자가 라단조 피아노 소나타의 셋째 악장을 이끈다. 사색적인 분위기가 애니메이션 장면이나 공부할 때의 배경 음악에 어울린다.",
+   "source": "5b3c9d961074"
   },
   "classical-beethoven-violin-concerto": {
-   "name": "바이올린 협주곡 Op. 61, 1악장",
-   "description": "바이올린 협주곡 Op. 61 — 1악장. 바이올린과 관현악; 1악장 알레그로 마 논 트로포. 출처: PDMX 개별 악보 4062681 (CC0).",
-   "source": "cab419a43a65",
-   "nameSource": "ec43a60d2f51"
+   "name": "바이올린 협주곡, 작품 61, 1악장",
+   "description": "이 편곡에서는 독주 바이올린이 관현악과 합창을 이끌며 협주곡 악장을 밝은 라장조로 들려준다. 음악이 유려하게 흘러 긴 슬라이드쇼나 행사의 배경에 어울린다.",
+   "source": "c255ac747d58"
   },
   "classical-beethoven-waldstein-1": {
-   "name": "발트슈타인 소나타 — 피아노 소나타 21번 Op. 53, 1악장",
-   "description": "피아노 소나타 21번 발트슈타인 Op. 53 — 1악장. 피아노; 원본 악장/곡 전체; 마디 순번은 총 881마디 중 1–309; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5185876; Piano Sonata No.21 (L.v.Beethoven Op.53); 원본 아카이브 mxl/13/11/QmVb9T1n9B6A1FYZhFUV72GicGkZm4JN4d7Fq7fiKWpHUS.mxl; 원본 총 881마디 중 순번 1–309 (CC0).",
-   "source": "5a6feee10e72",
-   "nameSource": "4b3118b47b82"
+   "name": "발트슈타인 소나타 — 피아노 소나타 21번, 작품 53, 1악장",
+   "description": "소나타의 첫 악장에서 독주 피아노가 경쾌한 속도로 앞으로 나아간다. 밝은 다장조의 활기가 신나는 예고편이나 빠르게 전개되는 게임에 어울린다.",
+   "source": "9cd311373bd1"
   },
   "classical-bizet-carmen-habanera": {
    "name": "하바네라 — 카르멘",
-   "description": "카르멘 — 하바네라. 성악과 관현악; 원본 악장/곡 전체; 마디 순번은 총 120마디 중 1–120; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 1832781; Habanera; 원본 아카이브 mxl/17/20/QmZFxSv65McvcJmNtoihmwwUecvZSwyaPkxT6TPckLgiPP.mxl; 원본 총 120마디 중 순번 1–120 (퍼블릭 도메인).",
-   "source": "4d438326b4a8",
-   "nameSource": "3e6356dae294"
+   "description": "합창과 관현악이 라단조 하바네라의 두 박자에 부드러운 흔들림을 더한다. 느긋한 춤 리듬이 사색적인 동영상이나 광고에 어울린다.",
+   "source": "05410dceeeb1"
   },
   "classical-borodin-nocturne": {
-   "name": "녹턴 — 현악 4중주 2번, 3악장",
-   "description": "현악 4중주 2번 — 3악장 녹턴. 바이올린 2대, 비올라와 첼로; 3악장 녹턴. 출처: scores/Borodin,_Alexander/String_Quartet_No.2/sq10675759.mxl (CC0).",
-   "source": "75124a61d863",
-   "nameSource": "4773cd467299"
+   "name": "야상곡 — 현악 4중주 2번, 3악장",
+   "description": "바이올린 두 대와 비올라, 첼로가 현악 사중주의 야상곡을 부드럽게 풀어 간다. 가장조의 밝은 울림과 느리게 일렁이는 세 박자가 슬라이드쇼나 조용한 행사에 어울린다.",
+   "source": "532abe3bbfe0"
   },
   "classical-brahms-hungarian-dance-5": {
-   "name": "헝가리 무곡 5번 WoO 1",
-   "description": "헝가리 무곡 WoO 1 — 5번 (피아노 연탄 원곡). 피아노 연탄; 원본 악장/곡 전체; 마디 순번은 총 110마디 중 1–110; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 4712421; Hungarian Dance No. 5 in F minor; 원본 아카이브 mxl/5/34/QmfNdH4KtqmK36J8E3oQ6n38Y12apY6bmgaYUC3QDwfXgs.mxl; 원본 총 110마디 중 순번 1–110 (CC0).",
-   "source": "5f54d1d093b1",
-   "nameSource": "82d7d5aae2e4"
+   "name": "헝가리 무곡 5번, WoO 1",
+   "description": "올림바단조의 헝가리 무곡을 두 연주자가 피아노 한 대로 들려준다. 경쾌한 두 박자 리듬이 짧은 애니메이션이나 광고에 생동감을 더한다.",
+   "source": "acced37d4346"
   },
   "classical-brahms-intermezzo-op118-2": {
-   "name": "간주곡 A장조 Op. 118 No. 2",
-   "description": "간주곡 A장조 Op. 118 No. 2. 피아노; 개별 곡 전곡. 출처: N. Simrock, 1892; Mutopia Mutopia-2013/03/23-535; 피아노 (퍼블릭 도메인).",
-   "source": "190c4ddadb08",
-   "nameSource": "7452c3c77ed3"
+   "name": "간주곡 가장조, 작품 118의 2",
+   "description": "여유로운 가장조 피아노 간주곡이 세 박자를 타고 부드럽게 흔들린다. 밝고 유려해서 공부할 때나 슬라이드의 배경 음악으로 편안하게 들을 수 있다.",
+   "source": "f79c31d14908"
   },
   "classical-brahms-lullaby": {
-   "name": "자장가 Op. 49 No. 4",
-   "description": "자장가 Op. 49 No. 4. 성악과 피아노; 원본 총 19마디 중 순번 1–19; 수록한 마디 XML이 변경되지 않았음을 확인. 출처: OpenScore Lieder; scores/Brahms,_Johannes/5_Lieder,_Op.49/4_Wiegenlied/lc5701612.mxl; 원본 총 19마디 중 순번 1–19 (CC0).",
-   "source": "84f3f645d387",
-   "nameSource": "2154911b9586"
+   "name": "자장가 — 작품 49의 4",
+   "description": "합창과 피아노로 듣는 내림마장조 자장가의 소리가 따뜻하고 여유롭다. 부드럽게 흔들리는 세 박자가 잠자리에서 보는 동영상이나 조용한 어린이 애니메이션에 어울린다.",
+   "source": "6c6cca39a974"
   },
   "classical-brahms-symphony-3-3": {
-   "name": "교향곡 3번 Op. 90, 3악장 포코 알레그레토",
-   "description": "교향곡 3번 Op. 90 — 3악장 포코 알레그레토. 관현악; 해당 악장 전체, 음표·쉼표·리듬·템포 XML을 그대로 유지; CC0 악보와 CC-BY-SA 분석을 분리하기 위해 가사와 보표의 모든 텍스트 제외. 출처: OpenScore Orchestra / Hauptstimme; Brahms_Op.90_3.mxl; CC0 악보 레이어만 사용, 텍스트 주석 레이어 제외 (CC0).",
-   "source": "7406a1eea333",
-   "nameSource": "7c6a17007408"
+   "name": "교향곡 3번, 작품 90, 3악장 Poco allegretto",
+   "description": "브람스의 세 번째 교향곡 중 셋째 악장을 플루트, 클라리넷, 호른과 현악기가 들려준다. 일렁이는 3/8박자와 사색적인 다단조의 분위기가 동영상의 마지막 장면에 어울린다.",
+   "source": "cc89701dc19e"
   },
   "classical-brahms-waltz-op39-15": {
-   "name": "왈츠 Op. 39 No. 15",
-   "description": "16개의 왈츠 Op. 39 — 15번. 피아노 연탄; 원본 PDF 21쪽(secondo)·22쪽(primo)의 각 페이지 상단의 15번 악보 4단 전체; Poppler로 전체 페이지를 3600px로 렌더링한 뒤 y0–55.5%를 픽셀 단위로 잘라 악장 전체를 추출하고 16번은 제외; 두 파트의 마디 수가 같은지 확인한 뒤 변경하지 않은 단일 파트 OMR 파일을 합쳤으며, XML 파싱 후에도 원시 음표 XML은 바이트 단위로 그대로 유지. 출처: IMSLP147080; Breitkopf&Härtel 1926–27 J.B.46, Mandyczewski 편집(1929년 사망); 피아노 연탄 원곡, 15번 전체 (퍼블릭 도메인).",
-   "source": "f1b1b82b266b",
-   "nameSource": "321cf7426177"
+   "name": "왈츠, 작품 39의 15",
+   "description": "두 사람이 한 피아노로 연주하는 밝은 가장조 왈츠로, 편안하게 흔들리는 세 박자 리듬이 짧은 슬라이드쇼나 모임에 어울린다.",
+   "source": "a824e0591a8b"
   },
   "classical-burgmuller-arabesque": {
-   "name": "아라베스크 — Op. 100 No. 2",
-   "description": "25개의 쉬운 연습곡 Op. 100 — 2번 아라베스크. 피아노; 2번 아라베스크. 출처: PDMX 개별 악보 5849868 (CC0).",
-   "source": "066734bb7aec",
-   "nameSource": "759660fb540e"
+   "name": "아라베스크 — 연습곡, 작품 100의 2",
+   "description": "짧은 피아노 연습곡에서 경쾌한 두 박자와 생각에 잠기는 듯한 가단조의 음색이 어우러진다. 빠르게 진행되는 게임 장면이나 짧은 애니메이션에 어울린다.",
+   "source": "783f0e37bf36"
   },
   "classical-burgmuller-ballade": {
-   "name": "발라드 — Op. 100 No. 15",
-   "description": "25개의 쉬운 연습곡 Op. 100 — 15번 발라드. 피아노; 15번 발라드. 출처: Collection Litolff, 19세기; Mutopia-2013/01/12-227; 피아노 (퍼블릭 도메인).",
-   "source": "3df65f171638",
-   "nameSource": "40d21848d544"
+   "name": "발라드 — 연습곡, 작품 100의 15",
+   "description": "다단조 피아노 발라드가 부드럽게 출렁이는 3/8박자를 타고 나아간다. 차분히 생각에 잠기는 분위기가 게임이나 애니메이션 동영상 속 사색적인 장면에 어울린다.",
+   "source": "d6d9403d15c9"
   },
   "classical-burgmuller-pastorale": {
-   "name": "목가 — Op. 100 No. 3",
-   "description": "25개의 쉬운 연습곡 Op. 100 — 3번 목가. 피아노; 3번 목가. 출처: PDMX 개별 악보 6403205 (CC0).",
-   "source": "6c927067c1e7",
-   "nameSource": "2ea79e59e2db"
+   "name": "목가 — 연습곡, 작품 100의 3",
+   "description": "사장조 피아노곡 “목가”에 부드럽게 일렁이는 6/8박자가 흐른다. 밝고 느긋한 흐름이 어린이 동영상이나 조용히 공부할 때 어울린다.",
+   "source": "abbe58c3e77a"
   },
   "classical-chopin-aeolian-harp": {
-   "name": "에올리언 하프 — 연습곡 Op. 25 No. 1",
-   "description": "연습곡 에올리언 하프 Op. 25 No. 1. 피아노; 개별 곡 전곡. 출처: Peters, Herrmann Scholtz, 1900b; Mutopia Mutopia-2013/03/23-489; 피아노 (퍼블릭 도메인).",
-   "source": "5563938c28ee",
-   "nameSource": "04097f7009f8"
+   "name": "에올리언 하프 — 연습곡, 작품 25의 1",
+   "description": "내림가장조의 피아노 독주 연습곡이 보통 빠르기로 유려하게 흐르며 슬라이드쇼나 애니메이션에 밝고 고른 박자를 더한다.",
+   "source": "88402d83c9c1"
   },
   "classical-chopin-ballade-1": {
-   "name": "발라드 1번 Op. 23",
-   "description": "발라드 1번 Op. 23. 피아노; 원본 악장/곡 전체; 마디 순번은 총 262마디 중 1–262; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 2182146; Chopin - Ballade no. 1 in G minor Op. 23; 원본 아카이브 mxl/11/10/QmTAKD3Srv4x1ukkkJQDy5nkbpmP7aQKDbn2GoDdff76Hs.mxl; 원본 총 262마디 중 순번 1–262 (CC0).",
-   "source": "bdf068556b9a",
-   "nameSource": "415cb2309b29"
+   "name": "발라드 1번, 작품 23",
+   "description": "쇼팽의 사단조 피아노 발라드에는 앞으로 나아가는 힘과 사색적인 면이 함께 있다. 구 분에 가까워 게임이나 동영상의 긴 장면을 이끌어 가기에 좋다.",
+   "source": "8a7de8481664"
   },
   "classical-chopin-ballade-3": {
-   "name": "발라드 3번 Op. 47",
-   "description": "발라드 3번 Op. 47. 피아노; 발라드 전곡. 출처: PDMX 개별 악보 1098976 (CC0).",
-   "source": "b39b6a60d300",
-   "nameSource": "2d6dfb2eea3c"
+   "name": "발라드 3번, 작품 47",
+   "description": "피아노 독주를 위한 내림가장조 발라드가 일렁이는 6/8박자를 타고 흐른다. 밝고 유려한 움직임이 애니메이션이나 동영상의 엔딩 크레디트에 어울린다.",
+   "source": "520b5cc41fb4"
   },
   "classical-chopin-ballade-4": {
-   "name": "발라드 4번 Op. 52",
-   "description": "발라드 4번 Op. 52. 피아노; 발라드 전곡. 출처: PDMX 개별 악보 4216686 (CC0).",
-   "source": "dee13d405de3",
-   "nameSource": "ebd17436c28c"
+   "name": "발라드 4번, 작품 52",
+   "description": "피아노 독주를 위한 바단조 발라드가 6/8박자로 여유롭게 펼쳐진다. 십 분 넘게 이어지는 사색적인 음악이어서 공부할 때나 차분히 생각에 잠기는 동영상에 어울린다.",
+   "source": "9a138fba8171"
   },
   "classical-chopin-black-keys": {
-   "name": "흑건 — 연습곡 Op. 10 No. 5",
-   "description": "연습곡 흑건 Op. 10 No. 5. 피아노; 개별 곡 전곡. 출처: Peters, Herrmann Scholtz, 1900b; Mutopia Mutopia-2007/02/11-926; 피아노 (퍼블릭 도메인).",
-   "source": "6bf6c7c0e4bd",
-   "nameSource": "2e8cf511b664"
+   "name": "흑건 — 연습곡, 작품 10의 5",
+   "description": "가볍고 빠른 두 박자가 내림사장조 피아노 연습곡에 탄력을 더한다. 밝은 음색이 장난기 어린 애니메이션이나 짧은 광고에 어울린다.",
+   "source": "e32e38a77d70"
   },
   "classical-chopin-etude-ocean": {
-   "name": "대양 — 연습곡 Op. 25 No. 12",
-   "description": "연습곡 C단조 Op. 25 No. 12 (대양). 피아노; 12번 몰토 알레그로 콘 푸오코. 출처: PDMX 개별 악보 3884596 (CC0).",
-   "source": "3cc68bd5ea7b",
-   "nameSource": "6ad81367263c"
+   "name": "대양 — 연습곡, 작품 25의 12",
+   "description": "몰토 알레그로 콘 푸오코라는 지시처럼 다단조 피아노 연습곡이 불같은 속도로 내달린다. 어두운 분위기가 게임 예고편에 긴박감과 사색적인 느낌을 함께 더한다.",
+   "source": "6728784c35d5"
   },
   "classical-chopin-etude-waterfall": {
-   "name": "폭포 — 연습곡 Op. 10 No. 1",
-   "description": "연습곡 C장조 Op. 10 No. 1 (폭포). 피아노; 1번 알레그로. 출처: PDMX 개별 악보 6040694 (CC0).",
-   "source": "77ed86f151b3",
-   "nameSource": "2d28b5a79ce4"
+   "name": "폭포 — 연습곡, 작품 10의 1",
+   "description": "밝은 다장조의 피아노 독주 연습곡이 분당 176박으로 내달려 빠르게 전개되는 애니메이션이나 게임 플레이에 활력을 더한다.",
+   "source": "b43b9c3d778c"
   },
   "classical-chopin-fantasie-impromptu": {
-   "name": "즉흥환상곡 Op. 66",
-   "description": "즉흥환상곡 Op. 66. 피아노; 개별 곡 전곡. 출처: Herrmann Scholtz (1845-1918); Mutopia Mutopia-2009/09/05-1693; 피아노 (퍼블릭 도메인).",
-   "source": "df2691b12f03",
-   "nameSource": "cd8501f7f160"
+   "name": "환상 즉흥곡, 작품 66",
+   "description": "피아노 독주를 위한 즉흥곡에서 내달리는 리듬과 생각에 잠긴 듯한 올림다단조의 분위기가 만난다. 움직임과 사색이 함께 필요한 게임이나 애니메이션 장면에 어울린다.",
+   "source": "5ee8dc67706d"
   },
   "classical-chopin-funeral-march": {
-   "name": "장송 행진곡 — 피아노 소나타 2번 Op. 35, 3악장",
-   "description": "피아노 소나타 2번 Op. 35 — 3악장 장송 행진곡. 피아노; 원본 악장/곡 전체; 마디 순번은 총 85마디 중 1–85; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 4527441; Frederic chopin piano sonata 2 op35 3 funeral march; 원본 아카이브 mxl/6/36/QmNpeCoTD31owiERoqLHH5WkVv6GyJESZ15HrYuhevfJHV.mxl; 원본 총 85마디 중 순번 1–85 (CC0).",
-   "source": "1115ad6b2be8",
-   "nameSource": "ea17b320b3df"
+   "name": "장송 행진곡 — 피아노 소나타 2번, 작품 35, 3악장",
+   "description": "쇼팽의 두 번째 피아노 소나타 중 셋째 악장은 내림나단조 장송 행진곡이다. 단단한 발걸음 같은 리듬과 엄숙한 분위기가 추모 행사나 사색적인 동영상의 마무리에 어울린다.",
+   "source": "36c63b3343f0"
   },
   "classical-chopin-grande-valse-brillante": {
-   "name": "화려한 대왈츠 Op. 18",
-   "description": "화려한 대왈츠 Op. 18. 피아노; 원본 악장/곡 전체; 마디 순번은 총 311마디 중 1–311; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5833250; Grande Valse Brillante Op. 18 Analysis; 원본 아카이브 mxl/9/8/QmR9uamCGLTop6GLTVCsVF9Cp3CNkC4G3HbTVrbWn5YB1S.mxl; 원본 총 311마디 중 순번 1–311 (CC0).",
-   "source": "8068391caade",
-   "nameSource": "42aa6d70ce24"
+   "name": "화려한 대왈츠, 작품 18",
+   "description": "내림마장조 피아노 왈츠가 빠른 세 박자로 거침없이 흘러간다. 밝은 춤 리듬이 행사나 애니메이션 장면에 축제 분위기를 더한다.",
+   "source": "16cf8706f2fd"
   },
   "classical-chopin-heroic-polonaise": {
-   "name": "영웅 폴로네즈 — Op. 53",
-   "description": "영웅 폴로네즈 Op. 53. 피아노; 원본 악장/곡 전체; 마디 순번은 총 181마디 중 1–181; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 6189746; Polonaise Heroic in A flat Major; 원본 아카이브 mxl/7/54/QmPy4hMrAEkCY9X6LaR7EKn4PhhccY5Va2XchRnTEGQpc3.mxl; 원본 총 181마디 중 순번 1–181 (CC0).",
-   "source": "d1518790f8b7",
-   "nameSource": "b433057fb4ff"
+   "name": "영웅 폴로네즈 — 작품 53",
+   "description": "피아노 독주를 위한 위풍당당한 내림가장조 폴로네즈로, 유려하게 흐르는 세 박자 리듬이 의식의 입장 장면이나 행사 슬라이드쇼에 어울린다.",
+   "source": "27361550d6e4"
   },
   "classical-chopin-minute-waltz": {
-   "name": "강아지 왈츠 Op. 64 No. 1",
-   "description": "강아지 왈츠 Op. 64 No. 1. 피아노; 개별 곡 전곡. 출처: Edition Peters; Mutopia Mutopia-2015/01/17-483; 피아노; 변환: 업스트림 MIDI 악보에 이미 applyMusic #unfold-repeats가 적용되어 원본 MIDI 유지 (퍼블릭 도메인).",
-   "source": "1fc37cd3b669",
-   "nameSource": "a24e2075238e"
+   "name": "강아지 왈츠, 작품 64의 1",
+   "description": "일 분 반 동안 회오리처럼 몰아치는 내림라장조 피아노 왈츠로, 밝은 춤 리듬이 어린이 애니메이션과 장난기 어린 광고에 어울린다.",
+   "source": "31312a687d1a"
   },
   "classical-chopin-nocturne-15-2": {
-   "name": "녹턴 F♯장조 Op. 15 No. 2",
-   "description": "녹턴 F♯장조 Op. 15 No. 2. 피아노; 2번 라르게토. 출처: PDMX 개별 악보 6047021 (CC0).",
-   "source": "3f453a6f0ba9",
-   "nameSource": "c3bfbe28faae"
+   "name": "야상곡 올림바장조, 작품 15의 2",
+   "description": "올림바장조 피아노 야상곡이 느린 두 박자로 흐른다. 부드럽고 밝은 소리가 슬라이드 발표를 받쳐 주면서도 발표자의 말을 가리지 않는다.",
+   "source": "a3bc13e10fa4"
   },
   "classical-chopin-nocturne-27-2": {
-   "name": "녹턴 D♭장조 Op. 27 No. 2",
-   "description": "녹턴 D♭장조 Op. 27 No. 2. 피아노; 2번 렌토 소스테누토. 출처: PDMX 개별 악보 4910730 (CC0).",
-   "source": "283e09374fb9",
-   "nameSource": "db9197a0aafb"
+   "name": "야상곡 내림라장조, 작품 27의 2",
+   "description": "천천히 일렁이는 6/8박자가 내림라장조 피아노 야상곡에 편안함을 더한다. 차분하고 밝은 소리가 모임이나 공부할 때 잔잔한 배경 음악이 되어 준다.",
+   "source": "797756ac87a6"
   },
   "classical-chopin-nocturne-72-1": {
-   "name": "녹턴 E단조 Op. 72 No. 1",
-   "description": "녹턴 E단조 Op. 72 No. 1. 피아노; 녹턴 전곡. 출처: PDMX 개별 악보 5037212 (CC0).",
-   "source": "35d56d4a67a4",
-   "nameSource": "6038e807189a"
+   "name": "야상곡 마단조, 작품 72의 1",
+   "description": "피아노 독주를 위한 조용한 마단조 야상곡으로, 느긋한 네 박자 리듬이 늦은 밤 공부할 때나 동영상의 마지막 장면에 어울린다.",
+   "source": "782f8fd45cee"
   },
   "classical-chopin-nocturne-op48-1": {
-   "name": "녹턴 C단조 Op. 48 No. 1",
-   "description": "녹턴 C단조 Op. 48 No. 1. 피아노; 원본 악장/곡 전체; 마디 순번은 총 77마디 중 1–77; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 1978851; Chopin Nocturne in C Minor (piano solo); 원본 아카이브 mxl/10/57/QmSZFKxakgyQWpRDACiPuLP3h3RKsVYRSFZQfeUwmrcCef.mxl; 원본 총 77마디 중 순번 1–77 (CC0).",
-   "source": "cf3c8d562cc2",
-   "nameSource": "c0bab941073a"
+   "name": "야상곡 다단조, 작품 48의 1",
+   "description": "다단조 피아노 야상곡이 오 분 가까이 펼쳐진다. 느린 박자가 조용한 게임 장면이나 사색적인 예고편에서 생각에 잠길 여유를 준다.",
+   "source": "e05fe2b25a35"
   },
   "classical-chopin-nocturne-op9-1": {
-   "name": "녹턴 B♭단조 Op. 9 No. 1",
-   "description": "녹턴 B♭단조 Op. 9 No. 1. 피아노; 원본 악장/곡 전체; 마디 순번은 총 86마디 중 1–86; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 3705461; Nocturne (F.Chopin Op.9. No.1); 원본 아카이브 mxl/1/3/Qmb4mZdUo5xKRvq6GdCM9c3WRqi5txGt6CjzeyNRsfDXHh.mxl; 원본 총 86마디 중 순번 1–86 (CC0).",
-   "source": "9e3e75f7361e",
-   "nameSource": "d980eb9601b0"
+   "name": "야상곡 내림나단조, 작품 9의 1",
+   "description": "내림나단조의 피아노 독주 야상곡이 크게 너울대는 6/4박자를 타고 흐른다. 유려한 흐름과 내면을 돌아보는 분위기가 슬라이드쇼나 한동안 조용히 공부할 때 어울린다.",
+   "source": "e5649e1d74a2"
   },
   "classical-chopin-nocturne-op9-2": {
-   "name": "녹턴 E♭장조 Op. 9 No. 2",
-   "description": "녹턴 E♭장조 Op. 9 No. 2. 피아노; 원본 악장/곡 전체; 마디 순번은 총 35마디 중 1–35; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 2208476; Nocturne No. 2 Opus 9 (Chopin); 원본 아카이브 mxl/3/4/Qmd5ipEVB79GcLu47C1xmjg69dBwXjffA4YPFCe3oHLKyc.mxl; 원본 총 35마디 중 순번 1–35 (퍼블릭 도메인).",
-   "source": "fc6f20137d77",
-   "nameSource": "29a21b1f51d8"
+   "name": "야상곡 내림마장조, 작품 9의 2",
+   "description": "내림마장조 피아노 야상곡에 12/8박자가 부드럽게 일렁인다. 여유로운 속도와 밝은 음색이 공부할 때나 저녁 슬라이드쇼에 차분한 배경 음악을 더한다.",
+   "source": "e705c1df447e"
   },
   "classical-chopin-nocturne-posth-csharp": {
-   "name": "녹턴 C♯단조 B. 49 (렌토 콘 그란 에스프레시오네)",
-   "description": "녹턴 C♯단조 B. 49 (렌토 콘 그란 에스프레시오네). 피아노; 원본 악장/곡 전체; 마디 순번은 총 65마디 중 1–65; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5615774; Nocturne No.20 in C-Sharp minor B.49; 원본 아카이브 mxl/4/48/QmevtbMwT7dND1tbJCW3WPcHBN14SLcug26pNEUkUkyANp.mxl; 원본 총 65마디 중 순번 1–65 (CC0).",
-   "source": "93da217a64d3",
-   "nameSource": "ee03ccddfedf"
+   "name": "야상곡 올림다단조, B. 49 (Lento con gran espressione)",
+   "description": "피아노 독주를 위한 느리고 표현이 풍부한 올림다단조 야상곡이다. 조용한 네 박자 리듬이 동영상의 끝에서 생각에 잠길 여유를 준다.",
+   "source": "ed4943dfcc37"
   },
   "classical-chopin-prelude-20": {
-   "name": "전주곡 C단조 Op. 28 No. 20",
-   "description": "전주곡 C단조 Op. 28 No. 20. 피아노; 20번 라르고. 출처: PDMX 개별 악보 1098156 (CC0).",
-   "source": "6c0a377c5830",
-   "nameSource": "328b62163778"
+   "name": "전주곡 다단조, 작품 28의 20",
+   "description": "분당 40박에 불과한 짧은 다단조 피아노 전주곡으로, 여백이 느껴지는 사색적인 분위기가 동영상의 조용한 마무리에 어울린다.",
+   "source": "9c2e9040235e"
   },
   "classical-chopin-prelude-6": {
-   "name": "전주곡 B단조 Op. 28 No. 6",
-   "description": "전주곡 B단조 Op. 28 No. 6. 피아노; 6번 렌토 아사이. 출처: Edition Peters; Mutopia-2015/01/17-469; 피아노 (퍼블릭 도메인).",
-   "source": "d89fcc8f1da0",
-   "nameSource": "c0302cb5c4c7"
+   "name": "전주곡 나단조, 작품 28의 6",
+   "description": "한 마디에 느린 세 박자가 담겨 나단조 피아노 전주곡이 부드럽게 흔들린다. 생각에 잠기는 게임 장면이나 한동안 조용히 공부할 때 어울린다.",
+   "source": "d69a95aac383"
   },
   "classical-chopin-prelude-7": {
-   "name": "전주곡 A장조 Op. 28 No. 7",
-   "description": "전주곡 A장조 Op. 28 No. 7. 피아노; 7번 안단티노. 출처: PDMX 개별 악보 6264321; 원래 A장조 악보 전체 (CC0).",
-   "source": "4a0820d735b4",
-   "nameSource": "b1fb6a026d3b"
+   "name": "전주곡 가장조, 작품 28의 7",
+   "description": "편안하게 일렁이는 세 박자의 밝은 가장조 피아노 전주곡이다. 삼십 초가 조금 넘는 길이여서 짧은 슬라이드쇼나 동영상의 마지막 순간에 어울린다.",
+   "source": "d1fe1ef04e93"
   },
   "classical-chopin-prelude-e-minor": {
-   "name": "전주곡 E단조 Op. 28 No. 4",
-   "description": "전주곡 E단조 Op. 28 No. 4. 피아노; 개별 곡 전곡. 출처: Peters, 1879; Mutopia Mutopia-2016/10/28-468; 피아노 (퍼블릭 도메인).",
-   "source": "987e60b6ce0d",
-   "nameSource": "6bc2870d954c"
+   "name": "전주곡 마단조, 작품 28의 4",
+   "description": "피아노 독주를 위한 마단조 전주곡이 느린 두 박자로 흐르며, 사색적인 울림이 팟캐스트의 끝인사를 조용히 받쳐 준다.",
+   "source": "5b7ebfe8590a"
   },
   "classical-chopin-raindrop": {
-   "name": "빗방울 전주곡 — Op. 28 No. 15",
-   "description": "빗방울 전주곡 Op. 28 No. 15. 피아노; 개별 곡 전곡. 출처: Edition Peters; Mutopia Mutopia-2015/01/16-471; 피아노 (퍼블릭 도메인).",
-   "source": "5c12329b9b4a",
-   "nameSource": "948f5c83bc96"
+   "name": "빗방울 전주곡 — 작품 28의 15",
+   "description": "여유로운 네 박자로 유려하게 흐르는 내림라장조 피아노 전주곡이다. 사 분 넘게 이어져 공부할 때나 슬라이드의 밝은 배경 음악으로 쓰기 좋다.",
+   "source": "f094804f6e49"
   },
   "classical-chopin-revolutionary": {
-   "name": "혁명 — 연습곡 Op. 10 No. 12",
-   "description": "연습곡 혁명 Op. 10 No. 12. 피아노; 개별 곡 전곡. 출처: Peters, Herrmann Scholtz, 1900b; Mutopia Mutopia-2018/05/15-743; 피아노 (퍼블릭 도메인).",
-   "source": "1cd59606bc93",
-   "nameSource": "a22c21475438"
+   "name": "혁명 — 연습곡, 작품 10의 12",
+   "description": "빠른 네 박자가 피아노 독주를 위한 다단조 연습곡을 힘차게 이끈다. 에너지 넘치고 진지한 음색이 게임 장면이나 극적인 예고편에 어울린다.",
+   "source": "92fffc77b9f7"
   },
   "classical-chopin-scherzo-2": {
-   "name": "스케르초 2번 Op. 31",
-   "description": "스케르초 2번 Op. 31. 피아노; 스케르초 전곡. 출처: PDMX 개별 악보 3989841 (CC0).",
-   "source": "c57867322c08",
-   "nameSource": "b9796453e0de"
+   "name": "스케르초 2번, 작품 31",
+   "description": "내림나단조 피아노 스케르초가 빠른 세 박자로 힘차게 휘몰아친다. 팔 분 반 동안 이어져 긴 게임 장면을 사색적인 분위기로 이끌 수 있다.",
+   "source": "6a4e00316622"
   },
   "classical-chopin-tristesse": {
-   "name": "이별 — 연습곡 Op. 10 No. 3",
-   "description": "연습곡 이별 Op. 10 No. 3. 피아노; 원본 악장/곡 전체; 마디 순번은 총 78마디 중 1–78; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 6075555; Frédéric Chopin: Étude in E major Op.10 No.3 Tristesse; 원본 아카이브 mxl/16/25/QmYiTeBkrGxGFdPLnMQHeZev6pE2VpEH7zuqDXerHEviv7.mxl; 원본 총 78마디 중 순번 1–78 (CC0).",
-   "source": "5a725d653e15",
-   "nameSource": "6af875a6d356"
+   "name": "이별의 곡 — 연습곡, 작품 10의 3",
+   "description": "마장조 피아노 연습곡이 아주 느린 두 박자로 흐른다. 차분하고 밝은 소리가 슬라이드쇼나 동영상의 부드러운 마무리에 어울린다.",
+   "source": "7dd191485c4b"
   },
   "classical-chopin-waltz-69-2": {
-   "name": "왈츠 B단조 Op. 69 No. 2",
-   "description": "왈츠 B단조 Op. 69 No. 2. 피아노; 2번 모데라토. 출처: PDMX 개별 악보 1652096 (CC0).",
-   "source": "cd816baac94b",
-   "nameSource": "5c9971f3c3ed"
+   "name": "왈츠 나단조, 작품 69의 2",
+   "description": "나단조 피아노 왈츠에 활기찬 춤 리듬이 흐른다. 사색적인 분위기가 동영상의 엔딩 크레디트에 잘 어울린다.",
+   "source": "3d1a3acac7eb"
   },
   "classical-chopin-waltz-aminor": {
-   "name": "왈츠 A단조 B. 150",
-   "description": "왈츠 A단조 B. 150. 피아노; 원본 악장/곡 전체; 마디 순번은 총 57마디 중 1–57; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5551642; Waltz A Minor (W/Live Recording) Opus Posth. B. 150 - F.F. Chopin; 원본 아카이브 mxl/3/29/QmdKexEC1RtbrJmgpxrcWmFau7mp4q3EqCBHfB7KRVfNH9.mxl; 원본 총 57마디 중 순번 1–57 (CC0).",
-   "source": "72042ffa34ab",
-   "nameSource": "0b3fa81eb4ce"
+   "name": "왈츠 가단조, B. 150",
+   "description": "가단조 피아노 왈츠가 편안하게 흔들리며 사색적인 분위기를 자아낸다. 물 흐르듯 이어지는 세 박자 리듬이 슬라이드를 부드럽게 받쳐 준다.",
+   "source": "e325c9aaea75"
   },
   "classical-chopin-waltz-op64-2": {
-   "name": "왈츠 C♯단조 Op. 64 No. 2",
-   "description": "왈츠 C♯단조 Op. 64 No. 2. 피아노; 원본 악장/곡 전체; 마디 순번은 총 194마디 중 1–194; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 6110150; Waltz in C Minor Op 64 No 2; 원본 아카이브 mxl/10/16/QmSDGxRMt2LhJv5veNu9WtNDKmq86NWPtfp8Pehi4rs2Xt.mxl; 원본 총 194마디 중 순번 1–194 (CC0).",
-   "source": "fa7710369503",
-   "nameSource": "73aa06082bc3"
+   "name": "왈츠 올림다단조, 작품 64의 2",
+   "description": "생각에 잠긴 듯한 기색을 띠면서도 빠르게 소용돌이치는 올림다단조 피아노 왈츠다. 경쾌한 세 박자 리듬이 애니메이션이나 게임 장면에 움직임을 더한다.",
+   "source": "15ee6669480c"
   },
   "classical-chopin-winter-wind": {
-   "name": "겨울바람 — 연습곡 Op. 25 No. 11",
-   "description": "연습곡 겨울바람 Op. 25 No. 11. 피아노; 원본 악장/곡 전체; 마디 순번은 총 96마디 중 1–96; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 6033733; Frédéric Chopin: Étude in A minor Op.25 No.11 Winter Wind; 원본 아카이브 mxl/2/21/QmcgjQVzWTS3bA51emSjoVANNB8B6uCZ6mQMA5qG7jbKWD.mxl; 원본 총 96마디 중 순번 1–96 (CC0).",
-   "source": "85c3ded96799",
-   "nameSource": "225fc878ba0d"
+   "name": "겨울바람 — 연습곡, 작품 25의 11",
+   "description": "가단조 피아노 연습곡이 힘차게 몰아치는 두 박자로 흐른다. 경쾌한 속도는 예고편에 추진력을 주고 어두운 음색은 사색적인 게임 장면에 어울린다.",
+   "source": "69915d899185"
   },
   "classical-clementi-sonatina-36-1": {
-   "name": "소나티네 다장조 Op. 36 No. 1, 1악장",
-   "description": "소나티네 C장조 Op. 36 No. 1 — 1악장. 피아노; 1번 1악장 알레그로. 출처: PianoXML 선집; 악보의 권리 필드와 크레디트: Public Domain; 저장소는 별도로 MIT 라이선스 적용 (퍼블릭 도메인).",
-   "source": "e696c9b2378e",
-   "nameSource": "fc63eb0d08e0"
+   "name": "소나티네 다장조, 작품 36의 1, 1악장",
+   "description": "밝은 Allegro가 다장조 피아노 소나티네의 문을 연다. 빠른 두 박자 리듬이 어린이 애니메이션이나 게임에 활기를 더한다.",
+   "source": "0b7756cb0a5b"
   },
   "classical-clementi-sonatina-36-2": {
-   "name": "소나티네 사장조 Op. 36 No. 2, 1악장",
-   "description": "소나티네 G장조 Op. 36 No. 2 — 1악장. 피아노; 2번 1악장 알레그레토. 출처: PianoXML 선집; 악보의 권리 필드와 크레디트: Public Domain; 저장소는 별도로 MIT 라이선스 적용 (퍼블릭 도메인).",
-   "source": "01cce5afea8d",
-   "nameSource": "1dcf421dff3b"
+   "name": "소나티네 사장조, 작품 36의 2, 1악장",
+   "description": "사장조 피아노 소나티네가 2/4박자로 경쾌하게 일렁이는 Allegretto로 시작한다. 밝고 유려한 흐름이 어린이 동영상이나 수업용 슬라이드쇼에 어울린다.",
+   "source": "cde0e4cefd2a"
   },
   "classical-clementi-sonatina-36-3": {
-   "name": "소나티네 다장조 Op. 36 No. 3, 1악장",
-   "description": "소나티네 C장조 Op. 36 No. 3 — 1악장. 피아노; 3번 1악장 스피리토소. 출처: PianoXML 선집; 악보의 권리 필드와 크레디트: Public Domain; 저장소는 별도로 MIT 라이선스 적용 (퍼블릭 도메인).",
-   "source": "e9fe2a5ab54b",
-   "nameSource": "1013a1b47228"
+   "name": "소나티네 다장조, 작품 36의 3, 1악장",
+   "description": "Spiritoso라는 지시가 붙은 다장조 피아노 소나티네의 첫 악장이 편안한 네 박자로 나아간다. 밝은 분위기가 공부할 때나 어린이 게임에 어울린다.",
+   "source": "f922047712c5"
   },
   "classical-crosby-knapp-assurance": {
    "name": "예수를 나의 구주 삼고",
-   "description": "예수를 나의 구주 삼고. 혼성 4부(SATB); 찬송가 원곡 선율 전체. 출처: www.cyberhymnal.org; Mutopia-2008/01/13-1225; 성악(SATB) (퍼블릭 도메인).",
-   "source": "d4355c409ee9",
-   "nameSource": "e4d2e0fdac41"
+   "description": "네 성부로 된 라장조 찬송가 선율을 피아노로 들려준다. 부드럽게 흔들리는 9/8박자가 따뜻하고 느긋한 느낌을 주어 모임이나 슬라이드쇼에 어울린다.",
+   "source": "cc8b15eda705"
   },
   "classical-czerny-299-1": {
-   "name": "40번 연습곡 — 속도 연습곡 Op. 299 No. 1",
-   "description": "속도 연습곡 Op. 299 — 1번. 피아노; 1번 알레그로. 출처: PDMX 개별 악보 5982316 (CC0).",
-   "source": "951902d98b42",
-   "nameSource": "49b7b7509992"
+   "name": "속도 연습곡, 작품 299의 1",
+   "description": "체르니의 이 피아노 연습곡집은 밝은 다장조 Allegro로 시작한다. 유려한 네 박자 리듬이 애니메이션의 배경 음악이나 공부할 때 듣는 음악으로 어울린다.",
+   "source": "00bd3aff9eea"
   },
   "classical-debussy-arabesque-1": {
    "name": "아라베스크 1번",
-   "description": "2개의 아라베스크 — 1번. 피아노; 개별 곡 전곡. 출처: Durand et Fils (1904); Mutopia Mutopia-2011/10/25-1777; 피아노 (퍼블릭 도메인).",
-   "source": "0c0d0dbfdd15",
-   "nameSource": "1102b749a4ae"
+   "description": "드뷔시의 두 피아노 아라베스크 가운데 첫 곡이 마장조로 활기차게 흐른다. 밝은 에너지가 애니메이션의 한 대목이나 슬라이드쇼에 어울린다.",
+   "source": "ab979d7c4ef7"
   },
   "classical-debussy-arabesque-2": {
    "name": "아라베스크 2번",
-   "description": "2개의 아라베스크 — 2번. 피아노; 원본 악장/곡 전체; 마디 순번은 총 217마디 중 108–217; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5804230; 2 Arabesques (C.Debussy); 원본 아카이브 mxl/9/13/QmRczuVSw9nbQcTGLehCXm2w2cAXYnMjztKHvLpHjQsDDb.mxl; 원본 총 217마디 중 순번 108–217 (CC0).",
-   "source": "a630a06e39b4",
-   "nameSource": "4a160b88947f"
+   "description": "두 번째 피아노 아라베스크는 사장조의 경쾌한 네 박자 리듬으로 밝은 게임 장면이나 신나는 동영상을 이끌어 간다.",
+   "source": "bd9f51ec64dc"
   },
   "classical-debussy-boat": {
-   "name": "조각배 — 작은 모음곡, 1곡",
-   "description": "작은 모음곡 — 1곡 조각배. 피아노 연탄; 1곡 조각배. 출처: PDMX 개별 악보 5260998; 피아노 연탄 원곡의 악장 전체 (CC0).",
-   "source": "0a247ce9952d",
-   "nameSource": "78ce897b52da"
+   "name": "조각배 — 작은 모음곡, 제1곡",
+   "description": "두 사람이 피아노 한 대로 사장조의 모음곡 첫 곡을 들려준다. 밝게 일렁이는 6/8박자 리듬이 여행 브이로그나 연이어 펼쳐지는 슬라이드에 어울린다.",
+   "source": "647e6674f06f"
   },
   "classical-debussy-clair-de-lune": {
-   "name": "달빛 — 베르가마스크 모음곡, 3곡",
-   "description": "베르가마스크 모음곡 — 3곡 달빛. 피아노; 개별 곡 전곡. 출처: E. Fromont (1905); Mutopia Mutopia-2010/12/21-1778; 피아노 (퍼블릭 도메인).",
-   "source": "58fbcf92022f",
-   "nameSource": "e13aa1e53f05"
+   "name": "달빛 — 베르가마스크 모음곡, 제3곡",
+   "description": "드뷔시 모음곡의 셋째 곡은 차분한 내림라장조 피아노곡이다. 천천히 일렁이는 9/8박자가 공부할 때나 저녁 행사에 부드러운 배경 음악을 더한다.",
+   "source": "fe8711ba77f2"
   },
   "classical-debussy-doctor-gradus": {
-   "name": "그라두스 아드 파르나숨 박사 — 어린이 세계, 1곡",
-   "description": "어린이 세계 — 1곡 그라두스 아드 파르나숨 박사. 피아노; 1곡 그라두스 아드 파르나숨 박사. 출처: PDMX 개별 악보 29514 (CC0).",
-   "source": "e56d0998fa9d",
-   "nameSource": "d13f6beef687"
+   "name": "그라두스 아드 파르나숨 박사 — 어린이 차지, 제1곡",
+   "description": "다장조 피아노 독주곡으로 어린이 차지의 막이 오른다. 밝고 유려한 네 박자 리듬이 어린이 게임이나 애니메이션 동영상에 어울린다.",
+   "source": "7e8c7da91d00"
   },
   "classical-debussy-girl-flaxen-hair": {
-   "name": "아마빛 머리의 소녀 — 전주곡집 1권, 8곡",
-   "description": "전주곡집 1권 — 8곡 아마빛 머리의 소녀. 피아노; 원본 악장/곡 전체; 마디 순번은 총 39마디 중 1–39; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5125937; Debussy - La fille aux cheveux de lin; 원본 아카이브 mxl/15/25/QmXiANoF15wqxY1T8hka5xUpgtC7ZNWWHciJ5qJe9mEgXf.mxl; 원본 총 39마디 중 순번 1–39 (CC0).",
-   "source": "66685f07ad17",
-   "nameSource": "c58b94d6fd80"
+   "name": "아마빛 머리의 소녀 — 전주곡집 1권, 제8곡",
+   "description": "피아노 독주를 위한 전주곡에 세 박자 리듬이 부드럽게 일렁인다. 느린 속도와 내림사장조의 밝은 음색이 공부나 명상에 차분한 배경 음악이 되어 준다.",
+   "source": "4525e84c24e5"
   },
   "classical-debussy-little-shepherd": {
-   "name": "작은 양치기 — 어린이 세계, 5곡",
-   "description": "어린이 세계 — 5곡 작은 양치기. 피아노; 5곡 작은 양치기. 출처: PDMX 개별 악보 29517 (CC0).",
-   "source": "25c872496622",
-   "nameSource": "854408b9c1b6"
+   "name": "작은 양치기 — 어린이 차지, 제5곡",
+   "description": "어린이 차지에 실린 이 밝은 가장조 곡에서 피아노는 분당 40박으로 느긋하게 나아간다. 어린이 게임이나 애니메이션의 조용한 장면에 어울린다.",
+   "source": "4e919a4c4603"
   },
   "classical-debussy-reverie": {
-   "name": "꿈 L. 68",
-   "description": "꿈 L. 68. 피아노; 원본 악장/곡 전체; 마디 순번은 총 101마디 중 1–101; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 2749626; Debussy Rêverie (Piano solo); 원본 아카이브 mxl/4/8/Qme9Mjr7ESP67pjnBHjfiXJhnvXeZUYucorTLQnwsNmNCP.mxl; 원본 총 101마디 중 순번 1–101 (CC0).",
-   "source": "b6f73d034d6d",
-   "nameSource": "a43314d38257"
+   "name": "꿈, L. 68",
+   "description": "음악으로 그린 백일몽 같은 바장조 피아노 독주곡이 편안한 네 박자를 타고 유려하게 흐른다. 슬라이드쇼나 공부를 위한 밝은 배경 음악에 어울린다.",
+   "source": "fb352933a66c"
   },
   "classical-debussy-sunken-cathedral": {
-   "name": "가라앉은 성당 — 전주곡집 1권, 10곡",
-   "description": "전주곡집 1권 — 10곡 가라앉은 성당. 피아노; 10곡 가라앉은 성당. 출처: PDMX 개별 악보 6305197 (CC0).",
-   "source": "7885238e24d2",
-   "nameSource": "51af4c415d21"
+   "name": "가라앉은 성당 — 전주곡집 1권, 제10곡",
+   "description": "다장조 피아노 전주곡이 6/4박자의 넓은 호흡으로 흐른다. 육 분에 가까워 긴 애니메이션 장면이나 연이어 펼쳐지는 슬라이드를 받쳐 주기 좋다.",
+   "source": "f208ec5ccc8c"
   },
   "classical-delibes-flower-duet": {
    "name": "꽃의 이중창 — 라크메",
-   "description": "라크메 — 꽃의 이중창. 2성부 성악과 관현악; 원본 악장/곡 전체; 마디 순번은 총 111마디 중 1–111; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5642661; Viens Mallika...Sous le dôme épais (Flower Duet from Lakmé); 원본 아카이브 mxl/10/5/QmS6VgzDPx1RhuMczfn2UAkbdb4mTpMT7x9FhzYU4ydcny.mxl; 원본 총 111마디 중 순번 1–111 (CC0).",
-   "source": "e2407cc8c666",
-   "nameSource": "1dedbac8b9c9"
+   "description": "플루트, 클라리넷, 호른과 현악기가 라크메의 성악 이중창을 기악으로 들려준다. 부드러운 흐름과 밝은 나장조의 소리가 리셉션이나 동영상 몽타주에 어울린다.",
+   "source": "7155e0bf2d63"
   },
   "classical-delibes-sylvia-pizzicati": {
    "name": "피치카토 — 실비아",
-   "description": "실비아 — 피치카토 (춤의 변주). 관현악; 3막 20번 춤의 변주(피치카토) 전체. 출처: PDMX 개별 악보 6291139 (CC0).",
-   "source": "2786227351a5",
-   "nameSource": "3c5e38c76fed"
+   "description": "손가락으로 뜯는 현악기의 소리가 관현악 무곡에 가벼운 발걸음 같은 리듬을 더한다. 편안한 속도와 밝은 내림마장조의 분위기가 어린이 게임과 애니메이션에 어울린다.",
+   "source": "b361b1bdd24d"
   },
   "classical-dvorak-american-1": {
-   "name": "아메리카 — 현악 4중주 12번 Op. 96, 1악장",
-   "description": "현악 4중주 아메리카 Op. 96 — 1악장. 현악 4중주; 원본 총 853마디 중 순번 1–178; 수록한 마디 XML이 변경되지 않았음을 확인. 출처: OpenScore StringQuartets; scores/Dvořák,_Antonín/String_Quartet_No.12,_Op.96_(“American”)/sq8885439.mxl; 원본 총 853마디 중 순번 1–178 (CC0).",
-   "source": "add61ac95e40",
-   "nameSource": "1c72b037bab1"
+   "name": "아메리카 — 현악 4중주 12번, 작품 96, 1악장",
+   "description": "바이올린 두 대와 비올라, 첼로가 밝고 유려한 악장으로 바장조 사중주를 연다. 팔 분 넘게 이어져 브이로그나 공부할 때의 배경 음악으로 어울린다.",
+   "source": "06e2127fc9ef"
   },
   "classical-dvorak-mother-taught": {
-   "name": "어머니가 가르쳐 주신 노래 — 집시의 노래 Op. 55, 4곡",
-   "description": "집시의 노래 Op. 55 — 4곡 어머니가 가르쳐 주신 노래. 성악과 피아노; 4곡 어머니가 가르쳐 주신 노래. 출처: The University Society, 1904; Mutopia-2006/12/18-584; 성악과 피아노 (퍼블릭 도메인).",
-   "source": "2bd25279f3a6",
-   "nameSource": "df5179d66154"
+   "name": "어머니가 가르쳐 주신 노래 — 집시의 노래, 작품 55, 제4곡",
+   "description": "드보르자크의 라장조 가곡을 피아노 독주로 들려주며 6/8박자 리듬이 부드럽게 일렁인다. 밝고 유려한 분위기가 엔딩 크레디트나 사진 슬라이드쇼에 어울린다.",
+   "source": "2fc8722d8385"
   },
   "classical-dvorak-new-world-2": {
-   "name": "신세계로부터 — 교향곡 9번 Op. 95, 2악장 라르고",
-   "description": "교향곡 9번 신세계로부터 Op. 95 — 2악장 라르고. 관현악; 원본 악장/곡 전체; 마디 순번은 총 127마디 중 1–127; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 1509871; Symphony 9 in E minor Op. 95 From the New World Movement 2 (Antonin Dvorak); 원본 아카이브 mxl/7/24/QmPHP97a7i9e2GnRnZGrr4paPXL7K7stXMP1UBuwKK1svs.mxl; 원본 총 127마디 중 순번 1–127 (퍼블릭 도메인).",
-   "source": "07d4e61c8707",
-   "nameSource": "19870c5ef335"
+   "name": "신세계로부터 — 교향곡 9번, 작품 95, 2악장 Largo",
+   "description": "목관악기와 금관악기, 팀파니와 현악기가 내림라장조의 관현악 Largo를 천천히 펼쳐 낸다. 차분한 흐름이 사색적인 동영상 장면이나 행사 슬라이드쇼를 받쳐 준다.",
+   "source": "aa47c9663fb0"
   },
   "classical-dykes-eternal-father": {
    "name": "Eternal Father, Strong to Save (MELITA)",
-   "description": "Eternal Father, Strong to Save (MELITA). 혼성 4부(SATB)와 오르간; 찬송가 원곡 선율 전체. 출처: www.cyberhymnal.org; Mutopia-2008/01/13-1260; 성악(SATB) (퍼블릭 도메인).",
-   "source": "e158741852fe",
-   "nameSource": "02cdf42d8a11"
+   "description": "찬송가 선율 멜리타를 피아노로 들려주며 다장조로 일 초에 한 박씩 나아간다. 차분하고 고른 리듬이 동영상을 부드럽게 마무리해 준다.",
+   "source": "4169a4a1afa3"
   },
   "classical-dykes-holy-holy": {
-   "name": "거룩 거룩 거룩 (NICAEA)",
-   "description": "거룩 거룩 거룩 (NICAEA). 혼성 4부(SATB)와 오르간; 찬송가 원곡 선율 전체. 출처: www.cyberhymnal.org; Mutopia-2008/02/19-1284; 성악(SATB) (퍼블릭 도메인).",
-   "source": "4dc609194026",
-   "nameSource": "f59aa8c4cbe4"
+   "name": "거룩 거룩 거룩 전능하신 주님 (NICAEA)",
+   "description": "니케아라는 찬송가 선율을 피아노 독주로 들려준다. 느린 네 박자와 맑은 라장조 음색이 예배 슬라이드를 평온하게 받쳐 준다.",
+   "source": "26ac8f63cac5"
   },
   "classical-elgar-salut-amour": {
-   "name": "사랑의 인사 Op. 12",
-   "description": "사랑의 인사 Op. 12 (바이올린과 피아노 원곡) — 피아노판 (에드워드 엘가, Schott B.2042, 1901년 스캔 / 1899년 목록). 바이올린과 피아노; 원본 구간 전체; 마디 순번은 총 100마디 중 1–100; 수록한 음표 XML을 변경 없이 유지하고 구간 경계에만 상속 속성 복사. 출처: 피아노판 (Edward Elgar, Schott B.2042, 1901년 스캔 / 1899년 목록); PDMX v9 / MuseScore 5008111; Salut d'amour Edward Elgar Love's Greeting; 아카이브 mxl/6/34/QmNNEw95ndQ6v6hcAffQnp1pNB4WwjCn3u9qtsxXREG8DZ.mxl; 원본 총 100마디 중 순번 1–100 (CC0).",
-   "source": "7397e4adcc57",
-   "nameSource": "52fb76d576b1"
+   "name": "사랑의 인사, 작품 12",
+   "description": "바이올린과 피아노를 위한 엘가의 곡을 피아노 독주로 들려주며 두 박자가 부드럽게 일렁인다. 따뜻한 마장조의 울림이 리셉션이나 슬라이드쇼에 어울린다.",
+   "source": "25b6ee0e637e"
   },
   "classical-elvey-crown-him": {
    "name": "면류관 벗어서 (DIADEMATA)",
-   "description": "면류관 벗어서 (DIADEMATA). 혼성 4부(SATB)와 오르간; 찬송가 원곡 선율 전체. 출처: Book of Common Praise, 1908, 367번; Mutopia-2005/01/18-524; 성악(SATB) (퍼블릭 도메인).",
-   "source": "92ddcb75a0d3",
-   "nameSource": "f66d1110c8b6"
+   "description": "찬송가 선율 디아데마타를 밝은 내림마장조의 피아노 편곡으로 경쾌하게 들려준다. 사십 초가 채 안 되어 행사나 동영상을 활기차게 마무리하기에 좋다.",
+   "source": "13734ddf572c"
   },
   "classical-faure-apres-un-reve": {
-   "name": "꿈을 꾼 후에 Op. 7 No. 1",
-   "description": "꿈을 꾼 후에 Op. 7 No. 1. 성악과 피아노; 원본 총 48마디 중 순번 1–48; 수록한 마디 XML이 변경되지 않았음을 확인. 출처: OpenScore Lieder; scores/Fauré,_Gabriel/3_Songs,_Op.7/1_Après_un_rêve/lc6810863.mxl; 원본 총 48마디 중 순번 1–48 (CC0).",
-   "source": "144243fda63d",
-   "nameSource": "8210669887b0"
+   "name": "꿈을 꾼 후에, 작품 7의 1",
+   "description": "합창과 피아노가 포레의 가곡에 느리게 일렁이는 3/4박자를 더한다. 사색적인 다단조의 분위기가 조용한 게임 장면이나 동영상의 마지막 순간에 어울린다.",
+   "source": "cf2153be552b"
   },
   "classical-faure-pavane": {
-   "name": "파반느 Op. 50",
-   "description": "파반느 Op. 50. 관현악; 원본 악장/곡 전체; 마디 순번은 총 105마디 중 1–105; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 1890381; Pavane in F Minor Op. 50; 원본 아카이브 mxl/9/33/QmRnYXiRR7pMMgMom9YrEibvhRK7cVDrYWKRsgo3kKo5qD.mxl; 원본 총 105마디 중 순번 1–105 (퍼블릭 도메인).",
-   "source": "d3ce78b0b1d5",
-   "nameSource": "7c952d823ab2"
+   "name": "파반느, 작품 50",
+   "description": "플루트와 클라리넷, 호른, 현악기가 위엄 있는 올림바단조 관현악 무곡을 함께 들려준다. 물 흐르듯 이어지는 리듬이 슬라이드쇼나 행사에 사색적인 분위기를 더한다.",
+   "source": "1dc0794f1651"
   },
   "classical-glinka-ruslan": {
    "name": "루슬란과 류드밀라 서곡",
-   "description": "루슬란과 류드밀라 — 서곡. 관현악; 서곡. 출처: PDMX 개별 악보 5744913 (CC0).",
-   "source": "066f19bf4af2",
-   "nameSource": "5300ab73a60e"
+   "description": "라장조 관현악 서곡에서 목관악기와 금관악기, 현악기와 팀파니가 빠르게 내달린다. 밝은 이분의 이박자 리듬이 게임 예고편이나 애니메이션의 도입부에 활기를 더한다.",
+   "source": "0385ff42e8e0"
   },
   "classical-gounod-ave-maria": {
-   "name": "아베 마리아 (명상곡)",
-   "description": "아베 마리아 (바흐의 첫 번째 전주곡에 의한 명상곡). 성악과 피아노; 원본 악장/곡 전체; 마디 순번은 총 41마디 중 1–41; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 4809685; Ave Maria; 원본 아카이브 mxl/17/49/QmZVhfXtqtjgk9W4G6R83wRyycvtZcGuLi5oo8S83iEfV3.mxl; 원본 총 41마디 중 순번 1–41 (CC0).",
-   "source": "89723998d49a",
-   "nameSource": "691151ffdd3e"
+   "name": "아베 마리아 (Méditation)",
+   "description": "첼로와 피아노가 바흐의 첫 번째 전주곡을 바탕으로 한 구노의 명상곡을 들려준다. 느긋한 박자와 따뜻한 사장조의 울림이 조용한 모임이나 안내에 따라 하는 명상에 어울린다.",
+   "source": "dfe2d493553e"
   },
   "classical-grieg-anitra": {
-   "name": "아니트라의 춤 — 페르 귄트 모음곡 1번 Op. 46, 3곡",
-   "description": "페르 귄트 모음곡 1번 Op. 46 — 3곡 아니트라의 춤. 관현악; anitrasdance.mid. 출처: Kunkel Brothers 1891, 1893, Best National Music Co. 188?; Mutopia Mutopia-2014/02/25-281; 현악 앙상블: 바이올린, 비올라, 첼로, 더블베이스, 트라이앵글; MIDI 파일 anitrasdance.mid; 변환: 악보의 각 음악 표현식 앞에 \\unfoldRepeats 추가; 원본 음표 텍스트는 변경하지 않음 (퍼블릭 도메인).",
-   "source": "9bea3bc28e5c",
-   "nameSource": "704d142ddde6"
+   "name": "아니트라의 춤 — 페르 귄트 모음곡 1번, 작품 46, 제3곡",
+   "description": "현악기와 벨이 3/4박자의 가단조 무곡에 가볍고 빠른 발걸음을 더한다. 활력과 사색이 공존해 애니메이션이나 게임 장면에 어울린다.",
+   "source": "737e1f08cca0"
   },
   "classical-grieg-arietta": {
-   "name": "아리에타 — 서정 소곡집 Op. 12 No. 1",
-   "description": "서정 소곡집 Op. 12 No. 1 아리에타. 피아노; 원본 악장/곡 전체; 마디 순번은 총 23마디 중 1–23; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5595942; Arietta from Lyric Pieces. Op. 12 No. 1 by Edvard Grieg; 원본 아카이브 mxl/0/42/QmasAcd9tbsewBQFVVbZNZGg35JCV94UF42JFrqCNngLdM.mxl; 원본 총 23마디 중 순번 1–23 (CC0).",
-   "source": "75951aff8561",
-   "nameSource": "d178d31d7727"
+   "name": "아리에타 — 서정 소곡집, 작품 12의 1",
+   "description": "피아노 독주를 위한 내림마장조 아리에타가 편안한 두 박자를 타고 흐른다. 삼십 초도 채 되지 않아 슬라이드쇼에 밝은 마침표를 찍는다.",
+   "source": "1cdc9e56d906"
   },
   "classical-grieg-ases-death": {
-   "name": "오제의 죽음 — 페르 귄트 모음곡 1번 Op. 46, 2곡",
-   "description": "페르 귄트 모음곡 1번 Op. 46 — 2곡 오제의 죽음. 현악; aasesdeath.mid. 출처: Kunkel Brothers 1891; Mutopia Mutopia-2014/03/24-247; 현악 4중주: 바이올린, 비올라, 첼로, 더블베이스; MIDI 파일 aasesdeath.mid (퍼블릭 도메인).",
-   "source": "1a0b66df3dee",
-   "nameSource": "b26d61096da3"
+   "name": "오제의 죽음 — 페르 귄트 모음곡 1번, 작품 46, 제2곡",
+   "description": "나단조로 된 이 모음곡의 한 대목에서 바이올린, 비올라, 첼로와 콘트라베이스가 느린 속도로 나아간다. 침울한 분위기가 사색적인 장면이나 동영상의 끝에 어울린다.",
+   "source": "bd9fc7ed90ae"
   },
   "classical-grieg-butterfly": {
-   "name": "나비 — 서정 소곡집 Op. 43 No. 1",
-   "description": "서정 소곡집 Op. 43 — 1번 나비. 피아노; 1번 나비. 출처: PDMX 개별 악보 5194291 (CC0).",
-   "source": "85c3d7a4f631",
-   "nameSource": "984d1c63bd15"
+   "name": "나비 — 서정 소곡집, 작품 43의 1",
+   "description": "그리그의 가장조 피아노 소품이 나비처럼 가볍게 빠른 속도로 날아간다. 밝은 에너지가 어린이 게임이나 짧은 애니메이션 장면에 어울린다.",
+   "source": "e05f7a428041"
   },
   "classical-grieg-morning": {
-   "name": "아침의 기분 — 페르 귄트 모음곡 1번 Op. 46, 1곡",
-   "description": "페르 귄트 모음곡 1번 Op. 46 — 1곡 아침의 기분 — 피아노판 (에드바르 그리그, G. Schirmer, 판번호 14300, 1900 / 저작권 1899; 편집 Louis Oesterle, 1932년 사망). 관현악; 준비된 인코딩 전체를 바이트 변경 없이 사용; 음표·쉼표·반복·템포·기호를 수정하지 않음. 출처: Noctave CC0 인코딩; 피아노판 (Edvard Grieg, G. Schirmer, 판번호 14300, 1900 / 저작권 1899; Louis Oesterle 편집(1932년 사망)) (CC0).",
-   "source": "a85cd72ed65d",
-   "nameSource": "cbd12fb542de"
+   "name": "아침의 기분 — 페르 귄트 모음곡 1번, 작품 46, 제1곡",
+   "description": "관현악 모음곡의 첫 곡을 피아노 독주로 들려주며 6/8박자가 부드럽게 일렁인다. 밝은 마장조의 분위기가 브이로그나 애니메이션의 첫 장면에 어울린다.",
+   "source": "931d55d6d218"
   },
   "classical-grieg-mountain-king": {
-   "name": "산왕의 궁전에서 — 페르 귄트 모음곡 1번 Op. 46, 4곡",
-   "description": "페르 귄트 모음곡 1번 Op. 46 — 4곡 산왕의 궁전에서 — 피아노판 (에드바르 그리그, 작곡가 피아노판, Peters 1888; University Society 재판 1918, 1888). 관현악; 작곡가 피아노판의 업스트림 MIDI 전체; 원본 LilyPond와 MIDI를 변경 없이 유지하고 음표·반복·템포를 수정하지 않음. 출처: 피아노판 (Edvard Grieg, 작곡가 피아노판, Peters 1888; University Society 재판 1918, 1888); Mutopia1888, Public Domain; The University Society 1918, 출처 IMSLP00581; 작곡가 피아노판 (퍼블릭 도메인).",
-   "source": "09ffeee50bba",
-   "nameSource": "47bb285c61cd"
+   "name": "산왕의 궁전에서 — 페르 귄트 모음곡 1번, 작품 46, 제4곡",
+   "description": "그리그는 페르 귄트의 첫 번째 모음곡 중 넷째 곡을 피아노 독주로 옮겼다. 힘차게 몰아가는 경쾌한 네 박자와 나단조의 어두운 음색이 게임 장면이나 예고편에 어울린다.",
+   "source": "9163715c5006"
   },
   "classical-grieg-wedding-troldhaugen": {
-   "name": "트롤하우겐의 결혼식 날 — 서정 소곡집 Op. 65 No. 6",
-   "description": "서정 소곡집 Op. 65 No. 6 트롤하우겐의 결혼식 날. 피아노; 원본 MIDI 전체, 원래 피아노 편성; Schirmer 1903년판, Oesterle는 1932년 사망; 음표와 반복을 수동으로 변경하지 않음. 출처: Schirmer, 1903; Mutopia Mutopia-2006/06/17-781; 피아노; Louis Oesterle (1854–1932) (퍼블릭 도메인).",
-   "source": "e594eb3d0dff",
-   "nameSource": "704a5e05a02f"
+   "name": "트롤하우겐의 결혼식 날 — 서정 소곡집, 작품 65의 6",
+   "description": "그리그의 서정 소곡집에 실린 활기찬 피아노곡으로, 밝은 라장조 음색에 네 박자 리듬이 탄력 있게 튀어 오른다. 축제 같은 분위기가 결혼식 슬라이드쇼나 피로연에 어울린다.",
+   "source": "f72a2fca4a24"
   },
   "classical-gruber-silent-night": {
    "name": "고요한 밤 거룩한 밤",
-   "description": "고요한 밤 거룩한 밤. 성악과 기타; 개별 곡 전곡. 출처: http://www.mutopiaproject.org/ftp/GruberFX/altenoten.jpg; Mutopia Mutopia-2013/01/06-81; 성악(SA)과 기타; 변환: 악보의 각 음악 표현식 앞에 \\unfoldRepeats 추가; 원본 음표 텍스트는 변경하지 않음 (퍼블릭 도메인).",
-   "source": "62b795ff2249",
-   "nameSource": "6fcc95f2a85f"
+   "description": "합창과 나일론 스트링 기타가 전통 노래에 부드럽게 흔들리는 6/8박자를 더한다. 26초 길이여서 동영상의 마지막 몇 장면을 받쳐 주기에 알맞다.",
+   "source": "aabd4b77c176"
   },
   "classical-handel-hallelujah": {
-   "name": "할렐루야 — 메시아 HWV 56",
-   "description": "메시아 HWV 56 — 할렐루야. 합창과 관현악; 할렐루야 합창 전체, ZIP 내부의 combined-score.mid를 변경 없이 사용; 원본 combined-score.ly에는 선택 사항인 클라리넷·트롬본 학습용 편곡이 포함되지 않음. 출처: Mutopia459,2015-01-17, combined-score.mid; 원래의 혼성 4부(SATB) 합창과 관현악; 입력자가 원본 판본을 명시하지 않음 (퍼블릭 도메인).",
-   "source": "5adb71587654",
-   "nameSource": "dfff45df3d99"
+   "name": "할렐루야 합창 — 메시아, HWV 56",
+   "description": "합창과 현악기, 트럼펫과 팀파니가 메시아의 라장조 합창곡에 밝고 풍성한 울림을 더한다. 경쾌한 네 박자가 축하 행사나 동영상의 피날레에 어울린다.",
+   "source": "81097a4d882c"
   },
   "classical-handel-largo": {
-   "name": "그리운 나무 그늘이여 — 세르세 HWV 40",
-   "description": "세르세 HWV 40 — 그리운 나무 그늘이여. 성악, 현악과 통주저음; 원본 악장/곡 전체; 마디 순번은 총 52마디 중 1–52; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 2002091; Aria Ombra mai fu from HWV 40 Xerxes by G. F. Handel; 원본 아카이브 mxl/16/31/QmYmr8jte3jnVBmH9si9HXGvnLYKJHfdzgmbqHRc6DKsdA.mxl; 원본 총 52마디 중 순번 1–52 (CC0).",
-   "source": "27398201513b",
-   "nameSource": "9b3514288197"
+   "name": "그리운 나무 그늘이여 — 세르세, HWV 40",
+   "description": "세르세의 바장조 아리아에서 합창과 현악기가 느긋한 세 박자로 나아간다. 공부나 명상을 위한 차분한 배경 음악이 되어 준다.",
+   "source": "ec765a3d9b74"
   },
   "classical-handel-sarabande": {
-   "name": "사라방드 — 건반 모음곡 라단조 HWV 437",
-   "description": "건반 모음곡 D단조 HWV 437 — 사라방드. 하프시코드; 원본 악장/곡 전체; 마디 순번은 총 48마디 중 1–48; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 94144; SARABAND - Georg Friedrich Händel; 원본 아카이브 mxl/5/10/QmfAAF8YAg35iLTwv88Z81QDJd8J7D5KX6fSeGFHhqCfS7.mxl; 원본 총 48마디 중 순번 1–48 (CC0).",
-   "source": "50852610cef7",
-   "nameSource": "f1b4ece6ef82"
+   "name": "사라방드 — 건반 모음곡 라단조, HWV 437",
+   "description": "하프시코드 독주가 유려한 세 박자 리듬으로 라단조 사라방드를 이끈다. 사색적인 분위기가 조용한 게임 장면이나 오랫동안 공부할 때 어울린다.",
+   "source": "20d04f9aeed9"
   },
   "classical-handel-zadok": {
-   "name": "제사장 사독 HWV 258",
-   "description": "제사장 사독 HWV 258. 합창과 관현악; 앤섬 전곡. 출처: PDMX 개별 악보 1248731 (CC0).",
-   "source": "c30908679ba4",
-   "nameSource": "0d9796b1f9ca"
+   "name": "제사장 사독, HWV 258",
+   "description": "합창과 관현악을 위한 유려한 라장조 찬가로, 트럼펫과 팀파니가 밝은 합창 소리에 무게를 더한다. 행사의 개막이나 동영상 인트로에 어울린다.",
+   "source": "bee687527ed7"
   },
   "classical-haydn-emperor-2": {
-   "name": "황제 4중주 — 현악 4중주 Op. 76 No. 3, 2악장",
-   "description": "현악 4중주 황제 Op. 76 No. 3 — 2악장. 현악 4중주; 원본 총 531마디 중 순번 129–237; 수록한 마디 XML이 변경되지 않았음을 확인. 출처: OpenScore StringQuartets; scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III77,_Op.76_No.3/sq20428156.mxl; 원본 총 531마디 중 순번 129–237 (CC0).",
-   "source": "97feb0065d85",
-   "nameSource": "d2c40d9d1c0e"
+   "name": "황제 4중주 — 현악 4중주, 작품 76의 3, 2악장",
+   "description": "하이든의 황제 사중주 중 둘째 악장은 밝은 사장조의 울림에 편안한 두 박자 리듬을 더한다. 유려하게 흐르는 현악기 소리가 슬라이드쇼나 공부할 때 자연스럽게 어우러진다.",
+   "source": "4fd9b322194b"
   },
   "classical-holst-jupiter": {
-   "name": "목성 — 행성 Op. 32, 4곡",
-   "description": "행성 Op. 32 — 4곡 목성. 관현악; 원본 악장/곡 전체; 마디 순번은 총 409마디 중 1–409; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 4837348; ã Gustav Holst - Planets ã 4. Jupiter l The Bringer of Jollity; 원본 아카이브 mxl/4/7/Qme8PzsdjKy1dharMNWMK6pf95g6obt4UNd7TA6GSUhZFC.mxl; 원본 총 409마디 중 순번 1–409 (CC0).",
-   "source": "74b7afa1600a",
-   "nameSource": "a6395bd2ea59"
+   "name": "목성 — 행성, 작품 32, 제4곡",
+   "description": "행성의 넷째 곡에서는 금관악기와 현악기, 하프, 글로켄슈필이 관현악의 소리를 풍성하게 채운다. 밝은 다장조 음색과 경쾌한 속도가 예고편이나 게임에 활기를 더한다.",
+   "source": "61611ae17cea"
   },
   "classical-johnson-dill-pickles": {
-   "name": "Dill Pickles Rag",
-   "description": "Dill Pickles Rag. 피아노; 피아노 래그 원곡 전곡. 출처: PDMX 개별 악보 20932 (CC0).",
-   "source": "221a6efd7db0",
-   "nameSource": "1cc80d9c9136"
+   "name": "딜 피클스 래그",
+   "description": "이 분 길이의 피아노 독주 래그로, 명랑한 사장조 음색에 두 박자 리듬이 경쾌하게 일렁인다. 편안하게 통통 튀는 리듬이 어린이 애니메이션이나 익살스러운 게임에 어울린다.",
+   "source": "4b50388cd5cb"
   },
   "classical-joplin-easy-winners": {
    "name": "이지 위너스",
-   "description": "이지 위너스. 피아노; 피아노 래그 원곡 전곡. 출처: 초판의 복제판; Mutopia-2013/01/08-352; 피아노 (퍼블릭 도메인).",
-   "source": "01eb29d31f52",
-   "nameSource": "bedc428bc209"
+   "description": "피아노 독주 래그가 내림가장조의 편안한 두 박자를 타고 여유롭게 흘러간다. 브이로그나 공부할 때 명랑한 배경 음악이 되어 준다.",
+   "source": "95f2caa84e8b"
   },
   "classical-joplin-elite": {
-   "name": "엘리트 싱커페이션",
-   "description": "엘리트 싱커페이션. 피아노; 피아노 래그 원곡 전곡. 출처: John Stark & Son; Mutopia-2008/09/19-1540; 피아노 (퍼블릭 도메인).",
-   "source": "4a13065c4f60",
-   "nameSource": "4096622b1f1c"
+   "name": "엘리트 싱커페이션스",
+   "description": "바장조 피아노 래그가 느긋하게 흐르는 가운데 당김음이 리듬에 가벼운 탄력을 더한다. 편안한 브이로그나 명랑한 배경 음악이 필요한 광고에 어울린다.",
+   "source": "1cf7ba330c01"
   },
   "classical-joplin-entertainer": {
    "name": "엔터테이너",
-   "description": "엔터테이너. 피아노; 원본 악장/곡 전체; 마디 순번은 총 92마디 중 1–92; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 1341366; The Entertainer; 원본 아카이브 mxl/5/27/QmfJ9kKExnxAoh69DMVttznStQaR5HRBAtqSocxW6u9ncx.mxl; 원본 총 92마디 중 순번 1–92 (퍼블릭 도메인).",
-   "source": "45e91d78092e",
-   "nameSource": "82c5acd2e98e"
+   "description": "다장조 피아노 독주곡이 일렁이는 두 박자 리듬으로 편안하게 흘러간다. 밝은 분위기가 어린이 동영상과 애니메이션에 어울린다.",
+   "source": "ec4d1cfc8fb5"
   },
   "classical-joplin-maple-leaf": {
-   "name": "단풍잎 래그",
-   "description": "단풍잎 래그. 피아노; 원본 악장/곡 전체; 마디 순번은 총 85마디 중 1–85; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 145724; Maple Leaf Rag (Scott Joplin); 원본 아카이브 mxl/8/25/QmQivFenf7PzC4UiXgYbzx3G11yvQaCXWeuwvTDMMpr6Nk.mxl; 원본 총 85마디 중 순번 1–85 (퍼블릭 도메인).",
-   "source": "8a9ad23b05da",
-   "nameSource": "bffdabc0ae7b"
+   "name": "메이플 리프 래그",
+   "description": "피아노 독주를 위한 경쾌한 내림가장조 래그다. 밝게 튀어 오르는 두 박자 리듬이 빠르게 전개되는 애니메이션을 이끌거나 게임 장면에 활기를 더한다.",
+   "source": "df4306ff066f"
   },
   "classical-joplin-original": {
    "name": "오리지널 래그스",
-   "description": "오리지널 래그스. 피아노; 1899년 피아노 악보 전체. 출처: 미상; Mutopia-2013/01/08-345; 피아노 (퍼블릭 도메인).",
-   "source": "9927c9b62511",
-   "nameSource": "ccd20c650cf7"
+   "description": "여유로운 사장조 피아노 독주 래그로, 두 박자 리듬이 또렷하다. 햇살처럼 밝은 분위기가 브이로그의 내레이션을 받쳐 주거나 행사의 배경 음악으로 어울린다.",
+   "source": "b5addb8e8462"
   },
   "classical-joplin-peacherine": {
-   "name": "Peacherine Rag",
-   "description": "Peacherine Rag. 피아노; 피아노 래그 원곡 전곡. 출처: 초판(1901)의 복제판; Mutopia-2007/10/29-335; 피아노 (퍼블릭 도메인).",
-   "source": "0af0e81c27ca",
-   "nameSource": "b338ed8645d5"
+   "name": "피처린 래그",
+   "description": "내림마장조 피아노 래그가 분당 80박으로 여유롭게 일렁인다. 밝고 유려한 리듬이 가볍게 전개되는 애니메이션이나 게임에 어울린다.",
+   "source": "e525d95abf26"
   },
   "classical-joplin-pineapple": {
    "name": "파인애플 래그",
-   "description": "파인애플 래그. 피아노; 피아노 래그 원곡 전곡. 출처: PDMX 개별 악보 332671 (퍼블릭 도메인).",
-   "source": "d71b18a9ec57",
-   "nameSource": "ba260b3b6c0c"
+   "description": "피아노 독주를 위한 명랑한 내림나장조 래그로, 2/4박자가 고르게 통통 튄다. 삼 분이 채 안 되는 길이로 애니메이션이나 행사의 활기찬 배경 음악에 어울린다.",
+   "source": "cc350c255912"
   },
   "classical-joplin-solace": {
    "name": "솔러스",
-   "description": "솔러스. 피아노; 피아노 원곡 전곡. 출처: 자필 원고(1909); Mutopia-2015/01/25-482; 피아노 (퍼블릭 도메인).",
-   "source": "2d58e26583b2",
-   "nameSource": "08d839c22d62"
+   "description": "부드러운 두 박자 리듬이 흐르는 차분한 다장조 피아노 독주곡이다. 느긋한 속도와 밝은 음색 덕분에 팟캐스트의 말소리나 브이로그의 내레이션이 잘 들린다.",
+   "source": "23dacf6cfc82"
   },
   "classical-kuhlau-sonatina-20-1": {
-   "name": "소나티네 다장조 Op. 20 No. 1, 1악장",
-   "description": "소나티네 C장조 Op. 20 No. 1 — 1악장. 피아노; 1번 1악장 알레그로. 출처: PDMX 개별 악보 6091038 (CC0).",
-   "source": "af52d71541db",
-   "nameSource": "f9db03bd9827"
+   "name": "소나티네 다장조, 작품 20의 1, 1악장",
+   "description": "빠른 Allegro가 다장조 피아노 소나티네의 문을 연다. 밝은 음색과 에너지 넘치는 네 박자가 어린이 게임이나 빠르게 전개되는 애니메이션에 어울린다.",
+   "source": "e1894a06c766"
   },
   "classical-liliuokalani-aloha": {
    "name": "알로하 오에",
-   "description": "알로하 오에. 성악과 피아노; 옛 가곡 악보 전체. 출처: scores/Liliuokalani,_Queen_of_the_Hawaiian_Islands/_/Aloha_Oe/lc6650166.mxl (CC0).",
-   "source": "fae40245a29e",
-   "nameSource": "ec629bcfbb85"
+   "description": "합창과 피아노로 들려주는 유려한 내림가장조 노래다. 밝은 음색과 편안한 흐름이 마무리 슬라이드나 일 분가량의 동영상 아웃트로에 어울린다.",
+   "source": "b5e3a5ae309b"
   },
   "classical-liszt-hungarian-rhapsody-2": {
-   "name": "헝가리 광시곡 2번 S. 244/2",
-   "description": "헝가리 광시곡 2번 S. 244/2. 피아노; 원본 악장/곡 전체; 마디 순번은 총 463마디 중 1–463; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 2577171; Liszt- Hungarian Rhapsody No. 2; 원본 아카이브 mxl/6/51/QmNW7Bo6DVVF1HUYxRJsnFD2zbE71p6fCaE4ZqhZgkSYP8.mxl; 원본 총 463마디 중 순번 1–463 (퍼블릭 도메인).",
-   "source": "c80804969cb6",
-   "nameSource": "5298b70c46f6"
+   "name": "헝가리 광시곡 2번, S. 244/2",
+   "description": "피아노 독주를 위한 올림다단조 광시곡에 사색적인 분위기와 힘차게 나아가는 두 박자 리듬이 어우러진다. 긴 게임 장면이나 애니메이션에 활력을 더한다.",
+   "source": "b1dc0330e0e7"
   },
   "classical-liszt-la-campanella": {
-   "name": "라 캄파넬라 — 파가니니 대연습곡 S. 141, 3번",
-   "description": "파가니니 대연습곡 S. 141 — 3번 라 캄파넬라. 피아노; 원본 악장/곡 전체; 마디 순번은 총 144마디 중 1–144; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 6225893; Franz Liszt: Grandes études de Paganini No.3 in G-sharp minor La Campanella; 원본 아카이브 mxl/7/7/QmP8Ko6ikJcRsyjuZbf9pVsMFUktLng8vZ5VuBijCgUEUf.mxl; 원본 총 144마디 중 순번 1–144 (CC0).",
-   "source": "dd8f1db83805",
-   "nameSource": "2a5d4e522c73"
+   "name": "라 캄파넬라 — 파가니니 대연습곡, S. 141, 제3곡",
+   "description": "리스트의 파가니니 대연습곡 중 셋째 곡으로, 피아노 독주가 유려하게 흐른다. 일렁이는 6/8박자와 사색적인 올림사단조의 분위기가 애니메이션이나 조용한 게임 장면에 어울린다.",
+   "source": "ff186061d637"
   },
   "classical-liszt-liebestraum-3": {
-   "name": "사랑의 꿈 3번 S. 541",
-   "description": "사랑의 꿈 S. 541 — 3번. 피아노; 원본 악장/곡 전체; 마디 순번은 총 88마디 중 1–88; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 1578986; Liebesträume No. 3; 원본 아카이브 mxl/0/10/QmaAG3NLLT2ifXM5xTxJDTZYrzF7ZMUnxkuUikVLLb6VyR.mxl; 원본 총 88마디 중 순번 1–88 (CC0).",
-   "source": "788261e46efd",
-   "nameSource": "a08def5bca56"
+   "name": "사랑의 꿈 3번, S. 541",
+   "description": "리스트의 사랑의 꿈 중 셋째 곡은 내림가장조로 쓴 낭만주의 시대의 피아노 독주곡이다. 밝은 음색과 크게 너울대는 6/4박자가 행사나 슬라이드쇼에 활기를 더한다.",
+   "source": "434d010e289e"
   },
   "classical-macdowell-wild-rose": {
-   "name": "들장미에게 — 숲속의 정경 Op. 51, 1곡",
-   "description": "숲속의 정경 Op. 51 — 1곡 들장미에게. 피아노; 1곡 들장미에게. 출처: PDMX 개별 악보 5876486 (CC0).",
-   "source": "727aefc309c9",
-   "nameSource": "c831cf3cd98a"
+   "name": "들장미에게 — 숲속의 정경, 작품 51, 제1곡",
+   "description": "맥도웰의 “숲속의 정경”은 짧은 가장조 피아노 소품으로 시작한다. 부드럽게 흐르는 두 박자가 명상이나 슬라이드쇼에 밝은 배경 음악을 더한다.",
+   "source": "ec62545d7940"
   },
   "classical-mason-joy-world": {
    "name": "기쁘다 구주 오셨네 (ANTIOCH)",
-   "description": "기쁘다 구주 오셨네 (ANTIOCH, 로웰 메이슨 1836). 성악; 개별 곡 전곡. 출처: www.cyberhymnal.org; Mutopia Mutopia-2008/01/13-1223; 성악(SATB) (퍼블릭 도메인).",
-   "source": "edeafabd4e01",
-   "nameSource": "bf38e6a5e46a"
+   "description": "안디옥 선율을 무반주 사부 합창으로 짧게 들려준다. 밝은 라장조의 울림과 차분한 속도가 행사나 어린이 동영상의 도입부에 어울린다.",
+   "source": "628ba47cfaf3"
   },
   "classical-mendelssohn-italian": {
-   "name": "이탈리아 교향곡 — 교향곡 4번 Op. 90, 1악장",
-   "description": "교향곡 4번 이탈리아 Op. 90 — 1악장 — 피아노판 (Julius Rietz, C. F. Peters 판번호 6042, 약 1875년). 관현악; 1악장 알레그로 비바체. 출처: 피아노판 (Julius Rietz, C. F. Peters 판번호 6042, 약 1875); PDMX 3023201; 1악장 전체, 586마디 (CC0).",
-   "source": "71ae6c16d47e",
-   "nameSource": "f2f2b4c590cc"
+   "name": "이탈리아 교향곡 — 교향곡 4번, 작품 90, 1악장",
+   "description": "멘델스존의 이탈리아 교향곡 첫 악장인 알레그로 비바체를 피아노 독주로 들려준다. 빠르게 일렁이는 6/8박자와 밝은 가장조 음색이 동영상이나 게임의 긴 장면을 이끌어 간다.",
+   "source": "1363142de36a"
   },
   "classical-mendelssohn-venetian-gondola": {
-   "name": "베네치아의 뱃노래 — 무언가 Op. 19b No. 6",
-   "description": "무언가 Op. 19b — 6번 베네치아의 뱃노래. 피아노; 6번 안단테 소스테누토. 출처: PDMX 개별 악보 5367027 (CC0).",
-   "source": "23ee146bee54",
-   "nameSource": "f0b31d423193"
+   "name": "베네치아의 뱃노래 — 무언가, 작품 19b의 6",
+   "description": "가사 없는 곤돌라의 뱃노래가 피아노 독주로 6/8박자를 타고 부드럽게 흔들린다. 사색적으로 일렁이는 사단조 선율이 동영상의 조용한 대목이나 공부할 때 어울린다.",
+   "source": "d8a835b31388"
   },
   "classical-mendelssohn-wedding-march": {
-   "name": "결혼 행진곡 — 한여름 밤의 꿈 Op. 61",
-   "description": "한여름 밤의 꿈 Op. 61 — 결혼 행진곡 — 피아노판 (펠릭스 멘델스존, Breitkopf & Härtel, 판번호 6819/7253, 작곡가 피아노판의 약 1850년 재판). 관현악; 준비된 인코딩 전체를 바이트 변경 없이 사용; 음표·쉼표·반복·템포·기호를 수정하지 않음. 출처: Noctave CC0 인코딩; 피아노판 (Felix Mendelssohn, Breitkopf & Härtel, 판번호 6819/7253, 작곡가 피아노판의 약 1850년 재판) (CC0).",
-   "source": "6001e031b553",
-   "nameSource": "94a9df59a493"
+   "name": "결혼 행진곡 — 한여름 밤의 꿈, 작품 61",
+   "description": "관현악을 위한 결혼 행진곡을 피아노로 들려주며, 밝은 다장조의 울림과 고른 발걸음 같은 리듬이 결혼식 행렬이나 예식의 마무리에 어울린다.",
+   "source": "4dff76592a5d"
   },
   "classical-monk-abide": {
    "name": "때 저물어서 날이 어두니 (EVENTIDE)",
-   "description": "때 저물어서 날이 어두니 (EVENTIDE). 혼성 4부(SATB)와 오르간; 찬송가 원곡 선율 전체. 출처: PDMX 5415813; 1861년의 E♭장조 혼성 4부(SATB) 찬송가 원곡 전체, 마지막에 인코딩된 빈 마디 포함 (CC0).",
-   "source": "56ccaedb4106",
-   "nameSource": "5691c1789d93"
+   "description": "사부 합창으로 들려주는 짧은 내림마장조 찬송가 선율이다. 밝고 고른 흐름이 행사나 동영상을 부드럽게 마무리해 준다.",
+   "source": "0158d338acb0"
   },
   "classical-mozart-alla-turca-variations": {
-   "name": "피아노 소나타 11번 K. 331, 1악장 안단테 그라치오소와 변주",
-   "description": "피아노 소나타 11번 K. 331 — 1악장 안단테 그라치오소와 변주. 피아노; 1악장 안단테 그라치오소와 변주. 출처: Mutopia 614–620, 주제와 6개 변주 전체; Breitkopf & Härtel Leipzig; 출판된 K.331의 원래 1악장 (퍼블릭 도메인).",
-   "source": "4e55a2f39ae3",
-   "nameSource": "08a88f6ebfa3"
+   "name": "피아노 소나타 11번, K. 331, 1악장 Andante grazioso와 변주",
+   "description": "소나타의 첫 악장에서 우아한 가장조 피아노 주제가 여섯 가지 변주로 펼쳐진다. 부드럽게 일렁이는 6/8박자가 공부할 때나 슬라이드에 느긋한 배경 음악을 더한다.",
+   "source": "4fa3ec7c3954"
   },
   "classical-mozart-ave-verum": {
-   "name": "아베 베룸 코르푸스 K. 618",
-   "description": "아베 베룸 코르푸스 K. 618. 합창, 현악과 오르간; 원본 악장/곡 전체; 마디 순번은 총 46마디 중 1–46; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 3313146; Mozart: Ave Verum Corpus K. 618; 원본 아카이브 mxl/2/43/QmcSozJ8xenR5xdnLbxbxi5FZvxr5EWLG7KK8R5XJGbHGH.mxl; 원본 총 46마디 중 순번 1–46 (CC0).",
-   "source": "7e9b5e8d9b52",
-   "nameSource": "905b671ddfea"
+   "name": "아베 베룸 코르푸스, K. 618",
+   "description": "라장조 합창곡에서 합창과 현악기, 오르간이 편안한 속도로 함께 나아간다. 밝고 유려한 울림이 명상이나 행사 중 사색에 잠기는 순간에 어울린다.",
+   "source": "6f230253abb5"
   },
   "classical-mozart-clarinet-concerto-2": {
-   "name": "클라리넷 협주곡 K. 622, 2악장 아다지오",
-   "description": "클라리넷 협주곡 K. 622 — 2악장 아다지오. 클라리넷과 관현악; 원본 악장/곡 전체; 마디 순번은 총 98마디 중 1–98; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5486316; Clarinet Concerto in A major K.622 - II. Adagio; 원본 아카이브 mxl/1/47/QmbUn1kSCXgwKEBqk8w4AjF6X1yUnNfzzLEedyvE4HAGUN.mxl; 원본 총 98마디 중 순번 1–98 (CC0).",
-   "source": "1ad6ac3b3f3f",
-   "nameSource": "857500df1b0b"
+   "name": "클라리넷 협주곡, K. 622, 2악장 Adagio",
+   "description": "라장조 협주곡 악장에서 독주 클라리넷이 느린 세 박자 위로 여유롭게 노래한다. 플루트, 호른, 현악기가 차분한 소리를 풍성하게 채워 명상이나 슬라이드에 어울린다.",
+   "source": "451ee2d8c1d7"
   },
   "classical-mozart-clarinet-quintet": {
-   "name": "클라리넷 5중주 K. 581, 1악장 알레그로",
-   "description": "클라리넷 5중주 K. 581 — 1악장 알레그로. 클라리넷, 바이올린 2대, 비올라와 첼로; 1악장 알레그로. 출처: Breitkopf und Härtel (1883); Mutopia-2008/06/09-337; 클라리넷, 바이올린 2대, 비올라, 첼로 (퍼블릭 도메인).",
-   "source": "f895bd9575a9",
-   "nameSource": "f24a3d46bdc5"
+   "name": "클라리넷 5중주, K. 581, 1악장 Allegro",
+   "description": "오중주의 첫 악장 Allegro에서 클라리넷이 바이올린 두 대, 비올라, 첼로와 어우러진다. 경쾌한 속도와 밝은 가장조 음색이 게임이나 모임에 활기를 더한다.",
+   "source": "3209a4c670c4"
   },
   "classical-mozart-eine-kleine-1": {
-   "name": "아이네 클라이네 나흐트무지크 K. 525, 1악장",
-   "description": "아이네 클라이네 나흐트무지크 K. 525 — 1악장. 현악; 개별 곡 전곡. 출처: http://www.imslp.org/; Mutopia Mutopia-2007/01/01-900; 현악 4중주: 바이올린, 비올라, 첼로 또는 더블베이스 (퍼블릭 도메인).",
-   "source": "33e99c606a52",
-   "nameSource": "79084c922ee7"
+   "name": "아이네 클라이네 나흐트무지크, K. 525, 1악장",
+   "description": "밝은 사장조의 첫 악장에서 바이올린 두 대와 비올라, 첼로가 경쾌한 리듬을 이끈다. 이 현악 사중주의 활기찬 소리가 행사나 애니메이션 동영상의 도입부에 어울린다.",
+   "source": "316e32a625ec"
   },
   "classical-mozart-eine-kleine-2": {
-   "name": "아이네 클라이네 나흐트무지크 K. 525, 2악장 로망스",
-   "description": "아이네 클라이네 나흐트무지크 K. 525 — 2악장 로망스. 현악; MozartWA-KV525-mov-02.mid. 출처: Breitkopf & Härtel, 1883; Mutopia Mutopia-2018/08/04-2230; 관현악: 바이올린, 비올라, 첼로; MIDI 파일 MozartWA-KV525-mov-02.mid; 변환: 악보의 각 음악 표현식 앞에 \\unfoldRepeats 추가; 원본 음표 텍스트는 변경하지 않음 (퍼블릭 도메인).",
-   "source": "2e32d0418733",
-   "nameSource": "d67cc5bc1115"
+   "name": "아이네 클라이네 나흐트무지크, K. 525, 2악장 로망스",
+   "description": "바이올린들과 비올라, 첼로가 부드러운 다장조 로망스를 편안한 속도로 들려준다. 슬라이드쇼에 온기를 더하거나 공부할 때 조용한 배경 음악이 되어 준다.",
+   "source": "f6487c7c67e9"
   },
   "classical-mozart-figaro-overture": {
-   "name": "피가로의 결혼 서곡 K. 492",
-   "description": "피가로의 결혼 K. 492 — 서곡. 관현악; 서곡. 출처: PDMX 개별 악보 6288887 (CC0).",
-   "source": "7b929669af0b",
-   "nameSource": "291e1d9daf22"
+   "name": "피가로의 결혼 서곡, K. 492",
+   "description": "현악기와 목관악기, 금관악기와 팀파니가 밝은 라장조 서곡을 빠르게 내달린다. 빠른 박자 덕분에 애니메이션 장면이나 게임 인트로를 활기차게 시작할 수 있다.",
+   "source": "60e162762cd1"
   },
   "classical-mozart-k310": {
-   "name": "피아노 소나타 8번 K. 310, 1악장 알레그로 마에스토소",
-   "description": "피아노 소나타 8번 K. 310 — 1악장 알레그로 마에스토소. 피아노; 1악장 알레그로 마에스토소. 출처: PDMX 개별 악보 5979450 (CC0).",
-   "source": "831baf7b5972",
-   "nameSource": "92d50f055704"
+   "name": "피아노 소나타 8번, K. 310, 1악장 Allegro maestoso",
+   "description": "가단조 피아노 소나타는 위엄 있는 Allegro로 시작한다. 경쾌한 박자와 사색적인 분위기가 추진력과 진지한 음색이 필요한 예고편에 어울린다.",
+   "source": "c66eaddcae34"
   },
   "classical-mozart-k397": {
-   "name": "환상곡 D단조 K. 397",
-   "description": "환상곡 D단조 K. 397. 피아노; 개별 곡 전곡. 출처: 'Mozart Album: Zongorára' Budapest: Zeneműkiadó Vállalat, 1951; Mutopia Mutopia-2015/07/09-2034; 피아노; 변환: 악보의 각 음악 표현식 앞에 \\unfoldRepeats 추가; 원본 음표 텍스트는 변경하지 않음 (퍼블릭 도메인).",
-   "source": "9cc600e42a8e",
-   "nameSource": "8608d3066f5c"
+   "name": "환상곡 라단조, K. 397",
+   "description": "라단조 환상곡에서 피아노 독주가 여유로운 속도로 흐른다. 차분하고 사색적인 분위기가 공부할 때나 애니메이션의 조용한 장면에서 생각할 여유를 준다.",
+   "source": "ed525af33d92"
   },
   "classical-mozart-k545-1": {
-   "name": "쉬운 소나타 — 피아노 소나타 16번 K. 545, 1악장",
-   "description": "피아노 소나타 16번 K. 545 — 1악장. 피아노; 원본 악장/곡 전체; 마디 순번은 총 73마디 중 1–73; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 539; Mozart - Piano Sonata No. 16 - Allegro; 원본 아카이브 mxl/15/9/QmXaLndsVZvGL5n1saWern2cbW1Ze1kEKpeUofRBBmhT1D.mxl; 원본 총 73마디 중 순번 1–73 (CC0).",
-   "source": "0f139faa4cb4",
-   "nameSource": "7afcc6336350"
+   "name": "쉬운 소나타 — 피아노 소나타 16번, K. 545, 1악장",
+   "description": "이 피아노 소나타는 다장조로 경쾌하게 시작한다. 밝은 네 박자 리듬이 어린이 게임이나 장난기 어린 애니메이션 장면에 어울린다.",
+   "source": "f7950ffdf39d"
   },
   "classical-mozart-k545-andante": {
-   "name": "쉬운 소나타 — 피아노 소나타 16번 K. 545, 2악장 안단테",
-   "description": "피아노 소나타 16번 K. 545 — 2악장 안단테. 피아노; 2악장 안단테. 출처: PDMX 개별 악보 5959617 (CC0).",
-   "source": "ba5595efb91d",
-   "nameSource": "e354c863d8a8"
+   "name": "쉬운 소나타 — 피아노 소나타 16번, K. 545, 2악장 Andante",
+   "description": "피아노 소나타의 둘째 악장은 부드러운 사장조 Andante다. 천천히 일렁이는 세 박자가 팟캐스트 내레이션이나 슬라이드쇼를 편안하게 받쳐 준다.",
+   "source": "6c29d8c22e32"
   },
   "classical-mozart-magic-flute-queen": {
-   "name": "밤의 여왕 아리아 — 마술피리 K. 620",
-   "description": "마술피리 K. 620 — 지옥의 복수심은 내 마음에 끓어오르고. 소프라노와 관현악; MF14-ArieScore.mid. 출처: J. L. Peters 1875, C. F. Peters 18??, Lee & Walker 1870, North & Co. 1879; Mutopia Mutopia-2013/03/24-266; 관현악: 플루트, 바순, 호른, 바이올린, 비올라, 첼로, 더블베이스, 성악(소프라노); MIDI 파일 MF14-ArieScore.mid (퍼블릭 도메인).",
-   "source": "511ec74f70d0",
-   "nameSource": "b47532b7af6e"
+   "name": "밤의 여왕 아리아 — 마술피리, K. 620",
+   "description": "이 아리아의 편곡에서는 합창과 피아노가 목관악기, 현악기, 금관악기, 팀파니와 어우러진다. 힘차게 밀고 나가는 라단조의 네 박자가 예고편이나 게임 장면에 긴장감을 더한다.",
+   "source": "d6213a956186"
   },
   "classical-mozart-piano-concerto-21-2": {
-   "name": "엘비라 마디간 — 피아노 협주곡 21번 K. 467, 2악장 안단테",
-   "description": "피아노 협주곡 21번 K. 467 — 2악장 안단테. 피아노와 관현악; 원본 악장/곡 전체; 마디 순번은 총 104마디 중 1–104; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5173092; Mozart: Piano Concerto No. 21 in C Major K. 467 - II. Andante; 원본 아카이브 mxl/16/35/QmYoSb5q8XUyPXGaizifu1QRsVLToY1aCQV5gDrMUa99vw.mxl; 원본 총 104마디 중 순번 1–104 (CC0).",
-   "source": "474b01df62be",
-   "nameSource": "7e263a4103f3"
+   "name": "엘비라 마디간 — 피아노 협주곡 21번, K. 467, 2악장 Andante",
+   "description": "독주 피아노와 현악기, 플루트, 클라리넷, 호른이 협주곡의 바장조 Andante를 함께 들려준다. 차분한 속도와 밝은 음색이 슬라이드쇼나 행사 중 조용한 순간에 어울린다.",
+   "source": "67456593156f"
   },
   "classical-mozart-piano-concerto-23-2": {
-   "name": "피아노 협주곡 23번 K. 488, 2악장 아다지오",
-   "description": "피아노 협주곡 23번 K. 488 — 2악장 아다지오. 피아노와 관현악; MozartWA-KV488-midi-2-andante.mid. 출처: Wolfgang Amadeus Mozart's Werke; Breitkopf and Härtel, 1879; Mutopia Mutopia-2019/01/21-2229; 관현악: 플루트, 클라리넷, 바순, 호른, 피아노, 바이올린, 비올라, 첼로와 베이스; MIDI 파일 MozartWA-KV488-midi-2-andante.mid (퍼블릭 도메인).",
-   "source": "482e6ef7cca6",
-   "nameSource": "3bf8c05b666c"
+   "name": "피아노 협주곡 23번, K. 488, 2악장 Adagio",
+   "description": "느리게 일렁이는 6/8박자를 타고 피아노와 관현악이 협주곡의 올림바단조 Adagio를 이끌어 간다. 사색적인 분위기가 공부할 때나 동영상의 마지막 순간에 어울린다.",
+   "source": "8f6ecf545cf2"
   },
   "classical-mozart-requiem-lacrimosa": {
-   "name": "라크리모사 — 레퀴엠 K. 626",
-   "description": "레퀴엠 K. 626 — 라크리모사 (쥐스마이어 완성판). 합창과 관현악; 원본 악장/곡 전체; 마디 순번은 총 30마디 중 1–30; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 2918781; Requiem in D Minor K. 626 III. Sequentia: Lacrimosa By W. A. Mozart; 원본 아카이브 mxl/16/54/QmYyNzGvQ3GLKXeE3DBMyDYvPhotZHY8N6SBGTCW6UCiAY.mxl; 원본 총 30마디 중 순번 1–30 (퍼블릭 도메인).",
-   "source": "d61757e3460f",
-   "nameSource": "c9a60f556b5c"
+   "name": "라크리모사 — 레퀴엠, K. 626",
+   "description": "합창과 오르간, 관현악이 라단조 레퀴엠의 이 대목에 엄숙한 울림을 더한다. 느린 12/8박자가 행사 중 잠시 사색하는 시간이나 동영상의 마무리에 어울린다.",
+   "source": "f0eae2a4dd5f"
   },
   "classical-mozart-rondo-alla-turca": {
-   "name": "터키 행진곡 — 피아노 소나타 11번 K. 331, 3악장",
-   "description": "피아노 소나타 11번 K. 331 — 3악장 터키 행진곡. 피아노; 개별 곡 전곡. 출처: IMSLP; Mutopia Mutopia-2015/08/13-108; 피아노; 변환: 악보의 각 음악 표현식 앞에 \\unfoldRepeats 추가; 원본 음표 텍스트는 변경하지 않음 (퍼블릭 도메인).",
-   "source": "3eb1a52e6a3c",
-   "nameSource": "22ea0b0271ef"
+   "name": "터키 행진곡 — 피아노 소나타 11번, K. 331, 3악장",
+   "description": "되풀이되는 주제가 터키풍 가단조 피아노 론도의 틀을 이룬다. 느긋하고 고른 두 박자 리듬이 공부할 때나 게임의 조용한 대목에 어울린다.",
+   "source": "f6112a208cd0"
   },
   "classical-mozart-symphony-25": {
-   "name": "교향곡 25번 K. 183, 1악장 알레그로 콘 브리오",
-   "description": "교향곡 25번 K. 183 — 1악장 알레그로 콘 브리오. 관현악; 1악장 알레그로 콘 브리오. 출처: Breitkopf and Hartel (1880); Mutopia-2008/04/16-1380; 관현악: 오보에, 호른, 바이올린, 비올라, 첼로, 베이스 (퍼블릭 도메인).",
-   "source": "ce9ffa04c6ec",
-   "nameSource": "da6eacf0f79e"
+   "name": "교향곡 25번, K. 183, 1악장 Allegro con brio",
+   "description": "클라리넷과 호른, 현악기가 교향곡의 첫 악장에 사단조의 어두운 빛깔을 더한다. 생기 넘치는 Allegro가 게임 인트로나 예고편에 긴박감을 준다.",
+   "source": "19d20b42e2c0"
   },
   "classical-mozart-symphony-40-1": {
-   "name": "교향곡 40번 K. 550, 1악장",
-   "description": "교향곡 40번 K. 550 — 1악장. 관현악; 원본 악장/곡 전체; 마디 순번은 총 299마디 중 1–299; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 1898076; Mozart Symphony No. 40 - I - Allegro molto; 원본 아카이브 mxl/4/11/QmebfX6jV6E3r8pFKgNenTBxffNFJ6Z2Lriwy12MqfkK4A.mxl; 원본 총 299마디 중 순번 1–299 (CC0).",
-   "source": "d2d0ce6a7521",
-   "nameSource": "62c65f030e80"
+   "name": "교향곡 40번, K. 550, 1악장",
+   "description": "플루트, 클라리넷, 호른과 현악기를 위한 사단조 교향곡 악장이 빠른 두 박자를 타고 내달린다. 예고편이나 긴장감 도는 게임 장면에 가만있지 못하는 듯한 에너지를 더한다.",
+   "source": "137dfa91b800"
   },
   "classical-mozart-symphony-41-4": {
-   "name": "주피터 교향곡 — 교향곡 41번 K. 551, 4악장",
-   "description": "교향곡 41번 주피터 K. 551 — 4악장. 관현악; 원본 악장/곡 전체; 마디 순번은 총 925마디 중 502–925; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 4861738; Mozart Symphony No. 41 Jupiter; 원본 아카이브 mxl/16/25/QmYifrY2fp8q3ioxu2mnssCoLjrY9LtVCC4NtFWmFsPmM8.mxl; 원본 총 925마디 중 순번 502–925 (CC0).",
-   "source": "15895f85199b",
-   "nameSource": "535aaed52d9b"
+   "name": "주피터 교향곡 — 교향곡 41번, K. 551, 4악장",
+   "description": "교향곡의 피날레를 현악기와 목관악기, 금관악기와 팀파니에 합창을 더해 들려준다. 밝은 음색과 빠른 박자가 동영상이나 행사의 마무리 장면에 어울린다.",
+   "source": "0af32feae513"
   },
   "classical-mozart-twinkle-variations": {
    "name": "작은 별 변주곡 — K. 265",
-   "description": "작은 별 주제에 의한 12개의 변주곡 K. 265. 피아노; 원본 악장/곡 전체; 마디 순번은 총 325마디 중 1–325; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 6281151; Mozart's Twelve Variations on Ah vous dirai-je Maman K.265/300e; 원본 아카이브 mxl/17/49/QmZVQFm2Uk8r1SLDZSLrQwVBgKAjT1uEecBEu5JaiTS4G8.mxl; 원본 총 325마디 중 순번 1–325 (CC0).",
-   "source": "a542aded3c2c",
-   "nameSource": "54cc31291f01"
+   "description": "피아노가 작은 별의 선율을 열두 가지로 변주한다. 밝은 다장조 음색과 활기찬 두 박자가 어린이 게임이나 애니메이션에 장난스러운 느낌을 더한다.",
+   "source": "1ad9bbe456ae"
   },
   "classical-mussorgsky-great-gate": {
    "name": "키예프의 대문 — 전람회의 그림",
-   "description": "전람회의 그림 — 키예프의 대문 (피아노 원곡). 피아노; 원본 구간 전체; 마디 순번은 총 927마디 중 754–927; 수록한 음표 XML을 변경 없이 유지하고 구간 경계에만 상속 속성 복사. 출처: PDMX v9 / MuseScore 5952494; Pictures at an Exhibition; 아카이브 mxl/11/49/QmTV1L2x37h7VPCZNdqXCuAJq2ykz61ZxfpmnWUoWG8qLF.mxl; 원본 총 927마디 중 순번 754–927 (CC0).",
-   "source": "5b5af37c62ef",
-   "nameSource": "314392993783"
+   "description": "전람회의 그림의 원곡인 피아노 독주 피날레에서 힘찬 두 박자가 밝은 내림마장조의 발걸음을 이끈다. 마지막 슬라이드나 행사가 끝나는 순간에 어울린다.",
+   "source": "92fd7b853cd8"
   },
   "classical-mussorgsky-promenade": {
    "name": "프롬나드 — 전람회의 그림",
-   "description": "전람회의 그림 — 첫 프롬나드 (피아노 원곡). 피아노; 원본 악장/곡 전체; 마디 순번은 총 24마디 중 1–24; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5842273; Mussorgsky - Promenade; 원본 아카이브 mxl/4/46/QmeuSz4HZeVJRVVXDSX76KvuCgxJ7yh8qECmVmxtADpVwc.mxl; 원본 총 24마디 중 순번 1–24 (CC0).",
-   "source": "6492286c9934",
-   "nameSource": "7fb4fcc6f046"
+   "description": "한 마디에 다섯 박이 담겨 첫 곡 프롬나드가 걸음걸이 같은 속도로 나아간다. 내림나장조 피아노 독주의 밝은 음색이 동영상이나 슬라이드 발표의 도입부에 어울린다.",
+   "source": "d1a167e0d702"
   },
   "classical-offenbach-barcarolle": {
    "name": "뱃노래 — 호프만의 이야기",
-   "description": "호프만의 이야기 — 뱃노래 — 피아노판 (Renaud de Vilbac, Choudens, A.C.5163, 1881). 성악과 관현악; 준비된 인코딩 전체를 바이트 변경 없이 사용; 음표·쉼표·반복·템포·기호를 수정하지 않음. 출처: Noctave CC0 인코딩; 피아노판 (Renaud de Vilbac, Choudens, A.C.5163, 1881) (CC0).",
-   "source": "747d23be3e9e",
-   "nameSource": "a309560d53b8"
+   "description": "성악과 관현악을 위한 오펜바흐의 뱃노래가 피아노 독주로 6/8박자를 타고 부드럽게 흔들린다. 밝은 라장조 선율이 슬라이드나 공부를 위한 차분한 배경 음악이 되어 준다.",
+   "source": "4ea5ae40f742"
   },
   "classical-offenbach-can-can": {
-   "name": "캉캉 — 천국과 지옥, 지옥의 갤럽",
-   "description": "천국과 지옥 — 지옥의 갤럽 캉캉 — 피아노판 (편곡자 미상, 1862). 관현악; 준비된 116마디 인코딩 전체를 바이트 변경 없이 사용; 도입부·갤럽·캉캉 주제·옥타브 종결부 포함; 원본의 반복과 반복괄호를 모두 유지. 출처: Noctave CC0 인코딩; 피아노판 (편곡자 미상, 1862); Paris: Heugel et Cie, au Ménestrel, 판번호 H.3781, No.28, pp.80–83 (CC0).",
-   "source": "af2cf643d213",
-   "nameSource": "c2572a3102df"
+   "name": "캉캉 — 천국과 지옥, 지옥의 갤롭",
+   "description": "관현악 갤롭을 피아노로 들려주며 도입부에서 경쾌한 캉캉으로 넘어가 옥타브 음형으로 마무리한다. 밝고 힘차게 나아가는 두 박자가 게임과 애니메이션에 어울린다.",
+   "source": "64eaac835fb4"
   },
   "classical-okano-momiji": {
-   "name": "단풍 (Momiji)",
-   "description": "단풍. 제창; 1911년 창가의 원래 선율. 출처: Toshihiko Kawano, 2025, 오카노의 1911년 제창 선율을 사보한 CC0 악보; 원본 LilyPond 아카이브 유지; 원래 선율 변수를 선택해 가사 제외 (CC0).",
-   "source": "89d174d10bab",
-   "nameSource": "a7fb0e4f908d"
+   "name": "단풍 (모미지)",
+   "description": "일렉트릭 피아노가 바장조 창가의 선율을 이끈다. 밝고 유려한 음악이 어린이 애니메이션이나 짧은 슬라이드쇼에 어울린다.",
+   "source": "25a881fc811e"
   },
   "classical-pachelbel-canon": {
    "name": "캐논 라장조",
-   "description": "바이올린 3대와 반복 저음을 위한 라장조 캐논으로 하프시코드가 통주저음을 연주하며, CC0로 공개된 Bonds 판본과 퍼블릭 도메인인 Seiffert 판본을 바탕으로 하고 수정 사항은 베를린 소장 필사본과 대조했으며, 제1바이올린 성부는 피아노로 연주합니다.",
-   "source": "c4a4a9242608",
-   "nameSource": "d626fd46e709"
+   "description": "바로크 시대의 이 캐논에서는 피아노가 첫 번째 바이올린 파트를 맡고 바이올린, 첼로, 하프시코드가 함께한다. 반복되는 저음이 다정한 음악에 고른 박자를 더해 행사나 슬라이드에 어울린다.",
+   "source": "0a3ae9c431ed"
   },
   "classical-paganini-caprice-24": {
-   "name": "카프리스 24번 Op. 1",
-   "description": "24개의 카프리스 Op. 1 — 24번. 바이올린 독주; 원본 악장/곡 전체; 마디 순번은 총 158마디 중 1–158; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 92367; Caprice No. 24; 원본 아카이브 mxl/7/54/QmPyAUiofP2nrBNruBiLetYPkAPhvWhDkPQXw1gs54J3jf.mxl; 원본 총 158마디 중 순번 1–158 (퍼블릭 도메인).",
-   "source": "7966d885218f",
-   "nameSource": "79f588891e5b"
+   "name": "카프리스 24번, 작품 1",
+   "description": "가단조 카프리스에서 독주 바이올린이 빠른 속도를 이끈다. 빠른 두 박자가 게임이나 예고편에 활력을 더하고, 단조의 음색이 사색적인 느낌을 보탠다.",
+   "source": "1ec35389a2d9"
   },
   "classical-petzold-minuet-g": {
-   "name": "미뉴에트 사장조 BWV Anh. 114",
-   "description": "미뉴에트 G장조 BWV Anh. 114 (과거 바흐의 곡으로 알려짐). 건반악기; 개별 곡 전곡. 출처: Bach-Gesellschaft; Mutopia Mutopia-2017/01/19-75; 하프시코드, 피아노, 클라비코드 (퍼블릭 도메인).",
-   "source": "b98a0ee76d6d",
-   "nameSource": "f85d2caa11e0"
+   "name": "미뉴에트 사장조, BWV Anh. 114",
+   "description": "바로크 시대의 밝은 피아노 미뉴에트가 한 마디에 세 박씩 경쾌하게 흘러간다. 생동감 있는 사장조 춤 리듬이 어린이 동영상과 애니메이션에 어울린다.",
+   "source": "c0b364deee79"
   },
   "classical-petzold-minuet-gminor": {
-   "name": "미뉴에트 사단조 BWV Anh. 115",
-   "description": "미뉴에트 G단조 BWV Anh. 115 (과거 바흐의 곡으로 알려짐). 건반악기; 개별 곡 전곡. 출처: Bach-Gesellschaft; Mutopia Mutopia-2015/08/21-76; 하프시코드, 피아노, 클라비코드 (퍼블릭 도메인).",
-   "source": "518a813a2edf",
-   "nameSource": "8620bbf5001e"
+   "name": "미뉴에트 사단조, BWV Anh. 115",
+   "description": "피아노 미뉴에트가 3/4박자에 맞춰 빠른 춤걸음을 이어 간다. 사단조의 사색적인 분위기가 생각할 여유와 움직임이 함께 필요한 게임이나 동영상 장면에 어울린다.",
+   "source": "5d9116d3e1b3"
   },
   "classical-puccini-e-lucevan": {
    "name": "별은 빛나건만 — 토스카",
-   "description": "토스카 — 별은 빛나건만. 테너와 관현악; 원본 악장/곡 전체; 마디 순번은 총 33마디 중 1–33; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5934019; E lucevan le stelle (from Tosca); 원본 아카이브 mxl/12/34/QmUNffoAWtKUNdsqvufANfU6MmfYoUaqTdu33y6EY1QPCD.mxl; 원본 총 33마디 중 순번 1–33 (CC0).",
-   "source": "84a68382bc3a",
-   "nameSource": "a62abe8743c0"
+   "description": "토스카의 테너 아리아를 관현악으로 들려주며 하프와 현악기, 목관악기 등 여러 음색이 어우러진다. 느린 나단조 리듬이 동영상의 사색적인 마무리에 어울린다.",
+   "source": "1fc00eda60db"
   },
   "classical-puccini-nessun-dorma": {
    "name": "공주는 잠 못 이루고 — 투란도트",
-   "description": "투란도트 — 공주는 잠 못 이루고. 테너와 관현악; 원본 악장/곡 전체; 마디 순번은 총 35마디 중 1–35; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 6322749; Nessun dorma (from Turandot); 원본 아카이브 mxl/15/38/QmXqHXmJDdF5kZ96iMHNQZesZiSPSevVEHbGQZ6EbLGA15.mxl; 원본 총 35마디 중 순번 1–35 (CC0).",
-   "source": "9df1b58c3c03",
-   "nameSource": "86ca300d6e50"
+   "description": "투란도트의 테너 아리아를 편곡해 합창과 첼레스타, 하프와 현악기로 밝은 관현악의 울림을 들려준다. 여유로운 속도가 행사나 동영상의 마무리에 어울린다.",
+   "source": "e90554058cf9"
   },
   "classical-purcell-dido-lament": {
-   "name": "디도의 탄식 — 디도와 에네아스 Z. 626",
-   "description": "디도와 에네아스 Z.626 — 내가 땅에 묻힐 때. 소프라노, 현악과 통주저음; 디도의 탄식. 출처: PDMX 개별 악보 4202251 (CC0).",
-   "source": "91f07291eae1",
-   "nameSource": "b7c552f23c28"
+   "name": "디도의 탄식 — 디도와 에네아스, Z. 626",
+   "description": "합창과 바이올린, 비올라, 첼로가 바로크 시대의 사단조 탄식 노래를 들려준다. 단단한 세 박자 리듬이 게임이나 동영상의 마지막 장면에 사색적인 분위기를 이어 간다.",
+   "source": "078e4b1ba319"
   },
   "classical-rachmaninoff-prelude-csharp": {
-   "name": "전주곡 C♯단조 Op. 3 No. 2",
-   "description": "전주곡 C♯단조 Op. 3 No. 2. 피아노; 원본 악장/곡 전체; 마디 순번은 총 62마디 중 1–62; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 6177451; Sergei Rachmaninoff: Prelude Op.3 No.2 in C-sharp minor; 원본 아카이브 mxl/10/47/QmSUDHGgsU29t731Aar6xWBZnkp2QLrs6mPQWMk8uPsiNh.mxl; 원본 총 62마디 중 순번 1–62 (CC0).",
-   "source": "bd068d040f4b",
-   "nameSource": "9fe4c68240dc"
+   "name": "종 — 전주곡 올림다단조, 작품 3의 2",
+   "description": "피아노 독주 전주곡에서 빠른 박자와 깊은 생각에 잠긴 듯한 올림다단조의 어두운 음색이 어우러진다. 사색적인 게임 장면이나 예고편에 활력을 더한다.",
+   "source": "c7092558dac1"
   },
   "classical-ravel-pavane": {
    "name": "죽은 왕녀를 위한 파반느",
-   "description": "죽은 왕녀를 위한 파반느 (피아노 원곡). 피아노; 원본 악장/곡 전체; 마디 순번은 총 72마디 중 1–72; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 4810274; Maurice Ravel - Pavane pour une infante défunte M. 19; 원본 아카이브 mxl/15/20/QmXFuVoxG3zw7YHrEG68RWmj3xTkTd7foh8UWiNecWD43r.mxl; 원본 총 72마디 중 순번 1–72 (CC0).",
-   "source": "7dff4c23bae8",
-   "nameSource": "683f89866831"
+   "description": "피아노 독주를 위해 쓴 사장조 파반느가 느긋한 춤의 속도로 흐른다. 차분하고 밝은 분위기가 조용히 공부할 때나 동영상의 마지막 몇 분에 어울린다.",
+   "source": "2ef9d1af6053"
   },
   "classical-redner-bethlehem": {
    "name": "오 베들레헴 작은 골 (ST. LOUIS)",
-   "description": "오 베들레헴 작은 골 (ST. LOUIS). 성악과 피아노; 개별 곡 전곡. 출처: www.cyberhymnal.org; Mutopia Mutopia-2008/02/19-1292; 성악(SATB) (퍼블릭 도메인).",
-   "source": "0a8e75ecd044",
-   "nameSource": "cdf9d0ac1974"
+   "description": "부드러운 바장조 캐럴을 반주 없이 합창만으로 들려준다. 느리고 고른 박자가 행사나 어린이 슬라이드쇼에 차분한 배경 음악을 더한다.",
+   "source": "c9f5070f67bd"
   },
   "classical-rimsky-capriccio": {
-   "name": "스페인 기상곡 Op. 34, 1악장 아침의 노래",
-   "description": "스페인 기상곡 Op. 34 — 1악장 아침의 노래. 관현악; 1악장 아침의 노래. 출처: PDMX 개별 악보 5802537 (CC0).",
-   "source": "c99373914a0b",
-   "nameSource": "ff8a47ac4a39"
+   "name": "스페인 기상곡, 작품 34, 1악장 알보라다",
+   "description": "첫 악장 알보라다에서 목관악기와 금관악기, 현악기와 타악기가 밝은 관현악의 울림을 들려준다. 경쾌한 2/4박자 리듬이 행사나 애니메이션을 활기차게 연다.",
+   "source": "b1e6a3065522"
   },
   "classical-rimsky-scheherazade": {
-   "name": "셰에라자드 Op. 35, 1악장",
-   "description": "셰에라자드 Op. 35 — 1악장 — 피아노판 (Paul Gilson, Belaieff, 판번호 2214, 약 1900년, 1900). 관현악; 원본 구간 전체; 마디 순번은 총 232마디 중 1–232; 수록한 음표 XML을 변경 없이 유지하고 구간 경계에만 상속 속성 복사. 출처: 피아노판 (Paul Gilson, Belaieff, 판번호 2214, 약 1900, 1900); PDMX v9 / MuseScore 175132; Rimsky-Korsakov Scheherazade - Part I (Piano solo); 아카이브 mxl/8/51/QmQW7qSXUB4JMpgwBeTckbMPeKvctpN51UeUVRBbt6diAN.mxl; 원본 총 232마디 중 순번 1–232 (CC0).",
-   "source": "7a4863ff1563",
-   "nameSource": "b3503066d159"
+   "name": "셰에라자드, 작품 35, 1악장",
+   "description": "셰에라자드의 첫 악장을 관현악 대신 피아노 독주로 들려준다. 마단조의 느린 리듬이 삼십 분 가까이 이어져 공부할 때 사색적인 배경 음악이 되어 준다.",
+   "source": "196f14da498e"
   },
   "classical-rossini-barber-overture": {
    "name": "세비야의 이발사 서곡",
-   "description": "세비야의 이발사 — 서곡. 관현악; 원본 악장/곡 전체; 마디 순번은 총 265마디 중 1–265; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 2540876; The Barber of Seville Overture; 원본 아카이브 mxl/17/44/QmZt6md73THDa2KnKq7uMKdecAVwYT7p8SLq7Wbh4Hvzkx.mxl; 원본 총 265마디 중 순번 1–265 (CC0).",
-   "source": "53cbf3fd0ed2",
-   "nameSource": "708e1df9194d"
+   "description": "플루트와 클라리넷, 금관악기와 현악기가 밝은 마장조 관현악 서곡에 저마다의 음색을 더한다. 빠른 속도가 게임이나 어린이 애니메이션의 도입부에 어울린다.",
+   "source": "9461227a5ab5"
   },
   "classical-rossini-william-tell": {
    "name": "윌리엄 텔 서곡 — 피날레",
-   "description": "윌리엄 텔 — 서곡 피날레. 관현악; 원본 악장/곡 전체; 마디 순번은 총 453마디 중 226–453; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 2522981; William Tell Overture; 원본 아카이브 mxl/12/6/QmU7w88CbWwWirfa2fBPmK4AvtWUp7YxE4ZQdDvyME6o43.mxl; 원본 총 453마디 중 순번 226–453 (CC0).",
-   "source": "5dc462371162",
-   "nameSource": "217a6d5b905f"
+   "description": "트럼펫과 현악기, 팀파니 등이 어우러지는 관현악 서곡의 피날레가 두 박자로 내달린다. 밝고 힘찬 마장조의 흐름이 게임이나 예고편 속 액션 장면에 어울린다.",
+   "source": "d4f504fc9c91"
   },
   "classical-saint-saens-danse-macabre": {
-   "name": "죽음의 무도 Op. 40",
-   "description": "죽음의 무도 Op. 40. 관현악; 원본 악장/곡 전체; 마디 순번은 총 477마디 중 1–477; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5917154; Saint-Saëns - Danse Macabre Op. 40; 원본 아카이브 mxl/15/7/QmX8oVe72VH9p23s5CgRA7cKpFHFLrWrzxnbtxQENvvDNN.mxl; 원본 총 477마디 중 순번 1–477 (CC0).",
-   "source": "d95d166de6fc",
-   "nameSource": "b406b01b0537"
+   "name": "죽음의 무도, 작품 40",
+   "description": "바이올린과 실로폰이 빠른 사단조 관현악 무곡에 색채를 더한다. 소용돌이치는 세 박자 리듬이 애니메이션이나 게임 예고편에 섬뜩한 활기를 불어넣는다.",
+   "source": "ef2a1a488c03"
   },
   "classical-saint-saens-swan": {
-   "name": "백조 — 동물의 사육제, 13곡",
-   "description": "동물의 사육제 — 13곡 백조. 첼로와 피아노 2대; 원본 악장/곡 전체; 마디 순번은 총 28마디 중 1–28; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 1752116; The Swan; 원본 아카이브 mxl/14/13/QmWcCzfn3WgUTS7GN9xQn4utZwtpzEw9K4toXxRhEbTDEF.mxl; 원본 총 28마디 중 순번 1–28 (CC0).",
-   "source": "b37c762b53df",
-   "nameSource": "45b1ec773a51"
+   "name": "백조 — 동물의 사육제, 제13곡",
+   "description": "동물의 사육제에 나오는 사장조의 한 곡으로, 첼로와 피아노가 부드러운 속도로 나아간다. 호흡이 넉넉한 6/4박자가 명상이나 조용한 슬라이드쇼에 여유를 더한다.",
+   "source": "fa3e1957a252"
   },
   "classical-satie-gnossienne-1": {
    "name": "그노시엔느 1번",
-   "description": "그노시엔느 1번. 피아노; 원본 악장/곡 전체; 마디 순번은 총 11마디 중 1–11; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 6113833; Gnossienne No. 1; 원본 아카이브 mxl/13/17/QmVeE1aDqUrQejS65Eswo3mKcktLRsGwtuA47TC5sSofKE.mxl; 원본 총 11마디 중 순번 1–11 (CC0).",
-   "source": "b825c69e4a09",
-   "nameSource": "ee133ef11e2e"
+   "description": "피아노 독주를 위한 바단조 그노시엔느가 보통 빠르기로 흐른다. 삼십 초가 채 안 되는 길이로 팟캐스트나 동영상의 문을 사색적인 분위기로 열어 준다.",
+   "source": "a7566f9c17ee"
   },
   "classical-satie-gnossienne-3": {
    "name": "그노시엔느 3번",
-   "description": "그노시엔느 3번. 피아노; 원본 악장/곡 전체; 마디 순번은 총 54마디 중 1–54; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 3138556; Erik Satie - Gnossienne No.3; 원본 아카이브 mxl/11/26/QmTjtmaXgH4Xr81Xkdgs4YFRTwvuoXcoGagyjmez2pkuEJ.mxl; 원본 총 54마디 중 순번 1–54 (CC0).",
-   "source": "1c3002b91927",
-   "nameSource": "5801aebb73e0"
+   "description": "느리고 고른 피아노 리듬이 가단조 그노시엔느에 사색적인 느낌을 더한다. 팟캐스트 내레이션이나 게임 속에서 생각에 잠기는 장면을 조용히 받쳐 준다.",
+   "source": "b6f0bdb21df4"
   },
   "classical-satie-gymnopedie-1": {
    "name": "짐노페디 1번",
-   "description": "짐노페디 1번. 피아노; 개별 곡 전곡. 출처: Dover Edition; Mutopia Mutopia-2014/12/14-37; 피아노; 변환: 악보의 각 음악 표현식 앞에 \\unfoldRepeats 추가; 원본 음표 텍스트는 변경하지 않음 (퍼블릭 도메인).",
-   "source": "1d1b019ea22d",
-   "nameSource": "c1c6a30dfd97"
+   "description": "사티의 첫 번째 짐노페디를 피아노와 합창으로 함께 들려준다. 천천히 일렁이는 세 박자와 밝은 라장조 음색이 명상이나 부드럽게 진행되는 슬라이드쇼에 어울린다.",
+   "source": "997ea0eaed70"
   },
   "classical-satie-gymnopedie-2": {
    "name": "짐노페디 2번",
-   "description": "짐노페디 2번. 피아노; 개별 곡 전곡. 출처: Dover Edition; Mutopia Mutopia-2012/12/23-38; 피아노 (퍼블릭 도메인).",
-   "source": "326b7fb957b7",
-   "nameSource": "413bac6975ea"
+   "description": "두 번째 짐노페디에서는 피아노와 합창이 다장조로 어우러진다. 여유로운 세 박자 리듬이 팟캐스트나 공부할 때 차분한 분위기를 만들어 준다.",
+   "source": "5d4b7da929cf"
   },
   "classical-satie-gymnopedie-3": {
    "name": "짐노페디 3번",
-   "description": "짐노페디 3번. 피아노; 개별 곡 전곡. 출처: Dover Edition; Mutopia Mutopia-2012/12/23-39; 피아노 (퍼블릭 도메인).",
-   "source": "a82e477600e5",
-   "nameSource": "cc4475ad5b25"
+   "description": "사티의 세 번째 짐노페디에서 피아노와 합창이 느리게 일렁이는 세 박자를 함께 타고 흐른다. 사색적인 가단조 음색이 명상이나 동영상의 마지막 순간에 어울린다.",
+   "source": "f7a7eb4b8732"
   },
   "classical-schubert-an-die-musik": {
-   "name": "음악에 부쳐 D. 547",
-   "description": "음악에 부쳐 D. 547. 성악과 피아노; 가곡 전곡, 두 번째 판본(1827년 출판). 출처: C.F. Peters (Band I); Mutopia-2007/09/07-1001; 1817년 자필 악보가 아닌 Peters 출판 가곡판 (퍼블릭 도메인).",
-   "source": "08a32661c7b7",
-   "nameSource": "65c084302b53"
+   "name": "음악에 부쳐, D. 547",
+   "description": "라장조 가곡의 노래 성부를 클라리넷이 맡고 피아노가 반주한다. 밝고 편안한 흐름이 슬라이드쇼에 부드러운 배경 음악을 더한다.",
+   "source": "4a9b26944662"
   },
   "classical-schubert-ave-maria": {
-   "name": "아베 마리아 — 엘렌의 노래 3번 D. 839",
-   "description": "엘렌의 노래 3번 아베 마리아 D. 839. 성악과 피아노; 원본 총 17마디 중 순번 1–17; 수록한 마디 XML이 변경되지 않았음을 확인. 출처: OpenScore Lieder; scores/Schubert,_Franz/Op.52/6_Ellens_Gesang_III,_D.839_(Ave_Maria)/lc6389103.mxl; 원본 총 17마디 중 순번 1–17 (CC0).",
-   "source": "9c1b95478be6",
-   "nameSource": "dfc21f31f7a6"
+   "name": "아베 마리아 — 엘렌의 노래 3번, D. 839",
+   "description": "합창과 피아노가 내림나장조의 아베 마리아에 차분하고 환한 울림을 더한다. 느린 박자가 행사에서나 명상 중에 생각에 잠길 여유를 준다.",
+   "source": "19c889e48635"
   },
   "classical-schubert-death-maiden-2": {
-   "name": "죽음과 소녀 — 현악 4중주 14번 D. 810, 2악장",
-   "description": "현악 4중주 죽음과 소녀 D. 810 — 2악장. 현악 4중주; 원본 총 1445마디 중 순번 342–521; 수록한 마디 XML이 변경되지 않았음을 확인. 출처: OpenScore StringQuartets; scores/Schubert,_Franz/String_Quartet_in_D_minor,_D.810,_No.14_(“Death_and_the_Maiden”)/sq7397765.mxl; 원본 총 1445마디 중 순번 342–521 (CC0).",
-   "source": "1daee571c03c",
-   "nameSource": "a457a81d8966"
+   "name": "죽음과 소녀 — 현악 4중주 14번, D. 810, 2악장",
+   "description": "현악 사중주의 둘째 악장이 사단조의 유려한 두 박자 리듬을 타고 펼쳐진다. 사색적인 분위기가 긴 동영상 장면이나 한동안 조용히 공부할 때 어울린다.",
+   "source": "f73b8c4ce616"
   },
   "classical-schubert-erlkonig": {
-   "name": "마왕 D. 328",
-   "description": "마왕 D. 328. 성악과 피아노; 원본 총 148마디 중 순번 1–148; 수록한 마디 XML이 변경되지 않았음을 확인. 출처: OpenScore Lieder; scores/Schubert,_Franz/_/Der_Erlkönig,_D.328/lc29062370.mxl; 원본 총 148마디 중 순번 1–148 (CC0).",
-   "source": "431190b6e7b0",
-   "nameSource": "f9aa3d80b62c"
+   "name": "마왕, D. 328",
+   "description": "빠른 사단조 가곡을 편곡한 곡으로, 피아노 반주에 맞춰 클라리넷이 선율을 들려준다. 긴박한 속도가 예고편이나 애니메이션 장면에 추진력을 더한다.",
+   "source": "01a3292de818"
   },
   "classical-schubert-heidenroslein": {
-   "name": "들장미 D. 257",
-   "description": "들장미 D. 257. 성악과 피아노; 원본 총 16마디 중 순번 1–16; 수록한 마디 XML이 변경되지 않았음을 확인. 출처: OpenScore Lieder; scores/Schubert,_Franz/Op.3/3_Heidenröslein,_D.257/lc30321236.mxl; 원본 총 16마디 중 순번 1–16 (CC0).",
-   "source": "bc0e631bba67",
-   "nameSource": "90dfdfd458a1"
+   "name": "들장미, D. 257",
+   "description": "합창과 피아노를 위한 짧은 사장조 가곡에 부드러운 두 박자 리듬이 흐른다. 밝고 느긋한 분위기가 슬라이드쇼나 동영상의 조용한 장면에 어울린다.",
+   "source": "ad8bdcf39bf0"
   },
   "classical-schubert-impromptu-142-3": {
-   "name": "로자문데 변주곡 — 즉흥곡 D. 935, Op. 142 No. 3",
-   "description": "즉흥곡 D. 935 Op. 142 No. 3 (로자문데 변주곡). 피아노; 3번 안단테와 변주. 출처: Breitkopf & Härtel, 1888; Mutopia-2009/11/01-1721; 피아노 (퍼블릭 도메인).",
-   "source": "26d201fb8d71",
-   "nameSource": "f6d308206951"
+   "name": "로자문데 변주곡 — 즉흥곡, D. 935, 작품 142의 3",
+   "description": "이 피아노 독주 즉흥곡은 내림나장조로 로자문데의 주제를 여러 가지로 변주한다. 여유로운 Andante의 박자가 슬라이드나 공부를 위한 밝은 배경 음악이 되어 준다.",
+   "source": "67b4a70071c6"
   },
   "classical-schubert-impromptu-90-4": {
-   "name": "즉흥곡 D. 899, Op. 90 No. 4",
-   "description": "즉흥곡 D. 899 Op. 90 No. 4. 피아노; 4번 알레그레토. 출처: Breitkopf & Härtel, 1888; Mutopia-2008/09/28-1552; 피아노 (퍼블릭 도메인).",
-   "source": "3d38964624cf",
-   "nameSource": "cc0a3ac91b1e"
+   "name": "즉흥곡, D. 899, 작품 90의 4",
+   "description": "경쾌한 Allegretto가 내림가장조 피아노 즉흥곡에 탄력을 더한다. 밝고 에너지 넘치는 박자가 활기찬 게임 장면이나 애니메이션에 어울린다.",
+   "source": "53b47c129568"
   },
   "classical-schubert-impromptu-op90-2": {
-   "name": "즉흥곡 D. 899, Op. 90 No. 2",
-   "description": "즉흥곡 D. 899 Op. 90 No. 2. 피아노; 개별 곡 전곡. 출처: Breitkopf & Härtel, 1888; Mutopia Mutopia-2008/09/28-1551; 피아노 (퍼블릭 도메인).",
-   "source": "f02809eed094",
-   "nameSource": "ff02db2800f7"
+   "name": "즉흥곡, D. 899, 작품 90의 2",
+   "description": "피아노 독주 즉흥곡이 밝은 다장조의 울림과 함께 빠른 세 박자로 흘러간다. 빠른 박자가 게임이나 애니메이션 장면의 움직임을 이끌어 준다.",
+   "source": "af2f07e4b14b"
   },
   "classical-schubert-impromptu-op90-3": {
-   "name": "즉흥곡 D. 899, Op. 90 No. 3",
-   "description": "즉흥곡 D. 899 Op. 90 No. 3. 피아노; 개별 곡 전곡. 출처: Breitkopf & Härtel, 1888; Mutopia Mutopia-2015/11/26-1193; 피아노 (퍼블릭 도메인).",
-   "source": "a8b55777a43b",
-   "nameSource": "8c1becdc4f25"
+   "name": "즉흥곡, D. 899, 작품 90의 3",
+   "description": "피아노 독주를 위한 내림사장조 즉흥곡에 고른 네 박자가 흐른다. 밝은 에너지가 육 분 가까이 이어져 긴 슬라이드쇼나 동영상을 받쳐 주기에 충분하다.",
+   "source": "570e7d008a19"
   },
   "classical-schubert-lindenbaum": {
-   "name": "보리수 — 겨울 나그네 D. 911, 5곡",
-   "description": "겨울 나그네 D. 911 — 5곡 보리수. 성악과 피아노; 5곡 보리수. 출처: scores/Schubert,_Franz/Winterreise,_D.911/05_Der_Lindenbaum/lc5016466.mxl (CC0).",
-   "source": "477de8e00d4b",
-   "nameSource": "68abc5e99afe"
+   "name": "보리수 — 겨울 나그네, D. 911, 제5곡",
+   "description": "겨울 나그네의 다섯 번째 노래에서 합창과 피아노가 편안한 세 박자로 나아간다. 부드럽게 일렁이는 리듬과 밝은 마장조 음색이 슬라이드나 공부를 위한 차분한 배경 음악이 되어 준다.",
+   "source": "f3a4dd28c768"
   },
   "classical-schubert-military-march": {
-   "name": "군대 행진곡 1번 D. 733",
-   "description": "3개의 군대 행진곡 D. 733 — 1번. 피아노 연탄; 1번 D장조. 출처: Breitkopf & Härtel; Mutopia-2008/09/28-1545; 피아노 (퍼블릭 도메인).",
-   "source": "73e0d7713406",
-   "nameSource": "e6bff0e4f601"
+   "name": "군대 행진곡 1번, D. 733",
+   "description": "두 사람이 피아노 한 대로 라장조 군대 행진곡의 밝고 경쾌한 발걸음을 들려준다. 또렷한 두 박자 리듬이 행사의 입장 순서나 애니메이션의 행진 장면에 어울린다.",
+   "source": "5910d6da6bad"
   },
   "classical-schubert-moment-musical-3": {
-   "name": "악흥의 순간 3번 D. 780",
-   "description": "악흥의 순간 D. 780 — 3번. 피아노; 개별 곡 전곡. 출처: Sauer & Leidersdorf, Wien, 1827; Mutopia Mutopia-2007/08/11-1023; 피아노 (퍼블릭 도메인).",
-   "source": "929e938f0d9c",
-   "nameSource": "279ab5f2a90d"
+   "name": "악흥의 순간 3번, D. 780",
+   "description": "바단조 소품에서 피아노와 합창이 유려한 두 박자 리듬을 함께 들려준다. 사색적인 분위기가 브이로그나 게임의 한결 조용한 대목에 어울린다.",
+   "source": "5830bca53619"
   },
   "classical-schubert-serenade-d889": {
-   "name": "세레나데 D. 889 (들어라, 들어라, 종달새 소리를)",
-   "description": "세레나데 D. 889 (들어라, 들어라, 종달새 소리를). 성악과 피아노; 가곡 전곡. 출처: scores/Schubert,_Franz/_/Ständchen,_D.889/lc5133353.mxl (CC0).",
-   "source": "d655d874710c",
-   "nameSource": "8c447a97d1c3"
+   "name": "세레나데, D. 889 (Horch, horch! die Lerch)",
+   "description": "합창과 피아노를 위한 밝은 다장조 세레나데로, 경쾌하게 일렁이는 6/8박자가 동영상이나 애니메이션의 첫 장면에 자연스럽게 어우러진다.",
+   "source": "21878ca78110"
   },
   "classical-schubert-standchen": {
-   "name": "세레나데 — 백조의 노래 D. 957, 4곡",
-   "description": "백조의 노래 D. 957 — 4곡 세레나데. 성악과 피아노; 원본 총 59마디 중 순번 1–59; 수록한 마디 XML이 변경되지 않았음을 확인. 출처: OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/04_Ständchen/lc5004835.mxl; 원본 총 59마디 중 순번 1–59 (CC0).",
-   "source": "35213ebffe67",
-   "nameSource": "1877536cbf05"
+   "name": "세레나데 — 백조의 노래, D. 957, 제4곡",
+   "description": "백조의 노래에 실린 라단조 세레나데에서 합창과 피아노가 느린 세 박자로 어우러진다. 부드럽게 일렁이는 리듬이 사색적인 슬라이드쇼나 행사 중 조용한 순간에 어울린다.",
+   "source": "35f66e401745"
   },
   "classical-schubert-unfinished-1": {
-   "name": "미완성 교향곡 — 교향곡 8번 D. 759, 1악장",
-   "description": "교향곡 8번 미완성 D. 759 — 1악장. 관현악; 원본 악장/곡 전체; 마디 순번은 총 467마디 중 1–467; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5126660; Schubert - Symphony No.8. Mvt.1. D.759. {Professional production full score.} Unfinished.; 원본 아카이브 mxl/11/38/QmTq3bKr49pDFmUytpNXrhZYMzRvEFhpKbAtpRSdLkj24m.mxl; 원본 총 467마디 중 순번 1–467 (CC0).",
-   "source": "b3dd8f10672a",
-   "nameSource": "0b96de9b7147"
+   "name": "미완성 교향곡 — 교향곡 8번, D. 759, 1악장",
+   "description": "나단조 교향곡의 첫 악장에서 현악기, 목관악기, 금관악기, 팀파니와 합창이 어우러진다. 유려한 세 박자가 동영상이나 게임에서 사색적인 분위기로 길게 이어지는 장면에 어울린다.",
+   "source": "33154b58688e"
   },
   "classical-schumann-foreign-lands": {
-   "name": "미지의 나라와 사람들 — 어린이 정경 Op. 15, 1곡",
-   "description": "어린이 정경 Op. 15 — 1곡 미지의 나라들과 사람들. 피아노; 개별 곡 전곡. 출처: Leichte Stucke, 1900; Mutopia Mutopia-2006/01/01-354; 피아노; 변환: 악보의 각 음악 표현식 앞에 \\unfoldRepeats 추가; 원본 음표 텍스트는 변경하지 않음 (퍼블릭 도메인).",
-   "source": "526ced3f7cab",
-   "nameSource": "faf253652c09"
+   "name": "미지의 나라와 사람들 — 어린이 정경, 작품 15, 제1곡",
+   "description": "부드러운 사장조 피아노 소품이 어린이 정경을 연다. 편안한 두 박자 리듬과 짧은 길이 덕분에 어린이 동영상의 밝은 도입부에 어울린다.",
+   "source": "f7345ae572c9"
   },
   "classical-schumann-happy-farmer": {
-   "name": "즐거운 농부 — 어린이를 위한 앨범 Op. 68, 10번",
-   "description": "어린이를 위한 앨범 Op. 68 — 10번 즐거운 농부. 피아노; 원본 악장/곡 전체; 마디 순번은 총 21마디 중 1–21; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5860770; Schumann - Album for the Young Op. 68 No. 10 The Merry Peasant; 원본 아카이브 mxl/15/23/QmXhXHMhzkHYQujVGM8aTMzrHDh4XDGtt1gHtAB7bzSedP.mxl; 원본 총 21마디 중 순번 1–21 (CC0).",
-   "source": "586ed54a71cd",
-   "nameSource": "ce2cea708b86"
+   "name": "즐거운 농부 — 어린이를 위한 앨범, 작품 68, 제10곡",
+   "description": "짧은 바장조 피아노곡이 명랑한 네 박자의 발걸음으로 나아간다. 어린이 게임이나 애니메이션 동영상의 시작에 어울린다.",
+   "source": "9ecba25793ff"
   },
   "classical-schumann-melodie": {
-   "name": "멜로디 — 어린이를 위한 앨범 Op. 68, 1번",
-   "description": "어린이를 위한 앨범 Op. 68 — 1번 멜로디. 피아노; 1번 멜로디. 출처: PDMX 개별 악보 5837129 (CC0).",
-   "source": "63523d48906c",
-   "nameSource": "ee79a76bdfaf"
+   "name": "멜로디 — 어린이를 위한 앨범, 작품 68, 제1곡",
+   "description": "유려한 다장조 피아노 선율이 슈만의 어린이를 위한 앨범을 연다. 일 분이 채 안 되는 길이로 슬라이드쇼나 어린이 동영상의 밝은 인트로에 어울린다.",
+   "source": "ba5a8a48dc0c"
   },
   "classical-schumann-traumerei": {
-   "name": "트로이메라이 — 어린이 정경 Op. 15, 7곡",
-   "description": "어린이 정경 Op. 15 — 7곡 트로이메라이. 피아노; 개별 곡 전곡. 출처: Leichte Stucke, 1900; Mutopia Mutopia-2005/12/27-504; 피아노; 변환: 악보의 각 음악 표현식 앞에 \\unfoldRepeats 추가; 원본 음표 텍스트는 변경하지 않음 (퍼블릭 도메인).",
-   "source": "803b70f8f7ea",
-   "nameSource": "babf2e79e008"
+   "name": "트로이메라이 — 어린이 정경, 작품 15, 제7곡",
+   "description": "어린이 정경의 바장조 피아노 소품이 느리고 고른 속도로 흘러간다. 차분하고 밝은 음색이 명상이나 조용히 공부할 때 어울린다.",
+   "source": "54b02d5ac907"
   },
   "classical-schumann-widmung": {
-   "name": "헌정 — 미르테의 꽃 Op. 25, 1곡",
-   "description": "미르테의 꽃 Op. 25 — 1곡 헌정. 성악과 피아노; 1곡 헌정, 가곡 원곡. 출처: scores/Schumann,_Robert/Myrthen,_Op.25/01_Widmung/lc6885211.mxl (CC0).",
-   "source": "e45ff29e050b",
-   "nameSource": "b8ac6f22a5cb"
+   "name": "헌정 — 미르테의 꽃, 작품 25, 제1곡",
+   "description": "“미르테의 꽃”을 여는 가곡에서 합창과 피아노가 내림가장조로 어우러진다. 밝은 울림과 에너지 넘치는 세 박자가 행사나 신나는 슬라이드쇼에 어울린다.",
+   "source": "27129ed3c24e"
   },
   "classical-schumann-wild-rider": {
-   "name": "용감한 기수 — 어린이를 위한 앨범 Op. 68, 8번",
-   "description": "어린이를 위한 앨범 Op. 68 — 8번 용감한 기수. 피아노; 원본 악장/곡 전체; 마디 순번은 총 27마디 중 1–27; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5926036; Schumann - Album for the Young Op. 68 No. 8 The Rough Rider; 원본 아카이브 mxl/4/53/QmeXMHJephGkxhaJ3pN4PftMJbTNqVuX5o8DfHN6byquDm.mxl; 원본 총 27마디 중 순번 1–27 (CC0).",
-   "source": "0b67370827e6",
-   "nameSource": "e7f91954223c"
+   "name": "용감한 기수 — 어린이를 위한 앨범, 작품 68, 제8곡",
+   "description": "경쾌하게 일렁이는 6/8박자가 짧은 가단조 피아노곡을 앞으로 이끈다. 사색적인 분위기가 어린이 게임이나 애니메이션의 한결 조용한 장면에 어울린다.",
+   "source": "815de7fc5225"
   },
   "classical-smart-angels-realms": {
    "name": "영광 나라 천사들아 (REGENT SQUARE)",
-   "description": "영광 나라 천사들아 (REGENT SQUARE). 혼성 4부(SATB)와 오르간; 찬송가 곡조 REGENT SQUARE. 출처: www.cyberhymnal.org; Mutopia-2008/02/19-1288; 성악(SATB) (퍼블릭 도메인).",
-   "source": "ddd5f4aec2fc",
-   "nameSource": "eaf026098f98"
+   "description": "리전트 스퀘어라는 찬송가 선율을 내림나장조 피아노 독주로 들려준다. 느리고 고른 박자가 행사나 슬라이드쇼에 밝고 차분한 배경 음악을 더한다.",
+   "source": "7c5515e48235"
   },
   "classical-smetana-comedians": {
    "name": "어릿광대의 춤 — 팔려간 신부",
-   "description": "팔려간 신부 — 어릿광대의 춤. 관현악; 3막 스코치나(어릿광대의 춤). 출처: 어릿광대의 춤 관현악 원곡; SNKLHU 1953년 재판(판번호 H.1100)에 따른 MuseScore 사보본으로 퍼블릭 도메인에 기증됨; 원곡은 1866년까지 초판이 출판되었으며 1953년 편곡이 아님 (퍼블릭 도메인).",
-   "source": "bb3d5bbd0435",
-   "nameSource": "663c315d7426"
+   "description": "팔려간 신부의 밝은 관현악 무곡에서 디쯔와 플루트가 금관악기, 현악기, 드럼과 어우러진다. 경쾌한 두 박자 리듬이 익살스러운 애니메이션이나 활기찬 게임 장면에 어울린다.",
+   "source": "4c959a36ce56"
   },
   "classical-sousa-liberty-bell": {
    "name": "자유의 종",
-   "description": "자유의 종 — 피아노판 (존 필립 수자, The John Church Company, 1893, 1893). 취주악단; 취주악 행진곡 원곡 전곡. 출처: The John Church Company; Mutopia-2005/11/09-625; 피아노 (퍼블릭 도메인).",
-   "source": "75b6e2d52b7f",
-   "nameSource": "19825d3043bb"
+   "description": "수자의 취주악 행진곡을 피아노로 들려주며 빠르게 일렁이는 6/8박자가 밝은 탄력을 더한다. 경쾌한 속도가 행사의 입장 순서나 애니메이션 동영상의 도입부에 어울린다.",
+   "source": "0cfdc060488f"
   },
   "classical-strauss-radetzky": {
-   "name": "라데츠키 행진곡 Op. 228",
-   "description": "라데츠키 행진곡 Op. 228 — 작곡가의 피아노판 — 피아노판 (요한 슈트라우스 1세, Tobias Haslinger, T.H.10996, 1848). 관현악; 준비된 인코딩 전체를 바이트 변경 없이 사용; 음표·쉼표·반복·템포·기호를 수정하지 않음. 출처: Noctave CC0 인코딩; 피아노판 (Johann Strauss I, Tobias Haslinger, T.H.10996, 1848) (CC0).",
-   "source": "3b652bb15b02",
-   "nameSource": "f079ee527c44"
+   "name": "라데츠키 행진곡, 작품 228",
+   "description": "슈트라우스 1세가 직접 피아노용으로 옮긴 관현악 행진곡이 라장조의 고른 네 박자로 성큼성큼 나아간다. 행사나 동영상을 밝게 마무리해 준다.",
+   "source": "9bb0a71cf5d7"
   },
   "classical-strauss2-thunder": {
-   "name": "천둥과 번개 폴카 — Op. 324",
-   "description": "천둥과 번개 Op. 324 — 피아노판 (요한 슈트라우스 2세, C. M. Cady, 1878, 1878). 관현악; 폴카 전곡. 출처: C. M. Cady, 1878년 출판; Mutopia-2005/10/17-610; 피아노 (퍼블릭 도메인).",
-   "source": "8da94e8d7b84",
-   "nameSource": "acce940c15e6"
+   "name": "천둥과 번개 폴카 — 작품 324",
+   "description": "관현악 폴카를 피아노로 옮긴 곡으로, 사장조의 리듬이 통통 튄다. 빠른 두 박자가 어린이 게임과 활기찬 애니메이션에 어울린다.",
+   "source": "56798b3f1fd3"
   },
   "classical-tarrega-lagrima": {
    "name": "눈물",
-   "description": "눈물. 기타; 기타 원곡 전곡. 출처: PDMX 개별 악보 1946316 (CC0).",
-   "source": "bfa83a3ac3f3",
-   "nameSource": "8850c1036520"
+   "description": "나일론 스트링 기타를 위한 90초 길이의 마장조 독주곡에 세 박자 리듬이 부드럽게 일렁인다. 밝고 느긋한 소리가 슬라이드나 동영상의 마지막 장면에 어울린다.",
+   "source": "301dbe3de6a5"
   },
   "classical-tarrega-recuerdos": {
    "name": "알함브라 궁전의 추억",
-   "description": "알함브라 궁전의 추억. 기타; 기타 원곡 전곡. 출처: PDMX 개별 악보 2925681 (퍼블릭 도메인).",
-   "source": "dd01f31243e8",
-   "nameSource": "39ae51eb78e9"
+   "description": "나일론 스트링 기타 독주가 가단조로 사색적인 분위기를 자아낸다. 세 박자의 부드러운 흔들림이 공부나 팟캐스트를 위한 조용한 배경 음악이 되어 준다.",
+   "source": "d02b2b78e5b8"
   },
   "classical-tchaikovsky-flowers": {
-   "name": "꽃의 왈츠 — 호두까기 인형 모음곡 Op. 71a",
-   "description": "호두까기 인형 모음곡 Op. 71a — 꽃의 왈츠 — 피아노판 (Eduard Langer, Jurgenson 판번호 17670, 약 1892년). 관현악; 원본 구간 전체; 마디 순번은 총 339마디 중 1–339; 수록한 음표 XML을 변경 없이 유지하고 구간 경계에만 상속 속성 복사. 출처: 피아노판 (Eduard Langer, Jurgenson 판번호 17670, 약 1892); PDMX v9 / MuseScore 1460071; Tchaikovsky Waltz of the Flowers from The Nutcracker (Piano 4 hands); 아카이브 mxl/0/12/QmaBEqUAYrb8T967PxcF6T2fDMvEfhqjxPGrZf86mH4czy.mxl; 원본 총 339마디 중 순번 1–339 (CC0).",
-   "source": "0ee78e031b2a",
-   "nameSource": "1b7648cf1271"
+   "name": "꽃의 왈츠 — 호두까기 인형 모음곡, 작품 71a",
+   "description": "두 사람이 피아노 한 대로 호두까기 인형 모음곡의 왈츠에 밝은 라장조의 울림을 더한다. 빠르게 너울대는 세 박자가 춤추는 애니메이션과 어린이 게임에 어울린다.",
+   "source": "cb457bf08d64"
   },
   "classical-tchaikovsky-old-french": {
-   "name": "옛 프랑스 노래 — 어린이를 위한 앨범 Op. 39 No. 16",
-   "description": "어린이를 위한 앨범 Op. 39 — 16번 옛 프랑스 노래. 피아노; 16번 옛 프랑스 노래. 출처: PDMX 개별 악보 6307777 (CC0).",
-   "source": "8a84c7b29528",
-   "nameSource": "e7cfb4f696af"
+   "name": "옛 프랑스 노래 — 어린이를 위한 앨범, 작품 39의 16",
+   "description": "피아노 독주를 위한 짧은 노래가 사단조로 한 마디에 두 박씩 흘러간다. 삼십 초가 조금 못 되어 어린이 동영상을 사색적인 분위기로 마무리하기에 좋다.",
+   "source": "f5ea34b8ebf2"
   },
   "classical-tchaikovsky-piano-concerto-1": {
-   "name": "피아노 협주곡 1번 Op. 23, 1악장 도입부",
-   "description": "피아노 협주곡 1번 Op. 23 — 1악장 도입부 — 피아노판 (표트르 일리치 차이콥스키, Rahter, 판번호 2920, 약 1890년, 피아노 2대, 1890). 피아노와 관현악; 원본 구간 전체; 마디 순번은 총 674마디 중 1–111; 수록한 음표 XML을 변경 없이 유지하고 구간 경계에만 상속 속성 복사. 출처: 피아노판 (Pyotr Ilyich Tchaikovsky, Rahter, 판번호 2920, 약 1890, 피아노 2대, 1890); PDMX v9 / MuseScore 5364293; Tchaikovsky Piano Concerto No. 1 1st Mvmt (arr. for 2 pianos); 아카이브 mxl/12/39/QmUQwaxp8sn7nWnmYRAu1iVtY7tfV7kSBgrV4DNcUr5eEr.mxl; 원본 총 674마디 중 순번 1–111 (CC0).",
-   "source": "636d18d5d4de",
-   "nameSource": "cd8bd9e1826b"
+   "name": "피아노 협주곡 1번, 작품 23, 1악장 도입부",
+   "description": "피아노 두 대가 협주곡 첫 악장의 도입부를 함께 들려준다. 유려한 세 박자와 밝은 내림라장조의 울림이 슬라이드쇼나 행사를 반갑게 맞이하는 분위기로 연다.",
+   "source": "dea3adfa0697"
   },
   "classical-tchaikovsky-romeo-juliet": {
    "name": "로미오와 줄리엣 환상 서곡 (1880년판)",
-   "description": "로미오와 줄리엣 환상 서곡 (1880년판). 관현악; 원본 악장/곡 전체; 마디 순번은 총 522마디 중 1–522; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 909136; Romeo and Juliet Fantasy Overture Tchaikovsky; 원본 아카이브 mxl/16/15/QmYdftQP6M1aj96hVS1dBNS3BABRYEffKEhqAbSecWPjMt.mxl; 원본 총 522마디 중 순번 1–522 (퍼블릭 도메인).",
-   "source": "9dd606b79a37",
-   "nameSource": "aafcf87156c9"
+   "description": "올림바단조 환상 서곡에서 하프와 팀파니가 현악기와 목관악기, 금관악기에 합류한다. 경쾌한 박자와 사색적인 분위기가 긴 게임 장면이나 예고편에 어울린다.",
+   "source": "4e1129e9fc84"
   },
   "classical-tchaikovsky-sleeping-beauty": {
-   "name": "잠자는 숲속의 미녀 왈츠 — 잠자는 숲속의 미녀 Op. 66 No. 6",
-   "description": "잠자는 숲속의 미녀 Op. 66 — 6곡 왈츠 — 피아노판 (세르게이 라흐마니노프, Jurgenson 17025a, 1891). 관현악; 원본 구간 전체; 마디 순번은 총 300마디 중 1–300; 수록한 음표 XML을 변경 없이 유지하고 구간 경계에만 상속 속성 복사. 출처: 피아노판 (Sergei Rachmaninoff, Jurgenson 17025a, 1891); PDMX v9 / MuseScore 4014186; Sleeping Beauty; 아카이브 mxl/2/42/QmcsZVheVtcaFM4mn9qVLAW9Vh3D8tTG4r54452M6vFWvg.mxl; 원본 총 300마디 중 순번 1–300 (CC0).",
-   "source": "75bc5fd7391d",
-   "nameSource": "2a7188cc59cc"
+   "name": "잠자는 숲속의 미녀 왈츠 — 잠자는 숲속의 미녀, 작품 66의 6",
+   "description": "“잠자는 숲속의 미녀”에 나오는 관현악 왈츠를 이 곡에서는 피아노로 빠르게 연주한다. 소용돌이치는 내림나장조 세 박자가 애니메이션의 춤 장면이나 활기찬 행사에 어울린다.",
+   "source": "417329d466f2"
   },
   "classical-turpin-harlem": {
    "name": "할렘 래그",
-   "description": "할렘 래그. 피아노; 피아노 래그 원곡 전곡. 출처: Jos. Stern & Co.; Mutopia-2015/01/17-443; 피아노 (퍼블릭 도메인).",
-   "source": "5fe87a2d0458",
-   "nameSource": "21226f10024d"
+   "description": "다장조 피아노 래그가 여유로운 속도로 두 박자 리듬을 이어 간다. 팟캐스트나 가볍게 즐기는 게임의 명랑한 배경 음악이 되어 준다.",
+   "source": "85c099e468ff"
   },
   "classical-verdi-rigoletto": {
    "name": "여자의 마음 — 리골레토",
-   "description": "리골레토 — 여자의 마음. 테너와 관현악; 원본 악장/곡 전체; 마디 순번은 총 89마디 중 1–89; 수록한 모든 음표 XML을 변경 없이 유지하고 구간 시작에 원본의 상속 속성만 복사. 출처: PDMX v9 / MuseScore 5664313; La donna è mobile (from Rigoletto); 원본 아카이브 mxl/11/9/QmTa8epLaUjVkEcV7ZzYbazW6fxEgvwLMC5AuG5uqBKyJ6.mxl; 원본 총 89마디 중 순번 1–89 (CC0).",
-   "source": "8149f3e489a4",
-   "nameSource": "91d6e4243aa5"
+   "description": "베르디의 테너 아리아를 기악으로 편곡해 목관악기, 금관악기와 현악기가 함께 들려준다. 나장조의 3/8박자가 편안하게 일렁여 가벼운 애니메이션이나 행사 동영상에 어울린다.",
+   "source": "809f00e22c9e"
   },
   "classical-verdi-traviata-brindisi": {
-   "name": "축배의 노래 — 라 트라비아타, Libiamo ne' lieti calici",
-   "description": "라 트라비아타 — 축배의 노래 — 피아노 편곡판 (N. Toledo, 1857–1869). 성악과 관현악; Brindisi dell introduzione 전체, 193마디 모두와 피아노 양쪽 보표 포함; 원본 음악을 수정하지 않음. 출처: Calcografía de la 'Nueva Biblioteca Musical Económica', 1857-1869; 피아노 편곡판 (N. Toledo, 1857–1869); Alberto Corella; Mutopia-2008/01/13-1215; LilyPond 2.26.0 이벤트 → MusicXML (퍼블릭 도메인).",
-   "source": "e8165447742d",
-   "nameSource": "697d70b13946"
+   "name": "축배의 노래 — 라 트라비아타, 즐거운 잔을 들자",
+   "description": "라 트라비아타의 축배의 노래가 내림나장조 피아노 편곡으로 부드럽게 일렁인다. 밝은 세 박자 리듬이 리셉션이나 행사 동영상에 어울린다.",
+   "source": "f93d80175322"
   },
   "classical-wade-adeste-fideles": {
    "name": "참 반가운 성도여 (Adeste fideles)",
-   "description": "참 반가운 성도여. 성악; 개별 곡 전곡. 출처: Cantus Diversi, 1751; Mutopia Mutopia-2014/08/05-367; 성악(SATB) (퍼블릭 도메인).",
-   "source": "42109e47bc9e",
-   "nameSource": "3d4b3e13bb0c"
+   "description": "사부 합창이 전통 캐럴에 밝은 가장조의 울림을 더한다. 경쾌하고 고른 박자로 행사나 슬라이드쇼를 활기차게 여는 44초 길이의 음악이다.",
+   "source": "81a5d1c0f138"
   },
   "classical-wagner-valkyries": {
    "name": "발퀴레의 기행 — 발퀴레",
-   "description": "발퀴레 — 발퀴레의 기행 — 피아노판 (카를 타우지히, Schott 판번호 17279-18500, 1871년까지 출판). 관현악; 원본 구간 전체; 마디 순번은 총 172마디 중 1–172; 수록한 음표 XML을 변경 없이 유지하고 구간 경계에만 상속 속성 복사. 출처: 피아노판 (Carl Tausig, Schott 판번호 17279-18500, 1871년까지 출판); PDMX v9 / MuseScore 944826; Wagner Ride of the Valkyries (Piano solo); 아카이브 mxl/6/48/QmNvwJ9vARcx8XgrVn7ev45WSt3Rj2Qyx7AvqSUSrGLRRw.mxl; 원본 총 172마디 중 순번 1–172 (CC0).",
-   "source": "bd819067d897",
-   "nameSource": "a91666b91fe7"
+   "description": "바그너의 관현악곡을 나단조 피아노곡으로 편곡해 힘차게 몰아가는 9/8박자로 들려준다. 쉴 새 없이 움직이는 에너지가 게임 장면이나 예고편에 어울린다.",
+   "source": "e90d3d0a047b"
   },
   "classical-willis-midnight-clear": {
    "name": "그 맑고 환한 밤중에 (CAROL)",
-   "description": "그 맑고 환한 밤중에 (CAROL). 성악; 개별 곡 전곡. 출처: www.cyberhymnal.org; Mutopia Mutopia-2008/01/13-1231; 성악(SATB) (퍼블릭 도메인).",
-   "source": "8766dee8587a",
-   "nameSource": "e6a61876e16f"
+   "description": "사부 합창을 위한 짧은 내림나장조 캐럴에 부드러운 6/8박자 리듬이 흐른다. 차분하고 밝은 울림이 행사나 어린이 동영상의 마무리에 어울린다.",
+   "source": "05c9d89ee3b8"
   },
   "corporate-01": {
    "name": "현관 불빛 아래 대화",
@@ -2817,6 +2590,11 @@
    "name": "유리 아트리움",
    "description": "짧고 여린 발현음의 맥박과 움직이는 베이스, 점차 펼쳐지는 현악 위로 밝은 피아노 훅이 흐르는 곡으로, 제품 출시와 기업 발표에 어울린다.",
    "source": "6adbaa8d656f"
+  },
+  "corporate-o1": {
+   "name": "문 앞 계단의 아침",
+   "description": "느긋한 그루브 위로 일렉트릭 피아노와 나일론 기타가 편안하고 화사한 선율을 주고받고 후렴에는 부드러운 합창이 더해져 행사와 팟캐스트, 광고에 어울립니다.",
+   "source": "c92892189722"
   },
   "country-bluegrass-01": {
    "name": "단추함의 아침",
@@ -5688,6 +5466,11 @@
    "description": "떠다니는 사인파 오르간 선율과 높은 음역의 물방울 같은 플럭 사운드가 부드러운 화성 사이를 흐르며 슬라이드, 행사, 광고에 어울립니다.",
    "source": "967326d3ec22"
   },
+  "light-electronic-21": {
+   "name": "물 위에 울린 첫 건반",
+   "description": "부드러운 일렉트릭 피아노 선율이 유리처럼 맑은 플럭 음색과 둥근 베이스, 잔잔한 박동 위를 흘러 차분한 행사 영상과 예고편, 명상에 어울립니다.",
+   "source": "95d1914d2fc3"
+  },
   "light-electronic-f1": {
    "name": "유리 승강기",
    "description": "밝은 리디아 선법의 신스 아르페지오와 매 박을 짚는 부드러운 킥 드럼, 맑은 사각파 리드가 어우러진 산뜻한 제품 시연용 루프다.",
@@ -5802,6 +5585,11 @@
    "name": "헌 스웨터",
    "description": "먹먹한 전자 피아노 나인스 코드 아래 낡은 질감의 붐뱁 비트가 스윙하고 아련한 비브라폰 훅이 간간이 울려 공부와 브이로그, 차분한 슬라이드에 어울린다.",
    "source": "2776d1c382d3"
+  },
+  "lofi-o1": {
+   "name": "김 서린 창에 그린 그림",
+   "description": "브러시로 연주하는 드럼과 따뜻한 베이스 위로 부드러운 피아노 선율이 가만히 내려앉아 조용히 공부하거나 생각을 가다듬고 명상할 때 어울립니다.",
+   "source": "6dc620c7049d"
   },
   "mariachi-01": {
    "name": "창가의 양모",
@@ -7587,6 +7375,1011 @@
    "name": "주머니 속 색종이 조각",
    "description": "뮤트 기타와 통통 튀는 베이스, 손뼉 위로 휘파람 같은 밝은 플루트 훅이 흐르고 후반에 조성이 올라가 브이로그와 공개 장면에 어울린다.",
    "source": "c7e67057ef6b"
+  },
+  "video-score-001": {
+   "name": "딱 사 초만 더",
+   "description": "119 BPM의 엇박 핑거 베이스와 부드러운 현악기 위로 건조한 일렉트릭 피아노가 흐르다가 마단조에서 밝은 사장조로 마무리되어 운동 클립과 피트니스 홍보, 챌린지 영상에 어울립니다.",
+   "source": "cd8451187f9a"
+  },
+  "video-score-002": {
+   "name": "한 번만 더 돌리면",
+   "description": "부드러운 스틸 스트링 기타와 핑거 베이스 위로 건조한 마림바 동기가 127 BPM의 짧고 길이가 바뀌는 마디를 타고 나단조에서 라장조로 기울어 사용법 영상과 공방 강좌, 제작기에 어울립니다.",
+   "source": "e2e2aac0833d"
+  },
+  "video-score-003": {
+   "name": "모퉁이와 모퉁이 사이",
+   "description": "펠트 피아노가 잔잔한 스트링 패드의 두 음 위로 바장조의 작은 선율을 그리고 뒤쪽 악구에는 먼 듯한 비브라폰이 화답하는 60 BPM의 곡으로, 호흡 연습과 마음챙김 클립, 차분한 해설에 어울립니다.",
+   "source": "6a95c95d03f0"
+  },
+  "video-score-004": {
+   "name": "여든 번 빚은 빵",
+   "description": "우쿨렐레가 바장조 선율을 여린박에서 시작하면 콘트라베이스가 짧게 걷고 일렉트릭 피아노와 가벼운 셰이커가 90 BPM으로 어우러져 제과점과 음식 릴스, 동네 가게 홍보와 아침 브이로그에 어울립니다.",
+   "source": "a6dbee647a93"
+  },
+  "video-score-005": {
+   "name": "잔에 맺힌 곡선",
+   "description": "드럼 없이 느리게 흐르는 패드 위로 부드러운 일렉트릭 피아노와 하프가 124 BPM의 내림라장조 선율을 주고받아 뷰티·스킨케어 제품 출시와 신제품 공개, 깔끔한 소셜 광고에 어울립니다.",
+   "source": "3aeee8b50f8d"
+  },
+  "video-score-006": {
+   "name": "물웅덩이 하나 더",
+   "description": "콘트라베이스가 짧게 내딛는 가운데 우쿨렐레의 가장조 가락에 마림바가 답하고 120 BPM의 가벼운 악구가 길이를 달리해 반려동물 돌봄과 지역 서비스 릴스, 브이로그와 친근한 홍보 영상에 어울립니다.",
+   "source": "74dd425d0f48"
+  },
+  "video-score-007": {
+   "name": "빈집인 줄 알았지",
+   "description": "부드러운 전자 건반과 거의 움직이지 않는 첼로 위로 낮은 클라리넷이 80 BPM의 다단조 선율을 풀어내 팟캐스트 클립과 인터뷰, 낭독 영상에 조용히 흐르는 배경이 됩니다.",
+   "source": "de3a1911c2ea"
+  },
+  "video-score-008": {
+   "name": "다음 층에 울린 종",
+   "description": "부드러운 일렉트릭 피아노 반주와 핑거 베이스 위로 가장조 비브라폰이 116 BPM으로 흐르다 악구 사이 잠시 비워 두어 접객업과 채용 영상, 호텔 홍보와 팀 소개에 어울립니다.",
+   "source": "1e8ee624a1e4"
+  },
+  "video-score-009": {
+   "name": "부둣가 장이 서는 날",
+   "description": "만돌린이 밝은 다장조 가락을 열고 조용한 아코디언과 마림바의 낮은 근음이 110 BPM으로 받쳐 주어 시장과 음식 릴스, 주말 행사와 여행 브이로그에 어울립니다.",
+   "source": "ec5672a05021"
+  },
+  "video-score-010": {
+   "name": "조그만 공전",
+   "description": "나일론 기타와 포근한 비올라 위로 오르골이 92 BPM의 부드러운 다장조 음형을 맴돌아 아기 소식과 가족 소식, 기념 슬라이드쇼와 아이들을 위한 잔잔한 영상에 어울립니다.",
+   "source": "0442bb4513a3"
+  },
+  "video-score-011": {
+   "name": "다섯에게 매는 리본",
+   "description": "나일론 기타 반주와 콘트라베이스 위로 첼레스타가 세 음의 동기를 되풀이하며 112 BPM의 내림나장조 선율을 엮어 연말 선물 안내와 크리스마스 매장 홍보, 계절 릴스에 어울립니다.",
+   "source": "d29d780555df"
+  },
+  "video-score-012": {
+   "name": "뒷마당으로 놀러 와",
+   "description": "핑거 베이스의 단단한 그루브와 엇박 일렉트릭 피아노, 조용한 손뼉 위로 클린 일렉트릭 기타가 100 BPM의 사장조 훅을 발전시켜 바비큐와 파티 초대, 여름 홍보와 소셜 클립에 어울립니다.",
+   "source": "582b84bd4596"
+  },
+  "video-score-013": {
+   "name": "빛이 비어 있는 자리",
+   "description": "낮은 스트링 패드 위로 부드러운 하프 선율이 조각조각 들리고 플루트가 짧게 화답하며 69 BPM으로 다단조와 내림마장조를 오가 천문·과학 해설과 다큐멘터리, 수업에 어울립니다.",
+   "source": "96ba3e93df0b"
+  },
+  "video-score-014": {
+   "name": "압력과 신호",
+   "description": "바장조 비브라폰이 짧은 동기를 연주하고 펠트 피아노와 첼로가 절반 속도의 느낌으로 받쳐 주는 곡으로, 표기 템포는 152 BPM이며 과학과 해부학 해설, 수업과 교육 영상에 어울립니다.",
+   "source": "32c3c530f157"
+  },
+  "video-score-015": {
+   "name": "물가를 내다보는 창",
+   "description": "낮은 콘트라베이스와 부드럽게 화음을 쌓는 일렉트릭 피아노 위로 비브라폰이 117 BPM의 내림라장조로 울려 부동산 매물 소개와 인테리어 투어, 차분한 라이프스타일 홍보에 어울립니다.",
+   "source": "c9f3a3139926"
+  },
+  "video-score-016": {
+   "name": "두 번째 유약",
+   "description": "낮은 비올라 위로 조용한 클린 기타가 흐르고 가끔 일렉트릭 피아노가 음을 보태며 97 BPM의 라단조가 바장조 쪽으로 밝아져 수공예품 홍보와 제작자 브이로그, 공예 영상에 어울립니다.",
+   "source": "679aa0ca5e17"
+  },
+  "video-score-017": {
+   "name": "책장을 넘기는 틈",
+   "description": "낮고 부드러운 피아노 위로 오르골과 하프가 105 BPM의 다장조 동기를 나눠 연주해 동화 읽기와 어린이 영상, 책 홍보와 잠자리 애니메이션에 어울립니다.",
+   "source": "a75fa588b489"
+  },
+  "video-score-018": {
+   "name": "네 발로 찾아온 집",
+   "description": "잔잔한 나일론 기타의 올려 치기와 드문드문 걷는 콘트라베이스 위로 플루트가 84 BPM의 사장조 선율을 이끌다 잠시 단조로 돌아서 반려동물 입양 호소와 동물·자선 영상에 어울립니다.",
+   "source": "891dbd56dcbf"
+  },
+  "video-score-019": {
+   "name": "거울 앞의 빈 의자",
+   "description": "짧게 끊는 나일론 기타 화음과 부드러운 슬랩 베이스 위로 비브라폰이 110 BPM의 마장조 그루브를 타고 올라 미용실과 뷰티 홍보, 패션 릴스와 예약 광고에 어울립니다.",
+   "source": "b8edb1e8ec17"
+  },
+  "video-score-020": {
+   "name": "건반 끝까지",
+   "description": "낮은 음역의 일렉트릭 피아노와 부드러운 첼로가 110 BPM의 사장조에서 마단조를 거쳐 Gmaj7 화음으로 마무리되어 음악 학원 홍보와 수업, 차분한 공지에 어울립니다.",
+   "source": "18a9b2ff4b5a"
+  },
+  "video-score-021": {
+   "name": "잉크와 국물과 네온",
+   "description": "성긴 Amaj7 일렉트릭 피아노 화음과 엇박 클린 기타, 걸어가는 핑거 베이스가 113 BPM으로 어우러져 식당 개업과 음식 릴스, 도시의 밤을 담은 브이로그에 어울립니다.",
+   "source": "e2943d12e798"
+  },
+  "video-score-022": {
+   "name": "팔레트 위의 날씨",
+   "description": "펠트 피아노와 절제된 첼로가 84 BPM의 라단조를 연주하고 이따금 숨결 어린 샤쿠하치가 응답해 미술·갤러리 홍보와 작업실 브이로그, 사색적인 슬라이드쇼에 어울립니다.",
+   "source": "e908fa8717b3"
+  },
+  "video-score-023": {
+   "name": "배달부가 지나는 골목",
+   "description": "단단한 FM 베이스와 엇박 칩튠 플럭 위로 건조한 사각파 선율이 142 BPM의 내림나장조로 달려 픽셀 아트 게임과 마을 장면, 복고풍 공지와 소셜 클립에 어울립니다.",
+   "source": "1ab88c24af9d"
+  },
+  "video-score-024": {
+   "name": "들를 때마다 잎 하나",
+   "description": "낮은 핑거 베이스 위로 마림바의 내림나장조 음형과 빠른 우쿨렐레 화음이 116 BPM으로 어우러져 앱 홍보와 상점·원예점 릴스, 경쾌한 제품 시연에 어울립니다.",
+   "source": "59d2337c8ffd"
+  },
+  "video-score-025": {
+   "name": "숟가락 곁에 남은 불씨",
+   "description": "조용한 아코디언과 부드러운 베이스 위로 우드가 현을 뜯어 가단조의 작은 동기를 89 BPM으로 풀어내며 타악기가 없어 요리와 레시피 영상, 음식 브이로그와 조리법 안내에 어울립니다.",
+   "source": "19d7f37d1356"
+  },
+  "video-score-026": {
+   "name": "뿌리가 뻗을 자리",
+   "description": "나일론 기타가 95 BPM의 가장조 선율을 타고 오르면 절제된 클라리넷이 그림자처럼 따르고 첼로가 긴 음을 받쳐 주어 정원 가꾸기와 식물 관리 강좌, 집 일상 브이로그에 어울립니다.",
+   "source": "a8a73dd047b0"
+  },
+  "video-score-027": {
+   "name": "아주 작은 차이",
+   "description": "따뜻한 일렉트릭 피아노와 짧은 FM 베이스 위로 부드러운 칩튠 플럭이 115 BPM의 내림가장조 선율을 펼쳐 핀테크와 앱 기능 홍보, 제품 시연과 설명 슬라이드에 어울립니다.",
+   "source": "198c196168b3"
+  },
+  "video-score-028": {
+   "name": "물때가 바뀌는 곳",
+   "description": "어두운 저음 피아노와 작은 하프 음형, 짧게 흐르는 첼로가 97 BPM의 다단조에서 내림가와 내림마 화음을 거치며 잠시 밝아져 책 예고편과 분위기 있는 이야기, 바닷가 영상에 어울립니다.",
+   "source": "908efe077264"
+  },
+  "video-score-029": {
+   "name": "온도를 잇는 선",
+   "description": "비브라폰이 120 BPM의 내림마장조 선율을 타고 오르고 호른이 부드럽게 답하면 첼로가 짧은 근음으로 받쳐 주어 과학 해설과 교실 영상, 수업에 어울립니다.",
+   "source": "aa58308319c3"
+  },
+  "video-score-030": {
+   "name": "매트를 펴는 방",
+   "description": "가까이 들리는 하프 음형을 낮은 일렉트릭 피아노가 잡아 주고 가끔 숨결 섞인 네이가 답하는 73 BPM의 내림마장조 곡으로, 요가·웰니스 스튜디오와 차분한 공지, 느린 사진 영상에 어울립니다.",
+   "source": "98f08ca688c7"
+  },
+  "video-score-031": {
+   "name": "고리 하나만 더",
+   "description": "나일론 기타의 부드러운 저음 위로 첼레스타가 톡톡 울리고 하프가 두 음씩 짚는 100 BPM의 나단조 곡으로, 라장조로 안착해 앱 홍보와 습관·생산성 영상, 차분한 제품 시연에 어울립니다.",
+   "source": "7e65c548feb6"
+  },
+  "video-score-032": {
+   "name": "한 바퀴만 더",
+   "description": "프로그래밍한 FM 베이스와 건조한 킥 위에서 박자를 비껴 가는 톱니파 리드가 122 BPM의 올림바단조 네 음 동기를 점점 잘게 쪼개 고강도 인터벌 운동과 헬스장 홍보, 운동 클립과 스포츠 릴스에 어울립니다.",
+   "source": "6ee23a021c7e"
+  },
+  "video-score-033": {
+   "name": "씨앗 다음에 또 씨앗",
+   "description": "건조한 고토가 사장조 동기를 상승 선율로 발전시키고 둥근 핑거 베이스 위에서 플루트가 80 BPM으로 답해 수학과 자연 해설, 수업과 다큐멘터리에 어울립니다.",
+   "source": "eaee8f2641c6"
+  },
+  "video-score-034": {
+   "name": "옷을 개는 자리",
+   "description": "첼레스타가 사이사이를 비운 짧은 마장조 동기를 연주하고 조용한 클린 기타와 절제된 비올라가 86 BPM으로 응답해 살림 요령과 정리 영상, 라이프스타일 브이로그에 어울립니다.",
+   "source": "a66a9d488ecb"
+  },
+  "video-score-035": {
+   "name": "줄지은 전구 아래",
+   "description": "작은 하프 음형과 부드러운 첼레스타, 활로 켜는 첼로가 72 BPM의 내림라장조에서 중간중간 온전히 쉬어 가 약혼과 결혼 소식, 낭만적인 사진 영상과 겨울 인사에 어울립니다.",
+   "source": "60dcd4b34b29"
+  },
+  "video-score-036": {
+   "name": "각도를 달리하면",
+   "description": "따뜻하게 이어지는 현악 음 위로 짧게 끊는 고토 패턴에 플루트가 부드러운 두 음으로 답하는 92 BPM의 내림마장조 곡으로, 물리와 광학 해설, 수업과 교실 슬라이드에 어울립니다.",
+   "source": "d61b6656c1e8"
+  },
+  "video-score-037": {
+   "name": "창가에 앉은 울새",
+   "description": "우쿨렐레의 펼침화음과 첼로의 긴 근음 위로 플루트가 드럼 없이 92 BPM의 가장조 선율을 타고 올라 겨울 인사와 연말 상점 카드, 계절 소셜 게시물에 어울립니다.",
+   "source": "61a1285d48d5"
+  },
+  "video-score-038": {
+   "name": "여섯 살의 설탕 장식",
+   "description": "둥근 마림바가 라장조 동기를 열고 핑거 베이스 위로 나일론 기타가 두 음씩 짚는 92 BPM의 곡으로, 어린이 생일 초대장과 아동 애니메이션, 파티 영상에 어울립니다.",
+   "source": "860f22c072dd"
+  },
+  "video-score-039": {
+   "name": "계산대에서 찍힌 글자",
+   "description": "일렉트릭 피아노의 짧은 나단조 음형에 희미한 사각파가 답하고 FM 베이스가 짧게 받치는 가운데 121 BPM의 악센트 앞뒤로 쉬어 가 할인 카운트다운과 소매점 광고, 홍보 스토리에 어울립니다.",
+   "source": "a607d1adbd72"
+  },
+  "video-score-040": {
+   "name": "바구니 속 세 가지",
+   "description": "짧은 슬랩 베이스 음형 위로 날렵한 스틸팬이 가장조 동기를 던지고 일렉트릭 피아노가 100 BPM으로 화답해 온라인 판매와 상점 홍보, 경쾌한 제품 스토리에 어울립니다.",
+   "source": "f658dba01a95"
+  },
+  "video-score-041": {
+   "name": "화면을 가로지른 초록",
+   "description": "FM 베이스와 일렉트릭 피아노의 짧은 타격음 위로 툭툭 끊기는 사각파 리드가 147 BPM의 마단조 선율을 타고 올라 아케이드풍 할인 광고와 픽셀 게임, 빠른 소셜 스토리에 어울립니다.",
+   "source": "8e9636a114e0"
+  },
+  "video-score-042": {
+   "name": "흐르는 잔액",
+   "description": "가벼운 현악 음향과 단단한 핑거 베이스 위로 하프시코드가 115 BPM의 마단조를 부드럽게 튕겨 금융·비즈니스 웨비나와 설명 슬라이드, 강좌 홍보에 어울립니다.",
+   "source": "dc6a9bc2ce02"
+  },
+  "video-score-043": {
+   "name": "자리를 내어 줘",
+   "description": "고토가 작은 사장조 동기를 열면 현악 합주가 음을 길게 받치고 플루트가 간격을 두고 106 BPM으로 답해 지역 공지와 자선 행사, 부드럽게 참여를 권하는 영상에 어울립니다.",
+   "source": "3468569fafc2"
+  },
+  "video-score-044": {
+   "name": "살며시 묶은 앨범",
+   "description": "피아노 동기와 나일론 기타의 저음과 화음, 낮은 비올라가 99 BPM의 라장조 실내악 소품을 부드러운 왈츠로 펼쳐 가족의 추억과 인사, 사진 앨범에 어울립니다.",
+   "source": "c02626951a39"
+  },
+  "video-score-045": {
+   "name": "창가에 비친 다섯",
+   "description": "두 음만 짚는 나일론 기타의 셸 보이싱과 엇박으로 걷는 콘트라베이스 위로 비브라폰 동기가 흐르는 81 BPM의 바장조 라운지 곡으로, 바와 밤 문화 홍보, 퇴근 후 행사와 느긋한 소셜 게시물에 어울립니다.",
+   "source": "5ec1c95e4633"
+  },
+  "video-score-046": {
+   "name": "해 진 뒤 4번 부두",
+   "description": "짧은 올림바단조 신스 플럭이 둥근 FM 베이스와 클린 기타의 짧은 응답을 만나 122 BPM으로 흐르며 축제 출연진 소개와 야간 행사, 공연 공지에 어울립니다.",
+   "source": "d1daf392fb89"
+  },
+  "video-score-047": {
+   "name": "거리가 멀어질 때",
+   "description": "얇은 톱니파와 반복되는 FM 베이스 위로 짧은 마단조 일렉트릭 피아노 음형이 112 BPM으로 흐르다 고요 속에 잦아들어 오디오·테크 신제품 공개와 세련된 광고에 어울립니다.",
+   "source": "e54859f264f0"
+  },
+  "video-score-048": {
+   "name": "호숫가 종이 여행권",
+   "description": "울림을 줄인 콘트라베이스 위로 나일론 기타가 사장조 선율을 열고 플루트가 짧은 곡선으로 답하는 102 BPM의 곡으로, 여행 특가와 주말여행 홍보, 야외 브이로그에 어울립니다.",
+   "source": "e4520e967363"
+  },
+  "video-score-049": {
+   "name": "별 하나만 더",
+   "description": "부드러운 사각파 리드가 147 BPM의 다장조 가락을 통통 뛰어가고 마림바의 응답과 짧은 FM 베이스가 따라와 픽셀 아트 게임과 레벨업·생일 축하, 어린이 클립에 어울립니다.",
+   "source": "688912d53f4c"
+  },
+  "video-score-050": {
+   "name": "두 손이 짠 가장자리",
+   "description": "나일론 기타와 콘트라베이스, 비올라가 133 BPM의 라장조에서 개방 오도 음정을 모아 재빠른 리듬을 엮어 생활용품과 직물 판매, 공예 홍보와 짧은 매장 스토리에 어울립니다.",
+   "source": "170a22d16d17"
+  },
+  "video-score-051": {
+   "name": "여덟 시의 반송파",
+   "description": "낮게 맥동하는 FM 베이스와 일렉트릭 피아노의 셸 보이싱 위로 짧게 끊는 사각파 리드가 106 BPM의 가단조 음형을 연주해 라이브 방송 공지와 복고풍 카운트다운, 밤의 스토리에 어울립니다.",
+   "source": "02bbd45fca74"
+  },
+  "video-score-052": {
+   "name": "토요일 세 시의 경기",
+   "description": "짧은 금관 신호에 뮤트한 일렉트릭 기타가 화답하고 슬랩 베이스가 107 BPM의 가단조 맥박을 다잡아 경기일 홍보와 스포츠클럽 행사, 경기 일정 공지에 어울립니다.",
+   "source": "7363237897bf"
+  },
+  "video-score-053": {
+   "name": "네 자리에 서 봐",
+   "description": "사장조 클린 기타 훅에 엇박 일렉트릭 피아노와 울림을 줄인 핑거 베이스, 가벼운 드럼이 122 BPM으로 맞물려 동호회 회원 모집과 팀 스포츠 릴스, 지역 행사에 어울립니다.",
+   "source": "c2add6009e44"
+  },
+  "video-score-054": {
+   "name": "접어 둔 메뉴판",
+   "description": "하프시코드가 바장조 음형을 열고 조용한 클라리넷이 답하며 첼로가 군데군데 근음을 짚는 114 BPM의 곡으로, 만찬 행사와 메뉴 공개, 우아한 음식 홍보에 어울립니다.",
+   "source": "7e95c1dc89a0"
+  },
+  "video-score-055": {
+   "name": "아홉 시에 돌아와요",
+   "description": "핑거 베이스 위에서 오르골이 묻고 부드러운 아코디언 화음이 답하는 114 BPM의 마장조 곡으로, 성기고 리듬감 있게 흘러 연휴 영업시간 안내와 새해 매장 게시물, 계절 카드에 어울립니다.",
+   "source": "20c54f748ec5"
+  },
+  "video-score-056": {
+   "name": "서늘해진 모서리",
+   "description": "역위상의 플럭과 한 옥타브 아래의 부드러운 저음 위로 스틸팬이 107 BPM의 라단조에서 짧게 끊어 화답해 가정 방문 서비스 광고와 여름 홍보, 짧은 제품 광고에 어울립니다.",
+   "source": "f6b4b2854560"
+  },
+  "video-score-057": {
+   "name": "아홉 시의 잔디밭",
+   "description": "실내악풍 아코디언과 나일론 기타, 절제된 콘트라베이스가 127 BPM의 가단조로 흐르다 조용한 다장조로 마무리되어 야외 영화 상영과 여름 행사, 추억을 부르는 홍보에 어울립니다.",
+   "source": "d01b86e4f51e"
+  },
+  "video-score-058": {
+   "name": "현관 매트 위 열쇠",
+   "description": "나일론 기타가 104 BPM의 마장조 선율을 타고 오르면 일렉트릭 피아노가 두 음씩 조용히 받치고 멀리서 클라리넷이 답해 부동산 매물 방문과 집 투어, 친근한 지역 홍보에 어울립니다.",
+   "source": "03f2015e16fd"
+  },
+  "video-score-059": {
+   "name": "정원 파티가 끝난 뒤",
+   "description": "부드러운 일렉트릭 피아노와 조용히 저음을 맡은 첼로 위로 나일론 기타가 109 BPM의 짧은 마장조 악구를 되짚어 감사 카드와 파티 하이라이트, 잔잔한 사진 모음 영상에 어울립니다.",
+   "source": "accda3cff344"
+  },
+  "video-score-060": {
+   "name": "목요일의 여린박",
+   "description": "가까이서 들리는 색소폰의 여린박과 가볍게 솟는 피아노 화음, 걸어가는 콘트라베이스가 138 BPM의 내림나장조 소편성 재즈를 이뤄 재즈의 밤과 라이브 음악 홍보, 바 행사에 어울립니다.",
+   "source": "358570d715fd"
+  },
+  "video-score-061": {
+   "name": "둘을 위해 차린 식탁",
+   "description": "나일론 기타가 살짝 늦춰 내림마장조 선율을 열면 아코디언이 부드럽게 두 음을 짚고 비올라가 뒤늦게 화답하는 76 BPM의 곡으로, 밸런타인 만찬과 낭만적인 식당 홍보, 데이트 초대에 어울립니다.",
+   "source": "5b55340f8810"
+  },
+  "video-score-062": {
+   "name": "자갈밭에 드는 물",
+   "description": "만돌린이 라장조 음형을 시작하고 부드러운 일렉트릭 피아노와 짧게 짚는 콘트라베이스, 가벼운 드럼이 104 BPM으로 합류해 자원봉사자 모집과 환경 캠페인, 해안 마을 영상에 어울립니다.",
+   "source": "5920af601141"
+  },
+  "video-score-063": {
+   "name": "길게 이어진 한 줄",
+   "description": "짧은 FM 베이스와 가벼운 드럼 위에서 나일론 기타가 가장조 선율을 오르고 낮은 비브라폰이 105 BPM으로 응답해 달리기와 훈련 계획, 지구력 이야기와 동기 부여용 스포츠 영상에 어울립니다.",
+   "source": "505b2f76b712"
+  },
+  "video-score-064": {
+   "name": "자 하나에 세 가지 빛",
+   "description": "첼레스타가 라장조 음형을 열면 클라리넷이 부드럽게 화답하고 하프가 낮은 근음을 짧게 짚는 타악기를 쓰지 않은 130 BPM의 곡으로, 화학과 과학 해설, 교실 영상과 수업에 어울립니다.",
+   "source": "a524c39d9df0"
+  },
+  "video-score-065": {
+   "name": "돌탑에서 식탁까지",
+   "description": "낮은 첼로와 드문 플루트 곁에서 나일론 기타가 92 BPM의 탁 트인 라장조 음형을 연주하다 정점 근처에서 의도적으로 숨을 죽여 등산과 산악 여행 영상, 야외 브이로그와 휴가 홍보에 어울립니다.",
+   "source": "24b1c44c7ebd"
+  },
+  "video-score-066": {
+   "name": "둘을 위한 종이 한 장",
+   "description": "나일론 기타가 조용히 두 음을 짚고 뒤늦게 들어서는 내림나장조 피아노 주제를 부드러운 비브라폰이 악구마다 받아 주는 88 BPM의 곡으로, 결혼 일정 안내와 웨딩 영상, 낭만적인 초대장에 어울립니다.",
+   "source": "fa6540b1c9fa"
+  },
+  "video-score-067": {
+   "name": "작업대 끝의 여백",
+   "description": "짧은 FM 베이스와 어두운 패드 위로 울림을 줄인 마림바가 93 BPM의 다단조 음형을 그려 기술 리뷰와 채널 예고편, 전자기기 영상에 어울립니다.",
+   "source": "96ce9eb030e5"
+  },
+  "video-score-068": {
+   "name": "한 레일 위의 상자 셋",
+   "description": "짜임새 있게 쓴 만돌린 음형에 조용한 아코디언이 답하고 활로 살짝 켠 베이스가 받치는 109 BPM의 사장조 실내악풍 포크로, 가구·생활용품 출시와 제품 영상, 디자인 홍보에 어울립니다.",
+   "source": "c951443bf230"
+  },
+  "video-score-069": {
+   "name": "한 거리의 여러 페이지",
+   "description": "일렉트릭 피아노가 내림나장조 음형을 소개하면 클라리넷이 답하고 콘트라베이스가 근음과 오도를 짚는 116 BPM의 곡으로, 연간 결산과 소규모 상점 홍보, 데이터 슬라이드에 어울립니다.",
+   "source": "289c8b1e352f"
+  },
+  "video-score-070": {
+   "name": "놋쇠 기둥 옆에서",
+   "description": "두 음씩 짚는 재즈 기타와 걸어가는 콘트라베이스 위로 색소폰이 92 BPM의 내림나장조 선율을 타악기 없이 이끌어 이발소·그루밍 홍보와 도시 브이로그, 소상공인 광고에 어울립니다.",
+   "source": "bc1faffa41ab"
+  },
+  "video-score-071": {
+   "name": "다섯 번의 짧은 나들이",
+   "description": "손가락으로 두 음씩 뜯는 우쿨렐레와 낮게 걷는 콘트라베이스 위로 비브라폰이 93 BPM의 내림나장조로 길을 그려 사용법 해설과 도시 서비스 안내, 앱 사용 안내에 어울립니다.",
+   "source": "11c220f1ac92"
+  },
+  "video-score-072": {
+   "name": "마음껏 놀 자리",
+   "description": "부드러운 우쿨렐레의 두 음과 절제된 첼로 위로 오르골의 높은 가장조 선율이 128 BPM으로 흘러 자선 호소와 아동 지원 활동, 따뜻한 모금 영상에 어울립니다.",
+   "source": "190727fea27f"
+  },
+  "video-score-073": {
+   "name": "산장의 등불",
+   "description": "첼로와 낮은 아코디언, 하프 위로 첼레스타가 108 BPM의 내림마장조 음형을 그려 크리스마스 마켓과 겨울 행사, 명절 홍보에 어울립니다.",
+   "source": "f7b60ae6f1fd"
+  },
+  "video-score-074": {
+   "name": "바퀴살과 신호등",
+   "description": "둥근 소리의 콘트라베이스 위로 부드러운 만돌린이 흐르고 비올라가 96 BPM의 가장조에서 짧게 응답해 시정 데이터 보고와 교통 소식, 도시 인포그래픽에 어울립니다.",
+   "source": "2ae92e6095a7"
+  },
+  "video-score-075": {
+   "name": "한 액자에 담긴 시절",
+   "description": "가까이 들리는 피아노가 다장조 주제를 열면 활로 켜는 비올라 화음과 나일론 기타의 짧은 가락이 96 BPM으로 어우러져 끝으로 갈수록 따뜻해지는 곡으로, 졸업 영상과 졸업 앨범 도입부, 추억 모음에 어울립니다.",
+   "source": "4951e7f75f2e"
+  },
+  "video-score-076": {
+   "name": "비어 있는 받침대",
+   "description": "피아노가 던진 내림마장조 선율을 호른이 이어받고 비올라 화음과 절제된 콘트라베이스, 하프가 136 BPM으로 더해져 시상식과 갈라, 축하 행사의 오프닝에 어울립니다.",
+   "source": "2f1051bdb553"
+  },
+  "video-score-077": {
+   "name": "남겨 둔 불 하나",
+   "description": "가까운 일렉트릭 피아노 음과 조용하고 낮은 첼로 곁에서 하프가 87 BPM의 내림가장조로 짤막하게 화답해 집들이 초대와 포근한 일상 영상, 다정한 인사에 어울립니다.",
+   "source": "947f1783807a"
+  },
+  "video-score-078": {
+   "name": "마이크 하나와 코미디언 셋",
+   "description": "짧은 클라리넷 선율과 건조한 일렉트릭 피아노 화음, 짤막하게 끊는 워킹 베이스가 101 BPM의 내림가장조 클럽 트리오를 이뤄 코미디 공연과 펍 행사, 유쾌한 홍보에 어울립니다.",
+   "source": "36fda286f498"
+  },
+  "video-score-079": {
+   "name": "한 방 가득 작은 생각들",
+   "description": "낮은 FM 베이스 위로 클린 일렉트릭 기타가 사장조 상승 선율을 열고 마림바가 107 BPM으로 짧게 화답해 콘퍼런스 홍보와 연사 소개, 창작 행사 광고에 어울립니다.",
+   "source": "7d8c18e0d177"
+  },
+  "video-score-080": {
+   "name": "창을 열어 둬",
+   "description": "엇갈려 들어오는 뮤트 기타의 두 음과 싱코페이션을 넣은 핑거 베이스 위로 비브라폰이 110 BPM의 내림마장조에서 짧은 음형을 연주해 업무 공간과 개방 행사 홍보, 사무실 투어와 스타트업 광고에 어울립니다.",
+   "source": "a6259ed687e5"
+  },
+  "video-score-081": {
+   "name": "함께 맞는 봄",
+   "description": "피아노 위로 가사 없는 합창이 파트별로 라장조 화음을 쌓고 105 BPM의 유연한 세 박자가 흘러 합창단과 음악회 홍보, 봄 행사와 지역 영상에 어울립니다.",
+   "source": "3c9ab4c699ed"
+  },
+  "video-score-082": {
+   "name": "시계 속 균형바퀴",
+   "description": "밝은 일렉트릭 피아노가 떨리는 다단조 음형을 연주하고 클린 기타의 간결한 응답과 짧은 첼로 음이 128 BPM으로 받쳐 주어 명품과 시계 출시, 기계 제품 영상과 세련된 티저에 어울립니다.",
+   "source": "4b217f729721"
+  },
+  "video-score-083": {
+   "name": "처음 구운 빵 네 덩이",
+   "description": "가까이서 들리는 나일론 기타의 가장조 음형에 비브라폰이 부드러운 빛깔을 보태고 핑거 베이스가 117 BPM으로 절제해 받쳐 주어 고객 이야기와 이용 후기, 소상공인용 소프트웨어 영상에 어울립니다.",
+   "source": "842bb793dbba"
+  },
+  "video-score-084": {
+   "name": "열람실 장부",
+   "description": "비브라폰이 내림마장조 음을 하나씩 고르면 피아노가 답하고 콘트라베이스가 독립된 저음선을 받치는 84 BPM의 곡으로, 부드러운 셋잇단 리듬으로 넘어가 연차 보고와 지역 소식, 데이터 슬라이드에 어울립니다.",
+   "source": "3b121ba998bd"
+  },
+  "video-score-085": {
+   "name": "능선을 넘어서",
+   "description": "조용한 첼로의 삼도 음정 위에서 성긴 만돌린 음형이 사장조로 흐르다가 하모니카가 끝을 활짝 여는 109 BPM의 곡으로, 아웃도어 장비 출시와 캠핑 브이로그, 트레일 영상에 어울립니다.",
+   "source": "3f0b0c1c85fa"
+  },
+  "video-score-086": {
+   "name": "꼭 맞게 잰 한 잔",
+   "description": "짧은 베이스 음 위로 따뜻한 비브라폰과 가까이 들리는 나일론 기타의 응답이 108 BPM의 사단조로 어우러져 커피와 주방 가전 출시, 제품 영상과 카페 홍보에 어울립니다.",
+   "source": "604b7f0ed796"
+  },
+  "video-score-087": {
+   "name": "녹아 흐르는 불씨",
+   "description": "묵직한 첫 타격음을 중심으로 일렉트릭 피아노와 플럭, 패드와 베이스, 가벼운 드럼 세트가 125 BPM의 라단조로 어우러져 제품 티저와 주방용품 출시, 강렬한 홍보 영상에 어울립니다.",
+   "source": "c941eb5759a1"
+  },
+  "video-score-088": {
+   "name": "잉크로 이은 고리",
+   "description": "코라가 뜯어 내는 올림바단조 음형에 차분한 피아노의 두 음과 부드러운 FM 베이스가 123 BPM으로 답하다 가장조로 밝아져 앱 업데이트와 기능 릴스, 생산성 시연에 어울립니다.",
+   "source": "65c0bf57acc5"
+  },
+  "video-score-089": {
+   "name": "숨 돌릴 여백",
+   "description": "부드러운 나일론 기타의 마장조 선율에 첼레스타가 짧게 답하고 낮은 첼로가 중심을 잡아 주는 103 BPM의 곡으로, 불규칙한 마디를 느긋하게 지나 의원 방문 안내와 의료 해설, 차분한 서비스 영상에 어울립니다.",
+   "source": "6d31e8779c4c"
+  },
+  "video-score-090": {
+   "name": "손끝 사이의 종이",
+   "description": "낮은 일렉트릭 피아노가 내림나장조 화음을 더듬어 가면 콘트라베이스가 맥박을 새기고 클라리넷이 절제해 답하는 108 BPM의 곡으로, 금융 알림과 회계 서비스 홍보, 체크리스트 해설에 어울립니다.",
+   "source": "50ada9606c68"
+  },
+  "video-score-091": {
+   "name": "문 앞에 쌓이는 잎",
+   "description": "근음과 오도를 짚는 핑거 베이스 위로 부드러운 비브라폰이 바장조 선율을 그리고 가끔 플루트가 120 BPM으로 답해 가을 홍보와 지역 보건 안내, 계절 매장 영상에 어울립니다.",
+   "source": "4b82d9cdbc48"
+  },
+  "video-score-092": {
+   "name": "겨울을 들이는 집",
+   "description": "내림마장조 피아노와 낮은 오르간의 응답, 조용한 핑거 베이스가 72 BPM으로 어우러지며 단조의 그늘이 온기로 바뀌어 자선 활동 보고와 겨울 후원 호소, 지역사회 성과 영상에 어울립니다.",
+   "source": "04df583ba9cd"
+  },
+  "video-score-093": {
+   "name": "달마다 가는 커피",
+   "description": "일렉트릭 피아노 화음에 클라리넷이 음정으로 답하고 콘트라베이스를 손끝으로 뜯는 92 BPM의 따뜻한 바장조 라운지 곡으로, 커피와 구독 서비스 홍보, 카페 릴스와 아침 브이로그에 어울립니다.",
+   "source": "033e05745c25"
+  },
+  "video-score-094": {
+   "name": "그림으로 잇는 바통",
+   "description": "일렉트릭 피아노의 두 음과 신스 베이스의 짤막한 지속음이 스틸팬을 포근히 받치는 107 BPM의 가단조 곡으로, 드럼 루프 없이 흘러 생물·과학 해설과 수업, 교실 영상에 어울립니다.",
+   "source": "86a3e53ef891"
+  },
+  "video-score-095": {
+   "name": "그 사이에 비친 빛",
+   "description": "부드러운 스트링 패드와 낮은 하프 위에서 비브라폰이 가단조 음형에 화답하고 높은 음역을 길게 비워 두는 92 BPM의 곡으로, 박물관과 전시 개막, 예술 영상과 우아한 홍보에 어울립니다.",
+   "source": "84260f5a4f0b"
+  },
+  "video-score-096": {
+   "name": "바통을 잇는 박자",
+   "description": "맥동하는 핑거 베이스 위로 클린 기타가 짧은 가장조 선율을 달리고 건조한 일렉트릭 피아노가 132 BPM으로 답해 동호회 연말 결산과 달리기·스포츠 행사 요약, 시즌 하이라이트에 어울립니다.",
+   "source": "4b1b324d2823"
+  },
+  "video-score-097": {
+   "name": "소인 세 개의 여행",
+   "description": "만돌린의 라장조 선율이 오르면 플루트가 길게 답하고 콘트라베이스가 짧게 짚는 100 BPM의 곡으로, 여행 홍보와 지중해 여행, 여름 브이로그에 어울립니다.",
+   "source": "c9678a00e784"
+  },
+  "video-score-098": {
+   "name": "나뭇결은 남는다",
+   "description": "건조한 나일론 기타와 낮은 첼로, 성긴 클라리넷의 응답이 80 BPM의 라장조에서 팔분음표 두 개씩 짧게 모여 회사 창립 기념과 공예 업체의 역사, 주요 성과 연표에 어울립니다.",
+   "source": "7cb946097445"
+  },
+  "video-score-099": {
+   "name": "다섯 빛깔의 방",
+   "description": "마림바의 다장조 오음음계 선율이 패드와 플럭, 핑거 베이스와 가벼운 드럼 세트 위로 120 BPM의 빠른 컷처럼 이어져 앱 출시와 마스코트 홍보, 짧은 제품 시연에 어울립니다.",
+   "source": "e891d1733c59"
+  },
+  "video-score-100": {
+   "name": "한 사람 더 앉을 곳",
+   "description": "부드러운 클라리넷과 나누어 짚는 하프 음, 바닥을 받치는 첼로가 76 BPM의 라장조 실내악을 이뤄 추수감사절 인사와 가족 만찬 초대, 가을 영상에 어울립니다.",
+   "source": "f94a267df3eb"
+  },
+  "video-score-101": {
+   "name": "작은 교실의 큰 낱말",
+   "description": "마림바가 가장조 음형을 연주하면 클린 기타가 두 음씩 짚고 절제된 핑거 베이스가 120 BPM으로 받쳐 주어 학교 신입생 모집과 강좌 홍보, 교육 영상에 어울립니다.",
+   "source": "2a087e203a9e"
+  },
+  "video-score-102": {
+   "name": "온기를 가두는 법",
+   "description": "마림바가 가벼운 마장조 음형에 답하고 낮은 클라리넷의 응답과 드문드문 짚는 핑거 베이스가 104 BPM으로 이어져 살림 요령과 에너지 절약 안내, 공공 정보 영상에 어울립니다.",
+   "source": "5e2ddb575fae"
+  },
+  "video-score-103": {
+   "name": "열어 둔 문 하나",
+   "description": "섬세하고 낮은 하프의 두 음과 가볍게 스치는 첼로 저음 위로 피아노 음형이 한층 가벼워져 돌아오는 92 BPM의 다장조 실내악으로, 동물 보호소·자선단체 활동 결산과 연차 보고, 따뜻한 후원 호소에 어울립니다.",
+   "source": "7ce058e2616c"
+  },
+  "video-score-104": {
+   "name": "첫 햇살이 든 창",
+   "description": "따뜻한 피아노의 높은 음정을 부드러운 비브라폰이 비추고 성긴 콘트라베이스가 받치는 96 BPM의 라장조 겨울 곡으로, 잠시 마단조에서 숨을 골라 연휴 영업시간 안내와 겨울 매장 게시물, 계절 카드에 어울립니다.",
+   "source": "fb955c981bc5"
+  },
+  "video-score-105": {
+   "name": "이어 달리는 열",
+   "description": "또렷한 마림바가 둥근 일렉트릭 피아노와 맥동하는 핑거 베이스 위에서 95 BPM의 올림바단조를 가장조로 열어 가정 에너지 해설과 기술 사용법, 수업에 어울립니다.",
+   "source": "1bded1b5736b"
+  },
+  "video-score-106": {
+   "name": "열이 돌아가는 길",
+   "description": "따뜻한 호른과 첼로 위에서 비브라폰 음형이 98 BPM의 사단조로 길이가 바뀌는 짧은 마디를 지나 끝에서 서서히 느려져 주방 과학과 물리 해설, 수업과 교실 영상에 어울립니다.",
+   "source": "9dbc3bed7ecb"
+  },
+  "video-score-107": {
+   "name": "온기가 도는 회로",
+   "description": "하프가 간결한 사장조 선율을 뜯으면 일렉트릭 피아노가 음을 떼어 응답하고 핑거 베이스가 드문드문 근음을 짚는 96 BPM의 곡으로, 생물과 해부학 해설, 수업과 보건 교육에 어울립니다.",
+   "source": "41224d881f89"
+  },
+  "video-score-108": {
+   "name": "네모를 읽는 법",
+   "description": "조용한 패드 위로 아날로그 플럭이 124 BPM의 마단조 엇박을 타고 선율이 꺾일 때 샤쿠하치가 간간이 숨결을 보태 기술 해설과 데이터·코딩 수업, 제품 시연에 어울립니다.",
+   "source": "9759f13d8175"
+  },
+  "video-score-109": {
+   "name": "물속으로 든 햇살",
+   "description": "활로 켜는 첼로 위로 플루트가 마장조 선율을 이어가고 하프가 88 BPM으로 짧게 답해 날씨와 광학 해설, 자연 수업과 잔잔한 다큐멘터리에 어울립니다.",
+   "source": "548de5d30bee"
+  },
+  "video-score-110": {
+   "name": "빛으로 가는 두 길",
+   "description": "구정이 가장조 음형을 열고 플루트의 작은 응답과 첼로의 짧은 근음이 103 BPM의 고른 짧은 마디를 채워 식물학과 원예 해설, 자연 수업과 다큐멘터리에 어울립니다.",
+   "source": "6b76765f3d9a"
+  },
+  "video-score-111": {
+   "name": "압력이 새긴 선",
+   "description": "낮은 콘트라베이스와 화성을 휘는 비올라, 표면을 수놓는 마림바가 108 BPM의 라단조 실내악을 이루다 잠시 내림나와 다 화음으로 솟아 지구과학 해설과 자연 다큐멘터리, 수업에 어울립니다.",
+   "source": "ad93d653d67e"
+  },
+  "video-score-112": {
+   "name": "유선형 습작",
+   "description": "일렉트릭 피아노가 시작한 80 BPM의 라장조 선율이 마림바의 팔분음표로 압축됐다가 첼로와 높은 현악기 두 성부 위에서 풀려나며 드럼이 없어 물리와 비행 해설, 수업과 다큐멘터리에 어울립니다.",
+   "source": "cfdfea464ab3"
+  },
+  "video-score-113": {
+   "name": "반 바퀴의 원리",
+   "description": "절제된 FM 베이스 위로 짧게 끊는 사각파 리드와 엇갈려 답하는 기타가 126 BPM의 나단조 동기를 주고받아 물리와 공학 해설, 메이커 수업과 STEM 영상에 어울립니다.",
+   "source": "d5ec61aa8453"
+  },
+  "video-score-114": {
+   "name": "꽃잎 사이의 비행",
+   "description": "우쿨렐레의 다장조 음형에 둥근 일렉트릭 피아노와 짧은 핑거 베이스가 110 BPM으로 합류하고 도입부 마디의 길이가 달라 자연 해설과 어린이 과학, 원예 영상에 어울립니다.",
+   "source": "ab3f1d1ccaf9"
+  },
+  "video-score-115": {
+   "name": "한 입의 여정",
+   "description": "조용한 현악 합주 위에서 마림바가 다장조 음형을 그리고 간간이 디즈의 높은 음이 들리는 드럼을 쓰지 않은 92 BPM의 곡으로, 생물과 영양 해설, 수업과 교실 영상에 어울립니다.",
+   "source": "62d8c4a2f54d"
+  },
+  "video-score-116": {
+   "name": "곧장 이어지는 선",
+   "description": "숨결 같은 패드와 절제된 FM 베이스 위로 일렉트릭 피아노가 100 BPM의 가장조 음형을 그리고 짧은 쉼표로 숨을 골라 전기차와 에너지 해설, 기술 시연과 교통 영상에 어울립니다.",
+   "source": "b13330d1a3ec"
+  },
+  "video-score-117": {
+   "name": "여기, 두 원 사이",
+   "description": "올림바단조 오르골 음형에 숨결 섞인 케나가 답하고 낮은 클린 기타가 현을 뜯는 102 BPM의 곡으로, 항법과 기술 해설, 우주 수업과 다큐멘터리에 어울립니다.",
+   "source": "2daf37e95a01"
+  },
+  "video-score-118": {
+   "name": "기다리는 금속",
+   "description": "가까이 들리는 라단조 첼로의 오도 위에서 울림을 줄인 마림바와 더 건조한 고토가 화답하며 97 BPM으로 다장조와 사단조를 거쳐 화학 해설과 수업, 교실 영상에 어울립니다.",
+   "source": "23d64c7748eb"
+  },
+  "video-score-119": {
+   "name": "빌려 온 탄소",
+   "description": "엇갈려 들어오는 코라의 대선율과 안정된 첼로 위로 플루트가 88 BPM의 사장조 선율을 타고 올라 식물학과 생물학 해설, 자연 다큐멘터리와 수업에 어울립니다.",
+   "source": "ed3b479eb367"
+  },
+  "video-score-120": {
+   "name": "바깥과 안쪽",
+   "description": "울림을 줄인 피아노가 짧은 패드의 두 음, 간간이 답하는 플루트와 함께 88 BPM의 바장조를 연주하다 반 마디씩 쉬어 가 오디오와 기술 해설, 수업과 차분한 제품 영상에 어울립니다.",
+   "source": "900530caa592"
+  },
+  "video-score-121": {
+   "name": "구름에서 물잔까지",
+   "description": "핑거 베이스와 패드, 가벼운 드럼 위로 마림바의 사장조 음형과 하행하는 나일론 기타 응답이 120 BPM으로 교대해 공공설비와 환경 해설, 작동 원리 수업과 공익 영상에 어울립니다.",
+   "source": "b56b754d36f8"
+  },
+  "video-score-122": {
+   "name": "한 바퀴 돌아 다시",
+   "description": "고토의 나단조 주제를 짧은 클린 기타와 성긴 FM 베이스가 100 BPM으로 받치고 음들이 불규칙하게 묶여 재활용과 환경 해설, 지자체 안내와 절차 소개 영상에 어울립니다.",
+   "source": "ac9bb6ff4318"
+  },
+  "video-score-123": {
+   "name": "잔액이 그리는 물결",
+   "description": "일렉트릭 피아노가 바장조 팔분음표로 호를 그리고 하프가 응답하며 조용한 핑거 베이스가 111 BPM으로 받쳐 주어 금융·저축 해설과 은행 홍보, 데이터 슬라이드에 어울립니다.",
+   "source": "f76617299ebc"
+  },
+  "video-score-124": {
+   "name": "공책에 남은 울림",
+   "description": "콘트라베이스와 스트링 패드 위로 나일론 기타의 두 음에 마림바가 84 BPM의 가벼운 사장조 음형으로 답해 음향과 물리 해설, 수업과 교실 영상에 어울립니다.",
+   "source": "192220c52641"
+  },
+  "video-score-125": {
+   "name": "우리 사이의 공기",
+   "description": "조용한 콘트라베이스 위로 부드러운 바장조 클라리넷에 첼레스타가 띄엄띄엄 응답하며 120 BPM으로 흐르다 후반에 여백을 더 길게 남겨 기후·과학 해설과 다큐멘터리, 수업에 어울립니다.",
+   "source": "1563f46a0423"
+  },
+  "video-score-126": {
+   "name": "달이 놓은 눈금",
+   "description": "나일론 기타의 라장조 선율을 하프가 비추듯 되받고 핑거 베이스가 109 BPM으로 오르내려 바다와 지구과학 해설, 해안 영상과 수업에 어울립니다.",
+   "source": "f9dca1bee0c3"
+  },
+  "video-score-127": {
+   "name": "화면 두 장 너머",
+   "description": "울림을 줄인 플럭이 미리 짜 놓은 FM 베이스 성부와 느린 패드 위로 122 BPM의 가단조 선율을 열고 중간중간 주선율이 빠져 네트워크와 기술 해설, 데이터 수업과 제품 시연에 어울립니다.",
+   "source": "ba082e9aa22c"
+  },
+  "video-score-128": {
+   "name": "공기가 머물 여지",
+   "description": "가까이서 들리는 비브라폰이 느슨한 호흡처럼 울리고 조용한 클라리넷과 낮은 콘트라베이스가 응답하는 90 BPM의 바장조 곡으로, 생물과 건강 해설, 수업과 차분한 교육 영상에 어울립니다.",
+   "source": "41f3cd2ba91e"
+  },
+  "video-score-129": {
+   "name": "멀리 적힌 숫자",
+   "description": "부드러운 클라리넷이 바장조 주제를 열면 일렉트릭 피아노의 좁은 음정과 절제된 비올라가 120 BPM으로 어울리고 마디 길이가 변하며 커져 광학·생물 해설과 보건 수업, 교실 영상에 어울립니다.",
+   "source": "9ae2468bc6ea"
+  },
+  "video-score-130": {
+   "name": "두 고리에 뛰는 한 맥박",
+   "description": "두 음의 나일론 기타 리듬 위로 첼레스타가 사단조 음형을 연주하고 비올라가 가끔 긴 음을 얹는 108 BPM의 곡으로, 해부학과 건강 해설, 생물 수업과 교실 영상에 어울립니다.",
+   "source": "f0389ae9b226"
+  },
+  "video-score-131": {
+   "name": "좁은 창, 넓은 창",
+   "description": "부드러운 비올라와 뮤트한 핑거 베이스 위로 절제된 오르골이 108 BPM의 라단조 음형을 그리고 높은 음역에 긴 여백을 남기다 밝게 끝나 건강·생물 해설과 수업, 의료 영상에 어울립니다.",
+   "source": "1dbf07ca97c2"
+  },
+  "video-score-132": {
+   "name": "먹선 뒤에 오는 색",
+   "description": "좁은 음역의 스트링 패드 위로 하프가 라단조 음형을 그리고 마림바가 82 BPM으로 답해 창작 소프트웨어 릴리스 노트와 기능 시연, 디자인 도구 영상에 어울립니다.",
+   "source": "6a618b78f8d4"
+  },
+  "video-score-133": {
+   "name": "대답을 기다리는 자리",
+   "description": "낮은 비올라 위로 가단조 피아노 선율이 내려가다 나일론 기타의 응답을 만나 88 BPM으로 다시 올라 정신 건강 메시지와 지원 캠페인, 사색적인 이야기에 어울립니다.",
+   "source": "696878fc80e7"
+  },
+  "video-score-134": {
+   "name": "열쇠를 한 번 더",
+   "description": "차분한 하프와 낮고 좁은 음역의 패드 위로 일렉트릭 피아노가 100 BPM의 나단조 음형을 열고 끝에서 라장조로 풀려 소프트웨어 강좌와 보안 사용법, 앱 이용 안내에 어울립니다.",
+   "source": "fbd10c4190cd"
+  },
+  "video-score-135": {
+   "name": "마지막까지 튼튼한 한 땀",
+   "description": "라장조 나일론 기타와 절제된 코라 대선율, 핑거 베이스가 100 BPM으로 어우러지고 진행하면서 선율의 음역이 바뀌어 수선·공예 워크숍과 지역 행사, 지속 가능성 홍보에 어울립니다.",
+   "source": "4ecb77efd570"
+  },
+  "video-score-136": {
+   "name": "강물 위에 뜬 등",
+   "description": "아주 가벼운 콘트라베이스 위로 조용한 사장조 구정 동기와 부드러운 디즈 선율이 90 BPM으로 대화를 나눠 등불 축제와 음력 설 행사, 저녁 초대에 어울립니다.",
+   "source": "65329c831004"
+  },
+  "video-score-137": {
+   "name": "돌 틈을 비추는 빛",
+   "description": "첼로의 개방 오도가 나단조 호른 음형을 받치고 하프가 112 BPM으로 빛나듯 울려 판타지 게임 예고편과 모험의 도입부, 이야기 컷신에 어울립니다.",
+   "source": "e551318c9cb8"
+  },
+  "video-score-138": {
+   "name": "낙엽송 사이를 걷다",
+   "description": "낮은 클라리넷과 비올라 위로 피아노가 맴돌고 템포가 조금씩 변하는 102 BPM의 사장조 실내악으로, 부동산 투어와 중개 매물 소개, 차분한 공간 안내 영상에 어울립니다.",
+   "source": "90eff89de27d"
+  },
+  "video-score-139": {
+   "name": "대학 안뜰을 가로질러",
+   "description": "가까이 들리는 사장조 하프를 첼로가 가볍게 받치고 드문드문 숨결 같은 플루트가 84 BPM으로 화답해 대학 개방 행사와 학교 입학 안내, 캠퍼스 투어에 어울립니다.",
+   "source": "e87e6869199b"
+  },
+  "video-score-140": {
+   "name": "종이가 제자리를 찾으면",
+   "description": "마장조 일렉트릭 피아노에 마림바가 부드럽게 답하고 FM 베이스가 115 BPM으로 받치며 잠시 단조 마디를 흔들리듯 지나 안착해 장부 관리와 핀테크 앱 홍보, 제품 시연과 설명 슬라이드에 어울립니다.",
+   "source": "47f0cb07373a"
+  },
+  "video-score-141": {
+   "name": "유약 바른 타일 길",
+   "description": "나일론 기타가 마단조 오도를 풀어 짚으면 내려가는 만돌린과 부드러운 콘트라베이스가 92 BPM으로 답해 도시 여행과 여행 특가, 포르투갈 정취를 담은 브이로그와 관광 홍보에 어울립니다.",
+   "source": "f2fb5f565280"
+  },
+  "video-score-142": {
+   "name": "비워 둔 의자",
+   "description": "따뜻한 금속 리드 건반과 차분한 핑거 베이스, 낮게 답하는 나일론 기타가 104 BPM의 바장조 상승 음형을 드럼 없이 주고받아 팟캐스트 예고편과 인터뷰 프로그램, 대담 영상에 어울립니다.",
+   "source": "352a065f6655"
+  },
+  "video-score-143": {
+   "name": "한 폭의 붉은 빛",
+   "description": "낮은 구정이 사장조 선율을 열고 얼후가 가볍게 음을 이어 가면 높은 디즈가 간격을 두고 123 BPM으로 답해 음력 설 인사와 춘절 행사, 명절 카드에 어울립니다.",
+   "source": "2a7d2bada42b"
+  },
+  "video-score-144": {
+   "name": "잉크와 통로와 지도",
+   "description": "낮은 핑거 베이스와 살짝 늦춘 엇박 클린 기타 위로 비브라폰이 124 BPM의 절제된 그루브에서 라장조 음형을 하나씩 짚어 박람회 초대와 B2B 홍보, 제품 전시에 어울립니다.",
+   "source": "87ea1ec85e9a"
+  },
+  "video-score-145": {
+   "name": "하루만큼 더 자라",
+   "description": "첼레스타와 직접 짜 넣은 하프 아르페지오, 낮은 현악 지속음이 77 BPM의 라장조 자장가를 이루고 악구마다 온기가 더해져 아기의 성장 기록과 첫돌 기념, 잠자리 영상에 어울립니다.",
+   "source": "2953002be44e"
+  },
+  "video-score-146": {
+   "name": "꽃을 감싸 접은 종이",
+   "description": "펠트 피아노와 하프, 절제된 비올라가 87 BPM의 내림나장조 선율을 빚어 어머니날과 꽃집 홍보, 봄 선물과 다정한 인사에 어울립니다.",
+   "source": "b4cd4739b72b"
+  },
+  "video-score-147": {
+   "name": "갈색 포장지의 여정",
+   "description": "부드럽게 움직이는 핑거 베이스 위로 나일론 기타가 라장조 상승 동기를 연주하고 클라리넷이 105 BPM으로 짧게 메아리쳐 이사·가정 방문 서비스 홍보와 이용 절차 영상, 지역 광고에 어울립니다.",
+   "source": "f1d098a6a976"
+  },
+  "video-score-148": {
+   "name": "자정에 닿는 바늘",
+   "description": "딸깍 소리 하나에서 시작해 FM 베이스와 일렉트릭 피아노, 우드블록 위에 슈퍼소와 패드, 킥과 손뼉, 하이햇이 쌓이는 120 BPM의 올림바단조 옥상 그루브로, 송년 파티와 카운트다운, 밤 문화 홍보에 어울립니다.",
+   "source": "6b5284c86bc0"
+  },
+  "video-score-149": {
+   "name": "한 방의 나침반",
+   "description": "피아노 주선율이 내림마장조 음형을 맴돌고 클라리넷이 조용히 답하면 베이스가 80 BPM으로 가볍게 맥박을 짚어 전사 모임의 도입부와 킥오프 회의, 사내 발표에 어울립니다.",
+   "source": "0aff6c817a91"
+  },
+  "video-score-150": {
+   "name": "강에서 수도꼭지까지",
+   "description": "클린 기타와 절제된 핑거 베이스를 배경으로 고토가 110 BPM의 마단조에서 짧은 응답을 물결처럼 흘리다 사장조로 해결되어 연차 보고와 공공서비스 데이터, 인포그래픽 영상에 어울립니다.",
+   "source": "d1edb65b1fc9"
+  },
+  "video-score-151": {
+   "name": "바퀴살에 흐르는 전압",
+   "description": "건조한 FM 베이스 위로 짧은 스틸 기타 음형과 싱코페이션을 넣은 일렉트릭 피아노 화음이 109 BPM의 마단조로 달려 전기 자전거와 전자기기 출시, 밤의 도시 홍보와 제품 영상에 어울립니다.",
+   "source": "4b0de2c93367"
+  },
+  "video-score-152": {
+   "name": "방앗간 연못을 건너는 잎",
+   "description": "따뜻한 피아노가 가장조 선율을 오르면 나일론 기타가 간격을 두고 음을 얹고 콘트라베이스가 짧은 근음을 짚으며 112 BPM의 마디가 살짝 기울듯 흘러 예식장과 낭만적인 영상, 행사 홍보에 어울립니다.",
+   "source": "996cc319e9b6"
+  },
+  "video-score-153": {
+   "name": "펼쳐 놓은 한 페이지",
+   "description": "코라가 뒤늦게 시작하는 라장조 선율을 감싸고 절제된 스틸 기타의 두 음과 늦게 들어오는 플루트가 92 BPM으로 어울려 가족 영상과 타이틀 시퀀스, 사진 앨범 영상에 어울립니다.",
+   "source": "79e342293d7c"
+  },
+  "video-score-154": {
+   "name": "여린박에 차린 저녁",
+   "description": "가까이서 들리는 펠트 피아노가 다장조 주방 동기를 연주하면 가볍게 음을 번갈아 짚는 콘트라베이스와 클라리넷의 작은 응답이 101 BPM으로 이어져 요리 채널 도입부와 레시피 영상, 음식 브이로그에 어울립니다.",
+   "source": "f5afaef4669a"
+  },
+  "video-score-155": {
+   "name": "스캔하고 보내기",
+   "description": "비브라폰이 나단조 음형을 연주하면 뮤트한 클린 기타가 답하고 성긴 FM 베이스가 116 BPM으로 받쳐 주어 소프트웨어 제품 영상과 물류·대시보드 시연에 어울립니다.",
+   "source": "0f8bd3029120"
+  },
+  "video-score-156": {
+   "name": "오늘의 마지막 운행",
+   "description": "성긴 오르골 메아리와 둥근 서브베이스 위로 필터를 거친 사각파가 124 BPM의 라단조로 신호를 보내 픽셀 아트 엔딩과 종료 화면, 복고 게임 장면과 카운트다운에 어울립니다.",
+   "source": "5001dc2ca287"
+  },
+  "video-score-157": {
+   "name": "한 칸만 더 뛰어",
+   "description": "위로 뛰는 동기에서 출발한 부드럽게 뮤트한 다장조 사각파 선율에 음을 하나씩 잇는 FM 베이스와 뜯는 듯한 메아리가 129 BPM으로 더해져 픽셀 플랫포머와 게임 채널 인트로, 복고풍 오프닝에 어울립니다.",
+   "source": "d85c3c7ad69f"
+  },
+  "video-score-158": {
+   "name": "우리가 남길 그늘",
+   "description": "나일론 기타가 점차 넓어지는 사장조 선율을 열면 숨결 같은 짧은 플루트 대선율과 한결같은 첼로가 88 BPM으로 따라와 자원봉사자 모집과 나무 심기, 환경 행사에 어울립니다.",
+   "source": "8ed40ee2a68c"
+  },
+  "video-score-159": {
+   "name": "세 걸음 또 네 걸음",
+   "description": "실로폰이 회전하는 마장조 음형을 이끌고 가느다란 클라리넷 음정과 낮은 콘트라베이스가 120 BPM으로 합류하며 마디 길이가 유연하게 변해 수학·기하 해설과 수업, 교실 영상에 어울립니다.",
+   "source": "802e8b385392"
+  },
+  "video-score-160": {
+   "name": "흑연으로 적은 분기",
+   "description": "조용한 핑거 베이스 위로 내림나장조 하프시코드 음형에 박자를 옮긴 화음이 응답하고 높은 첼레스타가 짧게 화답해 분기 실적과 기업 보고서, 데이터 슬라이드에 어울립니다.",
+   "source": "fc5ff48fe563"
+  },
+  "video-score-161": {
+   "name": "편지가 독자를 만나면",
+   "description": "내림나장조 일렉트릭 피아노의 인사에 나일론 기타 화음과 성긴 핑거 베이스가 100 BPM으로 응답하고 팔분음표가 둘씩 셋씩 묶여 앱 출시와 창작자 도구, 소프트웨어 시연에 어울립니다.",
+   "source": "3afc94166850"
+  },
+  "video-score-162": {
+   "name": "아침마다 찾는 정원",
+   "description": "낮은 개방 오도 위에서 피아노가 올랐다 돌아오고 비올라의 음색과 가볍게 띄워 놓은 하프가 더해지는 56 BPM의 느린 라장조 실내악으로, 추모와 회고 영상, 헌정과 차분한 사진 앨범에 어울립니다.",
+   "source": "56afdca78582"
+  },
+  "video-score-163": {
+   "name": "복습 사이의 여백",
+   "description": "절제된 첼로와 넓은 간격의 하프 위에서 일렉트릭 피아노의 다단조 음형이 80 BPM으로 메아리쳤다 되살아나 공부법 해설과 복습 영상, 학습 콘텐츠에 어울립니다.",
+   "source": "54e6bd812602"
+  },
+  "video-score-164": {
+   "name": "리본을 지나 강으로",
+   "description": "탄력 있는 콘트라베이스 위에서 스타카토 마림바가 내림나장조로 바통을 잇듯 신호를 발전시키고 따뜻한 피들이 122 BPM으로 화답해 자선 달리기와 모금 활동 결산, 지역 스포츠 행사에 어울립니다.",
+   "source": "7d12fce2b042"
+  },
+  "video-score-165": {
+   "name": "부두를 따라 켜진 등",
+   "description": "작은 스틸팬이 내림마장조 상승 선율을 이끌면 우쿨렐레가 엇박으로 줄을 훑고 콘트라베이스가 119 BPM으로 마디를 짚어 야시장과 길거리 음식 하이라이트, 여름 행사와 축제 모음 영상에 어울립니다.",
+   "source": "56494e277c00"
+  },
+  "video-score-166": {
+   "name": "소금 자국과 삼나무 향",
+   "description": "올림다단조 첼레스타의 작은 음이 나일론 기타와 번갈아 울리고 낮은 첼로가 조용히 받치며 79 BPM의 박자를 일부러 비워 두어 향수·명품 출시와 뷰티 홍보, 우아한 제품 영상에 어울립니다.",
+   "source": "64395299371e"
+  },
+  "video-score-167": {
+   "name": "쉰에 뒤집는 음반",
+   "description": "금속 리드 일렉트릭 피아노의 짧은 음과 움직이는 핑거 베이스, 조용히 끊어 치는 클린 기타가 96 BPM의 내림나장조 펑크 그루브를 이뤄 생일 파티 초대와 복고풍 축하, 파티 영상에 어울립니다.",
+   "source": "fbe860c54802"
+  },
+  "video-score-168": {
+   "name": "가지런한 한 주",
+   "description": "짧은 스트링 패드의 두 음 위에서 뮤트한 일렉트릭 피아노가 나단조 음형에 답하고 비파가 117 BPM으로 짤막하게 화답해 일정 관리와 팀 협업 앱, 소프트웨어 강좌와 제품 시연에 어울립니다.",
+   "source": "ded59ecd1a5f"
+  },
+  "video-score-169": {
+   "name": "눈 위에 그은 세 줄",
+   "description": "절제된 스트링 패드 위로 만돌린이 올림바단조 선율을 지나고 클라리넷이 120 BPM으로 조용히 화답해 스키 학교와 겨울 리조트, 산악 스포츠 홍보에 어울립니다.",
+   "source": "3656a134405a"
+  },
+  "video-score-170": {
+   "name": "지붕에서 방 안으로",
+   "description": "바장조 비브라폰 음형에 엇박 뮤트 기타와 낮은 패드가 어우러져 107 BPM으로 빛을 따라가는 곡으로, 태양광과 재생에너지 해설, 시공업체 홍보와 작동 원리 영상에 어울립니다.",
+   "source": "988c5a2aa5f6"
+  },
+  "video-score-171": {
+   "name": "단서를 좇아서",
+   "description": "라단조 피아노의 나지막한 물음에 짧은 마림바 음과 활로 켜는 낮은 선율이 106 BPM으로 답하며 바장조를 향해 나아가 보안 인식 교육과 주의를 당부하는 해설, 직원용 영상에 어울립니다.",
+   "source": "ae931270a76b"
+  },
+  "video-score-172": {
+   "name": "처음 닿은 따스한 공기",
+   "description": "일렉트릭 피아노가 나단조 빛깔에서 라장조 악구를 열고 하프가 틈을 메우며 낮은 첼로가 받치는 곡으로, 표기는 128 BPM이지만 느긋하게 흘러 일출과 여행 영상, 모험 체험과 풍경 브이로그에 어울립니다.",
+   "source": "1832d99653f2"
+  },
+  "video-score-173": {
+   "name": "아침 첫술",
+   "description": "마림바가 가장조 음형을 이끌고 우쿨렐레의 셸 보이싱과 건조한 핑거 베이스 근음이 106 BPM으로 답하며 주로 다섯 박과 여섯 박으로 흘러 아침 식사와 식품 출시, 식료품점 홍보와 아침 영상에 어울립니다.",
+   "source": "233926565ae0"
+  },
+  "video-score-174": {
+   "name": "도착하자마자 적은 장부",
+   "description": "일렉트릭 피아노와 짧은 근음에 앞박을 밀어 넣는 핑거 베이스, 엇박을 끊어 치는 뮤트 기타가 87 BPM의 마단조 그루브를 이뤄 청구서·핀테크 앱 출시와 프리랜서 도구, 제품 시연에 어울립니다.",
+   "source": "b5337fd47c69"
+  },
+  "video-score-175": {
+   "name": "14호실에 남은 울림",
+   "description": "으뜸음과 오도 반주를 곁들인 피아노에 리본처럼 가볍게 흐르는 트럼펫과 낮은 무가사 합창이 더해지는 84 BPM의 내림나장조 실내악으로, 퇴임 헌정과 송별회, 학교 축하 행사에 어울립니다.",
+   "source": "03cc9611e501"
+  },
+  "video-score-176": {
+   "name": "부채처럼 펼친 색",
+   "description": "리듬을 살짝 밀어 주는 핑거 베이스 위에서 고토가 바장조 음형을 열고 따뜻한 일렉트릭 피아노가 112 BPM으로 화답하는 성기고 루프 없는 곡으로, 팀 소개와 스튜디오 소개 영상, 채용 영상에 어울립니다.",
+   "source": "01fb95ac8a1b"
+  },
+  "video-score-177": {
+   "name": "캔버스와 황동",
+   "description": "낮은 FM 베이스 위에서 건조한 전자 건반이 바단조 음형을 꺼내고 마림바가 124 BPM으로 드문드문 답해 제품 홍보와 소규모 브랜드 출시, 온라인 상점 광고에 어울립니다.",
+   "source": "a6fada6ba993"
+  },
+  "video-score-178": {
+   "name": "실금 하나",
+   "description": "비올라와 첼로, 뮤트한 피아노가 하프타임으로 긴 화음을 이어 가다 짧은 마디에서 긴장을 조이는 사단조 실내악으로, 표기 속도는 158 BPM이며 연극·드라마 티저와 스릴러 예고편, 긴장감 있는 공개 장면에 어울립니다.",
+   "source": "7a87dbbe015b"
+  },
+  "video-score-179": {
+   "name": "비스듬히 깎인 빛",
+   "description": "하프가 라단조 음형을 열고 케나의 긴 응답과 천천히 음을 바꾸는 첼로가 96 BPM으로 어울리며 바장조의 밝은 빛을 빌려 천문 해설과 밤하늘 수업, 다큐멘터리에 어울립니다.",
+   "source": "4fdacae45049"
+  },
+  "video-score-180": {
+   "name": "멀리 온 빛",
+   "description": "은은히 가려진 현악기와 중심을 잡는 베이스 위로 오르골이 112 BPM의 마단조 선율을 열다 끝에서 음형을 거꾸로 되짚어 우주·천문 해설과 짧은 과학 영상, 수업에 어울립니다.",
+   "source": "a30d23a8dc1b"
+  },
+  "video-score-181": {
+   "name": "웅덩이가 사라질 때",
+   "description": "또렷한 비브라폰과 넓게 펼쳐지는 하프의 응답, 절제된 낮은 첼로가 85 BPM의 내림나장조 주제를 다섯 박과 일곱 박으로 번갈아 연주해 날씨·지구과학 해설과 자연 수업, 다큐멘터리에 어울립니다.",
+   "source": "b20da455443b"
+  },
+  "video-score-182": {
+   "name": "방이 눈뜨는 시간",
+   "description": "아주 조용한 비올라와 콘트라베이스 위에서 오르골의 짧은 라장조 패턴이 117 BPM으로 반짝이다 긴 종지로 끝나 스마트홈과 앱 홍보, 겨울 제품 시연과 포근한 해설에 어울립니다.",
+   "source": "f5f1b16ad325"
+  },
+  "video-score-183": {
+   "name": "바다가 두고 간 것",
+   "description": "코라가 사단조 선율을 열면 하모니카가 낮고 긴 음으로 답하고 콘트라베이스가 104 BPM으로 받쳐 주어 해안 보호와 환경 호소, 자선 모금과 겨울 캠페인에 어울립니다.",
+   "source": "c67e37cfcf19"
+  },
+  "video-score-184": {
+   "name": "양철 레일과 종이 리본",
+   "description": "첼레스타가 바장조 가락을 이끌고 클라리넷이 아래에서 한 음씩 걷고 맑은 첼로가 128 BPM으로 함께해 장난감 가게와 연말 카탈로그, 크리스마스 홍보와 어린이 영상에 어울립니다.",
+   "source": "81aa1455dc49"
+  },
+  "video-score-185": {
+   "name": "두 겹을 꿰는 실",
+   "description": "피아노가 조용한 비올라, 낮은 콘트라베이스와 함께 72 BPM의 사장조 음형을 두 박, 네 박, 여섯 박의 악구로 그려 기념일 사진 영상과 사랑 이야기, 가족의 추억에 어울립니다.",
+   "source": "13ae1dc1b9d5"
+  },
+  "video-score-186": {
+   "name": "종이와 안료와 빛",
+   "description": "펠트 피아노와 나일론 기타의 개방 오도에 이따금 클라리넷이 답하는 120 BPM의 사장조 곡으로, 드럼 없이 흘러 미술 강좌 예고편과 회화 강습, 창작 수업에 어울립니다.",
+   "source": "523137a31daf"
+  },
+  "video-score-187": {
+   "name": "첫날 내딛는 걸음",
+   "description": "낮은 핑거 베이스와 부드러운 일렉트릭 기타 위로 마림바가 113 BPM의 나장조로 걷고 후반에 절제된 플루트가 합류해 온보딩과 환영 영상, 인사 부서 영상과 팀 소개에 어울립니다.",
+   "source": "04c5aa37403a"
+  },
+  "video-score-188": {
+   "name": "불씨 곁의 공기",
+   "description": "라단조 오르골 선율이 내림나와 사단조, 바 화음을 지나고 하프가 짧게 빛을 더하며 낮은 비올라가 80 BPM으로 받쳐 주어 화학 해설과 과학 수업, 조용한 교육 영상에 어울립니다.",
+   "source": "897939ff7192"
+  },
+  "video-score-189": {
+   "name": "다음 장보기에 앞서",
+   "description": "나일론 기타가 라단조 선율을 열고 마림바가 짧게 되비추며 첼로가 76 BPM으로 절제해 받쳐 주어 인식 개선 캠페인과 데이터 영상, 지속 가능성 해설에 어울립니다.",
+   "source": "555105503967"
+  },
+  "video-score-190": {
+   "name": "작은 움직임으로 채운 해",
+   "description": "핑거 베이스가 근음을 짚고 마림바가 짧게 답하는 가운데 첼레스타의 따뜻한 마장조 음형이 102 BPM으로 간결하게 흘러 제품 로드맵과 출시 예고, 소프트웨어 업데이트에 어울립니다.",
+   "source": "7bdcdf1cad17"
+  },
+  "video-score-191": {
+   "name": "선으로 짠 바퀴",
+   "description": "클라리넷이 원을 그리고 나일론 기타가 셸 보이싱을 뜯으며 첼로가 축을 잡는 라단조 실내악으로, 160 BPM 표기의 절반처럼 느껴지는 박자가 수학 해설과 기하 수업, 교실 영상에 어울립니다.",
+   "source": "4e74670cbd96"
+  },
+  "video-score-192": {
+   "name": "한 시간 열두 눈금",
+   "description": "만돌린이 살짝 날을 세운 라장조 동기를 연주하고 피아노의 짧은 반주와 따뜻한 콘트라베이스가 90 BPM으로 받쳐 주어 제빵과 식품 과학 해설, 요리 수업과 주방 영상에 어울립니다.",
+   "source": "e8980d1b47f4"
+  },
+  "video-score-193": {
+   "name": "사이의 빈자리",
+   "description": "바단조로 시작한 첼레스타가 내림가장조로 이어지고 반대 방향으로 움직이는 하프 가락과 부드러운 비올라가 73 BPM으로 만나 과학 해설과 겨울 수업, 차분한 교육 영상에 어울립니다.",
+   "source": "d6634f27d090"
+  },
+  "video-score-194": {
+   "name": "조각조각 도착한 빛",
+   "description": "부드럽게 되울리는 가단조 첼레스타와 성기게 짚는 낮은 비올라, 일렉트릭 피아노의 짧은 응답이 68 BPM으로 어우러져 천문 해설과 밤하늘 영상, 차분한 다큐멘터리에 어울립니다.",
+   "source": "c6c1dc54a2be"
+  },
+  "video-score-195": {
+   "name": "칠해 둔 선 아래",
+   "description": "코라가 라장조 하행 선율을 열면 비올라가 가볍게 답하고 핑거 베이스가 현을 뜯으며 95 BPM으로 흐르다 중간에 나단조로 기울어 물리 해설과 해양 수업, 교실 영상에 어울립니다.",
+   "source": "8bd99f3e132d"
+  },
+  "video-score-196": {
+   "name": "돌 아래로 이어진 선",
+   "description": "낮은 일렉트릭 피아노와 성긴 비올라 위에서 가까이 들리는 고토가 79 BPM의 마단조 음형을 이어가다 잠깐 B7 화음을 짚어 지구과학·지질학 해설과 다큐멘터리, 수업에 어울립니다.",
+   "source": "34d037b6342b"
+  },
+  "video-score-197": {
+   "name": "돌아 나가는 빛",
+   "description": "하프의 바장조 음형에 클라리넷이 한층 여리게 답하고 패드 위로 첼로가 천천히 근음을 짚으며 80 BPM으로 흘러 끝에 온기가 더해져 빛과 대기 해설, 과학 수업과 다큐멘터리에 어울립니다.",
+   "source": "5a93861a0762"
+  },
+  "video-score-198": {
+   "name": "길게 뻗은 각",
+   "description": "짧은 라장조 마림바 음형에 부드럽게 뜯는 스틸 기타와 독립된 저음선을 그리는 콘트라베이스가 120 BPM으로 더해져 지리와 천문 해설, 계절 수업과 교실 영상에 어울립니다.",
+   "source": "48ba86817ca0"
+  },
+  "video-score-199": {
+   "name": "서리 경계선을 넘어",
+   "description": "좁은 음역의 바단조 일렉트릭 피아노 선율이 클린 기타의 두 음과 뒤늦게 들어오는 조용한 클라리넷을 만나 98 BPM으로 내림라와 내림마 쪽으로 기울어 정비소와 자동차 서비스 홍보, 겨울 특가와 지역 광고에 어울립니다.",
+   "source": "8d11c716a28c"
+  },
+  "video-score-200": {
+   "name": "아치로 번지는 열기",
+   "description": "만돌린의 마장조 음형에 아코디언이 조용히 답하고 콘트라베이스가 한 음씩 걸으며 128 BPM의 비대칭 마디가 짝지은 마디로 바뀌어 피자집과 식당 홍보, 음식 릴스와 저녁 브이로그에 어울립니다.",
+   "source": "36d233a35a61"
+  },
+  "video-score-201": {
+   "name": "벽에 꽂은 사진 여섯 장",
+   "description": "가까이 들리는 업라이트 피아노가 라장조 음형을 맡고 부드럽게 쓸어 치는 나일론 기타와 절제된 첼로가 93 BPM으로 긴 악구를 차곡차곡 쌓아 연말 감사 인사와 팀 회고, 회사 인사 영상에 어울립니다.",
+   "source": "b04eac859ac3"
   },
   "vietnamese-01": {
    "name": "물 위의 비단",
