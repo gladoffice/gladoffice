@@ -187,7 +187,10 @@ test('Sheets first open excludes the workbook visuals', () => {
 })
 
 test('Sheets first open excludes the shape gallery and draw mode', () => {
-  for (const module of ['apps/sheets/src/renderer/shape-draw.ts', 'packages/ui/src/shape-library.ts']) {
+  for (const module of [
+    'apps/sheets/src/renderer/shape-draw.ts',
+    'packages/ui/src/shape-library.ts',
+  ]) {
     const build = {
       ...report([]),
       firstOpen: { sheets: ['assets/sheets.js'] },
@@ -219,7 +222,9 @@ test("the platform's entry chunk holds no agent RPC", () => {
   const entry = ['packages/platform/src/index.ts', 'packages/platform/src/platform.ts']
   assert.deepEqual(platformEntryErrors({ modules: { 'assets/index-ab12.js': entry } }), [])
   assert.deepEqual(
-    platformEntryErrors({ modules: { 'assets/error-report-ab12.js': ['packages/platform/src/agent-rpc.ts'] } }),
+    platformEntryErrors({
+      modules: { 'assets/error-report-ab12.js': ['packages/platform/src/agent-rpc.ts'] },
+    }),
     [],
   )
   assert.match(
@@ -243,7 +248,10 @@ test("Audio's first open holds no effect Worker", () => {
 test('SVG first open holds no font embedding list', () => {
   const preload = { opening: { svg: ['assets/index-ab12.js'] } }
   const report = (module) => ({ modules: { 'assets/index-ab12.js': [module] } })
-  assert.deepEqual(svgFontEmbedOpeningErrors(preload, report('apps/svg/src/utils/text-fonts.ts')), [])
+  assert.deepEqual(
+    svgFontEmbedOpeningErrors(preload, report('apps/svg/src/utils/text-fonts.ts')),
+    [],
+  )
   assert.match(
     svgFontEmbedOpeningErrors(preload, report('apps/svg/src/utils/font-embed-keys.ts')).join(),
     /font embedding list/,
@@ -260,7 +268,11 @@ test('SVG first open holds no inspector tab but Properties', () => {
     ),
     [],
   )
-  for (const panel of ['LayersPanel/LayersPanel', 'BonesPanel/BonesPanel', 'SwatchesPanel/SwatchesPanel'])
+  for (const panel of [
+    'LayersPanel/LayersPanel',
+    'BonesPanel/BonesPanel',
+    'SwatchesPanel/SwatchesPanel',
+  ])
     assert.match(
       svgFontEmbedOpeningErrors(preload, report(`apps/svg/src/components/${panel}.svelte`)).join(),
       /inspector tab/,
@@ -426,7 +438,10 @@ test('Docs first open excludes the SHA-256 code of a save', () => {
     firstOpen: { docs: ['assets/docs.js', 'assets/sha2.js'] },
     modules: {
       'assets/docs.js': ['apps/docs/src/web/mount.ts'],
-      'assets/sha2.js': ['node_modules/@noble/hashes/utils.js', 'node_modules/@noble/hashes/sha2.js'],
+      'assets/sha2.js': [
+        'node_modules/@noble/hashes/utils.js',
+        'node_modules/@noble/hashes/sha2.js',
+      ],
     },
   }
   assert.match(checkModuleGraph(build).join(), /SHA-256 code of a save entered Docs first open/)
@@ -838,6 +853,28 @@ test("an editor's on-use files are prefetched for offline use and not part of it
   assert.match(
     preloadErrors(preload(['assets/a.js', 'assets/c.js']), sizeOf).join(),
     /on-use list of docs names assets\/a\.js, which its opening downloads.*on-use list of docs names assets\/c\.js, which its prefetch does not list/,
+  )
+})
+
+test('a worker an editor starts on use is not part of its opening', () => {
+  const sizeOf = () => 1
+  const worker = 'assets/pptxSave.worker-x1.js'
+  const preload = (opening, onUse) => ({
+    editors: { slides: ['assets/a.js', worker] },
+    opening: { slides: opening },
+    onUse: { slides: onUse },
+    sizes: { 'assets/a.js': 1, [worker]: 1 },
+  })
+  const rules = { slides: [{ worker: /\/pptxSave\.worker-[^/]+\.js$/, why: 'saves' }] }
+  assert.deepEqual(preloadErrors(preload(['assets/a.js'], [worker]), sizeOf, rules), [])
+  assert.match(
+    preloadErrors(preload(['assets/a.js', worker], []), sizeOf, rules).join(),
+    /The opening of slides downloads assets\/pptxSave\.worker-x1\.js, a worker it starts only on use/,
+  )
+  // Slides and Design start the PowerPoint workers on use (apps/web/src/shell-registry.ts)
+  assert.match(
+    preloadErrors(preload(['assets/a.js', worker], []), sizeOf).join(),
+    /a worker it starts only on use/,
   )
 })
 
