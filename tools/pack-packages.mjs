@@ -208,6 +208,9 @@ function declarations(dir, pkgDir, distDir, out) {
   }
   const config = join(out, '.tsconfig', `${dir}.json`)
   mkdirSync(dirname(config), { recursive: true })
+  // TypeScript 6 includes no @types package unless `types` names it: a package whose tsconfig
+  // names none (zip-gate reads ReadableStream from @types/node) gets node's, as it had before
+  const ownTypes = /"types"\s*:/.test(readFileSync(join(pkgDir, 'tsconfig.json'), 'utf8'))
   writeFileSync(
     config,
     JSON.stringify(
@@ -222,6 +225,7 @@ function declarations(dir, pkgDir, distDir, out) {
           incremental: false,
           composite: false,
           paths,
+          ...(ownTypes ? {} : { types: ['node'] }),
           typeRoots: [join(pkgDir, 'node_modules/@types'), join(repo, 'node_modules/@types')],
         },
         include: [join(pkgDir, 'src')],
