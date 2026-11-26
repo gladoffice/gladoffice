@@ -9,12 +9,20 @@ test('the fast typecheck adds the tsgo flag to svelte-check and leaves the other
     fastScript('svelte-check --tsconfig ./tsconfig.json && node ../../tools/tsgo.mjs --noEmit'),
     'svelte-check --tsgo-experimental-api --tsconfig ./tsconfig.json && node ../../tools/tsgo.mjs --noEmit',
   )
-  assert.equal(fastScript('node ../../tools/tsgo.mjs --noEmit'), 'node ../../tools/tsgo.mjs --noEmit')
+  assert.equal(
+    fastScript('node ../../tools/tsgo.mjs --noEmit'),
+    'node ../../tools/tsgo.mjs --noEmit',
+  )
 })
 
 test('the fast typecheck covers every workspace that runs svelte-check', () => {
   const names = svelteWorkspaces().map((w) => w.name)
-  for (const name of ['@gladoffice/docs', '@gladoffice/artboard', '@gladoffice/web', '@gladoffice/ui']) {
+  for (const name of [
+    '@gladoffice/docs',
+    '@gladoffice/artboard',
+    '@gladoffice/web',
+    '@gladoffice/ui',
+  ]) {
     assert.ok(names.includes(name), name)
   }
   assert.ok(!names.includes('@gladoffice/docs-core'))

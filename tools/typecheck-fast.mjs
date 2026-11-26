@@ -12,7 +12,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const root = fileURLToPath(new URL('../', import.meta.url))
 
 /** A `typecheck` script with svelte-check on the experimental tsgo API; other commands as they are. */
-export const fastScript = (script) => script.replace(/\bsvelte-check\b/g, 'svelte-check --tsgo-experimental-api')
+export const fastScript = (script) =>
+  script.replace(/\bsvelte-check\b/g, 'svelte-check --tsgo-experimental-api')
 
 /** Every workspace whose `typecheck` script runs svelte-check: { name, dir, script }. */
 export function svelteWorkspaces() {
@@ -37,14 +38,19 @@ function main(names) {
     console.error('No workspace with a svelte-check typecheck matches.')
     return 2
   }
-  const env = { ...process.env, PATH: join(root, 'node_modules', '.bin') + delimiter + process.env.PATH }
+  const env = {
+    ...process.env,
+    PATH: join(root, 'node_modules', '.bin') + delimiter + process.env.PATH,
+  }
   const failed = []
   const started = Date.now()
   for (const { name, dir, script } of selected) {
     const t = Date.now()
     console.log(`\n== ${name}`)
     const run = spawnSync(fastScript(script), { cwd: dir, env, shell: true, stdio: 'inherit' })
-    console.log(`-- ${name}: ${run.status === 0 ? 'ok' : 'FAILED'} in ${((Date.now() - t) / 1000).toFixed(1)} s`)
+    console.log(
+      `-- ${name}: ${run.status === 0 ? 'ok' : 'FAILED'} in ${((Date.now() - t) / 1000).toFixed(1)} s`,
+    )
     if (run.status !== 0) failed.push(name)
   }
   console.log(`\n${selected.length} workspaces in ${((Date.now() - started) / 1000).toFixed(0)} s`)
