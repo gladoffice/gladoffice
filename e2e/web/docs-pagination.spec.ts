@@ -363,3 +363,36 @@ test('a paragraph opening with a page break below tab-stop rows still gets its p
   await expect(frame.locator('.status-page')).toHaveText(/Page \d+ of 3/)
   await expect(content.locator('.page-gap:not(.page-gap-carry)')).toHaveCount(2)
 })
+
+test('a page break before a line that opens with a superscript still gets its page gap', async ({
+  page,
+}) => {
+  // fdo65655: 36 pt paragraphs, each opening with a page break and then "This is the 3rd
+  // page." with a superscript ordinal; the superscript sits above the text's ink top, which is
+  // where pagination turns the page, so no line matched and no gap was built
+  // (docs-word-fidelity.md, 4)
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const big = '<w:rPr><w:sz w:val="72"/></w:rPr>'
+  const sup = '<w:rPr><w:sz w:val="72"/><w:vertAlign w:val="superscript"/></w:rPr>'
+  const para = (n: number, ord: string) =>
+    `<w:p><w:pPr>${big}</w:pPr><w:r>${big}<w:br w:type="page"/></w:r>` +
+    `<w:r>${big}<w:t xml:space="preserve">This is the ${n}</w:t></w:r>` +
+    `<w:r>${sup}<w:t>${ord}</w:t></w:r><w:r>${big}<w:t xml:space="preserve"> page.</w:t></w:r></w:p>`
+  const bytes = await buildDocx({
+    bodyXml:
+      `<w:p><w:pPr>${big}</w:pPr><w:r>${big}<w:t>This is the first page.</w:t></w:r></w:p>` +
+      para(2, 'nd') +
+      para(3, 'rd'),
+  })
+  await dropFile(
+    page,
+    'Superscript breaks.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap').first()
+  await expect(frame.locator('.status-page')).toHaveText(/Page \d+ of 3/)
+  await expect(content.locator('.page-gap:not(.page-gap-carry)')).toHaveCount(2)
+})

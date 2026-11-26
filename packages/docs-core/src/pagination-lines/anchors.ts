@@ -138,6 +138,9 @@ export function lineBreakBoundaries(lines: Array<{ offset: number; bottom: numbe
 export interface LineAnchor {
   node: Text | Element
   charOffset: number
+  /** a page turn no line starts at (an element anchor only): its Y, px at 100 % zoom
+   *  below the element's top; drawn as a cut overlay (syncCutOverlays) */
+  dy?: number
 }
 
 /** Element an anchor hangs off (the element itself, or the text node's parent). */
@@ -198,6 +201,46 @@ export function lineStartAnchor(
 ): LineAnchor | null {
   for (const ln of rectsOf(el, zoomFactor)) {
     if (Math.abs(ln.offset - offsetInBlock) < 1.5) return toAnchor(ln)
+  }
+  return null
+}
+
+/**
+ * DOM anchor of the text a page or column break inside el opens, when that text's ink top
+ * is offsetInBlock: measureBlocks reports such a cut (innerBreaks) at the first rect after the
+ * break, which can sit below the line's top when a taller run (a big tab, a superscript)
+ * shares the line, so lineStartAnchor finds no line there. Null when no break matches.
+ */
+export function breakLineAnchor(
+  el: HTMLElement,
+  offsetInBlock: number,
+  zoomFactor: number,
+): LineAnchor | null {
+  const gaps = Array.from(el.querySelectorAll('.page-gap-inline')).map((g) =>
+    g.getBoundingClientRect(),
+  )
+  const gapAbove = (top: number) => gaps.reduce((s, g) => (g.top <= top ? s + g.height : s), 0)
+  const elTop = el.getBoundingClientRect().top
+  const range = lineRange()
+  for (const br of Array.from(el.querySelectorAll('.doc-page-br, .doc-col-br'))) {
+    if (br.closest('td, th, .doc-textbox')) continue
+    range.setStartAfter(br)
+    range.setEnd(el, el.childNodes.length)
+    const first = Array.from(range.getClientRects?.() ?? []).find(
+      (r) => r.height > 0 && r.width > 0,
+    )
+    if (!first) continue
+    const off = (first.top - elTop - gapAbove(first.top)) / zoomFactor
+    if (Math.abs(off - offsetInBlock) >= 1.5) continue
+    // the first text after the break that lays out: the page turn goes before it
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    walker.currentNode = br
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.parentElement?.closest('.page-gap, .page-float-host')) continue
+      range.selectNodeContents(n)
+      if (Array.from(range.getClientRects?.() ?? []).some((r) => r.height > 0 && r.width > 0))
+        return { node: n as Text, charOffset: 0 }
+    }
   }
   return null
 }

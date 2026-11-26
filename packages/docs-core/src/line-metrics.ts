@@ -136,6 +136,7 @@ export {
   noteRunStyle,
   estimateFootnoteHeight,
   noteLineHeightPx,
+  noteSeparatorPx,
   footnoteLineHeightPx,
 } from './line-metrics/notes-hf'
 export type { NoteStyleOpts, NoteRunMetrics } from './line-metrics/notes-hf'

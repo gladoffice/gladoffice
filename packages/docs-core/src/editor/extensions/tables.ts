@@ -131,6 +131,8 @@ export const DocTable = Node.create({
       !node.attrs.tblFloatSuppressed &&
       (node.attrs.tblFloat === 'left' || node.attrs.tblFloat === 'right')
     if (tblFloated) attrs.class += ` doc-table-float-${node.attrs.tblFloat}`
+    // w:tblLayout fixed: Word wraps its cells at their columns even under w:noWrap (styles-tables.css)
+    if (node.attrs.tblFixedLayout === true) attrs['data-fixed-layout'] = '1'
     if (node.attrs.bidiVisual) attrs.dir = 'rtl'
     const styles: string[] = []
     let centerMargin: string | null = null
@@ -432,6 +434,9 @@ export const DocTableRow = Node.create({
       rawTrPr: { default: null as string | null },
       /** trPr w:ins/w:del row-level revision ({kind, author, ...} | null) */
       rowRevision: { default: null as Record<string, string> | null },
+      /** display-only (convert.ts): a merged cell from a row above ends in this exact row;
+       *  Word grows this row, not the others, when the merged cell's text is taller */
+      vMergeEnd: { default: false },
     }
   },
   parseHTML() {
@@ -442,7 +447,11 @@ export const DocTableRow = Node.create({
     const rev = node.attrs.rowRevision as { kind?: string; author?: string } | null
     const attrs: Record<string, string> = {}
     const classes: string[] = []
-    if (h) {
+    // an exact row closing a merged group drops its CSS height: its own cells' clip boxes
+    // hold the exact height, and a fixed height would make the browser share the merged
+    // cell's excess among all the group's rows (docs-word-fidelity.md §9)
+    const growsForMerge = node.attrs.vMergeEnd === true && node.attrs.heightRule === 'exact'
+    if (h && !growsForMerge) {
       const cellBorders: Array<Record<string, BorderLine> | null> = []
       const cellMars: CellMarTwips[] = []
       node.forEach((cell) => {
@@ -456,8 +465,8 @@ export const DocTableRow = Node.create({
         cellMars,
         node.attrs.heightRule as 'atLeast' | 'exact' | null,
       )
-      if (node.attrs.heightRule === 'exact') classes.push('row-h-exact')
     }
+    if (h && node.attrs.heightRule === 'exact') classes.push('row-h-exact')
     attrs['data-repeat-header'] = node.attrs.repeatHeader ? '1' : '0'
     attrs['data-cant-split'] = node.attrs.cantSplit ? '1' : '0'
     if (rev?.kind) {

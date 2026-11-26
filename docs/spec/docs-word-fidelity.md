@@ -22,11 +22,22 @@ and style. The diagram sits at its anchor (`wp:positionH`/`wp:positionV` offsets
 
 A paragraph whose only content is the SmartArt renders as before. Charts: section 8.
 
+**A SmartArt without Word's drawing part** (`diagrams/drawingN.xml`, written by other
+programs, e.g. docx4j or the Open XML SDK) has no resolved layout to draw. It still takes the
+room Word gives it: each inline diagram of the paragraph is an outlined frame of its
+`wp:extent` holding its node texts, and the frames sit side by side on a line, starting a new
+line when the next one does not fit the text column, as inline pictures do (`SmartArt.docx`:
+four diagrams in three paragraphs fill two pages in Word; the old one-line text chips fit
+one). A paragraph with an anchored diagram keeps the text chip.
+
 Tests:
 
 - `packages/docx-engine/tests/anchored-drawing-text.test.ts`: `an anchored SmartArt keeps the
   paragraph text as stray runs`, `an anchored SmartArt alone in its paragraph floats at its
   anchor offset`, `a SmartArt without text beside it renders as before`
+- `packages/docx-engine/tests/smartart-ole.test.ts`: `a SmartArt without a drawing part keeps
+  its extent in a frame with its texts`, `inline diagrams without drawing parts wrap to the
+  next line at the column width`
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `a square-wrapped SmartArt floats
   beside its paragraph text`, `a wrapNone SmartArt overlays its paragraph text, which keeps
   its line`
@@ -102,6 +113,16 @@ Tests:
 - **A section without `w:type` starts a new page** (next page is the default), also when the
   sections before it hold no content and a continuous section sits between them: the
   block-less leading sections keep page 1 and the section opens page 2 (`fdo81380`).
+- **A paragraph ending in a page break has one line**, also when run marks nest around the
+  break (`<em><span><br></span></em>`, an italic run): the editor's phantom line after it is
+  hidden, so a break-only paragraph at the bottom of a cover fits there as in Word instead of
+  opening a blank page (`policing_ara_technical_report_2025_fr`).
+- **Page break, then the section break, in one paragraph.** With the compat setting
+  `w:splitPgBreakAndParaMark`, the paragraph mark after a trailing page break moves to the
+  next page. When that paragraph holds a next-page section break, the section ends on that
+  page, which stays blank, and the next section opens one page later (`Rec2013_023`: blank
+  page iv after the contents). Without the setting the page break and the section start
+  turn a single page (`testchartoleobjectembeddings`).
 
 Tests:
 
@@ -115,7 +136,13 @@ the text after it to the next column`, `from the last column the column break tu
 break with text on both sides as an inner cut, not a break after the paragraph`
 - `apps/docs/tests/pagination-section-starts.test.ts`: `a final section without a type after a
 continuous section starts a new page`, `continuous sections all the way keep the first content
-on page 1`
+on page 1`, `with splitPgBreakAndParaMark the paragraph mark takes a page of its own`,
+  `without the setting the break and the section start turn one page`, `text after the last
+page break keeps the mark on its line`
+- `packages/docx-engine/tests/split-page-break-mark.test.ts`: `the splitPgBreakAndParaMark
+compat flag is read from the settings`
+- `apps/docs/tests/page-break-phantom-css.test.ts`: `the phantom line after a page break inside
+nested run marks is hidden`
 
 - **A paragraph that opens with a page break gets its page gap.** When its line holds tab runs
   bigger than its text (prison-population-*), the page turn falls in the few pixels above the
@@ -126,6 +153,27 @@ on page 1`
 
 Tests (`e2e/web/docs-pagination.spec.ts`): `a paragraph opening with a page break below tab-stop
 rows still gets its page gap`
+
+- **The line after a page break inside a paragraph gets its page gap, whatever its runs.**
+  Pagination turns the page at the ink top of the first text after the break (the
+  `innerBreaks` of `measureBlocks`), but the canvas looked the line up by the top of its
+  highest run: a tab run bigger than the text (prison-population-monthly-*) or a superscript
+  (`fdo65655`, `fdo64238_a`) sits a few pixels higher, no line matched, no gap was built and
+  pages drew as one sheet. The gap build first asks for the text after a page or column break
+  whose ink top is the boundary (`breakLineAnchor`), then for a line start at the boundary.
+- **Every page the pagination made gets a frame.** A page turn that no line starts at or below
+  (the blank bottom of a table row, a picture the cut crosses: `WC023-Table-4-Row-Image-*`,
+  `Rec2013_035`, `Rec2017_006`, `testchartoleobjectembeddings`; the last pixel of a final
+  empty paragraph: `equation-1`) built no gap, so the canvas drew fewer page frames than the
+  status bar counts. It now gets a zero-height cut marker at its Y (the row or paragraph
+  element plus the cut's offset in it, `LineAnchor.dy`), like an in-row cut across several
+  cells. Where pages break is not changed here.
+
+Tests: `apps/docs/tests/pagination-break-anchor.test.ts`: `anchors the text after a page break
+whose ink top is the cut, below a taller run on the same line`, `finds no break anchor when no
+break's text starts at the cut`; `apps/docs/tests/pagination-gaps.test.ts`: `marks a page turn
+no line starts at by its Y below the element top`; `e2e/web/docs-pagination.spec.ts`: `a page
+break before a line that opens with a superscript still gets its page gap`
 
 ## 5. Footnotes
 
@@ -139,6 +187,18 @@ rows still gets its page gap`
 - **Place.** Footnotes sit inside the text area, at its bottom: the separator row and the
   entries end at the bottom margin line, on every page, the document's last page included.
   The separator is Word's: a black rule 2 in long (clamped to the column).
+- **Separator line.** A page with footnotes reserves the separator entry's paragraph
+  (`w:footnote w:type="separator"` in footnotes.xml) above them: one line in its style
+  (Normal when it names none) with its spacing, its direct `w:spacing` winning. Word writes
+  a single line without spacing (about 18 px in Calibri 11); a separator paragraph with no
+  properties takes Normal's line and space after (`use_of_force_technical_report`: 12 pt,
+  1.15 lines and 10 pt after, about 35 px). Without a separator entry the page reserves the
+  fixed 16 px strip. The drawn rule stays at the top of the notes; the rest of the
+  reservation is blank space above it.
+- **Empty notes.** A note whose paragraph holds no text and no number mark still takes its
+  line (and its spacing) at the page bottom, as in Word; it is reserved and drawn like any
+  other entry (`tdf90810short`: the line moves the last empty body paragraph of page 1 to
+  page 2).
 - **Tracked deletions.** A note whose text is a tracked deletion (`w:delText`, its reference
   deleted with it) is not an empty entry: its text is shown struck through, as Word's
   markup view does; the note's editable text holds the live text only.
@@ -154,7 +214,14 @@ Tests:
   `the note style's hanging indent is resolved`,
   `a direct note indent wins over the style`,
   `a note style without a font takes the document default font`
-- `apps/docs/tests/note-indent.test.ts`: `a note entry draws its hanging indent`
+- `packages/docx-engine/tests/note-separator.test.ts`: `the separator paragraph keeps its
+style and direct spacing`, `a separator paragraph without properties takes Normal`
+- `packages/docs-core/tests/note-style.test.ts`: `the separator line is sized by its
+paragraph: Normal with its spacing, or its direct spacing`
+- `apps/docs/tests/footnote-separator.test.ts`: `the page reserves the separator line of the
+document, not a fixed strip`
+- `apps/docs/tests/note-indent.test.ts`: `a note entry draws its hanging indent`,
+  `an empty note entry keeps its line`
 - `apps/docs/tests/last-page-footnotes.test.ts`:
   `the last page's footnote area ends at the bottom margin line`,
   `the anchored footnote area draws each entry in its own style`
@@ -271,10 +338,50 @@ Tests (`packages/docx-engine/tests/table-style-cond-off.test.ts`):
 
 - `a derived table style turns its base style first-row bold and colour back off`
 
-- **Not: clipping a merged cell over exact-height rows.** Word's PDF of `tdf128959` shows the
-  merged cell's text running past its three exact 17 pt rows and the row continuing on the next
-  page; clipping it (tried 2026-11-25) left the page count wrong. Open: split such a row across
-  the page like Word.
+- **A vMerge group breaks between its rows.** A page break may fall between any two rows of a
+  vertically merged group (`w:vMerge`); the merged cell's text runs on with the continuation rows
+  on the next page (Word's PDF of `Weekly_Schedule`). The lines of a merged cell below the row
+  that opens it belong to the rows they lie in: when that first row splits, it ends at its own
+  bottom and is never stretched to hold them.
+
+Tests (`apps/docs/tests/table-row-split-merged.test.ts`):
+
+- `a merged cell line below its first row does not lengthen that row`
+- `a split row opening a vMerge group ends at its own bottom; the group runs on`
+
+- **A row's own cell margins.** A row's table property exception (`w:tblPrEx/w:tblCellMar`)
+  replaces the table's cell margins for the cells of that row; a cell's own `w:tcMar` side still
+  wins (`tdf164907_rowHeightAtLeast`: the body rows reset the table's 284-twip top and bottom
+  margins to 0, so each 850-twip "at least" row holds its line and the table fits one page).
+
+Tests (`packages/docx-engine/tests/row-cell-margin-exception.test.ts`):
+
+- `a row exception overrides the table cell margins of its cells`
+
+- **`w:noWrap` in a fixed-layout table.** In a table with `w:tblLayout w:type="fixed"` a cell
+  wraps at its column like any cell, `w:noWrap` or not (Word's PDF of
+  `technical_dictionary_es_client_outcomes_22-23_fr`: 21 tall rows need five pages, not two). An
+  autofit table keeps a `w:noWrap` cell on one line (`media-expenditure-by-campaign`, `tdf149649`);
+  Word wraps it only when the widened table cannot fit the page (`054_contextual_documentation`),
+  which is open.
+
+Tests (`apps/docs/tests/table-cell-nowrap-width.test.ts`):
+
+- `a noWrap cell of a fixed-layout table wraps at its column`
+- `a noWrap cell of an autofit table keeps its text on one line`
+
+- **A merged cell over exact-height rows grows the group's last row.** When the text of a
+  vertically merged cell is taller than the exact-height rows it spans, Word keeps every row of
+  the group at its height except the last, which grows to hold the rest of the text; nothing is
+  clipped. The grown last row then moves to the next page whole when it does not fit
+  (`tdf128959`: three 17 pt rows hold a four-line merged cell; Word's PDF draws two lines in rows
+  1-2 at the foot of page 1 and lines 3-4 in row 3 at the top of page 2). Clipping the merged cell
+  at the rows' summed height (tried 2026-11-25) hid line 4 and left the page count wrong.
+
+Tests (`apps/docs/tests/merged-cell-exact-rows.test.ts`):
+
+- `the last exact row of a merged group takes the merged cell's extra height`
+- `rows of a merged group that are not exact keep their declared height`
 
 - **Tab-only runs do not size a line.** Like a run of spaces, a run holding only tabs leaves the
   line height to the text around it, whatever its own font size (Word's PDF of
@@ -306,6 +413,22 @@ Tests:
 - `apps/docs/tests/track-changes-views-css.test.ts`: `the final views hide deleted paragraphs
   and show inserted ones as plain text`, `a paragraph whose mark is deleted runs on into the
   next one in the final views`
+
+## 11. Table of contents entries
+
+- **Indent.** A TOC entry whose level style (`TOC1`…`TOC9`, or one named `toc N`) is defined
+  in the document indents by that style's own `w:ind` only. The em ladder of the renderer
+  (1.5em per level) stands in for Word's built-in TOC styles when the document does not
+  define them; it is never added on top of a defined style's indent
+  (`correctional_services_race_and_identity_based_data_analyses_`: level 3 drew 32 px +
+  3em, the contents grew one page).
+- **Leader.** A title that reaches the page number keeps its line with no leader dots, as
+  in Word; the dots take only the space left between the title and the number.
+
+Tests:
+
+- `apps/docs/tests/doc-style-css-char-format.test.ts`: `a defined TOC style indents by its
+own w:ind, without the level ladder`
 
 ## Budgets
 

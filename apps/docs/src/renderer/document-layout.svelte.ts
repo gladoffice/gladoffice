@@ -9,6 +9,7 @@ import {
   noteRunStyle,
   textHasCjk,
   noteLineHeightPx,
+  noteSeparatorPx,
   cssFontFamily,
   estimateFootnoteHeight,
   hfHeaderGeom,
@@ -41,6 +42,7 @@ import {
   assignSections,
   sliceWithLineSplit,
   sectionGeoms,
+  markPagesBefore,
   pageNumbers,
 } from '@gladoffice/docs-core/pagination'
 import { hfPhantomSpec, hfLayoutResolved } from './hf-phantom'
@@ -687,9 +689,15 @@ export function createDocumentLayout(
     }
   })
 
+  // the slicing geometry of the view: columns only in print layout, the document's
+  // footnote separator line and its moved paragraph marks (docs-word-fidelity.md, 4 and 5)
   const colGeomsFor = $derived.by(() => {
-    void [colMode, st.viewMode]
-    return (geoms: SectionGeom[]): SectionGeom[] => {
+    void [colMode, st.viewMode, st.doc, st.section, blockByDocxIndex]
+    return (geoms: SectionGeom[], sections: SectionInfo[]): SectionGeom[] => {
+      const sepPx = st.doc ? noteSeparatorPx(st.doc.parsed, st.section?.docGrid) : undefined
+      if (sepPx !== undefined) for (const g of geoms) g.noteSepPx = sepPx
+      if (st.doc?.parsed.splitPgBreakAndParaMark)
+        markPagesBefore(geoms, sections, (i) => blockByDocxIndex.get(i)?.originalXml ?? undefined)
       if (colMode !== 'none' && st.viewMode === 'print') return geoms
       for (const g of geoms) if (g.cols) g.cols = undefined
       return geoms
@@ -728,7 +736,7 @@ export function createDocumentLayout(
           assignSections(blocks, live)
           s = sliceWithLineSplit(
             blocks,
-            colGeomsFor(sectionGeoms(live, hfHeightsOf(live))),
+            colGeomsFor(sectionGeoms(live, hfHeightsOf(live)), live),
             totalHeight,
             factor,
             blockMetaOf,

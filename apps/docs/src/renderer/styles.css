@@ -5920,10 +5920,10 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 
 /* a page break ending a paragraph has no line of its own either: the paragraph
    mark sits on the last text line, and the next page starts with the next
-   paragraph. The phantom line after it (directly, or after the run-mark span
-   holding the break) would charge one more line to the page-bottom fit */
+   paragraph. The phantom line after it (directly, or after the run marks, such
+   as <em><span>, holding the break) would charge one more line to the page-bottom fit */
 .doc-page br.doc-page-br + br.ProseMirror-trailingBreak,
-.doc-page span:has(br.doc-page-br:last-child) + br.ProseMirror-trailingBreak {
+.doc-page :not(br):has(br.doc-page-br:last-child) + br.ProseMirror-trailingBreak {
   display: none;
 }
 
@@ -6028,11 +6028,11 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   margin-right: 8px;
 }
 
-/* leader glyphs at the entry font's own advance (Word: a period every 0.25em
-   in Times, no extra tracking), starting right after the title */
+/* leader glyphs at the entry font's own advance (Word: a period every 0.25em in Times),
+   after the title; a title reaching the page number keeps its line, no leader (Word) */
 .doc-toc-dots {
   flex: 1;
-  min-width: 24px;
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   user-select: none;

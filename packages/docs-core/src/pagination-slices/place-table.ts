@@ -20,7 +20,21 @@ import type { BlockBox, RowCellBox, RowSplitRule, TableRowBox } from '../paginat
 function rowBottomPad(row: TableRowBox): number {
   const naturalH = row.height - (row.splitExtra ?? 0)
   const lastBottom = (c: RowCellBox) => (c.lines.length ? c.lines[c.lines.length - 1][1] : 0)
-  return Math.max(0, naturalH - Math.max(0, ...(row.cells ?? []).map(lastBottom)))
+  return Math.max(0, naturalH - Math.max(0, ...rowOwnCells(row).map(lastBottom)))
+}
+
+/** the row's cells cut to the lines that start inside the row: a vertically merged
+ *  cell opening here runs on through the rows below, and those lines are placed
+ *  with the rows they lie in (Word breaks a vMerge group between its rows) */
+function rowOwnCells(row: TableRowBox): RowCellBox[] {
+  const naturalH = row.height - (row.splitExtra ?? 0)
+  return (row.cells ?? []).map((c) => {
+    let n = c.lines.length
+    while (n > 0 && c.lines[n - 1][0] >= naturalH - 0.5) n--
+    return n === c.lines.length
+      ? c
+      : { ...c, lines: c.lines.slice(0, n), childOf: c.childOf.slice(0, n), paraOf: c.paraOf.slice(0, n) }
+  })
 }
 
 export function planRowSplit(
@@ -30,7 +44,7 @@ export function planRowSplit(
   turn: (placed: number, y: number) => number,
   widow = true,
 ): { lastFragment: number; target: number; rules: RowSplitRule[] } | 'nofit' | null {
-  const cells = row.cells ?? []
+  const cells = rowOwnCells(row)
   const next = cells.map(() => 0)
   const dy = cells.map(() => 0)
   const rules: RowSplitRule[] = []
@@ -184,7 +198,7 @@ function firstLegalCut(
   if (row.cantSplit) return row.height
   if (!row.cells?.length || !cellSplit) return Math.max(row.cutYs?.[0] ?? row.height, minH)
   let cut = 0
-  for (const c of row.cells) {
+  for (const c of rowOwnCells(row)) {
     if (c.lines.length === 0) continue
     let n = 0
     while (n < c.lines.length && c.paraOf[n] === c.paraOf[0]) n++

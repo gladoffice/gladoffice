@@ -45,7 +45,7 @@ export interface PaginationContext {
   delSectBreaks: Set<number> | undefined
   endnoteItems: PageNoteItem[]
   hfHeightsOf: (secs: SectionInfo[]) => SectionHfHeights[]
-  colGeomsFor: (geoms: SectionGeom[]) => SectionGeom[]
+  colGeomsFor: (geoms: SectionGeom[], sections: SectionInfo[]) => SectionGeom[]
   blockMetaOf: (docxIndex: number) => BlockMeta | undefined
   singleFirstContentH: number | undefined
   mirrorMargins: boolean

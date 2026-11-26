@@ -50,6 +50,7 @@ export function computeSectionedSlicesF2(
   }
   const geomOf = (s: number) => geoms[Math.max(0, Math.min(s, geoms.length - 1))]
   const colsOf = (s: number) => Math.max(1, geomOf(s).cols ?? 1)
+  const sepOf = (s: number) => geomOf(s).noteSepPx ?? FOOTNOTE_SEPARATOR_H
   const emptySectionClaimsPage = (s: number) => {
     // only true page starts keep a blank page for an empty preceding section;
     // a promoted nextColumn (single-column, n#750255) or a continuous size
@@ -184,7 +185,7 @@ export function computeSectionedSlicesF2(
     contentH = Math.max((firstOfSection ? g.firstContentHeight : undefined) ?? g.contentHeight, 1)
     pages.push({ section, regions: [], ...(continued ? { continued: true } : {}) })
     openRegion(y, section, headerH, headerTop)
-    pageNoteSepPx = curBlockNotes ? FOOTNOTE_SEPARATOR_H : 0
+    pageNoteSepPx = curBlockNotes ? sepOf(section) : 0
     pageFloatBottom = 0
     pageBandBottom = 0
   }
@@ -234,7 +235,7 @@ export function computeSectionedSlicesF2(
       pages[pages.length - 1]?.section === curSection
         ? colH
         : Math.max((continued ? undefined : g.firstContentHeight) ?? g.contentHeight, 1)
-    return fresh - (curBlockNotes ? FOOTNOTE_SEPARATOR_H : 0)
+    return fresh - (curBlockNotes ? sepOf(curSection) : 0)
   }
   // whether height h fits in the current column (runaway degrade: everything fits)
   const fits = (h: number): boolean => runaway || usedInCol + h <= capColH() + 0.01
@@ -318,11 +319,19 @@ export function computeSectionedSlicesF2(
     const block = blocks[bi]
     curBi = bi
     curBlockNotes = (block.footnoteExtraPx ?? 0) > 0
-    if (curBlockNotes) pageNoteSepPx = FOOTNOTE_SEPARATOR_H
+    if (curBlockNotes) pageNoteSepPx = sepOf(block.section ?? curSection)
 
     // section change
     const bSection = block.section ?? curSection
     if (bSection !== curSection) {
+      // the section break paragraph's mark moved past its trailing page break: that
+      // page closes the old section, blank (Word); a pending break is that same turn
+      const markTurn = !!geomOf(bSection).markPageBefore && geomOf(bSection).forceBreak
+      if (markTurn) {
+        startPage(breakY(block.top), curSection)
+        pendingBreak = false
+        pendingForce = false
+      }
       // sections crossed without any measured block (a lone sectPr paragraph
       // renders as a zero-height chip) still claim their own page in Word:
       // break once per crossed next-page boundary
@@ -342,7 +351,7 @@ export function computeSectionedSlicesF2(
       // (contentH only moves in startPage); a section starting on a blank page
       // that overflow opened (not one an empty section claimed, nor one already
       // holding the previous section's float) takes it over
-      if (g.forceBreak && (block.top > pageStart || emptySectionClaimsPage(bSection))) {
+      if (g.forceBreak && (markTurn || block.top > pageStart || emptySectionClaimsPage(bSection))) {
         startPage(breakY(block.top), bSection)
       } else if (pageBlank() && !claimed && pageFloatBottom <= 0) {
         const page = pages[pages.length - 1]
@@ -776,7 +785,7 @@ export function computeSectionedSlicesF2(
           anchorNeedH = head.height + (head.notesPx ?? 0)
           // the head row's notes open the page's footnote area: the table will
           // charge that separator strip, so the chain must demand it too
-          if (head.notesPx && !pageNoteSepPx) anchorNeedH += FOOTNOTE_SEPARATOR_H
+          if (head.notesPx && !pageNoteSepPx) anchorNeedH += sepOf(curSection)
         } else if (anchorBlock.oversizeLineH !== undefined) {
           // an oversized anchor clips to whatever remains below the chain, so it
           // demands the rest of a fresh column: the chain pushes and the pair
