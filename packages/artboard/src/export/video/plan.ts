@@ -8,7 +8,7 @@ import { buildTimeline, groupEnd, pageContext, type Timeline } from '../../anima
 import { playedTransition } from '../../animation/transition-frame'
 import { documentSeed } from '../../animation/random'
 import { VIDEO_MAX, isVideo, sceneLength } from '../../video/model'
-import { stageMove, stopOf, videoStage, type StageMove, type VideoStage } from './stage'
+import { stageMove, stopOf, videoStage, type StageMove, type VideoStage } from './stage-frames'
 
 /** ms between the end of a click build and the next one on a page without its own time */
 export const CLICK_GAP = 1000

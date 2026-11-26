@@ -33,7 +33,7 @@
     {
       "id": "keyframe-easing",
       "files": [
-        "packages/artboard/src/components/video/KeyframePopover.svelte"
+        "packages/artboard/src/animation/easing-labels.ts"
       ],
       "pattern": "\\{ id: '([a-z-]*)', label: '[A-Z][a-z ]+\\|easing' \\}",
       "prefix": "keyframe-easing.",

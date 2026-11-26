@@ -22,6 +22,8 @@ interface Fixture {
   file: string
   /** placeholder ids the examples use (e_TEXT) → the fixture's real ids */
   ids?: Record<string, string>
+  /** groups whose ops need another kind of document: the group → the file their examples apply to */
+  groupFiles?: Record<string, string>
 }
 
 type Cli = (argv: string[], cwd: string) => ReturnType<typeof run>
@@ -88,11 +90,37 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
             paragraphs: [{ runs: [{ text: 'Acme Corp 2023' }] }],
           },
           { op: 'addElement', target: { slide: 0 }, kind: 'rect', offset: box(914400, 2286000) },
-          { op: 'addPicture', target: { slide: 0 }, bytes: 'photo.png', offset: box(4572000, 2286000) },
-          { op: 'addElement', target: { slide: 0 }, kind: 'line', offset: box(914400, 4572000, 1828800, 0) },
-          { op: 'addTable', target: { slide: 0 }, rows: 3, cols: 3, offset: box(914400, 5029200, 3657600) },
-          { op: 'addElement', target: { slide: 0 }, kind: 'ellipse', offset: box(7000000, 2286000, 914400) },
-          { op: 'addElement', target: { slide: 0 }, kind: 'ellipse', offset: box(7000000, 3500000, 914400) },
+          {
+            op: 'addPicture',
+            target: { slide: 0 },
+            bytes: 'photo.png',
+            offset: box(4572000, 2286000),
+          },
+          {
+            op: 'addElement',
+            target: { slide: 0 },
+            kind: 'line',
+            offset: box(914400, 4572000, 1828800, 0),
+          },
+          {
+            op: 'addTable',
+            target: { slide: 0 },
+            rows: 3,
+            cols: 3,
+            offset: box(914400, 5029200, 3657600),
+          },
+          {
+            op: 'addElement',
+            target: { slide: 0 },
+            kind: 'ellipse',
+            offset: box(7000000, 2286000, 914400),
+          },
+          {
+            op: 'addElement',
+            target: { slide: 0 },
+            kind: 'ellipse',
+            offset: box(7000000, 3500000, 914400),
+          },
           {
             op: 'addChart',
             target: { slide: 0 },
@@ -112,7 +140,9 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     const read = async () =>
       (await cli(['slides', 'read', 'deck.pptx', '--json'], dir)).json().detail.pages[0]
         .elements as El[]
-    const ellipses = (await read()).filter((e) => e.name?.startsWith('Shape') && e.name !== 'Shape 3')
+    const ellipses = (await read()).filter(
+      (e) => e.name?.startsWith('Shape') && e.name !== 'Shape 3',
+    )
     await ok(
       cli,
       [
@@ -147,7 +177,9 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
       dir,
     )
     // `slides read` does not list sections: the id from the file
-    const presentation = strFromU8(unzipSync(readFileSync(join(dir, 'deck.pptx')))['ppt/presentation.xml']!)
+    const presentation = strFromU8(
+      unzipSync(readFileSync(join(dir, 'deck.pptx')))['ppt/presentation.xml']!,
+    )
     const sectionId = /<p14:section [^>]*id="([^"]+)"/.exec(presentation)![1]!
     const by = (test: (e: El) => boolean) => els.find(test)!.id
     const group = els.find((e) => e.type === 'group')!
@@ -208,7 +240,11 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
 
   async design(dir, cli) {
     // a video, so the video group's examples run too; the other groups take it as any design
-    await ok(cli, ['design', 'create', '--blank', '1280x720', '--kind', 'video', '--out', 'd.glad'], dir)
+    await ok(
+      cli,
+      ['design', 'create', '--blank', '1280x720', '--kind', 'video', '--out', 'd.glad'],
+      dir,
+    )
     await ok(
       cli,
       [
@@ -217,15 +253,49 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
         'd.glad',
         '--ops',
         ops(dir, [
-          { op: 'addElement', page: 0, element: { type: 'text', id: 'title', text: 'Title', x: 80, y: 60, width: 600, height: 80 } },
-          { op: 'addElement', page: 0, element: { type: 'shape', id: 'box', x: 80, y: 200, width: 300, height: 200 } },
-          { op: 'addElement', page: 0, element: { type: 'text', id: 'body', text: 'Body text', x: 420, y: 200, width: 400, height: 120 } },
+          {
+            op: 'addElement',
+            page: 0,
+            element: {
+              type: 'text',
+              id: 'title',
+              text: 'Title',
+              x: 80,
+              y: 60,
+              width: 600,
+              height: 80,
+            },
+          },
+          {
+            op: 'addElement',
+            page: 0,
+            element: { type: 'shape', id: 'box', x: 80, y: 200, width: 300, height: 200 },
+          },
+          {
+            op: 'addElement',
+            page: 0,
+            element: {
+              type: 'text',
+              id: 'body',
+              text: 'Body text',
+              x: 420,
+              y: 200,
+              width: 400,
+              height: 120,
+            },
+          },
         ]),
       ],
       dir,
     )
     png(dir, 'photo.png', 64, 48)
-    return { command: 'design', file: 'd.glad' }
+    // the continuous stage is a deck's (or a website page's): its examples run on a blank deck
+    await ok(
+      cli,
+      ['design', 'create', '--blank', '1920x1080', '--kind', 'deck', '--out', 'deck.glad'],
+      dir,
+    )
+    return { command: 'design', file: 'd.glad', groupFiles: { stage: 'deck.glad' } }
   },
 
   async text(dir) {
@@ -263,7 +333,16 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
         '--ops',
         ops(dir, [
           { op: 'add', id: 'n1', node: { kind: 'primitive', shape: 'box', params: { width: 1 } } },
-          { op: 'add', id: 'n2', node: { kind: 'primitive', shape: 'sphere', params: { radius: 0.5 }, position: [1, 0, 0] } },
+          {
+            op: 'add',
+            id: 'n2',
+            node: {
+              kind: 'primitive',
+              shape: 'sphere',
+              params: { radius: 0.5 },
+              position: [1, 0, 0],
+            },
+          },
         ]),
       ],
       dir,

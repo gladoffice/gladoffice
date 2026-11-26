@@ -35,21 +35,52 @@ const stop = z
   .describe("the stop: a slide's page id (a deck) or a section's element id (a website page)")
 const nullable = <T extends z.ZodType>(t: T) => t.nullable().optional()
 const pose = z.object({
-  x: z.number().describe("the object's centre on the slide, px"),
-  y: z.number(),
-  size: z.number().positive().describe('its diameter on the slide, px'),
-  rx: z.number().describe('degrees, X then Y then Z'),
-  ry: z.number(),
-  rz: z.number(),
+  x: z
+    .number()
+    .min(-50000)
+    .max(50000)
+    .describe("the object's centre from the slide's left, px, -50000 to 50000"),
+  y: z
+    .number()
+    .min(-50000)
+    .max(50000)
+    .describe("the object's centre from the slide's top, px, -50000 to 50000"),
+  size: z.number().positive().max(50000).describe('its diameter on the slide, px, up to 50000'),
+  rx: z
+    .number()
+    .min(-3600)
+    .max(3600)
+    .describe('turn about X, degrees, -3600 to 3600 (X then Y then Z)'),
+  ry: z.number().min(-3600).max(3600).describe('turn about Y, degrees, -3600 to 3600'),
+  rz: z.number().min(-3600).max(3600).describe('turn about Z, degrees, -3600 to 3600'),
 })
 const ROLES = ['coin', 'block', 'hazard', 'step', 'gap', 'prop'] as const
 const itemFields = {
-  dx: z.number().describe("px from the stop's frame's left edge to the item's left edge"),
+  dx: z
+    .number()
+    .min(-1_000_000)
+    .max(1_000_000)
+    .describe("px from the stop's frame's left edge to the item's left edge, -1000000 to 1000000"),
   role: z.enum(ROLES),
   asset: z.string().optional().describe("an id in the stage's assets; absent: the theme's piece"),
-  w: z.number().positive().optional(),
-  h: z.number().positive().optional(),
-  y: z.number().optional().describe('px above the ground line (coins, floating blocks)'),
+  w: z
+    .number()
+    .positive()
+    .max(50000)
+    .optional()
+    .describe("width, px, up to 50000; absent: the piece's"),
+  h: z
+    .number()
+    .positive()
+    .max(50000)
+    .optional()
+    .describe("height, px, up to 50000; absent: the piece's"),
+  y: z
+    .number()
+    .min(-50000)
+    .max(50000)
+    .optional()
+    .describe('px above the ground line (coins, floating blocks), -50000 to 50000, default 0'),
   layer: z.enum(['far', 'mid', 'near', 'front']).optional().describe('props only'),
 }
 
@@ -92,7 +123,9 @@ const STAGE_OP_SCHEMAS = {
         'model: how the pose travels here',
       ),
       pose: nullable(pose).describe("model: the object's pose at this stop"),
-      bend: nullable(z.number().min(-1).max(1)).describe("road: the billboard's sideways place"),
+      bend: nullable(z.number().min(-1).max(1)).describe(
+        "road: the billboard's sideways place, a fraction of the road's half width, -1 to 1, default 0",
+      ),
       page,
     })
     .describe('Set the move arriving at a stop and its pose; null clears a field (one undo step)'),
@@ -115,9 +148,11 @@ const STAGE_OP_SCHEMAS = {
       dx: itemFields.dx.optional(),
       role: itemFields.role.optional(),
       asset: nullable(z.string()),
-      w: nullable(z.number().positive()),
-      h: nullable(z.number().positive()),
-      y: nullable(z.number()),
+      w: nullable(itemFields.w.unwrap()).describe("width, px, up to 50000; null: the piece's"),
+      h: nullable(itemFields.h.unwrap()).describe("height, px, up to 50000; null: the piece's"),
+      y: nullable(itemFields.y.unwrap()).describe(
+        'px above the ground line, -50000 to 50000; null: on the ground',
+      ),
       layer: nullable(itemFields.layer.unwrap()),
       page,
     })
