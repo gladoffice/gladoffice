@@ -75,6 +75,9 @@ test("a light field's preset, colour, speed and brightness edit and undo, and In
   await expect(vortex).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('ControlOrMeta+z')
   await expect(ribbons).toHaveAttribute('aria-pressed', 'true')
+  // the popover lies over the side rail's tabs: Escape closes it
+  await page.keyboard.press('Escape')
+  await expect(ribbons).toHaveCount(0)
   await root.locator('[data-command="panel.tab.elements"]').click()
   await root.locator('[data-insert-lightfield]').click()
   await layers.click()

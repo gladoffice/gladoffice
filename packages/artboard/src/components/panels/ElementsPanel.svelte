@@ -361,15 +361,18 @@
     />
   </div>
   {@render sectionLabel(t('Light field'))}
-  <button
-    type="button"
-    class="insert-embed"
-    data-insert-lightfield
-    data-command="panel.elements.Insert light field"
-    onclick={addLightField}
-  >
-    <Icon icon={Orbit} size={16} />{t('Insert light field')}
-  </button>
+  <div class="pairs">
+    <button
+      type="button"
+      class="insert-embed"
+      data-insert-lightfield
+      data-command="panel.elements.Insert light field"
+      onclick={addLightField}
+    >
+      <Icon icon={Orbit} size={16} />
+      {t('Insert light field')}
+    </button>
+  </div>
   {#if FEATURE_3D}
     <!-- Insert › 3D model only with the 3D switch on (docs/spec/scene3d.md, Feature switch) -->
     {#await import('../../model3d/InsertModel3d.svelte') then insert}

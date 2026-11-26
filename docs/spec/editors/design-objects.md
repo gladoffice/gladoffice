@@ -462,8 +462,9 @@ file or the Elements panel (below) brings one; the video ops add one too.
   button (lucide `Orbit`, the icon of its layer row) in the context toolbar, as the 3D
   model's controls sit there; it opens a small popover built from the toolbar's own parts
   (`Popover`, `SliderRow`, native colour inputs as the Animate panel's `color` parameter),
-  loaded on first use with the light field's code (`lightfield/LightFieldControls.svelte`,
-  not in any first open):
+  loaded on first use (`lightfield/LightFieldControls.svelte`, `presets.ts` and `insert.ts` are
+  ONE lazy chunk, `lightfield-edit`, in `apps/web/config/shared-helpers.ts`; in no first open,
+  which `node tools/check-web-build.mjs` proves):
   - **Presets**, five buttons: Ribbons, Vortex, Tunnel, Orbit, Dust (`lightfield/presets.ts`).
     A preset replaces the field's layers, camera, blend, bloom and keys, and keeps its
     seed, background, `exposure` (Brightness), `speed` and the **two colours**, so a preset
