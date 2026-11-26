@@ -16,16 +16,15 @@ import {
 
 const APP = 'https://gladoffice.com'
 const site = contentSite([APP, ...DESKTOP_APP_ORIGINS])
-const policyOf = (page: ContentPage) =>
-  new Map(
-    site
-      .headers(site.pages[page], [APP])
-      ['Content-Security-Policy']!.split(';')
-      .map((part) => {
-        const [name, ...values] = part.trim().split(/\s+/)
-        return [name!, values.join(' ')] as const
-      }),
+const policyOf = (page: ContentPage) => {
+  const policy = site.headers(site.pages[page], [APP])['Content-Security-Policy']!
+  return new Map(
+    policy.split(';').map((part) => {
+      const [name, ...values] = part.trim().split(/\s+/)
+      return [name!, values.join(' ')] as const
+    }),
   )
+}
 const scriptsOf = (page: ContentPage) =>
   [...site.files[site.pages[page]]!.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!)
 

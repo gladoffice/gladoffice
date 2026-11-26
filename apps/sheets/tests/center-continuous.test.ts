@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Excel `horizontal="centerContinuous"` (Center Across Selection): the anchor
  * text centers across the run of trailing blank cells that share the format
@@ -133,7 +135,7 @@ describe('shrinkToFit on a centerContinuous anchor', () => {
       ],
       [shrinkAnchor],
     )
-    expect((matrix[0]?.[0]?.s as IStyleData).fs).toBe(9)
+    expect((matrix[0]![0]!.s as IStyleData).fs).toBe(9)
     expect(matrix[0]?.[0]?.custom).toEqual({ [CENTER_ACROSS_END_KEY]: 3 })
   })
 
@@ -143,6 +145,6 @@ describe('shrinkToFit on a centerContinuous anchor', () => {
       [{ row: 0, column: 0, value: 'ABCDEF', styleIndex: 0 }],
       [shrinkAnchor],
     )
-    expect((matrix[0]?.[0]?.s as IStyleData).fs).toBe(3)
+    expect((matrix[0]![0]!.s as IStyleData).fs).toBe(3)
   })
 })

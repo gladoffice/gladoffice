@@ -24,7 +24,7 @@ describe('fixedDecimalText', () => {
     // FormulaEvalTestData_Copy.xlsx: numfmt prints 347.992326041482670 and 10953.74169657668
     expect(formatCellValue('0.000000000000000', 347.99232604148267)).toBe('347.992326041483000')
     expect(formatCellValue('0.00000000000', 10953.741696576677)).toBe('10953.74169657670')
-    expect(formatCellValue('0', 12345678901234567)).toBe('12345678901234600')
+    expect(formatCellValue('0', 12345678901234568)).toBe('12345678901234600')
   })
 
   it('rounds the decimal digits half away from zero', () => {

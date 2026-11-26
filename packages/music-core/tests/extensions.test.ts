@@ -11,7 +11,7 @@ const BIG = {
     take: 3,
     gain: 1.23456789123,
     tiny: 1e-9,
-    big: 12345678901234567890,
+    big: 1.2345678901234567e19,
     neg: -0.5,
     list: [1, 'two', [3, { four: 4 }], { five: [] }, {}],
     text: 'quotes " and \\ and é and 中文 and a newline\n',

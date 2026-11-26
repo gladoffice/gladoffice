@@ -140,7 +140,7 @@ export function facts(bytes: Uint8Array): Facts {
             const extra = kidsEl(c)
               .filter((k) => !/^(f|v|is)$/.test(k.name))
               .map(canon)
-            let val = ''
+            let val: string
             if (f) {
               const fa = Object.fromEntries(f.attrs)
               let ft = textOf(f)

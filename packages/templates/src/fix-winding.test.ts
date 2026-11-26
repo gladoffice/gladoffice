@@ -72,7 +72,7 @@ describe('fix-winding', () => {
     // tools/import-delivery.mjs: the winding step runs fix-winding --write on the new and
     // relaid templates, between the element ids and the validator
     const src = readFileSync(new URL('../tools/import-delivery.mjs', import.meta.url), 'utf8')
-    const order = [...src.matchAll(/^  \['(\w+)', /gm)].map((m) => m[1])
+    const order = [...src.matchAll(/^ {2}\['(\w+)', /gm)].map((m) => m[1])
     expect(order.indexOf('winding')).toBeGreaterThan(order.indexOf('ids'))
     expect(order.indexOf('winding')).toBeLessThan(order.indexOf('validate'))
     expect(src).toMatch(/'tools\/fix-winding\.ts', '--write'/)

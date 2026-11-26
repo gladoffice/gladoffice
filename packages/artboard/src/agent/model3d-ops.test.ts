@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The 3D model ops of the design catalog (docs/spec/scene3d-embed.md, AI and outside agents).
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import type { Reply } from '@gladoffice/platform'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { serializeDoc } from '../export/gladoffice-file'

@@ -37,7 +37,9 @@ async function makeReport(dir: string): Promise<string> {
 
 /** The paper size of the document's last section, in points. */
 async function docxPaper(path: string): Promise<{ width: number; height: number }> {
-  const xml = await (await JSZip.loadAsync(readFileSync(path)))
+  const xml = await (
+    await JSZip.loadAsync(readFileSync(path))
+  )
     .file('word/document.xml')!
     .async('string')
   const size = [...xml.matchAll(/<w:pgSz\b[^>]*>/g)].pop()![0]
@@ -138,7 +140,7 @@ describe('Word and Excel to PDF', () => {
     'the MCP convert tool writes a PDF from a Word file',
     async () => {
       const dir = tempDir()
-      const docx = await makeReport(dir)
+      await makeReport(dir)
       const ctx = createContext({
         cwd: dir,
         env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },

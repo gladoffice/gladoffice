@@ -99,7 +99,7 @@ test('a still becomes animated when a frame is added', () => {
 
 test('a legend entry is added at the end of the legend', () => {
   const out = addLegend(ANIM, 'g', 'grass.light')
-  assert.match(out, /  K = ink\n  g = grass\.light\n\nframe a-1/)
+  assert.match(out, / {2}K = ink\n {2}g = grass\.light\n\nframe a-1/)
   assert.equal(parsePx(out).legend.get('g'), 'grass.light')
   const bare = 'id: x-pixel\npixels\nK\n'
   assert.equal(addLegend(bare, 'K', 'ink'), 'id: x-pixel\nlegend:\n  K = ink\npixels\nK\n')

@@ -139,7 +139,7 @@ test('a video whose picture the browser cannot decode opens with a note on the s
   // HEVC with sound: the sound still plays
   reader.tracks = [{ type: 'video' }, { type: 'audio' }]
   video = stubVideo('load', 0)
-  let { context, opened } = await open()
+  const { context, opened } = await open()
   expect(opened).toBe(true)
   expect(context.onOpenFailed).not.toHaveBeenCalled()
   await vi.waitFor(() =>
@@ -151,7 +151,7 @@ test('a video whose picture the browser cannot decode opens with a note on the s
   // no sound track
   reader.tracks = [{ type: 'video' }]
   video = stubVideo('load', 0)
-  ;({ opened } = await open())
+  await open()
   await vi.waitFor(() => expect(note()).toBe("This browser cannot show this video's picture"))
   container.remove()
   // sound alone in an MP4, and a picture the browser draws: no note

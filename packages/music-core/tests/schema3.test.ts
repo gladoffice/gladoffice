@@ -131,7 +131,7 @@ describe('music schema 3 file', () => {
     bad([n(60, 4, { orn: { type: 'trill' } }), n(62, 4), n(64, 2)], /needs its upper/)
     bad([n(60, 4, { orn: { type: 'turn', upper: 62 } }), n(62, 4), n(64, 2)], /needs its lower/)
     bad(
-      [n(60, 4, { orn: { type: 'mordent', lower: 59, upper: 62 } }), n(62, 2.0 as 2), n(64, 4)],
+      [n(60, 4, { orn: { type: 'mordent', lower: 59, upper: 62 } }), n(62, 2), n(64, 4)],
       /has no upper/,
     )
     bad([n(60, 4), n(62, 4), n(64, 2, { trem: { marks: 1, pair: true } })], /two-note tremolo/)

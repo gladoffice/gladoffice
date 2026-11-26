@@ -30,7 +30,9 @@ describe('scenery stays level', () => {
     expect(levelCameras(page(c))).toBe(1)
     const after = kfOf(c)
     expect(after.map((k) => k.rotate)).toEqual([0, 0, 0, 0])
-    expect(after.map(({ rotate, ...k }) => k)).toEqual(before.map(({ rotate, ...k }) => k))
+    expect(after.map(({ rotate: _rotate, ...k }) => k)).toEqual(
+      before.map(({ rotate: _rotate, ...k }) => k),
+    )
   })
 
   it('a room that turns a little is levelled', () => {
@@ -96,7 +98,9 @@ describe('scenery stays level', () => {
     const before = kfOf(shake)
     expect(levelCameras(page(shake, spin, big))).toBe(2)
     expect(kfOf(shake).map((k) => k.rotate)).toEqual([0, 0.6, -0.4, 0.3, -0.5, 0])
-    expect(kfOf(shake).map(({ rotate, ...k }) => k)).toEqual(before.map(({ rotate, ...k }) => k))
+    expect(kfOf(shake).map(({ rotate: _rotate, ...k }) => k)).toEqual(
+      before.map(({ rotate: _rotate, ...k }) => k),
+    )
     expect(kfOf(spin).map((k) => k.rotate)).toEqual([-90, 0])
     expect(kfOf(big).map((k) => k.rotate)).toEqual([0, 360])
   })

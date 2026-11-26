@@ -16,7 +16,6 @@ describe('scribble', () => {
     const level = (a: number, b: number) => rms(x, Math.round(a * sr), Math.round(b * sr))
     // Find genuine stroke tops separated by returning below a low-pressure threshold.
     let lifted = true
-    let top = 0
     const centres: number[] = []
     const peaks: number[] = []
     for (let i = 0; i < 137; i++) {
@@ -28,7 +27,7 @@ describe('scribble', () => {
         peaks.push(lev)
       }
       if (!lifted && peaks.length) {
-        top = Math.max(lev, peaks[peaks.length - 1]!)
+        const top = Math.max(lev, peaks[peaks.length - 1]!)
         peaks[peaks.length - 1] = top
       }
     }

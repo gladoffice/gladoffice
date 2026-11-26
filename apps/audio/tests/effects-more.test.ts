@@ -91,7 +91,7 @@ describe('audio Effects menu, more effects', () => {
     expect(r![0]).toBeCloseTo(0.6, 3)
     // Balance: all the way right leaves the left silent
     await applyEffect('effect.balance', [100])
-    ;[l, r] = await saved()
+    ;[l] = await saved()
     expect(l![0]).toBeCloseTo(0, 3)
     click('quick.undo')
     await applyEffect('effect.toMono')

@@ -183,8 +183,8 @@ describe('buildConditionalRule', () => {
       subType: 'text',
       operator: 'notContainsErrors',
     })
-    expect((built?.rule as { value?: string }).value).toBeUndefined()
-    expect((built?.rule as BuiltHighlightRule).style?.bg).toBeTruthy()
+    expect((built!.rule as { value?: string }).value).toBeUndefined()
+    expect((built!.rule as BuiltHighlightRule).style?.bg).toBeTruthy()
     expect(built?.ranges).toEqual([{ startRow: 0, startColumn: 0, endRow: 3, endColumn: 0 }])
   })
 
@@ -274,7 +274,7 @@ describe('buildConditionalRule', () => {
       }),
     )
     expect(built?.rule).toMatchObject({ subType: 'formula', value: '=D3="A"' })
-    expect((built?.rule as BuiltHighlightRule).style).toMatchObject({
+    expect((built!.rule as BuiltHighlightRule).style).toMatchObject({
       bg: { rgb: 'rgb(255,127,127)' },
       bl: 1,
     })
@@ -310,7 +310,7 @@ describe('buildConditionalRule', () => {
       cfRule({ ruleType: 'cellIs', operator: 'equal', dxfIndex: 0, formulas: ['1'] }),
     )
     expect(built?.rule).toMatchObject({ subType: 'number', operator: 'equal' })
-    const style = (built?.rule as BuiltHighlightRule).style
+    const style = (built!.rule as BuiltHighlightRule).style
     expect(style?.bd).toEqual({ t: { s: BorderStyleTypes.THIN, cl: { rgb: '#92D050' } } })
     expect(style?.bl).toBe(1)
   })
