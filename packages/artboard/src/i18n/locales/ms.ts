@@ -1625,6 +1625,9 @@ export default {
     'Simpan reka bentuk pembentangan ini untuk digunakan semula dalam pembentangan lain.',
   'Delete template': 'Padam templat',
   'Saved as a template: {name}': 'Disimpan sebagai templat: {name}',
+  'Open template file…': 'Buka fail templat…',
+  'Kept in this browser. Save also writes a template file.':
+    'Disimpan dalam pelayar ini. “Simpan” turut menghasilkan fail templat.',
   'Search 1,500+ icons (English)': 'Cari 1,500+ ikon (bahasa Inggeris)',
   'Icon set': 'Set ikon',
   Lucide: 'Lucide',

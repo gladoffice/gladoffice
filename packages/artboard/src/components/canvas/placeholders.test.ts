@@ -13,7 +13,7 @@ import { clearToast, lastToast } from '../../../dev/src/toasts'
 const picked = vi.hoisted(() => ({ file: null as File | null }))
 vi.mock('../../export/images', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../export/images')>()),
-  pickImageFile: async () => picked.file,
+  pickFile: async () => picked.file,
 }))
 
 vi.mock('../../media/import', async (importOriginal) => ({

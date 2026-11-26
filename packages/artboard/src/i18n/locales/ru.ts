@@ -1622,6 +1622,9 @@ export default {
     'Сохраните оформление этой презентации, чтобы использовать его в других презентациях.',
   'Delete template': 'Удалить шаблон',
   'Saved as a template: {name}': 'Сохранено как шаблон: {name}',
+  'Open template file…': 'Открыть файл шаблона…',
+  'Kept in this browser. Save also writes a template file.':
+    'Хранятся в этом браузере. «Сохранить» также создаёт файл шаблона.',
   'Search 1,500+ icons (English)': 'Поиск среди 1500+ значков (на английском)',
   'Icon set': 'Набор значков',
   Lucide: 'Lucide',

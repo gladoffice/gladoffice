@@ -5,7 +5,14 @@
  * Opening and saving stay `Platform.files`. Nothing here runs or asks anything on import.
  */
 import { isPlatformCancellation } from './errors'
-import type { ExportMethod, OfficeFile, Platform } from './types'
+import type {
+  ExportMethod,
+  OfficeFile,
+  Platform,
+  PlatformStorage,
+  StorageMutation,
+  TransactionalStorage,
+} from './types'
 
 /** `'shared'`; `'cancelled'`; or how the fallback export went. */
 export type ShareOutcome = 'shared' | 'cancelled' | ExportMethod
@@ -96,6 +103,69 @@ export async function requestPersistentStorage(
   } catch {
     return 'denied'
   }
+}
+
+/** the mark one ask leaves in the tab's sessionStorage, which its editor frames share */
+const ASKED_KEY = 'gladoffice-persist-asked'
+type SessionMarks = Pick<Storage, 'getItem' | 'setItem'>
+
+/**
+ * Ask the browser, once per tab, to keep the app's data when space runs low (docs/spec/
+ * mobile.md, Keep local copies). Not while something is full screen: Firefox leaves full
+ * screen for any permission request, which would end a slide show; a later call asks.
+ */
+export function persistentStorageRequest(
+  storage: PersistStorage | undefined = globalThis.navigator?.storage,
+  {
+    fullScreen = () => !!globalThis.document?.fullscreenElement,
+    session = (): SessionMarks | undefined => globalThis.sessionStorage,
+  }: { fullScreen?: () => boolean; session?: SessionMarks | (() => SessionMarks | undefined) } = {},
+) {
+  let asked = false
+  const marks = () => {
+    try {
+      return typeof session === 'function' ? session() : session
+    } catch {
+      return undefined
+    }
+  }
+  return async (): Promise<void> => {
+    if (asked || !storage?.persist || fullScreen()) return
+    asked = true
+    try {
+      if (marks()?.getItem(ASKED_KEY)) return
+      marks()?.setItem(ASKED_KEY, '1')
+    } catch {
+      /* no sessionStorage: this page asks once */
+    }
+    // best effort: a refusal leaves storage "best effort" as before
+    await requestPersistentStorage(storage)
+  }
+}
+
+const stores = (mutations: readonly StorageMutation[]) => mutations.some((m) => !m.delete)
+
+/** `storage` that calls `ask` after each write that stored the user's data (not a deletion). */
+export function keepWhenStored<S extends PlatformStorage & Partial<TransactionalStorage>>(
+  storage: S,
+  ask: () => Promise<void>,
+): S {
+  const after = (mutations: readonly StorageMutation[]) => {
+    if (stores(mutations)) void ask().catch(() => {})
+  }
+  const write = storage.write.bind(storage)
+  storage.write = async (mutations) => {
+    await write(mutations)
+    after(mutations)
+  }
+  const update = storage.update?.bind(storage)
+  if (update)
+    storage.update = async (read, keysOf, plan) => {
+      let planned: StorageMutation[] = []
+      await update(read, keysOf, (value, keys) => (planned = plan(value as never, keys)))
+      after(planned)
+    }
+  return storage
 }
 
 export async function storageEstimate(

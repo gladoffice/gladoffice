@@ -1622,6 +1622,9 @@ export default {
     'Simpan desain presentasi ini untuk digunakan kembali di presentasi lain.',
   'Delete template': 'Hapus template',
   'Saved as a template: {name}': 'Disimpan sebagai template: {name}',
+  'Open template file…': 'Buka file template…',
+  'Kept in this browser. Save also writes a template file.':
+    'Tersimpan di browser ini. “Simpan” juga membuat file template.',
   'Search 1,500+ icons (English)': 'Cari 1.500+ ikon (bahasa Inggris)',
   'Icon set': 'Set ikon',
   Lucide: 'Lucide',

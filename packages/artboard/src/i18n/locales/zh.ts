@@ -1602,6 +1602,9 @@ export default {
     '保存此演示文稿的设计，以便在其他演示文稿中重复使用。',
   'Delete template': '删除模板',
   'Saved as a template: {name}': '已保存为模板：{name}',
+  'Open template file…': '打开模板文件…',
+  'Kept in this browser. Save also writes a template file.':
+    '保存在此浏览器中。点击“保存”还会生成模板文件。',
   'Search 1,500+ icons (English)': '搜索1500+个图标（英文关键词）',
   'Icon set': '图标集',
   Lucide: 'Lucide',

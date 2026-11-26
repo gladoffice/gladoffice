@@ -14,11 +14,13 @@ import TopBar from './TopBar.svelte'
 import { lastToast } from '../../../dev/src/toasts'
 
 const stored = vi.hoisted(() => new Map<string, unknown>())
-// the host: file commands and a settings store for My templates
+const saveExport = vi.hoisted(() => vi.fn(async (_blob: Blob, _name: string) => true))
+// the host: file commands, its export path and a settings store for My templates
 vi.mock('../config', async (original) => ({
   ...(await original<object>()),
   getEditorConfig: () => ({
     request: () => {},
+    saveExport,
     storage: {
       get: async <T>(key: string, fallback: T) =>
         stored.has(key) ? (stored.get(key) as T) : fallback,
@@ -97,7 +99,7 @@ describe('File menu', () => {
     expect(ui.dialog).toBe('resize')
   })
 
-  it('Save as template keeps the deck in My templates and says so', async () => {
+  it('Save as template keeps the deck in My templates, writes its file and says so', async () => {
     open('deck')
     editor.addElements([createShape({ fill: '#123456' })])
     await fileMenu()
@@ -107,5 +109,8 @@ describe('File menu', () => {
     expect(lastToast()?.text).toBe(`Saved as a template: ${saved.name}`)
     expect(JSON.stringify(saved)).toContain('#123456')
     expect(stored.size).toBe(1)
+    // and the template file (design-slides-more.md, My templates)
+    await vi.waitFor(() => expect(saveExport).toHaveBeenCalledTimes(1))
+    expect(saveExport.mock.calls[0]![1]).toBe(`${saved.name} template.glad`)
   })
 })

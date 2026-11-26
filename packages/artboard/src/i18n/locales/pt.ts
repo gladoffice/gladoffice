@@ -1631,6 +1631,9 @@ export default {
     'Salve o design desta apresentação para reutilizá-lo em outras apresentações.',
   'Delete template': 'Excluir modelo',
   'Saved as a template: {name}': 'Salvo como modelo: {name}',
+  'Open template file…': 'Abrir arquivo de modelo…',
+  'Kept in this browser. Save also writes a template file.':
+    'Salvos neste navegador. “Salvar” também cria um arquivo de modelo.',
   'Search 1,500+ icons (English)': 'Pesquise mais de 1.500 ícones (em inglês)',
   'Icon set': 'Conjunto de ícones',
   Lucide: 'Lucide',

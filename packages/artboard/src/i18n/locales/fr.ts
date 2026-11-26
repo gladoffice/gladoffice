@@ -1631,6 +1631,9 @@ export default {
     'Enregistrez la conception de cette présentation pour la réutiliser dans d’autres présentations.',
   'Delete template': 'Supprimer le modèle',
   'Saved as a template: {name}': 'Enregistré comme modèle : {name}',
+  'Open template file…': 'Ouvrir un fichier de modèle…',
+  'Kept in this browser. Save also writes a template file.':
+    'Stockés dans ce navigateur. « Enregistrer » crée aussi un fichier de modèle.',
   'Search 1,500+ icons (English)': 'Rechercher parmi 1 500+ icônes (en anglais)',
   'Icon set': 'Jeu d’icônes',
   Lucide: 'Lucide',

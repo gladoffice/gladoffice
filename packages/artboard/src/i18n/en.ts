@@ -1695,6 +1695,9 @@ export const en = {
     'Save this presentation’s design to reuse it in other presentations.',
   'Delete template': 'Delete template',
   'Saved as a template: {name}': 'Saved as a template: {name}',
+  'Open template file…': 'Open template file…',
+  'Kept in this browser. Save also writes a template file.':
+    'Kept in this browser. Save also writes a template file.',
   // ── Design panel (one design item at a time)
   'Back to the template’s design': 'Back to the template’s design',
   'Another template’s layout; your content stays.':

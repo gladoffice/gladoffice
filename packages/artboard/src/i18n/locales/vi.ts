@@ -1618,6 +1618,9 @@ export default {
     'Lưu thiết kế bản trình bày này để dùng lại trong các bản trình bày khác.',
   'Delete template': 'Xóa mẫu',
   'Saved as a template: {name}': 'Đã lưu làm mẫu: {name}',
+  'Open template file…': 'Mở tệp mẫu…',
+  'Kept in this browser. Save also writes a template file.':
+    'Được lưu trong trình duyệt này. Nút “Lưu” cũng tạo tệp mẫu.',
   'Search 1,500+ icons (English)': 'Tìm trong hơn 1.500 biểu tượng (tiếng Anh)',
   'Icon set': 'Bộ biểu tượng',
   Lucide: 'Lucide',

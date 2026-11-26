@@ -17,8 +17,7 @@
   import { ui } from '../uiState.svelte'
   import { preview } from '../responsive/preview.svelte'
   import { startShow } from '../actions'
-  import { toast } from '../overlays.svelte'
-  import { saveMyTemplate, templateFromDeck } from '../panels/myTemplates.svelte'
+  import { saveAsTemplate } from '../panels/myTemplates.svelte'
   import { annotate } from '../../annotate/state.svelte'
 
   /**
@@ -28,10 +27,9 @@
   const config = getEditorConfig()
   let bar = $state<HTMLElement>()
 
-  const saveAsTemplate = async () => {
-    if (editor.masterView) return
-    const template = await saveMyTemplate(config.storage, templateFromDeck(editor.documentNow, ''))
-    toast(t('Saved as a template: {name}', { name: template.name }))
+  // the browser copy and the template file (design-slides-more.md, My templates)
+  const saveDeckAsTemplate = () => {
+    if (!editor.masterView) void saveAsTemplate(config, editor.documentNow, '')
   }
 </script>
 
@@ -100,7 +98,7 @@
               {
                 label: t('Save as template'),
                 command: 'file.saveAsTemplate',
-                onSelect: () => void saveAsTemplate(),
+                onSelect: saveDeckAsTemplate,
               },
             ]
           : []),

@@ -1622,6 +1622,9 @@ export default {
     'इस प्रेज़ेंटेशन के डिज़ाइन को अन्य प्रेज़ेंटेशन में फिर से इस्तेमाल करने के लिए सहेजें।',
   'Delete template': 'टेम्पलेट हटाएँ',
   'Saved as a template: {name}': 'टेम्पलेट के रूप में सहेजा गया: {name}',
+  'Open template file…': 'टेम्पलेट फ़ाइल खोलें…',
+  'Kept in this browser. Save also writes a template file.':
+    'इस ब्राउज़र में सहेजे जाते हैं। “सहेजें” से टेम्पलेट फ़ाइल भी बनती है।',
   'Search 1,500+ icons (English)': '1,500+ आइकन खोजें (अंग्रेज़ी)',
   'Icon set': 'आइकन सेट',
   Lucide: 'Lucide',

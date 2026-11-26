@@ -1619,8 +1619,8 @@ drafts of its own.
   (`visibilitychange`, at once, without the wait), so a tab the browser discards or a
   phone kills in the background has a copy of everything typed before it was hidden. A
   new document gets its first copy once input rests, 1.8 s after it mounts at the earliest.
-  After the first copy the shell
-  asks once for persistent storage. Every editor reports each edit (Docs also each change
+  The first copy stored, like any user data, asks once for persistent storage
+  (mobile.md, Keep local copies). Every editor reports each edit (Docs also each change
   of a setting outside the text: page colour, sections, header and footer, styles…), so
   the 15 s capture skips a tab with no edit since its last copy: a large PDF or workbook
   left open unsaved is not serialized again and again. A tab restored from its copy has

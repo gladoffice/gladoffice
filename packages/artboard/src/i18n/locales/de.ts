@@ -1625,6 +1625,9 @@ export default {
     'Speichern Sie das Design dieser Präsentation, um es in anderen Präsentationen wiederzuverwenden.',
   'Delete template': 'Vorlage löschen',
   'Saved as a template: {name}': 'Als Vorlage gespeichert: {name}',
+  'Open template file…': 'Vorlagendatei öffnen…',
+  'Kept in this browser. Save also writes a template file.':
+    'In diesem Browser gespeichert. „Speichern“ erstellt auch eine Vorlagendatei.',
   'Search 1,500+ icons (English)': 'Über 1.500 Symbole durchsuchen (Englisch)',
   'Icon set': 'Symbolsatz',
   Lucide: 'Lucide',

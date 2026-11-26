@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
 import { editor, findElement } from '../../store/editorStore.svelte'
-import { importImageFile, pickImageFile } from '../../export/images'
+import { importImageFile, pickFile } from '../../export/images'
 import { t } from '../../i18n'
 import { errorToast } from '../overlays.svelte'
 import type { CanvasElement, ImageElement } from '../../types'
@@ -113,6 +113,6 @@ export async function replaceImageFromFile(ids: string[], file: File): Promise<b
 /** a placeholder's file chooser: pictures, and videos too for a slot (video.md, 11, Slots) */
 export async function pickAndFillImage(id: string): Promise<void> {
   const slot = isSlot(findElement(editor.page, id))
-  const file = await pickImageFile(slot ? `image/*,${mediaAccept('video')}` : undefined)
+  const file = await pickFile(slot ? `image/*,${mediaAccept('video')}` : undefined)
   if (file) await (slot ? fillPlaceholder(id, file) : replaceImageFromFile([id], file))
 }

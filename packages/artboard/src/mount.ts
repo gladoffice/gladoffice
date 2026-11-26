@@ -38,8 +38,14 @@ import type { ArtboardDocument, AudioClip, DocKind } from './types'
 import { templateApplied, templateMusic } from './utils/template-sound'
 import { startTemplateMusic } from './components/template-taken'
 import { templateMusicReady } from './components/template-music-wait.svelte'
-import { createDocument, docFromTemplate, UNTITLED_DESIGN } from './utils/factory'
+import {
+  createDocument,
+  docFromTemplate,
+  gladofficeFileName,
+  UNTITLED_DESIGN,
+} from './utils/factory'
 import { firstPageTitle } from './utils/first-title'
+export { gladofficeFileName }
 import { pageHeight } from './utils/pages'
 import { resolveKind } from './export/html/kind'
 import {
@@ -203,12 +209,6 @@ export interface ArtboardEditorHandle extends EditorHandle {
 const DEFAULT_BLANK: NonNullable<ArtboardEditorContext['blank']> = { width: 1080, height: 1080 }
 
 let active: { dispose: () => void } | null = null
-
-/** File name for a design title: the `.glad` extension is added once. */
-export function gladofficeFileName(title: string): string {
-  const cleaned = title.replace(/[/\\?%*:|"<>]/g, '').trim() || UNTITLED_DESIGN
-  return /\.glad$/i.test(cleaned) ? cleaned : `${cleaned}.glad`
-}
 
 /** a plain copy of the store's document (no state proxies) */
 const plain = (doc: ArtboardDocument): ArtboardDocument => JSON.parse(JSON.stringify(doc))
@@ -596,6 +596,7 @@ export async function mountEditor(
           })
       : undefined,
     storage: context.platform?.settings,
+    desktop: context.platform?.app === 'desktop',
     onTitle: (title) => {
       // a PowerPoint file keeps its extension in the tab, like every opened file
       if (pptx) title = `${title}${/\.\w+$/.exec(fileName ?? '')?.[0] ?? '.pptx'}`

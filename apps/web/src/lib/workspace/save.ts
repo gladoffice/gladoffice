@@ -29,7 +29,6 @@ import { isViewer } from '../../file-kind'
 import { messageForError } from '../error-message'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { notify } from '../notices.svelte'
-import { persistentStorageRequest } from '../../recovery'
 import { refreshRecent } from './recent'
 import { reopenTab } from './tabs'
 import { t } from '../../i18n/runtime.svelte'
@@ -109,8 +108,6 @@ export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
   tab.copiedGeneration = tab.generation
 }
 
-const keepStorage = persistentStorageRequest(globalThis.navigator?.storage)
-
 /** @public tests reach it through `typeof import()` */
 export function autosave(tab: Tab): Promise<void> {
   // a viewer never edits its file: nothing to recover (docs/spec/viewers.md)
@@ -154,7 +151,6 @@ async function persistRecovery(tab: Tab): Promise<void> {
     await platform.autosave.put(file)
     tab.recoveryFile = file
     tab.copiedGeneration = generation
-    void keepStorage()
     tab.file = file
     tab.lastAutosaveError = undefined
     scheduleSession()
