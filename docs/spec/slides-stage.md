@@ -596,6 +596,11 @@ canvas from the current section to the next one. App screens have no stage in Al
   Its data is the stage (with stills by reference to `assets/`) in a
   `<script type="application/json" id="gladoffice-stage">`. Budgets (Brotli):
   `stage-strip.js` ≤ 24 KiB, `stage-road.js` ≤ 40 KiB, `stage-model.js` ≤ 200 KiB.
+  Each runtime is one file that loads nothing else: the worker build inlines every `import()`
+  its kind makes (`apps/web/config/self-contained-workers.ts`), the build report lists each
+  worker chunk's imports (`workerImports`) and `stageRuntimeChecks` refuses a runtime that has
+  any. The editor's own lazy parts stay out of the runtimes (the model's stale-poster
+  redrawing comes with `loadStageKind`, never with the runtime).
   A deck's runtime (`stage/site/runtime.ts`) listens to the deck runtime's `gladoffice:slide`
   event (`{ from, to, how, hold(promise) }`, sent on every slide change; the slide's builds
   wait for the promises held): it plays the move with `playStageMove`, laying the exported

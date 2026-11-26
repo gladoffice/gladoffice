@@ -1383,4 +1383,17 @@ test('the stage runtimes stay within their budgets', () => {
   })
   assert.match(onPage.errors.join(), /assets\/artboard\.js bundles the strip stage runtime/)
   assert.match(stageRuntimeChecks({ modules: {} }).errors.join(), /No chunk of the strip/)
+  // the road's light field drawing split into a chunk of its own: the export never writes it
+  const split = stageRuntimeChecks({
+    ...report,
+    workerImports: { 'worker:assets/road-b.js': ['assets/draw-BaWNut7X.js'] },
+  })
+  assert.match(
+    split.errors.join(),
+    /road stage runtime worker:assets\/road-b\.js loads other chunks \(assets\/draw-BaWNut7X\.js\)/,
+  )
+  assert.deepEqual(
+    stageRuntimeChecks({ ...report, workerImports: { 'worker:assets/road-b.js': [] } }).errors,
+    [],
+  )
 })

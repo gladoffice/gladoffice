@@ -20,7 +20,8 @@ export const STAGE_RUNTIME_BROTLI = { strip: 24 * 1024, road: 40 * 1024, model: 
 
 /**
  * The stage runtimes (`js/stage-<kind>.js`): each one chunk of the worker pipeline
- * (`?worker&url`), never a page chunk, within its budget; `sizes` for the summary.
+ * (`?worker&url`) that loads no other chunk (`workerImports`, the build report), never a
+ * page chunk, within its budget; `sizes` for the summary.
  */
 export function stageRuntimeChecks(report) {
   const errors = []
@@ -42,6 +43,12 @@ export function stageRuntimeChecks(report) {
         modules.some((id) => /node_modules\/three\//.test(id.replaceAll('\\', '/')))
       )
         errors.push(`The ${kind} stage runtime holds three.js; only stage-model.js may`)
+      // one self-contained file: an exported page loads it alone (no chunk of its own to fetch)
+      const loads = report.workerImports?.[chunk] ?? []
+      if (loads.length)
+        errors.push(
+          `The ${kind} stage runtime ${chunk} loads other chunks (${loads.join(', ')}); it must be one self-contained file`,
+        )
       if (!chunk.startsWith('worker:')) {
         errors.push(`${chunk} bundles the ${kind} stage runtime; it must be a file of its own`)
         continue
