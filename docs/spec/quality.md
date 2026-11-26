@@ -1169,6 +1169,49 @@ library controls are links to the library route that handle only a plain click`
   `a new file needs an SPDX line; vendored code, generated output and data are not checked`,
   `the command compares with the base commit and names each problem`.
 
+### Type checking and lint
+
+(owner decision, 2026-11-25)
+
+- **TypeScript 6 and 7.** The root `typescript` is 6.0.x, `~6.0.3` in every `package.json`:
+  typescript-eslint, knip and svelte-check accept no TypeScript 7 yet and use it. The plain
+  `tsc --noEmit` checks inside the `typecheck` scripts run on TypeScript 7, the native
+  compiler, through the `@typescript/native` alias (`npm:typescript@7.0.2`, root
+  `devDependencies`) that `tools/tsgo.mjs` starts: `node ../../tools/tsgo.mjs --noEmit`. The
+  alias links its own `tsc` into `node_modules/.bin` next to TypeScript 6's, so no script says a
+  bare `tsc`. The two `.mjs` tool checks (`tsconfig.tools.json` at the root and in
+  `packages/templates`) stay on TypeScript 6 (`node node_modules/typescript/bin/tsc`):
+  TypeScript 7 no longer widens `let a = null` to `any` in a JavaScript file with
+  `noImplicitAny` off, and those files rely on it. Acceptance
+  (`tools/tests/tsgo.test.mjs`): `typescript is 6.0.x and the native compiler is 7`,
+  `every workspace asks for the TypeScript 6.0 range the root installs`,
+  `no package script runs a bare tsc`.
+- **svelte-check.** Plain svelte-check on TypeScript 6 is the check, locally and in CI.
+  `bun run typecheck:fast` is the local opt-in (`tools/typecheck-fast.mjs`): the same
+  `typecheck` scripts, each `svelte-check` run with `--tsgo-experimental-api`, about 2.5 times
+  faster, never in CI (its API is experimental and it needs the files inside the tsconfig's
+  root); revisit it with TypeScript 7.1. Acceptance (`tools/tests/typecheck-fast.test.mjs`):
+  `the fast typecheck adds the tsgo flag to svelte-check and leaves the other commands alone`.
+- **Lint.** `bun run lint` is Oxlint for TypeScript and JavaScript (`.oxlintrc.json`: the
+  rules ESLint's recommended and typescript-eslint's recommended sets gave, the React hooks
+  rules for `.tsx`, `no-undef` for JavaScript with the browser and Node globals each script
+  needs; Oxlint does not read `/* global */` comments, so such globals are listed in the config),
+  then ESLint for every `.svelte` file (`eslint.config.mjs`: eslint-plugin-svelte, `@eslint/js`
+  and typescript-eslint recommended rules). The Svelte files are matched by the pattern
+  `**/*.svelte`, never by a list of folders, so a new folder is linted from its first file.
+  Both configs ignore the same paths. Acceptance (`tools/tests/lint-config.test.mjs`):
+  `lint ignores nested worktrees and still checks authored source`,
+  `eslint reads svelte files in every folder and nothing else`,
+  `oxlint reads typescript and javascript and leaves svelte files to eslint`,
+  `oxlint and eslint ignore the same paths`.
+- **Format.** Prettier stays (`.prettierrc.json`). `bun run format:check` runs it on the
+  files a change touches: those changed since the merge base with `next` (`FORMAT_BASE_REF`
+  names another base; CI passes the pull request's), and the working tree's. It no longer
+  passes just because the work is committed. Acceptance
+  (`tools/tests/format-changed.test.mjs`): `a committed unformatted file is checked against the
+  default base`, `a formatted change passes`.
+- **Before a merge into `next`:** `bun run lint` and `bun run format:check` pass.
+
 ## Shortcut display
 
 Owner requirement, 2026-11-20: every keyboard shortcut the app shows follows the user's
