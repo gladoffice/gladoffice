@@ -886,6 +886,14 @@ describe('Docs export progress', () => {
   })
 })
 
+describe('Docs PDF export names', () => {
+  it('a .gladdoc exports as <stem>.pdf, without its extension', async () => {
+    const ui = setup('Report.gladdoc')
+    expect(await exportPdf(ui.ctx)).toBe(true)
+    expect(ui.exported[0]).toMatchObject({ name: 'Report.pdf' })
+  })
+})
+
 describe('Docs exports for the workspace control', () => {
   it("Docs hands File › Export's PDF and page images to the workspace control with progress", async () => {
     const ui = setup('Report.docx')
