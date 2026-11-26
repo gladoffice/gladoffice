@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
@@ -17,9 +17,34 @@ async function openDocument(page: Page) {
   const frame = await editor(page, 'docs')
   const content = frame.locator('.editor-scroll .tiptap').first()
   await expect(content).toHaveText('Format target')
+  await settled(frame, content)
   await content.click()
   await content.press('ControlOrMeta+a')
   return { frame, content }
+}
+/**
+ * The opened file's pagination has settled: one page counted, the fallback faces of its missing
+ * fonts loaded (the reflow they start remeasures the pages) and the page's height the same
+ * on two reads. A late pass could otherwise move the selection the test makes.
+ */
+async function settled(frame: FrameLocator, content: Locator) {
+  await expect(frame.locator('.status-page')).toHaveText('Page 1 of 1')
+  await content.evaluate(() => document.fonts.ready.then(() => undefined))
+  let last = ''
+  await expect
+    .poll(
+      async () => {
+        const now = await content.evaluate(
+          (el) =>
+            `${el.closest('.editor-scroll')?.scrollHeight}/${el.getBoundingClientRect().height}`,
+        )
+        const same = now === last
+        last = now
+        return same
+      },
+      { message: 'the pages still change', intervals: [300] },
+    )
+    .toBe(true)
 }
 async function pick(dialog: Locator, label: string, value: string) {
   await dialog.getByRole('combobox', { name: label, exact: true }).click()

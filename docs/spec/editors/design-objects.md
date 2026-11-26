@@ -472,6 +472,15 @@ file or the Elements panel (below) brings one; the video ops add one too.
     (at most about 9 000 strand points and 3 000 specks), is its own `sanitizeField` result
     and draws something at its `still` moment. The button of the preset whose layers (kinds
     and forms) the field has is pressed.
+  - **Dust on a pale page** (owner decision, 2026-11-26: Dust was nearly invisible on a
+    light page). Light adds up, so pale specks vanish on a pale ground. The ground is the
+    field's own `background`, else the page's background (a gradient's mean colour; a page
+    with a background picture has no known ground and is left alone). It is **pale** when
+    white has under 3:1 contrast with it. Applying Dust on a pale ground sets `blend: 'ink'`
+    (video.md 14, Ink) and darkens each of the two colours, keeping its hue, until a speck at
+    ink's alpha cap reads at least 3:1 against the ground (`INK_CONTRAST`; a colour that
+    already does is kept). Applying Dust on any other ground, and every other preset on any
+    ground, is unchanged: the colours are kept and the blend is light.
   - **Colours**, two colour inputs (First color, Second color): a layer's `colors` are
     `[first, second]`; read from the first layer (`colors[0]`, `colors[1]` or `colors[0]`,
     else the kind's default), written to every layer (a glow takes the first), so a
@@ -551,8 +560,11 @@ E2E (`e2e/web/slides-lightfield.spec.ts`, Chromium): `a light field
 animates in Present and in the exported website`; editing (`lightfield/presets.test.ts`)
 `every preset is a safe field within the cost caps and draws at its still moment`, `a preset
 keeps the seed, brightness, speed and the two colours`, `colours are read from the first layer
-and written to every layer`; (`lightfield/LightFieldControls.test.ts`) `a preset, a colour,
-speed and brightness are each one undo step`, `the button of the field's preset is pressed`;
+and written to every layer`, `Dust on a pale ground is inked and its colours darkened to 3:1,
+on a dark ground and for the other presets nothing changes`; (`lightfield/LightFieldControls.test.ts`)
+`a preset, a colour,
+speed and brightness are each one undo step`, `the button of the field's preset is pressed`,
+`Dust on a light page is inked and darker, and one on a dark page is as before`;
 (`store/lightfield-stack.test.ts`) `a new, pasted or duplicated light field goes to the bottom
 of the page and other elements to the top`; (`components/canvas/hits.test.ts`) `a light field
 marked as a ground takes no canvas hits and one without deco does`; (`components/panels/elements-insert.test.ts`)

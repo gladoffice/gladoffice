@@ -128,6 +128,12 @@ stay as they are, so the three got names and descriptions of their own at the im
 translations come with the next translation batch. An earlier import that had let the trial
 piece replace `corporate-01` was reverted.
 
+**Opus policy (owner decision, 2026-11-26, after listening to the three Opus 5.5 pieces).**
+`corporate-o1` "Front Step Morning", `lofi-o1` "Window Fog Sketches" and `cinematic-o1`
+"Glasshouse Ascent" stay in the library. There is **no bulk re-composition of the library with
+Opus**: Opus 5.5 is only slightly better than GPT 6.2 Astra max. A weak Astra piece may be
+composed again with Opus, **one at a time, when it is found**.
+
 **Kites of Glass remake (owner decision, 2026-11-25).** The owner found the Tidewater album
 story's music unpleasant; GPT 6.2 Astra at max effort (local Codex) composed `light-electronic-06`
 "Kites of Glass" again at its tempo, key and length. After listening, the owner kept the old
