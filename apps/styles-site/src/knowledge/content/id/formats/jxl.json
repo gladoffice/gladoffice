@@ -3,7 +3,7 @@
   "description": "JPEG XL, format baru yang lebih kecil dari JPG, bisa mengemas ulang JPG tanpa kehilangan data. Cek browser pendukung dan cara menyimpan JXL ke JPG atau PNG.",
   "h1": "JPEG XL",
   "name": "Gambar JPEG XL",
-  "lead": "JPEG XL adalah format gambar dari komite JPEG yang dirancang untuk menggantikan JPG. Pada kualitas yang sama, ukuran berkasnya lebih kecil, tetapi belum banyak browser yang bisa menampilkannya.",
+  "lead": "JPEG XL adalah format gambar yang dirancang oleh komite JPEG untuk menggantikan JPG. Pada kualitas yang sama, ukuran berkasnya lebih kecil. Safari, Chrome, dan Firefox versi terbaru dapat menampilkannya, tetapi banyak program lain belum bisa.",
   "facts": [
     {
       "label": "Ekstensi",
@@ -35,17 +35,17 @@
       "h2": "Apa itu berkas JPEG XL?",
       "paragraphs": [
         "JPEG XL dapat menggunakan kompresi lossy untuk foto atau kompresi tanpa kehilangan data untuk tangkapan layar dan karya seni. Format ini mendukung transparansi, animasi, gamut warna lebar, dan kedalaman bit tinggi. JPG yang sudah ada juga bisa dikemas ulang menjadi sekitar seperlima lebih kecil dan dipulihkan persis seperti JPG aslinya.",
-        "Berkas dimulai dengan dua byte khas format ini atau, jika memuat metadata, dengan header kotak ISO yang mencantumkan JXL. Dukungan browser belum merata: Safari menampilkan JPEG XL, sedangkan Chrome, Edge, dan Firefox secara bawaan tidak menampilkannya."
+        "Berkas dimulai dengan dua byte khas format ini atau, jika memuat metadata, dengan header kotak ISO yang mencantumkan JXL. Di desktop, Safari bisa menampilkan JPEG XL sejak versi 17, Chrome sejak versi 155, dan Firefox sejak versi 158. Banyak program lain belum bisa membukanya."
       ]
     },
     {
       "h2": "Cara aplikasi Gambar menangani JPEG XL",
       "list": [
         {
-          "text": "Aplikasi membuka JPEG XL dengan dekoder milik browser jika browser bisa membacanya. Saat ini, browser tersebut adalah Safari."
+          "text": "Aplikasi membuka JPEG XL dengan dekoder browser jika browser tersebut mendukungnya. Di desktop, dukungan ini tersedia mulai Safari 17, Chrome 155, dan Firefox 158."
         },
         {
-          "text": "Di browser lain berkas tidak dapat dibuka, dan aplikasi menampilkan pesan: “Browser ini tidak bisa membuka gambar JPEG XL. Buka gambar di Safari.”"
+          "text": "Jika tidak didukung, berkas tidak terbuka dan aplikasi menampilkan pesan: “Browser ini tidak dapat membuka gambar JPEG XL. Buka gambar di versi yang lebih baru dari Safari, Chrome, atau Firefox.”"
         },
         {
           "text": "GladOffice tidak menyertakan dekoder JPEG XL sendiri agar ukuran aplikasi tetap kecil."
@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "image",
-      "text": "Membuka JPEG XL di Safari dan menyimpannya sebagai JPEG, PNG, AVIF, atau format gambar lain yang dapat dibaca oleh program lain yang Anda gunakan."
+      "text": "Membuka JPEG XL di Safari, Chrome, dan Firefox versi terbaru, lalu menyimpannya sebagai JPEG, PNG, AVIF, atau format gambar lain yang dapat dibaca oleh program lain yang Anda gunakan."
     }
   ],
   "compare": {
@@ -78,7 +78,7 @@
         "cells": [
           "Lebih kecil daripada JPG",
           "Ya",
-          "Safari dan beberapa aplikasi gambar"
+          "Safari, Chrome, Firefox, dan beberapa aplikasi gambar"
         ]
       },
       {

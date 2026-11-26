@@ -19,11 +19,11 @@
     },
     {
       "label": "Rodzaj pliku",
-      "value": "Pakiet ZIP z dokumentem w formacie JSON oraz jego obrazami, dźwiękiem i materiałami wideo"
+      "value": "Archiwum ZIP lub folder zawierający dokument i poszczególne strony w formacie JSON oraz powiązane z nimi obrazy, dźwięk i wideo"
     },
     {
       "label": "Wersja",
-      "value": "Schemat 4"
+      "value": "Schemat 6"
     },
     {
       "label": "Specyfikacja",
@@ -42,10 +42,10 @@
       "h2": "Co jest w środku?",
       "list": [
         {
-          "text": "`document.json`: `schema` (zawsze 4), `name`, `width`, `height` i `kind`."
+          "text": "Plik `document.json` zawiera pola `schema` (6), `name`, `width`, `height`, `kind` oraz `pages`, które określa kolejność stron."
         },
         {
-          "text": "`pages` zawiera strony. Każda ma własne tło, wymiary i elementy: tekst, obrazy, kształty, linie, grupy, tabele, wykresy, wideo i dźwięk, osadzoną zawartość i kontrolki formularzy."
+          "text": "W folderze `pages` każda strona ma osobny plik. Zapisane są w nim jej tło, wymiary i elementy: tekst, obrazy, kształty, linie, grupy, tabele, wykresy, wideo, dźwięk, osadzona zawartość i kontrolki formularzy."
         },
         {
           "text": "Obrazy, wideo i dźwięk trafiają do folderu `media` wewnątrz pliku. Każdy materiał jest zapisany tylko raz, nigdy jako odsyłacz do innej witryny. Czcionki są wskazane przez nazwę rodziny, a nie osadzone."
@@ -126,11 +126,11 @@
     },
     {
       "q": "Czy mogę otworzyć plik .glad jako archiwum ZIP?",
-      "a": "Tak. W dowolnym programie do obsługi ZIP zobaczysz w środku plik `document.json` i folder `media`. GladOffice nie zapisze jednak projektu z innym rozszerzeniem, bo zmiana nazwy pliku nie jest konwersją."
+      "a": "Tak. W dowolnym programie do obsługi archiwów ZIP zobaczysz w środku plik `document.json` oraz foldery `pages` i `media`. GladOffice nie zapisze jednak projektu z innym rozszerzeniem, bo zmiana nazwy pliku nie zmienia jego formatu."
     },
     {
       "q": "Czy mogę przechowywać projekt .glad w systemie git?",
-      "a": "Tak. Zapisz go jako folder albo uruchom `gladoffice design unpack`. W folderze znajdziesz te same pliki co w archiwum ZIP. Każdy obraz ma osobny plik, a w `document.json` każde pole zajmuje osobny wiersz. Dzięki temu git pokazuje, co się zmieniło, i scala zmiany wprowadzone na różnych stronach. Instrukcje znajdziesz w [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
+      "a": "Tak. Zapisz projekt jako folder lub uruchom `gladoffice design unpack`. W folderze znajdziesz te same pliki co w archiwum ZIP. Każda strona i każdy obraz mają osobny plik, a w plikach JSON każde pole zajmuje osobny wiersz. Dzięki temu Git pokazuje, co się zmieniło. Przesunięcie strony zmienia tylko jeden wiersz, a zmiany na różnych stronach można scalić. Instrukcje znajdziesz w [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [

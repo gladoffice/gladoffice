@@ -174,7 +174,7 @@
           "text": "Safari tiada pengekod WebP, jadi Simpan Sebagai tidak menyenaraikan WebP dalam pelayar itu. WebP yang anda sunting disimpan sebagai PNG dalam folder yang sama dengan fail asal."
         },
         {
-          "text": "JPEG XL hanya dibuka apabila pelayar menyahkodnya, yang pada masa ini bermaksud Safari."
+          "text": "JPEG XL hanya boleh dibuka jika pelayar dapat menyahkodnya. Buat masa ini, Safari, Chrome dan Firefox versi semasa menyokong format ini."
         },
         {
           "text": "Isian AI dan Buang dengan satu klik menggunakan kad grafik melalui WebGPU jika disokong oleh pelayar. Jika tidak, kedua-duanya menggunakan WebAssembly yang lebih perlahan."

@@ -174,7 +174,7 @@
           "text": "Safari heeft geen WebP-encoder. Daarom staat WebP daar niet in Opslaan als. Bewerk je een WebP in Safari, dan komt de bewerkte versie als PNG naast het origineel te staan."
         },
         {
-          "text": "JPEG XL opent alleen waar de browser het decodeert, momenteel Safari."
+          "text": "Je kunt JPEG XL alleen openen als de browser het formaat kan decoderen. Dat kan nu in de huidige versies van Safari, Chrome en Firefox."
         },
         {
           "text": "Vullen met AI en Met één klik verwijderen draaien via WebGPU op de grafische kaart als de browser dat ondersteunt. Anders gebruiken ze WebAssembly, wat trager is."

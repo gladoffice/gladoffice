@@ -38,7 +38,7 @@
           "text": "Título, compositor, andamento, tonalidade e fórmula de compasso."
         },
         {
-          "text": "Seções de compassos e ordem de reprodução, para que um refrão possa ser escrito uma vez e tocado várias."
+          "text": "Os compassos são agrupados em seções com uma ordem de reprodução. Assim, você pode escrever o refrão uma vez e tocá-lo várias vezes. Cada compasso contém as notas de todas as faixas que tocam nele. Se uma pessoa acrescentar um compasso e outra acrescentar uma faixa, o Git mescla as alterações e o arquivo continua abrindo normalmente."
         },
         {
           "text": "Faixas de notas com suas notas e faixas de acompanhamento (base sustentada, arpejo, baixo, bateria) que tocam a partir das cifras."
@@ -127,7 +127,7 @@
     },
     {
       "q": "Uma versão antiga do GladOffice abrirá meu arquivo?",
-      "a": "Cada arquivo informa a versão do formato que usa. Se um aplicativo não reconhecer a versão, ele rejeita o arquivo e avisa que a versão não é compatível, em vez de abri-lo de forma incorreta."
+      "a": "Cada arquivo informa a versão do formato que usa. Se a versão principal for mais recente, o GladOffice não abre o arquivo e pede que você atualize o aplicativo. Se apenas a versão secundária for mais recente, o arquivo abre no modo somente leitura, sem os elementos que a versão antiga do aplicativo não reconhece. Para editar, salve uma cópia com “Salvar como”. Assim, nenhum dado se perde no arquivo original."
     }
   ],
   "related": [

@@ -38,7 +38,7 @@
           "text": "Le titre, le compositeur, le tempo, la tonalité et la signature rythmique."
         },
         {
-          "text": "Des sections de mesures et un ordre de lecture, pour écrire une fois un refrain et le jouer plusieurs fois."
+          "text": "Les mesures sont regroupées en sections dont vous choisissez l’ordre de lecture : vous pouvez ainsi n’écrire un refrain qu’une fois et le jouer plusieurs fois. Chaque mesure contient les notes de toutes les pistes qui y sont jouées. Si une personne ajoute une mesure et une autre une piste, Git peut donc fusionner leurs modifications en un fichier qui s’ouvre correctement."
         },
         {
           "text": "Des pistes de notes avec leurs notes et des pistes d’accompagnement (nappe, arpège, basse, batterie) qui jouent à partir des symboles d’accord."
@@ -127,7 +127,7 @@
     },
     {
       "q": "Une ancienne version de GladOffice ouvrira-t-elle mon fichier ?",
-      "a": "Chaque fichier indique la version du format qu’il utilise. Si une application ne reconnaît pas cette version, elle refuse le fichier et indique que la version n’est pas prise en charge, plutôt que de l’ouvrir incorrectement."
+      "a": "Chaque fichier indique la version du format qu’il utilise. Si sa version majeure est plus récente, GladOffice refuse de l’ouvrir et vous invite à mettre l’application à jour. Si seule sa version mineure est plus récente, il s’ouvre en lecture seule, sans les éléments que votre version ne reconnaît pas. Pour enregistrer, créez une copie avec Enregistrer sous : vous ne risquez pas d’écraser l’original en perdant ces éléments."
     }
   ],
   "related": [

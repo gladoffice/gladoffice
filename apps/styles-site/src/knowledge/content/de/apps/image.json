@@ -174,7 +174,7 @@
           "text": "Safari hat keinen WebP-Encoder. Deshalb fehlt WebP dort unter „Speichern unter“, und ein bearbeitetes WebP wird als PNG neben der Originaldatei gespeichert."
         },
         {
-          "text": "JPEG XL öffnet sich nur, wenn der Browser es decodieren kann, derzeit also in Safari."
+          "text": "JPEG XL lässt sich nur öffnen, wenn der Browser das Format decodieren kann. Das gilt heute für die aktuellen Versionen von Safari, Chrome und Firefox."
         },
         {
           "text": "KI-Füllung und „Mit einem Klick entfernen“ nutzen auf der Grafikkarte WebGPU, sofern der Browser es unterstützt. Andernfalls laufen sie über WebAssembly, was langsamer ist."

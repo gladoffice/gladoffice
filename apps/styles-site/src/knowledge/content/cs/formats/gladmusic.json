@@ -38,7 +38,7 @@
           "text": "Název, skladatele, tempo, tóninu a taktové označení."
         },
         {
-          "text": "Úseky taktů a pořadí přehrávání, takže refrén můžete zapsat jednou a přehrát několikrát."
+          "text": "Takty jsou seskupené do úseků s určeným pořadím přehrávání, takže refrén stačí zapsat jednou a můžete ho přehrát několikrát. Každý takt obsahuje noty všech stop, které v něm hrají. Když někdo přidá takt a někdo jiný stopu, git obě změny sloučí do souboru, který lze normálně otevřít."
         },
         {
           "text": "Notové stopy s notami a doprovodné stopy (harmonická plocha, arpeggio, basa, bicí), které hrají podle akordových značek."
@@ -127,7 +127,7 @@
     },
     {
       "q": "Otevře můj soubor starší GladOffice?",
-      "a": "Každý soubor uvádí, jakou verzi formátu používá. Pokud aplikace tuto verzi nezná, soubor odmítne s hlášením o nepodporované verzi, aby ho neotevřela chybně."
+      "a": "Každý soubor uvádí verzi formátu, kterou používá. Pokud je hlavní číslo verze vyšší, soubor se neotevře a zobrazí se výzva k aktualizaci GladOffice. Pokud je vyšší jen vedlejší číslo verze, soubor se otevře pouze pro čtení. Prvky, které starší aplikace nezná, se vynechají. Chcete-li soubor upravit, uložte kopii příkazem „Uložit jako“. Původní soubor se tak nepřepíše verzí, ve které něco chybí."
     }
   ],
   "related": [

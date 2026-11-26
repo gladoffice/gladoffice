@@ -174,7 +174,7 @@
           "text": "Safari no tiene codificador WebP, por lo que Guardar como no ofrece WebP en ese navegador. Si editas un WebP, se guarda como PNG junto al original."
         },
         {
-          "text": "JPEG XL solo se abre si el navegador lo descodifica, lo que hoy significa Safari."
+          "text": "JPEG XL solo se abre si el navegador puede descodificarlo, como ocurre hoy con las versiones actuales de Safari, Chrome y Firefox."
         },
         {
           "text": "El Relleno con IA y Quitar con un clic usan la tarjeta gráfica mediante WebGPU si el navegador lo admite. En otros casos usan WebAssembly, que es más lento."

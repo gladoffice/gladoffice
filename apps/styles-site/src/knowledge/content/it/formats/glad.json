@@ -19,11 +19,11 @@
     },
     {
       "label": "Tipo di file",
-      "value": "Un pacchetto ZIP con il documento in formato JSON e i suoi file immagine, audio e video"
+      "value": "Un archivio ZIP o una cartella con il documento e le singole pagine in formato JSON, insieme a immagini, audio e video"
     },
     {
       "label": "Versione",
-      "value": "Schema 4"
+      "value": "Schema 6"
     },
     {
       "label": "Specifica",
@@ -42,10 +42,10 @@
       "h2": "Cosa contiene",
       "list": [
         {
-          "text": "`document.json`: `schema` (sempre 4), `name`, `width`, `height` e `kind`."
+          "text": "Il file `document.json` contiene `schema` (6), `name`, `width`, `height`, `kind` e `pages`, che indica l’ordine delle pagine."
         },
         {
-          "text": "`pages`, ognuna con il proprio sfondo, le dimensioni e gli elementi: testo, immagini, forme, linee, gruppi, tabelle, grafici, video e audio, contenuti incorporati e controlli dei moduli."
+          "text": "Nella cartella `pages` trovi un file per pagina, con lo sfondo, le dimensioni e gli elementi della pagina: testo, immagini, forme, linee, gruppi, tabelle, grafici, video, audio, contenuti incorporati e controlli dei moduli."
         },
         {
           "text": "Immagini, video e audio sono salvati una sola volta ciascuno nella cartella `media` del file, mai come collegamenti a un altro sito. I caratteri sono indicati con il nome della famiglia, ma non sono incorporati."
@@ -126,11 +126,11 @@
     },
     {
       "q": "Posso aprire un file .glad come archivio ZIP?",
-      "a": "Sì. Con qualsiasi strumento per ZIP puoi vedere il file `document.json` e la cartella `media` al suo interno. GladOffice però non salva un progetto con un’altra estensione: cambiare il nome non equivale a convertire il file."
+      "a": "Sì. Con qualsiasi programma per archivi ZIP puoi vedere il file `document.json` e le cartelle `pages` e `media` all’interno dell’archivio. GladOffice però non salva un progetto con un’altra estensione: rinominare un file non equivale a convertirlo."
     },
     {
       "q": "Posso tenere un progetto .glad in git?",
-      "a": "Sì. Salvalo come cartella oppure esegui `gladoffice design unpack`: la cartella contiene gli stessi file dello ZIP, ogni immagine ha un file tutto suo e in `document.json` ogni campo occupa una riga. Così git mostra cosa è cambiato e unisce le modifiche apportate a pagine diverse. Trovi le istruzioni in [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
+      "a": "Sì. Salva il progetto come cartella oppure esegui `gladoffice design unpack`. La cartella contiene gli stessi file dello ZIP: ogni pagina e ogni immagine hanno un file a sé e nei file JSON ogni campo occupa una riga. Così Git mostra cosa è cambiato: spostare una pagina modifica una sola riga e le modifiche a pagine diverse si possono unire. Trovi le istruzioni in [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)."
     }
   ],
   "related": [

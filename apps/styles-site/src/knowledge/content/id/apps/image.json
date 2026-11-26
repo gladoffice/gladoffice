@@ -174,7 +174,7 @@
           "text": "Safari tidak memiliki pengode WebP, jadi WebP tidak tercantum di Simpan sebagai. WebP yang Anda edit disimpan sebagai PNG di folder yang sama dengan berkas asli."
         },
         {
-          "text": "JPEG XL hanya terbuka jika browser dapat mendekodenya, yang saat ini berarti Safari."
+          "text": "JPEG XL hanya bisa dibuka jika browser dapat mendekodenya. Saat ini, Safari, Chrome, dan Firefox versi terbaru mendukungnya."
         },
         {
           "text": "Pengisian dengan AI dan Hapus sekali klik berjalan di kartu grafis melalui WebGPU jika browser mendukungnya. Jika tidak, keduanya memakai WebAssembly yang lebih lambat."
