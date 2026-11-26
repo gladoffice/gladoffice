@@ -1,5 +1,6 @@
 <!--
   @component
+  SPDX-License-Identifier: Apache-2.0
   Anchors, handles and the path outline of every edited path, drawn in world
   space with screen-constant sizes. Interaction lives in `NodeEditing`; the
   `data-anchor`, `data-handle` and `data-segment` attributes are what it and
@@ -74,10 +75,6 @@
   const handleHit = $derived((coarse ? 22 : 10) / zoom)
   const segmentHit = $derived((coarse ? 44 : 16) / zoom)
 </script>
-
-<!-- SPDX-License-Identifier: Apache-2.0 -->
-
-<!-- SPDX-License-Identifier: Apache-2.0 -->
 
 {#if paths.length > 0}
   <g class="node-edit-overlay">
