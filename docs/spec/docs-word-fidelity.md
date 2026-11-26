@@ -416,18 +416,20 @@ Tests (`apps/docs/tests/merged-cell-exact-rows.test.ts`):
 
 Tests (`apps/docs/tests/paragraph-strut-size.test.ts`): `tab-only runs do not size the strut`
 
-- **Conditional cell borders of a table style.** A `w:tblStylePr` condition's `w:tcBorders`
-  (first or last row or column, odd or even row band) borders the cells of its region like a
-  cell's own `w:tcBorders`: `top`, `bottom`, `left` and `right` on the region's edges,
-  `insideH` and `insideV` between its cells. Rows beat columns and columns beat bands, as for
-  fills; a cell's own border on a side still wins. Word sizes each row with these borders:
-  `Rec2013_005`'s 716 banded rows each carry a 1 pt white rule (17.04 pt rows in Word's PDF,
-  where we drew 16 pt), two pages over the whole table.
+- **Row-band cell borders of a table style.** The `w:tcBorders` of a `w:tblStylePr`
+  `band1Horz` or `band2Horz` condition border the cells of each band like a cell's own
+  `w:tcBorders`: `top`, `bottom`, `left` and `right` on the band's edges, `insideH` and
+  `insideV` between its cells; a cell's own border on a side still wins. Word sizes each row
+  with these borders: `Rec2013_005`'s 716 banded rows each carry a 1 pt white rule (17.04 pt
+  rows in Word's PDF, where we drew 16 pt), two pages over the whole table. The first/last
+  row and column conditions' borders are not applied yet: applied the same way they made the
+  single-row note boxes of `Rec2013_033` taller than Word's and the file one page longer
+  (2026-11-26), so their rule is open.
 
 Tests (`packages/docx-engine/tests/table-style-cond-borders.test.ts`):
 
 - `odd and even row bands border their cells`
-- `a first-row condition borders the header row; its inside rule parts the header cells`
+- `a band inside rule parts its cells; first-row borders are not applied yet`
 - `a cell's own border wins over the condition`
 
 - **A paragraph style off the Normal chain takes no character format from Normal.** A

@@ -419,7 +419,6 @@ function tableStyleDisplayOf(
       const rPr = findChild(cond, 'w:rPr')
       const fmt: TableCondFormat = {}
       if (fill) fmt.fill = fill
-      if (condBorders) fmt.borders = condBorders
       // tri-state: a derived style's explicit off survives the basedOn merge
       const bold = rPr ? onOffOf(rPr, 'w:b') : undefined
       if (bold !== undefined) fmt.bold = bold

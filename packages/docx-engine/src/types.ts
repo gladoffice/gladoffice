@@ -2057,8 +2057,6 @@ export interface TableCondFormat {
   /** Latin-slot font (w:rFonts ascii/hAnsi, theme refs resolved) */
   fontAscii?: string
   charSpacingTwips?: number
-  /** the condition's w:tcBorders: edges of its region, inside rules between its cells */
-  borders?: TableBorders
 }
 
 export interface TableStyleDisplay {

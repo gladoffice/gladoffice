@@ -5392,13 +5392,9 @@ function applyTableStyleDisplay(
         firstColOn && left ? ts.firstCol : undefined,
         lastColOn && right ? ts.lastCol : undefined,
       ]
-      // Modified by GladOffice: conditional w:tcBorders border their region's cells
-      // (edges outside, inside rules between its cells; docs-word-fidelity.md 9)
+      // Modified by GladOffice: a row band's w:tcBorders border its cells (edges outside,
+      // inside rules between them; docs-word-fidelity.md 9)
       const regions: Array<[TableBorders | undefined, boolean, boolean, boolean, boolean]> = [
-        [conds[0]?.borders, true, true, left, right],
-        [conds[1]?.borders, true, true, left, right],
-        [conds[2]?.borders, r === 0, r === rows.length - 1, true, true],
-        [conds[3]?.borders, r === 0, r === rows.length - 1, true, true],
         [bandBorders, bandTop, bandBottom, left, right],
       ]
       const sides: Array<['top' | 'bottom' | 'left' | 'right', number, 'insideH' | 'insideV']> = [
