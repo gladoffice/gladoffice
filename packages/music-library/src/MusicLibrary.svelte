@@ -72,6 +72,8 @@
   /** whether `plain` (and the search data and names that follow it) holds the shards' pieces */
   let joined = $state(false)
   let searchJoined = false
+  /** the shards could not be read: the view goes on with the main library */
+  let shardsFailed = $state(false)
   /** `search.json`: descriptions and tags (Served files) */
   let searchData = $state.raw<LibrarySearchData | null>(null)
   /** the catalogue, its pieces with their tags once `search.json` is in */
@@ -135,16 +137,20 @@
       if (current === lang) strings = loaded
     })
   })
+  // (the shards' names join them once the shards are in; until then the names stay)
+  let namesLang = ''
   $effect(() => {
     const current = lang
     const langs = plain?.nameLangs
     const shards = joined
-    if (!langs) return
-    names = null
+    if (!langs || needShards) return
+    if (namesLang !== current) names = null
     void files
       .names(current, langs, { shards })
       .then((file) => {
-        if (current === lang) names = file?.pieces ?? null
+        if (current !== lang) return
+        names = file?.pieces ?? null
+        namesLang = current
       })
       .catch(() => undefined)
   })
@@ -169,7 +175,8 @@
   // descriptions and tags load with the first search, the Games filter or a chosen tag
   $effect(() => {
     const shards = joined
-    if (searchData && searchJoined === shards) return
+    // the shards' search data comes with the main one once the shards are in
+    if ((searchData && searchJoined === shards) || needShards) return
     if (!(query.trim() || openFacet === 'tag' || selection.tag.length)) return
     void files
       .search({ shards })
@@ -252,7 +259,10 @@
   const filtered = $derived(Object.values(selection).some((values) => values.length))
   /** the shards are needed: their entry is chosen, a search is typed or a filter chosen */
   const needShards = $derived(
-    !!plain?.shards?.length && !joined && (!!shardScope || !!query.trim() || filtered),
+    !!plain?.shards?.length &&
+      !joined &&
+      !shardsFailed &&
+      (!!shardScope || !!query.trim() || filtered),
   )
   $effect(() => {
     if (!needShards) return
@@ -262,7 +272,8 @@
         plain = loaded
         joined = true
       })
-      .catch(() => undefined)
+      // without the shards the main library still searches and names its pieces
+      .catch(() => (shardsFailed = true))
   })
   /** every piece of the library, the shards' too, before they load */
   const total = $derived(

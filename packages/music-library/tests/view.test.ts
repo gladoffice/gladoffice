@@ -20,7 +20,10 @@ const files = () =>
       new Response(readFileSync(join(root, decodeURIComponent(url.split('/library/')[1]!)))),
   )
 const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8')) as LibraryCatalog
-const total = catalog.pieces.length.toLocaleString('en')
+/** the title's total counts the shards' pieces too (Collections, Video scores) */
+const total = (
+  catalog.pieces.length + (catalog.shards ?? []).reduce((n, shard) => n + shard.pieces, 0)
+).toLocaleString('en')
 /** the pieces' own tags, which search.json holds (Served files) */
 const { tags } = JSON.parse(readFileSync(join(root, 'search.json'), 'utf8')) as LibrarySearchData
 const tagged = (tag: string) => catalog.pieces.filter((p) => tags?.[p.id]?.includes(tag)).length
@@ -148,7 +151,8 @@ describe('library view', () => {
   it('the library lists pieces with style, moods, length, BPM and author', async () => {
     await mount()
     const first = sortPieces(catalog, catalog.pieces, 'popularity', 'en')[0]!
-    expect(count()).toBe(`${total} of ${total} pieces`)
+    // All music is the main library; the total counts the Video scores too
+    expect(count()).toBe(`${catalog.pieces.length.toLocaleString('en')} of ${total} pieces`)
     // rows come 60 at a time
     expect(rows().length).toBe(60)
     const row = rows()[0]!
