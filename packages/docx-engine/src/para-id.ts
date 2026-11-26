@@ -80,7 +80,7 @@ export async function assignParaIds(
     if (/\sw14:paraId=/.test(tag)) return tag
     missing++
     let seed = `${n}|${tag}`
-    let id = ''
+    let id: string
     do {
       seed = sha256Hex(new TextEncoder().encode(seed))
       id = (parseInt(seed.slice(0, 8), 16) & 0x7fffffff).toString(16).toUpperCase().padStart(8, '0')

@@ -43,7 +43,7 @@ const fail = (code: 'field' | 'schema', msg: string): never => {
 export function readWorkbookJson(text: string): WorkbookJson {
   let v: unknown
   try {
-    v = JSON.parse(text.replace(/^﻿/, ''))
+    v = JSON.parse(text.replace(/^\uFEFF/, ''))
   } catch (error) {
     return fail('field', `not JSON (${(error as Error).message})`)
   }

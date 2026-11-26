@@ -29,7 +29,7 @@ export function checkGladsheet(files: GladsheetFiles): GladsheetIssue[] {
     error('conflict', name, 'a git conflict marker: resolve the conflict, then check again', line)
   if (issues.some((i) => i.code === 'conflict')) return issues
   for (const name of badMedia(files)) error('media', name, `${name} does not match its contents`)
-  let sheets: Sheet[] = []
+  let sheets: Sheet[]
   try {
     const r = filesToWorkbook(files)
     issues.push(...r.warnings)

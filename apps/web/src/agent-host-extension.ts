@@ -198,6 +198,7 @@ function heldAgentHost(host: AgentHost): AgentHost {
     ...host,
     probe: () => host.probe(),
     async start(entry, onEvent) {
+      // eslint-disable-next-line prefer-const -- an exit can read token before start resolves
       let token: string | undefined
       let over = false
       const release = () => {

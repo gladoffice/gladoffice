@@ -37,7 +37,6 @@ function pack(
       continue
     }
     if (current.length) out.push(current)
-    current = []
     if (tokenCount(part) <= max) current = part
     else {
       const pieces = split(part)

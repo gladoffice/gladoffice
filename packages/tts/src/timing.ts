@@ -16,7 +16,7 @@ export const SAMPLE_RATE = 24_000
 export const FRAME_SAMPLES = 600
 
 /** marks that open: their text joins the next word */
-const OPENING = /^[(\[{“‘"'«（《「『【]+$/
+const OPENING = /^[([{“‘"'«（《「『【]+$/
 
 /**
  * The times of the words of one chunk. `trimmed` samples were cut from the chunk's start and

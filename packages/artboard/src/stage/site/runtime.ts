@@ -264,7 +264,10 @@ export function runSite(
     if (moving) request()
   }
   const request = () => {
-    if (!queued) ((queued = true), win.requestAnimationFrame(draw))
+    if (!queued) {
+      queued = true
+      win.requestAnimationFrame(draw)
+    }
   }
   win.addEventListener('scroll', request, { passive: true })
   const resize = () => {

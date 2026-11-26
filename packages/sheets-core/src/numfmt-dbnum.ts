@@ -74,6 +74,7 @@ function readInteger(digits: string, numerals: Numerals): string {
         // General shows at most 11 digits, so ten thousand and hundred million are all it needs
         out += numerals.groups[place === 8 ? 1 : 0]
       }
+      // eslint-disable-next-line no-useless-assignment -- the next four-digit group starts empty
       groupHasDigit = false
     }
   }

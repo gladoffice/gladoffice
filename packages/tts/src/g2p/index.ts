@@ -15,7 +15,7 @@ export interface G2P {
 }
 
 /** a run of Chinese: Han characters and CJK marks, with the digits attached to them */
-const CHINESE_RUN = /\d*[\p{Script=Han}　-〿！-｠](?:[\p{Script=Han}　-〿！-｠]|\d)*/gu
+const CHINESE_RUN = /\d*[\p{Script=Han}\u3000-〿！-｠](?:[\p{Script=Han}\u3000-〿！-｠]|\d)*/gu
 
 /** the words of `run`, with their spans moved to `at` in the whole text */
 const shifted = (words: PhonemeWord[], at: number): PhonemeWord[] =>

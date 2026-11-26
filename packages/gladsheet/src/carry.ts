@@ -184,7 +184,11 @@ function similarity(a: Row, b: Row): number {
   if (!da.size && !db.size) return JSON.stringify(a.attrs) === JSON.stringify(b.attrs) ? 1 : 0.5
   let same = 0
   let near = 0
-  for (const [k, v] of da) if (db.has(k)) db.get(k) === v ? same++ : near++
+  for (const [k, v] of da) {
+    if (!db.has(k)) continue
+    if (db.get(k) === v) same++
+    else near++
+  }
   return (same + 0.5 * near) / Math.max(da.size, db.size, 1)
 }
 

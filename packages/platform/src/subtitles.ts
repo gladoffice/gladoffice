@@ -101,7 +101,7 @@ function cleanLine(line: string, basicTags: boolean): string {
  * cue numbers and identifiers dropped.
  */
 export function readSubtitles(source: string, options: SubtitleOptions = {}): SubtitleCue[] {
-  const text = source.replace(/^﻿/, '').replace(/\r\n?/g, '\n')
+  const text = source.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
   const out: SubtitleCue[] = []
   for (const block of text.split(/\n[ \t]*\n/)) {
     const lines = block.split('\n')

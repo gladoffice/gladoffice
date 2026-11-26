@@ -17,13 +17,11 @@ import {
   isEmptyFolder,
   isGladFolder,
   readInput,
-  realizedPath,
   resolveInput,
   resolveOutput,
   writeChecked,
 } from '../fs'
 import { writePackageFolder } from '../package-folder'
-import { assertNotOpen } from '../open-files'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 

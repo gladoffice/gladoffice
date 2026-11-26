@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Shape normalization (pdf2docx rule 1): raw page paths → Strokes (thin
  * horizontal/vertical lines: table borders / underline candidates) and Fills
@@ -609,6 +611,7 @@ export function extractBackgroundPanels(
   }
   // panels sit at the bottom of the z-order: scan a short prefix and stop at
   // the first non-panel fill so mid-stack boxes (cards, callouts) never match
+  // oxlint-disable-next-line prefer-const -- the index stays 0 as panels are removed from the front
   for (let i = 0; i < Math.min(fills.length, PANEL_Z_PREFIX);) {
     const fill = fills[i]!
     if (!isPanel(fill.box, fill.color)) break
