@@ -247,27 +247,35 @@ function memoizeTerms(mini: MiniSearch<IndexedTemplate>): () => void {
 /** the data MiniSearch would hold for a word: fields and documents in the same order */
 function termData(postings: Postings): TermData {
   const data: TermData = new Map()
-  for (let i = 0; i < postings.length; i += 3) {
-    let docs = data.get(postings[i + 1]!)
-    if (!docs) data.set(postings[i + 1]!, (docs = new Map()))
-    docs.set(postings[i]!, postings[i + 2]!)
-  }
+  for (const part of Array.isArray(postings) ? postings : [postings])
+    for (let i = 0; i < part.length; i += 3) {
+      let docs = data.get(part[i + 1]!)
+      if (!docs) data.set(part[i + 1]!, (docs = new Map()))
+      docs.set(part[i]!, part[i + 2]!)
+    }
   return data
 }
 
-/** a word's occurrences followed by `more`, those of later documents */
-function joinPostings(list: Postings | undefined, more: Int32Array): Postings {
-  if (!list) return more
-  const out = new Int32Array(list.length + more.length)
-  out.set(list)
-  out.set(more, list.length)
-  return out
-}
-
-/** each key of a packed part with its occurrences, in the part's order */
-function* unpack<K>({ keys, postings, offsets }: Packed<K>): Generator<[K, Int32Array]> {
-  for (let k = 0; k < keys.length; k++)
-    yield [keys[k]!, postings.subarray(offsets[k]!, offsets[k + 1]!)]
+/**
+ * Adds a packed part's keys to `lists` in its order, each with its occurrences: a key
+ * already there (from an earlier part, so earlier documents) gets them after its own, as
+ * one more piece of its list; `added` is told each new key.
+ */
+function addPart<K>(
+  lists: Map<K, Postings>,
+  { keys, postings, offsets }: Packed<K>,
+  added?: (key: K) => void,
+) {
+  for (let k = 0; k < keys.length; k++) {
+    const key = keys[k]!
+    const more = postings.subarray(offsets[k]!, offsets[k + 1]!)
+    const list = lists.get(key)
+    if (!list) {
+      lists.set(key, more)
+      added?.(key)
+    } else if (Array.isArray(list)) list.push(more)
+    else lists.set(key, [list, more])
+  }
 }
 
 /**
@@ -336,8 +344,7 @@ function quickIndex(mini: MiniSearch<IndexedTemplate>, cjkBeside: boolean) {
           for (let field = 0; field < FIELDS.length; field++)
             inner.addFieldLength(id, field, inner._documentCount - 1, part.lengths[at + field]!)
         }
-        for (const [term, more] of unpack(part))
-          staged.set(term, joinPostings(staged.get(term), more))
+        addPart(staged, part)
       }
       for (const [term, list] of staged) tree.set(term, list)
     },
@@ -347,21 +354,23 @@ function quickIndex(mini: MiniSearch<IndexedTemplate>, cjkBeside: boolean) {
      * would hold.
      */
     addCjk(parts: StagedCjk[]) {
-      for (const part of parts)
-        for (const [key, more] of unpack(part)) {
-          if (!cjkBeside) {
-            const term = cjkWord(key)
-            for (let i = 0; i < more.length; i += 3)
-              for (let n = 0; n < more[i + 2]!; n++) inner.addTerm(more[i + 1]!, more[i]!, term)
-            continue
-          }
-          const list = cjk.get(key)
-          if (!list && key >= 0x10000) {
+      for (const part of parts) {
+        if (cjkBeside) {
+          addPart(cjk, part, (key) => {
+            if (key < 0x10000) return
             const first = Math.floor(key / 0x10000) - 1
             bigrams.set(first, [...(bigrams.get(first) ?? []), key])
-          }
-          cjk.set(key, joinPostings(list, more))
+          })
+          continue
         }
+        const { keys, postings, offsets } = part
+        for (let k = 0; k < keys.length; k++) {
+          const term = cjkWord(keys[k]!)
+          for (let i = offsets[k]!; i < offsets[k + 1]!; i += 3)
+            for (let n = 0; n < postings[i + 2]!; n++)
+              inner.addTerm(postings[i + 1]!, postings[i]!, term)
+        }
+      }
     },
     /** builds a word's data when a search looks it up; after `memoizeTerms` */
     lookUp() {
@@ -540,7 +549,7 @@ export type StageOffThread = (
 /** templates a staging worker takes at least: below it a worker's start costs more than it saves */
 const WORKER_TEMPLATES = 1500
 /** staging workers at most, beside the main thread */
-const MAX_WORKERS = 4
+const MAX_WORKERS = 8
 
 /** the catalogue in `count` parts of consecutive documents, each with its own search data */
 export function stageRequests(

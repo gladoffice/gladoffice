@@ -326,7 +326,7 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
         search costs at most about 1.5 times the first Latin one.
     - **Staged in Web Workers** (coordinator, 2026-11-26: a first All search took about 21 s
       under the E2E load). The catalogue's words are counted off the main thread
-      (`stageInWorkers`, `stage.worker.ts`): up to four workers, each at least 1,500
+      (`stageInWorkers`, `stage.worker.ts`): up to eight workers, each at least 1,500
       templates and one core fewer than the machine has, each a part of consecutive
       templates with their search data. A worker answers its words without CJK first,
       then its CJK words; the main thread joins the parts in document order (a word's
@@ -339,6 +339,13 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
       without workers (Node, the CLI, unit tests) or a worker that fails stages on the main
       thread in slices, as before. The first search in All is measured with `node tools/measure-template-search.mjs
       <preview URL>` (the gallery's cards drawn, then a word typed; median of three runs).
+      Measured 2026-11-26 (12,102 templates, Chromium, production previews, "birthday" in
+      All, the build before and after alternated): at load average 21–30, 9.9 → 4.5 s
+      to the results; at 10–13, 4.6 and 5.3 s (noisy). The search files are in 0.6–0.9 s
+      after the keystrokes; the workers count for about 1.5 s. Joining their parts and
+      filling the tree stay one main-thread task of 0.8–1.3 s (before: 12 ms slices
+      with the longest task 0.3–0.9 s), so the target of 1–2 s is not reached yet
+      (TODO.md).
       Acceptance: `workers stage the words, in parts, and
 the index answers like the full one`, `a worker that fails leaves the index to the
 main thread`, `the CJK words follow when only the words without CJK came from the

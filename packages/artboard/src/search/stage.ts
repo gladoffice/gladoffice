@@ -219,9 +219,10 @@ const CJK_RUN_RE = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+/g
 
 /**
  * A word's occurrences until it is first looked up: (document, field, count) triples in
- * the order MiniSearch would add them (`quickIndex`).
+ * the order MiniSearch would add them (`quickIndex`), in one piece or in a piece per part
+ * of the catalogue that has the word.
  */
-export type Postings = number[] | Int32Array
+export type Postings = Int32Array | Int32Array[]
 
 /**
  * Staged words, packed for a message: each key's postings are
