@@ -60,6 +60,8 @@
     type="button"
     aria-pressed={!transition}
     data-transition="none"
+    data-command="panel.animate.transition.none"
+    data-picker
     onclick={() => pickTransition('none')}
     class="none-choice"
     class:on={!transition}>{t('None')}</button
@@ -76,6 +78,7 @@
 {#if transition && !(editor.doc.stage && editor.doc.kind === 'deck')}
   <NumberField
     label={t('Duration')}
+    command="panel.animate.transition.Duration"
     suffix="ms"
     min={100}
     max={3000}
@@ -96,7 +99,11 @@
 {/if}
 {#if sounds || page.transitionSound}
   <!-- PowerPoint's transition sound: also without a transition -->
-  <SoundPicker value={page.transitionSound} onChange={setTransitionSound} />
+  <SoundPicker
+    value={page.transitionSound}
+    onChange={setTransitionSound}
+    command="panel.animate.transition"
+  />
 {/if}
 <!-- Advance Slide: on a click, and after a time (seconds) when one is set; a video's
      scene length is the timeline's (docs/spec/video.md, 1) -->
@@ -107,6 +114,7 @@
       type="number"
       min="0"
       step="0.5"
+      data-command="panel.animate.Advance after (seconds)"
       class="advance-input artboard-number"
       value={page.advanceAfter === undefined ? '' : page.advanceAfter / 1000}
       onchange={(e) => {
@@ -122,6 +130,7 @@
 <button
   type="button"
   data-transition-all
+  data-command="panel.animate.Apply to all pages"
   class="wide-action"
   onclick={() => editor.mapDocument((d) => transitionToAll(d, d.pages[editor.pageIndex]!))}
   >{isVideo(editor.doc) ? t('Apply to all scenes') : t('Apply to all pages')}</button
@@ -129,6 +138,7 @@
 <button
   type="button"
   data-rehearse
+  data-command="panel.animate.Rehearse timings"
   class="wide-action"
   onclick={() => {
     ui.rehearse = true

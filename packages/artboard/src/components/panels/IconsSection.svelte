@@ -131,16 +131,30 @@
         placeholder={choice.library === 'lucide'
           ? t('Search 1,600+ icons (English)')
           : t('Search 1,500+ icons (English)')}
+        aria-label={choice.library === 'lucide'
+          ? t('Search 1,600+ icons (English)')
+          : t('Search 1,500+ icons (English)')}
+        data-command="panel.icons.Search icons"
         class="artboard-search-input"
       />
     </label>
     <div class="choices gladoffice-form">
-      <select bind:value={choice.library} aria-label={t('Icon set')} class="artboard-select">
+      <select
+        bind:value={choice.library}
+        aria-label={t('Icon set')}
+        data-command="panel.icons.Icon set"
+        class="artboard-select"
+      >
         <option value="lucide">{t('Lucide')}</option>
         <option value="phosphor">{t('Phosphor')}</option>
       </select>
       {#if choice.library === 'phosphor'}
-        <select bind:value={choice.weight} aria-label={t('Icon weight')} class="artboard-select">
+        <select
+          bind:value={choice.weight}
+          aria-label={t('Icon weight')}
+          data-command="panel.icons.Icon weight"
+          class="artboard-select"
+        >
           {#each ICON_WEIGHTS as weight (weight)}
             <option value={weight}>{t(ICON_WEIGHT_LABELS[weight])}</option>
           {/each}

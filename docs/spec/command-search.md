@@ -208,6 +208,15 @@ control, and a side panel's contents.
   is drawn over menus and dialogs; one spotlight at a time.
 - The target carries `data-spotlight` while it is spotlit (for tests).
 
+### Narrow screens
+
+On a phone or a narrow window the place of a command may be folded or scrolled: a ribbon or
+toolbar group folded into its More (…) menu, the phone's ribbon drawer, the artboard's
+phone panel sheet and its bottom tabs, a top bar that scrolls sideways, a panel that
+scrolls. Showing a command opens whatever holds it (the More menu, the drawer, the sheet
+on the right tab), scrolls it into view within every scrolling part around it, and then
+spotlights it, as on a wide screen.
+
 ## The index and the adapters
 
 - Each editor gives `QuickAccess` a `search` function returning its **adapter**
@@ -255,6 +264,21 @@ control, and a side panel's contents.
 - **A closed panel or popover** (Position, Line height; Music's panel tabs; Image's
   Transform): its opener is the command, made findable by what it holds through its aliases
   ("align left" finds Position), so its contents are not typed into the adapter.
+- **Artboard side panels** (owner, 2026-11-26): the actions and settings of every side panel
+  of the left rail (Templates, Design, Elements, Text, Uploads, Draw, Animate, Comments) are
+  commands of their own, by their `data-command`, whether their panel is open or not. The
+  open panel is read as drawn; a closed one's commands come from a small static list beside
+  the panels (`panels/commands.ts`: command id, name key, panel, when it is drawn: the
+  document's kind, nothing selected), so nothing is mounted to read them. An entry whose
+  presence depends on a state the list does not follow (a catalogue loaded, a selection's
+  effect, the Phosphor icon set) is marked `stateful`: showing it opens its panel, and when the
+  panel does not draw it, the note "Not available here right now" shows. Its path is the
+  panel's name. Showing one opens its panel (on a phone, its sheet on that tab), waits for the
+  control, scrolls it into view and spotlights it; closed panels' entries have no Run. Library
+  items are not commands: each template, picture, icon, shape, line preset, font pairing,
+  upload, layer row, comment, effect row and style option. `panels/commands.test.ts` fails when
+  a `data-command` in a panel's markup is neither in the list nor a library item, or a listed
+  id is drawn by no panel. The transition's and camera's None are value pickers (`data-picker`): no Run.
 - **Menu buttons' rows** (owner, 2026-11-23): a menu button whose menu's rows are the
   commands, not the button (a image editor rail group with more than one tool, the zoom
   group's Zoom in the image editor and SVG Vector) carries `aria-haspopup="menu"` and no
@@ -274,17 +298,17 @@ Zoom out leaves its menu closed` (`command-search-svg.spec.ts`).
 
 ### Per editor (adapter size, Run, reveal kinds)
 
-| Editor                               | Adapter (lines)              | Reads                                                                                                                                 | Reveal kinds                                                                                       |
-| ------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Docs                                 | 247 + 9 (`ribbon-drawer.ts`) | shown tab; other tabs and their menus drawn off screen; File › Export; shortcut list                                                  | ribbon tab switch (collapsed ribbon expands), folded group, menu row; File submenu                 |
-| Sheets                               | 229                          | shown tab; other tabs drawn off screen from `RIBBON`; command menus; shortcut list                                                    | ribbon tab switch, folded group, menu row (contextual Chart Design only while a chart is selected) |
-| PDF                                  | 148                          | shown tab, status bar, panels; other tabs drawn off screen; menu buttons' rows; shortcut list                                         | ribbon tab switch (Edit starts editing, as its tab does), folded group, menu row                   |
-| Design, Slides, Website & App, Video | 107                          | top bar, toolbars, rail, status bar, open panel; shortcut list; right-click model; Export dialog formats; a deck's PageUp, PageDown   | toolbar button; panel and popover openers by alias; the Export dialog on a format                  |
-| Image                                | 128                          | Edit, Select, Image, Filter menus (submenus); rail, Layers, status bar; group tools, tool modes, New adjustment layer rows; key table | menu and submenu row, tool flyout, tool options bar, New adjustment layer menu                     |
-| SVG Vector                           | 52                           | Edit and View menus; tools, inspector, transport, zoom; shortcut list                                                                 | menu row, toolbar, inspector tab                                                                   |
-| Music                                | 84                           | toolbar, palette, open panel tab, track controls; bar menu rows; File › Export; shortcut list                                         | toolbar, File submenu, bar menu (opened on the selected bar), panel tab by alias                   |
-| Audio                                | 24                           | toolbar (More menu when folded), Edit and Effects menus, transport, track                                                             | toolbar, More menu row, menu row                                                                   |
-| Code & Text                          | 39                           | toolbar, syntax menu, status pickers                                                                                                  | toolbar, syntax menu row, status bar                                                               |
+| Editor                               | Adapter (lines)              | Reads                                                                                                                                                                   | Reveal kinds                                                                                                                 |
+| ------------------------------------ | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Docs                                 | 247 + 9 (`ribbon-drawer.ts`) | shown tab; other tabs and their menus drawn off screen; File › Export; shortcut list                                                                                    | ribbon tab switch (collapsed ribbon expands), folded group, menu row; File submenu                                           |
+| Sheets                               | 229                          | shown tab; other tabs drawn off screen from `RIBBON`; command menus; shortcut list                                                                                      | ribbon tab switch, folded group, menu row (contextual Chart Design only while a chart is selected)                           |
+| PDF                                  | 148                          | shown tab, status bar, panels; other tabs drawn off screen; menu buttons' rows; shortcut list                                                                           | ribbon tab switch (Edit starts editing, as its tab does), folded group, menu row                                             |
+| Design, Slides, Website & App, Video | 218                          | top bar, toolbars, rail, status bar, open panel; closed side panels from their list; shortcut list; right-click model; Export dialog formats; a deck's PageUp, PageDown | toolbar button; side panel control (its panel or phone sheet opens); popover openers by alias; the Export dialog on a format |
+| Image                                | 128                          | Edit, Select, Image, Filter menus (submenus); rail, Layers, status bar; group tools, tool modes, New adjustment layer rows; key table                                   | menu and submenu row, tool flyout, tool options bar, New adjustment layer menu                                               |
+| SVG Vector                           | 52                           | Edit and View menus; tools, inspector, transport, zoom; shortcut list                                                                                                   | menu row, toolbar, inspector tab                                                                                             |
+| Music                                | 84                           | toolbar, palette, open panel tab, track controls; bar menu rows; File › Export; shortcut list                                                                           | toolbar, File submenu, bar menu (opened on the selected bar), panel tab by alias                                             |
+| Audio                                | 24                           | toolbar (More menu when folded), Edit and Effects menus, transport, track                                                                                               | toolbar, More menu row, menu row                                                                                             |
+| Code & Text                          | 39                           | toolbar, syntax menu, status pickers                                                                                                                                    | toolbar, syntax menu row, status bar                                                                                         |
 
 Closed 2026-11-25 (guard: `<editor>: every visible button has a command id`):
 
@@ -315,8 +339,11 @@ shortcut-only keys (Audio's Home, End, ← →, Esc; Code's text keys) are not c
 page thumbnail menu (`pages-menu.*`) and picture menu (`image-menu.*`) are `ActionMenu`
 entries built inside their components and are not listed (they need a model both the menu
 and the adapter read, and a reveal that opens the Pages panel and the menu on a page or an
-image); the 3D picture group (3D is off) is not listed. The spotlight covers the editor
-frame, not the shell's tab bar above it.
+image); the 3D picture group (3D is off) is not listed. In the artboard side panels, the
+motion pickers and parameters (`panels/motion/`), the shape grid, the WordArt gallery, the 3D
+model insert, the motion policy, an effect's trigger and sequence, the Design panel's style
+options and colours and the Draw panel's pen colours and widths carry no ids yet; the
+spotlight covers the editor frame, not the shell's tab bar above it.
 
 ## Search quality
 
@@ -380,6 +407,11 @@ one spotlight shows at a time` (`packages/ui/tests/spotlight.test.ts`)
 - `the reset weighs nothing, so a shared component keeps its own look`
   (`packages/artboard/src/styles.test.ts`: the popover was drawn bare in the artboard
   editors, whose reset outweighed its classes)
+- `a closed side panel's controls are listed from its list and showing one opens its panel`
+  (`packages/artboard/src/components/command-search.test.ts`; the per-mode locate test shows
+  every one of them) and `every data-command of the <panel> panel is in its list or is a
+library item`, `every listed command is drawn by its panel’s markup`
+  (`packages/artboard/src/components/panels/commands.test.ts`)
 - `the generic adapter lists drawn controls and menu rows with their names, places and Run` and
   `the generic adapter reveals a menu row, a drawn control, and nothing for an unknown id`,
   `a menu button's rows are the commands: reveal opens its menu with ArrowDown and returns
@@ -421,8 +453,11 @@ End to end (`e2e/web/command-search-<editor>.spec.ts`, one file per editor; the 
 four modes in `command-search-artboard.spec.ts`; run in the final run): `<editor>: search, Enter and the target is
 highlighted` for each editor: open with the button and with the key,
 type a query, press Enter, the target is visible, focused and carries the highlight, and
-nothing ran (the document is unchanged). The spotlight
+nothing ran (the document is unchanged). Spotlight and narrow screens
 (`e2e/web/command-search-spotlight.spec.ts`):
 
 - `the popover looks the same in Docs and Design` (padding, border, field and row metrics)
 - `a File menu row is spotlit inside its open menu`
+- `<editor>: a closed side panel's control is found, its panel opens and it is spotlit` (Design)
+- `phone: <editor>: a folded command is opened, scrolled into view and spotlit` at 390 × 844
+  and `tablet: …` at 820 × 1180 (Docs ribbon, Design side panel and top bar)

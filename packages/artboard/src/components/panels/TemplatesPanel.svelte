@@ -208,6 +208,8 @@
           type="text"
           bind:value={query}
           placeholder={t('Search templates')}
+          aria-label={t('Search templates')}
+          data-command="panel.templates.Search templates"
           class="artboard-search-input"
         />
       </label>
@@ -242,7 +244,12 @@
         {/if}
       {:else}
         <div class="filters gladoffice-form">
-          <select bind:value={category} aria-label={t('Category')} class="artboard-select">
+          <select
+            bind:value={category}
+            aria-label={t('Category')}
+            data-command="panel.templates.Category"
+            class="artboard-select"
+          >
             <option value="all">{t('All categories')}</option>
             {#each categories as c (c)}
               <option value={c}>{label(c)}</option>
