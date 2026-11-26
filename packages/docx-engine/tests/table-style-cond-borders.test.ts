@@ -55,6 +55,16 @@ describe('conditional cell borders of a table style (docs-word-fidelity 9)', () 
     expect(header[0].borders).toBeUndefined()
   })
 
+  it('a band row with its own height takes no band border', async () => {
+    const tall = row(cellXml('a'), cellXml('b')).replace(
+      '<w:tr>',
+      '<w:tr><w:trPr><w:trHeight w:val="567"/></w:trPr>',
+    )
+    const [, odd] = await rows(table([row(cellXml('H1'), cellXml('H2')), tall]))
+    expect(odd[0].borders).toBeUndefined()
+    expect(odd[0].fill).toBe('ECECEC')
+  })
+
   it("a cell's own border wins over the condition", async () => {
     const own = `<w:tcBorders><w:top ${rule('FF0000', 16)}/></w:tcBorders>`
     const [, odd] = await rows(

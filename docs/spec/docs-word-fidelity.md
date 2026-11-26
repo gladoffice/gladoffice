@@ -421,7 +421,10 @@ Tests (`apps/docs/tests/paragraph-strut-size.test.ts`): `tab-only runs do not si
   `w:tcBorders`: `top`, `bottom`, `left` and `right` on the band's edges, `insideH` and
   `insideV` between its cells; a cell's own border on a side still wins. Word sizes each row
   with these borders: `Rec2013_005`'s 716 banded rows each carry a 1 pt white rule (17.04 pt
-  rows in Word's PDF, where we drew 16 pt), two pages over the whole table. The first/last
+  rows in Word's PDF, where we drew 16 pt), two pages over the whole table. A row with its own
+  `w:trHeight` takes no band border: its height already holds the rule in Word's PDFs
+  (`Rec2013_023`'s and `Rec2017_006`'s at-least rows), where adding it ran each file one or
+  two pages long. The first/last
   row and column conditions' borders are not applied yet: applied the same way they made the
   single-row note boxes of `Rec2013_033` taller than Word's and the file one page longer
   (2026-11-26), so their rule is open.
@@ -430,6 +433,7 @@ Tests (`packages/docx-engine/tests/table-style-cond-borders.test.ts`):
 
 - `odd and even row bands border their cells`
 - `a band inside rule parts its cells; first-row borders are not applied yet`
+- `a band row with its own height takes no band border`
 - `a cell's own border wins over the condition`
 
 - **A paragraph style off the Normal chain takes no character format from Normal.** A

@@ -5210,7 +5210,7 @@ function extractTableModel(
     }
   }
   if (rows.length === 0) return undefined
-  applyTableStyleDisplay(rows, findChild(tbl, 'w:tblPr'), ctx)
+  applyTableStyleDisplay(rows, findChild(tbl, 'w:tblPr'), ctx, rowHeightsTwips)
   // w:gridBefore/w:gridAfter offset rows within the grid: placeholder cells keep
   // the offset visible (inserted after style banding so real cells keep their look)
   if (rowEdges.some((e) => e.before > 0 || e.after > 0)) {
@@ -5346,6 +5346,7 @@ function applyTableStyleDisplay(
   rows: TableCell[][],
   tblPr: XNode | undefined,
   ctx: BuildContext,
+  rowHeights: Array<number | null> = [],
 ): void {
   if (!tblPr) return
   const styleId = attrsOf(findChild(tblPr, 'w:tblStyle') ?? {})['w:val']
@@ -5377,7 +5378,10 @@ function applyTableStyleDisplay(
     const oddBand = Math.floor(bandRow / bandSize) % 2 === 0
     const inBand = hBandOn && bandRow >= 0
     const bandFill = inBand ? (oddBand ? ts.band1Fill : ts.band2Fill) : undefined
-    const bandBorders = inBand ? (oddBand ? ts.band1Borders : ts.band2Borders) : undefined
+    // a row with its own w:trHeight keeps its height: Word's PDFs show no band rule added
+    // to it (Rec2013_023, Rec2017_006), while free rows grow by it (Rec2013_005)
+    const bandBorders =
+      inBand && rowHeights[r] == null ? (oddBand ? ts.band1Borders : ts.band2Borders) : undefined
     const bandTop = bandRow % bandSize === 0
     const bandBottom = bandRow % bandSize === bandSize - 1 || r === rows.length - 1
     let col = 0
