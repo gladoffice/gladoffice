@@ -62,7 +62,7 @@ function lazyAgent(load: () => Promise<HostedAgentSurface<never>>) {
       } catch {
         return fail('unsupported', 'The viewer could not load its AI tools.')
       }
-      return (loaded[key] as (...a: typeof args) => Promise<unknown>).apply(loaded, args)
+      return (loaded[key] as (...a: typeof args) => Promise<unknown>)(...args)
     }
   const agent = {
     inspect: run('inspect'),
