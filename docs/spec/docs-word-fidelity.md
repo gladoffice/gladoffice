@@ -113,6 +113,11 @@ Tests:
 - **A section without `w:type` starts a new page** (next page is the default), also when the
   sections before it hold no content and a continuous section sits between them: the
   block-less leading sections keep page 1 and the section opens page 2 (`fdo81380`).
+- **A paragraph opening with a page break never opens a blank page.** Its break line stays
+  below the text before it even when it does not fit there; the text after the break starts
+  the next page (`use_of_force_technical_report_2020-2022_fr`: the "Section 2" heading,
+  whose break line takes its big paragraph mark's height, went to page 16 behind a blank
+  page 15).
 - **A paragraph ending in a page break has one line**, also when run marks nest around the
   break (`<em><span><br></span></em>`, an italic run): the editor's phantom line after it is
   hidden, so a break-only paragraph at the bottom of a cover fits there as in Word instead of
@@ -165,6 +170,9 @@ page break keeps the mark on its line`
 compat flag is read from the settings`
 - `apps/docs/tests/page-break-phantom-css.test.ts`: `the phantom line after a page break inside
 nested run marks is hidden`
+- `apps/docs/tests/leading-break-line.test.ts`: `the break line of a leading page break stays on
+the page, never opening a blank one`, `measureBlocks marks the cut of a break with no text
+before it`, `a cut after text keeps its line rules: a first segment that does not fit moves`
 
 - **A paragraph that opens with a page break gets its page gap.** When its line holds tab runs
   bigger than its text (prison-population-*), the page turn falls in the few pixels above the

@@ -313,6 +313,7 @@ export function measureBlocks(
       breakAfter: trailingCount > 0 || undefined,
       ...(trailingCount > 1 ? { extraBreaksAfter: trailingCount - 1 } : {}),
       ...(innerBreaks.length > 0 ? { innerBreaks } : {}),
+      ...(leadingCut ? { leadingBreakCut: true } : {}),
       colBreakBefore: leadingColBreak || undefined,
       ...(innerColBreaks.length > 0 ? { innerColBreaks } : {}),
       colBreakAfter: (hasColBreak && !leadingColBreak && trailingColBreak) || undefined,

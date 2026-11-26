@@ -323,6 +323,13 @@ function _placeBrokenPara(
       footnoteExtraPx: segNotes || undefined,
     }
     if (!first && !pageEmpty()) turnAt.get(i)!(seg.top, curSection)
+    // a leading break's own line stays below the text before it, fitting or not:
+    // Word never opens a blank page for it (use_of_force_technical_report_fr p. 14)
+    if (first && block.leadingBreakCut && !pageEmpty()) {
+      place(seg.height)
+      segStart = segEnd
+      return
+    }
     _placeParaBlock(
       seg,
       seg.lineBoxes ?? null,
