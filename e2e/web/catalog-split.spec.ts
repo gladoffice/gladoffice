@@ -288,7 +288,7 @@ for (const kind of ['slides', 'design'] as const) {
     await page.goto('/')
     await page
       .getByRole('link', {
-        name: homeCardName(kind === 'slides' ? 'New presentation' : 'New Design'),
+        name: homeCardName(kind === 'slides' ? 'New Slides' : 'New Design'),
       })
       .click()
     const frame = page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()

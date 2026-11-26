@@ -97,7 +97,7 @@ test('Design: the status bar fits width and page and the slider zooms', async ({
 })
 
 test('Slides: the fits work with the rail collapsed and in Slide Master view', async ({ page }) => {
-  const frame = await open(page, 'New presentation', 'slides')
+  const frame = await open(page, 'New Slides', 'slides')
   // the rail collapsed (a short window starts with it collapsed)
   const pages = frame.getByRole('button', { name: /^Page 1 \// })
   if ((await pages.getAttribute('aria-pressed')) === 'true') await pages.click()

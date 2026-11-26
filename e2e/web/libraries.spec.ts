@@ -21,11 +21,11 @@ const elements = (frame: FrameLocator, type: string) =>
 /** a new blank document of a Home card, in the artboard editor */
 async function newDesign(
   page: Page,
-  card: 'New Design' | 'New presentation',
+  card: 'New Design' | 'New Slides',
 ): Promise<FrameLocator> {
   await page.goto('/')
   await page.getByRole('link', { name: homeCardName(card) }).click()
-  return editor(page, card === 'New presentation' ? 'slides' : 'design')
+  return editor(page, card === 'New Slides' ? 'slides' : 'design')
 }
 
 /** the Elements panel, open */
@@ -125,7 +125,7 @@ test('an image library picture inserts into a design as one undo step', async ({
 })
 
 test('a sound effects library sound inserts into a slide', async ({ page }) => {
-  const frame = await newDesign(page, 'New presentation')
+  const frame = await newDesign(page, 'New Slides')
   await elementsPanel(frame)
   await frame.locator('[data-command="panel.elements.Sound effects library"]').click()
   await expect(library(page)).toHaveAttribute('data-library', 'sounds')

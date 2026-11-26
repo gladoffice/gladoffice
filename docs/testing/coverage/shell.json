@@ -184,12 +184,12 @@
     },
     {
       "id": "home.new-slides",
-      "label": "New presentation",
+      "label": "New Slides",
       "surface": "home",
       "defined": "apps/web/src/shell-registry.ts",
       "tests": [
         "e2e/web/file-menu-actions.spec.ts › every File entry of",
-        "e2e/web/slides-import.spec.ts › New presentation opens a blank deck in Slides"
+        "e2e/web/slides-import.spec.ts › New Slides opens a blank deck in Slides"
       ],
       "status": "covered"
     },
