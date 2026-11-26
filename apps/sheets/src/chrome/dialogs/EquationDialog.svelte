@@ -4,7 +4,8 @@
      pipeline, rendered natively by the browser). Inserting rasterises the MathML
      to a transparent PNG for the picture pipeline. -->
 <script lang="ts" module>
-  import { latexToOmml, ommlToMathML } from '@gladoffice/docx-engine/math'
+  import { latexToMathML } from '@gladoffice/math-latex'
+  import { latexErrorText } from '@gladoffice/ui/svelte/latex-error'
   import { MATH_STACK, mathPictureCss, useMathFont } from '@gladoffice/fonts'
 
   const PRESETS = [
@@ -23,18 +24,12 @@
   /// Glyphs (radicals, large operators) can paint slightly outside their box.
   const PADDING_PX = 4
 
-  function mathmlOf(latex: string): { mathml: string } | { error: string } | null {
-    if (!latex.trim()) return null
-    try {
-      const omml = latexToOmml(latex)
-      const mathml = ommlToMathML(`<m:oMath>${omml}</m:oMath>`)
-      // the browser's own `math { font-family: math }` would skip MATH_FONT
-      return mathml
-        ? { mathml: mathml.replace(/<math(?=[\s>])/g, '<math style="font-family:inherit"') }
-        : { error: latex }
-    } catch (error) {
-      return { error: error instanceof Error ? error.message : String(error) }
-    }
+  function mathmlOf(latex: string): ReturnType<typeof latexToMathML> {
+    const out = latexToMathML(latex)
+    // the browser's own `math { font-family: math }` would skip MATH_FONT
+    return out && 'mathml' in out
+      ? { mathml: out.mathml.replace(/<math(?=[\s>])/g, '<math style="font-family:inherit"') }
+      : out
   }
 
   /// MathML paints inside <foreignObject> even in SVG-in-<img> mode. The subtree is
@@ -140,7 +135,7 @@
       {#if preview === null}
         <span class="dialog-note">{t('dlgEquationHint')}</span>
       {:else if 'error' in preview}
-        <span class="equation-error">{preview.error}</span>
+        <span class="equation-error">{latexErrorText(preview.error, latex, chrome.lang)}</span>
       {:else}
         <span
           bind:this={previewNode}

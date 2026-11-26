@@ -1531,7 +1531,6 @@ export default {
   'The AI reply had no HTML file.': 'Balasan AI tidak mengandungi fail HTML.',
   Gray: 'Kelabu',
   'Dark red': 'Merah gelap',
-  'This formula cannot be read. Check the LaTeX.': 'Formula ini tidak dapat dibaca. Semak LaTeX.',
   'Could not draw the equation': 'Tidak dapat melukis persamaan',
   Hue: 'Rona',
   'Saturation {s}%, brightness {v}%': 'Ketepuan {s}%, kecerahan {v}%',

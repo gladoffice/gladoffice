@@ -50,6 +50,7 @@ const CORE = [
   'gladsheet',
   'i18n',
   'markdown-docx',
+  'math-latex',
   'model-library',
   'music-core',
   'ooxml-repair',

@@ -75,6 +75,9 @@ export default defineConfig({
         '@gladoffice/ui/svelte/lazy-part': local(
           '../../packages/ui/src/svelte/lazy-part.svelte.ts',
         ),
+        '@gladoffice/ui/svelte/latex-error': local(
+          '../../packages/ui/src/svelte/latex-error.svelte.ts',
+        ),
         '@gladoffice/ui': local('../../packages/ui/src/index.ts'),
       }).map(([find, replacement]) => ({ find, replacement })),
     ],

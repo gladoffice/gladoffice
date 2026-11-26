@@ -114,7 +114,7 @@ describe('mcp workflow: Docs', () => {
     expect(items.find((b) => b.type === 'table')?.text).toBe(
       'Region | Sales | Growth\nNorth | 120 | 5%\nSouth | 95 | -2%',
     )
-    expect(items.map((b) => b.text)).toContain('The formula $E = m{c}^{2}$ is inline.')
+    expect(items.map((b) => b.text)).toContain('The formula $E = mc^2$ is inline.')
 
     // docs_apply: find and replace across bold/italic runs; a misspelt field is refused
     const edited = join(dir, 'report2.docx')
@@ -203,7 +203,7 @@ describe('mcp workflow: Docs', () => {
     expect(toMd.detail.notes).toBe(1)
     const markdown = readFileSync(md, 'utf-8')
     expect(markdown).toMatch(/^- Second point\n {2,4}- Nested point$/m)
-    expect(markdown).toContain('$E = m{c}^{2}$')
+    expect(markdown).toContain('$E = mc^2$')
     // the replacement took the formatting of the run the match started in (bold)
     expect(markdown).toContain('**Final paragraph**.[^1]')
     expect(markdown).toMatch(/^\[\^1\]: Source: the sales ledger\.$/m)

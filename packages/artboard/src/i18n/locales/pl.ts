@@ -1532,8 +1532,6 @@ export default {
   'The AI reply had no HTML file.': 'Odpowiedź AI nie zawierała pliku HTML.',
   Gray: 'Szary',
   'Dark red': 'Ciemnoczerwony',
-  'This formula cannot be read. Check the LaTeX.':
-    'Nie można odczytać tej formuły. Sprawdź kod LaTeX.',
   'Could not draw the equation': 'Nie można narysować równania',
   Hue: 'Odcień',
   'Saturation {s}%, brightness {v}%': 'Nasycenie {s}%, jasność {v}%',

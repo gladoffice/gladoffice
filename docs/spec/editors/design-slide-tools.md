@@ -174,8 +174,9 @@ SmartArt round-trips through PowerPoint as its shapes and text`.
 - **Insert › Equation** (the Elements panel): the Equation dialog with PowerPoint's
   common formulas, a LaTeX box and a live preview; Insert puts the formula on the slide.
   Edit Equation (the picture toolbar, or a double-click) opens it again; Update redraws
-  the picture where it is. LaTeX the parser rejects shows "This formula cannot be read.
-  Check the LaTeX." in the UI language (the parser's messages are English); a formula
+  the picture where it is. LaTeX the parser rejects shows what is wrong and where
+  ("“{” at character 9 is never closed.") in the UI language (the parser's messages are
+  English; equations.md 4); a formula
   the browser cannot draw says so in a toast and leaves the dialog open.
 - **PowerPoint:** an equation saves as its picture named Equation, its LaTeX the
   picture's alternative text, so it comes back as an equation; OMML is not written

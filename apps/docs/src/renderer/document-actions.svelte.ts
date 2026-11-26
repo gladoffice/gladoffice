@@ -101,6 +101,8 @@ export function createDocumentActions(
           const target = fileCtxRef.current.editor
           if (target) return stepHangingIndent(target, direction)
         },
+        insertEquation: () => panels.setShowEquationModal(true),
+        canInsertEquation: () => !!fileCtxRef.current.editor?.isEditable,
       }))()
   })
 

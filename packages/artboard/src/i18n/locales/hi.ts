@@ -1528,7 +1528,6 @@ export default {
   'The AI reply had no HTML file.': 'AI के उत्तर में कोई HTML फ़ाइल नहीं थी।',
   Gray: 'स्लेटी',
   'Dark red': 'गहरा लाल',
-  'This formula cannot be read. Check the LaTeX.': 'यह सूत्र पढ़ा नहीं जा सकता। LaTeX जाँचें।',
   'Could not draw the equation': 'समीकरण नहीं बनाया जा सका',
   Hue: 'रंगत',
   'Saturation {s}%, brightness {v}%': 'संतृप्ति {s}%, चमक {v}%',

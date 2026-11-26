@@ -177,3 +177,25 @@ it('Docs File Export offers EPUB after the HTML formats and dispatches it', asyn
   await exportItem.children![2]!.onSelect()
   expect(exportEpub).toHaveBeenCalledOnce()
 })
+
+it('Alt+= opens Insert Equation', async () => {
+  const insertEquation = vi.fn()
+  let editable = true
+  const commands = createDocumentCommands({
+    ...setup().actions,
+    insertEquation,
+    canInsertEquation: () => editable,
+  })
+  // Word's keys: Alt+= (⌃= on a Mac, where ⌥= types ≠); jsdom is not a Mac
+  const press = (init: KeyboardEventInit) =>
+    commands.dispatchShortcut(new KeyboardEvent('keydown', { code: 'Equal', ...init }), {
+      inEditor: true,
+    })
+  expect(await press({ altKey: true })).toBe(true)
+  expect(insertEquation).toHaveBeenCalledOnce()
+  // Ctrl+= stays zoom
+  expect(commands.state('equation').shortcuts).toEqual([{ code: 'Equal', alt: true }])
+  editable = false
+  expect(await press({ altKey: true })).toBe(false)
+  expect(insertEquation).toHaveBeenCalledOnce()
+})

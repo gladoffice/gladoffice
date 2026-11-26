@@ -1521,7 +1521,6 @@ export default {
   'The AI reply had no HTML file.': 'لم يتضمن ردّ الذكاء الاصطناعي ملف HTML.',
   Gray: 'رمادي',
   'Dark red': 'أحمر داكن',
-  'This formula cannot be read. Check the LaTeX.': 'تعذّرت قراءة هذه الصيغة. تحقق من LaTeX.',
   'Could not draw the equation': 'تعذّر رسم المعادلة',
   Hue: 'تدرج اللون',
   'Saturation {s}%, brightness {v}%': 'التشبع {s}%، السطوع {v}%',

@@ -1520,7 +1520,6 @@ export default {
   'The AI reply had no HTML file.': 'คำตอบจาก AI ไม่มีไฟล์ HTML',
   Gray: 'สีเทา',
   'Dark red': 'สีแดงเข้ม',
-  'This formula cannot be read. Check the LaTeX.': 'ไม่สามารถอ่านสูตรนี้ได้ ตรวจสอบ LaTeX',
   'Could not draw the equation': 'ไม่สามารถวาดสมการได้',
   Hue: 'เฉดสี',
   'Saturation {s}%, brightness {v}%': 'ความอิ่มตัว {s}% ความสว่าง {v}%',

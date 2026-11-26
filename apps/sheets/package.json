@@ -25,6 +25,7 @@
     "@gladoffice/fonts": "*",
     "@gladoffice/gladsheet": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/math-latex": "*",
     "@gladoffice/office-convert": "*",
     "@gladoffice/ooxml-repair": "*",
     "@gladoffice/pdf-text": "*",

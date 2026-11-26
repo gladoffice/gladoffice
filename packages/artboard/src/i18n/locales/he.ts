@@ -1519,7 +1519,6 @@ export default {
   'The AI reply had no HTML file.': 'תגובת ה-AI לא כללה קובץ HTML.',
   Gray: 'אפור',
   'Dark red': 'אדום כהה',
-  'This formula cannot be read. Check the LaTeX.': 'לא ניתן לקרוא את הנוסחה הזו. בדוק את ה-LaTeX.',
   'Could not draw the equation': 'לא ניתן היה לצייר את המשוואה',
   Hue: 'גוון',
   'Saturation {s}%, brightness {v}%': 'רוויה {s}%, בהירות {v}%',

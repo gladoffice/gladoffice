@@ -1532,8 +1532,6 @@ export default {
   'The AI reply had no HTML file.': 'Het AI-antwoord bevatte geen HTML-bestand.',
   Gray: 'Grijs',
   'Dark red': 'Donkerrood',
-  'This formula cannot be read. Check the LaTeX.':
-    'Deze formule kan niet worden gelezen. Controleer de LaTeX.',
   'Could not draw the equation': 'De vergelijking kon niet worden getekend',
   Hue: 'Tint',
   'Saturation {s}%, brightness {v}%': 'Verzadiging {s}%, helderheid {v}%',
