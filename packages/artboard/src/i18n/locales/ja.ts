@@ -2685,8 +2685,6 @@ export default {
   'Replace the captions under the narration?': 'ナレーションと重なる字幕を置き換えますか？',
   'Narration could not be generated.': 'ナレーションを生成できませんでした。',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.':
-    '1つの動画に入れられるオーディオクリップは最大64個です。',
   'Add scene': 'シーンを追加',
   'Zoom timeline in': 'タイムラインを拡大',
   'Zoom timeline out': 'タイムラインを縮小',
@@ -2861,6 +2859,7 @@ export default {
   'Choose from image library': '画像ライブラリから選択',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': '声に合わせて音量を下げる',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': '減衰量（dB）',
   'Attack (ms)': 'アタック（ms）',
   'Release (ms)': 'リリース（ms）',

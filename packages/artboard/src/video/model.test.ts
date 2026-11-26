@@ -229,9 +229,10 @@ describe('audio clips', () => {
     )
   })
 
-  it('a file keeps at most 64 well-formed clips', () => {
-    const many = Array.from({ length: 70 }, (_, i) => ({ ...clip, id: `c${i}` }))
-    expect(sanitizeAudio(many)).toHaveLength(64)
+  it('a file keeps its well-formed clips, at most 10,000 (a guard against corrupt files)', () => {
+    const many = Array.from({ length: 10_005 }, (_, i) => ({ ...clip, id: `c${i}` }))
+    expect(sanitizeAudio(many.slice(0, 411))).toHaveLength(411)
+    expect(sanitizeAudio(many)).toHaveLength(10_000)
     expect(sanitizeAudio([{ ...clip, start: -5 }])).toBeUndefined()
     expect(sanitizeAudio('none')).toBeUndefined()
   })

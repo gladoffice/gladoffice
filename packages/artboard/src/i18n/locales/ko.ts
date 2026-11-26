@@ -2683,8 +2683,6 @@ export default {
   'Replace the captions under the narration?': '내레이션과 겹치는 자막을 바꾸시겠습니까?',
   'Narration could not be generated.': '내레이션을 생성할 수 없습니다.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
-  'A video holds at most 64 audio clips.':
-    '비디오에는 오디오 클립을 최대 64개까지 넣을 수 있습니다.',
   'Add scene': '장면 추가',
   'Zoom timeline in': '타임라인 확대',
   'Zoom timeline out': '타임라인 축소',
@@ -2860,6 +2858,7 @@ export default {
   'Choose from image library': '이미지 라이브러리에서 선택',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': '음성이 나올 때 배경음 줄이기',
+  '{count} clips selected': '{count} clips selected',
   'Duck (dB)': '음량 감소 (dB)',
   'Attack (ms)': '어택 (ms)',
   'Release (ms)': '릴리스 (ms)',

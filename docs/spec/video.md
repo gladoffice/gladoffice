@@ -161,15 +161,75 @@ every start`, `PowerPoint gets at steps as a chain`.
     duck?: { amount: number; attack: number; release: number }
     /** played this many times as fast, its pitch following (0.25 to 4, absent 1; section 4) */
     rate?: number
+    /** a synthesized sound effect (below); `src` is "" and `piece` absent; sfx lane only */
+    synth?: AudioSynth
+  }
+  export interface AudioSynth {
+    recipe: 'tone' | 'noise' | 'pluck' | 'bell' | 'impact' | 'tick'
+    /** the recipe's parameters (sound-effects.md, Recipes), each in its range */
+    params?: Record<string, number | string | number[] | number[][]>
+    /** whole number >= 0: the recipe's noise */
+    seed: number
+    /** the dry sound's peak, dBFS (-60 to 12) */
+    gainDb: number
+    /** -1 left to 1 right, absent 0 */
+    pan?: number
   }
   ```
 
-  At most 64 clips; a clip's audio at most 50 MB. The three lanes are fixed (KISS: no
+  Any number of clips: music, sound effects and voice have no count limit (owner
+  decision, 2026-11-25, in place of the 64 clips of 2026-11-12). A file with more than
+  10,000 clips is read as its first 10,000: a guard against corrupt files, not a limit
+  the editor, the AI or a template ever meets. A clip's audio is at most 50 MB and the
+  video at most 30 minutes. The three lanes are fixed (KISS: no
   adding, renaming or reordering of lanes); clips on one lane may overlap and are mixed.
   A page's background music (`MediaElement.music`), effect sounds (`ElementAnimation.sound`,
   `Page.transitionSound`) and media elements keep working in a video document and are
   heard in the preview and the export.
 
+- **Synthesized sound effects** (owner decision, 2026-11-25). A clip with `synth` is a
+  sound made from one of the `insertSynth` recipes (sound-effects.md, Placed and
+  synthesized sounds) instead of audio bytes: a template's sound effects are such clips,
+  one per sound, so no template carries recorded audio. Only the Sound effects lane takes
+  one; `src` is `""` and `piece` absent. It is rendered by music-core's `renderSynth`
+  (`@gladoffice/music-core/sfx-synth`) from `recipe`, `params` and `seed` at the player's
+  rate, scaled so its peak is `gainDb` dBFS and panned by the placement's Pan law
+  (sound-effects.md), wherever a built-in sound id is rendered: the preview, the video
+  export (the app's and the CLI's MP4), the HyperFrames and the Remotion export (as a WAV
+  file). `start` is its onset on the video's clock, `duration` its length; `offset`,
+  `volume`, fades, `rate` and `loop` work as for any clip; `name` is what its maker called
+  it, else the recipe's English name. Each distinct sound (recipe, params, seed, gain,
+  pan) is rendered once per preview or export. The reader keeps a synth clip only when
+  its recipe exists, `params` is an object, `seed` is a whole number 0 or more, `gainDb`
+  from -60 to 12 and `pan` from -1 to 1 (`validSynthShape`,
+  `@gladoffice/music-core/sfx-synth-shape`, small enough for Design's and Slides' first
+  open); otherwise the clip is dropped, as any malformed clip. Each parameter's range (the
+  checks `insertSynth` makes, `validAudioSynth`) is checked where the sound is rendered,
+  with the recipe tables: a sound whose parameters its recipe refuses plays as silence. The
+  template validator's test checks every template's parameters in full.
+  `synthClipFromOp(op)` (`@gladoffice/audio-core/sound-clip`, pure) turns an `insertSynth`
+  op `{recipe, params?, seed?, gainDb?, pan?, at, align?, name?}` into the clip's
+  `{start, duration, synth, name}` with the op's placement rules (`align` onset, peak or
+  end on `at` seconds; the seed by default from the op; `gainDb` -6); `vary` and
+  `reverbSend` are refused, as a clip has no place for them.
+  - **Performance** (measured 2026-11-25, `video/synth-clip.test.ts`, Node on the Linux
+    box): a recipe renders in 3 to 33 ms (tick 3, pluck 7, noise 9, tone 11, bell 14,
+    impact 33 ms at 48 kHz), so a 40 s video of 411 synthesized sounds, each its own
+    seed, takes about 3 s to render whole. The preview therefore schedules the clips in
+    the order they start, each as soon as its sound is rendered, giving the page back
+    between renders (`yieldToMain`): the first clip is scheduled within a few ms of Play
+    and every later one is ready before its start (all 411 within about 4 s); the export
+    reads the 411 sounds in about 3 s and mixes the 40 s in under 1 s. The same op at
+    the same seed is one render, so repeated sounds cost nothing more.
+  - Acceptance (`video/synth-clip.test.ts`, `utils/template-sound.test.ts`,
+    `agent/video-ops.test.ts`, audio-core `sound-clip.test.ts`): `a synth clip survives
+the reader and a malformed one is dropped`, `a synth clip survives save and reopen`, `a
+synth clip renders its recipe at its peak and pan`, `the preview plays a synth clip`, `the
+export reads a synth clip once for every clip that sounds it`, `HyperFrames writes a synth
+clip as a WAV`, `a template's synth clips come with fresh ids`, `design read shows scene
+lengths, element times, motions with absolute starts and audio clips without bytes`,
+    `a clip whose parameters its recipe refuses renders as silence`, `synthClipFromOp places the onset, the peak or the end on at`, `synthClipFromOp refuses
+vary and reverbSend`, `411 synth clips schedule and mix within the budget`.
 - **Score snapshot** (owner decision, 2026-11-25). Music in a document stays as it was
   when it was added, whatever later happens to the music library or the app:
   - **Adding library music stores its score in the document**: the piece's `.gladmusic`
@@ -259,20 +319,14 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
   `audio` (`AudioClip[]`, section 3) and `captions` (`Captions`, section 10) at the top
   level, as a document does; the file format and its checks are in
   template-semantics.md, Sound and captions. A sound effect is named by its built-in id
-  (`src`, `@gladoffice/music-core/sfx-ids`); library music by its `piece` id with `src`
-  `""`, never as bytes; a template's own pre-mixed sound (score and effects in one file,
-  owner decision 2026-11-21) by `asset:<file>.mp3`, a file beside the template's pictures
-  (template-semantics.md, Sound file). Every element keeps its `time` (section 1, element times).
-  - A template's **sound file** takes the library music's path below: fetched on use
-    (`templateMusic` names it with the pieces; `renderTemplateMusic` turns it into a
-    `data:audio/mpeg` clip), only when the template has one, so a document made from it
-    holds the bytes and stays self-contained; one that cannot be fetched is left out as a
-    piece that cannot be rendered. The CLI reads it from the library's `assets/img/`.
+  (`src`, `@gladoffice/music-core/sfx-ids`) or as a synthesized clip (`synth`, above);
+  library music by its `piece` id with `src` `""`. A template carries no recorded audio
+  (owner decision, 2026-11-25: the pre-mixed template sound file of 2026-11-21 is
+  withdrawn). Every element keeps its `time` (section 1, element times).
   - The music joins the applied state even when a sync without an undo step (text measured
     after the first draw) replaced it meanwhile, as long as no step was made or undone since
     (`joins after a sync without an undo step replaced the applied state`,
-    `components/video/template-music.test.ts`; E2E `New from template puts a video
-template's sound file on the Music lane`, `e2e/web/template-sound-file.spec.ts`).
+    `components/video/template-music.test.ts`).
   - **New from template**, and taking a template whole (Templates panel, Design) into a
     video document: every audio track (music, sound effects, voice) and the captions are
     cleared, whatever the video had (owner request, 2026-11-21), and the template's clips and cues come
@@ -524,6 +578,26 @@ both marked`); the selected clip's volume, fades and loop are in a small
   sounds (preview on hover button) and takes an upload, Voice records from the microphone
   (permission asked only on Record; MediaRecorder; a count-in of 3 while the video plays
   muted from the playhead) or takes an upload.
+  - **Many clips** (owner decision 2026-11-25: a template's Sound effects lane holds up to
+    about 411 synthesized clips). Only the clips within half a view's width of the tracks'
+    visible range are drawn, so mounting, scrolling, zooming and dragging stay quick. A
+    clip is at least 12 px wide at any zoom; under 30 px its trim edges are left out (it
+    moves; Alt+arrows trim it), and a shorter clip lies over a longer one, so each keeps a
+    part to click. Shift, Ctrl or ⌘+click adds a clip to the selection or takes it out; a
+    drag over empty lane space draws a box that selects the clips it touches on the lanes
+    it crosses (with Shift, Ctrl or ⌘, added to the selection); a click there clears it.
+    The selected clips move together (the pressed one snaps, none goes before 0), Delete
+    (or the popover's Delete) removes them all, and the popover, on the clip picked last
+    and saying how many are selected, sets the Volume of all. Each is one undo step.
+    Acceptance (`components/video/AudioLanes-many.test.ts`, `AudioLanes.test.ts`,
+    `drag.test.ts`, `Timeline.test.ts`, E2E `e2e/web/video-audio.spec.ts`): `only the clips
+near the visible range are drawn`, `a 20 ms clip is at least 12 px wide and keeps its own
+click beside a neighbour`, `Shift or Ctrl-click adds a clip to the selection and takes it
+out`, `a box drag over empty lane space selects the clips it touches`, `the selected clips
+move together in one undo step`, `Delete removes every selected clip in one undo step`, `the
+popover's volume sets every selected clip in one undo step`, `a box drag starts on a
+vertical move too`, `a clip deleted or undone away leaves the selection`, `a box drag over
+the Sound effects lane and Delete remove those clips` (E2E).
   - **One place for sound** (owner decision 2026-11-14, V-N7). In a video document sound
     is added on these lanes only, so every sound added is a lane clip and behaves the
     same: the lanes' `+` is the one entry. Elements › "Insert audio" and "Add background
@@ -591,8 +665,8 @@ dimmed`.
     result becomes one Voice clip at the playhead (named after the text's first words,
     a WAV data URL) and word-timed captions for the clip's span. When captions already
     overlap that span, a confirmation asks first (Cancel, Replace); Cancel adds nothing.
-    Clip and captions are one undo step. A refusal (64 clips, the 30-minute end, over
-    50 MB) is said in a toast. Pure part: `video/narration.ts` `addNarration`.
+    Clip and captions are one undo step. A refusal (the 30-minute end, over 50 MB) is
+    said in a toast. Pure part: `video/narration.ts` `addNarration`.
 - **Playhead and preview:** a click or drag on the ruler moves the playhead; the canvas
   area shows the frame at that time on a preview stage over the editing canvas (the show's
   renderer and the player's `seek`, the same frames the export draws, except that an empty
@@ -803,7 +877,8 @@ end` (E2E), `one drag is one undo step` (E2E), `the timeline is not loaded in a 
 (E2E).
 Audio rows (`video/clips.test.ts`, `components/video/audio/AddClipMenu.test.ts`, E2E
 `e2e/web/video-audio.spec.ts`): `an upload or a recording is a clip at the playhead as long
-as its audio`, `a clip over 50 MB, past the 64th or not audio is refused with a reason`,
+as its audio`, `a clip over 50 MB or not audio is refused with a reason`, `a video takes more than 64
+clips`,
 `a clip never runs past the 30-minute limit`, `a library piece keeps its id, volume and
 loop; a looped piece fills the video`, `a music clip ends with the video, with a short fade
 out`, `a built-in sound added on the Sound effects lane is
@@ -829,7 +904,8 @@ and designs.
   The HyperFrames export takes its sounds from this list too (`export/hyperframes/
 sounds.ts`), a video element's own sound staying on its clip.
 - **Mix**: each source read once (`export/video/audio-read.ts`): decoded with
-  `decodeAudioData`, built-in sounds rendered by `@gladoffice/music-core/sfx`, at 48 kHz
+  `decodeAudioData`, built-in sounds rendered by `@gladoffice/music-core/sfx`, synthesized
+  clips (section 1) by `@gladoffice/audio-core/sound-clip` (each distinct sound once), at 48 kHz
   stereo (resampled with `@gladoffice/audio-core`); then mixed (`export/video/audio-mix.ts`):
   gains and linear fades applied, the sum soft-limited at 0 dBFS, cut at the video's end.
   The mix is pure maths that imports only types, so the encoder chunk the SVG editor's
@@ -1373,7 +1449,8 @@ initial JS or another kind's first open.
   transition and transition sound; each element with its time (`start`, `end`) and its
   motions (effect, trigger, absolute start on the scene's clock, duration, sound); the
   audio lanes with every clip (id, lane, name, start, duration, offset, volume, fades,
-  loop, duck, rate, library piece or built-in sound id). Bytes are never shown, only names.
+  loop, duck, rate, library piece, built-in sound id or synthesized sound). Bytes are never
+  shown, only names.
 - **Ops**, each an undoable operation through the same store operations as the user's
   own edits (one undo step per op batch, as the other design ops):
   - scenes: `addScene`, `removeScene`, `moveScene` (the existing page ops), and

@@ -19,7 +19,9 @@
     "./wav": "./src/wav.ts",
     "./fft": "./src/fft.ts",
     "./wav-labels": "./src/wav-labels.ts",
-    "./label-parts": "./src/label-parts.ts"
+    "./label-parts": "./src/label-parts.ts",
+    "./sound-clip": "./src/sound-clip.ts",
+    "./synth-clip": "./src/synth-clip.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.encoders.json",

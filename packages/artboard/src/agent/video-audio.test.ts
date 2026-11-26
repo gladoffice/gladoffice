@@ -18,6 +18,12 @@ const rendered = vi.hoisted(() => [] as string[])
 vi.mock('@gladoffice/music-library/files', () => ({
   LibraryFiles: class {
     catalog = async () => ({ pieces: [{ id: 'p', name: 'Library name', bpm: 96, meter: '4/4' }] })
+    // the piece and its catalogue, the main one or a shard's (music-library LibraryFiles.find)
+    find = async (id: string) => {
+      const catalog = await this.catalog()
+      const piece = catalog.pieces.find((p) => p.id === id)
+      return piece ? { catalog, piece } : undefined
+    }
     piece = async () => library.text
   },
 }))

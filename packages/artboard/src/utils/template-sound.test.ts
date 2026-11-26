@@ -171,41 +171,25 @@ describe('a video template with sound and captions', () => {
     expect(design.captions).toBeUndefined()
   })
 
-  it("a template's sound file is taken with its bytes, as library music is", async () => {
-    // after loading, its src is the file's URL (resolveAssetRefs); in the CLI still asset:
-    const SCORE: AudioClip = {
-      id: 'score',
-      track: 'music',
-      src: 'https://tmpl0.test/img/video-x.mp3',
-      name: 'Score',
-      start: 0,
-      duration: 24000,
+  it("a template's synth clips come with fresh ids", () => {
+    const HIT: AudioClip = {
+      id: 'hit',
+      track: 'sfx',
+      src: '',
+      name: 'Hit',
+      start: 1200,
+      duration: 400,
+      synth: { recipe: 'impact', params: { freq: 80 }, seed: 7, gainDb: -6, pan: -0.3 },
     }
-    const t = template({ audio: [SCORE, WHOOSH] })
-    // never a URL in the document: it waits, as a piece does
-    expect(docFromTemplate(t).audio?.map((c) => c.src)).toEqual(['whoosh'])
-    const pending = templateMusic(t)
-    expect(pending.map((c) => c.src)).toEqual([SCORE.src])
-    expect(templateMusic(template({ audio: [{ ...SCORE, src: 'asset:video-x.mp3' }] }))).toHaveLength(1)
-    const render = vi.fn()
-    const file = vi.fn(async (src: string) => `data:audio/mpeg;base64,${btoa(src)}`)
-    const { clips, failed } = await renderTemplateMusic(pending, render, file)
-    expect(render).not.toHaveBeenCalled()
-    expect(file).toHaveBeenCalledWith(SCORE.src)
-    expect(failed).toBe(0)
-    expect(clips).toEqual([
-      { ...SCORE, id: pending[0]!.id, src: `data:audio/mpeg;base64,${btoa(SCORE.src)}` },
-    ])
-    // taken whole into a video: the bytes join it
-    const video: ArtboardDocument = { ...createDocument({ width: 1080, height: 1920 }), kind: 'video' }
-    const music = templateMusicFor(video, t)
-    takeTemplate(video, t)
-    video.audio = [...(video.audio ?? []), ...(await renderTemplateMusic(music, render, file)).clips]
-    expect(video.audio.map((c) => c.src.slice(0, 22))).toEqual(['whoosh', 'data:audio/mpeg;base64'])
-    // a file that cannot be fetched is left out and counted
-    const lost = await renderTemplateMusic(pending, render, async () => {
-      throw new Error('offline')
-    })
-    expect(lost).toEqual({ clips: [], failed: 1 })
+    const t = template({ audio: [MUSIC, HIT] })
+    const audio = docFromTemplate(t).audio ?? []
+    expect(audio).toHaveLength(1)
+    expect(audio[0]).toEqual({ ...HIT, id: audio[0]!.id })
+    expect(fresh([audio[0]!.id], ['hit'])).toBe(true)
+    // a copy: the template keeps its own
+    audio[0]!.synth!.params!.freq = 90
+    expect(HIT.synth!.params!.freq).toBe(80)
+    // never library music
+    expect(templateMusic(t).map((c) => c.piece)).toEqual(['classical-bach-air'])
   })
 })

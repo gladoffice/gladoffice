@@ -9,9 +9,7 @@ import { assetName, forEachPictureSource } from '../scripts/picture-sources.mjs'
  * backgrounds and picture or texture fills (picture-sources.mjs). Each image keeps its
  * picture's name in `picture` and `pictureOrigin` (docs/spec/editors.md, Library pictures).
  * An image whose picture cannot be resolved becomes an empty frame; a background or fill
- * whose picture cannot be resolved is dropped, leaving the page's or shape's colour. A
- * video template's sound file (`audio`, `asset:<file>.mp3`) resolves the same way; a clip
- * whose file cannot be resolved is dropped.
+ * whose picture cannot be resolved is dropped, leaving the page's or shape's colour.
  */
 export function resolveAssetRefs<T extends { pages: Page[] }>(
   t: T,
@@ -34,15 +32,6 @@ export function resolveAssetRefs<T extends { pages: Page[] }>(
     }
   })
   if (dropped.size) dropPictures(copy, dropped)
-  // a video template's sound file, beside its pictures (template-semantics.md, Sound file)
-  const sound = copy as { audio?: { src: string }[] }
-  if (sound.audio)
-    sound.audio = sound.audio.filter((clip) => {
-      const name = assetName(clip.src)
-      if (name === undefined) return true
-      clip.src = urlFor(name) ?? ''
-      return !!clip.src
-    })
   return copy
 }
 

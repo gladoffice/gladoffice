@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Video documents in the CLI (docs/spec/video.md, 6): create, read, apply, check, convert
 // to a HyperFrames composition and render a frame at a time.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { unzipSync, strFromU8 } from 'fflate'
@@ -407,55 +407,6 @@ describe('gladoffice design: video', () => {
     const added = ((await readGladFile(file)) as ArtboardDocument).audio!.find((c) => c.id === 'c')
     expect(added).toMatchObject({ name: 'The jingle as it was', score: asUrl(older) })
   }, 120_000)
-
-  it("apply-template puts a template's sound file into the video with its bytes", async () => {
-    const dir = tempDir()
-    // a template file beside its library's assets/img/, as in the template package
-    mkdirSync(join(dir, 'templates'))
-    mkdirSync(join(dir, 'assets', 'img'), { recursive: true })
-    const mp3 = Buffer.from([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0, 0xff, 0xfb, 0x90, 0x64])
-    writeFileSync(join(dir, 'assets', 'img', 'reel.mp3'), mp3)
-    const clip = { track: 'music', name: 'Score', start: 0, duration: 4000 }
-    const template = {
-      id: 'reel',
-      name: 'Reel',
-      category: 'mobile-video',
-      tags: ['video'],
-      width: 1080,
-      height: 1920,
-      palette: ['#000000'],
-      pages: [
-        {
-          id: 'p',
-          background: '#000000',
-          elements: [createText({ text: 'Good morning', x: 10, y: 10 })],
-        },
-      ],
-      audio: [
-        { ...clip, id: 'score', src: 'asset:reel.mp3' },
-        { ...clip, id: 'lost', src: 'asset:gone.mp3' },
-      ],
-    }
-    const file = join(dir, 'templates', 'reel.json')
-    writeFileSync(file, JSON.stringify(template))
-    const { file: video } = await newVideo(dir, ['--blank', '9:16'])
-    const applied = await run(['design', 'apply-template', video, '--template', file, '--json'])
-    expect(applied.code, applied.stdout).toBe(0)
-    // a file that is not there is left out and named
-    expect(applied.json().detail.musicLeftOut).toEqual(['gone.mp3'])
-    const taken = (await readGladFile(video)) as ArtboardDocument
-    expect(taken.audio).toHaveLength(1)
-    expect(taken.audio![0]).toMatchObject({
-      ...clip,
-      src: `data:audio/mpeg;base64,${mp3.toString('base64')}`,
-    })
-    // design create --template takes it the same way
-    const out = join(dir, 'new.glad')
-    const made = await run(['design', 'create', '--template', file, '--out', out, '--json'])
-    expect(made.code, made.stdout).toBe(0)
-    const doc = (await readGladFile(out)) as ArtboardDocument
-    expect(doc.audio?.map((c) => c.src.slice(0, 15))).toEqual(['data:audio/mpeg'])
-  })
 
   it('a design takes a video template and a video a design template', () => {
     const doc = createDocument({ width: 1080, height: 1920 })

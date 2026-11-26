@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The library for the agent tools (docs/spec/music-library.md, Agent tools): the view's
- * search and filters, with names, descriptions and labels in the interface language.
+ * search and filters, with names, descriptions and labels in the interface language, over
+ * the main files and the shards'.
  */
 import { withSearchTags, type LibraryPiece } from './catalog'
 import { loadComposerNames } from './load-composers'
@@ -17,7 +18,7 @@ export interface LibraryQuery {
   query?: string
   /** style ids, groups (`world`) or regions (`europe`) */
   style?: string[]
-  /** `classical`: the Classical masterpieces */
+  /** `classical`: the Classical masterpieces; `video-score`: the Video scores */
   collection?: string[]
   /** `not-ai` for human composers, or model names from catalogue authors. */
   author?: string[]
@@ -52,7 +53,7 @@ export interface LibraryResult {
   key: string
   meter: string
   author: string
-  /** `classical` for a piece of the Classical masterpieces */
+  /** `classical` or `video-score` for a piece of those collections */
   collection?: string
   popularity: number
 }
@@ -63,14 +64,14 @@ export async function queryLibrary(
   request: LibraryQuery,
 ): Promise<{ total: number; pieces: LibraryResult[] }> {
   const [plain, strings, search, composers, ...terms] = await Promise.all([
-    files.catalog(),
+    files.catalog({ shards: true }),
     loadStrings(lang),
-    files.search(),
+    files.search({ shards: true }),
     loadComposerNames(lang),
     ...[...new Set(['en', lang])].map((code) => files.terms(code)),
   ])
   const catalog = withSearchTags(plain, search)
-  const names = await files.names(lang, catalog.nameLangs).catch(() => null)
+  const names = await files.names(lang, catalog.nameLangs, { shards: true }).catch(() => null)
   const labels = (key: string) =>
     key in en ? [...new Set([en[key as LibraryKey], translate(strings, key as LibraryKey)])] : []
   const byId = new Map(catalog.pieces.map((piece) => [piece.id, piece]))

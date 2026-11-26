@@ -7,6 +7,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createShape } from '../../utils/factory'
 import { createMedia } from '../../media/media'
+import { removeAudioClips } from '../../video/ops'
 import Timeline from './Timeline.svelte'
 import { timeline } from './state.svelte'
 
@@ -378,5 +379,31 @@ it('a bar snaps to the nearest beat when the grid and snapping are on', async ()
   expect(await drag(true)).toEqual({ start: 1350, end: 3350 })
   timeline.snap = true
   timeline.beats = true
+  view.unmount()
+})
+
+it('a clip deleted or undone away leaves the selection', async () => {
+  loadVideo()
+  const clip = (id: string, start: number) => ({
+    id,
+    track: 'sfx' as const,
+    name: id,
+    src: '',
+    start,
+    duration: 200,
+  })
+  editor.mapDocument((d) => void (d.audio = [clip('a', 0), clip('b', 1000), clip('c', 2000)]))
+  const view = render(Timeline)
+  flushSync()
+  timeline.pick(['a', 'b', 'c'], 'c')
+  flushSync()
+  removeAudioClips(['c'])
+  flushSync()
+  expect([...timeline.picked].sort()).toEqual(['a', 'b'])
+  expect(timeline.clip).toBeNull()
+  editor.undo()
+  editor.undo()
+  flushSync()
+  expect([...timeline.picked]).toEqual([])
   view.unmount()
 })
