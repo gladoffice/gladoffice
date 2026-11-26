@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // The Animations pane (docs/spec/editors.md, Emphasis and exit animations).
 import { fireEvent, render } from '@testing-library/svelte'
-import { flushSync, tick } from 'svelte'
+import { flushSync } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
 import { editor } from '../../store/editorStore.svelte'
@@ -10,6 +10,7 @@ import type { ElementAnimation } from '../../types'
 import { createDocument, createShape, createText } from '../../utils/factory'
 import { previewSound } from '../../sound/player'
 import AnimatePanel from './AnimatePanel.svelte'
+import { recordAnimations, settled } from '../../../tests/animate-panel'
 import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 // sounds never really play here: the preview button's calls are recorded
@@ -18,33 +19,12 @@ vi.mock('../../sound/player', () => ({ previewSound: vi.fn() }))
 // the first render waits for the panel's lazy chunk (the picker and its previews)
 vi.setConfig({ testTimeout: 30_000 })
 
-/** the panel's lazy picker has arrived and rendered */
-async function settled() {
-  flushSync()
-  await vi.dynamicImportSettled()
-  await tick()
-  flushSync()
-}
-
 afterEach(() => {
   localStorage.clear()
   vi.useRealTimers()
   document.body.replaceChildren()
   delete (HTMLElement.prototype as { animate?: unknown }).animate
 })
-
-/** Web Animations as jsdom lacks them: the animations the preview starts */
-function recordAnimations() {
-  const runs: { cancel: ReturnType<typeof vi.fn> }[] = []
-  Object.assign(HTMLElement.prototype, {
-    animate() {
-      const a = { cancel: vi.fn(), pause: vi.fn(), play: vi.fn() }
-      runs.push(a)
-      return a
-    },
-  })
-  return runs
-}
 
 it('closing the pane stops its canvas preview and leaves no style behind', async () => {
   const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
@@ -136,6 +116,8 @@ it('recent effects come first', async () => {
   await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-pick-effect="stamp"]')!)
   pane.unmount()
   pane = render(AnimatePanel)
+  await settled()
+  await fireEvent.click(document.querySelector('[data-change-effect]')!)
   await settled()
   const first = document.querySelector<HTMLElement>('[data-entry]')!
   expect(first.dataset.recent).toBe('stamp')

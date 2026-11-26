@@ -2963,4 +2963,7 @@ export default {
   'Company|document properties': '会社名',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'より新しいバージョンのGladOfficeが必要',
+  'Change effect': 'Change effect',
+  Hinge: 'Hinge',
+  '3D turn': '3D turn',
 } satisfies Record<MessageKey, string>

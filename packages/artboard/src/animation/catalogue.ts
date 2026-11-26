@@ -35,6 +35,7 @@ import {
   toggle,
 } from './catalogue-params'
 import { CAMERA_ROWS } from './catalogue-camera'
+import { CARD_FLIP_AXES, CUSTOM_MOTION } from './catalogue-turn'
 
 export { CAMERA_ROWS }
 
@@ -177,11 +178,9 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
   }),
   row('card-flip', 'entrance', 'Card flip', 'Turns over into view, like a card turned face up.', {
     params: [
-      choice('axis', 'Turns around', [
-        { value: 'y', label: 'Vertical axis' },
-        { value: 'x', label: 'Horizontal axis' },
-      ]),
+      choice('axis', 'Turns around', CARD_FLIP_AXES),
       angle('from', 'Start angle', 30, 180),
+      range('depth', 'Depth', 1, 10, 0.5, '×'),
     ],
   }),
   row('focus-in', 'entrance', 'Focus in', 'Comes into focus as the exposure settles.', {
@@ -388,13 +387,8 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
 
   // emphasis
   row('pulse', 'emphasis', 'Pulse', 'Grows a little and back.'),
-  // its keyframes come from an import or the AI; the panel shows its duration only
-  row(
-    'keyframes',
-    'emphasis',
-    'Custom motion',
-    'Plays its own keyframes: moves, scales, turns and fades.',
-  ),
+  // The panel offers Turn, Depth and Hinge when the step's own keyframes turn.
+  CUSTOM_MOTION,
   row('spin', 'emphasis', 'Spin', 'Turns around once.'),
   row('grow', 'emphasis', 'Grow/Shrink', 'Grows larger, then returns to its size.'),
   row('teeter', 'emphasis', 'Teeter', 'Rocks from side to side.'),

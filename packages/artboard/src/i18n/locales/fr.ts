@@ -3027,4 +3027,7 @@ export default {
   'Company|document properties': 'Société',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Version plus récente de GladOffice requise',
+  'Change effect': 'Change effect',
+  Hinge: 'Hinge',
+  '3D turn': '3D turn',
 } satisfies Record<MessageKey, string>

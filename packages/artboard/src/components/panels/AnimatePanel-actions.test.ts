@@ -14,6 +14,11 @@ import { createDocument, createPage, createShape, createText } from '../../utils
 import { finishDialog, overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import AnimatePanel from './AnimatePanel.svelte'
+import {
+  canvas,
+  recordAnimations as animationsStarted,
+  settled as ready,
+} from '../../../tests/animate-panel'
 
 // sounds never play here
 vi.mock('../../sound/player', () => ({
@@ -41,39 +46,6 @@ afterEach(() => {
   document.body.replaceChildren()
   delete (HTMLElement.prototype as { animate?: unknown }).animate
 })
-
-/** the panel's lazy picker has arrived and rendered */
-async function ready() {
-  flushSync()
-  await vi.dynamicImportSettled()
-  await tick()
-  flushSync()
-}
-
-/** every Web Animation started, with the element it plays on and its keyframes */
-function animationsStarted() {
-  const started: { el: HTMLElement; frames: Keyframe[]; options: KeyframeAnimationOptions }[] = []
-  Object.assign(HTMLElement.prototype, {
-    animate(this: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions) {
-      started.push({ el: this, frames, options })
-      return { cancel: vi.fn(), pause: vi.fn(), play: vi.fn(), finished: Promise.resolve() }
-    },
-  })
-  return started
-}
-
-/** the canvas as the player finds it: one node per element id */
-function canvas(ids: string[]) {
-  const viewport = document.body.appendChild(document.createElement('div'))
-  viewport.className = 'artboard-viewport'
-  return Object.fromEntries(
-    ids.map((id) => {
-      const node = viewport.appendChild(document.createElement('div'))
-      node.dataset.elId = id
-      return [id, node]
-    }),
-  )
-}
 
 const load = (doc: ArtboardDocument, selected: string[] = []) => {
   editor.loadDoc(doc)
@@ -328,5 +300,10 @@ it('a print design shows its note until Show effects anyway offers the effects',
   expect(document.querySelector('[data-print-note]')).toBeNull()
   await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-pick-effect="fade"]')!)
   expect(effects()[0]?.effect).toBe('fade')
+  expect(document.querySelector('[data-pick-effect]')).toBeNull()
+  await fireEvent.click(document.querySelector('[data-change-effect]')!)
+  await ready()
+  await fireEvent.click(document.querySelector('[data-pick-effect="rise"]')!)
+  expect(effects().map((a) => a.effect)).toEqual(['rise'])
   pane.unmount()
 })

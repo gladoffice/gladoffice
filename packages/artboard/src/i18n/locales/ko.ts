@@ -2961,4 +2961,7 @@ export default {
   'Company|document properties': '회사',
   // Forward-compatible design elements
   'Needs a newer GladOffice': '더 최신 버전의 GladOffice 필요',
+  'Change effect': 'Change effect',
+  Hinge: 'Hinge',
+  '3D turn': '3D turn',
 } satisfies Record<MessageKey, string>

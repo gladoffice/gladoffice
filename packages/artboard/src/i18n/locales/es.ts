@@ -3020,4 +3020,7 @@ export default {
   'Company|document properties': 'Compañía',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Requiere una versión más reciente de GladOffice',
+  'Change effect': 'Change effect',
+  Hinge: 'Hinge',
+  '3D turn': '3D turn',
 } satisfies Record<MessageKey, string>

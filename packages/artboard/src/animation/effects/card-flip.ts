@@ -8,11 +8,10 @@ export const cardFlip: MotionEffect = {
   kind: 'entrance',
   duration: 700,
   easing: 'settle',
-  params: { axis: 'y', from: 90 },
+  params: { axis: 'y', from: 90, depth: 4 },
   keyframes: ({ box, params }) => {
     const turn = params.axis === 'x' ? 'rx' : 'ry'
-    // a perspective four times the card's size: a gentle depth
-    const pz = Math.round(4 * Math.max(box.width, box.height, 1))
+    const pz = Math.round(Number(params.depth) * Math.max(box.width, box.height, 1))
     return [
       { o: 0, [turn]: Number(params.from) || 90, pz, opacity: 0 },
       { o: 0.3, opacity: 1 },

@@ -2926,4 +2926,7 @@ export default {
   'Company|document properties': 'บริษัท',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'ต้องใช้ GladOffice เวอร์ชันใหม่กว่า',
+  'Change effect': 'Change effect',
+  Hinge: 'Hinge',
+  '3D turn': '3D turn',
 } satisfies Record<MessageKey, string>

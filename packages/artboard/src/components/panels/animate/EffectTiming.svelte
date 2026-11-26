@@ -3,6 +3,8 @@
   import { Play } from 'lucide'
   import { animationKind } from '../../../animation/effects'
   import type { CatalogueRow } from '../../../animation/catalogue'
+  import { turnRow, TURN_DEFAULTS } from '../../../animation/catalogue-turn'
+  import { isTurn, turnValues } from '../../../animation/turn3d'
   import type { ParamValue } from '../../../animation/registry'
   import { t } from '../../../i18n'
   import type { EffectSound, ElementAnimation } from '../../../types'
@@ -35,6 +37,11 @@
     onParam: (key: string, value: ParamValue | undefined) => void
     onPreview: () => void
   } = $props()
+
+  const turn = $derived(
+    anim.effect === 'keyframes' && isTurn(anim.params?.kf) ? turnValues(anim.params) : undefined,
+  )
+  const paramRow = $derived(turn ? turnRow(turn.hinge) : row)
 </script>
 
 <div class="timing">
@@ -64,9 +71,15 @@
 {#if (anim.trigger === 'auto' || anim.trigger === 'click') && (sounds || anim.sound)}
   <SoundPicker value={anim.sound} onChange={onSound} />
 {/if}
-{#if row?.params?.length}
+{#if paramRow?.params?.length}
   {#await motion then m}
-    <m.MotionParams {row} params={anim.params} split={anim.split} onChange={onParam} />
+    <m.MotionParams
+      row={paramRow}
+      params={turn ?? anim.params}
+      defaults={turn ? TURN_DEFAULTS : undefined}
+      split={anim.split}
+      onChange={onParam}
+    />
   {/await}
 {/if}
 <button type="button" onclick={onPreview} class="preview">

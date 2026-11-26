@@ -2862,4 +2862,7 @@ export default {
   'Company|document properties': '公司',
   // Forward-compatible design elements
   'Needs a newer GladOffice': '需要更高版本的GladOffice',
+  'Change effect': 'Change effect',
+  Hinge: 'Hinge',
+  '3D turn': '3D turn',
 } satisfies Record<MessageKey, string>
