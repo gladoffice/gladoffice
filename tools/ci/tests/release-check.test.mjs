@@ -120,6 +120,17 @@ test('a release the updater would not see as newer than the published one is ref
   )
 })
 
+test('a version the Store package cannot carry is refused before anything is built', () => {
+  const files = Object.fromEntries(VERSION_FILES.map((file) => [file, read(file)]))
+  const at = (v) => (file) => files[file].replaceAll(version, v)
+  assert.deepEqual(versionProblems('v1.0.0-rc.2', { readFile: at('1.0.0-rc.2') }), [])
+  assert.match(
+    versionProblems('v1.0.0-preview.1', { readFile: at('1.0.0-preview.1') }).join(),
+    /Store version/,
+  )
+  assert.match(versionProblems('v0.9.0', { readFile: at('0.9.0') }).join(), /Store version/)
+})
+
 test('NSIS takes a pre-release; an MSI needs a numeric wix version', () => {
   const config = (targets, wix) => ({
     version: '1.0.0-alpha.1',

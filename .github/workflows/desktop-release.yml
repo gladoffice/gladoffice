@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # The desktop app's release packages (docs/spec/desktop.md, Release workflow): Linux
 # AppImage and .deb, Windows NSIS installer, built with the office converter and attached
-# to the tag's GitHub Release under the names in apps/desktop/release-assets.json. No code
-# signing for Alpha; macOS is Beta. With the updater key (secrets TAURI_SIGNING_PRIVATE_KEY
+# to the tag's GitHub Release under the names in apps/desktop/release-assets.json; the
+# Microsoft Store's MSIX is kept as the workflow artifact gladoffice-store-msix for Partner
+# Center, which signs it. No code signing for Alpha; macOS is Beta. With the updater key (secrets TAURI_SIGNING_PRIVATE_KEY
 # and TAURI_SIGNING_PRIVATE_KEY_PASSWORD) the AppImage and the installer get their updater
 # signatures and the release its latest.json; with the apt key (APT_GPG_PRIVATE_KEY) the
 # apt repository for apt.gladoffice.com is built, signed and kept as a workflow artifact
@@ -132,6 +133,19 @@ jobs:
           done
       - name: Release asset names
         run: node apps/desktop/scripts/release-assets.mjs apps/desktop/src-tauri/target/release/bundle release-assets
+      # The Microsoft Store's MSIX (docs/spec/desktop.md, Microsoft Store package): the
+      # installer's gladoffice.exe in the Store layout, packed by the Windows SDK's makeappx.
+      # The Store signs it; unsigned nobody can install it, so it is a workflow artifact for
+      # Partner Center and never a release asset.
+      - name: Microsoft Store package
+        if: runner.os == 'Windows'
+        run: node apps/desktop/scripts/msix.mjs apps/desktop/src-tauri/target/release/gladoffice.exe msix-layout store-assets
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: runner.os == 'Windows'
+        with:
+          name: gladoffice-store-msix
+          path: store-assets/*.msix
+          if-no-files-found: error
       # The release smoke (docs/testing/ci.md, Release gate), on the built output only.
       # The web build the packages carry opens Home and a file of each family in Chromium.
       - name: Smoke the web build in the packages

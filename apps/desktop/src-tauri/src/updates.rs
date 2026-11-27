@@ -3,7 +3,8 @@
 //! `latest.json`, signed with the updater key whose public half is in `tauri.conf.json`.
 //! The AppImage and the Windows installer update themselves; a `.deb` never does: the
 //! system's software updater does it through our apt repository, or the user downloads
-//! the new package.
+//! the new package. The Microsoft Store updates its own package, so that one never checks
+//! by itself either.
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -73,19 +74,56 @@ pub enum Package {
     Appimage,
     Nsis,
     Deb,
+    /// The Microsoft Store's MSIX, which carries the NSIS build's binary.
+    Store,
     /// A development build, or macOS (Beta).
     Other,
 }
 
-/// The bundler writes the package kind into each package's binary.
+/// The bundler writes the package kind into each package's binary; the Store's MSIX holds
+/// the binary the NSIS installer carries, so running from an app package comes first.
 pub fn package() -> Package {
     use tauri::utils::{config::BundleType, platform::bundle_type};
-    match bundle_type() {
+    let bundled = match bundle_type() {
         Some(BundleType::AppImage) => Package::Appimage,
         Some(BundleType::Nsis) => Package::Nsis,
         Some(BundleType::Deb) => Package::Deb,
         _ => Package::Other,
+    };
+    installed_as(in_app_package(), bundled)
+}
+
+fn installed_as(packaged: bool, bundled: Package) -> Package {
+    if packaged {
+        Package::Store
+    } else {
+        bundled
     }
+}
+
+/// Whether Windows runs this process from an app package (MSIX).
+#[cfg(windows)]
+fn in_app_package() -> bool {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetCurrentPackageFullName(length: *mut u32, name: *mut u16) -> i32;
+    }
+    /// The answer outside a package; inside one, a zero-length buffer is too small.
+    const APPMODEL_ERROR_NO_PACKAGE: i32 = 15700;
+    let mut length = 0u32;
+    // SAFETY: a zero length with no buffer only asks for the length.
+    unsafe { GetCurrentPackageFullName(&mut length, std::ptr::null_mut()) != APPMODEL_ERROR_NO_PACKAGE }
+}
+
+#[cfg(not(windows))]
+fn in_app_package() -> bool {
+    false
+}
+
+/// Whether the app checks for updates by itself: not a development build, and not the
+/// Store's package, which the Store updates.
+pub fn checks_by_itself(package: Package) -> bool {
+    !matches!(package, Package::Store | Package::Other)
 }
 
 /// What a newer release leads to.
@@ -107,6 +145,7 @@ pub fn action(package: Package, mode: Mode, apt_source: bool) -> Action {
         Package::Appimage | Package::Nsis if mode == Mode::Auto => Action::Install,
         Package::Appimage | Package::Nsis => Action::Offer,
         Package::Deb if apt_source => Action::SystemUpdater,
+        Package::Store => Action::SystemUpdater,
         Package::Deb | Package::Other => Action::Download,
     }
 }
@@ -355,6 +394,25 @@ mod tests {
             assert_eq!(action(package, Mode::Auto, false), Action::Install);
             assert_eq!(action(package, Mode::Notify, false), Action::Offer);
         }
+    }
+
+    #[test]
+    fn a_store_install_never_updates_itself_nor_checks_by_itself() {
+        // the Microsoft Store updates its package (docs/spec/desktop.md, Microsoft Store package)
+        for mode in [Mode::Auto, Mode::Notify] {
+            assert_eq!(action(Package::Store, mode, false), Action::SystemUpdater);
+        }
+        assert!(!checks_by_itself(Package::Store));
+        assert!(!checks_by_itself(Package::Other));
+        for package in [Package::Appimage, Package::Nsis, Package::Deb] {
+            assert!(checks_by_itself(package));
+        }
+        // whatever bundle type the binary carries, a packaged app is the Store's
+        assert_eq!(installed_as(true, Package::Nsis), Package::Store);
+        assert_eq!(installed_as(false, Package::Nsis), Package::Nsis);
+        assert_eq!(serde_json::to_value(Package::Store).unwrap(), "store");
+        // a test run is not packaged
+        assert!(!in_app_package());
     }
 
     #[test]

@@ -725,7 +725,7 @@ jobs:
         with:
           packs: all
       - name: Desktop verification script tests
-        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/release-workflow.test.mjs apps/desktop/scripts/apt.test.mjs apps/desktop/scripts/window-frame.test.mjs
+        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/msix.test.mjs apps/desktop/scripts/release-workflow.test.mjs apps/desktop/scripts/apt.test.mjs apps/desktop/scripts/window-frame.test.mjs
       # Native prerequisite probes currently cover Linux only. macOS/Windows
       # readiness is established by their own Cargo tests and bundle build below.
       - name: Linux desktop preflight
@@ -766,6 +766,23 @@ jobs:
             node apps/desktop/scripts/deb-apt-source.mjs "$package"
             node apps/desktop/scripts/verify-deb.mjs "$package"
           done
+      # The Microsoft Store's MSIX as the release packs it (docs/spec/desktop.md, Microsoft
+      # Store package); developer mode then registers the unsigned layout, which checks the
+      # manifest as an install does, and removes it again.
+      - name: Microsoft Store package and its registration
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node apps/desktop/scripts/msix.mjs apps/desktop/src-tauri/target/release/gladoffice.exe msix-layout store-assets
+          if ($LASTEXITCODE -ne 0) { throw "msix.mjs failed: $LASTEXITCODE" }
+          reg add 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1
+          Add-AppxPackage -Register (Resolve-Path msix-layout\AppxManifest.xml)
+          $layout = (Resolve-Path msix-layout).Path
+          $package = Get-AppxPackage | Where-Object { $_.InstallLocation -eq $layout }
+          if (-not $package) { throw 'The Store layout did not register' }
+          Write-Output "Registered $($package.PackageFullName)"
+          Remove-AppxPackage $package.PackageFullName
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: gladoffice-${{ matrix.bundles }}-${{ strategy.job-index }}
@@ -774,6 +791,7 @@ jobs:
             apps/desktop/src-tauri/target/**/release/bundle/appimage/*.AppImage
             apps/desktop/src-tauri/target/**/release/bundle/nsis/*-setup.exe
             apps/desktop/src-tauri/target/**/release/bundle/dmg/*.dmg
+            store-assets/*.msix
           if-no-files-found: error
 
   # One issue per level for a failing release suite: opened by the first failure, commented
