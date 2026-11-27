@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { formulaLatex, inlineMathLatex } from '@gladoffice/docs-core/editor/equation'
 import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import {
@@ -249,20 +250,23 @@ describe('AI formula generation: <formula> tag', () => {
     editor.destroy()
 
     const reparsed = await parseDocx(saved)
-    // Display formula block: parse restores latex
+    // Display formula block: opening reads no LaTeX, it comes from the OMML on demand
+    // (docs/spec/equations.md, 2)
     const display = reparsed.blocks.find((b) => b.formulaDisplay)
-    expect(display?.formulaDisplay?.latex).toBeTruthy()
-    expect(display!.formulaDisplay!.latex).toContain('\\frac')
-    // Inline formula: convert restores latex (still double-click editable after reopening)
+    expect(display?.formulaDisplay?.latex).toBeUndefined()
+    expect(formulaLatex(display!.formulaDisplay)).toContain('\\frac')
+    // Inline formula: its LaTeX too (still double-click editable after reopening)
     const { editorExtensions } = await import('@gladoffice/docs-core/editor/extensions')
     const editor2 = new Editor({
       element: document.createElement('div'),
       extensions: editorExtensions,
     })
     editor2.commands.setContent(blocksToPmDoc(reparsed.blocks) as never)
-    const json = editor2.getJSON() as PmNode
-    const inline = JSON.stringify(json).match(/"latex":"([^"]*\^[^"]*)"/)
-    expect(inline).toBeTruthy()
+    const inlines: string[] = []
+    editor2.state.doc.descendants((node) => {
+      if (node.type.name === 'docInlineMath') inlines.push(inlineMathLatex(node.attrs) ?? '')
+    })
+    expect(inlines.some((latex) => latex.includes('^'))).toBe(true)
     // read_blocks reads back real LaTeX (display block + inline are no longer placeholder hints)
     const read = await executeTool(
       editor2,

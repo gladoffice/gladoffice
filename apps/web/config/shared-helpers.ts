@@ -173,9 +173,11 @@ export const docsPrintParts =
   /\/(?:apps\/docs\/src\/web\/pdf-export\/[^/]+|packages\/docs-core\/src\/editor\/protected-render\/chart-(?:svg|axes|plots))\.ts$/
 
 /**
- * The LaTeX parser of equations (`@gladoffice/math-latex/parse`, docs/spec/equations.md):
+ * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,
+ * docs/spec/equations.md):
  * about 9 KB Brotli that Docs loads right after opening and the equation dialogs on use.
  * One chunk of its own, never merged into the OMML readers every Docs first open loads
  * (coordinator, owner-delegated, 2026-11-26: lazy-load first).
  */
-export const latexParser = /\/packages\/math-latex\/src\/(?:parse|latex-parser|ast|errors)\.ts$/
+export const latexParser =
+  /\/packages\/math-latex\/src\/(?:parse|latex-parser|ast|errors|omml-to-latex)\.ts$/

@@ -6,6 +6,7 @@ import { pmTableToModel, type PmMark, type PmNode } from '../../editor/convert'
 import { safeLinkHref } from '../../editor/link-actions'
 import { blockRangePositions, isTrackedDeleted } from '../doc-utils'
 import { clip } from './context'
+import { formulaLatex, inlineMathLatex } from '../../editor/equation'
 import { CODE_BLOCK_PRESET, QUOTE_BLOCK_PRESET } from './parse-html'
 
 // ---- blocks -> restricted HTML ----
@@ -36,9 +37,9 @@ function wrapInlineText(raw: string, marks: PmMark[]): string {
 function inlineAtomToHtml(node: PmNode): string {
   if (node.type === 'hardBreak') return '<br>'
   if (node.type === 'docInlineMath') {
-    // editor-created formulas round-trip as LaTeX; parsed-from-docx ones
-    // degrade to the flat token strip (structure lost if the model rewrites)
-    const source = String(node.attrs?.latex ?? '') || String(node.attrs?.text ?? '')
+    // formulas round-trip as LaTeX (a file's read from its OMML); one without a LaTeX
+    // form degrades to the flat token strip (structure lost if the model rewrites)
+    const source = inlineMathLatex(node.attrs) ?? String(node.attrs?.text ?? '')
     return source ? `<formula>${escapeHtml(source)}</formula>` : ''
   }
   if (node.type === 'docRuby') return escapeHtml(String(node.attrs?.base ?? ''))
@@ -297,9 +298,10 @@ function serializeRange(
     } else {
       flushList()
       const formula = node.attrs?.formulaDisplay as { tokens?: string[]; latex?: string } | null
-      if (formula?.latex) {
+      const latex = formulaLatex(formula)
+      if (latex) {
         // full LaTeX recovered: the model can rewrite the formula losslessly
-        parts.push(`<formula>${escapeHtml(formula.latex)}</formula>`)
+        parts.push(`<formula>${escapeHtml(latex)}</formula>`)
       } else if (formula?.tokens?.length) {
         parts.push(
           `<p>[Protected formula: ${escapeHtml(formula.tokens.join(' '))}, structure is read-only, kept as is]</p>`,

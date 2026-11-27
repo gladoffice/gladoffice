@@ -8,7 +8,7 @@ import { parseCustGeom } from '@gladoffice/pptx-engine/custgeom'
 import { parseChartPartXml } from './chart'
 import { findInkRuns, stripInkRuns } from './ink'
 import { isMetafileMime, isTiffMime, metafileToDataUrl, tiffToDataUrlAsync } from './image-decoders'
-import { displayMathAlign, ommlFragmentsOf, ommlToLatex, ommlToMathML } from './math'
+import { displayMathAlign, ommlFragmentsOf, ommlToMathML } from './math'
 import { splitXmlChildren } from './generate'
 import { NOTE_PART_PATH, noteSeparatorPara, parseNotesXml, type NoteCharStyles } from './notes'
 import { scanBody, type BodyElement } from './scan'
@@ -1092,7 +1092,12 @@ async function buildBlock(
     // 2D MathML only for pure equations; an oMathPara paragraph that also has
     // plain runs keeps the flat token strip so the surrounding text stays visible
     const mathml = plainText(detect).trim() === '' ? ommlToMathML(omml) : ''
-    const latex = omml ? ommlToLatex(omml) : null
+    // the LaTeX is read from the OMML on demand, not at open (docs/spec/equations.md, 2);
+    // an equation without run sizes is drawn at its paragraph's size, as Word draws it
+    const mathStyle = tagAttr(xml, 'w:pStyle', 'w:val')
+    const sizeHalfPoints =
+      (mathStyle ? ctx.styles.get(mathStyle)?.display?.sizeHalfPoints : undefined) ??
+      normalSizeHalfPoints(ctx)
     const align = displayMathAlign(detect)
     return {
       ...base,
@@ -1103,8 +1108,8 @@ async function buildBlock(
         tokens,
         ...(mathml ? { mathml } : {}),
         ...(omml ? { omml } : {}),
-        ...(latex ? { latex } : {}),
         ...(align && align !== 'center' ? { align } : {}),
+        sizeHalfPoints,
       },
     }
   }

@@ -2,13 +2,13 @@
 // Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
+import { ommlToLatex } from '@gladoffice/math-latex'
 import { latexToOmml } from '@gladoffice/math-latex/parse'
 import {
   applySectionSettings,
   buildChartWorkbookXlsxBase64,
   generateTableModelXml,
   nextNoteId,
-  ommlToLatex,
   parseDocx,
   patchChartWorkbookXlsxBase64,
   patchTableCellTexts,

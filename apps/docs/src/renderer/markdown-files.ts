@@ -15,7 +15,12 @@ import {
   parseMarkdownOffThread,
 } from '@gladoffice/markdown-docx/off-thread'
 import { blocksToPmDoc, pmDocOptions, type PmNode } from '@gladoffice/docs-core/editor/convert'
-import { inlineEquationNodeJson, latexParserReady } from '@gladoffice/docs-core/editor/equation'
+import {
+  formulaLatex,
+  inlineEquationNodeJson,
+  inlineMathLatex,
+  latexParserReady,
+} from '@gladoffice/docs-core/editor/equation'
 import type { MarkdownBlockMetadata, MarkdownContainer } from './markdown-metadata'
 import { builtInStyleId, type StyleMap } from './style-gallery'
 import { fromBase64 } from '@gladoffice/platform/base64'
@@ -446,7 +451,8 @@ function exportInline(
     if (node.marks?.some((mark) => mark.type === 'del')) return []
     if (node.type === 'hardBreak') return [{ type: 'hardBreak' }]
     if (node.type === 'docInlineMath') {
-      if (node.attrs?.latex) return [{ type: 'inlineMath', attrs: { latex: node.attrs.latex } }]
+      const latex = inlineMathLatex(node.attrs)
+      if (latex) return [{ type: 'inlineMath', attrs: { latex } }]
       diagnostics.push(diagnostic('unsupported-formula', path))
       return []
     }
@@ -562,8 +568,8 @@ function exportBlock(
         },
       }
     }
-    if (node.attrs?.formulaDisplay?.latex)
-      return { type: 'blockMath', attrs: { latex: node.attrs.formulaDisplay.latex } }
+    const blockLatex = formulaLatex(node.attrs?.formulaDisplay)
+    if (blockLatex) return { type: 'blockMath', attrs: { latex: blockLatex } }
     diagnostics.push(diagnostic('unsupported-node', path))
     return textParagraph(node)
   }
@@ -624,6 +630,8 @@ export async function exportMarkdownFile(
     styles?: StyleMap
   } = {},
 ): Promise<MarkdownExportResult> {
+  // a file's equations have their LaTeX read from the OMML with the parser's reader
+  await latexParserReady
   const diagnostics: MarkdownDiagnostic[] = [...(source.warnings ?? [])]
   if (!options.lossy && document.attrs?.markdownId !== source.id)
     return failed([diagnostic('missing-metadata', '')])

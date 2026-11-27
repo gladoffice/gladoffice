@@ -5,12 +5,12 @@ import {
   mathParagraphXml,
   mathTokensOf,
   ommlFragmentsOf,
-  ommlToLatex,
   ommlToMathML,
   parseDocx,
   patchMathTokens,
   saveDocx,
 } from '../src/index'
+import { ommlToLatex } from '@gladoffice/math-latex'
 import { latexToOmml } from '@gladoffice/math-latex/parse'
 import { buildDocx } from './helpers/build-docx'
 

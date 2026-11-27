@@ -183,7 +183,15 @@ export function renderFormulaSpec(formula: FormulaDisplay): DomSpec {
   return [
     'span',
     { class: 'doc-formula-wrap' },
-    ['span', { class: 'doc-formula-math', contenteditable: 'false' }],
+    [
+      'span',
+      {
+        class: 'doc-formula-math',
+        contenteditable: 'false',
+        // the paragraph's size, as Word draws an equation whose runs give none (equations.md 3)
+        ...(formula.sizeHalfPoints ? { style: `font-size:${formula.sizeHalfPoints / 2}pt` } : {}),
+      },
+    ],
     tokenStrip,
   ]
 }

@@ -61,6 +61,7 @@
     "@gladoffice/gladsheet": "*",
     "@gladoffice/image-editor": "*",
     "@gladoffice/markdown-docx": "*",
+    "@gladoffice/math-latex": "*",
     "@gladoffice/model-library": "*",
     "@gladoffice/music": "*",
     "@gladoffice/music-core": "*",

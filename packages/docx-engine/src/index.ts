@@ -88,7 +88,7 @@ export {
   type ChartPatch,
   type ChartSeriesPatch,
 } from './chart'
-export { mathParagraphXml, mathTokensOf, ommlFragmentsOf, ommlToLatex, ommlToMathML } from './math'
+export { mathParagraphXml, mathTokensOf, ommlFragmentsOf, ommlToMathML } from './math'
 export { paragraphRevisionXml, readParagraphRevision } from './block-revision-xml'
 export { scanBody, type BodyElement, type BodyScan } from './scan'
 export {

@@ -5,6 +5,7 @@ import type { NoteKind } from '@gladoffice/docs-core/ai/note-ops'
 import { CliError, EXIT } from '../result'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { OpenDocument } from './docx'
+import { formulaLatexOf } from './formula-latex'
 
 interface ExportHtml {
   html: string
@@ -123,8 +124,9 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
     if (doc.mods.protocol.isTrackedDeleted(node)) return
     const formula = node.attrs.formulaDisplay as { tokens?: string[]; latex?: string } | null
     const picture = node.attrs.imageDataUrl as string | null
-    if (formula?.latex) {
-      parts.push(`<div data-type="block-math" data-latex="${escapeMarkup(formula.latex)}"></div>`)
+    const latex = formulaLatexOf(formula)
+    if (latex) {
+      parts.push(`<div data-type="block-math" data-latex="${escapeMarkup(latex)}"></div>`)
     } else if (formula?.tokens?.length) {
       formulasAsText++
       parts.push(`<p>${escapeMarkup(formula.tokens.join(' '))}</p>`)

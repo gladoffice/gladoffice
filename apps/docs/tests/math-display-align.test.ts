@@ -43,3 +43,26 @@ it('a display equation inside a table cell is drawn as math', async () => {
   expect(cell.querySelector('math, [class*="math"]')).not.toBeNull()
   editor.destroy()
 })
+
+it("a display equation is drawn at its paragraph's size", async () => {
+  const big =
+    '<w:style w:type="paragraph" w:styleId="Big"><w:name w:val="Big"/>' +
+    '<w:rPr><w:sz w:val="36"/></w:rPr></w:style>'
+  const parsed = await parseDocx(
+    await buildDocx({
+      extraStylesXml: big,
+      bodyXml:
+        '<w:p><w:pPr><w:pStyle w:val="Big"/></w:pPr><m:oMathPara>' +
+        '<m:oMath><m:r><m:t>x</m:t></m:r></m:oMath></m:oMathPara></w:p>',
+    }),
+  )
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+    content: blocksToPmDoc(parsed.blocks) as never,
+  })
+  // Word draws an equation whose runs give no size at its paragraph's (equations.md 3)
+  const host = editor.view.dom.querySelector<HTMLElement>('.doc-formula-math')!
+  expect(host.style.fontSize).toBe('18pt')
+  editor.destroy()
+})
