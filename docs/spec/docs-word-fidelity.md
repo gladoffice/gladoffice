@@ -594,3 +594,11 @@ the opened editor fetches while idle anyway (owner, 2026-11-25; apps/web/config/
 Tests: `apps/web/tests/shared-helpers.test.ts`: `Docs keeps the chart preview drawing with its
 print parts, out of its first open`; the chart render tests wait for the plot
 (`apps/docs/tests/chart-edit.test.ts`, `chart-insert.test.ts`, `chart-caption-render.test.ts`).
+
+Round 5 (2026-11-27) added about 0.7 KB more. The plain-text session of Markdown, text and
+HTML files (`apps/docs/src/web/markdown-session.ts`, `text-format-adapter.ts`) now loads only
+when such a file opens, from the same `docs-print` chunk; a Word file's opening never needs
+it. No new chunk, no budget raised.
+
+Tests: `apps/web/tests/shared-helpers.test.ts`: `Docs loads the text-file session with its print
+parts, only for text files`
