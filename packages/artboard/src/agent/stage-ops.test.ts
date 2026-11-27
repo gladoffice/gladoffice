@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Reply } from '@gladoffice/platform'
 import { serializeDoc } from '../export/gladoffice-file'
 import { editor } from '../store/editorStore.svelte'
-import type { StripStage } from '../types-stage'
+import type { CanvasStage, StripStage } from '../types-stage'
 import { createDocument, createPage, createShape } from '../utils/factory'
 import {
   applyDesignOps,
@@ -110,6 +110,55 @@ describe('stage ops', () => {
       theme: 'neon',
       stops: { hero: { bend: -0.4 } },
     })
+  })
+
+  it('stage ops place a canvas: boards, decorations and depth', () => {
+    const out = applyDesignOps(deck(), [
+      { op: 'setStage', kind: 'canvas', plane: '#102030', depth: { tilt: 12 } },
+      { op: 'setStageStop', stop: 's2', board: { x: 3000, y: 400, rotation: -8, scale: 1.5 } },
+      { op: 'setStageStop', stop: 's1', duration: 2000 },
+      {
+        op: 'addStageItem',
+        element: { type: 'shape', x: 100, y: 200, width: 300, height: 300, fill: '#ff0000' },
+        lift: 120,
+        id: 'dec',
+      },
+      { op: 'setStageItem', id: 'dec', element: { x: 150 }, lift: null },
+      {
+        op: 'addStageItem',
+        element: { type: 'text', text: 'Hi', x: 0, y: 0, width: 200, height: 80 },
+        id: 'gone',
+      },
+      { op: 'removeStageItem', id: 'gone' },
+      { op: 'setStage', kind: 'canvas', tiltAtRest: true },
+    ])
+    if ('failure' in out) throw new Error(out.failure.error)
+    const stage = out.doc.stage as CanvasStage
+    expect(stage).toMatchObject({
+      kind: 'canvas',
+      plane: '#102030',
+      depth: { tilt: 12 },
+      tiltAtRest: true,
+      boards: { s2: { x: 3000, y: 400, rotation: -8, scale: 1.5 } },
+      stops: { s1: { duration: 2000 } },
+    })
+    expect(stage.decorations).toHaveLength(1)
+    expect(stage.decorations![0]!.element).toMatchObject({ id: 'dec', type: 'shape', x: 150 })
+    expect(stage.decorations![0]!.lift).toBeUndefined()
+    const cleared = applyDesignOps(out.doc, [{ op: 'setStageStop', stop: 's2', board: null }])
+    if ('failure' in cleared) throw new Error(cleared.failure.error)
+    expect((cleared.doc.stage as CanvasStage).boards).toBeUndefined()
+    // a platformer's item needs its stop, dx and role; a canvas decoration its element
+    const strip = applyDesignOps(deck(), [
+      { op: 'setStage', kind: 'strip', theme: 'meadow' },
+      { op: 'addStageItem', element: { type: 'shape', x: 0, y: 0, width: 1, height: 1 } },
+    ])
+    expect('failure' in strip && strip.failure.error).toMatch(/stop, dx and role/)
+    const bare = applyDesignOps(deck(), [
+      { op: 'setStage', kind: 'canvas' },
+      { op: 'addStageItem', stop: 's1', dx: 0, role: 'coin' },
+    ])
+    expect('failure' in bare && bare.failure.error).toMatch(/element/)
   })
 
   it('the catalog has a stage group and the guide a stage topic', () => {

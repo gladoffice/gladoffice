@@ -3064,6 +3064,8 @@ export const en = {
   'Move|3D object gizmo': 'Move|3D object gizmo',
   'Resize|3D object gizmo': 'Resize|3D object gizmo',
   'Turn|3D object gizmo': 'Turn|3D object gizmo',
+  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10)
+  'Canvas|stage kind': 'Canvas|stage kind',
   // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
   'Depth road|stage kind': 'Depth road|stage kind',
   'Route map|depth road': 'Route map|depth road',

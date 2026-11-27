@@ -30,4 +30,4 @@ export function selfContainedWorkers(entries: RegExp): Plugin {
 
 /** the stage runtimes' entries (packages/artboard/src/stage/site/<kind>.ts) */
 export const STAGE_RUNTIMES =
-  /packages\/artboard\/src\/stage\/site\/(?:strip|road|model)\.ts(?:\?|$)/
+  /packages\/artboard\/src\/stage\/site\/(?:strip|road|model|canvas)\.ts(?:\?|$)/

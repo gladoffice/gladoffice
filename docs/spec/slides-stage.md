@@ -799,6 +799,7 @@ interface CanvasStage extends StageBase {
   plane?: string // the plane's colour (CSS); absent '#eeeae3'
   card?: { fill?: string; radius?: number; shadow?: boolean } | null // the boards' cards; null: none (the slides float on the plane); absent: white, radius 24 units, a soft shadow
   depth?: { tilt?: number } | null // absent or null: flat; tilt: the most the plane leans in flight, 0–20°, absent 10
+  tiltAtRest?: boolean // with depth: the plane keeps leaning by `tilt` at rest too (templates and AI only); absent false
 }
 ```
 
@@ -808,8 +809,9 @@ interface CanvasStage extends StageBase {
   minor 0, unreleased).
 - **The file.** `sanitizeCanvas` (`stage/canvas/sanitize.ts`, string tests only): boards of
   stops that are not stops are dropped (and on saving, `pruneStage`); a decoration is kept
-  only when its element passes the reader's element check (`elementProblem`), element ids
-  unique; colours are strings of at most 64 characters without `url(`, `;`, `{` or `<`.
+  only when its element has an id, a type and a box, element ids unique; the `.glad` reader
+  then drops a decoration whose element fails its element check (`elementProblem`) and
+  cleans the rest as page elements; colours are strings of at most 64 characters without `url(`, `;`, `{` or `<`.
   The JSON Schema describes it (a decoration's element is the schema's element). Templates:
   `tools/stage-check.ts` as for the other kinds.
 - Slides keep their own fill in the file, but on a canvas deck the board's card is what
@@ -837,7 +839,8 @@ interface CanvasStage extends StageBase {
   `D = 2 × frame height` from the frame's centre. In flight it leans: `rotateX(tilt · s)` and
   `rotateY(0.5 · tilt · s · dir)`, `s = sin(π u)`, `dir` the sign of the move's horizontal
   direction on the screen (it leans into the move), so it **settles flat at every stop** and a
-  slide at rest reads square. A decoration with `lift` stands `lift × zoom × unitPx` towards
+  slide at rest reads square. With `tiltAtRest` (no UI: templates and AI) it rests at
+  `rotateX(tilt)` and leans `rotateX(tilt · (1 + 0.5 s))` in flight. A decoration with `lift` stands `lift × zoom × unitPx` towards
   the camera (`translateZ`), so it moves faster than the plane (parallax) at rest too, and
   casts a soft shadow (`drop-shadow`, offset and blur growing with its lift).
 - **Where a node is.** Every board, card, decoration and slide plane is a box laid out about
@@ -911,9 +914,9 @@ The stage ops (6) take the canvas:
   undo step per gesture. Clicking a board selects it and makes its slide the current slide
   (Done edits it in Page mode).
 - **The side panel:** Add a decoration (Shape, Text, Picture from a file, SVG from the asset
-  library), the selected decoration's lift (and a text decoration's text); the plane colour,
-  the cards (fill, corner radius, shadow), Depth on or off and its tilt; the selected board's
-  x, y, turn and scale numbers and **Same as previous** (back to its default place).
+  library), the selected decoration's lift (and a text decoration's text), and **Slight depth**
+  on or off. The plane colour, the cards, the tilt and `tiltAtRest` have no UI in Alpha
+  (templates and AI set them).
 - The ribbon's markers are evenly spaced (as a model's); the transition chip sets duration
   and ease.
 

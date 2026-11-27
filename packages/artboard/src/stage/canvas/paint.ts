@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * What a canvas draws (docs/spec/slides-stage.md, 10.4): its boards' cards and decorations as
+ * boxes on the plane, shared by the live layer and the stills, and the still itself (SVG made
+ * without a canvas, so the CLI makes it too).
+ */
+import type { CanvasDecoration, CanvasStage } from '../../types-stage'
+import type { Track } from '../track'
+import {
+  CANVAS_DEFAULTS,
+  cameraAt,
+  canvasBoards,
+  nodeMatrix,
+  unitPx,
+  type Camera,
+  type PlaneNode,
+} from './camera'
+
+/** a decoration's picture, given by the host (the editor's SVG export, or the export's data) */
+export interface CanvasArt {
+  /** its SVG markup, its box (plane units) as the viewBox, every id prefixed with `prefix` */
+  svg(d: CanvasDecoration, prefix: string): string
+  /** the font faces the decorations need, as CSS (the stills embed them) */
+  css?(decorations: CanvasDecoration[]): Promise<string>
+}
+
+let art: CanvasArt | null = null
+/** set how decorations are drawn (`loadStageKind`, the runtime) */
+export const setCanvasArt = (next: CanvasArt | null) => void (art = next)
+export const canvasArt = () => art
+
+/** a box on the plane: a board's card or a decoration */
+export interface CanvasNode {
+  key: string
+  node: PlaneNode
+  /** the box at zoom 1, CSS px */
+  width: number
+  height: number
+  /** a board's card: its scale is in the box's size, not in `node` */
+  card?: { fill: string; radius: number; shadow: boolean; index: number; scale: number }
+  decoration?: CanvasDecoration
+}
+
+/** the cards (stop order), then the decorations (a higher lift later) */
+export function canvasNodes(stage: CanvasStage, track: Track): CanvasNode[] {
+  const unit = unitPx(track)
+  const out: CanvasNode[] = []
+  const card = stage.card
+  if (card !== null)
+    for (const [index, board] of canvasBoards(stage, track).entries())
+      out.push({
+        key: `b:${track.stops[index]!.id}`,
+        node: { x: board.x, y: board.y, rotation: board.rotation },
+        width: track.width * board.scale,
+        height: track.height * board.scale,
+        card: {
+          fill: board.fill ?? card?.fill ?? CANVAS_DEFAULTS.cardFill,
+          radius: (card?.radius ?? CANVAS_DEFAULTS.cardRadius) * unit * board.scale,
+          shadow: card?.shadow ?? true,
+          index,
+          scale: board.scale,
+        },
+      })
+  const decorations = [...(stage.decorations ?? [])].sort((a, b) => (a.lift ?? 0) - (b.lift ?? 0))
+  for (const d of decorations) {
+    const el = d.element
+    out.push({
+      key: `d:${el.id}`,
+      node: {
+        x: el.x + el.width / 2,
+        y: el.y + el.height / 2,
+        rotation: el.rotation ?? 0,
+        lift: d.lift,
+      },
+      width: el.width * unit,
+      height: el.height * unit,
+      decoration: d,
+    })
+  }
+  return out
+}
+
+/** a lifted box's shadow (offset, blur in its own px), or null */
+export function liftShadow(cam: Camera, lift: number | undefined, light: boolean) {
+  if (!cam.perspective || light || !lift) return null
+  const k = lift * cam.unit
+  return { dy: 0.06 * k, blur: 0.12 * k }
+}
+
+/** a board card's shadow in its own px */
+export const cardShadow = (unit: number) => ({ dy: 8 * unit, blur: 40 * unit })
+
+const n = (v: number) => String(Math.round(v * 100) / 100)
+const esc = (s: string) => s.replace(/[&"<>]/g, (c) => `&#${c.charCodeAt(0)};`)
+
+/** a decoration's id prefix (its defs never clash with another's) */
+export const artPrefix = (d: CanvasDecoration) => `cd-${d.element.id.replace(/[^\w-]/g, '_')}-`
+
+/** the still at t: SVG markup the frame's size */
+export const canvasStillSvg = (
+  stage: CanvasStage,
+  track: Track,
+  t: number,
+  size: { width: number; height: number },
+  light: boolean,
+): Promise<string> =>
+  canvasSvg(stage, track, cameraAt(stage, track, t, { light }), track, size, { light })
+
+/**
+ * The plane under a camera as SVG: `frame` the picture's own px (its viewBox), `size` its
+ * width and height; `plane: false` leaves the plane's colour out (PowerPoint's plane picture)
+ */
+export async function canvasSvg(
+  stage: CanvasStage,
+  track: Track,
+  cam: Camera,
+  frame: { width: number; height: number },
+  size: { width: number; height: number },
+  { light = false, plane = true }: { light?: boolean; plane?: boolean } = {},
+): Promise<string> {
+  const defs: string[] = []
+  const body: string[] = []
+  const draw = art
+  for (const [i, box] of canvasNodes(stage, track).entries()) {
+    const m = nodeMatrix(cam, box.node, box, frame)
+    const at = `transform="matrix(${m.map(n).join(' ')})"`
+    if (box.card) {
+      let filter = ''
+      if (box.card.shadow && !light) {
+        const s = cardShadow(cam.unit * box.card.scale)
+        defs.push(shadowFilter(`cs${i}`, s.dy, s.blur, 0.18))
+        filter = ` filter="url(#cs${i})"`
+      }
+      body.push(
+        `<rect ${at} width="${n(box.width)}" height="${n(box.height)}" rx="${n(box.card.radius)}" fill="${esc(box.card.fill)}"${filter}/>`,
+      )
+      continue
+    }
+    const d = box.decoration!
+    const markup = draw?.svg(d, artPrefix(d)) ?? ''
+    if (!markup) continue
+    const shadow = liftShadow(cam, d.lift, light)
+    let filter = ''
+    if (shadow) {
+      defs.push(shadowFilter(`ds${i}`, shadow.dy, shadow.blur, 0.28))
+      filter = ` filter="url(#ds${i})"`
+    }
+    body.push(`<g ${at}${filter}>${sizedSvg(markup, box.width, box.height)}</g>`)
+  }
+  const css = draw?.css && stage.decorations?.length ? await draw.css(stage.decorations) : ''
+  const style = css ? `<style>${css}</style>` : ''
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${n(frame.width)} ${n(frame.height)}" width="${n(size.width)}" height="${n(size.height)}" overflow="hidden"><defs>${style}${defs.join('')}</defs>${plane ? `<rect width="100%" height="100%" fill="${esc(stage.plane ?? CANVAS_DEFAULTS.plane)}"/>` : ''}${body.join('')}</svg>`
+}
+
+/** the markup's root sized to its box (its viewBox stays), drawn unclipped */
+export const sizedSvg = (svg: string, width: number, height: number) =>
+  svg.replace(
+    /^\s*<svg\b([^>]*)>/,
+    (_, attrs: string) =>
+      `<svg${attrs.replace(/\s(width|height|overflow)="[^"]*"/g, '')} width="${n(width)}" height="${n(height)}" preserveAspectRatio="none" overflow="visible">`,
+  )
+
+const shadowFilter = (id: string, dy: number, blur: number, opacity: number) =>
+  `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="${n(dy)}" stdDeviation="${n(blur / 2)}" flood-color="#000" flood-opacity="${opacity}"/></filter>`

@@ -8,6 +8,7 @@ export const STAGE_KIND_NAMES: Record<StageKind, MessageKey> = {
   strip: 'Platformer|stage kind',
   model: '3D object|stage kind',
   road: 'Depth road|stage kind',
+  canvas: 'Canvas|stage kind',
 }
 
 /** the Stage toggle's name, and the website note that its sections are the stops */
