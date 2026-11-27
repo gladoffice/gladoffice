@@ -360,35 +360,62 @@ function fitRectangle(points: Point[], area: number, tolerance: number): Rectang
     }
   }
 
-  const distanceTo = (x: number, y: number, r: number) => {
-    const qx = Math.abs(x) - hw + r
-    const qy = Math.abs(y) - hh + r
-    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r
+  // a rounded rectangle [left, right, top, bottom, radius] around the centre found above
+  const distanceTo = (x: number, y: number, [l, rt, t, b, r]: number[]) => {
+    const w = (rt! - l!) / 2
+    const h = (b! - t!) / 2
+    const qx = Math.abs(x - (l! + rt!) / 2) - w + r!
+    const qy = Math.abs(y - (t! + b!) / 2) - h + r!
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r!
   }
-  // the corner radius closest to the outline (least squares over a fine scan)
-  const most = Math.min(hw, hh)
-  let r = 0
+  const error = (shape: number[]) => {
+    let sum = 0
+    for (const { x, y } of local) sum += distanceTo(x, y, shape) ** 2
+    return sum
+  }
+  // the corner radius closest to the outline (least squares over a fine scan) ...
+  let fit = [-hw, hw, -hh, hh, 0]
   let best = Infinity
   for (let i = 0; i <= 200; i++) {
-    const radius = (most * i) / 200
-    let sum = 0
-    for (const { x, y } of local) sum += distanceTo(x, y, radius) ** 2
-    if (sum < best) {
-      best = sum
-      r = radius
+    const shape = [-hw, hw, -hh, hh, (Math.min(hw, hh) * i) / 200]
+    const sum = error(shape)
+    if (sum < best) [best, fit] = [sum, shape]
+  }
+  // ... then the sides and radius together, by coordinate descent: a curve fit bows a long
+  // side a little, so its points' median can miss the side by a fraction of a pixel
+  for (let step = 0.5; step > 0.01; step /= 2) {
+    for (let improved = true, rounds = 0; improved && rounds < 20; rounds++) {
+      improved = false
+      for (let k = 0; k < 5; k++)
+        for (const delta of [step, -step]) {
+          const shape = fit.slice()
+          shape[k]! += delta
+          if (shape[4]! < 0) continue
+          const sum = error(shape)
+          if (sum < best) [best, fit, improved] = [sum, shape, true]
+        }
     }
   }
+  const [l, rt, t, b, r] = fit as [number, number, number, number, number]
+  const fitWidth = rt - l
+  const fitHeight = b - t
   if (
-    !areaMatches(width * height - (4 - Math.PI) * r * r, area) ||
-    !local.every(({ x, y }) => Math.abs(distanceTo(x, y, r)) <= tolerance)
+    r > Math.min(fitWidth, fitHeight) / 2 ||
+    !areaMatches(fitWidth * fitHeight - (4 - Math.PI) * r * r, area) ||
+    !local.every(({ x, y }) => Math.abs(distanceTo(x, y, fit)) <= tolerance)
   )
     return null
+  // the centre moves by the fit's own centre, turned back into the picture's axes
+  const ox = (l + rt) / 2
+  const oy = (t + b) / 2
+  const fitX = aligned ? centerX + ox : centerX + ox * cos - oy * sin
+  const fitY = aligned ? centerY + oy : centerY + ox * sin + oy * cos
   return {
     type: 'rect',
-    x: centerX - hw,
-    y: centerY - hh,
-    width,
-    height,
+    x: fitX - fitWidth / 2,
+    y: fitY - fitHeight / 2,
+    width: fitWidth,
+    height: fitHeight,
     r,
     rotation: aligned ? 0 : angle / RAD,
   }

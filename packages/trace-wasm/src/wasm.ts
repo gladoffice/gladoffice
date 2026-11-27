@@ -69,6 +69,7 @@ export async function loadCore(source: WebAssembly.Module | BufferSource): Promi
       return parseShapes(text, 1 / map.scale).map((shape) => ({
         ...shape,
         color: map.color[shape.color]!,
+        region: shape.color,
       }))
     },
   }

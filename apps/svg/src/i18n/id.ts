@@ -693,6 +693,7 @@ export default {
   'boolean.empty': 'Hasilnya kosong, jadi tidak ada yang berubah.',
   'boolean.loadFailed': 'Tidak dapat memuat penggabung bentuk. Coba lagi.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-seret',
   'shortcuts.constrainMove': 'Batasi pemindahan ke satu sumbu',
   'shortcuts.keys.duplicateDrag': '⌥-seret',

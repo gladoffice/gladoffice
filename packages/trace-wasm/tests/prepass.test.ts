@@ -10,7 +10,7 @@ import {
   prepass,
 } from '../src/prepass'
 import type { Rgba } from '../src/types'
-import { fixture } from './png'
+import { scene } from './png'
 
 function greyPicture(width: number, height: number, value: (x: number, y: number) => number): Rgba {
   const data = new Uint8ClampedArray(width * height * 4)
@@ -67,7 +67,7 @@ it.each(['flat', 'illustration', 'photo', 'lineart'] as const)(
 )
 
 it('evens out the paper in the scanned drawing', () => {
-  const source = fixture('scan')
+  const source = scene('scan')
   const corrected = flatField(source, 65)
   let count = 0
   let before = 0
@@ -90,7 +90,7 @@ it('evens out the paper in the scanned drawing', () => {
 })
 
 it('recovers ink on the flat-fielded scan', () => {
-  const corrected = prepass(fixture('scan'), 'lineart')
+  const corrected = prepass(scene('scan'), 'lineart')
   const mask = adaptiveThreshold(corrected, 0, 15)
   const coverage = mask.reduce((sum, ink) => sum + ink, 0) / mask.length
   expect(coverage).toBeGreaterThan(0.02)

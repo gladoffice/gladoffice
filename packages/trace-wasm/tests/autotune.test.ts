@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Checks the settings search with traces of known pixel error and complexity.
 import { expect, it } from 'vitest'
-import { candidates, findBestSettings } from '../src/autotune'
+import { findBestSettings } from '../src/autotune'
 import { DEFAULTS, type TraceSettings } from '../src/settings'
 import type { Rgba, SubPath, TraceResult } from '../src/types'
 
 const base: TraceSettings = {
   ...DEFAULTS,
-  preset: 'custom',
+  preset: 'flat',
   palette: { colors: [[0, 0, 0]], strict: true },
   gradients: true,
 }
@@ -31,9 +31,14 @@ function makeTrace(image: Rgba, settings: TraceSettings): TraceResult {
   }
 }
 
-it('tries six ordered candidates with clamped changes and keeps all other settings', () => {
+it('tries six ordered candidates with clamped changes and keeps all other settings', async () => {
   const settings: TraceSettings = { ...base, detail: 4, smoothness: 94, layers: 'cutout' }
-  expect(candidates(settings)).toEqual([
+  const seen: TraceSettings[] = []
+  await findBestSettings(input, settings, async (image, choice) => {
+    seen.push(choice)
+    return makeTrace(image, choice)
+  })
+  expect(seen).toEqual([
     settings,
     { ...settings, detail: 0 },
     { ...settings, detail: 24 },
@@ -44,60 +49,34 @@ it('tries six ordered candidates with clamped changes and keeps all other settin
 })
 
 it('chooses the lowest error plus node cost after tracing each reduced candidate in order', async () => {
-  const seen: TraceSettings[] = []
   let tracing = false
-  const result = await findBestSettings(
+  const settings = await findBestSettings(
     input,
     base,
-    async (image, settings) => {
+    async (image, choice) => {
       expect(tracing).toBe(false)
       tracing = true
       await Promise.resolve()
       expect([image.width, image.height]).toEqual([20, 20])
-      seen.push(settings)
       tracing = false
-      return makeTrace(image, settings)
+      return makeTrace(image, choice)
     },
     { longEdge: 20 },
   )
-  expect(seen).toEqual(candidates(base))
-  expect(result.settings).toEqual({ ...base, smoothness: 80 })
-  expect(result.scores).toHaveLength(6)
-  expect(result.scores[2]).toMatchObject({ error: 0, nodes: 30_003, score: 15.0015 })
-  expect(result.scores[4]).toMatchObject({ error: 6.4, nodes: 4, score: 6.402 })
+  expect(settings).toEqual({ ...base, smoothness: 80 })
 })
 
 it('chooses the most accurate trace when lambda is zero', async () => {
-  const { settings, scores } = await findBestSettings(
+  const settings = await findBestSettings(
     input,
     base,
     async (image, choice) => makeTrace(image, choice),
     { lambda: 0 },
   )
   expect(settings).toEqual({ ...base, detail: 60 })
-  expect(scores[2]?.score).toBe(0)
 })
 
 it('keeps the earliest candidate when scores tie', async () => {
-  const result = await findBestSettings(input, base, async (image) => makeTrace(image, base))
-  expect(result.settings).toBe(base)
-})
-
-it('stops before the next trace when aborted during a candidate', async () => {
-  const controller = new AbortController()
-  const seen: TraceSettings[] = []
-  const pending = findBestSettings(
-    input,
-    base,
-    async (image, settings) => {
-      seen.push(settings)
-      await Promise.resolve()
-      controller.abort()
-      return makeTrace(image, settings)
-    },
-    { signal: controller.signal },
-  )
-  await expect(pending).rejects.toBeInstanceOf(DOMException)
-  await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
-  expect(seen).toEqual([base])
+  const settings = await findBestSettings(input, base, async (image) => makeTrace(image, base))
+  expect(settings).toBe(base)
 })

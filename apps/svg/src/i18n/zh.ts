@@ -647,6 +647,7 @@ export default {
   'boolean.empty': '结果为空，因此未作更改。',
   'boolean.loadFailed': '无法加载形状合并模块。请重试。',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-拖动',
   'shortcuts.constrainMove': '将移动限制在单一轴向上',
   'shortcuts.keys.duplicateDrag': '⌥-拖动',

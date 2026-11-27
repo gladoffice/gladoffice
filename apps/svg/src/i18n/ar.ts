@@ -672,6 +672,7 @@ export default {
   'boolean.empty': 'النتيجة فارغة، لذلك لم يتغير شيء.',
   'boolean.loadFailed': 'تعذّر تحميل أداة دمج الأشكال. حاول مرة أخرى.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-سحب',
   'shortcuts.constrainMove': 'تقييد الحركة بمحور واحد',
   'shortcuts.keys.duplicateDrag': '⌥-سحب',

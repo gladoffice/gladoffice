@@ -702,6 +702,7 @@ export default {
   'boolean.empty': 'El resultado está vacío, así que no cambió nada.',
   'boolean.loadFailed': 'No se pudo cargar el combinador de formas. Inténtalo de nuevo.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-arrastrar',
   'shortcuts.constrainMove': 'Restringir un movimiento a un solo eje',
   'shortcuts.keys.duplicateDrag': '⌥-arrastrar',

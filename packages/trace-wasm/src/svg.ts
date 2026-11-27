@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // A traced result as SVG markup (the dialog's preview and its size figure) and path data.
+import { formatColor } from '@gladoffice/ui/color'
 import type { Cmd, Gradient, PerfectShape, Rgb, TraceResult, TracedShape } from './types'
 
-export const hex = ([r, g, b]: Rgb) =>
-  `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`
+/** `#rrggbb` of a palette colour */
+export const hex = ([r, g, b]: Rgb) => formatColor({ r, g, b, a: 1 })
 
 const num = (v: number, decimals: number) => String(Number(v.toFixed(decimals)))
 
-export function pathData(subpaths: Cmd[][], decimals = 2): string {
+function pathData(subpaths: Cmd[][], decimals = 2): string {
   const n = (v: number) => num(v, decimals)
   return subpaths
     .flat()

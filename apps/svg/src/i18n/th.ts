@@ -666,6 +666,7 @@ export default {
   'boolean.empty': 'ผลลัพธ์ว่างเปล่า จึงไม่มีการเปลี่ยนแปลง',
   'boolean.loadFailed': 'ไม่สามารถโหลดตัวรวมรูปทรงได้ ลองอีกครั้ง',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-ลาก',
   'shortcuts.constrainMove': 'จำกัดการเคลื่อนย้ายให้อยู่ในแกนเดียว',
   'shortcuts.keys.duplicateDrag': '⌥-ลาก',

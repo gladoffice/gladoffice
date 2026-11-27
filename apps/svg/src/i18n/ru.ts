@@ -694,6 +694,7 @@ export default {
   'boolean.empty': 'Результат пуст, поэтому ничего не изменилось.',
   'boolean.loadFailed': 'Не удалось загрузить модуль объединения фигур. Повторите попытку.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-перетаскивание',
   'shortcuts.constrainMove': 'Ограничить перемещение одной осью',
   'shortcuts.keys.duplicateDrag': '⌥-перетаскивание',

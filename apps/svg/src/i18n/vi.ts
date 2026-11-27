@@ -695,6 +695,7 @@ export default {
   'boolean.empty': 'Kết quả trống nên không có gì thay đổi.',
   'boolean.loadFailed': 'Không thể tải bộ kết hợp hình. Hãy thử lại.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-kéo',
   'shortcuts.constrainMove': 'Giới hạn di chuyển theo một trục',
   'shortcuts.keys.duplicateDrag': '⌥-kéo',

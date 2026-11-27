@@ -4,7 +4,6 @@
    * Trace image (docs/spec/svg-editor.md, Trace image): the picture and its live trace with
    * a before/after slider, the figures and the settings. Cancel terminates the worker.
    */
-  import type { Lang } from '@gladoffice/i18n'
   import {
     countNodes,
     DEFAULTS,
@@ -32,7 +31,7 @@
   } = $props()
 
   let strings = $state<TraceStrings>(traceEnglish)
-  loadTraceStrings(untrack(() => lang) as Lang).then(
+  loadTraceStrings(untrack(() => lang)).then(
     (loaded) => (strings = loaded),
     () => undefined,
   )

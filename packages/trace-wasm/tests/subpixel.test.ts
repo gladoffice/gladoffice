@@ -3,7 +3,7 @@
 import { expect, test } from 'vitest'
 import { refineLabels } from '../src/subpixel'
 import { NONE, type LabelMap, type Rgb, type Rgba } from '../src/types'
-import { fixture } from './png'
+import { scene } from './png'
 
 function measure(map: LabelMap, label: number) {
   let area = 0
@@ -147,7 +147,7 @@ test('lets transparency compete across pixels given the same colour by quantisat
 })
 
 test('keeps each logo colour area within two percent', () => {
-  const picture = fixture('logo')
+  const picture = scene('logo')
   const { width, height, data } = picture
   const palette: Rgb[] = [
     [22, 40, 76],

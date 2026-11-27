@@ -702,6 +702,7 @@ export default {
   'boolean.loadFailed':
     'De functie voor het combineren van vormen kan niet worden geladen. Probeer het opnieuw.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-slepen',
   'shortcuts.constrainMove': 'Een verplaatsing beperken tot één as',
   'shortcuts.keys.duplicateDrag': '⌥-slepen',

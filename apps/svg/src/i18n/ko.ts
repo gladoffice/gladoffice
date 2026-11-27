@@ -685,6 +685,7 @@ export default {
   'boolean.empty': '결과가 비어 있어 변경된 내용이 없습니다.',
   'boolean.loadFailed': '도형 결합 기능을 불러올 수 없습니다. 다시 시도하세요.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-드래그',
   'shortcuts.constrainMove': '이동을 한 축 방향으로 제한',
   'shortcuts.keys.duplicateDrag': '⌥-드래그',

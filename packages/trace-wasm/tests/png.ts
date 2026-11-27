@@ -1,15 +1,35 @@
 // SPDX-License-Identifier: Apache-2.0
-// Test helper: read the fixture PNGs (8-bit, non-interlaced grey, grey+alpha, RGB, RGBA)
-// into RGBA, so the unit tests run on the real pictures in Node.
-import { readFileSync } from 'node:fs'
+// Test helper: the test pictures. The icon, logo and scan are drawn in code (scenes.ts);
+// the real pictures (packages/trace-wasm/README.md, Tests) are read from TRACE_FIXTURES, a
+// folder outside git, as 8-bit non-interlaced PNGs (grey, grey+alpha, RGB, RGBA).
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { inflateSync } from 'node:zlib'
 import type { Rgba } from '../src/types'
+import { syntheticIcon, syntheticLogo, syntheticScan } from './scenes'
 
 export const FIXTURES = ['logo', 'icon', 'cartoon', 'photo', 'scan'] as const
 export type Fixture = (typeof FIXTURES)[number]
+export type Scene = 'logo' | 'icon' | 'scan'
 
+const drawn = new Map<Scene, Rgba>()
+const DRAW = { logo: syntheticLogo, icon: syntheticIcon, scan: syntheticScan }
+
+/** a picture drawn in code, always there (drawn once, shared: do not change it) */
+export function scene(name: Scene): Rgba {
+  let picture = drawn.get(name)
+  if (!picture) drawn.set(name, (picture = DRAW[name]()))
+  return picture
+}
+
+/** the folder of real pictures, or undefined (then their tests skip) */
+export const REAL = process.env.TRACE_FIXTURES
+
+/** a real picture from TRACE_FIXTURES; only call it in a test that skips without REAL */
 export function fixture(name: Fixture): Rgba {
-  return decodePng(readFileSync(new URL(`./fixtures/${name}.png`, import.meta.url)))
+  const file = join(REAL ?? '', `${name}.png`)
+  if (!REAL || !existsSync(file)) throw new Error(`${file} is missing (TRACE_FIXTURES)`)
+  return decodePng(readFileSync(file))
 }
 
 export function decodePng(bytes: Uint8Array): Rgba {

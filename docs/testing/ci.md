@@ -334,17 +334,17 @@ jobs:
 
 ## Caches
 
-| Cache                                           | Key                                                                                              | Where                               |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------- |
-| Bun packages (`~/.bun/install/cache`)           | system + `bun.lock`                                                                              | `.github/actions/web-setup`         |
-| packs, all (5.8 GB) or fonts (0.4 GB)           | `packs.json`, one entry for every system                                                         | `.github/actions/web-setup`         |
-| Playwright browsers                             | system + Playwright version + browsers                                                           | `.github/actions/web-setup`         |
-| generated WASM (`packages/xlsx-wasm/generated`) | system + the engine's Rust sources and build script                                              | `.github/actions/wasm`              |
-| `wasm-bindgen` 0.2.114 binary                   | system + version                                                                                 | `.github/actions/wasm`              |
-| cargo registry and targets (rust-cache)         | one shared entry per system and lockfiles, saved from `main` by `ci.yml` › `test` and `os-build` | `.github/actions/wasm`              |
-| ESLint (`node_modules/.cache/eslint`)           | `bun.lock` + eslint config + commit (newest restores)                                            | `ci.yml` › `checks`                 |
-| `tauri-driver` binary                           | system                                                                                           | `desktop-release.yml`               |
-| visual-diff baselines                           | run id (newest restores)                                                                         | `release-suite.yml` › `visual-diff` |
+| Cache                                                                            | Key                                                                                              | Where                               |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| Bun packages (`~/.bun/install/cache`)                                            | system + `bun.lock`                                                                              | `.github/actions/web-setup`         |
+| packs, all (5.8 GB) or fonts (0.4 GB)                                            | `packs.json`, one entry for every system                                                         | `.github/actions/web-setup`         |
+| Playwright browsers                                                              | system + Playwright version + browsers                                                           | `.github/actions/web-setup`         |
+| generated WASM (`packages/xlsx-wasm/generated`, `packages/trace-wasm/generated`) | system + the spreadsheet engine's and the image tracer's Rust sources and build scripts          | `.github/actions/wasm`              |
+| `wasm-bindgen` 0.2.114 binary                                                    | system + version                                                                                 | `.github/actions/wasm`              |
+| cargo registry and targets (rust-cache)                                          | one shared entry per system and lockfiles, saved from `main` by `ci.yml` › `test` and `os-build` | `.github/actions/wasm`              |
+| ESLint (`node_modules/.cache/eslint`)                                            | `bun.lock` + eslint config + commit (newest restores)                                            | `ci.yml` › `checks`                 |
+| `tauri-driver` binary                                                            | system                                                                                           | `desktop-release.yml`               |
+| visual-diff baselines                                                            | run id (newest restores)                                                                         | `release-suite.yml` › `visual-diff` |
 
 A job whose WASM cache hits compiles no Rust for it; on a miss each job that needs the WASM
 builds it once (a few minutes) and the next run hits. The packs take about 6.2 GB of the
@@ -374,6 +374,9 @@ NODE_OPTIONS=--max-old-space-size=8192 bun run check:dead-code
 cargo test --locked --manifest-path tools/mp3-wasm/Cargo.toml
 VITEST_MAX_WORKERS=4 bun run test:all   # or one CI shard: node tools/ci/test-shard.mjs 1/4
 bun run --filter @gladoffice/sheets compat
+# local only (skipped in CI): Trace image's quality budgets on real pictures kept outside git
+# (packages/trace-wasm/README.md › Tests)
+(cd packages/trace-wasm && TRACE_FIXTURES=/path/to/trace-fixtures bunx vitest run tests/quality.test.ts)
 
 # the push tier's build and E2E (web.yml); leads only build
 flock ../tmp/build.lock env GLADOFFICE_SPARSE_BUILD=1 NODE_OPTIONS=--max-old-space-size=12288 bun run build:web

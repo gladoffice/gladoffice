@@ -2,7 +2,7 @@
 // Tests that binary ink traces to open strokes and closed loops.
 import { expect, test } from 'vitest'
 import { centerlines } from '../src/centerline'
-import { fixture } from './png'
+import { scene } from './png'
 
 function ink(width: number, height: number, contains: (x: number, y: number) => boolean) {
   return Uint8Array.from({ length: width * height }, (_, i) =>
@@ -125,7 +125,7 @@ test('Tiny spurs from a noisy edge leave a single centre stroke', () => {
 })
 
 test('The thresholded scan traces within one second with a plausible stroke width', () => {
-  const { width, height, data } = fixture('scan')
+  const { width, height, data } = scene('scan')
   const mask = Uint8Array.from({ length: width * height }, (_, i) => Number(data[4 * i]! < 128))
   const started = performance.now()
   const { subpaths, strokeWidth } = centerlines(mask, width, height)

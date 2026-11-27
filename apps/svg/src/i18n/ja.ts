@@ -689,6 +689,7 @@ export default {
   'boolean.empty': '結果が空のため、何も変更されませんでした。',
   'boolean.loadFailed': 'シェイプ結合機能を読み込めませんでした。もう一度お試しください。',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-ドラッグ',
   'shortcuts.constrainMove': '移動を1つの軸方向に制限',
   'shortcuts.keys.duplicateDrag': '⌥-ドラッグ',

@@ -98,6 +98,8 @@ export interface TracedShape {
   shape?: PerfectShape
   /** stroke width in picture pixels: the shape is a centreline, not a fill */
   strokeWidth?: number
+  /** the connected region of the label map it outlines (`Regions`), while tracing */
+  region?: number
 }
 
 /** The traced document: shapes bottom to top, in picture pixels */

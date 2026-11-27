@@ -707,6 +707,7 @@ export default {
   'boolean.loadFailed':
     'Nie udało się załadować narzędzia do łączenia kształtów. Spróbuj ponownie.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-przeciągnięcie',
   'shortcuts.constrainMove': 'Ogranicz przesunięcie do jednej osi',
   'shortcuts.keys.duplicateDrag': '⌥-przeciągnięcie',

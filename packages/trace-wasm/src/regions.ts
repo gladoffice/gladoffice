@@ -262,8 +262,8 @@ export const NO_REGION = 0xffffffff
 
 /**
  * The connected regions (4-connected, one colour each) of a label map, in paint order:
- * the picture's background first, then the largest first, so a region inside another
- * lies above it. `color[r]` is region r's
+ * the picture's background first, then by the area of the region's colour, then the largest
+ * first, so a region inside another lies above it. `color[r]` is region r's
  * palette index.
  */
 export interface Regions {
@@ -308,7 +308,12 @@ export function regionsOf(map: LabelMap): Regions {
   // the picture's background (a region along a quarter of its border or more) first, then
   // the largest first; equal areas keep reading order, so the result is deterministic
   const back = (r: number) => Number(edge[r]! * 2 >= width + height)
-  roots.sort((a, b) => back(b) - back(a) || area[b]! - area[a]! || a - b)
+  // a colour split into pieces by what lies on it (a disc under a star) sorts by all of its
+  // pieces, so it stays under what splits it
+  const colorArea = new Float64Array(256)
+  for (const r of roots) if (!back(r)) colorArea[labels[r]!]! += area[r]!
+  const total = (r: number) => colorArea[labels[r]!]!
+  roots.sort((a, b) => back(b) - back(a) || total(b) - total(a) || area[b]! - area[a]! || a - b)
   const order = new Uint32Array(n)
   const color = new Uint8Array(roots.length)
   roots.forEach((r, i) => {

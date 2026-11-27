@@ -12,10 +12,23 @@ import { loadCore, type Core } from './wasm'
 let core: Promise<Core> | undefined
 let picture: Rgba | undefined
 
-const getCore = () => (core ??= fetchWasm().then(loadCore))
-async function fetchWasm() {
+/** the tracer, loaded once; a failed load is tried again on the next request */
+function getCore(): Promise<Core> {
+  core ??= fetchWasm()
+    .then(loadCore)
+    .catch((error: unknown) => {
+      core = undefined
+      throw error
+    })
+  return core
+}
+async function fetchWasm(): Promise<WebAssembly.Module> {
   const response = await fetch(new URL('../generated/trace.wasm', import.meta.url))
-  return WebAssembly.compileStreaming(response)
+  if (!response.ok) throw new Error(`The image tracer did not load (${response.status})`)
+  // a server that does not send application/wasm: compile from the bytes instead
+  if (response.headers.get('content-type')?.startsWith('application/wasm'))
+    return WebAssembly.compileStreaming(response)
+  return WebAssembly.compile(await response.arrayBuffer())
 }
 
 async function decode(blob: Blob, longEdge: number) {
@@ -61,10 +74,8 @@ async function handle(request: Request): Promise<Response> {
     }
     case 'tune': {
       const traced = await getCore()
-      const { settings } = await findBestSettings(
-        picture!,
-        request.settings,
-        async (rgba, settings) => tracePicture(traced, rgba, settings),
+      const settings = await findBestSettings(picture!, request.settings, async (rgba, settings) =>
+        tracePicture(traced, rgba, settings),
       )
       return { type: 'tuned', settings }
     }

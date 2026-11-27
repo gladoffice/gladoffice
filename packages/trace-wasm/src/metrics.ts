@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Measures trace fidelity and downsamples pictures by averaging pixel areas.
-import type { Rgb, Rgba, TraceResult } from './types'
+import type { Rgba, TraceResult } from './types'
 
-export function composite(rgba: Rgba, background: Rgb = [255, 255, 255]): Rgba {
+function composite(rgba: Rgba): Rgba {
   const data = new Uint8ClampedArray(rgba.data.length)
   for (let p = 0; p < data.length; p += 4) {
     const alpha = rgba.data[p + 3]! / 255
-    data[p] = background[0] + (rgba.data[p]! - background[0]) * alpha
-    data[p + 1] = background[1] + (rgba.data[p + 1]! - background[1]) * alpha
-    data[p + 2] = background[2] + (rgba.data[p + 2]! - background[2]) * alpha
+    data[p] = 255 + (rgba.data[p]! - 255) * alpha
+    data[p + 1] = 255 + (rgba.data[p + 1]! - 255) * alpha
+    data[p + 2] = 255 + (rgba.data[p + 2]! - 255) * alpha
     data[p + 3] = 255
   }
   return { width: rgba.width, height: rgba.height, data }
@@ -31,70 +31,6 @@ export function mae(a: Rgba, b: Rgba): number {
     total += Math.abs(left[p + 2]! - right[p + 2]!)
   }
   return total / (3 * a.width * a.height)
-}
-
-function luma(rgba: Rgba): Float64Array {
-  const opaque = composite(rgba).data
-  const lightness = new Float64Array(rgba.width * rgba.height)
-  for (let p = 0; p < lightness.length; p++) {
-    const i = p * 4
-    lightness[p] = 0.299 * opaque[i]! + 0.587 * opaque[i + 1]! + 0.114 * opaque[i + 2]!
-  }
-  return lightness
-}
-
-function windowStarts(length: number, size: number): number[] {
-  const last = length - size
-  const starts: number[] = []
-  for (let i = 0; i < last; i += 4) starts.push(i)
-  starts.push(last)
-  return starts
-}
-
-export function ssim(a: Rgba, b: Rgba): number {
-  checkDimensions(a, b)
-  const { width, height } = a
-  const left = luma(a)
-  const right = luma(b)
-  const w = Math.min(width, 8)
-  const h = Math.min(height, 8)
-  const columns = windowStarts(width, w)
-  const rows = windowStarts(height, h)
-  const n = w * h
-  const sampleDivisor = Math.max(1, n - 1)
-  const c1 = (0.01 * 255) ** 2
-  const c2 = (0.03 * 255) ** 2
-  let total = 0
-  for (const top of rows) {
-    for (const x of columns) {
-      let sumA = 0
-      let sumB = 0
-      let sumAA = 0
-      let sumBB = 0
-      let sumAB = 0
-      for (let y = top; y < top + h; y++) {
-        const start = y * width + x
-        for (let p = start; p < start + w; p++) {
-          const va = left[p]!
-          const vb = right[p]!
-          sumA += va
-          sumB += vb
-          sumAA += va * va
-          sumBB += vb * vb
-          sumAB += va * vb
-        }
-      }
-      const meanA = sumA / n
-      const meanB = sumB / n
-      const varianceA = (sumAA - sumA * meanA) / sampleDivisor
-      const varianceB = (sumBB - sumB * meanB) / sampleDivisor
-      const covariance = (sumAB - sumA * meanB) / sampleDivisor
-      total +=
-        ((2 * meanA * meanB + c1) * (2 * covariance + c2)) /
-        ((meanA ** 2 + meanB ** 2 + c1) * (varianceA + varianceB + c2))
-    }
-  }
-  return total / (columns.length * rows.length)
 }
 
 export function countNodes(result: TraceResult): number {

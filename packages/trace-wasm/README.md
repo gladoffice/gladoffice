@@ -23,7 +23,7 @@ build it before the web build and before the tests.
   into paint layers (stacked: inside its bounding box each region also covers the regions
   above it that it reaches through them, so it has no holes and no gap shows; cut-out:
   exact pixels), the curve options, and the text output.
-- `vendor/vtracer/`: the curve tracer, `vtracer` 1.0.0-alpha.4 (MIT OR Apache-2.0),
+- `vendor/vtracer/`: the curve tracer, `vtracer` 1.0.0-alpha.4 (MIT OR Apache-2.0, both texts kept; `vendor/README.md`),
   `crates/vtracer` of https://github.com/visioncortex/vtracer at commit
   `82fedd1a9effeaf835d47518db8da60c4f3edaa7`, unchanged except its manifest
   (`Cargo.toml`, marked Modified by GladOffice; the original is `Cargo.toml.orig`). Its
@@ -51,11 +51,22 @@ picture kind comes from `detect.ts`; Find the best settings is `autotune.ts`, sc
 ## Tests
 
 ```
-bun run --filter @gladoffice/trace-wasm build
+bun run --filter @gladoffice/trace-wasm build     # the WASM, before the tests
 bun run --filter @gladoffice/trace-wasm test
-TRACE_REPORT=../../../tmp/svg-trace/out bunx vitest run tests/quality.test.ts   # SVGs and figures
 ```
 
-The fixtures (`tests/fixtures`) are the project's own pictures: the logo and icon are
-rendered from our own SVGs; the cartoon, photo and scan come from project template
-pictures.
+The tests draw their pictures in code (`tests/scenes.ts`: an icon with gradients, a logo
+and a scan with uneven light, each anti-aliased like a real rendering), so the repository
+holds no test pictures and CI runs every acceptance test on them.
+
+**The local quality set.** The budgets on real pictures (the logo and icon rendered from
+our own SVGs, and a cartoon, a photo and a scan from project pictures) run only when
+`TRACE_FIXTURES` names a folder holding `logo.png`, `icon.png`, `cartoon.png`, `photo.png`
+and `scan.png`; without it they are skipped, as in CI. The folder is kept outside git (the
+pictures are not published). `TRACE_REPORT` also writes each trace's SVG and figures:
+
+```
+cd packages/trace-wasm
+TRACE_FIXTURES=/path/to/trace-fixtures TRACE_REPORT=/path/to/out \
+  bunx vitest run tests/quality.test.ts
+```

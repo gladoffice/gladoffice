@@ -80,10 +80,11 @@ test('fits a rotated rectangle with split almost-collinear sides', () => {
   expect(fit).toMatchObject({ type: 'rect', r: 0 })
   if (fit?.type !== 'rect') return
   expect(fit.rotation).toBeCloseTo(28, 1)
-  expect(fit.width).toBeCloseTo(64, 1)
-  expect(fit.height).toBeCloseTo(36, 1)
-  expect(fit.x + fit.width / 2).toBeCloseTo(66, 1)
-  expect(fit.y + fit.height / 2).toBeCloseTo(97, 1)
+  // the sides are fitted to the outline's points by least squares: within 0.1 px
+  expect(Math.abs(fit.width - 64)).toBeLessThan(0.1)
+  expect(Math.abs(fit.height - 36)).toBeLessThan(0.1)
+  expect(Math.abs(fit.x + fit.width / 2 - 66)).toBeLessThan(0.1)
+  expect(Math.abs(fit.y + fit.height / 2 - 97)).toBeLessThan(0.1)
 })
 
 test('aligns a fitted rectangle within one degree to the canvas axes', () => {

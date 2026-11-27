@@ -696,6 +696,7 @@ export default {
   'boolean.empty': 'Výsledek je prázdný, proto se nic nezměnilo.',
   'boolean.loadFailed': 'Modul pro kombinování tvarů se nepodařilo načíst. Zkuste to znovu.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-tažení',
   'shortcuts.constrainMove': 'Omezit pohyb na jednu osu',
   'shortcuts.keys.duplicateDrag': '⌥-tažení',

@@ -693,6 +693,7 @@ export default {
   'boolean.empty': 'परिणाम खाली है, इसलिए कुछ नहीं बदला।',
   'boolean.loadFailed': 'आकृतियाँ मिलाने वाला मॉड्यूल लोड नहीं हो सका। फिर से कोशिश करें।',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-खींचें',
   'shortcuts.constrainMove': 'हिलाने को एक अक्ष तक सीमित रखें',
   'shortcuts.keys.duplicateDrag': '⌥-खींचें',

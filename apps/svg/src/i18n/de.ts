@@ -713,6 +713,7 @@ export default {
   'boolean.loadFailed':
     'Die Funktion zum Kombinieren von Formen konnte nicht geladen werden. Bitte erneut versuchen.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-Ziehen',
   'shortcuts.constrainMove': 'Verschiebung auf eine Achse beschränken',
   'shortcuts.keys.duplicateDrag': '⌥-Ziehen',

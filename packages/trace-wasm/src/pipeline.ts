@@ -10,14 +10,20 @@ import { mergeRamps } from './gradient'
 import { downscale } from './metrics'
 import { binarize, quantize } from './palette'
 import { prepass } from './prepass'
-import { mergeSmallRegions, minRegionArea, regionsOf, vote3 } from './regions'
+import {
+  mergeSmallRegions,
+  minRegionArea,
+  NO_REGION,
+  regionsOf,
+  vote3,
+  type Regions,
+} from './regions'
 import { presetSettings, type TraceSettings } from './settings'
 import { fitPerfectShape, snapLines } from './shapes'
 import { refineLabels } from './subpixel'
 import {
   NONE,
   type Gradient,
-  type ImageKind,
   type LabelMap,
   type Rgb,
   type Rgba,
@@ -75,7 +81,7 @@ export function tracePicture(
   settings: TraceSettings,
   extras: TraceExtras = {},
 ): TraceResult {
-  const kind: ImageKind = settings.preset === 'custom' ? 'illustration' : settings.preset
+  const kind = settings.preset
   const rgba = withoutSubject(picture, settings, extras)
   const clean = prepass(rgba, kind)
   const bw = settings.mode === 'bw' || kind === 'lineart'
@@ -106,11 +112,14 @@ export function tracePicture(
   // edges it leaves keep their anti-aliased position
   if (settings.ignoreBackground === 'color') fine = withoutColour(fine, cornerColor(rgba))
   const background = backgroundOf(fine)
-  const shapes = core.trace(regionsOf(fine), coreOptions(settings, fine.scale))
+  const regions = regionsOf(fine)
+  const shapes = core.trace(regions, coreOptions(settings, fine.scale))
+  const boxes = regionBoxes(regions)
   for (const shape of shapes) {
     const gradient = gradients.get(shape.color)
     if (gradient) shape.gradient = gradient
-    post(shape, settings)
+    post(shape, settings, boxes)
+    delete shape.region
     if (settings.draw === 'stroke') shape.strokeWidth = 1
   }
   return { width: map.width, height: map.height, palette: map.palette, shapes, background }
@@ -194,7 +203,7 @@ export function coreOptions(settings: TraceSettings, scale: number) {
 }
 
 /** straight lines snap; in stacked layers a lone outline that is a circle, ellipse or rectangle becomes one */
-function post(shape: TracedShape, settings: TraceSettings) {
+function post(shape: TracedShape, settings: TraceSettings, boxes: Float64Array) {
   if (!settings.perfectShapes) return
   shape.subpaths = shape.subpaths.map((sub) => snapLines(sub, 0.75))
   // a circle, ellipse or (rounded) rectangle traces to one outline of a few dozen curves;
@@ -207,7 +216,35 @@ function post(shape: TracedShape, settings: TraceSettings) {
   const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))
   const perfect = fitPerfectShape(shape.subpaths, Math.max(1, size * 0.012))
   // a gradient is in picture coordinates: it stays on a shape that is not turned
-  if (perfect && !(shape.gradient && perfect.rotation)) shape.shape = perfect
+  if (!perfect || (shape.gradient && perfect.rotation)) return
+  shape.shape = perfect
+  // an upright rectangle's sides are where its region's own pixels end, when the fitted
+  // curves (which bow a little) put them within a pixel and a half of there
+  const r = shape.region
+  if (perfect.type !== 'rect' || perfect.rotation || r === undefined) return
+  const [left, top, right, bottom] = boxes.subarray(r * 4, r * 4 + 4)
+  const sides = [perfect.x, perfect.y, perfect.x + perfect.width, perfect.y + perfect.height]
+  if ([left!, top!, right!, bottom!].every((v, i) => Math.abs(v - sides[i]!) <= 1.5))
+    Object.assign(perfect, { x: left, y: top, width: right! - left!, height: bottom! - top! })
+}
+
+/** each region's own pixels' bounds [left, top, right, bottom], in picture pixels */
+function regionBoxes({ width, labels, color, scale }: Regions): Float64Array {
+  const boxes = new Float64Array(color.length * 4)
+  for (let r = 0; r < color.length; r++)
+    boxes.set([Infinity, Infinity, -Infinity, -Infinity], r * 4)
+  for (let p = 0; p < labels.length; p++) {
+    const r = labels[p]!
+    if (r === NO_REGION) continue
+    const x = p % width
+    const y = (p - x) / width
+    const b = r * 4
+    boxes[b] = Math.min(boxes[b]!, x / scale)
+    boxes[b + 1] = Math.min(boxes[b + 1]!, y / scale)
+    boxes[b + 2] = Math.max(boxes[b + 2]!, (x + 1) / scale)
+    boxes[b + 3] = Math.max(boxes[b + 3]!, (y + 1) / scale)
+  }
+  return boxes
 }
 
 function centrelineResult(map: LabelMap, settings: TraceSettings): TraceResult {

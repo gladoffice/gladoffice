@@ -11,6 +11,7 @@ export class TraceClient {
     name: 'trace',
   })
   #next = 0
+  #disposed = false
   #pending = new Map<number, { resolve(r: Response): void; reject(e: Error): void }>()
 
   constructor() {
@@ -29,6 +30,7 @@ export class TraceClient {
     transfer: Transferable[] = [],
   ): Promise<Reply<T>> {
     const id = this.#next++
+    if (this.#disposed) return Promise.reject(new DOMException('Cancelled', 'AbortError'))
     return new Promise((resolve, reject) => {
       this.#pending.set(id, { resolve: resolve as (r: Response) => void, reject })
       this.#worker.postMessage({ ...request, id }, transfer)
@@ -36,6 +38,7 @@ export class TraceClient {
   }
 
   dispose() {
+    this.#disposed = true
     this.#worker.terminate()
     this.#fail(new DOMException('Cancelled', 'AbortError'))
   }

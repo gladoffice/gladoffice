@@ -730,6 +730,7 @@ export const en = {
   'boolean.empty': 'The result is empty, so nothing changed.',
   'boolean.loadFailed': 'Unable to load the shape combiner. Try again.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-drag',
   'shortcuts.constrainMove': 'Constrain a move to one axis',
   'shortcuts.keys.duplicateDrag': '⌥-drag',

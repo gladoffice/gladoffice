@@ -3,8 +3,9 @@
 // undo step (docs/spec/svg-editor.md, Trace image).
 import type { TraceResult } from '@gladoffice/trace-wasm'
 import { mount, unmount } from 'svelte'
-import type { NodeId, Project } from '../model/types'
-import type { Command } from '../store/commands'
+import type { NodeId } from '../model/types'
+import { msg } from '../i18n'
+import { AgentBatchCommand } from '../store/agent-commands'
 import type { Editor } from '../store/editor.svelte'
 import { insertTrace, type InsertOptions } from './insert'
 import TraceDialog from './TraceDialog.svelte'
@@ -29,30 +30,38 @@ export function commitTrace(
   const before = editor.document.project
   const inserted = insertTrace(before, imageId, result, options)
   if (!inserted) return null
-  const after: Project = inserted.project
-  const command: Command = {
-    label: 'Trace image',
-    apply: (project) => (project === before ? after : project),
-    invert: (preApplyProject) => preApplyProject,
-  }
-  editor.document.execute(command)
+  const after = inserted.project
+  editor.document.execute(AgentBatchCommand(before, after, 'Trace image'))
   if (editor.document.project !== after) return null
   editor.selection.select([inserted.groupId])
   return inserted.groupId
 }
 
+/** the dialog that is open; a second Trace image… while it is open does nothing */
+let openDialog: object | null = null
+
 export async function openTraceDialog(editor: Editor, imageId: NodeId): Promise<void> {
   const image = editor.document.project.nodes[imageId]
-  if (image?.type !== 'image') return
-  const picture = await pictureOf(image.href)
-  const target = document.body
+  if (image?.type !== 'image' || openDialog) return
+  const token = {}
+  openDialog = token
+  let picture: Blob
+  try {
+    picture = await pictureOf(image.href)
+  } catch {
+    // a picture from another site the browser will not let a page read (or a broken one)
+    openDialog = null
+    editor.showToast(msg('trace.unreadable'), 'error')
+    return
+  }
   const dialog = mount(TraceDialog, {
-    target,
+    target: document.body,
     props: {
       picture,
       lang: editor.locale,
       onClose(result: TraceResult | null, options?: InsertOptions) {
         unmount(dialog)
+        if (openDialog === token) openDialog = null
         if (result && options) commitTrace(editor, imageId, result, options)
       },
     },

@@ -1,16 +1,53 @@
 // SPDX-License-Identifier: Apache-2.0
 // Trace image (docs/spec/svg-editor.md, Trace image): the image's right-click menu opens the
 // dialog, which traces in a worker and inserts one group per colour.
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { writeFile } from 'node:fs/promises'
 import { expect, type Locator, type Page, test } from '@playwright/test'
-import { editor, fallbackFileApis, featureSvg, featureSvgOff, openFile, repoRoot } from './helpers'
+import { editor, fallbackFileApis, featureSvg, featureSvgOff, openFile } from './helpers'
 
 test.skip(!featureSvg, featureSvgOff)
 test.setTimeout(180_000)
 
-const logo = readFileSync(resolve(repoRoot, 'packages/trace-wasm/tests/fixtures/logo.png'))
+/** a small flat logo drawn by the page (the repository holds no test pictures), as a PNG data URL */
+async function logo(page: Page): Promise<string> {
+  await page.goto('/')
+  return page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 400
+    const c = canvas.getContext('2d')!
+    c.fillStyle = '#f4efe6'
+    c.fillRect(0, 0, 400, 400)
+    c.fillStyle = '#16284c'
+    c.beginPath()
+    c.roundRect(30, 30, 340, 340, 60)
+    c.fill()
+    c.fillStyle = '#f4efe6'
+    c.beginPath()
+    c.arc(200, 165, 95, 0, Math.PI * 2)
+    c.fill()
+    c.fillStyle = '#e8552d'
+    c.beginPath()
+    c.arc(200, 165, 65, 0, Math.PI * 2)
+    c.fill()
+    c.fillStyle = '#ffc83d'
+    c.beginPath()
+    for (const [x, y] of [
+      [200, 100],
+      [220, 150],
+      [274, 153],
+      [232, 186],
+      [246, 238],
+      [200, 209],
+      [154, 238],
+      [168, 186],
+      [126, 153],
+      [180, 150],
+    ])
+      c.lineTo(x!, y!)
+    c.fill()
+    return canvas.toDataURL('image/png')
+  })
+}
 
 /** compressed bytes the dialog may fetch: its code, strings, worker and tracer */
 const BUDGET = 260_000
@@ -51,7 +88,7 @@ test('Trace image turns the picture into one group per colour, as one undo step'
   const svg = await openDrawing(
     page,
     testInfo.outputPath('logo.svg'),
-    drawing(`data:image/png;base64,${logo.toString('base64')}`, 400, 400),
+    drawing(await logo(page), 400, 400),
   )
   const dialog = await openTrace(svg)
   await traced(dialog)
@@ -79,7 +116,7 @@ test('the trace chunk loads only when the dialog opens and stays within its size
   const svg = await openDrawing(
     page,
     testInfo.outputPath('logo.svg'),
-    drawing(`data:image/png;base64,${logo.toString('base64')}`, 400, 400),
+    drawing(await logo(page), 400, 400),
   )
   await expect(svg.locator('.artboard [data-node-id="pic"]')).toHaveCount(1)
   // its modules and chunks are named trace…: trace-dialog, trace-worker, trace.wasm
@@ -100,7 +137,7 @@ test('Trace image makes no network request', async ({ page }, testInfo) => {
   const svg = await openDrawing(
     page,
     testInfo.outputPath('logo.svg'),
-    drawing(`data:image/png;base64,${logo.toString('base64')}`, 400, 400),
+    drawing(await logo(page), 400, 400),
   )
   const origin = new URL(page.url()).origin
   const requests: string[] = []
@@ -127,7 +164,7 @@ test('a traced picture never exceeds the node warning limit without saying so', 
   const svg = await openDrawing(
     page,
     testInfo.outputPath('logo.svg'),
-    drawing(`data:image/png;base64,${logo.toString('base64')}`, 400, 400),
+    drawing(await logo(page), 400, 400),
   )
   const dialog = await openTrace(svg)
   await traced(dialog)
@@ -168,7 +205,7 @@ test('Cancel stops the worker within a second', async ({ page }, testInfo) => {
   const svg = await openDrawing(
     page,
     testInfo.outputPath('logo.svg'),
-    drawing(`data:image/png;base64,${logo.toString('base64')}`, 400, 400),
+    drawing(await logo(page), 400, 400),
   )
   const worker = page.waitForEvent('worker', (w) => /trace|worker/i.test(w.url()))
   const dialog = await openTrace(svg)

@@ -3,11 +3,9 @@
 // Trace image › Settings).
 import type { ImageKind, Rgb } from './types'
 
-export type Preset = ImageKind | 'custom'
-
 export interface TraceSettings {
-  /** the picture kind whose pre-pass runs; 'custom' keeps the illustration pre-pass */
-  preset: Preset
+  /** the picture kind whose pre-pass runs */
+  preset: ImageKind
   mode: 'color' | 'bw'
   /** 0 = automatic; 2–32 fixed */
   colors: number
@@ -52,7 +50,7 @@ export const DEFAULTS: TraceSettings = {
 }
 
 /** What each preset changes from DEFAULTS */
-export const PRESETS: Record<ImageKind, Partial<TraceSettings>> = {
+const PRESETS: Record<ImageKind, Partial<TraceSettings>> = {
   flat: { detail: 50, smoothness: 25, corners: 'auto', perfectShapes: true },
   illustration: { detail: 40, smoothness: 60 },
   photo: { detail: 30, smoothness: 70, colors: 0, perfectShapes: false },

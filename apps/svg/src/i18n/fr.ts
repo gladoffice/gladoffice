@@ -710,6 +710,7 @@ export default {
   'boolean.empty': 'Le résultat est vide : rien n’a changé.',
   'boolean.loadFailed': 'Impossible de charger l’outil de combinaison des formes. Réessayez.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-glisser',
   'shortcuts.constrainMove': 'Limiter un déplacement à un seul axe',
   'shortcuts.keys.duplicateDrag': '⌥-glisser',

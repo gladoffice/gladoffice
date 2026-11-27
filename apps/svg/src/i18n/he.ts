@@ -664,6 +664,7 @@ export default {
   'boolean.empty': 'התוצאה ריקה, ולכן דבר לא השתנה.',
   'boolean.loadFailed': 'לא ניתן היה לטעון את מנגנון שילוב הצורות. נסה שוב.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-גרירה',
   'shortcuts.constrainMove': 'הגבל תנועה לציר אחד',
   'shortcuts.keys.duplicateDrag': '⌥-גרירה',

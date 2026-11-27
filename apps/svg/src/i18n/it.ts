@@ -707,6 +707,7 @@ export default {
   'boolean.empty': 'Il risultato è vuoto, quindi non è cambiato nulla.',
   'boolean.loadFailed': 'Impossibile caricare il combinatore di forme. Riprova.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
+  'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',
   'shortcuts.keys.constrainMove': '⇧-trascina',
   'shortcuts.constrainMove': 'Vincola lo spostamento a un solo asse',
   'shortcuts.keys.duplicateDrag': '⌥-trascina',

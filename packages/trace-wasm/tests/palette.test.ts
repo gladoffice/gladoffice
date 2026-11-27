@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import { binarize, quantize } from '../src/palette'
 import { prepass } from '../src/prepass'
 import { NONE, type LabelMap, type Rgb } from '../src/types'
-import { fixture } from './png'
+import { fixture, REAL, scene } from './png'
 
 const automatic = { colors: 0, detail: 40, palette: null }
 
@@ -41,7 +41,7 @@ it('uses three automatic colours for a three-colour drawing with antialiased edg
 })
 
 it('uses four to eight automatic colours for the logo', () => {
-  const map = quantize(fixture('logo'), automatic)
+  const map = quantize(scene('logo'), automatic)
   expect(map.palette.length).toBeGreaterThanOrEqual(4)
   expect(map.palette.length).toBeLessThanOrEqual(8)
   expect(map.scale).toBe(1)
@@ -49,7 +49,8 @@ it('uses four to eight automatic colours for the logo', () => {
 })
 
 it('maps a transparent logo background to no colour', () => {
-  const logo = fixture('logo')
+  const source = scene('logo')
+  const logo = { ...source, data: source.data.slice() }
   const [r, g, b] = logo.data
   for (let p = 0; p < logo.data.length; p += 4) {
     if (logo.data[p] === r && logo.data[p + 1] === g && logo.data[p + 2] === b)
@@ -66,18 +67,21 @@ it('maps a transparent logo background to no colour', () => {
   expectUsedPalette(map)
 })
 
-it('uses twelve to twenty-four automatic colours on the photo within 1.5 seconds of CPU time', () => {
-  const photo = fixture('photo')
-  const start = process.cpuUsage()
-  const map = quantize(photo, automatic)
-  const { user, system } = process.cpuUsage(start)
-  expect(map.palette.length).toBeGreaterThanOrEqual(12)
-  expect(map.palette.length).toBeLessThanOrEqual(24)
-  expectUsedPalette(map)
-  expect((user + system) / 1000).toBeLessThan(1500)
-})
+it.skipIf(!REAL)(
+  'uses twelve to twenty-four automatic colours on the photo within 1.5 seconds of CPU time',
+  () => {
+    const photo = fixture('photo')
+    const start = process.cpuUsage()
+    const map = quantize(photo, automatic)
+    const { user, system } = process.cpuUsage(start)
+    expect(map.palette.length).toBeGreaterThanOrEqual(12)
+    expect(map.palette.length).toBeLessThanOrEqual(24)
+    expectUsedPalette(map)
+    expect((user + system) / 1000).toBeLessThan(1500)
+  },
+)
 
-it('uses exactly five colours when five are requested', () => {
+it.skipIf(!REAL)('uses exactly five colours when five are requested', () => {
   const map = quantize(fixture('photo'), { ...automatic, colors: 5 })
   expect(map.palette).toHaveLength(5)
   expectUsedPalette(map)
@@ -135,7 +139,7 @@ it('snaps nearby centres to a custom colour and keeps a far colour', () => {
   expectUsedPalette(map)
 })
 
-it('produces identical palettes and labels on repeated runs', () => {
+it.skipIf(!REAL)('produces identical palettes and labels on repeated runs', () => {
   const source = fixture('cartoon')
   const first = quantize(source, automatic)
   const second = quantize(source, automatic)
@@ -162,7 +166,7 @@ it('uses Otsu thresholding and preserves transparency in black and white mode', 
 })
 
 it('keeps paper clear and traces scan ink in black', () => {
-  const scan = prepass(fixture('scan'), 'lineart')
+  const scan = prepass(scene('scan'), 'lineart')
   const map = binarize(scan, true)
   expect(map.palette).toEqual([[0, 0, 0]])
   const coverage =

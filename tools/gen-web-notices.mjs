@@ -509,6 +509,17 @@ export function generateWebNotices({
           texts = textsAt(dirname(parent.manifest_path))
         }
       }
+      if (pkg.name === 'flo_curves' && pkg.version === '0.3.1' && !texts.length) {
+        // The 0.3.1 release (Apache-2.0 in its manifest) predates the repository's LICENSE
+        // file; the same repository's later release in the lock carries that Apache-2.0 text.
+        const later = crates.find(
+          (other) =>
+            other.name === 'flo_curves' &&
+            other.version !== '0.3.1' &&
+            other.repository?.replace(/\/$/, '') === pkg.repository?.replace(/\/$/, ''),
+        )
+        if (later) texts = textsAt(dirname(later.manifest_path))
+      }
       add(
         `Rust/WASM: ${pkg.name}@${pkg.version}`,
         ['bitcode', 'bitcode_derive'].includes(pkg.name) && pkg.version === '0.6.9'
