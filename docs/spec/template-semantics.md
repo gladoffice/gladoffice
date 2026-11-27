@@ -553,6 +553,19 @@ design.
   one `archive` page in the template's ids and fonts, with their translations in the
   template's translation languages.
 - **Import:** the validator, a render review of all, and the owner sees 10.
+  `tools/import-pages.mjs` takes the pages over (packages/templates/IMPORT.md, Page
+  deliveries): the delivered template must be the template Dot was sent plus exactly the two
+  pages, the pages' header and footer are the stored home page's bands again, and the
+  translations are merged with the existing job code; a picture's translated alt is the
+  `texts` key `<page>/<element>#alt` (Translations, Storage), and the page's `post` fields in
+  a language are `post: { "<page id>": { author, category, tags, excerpt } }` in the
+  translation file, before `source` (`applyTranslation` does not put it on the page yet).
+  Acceptance (`tools/import-pages.test.mjs`):
+  `accepts the base plus two pages`, `refuses another field, a changed original page, a
+wrong page count or roles`, `gives the new pages the stored home page’s header and footer,
+no link active`, `appends the pages and merges texts, alt texts and post fields into the
+translation`, `names a text with language the delivery left out and imports nothing of that
+template`.
 
 ### Decisions
 
