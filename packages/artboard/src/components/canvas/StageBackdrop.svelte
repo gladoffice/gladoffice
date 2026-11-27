@@ -2,7 +2,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { StageShot } from '../../stage/shot'
-  import type { StageKindModule, StageLayer } from '../../stage/kind'
+  import { PHONE_QUERY, type StageKindModule, type StageLayer } from '../../stage/kind'
   import type { Track } from '../../stage/track'
   import { loadStageKind } from '../../stage/load'
   import { stageStill } from '../../stage/still'
@@ -11,7 +11,8 @@
 
   /**
    * The continuous stage behind a page's elements (docs/spec/slides-stage.md, 2.3): the kind's
-   * still in `still` mode, its live layer at the shot's t otherwise. Loaded with `import()`
+   * still in `still` mode, its live layer at the shot's t otherwise; a kind that shows stills
+   * on phones draws the still at the nearest stop there instead (2.6). Loaded with `import()`
    * only when a host gives PageRenderer a shot; locked, it takes no pointer events.
    */
   let {
@@ -41,12 +42,16 @@
   let still = $state<string | undefined>()
   let host = $state<HTMLElement>()
   let layer: StageLayer | undefined
+  /** a kind with stills on phones, on a phone: the still at the nearest stop, no live layer */
+  let phoneStills = $state(false)
+  const stills = $derived(shot.mode === 'still' || phoneStills)
 
-  // still mode: the cached picture at t
+  // still mode (and stills on a phone): the cached picture at t (at the nearest stop)
   $effect(() => {
-    if (shot.mode !== 'still' || shot.still) return
+    if (!stills || shot.still) return
+    const at = shot.mode === 'still' ? shot : { ...shot, t: Math.round(shot.t) }
     let live = true
-    stageStill(shot, frame).then(
+    stageStill(at, frame).then(
       (src) => live && (still = src),
       () => {},
     )
@@ -67,6 +72,10 @@
       typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
     void loadStageKind(kindName).then((kind) => {
       if (!live) return
+      phoneStills =
+        !!kind.stillsOnPhone &&
+        (light || (typeof matchMedia === 'function' && matchMedia(PHONE_QUERY).matches))
+      if (phoneStills) return
       const { width: w, height: h } = untrack(() => frame)
       const t = untrack(() => track)
       layer = kind.mount(
@@ -91,6 +100,7 @@
       live = false
       layer?.destroy()
       layer = undefined
+      phoneStills = false
     }
   })
 
@@ -126,7 +136,7 @@
   style:height="{frame.height}px"
   bind:this={host}
 >
-  {#if shot.mode === 'still' && (shot.still ?? still)}
+  {#if stills && (shot.still ?? still)}
     <img class="stage-still" alt="" src={shot.still ?? still} draggable="false" />
   {/if}
 </div>
