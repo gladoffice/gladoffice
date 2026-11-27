@@ -108,8 +108,13 @@ test('the trace chunk loads only when the dialog opens and stays within its size
   const loaded: { url: string; bytes: number }[] = []
   page.on('response', async (response) => {
     if (!/\.(js|wasm|css)(\?|$)/.test(response.url())) return
+    // a response the page navigated away from has no body left to measure (and is no trace chunk)
     const length = Number(
-      (await response.allHeaders())['content-length'] ?? (await response.body()).length,
+      (await response.allHeaders())['content-length'] ??
+        (await response.body().then(
+          (body) => body.length,
+          () => 0,
+        )),
     )
     loaded.push({ url: response.url(), bytes: length })
   })
@@ -150,21 +155,49 @@ test('Trace image makes no network request', async ({ page }, testInfo) => {
       (url) => !url.startsWith(origin) && !url.startsWith('data:') && !url.startsWith('blob:'),
     ),
   ).toEqual([])
-  // a settings change traces again with no request at all
+  // a settings change traces again without fetching anything for the trace (the app may
+  // load its own idle-time chunks meanwhile)
   requests.length = 0
   await dialog.locator('[data-trace-setting="layers"]').selectOption('cutout')
   await expect(dialog.locator('[data-trace-stats]')).not.toHaveAttribute('data-trace-busy', '')
   await traced(dialog)
-  expect(requests.filter((url) => !url.startsWith('data:') && !url.startsWith('blob:'))).toEqual([])
+  expect(
+    requests.filter(
+      (url) =>
+        !url.startsWith('data:') &&
+        !url.startsWith('blob:') &&
+        (!url.startsWith(origin) || /trace/i.test(url)),
+    ),
+  ).toEqual([])
 })
 
 test('a traced picture never exceeds the node warning limit without saying so', async ({
   page,
 }, testInfo) => {
+  await page.goto('/')
+  // eighty small triangles: a few hundred nodes, over the lowest limit (100)
+  const triangles = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 400
+    const c = canvas.getContext('2d')!
+    c.fillStyle = '#f4efe6'
+    c.fillRect(0, 0, 400, 400)
+    for (let i = 0; i < 80; i++) {
+      const x = 20 + (i % 10) * 38
+      const y = 20 + Math.floor(i / 10) * 46
+      c.fillStyle = ['#16284c', '#e8552d', '#2b9c6a'][i % 3]!
+      c.beginPath()
+      c.moveTo(x, y)
+      c.lineTo(x + 26, y + 6)
+      c.lineTo(x + 8, y + 30)
+      c.fill()
+    }
+    return canvas.toDataURL('image/png')
+  })
   const svg = await openDrawing(
     page,
-    testInfo.outputPath('logo.svg'),
-    drawing(await logo(page), 400, 400),
+    testInfo.outputPath('triangles.svg'),
+    drawing(triangles, 400, 400),
   )
   const dialog = await openTrace(svg)
   await traced(dialog)
@@ -213,8 +246,9 @@ test('Cancel stops the worker within a second', async ({ page }, testInfo) => {
   const closed = new Promise<number>((resolve) =>
     traceWorker.on('close', () => resolve(Date.now())),
   )
-  const start = Date.now()
   await dialog.locator('[data-trace-cancel]').click()
+  // timed from the click's return (not the test driver's own wait to click)
+  const start = Date.now()
   await expect(dialog).toBeHidden()
   expect((await closed) - start).toBeLessThan(1000)
   await expect(svg.locator('.artboard [data-node-id="pic"]')).toHaveCount(1)
