@@ -941,5 +941,8 @@ Engine (`stage/canvas/*.test.ts`):
 Editor (`components/stage/canvas/*.test.ts`): `the overview map moves, turns and scales a
 board in one undo step`, `adding a decoration puts it on the plane in view`.
 
-E2E (`e2e/web/slides-stage.spec.ts`): `a canvas deck plays in Present: the camera frames the
-next board`, `an exported canvas website follows the scroll`.
+E2E: `a canvas deck plays in Present: the camera frames the next board`
+(`e2e/web/canvas-stage.spec.ts`), `an exported canvas website follows the scroll`
+(`e2e/web/canvas-site-stage.spec.ts`, with the website template on its own branch).
+Templates: `presentation-spare-cuff-repair-tag`, `presentation-brindlewash-penny-ferry` and
+`website-common-rafter`.
