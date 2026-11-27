@@ -286,7 +286,6 @@
   .views {
     order: 1;
     display: flex;
-    min-width: 0;
   }
 
   .views :global(.gladoffice-toolbar-overflow) {
@@ -295,9 +294,9 @@
   }
 
   /* the bar is at the window's foot: its More menu opens upwards */
-  .views :global(.gladoffice-toolbar-more-wrap > .gladoffice-menu.gladoffice-menu) {
+  .views :global(.gladoffice-menu) {
     top: auto;
-    bottom: calc(100% + 2px);
+    bottom: 100%;
   }
 
   @media (width >= 40rem) {
@@ -308,14 +307,13 @@
 
     .views {
       order: 0;
-      flex: 1 1 auto;
-      margin-left: auto;
+      flex: 1;
     }
 
     .views :global(.gladoffice-toolbar-overflow) {
-      flex: 1 1 0;
+      flex: 1;
       width: auto;
-      justify-content: flex-end;
+      justify-content: end;
     }
   }
 

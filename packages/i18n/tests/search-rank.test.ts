@@ -28,7 +28,15 @@ describe('search-rank', () => {
 
   it('tier 1: the exact name, or an exact alias', () => {
     expect(score('rotate', { name: 'Rotate' })).toBe(TIER.EXACT)
-    expect(score('tilt', { name: 'Rotate', others: ['turn', 'tilt'] })).toBe(TIER.EXACT)
+    expect(score('tilt', { name: 'Rotate', others: ['turn', 'tilt'] })).toBe(TIER.EXACT_ALIAS)
+    // an exact name before an exact alias, before any prefix
+    expect(
+      names(
+        [{ name: 'Elements', others: ['insert table'] }, { name: 'Insert table' }],
+        'insert table',
+      ),
+    ).toEqual(['Insert table', 'Elements'])
+    expect(TIER.EXACT_ALIAS).toBeGreaterThan(TIER.PREFIX)
     expect(score('ROTATE', { name: 'rotate' })).toBe(TIER.EXACT)
   })
 
@@ -45,7 +53,7 @@ describe('search-rank', () => {
   it('tier 4: every query word appears, in the name before the other texts', () => {
     expect(score('tat', { name: 'Rotate' })).toBe(TIER.ALL_IN_NAME)
     expect(score('rotate bright', { name: 'Rotate', others: ['brightness'] })).toBe(TIER.ALL_WORDS)
-    expect(score('levels', { name: 'Tonwerte', others: ['levels'] })).toBe(TIER.EXACT)
+    expect(score('levels', { name: 'Tonwerte', others: ['levels'] })).toBe(TIER.EXACT_ALIAS)
     expect(score('lev', { name: 'Tonwerte', others: ['levels'] })).toBe(TIER.ALL_WORDS)
     expect(TIER.ALL_IN_NAME).toBeGreaterThan(TIER.ALL_WORDS)
   })

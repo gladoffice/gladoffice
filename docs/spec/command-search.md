@@ -381,8 +381,8 @@ shared implementation (`packages/i18n/src/search-rank.ts`, `@gladoffice/i18n/sea
 searches); no editor sorts its own results. Matching ignores case and diacritics (Normalisation
 above), in the interface language plus the English names and aliases.
 
-1. **Exact:** the command's name, or one of its other texts (its English name, an alias), is
-   the query.
+1. **Exact:** the command's name is the query; then one whose other text (its English name,
+   an alias) is the query.
 2. **Prefix:** the name starts with the query.
 3. **Word starts:** every query word starts a word of the name, in any order.
 4. **All words:** every query word appears in the name, the English name, the aliases or the

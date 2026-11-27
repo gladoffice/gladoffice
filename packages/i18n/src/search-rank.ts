@@ -2,7 +2,7 @@
 // One simple, predictable ranking for every search over named things: command search in
 // every editor, and the template and library searches (docs/spec/command-search.md, Ranking).
 // Matching ignores case and diacritics. Tiers, best first:
-//   1. exact: the name, or one of the other texts (aliases, the English name), is the query
+//   1. exact: the name, then one of the other texts (aliases, the English name), is the query
 //   2. prefix: the name starts with the query
 //   3. word starts: every query word starts a word of the name, in any order
 //   4. all words: every query word appears in the name (before) or in the name and the other
@@ -70,7 +70,15 @@ export interface RankFields {
 }
 
 /** The tiers (higher is better); a partial match scores below 1, by the share of words. */
-export const TIER = { EXACT: 6, PREFIX: 5, WORD_STARTS: 4, ALL_IN_NAME: 3, ALL_WORDS: 2 } as const
+export const TIER = {
+  EXACT: 6,
+  /** an exact alias: still tier 1, after an exact name */
+  EXACT_ALIAS: 5.5,
+  PREFIX: 5,
+  WORD_STARTS: 4,
+  ALL_IN_NAME: 3,
+  ALL_WORDS: 2,
+} as const
 
 /**
  * How `fields` match a query (normalized, and its required `wanted` words): a TIER, a partial
@@ -80,7 +88,8 @@ export function rankScore(query: string, wanted: readonly string[], fields: Rank
   if (!query) return 0
   const { name } = fields
   const others = fields.others ?? []
-  if (name === query || others.includes(query)) return TIER.EXACT
+  if (name === query) return TIER.EXACT
+  if (others.includes(query)) return TIER.EXACT_ALIAS
   if (name.startsWith(query)) return TIER.PREFIX
   const nameWords = words(name)
   if (wanted.every((word) => nameWords.some((part) => part.startsWith(word))))
