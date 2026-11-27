@@ -11,6 +11,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ## Alpha release
 
 ### Not started
+- [ ] Release runbook, Alpha (format freeze, 2026-11-27, fix/formats-final): the Knowledge pages `formats/glad`, `formats/gladdoc` and `formats/gladmusic` (`apps/styles-site/src/knowledge/content/<lang>/formats/`) still call the formats "in preview"; at the Alpha release change the English source to "stable from the Alpha release on: changes are additive and compatible, a newer minor opens read-only" (docs/format/README.md, Status) and have the 20 other languages translated (Codex/Dot, never the coordinator)
 
 - [ ] Upload the pack `svg-library-20261126tr22-01.tar` as release tag `assets-20261126tr22` at the next push (TR22's SVG tags; pinned in packs.json, local only until then: `../tmp/tr22-delivery/packs-out/assets-20261126tr22/`, also in this machine's pack cache).
 - [ ] SVG rule 15 known exceptions (2026-11-26, fix/owner-1126): `people-bard`, `people-blacksmith`, `people-duelist`, `people-dwarf-warrior`, `people-elder-king` and `people-frost-giant` (each `-shaded-game`) keep all four material swatch ids, one material's swatch reused for another; the checker warns for them (`MATERIALS_KNOWN` in `tools/svg-assets/lib/craft.mjs`). In the next Duet or redraw round rename the reused swatch for what it holds (horn, jerkin…) or draw it in one of the others, then drop the ids from `MATERIALS_KNOWN` (docs/spec/svg-asset-library.md, Drawing rule 15).
