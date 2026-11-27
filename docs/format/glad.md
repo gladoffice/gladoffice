@@ -270,7 +270,7 @@ times its minified size).
 | `captions`    | no | a video's captions, at most 2000 cues (below) |
 | `film`        | no | a video's motion blur, grade and grain ([docs/spec/motion/film-post.md](../spec/motion/film-post.md)) |
 | `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
-| `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form`, `standardPages` (`{article?: true, lists?: true}`: the standard pages that are on; absent: both off; minor 1) |
+| `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form`, `standardPages` (`{article?: true, lists?: true}`: the standard pages that are on; absent: both off) |
 | `fonts`       | no | embedded fonts: `embed`, `subset` and `files` (Embedded fonts, below) |
 | `info`        | no | Document properties › Info: `title`, `author`, `subject`, `keywords`, `category`, `comments`, `company`, each a non-empty string ([docs/spec/document-info.md](../spec/document-info.md)) |
 | `app`         | no | GladOffice's own fields (App fields, below) |
@@ -323,7 +323,7 @@ A page file holds one page:
 | `grain`        | no | a print texture over the page |
 | `comments`     | no | review comments |
 | `autoLayout`, `responsive` | no | a website page's layout and its tablet and phone changes ([docs/spec/auto-layout.md](../spec/auto-layout.md)) |
-| `post`         | no | minor 1: a website's `article` page as a post: `{date, author?, category?, tags?, excerpt?, draft?}`; `date` is an ISO 8601 day (`2026-11-27`), `tags` a list of strings, `draft: true` leaves it out of exports ([docs/spec/template-semantics.md](../spec/template-semantics.md), Semantic websites). Content, so a plain field, not in `app` |
+| `post`         | no | a website's `article` page as a post: `{date, author?, category?, tags?, excerpt?, draft?}`; `date` is an ISO 8601 day (`2026-11-27`), `tags` a list of strings, `draft: true` leaves it out of exports ([docs/spec/template-semantics.md](../spec/template-semantics.md), Semantic websites). Content, so a plain field, not in `app` |
 | `app`          | no | GladOffice's own fields (App fields, below) |
 | `extensions`   | no | data of other programs, kept verbatim and never interpreted |
 
@@ -358,7 +358,7 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | Type         | Required besides the common fields | Main other fields |
 | ------------ | ---------------------------------- | ----------------- |
 | `text`       | (none) | `text` (`\n` between paragraphs), `paragraphs` (rich text runs; runs that do not join to `text` are dropped), `fontFamily`, `fontSize`, `fontWeight`, `color`, `align`, `lineHeight`, `letterSpacing`, `italic`, `underline`, `strike`, `verticalAlign`, `autoHeight` |
-| `image`      | (none) | `src`, `alt` (minor 1: the picture's text alternative, at most 250 characters; `""` marks a decorative picture), `cropX`, `cropY`, `cropScale`, `radius` (px or `"circle"`), `flipH`, `flipV`, `filters`, `mask`, `living` (a Living Photo) |
+| `image`      | (none) | `src`, `alt` (the picture's text alternative, at most 250 characters; `""` marks a decorative picture), `cropX`, `cropY`, `cropScale`, `radius` (px or `"circle"`), `flipH`, `flipV`, `filters`, `mask`, `living` (a Living Photo) |
 | `shape`      | (none) | `shapeId`, `fill` (a colour, `"transparent"` or a gradient), `stroke`, `strokeWidth`, `path` |
 | `line`       | (none) | `stroke`, `strokeWidth`, `strokeStyle`, `startCap`, `endCap` |
 | `group`      | `children` (a list of elements, at most 64 groups deep) | `autoLayout` |
@@ -610,7 +610,6 @@ Each JSON file exactly as GladOffice writes it (Layout, above). `document.json`:
       {"id": "c2", "end": 6800, "start": 4000, "text": "Order before nine"}
     ]
   },
-  "minor": 1,
   "extensions": {"com.example.planner": {"campaign": "spring", "approved": true}},
   "pages": [
     "scene-1",
@@ -730,22 +729,13 @@ Each JSON file exactly as GladOffice writes it (Layout, above). `document.json`:
 - The `app` objects carry what each element is for (`role`), which GladOffice uses when a
   template or a style is applied; a program that only draws the video can ignore them.
 - The captions run on the video's clock across both scenes.
-- `minor` is the format's minor version, 1 (Versions and extensions); GladOffice writes it
-  into every file.
 - `extensions` carries another program's data (here a planning tool's campaign name):
   GladOffice keeps it and writes it back unchanged.
 
 ## Versions and extensions
 
 The version is `schema`, the major version, 6, and `minor`, the minor version (absent: 0;
-GladOffice writes it only above 0). This version of the format is schema 6, minor 1. Minor 1
-added, all optional and none changing what is drawn: the image field `alt`, the page field
-`post`, the document setting `site.standardPages`, the website page roles `events`, `article`
-and `archive` (`pricing` and `blog` are retired), the text roles `tag`, `author`, `lead` and
-`legal`, and the band kinds `intro`, `posts`, `article` and `newsletter` (Semantic websites in
-[docs/spec/template-semantics.md](../spec/template-semantics.md)). A reader of minor 0 drops
-the role values it does not know and the fields it does not know, says the file was made by a
-newer GladOffice and keeps it read-only, as the rule below says. The
+GladOffice writes it only above 0). This version of the format is schema 6, minor 0. The
 rule, the same for all four GladOffice formats, is in
 [README.md](README.md) (Versions and extensions):
 
