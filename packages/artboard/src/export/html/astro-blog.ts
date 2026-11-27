@@ -18,6 +18,7 @@ import { BREAKPOINTS } from '../../layout/breakpoints'
 import { isRtlDocument } from '../../layout/direction'
 import { isPlainColor } from '../../text/runs'
 import { slugify } from './assets'
+import { BAND_PAGES, otherSchemeCss } from './astro-bands'
 
 type Files = Map<string, string | Uint8Array>
 
@@ -49,6 +50,9 @@ export interface AstroBlog {
   css: string
   /** the site's address (Website settings), for the feed's links */
   site?: string
+  /** the folder's page files of the home page's header and footer bands (`withBands`) */
+  header?: string
+  footer?: string
 }
 
 /** markdown's special characters as text */
@@ -145,6 +149,15 @@ export function astroBlog(
   strings: StandardStrings,
   lang: string,
 ): AstroBlog | undefined {
+  // the band pages (`withBands`) are no pages of the site
+  const bands = new Map<string, string>()
+  doc.pages.forEach((p, i) => {
+    if (p.id === BAND_PAGES.header || p.id === BAND_PAGES.footer) bands.set(p.id, pageFiles[i]!)
+  })
+  if (bands.size) {
+    pageFiles = pageFiles.filter((_, i) => !bands.has(doc.pages[i]!.id))
+    doc = { ...doc, pages: doc.pages.filter((p) => !bands.has(p.id)) }
+  }
   const switches = doc.site?.standardPages
   const posts = postsOf(doc)
   if (!switches?.article && !switches?.lists && !posts.length) return undefined
@@ -223,11 +236,14 @@ export function astroBlog(
       notFoundText: strings['The page you are looking for is not here.'],
       home: strings['Back to the home page'],
     },
-    css: articleCss(
-      articleLayout(styles, doc.width),
-      isPlainColor(styles.background) ? styles.background : undefined,
-    ),
+    css:
+      articleCss(
+        articleLayout(styles, doc.width),
+        isPlainColor(styles.background) ? styles.background : undefined,
+      ) + otherSchemeCss(doc, articleCss),
     ...(doc.site?.url ? { site: doc.site.url } : {}),
+    ...(bands.has(BAND_PAGES.header) ? { header: bands.get(BAND_PAGES.header)! } : {}),
+    ...(bands.has(BAND_PAGES.footer) ? { footer: bands.get(BAND_PAGES.footer)! } : {}),
   }
 }
 
@@ -408,7 +424,7 @@ const ARTICLE_LAYOUT = `---
 import Base from './Base.astro'
 import '../styles/article.css'
 import { text } from '../lib/blog'
-
+__BAND_IMPORTS__
 interface Props {
   title: string
 }
@@ -421,13 +437,11 @@ const { title } = Astro.props
 {text.lists && <link rel="alternate" type="application/rss+xml" title={text.site} href="/rss.xml">}
 </Fragment>
 <div class="standard-page">
-<header class="standard-header">
-<a href="/">{text.site}</a>
-{text.lists && <a href="/blog/">{text.blog}</a>}
-</header>
+__HEADER__
 <main class="article">
 <slot />
 </main>
+__FOOTER__
 </div>
 </Base>
 `
@@ -624,7 +638,22 @@ export function blogFiles(blog: AstroBlog): Files {
   out.set('src/lib/blog.ts', LIB)
   out.set('src/content/blog.json', `${JSON.stringify(blog.text, null, 2)}\n`)
   out.set('src/styles/article.css', blog.css)
-  out.set('src/layouts/Article.astro', ARTICLE_LAYOUT)
+  // the site's own header and footer where the home page has them, else a small header
+  out.set(
+    'src/layouts/Article.astro',
+    ARTICLE_LAYOUT.replace(
+      '__BAND_IMPORTS__',
+      (blog.header ? "import SiteHeader from '../components/SiteHeader.astro'\n" : '') +
+        (blog.footer ? "import SiteFooter from '../components/SiteFooter.astro'\n" : ''),
+    )
+      .replace(
+        '__HEADER__',
+        blog.header
+          ? '<SiteHeader />'
+          : '<header class="standard-header">\n<a href="/">{text.site}</a>\n{text.lists && <a href="/blog/">{text.blog}</a>}\n</header>',
+      )
+      .replace('__FOOTER__', blog.footer ? '<SiteFooter />' : ''),
+  )
   out.set('src/pages/blog/[slug]/index.astro', POST_PAGE)
   for (const p of blog.posts) {
     const { date, author, category, tags, excerpt } = p.post

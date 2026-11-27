@@ -43,6 +43,58 @@ const html = (el: Element | ParentNode, outer: boolean) =>
     'is:inline',
   )
 
+/** a page of the folder, parsed, its links to moved pages pointed at their new place */
+function parsed(source: string, moved: Map<string, string>): Document {
+  const doc = new DOMParser().parseFromString(trustedHtml(source), 'text/html')
+  for (const a of doc.querySelectorAll('a[href]')) {
+    const href = a.getAttribute('href')!
+    const at = href.search(/[?#]/)
+    const to = moved.get(at < 0 ? href : href.slice(0, at))
+    if (to) a.setAttribute('href', at < 0 ? to : to + href.slice(at))
+  }
+  return doc
+}
+
+/**
+ * A band page of the folder (`withBands`) as a component: its markup with its texts inline
+ * (braces as entities), its CSS imported; with `scripts` its runtime too (the header's menu),
+ * else none, so a page runs one runtime
+ */
+function bandComponent(
+  source: string,
+  name: string,
+  css: string | undefined,
+  scripts: boolean,
+  moved: Map<string, string>,
+): string {
+  const doc = parsed(source, moved)
+  const head = [...doc.head.querySelectorAll('script')]
+  if (!scripts) for (const el of doc.querySelectorAll('script')) el.remove()
+  // one colour scheme toggle: the footer's (it sits after the page)
+  if (name === 'header') doc.querySelector('.gc-scheme-row')?.remove()
+  inline(doc.body)
+  for (const el of head) inline(el)
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const t = node as Text
+    if (!t.parentElement?.closest('script, style'))
+      t.data = t.data.replace(/\{/g, '\uE000').replace(/\}/g, '\uE001')
+  }
+  const markup = [
+    ...(scripts ? head.map((el) => html(el, true)) : []),
+    html(doc.body, false).trim(),
+  ]
+    .join('\n')
+    .replace(/\uE000/g, '&#123;')
+    .replace(/\uE001/g, '&#125;')
+  return `---
+// The home page's ${name} band as the website export writes it; the generated pages show it.
+${css ? `import '../styles/${css}'\n` : ''}---
+
+${markup}
+`
+}
+
 /** one page of the folder as an `.astro` page and its texts */
 function astroPage(
   source: string,
@@ -51,13 +103,7 @@ function astroPage(
   /** page files that moved: a post to blog/<slug>/, a page whose name a route took */
   moved: Map<string, string>,
 ): { astro: string; json: string } {
-  const doc = new DOMParser().parseFromString(trustedHtml(source), 'text/html')
-  for (const a of doc.querySelectorAll('a[href]')) {
-    const href = a.getAttribute('href')!
-    const at = href.search(/[?#]/)
-    const to = moved.get(at < 0 ? href : href.slice(0, at))
-    if (to) a.setAttribute('href', at < 0 ? to : to + href.slice(at))
-  }
+  const doc = parsed(source, moved)
   const text: Record<string, string> = { title: doc.title }
   let viewport: string | null = null
   const head: string[] = []
@@ -250,8 +296,12 @@ export function astroProject(folder: Files, name: string, blog?: AstroBlog): Fil
   const moved = new Map<string, string>(blog?.posts.map((p) => [p.file, `/blog/${p.slug}/`]))
   const taken = new Set(blog ? blogRoutes(blog) : [])
   const slugOf = new Map<string, string>()
+  // the home page's header and footer bands (`withBands`) are components, not pages
+  const bands = new Map<string, [string, string, boolean]>()
+  if (blog?.header) bands.set(blog.header, ['SiteHeader', 'header', true])
+  if (blog?.footer) bands.set(blog.footer, ['SiteFooter', 'footer', false])
   for (const path of folder.keys()) {
-    if (!path.endsWith('.html') || moved.has(path)) continue
+    if (!path.endsWith('.html') || moved.has(path) || bands.has(path)) continue
     const slug = path.slice(0, -'.html'.length)
     let to = slug
     if (taken.has(slug))
@@ -261,7 +311,14 @@ export function astroProject(folder: Files, name: string, blog?: AstroBlog): Fil
   }
   for (const [path, data] of folder) {
     const css = /^(?:css\/)?([^/]+\.css)$/.exec(path)
-    if (path.endsWith('.html') && typeof data === 'string') {
+    const band = bands.get(path)
+    if (band && typeof data === 'string') {
+      const own = `${path.slice(0, -'.html'.length)}.css`
+      out.set(
+        `src/components/${band[0]}.astro`,
+        bandComponent(data, band[1], folder.has(`css/${own}`) ? own : undefined, band[2], moved),
+      )
+    } else if (path.endsWith('.html') && typeof data === 'string') {
       const slug = slugOf.get(path)
       if (!slug) continue
       const own = path.slice(0, -'.html'.length)
@@ -272,7 +329,7 @@ export function astroProject(folder: Files, name: string, blog?: AstroBlog): Fil
     else if (css && typeof data === 'string') {
       const html = path.startsWith('css/') ? `${css[1]!.slice(0, -4)}.html` : ''
       // a post's page CSS goes with its page; a renamed page's follows its name
-      if (html && folder.has(html) && !slugOf.has(html)) continue
+      if (html && folder.has(html) && !slugOf.has(html) && !bands.has(html)) continue
       if (html && slugOf.has(html)) css[1] = `${slugOf.get(html)}.css`
       out.set(`src/styles/${css[1]}`, rootUrls(data, path.startsWith('css/') ? 'css/' : ''))
       if (path === 'tokens.css' || path === 'css/site.css') styles.push(css[1]!)

@@ -119,8 +119,18 @@ Part of [editors.md](../editors.md).
         `blog/2/` … (10 a page), `category/<slug>/`, `tag/<slug>/` and `rss.xml` with List
         pages on or posts; `404.html` with Article & text pages on. A designed page whose
         file a route takes (`blog`, `category`, `tag`, `404`) is written as `<name>-page`;
-      - `src/layouts/Article.astro` (the shared Base, a small header with the site's title and
-        the blog link, the feed link) and `src/styles/article.css`, written only from
+      - `src/components/SiteHeader.astro` and `SiteFooter.astro`: the home page's header band
+        (`section: 'nav'`) and last footer band, each exported as a page of its own through
+        the same HTML export (`withBands`, `astro-bands.ts`; no second renderer) and written as
+        a component with its own CSS; the header keeps its runtime (the menu), the footer runs
+        none and keeps the colour scheme toggle. The generated pages show them around the
+        article; a home page without auto layout gives none, and the pages show a small header
+        (the site's title and the blog link). The designed pages keep their own bands;
+      - when the site has two colour schemes, the article's colours in the other one come
+        from the same article layout of the pages as that scheme draws them
+        (`otherSchemeCss`), under the export's scheme selectors (system setting or the
+        toggle's `data-theme`); a site with one scheme gets none;
+      - `src/layouts/Article.astro` (the shared Base, the header and footer, the feed link) and `src/styles/article.css`, written only from
         `articleLayout(roleStyles(doc), width)` (`articleCss`): the generated pages and the
         editor's cannot drift; `src/components/PostList.astro`, `src/lib/blog.ts` and
         `src/content/blog.json` (the generated pages' texts in the site's language,
@@ -129,7 +139,9 @@ Part of [editors.md](../editors.md).
 are Markdown in the posts collection, with their metadata as front matter`, `the list, category
 and tag pages and the feed come with List pages or posts, the 404 with Article & text pages`,
         `the article's CSS is articleLayout(roleStyles(doc)) and nothing of its own`, `a designed page
-named like a route gets "-page" and links to a post point at blog/<slug>/`.
+named like a route gets "-page" and links to a post point at blog/<slug>/`, `the generated
+pages show the home page's header and footer bands as SiteHeader and SiteFooter`, `the article
+follows the site's other colour scheme only when the site has two`.
         Acceptance (`packages/artboard/src/export/html/astro.test.ts`): `an Astro project has
 package.json with astro pinned, a static config, a layout and a page per page file`, `a page's
 texts move to its content JSON and the page reads them`, `scripts and styles stay inline files

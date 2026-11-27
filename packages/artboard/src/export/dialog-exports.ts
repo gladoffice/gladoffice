@@ -157,6 +157,11 @@ export async function astroExport(
     doc = withoutGenerated(doc)
     if (doc.pages.some((p) => p.post?.draft))
       doc = { ...doc, pages: doc.pages.filter((p) => !p.post?.draft) }
+    // the generated pages show the home page's header and footer, exported as pages of
+    // their own (astro-bands.ts)
+    const on = doc.site?.standardPages
+    if (on?.article || on?.lists || (await import('../site/posts')).postsOf(doc).length)
+      doc = (await import('./html/astro-bands')).withBands(doc)
   }
   const scheme = opts.loadScheme ? await opts.loadScheme().catch(() => null) : null
   const folder = await htmlFolder(

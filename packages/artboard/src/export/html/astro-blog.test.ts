@@ -14,6 +14,8 @@ import { articleLayout } from '../../site/article-layout'
 import { buildHtmlFiles, folderHtmlFiles, htmlPageFiles } from './bundle'
 import { articleCss, astroBlog } from './astro-blog'
 import { astroProject } from './astro'
+import { withBands } from './astro-bands'
+import type { GroupElement } from '../../types'
 
 const strings = await standardStrings('en')
 
@@ -41,6 +43,28 @@ function site(standardPages?: { article?: true; lists?: true }): ArtboardDocumen
   doc.pages[1]!.elements = [createText({ text: 'Our own blog page' })]
   if (standardPages) doc.site = { standardPages }
   return doc
+}
+
+/** a band of the home page: a column group of texts with a section kind */
+function band(id: string, section: 'nav' | 'footer', texts: string[]): GroupElement {
+  return {
+    ...createText(),
+    id,
+    type: 'group',
+    width: 1200,
+    height: 80,
+    section,
+    role: 'section',
+    layout: { width: 'fill', height: 'hug' },
+    autoLayout: {
+      direction: 'row',
+      gap: 16,
+      padding: { t: 16, r: 32, b: 16, l: 32 },
+      align: 'center',
+      justify: 'start',
+    },
+    children: texts.map((text, i) => createText({ id: `${id}-${i}`, text })),
+  } as unknown as GroupElement
 }
 
 function project(doc: ArtboardDocument) {
@@ -153,5 +177,70 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
     const pkg = JSON.parse(text(files, 'package.json'))
     expect(pkg.dependencies).toEqual({ astro: expect.any(String) })
     expect(text(files, 'README.md')).toContain('src/content/posts/')
+  })
+
+  it("the generated pages show the home page's header and footer bands as SiteHeader and SiteFooter", () => {
+    const doc = site({ lists: true })
+    const home = doc.pages[0]!
+    home.autoLayout = {
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start',
+      justify: 'start',
+    }
+    home.elements = [
+      band('nav', 'nav', ['Workbench', 'Blog']),
+      ...home.elements,
+      band('foot', 'footer', ['Made with {care}']),
+    ]
+    const { files } = project(withBands(doc))
+    const header = text(files, 'src/components/SiteHeader.astro')
+    const footer = text(files, 'src/components/SiteFooter.astro')
+    // the band as the website export writes it, its CSS from that export
+    expect(header).toContain("import '../styles/site-header.css'")
+    expect(header).toContain('data-el-id="nav-0"')
+    expect(header).toContain('class="artboard-frame"')
+    expect(files.has('src/styles/site-header.css')).toBe(true)
+    // the header keeps its runtime (the menu); the footer runs none and has braces as text
+    expect(header).toMatch(/<script [^>]*src="js\/site\.js"[^>]*is:inline/)
+    expect(footer).not.toContain('<script')
+    expect(footer).toContain('Made with &#123;care&#125;')
+    // no page of the site
+    expect(files.has('src/pages/site-header.astro')).toBe(false)
+    expect(files.has('src/content/site-footer.json')).toBe(false)
+    const layout = text(files, 'src/layouts/Article.astro')
+    expect(layout).toContain("import SiteHeader from '../components/SiteHeader.astro'")
+    expect(layout).toContain('<SiteHeader />')
+    expect(layout).toContain('<SiteFooter />')
+    expect(layout).not.toContain('standard-header')
+    // a home page without auto layout keeps the small header
+    const plain = project(withBands(site({ lists: true }))).files
+    expect(plain.has('src/components/SiteHeader.astro')).toBe(false)
+    expect(text(plain, 'src/layouts/Article.astro')).toContain('standard-header')
+  })
+
+  it("the article follows the site's other colour scheme only when the site has two", () => {
+    const one = text(project(site({ lists: true })).files, 'src/styles/article.css')
+    expect(one).not.toContain('data-theme')
+    const doc = site({ lists: true })
+    const set = (ground: string, text: string, muted: string) => ({
+      ground,
+      text,
+      primary: '#2255cc',
+      surface: ground,
+      muted,
+      accent: '#2255cc',
+      accent2: '#cc5522',
+      line: muted,
+    })
+    doc.colorScheme = {
+      light: set('#ffffff', '#111111', '#555555'),
+      dark: set('#101418', '#eeeeee', '#aaaaaa'),
+    }
+    const two = text(project(doc).files, 'src/styles/article.css')
+    expect(two).toContain('@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) ')
+    expect(two).toContain(':root:not([data-theme="light"]) .article__title{color:')
+    expect(two).toContain(':root[data-theme="dark"] .article__title{color:')
   })
 })
