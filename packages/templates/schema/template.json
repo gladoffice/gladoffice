@@ -122,7 +122,7 @@
       "description": "a deck's continuous stage, its stops keyed by page id (docs/spec/slides-stage.md, 4.1); checked whole by tools/stage-check.ts",
       "type": "object",
       "required": ["kind"],
-      "properties": { "kind": { "enum": ["strip", "model", "road", "canvas"] } }
+      "properties": { "kind": { "enum": ["strip", "model", "road", "space", "canvas"] } }
     },
     "film": {
       "description": "a video template's motion blur, grade and grain (docs/spec/motion/film-post.md)",
@@ -363,7 +363,7 @@
           "description": "a website page's continuous stage, its stops keyed by section id (docs/spec/slides-stage.md, 4.1)",
           "type": "object",
           "required": ["kind"],
-          "properties": { "kind": { "enum": ["strip", "model", "road", "canvas"] } }
+          "properties": { "kind": { "enum": ["strip", "model", "road", "space", "canvas"] } }
         },
         "comments": { "type": "array" },
         "backgroundImage": { "type": "object" },

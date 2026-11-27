@@ -20,6 +20,8 @@ export interface StageFrame {
    * content (`designPlace`, 2.5)
    */
   design?: { width: number; height: number; responsive?: boolean }
+  /** an export's addresses of the kind's built-in pictures by name (a space's body maps, 9.7) */
+  assets?: Readonly<Record<string, string>>
 }
 
 export interface StageLayer {

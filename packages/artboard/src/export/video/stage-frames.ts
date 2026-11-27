@@ -94,6 +94,13 @@ function apply(name: string, args: string[], [x, y, z]: Point): Point {
       const a = angle(args[0]!)
       return [x, y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)]
     }
+    // a space's planes (column-major, affine: their perspective is a function of its own)
+    case 'matrix3d':
+      return [
+        n[0]! * x + n[4]! * y + n[8]! * z + n[12]!,
+        n[1]! * x + n[5]! * y + n[9]! * z + n[13]!,
+        n[2]! * x + n[6]! * y + n[10]! * z + n[14]!,
+      ]
     default:
       return [x, y, z]
   }
@@ -178,14 +185,13 @@ export function stageScene(
     [from, () => sample(prev.index, prev.local)],
     [to, () => current],
   ])
-  const persp = perspectiveOf(vs)
   const out = planes(t)
     .filter((p) => pages.has(p.index))
     .sort((a, b) => a.z - b.z)
     .map((p) => ({
       ...pages.get(p.index)!(),
       plane: {
-        matrix: planeMatrix(p.transform, vs.track.width, vs.track.height, persp),
+        matrix: planeMatrix(p.transform, vs.track.width, vs.track.height),
         opacity: Math.min(1, Math.max(0, p.opacity)),
       },
     }))

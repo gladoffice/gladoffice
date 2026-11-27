@@ -368,7 +368,7 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | `media`      | `kind` (`video` or `audio`), `src` (the file, from the package), `mimeType` | `poster`, `loop`, `volume`, `music` (a library piece, its score as a `.gladmusic` file, `edited: true` when edited in GladOffice) |
 | `embed`      | `kind` (`iframe` or `snippet`), `code` (the embed code a site gives) | the rest is filled from the code |
 | `form`       | `control`, `label` | ([docs/spec/editors/website-app.md](../spec/editors/website-app.md)) |
-| `model3d`    | `src` (a GLB file, from the package), `camera` (`azimuth`, `elevation`, `distance`, `fov`, `target`) | `poster` ([docs/spec/scene3d-embed.md](../spec/scene3d-embed.md)) |
+| `model3d`    | `src` (a GLB file, from the package: a `.glad` always carries the model itself, never a library reference), `camera` (`azimuth`, `elevation`, `distance`, `fov`, `target`) | `poster` ([docs/spec/scene3d-embed.md](../spec/scene3d-embed.md)) |
 | `lightfield` | `field` with 1 to 8 `layers` | `poster` ([docs/spec/video.md](../spec/video.md), 14) |
 
 An element that misses a required field, or whose `type` is not a string, makes the whole

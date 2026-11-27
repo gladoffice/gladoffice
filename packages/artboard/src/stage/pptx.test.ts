@@ -92,5 +92,25 @@ describe('the stage in PowerPoint', () => {
       "the plane's lean|stage pptx loss",
       "the decorations' lift|stage pptx loss",
     ])
+    // a space always loses its flight, and only the rest it uses
+    expect(stagePptxLosses({ kind: 'space' })).toEqual([
+      'the camera flight between the boards|stage pptx loss',
+    ])
+    expect(
+      stagePptxLosses({
+        kind: 'space',
+        environment: { sky: 'space', stars: 0.5 },
+        objects: [
+          { id: 'e', body: 'earth', pose: { at: [0, 0, 0] }, spin: 4 },
+          { id: 'm', body: 'moon', pose: { at: [9, 0, 0] } },
+        ],
+        stops: { a: {}, b: { globe: { lat: 48.86, lon: 2.35 } } },
+      }),
+    ).toEqual([
+      'the camera flight between the boards|stage pptx loss',
+      "the 3D objects' moves|stage pptx loss",
+      'the sky, stars and clouds in motion|stage pptx loss',
+      'the flights over the globe|stage pptx loss',
+    ])
   })
 })

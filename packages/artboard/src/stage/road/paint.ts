@@ -9,7 +9,8 @@ import type { Ctx2D, MakeCanvas } from '../../lightfield/draw'
 import type { LightField } from '../../types-lightfield'
 import type { RoadStage } from '../../types-stage'
 import type { Track } from '../track'
-import { AHEAD, billboards, cameraAt, distanceFade, REST_DISTANCE, UNIT_HEIGHT } from './camera'
+import { AHEAD, billboards, distanceFade, REST_DISTANCE, UNIT_HEIGHT } from './camera'
+import { cameraAt } from './space'
 import { sceneField, sceneMs } from './scene'
 import { roadTheme } from './themes'
 
@@ -41,7 +42,8 @@ export function facesAhead(track: Track, t: number, light: boolean): number[] {
   return out
 }
 
-function drawSky(ctx: Ctx2D, stage: RoadStage, w: number, h: number) {
+/** the theme's sky under the field (destination-over) */
+export function drawSky(ctx: Ctx2D, stage: Pick<RoadStage, 'theme'>, w: number, h: number) {
   const sky = roadTheme(stage.theme).sky
   if (!sky) return
   const g = ctx.createLinearGradient(0, 0, 0, h)
@@ -52,7 +54,8 @@ function drawSky(ctx: Ctx2D, stage: RoadStage, w: number, h: number) {
   ctx.globalCompositeOperation = 'source-over'
 }
 
-function drawBand(ctx: Ctx2D, stage: RoadStage, w: number, h: number) {
+/** the theme's darker band that keeps the slide's text readable */
+export function drawBand(ctx: Ctx2D, stage: Pick<RoadStage, 'theme'>, w: number, h: number) {
   const { color, alpha } = roadTheme(stage.theme).band
   if (alpha <= 0) return
   const hex = color.replace('#', '')

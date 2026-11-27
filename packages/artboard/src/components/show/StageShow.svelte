@@ -90,7 +90,7 @@
     onlayer={(layer, kind, track) => (live = { layer, kind, track })}
   />
   {#if moving}
-    <StagePlanes {doc} {stops} {planes} kind={doc.stage!.kind} />
+    <StagePlanes {doc} {stops} {planes} />
   {/if}
 </div>
 

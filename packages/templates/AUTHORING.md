@@ -404,6 +404,15 @@ Make it look intended:
 Children use coordinates RELATIVE to the group's top-left, validated against the group's box.
 Use sparingly (repeating units like calendar cells, pricing rows).
 
+### 3D models (model3d elements, model and space stages)
+
+A template never embeds a GLB: it names a model of the 3D model library
+(`packages/model-library/catalogue.json`) as `"src": "model:<library id>"`, with the model's
+`bounds` as the library reads them. The editor fetches the model from our own origin and
+embeds it when the template opens (docs/spec/slides-stage.md, 4.1, Library models in
+templates). `scripts/validate.mjs` refuses a `data:model/…` source and a reference to an id
+the library does not have.
+
 ## Roles
 
 Every element that is content says what it is with `"role"`, and every deck, site and app

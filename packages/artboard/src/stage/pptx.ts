@@ -14,6 +14,9 @@ import { pageShot } from './shot'
 import { withStill } from './still'
 import { stageTrack } from './track'
 
+/** the PowerPoint transition each kind's move maps to (a space's flight is not mapped: a fade) */
+const TRANSITION = { strip: 'push', road: 'zoom', model: 'fade', space: 'fade' } as const
+
 /**
  * What of the stage PowerPoint does not play, for the export's notice (5): one line per kind,
  * only what this stage uses
@@ -38,6 +41,22 @@ export function stagePptxLosses(stage: Stage): MessageKey[] {
           ? ["the decorations' lift|stage pptx loss" as const]
           : []),
       ]
+    case 'space': {
+      const env = stage.environment
+      const stops = Object.values(stage.stops ?? {})
+      return [
+        'the camera flight between the boards|stage pptx loss' as const,
+        ...(stage.objects?.some((o) => o.spin || (o.poses && Object.keys(o.poses).length))
+          ? ["the 3D objects' moves|stage pptx loss" as const]
+          : []),
+        ...(env?.sky || env?.stars || env?.clouds?.length
+          ? ['the sky, stars and clouds in motion|stage pptx loss' as const]
+          : []),
+        ...(stops.some((s) => s.globe)
+          ? ['the flights over the globe|stage pptx loss' as const]
+          : []),
+      ]
+    }
     default:
       return []
   }
@@ -68,7 +87,7 @@ export async function withStagePptx(doc: ArtboardDocument): Promise<ArtboardDocu
         ...(stop && stop.index > 0
           ? {
               transition: {
-                effect: stage.kind === 'strip' ? ('push' as const) : ('zoom' as const),
+                effect: TRANSITION[stage.kind],
                 duration: stop.duration,
               },
             }

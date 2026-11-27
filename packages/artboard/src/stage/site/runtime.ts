@@ -7,7 +7,8 @@
  * transition, the slides laid out by the kind's planes, the builds held until it arrives), a
  * website page from its scroll. Our own code: no third-party animation library.
  */
-import type { Stage, StageKind } from '../../types-stage'
+import type { Stage } from '../../types-stage'
+import { stageRuntime, type StageRuntime } from '../space/needs'
 import type { StageKindModule, StageLayer } from '../kind'
 import { scrollT } from '../driver'
 import { playStageMove } from '../play'
@@ -26,6 +27,8 @@ export interface StageData {
   stills?: string[]
   /** a deck: each stop's slide fill (CSS), painted under the live layer */
   fills?: string[]
+  /** the kind's built-in pictures the export copied, by name (a space's body maps) */
+  assets?: Record<string, string>
   /** a canvas: each decoration's SVG markup, by its element id (10.4) */
   art?: Record<string, string>
 }
@@ -131,6 +134,7 @@ export function runDeck(kind: StageKindModule, data: StageData, doc: Document = 
     mode: 'show',
     reduced,
     light: lightMode(),
+    ...(data.assets ? { assets: data.assets } : {}),
   })
   const fill = fillHost(stageBox, data)
   // the live layer draws: the slides' stills and fills step aside
@@ -279,6 +283,7 @@ export function runSite(
       mode: 'show',
       reduced: false,
       light,
+      ...(data.assets ? { assets: data.assets } : {}),
       design: {
         width: data.width,
         height: data.height,
@@ -339,11 +344,11 @@ const size = (f: { width: number; height: number }) => [f.width, f.height] as co
 export function startStage(
   kind: StageKindModule,
   linked?: ScrollLinked,
-  name?: StageKind,
+  name?: StageRuntime,
   doc: Document = document,
 ): void {
   for (const { data, root } of readStageBlocks(doc)) {
-    if (name && data.stage.kind !== name) continue
+    if (name && stageRuntime(data.stage) !== name) continue
     if (data.host === 'deck') runDeck(kind, data, doc)
     else runSite(kind, data, doc, linked, root)
   }

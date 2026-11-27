@@ -41,10 +41,15 @@ export const KIND_DEFAULTS: Record<
   strip: { gap: 'width', duration: 1600, ease: 'glide' },
   model: { gap: 1, duration: 1400, ease: 'settle' },
   road: { gap: 3000, duration: 1500, ease: 'glide' },
+  space: { gap: 1, duration: 1800, ease: 'glide' },
   canvas: { gap: 1, duration: 1500, ease: 'glide' },
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+/** each track's stage, for a kind whose planes read more than the track (a space's `show`) */
+const made = new WeakMap<Track, Stage>()
+export const trackStage = (track: Track): Stage | undefined => made.get(track)
 
 /** the track of `stage` over the host's stops `refs`, in their order */
 export function stageTrack(
@@ -57,7 +62,7 @@ export function stageTrack(
   let at = 0
   const stops = refs.map(({ id }, index): TrackStop => {
     const stop = stage.stops?.[id] ?? {}
-    // a model's and a canvas's stops are their indices: they have no world distance
+    // a model's, a space's and a canvas's stops are their indices (a space measures its own path)
     const gap =
       index === 0
         ? 0
@@ -75,5 +80,13 @@ export function stageTrack(
       stop,
     }
   })
-  return { kind: stage.kind, width: frame.width, height: frame.height, stops, length: at }
+  const track: Track = {
+    kind: stage.kind,
+    width: frame.width,
+    height: frame.height,
+    stops,
+    length: at,
+  }
+  made.set(track, stage)
+  return track
 }

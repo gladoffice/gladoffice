@@ -20,12 +20,13 @@
    */
   let { narrow = false }: { narrow?: boolean } = $props()
 
-  const KINDS: StageKind[] = ['strip', 'model', 'road', 'canvas']
+  const KINDS: StageKind[] = ['strip', 'model', 'road', 'space', 'canvas']
   /** the stage a choice sets; the 3D object sets none until its model is picked (4.4) */
   const DEFAULTS: Record<StageKind, Stage | null> = {
     strip: { kind: 'strip', theme: 'meadow' },
     model: null,
     road: { kind: 'road', theme: 'neon' },
+    space: { kind: 'space', environment: { theme: 'night' } },
     canvas: { kind: 'canvas' },
   }
   /** what each kind's preview still draws */
@@ -33,6 +34,7 @@
     strip: DEFAULTS.strip!,
     model: { kind: 'model', src: '', bounds: { center: [0, 0, 0], radius: 1 } },
     road: DEFAULTS.road!,
+    space: DEFAULTS.space!,
     canvas: DEFAULTS.canvas!,
   }
   /** a canvas's preview is in flight, so it shows two boards on the plane */

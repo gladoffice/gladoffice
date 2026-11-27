@@ -5,10 +5,11 @@
  * rings, waves and dust stay still in the world, so the scenery never ends; a stage's own
  * `field` stands in the world as written and only gets the road's camera. Pure and Node-safe.
  */
-import type { FieldLayer, LightField } from '../../types-lightfield'
+import type { FieldCamera, FieldLayer, LightField } from '../../types-lightfield'
 import type { RoadStage } from '../../types-stage'
 import type { Track } from '../track'
-import { cameraAt, fieldCamera, type RoadCamera } from './camera'
+import { fieldCamera, type RoadCamera } from './camera'
+import { cameraAt } from './space'
 import { roadTheme } from './themes'
 
 /** a dust layer is drawn in this many cells along the road, each its own slot of layers */
@@ -72,7 +73,20 @@ function dustCells(layer: FieldLayer, cam: RoadCamera): FieldLayer[] {
 /** the light field the road draws at t (`light`: the light mode) */
 export function sceneField(stage: RoadStage, track: Track, t: number, light = false): LightField {
   const cam = cameraAt(track, t, stage)
-  const camera = fieldCamera(cam)
+  return themeField(stage, cam, fieldCamera(cam), light)
+}
+
+/**
+ * A theme's (or a stage's own) light field seen by `camera`, its layers riding with `cam`
+ * (the road's, or a space camera's place and distance travelled): the road and the space
+ * draw their scenery with it (docs/spec/slides-stage.md, 3.3 and 9.4)
+ */
+export function themeField(
+  stage: Pick<RoadStage, 'theme' | 'field' | 'seed'>,
+  cam: RoadCamera,
+  camera: FieldCamera,
+  light = false,
+): LightField {
   const own = stage.field
   let field: LightField
   if (own) field = { ...own, camera: { ...own.camera, ...camera } }

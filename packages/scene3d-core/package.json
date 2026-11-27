@@ -22,6 +22,7 @@
     "./embed/file": "./src/embed/file.ts",
     "./embed/clip": "./src/embed/clip.ts",
     "./am3d": "./src/am3d/index.ts",
+    "./mat4": "./src/mat4.ts",
     "./io/decoders": "./src/io/decoders.ts"
   },
   "scripts": {

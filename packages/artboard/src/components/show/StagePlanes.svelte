@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { ArtboardDocument } from '../../types'
-  import type { StageKind } from '../../types-stage'
   import type { PlaneShot } from '../../stage/kind'
   import type { StageStopRef } from '../../stage/track'
   import { pageHeight } from '../../utils/pages'
@@ -9,36 +8,26 @@
 
   /**
    * The slides' contents during a stage move (docs/spec/slides-stage.md, 2.4): each plane's
-   * page in a frame-sized box with its transform, opacity and stacking, over the stage. A road
-   * lays its billboards out in perspective (fov 42°).
+   * page in a frame-sized box with its transform, opacity and stacking, over the stage. A plane
+   * that moves in depth carries its own perspective in its transform.
    */
   let {
     doc,
     stops,
     planes,
-    kind,
   }: {
     doc: ArtboardDocument
     stops: readonly StageStopRef[]
     planes: readonly PlaneShot[]
-    kind: StageKind
   } = $props()
 
-  const perspective = $derived(
-    kind === 'road' ? doc.height / (2 * Math.tan((21 * Math.PI) / 180)) : undefined,
-  )
   const pageAt = (index: number) => {
     const id = stops[index]?.id
     return doc.pages.find((p) => p.id === id)
   }
 </script>
 
-<div
-  class="stage-planes"
-  style:width="{doc.width}px"
-  style:height="{doc.height}px"
-  style:perspective={perspective === undefined ? undefined : `${perspective}px`}
->
+<div class="stage-planes" style:width="{doc.width}px" style:height="{doc.height}px">
   {#each planes as plane (plane.index)}
     {@const page = pageAt(plane.index)}
     {#if page}
