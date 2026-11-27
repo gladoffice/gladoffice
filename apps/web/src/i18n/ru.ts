@@ -588,6 +588,7 @@ export default {
     'Установлено из пакета .deb: новые версии устанавливает средство обновления ПО вашей системы.',
   appUpdatesDebManual:
     'Установлено из пакета .deb: GladOffice сообщит о новой версии и даст ссылку для её скачивания.',
+  appUpdatesStore: 'Updated automatically by the Microsoft Store',
   appStorageClearCached: 'Очистить кэш шаблонов, шрифтов, изображений и музыки',
   appStorageClearCachedWithSize:
     'Очистить кэш шаблонов, шрифтов, изображений и музыки (около {size})',

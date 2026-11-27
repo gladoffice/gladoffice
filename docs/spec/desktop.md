@@ -181,7 +181,9 @@ comparison table:
   ("installs the next time you start GladOffice").
 - **Updates**, three choices kept by the app (`updates.json` in its config folder):
   **Check and install automatically** (the default), **Check and tell me**, **Don't
-  check**. For a `.deb` a note says that it never updates itself.
+  check**. For a `.deb` a note says that it never updates itself. For the Microsoft Store
+  package the three choices are hidden and one line says "Updated automatically by the
+  Microsoft Store" (`appUpdatesStore`).
 - **Storage**: the Install dialog's section (`StorageSection.svelte`), measured and
   cleared by the app: "Used about {size}" is everything in the app's data, local data,
   cache and config folders (`app_storage`); **Clear cached templates, fonts, pictures and
@@ -199,7 +201,7 @@ comparison table:
 
 Acceptance (`apps/web/tests/components/app-updates-dialog.test.ts`): `Updates and
 storage shows the version, the update setting and how to uninstall this package`, `a
-Store install names Windows for uninstalling`, `a
+Store install names Windows for uninstalling and the Store for updates`, `a
 .deb install names apt for uninstalling and its system updater for updates`, `the update
 setting and a check for updates go to the app, and an update found can be installed`,
 `clearing cached files asks the app and says how much it freed`. Native (`cargo test`):
@@ -394,15 +396,17 @@ to Partner Center ([Owner steps for the Microsoft Store](#owner-steps-for-the-mi
   NSIS install ([Native integration](#native-integration)).
 - **At run time** the app knows it runs from a package (`GetCurrentPackageFullName`), whatever
   bundle type the binary carries, and reports the package `store`: the Store updates it, so
-  the app never downloads or runs an installer and makes no automatic check; a check by the
-  button shows "update it with your system's software updater" (the Store is that updater),
-  and How to uninstall shows the Windows line. No new strings.
-- **Known limit**: Windows redirects new folders a packaged app makes directly under
+  the app never downloads or runs an installer and makes no automatic check. Updates and
+  storage shows "Updated automatically by the Microsoft Store" (`appUpdatesStore`) in place
+  of the three update choices (owner decision, 2026-11-27); a check by the button shows
+  "update it with your system's software updater" (the Store is that updater), and How to
+  uninstall shows the Windows line.
+- **AppData**: Windows redirects new folders a packaged app makes directly under
   `%LOCALAPPDATA%` into the package's private copy. The app's own settings and data work
-  (it reads them back through the same redirection, and uninstalling removes them), but the
-  agent bridge's manifests (`%LOCALAPPDATA%\GladOffice\run`, [agent-connector.md](agent-connector.md))
-  are then invisible to an outside agent harness unless that folder already exists, for
-  example from an NSIS install or the connector. TODO.md › Alpha tracks the fix.
+  (it reads them back through the same redirection, and uninstalling removes them). The
+  agent bridge's manifests (`%LOCALAPPDATA%\GladOffice\run`) land there too, so clients also
+  look in every package's private copy (owner decision, 2026-11-27;
+  [browser-bridge.md](browser-bridge.md), Hop B, The Microsoft Store package).
 
 ### Cross-building the Windows installer on Linux
 
