@@ -74,20 +74,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Mempertahankan seluruh isi",
-      "Dibuka di",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Mempertahankan seluruh isi", "Dibuka di", "Cocok untuk"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Ya",
-          "GladOffice",
-          "Menyimpan buku kerja di git"
-        ]
+        "cells": ["Ya", "GladOffice", "Menyimpan buku kerja di git"]
       },
       {
         "label": "XLSX",
@@ -125,9 +116,5 @@
       "a": "Tidak. Catatan yang digunakan dalam pemeriksaan hanya ditulis saat Anda menyimpan di GladOffice atau melalui perintah `gladoffice`. Hasil penggabungan suntingan manual tidak diperiksa."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

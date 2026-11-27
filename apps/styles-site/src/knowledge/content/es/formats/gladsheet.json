@@ -74,20 +74,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Conserva todo",
-      "Se abre en",
-      "Ideal para"
-    ],
+    "columns": ["Formato", "Conserva todo", "Se abre en", "Ideal para"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Sí",
-          "GladOffice",
-          "Gestionar un libro con git"
-        ]
+        "cells": ["Sí", "GladOffice", "Gestionar un libro con git"]
       },
       {
         "label": "XLSX",
@@ -125,9 +116,5 @@
       "a": "No. Las notas que se leen en la comprobación solo se escriben al guardar desde GladOffice o al usar el comando `gladoffice`. Por eso no se comprueba la fusión de cambios hechos a mano."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

@@ -74,20 +74,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Сохраняет всё",
-      "Открывается в",
-      "Применение"
-    ],
+    "columns": ["Формат", "Сохраняет всё", "Открывается в", "Применение"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Да",
-          "GladOffice",
-          "Хранение книги в git"
-        ]
+        "cells": ["Да", "GladOffice", "Хранение книги в git"]
       },
       {
         "label": "XLSX",
@@ -125,9 +116,5 @@
       "a": "Нет. Пометки для проверки записываются только при сохранении в GladOffice или командой `gladoffice`. После слияния ручные правки не проверяются."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

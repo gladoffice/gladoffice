@@ -74,20 +74,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Conserva tutto",
-      "Si apre in",
-      "Ideale per"
-    ],
+    "columns": ["Formato", "Conserva tutto", "Si apre in", "Ideale per"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Sì",
-          "GladOffice",
-          "Gestire una cartella di lavoro con git"
-        ]
+        "cells": ["Sì", "GladOffice", "Gestire una cartella di lavoro con git"]
       },
       {
         "label": "XLSX",
@@ -125,9 +116,5 @@
       "a": "No. Le note usate dal controllo vengono scritte solo salvando da GladOffice o con il comando `gladoffice`. Un’unione che riguarda modifiche manuali non viene quindi controllata."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

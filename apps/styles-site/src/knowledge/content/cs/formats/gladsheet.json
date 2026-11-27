@@ -74,28 +74,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Zachová vše",
-      "Otevře se v",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Zachová vše", "Otevře se v", "Vhodné pro"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Ano",
-          "GladOffice",
-          "Sešit spravovaný v systému git"
-        ]
+        "cells": ["Ano", "GladOffice", "Sešit spravovaný v systému git"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Ano",
-          "Excel a většina tabulkových procesorů",
-          "Sdílení sešitu k úpravám"
-        ]
+        "cells": ["Ano", "Excel a většina tabulkových procesorů", "Sdílení sešitu k úpravám"]
       },
       {
         "label": "CSV",
@@ -125,9 +112,5 @@
       "a": "Ne. Poznámky používané při kontrole vznikají pouze při uložení v GladOffice nebo příkazem `gladoffice`. Sloučení ručně provedených změn se proto nekontroluje."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

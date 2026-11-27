@@ -71,28 +71,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "รูปแบบ",
-      "เก็บข้อมูลครบถ้วน",
-      "เปิดได้ใน",
-      "เหมาะสำหรับ"
-    ],
+    "columns": ["รูปแบบ", "เก็บข้อมูลครบถ้วน", "เปิดได้ใน", "เหมาะสำหรับ"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "มี",
-          "GladOffice",
-          "เอกสารที่จัดเก็บใน git"
-        ]
+        "cells": ["มี", "GladOffice", "เอกสารที่จัดเก็บใน git"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "มี",
-          "Word และแอปเอกสารส่วนใหญ่",
-          "การแชร์เอกสารให้ผู้อื่นแก้ไข"
-        ]
+        "cells": ["มี", "Word และแอปเอกสารส่วนใหญ่", "การแชร์เอกสารให้ผู้อื่นแก้ไข"]
       },
       {
         "label": "Markdown",
@@ -114,10 +101,5 @@
       "a": "ไม่ต้อง ใช้ git ตามปกติเพื่อรวมไฟล์ `.gladdoc` ได้เลยโดยไม่ต้องติดตั้งไดรเวอร์สำหรับการรวมไฟล์"
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

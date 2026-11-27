@@ -74,20 +74,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Giữ lại mọi thứ",
-      "Mở trong",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Giữ lại mọi thứ", "Mở trong", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Có",
-          "GladOffice",
-          "Sổ tính lưu trong git"
-        ]
+        "cells": ["Có", "GladOffice", "Sổ tính lưu trong git"]
       },
       {
         "label": "XLSX",
@@ -125,9 +116,5 @@
       "a": "Không. Chỉ khi lưu bằng GladOffice hoặc lệnh `gladoffice` thì các ghi chú dùng để kiểm tra mới được ghi lại. Vì vậy, ứng dụng không kiểm tra kết quả hợp nhất của những thay đổi bạn viết trực tiếp vào tệp."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

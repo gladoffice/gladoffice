@@ -74,20 +74,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Behält alles bei",
-      "Öffnet in",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Behält alles bei", "Öffnet in", "Geeignet für"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Ja",
-          "GladOffice",
-          "Arbeitsmappen unter Versionskontrolle mit git"
-        ]
+        "cells": ["Ja", "GladOffice", "Arbeitsmappen unter Versionskontrolle mit git"]
       },
       {
         "label": "XLSX",
@@ -125,9 +116,5 @@
       "a": "Nein. Nur beim Speichern in GladOffice oder mit dem Befehl `gladoffice` entstehen die Vermerke, die für die Prüfung benötigt werden. Eine Zusammenführung von Änderungen, die Sie von Hand vorgenommen haben, wird deshalb nicht geprüft."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

@@ -74,20 +74,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Czy zachowuje wszystko?",
-      "Otwiera się w",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Czy zachowuje wszystko?", "Otwiera się w", "Zastosowanie"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Tak",
-          "GladOffice",
-          "Śledzenie skoroszytu w systemie git"
-        ]
+        "cells": ["Tak", "GladOffice", "Śledzenie skoroszytu w systemie git"]
       },
       {
         "label": "XLSX",
@@ -125,9 +116,5 @@
       "a": "Nie. Notatki używane podczas kontroli powstają tylko przy zapisie w GladOffice lub za pomocą polecenia `gladoffice`. Scalanie zmian wprowadzonych ręcznie nie podlega więc tej kontroli."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

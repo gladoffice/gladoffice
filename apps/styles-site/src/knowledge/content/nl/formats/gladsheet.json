@@ -74,20 +74,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Behoudt alles",
-      "Opent in",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Behoudt alles", "Opent in", "Geschikt voor"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Ja",
-          "GladOffice",
-          "Een werkmap in git bewaren"
-        ]
+        "cells": ["Ja", "GladOffice", "Een werkmap in git bewaren"]
       },
       {
         "label": "XLSX",
@@ -125,9 +116,5 @@
       "a": "Nee. De aantekeningen die voor de controle nodig zijn, worden alleen bij het opslaan in GladOffice of met het commando `gladoffice` geschreven. Een samenvoeging van handmatige wijzigingen wordt dus niet gecontroleerd."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

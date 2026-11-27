@@ -111,7 +111,8 @@
 >
   <div class="gladoffice-dialog-header">
     <h2 id="app-updates-title" class="gladoffice-dialog-title">{t('appUpdatesStorage')}</h2>
-    <button data-close
+    <button
+      data-close
       type="button"
       class="gladoffice-dialog-close"
       aria-label={t('close')}

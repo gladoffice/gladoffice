@@ -71,36 +71,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "是否保留全部内容",
-      "可打开的平台",
-      "适合用途"
-    ],
+    "columns": ["格式", "是否保留全部内容", "可打开的平台", "适合用途"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "支持",
-          "GladOffice",
-          "用git管理文档"
-        ]
+        "cells": ["支持", "GladOffice", "用git管理文档"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "支持",
-          "Word和大多数文档应用",
-          "共享文档供他人编辑"
-        ]
+        "cells": ["支持", "Word和大多数文档应用", "共享文档供他人编辑"]
       },
       {
         "label": "Markdown",
-        "cells": [
-          "保留文本和标题，不保留版式",
-          "任何文本编辑器",
-          "笔记和README文件"
-        ]
+        "cells": ["保留文本和标题，不保留版式", "任何文本编辑器", "笔记和README文件"]
       }
     ]
   },
@@ -114,10 +97,5 @@
       "a": "不需要。git本身就能合并`.gladdoc`文件，无需安装合并驱动程序。"
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

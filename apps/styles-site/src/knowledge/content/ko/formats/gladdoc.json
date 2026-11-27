@@ -71,28 +71,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "모든 내용 보존",
-      "열 수 있는 프로그램",
-      "적합한 용도"
-    ],
+    "columns": ["형식", "모든 내용 보존", "열 수 있는 프로그램", "적합한 용도"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "지원",
-          "GladOffice",
-          "git으로 관리하는 문서"
-        ]
+        "cells": ["지원", "GladOffice", "git으로 관리하는 문서"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "지원",
-          "Word와 대부분의 문서 앱",
-          "다른 사람이 편집할 수 있도록 문서 공유"
-        ]
+        "cells": ["지원", "Word와 대부분의 문서 앱", "다른 사람이 편집할 수 있도록 문서 공유"]
       },
       {
         "label": "Markdown",
@@ -114,10 +101,5 @@
       "a": "아니요. git의 기본 기능으로 `.gladdoc` 파일을 병합할 수 있으므로 병합 드라이버를 설치할 필요가 없습니다."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

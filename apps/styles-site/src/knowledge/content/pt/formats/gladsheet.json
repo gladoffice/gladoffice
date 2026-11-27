@@ -74,20 +74,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Preserva tudo",
-      "Abre em",
-      "Melhor para"
-    ],
+    "columns": ["Formato", "Preserva tudo", "Abre em", "Melhor para"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Sim",
-          "GladOffice",
-          "Manter uma pasta de trabalho no git"
-        ]
+        "cells": ["Sim", "GladOffice", "Manter uma pasta de trabalho no git"]
       },
       {
         "label": "XLSX",
@@ -125,9 +116,5 @@
       "a": "Não. As anotações usadas na verificação só são gravadas quando você salva pelo GladOffice ou pelo comando `gladoffice`. Por isso, a mesclagem de alterações feitas à mão não é verificada."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

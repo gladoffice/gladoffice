@@ -71,20 +71,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Conserva todo",
-      "Se abre en",
-      "Ideal para"
-    ],
+    "columns": ["Formato", "Conserva todo", "Se abre en", "Ideal para"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Sí",
-          "GladOffice",
-          "Un documento que se guarda en git"
-        ]
+        "cells": ["Sí", "GladOffice", "Un documento que se guarda en git"]
       },
       {
         "label": "DOCX",
@@ -114,10 +105,5 @@
       "a": "No. Basta con git para fusionar archivos `.gladdoc`; no hay que instalar ningún controlador de fusión."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

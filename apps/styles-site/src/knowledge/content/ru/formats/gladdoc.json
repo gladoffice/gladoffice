@@ -71,20 +71,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Формат",
-      "Сохраняет всё",
-      "Открывается в",
-      "Применение"
-    ],
+    "columns": ["Формат", "Сохраняет всё", "Открывается в", "Применение"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Да",
-          "GladOffice",
-          "Хранение документа в git"
-        ]
+        "cells": ["Да", "GladOffice", "Хранение документа в git"]
       },
       {
         "label": "DOCX",
@@ -114,10 +105,5 @@
       "a": "Нет. Сам git умеет объединять изменения в файлах `.gladdoc`. Устанавливать драйвер слияния не нужно."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

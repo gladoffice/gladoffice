@@ -71,28 +71,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formát",
-      "Zachová vše",
-      "Otevře se v",
-      "Vhodné pro"
-    ],
+    "columns": ["Formát", "Zachová vše", "Otevře se v", "Vhodné pro"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Ano",
-          "GladOffice",
-          "Dokument uchovávaný v systému git"
-        ]
+        "cells": ["Ano", "GladOffice", "Dokument uchovávaný v systému git"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "Ano",
-          "Word a většina textových procesorů",
-          "Sdílení dokumentu k úpravám"
-        ]
+        "cells": ["Ano", "Word a většina textových procesorů", "Sdílení dokumentu k úpravám"]
       },
       {
         "label": "Markdown",
@@ -114,10 +101,5 @@
       "a": "Ne. Soubory `.gladdoc` umí sloučit samotný git. Žádný ovladač pro slučování instalovat nemusíte."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

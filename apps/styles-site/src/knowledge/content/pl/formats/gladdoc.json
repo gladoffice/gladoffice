@@ -71,20 +71,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Zachowuje wszystko",
-      "Otwiera się w",
-      "Zastosowanie"
-    ],
+    "columns": ["Format", "Zachowuje wszystko", "Otwiera się w", "Zastosowanie"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Tak",
-          "GladOffice",
-          "Przechowywanie dokumentu w systemie git"
-        ]
+        "cells": ["Tak", "GladOffice", "Przechowywanie dokumentu w systemie git"]
       },
       {
         "label": "DOCX",
@@ -114,10 +105,5 @@
       "a": "Nie. Sam git potrafi scalać pliki `.gladdoc`. Nie musisz instalować sterownika scalania."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

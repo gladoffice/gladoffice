@@ -71,20 +71,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Mempertahankan seluruh isi",
-      "Dibuka di",
-      "Cocok untuk"
-    ],
+    "columns": ["Format", "Mempertahankan seluruh isi", "Dibuka di", "Cocok untuk"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Ya",
-          "GladOffice",
-          "Dokumen yang disimpan di git"
-        ]
+        "cells": ["Ya", "GladOffice", "Dokumen yang disimpan di git"]
       },
       {
         "label": "DOCX",
@@ -114,10 +105,5 @@
       "a": "Tidak. Untuk menggabungkan berkas `.gladdoc`, cukup gunakan git. Anda tidak perlu memasang driver penggabungan."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

@@ -71,20 +71,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Preserva tudo",
-      "Abre em",
-      "Melhor para"
-    ],
+    "columns": ["Formato", "Preserva tudo", "Abre em", "Melhor para"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Sim",
-          "GladOffice",
-          "Um documento mantido no git"
-        ]
+        "cells": ["Sim", "GladOffice", "Um documento mantido no git"]
       },
       {
         "label": "DOCX",
@@ -114,10 +105,5 @@
       "a": "Não. O próprio git mescla os arquivos `.gladdoc`. Não é preciso instalar um driver de mesclagem."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

@@ -71,20 +71,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Conserve tout",
-      "S’ouvre dans",
-      "Idéal pour"
-    ],
+    "columns": ["Format", "Conserve tout", "S’ouvre dans", "Idéal pour"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Oui",
-          "GladOffice",
-          "Un document suivi dans git"
-        ]
+        "cells": ["Oui", "GladOffice", "Un document suivi dans git"]
       },
       {
         "label": "DOCX",
@@ -114,10 +105,5 @@
       "a": "Non. Pour fusionner les fichiers `.gladdoc`, git n’a besoin d’aucun pilote de fusion supplémentaire."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

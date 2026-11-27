@@ -71,20 +71,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Behält alles bei",
-      "Öffnet in",
-      "Geeignet für"
-    ],
+    "columns": ["Format", "Behält alles bei", "Öffnet in", "Geeignet für"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Ja",
-          "GladOffice",
-          "Ein in git verwaltetes Dokument"
-        ]
+        "cells": ["Ja", "GladOffice", "Ein in git verwaltetes Dokument"]
       },
       {
         "label": "DOCX",
@@ -114,10 +105,5 @@
       "a": "Nein. Zum Zusammenführen von `.gladdoc`-Dateien reicht git allein. Sie müssen keinen Merge-Treiber installieren."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

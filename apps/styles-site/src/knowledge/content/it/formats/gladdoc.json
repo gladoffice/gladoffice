@@ -71,20 +71,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formato",
-      "Conserva tutto",
-      "Si apre in",
-      "Ideale per"
-    ],
+    "columns": ["Formato", "Conserva tutto", "Si apre in", "Ideale per"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Sì",
-          "GladOffice",
-          "Un documento da tenere in git"
-        ]
+        "cells": ["Sì", "GladOffice", "Un documento da tenere in git"]
       },
       {
         "label": "DOCX",
@@ -114,10 +105,5 @@
       "a": "No. Per unire i file `.gladdoc` basta git, senza installare alcun driver di unione."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

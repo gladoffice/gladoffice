@@ -111,7 +111,7 @@ type Stage = StripStage | ModelStage | RoadStage
   from a template, a template taken whole into an open document, pages copied or inserted)
   keys the stage's stops and strip items by the new ids (`rekeyStage`). Acceptance
   (`utils/take-template.test.ts`): `taking a template keeps its stage on the copied
-  sections and slides` (owner report, 2026-11-27: a website's model never turned).
+sections and slides` (owner report, 2026-11-27: a website's model never turned).
 - **Defaults per kind:**
 
   | Kind    | `gap`       | `duration` | `ease`   |
@@ -363,9 +363,9 @@ one; a model draws at device pixel ratio 1 and plays `burst` as `straight`.
     that style: `park` (flat-cut) and `toytown` (rounded-cartoon). Their ground is drawn as
     the theme's flat band and edge colours (no pixel tiles), their blocks, coins and props are
     that style's objects.
-  Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
-  open; choosing a pixel theme also sets `scale` to 6 when the stage has none, and items whose
-  own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
+    Choosing a theme copies the SVGs it draws into `assets`, so the file needs no library to
+    open; choosing a pixel theme also sets `scale` to 6 when the stage has none, and items whose
+    own asset is of another style fall back to the role's piece. Acceptance: `every theme's hero
 and world assets share one style`, `the hero picker offers only the theme's style`.
 - **Ground.** At `ground` × height, tiled with the theme's ground top and fill pieces at
   `scale` (the top row's end pieces where the ground drops). A `step` raises the ground to `h`
@@ -466,10 +466,10 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   most 8°, eased to 0 at each stop by `sin(π u)` of the move's progress, so a billboard at
   rest is never seen turned).
 - **Planes** (`roadPlanes`). At rest only the stop itself shows (`translate3d(0px, 0px,
-  0px)`, opacity 1). In flight: the stops passed fade out over `0.6 D` past their stop
+0px)`, opacity 1). In flight: the stops passed fade out over `0.6 D` past their stop
   (gone before the camera reaches their plane, `D` past it); the arriving stop fades in over
   the first 25 % of the move and, like every stop ahead, by its distance (`1 − ahead /
-  9000`); the one or two past it show only in flight (`× sin(π u)`). A turned camera turns
+9000`); the one or two past it show only in flight (`× sin(π u)`). A turned camera turns
   the planes about itself: `translateZ(D) rotateY(yaw) translateZ(−D)` before each
   plane's `translate3d`. Nearer is in front (`z = n − i`).
 - **Scenery** (`stage/road/themes.ts`, `scene.ts`). A light field (docs/spec/video.md, 14)

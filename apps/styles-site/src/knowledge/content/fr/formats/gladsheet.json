@@ -74,28 +74,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Conserve tout",
-      "S’ouvre dans",
-      "Idéal pour"
-    ],
+    "columns": ["Format", "Conserve tout", "S’ouvre dans", "Idéal pour"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "Oui",
-          "GladOffice",
-          "Suivre un classeur dans git"
-        ]
+        "cells": ["Oui", "GladOffice", "Suivre un classeur dans git"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Oui",
-          "Excel et la plupart des tableurs",
-          "Partager un classeur à modifier"
-        ]
+        "cells": ["Oui", "Excel et la plupart des tableurs", "Partager un classeur à modifier"]
       },
       {
         "label": "CSV",
@@ -125,9 +112,5 @@
       "a": "Non. Les notes nécessaires à la vérification ne sont écrites que lors d’un enregistrement dans GladOffice ou avec la commande `gladoffice`. Une fusion portant sur des modifications manuelles n’est donc pas vérifiée."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

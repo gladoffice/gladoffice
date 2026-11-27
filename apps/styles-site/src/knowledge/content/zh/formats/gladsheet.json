@@ -74,36 +74,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "格式",
-      "是否保留全部内容",
-      "可打开的平台",
-      "适合用途"
-    ],
+    "columns": ["格式", "是否保留全部内容", "可打开的平台", "适合用途"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "支持",
-          "GladOffice",
-          "用git管理工作簿"
-        ]
+        "cells": ["支持", "GladOffice", "用git管理工作簿"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "支持",
-          "Excel和大多数电子表格应用",
-          "共享工作簿供他人编辑"
-        ]
+        "cells": ["支持", "Excel和大多数电子表格应用", "共享工作簿供他人编辑"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "一张工作表中的值",
-          "任何电子表格应用或文本编辑器",
-          "在不同程序之间传递数据"
-        ]
+        "cells": ["一张工作表中的值", "任何电子表格应用或文本编辑器", "在不同程序之间传递数据"]
       }
     ]
   },
@@ -125,9 +108,5 @@
       "a": "不能。只有使用GladOffice或`gladoffice`命令保存时，才会写入供检查功能读取的记录，因此手动编辑后再合并不会触发相应检查。"
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

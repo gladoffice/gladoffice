@@ -113,7 +113,7 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   `fitLayersToEditor`, `src/size/fit-editor.ts`, loaded only for a format or file that needs it, so the
   resampler stays out of the editor's first open), with a `scaled_down` warning naming both sizes,
   instead of refusing it (acceptance: `image read and apply scale a picture over 4096 px
-  down as the app does`; test depth, 2026-11-19).
+down as the app does`; test depth, 2026-11-19).
 - A file the browser cannot decode as an image fails with the editor's own message ("This
   image cannot be opened here.", in the UI language), not the browser's English; a PNG
   without its IEND chunk or a JPEG without its end marker opens as far as it decodes and
@@ -171,7 +171,7 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
 800 %`, `a picture that fits at 100 % but not at 200 % opens at 100 %`, `fit width fills
 the width and starts a tall picture at its top`, `the status bar's zoom group reads
 keyboard shortcuts, Hand, Zoom, −, slider, +, percentage, Fit width and Fit width & height`,
-`the
+  `the
 percentage takes a typed zoom within 10–3200 %`, `the status bar shows the selection's size
 while there is one`; (`tests/view-tools.test.ts`) `the zoom keys work by key code, Ctrl+Alt+0
 fits the width and Ctrl+Alt+1 shows 100 %`, `the Zoom button's menu sets the Zoom tool's mode and a click then zooms out`.
@@ -228,7 +228,7 @@ mouse drag paints from the press point to the release point`).
   instead. Acceptance (`tests/brush-cursor.test.ts`): `the cursor is an SVG circle the
 brush's size times the zoom, its hotspot in the middle`, `the ring is a dark circle inside a
 light one`, `a circle larger than the cursor limit leaves the cursor to the outline element`,
-`a tiny brush gets a crosshair with its circle`; E2E (`e2e/web/image-editor-owner-1123.spec.ts`):
+  `a tiny brush gets a crosshair with its circle`; E2E (`e2e/web/image-editor-owner-1123.spec.ts`):
   `the brush tools' cursor is the brush outline`.
 - **Colour picker:** a click takes the colour under the pointer from the visible picture
   into the foreground colour (Tool rail, below), which the brush and the text use.
@@ -376,16 +376,16 @@ colour and size and undo brings the text back`.
   turned or flipped type layer opens as an editable text drawn where it was. A picture scaled down on opening scales its texts' sources
   with it. Acceptance (`tests/text-edit.test.ts`): `a committed text keeps its source on its
 layer`, `a click with the Text tool on a text layer reopens its text and settings`,
-`editing a text redraws its layer in one undo step that brings back the old text`, `Escape
+  `editing a text redraws its layer in one undo step that brings back the old text`, `Escape
 or an empty text leaves the text layer as it was`, `a moved text reopens where it is now`,
-`a duplicate of a text layer is a text layer`, `a pixel tool on a text layer asks to rasterize
+  `a duplicate of a text layer is a text layer`, `a pixel tool on a text layer asks to rasterize
 it`, `a filter or the Pen's Fill path on a text layer rasterizes it in the same step`, `a
 move keeps a text layer`, `a scaled, turned or flipped text stays a text layer with its
 transform`, `undo of a text's transform brings back its old source`, `a distorted text is
 rasterized in its step`, `every drawing of a text applies its transform`, `editing a
 transformed text keeps its transform and place`, `a transformed text is picked by its
 lettering`, `the box of a transformed text opens transformed`; (`tests/text-psd.test.ts`):
-`PSD round trip of runs keeps the runs and the pixels`, `a Photoshop font name gives its
+  `PSD round trip of runs keeps the runs and the pixels`, `a Photoshop font name gives its
 family and style`, `PSD round trip keeps a text's transform`, `a Photoshop type layer's turn
 becomes its text's transform`. E2E (`e2e/web/image-editor-text.spec.ts`): `a committed text
 is edited again with the Text tool and undo brings back the old text`, `a transformed text
@@ -451,7 +451,7 @@ pointer and drags it in one press`.
   (Auto-select's topmost hit) shows a faint outline of its bounds; none where no layer has a
   visible pixel, and never for a touch pointer. Acceptance (`tests/move-handles.test.ts`): `a
 drag of a handle of the layer's bounds starts the free transform, applied in one undo step`,
-`a click on a handle without a drag leaves nothing pending`, `a side scales one way, Shift keeps the proportions, Alt scales about the centre`, `just
+  `a click on a handle without a drag leaves nothing pending`, `a side scales one way, Shift keeps the proportions, Alt scales about the centre`, `just
 outside a corner a drag turns the frame about its centre, Shift in 15° steps`, `a press inside
 the bounds away from the handles still moves the layer`, `hovering outlines the layer a click
 would pick; none over empty canvas, while pressed or on touch`; E2E
@@ -472,7 +472,7 @@ hover outline follows the pointer`.
   `.bottom`, under Move, with English aliases), and their code loads with the Move tool's
   options. Acceptance (`tests/move-align.test.ts`): `the six alignments of a box to a target,
 in whole pixels`, `Align horizontal centers centres the layer on the canvas in one undo step`,
-`with a selection the layer aligns to the selection's box, which stays`, `the buttons are
+  `with a selection the layer aligns to the selection's box, which stays`, `the buttons are
 disabled with nothing to align`; E2E (`e2e/web/image-editor-move.spec.ts`): `Align horizontal
 centers centres the layer`.
   **Double-click on a text** (owner, 2026-11-24; Photoshop's and Photopea's double-click with
@@ -547,13 +547,13 @@ keys are Ctrl/⌘+T and Ctrl/⌘+Alt+Shift+T`; E2E (`e2e/web/image-editor-rotate
   pointer and the area under it shows in place as a preview (built again only when the
   offset moves, not at every redraw of the marching ants; `the Patch preview is built once
 per offset, not at every redraw`, `tests/long-actions.test.ts`; and cheaply, so a
-whole-picture selection keeps up with the pointer on a slow device: the selection's box and
-its runs of fully selected pixels are found once per selection, not per offset, and the part
-of a run whose source is inside the picture is copied as one block (its code loads with the
-Patch blend's, `src/patch.ts`, at the first drag, not at the editor's first open); `the Patch preview is the
+  whole-picture selection keeps up with the pointer on a slow device: the selection's box and
+  its runs of fully selected pixels are found once per selection, not per offset, and the part
+  of a run whose source is inside the picture is copied as one block (its code loads with the
+  Patch blend's, `src/patch.ts`, at the first drag, not at the editor's first open); `the Patch preview is the
 layer under the moved outline, clamped at the edges and faded by the selection`, `the Patch
 preview finds the selection's box and runs once per selection, not at every offset`,
-`tests/patch-preview.test.ts`); on release the selected
+  `tests/patch-preview.test.ts`); on release the selected
   area takes the texture of the source area and is blended into its surroundings at the
   edge (the difference between source and destination along the outline is spread over
   the inside by a membrane, i.e. a Poisson-style seamless clone), so colour and light
@@ -599,7 +599,7 @@ preview finds the selection's box and runs once per selection, not at every offs
   which carries the model (desktop.md, What the app carries), only "Remove an object or
   blemish with an AI model." (`aiFillHintInApp`, chosen by `filesInApp` of
   `@gladoffice/heavy-files/in-app`; acceptance `its tooltip names the first-use download in a
-  browser, none in the desktop app, which carries the model`, `tests/ai-fill-mode.test.ts`);
+browser, none in the desktop app, which carries the model`, `tests/ai-fill-mode.test.ts`);
   the strings are in the late dictionary (`src/late/`, Budgets), loaded with the options, so the
   editor's first open does not carry them). PatchMatch stays the
   default: it keeps full resolution and is better on large textured areas and small blemishes;
@@ -636,14 +636,14 @@ preview finds the selection's box and runs once per selection, not at every offs
     (`src/agent/retouch.ts`) follows the option too.
   - Acceptance (`packages/image-editor/tests/ai-fill.test.ts`): `reads a square round the
 hole with at least the margin, inside the picture`, `grows the margin with a large hole`,
-`scales a picture to the model size and back without shifting it`, `gives the model
+    `scales a picture to the model size and back without shifting it`, `gives the model
 planar RGB and a mask with 0 in the hole, grown by a pixel`, `scales the answer back with the
 picture's own alpha`, `changes only the selected pixels, mixed in by the selection value`,
-`is false with nothing selected and never runs the model`, `leaves the picture as it was when
+    `is false with nothing selected and never runs the model`, `leaves the picture as it was when
 cancelled, even if the model answers`; (`tests/ai-fill-mode.test.ts`) `is off by default, and
 the checkbox turns it on and off`, `is absent from a build without the model (the inpaint
 pack)`, `off: the fill stays PatchMatch and the model never loads`,
-`on: a fill without its own stand-in goes to the model, with progress and signal`, `on: an
+    `on: a fill without its own stand-in goes to the model, with progress and signal`, `on: an
 explicit fill (the agent, tests) is kept`; (`tests/ai-fill-worker.test.ts`) `runs on WebAssembly
 without a real GPU adapter`, `prefers WebGPU on a real adapter`, `falls back to WebAssembly when
 the GPU cannot open or run the model`, `passes on WebAssembly's failure`; (E2E, `e2e/web/image-editor-ai-fill.spec.ts`, Chromium) `AI fill
@@ -758,7 +758,7 @@ the status bar's zoom group, not on the rail (above).
   (`@gladoffice/ui/svelte/SliderField.svelte`, shell.md, Slider field; owner decision,
   2026-11-23 and 2026-11-24): a number field, its unit inside the box, with a small arrow;
   the slider shows under it while the field has the focus, as in Photoshop's Opacity. Acceptance (`tests/slider-fields.test.ts`): `every slider of the
-  options bar is a slider field`.
+options bar is a slider field`.
 - **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
   **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Content-aware
   fill, Feather with its radius), **Image** (the adjustments below, the size and turn rows,
@@ -1344,9 +1344,9 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   `src/editor/lock.ts`). A duplicate of a locked layer is unlocked, as in Photoshop. PSD
   writes and reads the lock as Photoshop's lock all (`protected`: transparency, composite
   and position). Acceptance (`tests/layer-lock.test.ts`): `a locked layer refuses a pixel
-  edit, delete, merge and opacity and says so`, `lock is one undo step and a duplicate is
-  unlocked`, `a layer in a locked group is locked`, `a locked layer refuses a brush stroke
-  on the canvas`, `PSD keeps the layer lock`.
+edit, delete, merge and opacity and says so`, `lock is one undo step and a duplicate is
+unlocked`, `a layer in a locked group is locked`, `a locked layer refuses a brush stroke
+on the canvas`, `PSD keeps the layer lock`.
 
 ### Shape layers (owner, 2026-11-23; Photoshop's and Photopea's shape layers)
 
@@ -1517,7 +1517,7 @@ Acceptance (`packages/image-editor/tests/layer-style.test.ts`):
 - `PSD keeps drop shadow, stroke, outer glow and colour overlay`
 - `layerStyle sets and removes effects through the agent, and image_read lists them`
 - E2E (`e2e/web/image-editor-layers.spec.ts`): `a stroke and a drop shadow from the layer
-  style dialog show on the canvas and undo in one step`
+style dialog show on the canvas and undo in one step`
 
 ### More selection tools
 
@@ -1604,7 +1604,7 @@ part with the same sliders):
   source's channels plus the constant's share of white; Monochrome gives every channel the red
   output's mix. PSD: a channel mixer layer.
 - **Selective colour** `{reds, yellows, greens, cyans, blues, magentas, whites, neutrals,
-  blacks, absolute}`: each range `{cyan, magenta, yellow, black}` (−100 to 100 %) changes the
+blacks, absolute}`: each range `{cyan, magenta, yellow, black}` (−100 to 100 %) changes the
   inks (1 − red, 1 − green, 1 − blue; black on all three) of the pixels in that range, by how
   much of the range each pixel is (reds: red the largest channel, by its lead over the middle
   one; yellows: blue the smallest, by the middle one's lead over it; and so on round the
@@ -1632,7 +1632,7 @@ Acceptance (`packages/image-editor/tests/adjust3.test.ts`):
 - `PSD keeps photo filter, channel mixer and selective colour layers`
 - `the new adjustments are Image menu rows and image_apply ops`
 - E2E (`e2e/web/image-editor-filters.spec.ts`): `photo filter from the Image menu previews,
-  applies and undoes`
+applies and undoes`
 
 #### Further filters (audit P10)
 
@@ -1748,14 +1748,14 @@ the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
     opens the card: it takes the options the card would start at (the ones chosen last for
     that file and type, else the defaults). No AI op takes a save option (`image_apply` and
     the CLI write PNG, PSD, TIFF, TGA and BMP at their defaults), so none is added.
-  Acceptance (`tests/save-dialogs.test.ts`): `an AI Save As JPEG takes the last quality
+    Acceptance (`tests/save-dialogs.test.ts`): `an AI Save As JPEG takes the last quality
 without the dialog`, `the save options are remembered per type and an AI save takes them`;
-  (`tests/save-options.test.ts`): `an indexed PNG reads back with at most the chosen number
+    (`tests/save-options.test.ts`): `an indexed PNG reads back with at most the chosen number
 of colors`, `fewer colors make a smaller PNG and GIF`, `dithering mixes palette colors`,
-  `GIF frame delays survive open, save and open`, `a GIF without original timing takes the
+    `GIF frame delays survive open, save and open`, `a GIF without original timing takes the
 frame delay`, `a compressed TIFF reads back identical and is smaller`, `lossless WebP is a
 VP8L stream of the picture's size`, `the save options card shows each format's options`;
-  E2E (`e2e/web/image-save-options.spec.ts`, Chromium): `Save As PNG with 64 colors writes
+    E2E (`e2e/web/image-save-options.spec.ts`, Chromium): `Save As PNG with 64 colors writes
 an indexed PNG`, `an animated GIF keeps its frame timing through Save As`, `lossless WebP
 decodes to the same pixels and a Deflate TIFF opens again`.
 - **Flat formats** (usability review, 2026-11-13): after a layered image is saved to any
@@ -1787,7 +1787,7 @@ canvas sides in one undo step`, `flipping the image mirrors every layer and the
 selection`, `rotating 180° turns every layer mask with its layer`, `the Image menu turns
 the image after applying a pending transform`; E2E (`e2e/web/image-editor-rotate.spec.ts`):
   `Image › Image rotation › Rotate 90° right makes a landscape image portrait and undo
-  brings it back`. Since 2026-11-21 the five rows and Rotate by angle… are the Image ›
+brings it back`. Since 2026-11-21 the five rows and Rotate by angle… are the Image ›
   Image rotation submenu (Menus beside File).
 - **Rotate by angle…** (Image › Image rotation, after Rotate 90° left and before the flips; owner
   decision, 2026-11-20; Photoshop's Image Rotation › Arbitrary): a small dialog beside the
@@ -1832,8 +1832,8 @@ the canvas and undo brings it back`.
   shortcut. Acceptance (`tests/turn.test.ts`): `fitting the canvas trims the transparent
 edges of every layer in one undo step`, `fitting the canvas leaves an empty or a full
 picture as it is`. **Its place** (owner decision, 2026-11-20): right under Canvas size…,
-in the group of Image size… and Canvas size…; the rotate and flip rows are the Image
-rotation submenu (Menus beside File). Acceptance (`tests/image-size.test.ts`): `the Image
+  in the group of Image size… and Canvas size…; the rotate and flip rows are the Image
+  rotation submenu (Menus beside File). Acceptance (`tests/image-size.test.ts`): `the Image
 menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and
 Recognize text…`.
 - OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
@@ -1923,7 +1923,7 @@ tweening, no per-frame layers of their own; the frame strip is the only new surf
   pointer press on the canvas, a key that runs a command, or any change of the picture; the
   canvas then shows the current frame again. Opening an animation starts playback once the
   picture is shown, unless the reader prefers reduced motion (`prefers-reduced-motion:
-  reduce`): then nothing plays until Play is pressed. Play composes every frame first
+reduce`): then nothing plays until Play is pressed. Play composes every frame first
   (busy and a painted frame first for a long animation, shell.md, Long actions).
 - **Onion skin** (editor-only, never in a saved file, an export or Apply): the previous and
   next frames, each at 30 % opacity, over the current one on the canvas while editing (not
@@ -1980,7 +1980,7 @@ tweening, no per-frame layers of their own; the frame strip is the only new surf
   available headless and `image apply` rejects them, naming `live_connect` (a live Image tab
   runs them).
   (`packages/cli/tests/image.test.ts`: `image apply answers unavailable for the frames ops: the command line
-  opens and saves no animation`.)
+opens and saves no animation`.)
 
 Acceptance (`packages/image-editor/tests/animation.test.ts`): `Make animation puts the
 top-level layers into a Frames group in one undo step`, `the canvas shows the shared layers
@@ -2314,10 +2314,10 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     `detail.preview` carries `{ path, width, height, scale }`. `--part preview` (also on
     MCP `image_read`) returns only the preview line, and MCP attaches the PNG as an image
     content block (agent-rpc.md, Images in tool results), as the app's `section:
-    "preview"` hands it to a model that reads pictures. The `selectDescription` op's note
+"preview"` hands it to a model that reads pictures. The `selectDescription` op's note
     names that section.
   - **Descriptions:** the `image_read` and `image_apply` tool descriptions, `gladoffice help
-    image` and SKILL.md name no other formats or options than these. `convert --to` lists
+image` and SKILL.md name no other formats or options than these. `convert --to` lists
     the picture routes as one phrase (`png/jpg/webp/gif/psd/tif/tga/bmp→each other`, the
     area's `brief`), and sources with the same targets share one entry.
 - **Active layer in the file** (decision, 2026-11-18, capability audit b-5): a PSD saved by
@@ -2348,14 +2348,14 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `remove background that changes nothing is rejected with that reason`
 - Retouch ops (`packages/image-editor/tests/agent-retouch.test.ts`, CLI
   `packages/cli/tests/image.test.ts`): `the retouch ops paint the same pixels as the tools
-  for the same stroke`, `clone stamp copies from the source at the first point's offset,
-  inside the selection`, `healing brush blends the copied texture into its surroundings`,
+for the same stroke`, `clone stamp copies from the source at the first point's offset,
+inside the selection`, `healing brush blends the copied texture into its surroundings`,
   `spot heal fills the stroke from the pixels round it without a worker`, `dodge, burn, blur
-  brush and sharpen brush change only the pixels under the path`, `a retouch op rejects a
-  path outside the picture and a layer without pixels`, `the retouch ops are one group of the
-  guide with their fields`; CLI: `image apply heals a spot and clones in a PNG on disk`;
+brush and sharpen brush change only the pixels under the path`, `a retouch op rejects a
+path outside the picture and a layer without pixels`, `the retouch ops are one group of the
+guide with their fields`; CLI: `image apply heals a spot and clones in a PNG on disk`;
   E2E (`e2e/web/image-editor-agent.spec.ts`): `the assistant clones and dodges a picture
-  as undoable steps`
+as undoable steps`
 - `the agent surface stays out of the image editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the image tools only for an Image tab and only with a provider` (`apps/web/tests`)
 - `move and transform shift, scale and rotate the pixels of a layer through the agent`
@@ -2367,14 +2367,14 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
   `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`,
   `image apply answers unavailable for the frames ops: the command line opens and saves no animation`
 - CLI (2026-11-18, `packages/cli/tests/image-formats.test.ts`): `image apply writes a
-  palette PNG with --colors and --dither`, `image apply writes a lossless WebP without a
-  browser`, `image apply writes a GIF and reads a still GIF back`, `a flag the target
-  format does not take is refused`, `an empty batch with --out converts and without --out is
-  refused`, `image read writes a preview PNG and reports its path`, `image_read part
-  preview attaches the PNG over MCP`, `JPEG and WebP are refused with unavailable and a next
-  step when no browser is found`, `convert routes pictures between formats`; with a local
+palette PNG with --colors and --dither`, `image apply writes a lossless WebP without a
+browser`, `image apply writes a GIF and reads a still GIF back`, `a flag the target
+format does not take is refused`, `an empty batch with --out converts and without --out is
+refused`, `image read writes a preview PNG and reports its path`, `image_read part
+preview attaches the PNG over MCP`, `JPEG and WebP are refused with unavailable and a next
+step when no browser is found`, `convert routes pictures between formats`; with a local
   browser: `image apply reads a WebP and writes a JPEG with --quality`, `image apply reads a
-  JPEG and writes a lossy WebP`
+JPEG and writes a lossy WebP`
 - E2E (`e2e/web/image-editor-agent.spec.ts`, with the test provider the other agent E2E
   use): `the assistant applies levels and a crop to a picture as undoable steps`
 

@@ -74,28 +74,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "すべての内容の保持",
-      "開けるソフト",
-      "適した用途"
-    ],
+    "columns": ["形式", "すべての内容の保持", "開けるソフト", "適した用途"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "あり",
-          "GladOffice",
-          "gitでのブック管理"
-        ]
+        "cells": ["あり", "GladOffice", "gitでのブック管理"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "あり",
-          "Excelとほとんどの表計算アプリ",
-          "ブックを共有して編集"
-        ]
+        "cells": ["あり", "Excelとほとんどの表計算アプリ", "ブックを共有して編集"]
       },
       {
         "label": "CSV",
@@ -125,9 +112,5 @@
       "a": "いいえ。検査に使う記録を書き込むのは、GladOfficeまたは`gladoffice`コマンドで保存したときだけです。手作業で編集した内容をマージしても検査されません。"
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

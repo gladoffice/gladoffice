@@ -71,20 +71,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Formaat",
-      "Behoudt alles",
-      "Opent in",
-      "Geschikt voor"
-    ],
+    "columns": ["Formaat", "Behoudt alles", "Opent in", "Geschikt voor"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Ja",
-          "GladOffice",
-          "Een document bijhouden in git"
-        ]
+        "cells": ["Ja", "GladOffice", "Een document bijhouden in git"]
       },
       {
         "label": "DOCX",
@@ -114,10 +105,5 @@
       "a": "Nee. Met git kun je `.gladdoc`-bestanden samenvoegen zonder een merge-driver te installeren."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

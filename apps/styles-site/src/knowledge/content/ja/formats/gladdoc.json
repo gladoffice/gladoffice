@@ -71,28 +71,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "形式",
-      "すべての内容の保持",
-      "開けるソフト",
-      "適した用途"
-    ],
+    "columns": ["形式", "すべての内容の保持", "開けるソフト", "適した用途"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "あり",
-          "GladOffice",
-          "gitでの文書管理"
-        ]
+        "cells": ["あり", "GladOffice", "gitでの文書管理"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "あり",
-          "Wordやほとんどの文書アプリ",
-          "編集用に文書を共有"
-        ]
+        "cells": ["あり", "Wordやほとんどの文書アプリ", "編集用に文書を共有"]
       },
       {
         "label": "Markdown",
@@ -114,10 +101,5 @@
       "a": "いいえ。gitの標準機能で`.gladdoc`ファイルをマージできるので、マージドライバーをインストールする必要はありません。"
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

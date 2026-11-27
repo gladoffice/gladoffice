@@ -74,28 +74,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "형식",
-      "모든 내용 보존",
-      "열 수 있는 프로그램",
-      "적합한 용도"
-    ],
+    "columns": ["형식", "모든 내용 보존", "열 수 있는 프로그램", "적합한 용도"],
     "rows": [
       {
         "label": "GLADSHEET",
-        "cells": [
-          "지원",
-          "GladOffice",
-          "git으로 통합 문서 관리"
-        ]
+        "cells": ["지원", "GladOffice", "git으로 통합 문서 관리"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "지원",
-          "Excel 및 대부분의 스프레드시트 앱",
-          "통합 문서를 공유해 편집하기"
-        ]
+        "cells": ["지원", "Excel 및 대부분의 스프레드시트 앱", "통합 문서를 공유해 편집하기"]
       },
       {
         "label": "CSV",
@@ -125,9 +112,5 @@
       "a": "아니요. 검사에 필요한 기록은 GladOffice에서 저장하거나 `gladoffice` 명령으로 저장할 때만 남습니다. 따라서 직접 편집한 내용을 병합한 경우에는 검사하지 않습니다."
     }
   ],
-  "related": [
-    "formats/xlsx",
-    "formats/gladdoc",
-    "formats/csv"
-  ]
+  "related": ["formats/xlsx", "formats/gladdoc", "formats/csv"]
 }

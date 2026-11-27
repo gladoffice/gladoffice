@@ -71,28 +71,15 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Mengekalkan semua kandungan",
-      "Boleh dibuka dalam",
-      "Sesuai untuk"
-    ],
+    "columns": ["Format", "Mengekalkan semua kandungan", "Boleh dibuka dalam", "Sesuai untuk"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Ya",
-          "GladOffice",
-          "Dokumen yang disimpan dalam git"
-        ]
+        "cells": ["Ya", "GladOffice", "Dokumen yang disimpan dalam git"]
       },
       {
         "label": "DOCX",
-        "cells": [
-          "Ya",
-          "Word dan kebanyakan aplikasi dokumen",
-          "Berkongsi dokumen untuk disunting"
-        ]
+        "cells": ["Ya", "Word dan kebanyakan aplikasi dokumen", "Berkongsi dokumen untuk disunting"]
       },
       {
         "label": "Markdown",
@@ -114,10 +101,5 @@
       "a": "Tidak. Anda boleh menggabungkan fail `.gladdoc` dengan git sahaja tanpa memasang pemacu penggabungan."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }

@@ -71,20 +71,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Định dạng",
-      "Giữ lại mọi thứ",
-      "Mở trong",
-      "Phù hợp nhất cho"
-    ],
+    "columns": ["Định dạng", "Giữ lại mọi thứ", "Mở trong", "Phù hợp nhất cho"],
     "rows": [
       {
         "label": "GLADDOC",
-        "cells": [
-          "Có",
-          "GladOffice",
-          "Tài liệu lưu trong git"
-        ]
+        "cells": ["Có", "GladOffice", "Tài liệu lưu trong git"]
       },
       {
         "label": "DOCX",
@@ -114,10 +105,5 @@
       "a": "Không. Bản thân git đã có thể hợp nhất các tệp `.gladdoc`; bạn không cần cài thêm trình điều khiển hợp nhất."
     }
   ],
-  "related": [
-    "formats/docx",
-    "formats/glad",
-    "formats/md",
-    "formats/gladsheet"
-  ]
+  "related": ["formats/docx", "formats/glad", "formats/md", "formats/gladsheet"]
 }
