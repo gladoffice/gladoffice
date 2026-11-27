@@ -130,10 +130,6 @@ export function planeMatrix(transform: string, w: number, h: number, perspective
   return [(x1 - x0) / w, (y1 - y0) / w, (x2 - x0) / h, (y2 - y0) / h, x0, y0]
 }
 
-/** the perspective a kind lays its planes out in (StagePlanes: a road's fov 42°) */
-const perspectiveOf = (vs: VideoStage) =>
-  vs.stage.kind === 'road' ? vs.track.height / (2 * Math.tan(21 * RAD)) : undefined
-
 /** the moment `videoAt` gives, as far as the stage needs it */
 interface StageMoment {
   current: number
@@ -167,14 +163,13 @@ export function stageScene(
     [from, () => sample(prev.index, prev.local)],
     [to, () => current],
   ])
-  const persp = perspectiveOf(vs)
   const out = planes(t)
     .filter((p) => pages.has(p.index))
     .sort((a, b) => a.z - b.z)
     .map((p) => ({
       ...pages.get(p.index)!(),
       plane: {
-        matrix: planeMatrix(p.transform, vs.track.width, vs.track.height, persp),
+        matrix: planeMatrix(p.transform, vs.track.width, vs.track.height),
         opacity: Math.min(1, Math.max(0, p.opacity)),
       },
     }))
@@ -190,4 +185,3 @@ export function stageScene(
   }
   return out
 }
-

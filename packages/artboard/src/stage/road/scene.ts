@@ -8,7 +8,8 @@
 import type { FieldCamera, FieldLayer, LightField } from '../../types-lightfield'
 import type { RoadStage } from '../../types-stage'
 import type { Track } from '../track'
-import { cameraAt, fieldCamera, type RoadCamera } from './camera'
+import { fieldCamera, type RoadCamera } from './camera'
+import { cameraAt } from './space'
 import { roadTheme } from './themes'
 
 /** a dust layer is drawn in this many cells along the road, each its own slot of layers */

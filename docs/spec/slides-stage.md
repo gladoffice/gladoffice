@@ -462,13 +462,15 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   tangents, so its slope is continuous through the stops), turning to follow it (yaw at
   most 8°, eased to 0 at each stop by `sin(π u)` of the move's progress, so a billboard at
   rest is never seen turned).
-- **Planes** (`roadPlanes`). At rest only the stop itself shows (`translate3d(0px, 0px,
-0px)`, opacity 1). In flight: the stops passed fade out over `0.6 D` past their stop
-  (gone before the camera reaches their plane, `D` past it); the arriving stop fades in over
-  the first 25 % of the move and, like every stop ahead, by its distance (`1 − ahead /
-9000`); the one or two past it show only in flight (`× sin(π u)`). A turned camera turns
-  the planes about itself: `translateZ(D) rotateY(yaw) translateZ(−D)` before each
-  plane's `translate3d`. Nearer is in front (`z = n − i`).
+- **Planes** (`roadPlanes`, `stage/road/space.ts`: the space engine's planes, 9.3 and 9.8).
+  At rest only the stop itself shows (no transform, opacity 1). In flight: the stops passed
+  fade out over `0.6 D` past their stop (gone before the camera reaches their plane, `D` past
+  it); the arriving stop fades in over the first 25 % of the move and, like every stop ahead,
+  by its distance (`1 − ahead / 9000`); the one or two past it show only in flight
+  (`× sin(π u)`) (`billboardShot`, the space's `show: 'ahead'`). Each plane carries the
+  camera's perspective in its transform (`perspective(D) matrix3d(…)`), so a turned camera
+  turns the planes about itself and an exported deck lays them out in depth too. Nearer is in
+  front.
 - **Scenery** (`stage/road/themes.ts`, `scene.ts`). A light field (docs/spec/video.md, 14)
   whose camera is the road's (`fieldCamera`: at the camera, looking `D` ahead along its yaw,
   fov 42°): themes are recipes of its `grid` and `tunnel` forms, dust and glows (`neon`: a
@@ -994,15 +996,27 @@ As for the other kinds (5, 6), with these specifics:
 ### 9.8 Road and model through the space engine
 
 After 9.1–9.7: `stage/space/from-road.ts` and `from-model.ts` map a road or model stage to a
-space at load (pure; the file stays a road or model): a road's billboards become boards at
-`z = −at[i]`, `x = bend × width` with `show: 'ahead'`, `follow: 8`, the path's length the
-road's gaps, its `theme`/`field` the environment; a model's object becomes one object posed
-per stop in the frame's coordinates (its `ModelPose` read through `stage/model/pose.ts`) with a
-fixed camera and `show: 'fade'`. The road and model kinds then mount the space layer, and
-their own drawing code is deleted. Their look stays: the six road and model templates' frames
-(at rest and at quarter, half and three quarters of each move) are compared before and after
-with the visual-diff harness, and their runtimes stay within their budgets (`stage-road.js` ≤
-40 KiB, `stage-model.js` ≤ 200 KiB). Their PowerPoint export keeps its mapping.
+space at load (pure; the file stays a road or model).
+
+- **The road** (done): its billboards become boards at `z = −at[i]`, `x = bend × width`
+  with `show: 'ahead'` (the road's billboard rule), `follow: 8`, the stops' places along the
+  way the road's own `at` (`rememberSpace(track, stage, at)`), its `theme`/`field` the
+  environment. The road's camera (`cameraAt`) and planes (`roadPlanes`) are the space's
+  (`stage/road/space.ts`); the road's own path and planes code is deleted. The road keeps its
+  own picture of the scenery, sky, band and edit-mode billboards on the road's surface
+  (`road/paint.ts`, which the space's light field shares), so its look is unchanged; the
+  planes of an exported or presented road now carry their perspective themselves (the show's
+  and the video's container perspective is gone). Checked before the switch: at every t the
+  space's planes project each plane's corners where the road's did and the scenery's camera
+  is the road's (commit f855cbd08e).
+- **The model** (next): its object becomes one object posed per stop in the frame's
+  coordinates (its `ModelPose` read through `stage/model/pose.ts`) with a fixed camera and
+  `show: 'fade'`.
+
+Their look stays: the six road and model templates' frames (at rest and at quarter, half and
+three quarters of each move) are compared before and after with the visual-diff harness,
+and their runtimes stay within their budgets (`stage-road.js` ≤ 40 KiB, `stage-model.js` ≤
+200 KiB). Their PowerPoint export keeps its mapping.
 
 ### 9.9 Acceptance
 
