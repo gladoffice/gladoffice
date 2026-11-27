@@ -561,6 +561,10 @@
     'Helvetica Neue',
     sans-serif;
 }
+/* both searches' fields take their form's type, also inside the template strip, whose
+   artboard reset (weightless since 2026-11-26) would otherwise set its own */
+.template-search input,
+.template-search button,
 .music-search input,
 .music-search button {
   font: inherit;
