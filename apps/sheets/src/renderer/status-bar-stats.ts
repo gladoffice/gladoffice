@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Excel-style status bar statistics preferences: which of the six aggregates
  * the footer shows. Univer's IStatusBarService has no visibility filter, so

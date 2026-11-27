@@ -1108,7 +1108,7 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-ops.test.ts › goal_seek solves the input cell through the dialog solver and undoes with the run"
+        "apps/sheets/tests/shared-agent-ops.test.ts › goalSeek solves the input cell through the dialog solver and undoes with the run"
       ],
       "status": "covered"
     },
@@ -1136,7 +1136,7 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-ops.test.ts › insert_cells shifts the neighbours right on the op sheet",
+        "apps/sheets/tests/shared-agent-ops.test.ts › insertCells shifts the neighbours right on the op sheet",
         "e2e/web/sheets-agent-ops.spec.ts › editor operations an AI run applies survive Save As and reopening"
       ],
       "status": "covered"
@@ -1192,7 +1192,7 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-ops.test.ts › protect_workbook records the structure lock for the save and undoes with the run",
+        "apps/sheets/tests/shared-agent-ops.test.ts › protectWorkbook records the structure lock for the save and undoes with the run",
         "e2e/web/sheets-agent-ops.spec.ts › editor operations an AI run applies survive Save As and reopening"
       ],
       "status": "covered"
@@ -1223,7 +1223,7 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/shared-agent-ops.test.ts › set_allow_edit_ranges replaces the sheet ranges the save writes",
+        "apps/sheets/tests/shared-agent-ops.test.ts › setAllowEditRanges replaces the sheet ranges the save writes",
         "e2e/web/sheets-agent-ops.spec.ts › editor operations an AI run applies survive Save As and reopening"
       ],
       "status": "covered"

@@ -112,10 +112,8 @@ export class SceneOpError extends Error {
 export interface SceneDocOptions {
   /** builds recipe nodes; by default `buildRecipe` of `./recipe`, loaded on first use */
   buildRecipe?: RecipeBuilder
-  /** `open`: a renderer for the file's KTX2 textures (`./io`'s `loadModel`) */
-  renderer?: LoadOptions['renderer']
-  /** `open`: the scene's extras can be read, but the first Save must make a copy. */
-  onNewerMinor?(version: { schema: number; minor: number }): void
+  renderer?: LoadOptions['renderer'] // `open`: KTX2 textures' renderer (`./io` loadModel)
+  onNewerMinor?(version: { schema: number; minor: number }): void // `open`: first Save copies
 }
 
 interface Undo {

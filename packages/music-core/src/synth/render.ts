@@ -6,7 +6,8 @@
  * a full render.
  */
 import { arrange, secondsAt, secondsFor, type Arrangement } from '../arrange'
-import { DRUM_PRESETS, effectiveParams, playedTrack, type MusicDoc, type Track } from '../model'
+import { DRUM_PRESETS, effectiveParams, type MusicDoc, type Track } from '../model'
+import { playedTrack } from '../played-track'
 import { renderVoice, voiceSeconds } from './instruments'
 import { voiceOf } from './instruments/index'
 import { applyMaster, compressorFor } from './master'

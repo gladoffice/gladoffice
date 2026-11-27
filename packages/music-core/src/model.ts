@@ -362,8 +362,7 @@ export interface MusicDoc {
   format: 'gladmusic'
   /** the file format's version (docs/spec/music/format-ops.md, File format) */
   schema: 2
-  /** the synth version it was made for (absent: 1; docs/format/gladmusic.md, `synth`) */
-  synth?: number
+  synth?: number // the synth version it was made for (absent: 1; docs/format/gladmusic.md)
   meta: { title: string; composer?: string; source?: ScoreSource }
   global: Global
   seed: number
@@ -792,25 +791,15 @@ export function paramSpecs(preset: InstrumentPreset): Record<string, ParamSpec> 
   return (PRESETS[preset] ?? PRESETS.piano).params as Record<string, ParamSpec>
 }
 
-/**
- * The track as it plays: a preset this version does not know (a newer GladOffice's, kept in
- * the file with its parameters: docs/format/README.md, Names from a growing list) plays as
- * the piano with its own defaults.
- */
-export function playedTrack<T extends Pick<Track, 'instrument'>>(track: T): T {
-  return track.instrument.preset in PRESETS
-    ? track
-    : { ...track, instrument: { preset: 'piano', params: {} } }
-}
-
 export function defaultParams(preset: InstrumentPreset): Record<string, number> {
   return Object.fromEntries(Object.entries(paramSpecs(preset)).map(([k, s]) => [k, s.default]))
 }
 
 /** The preset's parameters with defaults for any the track leaves out. */
 export function effectiveParams(track: Pick<Track, 'instrument'>): Record<string, number> {
-  const { instrument } = playedTrack(track)
-  return { ...defaultParams(instrument.preset), ...instrument.params }
+  // an unknown preset plays as the piano with its defaults (played-track.ts)
+  const { preset, params } = track.instrument
+  return { ...defaultParams(preset), ...(preset in PRESETS ? params : {}) }
 }
 
 export const REVERB_RANGES = {

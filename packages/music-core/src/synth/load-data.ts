@@ -3,7 +3,8 @@
  * Loading the data files a score needs (docs/spec/music.md, Realism), for the editor's
  * Worker and for Node: every preset a track uses lists its files (`Voice.data`).
  */
-import { playedTrack, type MusicDoc } from '../model'
+import type { MusicDoc } from '../model'
+import { playedTrack } from '../played-track'
 import { loadData } from './data'
 import { CLASSIC_KEYS } from './instruments'
 import type { Voice } from './instruments/voice'

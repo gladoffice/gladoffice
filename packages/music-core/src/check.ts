@@ -12,7 +12,6 @@ import {
   TICKS_PER_QUARTER,
   effectiveParams,
   paramSpecs,
-  playedTrack,
   sectionContexts,
   timeVoice,
   voiceEvents,
@@ -24,6 +23,7 @@ import {
   type VoiceNo,
   type NoteEvent,
 } from './model'
+import { playedTrack } from './played-track'
 import { parseChord, parseKey } from './theory'
 
 export type IssueCode =
