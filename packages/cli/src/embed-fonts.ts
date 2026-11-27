@@ -23,7 +23,7 @@ export function embedFontsFlag(args: ParsedArgs): FontEmbedSetting | undefined {
   const value = args.flags['embed-fonts']
   if (value === undefined) return undefined
   if (value === true || value.trim().toLowerCase() === 'all')
-    return { embed: true, scope: 'glyphs', families: null }
+    return { embed: true, scope: 'characters', families: null }
   const families = [...new Set(value.split(',').map((family) => family.trim()))].filter(Boolean)
   if (!families.length)
     throw new CliError(
@@ -32,5 +32,5 @@ export function embedFontsFlag(args: ParsedArgs): FontEmbedSetting | undefined {
       undefined,
       { reason: 'invalid_argument' },
     )
-  return { embed: true, scope: 'glyphs', families }
+  return { embed: true, scope: 'characters', families }
 }

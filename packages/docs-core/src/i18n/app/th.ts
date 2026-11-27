@@ -569,7 +569,7 @@ export const th = {
   appFontEmbedScope: 'How much of each font',
   appFontEmbedScopeFont: 'Whole font',
   appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeGlyphs: 'Used characters',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'ข้อมูล',
   appDocInfoTitle: 'ชื่อเรื่อง',
   appDocInfoAuthor: 'ผู้เขียน',

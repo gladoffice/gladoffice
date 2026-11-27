@@ -576,7 +576,7 @@ export const hi = {
   appFontEmbedScope: 'How much of each font',
   appFontEmbedScopeFont: 'Whole font',
   appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeGlyphs: 'Used characters',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'जानकारी',
   appDocInfoTitle: 'शीर्षक',
   appDocInfoAuthor: 'लेखक',

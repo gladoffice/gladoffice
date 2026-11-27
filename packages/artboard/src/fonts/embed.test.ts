@@ -58,7 +58,7 @@ describe('font embedding', { timeout: 30_000 }, () => {
       fontData('Locked Sans', 'Regular', 'CarlitoGO', withFsType(carlito, 0x0002)),
     ])
     const doc = design(['Device Sans', 'Hello'], ['Locked Sans', 'Hi'], ['sans-serif', 'x'])
-    const embedded = await collectFonts(doc.pages, 'glyphs')
+    const embedded = await collectFonts(doc.pages, 'characters')
     // the restricted face stays out and is named; a generic family never is
     expect(embedded.missing).toEqual(['Locked Sans'])
     expect(embedded.fonts.map((f) => [f.family, f.path, f.mime])).toEqual([
@@ -88,7 +88,7 @@ describe('font embedding', { timeout: 30_000 }, () => {
     const chinese = '你好，世界。文档字体嵌入'
     const doc = design(['Outfit', latin], ['Noto Sans SC', chinese], ['Device Sans', 'Hi'])
     const [font, slices, glyphs] = await Promise.all(
-      (['font', 'slices', 'glyphs'] as const).map((scope) => collectFonts(doc.pages, scope)),
+      (['font', 'slices', 'characters'] as const).map((scope) => collectFonts(doc.pages, scope)),
     )
     for (const out of [font, slices, glyphs]) expect(out.missing).toEqual([])
     const of = (out: typeof font, family: string) => out.fonts.filter((f) => f.family === family)

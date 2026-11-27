@@ -573,7 +573,7 @@ export const vi = {
   appFontEmbedScope: 'How much of each font',
   appFontEmbedScopeFont: 'Whole font',
   appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeGlyphs: 'Used characters',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'Thông tin',
   appDocInfoTitle: 'Tiêu đề',
   appDocInfoAuthor: 'Tác giả',

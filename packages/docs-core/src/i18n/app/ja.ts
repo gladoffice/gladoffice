@@ -602,7 +602,7 @@ export const ja = {
   appFontEmbedScope: 'How much of each font',
   appFontEmbedScopeFont: 'Whole font',
   appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeGlyphs: 'Used characters',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: '情報',
   appDocInfoTitle: 'タイトル',
   appDocInfoAuthor: '作成者',

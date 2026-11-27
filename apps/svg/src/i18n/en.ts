@@ -421,7 +421,7 @@ export const en = {
   'fontEmbed.scope': 'How much of each font',
   'fontEmbed.scope.font': 'Whole font',
   'fontEmbed.scope.slices': 'Used slices',
-  'fontEmbed.scope.glyphs': 'Used characters',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': 'Unable to open that file.',
   'toast.importLottieFailed': 'Unable to import that Lottie file.',

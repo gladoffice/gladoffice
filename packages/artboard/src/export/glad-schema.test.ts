@@ -134,7 +134,7 @@ const DAMAGE: Damage[] = [
   ['a page role "nope"', (d) => (page(d).app = { role: 'nope' })],
   ['a document kind "book"', (d) => (d.kind = 'book')],
   ['an info title 7', (d) => (d.info = { title: 7 })],
-  ['fonts without embed', (d) => (d.fonts = { scope: 'glyphs' })],
+  ['fonts without embed', (d) => (d.fonts = { scope: 'characters' })],
   ['an unknown font scope', (d) => (d.fonts = { embed: true, scope: 'all' })],
   [
     'a theme colour "red"',
@@ -144,13 +144,13 @@ const DAMAGE: Damage[] = [
 ]
 
 describe('.glad JSON Schema values', () => {
-  it('accepts each font scope and the earlier boolean font setting', () => {
-    for (const scope of ['font', 'slices', 'glyphs']) {
+  it('accepts each font scope and refuses the boolean subset', () => {
+    for (const scope of ['font', 'slices', 'characters']) {
       expect(schemaErrors(packageOf({ ...plainDoc(), fonts: { embed: true, scope } }))).toEqual([])
     }
-    for (const subset of [true, false]) {
-      expect(schemaErrors(packageOf({ ...plainDoc(), fonts: { embed: true, subset } }))).toEqual([])
-    }
+    expect(
+      schemaErrors(packageOf({ ...plainDoc(), fonts: { embed: true, subset: true } })),
+    ).not.toEqual([])
   })
 
   it('the JSON Schema accepts an element of an unknown type and keeps known types strict', () => {

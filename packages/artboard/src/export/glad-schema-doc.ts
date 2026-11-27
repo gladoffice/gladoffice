@@ -238,7 +238,6 @@ export const DOC_VALUES: Record<string, Schema> = {
     {
       embed: bool,
       scope: oneOf(FONT_EMBED_SCOPES),
-      subset: bool,
       families: list(name, { maxItems: 256, uniqueItems: true }),
       files: list(
         obj(

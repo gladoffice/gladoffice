@@ -740,7 +740,7 @@ export default {
   fontEmbedScope: 'How much of each font',
   fontEmbedScopeFont: 'Whole font',
   fontEmbedScopeSlices: 'Used slices',
-  fontEmbedScopeGlyphs: 'Used characters',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Periksa dokumen…',
   inspectDocument: 'Periksa dokumen',
   hiddenDataInspecting: 'Sedang mencari data tersembunyi dan informasi pribadi…',

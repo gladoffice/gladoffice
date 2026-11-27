@@ -121,7 +121,7 @@
     'How much of each font': 'fontEmbedScope',
     'Whole font': 'fontEmbedScopeFont',
     'Used slices': 'fontEmbedScopeSlices',
-    'Used characters': 'fontEmbedScopeGlyphs',
+    'Used characters': 'fontEmbedScopeCharacters',
   }
   const fontText = (source: string) => t(fontKeys[source as FontEmbedString] ?? 'fontEmbedToggle')
   // a dialog that serves one editor fills its primary button with that kind's colour

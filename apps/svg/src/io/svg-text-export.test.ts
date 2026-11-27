@@ -81,7 +81,7 @@ describe('text in exported SVGs', () => {
       { text: '你好，世界', fontFamily: 'Noto Sans SC' },
     )
     const [font, slices, glyphs] = await Promise.all(
-      (['font', 'slices', 'glyphs'] as const).map((scope) =>
+      (['font', 'slices', 'characters'] as const).map((scope) =>
         prepareSvgText(project, 'embed', [], scope),
       ),
     )

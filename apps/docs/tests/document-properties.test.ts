@@ -42,7 +42,7 @@ const embedding = (): FontEmbedState => ({
       styles: ['regular'],
     },
   ],
-  setting: { embed: false, scope: 'glyphs', families: null },
+  setting: { embed: false, scope: 'characters', families: null },
 })
 
 /** a package holding only what Info reads */

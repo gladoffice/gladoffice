@@ -583,7 +583,7 @@ export const es = {
   appFontEmbedScope: 'How much of each font',
   appFontEmbedScopeFont: 'Whole font',
   appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeGlyphs: 'Used characters',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'Información',
   appDocInfoTitle: 'Título',
   appDocInfoAuthor: 'Autor',

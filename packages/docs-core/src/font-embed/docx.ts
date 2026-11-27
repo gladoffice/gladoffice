@@ -194,7 +194,7 @@ export function readDocxFontEmbedding(docx: Uint8Array): {
       scope: SCOPE_VAR_SLICES.test(settings)
         ? 'slices'
         : flagOn(settings, 'w:saveSubsetFonts')
-          ? 'glyphs'
+          ? 'characters'
           : 'font',
       families: [...new Set(stored.map((face) => face.family))],
     },
@@ -294,7 +294,12 @@ function setScopeVar(xml: string, on: boolean): string {
 function settingsXml(xml: string | undefined, scope: FontEmbedScope, embedding: boolean) {
   let out = xml ?? `${XML_DECL}<w:settings xmlns:w="${W_NS}"></w:settings>`
   out = setSettingsFlag(out, 'w:embedTrueTypeFonts', embedding, BEFORE_EMBED)
-  out = setSettingsFlag(out, 'w:saveSubsetFonts', embedding && scope === 'glyphs', BEFORE_SUBSET)
+  out = setSettingsFlag(
+    out,
+    'w:saveSubsetFonts',
+    embedding && scope === 'characters',
+    BEFORE_SUBSET,
+  )
   return setScopeVar(out, embedding && scope === 'slices')
 }
 

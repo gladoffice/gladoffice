@@ -227,7 +227,7 @@ export const en = {
   fontEmbedScope: 'How much of each font',
   fontEmbedScopeFont: 'Whole font',
   fontEmbedScopeSlices: 'Used slices',
-  fontEmbedScopeGlyphs: 'Used characters',
+  fontEmbedScopeCharacters: 'Used characters',
   saveFormat_docx: 'Word Document (.docx)',
   saveFormat_docm: 'Word Macro-Enabled Document (.docm)',
   saveFormat_dotx: 'Word Template (.dotx)',

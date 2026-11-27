@@ -21,7 +21,7 @@ describe('.gladdoc font embedding', () => {
         { family: 'Test Sans', style: 'regular', bytes: regular, stored: false },
         { family: 'Test Sans', style: 'bold', bytes: bold, stored: false },
       ],
-      { embed: true, scope: 'glyphs', families: ['Test Sans'] },
+      { embed: true, scope: 'characters', families: ['Test Sans'] },
     )
     const files = docxToGladdoc(docx)
     // the obfuscated faces are media files, carried as they are

@@ -38,7 +38,7 @@ const state = (embed: boolean): FontEmbedState => ({
     row('Calibri', 'metric-only', false),
     row('Nowhere', 'missing', false),
   ],
-  setting: { embed, scope: 'glyphs', families: null },
+  setting: { embed, scope: 'characters', families: null },
 })
 
 it('the font list draws statuses, the star footnote and the scope choice', async () => {
@@ -59,7 +59,7 @@ it('the font list draws statuses, the star footnote and the scope choice', async
 
   embed.click()
   flushSync()
-  expect(changes.at(-1)).toEqual({ embed: true, scope: 'glyphs', families: null })
+  expect(changes.at(-1)).toEqual({ embed: true, scope: 'characters', families: null })
   const rows = [...container.querySelectorAll<HTMLElement>('.font-embed-row')]
   expect(rows.map((r) => r.dataset.family)).toEqual([
     'Lora',
@@ -116,7 +116,7 @@ it('the font list draws statuses, the star footnote and the scope choice', async
   expect(scopes.map((input) => [input.value, input.checked])).toEqual([
     ['font', false],
     ['slices', false],
-    ['glyphs', true],
+    ['characters', true],
   ])
   scopes[1]!.click()
   flushSync()

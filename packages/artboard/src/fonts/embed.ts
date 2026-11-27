@@ -222,7 +222,7 @@ async function gladofficeFiles(
     (f) => scope === 'font' || f.r === undefined || rangeCovers(list.ranges[f.r], u.chars),
   )
   const rangeOf = (face: HostedFace) => (face.r === undefined ? undefined : list.ranges[face.r])
-  const cut = scope === 'glyphs'
+  const cut = scope === 'characters'
   const got = await Promise.all(
     picked.map((f) =>
       cut
@@ -270,7 +270,7 @@ async function deviceFiles(
   const slug = ascii || [...family].map((c) => c.codePointAt(0)!.toString(16)).join('-')
   const files: EmbeddedFont[] = []
   for (const weight of [...u.weights].sort((a, b) => a - b)) {
-    const result = await sfntBytes(family, weight, text, {}, { whole: scope !== 'glyphs' })
+    const result = await sfntBytes(family, weight, text, {}, { whole: scope !== 'characters' })
     if (!result.ok) return false
     for (const [i, face] of result.faces.entries()) {
       const mime = sfntMime(face.bytes)

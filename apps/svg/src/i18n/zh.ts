@@ -378,7 +378,7 @@ export default {
   'fontEmbed.scope': 'How much of each font',
   'fontEmbed.scope.font': 'Whole font',
   'fontEmbed.scope.slices': 'Used slices',
-  'fontEmbed.scope.glyphs': 'Used characters',
+  'fontEmbed.scope.characters': 'Used characters',
 
   'toast.openFailed': '无法打开该文件。',
   'toast.importLottieFailed': '无法导入该Lottie文件。',

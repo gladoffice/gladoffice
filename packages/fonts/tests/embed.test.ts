@@ -21,7 +21,7 @@ import { characterMap, faceStyle } from '../src/sfnt'
 import { hostedFile, sliceText } from '../src/sfnt-bytes'
 import { fontData, localFontAccess, repoFont, serveOwnOrigin, tables, withFsType } from './helpers'
 
-const ON: FontEmbedSetting = { embed: true, scope: 'glyphs', families: null }
+const ON: FontEmbedSetting = { embed: true, scope: 'characters', families: null }
 const only = (...families: string[]): FontEmbedSetting => ({ ...ON, families })
 const use = (family: string, text: FontUse['text']): FontUse => ({ family, text })
 const codes = (bytes: Uint8Array) => [...characterMap(bytes).keys()].sort((a, b) => a - b)
@@ -320,7 +320,7 @@ describe('the faces', () => {
     const [font, slices, glyphs] = await Promise.all([
       embedded('font'),
       embedded('slices'),
-      embedded('glyphs'),
+      embedded('characters'),
     ])
     for (const faces of [font, slices, glyphs])
       expect(faces.map((f) => [f.family, f.style])).toEqual([
@@ -380,7 +380,11 @@ describe('the faces', () => {
   })
 
   it("a new document's setting is Used characters", () => {
-    expect(DEFAULT_FONT_EMBED_SETTING).toEqual({ embed: false, scope: 'glyphs', families: null })
+    expect(DEFAULT_FONT_EMBED_SETTING).toEqual({
+      embed: false,
+      scope: 'characters',
+      families: null,
+    })
   })
 
   it('a stored face is written back unchanged unless the text needs a character it lacks', async () => {

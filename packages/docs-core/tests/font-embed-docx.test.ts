@@ -40,8 +40,8 @@ const face = (family: string, style: EmbedFace['style'], bytes: Uint8Array, stor
   bytes,
   stored,
 })
-const ON: FontEmbedSetting = { embed: true, scope: 'glyphs', families: null }
-const OFF: FontEmbedSetting = { embed: false, scope: 'glyphs', families: null }
+const ON: FontEmbedSetting = { embed: true, scope: 'characters', families: null }
+const OFF: FontEmbedSetting = { embed: false, scope: 'characters', families: null }
 const text = (parts: Record<string, Uint8Array>, name: string) => strFromU8(parts[name])
 /** byte equality (vitest's deep equality is slow on fonts) */
 const same = (a: Uint8Array | undefined, b: Uint8Array | undefined) =>
@@ -161,7 +161,7 @@ describe('embedDocxFonts', () => {
     expect(text(one, 'word/_rels/fontTable.xml.rels').match(/<Relationship\b/g)).toHaveLength(1)
     expect(readDocxFontEmbedding(zipSync(one)).setting).toEqual({
       embed: true,
-      scope: 'glyphs',
+      scope: 'characters',
       families: ['Test Sans'],
     })
   })
@@ -209,7 +209,7 @@ describe('embedDocxFonts', () => {
         ),
         'word/settings.xml',
       )
-    const glyphs = await settingsOf('glyphs')
+    const glyphs = await settingsOf('characters')
     expect(glyphs).toContain('<w:saveSubsetFonts/>')
     expect(glyphs).not.toContain('GladOfficeFontScope')
     const font = await settingsOf('font')
@@ -248,7 +248,7 @@ describe('embedDocxFonts', () => {
   })
 
   it('a docx reopens with the scope it was saved with', async () => {
-    for (const scope of ['font', 'slices', 'glyphs'] as const) {
+    for (const scope of ['font', 'slices', 'characters'] as const) {
       const saved = await embedDocxFonts(sampleDocx(), [face('Test Sans', 'regular', REGULAR)], {
         ...ON,
         scope,
@@ -268,7 +268,7 @@ describe('embedDocxFonts', () => {
 
   it('reads a docx without a setting as the default', () => {
     expect(readDocxFontEmbedding(sampleDocx())).toEqual({
-      setting: { embed: false, scope: 'glyphs', families: null },
+      setting: { embed: false, scope: 'characters', families: null },
       stored: [],
     })
   })
@@ -283,7 +283,7 @@ describe('embedDocxFonts', () => {
       const out = await embedDocxFonts(
         base,
         [face('Test Sans', 'regular', REGULAR), face('Test Sans', 'boldItalic', BOLD)],
-        { embed: true, scope: 'glyphs', families: ['Test Sans'] },
+        { embed: true, scope: 'characters', families: ['Test Sans'] },
       )
       const settings = text(unzipSync(out), 'word/settings.xml')
       expect(settings).toContain(

@@ -88,11 +88,15 @@ async function docxWithFonts(path: string): Promise<string> {
 describe('--embed-fonts', () => {
   it('all is the default choice, a list names the families, absent keeps the stored setting', () => {
     const flag = (...argv: string[]) => embedFontsFlag(parseArgs(argv))
-    expect(flag('--embed-fonts', 'all')).toEqual({ embed: true, scope: 'glyphs', families: null })
-    expect(flag('--embed-fonts')).toEqual({ embed: true, scope: 'glyphs', families: null })
+    expect(flag('--embed-fonts', 'all')).toEqual({
+      embed: true,
+      scope: 'characters',
+      families: null,
+    })
+    expect(flag('--embed-fonts')).toEqual({ embed: true, scope: 'characters', families: null })
     expect(flag('--embed-fonts', 'Lora, Inter,Lora')).toEqual({
       embed: true,
-      scope: 'glyphs',
+      scope: 'characters',
       families: ['Lora', 'Inter'],
     })
     expect(flag()).toBeUndefined()
@@ -123,7 +127,7 @@ describe('fonts in reads', () => {
     const r = await run(['docs', 'read', docx, '--json'])
     expect(r.code, r.stderr).toBe(0)
     const fonts = r.json().detail.fonts
-    expect(fonts.setting).toEqual({ embed: true, scope: 'glyphs', families: ['Gelasio'] })
+    expect(fonts.setting).toEqual({ embed: true, scope: 'characters', families: ['Gelasio'] })
     expect(fonts.families).toEqual(
       expect.arrayContaining([
         { family: 'Lora', status: 'hosted', embedded: false },
@@ -192,8 +196,20 @@ describe('fonts in reads', () => {
       'ppt/presentation.xml',
       presentation.replace('embedTrueTypeFonts="1"', 'embedTrueTypeFonts="1" saveSubsetFonts="1"'),
     )
-    const withGlyphs = await readFileFonts(await zip.generateAsync({ type: 'uint8array' }), 'pptx')
-    expect(withGlyphs.setting.scope).toBe('glyphs')
+    const withCharacters = await readFileFonts(
+      await zip.generateAsync({ type: 'uint8array' }),
+      'pptx',
+    )
+    expect(withCharacters.setting.scope).toBe('characters')
+
+    zip.file('ppt/presentation.xml', presentation)
+    zip.file(
+      'docProps/custom.xml',
+      '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
+        '<property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="2" name="GladOfficeFontScope"><vt:lpwstr>slices</vt:lpwstr></property></Properties>',
+    )
+    const withSlices = await readFileFonts(await zip.generateAsync({ type: 'uint8array' }), 'pptx')
+    expect(withSlices.setting).toEqual({ embed: true, scope: 'slices', families: ['Lora'] })
   })
 
   it("a .glad's fonts field and its texts are read from its page files", async () => {

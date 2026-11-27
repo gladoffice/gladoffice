@@ -211,10 +211,7 @@
           "type": "boolean"
         },
         "scope": {
-          "enum": ["font", "slices", "glyphs"]
-        },
-        "subset": {
-          "type": "boolean"
+          "enum": ["font", "slices", "characters"]
         },
         "families": {
           "type": "array",

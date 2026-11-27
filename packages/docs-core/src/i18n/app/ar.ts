@@ -564,7 +564,7 @@ export const ar = {
   appFontEmbedScope: 'How much of each font',
   appFontEmbedScopeFont: 'Whole font',
   appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeGlyphs: 'Used characters',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'معلومات',
   appDocInfoTitle: 'العنوان',
   appDocInfoAuthor: 'الكاتب',

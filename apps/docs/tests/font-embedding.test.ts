@@ -69,7 +69,7 @@ describe('Docs font embedding', () => {
     const parsed = await parseDocx(docx)
     expect(openedFontEmbedding(parsed).setting).toEqual({
       embed: false,
-      scope: 'glyphs',
+      scope: 'characters',
       families: null,
     })
     expect((await applyDocsFontEmbedding(docx, parsed, null)).bytes).toBe(docx)
@@ -103,8 +103,8 @@ describe('Docs font embedding', () => {
     // a Save As choice equal to the one in force changes nothing
     await storeFontEmbedding({ embed: false, scope: 'font', families: ['Test Sans'] })
     expect(choose).toHaveBeenCalledTimes(1)
-    await storeFontEmbedding({ embed: true, scope: 'glyphs', families: null })
-    expect(chosen).toEqual({ embed: true, scope: 'glyphs', families: null })
+    await storeFontEmbedding({ embed: true, scope: 'characters', families: null })
+    expect(chosen).toEqual({ embed: true, scope: 'characters', families: null })
     bindFontEmbedding(null)
     expect(currentFontEmbedding()).toBeNull()
   })

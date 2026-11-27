@@ -19,8 +19,6 @@ export interface DocFonts {
   embed: boolean
   /** how much of each font to embed; defaults to Used characters */
   scope?: FontEmbedScope
-  /** read-only legacy flag from files written before scope */
-  subset?: boolean
   /** the families chosen; absent: the default choice (hosted and stored families) */
   families?: string[]
   /** the faces the file carries; the editor keeps them aside while the document is open */

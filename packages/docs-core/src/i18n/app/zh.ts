@@ -577,7 +577,7 @@ export const zh = {
   appFontEmbedScope: 'How much of each font',
   appFontEmbedScopeFont: 'Whole font',
   appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeGlyphs: 'Used characters',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: '信息',
   appDocInfoTitle: '标题',
   appDocInfoAuthor: '作者',

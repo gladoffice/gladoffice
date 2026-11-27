@@ -106,8 +106,8 @@ describe('font embedding answers', () => {
       star: false,
       styles: ['regular'],
     }
-    const setting = { embed: true, scope: 'glyphs', families: null }
-    for (const scope of ['font', 'slices', 'glyphs']) {
+    const setting = { embed: true, scope: 'characters', families: null }
+    for (const scope of ['font', 'slices', 'characters']) {
       const state = { rows: [row], setting: { ...setting, scope } }
       expect(fontEmbedStateFrom(state)).toEqual(state)
     }

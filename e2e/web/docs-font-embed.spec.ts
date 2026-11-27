@@ -33,7 +33,7 @@ test('a docx saves with each font scope', async ({ page }, testInfo) => {
 
   const sizes: Record<string, number[]> = {}
   for (const [label, scope] of [
-    ['Used characters', 'glyphs'],
+    ['Used characters', 'characters'],
     ['Used slices', 'slices'],
     ['Whole font', 'font'],
   ] as const) {
@@ -47,7 +47,7 @@ test('a docx saves with each font scope', async ({ page }, testInfo) => {
       .getByRole('radiogroup', { name: 'How much of each font' })
       .getByRole('radio', { name: label })
     // a document's default is Used characters
-    if (scope === 'glyphs') await expect(choice).toBeChecked()
+    if (scope === 'characters') await expect(choice).toBeChecked()
     await choice.check()
     await chooser.getByRole('button', { name: 'Save', exact: true }).click()
     const download = await next
@@ -59,7 +59,7 @@ test('a docx saves with each font scope', async ({ page }, testInfo) => {
     const parts = unzipSync(bytes)
     const settings = strFromU8(parts['word/settings.xml']!)
     expect(settings).toContain('<w:embedTrueTypeFonts/>')
-    expect(settings.includes('<w:saveSubsetFonts/>'), scope).toBe(scope === 'glyphs')
+    expect(settings.includes('<w:saveSubsetFonts/>'), scope).toBe(scope === 'characters')
     expect(settings.includes('GladOfficeFontScope'), scope).toBe(scope === 'slices')
     const read = readDocxFontEmbedding(bytes)
     expect(read.setting.scope).toBe(scope)

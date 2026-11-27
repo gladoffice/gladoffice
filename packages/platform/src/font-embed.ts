@@ -11,18 +11,18 @@ export const FACE_STYLES: readonly FaceStyle[] = ['regular', 'bold', 'italic', '
 
 /**
  * How much of each font goes in (section 3): `font` every slice or the whole face,
- * `slices` the hosted slices the text touches (device fonts whole), `glyphs` the
+ * `slices` the hosted slices the text touches (device fonts whole), `characters` the
  * characters the text uses.
  */
-export type FontEmbedScope = 'font' | 'slices' | 'glyphs'
+export type FontEmbedScope = 'font' | 'slices' | 'characters'
 
-export const FONT_EMBED_SCOPES: readonly FontEmbedScope[] = ['font', 'slices', 'glyphs']
+export const FONT_EMBED_SCOPES: readonly FontEmbedScope[] = ['font', 'slices', 'characters']
 
 /** The document's stored choice (section 1). */
 export interface FontEmbedSetting {
   /** embed fonts when saving */
   embed: boolean
-  /** Whole font, Used slices or Used characters; documents default to `glyphs` */
+  /** Whole font, Used slices or Used characters; documents default to `characters` */
   scope: FontEmbedScope
   /** the families chosen; null = the default choice (hosted and stored families) */
   families: string[] | null
@@ -30,7 +30,7 @@ export interface FontEmbedSetting {
 
 export const DEFAULT_FONT_EMBED_SETTING: Readonly<FontEmbedSetting> = Object.freeze({
   embed: false,
-  scope: 'glyphs',
+  scope: 'characters',
   families: null,
 })
 

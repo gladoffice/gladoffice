@@ -580,7 +580,7 @@ export const pt = {
   appFontEmbedScope: 'How much of each font',
   appFontEmbedScopeFont: 'Whole font',
   appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeGlyphs: 'Used characters',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'Informações',
   appDocInfoTitle: 'Título',
   appDocInfoAuthor: 'Autor',

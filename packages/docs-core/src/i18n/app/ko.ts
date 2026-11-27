@@ -598,7 +598,7 @@ export const ko = {
   appFontEmbedScope: 'How much of each font',
   appFontEmbedScopeFont: 'Whole font',
   appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeGlyphs: 'Used characters',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: '정보',
   appDocInfoTitle: '제목',
   appDocInfoAuthor: '만든 이',

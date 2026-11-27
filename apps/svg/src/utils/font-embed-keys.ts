@@ -26,5 +26,5 @@ export const EMBED_LIST_KEYS: Readonly<Record<string, string>> = {
   'How much of each font': 'fontEmbed.scope',
   'Whole font': 'fontEmbed.scope.font',
   'Used slices': 'fontEmbed.scope.slices',
-  'Used characters': 'fontEmbed.scope.glyphs',
+  'Used characters': 'fontEmbed.scope.characters',
 }

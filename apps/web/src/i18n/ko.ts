@@ -727,7 +727,7 @@ export default {
   fontEmbedScope: 'How much of each font',
   fontEmbedScopeFont: 'Whole font',
   fontEmbedScopeSlices: 'Used slices',
-  fontEmbedScopeGlyphs: 'Used characters',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: '문서 검사…',
   inspectDocument: '문서 검사',
   hiddenDataInspecting: '숨겨진 데이터와 개인 정보를 찾는 중…',

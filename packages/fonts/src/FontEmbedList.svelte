@@ -154,7 +154,7 @@
     {/if}
     {#if scopeOption}
       <FontScopeChoice
-        scope={setting?.scope ?? 'glyphs'}
+        scope={setting?.scope ?? 'characters'}
         disabled={!setting}
         {t}
         onChange={(scope) => change({ scope })}

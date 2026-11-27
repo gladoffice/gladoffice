@@ -697,7 +697,7 @@ export default {
   fontEmbedScope: 'How much of each font',
   fontEmbedScopeFont: 'Whole font',
   fontEmbedScopeSlices: 'Used slices',
-  fontEmbedScopeGlyphs: 'Used characters',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: '检查文档…',
   inspectDocument: '检查文档',
   hiddenDataInspecting: '正在查找隐藏数据和个人信息…',

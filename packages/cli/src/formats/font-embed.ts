@@ -348,7 +348,11 @@ async function readDocx(zip: JSZip): Promise<FileFonts> {
     setting: embed
       ? {
           embed,
-          scope: usedSlices ? 'slices' : wToggle(settings, 'saveSubsetFonts') ? 'glyphs' : 'font',
+          scope: usedSlices
+            ? 'slices'
+            : wToggle(settings, 'saveSubsetFonts')
+              ? 'characters'
+              : 'font',
           families: embedded,
         }
       : { ...DEFAULT_FONT_EMBED_SETTING },
@@ -412,6 +416,9 @@ async function readPptx(zip: JSZip): Promise<FileFonts> {
     }
   }
   const embed = onOff(attr(root, 'embedTrueTypeFonts')) || stored.length > 0
+  const custom = embed ? await text(zip, 'docProps/custom.xml') : ''
+  const slices =
+    custom && (await import('@gladoffice/pptx-artboard/embedded-fonts')).hasPptxFontSlices(custom)
   const themeXml = await text(zip, 'ppt/theme/theme1.xml')
   const major = /<a:majorFont>[\s\S]*?<a:latin\b[^>]*typeface="([^"]*)"/.exec(themeXml)?.[1]
   const minor = /<a:minorFont>[\s\S]*?<a:latin\b[^>]*typeface="([^"]*)"/.exec(themeXml)?.[1]
@@ -445,7 +452,7 @@ async function readPptx(zip: JSZip): Promise<FileFonts> {
     setting: embed
       ? {
           embed,
-          scope: onOff(attr(root, 'saveSubsetFonts')) ? 'glyphs' : 'font',
+          scope: slices ? 'slices' : onOff(attr(root, 'saveSubsetFonts')) ? 'characters' : 'font',
           families: embedded,
         }
       : { ...DEFAULT_FONT_EMBED_SETTING },

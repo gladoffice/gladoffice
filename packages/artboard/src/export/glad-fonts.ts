@@ -20,12 +20,9 @@ const FONT_SRC = /^data:font\/(ttf|otf);base64,[A-Za-z0-9+/]*={0,2}$/
 /** at most this many families and faces: a document uses a handful */
 const MAX_FAMILIES = 256
 
-/** Read the earlier boolean choice when the file has no valid scope. */
-const scopeOf = (
-  fonts: Pick<DocFonts, 'scope' | 'subset'> | Record<string, unknown>,
-): FontEmbedScope =>
-  FONT_EMBED_SCOPES.find((scope) => scope === fonts.scope) ??
-  (fonts.subset === false ? 'font' : 'glyphs')
+/** The file's scope, else the default (Used characters). */
+const scopeOf = (fonts: Pick<DocFonts, 'scope'> | Record<string, unknown>): FontEmbedScope =>
+  FONT_EMBED_SCOPES.find((scope) => scope === fonts.scope) ?? DEFAULT_FONT_EMBED_SETTING.scope
 
 /**
  * The document's `fonts` with malformed values left out: a face without a family, a known

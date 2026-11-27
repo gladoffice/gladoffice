@@ -65,7 +65,7 @@
     'How much of each font': 'appFontEmbedScope',
     'Whole font': 'appFontEmbedScopeFont',
     'Used slices': 'appFontEmbedScopeSlices',
-    'Used characters': 'appFontEmbedScopeGlyphs',
+    'Used characters': 'appFontEmbedScopeCharacters',
   }
   const listT = (source: string, params?: Params) => {
     const key = LIST_KEYS[source as keyof typeof LIST_KEYS]

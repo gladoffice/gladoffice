@@ -40,7 +40,7 @@ const state: FontEmbedState = {
       styles: ['regular'],
     },
   ],
-  setting: { embed: false, scope: 'glyphs', families: null },
+  setting: { embed: false, scope: 'characters', families: null },
 }
 
 /** what the form's Save or Cancel button does in a browser: close with its value */

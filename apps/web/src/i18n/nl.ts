@@ -753,7 +753,7 @@ export default {
   fontEmbedScope: 'How much of each font',
   fontEmbedScopeFont: 'Whole font',
   fontEmbedScopeSlices: 'Used slices',
-  fontEmbedScopeGlyphs: 'Used characters',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Document controleren…',
   inspectDocument: 'Document controleren',
   hiddenDataInspecting: 'Zoeken naar verborgen en persoonlijke gegevens…',

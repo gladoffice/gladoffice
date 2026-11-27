@@ -742,7 +742,7 @@ export default {
   fontEmbedScope: 'How much of each font',
   fontEmbedScopeFont: 'Whole font',
   fontEmbedScopeSlices: 'Used slices',
-  fontEmbedScopeGlyphs: 'Used characters',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Zkontrolovat dokument…',
   inspectDocument: 'Kontrola dokumentu',
   hiddenDataInspecting: 'Vyhledávají se skrytá data a osobní údaje…',

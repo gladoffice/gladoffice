@@ -44,5 +44,5 @@ export const EMBED_STATUS_TEXT: Record<EmbedStatus, FontEmbedString> = {
 export const SCOPE_TEXT: Record<FontEmbedScope, FontEmbedString> = {
   font: 'Whole font',
   slices: 'Used slices',
-  glyphs: 'Used characters',
+  characters: 'Used characters',
 }

@@ -581,7 +581,7 @@ export const ru = {
   appFontEmbedScope: 'How much of each font',
   appFontEmbedScopeFont: 'Whole font',
   appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeGlyphs: 'Used characters',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'Сведения',
   appDocInfoTitle: 'Название',
   appDocInfoAuthor: 'Автор',

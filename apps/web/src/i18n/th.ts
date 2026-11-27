@@ -726,7 +726,7 @@ export default {
   fontEmbedScope: 'How much of each font',
   fontEmbedScopeFont: 'Whole font',
   fontEmbedScopeSlices: 'Used slices',
-  fontEmbedScopeGlyphs: 'Used characters',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'ตรวจสอบเอกสาร…',
   inspectDocument: 'ตรวจสอบเอกสาร',
   hiddenDataInspecting: 'กำลังค้นหาข้อมูลที่ซ่อนอยู่และข้อมูลส่วนบุคคล…',

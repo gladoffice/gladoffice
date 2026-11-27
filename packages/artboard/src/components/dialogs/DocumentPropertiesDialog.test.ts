@@ -43,7 +43,7 @@ const embedding = (): FontEmbedState => ({
       styles: ['bold'],
     },
   ],
-  setting: { embed: true, scope: 'glyphs', families: null },
+  setting: { embed: true, scope: 'characters', families: null },
 })
 
 afterEach(() => {

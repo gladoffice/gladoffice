@@ -275,6 +275,31 @@ describe('PPTX embedded font import', () => {
     for (const font of fonts) expectFont(font.bytes)
   })
 
+  it('the GladOfficeFontScope custom property takes precedence over saveSubsetFonts', async () => {
+    const zip = await JSZip.loadAsync(
+      await presentation([{ family: 'Carlito', style: 'regular', data: eot() }]),
+    )
+    const path = 'ppt/presentation.xml'
+    zip.file(
+      path,
+      (await zip.file(path)!.async('string')).replace(
+        '<p:presentation ',
+        '<p:presentation saveSubsetFonts="1" ',
+      ),
+    )
+    const custom = 'docProps/custom.xml'
+    const properties =
+      '<cp:Properties xmlns:cp="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:v="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
+      '<cp:property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="2" name="Client"><v:lpwstr>slices</v:lpwstr></cp:property>' +
+      '<cp:property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="3" name="GladOfficeFontScope"><v:lpwstr>VALUE</v:lpwstr></cp:property></cp:Properties>'
+    zip.file(custom, properties.replace('VALUE', 'font'))
+    const read = async () =>
+      (await importPptx(await zip.generateAsync({ type: 'uint8array' }))).doc.fonts
+    expect(await read()).toEqual({ embed: true, scope: 'characters', families: ['Carlito'] })
+    zip.file(custom, properties.replace('VALUE', 'slices'))
+    expect(await read()).toEqual({ embed: true, scope: 'slices', families: ['Carlito'] })
+  })
+
   it('bad font relationships do not discard other embedded faces', async () => {
     const { fonts } = await importPptx(
       await presentation([

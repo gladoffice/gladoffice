@@ -575,7 +575,7 @@ export const cs = {
   appFontEmbedScope: 'How much of each font',
   appFontEmbedScopeFont: 'Whole font',
   appFontEmbedScopeSlices: 'Used slices',
-  appFontEmbedScopeGlyphs: 'Used characters',
+  appFontEmbedScopeCharacters: 'Used characters',
   appDocInfo: 'Informace',
   appDocInfoTitle: 'Název',
   appDocInfoAuthor: 'Autor',

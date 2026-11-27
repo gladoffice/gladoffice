@@ -18,11 +18,11 @@ in the file, so it travels with it:
 
 ```ts
 /** how much of each font goes in (section 3, How much of each font) */
-type FontEmbedScope = 'font' | 'slices' | 'glyphs'
+type FontEmbedScope = 'font' | 'slices' | 'characters'
 interface FontEmbedSetting {
   /** embed fonts when saving */
   embed: boolean
-  /** Whole font, Used slices or Used characters; documents default to 'glyphs' */
+  /** Whole font, Used slices or Used characters; documents default to 'characters' */
   scope: FontEmbedScope
   /** the families chosen; null = the default choice (section 3) */
   families: string[] | null
@@ -40,9 +40,14 @@ interface FontEmbedSetting {
   Whole font.
 - **pptx**: `embed` is `embedTrueTypeFonts="1"`, Used characters is `saveSubsetFonts="1"` on
   `p:presentation`, the families are those of `p:embeddedFontLst`. PowerPoint has no place
-  for Used slices: it is written as subsetting off and reopens as Whole font.
-- **.glad**: `document.json`'s `fonts.scope` (section 5; [docs/format/glad.md](../format/glad.md));
-  a file with the earlier `subset` (true or false) reads as Used characters or Whole font.
+  for Used slices either: GladOffice keeps it in its own field, the custom document property
+  `GladOfficeFontScope` = `slices` (`vt:lpwstr`) in `docProps/custom.xml` (the part, its
+  relationship from `_rels/.rels` and its content type added when missing; other properties
+  kept), written only for Used slices and removed otherwise. PowerPoint keeps the property
+  and ignores it (it sees subsetting off: whole faces); GladOffice reads it back as Used
+  slices. Without it, `saveSubsetFonts` on reopens as Used characters and off as Whole font.
+  Both markers, the docx variable and the pptx property, are named `GladOfficeFontScope`.
+- **.glad**: `document.json`'s `fonts.scope` (section 5; [docs/format/glad.md](../format/glad.md)).
 - **.gladdoc**: the docx above, carried by the codec (section 5): its `word/settings.xml`,
   `GladOfficeFontScope` included, travels unchanged, so Used slices survives.
 
@@ -52,7 +57,7 @@ only places the setting shows. An AI's save (agent-rpc.md, No editor dialog on a
 also follows the stored setting.
 
 A document opened without a setting (every file Word or PowerPoint wrote without embedding,
-every new document) has `{ embed: false, scope: 'glyphs', families: null }`. Changing the
+every new document) has `{ embed: false, scope: 'characters', families: null }`. Changing the
 setting is a change to the document: it marks the document unsaved, like a page-size change,
 and is not an undo step.
 
@@ -118,7 +123,7 @@ system emoji font and the math font are never listed. Rows, in this order of sta
   - **Used slices** (`slices`): of a GladOffice font, only the slices the text's characters
     fall in, each slice whole (Latin text in Lora carries the latin slice; one Chinese
     character carries the whole of its slice). A device font has no slices: its whole face.
-  - **Used characters** (`glyphs`): each face cut to the characters the text uses, plus
+  - **Used characters** (`characters`): each face cut to the characters the text uses, plus
     the space, with the HarfBuzz subsetter (`@gladoffice/pdf-text/subset`). A device font
     whose `fsType` forbids subsetting stays whole (section 4).
 
@@ -215,7 +220,7 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
   pptx keeps its faces as `stored`.
 - **.glad**: each face is a `media/<16 hex>.ttf` (or `.otf`) file, named and checked like any
   media, listed in `document.json` as
-  `"fonts": {"embed": true, "scope": "glyphs", "files": [{"family": "Lora", "style": "bold", "src": "media/….ttf"}]}`
+  `"fonts": {"embed": true, "scope": "characters", "files": [{"family": "Lora", "style": "bold", "src": "media/….ttf"}]}`
   (written only when the setting says something; schema 6). On open
   each file is registered with `FontFace` under its family and style before the first paint of
   text in it (the deck-fonts path, `packages/artboard/src/fonts/deck-fonts.ts`); an embedded
@@ -326,7 +331,8 @@ pptx (`embedPptxFonts`):
 - `embedded pptx fonts are EOT fntdata parts in the embedded font list`
 - `an embedded pptx font decodes back to the face that was written`
 - `the presentation names embedTrueTypeFonts and saveSubsetFonts`
-- `Used characters writes saveSubsetFonts; Used slices and Whole font do not and reopen as Whole font`
+- `each scope maps to saveSubsetFonts, and Used slices to the GladOfficeFontScope custom property`
+- `a pptx reopens with the scope it was saved with`
 - `a pptx saved with an unchanged setting keeps every part byte-identical`
 - `the written pptx validates against the PresentationML schema`
 
@@ -336,7 +342,7 @@ pptx (`embedPptxFonts`):
 - `a .glad whose font setting says nothing writes no fonts`
 - `a .glad with embedded fonts opens and registers each face before drawing`
 - `fonts are read, a malformed face dropped, and another schema is refused`
-- `a .glad keeps its font scope, and an earlier subset flag reads as a scope`
+- `a .glad keeps its font scope`
 
 UI and shell:
 

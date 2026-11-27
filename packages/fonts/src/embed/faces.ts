@@ -158,7 +158,7 @@ function deviceSource(family: string): Source {
     if (isItalic(style) !== own.italic || isBold(style) !== own.weight >= 600) return null
     return async (text, scope) => {
       // a device font has no slices: whole unless cut to the characters
-      const whole = scope !== 'glyphs' || forbidsSubsetting(bytes, faceIndex)
+      const whole = scope !== 'characters' || forbidsSubsetting(bytes, faceIndex)
       const chars = whole ? faceCharacters(bytes, faceIndex) : [...new Set(`${text} `)].join('')
       return subset.subset(bytes, chars, { faceIndex, weight: own.weight })
     }

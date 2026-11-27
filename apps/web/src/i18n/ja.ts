@@ -742,7 +742,7 @@ export default {
   fontEmbedScope: 'How much of each font',
   fontEmbedScopeFont: 'Whole font',
   fontEmbedScopeSlices: 'Used slices',
-  fontEmbedScopeGlyphs: 'Used characters',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'ドキュメントの検査…',
   inspectDocument: 'ドキュメントの検査',
   hiddenDataInspecting: '非表示のデータや個人情報を探しています…',

@@ -85,7 +85,7 @@ const state: FontEmbedState = {
       styles: ['regular'],
     },
   ],
-  setting: { embed: false, scope: 'glyphs', families: null },
+  setting: { embed: false, scope: 'characters', families: null },
 }
 let save: ReturnType<typeof vi.fn<(options?: EditorSaveOptions) => Promise<EditorCapture>>>
 let fontEmbedding: ReturnType<typeof vi.fn<() => Promise<FontEmbedState>>>

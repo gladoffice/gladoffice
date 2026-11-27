@@ -757,7 +757,7 @@ export default {
   fontEmbedScope: 'How much of each font',
   fontEmbedScopeFont: 'Whole font',
   fontEmbedScopeSlices: 'Used slices',
-  fontEmbedScopeGlyphs: 'Used characters',
+  fontEmbedScopeCharacters: 'Used characters',
   inspectDocumentMenu: 'Dokument prüfen…',
   inspectDocument: 'Dokument prüfen',
   hiddenDataInspecting: 'Suche nach ausgeblendeten Daten und persönlichen Informationen…',

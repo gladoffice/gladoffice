@@ -112,7 +112,7 @@ async function fontFile() {
   doc.pages[0]!.elements.push(createText({ id: 't', text: 'Hi', fontFamily: 'Test Sans' }))
   doc.fonts = {
     embed: true,
-    scope: 'glyphs',
+    scope: 'characters',
     files: [
       { family: 'Test Sans', style: 'regular', src: SRC },
       { family: 'Test Sans', style: 'boldItalic', src: SRC },
@@ -142,9 +142,9 @@ describe('font embedding in the artboard editor', () => {
       [...(document.fonts as unknown as Set<{ family: string }>)].map((f) => f.family),
     ).toEqual(['Test Sans', 'Test Sans'])
     // the faces are kept aside as the stored faces, the setting stays in the document
-    expect(editor.doc.fonts).toEqual({ embed: true, scope: 'glyphs' })
+    expect(editor.doc.fonts).toEqual({ embed: true, scope: 'characters' })
     const state = await handle.fontEmbedding!()
-    expect(state.setting).toEqual({ embed: true, scope: 'glyphs', families: null })
+    expect(state.setting).toEqual({ embed: true, scope: 'characters', families: null })
     expect(state.rows.map((row) => row.family)).toContain('Test Sans')
     // an unchanged save writes them back as they were (jsdom measures the text box anew)
     const [saved, original] = [unzipSync((await handle.save()).bytes), unzipSync(file.bytes)]
