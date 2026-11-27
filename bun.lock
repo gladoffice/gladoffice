@@ -538,6 +538,7 @@
         "@gladoffice/cutout": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/living-photo": "*",
         "@gladoffice/math-latex": "*",
@@ -1013,6 +1014,7 @@
       "name": "@gladoffice/music-core",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/zip-gate": "*",
         "@tonaljs/chord": "6.2.1",

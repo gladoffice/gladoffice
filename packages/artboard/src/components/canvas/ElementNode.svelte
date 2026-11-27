@@ -21,7 +21,7 @@
   import { pageNumber } from './pageNumber'
   import { withPageNumber } from '../../text/field'
   import { promptsShown } from './prompts'
-  import { PROMPTS } from '../../layouts/layouts'
+  import { promptOf } from '../../layouts/layouts'
   import { t } from '../../i18n'
   import { clipOutset, clipShapeCss } from '../../animation/clip-shape'
   import { calcLive } from '../../calc/live.svelte'
@@ -153,7 +153,7 @@
     {#if el.type === 'text' && el.placeholder && !el.text && prompts?.(el.id)}
       <!-- an empty placeholder's prompt, on the canvas only -->
       <div style:opacity="0.45" style:width="100%" style:height="100%" data-prompt>
-        <TextBody el={{ ...el, text: t(PROMPTS[el.placeholder]) }} />
+        <TextBody el={{ ...el, text: t(promptOf(el.placeholder)) }} />
       </div>
     {:else if el.type === 'text'}
       <TextBody el={bare(shownText(el))} />

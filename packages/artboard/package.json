@@ -71,6 +71,7 @@
     "@gladoffice/living-photo": "*",
     "@gladoffice/math-latex": "*",
     "@gladoffice/music": "*",
+    "@gladoffice/gladformat": "*",
     "@gladoffice/music-core": "*",
     "@gladoffice/music-library": "*",
     "@gladoffice/office-convert": "*",

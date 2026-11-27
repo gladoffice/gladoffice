@@ -66,6 +66,30 @@ All four formats are **strict**:
   verbatim, writes it back when it saves, and never interprets it. Name your keys so they will not clash with another program's
   (a reverse domain name, such as `"com.example.planner"`, is a good choice).
 
+### Names from a growing list
+
+Some fields name one entry of a list that GladOffice keeps adding to. A value a reader does
+not know there is **kept, not refused** (owner decision, 2026-11-27): the reader keeps it
+verbatim, writes it back when it saves, and degrades only what it shows, the way it keeps an
+element of a type it does not know. Such a value is a name: a letter or digit, then up to 99
+letters, digits, `.`, `_`, `:` or `-`; anything else in these fields is dropped as malformed.
+
+| Field                                                                 | An unknown name                         |
+| --------------------------------------------------------------------- | --------------------------------------- |
+| `.glad` element `role`, `section`, `deco`, `ornamentKind`; page `role` | counts as none (no role, band or mark)  |
+| `.glad` text `placeholder`, a layout placeholder's `role`              | an ordinary text box                    |
+| `.glad` `animation.effect` / `animations[].effect`                     | the element appears without motion      |
+| `.glad` `easing` (effects, stage stops)                                | linear                                  |
+| `.glad` page or link `transition.effect`                               | a fade                                  |
+| `.glad` `camera.move`                                                  | the page holds still                    |
+| `.glad` an effect's `sound`, a page's `transitionSound` (a built-in id) | silent                                  |
+| `.glad` shape `shapeId`, picture `mask`                                | a rectangle                             |
+| `.gladmusic` a track's `instrument.preset` (its `params` kept as written) | plays as the piano                   |
+
+A page's `layout`, a master's `layout` and a strip or road stage's `theme` already take any
+string. Every other word with a fixed meaning (an alignment, a trigger, a fit, a stage's
+`kind`, a document's `kind`) stays closed: a new one is a version change, below.
+
 How the version changes:
 
 - A change an older reader could only misread (a field whose meaning changes, a new required

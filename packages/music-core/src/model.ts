@@ -787,7 +787,18 @@ export const DRUM_PRESETS: InstrumentPreset[] = [
 ]
 
 export function paramSpecs(preset: InstrumentPreset): Record<string, ParamSpec> {
-  return PRESETS[preset].params as Record<string, ParamSpec>
+  return (PRESETS[preset] ?? PRESETS.piano).params as Record<string, ParamSpec>
+}
+
+/**
+ * The track as it plays: a preset this version does not know (a newer GladOffice's, kept in
+ * the file with its parameters: docs/format/README.md, Names from a growing list) plays as
+ * the piano with its own defaults.
+ */
+export function playedTrack<T extends Pick<Track, 'instrument'>>(track: T): T {
+  return track.instrument.preset in PRESETS
+    ? track
+    : { ...track, instrument: { preset: 'piano', params: {} } }
 }
 
 export function defaultParams(preset: InstrumentPreset): Record<string, number> {
@@ -796,7 +807,8 @@ export function defaultParams(preset: InstrumentPreset): Record<string, number> 
 
 /** The preset's parameters with defaults for any the track leaves out. */
 export function effectiveParams(track: Pick<Track, 'instrument'>): Record<string, number> {
-  return { ...defaultParams(track.instrument.preset), ...track.instrument.params }
+  const { instrument } = playedTrack(track)
+  return { ...defaultParams(instrument.preset), ...instrument.params }
 }
 
 export const REVERB_RANGES = {

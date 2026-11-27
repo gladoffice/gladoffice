@@ -37,6 +37,7 @@ import { autoInTurn, fromAt, startAt } from './timeline-starts'
 import { unpainted } from './effects/keyframes-colour'
 import { resolveLinks } from './link'
 import { parseLinks } from './effects/keyframes-link'
+import { CAMERA_MOVES } from '../export/glad-transitions'
 
 /** the page band a scroll step scrubs over: the section holding the element, else its own box */
 function scrollRange(page: Page, el: CanvasElement): { top: number; height: number } {
@@ -576,7 +577,8 @@ function cameraSteps(
   clipped: Set<string>,
 ): Step[] {
   const camera = page.camera
-  if (!camera) return []
+  // a move this version does not know is kept in the file and holds still
+  if (!camera || !CAMERA_MOVES.has(camera.move)) return []
   const move = camera.move
   const size = { width: ctx.width, height: ctx.height }
   const duration = camera.duration ?? page.advanceAfter ?? autoEnd + 4000

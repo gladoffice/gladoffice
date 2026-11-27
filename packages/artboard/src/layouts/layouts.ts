@@ -99,7 +99,7 @@ export const layoutsOf = (doc: Pick<ArtboardDocument, 'layouts' | 'width' | 'hei
   doc.layouts?.length ? doc.layouts : builtinLayouts(doc.width, doc.height)
 
 /** the prompt an empty placeholder shows (an English key, translated by the UI) */
-export const PROMPTS: Record<PlaceholderRole, string> = {
+const PROMPTS: Record<PlaceholderRole, string> = {
   title: 'Click to add title',
   subtitle: 'Click to add subtitle',
   body: 'Click to add text',
@@ -107,6 +107,9 @@ export const PROMPTS: Record<PlaceholderRole, string> = {
   heading: 'Click to add text',
   heading2: 'Click to add text',
 }
+
+/** a placeholder's prompt; a role this version does not know (kept from a newer file) prompts as body text */
+export const promptOf = (role: string): string => PROMPTS[role as PlaceholderRole] ?? PROMPTS.body
 
 /** an empty placeholder box for a layout's placeholder */
 export function placeholderBox(ph: SlideLayout['placeholders'][number]): TextElement {

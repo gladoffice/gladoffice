@@ -3,7 +3,7 @@
  * Loading the data files a score needs (docs/spec/music.md, Realism), for the editor's
  * Worker and for Node: every preset a track uses lists its files (`Voice.data`).
  */
-import type { MusicDoc } from '../model'
+import { playedTrack, type MusicDoc } from '../model'
 import { loadData } from './data'
 import { CLASSIC_KEYS } from './instruments'
 import type { Voice } from './instruments/voice'
@@ -21,13 +21,15 @@ export {
 /** The data files of the presets `doc` uses. */
 export const dataFilesFor = (doc: Pick<MusicDoc, 'tracks'>): string[] => [
   ...new Set(
-    doc.tracks.flatMap(
-      (t) =>
-        (
-          (CLASSIC_KEYS as Record<string, Voice>)[t.instrument.preset] ??
-          voiceOf(t.instrument.preset)
-        )?.data ?? [],
-    ),
+    doc.tracks
+      .map(playedTrack)
+      .flatMap(
+        (t) =>
+          (
+            (CLASSIC_KEYS as Record<string, Voice>)[t.instrument.preset] ??
+            voiceOf(t.instrument.preset)
+          )?.data ?? [],
+      ),
   ),
 ]
 

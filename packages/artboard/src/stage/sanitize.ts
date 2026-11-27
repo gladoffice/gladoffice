@@ -4,6 +4,7 @@
 import type { ArtboardDocument, Page } from '../types'
 import type { ModelPose, Stage, StageStop, StripHero, StripItem, StripRole } from '../types-stage'
 import { isEasingId } from '../animation/easing'
+import { isCatalogName } from '@gladoffice/gladformat/version'
 import { GLB_DATA_URL } from '../model3d/glb-url'
 import { glbLoadsOutside } from '../model3d/glad'
 import { sanitizeField } from '../lightfield/params'
@@ -67,7 +68,11 @@ function cleanStop(v: unknown): StageStop {
   return defined({
     gap: ranged(v.gap, 0, 1_000_000),
     duration: ranged(v.duration, 300, 6000),
-    ease: typeof v.ease === 'string' && isEasingId(v.ease) ? v.ease : undefined,
+    // an easing this version does not know is kept and runs linear
+    ease:
+      typeof v.ease === 'string' && (isEasingId(v.ease) || isCatalogName(v.ease))
+        ? v.ease
+        : undefined,
     motion: MOTIONS.has(v.motion as string) ? (v.motion as StageStop['motion']) : undefined,
     pose: cleanPose(v.pose),
     poster,

@@ -10,6 +10,7 @@ import { PAGE_ROLES } from '../roles'
 import { THEME_SLOTS } from '../utils/theme'
 import { CLIPS_GUARD, MUSIC_SCORE_URL } from '../video/model'
 import { EASING_IDS } from '../animation/easing'
+import { CAMERA_MOVES } from './glad-transitions'
 import { FACE_STYLES } from '@gladoffice/platform/font-embed'
 import { DOC_INFO_FIELDS } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
@@ -31,6 +32,7 @@ import {
   list,
   obj,
   object,
+  named,
   oneOf,
   pattern,
   positive,
@@ -52,7 +54,7 @@ const stageStop = obj(
     gap: range(0, 1_000_000),
     duration: range(300, 6000),
     ease: {
-      anyOf: [oneOf(EASING_IDS), pattern(/^(steps|cubic-bezier|spring|back|elastic)\(.*\)$/)],
+      anyOf: [named(EASING_IDS), pattern(/^(steps|cubic-bezier|spring|back|elastic)\(.*\)$/)],
     },
     motion: oneOf(['straight', 'spin', 'bounce', 'burst']),
     pose: obj(
@@ -171,7 +173,7 @@ export const PAGE_VALUES: Record<string, Schema> = {
   transitionSound: sound,
   camera: obj(
     {
-      move: oneOf(['drift', 'push-in', 'pull-out', 'depth-parallax']),
+      move: named(CAMERA_MOVES),
       amount: range(0, 0.1),
       duration: range(0, 120_000),
       direction: oneOf(['right', 'left', 'up', 'down']),
@@ -196,7 +198,7 @@ export const PAGE_VALUES: Record<string, Schema> = {
 }
 
 /** a page's `app` fields */
-export const APP_PAGE_VALUES: Record<string, Schema> = { role: oneOf(PAGE_ROLES), custom }
+export const APP_PAGE_VALUES: Record<string, Schema> = { role: named(PAGE_ROLES), custom }
 
 /** both colour schemes' roles as #rrggbb in lower case, every role in each */
 const schemeSet = obj(
@@ -273,7 +275,7 @@ export const DOC_VALUES: Record<string, Schema> = {
         placeholders: list(
           obj(
             {
-              role: oneOf(PLACEHOLDERS),
+              role: named(PLACEHOLDERS),
               x: finite,
               y: finite,
               width: finite,

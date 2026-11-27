@@ -12,6 +12,7 @@ import {
   TICKS_PER_QUARTER,
   effectiveParams,
   paramSpecs,
+  playedTrack,
   sectionContexts,
   timeVoice,
   voiceEvents,
@@ -152,7 +153,7 @@ export function checkScore(doc: MusicDoc): Issue[] {
           for (const timed of timeVoice(own))
             marks.push({ start: timed.start, event: timed.event, note: timed.index + 1, voice })
           if (!track) continue
-          const [low, high] = PRESETS[track.instrument.preset].range
+          const [low, high] = PRESETS[playedTrack(track).instrument.preset].range
           own.forEach((e, n) => {
             const out = eventPitches(e).find((p) => p < low || p > high)
             if (out !== undefined)

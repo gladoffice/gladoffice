@@ -19,6 +19,7 @@ import { BLEND_MODES } from '../template-rules/composite-rules.mjs'
 import { GRAIN_KINDS } from '../textures/grain'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
 import { GLAD_TRANSITIONS } from './glad-transitions'
+import { CATALOG_NAME } from '@gladoffice/gladformat/version'
 
 export type Schema = Record<string, unknown>
 /** a level's fields and their schemas (`false`: never written, `true`: any value) */
@@ -81,6 +82,15 @@ export const bool: Schema = { type: 'boolean' }
 export const str: Schema = { type: 'string' }
 export const yes: Schema = { const: true }
 export const oneOf = (values: Iterable<string>): Schema => ({ enum: [...values] })
+/**
+ * a name from a growing list (docs/format/README.md, Names from a growing list): any name is
+ * kept; `examples` lists the ones this version knows
+ */
+export const named = (values: Iterable<string>): Schema => ({
+  type: 'string',
+  pattern: CATALOG_NAME.source,
+  examples: [...values],
+})
 export const pattern = (re: RegExp): Schema => ({ type: 'string', pattern: flaglessPattern(re) })
 export const list = (items: Schema, extra: Schema = {}): Schema => ({
   type: 'array',
@@ -157,7 +167,7 @@ export const strokeDash = obj({ preset: str, values: list(atLeast0) }, ['preset'
 /** an effect's sound: a built-in sound's id, or an imported one with its audio */
 export const sound: Schema = {
   anyOf: [
-    oneOf(SFX_IDS),
+    named(SFX_IDS),
     obj(
       {
         name: { type: 'string', minLength: 1, maxLength: 200 },
@@ -201,14 +211,14 @@ export const backgroundImage = obj(
 )
 /** a page's or a page link's transition: a known effect, its time and options */
 export const transition = (duration: Schema) =>
-  obj({ effect: oneOf(GLAD_TRANSITIONS), duration, params }, ['effect'])
+  obj({ effect: named(GLAD_TRANSITIONS), duration, params }, ['effect'])
 
 // ── the fields every element has
 
 /** an effect an element runs, as `validAnimation` (gladoffice-file.ts) keeps it */
 const animation = obj(
   {
-    effect: oneOf(ANIMATION_EFFECTS),
+    effect: named(ANIMATION_EFFECTS),
     duration: finite,
     delay: finite,
     order: finite,
@@ -216,7 +226,7 @@ const animation = obj(
     path: { type: 'string', maxLength: 4000, pattern: '^[MLCZmlcz0-9.,\\s-]*$' },
     params,
     easing: {
-      anyOf: [oneOf(EASING_IDS), pattern(/^(steps|cubic-bezier|spring|back|elastic)\(.*\)$/)],
+      anyOf: [named(EASING_IDS), pattern(/^(steps|cubic-bezier|spring|back|elastic)\(.*\)$/)],
     },
     sync: { type: 'string', maxLength: 200 },
     split: oneOf(['line', 'word', 'grapheme']),
@@ -353,10 +363,10 @@ export const APP_ELEMENT_VALUES: Fields = {
   assetId: str,
   assetPack: str,
   custom,
-  deco: oneOf(DECO_KINDS),
-  ornamentKind: oneOf(ORNAMENT_KINDS),
-  role: oneOf(ELEMENT_ROLES),
-  section: oneOf(SECTION_KINDS),
+  deco: named(DECO_KINDS),
+  ornamentKind: named(ORNAMENT_KINDS),
+  role: named(ELEMENT_ROLES),
+  section: named(SECTION_KINDS),
   slot: oneOf(['picture', 'video', 'screenshot']),
   picture: pattern(/^[a-z0-9][a-z0-9-]*\.(webp|svg|png|jpg)$/),
   pictureOrigin: pattern(/^[a-z0-9][a-z0-9-]*\.(webp|svg|png|jpg)$/),

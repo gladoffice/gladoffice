@@ -521,12 +521,14 @@ post 1080 × 1080.
   (`packages/artboard/src/template-rules/animation-effects.mjs`): entrances such as
   `fade`, `fly-up`, `zoom`, `wipe`, `typewriter`, exits such as `fade-out` and
   `zoom-out`, emphasis such as `pulse` and many more. An effect with an unknown name is
-  dropped, and the element stays.
+  kept and written back, and the element shows without motion (README, Names from a
+  growing list).
 - **Absolute starts.** `at` on an automatic step is milliseconds on the page's (the
   scene's) clock, 0 to 1 800 000: the step starts then, whatever its order and delay.
 - **Transitions.** A page's `transition` is `{effect, duration}` with an effect such as
   `fade`, `push`, `wipe`, `zoom`, `cover`, `uncover`, `dissolve`, `split`, `circle`,
-  `morph` and the others in `GLAD_TRANSITIONS` (`glad-transitions.ts`).
+  `morph` and the others in `GLAD_TRANSITIONS` (`glad-transitions.ts`). An unknown effect
+  is kept and plays as a fade.
 - **Scenes.** In a video, a scene lasts its page's `advanceAfter` exactly (5000 ms when
   absent; 500 to 600 000 ms; the whole video at most 30 minutes), and click steps play as
   automatic ones.

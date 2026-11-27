@@ -454,6 +454,14 @@ Video).
   - `any element may carry a poster and a reader keeps it`
   - `the JSON Schema accepts an element of an unknown type and keeps known types strict`
   - `an unknown element is drawn by the PDF, PNG and PPTX exports`
+- **Names from a growing list** (owner decision, 2026-11-27; docs/format/README.md): a role,
+  section kind, decoration kind, ornament kind, placeholder role, effect, easing, transition,
+  camera move, built-in sound or mask shape this version does not know is kept verbatim and
+  written back; only its display degrades (no role; no motion; a fade; linear; still; silent;
+  a rectangle). A value that is not a name (letters, digits, `.`, `_`, `:`, `-`) is dropped.
+  - `every name GladOffice knows today is a catalogue name`
+  - `the reader keeps unknown names verbatim and the writer writes them back`
+  - `an unknown effect degrades to an entrance without motion`
 - **A ZIP package**, written by `writeGlad` and read by `readGlad`
   (`packages/artboard/src/export/glad-package.ts`, loaded only when a file is saved or
   opened), in this order:
