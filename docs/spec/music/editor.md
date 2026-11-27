@@ -486,7 +486,7 @@ inserts the clip after the selected bar instead of overwriting`.
 - **Play on entry**: a written, chorded, dragged or moved note sounds for 0.6 s with the
   track's instrument (rendered in a separate render Worker from a one-beat score). The
   speaker toggle turns it off; the choice is kept per browser in
-  `localStorage['gladoffice-music-play-on-entry']` (`on` / `off`, wrapped in try/catch).
+  `localStorage['gladoffice.music.playOnEntry']` (`on` / `off`, wrapped in try/catch).
 - **Phone layout**: at 760 px and below the side panel is a bottom sheet that starts
   collapsed to its tab strip, so the score gets most of the screen; a tab, its handle
   (an expand button with `aria-expanded`) or the Marks button opens it, up to 60 % of
@@ -578,10 +578,9 @@ jumps; repeats are not written out, and playback still expands them.
   (the drum kit freezes every drum track), one undo step.
 - **Show accompaniment tracks**: a toolbar toggle, on by default, hides or shows the
   accompaniment staves. It is remembered per document in this browser
-  (`localStorage['gladoffice-music-accompaniment:<file id>']`, `on` / `off`, wrapped so a
-  blocked storage only loses the memory); the old `gladoffice-music-view:<file id>` key
-  is no longer read. The editor exposes the state (`EditorHandle.showAccompaniment()`)
-  for the PDF and image export.
+  (`localStorage['gladoffice.music.accompaniment:<file id>']`, `on` / `off`, wrapped so a
+  blocked storage only loses the memory). The editor exposes the state
+  (`EditorHandle.showAccompaniment()`) for the PDF and image export.
 - A score with only auto tracks just shows them.
 - Systems break by the page width and never run past the page.
 - Tests (`apps/music/tests/full-score.test.ts`): `music score draws auto tracks with the
@@ -771,8 +770,8 @@ M-P12, 2026-11-14).
 
 The transport has a **Metronome** toggle and a **Count-in** menu (No count-in, 1 bar,
 2 bars) (owner, 2026-10-25). Both are this browser's preferences
-(`localStorage['gladoffice-music-metronome']` `on`/`off` and
-`['gladoffice-music-count-in']` `0`/`1`/`2`, wrapped in try/catch), never the document's
+(`localStorage['gladoffice.music.metronome']` `on`/`off` and
+`['gladoffice.music.countIn']` `0`/`1`/`2`, wrapped in try/catch), never the document's
 (Metronome and count-in).
 
 - The player takes the clicks from the core (`metronomeClicks` over `arrange()`, the
@@ -795,7 +794,7 @@ playing`, `music metronome schedules clicks inside a loop as it wraps`
 The palette's **Piano keyboard** toggle (`aria-expanded`) shows a keyboard under the
 score, C2 to C7, scrolled so middle C is near its start; it scrolls sideways on narrow
 screens, where its keys are larger (40 px white keys). The choice is kept per browser
-(`localStorage['gladoffice-music-piano']`). A key writes its pitch at the cursor with the
+(`localStorage['gladoffice.music.piano']`). A key writes its pitch at the cursor with the
 note-entry model: on a rest the palette's input value, on a note its pitch only, then
 auto-advance, and play on entry sounds it; with nothing selected it starts at the
 track's first event. Shift+click adds the pitch to the selected note's chord. Keys are
@@ -822,7 +821,7 @@ names the limits and shows the tempo in use`. The score shows no
   opening tempo mark unless **Show tempo on the score** (Song tab, off by default) is
   on; tempo changes written in bars (`tempo`, ramps, mid-bar tempos) always show. The
   choice is remembered per document in this browser
-  (`localStorage['gladoffice-music-tempo-mark:<file id>']`) and the PDF and image
+  (`localStorage['gladoffice.music.tempoMark:<file id>']`) and the PDF and image
   exports follow it (`ScoreExportOptions.tempo`, default off; the CLI's `music render`
   too).
 - **The title in place** (owner decision #26, M-N8, 2026-11-14): a double click on the
