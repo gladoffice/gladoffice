@@ -23,7 +23,7 @@
     },
     {
       "label": "Verze",
-      "value": "Schéma 1"
+      "value": "Schéma 1, vedlejší verze 0. Soubor vytvořený v novější vedlejší verzi se otevře jen pro čtení"
     }
   ],
   "sections": [
@@ -55,14 +55,15 @@
       "h2": "Správa sešitu v systému git",
       "paragraphs": [
         "V dialogu Uložit jako vyberte typ **Sešit GladOffice (.gladsheet)**. Pokud chcete sešit uložit jako složku, v níž git sleduje každý soubor zvlášť, vyberte v prohlížeči Chrome či Edge nebo v počítačové aplikaci typ **Složka sešitu GladOffice (.gladsheet)**. Při dalších uloženích se přepíšou jen změněné soubory. Složka `.git` zůstane nedotčená.",
-        "Ke sloučení stačí samotný git. Úpravy různých buněk, nové listy i nové formáty se sloučí bez konfliktu. Totéž platí, pokud v jedné větvi vložíte řádek a ve druhé upravíte buňku. Když se v obou větvích změní stejný řádek textu, git v daném souboru ohlásí konflikt stejně jako u zdrojového kódu. Vyřešte konflikt na těchto řádcích a sešit půjde znovu otevřít."
+        "Ke sloučení stačí samotný git. Úpravy různých buněk, nové listy i nové formáty se sloučí bez konfliktu. Totéž platí, pokud v jedné větvi vložíte řádek a ve druhé upravíte buňku. Když se v obou větvích změní stejný řádek textu, git v daném souboru ohlásí konflikt stejně jako u zdrojového kódu. Vyřešte konflikt na těchto řádcích a sešit půjde znovu otevřít.",
+        "Obsah složky nezávisí na jejím názvu, takže přejmenováním složky nezměníte žádný soubor. Jediný řádek v souboru `.gitattributes` zajistí, že soubory listů budou všude používat konce řádků LF. Sešit otevřete i v případě, že systém Windows změnil konce řádků těchto souborů na CRLF."
       ]
     },
     {
       "h2": "Kontrola po sloučení",
       "paragraphs": [
         "Některá sloučení git vyhodnotí jako bezkonfliktní, ale je třeba je zkontrolovat. Například pokud se v obou větvích vkládaly či odstraňovaly řádky téhož listu nebo pokud se v jedné větvi řádky přesunuly a v druhé vznikl vzorec, který na ně odkazuje číslem řádku. Při každém uložení takového přesunu či vzorce se vytvoří krátká poznámka. Tyto případy lze proto poznat ze samotných souborů.",
-        "Když aplikace Tabulka otevře sloučený sešit s takovým případem, oznámí: „Tento sešit byl sloučen v systému git. Zkontrolujte tyto řádky a vzorce:“ Vypíše nejvýše osm buněk a uvede počet zbývajících. Zkontrolujte je, opravte případné chyby a sešit uložte. Tím se buňky označí jako zkontrolované. Mimo aplikaci vypíše tytéž buňky příkaz `gladoffice gladsheet check`."
+        "Pokud aplikace Tabulka při otevření sloučeného sešitu narazí na takový případ, zobrazí hlášení „Tento sešit byl sloučen v systému git. Zkontrolujte tyto řádky a vzorce:“ a vypíše nejvýše osm buněk. Pak uvede počet zbývajících. Zkontrolujte je, opravte případné chyby a sešit uložte. Tím se buňky označí jako zkontrolované. Mimo aplikaci vypíše tytéž buňky příkaz `gladoffice gladsheet check`. Pokud obě větve přesunuly stejné řádky, výpis přesně určí, které buňky zkontrolovat. Uvede všechny vzorce, které do těchto řádků zapsala jedna či druhá větev. Při kontrole listu se tak stačí podívat na uvedený vzorec."
       ]
     }
   ],

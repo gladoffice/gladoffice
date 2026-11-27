@@ -23,7 +23,7 @@
     },
     {
       "label": "Versie",
-      "value": "Schema 1"
+      "value": "Schema 1, minorversie 0. Een bestand dat met een nieuwere minorversie is gemaakt, wordt alleen-lezen geopend"
     }
   ],
   "sections": [
@@ -55,14 +55,15 @@
       "h2": "Een werkmap in git bewaren",
       "paragraphs": [
         "Kies bij Opslaan als voor **GladOffice-spreadsheet (.gladsheet)** om de werkmap op te slaan. Wil je een map waarvan git elk bestand afzonderlijk volgt, kies dan **GladOffice-spreadsheetmap (.gladsheet)** in Chrome, Edge of de desktopapp. Telkens als je daarna opslaat, worden alleen de gewijzigde bestanden herschreven. De map `.git` blijft ongemoeid.",
-        "Samenvoegen kan gewoon met git. Wijzigingen in verschillende cellen, nieuwe werkbladen en nieuwe celopmaken worden zonder conflicten samengevoegd. Dat geldt ook als de ene partij een rij invoegt en de andere een cel bewerkt. Wijzigen beide dezelfde tekstregel, dan toont git een conflict in het tekstbestand, net als bij broncode. Los het conflict in die regels op om de werkmap weer te kunnen openen."
+        "Samenvoegen kan gewoon met git. Wijzigingen in verschillende cellen, nieuwe werkbladen en nieuwe celopmaken worden zonder conflicten samengevoegd. Dat geldt ook als de ene partij een rij invoegt en de andere een cel bewerkt. Wijzigen beide dezelfde tekstregel, dan toont git een conflict in het tekstbestand, net als bij broncode. Los het conflict in die regels op om de werkmap weer te kunnen openen.",
+        "Niets in de map hangt af van de naam ervan. Als je de map hernoemt, verandert er dus geen enkel bestand. Met één regel in `.gitattributes` behouden de werkbladbestanden op elke computer hun LF-regeleinden. Je kunt de werkmap ook openen als Windows de regeleinden naar CRLF heeft omgezet."
       ]
     },
     {
       "h2": "Controle na het samenvoegen",
       "paragraphs": [
         "Soms ziet git geen conflict, maar moet je de uitkomst toch controleren: in beide takken zijn rijen op hetzelfde werkblad ingevoegd of verwijderd, of in de ene tak zijn rijen verplaatst waarnaar een nieuwe formule in de andere tak met rijnummers verwijst. Bij het opslaan wordt een korte aantekening gemaakt als er rijen zijn verplaatst of zo’n formule is geschreven. Deze gevallen zijn daardoor aan de bestanden zelf te herkennen.",
-        "Bij het openen van zo’n samengevoegde werkmap meldt de app Spreadsheet: “Deze werkmap is samengevoegd in git. Controleer deze rijen en formules:” De app noemt maximaal acht cellen en geeft aan hoeveel er nog meer zijn. Controleer ze, verbeter wat niet klopt en sla op. Daarmee markeer je ze als gecontroleerd. Buiten de app toont `gladoffice gladsheet check` dezelfde cellen."
+        "Als je in de app Spreadsheet een samengevoegde werkmap opent waarin dit voorkomt, zie je de melding “Deze werkmap is in git samengevoegd. Controleer deze rijen en formules:” De app noemt maximaal acht cellen en geeft daarna aan hoeveel er nog meer zijn. Controleer ze, verbeter wat niet klopt en sla op. Daarmee markeer je ze als gecontroleerd. Buiten de app toont `gladoffice gladsheet check` dezelfde cellen. Als twee branches dezelfde rijen hebben verplaatst, geeft de lijst precies aan om welke cellen het gaat. Elke formule die in een van beide branches in die rijen is geschreven, staat in de lijst. Zo kun je je bij het nakijken van het werkblad tot die formule beperken."
       ]
     }
   ],

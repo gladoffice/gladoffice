@@ -23,7 +23,7 @@
     },
     {
       "label": "Versión",
-      "value": "Esquema 1"
+      "value": "Esquema 1, versión menor 0. Un archivo creado con una versión menor posterior se abre en modo de solo lectura"
     }
   ],
   "sections": [
@@ -55,14 +55,15 @@
       "h2": "Gestionar el libro con git",
       "paragraphs": [
         "Para guardar el libro, elige **Libro de GladOffice (.gladsheet)** en Guardar como. Si quieres guardarlo como una carpeta para que git haga el seguimiento archivo por archivo, selecciona **Carpeta de libro de GladOffice (.gladsheet)** en Chrome, Edge o la aplicación de escritorio. Cada vez que vuelvas a guardar, solo se reescribirán los archivos modificados y la carpeta `.git` quedará intacta.",
-        "Para fusionarlo basta con git. Los cambios en celdas distintas, las hojas nuevas y los formatos nuevos se fusionan sin conflictos. Lo mismo ocurre si en una rama se inserta una fila y en la otra se modifica una celda. Si ambas cambian la misma línea de texto, git señala un conflicto en ese archivo, como en el código fuente. Resuelve el conflicto en esas líneas para poder abrir de nuevo el libro."
+        "Para fusionarlo basta con git. Los cambios en celdas distintas, las hojas nuevas y los formatos nuevos se fusionan sin conflictos. Lo mismo ocurre si en una rama se inserta una fila y en la otra se modifica una celda. Si ambas cambian la misma línea de texto, git señala un conflicto en ese archivo, como en el código fuente. Resuelve el conflicto en esas líneas para poder abrir de nuevo el libro.",
+        "Nada de lo que contiene la carpeta depende de su nombre. Si cambias el nombre, no se modifica ningún archivo. Una línea en `.gitattributes` conserva los finales de línea LF de los archivos de la hoja de cálculo en todos los equipos. Puedes seguir abriendo el libro aunque Windows haya cambiado esos finales de línea a CRLF."
       ]
     },
     {
       "h2": "Comprobación después de una fusión",
       "paragraphs": [
         "Algunas fusiones no presentan conflictos para git, pero requieren revisión: las dos ramas han insertado o eliminado filas en la misma hoja, o una ha movido filas mientras en la otra se escribía una fórmula que hace referencia a esas filas por su número. Si se han movido filas o se ha escrito una fórmula de ese tipo, al guardar se añade una breve nota. Así es posible detectar estos casos solo con examinar los archivos.",
-        "Al abrir un libro fusionado en el que se da uno de esos casos, la aplicación Hoja de cálculo indica: «Este libro se ha fusionado en git. Comprueba estas filas y fórmulas:». Muestra hasta ocho celdas e indica cuántas más hay. Revísalas, corrige los errores y guarda para marcarlas como revisadas. Fuera de la aplicación, `gladoffice gladsheet check` indica las mismas celdas."
+        "Al abrir un libro fusionado en el que se da uno de esos casos, la aplicación Hoja de cálculo indica: «Este libro se combinó en git. Revisa estas filas y fórmulas:». Muestra hasta ocho celdas y luego indica cuántas más hay. Revísalas, corrige los errores y guarda. Al guardar, las celdas quedan marcadas como revisadas. Fuera de la aplicación, `gladoffice gladsheet check` indica las mismas celdas. Si dos ramas movieron las mismas filas, la lista identifica las celdas exactas. Incluye todas las fórmulas que se hayan escrito en esas filas en cualquiera de las dos ramas. Así puedes revisar la fórmula correspondiente sin repasar toda la hoja."
       ]
     }
   ],

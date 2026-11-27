@@ -23,7 +23,7 @@
     },
     {
       "label": "Verze",
-      "value": "Schéma 1"
+      "value": "Schéma 1, vedlejší verze 0. Soubor vytvořený v novější vedlejší verzi se otevře jen pro čtení"
     },
     {
       "label": "Specifikace",
@@ -59,7 +59,8 @@
       "h2": "Jak uchovávat dokument v systému git",
       "paragraphs": [
         "V nabídce Uložit jako zvolte **Dokument GladOffice (.gladdoc)**. Chcete-li dokument uchovávat jako složku, v níž git sleduje každý soubor zvlášť, zvolte v prohlížeči Chrome či Edge nebo v desktopové aplikaci **Složka dokumentu GladOffice (.gladdoc)**. Při dalším ukládání se zapíšou jen změněné soubory. Obsah `.git` zůstane vždy nedotčený.",
-        "Ke sloučení změn stačí samotný git. Týkají-li se dvě změny stejného řádku, git označí konflikt v textovém souboru stejně jako ve zdrojovém kódu. Stačí dotčené řádky opravit a dokument půjde znovu otevřít."
+        "Ke sloučení změn stačí samotný git. Týkají-li se dvě změny stejného řádku, git označí konflikt v textovém souboru stejně jako ve zdrojovém kódu. Stačí dotčené řádky opravit a dokument půjde znovu otevřít.",
+        "Název složky se v ní neukládá, takže přejmenováním složky nezměníte žádný soubor. Řádek v souboru `.gitattributes` zajistí, že textové soubory budou na všech počítačích používat konce řádků LF. Složku otevřete i v případě, že systém Windows v ní nastavil konce řádků na CRLF."
       ]
     }
   ],

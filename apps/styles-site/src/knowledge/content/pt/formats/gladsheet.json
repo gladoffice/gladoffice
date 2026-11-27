@@ -23,7 +23,7 @@
     },
     {
       "label": "Versão",
-      "value": "Esquema 1"
+      "value": "Esquema 1, versão secundária 0. Um arquivo criado com uma versão secundária mais recente abre no modo somente leitura"
     }
   ],
   "sections": [
@@ -55,14 +55,15 @@
       "h2": "Como manter a pasta de trabalho no git",
       "paragraphs": [
         "Em Salvar como, escolha **Planilha do GladOffice (.gladsheet)** para salvar a pasta de trabalho. Se quiser guardá-la em uma pasta para que o git acompanhe cada arquivo, escolha **Pasta de planilha do GladOffice (.gladsheet)** no Chrome, no Edge ou no app para computador. Nas próximas vezes que você salvar, só os arquivos alterados serão regravados. Nada muda na pasta `.git`.",
-        "O próprio git faz a mesclagem. Edições em células diferentes, novas planilhas e novos formatos são mesclados sem conflitos, assim como a inserção de uma linha em um branch e a edição de uma célula no outro. Se os dois branches alterarem a mesma linha de texto, o git mostrará um conflito no arquivo, como no código-fonte. Resolva o conflito nessas linhas para conseguir abrir a pasta de trabalho novamente."
+        "O próprio git faz a mesclagem. Edições em células diferentes, novas planilhas e novos formatos são mesclados sem conflitos, assim como a inserção de uma linha em um branch e a edição de uma célula no outro. Se os dois branches alterarem a mesma linha de texto, o git mostrará um conflito no arquivo, como no código-fonte. Resolva o conflito nessas linhas para conseguir abrir a pasta de trabalho novamente.",
+        "Nada dentro da pasta depende do nome dela. Por isso, renomeá-la não altera nenhum arquivo. Uma linha no `.gitattributes` mantém os arquivos da planilha com quebras de linha LF em qualquer máquina. Se o Windows converter essas quebras de linha para CRLF, a pasta de trabalho ainda abre."
       ]
     },
     {
       "h2": "A verificação após a mesclagem",
       "paragraphs": [
         "Algumas mesclagens não geram conflitos no git, mas precisam de revisão: os dois branches inseriram ou excluíram linhas na mesma planilha, ou um branch moveu linhas enquanto o outro criou uma fórmula que faz referência a elas pelo número. Ao salvar depois de mover linhas ou escrever uma fórmula desse tipo, o app grava uma breve anotação. Assim, é possível identificar esses casos só com os arquivos.",
-        "Se o app Planilha detectar um caso assim ao abrir uma pasta de trabalho mesclada, ele avisa: “Esta pasta de trabalho foi mesclada no git. Verifique estas linhas e fórmulas:” Em seguida, lista até oito células e informa quantas ficaram de fora. Verifique as células, corrija o que for preciso e salve. Ao salvar, elas ficam marcadas como revisadas. Fora do app, `gladoffice gladsheet check` lista as mesmas células."
+        "Se o app Planilha detectar um caso assim ao abrir uma pasta de trabalho mesclada, ele avisa: “Esta pasta de trabalho foi mesclada no git. Revise estas linhas e fórmulas:” Em seguida, lista até oito células e informa quantas ficaram de fora. Verifique as células, corrija o que for preciso e salve. Ao salvar, elas ficam marcadas como revisadas. Fora do app, `gladoffice gladsheet check` lista as mesmas células. Quando dois ramos movem as mesmas linhas, a lista identifica as células com precisão. Ela aponta todas as células dessas linhas em que pelo menos um dos ramos gravou uma fórmula. Assim, você pode conferir cada fórmula sem revisar a planilha inteira."
       ]
     }
   ],

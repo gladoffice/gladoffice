@@ -23,7 +23,7 @@
     },
     {
       "label": "Version",
-      "value": "Schema 1"
+      "value": "Schema 1, Nebenversion 0. Dateien, die mit einer neueren Nebenversion erstellt wurden, lassen sich nur schreibgeschützt öffnen."
     },
     {
       "label": "Spezifikation",
@@ -59,7 +59,8 @@
       "h2": "Das Dokument in git verwalten",
       "paragraphs": [
         "Wählen Sie im Dialog „Speichern unter“ die Option **GladOffice-Dokument (.gladdoc)**. Für einen Ordner, dessen Dateien git einzeln verfolgen kann, wählen Sie in Chrome, Edge oder der Desktop-App **GladOffice-Dokumentordner (.gladdoc)**. Bei späteren Speichervorgängen werden nur geänderte Dateien geschrieben. `.git` bleibt dabei immer unberührt.",
-        "Zum Zusammenführen reicht git allein. Betreffen zwei Änderungen dieselbe Zeile, markiert git den Konflikt wie bei Programmcode in der Textdatei. Korrigieren Sie die betroffenen Zeilen, dann lässt sich das Dokument wieder öffnen."
+        "Zum Zusammenführen reicht git allein. Betreffen zwei Änderungen dieselbe Zeile, markiert git den Konflikt wie bei Programmcode in der Textdatei. Korrigieren Sie die betroffenen Zeilen, dann lässt sich das Dokument wieder öffnen.",
+        "Der Ordnername wird im Ordner selbst nicht gespeichert. Wenn Sie den Ordner umbenennen, ändert sich keine Datei. Eine Zeile in `.gitattributes` sorgt dafür, dass die Textdateien auf jedem Rechner LF-Zeilenenden behalten. Der Ordner lässt sich auch dann öffnen, wenn Windows die Zeilenenden auf CRLF umgestellt hat."
       ]
     }
   ],
