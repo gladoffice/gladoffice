@@ -49,6 +49,9 @@ durations display negatives and rounded zero`.
     marker on a 12-hour clock (`hh:mm:ss a/p` of 14:35:27 is `02:35:27 p`), in the grid too.
   - `WEEKNUM(date, 21)` and `ISOWEEKNUM` are the ISO 8601 week (Monday weeks, week 1 holds
     4 January): 2016-01-04 is week 1, 2015-12-28 week 53 (Univer counted up to 54).
+  - `WORKDAY.INTL` reads a start date and a day count given as cells (Univer read the
+    reference itself and counted from day 0: `WORKDAY.INTL(F44,24)` of 2014-03-11 is
+    41743, not 33).
   - `AGGREGATE` skips hidden rows for the options that say so (1, 3, 5, 7; the editor loads
     a hidden row as hidden), nested `SUBTOTAL`/`AGGREGATE` for 0 to 3, and errors for 2, 3,
     6 and 7, also in function 3 (`COUNTA`, which counted error cells).
@@ -85,7 +88,7 @@ durations display negatives and rounded zero`.
     file's folder), "numfile" (the sheets), "origin" (`$A:$A$1`), "recalc" (`Automatic` or
     `Manual`), "release" (`16.0`) and "system" (`pcdos`, `mac` on a Mac), `#N/A` for the
     memory types Excel retired and for "osversion"; `GROUPBY(row_fields, values, function,
-    [field_headers], [total_depth], [sort_order], [filter_array])` with the function given
+[field_headers], [total_depth], [sort_order], [filter_array])` with the function given
     by name (`_xleta.SUM` in the file): one row per distinct key, keys ascending (sort order
     −1 descending), a `Total` row unless total depth is 0 (at the top when negative), the
     header row detected when field headers is omitted (text over a number); `SUM`,
@@ -108,6 +111,7 @@ durations display negatives and rounded zero`.
   (`apps/sheets/tests/formula-excel-functions.test.ts`):
   `TEXT formats with the grid formatter in the workbook epoch`,
   `WEEKNUM with return type 21 is the ISO week`,
+  `WORKDAY.INTL reads a start date given as a cell`,
   `AGGREGATE COUNTA skips error values when the option ignores them`,
   `AGGREGATE skips hidden rows and nested subtotals as its option says`,
   `rounding reads the quotient to 15 significant digits`,
@@ -166,7 +170,7 @@ durations display negatives and rounded zero`.
     `sheet apply` that recalculates them answers `#NAME?`. Owner decision, 2026-11-25:
     IronCalc stays unvendored for Alpha; the gaps are reported upstream and listed for the
     user in `packages/cli/README.md` (Formula engine limits), which `gladoffice guide
-    sheets` and the agent skill point to.
+sheets` and the agent skill point to.
 
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline

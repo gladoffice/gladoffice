@@ -79,6 +79,25 @@ describe('WEEKNUM', () => {
   }, 30_000)
 })
 
+describe('WORKDAY.INTL', () => {
+  it('WORKDAY.INTL reads a start date given as a cell', async () => {
+    // functions-excel-2010.xlsx, Sheet1!B75, B76, B78, B79
+    const cells = { F44: 41709, G44: 41714, G45: 41733, G46: 41718, G47: 41640 }
+    Object.assign(cells, { H3: 39448, H4: 39508, H5: 39751 })
+    expect(
+      await results(
+        [
+          '=WORKDAY.INTL(H3,H5,1,H4)',
+          '=WORKDAY.INTL(F44,24)',
+          '=WORKDAY.INTL(F44,24,13,G44:G47)',
+          '=WORKDAY.INTL(F44,24,"0101010",G44:G47)',
+        ],
+        cells,
+      ),
+    ).toEqual([95099, 41743, 41740, 41754])
+  }, 30_000)
+})
+
 // functions-excel-2010.xlsx, Sheet2: C1:F11 with row 6 hidden; C10, E10 and F10 are nested
 // AGGREGATEs and C11, E11, F11 SUBTOTALs, which the options up to 3 skip.
 const aggregateData: Record<string, unknown> = {

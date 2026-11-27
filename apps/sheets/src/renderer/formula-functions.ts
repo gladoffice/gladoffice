@@ -136,6 +136,10 @@ function isoWeekOf(serial: BaseValueObject, fallback: BaseFunction): BaseValueOb
   })
 }
 
+const isSingleCell = (value: BaseValueObject): boolean =>
+  (value as ArrayValueObject).getRowCount() === 1 &&
+  (value as ArrayValueObject).getColumnCount() === 1
+
 // Convert at the date-function boundary (and TEXT); arithmetic and stored serials keep their epoch.
 export function installDateFunctions(
   runtime: UniverRuntime,
@@ -172,6 +176,14 @@ export function installDateFunctions(
                 : v
             return value.isArray() ? value.map(convert) : convert(value)
           })
+          // Univer's WORKDAY.INTL checks a one-cell start date and day count but reads the
+          // references themselves
+          if (name === 'WORKDAY.INTL')
+            for (const index of [0, 1]) {
+              const arg = normalized[index]
+              if (arg?.isArray() && isSingleCell(arg))
+                normalized[index] = (arg as ArrayValueObject).get(0, 0) ?? NullValueObject.create()
+            }
           if (/^(WORKDAY|NETWORKDAYS)/.test(name)) {
             const holiday = name.endsWith('.INTL') ? 3 : 2
             if (normalized[holiday])
