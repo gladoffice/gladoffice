@@ -175,3 +175,22 @@ export function growSitePages(doc: ArtboardDocument): void {
     if (bottom > pageHeight(doc, page)) page.height = Math.ceil(bottom)
   }
 }
+
+/** the list holding element `id` (the page's or a group's) and its index there */
+export function findContainer(
+  page: Page,
+  id: string,
+): { list: CanvasElement[]; index: number } | undefined {
+  const visit = (list: CanvasElement[]): { list: CanvasElement[]; index: number } | undefined => {
+    for (let i = 0; i < list.length; i++) {
+      const el = list[i]
+      if (el.id === id) return { list, index: i }
+      if (el.type === 'group') {
+        const hit = visit(el.children)
+        if (hit) return hit
+      }
+    }
+    return undefined
+  }
+  return visit(page.elements)
+}

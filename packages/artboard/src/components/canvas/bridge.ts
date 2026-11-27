@@ -20,6 +20,8 @@ interface RenderBridge {
   readonly textRevision: number
   /** the last selection inside the editing box, as plain-text offsets */
   readonly textSelection: { start: number; end: number } | null
+  /** the language of the document's text, for the editor's spell check */
+  textLang?(): string
   onTextHeight(id: string, height: number): void
   /** the text's height is measured while it is edited in place too (a text in auto layout) */
   measuresWhileEditing?(id: string): boolean
@@ -35,8 +37,8 @@ interface RenderBridge {
   onTextNext?(id: string): boolean
   onTextSelection(id: string, range: { start: number; end: number }): void
   onTextToggle(id: string, style: TextToggle): void
-  /** Ctrl/⌘+Shift+> and <: grow or shrink the selected text */
-  onTextFontStep?(id: string, dir: 1 | -1): void
+  /** fine: 1 pt (Ctrl+] and Ctrl+[) instead of the next listed size */
+  onTextFontStep?(id: string, dir: 1 | -1, fine?: boolean): void
   /** Ctrl/⌘+Z, Ctrl/⌘+Y and Ctrl/⌘+Shift+Z in the box: the edit session's own history */
   onTextHistory?(redo: boolean): void
   /** Ctrl/⌘+K in the box: the Link popover for the selected text */

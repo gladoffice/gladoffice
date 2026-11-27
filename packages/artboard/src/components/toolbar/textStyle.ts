@@ -53,9 +53,9 @@ export function styleText(
 }
 
 /** Grow or shrink font: PowerPoint's sizes in a deck, 2 px in a design (utils/fontSteps). */
-export function stepFont(ids: string[], dir: 1 | -1): void {
+export function stepFont(ids: string[], dir: 1 | -1, fine = false): void {
   const deck = resolveKind(editor.doc) === 'deck'
-  styleText(ids, (s) => ({ fontSize: stepFontPx(s.fontSize, dir, deck) }))
+  styleText(ids, (s) => ({ fontSize: stepFontPx(s.fontSize, dir, deck, fine) }))
 }
 
 /** switch a style on, or off when the whole selection (or box) already has it */

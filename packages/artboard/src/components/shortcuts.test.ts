@@ -134,7 +134,7 @@ describe('shortcuts', () => {
     expect(editor.selection).toEqual([])
   })
 
-  it('Tab steps through the elements on the canvas and leaves it past either end', () => {
+  it('Tab steps through the elements on the canvas and wraps past either end', () => {
     deck()
     editor.doc.pages[0]!.elements.push(createText({ id: 'second', text: 'Second' }))
     editor.clearSelection()
@@ -144,13 +144,25 @@ describe('shortcuts', () => {
     expect(editor.selection).toEqual(['keep'])
     expect(keyOn(viewport, 'Tab')).toBe(true)
     expect(editor.selection).toEqual(['second'])
-    // past the last element the browser moves the focus on; nothing wraps around
-    expect(keyOn(viewport, 'Tab')).toBe(false)
-    expect(editor.selection).toEqual(['second'])
+    // past the last element Tab wraps to the first, as PowerPoint (F6 leaves the canvas)
+    expect(keyOn(viewport, 'Tab')).toBe(true)
+    expect(editor.selection).toEqual(['keep'])
     expect(keyOn(viewport, 'Tab', { shiftKey: true })).toBe(true)
-    expect(editor.selection).toEqual(['keep'])
-    expect(keyOn(viewport, 'Tab', { shiftKey: true })).toBe(false)
-    expect(editor.selection).toEqual(['keep'])
+    expect(editor.selection).toEqual(['second'])
+    // a page with nothing on it leaves Tab to the browser
+    editor.mapDocument((d) => void (d.pages[0]!.elements = []))
+    expect(keyOn(viewport, 'Tab')).toBe(false)
+  })
+
+  it('Alt+F5 opens the presenter view in a deck and leaves a design alone', () => {
+    deck()
+    expect(keyOn(document.body, 'F5', { altKey: true })).toBe(true)
+    expect(ui.presenter).toBe(true)
+    expect(ui.presenting).toBe(false)
+    ui.presenter = false
+    editor.mapDocument((d) => void (d.kind = 'design'))
+    expect(keyOn(document.body, 'F5', { altKey: true })).toBe(false)
+    expect(ui.presenter).toBe(false)
   })
 
   /** a deck of two slides on slide 2; `start` presses a key that must start the show */

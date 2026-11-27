@@ -3,8 +3,8 @@
   import { cellBoxes, cellId, parseCellId } from '../../utils/table'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
   import { untrack } from 'svelte'
-  import type { Attachment } from 'svelte/attachments'
-  import { editor, findElement, FIT_MARGIN } from '../../store/editorStore.svelte'
+  import { canvasWheel } from './wheel'
+  import { editor, findElement } from '../../store/editorStore.svelte'
   import { isVideo } from '../../video/model'
   import { t } from '../../i18n'
   import { createImage, createText, cloneElement, createShape } from '../../utils/factory'
@@ -19,6 +19,9 @@
   import { isPicture, lottieOf, panelItemElement, pictureOf, type PanelItem } from './dropFiles'
   import type { CanvasElement } from '../../types'
   import { pageHeight } from '../../utils/pages'
+  import { tabChangesLevel } from '../../text/runs'
+  import { shapeTextOf } from '../../utils/shape-text'
+  import { documentLang } from '../../layout/direction'
   import { resolveKind } from '../../export/html/kind'
   import { offersNewSizes } from '../../data/presets'
   import { setRenderBridge } from './bridge'
@@ -32,6 +35,7 @@
     insertElements,
     nextPlaceholder,
     shapeSize,
+    typeInShape,
     withDefaultShape,
   } from '../actions'
   import { errorToast } from '../overlays.svelte'
@@ -156,7 +160,8 @@
       const el = findElement(editor.page, id) ?? editor.cellTextOf(id)
       if (el?.type === 'text') toggleText([id], el, style)
     },
-    onTextFontStep: (id, dir) => stepFont([id], dir),
+    onTextFontStep: (id, dir, fine) => stepFont([id], dir, fine),
+    textLang: () => documentLang(editor.doc, document.documentElement.lang || 'en'),
     // the store steps through the edit session first (docs/spec/editors.md, Rich text)
     onTextHistory: (redo) => (redo ? editor.redo() : editor.undo()),
     // the Link popover for the selected text, as the text's context menu opens it
@@ -166,6 +171,12 @@
       else indentText([id], command.indent)
     },
     onTextTab: (id, back) => {
+      const s = editor.textSelection
+      const box = findElement(editor.page, id)
+      if (box?.type === 'text' && s?.id === id && tabChangesLevel(box, s.start, s.end)) {
+        indentText([id], back ? -1 : 1)
+        return true
+      }
       // Tab and Shift+Tab move between the cells of a table
       const cell = parseCellId(id)
       const table = cell && findElement(editor.page, cell.tableId)
@@ -249,30 +260,6 @@
 
   // ───────────────────────── zoom / pan
 
-  const wheel: Attachment<HTMLDivElement> = (el) => {
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault()
-      if (e.ctrlKey || e.metaKey) {
-        const rect = el.getBoundingClientRect()
-        editor.zoomBy(Math.exp(-e.deltaY * 0.0022), {
-          x: e.clientX - rect.left,
-          y: e.clientY - rect.top,
-        })
-        return
-      }
-      const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX
-      const dy = e.shiftKey && !e.deltaX ? 0 : e.deltaY
-      let y = editor.pan.y - dy
-      // a page taller than the viewport scrolls like a document: stop at its ends
-      const ph = pageHeight(editor.doc, editor.page) * editor.zoom
-      const vh = el.clientHeight
-      if (ph > vh - FIT_MARGIN * 2) y = clamp(y, vh - ph - FIT_MARGIN, FIT_MARGIN)
-      editor.pan = { x: editor.pan.x - dx, y }
-    }
-    el.addEventListener('wheel', onWheel, { passive: false })
-    return () => el.removeEventListener('wheel', onWheel)
-  }
-
   // ───────────────────────── selection & movement
 
   /** the group the selection is inside (docs/spec/editors.md, Selecting inside groups) */
@@ -305,7 +292,8 @@
     }
   }
 
-  const beginMove = (e: PointerEvent, targetId: string) => {
+  /** `onClick`: a press that never moved (the click's own job, a Shift or Ctrl/⌘ click) */
+  const beginMove = (e: PointerEvent, targetId: string, onClick?: () => void) => {
     let ids = editor.selection.includes(targetId) ? editor.selection : [targetId]
     const startPositions = new Map<string, { x: number; y: number }>()
     let drop = () => {}
@@ -316,8 +304,8 @@
     startDrag(e, {
       onStart: (ev) => {
         editor.beginGesture()
-        if (ev.altKey) {
-          // alt-drag duplicates and moves the copies
+        if (ev.altKey || deepKey(ev)) {
+          // Alt-drag (Canva, Figma) and Ctrl/⌘-drag (PowerPoint) move copies
           const copies = ids
             .map((id) => findElement(editor.page, id))
             .filter((el): el is CanvasElement => !!el && !el.locked)
@@ -375,7 +363,7 @@
           if (Math.abs(pdx) > Math.abs(pdy)) pdy = 0
           else pdx = 0
         }
-        if (snapCandidates && startBox && !deepKey(ev)) {
+        if (snapCandidates && startBox) {
           const moved = { ...startBox, x: startBox.x + pdx, y: startBox.y + pdy }
           const snap = snapRect(moved, snapCandidates, SNAP_THRESHOLD / editor.zoom)
           pdx += snap.dx
@@ -397,7 +385,8 @@
       onEnd: (moved, ev) => {
         drop()
         editor.endGesture()
-        if (!moved && ids.length === 1) clickPlaceholder(targetId, ev)
+        if (!moved) onClick?.()
+        if (!moved && ids.length === 1 && !onClick) clickPlaceholder(targetId, ev)
       },
     })
   }
@@ -637,7 +626,9 @@
     }
 
     beforePresses = [beforePresses[1], editor.selection]
-    const id = raw ? resolveTarget(raw, deepKey(e)) : null
+    // a Ctrl/⌘ press picks the deepest element on its click; its drag copies what a plain one moves
+    const id = raw ? resolveTarget(raw) : null
+    const deep = raw && deepKey(e) ? resolveTarget(raw, true) : null
     if (!id) {
       // on touch screens one finger on empty space pans, like every mobile canvas
       if (e.pointerType === 'touch') {
@@ -658,7 +649,13 @@
       return
     }
     if (e.shiftKey) {
-      editor.select([id], { additive: true })
+      // Shift held before the press: a drag moves the selection along one axis, a click
+      // adds or removes the element (with Ctrl/⌘ the deepest)
+      const pick = deep ?? id
+      const was = editor.selection.includes(pick)
+      if (!was) editor.select([pick], { additive: true })
+      if (!el.locked && !preview.active)
+        beginMove(e, pick, () => was && editor.select([pick], { additive: true }))
       return
     }
     if (!editor.selection.includes(id)) editor.select([id])
@@ -672,13 +669,17 @@
         onClick: (ev) => clickPlaceholder(id, ev),
       })
     // at a preview width any other element's place is the layout's: it is selected, not moved
-    else if (!preview.active) beginMove(e, id)
+    else if (!preview.active)
+      beginMove(e, id, deep && deep !== id ? () => editor.select([deep]) : undefined)
   }
 
   const onDoubleClick = (e: MouseEvent) => {
     const raw = targetOf(e)
     // a double-click in the text being edited selects a word there
     if (!raw || e.shiftKey || editor.editingTextId) return
+    // a shape with text (or the shape in it) edits that text at once (Typing in a shape)
+    const hit = resolveTarget(raw)
+    if (hit && !deepKey(e) && shapeTextOf(editor.page, hit)) return void typeInShape(hit)
     // the gesture's clicks selected already: the scope is the one they left
     const action = doubleClick(editor.page, raw, scope, beforePresses[0], deepKey(e))
     if (!action) return
@@ -704,6 +705,7 @@
       ui.chartData = el.id
     } else if (el.type === 'image' && el.src) editor.startCrop(el.id)
     else if (el.type === 'model3d') startOrbit(el.id)
+    else if (el.type === 'shape') typeInShape(el.id)
     else if (isImagePlaceholder(el)) void pickAndFillImage(el.id)
   }
 
@@ -941,7 +943,7 @@
 
 <div
   bind:this={node}
-  {@attach wheel}
+  {@attach canvasWheel}
   {@attach guardMiddlePaste}
   role="application"
   tabindex="-1"

@@ -204,6 +204,7 @@
   /** enter like Canva: the runs written once (the DOM owns them while editing), all selected */
   function startEditing(box: HTMLElement) {
     editBox = box
+    box.lang = untrack(() => bridge?.textLang?.() ?? '')
     shownRevision = untrack(() => bridge?.textRevision ?? 0)
     writeEditorDom(
       box,
@@ -287,6 +288,7 @@
   }
 
   function onKeyDown(e: KeyboardEvent) {
+    const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey
     // PowerPoint: Ctrl+Shift+= superscript, Ctrl+= subscript
     const script =
       e.code === 'Equal' || e.key === '=' || e.key === '+'
@@ -297,10 +299,7 @@
     const toggle =
       (e.ctrlKey || e.metaKey) && !e.altKey ? (TOGGLES[e.key.toLowerCase()] ?? script) : undefined
     // PowerPoint's paragraph keys: align (Ctrl/⌘+L/E/R/J), list level (Alt+Shift+arrows)
-    const align =
-      (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey
-        ? PARAGRAPH_ALIGN[e.key.toLowerCase()]
-        : undefined
+    const align = mod ? PARAGRAPH_ALIGN[e.key.toLowerCase()] : undefined
     const indent =
       e.altKey && e.shiftKey && !(e.ctrlKey || e.metaKey)
         ? e.key === 'ArrowRight'
@@ -316,12 +315,13 @@
       bridge.onTextParagraph(el.id, align ? { align } : { indent: indent! })
       return
     }
-    // PowerPoint's Grow and Shrink Font: Ctrl/⌘+Shift+> and <
+    // PowerPoint's Grow and Shrink Font: Ctrl/⌘+Shift+> and <, or brackets for 1 pt
+    const fine = mod && (e.key === ']' || e.key === '[')
     const step =
       (e.ctrlKey || e.metaKey) && !e.altKey
-        ? e.key === '>' || (e.shiftKey && e.code === 'Period')
+        ? (fine && e.key === ']') || e.key === '>' || (e.shiftKey && e.code === 'Period')
           ? 1
-          : e.key === '<' || (e.shiftKey && e.code === 'Comma')
+          : (fine && e.key === '[') || e.key === '<' || (e.shiftKey && e.code === 'Comma')
             ? -1
             : undefined
         : undefined
@@ -329,7 +329,7 @@
       e.preventDefault()
       e.stopPropagation()
       syncSelection()
-      bridge.onTextFontStep(el.id, step)
+      bridge.onTextFontStep(el.id, step, fine)
       return
     }
     // undo and redo step through the edit session, style commands included: the browser's
@@ -368,12 +368,15 @@
       e.stopPropagation()
       return
     }
-    if (e.key === 'Tab' && !composing && bridge?.onTextTab?.(el.id, e.shiftKey)) {
-      e.preventDefault()
-      e.stopPropagation()
-      return
+    // Tab: a list level at a list paragraph's start, else a table's next cell
+    if (e.key === 'Tab' && !composing) {
+      syncSelection()
+      if (bridge?.onTextTab?.(el.id, e.shiftKey)) {
+        e.preventDefault()
+        e.stopPropagation()
+        return
+      }
     }
-    const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey
     // Ctrl/⌘+K: Link, as the text's context menu says
     if (mod && letter === 'k' && !composing && bridge?.onTextLink) {
       e.preventDefault()
@@ -412,7 +415,8 @@
     contenteditable="true"
     role="textbox"
     tabindex="0"
-    spellcheck="false"
+    spellcheck="true"
+    class="text-editing"
     style={textCss(el)}
     style:outline="none"
     style:cursor="text"
@@ -573,3 +577,19 @@
 {:else}
   <div bind:this={node} style={textCss(view)}>{el.text || ' '}</div>
 {/if}
+
+<style>
+  /* a list shows its markers while it is typed into (writeEditorDom marks its paragraphs) */
+  .text-editing > :global([data-list-item]) {
+    display: list-item;
+    list-style-position: outside;
+  }
+
+  .text-editing > :global([data-list-item='bullet']) {
+    list-style-type: disc;
+  }
+
+  .text-editing > :global([data-list-item='number']) {
+    list-style-type: decimal;
+  }
+</style>

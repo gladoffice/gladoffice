@@ -10,6 +10,7 @@
     clickFormatBackground,
     deletePageWithUndo,
     insertElements,
+    newPageAfter,
     pickBackgroundPicture,
   } from '../actions'
   import { newComment } from '../canvas/contextMenu'
@@ -376,7 +377,12 @@
               if (!editor.masterView) slideMenu(e.clientX, e.clientY, i)
             }}
             onkeydown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') editor.setPageIndex(i)
+              // PowerPoint: Enter on a thumbnail adds a page after it; Space opens it
+              if (e.key === 'Enter' && !editor.masterView) {
+                e.preventDefault()
+                e.stopPropagation()
+                newPageAfter(i)
+              } else if (e.key === 'Enter' || e.key === ' ') editor.setPageIndex(i)
             }}
             class="page-thumb"
             class:active
@@ -468,8 +474,7 @@
         type="button"
         data-add-slide
         data-command="pages.Add page"
-        onclick={() =>
-          editor.addPage(editor.pageIndex, nextLayout(layoutsOf(editor.doc), editor.page.layout))}
+        onclick={() => newPageAfter()}
         class="add-slide"
       >
         <Icon icon={Plus} size={14} />
