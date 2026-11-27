@@ -9,6 +9,7 @@ import {
   APP_PAGE_ROLES,
   DECK_PAGE_ROLES,
   PAGE_ROLES,
+  PAGE_ROLES_BY_KIND as KIND_PAGE_ROLES,
   SITE_PAGE_ROLES,
   type ElementRole,
   type PageRole,
@@ -19,15 +20,6 @@ import { uid } from '../utils/id'
 import { fitScriptFonts } from './script-fonts'
 
 type DeckPageRole = (typeof DECK_PAGE_ROLES)[number]
-
-/** the page roles of a kind of document (a design's pages have none) */
-const KIND_PAGE_ROLES: Record<DocKind, readonly PageRole[]> = {
-  deck: DECK_PAGE_ROLES,
-  site: SITE_PAGE_ROLES,
-  app: APP_PAGE_ROLES,
-  design: [],
-  video: [],
-}
 
 /** One page's content (a slide, a design page, a website page, an app screen), by role. */
 export interface ContentSlide {

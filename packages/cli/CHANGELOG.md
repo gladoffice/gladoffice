@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- Website semantics (docs/spec/template-semantics.md, Semantic websites): the website page roles are `home`, `about`, `services`, `work`, `contact`, `events`, `article`, `archive` and `other`; `pricing` (now `services`) and `blog` are gone. New text roles `tag`, `author`, `lead`, `legal`; new section kinds `intro`, `posts`, `article`, `newsletter`; an image's `alt`, a page's `post` and the site setting `standardPages` (`setSiteSettings`). The contract lists these id catalogues under `catalogues`.
 - API version 1. The error envelope is `{ status, tool, code, exit_code, message, suggestion?, detail? }`: `code` is the stable string (was `error`), `exit_code` the number (was `code`), and `tool` names the MCP tool or the CLI command path (was `command`). The success envelope says `tool` too.
 - A rejected op in `detail.failures` says `code` and `message` (was `reason` and `error`); `available` lists ids only.
 - Missing in this installation (a local browser, the app, a model, a library) is the new code `unavailable` with exit code 4 and `detail.needs`, `detail.install_hint` and, where the open app can do it, `detail.run_in: "live_tab_execute"`. It replaces `unsupported` (Chrome not found, library not installed, MOBI books), `file_not_found` (template and music libraries, style data), and the sheets and image editor-only refusals (`not_available`, `app_only`).
@@ -29,6 +30,7 @@
 
 ### Added
 
+- `design apply` and MCP `design_apply` set element and page roles, section kinds on groups and image alt text. `setPage` edits a page's role and website post metadata, and `design read` and `design_read` show these fields.
 - Zotero, EndNote, Mendeley and Citavi citations (docs/spec/docs-citation-fields.md): `docs read --fields` lists each citation once with its whole result, `docs apply` edits keep every citation's field code and the plugin's document properties, and `docs check` gives the new note `plugin_citations` (how many, from which plugins; refresh them in Word).
 - `design apply` ops `addLightField` and `setLightField` take `field.speed` (0.25 to 4, default 1; `null` removes it in `setLightField`): how fast the light field's own clock runs, so its keys, flows and turns run faster or slower together; `design read` lists it when it is not 1. Card flip's `params.depth` (1-10, default 4: the perspective as a multiple of the card's longer side) is a plain animation param, named in `guide design animation`.
 - `sheet apply` (and `sheet write`) keep the result a workbook stores for a formula the local engine cannot compute (an engine error, a 3D reference, another workbook, a 1904 workbook, `DOLLAR`/`NUMBERSTRING`) instead of replacing it with an error or clearing it; the new warnings `stored_value_kept` and `stale_kept_value` (when the batch changed cells the formula reads) list those cells.

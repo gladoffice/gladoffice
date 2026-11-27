@@ -68,7 +68,13 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     // owner decisions, 2026-11-09: one review text for every channel
     expect(DESIGN_GUIDE.trimEnd().endsWith(REVIEW_SHEET.trimEnd())).toBe(true)
     expect(REVIEW_SHEET).toMatch(/^### 11\. /)
-    for (const part of ['contact sheet', 'not in the brief', 'Review:', 'empty picture frame', 'through text'])
+    for (const part of [
+      'contact sheet',
+      'not in the brief',
+      'Review:',
+      'empty picture frame',
+      'through text',
+    ])
       expect(REVIEW_SHEET).toContain(part)
     expect(DESIGN_RULES).toMatch(/section 11/)
     expect(DESIGN_RULES).toMatch(/Review line/)
@@ -86,13 +92,18 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
   it('the review sheet asks for real charts', () => {
     // owner decision, 2026-11-09, after blind round 27: a meaningless progress bar for "11.3 t"
     // and stranded labels over a stacked bar, where the best arms drew a waffle chart and a grid
-    const design = REVIEW_SHEET.slice(REVIEW_SHEET.indexOf('3. **Design**'), REVIEW_SHEET.indexOf('4. **Score'))
+    const design = REVIEW_SHEET.slice(
+      REVIEW_SHEET.indexOf('3. **Design**'),
+      REVIEW_SHEET.indexOf('4. **Score'),
+    )
     expect(design).toMatch(/charts \(three or more related numbers/)
     expect(design).toMatch(/true proportions, labels on it and the key value highlighted/)
     expect(design).toMatch(/no bar, progress bar or gauge whose length means nothing/)
     expect(design).toMatch(/one big number may stand alone/)
     // the P2 guide (2026-11-09) draws the user's numbers in the deck rule instead of pointing here
-    expect(DESIGN_GUIDE).toMatch(/The user's numbers are drawn large as the slide's picture, in true proportion/)
+    expect(DESIGN_GUIDE).toMatch(
+      /The user's numbers are drawn large as the slide's picture, in true proportion/,
+    )
   })
 
   it('a removal tidies the space it leaves', () => {
@@ -107,7 +118,9 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     // owner decision, 2026-11-09 (blind round 27): every one of our decks left an empty photo
     // frame and both reviewers punished it as unfinished
     expect(DESIGN_GUIDE).toContain('never leave an empty or placeholder picture frame')
-    expect(DESIGN_GUIDE).toMatch(/type at poster scale, full colour fields, or a pattern or texture/)
+    expect(DESIGN_GUIDE).toMatch(
+      /type at poster scale, full colour fields, or a pattern or texture/,
+    )
     expect(REVIEW_SHEET).toContain('An empty or placeholder picture frame is a defect')
     expect(DESIGN_RULES).toContain('Never leave an empty picture frame')
     expect(DESIGN_RULES).not.toContain('use a real picture or leave an empty picture frame')
@@ -124,7 +137,9 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     expect(DESIGN_GUIDE).toContain('Never a token made of a few basic shapes')
     expect(DESIGN_GUIDE).not.toContain('No pictures built from shapes')
     expect(DESIGN_GUIDE).toContain('Beside its title every slide carries a second mass')
-    expect(DESIGN_RULES).toContain("Draw the subject's main object as a real line illustration, never a token of a few basic shapes")
+    expect(DESIGN_RULES).toContain(
+      "Draw the subject's main object as a real line illustration, never a token of a few basic shapes",
+    )
     expect(DESIGN_RULES).toContain('every slide has a second mass beside its title')
     expect(DESIGN_RULES).not.toContain('out of basic shapes')
   })
@@ -132,12 +147,16 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
   it('a review fixes a crossing by moving or scaling, never by deleting the drawing', () => {
     // owner decision, 2026-11-09 (design bench r34/r35, REVIEW_KEEP_ART)
     expect(REVIEW_SHEET).toContain('never by deleting the drawing')
-    expect(REVIEW_SHEET).toMatch(/enlarge the main visual or the facts left so the area is used again/)
+    expect(REVIEW_SHEET).toMatch(
+      /enlarge the main visual or the facts left so the area is used again/,
+    )
   })
 
   it('the design guide sends image prompts to the user in the answer, never onto the page', () => {
     // owner decision, 2026-11-09: blind tests kept finding image prompts printed in frames
-    expect(DESIGN_GUIDE).toContain('Image prompts go to the user in your answer, never on the page.')
+    expect(DESIGN_GUIDE).toContain(
+      'Image prompts go to the user in your answer, never on the page.',
+    )
     expect(DESIGN_GUIDE).not.toContain('label the frame with the prompt')
   })
 
@@ -183,9 +202,7 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
       // docs/spec/ai.md, Sample text is never the result
       expect(text).toContain('on an empty document it brings sample text, so write_content follows')
       expect(text).toContain('One template per request')
-      expect(text).toContain(
-        'both writing tools replace every page, never use them for local edits',
-      )
+      expect(text).toContain('Both tools replace all pages; use design_apply for local edits')
       expect(text).not.toContain('To change the look, apply another template')
     }
   })
@@ -195,11 +212,16 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     const text = await prompt()
     expect(text).toContain(kind === 'deck' ? '[slide 3](pagenav://3)' : '[page 3](pagenav://3)')
     expect(text).not.toContain(kind === 'deck' ? '[page 3]' : '[slide 3]')
-    expect(text).toContain('once the design is written, at most 6 render or design_check rounds a request')
+    expect(text).toContain(
+      'once the design is written, at most 6 render or design_check rounds a request',
+    )
     expect(text).toContain('numbers, names, dates or quotes the user did not give')
     if (kind === 'deck') expect(text).toMatch(/body text 28.40 px/)
     if (templates) expect(text).toContain('say which sections or texts it left out')
-    if (templates) expect(text).toContain('a one-page website (a landing page with several sections) is one page, so describe it with write_design')
+    if (templates)
+      expect(text).toContain(
+        'A one-page website (a landing page with several sections) is one page, so describe it with write_design',
+      )
   })
 
   // real-model evaluation, 2026-11-13: a new page in the site's style that nothing linked to
@@ -210,6 +232,7 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
       expect(text).toContain(line)
       expect(text).toMatch(/footer nav.*same batch/)
     } else expect(text).not.toContain(line)
+    if (kind === 'site') expect(text).toContain('with role "section" and a kind')
   })
 })
 
