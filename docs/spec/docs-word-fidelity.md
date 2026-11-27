@@ -542,19 +542,28 @@ Tests:
 - `apps/docs/tests/doc-style-css-char-format.test.ts`: `a defined TOC style indents by its
 own w:ind, without the level ladder`
 
-## 12. The header line a page colour adds
+## 12. Header and footer height
 
-A document with a page colour (`w:background`) lays out one extra empty paragraph in the
-default paragraph style after the header of section 1 (`apps/docs/src/renderer/hf-phantom.ts`).
-Word does this only in its legacy layout: a document saved in Word 2007 mode or later
-(`w:compatSetting compatibilityMode` 12 or more) gets no extra line. `tdf128959` (mode 12,
-white page colour) starts its body at the top margin in Word's PDF; with the extra line we
-started it 25 pt lower and ran one page long. `endnote` and `background_-_texture` (no
-compatibility mode) keep it, as Word's PDFs show.
+- **The header line a page colour adds.** A document with a page colour (`w:background`)
+  lays out one extra empty paragraph in the default paragraph style after the header of
+  section 1 (`apps/docs/src/renderer/hf-phantom.ts`). Word does this only in its legacy
+  layout: a document saved in Word 2007 mode or later (`w:compatSetting compatibilityMode`
+  12 or more) gets no extra line. `tdf128959` (mode 12, white page colour) starts its body at
+  the top margin in Word's PDF; with the extra line we started it 25 pt lower and ran one
+  page long. `endnote` and `background_-_texture` (no compatibility mode) keep it, as Word's
+  PDFs show.
+- **Each strip paragraph is sized by its own runs.** A header or footer paragraph whose text
+  runs all declare a size lays its lines at that size (the largest of them), even when
+  another paragraph of the strip is larger: `FDO78292`'s footer has four 10 pt lines under
+  a 20 pt one, 12.2 pt apart in Word's PDF. Laid at the strip's 10.5 pt base they were
+  3 px taller together, and the last body line moved to a second page. Shrink-only, like
+  the strip base.
 
-Tests (`apps/docs/tests/hf-page-background-phantom.test.ts`):
+Tests:
 
-- `no phantom in Word 2007 mode or later`
+- `apps/docs/tests/hf-page-background-phantom.test.ts`: `no phantom in Word 2007 mode or later`
+- `apps/docs/tests/hf-strut-size.test.ts`: `a paragraph whose runs all declare a smaller size
+takes it`, `a paragraph with an inheriting run keeps the strip base`
 
 ## Budgets
 
