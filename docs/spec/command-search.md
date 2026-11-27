@@ -431,6 +431,11 @@ As starts its type list on the type a search entry asked for`
   (`apps/web/tests/workspace-save-as.test.ts`); `the artboard lists the Export dialog's
 formats and showing one opens the dialog on it`, `the File menu's rows carry their command
 ids, so the search finds them` (`packages/artboard/src/components/command-search.test.ts`)
+- `a File row keeps its element when the shell offers a row above it as the menu opens`
+  (`packages/ui/tests/file-menu.test.ts`): the File menu reads the shell's offer again as it
+  opens and may add New from template… or Version history…, so its rows are keyed by command
+  and the row a search has just taken stays that row (a first search in Design or Slides
+  spotlit Save instead of Save As…)
 - `commandlessControls lists the shown named buttons and menu items without a command id`
   (`packages/ui/tests/command-search-dom.test.ts`)
 - **The guard**, per editor (`<editor>: every visible button has a command id`, in each
