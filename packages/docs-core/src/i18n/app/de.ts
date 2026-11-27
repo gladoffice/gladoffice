@@ -591,7 +591,10 @@ export const de = {
     '* Vermutlich keine Schriftart mit offener Lizenz. Sie müssen sicherstellen, dass Sie die Schriftart einbetten dürfen.',
   appFontEmbedStarDetails:
     'Manche Schriftarten lassen sich nur für die Anzeige oder gar nicht einbetten. Word und PowerPoint öffnen die Datei dann möglicherweise schreibgeschützt oder verwenden die Schriftart nicht.',
-  appFontEmbedSubset: 'Nur verwendete Zeichen',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeGlyphs: 'Used characters',
   appDocInfo: 'Info',
   appDocInfoTitle: 'Titel',
   appDocInfoAuthor: 'Autor',

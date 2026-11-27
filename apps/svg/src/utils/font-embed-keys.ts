@@ -23,4 +23,8 @@ export const EMBED_LIST_KEYS: Readonly<Record<string, string>> = {
     'fontEmbed.star',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'fontEmbed.starDetails',
+  'How much of each font': 'fontEmbed.scope',
+  'Whole font': 'fontEmbed.scope.font',
+  'Used slices': 'fontEmbed.scope.slices',
+  'Used characters': 'fontEmbed.scope.glyphs',
 }

@@ -752,7 +752,10 @@ export default {
     '* Cette police n’est probablement pas sous licence libre. Il vous revient de vérifier que vous avez le droit de l’incorporer.',
   fontEmbedFootnoteDetails:
     'Certaines polices ne peuvent être incorporées que pour la consultation, ou pas du tout. Word et PowerPoint peuvent alors ouvrir le fichier en lecture seule ou ne pas utiliser la police.',
-  fontEmbedSubset: 'Uniquement les caractères utilisés',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeGlyphs: 'Used characters',
   inspectDocumentMenu: 'Inspecter le document…',
   inspectDocument: 'Inspecter le document',
   hiddenDataInspecting: 'Recherche de données masquées et d’informations personnelles…',

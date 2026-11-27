@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * A `.glad` document's `fonts` (schema 5; docs/spec/font-embedding.md, 5, and
+ * A `.glad` document's `fonts` (schema 6; docs/spec/font-embedding.md, 5, and
  * docs/format/glad.md, Embedded fonts): the stored setting and the faces the file carries.
  */
-import { FACE_STYLES, type EmbedFace, type FontEmbedSetting } from '@gladoffice/platform/font-embed'
+import {
+  DEFAULT_FONT_EMBED_SETTING,
+  FACE_STYLES,
+  FONT_EMBED_SCOPES,
+  type EmbedFace,
+  type FontEmbedScope,
+  type FontEmbedSetting,
+} from '@gladoffice/platform/font-embed'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import type { DocFonts } from '../types-fonts'
 
@@ -12,6 +19,13 @@ const FONT_SRC = /^data:font\/(ttf|otf);base64,[A-Za-z0-9+/]*={0,2}$/
 
 /** at most this many families and faces: a document uses a handful */
 const MAX_FAMILIES = 256
+
+/** Read the earlier boolean choice when the file has no valid scope. */
+const scopeOf = (
+  fonts: Pick<DocFonts, 'scope' | 'subset'> | Record<string, unknown>,
+): FontEmbedScope =>
+  FONT_EMBED_SCOPES.find((scope) => scope === fonts.scope) ??
+  (fonts.subset === false ? 'font' : 'glyphs')
 
 /**
  * The document's `fonts` with malformed values left out: a face without a family, a known
@@ -43,15 +57,31 @@ export function sanitizeFonts(raw: Record<string, unknown>): void {
     : []
   raw.fonts = {
     embed: f.embed,
-    ...(typeof f.subset === 'boolean' ? { subset: f.subset } : {}),
+    scope: scopeOf(f),
     ...(families ? { families } : {}),
     ...(files.length ? { files } : {}),
   } as DocFonts
 }
 
-/** `fonts` that say nothing: no embedding, subsetting on, the default choice, no faces */
-export const isDefaultFonts = (fonts: DocFonts | undefined): boolean =>
-  !fonts || (!fonts.embed && fonts.subset !== false && !fonts.families && !fonts.files?.length)
+/** The document's stored choice, or the default for a document with no font settings. */
+export const gladFontSetting = (fonts: DocFonts | undefined): FontEmbedSetting =>
+  fonts
+    ? { embed: fonts.embed, scope: scopeOf(fonts), families: fonts.families ?? null }
+    : { ...DEFAULT_FONT_EMBED_SETTING }
+
+/** Write the scope and omit settings that use every default and carry no faces. */
+export function fontsForSave(fonts: DocFonts | undefined): DocFonts | undefined {
+  if (!fonts) return
+  const { embed, families, files } = fonts
+  const scope = scopeOf(fonts)
+  if (!embed && scope === DEFAULT_FONT_EMBED_SETTING.scope && !families && !files?.length) return
+  return {
+    embed,
+    scope,
+    ...(families ? { families } : {}),
+    ...(files?.length ? { files } : {}),
+  }
+}
 
 /** A TrueType or OpenType (CFF) face, by its first four bytes. */
 const fontType = (bytes: Uint8Array) =>
@@ -66,7 +96,7 @@ export function docFontsOf(setting: FontEmbedSetting, faces: readonly EmbedFace[
   }))
   return {
     embed: setting.embed,
-    subset: setting.subset,
+    scope: setting.scope,
     ...(setting.families ? { families: [...setting.families] } : {}),
     ...(files.length ? { files } : {}),
   }

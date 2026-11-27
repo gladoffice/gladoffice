@@ -5,10 +5,12 @@ import {
   HOSTED,
   facesForWeight,
   familyFaces,
+  hostedSliceSubset,
   inRange,
   sfntBytes,
   type HostedFace,
 } from '@gladoffice/fonts'
+import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import { fallbackRuns } from '@gladoffice/fonts/fallback'
 import { resolveStyle } from '../text/runs'
 import { paragraphMarkers } from '../text/list'
@@ -19,8 +21,9 @@ import { isGenericFamily } from './loader'
 
 /**
  * The fonts an HTML or SVG export carries (docs/spec/fonts.md, Exports): the GladOffice
- * fonts' WOFF2 files the text needs, and subsets of granted device fonts whose license
- * allows embedding. The families it cannot carry are named in the export notice.
+ * fonts' files and granted device fonts whose license allows embedding, as much of each
+ * as the scope says (docs/spec/font-embedding.md, 7). The families it cannot carry are
+ * named in the export notice.
  */
 
 export type FontMime = 'font/woff2' | 'font/ttf' | 'font/otf'
@@ -189,8 +192,25 @@ async function fetchBytes(url: string | undefined): Promise<Uint8Array | null> {
   }
 }
 
-/** A GladOffice family: the faces of the weights used whose unicode-range covers the text. */
-async function gladofficeFiles(family: string, u: FamilyUsage, out: ExportFonts): Promise<boolean> {
+/** Each code point of `chars` that a unicode-range covers, as a string. */
+function covered(range: string | undefined, chars: Set<number>): string {
+  const has = range === undefined ? () => true : inRange(range)
+  let out = ''
+  for (const cp of chars) if (has(cp)) out += String.fromCodePoint(cp)
+  return out
+}
+
+/**
+ * A GladOffice family: of the faces of the weights used, every slice (Whole font), the
+ * WOFF2 files whose unicode-range covers the text (Used slices), or those cut to the
+ * characters each draws (Used characters, TrueType with the slice's range).
+ */
+async function gladofficeFiles(
+  family: string,
+  u: FamilyUsage,
+  out: ExportFonts,
+  scope: FontEmbedScope,
+): Promise<boolean> {
   const { fontFileUrl } = await import('@gladoffice/fonts/urls')
   const info = HOSTED[family]
   const list = await familyFaces(family)
@@ -199,20 +219,28 @@ async function gladofficeFiles(family: string, u: FamilyUsage, out: ExportFonts)
   for (const w of u.weights) for (const f of facesForWeight(list.faces, w)) wanted.add(f)
   for (const w of u.italics) for (const f of facesForWeight(list.faces, w, true)) wanted.add(f)
   const picked = [...wanted].filter(
-    (f) => f.r === undefined || rangeCovers(list.ranges[f.r], u.chars),
+    (f) => scope === 'font' || f.r === undefined || rangeCovers(list.ranges[f.r], u.chars),
   )
-  const got = await Promise.all(picked.map((f) => fetchBytes(fontFileUrl(info.slug, f.file))))
+  const rangeOf = (face: HostedFace) => (face.r === undefined ? undefined : list.ranges[face.r])
+  const cut = scope === 'glyphs'
+  const got = await Promise.all(
+    picked.map((f) =>
+      cut
+        ? hostedSliceSubset(family, f, covered(rangeOf(f), u.chars)).catch(() => null)
+        : fetchBytes(fontFileUrl(info.slug, f.file)),
+    ),
+  )
   picked.forEach((face, i) => {
     const bytes = got[i]
     if (bytes)
       out.fonts.push({
         family,
-        path: `${info.slug}/${face.file}`,
+        path: `${info.slug}/${cut ? face.file.replace(/\.woff2$/, '.ttf') : face.file}`,
         weight: face.weight,
         ...(face.italic ? { italic: true } : {}),
         ...(face.stretch ? { stretch: face.stretch } : {}),
-        range: face.r === undefined ? undefined : list.ranges[face.r],
-        mime: 'font/woff2',
+        range: rangeOf(face),
+        mime: cut ? 'font/ttf' : 'font/woff2',
         bytes,
       })
   })
@@ -223,10 +251,16 @@ async function gladofficeFiles(family: string, u: FamilyUsage, out: ExportFonts)
 }
 
 /**
- * A device font: per weight, a subset of the installed face for the text (`sfntBytes`:
- * only with access already granted, never past a license that forbids embedding).
+ * A device font: per weight, the installed face, whole or (Used characters) cut to the
+ * text (`sfntBytes`: only with access already granted, never past a license that forbids
+ * embedding).
  */
-async function deviceFiles(family: string, u: FamilyUsage, out: ExportFonts): Promise<boolean> {
+async function deviceFiles(
+  family: string,
+  u: FamilyUsage,
+  out: ExportFonts,
+  scope: FontEmbedScope,
+): Promise<boolean> {
   const text = String.fromCodePoint(...u.chars)
   // an ASCII file name; a name in another script by its code points
   const ascii = family
@@ -236,7 +270,7 @@ async function deviceFiles(family: string, u: FamilyUsage, out: ExportFonts): Pr
   const slug = ascii || [...family].map((c) => c.codePointAt(0)!.toString(16)).join('-')
   const files: EmbeddedFont[] = []
   for (const weight of [...u.weights].sort((a, b) => a - b)) {
-    const result = await sfntBytes(family, weight, text)
+    const result = await sfntBytes(family, weight, text, {}, { whole: scope !== 'glyphs' })
     if (!result.ok) return false
     for (const [i, face] of result.faces.entries()) {
       const mime = sfntMime(face.bytes)
@@ -256,16 +290,20 @@ async function deviceFiles(family: string, u: FamilyUsage, out: ExportFonts): Pr
 
 /**
  * The font files a set of pages needs: the GladOffice fonts' files (from our own origin)
- * and granted device fonts. A family it cannot carry (no access, a license that forbids
- * embedding, a deck's own font, a file that cannot be read) is listed in `missing`; the
- * export still works and keeps the name.
+ * and granted device fonts, as much of each as `scope` says (default Used slices). A
+ * family it cannot carry (no access, a license that forbids embedding, a deck's own font,
+ * a file that cannot be read) is listed in `missing`; the export still works and keeps
+ * the name.
  */
-export async function collectFonts(pages: Page[]): Promise<ExportFonts> {
+export async function collectFonts(
+  pages: Page[],
+  scope: FontEmbedScope = 'slices',
+): Promise<ExportFonts> {
   const out: ExportFonts = { fonts: [], licenses: [], missing: [] }
   for (const [family, u] of usage(pages)) {
     const carried = HOSTED[family]
-      ? await gladofficeFiles(family, u, out)
-      : !isDeckFont(family) && (await deviceFiles(family, u, out))
+      ? await gladofficeFiles(family, u, out, scope)
+      : !isDeckFont(family) && (await deviceFiles(family, u, out, scope))
     if (!carried) out.missing.push(family)
   }
   out.missing.sort((a, b) => a.localeCompare(b))

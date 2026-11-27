@@ -14,14 +14,15 @@ import { fileURLToPath } from 'node:url'
 import JSZip from 'jszip'
 import { parseFontTable, readEmbeddedFonts } from '@gladoffice/docx-engine'
 import { fromBase64 } from '@gladoffice/platform/base64'
-import type {
-  EmbedFace,
-  EmbedStatus,
-  FaceStyle,
-  FontEmbedSetting,
-  FontUse,
-  KeptFamily,
-  StoredFace,
+import {
+  DEFAULT_FONT_EMBED_SETTING,
+  type EmbedFace,
+  type EmbedStatus,
+  type FaceStyle,
+  type FontEmbedSetting,
+  type FontUse,
+  type KeptFamily,
+  type StoredFace,
 } from '@gladoffice/platform/font-embed'
 import type { CommandContext } from '../registry'
 import { hostedFontsDir, subsetWasmPath } from '../resources'
@@ -100,7 +101,7 @@ export async function fontsField(bytes: Uint8Array, target: FontTarget): Promise
     file = await readFileFonts(bytes, target)
   } catch (error) {
     return {
-      setting: { embed: false, subset: true, families: null },
+      setting: { ...DEFAULT_FONT_EMBED_SETTING },
       families: [],
       note: `fonts not read: ${message(error)}`,
     }
@@ -270,17 +271,17 @@ function rFontsFamily(rPr: string, theme: { major?: string; minor?: string }): s
 
 async function readDocx(zip: JSZip): Promise<FileFonts> {
   const settings = await text(zip, 'word/settings.xml')
-  const embedTag = /<w:embedTrueTypeFonts\b[^>]*>/.exec(settings)?.[0]
-  const subsetTag = /<w:saveSubsetFonts\b[^>]*>/.exec(settings)?.[0]
-  const embed = !!embedTag && onOff(attr(embedTag, 'w:val') ?? '1')
-  const subset = !!subsetTag && onOff(attr(subsetTag, 'w:val') ?? '1')
   const table = parseFontTable(await text(zip, 'word/fontTable.xml'))
-  const embedded = table.filter((entry) => entry.embedded).map((entry) => entry.name)
   const stored: StoredFace[] = (await readEmbeddedFonts(zip, table)).map((face) => ({
     family: face.family,
     style: faceStyle(face.bold, face.italic),
     bytes: face.data,
   }))
+  const embed = wToggle(settings, 'embedTrueTypeFonts') || stored.length > 0
+  const usedSlices = /<w:docVar\b(?=[^>]*\bw:name="GladOfficeFontScope")[^>]*\bw:val="slices"/.test(
+    settings,
+  )
+  const embedded = [...new Set(stored.map((face) => face.family))]
   const themeXml = await text(zip, 'word/theme/theme1.xml')
   const theme = {
     major: /<a:majorFont>[\s\S]*?<a:latin\b[^>]*typeface="([^"]*)"/.exec(themeXml)?.[1],
@@ -344,7 +345,13 @@ async function readDocx(zip: JSZip): Promise<FileFonts> {
   return {
     uses: uses.list(),
     stored,
-    setting: { embed, subset: subset || !subsetTag, families: embed ? embedded : null },
+    setting: embed
+      ? {
+          embed,
+          scope: usedSlices ? 'slices' : wToggle(settings, 'saveSubsetFonts') ? 'glyphs' : 'font',
+          families: embedded,
+        }
+      : { ...DEFAULT_FONT_EMBED_SETTING },
     embedded,
   }
 }
@@ -389,8 +396,6 @@ const PPTX_STYLES: readonly FaceStyle[] = ['regular', 'bold', 'italic', 'boldIta
 async function readPptx(zip: JSZip): Promise<FileFonts> {
   const presentation = await text(zip, 'ppt/presentation.xml')
   const root = /<p:presentation\b[^>]*>/.exec(presentation)?.[0] ?? ''
-  const embed = onOff(attr(root, 'embedTrueTypeFonts'))
-  const subsetAttr = attr(root, 'saveSubsetFonts')
   const rels = relsMap(await text(zip, 'ppt/_rels/presentation.xml.rels'))
   const embedded: string[] = []
   const stored: StoredFace[] = []
@@ -406,6 +411,7 @@ async function readPptx(zip: JSZip): Promise<FileFonts> {
       if (sfnt) stored.push({ family, style, bytes: sfnt })
     }
   }
+  const embed = onOff(attr(root, 'embedTrueTypeFonts')) || stored.length > 0
   const themeXml = await text(zip, 'ppt/theme/theme1.xml')
   const major = /<a:majorFont>[\s\S]*?<a:latin\b[^>]*typeface="([^"]*)"/.exec(themeXml)?.[1]
   const minor = /<a:minorFont>[\s\S]*?<a:latin\b[^>]*typeface="([^"]*)"/.exec(themeXml)?.[1]
@@ -436,11 +442,13 @@ async function readPptx(zip: JSZip): Promise<FileFonts> {
   return {
     uses: uses.list(),
     stored,
-    setting: {
-      embed,
-      subset: subsetAttr === undefined ? true : onOff(subsetAttr),
-      families: embed ? embedded : null,
-    },
+    setting: embed
+      ? {
+          embed,
+          scope: onOff(attr(root, 'saveSubsetFonts')) ? 'glyphs' : 'font',
+          families: embedded,
+        }
+      : { ...DEFAULT_FONT_EMBED_SETTING },
     embedded,
   }
 }
@@ -469,10 +477,12 @@ function walkGlad(value: unknown, uses: Uses, family: string, bold: boolean, ita
 
 /** a design through the editor's reader (every page file, the faces as `data:` URLs) */
 async function readGlad(bytes: Uint8Array): Promise<FileFonts> {
-  const { readGlad: readDesign } = await import('@gladoffice/artboard/export/glad-package')
+  const [{ readGlad: readDesign }, { gladFontSetting }] = await Promise.all([
+    import('@gladoffice/artboard/export/glad-package'),
+    import('@gladoffice/artboard/export/glad-fonts'),
+  ])
   const doc = await readDesign(bytes)
-  const fonts = doc.fonts ?? { embed: false }
-  const stored: StoredFace[] = (fonts.files ?? []).map((face) => ({
+  const stored: StoredFace[] = (doc.fonts?.files ?? []).map((face) => ({
     family: face.family,
     style: face.style,
     bytes: fromBase64(face.src.slice(face.src.indexOf(',') + 1)),
@@ -483,11 +493,7 @@ async function readGlad(bytes: Uint8Array): Promise<FileFonts> {
   return {
     uses: uses.list(),
     stored,
-    setting: {
-      embed: fonts.embed === true,
-      subset: fonts.subset !== false,
-      families: Array.isArray(fonts.families) ? fonts.families : null,
-    },
+    setting: gladFontSetting(doc.fonts),
     embedded: [...new Set(stored.map((face) => face.family))],
   }
 }

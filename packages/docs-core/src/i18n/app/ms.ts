@@ -578,7 +578,10 @@ export const ms = {
     '* Fon ini mungkin tidak berlesen terbuka. Anda bertanggungjawab memastikan anda berhak membenamkannya.',
   appFontEmbedStarDetails:
     'Sesetengah fon hanya boleh dibenamkan untuk paparan, manakala yang lain langsung tidak boleh dibenamkan. Word dan PowerPoint mungkin membuka fail dalam mod baca sahaja atau tidak menggunakan fon itu.',
-  appFontEmbedSubset: 'Aksara yang digunakan sahaja',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeGlyphs: 'Used characters',
   appDocInfo: 'Maklumat',
   appDocInfoTitle: 'Tajuk',
   appDocInfoAuthor: 'Pengarang',

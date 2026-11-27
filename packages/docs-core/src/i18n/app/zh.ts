@@ -574,7 +574,10 @@ export const zh = {
   appFontEmbedStar: '* 此字体可能未采用开放许可证。请自行确认有权嵌入此字体。',
   appFontEmbedStarDetails:
     '有些字体仅允许为查看而嵌入，或完全不允许嵌入。此时，Word和PowerPoint可能会以只读方式打开文件，或不使用该字体。',
-  appFontEmbedSubset: '仅嵌入已使用的字符',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeGlyphs: 'Used characters',
   appDocInfo: '信息',
   appDocInfoTitle: '标题',
   appDocInfoAuthor: '作者',

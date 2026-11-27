@@ -386,6 +386,10 @@ export default {
     '* Písmo pravděpodobně nemá otevřenou licenci. Ověřit si, že ho smíte vložit, je na vás.',
   'fontEmbed.starDetails':
     'Některá písma lze vložit jen pro zobrazení, jiná vůbec. Word a PowerPoint pak mohou soubor otevřít jen pro čtení nebo písmo nepoužít.',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.glyphs': 'Used characters',
 
   'toast.openFailed': 'Tento soubor se nepodařilo otevřít.',
   'toast.importLottieFailed': 'Tento soubor Lottie se nepodařilo importovat.',

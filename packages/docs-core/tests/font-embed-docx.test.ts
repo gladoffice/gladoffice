@@ -4,12 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import {
-  deobfuscateOdttf,
-  isSfnt,
-  parseDocx,
-  parseFontTable,
-} from '@gladoffice/docx-engine'
+import { deobfuscateOdttf, isSfnt, parseDocx, parseFontTable } from '@gladoffice/docx-engine'
 import type { EmbedFace, FontEmbedSetting } from '@gladoffice/platform/font-embed'
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { embedDocxFonts, obfuscateOdttf, readDocxFontEmbedding } from '../src/font-embed/docx'

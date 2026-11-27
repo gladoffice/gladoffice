@@ -9,7 +9,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { docFontsOf } from '@gladoffice/artboard/export/glad-fonts'
 import { createDocument, createText } from '@gladoffice/artboard/utils/factory'
-import type { EmbedFontRow, FontUse } from '@gladoffice/platform/font-embed'
+import { embedDocxFonts } from '@gladoffice/docs-core/font-embed/docx'
+import { FONT_EMBED_SCOPES, type EmbedFontRow, type FontUse } from '@gladoffice/platform/font-embed'
 import { parseArgs } from '../src/args'
 import { embedFontsFlag } from '../src/embed-fonts'
 import { readFileFonts } from '../src/formats/font-embed'
@@ -87,11 +88,11 @@ async function docxWithFonts(path: string): Promise<string> {
 describe('--embed-fonts', () => {
   it('all is the default choice, a list names the families, absent keeps the stored setting', () => {
     const flag = (...argv: string[]) => embedFontsFlag(parseArgs(argv))
-    expect(flag('--embed-fonts', 'all')).toEqual({ embed: true, subset: true, families: null })
-    expect(flag('--embed-fonts')).toEqual({ embed: true, subset: true, families: null })
+    expect(flag('--embed-fonts', 'all')).toEqual({ embed: true, scope: 'glyphs', families: null })
+    expect(flag('--embed-fonts')).toEqual({ embed: true, scope: 'glyphs', families: null })
     expect(flag('--embed-fonts', 'Lora, Inter,Lora')).toEqual({
       embed: true,
-      subset: true,
+      scope: 'glyphs',
       families: ['Lora', 'Inter'],
     })
     expect(flag()).toBeUndefined()
@@ -122,13 +123,28 @@ describe('fonts in reads', () => {
     const r = await run(['docs', 'read', docx, '--json'])
     expect(r.code, r.stderr).toBe(0)
     const fonts = r.json().detail.fonts
-    expect(fonts.setting).toEqual({ embed: true, subset: true, families: ['Gelasio'] })
+    expect(fonts.setting).toEqual({ embed: true, scope: 'glyphs', families: ['Gelasio'] })
     expect(fonts.families).toEqual(
       expect.arrayContaining([
         { family: 'Lora', status: 'hosted', embedded: false },
         { family: 'Gelasio', status: 'stored', embedded: true },
       ]),
     )
+  })
+
+  it('reads each scope from the Word settings written by Docs', async () => {
+    const docx = new Uint8Array(readFileSync(DOCX))
+    const face = {
+      family: 'Test Sans',
+      style: 'regular' as const,
+      bytes: new Uint8Array(readFileSync(join(REPO, 'packages/ui/src/fonts/Carlito-Regular.ttf'))),
+      stored: false,
+    }
+    for (const scope of FONT_EMBED_SCOPES) {
+      const bytes = await embedDocxFonts(docx, [face], { embed: true, scope, families: null })
+      const file = await readFileFonts(bytes, 'docx')
+      expect(file.setting).toEqual({ embed: true, scope, families: ['Test Sans'] })
+    }
   })
 
   it("a docx's runs give each family's characters per style", async () => {
@@ -140,11 +156,10 @@ describe('fonts in reads', () => {
 
   it("a pptx's embedded font list and its runs are read", async () => {
     const zip = new JSZip()
-    zip.file(
-      'ppt/presentation.xml',
+    const presentation =
       '<p:presentation xmlns:p="p" embedTrueTypeFonts="1"><p:notesSz cx="1" cy="1"/>' +
-        '<p:embeddedFontLst><p:embeddedFont><p:font typeface="Lora"/><p:regular r:id="rId9"/></p:embeddedFont></p:embeddedFontLst></p:presentation>',
-    )
+      '<p:embeddedFontLst><p:embeddedFont><p:font typeface="Lora"/><p:regular r:id="rId9"/></p:embeddedFont></p:embeddedFontLst></p:presentation>'
+    zip.file('ppt/presentation.xml', presentation)
     zip.file(
       'ppt/_rels/presentation.xml.rels',
       '<Relationships><Relationship Id="rId9" Target="fonts/font1.fntdata"/></Relationships>',
@@ -167,12 +182,18 @@ describe('fonts in reads', () => {
         '<p:sp><a:r><a:rPr i="1"/><a:t>body</a:t></a:r></p:sp></p:sld>',
     )
     const file = await readFileFonts(await zip.generateAsync({ type: 'uint8array' }), 'pptx')
-    expect(file.setting).toEqual({ embed: true, subset: true, families: ['Lora'] })
+    expect(file.setting).toEqual({ embed: true, scope: 'font', families: ['Lora'] })
     expect(file.stored).toEqual([{ family: 'Lora', style: 'regular', bytes: FACE }])
     expect(file.uses).toEqual([
       { family: 'Inter', text: { regular: 'Title' } },
       { family: 'Lora', text: { italic: 'body' } },
     ])
+    zip.file(
+      'ppt/presentation.xml',
+      presentation.replace('embedTrueTypeFonts="1"', 'embedTrueTypeFonts="1" saveSubsetFonts="1"'),
+    )
+    const withGlyphs = await readFileFonts(await zip.generateAsync({ type: 'uint8array' }), 'pptx')
+    expect(withGlyphs.setting.scope).toBe('glyphs')
   })
 
   it("a .glad's fonts field and its texts are read from its page files", async () => {
@@ -181,13 +202,13 @@ describe('fonts in reads', () => {
       createText({ id: 't1', text: 'Hi', fontFamily: 'Lora', fontWeight: 700 }),
       createText({ id: 't2', text: 'Yo' }),
     ]
-    doc.fonts = docFontsOf({ embed: true, subset: false, families: null }, [
+    doc.fonts = docFontsOf({ embed: true, scope: 'slices', families: null }, [
       { family: 'Lora', style: 'bold', bytes: FACE, stored: false },
     ])
     const bytes = await writeGlad(doc)
     expect(Object.keys(unzipSync(bytes))).toContain(`pages/${doc.pages[0]!.id}.json`)
     const file = await readFileFonts(bytes, 'glad')
-    expect(file.setting).toEqual({ embed: true, subset: false, families: null })
+    expect(file.setting).toEqual({ embed: true, scope: 'slices', families: null })
     expect(file.embedded).toEqual(['Lora'])
     expect(file.stored).toEqual([{ family: 'Lora', style: 'bold', bytes: FACE }])
     expect(file.uses).toEqual([

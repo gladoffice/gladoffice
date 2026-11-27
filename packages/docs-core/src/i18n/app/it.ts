@@ -582,7 +582,10 @@ export const it = {
     '* Probabilmente questo font non ha una licenza libera. È tua responsabilità assicurarti di avere il diritto di incorporarlo.',
   appFontEmbedStarDetails:
     'Alcuni font si possono incorporare solo per la visualizzazione, altri non si possono incorporare affatto. Word e PowerPoint potrebbero quindi aprire il file in sola lettura o non usare il font.',
-  appFontEmbedSubset: 'Solo i caratteri usati',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeGlyphs: 'Used characters',
   appDocInfo: 'Info',
   appDocInfoTitle: 'Titolo',
   appDocInfoAuthor: 'Autore',

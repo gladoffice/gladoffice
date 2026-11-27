@@ -134,7 +134,8 @@ const DAMAGE: Damage[] = [
   ['a page role "nope"', (d) => (page(d).app = { role: 'nope' })],
   ['a document kind "book"', (d) => (d.kind = 'book')],
   ['an info title 7', (d) => (d.info = { title: 7 })],
-  ['fonts without embed', (d) => (d.fonts = { subset: true })],
+  ['fonts without embed', (d) => (d.fonts = { scope: 'glyphs' })],
+  ['an unknown font scope', (d) => (d.fonts = { embed: true, scope: 'all' })],
   [
     'a theme colour "red"',
     (d) => (d.theme = { colors: { dk1: 'red' }, fonts: { major: 'Inter', minor: 'Inter' } }),
@@ -143,6 +144,15 @@ const DAMAGE: Damage[] = [
 ]
 
 describe('.glad JSON Schema values', () => {
+  it('accepts each font scope and the earlier boolean font setting', () => {
+    for (const scope of ['font', 'slices', 'glyphs']) {
+      expect(schemaErrors(packageOf({ ...plainDoc(), fonts: { embed: true, scope } }))).toEqual([])
+    }
+    for (const subset of [true, false]) {
+      expect(schemaErrors(packageOf({ ...plainDoc(), fonts: { embed: true, subset } }))).toEqual([])
+    }
+  })
+
   it('the JSON Schema accepts an element of an unknown type and keeps known types strict', () => {
     const el = { ...box(), type: 'code', extra: true, poster: 'media/0123456789abcdef.png' }
     const valid = (element: object) => pageFile({ id: 'p', elements: [element] })

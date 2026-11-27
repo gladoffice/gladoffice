@@ -2,6 +2,7 @@
 // EOT framing and PPTX font relationships (docs/spec/pptx-embedded-fonts.md).
 import { XMLParser } from 'fast-xml-parser'
 import type { PackageArchive } from '@gladoffice/pptx-engine'
+import type { FontEmbedSetting } from '@gladoffice/platform/font-embed'
 import { decodeMtx } from './mtx'
 import { partPath } from '@gladoffice/platform/part-path'
 
@@ -178,7 +179,7 @@ export function readEmbeddedFontFiles(archive: PackageArchive): EmbeddedFont[] {
  */
 export function readFontEmbedding(
   archive: PackageArchive,
-): { embed: boolean; subset: boolean; families: string[] } | undefined {
+): (FontEmbedSetting & { families: string[] }) | undefined {
   const xml = archive.readText(PRESENTATION)
   if (!xml) return undefined
   let root: Record<string, unknown>
@@ -191,7 +192,7 @@ export function readFontEmbedding(
   const families = [...new Set(readEmbeddedFontFiles(archive).map((font) => font.family))]
   const embed = on(root['@_embedTrueTypeFonts'])
   if (!embed && !families.length) return undefined
-  return { embed: true, subset: on(root['@_saveSubsetFonts']), families }
+  return { embed: true, scope: on(root['@_saveSubsetFonts']) ? 'glyphs' : 'font', families }
 }
 
 /** Decode each face independently so one bad font cannot hide the others. */

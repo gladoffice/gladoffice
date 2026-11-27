@@ -561,7 +561,10 @@ export const ar = {
   appFontEmbedStar: '* هذا الخط على الأرجح ليس بترخيص مفتوح. عليك التأكد من أن لديك إذنًا بتضمينه.',
   appFontEmbedStarDetails:
     'تسمح بعض الخطوط بالتضمين للعرض فقط، وبعضها لا يسمح به إطلاقًا. قد يفتح Word وPowerPoint الملف للقراءة فقط أو لا يستخدمان الخط.',
-  appFontEmbedSubset: 'الأحرف المستخدمة فقط',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeGlyphs: 'Used characters',
   appDocInfo: 'معلومات',
   appDocInfoTitle: 'العنوان',
   appDocInfoAuthor: 'الكاتب',

@@ -558,7 +558,10 @@ export const he = {
   appFontEmbedStar: '* סביר שלגופן הזה אין רישיון פתוח. באחריותכם לוודא שיש לכם הרשאה להטביע אותו.',
   appFontEmbedStarDetails:
     'גופנים מסוימים מאפשרים הטבעה לצפייה בלבד או אינם מאפשרים הטבעה כלל. במקרים כאלה Word ו־PowerPoint עשויים לפתוח את הקובץ לקריאה בלבד או לא להשתמש בגופן.',
-  appFontEmbedSubset: 'רק התווים שבשימוש',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeGlyphs: 'Used characters',
   appDocInfo: 'מידע',
   appDocInfoTitle: 'כותרת',
   appDocInfoAuthor: 'מחבר',

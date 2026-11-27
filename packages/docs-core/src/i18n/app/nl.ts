@@ -587,7 +587,10 @@ export const nl = {
     '* Dit lettertype heeft waarschijnlijk geen open licentie. Je moet zelf nagaan of je het mag insluiten.',
   appFontEmbedStarDetails:
     'Sommige lettertypen mogen alleen voor weergave worden ingesloten, andere helemaal niet. Word en PowerPoint kunnen het bestand dan als alleen-lezen openen of het lettertype niet gebruiken.',
-  appFontEmbedSubset: 'Alleen de gebruikte tekens',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeGlyphs: 'Used characters',
   appDocInfo: 'Info',
   appDocInfoTitle: 'Titel',
   appDocInfoAuthor: 'Auteur',

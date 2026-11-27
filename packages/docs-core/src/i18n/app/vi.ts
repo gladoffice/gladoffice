@@ -570,7 +570,10 @@ export const vi = {
     '* Phông chữ này có lẽ không có giấy phép mở. Bạn có trách nhiệm bảo đảm mình có quyền nhúng phông chữ này.',
   appFontEmbedStarDetails:
     'Một số phông chữ chỉ cho phép nhúng để xem hoặc không cho phép nhúng. Khi đó, Word và PowerPoint có thể mở tệp ở chế độ chỉ đọc hoặc không dùng phông chữ đó.',
-  appFontEmbedSubset: 'Chỉ những ký tự đã dùng',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeGlyphs: 'Used characters',
   appDocInfo: 'Thông tin',
   appDocInfoTitle: 'Tiêu đề',
   appDocInfoAuthor: 'Tác giả',

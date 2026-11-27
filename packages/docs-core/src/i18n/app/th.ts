@@ -566,7 +566,10 @@ export const th = {
     '* ฟอนต์นี้น่าจะไม่มีสัญญาอนุญาตแบบเปิด คุณมีหน้าที่ตรวจสอบว่าคุณมีสิทธิ์ฝังฟอนต์นี้',
   appFontEmbedStarDetails:
     'ฟอนต์บางแบบอนุญาตให้ฝังเพื่อดูเท่านั้นหรือไม่อนุญาตให้ฝังเลย ในกรณีนี้ Word และ PowerPoint อาจเปิดไฟล์ในโหมดอ่านอย่างเดียวหรือไม่ใช้ฟอนต์นั้น',
-  appFontEmbedSubset: 'เฉพาะอักขระที่ใช้',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeGlyphs: 'Used characters',
   appDocInfo: 'ข้อมูล',
   appDocInfoTitle: 'ชื่อเรื่อง',
   appDocInfoAuthor: 'ผู้เขียน',

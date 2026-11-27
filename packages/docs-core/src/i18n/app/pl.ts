@@ -581,7 +581,10 @@ export const pl = {
     '* Ta czcionka prawdopodobnie nie ma otwartej licencji. Odpowiadasz za to, by mieć prawo do jej osadzenia.',
   appFontEmbedStarDetails:
     'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
-  appFontEmbedSubset: 'Tylko użyte znaki',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeGlyphs: 'Used characters',
   appDocInfo: 'Informacje',
   appDocInfoTitle: 'Tytuł',
   appDocInfoAuthor: 'Autor',

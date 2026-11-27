@@ -125,6 +125,7 @@ system emoji font and the math font are never listed. Rows, in this order of sta
   The default is **Used characters** for documents (docx, docm, dotx, dotm, pptx, .gladdoc,
   .glad) and **Used slices** for the SVG and HTML exports (section 7). PDF exports have no
   choice: they always embed subsets (fonts.md, Exports).
+
 - The default choice (`families: null`) is every `hosted` and `stored` family. Changing any
   checkbox stores the explicit list.
 - Common Office and system fonts are not embedded by default: they are `metric-only`, or

@@ -378,6 +378,10 @@ export default {
     '* ฟอนต์นี้น่าจะไม่มีสัญญาอนุญาตแบบเปิด คุณมีหน้าที่ตรวจสอบว่าคุณมีสิทธิ์ฝังฟอนต์นี้',
   'fontEmbed.starDetails':
     'ฟอนต์บางแบบอนุญาตให้ฝังเพื่อดูเท่านั้นหรือไม่อนุญาตให้ฝังเลย ในกรณีนี้ Word และ PowerPoint อาจเปิดไฟล์ในโหมดอ่านอย่างเดียวหรือไม่ใช้ฟอนต์นั้น',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.glyphs': 'Used characters',
 
   'toast.openFailed': 'ไม่สามารถเปิดไฟล์นั้นได้',
   'toast.importLottieFailed': 'ไม่สามารถนำเข้าไฟล์ Lottie นั้นได้',

@@ -566,7 +566,10 @@ export const en = {
     '* Probably not an open font. You are responsible for having the right to embed it.',
   appFontEmbedStarDetails:
     'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.',
-  appFontEmbedSubset: 'Only the characters used',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeGlyphs: 'Used characters',
   appDocInfo: 'Info',
   appDocInfoTitle: 'Title',
   appDocInfoAuthor: 'Author',

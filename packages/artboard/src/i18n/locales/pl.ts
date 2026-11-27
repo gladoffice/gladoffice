@@ -2993,7 +2993,10 @@ export default {
     '* Ta czcionka prawdopodobnie nie ma otwartej licencji. Odpowiadasz za to, by mieć prawo do jej osadzenia.',
   'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
     'Niektóre czcionki można osadzać tylko do wyświetlania, a innych nie można osadzać wcale. Word i PowerPoint mogą wtedy otworzyć plik tylko do odczytu lub pominąć czcionkę.',
-  'Only the characters used': 'Tylko użyte znaki',
+  'How much of each font': 'How much of each font',
+  'Whole font': 'Whole font',
+  'Used slices': 'Used slices',
+  'Used characters': 'Used characters',
   'Info|document properties': 'Informacje',
   'Title|document properties': 'Tytuł',
   'Author|document properties': 'Autor',

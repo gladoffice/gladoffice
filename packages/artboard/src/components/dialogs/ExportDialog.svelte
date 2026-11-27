@@ -1,4 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
+<script lang="ts" module>
+  import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
+
+  /** SVG and HTML: how much of each font, per document for the session (font-embedding.md, 7) */
+  const fontScopes = new Map<string, FontEmbedScope>()
+</script>
+
 <script lang="ts">
   import { untrack } from 'svelte'
   import { Check } from 'lucide'
@@ -38,6 +45,7 @@
   import ExportFormats from './ExportFormats.svelte'
   import ExportHtmlOptions from './ExportHtmlOptions.svelte'
   import ExportMotionOptions from './ExportMotionOptions.svelte'
+  import FontScopeChoice from '@gladoffice/fonts/FontScopeChoice.svelte'
 
   type Scale = '1' | '2' | '3'
   type Range = 'current' | 'all'
@@ -51,6 +59,11 @@
   let transparent = $state(false)
   /** HTML: the fixed export even where pages have auto layout (docs/spec/auto-layout.md) */
   let exactLayout = $state(false)
+  let fontScope = $state<FontEmbedScope>(fontScopes.get(editor.doc.id) ?? 'slices')
+  function chooseFontScope(scope: FontEmbedScope) {
+    fontScope = scope
+    fontScopes.set(editor.doc.id, scope)
+  }
   let exporting = $state(false)
   let progress = $state<string | null>(null)
   /** why the last export failed, shown in the dialog until the next try */
@@ -355,12 +368,13 @@
           uiLang: htmlLang(locale.current),
           exact: exactLayout,
           loadScheme: () => editor.loadScheme(),
+          fontScope,
         })
         saved = await save(out.blob, out.file)
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'svg') {
         const pages = range === 'all' && multiPage ? doc.pages.map((_, i) => i) : [pageIndex]
-        const out = await svgExport(doc, name, pages, { onMissingFonts })
+        const out = await svgExport(doc, name, pages, { onMissingFonts, fontScope })
         saved = await save(out.blob, out.file)
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'video' || format === 'gif') {
@@ -543,6 +557,17 @@
     />
   {/if}
 
+  {#if format === 'html' || format === 'svg'}
+    <div class="export-font-scope" data-export-font-scope>
+      <FontScopeChoice
+        scope={fontScope}
+        onChange={chooseFontScope}
+        t={(source) => t(source)}
+        disabled={exporting}
+      />
+    </div>
+  {/if}
+
   {#if animated}
     <ExportMotionOptions
       format={format === 'video' ? 'video' : 'gif'}
@@ -662,6 +687,10 @@
     margin-top: 0.75rem;
   }
 
+  .export-font-scope {
+    margin: 0.75rem 0 0;
+    font-size: 0.8125rem;
+  }
   .macros-note {
     margin: 0.75rem 0 0;
     font-size: 0.8125rem;

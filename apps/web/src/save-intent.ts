@@ -2,6 +2,7 @@
 import type { SaveFormat } from '@gladoffice/platform'
 import {
   FACE_STYLES,
+  FONT_EMBED_SCOPES,
   type EmbedFontRow,
   type EmbedStatus,
   type FontEmbedState,
@@ -116,7 +117,7 @@ export function fontEmbedStateFrom(value: unknown): FontEmbedState | undefined {
   const state = value as Partial<FontEmbedState> | undefined
   const setting = state?.setting
   if (!state || !Array.isArray(state.rows) || state.rows.length > 1000 || !setting) return
-  if (typeof setting.embed !== 'boolean' || typeof setting.subset !== 'boolean') return
+  if (typeof setting.embed !== 'boolean' || !FONT_EMBED_SCOPES.includes(setting.scope)) return
   const families = setting.families
   if (families !== null && !(Array.isArray(families) && families.every(family))) return
   const rows: EmbedFontRow[] = []
@@ -136,7 +137,7 @@ export function fontEmbedStateFrom(value: unknown): FontEmbedState | undefined {
     rows,
     setting: {
       embed: setting.embed,
-      subset: setting.subset,
+      scope: setting.scope,
       families: families ? [...families] : null,
     },
   }

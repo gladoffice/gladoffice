@@ -33,7 +33,7 @@ const MTIME = new Date(1980, 0, 1)
 /** What a PowerPoint file says about its fonts. */
 interface PptxFonts {
   embed: boolean
-  subset: boolean
+  scope: 'font' | 'glyphs'
   /** the faces of `p:embeddedFontLst` whose relationship names a part of the package */
   faces: { family: string; style: FaceStyle; part: string }[]
 }
@@ -99,7 +99,7 @@ function fontsOf(files: Record<string, Uint8Array>): PptxFonts | null {
   }
   return {
     embed: truthy(attribute(top.tag, 'embedTrueTypeFonts')),
-    subset: truthy(attribute(top.tag, 'saveSubsetFonts')),
+    scope: truthy(attribute(top.tag, 'saveSubsetFonts')) ? 'glyphs' : 'font',
     faces,
   }
 }
@@ -120,9 +120,10 @@ export async function embedPptxFonts(
   const before = fontsOf(files)
   if (!before) return pptx
   const written = setting.embed ? faces : []
+  const scope = setting.scope === 'glyphs' ? 'glyphs' : 'font'
   const same =
     before.embed === setting.embed &&
-    (!setting.embed || before.subset === setting.subset) &&
+    (!setting.embed || before.scope === scope) &&
     written.every((face) => face.stored) &&
     new Set(written.map(key)).size === written.length &&
     written.length === before.faces.length &&
@@ -153,7 +154,7 @@ export async function embedPptxFonts(
   const end = tag.endsWith('/>') ? -2 : -1
   const extra =
     (setting.embed ? ' embedTrueTypeFonts="1"' : '') +
-    (setting.embed && setting.subset ? ' saveSubsetFonts="1"' : '') +
+    (setting.embed && scope === 'glyphs' ? ' saveSubsetFonts="1"' : '') +
     (written.length && !/\sxmlns:r="/.test(tag) ? ` xmlns:r="${R_NS}"` : '')
   tag = tag.slice(0, end) + extra + tag.slice(end)
   xml = xml.slice(0, top.at) + tag + xml.slice(top.at + top.tag.length)

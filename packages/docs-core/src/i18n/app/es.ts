@@ -580,7 +580,10 @@ export const es = {
     '* Es probable que esta fuente no tenga una licencia abierta. Es su responsabilidad contar con permiso para incrustarla.',
   appFontEmbedStarDetails:
     'Algunas fuentes solo permiten incrustarse para su visualización o no lo permiten en absoluto. En esos casos, Word y PowerPoint pueden abrir el archivo en modo de solo lectura o no usar la fuente.',
-  appFontEmbedSubset: 'Solo los caracteres utilizados',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeGlyphs: 'Used characters',
   appDocInfo: 'Información',
   appDocInfoTitle: 'Título',
   appDocInfoAuthor: 'Autor',

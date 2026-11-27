@@ -573,7 +573,10 @@ export const hi = {
     '* शायद इस फ़ॉन्ट का लाइसेंस ओपन नहीं है। इसे एम्बेड करने की अनुमति सुनिश्चित करना आपकी ज़िम्मेदारी है।',
   appFontEmbedStarDetails:
     'कुछ फ़ॉन्ट सिर्फ़ देखने के लिए एम्बेड किए जा सकते हैं, और कुछ बिल्कुल नहीं। ऐसे में हो सकता है कि Word और PowerPoint फ़ाइल को सिर्फ़ पढ़ने के लिए खोलें या उस फ़ॉन्ट का इस्तेमाल न करें।',
-  appFontEmbedSubset: 'केवल उपयोग किए गए वर्ण',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeGlyphs: 'Used characters',
   appDocInfo: 'जानकारी',
   appDocInfoTitle: 'शीर्षक',
   appDocInfoAuthor: 'लेखक',

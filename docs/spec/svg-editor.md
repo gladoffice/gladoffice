@@ -520,7 +520,7 @@ the mode switch open what they name`.
     `addAttributesToSVGElement` and `addClassesToSVGElement` off (they need values only a
     build tool knows).
   - **CLI/MCP**: `gladoffice svg export <file.svg> --format optimized --out <file.svg>
-    [--svgo <json|file>]`, where the JSON holds the same option names as the dialog
+[--svgo <json|file>]`, where the JSON holds the same option names as the dialog
     (`{"floatPrecision": 2, "multipass": true, "plugins": {"removeTitle": true}}`; an
     unknown name is refused, naming it), and the MCP `convert` tool's `.svg` → `svg`
     route with `options.svgo`. Same code, same defaults.
@@ -530,7 +530,7 @@ keeps the bone animation playing and drops the editor model`): `the optimized SV
 attributes and keeps keyframes, SMIL, title and desc`, `a shape that fades in from opacity 0
 is kept`, `a bone character keeps its wrapper groups`, `an animated rect keeps its
 geometry attributes`, `the options are SVGO's defaults but for the documented ones`,
-`unknown options are refused, numbers are clamped`, `the tab loads SVGO only when chosen and
+    `unknown options are refused, numbers are clamped`, `the tab loads SVGO only when chosen and
 downloads the optimized file`, `the choices are
 remembered and Reset to defaults restores them`, `svg export --format optimized writes the
 same bytes as the dialog`.
@@ -678,7 +678,7 @@ fill`.
     show the chosen output (the preview shows Font names only until the fonts are ready).
     The Embed fonts list and its string keys (`utils/font-embed-keys.ts`) load with the
     export dialog, never at the editor's opening (`SVG first open holds no font embedding
-    list`, tools/check-web-build).
+list`, tools/check-web-build).
   - The choice is remembered per browser (`localStorage['gladoffice-svg-export-text']`),
     for both SVG tabs.
   - Other formats: **Lottie** has no text layers in this exporter: a text layer is
@@ -934,7 +934,7 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 - **Inspector tabs, loading:** Properties is in the editor's first open; Layers, Bones and
   Swatches load when their tab is first chosen (`@gladoffice/ui/svelte/lazy-part`), so the
   first open does not carry them (quality.md, Budgets; `SVG first open holds no inspector
-  tab but Properties`, tools/check-web-build).
+tab but Properties`, tools/check-web-build).
 - **Phone layout** (owner, 2026-11-12): at 720 px and narrower the inspector (Properties,
   Layers, Bones) is a band under the canvas, as the annotate bar on a phone (editors.md),
   so the canvas keeps the width beside the tool rail. An **Inspector** button

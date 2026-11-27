@@ -750,7 +750,10 @@ export default {
     '* Dit lettertype heeft waarschijnlijk geen open licentie. Je moet zelf nagaan of je het mag insluiten.',
   fontEmbedFootnoteDetails:
     'Sommige lettertypen mogen alleen voor weergave worden ingesloten, andere helemaal niet. Word en PowerPoint kunnen het bestand dan als alleen-lezen openen of het lettertype niet gebruiken.',
-  fontEmbedSubset: 'Alleen de gebruikte tekens',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeGlyphs: 'Used characters',
   inspectDocumentMenu: 'Document controleren…',
   inspectDocument: 'Document controleren',
   hiddenDataInspecting: 'Zoeken naar verborgen en persoonlijke gegevens…',

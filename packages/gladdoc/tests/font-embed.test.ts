@@ -21,7 +21,7 @@ describe('.gladdoc font embedding', () => {
         { family: 'Test Sans', style: 'regular', bytes: regular, stored: false },
         { family: 'Test Sans', style: 'bold', bytes: bold, stored: false },
       ],
-      { embed: true, subset: true, families: ['Test Sans'] },
+      { embed: true, scope: 'glyphs', families: ['Test Sans'] },
     )
     const files = docxToGladdoc(docx)
     // the obfuscated faces are media files, carried as they are
@@ -36,5 +36,15 @@ describe('.gladdoc font embedding', () => {
     ])
     expect(same(after.stored[0].bytes, regular)).toBe(true)
     expect(same(after.stored[1].bytes, bold)).toBe(true)
+  })
+
+  it('Used slices survives a round trip through gladdoc', async () => {
+    const docx = await embedDocxFonts(
+      await buildBlankDocx({}),
+      [{ family: 'Test Sans', style: 'regular', bytes: font('Carlito-Regular'), stored: false }],
+      { embed: true, scope: 'slices', families: ['Test Sans'] },
+    )
+    const back = gladdocToDocx(unpackGladdoc(packGladdoc(docxToGladdoc(docx))))
+    expect(readDocxFontEmbedding(back).setting.scope).toBe('slices')
   })
 })

@@ -210,6 +210,9 @@
         "embed": {
           "type": "boolean"
         },
+        "scope": {
+          "enum": ["font", "slices", "glyphs"]
+        },
         "subset": {
           "type": "boolean"
         },

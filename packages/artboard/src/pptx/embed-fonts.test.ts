@@ -20,8 +20,8 @@ const face = (style: EmbedFace['style'], bytes = ttf, family = 'Test Sans'): Emb
   bytes,
   stored: false,
 })
-const ON: FontEmbedSetting = { embed: true, subset: true, families: null }
-const OFF: FontEmbedSetting = { embed: false, subset: true, families: null }
+const ON: FontEmbedSetting = { embed: true, scope: 'glyphs', families: null }
+const OFF: FontEmbedSetting = { embed: false, scope: 'glyphs', families: null }
 
 async function deck(): Promise<Uint8Array> {
   const doc = createDocument({ width: 1920, height: 1080 })
@@ -73,7 +73,7 @@ describe('embedPptxFonts', () => {
     expect(fonts.map(({ family, bold, italic }) => ({ family, bold, italic }))).toEqual([
       { family: 'Test Sans', bold: false, italic: false },
     ])
-    expect(doc.fonts).toEqual({ embed: true, subset: true, families: ['Test Sans'] })
+    expect(doc.fonts).toEqual({ embed: true, scope: 'glyphs', families: ['Test Sans'] })
   })
 
   it('the presentation names embedTrueTypeFonts and saveSubsetFonts', async () => {
@@ -85,7 +85,7 @@ describe('embedPptxFonts', () => {
         ),
       )![0]
     expect(await tag(ON)).toMatch(/ embedTrueTypeFonts="1" saveSubsetFonts="1"/)
-    const whole = await tag({ ...ON, subset: false })
+    const whole = await tag({ ...ON, scope: 'font' })
     expect(whole).toContain(' embedTrueTypeFonts="1"')
     expect(whole).not.toContain('saveSubsetFonts')
     // turned off: the attributes, the list, the parts and their relationships go
@@ -95,6 +95,20 @@ describe('embedPptxFonts', () => {
     expect(text(off, 'ppt/presentation.xml')).not.toContain('embeddedFontLst')
     expect(Object.keys(off).some((name) => name.startsWith('ppt/fonts/'))).toBe(false)
     expect(text(off, 'ppt/_rels/presentation.xml.rels')).not.toContain('relationships/font"')
+  })
+
+  it('Used characters writes saveSubsetFonts; Used slices and Whole font do not and reopen as Whole font', async () => {
+    const plain = await deck()
+    for (const scope of ['glyphs', 'slices', 'font'] as const) {
+      const bytes = await embedPptxFonts(plain, [face('regular')], { ...ON, scope })
+      const presentation = text(unzipSync(bytes), 'ppt/presentation.xml')
+      expect(presentation.includes('saveSubsetFonts="1"')).toBe(scope === 'glyphs')
+      expect((await importPptx(bytes)).doc.fonts).toEqual({
+        embed: true,
+        scope: scope === 'glyphs' ? 'glyphs' : 'font',
+        families: ['Test Sans'],
+      })
+    }
   })
 
   it('a pptx saved with an unchanged setting keeps every part byte-identical', async () => {
@@ -107,7 +121,9 @@ describe('embedPptxFonts', () => {
     ]
     expect(await embedPptxFonts(embedded, stored, ON)).toBe(embedded)
     // a changed setting or a new face rewrites it
-    expect(await embedPptxFonts(embedded, stored, { ...ON, subset: false })).not.toBe(embedded)
+    const whole = await embedPptxFonts(embedded, stored, { ...ON, scope: 'font' })
+    expect(whole).not.toBe(embedded)
+    expect(await embedPptxFonts(whole, stored, { ...ON, scope: 'slices' })).toBe(whole)
     expect(await embedPptxFonts(embedded, [face('regular'), face('bold', bold)], ON)).not.toBe(
       embedded,
     )

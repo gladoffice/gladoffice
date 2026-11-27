@@ -350,7 +350,10 @@ describe('the faces', () => {
       const want = await sliceCodes(family, text)
       expect(want.touched).toBeLessThan(want.slices)
       const got = new Set(codes(slices[i]!.bytes))
-      expect([...want.all].filter((c) => !got.has(c)), family).toEqual([])
+      expect(
+        [...want.all].filter((c) => !got.has(c)),
+        family,
+      ).toEqual([])
       // Whole font: at least every character of the slices, more than Used slices
       expect(codes(font[i]!.bytes).length, family).toBeGreaterThan(got.size)
       expect(got.size, family).toBeGreaterThan(codes(glyphs[i]!.bytes).length)
@@ -368,7 +371,11 @@ describe('the faces', () => {
       })
       expect(codes(faces[0]!.bytes), scope).toEqual(whole)
     }
-    const { faces } = await embedFaces([use('Device Serif', { regular: 'Hi' })], [], only('Device Serif'))
+    const { faces } = await embedFaces(
+      [use('Device Serif', { regular: 'Hi' })],
+      [],
+      only('Device Serif'),
+    )
     expect(codes(faces[0]!.bytes)).toEqual(codesOf('Hi '))
   })
 

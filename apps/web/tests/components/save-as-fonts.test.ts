@@ -40,7 +40,7 @@ const state: FontEmbedState = {
       styles: ['regular'],
     },
   ],
-  setting: { embed: false, subset: true, families: null },
+  setting: { embed: false, scope: 'glyphs', families: null },
 }
 
 /** what the form's Save or Cancel button does in a browser: close with its value */
@@ -86,6 +86,10 @@ it('Save As shows the Embed fonts row only for formats that embed fonts', async 
   embed.click()
   flushSync()
   expect(row()!.querySelector('.font-embed-row[data-family="Lora"]')).not.toBeNull()
+  expect(row()!.textContent).toContain('How much of each font')
+  expect(row()!.textContent).toContain('Used slices')
+  row()!.querySelector<HTMLInputElement>('.font-scope input[value="slices"]')!.click()
+  flushSync()
   // back to Markdown and again: the list is read once and the change is kept
   pick(target, 'md')
   expect(row()).toBeNull()
@@ -94,7 +98,7 @@ it('Save As shows the Embed fonts row only for formats that embed fonts', async 
   expect(read).toHaveBeenCalledOnce()
   answer(target, 'save')
   expect(await chosen).toEqual(formats[0])
-  expect(choose).toHaveBeenCalledExactlyOnceWith({ embed: true, subset: true, families: null })
+  expect(choose).toHaveBeenCalledExactlyOnceWith({ embed: true, scope: 'slices', families: null })
 })
 
 it('a format without fonts, a cancelled dialog or an untouched row chooses nothing', async () => {

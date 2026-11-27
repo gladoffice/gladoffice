@@ -375,6 +375,10 @@ export default {
   'fontEmbed.star': '* 此字体可能未采用开放许可证。请自行确认有权嵌入此字体。',
   'fontEmbed.starDetails':
     '有些字体仅允许为查看而嵌入，或完全不允许嵌入。此时，Word和PowerPoint可能会以只读方式打开文件，或不使用该字体。',
+  'fontEmbed.scope': 'How much of each font',
+  'fontEmbed.scope.font': 'Whole font',
+  'fontEmbed.scope.slices': 'Used slices',
+  'fontEmbed.scope.glyphs': 'Used characters',
 
   'toast.openFailed': '无法打开该文件。',
   'toast.importLottieFailed': '无法导入该Lottie文件。',

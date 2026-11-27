@@ -62,7 +62,10 @@
       'appFontEmbedStar',
     'Some fonts allow embedding only for viewing, or not at all; Word and PowerPoint may then open the file read-only or not use the font.':
       'appFontEmbedStarDetails',
-    'Only the characters used': 'appFontEmbedSubset',
+    'How much of each font': 'appFontEmbedScope',
+    'Whole font': 'appFontEmbedScopeFont',
+    'Used slices': 'appFontEmbedScopeSlices',
+    'Used characters': 'appFontEmbedScopeGlyphs',
   }
   const listT = (source: string, params?: Params) => {
     const key = LIST_KEYS[source as keyof typeof LIST_KEYS]

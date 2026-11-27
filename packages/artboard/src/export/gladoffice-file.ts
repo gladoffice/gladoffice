@@ -61,7 +61,7 @@ import { sanitizeChart } from './glad-chart'
 import { GLAD_TRANSITIONS, validCamera } from './glad-transitions'
 import { checkSchemaAndFields, dropStrays, elementProblem, isFiniteNumber } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
-import { isDefaultFonts, sanitizeFonts } from './glad-fonts'
+import { fontsForSave, sanitizeFonts } from './glad-fonts'
 import { isEmptyInfo, sanitizeInfo } from './glad-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
@@ -86,11 +86,12 @@ const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
  * and without the in-memory times (`createdAt`, `updatedAt`), which would make every save of
  * two branches differ. */
 export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
-  const { createdAt: _created, updatedAt: _updated, fonts, info, ...rest } = doc
+  const { createdAt: _created, updatedAt: _updated, fonts: docFonts, info, ...rest } = doc
+  const fonts = fontsForSave(docFonts)
   return omitDefaults({
     ...rest,
     ...prunedStages(doc),
-    ...(isDefaultFonts(fonts) ? {} : { fonts }),
+    ...(fonts ? { fonts } : {}),
     ...(isEmptyInfo(info) ? {} : { info: cleanDocInfo(info!) }),
     schema: GLAD_SCHEMA_VERSION,
   })

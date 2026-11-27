@@ -586,7 +586,10 @@ export const fr = {
     '* Cette police n’est probablement pas sous licence libre. Il vous revient de vérifier que vous avez le droit de l’incorporer.',
   appFontEmbedStarDetails:
     'Certaines polices ne peuvent être incorporées que pour la consultation, ou pas du tout. Word et PowerPoint peuvent alors ouvrir le fichier en lecture seule ou ne pas utiliser la police.',
-  appFontEmbedSubset: 'Uniquement les caractères utilisés',
+  appFontEmbedScope: 'How much of each font',
+  appFontEmbedScopeFont: 'Whole font',
+  appFontEmbedScopeSlices: 'Used slices',
+  appFontEmbedScopeGlyphs: 'Used characters',
   appDocInfo: 'Infos',
   appDocInfoTitle: 'Titre',
   appDocInfoAuthor: 'Auteur',

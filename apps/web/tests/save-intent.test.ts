@@ -106,8 +106,17 @@ describe('font embedding answers', () => {
       star: false,
       styles: ['regular'],
     }
-    const setting = { embed: true, subset: true, families: null }
-    expect(fontEmbedStateFrom({ rows: [row], setting })).toEqual({ rows: [row], setting })
+    const setting = { embed: true, scope: 'glyphs', families: null }
+    for (const scope of ['font', 'slices', 'glyphs']) {
+      const state = { rows: [row], setting: { ...setting, scope } }
+      expect(fontEmbedStateFrom(state)).toEqual(state)
+    }
+    expect(
+      fontEmbedStateFrom({ rows: [row], setting: { ...setting, scope: 'all' } }),
+    ).toBeUndefined()
+    expect(
+      fontEmbedStateFrom({ rows: [row], setting: { ...setting, scope: undefined } }),
+    ).toBeUndefined()
     expect(fontEmbedStateFrom({ rows: [{ ...row, status: 'other' }], setting })).toBeUndefined()
     expect(
       fontEmbedStateFrom({ rows: [row], setting: { ...setting, families: [1] } }),

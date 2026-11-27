@@ -85,7 +85,7 @@ const state: FontEmbedState = {
       styles: ['regular'],
     },
   ],
-  setting: { embed: false, subset: true, families: null },
+  setting: { embed: false, scope: 'glyphs', families: null },
 }
 let save: ReturnType<typeof vi.fn<(options?: EditorSaveOptions) => Promise<EditorCapture>>>
 let fontEmbedding: ReturnType<typeof vi.fn<() => Promise<FontEmbedState>>>
@@ -130,7 +130,7 @@ it('the Save As font choice reaches the editor and is stored in the document', a
   const tab = await mounted([docx, md])
   // the format list keeps `fonts`
   expect(tab.saveFormats).toEqual([docx, md])
-  const chosen: FontEmbedSetting = { embed: true, subset: false, families: ['Lora'] }
+  const chosen: FontEmbedSetting = { embed: true, scope: 'slices', families: ['Lora'] }
   let seen: FontEmbedState | undefined
   f.askSaveFormat.mockImplementationOnce(
     async (_name, _formats, _current, _kind, fonts: SaveFontsChoice) => {

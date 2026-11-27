@@ -10,7 +10,7 @@ import { PAGE_ROLES } from '../roles'
 import { THEME_SLOTS } from '../utils/theme'
 import { CLIPS_GUARD, MUSIC_SCORE_URL } from '../video/model'
 import { EASING_IDS } from '../animation/easing'
-import { FACE_STYLES } from '@gladoffice/platform/font-embed'
+import { FACE_STYLES, FONT_EMBED_SCOPES } from '@gladoffice/platform/font-embed'
 import { DOC_INFO_FIELDS } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
   atLeast0,
@@ -237,6 +237,7 @@ export const DOC_VALUES: Record<string, Schema> = {
   fonts: obj(
     {
       embed: bool,
+      scope: oneOf(FONT_EMBED_SCOPES),
       subset: bool,
       families: list(name, { maxItems: 256, uniqueItems: true }),
       files: list(

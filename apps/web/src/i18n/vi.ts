@@ -733,7 +733,10 @@ export default {
     '* Phông chữ này có lẽ không có giấy phép mở. Bạn có trách nhiệm bảo đảm mình có quyền nhúng phông chữ này.',
   fontEmbedFootnoteDetails:
     'Một số phông chữ chỉ cho phép nhúng để xem hoặc không cho phép nhúng. Khi đó, Word và PowerPoint có thể mở tệp ở chế độ chỉ đọc hoặc không dùng phông chữ đó.',
-  fontEmbedSubset: 'Chỉ những ký tự đã dùng',
+  fontEmbedScope: 'How much of each font',
+  fontEmbedScopeFont: 'Whole font',
+  fontEmbedScopeSlices: 'Used slices',
+  fontEmbedScopeGlyphs: 'Used characters',
   inspectDocumentMenu: 'Kiểm tra tài liệu…',
   inspectDocument: 'Kiểm tra tài liệu',
   hiddenDataInspecting: 'Đang tìm dữ liệu ẩn và thông tin cá nhân…',

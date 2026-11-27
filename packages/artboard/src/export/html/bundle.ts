@@ -59,6 +59,7 @@ import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
 import { siteFileName, siteHeadTags, sitePageTitle } from '../../site/settings'
 import type { EffectSound } from '../../types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import { hasResults } from '../../calc/model'
 import { loadCalc } from '../../calc/load'
 import { hasLightField, loadLightFieldRuntime } from '../../lightfield/runtime-text'
@@ -484,6 +485,8 @@ interface HtmlExportOptions {
    * absent: the document's own, else one scheme as designed
    */
   scheme?: ColorScheme
+  /** how much of each font goes in (docs/spec/font-embedding.md, 7); default Used slices */
+  fontScope?: FontEmbedScope
 }
 
 /**
@@ -494,7 +497,7 @@ interface HtmlExportOptions {
 export async function exportHtmlFiles(
   doc: ArtboardDocument,
   kind = resolveKind(doc),
-  { onMissingFonts, uiLang, responsive, exact, scheme }: HtmlExportOptions = {},
+  { onMissingFonts, uiLang, responsive, exact, scheme, fontScope }: HtmlExportOptions = {},
 ): Promise<Map<string, string | Uint8Array>> {
   if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
   // calculated results carry their formulas (render.ts); the evaluator loads only for them
@@ -508,7 +511,7 @@ export async function exportHtmlFiles(
     kind === 'site' || kind === 'app'
       ? { ...inlined, pages: inlined.pages.map((p) => hoverReadable(p)) }
       : inlined
-  const embedded = await collectFonts(ready.pages)
+  const embedded = await collectFonts(ready.pages, fontScope)
   onMissingFonts?.(embedded.missing)
   // the pause toggle speaks the document's language; only motion that never ends needs it
   // (docs/spec/motion.md, 1.5)

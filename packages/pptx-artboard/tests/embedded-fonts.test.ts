@@ -256,7 +256,7 @@ async function presentation(faces: Face[]): Promise<Uint8Array> {
 
 describe('PPTX embedded font import', () => {
   it('import returns every declared embedded face with its family and style', async () => {
-    const { fonts } = await importPptx(
+    const { doc, fonts } = await importPptx(
       await presentation(
         (['regular', 'bold', 'italic', 'boldItalic'] as const).map((style, i) => ({
           family: 'Carlito & Partners',
@@ -271,6 +271,7 @@ describe('PPTX embedded font import', () => {
       { family: 'Carlito & Partners', bold: false, italic: true },
       { family: 'Carlito & Partners', bold: true, italic: true },
     ])
+    expect(doc.fonts).toEqual({ embed: true, scope: 'font', families: ['Carlito & Partners'] })
     for (const font of fonts) expectFont(font.bytes)
   })
 

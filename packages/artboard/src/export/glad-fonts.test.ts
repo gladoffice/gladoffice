@@ -8,6 +8,7 @@ import Ajv2020 from 'ajv/dist/2020'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { embedGladFonts, readGlad, writeGlad } from './glad-package'
 import { gladSchema } from './glad-schema'
+import { FONT_EMBED_SCOPES, type FontEmbedSetting } from '@gladoffice/platform/font-embed'
 import { createDocument, createText } from '../utils/factory'
 import { packageOf } from '../../tests/glad-package-of'
 import type { ArtboardDocument } from '../types'
@@ -23,7 +24,7 @@ function fontDoc(): ArtboardDocument {
   doc.pages[0]!.elements.push(createText({ text: 'Hello', fontFamily: 'Test Sans' }))
   doc.fonts = {
     embed: true,
-    subset: true,
+    scope: 'glyphs',
     files: [
       { family: 'Test Sans', style: 'regular', src: SRC },
       { family: 'Test Sans', style: 'bold', src: SRC },
@@ -50,7 +51,7 @@ describe('.glad embedded fonts', () => {
     expect(document.schema).toBe(6)
     expect(document.fonts).toEqual({
       embed: true,
-      subset: true,
+      scope: 'glyphs',
       files: [
         { family: 'Test Sans', style: 'regular', src: NAME },
         { family: 'Test Sans', style: 'bold', src: NAME },
@@ -61,7 +62,7 @@ describe('.glad embedded fonts', () => {
     const validate = new Ajv2020({ strict: true, allowUnionTypes: true }).compile(gladSchema())
     expect(validate(document), JSON.stringify(validate.errors)).toBe(true)
     // the CLI's writer replaces the faces a file carries
-    const setting = { embed: true, subset: false, families: ['Test Sans'] }
+    const setting: FontEmbedSetting = { embed: true, scope: 'font', families: ['Test Sans'] }
     const again = json(
       await embedGladFonts(
         bytes,
@@ -71,7 +72,7 @@ describe('.glad embedded fonts', () => {
     )
     expect(again.fonts).toEqual({
       embed: true,
-      subset: false,
+      scope: 'font',
       families: ['Test Sans'],
       files: [{ family: 'Test Sans', style: 'italic', src: NAME }],
     })
@@ -79,13 +80,48 @@ describe('.glad embedded fonts', () => {
 
   it('a .glad whose font setting says nothing writes no fonts', async () => {
     const doc = fontDoc()
-    doc.fonts = { embed: false, subset: true }
-    const document = json(await writeGlad(doc))
-    expect(document.schema).toBe(6)
-    expect(document.fonts).toBeUndefined()
+    for (const scope of [undefined, 'glyphs'] as const) {
+      doc.fonts = { embed: false, scope }
+      const document = json(await writeGlad(doc))
+      expect(document.schema).toBe(6)
+      expect(document.fonts).toBeUndefined()
+    }
     // turned off with a choice kept: written
-    doc.fonts = { embed: false, subset: true, families: ['Test Sans'] }
+    doc.fonts = { embed: false, scope: 'glyphs', families: ['Test Sans'] }
     expect(json(await writeGlad(doc))).toMatchObject({ schema: 6, fonts: doc.fonts })
+    doc.fonts = { embed: false, scope: 'slices' }
+    expect(json(await writeGlad(doc)).fonts).toEqual(doc.fonts)
+  })
+
+  it('a .glad keeps its font scope, and an earlier subset flag reads as a scope', async () => {
+    const doc = fontDoc()
+    for (const scope of FONT_EMBED_SCOPES) {
+      doc.fonts = { ...doc.fonts!, scope }
+      const bytes = await writeGlad(doc)
+      expect(json(bytes).fonts.scope).toBe(scope)
+      expect((await readGlad(bytes)).fonts).toEqual(doc.fonts)
+    }
+
+    const document = {
+      schema: 6,
+      name: 'Earlier fonts',
+      width: 800,
+      height: 600,
+      pages: [{ id: 'p', elements: [] }],
+    }
+    for (const subset of [false, true, undefined]) {
+      const earlier = { embed: true, subset }
+      const expected = { embed: true, scope: subset === false ? 'font' : 'glyphs' }
+      const opened = await readGlad(packageOf({ ...document, fonts: earlier }))
+      expect(opened.fonts).toEqual(expected)
+      expect(json(await writeGlad(opened)).fonts).toEqual(expected)
+      doc.fonts = earlier
+      expect(json(await writeGlad(doc)).fonts).toEqual(expected)
+    }
+    const subset = false
+    const both = { embed: true, scope: 'slices', subset }
+    const opened = await readGlad(packageOf({ ...document, fonts: both }))
+    expect(opened.fonts).toEqual({ embed: true, scope: 'slices' })
   })
 
   it('fonts are read, a malformed face dropped, and another schema is refused', async () => {
@@ -98,7 +134,7 @@ describe('.glad embedded fonts', () => {
       fonts: { embed: true, files: [{ family: 'X', style: 'oblique', src: SRC }] },
     }
     // a malformed face is dropped, the setting stays
-    expect((await readGlad(packageOf(document))).fonts).toEqual({ embed: true })
+    expect((await readGlad(packageOf(document))).fonts).toEqual({ embed: true, scope: 'glyphs' })
     await expect(readGlad(packageOf({ ...document, schema: 7 }))).rejects.toThrow(
       'This design was made with a newer GladOffice (file schema 7; this version reads 6). Update GladOffice to open it.',
     )

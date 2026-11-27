@@ -279,7 +279,8 @@ function setScopeVar(xml: string, on: boolean): string {
     return xml.replace(existing[0], '').replace(/<w:docVars>\s*<\/w:docVars>/, '')
   }
   if (!on) return xml
-  if (/<w:docVars\s*\/>/.test(xml)) return xml.replace(/<w:docVars\s*\/>/, `<w:docVars>${tag}</w:docVars>`)
+  if (/<w:docVars\s*\/>/.test(xml))
+    return xml.replace(/<w:docVars\s*\/>/, `<w:docVars>${tag}</w:docVars>`)
   if (xml.includes('</w:docVars>')) return xml.replace('</w:docVars>', `${tag}</w:docVars>`)
   let at = xml.lastIndexOf('</w:settings>')
   for (const next of AFTER_DOC_VARS) {

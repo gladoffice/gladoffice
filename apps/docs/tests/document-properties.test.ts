@@ -42,7 +42,7 @@ const embedding = (): FontEmbedState => ({
       styles: ['regular'],
     },
   ],
-  setting: { embed: false, subset: true, families: null },
+  setting: { embed: false, scope: 'glyphs', families: null },
 })
 
 /** a package holding only what Info reads */
@@ -111,8 +111,10 @@ it('Document properties changes the setting and marks the document unsaved', asy
   expect(dialog.querySelector('[data-family="Calibri"] .font-embed-status')!.textContent).toBe(
     'Drawn with a compatible font; not embedded',
   )
+  expect(dialog.querySelector('.font-scope')!.textContent).toContain('Used slices')
+  act(() => dialog.querySelector<HTMLInputElement>('.font-scope input[value="slices"]')!.click())
   act(() => dialog.querySelector<HTMLButtonElement>('[data-document-properties-ok]')!.click())
-  expect(f.set).toHaveBeenCalledExactlyOnceWith({ embed: true, subset: true, families: null })
+  expect(f.set).toHaveBeenCalledExactlyOnceWith({ embed: true, scope: 'slices', families: null })
   expect(onClose).toHaveBeenCalledOnce()
   await view.unmount()
 
