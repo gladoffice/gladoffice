@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-// The continuous stage in a video export, its pure part (docs/spec/slides-stage.md, 5): the
-// deck's stage and track, the move each page enters with, and the frames between two slides
-// (the stage at `t = moveT(...)` under the slides laid out by the kind's planes). Nothing here
-// draws or loads a kind: stage.ts does, on the page or in the worker.
+// The continuous stage in a video export, its pure part (docs/spec/slides-stage.md, 5 and
+// 2.7): a deck's or a video's stage and track, the move each page enters with, the driver at
+// any moment, and the frames between two slides (the stage at `t = moveT(...)` under the
+// slides laid out by the kind's planes). Nothing here draws or loads a kind: stage.ts does,
+// on the page or in the worker.
 import type { ArtboardDocument } from '../../types'
 import type { Stage } from '../../types-stage'
-import { resolveKind } from '../html/kind'
-import { stageOf, stageStops } from '../../stage/edit'
+import { docStaged, stageOf, stageStops } from '../../stage/edit'
 import { stageTrack, type Track } from '../../stage/track'
 import { moveDuration, moveT } from '../../stage/driver'
 import type { PlaneShot } from '../../stage/kind'
 import type { Mat, PageDraw } from './scene'
 
-/** a deck's stage as the video plays it: the stage and its track over the page's frame */
+/** a deck's or a video's stage as the video plays it: the stage and its track over the frame */
 export interface VideoStage {
   stage: Stage
   track: Track
@@ -34,9 +34,9 @@ export interface StageUnder {
   fills: { page: number; alpha: number }[]
 }
 
-/** the deck's stage over its frame; undefined for any other document or without one */
+/** the deck's or video's stage over its frame; undefined for any other document or without one */
 export function videoStage(doc: ArtboardDocument): VideoStage | undefined {
-  if (resolveKind(doc) !== 'deck') return undefined
+  if (!docStaged(doc)) return undefined
   const stage = stageOf(doc)
   const stops = stageStops(doc)
   if (!stage || !stops.length) return undefined
@@ -124,7 +124,7 @@ export function planeMatrix(transform: string, w: number, h: number, perspective
 }
 
 /** the perspective a kind lays its planes out in (StagePlanes: a road's fov 42°) */
-const perspectiveOf = (vs: VideoStage) =>
+export const perspectiveOf = (vs: VideoStage) =>
   vs.stage.kind === 'road' ? vs.track.height / (2 * Math.tan(21 * RAD)) : undefined
 
 /** the moment `videoAt` gives, as far as the stage needs it */
@@ -133,6 +133,23 @@ interface StageMoment {
   local: number
   previous?: { index: number; local: number }
   move?: StageMove & { local: number }
+}
+
+/**
+ * The driver at a moment of the video (slides-stage.md, 2.7): the shown page's stop at rest;
+ * in the move it enters with, `moveT` at the share `u` of the move played. Reduced motion: a
+ * cut, the arriving stop from the move's start. `u` is 1 at rest.
+ */
+export function stageDrive(
+  vs: VideoStage,
+  stops: readonly (number | undefined)[],
+  at: StageMoment,
+  reduced = false,
+): { t: number; u: number } {
+  if (!at.move || !at.previous || reduced) return { t: stops[at.current] ?? 0, u: 1 }
+  const { from, to, duration, full, local } = at.move
+  const u = duration > 0 ? Math.min(1, local / duration) : 1
+  return { t: moveT(vs.track, from, to, u * full), u }
 }
 
 /**
@@ -148,13 +165,12 @@ export function stageScene(
   planes: (t: number) => PlaneShot[],
 ): PageDraw[] {
   const current = sample(at.current, at.local)
+  const { t, u } = stageDrive(vs, stops, at)
   if (!at.move || !at.previous) {
-    current.under = { t: stops[at.current] ?? 0, fills: [{ page: at.current, alpha: 1 }] }
+    current.under = { t, fills: [{ page: at.current, alpha: 1 }] }
     return [current]
   }
-  const { from, to, duration, full, local } = at.move
-  const u = duration > 0 ? Math.min(1, local / duration) : 1
-  const t = moveT(vs.track, from, to, u * full)
+  const { from, to } = at.move
   const prev = at.previous
   const pages = new Map<number, () => PageDraw>([
     [from, () => sample(prev.index, prev.local)],
@@ -183,4 +199,3 @@ export function stageScene(
   }
   return out
 }
-

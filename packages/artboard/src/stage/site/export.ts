@@ -28,13 +28,16 @@ const STAGE_CSS =
 /** JSON safe inside a script element */
 const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
 
-/** every slide's stage with its still made, by page id (a deck with a stage; else empty) */
+/**
+ * every slide's or scene's stage with its still made, by page id (a deck or a video with a
+ * stage; else empty)
+ */
 export async function stageStillsFor(
   doc: ArtboardDocument,
   kind: DocKind,
 ): Promise<Map<string, StageShot>> {
   const out = new Map<string, StageShot>()
-  if (kind !== 'deck' || !doc.stage) return out
+  if ((kind !== 'deck' && kind !== 'video') || !stageOf(doc)) return out
   const size = { width: doc.width, height: doc.height }
   for (const page of doc.pages) {
     const shot = pageShot(doc, page, 'still')

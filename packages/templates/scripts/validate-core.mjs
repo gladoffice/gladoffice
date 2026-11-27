@@ -280,13 +280,18 @@ export function validateTemplate(t, fname, cat, notes = []) {
 }
 
 /**
- * Where a template's continuous stage may be (docs/spec/slides-stage.md, 4.1): a deck's at
- * its top level, a website's on its pages; tools/stage-check.ts checks the stage itself
+ * Where a template's continuous stage may be (docs/spec/slides-stage.md, 4.1 and 2.7): a
+ * deck's or a video's at its top level, a website's on its pages; tools/stage-check.ts
+ * checks the stage itself
  */
 export function stageProblems(t) {
   const errors = []
-  if (t.stage !== undefined && t.category !== 'presentation')
-    errors.push('stage: only presentation templates carry a stage at the top level')
+  if (
+    t.stage !== undefined &&
+    t.category !== 'presentation' &&
+    !VIDEO_CATEGORIES.includes(t.category)
+  )
+    errors.push('stage: only presentation and video templates carry a stage at the top level')
   for (const page of t.pages ?? [])
     if (page?.stage !== undefined && t.category !== 'website')
       errors.push(`page ${page.id}: stage: only website pages carry a stage`)

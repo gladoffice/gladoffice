@@ -55,7 +55,7 @@ import { readPackageFolder, writePackageFolder } from '../package-folder'
 
 // the video ops (docs/spec/video.md, 6): the CLI takes every kind, so they are always in its catalog
 registerVideoOps()
-// the continuous stage's ops (docs/spec/slides-stage.md, 6), for decks and websites
+// the continuous stage's ops (docs/spec/slides-stage.md, 6), for decks, videos and websites
 registerStageOps()
 
 export type { ArtboardDocument }

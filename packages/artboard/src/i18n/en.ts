@@ -3019,6 +3019,7 @@ export const en = {
   'Burst and reassemble|stage motion': 'Burst and reassemble|stage motion',
   // ── continuous stage: engine (docs/spec/slides-stage.md, 2.4)
   'The stage moves between slides': 'The stage moves between slides',
+  'The stage moves between scenes': 'The stage moves between scenes',
   // ── continuous stage: platformer (docs/spec/slides-stage.md, 4.3)
   'Platformer|stage kind': 'Platformer|stage kind',
   'Terrain|platformer stage': 'Terrain|platformer stage',
@@ -3040,6 +3041,8 @@ export const en = {
   'Gap|platformer piece': 'Gap|platformer piece',
   'Drag a piece onto the slide to place it.|platformer palette':
     'Drag a piece onto the slide to place it.|platformer palette',
+  'Drag a piece onto the scene to place it.|platformer palette':
+    'Drag a piece onto the scene to place it.|platformer palette',
   'Drag to move it; Delete removes it.|platformer item':
     'Drag to move it; Delete removes it.|platformer item',
   // ── continuous stage: 3D object (docs/spec/slides-stage.md, 4.4)
@@ -3048,6 +3051,7 @@ export const en = {
   'From a file|3D object': 'From a file|3D object',
   'Pick a model for the 3D object|3D object': 'Pick a model for the 3D object|3D object',
   'Pose on this slide|3D object': 'Pose on this slide|3D object',
+  'Pose on this scene|3D object': 'Pose on this scene|3D object',
   'X|3D object pose': 'X|3D object pose',
   'Y|3D object pose': 'Y|3D object pose',
   'Size|3D object pose': 'Size|3D object pose',
@@ -3056,6 +3060,7 @@ export const en = {
   'Turn Z|3D object pose': 'Turn Z|3D object pose',
   'Same as previous|3D object pose': 'Same as previous|3D object pose',
   'Move to this slide|3D object': 'Move to this slide|3D object',
+  'Move to this scene|3D object': 'Move to this scene|3D object',
   'Straight|3D object motion': 'Straight|3D object motion',
   'Spin 360|3D object motion': 'Spin 360|3D object motion',
   'Bounce|3D object motion': 'Bounce|3D object motion',

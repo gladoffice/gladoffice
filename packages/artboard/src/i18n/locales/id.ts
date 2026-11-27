@@ -3082,4 +3082,10 @@ export default {
   'Night|road scenery': 'Malam',
   // ── continuous stage: websites (docs/spec/slides-stage.md, 4.5)
   'Sections are the stops|website stage': 'Setiap bagian adalah titik henti',
+  // ── continuous stage: videos (docs/spec/slides-stage.md, 2.7), English until translated
+  'The stage moves between scenes': 'The stage moves between scenes',
+  'Drag a piece onto the scene to place it.|platformer palette':
+    'Drag a piece onto the scene to place it.',
+  'Pose on this scene|3D object': 'Pose on this scene',
+  'Move to this scene|3D object': 'Move to this scene',
 } satisfies Record<MessageKey, string>

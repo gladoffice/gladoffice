@@ -14,7 +14,12 @@ import { ui } from '../uiState.svelte'
 import { closeEditor, cmd, openEditor, pointer, stubBrowser } from '../test-editor'
 import { stageView } from './state.svelte'
 
-beforeAll(stubBrowser)
+beforeAll(async () => {
+  stubBrowser()
+  // Stage mode loads with import(): load it once up front, so a busy machine's first
+  // transform of it does not eat the first test's wait
+  await import('./index')
+}, 120_000)
 afterEach(() => {
   ui.stage = false
   flushSync()
@@ -61,12 +66,12 @@ async function enterStage() {
 const strip = (stops: Stage['stops'] = {}): Stage => ({ kind: 'strip', theme: 'meadow', stops })
 
 describe('the Stage toggle', () => {
-  it('the Stage toggle shows for decks and website pages only', async () => {
+  it('the Stage toggle shows for decks, videos and website pages only', async () => {
     for (const [kind, has] of [
       ['deck', true],
       ['site', true],
       ['design', false],
-      ['video', false],
+      ['video', true],
       ['app', false],
     ] as const) {
       await openEditor([], { kind })
@@ -100,6 +105,24 @@ describe('the Stage toggle', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     flushSync()
     expect(ui.stage).toBe(false)
+  })
+})
+
+describe('Stage mode in a video', () => {
+  it('Stage is offered on a video', async () => {
+    await openEditor([], { kind: 'video', width: W, height: H })
+    editor.loadDoc({ ...editor.doc, pages: [page('a'), page('b')] } as ArtboardDocument)
+    flushSync()
+    await enterStage()
+    // the same chooser as a deck's; a choice sets the video's own stage, one undo step
+    const before = editor.past.length
+    document.querySelector<HTMLElement>('[data-stage-kind="road"]')!.click()
+    await shown('[data-stage-panel="road"]')
+    expect(editor.doc.stage).toEqual({ kind: 'road', theme: 'neon' })
+    expect(editor.past.length).toBe(before + 1)
+    // the ribbon has a marker per scene; the timeline keeps its place
+    await shown('[data-stage-ribbon]')
+    expect(document.querySelectorAll('[data-stage-marker]').length).toBe(2)
   })
 })
 

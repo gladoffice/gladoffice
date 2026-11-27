@@ -14,6 +14,8 @@ export interface StageShot {
   stops: StageStopRef[]
   /** the driver */
   t: number
+  /** the driver is changing (a video's preview in a move): the hero walks */
+  moving?: boolean
   mode: 'edit' | 'show' | 'still'
   /** thumbnails and phones (2.6) */
   light?: boolean

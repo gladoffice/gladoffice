@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // The continuous stage in the `.glad` file (docs/spec/slides-stage.md, 1, The file): a core
-// field of a deck's document and of a website's pages, cleaned on reading, pruned on saving.
+// field of a deck's or a video's document and of a website's pages, cleaned on reading,
+// pruned on saving.
 import type { ArtboardDocument, Page } from '../types'
 import type { Stage } from '../types-stage'
-import { pruneStage } from '../stage/edit'
+import { docStaged, pruneStage } from '../stage/edit'
 import { sanitizeStage, stageStopIds } from '../stage/sanitize'
 import { resolveKind } from './html/kind'
 
-/** the reader: a deck's stage and a website's pages' stages cleaned; any other one dropped */
+/** the reader: a deck's, a video's and a website's pages' stages cleaned; any other dropped */
 export function sanitizeStages(doc: ArtboardDocument): void {
   const kind = resolveKind(doc)
   const clean = (holder: { stage?: Stage }, keep: boolean, of: ArtboardDocument | Page) => {
@@ -16,7 +17,7 @@ export function sanitizeStages(doc: ArtboardDocument): void {
     if (stage) holder.stage = stage
     else delete holder.stage
   }
-  clean(doc, kind === 'deck', doc)
+  clean(doc, docStaged(doc), doc)
   for (const page of doc.pages) clean(page, kind === 'site', page)
   for (const master of doc.masters ?? []) clean(master.page, false, master.page)
 }

@@ -15,13 +15,22 @@ export interface StageTarget {
 
 const isSite = (doc: ArtboardDocument) => resolveKind(doc) === 'site'
 
+/**
+ * a document that holds its own stage (`ArtboardDocument.stage`): a deck, its slides the stops,
+ * or a video, its scenes the stops (docs/spec/slides-stage.md, 1 and 2.7)
+ */
+export function docStaged(doc: ArtboardDocument): boolean {
+  const kind = resolveKind(doc)
+  return kind === 'deck' || kind === 'video'
+}
+
 const targetPage = (doc: ArtboardDocument, target: StageTarget): Page | undefined =>
   target.page === undefined ? undefined : doc.pages.find((p) => p.id === target.page)
 
-/** the stage of a deck, or of a website page; undefined when it has none */
+/** the stage of a deck or a video, or of a website page; undefined when it has none */
 export function stageOf(doc: ArtboardDocument, target: StageTarget = {}): Stage | undefined {
   if (isSite(doc)) return targetPage(doc, target)?.stage
-  return resolveKind(doc) === 'deck' ? doc.stage : undefined
+  return docStaged(doc) ? doc.stage : undefined
 }
 
 /** a website page's sections in order from the top: its stops */
@@ -32,7 +41,7 @@ export function sectionStops(page: Page): StageStopRef[] {
     .map((el) => ({ id: el.id }))
 }
 
-/** the stops of a deck (its slides that are not hidden) or of a website page (its sections) */
+/** the stops of a deck or a video (its slides or scenes that are not hidden) or of a website page (its sections) */
 export function stageStops(doc: ArtboardDocument, target: StageTarget = {}): StageStopRef[] {
   if (isSite(doc)) {
     const page = targetPage(doc, target)

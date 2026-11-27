@@ -91,6 +91,36 @@ describe('the stage in the .glad file', () => {
     expect((await readGlad(await writeGlad(design))).stage).toBeUndefined()
   })
 
+  it("the reader keeps a video's stage and drops a design's", async () => {
+    const video = deck()
+    video.kind = 'video'
+    const opened = await readGlad(await writeGlad(video))
+    expect(opened.kind).toBe('video')
+    expect(opened.stage?.kind).toBe('strip')
+    expect(Object.keys(opened.stage!.stops!)).toEqual(['s1', 's2'])
+    expect(schemaErrors(await writeGlad(video))).toEqual([])
+  })
+
+  it('a video template keeps its stage', () => {
+    const t = {
+      id: 'stage-video',
+      name: 'Stage video',
+      category: 'video',
+      width: 1920,
+      height: 1080,
+      pages: [createPage(), createPage()],
+    } as unknown as Template
+    const [, b] = t.pages.map((p) => p.id)
+    t.stage = { kind: 'road', theme: 'neon', stops: { [b!]: { bend: 0.4 } } }
+    const doc = docFromTemplate(t)
+    expect(doc.kind).toBe('video')
+    expect(doc.stage).toEqual({
+      kind: 'road',
+      theme: 'neon',
+      stops: { [doc.pages[1]!.id]: { bend: 0.4 } },
+    })
+  })
+
   it('the JSON Schema accepts a file with a stage and the reader opens it', async () => {
     const bytes = await writeGlad(deck())
     expect(schemaErrors(bytes)).toEqual([])

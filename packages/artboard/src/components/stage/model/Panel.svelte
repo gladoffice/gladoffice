@@ -9,6 +9,7 @@
   import { editor } from '../../../store/editorStore.svelte'
   import { model3dHost } from '../../../model3d/host'
   import { t } from '../../../i18n'
+  import { isVideo } from '../../../video/model'
   import type { MessageKey } from '../../../i18n/en'
   import { toast } from '../../overlays.svelte'
   import NumberField from '../../ui/NumberField.svelte'
@@ -112,7 +113,9 @@
   </div>
 
   {#if object && stop}
-    <h3 class="heading">{t('Pose on this slide|3D object')}</h3>
+    <h3 class="heading">
+      {isVideo(editor.doc) ? t('Pose on this scene|3D object') : t('Pose on this slide|3D object')}
+    </h3>
     <div class="grid" data-stage-model-pose>
       {#each FIELDS as [key, label, min, max] (key)}
         <NumberField
@@ -140,7 +143,11 @@
       </button>
     {/if}
     {#if arriving}
-      <h3 class="heading">{t('Move to this slide|3D object')}</h3>
+      <h3 class="heading">
+        {isVideo(editor.doc)
+          ? t('Move to this scene|3D object')
+          : t('Move to this slide|3D object')}
+      </h3>
       <div data-stage-model-motion>
         <Segmented
           options={MOTIONS.map(([value, label]) => ({
