@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { normalize as normalizeText, rank } from '@gladoffice/i18n/search-rank'
+
 export interface City {
   name: string
   aliases?: readonly string[]
@@ -292,17 +294,31 @@ export function findCity(query: string): City | null {
   return index.find(({ names }) => names.includes(key))?.city ?? null
 }
 
-/** Lists exact, prefix and substring matches in that order, alphabetically within each group. */
-export function searchCities(query: string, limit = 8): City[] {
-  const key = normalize(query)
-  if (!key || limit <= 0) return []
-  const exact: City[] = []
-  const prefixes: City[] = []
-  const substrings: City[] = []
-  for (const { city, names } of index) {
-    if (names.includes(key)) exact.push(city)
-    else if (names.some((name) => name.startsWith(key))) prefixes.push(city)
-    else if (names.some((name) => name.includes(key))) substrings.push(city)
-  }
-  return [...exact, ...prefixes, ...substrings].slice(0, limit)
+/** A language's names for the table, English name → local name (`city-names/`). */
+export type CityNames = Readonly<Record<string, string>>
+
+/** The name the panel shows for a city's stable English name: the local one when there is one. */
+export const cityLabel = (name: string, names?: CityNames): string => names?.[name] ?? name
+
+const searchable = CITIES.map((city) => ({
+  city,
+  english: normalizeText(city.name),
+  aliases: (city.aliases ?? []).map(normalizeText),
+}))
+
+/**
+ * The cities that match a query, best first (@gladoffice/i18n/search-rank: exact, prefix, word
+ * starts, then the rest). A city is found by its name in `names` (the interface language), its
+ * English name and its aliases.
+ */
+export function searchCities(query: string, limit = 8, names?: CityNames): City[] {
+  if (limit <= 0) return []
+  // the dots of an abbreviation (L.A., N.Y.C.) join its letters instead of splitting words
+  const text = /^\s*(?:\p{L}\.){2,}\s*$/u.test(query) ? query.replaceAll('.', '') : query
+  return rank(searchable, text, ({ city, english, aliases }) => {
+    const local = names?.[city.name] ? normalizeText(names[city.name]!) : english
+    return { name: local, others: local === english ? aliases : [english, ...aliases] }
+  })
+    .slice(0, limit)
+    .map(({ city }) => city)
 }

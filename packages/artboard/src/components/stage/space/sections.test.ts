@@ -2,9 +2,10 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { fireEvent, render, within } from '@testing-library/svelte'
+import { fireEvent, render, waitFor, within } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, expect, it } from 'vitest'
+import { setLang } from '../../../i18n'
 import { model3dHost } from '../../../model3d/host'
 import { editor } from '../../../store/editorStore.svelte'
 import type { SpaceStage } from '../../../types-stage'
@@ -27,8 +28,9 @@ beforeEach(() => {
   editor.loadDoc(doc)
 })
 
-afterEach(() => {
+afterEach(async () => {
   model3dHost.pickLibraryModel = undefined
+  await setLang('en')
 })
 
 function panel(stop = 'b') {
@@ -168,6 +170,34 @@ it('the sky, stars, fog and clouds write the environment and keep its other fiel
   expect(space().environment?.fog).toBeFalsy()
   expect(editor.past.length).toBe(past + 7)
 })
+
+it.each([
+  ['zh', '维也纳'],
+  ['ru', 'Вена'],
+  ['ar', 'فيينا'],
+])(
+  'in %s the picker finds a city by its local name, shows it so, and the document keeps the English name',
+  async (lang, local) => {
+    const { getByRole, container } = panel()
+    await fireEvent.click(getByRole('button', { name: 'Add Earth' }))
+    await setLang(lang)
+    const search = within(container).getByRole<HTMLInputElement>('searchbox')
+    const before = JSON.stringify(editor.doc)
+
+    await fireEvent.input(search, { target: { value: local } })
+    await waitFor(() => expect(getByRole('button', { name: local })).toBeTruthy())
+    expect(JSON.stringify(editor.doc)).toBe(before)
+
+    await fireEvent.click(getByRole('button', { name: local }))
+    expect(space().stops?.b?.globe).toMatchObject({ name: 'Vienna', lat: 48.21, lon: 16.37 })
+    expect(search.value).toBe(local)
+
+    // the English name still finds the city, listed by its local name
+    await fireEvent.input(search, { target: { value: 'vienna' } })
+    expect(getByRole('button', { name: local })).toBeTruthy()
+    expect(space().stops?.b?.globe?.name).toBe('Vienna')
+  },
+)
 
 it("picking a city writes the stop's globe", async () => {
   const { getByRole, queryByRole } = panel()
