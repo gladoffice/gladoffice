@@ -22,7 +22,9 @@
       <span class="tab-icon">
         <Icon icon={tab.icon} size={18} />
         {#if tab.id === 'comments' && editor.page?.comments?.length}
-          <span data-comment-count class="artboard-comment-count">{editor.page.comments.length}</span>
+          <span data-comment-count class="artboard-comment-count"
+            >{editor.page.comments.length}</span
+          >
         {/if}
       </span>
       {t(tab.label)}
