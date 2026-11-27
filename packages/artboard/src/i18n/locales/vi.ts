@@ -2146,6 +2146,8 @@ export default {
     'Đã xuất. Một số chuyển động giữ nguyên ở trạng thái cuối: {elements}',
   'Remotion project (.zip)': 'Dự án Remotion (.zip)',
   'React code to render with Remotion': 'Mã React để kết xuất bằng Remotion',
+  'Astro project (.zip)': 'Astro project (.zip)',
+  'Website code to build with Astro': 'Website code to build with Astro',
   'Exported. Some motion is left out: {elements}':
     'Đã xuất. Một số chuyển động đã bị bỏ qua: {elements}',
   Resolution: 'Độ phân giải',

@@ -2155,6 +2155,8 @@ export default {
     'निर्यात हो गया। कुछ गति अपनी अंतिम स्थिति में रुकी रहती है: {elements}',
   'Remotion project (.zip)': 'Remotion प्रोजेक्ट (.zip)',
   'React code to render with Remotion': 'Remotion से रेंडर करने के लिए React कोड',
+  'Astro project (.zip)': 'Astro project (.zip)',
+  'Website code to build with Astro': 'Website code to build with Astro',
   'Exported. Some motion is left out: {elements}': 'निर्यात हो गया। कुछ गति छोड़ दी गई: {elements}',
   Resolution: 'रिज़ॉल्यूशन',
   'Page size': 'पेज का आकार',

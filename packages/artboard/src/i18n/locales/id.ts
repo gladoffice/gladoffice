@@ -2170,6 +2170,8 @@ export default {
     'Diekspor. Sebagian gerakan tetap pada keadaan akhirnya: {elements}',
   'Remotion project (.zip)': 'Proyek Remotion (.zip)',
   'React code to render with Remotion': 'Kode React untuk dirender dengan Remotion',
+  'Astro project (.zip)': 'Astro project (.zip)',
+  'Website code to build with Astro': 'Website code to build with Astro',
   'Exported. Some motion is left out: {elements}':
     'Diekspor. Sebagian gerakan dilewati: {elements}',
   Resolution: 'Resolusi',

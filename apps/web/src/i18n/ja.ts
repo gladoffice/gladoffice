@@ -649,6 +649,7 @@ export default {
   saveFormat_design_webp: 'アニメーションWebP(.webp)',
   saveFormat_hyperframes: 'HyperFramesコンポジション(.zip)',
   saveFormat_remotion: 'Remotionプロジェクト(.zip)',
+  saveFormat_astro: 'Astro Project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: '{document}にリンク中',
   linkedPictureUpdated: '編集用タブから画像を更新しました',

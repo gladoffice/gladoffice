@@ -648,6 +648,7 @@ export default {
   saveFormat_design_webp: 'Animovaný WebP (.webp)',
   saveFormat_hyperframes: 'Kompozice HyperFrames (.zip)',
   saveFormat_remotion: 'Projekt Remotion (.zip)',
+  saveFormat_astro: 'Astro Project (.zip)',
   linkedTitle: '{document} – {name}',
   linkedTo: 'Propojeno s {document}',
   linkedPictureUpdated: 'Obrázek aktualizován z karty, na které se upravoval',

@@ -2147,6 +2147,8 @@ export default {
     '내보냈습니다. 일부 모션은 마지막 상태로 유지됩니다: {elements}',
   'Remotion project (.zip)': 'Remotion 프로젝트(.zip)',
   'React code to render with Remotion': 'Remotion으로 렌더링할 React 코드',
+  'Astro project (.zip)': 'Astro project (.zip)',
+  'Website code to build with Astro': 'Website code to build with Astro',
   'Exported. Some motion is left out: {elements}':
     '내보냈습니다. 일부 모션은 제외되었습니다: {elements}',
   Resolution: '해상도',

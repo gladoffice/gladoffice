@@ -64,6 +64,23 @@ describe('the conversion table', () => {
     expect(dialogOnly).toEqual(['pdf:pdf'])
   })
 
+  it('the conversion table offers Astro as a ZIP for websites and apps only', () => {
+    const astro = conversions.flatMap(({ kind, targets }) =>
+      targets.filter(({ id }) => id === 'astro').map((target) => ({ kind, ...target })),
+    )
+    expect(astro).toEqual([
+      {
+        kind: 'design',
+        id: 'astro',
+        ext: 'astro',
+        file: 'zip',
+        via: 'export',
+        docKind: ['site', 'app'],
+      },
+    ])
+    expect(en.saveFormat_astro).toBe('Astro Project (.zip)')
+  })
+
   it('every dialog export names its option group', () => {
     const groups = conversions.flatMap(({ kind, targets }) =>
       targets.flatMap((target) =>

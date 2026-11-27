@@ -2165,6 +2165,8 @@ export default {
     'Экспортировано. Часть движения остаётся в конечном состоянии: {elements}',
   'Remotion project (.zip)': 'Проект Remotion (.zip)',
   'React code to render with Remotion': 'Код React для рендера в Remotion',
+  'Astro project (.zip)': 'Astro project (.zip)',
+  'Website code to build with Astro': 'Website code to build with Astro',
   'Exported. Some motion is left out: {elements}':
     'Экспортировано. Часть движения пропущена: {elements}',
   Resolution: 'Разрешение',

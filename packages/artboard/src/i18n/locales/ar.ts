@@ -2123,6 +2123,8 @@ export default {
     'تم التصدير. تبقى بعض الحركات في حالتها النهائية: {elements}',
   'Remotion project (.zip)': 'مشروع Remotion (.zip)',
   'React code to render with Remotion': 'كود React للعرض باستخدام Remotion',
+  'Astro project (.zip)': 'Astro project (.zip)',
+  'Website code to build with Astro': 'Website code to build with Astro',
   'Exported. Some motion is left out: {elements}': 'تم التصدير. تم تخطي بعض الحركات: {elements}',
   Resolution: 'الدقة',
   'Page size': 'حجم الصفحة',

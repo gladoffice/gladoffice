@@ -583,10 +583,9 @@ export async function exportHtml(
   kind = resolveKind(doc),
   options: HtmlExportOptions = {},
 ): Promise<Blob> {
-  // a website's link preview: its first page's top unless it has a share picture of its own
-  if (kind === 'site') doc = await (await import('../../site/share')).withShareImage(doc)
-  const files = await exportHtmlFiles(doc, kind, options)
   if ((options.format ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')) === 'single') {
+    doc = await withSharePicture(doc, kind)
+    const files = await exportHtmlFiles(doc, kind, options)
     const { singleHtmlFile } = await import('./present')
     const html = singleHtmlFile(await withLiveModels(files, doc), htmlPageFiles(doc, kind))
     const page = (
@@ -599,14 +598,36 @@ export async function exportHtml(
     ).get('index.html') as string
     return new Blob([page], { type: 'text/html' })
   }
-  const entries: Record<string, Uint8Array> = {}
-  for (const [path, data] of await withStageRuntime(
+  return zipFiles(await htmlFolder(doc, kind, options))
+}
+
+/** a website's link preview: its first page's top unless it has a share picture of its own */
+const withSharePicture = async (doc: ArtboardDocument, kind: DocKind) =>
+  kind === 'site' ? (await import('../../site/share')).withShareImage(doc) : doc
+
+/**
+ * The website folder's files, as its zip holds them: pages, CSS and scripts as files, the
+ * stage runtime, live 3D models and fonts. The Astro project (./astro) re-packages them.
+ */
+export async function htmlFolder(
+  doc: ArtboardDocument,
+  kind = resolveKind(doc),
+  options: HtmlExportOptions = {},
+): Promise<Map<string, string | Uint8Array>> {
+  doc = await withSharePicture(doc, kind)
+  const files = await exportHtmlFiles(doc, kind, options)
+  return withStageRuntime(
     folderHtmlFiles(await withVideoClips(await withLiveModels(files, doc), doc, false)),
     doc,
     kind,
     false,
-  ))
-    entries[path] = typeof data === 'string' ? strToU8(data) : data
+  )
+}
+
+/** files by path as one zip */
+export function zipFiles(files: Map<string, string | Uint8Array>): Blob {
+  const entries: Record<string, Uint8Array> = {}
+  for (const [path, data] of files) entries[path] = typeof data === 'string' ? strToU8(data) : data
   const zip = zipSync(entries, { level: 6 })
   return new Blob([zip as BlobPart], { type: 'application/zip' })
 }
