@@ -2,8 +2,9 @@
 // Trace image, start to end (docs/spec/svg-editor.md, Trace image › How it traces):
 // background → pre-pass → palette (or ink) → gradients → small regions → sub-pixel
 // labels → regions in paint order → curve tracer → straight lines and perfect shapes.
-import { cornerColor, removeBackground } from '@gladoffice/cutout/colour'
+import { cornerColor } from '@gladoffice/cutout/colour'
 import { centerlines } from './centerline'
+import { deltaE, srgbToOklab } from './oklab'
 import { findGradientRegions } from './gradient'
 import { binarize, quantize } from './palette'
 import { prepass } from './prepass'
@@ -16,13 +17,14 @@ import {
   type Gradient,
   type ImageKind,
   type LabelMap,
+  type Rgb,
   type Rgba,
   type TraceResult,
   type TracedShape,
 } from './types'
 import type { Core } from './wasm'
 
-/** How close (0–100 % of the largest colour distance) Ignore background › By colour clears */
+/** Ignore background › By colour clears the palette colours this close (ΔE) to the corners' */
 const BACKGROUND_TOLERANCE = 12
 
 export interface TraceExtras {
@@ -37,7 +39,7 @@ export function tracePicture(
   extras: TraceExtras = {},
 ): TraceResult {
   const kind: ImageKind = settings.preset === 'custom' ? 'illustration' : settings.preset
-  const rgba = withoutBackground(picture, settings, extras)
+  const rgba = withoutSubject(picture, settings, extras)
   const clean = prepass(rgba, kind)
   const bw = settings.mode === 'bw' || kind === 'lineart'
   let map = bw
@@ -51,16 +53,19 @@ export function tracePicture(
   if (settings.gradients && !bw) map = withGradients(map, clean, gradients)
   if (kind === 'photo') map = vote3(map)
   map = mergeSmallRegions(map, minRegionArea(settings.detail, map.width, map.height))
-  const background = backgroundOf(map)
 
   if (settings.draw === 'centerline' && bw) return centrelineResult(map, settings)
 
   // flat pictures and illustrations keep the sub-pixel position of their anti-aliased edges
   // (and the slivers that leaves, under 2 picture pixels, join their neighbours)
-  const fine =
+  let fine =
     kind === 'flat' || kind === 'illustration'
       ? mergeSmallRegions(refineLabels(map, rgba, 2), 8)
       : map
+  // Ignore background › By colour: the corner colour goes after the sub-pixel pass, so the
+  // edges it leaves keep their anti-aliased position
+  if (settings.ignoreBackground === 'color') fine = withoutColour(fine, cornerColor(rgba))
+  const background = backgroundOf(fine)
   const shapes = core.trace(regionsOf(fine), coreOptions(settings, fine.scale))
   for (const shape of shapes) {
     const gradient = gradients.get(shape.color)
@@ -71,16 +76,22 @@ export function tracePicture(
   return { width: map.width, height: map.height, palette: map.palette, shapes, background }
 }
 
-/** Ignore background: transparent where the corner colour (or what is not the subject) is */
-function withoutBackground(picture: Rgba, settings: TraceSettings, extras: TraceExtras): Rgba {
-  if (settings.ignoreBackground === 'off') return picture
+/** Ignore background › Subject: transparent where the subject model sees no subject */
+function withoutSubject(picture: Rgba, settings: TraceSettings, extras: TraceExtras): Rgba {
+  if (settings.ignoreBackground !== 'subject' || !extras.subject) return picture
   const rgba = { ...picture, data: new Uint8ClampedArray(picture.data) }
-  if (settings.ignoreBackground === 'color')
-    removeBackground(rgba, cornerColor(rgba), BACKGROUND_TOLERANCE, false)
-  else if (extras.subject)
-    for (let p = 0; p < extras.subject.length; p++)
-      rgba.data[p * 4 + 3] = Math.min(rgba.data[p * 4 + 3]!, extras.subject[p]!)
+  for (let p = 0; p < extras.subject.length; p++)
+    rgba.data[p * 4 + 3] = Math.min(rgba.data[p * 4 + 3]!, extras.subject[p]!)
   return rgba
+}
+
+/** the label map without the palette colours close to `color` (everywhere, holes too) */
+function withoutColour(map: LabelMap, color: Rgb): LabelMap {
+  const target = srgbToOklab(...color)
+  const clear = map.palette.map((c) => deltaE(srgbToOklab(...c), target) <= BACKGROUND_TOLERANCE)
+  if (!clear.includes(true)) return map
+  const labels = map.labels.map((l) => (l !== NONE && clear[l] ? NONE : l))
+  return { ...map, labels }
 }
 
 /** each smooth-gradient region becomes one colour of its own, remembered with its gradient */
