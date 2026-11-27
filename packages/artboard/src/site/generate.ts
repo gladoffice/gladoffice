@@ -24,7 +24,7 @@ import { roleStyles, type RoleStyles, type RoleTextStyle } from './role-styles'
 import { standardId, wantedStandardPages, withoutGenerated, type StandardKind } from './standard'
 import type { StandardStrings } from './standard-strings'
 
-export interface GenerateOptions {
+interface GenerateOptions {
   id: string
   name: string
   strings: StandardStrings
@@ -35,7 +35,7 @@ export interface GenerateOptions {
   blog?: string
 }
 
-export interface ListPost {
+interface ListPost {
   page: string
   title: string
   date: string

@@ -150,7 +150,7 @@ export function stageStopIds(holder: ArtboardDocument | Page): StageStopRef[] {
 }
 
 /** the kinds this version draws; a new kind is a type error here until it is handled */
-const KINDS: Record<Stage['kind'], true> = { strip: true, model: true, road: true }
+const KINDS: Record<Stage['kind'], true> = { strip: true, model: true, road: true, canvas: true }
 
 /**
  * A stage of a kind this version does not know, whose kind is a name (docs/spec/slides-stage.md,
