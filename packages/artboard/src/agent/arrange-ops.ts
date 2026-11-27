@@ -207,10 +207,10 @@ export const ARRANGE_OP_SCHEMAS = {
         .strict()
         .nullable()
         .optional()
-        .describe('generated Article & text pages, List pages (blog, categories, tags)'),
+        .describe('Article & text pages, List pages (blog, category, tag); both off by default'),
     })
     .describe(
-      "A website's title, description, share picture, favicon and language (its export writes them); null clears one",
+      "A website's title, description, share picture, favicon, language and standard pages (its export writes them); null clears one",
     ),
   setImageFill: z
     .object({ op: z.literal('setImageFill'), id: elementId, picture: picture.nullable() })

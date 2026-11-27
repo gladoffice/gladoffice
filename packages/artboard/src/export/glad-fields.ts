@@ -51,6 +51,7 @@ export const PAGE_FIELDS: readonly string[] = [
   'layout',
   'name',
   'notes',
+  'post',
   'responsive',
   'role',
   'stage',
@@ -254,6 +255,7 @@ export const ELEMENT_FIELDS: Readonly<Record<string, readonly string[]>> = {
     'y',
   ],
   image: [
+    'alt',
     'animation',
     'animations',
     'assetId',

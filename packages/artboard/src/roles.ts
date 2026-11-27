@@ -28,6 +28,10 @@ export const TEXT_ROLES = [
   'role-title',
   'page-number',
   'blank', // A write-in line of underscores: the form's design when content is kept.
+  'tag', // A tag or category chip; links to its tag page in a website export.
+  'author', // An article's byline name (`name` stays for people in team and quote bands).
+  'lead', // A paragraph introducing a section or an article, larger than body.
+  'legal', // Copyright and small print.
 ] as const
 export const MEDIA_ROLES = ['picture', 'logo', 'icon', 'chart', 'table', 'video', 'qr'] as const
 const STRUCTURE_ROLES = ['collection', 'item', 'section'] as const
@@ -52,9 +56,10 @@ export const SITE_PAGE_ROLES = [
   'about',
   'services',
   'work',
-  'pricing',
   'contact',
-  'blog',
+  'events',
+  'article',
+  'archive',
   'other',
 ] as const
 export const APP_PAGE_ROLES = [
@@ -84,6 +89,10 @@ export const SECTION_KINDS = [
   'cta',
   'contact',
   'footer',
+  'intro',
+  'posts',
+  'article',
+  'newsletter',
 ] as const
 
 export type ElementRole = (typeof ELEMENT_ROLES)[number]

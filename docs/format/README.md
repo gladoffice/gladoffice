@@ -91,7 +91,7 @@ How a reader treats a version:
 - **A lower major:** refused; nothing was released before the current majors, so no reader
   converts an older one.
 
-The current versions are `.glad` schema 6 (minor 0), `.gladmusic` schema 2 ([gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
+The current versions are `.glad` schema 6 (minor 1), `.gladmusic` schema 2 ([gladmusic.md](gladmusic.md), Versions and extensions), `.gladdoc`
 schema 1 and `.gladsheet` schema 1.
 
 ## What these descriptions are
