@@ -537,6 +537,32 @@ and world assets share one style`, `the hero picker offers only the theme's styl
   (`packages/templates/schema/template.json`) and `validate.mjs` check it with
   `sanitizeStage`. Six deck templates (two per kind) and three website templates (one per
   kind) ship in Alpha. Acceptance: `a template with a stage opens with its stage and stops`.
+- **Library models in templates** (coordinator, 2026-11-27, Alpha; the sports pilot found
+  that a GLB embedded in a template lands in its template shard, about 12 KB at the median,
+  so every template opened from that shard downloaded the model). A template names a model
+  of our 3D model library by reference, never by its bytes: `model:<library id>` in a model
+  stage's `src`, a space object's `src` and a 3D model element's `src`
+  (`template-rules/model-sources.mjs`, the one list of where models are, as
+  `picture-sources.mjs` is for pictures). The editor turns each reference into the GLB
+  itself when it opens a template (`inlineTemplateImages`: the file from our own origin,
+  `modelUrl` of `@gladoffice/model-library`, `models/<id>.glb` beside the template files,
+  cached by the browser), as it inlines library pictures, so a document is self-contained
+  and works offline: a `.glad` always embeds its models (docs/format/glad.md), an export
+  copies them as before. A reference whose file cannot be loaded drops the model (a stage
+  without its object is dropped by `sanitizeStage`; a space object or a 3D model element
+  is removed). The template tools resolve references from the library's files on disk
+  (`inlineAssetsForRender`, `stage-check.ts`, the CLI's `designFromTemplate`). The
+  validator refuses an embedded GLB in a template and a reference to a model that is not
+  in the library. Acceptance: `a template's library model is inlined when the template
+opens` (`utils/inlineImages.test.ts`), `the validator refuses a GLB embedded in a template`
+  (`packages/templates`), `a stage check resolves library models from disk`.
+- **Lighter library models** (`tools/model-library/lighten-glb.mjs`): re-encodes a GLB's
+  pictures smaller (each at most 1024 px a side by default, JPEG where the picture is opaque,
+  PNG where it has transparency), geometry and everything else untouched, our own code over
+  ImageMagick (a tool of the authoring machine). Run over the library's models above 600 KB
+  where their renders keep their look (ASSET-MODIFICATIONS.md, Model library). Acceptance
+  (`tools/tests/lighten-glb.test.mjs`): `a lightened GLB keeps its geometry and gets smaller
+pictures with the right types`.
 
 ### 4.2 Page mode details
 

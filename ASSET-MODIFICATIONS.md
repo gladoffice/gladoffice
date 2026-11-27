@@ -1089,6 +1089,10 @@ converts each one, and changes nothing else:
   scaled by the kit's factor in `tools/model-library/picks.mjs` (for example 2 for the
   Furniture Kit, 0.4 for the Food Kit), so they come near real size in metres.
 - Poly Haven models are taken at their 1k texture resolution, as the API serves them.
+- The 40 models above 600 KB (all Poly Haven) had their pictures re-encoded on 2026-11-27
+  with `tools/model-library/lighten-glb.mjs` (at most 1024 px a side, JPEG quality 82 where
+  opaque, PNG where transparent, kept only when smaller): 45.1 MB → 33.1 MB in all, geometry
+  and materials unchanged (docs/spec/slides-stage.md, 4.1, Lighter library models).
 - Thumbnails (`files/thumbs/<id>.webp`, 256 px) are our own renders of the GLBs.
 - The sample scene `scene-character-hello` (`files/scenes/`, listed in `scenes.json`) embeds
   the library model `kenney-people-character-female-c` from Kenney Mini Characters

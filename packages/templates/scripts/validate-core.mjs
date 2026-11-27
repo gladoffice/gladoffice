@@ -18,6 +18,7 @@ import { dirname, join } from 'node:path'
 import { ASSET_LIMITS, checkAsset, loadAssets } from './assets-core.mjs'
 import { libraryPieces } from './library-pieces.mjs'
 import { forEachPictureSource } from './picture-sources.mjs'
+import { forEachModelSource, libraryModelIds, modelRefId } from './model-sources.mjs'
 import { readAliases, readIdMap, readLooks, readStyles } from './style-names.mjs'
 import { readOccasions } from './occasion-names.mjs'
 import { readUses } from './use-names.mjs'
@@ -264,6 +265,7 @@ export function validateTemplate(t, fname, cat, notes = []) {
   if (!Array.isArray(t.pages) || !t.pages.length) return errors
   errors.push(...colorSchemeProblems(t))
   errors.push(...embeddedPictureProblems(t))
+  errors.push(...modelSourceProblems(t))
   errors.push(...soundProblems(t, cat))
   // cameras and scenery stay level (docs/spec/motion/checker.md, Scenery stays level)
   if (!FIGURE_PENDING.has(t.id)) errors.push(...cameraProblems(t))
@@ -394,7 +396,8 @@ function synthProblems(synth) {
   if (!RECIPES.includes(synth.recipe)) bad.push(`a recipe of ${RECIPES.join(', ')}`)
   if (synth.params !== undefined && !isObject(synth.params)) bad.push('params an object')
   if (!(Number.isInteger(synth.seed) && synth.seed >= 0)) bad.push('seed a whole number ≥ 0')
-  if (!(finite(synth.gainDb) && synth.gainDb >= -60 && synth.gainDb <= 12)) bad.push('gainDb -60 to 12')
+  if (!(finite(synth.gainDb) && synth.gainDb >= -60 && synth.gainDb <= 12))
+    bad.push('gainDb -60 to 12')
   if (synth.pan !== undefined && !(finite(synth.pan) && synth.pan >= -1 && synth.pan <= 1))
     bad.push('pan -1 to 1')
   return bad
@@ -436,7 +439,9 @@ export function soundProblems(t, cat = {}) {
   sounds ??= soundCatalog()
   if (t.audio !== undefined) {
     if (!Array.isArray(t.audio) || t.audio.length > CLIP_GUARD)
-      out.push(`audio must be an array (at most ${CLIP_GUARD} clips, a guard against corrupt files)`)
+      out.push(
+        `audio must be an array (at most ${CLIP_GUARD} clips, a guard against corrupt files)`,
+      )
     else {
       const ids = new Set()
       t.audio.forEach((c, i) => {
@@ -544,6 +549,26 @@ export function embeddedPictureProblems(t) {
       out.push(
         `page ${page}${element?.id ? ` element "${element.id}"` : ''} ${field}: embedded picture of ${holder.src.length} characters (limit ${ASSET_LIMITS.embeddedChars}); ship it as asset:<file> (node tools/images/extract-embedded.mjs ${t.id})`,
       )
+  })
+  return out
+}
+
+/**
+ * A template names its 3D models as `model:<library id>` (docs/spec/slides-stage.md, 4.1,
+ * Library models in templates): never an embedded GLB, never an id the library does not have
+ */
+export function modelSourceProblems(t) {
+  const out = []
+  forEachModelSource(t, ({ field, holder, page }) => {
+    const what = { stage: 'model stage', object: 'space object', element: '3D model' }[field]
+    const where = `${page === undefined ? '' : `page ${page} `}${what}`
+    const id = modelRefId(holder.src)
+    if (id === undefined)
+      out.push(
+        `${where}: embedded 3D model of ${holder.src.length} characters; name a library model as model:<id> (node tools/models-to-library.mjs ${t.id})`,
+      )
+    else if (!libraryModelIds().has(id))
+      out.push(`${where}: model:${id} is not in the 3D model library`)
   })
   return out
 }

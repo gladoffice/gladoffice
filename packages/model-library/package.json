@@ -7,7 +7,8 @@
   "description": "GladOffice CC0 model library for the 3D editor: catalogue, sources, search and file URLs (docs/spec/scene3d.md, Model library)",
   "exports": {
     ".": "./src/index.ts",
-    "./scenes": "./src/scenes.ts"
+    "./scenes": "./src/scenes.ts",
+    "./files": "./src/files.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",
