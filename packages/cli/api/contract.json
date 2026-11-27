@@ -3842,7 +3842,6 @@
           "dx": {
             "maximum": 1000000,
             "minimum": -1000000,
-            "required": true,
             "type": "number",
             "unit": "px"
           },
@@ -3862,6 +3861,52 @@
               "front"
             ],
             "type": "string"
+          },
+          "object": {
+            "properties": {
+              "body": {
+                "enum": [
+                  "earth",
+                  "moon",
+                  "sun"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "pose": {
+                "properties": {
+                  "at": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "required": true,
+                    "type": "array"
+                  },
+                  "scale": {
+                    "maximum": 100,
+                    "minimum": 0.01,
+                    "type": "number"
+                  },
+                  "turn": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  }
+                },
+                "required": true,
+                "type": "object"
+              },
+              "spin": {
+                "maximum": 3600,
+                "minimum": -3600,
+                "type": "number"
+              },
+              "src": {
+                "type": "string"
+              }
+            },
+            "type": "object"
           },
           "page": {
             "anyOf": [
@@ -3884,11 +3929,9 @@
               "gap",
               "prop"
             ],
-            "required": true,
             "type": "string"
           },
           "stop": {
-            "required": true,
             "type": "string"
           },
           "w": {
@@ -7045,8 +7088,99 @@
         "fields": {
           "environment": {
             "properties": {
+              "clouds": {
+                "items": {
+                  "properties": {
+                    "at": {
+                      "maxItems": 3,
+                      "minItems": 3,
+                      "type": "array"
+                    },
+                    "color": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "maximum": 5000,
+                      "minimum": 1,
+                      "type": "number"
+                    },
+                    "kind": {
+                      "enum": [
+                        "puffs",
+                        "particles"
+                      ],
+                      "required": true,
+                      "type": "string"
+                    },
+                    "spread": {
+                      "maxItems": 3,
+                      "minItems": 3,
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 8,
+                "type": "array"
+              },
               "field": {
                 "type": "object"
+              },
+              "fog": {
+                "anyOf": [
+                  {
+                    "properties": {
+                      "color": {
+                        "type": "string"
+                      },
+                      "far": {
+                        "maximum": 10000000,
+                        "minimum": 0,
+                        "required": true,
+                        "type": "number"
+                      },
+                      "near": {
+                        "maximum": 10000000,
+                        "minimum": 0,
+                        "required": true,
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "light": {
+                "properties": {
+                  "intensity": {
+                    "maximum": 10,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "sun": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "sky": {
+                "enum": [
+                  "day",
+                  "dusk",
+                  "night",
+                  "space"
+                ],
+                "type": "string"
+              },
+              "stars": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
               },
               "theme": {
                 "type": "string"
@@ -7056,6 +7190,12 @@
           },
           "field": {
             "type": "object"
+          },
+          "follow": {
+            "maximum": 30,
+            "minimum": 0,
+            "type": "number",
+            "unit": "degrees"
           },
           "ground": {
             "maximum": 0.95,
@@ -7159,6 +7299,25 @@
               }
             ]
           },
+          "motion": {
+            "anyOf": [
+              {
+                "enum": [
+                  "straight",
+                  "spin",
+                  "bounce",
+                  "burst"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
           "page": {
             "anyOf": [
               {
@@ -7168,6 +7327,34 @@
               },
               {
                 "type": "string"
+              }
+            ]
+          },
+          "pose": {
+            "anyOf": [
+              {
+                "properties": {
+                  "at": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "required": true,
+                    "type": "array"
+                  },
+                  "scale": {
+                    "maximum": 100,
+                    "minimum": 0.01,
+                    "type": "number"
+                  },
+                  "turn": {
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -7181,6 +7368,12 @@
               "prop"
             ],
             "type": "string"
+          },
+          "spin": {
+            "maximum": 3600,
+            "minimum": -3600,
+            "type": "number",
+            "unit": "degrees"
           },
           "stop": {
             "type": "string"
@@ -7256,6 +7449,9 @@
               }
             ]
           },
+          "city": {
+            "type": "string"
+          },
           "duration": {
             "anyOf": [
               {
@@ -7286,6 +7482,36 @@
               }
             ],
             "unit": "px"
+          },
+          "globe": {
+            "anyOf": [
+              {
+                "properties": {
+                  "alt": {
+                    "maximum": 10000000,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "lat": {
+                    "maximum": 90,
+                    "minimum": -90,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "lon": {
+                    "required": true,
+                    "type": "number"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "motion": {
             "anyOf": [

@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // The continuous stage's ops (docs/spec/slides-stage.md, 6).
+import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Reply } from '@gladoffice/platform'
+import { bytesToDataUrl } from '@gladoffice/platform/base64'
+import { glbBounds } from '@gladoffice/scene3d-core/embed'
 import { serializeDoc } from '../export/gladoffice-file'
+import { findCity, searchCities } from '../stage/space/cities'
 import { editor } from '../store/editorStore.svelte'
-import type { StripStage } from '../types-stage'
+import type { SpaceStage, StripStage } from '../types-stage'
 import { createDocument, createPage, createShape } from '../utils/factory'
 import {
   applyDesignOps,
@@ -31,6 +35,23 @@ function deck() {
 const value = <T>(reply: Reply<T>): T => {
   if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
   return reply.value
+}
+
+function deckAgent() {
+  editor.loadDoc(deck())
+  const agent = createArtboardAgentSurface()
+  const call = async (id: string, name: string, input: Record<string, unknown>) => {
+    value(await agent.beginRun({ runId: id, attachmentIds: [] }))
+    const result = value(await agent.execute({ runId: id, call: { id, name, input } }))
+    value(await agent.endRun({ runId: id }))
+    return result
+  }
+  const edit = async (id: string, op: Record<string, unknown>) => {
+    const result = await call(id, 'design_apply', { ops: [op] })
+    expect(result.isError, result.output).toBeFalsy()
+    return editor.documentNow.stage as SpaceStage
+  }
+  return { agent, call, edit }
 }
 
 describe('stage ops', () => {
@@ -70,19 +91,7 @@ describe('stage ops', () => {
   })
 
   it('space ops set boards, views and the environment, one undo step each', async () => {
-    editor.loadDoc(deck())
-    const agent = createArtboardAgentSurface()
-    const call = async (id: string, name: string, input: Record<string, unknown>) => {
-      value(await agent.beginRun({ runId: id, attachmentIds: [] }))
-      const result = value(await agent.execute({ runId: id, call: { id, name, input } }))
-      value(await agent.endRun({ runId: id }))
-      return result
-    }
-    const edit = async (id: string, op: Record<string, unknown>) => {
-      const result = await call(id, 'design_apply', { ops: [op] })
-      expect(result.isError, result.output).toBeFalsy()
-      return editor.documentNow.stage
-    }
+    const { agent, call, edit } = deckAgent()
 
     const initial = await edit('add', { op: 'setStage', kind: 'space' })
     expect(initial).toEqual({ kind: 'space', environment: { theme: 'night' } })
@@ -122,13 +131,174 @@ describe('stage ops', () => {
     expect(invalid.output).toMatch(/view\.fov: .*100/)
 
     const cleared = await edit('clear', { op: 'setStageStop', stop: 's2', board: null, view: null })
-    expect(cleared?.stops).toEqual({ s2: { duration: 2100 } })
+    expect(cleared.stops).toEqual({ s2: { duration: 2100 } })
     for (const previous of [styled, placed, initial, undefined]) {
       editor.undo()
       expect(editor.documentNow.stage).toEqual(previous)
     }
     expect(editor.past).toEqual([])
     agent.dispose()
+  })
+
+  it('space ops add objects and pose them per stop, one undo step each', async () => {
+    const { agent, call, edit } = deckAgent()
+    const bytes = readFileSync(
+      new URL('../../../../e2e/fixtures/conversion-matrix/viewers/cube.glb', import.meta.url),
+    )
+    const src = bytesToDataUrl(bytes, 'model/gltf-binary')
+    const pose = { at: [0, 0, -6000], scale: 4 }
+    const next = { at: [250, 60, -8000], turn: [0, 35, 0] }
+    const initial = await edit('stage', { op: 'setStage', kind: 'space' })
+    const earth = await edit('earth', {
+      op: 'addStageItem',
+      id: 'earth',
+      object: { body: 'earth', pose },
+    })
+    const model = await edit('model', {
+      op: 'addStageItem',
+      id: 'cube',
+      object: { src, name: 'Cube', pose: next },
+    })
+    expect(model.objects?.[1]).toEqual({
+      id: 'cube',
+      src,
+      bounds: glbBounds(bytes),
+      name: 'Cube',
+      pose: next,
+    })
+    const base = await edit('base', {
+      op: 'setStageItem',
+      id: 'earth',
+      pose: { ...pose, scale: 5 },
+      name: 'Earth',
+      spin: 15,
+    })
+    const motion = await edit('motion', {
+      op: 'setStageItem',
+      id: 'earth',
+      stop: 's2',
+      motion: 'spin',
+    })
+    expect(motion.objects?.[0]?.poses).toEqual({ s2: { ...pose, scale: 5, motion: 'spin' } })
+    const placed = await edit('place', { op: 'setStageItem', id: 'earth', stop: 's2', pose: next })
+    const read = await call('read', 'design_read', {})
+    expect(read.isError, read.output).toBeFalsy()
+    expect(read.output).not.toContain(src)
+    expect(JSON.parse(read.output)).toMatchObject({
+      stage: {
+        objects: [
+          {
+            id: 'earth',
+            body: 'earth',
+            name: 'Earth',
+            spin: 15,
+            pose: { ...pose, scale: 5 },
+            poses: { s2: { ...next, motion: 'spin' } },
+          },
+          { id: 'cube', name: 'Cube', pose: next, src: expect.stringMatching(/\b1 KB\b/) },
+        ],
+      },
+    })
+    const straight = await edit('straight', {
+      op: 'setStageItem',
+      id: 'earth',
+      stop: 's2',
+      motion: null,
+    })
+    expect(straight.objects?.[0]?.poses).toEqual({ s2: next })
+    const cleared = await edit('clear', { op: 'setStageItem', id: 'earth', stop: 's2', pose: null })
+    expect(cleared.objects?.[0]?.poses).toBeUndefined()
+    const removed = await edit('remove', { op: 'removeStageItem', id: 'cube' })
+    expect(removed.objects?.map(({ id }) => id)).toEqual(['earth'])
+    for (const previous of [
+      cleared,
+      straight,
+      placed,
+      motion,
+      base,
+      model,
+      earth,
+      initial,
+      undefined,
+    ]) {
+      editor.undo()
+      expect(editor.documentNow.stage).toEqual(previous)
+    }
+    expect(editor.past).toEqual([])
+    agent.dispose()
+  })
+
+  it('a city stop sets the globe from the city table, an unknown city suggests others', () => {
+    const city = findCity('Paris')!
+    const result = applyDesignOps(deck(), [
+      { op: 'setStage', kind: 'space' },
+      { op: 'setStageStop', stop: 's2', city: 'paris' },
+    ])
+    if ('failure' in result) throw new Error(result.failure.error)
+    expect(describeDesign(result.doc)).toMatchObject({
+      stage: { stops: [{ stop: 's1' }, { stop: 's2', globe: city }] },
+    })
+    const globe = { lat: -18, lon: 42, alt: 900, name: 'Island' }
+    const custom = applyDesignOps(result.doc, [{ op: 'setStageStop', stop: 's2', globe }])
+    if ('failure' in custom) throw new Error(custom.failure.error)
+    expect(custom.doc.stage?.stops?.s2?.globe).toEqual(globe)
+    const cleared = applyDesignOps(custom.doc, [{ op: 'setStageStop', stop: 's2', globe: null }])
+    if ('failure' in cleared) throw new Error(cleared.failure.error)
+    expect(cleared.doc.stage?.stops?.s2?.globe).toBeUndefined()
+
+    const ambiguous = applyDesignOps(result.doc, [{ op: 'setStageStop', stop: 's2', city: 'San' }])
+    expect(ambiguous).toMatchObject({
+      failure: {
+        error: expect.stringContaining(
+          searchCities('San', 3)
+            .map((c) => c.name)
+            .join(', '),
+        ),
+      },
+    })
+    const typo = applyDesignOps(result.doc, [{ op: 'setStageStop', stop: 's2', city: 'Pariss' }])
+    expect(typo).toMatchObject({ failure: { error: expect.stringContaining('Paris, ') } })
+    const mixed = applyDesignOps(result.doc, [
+      { op: 'setStageStop', stop: 's2', city: 'Paris', globe },
+    ])
+    expect(mixed).toMatchObject({ failure: { error: expect.stringMatching(/city.*globe/) } })
+  })
+
+  it('the environment op writes sky, stars, fog, clouds and light', () => {
+    const environment = {
+      sky: 'space',
+      stars: 0.6,
+      fog: { near: 50, far: 12000, color: '#182533' },
+      clouds: [{ kind: 'particles', count: 200, spread: [20, 30, 40], at: [0, 50, -90] }],
+      light: { sun: [1, 2, 3], intensity: 2 },
+    }
+    const result = applyDesignOps(deck(), [
+      { op: 'setStage', kind: 'space', environment, follow: 12 },
+    ])
+    if ('failure' in result) throw new Error(result.failure.error)
+    expect(describeDesign(result.doc)).toMatchObject({ stage: { environment, follow: 12 } })
+    const cleared = applyDesignOps(result.doc, [
+      { op: 'setStage', kind: 'space', environment: { ...environment, fog: null } },
+    ])
+    if ('failure' in cleared) throw new Error(cleared.failure.error)
+    expect(cleared.doc.stage).toMatchObject({
+      environment: { ...environment, fog: null },
+      follow: 12,
+    })
+
+    for (const patch of [
+      { stars: 1.01 },
+      { fog: { near: 50, far: 10 } },
+      { clouds: Array.from({ length: 9 }, () => ({ kind: 'puffs' })) },
+      { light: { intensity: 11 } },
+    ]) {
+      expect(
+        applyDesignOps(result.doc, [{ op: 'setStage', kind: 'space', environment: patch }]),
+      ).toHaveProperty('failure')
+    }
+    expect(
+      applyDesignOps(result.doc, [{ op: 'setStage', kind: 'space', follow: 31 }]),
+    ).toHaveProperty('failure')
   })
 
   it('the ops refuse what the stage cannot hold', () => {
@@ -183,6 +353,10 @@ describe('stage ops', () => {
       'setStageItem',
       'removeStageItem',
     ])
-    expect(designGuideTopics().map((t) => t.name)).toContain('stage')
+    const guide = designGuideTopics()
+      .find((t) => t.name === 'stage')!
+      .text()
+    expect(guide).toContain('setStageStop {stop, city:"Paris"}')
+    expect(guide).toContain('addStageItem {object:{body:"moon"')
   })
 })
