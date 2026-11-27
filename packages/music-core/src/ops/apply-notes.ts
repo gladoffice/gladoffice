@@ -54,22 +54,22 @@ export function applyNoteOp(
     MusicOp,
     {
       op:
-        | 'set_note'
-        | 'insert_note'
-        | 'delete_note'
+        | 'setNote'
+        | 'insertNote'
+        | 'deleteNote'
         | 'transpose'
-        | 'add_tuplet'
-        | 'remove_tuplet'
-        | 'insert_grace'
-        | 'delete_voice'
-        | 'set_expression'
-        | 'set_bar'
-        | 'set_chord'
+        | 'addTuplet'
+        | 'removeTuplet'
+        | 'insertGrace'
+        | 'deleteVoice'
+        | 'setExpression'
+        | 'setBar'
+        | 'setChord'
     }
   >,
 ): string {
   switch (op.op) {
-    case 'set_note': {
+    case 'setNote': {
       const section = findSection(doc, op.section)
       const track = findTrack(doc, op.track, 'notes')
       const list = voiceList(doc, section, op.bar, track, op.voice)
@@ -79,7 +79,7 @@ export function applyNoteOp(
       if (op.pitch !== undefined) {
         if (op.pitch === null) {
           if (event.grace)
-            throw rejected('a grace note is not a rest; delete_note removes it', op.op)
+            throw rejected('a grace note is not a rest; deleteNote removes it', op.op)
           event.pitch = null
           delete event.tie
         } else {
@@ -125,7 +125,7 @@ export function applyNoteOp(
       const what = event.pitch === null ? 'rest' : pitchName(event.pitch, barKey(list.context))
       return `${section.name} bar ${op.bar} note ${op.note}: ${what}, ${describeDuration(event.dur)}`
     }
-    case 'insert_note': {
+    case 'insertNote': {
       const section = findSection(doc, op.section)
       const track = findTrack(doc, op.track, 'notes')
       const list = voiceList(doc, section, op.bar, track, op.voice)
@@ -141,7 +141,7 @@ export function applyNoteOp(
       list.save(insertEvent(list.events, op.note - 1, { pitch: value, dur: next }, list.ticks))
       return `${section.name} bar ${op.bar}: inserted ${value === null ? 'a rest' : pitchName(value, barKey(list.context))} before note ${op.note}`
     }
-    case 'delete_note': {
+    case 'deleteNote': {
       const section = findSection(doc, op.section)
       const track = findTrack(doc, op.track, 'notes')
       const list = voiceList(doc, section, op.bar, track, op.voice)
@@ -221,7 +221,7 @@ export function applyNoteOp(
       const by = op.steps !== undefined ? `${op.steps} steps` : `${op.semitones} semitones`
       return `${section.name}: ${moved} notes moved ${by}`
     }
-    case 'add_tuplet': {
+    case 'addTuplet': {
       const section = findSection(doc, op.section)
       const track = findTrack(doc, op.track, 'notes')
       const list = voiceList(doc, section, op.bar, track, op.voice)
@@ -251,7 +251,7 @@ export function applyNoteOp(
       list.save()
       return `${section.name} bar ${op.bar} note ${op.note}: ${n} in the time of ${m}`
     }
-    case 'remove_tuplet': {
+    case 'removeTuplet': {
       const section = findSection(doc, op.section)
       const track = findTrack(doc, op.track, 'notes')
       const list = voiceList(doc, section, op.bar, track, op.voice)
@@ -271,7 +271,7 @@ export function applyNoteOp(
       list.save()
       return `${section.name} bar ${op.bar}: tuplet removed`
     }
-    case 'insert_grace': {
+    case 'insertGrace': {
       const section = findSection(doc, op.section)
       const track = findTrack(doc, op.track, 'notes')
       const list = voiceList(doc, section, op.bar, track, op.voice)
@@ -292,7 +292,7 @@ export function applyNoteOp(
       list.save()
       return `${section.name} bar ${op.bar}: ${op.kind ?? 'acciaccatura'} ${pitchName(value, barKey(list.context))} before note ${op.note}`
     }
-    case 'delete_voice': {
+    case 'deleteVoice': {
       const section = findSection(doc, op.section)
       const bar = findBar(section, op.bar)
       const track = findTrack(doc, op.track, 'notes')
@@ -303,7 +303,7 @@ export function applyNoteOp(
       bar.notes[track.id] = events.filter((e) => e.voice !== voice)
       return `${section.name} bar ${op.bar}: voice ${voice} removed`
     }
-    case 'set_expression': {
+    case 'setExpression': {
       const section = findSection(doc, op.section)
       const track = findTrack(doc, op.track, 'notes')
       const list = voiceList(doc, section, op.bar, track, op.voice)
@@ -375,7 +375,7 @@ export function applyNoteOp(
       ).filter((k) => op[k] !== undefined)
       return `${section.name} bar ${op.bar} note ${op.note}: ${set.join(', ') || 'no change'}`
     }
-    case 'set_bar': {
+    case 'setBar': {
       const section = findSection(doc, op.section)
       const bar = findBar(section, op.bar)
       const fields = bar as unknown as Record<string, unknown>
@@ -408,7 +408,7 @@ export function applyNoteOp(
       const set = Object.keys(op).filter((k) => !['op', 'section', 'bar'].includes(k))
       return `${section.name} bar ${op.bar}: ${set.join(', ') || 'no change'}`
     }
-    case 'set_chord': {
+    case 'setChord': {
       const section = findSection(doc, op.section)
       const bar = findBar(section, op.bar)
       const beat = op.beat ?? 1

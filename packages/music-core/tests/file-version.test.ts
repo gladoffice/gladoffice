@@ -122,7 +122,7 @@ describe('gladmusic versions', () => {
       git('commit', '-qm', 'base')
       // a track that plays in every bar of section "a", at its end too
       git('checkout', '-qb', 'track')
-      const withTrack = apply(base, [{ op: 'add_track', id: 'flute', preset: 'flute' }])
+      const withTrack = apply(base, [{ op: 'addTrack', id: 'flute', preset: 'flute' }])
       for (const bar of withTrack.sections.find((s) => s.id === 'a')!.bars)
         bar.notes.flute = [{ pitch: 74, dur: { base: 1 } }]
       write(withTrack)
@@ -131,8 +131,8 @@ describe('gladmusic versions', () => {
       git('checkout', '-q', 'main')
       write(
         apply(base, [
-          { op: 'add_bar', section: 'a' },
-          { op: 'add_bar', section: 'a', at: 3 },
+          { op: 'addBar', section: 'a' },
+          { op: 'addBar', section: 'a', at: 3 },
         ]),
       )
       git('commit', '-qam', 'bars')

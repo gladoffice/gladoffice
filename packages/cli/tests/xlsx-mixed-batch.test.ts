@@ -29,8 +29,8 @@ describe('sheet apply: structural and content ops in one batch', () => {
       [1, 2, '=A2+B2'],
     ])
     const r = await apply(out, dir, [
-      { op: 'insert_rows', sheet: 'table', row: 2, count: 1 },
-      { op: 'set_range', sheet: 'table', start: 'A2', values: [[10, 20, '=A2+B2']] },
+      { op: 'insertRows', sheet: 'table', row: 2, count: 1 },
+      { op: 'setRange', sheet: 'table', start: 'A2', values: [[10, 20, '=A2+B2']] },
     ])
     expect(r.code).toBe(0)
     expect(r.json().detail).toMatchObject({ cells: 3, structural: 1 })
@@ -46,8 +46,8 @@ describe('sheet apply: structural and content ops in one batch', () => {
     const dir = tempDir()
     const out = await book(dir, [['a', 'b', 'c', 'd']])
     const r = await apply(out, dir, [
-      { op: 'delete_cols', sheet: 'table', column: 'B', count: 1 },
-      { op: 'set_cell', sheet: 'table', address: 'B1', value: 'z' },
+      { op: 'deleteCols', sheet: 'table', column: 'B', count: 1 },
+      { op: 'setCell', sheet: 'table', address: 'B1', value: 'z' },
     ])
     expect(r.code).toBe(0)
     const grid = await cells(out, SHEET1)
@@ -61,11 +61,11 @@ describe('sheet apply: structural and content ops in one batch', () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])
     const r = await apply(out, dir, [
-      { op: 'add_sheet', name: 'Notes' },
-      { op: 'set_cell', sheet: 'Notes', address: 'A1', value: 'hello' },
-      { op: 'rename_sheet', sheet: 'table', name: 'Data' },
-      { op: 'set_cell', sheet: 'Data', address: 'B1', value: 'renamed' },
-      { op: 'set_cell', sheet: 'table', address: 'C1', value: 'old name still works' },
+      { op: 'addSheet', name: 'Notes' },
+      { op: 'setCell', sheet: 'Notes', address: 'A1', value: 'hello' },
+      { op: 'renameSheet', sheet: 'table', name: 'Data' },
+      { op: 'setCell', sheet: 'Data', address: 'B1', value: 'renamed' },
+      { op: 'setCell', sheet: 'table', address: 'C1', value: 'old name still works' },
     ])
     expect(r.code).toBe(0)
     expect(r.json().detail).toMatchObject({ cells: 3, sheets_changed: 2 })
@@ -81,11 +81,11 @@ describe('sheet apply: structural and content ops in one batch', () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])
     const r = await apply(out, dir, [
-      { op: 'add_sheet', name: 'Notes' },
-      { op: 'rename_sheet', sheet: 'Notes', name: 'Memo' },
-      { op: 'set_cell', sheet: 'Memo', address: 'A1', value: 'hello' },
-      { op: 'rename_sheet', sheet: 'table', name: 'Step' },
-      { op: 'rename_sheet', sheet: 'Step', name: 'Data' },
+      { op: 'addSheet', name: 'Notes' },
+      { op: 'renameSheet', sheet: 'Notes', name: 'Memo' },
+      { op: 'setCell', sheet: 'Memo', address: 'A1', value: 'hello' },
+      { op: 'renameSheet', sheet: 'table', name: 'Step' },
+      { op: 'renameSheet', sheet: 'Step', name: 'Data' },
     ])
     expect(r.code).toBe(0)
     const wb = await part(out, 'xl/workbook.xml')
@@ -101,20 +101,20 @@ describe('sheet apply: structural and content ops in one batch', () => {
     const dir = tempDir()
     const out = await book(dir, [['a']])
     const r = await apply(out, dir, [
-      { op: 'rename_sheet', sheet: 'table', name: 'Archive' },
-      { op: 'add_sheet', name: 'table' },
-      { op: 'set_cell', sheet: 'Archive', address: 'B1', value: 'old' },
+      { op: 'renameSheet', sheet: 'table', name: 'Archive' },
+      { op: 'addSheet', name: 'table' },
+      { op: 'setCell', sheet: 'Archive', address: 'B1', value: 'old' },
     ])
     expect(r.code).toBe(1)
     expect(r.json().code).toBe('op_rejected')
     expect(r.json().message).toContain(
-      'add_sheet "table" reuses the file name of the sheet renamed to "Archive" while ops[2] (set_cell)',
+      'addSheet "table" reuses the file name of the sheet renamed to "Archive" while ops[2] (setCell)',
     )
     expect(await cells(out, SHEET1)).toEqual(new Map([['A1', { value: 'a' }]]))
 
     const bare = await apply(out, dir, [
-      { op: 'rename_sheet', sheet: 'table', name: 'Archive' },
-      { op: 'add_sheet', name: 'table' },
+      { op: 'renameSheet', sheet: 'table', name: 'Archive' },
+      { op: 'addSheet', name: 'table' },
     ])
     expect(bare.code).toBe(0)
     const wb = await part(out, 'xl/workbook.xml')
@@ -126,11 +126,11 @@ describe('sheet apply: structural and content ops in one batch', () => {
     const dir = tempDir()
     const out = await book(dir, [['a'], ['b']])
     const r = await apply(out, dir, [
-      { op: 'set_cell', sheet: 'table', address: 'A3', value: 'late' },
-      { op: 'set_formula', sheet: 'table', address: 'B1', formula: '=A1*2' },
-      { op: 'format_range', sheet: 'table', range: 'A1:B1', format: { bold: true } },
-      { op: 'insert_rows', sheet: 'table', row: 1, count: 2 },
-      { op: 'set_cell', sheet: 'table', address: 'A1', value: 'top' },
+      { op: 'setCell', sheet: 'table', address: 'A3', value: 'late' },
+      { op: 'setFormula', sheet: 'table', address: 'B1', formula: '=A1*2' },
+      { op: 'formatRange', sheet: 'table', range: 'A1:B1', format: { bold: true } },
+      { op: 'insertRows', sheet: 'table', row: 1, count: 2 },
+      { op: 'setCell', sheet: 'table', address: 'A1', value: 'top' },
     ])
     expect(r.code).toBe(0)
     const grid = await cells(out, SHEET1)
@@ -148,8 +148,8 @@ describe('sheet apply: structural and content ops in one batch', () => {
     const dir = tempDir()
     const out = await book(dir, [['a'], ['b'], ['c']])
     const r = await apply(out, dir, [
-      { op: 'set_cell', sheet: 'table', address: 'A2', value: 'gone' },
-      { op: 'delete_rows', sheet: 'table', row: 2, count: 1 },
+      { op: 'setCell', sheet: 'table', address: 'A2', value: 'gone' },
+      { op: 'deleteRows', sheet: 'table', row: 2, count: 1 },
     ])
     expect(r.code).toBe(0)
     expect(r.json().detail).toMatchObject({ cells: 0, structural: 1 })
@@ -161,24 +161,24 @@ describe('sheet apply: structural and content ops in one batch', () => {
     const dir = tempDir()
     const out = await book(dir, [['n'], [5]])
     const r = await apply(out, dir, [
-      { op: 'set_cell', sheet: 'table', address: 'B1', value: 'gone' },
-      { op: 'format_range', sheet: 'table', range: 'A1:B1', format: { bold: true } },
-      { op: 'set_row_height', sheet: 'table', row: 1, heightPoints: 30 },
+      { op: 'setCell', sheet: 'table', address: 'B1', value: 'gone' },
+      { op: 'formatRange', sheet: 'table', range: 'A1:B1', format: { bold: true } },
+      { op: 'setRowHeight', sheet: 'table', row: 1, heightPoints: 30 },
       {
-        op: 'add_conditional_format',
+        op: 'addConditionalFormat',
         sheet: 'table',
         range: 'A2:A2',
         rule: { kind: 'number', operator: 'greaterThan', value: 1, format: { bold: true } },
       },
-      { op: 'add_sheet', name: 'Keep' },
-      { op: 'set_cell', sheet: 'Keep', address: 'A1', value: 'kept' },
-      { op: 'delete_sheet', sheet: 'table' },
+      { op: 'addSheet', name: 'Keep' },
+      { op: 'setCell', sheet: 'Keep', address: 'A1', value: 'kept' },
+      { op: 'deleteSheet', sheet: 'table' },
     ])
     expect(r.code).toBe(0)
     expect(r.json().detail).toMatchObject({ cells: 1, structural: 0, sheets_changed: 2 })
     const dropped = r.stderr + JSON.stringify(r.json().warnings ?? [])
-    expect(dropped).toContain('ops[1] (format_range) dropped: sheet table is deleted later')
-    expect(dropped).toContain('ops[3] (add_conditional_format) dropped')
+    expect(dropped).toContain('ops[1] (formatRange) dropped: sheet table is deleted later')
+    expect(dropped).toContain('ops[3] (addConditionalFormat) dropped')
     const wb = await part(out, 'xl/workbook.xml')
     expect(wb).toContain('name="Keep"')
     expect(wb).not.toContain('name="table"')
@@ -187,13 +187,13 @@ describe('sheet apply: structural and content ops in one batch', () => {
   it('filters a sheet recreated under a deleted name against the new sheet', async () => {
     const dir = tempDir()
     const out = await book(dir, [['n'], [5]])
-    expect((await apply(out, dir, [{ op: 'add_sheet', name: 'Other' }])).code).toBe(0)
+    expect((await apply(out, dir, [{ op: 'addSheet', name: 'Other' }])).code).toBe(0)
     const r = await apply(out, dir, [
-      { op: 'delete_sheet', sheet: 'table' },
-      { op: 'add_sheet', name: 'table' },
-      { op: 'set_range', sheet: 'table', start: 'A1', values: [['n'], [1], [2], [3]] },
-      { op: 'set_filter', sheet: 'table', range: 'A1:A4' },
-      { op: 'set_filter_criteria', sheet: 'table', column: 'A', values: ['2', '3'] },
+      { op: 'deleteSheet', sheet: 'table' },
+      { op: 'addSheet', name: 'table' },
+      { op: 'setRange', sheet: 'table', start: 'A1', values: [['n'], [1], [2], [3]] },
+      { op: 'setFilter', sheet: 'table', range: 'A1:A4' },
+      { op: 'setFilterCriteria', sheet: 'table', column: 'A', values: ['2', '3'] },
     ])
     expect(r.code).toBe(0)
     const xml = await part(out, 'xl/worksheets/sheet3.xml')
@@ -206,11 +206,11 @@ describe('sheet apply: structural and content ops in one batch', () => {
   it('sends sheet-less ops to the default sheet recreated under its name', async () => {
     const dir = tempDir()
     const out = await book(dir, [['n'], [5]])
-    expect((await apply(out, dir, [{ op: 'add_sheet', name: 'Other' }])).code).toBe(0)
+    expect((await apply(out, dir, [{ op: 'addSheet', name: 'Other' }])).code).toBe(0)
     const r = await apply(out, dir, [
-      { op: 'delete_sheet', sheet: 'table' },
-      { op: 'add_sheet', name: 'table' },
-      { op: 'set_cell', address: 'A1', value: 'fresh' },
+      { op: 'deleteSheet', sheet: 'table' },
+      { op: 'addSheet', name: 'table' },
+      { op: 'setCell', address: 'A1', value: 'fresh' },
     ])
     expect(r.code).toBe(0)
     expect(await cells(out, 'xl/worksheets/sheet3.xml')).toEqual(
@@ -221,10 +221,10 @@ describe('sheet apply: structural and content ops in one batch', () => {
   it('keeps a copy made from a sheet the same batch deletes', async () => {
     const dir = tempDir()
     const out = await book(dir, [['n'], [5]])
-    expect((await apply(out, dir, [{ op: 'add_sheet', name: 'Other' }])).code).toBe(0)
+    expect((await apply(out, dir, [{ op: 'addSheet', name: 'Other' }])).code).toBe(0)
     const r = await apply(out, dir, [
-      { op: 'duplicate_sheet', sheet: 'table' },
-      { op: 'delete_sheet', sheet: 'table' },
+      { op: 'duplicateSheet', sheet: 'table' },
+      { op: 'deleteSheet', sheet: 'table' },
     ])
     expect(r.code).toBe(0)
     const wb = await part(out, 'xl/workbook.xml')
@@ -242,14 +242,14 @@ describe('sheet apply: structural and content ops in one batch', () => {
     const dir = tempDir()
     const out = await book(dir, [['n'], [1], [2], [3]])
     const setup = await apply(out, dir, [
-      { op: 'set_filter', sheet: 'table', range: 'A1:A4' },
-      { op: 'set_note', sheet: 'table', address: 'A1', text: 'header' },
+      { op: 'setFilter', sheet: 'table', range: 'A1:A4' },
+      { op: 'setNote', sheet: 'table', address: 'A1', text: 'header' },
     ])
     expect(setup.code).toBe(0)
     const r = await apply(out, dir, [
-      { op: 'insert_rows', sheet: 'table', row: 1, count: 1 },
-      { op: 'set_filter_criteria', sheet: 'table', column: 'A', values: ['2', '3'] },
-      { op: 'set_note', sheet: 'table', address: 'A6', text: 'tail' },
+      { op: 'insertRows', sheet: 'table', row: 1, count: 1 },
+      { op: 'setFilterCriteria', sheet: 'table', column: 'A', values: ['2', '3'] },
+      { op: 'setNote', sheet: 'table', address: 'A6', text: 'tail' },
     ])
     expect(r.code).toBe(0)
     const xml = await part(out, SHEET1)
@@ -266,25 +266,25 @@ describe('sheet apply: structural and content ops in one batch', () => {
   it("gives a sheet recreated under a deleted name none of the old sheet's file state", async () => {
     const dir = tempDir()
     const out = await book(dir, [['n'], [5]])
-    expect((await apply(out, dir, [{ op: 'add_sheet', name: 'Other' }])).code).toBe(0)
+    expect((await apply(out, dir, [{ op: 'addSheet', name: 'Other' }])).code).toBe(0)
     const setup = await apply(out, dir, [
-      { op: 'set_filter', sheet: 'table', range: 'A1:A2' },
-      { op: 'set_note', sheet: 'table', address: 'A1', text: 'old' },
+      { op: 'setFilter', sheet: 'table', range: 'A1:A2' },
+      { op: 'setNote', sheet: 'table', address: 'A1', text: 'old' },
     ])
     expect(setup.code).toBe(0)
     const criteria = await apply(out, dir, [
-      { op: 'delete_sheet', sheet: 'table' },
-      { op: 'add_sheet', name: 'table' },
-      { op: 'set_filter_criteria', sheet: 'table', column: 'A', values: ['5'] },
+      { op: 'deleteSheet', sheet: 'table' },
+      { op: 'addSheet', name: 'table' },
+      { op: 'setFilterCriteria', sheet: 'table', column: 'A', values: ['5'] },
     ])
     expect(criteria.code).toBe(1)
-    expect(criteria.json().message).toContain('table has no filter; run set_filter first')
+    expect(criteria.json().message).toContain('table has no filter; run setFilter first')
 
     const r = await apply(out, dir, [
-      { op: 'delete_sheet', sheet: 'table' },
-      { op: 'add_sheet', name: 'table' },
-      { op: 'set_range', sheet: 'table', start: 'A1', values: [['n'], [1]] },
-      { op: 'set_note', sheet: 'table', address: 'A2', text: 'fresh' },
+      { op: 'deleteSheet', sheet: 'table' },
+      { op: 'addSheet', name: 'table' },
+      { op: 'setRange', sheet: 'table', start: 'A1', values: [['n'], [1]] },
+      { op: 'setNote', sheet: 'table', address: 'A2', text: 'fresh' },
     ])
     expect(r.code).toBe(0)
     expect(await part(out, 'xl/worksheets/sheet3.xml')).not.toContain('<autoFilter')
@@ -297,24 +297,24 @@ describe('sheet apply: structural and content ops in one batch', () => {
     const dir = tempDir()
     const out = await book(dir, [['n'], [5], [50]])
     const rule = {
-      op: 'add_conditional_format',
+      op: 'addConditionalFormat',
       sheet: 'table',
       range: 'A2:A3',
       rule: { kind: 'number', operator: 'greaterThan', value: 10, format: { bold: true } },
     }
     const early = await apply(out, dir, [
       rule,
-      { op: 'insert_rows', sheet: 'table', row: 1, count: 1 },
+      { op: 'insertRows', sheet: 'table', row: 1, count: 1 },
     ])
     expect(early.code).toBe(1)
     expect(early.json().code).toBe('op_rejected')
     expect(early.json().message).toContain(
-      'ops[0] (add_conditional_format) addresses table before ops[1] (insert_rows)',
+      'ops[0] (addConditionalFormat) addresses table before ops[1] (insertRows)',
     )
     expect(early.json().detail.failures[0]).toMatchObject({ index: 0 })
 
     const late = await apply(out, dir, [
-      { op: 'insert_rows', sheet: 'table', row: 1, count: 1 },
+      { op: 'insertRows', sheet: 'table', row: 1, count: 1 },
       { ...rule, range: 'A3:A4' },
     ])
     expect(late.code).toBe(0)

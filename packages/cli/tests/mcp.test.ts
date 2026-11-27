@@ -863,9 +863,9 @@ describe('mcp server', () => {
     const opened = await call('music_library_open', { id, out: join(dir, 'lib.gladmusic') })
     expect(opened.isError, opened.text).toBe(false)
     const guide = await call('guide', { domain: 'music', topic: 'tracks' })
-    expect(guide.text).toContain('freeze_track')
+    expect(guide.text).toContain('freezeTrack')
     const resource = await client.readResource({ uri: 'gladoffice://guide/music' })
-    expect((resource.contents[0] as { text: string }).text).toContain('set_lyrics')
+    expect((resource.contents[0] as { text: string }).text).toContain('setLyrics')
   })
 
   it('music_library_search sorts the real catalogue through MCP', async () => {

@@ -113,7 +113,7 @@ describe('music progressive render', () => {
     // nothing new: an update now is a patch that renders nothing
     expect(renderer.quickUpdate(doc, 0)).toBe(true)
     const edited = ok(doc, [
-      { op: 'set_note', section: 'a', bar: 6, note: 2, track: 'v1', pitch: 'C6' },
+      { op: 'setNote', section: 'a', bar: 6, note: 2, track: 'v1', pitch: 'C6' },
     ])
     expect(renderer.quickUpdate(edited, 10 * SR)).toBe(true)
     const patched = renderer.update(edited)
@@ -122,7 +122,7 @@ describe('music progressive render', () => {
     expect(maxDiff(patched.left, fresh.left)).toBeLessThan(1e-4)
     expect(maxDiff(patched.right, fresh.right)).toBeLessThan(1e-4)
     // a whole track's new instrument is not quick: it goes progressive
-    const plucked = ok(doc, [{ op: 'set_track_instrument', track: 'low', preset: 'pluck' }])
+    const plucked = ok(doc, [{ op: 'setTrackInstrument', track: 'low', preset: 'pluck' }])
     expect(renderer.quickUpdate(plucked, 2 * SR)).toBe(false)
   }, 60_000)
 

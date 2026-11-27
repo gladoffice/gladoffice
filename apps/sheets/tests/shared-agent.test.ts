@@ -14,7 +14,7 @@ afterEach(() => {
 })
 const edit = (address: string, v: number) => ({
   summary: `Write ${address}`,
-  operations: [{ op: 'set_cell', sheetId: 'data', address, value: v }],
+  operations: [{ op: 'setCell', sheetId: 'data', address, value: v }],
 })
 describe('shared Sheets agent', () => {
   for (const full of [true, false])
@@ -41,8 +41,8 @@ describe('shared Sheets agent', () => {
       await f.execute({
         summary: 'Write and format A1',
         operations: [
-          { op: 'set_cell', sheetId: 'data', address: 'A1', value: 9 },
-          { op: 'format_range', sheetId: 'data', range: 'A1', format: { bold: true } },
+          { op: 'setCell', sheetId: 'data', address: 'A1', value: 9 },
+          { op: 'formatRange', sheetId: 'data', range: 'A1', format: { bold: true } },
         ],
       }),
     )
@@ -83,7 +83,7 @@ describe('Sheets session guards', () => {
     const result = value(
       await f.execute({
         summary: 'Invalid',
-        operations: [{ op: 'set_cell', sheetId: 'missing', address: 'A1', value: 8 }],
+        operations: [{ op: 'setCell', sheetId: 'missing', address: 'A1', value: 8 }],
       }),
     )
     expect(result.isError).toBe(true)

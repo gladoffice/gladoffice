@@ -47,14 +47,14 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     const dir = tempDir()
     const out = await book(dir)
     const r = await apply(out, [
-      { op: 'set_freeze', rows: 1, columns: 1 },
-      { op: 'set_rows_hidden', row: 3, count: 1, hidden: true },
-      { op: 'set_cols_hidden', column: 'C', hidden: true },
-      { op: 'set_page_setup', orientation: 'landscape', scale: 80 },
-      { op: 'set_page_setup', fitToWidth: 1, printGridlines: true },
-      { op: 'set_hyperlink', address: 'A2', target: 'https://example.com/north' },
-      { op: 'set_hyperlink', address: 'A3', target: 'sales!A1' },
-      { op: 'set_note', address: 'B2', text: 'Provisional figure' },
+      { op: 'setFreeze', rows: 1, columns: 1 },
+      { op: 'setRowsHidden', row: 3, count: 1, hidden: true },
+      { op: 'setColsHidden', column: 'C', hidden: true },
+      { op: 'setPageSetup', orientation: 'landscape', scale: 80 },
+      { op: 'setPageSetup', fitToWidth: 1, printGridlines: true },
+      { op: 'setHyperlink', address: 'A2', target: 'https://example.com/north' },
+      { op: 'setHyperlink', address: 'A3', target: 'sales!A1' },
+      { op: 'setNote', address: 'B2', text: 'Provisional figure' },
     ])
     expect(r.code).toBe(0)
     expect(r.json().detail.features).toMatchObject({
@@ -82,7 +82,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(p.get(comments!)).toContain('<author>GladOffice</author>')
 
     // a second batch keeps the first note (the whole comment set is rewritten from the file's state)
-    const again = await apply(out, [{ op: 'set_note', address: 'C2', text: 'Second note' }])
+    const again = await apply(out, [{ op: 'setNote', address: 'C2', text: 'Second note' }])
     expect(again.code).toBe(0)
     const p2 = await parts(out)
     const c2 = p2.get([...p2.keys()].find((k) => /xl\/comments\d*\.xml$/.test(k))!)!
@@ -94,8 +94,8 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     const dir = tempDir()
     const out = await book(dir)
     const r = await apply(out, [
-      { op: 'set_filter', range: 'A1:C4' },
-      { op: 'set_filter_criteria', column: 'A', values: ['North', 'West'] },
+      { op: 'setFilter', range: 'A1:C4' },
+      { op: 'setFilterCriteria', column: 'A', values: ['North', 'West'] },
     ])
     expect(r.code).toBe(0)
     let sheet = (await parts(out)).get('xl/worksheets/sheet1.xml')!
@@ -106,15 +106,15 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(sheet).not.toMatch(/<row r="2"[^>]*hidden="1"/)
 
     const criteriaOnExisting = await apply(out, [
-      { op: 'set_filter_criteria', column: 'B', values: ['120'] },
+      { op: 'setFilterCriteria', column: 'B', values: ['120'] },
     ])
     expect(criteriaOnExisting.code).toBe(1)
     expect(criteriaOnExisting.json().message).toContain('already has criteria')
 
     // a fresh filter over the same range shows every row again, so new criteria can be set
     const refilter = await apply(out, [
-      { op: 'set_filter', range: 'A1:C4' },
-      { op: 'set_filter_criteria', column: 'B', values: ['80'] },
+      { op: 'setFilter', range: 'A1:C4' },
+      { op: 'setFilterCriteria', column: 'B', values: ['80'] },
     ])
     expect(refilter.code).toBe(0)
     sheet = (await parts(out)).get('xl/worksheets/sheet1.xml')!
@@ -123,13 +123,13 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(sheet).toMatch(/<row r="4"[^>]*hidden="1"/)
 
     const clearedThenCriteria = await apply(out, [
-      { op: 'clear_filter' },
-      { op: 'set_filter_criteria', column: 'A', values: ['North'] },
+      { op: 'clearFilter' },
+      { op: 'setFilterCriteria', column: 'A', values: ['North'] },
     ])
     expect(clearedThenCriteria.code).toBe(1)
     expect(clearedThenCriteria.json().message).toContain('cleared earlier in this batch')
 
-    const cleared = await apply(out, [{ op: 'clear_filter' }])
+    const cleared = await apply(out, [{ op: 'clearFilter' }])
     expect(cleared.code).toBe(0)
     sheet = (await parts(out)).get('xl/worksheets/sheet1.xml')!
     expect(sheet).not.toContain('<autoFilter')
@@ -141,7 +141,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     const out = await book(dir)
     const r = await apply(out, [
       {
-        op: 'add_conditional_format',
+        op: 'addConditionalFormat',
         range: 'B2:C4',
         rule: {
           kind: 'number',
@@ -151,13 +151,13 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
         },
       },
       {
-        op: 'add_conditional_format',
+        op: 'addConditionalFormat',
         range: 'B2:B4',
         rule: { kind: 'colorScale', minColor: '#F8696B', maxColor: '#63BE7B' },
       },
-      { op: 'add_conditional_format', range: 'C2:C4', rule: { kind: 'dataBar', color: '#638EC6' } },
+      { op: 'addConditionalFormat', range: 'C2:C4', rule: { kind: 'dataBar', color: '#638EC6' } },
       {
-        op: 'add_conditional_format',
+        op: 'addConditionalFormat',
         range: 'A2:A4',
         rule: {
           kind: 'text',
@@ -167,12 +167,12 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
         },
       },
       {
-        op: 'set_data_validation',
+        op: 'setDataValidation',
         range: 'A2:A4',
         validation: { kind: 'list', values: ['North', 'South', 'West'] },
       },
       {
-        op: 'set_data_validation',
+        op: 'setDataValidation',
         range: 'B2:C4',
         validation: { kind: 'numberBetween', min: 0, max: 1000 },
       },
@@ -199,7 +199,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
 
     const more = await apply(out, [
       {
-        op: 'add_conditional_format',
+        op: 'addConditionalFormat',
         range: 'A1:A1',
         rule: { kind: 'blank', blank: true, format: { fillColor: '#FFFF00' } },
       },
@@ -210,9 +210,9 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(appended).toMatch(/type="containsBlanks"[^>]*priority="5"/)
 
     const reset = await apply(out, [
-      { op: 'clear_conditional_formats' },
+      { op: 'clearConditionalFormats' },
       {
-        op: 'add_conditional_format',
+        op: 'addConditionalFormat',
         range: 'A1:A1',
         rule: { kind: 'blank', blank: true, format: { fillColor: '#FFFF00' } },
       },
@@ -223,7 +223,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(sheet2).toContain('type="containsBlanks"')
 
     const dvAgain = await apply(out, [
-      { op: 'set_data_validation', range: 'A5', validation: { kind: 'checkbox' } },
+      { op: 'setDataValidation', range: 'A5', validation: { kind: 'checkbox' } },
     ])
     expect(dvAgain.code).toBe(0)
     const sheet3 = (await parts(out)).get('xl/worksheets/sheet1.xml')!
@@ -232,9 +232,9 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(sheet3).toMatch(/<dataValidation type="list"[^>]*sqref="A5">/)
     const fresh = await book(tempDir())
     const inBatch = await apply(fresh, [
-      { op: 'set_data_validation', range: 'A5', validation: { kind: 'checkbox' } },
-      { op: 'set_data_validation', range: 'A5', validation: null },
-      { op: 'set_data_validation', range: 'A6', validation: null },
+      { op: 'setDataValidation', range: 'A5', validation: { kind: 'checkbox' } },
+      { op: 'setDataValidation', range: 'A5', validation: null },
+      { op: 'setDataValidation', range: 'A6', validation: null },
     ])
     expect(inBatch.code).toBe(0)
     const removals = (inBatch.json().warnings ?? [])
@@ -242,9 +242,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
       .filter((m: string) => m.includes('nothing to remove'))
     expect(removals).toHaveLength(1)
     expect(removals[0]).toContain('A6')
-    const dvDrop = await apply(out, [
-      { op: 'set_data_validation', range: 'B2:C4', validation: null },
-    ])
+    const dvDrop = await apply(out, [{ op: 'setDataValidation', range: 'B2:C4', validation: null }])
     expect(dvDrop.code).toBe(0)
     const sheet4 = (await parts(out)).get('xl/worksheets/sheet1.xml')!
     expect(sheet4).toContain('<dataValidations count="2">')
@@ -258,15 +256,15 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     writeFileSync(png, PNG_1PX)
     const r = await apply(out, [
       {
-        op: 'add_chart',
+        op: 'addChart',
         chartType: 'column',
         dataRange: 'A1:C4',
         title: 'Sales by region',
         anchorCell: 'E2',
       },
-      { op: 'add_image', path: png, anchorCell: 'E20' },
-      { op: 'add_shape', shapeType: 'textbox', anchorCell: 'A8', text: 'Provisional' },
-      { op: 'add_table', range: 'A1:C4', name: 'Sales', style: 'TableStyleMedium9' },
+      { op: 'addImage', path: png, anchorCell: 'E20' },
+      { op: 'addShape', shapeType: 'textbox', anchorCell: 'A8', text: 'Provisional' },
+      { op: 'addTable', range: 'A1:C4', name: 'Sales', style: 'TableStyleMedium9' },
     ])
     expect(r.code).toBe(0)
     expect(r.json().detail.features).toMatchObject({ charts: 1, images: 1, shapes: 1, tables: 1 })
@@ -289,12 +287,12 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(table).toMatch(/<tableColumn id="1" name="region"\/>/)
 
     // default names are workbook-scoped: a table on another sheet skips names the file already has
-    expect((await apply(out, [{ op: 'add_sheet', name: 'More' }])).code).toBe(0)
+    expect((await apply(out, [{ op: 'addSheet', name: 'More' }])).code).toBe(0)
     expect(
       (
         await apply(out, [
           {
-            op: 'set_range',
+            op: 'setRange',
             sheet: 'More',
             range: 'A1:B3',
             values: [
@@ -307,14 +305,14 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
       ).code,
     ).toBe(0)
     const tableWithWidth = await apply(out, [
-      { op: 'set_col_width', sheet: 'More', column: 'A', widthPx: 120 },
-      { op: 'add_table', sheet: 'More', range: 'A1:B3' },
+      { op: 'setColWidth', sheet: 'More', column: 'A', widthPx: 120 },
+      { op: 'addTable', sheet: 'More', range: 'A1:B3' },
     ])
     expect(tableWithWidth.code).toBe(1)
-    expect(tableWithWidth.json().message).toContain('add_table cannot share a batch')
-    expect((await apply(out, [{ op: 'add_table', sheet: 'More', range: 'A1:B3' }])).code).toBe(0)
+    expect(tableWithWidth.json().message).toContain('addTable cannot share a batch')
+    expect((await apply(out, [{ op: 'addTable', sheet: 'More', range: 'A1:B3' }])).code).toBe(0)
     expect(
-      (await apply(out, [{ op: 'add_table', sheet: 'sales', range: 'A1:C4', name: 'Sales' }])).code,
+      (await apply(out, [{ op: 'addTable', sheet: 'sales', range: 'A1:C4', name: 'Sales' }])).code,
     ).toBe(1)
     const p2 = await parts(out)
     const names = [...p2.entries()]
@@ -330,21 +328,20 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(
       (
         await apply(out, [
-          { op: 'add_sheet', name: 'Notes' },
-          { op: 'add_sheet', name: 'Archive' },
+          { op: 'addSheet', name: 'Notes' },
+          { op: 'addSheet', name: 'Archive' },
         ])
       ).code,
     ).toBe(0)
     // the gateway keeps name edits apart from sheet changes (sheet indexes move)
     expect(
-      (await apply(out, [{ op: 'add_defined_name', name: 'Regions', ref: 'sales!$A$2:$A$4' }]))
-        .code,
+      (await apply(out, [{ op: 'addDefinedName', name: 'Regions', ref: 'sales!$A$2:$A$4' }])).code,
     ).toBe(0)
     const r = await apply(out, [
-      { op: 'protect_sheet', sheet: 'Archive', protected: true },
-      { op: 'set_sheet_hidden', sheet: 'Archive', hidden: true },
-      { op: 'move_sheet', sheet: 'Notes', position: 1 },
-      { op: 'duplicate_sheet', sheet: 'sales', name: 'sales copy' },
+      { op: 'protectSheet', sheet: 'Archive', protected: true },
+      { op: 'setSheetHidden', sheet: 'Archive', hidden: true },
+      { op: 'moveSheet', sheet: 'Notes', position: 1 },
+      { op: 'duplicateSheet', sheet: 'sales', name: 'sales copy' },
     ])
     expect(r.code).toBe(0)
     expect(r.json().detail.plan).toEqual([
@@ -372,10 +369,8 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     // a 31-character source still gets a distinct default copy name
     const longName = 'Quarterly regional sales 2026 v'
     expect(longName).toHaveLength(31)
-    expect((await apply(out, [{ op: 'rename_sheet', sheet: 'Notes', name: longName }])).code).toBe(
-      0,
-    )
-    const long = await apply(out, [{ op: 'duplicate_sheet', sheet: longName }])
+    expect((await apply(out, [{ op: 'renameSheet', sheet: 'Notes', name: longName }])).code).toBe(0)
+    const long = await apply(out, [{ op: 'duplicateSheet', sheet: longName }])
     expect(long.code).toBe(0)
     expect((await parts(out)).get('xl/workbook.xml')).toContain(
       `name="${longName.slice(0, 27)} (2)"`,
@@ -383,49 +378,49 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
 
     // the copy is cloned from the file, so it cannot share a batch with cell edits
     const mixed = await apply(out, [
-      { op: 'set_cell', sheet: 'sales', address: 'A9', value: 'x' },
-      { op: 'duplicate_sheet', sheet: 'sales' },
+      { op: 'setCell', sheet: 'sales', address: 'A9', value: 'x' },
+      { op: 'duplicateSheet', sheet: 'sales' },
     ])
     expect(mixed.code).toBe(1)
     expect(mixed.json().message).toContain('cannot share a batch with content ops')
     const namesWithSheets = await apply(out, [
-      { op: 'add_defined_name', name: 'Later', ref: 'sales!$B$2' },
-      { op: 'move_sheet', sheet: 'sales', position: 1 },
+      { op: 'addDefinedName', name: 'Later', ref: 'sales!$B$2' },
+      { op: 'moveSheet', sheet: 'sales', position: 1 },
     ])
     expect(namesWithSheets.code).toBe(1)
     expect(namesWithSheets.json().message).toContain('defined-name ops cannot share a batch')
     const namesWithHide = await apply(out, [
-      { op: 'add_defined_name', name: 'Later', ref: 'sales!$B$2' },
-      { op: 'set_rows_hidden', sheet: 'sales', row: 2, hidden: true },
+      { op: 'addDefinedName', name: 'Later', ref: 'sales!$B$2' },
+      { op: 'setRowsHidden', sheet: 'sales', row: 2, hidden: true },
     ])
     expect(namesWithHide.code).toBe(1)
     expect(namesWithHide.json().message).toContain('defined-name ops cannot share a batch')
 
-    const gone = await apply(out, [{ op: 'delete_defined_name', name: 'Regions' }])
+    const gone = await apply(out, [{ op: 'deleteDefinedName', name: 'Regions' }])
     expect(gone.code).toBe(0)
     expect((await parts(out)).get('xl/workbook.xml')).not.toContain('Regions')
-    const missing = await apply(out, [{ op: 'delete_defined_name', name: 'Nope' }])
+    const missing = await apply(out, [{ op: 'deleteDefinedName', name: 'Nope' }])
     expect(missing.code).toBe(1)
   })
 
-  it('refuses editor-only ops with the reason and keeps edit_chart to file charts', async () => {
+  it('refuses editor-only ops with the reason and keeps editChart to file charts', async () => {
     const dir = tempDir()
     const out = await book(dir)
-    const pivot = await apply(out, [{ op: 'refresh_pivot' }])
+    const pivot = await apply(out, [{ op: 'refreshPivot' }])
     expect(pivot.code).toBe(4)
     expect(pivot.json()).toMatchObject({ code: 'unavailable', detail: { needs: 'app' } })
     expect(pivot.json().message).toContain('computed by the editor')
-    expect(pivot.json().detail.not_available).toContain('refresh_pivot')
-    const demo = await apply(out, [{ op: 'edit_chart', chartPath: 'added-chart-1', title: 'x' }])
+    expect(pivot.json().detail.not_available).toContain('refreshPivot')
+    const demo = await apply(out, [{ op: 'editChart', chartPath: 'added-chart-1', title: 'x' }])
     expect(demo.code).toBe(1)
     expect(demo.json().message).toContain('xl/charts/chartN.xml')
 
     expect(
-      (await apply(out, [{ op: 'add_chart', chartType: 'pie', dataRange: 'A1:B4' }])).code,
+      (await apply(out, [{ op: 'addChart', chartType: 'pie', dataRange: 'A1:B4' }])).code,
     ).toBe(0)
     const retitled = await apply(out, [
       {
-        op: 'edit_chart',
+        op: 'editChart',
         chartPath: 'xl/charts/chart1.xml',
         title: 'Share by region',
         legend: 'bottom',
@@ -437,61 +432,61 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(chart).toContain('<c:legendPos val="b"/>')
   })
 
-  it('edit_chart takes the chart id sheet read lists, and read lists the chart path', async () => {
+  it('editChart takes the chart id sheet read lists, and read lists the chart path', async () => {
     const dir = tempDir()
     const out = await book(dir)
     expect(
-      (await apply(out, [{ op: 'add_chart', chartType: 'bar', dataRange: 'A1:C4' }])).code,
+      (await apply(out, [{ op: 'addChart', chartType: 'bar', dataRange: 'A1:C4' }])).code,
     ).toBe(0)
     const read = await run(['sheet', 'read', out, '--json'])
     const listed = read.json().detail.features.charts[0]
     expect(listed).toMatchObject({ id: 'visual-1', path: 'xl/charts/chart1.xml' })
     const byId = await apply(out, [
-      { op: 'edit_chart', chartPath: listed.id, title: 'By id', dataLabels: 'value' },
+      { op: 'editChart', chartPath: listed.id, title: 'By id', dataLabels: 'value' },
     ])
     expect(byId.code).toBe(0)
     expect(byId.json().detail.plan.join('\n')).toContain('data labels value')
     expect((await parts(out)).get('xl/charts/chart1.xml')!).toContain('By id')
-    const unknown = await apply(out, [{ op: 'edit_chart', chartPath: 'visual-9', title: 'x' }])
+    const unknown = await apply(out, [{ op: 'editChart', chartPath: 'visual-9', title: 'x' }])
     expect(unknown.code).toBe(1)
     expect(unknown.json().message).toContain('visual-1')
   })
 
   // docs/spec/sheets-agent.md, Chart axes
-  it('edit_chart sets and resets the value-axis bounds', async () => {
+  it('editChart sets and resets the value-axis bounds', async () => {
     const out = await book(tempDir())
     expect(
-      (await apply(out, [{ op: 'add_chart', chartType: 'line', dataRange: 'A1:C4' }])).code,
+      (await apply(out, [{ op: 'addChart', chartType: 'line', dataRange: 'A1:C4' }])).code,
     ).toBe(0)
     const set = await apply(out, [
-      { op: 'edit_chart', chartPath: 'visual-1', valueAxis: { min: 0, max: 250 } },
+      { op: 'editChart', chartPath: 'visual-1', valueAxis: { min: 0, max: 250 } },
     ])
     expect(set.code, set.stdout).toBe(0)
     expect(set.json().detail.plan.join('\n')).toContain('value axis min 0, max 250')
     let chart = (await parts(out)).get('xl/charts/chart1.xml')!
     expect(chart).toMatch(/<c:valAx>[\s\S]*<c:scaling>[\s\S]*<c:max val="250"\/><c:min val="0"\/>/)
     const reset = await apply(out, [
-      { op: 'edit_chart', chartPath: 'visual-1', valueAxis: { max: null } },
+      { op: 'editChart', chartPath: 'visual-1', valueAxis: { max: null } },
     ])
     expect(reset.code, reset.stdout).toBe(0)
     chart = (await parts(out)).get('xl/charts/chart1.xml')!
     expect(chart).not.toContain('<c:max val=')
     expect(chart).toContain('<c:min val="0"/>')
     const bad = await apply(out, [
-      { op: 'edit_chart', chartPath: 'visual-1', valueAxis: { min: 5, max: 1 } },
+      { op: 'editChart', chartPath: 'visual-1', valueAxis: { min: 5, max: 1 } },
     ])
     expect(bad.code).toBe(1)
     expect(bad.json().message).toContain('min below max')
   })
 
-  it('edit_chart sets the major unit, a secondary-axis series and a linear trendline', async () => {
+  it('editChart sets the major unit, a secondary-axis series and a linear trendline', async () => {
     const out = await book(tempDir())
     expect(
-      (await apply(out, [{ op: 'add_chart', chartType: 'line', dataRange: 'A1:C4' }])).code,
+      (await apply(out, [{ op: 'addChart', chartType: 'line', dataRange: 'A1:C4' }])).code,
     ).toBe(0)
     const edited = await apply(out, [
       {
-        op: 'edit_chart',
+        op: 'editChart',
         chartPath: 'visual-1',
         valueAxis: { majorUnit: 50 },
         seriesAxis: { '1': 'secondary' },
@@ -507,7 +502,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(chart).toContain('<c:trendlineType val="linear"/>')
     const removed = await apply(out, [
       {
-        op: 'edit_chart',
+        op: 'editChart',
         chartPath: 'visual-1',
         seriesAxis: { '1': 'primary' },
         trendlines: { '0': 'none' },
@@ -518,7 +513,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(back.match(/<c:lineChart>/g)).toHaveLength(1)
     expect(back).not.toContain('<c:trendline>')
     const pie = await apply(out, [
-      { op: 'edit_chart', chartPath: 'visual-1', chartType: 'pie', trendlines: { '0': 'linear' } },
+      { op: 'editChart', chartPath: 'visual-1', chartType: 'pie', trendlines: { '0': 'linear' } },
     ])
     expect(pie.code).not.toBe(0)
   })
@@ -531,16 +526,16 @@ describe('gladoffice sheet read: features and --formats', () => {
     expect(
       (
         await apply(out, [
-          { op: 'format_range', range: 'A1:C1', format: { bold: true, fillColor: '#FFFF00' } },
-          { op: 'format_range', range: 'B2:C4', format: { numberFormat: '#,##0.00' } },
-          { op: 'merge_cells', range: 'B4:C4' },
-          { op: 'set_col_width', column: 'A', widthPx: 140 },
-          { op: 'set_row_height', row: 1, heightPoints: 30 },
-          { op: 'set_freeze', rows: 1, columns: 0 },
-          { op: 'set_filter', range: 'A1:C4' },
-          { op: 'add_chart', chartType: 'line', dataRange: 'A1:C4', title: 'Trend' },
-          { op: 'set_hyperlink', address: 'A2', target: 'https://example.com' },
-          { op: 'set_note', address: 'A3', text: 'note' },
+          { op: 'formatRange', range: 'A1:C1', format: { bold: true, fillColor: '#FFFF00' } },
+          { op: 'formatRange', range: 'B2:C4', format: { numberFormat: '#,##0.00' } },
+          { op: 'mergeCells', range: 'B4:C4' },
+          { op: 'setColWidth', column: 'A', widthPx: 140 },
+          { op: 'setRowHeight', row: 1, heightPoints: 30 },
+          { op: 'setFreeze', rows: 1, columns: 0 },
+          { op: 'setFilter', range: 'A1:C4' },
+          { op: 'addChart', chartType: 'line', dataRange: 'A1:C4', title: 'Trend' },
+          { op: 'setHyperlink', address: 'A2', target: 'https://example.com' },
+          { op: 'setNote', address: 'A3', text: 'note' },
         ])
       ).code,
     ).toBe(0)
@@ -594,7 +589,7 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     const out = await book(dir, SALES)
     const r = await apply(out, [
       {
-        op: 'add_pivot',
+        op: 'addPivot',
         sourceRange: 'A1:C5',
         targetCell: 'E1',
         rowFields: 'region',
@@ -627,7 +622,7 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
 
     const overlap = await apply(out, [
       {
-        op: 'add_pivot',
+        op: 'addPivot',
         sourceRange: 'A1:C5',
         targetCell: 'F3',
         rowFields: 'product',
@@ -638,7 +633,7 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     expect(overlap.json().message).toContain('overlap pivot "ByRegion"')
     const occupied = await apply(out, [
       {
-        op: 'add_pivot',
+        op: 'addPivot',
         sourceRange: 'A1:C5',
         targetCell: 'B3',
         rowFields: 'product',
@@ -649,7 +644,7 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     expect(occupied.json().message).toContain('overlap its source')
     const badField = await apply(out, [
       {
-        op: 'add_pivot',
+        op: 'addPivot',
         sourceRange: 'A1:C5',
         targetCell: 'H1',
         rowFields: 'nope',
@@ -663,10 +658,10 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
   it('places a pivot with a column field on another sheet and refuses a sheet born in the batch', async () => {
     const dir = tempDir()
     const out = await book(dir, SALES)
-    expect((await apply(out, [{ op: 'add_sheet', name: 'Summary' }])).code).toBe(0)
+    expect((await apply(out, [{ op: 'addSheet', name: 'Summary' }])).code).toBe(0)
     const r = await apply(out, [
       {
-        op: 'add_pivot',
+        op: 'addPivot',
         sourceRange: 'A1:C5',
         targetSheet: 'Summary',
         targetCell: 'A1',
@@ -686,9 +681,9 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     expect(read.json().detail.rows[1]).toEqual(['North', 10, 5, 15])
 
     const born = await apply(out, [
-      { op: 'add_sheet', name: 'Later' },
+      { op: 'addSheet', name: 'Later' },
       {
-        op: 'add_pivot',
+        op: 'addPivot',
         sourceRange: 'A1:C5',
         targetSheet: 'Later',
         targetCell: 'A1',
@@ -708,9 +703,9 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
       ['b', 3, 2, 1],
     ])
     const r = await apply(out, [
-      { op: 'add_sparkline', dataRange: 'B2:D3', type: 'column', color: '#FF0000' },
+      { op: 'addSparkline', dataRange: 'B2:D3', type: 'column', color: '#FF0000' },
       {
-        op: 'set_page_setup',
+        op: 'setPageSetup',
         printTitles: '1:1',
         header: { center: 'Quarterly' },
         footer: { right: 'Page &P of &N' },
@@ -732,7 +727,7 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     )
     expect(p.get('xl/workbook.xml')).toMatch(/_xlnm\.Print_Titles"[^>]*>'?sales'?!\$1:\$1</)
 
-    const twice = await apply(out, [{ op: 'add_sparkline', dataRange: 'B2:D2', type: 'line' }])
+    const twice = await apply(out, [{ op: 'addSparkline', dataRange: 'B2:D2', type: 'line' }])
     expect(twice.code).toBe(1)
     expect(twice.json().message).toContain('already has a sparkline')
   })
@@ -741,10 +736,10 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     const dir = tempDir()
     const rows = Array.from({ length: 201 }, (_, i) => [`r${i}`, i, i + 1])
     const out = await book(dir, [['name', 'q1', 'q2'], ...rows])
-    const r = await apply(out, [{ op: 'add_sparkline', dataRange: 'B2:C202', type: 'line' }])
+    const r = await apply(out, [{ op: 'addSparkline', dataRange: 'B2:C202', type: 'line' }])
     expect(r.code).toBe(1)
     expect(r.json().message).toContain('spans 201 rows; one op writes at most 200 sparklines')
-    const ok = await apply(out, [{ op: 'add_sparkline', dataRange: 'B2:C201', type: 'line' }])
+    const ok = await apply(out, [{ op: 'addSparkline', dataRange: 'B2:C201', type: 'line' }])
     expect(ok.code).toBe(0)
     expect(ok.json().detail.features).toMatchObject({ sparklines: 200 })
     expect((await parts(out)).get('xl/worksheets/sheet1.xml')).toContain(
@@ -755,11 +750,9 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
   it('refuses a pivot target holding formulas and source formulas set in the same batch', async () => {
     const dir = tempDir()
     const out = await book(dir, SALES)
-    expect((await apply(out, [{ op: 'set_formula', address: 'F3', formula: '=C2*2' }])).code).toBe(
-      0,
-    )
+    expect((await apply(out, [{ op: 'setFormula', address: 'F3', formula: '=C2*2' }])).code).toBe(0)
     const pivot = {
-      op: 'add_pivot',
+      op: 'addPivot',
       sourceRange: 'A1:C5',
       targetCell: 'E1',
       rowFields: 'region',
@@ -769,7 +762,7 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     expect(onFormula.code).toBe(1)
     expect(onFormula.json().message).toContain('would overwrite 1 non-empty cell(s) (F3)')
     const sameBatch = await apply(out, [
-      { op: 'set_formula', address: 'C6', formula: '=C2+C3' },
+      { op: 'setFormula', address: 'C6', formula: '=C2+C3' },
       { ...pivot, sourceRange: 'A1:C6', targetCell: 'H1' },
     ])
     expect(sameBatch.code).toBe(1)
@@ -777,11 +770,9 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
       'the source has formulas (C6) and this batch edits cells (sales!C6)',
     )
     // a precedent edited in the batch: the engine would evaluate the formula against the old input
-    expect((await apply(out, [{ op: 'set_formula', address: 'C5', formula: '=B5*0' }])).code).toBe(
-      0,
-    )
+    expect((await apply(out, [{ op: 'setFormula', address: 'C5', formula: '=B5*0' }])).code).toBe(0)
     const precedent = await apply(out, [
-      { op: 'set_cell', address: 'B5', value: 3 },
+      { op: 'setCell', address: 'B5', value: 3 },
       { ...pivot, targetCell: 'H1' },
     ])
     expect(precedent.code).toBe(1)
@@ -790,37 +781,35 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     )
   })
 
-  it('convert_to_values keeps later ops pinned to their own index', async () => {
+  it('convertToValues keeps later ops pinned to their own index', async () => {
     const dir = tempDir()
     const out = await book(dir, SALES)
     // no formulas in the range: the op is dropped from the batch, the rest must not shift
     const r = await apply(
       out,
       [
-        { op: 'convert_to_values', range: 'C2:C5' },
-        { op: 'set_cell', address: 'E1', value: 'ok' },
-        { op: 'set_cell', sheet: 'Nope', address: 'A1', value: 'x' },
+        { op: 'convertToValues', range: 'C2:C5' },
+        { op: 'setCell', address: 'E1', value: 'ok' },
+        { op: 'setCell', sheet: 'Nope', address: 'A1', value: 'x' },
       ],
       ['--mode', 'best-effort'],
     )
     expect(r.code).toBe(0)
     expect(r.json().status).toBe('partial')
-    expect(r.json().detail.failures).toEqual([
-      expect.objectContaining({ index: 2, op: 'set_cell' }),
-    ])
+    expect(r.json().detail.failures).toEqual([expect.objectContaining({ index: 2, op: 'setCell' })])
     expect(r.json().detail.batch).toMatchObject({ total: 3, applied: 2, failed: 1 })
-    // a malformed convert_to_values is pinned too, so best effort can drop just that op
+    // a malformed convertToValues is pinned too, so best effort can drop just that op
     const bad = await apply(
       out,
       [
-        { op: 'set_cell', address: 'E2', value: 'still ok' },
-        { op: 'convert_to_values', range: 'not-a-range' },
+        { op: 'setCell', address: 'E2', value: 'still ok' },
+        { op: 'convertToValues', range: 'not-a-range' },
       ],
       ['--mode', 'best-effort'],
     )
     expect(bad.code).toBe(0)
     expect(bad.json().detail.failures).toEqual([
-      expect.objectContaining({ index: 1, op: 'convert_to_values' }),
+      expect.objectContaining({ index: 1, op: 'convertToValues' }),
     ])
   })
 
@@ -833,7 +822,7 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
       ['North', 1, 5, '=B4*C4'],
     ])
     const pivot = {
-      op: 'add_pivot',
+      op: 'addPivot',
       sourceRange: 'A1:D4',
       targetCell: 'F1',
       rowFields: 'region',
@@ -847,22 +836,20 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     expect(sheet).toMatch(/<c r="G4"[^>]*>\s*<v>35<\/v>/)
     expect((await parts(out)).get('xl/pivotCache/pivotCacheRecords1.xml')).toContain('<n v="10"/>')
 
-    expect((await apply(out, [{ op: 'set_formula', address: 'D3', formula: '=B3/0' }])).code).toBe(
-      0,
-    )
+    expect((await apply(out, [{ op: 'setFormula', address: 'D3', formula: '=B3/0' }])).code).toBe(0)
     const broken = await apply(out, [{ ...pivot, targetCell: 'J1' }])
     expect(broken.code).toBe(1)
     expect(broken.json().message).toContain('source formula(s) D3 evaluate to an error')
   })
 
-  it('convert_to_values freezes formula results and keeps error formulas', async () => {
+  it('convertToValues freezes formula results and keeps error formulas', async () => {
     const dir = tempDir()
     const out = await book(dir, [
       ['a', 'b', 'total'],
       [2, 3, '=A2*B2'],
       [4, 0, '=A3/B3'],
     ])
-    const r = await apply(out, [{ op: 'convert_to_values', range: 'C2:C3' }])
+    const r = await apply(out, [{ op: 'convertToValues', range: 'C2:C3' }])
     expect(r.code).toBe(0)
     expect(r.json().warnings?.[0]?.message).toContain('evaluate to an error')
     const sheet = (await parts(out)).get('xl/worksheets/sheet1.xml')!
@@ -878,8 +865,8 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
       [2, 3, '=A2*B2'],
     ])
     const r2 = await apply(later, [
-      { op: 'convert_to_values', range: 'C2:C2' },
-      { op: 'set_cell', address: 'A2', value: 10 },
+      { op: 'convertToValues', range: 'C2:C2' },
+      { op: 'setCell', address: 'A2', value: 10 },
     ])
     expect(r2.code).toBe(0)
     const read2 = await run(['sheet', 'read', later, '--range', 'A2:C2', '--json'])
@@ -890,8 +877,8 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
       [2, 3, '=A2*B2', '=C2*2'],
     ])
     const r3 = await apply(twice, [
-      { op: 'convert_to_values', range: 'C2:C2' },
-      { op: 'convert_to_values', range: 'D2:D2' },
+      { op: 'convertToValues', range: 'C2:C2' },
+      { op: 'convertToValues', range: 'D2:D2' },
     ])
     expect(r3.code).toBe(0)
     const read3 = await run(['sheet', 'read', twice, '--range', 'C2:D2', '--json'])
@@ -903,17 +890,17 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
       [2, 3, '=A2*B2', '=C2*2'],
     ])
     const r4 = await apply(rewritten, [
-      { op: 'convert_to_values', range: 'C2:C2' },
-      { op: 'set_cell', address: 'C2', value: 100 },
-      { op: 'convert_to_values', range: 'D2:D2' },
+      { op: 'convertToValues', range: 'C2:C2' },
+      { op: 'setCell', address: 'C2', value: 100 },
+      { op: 'convertToValues', range: 'D2:D2' },
     ])
     expect(r4.code).toBe(1)
     expect(r4.json().message).toContain(
-      'ops[2] (convert_to_values): earlier ops in this batch edit cells (sales!C2)',
+      'ops[2] (convertToValues): earlier ops in this batch edit cells (sales!C2)',
     )
   })
 
-  it('convert_to_values refuses cells edited earlier in the same batch', async () => {
+  it('convertToValues refuses cells edited earlier in the same batch', async () => {
     const dir = tempDir()
     const out = await book(dir, [
       ['a', 'b', 'total'],
@@ -921,17 +908,17 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     ])
     // the engine evaluates from the file: a precedent edited in the batch would freeze a stale result
     const precedent = await apply(out, [
-      { op: 'set_cell', address: 'A2', value: 10 },
-      { op: 'convert_to_values', range: 'C2:C2' },
+      { op: 'setCell', address: 'A2', value: 10 },
+      { op: 'convertToValues', range: 'C2:C2' },
     ])
     expect(precedent.code).toBe(1)
     expect(precedent.json().message).toContain(
-      'ops[1] (convert_to_values): earlier ops in this batch edit cells (sales!A2)',
+      'ops[1] (convertToValues): earlier ops in this batch edit cells (sales!A2)',
     )
     // a formula written in the batch is invisible to the engine too
     const written = await apply(out, [
-      { op: 'set_formula', address: 'C3', formula: '=A2+B2' },
-      { op: 'convert_to_values', range: 'C2:C3' },
+      { op: 'setFormula', address: 'C3', formula: '=A2+B2' },
+      { op: 'convertToValues', range: 'C2:C3' },
     ])
     expect(written.code).toBe(1)
     expect(written.json().message).toContain('edit cells (sales!C3)')

@@ -64,9 +64,9 @@ const timeSig = z.tuple([
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
 
 export const OP_SCHEMAS = {
-  set_bar_notes: z
+  setBarNotes: z
     .strictObject({
-      op: z.literal('set_bar_notes'),
+      op: z.literal('setBarNotes'),
       section: sectionRef,
       bar: barNo.describe('1-based bar of the section where the text starts (min 1)'),
       track: trackRef.optional(),
@@ -86,9 +86,9 @@ export const OP_SCHEMAS = {
     .describe(
       "Write whole bars in the file's event grammar, as music_read prints them; | starts the next bar",
     ),
-  set_note: z
+  setNote: z
     .strictObject({
-      op: z.literal('set_note'),
+      op: z.literal('setNote'),
       section: sectionRef,
       bar: barNo,
       note: noteNo,
@@ -110,9 +110,9 @@ export const OP_SCHEMAS = {
         .describe("sound the chord as one voice, as an auto pad's chord does"),
     })
     .describe('Change an event: pitch (null = rest), duration (keeps the bar full), velocity, tie'),
-  insert_note: z
+  insertNote: z
     .strictObject({
-      op: z.literal('insert_note'),
+      op: z.literal('insertNote'),
       section: sectionRef,
       bar: barNo,
       note: noteNo.describe('1-based event of the bar to insert before'),
@@ -122,9 +122,9 @@ export const OP_SCHEMAS = {
       dur,
     })
     .describe('Insert an event before another; later events move right and the overflow is cut'),
-  delete_note: z
+  deleteNote: z
     .strictObject({
-      op: z.literal('delete_note'),
+      op: z.literal('deleteNote'),
       section: sectionRef,
       bar: barNo,
       note: noteNo,
@@ -157,9 +157,9 @@ export const OP_SCHEMAS = {
         .describe('semitones, up (positive) or down'),
     })
     .describe('Move notes by diatonic steps in the key or by semitones (give one of them)'),
-  add_tuplet: z
+  addTuplet: z
     .strictObject({
-      op: z.literal('add_tuplet'),
+      op: z.literal('addTuplet'),
       section: sectionRef,
       bar: barNo,
       note: noteNo,
@@ -177,9 +177,9 @@ export const OP_SCHEMAS = {
     .describe(
       'Split an event into n notes in the time of m: the first keeps the pitch, the others are rests',
     ),
-  remove_tuplet: z
+  removeTuplet: z
     .strictObject({
-      op: z.literal('remove_tuplet'),
+      op: z.literal('removeTuplet'),
       section: sectionRef,
       bar: barNo,
       note: noteNo.describe('1-based event of the bar: any event of the group'),
@@ -187,9 +187,9 @@ export const OP_SCHEMAS = {
       voice: voiceNo.optional(),
     })
     .describe("Turn a tuplet group back into plain events of the group's length"),
-  insert_grace: z
+  insertGrace: z
     .strictObject({
-      op: z.literal('insert_grace'),
+      op: z.literal('insertGrace'),
       section: sectionRef,
       bar: barNo,
       note: noteNo.describe('1-based event of the bar the grace note goes before'),
@@ -200,18 +200,18 @@ export const OP_SCHEMAS = {
       kind: graceSchema.optional().describe('default acciaccatura'),
     })
     .describe('Insert a grace note, which takes no bar time'),
-  delete_voice: z
+  deleteVoice: z
     .strictObject({
-      op: z.literal('delete_voice'),
+      op: z.literal('deleteVoice'),
       section: sectionRef,
       bar: barNo,
       track: trackRef.optional(),
       voice: voiceLiterals(2).optional().describe('default 2'),
     })
     .describe("Remove a voice (2 to 8) of a track's bar"),
-  set_expression: z
+  setExpression: z
     .strictObject({
-      op: z.literal('set_expression'),
+      op: z.literal('setExpression'),
       section: sectionRef,
       bar: barNo,
       note: noteNo,
@@ -275,9 +275,9 @@ export const OP_SCHEMAS = {
       rehearsal: rehearsalSchema.nullable().optional().describe('a rehearsal mark; null removes'),
     })
     .describe("An event's dynamic, hairpin, pedal, articulations and other marks"),
-  set_chord: z
+  setChord: z
     .strictObject({
-      op: z.literal('set_chord'),
+      op: z.literal('setChord'),
       section: sectionRef,
       bar: barNo,
       beat: z.number().int().min(1).optional().describe('1-based beat (default 1)'),
@@ -288,9 +288,9 @@ export const OP_SCHEMAS = {
         .describe('a chord symbol such as "Cmaj7/E"; null removes'),
     })
     .describe('Set or remove the chord symbol at a beat'),
-  set_bar: z
+  setBar: z
     .strictObject({
-      op: z.literal('set_bar'),
+      op: z.literal('setBar'),
       section: sectionRef,
       bar: barNo,
       key: z.string().min(1).max(20).nullable().optional().describe('key change from this bar'),
@@ -352,27 +352,27 @@ export const OP_SCHEMAS = {
     .describe(
       'Changes at a bar start (key, time, tempo, ramp) and repeats; null removes a field. Changes hold to the next one in the section',
     ),
-  add_bar: z
+  addBar: z
     .strictObject({
-      op: z.literal('add_bar'),
+      op: z.literal('addBar'),
       section: sectionRef,
       at: z.number().int().min(1).optional().describe('insert before this bar (default: append)'),
     })
     .describe('Add an empty bar (rests, no chord)'),
-  delete_bar: z
-    .strictObject({ op: z.literal('delete_bar'), section: sectionRef, bar: barNo })
+  deleteBar: z
+    .strictObject({ op: z.literal('deleteBar'), section: sectionRef, bar: barNo })
     .describe('Delete a bar; a section keeps at least one'),
-  duplicate_bar: z
+  duplicateBar: z
     .strictObject({
-      op: z.literal('duplicate_bar'),
+      op: z.literal('duplicateBar'),
       section: sectionRef,
       bar: barNo,
       toBar: barNo.optional().describe('copy bars bar…toBar as one block after toBar'),
     })
     .describe('Copy a bar (or a run of bars) right after itself'),
-  add_section: z
+  addSection: z
     .strictObject({
-      op: z.literal('add_section'),
+      op: z.literal('addSection'),
       name: z.string().min(1).max(80),
       id: z
         .string()
@@ -383,38 +383,38 @@ export const OP_SCHEMAS = {
       inForm: z.boolean().optional().describe('append to the form (default true)'),
     })
     .describe('Add a section of empty bars'),
-  rename_section: z
+  renameSection: z
     .strictObject({
-      op: z.literal('rename_section'),
+      op: z.literal('renameSection'),
       section: sectionRef,
       name: z.string().min(1).max(80),
     })
     .describe('Rename a section'),
-  delete_section: z
-    .strictObject({ op: z.literal('delete_section'), section: sectionRef })
+  deleteSection: z
+    .strictObject({ op: z.literal('deleteSection'), section: sectionRef })
     .describe('Delete a section and its places in the form'),
-  duplicate_section: z
+  duplicateSection: z
     .strictObject({
-      op: z.literal('duplicate_section'),
+      op: z.literal('duplicateSection'),
       section: sectionRef,
       name: z.string().min(1).max(80).optional().describe("the copy's name (default: the same)"),
       inForm: z.boolean().optional().describe('append the copy to the form (default true)'),
     })
     .describe('Copy a section right after itself, with a new id'),
-  set_form: z
-    .strictObject({ op: z.literal('set_form'), form: z.array(sectionRef).min(1).max(MAX_FORM) })
+  setForm: z
+    .strictObject({ op: z.literal('setForm'), form: z.array(sectionRef).min(1).max(MAX_FORM) })
     .describe('The play order: section ids, repeats allowed'),
-  set_global: z
+  setGlobal: z
     .strictObject({
-      op: z.literal('set_global'),
+      op: z.literal('setGlobal'),
       bpm: z.number().min(BPM_RANGE.min).max(BPM_RANGE.max).optional().describe('BPM'),
       key: z.string().max(20).optional().describe('"D major", "B minor"'),
       timeSig: timeSig.optional(),
     })
     .describe('Tempo, key or time signature (bars are re-filled to the new length)'),
-  set_track_instrument: z
+  setTrackInstrument: z
     .strictObject({
-      op: z.literal('set_track_instrument'),
+      op: z.literal('setTrackInstrument'),
       track: z.string().min(1),
       preset: z
         .enum(PRESET_NAMES as [string, ...string[]])
@@ -431,9 +431,9 @@ export const OP_SCHEMAS = {
         .describe('parameter name to value; out of range is rejected with valid_range'),
     })
     .describe('Instrument preset and its parameters'),
-  set_track_mix: z
+  setTrackMix: z
     .strictObject({
-      op: z.literal('set_track_mix'),
+      op: z.literal('setTrackMix'),
       track: z.string().min(1),
       gainDb: z
         .number()
@@ -457,11 +457,11 @@ export const OP_SCHEMAS = {
       solo: z.boolean().optional(),
     })
     .describe(
-      'Level, pan, reverb send, mute, solo of the whole song, in every section; for one section only use set_section_mix',
+      'Level, pan, reverb send, mute, solo of the whole song, in every section; for one section only use setSectionMix',
     ),
-  set_section_mix: z
+  setSectionMix: z
     .strictObject({
-      op: z.literal('set_section_mix'),
+      op: z.literal('setSectionMix'),
       section: sectionRef,
       track: z
         .string()
@@ -485,9 +485,9 @@ export const OP_SCHEMAS = {
     .describe(
       "A track's level and mute in one section only (mute the drums in the intro); cutTails makes a clean silent gap",
     ),
-  set_track_pattern: z
+  setTrackPattern: z
     .strictObject({
-      op: z.literal('set_track_pattern'),
+      op: z.literal('setTrackPattern'),
       track: z.string().min(1),
       pattern: z
         .union([patternSchema, z.null(), z.literal('inherit')])
@@ -496,9 +496,9 @@ export const OP_SCHEMAS = {
       bar: barNo.optional().describe('override for this bar of the section'),
     })
     .describe("An auto track's pattern: its default, or a section or bar override"),
-  set_master: z
+  setMaster: z
     .strictObject({
-      op: z.literal('set_master'),
+      op: z.literal('setMaster'),
       driveDb: z
         .number()
         .min(MASTER_RANGES.driveDb.min)
@@ -543,16 +543,16 @@ export const OP_SCHEMAS = {
         .optional(),
     })
     .describe('Master reverb, drive, gain, soft-clip limiter and gentle compression'),
-  set_meta: z
+  setMeta: z
     .strictObject({
-      op: z.literal('set_meta'),
+      op: z.literal('setMeta'),
       title: z.string().max(200).optional(),
       composer: z.string().max(200).optional(),
     })
     .describe('Title and composer'),
-  add_track: z
+  addTrack: z
     .strictObject({
-      op: z.literal('add_track'),
+      op: z.literal('addTrack'),
       kind: z.enum(['notes', 'auto']).optional().describe('default notes'),
       role: z
         .enum(TRACK_ROLES)
@@ -579,33 +579,33 @@ export const OP_SCHEMAS = {
         .describe('1-based place in the track list (default: last)'),
     })
     .describe('Add a notes track, or an auto track that plays from the chord symbols'),
-  delete_track: z
-    .strictObject({ op: z.literal('delete_track'), track: z.string().min(1) })
+  deleteTrack: z
+    .strictObject({ op: z.literal('deleteTrack'), track: z.string().min(1) })
     .describe('Delete a track with its notes and pattern overrides; a score keeps one track'),
-  duplicate_track: z
+  duplicateTrack: z
     .strictObject({
-      op: z.literal('duplicate_track'),
+      op: z.literal('duplicateTrack'),
       track: z.string().min(1),
       name: z.string().min(1).max(80).optional().describe("the copy's name (default: the same)"),
     })
     .describe('Copy a track right after itself: notes, pattern overrides, instrument and mix'),
-  move_track: z
+  moveTrack: z
     .strictObject({
-      op: z.literal('move_track'),
+      op: z.literal('moveTrack'),
       track: z.string().min(1),
       to: z.number().int().min(1).describe('1-based place in the track list'),
     })
     .describe('Move a track to another place in the track list'),
-  set_track_name: z
+  setTrackName: z
     .strictObject({
-      op: z.literal('set_track_name'),
+      op: z.literal('setTrackName'),
       track: z.string().min(1),
       name: z.string().trim().min(1).max(80).describe('trimmed; stored and exported as given'),
     })
     .describe('Rename a track; its id, notes and sound stay'),
-  set_track_clef: z
+  setTrackClef: z
     .strictObject({
-      op: z.literal('set_track_clef'),
+      op: z.literal('setTrackClef'),
       track: z.string().min(1),
       clef: z
         .enum(TRACK_CLEFS)
@@ -613,14 +613,14 @@ export const OP_SCHEMAS = {
         .describe('null: chosen from the notes or the instrument again'),
     })
     .describe("A notes track's clef; it moves no note (a drum voice keeps the percussion staff)"),
-  freeze_track: z
-    .strictObject({ op: z.literal('freeze_track'), track: z.string().min(1) })
+  freezeTrack: z
+    .strictObject({ op: z.literal('freezeTrack'), track: z.string().min(1) })
     .describe(
       'Turn an auto track into a notes track holding exactly the notes it played, so it sounds the same and can be edited',
     ),
-  move_notes: z
+  moveNotes: z
     .strictObject({
-      op: z.literal('move_notes'),
+      op: z.literal('moveNotes'),
       section: sectionRef,
       notes: z
         .array(
@@ -652,9 +652,9 @@ export const OP_SCHEMAS = {
         .describe('move the onset of one note in its bar (192 a whole; on the 64th grid)'),
     })
     .describe('Move selected notes by steps or semitones, and one note in time inside its bar'),
-  delete_notes: z
+  deleteNotes: z
     .strictObject({
-      op: z.literal('delete_notes'),
+      op: z.literal('deleteNotes'),
       section: sectionRef,
       bar: barNo,
       note: noteNo.optional().describe('first event of the first bar (default 1)'),
@@ -664,9 +664,9 @@ export const OP_SCHEMAS = {
       voice: voiceNo.optional(),
     })
     .describe('Turn a range of one voice into rests (grace notes are removed); cut = copy + this'),
-  clear_bars: z
+  clearBars: z
     .strictObject({
-      op: z.literal('clear_bars'),
+      op: z.literal('clearBars'),
       section: sectionRef,
       bar: barNo,
       toBar: barNo.optional().describe('last bar (default: bar)'),
@@ -702,13 +702,13 @@ export const OP_SCHEMAS = {
           'overwrite (default) writes over what is there; insert pushes it right (notes) or adds bars',
         ),
       clip: pasteClipSchema.describe(
-        'the clipboard payload {format: "gladmusic-clip", version: 1, kind, …}; pitches may be note names ("F#5") and durations "4", "8." as in set_note',
+        'the clipboard payload {format: "gladmusic-clip", version: 1, kind, …}; pitches may be note names ("F#5") and durations "4", "8." as in setNote',
       ),
     })
     .describe('Paste a clipboard payload: notes into one voice, or whole bars into tracks'),
-  set_lyric: z
+  setLyric: z
     .strictObject({
-      op: z.literal('set_lyric'),
+      op: z.literal('setLyric'),
       section: sectionRef,
       bar: barNo,
       note: noteNo,
@@ -723,9 +723,9 @@ export const OP_SCHEMAS = {
       extend: z.boolean().optional().describe('a melisma line over the following notes'),
     })
     .describe("Set or remove one note's syllable of a verse"),
-  set_lyrics: z
+  setLyrics: z
     .strictObject({
-      op: z.literal('set_lyrics'),
+      op: z.literal('setLyrics'),
       section: sectionRef,
       bar: barNo,
       note: noteNo.optional().describe('the first note (default 1)'),
@@ -751,9 +751,9 @@ export const OP_SCHEMAS = {
       voice: voiceNo.optional(),
     })
     .describe("Replace the bars' chord symbols with chords suggested from the melody (rule-based)"),
-  transpose_piece: z
+  transposePiece: z
     .strictObject({
-      op: z.literal('transpose_piece'),
+      op: z.literal('transposePiece'),
       semitones: z.number().int().min(-24).max(24).describe('semitones, up (positive) or down'),
     })
     .describe(

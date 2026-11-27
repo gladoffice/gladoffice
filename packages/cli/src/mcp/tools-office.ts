@@ -332,7 +332,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         kind: OPS_JSON,
         typed: 'cells',
         description:
-          'JSON array of { "cell": "B2", "sheet"?, "value"? | "formula"?, "style"? }; style takes the format fields of the format_range op',
+          'JSON array of { "cell": "B2", "sheet"?, "value"? | "formula"?, "style"? }; style takes the format fields of the formatRange op',
       },
       {
         key: 'ops',

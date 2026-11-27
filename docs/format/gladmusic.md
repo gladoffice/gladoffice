@@ -30,7 +30,7 @@ This page describes the file for someone who writes a reader or a writer.
 
 The strings in it (event strings, bar strings, pattern strings, below) are also the
 notation GladOffice's AI tools read and write: `gladoffice music read` and MCP
-`music_read` print them, and the `set_bar_notes` operation takes them. One notation
+`music_read` print them, and the `setBarNotes` operation takes them. One notation
 everywhere.
 
 ## A minimal file

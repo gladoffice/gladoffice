@@ -485,7 +485,7 @@ read is read by fflate`.
     CLI says so on stderr. Where a writer's own model holds only PNG, JPEG and GIF, the
     picture is converted as it comes in, with the same decoder: Docs Insert image, paste
     and drop (`insertImageFromDataUrl`), the Code editor's Word export of Markdown, and the
-    CLI's picture sources for Word, Excel and slide specs (`readImageSource`, `add_image`,
+    CLI's picture sources for Word, Excel and slide specs (`readImageSource`, `addImage`,
     Markdown images). PDF exports already embed only JPEG page pictures and decoded
     bitmaps (Docs, Design, Sheets, the PDF editor's Insert image); exported websites
     keep WebP, which every browser shows. Acceptance

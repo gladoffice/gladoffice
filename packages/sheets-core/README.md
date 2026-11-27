@@ -10,10 +10,14 @@ here rather than in the upstream engine `packages/xlsx-gateway`, which it builds
 
 ## API
 
+`@gladoffice/sheets-core/op-catalog` defines Sheets op names and their aliases for the CLI
+and the in-app agent. `toEngineSheetOp` maps a public op to the workbook DSL for validation
+and execution.
+
 `@gladoffice/sheets-core/cf-scale-rules` ([sheets-agent.md](../../docs/spec/sheets-agent.md),
 Icon sets and thresholds):
 
-- `cfScaleRule(rule)`: an `add_conditional_format` color scale, data bar or icon set as the
+- `cfScaleRule(rule)`: an `addConditionalFormat` color scale, data bar or icon set as the
   conditional-format rule model the editor installs and `xlsx-cf.ts` saves; thresholds default
   as Excel's dialog sets them.
 - `iconSetConfigs(iconType, ascending, reverse)`: the editor's best-first icon chain from a

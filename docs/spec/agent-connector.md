@@ -475,6 +475,8 @@ decision 1, 2026-11-19; the review's proposal, accepted):
 ## Op names and compatibility
 
 The op names and fields an agent writes in `*_apply` are part of the public API from Alpha.
+Canonical op names use camelCase, with the existing `pdf_`-prefixed PDF names as the
+exception. The former Music and Sheets snake_case op names remain aliases at API version 1.
 They change only by adding: a new name for an op or a field is an alias the old name keeps
 working beside, read the same way by the CLI, the MCP server, the in-app agent and
 `live_tab_execute` (one `normalizeOps`, [agent-editors.md](agent-editors.md#op-aliases-and-unknown-fields-every-_apply)).
@@ -513,7 +515,8 @@ field's description names); `errors`, each code with its exit code; `warning_cod
   required and an op that comes to need the app are **breaking**, and need `api` above the
   release's (`--released`, by default the base) and a new "Breaking" line in the
   CHANGELOG's Unreleased section; anything new that nothing has to send is **additive** and
-  needs an "Added" line; a name moved to `aliases` or `field_aliases`, annotations, the
+  needs an "Added" line, including a new canonical op name. Moving the old name to
+  `aliases` or `field_aliases`, annotations, the
   derived sections and a changed `usage` or `description` text (help that names a new option;
   coordinator decision, 2026-11-25) need nothing. It exits 1 with the reasons. `test:affected` runs it when
   the CLI, the op catalogues, the alias layer, the bridge protocol or the app control's

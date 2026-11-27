@@ -278,8 +278,8 @@ function headerOps(table: TableInput): Record<string, unknown>[] {
   if (table.rows.length < 1 || width < 1) return []
   const range = `A1:${columnLabel(width - 1)}${Math.max(table.rows.length, 2)}`
   return [
-    { op: 'set_freeze', sheet: table.name, rows: 1, columns: 0 },
-    { op: 'set_filter', sheet: table.name, range },
+    { op: 'setFreeze', sheet: table.name, rows: 1, columns: 0 },
+    { op: 'setFilter', sheet: table.name, range },
   ]
 }
 

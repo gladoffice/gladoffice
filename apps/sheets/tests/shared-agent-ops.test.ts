@@ -25,7 +25,7 @@ const run = (operations: Record<string, unknown>[], summary = 'Edit') => ({ summ
 const journalCell = (f: ReturnType<typeof workbookFixture>, sheetId: string, key: string) =>
   f.state.editJournal.cells.get(sheetId)?.get(key)
 
-describe('Paste Special through copy_range', () => {
+describe('Paste Special through copyRange', () => {
   /** B1:C2 = [1, =B1*10] / ['x', bold 5]; the target E1:F2 holds italic 'old'. */
   function pasteFixture() {
     const f = fixture()
@@ -56,7 +56,7 @@ describe('Paste Special through copy_range', () => {
       await f.execute(
         run([
           {
-            op: 'copy_range',
+            op: 'copyRange',
             sheetId: 'data',
             source: 'B1:C2',
             target: 'E1',
@@ -79,11 +79,11 @@ describe('Paste Special through copy_range', () => {
     expect(sheet.getRange('F1').getValue()).toBe('old')
   })
 
-  it('convert_to_values waits for a formula result the engine has not computed yet', async () => {
+  it('convertToValues waits for a formula result the engine has not computed yet', async () => {
     const { f, sheet } = pasteFixture()
     expect(sheet.getRange('C1').getCellDatas()[0]?.[0]?.v ?? null).toBeNull()
     await f.begin()
-    value(await f.execute(run([{ op: 'convert_to_values', sheetId: 'data', range: 'C1' }])))
+    value(await f.execute(run([{ op: 'convertToValues', sheetId: 'data', range: 'C1' }])))
     expect(sheet.getRange('C1').getFormula()).toBe('')
     expect(sheet.getRange('C1').getValue()).toBe(10)
   })
@@ -95,7 +95,7 @@ describe('Paste Special through copy_range', () => {
       await f.execute(
         run([
           {
-            op: 'copy_range',
+            op: 'copyRange',
             sheetId: 'data',
             source: 'B1:C2',
             target: 'E1',
@@ -116,7 +116,7 @@ describe('Paste Special through copy_range', () => {
       await f.execute(
         run([
           {
-            op: 'copy_range',
+            op: 'copyRange',
             sheetId: 'data',
             source: 'B1:C2',
             target: 'E1:F2',
@@ -142,9 +142,7 @@ describe('Paste Special through copy_range', () => {
     await f.begin()
     value(
       await f.execute(
-        run([
-          { op: 'copy_range', sheetId: 'data', source: 'B1:C2', target: 'H1', transpose: true },
-        ]),
+        run([{ op: 'copyRange', sheetId: 'data', source: 'B1:C2', target: 'H1', transpose: true }]),
       ),
     )
     expect(sheet.getRange('H1').getValue()).toBe(1)
@@ -162,7 +160,7 @@ describe('Paste Special through copy_range', () => {
       await f.execute(
         run([
           {
-            op: 'copy_range',
+            op: 'copyRange',
             sheetId: 'data',
             source: 'B1:C3',
             target: 'H1:I3',
@@ -176,7 +174,7 @@ describe('Paste Special through copy_range', () => {
   })
 })
 
-describe('remove_duplicates', () => {
+describe('removeDuplicates', () => {
   function dataFixture(full = true) {
     const f = fixture(full)
     const sheet = f.workbook.getSheetBySheetId('data')!
@@ -195,7 +193,7 @@ describe('remove_duplicates', () => {
     await f.begin()
     const result = value(
       await f.execute(
-        run([{ op: 'remove_duplicates', sheetId: 'data', range: 'A1:C5', hasHeader: true }]),
+        run([{ op: 'removeDuplicates', sheetId: 'data', range: 'A1:C5', hasHeader: true }]),
       ),
     )
     expect(result.isError).not.toBe(true)
@@ -219,7 +217,7 @@ describe('remove_duplicates', () => {
       await f.execute(
         run([
           {
-            op: 'remove_duplicates',
+            op: 'removeDuplicates',
             sheetId: 'data',
             range: 'A1:C5',
             hasHeader: true,
@@ -236,7 +234,7 @@ describe('remove_duplicates', () => {
     const { f, sheet } = dataFixture(false)
     await f.begin()
     const result = value(
-      await f.execute(run([{ op: 'remove_duplicates', sheetId: 'data', range: 'A1:C5' }])),
+      await f.execute(run([{ op: 'removeDuplicates', sheetId: 'data', range: 'A1:C5' }])),
     )
     expect(result.isError).toBe(true)
     expect(result.output).toContain('whole workbook loaded')
@@ -244,7 +242,7 @@ describe('remove_duplicates', () => {
   })
 })
 
-describe('text_to_columns', () => {
+describe('textToColumns', () => {
   it('splits one column at the delimiter through the ribbon command', async () => {
     const f = fixture()
     const sheet = f.workbook.getSheetBySheetId('total')!
@@ -252,7 +250,7 @@ describe('text_to_columns', () => {
     await f.begin()
     const result = value(
       await f.execute(
-        run([{ op: 'text_to_columns', sheetId: 'total', range: 'B2:B4', delimiter: 'comma' }]),
+        run([{ op: 'textToColumns', sheetId: 'total', range: 'B2:B4', delimiter: 'comma' }]),
       ),
     )
     expect(result.isError).not.toBe(true)
@@ -275,7 +273,7 @@ describe('text_to_columns', () => {
       await f.execute(
         run([
           {
-            op: 'text_to_columns',
+            op: 'textToColumns',
             sheetId: 'data',
             range: 'B1:B1',
             delimiter: 'custom',
@@ -292,7 +290,7 @@ describe('text_to_columns', () => {
     await f.begin()
     const result = value(
       await f.execute(
-        run([{ op: 'text_to_columns', sheetId: 'data', range: 'A1:B3', delimiter: 'comma' }]),
+        run([{ op: 'textToColumns', sheetId: 'data', range: 'A1:B3', delimiter: 'comma' }]),
       ),
     )
     expect(result.isError).toBe(true)
@@ -300,7 +298,7 @@ describe('text_to_columns', () => {
   })
 })
 
-describe('insert_cells and delete_cells', () => {
+describe('insertCells and deleteCells', () => {
   /** As in the App: a range shift journals the moved cells like a drag-move. */
   const journalMoves =
     (f: { current?: ReturnType<typeof workbookFixture> }) => (commands: ICommandService) =>
@@ -328,12 +326,12 @@ describe('insert_cells and delete_cells', () => {
     return { f, sheet }
   }
 
-  it('insert_cells shifts the neighbours right on the op sheet', async () => {
+  it('insertCells shifts the neighbours right on the op sheet', async () => {
     const { f, sheet } = shiftFixture()
     await f.begin()
     const result = value(
       await f.execute(
-        run([{ op: 'insert_cells', sheetId: 'total', range: 'B2:B2', shift: 'right' }]),
+        run([{ op: 'insertCells', sheetId: 'total', range: 'B2:B2', shift: 'right' }]),
       ),
     )
     expect(result.isError).not.toBe(true)
@@ -346,12 +344,10 @@ describe('insert_cells and delete_cells', () => {
     expect(sheet.getRange('A2:C2').getValues()).toEqual([['a', 'b', 'c']])
   })
 
-  it('delete_cells shifts the cells below up', async () => {
+  it('deleteCells shifts the cells below up', async () => {
     const { f, sheet } = shiftFixture()
     await f.begin()
-    value(
-      await f.execute(run([{ op: 'delete_cells', sheetId: 'total', range: 'B2', shift: 'up' }])),
-    )
+    value(await f.execute(run([{ op: 'deleteCells', sheetId: 'total', range: 'B2', shift: 'up' }])))
     expect(sheet.getRange('B2').getValue()).toBe('e')
     expect(sheet.getRange('B3').getValue()).toBeFalsy()
     expect(sheet.getRange('A3').getValue()).toBe('d')
@@ -364,8 +360,8 @@ describe('insert_cells and delete_cells', () => {
     const result = value(
       await f.execute(
         run([
-          { op: 'insert_cells', sheetId: 'total', range: 'B2', shift: 'down' },
-          { op: 'set_cell', sheetId: 'total', address: 'B2', value: 1 },
+          { op: 'insertCells', sheetId: 'total', range: 'B2', shift: 'down' },
+          { op: 'setCell', sheetId: 'total', address: 'B2', value: 1 },
         ]),
       ),
     )
@@ -374,12 +370,12 @@ describe('insert_cells and delete_cells', () => {
   })
 })
 
-describe('group_rows, group_cols and subtotal', () => {
+describe('groupRows, groupCols and subtotal', () => {
   it('groups rows into the outline the save writes, and undoes with the run', async () => {
     const f = fixture()
     await f.begin()
     const result = value(
-      await f.execute(run([{ op: 'group_rows', sheetId: 'data', row: 2, count: 3 }])),
+      await f.execute(run([{ op: 'groupRows', sheetId: 'data', row: 2, count: 3 }])),
     )
     expect(result.isError).not.toBe(true)
     expect(f.state.editJournal.structuralOps.get('data')).toEqual([
@@ -399,8 +395,8 @@ describe('group_rows, group_cols and subtotal', () => {
     value(
       await f.execute(
         run([
-          { op: 'group_cols', sheetId: 'data', column: 'B', count: 2 },
-          { op: 'group_cols', sheetId: 'data', column: 'B', count: 2, action: 'hide_detail' },
+          { op: 'groupCols', sheetId: 'data', column: 'B', count: 2 },
+          { op: 'groupCols', sheetId: 'data', column: 'B', count: 2, action: 'hide_detail' },
         ]),
       ),
     )
@@ -414,7 +410,7 @@ describe('group_rows, group_cols and subtotal', () => {
     await f.begin()
     const result = value(
       await f.execute(
-        run([{ op: 'group_rows', sheetId: 'data', row: 2, count: 2, action: 'ungroup' }]),
+        run([{ op: 'groupRows', sheetId: 'data', row: 2, count: 2, action: 'ungroup' }]),
       ),
     )
     expect(result.isError).toBe(true)
@@ -461,16 +457,16 @@ describe('group_rows, group_cols and subtotal', () => {
   })
 })
 
-describe('protect_workbook and set_allow_edit_ranges', () => {
-  it('protect_workbook records the structure lock for the save and undoes with the run', async () => {
+describe('protectWorkbook and setAllowEditRanges', () => {
+  it('protectWorkbook records the structure lock for the save and undoes with the run', async () => {
     const f = fixture()
     await f.begin()
-    const result = value(await f.execute(run([{ op: 'protect_workbook', protected: true }])))
+    const result = value(await f.execute(run([{ op: 'protectWorkbook', protected: true }])))
     expect(result.isError).not.toBe(true)
     expect(result.mutated).toBe(true)
     expect(f.state.editJournal.workbookProtection.desired).toBe(true)
     // the lock then refuses sheet lifecycle ops, as the ribbon's does
-    const refused = value(await f.execute(run([{ op: 'add_sheet', name: 'Extra' }])))
+    const refused = value(await f.execute(run([{ op: 'addSheet', name: 'Extra' }])))
     expect(refused.isError).toBe(true)
     await f.end()
     expect(await f.undo()).toBe('undone')
@@ -484,12 +480,12 @@ describe('protect_workbook and set_allow_edit_ranges', () => {
       hasPassword: true,
     }
     await f.begin()
-    const result = value(await f.execute(run([{ op: 'protect_workbook', protected: false }])))
+    const result = value(await f.execute(run([{ op: 'protectWorkbook', protected: false }])))
     expect(result.isError).toBe(true)
     expect(result.output).toContain('password')
   })
 
-  it('set_allow_edit_ranges replaces the sheet ranges the save writes', async () => {
+  it('setAllowEditRanges replaces the sheet ranges the save writes', async () => {
     const f = fixture()
     f.state.sheetProtectedRanges.set('data', [{ name: 'Old', sqref: 'A1', hasPassword: false }])
     await f.begin()
@@ -497,7 +493,7 @@ describe('protect_workbook and set_allow_edit_ranges', () => {
       await f.execute(
         run([
           {
-            op: 'set_allow_edit_ranges',
+            op: 'setAllowEditRanges',
             sheetId: 'data',
             ranges: [{ name: 'Inputs', range: 'B2:C9' }],
           },
@@ -517,7 +513,7 @@ describe('protect_workbook and set_allow_edit_ranges', () => {
   })
 })
 
-describe('add_image from run attachments', () => {
+describe('addImage from run attachments', () => {
   const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0])
   function imageFixture() {
     // the picture's natural size, as the browser measures it
@@ -550,7 +546,7 @@ describe('add_image from run attachments', () => {
     await f.begin('run', ['att-logo'])
     const result = value(
       await f.execute(
-        run([{ op: 'add_image', sheetId: 'data', path: 'attachment:0', anchorCell: 'B2' }]),
+        run([{ op: 'addImage', sheetId: 'data', path: 'attachment:0', anchorCell: 'B2' }]),
       ),
     )
     expect(result.isError).not.toBe(true)
@@ -577,21 +573,21 @@ describe('add_image from run attachments', () => {
     await f.begin('run', ['att-notes'])
     for (const path of ['~/logo.png', 'https://example.com/a.png']) {
       const refused = value(
-        await f.execute(run([{ op: 'add_image', sheetId: 'data', path, anchorCell: 'B2' }])),
+        await f.execute(run([{ op: 'addImage', sheetId: 'data', path, anchorCell: 'B2' }])),
       )
       expect(refused.isError).toBe(true)
       expect(refused.output).toContain('attachment:<index>')
     }
     const notPicture = value(
       await f.execute(
-        run([{ op: 'add_image', sheetId: 'data', path: 'attachment:0', anchorCell: 'B2' }]),
+        run([{ op: 'addImage', sheetId: 'data', path: 'attachment:0', anchorCell: 'B2' }]),
       ),
     )
     expect(notPicture.isError).toBe(true)
     expect(notPicture.output).toContain('not a PNG, JPEG or GIF')
     const missing = value(
       await f.execute(
-        run([{ op: 'add_image', sheetId: 'data', path: 'attachment:3', anchorCell: 'B2' }]),
+        run([{ op: 'addImage', sheetId: 'data', path: 'attachment:3', anchorCell: 'B2' }]),
       ),
     )
     expect(missing.output).toContain('no attachment 3')
@@ -599,14 +595,14 @@ describe('add_image from run attachments', () => {
   })
 })
 
-describe('apply_cell_style', () => {
+describe('applyCellStyle', () => {
   it('applies the gallery style as the ribbon does and undoes with the run', async () => {
     const f = fixture()
     const sheet = f.workbook.getSheetBySheetId('data')!
     await f.begin()
     const result = value(
       await f.execute(
-        run([{ op: 'apply_cell_style', sheetId: 'data', range: 'B2:C3', style: 'output' }]),
+        run([{ op: 'applyCellStyle', sheetId: 'data', range: 'B2:C3', style: 'output' }]),
       ),
     )
     expect(result.isError).not.toBe(true)
@@ -624,7 +620,7 @@ describe('apply_cell_style', () => {
     await f.begin()
     const result = value(
       await f.execute(
-        run([{ op: 'apply_cell_style', sheetId: 'data', range: 'B2', style: 'fancy' }]),
+        run([{ op: 'applyCellStyle', sheetId: 'data', range: 'B2', style: 'fancy' }]),
       ),
     )
     expect(result.isError).toBe(true)
@@ -632,13 +628,13 @@ describe('apply_cell_style', () => {
   })
 })
 
-describe('set_tab_color', () => {
+describe('setTabColor', () => {
   it('colors the tab, records it for the save and undoes with the run', async () => {
     const f = fixture()
     const sheet = f.workbook.getSheetBySheetId('total')!
     await f.begin()
     const result = value(
-      await f.execute(run([{ op: 'set_tab_color', sheetId: 'total', color: '#FF0000' }])),
+      await f.execute(run([{ op: 'setTabColor', sheetId: 'total', color: '#FF0000' }])),
     )
     expect(result.isError).not.toBe(true)
     expect(sheet.getTabColor()).toBe('#FF0000')
@@ -652,7 +648,7 @@ describe('set_tab_color', () => {
   })
 })
 
-describe('set_theme', () => {
+describe('setTheme', () => {
   function themedFixture() {
     const f = fixture()
     const file = f.state.file as unknown as {
@@ -670,7 +666,7 @@ describe('set_theme', () => {
     const { f, file } = themedFixture()
     const ember = COLOR_SCHEMES.find((entry) => entry.id === 'ember')!
     await f.begin()
-    const result = value(await f.execute(run([{ op: 'set_theme', theme: 'ember' }])))
+    const result = value(await f.execute(run([{ op: 'setTheme', theme: 'ember' }])))
     expect(result.isError).not.toBe(true)
     expect(f.state.editJournal.theme.colors).toEqual({ name: ember.name, values: ember.values })
     expect(f.state.editJournal.theme.fonts?.major).toBe('Trebuchet MS')
@@ -685,18 +681,18 @@ describe('set_theme', () => {
   it('names the available schemes for an unknown one, and needs a theme part', async () => {
     const { f, file } = themedFixture()
     await f.begin()
-    const unknown = value(await f.execute(run([{ op: 'set_theme', colors: 'neon' }])))
+    const unknown = value(await f.execute(run([{ op: 'setTheme', colors: 'neon' }])))
     expect(unknown.isError).toBe(true)
     expect(unknown.output).toContain('unknown colors "neon"')
     expect(unknown.output).toContain('ember')
     delete file.themeColors
-    const noTheme = value(await f.execute(run([{ op: 'set_theme', fonts: 'georgia' }])))
+    const noTheme = value(await f.execute(run([{ op: 'setTheme', fonts: 'georgia' }])))
     expect(noTheme.isError).toBe(true)
     expect(noTheme.output).toContain('no theme part')
   })
 })
 
-describe('set_calculation_mode, calculate and goal_seek', () => {
+describe('setCalculationMode, calculate and goalSeek', () => {
   /** The fixture's facade stub plus the formula facade the calculation commands use. */
   const calcFixture = () => {
     const f = fixture()
@@ -710,7 +706,7 @@ describe('set_calculation_mode, calculate and goal_seek', () => {
     const total = f.workbook.getSheetBySheetId('total')!
     await vi.waitFor(() => expect(total.getRange('A1').getValue()).toBe(4))
     await f.begin()
-    value(await f.execute(run([{ op: 'set_calculation_mode', mode: 'manual' }])))
+    value(await f.execute(run([{ op: 'setCalculationMode', mode: 'manual' }])))
     expect(isManualCalculation(f.runtime)).toBe(true)
     data.getRange('A1').setValue(5)
     await new Promise((resolve) => setTimeout(resolve, 400))
@@ -724,7 +720,7 @@ describe('set_calculation_mode, calculate and goal_seek', () => {
     expect(isManualCalculation(f.runtime)).toBe(false)
   })
 
-  it('goal_seek solves the input cell through the dialog solver and undoes with the run', async () => {
+  it('goalSeek solves the input cell through the dialog solver and undoes with the run', async () => {
     const f = calcFixture()
     const sheet = f.workbook.getSheetBySheetId('total')!
     sheet.getRange('B1:B2').setValues([[{ v: 1 }], [{ f: '=B1*2+1' }]])
@@ -732,11 +728,11 @@ describe('set_calculation_mode, calculate and goal_seek', () => {
     await f.begin()
     const result = value(
       await f.execute(
-        run([{ op: 'goal_seek', sheetId: 'total', setCell: 'B2', toValue: 11, byCell: 'B1' }]),
+        run([{ op: 'goalSeek', sheetId: 'total', setCell: 'B2', toValue: 11, byCell: 'B1' }]),
       ),
     )
     expect(result.isError).not.toBe(true)
-    expect(result.output).toContain('goal_seek: B2 = 11')
+    expect(result.output).toContain('goalSeek: B2 = 11')
     expect(sheet.getRange('B1').getValue()).toBeCloseTo(5)
     expect(journalCell(f, 'total', '0:1')?.value).toBeCloseTo(5)
     await f.end()
@@ -744,12 +740,12 @@ describe('set_calculation_mode, calculate and goal_seek', () => {
     expect(sheet.getRange('B1').getValue()).toBe(1)
   })
 
-  it('goal_seek needs a formula in setCell', async () => {
+  it('goalSeek needs a formula in setCell', async () => {
     const f = fixture()
     await f.begin()
     const result = value(
       await f.execute(
-        run([{ op: 'goal_seek', sheetId: 'data', setCell: 'C1', toValue: 1, byCell: 'D1' }]),
+        run([{ op: 'goalSeek', sheetId: 'data', setCell: 'C1', toValue: 1, byCell: 'D1' }]),
       ),
     )
     expect(result.isError).toBe(true)
@@ -757,7 +753,7 @@ describe('set_calculation_mode, calculate and goal_seek', () => {
   })
 })
 
-describe('edit_pivot', () => {
+describe('editPivot', () => {
   const PIVOT = 'xl/pivotTables/pivotTable1.xml'
   const CACHE = 'xl/pivotCache/pivotCacheDefinition1.xml'
   /** Data!A1:C5 (Region, Rep, Sales) with a file pivot of sum Sales by Region at Total!D1:E4. */
@@ -814,7 +810,7 @@ describe('edit_pivot', () => {
       await f.execute(
         run([
           {
-            op: 'edit_pivot',
+            op: 'editPivot',
             sheetId: 'total',
             cell: 'E2',
             rowFields: ['Rep'],
@@ -850,7 +846,7 @@ describe('edit_pivot', () => {
       await f.execute(
         run([
           {
-            op: 'edit_pivot',
+            op: 'editPivot',
             sheetId: 'total',
             cell: 'H9',
             rowFields: ['Rep'],
@@ -864,7 +860,7 @@ describe('edit_pivot', () => {
       await f.execute(
         run([
           {
-            op: 'edit_pivot',
+            op: 'editPivot',
             sheetId: 'total',
             cell: 'D1',
             rowFields: ['Rep'],

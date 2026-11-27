@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Applying range edits, paste, lyrics, harmonize and transpose_piece (../ops.ts).
+// Applying range edits, paste, lyrics, harmonize and transposePiece (../ops.ts).
 import { OpError } from '@gladoffice/platform/op-catalog'
 import {
   durationTicks,
@@ -39,19 +39,19 @@ export function applyEditOp(
     MusicOp,
     {
       op:
-        | 'move_notes'
-        | 'delete_notes'
-        | 'clear_bars'
+        | 'moveNotes'
+        | 'deleteNotes'
+        | 'clearBars'
         | 'paste'
-        | 'set_lyric'
-        | 'set_lyrics'
+        | 'setLyric'
+        | 'setLyrics'
         | 'harmonize'
-        | 'transpose_piece'
+        | 'transposePiece'
     }
   >,
 ): string {
   switch (op.op) {
-    case 'move_notes': {
+    case 'moveNotes': {
       const pitchMove = op.steps !== undefined || op.semitones !== undefined
       if (!pitchMove && op.ticks === undefined)
         throw rejected('give steps, semitones or ticks', op.op)
@@ -142,7 +142,7 @@ export function applyEditOp(
       ].filter(Boolean)
       return `${section.name}: ${moved} notes moved ${by.join(', ')}`
     }
-    case 'delete_notes': {
+    case 'deleteNotes': {
       const section = findSection(doc, op.section)
       const track = findTrack(doc, op.track, 'notes')
       const first = op.bar
@@ -169,7 +169,7 @@ export function applyEditOp(
       }
       return `${section.name}: ${count} notes deleted`
     }
-    case 'clear_bars': {
+    case 'clearBars': {
       const section = findSection(doc, op.section)
       const first = op.bar
       const last = op.toBar ?? first
@@ -191,7 +191,7 @@ export function applyEditOp(
         if (error instanceof OpError) throw error
         throw rejected((error as Error).message, op.op)
       }
-    case 'set_lyric': {
+    case 'setLyric': {
       const section = findSection(doc, op.section)
       const track = findTrack(doc, op.track, 'notes')
       const list = voiceList(doc, section, op.bar, track, op.voice)
@@ -215,7 +215,7 @@ export function applyEditOp(
       list.save()
       return `${section.name} bar ${op.bar} note ${op.note}: verse ${verse} ${op.text === null ? 'removed' : `"${op.text}"`}`
     }
-    case 'set_lyrics': {
+    case 'setLyrics': {
       const section = findSection(doc, op.section)
       const track = findTrack(doc, op.track, 'notes')
       findBar(section, op.bar)
@@ -280,7 +280,7 @@ export function applyEditOp(
       }
       return `${section.name} bars ${first}-${last}: ${chords.map((c) => c.symbol).join(' ')}`
     }
-    case 'transpose_piece': {
+    case 'transposePiece': {
       const by = op.semitones
       const move = (p: number) => {
         const q = p + by

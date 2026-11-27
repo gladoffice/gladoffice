@@ -29,6 +29,7 @@
 
 ### Added
 
+- The Music and Sheets JSON guides list the former op spellings in each renamed entry's `aliases` array.
 - Zotero, EndNote, Mendeley and Citavi citations (docs/spec/docs-citation-fields.md): `docs read --fields` lists each citation once with its whole result, `docs apply` edits keep every citation's field code and the plugin's document properties, and `docs check` gives the new note `plugin_citations` (how many, from which plugins; refresh them in Word).
 - `design apply` ops `addLightField` and `setLightField` take `field.speed` (0.25 to 4, default 1; `null` removes it in `setLightField`): how fast the light field's own clock runs, so its keys, flows and turns run faster or slower together; `design read` lists it when it is not 1. Card flip's `params.depth` (1-10, default 4: the perspective as a multiple of the card's longer side) is a plain animation param, named in `guide design animation`.
 - `sheet apply` (and `sheet write`) keep the result a workbook stores for a formula the local engine cannot compute (an engine error, a 3D reference, another workbook, a 1904 workbook, `DOLLAR`/`NUMBERSTRING`) instead of replacing it with an error or clearing it; the new warnings `stored_value_kept` and `stale_kept_value` (when the batch changed cells the formula reads) list those cells.
@@ -69,12 +70,12 @@
 
 - `merge` mail merge: `data` (CLI `--data`) takes an array of records (one document of a section per record for .docx, or `--split` / MCP `split` for a file per record; a docx table row naming an array field repeats per entry).
 - Design ops `setGrain` (film grain or halftone on a picture or a page) and `setSiteSettings` (a website's title, description, share picture, favicon and language); `setEffects` `glow` takes an `opacity`.
-- Sheets ops without the app: `group_rows`, `group_cols`, `subtotal` and `text_to_columns` run headless with their fields (`sheet`, `range`, …); `add_conditional_format` rules take icon sets and colour-scale / data-bar thresholds; `edit_chart` takes `valueAxis`, `seriesAxis` and `trendlines`.
+- Sheets ops without the app: `groupRows`, `groupCols`, `subtotal` and `textToColumns` run headless with their fields (`sheet`, `range`, …); `addConditionalFormat` rules take icon sets and colour-scale / data-bar thresholds; `editChart` takes `valueAxis`, `seriesAxis` and `trendlines`.
 - `design check` reports each video and audio clip (`media_clip`: its length, size, sound and bytes, and that its frames and sound are not checked; `media_size` over the 50 MB media budget), and `design apply` makes a video file added with `addElement` a video element with its length, as `updateElement` does.
 - `render --transitions` (MCP `render.transitions`): with `--time`, `--every` or `--around` on a video's clock, a frame inside a scene's transition draws it as the preview does (default: each scene at rest). `render` draws a video clip's own frame at that moment instead of its poster.
 
 - Film sound (sound tools, 2026-11-21): `audio_apply` `insertSynth` places a synthesized sound by seconds (recipes `tone`, `noise`, `pluck`, `bell`, `impact`, `tick`; seeded and deterministic), and `insertSound` and `insertSynth` share `align` (onset, peak, end), `gainDb`, `pan`, `vary`, `seed`, `reverbSend` and `mode` (insert, overlay); `guide audio sound` lists the recipes and every built-in sound's length, peak offset and band. New audio ops `gate` (digital silence over a range of the mix) and `setLength`; `loudnessMatch` takes `truePeakCeilingDb`; `audio apply --quiet` (MCP `quiet`) gives counts instead of records; a batch that lengthens the sound warns `lengthened`.
-- `music conform` (MCP `music_conform`): a bar plan from a film's anchors (eighth-note bars grouped 2+3, a ritardando and a rest bar before an off-grid stop) and the `music_apply` ops that write it; `music read --timeline` (MCP `timeline`) gives each played bar's start second; `set_section_mix` takes `cutTails`; `set_bar_notes` takes MIDI numbers; `music apply --quiet` (MCP `quiet`).
+- `music conform` (MCP `music_conform`): a bar plan from a film's anchors (eighth-note bars grouped 2+3, a ritardando and a rest bar before an off-grid stop) and the `music_apply` ops that write it; `music read --timeline` (MCP `timeline`) gives each played bar's start second; `setSectionMix` takes `cutTails`; `setBarNotes` takes MIDI numbers; `music apply --quiet` (MCP `quiet`).
 
 - Design op `cursorPath` (video): a pointer picture moved like a hand through `stops` (`x`, `y`, `at`, `move`, `hold`, `click`, `appear`, `bend`), with `tip`, `camera`, `seed`, `bend`, `overshoot`, `settle`, `fade`, `press`, `hideAfter`, `counter` and `tremor`; it writes Custom motion steps and returns `clicks`.
 
@@ -86,6 +87,7 @@
 
 ### Changed
 
+- Music and Sheets ops have camelCase canonical names. Their snake_case names remain accepted as aliases (`detail.aliased`). The API version stays at 1.
 - Design `setBackground` and `setImageFill` without a picture `mode` now fill the page or shape (`fill`), as Format Background and the shape's Image or texture menu do for a new picture; they stretched before.
 - `music render` without `--end` stops at the score's end with a 20 ms fade; `--tail` (MCP `tail`) keeps the release and reverb tail as before. `silence` keeps the length also at the end of a track; a `from`, `to` or `at` up to 1 ms past a track's end means its end. `music apply` folds the ops that fail only because an earlier op failed into that root failure.
 - The `audio`, `music` and `render` usage lines gain their new optional flags (`--labels`; `--tag`; `--every`, `--around`, `--step`, `--span`); no flag was removed or changed.
@@ -94,4 +96,4 @@
 - `design check` reports a later element type as an `unknown_element` warning. `design read` includes its `originalType`, and `design apply` preserves its content.
 - `.glad` is schema 6: `document.json` lists the pages and each page is its own file, `pages/<name>.json`, with GladOffice's own fields in `app` objects; schema 4 and 5 files are `invalid_file`. A file of a newer minor opens with a `newer_minor` warning (on `design check` a warning issue) and is never written back in place: `design apply`, `apply-template` and `write` to the same path are refused with `unsupported`, `--out` to another path works. Each value the reader reset is a `value_reset` warning issue of `design check`, and one `value_reset` warning on the other design verbs and `info`.
 - `merge`'s usage line gains `--split`, and MCP `merge.data` is an object or an array of records (was an object only); an object still works as before.
-- `group_rows`, `group_cols`, `subtotal` and `text_to_columns` list their fields now that they run without the app (they needed the app before, so no CLI call changes); the `add_conditional_format` rule and `setEffects` `glow` schemas only gained choices and an optional field.
+- `groupRows`, `groupCols`, `subtotal` and `textToColumns` list their fields now that they run without the app (they needed the app before, so no CLI call changes); the `addConditionalFormat` rule and `setEffects` `glow` schemas only gained choices and an optional field.

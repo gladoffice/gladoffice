@@ -6,10 +6,12 @@ import { applyMusicOps } from '../src'
 import { sample } from './helpers'
 
 it('the in-app music apply accepts the same aliases', () => {
-  const r = applyMusicOps(sample(), [{ op: 'addTrack', role: 'bass', name: 'Bass two' }])
-  expect('failure' in r).toBe(false)
-  const bad = applyMusicOps(sample(), [{ op: 'addTrack', role: 'bass', nmae: 'x' }])
+  const r = applyMusicOps(sample(), [{ op: 'add_track', role: 'bass', name: 'Bass two' }])
+  expect(r).toMatchObject({
+    doc: { tracks: expect.arrayContaining([expect.objectContaining({ name: 'Bass two' })]) },
+  })
+  const bad = applyMusicOps(sample(), [{ op: 'add_track', role: 'bass', nmae: 'x' }])
   expect(bad).toMatchObject({
-    failure: { op: 'add_track', reason: 'unknown_field', field: 'nmae', did_you_mean: 'name' },
+    failure: { op: 'addTrack', reason: 'unknown_field', field: 'nmae', did_you_mean: 'name' },
   })
 })

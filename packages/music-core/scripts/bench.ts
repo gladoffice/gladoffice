@@ -23,7 +23,7 @@ const renderer = new MusicRenderer()
 time('MusicRenderer first update', () => renderer.update(doc))
 for (let i = 0; i < 3; i++) {
   const edited = applyMusicOps(doc, [
-    { op: 'set_note', section: 'b', bar: 3, note: 1, pitch: 60 + i },
+    { op: 'setNote', section: 'b', bar: 3, note: 1, pitch: 60 + i },
   ])
   if ('failure' in edited) throw new Error(edited.failure.error)
   const update = time(`one-bar edit ${i + 1}`, () => renderer.update(edited.doc))

@@ -112,7 +112,7 @@ describe('music full score', () => {
     expect(bar(staff(score, 'pad').bars[A2 + 8]!)).toEqual([[[57, 62, 66], 16]])
     // a silenced section stays silent
     const silenced = applyMusicOps(doc(), [
-      { op: 'set_track_pattern', track: 'pad', section: 'b', pattern: null },
+      { op: 'setTrackPattern', track: 'pad', section: 'b', pattern: null },
     ]) as { doc: MusicDoc }
     expect(bar(fullScore(silenced.doc).staves.find((s) => s.id === 'pad')!.bars[B1]!)).toEqual([
       ['r', 16],
@@ -120,7 +120,7 @@ describe('music full score', () => {
   })
 
   it('music full score follows the form, repeats written out', () => {
-    const repeated = applyMusicOps(doc(), [{ op: 'set_form', form: ['intro', 'a', 'a'] }]) as {
+    const repeated = applyMusicOps(doc(), [{ op: 'setForm', form: ['intro', 'a', 'a'] }]) as {
       doc: MusicDoc
     }
     const score = fullScore(repeated.doc)
@@ -150,7 +150,7 @@ describe('music full score', () => {
   })
 
   it("music score draws auto tracks with the arranger's pitches at each written bar's first pass", () => {
-    const repeated = applyMusicOps(doc(), [{ op: 'set_form', form: ['intro', 'a', 'a', 'b'] }]) as {
+    const repeated = applyMusicOps(doc(), [{ op: 'setForm', form: ['intro', 'a', 'a', 'b'] }]) as {
       doc: MusicDoc
     }
     const timeline = fullScore(repeated.doc)

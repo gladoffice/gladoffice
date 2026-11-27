@@ -632,7 +632,7 @@ describe('executeWorkbookTool: guide', () => {
   it('reads one guide by name', () => {
     const result = execSync(call('guide', { topic: 'structure' }), fakeDeps())
     expect(result.isError).toBeFalsy()
-    expect(result.output).toContain('insert_rows')
+    expect(result.output).toContain('insertRows')
     expect(result.mutated).toBe(false)
   })
 
@@ -860,7 +860,7 @@ describe('executeWorkbookTool: propose_operations', () => {
         format: { numberFormat: '0.0%' },
       })),
       ...['A', 'B', 'C', 'D', 'E'].map((col) => ({
-        op: 'set_col_width',
+        op: 'setColWidth',
         sheetId: 'sheet-1',
         col,
         width: 120,
@@ -875,9 +875,9 @@ describe('executeWorkbookTool: propose_operations', () => {
     expect(result.output).toContain('none of the 12 operation(s) were applied')
     expect(result.output).toContain('resubmit the whole batch')
     expect(result.output).toContain(
-      '- operations[7] (set_col_width): missing column (expected string), missing widthPx (expected number); unknown field(s) col, width — set_col_width takes: sheetId, column, count, widthPx',
+      '- operations[7] (setColWidth): missing column (expected string), missing widthPx (expected number); unknown field(s) col, width — setColWidth takes: sheetId, column, count, widthPx',
     )
-    expect(result.output).toContain('- operations[11] (set_col_width)')
+    expect(result.output).toContain('- operations[11] (setColWidth)')
     expect(result.output).not.toContain('operations[0]')
     expect(result.output).not.toContain('"path"')
   })
@@ -892,9 +892,9 @@ describe('executeWorkbookTool: propose_operations', () => {
     )
     expect(result.isError).toBe(true)
     expect(result.output).toContain(
-      "operations[0] (set_column_width): op: Invalid discriminator value. Expected 'set_cell' | ",
+      "operations[0] (set_column_width): op: Invalid discriminator value. Expected 'setCell' | ",
     )
-    expect(result.output).toContain("'set_col_width'")
+    expect(result.output).toContain("'setColWidth'")
   })
 
   it('a plan-level rejection also says nothing was applied', () => {
@@ -953,7 +953,7 @@ describe('executeWorkbookTool: propose_operations', () => {
       fakeDeps({ proposeOperations }),
     )
     expect(result.isError).toBeFalsy()
-    expect(result.output).toContain('Note: copy_range A1:B2')
+    expect(result.output).toContain('Note: copyRange A1:B2')
   })
 
   it('after writing a formula, reads back the computed value asynchronously (write → verify)', async () => {
