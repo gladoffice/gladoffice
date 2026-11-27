@@ -108,6 +108,12 @@ export function uniqueSlug(base: string, used: Set<string>): string {
 
 const SITE_RESERVED = new Set(['blog', 'category', 'tag', '404'])
 
+/**
+ * A post's slug in `blog/<slug>/`: an all-digit one gets `post-`, since `blog/2/` is the
+ * list's second page (the HTML and Astro exports share this rule; website-app.md).
+ */
+export const postSlug = (slug: string): string => (/^\d+$/.test(slug) ? `post-${slug}` : slug)
+
 /** Export paths without `.html`. Sites give posts and generated pages their own folders. */
 export function pageSlugs(
   doc: Pick<ArtboardDocument, 'pages'>,
@@ -126,7 +132,8 @@ export function pageSlugs(
     if (site && page.generated) return page.generated === '404' ? '404' : `${page.generated}/index`
     const base = slugify(page.name ?? '') || `page-${i + 1}`
     if (site) {
-      if (page.role === 'article' && page.post) return `blog/${uniqueSlug(base, posts)}/index`
+      if (page.role === 'article' && page.post)
+        return `blog/${uniqueSlug(postSlug(base), posts)}/index`
       // the site's one page not found (a generated one is only written when there is none)
       if (page.role === 'not-found' && !used.has('404')) return uniqueSlug('404', used)
       if (SITE_RESERVED.has(base)) return uniqueSlug(`${base}-page`, used)
