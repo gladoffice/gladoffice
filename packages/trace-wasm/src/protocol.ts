@@ -18,6 +18,8 @@ export type Response =
       /** the picture's own size */
       source: { width: number; height: number }
       kind: ImageKind
+      /** Automatic's settings for this picture */
+      auto: TraceSettings
     }
   | { type: 'pixels'; rgba: Rgba }
   | { type: 'traced'; result: TraceResult; ms: number }

@@ -294,25 +294,6 @@ function rectangleAngle(hull: Point[]): number {
   return angle
 }
 
-function cornerInset(points: Point[], x: number, y: number): number {
-  const sx = Math.sign(x)
-  const sy = Math.sign(y)
-  let minimum = Infinity
-  let previous = points.at(-1)!
-  let before = (x - previous.x) * sx - (y - previous.y) * sy
-  for (const point of points) {
-    const after = (x - point.x) * sx - (y - point.y) * sy
-    if (after === 0) minimum = Math.min(minimum, (x - point.x) * sx)
-    else if (before * after < 0) {
-      const intersection = previous.x + ((point.x - previous.x) * before) / (before - after)
-      minimum = Math.min(minimum, (x - intersection) * sx)
-    }
-    previous = point
-    before = after
-  }
-  return minimum
-}
-
 function fitRectangle(points: Point[], area: number, tolerance: number): Rectangle | null {
   const hull = convexHull(points)
   if (hull.length < 3) return null
@@ -330,6 +311,34 @@ function fitRectangle(points: Point[], area: number, tolerance: number): Rectang
     maxX = Math.max(maxX, x)
     maxY = Math.max(maxY, y)
   }
+  // each side where the middle half of its points lies (the extremes overshoot a little
+  // where the curve fit rounds a corner)
+  const side = (values: number[], fallback: number) => {
+    if (values.length < 3) return fallback
+    values.sort((a, b) => a - b)
+    return values[values.length >> 1]!
+  }
+  const midX = (x: number) => x > minX + (maxX - minX) * 0.25 && x < maxX - (maxX - minX) * 0.25
+  const midY = (y: number) => y > minY + (maxY - minY) * 0.25 && y < maxY - (maxY - minY) * 0.25
+  const near = (maxX - minX + maxY - minY) * 0.05
+  ;[minX, maxX, minY, maxY] = [
+    side(
+      local.filter((p) => midY(p.y) && p.x < minX + near).map((p) => p.x),
+      minX,
+    ),
+    side(
+      local.filter((p) => midY(p.y) && p.x > maxX - near).map((p) => p.x),
+      maxX,
+    ),
+    side(
+      local.filter((p) => midX(p.x) && p.y < minY + near).map((p) => p.y),
+      minY,
+    ),
+    side(
+      local.filter((p) => midX(p.x) && p.y > maxY - near).map((p) => p.y),
+      maxY,
+    ),
+  ]
   const width = maxX - minX
   const height = maxY - minY
   if (Math.min(width, height) < 4 - 1e-9) return null
@@ -351,27 +360,29 @@ function fitRectangle(points: Point[], area: number, tolerance: number): Rectang
     }
   }
 
-  const fits = (r: number) =>
-    areaMatches(width * height - (4 - Math.PI) * r * r, area) &&
-    local.every(({ x, y }) => {
-      const qx = Math.abs(x) - hw + r
-      const qy = Math.abs(y) - hh + r
-      const distance =
-        Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r
-      return Math.abs(distance) <= tolerance
-    })
-  let r = 0
-  if (!fits(r)) {
-    // Intersect each corner diagonal with the outline and average the inset along one axis.
-    const inset =
-      (cornerInset(local, -hw, -hh) +
-        cornerInset(local, hw, -hh) +
-        cornerInset(local, hw, hh) +
-        cornerInset(local, -hw, hh)) /
-      4
-    r = Math.min(hw, hh, inset / (1 - Math.SQRT1_2))
-    if (!Number.isFinite(inset) || r <= 0 || !fits(r)) return null
+  const distanceTo = (x: number, y: number, r: number) => {
+    const qx = Math.abs(x) - hw + r
+    const qy = Math.abs(y) - hh + r
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r
   }
+  // the corner radius closest to the outline (least squares over a fine scan)
+  const most = Math.min(hw, hh)
+  let r = 0
+  let best = Infinity
+  for (let i = 0; i <= 200; i++) {
+    const radius = (most * i) / 200
+    let sum = 0
+    for (const { x, y } of local) sum += distanceTo(x, y, radius) ** 2
+    if (sum < best) {
+      best = sum
+      r = radius
+    }
+  }
+  if (
+    !areaMatches(width * height - (4 - Math.PI) * r * r, area) ||
+    !local.every(({ x, y }) => Math.abs(distanceTo(x, y, r)) <= tolerance)
+  )
+    return null
   return {
     type: 'rect',
     x: centerX - hw,

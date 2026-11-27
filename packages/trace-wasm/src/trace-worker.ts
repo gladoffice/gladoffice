@@ -3,7 +3,7 @@
 // for each settings change, so the dialog stays responsive. Cancel terminates it.
 import { findBestSettings } from './autotune'
 import { detectKind } from './detect'
-import { tracePicture } from './pipeline'
+import { autoSettings, tracePicture } from './pipeline'
 import { QUALITY_EDGE } from './settings'
 import type { Request, Response } from './protocol'
 import type { Rgba } from './types'
@@ -47,6 +47,7 @@ async function handle(request: Request): Promise<Response> {
         height: rgba.height,
         source,
         kind: detectKind(rgba),
+        auto: autoSettings(rgba),
       }
     }
     case 'pixels':

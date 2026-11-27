@@ -47,7 +47,23 @@
     height: number
     source: { width: number; height: number }
     kind: ImageKind
+    auto: TraceSettings
   }>()
+  /** what Automatic sets; the rest (quality, palette, decimals, warning) stays the user's */
+  const AUTO_KEYS = [
+    'preset',
+    'mode',
+    'colors',
+    'detail',
+    'smoothness',
+    'corners',
+    'layers',
+    'ignoreBackground',
+    'perfectShapes',
+    'gradients',
+  ] as const
+  const automatic = (auto: TraceSettings) =>
+    Object.fromEntries(AUTO_KEYS.map((key) => [key, auto[key]])) as Partial<TraceSettings>
   let choice = $state<Choice>('auto')
   let settings = $state<TraceSettings>({ ...DEFAULTS })
   let keepOriginal = $state(false)
@@ -98,9 +114,9 @@
     openedQuality = quality
     subject = undefined
   }
-  // decode once, then start from the preset of the kind of picture it is
+  // decode once, then start from Automatic's settings for this picture
   reopen(DEFAULTS.quality).then(
-    () => opened && (settings = presetSettings(opened.kind, { ...settings })),
+    () => opened && (settings = { ...settings, ...automatic(opened.auto) }),
     (error: Error) => error.name !== 'AbortError' && ((failed = true), (busy = false)),
   )
 
@@ -158,7 +174,10 @@
   function pickPreset(next: Choice) {
     choice = next
     if (next === 'custom' || !opened) return
-    settings = presetSettings(next === 'auto' ? opened.kind : next, { ...settings })
+    settings =
+      next === 'auto'
+        ? { ...settings, ...automatic(opened.auto) }
+        : presetSettings(next, { ...settings })
   }
   /** a setting the user changes by hand makes the preset Custom */
   function set<K extends keyof TraceSettings>(key: K, value: TraceSettings[K]) {

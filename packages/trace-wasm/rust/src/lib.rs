@@ -53,10 +53,12 @@ impl Labels<'_> {
         let (w, h) = (self.width, self.height);
         // bounding box and first pixel of each label
         let mut boxes = vec![(usize::MAX, usize::MAX, 0usize, 0usize, usize::MAX); self.layers];
+        let mut area = vec![0usize; self.layers];
         for (p, &l) in self.labels.iter().enumerate() {
             if l == NONE {
                 continue;
             }
+            area[l as usize] += 1;
             let b = &mut boxes[l as usize];
             let (x, y) = (p % w, p / w);
             if b.4 == usize::MAX {
@@ -76,10 +78,20 @@ impl Labels<'_> {
                 if seed == usize::MAX {
                     return None;
                 }
+                // a box one pixel larger than the region's own; a large stacked region (a
+                // background, a panel) covers what lies on it anywhere, so it keeps its whole
+                // outline even where its own pixels are hidden
+                let (left, top, right, bottom) = if self.stacked && area[k] * 20 >= w * h {
+                    (0, 0, w - 1, h - 1)
+                } else {
+                    (
+                        left.saturating_sub(1),
+                        top.saturating_sub(1),
+                        (right + 1).min(w - 1),
+                        (bottom + 1).min(h - 1),
+                    )
+                };
                 let k = k as u32;
-                // a box one pixel larger than the region's own
-                let (left, top) = (left.saturating_sub(1), top.saturating_sub(1));
-                let (right, bottom) = ((right + 1).min(w - 1), (bottom + 1).min(h - 1));
                 let mut image = BinaryImage::new_w_h(right - left + 1, bottom - top + 1);
                 let covers = |l: u32| if self.stacked { l != NONE && l >= k } else { l == k };
                 let stamp = k + 1;

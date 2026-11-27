@@ -80,8 +80,17 @@ function shapeNode(
   round: (v: number) => number,
 ): SceneNode | null {
   const color = hex(result.palette[shape.color]!)
+  // a gradient is in the node's own coordinates: a rectangle's start from its corner, an
+  // ellipse's from its centre (a perfect shape with a gradient is never turned)
+  const s = shape.shape
+  const origin =
+    s?.type === 'rect'
+      ? { x: s.x, y: s.y }
+      : s?.type === 'ellipse'
+        ? { x: s.cx, y: s.cy }
+        : { x: 0, y: 0 }
   const paint: Paint = shape.gradient
-    ? gradientPaint(shape.gradient, kx, ky)
+    ? gradientPaint(shape.gradient, kx, ky, origin)
     : { kind: 'solid', color }
   const stroked = shape.strokeWidth !== undefined
   const style = {
@@ -98,7 +107,6 @@ function shapeNode(
         }
       : null,
   }
-  const s = shape.shape
   if (s?.type === 'ellipse')
     return createEllipse({
       ...style,
@@ -171,14 +179,15 @@ function editable(
   return { anchors, closed }
 }
 
-function gradientPaint(g: Gradient, kx: number, ky: number): Paint {
+function gradientPaint(
+  g: Gradient,
+  kx: number,
+  ky: number,
+  origin: { x: number; y: number },
+): Paint {
   const stops = g.stops.map((s) => ({ offset: s.offset, color: hex(s.color), opacity: 1 }))
+  const at = (x: number, y: number) => ({ x: (x - origin.x) * kx, y: (y - origin.y) * ky })
   return g.type === 'linear'
-    ? {
-        kind: 'linear-gradient',
-        from: { x: g.x1 * kx, y: g.y1 * ky },
-        to: { x: g.x2 * kx, y: g.y2 * ky },
-        stops,
-      }
-    : { kind: 'radial-gradient', center: { x: g.cx * kx, y: g.cy * ky }, radius: g.r * kx, stops }
+    ? { kind: 'linear-gradient', from: at(g.x1, g.y1), to: at(g.x2, g.y2), stops }
+    : { kind: 'radial-gradient', center: at(g.cx, g.cy), radius: g.r * kx, stops }
 }

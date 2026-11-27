@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Detects and fits linear or circular gradients in smooth regions of a picture.
-import type { Gradient, Rgb, Rgba, Stop } from './types'
+import { deltaE, srgbToOklab } from './oklab'
+import { NO_REGION, regionsOf } from './regions'
+import { NONE, type Gradient, type LabelMap, type Rgb, type Rgba, type Stop } from './types'
 
 export interface GradientRegion {
   /** 1 for the region's pixels, width x height */
@@ -15,6 +17,10 @@ export interface GradientRegion {
 const MIN_RANGE = 24
 const MAX_ERROR = 4
 const CURVE_BINS = 96
+/** neighbouring bands of a ramp differ by at most this ΔE */
+const RAMP_STEP = 20
+/** a ramp's gradient may miss its pixels by this RMS error (0–255) */
+const RAMP_ERROR = 6
 
 function colorsClose(data: Uint8ClampedArray, a: number, b: number, limit: number): boolean {
   return (
@@ -349,13 +355,14 @@ function fitCurve(
   from: number,
   to: number,
   flatError: number,
+  maxError: number,
 ): CurveFit | undefined {
   if (from === to) return undefined
   // Each bin stores the count, position and position squared, RGB sums, and position times RGB.
   const sums = new Float64Array((CURVE_BINS + 1) * MOMENTS)
   const count = Math.min(8192, pixels.length)
   const step = pixels.length / count
-  const maxRms = Math.min(MAX_ERROR, flatError / 2)
+  const maxRms = Math.min(maxError, flatError / 2)
   const span = to - from
   let energy = 0
   for (let i = 0; i < count; i++) {
@@ -497,7 +504,13 @@ function radialCenter({ width, data }: Rgba, pixels: Uint32Array, stats: RegionS
   return { cx, cy }
 }
 
-function fitGradient(rgba: Rgba, pixels: Uint32Array, labels: Uint32Array, stats: RegionStats) {
+function fitGradient(
+  rgba: Rgba,
+  pixels: Uint32Array,
+  labels: Uint32Array,
+  stats: RegionStats,
+  maxError = MAX_ERROR,
+) {
   const { width, data } = rgba
   let { angle } = stats
   // Opposing slopes in a multi-stop gradient can cancel in the affine fit.
@@ -517,7 +530,7 @@ function fitGradient(rgba: Rgba, pixels: Uint32Array, labels: Uint32Array, stats
     from = Math.min(from, position)
     to = Math.max(to, position)
   }
-  const linear = fitCurve(data, pixels, positions, from, to, stats.flatError)
+  const linear = fitCurve(data, pixels, positions, from, to, stats.flatError, maxError)
   if (linear) {
     const gradient: Gradient = {
       type: 'linear',
@@ -540,58 +553,170 @@ function fitGradient(rgba: Rgba, pixels: Uint32Array, labels: Uint32Array, stats
     positions[i] = distance
     r = Math.max(r, distance)
   }
-  const radial = fitCurve(data, pixels, positions, 0, r, stats.flatError)
+  const radial = fitCurve(data, pixels, positions, 0, r, stats.flatError, maxError)
   if (!radial) return undefined
   const gradient: Gradient = { type: 'radial', cx, cy, r, stops: radial.stops }
   return { gradient, error: radial.error }
 }
 
 export function findGradientRegions(rgba: Rgba, options?: { minArea?: number }): GradientRegion[] {
-  const { width, height, data } = rgba
-  const size = width * height
+  const { width, data } = rgba
+  const size = width * rgba.height
   const minArea = options?.minArea ?? size * 0.003
   const smooth = new Uint8ClampedArray(data.length)
   const labels = new Uint32Array(size)
   const queue = new Uint32Array(size)
   const regions: GradientRegion[] = []
-  let tail = 0
-  let label = 0
-  function join(pixel: number, neighbor: number) {
-    const next = neighbor * 4
-    if (data[next + 3]! < 128) return
-    if (!colorsClose(data, pixel, next, 4)) {
-      if (!colorsClose(data, pixel, next, 12)) return
-      smoothPixel(rgba, smooth, pixel)
-      smoothPixel(rgba, smooth, next)
-      if (!colorsClose(smooth, pixel, next, 4)) return
+  let next = 0
+
+  /**
+   * The region of `seed` among the pixels labelled `from`: neighbours within `limit` a
+   * channel join; with `soft`, so do neighbours within 12 whose locally smoothed colours are
+   * within `limit` (JPEG noise). Returns a copy of its pixels.
+   */
+  function grow(seed: number, from: number, limit: number, soft: boolean): Uint32Array {
+    const label = ++next
+    labels[seed] = label
+    queue[0] = seed
+    let tail = 1
+    const join = (pixel: number, neighbor: number) => {
+      if (labels[neighbor] !== from) return
+      const other = neighbor * 4
+      if (data[other + 3]! < 128) return
+      if (!colorsClose(data, pixel, other, limit)) {
+        if (!soft || !colorsClose(data, pixel, other, 12)) return
+        smoothPixel(rgba, smooth, pixel)
+        smoothPixel(rgba, smooth, other)
+        if (!colorsClose(smooth, pixel, other, limit)) return
+      }
+      labels[neighbor] = label
+      queue[tail++] = neighbor
     }
-    labels[neighbor] = label
-    queue[tail++] = neighbor
-  }
-  for (let p = 0; p < size; p++) {
-    if (labels[p] || data[p * 4 + 3]! < 128) continue
-    queue[0] = p
-    label = p + 1
-    labels[p] = label
-    tail = 1
     for (let head = 0; head < tail; head++) {
       const current = queue[head]!
       const x = current % width
       const pixel = current * 4
-      if (x > 0 && !labels[current - 1]) join(pixel, current - 1)
-      if (x + 1 < width && !labels[current + 1]) join(pixel, current + 1)
-      if (current >= width && !labels[current - width]) join(pixel, current - width)
-      if (current + width < size && !labels[current + width]) join(pixel, current + width)
+      if (x > 0) join(pixel, current - 1)
+      if (x + 1 < width) join(pixel, current + 1)
+      if (current >= width) join(pixel, current - width)
+      if (current + width < size) join(pixel, current + width)
     }
-    if (tail < minArea) continue
-    const pixels = queue.subarray(0, tail)
+    return queue.slice(0, tail)
+  }
+
+  function accept(pixels: Uint32Array): boolean {
     const stats = regionStats(rgba, pixels)
-    if (!stats) continue
+    if (!stats) return false
     const fit = fitGradient(rgba, pixels, labels, stats)
-    if (!fit) continue
+    if (!fit) return false
     const mask = new Uint8Array(size)
     for (const member of pixels) mask[member] = 1
     regions.push({ mask, color: stats.color, ...fit })
+    return true
+  }
+
+  for (let p = 0; p < size; p++) {
+    if (labels[p] || data[p * 4 + 3]! < 128) continue
+    const pixels = grow(p, 0, 4, true)
+    if (pixels.length < minArea || accept(pixels) || pixels.length < 4 * minArea) continue
+    // A large region that fits no one gradient may be two that meet at a faint edge (a
+    // highlight over a background ramp): split it at finer steps and fit the parts.
+    const parent = labels[p]!
+    for (const q of pixels) {
+      if (labels[q] !== parent) continue
+      const part = grow(q, parent, 2, false)
+      if (part.length >= minArea) accept(part)
+    }
   }
   return regions
+}
+
+/**
+ * Gradients from the palette's bands (docs/spec/svg-editor.md, Trace image): neighbouring
+ * colour regions that together fit one linear or radial gradient (a monotonic ramp) merge
+ * into one region with a colour of its own, filled with that gradient. Pairs are tried from
+ * the closest colours; a merge stays only when the fit's error is small. Returns the new map
+ * and the gradient of each new palette index.
+ */
+export function mergeRamps(
+  map: LabelMap,
+  rgba: Rgba,
+): { map: LabelMap; gradients: Map<number, Gradient> } {
+  const { width, height, labels: colorLabels, palette } = map
+  const size = width * height
+  const regions = regionsOf(map)
+  const count = regions.color.length
+  // pixels of each region, by a counting sort
+  const start = new Uint32Array(count + 1)
+  for (let p = 0; p < size; p++)
+    if (regions.labels[p] !== NO_REGION) start[regions.labels[p]! + 1]!++
+  for (let r = 0; r < count; r++) start[r + 1]! += start[r]!
+  const order = new Uint32Array(start[count]!)
+  const fill = start.slice(0, count)
+  for (let p = 0; p < size; p++) {
+    const r = regions.labels[p]!
+    if (r !== NO_REGION) order[fill[r]!++] = p
+  }
+  // neighbouring regions, with the colour distance between them
+  const pairs = new Map<number, number>()
+  for (let p = 0; p < size; p++) {
+    const a = regions.labels[p]!
+    if (a === NO_REGION) continue
+    for (const q of [p % width < width - 1 ? p + 1 : -1, p + width < size ? p + width : -1]) {
+      const b = q < 0 ? NO_REGION : regions.labels[q]!
+      if (b === NO_REGION || b === a) continue
+      pairs.set(Math.min(a, b) * count + Math.max(a, b), 0)
+    }
+  }
+  const lab = palette.map((c) => srgbToOklab(...c))
+  const candidates = [...pairs.keys()]
+    .map((key) => {
+      const a = Math.floor(key / count)
+      const b = key % count
+      return { a, b, d: deltaE(lab[regions.color[a]!]!, lab[regions.color[b]!]!) }
+    })
+    .filter(({ d }) => d <= RAMP_STEP)
+    .sort((x, y) => x.d - y.d)
+
+  const group = Int32Array.from({ length: count }, (_, r) => r)
+  const root = (r: number): number => (group[r] === r ? r : (group[r] = root(group[r]!)))
+  const members = new Map<number, Uint32Array>()
+  const pixelsOf = (r: number) => members.get(r) ?? order.subarray(start[r]!, start[r + 1]!)
+  const fits = new Map<number, { gradient: Gradient; color: Rgb }>()
+  const marks = new Uint32Array(size)
+  let mark = 0
+  const minArea = size * 0.003
+  for (const { a, b } of candidates) {
+    const ra = root(a)
+    const rb = root(b)
+    if (ra === rb) continue
+    const left = pixelsOf(ra)
+    const right = pixelsOf(rb)
+    if (left.length + right.length < minArea) continue
+    const pixels = new Uint32Array(left.length + right.length)
+    pixels.set(left)
+    pixels.set(right, left.length)
+    mark++
+    for (const p of pixels) marks[p] = mark
+    const stats = regionStats(rgba, pixels)
+    const fit = stats && fitGradient(rgba, pixels, marks, stats, RAMP_ERROR)
+    if (!stats || !fit) continue
+    group[rb] = ra
+    members.set(ra, pixels)
+    members.delete(rb)
+    fits.delete(rb)
+    fits.set(ra, { gradient: fit.gradient, color: stats.color })
+  }
+  if (fits.size === 0) return { map, gradients: new Map() }
+  const labels = new Uint8Array(colorLabels)
+  const next = [...palette]
+  const gradients = new Map<number, Gradient>()
+  for (const [r, { gradient, color }] of fits) {
+    if (next.length >= NONE) break
+    const index = next.length
+    next.push(color.map(Math.round) as Rgb)
+    gradients.set(index, gradient)
+    for (const p of pixelsOf(r)) labels[p] = index
+  }
+  return { map: { ...map, labels, palette: next }, gradients }
 }

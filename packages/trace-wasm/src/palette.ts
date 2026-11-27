@@ -75,7 +75,8 @@ function sampleOpaque(
  * Anti-aliased edge pixels: a pixel whose colour lies between its two opposite neighbours
  * (left and right, or above and below) that differ a lot. They blend two flat colours, so
  * they stay out of the clustering (or they would make clusters of their own) and take the
- * nearest palette colour after.
+ * label of the nearer of its two neighbours after (`snapBlends`). The value is the step to
+ * those neighbours: 1 across, the width down.
  */
 function blendPixels({ width, height, data }: Rgba): Uint8Array {
   const blends = new Uint8Array(width * height)
@@ -100,9 +101,31 @@ function blendPixels({ width, height, data }: Rgba): Uint8Array {
   for (let y = 1; y < height - 1; y++)
     for (let x = 1; x < width - 1; x++) {
       const p = y * width + x
-      if (between(p, p - 1, p + 1) || between(p, p - width, p + width)) blends[p] = 1
+      if (between(p, p - 1, p + 1)) blends[p] = 1
+      else if (between(p, p - width, p + width)) blends[p] = width
     }
   return blends
+}
+
+/**
+ * An edge pixel takes the label of the neighbour it is closer to in colour, so an
+ * anti-aliased edge leaves no thin ring of an in-between palette colour.
+ */
+function snapBlends(map: LabelMap, { data }: Rgba, blends: Uint8Array): LabelMap {
+  const labels = map.labels.slice()
+  const distance = (p: number, q: number) =>
+    Math.abs(data[p * 4]! - data[q * 4]!) +
+    Math.abs(data[p * 4 + 1]! - data[q * 4 + 1]!) +
+    Math.abs(data[p * 4 + 2]! - data[q * 4 + 2]!)
+  // twice: a two-pixel edge settles from its sides inwards
+  for (let pass = 0; pass < 2; pass++)
+    for (let p = 0; p < labels.length; p++) {
+      const step = blends[p]!
+      if (!step || labels[p] === NONE) continue
+      const near = distance(p, p - step) <= distance(p, p + step) ? p - step : p + step
+      if (labels[near] !== NONE) labels[p] = labels[near]!
+    }
+  return { ...map, labels }
 }
 
 function seedCenters(
@@ -271,7 +294,8 @@ function restoreFixedCount(rgba: Rgba, map: LabelMap, knownColors: Rgb[]): Label
 
 export function quantize(
   rgba: Rgba,
-  opts: Pick<TraceSettings, 'colors' | 'detail' | 'palette'>,
+  /** snapEdges: anti-aliased edge pixels take a neighbour's label (graphics, not photos) */
+  opts: Pick<TraceSettings, 'colors' | 'detail' | 'palette'> & { snapEdges?: boolean },
 ): LabelMap {
   if (opts.palette?.strict) return assign(rgba, opts.palette.colors)
 
@@ -337,7 +361,8 @@ export function quantize(
         : palette[i]!
     })
   }
-  const map = assign(rgba, palette)
+  const assigned = assign(rgba, palette)
+  const map = opts.snapEdges ? dropUnused(snapBlends(assigned, rgba, blends)) : assigned
   if (custom.length === 0 && map.palette.length < knownColors.length) {
     return restoreFixedCount(rgba, map, knownColors)
   }
