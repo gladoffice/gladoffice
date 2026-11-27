@@ -17,22 +17,34 @@ PowerPoint (`embedTrueTypeFonts`, `saveSubsetFonts` on `p:presentation`), the ch
 in the file, so it travels with it:
 
 ```ts
+/** how much of each font goes in (section 3, How much of each font) */
+type FontEmbedScope = 'font' | 'slices' | 'glyphs'
 interface FontEmbedSetting {
   /** embed fonts when saving */
   embed: boolean
-  /** only the characters the document uses ("Only the characters used"); default true */
-  subset: boolean
+  /** Whole font, Used slices or Used characters; documents default to 'glyphs' */
+  scope: FontEmbedScope
   /** the families chosen; null = the default choice (section 3) */
   families: string[] | null
 }
 ```
 
-- **docx**: `embed` is `w:embedTrueTypeFonts`, `subset` is `w:saveSubsetFonts`, and the chosen
-  families are the ones `word/fontTable.xml` carries `w:embed*` faces for.
-- **pptx**: `embed` is `embedTrueTypeFonts="1"`, `subset` is `saveSubsetFonts="1"` on
-  `p:presentation`, the families are those of `p:embeddedFontLst`.
-- **.glad**: `document.json`'s `fonts` (section 5; [docs/format/glad.md](../format/glad.md)).
-- **.gladdoc**: the docx above, carried by the codec (section 5).
+- **docx**: `embed` is `w:embedTrueTypeFonts`, Used characters is `w:saveSubsetFonts` (Whole
+  font and Used slices write it off), and the chosen families are the ones
+  `word/fontTable.xml` carries `w:embed*` faces for. Office has only on and off, so Used
+  slices is kept in GladOffice's own field, the document variable
+  `<w:docVar w:name="GladOfficeFontScope" w:val="slices"/>` in `w:docVars` of
+  `word/settings.xml` (schema order), written only for Used slices. Word keeps the
+  variable and ignores it (it sees subsetting off: whole faces); GladOffice reads it back as
+  Used slices. Without it, `w:saveSubsetFonts` on reopens as Used characters and off as
+  Whole font.
+- **pptx**: `embed` is `embedTrueTypeFonts="1"`, Used characters is `saveSubsetFonts="1"` on
+  `p:presentation`, the families are those of `p:embeddedFontLst`. PowerPoint has no place
+  for Used slices: it is written as subsetting off and reopens as Whole font.
+- **.glad**: `document.json`'s `fonts.scope` (section 5; [docs/format/glad.md](../format/glad.md));
+  a file with the earlier `subset` (true or false) reads as Used characters or Whole font.
+- **.gladdoc**: the docx above, carried by the codec (section 5): its `word/settings.xml`,
+  `GladOfficeFontScope` included, travels unchanged, so Used slices survives.
 
 **Plain Save follows the stored setting silently.** No save ever reminds, warns or asks about
 fonts (owner decision, 2026-11-24): the Save As row and File › Document properties are the
@@ -40,7 +52,7 @@ only places the setting shows. An AI's save (agent-rpc.md, No editor dialog on a
 also follows the stored setting.
 
 A document opened without a setting (every file Word or PowerPoint wrote without embedding,
-every new document) has `{ embed: false, subset: true, families: null }`. Changing the
+every new document) has `{ embed: false, scope: 'glyphs', families: null }`. Changing the
 setting is a change to the document: it marks the document unsaved, like a page-size change,
 and is not an undo step.
 
@@ -57,8 +69,10 @@ and is not an undo step.
   a dialog with a **Fonts** section holding the same row and list, so the setting can be
   changed without Save As. OK stores it; Cancel changes nothing. The dialog's first section is
   **Info** ([document-info.md](document-info.md)).
-- **SVG editor, Export › Static SVG or Animated SVG, Text: Embed fonts**: the same list under
-  the choice (section 7).
+- **SVG editor, Export › Static SVG or Animated SVG, Text: Embed fonts**: the same list and
+  scope choice under the choice (section 7).
+- **Design, Slides and Website & App, Export › SVG or HTML**: the scope choice alone
+  (section 7).
 
 One shared Svelte component draws the row and the list everywhere:
 `FontEmbedList.svelte` in `@gladoffice/fonts` (beside `FontPicker.svelte`). Like the picker it
@@ -96,7 +110,21 @@ system emoji font and the math font are never listed. Rows, in this order of sta
 - A greyed row says why ("Allow access to this device's fonts" as a button in Chromium,
   "This browser can't read installed fonts; use Chrome, Edge or the desktop app", "Not
   installed on this device"). Rows that cannot be embedded stay font names in the file.
-- **Only the characters used** (subsetting), a checkbox under the list, is on by default.
+- **How much of each font** (owner decision, 2026-11-27), a three-way choice under the list
+  (it replaced the "Only the characters used" checkbox), the same in every editor
+  (`FontScopeChoice.svelte` in `@gladoffice/fonts`, which `FontEmbedList` draws):
+  - **Whole font** (`font`): every face whole. A GladOffice font: all its unicode-range
+    slices merged into one face; a device font: the whole face.
+  - **Used slices** (`slices`): of a GladOffice font, only the slices the text's characters
+    fall in, each slice whole (Latin text in Lora carries the latin slice; one Chinese
+    character carries the whole of its slice). A device font has no slices: its whole face.
+  - **Used characters** (`glyphs`): each face cut to the characters the text uses, plus
+    the space, with the HarfBuzz subsetter (`@gladoffice/pdf-text/subset`). A device font
+    whose `fsType` forbids subsetting stays whole (section 4).
+
+  The default is **Used characters** for documents (docx, docm, dotx, dotm, pptx, .gladdoc,
+  .glad) and **Used slices** for the SVG and HTML exports (section 7). PDF exports have no
+  choice: they always embed subsets (fonts.md, Exports).
 - The default choice (`families: null`) is every `hosted` and `stored` family. Changing any
   checkbox stores the explicit list.
 - Common Office and system fonts are not embedded by default: they are `metric-only`, or
@@ -131,20 +159,22 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
   without a 700 face uses its nearest heavier weight for bold, and one without a heavier weight
   writes no bold face (Office emboldens the regular one). The text of a style without a face
   is cut into the face that draws it (bold italic into bold, then italic, then regular).
-- **Subsetting** cuts each face to the characters the document draws in that style (plus the
-  space), with the existing HarfBuzz subsetter (`@gladoffice/pdf-text/subset`, loaded on use).
-  Without subsetting the face keeps every character it has.
+- **Scope** (section 3): Used characters cuts each face to the characters the document draws
+  in that style (plus the space), with the existing HarfBuzz subsetter
+  (`@gladoffice/pdf-text/subset`, loaded on use). Used slices keeps every character of each
+  slice the text touches; Whole font keeps every character the face has.
 - **GladOffice fonts** are hosted in unicode-range slices. When the characters span several
   slices (European text in latin and latin-ext; any Chinese text), the slices' pinned subsets
   are **merged into one face** (`mergeSlices`: glyf-outline faces cut from the same font; the
   first slice's tables, the others' glyphs appended with composite references renumbered, one
   cmap, hmtx and maxp; GSUB, GPOS and GDEF are those of the first slice, the one drawing the
   space, so kerning across slices is lost). A character a slice's unicode-range claims but its
-  file lacks is taken from another slice that has it. Without subsetting every slice of the face
-  is merged.
+  file lacks is taken from another slice that has it. Used slices merges the touched slices
+  whole, Whole font every slice of the face.
 - **Device fonts** come from `sfntBytes`'s sources: Local Font Access in Chromium, the desktop
-  app's native reader elsewhere (section 8). A face in a collection (`.ttc`) is cut out. Bit 8
-  of `fsType` (no subsetting) makes the whole face embedded even with subsetting on.
+  app's native reader elsewhere (section 8). A face in a collection (`.ttc`) is cut out. Used
+  slices and Whole font embed the whole face; bit 8 of `fsType` (no subsetting) makes the
+  whole face embedded under Used characters too.
 - **Stored faces** are written back with their own bytes, unchanged, so open → save → open
   keeps them byte for byte. They are cut again only when the text now uses a character the
   stored face lacks and a source (`hosted` or readable `device`) can give it; with no source
@@ -184,7 +214,7 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
   pptx keeps its faces as `stored`.
 - **.glad**: each face is a `media/<16 hex>.ttf` (or `.otf`) file, named and checked like any
   media, listed in `document.json` as
-  `"fonts": {"embed": true, "subset": true, "files": [{"family": "Lora", "style": "bold", "src": "media/….ttf"}]}`
+  `"fonts": {"embed": true, "scope": "glyphs", "files": [{"family": "Lora", "style": "bold", "src": "media/….ttf"}]}`
   (written only when the setting says something; schema 6). On open
   each file is registered with `FontFace` under its family and style before the first paint of
   text in it (the deck-fonts path, `packages/artboard/src/fonts/deck-fonts.ts`); an embedded
@@ -202,14 +232,30 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
 - `docs read`, `slides read` and `design read` (and their MCP tools) give a `fonts` field: each
   family with its `status` and whether it is embedded now, and the stored setting.
 
-## 7. SVG export
+## 7. SVG and HTML exports
 
 The Text choice **Embed fonts** (svg-editor.md, Text in exported SVGs) lists the drawing's
 families with the same rows, rules and defaults (section 3): `hosted` checked, `device`
 unchecked and starred, the rest greyed. An unchecked family stays a font name and is named
-under the choice as today ("Kept as font names, …"). Convert to outlines and the raster
-exports keep carrying every family they can. The choice of families is remembered per
-drawing for the session, not in the file.
+under the choice as today ("Kept as font names, …"). Under the list, **How much of each font**
+(section 3) defaults to **Used slices**, the export's behaviour before the choice. Convert to
+outlines and the raster exports keep carrying every family they can (Used slices). The choice
+of families and of the scope is remembered per drawing for the session, not in the file.
+
+Design, Slides and Website & App's **SVG** and **HTML** exports (the shared `collectFonts`,
+fonts.md, Exports › HTML and SVG) show the same **How much of each font** choice in their
+export options, default **Used slices**, remembered per document for the session:
+
+- **Used slices**: the WOFF2 files of the faces the text needs whose unicode-range covers its
+  characters, as before; a device font's whole face.
+- **Whole font**: every slice of each face the text needs (each WOFF2 file, with its
+  unicode-range); a device font's whole face.
+- **Used characters**: each of those slices cut to the characters it draws (plus the space)
+  with the HarfBuzz subsetter, its axes kept (no instancing), written as TrueType with the
+  slice's unicode-range; a device font cut as before.
+
+The video project exports (HyperFrames, Remotion) carry Used slices with no choice. Docs' HTML
+export inlines its page-picture fonts (Used slices) with no choice.
 
 ## 8. Device font bytes
 
@@ -250,6 +296,10 @@ Core (`packages/fonts/tests/embed.test.ts`):
 - `a subset face holds the document's characters and the space`
 - `characters across several slices are merged into one face`
 - `a face without subsetting keeps every character of its slices`
+- `each scope embeds the expected characters of a Latin and Chinese sample` (Whole font:
+  every slice; Used slices: the touched slices whole; Used characters: the text and the space)
+- `a device face is whole under Whole font and Used slices`
+- `a new document's setting is Used characters`
 - `a stored face is written back unchanged unless the text needs a character it lacks`
 - `an unreadable face is kept as a name and reported`
 
@@ -261,17 +311,21 @@ docx (`embedDocxFonts`; Docs tests):
 - `turning embedding off removes the font parts, relationships and settings`
 - `a docx saved with an unchanged setting keeps every part byte-identical`
 - `Docs reads a docx's embedding setting and its embedded faces as stored`
+- `each scope maps to saveSubsetFonts, and Used slices to the GladOfficeFontScope variable`
+- `a docx reopens with the scope it was saved with`
 - `the written docx validates against the WordprocessingML schema` (xmllint, `tools/ooxml-validate`)
 
 .gladdoc (`packages/gladdoc/tests`):
 
 - `a docx with embedded fonts round-trips through gladdoc with its font parts and settings`
+- `Used slices survives a round trip through gladdoc`
 
 pptx (`embedPptxFonts`):
 
 - `embedded pptx fonts are EOT fntdata parts in the embedded font list`
 - `an embedded pptx font decodes back to the face that was written`
 - `the presentation names embedTrueTypeFonts and saveSubsetFonts`
+- `Used characters writes saveSubsetFonts; Used slices and Whole font do not and reopen as Whole font`
 - `a pptx saved with an unchanged setting keeps every part byte-identical`
 - `the written pptx validates against the PresentationML schema`
 
@@ -281,6 +335,7 @@ pptx (`embedPptxFonts`):
 - `a .glad whose font setting says nothing writes no fonts`
 - `a .glad with embedded fonts opens and registers each face before drawing`
 - `fonts are read, a malformed face dropped, and another schema is refused`
+- `a .glad keeps its font scope, and an earlier subset flag reads as a scope`
 
 UI and shell:
 
@@ -288,8 +343,14 @@ UI and shell:
 - `the Save As font choice reaches the editor and is stored in the document`
 - `an AI save follows the stored setting without a dialog`
 - `Document properties changes the setting and marks the document unsaved` (Docs, artboard)
-- `the font list draws statuses, the star footnote and the subset option` (`FontEmbedList`)
+- `the font list draws statuses, the star footnote and the scope choice` (`FontEmbedList`)
+- `the scope choice offers Whole font, Used slices and Used characters` (`FontScopeChoice`)
 - `the SVG Embed fonts list leaves an unchecked family as a name`
+- `the SVG export's scope defaults to Used slices and is remembered per drawing`
+- `the Design SVG and HTML exports carry each scope` (`packages/artboard`, collectFonts:
+  `collectFonts carries whole faces, used slices or used characters`)
+- `a docx saves with each font scope` (E2E, Chromium)
+- `an SVG exports its fonts with each scope` (E2E, Chromium)
 - `a docx saved with embedded fonts reopens and draws with them` (E2E, Chromium)
 
 Desktop (`apps/desktop/src-tauri`, Rust):

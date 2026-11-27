@@ -876,18 +876,23 @@ picture export share their fonts`, `render draws its pages with one set of pictu
 fonts`, `text render inlines only the font slices the preview draws`,
   `Simplified Chinese fonts apply from the picker and export subset PDF text and PPTX
 names` (E2E, Chromium, Firefox and WebKit).
-- **HTML and SVG** (Design, Slides): GladOffice fonts are embedded as now (the WOFF2 files
-  the text needs). A device font is embedded when access is granted and its license
-  allows embedding: `sfntBytes` reads `FontData.blob()` and cuts the face (also one
-  inside a collection, which `@font-face` cannot load) to the characters the export
-  draws, per weight used. The file is TrueType or OpenType, declared with its own
+- **HTML and SVG** (Design, Slides, Website & App, and the SVG editor's Embed fonts): how
+  much of each font goes in is the export's **How much of each font** choice
+  (font-embedding.md, sections 3 and 7; default **Used slices**). Used slices: of a
+  GladOffice font the WOFF2 files the text needs (the slices its characters fall in);
+  Whole font: every slice of those faces; Used characters: those slices cut to the text.
+  A device font is embedded when access is granted and its license
+  allows embedding: `sfntBytes` reads `FontData.blob()` and takes the face (also one
+  inside a collection, which `@font-face` cannot load) whole under Used slices and Whole
+  font, or cut to the characters the export draws under Used characters, per weight used. The file is TrueType or OpenType, declared with its own
   format and MIME type (`font/ttf`, `font/otf`; HTML: `fonts/device/`). Otherwise the
   export keeps the name, and the export notice names the font. The fonts a deck
   carries are not embedded either and are named too; the system emoji font and CSS
   generic families never are. The HTML export's README marks the families it does not
   carry.
 - **PDF** (Docs, Sheets, Design, Slides export, and the PDF editor): text in a GladOffice
-  or embeddable device font is real, selectable text in a subset of that face. When no
+  or embeddable device font is real, selectable text in a subset of that face. PDF exports
+  always subset and have no How much of each font choice. When no
   bytes are available (no access, a forbidding license, an unsupported browser), each
   exporter keeps its current fallback (Docs and Sheets: the metric-compatible face;
   Design: the page picture) and the export notice names the font. In the Design and
