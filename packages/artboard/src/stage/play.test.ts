@@ -17,7 +17,13 @@ const run = async (reduced: boolean) => {
   await playStageMove({
     track,
     kind: placeholderKind,
-    layer: { ready: Promise.resolve(), draw: (t, m) => drawn.push([t, m]), resize() {}, update() {}, destroy() {} },
+    layer: {
+      ready: Promise.resolve(),
+      draw: (t, m) => drawn.push([t, m]),
+      resize() {},
+      update() {},
+      destroy() {},
+    },
     from: 0,
     to: 1,
     reduced,

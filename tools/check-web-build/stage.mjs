@@ -9,14 +9,19 @@ import { lazyErrors } from './viewers.mjs'
  * `edit.ts`), the hosts' shot (`shot.ts`) and the names (`names.ts`) are the exceptions.
  */
 const stageLazyModule =
-  /packages\/artboard\/src\/(?:stage\/(?!(?:sanitize|edit|shot|names)\.ts$)|components\/stage\/|components\/canvas\/StageBackdrop\.svelte|components\/show\/Stage(?:Show|Planes)\.svelte|agent\/stage-ops\.ts$)/
+  /packages\/artboard\/src\/(?:stage\/(?!(?:sanitize|edit|shot|names|canvas\/sanitize)\.ts$)|components\/stage\/|components\/canvas\/StageBackdrop\.svelte|components\/show\/Stage(?:Show|Planes)\.svelte|agent\/stage-ops\.ts$)/
 
 /** Errors for any part of the stage loaded on use in the shell or a first open */
 export const stageLazyErrors = (report) =>
   lazyErrors(report, stageLazyModule, 'the continuous stage')
 
 /** each kind's runtime of an exported deck or website, Brotli */
-export const STAGE_RUNTIME_BROTLI = { strip: 24 * 1024, road: 40 * 1024, model: 200 * 1024 }
+export const STAGE_RUNTIME_BROTLI = {
+  strip: 24 * 1024,
+  road: 40 * 1024,
+  model: 200 * 1024,
+  canvas: 8 * 1024,
+}
 
 /**
  * The stage runtimes (`js/stage-<kind>.js`): each one chunk of the worker pipeline

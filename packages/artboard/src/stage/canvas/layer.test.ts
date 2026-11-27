@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest'
+import type { ArtboardDocument } from '../../types'
+import type { CanvasStage } from '../../types-stage'
+import { createDocument, createPage, createShape } from '../../utils/factory'
+import { setStageFaces } from '../faces'
+import { stageTrack } from '../track'
+import { kind } from './index'
+import { setCanvasArt } from './paint'
+import { canvasArt } from './art'
+import { withCanvasPlane, CANVAS_PLANE_NAME } from './pptx'
+
+const frame = { width: 1920, height: 1080 }
+const refs = [{ id: 'a' }, { id: 'b' }]
+const stage: CanvasStage = {
+  kind: 'canvas',
+  depth: { tilt: 10 },
+  boards: { b: { x: 3000, y: 2000, rotation: 15 } },
+  decorations: [
+    {
+      element: { ...createShape(), id: 'd1', x: 1400, y: 900, width: 200, height: 120 },
+      lift: 300,
+    },
+  ],
+}
+setCanvasArt(canvasArt)
+
+describe('the canvas layer', () => {
+  it('draws the plane, a card per board and the decorations, moved on draw', async () => {
+    const host = document.createElement('div')
+    const track = stageTrack(stage, refs, frame)
+    const layer = kind.mount(host, stage, track, {
+      ...frame,
+      mode: 'show',
+      reduced: false,
+      light: false,
+    })
+    await layer.ready
+    const cards = host.querySelectorAll<HTMLElement>('[data-board]')
+    const deco = host.querySelector<HTMLElement>('[data-decoration="d1"]')!
+    expect(cards).toHaveLength(2)
+    expect(deco.querySelector('svg')).not.toBeNull()
+    layer.draw(0)
+    expect(cards[0]!.style.transform).toBe('translate3d(0px, 0px, 0px) rotate(0deg) scale(1)')
+    // a lifted decoration stands towards the camera, with a shadow
+    expect(deco.style.transform).toMatch(/^perspective\(2160px\) translate3d\([^)]*, 300px\)/)
+    expect(deco.style.filter).toMatch(/drop-shadow/)
+    layer.draw(0.5, true)
+    expect(cards[0]!.style.transform).toMatch(/rotateX\(10deg\)/)
+    // reduced motion cuts
+    const cut = kind.mount(document.createElement('div'), stage, track, {
+      ...frame,
+      mode: 'show',
+      reduced: true,
+      light: true,
+    })
+    cut.draw(0.4)
+    layer.destroy()
+    cut.destroy()
+    expect(host.children).toHaveLength(0)
+  })
+
+  it('in edit mode the other boards carry their slides as pictures', async () => {
+    const host = document.createElement('div')
+    const track = stageTrack(stage, refs, frame)
+    const layer = kind.mount(host, stage, track, {
+      ...frame,
+      mode: 'edit',
+      reduced: false,
+      light: false,
+    })
+    setStageFaces(layer, async (i) => `data:image/png;base64,${i}`)
+    await new Promise((r) => setTimeout(r, 0))
+    layer.draw(0)
+    const pics = [...host.querySelectorAll<HTMLImageElement>('[data-board] img')]
+    expect(pics.map((p) => p.style.visibility)).toEqual(['hidden', ''])
+  })
+
+  it('a canvas still is SVG made without a canvas', async () => {
+    const track = stageTrack(stage, refs, frame)
+    const url = await kind.still(stage, track, 0.5, frame)
+    expect(url).toMatch(/^data:image\/svg\+xml;/)
+    const svg = decodeURIComponent(url.slice(url.indexOf(',') + 1))
+    expect(svg).toContain('<rect width="100%" height="100%" fill="#eeeae3"/>')
+    expect(svg.match(/<rect [^>]*transform="matrix/g)).toHaveLength(2)
+    expect(svg).toContain('feDropShadow')
+    // the decoration's own markup, its ids its own
+    expect(svg).toMatch(/<g transform="matrix\([^"]*\)" filter="url\(#ds2\)"><svg/)
+  })
+
+  it("a canvas deck exports to pptx with the plane picture placed by each slide's camera and Morph", async () => {
+    const doc: ArtboardDocument = { ...createDocument(frame), kind: 'deck' }
+    doc.pages = [
+      { ...createPage(), id: 'a' },
+      { ...createPage(), id: 'b' },
+    ]
+    doc.stage = stage
+    const track = stageTrack(stage, refs, frame)
+    const out = await withCanvasPlane(doc, stage, track)
+    expect(out.stage).toBeUndefined()
+    const [p0, p1] = out.pages.map((p) => p.elements[0]!)
+    expect(p0).toMatchObject({ type: 'image', name: CANVAS_PLANE_NAME, rotation: -0 })
+    expect(p1).toMatchObject({ type: 'image', name: CANVAS_PLANE_NAME, rotation: -15 })
+    expect((p0 as { src: string }).src).toBe((p1 as { src: string }).src)
+    // the first slide's board fills the slide: the picture lies so its board is at the frame
+    expect(p0!.x).toBeLessThanOrEqual(0)
+    expect(out.pages[1]!.transition).toEqual({ effect: 'morph', duration: 1500 })
+    expect(out.pages[0]!.background).toBe('#eeeae3')
+  })
+})

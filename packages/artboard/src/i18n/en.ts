@@ -3064,6 +3064,22 @@ export const en = {
   'Move|3D object gizmo': 'Move|3D object gizmo',
   'Resize|3D object gizmo': 'Resize|3D object gizmo',
   'Turn|3D object gizmo': 'Turn|3D object gizmo',
+  // ── continuous stage: canvas (docs/spec/slides-stage.md, 10)
+  'Canvas|stage kind': 'Canvas|stage kind',
+  'Slight depth|canvas stage': 'Slight depth|canvas stage',
+  'Decorations|canvas stage': 'Decorations|canvas stage',
+  'Shape|canvas decoration': 'Shape|canvas decoration',
+  'Text|canvas decoration': 'Text|canvas decoration',
+  'Picture…|canvas decoration': 'Picture…|canvas decoration',
+  'Lift|canvas decoration': 'Lift|canvas decoration',
+  'Remove|canvas decoration': 'Remove|canvas decoration',
+  'Move the selected elements onto the plane|canvas stage':
+    'Move the selected elements onto the plane|canvas stage',
+  'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage':
+    'Drag boards and decorations on the map; the corner handle scales, the round one turns.|canvas stage',
+  'Canvas map|canvas stage': 'Canvas map|canvas stage',
+  'Scale|canvas map': 'Scale|canvas map',
+  'Turn|canvas map': 'Turn|canvas map',
   // ── continuous stage: depth road (docs/spec/slides-stage.md, 4.6)
   'Depth road|stage kind': 'Depth road|stage kind',
   'Route map|depth road': 'Route map|depth road',

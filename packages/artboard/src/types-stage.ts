@@ -2,8 +2,9 @@
 // The continuous stage: a scene behind a whole deck or website page, with a camera stop per
 // slide or section (docs/spec/slides-stage.md, 1).
 import type { LightField } from './types-lightfield'
+import type { CanvasStageFields } from './types-stage-canvas'
 
-export type StageKind = 'strip' | 'model' | 'road'
+export type StageKind = 'strip' | 'model' | 'road' | 'canvas'
 
 /** how a model's pose travels to a stop (docs/spec/slides-stage.md, 3.2) */
 export type StageMotion = 'straight' | 'spin' | 'bounce' | 'burst'
@@ -112,4 +113,10 @@ export interface RoadStage extends StageBase {
   width?: number
 }
 
-export type Stage = StripStage | ModelStage | RoadStage
+/** the canvas kind (docs/spec/slides-stage.md, 10) */
+export interface CanvasStage extends StageBase, CanvasStageFields {
+  kind: 'canvas'
+}
+export type * from './types-stage-canvas'
+
+export type Stage = StripStage | ModelStage | RoadStage | CanvasStage

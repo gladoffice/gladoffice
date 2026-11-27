@@ -132,4 +132,6 @@ export function pruneStage(stage: Stage, stops: readonly StageStopRef[]): void {
   }
   if (stage.kind === 'strip' && stage.items)
     stage.items = stage.items.filter((i) => ids.has(i.stop))
+  if (stage.kind === 'canvas' && stage.boards)
+    for (const id of Object.keys(stage.boards)) if (!ids.has(id)) delete stage.boards[id]
 }
