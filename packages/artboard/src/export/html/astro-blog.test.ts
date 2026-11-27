@@ -206,6 +206,10 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
     expect(header).toMatch(/<script [^>]*src="js\/site\.js"[^>]*is:inline/)
     expect(footer).not.toContain('<script')
     expect(footer).toContain('Made with &#123;care&#125;')
+    // one main landmark and one skip link on a generated page: the layout's
+    expect(header + footer).not.toContain('<main')
+    expect(footer).not.toContain('gl-skip')
+    expect(text(files, 'src/layouts/Article.astro')).toContain('<main class="article" id="main">')
     // no page of the site
     expect(files.has('src/pages/site-header.astro')).toBe(false)
     expect(files.has('src/content/site-footer.json')).toBe(false)

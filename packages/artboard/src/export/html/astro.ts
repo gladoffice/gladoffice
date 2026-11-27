@@ -70,8 +70,11 @@ function bandComponent(
   const doc = parsed(source, moved)
   const head = [...doc.head.querySelectorAll('script')]
   if (!scripts) for (const el of doc.querySelectorAll('script')) el.remove()
-  // one colour scheme toggle: the footer's (it sits after the page)
+  // one colour scheme toggle: the footer's (it sits after the page); one main landmark and
+  // one skip link: the article layout's main and the header's link to it
   if (name === 'header') doc.querySelector('.gc-scheme-row')?.remove()
+  else for (const el of doc.querySelectorAll('.gl-skip')) el.remove()
+  for (const el of doc.querySelectorAll('main.gl-main')) el.replaceWith(...el.childNodes)
   inline(doc.body)
   for (const el of head) inline(el)
   const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT)

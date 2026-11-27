@@ -430,7 +430,7 @@ const { title } = Astro.props
 </Fragment>
 <div class="standard-page">
 __HEADER__
-<main class="article">
+<main class="article" id="main">
 <slot />
 </main>
 __FOOTER__
