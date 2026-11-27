@@ -7,7 +7,7 @@
 import type { SpaceStage } from '../../types-stage'
 import type { PlaneShot } from '../kind'
 import { between } from '../kind'
-import type { Track } from '../track'
+import { trackStage, type Track } from '../track'
 import { focalPx, placeMatrix, planeCss, viewMatrix, type Mat4 } from '../view'
 import { billboardShot, UNIT_HEIGHT } from '../road/camera'
 import { pathLengths, spaceCameraAt, type SpaceCamera } from './path'
@@ -25,6 +25,12 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
 /** CSS px of the frame per world unit */
 export const spaceUnitPx = (track: Pick<Track, 'height'>) => track.height / UNIT_HEIGHT
+
+/** the space a track was made for or remembered with */
+function spaceOf(track: Track): SpaceStage | undefined {
+  const made = stages.get(track) ?? trackStage(track)
+  return made?.kind === 'space' ? made : undefined
+}
 
 /**
  * `planes` gets only the track: the layer and the still remember each track's stage, and the
@@ -71,7 +77,7 @@ function globeAt(track: Track, stage: SpaceStage | undefined) {
 }
 
 /** the resolved stops and the camera at t */
-export function spaceShot(track: Track, t: number, stage = stages.get(track)): SpaceShot {
+export function spaceShot(track: Track, t: number, stage = spaceOf(track)): SpaceShot {
   const stops = resolveSpace(
     track.stops.map((s) => s.stop),
     globeAt(track, stage),
@@ -95,7 +101,7 @@ function facing(plane: Mat4, eye: readonly number[]): boolean {
   return plane[8]! * (eye[0]! - x) + plane[9]! * (eye[1]! - y) + plane[10]! * (eye[2]! - z) > 0
 }
 
-export function spacePlanes(track: Track, t: number, stage = stages.get(track)): PlaneShot[] {
+export function spacePlanes(track: Track, t: number, stage = spaceOf(track)): PlaneShot[] {
   if (!track.stops.length) return []
   const { stops, camera, view, travel, at } = spaceShot(track, t, stage)
   const k = spaceUnitPx(track)

@@ -6,7 +6,7 @@
  * Pure and Node-safe.
  */
 import type { PlaneShot } from '../kind'
-import type { Track } from '../track'
+import { trackStage, type Track } from '../track'
 import type { RoadStage, SpaceStage } from '../../types-stage'
 import { spaceOfRoad } from '../space/from-road'
 import { spacePlanes, spaceShot } from '../space/planes'
@@ -15,7 +15,13 @@ import { REST_DISTANCE, roadOf, type RoadCamera } from './camera'
 /** each track's space, made once for the road it was made from */
 const spaces = new WeakMap<Track, { road: RoadStage; stage: SpaceStage; track: Track }>()
 
-function spaced(track: Track, road: RoadStage = roadOf(track) ?? { kind: 'road', theme: '' }) {
+/** the road a track was made for or remembered with */
+function roadOfTrack(track: Track): RoadStage {
+  const made = roadOf(track) ?? trackStage(track)
+  return made?.kind === 'road' ? made : { kind: 'road', theme: '' }
+}
+
+function spaced(track: Track, road: RoadStage = roadOfTrack(track)) {
   let made = spaces.get(track)
   if (!made || made.road !== road) {
     made = { road, ...spaceOfRoad(road, track) }

@@ -46,6 +46,10 @@ export const KIND_DEFAULTS: Record<
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
+/** each track's stage, for a kind whose planes read more than the track (a space's `show`) */
+const made = new WeakMap<Track, Stage>()
+export const trackStage = (track: Track): Stage | undefined => made.get(track)
+
 /** the track of `stage` over the host's stops `refs`, in their order */
 export function stageTrack(
   stage: Stage,
@@ -71,5 +75,13 @@ export function stageTrack(
       stop,
     }
   })
-  return { kind: stage.kind, width: frame.width, height: frame.height, stops, length: at }
+  const track: Track = {
+    kind: stage.kind,
+    width: frame.width,
+    height: frame.height,
+    stops,
+    length: at,
+  }
+  made.set(track, stage)
+  return track
 }
