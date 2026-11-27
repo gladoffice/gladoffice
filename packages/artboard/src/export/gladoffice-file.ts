@@ -39,6 +39,7 @@ import { safeLinkUrl } from '../utils/links'
 import { sanitizeFilters } from '../utils/image-filters'
 import { keepGrain } from '../textures/grain'
 import { keepSite } from '../site/settings'
+import { cleanPost } from '../site/posts'
 import { SHADOW_ALIGNS } from '../utils/shadow'
 import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
@@ -701,6 +702,11 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.time !== undefined && !validTime(el.time)) delete el.time
       // what the element is for: a listed role, and a band only on a section
       if (el.role !== undefined && !ELEMENT_ROLE_SET.has(el.role)) delete el.role
+      // a picture's text alternative (template-semantics.md, Semantic websites)
+      const alt = (el as { alt?: unknown }).alt
+      if (alt !== undefined)
+        if (el.type === 'image' && typeof alt === 'string') el.alt = alt.slice(0, 250)
+        else delete (el as { alt?: unknown }).alt
       if (el.section !== undefined && !(el.role === 'section' && SECTION_KIND_SET.has(el.section)))
         delete el.section
       // a visual style's marks: a decoration kind (never with a role), the user's own properties
@@ -1030,6 +1036,11 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
     if (p.layout !== undefined && typeof p.layout !== 'string') delete p.layout
     if (p.role !== undefined && !PAGE_ROLE_SET.has(p.role)) delete p.role
+    if (p.post !== undefined) {
+      const post = cleanPost(p.post)
+      if (post) p.post = post
+      else delete p.post
+    }
     sanitizeCustom(p)
     keepGrain(page)
     if (

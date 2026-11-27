@@ -21,10 +21,14 @@ decoration: applying another template replaces them.
     `brand` (the name in a logo lockup or header), `contact` (address, phone, email,
     URL), `footer`, `price`, `name` (a person's name), `role-title` (a person's job
     title), `page-number`, `blank` (a write-in line of underscores, left for the reader's
-    handwriting). A calendar's or planner's day numbers are `date`s and its weekday
-    letters or names `label`s; a phone status bar's clock is a `time`.
+    handwriting), `tag` (a tag or category chip), `author` (an article's byline name),
+    `lead` (a paragraph introducing a section or an article, larger than body) and `legal`
+    (copyright and small print). A calendar's or planner's day numbers are `date`s and its
+    weekday letters or names `label`s; a phone status bar's clock is a `time`.
   - Media: `picture` (a photograph or illustration the user is expected to replace,
     including an empty photo frame), `logo`, `icon`, `chart`, `table`, `video`, `qr`.
+    An image element also has an `alt` field (the picture's text alternative; Semantic
+    websites, New fields).
   - Structure: `collection` on a group whose children repeat (cards, features, team
     members, pricing tiers, steps, agenda rows), `item` on each repeated child group.
     Inside an item, children use the roles above; they mean "the item's title", "the
@@ -32,10 +36,11 @@ decoration: applying another template replaces them.
 - **Page field `role`** (optional):
   - Decks: `title`, `section`, `content`, `two-content`, `comparison`, `picture`,
     `quote`, `stats`, `agenda`, `team`, `timeline`, `closing`.
-  - Websites (one page per site page): `home`, `about`, `services`, `work`,
-    `pricing`, `contact`, `blog`, `other`; a group with role `section` and a
-    `section` field (`nav`, `hero`, `features`, `gallery`, `testimonial`, `pricing`,
-    `team`, `faq`, `cta`, `contact`, `footer`) marks each band of a page.
+  - Websites (one page per site page): `home`, `about`, `services`, `work`, `contact`,
+    `events`, `article`, `archive`, `other` (`pricing` and `blog` are retired: Semantic
+    websites, Page roles); a group with role `section` and a `section` field (`nav`, `hero`,
+    `features`, `gallery`, `testimonial`, `pricing`, `team`, `faq`, `cta`, `contact`,
+    `footer`, `intro`, `posts`, `article`, `newsletter`) marks each band of a page.
   - Apps (one page per screen): `onboarding`, `home`, `list`, `detail`, `form`,
     `profile`, `settings`, `other`.
   - Designs: optional; a single-page design needs none.
@@ -43,7 +48,8 @@ decoration: applying another template replaces them.
   placeholder (`title`, `subtitle`, `body`, …) unless it sets its own.
 - **Search.** The telling page kinds are search words of the template (its facets, `f`,
   English): the deck pages `agenda`, `timeline`, `stats`, `quote`, `comparison`, `team`;
-  the site pages `about`, `services`, `pricing`, `blog`, `contact`; the site sections
+  the site pages `about`, `services`, `contact` (`pricing` and `blog` are no longer page
+  roles of a website; `pricing` stays a section kind); the site sections
   `features`, `gallery`, `testimonial`, `pricing`, `team`, `faq`, `contact`; the app
   screens `onboarding`, `profile`, `settings` (owner decision, 2026-11-09). Kinds most
   templates of a kind have, or that say nothing on their own (`title`, `content`,
@@ -51,8 +57,11 @@ decoration: applying another template replaces them.
   `a template's telling page kinds are search words` (`packages/templates/src/facets.test.ts`).
 - **Validator:** `role`, page `role` and `section` take only the values above; a group
   with role `collection` has at least two children with role `item`. Every template
-  page has at least one element with a text or media role. Acceptance: `roles take only
-the listed values`, `a collection holds items`.
+  page has at least one element with a text or media role. A website page with a retired
+  role (`pricing`, `blog`) gets the note "retired page role" until `tools/infer-sections.mjs`
+  has relabelled the templates, then it is refused. The checks of a website's bands, title and
+  pictures are in Semantic websites, Checks. Acceptance: `roles take only the listed
+values`, `a collection holds items`.
 - **Authoring:** AUTHORING.md lists the roles; new templates carry them.
   `tools/infer-roles.mjs` proposes roles for existing templates from their geometry and
   text (the largest text near the top is the title, long text is body, a large picture
@@ -88,6 +97,518 @@ without treating prose or contacts as venues`, `refreshes inferred roles while k
 authored roles and all other bytes`, `gives a calendar grid, a status-bar clock and
 write-in lines their roles, and decorated elements none`, `labels a status badge and
 skips only a phone's status bar`.
+
+## Semantic websites
+
+Owner decisions, 2026-11-27: every website template is well semantic (HTML tags, class
+names, attributes), and every website can produce a fixed set of standard pages (home, the
+merged page kinds, article and text pages, list and taxonomy pages), all unified. All of it is
+Alpha. This section holds the vocabulary, the labelling of the templates, the export mapping
+and the validator. The standard pages, their editor and the exported project are in
+[editors/website-app.md](editors/website-app.md) (Standard pages, Semantic HTML export); the
+new fields are in [../format/glad.md](../format/glad.md) (App fields, Pages, Elements); the
+authoring rules are in `packages/templates/AUTHORING.md` (Roles, Websites). One vocabulary
+file is the source of truth: `packages/artboard/src/roles.ts`.
+
+### What exists (measured on `next`, 2026-11-27)
+
+The structure the owner asks for was mostly there; this work extends it instead of adding a
+second system.
+
+- **Roles existed** (Roles, above; `roles.ts`): element `role` (25 text roles, 7 media roles,
+  `collection` / `item` / `section`), page `role` and `section` on a band group. In `.glad`
+  they live in the `app` object (glad.md, App fields); in templates they are plain fields. The
+  `.glad` reader drops role values it does not know (`gladoffice-file.ts`).
+- **Corpus** (all 2,573 website templates, 7,910 pages; a script over `templates/website-*.json`):
+  - 2,252 templates have 3 pages, 259 have 4, 62 have 1–2. 99 % of pages have auto layout.
+  - Text roles: 269,661 of 269,723 texts carry one (99.98 %); pictures 14,942 of 15,145.
+  - Exactly one `title` on 7,890 pages (13 have none, 7 two or more); the title is the largest
+    title-or-heading text on 98 % of them.
+  - Bands: 33,607 `section` groups on 5,544 pages (70 %). **2,366 pages (30 %) have no
+    section group**: their bands are the converter's top-level frames (`home-al-3`…), easy to
+    label by rule. 947 sectioned pages also hold 1,604 unlabelled top-level groups. 118
+    sections lack a `section` kind. 1,006 section groups are nested (a section in a section),
+    mostly in one-band pages.
+  - Kinds: `features` 8,250 (the catch-all), `hero` 5,326, `nav` 4,978, `footer` 4,973, `cta`
+    3,301, `gallery` 2,414, `contact` 1,472, `faq` 1,305, `pricing` 693, `testimonial` 493,
+    `team` 284. The first band is `nav` on 4,785 pages; the last is `footer` on 4,931.
+  - Page roles (before the merge): every page has one: `home` 2,550, `contact` 1,911,
+    `services` 1,720, `other` 832, `about` 434, `work` 278, `pricing` 128, `blog` 57. The
+    `blog` pages are not real post lists (a "Check-up" features page, "Notes", "Stories");
+    `other` is mostly programmes, preparation, visit, review and join pages (ids `programme`
+    99, `prepare` 70, `visit` 33…).
+  - 23,951 `item`s in 4,887 `collection`s; 4,551 items have no title-like text.
+  - Links: 67,804 to pages, 9,150 to URLs.
+- **The export was not semantic.** The HTML export is the canvas renderer's markup
+  (`renderPageMarkup`): every text a `div`, every picture `<img alt="">`, no `h1`–`h6`, no
+  `header`/`nav`/`main`/`footer`/`section`, no list or figure markup. Semantic already: links
+  and buttons (website-app.md, Semantic boxes and links) and the head tags of Website
+  settings. Export mapping, below, changes the rest.
+- **No alt text field** existed on picture elements. Library pictures carry their generation
+  prompt in `assets/manifest.json`, the source for drafting alt text (Labelling, Alt text).
+- **Precedents reused:** `keep/` (Keeping content: fill a template page's slots by role,
+  repeat a collection's item design for N items, text fit) and `masters/derive.ts` (a deck's
+  master and layouts derived from its own slides). A generated standard page is the same idea:
+  a page derived from the template's own design by role.
+
+### Principles
+
+1. **A role never changes the look.** The canvas, PNG, PDF, PPTX and SVG ignore roles; the
+   HTML export changes tag names and adds attributes and classes but no box (Export mapping,
+   The rule).
+2. **One vocabulary**, `roles.ts`, shared by templates, `.glad`, the validator, keep-content,
+   the agent and the exports. No parallel field: the page `role` is the page type.
+3. **Store what cannot be derived; derive the rest.** Heading levels, landmarks, list
+   markup, button primary/secondary, `figure`/`figcaption` and class names are computed at
+   export from roles, nesting and geometry, never stored.
+4. **Optional everywhere.** A user's own website without roles still exports (Export mapping,
+   Documents without roles); templates are required to carry them (Checks).
+
+### Element roles added
+
+Existing roles keep their meaning. The additions (all optional):
+
+| Role     | On   | Meaning                                                        | Why it is needed                                                                        |
+| -------- | ---- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `tag`    | text | a tag or category chip ("Workshops", "#clay")                  | taxonomy links on articles and cards                                                    |
+| `author` | text | an article's byline name                                       | `name` stays for people in team and testimonial bands                                   |
+| `lead`   | text | a paragraph introducing a section or article, larger than body | today split between `subtitle` and `body`; a `subtitle` under a title is read as a lead |
+| `legal`  | text | copyright and small print                                      | `<small>` in the footer; today `footer`                                                 |
+
+Not added (derived instead): heading level, `button-primary` / `button-secondary` (from the
+button's ground), `figure` (a picture with an adjacent caption), `form` (the controls of a
+band), `card` (an `item`), `nav-link` (`nav`), `site-title` (`brand`), `icon-decorative` (an
+`icon` outside a link is decorative).
+
+### Section kinds
+
+The 11 existing kinds stay. `features` stays the catch-all. Owner decision, 2026-11-27: only
+four kinds are new (`intro`, `posts`, `article`, `newsletter`); `steps`, `stats`, `schedule`
+and `logos` are not added, and bands that would be those stay `features`.
+
+| Kind                                                                 | Meaning                                                                        | Exports as                                                      |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `nav`                                                                | the site header with brand and links                                           | `<header class="site-header">` holding `<nav class="site-nav">` |
+| `hero`                                                               | the first band with the page's h1                                              | `<section class="hero">`                                        |
+| `intro` (new)                                                        | a story, about or mission band: heading and running text, perhaps a picture    | `<section class="intro">`                                       |
+| `features`                                                           | repeated offerings or points                                                   | `<section class="features">`                                    |
+| `posts` (new)                                                        | the latest posts (filled from the post collection in the Astro project export) | `<section class="posts">`                                       |
+| `gallery`, `testimonial`, `pricing`, `team`, `faq`, `cta`, `contact` | as before                                                                      | `<section class="…">`                                           |
+| `newsletter` (new)                                                   | a band whose only form is an email sign-up                                     | `<section class="newsletter">`                                  |
+| `article` (new)                                                      | the body of an article or text page                                            | `<article class="article">`                                     |
+| `footer`                                                             | the site footer                                                                | `<footer class="site-footer">`                                  |
+
+`header` is **not** a kind: the existing `nav` band is the header (renaming it would touch
+4,978 bands and every keep-content rule for no gain).
+
+### Page roles
+
+The website page roles are `home`, `about`, `services`, `work`, `contact`, `events`,
+`article`, `archive` and `other`. Where the corpus shows the same kind of page, roles merge:
+
+| Role                      | Merges                                                                                    | Pages today (estimate)                            |
+| ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `home`                    | `home`                                                                                    | 2,550                                             |
+| `about`                   | `about`; `other` pages about the people or the place                                      | ~470                                              |
+| `services`                | `services`, `pricing` (a price list is what is offered); `other` classes, workshops, menu | ~1,900                                            |
+| `events` (new)            | `other` programme, sessions, fixtures, calendar, lineup                                   | ~250                                              |
+| `work`                    | `work`; `other` collection, stories, studies                                              | ~300                                              |
+| `contact`                 | `contact`; visit, join, book, tickets                                                     | ~1,950                                            |
+| `article` (new, standard) | an article or text page (website-app.md, Standard pages)                                  | 0 designed today                                  |
+| `archive` (new, standard) | the post list and its category and tag views (website-app.md, Standard pages)             | 0 (the 57 `blog` pages are relabelled by content) |
+| `other`                   | what fits none                                                                            | ~400                                              |
+
+`pricing` and `blog` are **retired**: there is no alias, and every template is relabelled in
+the same change. The validator gives the note "retired page role" until
+`tools/infer-sections.mjs` has relabelled the templates, then refuses both. `services` versus
+`events` and the remaining `other`s are where the rules are least sure (Labelling, Bands).
+
+### New fields
+
+| Where                 | Field                                                                        | Meaning                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| element (text, group) | `role` new values (Element roles added), `section` new kinds (Section kinds) | as above                                                                                                     |
+| page                  | `role` new values `events`, `article`, `archive`; `pricing`, `blog` retired  | Page roles                                                                                                   |
+| image element         | `alt` (string, at most 250 characters; `""` = decorative)                    | the picture's text alternative; content, so a top-level field, translated with the template text             |
+| page                  | `post` `{ date, author?, category?, tags?: string[], excerpt?, draft? }`     | makes an `article` page a post; `date` is an ISO 8601 day (`YYYY-MM-DD`)                                     |
+| document (`site`)     | `standardPages: { article?: true, lists?: true }`                            | the two switches (website-app.md, Standard pages); absent: both off; also set by the AI op `setSiteSettings` |
+
+- **The post collection** is `postsOf(doc)` (`packages/artboard/src/site/posts.ts`): the
+  `article` pages with `post`, drafts left out, newest first. `taxonomiesOf` gives the
+  categories and tags the posts name. `cleanPost` keeps a well-formed `post` (it needs a
+  valid `date`) and drops the rest when a file opens.
+- **The switches** are `site.standardPages` (`packages/artboard/src/site/settings.ts`,
+  `StandardPages`).
+- **Schema: minor 1.** The `.glad` format is schema 6, minor 1: `document.json` carries
+  `"minor": 1`. All additions are optional and change nothing drawn. A 6.0 reader drops
+  unknown role values silently and refuses unknown fields, so under the versioning rule
+  (glad.md, Versions and extensions) a file of minor 1 opens read-only in a 6.0 GladOffice
+  and nothing is lost. The template JSON schema (`schema/template.json`) and `gladSchema()`
+  have the same fields. No major bump.
+- **Where they live (owner decision, 2026-11-27).** `role` and `section` stay in `app` (they
+  are bookkeeping that keeps content); `post` and `alt` are plain top-level fields of the page
+  and the image, because another program drawing the file can show them.
+
+### How roles are set
+
+- **Templates:** authors (AUTHORING.md, Roles) and the labelling pipeline (Labelling).
+- **AI:** the agent's content ops already write roles (`agent/content.ts`); they gain the new
+  values, `alt` and `post`, and `setSiteSettings {standardPages}`.
+- **The user:** roles come with the template; a user's own band or text has none until set.
+  Owner decision, 2026-11-27: Alpha shows or edits no role, except **Alt text** on a selected
+  picture and the post fields on a post page; both the user must be able to write. There is
+  no "What is this?" field and no Layers badge.
+
+### Export mapping
+
+Website HTML, both flow and exact layout.
+
+#### The rule: retag, never re-box
+
+The semantic pass runs on the rendered page after `semanticMarkup` (which makes buttons and
+cards) and before the flow restyling. It may:
+
+- change a node's tag (`retag`, as `semantic.ts` already does for `<a>` and `<button>`);
+- add attributes (`class`, `id`, `aria-*`, `alt`, `datetime`, `aria-current`) and the skip
+  link;
+- add `<main>` as `display: contents` (the one wrapper, which lays out nothing).
+
+It may not add, remove or reorder boxes: every `[data-el-id]` and `.al-in` stays where the
+flow CSS expects it, so the page is pixel-identical (checked by the visual-diff harness,
+Acceptance). A zero-specificity reset keeps the user agent's styles out:
+
+```css
+:where(.al-page, .artboard-page)
+  :where(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    ul,
+    ol,
+    li,
+    figure,
+    figcaption,
+    blockquote,
+    address,
+    cite,
+    small,
+    time
+  ) {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  list-style: none;
+  font-style: inherit;
+}
+```
+
+Every element's own inline and `[data-el-id]` rules still win.
+
+#### Landmarks
+
+- The top-level `nav` band → `<header class="site-header">`; the group holding its `nav`
+  links → `<nav class="site-nav" aria-label="Main">` (the label in the page's language from a
+  small built-in table, like the menu button's "Menu"). One `banner` per page.
+- Bands between header and footer → one `<main id="main">` (`display: contents`).
+- The top-level `footer` band → `<footer class="site-footer">`; a group of `nav` links in it
+  → `<nav aria-label="Footer">`. One `contentinfo` per page.
+- An `article` band → `<article class="article">`. Every other band → `<section
+class="<kind>">` with `aria-labelledby` its heading's id; a band with no heading is a `<div>`
+  (an unnamed `section` is no landmark anyway).
+- A skip link "Skip to content" is the first focusable element, visually hidden until focused
+  (absolute, so no layout change).
+- The collapsed menu (`details.al-menu`) sits inside the `<nav>` it copies.
+- A page without a `nav` band or `footer` band has no header or footer landmark; the
+  validator requires both on template pages (Checks).
+
+#### Headings
+
+- **One `h1` per page:** the `title`; with no title, the largest `heading` of the first band
+  (Leipzig's programme page: its hero `heading` at 52 px). A second `title` exports as `h2`.
+- **Levels follow nesting, never size, and never skip:** a band's first heading (and any
+  heading of the same size outside items) is `h2`; a heading inside an `item` is one level
+  below the nearest heading above it in the band (`h3` under the band's `h2`, `h2` when the
+  band has none); nested items go one deeper, capped at `h6`. Other headings of a band smaller
+  than its first are `h3`.
+- **Not headings:** `eyebrow` (`<p class="…__eyebrow">`), `subtitle` and `lead`
+  (`<p class="…__lead">`), `stat`, `price`, `label`, and `name` (owner decision, 2026-11-27:
+  a team member's name is plain text, not a heading), and footer column labels
+  (`<p class="site-footer__heading">`: footers are not outlines).
+
+#### Elements
+
+| Role                                                    | HTML                                                                                                                                       | Class                                                    |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| `title`                                                 | `h1`                                                                                                                                       | `<band>__title`                                          |
+| `heading`                                               | `h2`–`h6` (Headings)                                                                                                                       | `<band>__heading`, in an item `card__title`              |
+| `eyebrow`                                               | `p`                                                                                                                                        | `<band>__eyebrow`                                        |
+| `subtitle`, `lead`                                      | `p`                                                                                                                                        | `<band>__lead`                                           |
+| `body`                                                  | `p` (one per paragraph: the renderer's paragraph boxes retagged; the text box `div`)                                                       | `<band>__text`                                           |
+| `list`                                                  | `ul`, or `ol` when numbered; its lines `li`                                                                                                | `<band>__list`                                           |
+| `quote` + `attribution`/`name` in one item or group     | `figure` > `blockquote` + `figcaption` (`cite` round the name)                                                                             | `quote`, `quote__text`, `quote__cite`                    |
+| `stat` + `stat-label`                                   | `p` + `p` (`dl` rejected: it needs re-boxing)                                                                                              | `stat__value`, `stat__label`                             |
+| `date`, `time`                                          | `time` with `datetime` when the text parses in the page's language, else `span`                                                            | `<band>__date`                                           |
+| `location`                                              | `p`                                                                                                                                        | `<band>__location`                                       |
+| `contact`                                               | `address` in the footer and contact bands, else `p`                                                                                        | `contact`                                                |
+| `cta`                                                   | the existing `<a>` / `<button>`; primary when its ground is filled (the first filled one in a group), secondary when outlined or text-only | `button button--primary` / `button--secondary`           |
+| `nav`                                                   | `a` inside the `nav`; the active one (`navState.active`) has `aria-current="page"`                                                         | `site-nav__link`                                         |
+| `brand`                                                 | the existing link home                                                                                                                     | `site-header__brand`                                     |
+| `caption` next to one picture in the same item or group | `figcaption`, the group a `figure`                                                                                                         | `figure`, `figure__caption`                              |
+| `caption` otherwise                                     | `p`                                                                                                                                        | `<band>__caption`                                        |
+| `label`, `name`, `role-title`, `price`                  | `p`                                                                                                                                        | `<band>__label`, `person__name`, `person__role`, `price` |
+| `tag`                                                   | `a` to the tag page when List pages is on, else `span`                                                                                     | `tag`                                                    |
+| `author`                                                | `span` (there is no author page, so no `rel="author"` link)                                                                                | `article__author`                                        |
+| `legal`, `footer`                                       | `small` / `p`                                                                                                                              | `site-footer__legal` / `site-footer__text`               |
+| `collection`                                            | its `.al-in` → `ul` and each `item` → `li` when every flow child is an item; else `role="list"` / `role="listitem"` on the existing nodes  | `<band>__list`, `card`                                   |
+| `item` holding a post                                   | `li` > `article` (the item's own node)                                                                                                     | `card card--post`                                        |
+| `picture`                                               | `img alt` (Alt text)                                                                                                                       | `<band>__picture`                                        |
+| `logo`                                                  | `img alt="<brand or site title>"`                                                                                                          | `site-header__logo`                                      |
+| `icon`                                                  | `aria-hidden="true"`, `alt=""`; an icon that is a link's only content names the link (`aria-label` from the target page's name)            | `icon`                                                   |
+| `chart`                                                 | `figure role="img"` with `aria-label` from the chart's title and series                                                                    | `chart`                                                  |
+| `table`, `video`, `qr`                                  | as exported today; `qr` has `alt="QR code: <url>"`                                                                                         |                                                          |
+| no role, `deco`                                         | `aria-hidden="true"` (shapes are `div`s, pictures `alt=""`)                                                                                | none                                                     |
+
+#### Class names
+
+- **Scheme (owner decision, 2026-11-27: unprefixed BEM).** Block = the band kind
+  (`site-header`, `hero`, `features`, `site-footer`, `article`) or a component (`card`,
+  `button`, `quote`, `figure`, `tag`, `person`, `stat`); element `block__part`; modifier
+  `block--variant`. Two bands of a kind on one page get `features features--2`. Only roles
+  decide the names.
+- Classes are **added** for people and tools reading the code; nothing in the exported CSS
+  selects by them (it keeps selecting `[data-el-id]` and the `al-*` / `gl-*` classes), so a
+  wrong class can never change the look.
+- Ids: a band's id stays its anchor id (in-page links, stage stops); a heading gets
+  `id="<band>-heading"` for `aria-labelledby`.
+
+#### Alt text
+
+- A `picture` exports `alt` from its `alt` field; empty or missing, the export falls back to
+  its caption (the `figure` row above) or, inside an item, `alt=""` with the item's heading
+  carrying the meaning. A `deco` picture is always `alt=""`.
+- Templates: every `picture` has `alt` in the template's language, translated with its text
+  (Translations; translators get it as one more string per picture). A picture in a link whose
+  link has no text: its alt names the destination.
+- A user's own picture: the alt is what they write (How roles are set); empty means
+  decorative. **Owner decision, 2026-11-27 (Alpha):** the HTML export dialog lists pictures
+  without alt text as a notice, never blocking. Documents' accessibility checks stay Beta
+  (accessibility.md); this notice is the only one in Alpha.
+
+#### Documents without roles
+
+A website page whose bands have no `section` kind gets the same rules as the labelling pass
+(Labelling, Bands) at export time, in memory: top bar → header, last band with footer-like text
+→ footer, other top-level frames → `section` / `div`, the largest text of the first band →
+`h1`. A page without auto layout (exact export) gets the tags only, no landmark reordering:
+its DOM order is the layer order, which may not be the reading order (owner decision,
+2026-11-27: tags only).
+
+### Labelling the templates
+
+All 2,573 website templates (owner agreed, 2026-11-27). `tools/infer-sections.mjs` extends
+`tools/infer-roles.mjs`: the same core-file style, `--write`, keeps every other byte, a second
+run changes nothing. Review with `tools/render.mjs --roles`, which draws roles and kinds over
+the render.
+
+#### Bands
+
+1. **Find the bands.** The page's top-level groups. A group taller than 1.5 viewports holding
+   several title or heading runs (the one-band pages, a minority to be measured; for example
+   the `website-side-a-social` home, 1,861 px holding a title, two headings and two pictures)
+   is looked into: its direct child frames become the bands (the export retags them; the data
+   marks them `section`). Absolute decoration at top level stays decoration. A page with a
+   continuous stage keeps its stop list (the pass maps old stop ids to the new band ids, or
+   skips that page).
+2. **Kind by rule, first match wins, each rule with a confidence:**
+   - first band with `brand` and at least 2 `nav` links in the top 220 px → `nav` (0.99);
+   - last band with `footer` / `contact` / `nav` texts and no `title` → `footer` (0.99);
+   - band holding the page's `title` → `hero` (0.95);
+   - a form control of kind email and at most 2 other controls → `newsletter`; other controls
+     or a map / `contact` / `location` majority → `contact` (0.9);
+   - items with `price` → `pricing`; `quote` + `attribution`/`name` → `testimonial`; items with
+     `name` + `role-title` (+ picture) → `team`; at least 3 heading-text pairs whose headings
+     end in "?" (any script's question mark) → `faq` (0.9);
+   - at least 3 pictures and at most 2 texts per picture → `gallery` (0.85);
+   - one heading, at most 2 body texts and a `cta` → `cta` (0.85);
+   - heading + at least 120 words of body, no collection → `intro` (0.7);
+   - otherwise `features` (0.6).
+3. **Existing kinds are kept** unless a stronger rule (0.9 or more) disagrees; disagreements
+   are listed, never silently changed. `posts` and `article` bands are not inferred: no
+   existing template has one, they come with the curated and the generated pages.
+4. **Page roles** from the page id and name in all template languages (a small multilingual
+   word list: programme / Programm / programa and their equivalents in every template language → `events`), then the bands; `pricing`
+   → `services`, `blog` → by content.
+5. **Small print and leads:** a copyright line in the footer is `legal`; a `subtitle` under the
+   title is read as a `lead`. A text with no role (62 texts) gets one by the existing rules.
+
+#### Buckets (estimate from the corpus figures and a 30-template sample)
+
+| What                                                                            | Count                       | By rules                                                                                  | To AI                          |
+| ------------------------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------ |
+| Bands already kinded, kept                                                      | ~25,000                     | all                                                                                       | none                           |
+| `features` bands that become `intro`                                            | 8,250 `features` examined   | all (heading + long body, no collection)                                                  | none; the rest stay `features` |
+| Unkinded bands (2,366 pages without sections, 1,604 loose groups, 118 kindless) | ~13,700 bands (~5 per page) | ~90 % (header, footer, hero, cta are unambiguous)                                         | ~1,400 bands, ~800 pages       |
+| Page roles (`other`, `blog`, `pricing`)                                         | ~1,000 pages                | ~75 % by id and name                                                                      | ~250 pages                     |
+| Text roles                                                                      | 62 texts                    | all                                                                                       | none                           |
+| `tag`, `author`, `lead`, `legal`                                                | new                         | `legal` (© lines) and `lead` by rule; `tag` and `author` appear only on new article pages | none                           |
+| Alt text                                                                        | ~15,500 pictures            | drafted from the library prompt (Alt text)                                                | ~1,500 without a prompt        |
+
+With the four new kinds only, about 800 pages go to AI for bands (the larger figure of about
+2,000–2,500 pages belonged to splitting `features` into seven kinds, which was not chosen).
+
+#### AI fallback (Dot package; Codex Sol for text-only shards)
+
+- **What Dot gets per page:** the page render PNG (the editor's renderer, 1440 wide, bands
+  outlined and numbered), the band list (`n`, element ids, y and height, the roles inside with
+  font sizes and the first 60 characters of each text) and, for each ambiguous band, the
+  rule's best two guesses; the vocabulary with a one-line definition and 2 examples per kind;
+  the rules (`RULES.md`).
+- **What Dot returns:** one JSONL line per band `{"t": "<template>", "p": "<page>", "b":
+"<band id>", "k": "<kind>"}` and per page `{"t", "p", "role"}`; nothing else.
+- **Import** (`tools/infer-sections.mjs apply <file.jsonl>`): checks every line (known ids,
+  known values) and writes only `section` and `role`, keeping every other byte, like
+  `tools/uses.mjs apply`.
+- Batch: about 800 pages ≈ 3 shards of 300 pages; one Dot run.
+
+#### Alt text
+
+- Text-only first: for each `picture`, the library prompt (`assets/manifest.json`), the
+  page's language, the nearby heading and caption → one alt line (at most 125 characters, no
+  "image of") by Codex Sol in shards, as `uses` was labelled.
+- Pictures without a prompt (about 10 %): Dot with the picture.
+- Alt texts in template languages are new template text: the translation pipeline carries
+  them (Dot for the bulk, as for other big translations).
+
+### Checks
+
+In the validator (`validate-rules.mjs`, `packages/artboard/src/template-rules/semantic-rules.mjs`).
+They are notes (code `semantics`) on website templates while the relabelling runs, and become
+errors once it is done:
+
+- every top-level band of a website page is a `section` group with a kind, or decoration;
+- the first band is `nav`, the last `footer`, on every page;
+- exactly one `title` per page, in its first non-nav band (or the page names its `h1`
+  candidate), and it is the largest title or heading of the page;
+- no heading-level skip after deriving levels (the export's own function, run by the
+  validator);
+- every `picture` has a non-empty `alt`; `deco` pictures have none;
+- a `collection` holds at least 2 `item`s (exists); an `item` in a `posts` band has a `heading`
+  and a `date`;
+- page roles come from the website list; at most one `article` and one `archive` page;
+- an `article` page has exactly one `article` band holding a `title` and a `body`; an
+  `archive` page has one `posts` band with a `collection`.
+
+### Authoring
+
+AUTHORING.md's Roles and Websites sections have the new values, the band rules above (the
+first band is `nav`, the last `footer`, every top-level band is a section with a kind, one
+title per page), alt text in the template's language (none on decorative pictures), and
+"a website may add an `article` and an `archive` page (optional)". New templates must pass
+the checks above.
+
+### Curated article and list pages
+
+Owner agreed, 2026-11-27 (Alpha): 60–100 templates get hand-designed `article` and `archive`
+pages, so the generated pages (website-app.md, Standard pages) are the floor and not the only
+design.
+
+- **Selection:** websites whose purpose naturally publishes posts: uses `creative-writing`,
+  `literary-event`, `city-guide`, `travel-itinerary`, `nature-observation`,
+  `nonprofit-organisation`, `awareness-campaign`, `public-health`, `cultural-festival`,
+  `event-programme`, `concert-gig`, `film-screening`, `food-festival`, `farm-produce`,
+  `interior-design`, `personal-portfolio`, magazine, journal, studio and restaurant styles;
+  plus pages already named Notes, Journal, Stories, Updates or Zine (the 57 `blog` pages).
+  Spread: at most 2 per use case and per style family, both schemes readable, at least 10
+  right-to-left or CJK templates, ranked by `importance`. A list of ids goes to the owner
+  before the package.
+- **Dot package scope:** per template, the render of its pages, its JSON, the role-style
+  summary (`roleStyles`), the article and list page rules (Checks), two reference designs we
+  make first (one generated page each, as the floor to beat) and the sample content rules
+  (fictional, in the template's language). Dot returns per template one `article` page and
+  one `archive` page in the template's ids and fonts, with their translations in the
+  template's translation languages.
+- **Import:** the validator, a render review of all, and the owner sees 10.
+
+### Decisions
+
+Owner decisions, 2026-11-27, on the open questions; each follows the recommendation.
+
+1. **Where the switches and the commands live.** The two switches are in File › Website
+   settings, mirrored as a "Standard pages" block at the bottom of the Pages panel with a
+   toggle each; "New article" is in the Pages panel's add menu; a generated page is marked
+   Auto-generated and has Convert to ordinary page. Both switches default to off.
+2. **Taxonomy pages** as in website-app.md, Standard pages: a design preview with sample
+   posts in the editor, real pages only from posts.
+3. **No role editing UI in Alpha** except Alt text on a selected picture and the post fields on
+   a post page.
+4. **New section kinds: the minimal set.** Only `intro`, `posts`, `article`, `newsletter` are
+   new; `steps`, `stats`, `schedule` and `logos` are not added.
+5. **`post` and `alt` are plain (top-level) fields**; `role` and `section` stay in `app`.
+6. **No search page and no author pages.**
+7. **A team member's name is plain text,** not a heading.
+8. **Class names are unprefixed BEM.**
+9. **The missing-alt notice** is in the HTML export dialog in Alpha.
+10. **Exact-layout pages get tags only,** no DOM reordering.
+11. **The 404 page** comes with Article & text pages.
+12. **No Blog link is added to the designed header;** a link goes into the footer's links.
+13. **The sample article is not exported.**
+14. **Apps** (`kind: app`) get the same semantic export later, not now.
+
+### Acceptance
+
+Test names (the files are named when the tests are written). Existing ones:
+`packages/templates/src/roles-validate.test.ts` (`website bands carry kinds and every content
+picture has alt text (notes for now)`, `page roles take the merged website list`),
+`packages/templates/tools/infer-sections.test.mjs` (`infer-sections keeps authored kinds and
+every other byte`, `a second write changes nothing`, `the one-band page is split into its
+frames`, `a stage page is skipped`, `pricing becomes services and blog is relabelled by
+content`, `apply refuses an unknown band id and writes nothing`),
+`packages/artboard/src/site/role-styles.test.ts` (`the post collection is the article pages
+with post metadata, newest first, no drafts`), `packages/artboard/src/export/glad-files.test.ts`
+(`a .glad with the new roles is schema 6.1 and keeps alt, post and the standard pages`).
+
+Export:
+
+- `a website export has one header, one main and one footer landmark`
+- `the title is the page's only h1 and heading levels never skip`
+- `a heading in a card is one level below its band's heading`
+- `a collection whose flow children are all items is a list`
+- `a quote with its attribution is a figure with a blockquote and a figcaption`
+- `the active nav link carries aria-current`
+- `decoration is hidden from assistive technology`
+- `a picture exports its alt text, a decorative one an empty alt`
+- `a team member's name is plain text, not a heading`
+- `the HTML export dialog lists pictures without alt text`
+- `semantic tags change no box: the exported page matches the canvas` (the visual-diff
+  harness, `e2e/web/visual-diff.spec.ts`, on 40 templates at 1440, 768 and 390)
+- `a .glad with the new roles is schema 6.1 and opens read-only in a 6.0 reader`
+
+Standard pages and the Astro project: website-app.md, Standard pages.
+
+### Risks
+
+- **Pixel drift from tags.** A missed user-agent style (a `figure` margin, `address` italic)
+  changes the look. Mitigation: the reset plus the visual-diff harness on a fixed sample at
+  three widths, required before merge.
+- **`display: contents` on `<main>`.** Older Safari versions dropped the landmark from the
+  accessibility tree; current versions keep it. Accept, or give `<main>` no display change
+  where the page root allows (it is a flex child chain).
+- **Wrong kinds by rule** are invisible (no look change) and only cost semantics; the
+  validator and the render overlay catch the gross ones. AI cost grows with the vocabulary,
+  which is why the new kinds are four.
+- **Stage pages' stops** change when bands are relabelled; the pass keeps a stage page's stop
+  list (Labelling, Bands).
+- **Two renderings of the article** (canvas elements in the editor, prose CSS in the Astro
+  project) can drift; one `roleStyles` and a comparison test contain it.
+- **Template churn.** Every website file changes once (roles, alt); translation hashes cover
+  text, so only the new alt strings are new translation work. Run on a quiet day; other
+  template branches merge first or rebase onto the pass.
+- **Sample text in exports** could ship placeholder copy; the sample article is not exported.
 
 ## Status-bar drawing order
 
@@ -283,11 +804,11 @@ computed in the browser from bundled data; nothing is sent anywhere.
 - **Tiers** (`tier` of each occasion, Occasions). The numbers live in one place,
   `OCCASION_TIERS` in `packages/templates/src/importance.ts`:
 
-  | tier | occasions | `L` (days) | `B` |
-  | --- | --- | --- | --- |
-  | `major` | Christmas, Chinese New Year, Black Friday, Cyber Monday, Thanksgiving, Eid al-Fitr, Diwali, Easter, Halloween, Valentine's Day, Mother's Day, Father's Day, New Year's Day, New Year's Eve | 42 | 40 |
-  | `normal` | the other cultural, religious, commercial and seasonal days | 14 | 25 |
-  | `minor` | UN, international, awareness, fun and science days | 7 | 12 |
+  | tier     | occasions                                                                                                                                                                                  | `L` (days) | `B` |
+  | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | --- |
+  | `major`  | Christmas, Chinese New Year, Black Friday, Cyber Monday, Thanksgiving, Eid al-Fitr, Diwali, Easter, Halloween, Valentine's Day, Mother's Day, Father's Day, New Year's Day, New Year's Eve | 42         | 40  |
+  | `normal` | the other cultural, religious, commercial and seasonal days                                                                                                                                | 14         | 25  |
+  | `minor`  | UN, international, awareness, fun and science days                                                                                                                                         | 7          | 12  |
 
 - **Region.** The user's region is the region subtag of the browser's language
   (`navigator.language`: `en-CA` → `CA`), else of the interface language (`zh-TW` → `TW`),
@@ -948,8 +1469,8 @@ top level, after `pages`:
   - a **synthesized sound** on the `sfx` lane: `synth` holds one recipe as data
     (`{ recipe, params?, seed, gainDb, pan? }`, video.md, 1, Audio tracks; the recipes and
     their ranges in sound-effects.md, Recipes) and `src` is `""`.
-  A clip has no `score`: a template names library music by its id only, so it follows
-  library updates; a document made from it stores the score (video.md, 1, Score snapshot).
+    A clip has no `score`: a template names library music by its id only, so it follows
+    library updates; a document made from it stores the score (video.md, 1, Score snapshot).
 - **Music and effects only from our own sources** (owner decision, 2026-11-25, reversing
   the sound file of 2026-11-21): a template's music is music-library pieces (clips naming
   a piece id, with their cut, volume and fades) and its sound effects are clips on the

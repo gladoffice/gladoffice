@@ -137,6 +137,68 @@ describe('validator: roles', () => {
     expect(validateDocument(doc, cat).errors).toEqual([])
   })
 
+  it('website bands carry kinds and every content picture has alt text (notes for now)', () => {
+    const picture = (extra: Record<string, unknown>) => ({
+      id: 'pic',
+      type: 'image',
+      src: '',
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 100,
+      rotation: 0,
+      opacity: 1,
+      role: 'picture',
+      ...extra,
+    })
+    const nav = group('n', [text('b', { role: 'brand' })], {
+      role: 'section',
+      section: 'nav',
+      y: 0,
+    })
+    const hero = group('h', [text('t', { role: 'title' }), picture({})], { y: 100 })
+    const foot = group('f', [text('c', { role: 'legal' })], { role: 'section', section: 'footer' })
+    const notes: string[] = []
+    const t = template('website', { role: 'home' }, [nav, hero, foot])
+    // the semantic checks are notes, never errors, while the templates are relabelled
+    const semantic = /band|alt|title|nav|footer/
+    expect(
+      validateTemplate(t, 'website-roles.json', cat, notes).filter((e) => semantic.test(e)),
+    ).toEqual([])
+    expect(notes.join('\n')).toMatch(/1 band\(s\) without a section kind/)
+    expect(notes.join('\n')).toMatch(/1 picture\(s\) without alt text/)
+    const done: string[] = []
+    hero.role = 'section'
+    ;(hero as Record<string, unknown>).section = 'hero'
+    ;(hero.children[1] as Record<string, unknown>).alt = 'A potter at the wheel'
+    validateTemplate(
+      template('website', { role: 'home' }, [nav, hero, foot]),
+      'website-roles.json',
+      cat,
+      done,
+    )
+    expect(done.filter((n) => semantic.test(n))).toEqual([])
+    // alt belongs to a picture
+    const titled = [text('t1', { role: 'title', alt: 'x' }), text('t2', { role: 'body', y: 300 })]
+    expect(check('website', {}, titled).join()).toMatch(/alt is for pictures/)
+  })
+
+  it('page roles take the merged website list', () => {
+    const ok = [text('t1', { role: 'title' }), text('t2', { role: 'body', y: 300 })]
+    for (const role of ['events', 'article', 'archive'])
+      expect(check('website', { role }, ok)).toEqual([])
+    const notes: string[] = []
+    expect(
+      validateTemplate(
+        template('website', { role: 'pricing' }, ok),
+        'website-roles.json',
+        cat,
+        notes,
+      ),
+    ).toEqual([])
+    expect(notes.join()).toMatch(/retired page role "pricing"/)
+  })
+
   it('the validator lists the same roles as the document model', () => {
     expect(rules.ELEMENT_ROLES).toEqual([...roles.ELEMENT_ROLES])
     expect(rules.TEXT_ROLES).toEqual([...roles.TEXT_ROLES])

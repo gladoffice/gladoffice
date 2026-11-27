@@ -193,6 +193,18 @@ export const PAGE_VALUES: Record<string, Schema> = {
   autoLayout,
   responsive,
   stage: STAGE,
+  post: obj(
+    {
+      date: pattern(/^\d{4}-\d{2}-\d{2}$/),
+      author: str,
+      category: str,
+      tags: list(str),
+      excerpt: str,
+      draft: bool,
+    },
+    ['date'],
+    true,
+  ),
 }
 
 /** a page's `app` fields */
@@ -310,6 +322,7 @@ export const DOC_VALUES: Record<string, Schema> = {
         ['action'],
         true,
       ),
+      standardPages: obj({ article: { const: true }, lists: { const: true } }, [], true),
     },
     [],
     true,
