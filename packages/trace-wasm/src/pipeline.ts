@@ -56,7 +56,11 @@ export function tracePicture(
   if (settings.draw === 'centerline' && bw) return centrelineResult(map, settings)
 
   // flat pictures and illustrations keep the sub-pixel position of their anti-aliased edges
-  const fine = kind === 'flat' || kind === 'illustration' ? refineLabels(map, rgba, 2) : map
+  // (and the slivers that leaves, under 2 picture pixels, join their neighbours)
+  const fine =
+    kind === 'flat' || kind === 'illustration'
+      ? mergeSmallRegions(refineLabels(map, rgba, 2), 8)
+      : map
   const shapes = core.trace(regionsOf(fine), coreOptions(settings, fine.scale))
   for (const shape of shapes) {
     const gradient = gradients.get(shape.color)
@@ -111,7 +115,8 @@ function backgroundOf({ width, height, labels, palette }: LabelMap): number {
 
 /** the settings as the curve tracer's parameters, in label-map pixels */
 export function coreOptions(settings: TraceSettings, scale: number) {
-  const corner = { smooth: 120, auto: 60, sharp: 30 }[settings.corners]
+  // a turn sharper than this many degrees is a corner (90 keeps a square's corners)
+  const corner = { smooth: 135, auto: 90, sharp: 45 }[settings.corners]
   return {
     cutout: settings.layers === 'cutout',
     cornerThreshold: corner,

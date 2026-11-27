@@ -99,6 +99,21 @@ describe('Trace image quality', () => {
     expect(result.background).toBe(-1)
   })
 
+  // the budgets met on 2026-11-27 (the research's reference tracer: logo 219 nodes, MAE
+  // 0.24; cartoon 6,111, 8.82; photo 7,386, 8.19)
+  it.each([
+    ['logo', 220, 1],
+    ['cartoon', 9000, 9],
+    ['photo', 6000, 8.5],
+  ] as const)(
+    'the %s traces to at most %i nodes with a mean error under %d',
+    async (name, nodes, error) => {
+      const { figures } = await traced(name)
+      expect(figures.nodes).toBeLessThanOrEqual(nodes)
+      expect(figures.mae).toBeLessThan(error)
+    },
+  )
+
   it.each(FIXTURES)('%s: traces within its budget', async (name) => {
     const { figures } = await traced(name)
     console.info(name, JSON.stringify(figures))
