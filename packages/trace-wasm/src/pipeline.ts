@@ -92,9 +92,14 @@ export function tracePicture(
         detail: settings.detail,
         palette: settings.palette,
         snapEdges: kind === 'flat' || settings.gradients,
+        flatColours: kind === 'flat',
       })
   if (kind === 'photo') map = vote3(map)
-  map = mergeSmallRegions(map, minRegionArea(settings.detail, map.width, map.height))
+  map = mergeSmallRegions(
+    map,
+    minRegionArea(settings.detail, map.width, map.height),
+    kind === 'flat',
+  )
   const bands = map
   let gradients = new Map<number, Gradient>()
   if (settings.gradients && !bw) ({ map, gradients } = mergeRamps(map, clean))
@@ -106,7 +111,7 @@ export function tracePicture(
   // (the sub-pixel pass reads the bands' own colours; their ramps merge after it)
   let fine =
     kind === 'flat' || kind === 'illustration'
-      ? carryLabels(mergeSmallRegions(refineLabels(bands, rgba, 2), 8), bands, map)
+      ? carryLabels(mergeSmallRegions(refineLabels(bands, rgba, 2), 8, kind === 'flat'), bands, map)
       : map
   // Ignore background › By colour: the corner colour goes after the sub-pixel pass, so the
   // edges it leaves keep their anti-aliased position

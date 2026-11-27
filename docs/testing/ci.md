@@ -377,6 +377,7 @@ bun run --filter @gladoffice/sheets compat
 # local only (skipped in CI): Trace image's quality budgets on real pictures kept outside git
 # (packages/trace-wasm/README.md › Tests)
 (cd packages/trace-wasm && TRACE_FIXTURES=/path/to/trace-fixtures bunx vitest run tests/quality.test.ts)
+(cd packages/trace-wasm && TRACE_TEXT=/path/to/text-logos bunx vitest run tests/text.test.ts)
 
 # the push tier's build and E2E (web.yml); leads only build
 flock ../tmp/build.lock env GLADOFFICE_SPARSE_BUILD=1 NODE_OPTIONS=--max-old-space-size=12288 bun run build:web

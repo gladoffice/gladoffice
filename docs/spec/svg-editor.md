@@ -726,11 +726,17 @@ never name the tracing library or any other tracer.
   (or kept) as **one undo step**; the new group is selected.
 - **How it traces** (`packages/trace-wasm`): decode in the worker
   (`createImageBitmap`, `OffscreenCanvas`, long edge capped by Quality); detect the picture
-  kind; pre-pass (flat: 3×3 median; illustration: light bilateral; photo: bilateral and a
+  kind; pre-pass (flat: 3×3 median that leaves lines one or two pixels wide; illustration: light bilateral; photo: bilateral and a
   light mean shift, then a 3×3 vote; line art: background estimate and division, then an
   adaptive threshold); palette: OKLab k-means++ whose K grows while the error still drops
-  (≤ 24 automatic, 2–32 set); small regions merge into the neighbour they share most border
-  the closest colour (thin lines stay); in graphics an anti-aliased edge pixel takes the
+  (≤ 24 automatic, 2–32 set; a flat picture clusters only its flat pixels and the middles
+  of its thin lines, and K also grows while some of them are far from every colour, so a
+  thin stroke's ink and near shades keep colours of their own; each of its other pixels is
+  a blend of a flat colour within two pixels and one palette colour and takes the nearer
+  of the two, never a third colour); small regions merge into the neighbour they share most border
+  the closest colour (thin lines stay; in flat pictures a compact speck that stands out from
+  all around it and has the colour of a large region close by stays: an i-dot, an accent, a
+  full stop); in graphics an anti-aliased edge pixel takes the
   label of the side it is closer to; Gradients: neighbouring bands that together fit one
   linear or radial gradient (a ramp) merge into one region filled with it, tried from the
   closest colours, kept when the fit misses its pixels by little; sub-pixel edges for flat
@@ -744,7 +750,10 @@ never name the tracing library or any other tracer.
   snap and collinear merge; perfect circles, ellipses, rectangles and rounded rectangles
   (stacked only; an outline of up to 64 commands that keeps within 1.2 % of its size of the
   shape, gradient fills included unless turned; sides at the median of their points, the
-  corner radius by least squares); Find the best
+  corner radius by least squares; a long thin outline tries the rectangle first, within a
+  fifth of its short side; in flat pictures an outline of 3–12 straight sides becomes that
+  polygon, its sides by least squares, and a colour split into pieces by one region that
+  fills their joint hull lies under it, as a star on a disc); Find the best
   settings traces six settings on a reduced copy and keeps the lowest error + λ·nodes;
   Centreline turns line art into stroked centre lines.
 - **Code:** `packages/trace-wasm` (Rust core in `rust/`, the vendored tracer in `vendor/`
@@ -761,7 +770,10 @@ SVGs, a cartoon, a photo and a scan) stay outside git and run locally with
 2026-11-27): at most 8 shapes, the background one rounded rectangle with a gradient, the
 bars rounded rectangles with gradients, the sphere a circle with a radial gradient, MAE ≤
 2.5, a straight side within 0.5 px; logo ≤ 220 nodes with MAE < 0.55; photo ≤ 6,000 nodes
-with MAE ≤ 8.2; cartoon ≤ 9,000 nodes with MAE ≤ 9. `tests/quality.test.ts` holds them.
+with MAE ≤ 8.2; cartoon ≤ 9,000 nodes with MAE ≤ 9. `tests/quality.test.ts` holds them. Text logos (owner
+review, 2026-11-27; twelve, local with `TRACE_TEXT`, `tests/text.test.ts`): each within
+its MAE budget, and at least half their small marks (i-dots, accents, full stops) kept in
+their colour (the first version kept 38 %).
 
 **Acceptance** (unit in `packages/trace-wasm` and `apps/svg`, E2E `e2e/web/svg-trace.spec.ts`):
 
@@ -780,6 +792,9 @@ with MAE ≤ 8.2; cartoon ≤ 9,000 nodes with MAE ≤ 9. `tests/quality.test.ts
 - `the trace chunk loads only when the dialog opens and stays within its size budget`
   (E2E and `tools/check-web-build.mjs`)
 - `a 4000 px picture is scaled to the quality limit and the dialog says so` (E2E)
+- `the logo's star is one polygon of ten straight sides, above the disc`
+- `a graphic's thin line takes its own ink, not a nearer third colour`
+- `a dot beside a large region of its colour stays a mark; the same dot alone merges`
 
 ## Lottie import
 

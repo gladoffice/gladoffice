@@ -19,6 +19,70 @@ function sameColor(data: Uint8ClampedArray, p: number, q: number): boolean {
   )
 }
 
+function similarPixel({ width, height, data }: Rgba, p: number, x: number, y: number): boolean {
+  if (x < 0 || x >= width || y < 0 || y >= height) return false
+  const q = (y * width + x) * 4
+  return (
+    data[q + 3]! >= 128 &&
+    Math.abs(data[p]! - data[q]!) +
+      Math.abs(data[p + 1]! - data[q + 1]!) +
+      Math.abs(data[p + 2]! - data[q + 2]!) <
+      24
+  )
+}
+
+function similarWidth(
+  rgba: Rgba,
+  p: number,
+  x: number,
+  y: number,
+  dx: number,
+  dy: number,
+  limit: number,
+): number {
+  let count = 1
+  for (let d = 1; count <= limit && similarPixel(rgba, p, x - d * dx, y - d * dy); d++) count++
+  for (let d = 1; count <= limit && similarPixel(rgba, p, x + d * dx, y + d * dy); d++) count++
+  return count
+}
+
+function thinAcross(rgba: Rgba, p: number, x: number, y: number, dx: number, dy: number): boolean {
+  if (dx && dy)
+    return similarWidth(rgba, p, x, y, 1, 0, 3) <= 3 && similarWidth(rgba, p, x, y, 0, 1, 3) <= 3
+  return similarWidth(rgba, p, x, y, -dy, dx, 2) <= 2
+}
+
+const LINE_DIRECTIONS = [
+  [1, 0],
+  [0, 1],
+  [1, 1],
+  [1, -1],
+] as const
+
+function hasThinRun(rgba: Rgba, p: number, x: number, y: number): boolean {
+  const rowWidth = similarWidth(rgba, p, x, y, 1, 0, 3)
+  const columnWidth = similarWidth(rgba, p, x, y, 0, 1, 3)
+  // A two-pixel diagonal crosses up to three samples in a row or column.
+  const diagonalFits = rowWidth <= 3 && columnWidth <= 3
+  if (rowWidth > 2 && columnWidth > 2 && !diagonalFits) return false
+  for (const [dx, dy] of LINE_DIRECTIONS) {
+    if ((dx === 0 && rowWidth > 2) || (dy === 0 && columnWidth > 2) || (dx && dy && !diagonalFits))
+      continue
+    const before = similarPixel(rgba, p, x - dx, y - dy)
+    const after = similarPixel(rgba, p, x + dx, y + dy)
+    if (before && after) return true
+    if (!before && !after) continue
+    // At an endpoint, measure width at the middle of the run to reject bumps on wide regions.
+    const side = before ? -1 : 1
+    if (
+      similarPixel(rgba, p, x + 2 * side * dx, y + 2 * side * dy) &&
+      thinAcross(rgba, p, x + side * dx, y + side * dy, dx, dy)
+    )
+      return true
+  }
+  return false
+}
+
 export function median3(rgba: Rgba): Rgba {
   const { width, height, data } = rgba
   const out = data.slice()
@@ -57,6 +121,9 @@ export function median3(rgba: Rgba): Rgba {
         }
       }
       const middle = n >> 1
+      if (red[middle] === data[p] && green[middle] === data[p + 1] && blue[middle] === data[p + 2])
+        continue
+      if (hasThinRun(rgba, p, x, y)) continue
       out[p] = red[middle]!
       out[p + 1] = green[middle]!
       out[p + 2] = blue[middle]!

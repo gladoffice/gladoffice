@@ -12,7 +12,12 @@ interface Fit {
   centers: Oklab[]
   counts: Uint32Array
   error: number
+  /** the sample points over ΔE FAR from their centre */
+  far: number
 }
+
+/** a flat colour this far (ΔE) from every palette colour is missing from the palette */
+const FAR = 0.06
 
 const AUTOMATIC_COUNTS = [2, 3, 4, 6, 8, 12, 16, 20, 24]
 const SAMPLE_LIMIT = 10_000
@@ -167,17 +172,21 @@ function fit(points: Float32Array, previous: Oklab[], count: number, random: () 
   const counts = new Uint32Array(centers.length)
   const sums = new Float64Array(centers.length * 3)
   let error = 0
+  let far = 0
   for (let iteration = 0; iteration <= 5; iteration++) {
     counts.fill(0)
     sums.fill(0)
     error = 0
+    far = 0
     for (let p = 0; p < points.length; p += 3) {
       const l = points[p]!
       const a = points[p + 1]!
       const b = points[p + 2]!
       const label = nearest(l, a, b, centers)
       const q = label * 3
-      error += squaredDistance(l, a, b, centers[label]!)
+      const e = squaredDistance(l, a, b, centers[label]!)
+      error += e
+      if (e > FAR * FAR) far++
       counts[label] = counts[label]! + 1
       sums[q] = sums[q]! + l
       sums[q + 1] = sums[q + 1]! + a
@@ -197,7 +206,7 @@ function fit(points: Float32Array, previous: Oklab[], count: number, random: () 
     }
     if (!moved) break
   }
-  return { centers, counts, error: error / (points.length / 3) }
+  return { centers, counts, error: error / (points.length / 3), far }
 }
 
 function mergeNearby({ centers, counts }: Fit): Oklab[] {
@@ -292,10 +301,139 @@ function restoreFixedCount(rgba: Rgba, map: LabelMap, knownColors: Rgb[]): Label
   return assign(rgba, palette)
 }
 
+/**
+ * Flat pixels: like (within ΔRGB 30) at least five of their eight neighbours, or the
+ * middle of a thin line (its ink). An edge's blended pixels are neither, so they make no
+ * palette colours of their own and take one of their two sides (`snapMixed`).
+ */
+function flatPixels({ width, height, data }: Rgba): Uint8Array {
+  const flat = new Uint8Array(width * height)
+  const distance = (p: number, q: number) =>
+    Math.abs(data[p * 4]! - data[q * 4]!) +
+    Math.abs(data[p * 4 + 1]! - data[q * 4 + 1]!) +
+    Math.abs(data[p * 4 + 2]! - data[q * 4 + 2]!) +
+    Math.abs(data[p * 4 + 3]! - data[q * 4 + 3]!)
+  const like = (p: number, q: number) => distance(p, q) < 30
+  for (let y = 1; y < height - 1; y++)
+    for (let x = 1; x < width - 1; x++) {
+      const p = y * width + x
+      let n = 0
+      for (const q of [
+        p - width - 1,
+        p - width,
+        p - width + 1,
+        p - 1,
+        p + 1,
+        p + width - 1,
+        p + width,
+        p + width + 1,
+      ])
+        if (like(p, q)) n++
+      if (n >= 5) flat[p] = 1
+      else if (
+        lineCore(p, 1) ||
+        lineCore(p, width) ||
+        lineCore(p, width + 1) ||
+        lineCore(p, width - 1)
+      )
+        flat[p] = 1
+    }
+  return flat
+
+  /**
+   * The middle of a line one or two pixels wide that runs across `step`: alike along the
+   * line, and the two sides beyond it alike each other and unlike it
+   */
+  function lineCore(p: number, step: number): boolean {
+    const along =
+      step === 1 ? width : step === width ? 1 : step === width + 1 ? width - 1 : width + 1
+    if (!like(p, p - along) || !like(p, p + along)) return false
+    let before = p - step
+    let after = p + step
+    if (like(p, after)) after += step
+    else if (like(p, before)) before -= step
+    if (before < 0 || after >= width * height) return false
+    // (the sides may differ, anti-aliased; but each less than either differs from the line)
+    const side = distance(before, after)
+    return (
+      !like(p, before) && !like(p, after) && side < distance(p, before) && side < distance(p, after)
+    )
+  }
+}
+
+/**
+ * A pixel that is not flat is a blend of the flat colour around it (any label of a flat
+ * pixel within two pixels) and one palette colour: it takes the pair whose line from the
+ * first to the second passes closest to it, and of the two the one it is nearer to along
+ * that line. So a thin stroke keeps its ink and an edge takes one of its two sides, never
+ * a third colour that happens to be nearer.
+ */
+function snapMixed(map: LabelMap, { data }: Rgba, flat: Uint8Array): LabelMap {
+  const { width, height, palette } = map
+  const labels = map.labels.slice()
+  const k = palette.length
+  const bases = new Uint8Array(k)
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const p = y * width + x
+      if (flat[p] || map.labels[p] === NONE) continue
+      bases.fill(0)
+      let any = false
+      for (let dy = -2; dy <= 2; dy++)
+        for (let dx = -2; dx <= 2; dx++) {
+          const qx = x + dx
+          const qy = y + dy
+          if (qx < 0 || qy < 0 || qx >= width || qy >= height) continue
+          const q = qy * width + qx
+          if (flat[q] && map.labels[q] !== NONE) {
+            bases[map.labels[q]!] = 1
+            any = true
+          }
+        }
+      if (!any) continue
+      const r = data[p * 4]!
+      const g = data[p * 4 + 1]!
+      const b = data[p * 4 + 2]!
+      let best = map.labels[p]!
+      let bestOff = Infinity
+      for (let a = 0; a < k; a++) {
+        if (!bases[a]) continue
+        const [ar, ag, ab] = palette[a]!
+        for (let c = 0; c < k; c++) {
+          const [cr, cg, cb] = palette[c]!
+          const vr = cr - ar
+          const vg = cg - ag
+          const vb = cb - ab
+          const len2 = vr * vr + vg * vg + vb * vb
+          const t =
+            len2 === 0
+              ? 0
+              : Math.min(1, Math.max(0, ((r - ar) * vr + (g - ag) * vg + (b - ab) * vb) / len2))
+          const er = ar + t * vr - r
+          const eg = ag + t * vg - g
+          const eb = ab + t * vb - b
+          // a pair of a longer line wins a tie: the stroke's own ink, not a blend of it
+          const off = er * er + eg * eg + eb * eb - len2 * 1e-4
+          if (off < bestOff) {
+            bestOff = off
+            best = t < 0.5 ? a : c
+          }
+        }
+      }
+      labels[p] = best
+    }
+  return { ...map, labels }
+}
+
 export function quantize(
   rgba: Rgba,
   /** snapEdges: anti-aliased edge pixels take a neighbour's label (graphics, not photos) */
-  opts: Pick<TraceSettings, 'colors' | 'detail' | 'palette'> & { snapEdges?: boolean },
+  /** flatColours: a graphic of flat colours, clustered from its flat pixels only, every
+   * other pixel a blend of two of them (snapMixed) */
+  opts: Pick<TraceSettings, 'colors' | 'detail' | 'palette'> & {
+    snapEdges?: boolean
+    flatColours?: boolean
+  },
 ): LabelMap {
   if (opts.palette?.strict) return assign(rgba, opts.palette.colors)
 
@@ -303,12 +441,18 @@ export function quantize(
   const knownColors: Rgb[] = []
   const keys = new Set<number>()
   const blends = blendPixels(rgba)
+  const flat = opts.flatColours ? flatPixels(rgba) : null
+  let flatCount = 0
+  if (flat) for (let p = 0; p < flat.length; p++) flatCount += flat[p]!
+  // graphics cluster their flat pixels only (unless too few: a picture of thin lines)
+  const skip =
+    flat && flatCount > flat.length * 0.02 ? flat.map((f, p) => (f ? 0 : 1) | blends[p]!) : blends
   let opaque = 0
   let sampled = 0
   for (let i = 0; i < data.length; i += 4) {
     if (data[i + 3]! < 128) continue
     opaque++
-    if (!blends[i >> 2]) sampled++
+    if (!skip[i >> 2]) sampled++
     if (knownColors.length < opts.colors) {
       const color: Rgb = [data[i]!, data[i + 1]!, data[i + 2]!]
       const key = colourKey(...color)
@@ -328,8 +472,8 @@ export function quantize(
     return (seed >>> 0) / 0x100000000
   }
   // a picture of nothing but edges still has its own colours to sample
-  if (sampled === 0) blends.fill(0)
-  const points = sampleOpaque(data, sampled || opaque, knownColors, random, blends)
+  if (sampled === 0) skip.fill(0)
+  const points = sampleOpaque(data, sampled || opaque, knownColors, random, skip)
   let centers: Oklab[]
   if (opts.colors > 0) {
     // Fixed counts keep even close but distinguishable colours.
@@ -341,10 +485,14 @@ export function quantize(
     const target = (2.6 - opts.detail * 0.02) / 100
     const relativeDrop = 0.05
     let best = fit(points, [], AUTOMATIC_COUNTS[0]!, random)
+    // a graphic's flat pixels have exact colours: grow K while some of them, however few
+    // (a thin stroke's ink), are far from every colour so far
+    const flatSample = skip !== blends
+    const missing = (f: Fit) => f.far > Math.max(3, (points.length / 3) * 0.0008)
     for (let i = 1; i < AUTOMATIC_COUNTS.length; i++) {
-      if (best.error <= target ** 2) break
+      if (best.error <= target ** 2 && !(flatSample && missing(best))) break
       const grown = fit(points, best.centers, AUTOMATIC_COUNTS[i]!, random)
-      if (grown.error > best.error * (1 - relativeDrop)) break
+      if (grown.error > best.error * (1 - relativeDrop) && !(flatSample && missing(best))) break
       best = grown
     }
     centers = mergeNearby(best)
@@ -362,7 +510,12 @@ export function quantize(
     })
   }
   const assigned = assign(rgba, palette)
-  const map = opts.snapEdges ? dropUnused(snapBlends(assigned, rgba, blends)) : assigned
+  const map =
+    flat && skip !== blends
+      ? dropUnused(snapMixed(assigned, rgba, flat))
+      : opts.snapEdges
+        ? dropUnused(snapBlends(assigned, rgba, blends))
+        : assigned
   if (custom.length === 0 && map.palette.length < knownColors.length) {
     return restoreFixedCount(rgba, map, knownColors)
   }

@@ -8,6 +8,11 @@ export function minRegionArea(detail: number, width: number, height: number): nu
   return Math.max(2, Math.round((areaAt800 * width * height) / (800 * 800)))
 }
 
+/** a mark (mergeSmallRegions) differs this much (OKLab ΔE) from all its neighbours */
+const MARK_CONTRAST = 0.12
+/** and covers at least this many pixels */
+const MARK_AREA = 4
+
 function rootOf(parents: Uint32Array, id: number): number {
   while (parents[id] !== id) {
     const parent = parents[id]!
@@ -16,7 +21,12 @@ function rootOf(parents: Uint32Array, id: number): number {
   return id
 }
 
-export function mergeSmallRegions(map: LabelMap, minArea: number): LabelMap {
+/**
+ * Specks under `minArea` join a neighbour. With `marks`, a compact speck that stands out
+ * from all around it and has the colour of a large region close by stays: a dot or accent
+ * belongs to its letter.
+ */
+export function mergeSmallRegions(map: LabelMap, minArea: number, marks = false): LabelMap {
   if (minArea <= 1) return map
   const { width, height } = map
   const labels = map.labels.slice()
@@ -112,6 +122,35 @@ export function mergeSmallRegions(map: LabelMap, minArea: number): LabelMap {
       const total = counts.reduce((a, b) => a + b, 0)
       return counts.length >= 2 && counts[1]! >= total * 0.25
     }
+    /** a compact speck, with a large region of its colour within a few of its sizes */
+    const isMark = (root: number) => {
+      const area = areas[root]!
+      if (area < MARK_AREA) return false
+      let left = width
+      let right = 0
+      let top = height
+      let bottom = 0
+      for (let run = heads[root]!; run !== 0; run = links[run]!) {
+        const start = starts[run]!
+        const x = start % width
+        const y = (start - x) / width
+        left = Math.min(left, x)
+        right = Math.max(right, x + stops[run]! - start - 1)
+        top = Math.min(top, y)
+        bottom = Math.max(bottom, y)
+      }
+      const w = right - left + 1
+      const h = bottom - top + 1
+      if (Math.max(w, h) > 4 * Math.min(w, h) || area < 0.3 * w * h) return false
+      const reach = Math.ceil(2 * Math.max(w, h, Math.sqrt(minArea)))
+      const color = colors[root]!
+      for (let y = Math.max(0, top - reach); y <= Math.min(height - 1, bottom + reach); y++)
+        for (let x = Math.max(0, left - reach); x <= Math.min(width - 1, right + reach); x++) {
+          const other = components[y * width + x]!
+          if (other !== root && colors[other] === color && areas[other]! >= minArea) return true
+        }
+      return false
+    }
     const targets = new Uint32Array(runs + 1)
     const candidates = new Uint32Array(runs)
     let candidateCount = 0
@@ -203,6 +242,10 @@ export function mergeSmallRegions(map: LabelMap, minArea: number): LabelMap {
         if (start + width < n) {
           for (let q = start + width; q < stop + width; q++) addBorder(components[q]!)
         }
+      }
+      if (marks && closest > MARK_CONTRAST && isMark(id)) {
+        targets[id] = id
+        continue
       }
       if (best !== 0 || touchesNone) {
         targets[id] = best
