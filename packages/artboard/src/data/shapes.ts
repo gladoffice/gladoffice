@@ -216,7 +216,8 @@ const LIBRARY: ShapeDef[] = [
     name: 'Circle',
     group: 'basic',
     tags: ['ellipse', 'oval', 'round'],
-    path: 'M50,0 A50,50 0 1,1 49.99,0Z',
+    // two half circles: one arc that ends where it starts draws nothing once rounded
+    path: 'M50,0 A50,50 0 1,1 50,100 A50,50 0 1,1 50,0Z',
   },
   { id: 'triangle', name: 'Triangle', group: 'basic', tags: ['delta'], path: 'M50,0L100,100H0Z' },
   {
@@ -270,7 +271,7 @@ const LIBRARY: ShapeDef[] = [
     group: 'basic',
     tags: ['donut', 'circle'],
     fillRule: 'evenodd',
-    path: 'M50,0 A50,50 0 1,1 49.99,0Z M50,22 A28,28 0 1,0 50.01,22Z',
+    path: 'M50,0 A50,50 0 1,1 50,100 A50,50 0 1,1 50,0Z M50,22 A28,28 0 1,0 50,78 A28,28 0 1,0 50,22Z',
   },
   {
     id: 'squircle',

@@ -41,7 +41,10 @@ export interface CanvasNode {
   decoration?: CanvasDecoration
 }
 
-/** the cards (stop order), then the decorations (a higher lift later) */
+/**
+ * the cards (the larger first, so a detail board lying on an overview board shows on it; then
+ * stop order), then the decorations (a higher lift later)
+ */
 export function canvasNodes(stage: CanvasStage, track: Track): CanvasNode[] {
   const unit = unitPx(track)
   const out: CanvasNode[] = []
@@ -61,6 +64,7 @@ export function canvasNodes(stage: CanvasStage, track: Track): CanvasNode[] {
           scale: board.scale,
         },
       })
+  out.sort((a, b) => b.card!.scale - a.card!.scale)
   const decorations = [...(stage.decorations ?? [])].sort((a, b) => (a.lift ?? 0) - (b.lift ?? 0))
   for (const d of decorations) {
     const el = d.element

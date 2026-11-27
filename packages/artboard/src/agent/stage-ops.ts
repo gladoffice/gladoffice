@@ -7,7 +7,7 @@
 import { z } from 'zod'
 import { OpError, type GuideTopic } from '@gladoffice/platform/op-catalog'
 import { glbBounds, glbBytes, glbJson } from '@gladoffice/scene3d-core/embed'
-import type { ArtboardDocument, Element } from '../types'
+import type { ArtboardDocument, CanvasElement } from '../types'
 import type {
   CanvasDecoration,
   CanvasStage,
@@ -364,7 +364,7 @@ function applyDecorationOp(
     return { op: op.op, created: element.id }
   }
   if (op.op === 'setStageItem') {
-    const patch = { element: op.element as Partial<Element> | undefined, lift: op.lift }
+    const patch = { element: op.element as Partial<CanvasElement> | undefined, lift: op.lift }
     if (!setCanvasDecoration(stage, op.id, patch)) throw new OpError(`no decoration "${op.id}"`)
     const d = stage.decorations!.find((x) => x.element.id === op.id)!
     const problem = elementProblem(d.element)

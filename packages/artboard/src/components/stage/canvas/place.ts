@@ -2,7 +2,7 @@
 // A slide's element moved onto a canvas's plane where it stands on its board
 // (docs/spec/slides-stage.md, 10.8): from the slide's px to plane units, turned and scaled
 // by the board.
-import type { Element } from '../../../types'
+import type { CanvasElement } from '../../../types'
 import { UNIT_FRAME } from '../../../stage/canvas/camera'
 
 /**
@@ -10,10 +10,10 @@ import { UNIT_FRAME } from '../../../stage/canvas/camera'
  * scale; its size by the board's scale; its turn plus the board's
  */
 export function onPlane(
-  el: Element,
+  el: CanvasElement,
   board: { x: number; y: number; rotation: number; scale: number },
   frame: { width: number; height: number },
-): Element {
+): CanvasElement {
   const k = (UNIT_FRAME / frame.height) * board.scale
   const dx = (el.x + el.width / 2 - frame.width / 2) * k
   const dy = (el.y + el.height / 2 - frame.height / 2) * k
@@ -33,5 +33,5 @@ export function onPlane(
     width,
     height,
     rotation: turned,
-  } as Element
+  } as CanvasElement
 }

@@ -6,7 +6,7 @@
  * `setCanvasArt`, and the HTML export writes its markup into the stage data; the exported
  * runtime never carries it.
  */
-import type { ArtboardDocument, Element } from '../../types'
+import type { ArtboardDocument, CanvasElement } from '../../types'
 import type { CanvasDecoration, CanvasStage } from '../../types-stage'
 import { pageToSvg } from '../../export/svg'
 import { measureTextLines } from '../../export/measureText'
@@ -14,11 +14,11 @@ import { collectFonts, embeddedFontCss, fontDataUrl } from '../../fonts/embed'
 import { artPrefix, type CanvasArt } from './paint'
 
 /** a one-element page holding the decoration at its box's origin */
-function artDoc(element: Element): ArtboardDocument {
+function artDoc(element: CanvasElement): ArtboardDocument {
   const page = {
     id: 'canvas-art',
     background: 'transparent',
-    elements: [{ ...element, x: 0, y: 0, rotation: 0 } as Element],
+    elements: [{ ...element, x: 0, y: 0, rotation: 0 } as CanvasElement],
   }
   return {
     width: Math.max(1, element.width),

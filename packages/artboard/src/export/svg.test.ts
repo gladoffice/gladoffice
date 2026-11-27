@@ -11,6 +11,7 @@ import { importPptx } from '@gladoffice/pptx-artboard'
 import type { GroupElement, LineElement, ShapeElement } from '../types'
 import { createDocument, createImage, createLine, createShape, createText } from '../utils/factory'
 import { pageToSvg, scalePath } from './svg'
+import { shapeById } from '../data/shapes'
 import { styleRange } from '../text/runs'
 import { parseGladOfficeFile, serializeDoc } from './gladoffice-file'
 import { connectorSvg } from '../utils/connectors'
@@ -139,6 +140,20 @@ describe('scalePath', () => {
     expect(scalePath('M50,0 A50,50 0 1,1 49.99,0Z', 2, 1)).toBe('M100 0A100 50 0 1 1 99.98 0Z')
     expect(scalePath('m10 10l-5.5-5e1c1 1 2 2 3 3', 2, 2)).toBe('m20 20l-11 -100c2 2 4 4 6 6')
   })
+
+  it('a small circle or ring still draws: no arc ends where it starts once rounded', () => {
+    for (const id of ['circle', 'ring']) {
+      const d = scalePath(shapeById(id).path, 0.3944, 0.3944)
+      // every arc's end differs from where the path stood before it
+      let at = ''
+      for (const m of d.matchAll(/([MA])([^MAZ]*)/g)) {
+        const n = m[2]!.trim().split(/[ ,]+/)
+        const end = n.slice(-2).join(',')
+        if (m[1] === 'A') expect(end, `${id}: ${d}`).not.toBe(at)
+        at = end
+      }
+    }
+  })
 })
 
 describe('pageToSvg', () => {
@@ -185,11 +200,11 @@ describe('pageToSvg', () => {
     expect(pageToSvg(doc, 0)).toMatchInlineSnapshot(`
       "<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="300" viewBox="0 0 400 300">
       <defs>
-      <mask id="p1-1" maskUnits="userSpaceOnUse" x="-4" y="-4" width="208" height="208"><path d="M100 0A100 100 0 1 1 99.98 0Z" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/><path d="M100 0A100 100 0 1 1 99.98 0Z" fill="none" stroke="#000" stroke-width="0.67" stroke-linecap="butt" stroke-linejoin="round"/></mask>
+      <mask id="p1-1" maskUnits="userSpaceOnUse" x="-4" y="-4" width="208" height="208"><path d="M100 0A100 100 0 1 1 100 200A100 100 0 1 1 100 0Z" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round"/><path d="M100 0A100 100 0 1 1 100 200A100 100 0 1 1 100 0Z" fill="none" stroke="#000" stroke-width="0.67" stroke-linecap="butt" stroke-linejoin="round"/></mask>
       </defs>
       <rect width="400" height="300" fill="#ffffff"/>
       <g transform="translate(100 100)" data-el-id="s1"><g><path d="M0 0H200V200H0Z" fill="#5b6cf4" stroke="#112233" stroke-width="4" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="8 6"/></g></g>
-      <g transform="translate(120 100)" data-el-id="s2"><g><path d="M100 0A100 100 0 1 1 99.98 0Z" fill="#5b6cf4"/><path d="M100 0A100 100 0 1 1 99.98 0Z" fill="none" stroke="#445566" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round" mask="url(#p1-1)"/></g></g>
+      <g transform="translate(120 100)" data-el-id="s2"><g><path d="M100 0A100 100 0 1 1 100 200A100 100 0 1 1 100 0Z" fill="#5b6cf4"/><path d="M100 0A100 100 0 1 1 100 200A100 100 0 1 1 100 0Z" fill="none" stroke="#445566" stroke-width="2" stroke-linecap="butt" stroke-linejoin="round" mask="url(#p1-1)"/></g></g>
       <g transform="translate(200 100)" data-el-id="s3"><g><path d="M0 200C60 0 140 0 200 200" fill="transparent" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>
       <g transform="translate(100 200)" data-el-id="l1"><g><line x1="5.5" y1="12" x2="294.5" y2="12" stroke="#1f232d" stroke-width="3" stroke-dasharray="0.3 6" stroke-linecap="round"/><circle cx="5" cy="12" r="4" fill="#1f232d"/><path d="M290 7L300 12L290 17" fill="none" stroke="#1f232d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>
       <g transform="translate(100 240)" data-el-id="l2"><path d="M0 0H100V60H200" fill="none" stroke="#1f232d" stroke-width="2" stroke-linejoin="round" stroke-linecap="butt"/></g>

@@ -2,7 +2,7 @@
 <script lang="ts">
   import { t } from '../../../i18n'
   import { editor } from '../../../store/editorStore.svelte'
-  import type { Element } from '../../../types'
+  import type { CanvasElement } from '../../../types'
   import { stageStops, type StageTarget } from '../../../stage/edit'
   import { stageTrack } from '../../../stage/track'
   import {
@@ -45,9 +45,13 @@
   }
 
   /** a new decoration, centred on the current board */
-  function add(element: Element) {
+  function add(element: CanvasElement) {
     const c = here()
-    const el = { ...element, x: c.x - element.width / 2, y: c.y - element.height / 2 } as Element
+    const el = {
+      ...element,
+      x: c.x - element.width / 2,
+      y: c.y - element.height / 2,
+    } as CanvasElement
     editor.mapDocument((d) => {
       const s = canvasOf(d, target)
       if (s) addCanvasDecoration(s, { element: el })
