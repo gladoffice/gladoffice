@@ -41,7 +41,7 @@ function frameRequests(page: Page) {
     } catch {
       // a service worker's request has no frame
     }
-    if (!from.includes('/web-present') || request.isNavigationRequest()) return
+    if (!/\/present\.[\w-]*\.?html/.test(from) || request.isNavigationRequest()) return
     if (!url.startsWith('data:') && !url.startsWith('blob:')) seen.push(url)
   })
   return seen
@@ -253,6 +253,128 @@ test('a presented website switches light and dark and resizes in a window', asyn
   await page.keyboard.press('Escape')
   await expect(present).toHaveCount(0)
 })
+
+/**
+ * What the present frame's page is like at the moment it shows (editors/website-app.md,
+ * Reveal), taken as the frame announces it, and the layout shifts it has after
+ */
+async function watchReveal(page: Page) {
+  await page.addInitScript(() => {
+    if (!/\/present\./.test(location.pathname)) return
+    const w = window as unknown as { reveal?: Record<string, unknown>; shifts: number[][] }
+    w.shifts = []
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries())
+        w.shifts.push([e.startTime, (e as unknown as { value: number }).value])
+    }).observe({ type: 'layout-shift', buffered: true })
+    const dispatch = EventTarget.prototype.dispatchEvent
+    EventTarget.prototype.dispatchEvent = function (event: Event) {
+      if (event.type === 'gladoffice-present-shown') {
+        const inView = (el: Element) => {
+          const r = el.getBoundingClientRect()
+          return r.width > 0 && r.bottom > 0 && r.top < innerHeight
+        }
+        w.reveal = {
+          t: performance.now(),
+          fonts: document.fonts.status,
+          pictures: [...document.images].filter((i) => inView(i) && !(i.complete && i.naturalWidth))
+            .length,
+          entrances: [...document.querySelectorAll('.artboard-anim-hidden')].filter(inView).length,
+        }
+      }
+      return dispatch.call(this, event)
+    }
+  })
+}
+
+test('a presented website shows its first view complete at once and nothing shifts after it shows', async ({
+  page,
+}) => {
+  await watchReveal(page)
+  const frame = await fromTemplate(page, 'Kyoto Incense House')
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  const shown = frame.locator('[data-web-present-frame]')
+  // the spinner, not a white frame, until the page is complete
+  await expect(frame.locator('[data-web-present-wait]')).toBeVisible()
+  await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 30_000 })
+  await expect(frame.locator('[data-web-present-wait]')).toHaveCount(0)
+  await expect(shown).toHaveCSS('opacity', '1')
+  const site = frame.frameLocator('[data-web-present-frame]')
+  const reveal = () =>
+    site.locator('body').evaluate(() => {
+      const w = window as unknown as {
+        reveal?: Record<string, number | string>
+        shifts: number[][]
+      }
+      return { reveal: w.reveal, shifts: w.shifts }
+    })
+  const at = (await reveal()).reveal!
+  // its fonts loaded and its pictures in view decoded as it shows
+  expect(at.fonts).toBe('loaded')
+  expect(at.pictures).toBe(0)
+  // the first view's entrances start as it shows, from their start (the owner, 2026-11-27)
+  expect(at.entrances).toBeGreaterThan(0)
+  await expect
+    .poll(() =>
+      site.locator('body').evaluate(
+        () =>
+          [...document.querySelectorAll('.artboard-anim-hidden')].filter((el) => {
+            const r = el.getBoundingClientRect()
+            return r.width > 0 && r.bottom > 0 && r.top < innerHeight
+          }).length,
+      ),
+    )
+    .toBe(0)
+  await page.waitForTimeout(1500)
+  // nothing laid out moves after it shows
+  const { shifts } = await reveal()
+  const after = shifts.filter(([t]) => t! >= (at.t as number))
+  expect(after.reduce((sum, [, v]) => sum + v!, 0)).toBeLessThan(0.01)
+})
+
+/** a website with a stage (docs/spec/slides-stage.md, 2.5) by its template name */
+for (const [name, kind] of [
+  ['Pocket Post Parade', 'strip'],
+  ['Spindle Skate Hall', 'road'],
+  ['A Chair in the Round', 'model'],
+] as const)
+  test(`a presented website's stage is drawn and moves with the scroll (${kind})`, async ({
+    page,
+  }, testInfo) => {
+    const errors: string[] = []
+    page.on('console', (m) => {
+      if (m.type() === 'error' && !isReportOnlyNotice(m.text())) errors.push(m.text())
+    })
+    const frame = await fromTemplate(page, name)
+    await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+    const shown = frame.locator('[data-web-present-frame]')
+    await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 30_000 })
+    const site = frame.frameLocator('[data-web-present-frame]')
+    // the stage's runtime and data came with the page: its live layer is up
+    const layer = site.locator('.gladoffice-stage-layer')
+    await expect(layer).toHaveCount(1)
+    await expect(site.locator('.gladoffice-stage-backdrop img')).toHaveCSS('visibility', 'hidden')
+    // the stage alone, at the top and a screen further down: the camera has moved
+    await site
+      .locator('body')
+      .evaluate(() =>
+        document.head.insertAdjacentHTML(
+          'beforeend',
+          '<style>[data-el-id]{visibility:hidden!important}</style>',
+        ),
+      )
+    const picture = async (y: number) => {
+      await site.locator('body').evaluate((_, top) => scrollTo(0, top), y)
+      await page.waitForTimeout(600)
+      return shown.screenshot()
+    }
+    const top = await picture(0)
+    const down = await picture(900)
+    await testInfo.attach(`stage-${kind}-top.png`, { body: top, contentType: 'image/png' })
+    await testInfo.attach(`stage-${kind}-down.png`, { body: down, contentType: 'image/png' })
+    expect(down.equals(top)).toBe(false)
+    expect(errors.filter((e) => /Content Security Policy|Refused|stage/i.test(e))).toEqual([])
+  })
 
 test('presenting an app shows its clickable prototype phone-sized', async ({ page }, testInfo) => {
   const frame = await fromTemplate(page, 'Han River Night Runners', /^Mobile App \(\d+\)$/)

@@ -47,9 +47,13 @@
           // the look chosen in the editor, for a site with a light and a dark one
           if (data.theme === 'light' || data.theme === 'dark')
             page.documentElement.setAttribute('data-theme', data.theme)
-          // no inline script runs here: each becomes a blob: script, in the same place
+          // no inline script runs here: each becomes a blob: script, in the same place (a
+          // module stays a module); a data script (a stage's JSON) runs nothing and stays
           ;[].forEach.call(page.querySelectorAll('script'), function (script) {
+            var type = (script.getAttribute('type') || '').toLowerCase()
+            if (type && type !== 'module' && !/javascript/.test(type)) return
             var copy = page.createElement('script')
+            if (type === 'module') copy.type = 'module'
             if (!script.src)
               copy.src = URL.createObjectURL(
                 new Blob([script.textContent], { type: 'text/javascript' }),
@@ -59,6 +63,36 @@
           document.open()
           document.write('<!doctype html>' + page.documentElement.outerHTML)
           document.close()
+          // the editor shows the page once it is complete: loaded, its fonts and the pictures
+          // in view ready, its first view drawn; at most 4 s. The page's runtime starts the
+          // first view's entrances then (editors/website-app.md, Reveal)
+          var told = false
+          function shown() {
+            if (told) return
+            told = true
+            send({ type: 'gladoffice-present-shown' })
+            dispatchEvent(new Event('gladoffice-present-shown'))
+          }
+          setTimeout(shown, 4000)
+          function settle() {
+            var inView = [].filter.call(document.images, function (img) {
+              var box = img.getBoundingClientRect()
+              return box.width > 0 && box.bottom > 0 && box.top < innerHeight
+            })
+            Promise.all(
+              [document.fonts.ready].concat(
+                inView.map(function (img) {
+                  return img.decode().catch(function () {})
+                }),
+              ),
+            ).then(function () {
+              requestAnimationFrame(function () {
+                requestAnimationFrame(shown)
+              })
+            })
+          }
+          if (document.readyState === 'complete') settle()
+          else addEventListener('load', settle)
           // a link never navigates the frame: the editor opens the page, or a new tab
           function follow(event) {
             if (event.defaultPrevented || (event.type === 'auxclick' && event.button !== 1)) return

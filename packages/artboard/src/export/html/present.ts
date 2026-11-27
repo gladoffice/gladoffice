@@ -131,6 +131,8 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
       if (typeof html !== 'string') return null
       const doc = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
       if (anchor) doc.documentElement.setAttribute('data-anchor', anchor)
+      // its runtime starts the first view's entrances when Present shows it (website-app.md, Reveal)
+      if (!download) doc.documentElement.setAttribute('data-present', '')
       for (const style of Array.from(doc.querySelectorAll('style')))
         style.textContent = inlineCss(style.textContent ?? '', '')
       for (const el of Array.from(doc.querySelectorAll<HTMLElement>('[style]'))) {
@@ -156,22 +158,23 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
           const path = fileOf(el.getAttribute(attr), '')
           if (path) el.setAttribute(attr, dataUrl(path))
         }
-      if (download)
-        for (const script of Array.from(doc.querySelectorAll('script'))) {
-          const path = fileOf(script.getAttribute('src'), '')
-          if (path) {
-            script.removeAttribute('src')
-            const body = files.get(path)!
-            script.textContent = typeof body === 'string' ? body : new TextDecoder().decode(body)
-          }
-          // Slide sounds live in the runtime's JSON map rather than in media elements.
+      for (const script of Array.from(doc.querySelectorAll('script'))) {
+        // a runtime the folder keeps in js/ (a stage's) comes inline
+        const path = fileOf(script.getAttribute('src'), '')
+        if (path) {
+          script.removeAttribute('src')
+          const body = files.get(path)!
+          script.textContent = typeof body === 'string' ? body : new TextDecoder().decode(body)
+        }
+        // Slide sounds live in the runtime's JSON map rather than in media elements.
+        if (download)
           for (const path of files.keys())
             if (path.startsWith('sounds/'))
               script.textContent = (script.textContent ?? '').replaceAll(
                 JSON.stringify(path),
                 JSON.stringify(dataUrl(path)),
               )
-        }
+      }
       // Present's own light/dark button stands in for the page's toggle (editors.md, Controls)
       if (!download)
         for (const toggle of Array.from(doc.querySelectorAll('[data-scheme-toggle]')))
