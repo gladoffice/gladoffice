@@ -407,6 +407,161 @@ for (const [name, kind] of [
     expect(errors.filter((e) => /Content Security Policy|Refused|stage/i.test(e))).toEqual([])
   })
 
+/**
+ * the box of what differs from a picture's corner colour, px, and the picture's size: the
+ * object on a plain ground; read in `where` (a page or a frame, for its own blob: URLs)
+ */
+async function boxIn(where: Locator, url: string) {
+  return where.evaluate(async (_, src) => {
+    const img = new Image()
+    img.src = src
+    await img.decode()
+    const c = document.createElement('canvas')
+    c.width = img.width
+    c.height = img.height
+    const g = c.getContext('2d')!
+    g.drawImage(img, 0, 0)
+    const d = g.getImageData(0, 0, c.width, c.height).data
+    const [r0, g0, b0] = [d[0]!, d[1]!, d[2]!]
+    let [x0, y0, x1, y1] = [c.width, c.height, -1, -1]
+    for (let y = 0; y < c.height; y++)
+      for (let x = 0; x < c.width; x++) {
+        const i = (y * c.width + x) * 4
+        if (Math.abs(d[i]! - r0) + Math.abs(d[i + 1]! - g0) + Math.abs(d[i + 2]! - b0) < 40)
+          continue
+        x0 = Math.min(x0, x)
+        x1 = Math.max(x1, x)
+        y0 = Math.min(y0, y)
+        y1 = Math.max(y1, y)
+      }
+    return { left: x0, top: y0, width: x1 - x0, height: y1 - y0, size: [c.width, c.height] }
+  }, url)
+}
+
+/** the object's centre and size in a picture, as shares of its width and height */
+const shares = (b: Awaited<ReturnType<typeof boxIn>>) => ({
+  cx: (b.left + b.width / 2) / b.size[0]!,
+  cy: (b.top + b.height / 2) / b.size[1]!,
+  w: b.width / b.size[0]!,
+  h: b.height / b.size[1]!,
+})
+
+/** the drawn object's box in an element's picture, as shares of the element's width and height */
+const objectIn = async (page: Page, element: Locator) =>
+  shares(
+    await boxIn(
+      page.locator('body'),
+      `data:image/png;base64,${(await element.screenshot()).toString('base64')}`,
+    ),
+  )
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1100, height: 800 },
+])
+  test(`a presented model stage draws each stop as the editor's stage view does (${viewport.width}×${viewport.height})`, async ({
+    page,
+  }) => {
+    // slides-stage.md, 2.5, Breakpoints and The last sections (owner reports, 2026-11-27)
+    test.setTimeout(300_000)
+    await page.setViewportSize(viewport)
+    const frame = await fromTemplate(page, 'A Chair in the Round', undefined, '[data-stage-toggle]')
+    // Present: the same stops, each at the scroll that reaches it, the last at the very end
+    await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+    const shown = frame.locator('[data-web-present-frame]')
+    await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 60_000 })
+    const site = frame.frameLocator('[data-web-present-frame]')
+    await site
+      .locator('body')
+      .evaluate(() =>
+        document.head.insertAdjacentHTML(
+          'beforeend',
+          '<style>[data-el-id]{visibility:hidden!important}</style>',
+        ),
+      )
+    const stopsAt = await site.locator('body').evaluate(() => {
+      const data = JSON.parse(document.getElementById('gladoffice-stage')!.textContent!) as {
+        stops: { id: string }[]
+      }
+      const max = document.documentElement.scrollHeight - innerHeight
+      const tops = data.stops.map(
+        (s) =>
+          document.querySelector(`[data-el-id="${s.id}"]`)!.getBoundingClientRect().top + scrollY,
+      )
+      // the runtime's spreadTops: the sections below the end of the scroll over the last screen
+      const reach = tops.findIndex((top) => top > max)
+      if (reach < 0) return tops
+      const from = reach > 0 ? tops[reach - 1]! : 0
+      return tops.map((top, i) =>
+        i < reach ? top : from + ((max - from) * (i - reach + 1)) / (tops.length - reach),
+      )
+    })
+    // Present's own controls lie over the page's corner: out of the pictures
+    await frame
+      .locator('[data-web-present-controls]')
+      .evaluate((row: HTMLElement) => (row.style.visibility = 'hidden'))
+    const designBox = site.locator('.gladoffice-stage-layer > div').first()
+    // the editor's picture of each stop, in the design frame: the stills the page carries,
+    // drawn by the editor's own code (stageStill, its Stage view and thumbnails)
+    const stills = await site.locator('body').evaluate(
+      () =>
+        (
+          JSON.parse(document.getElementById('gladoffice-stage')!.textContent!) as {
+            stills: string[]
+          }
+        ).stills,
+    )
+    const inEditor = []
+    for (const still of stills) inEditor.push(shares(await boxIn(site.locator('body'), still)))
+    expect(inEditor).toHaveLength(6)
+    for (let i = 0; i < 6; i++) {
+      await site.locator('body').evaluate((_, y) => scrollTo(0, y), stopsAt[i]!)
+      await page.waitForTimeout(1500)
+      const live = await objectIn(page, designBox)
+      const want = inEditor[i]!
+      for (const k of ['cx', 'cy', 'w', 'h'] as const)
+        expect(Math.abs(live[k] - want[k]), `stop ${i + 1} ${k}`).toBeLessThan(0.02)
+    }
+    // from the fourth stop to the very end the object changes a little at each step of the
+    // scroll, never all at once (a whole move between two steps)
+    const max = await site
+      .locator('body')
+      .evaluate(() => document.documentElement.scrollHeight - innerHeight)
+    let before: Awaited<ReturnType<typeof objectIn>> | null = null
+    for (let y = stopsAt[3]!; ; y = Math.min(max, y + 15)) {
+      await site.locator('body').evaluate((_, top) => scrollTo(0, top), y)
+      await page.waitForTimeout(250)
+      const now = await objectIn(page, designBox)
+      if (before) expect(Math.abs(now.h - before.h), `at ${y}`).toBeLessThan(0.12)
+      before = now
+      if (y >= max) break
+    }
+  })
+
+test('a presented model stage shows its stills on a phone, never stretched', async ({ page }) => {
+  // slides-stage.md, 2.5, Phones (owner decision, 2026-11-27)
+  const frame = await fromTemplate(page, 'A Chair in the Round', undefined, '[data-stage-toggle]')
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
+  const shown = frame.locator('[data-web-present-frame]')
+  await expect(shown).toHaveAttribute('data-web-present-shown', 'true', { timeout: 60_000 })
+  const site = frame.frameLocator('[data-web-present-frame]')
+  await expect(site.locator('.gladoffice-stage-layer canvas')).toHaveCount(1)
+  // a window 390 px wide: below the phone breakpoint
+  await frame.locator('[data-web-present-mode]').click()
+  const slider = frame.locator('[data-web-present-width]')
+  await slider.focus()
+  await page.keyboard.press('Home')
+  for (let w = 320; w < 390; w += 10) await page.keyboard.press('ArrowRight')
+  await expect(site.locator('.gladoffice-stage-layer')).toHaveCount(0)
+  await expect(site.locator('canvas')).toHaveCount(0)
+  const still = site.locator('.gladoffice-stage-backdrop > img')
+  await expect(still).toHaveCSS('visibility', 'visible')
+  await expect(still).toHaveCSS('object-fit', 'cover')
+  await expect
+    .poll(() => still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+    .toBeGreaterThan(0)
+})
+
 test('a 3D model that turns on the web turns in Present too', async ({ page }) => {
   // a model of the library (fetched with the assets), uncompressed
   const banana = resolve(repoRoot, 'packages/model-library/files/models/kenney-food-banana.glb')

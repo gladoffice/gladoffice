@@ -2,10 +2,9 @@
 // What a host hands PageRenderer to draw the stage behind a page (docs/spec/slides-stage.md,
 // 2.3). Small and pure: the canvas, the thumbnails and the exports import it on their first
 // open; everything that draws loads with `import()` only when a shot is given.
-import type { ArtboardDocument, Page, Template } from '../types'
+import type { ArtboardDocument, DocKind, Page, Template } from '../types'
 import type { Stage } from '../types-stage'
 import { resolveKind } from '../export/html/kind'
-import { docKindFor } from '../utils/pages'
 import { stageOf, stageStops } from './edit'
 import type { StageStopRef } from './track'
 
@@ -67,11 +66,15 @@ export function pageShot(
 
 /**
  * A template's page at rest, as the template preview draws it: its stage's still at the
- * page's stop (a template is a document of its category's kind)
+ * page's stop (a template is a document of its category's kind, `docKindFor`)
  */
-export function templateShot(template: Template, page: Page, light = false): StageShot | undefined {
-  const doc = { ...template, kind: docKindFor(template.category) } as unknown as ArtboardDocument
-  return pageShot(doc, page, 'still', light)
+export function templateShot(
+  template: Template,
+  kind: DocKind,
+  page: Page,
+  light = false,
+): StageShot | undefined {
+  return pageShot({ ...template, kind } as unknown as ArtboardDocument, page, 'still', light)
 }
 
 function facesOf(doc: ArtboardDocument, stops: StageStopRef[]): NonNullable<StageShot['faces']> {

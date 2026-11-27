@@ -339,10 +339,29 @@ scroll()')`), the parts that are linear in the world position (a strip's paralla
 - **Reduced motion:** no runtime drawing: the backdrop shows the still of the section in
   view, switched as each section's top passes the middle of the viewport (a plain cut).
 - **Phones** (a viewport 640 px wide or narrower, or `pointer: coarse` and no hover): the
-  light mode (2.6).
+  light mode (2.6). A kind marked `stillsOnPhone` (the model; owner decision, 2026-11-27)
+  makes no live layer below the site's phone breakpoint (`max-width: 639.98px`): the backdrop
+  shows each section's still, cover-fitted and never stretched, cut as reduced motion cuts
+  them; crossing the breakpoint on resize switches between the two.
 - **Breakpoints:** the stage is the viewport's size at each of the site's breakpoints
   (desktop, tablet, phone; docs/spec/auto-layout.md); a strip keeps its ground line as a share
-  of the height, a road and a model scale by the viewport's height.
+  of the height, a road and a model scale by the viewport's height. A model is drawn in the
+  website's design frame placed where the page puts its content (`designPlace`,
+  `stage/model/pose.ts`, the one placement the editor's design frame, Present and the export
+  share): a page laid out by CSS keeps it at most its design width and centres it, a scaled
+  page scales it to the viewport's width, both from the viewport's top; the layer's box is
+  that frame, so the object is the editor's picture of the stop, scaled (owner report,
+  2026-11-27: the chair beside its floor, squashed or off-screen). Acceptance: `places a
+  website's design frame as its page places its content` (`stage/model/pose.test.ts`), `a
+  phone shows the sections' stills and makes no live layer; wider, the live layer in the
+  design's space` (`stage/site/runtime.test.ts`), Chromium `a presented model stage draws
+  each stop as the editor's stage view does` (`e2e/web/web-present.spec.ts`).
+- **The last sections** (owner report, 2026-11-27: the chair shrank at once at the very end):
+  a section whose top lies below the end of the page's scroll cannot be scrolled to; the
+  stops of those sections are spread evenly between the last top the page reaches and the
+  end of the scroll (`spreadTops`), so their moves play over the last screen. Acceptance:
+  `the last sections' stops, below the end of the scroll, are reached over the page's last
+screen` (`stage/site/runtime.test.ts`).
 - **Editor (Website & App):** Stage mode with the page's sections as the stops (4.5).
 
 ### 2.6 The light mode

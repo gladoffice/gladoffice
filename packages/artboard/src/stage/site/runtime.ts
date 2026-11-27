@@ -39,6 +39,8 @@ export interface SlideEventDetail {
 
 const reducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+/** the site's phone breakpoint (export/html/responsive): a kind may show stills there (2.5) */
+const PHONE = '(max-width: 639.98px)'
 /** phones and coarse pointers without hover: the light mode (2.6) */
 const lightMode = () =>
   typeof matchMedia === 'function' &&
@@ -202,6 +204,20 @@ export type ScrollLinked = (
   light: boolean,
 ) => boolean
 
+/**
+ * The scroll at which each section's stop is reached: its top, but the sections whose tops
+ * the page cannot scroll to (the last ones, below the end of the scroll) are spread evenly
+ * between the last top it can reach and the end, so the moves to them play over the page's
+ * last screen instead of all at once at its very end (2.5)
+ */
+export function spreadTops(tops: readonly number[], max: number): number[] {
+  const reach = tops.findIndex((top) => top > max)
+  if (reach < 0) return [...tops]
+  const from = reach > 0 ? tops[reach - 1]! : 0
+  const tail = tops.length - reach
+  return tops.map((top, i) => (i < reach ? top : from + ((max - from) * (i - reach + 1)) / tail))
+}
+
 /** a website page: a sticky backdrop the viewport's size, the camera on the scroll */
 export function runSite(
   kind: StageKindModule,
@@ -222,39 +238,60 @@ export function runSite(
   let max = 0
   const measure = () => {
     max = doc.documentElement.scrollHeight - win.innerHeight
-    tops = sections.map((el) => Math.min(max, el.getBoundingClientRect().top + win.scrollY))
+    tops = spreadTops(
+      sections.map((el) => el.getBoundingClientRect().top + win.scrollY),
+      max,
+    )
   }
   measure()
   const frame = () => ({ width: win.innerWidth, height: win.innerHeight })
   let track: Track = stageTrack(data.stage, data.stops, frame())
-  if (reducedMotion()) {
-    // section stills, cut as each section's top passes the middle of the viewport
-    const cut = () => {
-      const middle = win.scrollY + win.innerHeight / 2
-      let i = 0
-      while (i + 1 < tops.length && tops[i + 1]! <= middle) i++
-      const src = data.stills?.[i]
-      if (still && src && still.getAttribute('src') !== src) still.src = src
-    }
-    win.addEventListener('scroll', cut, { passive: true })
-    win.addEventListener('resize', () => (measure(), cut()))
-    return cut()
+  // section stills, cut as each section's top passes the middle of the viewport: reduced
+  // motion, and a kind that draws no live layer on phones (2.5, Phones)
+  const cut = () => {
+    const middle = win.scrollY + win.innerHeight / 2
+    let i = 0
+    while (i + 1 < tops.length && tops[i + 1]! <= middle) i++
+    const src = data.stills?.[i]
+    if (still && src && still.getAttribute('src') !== src) still.src = src
   }
+  const stillsOnly = () =>
+    reducedMotion() ||
+    (!!kind.stillsOnPhone && typeof matchMedia === 'function' && matchMedia(PHONE).matches)
+  let layer: StageLayer | null = null
+  let host: HTMLElement | null = null
   const light = lightMode()
-  const host = layerHost(backdrop, ...size(frame()))
-  const layer: StageLayer = kind.mount(host, data.stage, track, {
-    ...frame(),
-    mode: 'show',
-    reduced: false,
-    light,
-  })
-  linked?.(host, track, tops, max, light)
-  if (still) still.style.visibility = 'hidden'
+  /** the live layer where it plays, the stills where it does not (switched on resize) */
+  const choose = () => {
+    if (stillsOnly()) {
+      layer?.destroy()
+      host?.remove()
+      layer = host = null
+      if (still) still.style.visibility = ''
+      return cut()
+    }
+    if (layer) return
+    host = layerHost(backdrop, ...size(frame()))
+    layer = kind.mount(host, data.stage, track, {
+      ...frame(),
+      mode: 'show',
+      reduced: false,
+      light,
+      design: {
+        width: data.width,
+        height: data.height,
+        responsive: !!root.querySelector('.artboard-frame[data-responsive]'),
+      },
+    })
+    linked?.(host, track, tops, max, light)
+    if (still) still.style.visibility = 'hidden'
+  }
   let lastScroll = -1
   let movedAt = 0
   let queued = false
   const draw = () => {
     queued = false
+    if (!layer) return cut()
     const scroll = win.scrollY
     if (scroll !== lastScroll) movedAt = performance.now()
     lastScroll = scroll
@@ -274,15 +311,19 @@ export function runSite(
     measure()
     const f = frame()
     track = stageTrack(data.stage, data.stops, f)
-    host.style.width = `${f.width}px`
-    host.style.height = `${f.height}px`
-    layer.resize(f.width, f.height)
-    layer.update(data.stage, track)
-    linked?.(host, track, tops, max, light)
+    choose()
+    if (layer && host) {
+      host.style.width = `${f.width}px`
+      host.style.height = `${f.height}px`
+      layer.resize(f.width, f.height)
+      layer.update(data.stage, track)
+      linked?.(host, track, tops, max, light)
+    }
     request()
   }
   if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(doc.body)
   else win.addEventListener('resize', resize)
+  choose()
   request()
   return layer
 }

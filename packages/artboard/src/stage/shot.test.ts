@@ -17,7 +17,7 @@ it("a stage template's preview page draws its stage still", () => {
   site.pages[0]!.elements = [section('hero', 0), section('end', 900)]
   site.pages[0]!.stage = { kind: 'strip', stops: {} } as never
   const web = { ...site, category: 'website' } as unknown as Template
-  expect(templateShot(web, web.pages[0]!)).toMatchObject({
+  expect(templateShot(web, 'site', web.pages[0]!)).toMatchObject({
     stage: { kind: 'strip' },
     stops: [{ id: 'hero' }, { id: 'end' }],
     t: 0,
@@ -29,13 +29,17 @@ it("a stage template's preview page draws its stage still", () => {
   deck.pages = [deck.pages[0]!, { ...deck.pages[0]!, id: 'two' }]
   ;(deck as { stage?: unknown }).stage = { kind: 'road', stops: {} }
   const slides = deck as unknown as Template
-  expect(templateShot(slides, slides.pages[1]!, true)).toMatchObject({
+  expect(templateShot(slides, 'deck', slides.pages[1]!, true)).toMatchObject({
     stage: { kind: 'road' },
     t: 1,
     light: true,
   })
   // a template without a stage: nothing
   expect(
-    templateShot({ ...web, pages: [{ ...web.pages[0]!, stage: undefined }] }, web.pages[0]!),
+    templateShot(
+      { ...web, pages: [{ ...web.pages[0]!, stage: undefined }] },
+      'site',
+      web.pages[0]!,
+    ),
   ).toBeUndefined()
 })
