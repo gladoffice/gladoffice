@@ -167,7 +167,8 @@
         class="shortcuts"
         onclick={() => (ui.dialog = 'shortcuts')}
       />
-      <!-- the last control before Zoom out (editors.md, Keyboard shortcuts button) -->
+      <!-- Present, right after Keyboard shortcuts, is the last control before Zoom out
+           (editors.md, Keyboard shortcuts button) -->
       <IconBtn
         label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
         title={isVideo(editor.doc) ? t('Play full screen (⌥⌘P)') : t('Present full screen (⌥⌘P)')}
