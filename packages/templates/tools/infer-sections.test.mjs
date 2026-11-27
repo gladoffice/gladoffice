@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -87,6 +87,200 @@ test('the one-band page is split into its frames', () => {
   )
   assert.deepEqual(outer.children[0].children[0], t.pages[0].elements[0].children[0].children[0])
   assert.equal(result.bandsKept, 1)
+})
+
+test('a header nested in the first band becomes the nav band', () => {
+  const links = (extra = []) => [txt('brand', 'brand'), txt('a', 'nav'), txt('b', 'nav'), ...extra]
+  const hero = (...children) => section('top', 'hero', children)
+  const body = group('copy', [txt('headline', 'title'), txt('lead', 'body')], { y: 300 })
+  const walkIds = function* (el) {
+    if (el.section) yield el
+    for (const child of el.children ?? []) yield* walkIds(child)
+  }
+  const sections = (t) => {
+    const [band] = label(t).pages[0].elements
+    return [...walkIds(band)].map(({ id, section }) => [id, section])
+  }
+  // the outermost group without a title: its background decoration stays inside the header
+  const wrapped = site(
+    page('home', 'home', [
+      hero(
+        group('wrap', [
+          group('header', [
+            { id: 'bar', type: 'shape', deco: 'card', y: 0, height: 64 },
+            group('links', links(), { y: 10 }),
+          ]),
+          group('main', [txt('headline', 'title'), txt('lead', 'body')], { y: 200 }),
+        ]),
+      ),
+    ]),
+  )
+  assert.deepEqual(sections(wrapped), [
+    ['top', 'hero'],
+    ['header', 'nav'],
+  ])
+  const result = inferSections(wrapped)
+  assert.deepEqual(result.disagreements, [])
+  assert.equal(result.bandsNewlyKinded.filter((kind) => kind === 'nav').length, 1)
+  const once = label(wrapped)
+  assert.deepEqual(inferSections(once).edits, [])
+
+  assert.deepEqual(sections(site(page('home', 'home', [hero(group('links', links()), body)]))), [
+    ['top', 'hero'],
+    ['links', 'nav'],
+  ])
+  // not a header: a title inside, fewer than two links, no brand, or links below the top 220 px
+  const none = (...children) => sections(site(page('home', 'home', [hero(...children)])))
+  assert.deepEqual(none(group('links', links([txt('headline', 'title')])), body), [['top', 'hero']])
+  assert.deepEqual(none(group('links', [txt('brand', 'brand'), txt('a', 'nav')]), body), [
+    ['top', 'hero'],
+  ])
+  assert.deepEqual(none(group('links', [txt('a', 'nav'), txt('b', 'nav')]), body), [
+    ['top', 'hero'],
+  ])
+  assert.deepEqual(none(group('links', links(), { y: 230 }), body), [['top', 'hero']])
+  // a nav section that already exists on the page, nested or later, is kept as the only one
+  const later = site(
+    page('home', 'home', [
+      hero(group('links', links()), body),
+      section('menu', 'nav', links()),
+      section('end', 'footer', [txt('copyright', 'footer')]),
+    ]),
+  )
+  assert.deepEqual(
+    inferSections(later).edits.filter(({ section }) => section === 'nav'),
+    [],
+  )
+  const nested = site(
+    page('home', 'home', [
+      hero(section('menu', 'nav', links()), group('links', links(), { y: 80 }), body),
+    ]),
+  )
+  assert.deepEqual(sections(nested), [
+    ['top', 'hero'],
+    ['menu', 'nav'],
+  ])
+  // a stage page is not touched
+  const stage = page('home', 'home', [hero(group('links', links()), body)], { stage: {} })
+  assert.deepEqual(label(site(stage)).pages, [stage])
+})
+
+test('a header drawn over the hero at the top of the page becomes the nav band', () => {
+  const links = [txt('brand', 'brand'), txt('a', 'nav'), txt('b', 'nav')]
+  // the hero fills the first screen and the header is stored after it; both start at y 0
+  const overlay = (bar) =>
+    site(
+      page('home', 'home', [
+        group('hero', [txt('headline', 'title')], {
+          height: 900,
+          role: 'section',
+          section: 'hero',
+        }),
+        bar,
+        group('end', [txt('copyright', 'footer')], { y: 900 }),
+      ]),
+    )
+  const kinds = (t) => label(t).pages[0].elements.map(({ section }) => section)
+  const unlabelled = overlay(group('bar', links, { height: 84 }))
+  assert.deepEqual(kinds(unlabelled), ['hero', 'nav', 'footer'])
+  // a band that was left as the catch-all `features` is split off the same way
+  const features = overlay(
+    group('bar', links, { height: 84, role: 'section', section: 'features' }),
+  )
+  assert.deepEqual(kinds(features), ['hero', 'nav', 'footer'])
+  assert.deepEqual(inferSections(features).featuresResplit, ['nav'])
+  assert.deepEqual(inferSections(label(features)).edits, [])
+})
+
+test('a top band of links only becomes the nav band, brand or not', () => {
+  const body = group('copy', [txt('headline', 'title')], { y: 120 })
+  const kinds = (...bar) =>
+    label(
+      site(page('home', 'home', [section('bar', 'features', bar), body])),
+    ).pages[0].elements.map(({ section }) => section)
+  const links = [txt('a', 'nav'), txt('b', 'nav'), txt('c', 'nav')]
+  assert.deepEqual(kinds(...links), ['nav', 'hero'])
+  assert.deepEqual(kinds(txt('mark', 'logo'), ...links, txt('book', 'cta')), ['nav', 'hero'])
+  // a single link, or any other text, is not a header
+  assert.deepEqual(kinds(txt('a', 'nav'), txt('b', 'label')), ['features', 'hero'])
+  assert.deepEqual(kinds(...links, txt('note', 'body')), ['features', 'hero'])
+})
+
+test('a footer nested in the last band becomes the footer band', () => {
+  const small = [txt('brand', 'brand'), txt('mail', 'contact'), txt('legal', 'legal', '© 2026')]
+  const top = group('top', [txt('headline', 'title')])
+  const closing = (foot) =>
+    section('closing', 'cta', [txt('ask', 'heading'), txt('book', 'cta', 'Book', 60), foot])
+  const nestedKind = (t, ...path) =>
+    path.reduce((el, index) => el.children[index], label(t).pages[0].elements[1]).section
+  const t = site(page('home', 'home', [top, closing(group('foot', small, { y: 200 }))]))
+  assert.deepEqual([label(t).pages[0].elements[1].section, nestedKind(t, 2)], ['cta', 'footer'])
+  assert.deepEqual(inferSections(label(t)).edits, [])
+  // the outermost group of footer texts, not the band's own content
+  const wrapped = site(
+    page('home', 'home', [top, closing(group('wrap', [group('foot', small)], { y: 200 }))]),
+  )
+  assert.deepEqual([nestedKind(wrapped, 2), nestedKind(wrapped, 2, 0)], ['footer', undefined])
+  // not a footer: no footer or legal text, a heading inside, or a footer on the page already
+  const quiet = [txt('brand', 'brand'), txt('mail', 'contact')]
+  const kindOf = (...foot) =>
+    nestedKind(site(page('home', 'home', [top, closing(group('foot', foot, { y: 200 }))])), 2)
+  assert.equal(kindOf(...quiet), undefined)
+  assert.equal(kindOf(...small, txt('more', 'heading')), undefined)
+  const has = site(
+    page('home', 'home', [
+      top,
+      closing(group('foot', small, { y: 200 })),
+      section('end', 'footer', [txt('copyright', 'legal')]),
+    ]),
+  )
+  assert.equal(nestedKind(has, 2), undefined)
+  // a page of one band holds its small print inside that band
+  const flat = site(page('home', 'home', [closing(group('foot', small, { y: 200 }))]))
+  const [only] = label(flat).pages[0].elements
+  assert.equal(only.children.at(-1).section, undefined)
+})
+
+test('a first band labelled nav that holds the title becomes the hero, its header group the nav', () => {
+  const links = [txt('brand', 'brand'), txt('a', 'nav'), txt('b', 'nav')]
+  const first = (...children) =>
+    site(
+      page('home', 'home', [
+        section('top', 'nav', children),
+        section('end', 'footer', [txt('copyright', 'legal')]),
+      ]),
+    )
+  const copy = group('copy', [txt('headline', 'title')], { y: 300 })
+  const kinds = (t) => {
+    const [band] = label(t).pages[0].elements
+    return [band.section, ...band.children.map((child) => child.section)]
+  }
+  const t = first(group('bar', links), copy)
+  assert.deepEqual(kinds(t), ['hero', 'nav', undefined])
+  assert.deepEqual(inferSections(t).disagreements, [])
+  assert.deepEqual(inferSections(label(t)).edits, [])
+  // the whole band is the header when no title is in it, or when its header texts are loose
+  assert.deepEqual(kinds(first(group('bar', links))), ['nav', undefined])
+  assert.deepEqual(kinds(first(...links, copy)), [
+    'nav',
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+  ])
+  // a header group with the title inside is no header group
+  assert.deepEqual(kinds(first(group('bar', [...links, txt('headline', 'title')]))), [
+    'nav',
+    undefined,
+  ])
+  // an authored nav section elsewhere on the page stays the only one
+  const other = site(
+    page('home', 'home', [
+      section('top', 'nav', [group('bar', links), copy]),
+      section('menu', 'nav', links),
+    ]),
+  )
+  assert.equal(label(other).pages[0].elements[0].section, 'nav')
 })
 
 test('a stage page is skipped', () => {
@@ -401,25 +595,33 @@ test('one heading and sixty words is a confident intro with at most one picture 
 })
 
 test('a dry run reports distinct pages with an ambiguous band or page role without changing templates', () => {
-  const dir = new URL('../templates/', import.meta.url)
-  const files = readdirSync(dir)
-    .filter((f) => f.startsWith('website-') && f.endsWith('.json'))
-    .sort()
-    .slice(0, 20)
-  assert.equal(files.length, 20)
-  const sources = () => files.map((file) => readFileSync(new URL(file, dir), 'utf8'))
-  const before = sources()
-  const cli = fileURLToPath(new URL('./infer-sections.mjs', import.meta.url))
+  const heading = (id) => group(id, [txt(`${id}-heading`, 'heading')])
+  const hero = section('top', 'hero', [txt('headline', 'title')])
+  const named = (id, ...pages) => ({ ...site(...pages), id })
+  const fixtures = [
+    // a kept band; an ambiguous band; an ambiguous band on a page of unknown role
+    named(
+      'website-one',
+      page('home', 'home', [hero, heading('copy')]),
+      page('mystery', 'other', [heading('copy-2')]),
+    ),
+    named('website-two', page('home', 'home', [heading('copy')])),
+    named('website-three', page('mystery', 'other', [hero])),
+  ]
+  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-infer-sections-in-'))
   const report = mkdtempSync(join(tmpdir(), 'gladoffice-infer-sections-'))
   try {
-    const output = execFileSync(
-      process.execPath,
-      [cli, ...files.map((file) => file.slice(0, -5)), '--report', report],
-      { encoding: 'utf8' },
-    )
+    for (const t of fixtures) writeFileSync(join(dir, `${t.id}.json`), JSON.stringify(t, null, 1))
+    const files = readdirSync(dir).sort()
+    const sources = () => files.map((file) => readFileSync(join(dir, file), 'utf8'))
+    const before = sources()
+    const cli = fileURLToPath(new URL('./infer-sections.mjs', import.meta.url))
+    const output = execFileSync(process.execPath, [cli, '--dir', dir, '--report', report], {
+      encoding: 'utf8',
+    })
     const summary = JSON.parse(output)
-    assert.equal(summary.websiteTemplates, 20)
-    assert.ok(summary.bandsKept > 0)
+    assert.equal(summary.websiteTemplates, 3)
+    assert.equal(summary.bandsKept, 2)
     assert.deepEqual(Object.keys(summary.bandsNewlyKinded), SECTION_KINDS)
     const pairs = (name) =>
       readFileSync(join(report, `ambiguous-${name}.jsonl`), 'utf8')
@@ -431,9 +633,8 @@ test('a dry run reports distinct pages with an ambiguous band or page role witho
         })
     const bands = pairs('bands')
     const pages = pairs('pages')
-    assert.ok(bands.some((address) => pages.includes(address)))
-    assert.ok(bands.some((address) => !pages.includes(address)))
-    assert.ok(pages.some((address) => !bands.includes(address)))
+    assert.deepEqual(bands, ['website-one\thome', 'website-one\tmystery', 'website-two\thome'])
+    assert.deepEqual(pages, ['website-one\tmystery', 'website-three\tmystery'])
     const expected = [...new Set([...bands, ...pages])]
     const listed = readFileSync(join(report, 'ambiguous-pages-for-ai.txt'), 'utf8')
     assert.deepEqual(listed.trimEnd().split('\n').sort(), expected.sort())
@@ -444,6 +645,7 @@ test('a dry run reports distinct pages with an ambiguous band or page role witho
     )
     assert.deepEqual(sources(), before)
   } finally {
+    rmSync(dir, { recursive: true, force: true })
     rmSync(report, { recursive: true, force: true })
   }
 })

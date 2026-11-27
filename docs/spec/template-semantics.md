@@ -155,7 +155,12 @@ second system.
 
 1. **A role never changes the look.** The canvas, PNG, PDF, PPTX and SVG ignore roles; the
    HTML export changes tag names and adds attributes and classes but no box (Export mapping,
-   The rule).
+   The rule). One exception, by design: a `section` group is the band that scroll motion
+   measures against (parallax, scrub, reveal: `animation/timeline-build.ts`, `scrub.ts`,
+   `reveal.ts`, `parallax-rate.mjs`), so labelling a page's bands makes its motion
+   band-relative, as on every sectioned page (owner decision, 2026-11-27). The labelling pass
+   was followed by `tools/parallax-min.mjs` on the 26 templates whose parallax then moved
+   under the minimum (motion.md 6.3).
 2. **One vocabulary**, `roles.ts`, shared by templates, `.glad`, the validator, keep-content,
    the agent and the exports. No parallel field: the page `role` is the page type.
 3. **Store what cannot be derived; derive the rest.** Heading levels, landmarks, list
@@ -240,12 +245,12 @@ the same change. The validator gives the note "retired page role" until
   valid `date`) and drops the rest when a file opens.
 - **The switches** are `site.standardPages` (`packages/artboard/src/site/settings.ts`,
   `StandardPages`).
-- **Schema: minor 1.** The `.glad` format is schema 6, minor 1: `document.json` carries
-  `"minor": 1`. All additions are optional and change nothing drawn. A 6.0 reader drops
-  unknown role values silently and refuses unknown fields, so under the versioning rule
-  (glad.md, Versions and extensions) a file of minor 1 opens read-only in a 6.0 GladOffice
-  and nothing is lost. The template JSON schema (`schema/template.json`) and `gladSchema()`
-  have the same fields. No major bump.
+- **Schema: no version change (owner decision, 2026-11-27).** The fields land in schema 6.0
+  before Alpha: the writer writes `minor` only when a file needs it, and these fields do not.
+  No backward compatibility for the website semantics: our templates are migrated in one
+  pass (`tools/infer-sections.mjs`), the retired page roles `pricing` and `blog` are refused,
+  and the checks are errors once the pass has run. The template JSON schema
+  (`schema/template.json`) and `gladSchema()` have the same fields.
 - **Where they live (owner decision, 2026-11-27).** `role` and `section` stay in `app` (they
   are bookkeeping that keeps content); `post` and `alt` are plain top-level fields of the page
   and the image, because another program drawing the file can show them.
@@ -267,7 +272,7 @@ Website HTML, both flow and exact layout.
 #### The rule: retag, never re-box
 
 The semantic pass runs on the rendered page after `semanticMarkup` (which makes buttons and
-cards) and before the flow restyling. It may:
+cards) and after the flow or responsive markup is complete. It may:
 
 - change a node's tag (`retag`, as `semantic.ts` already does for `<a>` and `<button>`);
 - add attributes (`class`, `id`, `aria-*`, `alt`, `datetime`, `aria-current`) and the skip
@@ -329,7 +334,7 @@ class="<kind>">` with `aria-labelledby` its heading's id; a band with no heading
 
 #### Headings
 
-- **One `h1` per page:** the `title`; with no title, the largest `heading` of the first band
+- **One `h1` per page:** the `title`; with no title, the largest `heading` of the first non-navigation band
   (Leipzig's programme page: its hero `heading` at 52 px). A second `title` exports as `h2`.
 - **Levels follow nesting, never size, and never skip:** a band's first heading (and any
   heading of the same size outside items) is `h2`; a heading inside an `item` is one level
@@ -424,9 +429,22 @@ the render.
    is looked into: its direct child frames become the bands (the export retags them; the data
    marks them `section`). Absolute decoration at top level stays decoration. A page with a
    continuous stage keeps its stop list (the pass maps old stop ids to the new band ids, or
-   skips that page).
+   skips that page). Bands that start at the same height come shortest first, so a header drawn
+   over a hero precedes it. A header or footer inside a band is a band of its own:
+   - the first band's outermost nested group with the `brand` and at least 2 `nav` links in the
+     band's top 220 px and no `title` is the `nav` band (0.99), unless the page has a `nav`
+     section already and while other content stays in the band; a first band labelled `nav`
+     that holds the `title` is the hero with its header inside, so it becomes `hero` and that
+     group `nav` (the only case where an authored `nav` is overridden; header texts that sit
+     loose in the hero are left);
+   - the last band's outermost nested group of small print and contacts (a `legal` or `footer`
+     text, and only `brand`, `logo`, `contact`, `location`, `nav`, `time`, `date`, `label`,
+     `caption` or `cta` besides) is the `footer` band (0.99), unless the page has a `footer`
+     section already; a one-band page keeps its small print in its band.
 2. **Kind by rule, first match wins, each rule with a confidence:**
-   - first band with `brand` and at least 2 `nav` links in the top 220 px → `nav` (0.99);
+   - first band with `brand` and at least 2 `nav` links in the top 220 px, or with only `nav`
+     (at least 2), `brand`, `logo` and `cta` texts → `nav` (0.99); an authored `features` band
+     that this rule picks is re-split to `nav`;
    - last band with `footer` / `contact` / `nav` texts and no `title` → `footer` (0.99);
    - band holding the page's `title` → `hero` (0.95);
    - a form control of kind email and at most 2 other controls → `newsletter`; other controls
@@ -487,17 +505,19 @@ With the four new kinds only, about 800 pages go to AI for bands (the larger fig
 
 ### Checks
 
-In the validator (`validate-rules.mjs`, `packages/artboard/src/template-rules/semantic-rules.mjs`).
-They are notes (code `semantics`) on website templates while the relabelling runs, and become
-errors once it is done:
+In the validator (`validate-rules.mjs`, `packages/artboard/src/template-rules/semantic-rules.mjs`),
+on website templates. They are errors since the relabelling ran over every template (owner
+decision, 2026-11-27: no compatibility period; the retired page roles are refused); the alt text
+checks are notes (code `semantics`) until every picture has its alt text (`tools/alt-texts.mjs`),
+then errors too:
 
-- every top-level band of a website page is a `section` group with a kind, or decoration;
-- the first band is `nav`, the last `footer`, on every page;
-- exactly one `title` per page, in its first non-nav band (or the page names its `h1`
-  candidate), and it is the largest title or heading of the page;
-- no heading-level skip after deriving levels (the export's own function, run by the
-  validator);
-- every `picture` has a non-empty `alt`; `deco` pictures have none;
+- every top-level band of a website page (a group with content; a divider is decoration) is a
+  `section` group with a kind;
+- the `nav` band is the first band (or inside it, as a header drawn over the hero), the `footer`
+  band the last; a page without a header or a footer is a design to finish (a note);
+- exactly one `title` per page (heading levels are derived and never skip, by construction:
+  `headingLevels` in `export/html/semantic-headings.ts`);
+- every `picture` has a non-empty `alt`; a decorative picture has none (notes for now);
 - a `collection` holds at least 2 `item`s (exists); an `item` in a `posts` band has a `heading`
   and a `date`;
 - page roles come from the website list; at most one `article`, one `archive` and one `not-found` page;
@@ -586,7 +606,8 @@ Export:
 - `a team member's name is plain text, not a heading`
 - `the HTML export dialog lists pictures without alt text`
 - `semantic tags change no box: the exported page matches the canvas` (the visual-diff
-  harness, `e2e/web/visual-diff.spec.ts`, on 40 templates at 1440, 768 and 390)
+  harness, `tools/semantic-pixel-diff.mjs`, on 40 templates at 1440, 768 and 390)
+- `semantic tags change no box: every data-el-id keeps its parent chain`
 - `a .glad with the new roles is schema 6.1 and opens read-only in a 6.0 reader`
 
 Standard pages and the Astro project: website-app.md, Standard pages.

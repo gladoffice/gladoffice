@@ -46,10 +46,10 @@ function bandNodes(
   })
 }
 
-/** @param {BandNode[]} nodes @param {BandNode} [skip] @returns {Generator<BandNode>} */
-function* walk(nodes, skip) {
+/** @param {BandNode[]} nodes @param {readonly BandNode[]} [skip] @returns {Generator<BandNode>} */
+function* walk(nodes, skip = []) {
   for (const node of nodes) {
-    if (node === skip) continue
+    if (skip.includes(node)) continue
     yield node
     yield* walk(node.children, skip)
   }
@@ -66,7 +66,90 @@ const isMap = ({ el }) =>
 const hasContent = (node) => contentRoles.has(node.el.role) || isForm(node) || isMap(node)
 const isBand = (node) => isGroup(node) && [...walk(node.children)].some(hasContent)
 
-/** Band groups in visual order, including an authored header inside the first band. */
+/** Texts of the band's top 220 px, where a header sits. */
+const topTexts = (/** @type {BandNode} */ band, /** @type {BandNode[]} */ nodes) =>
+  nodes.filter(({ el, y }) => el.type === 'text' && y >= band.y && y - band.y <= 220)
+
+/** The header's rule: the brand and at least two links in the band's top 220 px. */
+const hasHeaderTexts = (top) =>
+  top.some(({ el }) => el.role === 'brand') && top.filter(({ el }) => el.role === 'nav').length >= 2
+
+/** A bar of at least two links, perhaps with a brand or logo and a button, is a header too. */
+const isLinkBar = (/** @type {BandNode[]} */ texts) =>
+  texts.filter(({ el }) => el.role === 'nav').length >= 2 &&
+  texts.every(({ el }) => ['nav', 'brand', 'logo', 'cta'].includes(el.role ?? ''))
+
+/** The roles of a footer's texts: the small print, the contacts and the brand. */
+const footerTextRoles = new Set([
+  ...footerRoles,
+  ...['brand', 'logo', 'location', 'time', 'date', 'label', 'caption', 'cta'],
+])
+
+/** The footer's rule: small print among texts that belong to a footer. */
+const hasFooterTexts = (/** @type {BandNode[]} */ texts) =>
+  texts.some(({ el }) => el.role === 'legal' || el.role === 'footer') &&
+  texts.every(({ el }) => footerTextRoles.has(el.role ?? ''))
+
+/**
+ * A group of a band that the rule picks as the band's header or footer, while other content
+ * stays in the band (otherwise the band itself is the header or footer). The outermost group
+ * is taken, so its background decoration stays inside.
+ */
+function nestedGroup(
+  /** @type {BandNode} */ band,
+  /** @type {(texts: BandNode[]) => boolean} */ matches,
+) {
+  const search = (/** @type {BandNode[]} */ nodes) => {
+    for (const node of nodes) {
+      const texts = [...walk(node.children)].filter(({ el }) => el.type === 'text')
+      if (isGroup(node) && matches(texts) && [...walk(band.children, [node])].some(hasContent))
+        return node
+      const deeper = search(node.children)
+      if (deeper) return deeper
+    }
+    return undefined
+  }
+  return search(band.children)
+}
+
+/**
+ * The page's header: an authored nav section in the first band, or, when the page has no nav
+ * section, the first band's nested group with the brand and links and no title. A first band
+ * labelled nav that holds the title is the hero with its header inside: the same group search
+ * applies, unless another nav section exists.
+ */
+function nestedHeader(/** @type {BandNode} */ first, /** @type {BandNode[]} */ roots) {
+  const authored = [...walk(first.children)].find(
+    (node) => node.el.section === 'nav' && isBand(node),
+  )
+  const navs = [...walk(roots)].filter(({ el }) => el.section === 'nav')
+  const holdsTitle =
+    first.el.section === 'nav' && [...walk(first.children)].some(({ el }) => el.role === 'title')
+  if (authored || (holdsTitle ? navs.some((node) => node !== first) : navs.length)) return authored
+  return nestedGroup(
+    first,
+    (texts) =>
+      hasHeaderTexts(topTexts(first, texts)) && !texts.some(({ el }) => el.role === 'title'),
+  )
+}
+
+/** The page's footer: an authored footer section in the last band, or, when the page has no
+ * footer section, the last band's nested group of small print and contacts. */
+function nestedFooter(/** @type {BandNode} */ last, /** @type {BandNode[]} */ roots) {
+  const authored = [...walk(last.children)].find(
+    (node) => node.el.section === 'footer' && isBand(node),
+  )
+  if (authored || [...walk(roots)].some(({ el }) => el.section === 'footer')) return authored
+  return nestedGroup(last, hasFooterTexts)
+}
+
+/**
+ * Band groups in visual order, with the header and footer groups that sit inside the first and
+ * last band as bands of their own (`nested` lists each host and the group taken out of it;
+ * `demoted` holds a first band authored as nav that is the hero of its header).
+ * Bands that start at the same height come shortest first: a header drawn over a hero
+ * precedes it.
+ */
 function pageBands(/** @type {BandNode[]} */ roots, viewportHeight) {
   let bands = roots.filter(isBand)
   const [outer] = bands
@@ -77,11 +160,20 @@ function pageBands(/** @type {BandNode[]} */ roots, viewportHeight) {
     )
     if (headed.length >= 2) bands = frames
   }
-  bands.sort((a, b) => a.y - b.y)
-  const [first] = bands
-  const nav =
-    first && [...walk(first.children)].find((node) => node.el.section === 'nav' && isBand(node))
-  return nav ? { bands: [nav, ...bands], host: first, nav } : { bands }
+  bands.sort((a, b) => a.y - b.y || (a.el.height ?? 0) - (b.el.height ?? 0))
+  const first = bands[0]
+  const last = bands.at(-1)
+  const nav = first && nestedHeader(first, roots)
+  // a one-band page holds everything in its only band: nothing in it is a footer of its own
+  const foot = last && last !== first && nestedFooter(last, roots)
+  /** @type {Map<BandNode, BandNode[]>} */
+  const nested = new Map()
+  if (nav) nested.set(first, [nav])
+  const demoted = new Set(
+    nav && first.el.section === 'nav' && nav.el.section !== 'nav' ? [first] : [],
+  )
+  if (foot) nested.set(last, [...(nested.get(last) ?? []), foot])
+  return { bands: [...(nav ? [nav] : []), ...bands, ...(foot ? [foot] : [])], nested, demoted }
 }
 
 /** A text box's paragraphs retain line breaks and the order of its runs. */
@@ -149,14 +241,8 @@ function bandGuess(/** @type {BandNode} */ band, /** @type {BandNode[]} */ nodes
   const texts = nodes.filter(({ el }) => el.type === 'text')
   const has = (role) => texts.some(({ el }) => el.role === role)
   const hasTitle = has('title')
-  if (first) {
-    const top = texts.filter(({ y }) => y >= band.y && y - band.y <= 220)
-    if (
-      top.some(({ el }) => el.role === 'brand') &&
-      top.filter(({ el }) => el.role === 'nav').length >= 2
-    )
-      return { kind: 'nav', conf: 0.99 }
-  }
+  if (first && (hasHeaderTexts(topTexts(band, texts)) || isLinkBar(texts)))
+    return { kind: 'nav', conf: 0.99 }
   if (last && !hasTitle && texts.some(({ el }) => footerRoles.has(el.role)))
     return { kind: 'footer', conf: 0.99 }
   if (hasTitle) return { kind: 'hero', conf: 0.95 }
@@ -326,17 +412,20 @@ export function inferSections(template) {
     const address = { t: template.id, p: page.id }
     const stage = hasStage(page)
     const roots = bandNodes(page.elements)
-    const { bands, host, nav } = pageBands(roots, template.height)
+    const { bands, nested, demoted } = pageBands(roots, template.height)
     const kinds = []
     const footerRows = new Set()
     if (stage) result.stagePagesSkipped.push(address)
     for (const [index, band] of bands.entries()) {
-      const authored = SECTION_KINDS.includes(band.el.section ?? '') ? band.el.section : undefined
+      const authored =
+        SECTION_KINDS.includes(band.el.section ?? '') && !demoted.has(band)
+          ? band.el.section
+          : undefined
       if (stage) {
         if (authored) kinds.push(authored)
         continue
       }
-      const nodes = [...walk(band.children, band === host ? nav : undefined)]
+      const nodes = [...walk(band.children, nested.get(band))]
       /** @type {Guess} */
       const guess = bandGuess(band, nodes, index === 0, index === bands.length - 1)
       const bandAddress = { ...address, b: band.el.id }
@@ -349,7 +438,10 @@ export function inferSections(template) {
             guesses: [kind, guess.alternative],
             conf: guess.conf,
           })
-      } else if (authored === 'features' && (kind === 'intro' || kind === 'newsletter')) {
+      } else if (
+        authored === 'features' &&
+        (kind === 'intro' || kind === 'newsletter' || kind === 'nav')
+      ) {
         result.featuresResplit.push(kind)
       } else {
         result.bandsKept++
